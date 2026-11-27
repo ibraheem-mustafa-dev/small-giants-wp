@@ -59,7 +59,7 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
         ],
-        " || .sgs-str-UID.wp-block-sgs-star-rating:has(:focus-visible)": [
+        " || .sgs-str-UID.wp-block-sgs-star-rating:focus-visible,.sgs-str-UID.wp-block-sgs-star-rating:has(:focus-visible)": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
         ],
         " || :where(:root:not(.sgs-touch-input)) .sgs-str-UID.wp-block-sgs-star-rating:hover": [
@@ -87,10 +87,10 @@
             "pointer-events:none",
             "position:absolute"
         ],
-        " || .sgs-str-UID.wp-block-sgs-star-rating:has(:focus-visible)": [
+        " || .sgs-str-UID.wp-block-sgs-star-rating:focus-visible,.sgs-str-UID.wp-block-sgs-star-rating:has(:focus-visible)": [
             "border-color:transparent"
         ],
-        " || .sgs-str-UID.wp-block-sgs-star-rating:has(:focus-visible)::before": [
+        " || .sgs-str-UID.wp-block-sgs-star-rating:focus-visible::before,.sgs-str-UID.wp-block-sgs-star-rating:has(:focus-visible)::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || :where(:root:not(.sgs-touch-input)) .sgs-str-UID.wp-block-sgs-star-rating:hover": [

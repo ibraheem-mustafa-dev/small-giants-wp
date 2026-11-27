@@ -108,10 +108,10 @@
             "pointer-events:none",
             "position:absolute"
         ],
-        " || .sgs-info-box-UID.sgs-info-box:has(:focus-visible)": [
+        " || .sgs-info-box-UID.sgs-info-box:focus-visible,.sgs-info-box-UID.sgs-info-box:has(:focus-visible)": [
             "border-color:transparent"
         ],
-        " || .sgs-info-box-UID.sgs-info-box:has(:focus-visible)::before": [
+        " || .sgs-info-box-UID.sgs-info-box:focus-visible::before,.sgs-info-box-UID.sgs-info-box:has(:focus-visible)::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || :where(:root:not(.sgs-touch-input)) .sgs-info-box-UID.sgs-info-box:hover": [

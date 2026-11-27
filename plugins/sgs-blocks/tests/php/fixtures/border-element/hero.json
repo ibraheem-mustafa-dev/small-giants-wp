@@ -220,10 +220,10 @@
             "pointer-events:none",
             "position:absolute"
         ],
-        " || .sgs-hero-UID.wp-block-sgs-hero:has(:focus-visible)": [
+        " || .sgs-hero-UID.wp-block-sgs-hero:focus-visible,.sgs-hero-UID.wp-block-sgs-hero:has(:focus-visible)": [
             "border-color:transparent"
         ],
-        " || .sgs-hero-UID.wp-block-sgs-hero:has(:focus-visible)::before": [
+        " || .sgs-hero-UID.wp-block-sgs-hero:focus-visible::before,.sgs-hero-UID.wp-block-sgs-hero:has(:focus-visible)::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || :where(:root:not(.sgs-touch-input)) .sgs-hero-UID.wp-block-sgs-hero:hover": [
@@ -232,7 +232,7 @@
         " || :where(:root:not(.sgs-touch-input)) .sgs-hero-UID.wp-block-sgs-hero:hover::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
-        "@media (max-width:767.98px) || .sgs-hero-UID": [
+        "@media(max-width:767.98px) || .sgs-hero-UID": [
             "min-height:360px"
         ]
     },

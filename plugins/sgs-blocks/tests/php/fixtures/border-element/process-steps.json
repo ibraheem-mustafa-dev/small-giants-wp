@@ -79,6 +79,7 @@
     },
     "i_hover_gradient": {
         " || .sgs-proc-UID.sgs-process-steps": [
+            "--sgs-step-count:0",
             "background-clip:padding-box",
             "border-color:transparent",
             "border-style:solid",
@@ -98,10 +99,10 @@
             "pointer-events:none",
             "position:absolute"
         ],
-        " || .sgs-proc-UID.sgs-process-steps:has(:focus-visible)": [
+        " || .sgs-proc-UID.sgs-process-steps:focus-visible,.sgs-proc-UID.sgs-process-steps:has(:focus-visible)": [
             "border-color:transparent"
         ],
-        " || .sgs-proc-UID.sgs-process-steps:has(:focus-visible)::before": [
+        " || .sgs-proc-UID.sgs-process-steps:focus-visible::before,.sgs-proc-UID.sgs-process-steps:has(:focus-visible)::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || :where(:root:not(.sgs-touch-input)) .sgs-proc-UID.sgs-process-steps:hover": [

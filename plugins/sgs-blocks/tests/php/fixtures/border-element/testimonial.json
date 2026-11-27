@@ -135,10 +135,10 @@
             "pointer-events:none",
             "position:absolute"
         ],
-        " || .sgs-testimonial-UID.wp-block-sgs-testimonial:has(:focus-visible)": [
+        " || .sgs-testimonial-UID.wp-block-sgs-testimonial:focus-visible,.sgs-testimonial-UID.wp-block-sgs-testimonial:has(:focus-visible)": [
             "border-color:transparent"
         ],
-        " || .sgs-testimonial-UID.wp-block-sgs-testimonial:has(:focus-visible)::before": [
+        " || .sgs-testimonial-UID.wp-block-sgs-testimonial:focus-visible::before,.sgs-testimonial-UID.wp-block-sgs-testimonial:has(:focus-visible)::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || :where(:root:not(.sgs-touch-input)) .sgs-testimonial-UID.wp-block-sgs-testimonial:hover": [
