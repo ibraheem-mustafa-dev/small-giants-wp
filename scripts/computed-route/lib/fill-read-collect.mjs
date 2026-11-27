@@ -54,6 +54,39 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 		snap.rect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };
 		snap.position = getComputedStyle( el ).position;
 		snap.inFlow = ! [ 'absolute', 'fixed' ].includes( snap.position );
+		// What a visitor can see of the element across the page: its opacity with every ancestor's multiplied in, its visibility,
+		// the horizontal span every ancestor that clips it leaves (overflow other than visible, paint containment, or a clip-path,
+		// whose ancestor's box stands for its shape; null when none clips), and the page width (lib/fill-visible-count.mjs::visibleCount
+		// reads it: a stacked card at opacity 0 or a card past a clipping edge is not shown).
+		const seenCs = getComputedStyle( el );
+		let opacity = Number( seenCs.opacity );
+		let span = null;
+		for ( let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement ) {
+			const s = getComputedStyle( a );
+			// An ancestor drawn as display: contents has no box (a Claude Design host is one), so it neither clips nor fades.
+			if ( 'contents' === s.display ) {
+				continue;
+			}
+			opacity *= Number( s.opacity );
+			const boxClips = 'visible' !== s.overflowX || /\b(?:paint|strict|content)\b/.test( s.contain ) || /^(?:auto|hidden)$/.test( s.contentVisibility || '' );
+			if ( boxClips || 'none' !== s.clipPath ) {
+				const b = a.getBoundingClientRect();
+				let own = [ b.x, b.x + b.width ];
+				// An inset() clip-path moves the box's left and right edges by its insets (a negative inset widens it, as the
+				// full-bleed `inset(0 -100vw)` does), within the box when the ancestor also clips to it; any other shape stands
+				// as the box.
+				const inset = 'none' === s.clipPath ? null : /^inset\(([^)]*)\)/.exec( s.clipPath )?.[ 1 ].split( /\s+round\s+/ )[ 0 ].trim().split( /\s+/ );
+				const len = ( v ) => ( /^-?[\d.]+px$/.test( v ) ? parseFloat( v ) : /^-?[\d.]+%$/.test( v ) ? ( parseFloat( v ) / 100 ) * b.width : null );
+				const [ right, left ] = inset ? [ len( inset[ 1 ] ?? inset[ 0 ] ), len( inset[ 3 ] ?? inset[ 1 ] ?? inset[ 0 ] ) ] : [ null, null ];
+				if ( null !== left && null !== right ) {
+					const cut = [ b.x + left, b.x + b.width - right ];
+					own = boxClips ? [ Math.max( own[ 0 ], cut[ 0 ] ), Math.min( own[ 1 ], cut[ 1 ] ) ] : cut;
+				}
+				span = span ? [ Math.max( span[ 0 ], own[ 0 ] ), Math.min( span[ 1 ], own[ 1 ] ) ] : own;
+			}
+		}
+		const clip = span ? { x: Math.round( span[ 0 ] * 1000 ) / 1000, w: Math.round( Math.max( 0, span[ 1 ] - span[ 0 ] ) * 1000 ) / 1000 } : null;
+		snap.view = { opacity: Math.round( opacity * 1000 ) / 1000, visibility: seenCs.visibility, clip, page: document.documentElement.clientWidth };
 		// Where line-height computes to normal, the px height of one line box of the element's font at normal (the value
 		// lib/fill-normal-keywords.mjs writes in place of a keyword the setting cannot hold).
 		const lineCs = getComputedStyle( el );
@@ -146,7 +179,7 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 		const cap = el.matches( 'figure' ) ? el.querySelector( 'figcaption' ) : null;
 		snap.img = 1 === imgs.length ? { tag: el.localName, src: imgSrc( imgs[ 0 ] ), alt: imgs[ 0 ].getAttribute( 'alt' ), caption: cap ? ( cap.textContent || '' ).replace( /\s+/g, ' ' ).trim() : null } : null;
 		// The media this element is or holds that shows at this width, in document order (Spec 49 section 11: the kind per
-		// width is read from the visible element): { tag, src, poster, alt, natural, markup, own, element } each, where `element`
+		// width is read from the visible element): { tag, src, poster, alt, natural, markup, own, hostOwn, element } each (`hostOwn`: a picture this element draws in its own shadow root), where `element`
 		// is what lib/media/absorb.mjs::placement reads. A hidden sibling (display:none) is not drawn, so it is not listed. An
 		// inline svg counts only when it is this element or the only media it holds (an icon beside a photo is no media here).
 		{
@@ -185,6 +218,32 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 				}
 				return wrap;
 			};
+			// The box a picture's percentage height and align-self resolve against: its nearest ancestor that makes a box (a `<picture>`
+			// or inline wrapper draws none, a `display: contents` one gives its children to its parent).
+			const boxParent = ( x ) => {
+				let p = x.parentElement;
+				while ( p && /^(contents|inline)$/.test( getComputedStyle( p ).display ) ) {
+					p = p.parentElement;
+				}
+				return p;
+			};
+			// Whether a percentage height on the element resolves against its parent (the parent's height is definite), asked of the browser: at
+			// 100% and at 50% the element is twice as tall in the first as in the second only where the percentage resolves, whatever
+			// way the parent got its height (a length, calc(), min(), dvh, a stretched grid or flex item, a rule of any sheet).
+			const percentResolves = ( x ) => {
+				const had = [ x.style.getPropertyValue( 'height' ), x.style.getPropertyPriority( 'height' ) ];
+				const heightAt = ( v ) => {
+					x.style.setProperty( 'height', v, 'important' );
+					return x.getBoundingClientRect().height;
+				};
+				try {
+					const full = heightAt( '100%' );
+					const half = heightAt( '50%' );
+					return full > 0 && Math.abs( full - 2 * half ) <= 1;
+				} finally {
+					had[ 0 ] ? x.style.setProperty( 'height', had[ 0 ], had[ 1 ] ) : x.style.removeProperty( 'height' );
+				}
+			};
 			const readOne = ( n ) => {
 				const c = getComputedStyle( n );
 				const par = n.parentElement;
@@ -195,8 +254,16 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 				const tag = n.localName;
 				const attr = ( k ) => n.getAttribute( k );
 				const src = 'img' === tag ? ( n.closest( 'picture' ) && n.currentSrc ? n.currentSrc : null ) ?? attr( 'src' ) ?? attr( 'data-src' ) ?? '' : 'video' === tag ? ( attr( 'src' ) ?? n.querySelector( 'source' )?.getAttribute( 'src' ) ?? '' ) : 'iframe' === tag ? attr( 'src' ) ?? '' : '';
-								const ni = 'img' === tag ? { w: n.naturalWidth, h: n.naturalHeight } : 'video' === tag ? { w: n.videoWidth, h: n.videoHeight } : null;
+								// An svg file drawn by an img has an intrinsic size only if it states one, which the element cannot tell from the browser's default: no natural size.
+				const svgFile = 'img' === tag && /^data:image\/svg|\.svg([?#]|$)/i.test( src );
+				const ni = svgFile ? null : 'img' === tag ? { w: n.naturalWidth, h: n.naturalHeight } : 'video' === tag ? { w: n.videoWidth, h: n.videoHeight } : null;
+				// The element this picture's sizes size is this element (it, or the picture its own shadow root draws); the facts of the
+				// real parent it sits in, whatever skeleton nodes the draft's wrappers became.
+				const sized = n === el || ( !! el.shadowRoot && n.getRootNode() === el.shadowRoot ) ? el : n;
+				const sp = sized === el ? boxParent( sized ) : null;
+				const parent = sp ? { display: getComputedStyle( sp ).display, alignItems: getComputedStyle( sp ).alignItems, definiteHeight: percentResolves( sized ) } : null;
 				return {
+					parent,
 					tag, src, poster: 'video' === tag ? attr( 'poster' ) : null, alt: 'img' === tag ? attr( 'alt' ) : null,
 					natural: ni && ni.w > 0 && ni.h > 0 ? ni : null, markup: 'svg' === tag ? new XMLSerializer().serializeToString( n ) : null, own: n === el,
 					element: {
@@ -227,7 +294,7 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 			const light = painted ? ( ( one ) => [ { ...one, tag: 'img', src: painted, alt: '', element: { ...one.element, ownBackground: true } } ] )( read( el ) ) : nodes.map( read );
 			// A custom element draws its picture in its open shadow root: those images, one per address, when no light-DOM media shows.
 			const seen = new Set();
-			const shadow = light.length ? [] : drawn.filter( ( i ) => shown( i ) && ! seen.has( imgSrc( i ) ) && seen.add( imgSrc( i ) ) ).map( read );
+			const shadow = light.length ? [] : drawn.filter( ( i ) => shown( i ) && ! seen.has( imgSrc( i ) ) && seen.add( imgSrc( i ) ) ).map( ( i ) => ( { ...read( i ), hostOwn: i.getRootNode() === el.shadowRoot } ) );
 			snap.media = [ ...light, ...shadow ];
 		}
 		// Every picture the element draws when it draws two or more, in document order (one image placeholder's copies of one

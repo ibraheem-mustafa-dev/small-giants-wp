@@ -20,8 +20,8 @@ import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
 	ToolsPanel,
-	ToolsPanelItem,
 } from '../../components/primitives';
+import SgsResetPanel, { SgsResetItem } from '../../components/SgsResetPanel';
 
 const THUMB_BORDER_UNITS = [
 	{ value: 'px', label: 'px', default: 1 },
@@ -51,8 +51,7 @@ const GALLERY_THUMB_DEFAULTS = {
  */
 function ThumbItem( { label, names, attributes, setAttributes, children } ) {
 	return (
-		<ToolsPanelItem
-			label={ label }
+		<SgsResetItem
 			hasValue={ () =>
 				names.some(
 					( n ) =>
@@ -68,10 +67,9 @@ function ThumbItem( { label, names, attributes, setAttributes, children } ) {
 					)
 				)
 			}
-			isShownByDefault
 		>
 			{ children }
-		</ToolsPanelItem>
+		</SgsResetItem>
 	);
 }
 
@@ -110,13 +108,13 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 		stickyBar,
 		rrpMetaKey,
 		rrpSavingFormat,
-		showStockStatus,
 		extrasBeforeCount,
 		thumbsPerRow,
 		thumbGap,
 		galleryThumbSize,
 		thumbStripOffset,
 		thumbSelectedScale,
+		extrasBeforeCartCount,
 	} = attributes;
 
 	return (
@@ -243,36 +241,18 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 				) }
 			</PanelBody>
 
-			<PanelBody
-				title={ __( 'Stock status', 'sgs-blocks' ) }
-				initialOpen={ false }
-			>
-				<ToggleControl
-					label={ __(
-						'Show in-stock / low-stock indicator',
-						'sgs-blocks'
-					) }
-					checked={ !! showStockStatus }
-					onChange={ ( val ) =>
-						setAttributes( { showStockStatus: val } )
-					}
-					help={ __(
-						'On: always shows a coloured dot + label (in stock, low stock, or out of stock). Off keeps the current behaviour — a line shown only when out of stock. Reflects the default variation only; it does not update if the shopper picks a different option.',
-						'sgs-blocks'
-					) }
-					__nextHasNoMarginBottom
-				/>
-			</PanelBody>
 
 			<PanelBody
 				title={ __( 'Gallery thumbnails', 'sgs-blocks' ) }
 				initialOpen={ false }
 			>
-				<ToolsPanel
-					label={ __( 'Settings', 'sgs-blocks' ) }
+				<SgsResetPanel
+					title={ __( 'Settings', 'sgs-blocks' ) }
+					items={ [] }
 					resetAll={ () =>
 						setAttributes( { ...GALLERY_THUMB_DEFAULTS } )
 					}
+					nested
 				>
 					<ThumbItem
 						label={ __( 'Thumbnails per row', 'sgs-blocks' ) }
@@ -403,7 +383,7 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 							__next40pxDefaultSize
 						/>
 					</ThumbItem>
-				</ToolsPanel>
+				</SgsResetPanel>
 			</PanelBody>
 
 			<PanelBody
@@ -421,6 +401,24 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 					max={ 10 }
 					onChange={ ( val ) =>
 						setAttributes( { extrasBeforeCount: val ?? 0 } )
+					}
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
+				<RangeControl
+					label={ __(
+						'Blocks above the add-to-cart button',
+						'sgs-blocks'
+					) }
+					help={ __(
+						'After the blocks shown above the price, the next N extra-area blocks show between the pickers and the add-to-cart button; the rest stay below it.',
+						'sgs-blocks'
+					) }
+					value={ extrasBeforeCartCount || 0 }
+					min={ 0 }
+					max={ 10 }
+					onChange={ ( val ) =>
+						setAttributes( { extrasBeforeCartCount: val ?? 0 } )
 					}
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize

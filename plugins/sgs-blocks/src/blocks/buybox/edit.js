@@ -18,7 +18,7 @@ import {
 	buyboxMockCss,
 } from './canvas-mock';
 import {
-	ResponsiveBoxControl,
+	ResponsiveBoxControls,
 	SgsColourPanel,
 	fillRow,
 	textRow,
@@ -29,9 +29,11 @@ import {
 } from '../../components';
 import { BuyboxExtraPanels, getBuyboxExtraColourRows } from './inspector-extra';
 import { BuyboxExtraSettingsPanels2 } from './inspector-extra-2';
-import { BuyboxExtraStylesPanels } from './inspector-extra-3';
+import {
+	AddToCartExtraControls,
+	BuyboxExtraStylesPanels,
+} from './inspector-extra-3';
 import { BuyboxExtraSettingsPanels3 } from './inspector-extra-4';
-import { BuyboxExpressLoadPanel } from './inspector-express';
 import { BuyboxStickerPanels } from './inspector-sticker';
 import {
 	BuyboxInstalmentsPanel,
@@ -39,7 +41,6 @@ import {
 } from './inspector-instalments';
 import ButtonActionPanel from './ButtonActionPanel';
 import GuidedPanel, { guidedColourRows } from './GuidedPanel';
-import ProductPinPanel from './ProductPinPanel';
 import NotePanel from './NotePanel';
 import ConfiguratorPanel, { configuratorColourRows } from './ConfiguratorPanel';
 
@@ -84,9 +85,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		showLadder,
 		framingMode,
 		decoyEnabled,
-		margin,
 		backgroundColour,
 		backgroundColourGradient,
+		pickerSubLabelMetaKey,
 	} = attributes;
 
 	const colourRows = [
@@ -158,7 +159,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			<SgsColourPanel rows={ colourRows } />
+			<SgsColourPanel initialOpen rows={ colourRows } />
 			<ButtonActionPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
@@ -168,10 +169,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				setAttributes={ setAttributes }
 			/>
 			<ConfiguratorPanel
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-			/>
-			<ProductPinPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 			/>
@@ -228,7 +225,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			</InspectorControls>
 
 			<InspectorControls>
-				<PanelBody title={ __( 'Buybox labels', 'sgs-blocks' ) }>
+				<PanelBody initialOpen={ false } title={ __( 'Buybox labels', 'sgs-blocks' ) }>
 					<SgsFreeTextField
 						type="rich"
 						noLink
@@ -310,6 +307,20 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							'Heading shown above the email form when a variation is out of stock.',
 							'sgs-blocks'
 						) }
+					/>
+					<TextControl
+						label={ __( 'Term-meta key', 'sgs-blocks' ) }
+						value={ pickerSubLabelMetaKey || '' }
+						onChange={ ( val ) =>
+							setAttributes( { pickerSubLabelMetaKey: val } )
+						}
+						placeholder="_sgs_size_measure"
+						help={ __(
+							'Shows a second caption line under every option, e.g. "_sgs_size_measure" for a frame size\'s eye/bridge/temple measurement. Empty = no second line. Forwarded to every picker on this box.',
+							'sgs-blocks'
+						) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
 					/>
 				</PanelBody>
 				<PanelBody
@@ -456,10 +467,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 				/>
-				<BuyboxExpressLoadPanel
-					attributes={ attributes }
-					setAttributes={ setAttributes }
-				/>
 				<BuyboxStickerPanels
 					attributes={ attributes }
 					setAttributes={ setAttributes }
@@ -468,57 +475,35 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 			{ /* ── Styles tab ─────────────────────────────────────────────── */ }
 			<InspectorControls group="styles">
-				<PanelBody
-					title={ __( 'Gallery images', 'sgs-blocks' ) }
-					initialOpen={ false }
-				>
-					{ /* The gallery's two media slots (Spec 49 10.4), the adopted panels: 'main' is the large product photo, 'thumb' the
-					     thumbnail strip's pictures (one set of settings for every thumbnail). */ }
-					<p className="sgs-buybox__media-panel-label">
-						{ __( 'Main image', 'sgs-blocks' ) }
-					</p>
-					<MediaElementPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						prefix="main"
-						blockSlug="sgs/buybox"
-						blockName="sgs/buybox"
-						context="item"
-						atoms={ MAIN_ATOMS }
-					/>
-					<p className="sgs-buybox__media-panel-label">
-						{ __( 'Thumbnail images', 'sgs-blocks' ) }
-					</p>
-					<MediaElementPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						prefix="thumb"
-						blockSlug="sgs/buybox"
-						blockName="sgs/buybox"
-						context="item"
-						atoms={ THUMB_ATOMS }
-					/>
-				</PanelBody>
-				<PanelBody
-					title={ __( 'Spacing', 'sgs-blocks' ) }
-					initialOpen={ false }
-				>
-					<ResponsiveBoxControl
-						label={ __( 'Margin', 'sgs-blocks' ) }
-						presets
-						values={ {
-							base: margin?.desktop ?? {},
-							tablet: margin?.tablet ?? {},
-							mobile: margin?.mobile ?? {},
-						} }
-						onChange={ ( tier, next ) => {
-							const key = 'base' === tier ? 'desktop' : tier;
-							setAttributes( {
-								margin: { ...margin, [ key ]: next },
-							} );
-						} }
-					/>
-				</PanelBody>
+				{ /* The gallery's two media slots (Spec 49 10.4), the adopted panels: 'main' is the large product photo, 'thumb' the
+				     thumbnail strip's pictures (one set of settings for every thumbnail). Each sits directly in this Styles group
+				     (`inGroup`), so its panels keep their place on first select; `label` names the slot in each panel title. */ }
+				<MediaElementPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					prefix="main"
+					blockSlug="sgs/buybox"
+					blockName="sgs/buybox"
+					context="item"
+					atoms={ MAIN_ATOMS }
+					label={ __( 'Main image', 'sgs-blocks' ) }
+					inGroup="styles"
+				/>
+				<MediaElementPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					prefix="thumb"
+					blockSlug="sgs/buybox"
+					blockName="sgs/buybox"
+					context="item"
+					atoms={ THUMB_ATOMS }
+					label={ __( 'Thumbnail images', 'sgs-blocks' ) }
+					inGroup="styles"
+				/>
+				<ResponsiveBoxControls
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 				{ /* NOTE (2026-09-03 investigation): this panel currently shows as
 				   EXEMPT from routing in the inspector-scan `01-tab-group` report
 				   because `borderColourGradient`'s DB row (block_attributes) has a
@@ -578,13 +563,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			</InspectorControls>
 
 			{ /* Add to Cart: the built-in button kit's panel for the `addToCart` button (preset, colours, border, padding, width,
-			     minimum height, shadow, type). The show-price, cart-icon and hover-lift switches stay in "Add to cart button". */ }
+			     minimum height, shadow, type). The show-price, cart-icon and hover-lift switches are children of that same panel. */ }
 			<BuiltinButtonPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 				blockName="sgs/buybox"
 				prefix="addToCart"
-			/>
+			>
+				<AddToCartExtraControls
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+			</BuiltinButtonPanel>
 			{ /* The flow's opener button (Spec 43 FR-43-25): the built-in button kit's one panel, which mounts its own Styles
 			     group. A flow is linked per product, which the editor cannot see, so the panel always shows. */ }
 			<BuiltinButtonPanel

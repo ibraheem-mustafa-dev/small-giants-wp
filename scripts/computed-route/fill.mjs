@@ -42,11 +42,14 @@ import { widthLadderWrites } from './lib/fill-width-ladder.mjs';
 import { residualCssWrites, PASS as PASS_RESIDUAL } from './lib/fill-residual-css.mjs';
 import { stepRungWrites } from './lib/fill-step-rungs.mjs';
 import { dimensionWrites } from './lib/fill-dimensions.mjs';
+import { gridTrackWrites, confirmable } from './lib/fill-grid-tracks.mjs';
+import { inventoryModel } from './lib/skeleton-model.mjs';
 import { partMarginWrites } from './lib/fill-part-margin.mjs';
 import { layerRotationWrites } from './lib/fill-layer-rotation.mjs';
 import { stickyHeaderWrites } from './lib/fill-header-sticky.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
 import { motionWrites } from './lib/fill-motion.mjs';
+import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
 import { draftCssOf, templateOf } from './lib/fill-behaviour.mjs';
 import { groupBindings, noFactsWarning } from './lib/fill-binding-group.mjs';
 import { factsFile, loadFacts } from './lib/fact-record.mjs';
@@ -61,11 +64,13 @@ import { addDefectLooks } from './lib/fill-state-defect.mjs';
 import { draftDefectsFile, writeDraftDefects } from './lib/draft-defects-file.mjs';
 import { presetWrites, dropPresetMotion } from './lib/fill-preset.mjs';
 import { mountVersions, versionDefaults } from './lib/fill-mount-version.mjs';
-import { formWrites, formSources } from './lib/fill-form.mjs';
+import { formWrites } from './lib/fill-form.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
 import { listContentWrites, logicReader, applyChildren, markItemChildren } from './lib/fill-list-content.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
+import { holdItemVariants } from './lib/fill-item-template.mjs';
+import { partLookModeWrites } from './lib/fill-part-look-modes.mjs';
 import { shopPartTargets } from './lib/fill-shop-targets.mjs';
 import { blockSchema } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
@@ -81,6 +86,8 @@ import { motionSettled, motionRejudged, transitionListOutcomes } from './lib/fil
 import { restWidthWrites } from './lib/fill-rest-width.mjs';
 import { stateMap } from './lib/state-map.mjs';
 import { readMediaMap } from './lib/fill-media.mjs';
+import { injectedSvgWrites } from './lib/fill-injected-svg.mjs';
+import { LOGO_PARTS } from './lib/apply-chrome-data.mjs';
 import { assertCurrent } from './lib/freshness.mjs';
 import { rootDraftOf } from './lib/key-space.mjs';
 import { resolveDraftLink, draftLinksFor } from './lib/draft-link.mjs';
@@ -251,6 +258,8 @@ export async function fillSurface( o ) {
 		const ledgerFile = path.join( buildDir, 'qa', 'divergences.json' );
 		// The fixtures the site look drew each block from (the plain block, lib/setting-record.mjs::recordFixtures).
 		const fixtures = recordFixtures();
+		// A card drawing every record of its query keeps its block's variant: one copy's look never chooses it (lib/fill-item-template.mjs).
+		const heldVariants = holdItemVariants( { nodes, flat, db, schemaOf: blockSchema, refOf } );
 		const result = fillTree( {
 			tree, nodes, reads, db, calFor, origin: reads.origin,
 			// The skeleton inventory: each draft element's parent, for a part a draft element lays out (lib/fill-part-pairing.mjs::draftParents).
@@ -271,6 +280,7 @@ export async function fillSurface( o ) {
 		// FR-48-81: each target's state looks, through the settings that hold their states.
 		const states = fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot } );
 		result.writes.push( ...states.writes );
+		result.notes.push( ...heldVariants );
 		result.notes.push( ...defectLooks.listed.map( ( d ) => `draft defect ${ d.draftId } (${ d.state } ${ d.prop }, ${ d.declared }): the draft never paints it; built from the code value ${ JSON.stringify( d.built ) } by width; listed for Bean (intake.json draftDefects, FR-48-69)` ), ...defectLooks.gaps.map( ( g ) => `draft defect ${ g.draftId } (${ g.state } ${ g.prop }${ g.width ? ` at ${ g.width }px` : '' }): not built: ${ g.reason }` ) );
 		// FR-48-69: the client's draft-defects list, rebuilt from intake (when intake has run) with the value each defect was built as.
 		if ( fs.existsSync( path.join( repo, 'sites', o.client, 'build', 'intake', 'intake.json' ) ) ) {
@@ -294,6 +304,14 @@ export async function fillSurface( o ) {
 		( result.settled ??= [] ).push( ...passSettled( result.unmapped, logos.unmapped, 'logo-size', logos.answered ) );
 		result.unmapped = logos.unmapped;
 		result.notes.push( ...logos.notes );
+		// F-50, FR-48-60: the buy box read at the draft's grid takes its gallery ratio and gap from the grid's two columns, replacing a
+		// one-width look read of them and holding the grid's column rows, before the width ladder could turn those into Custom CSS
+		// (lib/fill-buybox-columns.mjs).
+		const columns = buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), writes: result.writes, unmapped: result.unmapped } );
+		result.writes = [ ...result.writes.filter( ( w ) => ! columns.dropped.includes( w ) ), ...columns.writes ];
+		result.settled.push( ...passSettled( result.unmapped, columns.remaining, 'buybox-columns', columns.answered ) );
+		result.unmapped = [ ...columns.remaining, ...columns.unmapped ];
+		result.notes.push( ...columns.notes );
 		// A per-width difference no single setting holds, then a block's built-in size against the draft's (lib/fill-width-ladder.mjs, lib/fill-dimensions.mjs); their divergence-ledger entries are added to the client's ledger.
 		// The passes that ask the resolver again judge each node against its own per-width view (lib/fill-resolve.mjs::nodeCalFor), as the main pass does.
 		const nodeCal = nodeCalFor( { raw: calFor, flatOf: () => flat, fixtures } );
@@ -332,7 +350,7 @@ export async function fillSurface( o ) {
 		// also when the draft is served by URL: the form's button words and the list items read it.
 		const draftFolder = formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } );
 		const idxFor = logicReader( draftFolder );
-		const forms = formWrites( { nodes, flat, refOf, reads, facts, flags: intakeParts.flags, db, component: intakeParts.rootComponent, sources: formSources( draftFolder, facts, intakeParts.rootComponent ), idxFor, folder: draftFolder } );
+		const forms = formWrites( { nodes, flat, refOf, reads, facts, flags: intakeParts.flags, db, component: intakeParts.rootComponent, idxFor, folder: draftFolder } );
 		result.writes.push( ...forms.writes );
 		result.unmapped.push( ...forms.unmapped );
 		result.settled.push( ...forms.settled );
@@ -344,16 +362,25 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...listed.unmapped );
 		result.handover.push( ...listed.handover );
 		result.notes.push( ...listed.notes );
+		// RC12: the SVG the draft's code injects into an element (the skeleton inventory's per-width read), through the
+		// block's SVG content or inline SVG setting (lib/fill-injected-svg.mjs).
+		const injected = injectedSvgWrites( { nodes, flat, refOf, inventory, db, draftFolder, rootComponent: intakeParts.rootComponent, logoOwned: fs.existsSync( path.join( buildDir, LOGO_PARTS ) ) } );
+		result.writes.push( ...injected.writes );
+		result.unmapped.push( ...injected.unmapped );
+		result.notes.push( ...injected.notes );
 		// FR-48-60 to FR-48-62: the draft's own values of the shop parts (build/shop-parts.json) on the blocks that hold them.
 		const shop = shopPartWrites( { record: shopRecord, nodes, flat, refOf, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), writes: result.writes } );
 		result.writes.push( ...shop.writes );
 		result.unmapped.push( ...shop.unmapped );
 		result.notes.push( ...shop.notes, ...shopTargets.notes );
-		// F-50: the buy box read at the draft's grid takes its gallery ratio and gap from the grid's two columns (lib/fill-buybox-columns.mjs).
-		const columns = buyboxColumnWrites( { nodes, flat, refOf, inventory, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ) } );
-		result.writes.push( ...columns.writes );
-		result.unmapped.push( ...columns.unmapped );
-		result.notes.push( ...columns.notes );
+		// RF7: the part-look mode rules of the shop blocks this tree holds (what a card or the buy box draws: a wishlist heart, a brand
+		// overlay, a saving badge, the button's words; the header's basket drawer; the account page and its signed-in views), from
+		// part-look's own offline read of the draft, opened from the draft's own facts (lib/fill-part-look-modes.mjs).
+		const partModes = await partLookModeWrites( { client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, out: path.join( outDir, 'part-look' ), log } );
+		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows` );
+		result.writes.push( ...partModes.writes );
+		result.unmapped.push( ...partModes.unmapped );
+		result.notes.push( ...partModes.notes );
 		// FR-48-8: the draft's backdrop beside its drawers, written to the scrim settings of the drawers and the basket panel (lib/fill-scrim.mjs).
 		const scrimBlocks = drawerScrimBlocks( db );
 		const scrim = scrimWrites( { nodes, flat, refOf, facts, scrimBlocks, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => JSON.parse( db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a )?.default_value ?? 'null' ) } );
@@ -378,7 +405,7 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...refusalRows( { opener: { ...opener, refused: motionRefused }, nodes, flat, refOf } ) );
 		const refused = [ ...readRefused, ...motionRefused ];
 		const entrances = nodes.filter( ( x ) => x.targets.length ).map( ( n ) => ( { node: refOf( flat[ n.index ] ), block: n.name, measured: sampled[ n.targets[ 0 ].id ]?.[ 1440 ] ?? null } ) );
-		const motion = motionWrites( { nodes, flat, refOf, records: intakeParts.records, rootComponent: intakeParts.rootComponent, sampled, loops, mdb: motionDb( db ), db, schema: loadMotionSchema(), rawSnapshot, template: templateOf( facts ), draftCss: draftCssOf( o.draftDir, o.draftIndex ), reads, calFor } );
+		const motion = motionWrites( { nodes, flat, refOf, records: intakeParts.records, rootComponent: intakeParts.rootComponent, sampled, loops, mdb: motionDb( db ), db, schema: loadMotionSchema(), rawSnapshot, template: templateOf( facts ), draftCss: draftCssOf( o.draftDir, o.draftIndex ), reads, calFor, fillWrites: result.writes, cssEffects: customCssEffectIds( intakeData ), logoOwned: fs.existsSync( path.join( buildDir, LOGO_PARTS ) ) } );
 		result.writes.push( ...motion.writes );
 		result.unmapped.push( ...motion.unmapped );
 		// A draft element carrying a scroll-reveal mark takes the token entrance where no record gave it one (lib/fill-reveal-marks.mjs).
@@ -436,13 +463,16 @@ export async function fillSurface( o ) {
 		result.notes.push( ...residual.notes );
 		result.customCssGaps = [ ...( result.customCssGaps || [] ), ...residual.gaps ];
 		result.residualCss = { rules: residual.rules, refused: residual.refused, classes: residual.classes, causes: residual.causes, bytes: residual.bytes, gaps: residual.backlog };
+		// A grid node's explicit tracks follow what the clone puts in them once cells were dissolved (lib/fill-grid-tracks.mjs).
+		const grids = inventory ? gridTrackWrites( { nodes, flat, refOf, m: inventoryModel( inventory ), writes: result.writes } ) : null;
+		grids && ( result.writes.push( ...grids.writes ), result.unmapped.push( ...grids.unmapped ), result.notes.push( ...grids.notes ) );
 		// R7: a declared read that failed is an UNMAPPED row with its reason, never only a log line.
 		result.unmapped.push( ...readFailureRows( { reads, nodes, flat, refOf } ) );
 		// Image placeholders the draft shows empty: listed, never given a picture.
 		result.emptyPictures = emptyPictureRows( { reads, nodes, flat, refOf } );
 		// FR-48-8: every written style value against what the draft's code declares, at each read width.
 		// A state write is judged by the state check (lib/state-check.mjs), never against the resting read.
-		result.confirm = confirmRecords( { writes: result.writes.filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', PASS_RESIDUAL ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor } );
+		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', PASS_RESIDUAL ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor } );
 		// FR-48-8: a declaration that asks the device safe-area inset is named once per element and property.
 		result.notes.push( ...[ ...new Set( result.confirm.filter( ( r ) => r.safeArea ).map( ( r ) => `${ r.node } ${ r.block } ${ r.property }: ${ r.safeArea.note }` ) ) ] );
 		result.confirm.push( ...imageRecords( { images: result.images } ) );

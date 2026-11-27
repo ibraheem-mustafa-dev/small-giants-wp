@@ -1,250 +1,555 @@
 'use strict';
 
 /**
- * Build-time transform: guards motion-only `:hover` rules in compiled block
- * CSS with the touch-class selector prefix (see includes/helpers-hover-state.php
- * for the authoritative contract this mirrors on the static-CSS side). The
- * prefix only matches when the site chose "Desktop only" for hover effects on
- * touch screens; with the default "Show on tap" the rules apply on every device.
+ * Hover and press looks on touch screens, for stylesheets (Spec 38A FR-38A-17). The PHP twin for generated CSS is
+ * `includes/helpers-hover-state.php::sgs_touch_hover_css`; both follow one contract, rule by rule, inside the rule:
  *
- * Runs over `build/blocks/*​/style.css` as a postbuild step — see the
- * repo report for the exact package.json line to add (this script does
- * not edit package.json itself, by design/scope).
+ *   - Mouse: every `:hover` selector member is guarded by `:where(:root:not(.sgs-touch-input))`.
+ *     `assets/js/touch-input.js` puts `.sgs-touch-input` on <html> while the last pointer was a touch (unless the site
+ *     chose "Show on tap"), so a phone can no longer leave a tapped element in its hover look ("sticky hover"). The
+ *     guard is `:where()`, so it adds no specificity.
+ *   - Touch: the same member with `:hover` replaced by the pressed class `.sgs-pressed` joins the rule. touch-input.js
+ *     sets that class on the element under a touching finger and on its ancestors (the chain `:hover` covers) the
+ *     moment the finger lands, and removes it when the finger lifts, slides off or starts a scroll; only under the
+ *     default "Show while pressed". A class and a pseudo-class weigh the same, so specificity is unchanged.
+ *   - A member that hovers only through `:not(:hover)` gets its touch half under `:where(:root.sgs-touch-input)`:
+ *     unguarded it would also apply while a mouse hovers.
+ *   - Press looks: a member keyed on `:active` gains the same member with `.sgs-pressed`, so a press look shows at
+ *     once and clears on slide-off and scroll on every engine (WebKit's `:active` on touch is unreliable).
+ *   - A `:hover` or `:active` after a pseudo-element (`::-webkit-scrollbar-thumb:hover`) gets no touch half: a class
+ *     cannot follow a pseudo-element. Members without `:hover` or `:active` stay exactly as they are.
+ *   - A hover rule inside `@media (hover: hover)` is mouse-only by its author: its touch half is added just before the
+ *     outermost such media query, in the other at-rules around it. A query that adds other conditions
+ *     (`(hover: hover) and (min-width: 1024px)`) keeps them around the half, so the half applies only where the
+ *     author's rule would on a mouse. A press look (`:active`) inside a mouse-only query gets no twin.
+ *   - A member that asks for a press and for no press at once (`.a:active:not(:hover)`) gets no touch half: both states
+ *     are the one pressed class, so the half could never match.
+ *   - A guarded `:active` member's twin is unguarded (the guard would keep it from ever matching on touch).
  *
- * SCOPE (deliberate, matches the brief):
- *   - Only `:hover` rules whose declarations are motion-only (transform,
- *     opacity, filter, translate, scale, rotate, box-shadow, or a proven
- *     colour-free subset of border/outline/background shorthands) are
- *     auto-guarded.
- *   - A `:hover` rule carrying any colour-family declaration is left
- *     completely untouched — colour hovers are out of scope for this
- *     transform (see the report's "deliberately not touched" section).
- *   - A `:hover` rule this module cannot classify with confidence is left
- *     completely untouched AND recorded, so the companion checker
- *     (check.js) can fail the build on it rather than the transform
- *     silently mangling an edge case.
- *   - A selector member combining `:hover` with `:focus-visible` /
- *     `:focus-within` in the SAME compound chain is split: only the hover
- *     half is guarded, the focus half is left outside both guards,
- *     unmoved, per helpers-hover-state.php's binding rule.
+ * Idempotent: a guarded member, or a touch half already in the stylesheet, is never added twice. "Already in the
+ * stylesheet" means the identical rule: the same selector member, the same declarations and the same at-rules around it,
+ * so a second rule for one selector with other declarations still gets its own half.
  *
- * IDEMPOTENCE. A hover-member selector already carrying the exact guard
- * prefix `:where(:root:not(.sgs-touch-input))` is left completely alone —
- * this makes re-running the transform over already-guarded output a no-op.
+ * Input the contract cannot rewrite is reported, never skipped: a stylesheet postcss cannot parse (unbalanced braces) and
+ * CSS nesting under a rule that carries `:hover` or `:active` are findings, which fail the postbuild.
  *
  * @package SGS\Blocks
  */
 
 const postcss = require( 'postcss' );
-const { splitSelectorList } = require( './selector-split.js' );
-const { classifyDeclarations } = require( './classify.js' );
+const selectorParser = require( 'postcss-selector-parser' );
 
-/** Must stay byte-identical to includes/helpers-hover-state.php's constant. */
+/** The mouse guard. Must match includes/helpers-hover-state.php::SGS_HOVER_NOT_TOUCH. */
 const SGS_HOVER_NOT_TOUCH = ':where(:root:not(.sgs-touch-input))';
+/** The guard of a `:not(:hover)` member's touch half. Must match helpers-hover-state.php::SGS_HOVER_TOUCH_ONLY. */
+const SGS_HOVER_TOUCH_ONLY = ':where(:root.sgs-touch-input)';
+/** The class touch-input.js sets on the pressed chain. Must match helpers-hover-state.php::SGS_PRESSED_CLASS. */
+const PRESSED_CLASS = 'sgs-pressed';
 
-/**
- * @typedef {Object} TransformFinding
- * @property {string} kind      'ambiguous-selector' | 'unclassified-declarations'
- * @property {string} selector  The offending selector text.
- * @property {number} line      1-based source line in the input CSS.
- * @property {string} rule      The full rule text (selector + declarations) for the report.
- */
+const LEGACY_PSEUDO_ELEMENTS = new Set( [ ':before', ':after', ':first-line', ':first-letter' ] );
 
-/**
- * Read declarations off a postcss Rule into {prop, value} pairs, ignoring
- * comments.
- *
- * @param {import('postcss').Rule} rule
- * @returns {{prop: string, value: string}[]}
- */
-function ruleDeclarations( rule ) {
-	const decls = [];
-	rule.walkDecls( ( decl ) => {
-		// only DIRECT children — a plain rule has no nested rules, but guard
-		// against the (currently impossible pre-nesting-spec) case anyway.
-		if ( decl.parent === rule ) {
-			decls.push( { prop: decl.prop, value: decl.value } );
-		}
-	} );
-	return decls;
+/** A selector with each quoted string emptied, so text in an attribute value is never read as a state. */
+function unquoted( selector ) {
+	return selector.replace( /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""' );
+}
+
+/** Whether a selector carries `:hover` as a pseudo-class. */
+function hasHover( selector ) {
+	return /:hover(?![\w-])/i.test( unquoted( selector ) );
+}
+
+/** Whether a selector carries `:active` as a pseudo-class. */
+function hasActive( selector ) {
+	return /:active(?![\w-])/i.test( unquoted( selector ) );
+}
+
+/** Split a selector list into trimmed top-level members. */
+function splitMembers( selector ) {
+	return selectorParser().astSync( selector ).nodes.map( ( n ) => n.toString().trim() );
+}
+
+/** Whitespace-insensitive form of a selector member. */
+function normalise( member ) {
+	return member.replace( /\s+/g, ' ' ).replace( /\s*([>+~,()])\s*/g, '$1' ).trim();
 }
 
 /**
- * Clone the chain of at-rule ancestors of `node` (root excluded), OUTERMOST
- * first, as empty shells (no children) ready to be nested around new content.
- *
- * @param {import('postcss').Node} node
- * @returns {import('postcss').AtRule[]} Empty at-rule clones, outermost first.
+ * Whether a hover member cannot take the guard: it starts at a pseudo-element (a viewport scrollbar,
+ * `::-webkit-scrollbar-thumb:hover`). Such a member is mouse-only in practice and stays as written.
  */
-function ancestorAtRuleChain( node ) {
-	const chain = [];
-	let cursor = node.parent;
-	while ( cursor && 'root' !== cursor.type ) {
-		if ( 'atrule' === cursor.type ) {
-			const shell = cursor.clone();
-			shell.removeAll();
-			chain.unshift( shell );
-		}
-		cursor = cursor.parent;
+function unguardable( member ) {
+	return /^::/.test( member );
+}
+
+/** The length of a member's first compound when it is the root (`:root`, `html`), else 0. */
+function rootCompound( member ) {
+	const m = /^(?::root|html)(?![\w-])/i.exec( member );
+	if ( ! m ) {
+		return 0;
 	}
-	return chain;
+	let depth = 0;
+	for ( let i = 0; i < member.length; i++ ) {
+		const c = member[ i ];
+		if ( '(' === c || '[' === c ) {
+			depth++;
+		} else if ( ')' === c || ']' === c ) {
+			depth--;
+		} else if ( 0 === depth && /[\s>+~]/.test( c ) ) {
+			return i;
+		}
+	}
+	return member.length;
 }
 
 /**
- * Nest `innerNode` inside a clone of each at-rule in `chain` (outermost
- * first) and return the finished top-level node ready to insert (the rule
- * itself when it has no at-rule ancestors).
+ * A member behind a root guard. A member that starts at the root (`:root :where(a:hover)`, WordPress's global styles)
+ * takes the guard on that compound (`:root:where(:not(.sgs-touch-input))`), since the root is no descendant of itself;
+ * any other member takes it as a descendant prefix. Both forms add no specificity.
  *
- * @param {import('postcss').Rule} innerNode
- * @param {import('postcss').AtRule[]} chain Outermost-first ancestor shells.
- * @returns {import('postcss').Node} The outermost node.
+ * @param {string} member
+ * @param {string} guard  SGS_HOVER_NOT_TOUCH or SGS_HOVER_TOUCH_ONLY.
  */
-function wrapForInsertion( innerNode, chain ) {
-	let content = innerNode;
-	// Nest existing ancestors innermost-first around content, so the final
-	// order (outside-in) is: chain[0] -> chain[1] -> ... -> rule.
-	for ( let i = chain.length - 1; i >= 0; i-- ) {
-		const shell = chain[ i ];
-		shell.append( content );
-		content = shell;
+function withGuard( member, guard ) {
+	const at = rootCompound( member );
+	if ( at ) {
+		const inner = guard.slice( ':where(:root'.length, -1 );
+		return `${ member.slice( 0, at ) }:where(${ inner })${ member.slice( at ) }`;
+	}
+	return `${ guard } ${ member }`;
+}
+
+/** A member without the mouse guard (either form). */
+function unguarded( member ) {
+	if ( member.startsWith( SGS_HOVER_NOT_TOUCH ) ) {
+		return member.slice( SGS_HOVER_NOT_TOUCH.length ).trim();
+	}
+	const at = rootCompound( member );
+	const tail = ':where(:not(.sgs-touch-input))';
+	if ( at && member.slice( 0, at ).endsWith( tail ) ) {
+		return member.slice( 0, at - tail.length ) + member.slice( at );
+	}
+	return member;
+}
+
+const TRANSPARENT_PSEUDOS = new Set( [ ':not', ':is', ':where' ] );
+
+/**
+ * The touch half of one member: each `:hover` and `:active` becomes `.sgs-pressed`.
+ *
+ * @param {string} member A selector member (without the mouse guard).
+ * @returns {{selector: string, negated: boolean}|null} Null when a state follows a pseudo-element, or when one compound
+ *   both requires and negates the state (`.a:active:not(:hover)`): both are the one class, so the half could never match.
+ */
+function touchMember( member ) {
+	let negated = false;
+	let impossible = false;
+	// For each selector list, the compounds (by index) that hold a positive state and a negated one.
+	const positive = new Map();
+	const negative = new Map();
+	const mark = ( map, selector, index ) => {
+		if ( ! map.has( selector ) ) {
+			map.set( selector, new Set() );
+		}
+		map.get( selector ).add( index );
+	};
+	const out = selectorParser( ( root ) => {
+		root.walkPseudos( ( pseudo ) => {
+			const name = pseudo.value.toLowerCase();
+			if ( ':hover' !== name && ':active' !== name ) {
+				return;
+			}
+			for ( let prev = pseudo.prev(); prev && 'combinator' !== prev.type; prev = prev.prev() ) {
+				if ( 'pseudo' === prev.type && ( prev.value.startsWith( '::' ) || LEGACY_PSEUDO_ELEMENTS.has( prev.value.toLowerCase() ) ) ) {
+					impossible = true;
+				}
+			}
+			for ( let up = pseudo.parent; up; up = up.parent ) {
+				if ( 'pseudo' === up.type && ':not' === up.value.toLowerCase() ) {
+					negated = true;
+				}
+			}
+			// The compound the state belongs to, climbing out of :not(), :is() and :where().
+			let node = pseudo;
+			let isNegated = false;
+			while ( node.parent && node.parent.parent && 'pseudo' === node.parent.parent.type && TRANSPARENT_PSEUDOS.has( node.parent.parent.value.toLowerCase() ) ) {
+				isNegated = isNegated || ':not' === node.parent.parent.value.toLowerCase();
+				node = node.parent.parent;
+			}
+			const selector = node.parent;
+			if ( selector ) {
+				const index = selector.nodes.slice( 0, selector.nodes.indexOf( node ) ).filter( ( n ) => 'combinator' === n.type ).length;
+				mark( isNegated ? negative : positive, selector, index );
+			}
+			pseudo.replaceWith( selectorParser.className( { value: PRESSED_CLASS } ) );
+		} );
+	} ).processSync( member );
+	for ( const [ selector, indexes ] of positive ) {
+		if ( negative.has( selector ) && [ ...indexes ].some( ( i ) => negative.get( selector ).has( i ) ) ) {
+			impossible = true;
+		}
+	}
+	return impossible ? null : { selector: out.trim(), negated };
+}
+
+/**
+ * The members a rule should carry under the contract.
+ *
+ * @param {string[]} members  The rule's members.
+ * @param {boolean}  inMouse  Whether the rule sits in `@media (hover: hover)` (its touch halves go elsewhere).
+ * @returns {{members: string[], touch: string[], guarded: number}} The rule's new members, the touch halves a mouse
+ *   media rule needs outside its media query, and the hover members newly guarded.
+ */
+function contractMembers( members, inMouse ) {
+	const out = [];
+	const touch = [];
+	let guarded = 0;
+	for ( const m of members ) {
+		const plain = unguarded( m );
+		if ( hasHover( plain ) && unguardable( plain ) ) {
+			out.push( m );
+		} else if ( hasHover( plain ) ) {
+			const t = touchMember( plain );
+			if ( t ) {
+				const half = t.negated ? withGuard( t.selector, SGS_HOVER_TOUCH_ONLY ) : t.selector;
+				( inMouse ? touch : out ).push( half );
+			}
+			if ( inMouse ) {
+				out.push( m );
+			} else {
+				if ( plain === m ) {
+					guarded++;
+				}
+				out.push( withGuard( plain, SGS_HOVER_NOT_TOUCH ) );
+			}
+		} else if ( hasActive( plain ) ) {
+			out.push( m );
+			// A press look inside a mouse-only query is mouse-only, and the halves of that query are hoisted out of it: no twin.
+			const t = inMouse ? null : touchMember( plain );
+			if ( t && ! t.negated ) {
+				out.push( t.selector );
+			}
+		} else {
+			out.push( m );
+		}
+	}
+	return { members: out, touch, guarded };
+}
+
+/**
+ * What a media query leaves once its `(hover: hover)` condition is taken out, or null when the query is not mouse-only.
+ * Mouse-only means `(hover: hover)` is one of the conditions joined by `and`: a query list (`,`), a `not` or an `or` is
+ * not. Must match helpers-hover-state.php::sgs_touch_hover_mouse_remainder.
+ *
+ * @param {string} params A media query (the text after `@media`).
+ * @returns {string|null} '' for exactly `(hover: hover)`, else the remaining conditions joined by ` and `.
+ */
+function mouseRemainder( params ) {
+	const text = params.trim().replace( /\s+/g, ' ' );
+	if ( text.includes( ',' ) || /(^|\s)(not|or)(\s|\()/i.test( text ) ) {
+		return null;
+	}
+	const parts = text.split( /\s+and\s+/i );
+	const isHover = ( p ) => '(hover:hover)' === p.replace( /\s+/g, '' ).toLowerCase();
+	if ( ! parts.some( isHover ) ) {
+		return null;
+	}
+	return parts.filter( ( p ) => ! isHover( p ) && 'all' !== p.toLowerCase() ).join( ' and ' );
+}
+
+/** The mouse-only remainder of an at-rule node, or null when it is not a mouse-only media query. */
+function nodeRemainder( node ) {
+	return 'atrule' === node.type && 'media' === node.name.toLowerCase() ? mouseRemainder( node.params ) : null;
+}
+
+/** The outermost mouse-only media ancestor of a node, or null. */
+function outermostMouseMedia( node ) {
+	let found = null;
+	for ( let cursor = node.parent; cursor; cursor = cursor.parent ) {
+		if ( null !== nodeRemainder( cursor ) ) {
+			found = cursor;
+		}
+	}
+	return found;
+}
+
+/** Whether a node sits inside `@keyframes`. */
+function inKeyframes( node ) {
+	for ( let cursor = node.parent; cursor; cursor = cursor.parent ) {
+		if ( 'atrule' === cursor.type && /keyframes$/i.test( cursor.name ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/** Whether a node has a rule among its ancestors (CSS nesting). */
+function hasAncestorRule( node ) {
+	for ( let cursor = node.parent; cursor; cursor = cursor.parent ) {
+		if ( 'rule' === cursor.type ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/** One at-rule as a context segment, whitespace-free and lower-case. Must match helpers-hover-state.php::sgs_touch_hover_ctx. */
+const segment = ( name, params ) => `/@${ name }${ params }`.toLowerCase().replace( /\s+/g, '' );
+
+/**
+ * The at-rules around a rule as one string. With `halves`, the mouse-only conditions are taken out, as they are for the
+ * touch half hoisted out of them.
+ */
+function contextOf( rule, halves ) {
+	const parts = [];
+	for ( let cursor = rule.parent; cursor; cursor = cursor.parent ) {
+		if ( 'atrule' !== cursor.type ) {
+			continue;
+		}
+		const rest = halves ? nodeRemainder( cursor ) : null;
+		parts.unshift( null === rest ? segment( cursor.name, cursor.params ) : ( rest ? segment( 'media', rest ) : '' ) );
+	}
+	return parts.join( '' );
+}
+
+/** A rule's declarations as text, whitespace-insensitive. Must match helpers-hover-state.php::sgs_touch_hover_body_key. */
+function bodyKey( rule ) {
+	const text = ( rule.nodes || [] )
+		.filter( ( n ) => 'comment' !== n.type )
+		.map( ( n ) => ( 'decl' === n.type ? `${ n.prop }:${ n.value }${ n.important ? '!important' : '' }` : n.toString() ) )
+		.join( ';' );
+	return text.replace( /\s+/g, ' ' ).replace( /\s*([:;,{}!])\s*/g, '$1' ).trim().replace( /;+$/, '' );
+}
+
+/** The identity of one member of one rule: the at-rules around it, the member and the declarations. */
+const ruleKey = ( context, member, body ) => `${ context }|${ normalise( member ) }|${ body }`;
+
+/** Clone the at-rules from `node` up to and including `stop` around `inner`, without their mouse-only conditions. */
+function nestBetween( node, stop, inner ) {
+	let content = inner;
+	for ( let cursor = node.parent; cursor; cursor = cursor.parent ) {
+		if ( 'atrule' === cursor.type ) {
+			const rest = nodeRemainder( cursor );
+			if ( '' !== rest ) {
+				const shell = cursor.clone();
+				shell.removeAll();
+				if ( null !== rest ) {
+					shell.params = rest;
+				}
+				shell.append( content );
+				content = shell;
+			}
+		}
+		if ( cursor === stop ) {
+			break;
+		}
 	}
 	return content;
 }
 
-/**
- * Run the transform over a CSS source string.
- *
- * @param {string} css      Input CSS text.
- * @param {string} filename For error/finding messages only.
- * @returns {{css: string, findings: TransformFinding[], guardedCount: number, skippedAlreadyGuarded: number}}
- */
-function transformCss( css, filename ) {
-	const root = postcss.parse( css, { from: filename } );
-	const findings = [];
-	let guardedCount = 0;
-	let skippedAlreadyGuarded = 0;
-
-	/** @type {{atRule: import('postcss').AtRule, after: import('postcss').Node}[]} */
-	const pendingInsertions = [];
-	/** @type {import('postcss').Rule[]} */
-	const pendingRemovals = [];
-
+/** Every rule of a stylesheet as `ruleKey`s, one per selector member (keyframes and unparsable selectors left out). */
+function ruleKeySet( root ) {
+	const set = new Set();
 	root.walkRules( ( rule ) => {
-		const selectorText = rule.selector || '';
-		if ( ! selectorText.includes( ':hover' ) ) {
+		if ( inKeyframes( rule ) ) {
 			return;
 		}
-
-		const { hover, focus, other, ambiguous } = splitSelectorList( selectorText );
-
-		if ( ambiguous.length > 0 ) {
-			findings.push( {
-				kind: 'ambiguous-selector',
-				selector: ambiguous.join( ', ' ),
-				line: rule.source && rule.source.start ? rule.source.start.line : 0,
-				rule: rule.toString(),
-			} );
-			return; // leave this rule untouched entirely
+		let members;
+		try {
+			members = splitMembers( rule.selector );
+		} catch ( e ) {
+			return;
 		}
-
-		// Split off members already guarded from a prior run (idempotence).
-		const alreadyGuarded = hover.filter( ( s ) => s.startsWith( SGS_HOVER_NOT_TOUCH ) );
-		const freshHover = hover.filter( ( s ) => ! s.startsWith( SGS_HOVER_NOT_TOUCH ) );
-		skippedAlreadyGuarded += alreadyGuarded.length;
-
-		if ( 0 === freshHover.length ) {
-			return; // nothing new to guard in this rule
+		const context = contextOf( rule, false );
+		const body = bodyKey( rule );
+		for ( const m of members ) {
+			set.add( ruleKey( context, m, body ) );
 		}
+	} );
+	return set;
+}
 
-		const decls = ruleDeclarations( rule );
-		const verdict = classifyDeclarations( decls );
-
-		if ( 'colour' === verdict || 'text-decoration-only' === verdict ) {
-			return; // out of scope by design — see classify.js module docblock
+/** Order-preserving de-duplication of members. */
+function dedupe( members ) {
+	const seen = new Set();
+	return members.filter( ( m ) => {
+		const k = normalise( m );
+		if ( seen.has( k ) ) {
+			return false;
 		}
+		seen.add( k );
+		return true;
+	} );
+}
 
-		if ( 'unknown' === verdict ) {
-			findings.push( {
-				kind: 'unclassified-declarations',
-				selector: freshHover.join( ', ' ),
-				line: rule.source && rule.source.start ? rule.source.start.line : 0,
-				rule: rule.toString(),
-			} );
-			return; // leave untouched — checker will fail the build on this
+/** Whether a rule, or a rule around it, carries `:hover` or `:active`. */
+function carriesState( rule ) {
+	for ( let cursor = rule; cursor; cursor = cursor.parent ) {
+		if ( 'rule' === cursor.type && ( hasHover( cursor.selector || '' ) || hasActive( cursor.selector || '' ) ) ) {
+			return true;
 		}
+	}
+	return false;
+}
 
-		// verdict === 'motion' — build the guarded sibling rule.
-		const guardedSelector = freshHover
-			.map( ( s ) => SGS_HOVER_NOT_TOUCH + ' ' + s )
-			.join( ',\n' );
-
-		const guardedRule = postcss.rule( { selector: guardedSelector } );
-		for ( const { prop, value } of decls ) {
-			guardedRule.append( postcss.decl( { prop, value } ) );
+/**
+ * CSS nesting the contract cannot rewrite: a rule or an at-rule inside a rule, when that rule or one around it carries
+ * `:hover` or `:active`. The PHP twin copies such a body verbatim, so it would ship without its guard and touch half.
+ */
+function nestingFindings( root ) {
+	const findings = [];
+	const note = ( node, selector ) => {
+		findings.push( { kind: 'nested-rule', selector, line: node.source && node.source.start ? node.source.start.line : 0 } );
+	};
+	root.walkRules( ( rule ) => {
+		if ( hasAncestorRule( rule ) && carriesState( rule ) ) {
+			note( rule, rule.selector );
 		}
+	} );
+	root.walkAtRules( ( atrule ) => {
+		if ( atrule.parent && 'rule' === atrule.parent.type && carriesState( atrule.parent ) ) {
+			note( atrule, `@${ atrule.name } ${ atrule.params }` );
+		}
+	} );
+	return findings;
+}
 
-		const chain = ancestorAtRuleChain( rule );
-		const wrapper = wrapForInsertion( guardedRule, chain );
+/** The indentation a rule's own line starts with, so a selector list keeps one member per line at that depth. */
+function indentOf( rule ) {
+	const before = ( rule.raws && rule.raws.before ) || '';
+	return before.slice( before.lastIndexOf( '\n' ) + 1 ).replace( /[^ \t]/g, '' );
+}
 
-		// Insert near the outermost ancestor (or the rule itself if none),
-		// so guarded output stays close to its source for readability.
-		const insertAfterNode = chain.length > 0 ? topOf( rule ) : rule;
-		pendingInsertions.push( { atRule: wrapper, after: insertAfterNode } );
+/** postcss's parse error (unbalanced braces, for one) as a finding. */
+function parseFinding( e ) {
+	return { kind: 'unparsable-stylesheet', selector: e && e.reason ? e.reason : String( e ), line: e && e.line ? e.line : 0 };
+}
 
-		guardedCount += freshHover.length;
+/**
+ * Run the transform over a stylesheet.
+ *
+ * @param {string} css      Input CSS.
+ * @param {string} filename For messages only.
+ * @returns {{css: string, guardedCount: number, touchCount: number, findings: Array<{kind: string, selector: string, line: number}>}}
+ */
+function transformCss( css, filename ) {
+	let root;
+	try {
+		root = postcss.parse( css, { from: filename } );
+	} catch ( e ) {
+		return { css, guardedCount: 0, touchCount: 0, findings: [ parseFinding( e ) ] };
+	}
+	const findings = nestingFindings( root );
+	let guardedCount = 0;
+	let touchCount = 0;
+	const existing = ruleKeySet( root );
 
-		// Strip the freshly-guarded members out of the original selector,
-		// leaving focus/other/already-guarded members exactly as they were.
-		const remaining = [ ...other, ...focus, ...alreadyGuarded ];
-		if ( 0 === remaining.length ) {
-			pendingRemovals.push( rule );
-		} else {
-			rule.selector = remaining.join( ',\n' );
+	const rules = [];
+	root.walkRules( ( rule ) => {
+		const sel = rule.selector || '';
+		if ( ( hasHover( sel ) || hasActive( sel ) ) && ! inKeyframes( rule ) && ! hasAncestorRule( rule ) ) {
+			rules.push( rule );
 		}
 	} );
 
-	// Apply removals first (cheap, no interaction with insertion targets
-	// since we insert AFTER the outermost ancestor of the original rule,
-	// never after the rule's own now-possibly-removed self in a way that
-	// would leave a dangling reference — postcss Node.after() only needs
-	// the node's current parent, which removal doesn't invalidate for a
-	// node whose parent is still in the tree).
-	for ( const rule of pendingRemovals ) {
-		if ( rule.parent ) {
-			rule.remove();
+	for ( const rule of rules ) {
+		let members;
+		try {
+			members = splitMembers( rule.selector );
+		} catch ( e ) {
+			findings.push( { kind: 'unparsable-selector', selector: rule.selector, line: rule.source && rule.source.start ? rule.source.start.line : 0 } );
+			continue;
+		}
+		const mouse = outermostMouseMedia( rule );
+		const next = contractMembers( members, !! mouse );
+		guardedCount += next.guarded;
+		const before = new Set( members.map( normalise ) );
+		const finalMembers = dedupe( next.members );
+		const fresh = finalMembers.filter( ( m ) => ! before.has( normalise( m ) ) && ! hasHover( m ) );
+		touchCount += fresh.length;
+		if ( finalMembers.map( normalise ).join( ',' ) !== members.map( normalise ).join( ',' ) ) {
+			rule.selector = finalMembers.join( ',\n' + indentOf( rule ) );
+		}
+		const body = bodyKey( rule );
+		for ( const m of fresh ) {
+			existing.add( ruleKey( contextOf( rule, false ), m, body ) );
+		}
+		if ( mouse ) {
+			const halfContext = contextOf( rule, true );
+			const missing = dedupe( next.touch ).filter( ( m ) => ! existing.has( ruleKey( halfContext, m, body ) ) );
+			if ( missing.length ) {
+				mouse.before( nestBetween( rule, mouse, rule.clone( { selector: missing.join( ',\n' + indentOf( rule ) ) } ) ) );
+				missing.forEach( ( m ) => existing.add( ruleKey( halfContext, m, body ) ) );
+				touchCount += missing.length;
+			}
 		}
 	}
 
-	for ( const { atRule, after } of pendingInsertions ) {
-		if ( after.parent ) {
-			after.after( atRule );
-		} else {
-			root.append( atRule );
-		}
-	}
-
-	return {
-		css: root.toString(),
-		findings,
-		guardedCount,
-		skippedAlreadyGuarded,
-	};
+	return { css: root.toString(), guardedCount, touchCount, findings };
 }
 
 /**
- * Walk up to the highest ancestor that is still a direct child of the
- * postcss Root (i.e. the outermost at-rule containing `node`, or `node`
- * itself if it has no at-rule ancestors).
+ * Every member that breaks the contract: an unguarded `:hover` outside `@media (hover: hover)`, or a `:hover` or
+ * `:active` member whose touch half is not in the stylesheet as an identical rule (same declarations, same at-rules);
+ * and input the contract cannot read (unbalanced braces) or rewrite (nesting under a rule that carries a state).
  *
- * @param {import('postcss').Node} node
- * @returns {import('postcss').Node}
+ * @param {string} css
+ * @param {string} filename
+ * @returns {{hoverMembers: number, activeMembers: number, findings: Array<{kind: string, selector: string, line: number}>}}
  */
-function topOf( node ) {
-	let cursor = node;
-	while ( cursor.parent && 'root' !== cursor.parent.type ) {
-		cursor = cursor.parent;
+function auditCss( css, filename ) {
+	let root;
+	try {
+		root = postcss.parse( css, { from: filename } );
+	} catch ( e ) {
+		return { hoverMembers: 0, activeMembers: 0, findings: [ parseFinding( e ) ] };
 	}
-	return cursor;
+	const findings = nestingFindings( root );
+	let hoverMembers = 0;
+	let activeMembers = 0;
+	const existing = ruleKeySet( root );
+	root.walkRules( ( rule ) => {
+		const sel = rule.selector || '';
+		if ( ( ! hasHover( sel ) && ! hasActive( sel ) ) || inKeyframes( rule ) || hasAncestorRule( rule ) ) {
+			return;
+		}
+		const line = rule.source && rule.source.start ? rule.source.start.line : 0;
+		let members;
+		try {
+			members = splitMembers( sel );
+		} catch ( e ) {
+			findings.push( { kind: 'unparsable-selector', selector: sel, line } );
+			return;
+		}
+		const inMouse = !! outermostMouseMedia( rule );
+		const context = contextOf( rule, true );
+		const body = bodyKey( rule );
+		const has = ( half ) => existing.has( ruleKey( context, half, body ) );
+		for ( const m of members ) {
+			const plain = unguarded( m );
+			if ( hasHover( plain ) && unguardable( plain ) ) {
+				continue;
+			}
+			if ( hasHover( plain ) ) {
+				hoverMembers++;
+				if ( plain === m && ! inMouse ) {
+					findings.push( { kind: 'unguarded-hover', selector: m, line } );
+					continue;
+				}
+				const t = touchMember( plain );
+				const half = t && ( t.negated ? withGuard( t.selector, SGS_HOVER_TOUCH_ONLY ) : t.selector );
+				if ( half && ! has( half ) ) {
+					findings.push( { kind: 'missing-touch-half', selector: m, line } );
+				}
+			} else if ( hasActive( plain ) ) {
+				activeMembers++;
+				const t = inMouse ? null : touchMember( plain );
+				if ( t && ! t.negated && ! has( t.selector ) ) {
+					findings.push( { kind: 'missing-press-half', selector: m, line } );
+				}
+			}
+		}
+	} );
+	return { hoverMembers, activeMembers, findings };
 }
 
-module.exports = { transformCss, SGS_HOVER_NOT_TOUCH };
+module.exports = { transformCss, auditCss, touchMember, mouseRemainder, SGS_HOVER_NOT_TOUCH, SGS_HOVER_TOUCH_ONLY, PRESSED_CLASS };

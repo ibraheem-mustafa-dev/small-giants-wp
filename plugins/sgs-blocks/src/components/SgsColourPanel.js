@@ -115,7 +115,9 @@
  *                            (FR-41-16).
  *                            · `after` — a React node rendered immediately
  *                            AFTER the row's control, inside the same row
- *                            wrapper. It exists because a hover TREATMENT
+ *                            wrapper, in a `.sgs-colour-panel__after` box that
+ *                            `assets/css/inspector-controls.css` spaces 16px
+ *                            below the colour control. It exists because a hover TREATMENT
  *                            selector and a cross-reference note have to sit
  *                            with the swatch they qualify, in the same panel,
  *                            or the operator meets the control and its
@@ -151,7 +153,9 @@ import { BaseControl, PanelBody } from '@wordpress/components';
 import DesignTokenPicker from './DesignTokenPicker';
 import GradientCapableColourControl from './GradientCapableColourControl';
 
-export default function SgsColourPanel( { rows } ) {
+// `initialOpen` (default closed): a block passes true only where Colour is the first panel of its Styles tab, because
+// only the first panel of each tab starts open (Spec 49 section 9.1; `scripts/data/first-panels.json`).
+export default function SgsColourPanel( { rows, initialOpen = false } ) {
 	const visible = ( rows || [] ).filter( Boolean );
 
 	if ( ! visible.length ) {
@@ -162,7 +166,7 @@ export default function SgsColourPanel( { rows } ) {
 		<InspectorControls group="styles">
 			<PanelBody
 				title={ __( 'Colour', 'sgs-blocks' ) }
-				initialOpen
+				initialOpen={ initialOpen }
 				className="sgs-colour-panel"
 			>
 				{ visible.map( ( row ) => {
@@ -202,7 +206,11 @@ export default function SgsColourPanel( { rows } ) {
 									  }
 									: {} ) }
 							/>
-							{ row.after }
+							{ row.after && (
+								<div className="sgs-colour-panel__after">
+									{ row.after }
+								</div>
+							) }
 						</div>
 					);
 				} ) }

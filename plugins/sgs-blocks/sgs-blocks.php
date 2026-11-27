@@ -122,6 +122,8 @@ require_once SGS_BLOCKS_PATH . 'includes/conditional-visibility.php';
 // Shared helper — scoped-<style> per-instance CSS var injection (Spec 32
 // no-inline contract). Required before block-link.php, which depends on it.
 require_once SGS_BLOCKS_PATH . 'includes/helpers-scoped-instance-vars.php';
+// Sizes each sideways-scrolling row's shadow-bleed band from what its items paint (render_block, priority 90).
+require_once SGS_BLOCKS_PATH . 'includes/helpers-shadow-bleed.php';
 
 // Shared helper — one rule for every block instance whose declarations are identical (Stage C).
 require_once SGS_BLOCKS_PATH . 'includes/helpers-shared-rules.php';
@@ -453,6 +455,11 @@ Sgs_Site_Info_Admin::register();
 // Tier-1 pipeline business-info sync — capability-gated remote write endpoint
 // (POST /sgs/v1/site-info, fill-if-empty).
 Sgs_Site_Info_Rest::register();
+
+// Media panel "Trim empty edges": POST /sgs/v1/media/trim saves an Imagick-trimmed copy as a new attachment
+// (the original stays); window.sgsMediaTrim tells the editor whether this host can.
+require_once SGS_BLOCKS_PATH . 'includes/class-sgs-media-trim.php';
+Sgs_Media_Trim::register();
 // FR-S9-10: boot the sgs/site-info block-bindings source so header/footer
 // paragraphs bound to copyright/tagline/socials/contact resolve on the frontend.
 // The class does not self-register; this call is what wires it.
@@ -658,9 +665,13 @@ require_once SGS_BLOCKS_PATH . 'includes/class-sgs-floating-ui-renderer.php';
 Sgs_Floating_UI_Customiser::register();
 Sgs_Floating_UI_Renderer::register();
 
-// SGS Touch Hover — the site-wide "Hover effects on touch screens" setting (Show on tap / Desktop only).
+// SGS Touch Hover — the site-wide "Hover effects on touch screens" setting (Show while pressed, the default / Show on
+// tap / Off on touch screens), and the pass that puts WordPress's inline CSS (global styles, SGS handles' inline
+// additions) under the same hover-on-touch contract.
 require_once SGS_BLOCKS_PATH . 'includes/class-sgs-touch-hover-setting.php';
 Sgs_Touch_Hover_Setting::register();
+require_once SGS_BLOCKS_PATH . 'includes/class-sgs-touch-hover-styles.php';
+Touch_Hover_Styles::register();
 
 // SGS AI Connector — wrapper around WP 7.0 native AI Connectors API.
 // Infrastructure-only: no AI calls. Safe-fail when no provider plugin is active.

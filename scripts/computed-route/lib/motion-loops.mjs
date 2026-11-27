@@ -52,6 +52,42 @@ export function measuredLoopOf( record, measured ) {
 	return loops.find( ( l ) => ! l.css && props.every( ( p ) => l.frames.some( ( f ) => p in f ) ) ) || null;
 }
 
+// A CSS animation record whose animation is a template value (`animation:{{ tickerAnim }}`: the record names the value,
+// not a keyframes rule, and holds no time) as the endless animation the render shows on its element: when the measured
+// widths show exactly one CSS animation name running there, the record is that loop, its name, keyframes, time and easing
+// read from the render (lib/motion-loops.mjs::resolvedLoop) and the widths it runs at deciding its range
+// (lib/fill-motion-element.mjs::elementEffects). Any other record, a value the render never shows running, or two
+// different animations measured on the element, or a loop another of the element's records (`others`) already names, is
+// returned unchanged, as is any record when 1440 was not sampled (the
+// widths it does not run at are then unknown). byWidth: sampleMotion()'s { 375, 768, 1440 }.
+export function templateValueLoop( record, byWidth, others = [] ) {
+	if ( 'css-animation' !== record?.mechanism || 'infinite' === record.iterations || Infinity === record.iterations || ! byWidth?.[ 1440 ] ) {
+		return record;
+	}
+	const named = ( record.properties || [] ).find( ( p ) => 'animation-name' === p.property )?.to;
+	const holes = [ ...String( record.source?.code || '' ).matchAll( /\banimation(?:-name)?\s*:\s*\{\{\s*([\w.$]+)\s*\}\}/g ) ].map( ( m ) => m[ 1 ] );
+	if ( ! named || ! holes.includes( named ) || ( record.properties || [] ).length !== 1 ) {
+		return record;
+	}
+	const names = new Set( Object.values( byWidth || {} ).flatMap( ( m ) => ( m?.loops || [] ).filter( ( l ) => l.css && l.name ).map( ( l ) => l.name ) ) );
+	if ( 1 !== names.size ) {
+		return record;
+	}
+	const [ name ] = names;
+	// The loop belongs to another record of the element: its own stylesheet animation by that name, or a record whose
+	// measured loop is that CSS loop. A record matching some other measured loop (a script loop beside it) claims nothing.
+	const namesIt = ( o ) => 'css-animation' === o.mechanism && ( o.properties || [] ).some( ( p ) => 'animation-name' === p.property && p.to === name );
+	const matches = ( o ) => Object.values( byWidth ).some( ( m ) => {
+		const l = measuredLoopOf( o, m );
+		return !! l && l.css && l.name === name;
+	} );
+	const claimed = ( others || [] ).some( ( o ) => o !== record && o.id !== record.id && ( namesIt( o ) || matches( o ) ) );
+	if ( claimed ) {
+		return record;
+	}
+	return { ...record, iterations: 'infinite', duration_ms: null, delay_ms: null, easing: null, direction: null, properties: [ { property: 'animation-name', from: null, to: name } ], templateValue: named };
+}
+
 // Whether the code states the record's values: no property is a formula, and a CSS animation names a rule whose
 // keyframes the record also lists (an `animation-name` row with no other property means the keyframes were not read).
 function statesValues( record ) {
@@ -136,6 +172,16 @@ const isLinear = ( e ) => null === e || 'linear' === e;
 const zero = ( v ) => 0 === v || '0px' === v || '0%' === v;
 // The note for a start offset an effect with no phase or delay field cannot hold: [] when the loop starts at once.
 const delayNotes = ( loop ) => ( ! loop.delay ? [] : [ loop.delay < 0 ? `the draft's loop starts ${ -loop.delay }ms part-way through its cycle; that start offset is not kept (the effect starts at once)` : `the draft's ${ loop.delay }ms start offset is not kept (the effect starts at once)` ] );
+
+// A float written as three keyframes that leave and return to the same pose at the half (`0%, 100% { y: 0 } 50% { y: -10px }`,
+// run forwards) is the two-keyframe float run to and fro at half the cycle: the same motion with the leg as its period.
+// Any other three-keyframe loop is returned as it was.
+function symmetricFloat( loop ) {
+	const [ a, b, c ] = loop.frames;
+	const same = 3 === loop.frames.length && 'normal' === loop.direction && Math.abs( ( loop.offsets?.[ 1 ] ?? 0.5 ) - 0.5 ) <= 0.01
+		&& [ ...new Set( [ ...Object.keys( a ), ...Object.keys( c ) ] ) ].every( ( k ) => JSON.stringify( a[ k ] ?? null ) === JSON.stringify( c[ k ] ?? null ) );
+	return same ? { ...loop, frames: [ a, b ], offsets: [ 0, 1 ], direction: 'alternate', duration: loop.duration / 2, fromThreeKeyframes: true } : loop;
+}
 // A translate end as px (0 for a zero), or null for a percentage the element's size would have to resolve.
 const pxEnd = ( v ) => ( zero( v ?? 0 ) ? 0 : 'number' === typeof v ? v : null );
 
@@ -156,7 +202,8 @@ export const LOOP_BUILDERS = {
 		const direction = 'translateX' === k ? ( sign < 0 ? 'left' : 'right' ) : ( sign < 0 ? 'up' : 'down' );
 		return { values: { speed: round( Math.abs( dist ) / ( loop.duration / 1000 ), 1 ), direction }, notes: [ `marquee speed ${ round( Math.abs( dist ), 1 ) }px over ${ round( loop.duration, 0 ) }ms`, ...delayNotes( loop ) ] };
 	},
-	'ambient-float'( loop, moving ) {
+	'ambient-float'( given, moving ) {
+		const loop = symmetricFloat( given );
 		if ( ! moving.every( ( k ) => /^translate[XY]$/.test( k ) ) || 2 !== loop.frames.length || ! /^(normal|alternate)$/.test( loop.direction ) ) {
 			return null;
 		}
@@ -170,7 +217,7 @@ export const LOOP_BUILDERS = {
 		if ( both ) {
 			values.travelY = to.translateY;
 		}
-		const notes = [];
+		const notes = loop.fromThreeKeyframes && ! /^(?:linear|ease-in-out)$/.test( String( loop.easing ?? '' ).trim() ) ? [ `the draft eases each leg of its three keyframes with ${ loop.easing }; the float runs the return leg as the mirror of the first` ] : [];
 		const cycle = ( 'alternate' === loop.direction ? 2 : 1 ) * loop.duration;
 		if ( loop.delay < 0 ) {
 			values.phase = Math.round( -loop.delay % cycle );

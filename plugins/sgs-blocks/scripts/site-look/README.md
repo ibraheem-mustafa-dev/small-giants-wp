@@ -7,6 +7,7 @@ The cloning route needs two things about a block: where each of its settings pai
 ```
 python site_look.py --snapshot sites/<client>/theme-snapshot.json --site <site> --out DIR --blocks sgs/button,sgs/cart [--woocommerce]
 python site_look.py --snapshot ... --site <site> --out DIR --all --jobs 4
+python site_look.py ... --check-parts      the completeness check: every part of the block's own that the record places is drawn by a render, or listed in unreachable-parts.json
 python -m pytest tests                     each mechanism has a test that fails with SITE_LOOK_MUTATE=<mechanism>
 ```
 
@@ -24,7 +25,21 @@ The key also holds `reach_hash()`: every Python module the builder imports (foun
 
 `write_block` looks in the checkout's own file first (`current`), then in the store (`current (store)`: the file is copied to the checkout, no build), then builds and writes the store copy by a temp name and a rename, so two processes building one key at once leave one whole file. A store file that does not parse, or names another block or key, is ignored and replaced. A look whose text names the checkout's folder (a PHP error message can) is not stored. A block's store files unused for 14 days are removed when its next look is stored. The route needs no change: `lib/setting-record.mjs::prepareLooks` and `siteLook` start the builder with the caller's environment, and `current (store)` counts as done.
 
+## Facts every client shares
+
+The value forms a setting takes (`settingFacts[*].forms`, 57% of a look's renders) and the content facts (`text`, `presence`, `link`) come out the same for every client, so `write_block` reads them once a code version and puts them in each client's look:
+
+| Step | What happens |
+|---|---|
+| Shared reading | `shared_facts` reads them under the theme's own `theme.json` (`neutral_snapshot`: no client tokens, no custom CSS) and keeps them in `<out>/_shared/<block>[.woocommerce].json` and the store's `_shared/<block>.<key>.json`, keyed by `shared_key` (the look's key without the snapshot; the `--woocommerce` flag stays in it) |
+| Client reading | `build_block(..., parts=CLIENT_PARTS, shared=...)` reads everything else (default paint, paint states, `discovered`, state looks, and the `slug` value form, whose marker is the client's own palette colour: `CLIENT_FORMS`) under the client's CSS and puts the shared facts in place (`with_forms`, `with_content`), in the order one whole reading gives |
+| Read whole instead | the client's custom CSS has a rule whose required classes are all on a page the shared facts were read from (`custom_css_reaches`; a rule needing no class, or a palette `has-` class, counts as reaching), a render behind the shared facts failed, or `--per-client-facts` is given |
+
+Proof: every block's look for Mama's, Indus and Eye Care, built with and without `--per-client-facts` at the same commit, is identical as canonical JSON (`tests/test_shared_facts.py` holds the assembly order, the key and the guard). Switches: `shared-facts` (read whole always), `shared-guard`, `shared-errors`.
+
 A block with many settings reads many pages (a page is one render under one held state): `sgs/nav-bar-menu` has 873 marked renders (the lengths of the `discover`, `content`, `forms` and `states` lists printed by `node scripts/computed-route/tools/site-look-bridge.mjs plan sgs/nav-bar-menu sites/<client>/theme-snapshot.json`) and builds in about ten minutes warm and under 1 GB (`python site_look.py --snapshot sites/mamas-munches-redesign/theme-snapshot.json --site mamas-munches-redesign --out DIR --blocks sgs/nav-bar-menu --jobs 1 --woocommerce`, run time and the peak resident memory of the process tree sampled with psutil). The Reader (`site_look.py::Reader.page`) keeps the `PAGE_KEEP` most recently used pages and every reading, so memory does not grow with the page count. The route's `lib/setting-record.mjs::prepareLooks` builds a block again, alone with one worker, only when the builder's failure looks like running out of room (a killed worker, `MemoryError`, nothing printed for the block); any other failure is final, and a block that failed stays failed for the process, with the builder's own words as its reason.
+
+Pages of one markup share their selections (`site_look.py::SelectMemo`, `::MemoCascade`): a page is one render under one held state, and most of a page's build is soupsieve selecting every rule against its markup. A held state (hover, focus, active, a condition) parses the same render again, so the builder installs `MemoCascade` as the cascade module's `Cascade` and reuses an answer for a page whose markup serialises byte for byte the same (md5 of the serialisation), keeping `SELECT_KEEP` markups a block; only the selectors the held state changes are selected again. The matches, their order and the error count are the plain `Cascade`'s (`tests/test_select_memo.py`). Switch: `select-memo`.
 
 ## How a block's look is read
 
@@ -42,8 +57,11 @@ The keys `scripts/computed-route/lib/cache.mjs::loadCalibration` hands the route
 | `elements[path][width][property]` | The default look, inherited properties left out (an inherited value the element sets itself is `_own:<property>`), with `_tag`, `_fs`, `_parentDisplay`, `_position`; `::before`, `::after` and `::placeholder` where drawn; `@controls`, `@companion`, `@scrim` for a panel the block opens outside its root, a piece it prints elsewhere and its scrim |
 | `pathClasses[path]`, `pathAttrs[path]` | Each element's classes, and the attributes it carries that a rule of the site's CSS tests (`site_look.py::tested_attrs`: the names in the stylesheets' attribute selectors, read with every declaration block emptied so a value such as a named grid line is never one, `class` and `style` aside; an element with none is left out): the item the fixture saves open carries `{open: ''}`, the current link `{aria-current: 'page'}`. The route's accordion pairing reads which fixture child is open from it (`scripts/computed-route/lib/skeleton-child-slots.mjs::unitSlots`). Switch: `path-attrs` |
 | `paintStates[name]` | `{when, elements}` for each paint state of the record's fixture |
+| `conditionalParts[path]` | `{tag, classes, parent, siblings, firstJob, setting}` for each element path a page the look reads (every marker page that gives `discovered`, `text`, `link` and `presence`) draws and the default look lacks: a part a setting switches on. `parent` and `siblings` are paths; `firstJob` is the first page (in job order) that draws it and `setting` the setting that page changes. The route offers these to a draft element only after the default parts fit nothing (`scripts/computed-route/lib/skeleton-part-pairing.mjs::pairAbsorbed`). Switch: `conditional-parts` |
+| `undrawnParts[part]` | The settings of each of the block's own parts (`sgs-<block>__<part>`) the record places that no render the look read draws. `--check-parts` fails one that is not in `unreachable-parts.json` (`{ "sgs/<block>": { "<part class>": "why no offline render draws it" } }`), and one listed that a render now draws |
 | `discovered[setting][property]` | `{slots, values: {value: {width: computed}}}`: what each value of a setting whose values are not CSS keywords paints |
 | `text`, `link`, `presence` | Where a text or link setting lands, and which parts a value shows or hides |
+| `settingFacts[setting].enumReads[value][longhand][width]`, `.enumStateReads[state][value]...` | What each value of a choice setting paints on its placement elements, at rest and with each state its placements name held (hover, focus, then the others sorted: active, current, open, checked, an `.is-` class), for the settings the route's `lib/enum-read-plan.mjs` picks (a value that is no CSS value of its property, or another setting placing the same property on the same part); a state reads only the route's state-look longhands (`site_look.py::enum_reads`, `::enum_states`). Switches: `enum-reads`, `enum-extra-states` |
 
 The renders behind `discovered`, `text`, `link` and `presence` are planned, and their readings folded, by the pure functions the route kept from calibration (`lib/calibrate*.mjs`), through `scripts/computed-route/tools/site-look-bridge.mjs`; the fold is ported here for speed and held equal to the route's by `tests/test_site_look.py::test_fold_matches_the_route`.
 

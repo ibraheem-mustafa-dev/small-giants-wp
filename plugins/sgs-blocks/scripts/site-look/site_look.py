@@ -27,7 +27,11 @@ code, so a file added there would mark every record stale.
 
 Usage:
   python site_look.py --snapshot sites/<client>/theme-snapshot.json --site <site> --out DIR [--blocks sgs/a,sgs/b | --all]
-                      [--woocommerce] [--jobs N]
+                      [--woocommerce] [--jobs N] [--check-parts]
+--check-parts is the completeness check: every part of the block's own the setting record places (`sgs-<block>__<part>`) is drawn
+by at least one render the look read (the default renders and the pages that set a setting: `undrawnParts` names the rest), or
+is listed in unreachable-parts.json with the reason no offline render draws it (`conditionalParts` holds the parts only those
+pages draw).
 """
 from __future__ import annotations
 
@@ -73,6 +77,94 @@ UID_CLASS = re.compile(r'^sgs-[a-z0-9-]+-[0-9a-f]{8}$')
 # Inherited properties the cascade reader does not compute (computed.py::INITIAL lacks them): kept here, not added there,
 # because a change to setting-record/ marks every record stale.
 EXTRA_INHERITED = {'font-style': 'normal', 'text-shadow': 'none'}
+
+
+# ---------------------------------------------------------------- the cascade's selections, shared by pages of one markup
+
+import cascade as C  # noqa: E402
+
+SELECT_KEEP = 24  # markups whose selections SelectMemo keeps at once (least recently used dropped first)
+
+
+class SelectMemo:
+    """Which elements each selector selects in a page's markup, kept per markup. The pages a block is read from share their
+    markup far more often than not: a value in a held state (hover, focus, active, an attribute condition) is the same render
+    as at rest, parsed again, and only the rules that test the state select anything different. soupsieve's answer depends
+    on the markup alone, so an answer is reused for a page whose markup serialises byte for byte the same, as the element at
+    the same place in document order. A markup is named by the md5 of its serialisation."""
+
+    def __init__(self, keep: int = SELECT_KEEP):
+        self.keep, self.docs = keep, {}
+        self.selects = self.reused = 0  # selections run, and selections answered from the memo
+
+    def picks(self, soup) -> dict:
+        """{selector: tuple of element indices in soup.find_all(True) order, or None when the selector raised}."""
+        key = hashlib.md5(str(soup).encode('utf-8', 'surrogatepass')).hexdigest()
+        got = self.docs.pop(key, None)
+        self.docs[key] = got = {} if got is None else got  # most recently used last
+        while len(self.docs) > self.keep:
+            del self.docs[next(iter(self.docs))]
+        return got
+
+
+class MemoCascade(C.Cascade):
+    """cascade.py::Cascade with each selection taken from MemoCascade.memo when the same markup has answered it (SelectMemo):
+    the same rules matched to the same elements, in the same order, with the same error count. The cascade module builds
+    every page's Cascade through this class while the site look runs (installed below); with no memo it is Cascade itself."""
+
+    memo = None  # the SelectMemo of the block being built (build_block sets a fresh one)
+
+    def __init__(self, soup, rules: list, held=()):
+        memo = MemoCascade.memo
+        if memo is None:
+            super().__init__(soup, rules, held)
+            return
+        self.soup, self.rules, self.held, self.errors, self.match = soup, rules, frozenset(held), 0, {}
+        els = soup.find_all(True)
+        present = {c for el in els for c in (el.get('class') or [])}
+        picks, index = memo.picks(soup), None
+        for r in rules:
+            sel = _resting(r.selector, self.held)
+            if not C.required_classes(sel) <= present:
+                continue  # a class the selector needs is on no element: the rule cannot match
+            got = picks.get(sel, _UNSEEN)
+            if got is _UNSEEN:
+                memo.selects += 1
+                try:
+                    hits = C.sv.select(sel, soup)
+                except Exception:  # noqa: BLE001 - as Cascade: an unreadable selector is an error and matches nothing
+                    picks[sel] = None
+                    self.errors += 1
+                    continue
+                if index is None:
+                    index = {id(e): n for n, e in enumerate(els)}
+                got = tuple(index[id(e)] for e in hits) if all(id(e) in index for e in hits) else None
+                if got is None:  # an element outside the document order (never seen): matched, not kept
+                    for el in hits:
+                        self.match.setdefault(id(el), []).append(r)
+                    continue
+                picks[sel] = got
+            elif got is None:
+                memo.reused += 1
+                self.errors += 1
+                continue
+            else:
+                memo.reused += 1
+            for n in got:
+                self.match.setdefault(id(els[n]), []).append(r)
+
+
+_UNSEEN = object()
+
+
+@functools.lru_cache(maxsize=1 << 16)
+def _resting(sel: str, held: frozenset) -> str:
+    """cascade.py::resting, kept per selector and held set (the same rules are rested for every page)."""
+    return C.resting(sel, held)
+
+
+if 'select-memo' not in MUTATE:
+    C.Cascade = MemoCascade
 
 
 def builder_hash(files=None) -> str:
@@ -237,27 +329,35 @@ def read_element(page, el, width: int, props: list, own_props: list, with_own: b
     return out
 
 
-def collect(page, top, prefix: str, els: dict, props: dict, with_own: bool) -> None:
+def collect(page, top, prefix: str, els: dict, props: dict, with_own: bool, only=None) -> None:
     """Every element of `top` (itself included) at every width, keyed as the route keys it, with its drawn pseudo-elements;
-    a key already read (by an earlier variant) is kept."""
+    a key already read (by an earlier variant) is kept. `only`: ({paths}, [longhands]) reads just those paths and those of the
+    longhands the full read would have taken (a choice setting's own placements), the values exactly as the full read gives them."""
     nodes = [top, *top.find_all(True)]
     for el in nodes:
         p = element_path(el, top)
         key = (f'{prefix} > {p}' if p else prefix) if prefix else p
         if key in els or el.name in ('style', 'script', 'template'):
             continue
-        byw = {}
-        for w in WIDTHS:
-            parent_vals = None
-            if isinstance(el.parent, Tag) and el.parent.name != '[document]':
-                parent_vals = {q: _value(page, el.parent, None, q, w, None) for q in EXTRA_INHERITED}
-            byw[str(w)] = read_element(page, el, w, props['read'], props['own'], with_own, parent_vals)
-        els[key] = byw
+        if only is not None and key not in only[0] and f'{key}::before' not in only[0] and f'{key}::after' not in only[0]:
+            continue
+        read_props = props['read'] if only is None else [q for q in only[1] if q in props['read']]
+        pseudo_props = props['pseudo'] if only is None else [q for q in only[1] if q in props['pseudo']]
+        if only is None or key in only[0]:
+            byw = {}
+            for w in WIDTHS:
+                parent_vals = None
+                if isinstance(el.parent, Tag) and el.parent.name != '[document]' and (only is None or any(q in EXTRA_INHERITED for q in read_props)):
+                    parent_vals = {q: _value(page, el.parent, None, q, w, None) for q in EXTRA_INHERITED}
+                byw[str(w)] = read_element(page, el, w, read_props, props['own'], with_own, parent_vals)
+            els[key] = byw
         for ps in ('before', 'after'):
+            if only is not None and f'{key}::{ps}' not in only[0]:
+                continue
             if all(page.computed(el, ps, w).get('_absent') for w in WIDTHS):
                 continue
-            els[f'{key}::{ps}'] = {str(w): {q: v for q in props['pseudo'] if (v := _value(page, el, ps, q, w, None)) is not None} for w in WIDTHS}
-        if el.name in ('input', 'textarea'):
+            els[f'{key}::{ps}'] = {str(w): {q: v for q in pseudo_props if (v := _value(page, el, ps, q, w, None)) is not None} for w in WIDTHS}
+        if only is None and el.name in ('input', 'textarea'):
             els[f'{key}::placeholder'] = {str(w): {q: v for q in props['text'] if (v := _value(page, el, 'placeholder', q, w, None)) is not None} for w in WIDTHS}
 
 
@@ -303,6 +403,50 @@ def tested_attrs(texts) -> set:
     return {m.group(1).lower() for t in texts for m in ATTR_SELECTOR.finditer(selectors_only(t))} - {'class', 'style'}
 
 
+def path_structure(page) -> dict:
+    """{path: {tag, classes, parent, siblings}} for every element read_page keys, on one page: the element's tag and
+    classes, the path of the element it sits in (None for a root, a `@controls` panel or a companion) and the paths of the
+    elements beside it in that parent, in document order."""
+    root = page.root
+    out = {}
+    if root is None:
+        return out
+
+    def walk(top, prefix):
+        keys = {}
+        nodes = [top, *top.find_all(True)]
+        for el in nodes:
+            if el.name not in ('style', 'script', 'template'):
+                p = element_path(el, top)
+                keys[id(el)] = (f'{prefix} > {p}' if p else prefix) if prefix else p
+        for el in nodes:
+            key = keys.get(id(el))
+            if key is None or key in out:
+                continue
+            par = el.parent if el is not top and isinstance(el.parent, Tag) else None
+            out[key] = {'tag': el.name, 'classes': list(el.get('class') or []),
+                        'parent': keys.get(id(par)) if par is not None else None,
+                        'siblings': [keys[id(s)] for s in _children(par) if s is not el and id(s) in keys] if par is not None else []}
+    walk(root, '')
+    for n, t in enumerate(controlled(page, root), 1):
+        walk(t, '@controls' if n == 1 else f'@controls:{n}')
+    return out
+
+
+def conditional_parts(seen: dict, elements: dict, setting_of: dict) -> dict:
+    """The element paths the pages read beside the default ones draw that the default look lacks, with where each sits:
+    {path: {tag, classes, parent, siblings, firstJob, setting}}. seen: {job: path_structure of that page}; setting_of:
+    {job: the setting its marker changed}. A part a setting switches on (a trailing icon, a badge, a drawer's open panel)
+    is drawn only by the page that sets it, so the default look cannot place a draft element there, but a reader that
+    finds the default parts fail can offer these (`firstJob` is the first such page, in job order)."""
+    out = {}
+    for job in sorted(seen):
+        for path, st in seen[job].items():
+            if path not in elements and path not in out:
+                out[path] = {**st, 'firstJob': job, 'setting': setting_of.get(job)}
+    return out
+
+
 def path_attrs(page, out: dict, names: set) -> None:
     """{path: {attribute: value}} for every element read_page keys that carries an attribute in `names` (a path keeps
     the first variant's element; an element with none is left out)."""
@@ -323,13 +467,13 @@ def path_attrs(page, out: dict, names: set) -> None:
         walk(t, '@controls' if n == 1 else f'@controls:{n}')
 
 
-def read_page(page, els: dict, props: dict, with_own: bool) -> None:
+def read_page(page, els: dict, props: dict, with_own: bool, only=None) -> None:
     root = page.root
     if root is None:
         return
-    collect(page, root, '', els, props, with_own)
+    collect(page, root, '', els, props, with_own, only)
     for n, t in enumerate(controlled(page, root), 1):
-        collect(page, t, '@controls' if n == 1 else f'@controls:{n}', els, props, with_own)
+        collect(page, t, '@controls' if n == 1 else f'@controls:{n}', els, props, with_own, only)
     uid = next((c for c in (root.get('class') or []) if UID_CLASS.match(c)), None)
     if uid:
         k = 0
@@ -337,10 +481,10 @@ def read_page(page, els: dict, props: dict, with_own: bool) -> None:
             if c is root or _inside(c, root) or _inside(root, c):
                 continue
             k += 1
-            collect(page, c, '@companion' if k == 1 else f'@companion:{k}', els, props, with_own)
+            collect(page, c, '@companion' if k == 1 else f'@companion:{k}', els, props, with_own, only)
         scrim = page.soup.select_one(f'.{uid}-scrim')
         if scrim is not None and not _inside(scrim, root):
-            collect(page, scrim, '@scrim', els, props, with_own)
+            collect(page, scrim, '@scrim', els, props, with_own, only)
 
 
 SECTION_MARK = '<!--sgs-site-look-block-->'
@@ -442,7 +586,12 @@ def _inside(el, anc) -> bool:
 # ---------------------------------------------------------------- one block
 
 
-def build_block(short: str, snapshot_file: Path, woocommerce: bool) -> dict:
+def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, shared=None) -> dict:
+    """The block's look under the snapshot. `parts` (default ALL_PARTS) names what is read here: CLIENT_PARTS reads all but
+    the value forms and the content facts, which come from `shared` (shared_facts, assembled by with_forms and
+    with_content); SHARED_PARTS reads only those two and returns the shared document (shared_doc)."""
+    parts = ALL_PARTS if parts is None else parts
+    MemoCascade.memo = SelectMemo()  # selections are shared between this block's pages only
     snapshot = json.loads(snapshot_file.read_text(encoding='utf-8'))
     props = load_props()
     fixtures = json.loads(FIXTURES.read_text(encoding='utf-8'))
@@ -457,7 +606,7 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool) -> dict:
     children = sorted(set(re.findall(r'"name": "sgs/([a-z0-9-]+)"', json.dumps(fixture.get('inner') or []))))
     insts = [i for i in pl['instances'] if i['isDefault'] or i.get('paintState')]
     bridge = bridge_plan(f'sgs/{short}', snapshot_file)
-    marked = bridge.get('discover', []) + bridge.get('content', []) + bridge.get('forms', []) + bridge.get('states', [])
+    marked = bridge.get('discover', []) + bridge.get('content', []) + bridge.get('forms', []) + bridge.get('states', []) + bridge.get('enums', [])
     jobs = {i['key']: RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in insts}
     jobs.update({f'b:{i["key"]}': RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in marked})
     results = rn.render_many(f'sgs/{short}', jobs, content, inner)
@@ -476,22 +625,42 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool) -> dict:
             path_classes(reader.page(i['key']), classes)
             path_attrs(reader.page(i['key']), attrs, names)
     paint_states = {}
-    for st in fixture.get('paintStates') or []:
+    for st in (fixture.get('paintStates') or []) if 'client' in parts else []:
         i = next((x for x in insts if x.get('paintState') == st['name']), None)
         if i is None or not results[i['key']].get('ok'):
             continue
         els = {}
         read_page(reader.page(i['key']), els, props, True)
         paint_states[st['name']] = {'when': st.get('when') or {}, 'elements': state_paint(resting(els, props), st.get('props'))}
-    facts = setting_facts(bridge, reader)
-    record = record_facts(short, bridge, reader, elements, classes)
+    facts = setting_facts(bridge, reader, parts)
+    record = record_facts(short, facts_view(bridge, parts), reader, elements, classes)
+    if 'client' not in parts:
+        return shared_doc(short, record, facts, reader, errors, elements)
+    # the pages the conditional parts are found on: this reading's, and the shared reading's (forms and content pages)
+    pages_read = reader.seen_pages if shared is None else {**shared['pages'], **reader.seen_pages}
+    if shared is not None:
+        record, facts = with_forms(shared['forms'], record, bridge.get('forms', [])), with_content(facts, shared['content'])
+    conditional = {} if 'conditional-parts' in MUTATE else conditional_parts(pages_read, elements, marker_settings(bridge))
+    undrawn = undrawn_parts(record_of(short), short, classes, conditional)
     return {'block': f'sgs/{short}', 'format': FORMAT, 'codeHash': rn.hash, 'elements': resting(elements, props),
             'pathClasses': classes, 'pathAttrs': {k: v for k, v in attrs.items() if v}, **({'settingFacts': record} if record else {}),
-            **({'paintStates': paint_states} if paint_states else {}), **facts,
+            **({'paintStates': paint_states} if paint_states else {}), **({'conditionalParts': conditional} if conditional else {}), **({'undrawnParts': undrawn} if undrawn else {}), **facts,
             **({'renderErrors': errors} if errors else {}), 'themeLoaded': pages.theme}
 
 
 # ---------------------------------------------------------------- per-setting facts
+
+
+def marker_settings(bridge: dict) -> dict:
+    """{job: the setting its marker page changes}, for every page of the bridge's plan that names one (a discovery
+    instance's `discover.attr`, a content instance's `content.attr`, a form or state marker's `setting`)."""
+    out = {}
+    for group in ('discover', 'content', 'forms', 'states'):
+        for i in bridge.get(group, []):
+            name = i.get('setting') or (i.get('discover') or {}).get('attr') or (i.get('content') or {}).get('attr')
+            if name:
+                out.setdefault(f'b:{i["key"]}', name)
+    return out
 
 
 BRIDGE = ROUTE / 'tools' / 'site-look-bridge.mjs'
@@ -504,11 +673,29 @@ def bridge_plan(block: str, snapshot_file: Path) -> dict:
     import subprocess
     p = subprocess.run(['node', str(BRIDGE), 'plan', block, str(snapshot_file)], capture_output=True, text=True, encoding='utf-8', cwd=str(ROUTE))
     if p.returncode:
+        oom = node_out_of_memory(p.returncode, p.stderr or '')
+        if oom:
+            # MemoryError, named on the FAILED line the route reads, so prepareLooks builds the block again alone
+            raise MemoryError(f'site-look-bridge plan {block}: Node ran out of memory (exit {p.returncode}): {oom}')
         raise RuntimeError(f'site-look-bridge plan {block}: {p.stderr[-600:]}')
     out = json.loads(p.stdout)
     if out.get('error'):
         raise RuntimeError(out['error'])
     return out
+
+
+# What Node prints when V8 cannot get memory: "FATAL ERROR: ... Allocation failed - JavaScript heap out of memory" followed
+# by a stack of about 1,000 characters, or GC trace lines ending "allocation failure"; on POSIX it exits 134 (SIGABRT).
+NODE_OOM = re.compile(r'heap out of memory|Allocation failed|allocation failure', re.I)
+
+
+def node_out_of_memory(code: int, stderr: str) -> str:
+    """The line of a failed Node's whole error output that says it ran out of memory ('exit 134' when only the exit code
+    says so), or '' when it failed for another reason."""
+    if 'node-oom' in MUTATE:
+        return ''
+    line = next((x.strip() for x in stderr.splitlines() if NODE_OOM.search(x)), '')
+    return line[:300] or ('exit 134' if code == 134 else '')
 
 
 PAGE_KEEP = 8  # settled pages a Reader keeps built at once (Reader.page)
@@ -523,6 +710,8 @@ class Reader:
     def __init__(self, pages, results, props):
         self.pages, self.results, self.props = pages, results, props
         self.memo, self.style_memo, self.content_memo = {}, {}, {}
+        self.seen_pages = {}  # {job: path_structure of that page}: every page the look reads, kept for conditional_parts
+        self.seen_classes = set()  # every class on a page this reader built (shared_doc keeps it for custom_css_reaches)
 
     def page(self, job: str, held=()):
         key = (job, tuple(held))
@@ -531,7 +720,10 @@ class Reader:
         if key not in self.memo:
             pg = self.pages.get(job, held=held)
             settle(pg, self.results[job])
+            self.seen_classes.update(c for el in pg.soup.find_all(True) for c in (el.get('class') or []))
             self.memo[key] = pg
+            if job not in self.seen_pages:
+                self.seen_pages[job] = path_structure(pg)
             if 'keep-pages' not in MUTATE:
                 for k in [k for k, v in self.pages.memo.items() if v is pg]:
                     del self.pages.memo[k]
@@ -542,12 +734,13 @@ class Reader:
     def ok(self, job: str) -> bool:
         return bool(self.results.get(job, {}).get('ok'))
 
-    def style(self, job: str, held=()) -> dict:
-        """{width: {path: {property: value}}}, as calibration's style reader returned a reading; `held` the states held."""
-        key = (job, tuple(held))
+    def style(self, job: str, held=(), only=None) -> dict:
+        """{width: {path: {property: value}}}, as calibration's style reader returned a reading; `held` the states held.
+        `only`: ({paths}, [longhands]) reads just those (see collect)."""
+        key = (job, tuple(held), None if only is None else (tuple(sorted(only[0])), tuple(only[1])))
         if key not in self.style_memo:
             els = {}
-            read_page(self.page(job, held), els, self.props, False)
+            read_page(self.page(job, held), els, self.props, False, only)
             self.style_memo[key] = transpose(els)
         return self.style_memo[key]
 
@@ -764,6 +957,33 @@ def part_paths(part: str, elements: dict, classes: dict) -> list:
     return sorted(set(out), key=lambda p: (_depth(p), p))
 
 
+UNREACHABLE = HERE / 'unreachable-parts.json'
+
+
+def undrawn_parts(record, short: str, classes: dict, conditional: dict) -> dict:
+    """{part class: [settings]} for each of the block's own parts (`sgs-<block>__<part>`) the setting record places that no page
+    the look read draws: its class is on no element of the default look and none of the conditional parts. Shared extension
+    classes (`sgs-bg-media`, `sgs-info-toggle`) and the root are not the block's own parts."""
+    prefix = f'sgs-{short}__'
+    drawn = {c for cl in [*classes.values(), *((v or {}).get('classes') or [] for v in conditional.values())] for c in cl}
+    placed = {}
+    for e in (record or {}).get('entries', []):
+        head = (e.get('part') or '').partition('::')[0].strip().split(' ')[0]
+        if head.startswith(prefix):
+            placed.setdefault(head, set()).add(e['setting'])
+    return {h: sorted(ss) for h, ss in sorted(placed.items()) if h not in drawn}
+
+
+def completeness(look: dict, short: str, listed: dict) -> list:
+    """The faults of one look's part completeness: a part the record places that no render draws and `unreachable-parts.json`
+    does not list (with the reason it cannot be drawn offline), and a part listed there that a render now draws."""
+    undrawn = look.get('undrawnParts') or {}
+    out = [f'{short}: the record places {part} ({", ".join(ss[:4])}{" ..." if len(ss) > 4 else ""}) but no render draws it, and '
+           f'{UNREACHABLE.name} does not list it: give the fixture a variant that draws it, or list it with the reason' for part, ss in undrawn.items() if part not in listed]
+    out += [f'{short}: {part} is listed in {UNREACHABLE.name} but a render draws it now: remove it from the list' for part in listed if part not in undrawn]
+    return out
+
+
 def track_count(value):
     """lib/calibrate.mjs::trackCount, reading a declared template too (the offline reader keeps `repeat(3, 1fr)` where a
     browser reports three px tracks)."""
@@ -850,7 +1070,7 @@ def record_facts(short: str, bridge: dict, reader: Reader, elements: dict, class
     forms: the value forms a marker of that form took on (a form is claimed only on this positive evidence: a claimed
     clamp() the block cannot hold would have Fill write a broken value). look: a state setting's look in its state."""
     paths = record_paths(record_of(short), elements, classes)
-    plan = bridge.get('discover', []) + bridge.get('forms', []) + bridge.get('states', [])
+    plan = bridge.get('discover', []) + bridge.get('forms', []) + bridge.get('states', []) + bridge.get('enums', [])
     out = {}
     for i in bridge.get('forms', []):
         state = i.get('state')
@@ -875,6 +1095,81 @@ def record_facts(short: str, bridge: dict, reader: Reader, elements: dict, class
         look = state_look(reader.style(job, held), ps, i['props'], bridge.get('stateLookProps') or [])
         if look:
             out.setdefault(i['setting'], {})['look'] = look
+    for setting, facts in enum_reads(bridge, reader, paths, plan).items():
+        out.setdefault(setting, {}).update(facts)
+    return out
+
+
+# The states each choice value's paint is read in first: rest, then the two a link or button changes its look in. Every other
+# state the setting's placements name follows (enum_states): pressed (active) and the conditions an attribute or class holds
+# (current, open, checked, disabled, an .is- class). A state the setting's placements never name is skipped, so a setting
+# with no hover rule records no hover reading.
+ENUM_STATES = ('', 'hover', 'focus')
+
+
+def enum_states(by_state: dict) -> tuple:
+    """The states a choice setting's values are read in: ENUM_STATES, then every other state its placements name, sorted."""
+    extra = [] if 'enum-extra-states' in MUTATE else sorted(s for s in by_state if s and s not in ENUM_STATES)
+    return (*ENUM_STATES, *extra)
+
+
+def held_for(state: str) -> tuple:
+    """The states held to read a placement's state: an interaction state as the reader holds it (HELD: focus with
+    focus-visible), any other the state word itself, as the setting record proves the placement (proof.py holds {state})."""
+    return HELD.get(state) or (state,)
+
+
+def enum_value_of(i, attrs):
+    """The value an enum instance's own baseline holds for the setting: what the baseline render has set, else the setting's
+    default (a per-device setting holds its value in the desktop tier)."""
+    v = attrs.get(i['setting'], i.get('enumDefault') or '')
+    return v.get('desktop', '') if isinstance(v, dict) else v
+
+
+def read_longhands(reading: dict, ps: list, props: list) -> dict:
+    """{longhand: {width: value}} of the setting's own properties, read on the shallowest of its placement paths that
+    carries each one."""
+    out = {}
+    for q in props:
+        for p in ps:
+            got = {str(w): v for w in WIDTHS if (v := ((reading.get(str(w)) or {}).get(p) or {}).get(q)) not in (None, '')}
+            if got:
+                out[q] = got
+                break
+    return out
+
+
+def enum_reads(bridge: dict, reader: Reader, paths: dict, plan: list) -> dict:
+    """{setting: {enumReads, enumStateReads}}: what each value of a choice paints, as lib/resolve-enum.mjs reads it.
+    enumReads[value][longhand][width] is the setting's own longhand on its placement elements with the value set, at rest
+    (the default value's reading comes from the baseline render, which holds it); enumStateReads[state][value] is the
+    same read with the state held (hover, focus, active, or a condition such as current or open: enum_states), so a hover
+    underline maps to the value that draws it on hover."""
+    out = {}
+    for i in [] if 'enum-reads' in MUTATE else bridge.get('enums', []):
+        base, job = _baseline(i, plan), f'b:{i["key"]}'
+        if not base or not (reader.ok(base) and reader.ok(job)):
+            continue
+        base_attrs = next((x['attrs'] for x in plan if f'b:{x["key"]}' == base), {})
+        held_value = enum_value_of(i, base_attrs)
+        by_state = paths.get(i['setting'], {})
+        for state in enum_states(by_state):
+            held = held_for(state) if state else ()
+            ps = by_state.get(state, [])
+            # a state is read only for the longhands the route compares in a state (stateLookProps): only the state choice reads it
+            props = i['props'] if not state else [q for q in i['props'] if q in (bridge.get('stateLookProps') or [])]
+            if not ps or not props:
+                continue
+            for value, render in ((i['enumValue'], job), (held_value, base)):
+                if value in (None, ''):
+                    continue
+                fact = out.setdefault(i['setting'], {})
+                bucket = fact.setdefault('enumReads', {}) if not state else fact.setdefault('enumStateReads', {}).setdefault(state, {})
+                if str(value) in bucket:
+                    continue  # an earlier instance (another fixture variant) already holds this value's reading
+                got = read_longhands(reader.style(render, held, (frozenset(ps), tuple(props))), ps, props)
+                if got:
+                    bucket[str(value)] = got
     return out
 
 
@@ -886,10 +1181,12 @@ def _baseline(i, plan):
     return f'b:{b["key"]}' if b else None
 
 
-def setting_facts(bridge: dict, reader: Reader) -> dict:
+def setting_facts(bridge: dict, reader: Reader, parts=None) -> dict:
     """The per-setting facts the route reads beside the setting record: `discovered` (what each value of a setting whose
     values are not CSS keywords paints) and `text`, `link`, `presence` (where a setting's text and link land, and which
-    parts a value shows or hides), each read against the instance's own baseline (its base, else its variant's default)."""
+    parts a value shows or hides), each read against the instance's own baseline (its base, else its variant's default).
+    `parts` (default ALL_PARTS): `discovered` and `noMarker` are read with 'client', the content facts with 'content'."""
+    parts = ALL_PARTS if parts is None else parts
     def baseline(i, plan):
         if i.get('baseKey'):
             b = next((x for x in plan if x.get('isBase') and x.get('baseKey') == i['baseKey']), None)
@@ -898,7 +1195,7 @@ def setting_facts(bridge: dict, reader: Reader) -> dict:
         return f'b:{b["key"]}' if b else None
     style_plan, content_plan = bridge.get('discover', []), bridge.get('content', [])
     discover = []
-    for i in style_plan:
+    for i in style_plan if 'client' in parts else []:
         if not i.get('discover'):
             continue
         base, job = baseline(i, style_plan), f'b:{i["key"]}'
@@ -907,19 +1204,29 @@ def setting_facts(bridge: dict, reader: Reader) -> dict:
     needles = tuple(sorted({i['content']['needle'] for i in content_plan if i.get('content', {}).get('needle')}))
     every = style_plan + content_plan
     content = []
-    for i in content_plan:
+    for i in content_plan if 'content' in parts else []:
         if not i.get('content'):
             continue
         base, job = baseline(i, content_plan) or baseline(i, every), f'b:{i["key"]}'
         if base and reader.ok(base) and reader.ok(job):
             content.append({'content': i['content'], 'contentDef': reader.content(base, needles), 'contentRead': reader.content(job, needles)})
     out = fold(discover, content)
-    if bridge.get('noMarker'):
+    if bridge.get('noMarker') and 'client' in parts:
         out['noMarker'] = sorted(set(bridge['noMarker']))
     return out
 
 
 def look_key(short: str, snapshot_file: Path, woocommerce: bool) -> str:
+    return _key(short, woocommerce, file_md5(snapshot_file))
+
+
+def shared_key(short: str, woocommerce: bool) -> str:
+    """The key of a block's shared facts (shared_facts): the look's key with the snapshot left out, since they are read
+    under the theme's own theme.json, which the key holds among the theme files."""
+    return _key(short, woocommerce, 'shared-facts')
+
+
+def _key(short: str, woocommerce: bool, client: str) -> str:
     fixtures = json.loads(FIXTURES.read_text(encoding='utf-8'))
     fixture = (fixtures.get(f'sgs/{short}') or {})
     rn_hash = RN.code_hash(PLUGIN, RN.fixture_files(fixture, FIXTURES_DIR), None)
@@ -928,7 +1235,7 @@ def look_key(short: str, snapshot_file: Path, woocommerce: bool) -> str:
     rec = RECORDS / f'{short}.json'
     # the fixture entry as written: a look is drawn from it, so an edit to it alone builds the look again
     entry = '' if 'fixture-key' in MUTATE else hashlib.md5(json.dumps(fixture, sort_keys=True).encode()).hexdigest()
-    for part in (builder_hash(), rn_hash, entry, file_md5(snapshot_file), str(woocommerce), ','.join(sorted(MUTATE)),
+    for part in (builder_hash(), rn_hash, entry, client, str(woocommerce), ','.join(sorted(MUTATE)),
                  file_md5(rec) if rec.is_file() else 'no-record',
                  *(file_md5(f) for f in sheet_inputs(short) + theme_files if f.is_file()),
                  reach_hash()):
@@ -1103,31 +1410,58 @@ def store_file(store: Path, site: str, short: str, key: str) -> Path:
     return store / site / f'{short}.{key}.json'
 
 
+# How often a read or a rename is tried while Windows refuses it because another process has the file open or is renaming
+# onto it (several workers, sweep workers or checkouts write one look or shared-facts file at once).
+SHARE_TRIES = 10
+
+
+def read_held(f: Path):
+    """The file's text, read again while Windows refuses to open it for a moment (another process is renaming onto it);
+    None when it is missing or stays refused."""
+    for attempt in range(SHARE_TRIES):
+        try:
+            return f.read_text(encoding='utf-8')
+        except PermissionError:
+            if 'share-retry' in MUTATE:
+                return None
+            time.sleep(min(0.02 * 2 ** attempt, 0.5))
+        except OSError:
+            return None
+    return None
+
+
 def read_look(f: Path, short: str, key: str):
     """The text of a look file when it parses and is this block's look under `key`; None for a missing, partial or other file."""
     try:
-        text = f.read_text(encoding='utf-8')
-        doc = json.loads(text)
-    except (OSError, ValueError):
+        text = read_held(f)
+        doc = json.loads(text) if text is not None else None
+    except ValueError:
+        return None
+    if doc is None:
         return None
     ok = isinstance(doc, dict) and doc.get('key') == key and doc.get('block') == f'sgs/{short}' and isinstance(doc.get('elements'), dict)
     return text if ok else None
 
 
 def atomic_write(f: Path, text: str) -> None:
-    """Write beside `f` under a name no other process uses, then rename onto `f`: a reader sees the old file or the whole new one."""
+    """Write beside `f` under a name no other process uses, then rename onto `f`: a reader sees the old file or the whole new one.
+    Windows refuses the rename while another process has `f` open or is renaming onto it: it is tried again with a growing
+    wait, and a refused rename is done when `f` already holds the same text (another writer of the same content won)."""
     f.parent.mkdir(parents=True, exist_ok=True)
     tmp = f.with_name(f'{f.name}.{_os.getpid()}.{uuid.uuid4().hex[:8]}.tmp')
+    tries = 1 if 'share-retry' in MUTATE else SHARE_TRIES
     try:
         tmp.write_text(text, encoding='utf-8')
-        for attempt in range(5):  # Windows refuses a rename onto a file another process has open for a moment
+        for attempt in range(tries):
             try:
                 _os.replace(tmp, f)
                 return
             except PermissionError:
-                if attempt == 4:
+                if 'same-text' not in MUTATE and read_held(f) == text:
+                    return
+                if attempt == tries - 1:
                     raise
-                time.sleep(0.1 * (attempt + 1))
+                time.sleep(min(0.05 * 2 ** attempt, 1.0))
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -1140,27 +1474,176 @@ def shareable(text: str) -> bool:
     return not any(x in low for x in forms)
 
 
-def store_look(store: Path, site: str, short: str, key: str, text: str) -> None:
-    """Keep a built look for every checkout, and drop this block's files no checkout has used for STORE_KEEP_DAYS."""
+def store_look(store: Path, site: str, short: str, key: str, text: str, check=None) -> None:
+    """Keep a built look for every checkout, and drop this block's files no checkout has used for STORE_KEEP_DAYS. `check`
+    (default read_look) tells a whole stored file from a partial one."""
     if not shareable(text):
         return
     f = store_file(store, site, short, key)
-    if read_look(f, short, key) is None:
+    if (check or read_look)(f, short, key) is None:
         atomic_write(f, text)
     for other in f.parent.glob(f'{short}.*.json'):
         if other != f and time.time() - other.stat().st_mtime > STORE_KEEP_DAYS * 86400:
             other.unlink(missing_ok=True)
 
 
+# ---------------------------------------------------------------- the facts every client shares
+
+# What build_block reads: 'client' the default paint, paint states, discovered values and state looks (the client's
+# snapshot changes them); 'forms' the value forms a setting takes; 'content' where a text or link setting lands and what a
+# value shows or hides. The forms and content facts come out the same for every client (measured 2026-11-26 on three
+# clients: 100% of entries), so they are read once a code version under the theme's own theme.json (shared_facts) and
+# each client's look is assembled from them (with_forms, with_content).
+ALL_PARTS = frozenset({'client', 'forms', 'content'})
+CLIENT_PARTS = frozenset({'client'})
+SHARED_PARTS = frozenset({'forms', 'content'})
+SHARED_SITE = '_shared'  # the folder the shared facts are kept in, beside the clients' (a client folder never starts with _)
+SHARED_FORMAT = 2  # 2: the shared pages' structure (`pages`) for the conditional parts
+CONTENT_KEYS = ('text', 'presence', 'link')
+# The value forms whose marker the client's snapshot picks (lib/calibrate-markers.mjs::plainMarkers: the slug marker is the
+# client's own palette colour furthest from black and white), so whether it takes depends on that client's palette and
+# defaults: these are read with the client's own reading, never shared. Under the theme's palette the slug marker's colour
+# equals some blocks' default colour and the form reads as not taken (one client site, 11 blocks, 2026-11-26).
+CLIENT_FORMS = frozenset({'slug'})
+
+
+def neutral_snapshot() -> Path:
+    """The snapshot the shared facts are read under: the theme's own theme.json, which merges over itself unchanged, has
+    no custom CSS, and gives the value-form plan a palette for its slug marker."""
+    return REPO / TH.THEME_REL / 'theme.json'
+
+
+def facts_view(bridge: dict, parts) -> dict:
+    """The bridge plan as record_facts reads it for `parts`: the value-form instances with 'forms', except those of a
+    CLIENT_FORMS form, which go with 'client'; the state (and any other per-client) instances only with 'client'. A
+    baseline is never one of these instances (the plan keeps every baseline in `discover`), so leaving them out changes
+    no other reading."""
+    view = dict(bridge)
+    own = lambda i: (i.get('marker') or {}).get('form') in CLIENT_FORMS  # noqa: E731
+    view['forms'] = [i for i in bridge.get('forms', []) if ('client' in parts if own(i) else 'forms' in parts)]
+    if 'client' not in parts:
+        view.update({k: [] for k, v in bridge.items() if isinstance(v, list) and k not in ('discover', 'content', 'forms', 'noMarker', 'stateLookProps')})
+    return view
+
+
+def shared_doc(short: str, record: dict, facts: dict, reader, errors: dict, elements: dict) -> dict:
+    """The facts every client shares, as shared_facts keeps them: `forms` {setting: [form]} in the order record_facts found
+    them, `content` the text, presence and link facts, `classes` every class on a page they were read from, and `pages`
+    {job: {path: structure}} the elements of those pages the default look lacks (path_structure), from which the client's
+    look finds its conditional parts with its own pages (conditional_parts reads no other path)."""
+    return {'block': f'sgs/{short}', 'format': SHARED_FORMAT,
+            'forms': {k: v['forms'] for k, v in record.items() if v.get('forms')},
+            'content': {k: facts[k] for k in CONTENT_KEYS if k in facts},
+            'classes': sorted(reader.seen_classes),
+            'pages': {j: kept for j, st in reader.seen_pages.items() if (kept := {p: v for p, v in st.items() if p not in elements})},
+            **({'renderErrors': errors} if errors else {})}
+
+
+def with_forms(forms: dict, record: dict, plan: list) -> dict:
+    """settingFacts as one build gives it: the shared forms and the client's own (CLIENT_FORMS, in `record`) merged in the
+    order the client's plan of value-form instances (`plan`, the bridge's `forms`) finds them, so every setting with a form
+    comes first, each `forms` before what the client's own reading adds (a state look)."""
+    own = {k: v['forms'] for k, v in record.items() if v.get('forms')}
+    out = {}
+    for i in plan:
+        name, form = i.get('setting'), (i.get('marker') or {}).get('form')
+        if form in forms.get(name, ()) or form in own.get(name, ()):
+            got = out.setdefault(name, {}).setdefault('forms', [])
+            if form not in got:
+                got.append(form)
+    for k, v in record.items():
+        out.setdefault(k, {}).update({x: y for x, y in v.items() if x != 'forms'})
+    return out
+
+
+def with_content(facts: dict, content: dict) -> dict:
+    """The per-setting facts as one build gives them: `discovered`, then text, presence and link, then `noMarker`."""
+    return {'discovered': facts.get('discovered', {}), **{k: content[k] for k in CONTENT_KEYS if k in content},
+            **({'noMarker': facts['noMarker']} if 'noMarker' in facts else {})}
+
+
+def custom_css_reaches(snapshot: dict, classes) -> bool:
+    """Whether a rule of the snapshot's own CSS (`styles.css`) could match an element of a page the shared facts were read
+    from, so that client's facts are read under its own CSS instead: a rule matches only an element (or ancestors) carrying
+    every class it requires (cascade.py::required_classes, the pre-filter the cascade itself applies). A rule that requires
+    no class, a palette class (`has-…`, named by the client's own slugs), or CSS that does not parse counts as reaching."""
+    import cascade as C
+    css = (snapshot.get('styles') or {}).get('css')
+    if not css or MUTATE & {'custom-css', 'shared-guard'}:
+        return False
+    try:
+        rules = C.flatten(css, 1, 0)
+    except Exception:  # noqa: BLE001 - CSS the reader cannot parse could match anything
+        return True
+    seen = set(classes)
+    return any({c for c in C.required_classes(r.selector) if not c.startswith('has-')} <= seen for r in rules)
+
+
+def read_shared(f: Path, short: str, key: str):
+    """The text of a shared-facts file when it parses and holds this block's facts under `key`; None otherwise."""
+    try:
+        text = read_held(f)
+        doc = json.loads(text) if text is not None else None
+    except ValueError:
+        return None
+    if doc is None:
+        return None
+    ok = (isinstance(doc, dict) and doc.get('key') == key and doc.get('block') == f'sgs/{short}' and doc.get('format') == SHARED_FORMAT
+          and isinstance(doc.get('forms'), dict) and isinstance(doc.get('content'), dict) and isinstance(doc.get('classes'), list)
+          and isinstance(doc.get('pages'), dict))
+    return text if ok else None
+
+
+def shared_facts(short: str, woocommerce: bool, out_root: Path) -> dict:
+    """The block's shared facts: from `<out_root>/_shared/` when current, else from the shared store (copied there), else
+    read under neutral_snapshot() and kept in both. Keyed by shared_key, so every client and checkout at the same code
+    takes the same file."""
+    key = shared_key(short, woocommerce)
+    local = out_root / SHARED_SITE / f'{short}{".woocommerce" if woocommerce else ""}.json'
+    text = read_shared(local, short, key)
+    store = look_store()
+    if text is None and store is not None and 'store' not in MUTATE:
+        text = read_shared(store_file(store, SHARED_SITE, short, key), short, key)
+        if text is not None:
+            atomic_write(local, text)
+    if text is not None:
+        return json.loads(text)
+    doc = build_block(short, neutral_snapshot(), woocommerce, parts=SHARED_PARTS)
+    doc['key'] = key
+    text = json.dumps(doc, indent=1)
+    atomic_write(local, text)
+    if store is not None:
+        try:
+            store_look(store, SHARED_SITE, short, key, text, check=read_shared)
+        except OSError:
+            pass  # the store is a convenience: a full or unwritable folder never fails a build
+    return doc
+
+
+def build_look(short: str, snapshot_file: Path, woocommerce: bool, out_root: Path, per_client: bool = False) -> dict:
+    """The block's look for one client: its own reading plus the shared facts. Read whole for the client (build_block
+    alone) with `per_client`, when a render behind the shared facts failed (a fact it would have given is missing there), or
+    when the client's custom CSS could reach a page the shared facts were read from."""
+    if per_client or 'shared-facts' in MUTATE:
+        return build_block(short, snapshot_file, woocommerce)
+    shared = shared_facts(short, woocommerce, out_root)
+    if shared.get('renderErrors') and 'shared-errors' not in MUTATE:
+        return build_block(short, snapshot_file, woocommerce)
+    if custom_css_reaches(json.loads(snapshot_file.read_text(encoding='utf-8')), shared['classes']):
+        return build_block(short, snapshot_file, woocommerce)
+    return build_block(short, snapshot_file, woocommerce, parts=CLIENT_PARTS, shared=shared)
+
+
 def write_block(args_tuple) -> tuple:
-    short, snapshot_file, woocommerce, out_dir, site = args_tuple
+    short, snapshot_file, woocommerce, out_dir, site, *rest = args_tuple
+    per_client = bool(rest and rest[0])
     out = Path(out_dir) / f'{short}.json'
     key = look_key(short, snapshot_file, woocommerce)
     if out.is_file():
         try:
-            if json.loads(out.read_text(encoding='utf-8')).get('key') == key:
+            if json.loads(read_held(out) or '{}').get('key') == key:
                 return short, 'current'
-        except (OSError, ValueError):
+        except (ValueError, AttributeError):
             pass
     store = look_store()
     if store is not None and 'store' not in MUTATE:
@@ -1173,7 +1656,7 @@ def write_block(args_tuple) -> tuple:
                 pass
             atomic_write(out, text)
             return short, 'current (store)'
-    doc = build_block(short, snapshot_file, woocommerce)
+    doc = build_look(short, snapshot_file, woocommerce, Path(out_dir).parent, per_client)
     doc.update(site=site, key=key, snapshot=hashlib.md5(snapshot_file.read_bytes()).hexdigest())
     text = json.dumps(doc, indent=1)
     atomic_write(out, text)
@@ -1200,12 +1683,15 @@ def main(argv=None) -> int:
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--woocommerce', action='store_true')
     ap.add_argument('--jobs', type=int, default=4)
+    ap.add_argument('--check-parts', action='store_true', help='fail when a part the record places is drawn by no render and not listed in unreachable-parts.json')
+    ap.add_argument('--per-client-facts', action='store_true',
+                    help="read the value forms and content facts under this client's CSS instead of taking the shared ones")
     a = ap.parse_args(argv)
     blocks = all_blocks() if a.all else [b.split('/', 1)[-1] for b in (a.blocks or '').split(',') if b]
     if not blocks:
         ap.error('name --blocks or --all')
     snap = a.snapshot.resolve()
-    jobs = [(b, snap, a.woocommerce, str(a.out / a.site), a.site) for b in blocks]
+    jobs = [(b, snap, a.woocommerce, str(a.out / a.site), a.site, a.per_client_facts) for b in blocks]
     failed = 0
     if a.jobs > 1 and len(jobs) > 1:
         # one block's failure is reported and the rest still build, as in the one-at-a-time path below
@@ -1226,6 +1712,14 @@ def main(argv=None) -> int:
             except Exception as exc:  # noqa: BLE001 - one block's failure is reported, the rest still build
                 failed += 1
                 print(f'{j[0]}: FAILED {type(exc).__name__}: {exc}', flush=True)
+    if a.check_parts:
+        listed_all = json.loads(UNREACHABLE.read_text(encoding='utf-8')) if UNREACHABLE.is_file() else {}
+        for b in blocks:
+            f = a.out / a.site / f'{b}.json'
+            if f.is_file():
+                for line in completeness(json.loads(f.read_text(encoding='utf-8')), b, listed_all.get(f'sgs/{b}') or {}):
+                    failed += 1
+                    print(line)
     return 1 if failed else 0
 
 

@@ -34,17 +34,26 @@ export const COVERAGE_WRITES = [
 // The roles an item key or draft field can play (data/item-roles.json, shape data/item-roles.schema.json): [[ role, words ]]
 // in priority order. Throws on a file that breaks the schema or names one role twice.
 export const ITEM_ROLES_FILE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data', 'item-roles.json' );
-export function loadItemRoles( file = ITEM_ROLES_FILE ) {
+function readItemRoles( file ) {
 	const data = JSON.parse( fs.readFileSync( file, 'utf8' ) );
 	const problems = schemaProblems( loadAjv(), file.replace( /\.json$/, '.schema.json' ), data );
 	const names = data.roles?.map( ( r ) => r.role ) ?? [];
 	names.filter( ( r, i ) => names.indexOf( r ) !== i ).forEach( ( r ) => problems.push( `/roles names "${ r }" twice` ) );
+	data.roles?.filter( ( r ) => r.takesUnmatched ).length > 1 && problems.push( '/roles: more than one role has takesUnmatched' );
 	if ( problems.length ) {
 		throw new Error( `${ file } does not match item-roles.schema.json:\n${ problems.join( '\n' ) }` );
 	}
-	return data.roles.map( ( r ) => [ r.role, new Set( r.words ) ] );
+	return data;
+}
+export const loadItemRoles = ( file = ITEM_ROLES_FILE ) => readItemRoles( file ).roles.map( ( r ) => [ r.role, new Set( r.words ) ] );
+// The role that also takes a draft field no other key matched (`takesUnmatched` in the roles data): { role, skip: Set of the roles a
+// field must not play } or null.
+export function loadUnmatchedRole( file = ITEM_ROLES_FILE ) {
+	const r = readItemRoles( file ).roles.find( ( x ) => x.takesUnmatched );
+	return r ? { role: r.role, skip: new Set( r.takesUnmatched.skipRoles ) } : null;
 }
 export const ITEM_ROLES = loadItemRoles();
+const UNMATCHED_ROLE = loadUnmatchedRole();
 
 export const wordsOf = ( name ) => String( name ).split( '.' ).pop().replace( /([a-z0-9])([A-Z])/g, '$1 $2' ).split( /[\s_-]+/ ).map( ( w ) => w.toLowerCase() ).filter( Boolean );
 // Every role a name's words name, in priority order: a field may take each; a key's first is its primary role.
@@ -64,7 +73,11 @@ const COLOUR_KEY_ROLES = new Set( Object.values( STYLE_FIELD_KEY_ROLE ) );
 // A field takes the key of its own name first. Otherwise, for each role the field plays in order, it takes an open key whose
 // primary role that is; only when the block's item has no such key does a key that names the role as a later one take it
 // (a team member's `name`, primary role author, takes a draft `title` when the item has no title key). Within either
-// tier a tie goes to the key sharing a word with the field.
+// tier a tie goes to the key sharing a word with the field. Last, a field still unmatched that the draft prints as visible words
+// (`text`: a field only an attribute carries, a path or an alt text, is never words), not a picture or a colour, and whose roles
+// include none of the unmatched role's `skipRoles` (a picture, a glyph, an address, an identity, a title or button label) takes an
+// open string key whose primary role is the unmatched role (a card's `subtitle`, data/item-roles.json `takesUnmatched`): a count, a
+// price, a tag. A field matched above is never moved; when several leftovers compete for one key the first in draft order wins.
 export function matchFields( fields, keys ) {
 	const map = {};
 	const used = new Set();
@@ -90,6 +103,12 @@ export function matchFields( fields, keys ) {
 				take( f, pick( f, open ) );
 				break;
 			}
+		}
+	}
+	if ( UNMATCHED_ROLE ) {
+		for ( const f of fields.filter( ( x ) => ! ( x.name in map ) && ! x.style && ! x.image && true === x.text && ! fieldRoles( x.name ).some( ( r ) => UNMATCHED_ROLE.skip.has( r ) ) ) ) {
+			const k = keys.find( ( x ) => ! used.has( x.key ) && ( null == x.type || 'string' === x.type ) && keyRoles( x )[ 0 ] === UNMATCHED_ROLE.role );
+			k && take( f, k );
 		}
 	}
 	return { map, unmatched: fields.filter( ( f ) => ! ( f.name in map ) ).map( ( f ) => f.name ) };
@@ -156,7 +175,8 @@ export function itemPicture( value, media = {} ) {
 	return 1 === new Set( hits.map( ( h ) => h.id ) ).size ? hits[ 0 ] : null;
 }
 
-// One item's settings from the draft item: { attrs, rows } where rows are [{ field, value, reason }] the item cannot hold.
+// One item's settings from the draft item: { attrs, rows } where rows are [{ field, value, reason }] the item cannot hold (a picture
+// to choose carries `picture: true`).
 export function itemAttrs( item, { map, keys, media, pages = null, label, snapshot = null } ) {
 	const attrs = {};
 	const rows = [];
@@ -166,7 +186,7 @@ export function itemAttrs( item, { map, keys, media, pages = null, label, snapsh
 		if ( 'image' === keyRoles( k )[ 0 ] || 'image' === keyRole( field ) ) {
 			const hit = null === v || undefined === v ? null : itemPicture( v, media );
 			if ( ! hit ) {
-				rows.push( { field, value: v ?? '', reason: `${ label }'s picture (${ field }${ v ? ` "${ v }"` : '' }) is chosen by the draft at run time or is no uploaded file: choose it in the item's ${ key } setting` } );
+				rows.push( { field, value: v ?? '', picture: true, reason: `${ label }'s picture (${ field }${ v ? ` "${ v }"` : '' }) is chosen by the draft at run time or is no uploaded file: choose it in the item's ${ key } setting` } );
 			} else {
 				attrs[ key ] = 'object' === k.type ? itemSource( hit ) : 'string' === k.type ? hit.url : hit.id;
 			}
@@ -209,6 +229,7 @@ export const identityKeys = ( keys ) => keys.filter( ( k ) => 'technical' === k.
 
 // Each built item's identity keys the draft left empty, written from the item's own words as a slug unique in the list
 // (`Ordering & delivery` -> `ordering-delivery`, a repeat -> `-2`), else `item-<n>`. A key the draft filled is kept.
+// Each item names the keys made up for it (`madeUp`), which are nothing the block shows.
 export function withIdentity( built, keys ) {
 	const ids = identityKeys( keys );
 	if ( ! ids.length ) {
@@ -219,6 +240,7 @@ export function withIdentity( built, keys ) {
 	const out = [];
 	for ( const [ i, b ] of built.entries() ) {
 		const attrs = { ...b.attrs };
+		const madeUp = [];
 		for ( const k of ids.filter( ( x ) => undefined === attrs[ x.key ] || '' === attrs[ x.key ] ) ) {
 			const base = slug( wordsOfItem( attrs ) ) || `item-${ i + 1 }`;
 			const taken = new Set( [ ...out, ...built.slice( i + 1 ) ].map( ( x ) => x.attrs[ k.key ] ).filter( Boolean ) );
@@ -227,8 +249,9 @@ export function withIdentity( built, keys ) {
 				id = `${ base }-${ n }`;
 			}
 			attrs[ k.key ] = id;
+			madeUp.push( k.key );
 		}
-		out.push( { ...b, attrs } );
+		out.push( { ...b, attrs, madeUp } );
 	}
 	return out;
 }
@@ -258,7 +281,7 @@ export function listDecisions( { block, target, node, list, media = {}, pages = 
 		return out;
 	}
 	const { map, unmatched } = matchFields( list.fields, target.keys );
-	const built = withIdentity( list.items.map( ( item, i ) => itemAttrs( item, { map, keys: target.keys, media, pages, label: `item ${ i + 1 }`, snapshot } ) ), target.keys );
+	const built = withIdentity( list.items.map( ( item, i ) => itemAttrs( item, { map, keys: target.keys, media, pages, label: `draft item ${ i + 1 }`, snapshot } ) ), target.keys );
 	const fields = Object.entries( map ).map( ( [ f, k ] ) => `${ f } -> ${ k }` ).join( ', ' ) || 'none matched';
 	if ( kids.length ) {
 		if ( kids.length !== built.length ) {
@@ -282,19 +305,28 @@ export function listDecisions( { block, target, node, list, media = {}, pages = 
 	for ( const f of unmatched.filter( ( name ) => ! styled.has( name ) && list.items.some( ( it ) => null != it[ name ] && '' !== it[ name ] ) ) ) {
 		out.rows.push( { field: f, value: list.items.map( ( it ) => it[ f ] ).filter( ( v ) => null != v ).join( ' | ' ), reason: `the draft's item field "${ f }" has no place in ${ block }'s ${ where } (no item key of its name or role)` } );
 	}
-	// Items holding nothing the block shows (only a link, or nothing) would replace the block's items with empty ones: one
-	// row names the list, never a row per item the block does not take.
+	// A list is never dropped (Bean 2026-10-28, register ruling S7; FR-48-97): items carrying a link are written as they are, and a
+	// picture field the block's items hold no setting for is one row naming the pictures to choose (one row a field, so a field
+	// whose pictures were read keeps its "no place" row alone). Items holding nothing but their
+	// identity keys (a slug Fill made itself) would replace the block's items with empty ones: one row names the list, never a
+	// row per item the block does not take.
 	const named = new Set( identityKeys( target.keys ).map( ( k ) => k.key ) );
-	if ( ! built.some( ( b ) => Object.keys( b.attrs ).some( ( k ) => 'link' !== keyRole( k ) && ! named.has( k ) ) ) ) {
-		out.rows.push( { field: '(items)', value: String( built.length ), reason: `the draft's ${ built.length } items carry no words or uploaded picture ${ block } can show, so its ${ where } are not written` } );
+	if ( ! built.some( ( b ) => Object.keys( b.attrs ).some( ( k ) => ! named.has( k ) ) ) ) {
+		out.rows.push( { field: '(items)', value: String( built.length ), reason: `the draft's ${ built.length } items carry no words, link or uploaded picture ${ block } can show, so its ${ where } are not written` } );
 		return out;
 	}
+	for ( const f of list.fields.filter( ( x ) => unmatched.includes( x.name ) && ( x.image || 'image' === keyRole( x.name ) ) && ! out.rows.some( ( r ) => r.field === x.name ) ) ) {
+		out.rows.push( { field: f.name, value: '', reason: `the draft draws a picture in each of its ${ built.length } items (${ f.name }: an image the draft fills at run time, or a placeholder) and ${ block }'s ${ where } hold no picture setting Fill can write: choose each picture in the editor` } );
+	}
 	built.forEach( ( b ) => out.rows.push( ...b.rows ) );
-	out.notes.push( `${ list.items.length } items from the draft's ${ list.source }, fields ${ fields }` );
+	// An item holding nothing the block shows (no setting but an identity key Fill made up) and no picture to choose is left out, never written
+	// as a blank item; a link of it that goes to no page keeps its row (above).
+	const kept = built.filter( ( b ) => Object.keys( b.attrs ).some( ( k ) => ! b.madeUp?.includes( k ) ) || b.rows.some( ( r ) => r.picture ) );
+	out.notes.push( `${ list.items.length } items from the draft's ${ list.source }, fields ${ fields }${ kept.length < built.length ? `; ${ built.length - kept.length } item(s) holding nothing to show and no picture to choose left out` : '' }` );
 	if ( 'attr' === target.kind ) {
-		out.writes.push( { attr: target.attr, value: built.map( ( b ) => b.attrs ) } );
+		out.writes.push( { attr: target.attr, value: kept.map( ( b ) => b.attrs ) } );
 	} else {
-		out.children = built.map( ( b ) => ( { name: target.child, attributes: b.attrs, innerBlocks: [] } ) );
+		out.children = kept.map( ( b ) => ( { name: target.child, attributes: b.attrs, innerBlocks: [] } ) );
 	}
 	return out;
 }

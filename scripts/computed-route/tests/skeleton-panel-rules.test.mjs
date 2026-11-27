@@ -407,6 +407,53 @@ test( 'NEGATIVE: items that draw an icon keep the block’s icon style, differin
 } );
 
 
+test( 'MUST FAIL: a code-built marquee whose items all hold an icon draws the bare-icon style, and the icon\'s colour is read at the first item\'s svg at the part that style draws (not the circle style\'s)', () => {
+	const STAR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>';
+	const strip = ( codeItems ) => N( 'section', {}, [ N( 'div', { style: 'overflow-x:hidden', hole: 'trustBar', words: 'A B', codeItems } ) ] );
+	const motion = new Set( [ 'Root/2' ] );
+	const BADGE = ( k ) => `.sgs-trust-bar__badge:nth-of-type(${ k })`;
+	const CIRCLE = ( k ) => `${ BADGE( k ) } > .sgs-trust-bar__circle > svg`;
+	const BARE = ( k ) => `${ BADGE( k ) } > .sgs-trust-bar__icon > svg`;
+	const CAL = {
+		itemGap: { slot: BADGE( 1 ) },
+		iconColour: { slot: CIRCLE( 1 ), slots: [ CIRCLE( 1 ), BARE( 1 ), CIRCLE( 2 ), BARE( 2 ) ] },
+		iconStrokeWidth: { slot: CIRCLE( 1 ), slots: [ CIRCLE( 1 ), BARE( 1 ), CIRCLE( 2 ), BARE( 2 ) ] },
+		iconBareSize: { slot: BARE( 1 ), slots: [ BARE( 1 ), BARE( 2 ) ] },
+		iconCircleSize: { slot: `${ BADGE( 1 ) } > .sgs-trust-bar__circle`, slots: [ `${ BADGE( 1 ) } > .sgs-trust-bar__circle` ] },
+	};
+	const items = ( a, b ) => [ { text: 'A', svg: a, marks: '', at: [ 0, 0 ] }, { text: 'B', svg: b, marks: '', at: [ 0, 1 ] } ];
+	const nodeOf = ( r ) => JSON.parse( JSON.stringify( r.skeleton ) )[ 0 ].innerBlocks[ 0 ];
+	const node = nodeOf( run( strip( items( STAR, STAR ) ), { motion, calSettings: () => CAL } ) );
+	assert.equal( node.attributes.badgeStyle, 'icon-bare', 'every item holds an icon: the bare-icon style, chosen from the draft' );
+	assert.equal( node.decided?.badgeStyle, undefined, 'a proposal, not a decision: Fill may still change it' );
+	assert.deepEqual( Object.keys( node.draftSlots ).sort(), [ BADGE( 1 ), BARE( 1 ) ].sort(), 'the icon is read at the bare style svg, never the circle style one, and at the first item only' );
+	// eslint-disable-next-line no-new-func
+	const walk = new Function( `return (${ node.draftSlots[ BARE( 1 ) ].js })` )();
+	const svg = { localName: 'svg' };
+	const item = { children: [], querySelector: ( q ) => ( 'svg' === q ? svg : null ) };
+	assert.equal( walk( { children: [ { children: [ item, item ] } ] } ), svg );
+	assert.equal( walk( { children: [ { children: [] } ] } ), null, 'no item, no element' );
+	// An icon inside a box the draft paints (the circle style) is not the bare-icon style, though every item holds one.
+	const boxed = nodeOf( run( strip( [ { text: 'A', svg: STAR, boxed: true, marks: '', at: [ 0, 0 ] }, { text: 'B', svg: STAR, boxed: true, marks: '', at: [ 0, 1 ] } ] ), { motion, calSettings: () => CAL } ) );
+	assert.equal( boxed.attributes.badgeStyle, undefined, 'every icon in a painted box: the block keeps its style' );
+	assert.equal( nodeOf( run( strip( [ { text: 'A', svg: STAR, boxed: false, marks: '', at: [ 0, 0 ] }, { text: 'B', svg: STAR, boxed: true, marks: '', at: [ 0, 1 ] } ] ), { motion, calSettings: () => CAL } ) ).attributes.badgeStyle, undefined, 'one boxed icon is enough to keep the block style' );
+	// One item with no icon keeps the block's style and reads no icon.
+	const mixed = nodeOf( run( strip( items( STAR, null ) ), { motion, calSettings: () => CAL } ) );
+	assert.equal( mixed.attributes.badgeStyle, undefined );
+	assert.deepEqual( Object.keys( mixed.draftSlots ), [ BADGE( 1 ) ] );
+	// The decisions entry is checked against the block, and without it the style is not chosen.
+	const bad = facts();
+	bad.decisions.rules.marqueeCodeItems.items = { ...bad.decisions.rules.marqueeCodeItems.items, icons: { ...bad.decisions.rules.marqueeCodeItems.items.icons, slots: [ 'noSuchIcon' ] } };
+	assert.ok( decisionsProblems( bad ).some( ( p ) => /rules\.marqueeCodeItems\.items must name/.test( p ) ) );
+	const badValue = facts();
+	badValue.decisions.rules.marqueeCodeItems.items = { ...badValue.decisions.rules.marqueeCodeItems.items, icons: { ...badValue.decisions.rules.marqueeCodeItems.items.icons, value: 'icon-nude' } };
+	assert.ok( decisionsProblems( badValue ).some( ( p ) => /marqueeCodeItems\.items\.icons must name one of the values.*icon-nude/.test( p ) ), 'a value the setting does not have is a decisions problem' );
+	assert.deepEqual( decisionsProblems( facts() ).filter( ( p ) => /marqueeCodeItems/.test( p ) ), [], 'the shipped values are the settings own' );
+	const noIcons = facts();
+	delete noIcons.decisions.rules.marqueeCodeItems.items.icons;
+	assert.equal( nodeOf( run( strip( items( STAR, STAR ) ), { motion, calSettings: () => CAL, facts: noIcons } ) ).attributes.badgeStyle, undefined );
+} );
+
 test( 'MUST FAIL: a drawer\'s <nav> whose only children are a loop of links is the drawer menu block (the navigation rule), not unwrapped as a bare list wrapper; a bare div and a page\'s nav still are', () => {
 	const links = () => [ N( 'a', { loop: true, words: 'Shop all', attrs: { href: '/shop/' } } ), N( 'a', { loop: true, words: 'Gifts', attrs: { href: '/gifts/' } } ) ];
 	const drawer = { 'S-1': { kind: 'drawer', name: 'Menu' } };
@@ -445,6 +492,20 @@ test( 'MUST FAIL: a list block made from a run of links reads its link part (the
 	assert.ok( list, 'the links are one list block' );
 	assert.deepEqual( list.draftSlots, { [ LINK ]: list.draftRef }, 'the link part is the first link, the node\'s draft element' );
 	assert.equal( listOf( {} ).draftSlots, undefined, 'negative control: no calibrated link part, no slot' );
+} );
+
+test( 'MUST FAIL: a list block made from a run of links reads its item padding at the first link only when every link pads the same above and below; links padded differently, or only sideways, leave it unread', () => {
+	const ITEM = '.sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)';
+	const link = ( words, href, style ) => N( 'a', { words, attrs: { href }, style } );
+	const find = ( list ) => list.flatMap( ( n ) => ( 'sgs/icon-list' === n.name ? [ n ] : find( n.innerBlocks || [] ) ) );
+	const slotsOf = ( styles ) => find( JSON.parse( JSON.stringify( run( N( 'section', {}, [ N( 'nav', { attrs: { 'aria-label': 'Shop' } }, [ N( 'div', { words: 'shop' } ), ...[ 'All Zookies', 'Gifts', 'Taster Trio' ].map( ( w, i ) => link( w, `/${ i }/`, styles[ i ] ) ) ] ) ] ), { calSettings: ( b ) => ( 'sgs/icon-list' === b ? { itemPaddingBlock: { slot: ITEM } } : {} ) } ).skeleton ) ) )[ 0 ].draftSlots;
+	const same = 'padding-top:5px;padding-bottom:5px';
+	assert.deepEqual( Object.keys( slotsOf( [ same, same, same ] ) ?? {} ), [ ITEM ], 'every link pads 5px above and below: read at the first link' );
+	assert.equal( slotsOf( [ same, same, 'padding-top:9px;padding-bottom:9px' ] ), undefined, 'one link padded differently: unread' );
+	assert.equal( slotsOf( [ same, 'padding-top:5px', same ] ), undefined, 'a link padded above only: unread' );
+	const side = 'padding-left:8px;padding-right:8px';
+	assert.equal( slotsOf( [ side, side, side ] ), undefined, 'sideways padding only reads zero above and below: unread' );
+	assert.equal( slotsOf( [ '', '', '' ] ), undefined, 'no padding: nothing to read' );
 } );
 
 test( 'MUST FAIL: a code-built marquee whose items hold no icon marks its word-only style as decided, and one with an icon marks nothing', () => {
@@ -643,6 +704,74 @@ test( 'NEGATIVE megaGroup.headedRun: a label over a gallery of picture links, a 
 	const direct = headedCol( [ card( 'One', '/one' ), card( 'Two', '/two' ) ] );
 	assert.equal( firstColumn( direct ).rule, 'megaGroup', 'a direct run stays a group' );
 	assert.equal( firstColumn( direct, { facts: facts( 'megaGroup.headedRun' ) } ).rule, 'megaGroup', 'and needs no headedRun entry' );
+} );
+
+// A column title set in capitals: with a run of text links below it (directly, or one wrapper down) it is the column's heading,
+// the same reading as megaGroup.headedRun; a kicker over more text stays a label.
+const capsTitle = ( words ) => N( 'p', { words, style: 'text-transform:uppercase' } );
+const blockOf = ( col, words ) => byWords( run( headedPanel( col ), { kind: 'menu', name: 'Panel', surfaces: header, openers: OPEN } ), words )?.block;
+
+test( 'column title: a caps title over one wrapper holding a run of text links is a heading, like a direct run; MUST FAIL on the direct-siblings-only reading', () => {
+	const wrapped = headedCol( [ capsTitle( 'By style' ), linkLoop() ] );
+	assert.equal( firstColumn( wrapped ).rule, 'megaGroup', 'the panel rule takes the column as a group' );
+	assert.equal( blockOf( wrapped, 'By style' ), 'sgs/heading', 'so its title is the heading of the group' );
+	const direct = headedCol( [ capsTitle( 'Shop by' ), N( 'a', { words: 'One', attrs: { href: '/one' } } ), N( 'a', { words: 'Two', attrs: { href: '/two' } } ) ] );
+	assert.equal( blockOf( direct, 'Shop by' ), 'sgs/heading', 'direct sibling links: unchanged' );
+	const inWrapper = headedCol( [ N( 'div', {}, [ capsTitle( 'Help' ), linkLoop() ] ) ] );
+	assert.equal( blockOf( inWrapper, 'Help' ), 'sgs/heading', 'the heading and the run together inside one wrapper' );
+	const second = headedCol( [ capsTitle( 'Most asked for' ), N( 'p', { words: 'Twelve frames people ask for most' } ), linkLoop(), capsTitle( 'All brands' ), linkLoop() ] );
+	assert.equal( blockOf( second, 'Most asked for' ), 'sgs/heading', 'the first title with a line of text before its run: the reading of the panel rule' );
+	assert.equal( blockOf( second, 'All brands' ), 'sgs/heading', 'a second title directly above its own run heads that run' );
+} );
+
+test( 'column title: the first leaf is the head of a run only when no later title sits between it and the run; a second title followed by bare links is a heading; MUST FAIL when the first leaf takes any later run', () => {
+	const kicker = headedCol( [ capsTitle( 'NEW' ), N( 'p', { words: 'Our latest frames' } ), capsTitle( 'All brands' ), linkLoop() ] );
+	assert.equal( blockOf( kicker, 'NEW' ), 'sgs/label', 'a kicker over text with a titled run further down is still a kicker' );
+	assert.equal( blockOf( kicker, 'All brands' ), 'sgs/heading', 'the title directly above the run heads it' );
+	const bare = ( words, href ) => N( 'a', { words, attrs: { href } } );
+	const links = headedCol( [ capsTitle( 'Most asked' ), bare( 'One', '/one' ), bare( 'Two', '/two' ), capsTitle( 'All brands' ), bare( 'Three', '/three' ), bare( 'Four', '/four' ) ] );
+	assert.equal( blockOf( links, 'Most asked' ), 'sgs/heading' );
+	assert.equal( blockOf( links, 'All brands' ), 'sgs/heading', 'a second title directly above bare text links heads them' );
+	const one = headedCol( [ capsTitle( 'Most asked' ), bare( 'One', '/one' ), bare( 'Two', '/two' ), capsTitle( 'Note' ), bare( 'Three', '/three' ) ] );
+	assert.equal( blockOf( one, 'Note' ), 'sgs/label', 'a title above one bare link is no run' );
+} );
+
+test( 'column title: one heading per run: of a kicker, a title and the run, or a title, a line of text and the run, only one leaf is the heading (the one that reads as a title by its style when only one does, else the nearest); MUST FAIL when every leaf above a run heads it', () => {
+	const kick = headedCol( [ capsTitle( 'NEW' ), capsTitle( 'Our latest frames' ), linkLoop() ] );
+	assert.notEqual( blockOf( kick, 'NEW' ), 'sgs/heading', 'two titles: the kicker above the nearer title is no second heading' );
+	assert.equal( blockOf( kick, 'Our latest frames' ), 'sgs/heading', 'the nearest title heads the run' );
+	const line = headedCol( [ capsTitle( 'Most asked' ), N( 'p', { words: 'Twelve frames people ask for most' } ), linkLoop() ] );
+	assert.equal( blockOf( line, 'Most asked' ), 'sgs/heading', 'the caps title heads the run, not the line of text under it' );
+	assert.notEqual( blockOf( line, 'Twelve frames people ask for most' ), 'sgs/heading', 'the line of text stays text' );
+	const intro = headedCol( [ N( 'p', { words: 'Intro line' } ), capsTitle( 'Sunglasses' ), linkLoop() ] );
+	assert.equal( blockOf( intro, 'Sunglasses' ), 'sgs/heading', 'a plain line above a caps title: the title heads' );
+	assert.notEqual( blockOf( intro, 'Intro line' ), 'sgs/heading' );
+	const bare = ( words, href ) => N( 'a', { words, attrs: { href } } );
+	const links = headedCol( [ capsTitle( 'Shop by' ), N( 'p', { words: 'Pick one below' } ), bare( 'One', '/one' ), bare( 'Two', '/two' ) ] );
+	assert.equal( blockOf( links, 'Shop by' ), 'sgs/heading' );
+	assert.notEqual( blockOf( links, 'Pick one below' ), 'sgs/heading', 'a line above bare links is no second heading' );
+	const two = headedCol( [ capsTitle( 'Most asked' ), linkLoop(), capsTitle( 'All brands' ), linkLoop() ] );
+	assert.equal( blockOf( two, 'All brands' ), 'sgs/heading', 'a second title above its own run still heads it' );
+} );
+
+test( 'column title: outside a header panel only the direct-sibling-links reading applies (a hero line above its button loop, a title above one wrapper of links on a page stay as they were); MUST FAIL when the panel readings run everywhere', () => {
+	const asPage = ( col ) => byWords( run( headedPanel( col ), { kind: 'page', name: 'Home' } ), 'Sunglasses' )?.block;
+	const wrapped = headedCol( [ capsTitle( 'Sunglasses' ), linkLoop() ] );
+	assert.equal( asPage( wrapped ), 'sgs/label', 'a caps title over a wrapper of links on a page is a label' );
+	const second = headedCol( [ N( 'p', { words: 'Intro line' } ), capsTitle( 'Sunglasses' ), linkLoop() ] );
+	assert.equal( asPage( second ), 'sgs/label', 'a leaf above a link run, not first in its column, is no column title on a page' );
+	assert.equal( blockOf( second, 'Sunglasses' ), 'sgs/heading', 'the same column in a header panel: the title of the run is a heading' );
+} );
+
+test( 'NEGATIVE column title: a caps kicker over text, a title over a picture gallery, a title with its run two wrappers below and a lone link stay labels', () => {
+	const kicker = headedCol( [ capsTitle( 'Single vision' ), N( 'p', { words: 'From 99' } ), N( 'p', { words: 'One pair of lenses' } ) ] );
+	assert.equal( blockOf( kicker, 'Single vision' ), 'sgs/label', 'a kicker followed by text lines is a kicker' );
+	const gallery = headedCol( [ capsTitle( 'Gallery' ), N( 'div', { style: 'display:grid' }, [ N( 'a', { loop: true, attrs: { href: '/b' } }, [ N( 'img', { attrs: { src: 'a.png', alt: '' } } ) ] ) ] ) ] );
+	assert.equal( blockOf( gallery, 'Gallery' ), 'sgs/label' );
+	const deep = headedCol( [ capsTitle( 'Deep' ), N( 'div', {}, [ N( 'div', {}, [ linkLoop() ] ) ] ) ] );
+	assert.equal( blockOf( deep, 'Deep' ), 'sgs/label', 'a run two wrappers below the title is out of reach of both readings' );
+	const lone = headedCol( [ capsTitle( 'Only' ), N( 'div', {}, [ N( 'a', { words: 'One', attrs: { href: '/one' } } ) ] ) ] );
+	assert.equal( blockOf( lone, 'Only' ), 'sgs/label', 'one link is no run' );
 } );
 
 // Columns of a panel row whose grid is an auto-fit or auto-fill repeat, a loop of text cards, a painted hairline row and a sole

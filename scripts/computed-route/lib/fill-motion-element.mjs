@@ -151,8 +151,10 @@ function pickEntrance( own, measured, runtime, others = [] ) {
 	}
 	const m = runtime.length ? matchByPose( runtime, measured ) : null;
 	if ( m?.record ) {
-		notes.push( `${ m.record.id }: the code picks this element at run time, and the render's from-pose matched it` );
-		return { record: m.record, notes, unmapped };
+		notes.push( `${ m.record.id }: the code picks this element at run time, and the render's from-pose matched it${ m.record.mergedFrom?.length > 1 ? ` (the writes ${ m.record.mergedFrom.join( ', ' ) } of one tween)` : '' }` );
+		const same = ( m.identical || [] ).filter( ( id ) => id !== m.record.id );
+		same.length && notes.push( `${ m.record.id }: ${ same.join( ', ' ) } play the same animation (one entrance the code reaches by several callers), so they are this entrance` );
+		return { record: m.record, notes, unmapped, also: same };
 	}
 	const oneShot = others.filter( ( r ) => /^(waapi|css-animation)$/.test( r.mechanism ) );
 	if ( m?.ambiguous ) {
@@ -179,7 +181,7 @@ export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offer
 		if ( s ) {
 			named.set( r.id, s );
 		}
-		return { r, c: s ? { kind: 'entrance' } : classify( r, { css: ctx.css } ) };
+		return { r, c: s ? { kind: 'entrance' } : classify( r, { css: ctx.css, records: ctx.records, template: ctx.template } ) };
 	} );
 	const unmapped = kinds.filter( ( x ) => 'skip' === x.c.kind ).map( ( x ) => ( { record: x.r.id, reason: x.c.reason } ) );
 	const pick = pickEntrance( kinds.filter( ( x ) => 'entrance' === x.c.kind ).map( ( x ) => x.r ), sampled?.[ 1440 ] || null, runtime, kinds.filter( ( x ) => 'skip' === x.c.kind ).map( ( x ) => x.r ) );
@@ -192,7 +194,7 @@ export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offer
 			unmapped.push( { record: pick.record.id, reason: e.unmapped } );
 		} else {
 			element.entrance = { base: e.layer };
-			used.push( pick.record.id );
+			used.push( pick.record.id, ...( pick.also || [] ) );
 			notes.push( ...e.notes.map( ( n ) => `${ pick.record.id }: ${ n }` ) );
 		}
 	}
@@ -218,9 +220,14 @@ export function elementEffects( records, { mdb, loops = null, runtimeLoops = [],
 	const out = { effects: [], css: [], unmapped: [], notes: [] };
 	const wide = loops?.[ 1440 ] || null;
 	let own = records.filter( ( r ) => 'effect' === classify( r, cls ).kind );
-	if ( ! own.length && wide?.loops?.length ) {
-		own = wide.loops.flatMap( ( l ) => runtimeLoopsFor( runtimeLoops, { ...wide, loops: [ l ] } ).slice( 0, 1 ) );
-		out.notes.push( ...own.map( ( r ) => `${ r.id }: the code picks this element at run time, and the endless animation on it matched` ) );
+	// The run-time loop records are matched at the widest width the render shows an endless animation on this element at,
+	// so a strip the code moves only on narrower screens (a static row on desktop) is found and limited below.
+	// Without a 1440 sample the widths it does not run at are unknown, so nothing is matched.
+	const shownAt = [ 1440, 768, 375 ].find( ( w ) => loops?.[ w ]?.loops?.length );
+	if ( ! own.length && wide && shownAt ) {
+		const shown = loops[ shownAt ];
+		own = shown.loops.flatMap( ( l ) => runtimeLoopsFor( runtimeLoops, { ...shown, loops: [ l ] } ).slice( 0, 1 ) );
+		out.notes.push( ...own.map( ( r ) => `${ r.id }: the code picks this element at run time, and the endless animation on it matched${ 1440 === shownAt ? '' : ` at ${ shownAt }px` }` ) );
 	}
 	const keep = ( record, e ) => ( e.unmapped ? out.unmapped.push( { record, reason: e.unmapped } ) : out.effects.push( { record, ...e } ) );
 	for ( const r of own ) {
@@ -256,7 +263,7 @@ export function elementEffects( records, { mdb, loops = null, runtimeLoops = [],
 			keep( `<${ a.tag } ${ a.attributeName || a.type || '' }>`, chooseEffect( loop, { tablet: at( 768 ), mobile: at( 375 ) }, { mdb } ) );
 		}
 	} );
-	if ( wide?.loops?.length && ! own.length ) {
+	if ( shownAt && ! own.length ) {
 		out.notes.push( `the render shows an endless animation on this element that no code record explains, so nothing is written (R-47-4)` );
 	}
 	return out;

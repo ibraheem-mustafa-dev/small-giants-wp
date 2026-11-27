@@ -95,6 +95,13 @@ def test_button_text_link_and_presence(tmp_path):
     assert look['presence']['iconPosition=only']['hides'] == ['.sgs-button__label']
 
 
+def blank_page():
+    """A stand-in page: an empty document with no block root, so the Reader can note its classes and structure (Reader.seen_classes, Reader.seen_pages)."""
+    from types import SimpleNamespace
+    from bs4 import BeautifulSoup
+    return SimpleNamespace(soup=BeautifulSoup('', 'html.parser'), root=None)
+
+
 def test_reader_holds_a_few_pages_not_every_page_it_read(monkeypatch):
     """MUST FAIL with SITE_LOOK_MUTATE=keep-pages: the Reader keeps the SL.PAGE_KEEP most recently used pages and drops the
     rest from its own memo and from the Pages' memo (a page it dropped is built again if asked for), so a block that reads
@@ -105,7 +112,7 @@ def test_reader_holds_a_few_pages_not_every_page_it_read(monkeypatch):
 
         def get(self, job, held=()):
             self.built += 1
-            self.memo[(job, frozenset(held), frozenset(), None, ())] = page = object()
+            self.memo[(job, frozenset(held), frozenset(), None, ())] = page = blank_page()
             return page
 
     monkeypatch.setattr(SL, 'settle', lambda page, res: None)
@@ -128,7 +135,7 @@ def test_reader_drops_the_least_recently_used_page(monkeypatch):
 
         def get(self, job, held=()):
             self.built += 1
-            self.memo[(job,)] = page = object()
+            self.memo[(job,)] = page = blank_page()
             return page
 
     monkeypatch.setattr(SL, 'settle', lambda page, res: None)
@@ -144,6 +151,27 @@ def test_reader_drops_the_least_recently_used_page(monkeypatch):
     assert pages.built == built, 'the page read again was kept'
     reader.page('j1')
     assert pages.built == built + 1, 'the page unused longest was dropped'
+
+
+def test_button_choice_readings(tmp_path):
+    """MUST FAIL with SITE_LOOK_MUTATE=enum-reads: what each linkUnderline value paints, at rest and with hover held, read from
+    the per-value renders (the route's lib/resolve-enum.mjs reads them): `always` underlines, `hover` rests plain and underlines on
+    hover, and the setting's default (unset, a value the plan has no instance for) is not a value at all."""
+    facts = build(tmp_path, 'button')['settingFacts']['linkUnderline']
+    for w in ('375', '768', '1440'):
+        assert facts['enumReads']['always']['text-decoration-line'][w] == 'underline'
+        assert facts['enumReads']['hover']['text-decoration-line'][w] == 'none'
+        assert facts['enumReads']['none']['text-decoration-line'][w] == 'none'
+        assert facts['enumStateReads']['hover']['hover']['text-decoration-line'][w] == 'underline'
+        assert facts['enumStateReads']['hover']['always']['text-decoration-line'][w] == 'underline'
+    assert '' not in facts['enumReads']
+
+
+def test_read_longhands_takes_the_shallowest_placement_that_carries_the_property():
+    reading = {'375': {'': {'flex-wrap': 'wrap'}, ' > a': {'flex-wrap': 'nowrap', 'gap': '4px'}}, '1440': {' > a': {'flex-wrap': 'nowrap'}}}
+    assert SL.read_longhands(reading, [' > a', ''], ['flex-wrap']) == {'flex-wrap': {'375': 'nowrap', '1440': 'nowrap'}}
+    assert SL.read_longhands(reading, ['', ' > a'], ['flex-wrap']) == {'flex-wrap': {'375': 'wrap'}}
+    assert SL.read_longhands(reading, [''], ['gap']) == {}
 
 
 def test_fold_matches_the_route(tmp_path):
@@ -227,6 +255,114 @@ def test_look_key_follows_the_fixture_entry(tmp_path, monkeypatch):
     assert SL.look_key('icon', SNAPSHOT, True) != before
 
 
+class FakePage:
+    """What path_structure reads of a page: its root element and its soup."""
+
+    def __init__(self, html: str, root_class: str):
+        from bs4 import BeautifulSoup
+        self.soup = BeautifulSoup(html, 'html.parser')
+        self.root = self.soup.find(class_=root_class)
+
+
+def test_a_part_only_a_marker_page_draws_is_kept_with_its_place():
+    """MUST FAIL with SITE_LOOK_MUTATE=conditional-parts (build_block drops the key) and before the key existed: the default
+    look held one render's parts, so a part a setting switches on (a trailing icon, a badge) had no path to be paired with."""
+    default = FakePage('<ul class="sgs-m"><li class="sgs-m__item"><a class="sgs-m__link"><span class="sgs-m__text">A</span></a></li></ul>', 'sgs-m')
+    marked = FakePage('<ul class="sgs-m"><li class="sgs-m__item"><a class="sgs-m__link"><span class="sgs-m__text">A</span>'
+                      '<i class="sgs-m__trailing"></i><b class="sgs-m__badge"></b></a></li></ul>', 'sgs-m')
+    elements = {p: {} for p in SL.path_structure(default)}
+    got = SL.conditional_parts({'default-v0': SL.path_structure(default), 'b:itemTrailing-on-v0': SL.path_structure(marked)}, elements,
+                               {'b:itemTrailing-on-v0': 'itemTrailing'})
+    assert sorted(got) == ['.sgs-m__item > .sgs-m__link > .sgs-m__badge', '.sgs-m__item > .sgs-m__link > .sgs-m__trailing']
+    trailing = got['.sgs-m__item > .sgs-m__link > .sgs-m__trailing']
+    assert trailing['tag'] == 'i'
+    assert trailing['classes'] == ['sgs-m__trailing']
+    assert trailing['parent'] == '.sgs-m__item > .sgs-m__link'
+    assert trailing['siblings'] == ['.sgs-m__item > .sgs-m__link > .sgs-m__text', '.sgs-m__item > .sgs-m__link > .sgs-m__badge']
+    assert trailing['firstJob'] == 'b:itemTrailing-on-v0'
+    assert trailing['setting'] == 'itemTrailing'
+    # a path the default look draws is never listed, and the root has no parent
+    assert '' not in got
+    assert SL.path_structure(default)['']['parent'] is None
+
+
+def test_conditional_parts_are_in_the_look_of_a_block_with_marker_pages(tmp_path):
+    """MUST FAIL with SITE_LOOK_MUTATE=conditional-parts: the pages the look reads for per-setting facts hold parts the
+    default render lacks (the badge of a nav-drawer-menu row is drawn only when an item carries a description)."""
+    look = build(tmp_path, 'nav-drawer-menu')
+    cp = look.get('conditionalParts') or {}
+    assert cp
+    assert not set(cp) & set(look['elements'])
+    one = next(iter(cp.values()))
+    assert {'tag', 'classes', 'parent', 'siblings', 'firstJob', 'setting'} <= set(one)
+
+
+def test_a_part_the_record_places_that_no_render_draws_must_be_listed():
+    """MUST FAIL before the check existed: a placed part drawn by no render (nav-drawer-menu's trailing icon, while the fixture
+    variants that draw it rendered nothing) was silent, so the look lacked it and pairing had nothing to pair with."""
+    record = {'entries': [{'setting': 'a', 'part': 'sgs-m__link'}, {'setting': 'b', 'part': 'sgs-m__trailing svg'}, {'setting': 'c', 'part': 'sgs-m__trailing'},
+                          {'setting': 'd', 'part': 'sgs-m__badge::after'}, {'setting': 'e', 'part': 'sgs-bg-media'}, {'setting': 'f', 'part': 'ROOT'}]}
+    classes = {'': ['sgs-m'], '.sgs-m__link': ['sgs-m__link']}
+    # the trailing icon and the badge are drawn by no render; the shared class and the root are not the block's own parts
+    got = SL.undrawn_parts(record, 'm', classes, {})
+    assert got == {'sgs-m__badge': ['d'], 'sgs-m__trailing': ['b', 'c']}
+    # a page that sets a setting draws the badge: it is drawn somewhere
+    cond = {'.sgs-m__link > .sgs-m__badge': {'tag': 'span', 'classes': ['sgs-m__badge']}}
+    assert SL.undrawn_parts(record, 'm', classes, cond) == {'sgs-m__trailing': ['b', 'c']}
+    faults = SL.completeness({'undrawnParts': got}, 'm', {'sgs-m__badge': 'view.js draws it after load'})
+    assert len(faults) == 1
+    assert 'sgs-m__trailing' in faults[0]
+    assert 'does not list it' in faults[0]
+    # listed and now drawn: stale entry
+    stale = SL.completeness({}, 'm', {'sgs-m__badge': 'old reason'})
+    assert len(stale) == 1
+    assert 'remove it from the list' in stale[0]
+    assert SL.completeness({'undrawnParts': got}, 'm', {'sgs-m__badge': 'x', 'sgs-m__trailing': 'y'}) == []
+
+
+def test_look_key_follows_the_route_plan_of_per_value_renders():
+    """The route decides which per-value instances a look reads (tools/site-look-bridge.mjs, lib/enum-read-plan.mjs), so both are
+    among the files a look's key hashes; a look built before a change to either would keep the earlier choice of settings."""
+    names = {f.name for f in SL.reach_files()}
+    assert {'site-look-bridge.mjs', 'enum-read-plan.mjs'} <= names
+
+
+class _SpyReader:
+    """A reader that answers every read with one value and records what it was asked for."""
+
+    def __init__(self):
+        self.calls = []
+
+    def ok(self, job):
+        return True
+
+    def style(self, job, held=(), only=None):
+        self.calls.append((job, tuple(held), only))
+        paths, props = only
+        return {str(w): {p: {q: 'underline' for q in props} for p in paths} for w in SL.WIDTHS}
+
+
+def test_enum_reads_read_only_the_paths_and_longhands_they_keep_and_skip_a_value_already_read():
+    """MUST FAIL with the reads unrestricted or repeated: a choice setting's reading asks for its own placement paths and
+    longhands only, a state only for the longhands the route compares in a state (stateLookProps), and a second fixture
+    variant's instance of a value already read costs no read."""
+    def inst(key, variant):
+        return {'key': key, 'variant': variant, 'setting': 's', 'props': ['text-decoration-line', 'background-size'], 'enumValue': 'always', 'enumDefault': '', 'attrs': {'s': 'always'}}
+    base = {'key': 'default-v0', 'isDefault': True, 'variant': 0, 'attrs': {}}
+    plan = [base, inst('s-enum-always-v0', 0), inst('s-enum-always-v1', 1)]
+    bridge = {'enums': [plan[1], plan[2]], 'stateLookProps': ['text-decoration-line']}
+    paths = {'s': {'': ['', ' > a'], 'hover': ['']}}
+    spy = _SpyReader()
+    got = SL.enum_reads(bridge, spy, paths, plan)
+    rest = [c for c in spy.calls if c[0] == 'b:s-enum-always-v0' and c[1] == ()]
+    assert rest and rest[0][2] == (frozenset(['', ' > a']), ('text-decoration-line', 'background-size')), 'a rest read takes its placement paths and its own longhands'
+    hover = [c for c in spy.calls if c[1] == ('hover',)]
+    assert hover and all(c[2][1] == ('text-decoration-line',) for c in hover), 'a hover read takes only the stateLookProps longhands'
+    assert not [c for c in spy.calls if c[0] == 'b:s-enum-always-v1'], 'the second variant of a value already read is not read'
+    assert got['s']['enumReads']['always']['text-decoration-line']['375'] == 'underline'
+    assert 'background-size' not in got['s']['enumStateReads']['hover']['always']
+
+
 def test_tested_attrs_reads_attribute_selectors():
     names = SL.tested_attrs(['.a[open] > b, .c[aria-current="page"], :not([hidden]) .x[class*=y] {color:red}',
                              '@media (min-width:1px){.d{grid-template-columns:[full-start] 1fr [full-end]}} .e[data-x]{content:"[nope]"}'])
@@ -234,7 +370,7 @@ def test_tested_attrs_reads_attribute_selectors():
     assert not names & {'class', 'full-start', 'full-end', 'nope'}
 
 
-@pytest.mark.parametrize('name', ['snapshot', 'custom-css', 'section', 'footer-move', 'wrapper-root', 'fold-depth', 'path-attrs', 'plain-fixture', 'fixture-key'])
+@pytest.mark.parametrize('name', ['snapshot', 'custom-css', 'section', 'footer-move', 'wrapper-root', 'fold-depth', 'path-attrs', 'plain-fixture', 'fixture-key', 'conditional-parts', 'enum-reads'])
 def test_every_switch_is_named_in_the_builder(name):
     """Each switch a must-fail test names is one the builder reads."""
     assert f"'{name}'" in (LOOK / 'site_look.py').read_text(encoding='utf-8')

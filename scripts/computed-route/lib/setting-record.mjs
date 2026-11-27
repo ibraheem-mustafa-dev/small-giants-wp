@@ -9,6 +9,9 @@
 //                         proved entries or unproved ones Bean's certainty rule accepted (`accepted`); an unproved entry
 //                         that is not accepted never enters `settings` and is listed in `untestedStates` with its cause
 //   discovered, text, link, presence, elements, paintStates  from the site look
+//   conditionalParts    { path: { tag, classes, parent, siblings, firstJob, setting } } the parts that pages setting a setting draw
+//                       and the default look lacks (a reader offers them only after the default parts fail:
+//                       lib/skeleton-part-pairing.mjs::pairAbsorbed)
 //   unplaced            { setting: why } for a setting the record places whose element the default look does not draw
 //   dead                settings the record tested that paint nothing and whose block_attributes row names no
 //                       property (a setting whose row names its property and element paints once its partner draws
@@ -69,6 +72,21 @@ export function runsShop( client, repo = REPO ) {
 	return Array.isArray( rows ) && rows.some( ( r ) => [ 'shop', 'product' ].includes( r?.postType ) );
 }
 
+// Whether a stage builds a look it reads and lacks: on unless SGS_NO_SITE is set (the route's tests read fixture looks),
+// and on whatever SGS_NO_SITE says when SGS_LOOK_BUILD=1 (the builder is offline: a sweep's workers run with SGS_NO_SITE
+// and build each look the first time a stage reads it, tools/route-sweep.mjs).
+export const LOOK_BUILD_ENV = 'SGS_LOOK_BUILD';
+export const lookBuildOn = ( env = process.env ) => '1' === env[ LOOK_BUILD_ENV ] || ! env.SGS_NO_SITE;
+
+// What starts the look builder (spawnSync's signature). useLookRunner swaps it for a test and returns the one it replaced,
+// so a test can see which blocks a stage has built without running the builder.
+let lookRunner = spawnSync;
+export function useLookRunner( run ) {
+	const was = lookRunner;
+	lookRunner = run || spawnSync;
+	return was;
+}
+
 const lookFile = ( dir, client, block ) => path.join( dir, client, `${ slugOf( block ) }.json` );
 
 // The file a block's site look for a client is kept in.
@@ -87,10 +105,11 @@ export const LOOK_JOBS = 2;
 export const lookJobs = ( env = process.env ) => Math.max( 1, Number( env.SGS_LOOK_JOBS ) || LOOK_JOBS );
 // A block the builder could not build keeps its reason for this process: it is never built again, and siteLook reports the reason.
 const failures = new Map();
-// What a builder that ran out of room prints for a block (a worker killed, memory, a render that did not finish), or prints
-// nothing: only these are worth a second try; a missing fixture or module fails the same way again.
-const RESOURCE_FAILURE = /BrokenProcessPool|MemoryError|TimeoutExpired|terminated abruptly|printed nothing for it/;
-export function prepareLooks( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO, build = ! process.env.SGS_NO_SITE, run = spawnSync, log = () => {} } = {} ) {
+// What a builder that ran out of room prints for a block (a worker killed, memory, a render that did not finish, the bridge's
+// Node refused memory: V8's `allocation failure`, 2026-11-26 on a loaded machine), or prints nothing: only these are worth a
+// second try; a missing fixture or module fails the same way again.
+const RESOURCE_FAILURE = /BrokenProcessPool|MemoryError|TimeoutExpired|terminated abruptly|allocation failure|heap out of memory|printed nothing for it/;
+export function prepareLooks( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO, build = lookBuildOn(), run = lookRunner, log = () => {} } = {} ) {
 	const snapshot = path.join( repo, 'sites', String( client ), 'theme-snapshot.json' );
 	const keyOf = ( b ) => `${ dir }|${ client }|${ b }`;
 	const sgs = [ ...new Set( blocks ) ].filter( ( b ) => /^sgs\//.test( b ) && ! checked.has( keyOf( b ) ) );
@@ -120,8 +139,11 @@ export function prepareLooks( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO
 }
 
 // The block's site look for the client (sites/<client>/theme-snapshot.json), built (or confirmed current) by the builder
-// once per process. With SGS_NO_SITE set (the route's tests) nothing is built: a missing look reads as missing.
-export function siteLook( block, client, { dir = SITE_LOOK_DIR, repo = REPO, build = ! process.env.SGS_NO_SITE } = {} ) {
+// once per process, the first time a stage reads it: a proposal gets the look of every block it reads (a chosen block, a
+// helper a rule names) and builds no other. With the build off (lookBuildOn) nothing is built: a missing look reads as
+// missing, and the paint gate stops a run whose tree uses it (lib/paint-gate.mjs::assertPaints). A build that fails keeps
+// its reason. `run` stands in for spawnSync (tests).
+export function siteLook( block, client, { dir = SITE_LOOK_DIR, repo = REPO, build = lookBuildOn(), run = lookRunner } = {} ) {
 	const file = lookFile( dir, client, block );
 	const key = `${ dir }|${ client }|${ block }`;
 	if ( build && failures.has( key ) ) {
@@ -134,9 +156,10 @@ export function siteLook( block, client, { dir = SITE_LOOK_DIR, repo = REPO, bui
 			return { missing: `${ client } has no theme snapshot (sites/${ client }/theme-snapshot.json), so its look cannot be built` };
 		}
 		const args = [ BUILDER, '--snapshot', snapshot, '--site', client, '--out', dir, '--blocks', block, '--jobs', '1', ...( runsShop( client, repo ) ? [ '--woocommerce' ] : [] ) ];
-		const r = spawnSync( 'python', args, { encoding: 'utf8', cwd: REPO } );
-		if ( r.status ) {
-			return { missing: `the site look of ${ block } for ${ client } did not build: ${ ( r.stderr || r.stdout || '' ).slice( -400 ) }` };
+		const r = run( 'python', args, { encoding: 'utf8', cwd: REPO } );
+		if ( r.status || r.error ) {
+			failures.set( key, `the site look of ${ block } for ${ client } did not build: ${ ( r.stderr || r.stdout || r.error?.message || '' ).slice( -400 ) }` );
+			return { missing: failures.get( key ) };
 		}
 	}
 	if ( ! fs.existsSync( file ) ) {
@@ -449,14 +472,21 @@ export function recordRows( db, block ) {
 // `property` stays the first. Empty for a one-property setting, so its entry keeps its old shape (lib/css-families.mjs::paintedProps
 // reads either).
 function manyProperties( props, first ) {
-	const shorts = [ ...new Set( [ first, ...props ].map( ( p ) => splitProperty( p ).short ) ) ];
+	const shorts = [ ...new Set( [ first, ...props ].map( ( p ) => splitProperty( physicalSize( p ) ).short ) ) ];
 	return shorts.length > 1 ? { properties: shorts } : {};
 }
 
+// A size the record spells logically (`inline-size`, `min-block-size`, what the cascade reader reports) is the physical size the
+// block_attributes row and the draft state (width, min-height): a setting painting `width` and `height` is found on rows painting
+// `inline-size` and `block-size`, not on the unrelated rows of the same block (the tap-target minimum on an icon's link).
+const PHYSICAL_SIZE = { 'inline-size': 'width', 'block-size': 'height', 'min-inline-size': 'min-width', 'min-block-size': 'min-height', 'max-inline-size': 'max-width', 'max-block-size': 'max-height' };
+const physicalSize = ( p ) => PHYSICAL_SIZE[ p ] ?? p;
+const SIZE_PROPS = [ 'width', 'height', 'min-width', 'min-height', 'max-width', 'max-height' ];
+
 // One setting's entry from its usable rows: the rows on its own property (the block_attributes row's, else the first
 // row's) give its slots and widths; its other rows are its effects.
-function settingEntry( block, name, rows, row, look, facts ) {
-	const long = ( props ) => [ ...new Set( props.flatMap( ( p ) => [ p, ...longhands( p ) ] ) ) ];
+function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [] ) {
+	const long = ( props ) => [ ...new Set( props.flatMap( ( p ) => [ physicalSize( p ), ...longhands( physicalSize( p ) ) ] ) ) ];
 	const own = longhands( row?.css_property || '' );
 	const primaryProps = own.length ? long( own ) : long( rows[ 0 ].props );
 	const onProp = rows.filter( ( r ) => long( r.props ).some( ( p ) => primaryProps.includes( p ) ) );
@@ -466,7 +496,17 @@ function settingEntry( block, name, rows, row, look, facts ) {
 	const inState = onProp.filter( ( r ) => ( r.state || null ) === wantState );
 	const main = inState.length ? inState : onProp.length ? onProp : rows;
 	const pathsOf = ( r ) => rowPaths( r, look, block );
-	const slots = [ ...new Set( main.flatMap( pathsOf ) ) ].sort( byDepth );
+	let slots = [ ...new Set( main.flatMap( pathsOf ) ) ].sort( byDepth );
+	// A size setting is placed on the element its block_attributes row names (an icon's size on its glyph, its shape size on its
+	// shape), not on every element the size also reaches: the glyph size sizes the shape too while the shape has no size of its own.
+	// The element's part is the selector the block's manifest names, else every part another element owns for the same property
+	// is left out (the shape's own size setting owns the shape; BEM names a part `sgs-<block>__<element>`).
+	if ( row?.css_element && primaryProps.length && primaryProps.every( ( p ) => SIZE_PROPS.includes( p ) ) ) {
+		const named = elementPaths( block, row.css_element, look, elementsOf );
+		const owned = new Set( ( rivals || [] ).filter( ( r ) => r.css_element !== row.css_element && 'root' !== r.css_element && long( longhands( r.css_property || '' ) ).some( ( q ) => primaryProps.includes( q ) ) ).flatMap( ( r ) => partPaths( `sgs-${ slugOf( block ) }__${ r.css_element }`, look ) ) );
+		const onElement = named.length ? slots.filter( ( p ) => named.includes( p ) ) : slots.filter( ( p ) => ! owned.has( p ) );
+		onElement.length && ( slots = onElement );
+	}
 	if ( ! slots.length ) {
 		return null;
 	}
@@ -476,7 +516,7 @@ function settingEntry( block, name, rows, row, look, facts ) {
 	const entry = {
 		slot: slots[ 0 ],
 		slots,
-		property: splitProperty( prop ).short,
+		property: splitProperty( physicalSize( prop ) ).short,
 		...manyProperties( main.flatMap( ( r ) => r.props ).filter( ( p ) => long( [ p ] ).some( ( q ) => primaryProps.includes( q ) ) ), prop ),
 		state: row?.css_state || main[ 0 ].state || null,
 		forms: facts?.forms || [],
@@ -488,6 +528,7 @@ function settingEntry( block, name, rows, row, look, facts ) {
 		...( main.every( ( r ) => r.unproved ) ? { accepted: true } : {} ),
 		...( variantOnlyOf( main, row?.css_element, compounds ) ? { variantOnly: row.css_element } : {} ),
 		...( facts?.look ? { look: facts.look } : {} ),
+		...enumReadsOf( facts ),
 		...( main.some( ( r ) => /^@container/.test( r.tiers.join( ' ' ) ) ) ? { containerTier: true } : {} ),
 	};
 	// An inherited property reaches every descendant that does not paint it itself; the shallowest that does is where
@@ -503,6 +544,16 @@ function settingEntry( block, name, rows, row, look, facts ) {
 		}
 	}
 	return entry;
+}
+
+// What each value of a choice setting paints, from the site look's per-value renders (plugins/sgs-blocks/scripts/site-look/
+// site_look.py::enum_reads): `enumReads` { value: { longhand: { width: computed } } } at rest, and `enumStateReads` the same per held
+// state (hover, focus). lib/resolve-enum.mjs and lib/resolve.mjs read them.
+function enumReadsOf( facts ) {
+	return {
+		...( facts?.enumReads ? { enumReads: facts.enumReads } : {} ),
+		...( facts?.enumStateReads ? { enumStateReads: facts.enumStateReads } : {} ),
+	};
 }
 
 // A setting's entry without a site look (a reader that names no site asks only which settings a block has and what they
@@ -591,9 +642,10 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	// A setting the record places whose rule picks no element of the default look (a part drawn only beside a partner
 	// setting, a sibling the fixture lacks): kept with why, so a reader can say the record holds it.
 	const unplaced = {};
+	const rivals = handle.prepare( 'SELECT css_property, css_element FROM block_attributes WHERE block_slug = ? AND css_element IS NOT NULL' ).all( block );
 	for ( const [ name, rows ] of usable ) {
 		const row = attrRow( handle, block, name );
-		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ] ) : bareEntry( rows, row );
+		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals ) : bareEntry( rows, row );
 		if ( e ) {
 			settings[ name ] = e;
 		} else {
@@ -608,7 +660,7 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 		const props = longhands( row?.css_property || '' );
 		const slots = look && row?.css_element ? elementPaths( block, row.css_element, look, elementsOf ) : [];
 		if ( props.length && slots.length && ! settings[ name ] ) {
-			settings[ name ] = { slot: slots[ 0 ], slots, property: splitProperty( props[ 0 ] ).short, ...manyProperties( props, props[ 0 ] ), state: row.css_state || null, forms: facts[ name ]?.forms || [], transform: null, reachedAt: [ ...WIDTHS ], effects: [], tiers: [ [] ], fromAttributes: true };
+			settings[ name ] = { slot: slots[ 0 ], slots, property: splitProperty( props[ 0 ] ).short, ...manyProperties( props, props[ 0 ] ), state: row.css_state || null, forms: facts[ name ]?.forms || [], transform: null, reachedAt: [ ...WIDTHS ], effects: [], tiers: [ [] ], fromAttributes: true, ...enumReadsOf( facts[ name ] ) };
 		} else if ( ! props.length ) {
 			dead.push( name );
 		} else if ( ! settings[ name ] && look ) {
@@ -631,6 +683,7 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 		...( look?.presence ? { presence: look.presence } : {} ),
 		elements: look?.elements || {},
 		...( look?.pathAttrs ? { pathAttrs: look.pathAttrs } : {} ),
+		...( look?.conditionalParts ? { conditionalParts: look.conditionalParts } : {} ),
 		...( look?.paintStates ? { paintStates: look.paintStates } : {} ),
 		dead: dead.sort(),
 		unplaced,

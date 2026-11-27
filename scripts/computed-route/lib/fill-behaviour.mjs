@@ -9,7 +9,7 @@ import path from 'path';
 import { openDb } from './db.mjs';
 import { setAttr } from './tree.mjs';
 import { recogniseBehaviour, hostsFromTemplate } from './motion-behaviours.mjs';
-import { scrolledLooksOf, scrolledThresholdOf } from './motion-behaviour-settings.mjs';
+import { templateOf } from './motion-behaviour-settings.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 import { timeToMs } from './resolve.mjs';
@@ -78,8 +78,11 @@ export function stripKeysOf( found, template ) {
 
 // Writes a node's block settings from its settings behaviours (the behaviours whose block declares each attribute, a
 // framework DB query); `colour` values equal to a palette colour are written by their slug. A behaviour no settings of
-// this node's block belong to is reported. Returns the items it wrote or reported.
-export function applySettings( { items, n, out, where, flat, hasAttr = declaredAttr, palette = null } ) {
+// this node's block belong to is reported. A setting Fill measured from the draft's render on this node (`measured`: Fill's
+// writes, { node, attr }, such as the slider's visible-card count, lib/fill-visible-count.mjs) keeps the measured value and
+// is noted; the behaviour's own note (which describes every setting it sets) is then replaced by the list of settings it
+// wrote. Returns the items it wrote or reported.
+export function applySettings( { items, n, out, where, flat, hasAttr = declaredAttr, palette = null, measured = [] } ) {
 	const seen = ( out.settingsDone ||= new Set() );
 	for ( const { r, b } of items ) {
 		if ( seen.has( `${ where.node }|${ r.id }` ) ) {
@@ -96,12 +99,18 @@ export function applySettings( { items, n, out, where, flat, hasAttr = declaredA
 			out.unmapped.push( { ...where, property: 'motion', value: r.id, reason: `${ n.name } declares no ${ missing.map( ( s ) => s.attr ).join( ', ' ) } setting` } );
 			continue;
 		}
+		const wrote = [];
 		for ( const s of mine ) {
+			if ( measured.some( ( m ) => m.node === where.node && m.attr === s.attr ) ) {
+				out.notes.push( { ...where, text: `${ r.id }: ${ s.attr } keeps the value Fill measured from the draft's render, not the behaviour's ${ JSON.stringify( s.value ) }` } );
+				continue;
+			}
 			const value = s.colour && 'string' === typeof s.value ? ( palette?.get( s.value.toLowerCase() ) ?? s.value ) : s.value;
 			const { before, after } = setAttr( flat[ n.index ], { attr: s.attr, value } );
 			out.writes.push( { node: where.node, block: n.name, slot: where.slot, prop: `${ r.id } ${ s.attr }`, attr: s.attr, before, after, widths: [], how: 'motion' } );
+			wrote.push( s.attr );
 		}
-		out.notes.push( { ...where, text: `${ r.id }: ${ b.notes.join( '; ' ) } (${ mine.map( ( s ) => s.attr ).join( ', ' ) })` } );
+		out.notes.push( { ...where, text: wrote.length === mine.length ? `${ r.id }: ${ b.notes.join( '; ' ) } (${ wrote.join( ', ' ) })` : `${ r.id }: written as ${ wrote.join( ', ' ) || 'no setting' }` } );
 		if ( b.accepted ) {
 			out.notes.push( { ...where, text: `${ r.id }: accepted difference: ${ b.accepted }` } );
 		}
@@ -286,7 +295,7 @@ export function draftCssOf( draftDir, draftIndex = null ) {
 
 // A fact record's template in the shape behaviourIndex reads: { elements: { <key>: { attrs } }, scrolled: { <key>: [ look ] } },
 // `scrolled` the looks the draft's scrolled state gives each element (lib/motion-behaviour-settings.mjs::scrolledLooksOf).
-export const templateOf = ( facts ) => ( facts ? { elements: Object.fromEntries( Object.entries( facts.elements || {} ).map( ( [ key, e ] ) => [ key, e.template || {} ] ) ), scrolled: scrolledLooksOf( facts ), scrolledAt: scrolledThresholdOf( facts ) } : null );
+export { templateOf };
 
 // The second pass: each control sets values on the layer of the record it controls (the marquee's hover rate). The merged
 // layer is validated on its own before it is kept, so a control value the schema refuses names the control instead of

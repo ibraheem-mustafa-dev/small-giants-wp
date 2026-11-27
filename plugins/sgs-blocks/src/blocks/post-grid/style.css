@@ -132,9 +132,19 @@
 	scroll-snap-type: x mandatory;
 	scroll-behavior: smooth;
 	gap: var( --sgs-gap );
-	/* Room for the tiles' shadows above and below the scrolling row, cancelled by the negative margin so layout does not move. */
-	padding-block: var( --sgs-shadow-bleed, 80px );
-	margin-block: calc( -1 * var( --sgs-shadow-bleed, 80px ) );
+	/* Room for the tiles' shadows above and below the scrolling row, cancelled by the negative margin so layout does not move.
+	   Each side is sized per instance from the shadows and motion the tiles use (includes/helpers-shadow-bleed.php). */
+	padding-block: var( --sgs-shadow-bleed-top, var( --sgs-shadow-bleed, 80px ) ) var( --sgs-shadow-bleed-bottom, var( --sgs-shadow-bleed, 80px ) );
+	margin-block: calc( -1 * var( --sgs-shadow-bleed-top, var( --sgs-shadow-bleed, 80px ) ) ) calc( -1 * var( --sgs-shadow-bleed-bottom, var( --sgs-shadow-bleed, 80px ) ) );
+	/* Marks the band for the click hand-off (assets/js/bleed-band-taps.js), so a tap on it reaches what it covers. */
+	--sgs-bleed-band: 1;
+	/* The band carries a click listener for iOS (bleed-band-taps.js), so it must not flash iOS's tap highlight. */
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Links and controls inside the band keep the browser's own tap highlight (zero specificity: a block's own rule wins). */
+:where(.sgs-post-grid--carousel .sgs-post-grid__inner) :where(a, button, [role="button"], input, select, textarea, label, summary) {
+	-webkit-tap-highlight-color: initial;
 }
 
 .sgs-post-grid--carousel .sgs-post-grid__card {
@@ -780,8 +790,8 @@
 	display: block;
 	min-width: 44px;
 	min-height: 44px;
-	width: 10px;
-	height: 10px;
+	width: var( --sgs-carousel-dot-size, 10px );
+	height: var( --sgs-carousel-dot-size, 10px );
 	min-width: initial;
 	min-height: initial;
 	padding: 0;

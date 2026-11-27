@@ -24,7 +24,8 @@
 			"arrangement": "stacked",
 			"reason": "a run of two or more bare text links, one above the next, is one list block; the same links side by side are separate links in a row",
 			"itemSlots": [ "linkUnderline" ],
-			"itemSlotsReason": "the list block's draft element is its first link, which is also the block's own link part: the settings calibrated on that part (its underline) are read at the same link, never at the list root's default paint"
+			"itemSlotsUniform": { "itemPaddingBlock": [ "padding-top", "padding-bottom" ] },
+			"itemSlotsReason": "(`itemSlotsUniform`: a setting read at the first link only when every link of the run declares the same value of its properties and one is not zero.) the list block's draft element is its first link, which is also the block's own link part: the settings calibrated on that part (its underline) are read at the same link, never at the list root's default paint"
 		}
 	},
 	"briefOnlyLines": [
@@ -205,7 +206,18 @@
 			"pictureShare": 0.5,
 			"variant": { "setting": "variant", "over": "overlay", "beside": "card" },
 			"linkHandover": "its link: the draft's click goes somewhere by script and names no address, so the card's link is left empty; set it to the page or the shop filter the card opens",
+			"boundLinkHandover": "its link: the draft binds each card's address to the loop's own data (a script value), so Fill writes it where the data names a page of the site and leaves the card's link empty where it does not; check where each card opens",
 			"glyphHandover": "the cards draw an inline SVG glyph: upload each card's glyph as its glyph image (glyphImage)"
+		},
+		"textTileGrid": {
+			"block": "sgs/card-grid",
+			"reason": "a loop of three or more whole-link tiles, each showing two lines of text (a title over a subtitle) and no picture, glyph, price or second control, whose parent holds only the tiles, is one card grid whose cards are the tiles, as the framework's brands panel holds its brand tiles and as the hand-built reference site's first brands menu did (one sgs/card-grid of twelve cards, text only): twelve cards are one items list instead of thirty-six blocks, each tile's look written once; found by structure (lib/skeleton-picture-tiles.mjs, text mode), never by a draft's words; a run of one-line links is a link list (structural.linkList) and a tile of three lines or more is a container of its own; a card whose link the draft gives no address for is a named handover (Bean, 2026-11-25)",
+			"minTiles": 3,
+			"minTileLines": 2,
+			"maxTileLines": 2,
+			"maxTileWords": 12,
+			"linkHandover": "its link: the draft's click goes somewhere by script and names no address, so the card's link is left empty; set it to the page or the shop filter the card opens",
+			"boundLinkHandover": "its link: the draft binds each card's address to the loop's own data (a script value), so Fill writes it where the data names a page of the site and leaves the card's link empty where it does not; check where each card opens"
 		},
 		"messagingLink": {
 			"reason": "a link to a messaging app is that app's button block when it holds the app's mark and its words, a text link reading the app's Site Info address when it holds words alone (the hand-built reference sites: their WhatsApp buttons in a home page and in two footers are sgs/whatsapp-cta, inline in the page and floating where fixed to the corner; a help menu's WhatsApp text link is sgs/button with linkSource whatsapp; a WhatsApp icon alone in a social row stays the social icon); one rule over this app table, so another app is another row; found by the link's address and what it holds (lib/skeleton-messaging-link.mjs), never by its words: fixed to the viewport at every width it shows is the floating style (a label shown only from some width up hidden below it), a title over a line the card style, otherwise the inline style; the number is the site's Site Info address, which the block falls back to, named as a handover; a message the address carries is the block's message, and an address with none opens an empty chat (2026-11-21)",
@@ -705,6 +717,8 @@
 		"heroInner": {
 			"part": "split-media",
 			"contentSetting": "contentGap",
+			"hostBand": [ "max-width", "margin-auto" ],
+			"hostBandSetting": "contentWidth",
 			"frame": {
 				"properties": [ "border", "border-width", "border-style", "border-color", "border-radius", "box-shadow", "background", "background-color", "background-image", "overflow", "aspect-ratio" ],
 				"reason": "the wrapper that frames the hero's picture (a border, rounded corners, a shadow, a clip or a set ratio around an image placeholder) is the draft element of the split-media part's calibrated slot, so its look is read there; the picture inside it is the media itself, which draws no frame of its own"
@@ -872,10 +886,16 @@
 			},
 			"reason": "a multi-step draft form is the form block with one sgs/form-step per schema step (Spec 42, Spec 48 FR-48-57): each step holds its schema fields, those the page never rendered built from the schema by their type (an input type or tag of rules.formControl, else the draft's own type word here), and the draft's step list, step count and Next / Back buttons are the form's own progress and step navigation, never static blocks beside it (2026-10-27)"
 		},
+		"formPrefillOpener": {
+			"block": "sgs/button",
+			"reason": "a button or link whose click handler scrolls to a form and sets its fields (a class method that looks a form element up and scrolls to it, called with the field values; lib/skeleton-form-prefill.mjs) opens that form on the clone, with the fields prefilled: the control is a button linking ?<field>=<value> (the query before the hash) and #<the form's anchor>, each loop copy's values read from the element printing them in that copy, and the form's fields read the query through valueFromParam; the draft's control is never a dead button"
+		},
 		"formHost": {
 			"tag": "form",
 			"block": "sgs/form",
-			"reason": "a draft <form> element is the sgs/form block, whose fields sit inside it and whose field settings (border, background, padding, font) paint every field's input part"
+			"reason": "a draft <form> element is the sgs/form block, whose fields sit inside it and whose field settings (border, background, padding, font) paint every field's input part",
+			"layoutReason": "the page's layout around the form (it holds the form beside an aside or a bar): the page lays it out, so the saved form's root is the form block inside it",
+			"besideReason": "drawn beside the form by the page (an aside or a bar outside the form's own element): the page holds it, never the saved form"
 		},
 		"cardHeading": {
 			"block": "sgs/heading",
@@ -893,8 +913,8 @@
 		"marqueeCodeItems": {
 			"id": "marqueeCodeItems",
 			"block": "sgs/trust-bar",
-			"items": { "setting": "items", "text": "label", "svg": "iconSvg", "clear": [ "title" ], "plain": { "setting": "badgeStyle", "value": "text-only" }, "slots": [ "itemGap", "labelFontSize" ], "marksNote": "the trust bar has no separator setting (a glyph and its colour drawn between items), so the separator is not built" },
-			"itemsReason": "the strip's rendered items (read by the inventory as codeItems: each item's own words and its one inline SVG, a doubled loop read once) are the trust bar's items, its words the label and its SVG the icon; the strip's words would otherwise land in the block's title, so the title is cleared. Items with no icon take the word-only badge style (`plain`); the first item's element is read for the item's spacing and the label's type (`slots`: the settings whose calibrated element is the item and its label, read at the code-built item's own element through its child-index path)",
+			"items": { "setting": "items", "text": "label", "svg": "iconSvg", "clear": [ "title" ], "plain": { "setting": "badgeStyle", "value": "text-only" }, "icons": { "setting": "badgeStyle", "value": "icon-bare", "slots": [ "iconColour", "iconStrokeWidth" ] }, "slots": [ "itemGap", "labelFontSize" ], "marksNote": "the trust bar has no separator setting (a glyph and its colour drawn between items), so the separator is not built" },
+			"itemsReason": "the strip's rendered items (read by the inventory as codeItems: each item's own words and its one inline SVG, a doubled loop read once) are the trust bar's items, its words the label and its SVG the icon; the strip's words would otherwise land in the block's title, so the title is cleared. Items with no icon take the word-only badge style (`plain`); items that all hold an icon take the bare-icon style (`icons`: the SVG is an item's icon with no box round it, as the draft code builds it), a mode chosen here, before any part is paired, because the circle style and the bare style draw the icon at different parts: the icon's own settings (`icons.slots`) are read at the first item's svg, at the part the chosen style draws (the slots they share with the settings only that style has, lib/skeleton-part-slots.mjs::codeIconSlots). The first item's element is read for the item's spacing and the label's type (`slots`: the settings whose calibrated element is the item and its label, read at the code-built item's own element through its child-index path)",
 			"handover": "the strip's items are built by the draft's code (its template holds one text binding): add each item to the trust bar",
 			"taughtBy": { "client": "mamas-munches-redesign", "key": "Home/42 and SiteFooter/18", "runtime_sha256": "8fe7df74405f3c55f49b7249c74ea1397e65d07dea2b1bd3b4a489bec2e28cbe" },
 			"scope": "an element in the motion inventory's looping keys (its own animation is an infinite translate, intake's re-derived record with the strip as nearest_tpl_id) that has no stamped children and whose template holds a text binding the logic builds",
@@ -904,7 +924,7 @@
 		"megaGroup": {
 			"id": "megaGroup",
 			"block": "sgs/mega-group",
-			"headedRun": { "maxWrappers": 1 },
+			"headedRun": { "maxWrappers": 1, "maxLeadLines": 1 },
 			"textColumn": { "minLeaves": 2 },
 			"taughtBy": { "client": "indus-foods", "key": "Indus Foods Website v2/68#0", "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6" },
 			"scope": "a direct child of the root of a surface of kind menu or panel whose parent surface is a header and that something opens (its surfaces.json opened_by, or an aria-expanded control in the header); the panel's declared display is flex or grid; the child shares the free space (a declared flex-grow, or a fractional or minmax(0, ...) grid track) and holds a run of sibling links directly (a loop of links, or two or more static links with one declared style), or (`headedRun`) a heading or label (a leaf of words that is not a link) followed, at most one plain wrapper down (no words, no paint of its own, the only block child), by an element holding such a run whose links each carry words and no block of their own; a gallery of picture links, a grid of cards and a promo are not a headed run; or (`textColumn`) a stack of text alone in the panel's row: two or more block children, each a leaf of words that is not a link and holds no block, as a static column or as a loop's repeated item (a loop's item holding a picture or a link inside is not one; an inline icon is a part of the item)",
@@ -954,6 +974,7 @@
 			"clients": [ "indus-foods", "mamas-munches-redesign" ],
 			"reason": "a group of pressable chips whose choice narrows a list on the same surface stays the option picker and hands the filter wiring to the site build (Bean, 2026-10-21)",
 			"categoryFilter": {
+				"wrapper": { "name": "woocommerce/product-filters", "attributes": { "overlayMode": "off" } },
 				"reason": "on the shop template, a row of chips that narrows the product listing by the catalogue's categories is the shop's category filter: WooCommerce's product_cat taxonomy filter in the chips display style (built from rules.filterRail's category group and choice style), so it filters the listing; the option picker would hand the wiring to a site build that nothing carries out on the shop template (shop-5)"
 			}
 		},

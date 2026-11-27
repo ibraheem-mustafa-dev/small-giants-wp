@@ -125,7 +125,7 @@ test( 'MUST FAIL: the draft folder falls back from --draft-dir to the surface en
 	// Fill hands the form pass that folder for its sources, as it does the draft's logic (fill.mjs runs no test of its own).
 	const fill = fs.readFileSync( path.join( HERE, '..', 'fill.mjs' ), 'utf8' );
 	assert.ok( fill.includes( 'const draftFolder = formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } );' ) );
-	assert.ok( fill.includes( 'sources: formSources( draftFolder, facts, intakeParts.rootComponent ), idxFor, folder: draftFolder }' ) );
+	assert.ok( fill.includes( 'component: intakeParts.rootComponent, idxFor, folder: draftFolder }' ) );
 } );
 
 test( 'negative control: no copy, an already required field, or a block with no required setting', () => {
@@ -136,4 +136,20 @@ test( 'negative control: no copy, an already required field, or a block with no 
 	const none = requiredFromCopy( { block: 'sgs/form-field-tiles', copy: { required: 'Pick one' }, has } );
 	assert.deepEqual( none.writes, [] );
 	assert.match( none.unmapped[ 0 ].reason, /holds no required setting/ );
+} );
+
+// A submit handler writing its sent state through dcLogic('<the form's own component>') shows that state; one writing another
+// component's state does not (lib/intake-pagemap-flow-openers.mjs::ownWrites with the record's dc).
+test( 'MUST FAIL: a sent state written through dcLogic on the form\'s own component is read', () => {
+	const facts = read( 'mamas', 'facts.json' );
+	const via = ( name ) => {
+		const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'form-behaviour-' ) );
+		const text = fs.readFileSync( path.join( FIX, 'mamas', 'Contact.dc.html' ), 'utf8' );
+		const out = text.replace( 'e.preventDefault(); this.setState({ sent: true });', `e.preventDefault(); dcLogic('${ name }').setState({ sent: true });` );
+		assert.notEqual( out, text );
+		fs.writeFileSync( path.join( dir, 'Contact.dc.html' ), out );
+		return successMessageOf( { factRecord: facts, record: facts.surfaces[ 'S-34' ], folder: dir } );
+	};
+	assert.equal( via( 'Contact' ).message, SENT );
+	assert.equal( via( 'Home' ).message, null, 'negative control: a write on another component shows no sent state of this form' );
 } );
