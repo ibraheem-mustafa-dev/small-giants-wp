@@ -451,7 +451,9 @@ if ( $show_bg && ! $is_outline ) {
 	}
 }
 
-$gradient_source = 'brand' === $icon_source ? ( 'fill' === $glyph_kind ? 'custom' : 'lucide' ) : $icon_source;
+// A brand's registry glyph is a filled mark ('fill-glyph': the gradient is its fill) or a Lucide outline (stroke).
+$gradient_source = 'brand' === $icon_source ? ( 'fill' === $glyph_kind ? 'fill-glyph' : 'lucide' ) : $icon_source;
+$glyph_paint     = 'fill-glyph' === $gradient_source ? 'fill' : 'stroke';
 $glyph_suffix    = 'dashicon' === $icon_source ? ' .sgs-icon__dashicon' : ( 'emoji' === $icon_source ? ' .sgs-icon__emoji' : ' .sgs-icon__svg svg' );
 $icon_grad       = sgs_icon_gradient_css( $gradient_source, (string) ( $attributes['iconColourGradient'] ?? '' ), $uid . '-ig', $root_sel . $glyph_suffix );
 $icon_grad_hover = sgs_icon_gradient_css( $gradient_source, (string) ( $attributes['iconColourHoverGradient'] ?? '' ), $uid . '-igh', $link_sel . ':hover' . $glyph_suffix );
@@ -469,22 +471,23 @@ if ( '' !== $icon_grad_hover['fallback_rule'] ) {
 }
 
 // ── Logo only: a gradient logo (Instagram) and the hover/focus border and ring ───
-// The gradient is the glyph's resting stroke unless the client set a glyph colour or gradient: a flat colour (own or the
-// row's) is read first through the variable chain, an own gradient replaces it.
+// The gradient is the glyph's resting paint (the stroke of an outline glyph, the fill of a filled mark) unless the client
+// set a glyph colour or gradient: a flat colour (own or the row's) is read first through the variable chain, an own
+// gradient replaces it.
 $logo_grad = array(
 	'defs' => '',
 	'css'  => '',
 );
-if ( $glyph_only && 'lucide' === $gradient_source && '' === (string) ( $attributes['iconColourGradient'] ?? '' ) ) {
-	$logo_grad = sgs_icon_gradient_css( 'lucide', $brand_paint['gradient'], $uid . '-bg', $root_sel . $glyph_suffix );
-	$logo_stroke = preg_replace( '/^stroke:(url\(#[A-Za-z0-9-]+\))$/', 'stroke:var(--sgs-icon-colour,var(--sgs-si-colour,$1))', $logo_grad['css'] );
-	if ( is_string( $logo_stroke ) && '' !== $logo_stroke ) {
-		$scoped_css[] = $root_sel . $glyph_suffix . '{' . $logo_stroke . ';}';
+if ( $glyph_only && in_array( $gradient_source, array( 'lucide', 'fill-glyph' ), true ) && '' === (string) ( $attributes['iconColourGradient'] ?? '' ) ) {
+	$logo_grad  = sgs_icon_gradient_css( $gradient_source, $brand_paint['gradient'], $uid . '-bg', $root_sel . $glyph_suffix );
+	$logo_paint = preg_replace( '/^' . $glyph_paint . ':(url\(#[A-Za-z0-9-]+\))$/', $glyph_paint . ':var(--sgs-icon-colour,var(--sgs-si-colour,$1))', $logo_grad['css'] );
+	if ( is_string( $logo_paint ) && '' !== $logo_paint ) {
+		$scoped_css[] = $root_sel . $glyph_suffix . '{' . $logo_paint . ';}';
 		// A flat hover colour (own, then the row's) wins over the gradient on hover and keyboard focus; with none the
-		// chain falls through to the resting stroke, so the gradient stays.
-		$logo_stroke_hover = preg_replace( '/^stroke:var\(--sgs-icon-colour,/', 'stroke:var(--sgs-icon-colour-hover,var(--sgs-si-colour-hover,var(--sgs-icon-colour,', $logo_stroke );
-		if ( is_string( $logo_stroke_hover ) && $logo_stroke_hover !== $logo_stroke ) {
-			$scoped_css[] = sgs_hover_state_rules( $link_sel, $logo_stroke_hover . '))', ':focus-visible', $glyph_suffix );
+		// chain falls through to the resting paint, so the gradient stays.
+		$logo_paint_hover = preg_replace( '/^' . $glyph_paint . ':var\(--sgs-icon-colour,/', $glyph_paint . ':var(--sgs-icon-colour-hover,var(--sgs-si-colour-hover,var(--sgs-icon-colour,', $logo_paint );
+		if ( is_string( $logo_paint_hover ) && $logo_paint_hover !== $logo_paint ) {
+			$scoped_css[] = sgs_hover_state_rules( $link_sel, $logo_paint_hover . '))', ':focus-visible', $glyph_suffix );
 		}
 	}
 }

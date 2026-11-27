@@ -6,6 +6,8 @@
 
 import { resolveBrand, attributesInGroup, iconGroupContext } from '../../src/blocks/icon/icon-state';
 import { canvasRootStyle } from '../../src/blocks/icon/edit';
+import { glyphSource } from '../../src/blocks/icon/glyph';
+import { withSvgStrokeGradient } from '../../src/utils';
 
 const whatsapp = { iconSource: 'brand', brandName: 'whatsapp', colourMode: 'brand-glyph' };
 
@@ -40,5 +42,18 @@ describe( 'brand-glyph mode in the editor', () => {
 		const brand = resolveBrand( { ...whatsapp, colourMode: 'brand' }, 'socials.whatsapp' );
 		expect( brand.glyphOnly ).toBe( false );
 		expect( brand.paint.ground ).toBe( '#25D366' );
+	} );
+
+	it( 'a brand Instagram glyph is a filled mark, so the canvas paints the gradient as its fill (render.php fill-glyph)', () => {
+		const brand = resolveBrand( { iconSource: 'brand', brandName: 'instagram', colourMode: 'brand-glyph' }, '' );
+		const source = glyphSource( { iconSource: 'brand', brandName: 'instagram' }, brand.glyphBrand, brand.drawFixed );
+		expect( source.stroke ).toBe( false );
+		const painted = withSvgStrokeGradient( source.svg, brand.paint.gradient, 'g1', source.stroke ? 'stroke' : 'fill' );
+		expect( painted ).toContain( '<linearGradient id="g1"' );
+		expect( painted ).toContain( 'fill:url(#g1)' );
+		expect( painted ).not.toContain( 'stroke:url(#g1)' );
+		// Negative control: the Lucide-source Instagram is an outline and keeps the stroke.
+		const lucide = glyphSource( { iconSource: 'lucide', iconName: 'instagram' }, null, false );
+		expect( lucide.stroke ).toBe( true );
 	} );
 } );
