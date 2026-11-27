@@ -60,7 +60,9 @@ final class IconFollowsGroupTest extends TestCase {
 		$arms = preg_match_all( '/^(?:\.sgs-icon[^\n]*__link:hover[^\n]*)(?:__shape|__outline-path),$/m', $css );
 		$this->assertGreaterThanOrEqual( 6, $arms );
 		$this->assertSame( 7, substr_count( $css, '[data-sgs-hover-group]:hover .sgs-icon--follows-group' ), 'one group hover arm per paint rule' );
-		$this->assertSame( 7, substr_count( $css, '[data-sgs-hover-group]:has(:focus-visible) .sgs-icon--follows-group' ) );
-		$this->assertSame( 0, preg_match( '/\[data-sgs-hover-group\]:(?:hover|has\(:focus-visible\)) \.sgs-icon__/', $css ), 'no group arm without the class' );
+		// The focus arms stand down under .sgs-focus-rests (a24c52ae1), so the guard sits between :has() and the class.
+		$focus = '[data-sgs-hover-group]:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-icon--follows-group';
+		$this->assertSame( 7, substr_count( $css, $focus ), 'one group focus arm per paint rule, each honouring focus rests' );
+		$this->assertSame( 0, preg_match( '/\[data-sgs-hover-group\]:(?:hover|has\(:focus-visible\)(?::where\(:not\([^)]*\)\))?) \.sgs-icon__/', $css ), 'no group arm without the class' );
 	}
 }
