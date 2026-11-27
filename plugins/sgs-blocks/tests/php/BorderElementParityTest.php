@@ -157,6 +157,8 @@ final class BorderElementParityTest extends TestCase {
 			),
 		),
 		'quote'                     => array( 'attrs' => array( 'attribution' => 'Parity' ) ),
+		// An sgs/heading with no words and no picture renders nothing (73c2cef7c), so it needs text to print any CSS.
+		'heading'                   => array( 'attrs' => array( 'content' => 'Parity' ) ),
 		'google-reviews'            => array( 'attrs' => array( 'dataSource' => 'placeholder' ) ),
 		'site-footer-row'           => array( 'content' => '<p>Parity</p>' ),
 		'site-header-row'           => array( 'content' => '<p>Parity</p>' ),
