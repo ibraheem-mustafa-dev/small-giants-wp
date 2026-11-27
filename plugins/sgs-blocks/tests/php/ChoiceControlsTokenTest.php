@@ -59,9 +59,9 @@ namespace {
 		}
 	}
 	if ( ! function_exists( 'wp_enqueue_style' ) ) {
-		/** Stub: records the handle. */
+		/** Stub: records the handle in the list the bootstrap's wp_enqueue_style() fills (the bootstrap's stub is the one that loads). */
 		function wp_enqueue_style( string $handle, ...$args ): void {
-			$GLOBALS['sgs_test_enqueued'][] = $handle;
+			$GLOBALS['sgs_test_enqueued_styles'][] = $handle;
 		}
 	}
 	if ( ! function_exists( 'wp_get_theme' ) ) {
@@ -99,7 +99,7 @@ namespace {
 		/** Reset the stubs. */
 		protected function setUp(): void {
 			$GLOBALS['sgs_test_custom']   = array();
-			$GLOBALS['sgs_test_enqueued'] = array();
+			$GLOBALS['sgs_test_enqueued_styles'] = array();
 		}
 
 		/**
@@ -128,7 +128,7 @@ namespace {
 			}
 			$this->assertFalse( \SGS\Theme\choice_controls_enabled() );
 			\SGS\Theme\enqueue_choice_controls_styles();
-			$this->assertSame( array(), $GLOBALS['sgs_test_enqueued'] );
+			$this->assertSame( array(), $GLOBALS['sgs_test_enqueued_styles'] );
 			$this->assertSame( array( 'x' ), \SGS\Theme\add_choice_controls_body_class( array( 'x' ) ) );
 		}
 
@@ -160,7 +160,7 @@ namespace {
 			$GLOBALS['sgs_test_custom']['choiceControls'] = $token;
 			$this->assertTrue( \SGS\Theme\choice_controls_enabled() );
 			\SGS\Theme\enqueue_choice_controls_styles();
-			$this->assertSame( array( 'sgs-choice-controls' ), $GLOBALS['sgs_test_enqueued'] );
+			$this->assertSame( array( 'sgs-choice-controls' ), $GLOBALS['sgs_test_enqueued_styles'] );
 			$this->assertContains( 'sgs-choice-controls', \SGS\Theme\add_choice_controls_body_class( array() ) );
 		}
 
