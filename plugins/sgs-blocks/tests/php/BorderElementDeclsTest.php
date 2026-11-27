@@ -304,7 +304,7 @@ final class BorderElementDeclsTest extends TestCase {
 	}
 
 	/**
-	 * The facts carry the resolved top width, style keyword and colour paint.
+	 * The facts carry the resolved top width, style keyword, colour paint and the painted edge width (ee3eb2df9).
 	 */
 	public function test_facts_report_width_style_and_paint(): void {
 		$out = $this->decls(
@@ -321,6 +321,7 @@ final class BorderElementDeclsTest extends TestCase {
 				'style'     => 'dashed',
 				'paint'     => 'background-color:#3A2A22',
 				'has_width' => true,
+				'edge'      => '2px',
 				'has_ring'  => false,
 			),
 			$out['facts']
