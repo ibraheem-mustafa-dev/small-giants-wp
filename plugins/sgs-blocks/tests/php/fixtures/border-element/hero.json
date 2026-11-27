@@ -207,6 +207,12 @@
             "border-width:2px 2px 2px 2px",
             "position:relative"
         ],
+        " || .sgs-hero-UID.wp-block-sgs-hero.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-hero-UID.wp-block-sgs-hero:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-hero-UID.wp-block-sgs-hero.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-hero-UID.wp-block-sgs-hero:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-hero-UID.wp-block-sgs-hero::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -224,12 +230,6 @@
             "border-color:transparent"
         ],
         " || .sgs-hero-UID.wp-block-sgs-hero:focus-visible::before,.sgs-hero-UID.wp-block-sgs-hero:has(:focus-visible)::before": [
-            "background:linear-gradient(45deg,#0f0,#ff0)"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-hero-UID.wp-block-sgs-hero:hover": [
-            "border-color:transparent"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-hero-UID.wp-block-sgs-hero:hover::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         "@media(max-width:767.98px) || .sgs-hero-UID": [

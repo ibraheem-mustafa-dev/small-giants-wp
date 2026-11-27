@@ -95,6 +95,12 @@
             "border-width:2px 2px 2px 2px",
             "position:relative"
         ],
+        " || .sgs-info-box-UID.sgs-info-box.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-info-box-UID.sgs-info-box:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-info-box-UID.sgs-info-box.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-info-box-UID.sgs-info-box:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-info-box-UID.sgs-info-box::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -112,12 +118,6 @@
             "border-color:transparent"
         ],
         " || .sgs-info-box-UID.sgs-info-box:focus-visible::before,.sgs-info-box-UID.sgs-info-box:has(:focus-visible)::before": [
-            "background:linear-gradient(45deg,#0f0,#ff0)"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-info-box-UID.sgs-info-box:hover": [
-            "border-color:transparent"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-info-box-UID.sgs-info-box:hover::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ]
     },

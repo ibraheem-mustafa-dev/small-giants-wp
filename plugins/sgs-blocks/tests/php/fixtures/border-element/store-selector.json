@@ -92,10 +92,10 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
         ],
-        " || .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:focus-visible,.sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:has(:focus-visible)": [
+        " || .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:hover": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
         ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:hover": [
+        " || .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:focus-visible,.sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:has(:focus-visible)": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
         ]
     },
@@ -110,6 +110,12 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px",
             "position:relative"
+        ],
+        " || .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list::before": [
             "-webkit-mask-composite:xor",
@@ -128,12 +134,6 @@
             "border-color:transparent"
         ],
         " || .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:focus-visible::before,.sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:has(:focus-visible)::before": [
-            "background:linear-gradient(45deg,#0f0,#ff0)"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:hover": [
-            "border-color:transparent"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-store-selector-1.sgs-store-selector .sgs-store-selector__list:hover::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ]
     },

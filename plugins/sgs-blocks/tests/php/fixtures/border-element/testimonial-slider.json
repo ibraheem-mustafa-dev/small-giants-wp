@@ -138,6 +138,12 @@
         " || .sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider .sgs-testimonial-slider__track": [
             "--sgs-slides-visible:1"
         ],
+        " || .sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -155,12 +161,6 @@
             "border-color:transparent"
         ],
         " || .sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider:focus-visible::before,.sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider:has(:focus-visible)::before": [
-            "background:linear-gradient(45deg,#0f0,#ff0)"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider:hover": [
-            "border-color:transparent"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-testimonial-slider-UID.wp-block-sgs-testimonial-slider:hover::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ]
     },

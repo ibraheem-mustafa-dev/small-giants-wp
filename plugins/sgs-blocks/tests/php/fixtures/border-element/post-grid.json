@@ -331,8 +331,14 @@
             "--sgs-pg-badge-bg:var(--wp--preset--color--primary,currentColor)",
             "--sgs-pg-badge-colour:var(--wp--preset--color--text-inverse,currentColor)"
         ],
+        " || .sgs-post-grid-UID.wp-block-sgs-post-grid .sgs-post-grid__card.sgs-post-grid__card--minimal.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-post-grid-UID.wp-block-sgs-post-grid .sgs-post-grid__card.sgs-post-grid__card--minimal:hover": [
+            "border-top-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         " || .sgs-post-grid-UID.wp-block-sgs-post-grid .sgs-post-grid__card.sgs-post-grid__card--minimal:focus-visible": [
             "border-top-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-post-grid-UID.wp-block-sgs-post-grid .sgs-post-grid__card:not(.sgs-post-grid__card--minimal).sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-post-grid-UID.wp-block-sgs-post-grid .sgs-post-grid__card:not(.sgs-post-grid__card--minimal):hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
         ],
         " || .sgs-post-grid-UID.wp-block-sgs-post-grid .sgs-post-grid__card:not(.sgs-post-grid__card--minimal):focus-visible": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
@@ -345,12 +351,6 @@
         ],
         " || .sgs-post-grid-UID.wp-block-sgs-post-grid .sgs-post-grid__meta": [
             "color:var(--wp--preset--color--text-muted,currentColor)"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-post-grid-UID.wp-block-sgs-post-grid .sgs-post-grid__card.sgs-post-grid__card--minimal:hover": [
-            "border-top-color:var(--wp--preset--color--secondary,currentColor)"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-post-grid-UID.wp-block-sgs-post-grid .sgs-post-grid__card:not(.sgs-post-grid__card--minimal):hover": [
-            "border-color:var(--wp--preset--color--secondary,currentColor)"
         ]
     },
     "j_radius_uniform": {
