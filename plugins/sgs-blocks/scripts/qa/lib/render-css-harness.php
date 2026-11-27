@@ -167,6 +167,11 @@ require_once $sgs_blocks_dir . '/includes/motion/class-sgs-motion-loop-delays.ph
 // The loop items' hover markers read the item part's sanitised motion document.
 require_once $sgs_blocks_dir . '/includes/motion/field-types/class-sgs-motion-document.php';
 require_once $sgs_blocks_dir . '/includes/motion/class-sgs-motion-loop-inherit.php';
+// Sgs_Motion_Loop_Inherit::item_part() asks the target resolver which part an item selector names, so the resolver loads
+// with it (the plugin loads it through includes/helpers-button-focus.php). Without a registered block type it resolves
+// nothing, so no render changes unless --motion-targets also registers the types.
+require_once $sgs_blocks_dir . '/includes/motion/class-sgs-motion-custom-target.php';
+require_once $sgs_blocks_dir . '/includes/motion/class-sgs-motion-targets.php';
 require_once $sgs_blocks_dir . '/includes/motion/class-sgs-motion-delegate.php';
 // A block that prints media through SGS_Media_Element::render() reaches the load-priority resolver, which asks the motion
 // renderer whether the page is armed (an unarmed page prints lazy images).
