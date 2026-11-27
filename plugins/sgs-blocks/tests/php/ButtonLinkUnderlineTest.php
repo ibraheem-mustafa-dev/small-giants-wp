@@ -44,7 +44,10 @@ final class ButtonLinkUnderlineTest extends TestCase {
 				);
 			}
 		}
-		$this->assertSame( '19561f8667e1f5c054a4766d231a987e', md5( wp_json_encode( $out ) ) );
+		// Re-pinned for 700160a26 (Bean 2026-11-06): the (hover: hover) and (pointer: fine) wrapper left every hover rule and
+		// the hover helper gained its forced-colours fallback; 42 of the 70 strings changed by exactly that and no setting's
+		// output changed otherwise (the hash before it was 19561f8667e1f5c054a4766d231a987e).
+		$this->assertSame( '602eb070a740cb6473a65b4ea5574fc6', md5( wp_json_encode( $out ) ) );
 		$this->assertCount( 35, $out );
 	}
 
