@@ -221,7 +221,7 @@ final class SocialIconsRenderTest extends TestCase {
 			$this->render(
 				array(
 					'childIconSize'   => array( 'desktop' => '18px;}body{color:red' ),
-					'gap'             => array( 'desktop' => 'calc(1px + 1px)' ),
+					'gap'             => array( 'desktop' => 'calc(1px + 1px);}body{x:y' ),
 					'childIconColour' => 'red;}body{x:y',
 				),
 				$this->standard_children()
@@ -230,6 +230,12 @@ final class SocialIconsRenderTest extends TestCase {
 		$this->assertStringNotContainsString( 'body{', $css );
 		$this->assertStringNotContainsString( '--sgs-si-size', $css );
 		$this->assertStringNotContainsString( 'gap:', $css );
+	}
+
+	/** A single calc() gap is a finished CSS value and prints as stored (24095ea4f, sgs_resolved_css_value()). */
+	public function test_a_single_calc_gap_prints_as_stored(): void {
+		$css = $this->row_css( $this->render( array( 'gap' => array( 'desktop' => 'calc(1px + 1px)' ) ), $this->standard_children() ) );
+		$this->assertStringContainsString( 'gap:calc(1px + 1px)', $css );
 	}
 
 	public function test_unticked_key_and_blank_key_render_nothing(): void {

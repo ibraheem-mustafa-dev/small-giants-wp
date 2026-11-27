@@ -74,7 +74,11 @@ final class IconRenderTest extends TestCase {
 	public static function hostile_lengths(): array {
 		return array(
 			'breakout'        => array( '40px;}body{color:red', '' ),
-			'calc'            => array( 'calc(100% - 1px)', '' ),
+			// A single var(), calc(), min(), max() or clamp() call is a finished CSS value and prints as stored, unclamped
+			// (24095ea4f, sgs_resolved_css_value()); one that carries a declaration breakout is refused.
+			'calc'            => array( 'calc(100% - 1px)', 'calc(100% - 1px)' ),
+			'calc breakout'   => array( 'calc(1px);}body{color:red', '' ),
+			'calc open'       => array( 'calc(1px', '' ),
 			'negative'        => array( '-5px', '' ),
 			'exponent'        => array( '1e3px', '' ),
 			'keyword'         => array( 'inherit', '' ),
