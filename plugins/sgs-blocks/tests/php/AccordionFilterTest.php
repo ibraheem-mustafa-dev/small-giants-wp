@@ -124,6 +124,19 @@ final class AccordionFilterTest extends TestCase {
 	}
 
 	/**
+	 * The scoped class every block derives from md5( its attributes with block.json defaults applied ), as `<prefix>-UID`.
+	 *
+	 * A new block.json default (child sizing, layout alignment) changes that hash and nothing else in the markup, so the
+	 * golden compares the markup with the hash masked, the way BorderElementParityTest masks it.
+	 *
+	 * @param string $html Rendered HTML.
+	 * @return string HTML with each `sgs-<words>-<hex 8>` id replaced by `sgs-<words>-UID`.
+	 */
+	private static function mask_uid( string $html ): string {
+		return (string) preg_replace( '/\bsgs-([a-z]+(?:-[a-z]+)*)-[0-9a-f]{8}\b/', 'sgs-$1-UID', $html );
+	}
+
+	/**
 	 * @dataProvider fixtures
 	 */
 	public function test_filter_off_is_byte_identical_to_before_the_filter_existed( string $name ): void {
@@ -135,17 +148,18 @@ final class AccordionFilterTest extends TestCase {
 		}
 		$golden = (string) file_get_contents( $this->golden_path( $name ) );
 		$this->assertStringContainsString( 'application/ld+json', $golden, 'the golden carries the FAQ JSON-LD' );
-		$this->assertSame( $golden, $this->render_fixture( $root, $name ), 'filter unset' );
+		$want = self::mask_uid( $golden );
+		$this->assertSame( $want, self::mask_uid( $this->render_fixture( $root, $name ) ), 'filter unset' );
 		// WordPress passes every block.json default: the new filter attributes at their defaults change nothing.
 		$this->assertSame(
-			$golden,
-			$this->render_fixture( $root, $name, array( 'filterEnabled' => false, 'filterSearch' => true, 'filterChips' => true, 'filterAllLabel' => 'All' ), array( 'category' => '', 'showCategoryEyebrow' => false ) ),
+			$want,
+			self::mask_uid( $this->render_fixture( $root, $name, array( 'filterEnabled' => false, 'filterSearch' => true, 'filterChips' => true, 'filterAllLabel' => 'All' ), array( 'category' => '', 'showCategoryEyebrow' => false ) ) ),
 			'filter attributes at their defaults'
 		);
 		// Filter settings left over with the filter off print nothing.
 		$this->assertSame(
-			$golden,
-			$this->render_fixture( $root, $name, array( 'filterEnabled' => false, 'filterEmptyMessage' => 'Nope', 'filterChipColour' => 'primary' ) ),
+			$want,
+			self::mask_uid( $this->render_fixture( $root, $name, array( 'filterEnabled' => false, 'filterEmptyMessage' => 'Nope', 'filterChipColour' => 'primary' ) ) ),
 			'filter settings with the filter off'
 		);
 	}
