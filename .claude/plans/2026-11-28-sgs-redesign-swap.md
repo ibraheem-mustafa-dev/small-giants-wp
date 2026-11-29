@@ -23,4 +23,5 @@ The work happened in the site's own repo, `C:\Users\Bean\Projects\small-giants-s
 **Open:**
 - Bean confirms the test message arrived: Formspree emails the form owner's address, which is not the `ibraheem@` mailbox (it has never received a Formspree email). Until then Task 34's "a contact form submission arrives in the studio mailbox" in `2026-11-25-land-fixes-and-editor-cleanup.md` stays unconfirmed.
 - Bean submits `https://smallgiantsstudio.co.uk/sitemap.xml` in Google Search Console.
+- The contact endpoint has no rate limit (code review, 2026-11-29): it now refuses posts without the site's own Origin (small-giants-studio `f4ea7e5`), but a script that fakes the header could still flood the inbox and Formspree quota. Add a Vercel Firewall rate-limit rule on `/api/contact` (project settings, Firewall) when spam shows up. <!-- dangling-ok: the commit is in the small-giants-studio repo -->
 - The Home hero's Higgsfield scroll clip (small-giants-wp LEDGER, brief section 6.4); Higgsfield Plus renews about 2026-12-28 and had 128 credits left on 2026-11-29.
