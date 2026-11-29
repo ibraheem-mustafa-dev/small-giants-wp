@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 ---
 # Plan: fixes to the live SGS website (2026-11-29)
 
@@ -73,7 +73,7 @@ Changes: a start-to-end-frame video in Higgsfield from the approved frames; enco
 ## Wave 4: Analytics (Bean chooses)
 
 ### Task 16: Google Analytics
-Why: Bean item 12. Yes, it can be added to this site. Read first: the ICO's current guidance on analytics cookies (the Data (Use and Access) Act 2025 changes) and `privacy-policy.html`. Changes: per Bean's choice: GA4 with Google consent mode and a cookie banner, or GA4 without one if the law now allows it for analytics, or Vercel Web Analytics (no cookies); the tag on every page through `site-config.js` and `sgs-scenes.js`; the privacy policy names it, plus Cal.com and the Evertreen frame. Touches: `site-config.js`, `sgs-scenes.js`, `privacy-policy.html`. Done when: GA4 Realtime shows a visit from the live site, and consent behaves as chosen. Depends on: Bean's choice and GA4 measurement ID; Task 6. Status: site side live; the import file now carries G-GDT5RXS400. Left for Bean: import `small-giants-studio/analytics/gtm-import-sgs-events.json`, Publish, and the three GA4 settings in that folder's README
+Why: Bean item 12. Yes, it can be added to this site. Read first: the ICO's current guidance on analytics cookies (the Data (Use and Access) Act 2025 changes) and `privacy-policy.html`. Changes: per Bean's choice: GA4 with Google consent mode and a cookie banner, or GA4 without one if the law now allows it for analytics, or Vercel Web Analytics (no cookies); the tag on every page through `site-config.js` and `sgs-scenes.js`; the privacy policy names it, plus Cal.com and the Evertreen frame. Touches: `site-config.js`, `sgs-scenes.js`, `privacy-policy.html`. Done when: GA4 Realtime shows a visit from the live site, and consent behaves as chosen. Depends on: Bean's choice and GA4 measurement ID; Task 6. Status: done (2026-11-29): site side live (0f9f3d6); GTM container version 4 published through the API (small-giants-studio bd1d2d5, `analytics/gtm_setup.py`): generate_lead and booking_view tags, CookieYes tag paused; GA4 generate_lead key event, Lead source and Interests dimensions, form interactions off; verified on the live site
 
 ## Wave 5: Ship
 
