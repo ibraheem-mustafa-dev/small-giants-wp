@@ -5,7 +5,7 @@ Website for Small Giants Studio, a Birmingham-based digital transformation consu
 
 **Domain:** smallgiantsstudio.co.uk
 
-**Stack:** Next.js (not the SGS WordPress framework)
+**Stack:** Next.js (not the SGS WordPress framework). This Next.js app no longer serves the domain: since 2026-11-28 the live site is a static build (`sites/small-giants-studio/CLAUDE.md`)
 
 **Status and plans:** `.claude/state.md`, `.claude/handoff.md`, `.claude/plans/current_mission.md`
 
