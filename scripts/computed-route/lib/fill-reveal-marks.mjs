@@ -25,8 +25,9 @@ export function revealMarkWrites( { nodes, flat, refOf, inventory, mdb, schema }
 	}
 	const preset = mdb.presets( 'entrance' ).find( ( p ) => p.slug === REVEAL_PRESET );
 	for ( const n of nodes ) {
+		// A product tile's card is read at the card it mounts; the mark may be on the tile's own cell (`loopCell`, lib/skeleton-propose.mjs).
 		const key = n.node.draftRef?.tpl;
-		if ( ! key || ! marked.has( key ) ) {
+		if ( ! [ key, n.node.loopCell?.tpl ].some( ( k ) => k && marked.has( k ) ) ) {
 			continue;
 		}
 		const node = flat[ n.index ];

@@ -65,6 +65,7 @@ test( 'MUST FAIL: each priced tile naming a catalogue product is an sgs/product-
 	assert.equal( cards.length, 3 );
 	assert.deepEqual( cards.map( ( c ) => c.attributes ), [ { sourceMode: 'wc-product', productId: 301 }, { sourceMode: 'wc-product', productId: 302 }, { sourceMode: 'wc-product', productId: 303 } ] );
 	assert.deepEqual( cards.map( ( c ) => c.draftRef?.tpl ), [ 'Root>Card@6#0/0#0', 'Root>Card@6#1/0#0', 'Root>Card@6#2/0#0' ], 'each card reads its look at the card its tile mounts (its border, radius and shadow), never at the loop cell that only places it' );
+	assert.deepEqual( cards.map( ( c ) => c.loopCell?.tpl ), [ 'Root/4#0', 'Root/4#1', 'Root/4#2' ], 'each card names its own cell, so what the draft puts on the cell still reaches it (lib/fill-reveal-marks.mjs, lib/fill-motion.mjs)' );
 	assert.deepEqual( cards.map( ( c ) => c.innerBlocks ), [ [], [], [] ], 'the card draws the tile: its elements are absorbed' );
 	assert.deepEqual( cards.map( ( c ) => c.loopItem ), [ true, true, true ], 'each card is one tile of a loop, so Fill gives it the card rules read on the page (lib/fill-part-look-modes.mjs::loopCard)' );
 	assert.equal( all( skeleton, 'sgs/container' ).some( ( c ) => c.loopItem ), false, 'the listing is no tile' );
@@ -157,6 +158,7 @@ test( 'MUST FAIL: a tile cell that paints its own box around a card that paints 
 	const refs = ( r ) => all( r.skeleton, 'sgs/product-card' ).map( ( n ) => n.draftRef.tpl );
 	const cellOnly = run( row( 'background:#eee;padding:8px', '' ) );
 	assert.deepEqual( refs( cellOnly ), [ 'Root/4#0', 'Root/4#1' ], 'the cell draws the box of the card' );
+	assert.deepEqual( all( cellOnly.skeleton, 'sgs/product-card' ).map( ( n ) => n.loopCell ), [ undefined, undefined ], 'a card read at its cell names no other cell' );
 	assert.deepEqual( cellOnly.problems.filter( ( p ) => /Root\/4#/.test( p ) ), [] );
 	const both = run( row( 'background:#eee;padding:8px', 'border:2px solid #000' ) );
 	assert.deepEqual( refs( both ), [ 'Root>Card@4#0/0#0', 'Root>Card@4#1/0#0' ], 'the frame of the card is the card' );

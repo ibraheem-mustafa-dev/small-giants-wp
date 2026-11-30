@@ -357,8 +357,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		top.product && ( node.loopItem = true );
 		// It reads its look at the card the tile mounts (lib/skeleton-product-tile.mjs: `card`), the box drawing the card's border,
 		// radius, shadow and tilt; the tile is the loop's cell, which only places the card in the row. A tile with no mounted card reads at itself.
-		// Its row names that card (`cardAt`), so the card's absorbed elements are paired as parts of the card read there.
-		top.product && top.card && m.byKey[ top.card ] && ( Object.assign( node, { draftRef: finder( m.byKey[ top.card ] ), draftFingerprint: m.fingerprint( m.byKey[ top.card ] ) } ), row.cardAt = top.card );
+		// Its row names that card (`cardAt`), so the card's absorbed elements are paired as parts of the card read there, and the node
+		// names the cell (`loopCell`, a draft key), so a reveal mark or hover rule the draft puts on the cell still reaches the card.
+		top.product && top.card && m.byKey[ top.card ] && ( Object.assign( node, { draftRef: finder( m.byKey[ top.card ] ), draftFingerprint: m.fingerprint( m.byKey[ top.card ] ), loopCell: finder( e ) } ), row.cardAt = top.card );
 		// The open unit's paths are read in the state the fixture's current child renders at rest (lib/fill-skeleton.mjs::skeletonNodes).
 		const slotStates = Object.fromEntries( Object.entries( us?.states || {} ).filter( ( [ p ] ) => node.draftSlots?.[ p ] ) );
 		Object.keys( slotStates ).length && ( node.draftSlotStates = slotStates );

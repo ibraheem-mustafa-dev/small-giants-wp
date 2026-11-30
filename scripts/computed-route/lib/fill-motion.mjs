@@ -305,7 +305,7 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ), palette: clientPalette( rawSnapshot ), css: draftCss, records, template };
 	// The draft's computed position per template element and width, so a header pinned only at some widths is sticky only there.
 	const idx = behaviourIndex( { records, template, css: draftCss, positions: reads ? positionsByTemplate( { reads, nodes, rootComponent } ) : undefined } );
-	const targetKeys = new Set( nodes.flatMap( ( n ) => n.targets.map( ( t ) => elementKey( t.finder, rootComponent ) ) ).filter( Boolean ) );
+	const targetKeys = new Set( nodes.flatMap( ( n ) => [ ...n.targets.map( ( t ) => elementKey( t.finder, rootComponent ) ), elementKey( n.node?.loopCell, rootComponent ) ] ).filter( Boolean ) );
 	rehomeParts( split.parts, { targetKeys, template } );
 	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ) } );
 	// A list entrance with a per-item delay is the stagger of the block holding the items, so the items do not also take it.
@@ -337,7 +337,9 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			at = { from: used.length, key: targetKey( { node: ref, slot: t.slot } ) };
 			const sets = ( loops[ t.id ]?.[ 1440 ]?.smil || [] ).map( ( a, i ) => ( 'set' === a.tag ? setRecord( a, i ) : null ) ).filter( Boolean );
 			const key = elementKey( t.finder, rootComponent );
-			let own = [ ...( byElement.get( key ) || [] ), ...idx.hostedFor( key ).map( ( x ) => x.r ), ...sets.flatMap( ( s ) => ( s.record ? [ s.record ] : [] ) ) ];
+			// A product tile's card (read at the card it mounts) also plays what the draft puts on the tile's own cell (`loopCell`).
+			const cell = '' === t.slot ? elementKey( n.node?.loopCell, rootComponent ) : null;
+			let own = [ ...( byElement.get( key ) || [] ), ...( cell ? byElement.get( cell ) || [] : [] ), ...idx.hostedFor( key ).map( ( x ) => x.r ), ...sets.flatMap( ( s ) => ( s.record ? [ s.record ] : [] ) ) ];
 			const where = { node: ref, block: n.name, slot: t.slot };
 			const partList = split.parts.get( key ) || [];
 			if ( partList.length && ! targets.length ) {
