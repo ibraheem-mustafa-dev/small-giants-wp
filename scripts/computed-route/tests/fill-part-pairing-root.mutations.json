@@ -1,26 +1,74 @@
 [
 	{
 		"file": "lib/fill-part-pairing.mjs",
-		"find": "return BACKGROUND_LAYER === attrsFor( db, block ).find( ( r ) => r.attr_name === attr )?.css_element && [ 'width', 'height' ].every(",
-		"replace": "return [ 'width', 'height' ].every(",
+		"find": "return BACKGROUND_LAYER === attrsFor( db, block ).find( ( r ) => r.attr_name === attr )?.css_element && layerCoversRoot( effects, home );",
+		"replace": "return layerCoversRoot( effects, home );",
 		"why": "any root pseudo layer with a box is the background"
 	},
 	{
 		"file": "lib/fill-part-pairing.mjs",
-		"find": "[ 'width', 'height' ].every(",
-		"replace": "[ 'width', 'height' ].some(",
+		"find": "if ( has( 'width' ) && has( 'height' ) ) {",
+		"replace": "if ( has( 'width' ) || has( 'height' ) ) {",
 		"why": "a layer with half a box counts"
 	},
 	{
 		"file": "lib/fill-part-pairing.mjs",
-		"find": "[ 'width', 'height' ].every( ( d ) => effects.includes( `${ home }|${ d }` ) )",
-		"replace": "true",
-		"why": "a layer calibration never gave a box counts"
+		"find": "return BACKGROUND_LAYER === attrsFor( db, block ).find( ( r ) => r.attr_name === attr )?.css_element && layerCoversRoot( effects, home );",
+		"replace": "return BACKGROUND_LAYER === attrsFor( db, block ).find( ( r ) => r.attr_name === attr )?.css_element;",
+		"why": "a layer the setting never gave a box counts"
 	},
 	{
 		"file": "lib/fill-part-pairing.mjs",
 		"find": "const BACKGROUND_LAYER = 'background';",
 		"replace": "const BACKGROUND_LAYER = 'no-such-part';",
 		"why": "the background layer is never recognised"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return inset && has( 'position' ) && effects.includes( '|position' );",
+		"replace": "return false;",
+		"why": "the setting record's placed layer is never the root's box"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const inset = has( 'inset' ) || [ 'top', 'right', 'bottom', 'left' ].every( has );",
+		"replace": "const inset = has( 'inset' ) || [ 'top', 'right', 'bottom', 'left' ].some( has );",
+		"why": "one side placed counts as the whole inset"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return inset && has( 'position' ) && effects.includes( '|position' );",
+		"replace": "return inset && effects.includes( '|position' );",
+		"why": "an inset on a layer that is not positioned counts"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return inset && has( 'position' ) && effects.includes( '|position' );",
+		"replace": "return inset && has( 'position' );",
+		"why": "a root that is not positioned counts as the containing block"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const inset = has( 'inset' ) || [ 'top', 'right', 'bottom', 'left' ].every( has );",
+		"replace": "const inset = true;",
+		"why": "no inset needed"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/includes/helpers-tokens.php",
+		"find": "content:\\\"\\\";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;",
+		"replace": "content:\\\"\\\";position:absolute;inset:4px;z-index:-1;border-radius:inherit;pointer-events:none;",
+		"why": "the background layer no longer covers the root's box"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/includes/helpers-tokens.php",
+		"find": "$css  = \"{$selector}{position:relative;isolation:isolate;}\";",
+		"replace": "$css  = \"{$selector}{isolation:isolate;}\";",
+		"why": "the root is no longer the layer's containing block"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/src/blocks/text/render.php",
+		"find": "$background_layer_css        = sgs_block_background_layer_css(",
+		"replace": "$background_layer_css        = sgs_block_own_layer_css(",
+		"why": "a background-layer block prints its layer some other way"
 	}
 ]

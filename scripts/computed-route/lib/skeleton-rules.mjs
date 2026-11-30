@@ -1451,9 +1451,14 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// the draft and before any part is paired, so the icon's settings are read at the part that style draws (`iconMode`,
 			// lib/skeleton-propose.mjs). It is the proposal's value, not a decided one: Fill may still change it.
 			const iconStyle = I.icons && read.every( ( x ) => x.svg && ! x.boxed ) ? { [ I.icons.setting ]: I.icons.value } : {};
+			// Items that all hold an icon in a box the draft paints draw the circle style: the painted box is the circle part, so
+			// the style is decided (no styling answer of Fill turns it into a style with no circle), and the box's look and the icon
+			// are read at the circle part and its svg (`iconMode`, lib/skeleton-propose.mjs).
+			const boxedStyle = I.boxedIcons && read.every( ( x ) => x.svg && x.boxed ) ? { [ I.boxedIcons.setting ]: I.boxedIcons.value } : {};
+			const mode = { ...iconStyle, ...boxedStyle };
 			const marks = [ ...new Set( read.map( ( x ) => x.marks || '' ) ) ];
 			const glyph = I.marksNote && 1 === marks.length && '' !== marks[ 0 ] ? { glyphNote: `${ I.marksNote }: the draft draws "${ marks[ 0 ] }" beside every item's words` } : {};
-			return v( 'marqueeCodeItems', { block: R.marqueeCodeItems.block, attributes: { [ I.setting ]: items, ...iconStyle, ...Object.fromEntries( ( I.clear || [] ).map( ( a ) => [ a, '' ] ) ), ...plain }, absorb: true, ...( Object.keys( plain ).length ? { decided: plain } : {} ), ...( Object.keys( iconStyle ).length ? { iconMode: iconStyle } : {} ), ...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...glyph } );
+			return v( 'marqueeCodeItems', { block: R.marqueeCodeItems.block, attributes: { [ I.setting ]: items, ...mode, ...Object.fromEntries( ( I.clear || [] ).map( ( a ) => [ a, '' ] ) ), ...plain }, absorb: true, ...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ), ...( Object.keys( mode ).length ? { iconMode: mode } : {} ), ...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...glyph } );
 		},
 		( { e, kidsB } ) => {
 			if ( ! loops( e ) || ! kidsB.length ) {

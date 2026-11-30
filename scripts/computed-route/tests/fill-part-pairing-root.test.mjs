@@ -101,7 +101,51 @@ test( 'negative control: a layer measured with no box, another layer of the root
 	assert.match( ask( 'sgs/label', 'backgroundColour', 'background-color', 'red', { cal: layers( LAYER_EFFECTS ), targets: [ ...ROOT, { id: '0:after', slot: '::after' } ] } ), /^unpaired-part/, 'a draft with an element of its own for the layer' );
 } );
 
+// The setting record (which replaced browser calibration) gives the layer's box as the declarations that place it: the layer
+// is absolutely positioned at an inset, and the root is positioned, so the layer is the root's box. These are the effects the
+// record gives sgs/text's backgroundColour. Real case: the 2026-11-28 Mama's Munches gifts page, "How gifting works": each
+// step number's yellow disc (rgb(249, 207, 110) on the draft's one element, an sgs/text) was refused as unpaired-part.
+const RECORD_EFFECTS = [ '|isolation', '|position', '::after|border-radius', '::after|content', '::after|inset', '::after|pointer-events', '::after|position', '::after|z-index' ];
+
+test( 'MUST FAIL: the own background layer the setting record places at an inset of the positioned root is the background of its root', () => {
+	for ( const block of [ 'sgs/text', 'sgs/label', 'sgs/heading' ] ) {
+		assert.equal( ask( block, 'backgroundColour', 'background-color', 'rgb(249, 207, 110)', { cal: { ...layers( RECORD_EFFECTS ), block } } ), null, block );
+	}
+	// The four sides spelled out place the layer at the root's box as the inset shorthand does.
+	const sides = RECORD_EFFECTS.filter( ( x ) => '::after|inset' !== x ).concat( [ 'top', 'right', 'bottom', 'left' ].map( ( s ) => `::after|${ s }` ) );
+	assert.equal( ask( 'sgs/text', 'backgroundColour', 'background-color', 'red', { cal: { ...layers( sides ), block: 'sgs/text' } } ), null, 'the four sides' );
+} );
+
+test( 'negative control: a layer the record does not place over the root\'s box keeps the refusal', () => {
+	const without = ( drop ) => layers( RECORD_EFFECTS.filter( ( x ) => ! drop.includes( x ) ) );
+	assert.match( ask( 'sgs/label', 'backgroundColour', 'background-color', 'red', { cal: without( [ '::after|inset' ] ) } ), /^unpaired-part/, 'no inset: the layer may be any size' );
+	assert.match( ask( 'sgs/label', 'backgroundColour', 'background-color', 'red', { cal: without( [ '::after|position' ] ) } ), /^unpaired-part/, 'an inset on a layer that is not positioned places nothing' );
+	assert.match( ask( 'sgs/label', 'backgroundColour', 'background-color', 'red', { cal: without( [ '|position' ] ) } ), /^unpaired-part/, 'a root that is not positioned is not the layer\'s containing block' );
+	const threeSides = RECORD_EFFECTS.filter( ( x ) => '::after|inset' !== x ).concat( [ '::after|top', '::after|left', '::after|right' ] );
+	assert.match( ask( 'sgs/label', 'backgroundColour', 'background-color', 'red', { cal: layers( threeSides ) } ), /^unpaired-part/, 'three sides leave the bottom free' );
+	assert.match( ask( 'sgs/label', 'dotColour', 'background-color', 'red', { cal: { ...layers( RECORD_EFFECTS ), settings: { ...layers( RECORD_EFFECTS ).settings, dotColour: { slot: '::before', effects: RECORD_EFFECTS.map( ( x ) => x.replace( '::after', '::before' ) ) } } } } ), /^unpaired-part/, 'a placed layer the framework does not call the background' );
+	assert.match( ask( 'sgs/label', 'backgroundColour', 'background-color', 'red', { cal: layers( RECORD_EFFECTS ), readSlot: '.sgs-label__text' } ), /^unpaired-part/, 'a background of another element' );
+} );
+
 test( 'rootIsPart: nothing measured shows nothing', () => {
 	assert.equal( rootIsPart( { db, block: 'sgs/icon', cal: { elements: {}, settings: {} }, attr: 'iconColour', readSlot: '', prop: 'color', value: 'red', home: '.sgs-icon__shape' } ), false );
 	assert.equal( rootIsPart( { db, block: 'sgs/icon', cal: CAL[ 'sgs/icon' ], attr: 'iconColour', readSlot: '', prop: 'color', value: 'red', home: null } ), false );
+} );
+
+// Review of fix/looks, finding 5: layerCoversRoot reads the setting record's placement from property names alone (the record
+// lists what a setting declares, not the values). That is certain only while every block with a setting on the framework's
+// background layer prints the layer through the one helper, which declares it absolutely positioned at inset 0 inside a
+// positioned root. This guard reads the DB and the plugin's PHP and fails the day either stops holding.
+test( 'guard: every block with a setting on the background layer prints it through sgs_block_background_layer_css, which places it at inset 0 inside a positioned root', () => {
+	const plugin = new URL( '../../../plugins/sgs-blocks/', import.meta.url );
+	const blocks = db.prepare( "SELECT DISTINCT block_slug FROM block_attributes WHERE css_element = 'background' AND source IN ( 'sgs', 'sgs-ext' )" ).all().map( ( r ) => r.block_slug );
+	assert.ok( blocks.length > 0, 'the DB places some setting on the background layer' );
+	for ( const block of blocks ) {
+		const render = fs.readFileSync( new URL( `src/blocks/${ block.replace( /^sgs\//, '' ) }/render.php`, plugin ), 'utf8' );
+		assert.match( render, /=\s*sgs_block_background_layer_css\(/, `${ block } prints its background layer through the helper (a call, not a comment naming it)` );
+	}
+	const helper = fs.readFileSync( new URL( 'includes/helpers-tokens.php', plugin ), 'utf8' );
+	const body = helper.slice( helper.indexOf( 'function sgs_block_background_layer_css(' ), helper.indexOf( 'return $css;', helper.indexOf( 'function sgs_block_background_layer_css(' ) ) );
+	assert.match( body, /\{\$selector\}\{position:relative;/, 'the root is positioned' );
+	assert.match( body, /\{\$after_selector\}\{content:\\"\\";position:absolute;inset:0;/, 'the layer is absolutely positioned at inset 0' );
 } );

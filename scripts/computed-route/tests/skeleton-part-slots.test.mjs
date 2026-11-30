@@ -185,3 +185,41 @@ test( 'MUST FAIL: the element a block lays its items out on (its calibrated item
 	assert.equal( itemHolder( m, els.root, els.root ), null, 'an item that is the draft element has no holder in the block' );
 	assert.equal( itemHolder( m, els.root, els.row ), null, 'a parent outside the block is no holder' );
 } );
+
+// Review of fix/looks: a code-built item's icon slots are given their finder by where they sit against the svg. The svg and
+// anything inside it (a stroke recorded on a path) are read at the item's svg; only an element above the svg (the circle) is
+// read at the box the draft paints round it, and that box may be the svg itself, as lib/skeleton-inventory.mjs::codeItemsOf
+// counts it boxed (boxedOf starts at the svg).
+test( 'MUST FAIL: codeIconSlots reads the svg and its descendants at the svg, and the circle at the nearest painted element from the svg itself up to the item', () => {
+	const DISC = '.t > .b:nth-of-type(1) > .circle';
+	const SVG = `${ DISC } > svg`;
+	const PATH = `${ SVG } > path:nth-of-type(1)`;
+	const calibrated = { stroke: { slot: PATH }, colour: { slot: SVG }, disc: { slot: DISC }, size: { slot: DISC } };
+	const r = codeIconSlots( { at: [ 0 ], settings: [ 'stroke', 'colour', 'disc' ], calibrated, modeSettings: [ 'size' ] } );
+	assert.deepEqual( Object.keys( r.slots ).sort(), [ DISC, PATH, SVG ].sort() );
+	// eslint-disable-next-line no-new-func
+	const fn = ( slot ) => new Function( `return (${ r.slots[ slot ].js })` )();
+	const look = ( background, border = 0 ) => ( { background, border } );
+	const clear = look( 'rgba(0, 0, 0, 0)' );
+	const item = { look: clear, parentElement: null, children: [] };
+	const wrap = { look: clear, parentElement: item };
+	const svg = { localName: 'svg', look: look( 'rgb(255, 250, 240)' ), parentElement: wrap };
+	item.querySelector = ( q ) => ( 'svg' === q ? svg : null );
+	const root = { children: [ item ] };
+	const prior = globalThis.getComputedStyle;
+	globalThis.getComputedStyle = ( n ) => ( { backgroundColor: n.look.background, backgroundImage: 'none', borderTopWidth: `${ n.look.border }px`, borderRightWidth: '0px', borderBottomWidth: '0px', borderLeftWidth: '0px', borderTopStyle: 'solid', borderRightStyle: 'none', borderBottomStyle: 'none', borderLeftStyle: 'none' } );
+	try {
+		assert.equal( fn( DISC )( root ), svg, 'a draft that paints the svg itself: the svg is the box' );
+		svg.look = clear;
+		wrap.look = look( 'rgba(0, 0, 0, 0)', 2 );
+		assert.equal( fn( DISC )( root ), wrap, 'a bordered wrapper round an unpainted svg is the box' );
+		const path = { localName: 'path' };
+		svg.querySelector = ( q ) => ( ':scope > path:nth-of-type(1)' === q ? path : null );
+		assert.equal( fn( PATH )( root ), path, 'a stroke recorded on a path inside the svg is read at that path (second review: the look may sit on the path alone)' );
+		svg.querySelector = () => null;
+		assert.equal( fn( PATH )( root ), svg, 'with no such element inside the draft svg, the svg itself' );
+		assert.equal( fn( SVG )( root ), svg, 'the svg is read at the svg, never at the box' );
+	} finally {
+		globalThis.getComputedStyle = prior;
+	}
+} );

@@ -209,20 +209,35 @@ export function codeItemSlots( { at, settings = [], calibrated = {} } ) {
 // that way of drawing has, whose slots are the parts it draws). A setting both ways of drawing share (an icon's colour, painted
 // on the circle style's svg and on the bare style's svg) has a slot at each way's part; only the slots a mode setting is
 // calibrated at are the chosen mode's, and only the first item's (a loop's other items are read through it). With no mode
-// setting calibrated, every slot of the setting. Returns { slots: { <path>: finder }, notes }.
+// setting calibrated, every slot of the setting. A slot inside a mode part is that part's (the circle style's svg lies in its
+// circle). A slot that is the svg is read at the item's svg, and one inside it (a stroke recorded on a path) at the element
+// its steps after the svg name inside that svg (`:scope > path:nth-of-type(1)`), else at the svg when the draft's svg has no
+// such element; a slot above the svg (the circle round it) at the box the draft paints round that svg: the nearest element from the svg itself up to the
+// item, the item left out, with a background, a background image or a drawn border, as lib/skeleton-inventory.mjs::codeItemsOf
+// counts an item `boxed`. Returns { slots: { <path>: finder }, notes }.
 export function codeIconSlots( { at, settings = [], calibrated = {}, modeSettings = [] } ) {
 	const out = { slots: {}, notes: [] };
 	if ( ! Array.isArray( at ) || ! at.length || at.some( ( i ) => ! Number.isInteger( i ) || i < 0 ) ) {
 		return out;
 	}
-	const finder = { js: `( root ) => { const item = [ ${ at.join( ', ' ) } ].reduce( ( x, i ) => ( x ? x.children[ i ] : null ), root ); return ( item && item.querySelector( 'svg' ) ) || null; }` };
+	const item = `const item = [ ${ at.join( ', ' ) } ].reduce( ( x, i ) => ( x ? x.children[ i ] : null ), root )`;
+	const finder = { js: `( root ) => { ${ item }; return ( item && item.querySelector( 'svg' ) ) || null; }` };
+	const box = { js: `( root ) => { ${ item }; const svg = item && item.querySelector( 'svg' ); for ( let n = svg; n && n !== item; n = n.parentElement ) { const cs = getComputedStyle( n ); const filled = ! /^(?:|transparent|rgba\\(\\s*0,\\s*0,\\s*0,\\s*0\\s*\\))$/.test( cs.backgroundColor.trim() ) || 'none' !== cs.backgroundImage; const bordered = [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( side ) => parseFloat( cs[ 'border' + side + 'Width' ] ) > 0 && 'none' !== cs[ 'border' + side + 'Style' ] ); if ( filled || bordered ) { return n; } } return null; }` };
 	const slotsOf = ( s ) => [ ...new Set( [ calibrated[ s ]?.slot, ...( calibrated[ s ]?.slots || [] ) ].filter( ( p ) => 'string' === typeof p && '' !== p && ! p.includes( '::' ) ) ) ];
 	const firstItem = ( p ) => ( p.match( /:nth-of-type\((\d+)\)/g ) || [] ).every( ( n ) => '1' === n.match( /\d+/ )[ 0 ] );
 	const mode = new Set( modeSettings.flatMap( slotsOf ) );
+	const inMode = ( p ) => [ ...mode ].some( ( m ) => p === m || p.startsWith( `${ m } > ` ) );
+	const steps = ( p ) => p.split( ' > ' ).map( ( step ) => step.trim() );
+	const isSvg = ( p ) => steps( p ).some( ( step ) => /^svg(?![\w-])/.test( step ) );
+	// The svg's finder for the svg itself; for an element inside it, the one its steps after the svg name, else the svg.
+	const inner = ( p ) => {
+		const rest = steps( p ).slice( steps( p ).findIndex( ( step ) => /^svg(?![\w-])/.test( step ) ) + 1 );
+		return rest.length ? { js: `( root ) => { ${ item }; const svg = item && item.querySelector( 'svg' ); return svg ? svg.querySelector( ${ JSON.stringify( `:scope > ${ rest.join( ' > ' ) }` ) } ) || svg : null; }` } : finder;
+	};
 	for ( const s of settings ) {
 		const mine = slotsOf( s ).filter( firstItem );
-		const chosen = mode.size ? mine.filter( ( p ) => mode.has( p ) ) : mine;
-		chosen.length ? chosen.forEach( ( p ) => ( out.slots[ p ] = finder ) ) : out.notes.push( `the calibration has no slot of ${ s } at the part the chosen style draws, so the code-built items’ icon is not read for it` );
+		const chosen = mode.size ? mine.filter( inMode ) : mine;
+		chosen.length ? chosen.forEach( ( p ) => ( out.slots[ p ] = isSvg( p ) ? inner( p ) : box ) ) : out.notes.push( `the calibration has no slot of ${ s } at the part the chosen style draws, so the code-built items’ icon is not read for it` );
 	}
 	return out;
 }

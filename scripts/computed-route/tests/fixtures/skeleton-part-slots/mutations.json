@@ -88,5 +88,35 @@
 		"find": "\t\tif ( at === root ) {\n\t\t\treturn parent;",
 		"replace": "\t\tif ( at === root ) {\n\t\t\treturn null;",
 		"why": "a holder inside the block would never be found"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "const isSvg = ( p ) => steps( p ).some( ( step ) => /^svg(?![\\w-])/.test( step ) );",
+		"replace": "const isSvg = ( p ) => /(?:^|\\s)svg$/.test( p );",
+		"why": "a slot inside the svg (a stroke on a path) is read at the box round it"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "for ( let n = svg; n && n !== item; n = n.parentElement ) {",
+		"replace": "for ( let n = svg && svg.parentElement; n && n !== item; n = n.parentElement ) {",
+		"why": "the box search skips the svg, so a draft that paints the svg itself reads no box"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "out.slots[ p ] = isSvg( p ) ? inner( p ) : box",
+		"replace": "out.slots[ p ] = box",
+		"why": "the svg is read at the box"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "return rest.length ? { js:",
+		"replace": "return false ? { js:",
+		"why": "an element inside the svg is read at the svg even where the draft's svg holds it"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": ") } ) || svg : null; }` } : finder;",
+		"replace": ") } ) : null; }` } : finder;",
+		"why": "a missing inner element reads nothing instead of the svg"
 	}
 ]

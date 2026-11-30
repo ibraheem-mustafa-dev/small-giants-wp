@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "...( Object.keys( plain ).length ? { decided: plain } : {} ), ",
+		"find": "...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ), ",
 		"replace": "",
 		"why": "the marquee rule marks nothing as decided"
 	},
@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "...( Object.keys( plain ).length ? { decided: plain } : {} ), ",
-		"replace": "decided: plain, ",
+		"find": "...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ), ",
+		"replace": "decided: { ...plain, ...boxedStyle }, ",
 		"why": "an empty decision is attached when no style was chosen"
 	},
 	{

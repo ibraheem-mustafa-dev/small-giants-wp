@@ -435,7 +435,7 @@ test( 'MUST FAIL: a code-built marquee whose items all hold an icon draws the ba
 	assert.equal( walk( { children: [ { children: [] } ] } ), null, 'no item, no element' );
 	// An icon inside a box the draft paints (the circle style) is not the bare-icon style, though every item holds one.
 	const boxed = nodeOf( run( strip( [ { text: 'A', svg: STAR, boxed: true, marks: '', at: [ 0, 0 ] }, { text: 'B', svg: STAR, boxed: true, marks: '', at: [ 0, 1 ] } ] ), { motion, calSettings: () => CAL } ) );
-	assert.equal( boxed.attributes.badgeStyle, undefined, 'every icon in a painted box: the block keeps its style' );
+	assert.notEqual( boxed.attributes.badgeStyle, 'icon-bare', 'every icon in a painted box: never the bare-icon style' );
 	assert.equal( nodeOf( run( strip( [ { text: 'A', svg: STAR, boxed: false, marks: '', at: [ 0, 0 ] }, { text: 'B', svg: STAR, boxed: true, marks: '', at: [ 0, 1 ] } ] ), { motion, calSettings: () => CAL } ) ).attributes.badgeStyle, undefined, 'one boxed icon is enough to keep the block style' );
 	// One item with no icon keeps the block's style and reads no icon.
 	const mixed = nodeOf( run( strip( items( STAR, null ) ), { motion, calSettings: () => CAL } ) );
@@ -452,6 +452,81 @@ test( 'MUST FAIL: a code-built marquee whose items all hold an icon draws the ba
 	const noIcons = facts();
 	delete noIcons.decisions.rules.marqueeCodeItems.items.icons;
 	assert.equal( nodeOf( run( strip( items( STAR, STAR ) ), { motion, calSettings: () => CAL, facts: noIcons } ) ).attributes.badgeStyle, undefined );
+} );
+
+// Real case: the 2026-11-28 Mama's Munches home trust strip (Home/42, built in code) draws each icon in a 40px disc with a
+// paper fill and a 2px border. With no style chosen for a boxed icon, propose paired neither the disc nor its svg, Fill
+// read neither, then wrote the bare-icon style from a root flex-wrap read, and the clone drew paper-coloured glyphs with no disc.
+test( 'MUST FAIL: a code-built marquee whose items all hold an icon in a painted box draws the circle style, decided, and reads the box at the circle part and the icon at the circle\'s svg', () => {
+	const STAR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>';
+	const strip = ( codeItems ) => N( 'section', {}, [ N( 'div', { style: 'overflow-x:hidden', hole: 'trustBar', words: 'A B', codeItems } ) ] );
+	const motion = new Set( [ 'Root/2' ] );
+	const BADGE = ( k ) => `.sgs-trust-bar__badge:nth-of-type(${ k })`;
+	const DISC = ( k ) => `${ BADGE( k ) } > .sgs-trust-bar__circle`;
+	const CIRCLE = ( k ) => `${ DISC( k ) } > svg`;
+	const BARE = ( k ) => `${ BADGE( k ) } > .sgs-trust-bar__icon > svg`;
+	const disc = { slot: DISC( 1 ), slots: [ DISC( 1 ), DISC( 2 ) ] };
+	const CAL = {
+		itemGap: { slot: BADGE( 1 ) },
+		iconColour: { slot: CIRCLE( 1 ), slots: [ CIRCLE( 1 ), BARE( 1 ), CIRCLE( 2 ), BARE( 2 ) ] },
+		iconStrokeWidth: { slot: CIRCLE( 1 ), slots: [ CIRCLE( 1 ), BARE( 1 ), CIRCLE( 2 ), BARE( 2 ) ] },
+		iconBareSize: { slot: BARE( 1 ), slots: [ BARE( 1 ), BARE( 2 ) ] },
+		iconCircleSize: disc,
+		iconCircleBackground: disc,
+		iconCircleBorderWidth: disc,
+		iconCircleBorderStyle: disc,
+		iconCircleBorderColour: disc,
+		iconCircleBorderRadius: disc,
+	};
+	const boxedItems = ( b ) => [ { text: 'A', svg: STAR, boxed: true, marks: '', at: [ 0, 0 ] }, { text: 'B', svg: STAR, boxed: b, marks: '', at: [ 0, 1 ] } ];
+	const nodeOf = ( r ) => JSON.parse( JSON.stringify( r.skeleton ) )[ 0 ].innerBlocks[ 0 ];
+	const node = nodeOf( run( strip( boxedItems( true ) ), { motion, calSettings: () => CAL } ) );
+	assert.equal( node.attributes.badgeStyle, 'icon-circle', 'every icon in a painted box: the circle style' );
+	assert.equal( node.decided?.badgeStyle, 'icon-circle', 'the painted box decides it: no styling answer of Fill turns it into the bare style' );
+	assert.deepEqual( Object.keys( node.draftSlots ).sort(), [ BADGE( 1 ), DISC( 1 ), CIRCLE( 1 ) ].sort(), 'the disc and its svg of the first item, never the bare style\'s svg' );
+	// The disc's finder returns the painted box round the first item's svg; the svg's finder the svg.
+	// eslint-disable-next-line no-new-func
+	const fn = ( slot ) => new Function( `return (${ node.draftSlots[ slot ].js })` )();
+	const painted = { background: 'rgb(255, 250, 240)', border: 0 };
+	const plain = { background: 'rgba(0, 0, 0, 0)', border: 0 };
+	const el = ( look, parent = null ) => ( { look, parentElement: parent } );
+	const item = el( plain );
+	const box = el( painted, item );
+	const inner = el( plain, box );
+	const svg = { localName: 'svg', look: plain, parentElement: inner };
+	item.children = [];
+	item.querySelector = ( q ) => ( 'svg' === q ? svg : null );
+	const root = { children: [ { children: [ item ] } ] };
+	const prior = globalThis.getComputedStyle;
+	globalThis.getComputedStyle = ( n ) => ( { backgroundColor: n.look.background, backgroundImage: 'none', borderTopWidth: `${ n.look.border }px`, borderRightWidth: '0px', borderBottomWidth: '0px', borderLeftWidth: '0px', borderTopStyle: 'solid', borderRightStyle: 'none', borderBottomStyle: 'none', borderLeftStyle: 'none' } );
+	try {
+		assert.equal( fn( DISC( 1 ) )( root ), box, 'the nearest painted box round the svg, inside the item' );
+		assert.equal( fn( CIRCLE( 1 ) )( root ), svg );
+		box.look = { background: 'rgba(0, 0, 0, 0)', border: 2 };
+		assert.equal( fn( DISC( 1 ) )( root ), box, 'a border alone paints the box' );
+		box.look = plain;
+		assert.equal( fn( DISC( 1 ) )( root ), null, 'no painted box inside the item: nothing' );
+		item.look = painted;
+		assert.equal( fn( DISC( 1 ) )( root ), null, 'the painted item itself is not the icon\'s box' );
+		assert.equal( fn( DISC( 1 ) )( { children: [] } ), null, 'no item: nothing' );
+	} finally {
+		globalThis.getComputedStyle = prior;
+	}
+	// One item with no box keeps the block's style and reads neither the disc nor an icon.
+	const mixed = nodeOf( run( strip( boxedItems( false ) ), { motion, calSettings: () => CAL } ) );
+	assert.equal( mixed.attributes.badgeStyle, undefined );
+	assert.equal( mixed.decided?.badgeStyle, undefined );
+	assert.deepEqual( Object.keys( mixed.draftSlots ), [ BADGE( 1 ) ] );
+	// The decisions entry is checked against the block.
+	const badValue = facts();
+	badValue.decisions.rules.marqueeCodeItems.items = { ...badValue.decisions.rules.marqueeCodeItems.items, boxedIcons: { ...badValue.decisions.rules.marqueeCodeItems.items.boxedIcons, value: 'icon-square' } };
+	assert.ok( decisionsProblems( badValue ).some( ( p ) => /marqueeCodeItems\.items\.boxedIcons must name one of the values.*icon-square/.test( p ) ) );
+	const badSlot = facts();
+	badSlot.decisions.rules.marqueeCodeItems.items = { ...badSlot.decisions.rules.marqueeCodeItems.items, boxedIcons: { ...badSlot.decisions.rules.marqueeCodeItems.items.boxedIcons, slots: [ 'noSuchDisc' ] } };
+	assert.ok( decisionsProblems( badSlot ).some( ( p ) => /rules\.marqueeCodeItems\.items must name/.test( p ) ) );
+	const noBoxed = facts();
+	delete noBoxed.decisions.rules.marqueeCodeItems.items.boxedIcons;
+	assert.equal( nodeOf( run( strip( boxedItems( true ) ), { motion, calSettings: () => CAL, facts: noBoxed } ) ).attributes.badgeStyle, undefined, 'without the entry no style is chosen' );
 } );
 
 test( 'MUST FAIL: a drawer\'s <nav> whose only children are a loop of links is the drawer menu block (the navigation rule), not unwrapped as a bare list wrapper; a bare div and a page\'s nav still are', () => {
