@@ -118,7 +118,8 @@ export function mediaWrites( { slots, attributes = {}, reads, resolve, fact = nu
 		SIZING.forEach( ( key ) => {
 			if ( slot[ key ] && undefined !== composed.slot[ key ] ) {
 				put( slot[ key ], composed.slot[ key ] );
-				out.writes.some( ( w ) => w.attr === slot[ key ] ) && ( out.decided[ slot[ key ] ] = composed.slot[ key ] );
+				// Written now, or already held as the draft gives it (a rerun over a filled tree): either way the writer's own.
+				( out.writes.some( ( w ) => w.attr === slot[ key ] ) || JSON.stringify( attributes[ slot[ key ] ] ) === JSON.stringify( composed.slot[ key ] ) ) && ( out.decided[ slot[ key ] ] = composed.slot[ key ] );
 			}
 		} );
 		// What the draft states for the picture and no setting of this slot takes (a `width: auto` beside a declared height) is said,

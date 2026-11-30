@@ -316,7 +316,7 @@ test( 'MUST FAIL: a picture painted as its own background writes Height Match it
 	// A background box that states no height takes the layout's too; one that states its own length keeps it.
 	assert.deepEqual( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'min-height': '300px' } ) ), media } ), 'height' ), { desktop: 'fill' } );
 	assert.deepEqual( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { height: '240px' } ) ), media } ), 'height' ), { desktop: '240px' } );
-	assert.equal( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'aspect-ratio': '4 / 3' } ) ), media } ), 'height' ), undefined, 'a ratio sizes it' );
+	assert.equal( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'aspect-ratio': '4 / 3', 'min-height': '200px' } ) ), media } ), 'height' ), undefined, 'a ratio sizes it' );
 	// Negative control: an <img> with the same sizes keeps the file's own height (height 100% of an indefinite parent is inert); its min-height is still the slot's.
 	const plain = mediaDecisions( { slots: [ SIZED_MIN ], reads: at( sized( { height: '100%', 'min-height': '200px' }, { parent: { display: 'grid', definiteHeight: false } } ) ), media } );
 	assert.equal( val( plain, 'height' ), undefined );
@@ -324,4 +324,29 @@ test( 'MUST FAIL: a picture painted as its own background writes Height Match it
 	// sgs/media's content slot names its Min height setting.
 	assert.equal( blockMediaSlots( 'sgs/media' ).find( ( s ) => 'content' === s.context ).minHeight, 'minHeight' );
 	assert.ok( mediaSettings( 'sgs/media' ).includes( 'minHeight' ) );
+} );
+
+test( 'MUST FAIL: review 4: a background box sized by its padding, or by another percentage, keeps the existing rules; Match its space needs the layout to give the height', () => {
+	// A padding-top ratio box (height auto, padding-top 56.25%, no aspect-ratio) is sized by its padding, not the layout.
+	// In a stretched grid row, where a box with no height would take the row's.
+	const padded = mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'padding-top': '56.25%' }, { parent: { display: 'grid', alignItems: 'stretch', definiteHeight: false } } ) ), media } ); // scalar-tier-allow: a parent element's computed alignItems fact, not the card-grid attribute
+	assert.equal( val( padded, 'height' ), undefined );
+	// The read carries the vertical padding to the writer.
+	assert.equal( withSizing( { entry: ownBgSized( {} ), snap: { rect: { w: 477, h: 268 } }, declared: { 'padding-top': '56.25%' } } ).element.declared[ 'padding-top' ], '56.25%' );
+	// height 50% of a definite parent is half its parent, written as declared.
+	const half = mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { height: '50%' }, { parent: { display: 'block', alignItems: '', definiteHeight: true } } ) ), media } ); // scalar-tier-allow: a parent element's computed alignItems fact, not the card-grid attribute
+	assert.deepEqual( val( half, 'height' ), { desktop: '50%' } );
+	// No height, no min-height, in a block parent: nothing gives it a height from the layout.
+	assert.equal( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( {}, { parent: { display: 'block', alignItems: '', definiteHeight: false } } ) ), media } ), 'height' ), undefined ); // scalar-tier-allow: a parent element's computed alignItems fact, not the card-grid attribute
+	// Positive control: no height in a stretched grid row is the row's height.
+	assert.deepEqual( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( {}, { parent: { display: 'grid', alignItems: 'stretch', definiteHeight: false } } ) ), media } ), 'height' ), { desktop: 'fill' } ); // scalar-tier-allow: a parent element's computed alignItems fact, not the card-grid attribute
+} );
+
+test( 'MUST FAIL: review 5: on a rerun over a filled tree, the sizing the node already holds as the draft gives it is still the writer\'s own', () => {
+	const again = mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { height: '100%', 'min-height': '200px' } ) ), attributes: { height: { desktop: 'fill' }, minHeight: { desktop: '200px' } }, media } );
+	assert.equal( val( again, 'height' ), undefined, 'nothing is written again' );
+	assert.deepEqual( again.decided, { height: { desktop: 'fill' }, minHeight: { desktop: '200px' } } );
+	// Negative control: a held value the draft does not give is not the writer's.
+	const other = mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { height: '100%', 'min-height': '200px' } ) ), attributes: { height: { desktop: '300px' } }, media } );
+	assert.equal( other.decided?.height, undefined );
 } );

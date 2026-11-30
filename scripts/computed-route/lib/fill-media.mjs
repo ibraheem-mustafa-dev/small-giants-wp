@@ -109,7 +109,8 @@ export function mediaAt( snaps ) {
 // root), its drawn box, the file's natural size, and its parent's display, alignment and whether the parent's height is a
 // length. `hostOwn` marks a picture the node's own custom element draws in its shadow root (an image placeholder), which the element's sizes size. An entry the node does not draw itself (a descendant's picture), a read that missed or no declared read comes back as it was.
 const LENGTH = /^-?\d*\.?\d+(px|rem|em|vh|vw)$/i;
-const SIZES = [ 'height', 'width', 'aspect-ratio', 'min-height', 'max-height', 'min-width', 'max-width' ];
+// The vertical padding is read too: a box its padding sizes (a padding-top ratio box) is no box the layout sizes (lib/media/fill-height.mjs).
+const SIZES = [ 'height', 'width', 'aspect-ratio', 'min-height', 'max-height', 'min-width', 'max-width', 'padding-top', 'padding-bottom' ];
 export function withSizing( { entry, snap, declared, parentSnap = null, parentDeclared = null } ) {
 	if ( ! ( entry?.own || entry?.hostOwn ) || ! snap || snap.missing || ! declared ) {
 		return entry;

@@ -660,7 +660,7 @@ Schema: `schemas/media-slot.schema.json`, refusing unknown keys and shapes. `wp-
 | `<picture>` | Per-device Source |
 | `<figure><figcaption>`, `<a>`, `<iframe>`, `<svg>`, `<video>` | Caption, Link, embed, svg, Playback |
 | `url()` `background-image` with children | Background slot; size cover or contain to Fit, auto with repeat to Tile, position to Focal; attachment fixed to Pinned |
-| `url()` `background-image`, no children | `sgs/media`. A background has no size of its own, so unless the box states a length height or an `aspect-ratio`, Height is Match its space (the box's height is the layout's: a stretched row, `height:100%`, its `min-height`), never the file's height (`scripts/computed-route/lib/media/fill-height.mjs::heightFill`) |
+| `url()` `background-image`, no children | `sgs/media`. A background has no size of its own, so where the layout gives the box its height (`height:100%`, or no height in a stretched grid or flex row or above a declared `min-height`) and no `aspect-ratio` or vertical padding sizes it, Height is Match its space, never the file's height; a padding-sized box, another percentage or a length keeps the rows above (`scripts/computed-route/lib/media/fill-height.mjs::heightFill`) |
 | Gradient `background-image` | The block's own background gradient setting |
 | `clip-path` on a text element | Custom CSS, reported |
 

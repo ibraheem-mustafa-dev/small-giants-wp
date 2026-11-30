@@ -1,104 +1,22 @@
 [
-	{
-		"file": "lib/media/write.mjs",
-		"find": "SIZING.forEach( ( key ) => {",
-		"replace": "[].forEach( ( key ) => {",
-		"why": "the slot's Ratio and Height would never be written: the style rows stay unread"
-	},
-	{
-		"file": "lib/media/write.mjs",
-		"find": "element: visible[ w ]?.element?.declared ? visible[ w ].element : undefined",
-		"replace": "element: undefined",
-		"why": "the element read never reaches slotFromReads, so no ratio or height is composed"
-	},
-	{
-		"file": "lib/media/write.mjs",
-		"find": "schema: slotSchema() } );",
-		"replace": "schema: null } );",
-		"why": "a per-device Ratio would be written as one bare string, not the per-device object the setting holds"
-	},
-	{
-		"file": "lib/media/slots.mjs",
-		"find": "ratio: has( 'Ratio', 'object' ), height: has( 'Height', 'object' ), minHeight",
-		"replace": "ratio: null, height: null, minHeight",
-		"why": "the slot names no Ratio or Height setting"
-	},
-	{
-		"file": "lib/fill-media.mjs",
-		"find": "if ( ! ( entry?.own || entry?.hostOwn ) || ! snap ||",
-		"replace": "if ( ! snap ||",
-		"why": "a picture a descendant draws would take the node's own declared sizes"
-	},
-	{
-		"file": "lib/fill-media.mjs",
-		"find": "definiteHeight: LENGTH.test( String( parentDeclared?.height ?? '' ).trim() )",
-		"replace": "definiteHeight: true",
-		"why": "height 100% of an indefinite parent would be written as Height fill"
-	},
-	{
-		"file": "lib/fill-media.mjs",
-		"find": "declared: Object.fromEntries( SIZES.filter(",
-		"replace": "declared: Object.fromEntries( Object.keys( declared ).filter(",
-		"why": "every declared longhand (a colour) would reach the style rows"
-	},
-	{
-		"file": "lib/fill-media.mjs",
-		"find": "if ( ! ( entry?.own || entry?.hostOwn ) ||",
-		"replace": "if ( ! entry?.own ||",
-		"why": "the picture an image placeholder draws in its shadow root would carry none of its host's sizing"
-	},
-	{
-		"file": "lib/fill-media.mjs",
-		"find": "parent: entry.parent ?? {",
-		"replace": "parent: {",
-		"why": "the parent facts come from the skeleton parent's root target, a wrapper further up than the picture's real parent"
-	},
-	{
-		"file": "lib/media/write.mjs",
-		"find": "unwritten.length && out.notes.push(",
-		"replace": "unwritten.length && void (",
-		"why": "a state of the picture no media setting takes is dropped without a word"
-	},
-	{
-		"file": "lib/media/write.mjs",
-		"find": "'decorative', ...PROPERTY_ROUTE ]",
-		"replace": "'decorative' ]",
-		"why": "a look the property route writes (object-fit) is noted as not written"
-	},
-	{
-		"file": "lib/media/fill-height.mjs",
-		"find": "if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] &&",
-		"replace": "if ( false && ! e?.declared?.[ 'aspect-ratio' ] &&",
-		"why": "a picture painted as its own background keeps the file's height, so a portrait photo makes its card several times taller"
-	},
-	{
-		"file": "lib/media/fill-height.mjs",
-		"find": "( ! declared || 'auto' === declared || declared.endsWith( '%' ) )",
-		"replace": "( ! declared || 'auto' === declared )",
-		"why": "a background box's height 100% of a row its min-height sets is read as inert"
-	},
-	{
-		"file": "lib/media/fill-height.mjs",
-		"find": "if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] &&",
-		"replace": "if ( e?.ownBackground &&",
-		"why": "a background box with its own ratio is written as Match its space"
-	},
-	{
-		"file": "lib/media/slots.mjs",
-		"find": "minHeight: has( 'MinHeight', 'object' ) };",
-		"replace": "minHeight: null };",
-		"why": "the slot names no Min height setting, so the draft's min-height is never written"
-	},
-	{
-		"file": "lib/media/write.mjs",
-		"find": "const SIZING = [ 'ratio', 'height', 'minHeight' ];",
-		"replace": "const SIZING = [ 'ratio', 'height' ];",
-		"why": "the writer leaves the min-height a background box's floor needs"
-	},
-	{
-		"file": "lib/media/write.mjs",
-		"find": "out.writes.some( ( w ) => w.attr === slot[ key ] ) && ( out.decided[ slot[ key ] ] = composed.slot[ key ] );",
-		"replace": "void 0;",
-		"why": "the property route may change the sizing the media writer decided (its height 100% over Match its space)"
-	}
+	{"file": "lib/media/write.mjs", "find": "SIZING.forEach( ( key ) => {", "replace": "[].forEach( ( key ) => {", "why": "the slot's Ratio and Height would never be written: the style rows stay unread"},
+	{"file": "lib/media/write.mjs", "find": "element: visible[ w ]?.element?.declared ? visible[ w ].element : undefined", "replace": "element: undefined", "why": "the element read never reaches slotFromReads, so no ratio or height is composed"},
+	{"file": "lib/media/write.mjs", "find": "schema: slotSchema() } );", "replace": "schema: null } );", "why": "a per-device Ratio would be written as one bare string, not the per-device object the setting holds"},
+	{"file": "lib/media/slots.mjs", "find": "ratio: has( 'Ratio', 'object' ), height: has( 'Height', 'object' ), minHeight", "replace": "ratio: null, height: null, minHeight", "why": "the slot names no Ratio or Height setting"},
+	{"file": "lib/fill-media.mjs", "find": "if ( ! ( entry?.own || entry?.hostOwn ) || ! snap ||", "replace": "if ( ! snap ||", "why": "a picture a descendant draws would take the node's own declared sizes"},
+	{"file": "lib/fill-media.mjs", "find": "definiteHeight: LENGTH.test( String( parentDeclared?.height ?? '' ).trim() )", "replace": "definiteHeight: true", "why": "height 100% of an indefinite parent would be written as Height fill"},
+	{"file": "lib/fill-media.mjs", "find": "declared: Object.fromEntries( SIZES.filter(", "replace": "declared: Object.fromEntries( Object.keys( declared ).filter(", "why": "every declared longhand (a colour) would reach the style rows"},
+	{"file": "lib/fill-media.mjs", "find": "if ( ! ( entry?.own || entry?.hostOwn ) ||", "replace": "if ( ! entry?.own ||", "why": "the picture an image placeholder draws in its shadow root would carry none of its host's sizing"},
+	{"file": "lib/fill-media.mjs", "find": "parent: entry.parent ?? {", "replace": "parent: {", "why": "the parent facts come from the skeleton parent's root target, a wrapper further up than the picture's real parent"},
+	{"file": "lib/media/write.mjs", "find": "unwritten.length && out.notes.push(", "replace": "unwritten.length && void (", "why": "a state of the picture no media setting takes is dropped without a word"},
+	{"file": "lib/media/write.mjs", "find": "'decorative', ...PROPERTY_ROUTE ]", "replace": "'decorative' ]", "why": "a look the property route writes (object-fit) is noted as not written"},
+	{"file": "lib/media/fill-height.mjs", "find": "if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] ) {", "replace": "if ( false ) {", "why": "a picture painted as its own background keeps the file's height, so a portrait photo makes its card several times taller"},
+	{"file": "lib/media/fill-height.mjs", "find": "if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] ) {", "replace": "if ( e?.ownBackground ) {", "why": "a background box with its own ratio is written as Match its space"},
+	{"file": "lib/media/slots.mjs", "find": "minHeight: has( 'MinHeight', 'object' ) };", "replace": "minHeight: null };", "why": "the slot names no Min height setting, so the draft's min-height is never written"},
+	{"file": "lib/media/write.mjs", "find": "const SIZING = [ 'ratio', 'height', 'minHeight' ];", "replace": "const SIZING = [ 'ratio', 'height' ];", "why": "the writer leaves the min-height a background box's floor needs"},
+	{"file": "lib/media/write.mjs", "find": "( out.writes.some( ( w ) => w.attr === slot[ key ] ) ||", "replace": "( false ||", "why": "the property route may change the sizing the media writer decided (its height 100% over Match its space)"},
+	{"file": "lib/media/fill-height.mjs", "find": "if ( ! padded && ( '100%' === declared ||", "replace": "if ( ( '100%' === declared ||", "why": "review 4: a padding-top ratio box is written as Match its space"},
+	{"file": "lib/media/fill-height.mjs", "find": "( ( ! declared || 'auto' === declared ) && ( stretched || floor ) )", "replace": "! declared || 'auto' === declared || declared.endsWith( '%' )", "why": "review 4: any percentage or a box nothing in the layout sizes becomes Match its space"},
+	{"file": "lib/fill-media.mjs", "find": "'max-width', 'padding-top', 'padding-bottom' ];", "replace": "'max-width' ];", "why": "review 4: the padding that sizes a ratio box never reaches the media writer"},
+	{"file": "lib/media/write.mjs", "find": "|| JSON.stringify( attributes[ slot[ key ] ] ) === JSON.stringify( composed.slot[ key ] ) )", "replace": ")", "why": "review 5: on a rerun the held sizing is not the writer's, so the property route may change it"}
 ]

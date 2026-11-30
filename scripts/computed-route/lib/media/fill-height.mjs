@@ -17,11 +17,17 @@ const STRETCHES = [ 'stretch', 'normal', '', undefined ];
 export function heightFill( e ) {
 	const declared = String( e?.declared?.height ?? '' ).trim();
 	const parent = e?.parent || {};
-	// A picture the element paints as its own CSS background (`ownBackground`, lib/fill-read-collect.mjs) has no size of its own: the
-	// box's height is the layout's (a stretched row, a percentage, at least its min-height), never the file's. The clone draws an
-	// <img>, which keeps the file's ratio unless its height is the layout's, so only a length or a ratio the draft states sizes it.
-	if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] && ( ! declared || 'auto' === declared || declared.endsWith( '%' ) ) ) {
-		return { fill: true, inertHeight: false, reason: 'a picture painted as its own background has no size of its own: its box takes the height the layout gives it' };
+	// A picture the element paints as its own CSS background (`ownBackground`, lib/fill-read-collect.mjs) has no size of its own, and
+	// the clone draws an <img>, which keeps the file's ratio unless its height is the layout's. Where the layout gives the box its height
+	// (height 100%, or no height in a stretched grid or flex row or above a declared min-height) and no ratio or padding sizes it, the
+	// box is Match its space; a padding-sized box, another percentage or a length keeps the rules below.
+	if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] ) {
+		const padded = [ 'padding-top', 'padding-bottom' ].some( ( k ) => /[1-9]/.test( String( e.declared?.[ k ] ?? '' ) ) );
+		const stretched = GRID_OR_FLEX.includes( parent.display ) && STRETCHES.includes( parent.alignItems );
+		const floor = '' !== String( e.declared?.[ 'min-height' ] ?? '' ).trim();
+		if ( ! padded && ( '100%' === declared || ( ( ! declared || 'auto' === declared ) && ( stretched || floor ) ) ) ) {
+			return { fill: true, inertHeight: false, reason: 'a picture painted as its own background has no size of its own: its box takes the height the layout gives it' };
+		}
 	}
 	if ( '100%' === declared ) {
 		return parent.definiteHeight
