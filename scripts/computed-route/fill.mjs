@@ -46,6 +46,7 @@ import { gridTrackWrites, confirmable } from './lib/fill-grid-tracks.mjs';
 import { inventoryModel } from './lib/skeleton-model.mjs';
 import { partMarginWrites } from './lib/fill-part-margin.mjs';
 import { layerRotationWrites } from './lib/fill-layer-rotation.mjs';
+import { restRotateWrites } from './lib/fill-rest-rotate.mjs';
 import { stickyHeaderWrites } from './lib/fill-header-sticky.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
 import { motionWrites } from './lib/fill-motion.mjs';
@@ -418,6 +419,11 @@ export async function fillSurface( o ) {
 		const sticky = stickyHeaderWrites( { nodes, flat, refOf, reads, writes: result.writes } );
 		result.writes.push( ...sticky.writes );
 		result.notes.push( ...sticky.notes );
+		// The render's resting turn of an element whose written hover state has no rest pose (a tilt the draft sets by a template
+		// value) is that state's restRotate (lib/fill-rest-rotate.mjs); motionSettled below settles its transform row.
+		const tilted = restRotateWrites( { unmapped: result.unmapped, writes: motion.writes, nodes, flat, refOf, mdb: motionDb( db ), reads, schema: loadMotionSchema() } );
+		result.writes.push( ...tilted.writes );
+		result.notes.push( ...tilted.notes );
 		// The resting timing and rest-length rows a motion part's written hover state holds (lib/fill-motion-settle.mjs).
 		const moved = motionSettled( { unmapped: result.unmapped, writes: motion.writes, nodes, flat, refOf, mdb: motionDb( db ), db, calFor, reads, rawSnapshot } );
 		result.settled.push( ...passSettled( result.unmapped, moved.unmapped, 'motion', moved.answered ) );

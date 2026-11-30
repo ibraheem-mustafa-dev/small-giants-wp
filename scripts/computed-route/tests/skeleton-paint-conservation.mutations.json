@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "lib/skeleton-paint-conservation.mjs",
-		"find": "[ 'innerBlocks', 'attributes', 'draftFingerprint', 'name' ].includes( k ) || find( v, BAND_KEY === k ? 'band' : 'full' );",
-		"replace": "[ 'innerBlocks', 'name' ].includes( k ) || find( v, BAND_KEY === k ? 'band' : 'full' );",
+		"find": "[ 'innerBlocks', 'attributes', 'draftFingerprint', 'name', 'loopCell' ].includes( k ) || find( v, BAND_KEY === k ? 'band' : 'full' );",
+		"replace": "[ 'innerBlocks', 'name', 'loopCell' ].includes( k ) || find( v, BAND_KEY === k ? 'band' : 'full' );",
 		"why": "a finder-shaped value in the attributes or fingerprint names an element"
 	},
 	{

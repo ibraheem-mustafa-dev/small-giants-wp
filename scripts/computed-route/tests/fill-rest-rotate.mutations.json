@@ -1,0 +1,14 @@
+[
+	{"file":"lib/fill-rest-rotate.mjs", "find":"\t\tdoc.elements[ target ].hover.state.values.restRotate = given[ 0 ];", "replace":"", "why":"the render's resting turn is not written as the rest pose"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"if ( 'transform' !== row.property || '' !== ( row.slot ?? '' ) || row.state ) {", "replace":"if ( 'transform' !== row.property ) {", "why":"a part's or a hover row's turn is taken as the element's rest pose"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"if ( ! values || undefined !== values.restRotate ) {", "replace":"if ( ! values ) {", "why":"a rest pose the motion pass wrote is replaced"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"given.some( ( d ) => null === d ) || new Set( given ).size > 1 || 0 === given[ 0 ]", "replace":"given.some( ( d ) => null === d ) || 0 === given[ 0 ]", "why":"a turn that differs by width is taken from one width"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"given.some( ( d ) => null === d ) || new Set( given ).size > 1 || 0 === given[ 0 ]", "replace":"new Set( given ).size > 1 || 0 === given[ 0 ]", "why":"a matrix that is more than a turn is written"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"given.some( ( d ) => null === d ) || new Set( given ).size > 1 || 0 === given[ 0 ]", "replace":"given.some( ( d ) => null === d ) || new Set( given ).size > 1", "why":"no turn is written as a rest rotation of 0"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"if ( hit.rec.node?.itemTemplate || hit.rec.node?.eachRecord ) {", "replace":"if ( false ) {", "why":"a loop template's first copy turns every item"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"const held = node?.attributes?.sgsMotion;", "replace":"const held = moved ? writes.find( ( w ) => w.node === row.node && 'motion' === w.how )?.after : null;", "why":"the turn goes into the motion pass's own document, which a later writer replaced"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"\t\tconst { before, after } = setAttr( node, { attr: 'sgsMotion', value: doc } );", "replace":"\t\tconst { before, after } = { before: held, after: doc };", "why":"the turned document never reaches the node"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"if ( [ values.restRotateX, values.restRotateY ].some( ( v ) => undefined !== v && 0 !== Number( v ) ) || values.perspectiveOn ) {", "replace":"if ( false ) {", "why":"a flat rest turn is added to a 3D rest turn or a perspective"},
+	{"file":"lib/fill-rest-rotate.mjs", "find":"\t\tif ( ! verdict.valid ) {", "replace":"\t\tif ( false ) {", "why":"a document the motion schema refuses is written"},
+	{"file":"lib/fill-motion-settle.mjs", "find":"const doc = t ? heldMotion( { writes, ref: row.node, node: flat[ n.index ] } ) : null;", "replace":"const doc = t ? heldMotion( { writes, ref: row.node, node: null } ) : null;", "why":"the row is settled against the motion pass's document, not the one the node holds"}
+]

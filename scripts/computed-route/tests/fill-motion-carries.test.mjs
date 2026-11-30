@@ -72,3 +72,17 @@ test( 'negative control: rows of another reason, look or property, an element wi
 	const empty = [ { node: NODE, attr: 'sgsMotion', how: 'motion', after: { v: 1, elements: { root: { hover: { state: { values: {} } } } } } } ];
 	assert.deepEqual( rejudge( [ settledRow( 'transition-duration', '0.18s' ) ], empty ).settled.map( ( s ) => s.reason ), [ 'equal' ] );
 } );
+
+// The document a node holds now is what live runs (lib/fill-motion-settle.mjs::heldMotion): a later writer may have replaced the
+// motion pass's own (a reveal mark, the rest turn) or cleared it.
+test( 'MUST FAIL: rows are settled and re-judged against the document the node holds, not the motion pass\'s own', () => {
+	const timed = { v: 1, elements: { root: { hover: { state: { values: { scale: 1.07, duration: 180, easing: 'token:easing.spring' } } } } } };
+	const holding = ( held ) => [ { ref: NODE, attributes: { sgsMotion: held } }, { ref: 'cr-ref-header-99', attributes: {} } ];
+	const rejudgeHeld = ( held ) => motionRejudged( { settled: [ settledRow( 'transition-duration', '0.18s' ) ], writes: own, nodes, flat: holding( held ), refOf: ( x ) => x.ref, mdb, db, calFor: () => cal, rawSnapshot } );
+	assert.deepEqual( rejudgeHeld( timed ).settled.map( ( s ) => s.reason ), [ 'motion' ], 'the held layer runs 180ms, which the row shows' );
+	assert.deepEqual( rejudgeHeld( timed ).unmapped, [] );
+	assert.deepEqual( rejudgeHeld( undefined ).settled.map( ( s ) => s.reason ), [ 'equal' ], 'a cleared document gives no layer to judge by' );
+	const settleHeld = ( held ) => motionSettled( { unmapped: [ row( 'transition-duration', '{"375":"0.3s","768":"0.3s"}' ) ], writes: own, nodes, flat: holding( held ), refOf: ( x ) => x.ref, mdb, db, calFor: () => cal, reads: null, rawSnapshot } );
+	assert.equal( settleHeld( doc ).answered.length, 1 );
+	assert.equal( settleHeld( undefined ).answered.length, 0, 'a cleared document settles nothing' );
+} );

@@ -221,7 +221,9 @@ export function namedReads( tree, elements = [] ) {
 	const walk = ( nodes ) => {
 		for ( const n of nodes || [] ) {
 			for ( const [ k, v ] of Object.entries( n ) ) {
-				[ 'innerBlocks', 'attributes', 'draftFingerprint', 'name' ].includes( k ) || find( v, BAND_KEY === k ? 'band' : 'full' );
+				// A product tile's `loopCell` names the cell its card is mounted in, where Fill looks for the cell's reveal mark and hover rule
+				// (lib/skeleton-propose.mjs); it reads none of the cell's paint.
+				[ 'innerBlocks', 'attributes', 'draftFingerprint', 'name', 'loopCell' ].includes( k ) || find( v, BAND_KEY === k ? 'band' : 'full' );
 			}
 			// A Site Info row names its element with a selector (lib/skeleton-write-units.mjs, `siteInfoRow`), and its items with selectors inside it (`childRefs`).
 			const row = 'string' === typeof n.draftRef ? select( n.draftRef ) : null;

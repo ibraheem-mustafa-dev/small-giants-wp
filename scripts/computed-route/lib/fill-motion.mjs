@@ -305,7 +305,7 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ), palette: clientPalette( rawSnapshot ), css: draftCss, records, template };
 	// The draft's computed position per template element and width, so a header pinned only at some widths is sticky only there.
 	const idx = behaviourIndex( { records, template, css: draftCss, positions: reads ? positionsByTemplate( { reads, nodes, rootComponent } ) : undefined } );
-	const targetKeys = new Set( nodes.flatMap( ( n ) => n.targets.map( ( t ) => elementKey( t.finder, rootComponent ) ) ).filter( Boolean ) );
+	const targetKeys = new Set( nodes.flatMap( ( n ) => [ ...n.targets.map( ( t ) => elementKey( t.finder, rootComponent ) ), elementKey( n.node?.loopCell, rootComponent ) ] ).filter( Boolean ) );
 	rehomeParts( split.parts, { targetKeys, template } );
 	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ) } );
 	// A list entrance with a per-item delay is the stagger of the block holding the items, so the items do not also take it.
@@ -337,24 +337,29 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			at = { from: used.length, key: targetKey( { node: ref, slot: t.slot } ) };
 			const sets = ( loops[ t.id ]?.[ 1440 ]?.smil || [] ).map( ( a, i ) => ( 'set' === a.tag ? setRecord( a, i ) : null ) ).filter( Boolean );
 			const key = elementKey( t.finder, rootComponent );
-			let own = [ ...( byElement.get( key ) || [] ), ...idx.hostedFor( key ).map( ( x ) => x.r ), ...sets.flatMap( ( s ) => ( s.record ? [ s.record ] : [] ) ) ];
+			// A product tile's card (read at the card it mounts) also plays what the draft puts on the tile's own cell (`loopCell`).
+			const cell = '' === t.slot ? elementKey( n.node?.loopCell, rootComponent ) : null;
+			// Its records, hosted behaviours, parts and placed behaviours are read at the cell as at the card: the cell is among the target keys,
+			// so nothing moves them up past it.
+			const keys = cell ? [ key, cell ] : [ key ];
+			let own = [ ...keys.flatMap( ( k ) => byElement.get( k ) || [] ), ...keys.flatMap( ( k ) => idx.hostedFor( k ) ).map( ( x ) => x.r ), ...sets.flatMap( ( s ) => ( s.record ? [ s.record ] : [] ) ) ];
 			const where = { node: ref, block: n.name, slot: t.slot };
-			const partList = split.parts.get( key ) || [];
+			const partList = keys.flatMap( ( k ) => split.parts.get( k ) || [] );
 			if ( partList.length && ! targets.length ) {
 				// A block with no motion support has no custom target to hold a part's motion.
 				out.unmapped.push( ...partList.map( ( r ) => ( { ...where, property: 'motion', value: r.id, reason: `${ n.name } has no motion support, so the motion on the part ${ r.element.selector } of the content the draft's code puts into this element has no home` } ) ) );
-				split.parts.delete( key );
+				keys.forEach( ( k ) => split.parts.delete( k ) );
 			} else if ( partList.length ) {
 				const partWrites = writePartMotion( { n, list: partList, doc, pending, out, where, holder: key, mdb, ctx } );
 				used.push( ...partWrites.used );
 				boxes.push( ...partWrites.css );
-				split.parts.delete( key );
+				keys.forEach( ( k ) => split.parts.delete( k ) );
 			}
 			applyStrip( { n, target: t, key, idx, out, where, flat, hasAttr, reads } );
 			// Settings behaviours (the header's scrolled shadow, the timeline's pinned track, ...) write block settings, not motion layers.
 			const behaviourSettings = own.map( ( r ) => idx.found.find( ( x ) => x.r === r ) ).filter( ( x ) => x && 'settings' === x.b.kind );
 			// A behaviour with `placements` is written at the elements it names (idx.placedFor), not at its record's own element.
-			const settings = [ ...behaviourSettings.filter( ( x ) => ! x.b.placements ), ...idx.placedFor( key ) ];
+			const settings = [ ...behaviourSettings.filter( ( x ) => ! x.b.placements ), ...keys.flatMap( ( k ) => idx.placedFor( k ) ) ];
 			if ( settings.length ) {
 				applySettings( { items: settings, n, out, where, flat, hasAttr, palette: ctx.palette, measured } );
 			}

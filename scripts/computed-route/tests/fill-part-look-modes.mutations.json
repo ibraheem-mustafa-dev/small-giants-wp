@@ -7,13 +7,13 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "} else if ( of.some( ( r ) => r.node?.itemTemplate ) && ",
+		"find": "} else if ( of.some( loopCard ) && ",
 		"replace": "} else if ( ",
 		"why": "a single card on another template takes the loop card's rules"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "const recs = nodes.filter( ( n ) => n.name === block && ( ! cross || n.node?.itemTemplate ) );",
+		"find": "const recs = nodes.filter( ( n ) => n.name === block && ( ! cross || loopCard( n ) ) );",
 		"replace": "const recs = nodes.filter( ( n ) => n.name === block );",
 		"why": "a single card takes the rules read on the page's loop cards"
 	},

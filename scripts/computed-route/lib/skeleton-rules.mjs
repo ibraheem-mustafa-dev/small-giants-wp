@@ -1384,7 +1384,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		( { e } ) => ( tiles.listings.has( e.key ) && R.productTile.listing ? v( 'productTile', { block: R.productTile.listing, reason: R.productTile.listingReason } ) : null ),
 		( { e } ) => {
 			const t = tiles.tiles.get( e.key );
-			return t ? v( 'productTile', { block: R.productTile.block, absorb: true, attributes: { ...( R.productTile.attributes || {} ) }, product: t.draftId, reason: `${ R.productTile.reason }; the tile names the catalogue product ${ t.draftId } "${ t.name }"${ t.brand ? ` (${ t.brand })` : '' }` } ) : null;
+			return t ? v( 'productTile', { block: R.productTile.block, absorb: true, attributes: { ...( R.productTile.attributes || {} ) }, product: t.draftId, card: t.card, reason: `${ R.productTile.reason }; the tile names the catalogue product ${ t.draftId } "${ t.name }"${ t.brand ? ` (${ t.brand })` : '' }` } ) : null;
 		},
 		// The control that opens the drawer, inside a header whose navigation block draws its own opener below its collapse
 		// point: the navigation block draws it, so it is absorbed there.
