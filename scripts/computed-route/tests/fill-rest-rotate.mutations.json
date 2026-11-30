@@ -10,5 +10,5 @@
 	{"file":"lib/fill-rest-rotate.mjs", "find":"\t\tconst { before, after } = setAttr( node, { attr: 'sgsMotion', value: doc } );", "replace":"\t\tconst { before, after } = { before: held, after: doc };", "why":"the turned document never reaches the node"},
 	{"file":"lib/fill-rest-rotate.mjs", "find":"if ( [ values.restRotateX, values.restRotateY ].some( ( v ) => undefined !== v && 0 !== Number( v ) ) || values.perspectiveOn ) {", "replace":"if ( false ) {", "why":"a flat rest turn is added to a 3D rest turn or a perspective"},
 	{"file":"lib/fill-rest-rotate.mjs", "find":"\t\tif ( ! verdict.valid ) {", "replace":"\t\tif ( false ) {", "why":"a document the motion schema refuses is written"},
-	{"file":"lib/fill-motion-settle.mjs", "find":"const doc = wrote ? flat[ n.index ]?.attributes?.sgsMotion ?? wrote.after : null;", "replace":"const doc = wrote ? wrote.after : null;", "why":"the row is settled against the motion pass's document, not the one the node holds"}
+	{"file":"lib/fill-motion-settle.mjs", "find":"const doc = t ? heldMotion( { writes, ref: row.node, node: flat[ n.index ] } ) : null;", "replace":"const doc = t ? heldMotion( { writes, ref: row.node, node: null } ) : null;", "why":"the row is settled against the motion pass's document, not the one the node holds"}
 ]
