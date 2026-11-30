@@ -12,16 +12,25 @@ import { READ_WIDTHS } from './fill-read.mjs';
 // The properties that only shape a text decoration's line: with no line drawn they paint nothing.
 export const LINE_DETAILS = [ 'text-decoration-thickness', 'text-underline-offset', 'text-decoration-style' ];
 
+// The order the state pass gives line-detail looks, so the first to write a resting setting (the one a clash keeps) is fixed:
+// hover, then focus, active and current; any other state after them.
+export const LINE_STATE_ORDER = [ 'hover', 'focus', 'active', 'current' ];
+
 const drawsNoLine = ( v ) => /^none$/i.test( String( v ?? '' ).trim() );
 
+// The line keywords a `text-decoration` shorthand can name (CSS Text Decoration 4 `text-decoration-line`).
+const LINE_WORDS = [ 'underline', 'overline', 'line-through', 'blink', 'spelling-error', 'grammar-error' ];
+
 // The line a value draws: a `text-decoration-line` value as it is, the line keywords of a `text-decoration` shorthand
-// (`underline solid red` draws `underline`; no line keyword draws `none`).
+// (`underline solid red` draws `underline`, `none solid red` draws `none`), or null when the shorthand names neither: an
+// unknown line, never taken as none.
 export function lineOf( prop, value ) {
 	if ( 'text-decoration' !== prop ) {
 		return String( value );
 	}
-	const lines = String( value ).toLowerCase().split( /\s+/ ).filter( ( w ) => [ 'underline', 'overline', 'line-through', 'blink' ].includes( w ) );
-	return lines.length ? lines.join( ' ' ) : 'none';
+	const words = String( value ).toLowerCase().split( /\s+/ );
+	const lines = words.filter( ( w ) => LINE_WORDS.includes( w ) );
+	return lines.length ? lines.join( ' ' ) : words.includes( 'none' ) ? 'none' : null;
 }
 
 // The line the draft draws at rest on a target, per read width it was read at: its read `text-decoration-line`, else the
@@ -31,26 +40,33 @@ export function restLineOf( reads, id ) {
 	const out = {};
 	for ( const w of READ_WIDTHS ) {
 		const snap = reads.widths?.[ w ]?.[ id ];
-		if ( snap?.missing ) {
+		if ( ! snap || snap.missing ) {
 			continue;
 		}
 		const declared = reads.declared?.[ w ]?.[ id ] || {};
 		const styles = snap?.styles || {};
 		const v = styles[ 'text-decoration-line' ] ?? declared[ 'text-decoration-line' ];
 		const short = styles[ 'text-decoration' ] ?? declared[ 'text-decoration' ];
-		undefined !== v ? ( out[ w ] = String( v ) ) : undefined !== short && ( out[ w ] = lineOf( 'text-decoration', short ) );
+		const line = undefined !== v ? String( v ) : undefined !== short ? lineOf( 'text-decoration', short ) : null;
+		null !== line && ( out[ w ] = line );
 	}
 	return out;
 }
 
 // Why a line detail's write of `value` to the resting setting `attr` clashes, or null: another state already gave it a different
-// value in this pass (`earlier`), or the setting holds a different value another writer gave it (`current`).
-export function lineConflict( { attr, value, current, earlier } ) {
+// value in this pass (`earlier`), or the setting holds a different value another writer gave it (`current`). Fill builds its
+// tree from the skeleton each run (fill.mjs, lib/fill-skeleton.mjs::cleanTree), and a skeleton carries no style value, so
+// `current` is never left from an earlier run.
+// A setting holding the property's initial value (`prop`: `auto` for a thickness or an offset) is unset: it paints what no
+// setting paints.
+export function lineConflict( { attr, value, current, earlier, prop = null } ) {
 	const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
+	const initial = prop ? initialOf( prop ) : null;
+	const unset = [ undefined, null, '' ].includes( current ) || ( null != initial && String( current ).trim().toLowerCase() === String( initial ).toLowerCase() );
 	if ( earlier && ! same( earlier.value, value ) ) {
 		return `conflict: ${ attr } already holds ${ JSON.stringify( earlier.value ) } from the ${ earlier.state } look, and this look asks ${ JSON.stringify( value ) } of the same resting setting`;
 	}
-	if ( ! earlier && ! [ undefined, null, '' ].includes( current ) && ! same( current, value ) ) {
+	if ( ! earlier && ! unset && ! same( current, value ) ) {
 		return `conflict: ${ attr } already holds ${ JSON.stringify( current ) } from another writer, and this look asks ${ JSON.stringify( value ) }`;
 	}
 	return null;

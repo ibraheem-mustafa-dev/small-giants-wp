@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { openDb } from '../lib/db.mjs';
 import { fillStates } from '../lib/fill-state.mjs';
-import { lineDetailAtRest, restLineOf } from '../lib/fill-state-line-detail.mjs';
+import { lineDetailAtRest, restLineOf, lineOf, LINE_STATE_ORDER } from '../lib/fill-state-line-detail.mjs';
 
 const db = openDb();
 const BASE = JSON.parse( fs.readFileSync( new URL( './fixtures/fill-carried-width/calibration.json', import.meta.url ), 'utf8' ) );
@@ -126,6 +126,39 @@ test( 'MUST FAIL: a resting underline read only as the text-decoration shorthand
 	assert.equal( plainShort.attrs.linkUnderlineThickness, '2px', 'the shorthand reading no line counts as no line' );
 	const unread = statePass( { rest: noLonghand } );
 	assert.equal( unread.attrs.linkUnderlineThickness, undefined, 'no resting line read: nothing is known about the rest' );
-	assert.deepEqual( restLineOf( { widths: { 375: { t: { styles: { 'text-decoration-line': 'none' } } }, 768: { t: { missing: true } } }, declared: { 768: { t: { 'text-decoration-line': 'underline' } }, 1440: { t: { 'text-decoration': 'underline' } } } }, 't' ), { 375: 'none', 1440: 'underline' }, 'a width the element is missing at is not read, whatever a rule declares there' );
+	assert.deepEqual( restLineOf( { widths: { 375: { t: { styles: { 'text-decoration-line': 'none' } } }, 768: { t: { missing: true } }, 1440: { t: { styles: {} } } }, declared: { 768: { t: { 'text-decoration-line': 'underline' } }, 1440: { t: { 'text-decoration': 'underline' } } } }, 't' ), { 375: 'none', 1440: 'underline' }, 'a width the element is missing at is not read, whatever a rule declares there' );
 	assert.equal( lineDetailAtRest( { db, block: 'sgs/button', prop: 'text-decoration-thickness', state: 'hover', rest: every( 'auto' ), restLine: { 375: 'none' }, stateLine: every( 'underline' ) } ), false, 'a state width with no resting read' );
+} );
+
+// Second review of fix/looks: findings 3, 5, 6 and 7.
+test( 'MUST FAIL: a resting setting holding its initial value is unset, and the hover look wins a clash whatever order the states are read in', () => {
+	const initial = statePass( { attributes: { linkUnderlineThickness: 'auto' } } );
+	assert.equal( initial.attrs.linkUnderlineThickness, '2px', JSON.stringify( initial.out.unmapped.map( ( u ) => u.reason ) ) );
+	assert.ok( ! initial.out.unmapped.some( ( u ) => /^conflict/.test( u.reason ) ), 'auto is the property\'s initial value, so the setting is unset' );
+	const tree = [ { name: 'sgs/button', attributes: { className: 'cr-ref-x-0' }, innerBlocks: [] } ];
+	const look = ( state, thickness ) => ( { states: [ state ], declared: { ...HOVER, 'text-decoration-thickness': thickness }, rendered: { ...HOVER, 'text-decoration-thickness': thickness }, read: 'entered' } );
+	const reads = {
+		states: Object.fromEntries( WIDTHS.map( ( w ) => [ w, { looks: { t: [ look( 'current', '3px' ), look( 'hover', '2px' ) ] } } ] ) ),
+		widths: Object.fromEntries( WIDTHS.map( ( w ) => [ w, { t: { tag: 'a', href: '/x', styles: REST } } ] ) ),
+	};
+	const out = fillStates( { tree, nodes: [ { index: 0, name: 'sgs/button', targets: [ { id: 't', slot: '' } ] } ], reads, calFor: () => CAL, db, snapshot } );
+	assert.equal( tree[ 0 ].attributes.linkUnderlineThickness, '2px', 'hover is first in LINE_STATE_ORDER, though the current look was read first' );
+	assert.ok( out.unmapped.some( ( u ) => 'current' === u.state && /from the hover look/.test( u.reason ) ) );
+	assert.deepEqual( LINE_STATE_ORDER.slice( 0, 4 ), [ 'hover', 'focus', 'active', 'current' ] );
+} );
+
+test( 'MUST FAIL: a width with no snapshot is not read for the resting line, and a shorthand naming no known line is unknown, not none', () => {
+	assert.deepEqual( restLineOf( { widths: { 375: { t: { styles: { 'text-decoration-line': 'none' } } } }, declared: { 768: { t: { 'text-decoration-line': 'none' } } } }, 't' ), { 375: 'none' }, 'no snapshot at 768' );
+	assert.equal( lineOf( 'text-decoration', 'none solid rgb(1, 2, 3)' ), 'none' );
+	assert.equal( lineOf( 'text-decoration', 'spelling-error solid rgb(1, 2, 3)' ), 'spelling-error', 'a line keyword' );
+	assert.equal( lineOf( 'text-decoration', 'solid rgb(1, 2, 3)' ), null, 'no line keyword and no none: unknown' );
+	assert.equal( lineOf( 'text-decoration', 'wavy-whatever' ), null );
+	assert.deepEqual( restLineOf( { widths: { 375: { t: { styles: { 'text-decoration': 'solid rgb(1, 2, 3)' } } } } }, 't' ), {}, 'an unknown resting line is left out' );
+	const { 'text-decoration-line': _l, ...noLonghand } = REST;
+	const unknownRest = statePass( { rest: { ...noLonghand, 'text-decoration': 'grammar-error solid rgb(1, 2, 3)' } } );
+	assert.equal( unknownRest.attrs.linkUnderlineThickness, undefined, 'a resting grammar-error line is a line' );
+	const unknownState = statePass( { hover: { 'text-decoration': 'solid rgb(1, 2, 3)', 'text-decoration-thickness': '2px', 'text-underline-offset': '4px' } } );
+	assert.equal( unknownState.attrs.linkUnderlineThickness, undefined, 'a state whose line is unknown is not known to draw one' );
+	const knownState = statePass( { hover: { 'text-decoration': 'underline solid rgb(1, 2, 3)', 'text-decoration-thickness': '2px', 'text-underline-offset': '4px' } } );
+	assert.equal( knownState.attrs.linkUnderlineThickness, '2px', 'the same look with its line named through the shorthand' );
 } );

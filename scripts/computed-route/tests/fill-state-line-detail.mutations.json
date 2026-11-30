@@ -73,7 +73,7 @@
 	},
 	{
 		"file": "lib/fill-state-line-detail.mjs",
-		"find": "if ( ! earlier && ! [ undefined, null, '' ].includes( current ) && ! same( current, value ) ) {",
+		"find": "if ( ! earlier && ! unset && ! same( current, value ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a value another writer gave the setting is overwritten"
 	},
@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/fill-state-line-detail.mjs",
-		"find": "undefined !== v ? ( out[ w ] = String( v ) ) : undefined !== short && ( out[ w ] = lineOf( 'text-decoration', short ) );",
-		"replace": "undefined !== v && ( out[ w ] = String( v ) );",
+		"find": "const line = undefined !== v ? String( v ) : undefined !== short ? lineOf( 'text-decoration', short ) : null;",
+		"replace": "const line = undefined !== v ? String( v ) : null;",
 		"why": "a resting underline read only as the shorthand is not seen"
 	},
 	{
@@ -97,14 +97,56 @@
 	},
 	{
 		"file": "lib/fill-state-line-detail.mjs",
-		"find": "return lines.length ? lines.join( ' ' ) : 'none';",
-		"replace": "return 'none';",
+		"find": "return lines.length ? lines.join( ' ' ) : words.includes( 'none' ) ? 'none' : null;",
+		"replace": "return lines.length ? 'none' : words.includes( 'none' ) ? 'none' : null;",
 		"why": "the shorthand never draws a line"
 	},
 	{
 		"file": "lib/fill-state-line-detail.mjs",
-		"find": "if ( snap?.missing ) {",
-		"replace": "if ( false ) {",
+		"find": "if ( ! snap || snap.missing ) {",
+		"replace": "if ( ! snap ) {",
 		"why": "a width the element is missing at is read"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "if ( ! snap || snap.missing ) {",
+		"replace": "if ( snap?.missing ) {",
+		"why": "a width with no snapshot is read from its declarations"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "return lines.length ? lines.join( ' ' ) : words.includes( 'none' ) ? 'none' : null;",
+		"replace": "return lines.length ? lines.join( ' ' ) : 'none';",
+		"why": "a shorthand naming no known line counts as none"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "const LINE_WORDS = [ 'underline', 'overline', 'line-through', 'blink', 'spelling-error', 'grammar-error' ];",
+		"replace": "const LINE_WORDS = [ 'underline', 'overline', 'line-through', 'blink' ];",
+		"why": "spelling-error and grammar-error lines are not lines"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "|| ( null != initial && String( current ).trim().toLowerCase() === String( initial ).toLowerCase() );",
+		"replace": ";",
+		"why": "a setting holding the initial value counts as another writer's"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "earlier: lineTaken.get( w.attr ), prop } )",
+		"replace": "earlier: lineTaken.get( w.attr ) } )",
+		"why": "the conflict check is not told the property, so it has no initial value"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": ".sort( ( a, b ) => rank( a[ 0 ] ) - rank( b[ 0 ] ) || a[ 1 ] - b[ 1 ] )",
+		"replace": ".sort( ( a, b ) => a[ 1 ] - b[ 1 ] )",
+		"why": "the read order decides which state keeps a shared resting setting"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": ".filter( ( [ , v ] ) => null !== v ) )",
+		"replace": ")",
+		"why": "an unknown state line counts as a line"
 	}
 ]
