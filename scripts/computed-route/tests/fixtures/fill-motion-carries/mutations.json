@@ -9,7 +9,7 @@
 	{ "file": "lib/fill-motion-settle.mjs", "find": "widths.every( ( w ) => carries(", "replace": "widths.some( ( w ) => carries(", "why": "one width matching settles all" },
 	{ "file": "lib/fill-motion-settle.mjs", "find": "declaredAt.length ? declaredAt : READ_WIDTHS", "replace": "READ_WIDTHS", "why": "plain value assumed at every width" },
 	{ "file": "lib/fill-motion-settle.mjs", "find": "w.node === row.node && 'motion' === w.how", "replace": "'motion' === w.how", "why": "another node's motion write settles" },
-	{ "file": "lib/fill-motion-settle.mjs", "find": "'motion' === w.how && 'sgsMotion' === w.attr )?.after", "replace": "'motion' === w.how )?.after", "why": "non-sgsMotion motion write" },
+	{ "file": "lib/fill-motion-settle.mjs", "find": "'motion' === w.how && 'sgsMotion' === w.attr ) : null;", "replace": "'motion' === w.how ) : null;", "why": "non-sgsMotion motion write" },
 	{ "file": "lib/fill-motion-settle.mjs", "find": "doc.elements?.[ target ]?.hover?.state?.values : null;\n\t\tconst declaredAt", "replace": "Object.values( doc.elements || {} )[ 0 ]?.hover?.state?.values : null;\n\t\tconst declaredAt", "why": "wrong part's state" },
 	{ "file": "lib/fill-motion-settle.mjs", "find": "const n = 'equal' === s.reason && TIMING_PROPS.includes( s.property ) && ! s.state ?", "replace": "const n = TIMING_PROPS.includes( s.property ) && ! s.state ?", "why": "a row of another reason is rejudged" },
 	{ "file": "lib/fill-motion-settle.mjs", "find": "'equal' === s.reason && TIMING_PROPS.includes( s.property ) && ! s.state ?", "replace": "'equal' === s.reason && TIMING_PROPS.includes( s.property ) ?", "why": "a state row is rejudged" },
