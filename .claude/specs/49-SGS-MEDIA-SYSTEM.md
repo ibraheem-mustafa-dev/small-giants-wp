@@ -634,8 +634,8 @@ Schema: `schemas/media-slot.schema.json`, refusing unknown keys and shapes. `wp-
 |---|---|
 | Image, video or iframe with `position:absolute` and `inset:0` (or full width and height) behind sibling content | The parent's Background slot |
 | Frame height set by a parent, or `height:100%` of a definite parent | Height Fill |
-| `height:100%` of an indefinite parent | No Height; `<image-slot>` writes Match its space |
-| `aspect-ratio`, `width`, `height`, `min-width`, `max-width`, `min-height`, `max-height` | The setting of the same name, as declared. A height on a box that keeps the file's ratio at every width writes Height with Width `auto` |
+| `height:100%` of an indefinite parent | No Height (a picture painted as its own background excepted: Match its space, below); `<image-slot>` writes Match its space |
+| `aspect-ratio`, `width`, `height`, `min-width`, `max-width`, `min-height`, `max-height` | The setting of the same name, as declared (the media writer writes Ratio, Height and Min height, and owns them: no styling answer changes them; `scripts/computed-route/lib/media/write.mjs`). A height on a box that keeps the file's ratio at every width writes Height with Width `auto` |
 | Computed `object-fit` where the box crops, including `fill` | Fit; no crop writes neither Fit nor Focal |
 | `object-position` as percentages, keywords, or keywords with offsets (`left 20% top`) | Focal, converted to `{x,y}` (a px offset uses the rendered image size); unparseable is reported |
 | `border-radius` of 50% on all corners | Shape Circle if square, else Ellipse |
@@ -660,7 +660,7 @@ Schema: `schemas/media-slot.schema.json`, refusing unknown keys and shapes. `wp-
 | `<picture>` | Per-device Source |
 | `<figure><figcaption>`, `<a>`, `<iframe>`, `<svg>`, `<video>` | Caption, Link, embed, svg, Playback |
 | `url()` `background-image` with children | Background slot; size cover or contain to Fit, auto with repeat to Tile, position to Focal; attachment fixed to Pinned |
-| `url()` `background-image`, no children | `sgs/media` |
+| `url()` `background-image`, no children | `sgs/media`. A background has no size of its own, so unless the box states a length height or an `aspect-ratio`, Height is Match its space (the box's height is the layout's: a stretched row, `height:100%`, its `min-height`), never the file's height (`scripts/computed-route/lib/media/fill-height.mjs::heightFill`) |
 | Gradient `background-image` | The block's own background gradient setting |
 | `clip-path` on a text element | Custom CSS, reported |
 

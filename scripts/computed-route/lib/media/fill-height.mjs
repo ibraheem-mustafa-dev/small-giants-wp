@@ -3,6 +3,7 @@
 //
 // Read shape (`e`): { declared: { height, 'aspect-ratio' }, box: { w, h }, natural: { w, h } | null,
 //   parent: { display, alignItems, definiteHeight: boolean } }.
+// Read shape also: `ownBackground` (the element paints the picture as its own CSS background).
 // Returns { fill, inertHeight, reason }:
 //   fill           write Height Fill ("Match its space")
 //   inertHeight    `height:100%` of an indefinite parent computes to auto in the draft, so no Height is written (the file keeps its own size)
@@ -16,6 +17,12 @@ const STRETCHES = [ 'stretch', 'normal', '', undefined ];
 export function heightFill( e ) {
 	const declared = String( e?.declared?.height ?? '' ).trim();
 	const parent = e?.parent || {};
+	// A picture the element paints as its own CSS background (`ownBackground`, lib/fill-read-collect.mjs) has no size of its own: the
+	// box's height is the layout's (a stretched row, a percentage, at least its min-height), never the file's. The clone draws an
+	// <img>, which keeps the file's ratio unless its height is the layout's, so only a length or a ratio the draft states sizes it.
+	if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] && ( ! declared || 'auto' === declared || declared.endsWith( '%' ) ) ) {
+		return { fill: true, inertHeight: false, reason: 'a picture painted as its own background has no size of its own: its box takes the height the layout gives it' };
+	}
 	if ( '100%' === declared ) {
 		return parent.definiteHeight
 			? { fill: true, inertHeight: false, reason: 'height:100% of a definite parent' }

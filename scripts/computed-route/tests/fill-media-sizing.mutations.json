@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/media/write.mjs",
-		"find": "SIZING.forEach( ( key ) => slot[ key ] && undefined !== composed.slot[ key ] && put( slot[ key ], composed.slot[ key ] ) );",
-		"replace": "void SIZING;",
+		"find": "SIZING.forEach( ( key ) => {",
+		"replace": "[].forEach( ( key ) => {",
 		"why": "the slot's Ratio and Height would never be written: the style rows stay unread"
 	},
 	{
@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/media/slots.mjs",
-		"find": "ratio: has( 'Ratio', 'object' ), height: has( 'Height', 'object' ) };",
-		"replace": "ratio: null, height: null };",
+		"find": "ratio: has( 'Ratio', 'object' ), height: has( 'Height', 'object' ), minHeight",
+		"replace": "ratio: null, height: null, minHeight",
 		"why": "the slot names no Ratio or Height setting"
 	},
 	{
@@ -64,5 +64,41 @@
 		"find": "'decorative', ...PROPERTY_ROUTE ]",
 		"replace": "'decorative' ]",
 		"why": "a look the property route writes (object-fit) is noted as not written"
+	},
+	{
+		"file": "lib/media/fill-height.mjs",
+		"find": "if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] &&",
+		"replace": "if ( false && ! e?.declared?.[ 'aspect-ratio' ] &&",
+		"why": "a picture painted as its own background keeps the file's height, so a portrait photo makes its card several times taller"
+	},
+	{
+		"file": "lib/media/fill-height.mjs",
+		"find": "( ! declared || 'auto' === declared || declared.endsWith( '%' ) )",
+		"replace": "( ! declared || 'auto' === declared )",
+		"why": "a background box's height 100% of a row its min-height sets is read as inert"
+	},
+	{
+		"file": "lib/media/fill-height.mjs",
+		"find": "if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] &&",
+		"replace": "if ( e?.ownBackground &&",
+		"why": "a background box with its own ratio is written as Match its space"
+	},
+	{
+		"file": "lib/media/slots.mjs",
+		"find": "minHeight: has( 'MinHeight', 'object' ) };",
+		"replace": "minHeight: null };",
+		"why": "the slot names no Min height setting, so the draft's min-height is never written"
+	},
+	{
+		"file": "lib/media/write.mjs",
+		"find": "const SIZING = [ 'ratio', 'height', 'minHeight' ];",
+		"replace": "const SIZING = [ 'ratio', 'height' ];",
+		"why": "the writer leaves the min-height a background box's floor needs"
+	},
+	{
+		"file": "lib/media/write.mjs",
+		"find": "out.writes.some( ( w ) => w.attr === slot[ key ] ) && ( out.decided[ slot[ key ] ] = composed.slot[ key ] );",
+		"replace": "void 0;",
+		"why": "the property route may change the sizing the media writer decided (its height 100% over Match its space)"
 	}
 ]

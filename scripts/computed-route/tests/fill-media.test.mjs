@@ -299,3 +299,29 @@ test( 'MUST FAIL: the picture an image placeholder draws in its shadow root take
 	assert.deepEqual( [ val( free, 'ratio' ), val( free, 'height' ) ], [ { desktop: '3 / 2' }, undefined ], 'height 100% of an auto-height parent is inert: the declared ratio stands' );
 	assert.equal( withSizing( { entry: img( 'assets/hero.png', 'x', { own: false } ), snap: { rect: { w: 1, h: 1 } }, declared: { height: '9px' } } ).element.declared, undefined, 'a picture of a descendant is still left alone' );
 } );
+
+// A picture a box paints as its own CSS background (`<div style="height:100%;min-height:200px;background:url(...) center / cover">`, a
+// card's photo column) has no size of its own: the box's height is the layout's, at least its min-height. The clone's media block
+// draws an <img>, which keeps the file's own ratio unless Height is Match its space, so a portrait photo made the card several times
+// taller than the draft's (Mama's shop gift banner, 2026-11-28: about 760px for the draft's 204px at 1440).
+const SIZED_MIN = { ...SLOT, ratio: 'ratio', height: 'height', minHeight: 'minHeight' };
+const ownBgSized = ( declared, over = {} ) => img( 'assets/hero.png', '', { natural: null, element: { computed: { position: 'static' }, hasText: false, ownBackground: true, declared, box: { w: 477, h: 200 }, natural: null, parent: { display: 'grid', alignItems: 'center', definiteHeight: false }, ...over } } ); // scalar-tier-allow: a parent element's computed alignItems fact, not the card-grid attribute
+
+test( 'MUST FAIL: a picture painted as its own background writes Height Match its space and its min-height as Min height, and the writer owns both', () => {
+	const r = mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { height: '100%', 'min-height': '200px' } ) ), media } );
+	assert.deepEqual( val( r, 'height' ), { desktop: 'fill' }, 'height 100% of a row its own min-height sets is the layout\'s height, not the file\'s' );
+	assert.deepEqual( val( r, 'minHeight' ), { desktop: '200px' } );
+	assert.deepEqual( r.decided, { height: { desktop: 'fill' }, minHeight: { desktop: '200px' } }, 'no styling answer may change the sizing the writer decided' );
+	assert.ok( ! r.notes.some( ( n ) => /minHeight .* has no setting for/.test( n ) ) );
+	// A background box that states no height takes the layout's too; one that states its own length keeps it.
+	assert.deepEqual( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'min-height': '300px' } ) ), media } ), 'height' ), { desktop: 'fill' } );
+	assert.deepEqual( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { height: '240px' } ) ), media } ), 'height' ), { desktop: '240px' } );
+	assert.equal( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'aspect-ratio': '4 / 3' } ) ), media } ), 'height' ), undefined, 'a ratio sizes it' );
+	// Negative control: an <img> with the same sizes keeps the file's own height (height 100% of an indefinite parent is inert); its min-height is still the slot's.
+	const plain = mediaDecisions( { slots: [ SIZED_MIN ], reads: at( sized( { height: '100%', 'min-height': '200px' }, { parent: { display: 'grid', definiteHeight: false } } ) ), media } );
+	assert.equal( val( plain, 'height' ), undefined );
+	assert.deepEqual( val( plain, 'minHeight' ), { desktop: '200px' } );
+	// sgs/media's content slot names its Min height setting.
+	assert.equal( blockMediaSlots( 'sgs/media' ).find( ( s ) => 'content' === s.context ).minHeight, 'minHeight' );
+	assert.ok( mediaSettings( 'sgs/media' ).includes( 'minHeight' ) );
+} );
