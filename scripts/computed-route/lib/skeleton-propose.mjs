@@ -357,7 +357,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		top.product && ( node.loopItem = true );
 		// It reads its look at the card the tile mounts (lib/skeleton-product-tile.mjs: `card`), the box drawing the card's border,
 		// radius, shadow and tilt; the tile is the loop's cell, which only places the card in the row. A tile with no mounted card reads at itself.
-		top.product && top.card && m.byKey[ top.card ] && Object.assign( node, { draftRef: finder( m.byKey[ top.card ] ), draftFingerprint: m.fingerprint( m.byKey[ top.card ] ) } );
+		// Its row names that card (`cardAt`), so the card's absorbed elements are paired as parts of the card read there.
+		top.product && top.card && m.byKey[ top.card ] && ( Object.assign( node, { draftRef: finder( m.byKey[ top.card ] ), draftFingerprint: m.fingerprint( m.byKey[ top.card ] ) } ), row.cardAt = top.card );
 		// The open unit's paths are read in the state the fixture's current child renders at rest (lib/fill-skeleton.mjs::skeletonNodes).
 		const slotStates = Object.fromEntries( Object.entries( us?.states || {} ).filter( ( [ p ] ) => node.draftSlots?.[ p ] ) );
 		Object.keys( slotStates ).length && ( node.draftSlotStates = slotStates );
@@ -588,12 +589,14 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		}
 	} );
 	const calibration = ( block ) => calSettings( block ) ?? null;
+	// A product tile's node reads at the card the tile mounts (its row's `cardAt`): the tile's absorbed elements are paired with that
+	// node, the card as their host.
 	const unread = conservationRows( { inventory, proposal: { rows }, skeleton, view, calibration } ).rows.filter( ( x ) => 'host-unread' === x.class && x.host );
 	const refNodes = nodesByRef( skeleton );
 	const pairProblems = [];
 	for ( const hostKey of new Set( unread.map( ( x ) => x.host ) ) ) {
-		const node = refNodes.get( hostKey );
-		const host = m.byKey[ hostKey ];
+		const node = refNodes.get( rowOf[ hostKey ]?.cardAt ?? hostKey );
+		const host = m.byKey[ rowOf[ hostKey ]?.cardAt ?? hostKey ];
 		if ( ! node || ! host ) {
 			continue;
 		}
@@ -631,8 +634,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// is, whatever that part's settings paint, and read at the part's slots; one several parts fit is said on the host's row.
 	const partsOf = hostParts( { rows: new Map( rows.map( ( r ) => [ r.key, r ] ) ), isNode: ( k ) => refNodes.has( k ) } );
 	for ( const [ hostKey, keys ] of partsOf ) {
-		const node = refNodes.get( hostKey );
-		const host = m.byKey[ hostKey ];
+		const node = refNodes.get( rowOf[ hostKey ]?.cardAt ?? hostKey );
+		const host = m.byKey[ rowOf[ hostKey ]?.cardAt ?? hostKey ];
 		const held = new Set( Object.values( node?.draftSlots || {} ).map( ( f ) => JSON.stringify( f ) ) );
 		// One element stands for its copies (a menu's links, a list's items): the representative's slots are the loop's, and a
 		// copy a slot already names leaves the whole loop read.
