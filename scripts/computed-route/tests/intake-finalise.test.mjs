@@ -135,6 +135,17 @@ test( 'MUST FAIL: a finalise request row carries its parent, siblings and boxes 
 	assert.deepEqual( [ bare.parent, bare.siblings, bare.boxes ], [ null, null, null ], 'a row without context reads null, never invented' );
 } );
 
+test( 'MUST FAIL: a candidate carries its evidence lines, a candidate recorded before intake kept them reads null, and the context says which', () => {
+	const intake = fixture();
+	intake.skeletons.header.rows[ 1 ].candidates = [ { block: 'sgs/text', score: 0.3, share: 0.6, evidence: [ 'tag p: text' ] }, { block: 'sgs/label', score: 0.2, share: 0.4 } ];
+	const req = intakeFinaliseRequest( intake );
+	const mine = req.surfaces.header.rows.find( ( r ) => 'Site/5#0' === r.key );
+	assert.deepEqual( mine.candidates.map( ( c ) => c.evidence ), [ [ 'tag p: text' ], null ], 'missing evidence is null, never an empty list the finaliser reads as "none found"' );
+	assert.doesNotMatch( req.context, /evidence lines are not kept/ );
+	assert.match( req.context, /evidence/ );
+	assert.match( req.context, /null/ );
+} );
+
 test( 'MUST FAIL: an invalid pick is refused, naming it, and nothing is written', () => {
 	write( fixture() );
 	assert.equal( run( '--finalise', CLIENT ).code, 0 );

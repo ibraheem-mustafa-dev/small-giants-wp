@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/intake-run-finalise.mjs", "find": "( 'evidence' in c ? c : { ...c, evidence: null } )", "replace": "c", "why": "a candidate recorded without evidence lines looks like one with none found" },
+	{ "file": "lib/intake-run-finalise.mjs", "find": "each candidate carries the evidence lines that scored it ([] when none did, null when the row was recorded before intake kept them: rerun intake to get them).", "replace": "candidate evidence lines are not kept there.", "why": "the finaliser is told the evidence it is given is absent" }
+]

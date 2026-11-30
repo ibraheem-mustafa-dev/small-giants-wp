@@ -113,6 +113,20 @@ test( 'MUST FAIL: the sync digest changes with any part the sync copies that the
 	assert.equal( await ports.syncDigest(), last, 'sources and scripts the site never runs are left out' );
 } );
 
+test( 'MUST FAIL: a linked folder inside a copied part is read through the link, so the digest neither stops nor misses its files', async () => {
+	const repo = tmp();
+	const plugin = path.join( repo, 'plugins', 'sgs-blocks' );
+	const outside = tmp();
+	put( path.join( plugin, 'sgs-blocks.php' ), '<?php' );
+	put( path.join( outside, 'pkg.php' ), '<?php' );
+	fs.mkdirSync( path.join( plugin, 'includes' ), { recursive: true } );
+	fs.symlinkSync( outside, path.join( plugin, 'includes', 'linked' ), 'junction' );
+	const ports = realPorts( { repo, client: 'acme', site: 's', target: { pluginDir: tmp() }, logDir: path.join( repo, 'logs' ) } );
+	const before = await ports.syncDigest();
+	put( path.join( outside, 'pkg.php' ), '<?php //' );
+	assert.notEqual( await ports.syncDigest(), before, 'a change inside the linked folder changes the digest' );
+} );
+
 test( 'the gitignored intake files come from SGS_INTAKE_SOURCE when it is set; the newest modification time and free space are read from the folder', () => {
 	const repo = tmp();
 	const ports = realPorts( { repo, client: 'acme', site: 's', target: {}, logDir: path.join( repo, 'logs' ), env: { SGS_INTAKE_SOURCE: 'X:/main' } } );

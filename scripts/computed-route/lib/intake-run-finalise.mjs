@@ -48,6 +48,9 @@ export function intakeFinaliseRequest( intake, { promptFile = FINALISER_PROMPT }
 			const near = [ all[ i - 1 ], all[ i + 1 ] ].filter( Boolean ).map( ( n ) => ( { key: n.key, tag: n.tag, words: n.words, block: n.block } ) );
 			return {
 				...x, rowId: r.rowId, draftId: r.draftId, action: r.action ?? null, copies: r.copies ?? 1, keys: r.keys, otherWords: r.otherWords, alsoIn: r.alsoIn, neighbours: near,
+				// A candidate recorded before intake kept evidence lines (lib/intake-skeletons.mjs::rowsWith) reads null, so the finaliser
+				// tells "not kept" from "none found" ([]).
+				candidates: ( x.candidates || [] ).map( ( c ) => ( 'evidence' in c ? c : { ...c, evidence: null } ) ),
 				// The writer's inventory context kept on the row (lib/intake-skeletons.mjs::contextOf); null where the record predates it.
 				parent: r.parent ?? null, siblings: r.siblings ?? null, siblingCount: r.siblingCount ?? null, boxes: r.boxes ?? null,
 			};
@@ -58,7 +61,7 @@ export function intakeFinaliseRequest( intake, { promptFile = FINALISER_PROMPT }
 	return {
 		generated: new Date().toISOString(), client: intake.client, prompt: promptFile, picksFile: 'finalise-picks.json',
 		picksShape: '{ "<surface>": [ <one answerShape entry per row of that surface> ] }',
-		context: 'Built from intake.json rows: the element is the row (tag, words, snippet); candidate evidence lines are not kept there. parent, siblings (the nearest 12 in document order; siblingCount is the full number) and boxes (375, 768, 1440; x and y are page coordinates) come from the skeleton inventory, null where it held none. neighbours are the rows before and after it in the surface.',
+		context: 'Built from intake.json rows: the element is the row (tag, words, snippet); each candidate carries the evidence lines that scored it ([] when none did, null when the row was recorded before intake kept them: rerun intake to get them). parent, siblings (the nearest 12 in document order; siblingCount is the full number) and boxes (375, 768, 1440; x and y are page coordinates) come from the skeleton inventory, null where it held none. neighbours are the rows before and after it in the surface.',
 		counts: { surfaces: Object.keys( surfaces ).length, rows }, surfaces,
 	};
 }

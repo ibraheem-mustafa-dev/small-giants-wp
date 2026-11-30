@@ -98,7 +98,17 @@ const partHash = ( p ) => {
 		return fileHash( p );
 	}
 	const lines = [];
-	const go = ( d ) => fs.readdirSync( d, { withFileTypes: true } ).forEach( ( f ) => ( f.isDirectory() ? go( path.join( d, f.name ) ) : lines.push( `${ path.relative( p, path.join( d, f.name ) ).split( path.sep ).join( '/' ) }:${ fileHash( path.join( d, f.name ) ) }` ) ) );
+	// A linked folder (a symlink or junction) is read through its link, as the sync copies it; a link to nothing reads as absent.
+	const go = ( d ) => fs.readdirSync( d ).forEach( ( name ) => {
+		const f = path.join( d, name );
+		const kind = fs.statSync( f, { throwIfNoEntry: false } );
+		const rel = path.relative( p, f ).split( path.sep ).join( '/' );
+		if ( kind?.isDirectory() ) {
+			go( f );
+		} else {
+			lines.push( `${ rel }:${ kind ? fileHash( f ) : 'absent' }` );
+		}
+	} );
 	go( p );
 	return md5( lines.sort().join( '\n' ) );
 };
