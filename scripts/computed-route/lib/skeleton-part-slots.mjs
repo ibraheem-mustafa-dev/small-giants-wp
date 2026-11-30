@@ -210,9 +210,10 @@ export function codeItemSlots( { at, settings = [], calibrated = {} } ) {
 // on the circle style's svg and on the bare style's svg) has a slot at each way's part; only the slots a mode setting is
 // calibrated at are the chosen mode's, and only the first item's (a loop's other items are read through it). With no mode
 // setting calibrated, every slot of the setting. A slot inside a mode part is that part's (the circle style's svg lies in its
-// circle). A slot that is the svg itself is read at the item's svg; any other slot (the circle round it) at the box the draft
-// paints round that svg: the nearest element between the svg and the item with a background, a background image or a drawn
-// border (lib/skeleton-inventory.mjs::codeItemsOf `boxed`). Returns { slots: { <path>: finder }, notes }.
+// circle). A slot that is the svg or lies inside it (a stroke recorded on a path) is read at the item's svg; a slot above the
+// svg (the circle round it) at the box the draft paints round that svg: the nearest element from the svg itself up to the
+// item, the item left out, with a background, a background image or a drawn border, as lib/skeleton-inventory.mjs::codeItemsOf
+// counts an item `boxed`. Returns { slots: { <path>: finder }, notes }.
 export function codeIconSlots( { at, settings = [], calibrated = {}, modeSettings = [] } ) {
 	const out = { slots: {}, notes: [] };
 	if ( ! Array.isArray( at ) || ! at.length || at.some( ( i ) => ! Number.isInteger( i ) || i < 0 ) ) {
@@ -220,12 +221,12 @@ export function codeIconSlots( { at, settings = [], calibrated = {}, modeSetting
 	}
 	const item = `const item = [ ${ at.join( ', ' ) } ].reduce( ( x, i ) => ( x ? x.children[ i ] : null ), root )`;
 	const finder = { js: `( root ) => { ${ item }; return ( item && item.querySelector( 'svg' ) ) || null; }` };
-	const box = { js: `( root ) => { ${ item }; const svg = item && item.querySelector( 'svg' ); for ( let n = svg && svg.parentElement; n && n !== item; n = n.parentElement ) { const cs = getComputedStyle( n ); const filled = ! /^(?:|transparent|rgba\\(\\s*0,\\s*0,\\s*0,\\s*0\\s*\\))$/.test( cs.backgroundColor.trim() ) || 'none' !== cs.backgroundImage; const bordered = [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( side ) => parseFloat( cs[ 'border' + side + 'Width' ] ) > 0 && 'none' !== cs[ 'border' + side + 'Style' ] ); if ( filled || bordered ) { return n; } } return null; }` };
+	const box = { js: `( root ) => { ${ item }; const svg = item && item.querySelector( 'svg' ); for ( let n = svg; n && n !== item; n = n.parentElement ) { const cs = getComputedStyle( n ); const filled = ! /^(?:|transparent|rgba\\(\\s*0,\\s*0,\\s*0,\\s*0\\s*\\))$/.test( cs.backgroundColor.trim() ) || 'none' !== cs.backgroundImage; const bordered = [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( side ) => parseFloat( cs[ 'border' + side + 'Width' ] ) > 0 && 'none' !== cs[ 'border' + side + 'Style' ] ); if ( filled || bordered ) { return n; } } return null; }` };
 	const slotsOf = ( s ) => [ ...new Set( [ calibrated[ s ]?.slot, ...( calibrated[ s ]?.slots || [] ) ].filter( ( p ) => 'string' === typeof p && '' !== p && ! p.includes( '::' ) ) ) ];
 	const firstItem = ( p ) => ( p.match( /:nth-of-type\((\d+)\)/g ) || [] ).every( ( n ) => '1' === n.match( /\d+/ )[ 0 ] );
 	const mode = new Set( modeSettings.flatMap( slotsOf ) );
 	const inMode = ( p ) => [ ...mode ].some( ( m ) => p === m || p.startsWith( `${ m } > ` ) );
-	const isSvg = ( p ) => /(?:^|\s)svg$/.test( p );
+	const isSvg = ( p ) => p.split( ' > ' ).some( ( step ) => /^svg(?![\w-])/.test( step.trim() ) );
 	for ( const s of settings ) {
 		const mine = slotsOf( s ).filter( firstItem );
 		const chosen = mode.size ? mine.filter( inMode ) : mine;

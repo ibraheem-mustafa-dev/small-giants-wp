@@ -493,7 +493,7 @@ test( 'MUST FAIL: a code-built marquee whose items all hold an icon in a painted
 	const item = el( plain );
 	const box = el( painted, item );
 	const inner = el( plain, box );
-	const svg = { localName: 'svg', parentElement: inner };
+	const svg = { localName: 'svg', look: plain, parentElement: inner };
 	item.children = [];
 	item.querySelector = ( q ) => ( 'svg' === q ? svg : null );
 	const root = { children: [ { children: [ item ] } ] };

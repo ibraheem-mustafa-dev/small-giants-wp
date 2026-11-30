@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/skeleton-part-slots.mjs",
-		"find": "for ( let n = svg && svg.parentElement; n && n !== item; n = n.parentElement ) {",
-		"replace": "for ( let n = svg && svg.parentElement; n; n = n.parentElement ) {",
+		"find": "for ( let n = svg; n && n !== item; n = n.parentElement ) {",
+		"replace": "for ( let n = svg; n; n = n.parentElement ) {",
 		"why": "the box is looked for above the item too"
 	},
 	{

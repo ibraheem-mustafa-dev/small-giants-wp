@@ -88,5 +88,23 @@
 		"find": "\t\tif ( at === root ) {\n\t\t\treturn parent;",
 		"replace": "\t\tif ( at === root ) {\n\t\t\treturn null;",
 		"why": "a holder inside the block would never be found"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "const isSvg = ( p ) => p.split( ' > ' ).some( ( step ) => /^svg(?![\\w-])/.test( step.trim() ) );",
+		"replace": "const isSvg = ( p ) => /(?:^|\\s)svg$/.test( p );",
+		"why": "a slot inside the svg (a stroke on a path) is read at the box round it"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "for ( let n = svg; n && n !== item; n = n.parentElement ) {",
+		"replace": "for ( let n = svg && svg.parentElement; n && n !== item; n = n.parentElement ) {",
+		"why": "the box search skips the svg, so a draft that paints the svg itself reads no box"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "out.slots[ p ] = isSvg( p ) ? finder : box",
+		"replace": "out.slots[ p ] = box",
+		"why": "the svg is read at the box"
 	}
 ]
