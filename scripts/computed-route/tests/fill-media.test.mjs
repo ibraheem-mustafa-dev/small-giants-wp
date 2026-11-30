@@ -350,3 +350,13 @@ test( 'MUST FAIL: review 5: on a rerun over a filled tree, the sizing the node a
 	const other = mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { height: '100%', 'min-height': '200px' } ) ), attributes: { height: { desktop: '300px' } }, media } );
 	assert.equal( other.decided?.height, undefined );
 } );
+
+test( 'MUST FAIL: review 2.2 and 2.6: ordinary padding is no ratio box, and a min-height of 0 or auto is no floor', () => {
+	const grid = { parent: { display: 'grid', alignItems: 'stretch', definiteHeight: false } }; // scalar-tier-allow: a parent element's computed alignItems fact, not the card-grid attribute
+	const block = { parent: { display: 'block', alignItems: '', definiteHeight: false } }; // scalar-tier-allow: a parent element's computed alignItems fact, not the card-grid attribute
+	assert.deepEqual( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'padding-top': '32px', 'padding-bottom': '2rem' }, grid ) ), media } ), 'height' ), { desktop: 'fill' }, 'a stretched panel with round-text padding' );
+	assert.deepEqual( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'padding-top': '24px', 'min-height': '200px' }, block ) ), media } ), 'height' ), { desktop: 'fill' }, 'a floored panel with padding' );
+	assert.equal( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'min-height': '0px' }, block ) ), media } ), 'height' ), undefined, 'min-height 0 is no floor' );
+	assert.equal( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'min-height': 'auto' }, block ) ), media } ), 'height' ), undefined, 'min-height auto is no floor' );
+	assert.deepEqual( val( mediaDecisions( { slots: [ SIZED_MIN ], reads: at( ownBgSized( { 'min-height': 'clamp(160px, 20vw, 240px)' }, block ) ), media } ), 'height' ), { desktop: 'fill' }, 'a clamp() floor counts' );
+} );

@@ -22,9 +22,12 @@ export function heightFill( e ) {
 	// (height 100%, or no height in a stretched grid or flex row or above a declared min-height) and no ratio or padding sizes it, the
 	// box is Match its space; a padding-sized box, another percentage or a length keeps the rules below.
 	if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] ) {
-		const padded = [ 'padding-top', 'padding-bottom' ].some( ( k ) => /[1-9]/.test( String( e.declared?.[ k ] ?? '' ) ) );
+		// The ratio-box pattern: no height and a percentage vertical padding (ordinary padding around words sizes nothing).
+		const padded = ( ! declared || 'auto' === declared ) && [ 'padding-top', 'padding-bottom' ].some( ( k ) => /^\d*\.?\d*[1-9]\d*\.?\d*%$/.test( String( e.declared?.[ k ] ?? '' ).trim() ) );
 		const stretched = GRID_OR_FLEX.includes( parent.display ) && STRETCHES.includes( parent.alignItems );
-		const floor = '' !== String( e.declared?.[ 'min-height' ] ?? '' ).trim();
+		// A floor is a min-height that is not 0, auto or none.
+		const min = String( e.declared?.[ 'min-height' ] ?? '' ).trim();
+		const floor = '' !== min && ! /^(auto|none|initial|0*\.?0*(px|%|r?em|vh|vw|svh|dvh|lvh)?)$/i.test( min );
 		if ( ! padded && ( '100%' === declared || ( ( ! declared || 'auto' === declared ) && ( stretched || floor ) ) ) ) {
 			return { fill: true, inertHeight: false, reason: 'a picture painted as its own background has no size of its own: its box takes the height the layout gives it' };
 		}
