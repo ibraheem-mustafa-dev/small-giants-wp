@@ -1069,8 +1069,12 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const counted = chips.some( ( c ) => m.blockKids( c ).some( ( k ) => /^\d+$/.test( norm( m.words( k ) ) ) ) );
 		// The taxonomy filter sits inside WooCommerce's product-filters wrapper (overlayMode off: the chips are never an overlay), as the
 		// hand-built shop template holds it; the wrapper draws nothing of its own, the taxonomy block takes the chip row's paint. The
-		// rule's taxonomy attributes keep the draft's chip order (the categories' own order, which the catalogue step writes).
-		const taxonomy = { name: group.name, attributes: { taxonomy: group.attributes.taxonomy, displayStyle: style, showCounts: counted, ...structuredClone( C.taxonomyAttributes || {} ) }, innerBlocks: [ { name: style, attributes: {}, innerBlocks: [] } ] };
+		// rule's taxonomy attributes keep the draft's chip order (the categories' own order), written only when the catalogue lists that
+		// order (catalogue.json `categories`), which is what the catalogue step places on the terms; the catalogue step refuses a
+		// catalogue whose products carry categories without it.
+		const placed = ( surface.commerce.filters?.categoryOrder || [] ).map( norm );
+		const ordered = chips.filter( ( c ) => names.has( norm( m.words( c ) ) ) ).every( ( c ) => placed.includes( norm( m.words( c ) ) ) );
+		const taxonomy = { name: group.name, attributes: { taxonomy: group.attributes.taxonomy, displayStyle: style, showCounts: counted, ...( ordered ? structuredClone( C.taxonomyAttributes || {} ) : {} ) }, innerBlocks: [ { name: style, attributes: {}, innerBlocks: [] } ] };
 		return { name: C.wrapper.name, attributes: { ...( C.wrapper.attributes || {} ) }, innerBlocks: [ taxonomy ], reason: C.reason };
 	};
 

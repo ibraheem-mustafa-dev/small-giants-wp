@@ -169,28 +169,44 @@ $sgs_assign_facets = function ( $id, $p, $ours ) use ( $facet_tax, &$done ) {
 
 // The shop's category filter keeps the draft's order (Spec 48 FR-48-92): catalogue.json `categories` lists the categories in the
 // order of the draft's chip list, and the shop's category filter sorts by WooCommerce's term `order` meta (the skeleton's
-// sortOrder menu_order-asc, data/skeleton-decisions.json `optionSetFilter.categoryFilter`). Each category a kept product names
-// gets its place in that list, only on a term that has no `order` of its own (a place a person set in the admin is never moved).
+// sortOrder menu_order-asc, data/skeleton-decisions.json `optionSetFilter.categoryFilter`). A term is found as WordPress finds it
+// when a product is given the category by name (term_exists: its slug, then its name, case-insensitively).
 // The categories in the draft's order that a product the run keeps names (a dropped product's category is not made).
 export function shopCategories( catalogue ) {
 	const named = new Set( ( catalogue.products || [] ).filter( ( p ) => ! ( catalogue.dropped || [] ).includes( p.draftId ) ).flatMap( ( p ) => p.categories || [] ) );
 	return ( catalogue.categories || [] ).filter( ( c ) => named.has( c ) );
 }
 
-// The categories plan: [{ name, action: 'create' | 'complete' | 'exists', say }]. `state.categories`: name -> { id, order }
-// (order null when the term has no `order` meta), as categoryStatePhp reads it; a read without it plans none.
+// The categories plan: { actions: [{ name, action: 'create' | 'complete' | 'exists', place, say }], notes }. `state.categories`:
+// name -> { id, order } (order null when the term has no `order` meta), as categoryStatePhp reads it; a read without it plans none.
+//   - every category has an order and no two share one: a deliberate order (a person's drag in Products > Categories, or the draft's
+//     placed by an earlier run), kept; noted when it differs from the draft's;
+//   - some order is unique and not 0 while others are missing or shared: partly set by a person, left as it is and noted;
+//   - otherwise (missing, or tied, as the 0 WooCommerce gives every category made in wp-admin): each category takes its place in
+//     the draft's order. `place` is null on a term that is only made.
 export function planCategories( catalogue, state ) {
 	if ( ! state.categories ) {
-		return [];
+		return { actions: [], notes: [] };
 	}
-	const have = Object.fromEntries( Object.entries( state.categories || {} ).map( ( [ k, v ] ) => [ decodeName( k ), v ] ) );
-	return shopCategories( catalogue ).map( ( name, place ) => {
-		const s = have[ name ];
-		if ( ! s?.id ) {
-			return { name, action: 'create', say: `create category "${ name }" at place ${ place } of the shop's order` };
-		}
-		return null === s.order ? { name, action: 'complete', say: `complete category "${ name }" (term ${ s.id }): its place ${ place } in the shop's order` } : { name, action: 'exists', say: `exists category "${ name }" (term ${ s.id }, order ${ s.order })` };
+	const names = shopCategories( catalogue );
+	const rows = names.map( ( name, place ) => {
+		const s = state.categories[ name ] || {};
+		const order = s.id && null !== s.order && undefined !== s.order && '' !== s.order && Number.isFinite( Number( s.order ) ) ? Number( s.order ) : null;
+		return { name, place, id: s.id || 0, order };
 	} );
+	const orders = rows.map( ( r ) => r.order );
+	const shared = ( o ) => orders.filter( ( x ) => x === o ).length > 1;
+	const site = () => rows.map( ( r ) => `${ r.name } ${ null === r.order ? 'none' : r.order }` ).join( ', ' );
+	const made = ( r, place ) => ( { name: r.name, action: 'create', place, say: `create category "${ r.name }"${ null === place ? '' : ` at place ${ place } of the shop's order` }` } );
+	const exists = ( r ) => ( { name: r.name, action: 'exists', place: null, say: `exists category "${ r.name }" (term ${ r.id }, order ${ r.order ?? 'none' })` } );
+	if ( rows.every( ( r ) => null !== r.order ) && ! orders.some( shared ) ) {
+		const follows = orders.every( ( o, i ) => 0 === i || o > orders[ i - 1 ] );
+		return { actions: rows.map( exists ), notes: follows ? [] : [ `the shop's category order on the site (${ site() }) differs from the draft's (${ names.join( ', ' ) }); it is a deliberate order, so it is left: change it in Products > Categories` ] };
+	}
+	if ( orders.some( ( o ) => null !== o && 0 !== o && ! shared( o ) ) ) {
+		return { actions: rows.map( ( r ) => ( r.id ? exists( r ) : made( r, null ) ) ), notes: [ `the shop's category order on the site is partly set by a person (${ site() }), so the draft's order (${ names.join( ', ' ) }) is not written: set it in Products > Categories` ] };
+	}
+	return { actions: rows.map( ( r ) => ( ! r.id ? made( r, r.place ) : r.order === r.place ? exists( r ) : { name: r.name, action: 'complete', place: r.place, say: `complete category "${ r.name }" (term ${ r.id }, order ${ r.order ?? 'none' }): its place ${ r.place } in the shop's order` } ) ), notes: [] };
 }
 
 // The read's PHP: `$categories` (per category name: its product_cat term id and its `order` meta, null when it has none).
@@ -198,20 +214,23 @@ export function categoryStatePhp( catalogue ) {
 	return `$category_in = json_decode( base64_decode( '${ b64( shopCategories( catalogue ) ) }' ), true );
 $categories = array();
 foreach ( $category_in as $name ) {
-	$t = get_term_by( 'name', $name, 'product_cat' );
-	$categories[ $name ] = $t ? array( 'id' => (int) $t->term_id, 'order' => metadata_exists( 'term', $t->term_id, 'order' ) ? (string) get_term_meta( $t->term_id, 'order', true ) : null ) : array( 'id' => 0, 'order' => null );
+	$tid = $sgs_cat_id( $name );
+	$categories[ $name ] = array( 'id' => $tid, 'order' => $tid && metadata_exists( 'term', $tid, 'order' ) ? (string) get_term_meta( $tid, 'order', true ) : null );
 }
 `;
 }
 
-// The write's PHP, run after the products (whose categories make their terms): each category's term, made when no product
-// made it, takes its place in the draft's order where it has no `order` meta. Needs `$term`, `$done` and `$issues`.
-export function categoryApplyPhp( catalogue ) {
-	return `$category_in = json_decode( base64_decode( '${ b64( shopCategories( catalogue ) ) }' ), true );
-foreach ( $category_in as $place => $name ) {
-	$t = $term( $name, 'product_cat' );
-	if ( ! $t ) { $issues[] = 'category ' . $name . ' not created'; continue; }
-	if ( ! metadata_exists( 'term', $t->term_id, 'order' ) ) { update_term_meta( $t->term_id, 'order', (int) $place ); $done[] = 'category ' . $name . ' at place ' . $place; }
+// The write's PHP, run after the products (whose categories make their terms): each planned category (planCategories' create and
+// complete actions) is made when no product made it and takes its place where the plan gives one. Needs `$sgs_cat_id`, `$done`
+// and `$issues`.
+export function categoryApplyPhp( actions ) {
+	const steps = ( actions || [] ).filter( ( a ) => 'create' === a.action || 'complete' === a.action ).map( ( a ) => ( { name: a.name, place: a.place ?? null } ) );
+	return `$category_steps = json_decode( base64_decode( '${ b64( steps ) }' ), true );
+foreach ( $category_steps as $c ) {
+	$tid = $sgs_cat_id( $c['name'] );
+	if ( ! $tid ) { $r = wp_insert_term( $c['name'], 'product_cat' ); $tid = is_wp_error( $r ) ? 0 : (int) $r['term_id']; }
+	if ( ! $tid ) { $issues[] = 'category ' . $c['name'] . ' not created'; continue; }
+	if ( null !== $c['place'] ) { update_term_meta( $tid, 'order', (int) $c['place'] ); $done[] = 'category ' . $c['name'] . ' at place ' . $c['place']; }
 }
 `;
 }

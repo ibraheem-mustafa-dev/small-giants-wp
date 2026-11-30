@@ -29,7 +29,8 @@ import { isMountedCard } from './template-piece-draft.mjs';
 // region links to it); and, for the account page, `signIn`: the other draft page files holding the account row's own
 // WooCommerce forms (its `parts` owned by `woocommerce`, each naming `<file>:<line>:<column> <tag>`), or the sign-in page of its
 // own (signInFilesOf), where a signed-out view sends its visitor. The shop's role also carries `filters`, what the draft catalogue (sites/<client>/build/catalogue.json,
-// FR-48-92) says its filter rail can filter: { facets, brands, categories } (lib/skeleton-filter-rail.mjs).
+// FR-48-92) says its filter rail can filter: { facets, brands, categories, categoryOrder (the draft's category order, when the catalogue
+// lists it) } (lib/skeleton-filter-rail.mjs, lib/skeleton-rules.mjs::categoryFilter).
 export const COMMERCE_ROLES = { 'archive-product': 'shop', cart: 'cart', checkout: 'checkout' };
 // The commerce role of a page-map row: its template's, or `account` for the account page.
 export const roleOfRow = ( row ) => ( row ? COMMERCE_ROLES[ row.template ] ?? ( isAccountRow( row ) ? 'account' : null ) : null );
@@ -39,7 +40,7 @@ export const ownerBlockOf = ( row, rule ) => ( ( spec ) => ( spec ? spec.owner ?
 const draftFile = ( s ) => /^([^:?#]+\.dc\.html)(?=[:?#]|$)/i.exec( String( s ?? '' ) )?.[ 1 ] ?? null;
 const filtersOf = ( catalogue ) => {
 	const kept = ( catalogue?.products || [] ).filter( ( p ) => ! ( catalogue.dropped || [] ).includes( p.draftId ) );
-	return { facets: catalogue?.facets || [], brands: [ ...new Set( kept.map( ( p ) => p.brand ).filter( Boolean ) ) ], categories: [ ...new Set( kept.flatMap( ( p ) => p.categories || [] ) ) ] };
+	return { facets: catalogue?.facets || [], brands: [ ...new Set( kept.map( ( p ) => p.brand ).filter( Boolean ) ) ], categories: [ ...new Set( kept.flatMap( ( p ) => p.categories || [] ) ) ], ...( Array.isArray( catalogue?.categories ) ? { categoryOrder: [ ...catalogue.categories ] } : {} ) };
 };
 // The sign-in draft files of the account page row `page`: the other files holding the row's own WooCommerce forms (the page map
 // folds the sign-in draft into the account row), then the file of each page row of its own whose WooCommerce forms are drawn

@@ -20,6 +20,17 @@ const b64 = ( v ) => Buffer.from( JSON.stringify( v ) ).toString( 'base64' );
 
 // The PHP helpers both runs share.
 const HELPERS = `
+// A product category's term id as WordPress finds the term when a product is given it by name (term_exists: the slug, then the
+// name, case-insensitively), 0 when there is none; and the catalogue categories a product lacks, compared by that id.
+$sgs_cat_id = function ( $name ) {
+	$f = term_exists( (string) $name, 'product_cat' );
+	return $f ? (int) ( is_array( $f ) ? $f['term_id'] : $f ) : 0;
+};
+$sgs_cat_lack = function ( $id, $names ) use ( $sgs_cat_id ) {
+	$have = wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'ids' ) );
+	$have = is_wp_error( $have ) ? array() : array_map( 'intval', $have );
+	return array_values( array_filter( (array) $names, fn( $n ) => ! in_array( $sgs_cat_id( $n ), $have, true ) ) );
+};
 $sgs_is_fixture = function ( $id ) {
 	return '' !== (string) get_post_meta( $id, '_sgs_cr_fixture', true ) || '' !== (string) get_post_meta( $id, '_sgs_fixture', true ) || 0 === strpos( (string) get_post_meta( $id, '_sku', true ), 'sgs-fixture-' );
 };
@@ -69,7 +80,8 @@ $sgs_variesby = function ( $value ) {
 };
 `;
 
-// The read: per product { draftId, id, how, fixture, type, status, sku, price, image, gallery, categories, brand, rrp, code (`_sgs_code`),
+// The read: per product { draftId, id, how, fixture, type, status, sku, price, image, gallery, categories (the default category
+// left out), categoryLack (the catalogue categories `$in` gives it that it does not hold, by term id), brand, rrp, code (`_sgs_code`),
 // draftMeta, photoToCome (the `_sgs_photo_to_come` marker), menuOrder, card (the four `_sgs_card_*` metas: badge, note, label, action), attributes (pa_ slugs), variesBy (per attribute taxonomy,
 // the `_sgs_variesby_value` of each of the product's terms, '' for none, as the preflight reads it), variations (SKUs),
 // permalink, facets (per facet slug, its term names), variationAttributes (the attribute taxonomies that are a choice),
@@ -116,11 +128,12 @@ foreach ( $in as $p ) {
 				$rows[] = array( 'id' => (int) $vid, 'sku' => (string) $va->get_sku(), 'status' => (string) get_post_status( $vid ), 'options' => (object) $opts, 'ordered' => $sgs_ordered( $vid ) );
 			}
 		}
-		$cats = wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'names' ) );
+		// The default category (default_product_cat, whatever it is named) is no category of the product's own.
+		$cats = wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'names', 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) );
 		$brand = taxonomy_exists( 'product_brand' ) ? wp_get_object_terms( $id, 'product_brand', array( 'fields' => 'names' ) ) : array();
 		$row += array( 'fixture' => $sgs_is_fixture( $id ), 'type' => $wc ? $wc->get_type() : get_post_type( $id ), 'status' => get_post_status( $id ), 'sku' => (string) get_post_meta( $id, '_sku', true ),
 			'price' => $wc ? (string) $wc->get_regular_price() : '', 'image' => $sgs_file_exists( get_post_thumbnail_id( $id ) ) ? (int) get_post_thumbnail_id( $id ) : 0, 'imageNoFile' => get_post_thumbnail_id( $id ) && ! $sgs_file_exists( get_post_thumbnail_id( $id ) ) ? (int) get_post_thumbnail_id( $id ) : 0, 'gallery' => $wc ? count( array_filter( $wc->get_gallery_image_ids(), $sgs_file_exists ) ) : 0,
-			'categories' => is_wp_error( $cats ) ? array() : $cats, 'brand' => is_wp_error( $brand ) ? array() : $brand, 'rrp' => (string) get_post_meta( $id, '_sgs_rrp', true ), 'code' => (string) get_post_meta( $id, '_sgs_code', true ),
+			'categories' => is_wp_error( $cats ) ? array() : $cats, 'categoryLack' => $sgs_cat_lack( $id, $p['categories'] ?? array() ), 'brand' => is_wp_error( $brand ) ? array() : $brand, 'rrp' => (string) get_post_meta( $id, '_sgs_rrp', true ), 'code' => (string) get_post_meta( $id, '_sgs_code', true ),
 			'draftMeta' => (string) get_post_meta( $id, '_sgs_draft_product', true ), 'photoToCome' => '' !== (string) get_post_meta( $id, '_sgs_photo_to_come', true ), 'attributes' => $attrs, 'variesBy' => (object) $vb, 'variations' => $vars, 'permalink' => (string) get_permalink( $id ),
 			'variationAttributes' => $vattrs, 'attributeTerms' => (object) $aterms, 'variationRows' => $rows );
 		$row['facets'] = $sgs_product_facets( $id );
@@ -142,10 +155,11 @@ $permalinks = (array) get_option( 'woocommerce_permalinks', array() );
 echo wp_json_encode( array( 'woocommerce' => true, 'products' => $out, 'images' => $found, 'imagesNoFile' => (object) $nofile, 'facets' => (object) $facets, 'categories' => (object) $categories, 'productBase' => trim( (string) ( $permalinks['product_base'] ?? '' ), '/' ), 'brandTaxonomy' => taxonomy_exists( 'product_brand' ), 'photoToComeShows' => $shows, 'plugins' => array_values( (array) get_option( 'active_plugins', array() ) ) ) );`;
 }
 
-// The write: `steps` is the plan's actions with each product's catalogue record; `uploads` maps an image key to
+// The write: `steps` is the plan's actions with each product's catalogue record; `categories` the plan's category actions
+// (lib/site-build-catalogue-facets.mjs::planCategories); `uploads` maps an image key to
 // { name, sha, data (base64) } for a draft asset to upload, or { url } to fetch; `catalogue` gives the facets, made
 // before the products and given to each. Prints { done: [ … ], issues: [ … ] }.
-export function catalogueApplyPhp( steps, images, uploads, productBase, catalogue = {} ) {
+export function catalogueApplyPhp( steps, images, uploads, productBase, catalogue = {}, categories = [] ) {
 	return `$steps = json_decode( base64_decode( '${ b64( steps ) }' ), true );
 $imgs = json_decode( base64_decode( '${ b64( images ) }' ), true );
 $uploads = json_decode( base64_decode( '${ b64( uploads ) }' ), true );
@@ -324,8 +338,7 @@ foreach ( $steps as $s ) {
 	// category it has is never taken away), so a category the catalogue added later reaches it.
 	if ( $p['categories'] ) {
 		$sgs_cats = wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'names', 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) );
-		$sgs_cats = is_wp_error( $sgs_cats ) ? array() : array_map( fn( $n ) => wp_specialchars_decode( $n, ENT_QUOTES ), $sgs_cats );
-		$sgs_lack = array_values( array_diff( $p['categories'], $sgs_cats ) );
+		$sgs_lack = $sgs_cat_lack( $id, $p['categories'] );
 		if ( ! $sgs_cats ) { wp_set_object_terms( $id, $p['categories'], 'product_cat' ); }
 		elseif ( $ours && $sgs_lack ) { wp_set_object_terms( $id, $sgs_lack, 'product_cat', true ); $done[] = $p['draftId'] . ': categories ' . implode( ', ', $sgs_lack ) . ' added'; }
 	}
@@ -454,7 +467,7 @@ foreach ( $steps as $s ) {
 	}
 	$done[] = $p['draftId'] . ': product ' . $id;
 }
-${ categoryApplyPhp( catalogue ) }
+${ categoryApplyPhp( categories ) }
 echo wp_json_encode( array( 'done' => $done, 'issues' => $issues ) );`;
 }
 

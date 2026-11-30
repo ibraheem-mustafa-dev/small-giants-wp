@@ -145,7 +145,7 @@ function wp_update_post( $a ) { global $W; $W['posts'][ $a['ID'] ]['status'] = $
 function get_post_thumbnail_id( $id ) { global $W; return $W['posts'][ $id ]['thumb'] ?? 0; }
 function set_post_thumbnail( $id, $att ) { global $W; $W['posts'][ $id ]['thumb'] = $att; }
 function get_permalink( $id ) { return 'https://shop.test/?p=' . $id; }
-function get_option( $name, $d = false ) { return array( 'default_product_cat' => 0, 'woocommerce_permalinks' => array(), 'active_plugins' => array() )[ $name ] ?? $d; }
+function get_option( $name, $d = false ) { global $W; return ( $W['options'] ?? array() )[ $name ] ?? array( 'default_product_cat' => 0, 'woocommerce_permalinks' => array(), 'active_plugins' => array() )[ $name ] ?? $d; }
 function update_option( $n, $v ) {}
 function delete_transient( $n ) {}
 function wp_get_attachment_url( $id ) { return ''; }
@@ -201,24 +201,39 @@ function taxonomy_exists( $tax ) { global $W; return isset( $W['attrs'][ $tax ] 
 function register_taxonomy( $t, $o, $a ) {}
 function sgs_term_obj( $id ) { global $W; $t = $W['terms'][ $id ]; return (object) array( 'term_id' => $id, 'name' => $t['name'], 'slug' => $t['slug'], 'taxonomy' => $t['tax'] ); }
 function get_term_by( $field, $v, $tax ) { global $W; foreach ( $W['terms'] as $id => $t ) { if ( $t['tax'] === $tax && ( 'name' === $field ? $t['name'] : $t['slug'] ) === $v ) { return sgs_term_obj( $id ); } } return false; }
-function wp_insert_term( $name, $tax ) { global $W; $id = sgs_next(); $W['terms'][ $id ] = array( 'tax' => $tax, 'name' => $name, 'slug' => strtolower( preg_replace( '/[^A-Za-z0-9]+/', '-', $name ) ), 'meta' => array() ); return array( 'term_id' => $id ); }
+function wp_insert_term( $name, $tax ) { global $W; $id = sgs_next(); $W['terms'][ $id ] = array( 'tax' => $tax, 'name' => $name, 'slug' => sgs_slug( $name ), 'meta' => array() ); return array( 'term_id' => $id ); }
 function get_term( $id, $tax ) { return sgs_term_obj( $id ); }
 function get_terms( $a ) { global $W; $out = array(); foreach ( $W['terms'] as $id => $t ) { if ( $t['tax'] === $a['taxonomy'] ) { $out[] = sgs_term_obj( $id ); } } return $out; }
 function get_term_meta( $id, $k, $s = true ) { global $W; return $W['terms'][ $id ]['meta'][ $k ] ?? ''; }
 function update_term_meta( $id, $k, $v ) { global $W; $W['terms'][ $id ]['meta'][ $k ] = $v; }
 function wp_get_object_terms( $id, $tax, $a = array() ) {
 	global $W;
-	$ids = $W['objterms'][ $id ][ $tax ] ?? array();
+	$ids = array_values( array_diff( $W['objterms'][ $id ][ $tax ] ?? array(), array_map( 'intval', (array) ( $a['exclude'] ?? array() ) ) ) );
 	return 'names' === ( $a['fields'] ?? 'ids' ) ? array_map( fn( $t ) => $W['terms'][ $t ]['name'], $ids ) : array_map( 'intval', $ids );
 }
 function wc_get_product_terms( $id, $tax, $a = array() ) { return wp_get_object_terms( $id, $tax, $a ); }
-// A term given by name or slug is found, or made, as WordPress does; with $append the product keeps the terms it has.
+// term_exists as WordPress answers it: an int is a term id; a string matches a slug (sanitize_title) first, then a name, both as
+// MySQL's case-insensitive collation compares them. Returns [ 'term_id' => id ] or null.
+function sgs_slug( $s ) { return trim( strtolower( preg_replace( '/[^A-Za-z0-9]+/', '-', trim( (string) $s ) ) ), '-' ); }
+function term_exists( $t, $tax = '' ) {
+	global $W;
+	if ( is_int( $t ) ) { return isset( $W['terms'][ $t ] ) ? array( 'term_id' => $t ) : null; }
+	$name = preg_replace( '/\s+/', ' ', trim( (string) $t ) );
+	foreach ( array( 'slug', 'name' ) as $field ) {
+		foreach ( $W['terms'] as $id => $x ) {
+			if ( $x['tax'] === $tax && ( 'slug' === $field ? $x['slug'] === sgs_slug( $name ) : 0 === strcasecmp( $x['name'], $name ) ) ) { return array( 'term_id' => (int) $id ); }
+		}
+	}
+	return null;
+}
+// A term given by name or slug is found (term_exists), or made, as WordPress does; only an int is a term id; with $append the
+// product keeps the terms it has.
 function wp_set_object_terms( $id, $terms, $tax, $append = false ) {
 	global $W;
 	$ids = array_map( function ( $t ) use ( $tax ) {
-		if ( is_int( $t ) || ctype_digit( (string) $t ) ) { return (int) $t; }
-		$found = get_term_by( 'name', $t, $tax ) ?: get_term_by( 'slug', $t, $tax );
-		return $found ? (int) $found->term_id : (int) wp_insert_term( $t, $tax )['term_id'];
+		if ( is_int( $t ) ) { return $t; }
+		$found = term_exists( $t, $tax );
+		return $found ? (int) $found['term_id'] : (int) wp_insert_term( $t, $tax )['term_id'];
 	}, (array) $terms );
 	$W['objterms'][ $id ][ $tax ] = $append ? array_values( array_unique( array_merge( $W['objterms'][ $id ][ $tax ] ?? array(), $ids ) ) ) : $ids;
 }
