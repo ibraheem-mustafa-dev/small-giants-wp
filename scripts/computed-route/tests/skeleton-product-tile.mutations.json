@@ -31,5 +31,6 @@
 	{"file":"lib/skeleton-product-tile.mjs", "find":"return card && ( paints( card ) || ! paints( it ) ) ? card.key : null;", "replace":"return card ? card.key : null;", "why":"a cell that paints the box round a card that paints none loses its paint"},
 	{"file":"lib/skeleton-product-tile.mjs", "find":"return card && ( paints( card ) || ! paints( it ) ) ? card.key : null;", "replace":"return card && ! paints( it ) ? card.key : null;", "why":"a card that paints its own frame is read at a cell that also paints"},
 	{"file":"lib/skeleton-propose.mjs", "find":"draftFingerprint: m.fingerprint( m.byKey[ top.card ] ), loopCell: finder( e ) } )", "replace":"draftFingerprint: m.fingerprint( m.byKey[ top.card ] ) } )", "why":"the card names no loop cell, so what the draft puts on the cell is lost"},
-	{"file":"lib/skeleton-paint-conservation.mjs", "find":"'draftFingerprint', 'name', 'loopCell' ].includes( k )", "replace":"'draftFingerprint', 'name' ].includes( k )", "why":"the loop cell counts as read, so its own paint is never said"}
+	{"file":"lib/skeleton-paint-conservation.mjs", "find":"'draftFingerprint', 'name', 'loopCell' ].includes( k )", "replace":"'draftFingerprint', 'name' ].includes( k )", "why":"the loop cell counts as read, so its own paint is never said"},
+	{"file":"lib/skeleton-product-tile.mjs", "find":".some( ( look ) => BOX_LOOKS.includes( look ) );", "replace":".length > 0;", "why":"a card that only lays out or pads its parts counts as drawing a box, so its cell's box is never the card's"}
 ]

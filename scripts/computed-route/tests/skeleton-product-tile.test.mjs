@@ -164,6 +164,10 @@ test( 'MUST FAIL: a tile cell that paints its own box around a card that paints 
 	assert.deepEqual( refs( both ), [ 'Root>Card@4#0/0#0', 'Root>Card@4#1/0#0' ], 'the frame of the card is the card' );
 	assert.match( both.problems.join( ' | ' ), /Root\/4#0 background\/padding/, 'the paint of the cell is said, never dropped silently' );
 	assert.deepEqual( refs( run( row( '', 'border:2px solid #000' ) ) ), [ 'Root>Card@4#0/0#0', 'Root>Card@4#1/0#0' ] );
+	// A card that lays its parts out (a flex column of image, title and price) and pads them, but draws no box, is still a card that
+	// paints none: the cell round it draws the box.
+	const flexCard = ( r ) => ( r.forEach( ( e ) => /\/0#0$/.test( e.key ) && Object.assign( e, { display: 'flex', flexDirection: 'column' } ) ), r );
+	assert.deepEqual( refs( run( flexCard( row( 'background:#eee;border-radius:24px', 'display:flex;flex-direction:column;gap:6px;padding:16px' ) ) ) ), [ 'Root/4#0', 'Root/4#1' ], 'layout and padding are no box' );
 } );
 
 test( 'MUST FAIL: a tile whose product the site build has not made is still the card, and the missing id is a problem', () => {

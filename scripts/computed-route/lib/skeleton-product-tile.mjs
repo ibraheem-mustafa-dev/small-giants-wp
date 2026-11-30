@@ -13,6 +13,9 @@ import { templateKey } from './fact-key.mjs';
 import { mountedCard } from './template-piece-draft.mjs';
 import { paintsBox } from './skeleton-paint-conservation.mjs';
 
+// The looks that draw a box (lib/skeleton-paint-conservation.mjs::LOOKS): what makes a cell or a card the card's frame.
+const BOX_LOOKS = [ 'background', 'border', 'shadow', 'radius' ];
+
 // The WooCommerce templates whose surfaces draw products through WooCommerce's own pieces (template-copies.mjs's shop
 // templates), where a product tile is never placed as a card.
 export const SHOP_TEMPLATES = [ 'archive-product', 'single-product', 'product-search-results', 'taxonomy-product_attribute', 'taxonomy-product_cat', 'taxonomy-product_tag', 'cart', 'checkout', 'order-confirmation' ];
@@ -64,9 +67,10 @@ export function productTiles( { m, products, money } ) {
 	};
 	// An element fixed at every width it shows (a basket drawer, a sticky bar) is an overlay's, never the page's listing.
 	// The card a tile mounts (lib/template-piece-draft.mjs::mountedCard), read as the card unless the tile cell paints a box of its
-	// own round a card that paints none: then the cell draws the card's box, and the card is read at the cell. A cell and a card that
+	// own (a background, border, shadow or radius) round a card that draws none: then the cell draws the card's box, and the card is read at the cell. A cell and a card that
 	// both paint leave the cell's paint to the paint conservation check, which names it as a proposal problem (the card has one box).
-	const paints = ( e ) => Object.keys( paintsBox( e, { parent: m.byKey[ e.parentKey ] ?? null, children: ( kidsOf.get( e.key ) || [] ).length } ) ).length > 0;
+	// Only a drawn box counts (a background, border, shadow or radius): a card that lays out or pads its parts draws no box of its own.
+	const paints = ( e ) => Object.keys( paintsBox( e, { parent: m.byKey[ e.parentKey ] ?? null, children: ( kidsOf.get( e.key ) || [] ).length } ) ).some( ( look ) => BOX_LOOKS.includes( look ) );
 	const cardOf = ( it ) => {
 		const card = mountedCard( { elements: m.els, parentOf: ( d ) => m.byKey[ d.parentKey ], within: ( d ) => ancestors( d ).includes( it ), siblings: ( d ) => kidsOf.get( d.parentKey ) || [] }, it );
 		return card && ( paints( card ) || ! paints( it ) ) ? card.key : null;
