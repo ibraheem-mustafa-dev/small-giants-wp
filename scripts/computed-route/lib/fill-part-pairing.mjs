@@ -208,17 +208,31 @@ export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home,
 	// A pseudo-element of the root is a layer of the root's box, not a box holding its content: nesting cannot show what it covers.
 	// The block's own background layer is the one layer known to cover the root: the framework names it `background`
 	// (includes/helpers-tokens.php::sgs_block_background_layer_css paints it as the root's `::after` at inset 0 behind its
-	// content, so a text gradient on the root cannot clip it), and calibration measured the layer's size when the setting was set.
+	// content, so a text gradient on the root cannot clip it), and the setting's effects show the layer over the root's box (layerCoversRoot).
 	const part = stepsOf( home );
 	if ( '' === part.join( '' ) ) {
 		const effects = ( cal?.settings?.[ attr ]?.effects || [] ).map( String );
-		return BACKGROUND_LAYER === attrsFor( db, block ).find( ( r ) => r.attr_name === attr )?.css_element && [ 'width', 'height' ].every( ( d ) => effects.includes( `${ home }|${ d }` ) );
+		return BACKGROUND_LAYER === attrsFor( db, block ).find( ( r ) => r.attr_name === attr )?.css_element && layerCoversRoot( effects, home );
 	}
 	const inPart = ( s ) => {
 		const steps = stepsOf( s );
 		return steps.some( ( _, i ) => part.every( ( step, j ) => steps[ i + j ] === step ) );
 	};
 	return measured.length > 0 && measured.every( ( s ) => inPart( s ) || measured.some( ( d ) => d.startsWith( `${ s } > ` ) && inPart( d ) ) );
+}
+
+// Whether a setting's effects show its root pseudo-element layer `home` drawn over the root's whole box: a measured width and
+// height (browser calibration's form), or the setting record's form, the declarations that place it there: the layer is
+// absolutely positioned (`position`) at an inset on every side (`inset`, or `top`, `right`, `bottom` and `left`) and the root
+// is positioned (`|position`), so the root is the layer's containing block. The record lists the properties a setting
+// declares, not their values; the framework's background layer declares `inset: 0` (sgs_block_background_layer_css).
+export function layerCoversRoot( effects, home ) {
+	const has = ( p ) => effects.includes( `${ home }|${ p }` );
+	if ( has( 'width' ) && has( 'height' ) ) {
+		return true;
+	}
+	const inset = has( 'inset' ) || [ 'top', 'right', 'bottom', 'left' ].every( has );
+	return inset && has( 'position' ) && effects.includes( '|position' );
 }
 
 // Whether the element at `slot` renders at width `w` on the calibration page: neither it nor an ancestor in the block is
