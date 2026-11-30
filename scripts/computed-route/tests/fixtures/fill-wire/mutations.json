@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "agreedDeclared( st, target, prop, draft, fontPx ), ...normalDeclared }, contextAt };",
-		"replace": "agreedDeclared( st, target, prop, draft, fontPx ), ...normalDeclared } };",
+		"find": "...normalDeclared }, contextAt, drawnAt };",
+		"replace": "...normalDeclared }, drawnAt };",
 		"why": "fillElement passes no context to resolveProperty"
 	},
 	{
