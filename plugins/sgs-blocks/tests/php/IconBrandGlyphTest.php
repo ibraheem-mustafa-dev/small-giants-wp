@@ -136,6 +136,7 @@ final class IconBrandGlyphTest extends TestCase {
 		$this->assert_hover_ring( $css, '#4285F4' );
 	}
 
+	// A brand-source Instagram glyph is a filled mark (700160a26), so the gradient is its fill; the Lucide-source icon is an outline and keeps the gradient stroke.
 	public function test_instagram_draws_its_gradient_on_the_glyph(): void {
 		$html = $this->glyph_mode(
 			array(
@@ -146,7 +147,7 @@ final class IconBrandGlyphTest extends TestCase {
 		);
 		$css = $this->css( $html );
 		$this->assertMatchesRegularExpression( '#<svg[^>]*><defs><linearGradient id="sgs-icn-[0-9a-f]{8}-bg"#', $html, 'the gradient defs are injected into the glyph svg' );
-		$this->assertMatchesRegularExpression( '#\.sgs-icon__svg svg\{stroke:var\(--sgs-icon-colour,var\(--sgs-si-colour,url\(\#sgs-icn-[0-9a-f]{8}-bg\)\)\);\}#', $css, 'a flat colour set by the client or the row wins over the gradient' );
+		$this->assertMatchesRegularExpression( '#\.sgs-icon__svg svg\{fill:var\(--sgs-icon-colour,var\(--sgs-si-colour,url\(\#sgs-icn-[0-9a-f]{8}-bg\)\)\);\}#', $css, 'a flat colour set by the client or the row wins over the gradient' );
 		$this->assert_hover_ring( $css, '#E4405F' );
 	}
 
@@ -183,7 +184,7 @@ final class IconBrandGlyphTest extends TestCase {
 		);
 		$css = $this->css( $html );
 		$this->assertStringContainsString( '--sgs-icon-colour:var(--wp--preset--color--accent', $css );
-		$this->assertMatchesRegularExpression( '#stroke:var\(--sgs-icon-colour,#', $css, 'the gradient rule yields to the own colour through the variable chain' );
+		$this->assertMatchesRegularExpression( '#fill:var\(--sgs-icon-colour,#', $css, 'the gradient rule yields to the own colour through the variable chain' );
 		$this->assertStringContainsString( 'border-color:var(--sgs-si-border-colour-hover,#E4405F)', $css, 'the row hover border colour is read before the brand' );
 
 		$own_gradient = $this->glyph_mode(
@@ -209,13 +210,13 @@ final class IconBrandGlyphTest extends TestCase {
 				)
 			)
 		);
-		$chain = 'stroke:var\(--sgs-icon-colour-hover,var\(--sgs-si-colour-hover,var\(--sgs-icon-colour,var\(--sgs-si-colour,url\(\#sgs-icn-[0-9a-f]{8}-bg\)\)\)\)\)';
+		$chain = 'fill:var\(--sgs-icon-colour-hover,var\(--sgs-si-colour-hover,var\(--sgs-icon-colour,var\(--sgs-si-colour,url\(\#sgs-icn-[0-9a-f]{8}-bg\)\)\)\)\)';
 		$this->assertMatchesRegularExpression(
 			'#:where\(:root:not\(\.sgs-touch-input\)\) [^{]*\.sgs-icon__link:hover \.sgs-icon__svg svg\{' . $chain . '#',
 			$css,
 			'a hover colour beats the gradient, behind the touch guard'
 		);
-		$this->assertMatchesRegularExpression( '#\.sgs-icon__link:focus-visible \.sgs-icon__svg svg\{' . $chain . '#', $css, 'keyboard focus gets the same stroke' );
+		$this->assertMatchesRegularExpression( '#\.sgs-icon__link:focus-visible \.sgs-icon__svg svg\{' . $chain . '#', $css, 'keyboard focus gets the same fill' );
 		$this->assertStringContainsString( '--sgs-icon-colour-hover:var(--wp--preset--color--accent', $css );
 	}
 
@@ -230,7 +231,7 @@ final class IconBrandGlyphTest extends TestCase {
 			)
 		);
 		$this->assertStringNotContainsString( '--sgs-icon-colour-hover:', $css, 'the client set no hover colour' );
-		$this->assertMatchesRegularExpression( '#\.sgs-icon__link:hover \.sgs-icon__svg svg\{stroke:var\(--sgs-icon-colour-hover,var\(--sgs-si-colour-hover,var\(--sgs-icon-colour,var\(--sgs-si-colour,url\(\#sgs-icn-[0-9a-f]{8}-bg\)\)\)\)\)#', $css, 'the chain ends in the gradient' );
+		$this->assertMatchesRegularExpression( '#\.sgs-icon__link:hover \.sgs-icon__svg svg\{fill:var\(--sgs-icon-colour-hover,var\(--sgs-si-colour-hover,var\(--sgs-icon-colour,var\(--sgs-si-colour,url\(\#sgs-icn-[0-9a-f]{8}-bg\)\)\)\)\)#', $css, 'the chain ends in the gradient' );
 	}
 
 	public function test_an_own_hover_border_colour_wins(): void {

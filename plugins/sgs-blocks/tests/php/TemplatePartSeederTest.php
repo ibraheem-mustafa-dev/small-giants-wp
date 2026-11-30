@@ -278,6 +278,10 @@ if ( class_exists( 'PHPUnit\Framework\TestCase' ) ) {
 		}
 
 		// Test 3 — transient already set → second call bails.
+		// Own process: ImageIntrinsicSizeTest (1d284e49e) declares get_transient() as a constant false at file scope, which loads
+		// before this file and would answer in place of this file's stand-in, so the lock set below would never be seen. Only this
+		// test needs it: the others log through error_log(), which a child process reports as an exception.
+		#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
 		public function test_transient_lock_blocks_concurrent_seeding(): void {
 			$this->seed_existing_template_parts( 'helping-doctors' );
 			$this->build_global_styles_post( 'mamas-munches' );

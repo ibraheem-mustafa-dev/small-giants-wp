@@ -179,7 +179,9 @@ final class MotionRingTest extends TestCase {
 	public function test_a_stylesheet_shadow_with_no_attribute_refuses_the_ring_on_product_card(): void {
 		// The card's boundary shadow comes from style.css (`.product-card`, WCAG 1.4.11) and no attribute names it, so the
 		// attrMap alone cannot see it; the element's `restingShadow` marker (migrate-motion-resting-shadows.py) does.
-		$this->assertSame( array(), Sgs_Motion_Ring_Guard::shadow_attributes( 'sgs/product-card', 'root' ), 'no attribute paints it' );
+		// Round 7 (959f5ccb6) gave the card cardShadowHover, mapped to css:box-shadow in its hover state; the resting shadow
+		// still has no attribute, so that hover attribute is the only one the attrMap names.
+		$this->assertSame( array( 'cardShadowHover' ), Sgs_Motion_Ring_Guard::shadow_attributes( 'sgs/product-card', 'root' ), 'only the hover shadow has an attribute; the resting one does not' );
 		$this->assertTrue( Sgs_Motion_Ring_Guard::refused( 'sgs/product-card', 'root', array() ) );
 		$out = $this->render( 'sgs/product-card', self::ring_motion( array( 'ringSpread' => 4, 'ringColour' => '#0A7EA8', 'translateY' => -4 ) ), '<div class="wp-block-sgs-product-card product-card"><p>Card</p></div>' );
 		$this->assertStringNotContainsString( '--sgs-mh-to-ring', $this->css() );

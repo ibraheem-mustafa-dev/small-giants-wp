@@ -20,11 +20,11 @@ if ( ! function_exists( 'sgs_icon_length_value' ) ) {
 	/**
 	 * A size an icon control stored, as one safe CSS length, or ''.
 	 *
-	 * Accepts only: a number (px), `<number>px|rem|em|%|vw|vh`, a theme spacing or font-size preset as
-	 * `var(--wp--preset--spacing--x)` / `var(--wp--preset--font-size--x)` (the icon size control stores the
-	 * font-size form), or the bare spacing preset slug the length control stores ('50'). Anything else, including
-	 * `calc()`, keywords, negatives and any declaration breakout, gives ''. Lengths are clamped to `$max_px` (rem and
-	 * em at 16px each, percentages, vw and vh at 100).
+	 * Accepts only: a number (px), `<number>px|rem|em|%|vw|vh`, a value that is exactly one safe `var()`, `calc()`,
+	 * `min()`, `max()` or `clamp()` call (sgs_resolved_css_value(); it prints as stored and is not clamped; this covers
+	 * the theme spacing and font-size presets the icon size control stores), or the bare spacing preset slug the length
+	 * control stores ('50'). Anything else, including keywords, negatives and any declaration breakout, gives ''. Plain
+	 * lengths are clamped to `$max_px` (rem and em at 16px each, percentages, vw and vh at 100).
 	 *
 	 * @param mixed $raw    Stored value.
 	 * @param int   $max_px Largest length allowed, in px.

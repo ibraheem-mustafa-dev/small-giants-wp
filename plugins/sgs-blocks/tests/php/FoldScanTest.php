@@ -18,6 +18,9 @@ use SGS\Blocks\Motion\Sgs_Fold_Scan;
 use SGS\Blocks\Motion\Sgs_Fold_Scan_Rest;
 use SGS\Blocks\Motion\Sgs_Motion_Fold;
 
+// Own process: other test files declare get_post_meta(), current_user_can() and friends at file scope, which load before any
+// test runs and would answer in place of the stand-ins in stubs/fold-scan-stubs.php.
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
 final class FoldScanTest extends TestCase {
 
 	protected function setUp(): void {

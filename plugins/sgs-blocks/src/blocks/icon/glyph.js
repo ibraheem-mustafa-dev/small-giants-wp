@@ -102,9 +102,16 @@ export default function CanvasGlyph( {
 
 	const raw = source.svg ?? loaded;
 	const paintGradient = iconColourGradient || logoGradient;
+	// An outline glyph takes the gradient as its stroke, a filled registry mark (a brand's `glyph.svg`) as its fill
+	// (render.php's 'fill-glyph' source).
 	const svg =
-		paintGradient && source.stroke && raw
-			? withSvgStrokeGradient( raw, paintGradient, `${ gradientId }` )
+		paintGradient && raw
+			? withSvgStrokeGradient(
+					raw,
+					paintGradient,
+					`${ gradientId }`,
+					source.stroke ? 'stroke' : 'fill'
+			  )
 			: raw;
 	return (
 		<span

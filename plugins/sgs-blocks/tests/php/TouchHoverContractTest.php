@@ -136,12 +136,16 @@ final class TouchHoverContractTest extends TestCase {
 			),
 			$pipes
 		);
-		$this->assertIsResource( $proc );
+		$this->assertIsResource( $proc, 'the child PHP process could not start (is the machine out of memory?)' );
 		stream_get_contents( $pipes[1] );
-		stream_get_contents( $pipes[2] );
-		proc_close( $proc );
-		$text = (string) file_get_contents( $log );
+		$stderr = (string) stream_get_contents( $pipes[2] );
+		$exit   = proc_close( $proc );
+		$text   = (string) file_get_contents( $log );
 		unlink( $log );
+		// A child that dies before the transform runs (out of memory, a missing file) leaves the log empty, which would
+		// otherwise read as "the fallback logged nothing".
+		$this->assertSame( 0, $exit, "the child PHP process failed:
+" . $stderr . $text );
 		return $text;
 	}
 }

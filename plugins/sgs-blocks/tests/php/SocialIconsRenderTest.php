@@ -161,7 +161,9 @@ final class SocialIconsRenderTest extends TestCase {
 		$this->assertStringContainsString( ':not(.sgs-icon--own-colour):not(.sgs-icon--mark) .sgs-icon__svg svg{stroke:url(#sgs-si-', $css );
 		$this->assertMatchesRegularExpression( '#<svg class="sgs-social-icons__defs" aria-hidden="true" focusable="false"><defs><linearGradient id="sgs-si-[0-9a-f]{8}-g"#', $html );
 		$this->assertSame( 1, preg_match_all( '#class="[^"]*sgs-icon--own-colour#', $html ), 'instagram has its own colour' );
-		$this->assertSame( 1, preg_match_all( '#class="[^"]*sgs-icon--mark#', $html ), 'the WhatsApp registry mark is filled' );
+		// The registry's WhatsApp and (since 700160a26, "filled brand glyphs for Facebook, LinkedIn, Instagram and YouTube")
+		// Instagram marks are filled glyphs; the phone icon is a stroke icon.
+		$this->assertSame( 2, preg_match_all( '#class="[^"]*sgs-icon--mark#', $html ), 'the WhatsApp and Instagram registry marks are filled' );
 		$this->assertStringContainsString( '--sgs-icon-bg-image:none', $html, "instagram's own background hides the group gradient" );
 	}
 
@@ -221,7 +223,7 @@ final class SocialIconsRenderTest extends TestCase {
 			$this->render(
 				array(
 					'childIconSize'   => array( 'desktop' => '18px;}body{color:red' ),
-					'gap'             => array( 'desktop' => 'calc(1px + 1px)' ),
+					'gap'             => array( 'desktop' => 'calc(1px + 1px);}body{x:y' ),
 					'childIconColour' => 'red;}body{x:y',
 				),
 				$this->standard_children()
@@ -230,6 +232,12 @@ final class SocialIconsRenderTest extends TestCase {
 		$this->assertStringNotContainsString( 'body{', $css );
 		$this->assertStringNotContainsString( '--sgs-si-size', $css );
 		$this->assertStringNotContainsString( 'gap:', $css );
+	}
+
+	/** A single calc() gap is a finished CSS value and prints as stored (24095ea4f, sgs_resolved_css_value()). */
+	public function test_a_single_calc_gap_prints_as_stored(): void {
+		$css = $this->row_css( $this->render( array( 'gap' => array( 'desktop' => 'calc(1px + 1px)' ) ), $this->standard_children() ) );
+		$this->assertStringContainsString( 'gap:calc(1px + 1px)', $css );
 	}
 
 	public function test_unticked_key_and_blank_key_render_nothing(): void {

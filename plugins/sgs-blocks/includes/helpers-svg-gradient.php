@@ -248,7 +248,9 @@ function sgs_svg_inject_defs( string $svg_markup, string $defs ): string {
  *
  * @param string $icon_source  One of IconPicker's 4 source keys: 'lucide',
  *                             'wp-icon' (both real SVG — stroke-gradient
- *                             path), 'dashicon', 'emoji' (both font/text
+ *                             path), 'fill-glyph' (a filled registry brand
+ *                             mark — the same SVG gradient on its fill),
+ *                             'dashicon', 'emoji' (both font/text
  *                             glyphs — text-gradient path). Any other value
  *                             fails soft (empty result), same posture as
  *                             `sgs_svg_stroke_gradient()` on an invalid input.
@@ -290,6 +292,19 @@ function sgs_icon_gradient_css( string $icon_source, string $gradient_css, strin
 		return array(
 			'defs'          => $stroke['defs'],
 			'css'           => $stroke['css'],
+			'fallback_rule' => '',
+		);
+	}
+
+	// A filled registry glyph (a brand mark drawn with fill="currentColor"): the gradient is its fill, not a stroke.
+	if ( 'fill-glyph' === $icon_source ) {
+		$fill = sgs_svg_stroke_gradient( $gradient_css, $unique_id, 'fill' );
+		if ( '' === $fill['css'] ) {
+			return $empty;
+		}
+		return array(
+			'defs'          => $fill['defs'],
+			'css'           => $fill['css'],
 			'fallback_rule' => '',
 		);
 	}

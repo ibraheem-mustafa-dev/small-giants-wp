@@ -284,12 +284,22 @@ final class ContainerWrapperTest extends TestCase {
 
 	/**
 	 * Background layers render for every KIND (D6: background/overlay are not gated on
-	 * container_kind), and a simple background paints as a real <img> (D719).
+	 * container_kind), and a photo paints as a real <img> inside the shared .sgs-bg-media
+	 * element (Spec 49; the background lives in `backgroundSource`, the old `backgroundImage`
+	 * attribute and its .sgs-container__image-bg element are gone since c6aac7ad3).
 	 */
 	public function test_background_layer_renders_for_every_kind(): void {
 		$bg_attrs = array(
-			'maxWidth'        => '1200px',
-			'backgroundImage' => array( 'url' => 'https://example.com/bg.jpg' ),
+			'maxWidth'         => '1200px',
+			'backgroundSource' => array(
+				'desktop' => array(
+					'kind'   => 'image',
+					'id'     => 0,
+					'url'    => 'https://example.com/bg.jpg',
+					'width'  => 1600,
+					'height' => 900,
+				),
+			),
 		);
 
 		$section_html = SGS_Container_Wrapper::render( $bg_attrs, null, '<p>x</p>', 'section' );
@@ -298,7 +308,9 @@ final class ContainerWrapperTest extends TestCase {
 
 		foreach ( array( 'section' => $section_html, 'layout' => $layout_html, 'content' => $content_html ) as $kind => $html ) {
 			$this->assertStringContainsString( 'sgs-container--has-bg-image', $html, "$kind kind emits the has-bg-image class" );
-			$this->assertStringContainsString( 'sgs-container__image-bg', $html, "$kind kind paints the background as an <img>" );
+			$this->assertStringContainsString( '<div class="sgs-bg-media" aria-hidden="true">', $html, "$kind kind prints the shared background element" );
+			$this->assertStringContainsString( 'class="sgs-media-el"', $html, "$kind kind paints the background as an <img>" );
+			$this->assertStringNotContainsString( 'sgs-container__image-bg', $html, "$kind kind prints no legacy background element" );
 			$this->assertStringNotContainsString( 'background-image:', $html, "$kind kind paints no CSS background-image" );
 		}
 

@@ -158,10 +158,10 @@
         " || .sgs-bcr-UID .sgs-breadcrumbs__separator": [
             "color:var(--wp--preset--color--text-muted,currentColor)"
         ],
-        " || .sgs-bcr-UID:has(:focus-visible)": [
+        " || .sgs-bcr-UID.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-bcr-UID:hover": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
         ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-bcr-UID:hover": [
+        " || .sgs-bcr-UID:focus-visible,.sgs-bcr-UID:has(:focus-visible)": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
         ]
     },
@@ -185,6 +185,12 @@
         " || .sgs-bcr-UID .sgs-breadcrumbs__separator": [
             "color:var(--wp--preset--color--text-muted,currentColor)"
         ],
+        " || .sgs-bcr-UID.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-bcr-UID:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-bcr-UID.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-bcr-UID:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-bcr-UID::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -198,16 +204,10 @@
             "pointer-events:none",
             "position:absolute"
         ],
-        " || .sgs-bcr-UID:has(:focus-visible)": [
+        " || .sgs-bcr-UID:focus-visible,.sgs-bcr-UID:has(:focus-visible)": [
             "border-color:transparent"
         ],
-        " || .sgs-bcr-UID:has(:focus-visible)::before": [
-            "background:linear-gradient(45deg,#0f0,#ff0)"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-bcr-UID:hover": [
-            "border-color:transparent"
-        ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-bcr-UID:hover::before": [
+        " || .sgs-bcr-UID:focus-visible::before,.sgs-bcr-UID:has(:focus-visible)::before": [
             "background:linear-gradient(45deg,#0f0,#ff0)"
         ]
     },

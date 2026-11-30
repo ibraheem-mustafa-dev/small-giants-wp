@@ -1,6 +1,9 @@
 {
     "a_baseline": [],
     "b_equal_sides": {
+        " || .sgs-pc-1": [
+            "--sgs-focus-edge:2px"
+        ],
         " || .sgs-pc-1.wp-block-sgs-product-card": [
             "border-color:var(--wp--preset--color--primary,currentColor)",
             "border-style:solid",
@@ -8,6 +11,9 @@
         ]
     },
     "c_unequal_dashed_raw": {
+        " || .sgs-pc-1": [
+            "--sgs-focus-edge:max(1px,4px)"
+        ],
         " || .sgs-pc-1.wp-block-sgs-product-card": [
             "border-color:#ff0000",
             "border-style:dashed",
@@ -21,6 +27,9 @@
         ]
     },
     "e_widths_no_colour": {
+        " || .sgs-pc-1": [
+            "--sgs-focus-edge:2px"
+        ],
         " || .sgs-pc-1.wp-block-sgs-product-card": [
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
@@ -32,6 +41,9 @@
         ]
     },
     "g_gradient": {
+        " || .sgs-pc-1": [
+            "--sgs-focus-edge:3px"
+        ],
         " || .sgs-pc-1.wp-block-sgs-product-card": [
             "background-clip:padding-box",
             "border-color:transparent",
@@ -54,15 +66,18 @@
         ]
     },
     "h_hover_flat": {
+        " || .sgs-pc-1": [
+            "--sgs-focus-edge:2px"
+        ],
         " || .sgs-pc-1.wp-block-sgs-product-card": [
             "border-color:var(--wp--preset--color--primary,currentColor)",
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
         ],
-        " || .sgs-pc-1.wp-block-sgs-product-card:has(:focus-visible)": [
+        " || .sgs-pc-1.wp-block-sgs-product-card.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-pc-1.wp-block-sgs-product-card:hover": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
         ],
-        " || :where(:root:not(.sgs-touch-input)) .sgs-pc-1.wp-block-sgs-product-card:hover": [
+        " || .sgs-pc-1.wp-block-sgs-product-card:focus-visible,.sgs-pc-1.wp-block-sgs-product-card:has(:focus-visible)": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
         ]
     },
