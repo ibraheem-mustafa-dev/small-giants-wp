@@ -72,5 +72,12 @@
 	{"file": "lib/site-build-catalogue.mjs", "find": "if ( ! r.rules ) {", "replace": "if ( false ) {", "why": "a flush that leaves no rule for the base passes"},
 	{"file": "lib/site-build-catalogue.mjs", "find": ".pathname.startsWith( `/${ base }/` )", "replace": ".pathname.startsWith( '/' )", "why": "a product address off the new base passes"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "if ( null !== r.http && 200 !== r.http ) {", "replace": "if ( false ) {", "why": "a product that answers 404 passes"},
-	{"file": "lib/site-build-catalogue.mjs", "find": "done.issues.push( `product base: ${ why }` )", "replace": "0", "why": "a failed proof is only a note, not an error"}
+	{"file": "lib/site-build-catalogue.mjs", "find": "done.issues.push( `product base: ${ why }` )", "replace": "0", "why": "a failed proof is only a note, not an error"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "if ( p.categories.length && ( ! cats.length || ( ours && catLack.length ) ) ) {", "replace": "if ( p.categories.length && ! cats.length ) {", "why": "a route-made product lacking one of the catalogue's categories is not completed"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "elseif ( $ours && $sgs_lack ) {", "replace": "elseif ( false ) {", "why": "the write never adds a category a route-made product lacks"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "elseif ( $ours && $sgs_lack ) {", "replace": "elseif ( $sgs_lack ) {", "why": "a product the route did not make gains the catalogue's categories"},
+	{"file": "lib/site-build-catalogue-facets.mjs", "find": "if ( ! metadata_exists( 'term', $t->term_id, 'order' ) ) { update_term_meta(", "replace": "if ( true ) { update_term_meta(", "why": "a category's place a person set is moved"},
+	{"file": "lib/site-build-catalogue-facets.mjs", "find": "update_term_meta( $t->term_id, 'order', (int) $place );", "replace": "$place;", "why": "a category takes no place in the draft's order"},
+	{"file": "lib/site-build-catalogue-facets.mjs", "find": "return null === s.order ? { name, action: 'complete'", "replace": "return false ? { name, action: 'complete'", "why": "a category term without its place is planned as existing"},
+	{"file": "lib/site-build-catalogue-facets.mjs", "find": "return ( catalogue.categories || [] ).filter( ( c ) => named.has( c ) );", "replace": "return [];", "why": "the step orders no category"}
 ]

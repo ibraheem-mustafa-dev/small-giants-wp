@@ -43,5 +43,7 @@
 	{"file": "lib/catalogue-read.mjs", "find": "variesBy: variesByOf( label, choice.key, pack ), priced,", "replace": "variesBy: null, priced,", "why": "attributes never carry their axis"},
 	{"file": "lib/catalogue-read.mjs", "find": "\tif ( attributes.length && ! attributes.some( ( a ) => a.variesBy ) ) {", "replace": "\tif ( false ) {", "why": "a product with no axis is not a gap row"},
 	{"file": "lib/catalogue-read.mjs", "find": "label || '' } ${ String(", "replace": "'' } ${ String(", "why": "the label is not read for the axis"},
-	{"file": "data/catalogue.schema.json", "find": "\"variesBy\": { \"enum\": [\"color\", \"size\", \"material\", \"pattern\", \"suggestedAge\", \"suggestedGender\", null],", "replace": "\"variesBy\": {", "why": "the schema accepts any variesBy value"}
+	{"file": "data/catalogue.schema.json", "find": "\"variesBy\": { \"enum\": [\"color\", \"size\", \"material\", \"pattern\", \"suggestedAge\", \"suggestedGender\", null],", "replace": "\"variesBy\": {", "why": "the schema accepts any variesBy value"},
+	{ "file": "lib/catalogue-read.mjs", "find": "for ( const c of [ ...catLabels.keys() ].filter( ( k ) => catValues.includes( k ) ) ) {", "replace": "for ( const c of catValues ) {", "why": "the categories take the order the records name them, not the draft's chip list" },
+	{ "file": "lib/catalogue-read.mjs", "find": "( out.categories ||= [] ).includes( name ) || out.categories.push( name );", "replace": "void name;", "why": "the catalogue lists no categories" }
 ]

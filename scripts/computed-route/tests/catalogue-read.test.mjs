@@ -37,6 +37,25 @@ test( 'categories come from the array field the shop page filters on, named by t
 	assert.equal( catalogue.gaps.filter( ( g ) => 'facet' === g.kind ).length, 0 );
 } );
 
+test( "the shop's categories are listed in the draft's own order, the order its label list gives the chips, not the order the records name them; MUST FAIL without catalogue.categories", () => {
+	// The label list names Gifts before Pantry; the records name Pantry first.
+	const { catalogue } = read( 'shared', SHARED_ROWS, ( to ) => {
+		const f = path.join( to, 'data.js' );
+		fs.writeFileSync( f, fs.readFileSync( f, 'utf8' ).replace( "[['all', 'All'], ['pantry', 'Pantry'], ['sweet', 'Sweet things'], ['gifts', 'Gifts']]", "[['all', 'All'], ['gifts', 'Gifts'], ['pantry', 'Pantry'], ['sweet', 'Sweet things']]" ) );
+	} );
+	assert.deepEqual( byId( catalogue, 'jar' ).categories, [ 'Pantry', 'Sweet things' ] );
+	assert.deepEqual( catalogue.categories, [ 'Gifts', 'Pantry', 'Sweet things' ], "the label list's order; its 'all' entry names no record's category" );
+	assert.deepEqual( catalogueProblems( catalogue ), [] );
+	// With no label list, the categories keep the order the records first name them.
+	const { catalogue: bare } = read( 'shared', SHARED_ROWS, ( to ) => {
+		const f = path.join( to, 'data.js' );
+		fs.writeFileSync( f, fs.readFileSync( f, 'utf8' ).replace( "[['all', 'All'], ['pantry', 'Pantry'], ['sweet', 'Sweet things'], ['gifts', 'Gifts']]", '[]' ) );
+	} );
+	assert.deepEqual( bare.categories, [ 'pantry', 'sweet', 'gifts' ] );
+	// A catalogue with no category field lists none.
+	assert.equal( read( 'single', SINGLE_ROWS ).catalogue.categories, undefined );
+} );
+
 test( 'a priced whole-number choice is a pack size; with a second choice every combination is a variation priced by the pack', () => {
 	const { catalogue } = read( 'shared', SHARED_ROWS );
 	const jar = byId( catalogue, 'jar' );

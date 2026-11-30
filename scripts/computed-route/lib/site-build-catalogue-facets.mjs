@@ -166,3 +166,52 @@ $sgs_assign_facets = function ( $id, $p, $ours ) use ( $facet_tax, &$done ) {
 };
 `;
 }
+
+// The shop's category filter keeps the draft's order (Spec 48 FR-48-92): catalogue.json `categories` lists the categories in the
+// order of the draft's chip list, and the shop's category filter sorts by WooCommerce's term `order` meta (the skeleton's
+// sortOrder menu_order-asc, data/skeleton-decisions.json `optionSetFilter.categoryFilter`). Each category a kept product names
+// gets its place in that list, only on a term that has no `order` of its own (a place a person set in the admin is never moved).
+// The categories in the draft's order that a product the run keeps names (a dropped product's category is not made).
+export function shopCategories( catalogue ) {
+	const named = new Set( ( catalogue.products || [] ).filter( ( p ) => ! ( catalogue.dropped || [] ).includes( p.draftId ) ).flatMap( ( p ) => p.categories || [] ) );
+	return ( catalogue.categories || [] ).filter( ( c ) => named.has( c ) );
+}
+
+// The categories plan: [{ name, action: 'create' | 'complete' | 'exists', say }]. `state.categories`: name -> { id, order }
+// (order null when the term has no `order` meta), as categoryStatePhp reads it; a read without it plans none.
+export function planCategories( catalogue, state ) {
+	if ( ! state.categories ) {
+		return [];
+	}
+	const have = Object.fromEntries( Object.entries( state.categories || {} ).map( ( [ k, v ] ) => [ decodeName( k ), v ] ) );
+	return shopCategories( catalogue ).map( ( name, place ) => {
+		const s = have[ name ];
+		if ( ! s?.id ) {
+			return { name, action: 'create', say: `create category "${ name }" at place ${ place } of the shop's order` };
+		}
+		return null === s.order ? { name, action: 'complete', say: `complete category "${ name }" (term ${ s.id }): its place ${ place } in the shop's order` } : { name, action: 'exists', say: `exists category "${ name }" (term ${ s.id }, order ${ s.order })` };
+	} );
+}
+
+// The read's PHP: `$categories` (per category name: its product_cat term id and its `order` meta, null when it has none).
+export function categoryStatePhp( catalogue ) {
+	return `$category_in = json_decode( base64_decode( '${ b64( shopCategories( catalogue ) ) }' ), true );
+$categories = array();
+foreach ( $category_in as $name ) {
+	$t = get_term_by( 'name', $name, 'product_cat' );
+	$categories[ $name ] = $t ? array( 'id' => (int) $t->term_id, 'order' => metadata_exists( 'term', $t->term_id, 'order' ) ? (string) get_term_meta( $t->term_id, 'order', true ) : null ) : array( 'id' => 0, 'order' => null );
+}
+`;
+}
+
+// The write's PHP, run after the products (whose categories make their terms): each category's term, made when no product
+// made it, takes its place in the draft's order where it has no `order` meta. Needs `$term`, `$done` and `$issues`.
+export function categoryApplyPhp( catalogue ) {
+	return `$category_in = json_decode( base64_decode( '${ b64( shopCategories( catalogue ) ) }' ), true );
+foreach ( $category_in as $place => $name ) {
+	$t = $term( $name, 'product_cat' );
+	if ( ! $t ) { $issues[] = 'category ' . $name . ' not created'; continue; }
+	if ( ! metadata_exists( 'term', $t->term_id, 'order' ) ) { update_term_meta( $t->term_id, 'order', (int) $place ); $done[] = 'category ' . $name . ' at place ' . $place; }
+}
+`;
+}

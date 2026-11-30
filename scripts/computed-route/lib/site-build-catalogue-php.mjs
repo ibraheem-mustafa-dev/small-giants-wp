@@ -9,7 +9,7 @@
 // (lib/site-build-catalogue-axes.mjs). A product left with no image gets the photo-to-come
 // image (the catalogue image keyed PHOTO_TO_COME) and `_sgs_photo_to_come`, which goes once it shows another image.
 import { SKU_PREFIX } from './catalogue-read.mjs';
-import { facetApplyPhp, facetStatePhp } from './site-build-catalogue-facets.mjs';
+import { categoryApplyPhp, categoryStatePhp, facetApplyPhp, facetStatePhp } from './site-build-catalogue-facets.mjs';
 
 // Each attribute's `variesBy` goes on its terms as `_sgs_variesby_value` when they have none; a held product (no
 // variesBy axis, the step's `hold`) is never published.
@@ -84,6 +84,7 @@ $imgs = json_decode( base64_decode( '${ b64( images ) }' ), true );
 if ( ! class_exists( 'WooCommerce' ) ) { echo wp_json_encode( array( 'woocommerce' => false ) ); return; }
 ${ HELPERS }
 ${ facetStatePhp( catalogue ) }
+${ categoryStatePhp( catalogue ) }
 $out = array();
 foreach ( $in as $p ) {
 	list( $id, $how ) = $sgs_find( $p );
@@ -138,7 +139,7 @@ foreach ( $imgs as $key => $img ) {
 $ptc = (int) ( $found['${ PHOTO_TO_COME }'] ?? 0 );
 $shows = $ptc && function_exists( 'sgs_product_card_has_real_image' ) ? sgs_product_card_has_real_image( (string) wp_get_attachment_url( $ptc ) ) : null;
 $permalinks = (array) get_option( 'woocommerce_permalinks', array() );
-echo wp_json_encode( array( 'woocommerce' => true, 'products' => $out, 'images' => $found, 'imagesNoFile' => (object) $nofile, 'facets' => (object) $facets, 'productBase' => trim( (string) ( $permalinks['product_base'] ?? '' ), '/' ), 'brandTaxonomy' => taxonomy_exists( 'product_brand' ), 'photoToComeShows' => $shows, 'plugins' => array_values( (array) get_option( 'active_plugins', array() ) ) ) );`;
+echo wp_json_encode( array( 'woocommerce' => true, 'products' => $out, 'images' => $found, 'imagesNoFile' => (object) $nofile, 'facets' => (object) $facets, 'categories' => (object) $categories, 'productBase' => trim( (string) ( $permalinks['product_base'] ?? '' ), '/' ), 'brandTaxonomy' => taxonomy_exists( 'product_brand' ), 'photoToComeShows' => $shows, 'plugins' => array_values( (array) get_option( 'active_plugins', array() ) ) ) );`;
 }
 
 // The write: `steps` is the plan's actions with each product's catalogue record; `uploads` maps an image key to
@@ -319,7 +320,15 @@ foreach ( $steps as $s ) {
 	if ( null !== $p['rrp'] && '' === (string) get_post_meta( $id, '_sgs_rrp', true ) ) { update_post_meta( $id, '_sgs_rrp', $p['rrp'] ); }
 	// The product's code (the product page binds meta._sgs_code), only where the product has none, on a product the route made.
 	if ( $ours && '' !== (string) ( $p['code'] ?? '' ) && '' === (string) get_post_meta( $id, '_sgs_code', true ) ) { update_post_meta( $id, '_sgs_code', sanitize_text_field( (string) $p['code'] ) ); }
-	if ( $p['categories'] && ! wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'ids', 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) ) ) { wp_set_object_terms( $id, $p['categories'], 'product_cat' ); }
+	// The catalogue's categories: a product with none takes them all; a product the route made also gains each it lacks (a
+	// category it has is never taken away), so a category the catalogue added later reaches it.
+	if ( $p['categories'] ) {
+		$sgs_cats = wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'names', 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) );
+		$sgs_cats = is_wp_error( $sgs_cats ) ? array() : array_map( fn( $n ) => wp_specialchars_decode( $n, ENT_QUOTES ), $sgs_cats );
+		$sgs_lack = array_values( array_diff( $p['categories'], $sgs_cats ) );
+		if ( ! $sgs_cats ) { wp_set_object_terms( $id, $p['categories'], 'product_cat' ); }
+		elseif ( $ours && $sgs_lack ) { wp_set_object_terms( $id, $sgs_lack, 'product_cat', true ); $done[] = $p['draftId'] . ': categories ' . implode( ', ', $sgs_lack ) . ' added'; }
+	}
 	if ( $p['brand'] && taxonomy_exists( 'product_brand' ) && ! wp_get_object_terms( $id, 'product_brand', array( 'fields' => 'ids' ) ) ) { wp_set_object_terms( $id, array( $p['brand'] ), 'product_brand' ); }
 	foreach ( $p['attributes'] as $a ) {
 		if ( $a['packSize'] && isset( $taxes[ $a['slug'] ] ) ) { update_post_meta( $id, '_sgs_pack_size_axis', $taxes[ $a['slug'] ] ); }
@@ -445,6 +454,7 @@ foreach ( $steps as $s ) {
 	}
 	$done[] = $p['draftId'] . ': product ' . $id;
 }
+${ categoryApplyPhp( catalogue ) }
 echo wp_json_encode( array( 'done' => $done, 'issues' => $issues ) );`;
 }
 

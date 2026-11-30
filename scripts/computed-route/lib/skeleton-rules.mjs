@@ -1068,8 +1068,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		}
 		const counted = chips.some( ( c ) => m.blockKids( c ).some( ( k ) => /^\d+$/.test( norm( m.words( k ) ) ) ) );
 		// The taxonomy filter sits inside WooCommerce's product-filters wrapper (overlayMode off: the chips are never an overlay), as the
-		// hand-built shop template holds it; the wrapper draws nothing of its own, the taxonomy block takes the chip row's paint.
-		const taxonomy = { name: group.name, attributes: { taxonomy: group.attributes.taxonomy, displayStyle: style, showCounts: counted }, innerBlocks: [ { name: style, attributes: {}, innerBlocks: [] } ] };
+		// hand-built shop template holds it; the wrapper draws nothing of its own, the taxonomy block takes the chip row's paint. The
+		// rule's taxonomy attributes keep the draft's chip order (the categories' own order, which the catalogue step writes).
+		const taxonomy = { name: group.name, attributes: { taxonomy: group.attributes.taxonomy, displayStyle: style, showCounts: counted, ...structuredClone( C.taxonomyAttributes || {} ) }, innerBlocks: [ { name: style, attributes: {}, innerBlocks: [] } ] };
 		return { name: C.wrapper.name, attributes: { ...( C.wrapper.attributes || {} ) }, innerBlocks: [ taxonomy ], reason: C.reason };
 	};
 

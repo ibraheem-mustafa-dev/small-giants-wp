@@ -212,7 +212,18 @@ function wp_get_object_terms( $id, $tax, $a = array() ) {
 	return 'names' === ( $a['fields'] ?? 'ids' ) ? array_map( fn( $t ) => $W['terms'][ $t ]['name'], $ids ) : array_map( 'intval', $ids );
 }
 function wc_get_product_terms( $id, $tax, $a = array() ) { return wp_get_object_terms( $id, $tax, $a ); }
-function wp_set_object_terms( $id, $terms, $tax ) { global $W; $W['objterms'][ $id ][ $tax ] = array_map( 'intval', (array) $terms ); }
+// A term given by name or slug is found, or made, as WordPress does; with $append the product keeps the terms it has.
+function wp_set_object_terms( $id, $terms, $tax, $append = false ) {
+	global $W;
+	$ids = array_map( function ( $t ) use ( $tax ) {
+		if ( is_int( $t ) || ctype_digit( (string) $t ) ) { return (int) $t; }
+		$found = get_term_by( 'name', $t, $tax ) ?: get_term_by( 'slug', $t, $tax );
+		return $found ? (int) $found->term_id : (int) wp_insert_term( $t, $tax )['term_id'];
+	}, (array) $terms );
+	$W['objterms'][ $id ][ $tax ] = $append ? array_values( array_unique( array_merge( $W['objterms'][ $id ][ $tax ] ?? array(), $ids ) ) ) : $ids;
+}
+function metadata_exists( $type, $id, $k ) { global $W; return 'term' === $type && isset( $W['terms'][ $id ]['meta'][ $k ] ); }
+function wp_specialchars_decode( $s, $q = ENT_NOQUOTES ) { return html_entity_decode( (string) $s, $q ); }
 class SgsStubDb {
 	public $prefix = 'wp_';
 	public $postmeta = 'wp_postmeta';

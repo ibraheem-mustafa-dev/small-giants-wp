@@ -43,7 +43,7 @@ import { catalogueFile, loadCatalogue, productAddress } from './catalogue-read.m
 import { catalogueProblems } from './intake-catalogue-run.mjs';
 import { PHOTO_TO_COME, catalogueApplyPhp, catalogueStatePhp, productBaseFlushPhp } from './site-build-catalogue-php.mjs';
 import { stockFileName, stockKey } from './media-stock.mjs';
-import { attributeFacets, facetLack, facetSay, planFacets, tallyFacets } from './site-build-catalogue-facets.mjs';
+import { attributeFacets, decodeName, facetLack, facetSay, planCategories, planFacets, tallyFacets } from './site-build-catalogue-facets.mjs';
 import { axisActs, axisChanges, axisLacks, axisNotes, routeMade } from './site-build-catalogue-axes.mjs';
 import { runToggle } from './site-build-catalogue-toggle.mjs';
 
@@ -104,8 +104,11 @@ function missing( p, s, state, catalogue ) {
 	if ( p.gallery.length && ! s.gallery ) {
 		out.push( `gallery of ${ p.gallery.length }` );
 	}
-	if ( p.categories.length && ! s.categories.filter( ( c ) => 'Uncategorized' !== c ).length ) {
-		out.push( `categories ${ p.categories.join( ', ' ) }` );
+	// A product with no category takes the catalogue's; a product the route made also gains each it lacks (never losing one).
+	const cats = s.categories.filter( ( c ) => 'Uncategorized' !== c ).map( decodeName );
+	const catLack = p.categories.filter( ( c ) => ! cats.includes( c ) );
+	if ( p.categories.length && ( ! cats.length || ( ours && catLack.length ) ) ) {
+		out.push( `categories ${ ( cats.length ? catLack : p.categories ).join( ', ' ) }` );
 	}
 	if ( p.brand && state.brandTaxonomy && ! s.brand.length ) {
 		out.push( `brand ${ p.brand }` );
@@ -141,13 +144,14 @@ function missing( p, s, state, catalogue ) {
 	return out;
 }
 
-// The plan: { actions: [{ draftId, action, say, product, image, gallery }], facets: [{ slug, action, say }], notes,
-// problems, productBase: { from, to } | null }.
+// The plan: { actions: [{ draftId, action, say, product, image, gallery }], facets: [{ slug, action, say }], categories:
+// [{ name, action, say }] (each category's place in the shop's order, lib/site-build-catalogue-facets.mjs::planCategories),
+// notes, problems, productBase: { from, to } | null }.
 export function planCatalogue( catalogue, state ) {
 	const notes = [];
 	const problems = [];
 	if ( ! state.woocommerce ) {
-		return { actions: [], facets: [], notes, problems: [ 'the site has no active WooCommerce' ], productBase: null };
+		return { actions: [], facets: [], categories: [], notes, problems: [ 'the site has no active WooCommerce' ], productBase: null };
 	}
 	const want = catalogue.productBase || 'product';
 	const productBase = ( state.productBase || 'product' ) !== want ? { from: state.productBase || 'product', to: want } : null;
@@ -212,7 +216,7 @@ export function planCatalogue( catalogue, state ) {
 	if ( catalogue.products.some( ( p ) => p.brand ) && ! state.brandTaxonomy ) {
 		notes.push( 'the site has no product_brand taxonomy (WooCommerce Brands), so brands are not written' );
 	}
-	return { actions, facets: facets.actions, notes, problems, productBase };
+	return { actions, facets: facets.actions, categories: planCategories( catalogue, state ), notes, problems, productBase };
 }
 
 export const tallyCatalogue = ( plan ) => Object.fromEntries( [ 'create', 'complete', 'exists', 'left' ].map( ( k ) => [ k, plan.actions.filter( ( a ) => a.action === k ).length ] ) );
@@ -292,6 +296,7 @@ export function runCatalogue( { repo, client, site, runPhp, apply, log = console
 	log( 'catalogue:' );
 	plan.productBase && log( `  product base /${ plan.productBase.from } -> /${ plan.productBase.to }` );
 	plan.facets.forEach( ( a ) => log( `  ${ a.say }` ) );
+	plan.categories.filter( ( a ) => 'exists' !== a.action ).forEach( ( a ) => log( `  ${ a.say }` ) );
 	plan.actions.forEach( ( a ) => log( `  ${ a.say }` ) );
 	const t = tallyCatalogue( plan );
 	const ft = tallyFacets( plan.facets );
@@ -310,14 +315,14 @@ export function runCatalogue( { repo, client, site, runPhp, apply, log = console
 	done.issues.forEach( ( d ) => error( `  issue: ${ d }` ) );
 	const after = readCatalogueState( runPhp, catalogue, images );
 	const again = planCatalogue( catalogue, after );
-	const left = [ ...again.facets, ...again.actions ].filter( ( a ) => 'create' === a.action || 'complete' === a.action );
+	const left = [ ...again.facets, ...again.categories, ...again.actions ].filter( ( a ) => 'create' === a.action || 'complete' === a.action );
 	const recorded = recordSite( repo, client, site, after, catalogue );
 	const toggleFailed = runToggle( { catalogue, runPhp, apply, log, error } );
 	log( `catalogue.json: ${ recorded } product id(s) recorded for ${ site }` );
 	const placeholders = after.products.filter( ( s ) => s.id && ! s.fixture && s.photoToCome ).map( ( s ) => s.draftId );
 	placeholders.length && log( `${ placeholders.length } product(s) carry the photo-to-come image (a real photo replaces it): ${ placeholders.join( ', ' ) }` );
 	if ( done.issues.length || left.length || again.productBase ) {
-		error( `FAILED: a fresh read still plans ${ left.length } product or filter step(s)${ again.productBase ? ' and the product base' : '' }: ${ left.map( ( a ) => a.say ).join( '; ' ) }` );
+		error( `FAILED: a fresh read still plans ${ left.length } product, filter or category step(s)${ again.productBase ? ' and the product base' : '' }: ${ left.map( ( a ) => a.say ).join( '; ' ) }` );
 		return 1;
 	}
 	if ( toggleFailed ) {

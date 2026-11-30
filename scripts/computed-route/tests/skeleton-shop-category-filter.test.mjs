@@ -111,7 +111,9 @@ test( 'shop category chips: chips narrowing the shop listing by the catalogue ca
 	const g = picked( r );
 	assert.deepEqual( [ g.block, g.rule, g.handover ], [ 'woocommerce/product-filters', 'optionSetFilter', undefined ] );
 	const n = node( r, 'woocommerce/product-filter-taxonomy' );
-	assert.deepEqual( n.attributes, { taxonomy: 'product_cat', displayStyle: 'woocommerce/product-filter-chips', showCounts: true } );
+	// The chips keep the draft's order: the categories' own order (the term order the catalogue step writes from the draft's list),
+	// not WooCommerce's default by product count.
+	assert.deepEqual( n.attributes, { taxonomy: 'product_cat', displayStyle: 'woocommerce/product-filter-chips', showCounts: true, sortOrder: 'menu_order-asc' } );
 	assert.deepEqual( n.innerBlocks.map( ( x ) => x.name ), [ 'woocommerce/product-filter-chips' ] );
 	assert.equal( n.draftRef.tpl, g.key, 'its paint is read at the chip row' );
 	// RF7: the taxonomy filter sits in WooCommerce's product-filters wrapper (overlay off), which reads nothing from the draft.

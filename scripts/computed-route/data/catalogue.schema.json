@@ -27,6 +27,7 @@
       ]
     },
     "facets": { "type": "array", "items": { "$ref": "#/$defs/facet" }, "description": "The filters the draft's shop offers on product fields other than the price, brand and categories, each a global WooCommerce attribute (pa_<slug>) the site build creates with its terms and assigns to each product as a filter-only attribute (lib/catalogue-facets.mjs)." },
+    "categories": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The shop's product categories (each product's `categories` names), in the draft's own order: the order of the label list the shop's category chips are drawn from, else the order the records first name them. The site build gives each category term without a WooCommerce `order` meta its place in this list, and the shop's category filter sorts by it (menu_order-asc)." },
     "products": { "type": "array", "items": { "$ref": "#/$defs/product" } },
     "gaps": { "type": "array", "items": { "$ref": "#/$defs/gap" } },
     "dropped": { "type": "array", "items": { "type": "string" }, "description": "Draft ids Bean dropped in the intake review (a catalogue row marked drop): the site build makes nothing for them and links to them keep the product-data handover." },

@@ -10,6 +10,7 @@ import { PHOTO_TO_COME, catalogueImages, planCatalogue, recordSite, runCatalogue
 import { catalogueApplyPhp, catalogueStatePhp, productBaseFlushPhp } from '../lib/site-build-catalogue-php.mjs';
 import { linkContext, resolveDraftLink, linkWrite } from '../lib/draft-link.mjs';
 import { repoWith } from './fixtures/catalogue/repo.mjs';
+import { run as phpRun, seed, setup as phpSetup, shop } from './fixtures/catalogue/php-shop.mjs';
 
 const ROWS = [ { route: 'Shop.dc.html', slug: 'shop', postType: 'shop', collection: 'live' }, { route: 'Item.dc.html', slug: 'product', postType: 'product', collection: 'live', template: 'single-product' } ];
 const setup = () => {
@@ -363,4 +364,41 @@ test( 'product base: a site that cannot call itself passes on the stored rules a
 	const same = baseRun( { repo, catalogue, want: 'product', flush: { ...BASE_OK, rules: 0 } } );
 	assert.deepEqual( same.calls, [ 'read', 'write', 'read' ] );
 	assert.equal( same.code, 0 );
+} );
+
+// The shop's category chips keep the draft's set and order (Spec 48 FR-48-92): a route-made product gains a category the catalogue
+// names that it lacks, and each category takes its place in the draft's order as WooCommerce's term `order` meta, which the shop's
+// category filter sorts by (menu_order-asc). Run in the stand-in WooCommerce (tests/fixtures/catalogue/php-shop.mjs, `php` on PATH).
+test( 'MUST FAIL: categories: a route-made product gains the category it lacks and an adopted one keeps its own; each category takes its place in the draft\'s order where its term has none', () => {
+	const { catalogue } = setup();
+	assert.deepEqual( catalogue.categories, [ 'Pantry', 'Sweet things', 'Gifts' ] );
+	const [ jar, box ] = catalogue.products;
+	// The plan: the route's jar holds Pantry only; the adopted box (another SKU) holds a category of its own.
+	const plan = planCatalogue( catalogue, site( [ found( jar, { categories: [ 'Pantry' ] } ), found( box, { sku: 'OTHER', categories: [ 'Teas' ] } ) ], { categories: { Pantry: { id: 30, order: null }, 'Sweet things': { id: 31, order: '4' } } } ) );
+	assert.match( plan.actions.find( ( a ) => 'jar' === a.draftId ).say, /lacks categories Sweet things$/ );
+	assert.equal( plan.actions.find( ( a ) => 'box' === a.draftId ).action, 'exists', 'a product the route did not make keeps its categories' );
+	assert.deepEqual( plan.categories.map( ( a ) => [ a.name, a.action ] ), [ [ 'Pantry', 'complete' ], [ 'Sweet things', 'exists' ], [ 'Gifts', 'create' ] ] );
+	assert.match( plan.categories[ 0 ].say, /its place 0 in the shop's order/ );
+	// The write, in the stand-in shop: the route's jar holds Pantry; Sweet things exists with a place a person set.
+	const { repo, catalogue: one } = phpSetup();
+	const st = seed();
+	st.terms[ 30 ] = { tax: 'product_cat', name: 'Pantry', slug: 'pantry', meta: {} };
+	st.terms[ 31 ] = { tax: 'product_cat', name: 'Sweet things', slug: 'sweet-things', meta: { order: 7 } };
+	st.objterms[ 50 ].product_cat = [ 30 ];
+	const s = shop( st );
+	assert.equal( one.categories.length, 3 );
+	assert.equal( phpRun( repo, s.runPhp, true ).code, 0 );
+	const after = s.state();
+	assert.deepEqual( after.objterms[ 50 ].product_cat, [ 30, 31 ], 'the jar keeps Pantry and gains Sweet things' );
+	const byName = Object.fromEntries( Object.values( after.terms ).filter( ( t ) => 'product_cat' === t.tax ).map( ( t ) => [ t.name, t.meta.order ] ) );
+	// Gifts is named by no product of this one-product catalogue, so it is not made.
+	assert.deepEqual( byName, { Pantry: 0, 'Sweet things': 7 }, 'each term without a place takes the draft\'s; a set place is kept' );
+	assert.ok( ! phpRun( repo, s.runPhp, false ).out.some( ( l ) => /categor/.test( l ) && ! /^note/.test( l ) ), 'a fresh read plans no category step' );
+	// Negative control: a product the route did not make keeps its own categories in the write too.
+	const st2 = seed( { sku: 'OTHER' } );
+	st2.terms[ 30 ] = { tax: 'product_cat', name: 'Pantry', slug: 'pantry', meta: {} };
+	st2.objterms[ 50 ].product_cat = [ 30 ];
+	const s2 = shop( st2 );
+	phpRun( repo, s2.runPhp, true );
+	assert.deepEqual( s2.state().objterms[ 50 ].product_cat, [ 30 ] );
 } );
