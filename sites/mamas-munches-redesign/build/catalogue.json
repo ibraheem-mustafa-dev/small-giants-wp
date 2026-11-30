@@ -647,6 +647,14 @@
       "detail": "no choice (\"amount\") is one of Google's variesBy axes (color, size, material, pattern, suggestedAge, suggestedGender), and SGS's product preflight publishes a variable product only when one of its variation terms maps to one (no_variesby); the product is made and kept a draft"
     }
   ],
+  "categories": [
+    "Zookies",
+    "Gifts",
+    "Subscribe",
+    "Taster",
+    "Bundles",
+    "Vegan"
+  ],
   "sites": {
     "local-mamas": {
       "builtAt": "2026-10-27T19:34:57.907Z",

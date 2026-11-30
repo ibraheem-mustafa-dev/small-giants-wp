@@ -26,6 +26,14 @@ $sgs_cat_id = function ( $name ) {
 	$f = term_exists( (string) $name, 'product_cat' );
 	return $f ? (int) ( is_array( $f ) ? $f['term_id'] : $f ) : 0;
 };
+// A product's category names, the site's default category left out unless the catalogue record names it (a default renamed to one
+// of the draft's categories is the product's own).
+$sgs_cat_names = function ( $id, $names ) use ( &$sgs_cat_id ) {
+	$default = (int) get_option( 'default_product_cat' );
+	$named = in_array( $default, array_map( $sgs_cat_id, (array) $names ), true );
+	$got = wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'names', 'exclude' => $named ? array() : array( $default ) ) );
+	return is_wp_error( $got ) ? array() : $got;
+};
 $sgs_cat_lack = function ( $id, $names ) use ( $sgs_cat_id ) {
 	$have = wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'ids' ) );
 	$have = is_wp_error( $have ) ? array() : array_map( 'intval', $have );
@@ -128,8 +136,8 @@ foreach ( $in as $p ) {
 				$rows[] = array( 'id' => (int) $vid, 'sku' => (string) $va->get_sku(), 'status' => (string) get_post_status( $vid ), 'options' => (object) $opts, 'ordered' => $sgs_ordered( $vid ) );
 			}
 		}
-		// The default category (default_product_cat, whatever it is named) is no category of the product's own.
-		$cats = wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'names', 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) );
+		// The default category (default_product_cat, whatever it is named) is no category of the product's own unless the catalogue names it.
+		$cats = $sgs_cat_names( $id, $p['categories'] ?? array() );
 		$brand = taxonomy_exists( 'product_brand' ) ? wp_get_object_terms( $id, 'product_brand', array( 'fields' => 'names' ) ) : array();
 		$row += array( 'fixture' => $sgs_is_fixture( $id ), 'type' => $wc ? $wc->get_type() : get_post_type( $id ), 'status' => get_post_status( $id ), 'sku' => (string) get_post_meta( $id, '_sku', true ),
 			'price' => $wc ? (string) $wc->get_regular_price() : '', 'image' => $sgs_file_exists( get_post_thumbnail_id( $id ) ) ? (int) get_post_thumbnail_id( $id ) : 0, 'imageNoFile' => get_post_thumbnail_id( $id ) && ! $sgs_file_exists( get_post_thumbnail_id( $id ) ) ? (int) get_post_thumbnail_id( $id ) : 0, 'gallery' => $wc ? count( array_filter( $wc->get_gallery_image_ids(), $sgs_file_exists ) ) : 0,
@@ -337,7 +345,7 @@ foreach ( $steps as $s ) {
 	// The catalogue's categories: a product with none takes them all; a product the route made also gains each it lacks (a
 	// category it has is never taken away), so a category the catalogue added later reaches it.
 	if ( $p['categories'] ) {
-		$sgs_cats = wp_get_object_terms( $id, 'product_cat', array( 'fields' => 'names', 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) );
+		$sgs_cats = $sgs_cat_names( $id, $p['categories'] );
 		$sgs_lack = $sgs_cat_lack( $id, $p['categories'] );
 		if ( ! $sgs_cats ) { wp_set_object_terms( $id, $p['categories'], 'product_cat' ); }
 		elseif ( $ours && $sgs_lack ) { wp_set_object_terms( $id, $sgs_lack, 'product_cat', true ); $done[] = $p['draftId'] . ': categories ' . implode( ', ', $sgs_lack ) . ' added'; }

@@ -212,13 +212,13 @@ function wp_get_object_terms( $id, $tax, $a = array() ) {
 	return 'names' === ( $a['fields'] ?? 'ids' ) ? array_map( fn( $t ) => $W['terms'][ $t ]['name'], $ids ) : array_map( 'intval', $ids );
 }
 function wc_get_product_terms( $id, $tax, $a = array() ) { return wp_get_object_terms( $id, $tax, $a ); }
-// term_exists as WordPress answers it: an int is a term id; a string matches a slug (sanitize_title) first, then a name, both as
-// MySQL's case-insensitive collation compares them. Returns [ 'term_id' => id ] or null.
+// term_exists as WordPress answers it: an int is a term id; a string, trimmed, matches a slug (sanitize_title) first, then a name
+// as MySQL's case-insensitive collation compares it (inner spaces are not folded). Returns [ 'term_id' => id ] or null.
 function sgs_slug( $s ) { return trim( strtolower( preg_replace( '/[^A-Za-z0-9]+/', '-', trim( (string) $s ) ) ), '-' ); }
 function term_exists( $t, $tax = '' ) {
 	global $W;
 	if ( is_int( $t ) ) { return isset( $W['terms'][ $t ] ) ? array( 'term_id' => $t ) : null; }
-	$name = preg_replace( '/\s+/', ' ', trim( (string) $t ) );
+	$name = trim( (string) $t );
 	foreach ( array( 'slug', 'name' ) as $field ) {
 		foreach ( $W['terms'] as $id => $x ) {
 			if ( $x['tax'] === $tax && ( 'slug' === $field ? $x['slug'] === sgs_slug( $name ) : 0 === strcasecmp( $x['name'], $name ) ) ) { return array( 'term_id' => (int) $id ); }

@@ -181,7 +181,8 @@ export function shopCategories( catalogue ) {
 // name -> { id, order } (order null when the term has no `order` meta), as categoryStatePhp reads it; a read without it plans none.
 //   - every category has an order and no two share one: a deliberate order (a person's drag in Products > Categories, or the draft's
 //     placed by an earlier run), kept; noted when it differs from the draft's;
-//   - some order is unique and not 0 while others are missing or shared: partly set by a person, left as it is and noted;
+//   - some order is unique, not 0 and not the category's own draft place (an order equal to its place is the route's, written by an
+//     earlier run) while others are missing or shared: partly set by a person, left as it is and noted;
 //   - otherwise (missing, or tied, as the 0 WooCommerce gives every category made in wp-admin): each category takes its place in
 //     the draft's order. `place` is null on a term that is only made.
 export function planCategories( catalogue, state ) {
@@ -203,7 +204,7 @@ export function planCategories( catalogue, state ) {
 		const follows = orders.every( ( o, i ) => 0 === i || o > orders[ i - 1 ] );
 		return { actions: rows.map( exists ), notes: follows ? [] : [ `the shop's category order on the site (${ site() }) differs from the draft's (${ names.join( ', ' ) }); it is a deliberate order, so it is left: change it in Products > Categories` ] };
 	}
-	if ( orders.some( ( o ) => null !== o && 0 !== o && ! shared( o ) ) ) {
+	if ( rows.some( ( r ) => null !== r.order && 0 !== r.order && ! shared( r.order ) && r.order !== r.place ) ) {
 		return { actions: rows.map( ( r ) => ( r.id ? exists( r ) : made( r, null ) ) ), notes: [ `the shop's category order on the site is partly set by a person (${ site() }), so the draft's order (${ names.join( ', ' ) }) is not written: set it in Products > Categories` ] };
 	}
 	return { actions: rows.map( ( r ) => ( ! r.id ? made( r, r.place ) : r.order === r.place ? exists( r ) : { name: r.name, action: 'complete', place: r.place, say: `complete category "${ r.name }" (term ${ r.id }, order ${ r.order ?? 'none' }): its place ${ r.place } in the shop's order` } ) ), notes: [] };

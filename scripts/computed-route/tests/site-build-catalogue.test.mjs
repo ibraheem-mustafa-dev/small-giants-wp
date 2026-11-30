@@ -480,3 +480,24 @@ test( 'MUST FAIL: review 6: the default category is left out by its id whatever 
 	const line = phpRun( repo, s.runPhp, false ).out.find( ( l ) => /^ {2}complete jar:/.test( l ) ) || '';
 	assert.match( line, /categories Pantry, Sweet things/ );
 } );
+
+// Second review of fix/shop, 2026-11-30.
+test( 'MUST FAIL: review 2.1: an order the route wrote (each category at its draft place) is its own, so a category added later takes its place', () => {
+	const { catalogue } = setup();
+	const plan = planCatalogue( catalogue, site( [], { categories: { Pantry: { id: 30, order: '0' }, 'Sweet things': { id: 31, order: '1' }, Gifts: { id: 32, order: null } } } ) );
+	assert.deepEqual( plan.categories.map( ( a ) => [ a.name, a.action, a.place ] ), [ [ 'Pantry', 'exists', null ], [ 'Sweet things', 'exists', null ], [ 'Gifts', 'complete', 2 ] ] );
+	assert.ok( ! plan.notes.some( ( n ) => /partly set by a person/.test( n ) ), plan.notes.join( '; ' ) );
+} );
+
+test( 'MUST FAIL: review 2.4: a catalogue category that is the site\'s default category (renamed) is the product\'s own, so a second run plans nothing', () => {
+	const { repo } = phpSetup();
+	withCats( repo, ( c ) => {
+		c.products[ 0 ].categories = [ 'Snacks' ];
+		c.categories = [ 'Snacks' ];
+	} );
+	const s = catSite( { jarTerms: [ 16 ], terms: { 16: { tax: 'product_cat', name: 'Snacks', slug: 'snacks', meta: { order: 0 } } }, options: { default_product_cat: 16 } } );
+	const dry = phpRun( repo, s.runPhp, false ).out;
+	assert.ok( ! dry.some( ( l ) => /categor/.test( l ) && ! /^note/.test( l ) ), dry.join( '\n' ) );
+	assert.equal( phpRun( repo, s.runPhp, true ).code, 0 );
+	assert.deepEqual( s.state().objterms[ 50 ].product_cat, [ 16 ] );
+} );
