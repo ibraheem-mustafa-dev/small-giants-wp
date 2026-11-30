@@ -96,7 +96,9 @@ export function motionSettled( { unmapped, writes, nodes, flat, refOf, mdb, db, 
 		// A part's rows, and the root's resting transform (the hover state's rest pose is the root's own).
 		const n = ( row.slot || 'transform' === row.property ) && PROPS.includes( row.property ) && ! row.state ? nodes.find( ( x ) => refOf( flat[ x.index ] ) === row.node ) : null;
 		const t = n?.targets.find( ( x ) => x.slot === ( row.slot ?? '' ) );
-		const doc = t ? writes.find( ( w ) => w.node === row.node && 'motion' === w.how && 'sgsMotion' === w.attr )?.after : null;
+		// The document the node holds now: a later writer (a reveal mark's entrance, the rest turn) may have replaced the motion pass's own.
+		const wrote = t ? writes.find( ( w ) => w.node === row.node && 'motion' === w.how && 'sgsMotion' === w.attr ) : null;
+		const doc = wrote ? flat[ n.index ]?.attributes?.sgsMotion ?? wrote.after : null;
 		if ( ! doc ) {
 			kept.push( row );
 			continue;
