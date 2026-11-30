@@ -192,7 +192,28 @@ export function plainLabel( text, c ) {
 // A nav link's own words: { label, badge }. A child marked aria-hidden (an arrow or icon drawn beside the words) is never
 // read; a child drawn as a box of its own (an inline style painting a background or border: a chip such as "10% off") is the
 // item's badge; any other child (a <span> or <strong> holding words) is part of the label.
-const CHIP = /(^|;)(background(-color)?|border(-width)?):(?!none|transparent|0(;|$))/;
+// `style()` gives the declarations without white space, lower-cased (`border:2pxsolid#000`). A background paints unless it is
+// none, see-through or a reset keyword; a border paints unless its style is none or hidden or every width it gives is zero
+// (a shorthand giving no width draws the initial medium width; `border-width` paints with a width above zero or a keyword).
+const RESET = /^(initial|inherit|unset|revert|revert-layer)$/;
+const CLEAR = /^(none|transparent|rgba?\([^)]*,0(\.0*)?\)|hsla?\([^)]*,0(\.0*)?\)|#0000|#00000000)$/;
+const paintsBackground = ( v ) => '' !== v && ! RESET.test( v ) && ! CLEAR.test( v );
+function paintsBorder( prop, v ) {
+	if ( '' === v || RESET.test( v ) || /none|hidden/.test( v ) ) {
+		return false;
+	}
+	const widths = ( v.match( /\d*\.?\d+(px|em|rem)/g ) || [] ).map( parseFloat );
+	if ( widths.length ) {
+		return widths.some( ( w ) => w > 0 );
+	}
+	return 'border' === prop || /thin|medium|thick/.test( v );
+}
+const paintsBox = ( css ) => css.split( ';' ).some( ( decl ) => {
+	const i = decl.indexOf( ':' );
+	const prop = decl.slice( 0, i );
+	const v = decl.slice( i + 1 ).replace( /!important$/, '' );
+	return i > 0 && ( /^background(-color)?$/.test( prop ) ? paintsBackground( v ) : /^border(-width)?$/.test( prop ) ? paintsBorder( prop, v ) : false );
+} );
 export function anchorWords( text, a ) {
 	const words = [];
 	const chips = [];
@@ -205,7 +226,7 @@ export function anchorWords( text, a ) {
 			continue;
 		}
 		const inner = innerText( text, k );
-		CHIP.test( style( k ) ) ? chips.push( inner ) : put( ` ${ inner } ` );
+		paintsBox( style( k ) ) ? chips.push( inner ) : put( ` ${ inner } ` );
 	}
 	put( text.slice( at, a.close ?? a.end ) );
 	const label = decodeEntities( words.join( '' ).replace( /<[^>]*>/g, ' ' ).replace( /\{\{[\s\S]*?\}\}/g, ' ' ) ).replace( /\s+/g, ' ' ).trim();

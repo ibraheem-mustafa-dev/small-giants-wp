@@ -71,7 +71,21 @@ test( 'MUST FAIL: a draft link to a fragment, a query, a second link to a held r
 test( 'MUST FAIL: a draft item reaching a row the page map left out of that menu is not added behind the page map\'s back', () => {
 	const rows = ROWS();
 	rows[ 1 ].menus = [ at( 'header', 1 ) ];
-	assert.deepEqual( wanted( rows ).menus.footer.map( ( i ) => i.label ), [ 'FAQs', 'Build your box', 'Delivery', 'Instagram', 'Allergens' ], 'the shop row has no footer entry, so its footer link is not added' );
+	const w = wanted( rows );
+	assert.deepEqual( w.menus.footer.map( ( i ) => i.label ), [ 'FAQs', 'Build your box', 'Delivery', 'Instagram', 'Allergens' ], 'the shop row has no footer entry, so its footer link is not added' );
+	assert.ok( w.notes.some( ( n ) => /footer menu's draft item "Gift ideas" \(position 5\) adds no item: the page map gives shop:shop no entry in this menu/.test( n ) ), 'the left-out link is noted with the reason' );
+} );
+
+test( 'MUST FAIL: a menu whose draft items are all addresses no row holds is still built', () => {
+	const menuItems = [ ...MENUS, { menu: 'social', region: 'footer', file: 'SiteFooter.dc.html', items: [
+		item( 'Instagram', 'https://www.instagram.com/example/', 1 ),
+		item( 'Facebook', 'https://www.facebook.com/example/', 2 ) ] } ];
+	assert.deepEqual( show( wanted( ROWS(), menuItems ).menus.social || [] ), [
+		[ 1, 'link', 'Instagram', 'Instagram', 'https://www.instagram.com/example/', null ],
+		[ 2, 'link', 'Facebook', 'Facebook', 'https://www.facebook.com/example/', null ],
+	] );
+	const only = [ { menu: 'stray', region: 'footer', file: 'SiteFooter.dc.html', items: [ item( 'Help', 'Help.dc.html', 1 ) ] } ];
+	assert.equal( wanted( ROWS(), [ ...MENUS, ...only ] ).menus.stray, undefined, 'a menu drawing only rows the page map gives it no entry for is not made' );
 } );
 
 const STATE = ( items ) => ( {
@@ -107,6 +121,10 @@ const DRAFT = `<!doctype html>
   <a href="Trial.dc.html">Taster box<span style="background:#F9CF6E;border-radius:999px;padding:3px 10px">3 for £5</span></a>
   <a href="Gifts.dc.html">Gifts <strong>for mums</strong></a>
   <a href="Help.dc.html"><span>Help</span></a>
+  <a href="Shop.dc.html"><span style="border-width:0px">Shop</span> more</a>
+  <a href="Shop.dc.html"><span style="background-color: rgba(0, 0, 0, 0)">Shop</span> again</a>
+  <a href="Shop.dc.html"><span style="background:initial;border:0px solid #000">Shop</span> once more</a>
+  <a href="Shop.dc.html">Deals<span style="border:1px solid #000">New</span></a>
 </nav>
 </x-dc>
 </body></html>
@@ -124,7 +142,11 @@ test( 'MUST FAIL: a nav link\'s words leave out an aria-hidden arrow and take a 
 			{ label: 'Taster box', badge: '3 for £5' },
 			{ label: 'Gifts for mums' },
 			{ label: 'Help' },
-		] );
+			{ label: 'Shop more' },
+			{ label: 'Shop again' },
+			{ label: 'Shop once more' },
+			{ label: 'Deals', badge: 'New' },
+		], 'a box that paints nothing (a zero border, a see-through or reset background) is words, not a chip' );
 	} finally {
 		fs.rmSync( dir, { recursive: true, force: true } );
 	}

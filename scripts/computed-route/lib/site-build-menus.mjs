@@ -17,8 +17,9 @@
 //     Description (`menuLinks.slots`, lib/site-build-menu-links.mjs::slotsFor); a page entry whose draft link carries a
 //     `#fragment` or a query is a custom link to that address;
 //   - a linked draft item no row entry holds is a custom link at its own position when it is a second link to a row the
-//     menu already holds (the page map gives a row one entry per menu) or an address no row holds (an external link); an
-//     item with no address on the site is a note with the reason.
+//     menu already holds (the page map gives a row one entry per menu) or an address no row holds (an external link), and a
+//     menu whose linked items are all such addresses is built even when no row names it; a link to a row the page map gives no entry in that
+//     menu, and an item with no address on the site, are each a note with the reason.
 // Items come out in display order (each parent, then its children by position); `order` is the item's menu_order.
 import { megaPanelLabel } from './page-map-names.mjs';
 import { boundMenu, hasPost, menuSurfaceKind, rowKey, wpType } from './site-build-map.mjs';
@@ -44,7 +45,13 @@ export function desiredMenus( rows, linkText = {}, surfaces = {}, menuLinks = { 
 		...rows.filter( hasPost ).flatMap( ( row ) => ( row.menus || [] ).map( ( m ) => ( { row, menu: m.menu, position: m.position, parentItem: m.parentItem || null } ) ) ),
 		...rows.filter( ( r ) => ! hasPost( r ) ).flatMap( ( row ) => ( menuLinks.links[ rowKey( row ) ] || [] ).map( ( l ) => ( { row, menu: l.menu, position: l.position, parentItem: l.parentItem, link: l } ) ) ),
 	];
-	const names = [ ...new Set( entries.map( ( e ) => e.menu ) ) ];
+	// A menu the page map names no entry for is still built when every item the draft links in it is an address no row holds (a
+	// footer group of external links): the page map has no row to give such an item an entry. A menu that also links a row is
+	// one the page map chose to leave out.
+	const unheld = Object.entries( menuLinks.slots || {} )
+		.filter( ( [ , drawn ] ) => drawn.some( ( d ) => d.url ) && drawn.every( ( d ) => ! d.rowKey ) )
+		.map( ( [ m ] ) => m );
+	const names = [ ...new Set( [ ...entries.map( ( e ) => e.menu ), ...unheld ] ) ];
 	for ( const name of names ) {
 		// The draft's link text for the surface this menu feeds; a header menu a drawer also binds (no drawer menu) falls back to the drawer's.
 		const kind = menuSurfaceKind( name, surfaces );
@@ -97,7 +104,10 @@ export function desiredMenus( rows, linkText = {}, surfaces = {}, menuLinks = { 
 		for ( const d of drawn.filter( ( x ) => ! claimed.has( `${ x.parentItem || '' }\u0000${ x.position }` ) ) ) {
 			if ( d.url && ( null === d.rowKey || held.has( d.rowKey ) ) ) {
 				chosen.push( { row: null, rowKey: d.rowKey, menu: name, position: d.position, parentItem: d.parentItem, text: d.text, badge: d.badge, link: { text: d.text, url: d.url, external: Boolean( d.external ) } } );
-			} else if ( ! d.url && ! parents.has( d.text ) ) {
+			} else if ( d.url ) {
+				// A link to a row the page map gives no entry in this menu: the page map decides which rows a menu holds.
+				notes.push( `the ${ name } menu's draft item "${ d.text }" (position ${ d.position }${ d.parentItem ? ` under "${ d.parentItem }"` : '' }) adds no item: the page map gives ${ d.rowKey } no entry in this menu` );
+			} else if ( ! parents.has( d.text ) ) {
 				notes.push( `the ${ name } menu's draft item "${ d.text }" (position ${ d.position }${ d.parentItem ? ` under "${ d.parentItem }"` : '' }) adds no item: ${ d.why }` );
 			}
 		}
@@ -166,7 +176,7 @@ export function menuLocation( name, registered ) {
 
 // The link-less labels of the draft's menus (a nav item drawn as plain words, with an optional chip): [ { menu, position,
 // parentItem, text, badge } ], from `menuItems`' items flagged `disabled` (lib/intake-pagemap-surfaces.mjs::plainLabel).
-// Which menus take them is desiredMenus' business: a menu the page map names no entry for gets no label.
+// Which menus take them is desiredMenus' business: a menu the page map names no entry for gets no label unless its linked items are all addresses no row holds.
 export function labelsOf( menuItems ) {
 	const walk = ( items ) => items.flatMap( ( it ) => [ it, ...walk( it.children || [] ) ] );
 	return ( menuItems || [] ).flatMap( ( m ) => walk( m.items ).filter( ( it ) => it.disabled && it.label )

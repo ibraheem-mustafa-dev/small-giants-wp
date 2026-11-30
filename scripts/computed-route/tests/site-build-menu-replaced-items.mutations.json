@@ -1,5 +1,6 @@
 [
-	{ "file": "lib/site-build-plan.mjs", "find": "const replaced = existing.filter( ( e ) => 'post_type' === e.type && ( linkedPosts.has( e.objectId ) || sectionPosts.has( e.objectId ) ) );", "replace": "const replaced = [];", "why": "the row's old post item is left as an orphan" },
+	{ "file": "lib/site-build-plan.mjs", "find": "const replaced = existing.filter( ( e ) => 'post_type' === e.type && ! askedPosts.has( e.objectId ) && ( linkedPosts.has( e.objectId ) || sectionPosts.has( e.objectId ) ) );", "replace": "const replaced = [];", "why": "the row's old post item is left as an orphan" },
+	{ "file": "lib/site-build-plan.mjs", "find": "! askedPosts.has( e.objectId ) && ", "replace": "", "why": "a hand-added item for a row the menu still holds as a post item is deleted because a second link also opens it" },
 	{ "file": "lib/site-build-plan.mjs", "find": "actions.push( ...removals, ...own );", "replace": "actions.push( ...own, ...removals );", "why": "the removals run after the adds and moves" },
 	{ "file": "lib/site-build-plan.mjs", "find": "if ( e.order > after ) {", "replace": "if ( e.order > 0 ) {", "why": "an item among the page map's items is never moved after them" },
 	{ "file": "lib/site-build-plan.mjs", "find": "\t\t\tafter += 1;\n", "replace": "", "why": "a moved item is planned onto the last page-map item's position" },

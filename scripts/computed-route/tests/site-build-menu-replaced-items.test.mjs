@@ -141,3 +141,12 @@ test( 'MUST FAIL: an external address is matched whole, so a site link with the 
 	assert.ok( acts.some( ( a ) => 'item-add' === a.type && 'https://social.example/' === a.url ), 'the external link is added' );
 	assert.ok( ! acts.some( ( a ) => 64 === a.id && a.url ), 'the site\'s own home link keeps its address' );
 } );
+
+test( 'MUST FAIL: a second post item for a row the menu still holds as a post item is kept, though a custom link also opens that row', () => {
+	// "Delivery" (Help.dc.html#delivery) is a second link to Help beside its "FAQs" post item, not a replacement of it, so a
+	// Help item a person added by hand is no slot's old item.
+	const extra = { id: 65, type: 'post_type', object: 'page', objectId: 12, title: 'Help again', parent: 0, order: 5, url: '', description: '' };
+	const acts = itemActs( planFor( [ ...BEFORE(), extra ] ) );
+	assert.ok( ! acts.some( ( a ) => 'item-delete' === a.type && 65 === a.id ), 'the hand-added Help item stays' );
+	assert.deepEqual( acts.filter( ( a ) => 'item-delete' === a.type ).map( ( a ) => a.id ), [ 61, 62 ] );
+} );

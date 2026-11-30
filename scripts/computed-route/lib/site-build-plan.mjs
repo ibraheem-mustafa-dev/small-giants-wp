@@ -445,9 +445,12 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 		// menu is the site build's own (a menu it did not make stops the plan above).
 		// An item opening the section page of a mega item this menu holds is replaced the same way: the mega item holds its slot
 		// (lib/site-build-menus-step.mjs::supersededItems names the same items for the menus step).
+		// A post the menu still asks for as a post item is no replaced slot's: a link to it is a second link (`Help.dc.html#allergens`
+		// beside `Help.dc.html`), so another item opening it (one a person added) is kept with the rest below.
+		const askedPosts = new Set( list.filter( ( it ) => 'post' === it.kind && ids[ it.rowKey ] ).map( ( it ) => ids[ it.rowKey ] ) );
 		const linkedPosts = new Set( list.filter( ( it ) => 'link' === it.kind && it.rowKey && ids[ it.rowKey ] ).map( ( it ) => ids[ it.rowKey ] ) );
 		const sectionPosts = new Set( list.filter( ( it ) => 'post' === it.kind && wanted.sections[ it.rowKey ] && ids[ wanted.sections[ it.rowKey ] ] ).map( ( it ) => ids[ wanted.sections[ it.rowKey ] ] ) );
-		const replaced = existing.filter( ( e ) => 'post_type' === e.type && ( linkedPosts.has( e.objectId ) || sectionPosts.has( e.objectId ) ) );
+		const replaced = existing.filter( ( e ) => 'post_type' === e.type && ! askedPosts.has( e.objectId ) && ( linkedPosts.has( e.objectId ) || sectionPosts.has( e.objectId ) ) );
 		const removals = replaced.map( ( e ) => ( { phase: 'menus', type: 'item-delete', id: e.id, say: `menu "${ name }" item ${ e.id } "${ e.title || e.shown || `${ e.object } ${ e.objectId }` }": remove (${ linkedPosts.has( e.objectId ) ? 'a custom link to the same post\'s address' : 'the mega item whose section page it opens' } holds its slot)` } ) );
 		// Every other item no row asks for stays in the menu, after the items the page map asks for and in its own order, so the
 		// positions planned are the positions WordPress holds once the plan has run (WP-CLI renumbers a menu on every add,
