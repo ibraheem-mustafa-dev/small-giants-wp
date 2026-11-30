@@ -131,3 +131,21 @@ test( 'rootIsPart: nothing measured shows nothing', () => {
 	assert.equal( rootIsPart( { db, block: 'sgs/icon', cal: { elements: {}, settings: {} }, attr: 'iconColour', readSlot: '', prop: 'color', value: 'red', home: '.sgs-icon__shape' } ), false );
 	assert.equal( rootIsPart( { db, block: 'sgs/icon', cal: CAL[ 'sgs/icon' ], attr: 'iconColour', readSlot: '', prop: 'color', value: 'red', home: null } ), false );
 } );
+
+// Review of fix/looks, finding 5: layerCoversRoot reads the setting record's placement from property names alone (the record
+// lists what a setting declares, not the values). That is certain only while every block with a setting on the framework's
+// background layer prints the layer through the one helper, which declares it absolutely positioned at inset 0 inside a
+// positioned root. This guard reads the DB and the plugin's PHP and fails the day either stops holding.
+test( 'guard: every block with a setting on the background layer prints it through sgs_block_background_layer_css, which places it at inset 0 inside a positioned root', () => {
+	const plugin = new URL( '../../../plugins/sgs-blocks/', import.meta.url );
+	const blocks = db.prepare( "SELECT DISTINCT block_slug FROM block_attributes WHERE css_element = 'background' AND source IN ( 'sgs', 'sgs-ext' )" ).all().map( ( r ) => r.block_slug );
+	assert.ok( blocks.length > 0, 'the DB places some setting on the background layer' );
+	for ( const block of blocks ) {
+		const render = fs.readFileSync( new URL( `src/blocks/${ block.replace( /^sgs\//, '' ) }/render.php`, plugin ), 'utf8' );
+		assert.match( render, /=\s*sgs_block_background_layer_css\(/, `${ block } prints its background layer through the helper (a call, not a comment naming it)` );
+	}
+	const helper = fs.readFileSync( new URL( 'includes/helpers-tokens.php', plugin ), 'utf8' );
+	const body = helper.slice( helper.indexOf( 'function sgs_block_background_layer_css(' ), helper.indexOf( 'return $css;', helper.indexOf( 'function sgs_block_background_layer_css(' ) ) );
+	assert.match( body, /\{\$selector\}\{position:relative;/, 'the root is positioned' );
+	assert.match( body, /\{\$after_selector\}\{content:\\"\\";position:absolute;inset:0;/, 'the layer is absolutely positioned at inset 0' );
+} );

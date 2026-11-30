@@ -52,5 +52,23 @@
 		"find": "const inset = has( 'inset' ) || [ 'top', 'right', 'bottom', 'left' ].every( has );",
 		"replace": "const inset = true;",
 		"why": "no inset needed"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/includes/helpers-tokens.php",
+		"find": "content:\\\"\\\";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;",
+		"replace": "content:\\\"\\\";position:absolute;inset:4px;z-index:-1;border-radius:inherit;pointer-events:none;",
+		"why": "the background layer no longer covers the root's box"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/includes/helpers-tokens.php",
+		"find": "$css  = \"{$selector}{position:relative;isolation:isolate;}\";",
+		"replace": "$css  = \"{$selector}{isolation:isolate;}\";",
+		"why": "the root is no longer the layer's containing block"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/src/blocks/text/render.php",
+		"find": "$background_layer_css        = sgs_block_background_layer_css(",
+		"replace": "$background_layer_css        = sgs_block_own_layer_css(",
+		"why": "a background-layer block prints its layer some other way"
 	}
 ]
