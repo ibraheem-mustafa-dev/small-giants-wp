@@ -47,6 +47,7 @@ import { focusSharesHover, settleFocusRests } from './fill-state-focus.mjs';
 import { stateChoice, choiceConflict } from './fill-choice-state.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
 import { ownerOf } from './fill-resolve-element.mjs';
+import { lineDetailAtRest } from './fill-state-line-detail.mjs';
 
 export { focusSharesHover };
 
@@ -378,17 +379,20 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				// (lib/fill-state-script.mjs::openAsHover); the write is then a hover write.
 				const asHover = ! atRest && ! pseudo && openAsHover( { script, state, held, hasHover: candidates( db, rec.name, prop, 'hover' ).length > 0, hasOpen: candidates( db, rec.name, prop, 'open' ).length > 0, hoverLook: drafts.has( `hover|${ pseudo }|${ prop }` ) } );
 				const writeState = asHover ? 'hover' : state;
-				const gap = atRest ? null : stateGap( writeState, held );
+				// A line detail set only in the state that draws the line is the resting setting's (lib/fill-state-line-detail.mjs).
+				const stateLine = ( ( d ) => d && Object.fromEntries( Object.entries( d.perWidth ).map( ( [ w, v ] ) => [ w, 'text-decoration' === d.prop ? ( /(?:underline|overline|line-through)/.test( String( v ) ) ? 'underline' : 'none' ) : v ] ) ) )( drafts.get( `${ state }|${ pseudo }|text-decoration-line` ) ?? drafts.get( `${ state }|${ pseudo }|text-decoration` ) );
+				const lineDetail = ! atRest && ! asHover && ! pseudo && lineDetailAtRest( { db, block: rec.name, prop, state, rest: restValue( reads, target.id, prop ), restLine: restValue( reads, target.id, 'text-decoration-line' ), stateLine: stateLine ?? {} } );
+				const gap = atRest || lineDetail ? null : stateGap( writeState, held );
 				// A resting setting whose value paints this look in this state (linkUnderline: hover) answers before the state settings do,
 				// in any state the site look read its values in (hover, focus, active, or a condition such as current or open: enumStateReads).
-				const chosen = pseudo || atRest || asHover ? null : stateChoice( { cal, slot, prop, rest: restValue( reads, target.id, prop ), draft: perWidth, state } );
+				const chosen = pseudo || atRest || asHover || lineDetail ? null : stateChoice( { cal, slot, prop, rest: restValue( reads, target.id, prop ), draft: perWidth, state } );
 								const choice = chosen && chosen.writes.map( ( w ) => choiceConflict( { setting: cal.settings?.[ w.attr ], attr: w.attr, prop, rest: restValue( reads, target.id, prop ), value: w.value, current: node.attributes?.[ w.attr ], owner: ownerOf( node, w.attr ), taken: taken.get( w.attr ), slot: target.slot } ) ).find( Boolean );
-				const res = choice ? { status: 'gap', gap: 'conflict', detail: choice } : chosen ?? ( gap ? { status: 'gap', gap } : resolveProperty( { node, block: rec.name, prop, draft: perWidth, baseline: () => undefined, slots: [ slot, ...( atRest || asHover ? [] : openSlots( cal, prop, slot, state ) ) ].concat( atRest ? [] : partStateSlots( { db, cal, block: rec.name, prop, slot, state: writeState } ) ), calibration: cal, db, snapshot, log: [], state: atRest ? null : writeState, siblings: ctx.siblings, rest: pseudo ? undefined : restValue( reads, target.id, prop ) } ) );
+				const res = choice ? { status: 'gap', gap: 'conflict', detail: choice } : chosen ?? ( gap ? { status: 'gap', gap } : resolveProperty( { node, block: rec.name, prop, draft: perWidth, baseline: () => undefined, slots: [ slot, ...( atRest || asHover ? [] : openSlots( cal, prop, slot, state ) ) ].concat( atRest ? [] : partStateSlots( { db, cal, block: rec.name, prop, slot, state: writeState } ) ), calibration: cal, db, snapshot, log: [], state: atRest || lineDetail ? null : writeState, siblings: ctx.siblings, rest: pseudo ? undefined : restValue( reads, target.id, prop ) } ) );
 				if ( 'written' === res.status ) {
 					for ( const w of res.writes ) {
 						const { before, after } = setAttr( node, w );
-						atRest || taken.set( w.attr, w.value );
-						out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop, state: writeState, attr: w.attr, before, after, widths: Object.keys( res.included || {} ).map( Number ), how: 'fill-state', ...( 'code' === read ? { read } : {} ), ...( draftDefect ? { draftDefect } : {} ), ...( script ? { script: script.kind } : {} ), ...( atRest ? { surface: 'open look written as the resting look' } : {} ), ...( asHover ? { via: 'the draft shows this while the panel is open; the block holds no open setting for it, so its hover setting takes it' } : {} ) } );
+						atRest || lineDetail || taken.set( w.attr, w.value );
+						out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop, state: writeState, attr: w.attr, before, after, widths: Object.keys( res.included || {} ).map( Number ), how: 'fill-state', ...( 'code' === read ? { read } : {} ), ...( draftDefect ? { draftDefect } : {} ), ...( script ? { script: script.kind } : {} ), ...( atRest ? { surface: 'open look written as the resting look' } : {} ), ...( asHover ? { via: 'the draft shows this while the panel is open; the block holds no open setting for it, so its hover setting takes it' } : {} ), ...( lineDetail ? { via: `line-detail: the draft draws no line at rest and sets ${ prop } only on ${ state }, where the line is drawn; the resting setting paints the line in every mode that draws one` } : {} ) } );
 					}
 					const shared = 'hover' === state ? focusSharesHover( { drafts, pseudo, prop, snap: snapOf( target ), attrs: res.writes.map( ( w ) => w.attr ) } ) : null;
 					shared && shares.push( { node, ref, rec, row: { node: ref, block: rec.name, slot, property: prop, state: 'focus', value: JSON.stringify( perWidth ), reason: shared } } );

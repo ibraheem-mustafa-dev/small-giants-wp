@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "export const LINE_DETAILS = [ 'text-decoration-thickness', 'text-underline-offset', 'text-decoration-style' ];",
+		"replace": "export const LINE_DETAILS = [ 'text-underline-offset', 'text-decoration-style', 'letter-spacing' ];",
+		"why": "thickness is not a line detail, and a property that is one counts"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "if ( settingsIn( state ).length || ! settingsIn( null ).length ) {",
+		"replace": "if ( ! settingsIn( null ).length ) {",
+		"why": "a detail a state setting holds is moved to the resting setting"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "if ( settingsIn( state ).length || ! settingsIn( null ).length ) {",
+		"replace": "if ( settingsIn( state ).length ) {",
+		"why": "a block with no resting setting counts"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "! restWidths.every( ( w ) => drawsNoLine( restLine[ w ] ) )",
+		"replace": "! restWidths.some( ( w ) => drawsNoLine( restLine[ w ] ) )",
+		"why": "a line drawn at rest at some width counts"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "|| stateWidths.some( ( w ) => drawsNoLine( stateLine[ w ] ) )",
+		"replace": "",
+		"why": "a state that draws no line counts"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "return null !== initial && undefined !== initial && values.length > 0 && values.every(",
+		"replace": "return null !== initial && undefined !== initial && values.length >= 0 && values.some(",
+		"why": "a resting value of the draft's own is overwritten"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "if ( ! restWidths.length || ! stateWidths.length ||",
+		"replace": "if ( ! stateWidths.length ||",
+		"why": "no resting read counts as no line"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "const gap = atRest || lineDetail ? null : stateGap( writeState, held );",
+		"replace": "const gap = atRest ? null : stateGap( writeState, held );",
+		"why": "a state no setting of the block holds leaves the detail a gap"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "state: atRest || lineDetail ? null : writeState, siblings",
+		"replace": "state: atRest ? null : writeState, siblings",
+		"why": "the detail is resolved in the state, where no setting holds it"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "...( lineDetail ? { via: `line-detail:",
+		"replace": "...( false ? { via: `line-detail:",
+		"why": "the write does not say why it went to the resting setting"
+	}
+]
