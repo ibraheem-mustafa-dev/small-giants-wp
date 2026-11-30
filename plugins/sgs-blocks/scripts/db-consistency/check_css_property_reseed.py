@@ -123,6 +123,17 @@ if not hasattr(_seeder_mod, "_collect_extension_attr_overrides"):
     )
 _collect_extension_attr_overrides = _seeder_mod._collect_extension_attr_overrides
 
+# Fifth reseed-durable channel: another plugin's block settings an SGS extension paints (layer 2.7 of
+# `_apply_attr_classification_overrides`). `_collect_native_setting_overrides` derives the routing fields of every
+# EXISTING source='native' row from dbschema/native-setting-rows.json. Imported, never re-implemented (FP-1).
+if not hasattr(_seeder_mod, "_collect_native_setting_overrides"):
+    raise ImportError(
+        "[check_css_property_reseed] sgs-update-v2.py has no "
+        "_collect_native_setting_overrides symbol — cannot verify the "
+        "native-setting channel (FP-1)."
+    )
+_collect_native_setting_overrides = _seeder_mod._collect_native_setting_overrides
+
 # The raw attr_name -> css_property map itself (seed-motion-fx-registry.py), for
 # Check A2's VALUE-correctness pass — Check B below only proves a (slug, attr)
 # pair is EXPLAINABLE by a legitimate channel, not that its stored value is the
@@ -133,13 +144,13 @@ _load_fx_attr_css_property_map = _seeder_mod._load_fx_attr_css_property_map
 
 def _legitimate_sources(conn: sqlite3.Connection) -> dict[tuple[str, str], dict[str, object]]:
     """Return {(block_slug, attr): fields} for EVERY (slug, attr) declared in any of
-    the FOUR reseed-durable channels — the derived layer (base), the fx:* namespace
-    (DB-driven), the editor-extension roster, and the override layer (wins on conflict) — exactly mirroring
+    the FIVE reseed-durable channels — the derived layer (base), the fx:* namespace
+    (DB-driven), the editor-extension roster, the native-setting rows, and the override layer (wins on conflict) — exactly mirroring
     `_apply_attr_classification_overrides`'s own merge order in sgs-update-v2.py.
     Used by Check B: a DB row is "rogue" only if it is NOT explainable by any of the
-    four channels.
+    five channels.
 
-    Takes the live connection because the fx:* and extension channels are DB-driven.
+    Takes the live connection because the fx:*, extension and native-setting channels are DB-driven.
     """
     combined: dict[tuple[str, str], dict[str, object]] = {
         k: dict(v) for k, v in _load_css_property_classifications().items()
@@ -147,6 +158,8 @@ def _legitimate_sources(conn: sqlite3.Connection) -> dict[tuple[str, str], dict[
     for key, fields in _collect_fx_attr_namespace_overrides(conn.cursor()).items():
         combined.setdefault(key, {}).update(fields)
     for key, fields in _collect_extension_attr_overrides(conn.cursor()).items():
+        combined.setdefault(key, {}).update(fields)
+    for key, fields in _collect_native_setting_overrides(conn.cursor()).items():
         combined.setdefault(key, {}).update(fields)
     for key, fields in ATTR_CLASSIFICATION_OVERRIDES.items():
         combined.setdefault(key, {}).update(fields)
