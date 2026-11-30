@@ -156,7 +156,7 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 			return { ...base, action: r.action, ...( r.into ? { into: r.into } : {} ), ...( r.hostSetting ? { hostSetting: r.hostSetting } : {} ), ...( r.absorbedBy ? { absorbedBy: r.absorbedBy } : {} ), ...( r.overlay ? { overlay: r.overlay } : {} ), candidates: [] };
 		}
 		const C = {};
-		add( C, r.block, 'rule', W.rule, `rule ${ r.rule }: ${ r.reason }`, { attributes: r.attributes, ...( r.wordBound ? { wordBound: r.wordBound } : {} ), ...( r.menu ? { menu: r.menu } : {} ), ...( r.product ? { product: r.product } : {} ), ...( r.split ? { split: r.split } : {} ) } );
+		add( C, r.block, 'rule', W.rule, `rule ${ r.rule }: ${ r.reason }`, { attributes: r.attributes, ...( r.wordBound ? { wordBound: r.wordBound } : {} ), ...( r.menu ? { menu: r.menu } : {} ), ...( r.product ? { product: r.product } : {} ), ...( r.product && r.card ? { card: r.card } : {} ), ...( r.split ? { split: r.split } : {} ) } );
 		return { ...finish( C ), ...base, absorb: !! r.absorb };
 	};
 

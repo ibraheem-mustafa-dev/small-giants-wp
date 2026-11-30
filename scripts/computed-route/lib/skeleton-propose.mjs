@@ -355,6 +355,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// card: `loopItem` lets Fill give it the card rules part-look reads on this page's loop (lib/fill-part-look-modes.mjs::loopCard),
 		// so its pickers, badge, price note and button words follow the draft's cards. A draft key, never in the built tree.
 		top.product && ( node.loopItem = true );
+		// It reads its look at the card the tile mounts (lib/skeleton-product-tile.mjs: `card`), the box drawing the card's border,
+		// radius, shadow and tilt; the tile is the loop's cell, which only places the card in the row. A tile with no mounted card reads at itself.
+		top.product && top.card && m.byKey[ top.card ] && Object.assign( node, { draftRef: finder( m.byKey[ top.card ] ), draftFingerprint: m.fingerprint( m.byKey[ top.card ] ) } );
 		// The open unit's paths are read in the state the fixture's current child renders at rest (lib/fill-skeleton.mjs::skeletonNodes).
 		const slotStates = Object.fromEntries( Object.entries( us?.states || {} ).filter( ( [ p ] ) => node.draftSlots?.[ p ] ) );
 		Object.keys( slotStates ).length && ( node.draftSlotStates = slotStates );

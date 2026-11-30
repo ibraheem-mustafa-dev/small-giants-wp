@@ -64,7 +64,7 @@ test( 'MUST FAIL: each priced tile naming a catalogue product is an sgs/product-
 	const cards = all( skeleton, 'sgs/product-card' );
 	assert.equal( cards.length, 3 );
 	assert.deepEqual( cards.map( ( c ) => c.attributes ), [ { sourceMode: 'wc-product', productId: 301 }, { sourceMode: 'wc-product', productId: 302 }, { sourceMode: 'wc-product', productId: 303 } ] );
-	assert.deepEqual( cards.map( ( c ) => c.draftRef?.tpl ), [ 'Root/4#0', 'Root/4#1', 'Root/4#2' ], 'each card reads its look at its own tile' );
+	assert.deepEqual( cards.map( ( c ) => c.draftRef?.tpl ), [ 'Root>Card@6#0/0#0', 'Root>Card@6#1/0#0', 'Root>Card@6#2/0#0' ], 'each card reads its look at the card its tile mounts (its border, radius and shadow), never at the loop cell that only places it' );
 	assert.deepEqual( cards.map( ( c ) => c.innerBlocks ), [ [], [], [] ], 'the card draws the tile: its elements are absorbed' );
 	assert.deepEqual( cards.map( ( c ) => c.loopItem ), [ true, true, true ], 'each card is one tile of a loop, so Fill gives it the card rules read on the page (lib/fill-part-look-modes.mjs::loopCard)' );
 	assert.equal( all( skeleton, 'sgs/container' ).some( ( c ) => c.loopItem ), false, 'the listing is no tile' );
@@ -80,6 +80,21 @@ test( 'MUST FAIL: each priced tile naming a catalogue product is an sgs/product-
 	assert.deepEqual( r.carried, { productId: 'catalogue.json: the product made for draft product 1' } );
 	const nameRow = proposal.rows.find( ( x ) => 'Root>Card@6#0/2#0' === x.key );
 	assert.deepEqual( [ nameRow?.action, nameRow?.rule ], [ 'absorbed', 'productTile' ], 'the tile\'s name is drawn by the card' );
+} );
+
+test( 'a tile that mounts no card component is its own card: the card reads its look at the tile', () => {
+	const own = [
+		el( 'Root/1#0', null, 'div', '', { depth: 0 } ),
+		el( 'Root/3#0', 'Root/1#0', 'div', '', { depth: 1 } ),
+		...TILES.flatMap( ( [ brand, name, price ], i ) => [
+			el( `Root/4#${ i }`, 'Root/3#0', 'div', '', { depth: 2, loop: 5, box: place( i * 320, 200, 300, 440 ) } ),
+			el( `Root/6#${ i }`, `Root/4#${ i }`, 'span', brand, { depth: 3, loop: 5 } ),
+			el( `Root/7#${ i }`, `Root/4#${ i }`, 'a', name, { depth: 3, loop: 5 } ),
+			el( `Root/8#${ i }`, `Root/4#${ i }`, 'span', price, { depth: 3, loop: 5 } ),
+		] ),
+	];
+	const cards = all( run( own ).skeleton, 'sgs/product-card' );
+	assert.deepEqual( cards.map( ( c ) => c.draftRef?.tpl ), [ 'Root/4#0', 'Root/4#1', 'Root/4#2' ] );
 } );
 
 test( 'MUST FAIL: a tile whose product the site build has not made is still the card, and the missing id is a problem', () => {
