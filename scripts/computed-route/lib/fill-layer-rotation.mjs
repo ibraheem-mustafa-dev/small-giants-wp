@@ -16,7 +16,10 @@ export function layerRotationWrites( { nodes, flat, refOf, reads, db, unmapped, 
 	for ( const row of perNode( unmapped ) ) {
 		const mine = 'transform' === row.property && LAYER_BLOCK === row.block && '' === ( row.slot ?? '' ) && ! row.state && setting;
 		const hit = mine ? rowTarget( { nodes, flat, refOf }, row ) : null;
-		const held = hit && motionWrites.some( ( w ) => w.node === row.node && 'sgsMotion' === w.attr && /"restRotate"/.test( JSON.stringify( w.after ) ) );
+		// The document the node holds now (the rest-turn pass, lib/fill-rest-rotate.mjs, writes restRotate after the motion pass); a
+		// motion write's own document only where the node is missing.
+		const node0 = hit ? flat[ hit.rec.index ] : null;
+		const held = hit && ( node0 ? /"restRotate"/.test( JSON.stringify( node0.attributes?.sgsMotion ?? null ) ) : motionWrites.some( ( w ) => w.node === row.node && 'sgsMotion' === w.attr && /"restRotate"/.test( JSON.stringify( w.after ) ) ) );
 		const given = hit && ! held ? rowValues( row, reads, hit.target ) : {};
 		const degrees = Object.fromEntries( WIDTHS.filter( ( w ) => undefined !== given[ w ] ).map( ( w ) => [ w, rotationOf( given[ w ] ) ] ) );
 		if ( ! hit || held || ! Object.keys( degrees ).length || Object.values( degrees ).some( ( d ) => null === d ) ) {

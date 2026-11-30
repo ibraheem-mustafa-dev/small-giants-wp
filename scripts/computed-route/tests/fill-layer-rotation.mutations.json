@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-layer-rotation.mjs",
-		"find": "const held = hit && motionWrites.some(",
-		"replace": "const held = false && hit && motionWrites.some(",
+		"find": "const held = hit && ( node0 ?",
+		"replace": "const held = false && ( node0 ?",
 		"why": "a layer whose hover state holds the resting pose would be turned twice"
 	},
 	{
@@ -40,5 +40,11 @@
 		"find": "Object.values( degrees ).some( ( d ) => null === d )",
 		"replace": "false",
 		"why": "a width with no turn would be written as a null degree"
+	},
+	{
+		"file": "lib/fill-layer-rotation.mjs",
+		"find": "( node0 ? /\"restRotate\"/.test( JSON.stringify( node0.attributes?.sgsMotion ?? null ) ) : motionWrites",
+		"replace": "( false ? null : motionWrites",
+		"why": "the rest turn the node holds is judged from the motion pass's own document, so the layer is turned twice"
 	}
 ]
