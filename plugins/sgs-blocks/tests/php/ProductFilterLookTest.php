@@ -228,12 +228,14 @@ namespace {
 
 		public function test_results_count_size_and_weight_print_on_the_line_and_nothing_when_unset(): void {
 			$css = \SGS\Blocks\sgs_filter_look_count_css( array( 'sgsCountFontSize' => '15px', 'sgsCountFontWeight' => '700' ), 'sgs-look-9c8b7a6d' );
-			$this->assertSame( '.sgs-filter-look.sgs-look-9c8b7a6d,.sgs-filter-look.sgs-look-9c8b7a6d .woocommerce-result-count{font-size:15px;font-weight:700;}', $css );
+			// The line alone takes the size: a relative size set on the block too would compound (1.25em of 1.25em).
+			$this->assertSame( '.sgs-filter-look.sgs-look-9c8b7a6d .woocommerce-result-count{font-size:15px;font-weight:700;}', $css );
+			$this->assertStringNotContainsString( '9c8b7a6d,', \SGS\Blocks\sgs_filter_look_count_css( array( 'sgsCountFontSize' => '1.25em' ), 'sgs-look-9c8b7a6d' ) );
 			$this->assertSame( '', \SGS\Blocks\sgs_filter_look_count_css( array(), 'sgs-look-9c8b7a6d' ) );
 			$this->assertSame( '', \SGS\Blocks\sgs_filter_look_count_css( array( 'sgsCountFontSize' => '15px;}x{y:z' ), 'sgs-look-9c8b7a6d' ) );
 			$block = '<div class="sgs-look-9c8b7a6d wp-block-woocommerce-product-results-count"><p class="woocommerce-result-count">Showing all 5 results</p></div>';
 			$out   = \SGS\Blocks\sgs_inject_filter_look( $block, array( 'blockName' => 'woocommerce/product-results-count', 'attrs' => array( 'sgsCountFontWeight' => '700' ) ) );
-			$this->assertStringContainsString( '<style>.sgs-filter-look.sgs-look-9c8b7a6d,.sgs-filter-look.sgs-look-9c8b7a6d .woocommerce-result-count{font-weight:700;}</style>', $out );
+			$this->assertStringContainsString( '<style>.sgs-filter-look.sgs-look-9c8b7a6d .woocommerce-result-count{font-weight:700;}</style>', $out );
 			$this->assertStringNotContainsString( 'style="', $out );
 			$this->assertSame( $block, \SGS\Blocks\sgs_inject_filter_look( $block, array( 'blockName' => 'woocommerce/product-results-count', 'attrs' => array() ) ) );
 		}

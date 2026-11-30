@@ -363,8 +363,8 @@ function sgs_filter_look_count_css( array $attrs, string $scope ): string {
 	if ( '' !== $weight ) {
 		$decls[] = 'font-weight:' . $weight;
 	}
-	$root = '.sgs-filter-look.' . $scope;
-	return sgs_filter_look_rule( $root . ',' . $root . ' .woocommerce-result-count', $decls );
+	// The line alone: a relative size also set on the block would compound (1.25em of 1.25em).
+	return sgs_filter_look_rule( '.sgs-filter-look.' . $scope . ' .woocommerce-result-count', $decls );
 }
 
 /**
