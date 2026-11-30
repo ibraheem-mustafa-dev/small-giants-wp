@@ -122,6 +122,27 @@ test( 'MUST FAIL: the painted elements of a mounted card are paired as parts of 
 	assert.deepEqual( problems.filter( ( p ) => /host-unread/.test( p ) ), [], 'no badge is left unread' );
 } );
 
+test( 'MUST FAIL: a part of a mounted card that paints no box of its own (a mark that only sets a colour) is paired with the card node too', () => {
+	const MARK = '.sgs-product-card__mark';
+	const C = { template: 'Card', imported: true };
+	const styled = ( e, style ) => Object.assign( e, { attrs: { style } } );
+	const elements = [ el( 'Root/1#0', null, 'div', '', { depth: 0 } ), el( 'Root/3#0', 'Root/1#0', 'div', '', { depth: 1 } ),
+		...TILES.slice( 0, 2 ).flatMap( ( [ brand, name, price ], i ) => [
+			el( `Root/4#${ i }`, 'Root/3#0', 'div', '', { depth: 2, loop: 5, box: place( i * 320, 200, 300, 440 ) } ),
+			styled( el( `Root>Card@4#${ i }/0#0`, `Root/4#${ i }`, 'div', '', { ...C, depth: 3, box: place( i * 320, 200, 300, 440 ) } ), 'border:2px solid #000' ),
+			el( `Root>Card@4#${ i }/2#0`, `Root>Card@4#${ i }/0#0`, 'span', brand, { ...C, depth: 4 } ),
+			el( `Root>Card@4#${ i }/3#0`, `Root>Card@4#${ i }/0#0`, 'a', name, { ...C, depth: 4 } ),
+			el( `Root>Card@4#${ i }/4#0`, `Root>Card@4#${ i }/0#0`, 'span', price, { ...C, depth: 4 } ),
+			styled( el( `Root>Card@4#${ i }/5#0`, `Root>Card@4#${ i }/0#0`, 'span', '', { ...C, depth: 4, box: place( i * 320 + 270, 210, 20, 20 ) } ), 'color:#f00' ),
+		] ) ];
+	const settings = { markColour: { slot: MARK, slots: [ MARK ], property: 'color' } };
+	const card = ( b, yes, no ) => ( 'sgs/product-card' === b ? yes : no );
+	const { skeleton } = proposeSkeleton( { inventory: inv( elements ), facts: facts(), surface: 'test', products: PRODUCTS, carried: CARRIED, db,
+		calSettings: ( b ) => card( b, settings, {} ), calKeys: ( b ) => card( b, [ '', MARK ], [] ), calTags: ( b ) => card( b, { '': 'div', [ MARK ]: 'span' }, {} ),
+		calParts: ( b ) => card( b, { elements: { '': { 1440: { _tag: 'div' } }, [ MARK ]: { 1440: { _tag: 'span', color: 'rgb(0, 0, 0)', 'background-color': 'rgb(0, 0, 0)' } } }, parts: {}, settings, text: {} }, null ) } );
+	assert.deepEqual( all( skeleton, 'sgs/product-card' ).map( ( n ) => n.draftSlots ), [ { [ MARK ]: { tpl: 'Root>Card@4#0/5#0' } }, { [ MARK ]: { tpl: 'Root>Card@4#1/5#0' } } ] );
+} );
+
 test( 'MUST FAIL: a tile whose product the site build has not made is still the card, and the missing id is a problem', () => {
 	const carried = { ...CARRIED, product: ( id ) => ( { reason: `catalogue.json records no product for draft product ${ id } on x` } ) };
 	const { skeleton, problems } = run( row( TILES ), { carried } );

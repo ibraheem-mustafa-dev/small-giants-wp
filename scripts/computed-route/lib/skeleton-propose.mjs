@@ -632,7 +632,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// The absorbed elements that paint no box (an icon that only sets a colour, a chrome row that only lays its children out) are
 	// not in the conservation list above, so their part's settings were never read. Each one is paired with the measured part it
 	// is, whatever that part's settings paint, and read at the part's slots; one several parts fit is said on the host's row.
-	const partsOf = hostParts( { rows: new Map( rows.map( ( r ) => [ r.key, r ] ) ), isNode: ( k ) => refNodes.has( k ) } );
+	const partsOf = hostParts( { rows: new Map( rows.map( ( r ) => [ r.key, r ] ) ), isNode: ( k ) => refNodes.has( k ) || !! rowOf[ k ]?.cardAt } );
 	for ( const [ hostKey, keys ] of partsOf ) {
 		const node = refNodes.get( rowOf[ hostKey ]?.cardAt ?? hostKey );
 		const host = m.byKey[ rowOf[ hostKey ]?.cardAt ?? hostKey ];
