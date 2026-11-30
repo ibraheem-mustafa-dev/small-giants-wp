@@ -44,6 +44,20 @@ test( 'MUST FAIL: a hover rule on the loop cell is the product card\'s hover lay
 	assert.equal( run( false ), null, 'negative control: no loop cell, no hover' );
 } );
 
+// Content the draft's code puts into the cell and animates (a part record, lib/fill-motion-parts.mjs) is written on the card too.
+const PART = { id: 'PT-1', mechanism: 'waapi', status: 'active', element: { dc: 'Site', template_tpl_id: '39', selector: '#spark' }, trigger: { type: 'mount' }, duration_ms: 600, delay_ms: 0, easing: 'ease', iterations: 1, direction: 'normal', properties: [ { property: 'opacity', from: 0, to: 1 } ] };
+const TEMPLATE = { elements: { 'Site/39': { attrs: {}, parent: 'Site/3' }, 'Site/3': { attrs: {}, parent: null } } };
+
+test( 'MUST FAIL: a part animation on the loop cell is written on the product card', () => {
+	const run = ( cell ) => {
+		const flat = [ { name: BLOCK, attributes: {}, ref: 'r0' } ];
+		motionWrites( { nodes: recs( cell ), flat, refOf: ( x ) => x.ref, records: [ PART ], mdb, schema, rawSnapshot: {}, rootComponent: 'Site', template: TEMPLATE } );
+		return Object.values( flat[ 0 ].attributes.sgsMotion?.elements || {} ).find( ( e ) => '#spark' === e.selector ) ?? null;
+	};
+	assert.ok( run( true )?.entrance?.base, 'the part entrance is on the card' );
+	assert.equal( run( false ), null, 'negative control: no loop cell, no part' );
+} );
+
 test( 'the loop cell is a draft key: the built tree never carries it', () => {
 	assert.equal( 'loopCell' in cleanTree( [ { name: BLOCK, attributes: {}, loopCell: { tpl: CELL }, innerBlocks: [] } ] )[ 0 ], false );
 } );

@@ -339,24 +339,27 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			const key = elementKey( t.finder, rootComponent );
 			// A product tile's card (read at the card it mounts) also plays what the draft puts on the tile's own cell (`loopCell`).
 			const cell = '' === t.slot ? elementKey( n.node?.loopCell, rootComponent ) : null;
-			let own = [ ...( byElement.get( key ) || [] ), ...( cell ? byElement.get( cell ) || [] : [] ), ...idx.hostedFor( key ).map( ( x ) => x.r ), ...sets.flatMap( ( s ) => ( s.record ? [ s.record ] : [] ) ) ];
+			// Its records, hosted behaviours, parts and placed behaviours are read at the cell as at the card: the cell is among the target keys,
+			// so nothing moves them up past it.
+			const keys = cell ? [ key, cell ] : [ key ];
+			let own = [ ...keys.flatMap( ( k ) => byElement.get( k ) || [] ), ...keys.flatMap( ( k ) => idx.hostedFor( k ) ).map( ( x ) => x.r ), ...sets.flatMap( ( s ) => ( s.record ? [ s.record ] : [] ) ) ];
 			const where = { node: ref, block: n.name, slot: t.slot };
-			const partList = split.parts.get( key ) || [];
+			const partList = keys.flatMap( ( k ) => split.parts.get( k ) || [] );
 			if ( partList.length && ! targets.length ) {
 				// A block with no motion support has no custom target to hold a part's motion.
 				out.unmapped.push( ...partList.map( ( r ) => ( { ...where, property: 'motion', value: r.id, reason: `${ n.name } has no motion support, so the motion on the part ${ r.element.selector } of the content the draft's code puts into this element has no home` } ) ) );
-				split.parts.delete( key );
+				keys.forEach( ( k ) => split.parts.delete( k ) );
 			} else if ( partList.length ) {
 				const partWrites = writePartMotion( { n, list: partList, doc, pending, out, where, holder: key, mdb, ctx } );
 				used.push( ...partWrites.used );
 				boxes.push( ...partWrites.css );
-				split.parts.delete( key );
+				keys.forEach( ( k ) => split.parts.delete( k ) );
 			}
 			applyStrip( { n, target: t, key, idx, out, where, flat, hasAttr, reads } );
 			// Settings behaviours (the header's scrolled shadow, the timeline's pinned track, ...) write block settings, not motion layers.
 			const behaviourSettings = own.map( ( r ) => idx.found.find( ( x ) => x.r === r ) ).filter( ( x ) => x && 'settings' === x.b.kind );
 			// A behaviour with `placements` is written at the elements it names (idx.placedFor), not at its record's own element.
-			const settings = [ ...behaviourSettings.filter( ( x ) => ! x.b.placements ), ...idx.placedFor( key ) ];
+			const settings = [ ...behaviourSettings.filter( ( x ) => ! x.b.placements ), ...keys.flatMap( ( k ) => idx.placedFor( k ) ) ];
 			if ( settings.length ) {
 				applySettings( { items: settings, n, out, where, flat, hasAttr, palette: ctx.palette, measured } );
 			}

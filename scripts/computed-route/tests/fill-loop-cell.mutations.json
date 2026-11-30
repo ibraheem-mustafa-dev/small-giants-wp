@@ -1,6 +1,7 @@
 [
 	{"file":"lib/fill-reveal-marks.mjs", "find":"if ( ! [ key, n.node.loopCell?.tpl ].some( ( k ) => k && marked.has( k ) ) ) {", "replace":"if ( ! [ key ].some( ( k ) => k && marked.has( k ) ) ) {", "why":"a reveal mark on the loop cell does not reach the card"},
 	{"file":"lib/fill-reveal-marks.mjs", "find":"if ( ! [ key, n.node.loopCell?.tpl ].some( ( k ) => k && marked.has( k ) ) ) {", "replace":"if ( false ) {", "why":"every node takes the reveal, marked or not"},
-	{"file":"lib/fill-motion.mjs", "find":"...( cell ? byElement.get( cell ) || [] : [] ), ", "replace":"", "why":"a hover rule on the loop cell does not reach the card"},
-	{"file":"lib/fill-skeleton.mjs", "find":"'loopItem', 'loopCell', 'eachRecord'", "replace":"'loopItem', 'eachRecord'", "why":"the built tree carries the loop cell"}
+	{"file":"lib/fill-motion.mjs", "find":"const keys = cell ? [ key, cell ] : [ key ];", "replace":"const keys = [ key ];", "why":"what the draft puts on the loop cell (a hover rule, a part animation) does not reach the card"},
+	{"file":"lib/fill-skeleton.mjs", "find":"'loopItem', 'loopCell', 'eachRecord'", "replace":"'loopItem', 'eachRecord'", "why":"the built tree carries the loop cell"},
+	{"file":"lib/fill-motion.mjs", "find":"const partList = keys.flatMap( ( k ) => split.parts.get( k ) || [] );", "replace":"const partList = split.parts.get( key ) || [];", "why":"a part animation on the loop cell is neither written nor reported"}
 ]
