@@ -45,12 +45,17 @@ export function isMountedCard( d, copy, siblings ) {
 	return fills || ( shownEl( d ) && siblings.filter( shownEl ).length === 1 );
 }
 
-// The root of the card a loop copy mounts (`key`, an element of the loop): the first element inside it drawn by another component,
-// mounted on an element of the copy's own component (the draft's card, by dc-import), that is the card (isMountedCard). Its box
-// carries the card's border, radius, shadow and parts; the copy only places it in the listing. The copy's own key when it mounts none.
+// The card a loop copy mounts: the first element inside the copy drawn by another component, mounted on an element of the copy's own
+// component (the draft's card, by dc-import), that is the card (isMountedCard), or null. Its box carries the card's border, radius,
+// shadow and parts; the copy only places it in the listing. Works on any element model: elements, parentOf( element ) (its parent
+// element), within( element, copy ) (whether the element is inside the copy) and siblings( element ) (the elements sharing its parent).
+export function mountedCard( { elements, parentOf, within, siblings }, copy ) {
+	return copy ? elements.find( ( d ) => d.template !== copy.template && parentOf( d )?.template === copy.template && within( d, copy ) && isMountedCard( d, copy, siblings( d ) ) ) ?? null : null;
+}
+
+// The root of the card a loop copy mounts (`key`, an element of the loop; mountedCard on an inventory index), else the copy's own key.
 export function mountedRoot( index, key ) {
-	const copy = index.byKey.get( key );
-	const root = copy ? index.elements.find( ( d ) => d.template !== copy.template && index.byKey.get( d.parentKey )?.template === copy.template && index.within( d.key, key ) && isMountedCard( d, copy, index.children( d.parentKey ).map( ( k ) => index.byKey.get( k ) ) ) ) : null;
+	const root = mountedCard( { elements: index.elements, parentOf: ( d ) => index.byKey.get( d.parentKey ), within: ( d ) => index.within( d.key, key ), siblings: ( d ) => index.children( d.parentKey ).map( ( k ) => index.byKey.get( k ) ) }, index.byKey.get( key ) );
 	return root?.key ?? key;
 }
 

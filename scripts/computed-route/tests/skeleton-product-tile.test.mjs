@@ -143,6 +143,27 @@ test( 'MUST FAIL: a part of a mounted card that paints no box of its own (a mark
 	assert.deepEqual( all( skeleton, 'sgs/product-card' ).map( ( n ) => n.draftSlots ), [ { [ MARK ]: { tpl: 'Root>Card@4#0/5#0' } }, { [ MARK ]: { tpl: 'Root>Card@4#1/5#0' } } ] );
 } );
 
+test( 'MUST FAIL: a tile cell that paints its own box around a card that paints none is read at the cell; around a card that paints one, the paint of the cell is a proposal problem', () => {
+	const C = { template: 'Card', imported: true };
+	const styled = ( e, style ) => ( style ? Object.assign( e, { attrs: { style } } ) : e );
+	const row = ( cell, card ) => [ el( 'Root/1#0', null, 'div', '', { depth: 0 } ), el( 'Root/3#0', 'Root/1#0', 'div', '', { depth: 1 } ),
+		...TILES.slice( 0, 2 ).flatMap( ( [ brand, name, price ], i ) => [
+			styled( el( `Root/4#${ i }`, 'Root/3#0', 'div', '', { depth: 2, loop: 5, box: place( i * 320, 200, 300, 440 ) } ), cell ),
+			styled( el( `Root>Card@4#${ i }/0#0`, `Root/4#${ i }`, 'div', '', { ...C, depth: 3, box: place( i * 320, 200, 300, 440 ) } ), card ),
+			el( `Root>Card@4#${ i }/2#0`, `Root>Card@4#${ i }/0#0`, 'span', brand, { ...C, depth: 4 } ),
+			el( `Root>Card@4#${ i }/3#0`, `Root>Card@4#${ i }/0#0`, 'a', name, { ...C, depth: 4 } ),
+			el( `Root>Card@4#${ i }/4#0`, `Root>Card@4#${ i }/0#0`, 'span', price, { ...C, depth: 4 } ),
+		] ) ];
+	const refs = ( r ) => all( r.skeleton, 'sgs/product-card' ).map( ( n ) => n.draftRef.tpl );
+	const cellOnly = run( row( 'background:#eee;padding:8px', '' ) );
+	assert.deepEqual( refs( cellOnly ), [ 'Root/4#0', 'Root/4#1' ], 'the cell draws the box of the card' );
+	assert.deepEqual( cellOnly.problems.filter( ( p ) => /Root\/4#/.test( p ) ), [] );
+	const both = run( row( 'background:#eee;padding:8px', 'border:2px solid #000' ) );
+	assert.deepEqual( refs( both ), [ 'Root>Card@4#0/0#0', 'Root>Card@4#1/0#0' ], 'the frame of the card is the card' );
+	assert.match( both.problems.join( ' | ' ), /Root\/4#0 background\/padding/, 'the paint of the cell is said, never dropped silently' );
+	assert.deepEqual( refs( run( row( '', 'border:2px solid #000' ) ) ), [ 'Root>Card@4#0/0#0', 'Root>Card@4#1/0#0' ] );
+} );
+
 test( 'MUST FAIL: a tile whose product the site build has not made is still the card, and the missing id is a problem', () => {
 	const carried = { ...CARRIED, product: ( id ) => ( { reason: `catalogue.json records no product for draft product ${ id } on x` } ) };
 	const { skeleton, problems } = run( row( TILES ), { carried } );

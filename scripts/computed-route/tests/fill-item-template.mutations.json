@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/template-piece-draft.mjs",
-		"find": "&& index.byKey.get( d.parentKey )?.template === copy.template && index.within( d.key, key ) && isMountedCard(",
-		"replace": "&& index.within( d.key, key ) && isMountedCard(",
+		"find": "&& parentOf( d )?.template === copy.template && within( d, copy ) && isMountedCard(",
+		"replace": "&& within( d, copy ) && isMountedCard(",
 		"why": "a component nested in a rejected one is taken as the card"
 	},
 	{
