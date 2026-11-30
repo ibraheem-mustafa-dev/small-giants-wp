@@ -130,3 +130,11 @@ test( 'MUST FAIL: a root missing at a width, or a root layer with no values, giv
 	assert.deepEqual( motionWidths( nodes[ 0 ], doc( { duration: 200 } ), reads ), [ 375 ] );
 	assert.deepEqual( motionWidths( nodes[ 0 ], doc( {} ), reads ), [] );
 } );
+
+test( 'MUST FAIL: live is judged from the sgsMotion document the node holds, not the motion pass\'s own (lib/fill-motion-settle.mjs::heldMotion)', () => {
+	const reads = declared( { 'transition-property': [ 'transform', 'translate', 'opacity', ...HOVER_PAINT ].join( ', ' ), 'transition-behavior': 'normal' } );
+	const writes = [ motionWrite( { duration: 200, easing: 'token:easing.ease', paintDuration: 200 } ) ];
+	const holding = ( held ) => transitionListOutcomes( { nodes, flat: [ { ref: 'r0', attributes: { sgsMotion: held } } ], refOf: ( x ) => x.ref, reads, writes, mdb, db: null, calFor: () => null, base } );
+	assert.deepEqual( holding( writes[ 0 ].after ).settled.map( ( s ) => s.reason ), [ 'motion', 'motion' ] );
+	assert.deepEqual( holding( undefined ).settled, [], 'a document a later pass cleared transitions nothing the motion pass wrote' );
+} );

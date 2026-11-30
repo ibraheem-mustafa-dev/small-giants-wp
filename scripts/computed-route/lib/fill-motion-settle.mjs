@@ -19,6 +19,18 @@ import { READ_WIDTHS } from './fill-read.mjs';
 import { timingDuplicates } from './fill-timing.mjs';
 import { PX_TOL, READ_EPSILON } from './css-equivalence/tolerance.mjs';
 
+// The sgsMotion document a node the motion pass wrote holds now: a later writer (a reveal mark's entrance, the rest turn) may have
+// replaced the motion pass's own, and a later pass may have cleared it (null). The motion write's own document is read only where
+// the node or its attributes are missing (a node the motion pass wrote always has them). Null where the motion pass wrote the node
+// no document.
+export function heldMotion( { writes, ref, node } ) {
+	const wrote = writes.find( ( w ) => w.node === ref && 'motion' === w.how && 'sgsMotion' === w.attr );
+	if ( ! wrote ) {
+		return null;
+	}
+	return node?.attributes ? node.attributes.sgsMotion ?? null : wrote.after;
+}
+
 // A row's value per width: a per-width JSON object as written, a plain value at every width the read declares.
 function perWidth( row, declaredAt ) {
 	try {
@@ -96,9 +108,7 @@ export function motionSettled( { unmapped, writes, nodes, flat, refOf, mdb, db, 
 		// A part's rows, and the root's resting transform (the hover state's rest pose is the root's own).
 		const n = ( row.slot || 'transform' === row.property ) && PROPS.includes( row.property ) && ! row.state ? nodes.find( ( x ) => refOf( flat[ x.index ] ) === row.node ) : null;
 		const t = n?.targets.find( ( x ) => x.slot === ( row.slot ?? '' ) );
-		// The document the node holds now: a later writer (a reveal mark's entrance, the rest turn) may have replaced the motion pass's own.
-		const wrote = t ? writes.find( ( w ) => w.node === row.node && 'motion' === w.how && 'sgsMotion' === w.attr ) : null;
-		const doc = wrote ? flat[ n.index ]?.attributes?.sgsMotion ?? wrote.after : null;
+		const doc = t ? heldMotion( { writes, ref: row.node, node: flat[ n.index ] } ) : null;
 		if ( ! doc ) {
 			kept.push( row );
 			continue;
@@ -132,7 +142,7 @@ export function motionRejudged( { settled, writes, nodes, flat, refOf, mdb, db, 
 	for ( const s of settled ) {
 		const n = 'equal' === s.reason && TIMING_PROPS.includes( s.property ) && ! s.state ? nodes.find( ( x ) => refOf( flat[ x.index ] ) === s.node ) : null;
 		const t = n?.targets.find( ( x ) => x.slot === ( s.slot ?? '' ) );
-		const doc = t ? writes.find( ( w ) => 'sgsMotion' === w.attr && 'motion' === w.how && w.node === s.node )?.after : null;
+		const doc = t ? heldMotion( { writes, ref: s.node, node: flat[ n.index ] } ) : null;
 		const cal = doc ? calFor?.( n.name ) : null;
 		const target = doc ? targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null ) : null;
 		const given = target ? layerTimings( doc.elements?.[ target ] ) : {};
@@ -182,8 +192,8 @@ const behaviours = ( props, list ) => props.map( ( p, i ) => [ p, list.length ? 
 // a state that moves something (follow pointer among them, with its settle entries), a hover effect's own entries, an
 // open or state entrance's colour entries), else from the element's calibrated default paint (`behaviours` null where calibration did
 // not read transition-behavior), or null where calibration did not read the list.
-function liveList( { n, t, w, motion, mdb, db, cal, base } ) {
-	const doc = motion.find( ( x ) => x.node === n.ref )?.after;
+function liveList( { n, t, w, motion, mdb, db, cal, base, node } ) {
+	const doc = heldMotion( { writes: motion, ref: n.ref, node } );
 	const target = doc ? targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null ) : null;
 	const element = target ? doc.elements?.[ target ] : null;
 	const values = element?.hover?.state?.values;
@@ -270,7 +280,7 @@ export function transitionListOutcomes( { nodes, flat, refOf, reads, writes, mdb
 						continue;
 					}
 					const draft = names( decl[ 'transition-property' ] ?? 'all' );
-					const o = listOutcome( { prop, draft, behaviour: names( decl[ 'transition-behavior' ] ?? 'normal' ), live: liveList( { n, t, w, motion, mdb, db, cal, base } ), block: n.name, part, changing: changingAt( reads, nodes, n, t, w ) } );
+					const o = listOutcome( { prop, draft, behaviour: names( decl[ 'transition-behavior' ] ?? 'normal' ), live: liveList( { n, t, w, motion, mdb, db, cal, base, node: flat[ node.index ] } ), block: n.name, part, changing: changingAt( reads, nodes, n, t, w ) } );
 					const key = `${ t.id }|${ prop }|${ o.settle ?? o.reason }|${ ( o.inert || [] ).join() }`;
 					const row = rows.get( key ) || { o, node: n.ref, block: n.name, slot: t.slot ?? '', property: prop, at: {} };
 					row.at[ w ] = decl[ prop ];
