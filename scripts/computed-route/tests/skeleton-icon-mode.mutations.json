@@ -7,13 +7,13 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "const iconSpec = r.iconMode && r.codeItem ? R[ r.rule ]?.items?.icons : null;",
+		"find": "const iconSpec = r.iconMode && r.codeItem ? [ R[ r.rule ]?.items?.icons, R[ r.rule ]?.items?.boxedIcons ].find( ( x ) => x && r.iconMode[ x.setting ] === x.value ) ?? null : null;",
 		"replace": "const iconSpec = null;",
 		"why": "the icon's settings are never read at the code-built item's svg"
 	},
 	{
 		"file": "lib/skeleton-part-slots.mjs",
-		"find": "const chosen = mode.size ? mine.filter( ( p ) => mode.has( p ) ) : mine;",
+		"find": "const chosen = mode.size ? mine.filter( inMode ) : mine;",
 		"replace": "const chosen = mine;",
 		"why": "the icon is read at every way of drawing's part, the circle style's svg too"
 	},
@@ -40,5 +40,65 @@
 		"find": "! facts.enumOf?.( r.marqueeCodeItems.block, x.setting )?.includes( x.value )",
 		"replace": "false",
 		"why": "an icons value the setting does not have passes the decisions check"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const boxedStyle = I.boxedIcons && read.every( ( x ) => x.svg && x.boxed ) ? { [ I.boxedIcons.setting ]: I.boxedIcons.value } : {};",
+		"replace": "const boxedStyle = {};",
+		"why": "icons in a painted box choose no style, so neither the box nor the icon is read"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "read.every( ( x ) => x.svg && x.boxed ) ? { [ I.boxedIcons.setting ]",
+		"replace": "read.some( ( x ) => x.svg && x.boxed ) ? { [ I.boxedIcons.setting ]",
+		"why": "one boxed icon is enough to choose the circle style"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ),",
+		"replace": "...( Object.keys( plain ).length ? { decided: plain } : {} ),",
+		"why": "the circle style is only proposed, so Fill may turn it into the bare style"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "R[ r.rule ]?.items?.boxedIcons ].find( ( x ) => x && r.iconMode[ x.setting ] === x.value )",
+		"replace": "R[ r.rule ]?.items?.boxedIcons ].find( ( x ) => x )",
+		"why": "the boxed style reads the bare style's settings"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "const inMode = ( p ) => [ ...mode ].some( ( m ) => p === m || p.startsWith( `${ m } > ` ) );",
+		"replace": "const inMode = ( p ) => mode.has( p );",
+		"why": "the circle's svg is not taken as the circle part's, so the icon colour is not read"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "out.slots[ p ] = isSvg( p ) ? finder : box",
+		"replace": "out.slots[ p ] = finder",
+		"why": "the circle is read at the svg, not at the box round it"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "if ( filled || bordered ) { return n; }",
+		"replace": "if ( filled ) { return n; }",
+		"why": "a border alone does not make the box"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "for ( let n = svg && svg.parentElement; n && n !== item; n = n.parentElement ) {",
+		"replace": "for ( let n = svg && svg.parentElement; n; n = n.parentElement ) {",
+		"why": "the box is looked for above the item too"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "[ 'icons', ci?.icons ], [ 'boxedIcons', ci?.boxedIcons ] ]",
+		"replace": "[ 'icons', ci?.icons ] ]",
+		"why": "a boxed style value the setting does not have passes the decisions check"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": ", ...( ci.boxedIcons ? [ ci.boxedIcons.setting, ...( ci.boxedIcons.slots || [] ) ] : [] ) ]",
+		"replace": " ]",
+		"why": "a boxed style setting the block lacks passes the decisions check"
 	}
 ]

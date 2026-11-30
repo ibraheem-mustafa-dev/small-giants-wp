@@ -322,7 +322,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		codeSlots && Object.assign( slots, codeSlots.slots );
 		// The mode the rule chose from the draft (items that all hold an icon draw the bare-icon style) decides which part draws the
 		// icon, so the icon's settings are read at that style's svg, never at the part another style would draw.
-		const iconSpec = r.iconMode && r.codeItem ? R[ r.rule ]?.items?.icons : null;
+		// The style is the bare one (`items.icons`) or, for icons in a painted box, the circle one (`items.boxedIcons`).
+		const iconSpec = r.iconMode && r.codeItem ? [ R[ r.rule ]?.items?.icons, R[ r.rule ]?.items?.boxedIcons ].find( ( x ) => x && r.iconMode[ x.setting ] === x.value ) ?? null : null;
 		const iconRead = iconSpec && db ? codeIconSlots( { at: r.codeItem, settings: iconSpec.slots, calibrated: calSettings( block ), modeSettings: modeSettingsOf( db, block, iconSpec.value ) } ) : null;
 		iconRead && Object.assign( slots, iconRead.slots );
 		iconRead?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...iconRead.notes ] );
