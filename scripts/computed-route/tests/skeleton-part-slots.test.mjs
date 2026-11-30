@@ -213,7 +213,11 @@ test( 'MUST FAIL: codeIconSlots reads the svg and its descendants at the svg, an
 		svg.look = clear;
 		wrap.look = look( 'rgba(0, 0, 0, 0)', 2 );
 		assert.equal( fn( DISC )( root ), wrap, 'a bordered wrapper round an unpainted svg is the box' );
-		assert.equal( fn( PATH )( root ), svg, 'a stroke recorded on a path inside the svg is read at the svg, never at the box' );
+		const path = { localName: 'path' };
+		svg.querySelector = ( q ) => ( ':scope > path:nth-of-type(1)' === q ? path : null );
+		assert.equal( fn( PATH )( root ), path, 'a stroke recorded on a path inside the svg is read at that path (second review: the look may sit on the path alone)' );
+		svg.querySelector = () => null;
+		assert.equal( fn( PATH )( root ), svg, 'with no such element inside the draft svg, the svg itself' );
 		assert.equal( fn( SVG )( root ), svg, 'the svg is read at the svg, never at the box' );
 	} finally {
 		globalThis.getComputedStyle = prior;

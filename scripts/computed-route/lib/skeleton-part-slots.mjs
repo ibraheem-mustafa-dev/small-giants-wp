@@ -210,8 +210,9 @@ export function codeItemSlots( { at, settings = [], calibrated = {} } ) {
 // on the circle style's svg and on the bare style's svg) has a slot at each way's part; only the slots a mode setting is
 // calibrated at are the chosen mode's, and only the first item's (a loop's other items are read through it). With no mode
 // setting calibrated, every slot of the setting. A slot inside a mode part is that part's (the circle style's svg lies in its
-// circle). A slot that is the svg or lies inside it (a stroke recorded on a path) is read at the item's svg; a slot above the
-// svg (the circle round it) at the box the draft paints round that svg: the nearest element from the svg itself up to the
+// circle). A slot that is the svg is read at the item's svg, and one inside it (a stroke recorded on a path) at the element
+// its steps after the svg name inside that svg (`:scope > path:nth-of-type(1)`), else at the svg when the draft's svg has no
+// such element; a slot above the svg (the circle round it) at the box the draft paints round that svg: the nearest element from the svg itself up to the
 // item, the item left out, with a background, a background image or a drawn border, as lib/skeleton-inventory.mjs::codeItemsOf
 // counts an item `boxed`. Returns { slots: { <path>: finder }, notes }.
 export function codeIconSlots( { at, settings = [], calibrated = {}, modeSettings = [] } ) {
@@ -226,11 +227,17 @@ export function codeIconSlots( { at, settings = [], calibrated = {}, modeSetting
 	const firstItem = ( p ) => ( p.match( /:nth-of-type\((\d+)\)/g ) || [] ).every( ( n ) => '1' === n.match( /\d+/ )[ 0 ] );
 	const mode = new Set( modeSettings.flatMap( slotsOf ) );
 	const inMode = ( p ) => [ ...mode ].some( ( m ) => p === m || p.startsWith( `${ m } > ` ) );
-	const isSvg = ( p ) => p.split( ' > ' ).some( ( step ) => /^svg(?![\w-])/.test( step.trim() ) );
+	const steps = ( p ) => p.split( ' > ' ).map( ( step ) => step.trim() );
+	const isSvg = ( p ) => steps( p ).some( ( step ) => /^svg(?![\w-])/.test( step ) );
+	// The svg's finder for the svg itself; for an element inside it, the one its steps after the svg name, else the svg.
+	const inner = ( p ) => {
+		const rest = steps( p ).slice( steps( p ).findIndex( ( step ) => /^svg(?![\w-])/.test( step ) ) + 1 );
+		return rest.length ? { js: `( root ) => { ${ item }; const svg = item && item.querySelector( 'svg' ); return svg ? svg.querySelector( ${ JSON.stringify( `:scope > ${ rest.join( ' > ' ) }` ) } ) || svg : null; }` } : finder;
+	};
 	for ( const s of settings ) {
 		const mine = slotsOf( s ).filter( firstItem );
 		const chosen = mode.size ? mine.filter( inMode ) : mine;
-		chosen.length ? chosen.forEach( ( p ) => ( out.slots[ p ] = isSvg( p ) ? finder : box ) ) : out.notes.push( `the calibration has no slot of ${ s } at the part the chosen style draws, so the code-built items’ icon is not read for it` );
+		chosen.length ? chosen.forEach( ( p ) => ( out.slots[ p ] = isSvg( p ) ? inner( p ) : box ) ) : out.notes.push( `the calibration has no slot of ${ s } at the part the chosen style draws, so the code-built items’ icon is not read for it` );
 	}
 	return out;
 }

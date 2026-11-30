@@ -91,7 +91,7 @@
 	},
 	{
 		"file": "lib/skeleton-part-slots.mjs",
-		"find": "const isSvg = ( p ) => p.split( ' > ' ).some( ( step ) => /^svg(?![\\w-])/.test( step.trim() ) );",
+		"find": "const isSvg = ( p ) => steps( p ).some( ( step ) => /^svg(?![\\w-])/.test( step ) );",
 		"replace": "const isSvg = ( p ) => /(?:^|\\s)svg$/.test( p );",
 		"why": "a slot inside the svg (a stroke on a path) is read at the box round it"
 	},
@@ -103,8 +103,20 @@
 	},
 	{
 		"file": "lib/skeleton-part-slots.mjs",
-		"find": "out.slots[ p ] = isSvg( p ) ? finder : box",
+		"find": "out.slots[ p ] = isSvg( p ) ? inner( p ) : box",
 		"replace": "out.slots[ p ] = box",
 		"why": "the svg is read at the box"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "return rest.length ? { js:",
+		"replace": "return false ? { js:",
+		"why": "an element inside the svg is read at the svg even where the draft's svg holds it"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": ") } ) || svg : null; }` } : finder;",
+		"replace": ") } ) : null; }` } : finder;",
+		"why": "a missing inner element reads nothing instead of the svg"
 	}
 ]
