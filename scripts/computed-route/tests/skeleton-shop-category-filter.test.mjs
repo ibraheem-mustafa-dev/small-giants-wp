@@ -12,11 +12,12 @@ import { fileURLToPath } from 'url';
 import { openDb } from '../lib/db.mjs';
 import { loadFacts } from '../lib/skeleton-facts.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
+import { commerceOf } from '../lib/skeleton-commerce-region.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../../..' );
 const db = openDb();
-const SHOP = { role: 'shop', checkout: null, filters: { facets: [], brands: [], categories: [ 'Zookies', 'Vegan', 'Gifts' ] } };
+const SHOP = { role: 'shop', checkout: null, filters: { facets: [], brands: [], categories: [ 'Zookies', 'Vegan', 'Gifts' ], categoryOrder: [ 'Zookies', 'Vegan', 'Gifts' ] } };
 // `off` names a rule, or `rule.entry` for one entry of a rule, to remove from a copy of the decisions.
 const facts = ( repo, ...off ) => {
 	const f = loadFacts( { db, client: 'fixture-client', repo: REPO } );
@@ -111,7 +112,9 @@ test( 'shop category chips: chips narrowing the shop listing by the catalogue ca
 	const g = picked( r );
 	assert.deepEqual( [ g.block, g.rule, g.handover ], [ 'woocommerce/product-filters', 'optionSetFilter', undefined ] );
 	const n = node( r, 'woocommerce/product-filter-taxonomy' );
-	assert.deepEqual( n.attributes, { taxonomy: 'product_cat', displayStyle: 'woocommerce/product-filter-chips', showCounts: true } );
+	// The chips keep the draft's order: the categories' own order (the term order the catalogue step writes from the draft's list),
+	// not WooCommerce's default by product count.
+	assert.deepEqual( n.attributes, { taxonomy: 'product_cat', displayStyle: 'woocommerce/product-filter-chips', showCounts: true, sortOrder: 'menu_order-asc' } );
 	assert.deepEqual( n.innerBlocks.map( ( x ) => x.name ), [ 'woocommerce/product-filter-chips' ] );
 	assert.equal( n.draftRef.tpl, g.key, 'its paint is read at the chip row' );
 	// RF7: the taxonomy filter sits in WooCommerce's product-filters wrapper (overlay off), which reads nothing from the draft.
@@ -119,6 +122,19 @@ test( 'shop category chips: chips narrowing the shop listing by the catalogue ca
 	assert.deepEqual( [ wrapper.attributes, wrapper.innerBlocks.map( ( x ) => x.name ), wrapper.draftRef ], [ { overlayMode: 'off' }, [ 'woocommerce/product-filter-taxonomy' ], undefined ] );
 	assert.equal( node( r, 'sgs/option-picker' ), undefined );
 	assert.ok( rows( r ).filter( ( x ) => 'button' === x.tag ).every( ( x ) => 'absorbed' === x.action && x.into === g.key ), 'the chips are the filter\'s own' );
+	// MUST FAIL (review 2): a catalogue that lists no category order (catalogue.json `categories`, which the catalogue step places on
+	// the terms) gives no sort by the categories' own order, so the chips never sort by an order nothing placed.
+	const { categoryOrder, ...unordered } = SHOP.filters;
+	const bare = node( run( page( chipRow( LABELS, true ) ), { logic: LOGIC( 'other' ), commerce: { ...SHOP, filters: unordered } } ), 'woocommerce/product-filter-taxonomy' );
+	assert.equal( bare.attributes.sortOrder, undefined );
+	assert.ok( categoryOrder.length );
+	// The shop's commerce facts carry the catalogue's category order only when the catalogue lists it.
+	const entry = { target: { template: 'archive-product' } };
+	const cat = { products: [ { draftId: 'a', categories: [ 'Vegan', 'Zookies' ] } ], categories: [ 'Zookies', 'Vegan' ] };
+	assert.deepEqual( commerceOf( entry, [], cat )?.filters?.categoryOrder, [ 'Zookies', 'Vegan' ] );
+	const { categories: dropped, ...old } = cat;
+	assert.equal( commerceOf( entry, [], old )?.filters?.categoryOrder, undefined );
+	assert.ok( dropped.length );
 	// Chips that show no number give showCounts false.
 	const plain = node( run( page( chipRow( LABELS, false ) ), { logic: LOGIC( 'other' ) } ), 'woocommerce/product-filter-taxonomy' );
 	assert.equal( plain.attributes.showCounts, false );

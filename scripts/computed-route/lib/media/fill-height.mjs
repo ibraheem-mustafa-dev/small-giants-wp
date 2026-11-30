@@ -3,6 +3,7 @@
 //
 // Read shape (`e`): { declared: { height, 'aspect-ratio' }, box: { w, h }, natural: { w, h } | null,
 //   parent: { display, alignItems, definiteHeight: boolean } }.
+// Read shape also: `ownBackground` (the element paints the picture as its own CSS background).
 // Returns { fill, inertHeight, reason }:
 //   fill           write Height Fill ("Match its space")
 //   inertHeight    `height:100%` of an indefinite parent computes to auto in the draft, so no Height is written (the file keeps its own size)
@@ -16,6 +17,21 @@ const STRETCHES = [ 'stretch', 'normal', '', undefined ];
 export function heightFill( e ) {
 	const declared = String( e?.declared?.height ?? '' ).trim();
 	const parent = e?.parent || {};
+	// A picture the element paints as its own CSS background (`ownBackground`, lib/fill-read-collect.mjs) has no size of its own, and
+	// the clone draws an <img>, which keeps the file's ratio unless its height is the layout's. Where the layout gives the box its height
+	// (height 100%, or no height in a stretched grid or flex row or above a declared min-height) and no ratio or padding sizes it, the
+	// box is Match its space; a padding-sized box, another percentage or a length keeps the rules below.
+	if ( e?.ownBackground && ! e?.declared?.[ 'aspect-ratio' ] ) {
+		// The ratio-box pattern: no height and a percentage vertical padding (ordinary padding around words sizes nothing).
+		const padded = ( ! declared || 'auto' === declared ) && [ 'padding-top', 'padding-bottom' ].some( ( k ) => /^\d*\.?\d*[1-9]\d*\.?\d*%$/.test( String( e.declared?.[ k ] ?? '' ).trim() ) );
+		const stretched = GRID_OR_FLEX.includes( parent.display ) && STRETCHES.includes( parent.alignItems );
+		// A floor is a min-height that is not 0, auto or none.
+		const min = String( e.declared?.[ 'min-height' ] ?? '' ).trim();
+		const floor = '' !== min && ! /^(auto|none|initial|0*\.?0*(px|%|r?em|vh|vw|svh|dvh|lvh)?)$/i.test( min );
+		if ( ! padded && ( '100%' === declared || ( ( ! declared || 'auto' === declared ) && ( stretched || floor ) ) ) ) {
+			return { fill: true, inertHeight: false, reason: 'a picture painted as its own background has no size of its own: its box takes the height the layout gives it' };
+		}
+	}
 	if ( '100%' === declared ) {
 		return parent.definiteHeight
 			? { fill: true, inertHeight: false, reason: 'height:100% of a definite parent' }

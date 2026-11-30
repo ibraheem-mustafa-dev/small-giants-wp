@@ -255,7 +255,14 @@ export function readCatalogue( { repo, client, rows } ) {
 		const words = ( f ) => list.records.every( ( r ) => Array.isArray( r[ f ] ) && r[ f ].every( ( x ) => 'string' === typeof x ) );
 		const catField = facets.find( ( f ) => words( f.field ) && f.files.includes( shopFile ) && ! keyedValues( ctx, list.records.flatMap( ( r ) => r[ f.field ] ) ) )?.field || null;
 		const brandField = facets.find( ( f ) => 'brand' === f.field && list.records.every( ( r ) => 'string' === typeof r.brand ) )?.field || null;
-		const catLabels = catField ? labelsFor( ctx, [ ...new Set( list.records.flatMap( ( r ) => r[ catField ] ) ) ] ) : new Map();
+		const catValues = catField ? [ ...new Set( list.records.flatMap( ( r ) => r[ catField ] ) ) ] : [];
+		const catLabels = catField ? labelsFor( ctx, catValues ) : new Map();
+		// The shop's categories in the draft's own order: the order of the label list the chips are drawn from (an entry that
+		// names no record's category, the chip that clears the choice, is left out), else the order the records first name them.
+		for ( const c of [ ...catLabels.keys() ].filter( ( k ) => catValues.includes( k ) ) ) {
+			const name = String( catLabels.get( c ) );
+			( out.categories ||= [] ).includes( name ) || out.categories.push( name );
+		}
 		const loose = facets.filter( ( f ) => f.field !== catField && f.field !== brandField );
 		const facetRead = readFacets( ctx, list, loose.map( ( f ) => f.field ), { slugify, human } );
 		out.facets.push( ...facetRead.facets );

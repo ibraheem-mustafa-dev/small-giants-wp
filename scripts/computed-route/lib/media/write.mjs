@@ -15,9 +15,10 @@ let schema = null;
 const slotSchema = () => ( schema ||= JSON.parse( fs.readFileSync( path.join( BLOCKS_DIR, '..', '..', 'schemas', 'media-slot.schema.json' ), 'utf8' ) ) );
 
 // The sizing a draft media element states that the block's slot holds beside its Source (Spec 49 section 11 rows 2 and 3,
-// lib/media/style-rows.mjs and fill-height.mjs): the ratio and the height; every other style row of the element is the universal
-// property route's (never written twice).
-const SIZING = [ 'ratio', 'height' ];
+// lib/media/style-rows.mjs and fill-height.mjs): the ratio, the height and the min height (the floor of a box whose height is the
+// layout's); every other style row of the element is the universal property route's (never written twice). The sizing written is
+// the writer's own decision (`decided`): no styling answer of the property route changes it (lib/fill-prop.mjs::OWNED).
+const SIZING = [ 'ratio', 'height', 'minHeight' ];
 // The slot keys lib/media/style-rows.mjs reads from an element's computed styles: the universal property route writes those looks.
 const PROPERTY_ROUTE = [ 'fit', 'focal', 'shape', 'radius', 'filter', 'colour', 'greyscale', 'borderWidth', 'borderStyle', 'borderColour', 'boxShadow', 'padding', 'opacity', 'blend', 'order', 'alignment' ];
 
@@ -48,10 +49,11 @@ export function itemSource( hit ) {
  * @param {Function} o.resolve ( src ) => { hit } | { reason } | { stock... }: the uploaded attachment for a draft address.
  * @param {Object|null} o.fact Fact record { alt, ratio }.
  * @param {string|null} o.caption The figcaption's words.
- * @return {{writes:Object[], unmapped:Object[], notes:string[], checks:Object[]}} Fill's decisions.
+ * @return {{writes:Object[], unmapped:Object[], notes:string[], checks:Object[], decided?:Object}} Fill's decisions; `decided` holds
+ *     the sizing settings written ({ attr: value }), left out when none is.
  */
 export function mediaWrites( { slots, attributes = {}, reads, resolve, fact = null, caption = null } ) {
-	const out = { writes: [], unmapped: [], notes: [], checks: [] };
+	const out = { writes: [], unmapped: [], notes: [], checks: [], decided: {} };
 	const gap = ( value, reason ) => out.unmapped.push( { property: 'image', value, slot: '', reason } );
 	const put = ( attr, value ) => {
 		if ( unset( attributes[ attr ] ) ) {
@@ -113,7 +115,13 @@ export function mediaWrites( { slots, attributes = {}, reads, resolve, fact = nu
 			continue;
 		}
 		put( slot.source, source );
-		SIZING.forEach( ( key ) => slot[ key ] && undefined !== composed.slot[ key ] && put( slot[ key ], composed.slot[ key ] ) );
+		SIZING.forEach( ( key ) => {
+			if ( slot[ key ] && undefined !== composed.slot[ key ] ) {
+				put( slot[ key ], composed.slot[ key ] );
+				// Written now, or already held as the draft gives it (a rerun over a filled tree): either way the writer's own.
+				( out.writes.some( ( w ) => w.attr === slot[ key ] ) || JSON.stringify( attributes[ slot[ key ] ] ) === JSON.stringify( composed.slot[ key ] ) ) && ( out.decided[ slot[ key ] ] = composed.slot[ key ] );
+			}
+		} );
 		// What the draft states for the picture and no setting of this slot takes (a `width: auto` beside a declared height) is said,
 		// never dropped. A look of the picture's own element (its fit, focal point, shape, filter, border, shadow, padding, opacity,
 		// blend) is written by the universal property route from the element's computed styles, so it is no gap of this writer.
@@ -131,5 +139,6 @@ export function mediaWrites( { slots, attributes = {}, reads, resolve, fact = nu
 			slot.caption ? put( slot.caption, escapeText( caption ) ) : gap( caption, `the draft figure has a figcaption and ${ slot.source }'s slot has no caption setting` );
 		}
 	}
+	Object.keys( out.decided ).length || delete out.decided;
 	return out;
 }

@@ -1,0 +1,6 @@
+[
+	{"file": "lib/skeleton-rules.mjs", "find": "showCounts: counted, ...( ordered ? structuredClone( C.taxonomyAttributes || {} ) : {} ) }", "replace": "showCounts: counted }", "why": "the chips take WooCommerce's default order, by product count, not the draft's"},
+	{"file": "data/skeleton-decisions.json", "find": "\"taxonomyAttributes\": { \"sortOrder\": \"menu_order-asc\" },", "replace": "\"taxonomyAttributes\": { \"sortOrder\": \"count-desc\" },", "why": "the rule's data orders the chips by product count"},
+	{"file": "lib/skeleton-rules.mjs", "find": "...( ordered ? structuredClone( C.taxonomyAttributes || {} ) : {} )", "replace": "...structuredClone( C.taxonomyAttributes || {} )", "why": "review 2: the chips sort by an order the catalogue never listed, so nothing placed it"},
+	{"file": "lib/skeleton-commerce-region.mjs", "find": "...( Array.isArray( catalogue?.categories ) ? { categoryOrder: [ ...catalogue.categories ] } : {} )", "replace": "", "why": "review 2: the shop's commerce facts never carry the catalogue's category order"}
+]

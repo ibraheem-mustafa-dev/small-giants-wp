@@ -125,7 +125,7 @@ test( 'recordSite records each facet\'s attribute id; an apply that leaves a fac
 	const runPhp = ( php ) => ( /\$steps =/.test( php ) ? JSON.stringify( { done: [], issues: [] } ) : JSON.stringify( site( done, { facets } ) ) );
 	const errors = [];
 	assert.equal( runCatalogue( { repo, client: 'demo', site: 'local', runPhp, apply: true, log: () => {}, error: ( l ) => errors.push( l ) } ), 1 );
-	assert.ok( errors.some( ( l ) => /still plans 1 product or filter step\(s\): create attribute pa_lined/.test( l ) ) );
+	assert.ok( errors.some( ( l ) => /still plans 1 product, filter or category step\(s\): create attribute pa_lined/.test( l ) ) );
 	const writes = [];
 	// The boolean facet's on-off filter is already the theme's toggle (lib/site-build-catalogue-toggle.mjs).
 	const toggle = JSON.stringify( { mods: { sgs_shop_filter_boolean_enabled: true, sgs_shop_filter_boolean_source: 'attribute', sgs_shop_filter_boolean_attribute: 'lined', sgs_shop_filter_boolean_term: 'lined', sgs_shop_filter_boolean_label: 'Lined only' }, termSlug: 'lined' } );

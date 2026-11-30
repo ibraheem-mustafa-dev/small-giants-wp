@@ -10,6 +10,7 @@ import { PHOTO_TO_COME, catalogueImages, planCatalogue, recordSite, runCatalogue
 import { catalogueApplyPhp, catalogueStatePhp, productBaseFlushPhp } from '../lib/site-build-catalogue-php.mjs';
 import { linkContext, resolveDraftLink, linkWrite } from '../lib/draft-link.mjs';
 import { repoWith } from './fixtures/catalogue/repo.mjs';
+import { run as phpRun, seed, setup as phpSetup, shop } from './fixtures/catalogue/php-shop.mjs';
 
 const ROWS = [ { route: 'Shop.dc.html', slug: 'shop', postType: 'shop', collection: 'live' }, { route: 'Item.dc.html', slug: 'product', postType: 'product', collection: 'live', template: 'single-product' } ];
 const setup = () => {
@@ -363,4 +364,140 @@ test( 'product base: a site that cannot call itself passes on the stored rules a
 	const same = baseRun( { repo, catalogue, want: 'product', flush: { ...BASE_OK, rules: 0 } } );
 	assert.deepEqual( same.calls, [ 'read', 'write', 'read' ] );
 	assert.equal( same.code, 0 );
+} );
+
+// The shop's category chips keep the draft's set and order (Spec 48 FR-48-92): a route-made product gains a category the catalogue
+// names that it lacks, and each category takes its place in the draft's order as WooCommerce's term `order` meta, which the shop's
+// category filter sorts by (menu_order-asc). Run in the stand-in WooCommerce (tests/fixtures/catalogue/php-shop.mjs, `php` on PATH).
+test( 'MUST FAIL: categories: a route-made product gains the category it lacks and an adopted one keeps its own; each category takes its place in the draft\'s order where its term has none', () => {
+	const { catalogue } = setup();
+	assert.deepEqual( catalogue.categories, [ 'Pantry', 'Sweet things', 'Gifts' ] );
+	const [ jar, box ] = catalogue.products;
+	// The plan: the route's jar holds Pantry only; the adopted box (another SKU) holds a category of its own.
+	const plan = planCatalogue( catalogue, site( [ found( jar, { categories: [ 'Pantry' ] } ), found( box, { sku: 'OTHER', categories: [ 'Teas' ] } ) ], { categories: { Pantry: { id: 30, order: null }, 'Sweet things': { id: 31, order: '4' } } } ) );
+	assert.match( plan.actions.find( ( a ) => 'jar' === a.draftId ).say, /lacks categories Sweet things$/ );
+	assert.equal( plan.actions.find( ( a ) => 'box' === a.draftId ).action, 'exists', 'a product the route did not make keeps its categories' );
+	// Sweet things holds a place a person set (unique, not 0) and Pantry none: the order is partly set, so it is left and noted.
+	assert.deepEqual( plan.categories.map( ( a ) => [ a.name, a.action, a.place ] ), [ [ 'Pantry', 'exists', null ], [ 'Sweet things', 'exists', null ], [ 'Gifts', 'create', null ] ] );
+	assert.ok( plan.notes.some( ( n ) => /partly set by a person/.test( n ) ) );
+	// With no order on any term, each takes its place in the draft's order.
+	const unset = planCatalogue( catalogue, site( [], { categories: { Pantry: { id: 30, order: null }, 'Sweet things': { id: 31, order: null } } } ) );
+	assert.deepEqual( unset.categories.map( ( a ) => [ a.name, a.action, a.place ] ), [ [ 'Pantry', 'complete', 0 ], [ 'Sweet things', 'complete', 1 ], [ 'Gifts', 'create', 2 ] ] );
+	assert.match( unset.categories[ 0 ].say, /its place 0 in the shop's order/ );
+	// The write, in the stand-in shop: the route's jar holds Pantry; Sweet things exists with a place a person set.
+	const { repo, catalogue: one } = phpSetup();
+	const st = seed();
+	st.terms[ 30 ] = { tax: 'product_cat', name: 'Pantry', slug: 'pantry', meta: {} };
+	st.terms[ 31 ] = { tax: 'product_cat', name: 'Sweet things', slug: 'sweet-things', meta: { order: 7 } };
+	st.objterms[ 50 ].product_cat = [ 30 ];
+	const s = shop( st );
+	assert.equal( one.categories.length, 3 );
+	assert.equal( phpRun( repo, s.runPhp, true ).code, 0 );
+	const after = s.state();
+	assert.deepEqual( after.objterms[ 50 ].product_cat, [ 30, 31 ], 'the jar keeps Pantry and gains Sweet things' );
+	const byName = Object.fromEntries( Object.values( after.terms ).filter( ( t ) => 'product_cat' === t.tax ).map( ( t ) => [ t.name, t.meta.order ] ) );
+	// Gifts is named by no product of this one-product catalogue, so it is not made; Sweet things' place (7) is a person's, so the
+	// order is partly set and Pantry is left without one (noted) rather than placed around it.
+	assert.deepEqual( byName, { Pantry: undefined, 'Sweet things': 7 }, 'a set place is kept' );
+	assert.ok( ! phpRun( repo, s.runPhp, false ).out.some( ( l ) => /categor/.test( l ) && ! /^note/.test( l ) ), 'a fresh read plans no category step' );
+	// Negative control: a product the route did not make keeps its own categories in the write too.
+	const st2 = seed( { sku: 'OTHER' } );
+	st2.terms[ 30 ] = { tax: 'product_cat', name: 'Pantry', slug: 'pantry', meta: {} };
+	st2.objterms[ 50 ].product_cat = [ 30 ];
+	const s2 = shop( st2 );
+	phpRun( repo, s2.runPhp, true );
+	assert.deepEqual( s2.state().objterms[ 50 ].product_cat, [ 30 ] );
+} );
+
+// Code review of fix/shop, 2026-11-30. A category the catalogue names is the site's term WordPress reuses for it (term_exists: the
+// slug, then the name, compared case-insensitively), so a name differing only in case or spacing is no category to gain again.
+const catSite = ( { jarTerms = [ 30 ], terms = {}, options = {}, sku } = {} ) => {
+	const st = seed( sku ? { sku } : {} );
+	st.terms[ 30 ] = { tax: 'product_cat', name: 'Pantry', slug: 'pantry', meta: {} };
+	st.terms[ 31 ] = { tax: 'product_cat', name: 'Sweet things', slug: 'sweet-things', meta: {} };
+	Object.assign( st.terms, terms );
+	st.objterms[ 50 ].product_cat = jarTerms;
+	st.options = options;
+	return shop( st );
+};
+const withCats = ( repo, edit ) => {
+	const f = path.join( repo, 'sites', 'demo', 'build', 'catalogue.json' );
+	const c = JSON.parse( fs.readFileSync( f, 'utf8' ) );
+	edit( c );
+	fs.writeFileSync( f, `${ JSON.stringify( c, null, 2 ) }\n` );
+};
+
+test( 'MUST FAIL: review 1: a catalogue category named differently only in case or spacing is the term the product holds; a second run plans nothing', () => {
+	const { repo } = phpSetup();
+	withCats( repo, ( c ) => {
+		c.products[ 0 ].categories = [ 'pantry', 'Sweet  things' ];
+		c.categories = [ 'pantry', 'Sweet  things' ];
+	} );
+	// Sweet things was renamed Sweet treats in wp-admin and kept its slug, which term_exists finds first.
+	const s = catSite( { terms: { 31: { tax: 'product_cat', name: 'Sweet treats', slug: 'sweet-things', meta: { order: 1 } }, 30: { tax: 'product_cat', name: 'Pantry', slug: 'pantry', meta: { order: 0 } } } } );
+	const first = phpRun( repo, s.runPhp, true );
+	assert.equal( first.code, 0, first.out.join( '\n' ) );
+	assert.ok( first.out.includes( '  done: jar: categories Sweet  things added' ), 'the write names only the category the product lacked: ' + first.out.filter( ( l ) => /done/.test( l ) ).join( '; ' ) );
+	assert.deepEqual( s.state().objterms[ 50 ].product_cat, [ 30, 31 ], 'Sweet things is gained once, as term 31' );
+	const again = phpRun( repo, s.runPhp, false ).out;
+	assert.ok( ! again.some( ( l ) => /categor/.test( l ) && ! /^note/.test( l ) ), again.join( '\n' ) );
+} );
+
+test( 'MUST FAIL: review 2: a catalogue whose products carry categories but which lists no category order stops the step with the command that remakes it', () => {
+	const { catalogue } = setup();
+	const { categories, ...old } = catalogue;
+	assert.ok( categories.length );
+	const plan = planCatalogue( old, site( catalogue.products.map( ( p ) => found( p ) ), { categories: {} } ) );
+	assert.ok( plan.problems.some( ( p ) => /catalogue\.json lists no category order.*intake\.mjs --catalogue demo/.test( p ) ), plan.problems.join( '; ' ) );
+	// Negative control: a catalogue with no category at all needs no order.
+	const none = { ...old, products: old.products.map( ( p ) => ( { ...p, categories: [] } ) ) };
+	assert.deepEqual( planCatalogue( none, site( none.products.map( ( p ) => found( p ) ), { categories: {} } ) ).problems, [] );
+} );
+
+test( 'MUST FAIL: review 3: orders WooCommerce left tied (0 on every term made in wp-admin) are placed in the draft\'s order; distinct orders are kept, with a note when they differ from the draft\'s; a partly set order is left and noted', () => {
+	const { catalogue } = setup();
+	const cats = ( o ) => site( [], { categories: o } );
+	const tied = planCatalogue( catalogue, cats( { Pantry: { id: 30, order: '0' }, 'Sweet things': { id: 31, order: '0' }, Gifts: { id: 32, order: '0' } } ) );
+	assert.deepEqual( tied.categories.map( ( a ) => [ a.name, a.action, a.place ] ), [ [ 'Pantry', 'exists', null ], [ 'Sweet things', 'complete', 1 ], [ 'Gifts', 'complete', 2 ] ] );
+	const kept = planCatalogue( catalogue, cats( { Pantry: { id: 30, order: '2' }, 'Sweet things': { id: 31, order: '0' }, Gifts: { id: 32, order: '1' } } ) );
+	assert.deepEqual( kept.categories.map( ( a ) => a.action ), [ 'exists', 'exists', 'exists' ] );
+	assert.ok( kept.notes.some( ( n ) => /category order on the site .* differs from the draft's/.test( n ) ), kept.notes.join( '; ' ) );
+	const partly = planCatalogue( catalogue, cats( { Pantry: { id: 30, order: '5' }, 'Sweet things': { id: 31, order: '0' }, Gifts: { id: 32, order: '0' } } ) );
+	assert.deepEqual( partly.categories.map( ( a ) => a.action ), [ 'exists', 'exists', 'exists' ] );
+	assert.ok( partly.notes.some( ( n ) => /partly set by a person/.test( n ) ) );
+	// The draft's order already in place says nothing.
+	assert.ok( ! planCatalogue( catalogue, cats( { Pantry: { id: 30, order: '0' }, 'Sweet things': { id: 31, order: '1' }, Gifts: { id: 32, order: '2' } } ) ).notes.some( ( n ) => /category order/.test( n ) ) );
+	// In the stand-in shop: two terms tied at 0 take their draft places and a fresh read plans nothing.
+	const { repo } = phpSetup();
+	const s = catSite( { jarTerms: [ 30, 31 ], terms: { 30: { tax: 'product_cat', name: 'Pantry', slug: 'pantry', meta: { order: 0 } }, 31: { tax: 'product_cat', name: 'Sweet things', slug: 'sweet-things', meta: { order: 0 } } } } );
+	assert.equal( phpRun( repo, s.runPhp, true ).code, 0 );
+	assert.deepEqual( [ s.state().terms[ 30 ].meta.order, s.state().terms[ 31 ].meta.order ], [ 0, 1 ] );
+} );
+
+test( 'MUST FAIL: review 6: the default category is left out by its id whatever it is named, so a product holding only it has no category', () => {
+	const { repo } = phpSetup();
+	const s = catSite( { sku: 'OTHER', jarTerms: [ 16 ], terms: { 16: { tax: 'product_cat', name: 'Uncategorised', slug: 'uncategorised', meta: {} } }, options: { default_product_cat: 16 } } );
+	const line = phpRun( repo, s.runPhp, false ).out.find( ( l ) => /^ {2}complete jar:/.test( l ) ) || '';
+	assert.match( line, /categories Pantry, Sweet things/ );
+} );
+
+// Second review of fix/shop, 2026-11-30.
+test( 'MUST FAIL: review 2.1: an order the route wrote (each category at its draft place) is its own, so a category added later takes its place', () => {
+	const { catalogue } = setup();
+	const plan = planCatalogue( catalogue, site( [], { categories: { Pantry: { id: 30, order: '0' }, 'Sweet things': { id: 31, order: '1' }, Gifts: { id: 32, order: null } } } ) );
+	assert.deepEqual( plan.categories.map( ( a ) => [ a.name, a.action, a.place ] ), [ [ 'Pantry', 'exists', null ], [ 'Sweet things', 'exists', null ], [ 'Gifts', 'complete', 2 ] ] );
+	assert.ok( ! plan.notes.some( ( n ) => /partly set by a person/.test( n ) ), plan.notes.join( '; ' ) );
+} );
+
+test( 'MUST FAIL: review 2.4: a catalogue category that is the site\'s default category (renamed) is the product\'s own, so a second run plans nothing', () => {
+	const { repo } = phpSetup();
+	withCats( repo, ( c ) => {
+		c.products[ 0 ].categories = [ 'Snacks' ];
+		c.categories = [ 'Snacks' ];
+	} );
+	const s = catSite( { jarTerms: [ 16 ], terms: { 16: { tax: 'product_cat', name: 'Snacks', slug: 'snacks', meta: { order: 0 } } }, options: { default_product_cat: 16 } } );
+	const dry = phpRun( repo, s.runPhp, false ).out;
+	assert.ok( ! dry.some( ( l ) => /categor/.test( l ) && ! /^note/.test( l ) ), dry.join( '\n' ) );
+	assert.equal( phpRun( repo, s.runPhp, true ).code, 0 );
+	assert.deepEqual( s.state().objterms[ 50 ].product_cat, [ 16 ] );
 } );
