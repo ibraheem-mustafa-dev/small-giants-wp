@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "'itemTemplate', 'eachRecord', 'widthAlternatives', 'handover'",
-		"replace": "'itemTemplate', 'eachRecord', 'handover'",
+		"find": "'loopCell', 'eachRecord', 'widthAlternatives', 'handover'",
+		"replace": "'loopCell', 'eachRecord', 'handover'",
 		"why": "the block tree Fill writes would carry the draft key"
 	},
 	{
