@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { openDb } from '../lib/db.mjs';
 import { fillStates } from '../lib/fill-state.mjs';
-import { lineDetailAtRest } from '../lib/fill-state-line-detail.mjs';
+import { lineDetailAtRest, restLineOf } from '../lib/fill-state-line-detail.mjs';
 
 const db = openDb();
 const BASE = JSON.parse( fs.readFileSync( new URL( './fixtures/fill-carried-width/calibration.json', import.meta.url ), 'utf8' ) );
@@ -89,4 +89,43 @@ test( 'MUST FAIL: a state no setting of the block holds (a current link) still g
 	};
 	const out = fillStates( { tree, nodes: [ { index: 0, name: 'sgs/button', targets: [ { id: 't', slot: '' } ] } ], reads, calFor: () => CAL, db, snapshot } );
 	assert.equal( tree[ 0 ].attributes.linkUnderlineThickness, '2px', JSON.stringify( out.unmapped.filter( ( u ) => 'text-decoration-thickness' === u.property ) ) );
+} );
+
+// Review of fix/looks, finding 3: two states giving one resting setting different values (hover 2px, focus 3px) is a
+// conflict row, never a silent overwrite; the same value twice is no conflict.
+test( 'MUST FAIL: two states that give one resting line setting different values raise a conflict and keep the first', () => {
+	const tree = [ { name: 'sgs/button', attributes: { className: 'cr-ref-x-0' }, innerBlocks: [] } ];
+	const look = ( state, thickness ) => ( { states: [ state ], declared: { ...HOVER, 'text-decoration-thickness': thickness }, rendered: { ...HOVER, 'text-decoration-thickness': thickness }, read: 'entered' } );
+	const pass = ( second ) => {
+		const t = JSON.parse( JSON.stringify( tree ) );
+		const reads = {
+			states: Object.fromEntries( WIDTHS.map( ( w ) => [ w, { looks: { t: [ look( 'hover', '2px' ), look( 'current', second ) ] } } ] ) ),
+			widths: Object.fromEntries( WIDTHS.map( ( w ) => [ w, { t: { tag: 'a', href: '/x', styles: REST } } ] ) ),
+		};
+		return { out: fillStates( { tree: t, nodes: [ { index: 0, name: 'sgs/button', targets: [ { id: 't', slot: '' } ] } ], reads, calFor: () => CAL, db, snapshot } ), attrs: t[ 0 ].attributes };
+	};
+	const clash = pass( '3px' );
+	assert.equal( clash.attrs.linkUnderlineThickness, '2px', 'the first state keeps the setting' );
+	assert.ok( clash.out.unmapped.some( ( u ) => 'text-decoration-thickness' === u.property && 'current' === u.state && /^conflict: linkUnderlineThickness already holds "2px" from the hover look/.test( u.reason ) ), JSON.stringify( clash.out.unmapped.map( ( u ) => [ u.property, u.state, u.reason ] ) ) );
+	const same = pass( '2px' );
+	assert.equal( same.attrs.linkUnderlineThickness, '2px' );
+	assert.ok( ! same.out.unmapped.some( ( u ) => /^conflict/.test( u.reason ) ), 'the same value twice is no conflict' );
+	// A value the setting already holds from another writer (the resting pass, another element) is a conflict too.
+	const held = statePass( { attributes: { linkUnderlineThickness: '5px' } } );
+	assert.equal( held.attrs.linkUnderlineThickness, '5px' );
+	assert.ok( held.out.unmapped.some( ( u ) => 'text-decoration-thickness' === u.property && /^conflict: linkUnderlineThickness already holds "5px"/.test( u.reason ) ) );
+} );
+
+// Finding 4: a draft underlined at rest through the `text-decoration` shorthand, its longhand unread, draws a line at rest;
+// a width with no resting read at all says nothing about the line, so the detail is not moved.
+test( 'MUST FAIL: a resting underline read only as the text-decoration shorthand, or not read at all, keeps the detail off the resting setting', () => {
+	const { 'text-decoration-line': _line, ...noLonghand } = REST;
+	const shorthand = statePass( { rest: { ...noLonghand, 'text-decoration': 'underline solid rgb(58, 42, 34)' } } );
+	assert.equal( shorthand.attrs.linkUnderlineThickness, undefined, 'an underline at rest through the shorthand' );
+	const plainShort = statePass( { rest: { ...noLonghand, 'text-decoration': 'none solid rgb(58, 42, 34)' } } );
+	assert.equal( plainShort.attrs.linkUnderlineThickness, '2px', 'the shorthand reading no line counts as no line' );
+	const unread = statePass( { rest: noLonghand } );
+	assert.equal( unread.attrs.linkUnderlineThickness, undefined, 'no resting line read: nothing is known about the rest' );
+	assert.deepEqual( restLineOf( { widths: { 375: { t: { styles: { 'text-decoration-line': 'none' } } }, 768: { t: { missing: true } } }, declared: { 768: { t: { 'text-decoration-line': 'underline' } }, 1440: { t: { 'text-decoration': 'underline' } } } }, 't' ), { 375: 'none', 1440: 'underline' }, 'a width the element is missing at is not read, whatever a rule declares there' );
+	assert.equal( lineDetailAtRest( { db, block: 'sgs/button', prop: 'text-decoration-thickness', state: 'hover', rest: every( 'auto' ), restLine: { 375: 'none' }, stateLine: every( 'underline' ) } ), false, 'a state width with no resting read' );
 } );

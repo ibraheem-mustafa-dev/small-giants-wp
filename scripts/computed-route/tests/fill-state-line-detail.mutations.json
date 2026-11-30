@@ -36,12 +36,6 @@
 		"why": "a resting value of the draft's own is overwritten"
 	},
 	{
-		"file": "lib/fill-state-line-detail.mjs",
-		"find": "if ( ! restWidths.length || ! stateWidths.length ||",
-		"replace": "if ( ! stateWidths.length ||",
-		"why": "no resting read counts as no line"
-	},
-	{
 		"file": "lib/fill-state.mjs",
 		"find": "const gap = atRest || lineDetail ? null : stateGap( writeState, held );",
 		"replace": "const gap = atRest ? null : stateGap( writeState, held );",
@@ -58,5 +52,59 @@
 		"find": "...( lineDetail ? { via: `line-detail:",
 		"replace": "...( false ? { via: `line-detail:",
 		"why": "the write does not say why it went to the resting setting"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "const res = lineClash ? { status: 'gap', gap: lineClash } : resolved;",
+		"replace": "const res = resolved;",
+		"why": "a second state's value silently overwrites the first"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "lineDetail && lineTaken.set( w.attr, { value: w.value, state } );",
+		"replace": "",
+		"why": "the pass forgets what a line detail wrote, so a second state is never checked against it"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "if ( earlier && ! same( earlier.value, value ) ) {",
+		"replace": "if ( earlier ) {",
+		"why": "the same value twice is a conflict"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "if ( ! earlier && ! [ undefined, null, '' ].includes( current ) && ! same( current, value ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a value another writer gave the setting is overwritten"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "restLine: restLineOf( reads, target.id ),",
+		"replace": "restLine: restValue( reads, target.id, 'text-decoration-line' ),",
+		"why": "an unread resting line falls back to the initial none"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "undefined !== v ? ( out[ w ] = String( v ) ) : undefined !== short && ( out[ w ] = lineOf( 'text-decoration', short ) );",
+		"replace": "undefined !== v && ( out[ w ] = String( v ) );",
+		"why": "a resting underline read only as the shorthand is not seen"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "stateWidths.some( ( w ) => ! restWidths.includes( w ) ) || ",
+		"replace": "",
+		"why": "a state width with no resting read counts as no line"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "return lines.length ? lines.join( ' ' ) : 'none';",
+		"replace": "return 'none';",
+		"why": "the shorthand never draws a line"
+	},
+	{
+		"file": "lib/fill-state-line-detail.mjs",
+		"find": "if ( snap?.missing ) {",
+		"replace": "if ( false ) {",
+		"why": "a width the element is missing at is read"
 	}
 ]

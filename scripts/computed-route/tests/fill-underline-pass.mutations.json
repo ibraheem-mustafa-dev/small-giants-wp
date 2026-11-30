@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/fill-state.mjs",
-		"find": "const res = choice ? { status: 'gap', gap: 'conflict', detail: choice } : chosen ?? (",
-		"replace": "const res = chosen ?? (",
+		"find": "const resolved = choice ? { status: 'gap', gap: 'conflict', detail: choice } : chosen ?? (",
+		"replace": "const resolved = chosen ?? (",
 		"why": "the state choice replaces another look's value"
 	},
 	{
