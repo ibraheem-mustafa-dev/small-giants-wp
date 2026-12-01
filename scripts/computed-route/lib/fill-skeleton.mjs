@@ -198,6 +198,30 @@ function rowProblems( node, label ) {
 	return problems;
 }
 
+// A pseudo-layer slot Fill does not read. A layer the draft paints is read from its element; only the block's leading layer
+// may name a draft element of its own: a mark set before the block's words that the block draws as that layer
+// (lib/skeleton-conserve-slots.mjs).
+const refusedLayer = ( slot, finder, draftRef ) => /::(before|after)$/.test( slot ) && ( slot !== LEADING_LAYER || JSON.stringify( finder ) === JSON.stringify( draftRef ) );
+
+// Takes those slots off a proposed skeleton and returns one line each: the element stays unread and said, and the surface is
+// still filled. A pairing may reach such a path through a calibrated part drawn as a layer.
+export function dropRefusedLayers( tree ) {
+	const said = [];
+	for ( const { index, name, node } of skeletonNodes( tree ) ) {
+		for ( const [ slot, finder ] of Object.entries( node.draftSlots || {} ) ) {
+			if ( refusedLayer( slot, finder, node.draftRef ) ) {
+				delete node.draftSlots[ slot ];
+				said.push( `node ${ index } (${ name }) slot "${ slot }" is a pseudo layer paired with a draft element of its own, which Fill cannot read: left unpaired` );
+			}
+		}
+		if ( node.draftSlots && ! Object.keys( node.draftSlots ).length ) {
+			delete node.draftSlots;
+			delete node.draftSlotsOnly;
+		}
+	}
+	return said;
+}
+
 // What is wrong with a skeleton's draft keys, as readable lines (empty when sound). The style lint (R-47-10) is
 // lint.mjs::lintSkeleton; this checks only what Fill itself reads.
 export function skeletonProblems( tree ) {
@@ -231,9 +255,7 @@ export function skeletonProblems( tree ) {
 		for ( const [ slot, finder ] of Object.entries( node.draftSlots || {} ) ) {
 			if ( '' === slot ) {
 				problems.push( `${ label } draftSlots has an empty slot key (the block root is the draftRef)` );
-			} else if ( /::(before|after)$/.test( slot ) && ( slot !== LEADING_LAYER || JSON.stringify( finder ) === JSON.stringify( node.draftRef ) ) ) {
-				// A layer the draft paints is read from its element. The block's leading layer may name a draft element of its
-				// own: a mark set before the block's words that the block draws as that layer (lib/skeleton-conserve-slots.mjs).
+			} else if ( refusedLayer( slot, finder, node.draftRef ) ) {
 				problems.push( `${ label } slot "${ slot }" names a pseudo layer: a layer is read from its element, name the element` );
 			} else if ( finderProblem( finder ) ) {
 				problems.push( `${ label } slot "${ slot }": ${ finderProblem( finder ) }` );

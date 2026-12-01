@@ -16,6 +16,7 @@ import { fileURLToPath } from 'url';
 import { openDb } from '../lib/db.mjs';
 import { loadFacts } from '../lib/skeleton-facts.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
+import * as fillSkeleton from '../lib/fill-skeleton.mjs';
 import { absorbedSlots, leadingLooks, leadingMark, LEADING_LAYER } from '../lib/skeleton-conserve-slots.mjs';
 import { skeletonNodes, skeletonProblems, cleanTree } from '../lib/fill-skeleton.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
@@ -125,6 +126,21 @@ test( 'MUST FAIL: the skeleton lint lets the leading layer name a draft element 
 	assert.match( skeletonProblems( tree( { '::before': { tpl: 'Root/2#0' } } ) ).join( '\n' ), /names a pseudo layer/, 'the node\'s own element: its layer is read from it' );
 	assert.match( skeletonProblems( tree( { '::after': { tpl: 'Root/3#0' } } ) ).join( '\n' ), /names a pseudo layer/ );
 	assert.match( skeletonProblems( tree( { '.x::before': { tpl: 'Root/3#0' } } ) ).join( '\n' ), /names a pseudo layer/ );
+} );
+
+test( 'MUST FAIL: a pseudo slot Fill refuses is taken off a proposed skeleton and said, so the surface is still filled', () => {
+	const tree = [
+		{ name: 'sgs/nav-bar-menu', draftRef: { tpl: 'Root/45#0' }, draftSlots: { '.bar > .item': { tpl: 'Root/47#0' }, '.bar > .subtoggle::before': { tpl: 'Root/50#0' } }, innerBlocks: [] },
+		{ name: 'sgs/label', draftRef: { tpl: 'Root/2#0' }, draftSlots: { '::before': { tpl: 'Root/3#0' } }, innerBlocks: [] },
+		{ name: 'sgs/nav-bar-menu', draftSlotsOnly: true, draftSlots: { '.subtoggle::after': { tpl: 'Root/60#0' } }, innerBlocks: [] },
+	];
+	const said = fillSkeleton.dropRefusedLayers( tree );
+	assert.deepEqual( Object.keys( tree[ 0 ].draftSlots ), [ '.bar > .item' ] );
+	assert.deepEqual( Object.keys( tree[ 1 ].draftSlots ), [ '::before' ], 'negative control: the leading layer naming its own element stays' );
+	assert.deepEqual( [ tree[ 2 ].draftSlots, tree[ 2 ].draftSlotsOnly ], [ undefined, undefined ], 'a node left with no slot to read' );
+	assert.equal( said.length, 2, said.join( ' | ' ) );
+	assert.match( said[ 0 ], /node 0 \(sgs\/nav-bar-menu\).*subtoggle::before/ );
+	assert.deepEqual( skeletonProblems( tree ), [] );
 } );
 
 // Fill on the label's checked-in record: the dot's own element read at the label's leading layer writes the dot's colour and size.
