@@ -32,6 +32,9 @@ from deploy_scratch import scratch_dir
 MAX_REMOTE_COMMAND = 8000
 MARKER = "SGS_CART_SWEEP "
 SWEEP_LIB = Path(__file__).resolve().parent / "lib" / "cart-trigger-sweep.php"
+# The delimiter pattern and result check the library loads from beside it; the command carries it first, in its place.
+SHARED_LIB = Path(__file__).resolve().parent / "lib" / "sweep-preg.php"
+SHARED_REQUIRE = "require_once __DIR__ . '/sweep-preg.php';"
 CART_BLOCK_JSON = REPO_ROOT / "plugins" / "sgs-blocks" / "src" / "blocks" / "cart" / "block.json"
 
 _DRY_RUN_PHP = r"""
@@ -67,8 +70,11 @@ def build_has_shared_trigger() -> bool:
 
 
 def check_php(lib_source: str | None = None) -> str:
-    """The PHP the target runs: the sweep's rewrite functions, then a loop that collects the posts the rewrite would change."""
+    """The PHP the target runs: the shared delimiter pattern, the sweep's rewrite functions (their require of it taken out),
+    then a loop that collects the posts the rewrite would change."""
     source = SWEEP_LIB.read_text(encoding="utf-8") if lib_source is None else lib_source
+    shared = re.sub(r"^\s*<\?php", "", SHARED_LIB.read_text(encoding="utf-8"), count=1)
+    source = "<?php\n" + shared + "\n" + re.sub(r"^\s*<\?php", "", source.replace(SHARED_REQUIRE, ""), count=1)
     source = re.sub(r"/\*.*?\*/", "", source, flags=re.S)  # docblocks: the command must fit one ssh call
     source = re.sub(r"[ \t]*//[^\n]*", "", source)  # line comments (the library holds no string with two slashes in a row)
     source = re.sub(r"\n\s*\n+", "\n", source)
@@ -111,7 +117,7 @@ def refusal_lines(target_key: str, wp_content: str, data: dict) -> list[str]:
         "this build reads triggerPadding, triggerSize and triggerBorderRadius only: deployed first, the header loses its padding, height and radius.",
         "sweep first, then deploy straight after:",
         f"  1. bash scripts/local-wp/backup-remote-db.sh {target_key} cart-trigger",
-        "  2. ssh hd \"mkdir -p ~/lib\" && scp plugins/sgs-blocks/scripts/sweep-cart-trigger-attrs.php hd:~/ && scp plugins/sgs-blocks/scripts/lib/cart-trigger-sweep.php hd:~/lib/",
+        "  2. ssh hd \"mkdir -p ~/lib\" && scp plugins/sgs-blocks/scripts/sweep-cart-trigger-attrs.php hd:~/ && scp plugins/sgs-blocks/scripts/lib/cart-trigger-sweep.php plugins/sgs-blocks/scripts/lib/sweep-preg.php hd:~/lib/",
         f"  3. ssh hd \"cd {wp_root} && wp eval-file ~/sweep-cart-trigger-attrs.php --user=1\"   (dry run: it must list every post above)",
         f"  4. ssh hd \"cd {wp_root} && wp eval-file ~/sweep-cart-trigger-attrs.php apply --user=1\"   (it refuses a post that holds a value it cannot keep whole, such as two different corner radii or a size the new control prints differently: fix it in the editor, or add the word accept-conflicts after `apply` to keep what it lists)",
     ]

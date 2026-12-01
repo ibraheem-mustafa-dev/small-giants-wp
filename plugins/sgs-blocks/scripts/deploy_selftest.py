@@ -740,8 +740,11 @@ def self_test_ship() -> list[str]:
 
 def self_test_vendor_shell() -> list[str]:
     """Self-test case 27: the isolated worktree's vendor/ is a real folder whose composer files are its own, so a
-    composer write there never reaches the shared checkout, while the packages are still read from it.
-    Planted fault: vendor/ linked whole, as before 2026-11-11."""
+    composer write there never reaches the shared checkout, while the packages are still read from it; and its bin/
+    is its own, so `php vendor/bin/phpunit` loads the worktree's autoloader, the one tests/php/bootstrap.php loads.
+    Planted faults: vendor/ linked whole, as before 2026-11-11; bin/ linked like a package folder, as before
+    2026-12-01 (phpunit then declared the shared autoloader class and the bootstrap's second declaration was fatal, so
+    all six php-suite parts failed in the isolated worktree)."""
     failures: list[str] = []
 
     def problems_with(build) -> list[str]:
@@ -753,6 +756,8 @@ def self_test_vendor_shell() -> list[str]:
             (shared / "composer" / "autoload_psr4.php").write_text("shared", encoding="utf-8")
             (shared / "autoload.php").write_text("shared", encoding="utf-8")
             (shared / "spatie" / "color" / "Hex.php").write_text("<?php // Hex", encoding="utf-8")
+            (shared / "bin").mkdir()
+            (shared / "bin" / "phpunit").write_text("<?php // proxy: __DIR__ . '/..'.'/autoload.php'", encoding="utf-8")
             wt = Path(td) / "wt" / "vendor"
             wt.parent.mkdir()
             build(shared, wt)
@@ -763,13 +768,24 @@ def self_test_vendor_shell() -> list[str]:
                 found.append("a composer write in the worktree changed the shared checkout's vendor/")
             if not (wt / "spatie" / "color" / "Hex.php").is_file():
                 found.append("the worktree cannot read the shared packages")
+            proxy = (wt / "bin" / "phpunit").resolve()
+            if not proxy.is_file() or shared.resolve() in proxy.parents:
+                found.append("vendor/bin is the shared checkout's, so phpunit loads the shared autoloader beside the worktree's")
         return found
 
     def link_whole(src, dst):
         os.symlink(src, dst, target_is_directory=True)
 
+    def link_bin_too(src, dst):
+        dst.mkdir()
+        for entry in src.iterdir():
+            if entry.name in ("composer", "autoload.php"):
+                (shutil.copytree if entry.is_dir() else shutil.copy2)(entry, dst / entry.name)
+            else:
+                os.symlink(entry, dst / entry.name, target_is_directory=entry.is_dir())
+
     try:
-        real, planted = problems_with(vendor_shell), problems_with(link_whole)
+        real, planted, planted_bin = problems_with(vendor_shell), problems_with(link_whole), problems_with(link_bin_too)
     except OSError as exc:
         return [f"vendor shell: could not create links here ({exc})"]
     print(f"  [vendor case] the worktree's composer writes stay in the worktree: real={'GREEN' if not real else 'RED'}; "
@@ -777,6 +793,8 @@ def self_test_vendor_shell() -> list[str]:
     failures.extend(f"vendor shell: {p_}" for p_ in real)
     if not planted:
         failures.append("vendor shell NEGATIVE CONTROL: a whole-folder link passed, so the check cannot fail")
+    if not any("vendor/bin" in p_ for p_ in planted_bin):
+        failures.append("vendor shell NEGATIVE CONTROL: a linked vendor/bin passed, so the check cannot fail")
     return failures
 
 

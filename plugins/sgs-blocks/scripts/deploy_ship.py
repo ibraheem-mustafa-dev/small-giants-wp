@@ -298,7 +298,12 @@ def step_local_cleanup(dry_run: bool) -> int:
 
 def vendor_shell(src: Path, dst: Path) -> None:
     """A real vendor/ for the worktree: its own copy of composer/ and autoload.php (the only files
-    composer_dump_autoload() writes), and a link to each package folder of the shared vendor/.
+    composer_dump_autoload() writes) and of bin/, and a link to each package folder of the shared vendor/.
+
+    bin/ holds Composer's proxy scripts, which load `__DIR__/../autoload.php`. Linked, `php vendor/bin/phpunit` loaded the
+    shared checkout's autoloader and tests/php/bootstrap.php then loaded the worktree's, whose class has the same name: a
+    fatal redeclaration before any test, so every php-suite part failed in the isolated worktree. A copy keeps both on
+    the worktree's own autoloader.
 
     Composer computes the autoloader's base path from vendor/'s real location. With vendor/ itself a link, that is
     the shared checkout, so the base path climbed into this temp worktree, the shared checkout's autoloader was
@@ -308,7 +313,7 @@ def vendor_shell(src: Path, dst: Path) -> None:
     """
     dst.mkdir()
     for entry in src.iterdir():
-        if entry.name in ("composer", "autoload.php"):
+        if entry.name in ("composer", "autoload.php", "bin"):
             if entry.is_dir():
                 shutil.copytree(entry, dst / entry.name)
             else:
