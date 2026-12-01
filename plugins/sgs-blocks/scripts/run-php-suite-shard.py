@@ -3,8 +3,16 @@
 run-php-suite-shard.py: run one part of the PHPUnit suite, so the six parts run side by side as full-tier gates.
 
 The whole suite takes about 12 minutes in one process. Split into N parts of about equal recorded test time, each part
-is one `phpunit <files...>` call that the gate runner runs beside the others. Every test file must pass on its own for
-this to hold (each file loads the stubs and plugin files it needs); `--plan` shows which files each part runs.
+is one PHPUnit call that the gate runner runs beside the others.
+
+What a part runs: PHPUnit loads every test file the configuration names, exactly as a whole run does, and `--filter`
+runs only the test classes of this part's files. Loading every file matters: many test files declare WordPress stubs
+(guarded by function_exists) with different bodies, and the first file to load wins, so a part that loaded only its own
+files could get a different stub than the whole run and fail (seen on 2026-12-01: FloatingUiCustomiserTest's
+get_option() reached SafetyGuardTest ahead of SiteInfoTest's). Loading every file takes about 2.5 s. Each test class
+must be named after its file (PHPUnit's own rule); a part refuses to run if PHPUnit lists a class no file is named
+after, because no part's filter would run it. Every test file also passes on its own (`--each-alone`), so a part never
+depends on which tests ran before it.
 
 How a part is chosen: the test files PHPUnit lists (`--list-test-files`) are weighed by their recorded seconds in
 `scripts/data/php-suite-times.json` (a file with no recorded time weighs the median of the recorded ones), then dealt
@@ -30,6 +38,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -143,6 +152,30 @@ def do_plan(parts: int) -> int:
     return 0
 
 
+def class_filter(files: list[str]) -> str:
+    """The --filter regex that runs exactly the test classes named after these files (namespaced or not)."""
+    names = sorted(Path(f).stem for f in files)
+    bad = [n for n in names if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", n)]
+    if bad:
+        raise ValueError(f"test file names that are not class names: {bad}")
+    # \b: the class name starts the test name or follows its namespace's last backslash, never mid-word.
+    return r"/\b(?:" + "|".join(names) + ")::/"
+
+
+def listed_classes() -> set[str]:
+    """The short name of every test class PHPUnit lists (namespace dropped)."""
+    proc = subprocess.run([*_PHPUNIT, "--list-tests", "--colors=never"], cwd=str(_PLUGIN_DIR), capture_output=True,
+                          text=True, encoding="utf-8", errors="replace", env=_child_env())
+    if proc.returncode != 0:
+        sys.exit(f"[php-suite] FATAL: phpunit --list-tests exited {proc.returncode}:\n{proc.stdout}{proc.stderr}")
+    out = set()
+    for line in proc.stdout.splitlines():
+        line = line.strip()
+        if line.startswith("- ") and "::" in line:
+            out.add(line[2:].split("::", 1)[0].rsplit("\\", 1)[-1])
+    return out
+
+
 def do_shard(shard: int, parts: int) -> int:
     if not 1 <= shard <= parts:
         print(f"[php-suite] FATAL: --shard {shard} is outside 1..{parts}")
@@ -152,9 +185,13 @@ def do_shard(shard: int, parts: int) -> int:
     if not mine:
         print(f"[php-suite] FATAL: part {shard} of {parts} holds no test files ({len(files)} files listed)")
         return 2
-    print(f"[php-suite] part {shard} of {parts}: {len(mine)} of {len(files)} test files, "
+    orphans = sorted(listed_classes() - {Path(f).stem for f in files})
+    if orphans:
+        print(f"[php-suite] FATAL: test classes named after no test file, so no part would run them: {orphans}")
+        return 2
+    print(f"[php-suite] part {shard} of {parts}: the tests of {len(mine)} of {len(files)} test files, "
           f"{weights_of(mine, times, files):.1f} s recorded", flush=True)
-    proc = subprocess.run([*_RUN, *mine], cwd=str(_PLUGIN_DIR), env=_child_env())
+    proc = subprocess.run([*_RUN, "--filter", class_filter(mine)], cwd=str(_PLUGIN_DIR), env=_child_env())
     return proc.returncode
 
 
@@ -216,6 +253,19 @@ def do_self_test() -> int:
         check("zero parts is refused", False)
     except ValueError:
         check("zero parts is refused", True)
+
+    rx = class_filter(["tests/php/BTest.php", "tests/php/ATest.php"])
+    check("the filter names each part's classes, sorted", rx == r"/\b(?:ATest|BTest)::/", rx)
+    pat = re.compile(rx[1:-1])
+    check("the filter matches a plain and a namespaced class, data sets included",
+          all(pat.search(n) for n in ("ATest::test_x", r"SGS\Blocks\Tests\BTest::test_y with data set #0")))
+    check("the filter never matches a class that only ends with a part's class name",
+          not pat.search("XATest::test_x") and not pat.search("ATestCase::test_x"))
+    try:
+        class_filter(["tests/php/run-x-standalone.php"])
+        check("a file name that is not a class name is refused", False)
+    except ValueError:
+        check("a file name that is not a class name is refused", True)
 
     junit = (
         '<?xml version="1.0"?><testsuites><testsuite name="SGS Blocks">'
