@@ -94,9 +94,14 @@ test( 'MUST FAIL: a menu whose draft items are all addresses no row holds is sti
 
 test( 'MUST FAIL: a menu of outside links alone is built only when a theme location or a surface binds it, and a hand-made menu of that name is left alone with a note', () => {
 	const menuItems = [ ...MENUS, OUTSIDE( 'social' ) ];
-	const loose = wanted( ROWS(), menuItems );
-	assert.equal( loose.menus.social, undefined, 'no theme location and no surface binds "social", so it is not made' );
+	const body = [ ...MENUS, OUTSIDE( 'social', 'page' ) ];
+	const loose = wanted( ROWS(), body, { menuItems: body } );
+	assert.equal( loose.menus.social, undefined, 'drawn in a page body, with no theme location and no surface binding "social", it is not made' );
 	assert.ok( loose.notes.some( ( n ) => /the social menu's draft links are all outside addresses and no theme location or surface binds a menu of that name, so it is not built/.test( n ) ), 'the unbuilt menu is noted with the reason' );
+	const footers = [ ...MENUS, OUTSIDE( 'footer-2' ), OUTSIDE( 'social', 'header' ) ];
+	const shown = wanted( ROWS(), footers, { menuItems: footers } );
+	assert.equal( shown.menus[ 'footer-2' ]?.length, 2, 'a second link group the draft draws in its footer is the footer\'s, so it is made' );
+	assert.equal( shown.menus.social?.length, 2, 'so is a link group the draft draws in its header' );
 	const drawer = [ ...MENUS, OUTSIDE( 'quick-links', 'drawer' ) ];
 	assert.equal( wanted( ROWS(), drawer, { menuItems: drawer } ).menus[ 'quick-links' ]?.length, 2, 'a drawer binds its own navigation group\'s menu, so it is made' );
 	assert.equal( wanted( ROWS(), [ ...MENUS, OUTSIDE( 'drawer-2' ) ] ).menus[ 'drawer-2' ]?.length, 2, 'a drawer binds a menu named drawer-*, so it is made' );
@@ -175,6 +180,11 @@ const DRAFT = `<!doctype html>
   <a href="Shop.dc.html">Sale<span style="border:1px solid #abc0ef">Hot</span></a>
   <a href="Shop.dc.html">Offer<span style="background:transparent;background-color:#fc0">Now</span></a>
   <a href="Shop.dc.html"><span style="background:#fc0;background-color:transparent">Shop</span> reset</a>
+  <a href="Shop.dc.html">Black<span style="border:1px solid rgb(0,0,0)">Edge</span></a>
+  <a href="Shop.dc.html">Dark<span style="background:hsl(0,0%,0%)">Tile</span></a>
+  <a href="Shop.dc.html">Red<span style="background-color:rgb(255 0 0)">Dot</span></a>
+  <a href="Shop.dc.html">Token<span style="border:1px solid var(--chip-edge, transparent)">Ring</span></a>
+  <a href="Shop.dc.html"><span style="border:1px solid #000;border-color:transparent transparent">Shop</span> twice</a>
 </nav>
 </x-dc>
 </body></html>
@@ -207,6 +217,11 @@ test( 'MUST FAIL: a nav link\'s words leave out an aria-hidden arrow and take a 
 			{ label: 'Sale', badge: 'Hot' },
 			{ label: 'Offer', badge: 'Now' },
 			{ label: 'Shop reset' },
+			{ label: 'Black', badge: 'Edge' },
+			{ label: 'Dark', badge: 'Tile' },
+			{ label: 'Red', badge: 'Dot' },
+			{ label: 'Token', badge: 'Ring' },
+			{ label: 'Shop twice' },
 		], 'a box that paints nothing (a zero border, a see-through or reset background, a border in a see-through colour) is words, not a chip' );
 	} finally {
 		fs.rmSync( dir, { recursive: true, force: true } );

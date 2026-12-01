@@ -116,3 +116,20 @@ def test_an_override_entry_wins_over_the_native_file_as_the_seeder_merges_them(m
     monkeypatch.setitem(mod.ATTR_CLASSIFICATION_OVERRIDES, (slug, attr), {"css_property": "outline-color"})
     keys = set(_native_violations(mod.run(_conn([(slug, attr, "outline-color", spec["css_element"])])), slug))
     assert f"cssprop:native-mismatch:{slug}:{attr}" not in keys, "the override's value is the one the seeder stores"
+
+
+def test_a_field_the_native_file_omits_keeps_an_earlier_layer_value_as_the_seeder_merges_them(monkeypatch):
+    """The seeder merges the derived layer, fx:*, the extension roster, the native file and the overrides in that order, and a
+    field one layer omits keeps the earlier layer's value: a native row the file gives no css_element holds the derived
+    layer's, and that is no mismatch."""
+    slug, attr, spec = _listed()[0]
+    mod = _check_module()
+    real = mod._collect_native_setting_overrides
+    monkeypatch.setattr(mod, "_collect_native_setting_overrides", lambda cur: {
+        k: ({"css_property": v["css_property"]} if k == (slug, attr) else v) for k, v in real(cur).items()
+    })
+    monkeypatch.setattr(mod, "_load_css_property_classifications", lambda: {(slug, attr): {"css_element": "from-derived"}})
+    keys = set(_native_violations(mod.run(_conn([(slug, attr, spec["css_property"], "from-derived")])), slug))
+    assert f"cssprop:native-mismatch:{slug}:{attr}" not in keys, "the derived layer's css_element is what the seeder stores"
+    wrong = set(_native_violations(mod.run(_conn([(slug, attr, spec["css_property"], "not-a-part")])), slug))
+    assert f"cssprop:native-mismatch:{slug}:{attr}" in wrong, "negative control: a value no layer declares is still reported"

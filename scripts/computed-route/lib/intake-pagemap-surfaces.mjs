@@ -197,12 +197,18 @@ export function plainLabel( text, c ) {
 // none, see-through or a reset keyword; a border paints unless its style is none or hidden, every width it gives is zero or its
 // colour is see-through (a shorthand giving no width draws the initial medium width; `border-width` paints with a width above
 // zero or a keyword). A see-through colour is `transparent`, a hex colour whose alpha digits are zero (`#fff0`, `#ffffff00`)
-// or a colour function whose alpha is zero (`rgba(0,0,0,0)`, `rgb(255 255 255 / 0)`, `hsla(0,0%,0%,0%)`). Declarations
-// apply in order, as CSS applies them: a later `background-color` or `border-color` replaces an earlier one.
+// or a colour function whose alpha is zero (`rgba(0,0,0,0)`, `rgb(255 255 255 / 0)`, `hsla(0,0%,0%,0%)`): the fourth
+// comma-separated argument or the value after `/`, never a colour channel (`rgb(0,0,0)` is black). A `var()` is no colour
+// the draft states, so a see-through fallback inside one clears nothing; a `border-color` giving several sides is clear when
+// every one is. Declarations apply in order, as CSS applies them: a later `background-color` or `border-color` replaces an
+// earlier one.
 const RESET = /^(initial|inherit|unset|revert|revert-layer)$/;
-const SEE_THROUGH = /transparent|(?:rgba?|hsla?)\([^)]*[,/](?:0(?:\.0*)?|\.0+)%?\)|#[0-9a-f]{3}0(?![0-9a-f])|#[0-9a-f]{6}00(?![0-9a-f])/.source;
-const CLEAR = new RegExp( `^(?:none|${ SEE_THROUGH })$` );
+const ZERO = '(?:0(?:\\.0*)?|\\.0+)%?';
+const SEE_THROUGH = `transparent|(?:rgba?|hsla?)\\((?:[^,()/]*,){3}${ ZERO }\\)|(?:rgba?|hsla?)\\([^()/]*\\/${ ZERO }\\)|#[0-9a-f]{3}0(?![0-9a-f])|#[0-9a-f]{6}00(?![0-9a-f])`;
+const CLEAR = new RegExp( `^(?:none|(?:${ SEE_THROUGH })+)$` );
 const CLEAR_IN = new RegExp( SEE_THROUGH );
+// A declared value with every var() taken out: a custom property is no colour the draft states.
+const stated = ( v ) => v.replace( /var\((?:[^()]|\([^()]*\))*\)/g, '' );
 const paintsBackground = ( v ) => '' !== v && ! RESET.test( v ) && ! CLEAR.test( v );
 // Whether a `border` or `border-width` declaration draws a line of some width, whatever its colour.
 function drawsBorder( prop, v ) {
@@ -231,7 +237,7 @@ const paintsBox = ( css ) => {
 		} else if ( /^border(-width)?$/.test( prop ) ) {
 			box.line = drawsBorder( prop, v );
 			// The shorthand sets the colour too (`currentcolor` when it names none).
-			box.clearLine = 'border' === prop ? CLEAR_IN.test( v ) : box.clearLine;
+			box.clearLine = 'border' === prop ? CLEAR_IN.test( stated( v ) ) : box.clearLine;
 		} else if ( 'border-color' === prop ) {
 			box.clearLine = CLEAR.test( v );
 		}

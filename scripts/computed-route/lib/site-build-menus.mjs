@@ -33,11 +33,12 @@ import { LAYOUT_TYPES, boundMenu, drawerMenuNames, hasPost, menuSurfaceKind, row
 
 const labelOf = ( row ) => ( 'sgs_mega_menu' === row.postType ? megaPanelLabel( row.title ) : row.title );
 
-// Whether a surface binds a menu of this name (lib/site-build-map.mjs::boundMenu): the header and the footer bind the menu named
-// like their kind, a drawer binds the menus its own navigation groups made (`menuItems` region 'drawer') or, with none, the
-// menus named `drawer` or `drawer-*`.
+// Whether a surface shows a menu of this name: the header and the footer bind the menu named like their kind
+// (lib/site-build-map.mjs::boundMenu), a drawer the menus named `drawer` or `drawer-*`, and a header, footer or drawer the
+// menus the draft draws in it (`menuItems` region: a drawer's own navigation groups, a footer's second link group
+// `footer-2`). A menu the draft draws elsewhere (a page body) is no surface's.
 export const surfaceBinds = ( name, menuItems = [] ) => Object.values( LAYOUT_TYPES ).includes( name ) || drawerMenuNames( [ name ] ).length > 0
-	|| ( menuItems || [] ).some( ( m ) => m.menu === name && 'drawer' === m.region );
+	|| ( menuItems || [] ).some( ( m ) => m.menu === name && Object.values( LAYOUT_TYPES ).includes( m.region ) );
 
 export function desiredMenus( rows, linkText = {}, surfaces = {}, menuLinks = { links: {}, pending: [], labels: [], slots: {} }, site = {} ) {
 	const problems = [];
