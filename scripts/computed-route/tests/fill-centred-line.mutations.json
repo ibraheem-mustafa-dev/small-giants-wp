@@ -1,0 +1,116 @@
+[
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "if ( ! widths.length || ! widths.every( ( w ) => centresAt( { reads, target, w } ) ) ) {",
+		"replace": "if ( ! widths.length || ! widths.some( ( w ) => centresAt( { reads, target, w } ) ) ) {",
+		"why": "a box centred at some widths only is written"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "return centre( at( 'justify-content' ) ) && centre( at( 'align-items' ) );",
+		"replace": "return centre( at( 'align-items' ) );",
+		"why": "a flex box that does not centre across counts"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "return centre( at( 'justify-content' ) ) && centre( at( 'align-items' ) );",
+		"replace": "return centre( at( 'justify-content' ) );",
+		"why": "a flex box that does not centre down counts"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "if ( ! LAYOUT.test( display ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a block box counts"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "return ( centre( at( 'justify-items' ) ) || centre( at( 'justify-content' ) ) ) && ( centre( at( 'align-items' ) ) || centre( at( 'align-content' ) ) );",
+		"replace": "return centre( at( 'justify-content' ) ) && centre( at( 'align-items' ) );",
+		"why": "a grid's justify-items centring is not seen"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "const several = widths.filter( ( w ) => box[ w ].lines > 1 );",
+		"replace": "const several = [];",
+		"why": "several lines are centred with one line height"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "const unread = widths.filter( ( w ) => null === box[ w ]?.lines );",
+		"replace": "const unread = [];",
+		"why": "an unread line count is taken as one line"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "r.h - px( 'padding-top' ) - px( 'padding-bottom' ) - px( 'border-top-width' ) - px( 'border-bottom-width' )",
+		"replace": "r.h - px( 'padding-top' ) - px( 'padding-bottom' )",
+		"why": "the border is left in the line height"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "r.h - px( 'padding-top' ) - px( 'padding-bottom' ) - px( 'border-top-width' ) - px( 'border-bottom-width' )",
+		"replace": "r.h - px( 'border-top-width' ) - px( 'border-bottom-width' )",
+		"why": "the padding is left in the line height"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "const failed = results.find( ( [ , res ] ) => 'written' !== res.status && 'equal' !== res.status );",
+		"replace": "const failed = results.find( ( [ , res ] ) => 'written' !== res.status );",
+		"why": "a setting already holding the value counts as a failure"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "const failed = results.find( ( [ , res ] ) => 'written' !== res.status && 'equal' !== res.status );",
+		"replace": "const failed = null;",
+		"why": "a setting the block cannot hold still lets the others be written"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "if ( memo.has( key ) ) {",
+		"replace": "if ( false ) {",
+		"why": "each row asks the resolver again"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "if ( ! rec || ! target || row.state || '' !== ( row.slot ?? '' ) || ! CENTRED_ROWS.includes( row.property ) ) {",
+		"replace": "if ( ! rec || ! target || ! CENTRED_ROWS.includes( row.property ) ) {",
+		"why": "a state or part row is this rule's"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "[ 'width', Object.fromEntries( widths.map( ( w ) => [ w, `${ box[ w ].width }px` ] ) ) ],",
+		"replace": "",
+		"why": "the box's width is not held"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "[ 'text-align', Object.fromEntries( widths.map( ( w ) => [ w, 'center' ] ) ) ],",
+		"replace": "",
+		"why": "the line is not centred across"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "commit( out, { rec, node, row, prop, res, how: 'centred-line' } );",
+		"replace": "commit( out, { rec, node, row, prop, res, how: 'dimension' } );",
+		"why": "the writes are not named for the rule"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "if ( line && ! line.raise ) {",
+		"replace": "if ( false ) {",
+		"why": "the rule never answers a row"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "result ??= line;",
+		"replace": "",
+		"why": "a multi-line box's rows lose the rule's reason"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "const centre = ( v ) => /^(?:(?:safe|unsafe)\\s+)?center$/.test( String( v ?? '' ).trim() );",
+		"replace": "const centre = ( v ) => /center/.test( String( v ?? '' ) ) || /start/.test( String( v ?? '' ) );",
+		"why": "a start alignment counts as centred"
+	}
+]
