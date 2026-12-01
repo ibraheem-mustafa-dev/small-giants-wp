@@ -1,4 +1,6 @@
 [
 	{ "file": "lib/intake-run-finalise.mjs", "find": "( 'evidence' in c ? c : { ...c, evidence: null } )", "replace": "c", "why": "a candidate recorded without evidence lines looks like one with none found" },
-	{ "file": "lib/intake-run-finalise.mjs", "find": "each candidate carries the evidence lines that scored it ([] when none did, null when the row was recorded before intake kept them: rerun intake to get them).", "replace": "candidate evidence lines are not kept there.", "why": "the finaliser is told the evidence it is given is absent" }
+	{ "file": "lib/intake-run-finalise.mjs", "find": "each candidate carries the evidence lines that scored it ([] when none did, null when the row was recorded before intake kept them: rerun intake to get them);", "replace": "candidate evidence lines are not kept there;", "why": "the finaliser is told the evidence it is given is absent" },
+	{"file": "lib/intake-run-finalise.mjs", "find": "candidates: Array.isArray( x.candidates )", "replace": "candidates: Array.isArray( x.candidates || [] )", "why": "a row with no candidate list recorded asks with an empty list, which reads as none fitted"},
+	{"file": "lib/intake-run-finalise.mjs", "find": "x.candidates.filter( ( c ) => c && 'object' === typeof c ).map(", "replace": "x.candidates.map(", "why": "a null candidate stops the whole finalise request"}
 ]

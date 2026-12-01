@@ -4,7 +4,7 @@
 // footer posts, whose trees bind their menus), and `site` (parts 4 to 7; part 6 also switches WooCommerce's coming-soon mode off). Pure: no site access.
 // A value that names something not built yet is a ref ({ ref: 'post:<row key>' | 'menu:<name>' | 'item:<menu>:<key>' })
 // the executor resolves. The run only ever changes what it made: a stored id must name a post carrying that row's key
-// (`_sgs_site_build_row`), a menu it reuses must carry its own mark, and an item no row asks for is reported and kept
+// (`_sgs_site_build_row`), a menu it reuses must carry its own mark (a hand-made menu the draft fills only with outside links is left alone with a note, lib/site-build-menus.mjs::desiredMenus), and an item no row asks for is reported and kept
 // after the page map's items, never deleted; the one item removed is a post item whose slot a custom link to the same
 // post (or the mega item whose section page it opens) now holds. A row without an id adopts the one post carrying its key (a page map an intake rerun reset, FR-48-17), else
 // is created; an unmarked post already holding its type and slug (another author's) stops the run, so it is never
@@ -191,7 +191,7 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 			ids[ key ] ??= null;
 		}
 	}
-	const wanted = desiredMenus( rows, linkText, readSurfaces( repo, client ), menuLinks );
+	const wanted = desiredMenus( rows, linkText, readSurfaces( repo, client ), menuLinks, { registered: state.registeredLocations || [], menuItems, menus: state.menus } );
 	wanted.problems.forEach( ( say ) => stop( 'menus', say ) );
 	notes.push( ...wanted.notes );
 	if ( problems.length ) {

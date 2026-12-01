@@ -18,15 +18,28 @@
 //     `#fragment` or a query is a custom link to that address;
 //   - a linked draft item no row entry holds is a custom link at its own position when it is a second link to a row the
 //     menu already holds (the page map gives a row one entry per menu) or an address no row holds (an external link), and a
-//     menu whose linked items are all such addresses is built even when no row names it; a link to a row the page map gives no entry in that
-//     menu, and an item with no address on the site, are each a note with the reason.
+//     menu whose linked items are all such addresses is built even when no row names it (below); a link to a row the page map gives no entry in that
+//     menu, and an item with no address on the site, are each a note with the reason; a parent item is never such a note,
+//     since it is built as its children's parent.
+// A menu built only from such addresses (no row names it) is built only when something shows it: a theme location the site
+// registers for its name (menuLocation) or a surface that binds a menu of its name (`surfaceBinds`). A same-name menu the
+// site build did not make (its slug carries no site-build mark, `owner`) is left as it is, with a note, rather than stopping
+// the plan (lib/site-build-plan.mjs::planBuild stops on a hand-made menu the page map names).
+// `site` is { registered, menuItems, menus }: the site's registered theme locations, the draft's menus
+// (lib/intake-pagemap.mjs::proposePageMap `menuItems`) and the site's classic menus (lib/site-build-state.mjs `menus`).
 // Items come out in display order (each parent, then its children by position); `order` is the item's menu_order.
 import { megaPanelLabel } from './page-map-names.mjs';
-import { boundMenu, hasPost, menuSurfaceKind, rowKey, wpType } from './site-build-map.mjs';
+import { LAYOUT_TYPES, boundMenu, drawerMenuNames, hasPost, menuSurfaceKind, rowKey, wpType } from './site-build-map.mjs';
 
 const labelOf = ( row ) => ( 'sgs_mega_menu' === row.postType ? megaPanelLabel( row.title ) : row.title );
 
-export function desiredMenus( rows, linkText = {}, surfaces = {}, menuLinks = { links: {}, pending: [], labels: [], slots: {} } ) {
+// Whether a surface binds a menu of this name (lib/site-build-map.mjs::boundMenu): the header and the footer bind the menu named
+// like their kind, a drawer binds the menus its own navigation groups made (`menuItems` region 'drawer') or, with none, the
+// menus named `drawer` or `drawer-*`.
+export const surfaceBinds = ( name, menuItems = [] ) => Object.values( LAYOUT_TYPES ).includes( name ) || drawerMenuNames( [ name ] ).length > 0
+	|| ( menuItems || [] ).some( ( m ) => m.menu === name && 'drawer' === m.region );
+
+export function desiredMenus( rows, linkText = {}, surfaces = {}, menuLinks = { links: {}, pending: [], labels: [], slots: {} }, site = {} ) {
 	const problems = [];
 	const notes = [];
 	const menus = {};
@@ -48,10 +61,25 @@ export function desiredMenus( rows, linkText = {}, surfaces = {}, menuLinks = { 
 	// A menu the page map names no entry for is still built when every item the draft links in it is an address no row holds (a
 	// footer group of external links): the page map has no row to give such an item an entry. A menu that also links a row is
 	// one the page map chose to leave out.
+	// Such a menu is built only when a theme location or a surface shows it, and never over a same-name menu the site build did
+	// not make.
+	const named = new Set( entries.map( ( e ) => e.menu ) );
 	const unheld = Object.entries( menuLinks.slots || {} )
-		.filter( ( [ , drawn ] ) => drawn.some( ( d ) => d.url ) && drawn.every( ( d ) => ! d.rowKey ) )
-		.map( ( [ m ] ) => m );
-	const names = [ ...new Set( [ ...entries.map( ( e ) => e.menu ), ...unheld ] ) ];
+		.filter( ( [ m, drawn ] ) => ! named.has( m ) && drawn.some( ( d ) => d.url ) && drawn.every( ( d ) => ! d.rowKey ) )
+		.map( ( [ m ] ) => m )
+		.filter( ( m ) => {
+			if ( ! menuLocation( m, site.registered || [] ) && ! surfaceBinds( m, site.menuItems ) ) {
+				notes.push( `the ${ m } menu's draft links are all outside addresses and no theme location or surface binds a menu of that name, so it is not built` );
+				return false;
+			}
+			const hand = ( site.menus || [] ).find( ( x ) => x.slug === m && x.owner !== m );
+			if ( hand ) {
+				notes.push( `menu "${ m }" (${ hand.id }) exists but the site build did not make it; its draft links are all outside addresses, so it is left as it is` );
+				return false;
+			}
+			return true;
+		} );
+	const names = [ ...named, ...unheld ];
 	for ( const name of names ) {
 		// The draft's link text for the surface this menu feeds; a header menu a drawer also binds (no drawer menu) falls back to the drawer's.
 		const kind = menuSurfaceKind( name, surfaces );
@@ -104,10 +132,12 @@ export function desiredMenus( rows, linkText = {}, surfaces = {}, menuLinks = { 
 		for ( const d of drawn.filter( ( x ) => ! claimed.has( `${ x.parentItem || '' }\u0000${ x.position }` ) ) ) {
 			if ( d.url && ( null === d.rowKey || held.has( d.rowKey ) ) ) {
 				chosen.push( { row: null, rowKey: d.rowKey, menu: name, position: d.position, parentItem: d.parentItem, text: d.text, badge: d.badge, link: { text: d.text, url: d.url, external: Boolean( d.external ) } } );
+			} else if ( parents.has( d.text ) ) {
+				// A parent item is built as its children's parent (a custom item, below), whatever its own link.
 			} else if ( d.url ) {
 				// A link to a row the page map gives no entry in this menu: the page map decides which rows a menu holds.
 				notes.push( `the ${ name } menu's draft item "${ d.text }" (position ${ d.position }${ d.parentItem ? ` under "${ d.parentItem }"` : '' }) adds no item: the page map gives ${ d.rowKey } no entry in this menu` );
-			} else if ( ! parents.has( d.text ) ) {
+			} else {
 				notes.push( `the ${ name } menu's draft item "${ d.text }" (position ${ d.position }${ d.parentItem ? ` under "${ d.parentItem }"` : '' }) adds no item: ${ d.why }` );
 			}
 		}
@@ -176,7 +206,7 @@ export function menuLocation( name, registered ) {
 
 // The link-less labels of the draft's menus (a nav item drawn as plain words, with an optional chip): [ { menu, position,
 // parentItem, text, badge } ], from `menuItems`' items flagged `disabled` (lib/intake-pagemap-surfaces.mjs::plainLabel).
-// Which menus take them is desiredMenus' business: a menu the page map names no entry for gets no label unless its linked items are all addresses no row holds.
+// Which menus take them is desiredMenus' business: a menu the page map names no entry for gets no label unless its linked items are all addresses no row holds and a theme location or a surface shows it.
 export function labelsOf( menuItems ) {
 	const walk = ( items ) => items.flatMap( ( it ) => [ it, ...walk( it.children || [] ) ] );
 	return ( menuItems || [] ).flatMap( ( m ) => walk( m.items ).filter( ( it ) => it.disabled && it.label )

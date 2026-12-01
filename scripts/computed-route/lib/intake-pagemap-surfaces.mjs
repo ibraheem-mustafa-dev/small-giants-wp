@@ -194,12 +194,18 @@ export function plainLabel( text, c ) {
 // read; a child drawn as a box of its own (an inline style painting a background or border: a chip such as "10% off") is the
 // item's badge; any other child (a <span> or <strong> holding words) is part of the label.
 // `style()` gives the declarations without white space, lower-cased (`border:2pxsolid#000`). A background paints unless it is
-// none, see-through or a reset keyword; a border paints unless its style is none or hidden or every width it gives is zero
-// (a shorthand giving no width draws the initial medium width; `border-width` paints with a width above zero or a keyword).
+// none, see-through or a reset keyword; a border paints unless its style is none or hidden, every width it gives is zero or its
+// colour is see-through (a shorthand giving no width draws the initial medium width; `border-width` paints with a width above
+// zero or a keyword). A see-through colour is `transparent`, a hex colour whose alpha digits are zero (`#fff0`, `#ffffff00`)
+// or a colour function whose alpha is zero (`rgba(0,0,0,0)`, `rgb(255 255 255 / 0)`, `hsla(0,0%,0%,0%)`). Declarations
+// apply in order, as CSS applies them: a later `background-color` or `border-color` replaces an earlier one.
 const RESET = /^(initial|inherit|unset|revert|revert-layer)$/;
-const CLEAR = /^(none|transparent|rgba?\([^)]*,0(\.0*)?\)|hsla?\([^)]*,0(\.0*)?\)|#0000|#00000000)$/;
+const SEE_THROUGH = /transparent|(?:rgba?|hsla?)\([^)]*[,/](?:0(?:\.0*)?|\.0+)%?\)|#[0-9a-f]{3}0(?![0-9a-f])|#[0-9a-f]{6}00(?![0-9a-f])/.source;
+const CLEAR = new RegExp( `^(?:none|${ SEE_THROUGH })$` );
+const CLEAR_IN = new RegExp( SEE_THROUGH );
 const paintsBackground = ( v ) => '' !== v && ! RESET.test( v ) && ! CLEAR.test( v );
-function paintsBorder( prop, v ) {
+// Whether a `border` or `border-width` declaration draws a line of some width, whatever its colour.
+function drawsBorder( prop, v ) {
 	if ( '' === v || RESET.test( v ) || /none|hidden/.test( v ) ) {
 		return false;
 	}
@@ -211,12 +217,27 @@ function paintsBorder( prop, v ) {
 	}
 	return 'border' === prop || /thin|medium|thick/.test( v );
 }
-const paintsBox = ( css ) => css.split( ';' ).some( ( decl ) => {
-	const i = decl.indexOf( ':' );
-	const prop = decl.slice( 0, i );
-	const v = decl.slice( i + 1 ).replace( /!important$/, '' );
-	return i > 0 && ( /^background(-color)?$/.test( prop ) ? paintsBackground( v ) : /^border(-width)?$/.test( prop ) ? paintsBorder( prop, v ) : false );
-} );
+const paintsBox = ( css ) => {
+	const box = { background: false, line: false, clearLine: false };
+	for ( const decl of css.split( ';' ) ) {
+		const i = decl.indexOf( ':' );
+		if ( i <= 0 ) {
+			continue;
+		}
+		const prop = decl.slice( 0, i );
+		const v = decl.slice( i + 1 ).replace( /!important$/, '' );
+		if ( /^background(-color)?$/.test( prop ) ) {
+			box.background = paintsBackground( v );
+		} else if ( /^border(-width)?$/.test( prop ) ) {
+			box.line = drawsBorder( prop, v );
+			// The shorthand sets the colour too (`currentcolor` when it names none).
+			box.clearLine = 'border' === prop ? CLEAR_IN.test( v ) : box.clearLine;
+		} else if ( 'border-color' === prop ) {
+			box.clearLine = CLEAR.test( v );
+		}
+	}
+	return box.background || ( box.line && ! box.clearLine );
+};
 export function anchorWords( text, a ) {
 	const words = [];
 	const chips = [];
