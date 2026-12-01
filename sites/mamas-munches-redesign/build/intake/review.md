@@ -6,7 +6,7 @@ Taken on 2026-11-22T06:36:11.196Z; manifest 1.0, files hash f704ad40997ea61b.
 
 How to mark: put x in a section's `Accept all: [ ]` box to give every row the section's first mark; to mark one row differently, write its mark in that row's Mark cell (a row's own mark always beats Accept all). Flag rows left blank are accepted as flagged and not-a-defect rows left blank stay not defects; every other row needs Accept all or its own mark. Rows marked **changed** differ from the last export, lost their old mark and come first. Then run `node scripts/computed-route/intake.mjs --apply-review mamas-munches-redesign`.
 
-Rows: 1683; 778 need reading, 905 are confident proposals that Accept all covers (skeleton block choices 878, missing features 27).
+Rows: 1684; 779 need reading, 905 are confident proposals that Accept all covers (skeleton block choices 878, missing features 27).
 
 Not defects counted, not listed: breakpoint 6, reached-when-forced 206, render-wins 713.
 
@@ -138,6 +138,7 @@ Accept all: [ ]
 |---|---|---|---|---|
 | `missing:Confirmation:33` | <div>: no SGS block fits it | no block proposed | no block fits this element: decide it with skeleton.mjs decide |  |
 | `missing:Home:132` | <div>: no SGS block holds what it does | no block proposed | a slider of 4 slides (item fields href, moment, name, line, price) that no listed slider block takes (sgs/testimonial-slider needs quote and author); the blocks with capability carousel or slider (sgs/brand-strip, sgs/gallery, sgs/post-grid, sgs/testimonial-slider, sgs/before-after) hold no such slides, so the slides keep their proposal |  |
+| `missing:builder:Home.dc.html:76:1 <section>` | pick builder "Build your Zookie" (Home.dc.html:76:1 <section>) shows every choice at once, with no steps: its layout is built on its page from native blocks, and the interactive builder itself is a custom build no SGS block holds. | no block proposed | the page map gives the pick builder to the home row; its pick lists all render together with no steps, so it is no choice flow (Spec 48 FR-48-30) |  |
 | `missing:handler@Home:132/template:onPointerMove` | Home: an element that reacts to the pointer position (onPointerMove) | no block proposed | pointer-tracking: no block capability or fx effect named for it in the framework database | difference |
 | `missing:handler@Home:222/template:onPointerMove` | Home: an element that reacts to the pointer position (onPointerMove) | no block proposed | pointer-tracking: no block capability or fx effect named for it in the framework database | gap:behaviour |
 
