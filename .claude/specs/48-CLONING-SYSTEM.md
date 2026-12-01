@@ -637,7 +637,6 @@ The second-draft proof is the clones of the Spec 48A exports, run through the cl
 - A mobile tier that sets one side of a padding or margin box keeps the tablet tier's other sides (Bean); the shared builder `sgs_box_object_shorthand` stays byte-identical for border width and the `var()` holdouts (Spec 32 §6.1(a1)). The route's half: `lib/resolve.mjs::seedSides` seeds unset sides only for a border width; padding and margin boxes are written one side alone.
 - The setting record holds presence, text and link entries for both the `content` and `text-content` roles (Bean, 2026-10-05, §3.2).
 - Every CPT and every theme page template is a canvas (Bean, 2026-10-05, §3.8).
-- About 72 Eye Care differences no setting reaches (CR23) are parked: each becomes a setting when a client needs it.
 - The dark-mode toggle (CR12) is parked pending Bean: Eye Care cannot enable it as it stands, because the deriver refuses a palette whose lifted primary fails 4.5:1 against the inverse text. The ways forward are design calls recorded on the register row.
 - Session D works the whole fix register, not Solve's score alone, in Solve-lane and Fix-lane rows (Bean, 2026-10-08; the plan).
 - Accuracy by construction from stage 1, code to code with the render confirming, draft defects built from the code intent and listed, Indus first then Mama's (Bean, 2026-10-11; `.claude/reports/2026-10-11-spec48-gap-council/DESIGN.md` decisions 1, 2, 3 and 6).

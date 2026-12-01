@@ -2898,5 +2898,14 @@
     "added_commit": "c967f0843",
     "budget_ms": 284360,
     "order": 303
+  },
+  {
+    "id": "check-block-font-family",
+    "cmd": "node scripts/check-block-font-family.js --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 400,
+    "order": 304
   }
 ]

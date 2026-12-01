@@ -421,7 +421,7 @@
 	align-items: center;
 	background: var(--wp--preset--color--accent, #f5d050);
 	color: var(--wp--preset--color--text, #3a2e26);
-	font-family: 'Inter', sans-serif;
+	font-family: inherit; /* the card's own font: the site's type, never a named family (Spec 32) */
 	font-size: 12px;
 	font-weight: 700;
 	padding: 3px 8px;
@@ -446,7 +446,7 @@
  * Red text; contrast against #ffffff = 5.74:1 ✓ WCAG AA.
  */
 .product-card--live .product-card__stock {
-	font-family: 'Inter', sans-serif;
+	font-family: inherit; /* the card's own font: the site's type, never a named family (Spec 32) */
 	font-size: 13px;
 	font-weight: 600;
 	color: #b91c1c; /* Red-700 — 5.74:1 on #ffffff ✓ WCAG AA */

@@ -412,11 +412,6 @@ WP var derivation: `settings.custom.buttonPresets.primary.hover-background` → 
 
 ## 11b. Enforcement surface — the gates that hold this contract up
 
-**Parked work on this contract** (each built when a client needs it):
-
-- **Reusable looks** (template rework Task 6, `plans/archive/2026-11-18-template-rework.md`): Custom CSS that clones keep writing becomes settings. The button and carousel audit is 8 of 11 built and 3 partly; of the 75 ranked groups in `.claude/reports/2026-11-18-template-rework/by-missing-setting.md` 11 are built and 4 partly; none is yet proved by replacing Mama's Custom CSS.
-- **Site speed leftovers** (deferred by Bean, 2026-11-21): fonts as small as the text each site draws, the shop's gift promo loading early, the `bundle` delivery grace period, and a hard-coded font in the product card (a fault against this contract). The ready prompt is `.claude/prompts/2026-11-21-site-speed-leftovers.md`.
-
 A gate nobody knows about is one refactor away from being deleted as dead weight. These gates enforce Spec 32 (each names Spec 32 in its own docstring). Re-run them rather than quoting a result: `python plugins/sgs-blocks/scripts/run-gates.py --list` shows the tier each runs in.
 
 | Gate | Blocking? | What it enforces | Spec clause |
@@ -433,10 +428,18 @@ A gate nobody knows about is one refactor away from being deleted as dead weight
 | `plugins/sgs-blocks/scripts/check-shared-css-state-rules.js` | yes | State-only shared-CSS size literal with no resting-value base rule | Adjacent to FR-32-3 / §6.2 — flagged, not asserted |
 | `plugins/sgs-blocks/scripts/check-palette-slug-refs.py` | fast tier (`gates.json`) | Every palette slug referenced in code exists in the framework or a client palette (references, not client coverage) | FR-32-2 / §12.2 |
 | `plugins/sgs-blocks/scripts/check-preset-token-naming.py` | fast tier (`gates.json`) | `{component}Presets` role keys are in the FR-32-9 vocabulary | FR-32-9 |
+| `plugins/sgs-blocks/scripts/check-block-font-family.js` | fast tier (`gates.json`), and `tests/js/no-hardcoded-font-family.test.js` | No block stylesheet names a font family of its own (`'Inter'`, `Georgia`): a block takes `inherit`, a font-family token or a generic family, so every client's own fonts reach it | FR-32-2 |
 
 Related mappings:
 - **CSS output mechanism** — every function in `class-sgs-css-registry.php` (`sgs_collect_css`, `sgs_css_epoch`, `sgs_css_bump_epoch`, `sgs_css_gc`, `sgs_css_write_htaccess`) is described in §6.2(a)/(b) and FR-32-11.
 - **`supports.sgs` keys** — `boxFamilies` is §6.1's; `elements` is Spec 35's; `containerKind` and `presetSelectors` are declared in each block's block.json under `supports.sgs` (the roster is the DB `block_composition.container_kind`; KINDs are Spec 02's Composite wrapper rule); `mediaElements` is Spec 49's slot declaration.
+
+## 11c. Settings the clone still asks for
+
+Built when a client needs one. Many rows on these lists are not missing settings (Bean, 2026-12-01): a setting already holds the look, the measurement was wrong, or the look is a one-off that is Custom CSS by design. A row becomes a setting only when it is re-checked against today's settings and recurs across clients (the census, `scripts/render-check/census/`, and its "a setting already holds this" detector); a one-off stays Custom CSS.
+
+- The ranked list of 18 November (template rework Task 6, `plans/archive/2026-11-18-template-rework.md`; `.claude/reports/2026-11-18-template-rework/by-missing-setting.md`): 75 groups across the clients, 11 since built and 4 partly; the button and carousel audit is 8 of 11 built and 3 partly; none is yet proved by replacing Mama's Custom CSS.
+- Eye Care's list of 7 October (71 rows, the Eye Care fix register's row CR23, `plans/archive/2026-10-02-eye-care-fix-register.md`): buy box 23, tabs 10, WooCommerce blocks, search box 5, social icons 4, form fields 4, choice flow 3 and single rows elsewhere; 6 are visually inert. Measured against October's code and not re-checked since.
 
 ## 12. Palette Token Semantics (the colour-role contract)
 
