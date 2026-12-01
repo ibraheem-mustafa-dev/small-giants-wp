@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/resolve.mjs", "find": "if ( ! owned || ! r?.writes?.length ) {", "replace": "if ( true ) {", "why": "the main path writes the draft's height over the Height the media writer decided" },
+	{ "file": "lib/resolve.mjs", "find": "return clash ? { gap: 'no-setting',", "replace": "return false ? { gap: 'no-setting',", "why": "a clash with an owned setting is written anyway" },
+	{ "file": "lib/resolve.mjs", "find": "const clash = r.writes.find( ( w ) => Object.hasOwn( owned, w.attr ) &&", "replace": "const clash = r.writes.find( ( w ) =>", "why": "a setting nobody owns is refused too" }
+]

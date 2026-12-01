@@ -613,7 +613,22 @@ export const borderGradientOnly = ( row ) => {
 	return listed.length > 0 && listed.every( ( p ) => /^border(-[a-z]+)*-color-gradient$/.test( p ) );
 };
 
+// A setting a content writer decided from the draft (`input.owned`, lib/fill-prop.mjs::OWNED: the media writer's Ratio, Height and
+// Min height, an icon's source) is never changed by a styling answer, on the main path as on the discovered one (resolveDiscovered):
+// an answer that would leave an owned setting holding anything but its decided value is a no-setting gap for the draft's value
+// (it goes where no setting holds it), never a write over the decision.
 export function resolve( input, ctx ) {
+	const r = resolveUnowned( input, ctx );
+	const owned = input.owned;
+	if ( ! owned || ! r?.writes?.length ) {
+		return r;
+	}
+	const after = ( w ) => ( 'deep' === w.merge && w.value && 'object' === typeof w.value && owned[ w.attr ] && 'object' === typeof owned[ w.attr ] ? { ...owned[ w.attr ], ...w.value } : w.value );
+	const clash = r.writes.find( ( w ) => Object.hasOwn( owned, w.attr ) && JSON.stringify( after( w ) ) !== JSON.stringify( owned[ w.attr ] ) );
+	return clash ? { gap: 'no-setting', detail: `${ clash.attr } holds ${ JSON.stringify( owned[ clash.attr ] ) }, which a content writer decided from the draft; the draft's ${ input.prop } is not written over it` } : r;
+}
+
+function resolveUnowned( input, ctx ) {
 	const { block, prop, state = null, perWidth, fontPx = {}, current = {} } = input;
 	// anyIndex (a setting of an enclosing block): calibration's fixture repeats the child at other positions, so paths
 	// compare without their :nth-of-type steps.
