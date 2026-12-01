@@ -1063,6 +1063,7 @@ Status: text and presence rows are built (Spec 47 §3.6, `lib/issue-classes.mjs:
 - **Fit** and **Focal** (`{x,y}`, 0 to 1) only where the box crops; a box that does not crop gets neither.
 - **Ratio**, **Width**, **Height** and the limits (`minWidth`, `maxWidth`, `minHeight`, `maxHeight`) by their own names, as declared; a height on a box that keeps the file's ratio writes Height with Width `auto`.
 - **Shape**: circle, ellipse, pill or mask from a `border-radius` or `clip-path` that matches a registry shape; any other radius is Corners; an unmatched clip-path is Custom CSS and reported.
+- **Load priority**, `{prefix}Loading` (`later`): written for a picture the draft draws at least two screens down at every read width (`lib/media/load-later.mjs::loadLaterWrites`, rects from `lib/fill-media.mjs::pictureRects`, called from `lib/fill-resolve.mjs`; built 2026-12-01, `tests/media-load-later.test.mjs`). A picture that reaches the first screens at any width keeps Automatic, so the shared fold rule (Spec 38A §9) and motion are unchanged.
 
 Spec 49 §11 holds the full draft-pattern table (first match wins: a full-bleed element behind content is a Background slot, a `url()` background with no children is `sgs/media`, a decoration with offsets is the `sgs/decorative-image` layer, `filter: grayscale()` is the Colour treatment, and so on); this spec does not copy it. **Check:** the painted image's identity (the attachment's source file hash equals the asset's hash). The rendered box is covered by row 5. **Gap:** a painted image with no block media slot.
 
