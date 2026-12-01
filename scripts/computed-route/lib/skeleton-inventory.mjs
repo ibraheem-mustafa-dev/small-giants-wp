@@ -283,7 +283,7 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 		out.push( {
 			i: out.length, key: keyOf( e ), parentKey: p && ! stripRoots.has( e ) ? keyOf( p ) : null, ...( stripRoots.has( e ) ? { strip: stripRoots.get( e ) } : {} ), depth, tag: e.tagName.toLowerCase(), template: tname, tpl: Number( n ), attrs, words: ws( own ), allText: ws( e.textContent ).slice( 0, allTextCap ),
 			// The resting transform where the element has one (a card the draft tilts per copy, lib/fill-rest-rotate.mjs reads each
-			// copy's turn); kept from the 1440 read only (summarise), and absent where it is none.
+			// copy's turn); summarise keeps it per width ({ <width>: matrix }), absent where it is none at every width.
 			...( 'none' !== cs.transform ? { transform: cs.transform } : {} ),
 			...( items ? { codeItems: items } : {} ), ...( svgMarkup && 'svg' === e.localName ? { svg: svgMarkup( e ) } : {} ), srcLine: lineOf( window.__dcAnnotatedTemplate( tname ) || '', n ), membership, srcTag, srcOwnText: srcOwn, snippet, resolved, ...( Object.keys( data ).length ? { data } : {} ), box, visible: !! box && box.w > 0 && box.h > 0 && e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ), display: getComputedStyle( e ).display, position: getComputedStyle( e ).position, flexDirection: getComputedStyle( e ).flexDirection,
 		} );
@@ -592,9 +592,12 @@ export function summarise( { runs, shots, skipped, url, root, uaPadding = null }
 	const records = withWidthOnly( runs ).map( ( r ) => {
 		const { i, ...rest } = r;
 		const id = recId( r );
+		// The resting transform at each width the element has one.
+		delete rest.transform;
+		const turns = Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, ( 1440 === w ? r : at( w, id ) )?.transform ] ).filter( ( [ , v ] ) => 'string' === typeof v ) );
 		// The words the element draws at each width, kept only where they differ (a script value that is shorter on a phone).
 		const wordsAt = Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, at( w, id )?.words ?? '' ] ) );
-		return { ...rest, ...( new Set( Object.values( wordsAt ).filter( Boolean ) ).size > 1 ? { wordsAt } : {} ), box: { 375: at( 375, id )?.box ?? null, 768: at( 768, id )?.box ?? null, 1440: r.box }, visible: { 375: at( 375, id )?.visible ?? false, 768: at( 768, id )?.visible ?? false, 1440: r.visible }, position: { 375: at( 375, id )?.position ?? null, 768: at( 768, id )?.position ?? null, 1440: r.position ?? null }, displayAt: Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, at( w, id )?.display ?? null ] ) ), resolved: { 375: at( 375, id )?.resolved ?? null, 768: at( 768, id )?.resolved ?? null, 1440: r.resolved ?? null }, ...injectedOf( ( w ) => ( 1440 === w ? r : at( w, id ) ) ), layoutChanged375: at( 375, id )?.layoutChanged ?? null, screenshots: r.reveal ? {} : shots[ r.key ] || {} };
+		return { ...rest, ...( Object.keys( turns ).length ? { transform: turns } : {} ), ...( new Set( Object.values( wordsAt ).filter( Boolean ) ).size > 1 ? { wordsAt } : {} ), box: { 375: at( 375, id )?.box ?? null, 768: at( 768, id )?.box ?? null, 1440: r.box }, visible: { 375: at( 375, id )?.visible ?? false, 768: at( 768, id )?.visible ?? false, 1440: r.visible }, position: { 375: at( 375, id )?.position ?? null, 768: at( 768, id )?.position ?? null, 1440: r.position ?? null }, displayAt: Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, at( w, id )?.display ?? null ] ) ), resolved: { 375: at( 375, id )?.resolved ?? null, 768: at( 768, id )?.resolved ?? null, 1440: r.resolved ?? null }, ...injectedOf( ( w ) => ( 1440 === w ? r : at( w, id ) ) ), layoutChanged375: at( 375, id )?.layoutChanged ?? null, screenshots: r.reveal ? {} : shots[ r.key ] || {} };
 	} );
 	// The opening state's elements stay a list of their own; what only a state shows is kept beside it (lib/reveal-merge.mjs).
 	const elements = records.filter( ( r ) => ! r.reveal );

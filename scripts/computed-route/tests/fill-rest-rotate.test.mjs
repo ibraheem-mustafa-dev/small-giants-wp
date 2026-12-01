@@ -20,14 +20,14 @@ const turn = ( deg, e = 0, f = 0 ) => {
 	return `matrix(${ [ Math.cos( r ), Math.sin( r ), -Math.sin( r ), Math.cos( r ), e, f ].map( ( n ) => Number( n.toFixed( 6 ) ) ).join( ', ' ) })`;
 };
 const BLOCK = 'sgs/product-card';
-const run = ( { value = turn( -1 ), slot = '', state = null, held = {}, node: draft = {}, reveal = false, inventory = null, ref = 'Root/4#0' } = {} ) => {
+const run = ( { value = turn( -1 ), slot = '', state = null, held = {}, node: draft = {}, reveal = false, inventory = null, ref = 'Root/4#0', raised = true, motionSchema = schema } = {} ) => {
 	const doc = { v: 1, elements: { root: { hover: { state: { values: { rotate: 0, translateX: -4, translateY: -6, duration: 350, ...held } } } } } };
 	const node = { name: BLOCK, attributes: { sgsMotion: doc } };
 	const nodes = [ { index: 0, name: BLOCK, node: { draftRef: { tpl: ref }, ...draft }, targets: [ { id: 't', slot: '' }, { id: 't2', slot: '.sgs-product-card__body' } ] } ];
 	const writes = [ { node: 'n1', attr: 'sgsMotion', how: 'motion', after: doc } ];
 	const row = { property: 'transform', value, node: 'n1', block: BLOCK, slot, state, reason: 'no-setting' };
 	const reads = { widths: {} };
-	const opts = { unmapped: [ row ], writes, nodes, flat: [ node ], refOf: () => 'n1', mdb, reads, schema, inventory };
+	const opts = { unmapped: raised ? [ row ] : [], writes, nodes, flat: [ node ], refOf: () => 'n1', mdb, reads, schema: motionSchema, inventory };
 	// A reveal mark on the same element is written after the motion pass, as fill.mjs runs them: it replaces the node's document.
 	reveal && revealMarkWrites( { nodes, flat: [ node ], refOf: () => 'n1', inventory: { elements: [ { key: 'Root/4#0', data: { reveal: '' } } ] }, mdb, schema } );
 	const out = restRotateWrites( opts );
@@ -83,33 +83,67 @@ test( 'a document the motion schema refuses is not written, and a note says so',
 	assert.match( r.out.notes.join( ' ' ), /sgsMotion refused/ );
 } );
 
-// A card standing for every item of a loop (the shop's product template): each copy's resting turn, read by the inventory in
-// document order (lib/skeleton-inventory.mjs records `transform`), as the shortest list that repeats to give them (the hover
-// state's restRotate angle list, which the framework cycles by the item's place: class-sgs-motion-rotation.php::nth_rules).
+// A card standing for every item of a loop (the shop's product template): each shown copy's resting turn at every width, read by
+// the inventory in document order (lib/skeleton-inventory.mjs records `transform` per width), as the shortest list that repeats to
+// give them (the hover state's restRotate angle list, which the framework cycles by the item's place in its own list:
+// class-sgs-motion-rotation.php::nth_rules).
 const CARD = 'Root>Card@31#0/0#0';
-const copies = ( turns ) => ( { elements: [ { key: 'Root/2#0' }, ...turns.map( ( t, i ) => ( { key: `Root>Card@31#${ i }/0#0`, ...( null === t ? {} : { transform: 'string' === typeof t ? t : turn( t ) } ) } ) ), { key: 'Root>Card@31#0/1#0', transform: turn( 9 ) } ] } );
-const loop = ( turns, o = {} ) => run( { node: { itemTemplate: true, eachRecord: true }, ref: CARD, value: turn( turns[ 0 ] ?? 0 ), inventory: copies( turns ), ...o } );
+const W3 = ( v ) => ( { 375: v, 768: v, 1440: v } );
+const copy = ( key, t, x = {} ) => ( { key, visible: W3( true ), ...( null === t || 0 === t ? {} : { transform: 'object' === typeof t ? t : W3( 'string' === typeof t ? t : turn( t ) ) } ), ...x } );
+const copies = ( turns ) => ( { elements: [ { key: 'Root/2#0', visible: W3( true ) }, ...turns.map( ( t, i ) => copy( `Root>Card@31#${ i }/0#0`, t ) ), copy( 'Root>Card@31#0/1#0', 9 ) ] } );
+const loop = ( turns, o = {} ) => run( { node: { itemTemplate: true, eachRecord: true }, ref: CARD, value: turn( 'number' === typeof turns[ 0 ] ? turns[ 0 ] : 0 ), inventory: copies( turns ), ...o } );
 
 test( 'MUST FAIL: a loop card takes the resting turns of its copies, in order, as the shortest repeating angle list, and its row is settled', () => {
 	const shop = loop( [ -1, 1, -0.6, 1.2, -1.2 ] );
 	assert.deepEqual( shop.values.restRotate, [ -1, 1, -0.6, 1.2, -1.2 ] );
 	assert.equal( shop.out.writes.length, 1 );
+	assert.match( shop.out.writes[ 0 ].note, /read by the skeleton inventory/ );
 	assert.equal( shop.settled.unmapped.length, 0, 'the first copy, which the row was read at, is the first angle of the list' );
 	assert.deepEqual( loop( [ -1, 1, -1, 1, -1, 1, -1 ] ).values.restRotate, [ -1, 1 ], 'the shortest list that repeats to the copies' );
 	assert.deepEqual( loop( [ 2, 0, -2, 2, 0, -2 ] ).values.restRotate, [ 2, 0, -2 ], 'an unturned copy is an angle of 0 in the list' );
 	assert.equal( loop( [ -1, -1, -1 ] ).values.restRotate, -1, 'copies all turned alike are one angle' );
 	assert.equal( loop( [ 1.5 ] ).values.restRotate, 1.5, 'one copy is one angle' );
+	const r = ( deg, e, f ) => turn( deg, e, f );
+	assert.deepEqual( loop( [ -1, r( 1, 0, 26 ), -0.6 ] ).values.restRotate, [ -1, 1, -0.6 ], 'a copy caught mid-entrance (a translate) still shows its turn' );
 } );
 
-test( 'negative controls: copies that follow no list of up to 12 angles, a copy that is more than a turn, and an inventory with no copy read write nothing, and a note says why', () => {
+test( 'MUST FAIL: a loop whose first copy is unturned, with no transform row raised, still takes its list; all copies unturned take nothing', () => {
+	const first = loop( [ 0, 2, -2 ], { raised: false } );
+	assert.deepEqual( first.values.restRotate, [ 0, 2, -2 ] );
+	assert.equal( loop( [ 0, 0, 0 ], { raised: false } ).values.restRotate, undefined );
+	assert.deepEqual( loop( [ 0, 0, 0 ], { raised: false } ).out.notes, [], 'nothing turned, nothing to say' );
+	const lifted = turn( 0, 0, 26 );
+	assert.equal( loop( [ lifted, lifted, lifted ], { raised: false } ).values.restRotate, undefined, 'copies moved but not turned take no turn' );
+	assert.equal( run( { raised: false } ).values.restRotate, undefined, 'negative control: a lone card with no row is not read' );
+} );
+
+test( 'MUST FAIL: only the shown copies in the own list of the card are read: the cards of an outer copy and a hidden copy are not places in the cycle', () => {
+	const nested = { elements: [ copy( 'Root>Row@5#0>Card@31#0/0#0', -1 ), copy( 'Root>Row@5#0>Card@31#1/0#0', 1 ), copy( 'Root>Row@5#1>Card@31#0/0#0', 3 ), copy( 'Root>Row@5#1>Card@31#1/0#0', -3 ), copy( 'Root>Row@5#1>Card@31#2/0#0', 5 ) ] };
+	assert.deepEqual( run( { node: { itemTemplate: true }, ref: 'Root>Row@5#0>Card@31#0/0#0', inventory: nested } ).values.restRotate, [ -1, 1 ] );
+	const hidden = copies( [ -1, 1, -1, 1 ] );
+	hidden.elements.splice( 2, 0, copy( 'Root>Card@31#9/0#0', 7, { visible: { 375: false, 768: false, 1440: false } } ) );
+	assert.deepEqual( loop( [ -1, 1, -1, 1 ], { inventory: hidden } ).values.restRotate, [ -1, 1 ] );
+} );
+
+test( 'negative controls: copies following no list the schema allows, a copy with more than a turn, a turn that differs by width, no copy read and a first angle not that of the row write nothing, and a note says why', () => {
 	const thirteen = loop( [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 ] );
 	assert.equal( thirteen.values.restRotate, undefined );
 	assert.match( thirteen.out.notes.join( ' ' ), /no list of up to 12 angles/ );
-	assert.equal( loop( [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ] ).values.restRotate.length, 12, 'twelve angles is the most a list holds' );
-	const moved = loop( [ -1, 'matrix(1, 0, 0, 1, 4, 0)', -1 ] );
-	assert.equal( moved.values.restRotate, undefined );
-	assert.match( moved.out.notes.join( ' ' ), /more than a turn/ );
-	const old = run( { node: { itemTemplate: true }, ref: CARD, inventory: { elements: [ { key: CARD } ] } } );
+	assert.equal( loop( [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ] ).values.restRotate.length, 12, 'twelve angles is the most the schema allows' );
+	const small = structuredClone( schema );
+	small.$defs.angleList.anyOf[ 1 ].maxItems = 3;
+	const capped = loop( [ -1, 1, -0.6, 1.2, -1.2 ], { motionSchema: small } );
+	assert.equal( capped.values.restRotate, undefined );
+	assert.match( capped.out.notes.join( ' ' ), /no list of up to 3 angles/, 'the cap is the one the schema sets' );
+	const scaled = loop( [ -1, 'matrix(2, 0, 0, 2, 0, 0)', -1 ] );
+	assert.equal( scaled.values.restRotate, undefined );
+	assert.match( scaled.out.notes.join( ' ' ), /more than a turn/ );
+	const phone = copies( [ -1, 1 ] );
+	phone.elements[ 2 ].transform = { 768: turn( 1 ), 1440: turn( 1 ) };
+	const flat = loop( [ -1, 1 ], { inventory: phone } );
+	assert.equal( flat.values.restRotate, undefined );
+	assert.match( flat.out.notes.join( ' ' ), /differs between widths/ );
+	const old = run( { node: { itemTemplate: true }, ref: CARD, inventory: { elements: [ { key: CARD, visible: W3( true ) } ] } } );
 	assert.equal( old.values.restRotate, undefined, 'an inventory read before copies recorded their turn says nothing of them' );
 	assert.match( old.out.notes.join( ' ' ), /holds no resting transform of its copies/ );
 	const first = loop( [ 2, -1 ], { value: turn( 3 ) } );
