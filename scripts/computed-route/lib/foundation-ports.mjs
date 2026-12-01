@@ -98,11 +98,22 @@ const partHash = ( p ) => {
 		return fileHash( p );
 	}
 	const lines = [];
-	// A linked folder (a symlink or junction) is read through its link, as the sync copies it; a link to nothing reads as absent.
+	// A linked folder (a symlink or junction) is read through its link, as the sync's tar path copies it; a link to nothing
+	// reads as absent, and a link that cannot be followed (a loop, a link back to an ancestor once the path is too deep:
+	// ELOOP, ENAMETOOLONG) reads as unreadable, so the digest always ends.
 	const go = ( d ) => fs.readdirSync( d ).forEach( ( name ) => {
 		const f = path.join( d, name );
-		const kind = fs.statSync( f, { throwIfNoEntry: false } );
 		const rel = path.relative( p, f ).split( path.sep ).join( '/' );
+		let kind;
+		try {
+			kind = fs.statSync( f, { throwIfNoEntry: false } );
+			if ( kind?.isDirectory() ) {
+				fs.readdirSync( f );
+			}
+		} catch {
+			lines.push( `${ rel }:unreadable` );
+			return;
+		}
 		if ( kind?.isDirectory() ) {
 			go( f );
 		} else {

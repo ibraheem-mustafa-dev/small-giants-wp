@@ -17,5 +17,6 @@
 	{"file": "lib/site-build-menus.mjs", "find": "&& drawn.every( ( d ) => ! d.rowKey ) )", "replace": ")", "why": "a menu the page map left out is built from its external links"},
 	{"file": "lib/site-build-menus.mjs", "find": "} else if ( d.url ) {", "replace": "} else if ( false ) {", "why": "a link to a row left out of the menu is dropped without a note"},
 	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "return widths.some( ( w ) => w > 0 );", "replace": "return true;", "why": "a zero-width border is read as a chip"},
-	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "'' !== v && ! RESET.test( v ) && ! CLEAR.test( v );", "replace": "'' !== v && ! /^(none|transparent)$/.test( v );", "why": "a see-through or reset background is read as a chip"}
+	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "'' !== v && ! RESET.test( v ) && ! CLEAR.test( v );", "replace": "'' !== v && ! /^(none|transparent)$/.test( v );", "why": "a see-through or reset background is read as a chip"},
+	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "const widths = ( lengths.match( /\\d*\\.?\\d+/g ) || [] ).map( parseFloat );", "replace": "const widths = ( v.match( /\\d*\\.?\\d+(px|em|rem)/g ) || [] ).map( parseFloat );", "why": "a unitless border:0 is read as a painted border, so its words become a chip"}
 ]

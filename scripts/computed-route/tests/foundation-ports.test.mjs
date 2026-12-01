@@ -127,6 +127,15 @@ test( 'MUST FAIL: a linked folder inside a copied part is read through the link,
 	assert.notEqual( await ports.syncDigest(), before, 'a change inside the linked folder changes the digest' );
 } );
 
+test( 'MUST FAIL: a linked folder that points back at its own ancestor is read once, so the digest ends', async () => {
+	const repo = tmp();
+	const plugin = path.join( repo, 'plugins', 'sgs-blocks' );
+	put( path.join( plugin, 'includes', 'x.php' ), '<?php' );
+	fs.symlinkSync( path.join( plugin, 'includes' ), path.join( plugin, 'includes', 'self' ), 'junction' );
+	const ports = realPorts( { repo, client: 'acme', site: 's', target: { pluginDir: tmp() }, logDir: path.join( repo, 'logs' ) } );
+	assert.match( await ports.syncDigest(), /^[0-9a-f]+$/, 'the digest is made, not a stack overflow' );
+} );
+
 test( 'the gitignored intake files come from SGS_INTAKE_SOURCE when it is set; the newest modification time and free space are read from the folder', () => {
 	const repo = tmp();
 	const ports = realPorts( { repo, client: 'acme', site: 's', target: {}, logDir: path.join( repo, 'logs' ), env: { SGS_INTAKE_SOURCE: 'X:/main' } } );

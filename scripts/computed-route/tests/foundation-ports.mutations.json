@@ -59,5 +59,16 @@
 		"replace": "const THEME_SKIP = new Set( [ 'node_modules' ] );",
 		"why": "the theme.json the sync writes changes the digest"
 	},
-	{ "file": "lib/foundation-ports.mjs", "find": "const kind = fs.statSync( f, { throwIfNoEntry: false } );", "replace": "const kind = fs.lstatSync( f, { throwIfNoEntry: false } );", "why": "a linked folder is read as a file and stops the digest" }
+	{
+		"file": "lib/foundation-ports.mjs",
+		"find": "kind = fs.statSync( f, { throwIfNoEntry: false } );",
+		"replace": "kind = fs.lstatSync( f, { throwIfNoEntry: false } );",
+		"why": "a linked folder is read as a file and stops the digest"
+	},
+	{
+		"file": "lib/foundation-ports.mjs",
+		"find": "\t\t} catch {\n\t\t\tlines.push( `${ rel }:unreadable` );\n\t\t\treturn;\n\t\t}",
+		"replace": "\t\t} catch ( e ) {\n\t\t\tthrow e;\n\t\t}",
+		"why": "a link that cannot be followed stops the digest"
+	}
 ]

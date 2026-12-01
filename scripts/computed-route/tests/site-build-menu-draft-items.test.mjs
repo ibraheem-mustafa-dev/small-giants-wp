@@ -125,6 +125,7 @@ const DRAFT = `<!doctype html>
   <a href="Shop.dc.html"><span style="background-color: rgba(0, 0, 0, 0)">Shop</span> again</a>
   <a href="Shop.dc.html"><span style="background:initial;border:0px solid #000">Shop</span> once more</a>
   <a href="Shop.dc.html">Deals<span style="border:1px solid #000">New</span></a>
+  <a href="Shop.dc.html"><span style="border:0">Shop</span> now</a>
 </nav>
 </x-dc>
 </body></html>
@@ -146,6 +147,7 @@ test( 'MUST FAIL: a nav link\'s words leave out an aria-hidden arrow and take a 
 			{ label: 'Shop again' },
 			{ label: 'Shop once more' },
 			{ label: 'Deals', badge: 'New' },
+			{ label: 'Shop now' },
 		], 'a box that paints nothing (a zero border, a see-through or reset background) is words, not a chip' );
 	} finally {
 		fs.rmSync( dir, { recursive: true, force: true } );

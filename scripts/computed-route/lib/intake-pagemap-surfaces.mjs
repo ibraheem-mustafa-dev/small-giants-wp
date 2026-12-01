@@ -202,7 +202,9 @@ function paintsBorder( prop, v ) {
 	if ( '' === v || RESET.test( v ) || /none|hidden/.test( v ) ) {
 		return false;
 	}
-	const widths = ( v.match( /\d*\.?\d+(px|em|rem)/g ) || [] ).map( parseFloat );
+	// Every number left once colours are taken out is a width, a unitless 0 and any unit included (`border:0`, `0vw`).
+	const lengths = v.replace( /#[0-9a-f]+/g, '' ).replace( /[a-z-]+\([^)]*\)/g, '' );
+	const widths = ( lengths.match( /\d*\.?\d+/g ) || [] ).map( parseFloat );
 	if ( widths.length ) {
 		return widths.some( ( w ) => w > 0 );
 	}
