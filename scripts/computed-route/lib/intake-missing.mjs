@@ -1,6 +1,6 @@
 // The missing-features list (Spec 48 FR-48-34, DESIGN decision 7): one line per construct the draft uses that no SGS
 // block or feature holds. Bean marks each `map:<block>`, `difference`, `build` or `gap:<wave>` (Appendix C); stage 1 builds only what
-// stops a main flow (buy, contact, apply), so each row carries `mainFlow`. Rows come from two places, each rule below
+// stops a main flow (buy, contact, apply), so each row carries `mainFlow`. Rows come from the rules below, each
 // kept conservative so a construct SGS holds is never listed as missing:
 //   1. Skeleton proposal rows (lib/skeleton-propose.mjs::proposeSkeleton) with `action: 'unresolved'`, or with no
 //      action, no block and no candidate: no block fits that element. Removed and absorbed rows are never listed.
@@ -18,12 +18,15 @@
 //      groups, selectors, functions, units) whose capability ID the clone coverage map does not cover, one row per ID
 //      with its count, so nothing the draft holds is dropped silently. A gap names its wave, an exclusion Bean's reason;
 //      an ID the map does not hold at all says so; an ID only the running page showed says the file read missed it.
+//   4. Pick builders (builderMissing): a group of pick lists the page map keeps on its page because every choice shows at
+//      once, so no choice flow holds it.
 import { loadRegistry } from './intake-registry.mjs';
 import { walkAst } from './intake-census-logic.mjs';
 import { buildModel, codeTarget } from './intake-census-map.mjs';
 import { createRequire } from 'module';
 import { statusOf } from './clone-coverage.mjs';
 import { headMissing } from './intake-head.mjs';
+import { builderLine } from './intake-pagemap-steps.mjs';
 import { PROPS as FILL_PROPS, TIE_PROPS } from './fill-read.mjs';
 import { CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
 
@@ -244,14 +247,24 @@ export function coverageMissing( { skeletonRows = [], census = { rows: [] }, cov
 	return rows;
 }
 
+// Rule 4: each pick builder the page map gives its page (a part of kind `builder` owned by `page`: every choice shown at
+// once, lib/intake-pagemap-surfaces.mjs::pickBuilderLists), whose layout is built on the page and whose interactive
+// builder is a custom build.
+export function builderMissing( pageMap = [] ) {
+	return ( Array.isArray( pageMap ) ? pageMap : [] ).flatMap( ( row ) => ( row.parts || [] ).filter( ( p ) => 'builder' === p.kind && 'page' === p.owner ).map( ( p ) => ( {
+		rowId: `missing:builder:${ p.draftId }`, draftId: p.draftId, construct: 'pick builder', from: 'page map', line: builderLine( p ), mainFlow: null,
+		why: `the page map gives the pick builder to the ${ row.slug } row: its pick lists all render together with no steps, so it is no choice flow (Spec 48 FR-48-30)`,
+	} ) ) );
+}
+
 // The missing-features proposal: { rows: [ { rowId, draftId, construct, line, mainFlow, why } ], held }. Rule 3 and
 // the head items the route does not clone (lib/intake-head.mjs::headMissing) run only when `coverage` is passed (the
 // intake stage passes the committed map). Row IDs are unique (a repeat gets `~2`, `~3`).
-export function proposeMissingFeatures( { skeletonRows = [], census = { rows: [], sources: [] }, facts = null, registry, coverage = null, usage = null } ) {
+export function proposeMissingFeatures( { skeletonRows = [], census = { rows: [], sources: [] }, facts = null, registry, coverage = null, usage = null, pageMap = [] } ) {
 	const c = censusMissing( census, { facts, ...( registry ? { registry } : {} ) } );
 	const seen = new Map();
 	const cov = coverage ? [ ...coverageMissing( { skeletonRows, census, coverage, usage } ), ...headMissing( census ) ] : [];
-	const rows = [ ...skeletonMissing( skeletonRows ), ...c.rows, ...cov ].map( ( r ) => {
+	const rows = [ ...skeletonMissing( skeletonRows ), ...builderMissing( pageMap ), ...c.rows, ...cov ].map( ( r ) => {
 		const n = ( seen.get( r.rowId ) || 0 ) + 1;
 		seen.set( r.rowId, n );
 		return 1 === n ? r : { ...r, rowId: `${ r.rowId }~${ n }` };

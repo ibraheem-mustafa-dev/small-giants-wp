@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/intake-pagemap-owners.mjs", "find": "'builder' === s.kind ) {\n\t\t\tpart( WOO_ROW( page ) ? 'woocommerce' : 'page' );", "replace": "'builder' === s.kind ) {\n\t\t\tout.push( s );", "why": "a pick builder becomes a row of its own instead of a part of its page" },
+	{ "file": "lib/intake-pagemap.mjs", "find": "'builder' === part.kind && 'page' === part.owner ).forEach", "replace": "false && 'builder' === part.kind ).forEach", "why": "no custom-build gap row is written" },
+	{ "file": "lib/intake-pagemap-hints.mjs", "find": " || ( 'builder' === c.kind && [ 'modal', 'form', 'choice-flow' ].includes( h.kind ) )", "replace": "", "why": "the builder no longer pairs with its surfaces.json record" },
+	{ "file": "lib/intake-missing.mjs", "find": "'builder' === p.kind && 'page' === p.owner ).map", "replace": "'builder' === p.kind ).map", "why": "a builder WooCommerce's piece draws is listed as a custom build" },
+	{ "file": "lib/intake-missing.mjs", "find": "...builderMissing( pageMap ), ", "replace": "", "why": "the missing-features list leaves the builder out" },
+	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "surfaces.push( { kind: 'builder',", "replace": "surfaces.push( { kind: 'choice-flow',", "why": "the builder is made a choice flow row again" }
+]

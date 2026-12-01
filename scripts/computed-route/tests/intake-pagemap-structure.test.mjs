@@ -41,7 +41,7 @@ test( 'MUST FAIL: a drawer of list links (no <nav>) is a nav drawer row; the bag
 	assert.deepEqual( parts( shop.rows.find( ( r ) => 'sgs_header' === r.postType ) ), [], 'the nav drawer is no part of the site chrome' );
 } );
 
-test( 'MUST FAIL: tab strips and accordions are no choice flow; a real one on a WooCommerce page stays its own row', () => {
+test( 'MUST FAIL: tab strips and accordions are no choice flow; a real one (asked in steps) on a WooCommerce page stays its own row', () => {
 	assert.deepEqual( shop.rows.filter( ( r ) => 'sgs_choice_flow' === r.postType ).map( ( r ) => r.title ).sort(), [ 'Make it yours', 'Pick a box' ] );
 	assert.deepEqual( parts( byRoute( shop, 'Product.dc.html' ) ), [], 'neither the product\'s choice flow nor its tabs are WooCommerce parts' );
 } );

@@ -109,19 +109,19 @@
 	},
 	{
 		"file": "lib/intake-pagemap-surfaces.mjs",
-		"find": "pickLists( node ).filter( ( l ) => ! isFilter( l ) ).length >= 2",
-		"replace": "pickLists( node ).filter( ( l ) => ! isFilter( l ) ).length >= 3",
+		"find": "return lists.length >= 2 ? lists : null;",
+		"replace": "return lists.length >= 3 ? lists : null;",
 		"why": "two pick lists are not a choice flow"
 	},
 	{
 		"file": "lib/intake-pagemap-surfaces.mjs",
-		"find": "&& ! descendants( node ).some( ( x ) => 'form' === x.name );",
-		"replace": "&& true;",
+		"find": "if ( 'form' === node.name || descendants( node ).some( ( x ) => 'form' === x.name ) ) {",
+		"replace": "if ( 'form' === node.name ) {",
 		"why": "a form with pick lists becomes a choice flow"
 	},
 	{
 		"file": "lib/intake-pagemap-surfaces.mjs",
-		"find": "const kind = 'modal' === r.kind && isChoiceFlow( r.node, isFilter ) ? 'choice-flow' : r.kind;",
+		"find": "const kind = 'modal' === r.kind && isChoiceFlow( d, r.node, isFilter ) ? 'choice-flow' : r.kind;",
 		"replace": "const kind = r.kind;",
 		"why": "an overlay choice flow stays a modal"
 	},
@@ -145,8 +145,8 @@
 	},
 	{
 		"file": "lib/intake-pagemap-hints.mjs",
-		"find": "|| ( 'choice-flow' === c.kind && [ 'modal', 'form' ].includes( h.kind ) );",
-		"replace": ";",
+		"find": "|| ( 'choice-flow' === c.kind && [ 'modal', 'form' ].includes( h.kind ) ) ||",
+		"replace": "||",
 		"why": "a hint modal never pairs with a code choice flow"
 	},
 	{
@@ -163,7 +163,7 @@
 	},
 	{
 		"file": "lib/intake-pagemap-surfaces.mjs",
-		"find": "const flows = tree.nodes.filter( ( t ) => 'section' === t.name && isChoiceFlow( t, isFilter ) &&",
+		"find": "const flows = tree.nodes.filter( ( t ) => 'section' === t.name && isChoiceFlow( d, t, isFilter ) &&",
 		"replace": "const flows = tree.nodes.filter( ( t ) => false &&",
 		"why": "page sections are never choice flows"
 	}

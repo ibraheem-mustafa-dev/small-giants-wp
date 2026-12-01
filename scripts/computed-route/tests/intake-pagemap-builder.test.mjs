@@ -1,0 +1,83 @@
+// Spec 48 FR-48-30: a pick builder (two or more pick lists building one selection, every choice shown at once with no
+// steps) is no choice flow. The page map keeps it a part of its page (`kind: 'builder'`, owner `page`) with a
+// `custom-build` gap row, intake's missing-features list carries it (lib/intake-missing.mjs::builderMissing), and the
+// skeleton stage builds its layout from native blocks because no page-map row makes it sgs/choice-flow. Fixture
+// tests/fixtures/choice-flow-builder: Home.dc.html holds a "Box builder" section (a framed two-column grid, two labelled
+// chip rows, a summary line and an add button, all at once) and a "Blend finder" section (each list behind an sc-if gate
+// on `step`); surfaces.json records each as a form (S-09, S-10). Each MUST FAIL test turns red under a mutation in
+// tests/intake-pagemap-builder.mutations.json
+// (node scripts/computed-route/tools/mutate.mjs . tests/intake-pagemap-builder.mutations.json tests/intake-pagemap-builder.test.mjs, from scripts/computed-route).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { proposePageMap } from '../lib/intake-pagemap.mjs';
+import { builderMissing, proposeMissingFeatures } from '../lib/intake-missing.mjs';
+import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
+import { E, R0, R01, build, db, facts, names } from './fixtures/choice-flow-fixture.mjs';
+
+const HERE = path.dirname( fileURLToPath( import.meta.url ) );
+const FIX = path.join( HERE, 'fixtures', 'choice-flow-builder' );
+const map = proposePageMap( { folder: FIX } );
+const BUILDER = 'Home.dc.html:6:1 <section aria-label="Box builder">';
+
+// The builder section's inventory and fact record, in the readers' shapes (tests/fixtures/choice-flow-fixture.mjs).
+const SECTION = [
+	E( 1, 'section', null, { attrs: { 'aria-label': 'Box builder' }, rendered: R0 } ),
+	E( 2, 'div', 1, { rendered: R0 } ),
+	E( 3, 'div', 2, { rendered: R0 } ),
+	E( 4, 'h2', 3, { words: 'Box builder', rendered: R0 } ),
+	E( 5, 'div', 3, { rendered: R0 } ),
+	E( 6, 'p', 5, { words: '1 · Base', rendered: R0 } ),
+	E( 7, 'div', 5, { rendered: R0 } ),
+	E( 8, 'sc-for', 7, { items: 2, as: 'o' } ),
+	E( 9, 'button', 8, { click: 'o.pick', text: [ 'Oat', 'Spelt' ], pressed: true, rendered: R01 } ),
+	E( 10, 'div', 3, { rendered: R0 } ),
+	E( 11, 'p', 10, { words: '2 · Size', rendered: R0 } ),
+	E( 12, 'div', 10, { rendered: R0 } ),
+	E( 13, 'sc-for', 12, { items: 2, as: 'o' } ),
+	E( 14, 'button', 13, { click: 'o.pick', text: [ '6', '12' ], pressed: false, rendered: R01 } ),
+	E( 15, 'div', 2, { rendered: R0 } ),
+	E( 16, 'p', 15, { text: [ '6 x oat' ], rendered: R0 } ),
+	E( 17, 'button', 15, { words: 'Add to basket', click: 'add', rendered: R0 } ),
+];
+// Proposes the builder section as the surface of record S-09 (its surfaces.json form record) against page-map rows
+// `pageMap`, of kind `kind`.
+const propose = ( pageMap, kind = 'page' ) => {
+	const b = build( SECTION, { ids: { 'S-09': { kind, name: 'Box builder', root: 1 } } } );
+	return proposeSkeleton( { inventory: b.inventory, facts: facts(), surface: 'home', surfaceKind: kind, surfaceName: 'Box builder', db, factRecord: b.record, openers: {}, pageMap, surfaceId: 'S-09' } );
+};
+
+test( 'MUST FAIL: a pick builder makes no choice flow row; it is a part of its page with a custom-build gap row', () => {
+	assert.deepEqual( map.rows.filter( ( r ) => 'sgs_choice_flow' === r.postType ).map( ( r ) => `${ r.slug }:${ r.draftId }` ), [ 'choice-flow-blend-finder:surfaces.json S-10' ], 'only the stepped section is a flow' );
+	assert.deepEqual( map.rows.find( ( r ) => 'home' === r.slug ).parts, [ { kind: 'builder', label: 'Box builder', owner: 'page', draftId: BUILDER } ] );
+	const gaps = map.gaps.filter( ( g ) => 'custom-build' === g.construct );
+	assert.deepEqual( gaps.map( ( g ) => g.draftId ), [ BUILDER ] );
+	assert.match( gaps[ 0 ].error, /"Box builder" .* shows every choice at once, with no steps: its layout is built on its page from native blocks, and the interactive builder itself is a custom build/ );
+	assert.ok( ! map.gaps.some( ( g ) => 'surfaces.json S-09' === g.draftId ), 'the builder pairs with its surfaces.json record' );
+} );
+
+test( 'MUST FAIL: the missing-features list carries the pick builder as one row', () => {
+	const rows = proposeMissingFeatures( { pageMap: map.rows } ).rows.filter( ( r ) => 'page map' === r.from );
+	assert.deepEqual( rows.map( ( r ) => [ r.rowId, r.draftId, r.construct ] ), [ [ `missing:builder:${ BUILDER }`, BUILDER, 'pick builder' ] ] );
+	assert.match( rows[ 0 ].why, /home row/ );
+	assert.deepEqual( builderMissing( [ { slug: 'shop', parts: [ { kind: 'builder', label: 'Buy box', owner: 'woocommerce', draftId: 'x' } ] } ] ), [], 'a builder WooCommerce\'s piece draws is no custom build' );
+} );
+
+test( 'MUST FAIL: the builder section is proposed from native blocks, never sgs/choice-flow, on its page and as its own record', () => {
+	for ( const kind of [ 'page', 'form' ] ) {
+		const { skeleton, proposal } = propose( map.rows, kind );
+		const blocks = names( skeleton );
+		assert.ok( ! blocks.some( ( n ) => n.startsWith( 'sgs/choice-flow' ) || 'sgs/form-step' === n ), `${ kind }: no flow blocks: ${ blocks.join( ', ' ) }` );
+		assert.ok( ! proposal.rows.some( ( r ) => 'choiceFlow' === r.rule ), `${ kind }: no row is the flow's` );
+		assert.ok( blocks.includes( 'sgs/heading' ) && blocks.includes( 'sgs/button' ), `${ kind }: the heading and the add button are native blocks: ${ blocks.join( ', ' ) }` );
+		const row = ( k ) => proposal.rows.find( ( r ) => r.key === k );
+		assert.ok( row( 'Root/7#0' ).block, `${ kind }: the chip row is a block of its own (${ row( 'Root/7#0' ).block })` );
+		assert.equal( row( 'Root/6#0' ).words, '1 · Base' );
+	}
+} );
+
+test( 'negative control: the same section named by a choice flow row is sgs/choice-flow', () => {
+	const { skeleton } = propose( [ { slug: 'choice-flow-box-builder', postType: 'sgs_choice_flow', draftId: 'surfaces.json S-09' } ], 'form' );
+	assert.equal( skeleton[ 0 ].name, 'sgs/choice-flow' );
+} );

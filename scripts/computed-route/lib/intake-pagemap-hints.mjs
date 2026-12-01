@@ -5,9 +5,10 @@ import { KIND_POST_TYPE, kebab } from './intake-pagemap-surfaces.mjs';
 
 const WORDS = ( s ) => new Set( kebab( s ).split( /[^a-z0-9]+/ ).filter( ( w ) => w.length > 2 && ! [ 'menu', 'mega', 'form', 'drawer', 'modal', 'the', 'and', 'inline', 'site' ].includes( w ) ) );
 const normRoute = ( r ) => ( r ? String( r ).replace( /^\/+/, '' ).replace( /\.dc\.html.*$/, '' ).toLowerCase() : null );
-// A hint record's kind names the same surface as a code surface's: equal kinds, or a hint modal or form that the code
-// shows as a choice flow (the code reads what the surface does; the hint names how it is shown).
-const sameKind = ( h, c ) => h.kind === c.kind || ( 'choice-flow' === c.kind && [ 'modal', 'form' ].includes( h.kind ) );
+// A hint record's kind names the same surface as a code surface's: equal kinds, or a hint modal or form (or choice flow,
+// for a pick builder) that the code shows as a choice flow or a pick builder (the code reads what the surface does; the
+// hint names how it is shown).
+const sameKind = ( h, c ) => h.kind === c.kind || ( 'choice-flow' === c.kind && [ 'modal', 'form' ].includes( h.kind ) ) || ( 'builder' === c.kind && [ 'modal', 'form', 'choice-flow' ].includes( h.kind ) );
 // Whether a hint record sits where the code surface does: a site-wide record (`*`) with a surface outside every page,
 // or the record's route with the surface's page.
 const samePlace = ( h, c ) => ( '*' === h.route ? ! c.page : !! c.page && normRoute( h.route ) === normRoute( c.page ) );
@@ -48,7 +49,7 @@ export function crossCheck( code, hint ) {
 		}
 	}
 	for ( const c of out.filter( ( x ) => ! x.hint ) ) {
-		gaps.push( { construct: 'surfaces-disagree', draftId: c.draftId, error: `${ KIND_POST_TYPE[ c.kind ] } "${ c.label }" is in the draft code; handoff/surfaces.json has no ${ c.kind } record for it` } );
+		gaps.push( { construct: 'surfaces-disagree', draftId: c.draftId, error: `${ KIND_POST_TYPE[ c.kind ] ?? `pick builder` } "${ c.label }" is in the draft code; handoff/surfaces.json has no ${ c.kind } record for it` } );
 	}
 	for ( const h of records.filter( ( r ) => ! used.has( r ) ) ) {
 		out.push( { kind: h.kind, label: h.name, title: h.name, route: normRoute( h.route ) && '*' !== h.route ? normRoute( h.route ) : null, dc: h.dc || null, draftId: `surfaces.json ${ h.id }`, hint: h.id } );

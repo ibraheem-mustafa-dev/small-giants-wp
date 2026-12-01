@@ -12,6 +12,7 @@ import { splitLinks, placeSplit } from './intake-pagemap-split.mjs';
 import { logicOf, moneyBinding } from './shop-parts-logic.mjs';
 import { narrowedListsOfDraft, narrowsRenderedList } from './skeleton-narrowing.mjs';
 import { isSoonEntry } from './menu-soon-entry.mjs';
+import { steppedLists } from './intake-pagemap-steps.mjs';
 
 const VOID = new Set( [ 'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr' ] );
 
@@ -398,8 +399,30 @@ export function showsOrderLines( text, L, node ) {
 
 // A choice flow builds a selection; a group of chips that only narrows another list the page renders is a filter, not a flow
 // (the standing rule, lib/skeleton-narrowing.mjs::narrowsRenderedList, the one the skeleton stage uses). `isFilter(list)`
-// says whether a pick list (an `sc-for` node) is such a filter; a filter list is no pick list of the flow.
-export const isChoiceFlow = ( node, isFilter = () => false ) => 'form' !== node.name && pickLists( node ).filter( ( l ) => ! isFilter( l ) ).length >= 2 && ! descendants( node ).some( ( x ) => 'form' === x.name );
+// says whether a pick list (an `sc-for` node) is such a filter; a filter list is no pick list of the flow. The group's
+// pick lists (two or more, in an element that holds no <form>), or null.
+const choiceLists = ( node, isFilter ) => {
+	if ( 'form' === node.name || descendants( node ).some( ( x ) => 'form' === x.name ) ) {
+		return null;
+	}
+	const lists = pickLists( node ).filter( ( l ) => ! isFilter( l ) );
+	return lists.length >= 2 ? lists : null;
+};
+
+// A choice flow asks in steps (lib/intake-pagemap-steps.mjs::steppedLists, read from draft `d`): its pick lists never
+// all render together.
+export const isChoiceFlow = ( d, node, isFilter = () => false ) => {
+	const lists = choiceLists( node, isFilter );
+	return !! lists && steppedLists( d, node, lists );
+};
+
+// A pick builder: two or more pick lists building one selection that all render together, with no steps (a product
+// builder showing every choice at once). No SGS block holds one, so it is no flow: its layout stays part of its page and
+// the builder is a custom build (Spec 48 FR-48-30). Returns the number of its pick lists, or 0.
+export const pickBuilderLists = ( d, node, isFilter = () => false ) => {
+	const lists = choiceLists( node, isFilter );
+	return lists && ! steppedLists( d, node, lists ) ? lists.length : 0;
+};
 
 // The functions the logic gives a name: object or class properties holding a function, and methods of that name.
 const fnsNamed = ( d, name ) => d.idx.all.filter( ( n ) => ( ( 'ObjectProperty' === n.type || 'ClassProperty' === n.type ) && keyName( n ) === name && isFn( n.value ) ) || ( /ClassMethod|ObjectMethod/.test( n.type ) && keyName( n ) === name ) )
@@ -560,16 +583,25 @@ export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), 
 			surfaces.push( ...inlineForms( d, tree, roots, routeOf, exp.pages.length > 1 && exp.pages.includes( d.file ) ? d.file : null ).map( ( f ) => ( { ...f, page: page( f.node ) } ) ) );
 		}
 		const found = regions( tree, isNav ).filter( ( r ) => ! dropped.has( r.node ) );
-		const flows = tree.nodes.filter( ( t ) => 'section' === t.name && isChoiceFlow( t, isFilter ) && ! [ t, ...ancestors( t ) ].some( ( u ) => found.some( ( r ) => r.node === u ) )
-			&& ! ancestors( t ).some( ( u ) => 'section' === u.name && isChoiceFlow( u, isFilter ) ) );
+		const flows = tree.nodes.filter( ( t ) => 'section' === t.name && isChoiceFlow( d, t, isFilter ) && ! [ t, ...ancestors( t ) ].some( ( u ) => found.some( ( r ) => r.node === u ) )
+			&& ! ancestors( t ).some( ( u ) => 'section' === u.name && isChoiceFlow( d, u, isFilter ) ) );
+		const nameOf = ( t ) => attrOf( t, 'aria-label' ) || innerText( d.text, descendants( t ).find( ( x ) => /^h[1-6]$/.test( x.name ) ) || t ).slice( 0, 60 );
 		for ( const t of flows ) {
-			const label = attrOf( t, 'aria-label' ) || innerText( d.text, descendants( t ).find( ( x ) => /^h[1-6]$/.test( x.name ) ) || t ).slice( 0, 60 );
+			const label = nameOf( t );
 			surfaces.push( { kind: 'choice-flow', label, title: label, route: null, page: page( t ), dc: stem( d.file ), draftId: tagId( d, t ), node: t } );
+		}
+		// A section showing every choice at once (outermost, outside every region and flow) is a pick builder of its page.
+		const inFlowOrRegion = ( t ) => [ t, ...ancestors( t ) ].some( ( u ) => found.some( ( r ) => r.node === u ) || flows.includes( u ) );
+		const builders = tree.nodes.filter( ( t ) => 'section' === t.name && ! inFlowOrRegion( t ) && pickBuilderLists( d, t, isFilter ) > 0
+			&& ! ancestors( t ).some( ( u ) => 'section' === u.name && pickBuilderLists( d, u, isFilter ) > 0 ) );
+		for ( const t of builders ) {
+			const label = nameOf( t );
+			surfaces.push( { kind: 'builder', label, title: label, route: null, page: page( t ), dc: stem( d.file ), draftId: tagId( d, t ), node: t } );
 		}
 		const named = ( kind ) => found.filter( ( r ) => r.kind === kind );
 		for ( const r of found ) {
 			const label = attrOf( r.node, 'aria-label' ) || `${ r.kind[ 0 ].toUpperCase() }${ r.kind.slice( 1 ) }`;
-			const kind = 'modal' === r.kind && isChoiceFlow( r.node, isFilter ) ? 'choice-flow' : r.kind;
+			const kind = 'modal' === r.kind && isChoiceFlow( d, r.node, isFilter ) ? 'choice-flow' : r.kind;
 			const reaches = [ ...new Set( links.filter( ( l ) => l.route && [ nodeAt.get( tagKey( l.from ) ), ...ancestors( nodeAt.get( tagKey( l.from ) ) || { parent: null } ) ].includes( r.node ) ).map( ( l ) => l.route ) ) ];
 			surfaces.push( { kind, label, title: label, route: null, page: page( r.node ), nav: isNav( r.node ), orderLines: showsOrderLines( d.text, L, r.node ), reaches, dc: stem( d.file ), draftId: tagId( d, r.node ), node: r.node } );
 			if ( 'modal' === r.kind || ! d.idx && ! descendants( r.node ).some( ( x ) => 'a' === x.name ) ) {
