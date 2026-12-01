@@ -507,6 +507,8 @@ A new preset is a `motion_presets` row (Spec 38A §6.4), added only when a clone
 
 ## 5. Functional requirements (with done-criteria)
 
+Parked: the nav-QA and motion-QA probes `plugins/sgs-blocks/scripts/audit-live-script-closure.py` lists as unwired join a gate when a client needs them.
+
 The ROSTER FRs are defined in §3, not here — FR-38-6 … FR-38-19, plus FR-38-25 (cursor field, §3.3), FR-38-26 (looping carousels, §3.3), FR-38-27 (physics canvas, §3.3), FR-38-28 (the cursor field's four signed looks, §3.3) and FR-38-29 (surface treatments, §3.3). Each carries its own done-criteria inline. **A new capability FR belongs in §3 + the §2 taxonomy table, not in this list** — this section is infrastructure only:
 
 - **FR-38-1 — the motion-tier doctrine is written, homed, and cross-linked.** *Done when:* §1 exists; all five written homes carry the one-line amendment; Spec 36 unaffected-statement present.

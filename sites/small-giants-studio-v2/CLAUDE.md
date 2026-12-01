@@ -31,6 +31,13 @@ Logos: `docs/screenshots/` holds the Evertreen logo and the Small Giants Studio 
 
 ---
 
+## Before a clone replaces the live site
+
+- **Two printed QR codes must keep working.** `smallgiantsstudio.co.uk/hello` (roll-up banner and business cards) is a 302 to `/mic`, so it can be repointed per event; `smallgiantsstudio.co.uk/mic` (MIC gala leaflet) serves the cheat sheet, with the PDF and contact card at `/mic/…`. Since 2026-11-28 the static build (`small-giants-studio/static-site/` on Vercel) serves both. A clone that breaks either breaks every printed code: `small-giants-studio/scripts/check-kept.mjs` checks them. Source: `small-giants-business/.claude/plans/mic-gala-2026.md`. <!-- dangling-ok: files in the separate small-giants-studio and small-giants-business repos -->
+- **Content and design brief (2026-11-28):** `C:\Users\Bean\.claude\memory\research\2026-11-28-sgs-website-rebuild-research.md` (audience, offers and published prices, voice, SEO, the seed-to-tree hero as a Higgsfield scroll-scrubbed frame sequence, case-study status). The homepage order of training and builds is the design agent's call (section 2.3). It overrides `docs/Small_Giants_Studio_Brand_Positioning_Guide.md` on "18 months ahead" and "Frankenstein". Higgsfield Plus renews about 2026-12-28 (plan `.claude/plans/2026-11-28-sgs-redesign-swap.md`): make the Home hero clip before then. <!-- dangling-ok: a file in Bean's Claude research library, outside this repo -->
+
+---
+
 ## Site Structure
 
 Routes: `/`, `/about`, `/services`, `/work`, `/contact`, `/privacy`, `/terms` (no blog).

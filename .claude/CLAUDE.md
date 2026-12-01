@@ -4,7 +4,8 @@ One home per job:
 
 | Job | Home |
 |---|---|
-| Current status, what's next, parked work, notes on work in progress | `LEDGER.md` — replaced each handoff, never appended, ≤ 24,576 bytes |
+| Current status, what's next, notes on work in progress | `LEDGER.md` — replaced each handoff, never appended, ≤ 24,576 bytes; never lists parked work |
+| Parked work (built when a client needs it) | the spec of its area, as an FR with `Status: not built (parked ...)` and its trigger, or its plan with `status: parked` named from that spec |
 | What the system must do, and each requirement's built/not-built status | `specs/` — every FR carries its own `Status:` line; roster and old-number map in [`specs/README.md`](specs/README.md) |
 | How a piece of work will be done, and anything deferred from it | `plans/` (finished plans in `plans/archive/`) |
 | Rules | `../CLAUDE.md`, plus path-scoped `rules/*.md` |

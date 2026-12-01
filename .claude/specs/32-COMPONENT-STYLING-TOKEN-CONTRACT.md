@@ -412,6 +412,11 @@ WP var derivation: `settings.custom.buttonPresets.primary.hover-background` → 
 
 ## 11b. Enforcement surface — the gates that hold this contract up
 
+**Parked work on this contract** (each built when a client needs it):
+
+- **Reusable looks** (template rework Task 6, `plans/archive/2026-11-18-template-rework.md`): Custom CSS that clones keep writing becomes settings. The button and carousel audit is 8 of 11 built and 3 partly; of the 75 ranked groups in `.claude/reports/2026-11-18-template-rework/by-missing-setting.md` 11 are built and 4 partly; none is yet proved by replacing Mama's Custom CSS.
+- **Site speed leftovers** (deferred by Bean, 2026-11-21): fonts as small as the text each site draws, the shop's gift promo loading early, the `bundle` delivery grace period, and a hard-coded font in the product card (a fault against this contract). The ready prompt is `.claude/prompts/2026-11-21-site-speed-leftovers.md`.
+
 A gate nobody knows about is one refactor away from being deleted as dead weight. These gates enforce Spec 32 (each names Spec 32 in its own docstring). Re-run them rather than quoting a result: `python plugins/sgs-blocks/scripts/run-gates.py --list` shows the tier each runs in.
 
 | Gate | Blocking? | What it enforces | Spec clause |
