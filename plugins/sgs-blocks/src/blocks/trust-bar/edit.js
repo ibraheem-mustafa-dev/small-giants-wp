@@ -930,7 +930,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								style={ textBadgeStyle }
 							>
 								<span
-									className="sgs-trust-bar__badge-label"
+									className="sgs-trust-bar__badge-label sgs-trust-bar__label"
 									style={ {
 										...labelTypography,
 										...labelStyle,
@@ -987,7 +987,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 							) }
 							{ item.label && (
 								<span
-									className="sgs-trust-bar__badge-label"
+									className="sgs-trust-bar__badge-label sgs-trust-bar__label"
 									style={ {
 										...labelTypography,
 										...labelStyle,
