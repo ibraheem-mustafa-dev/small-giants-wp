@@ -11,20 +11,20 @@ Current status only. Parked work lives in the spec (or plan) of its area, never 
 ## Summary for Bean
 
 - **The one active track is general cloning (Front H, Spec 48).** SGS and MIC run as placeholder sites until their clones (your call of 2026-11-28, before the MIC gala); their clones follow once Mama's clone faults are fixed and you have signed them off by eye.
-- **Next:** plan `plans/2026-11-25-land-fixes-and-editor-cleanup.md` Task 10 "Left": the Eye Care and Indus reclones now running (your order of 2026-12-01: reclone both first, collect every client's clone differences into one register, then diagnose root causes, rather than fixing Mama's one fault at a time); then Task 35 for Mama's open faults and a third Mama's reclone.
+- **Next:** plan `plans/2026-11-25-land-fixes-and-editor-cleanup.md` Task 10 "Left": let the Indus and Eye Care reclones finish (your order of 2026-12-01: reclone both first), put every client's clone differences into one register and diagnose root causes from the whole list, then Task 35 for Mama's open faults and a third Mama's reclone.
 - **The rest of the WordPress framework is frozen** (your decision, 2026-11-12): security updates and client fixes only. The web engine is a separate project (`C:\Users\Bean\Projects\small-giants-engine`, its own LEDGER).
 - **Live sites:** Mama's Munches is a live shop (`mamasmunches.com`); Indus and Eye Care are signed off; the new SGS website is live on its own domain and the MIC placeholder at the root of `mic-test`. Each site's open items sit in its own brief (`sites/<client>/CLAUDE.md`).
 - **Need you:** nothing for the clone work now. For the new SGS website (plan `plans/2026-11-28-sgs-redesign-swap.md`): confirm the test message reached the Formspree owner's inbox, and submit the sitemap in Search Console.
 
 ## Blockers
 
-- None. (The full pre-deploy tier has not been run since the 2026-12-01 gate fixes; plan Task 10 "Left".)
+- None. (The full pre-deploy tier has not been run since the 2026-12-01 gate fixes, so it is not proven to pass; plan Task 10 "Left".)
 
 ## Front H: general cloning
 
 Governing spec: `specs/48-CLONING-SYSTEM.md`.
 
-**State (2026-12-01):** every Task 33, 35 and 36 fix is reviewed and merged on `main` and pushed; no fix branch is open. The second Mama's reclone (`local-mediatest-rc-mm`, port 8131, worktree `E:/sgs-tmp/wt-rehearsal` at `637bf642f`, keep it) passed all 24 surfaces; Bean's eye check found seven named faults fixed and left the gifts step numbers, the Build your Zookie section (the skeleton still links a stale choice flow) and a list of new faults open (Task 35). Bean's direction: reclone Eye Care and Indus before fixing more of Mama's. Both reclones run in the background from worktree `E:/sgs-tmp/wt-reclone2` (restarted 09:50, log `E:/sgs-tmp/tmp-review/rc-ec-in2.log`, heavy slot `reclone-ec-in`; Eye Care on `local-mediatest-rc-ec` port 8133, Indus on `local-mediatest-rc-in` port 8132). `indus-test` is protected like `eye-care-test` (Bean, 2026-12-01): Indus clones stay on the local copy. `eye-care-test` was redeployed 2026-12-01 (`224611814`); the `eye-care-clone-test` deploy waits for the Eye Care reclone. Task 37 (site speed): B is built but unproven (rerun Shop on current code); A (smaller font files) starts after the reclones. Plan `plans/2026-11-25-land-fixes-and-editor-cleanup.md`: resume at Task 10 "Left", then Task 35 "Left", then Task 37 A. Heavy jobs queue through `scripts/computed-route/tools/heavy-slot.mjs run`.
+**State (2026-12-01):** every fix is on `main` and pushed (code head `1ef765d24`); no fix branch is open. Mama's second reclone passed all 24 surfaces, with faults from Bean's eye check still open (Task 35). The Indus reclone is running and the Eye Care reclone is queued behind it (worktree `E:/sgs-tmp/wt-reclone2`; Mama's outputs in `E:/sgs-tmp/wt-rehearsal`; keep both); Indus clones stay on the local copy because `indus-test` is protected like `eye-care-test`. `eye-care-test` runs `224611814` (redeployed 2026-12-01, icon confirmed by Bean; account menu, basket and checkout not checked); the `eye-care-clone-test` deploy waits for the Eye Care reclone. Open for the same plan: the full gate tier, and the setting record's one-off re-stamp and browser pass (the targeted re-check is built, not proven on the library). Task 37 (site speed): B is built but unproven; A starts after the reclones. Resume the plan at Task 10 "Left", then Task 35 "Left", then Task 37 A. Heavy jobs queue through `scripts/computed-route/tools/heavy-slot.mjs run`.
 
 ## Live sites
 

@@ -432,7 +432,7 @@ CO-28 promotes an existing competitor-research finding (Cross-cutting A's panel-
 **Default-open discipline** — only the first panel per tab defaults open. Same findability harm as order.
 
 #### CO-3. ToolsPanel on dense panels
-Any panel with ~6+ controls uses `ToolsPanel`/`ToolsPanelItem` progressive disclosure (1–3 `isShownByDefault`, `resetAll`). **Enforced by** `inspector-scan/rules/03-dense-panel-candidate.js`, ADVISORY. ⚠ A remediation count is a backlog, not a rule — this obligation is what the backlog is a backlog *of*.
+Any panel with ~6+ controls uses `ToolsPanel`/`ToolsPanelItem` progressive disclosure (1–3 `isShownByDefault`, `resetAll`). The rule counts `SgsResetPanel` as a ToolsPanel and two either/or branches once. **Enforced by** `inspector-scan/rules/03-dense-panel-candidate.js`, ADVISORY. ⚠ A remediation count is a backlog, not a rule — this obligation is what the backlog is a backlog *of*.
 
 #### CO-9. Full image controls
 Image-rendering blocks expose aspect ratio, width and height limits, fit and focal point (delivery sizes are derived, with no size dropdown) through their media slots (`MediaElementPanel`, fields `FitField`, `FocalField`, `SizingFields`). **Enforced by** `audit-feature-parity.py` (vs `core/image`) and `check-media-contract.py`. Binds with §7 MEDIA; `FocalField` is the one home of the core focal picker.

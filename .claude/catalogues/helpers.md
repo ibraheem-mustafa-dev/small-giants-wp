@@ -290,13 +290,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_container_fit_class` | `function sgs_container_fit_class( bool $on_band ): string` | The marker class for a container whose items may shrink. | no markup |
 | `sgs_container_fit_rule` | `function sgs_container_fit_rule(): string` | The one rule every marked container shares (the same text for every instance, so the collector prints it once). | no markup |
 
-#### `includes/helpers-container-separators.php` — 4 function(s)
+#### `includes/helpers-container-separators.php` — 3 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_container_separators_caps` | `function sgs_container_separators_caps(): array` | What `sgs/container` offers (mirrors block.json `supports.sgs.separators.separators`). | no markup |
-| `sgs_container_separators_active` | `function sgs_container_separators_active( array $attributes, string $layout ): bool` | Whether this container draws any line: a grid or flex layout with a thickness set. | no markup |
-| `sgs_container_separators_root` | `function sgs_container_separators_root( array $attributes, string $layout, bool $grid_on_inner ): array` | The class and data attribute the root carries so the runtime fallback finds the list. | no markup |
+| `sgs_container_separators_active` | `function sgs_container_separators_active( array $attributes, string $layout, string $block_name =…` | Whether this container draws any line: a grid or flex layout with a thickness set. | no markup |
+| `sgs_container_separators_root` | `function sgs_container_separators_root( array $attributes, string $layout, bool $grid_on_inner, string…` | The class and data attribute the root carries so the runtime fallback finds the list. | no markup |
 | `sgs_container_separators_css` | `function sgs_container_separators_css( array $attributes, string $layout, string $grid_sel, bool $container =…` | The scoped CSS for the container's separators. | no markup |
 
 #### `includes/helpers-container.php` — 8 function(s)
@@ -449,14 +448,36 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 |---|---|---|---|
 | `sgs_hover_link_inherit_css` | `function sgs_hover_link_inherit_css( string $selector ): string` | Make links inside `$selector` inherit its hover colour. | no markup |
 
-#### `includes/helpers-hover-state.php` — 4 function(s)
+#### `includes/helpers-hover-state.php` — 26 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_hover_guarded_rule` | `function sgs_hover_guarded_rule( string $hover_selector, string $decls ): string` | Wrap a hover-only rule in the touch-class guard. | no markup |
+| `sgs_touch_hover_split_members` | `function sgs_touch_hover_split_members( string $selector ): array` | Split a selector list at its top-level commas (outside brackets, parentheses and quotes). | no markup |
+| `sgs_touch_hover_unquoted` | `function sgs_touch_hover_unquoted( string $selector ): string` | A selector with each quoted string emptied, so text in an attribute value is never read as a state. | no markup |
+| `sgs_touch_hover_has_hover` | `function sgs_touch_hover_has_hover( string $selector ): bool` | Whether a selector carries `:hover` as a pseudo-class. | no markup |
+| `sgs_touch_hover_has_active` | `function sgs_touch_hover_has_active( string $selector ): bool` | Whether a selector carries `:active` as a pseudo-class. | no markup |
+| `sgs_touch_hover_normalise` | `function sgs_touch_hover_normalise( string $member ): string` | Whitespace-insensitive form of a selector member. | no markup |
+| `sgs_touch_hover_state_compound` | `function sgs_touch_hover_state_compound( string $before ): array` | Where a state sits: the compound it belongs to (climbing out of `:not()`, `:is()` and `:where()`), and whether it is negated. Reads the… | no markup |
+| `sgs_touch_hover_member` | `function sgs_touch_hover_member( string $member ): ?array` | The touch half of one member: every `:hover` and `:active` becomes `.sgs-pressed`. | no markup |
+| `sgs_touch_hover_root_compound` | `function sgs_touch_hover_root_compound( string $member ): int` | The length of a member's first compound when it is the root (`:root`, `html`), else 0. | no markup |
+| `sgs_touch_hover_guarded` | `function sgs_touch_hover_guarded( string $member, string $guard ): string` | A member behind a root guard. A member that starts at the root (`:root :where(a:hover)`, WordPress's global styles) takes the guard on that… | no markup |
+| `sgs_touch_hover_unguarded` | `function sgs_touch_hover_unguarded( string $member ): string` | A member without the mouse guard (either form). | no markup |
+| `sgs_touch_hover_contract_members` | `function sgs_touch_hover_contract_members( array $members, bool $in_mouse ): array` | The members a rule carries under the contract (see this file's header). | no markup |
+| `sgs_touch_hover_log` | `function sgs_touch_hover_log( string $reason ): void` | Say why a stylesheet was left as it came: the safe fallbacks of this file are silent in production, and under WP_DEBUG they name their… | no markup |
+| `sgs_touch_hover_parse` | `function sgs_touch_hover_parse( string $css, int &$i, bool &$closed = false ): array` | Parse CSS into nodes: `rule` (prelude, body), `block` (an at-rule holding rules) and `raw` (kept verbatim). | no markup |
+| `sgs_touch_hover_mouse_remainder` | `function sgs_touch_hover_mouse_remainder( string $prelude ): ?string` | What an at-rule prelude leaves once its `(hover:hover)` condition is taken out, or null when it is not a mouse-only media query. Mouse-only… | no markup |
+| `sgs_touch_hover_ctx` | `function sgs_touch_hover_ctx( string $prelude ): string` | One at-rule as a context segment, whitespace-free and lower-case. Must match transform.js::segment. | no markup |
+| `sgs_touch_hover_remainder_ctx` | `function sgs_touch_hover_remainder_ctx( string $remainder ): string` | The context segment a mouse-only media block leaves for the touch half hoisted out of it. | no markup |
+| `sgs_touch_hover_body_key` | `function sgs_touch_hover_body_key( string $body ): string` | A rule body, whitespace-insensitive. Must match transform.js::bodyKey. | no markup |
+| `sgs_touch_hover_rule_key` | `function sgs_touch_hover_rule_key( string $ctx, string $member, string $body ): string` | The identity of one member of one rule: the at-rules around it, the member and the declarations. A touch half is "already there" only as an… | no markup |
+| `sgs_touch_hover_members_in` | `function sgs_touch_hover_members_in( array $nodes, array &$set, string $ctx = '' ): void` | Every rule member in a parsed tree as lookup keys (`sgs_touch_hover_rule_key`). | no markup |
+| `sgs_touch_hover_missing_touch` | `function sgs_touch_hover_missing_touch( array $nodes, array &$existing, string $ctx ): string` | The touch halves a mouse media block's hover rules lack as identical rules, to print before the block. | no markup |
+| `sgs_touch_hover_emit` | `function sgs_touch_hover_emit( array $nodes, bool $in_mouse, array &$existing, string $ctx ): string` | Serialise parsed nodes, applying the contract to each hover or press rule. | no markup |
+| `sgs_touch_hover_css` | `function sgs_touch_hover_css( string $css ): string` | Apply the hover-on-touch contract to finished CSS text (see this file's header). | no markup |
+| `sgs_hover_guarded_rule` | `function sgs_hover_guarded_rule( string $hover_selector, string $decls ): string` | Build a hover-only rule under the hover-on-touch contract: the touch half, then the guarded mouse half. | no markup |
 | `sgs_focus_rests_active` | `function sgs_focus_rests_active(): bool` | Whether the block rendering now keeps its resting look on keyboard focus (`sgsFocusRests`). | no markup |
 | `sgs_hover_state_rules` | `function sgs_hover_state_rules( string $selector, string $decls, string $focus = ':focus-visible', string…` | Emit a hover state as a PAIR: a guarded hover rule plus an unguarded focus rule carrying the identical declarations. | no markup |
-| `sgs_hover_media_wrap` | `function sgs_hover_media_wrap( string $rule ): string` | Pass an ALREADY-BUILT hover rule through the one declared hover wrapper. | no markup |
+| `sgs_hover_media_wrap` | `function sgs_hover_media_wrap( string $rule ): string` | Pass an ALREADY-BUILT rule string through the hover-on-touch contract. | no markup |
 
 #### `includes/helpers-icon-shadow.php` — 1 function(s)
 
@@ -765,13 +786,14 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_scrollbar_css` | `function sgs_scrollbar_css( string $selector, string $choice, string $media = '', bool $width = true ): string` | The CSS a scrollbar choice prints for the scrolling area matched by $selector. | no markup |
 | `sgs_scrollbar_width_declaration` | `function sgs_scrollbar_width_declaration( string $choice ): string` | The area's own `scrollbar-width` declaration for a choice, for a caller that prints it per device tier (see sgs_scrollbar_css()'s… | no markup |
 
-#### `includes/helpers-separators-css.php` — 5 function(s)
+#### `includes/helpers-separators-css.php` — 6 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_separators_var_props` | `function sgs_separators_var_props( array $n, array $list ): array` | The per-device custom properties every path reads: the line thickness and the gap, per axis. | no markup |
 | `sgs_separators_axis_decls` | `function sgs_separators_axis_decls( array $n ): string` | The style and colour custom properties for the active axes (not per device). | no markup |
 | `sgs_separators_flow_css` | `function sgs_separators_flow_css( array $n, string $list ): string` | The flow path: native gap decorations plus the stylesheet for the runtime overlay. | no markup |
+| `sgs_separators_enqueue_fallback` | `function sgs_separators_enqueue_fallback(): void` | Load the runtime fallback for a flow list (`build/shared/separators.js`, the module `@sgs/separators`): in a browser without native gap… | no markup |
 | `sgs_separators_css` | `function sgs_separators_css( $raw, array $list, array $caps = array() ): string` | The scoped CSS for one list's separators. | no markup |
 | `sgs_separators_root_attrs` | `function sgs_separators_root_attrs( string $list_selector = 'self' ): array` | What a flow list's root carries so the runtime can find the list: a class and a `data-sgs-sep-list` value ('self', or a path below the root… | no markup |
 
@@ -790,7 +812,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_separators_line_geometry` | `function sgs_separators_line_geometry( string $axis ): array` | The logical-property names for one axis of a line. | no markup |
 | `sgs_separators_line_css` | `function sgs_separators_line_css( array $n, array $list ): string` | The item-drawn rules for a line-mode list. | no markup |
 
-#### `includes/helpers-separators.php` — 7 function(s)
+#### `includes/helpers-separators.php` — 9 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -798,9 +820,24 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_separators_marker_class` | `function sgs_separators_marker_class(): string` | The class a list's root carries when it draws separators on the flow path, so the runtime fallback can find it. | no markup |
 | `sgs_separators_style` | `function sgs_separators_style( $raw ): string` | A line style keyword. An empty or unknown style paints solid; `none` draws nothing. | no markup |
 | `sgs_separators_normalise_axis` | `function sgs_separators_normalise_axis( $raw ): ?array` | One axis, sanitised and resolved. | no markup |
+| `sgs_separators_declared_supports` | `function sgs_separators_declared_supports( string $block_name ): ?array` | `supports.sgs` of a block read from its block.json on disk (the built copy, else the source), for a request where the block type is not… | no markup |
+| `sgs_separators_caps` | `function sgs_separators_caps( string $block_name, string $attribute = 'separators', array $override = array()…` | What a block offers for one separators attribute, read from its block.json `supports.sgs.separators.<attribute>` (axes, edges, hover… | no markup |
 | `sgs_separators_normalise` | `function sgs_separators_normalise( $raw, array $caps = array() ): array` | The whole setting, sanitised and resolved. | no markup |
 | `sgs_separators_active` | `function sgs_separators_active( array $normalised ): bool` | Whether a normalised setting draws any line. | no markup |
 | `sgs_separators_gap_axis` | `function sgs_separators_gap_axis( $raw, string $axis ): string` | One axis of a gap tier value (`<row> <column>`, or one length for both). A value holding a function (`var(--x, 4px)`, `calc(…)`) is used… | no markup |
+
+#### `includes/helpers-shadow-bleed.php` — 8 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_bleed_number` | `function sgs_bleed_number( string $text ): ?array` | A length or angle literal in px or deg (rem/em at 16px, turn and rad converted); null when not a plain literal. | no markup |
+| `sgs_bleed_resolve` | `function sgs_bleed_resolve( string $value, array $vars ): string` | Replace every `var()` with its value from $vars, else its fallback, else SGS_BLEED_UNKNOWN (innermost first). | no markup |
+| `sgs_bleed_shadow_reach` | `function sgs_bleed_shadow_reach( string $value ): ?array` | Per-side reach of a resolved box-shadow list, [top, right, bottom, left] px; null when a length cannot be read. | no markup |
+| `sgs_bleed_motion_channels` | `function sgs_bleed_motion_channels(): array` | The motion schema's channels a block's own CSS sets (owners `entrance` and `hoverState`): property => [group, axis], and the effects a… | no markup |
+| `sgs_bleed_compute` | `function sgs_bleed_compute( string $css, string $html, array $vars = array(), array $focus = array(), string…` | Compute a block instance's band from the CSS that styles it and its markup. Pure. | no markup |
+| `sgs_bleed_declarations` | `function sgs_bleed_declarations( array $band ): array` | The four declarations a band sets: `<px>` or `min(80px, calc(<px> + <pct>%))`, the theme token for a fallen-back side. | no markup |
+| `sgs_shadow_bleed_render` | `function sgs_shadow_bleed_render( string $block_content, array $block ): string` | Size the bleed band of a block that has one. `render_block` priority 90: after the motion renderer (20) and Additional CSS (10) print their… | tags style |
+| `sgs_bleed_global_vars` | `function sgs_bleed_global_vars(): array` | The site's shadow presets (`--wp--preset--shadow--<slug>`) and custom tokens (`--wp--custom--<path>`), once per request. | no markup |
 
 #### `includes/helpers-shadow-dark-css.php` — 5 function(s)
 
@@ -823,12 +860,14 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_shadow_dark_classify_colour` | `function sgs_shadow_dark_classify_colour( string $colour ): ?array` | Classify a parsed layer's colour text. | no markup |
 | `sgs_shadow_dark_variant` | `function sgs_shadow_dark_variant( string $literal ): ?string` | The dark variant of one shadow preset literal. | no markup |
 
-#### `includes/helpers-shadow-filter.php` — 2 function(s)
+#### `includes/helpers-shadow-filter.php` — 4 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_shadow_preset_literal` | `function sgs_shadow_preset_literal( string $slug ): string` | The literal shadow value of a theme preset, from the theme's settings. | no markup |
 | `sgs_shadow_value_to_drop_shadow` | `function sgs_shadow_value_to_drop_shadow( string $composed ): string` | Convert a composed `box-shadow` value into a `filter` value: one `drop-shadow()` per layer. | no markup |
+| `sgs_shadow_decl_map` | `function sgs_shadow_decl_map( string $composed, bool $follow_shape = false ): array` | The declarations one composed shadow prints, in either of the two modes every SGS shadow can draw in. | no markup |
+| `sgs_shadow_follow_decls` | `function sgs_shadow_follow_decls( string $composed ): array` | The follow-the-shape declarations of one composed shadow as a list ready to implode with ';', the shape `sgs_shadow_box_decls()` returns… | no markup |
 
 #### `includes/helpers-shadow-hover.php` — 9 function(s)
 
@@ -1124,7 +1163,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**112 files, 549 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**113 files, 583 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1134,13 +1173,15 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 |---|---|---|
 | `AuthoredText.js` | `AuthoredText (default)` | AuthoredText — the editor canvas's print of a typed rich value (a setting edited with `SgsFreeTextField type="rich"`), the twin… |
 | `BooleanResponsiveControl.js` | `BooleanResponsiveControl (default)` | BooleanResponsiveControl — a single ToggleControl on Desktop, a 3-way Inherit/On/Off switch on Tablet/Mobile, driven by the… |
-| `BorderStyleControl.js` | `BorderStyleControl (default)` | BorderStyleControl — thin SGS wrapper matching WP core's native `BorderControlStylePicker` exactly (Bean-directed, 2026-08-19). |
+| `BorderStyleControl.js` | `BorderStyleControl (default)`, `ICON_BORDER_STYLES`, `ALL_BORDER_STYLES` | BorderStyleControl — thin SGS wrapper matching WP core's native `BorderControlStylePicker` exactly (Bean-directed, 2026-08-19). |
 | `BuiltinButtonPanel.js` | `BuiltinButtonPanel (default)`, `builtinButtonAttrName`, `builtinButtonAttrKeys`… | The built-in button kit's editor panel mount. |
+| `CarouselControls.js` | `CarouselControls (default)`, `carouselControlsAttrKeys`, `carouselControlsColourRows` | The carousel controls mount: one component for a slider block's arrows (and its pause button) and its dots. |
 | `CarouselDotsPanel.js` | `CarouselDotsPanel (default)`, `carouselDotsAttrName`, `carouselDotsAttrKeys`… | The carousel dots kit's editor panel mount. |
 | `ColumnShapePicker.js` | `ColumnShapePicker (default)`, `weightsToTrack`, `activeShapeKey`, `ColumnShapePicker` | ColumnShapePicker — pick a column SHAPE by clicking a diagram (FR-37-42). |
 | `ControlLabelContext.js` | `ControlLabelContext` | The visible label of the wrapper a control sits in (`ResponsiveOverride`). A control mounted without its own label takes this as… |
 | `DateTimePickerField.js` | `DateTimePickerField (default)` | DateTimePickerField — the SGS standard DATE control (golden-controls.json goldens/input.json `date` row, Bean-approved live… |
 | `DesignTokenPicker.js` | `DesignTokenPicker (default)`, `resolveColourToken` | Colour picker that reads the active theme.json palette. |
+| `DisabledRow.js` | `DisabledRow (default)` | DisabledRow: one control row that greys out with a plain reason (the pattern `sgs/media`'s border panel introduced: Style and… |
 | `DrawerPreviewToggle.js` | `useDrawerPreviewToggle (default)` | Editor-only "Preview drawer open" state shared by the blocks that own a drawer |
 | `FieldLabelLayoutPanel.js` | `FieldLabelLayoutPanel (default)` | "Label and headings" panel for SGS form fields: whether the field's label shows or is read only by screen readers, and (for boxes… |
 | `FlexWrapControl.js` | `FlexWrapControl (default)` | FlexWrapControl - the "Wrap" choice for a block's row of items (`flexWrap`: '' \| 'nowrap' \| 'wrap'). |
@@ -1148,8 +1189,11 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `FormFieldAdvancedPanel.js` | `FormFieldAdvancedPanel (default)`, `AUTOCOMPLETE_TOKENS`, `INPUTMODE_OPTIONS` | "Advanced field settings" inspector panel shared by the SGS form field blocks (Spec 04 FR-4-3 to FR-4-8). |
 | `GradientCapableColourControl.js` | `GradientCapableColourControl (default)`, `isGradientValue` | GradientCapableColourControl — the text-colour gradient rollout's shared control (D636 Task 1b, "text" builder). |
 | `GradientOverlayControl.js` | `GradientOverlayControl (default)`, `gradientOverlayAttrName`, `gradientOverlayAttrKeys` | GradientOverlayControl |
+| `hideDuplicateLabels.js` | `markDuplicateLabels`, `useHideDuplicateLabels`, `DUPLICATE_LABEL_CLASS` | Hides, by the visually-hidden technique, the label an inner control draws when it repeats the label its `ResponsiveOverride`… |
 | `index.js` | `ResponsiveControl`, `BooleanResponsiveControl`, `ResponsiveOverride`… | export { default as ResponsiveControl } from './ResponsiveControl'; export { default as BooleanResponsiveControl } from… |
 | `InheritedBoxContext.js` | `InheritedBoxContext` | What each side or corner of a box takes from a wider device tier, for the box control inside a `ResponsiveOverride`. The override… |
+| `KitColourPanel.js` | `KitColourPanel (default)` | KitColourPanel: a kit's own Colour panel, for a block that keeps the kit's colour rows apart. |
+| `kitShown.js` | `kitShown (default)`, `kitShown` | kitShown: does a built-in button or carousel dots declaration's feature print on this block right now? |
 | `LinkPopoverContent.js` | `LinkPopoverContent`, `TARGET_ENUM_OPTIONS` | LinkPopoverContent — the `<Popover>` primitive of the SGS standard LINK control, and the `Open in` target options.… |
 | `LinkPopoverControl.js` | `LinkPopoverField (default)`, `LinkPopoverContent`, `TARGET_ENUM_OPTIONS` | LinkPopoverControl — the SGS standard LINK control (Spec 35 §2 LINK, promoted from `sgs/button`'s pilot 2026-08-13, Bean-approved… |
 | `LinkSourcePicker.js` | `LinkSourcePicker (default)`, `linkSourceMode`, `isSiteInfoMode`, `linkSourceLabel`… | LinkSourcePicker — the "Link to" choice inside the shared link popover |
@@ -1159,9 +1203,10 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `MediaElementPanel.js` | `MediaElementPanel (default)`, `declaredKinds` | The media element's panel mount (Spec 49 §9.4). |
 | `MediaGalleryPicker.js` | `MediaGalleryPicker (default)` | MediaGalleryPicker — shared bulk multi-select media component for SGS blocks. |
 | `MotionPausePreview.js` | `MotionPausePreview (default)` | Editor-canvas twin of the shared pause / play button (includes/helpers-motion-pause.php). |
+| `PlacedSuspense.js` | `PlacedSuspense (default)` | PlacedSuspense: a `Suspense` whose late content lands where the JSX puts it, inside an inspector fill. |
 | `ProductPickerControl.js` | `ProductPickerControl (default)` | Picks one WooCommerce product for a one-tap add-to-basket button: the cart drawer's empty state (`emptyProductId`) and… |
 | `ResponsiveBoxControl.js` | `ResponsiveBoxControl (default)`, `ResponsiveBorderRadiusControl`, `BOX_UNITS`… | ResponsiveBoxControl / ResponsiveBorderRadiusControl — shared responsive box-family editor controls (Box-object interface… |
-| `ResponsiveBoxControls.js` | `ResponsiveBoxControls (default)` | ResponsiveBoxControls — Spec 37 FR-37-16 per-device spacing + width panel. |
+| `ResponsiveBoxControls.js` | `ResponsiveBoxControls (default)` | ResponsiveBoxControls: the one shared "Spacing" inspector panel (Spec 37 FR-37-16, Spec 49 §9.5). |
 | `ResponsiveControl.js` | `ResponsiveControl (default)` | Responsive breakpoint switcher for block sidebar controls. |
 | `ResponsiveLengthControl.js` | `ResponsiveLengthControl (default)` | ResponsiveLengthControl — one per-device CSS length under the global device toggle. |
 | `ResponsiveOverride.js` | `ResponsiveOverride (default)` | ResponsiveOverride: SGS-owned per-device override control (Spec 37 FR-37-16; display per Spec 49 §9.2). |
@@ -1174,19 +1219,24 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `ScrimControls.js` | `ScrimControls (default)`, `scrimColourRow` | ScrimControls: the shared inspector controls for a viewport scrim, the see-through layer that dims the page behind an open… |
 | `ScrollbarStyleControl.js` | `ScrollbarStyleControl (default)` | The inspector control for a scrolling area's scrollbar (Spec 02 FR-2-35): default, thin or hidden. |
 | `SeparatorAxisRow.js` | `SeparatorAxisRow (default)` | SeparatorAxisRow — one axis of `SgsSeparatorControl`: the per-device thickness beside ONE colour swatch whose popover holds the… |
+| `SeparatorsPanel.js` | `SeparatorsPanel (default)` | SeparatorsPanel: the one Inspector surface for the lines between a block's items. |
 | `ServerSideRender.js` | `ServerSideRender (default)`, `omitNullish` | ServerSideRender: the SGS drop-in for `@wordpress/server-side-render`. |
+| `SgsBlockWideRows.js` | `SgsBlockWideRowsSlot`, `SgsBlockWideRowsFill`, `BLOCK_WIDE_HOMES` | Block-wide rows: one slot in a panel that holds switches belonging to the whole block, not to one part of it |
 | `SgsBooleanField.js` | `SgsBooleanField (default)` | SgsBooleanField — the SGS standard BOOLEAN control (golden-controls.json goldens/input.json `boolean` row, Bean-approved live… |
 | `SgsBorderControl.js` | `SgsBorderControl (default)` | SgsBorderControl — the border control PAIR, matching WP core's native `BorderBoxControl` layout (Bean-directed 2026-08-27 Task 0… |
 | `SgsBoxControl.js` | `SgsBoxControl (default)`, `parseLength`, `VALUE_BOX_STYLE` | SgsBoxControl — compact 4-side box editor (padding / margin / border-width), built from native primitives with a hand-aligned row… |
 | `SgsColourPanel.js` | `SgsColourPanel (default)` | THE grouped colour panel — D609's "missing half" (amended 2026-08-13, corrected 2026-08-14 per Bean's direct challenge — see… |
 | `SgsFreeTextField.js` | `SgsFreeTextField (default)` | SgsFreeTextField — the SGS standard FREE-TEXT / BARE-NUMBER control |
 | `SgsGapControl.js` | `SgsGapControl (default)`, `splitTopLevel`, `parseGap`, `composeGap` | SgsGapControl — a row gap and a column gap in one control, shaped like SgsBoxControl but with two parts instead of four. |
+| `SgsInnerSection.js` | `SgsInnerSection (default)` | SgsInnerSection: a light collapsible section inside a panel. |
 | `SgsLengthControl.js` | `SgsLengthControl (default)`, `sliderRange` | SgsLengthControl — the one control for a single length, in two scales chosen by `scale`. |
 | `SgsMultiSelectField.js` | `SgsMultiSelectField (default)` | SgsMultiSelectField — the SGS standard MULTI-SELECT / TOKEN control |
+| `SgsPanelReset.js` | `SgsPanelReset (default)` | SgsPanelReset: one small "Reset" button for a whole panel, shown only when the panel holds a value. |
+| `SgsResetPanel.js` | `SgsResetPanel (default)`, `panelResetState`, `SgsResetItem` | SgsResetPanel: a titled panel of controls with one small Reset, shown only while the panel holds a value. |
 | `SgsSeparatorControl.js` | `SgsSeparatorControl (default)` | SgsSeparatorControl — the one control for the lines drawn between a list's items. |
 | `ShadowControl.js` | `ShadowControl (default)`, `shadowAttrName`, `shadowAttrKeys` | ShadowControl — the shared layered box-shadow control. |
 | `ShadowLiftControls.js` | `ShadowLiftControls (default)`, `shadowLiftAttrKeys` | ShadowLiftControls: the Shadow panel's "Lift on hover" switch. |
-| `ShapeDividerPreview.js` | `ShapeDividerPreview (default)` | Editor-canvas twin of sgs_render_shape_divider(): the top or bottom shape divider of any block routed through… |
+| `ShapeDividerPreview.js` | `ShapeDividerPreview (default)`, `shapeDividerClassName`, `ShapeDividerPreviews` | Editor-canvas twin of sgs_render_shape_divider(): the top or bottom shape divider of any block routed through… |
 | `SsrPreviewGuard.js` | `SsrPreviewGuard (default)` | SsrPreviewGuard — replaces `<Disabled>` around `<ServerSideRender>` previews. |
 | `starter-look-owned-keys.js` | `deepClone`, `parseExplicitBlocks`, `findExplicitRoot`, `collectOwnedKeys`… | Owned-key derivation for the Starter Look preset control (FR-37-47). |
 | `StarterLookPresetControl.js` | `StarterLookPresetControl (default)` | SGS Starter Look preset control (FR-37-47). |
@@ -1199,7 +1249,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**66 files.**
+**77 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 
