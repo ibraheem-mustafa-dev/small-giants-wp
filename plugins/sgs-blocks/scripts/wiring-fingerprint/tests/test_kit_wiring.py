@@ -45,3 +45,22 @@ def test_every_generated_kit_attribute_of_the_real_plugin_is_wired():
                 if not {"L2", "L4"} <= links:
                     unwired.append(f"{bjson['name']}::{attr} {sorted(links)}")
     assert unwired == [], unwired[:20]
+
+
+def test_a_panel_mounted_by_a_shared_component_the_editor_imports_is_wired(tmp_path):
+    roots = build(tmp_path, {
+        "kit-shared": {"groups": ["colour"], "attrs": ("ColourBackground",), "mount": "<SharedControls />", "render": RENDER_LITERAL},
+        "kit-unimported": {"groups": ["colour"], "attrs": ("ColourBackground",), "mount": None, "render": RENDER_LITERAL},
+    })
+    components = roots.plugin / "src" / "components"
+    (components / "SharedControls.js").write_text(
+        "import BuiltinButtonPanel from './BuiltinButtonPanel';\n"
+        "export default function SharedControls() {\n\treturn <BuiltinButtonPanel prefix=\"cta\" />;\n}\n", encoding="utf-8")
+    (components / "BuiltinButtonPanel.js").write_text("export default function BuiltinButtonPanel() {\n\treturn null;\n}\n", encoding="utf-8")
+    edit = roots.plugin / "src" / "blocks" / "kit-shared" / "edit.js"
+    edit.write_text("import SharedControls from '../../components/SharedControls';\n" + edit.read_text(encoding="utf-8"), encoding="utf-8")
+    got = kit_wiring(roots)
+    # MUST FAIL when only the block's own folder is read: the shared component's mount is the block's control.
+    assert "L2" in got["sgs/kit-shared"]["ctaColourBackground"]
+    # A block that imports nothing that mounts the panel gets no control, though the shared component exists.
+    assert "L2" not in got.get("sgs/kit-unimported", {}).get("ctaColourBackground", [])
