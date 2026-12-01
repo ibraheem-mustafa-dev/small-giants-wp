@@ -702,7 +702,7 @@ foreach ( $items as $tb_item_index => $item ) {
 
 	} elseif ( 'text-only' === $badge_style ) {
 		$inner_html = sprintf(
-			'<span class="sgs-trust-bar__badge-label">%s</span>%s',
+			'<span class="sgs-trust-bar__badge-label sgs-trust-bar__label">%s</span>%s',
 			esc_html( $item_label ),
 			$tb_cell_separator
 		);
@@ -732,7 +732,7 @@ foreach ( $items as $tb_item_index => $item ) {
 		$badge_content = $tb_render_badge( $media_item, (int) $tb_item_index );
 		if ( $item_label ) {
 			$badge_content .= sprintf(
-				'<span class="sgs-trust-bar__badge-label">%s</span>',
+				'<span class="sgs-trust-bar__badge-label sgs-trust-bar__label">%s</span>',
 				esc_html( $item_label )
 			);
 		}
