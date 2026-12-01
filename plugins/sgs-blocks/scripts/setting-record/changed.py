@@ -13,8 +13,9 @@ runner). The gate then checks:
   - that every block has a record, unless the pending list (PENDING) names it with an owner and a date it lapses, and
     that no record is left for a block that no longer exists.
 
-`python check.py --restamp <block>...` refreshes a record's stamp once its check passes, so a change that moved no
-entry stops selecting the block.
+A check that passed is remembered on this machine (stamp.py::record_pass), so a block is not checked twice on the same
+inputs. `python check.py --restamp <block>...` refreshes a record's stamp once its check passes, so a change that moved
+no entry stops selecting the block on every machine.
 """
 from __future__ import annotations
 
@@ -45,8 +46,10 @@ def load_pending(path: Path | None = None) -> dict:
     return json.loads(Path(path).read_text(encoding='utf-8')).get('blocks') or {}
 
 
-def plan(plugin: Path, records_dir: Path, fixtures_file: Path, today: dt.date | None = None) -> dict:
-    """{'full': [blocks checked in full], 'canary': [canaries whose outputs are compared first], 'reasons': {block:
+def plan(plugin: Path, records_dir: Path, fixtures_file: Path, today: dt.date | None = None, proof: bool = False,
+         remember: bool = True) -> dict:
+    """{'full': [blocks checked in full], 'remembered': [blocks a change touches that already passed here on these
+    exact inputs (with the proof when `proof`; none when not `remember`)], 'canary': [canaries whose outputs are compared first], 'reasons': {block:
     reasons}, 'problems': [messages that fail the gate on their own]}."""
     import seed_fixtures as SF
     import stamp as ST
@@ -71,16 +74,22 @@ def plan(plugin: Path, records_dir: Path, fixtures_file: Path, today: dt.date | 
         problems.append(f'{block} has a record but no block: delete {Path(records_dir).name}/{block.split("/", 1)[1]}.json')
     fixtures = json.loads(Path(fixtures_file).read_text(encoding='utf-8')) if Path(fixtures_file).is_file() else {}
     live = {b: d for b, d in records.items() if b in roster and b not in pending}
-    sel = ST.select(plugin, live, fixtures, Path(fixtures_file).parent, TH.theme_css(Path(plugin).resolve().parents[1]))
+    theme = TH.theme_css(Path(plugin).resolve().parents[1])
+    sel = ST.select(plugin, live, fixtures, Path(fixtures_file).parent, theme)
     full = sorted(b for b, r in sel.items() if r['own'])
+    candidates = [b for b in full if remember and ST.has_pass(b.split('/', 1)[1])]
+    rules, check = (ST.theme_rules(theme), ST.check_hash(plugin)) if candidates else ({}, '')
+    remembered = [b for b in candidates if ST.passed(b.split('/', 1)[1], ST.signature(
+        plugin, {**live[b], 'block': b}, fixtures, Path(fixtures_file).parent, theme, rules, check), proof)]
+    full = [b for b in full if b not in remembered]
     core = any(r['core'] for r in sel.values())
     canary = [b for b in CANARIES if core and b in live and b not in full]
-    return {'full': full, 'canary': canary, 'reasons': sel, 'problems': problems, 'staleVerdicts': stale_verdicts(plugin, live)}
+    return {'full': full, 'remembered': remembered, 'canary': canary, 'reasons': sel, 'problems': problems, 'staleVerdicts': stale_verdicts(plugin, live)}
 
 
 def stale_verdicts(plugin: Path, live) -> list:
     """[(block, why)] for each block whose browser verdicts (browser/verdicts/<block>.json) were measured on code that has
-    changed since (check.py::script_hash: its folder, front-end scripts included, and src/shared). Its record still holds
+    changed since (check.py::script_hash: its folder, front-end scripts included, and the shared files it loads). Its record still holds
     the browser's kinds; the offline check cannot see a script's effect, so only the browser pass, or a rewrite that
     turns those entries back to unproven, makes it true again."""
     import check as CK
@@ -92,7 +101,7 @@ def stale_verdicts(plugin: Path, live) -> list:
         doc = json.loads(f.read_text(encoding='utf-8'))
         if doc.get('scriptHash') != CK.script_hash(Path(plugin), f.stem):
             out.append((block, f'its browser verdicts were measured on code that has changed since (src/blocks/{f.stem} or '
-                               f'src/shared): run the browser pass for it (setting-record/browser/README.md), or rewrite the '
+                               f'a shared file it loads): run the browser pass for it (setting-record/browser/README.md), or rewrite the '
                                f'record so those entries are unproven again: {fix_command(block)}'))
     return out
 

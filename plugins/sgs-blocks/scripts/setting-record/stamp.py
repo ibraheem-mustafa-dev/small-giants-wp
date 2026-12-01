@@ -4,9 +4,11 @@ A record carries a stamp (check.py --write): the hash of every input its renders
 render's output. `select()` compares stamps with the files as they are now and names each block a change can touch,
 with the reason, so only those blocks are checked again (never the whole library):
 
-  - an input file changed: a PHP file one of its renders loaded (render.py reports them), a stylesheet the check reads
-    for it (diff.py::sheet_files), its block.json, its folder (render, scripts, styles), its fixture entry or a stand-in
-    file the fixture names;
+  - an input file changed: a PHP file one of its renders loaded (render.py reports them), a stylesheet of a block folder
+    the check reads for it (diff.py::sheet_files), its block.json, its folder (render, scripts, styles), its fixture
+    entry or a stand-in file the fixture names;
+  - a shared stylesheet changed (assets/css, src/shared): only when a rule that can reach one of the block's rendered
+    elements changed, or one of its @keyframes, @font-face or @property blocks (`reach:<path>`, sheet_reach);
   - the theme changed: only when a changed theme rule's selector can match one of the block's rendered elements (the
     classes and tags its renders print, stored in the stamp), never the whole library for a theme edit.
 
@@ -17,6 +19,9 @@ changes what a block renders, so the fast tier skips it, and the full tier re-re
 the outputs differ from the stamp's (check.py --changed). A stylesheet is stamped as it ships (`shipped:<source>`: the
 build's rewrites applied, diff.py::shipped_css), so a change to the rewriting code or the theme's shadow settings moves
 it only where it changes the shipped text.
+
+A check that passed is remembered on this machine under the signature of everything it read (signature, record_pass), so
+the same inputs are not checked twice, whether or not the record's stamp has been refreshed.
 """
 from __future__ import annotations
 
@@ -28,6 +33,9 @@ import tokenize
 from pathlib import Path
 
 STAMP_VERSION = 2
+SHARED_SHEET_ROOTS = ('assets/css/', 'src/shared/')  # stylesheets many blocks load: stamped by the rules that reach each
+AT_BLOCK = re.compile(r'@(?:-webkit-)?(?:keyframes|font-face|property|counter-style)\b')
+STATE_CLASS = re.compile(r'\.(is-[A-Za-z0-9_-]+|sgs-pressed)')  # a script adds these, so a render never prints them
 
 
 def check_hash(plugin: Path) -> str:
@@ -109,10 +117,12 @@ def rendered_tokens(results: dict) -> dict:
     return {'classes': sorted(classes), 'tags': sorted(tags)}
 
 
-def block_inputs(plugin: Path, short: str, fixture: dict, shared: dict, fixtures_dir: Path, included, sheets: list) -> dict:
+def block_inputs(plugin: Path, short: str, fixture: dict, shared: dict, fixtures_dir: Path, included, sheets: list,
+                 classes=(), tags=()) -> dict:
     """{key: hash} of every input the block's record depends on: plugin-relative paths (the PHP files any of its renders
     loaded, its folder, the stylesheets read as written), `shipped:<source>` (a block stylesheet as the build ships
-    it), `fixture-entry` (its fixtures.json entry as written), `fixture-shared` (the `_shared` entry) and
+    it), `reach:<path>` (a shared stylesheet's rules that can reach the rendered `classes` and `tags`),
+    `fixture-entry` (its fixtures.json entry as written), `fixture-shared` (the `_shared` entry) and
     `fixture:<name>` (a stand-in file the entry names)."""
     import diff as D
     import render as RN
@@ -120,7 +130,7 @@ def block_inputs(plugin: Path, short: str, fixture: dict, shared: dict, fixtures
     files = set(included)
     bdir = plugin / 'src' / 'blocks' / short
     files.update(p.relative_to(plugin).as_posix() for p in bdir.rglob('*') if p.is_file() and stamped_file(p))
-    shipped = {}
+    shipped, reached = {}, {}
     for f in sheets:
         f = Path(f)
         src = Path(D.SOURCE_OF.get(f, f))
@@ -129,10 +139,13 @@ def block_inputs(plugin: Path, short: str, fixture: dict, shared: dict, fixtures
             continue
         if src != f:
             shipped[f'shipped:{rel}'] = file_hash(f)
+        elif rel.endswith('.css') and rel.startswith(SHARED_SHEET_ROOTS):
+            reached[f'reach:{rel}'] = sheet_now(plugin, rel, classes, tags)
         else:
             files.add(rel)
     out = {p: file_hash(plugin / p) for p in sorted(files)}
     out.update(shipped)
+    out.update(reached)
     for f in RN.fixture_files(fixture, fixtures_dir):
         out[f'fixture:{Path(f).name}'] = file_hash(Path(f))
     out['fixture-entry'] = text_hash(json.dumps(fixture, sort_keys=True))
@@ -166,6 +179,36 @@ def shipped_now(plugin: Path, rel: str) -> str:
     return file_hash(D.shipped_css(plugin, css, bj))
 
 
+def _at_blocks(css: str) -> list:
+    """The text of every @keyframes, @font-face, @property and @counter-style block: no element selector names them, so
+    a change to one counts for every block that loads the sheet."""
+    out = []
+    for m in AT_BLOCK.finditer(css):
+        start = css.find('{', m.start())
+        if start < 0:
+            continue
+        depth, j = 1, start + 1
+        while j < len(css) and depth:
+            depth += {'{': 1, '}': -1}.get(css[j], 0)
+            j += 1
+        out.append(css[m.start():j])
+    return out
+
+
+def sheet_reach(css: str, classes, tags) -> str:
+    """One hash of what a shared stylesheet can do to the block's rendered elements: its reaching rules in document
+    order (a state class a script adds counts as present), and its at-blocks."""
+    classes, tags = set(classes), set(tags)
+    reaching = [(s, h) for s, h in theme_rules(css).items() if _selector_reaches(s, classes | set(STATE_CLASS.findall(s)), tags)]
+    return text_hash(json.dumps([reaching, _at_blocks(re.sub(r'/\*.*?\*/', ' ', css, flags=re.S))]))
+
+
+def sheet_now(plugin: Path, rel: str, classes, tags) -> str:
+    """sheet_reach of a stylesheet as the file is now ('' when it is gone)."""
+    f = Path(plugin) / rel
+    return sheet_reach(f.read_text(encoding='utf-8'), classes, tags) if f.is_file() else ''
+
+
 def theme_rules(css: str) -> dict:
     """{selector: hash of its declarations and conditions} of the theme's CSS (theme.py::theme_css)."""
     import diff as D
@@ -190,7 +233,7 @@ def make_stamp(plugin: Path, short: str, fixture: dict, shared: dict, fixtures_d
     `included` every PHP file the renders loaded (render.py::Renderer.included); `sheets` every stylesheet read."""
     tokens = rendered_tokens(results)
     return {'version': STAMP_VERSION, 'check': check_hash(plugin),
-            'inputs': block_inputs(plugin, short, fixture, shared, fixtures_dir, included, sheets),
+            'inputs': block_inputs(plugin, short, fixture, shared, fixtures_dir, included, sheets, tokens['classes'], tokens['tags']),
             'outputs': outputs_hash(results), 'theme': theme_reach(theme_rules(theme), tokens['classes'], tokens['tags']), **tokens}
 
 
@@ -249,6 +292,65 @@ def blocks_named(f: Path) -> set:
         return set()
 
 
+def input_now(plugin: Path, key: str, stamp: dict, block: str, fixtures: dict, fixtures_dir: Path) -> str:
+    """The hash a stamped input key (block_inputs) has as the files are now."""
+    import render as RN
+    fixture = fixtures.get(block) or {}
+    if key == 'fixture-entry':
+        return text_hash(json.dumps(fixture, sort_keys=True))
+    if key == 'fixture-shared':
+        return text_hash(json.dumps(fixtures.get('_shared') or {}, sort_keys=True))
+    if key.startswith('shipped:'):
+        return shipped_now(plugin, key.split(':', 1)[1])
+    if key.startswith('reach:'):
+        return sheet_now(plugin, key.split(':', 1)[1], stamp.get('classes') or [], stamp.get('tags') or [])
+    if key.startswith('fixture:'):
+        hit = [f for f in RN.fixture_files(fixture, fixtures_dir) if Path(f).name == key.split(':', 1)[1]]
+        return file_hash(Path(hit[0])) if hit else ''
+    return file_hash(plugin / key)
+
+
+def signature(plugin: Path, record: dict, fixtures: dict, fixtures_dir: Path, theme: str, rules: dict | None = None,
+              check: str | None = None) -> str:
+    """One hash of everything a check of `record` reads: the record itself, each stamped input as it is now, the files its
+    block folder gained, the theme rules that reach it and the check's own code. A caller signing many records passes
+    `rules` (theme_rules of `theme`) and `check` (check_hash), read once."""
+    plugin = Path(plugin)
+    block = record.get('block') or ''
+    short = block.split('/', 1)[-1]
+    st = record.get('stamp') or {}
+    inputs = st.get('inputs') or {}
+    now = {k: input_now(plugin, k, st, block, fixtures, fixtures_dir) for k in inputs}
+    gained = {}
+    for p in sorted((plugin / 'src' / 'blocks' / short).rglob('*')):
+        rel = p.relative_to(plugin).as_posix()
+        if p.is_file() and stamped_file(p) and rel not in inputs:
+            gained[rel] = file_hash(p)
+    reach = theme_reach(theme_rules(theme) if rules is None else rules, st.get('classes') or [], st.get('tags') or [])
+    return text_hash(json.dumps([record, now, gained, reach, check or check_hash(plugin)], sort_keys=True))
+
+
+def _pass_file(short: str, sig: str, proof: bool, folder) -> Path:
+    import render as RN
+    return Path(folder or RN.CACHE_ROOT / 'passes') / f"{short}.{'proof' if proof else 'plain'}.{sig}"
+
+
+def has_pass(short: str, folder=None) -> bool:
+    """Whether any pass of the block is remembered here: without one, there is no signature to compute."""
+    return any(_pass_file(short, '', True, folder).parent.glob(f'{short}.*'))
+
+
+def passed(short: str, sig: str, proof: bool, folder=None) -> bool:
+    """Whether these exact inputs already passed here: with the proof when `proof`, else with or without it."""
+    return _pass_file(short, sig, True, folder).is_file() or (not proof and _pass_file(short, sig, False, folder).is_file())
+
+
+def record_pass(short: str, sig: str, proof: bool, folder=None) -> None:
+    f = _pass_file(short, sig, proof, folder)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text('', encoding='utf-8')
+
+
 def select(plugin: Path, records: dict, fixtures: dict, fixtures_dir: Path, theme: str) -> dict:
     """{block: {'own': [reasons], 'core': [reasons]}} for every record a change touches (blocks with no record, or a
     record with no stamp, are named with the reason; the caller decides what each tier runs)."""
@@ -270,18 +372,7 @@ def select(plugin: Path, records: dict, fixtures: dict, fixtures_dir: Path, them
             for path, h in st['inputs'].items():
                 if ':' not in path and path != 'fixture-entry' and not stamped_file(Path(path)):
                     continue  # a script an older stamp listed: no longer an input
-                if path == 'fixture-entry':
-                    now = text_hash(json.dumps(fixture, sort_keys=True))
-                elif path == 'fixture-shared':
-                    now = text_hash(json.dumps(fixtures.get('_shared') or {}, sort_keys=True))
-                elif path.startswith('shipped:'):
-                    now = shipped_now(plugin, path.split(':', 1)[1])
-                elif path.startswith('fixture:'):
-                    hit = [f for f in RN.fixture_files(fixture, fixtures_dir) if Path(f).name == path.split(':', 1)[1]]
-                    now = file_hash(Path(hit[0])) if hit else ''
-                else:
-                    now = file_hash(plugin / path)
-                if now != h:
+                if input_now(plugin, path, st, block, fixtures, fixtures_dir) != h:
                     (core_r if path in core else own).append(f'{path} changed')
                     if path in core:
                         changed_core.add(path)

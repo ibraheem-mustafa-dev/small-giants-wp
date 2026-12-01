@@ -53,7 +53,7 @@ Each part is read on every element carrying its class inside the block (`main .s
 
 ## Kept verdicts
 
-`--write-verdicts` writes `verdicts/<block>.json` for each block measured, with `check.py::script_hash` of the checkout (the block's front end: its scripts, render, stylesheets, block.json and `src/shared`) and the commit the scratch site's plugin was built from. A later edit to that front end makes the block's verdicts stale: `apply_verdicts.py` refuses them and `check.py --changed` reports them (`changed.py::stale_verdicts`), so the block needs the pass again. The driver looks up the stand-in image only after the `--setup` steps, so `--setup` works on a fresh site.
+`--write-verdicts` writes `verdicts/<block>.json` for each block measured, with `check.py::script_hash` of the checkout (the block's front end: its scripts, render, stylesheets and block.json, and the `src/shared` files it loads, `../loaded.py`) and the commit the scratch site's plugin was built from. A later edit to that front end makes the block's verdicts stale: `apply_verdicts.py` refuses them and `check.py --changed` reports them (`changed.py::stale_verdicts`), so the block needs the pass again. The driver looks up the stand-in image only after the `--setup` steps, so `--setup` works on a fresh site.
 
 ## Negative controls
 
