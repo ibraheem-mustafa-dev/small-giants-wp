@@ -2,7 +2,7 @@
 """
 run-php-suite-shard.py: run one part of the PHPUnit suite, so the six parts run side by side as full-tier gates.
 
-The whole suite takes about 12 minutes in one process. Split into N parts of about equal recorded test time, each part
+The whole suite takes about 14 minutes in one process. Split into N parts of about equal recorded test time, each part
 is one PHPUnit call that the gate runner runs beside the others.
 
 What a part runs: PHPUnit loads every test file the configuration names, exactly as a whole run does, and `--filter`
@@ -30,8 +30,10 @@ The times file has one writer, `--times-from`. Refresh it from a whole-suite run
     php vendor/bin/phpunit --log-junit E:/sgs-tmp/php-suite.xml
     python scripts/run-php-suite-shard.py --times-from E:/sgs-tmp/php-suite.xml
 
-Each child runs with SGS_NO_SITE=1, so no test reaches a local or live site, and with --do-not-cache-result, so parts
-running side by side never write PHPUnit's shared result cache.
+Each child runs with SGS_NO_SITE=1 (the site-contact guard of any Node helper a test starts), without the record modes
+some tests read (SGS_WRITE_PINS, SGS_PIN_WRITE, SGS_UPDATE_SNAPSHOTS: re-record, then skip the assertion), and with
+--do-not-cache-result, so parts running side by side never write PHPUnit's shared result cache. Two test files with one
+name in different folders are refused: a part filters by class name, so both would run in both parts.
 """
 from __future__ import annotations
 
@@ -54,8 +56,14 @@ _PHPUNIT = ["php", "vendor/bin/phpunit"]
 _RUN = [*_PHPUNIT, "--colors=never", "--do-not-cache-result"]
 
 
+# The record modes some tests take from the environment (re-record a pin or a snapshot, then skip the assertion): a gate
+# never runs in one, so a shell left in record mode cannot turn a part green without asserting.
+_RECORD_MODES = ("SGS_WRITE_PINS", "SGS_PIN_WRITE", "SGS_UPDATE_SNAPSHOTS")
+
+
 def _child_env() -> dict:
-    return dict(os.environ, SGS_NO_SITE="1")
+    env = {k: v for k, v in os.environ.items() if k not in _RECORD_MODES}
+    return dict(env, SGS_NO_SITE="1")
 
 
 def rel_test_path(path: str) -> str | None:
@@ -84,6 +92,12 @@ def list_test_files() -> list[str]:
                 files.append(rel)
     if not files:
         sys.exit("[php-suite] FATAL: phpunit listed no test files; an empty part must never read as a pass")
+    names: dict[str, list[str]] = {}
+    for f in set(files):
+        names.setdefault(f.rsplit("/", 1)[-1], []).append(f)
+    twins = sorted(", ".join(sorted(v)) for v in names.values() if len(v) > 1)
+    if twins:
+        sys.exit(f"[php-suite] FATAL: test files share a name ({'; '.join(twins)}); a part filters by class name, so rename one")
     return sorted(set(files))
 
 
