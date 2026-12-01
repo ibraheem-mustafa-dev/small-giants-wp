@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "tests/js/no-hardcoded-font-family.test.js"
+        ],
+        "createdAt": "2026-12-01T03:27:05.554Z",
+        "reason": "Claude: 'Inter' is the fixture of the fault this check refuses (a hard-coded font family), in its self-test and negative control; no interface uses it"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "scripts/check-block-font-family.js"
+        ],
+        "createdAt": "2026-12-01T03:27:06.152Z",
+        "reason": "Claude: 'Inter' is the fixture of the fault this check refuses (a hard-coded font family), in its self-test and negative control; no interface uses it"
+      }
+    ]
+  }
+}
