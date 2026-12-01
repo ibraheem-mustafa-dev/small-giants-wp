@@ -39,6 +39,7 @@
 // blank). Nothing here names a block, a part or a class.
 import { copylessKey } from './fact-key.mjs';
 import { looksOfEntry } from './skeleton-paint-conservation.mjs';
+import { paintedProps } from './css-families.mjs';
 
 const NTH = /:nth-of-type\((\d+)\)/g;
 const PSEUDO = /::(before|after)$/;
@@ -58,11 +59,21 @@ const ALNUM = /[\p{L}\p{N}]/u;
 // must be than the next part.
 export const PLACE_NEAR = 0.12;
 const LIST_TAGS = new Set( [ 'ul', 'ol', 'menu' ] );
+// The properties that set type: a part whose resting settings write any of them prints words in that type.
+const TYPE_PROPS = new Set( [ 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'color' ] );
+// The type the inventory reads per width (an element's `resolved`): words in two of these are in two types.
+const TYPE_READ = [ 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform' ];
 const PLACE_MARGIN = 2;
 // The second candidate of an element whose part another element of the same item also claims.
 const SHARED = Object.freeze( { head: '(another element of the same item claims this part)', shared: true, inside: new Set() } );
 
 export const templateOf = ( path ) => String( path ?? '' ).replace( NTH, ':nth-of-type(n)' );
+
+// The parts (as templates) a block's resting settings set type on: a setting with no state or the current one whose property,
+// or one of its listed properties (css-families.mjs::paintedProps), is a type property.
+export function typedSlots( settings ) {
+	return new Set( Object.values( settings || {} ).filter( ( st ) => ( ! st?.state || 'current' === st.state ) && paintedProps( st ).some( ( p ) => TYPE_PROPS.has( p ) ) ).flatMap( ( st ) => [ st.slot, ...( st.slots || [] ) ] ).filter( Boolean ).map( templateOf ) );
+}
 const levelOf = ( path ) => ( String( path ?? '' ).match( NTH ) || [] ).length;
 const px = ( v ) => {
 	const n = parseFloat( v );
@@ -468,8 +479,27 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	const looksOf = new Map( absorbed.map( ( a ) => [ a.element, a.looks ] ) );
 	const filledPart = ( g ) => g.painted && ! g.pseudo;
 	const fills = ( e ) => ( looksOf.get( e ) || [] ).some( ( l ) => [ 'background', 'border' ].includes( l ) );
+	// A wrapper with no words of its own round words in two types (a card body holding the title and the description) owns no one
+	// typography: the type read at it is whichever of those words comes first. It is never a part whose settings carry typography,
+	// whose type would then be read from another part's words (a description set in the title's type). Its words are the topmost
+	// elements with words below it (a link inside a paragraph is a run of the paragraph), compared by the type the inventory read
+	// at each width; a wrapper round words in one type (two paragraphs of a description, a rating's number and text in one size),
+	// or whose words' type was not read, keeps the part.
+	const typeParts = typedSlots( calibration.settings );
+	const typed = ( g ) => g.members.some( ( t ) => typeParts.has( t ) );
+	const wordsOf = ( e ) => ALNUM.test( String( e.words ?? '' ) );
+	const typeAt = ( d, w ) => TYPE_READ.map( ( p ) => d.resolved?.[ w ]?.[ p ] ?? '' ).join( '|' );
+	const wrapsWords = ( e ) => {
+		if ( 'box' !== kindOf.get( e ) || wordsOf( e ) ) {
+			return false;
+		}
+		const held = order.filter( ( d ) => isAbove( e, d ) && wordsOf( d ) );
+		const tops = held.filter( ( d ) => ! held.some( ( o ) => o !== d && isAbove( o, d ) ) );
+		const widths = [ ...new Set( tops.flatMap( ( d ) => Object.keys( d.resolved || {} ) ) ) ];
+		return tops.length > 1 && widths.some( ( w ) => tops.every( ( d ) => d.resolved?.[ w ] ) && new Set( tops.map( ( d ) => typeAt( d, w ) ) ).size > 1 );
+	};
 	const baseSets = new Map( order.map( ( e ) => {
-		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) ) ];
+		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) ) ];
 	} ) );
 	const below = new Map( order.map( ( e ) => [ e, order.filter( ( d ) => isAbove( e, d ) ) ] ) );
 	let flatNow = new Map();

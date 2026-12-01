@@ -100,5 +100,23 @@
 		"find": "'text-align', 'vertical-align' ];",
 		"replace": "'text-align' ];",
 		"why": "vertical-align is not recorded, so a count centred by a class reads as baseline"
+	},
+	{
+		"file": "lib/skeleton-inventory.mjs",
+		"find": "...( 'none' !== cs.transform ? { transform: cs.transform } : {} ),",
+		"replace": "",
+		"why": "a copy's resting turn is not recorded, so a loop card cannot read its copies' tilts"
+	},
+	{
+		"file": "lib/skeleton-inventory.mjs",
+		"find": "...( 'none' !== cs.transform ? { transform: cs.transform } : {} ),",
+		"replace": "transform: cs.transform,",
+		"why": "an element with no transform records one, so an old and a new inventory cannot be told apart"
+	},
+	{
+		"file": "lib/skeleton-inventory.mjs",
+		"find": "( 1440 === w ? r : at( w, id ) )?.transform ]",
+		"replace": "r.transform ]",
+		"why": "the 1440 turn stands for every width, so a phone width that takes it off is missed"
 	}
 ]

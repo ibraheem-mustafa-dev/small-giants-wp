@@ -21,6 +21,10 @@ body { margin: 0 }
 .dash { border-top: 3px dashed rgb(9, 9, 9) }
 .own { color: rgb(20, 30, 40); border: 1px solid }
 .padded { padding-left: 24px }
+.tilt { transform: rotate(-1.2deg) }
+.flat375 { transform: rotate(2deg) }
+@media ( max-width: 480px ) { .flat375 { transform: none } }
+.moved { transform: translateX(4px) }
 .btn { padding: 12px 20px }
 dl { padding: 2px }
 @media ( max-width: 480px ) { .row { display: block } }
@@ -40,6 +44,9 @@ dl { padding: 2px }
 		<p data-dc-tpl="22">Words <span data-dc-tpl="23" class="mid">pill</span></p>
 		<dl data-dc-tpl="20"><dt data-dc-tpl="21">Term</dt></dl>
 		<button data-dc-tpl="19" class="btn">Padded button</button>
+		<div data-dc-tpl="24" class="tilt">Tilted</div>
+		<div data-dc-tpl="25" class="moved">Moved</div>
+		<div data-dc-tpl="26" class="flat375">Flat on phones</div>
 		<div data-dc-tpl="7" class="row"><span data-dc-tpl="8">One</span><span data-dc-tpl="10">Two</span></div>
 	</main></div>
 </div></body></html>`;
@@ -155,4 +162,13 @@ test( 'MUST FAIL: vertical-align is recorded per width, so a count centred by a 
 		assert.equal( el( 23 ).resolved[ w ][ 'vertical-align' ], 'middle' );
 		assert.equal( el( 22 ).resolved[ w ][ 'vertical-align' ], 'baseline' );
 	}
+} );
+
+test( 'MUST FAIL: an element turned or moved at rest records its resting transform at each width it has one; one with none records nothing', () => {
+	for ( const w of [ 375, 768, 1440 ] ) {
+		assert.match( String( el( 24 ).transform?.[ w ] ), /^matrix\(0\.99978/, `the tilt at ${ w }` );
+		assert.equal( el( 25 ).transform?.[ w ], 'matrix(1, 0, 0, 1, 4, 0)' );
+	}
+	assert.deepEqual( Object.keys( el( 26 ).transform ).sort(), [ '1440', '768' ], 'a width query that takes the turn off on phones is read there' );
+	assert.equal( 'transform' in el( 3 ), false, 'negative control: no transform, no field' );
 } );
