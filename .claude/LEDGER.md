@@ -11,7 +11,7 @@ Current status only. Parked work lives in the spec (or plan) of its area, never 
 ## Summary for Bean
 
 - **The one active track is general cloning (Front H, Spec 48).** SGS and MIC run as placeholder sites until their clones (your call of 2026-11-28, before the MIC gala); their clones follow once Mama's clone faults are fixed and you have signed them off by eye.
-- **Next:** plan `plans/2026-11-25-land-fixes-and-editor-cleanup.md` Task 35: the second Mama's reclone on the scratch copy and your eye check of its side-by-sides; then the Eye Care deploys in Task 10 with your go (your approval of the Instagram icon before-and-after gates `eye-care-test`).
+- **Next:** plan `plans/2026-11-25-land-fixes-and-editor-cleanup.md` Task 35: the second Mama's reclone on the scratch copy and your eye check of its side-by-sides; then the Eye Care deploys in Task 10 (you approved the Instagram icon gradient on 2026-12-01; `eye-care-clone-test` is deploying).
 - **The rest of the WordPress framework is frozen** (your decision, 2026-11-12): security updates and client fixes only. The web engine is a separate project (`C:\Users\Bean\Projects\small-giants-engine`, its own LEDGER).
 - **Live sites:** Mama's Munches is a live shop (`mamasmunches.com`); Indus and Eye Care are signed off; the new SGS website is live on its own domain and the MIC placeholder at the root of `mic-test`. Each site's open items sit in its own brief (`sites/<client>/CLAUDE.md`).
 - **Need you:** nothing blocking. For the new SGS website (plan `plans/2026-11-28-sgs-redesign-swap.md`): confirm the test message reached the Formspree owner's inbox, and submit the sitemap in Search Console.
