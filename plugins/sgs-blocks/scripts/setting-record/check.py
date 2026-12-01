@@ -53,22 +53,27 @@ def key(e: dict) -> tuple:
 
 def script_hash(plugin: Path, short: str) -> str:
     """What a browser verdict depends on beyond the offline render: the front end of the block's own folder (render,
-    stylesheets, block.json, and every script a visitor's page can run: proof.py::front_end_reachable) and of the
-    src/shared files the block loads (loaded.py::shared_loaded). The editor's files (its entries index.js, edit.js and
-    editor.js, its stylesheets, scripts only the editor reaches) are left out: an editor change does not change what the
-    browser measured."""
+    stylesheets, block.json, and every script a visitor's page can run: proof.py::front_end_reachable) and the
+    src/shared files the block loads (loaded.py::shared_loaded). The editor's files (a block's entries index.js, edit.js
+    and editor.js, editor stylesheets, scripts only the editor reaches) are left out: an editor change does not change
+    what the browser measured."""
     import hashlib
     import loaded as LD
     import proof as PR
     plugin = Path(plugin)
     front = PR.front_end_reachable(str(plugin))
-    shared = [plugin / rel for rel in LD.shared_loaded(plugin, short)]
-    h = hashlib.md5()
-    for f in sorted(p for p in (plugin / 'src' / 'blocks' / short).rglob('*') if p.is_file()) + sorted(shared):
+    files = []
+    for f in sorted(p for p in (plugin / 'src' / 'blocks' / short).rglob('*') if p.is_file()):
         rel = f.relative_to(plugin).as_posix()
-        if f.name in PR.EDITOR_FILES or 'editor' in f.name.lower() or (f.suffix in ('.js', '.mjs', '.jsx', '.ts', '.tsx') and rel not in front):
+        if f.name in PR.EDITOR_FILES or (f.suffix in LD.SCRIPTS and rel not in front):
             continue
-        h.update(rel.encode())
+        files.append(f)
+    files += sorted(plugin / rel for rel in LD.shared_loaded(plugin, short))  # runtime files only
+    h = hashlib.md5()
+    for f in files:
+        if 'editor' in f.name.lower():
+            continue
+        h.update(f.relative_to(plugin).as_posix().encode())
         h.update(f.read_bytes().replace(b'\r\n', b'\n'))
     return h.hexdigest()[:16]
 
@@ -441,13 +446,14 @@ def cache_list(plain_keys, cache: dict) -> list:
     return [cache.get(json.dumps(list(k[:2]) + [list(k[2]), k[3], list(k[4])])) or {} for k in plain_keys]
 
 
-def remember_pass(args, short: str, record_file: Path, fixtures: dict) -> None:
-    """This record just passed on the files as they are: --changed does not check it again until one of them moves."""
+def remember_pass(args, short: str, record_file: Path, fixtures: dict, run: dict) -> None:
+    """This record just passed on the files this run read: --changed does not check it again until one of them moves."""
     import stamp as ST
     import theme as TH
     record = {**json.loads(record_file.read_text(encoding='utf-8')), 'block': f'sgs/{short}'}
     theme = TH.theme_css(Path(args.plugin).resolve().parents[1])
-    ST.record_pass(short, ST.signature(args.plugin, record, fixtures, args.fixtures.parent, theme), proof=not args.no_proof)
+    ST.record_pass(short, args.plugin, record, fixtures, args.fixtures.parent, theme, new_stamp(args, short, run, fixtures),
+                   proof=not args.no_proof)
 
 
 def new_stamp(args, short: str, run: dict, fixtures: dict) -> dict:
@@ -487,7 +493,7 @@ def check_changed(args) -> int:
     records_dir = args.record_dir or RECORDS
     # a re-stamp (or --fresh) checks every selected block again: a remembered pass writes no stamp
     p = CH.plan(args.plugin, records_dir, args.fixtures, proof=not args.no_proof,
-                remember=not (getattr(args, 'restamp', False) or getattr(args, 'fresh', False)))
+                remember=not any(getattr(args, flag, False) for flag in ('restamp', 'fresh', 'strict_parts')))
     if p['remembered']:
         print(f"{len(p['remembered'])} block(s) a change touches already passed on these exact inputs: not checked again")
     for m in p['problems']:
@@ -513,7 +519,7 @@ def check_changed(args) -> int:
         print(f'setting record: no block touched ({len(CH.load_records(records_dir))} records)')
     for b, why in p['staleVerdicts']:
         print(f'{"FAIL" if not args.no_proof else "WARN"} {b}: {why}', file=sys.stderr)
-    stale_fails = bool(p['staleVerdicts']) and not args.no_proof  # the full tier (pre-deploy) fails on them
+    stale_fails = bool(p['staleVerdicts']) and not args.no_proof  # a run with the proof fails on them; the build only warns
     if getattr(args, 'restamp', False) and p['canary'] and worst == 0 and not p['problems']:
         # the canaries carried the core change without a finding: every record's core inputs are current again (a block
         # on the pending list keeps its stamp: it was not checked under the new core)
@@ -625,7 +631,7 @@ def check_block(args, block: str) -> int:
         record_file.write_text(json.dumps(restamp_doc, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
         report['restamped'] = str(record_file)
     if record_file and not bad and not instances:
-        remember_pass(args, short, record_file, fixtures)
+        remember_pass(args, short, record_file, fixtures, run)
     report['parts'] = parts
     if proof is not None:
         report['proof'] = proof

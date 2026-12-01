@@ -79,8 +79,8 @@ def plan(plugin: Path, records_dir: Path, fixtures_file: Path, today: dt.date | 
     full = sorted(b for b, r in sel.items() if r['own'])
     candidates = [b for b in full if remember and ST.has_pass(b.split('/', 1)[1])]
     rules, check = (ST.theme_rules(theme), ST.check_hash(plugin)) if candidates else ({}, '')
-    remembered = [b for b in candidates if ST.passed(b.split('/', 1)[1], ST.signature(
-        plugin, {**live[b], 'block': b}, fixtures, Path(fixtures_file).parent, theme, rules, check), proof)]
+    remembered = [b for b in candidates if ST.passed(b.split('/', 1)[1], plugin, {**live[b], 'block': b}, fixtures,
+                                                     Path(fixtures_file).parent, theme, proof, rules=rules, check=check)]
     full = [b for b in full if b not in remembered]
     core = any(r['core'] for r in sel.values())
     canary = [b for b in CANARIES if core and b in live and b not in full]

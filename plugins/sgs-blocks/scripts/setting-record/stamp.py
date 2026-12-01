@@ -15,8 +15,8 @@ with the reason, so only those blocks are checked again (never the whole library
 Two kinds of input: `own` (the block's folder, its fixture, the shared fixture entry, its stylesheets as shipped, the
 helpers only some blocks load) and `core` (the PHP files outside any block folder that every stamped block's renders
 load: the plugin's bootstrap; with fewer than CORE_MIN stamps there is no core). A core file changes often and rarely
-changes what a block renders, so the fast tier skips it, and the full tier re-renders the block and checks it only when
-the outputs differ from the stamp's (check.py --changed). A stylesheet is stamped as it ships (`shipped:<source>`: the
+changes what a block renders, so check.py --changed re-renders the canaries and checks a block in full only when its
+outputs differ from the stamp's. A stylesheet is stamped as it ships (`shipped:<source>`: the
 build's rewrites applied, diff.py::shipped_css), so a change to the rewriting code or the theme's shadow settings moves
 it only where it changes the shipped text.
 
@@ -30,12 +30,17 @@ import io
 import json
 import re
 import tokenize
+from functools import lru_cache
 from pathlib import Path
 
 STAMP_VERSION = 2
 SHARED_SHEET_ROOTS = ('assets/css/', 'src/shared/')  # stylesheets many blocks load: stamped by the rules that reach each
 AT_BLOCK = re.compile(r'@(?:-webkit-)?(?:keyframes|font-face|property|counter-style)\b')
 STATE_CLASS = re.compile(r'\.(is-[A-Za-z0-9_-]+|sgs-pressed)')  # a script adds these, so a render never prints them
+SELECTOR_CLASS = re.compile(r'\.([A-Za-z0-9_-]+)')
+SCRIPT_WORD = re.compile(r'[A-Za-z_][A-Za-z0-9_-]*')
+BUILT_PREFIX = re.compile(r'^sgs-[a-z0-9-]+(?:__|--)[a-z0-9-]*-?$')  # a class a script finishes (`sgs-a__row--${n}`)
+CREATED_TAG = re.compile(r'''createElement(?:NS\([^,()]*,|\()\s*['"]([a-zA-Z][a-zA-Z0-9-]*)''')
 
 
 def check_hash(plugin: Path) -> str:
@@ -195,18 +200,47 @@ def _at_blocks(css: str) -> list:
     return out
 
 
-def sheet_reach(css: str, classes, tags) -> str:
-    """One hash of what a shared stylesheet can do to the block's rendered elements: its reaching rules in document
-    order (a state class a script adds counts as present), and its at-blocks."""
-    classes, tags = set(classes), set(tags)
-    reaching = [(s, h) for s, h in theme_rules(css).items() if _selector_reaches(s, classes | set(STATE_CLASS.findall(s)), tags)]
+@lru_cache(maxsize=8)
+def scripted(plugin: str) -> tuple:
+    """(words, built prefixes, created tags) of the front-end scripts: what a script can put on a page that no render
+    prints."""
+    import proof as PR
+    words, tags = set(), set()
+    for _rel_path, text in PR.front_end_scripts(plugin):
+        words.update(SCRIPT_WORD.findall(text))
+        tags.update(t.lower() for t in CREATED_TAG.findall(text))
+    return frozenset(words), tuple(sorted(w for w in words if BUILT_PREFIX.match(w) and w.endswith(('-', '__')))), frozenset(tags)
+
+
+def scripted_reset() -> None:
+    """Forgets what the scripts hold (a test that writes one after a reading)."""
+    import proof as PR
+    scripted.cache_clear()
+    PR.front_end_scripts.cache_clear()
+    PR.corpus.cache_clear()
+
+
+def sheet_reach(css: str, classes, tags, by_script=(frozenset(), (), frozenset())) -> str:
+    """One hash of what a shared stylesheet can do to the block's rendered elements: every rule that can reach one,
+    in the order written, with its conditions, and the sheet's at-blocks. A class counts as present when a render prints
+    it, when it is a state class, or when a front-end script names it or builds it from a prefix; a tag also when a
+    script creates it (`by_script`, scripted())."""
+    import diff as D
+    words, prefixes, made = by_script
+    classes, tags = set(classes), set(tags) | set(made)
+    reaching = []
+    for selectors, body, media in D.read_css(css):
+        for s in (x.strip() for x in selectors.split(',')):
+            added = {c for c in SELECTOR_CLASS.findall(s) if c in words or c.startswith(prefixes)} | set(STATE_CLASS.findall(s))
+            if s and _selector_reaches(s, classes | added, tags):
+                reaching.append((s, media, body))
     return text_hash(json.dumps([reaching, _at_blocks(re.sub(r'/\*.*?\*/', ' ', css, flags=re.S))]))
 
 
 def sheet_now(plugin: Path, rel: str, classes, tags) -> str:
     """sheet_reach of a stylesheet as the file is now ('' when it is gone)."""
     f = Path(plugin) / rel
-    return sheet_reach(f.read_text(encoding='utf-8'), classes, tags) if f.is_file() else ''
+    return sheet_reach(f.read_text(encoding='utf-8'), classes, tags, scripted(str(plugin))) if f.is_file() else ''
 
 
 def theme_rules(css: str) -> dict:
@@ -311,14 +345,15 @@ def input_now(plugin: Path, key: str, stamp: dict, block: str, fixtures: dict, f
 
 
 def signature(plugin: Path, record: dict, fixtures: dict, fixtures_dir: Path, theme: str, rules: dict | None = None,
-              check: str | None = None) -> str:
-    """One hash of everything a check of `record` reads: the record itself, each stamped input as it is now, the files its
-    block folder gained, the theme rules that reach it and the check's own code. A caller signing many records passes
-    `rules` (theme_rules of `theme`) and `check` (check_hash), read once."""
+              check: str | None = None, stamp: dict | None = None) -> str:
+    """One hash of everything a check of `record` reads: the record itself, its browser verdicts, each input of `stamp`
+    (the record's own unless given: the run that passed may have read more than the record's older stamp lists) as it is
+    now, the files its block folder gained, the theme rules that reach it and the check's own code. A caller signing many
+    records passes `rules` (theme_rules of `theme`) and `check` (check_hash), read once."""
     plugin = Path(plugin)
     block = record.get('block') or ''
     short = block.split('/', 1)[-1]
-    st = record.get('stamp') or {}
+    st = stamp or record.get('stamp') or {}
     inputs = st.get('inputs') or {}
     now = {k: input_now(plugin, k, st, block, fixtures, fixtures_dir) for k in inputs}
     gained = {}
@@ -327,28 +362,39 @@ def signature(plugin: Path, record: dict, fixtures: dict, fixtures_dir: Path, th
         if p.is_file() and stamped_file(p) and rel not in inputs:
             gained[rel] = file_hash(p)
     reach = theme_reach(theme_rules(theme) if rules is None else rules, st.get('classes') or [], st.get('tags') or [])
-    return text_hash(json.dumps([record, now, gained, reach, check or check_hash(plugin)], sort_keys=True))
+    verdicts = file_hash(plugin / 'scripts' / 'setting-record' / 'browser' / 'verdicts' / f'{short}.json')
+    return text_hash(json.dumps([record, verdicts, now, gained, reach, check or check_hash(plugin)], sort_keys=True))
 
 
-def _pass_file(short: str, sig: str, proof: bool, folder) -> Path:
+def _pass_dir(folder) -> Path:
     import render as RN
-    return Path(folder or RN.CACHE_ROOT / 'passes') / f"{short}.{'proof' if proof else 'plain'}.{sig}"
+    return Path(folder or RN.CACHE_ROOT / 'passes')
 
 
 def has_pass(short: str, folder=None) -> bool:
-    """Whether any pass of the block is remembered here: without one, there is no signature to compute."""
-    return any(_pass_file(short, '', True, folder).parent.glob(f'{short}.*'))
+    """Whether any pass of the block is remembered here: without one, there is nothing to compare."""
+    return any(_pass_dir(folder).glob(f'{short}.*.json'))
 
 
-def passed(short: str, sig: str, proof: bool, folder=None) -> bool:
+def passed(short: str, plugin: Path, record: dict, fixtures: dict, fixtures_dir: Path, theme: str, proof: bool,
+           folder=None, rules: dict | None = None, check: str | None = None) -> bool:
     """Whether these exact inputs already passed here: with the proof when `proof`, else with or without it."""
-    return _pass_file(short, sig, True, folder).is_file() or (not proof and _pass_file(short, sig, False, folder).is_file())
+    for tier in ('proof',) if proof else ('proof', 'plain'):
+        for f in _pass_dir(folder).glob(f'{short}.{tier}.*.json'):
+            read = json.loads(f.read_text(encoding='utf-8'))
+            if signature(plugin, record, fixtures, fixtures_dir, theme, rules, check, stamp=read) == f.name.split('.')[-2]:
+                return True
+    return False
 
 
-def record_pass(short: str, sig: str, proof: bool, folder=None) -> None:
-    f = _pass_file(short, sig, proof, folder)
+def record_pass(short: str, plugin: Path, record: dict, fixtures: dict, fixtures_dir: Path, theme: str, stamp: dict,
+                proof: bool, folder=None) -> None:
+    """Remembers that `record` passed on the inputs `stamp` says the run read (make_stamp)."""
+    read = {k: stamp.get(k) for k in ('inputs', 'classes', 'tags')}
+    sig = signature(plugin, record, fixtures, fixtures_dir, theme, stamp=read)
+    f = _pass_dir(folder) / f"{short}.{'proof' if proof else 'plain'}.{sig}.json"
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text('', encoding='utf-8')
+    f.write_text(json.dumps(read), encoding='utf-8')
 
 
 def select(plugin: Path, records: dict, fixtures: dict, fixtures_dir: Path, theme: str) -> dict:

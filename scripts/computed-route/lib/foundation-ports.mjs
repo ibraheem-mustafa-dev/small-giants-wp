@@ -6,7 +6,8 @@
 //   freeBytes( dir )            free bytes on the drive holding `dir`
 //   wslAnswers( distro )        whether the WSL distribution runs a trivial command within the probe's time
 //   handoffWarnings( folder )   the handoff check's warnings for a handoff folder (shown by the preflight; never a failure)
-//   recordStaleness()           { records, verdicts }: how many setting records predate a change to their inputs, and the blocks whose browser verdicts do
+//   recordStaleness()           { records, verdicts, problems }: how many setting records predate a change to their inputs, the blocks whose browser verdicts do,
+//                               and each block with no record or record with no block
 //                               (setting-record/changed.py::plan: stamps and hashes, no render)
 //   credentials( site ), restCheck( creds )   the site's REST login from its secrets file, and a read of /users/me with it (a read: a protected site is refused
 //                               by the guard in the plan, and SGS_NO_SITE stops this one)
@@ -181,7 +182,7 @@ export function realPorts( { repo, client, site, target, logDir, env = process.e
 			const code = [
 				'import json, sys', 'from pathlib import Path', "sys.path.insert(0, 'scripts/setting-record')", 'import changed as C',
 				"p = C.plan(Path('.').resolve(), Path('scripts/data/setting-records'), Path('scripts/setting-record/fixtures.json'))",
-				"print(json.dumps({'records': len(p['full']), 'verdicts': [b for b, _ in p['staleVerdicts']]}))",
+				"print(json.dumps({'records': len(p['full']), 'verdicts': [b for b, _ in p['staleVerdicts']], 'problems': p['problems']}))",
 			].join( '\n' );
 			const out = execFileSync( 'python', [ '-c', code ], { cwd: plugin, encoding: 'utf8', timeout: 120000 } );
 			return JSON.parse( out.trim().split( '\n' ).pop() );

@@ -70,10 +70,11 @@ export async function runPreflight( { client, site, repo, targets, probes, deep 
 	// Whether the setting records the run reads match the blocks' code (stamps and browser verdict hashes only: nothing renders).
 	if ( probes.recordStaleness ) {
 		try {
-			const { records, verdicts } = probes.recordStaleness();
+			const { records, verdicts, problems = [] } = probes.recordStaleness();
 			const parts = [
 				records && `${ records } setting records were written before their inputs last changed`,
 				verdicts.length && `${ verdicts.length } blocks' browser verdicts (${ verdicts.join( ', ' ) }) were measured on code that has since changed`,
+				problems.length && problems.join( '; ' ),
 			].filter( Boolean );
 			add( parts.length
 				? { id: 'setting-record', ok: true, warn: true, detail: `${ parts.join( '; ' ) }. The run reads them as they stand; refresh with: python plugins/sgs-blocks/scripts/setting-record/check.py --changed --restamp (browser verdicts: setting-record/browser/README.md)` }

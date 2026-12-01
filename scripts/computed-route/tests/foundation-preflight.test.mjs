@@ -163,3 +163,11 @@ test( 'MUST FAIL: setting records out of date are one warn line naming the refre
 	await check( dir, probes( { recordStaleness: () => ( ++asked, { records: 0, verdicts: [] } ) } ), { deep: false } );
 	assert.equal( asked, 0 );
 } );
+
+test( 'MUST FAIL: a block with no record, or a record with no block, is in the warn line and never reads as current', async () => {
+	const dir = repo();
+	const missing = byId( await check( dir, probes( { recordStaleness: () => ( { records: 0, verdicts: [], problems: [ 'sgs/new has no record: write it' ] } ) } ) ) )[ 'setting-record' ];
+	assert.equal( missing.warn, true );
+	assert.equal( missing.ok, true );
+	assert.match( missing.detail, /sgs\/new has no record/ );
+} );
