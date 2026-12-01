@@ -149,8 +149,12 @@ function backgroundSlotOf( snaps ) {
 	if ( drawn.some( ( [ , s ] ) => s.img || s.imageName ) ) {
 		return null;
 	}
-	const own = drawn.filter( ( [ , s ] ) => s.media?.some( ( m ) => m.element?.ownBackground ) );
-	return 1 === own.length ? own[ 0 ][ 0 ] : null;
+	const own = drawn.filter( ( [ , s ] ) => s.media?.some( ( m ) => m.element?.ownBackground ) ).map( ( [ slot ] ) => slot );
+	// The node's own element is the box, however many of its parts name the same element.
+	if ( own.includes( '' ) ) {
+		return '';
+	}
+	return 1 === own.length ? own[ 0 ] : null;
 }
 
 // The slot of the one picture a node holds, the image its image settings describe: the node's own element when it is a

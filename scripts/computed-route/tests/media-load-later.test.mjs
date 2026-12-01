@@ -67,3 +67,9 @@ test( 'MUST FAIL: a picture the draft paints as the own background of its box (t
 	const mixed = { a: { img: true, rect: { y: 2050, h: 200 } }, b: { img: true, rect: { y: 2300, h: 200 } }, c: bg };
 	assert.deepEqual( pictureRects( { targets: [ ...two, { slot: '.c', id: 'c' } ], readAt: ( t ) => mixed[ t.id ], widths: [ 1440 ], at: 1440 } ), {}, 'negative control: a background beside two images decides nothing' );
 } );
+
+test( 'MUST FAIL: the banner listed as the block and as its picture part, one box read twice, is still one picture', () => {
+	const targets = [ { slot: '', id: 'r' }, { slot: '.sgs-media-el', id: 'i' } ];
+	const bg = { rect: { y: 2192, h: 200 }, media: [ { tag: 'img', element: { ownBackground: true } } ] };
+	assert.deepEqual( pictureRects( { targets, readAt: () => bg, widths: [ 1440 ], at: 1440 } ), { 1440: { y: 2192, h: 200 } } );
+} );

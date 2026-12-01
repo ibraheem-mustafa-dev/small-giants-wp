@@ -11,5 +11,6 @@
 	{"file": "lib/media/load-later.mjs", "find": "export const SCREENS_DOWN = 2;", "replace": "export const SCREENS_DOWN = 1;", "why": "a picture just below the draft's first screen loads later"},
 	{"file": "lib/fill-media.mjs", "find": "pictureSlotOf( snaps ) ?? backgroundSlotOf( snaps )", "replace": "pictureSlotOf( snaps )", "why": "a picture painted as the background of its box never loads later"},
 	{"file": "lib/fill-media.mjs", "find": "if ( drawn.some( ( [ , s ] ) => s.img || s.imageName ) ) {", "replace": "if ( false ) {", "why": "a background beside real images is taken as the one picture"},
-	{"file": "lib/fill-media.mjs", "find": "m.element?.ownBackground ) );", "replace": "m ) );", "why": "a picture inside the box is taken as the background of the box"}
+	{"file": "lib/fill-media.mjs", "find": "( m ) => m.element?.ownBackground )", "replace": "( m ) => m )", "why": "a picture inside the box is taken as the background of the box"},
+	{"file": "lib/fill-media.mjs", "find": "if ( own.includes( '' ) ) {", "replace": "if ( false ) {", "why": "one box read as the block and as its picture part counts as two"}
 ]
