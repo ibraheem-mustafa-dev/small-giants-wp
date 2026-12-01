@@ -88,16 +88,30 @@ module.exports = {
 				const name = jsxName( opening );
 				if ( name !== 'PanelBody' ) return;
 
-				let controlCount = 0;
 				let hasToolsPanel = false;
-				nodePath.traverse( {
-					JSXOpeningElement( inner ) {
-						const innerName = jsxName( inner.node );
-						if ( ! innerName ) return;
-						if ( innerName === 'ToolsPanel' ) hasToolsPanel = true;
-						if ( CONTROL_NAME_RE.test( innerName ) ) controlCount++;
-					},
-				} );
+				// The controls on screen at once: the two sides of a ternary are never both shown, so only the larger counts.
+				const shown = ( node ) => {
+					if ( ! node || typeof node.type !== 'string' ) return 0;
+					if ( node.type === 'ConditionalExpression' ) {
+						return Math.max( shown( node.consequent ), shown( node.alternate ) );
+					}
+					let count = 0;
+					if ( node.type === 'JSXElement' ) {
+						const innerName = jsxName( node.openingElement );
+						// `SgsResetPanel` stands where a reset-only ToolsPanel stood, and counts as one.
+						if ( innerName === 'ToolsPanel' || innerName === 'SgsResetPanel' ) hasToolsPanel = true;
+						if ( innerName && CONTROL_NAME_RE.test( innerName ) ) count++;
+					}
+					for ( const key of Object.keys( node ) ) {
+						if ( key === 'loc' || key.endsWith( 'Comments' ) ) continue;
+						const value = node[ key ];
+						if ( Array.isArray( value ) ) value.forEach( ( child ) => ( count += shown( child ) ) );
+						else if ( value && typeof value.type === 'string' ) count += shown( value );
+					}
+					return count;
+				};
+				// The panel's own element is not one of its controls.
+				const controlCount = [ ...nodePath.node.children, ...opening.attributes ].reduce( ( sum, child ) => sum + shown( child ), 0 );
 
 				if ( controlCount <= 6 || hasToolsPanel ) return;
 
@@ -122,6 +136,6 @@ module.exports = {
 	selfTest: {
 		fixture: 'fixtures/03-dense-panel-candidate',
 		mustFlag: [ 'dense-panel-no-toolspanel' ],
-		mustNotFlag: [ 'dense-panel-with-toolspanel', 'sparse-panel' ],
+		mustNotFlag: [ 'dense-panel-with-toolspanel', 'sparse-panel', 'dense-panel-either-or', 'dense-panel-reset-panel' ],
 	},
 };

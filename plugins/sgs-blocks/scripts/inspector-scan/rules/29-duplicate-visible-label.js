@@ -10,6 +10,11 @@
 // UNCONDITIONALLY through `<BaseControl.VisualLabel>` — there is no `hideLabelFromVision` branch in
 // that component at all, so passing the prop is a silent no-op, not a suppression.
 //
+// THE EXCEPTION: `ResponsiveOverride` hides, at runtime, a label an inner control draws with the same text as its own
+// (`src/components/hideDuplicateLabels.js::useHideDuplicateLabels`, proven by tests/js/responsive-override-labels.test.js),
+// so while the shared component calls it a repeat inside that wrapper is painted once and is not a finding.
+// `ResponsiveControl` hides nothing.
+//
 // WHY THIS RULE EXISTS, and why it is TWO detections in one file, not two rules.
 //
 // Both detections answer the same client-facing question — "does the operator read the identical
@@ -203,13 +208,21 @@ function corpusFiles( ctx ) {
 	return files;
 }
 
-function detectKind1( file, ast, findings, ruleId ) {
+/** Whether the shared `ResponsiveOverride` hides an inner control's repeat of its label. */
+function overrideHidesRepeats( ctx ) {
+	const file = ctx.componentsDir ? path.join( ctx.componentsDir, 'ResponsiveOverride.js' ) : '';
+	if ( ! file || ! fs.existsSync( file ) ) return false;
+	const source = fs.readFileSync( file, 'utf8' ).replace( /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '' );
+	return /\buseHideDuplicateLabels\s*\(/.test( source );
+}
+
+function detectKind1( file, ast, findings, ruleId, hidden ) {
 	const { default: traverse } = require( '@babel/traverse' );
 	traverse( ast, {
 		JSXElement( p ) {
 			const opening = p.node.openingElement;
 			const name = jsxName( opening.name );
-			if ( ! WRAPPERS.has( name ) ) return;
+			if ( ! WRAPPERS.has( name ) || hidden.has( name ) ) return;
 
 			const wrapperLabelAttr = findAttr( opening.attributes, 'label' );
 			const wrapperKey = labelIdentity( wrapperLabelAttr );
@@ -355,10 +368,11 @@ module.exports = {
 	run( ctx ) {
 		const ruleId = this.id;
 		const findings = [];
+		const hidden = new Set( overrideHidesRepeats( ctx ) ? [ 'ResponsiveOverride' ] : [] );
 		for ( const file of corpusFiles( ctx ) ) {
 			const parsed = ctx.cache.parse( file );
 			if ( ! parsed.ok ) continue; // surfaced by the scanner's own parseErrorFindings channel
-			detectKind1( file, parsed.ast, findings, ruleId );
+			detectKind1( file, parsed.ast, findings, ruleId, hidden );
 			detectKind2( file, parsed.ast, findings, ruleId );
 		}
 		return findings;

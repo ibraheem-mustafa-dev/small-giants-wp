@@ -1,0 +1,7 @@
+{
+	"apiVersion": 2,
+	"name": "sgs/dense-panel-reset-panel",
+	"title": "Fixture: SgsResetPanel counts as a ToolsPanel — must not flag",
+	"category": "sgs",
+	"attributes": {}
+}
