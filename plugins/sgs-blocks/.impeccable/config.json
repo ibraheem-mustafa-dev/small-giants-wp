@@ -20,6 +20,24 @@
         ],
         "createdAt": "2026-12-01T03:27:06.152Z",
         "reason": "Claude: 'Inter' is the fixture of the fault this check refuses (a hard-coded font family), in its self-test and negative control; no interface uses it"
+      },
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "files": [
+          "tests/js/no-hardcoded-font-family.test.js"
+        ],
+        "createdAt": "2026-12-01T03:28:16.461Z",
+        "reason": "Claude: 'Helvetica Neue' is the fixture of a platform font stated as a token default and as the refused hard-coded value; no interface uses it"
+      },
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "files": [
+          "scripts/check-block-font-family.js"
+        ],
+        "createdAt": "2026-12-01T03:28:16.762Z",
+        "reason": "Claude: 'Helvetica Neue' is the fixture of a platform font stated as a token default and as the refused hard-coded value; no interface uses it"
       }
     ]
   }
