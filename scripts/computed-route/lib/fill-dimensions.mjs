@@ -38,6 +38,7 @@ import { BLOCKS_DIR, defaultPaint, LOOSE } from './resolve.mjs';
 import { WIDTHS, TIER_OF, rowTarget, rowValues, rectAt, reresolve, commit, perNode, regroup, answer } from './fill-regap.mjs';
 import { innerToRoot } from './fill-same-box.mjs';
 import { attrRow } from './db.mjs';
+import { centredLine, CENTRED_ROWS, boxKey } from './fill-centred-line.mjs';
 import { paintedProps } from './css-families.mjs';
 import { inlineBox, INLINE_LEVEL } from './fill-inline-box.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -164,9 +165,19 @@ const nextId = ( entries ) => `D-${ 1 + Math.max( 0, ...entries.map( ( e ) => Nu
 export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), resolver } ) {
 	const out = { writes: [], unmapped: [], answered: [], notes: [], ledger: [] };
 	const ctx = { reads, db, calFor, snapshot };
+	// The boxes lib/fill-centred-line.mjs judged, one answer per box for all of its rows.
+	const centred = new Map();
 	for ( const row of perNode( unmapped ) ) {
 		let result = null;
-		if ( 'display' === row.property ) {
+		// One line centred in its box by flex or grid (lib/fill-centred-line.mjs) answers the box's layout rows first; where it
+		// raises (several lines), the rules below still try the row, and the raise names it only when none of them answers.
+		// A row with another reason (not-plain) is answered once its box is (the box's other rows started the rule).
+		const lineHit = CENTRED_ROWS.includes( row.property ) ? rowTarget( { nodes, flat, refOf }, row ) : null;
+		const starts = /^no-setting\b/.test( row.reason ?? '' ) || ( lineHit?.rec && lineHit?.target && centred.get( boxKey( lineHit ) )?.answered );
+		const line = lineHit && starts ? centredLine( { row, hit: lineHit, nodes, flat, ctx, out, resolver, memo: centred } ) : null;
+		if ( line && ! line.raise ) {
+			result = line;
+		} else if ( 'display' === row.property ) {
 			// A draft's inline-level box (shrink-to-content) against a block that paints block-level (lib/fill-inline-box.mjs).
 			const hit = /^no-setting\b/.test( row.reason ?? '' ) && '' === ( row.slot ?? '' ) && INLINE_LEVEL.test( String( row.value ?? '' ).trim() ) ? rowTarget( { nodes, flat, refOf }, row ) : null;
 			result = hit ? inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) : null;
@@ -178,6 +189,7 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 			const hit = size && gapRow && ! row.state ? rowTarget( { nodes, flat, refOf }, row ) : null;
 			result = hit ? handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, resolver } ) : null;
 		}
+		result ??= line;
 		if ( null === result ) {
 			out.unmapped.push( row );
 		} else if ( result.raise ) {

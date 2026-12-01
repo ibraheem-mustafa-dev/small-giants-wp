@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-inline-box.mjs",
-		"find": "const lost = sides.find( ( s ) => ! held( s.res ) );",
-		"replace": "const lost = null;",
+		"find": "return { centred, sides, lost: sides.find( ( s ) => ! held( s.res ) ) };",
+		"replace": "return { centred, sides, lost: undefined };",
 		"why": "a box that cannot be centred is shrunk to the left edge anyway"
 	},
 	{

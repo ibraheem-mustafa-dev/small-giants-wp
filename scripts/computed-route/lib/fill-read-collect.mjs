@@ -424,6 +424,22 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 		// `<p><b>Lead:</b> the rest</p>` is the paragraph's look, never the bold lead-in's.
 		if ( j.own || [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType && '' !== c.textContent.trim() ) ) {
 			const cs = getComputedStyle( el );
+			// The lines its text renders on (`textLines`): each text node's line boxes, a box starting below the line before it opening
+			// a new line (lib/fill-centred-line.mjs centres one line only).
+			const boxes = [];
+			for ( const walk = document.createTreeWalker( el, NodeFilter.SHOW_TEXT ); walk.nextNode(); ) {
+				if ( '' !== walk.currentNode.textContent.trim() ) {
+					const range = document.createRange();
+					range.selectNodeContents( walk.currentNode );
+					boxes.push( ...[ ...range.getClientRects() ].filter( ( b ) => b.width > 0 && b.height > 0 ) );
+				}
+			}
+			let bottom = -Infinity;
+			snap.textLines = boxes.sort( ( a, b ) => a.top - b.top ).reduce( ( n, b ) => {
+				const next = b.top + b.height / 2 > bottom;
+				bottom = next ? b.bottom : Math.max( bottom, b.bottom );
+				return n + ( next ? 1 : 0 );
+			}, 0 );
 			for ( const p of props.filter( ( x ) => [ 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'color', 'text-shadow' ].includes( x ) ) ) {
 				const v = cs.getPropertyValue( p ).trim();
 				snap.styles[ p ] = /color$/.test( p ) ? srgb( v ) : v;

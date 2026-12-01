@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "const next = b.top + b.height / 2 > bottom;",
+		"replace": "const next = true;",
+		"why": "every text box is its own line, so a bold word opens a new one"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "const next = b.top + b.height / 2 > bottom;",
+		"replace": "const next = bottom === -Infinity;",
+		"why": "every text is counted as one line"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "boxes.push( ...[ ...range.getClientRects() ].filter( ( b ) => b.width > 0 && b.height > 0 ) );",
+		"replace": "boxes.push( range.getBoundingClientRect() );",
+		"why": "a wrapped text node is one box"
+	}
+]
