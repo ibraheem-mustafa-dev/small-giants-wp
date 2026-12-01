@@ -8,12 +8,17 @@
 // offers them, and it writes none when any of them cannot be held.
 //
 // The box qualifies at a width when its display is flex or grid (inline or not), it centres on both axes (flex:
-// justify-content and align-items centre, whatever the direction; grid: justify-items or justify-content, and align-items or
-// align-content, centre; `place-items: center` reads as both longhands), and the draft read counts one line of text in it
-// (`textLines`, lib/fill-read-collect.mjs::collectMany). It must qualify at every width the element is read at. A box that
-// does not centre is not this rule's (its rows keep their reason); a centred box holding several lines, or one whose line
-// count was not read, keeps its rows, named for the rule.
+// justify-content and align-items centre, whatever the direction; grid: justify-items, or justify-content over a track list
+// the draft declares with no fill track (`fr`, a percentage), and the same down with align-items and align-content and the
+// rows; `place-items: center` reads as both longhands), and the draft read counts one line of text in it (`textLines`,
+// lib/fill-read-collect.mjs::collectMany). It must qualify at every width the element is read at. A box that does not centre
+// is not this rule's (its rows keep their reason); a centred box holding several lines, one whose line count was not read,
+// or one whose size the draft leaves fluid (its width, or its height and min-height, not a fixed length: a full-width banner
+// centring a line would otherwise be pinned to its rendered pixels) keeps its rows, named for the rule. An inline-level box
+// the draft centres in its parent also takes the automatic side margins that centre it (lib/fill-inline-box.mjs::centreSides),
+// all or none with the rest. Once a box is answered, every layout row of it is, whatever the row's reason.
 import { WIDTHS, rectAt, reresolve, commit } from './fill-regap.mjs';
+import { centreSides, INLINE_LEVEL } from './fill-inline-box.mjs';
 
 // The rows this rule answers: the box's display and the alignment that centres its line.
 export const CENTRED_ROWS = [ 'display', 'justify-content', 'align-items', 'justify-items', 'align-content', 'place-items', 'place-content' ];
@@ -23,6 +28,11 @@ const centre = ( v ) => /^(?:(?:safe|unsafe)\s+)?center$/.test( String( v ?? '' 
 
 // A property's value on the target at width `w`: the rendered read, else the longhand the draft's rules declare.
 const valueAt = ( reads, target, w, prop ) => reads.widths?.[ w ]?.[ target.id ]?.styles?.[ prop ] ?? reads.declared?.[ w ]?.[ target.id ]?.[ prop ];
+const declaredAt = ( reads, target, w, prop ) => String( reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ?? '' ).trim();
+// A track list holding a track that fills the grid (`1fr`, `minmax(0, 1fr)`, `100%`): a content alignment moves no such track.
+const FILL_TRACK = /\d*\.?\d+fr\b|%/;
+// A length that does not follow the page's width: px, rem or em, or zero.
+const FIXED_LENGTH = /^(?:0|\d*\.?\d+(?:px|rem|em))$/;
 
 // Whether the box centres its content on both axes at width `w`.
 export function centresAt( { reads, target, w } ) {
@@ -32,7 +42,8 @@ export function centresAt( { reads, target, w } ) {
 		return false;
 	}
 	if ( /grid$/.test( display ) ) {
-		return ( centre( at( 'justify-items' ) ) || centre( at( 'justify-content' ) ) ) && ( centre( at( 'align-items' ) ) || centre( at( 'align-content' ) ) );
+		const tracksCentred = ( content, tracks ) => centre( at( content ) ) && ! FILL_TRACK.test( declaredAt( reads, target, w, tracks ) );
+		return ( centre( at( 'justify-items' ) ) || tracksCentred( 'justify-content', 'grid-template-columns' ) ) && ( centre( at( 'align-items' ) ) || tracksCentred( 'align-content', 'grid-template-rows' ) );
 	}
 	return centre( at( 'justify-content' ) ) && centre( at( 'align-items' ) );
 }
@@ -50,14 +61,28 @@ export function centredLineBox( { reads, target, w } ) {
 	return { lines: Number.isInteger( lines ) ? lines : null, content, width: Math.round( r.w * 100 ) / 100 };
 }
 
+// The draft's declared size of the box at width `w` when it is not a fixed length (its width, or its height where it has
+// no fixed min-height), else null.
+function fluidSize( reads, target, w ) {
+	const width = declaredAt( reads, target, w, 'width' );
+	if ( ! FIXED_LENGTH.test( width ) ) {
+		return `width ${ width || 'auto' }`;
+	}
+	const height = declaredAt( reads, target, w, 'height' );
+	return FIXED_LENGTH.test( height ) || ( ! height && FIXED_LENGTH.test( declaredAt( reads, target, w, 'min-height' ) ) ) ? null : `height ${ height || 'auto' }`;
+}
+
+// The memo key of a box: its node and target.
+export const boxKey = ( hit ) => `${ hit.rec.index }|${ hit.target.id }`;
+
 // Returns { answered: widths }, { raise: reason } or null (not this rule's row). Each box is judged and written once; every
-// row of the box reads the same answer (`memo`, keyed by node and target). hit: lib/fill-regap.mjs::rowTarget's { rec, target }.
-export function centredLine( { row, hit, flat, ctx, out, resolver, memo } ) {
+// row of the box reads the same answer (`memo`, keyed by boxKey). hit: lib/fill-regap.mjs::rowTarget's { rec, target }.
+export function centredLine( { row, hit, nodes, flat, ctx, out, resolver, memo } ) {
 	const { rec, target } = hit || {};
 	if ( ! rec || ! target || row.state || '' !== ( row.slot ?? '' ) || ! CENTRED_ROWS.includes( row.property ) ) {
 		return null;
 	}
-	const key = `${ rec.index }|${ target.id }`;
+	const key = boxKey( hit );
 	if ( memo.has( key ) ) {
 		return memo.get( key );
 	}
@@ -80,6 +105,10 @@ export function centredLine( { row, hit, flat, ctx, out, resolver, memo } ) {
 	if ( flat0.length ) {
 		return done( { raise: `centred-line: the box has no content height at ${ flat0.join( ', ' ) }` } );
 	}
+	const fluid = widths.map( ( w ) => [ w, fluidSize( reads, target, w ) ] ).filter( ( [ , f ] ) => f );
+	if ( fluid.length ) {
+		return done( { raise: `centred-line: the draft sizes the box ${ fluid.map( ( [ w, f ] ) => `${ f } at ${ w }` ).join( ', ' ) }, not a fixed length, so its rendered size is no setting to pin` } );
+	}
 	const node = flat[ rec.index ];
 	const asks = [
 		[ 'text-align', Object.fromEntries( widths.map( ( w ) => [ w, 'center' ] ) ) ],
@@ -87,6 +116,10 @@ export function centredLine( { row, hit, flat, ctx, out, resolver, memo } ) {
 		[ 'width', Object.fromEntries( widths.map( ( w ) => [ w, `${ box[ w ].width }px` ] ) ) ],
 	];
 	const results = asks.map( ( [ prop, draft ] ) => [ prop, reresolve( { rec, node, target, slot: '', prop, draft, ctx, resolver } ) ] );
+	// An inline-level box the draft centres in its parent keeps that centring: the automatic side margins.
+	const inline = widths.filter( ( w ) => INLINE_LEVEL.test( String( valueAt( reads, target, w, 'display' ) ?? '' ).trim() ) );
+	const { sides } = inline.length ? centreSides( { nodes, rec, node, target, widths: inline, ctx, resolver } ) : { sides: [] };
+	results.push( ...sides.map( ( s ) => [ s.prop, s.res ] ) );
 	const failed = results.find( ( [ , res ] ) => 'written' !== res.status && 'equal' !== res.status );
 	if ( failed ) {
 		const [ prop, res ] = failed;

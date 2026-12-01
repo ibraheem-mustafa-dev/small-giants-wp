@@ -27,6 +27,23 @@ function parentTarget( { nodes, rec } ) {
 	return null;
 }
 
+const held = ( res ) => 'written' === res.status || 'equal' === res.status;
+
+// The widths among `widths` at which the draft shows an inline-level box centred in its parent (read from the rendered boxes:
+// the box's centre against its parent's, and off the parent's left edge), and the automatic side margins asked there:
+// { centred, sides: [ { prop, res } ], lost: the side the block cannot hold, or undefined }. Asks nothing where none is centred.
+export function centreSides( { nodes, rec, node, target, widths, ctx, resolver } ) {
+	const { reads } = ctx;
+	const parent = parentTarget( { nodes, rec } );
+	const centred = widths.filter( ( w ) => {
+		const r = rectAt( reads, target, w );
+		const p = parent ? rectAt( reads, parent, w ) : null;
+		return p && Number.isFinite( r.x ) && Number.isFinite( p.x ) && Math.abs( ( r.x + r.w / 2 ) - ( p.x + p.w / 2 ) ) <= CENTRE_TOLERANCE && r.x - p.x > MIN_OFFSET;
+	} );
+	const sides = centred.length ? [ 'margin-left', 'margin-right' ].map( ( prop ) => ( { prop, res: reresolve( { rec, node, target, slot: '', prop, draft: Object.fromEntries( centred.map( ( w ) => [ w, 'auto' ] ) ), ctx, resolver } ) } ) ) : [];
+	return { centred, sides, lost: sides.find( ( s ) => ! held( s.res ) ) };
+}
+
 // Returns { answered: widths } (written, or already how the block paints), { raise: reason } or null (not this rule's row).
 // ctx: { reads, db, calFor, snapshot }; hit: lib/fill-regap.mjs::rowTarget's { rec, target }.
 export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
@@ -51,16 +68,8 @@ export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
 		return { raise: `inline-box: the draft declares a width (${ declared.map( ( w ) => reads.declared[ w ][ target.id ].width ).join( ' / ' ) }) on its inline box, which the width settings carry` };
 	}
 	const node = flat[ rec.index ];
-	const parent = parentTarget( { nodes, rec } );
-	const centred = widths.filter( ( w ) => {
-		const r = rectAt( reads, target, w );
-		const p = parent ? rectAt( reads, parent, w ) : null;
-		return p && Number.isFinite( r.x ) && Number.isFinite( p.x ) && Math.abs( ( r.x + r.w / 2 ) - ( p.x + p.w / 2 ) ) <= CENTRE_TOLERANCE && r.x - p.x > MIN_OFFSET;
-	} );
 	const ask = ( prop, widthsFor, value ) => reresolve( { rec, node, target, slot: '', prop, draft: Object.fromEntries( widthsFor.map( ( w ) => [ w, value ] ) ), ctx, resolver } );
-	const held = ( res ) => 'written' === res.status || 'equal' === res.status;
-	const sides = centred.length ? [ 'margin-left', 'margin-right' ].map( ( prop ) => ( { prop, res: ask( prop, centred, 'auto' ) } ) ) : [];
-	const lost = sides.find( ( s ) => ! held( s.res ) );
+	const { centred, sides, lost } = centreSides( { nodes, rec, node, target, widths, ctx, resolver } );
 	if ( lost ) {
 		return { raise: `inline-box: the draft centres its box at ${ centred.join( ', ' ) } and ${ rec.name } holds no ${ lost.prop } auto (${ lost.res.gap ?? 'gap' }: ${ lost.res.detail ?? '' }), so the shrunk box would sit at the left edge; a framework setting is needed` };
 	}

@@ -38,7 +38,7 @@ import { BLOCKS_DIR, defaultPaint, LOOSE } from './resolve.mjs';
 import { WIDTHS, TIER_OF, rowTarget, rowValues, rectAt, reresolve, commit, perNode, regroup, answer } from './fill-regap.mjs';
 import { innerToRoot } from './fill-same-box.mjs';
 import { attrRow } from './db.mjs';
-import { centredLine, CENTRED_ROWS } from './fill-centred-line.mjs';
+import { centredLine, CENTRED_ROWS, boxKey } from './fill-centred-line.mjs';
 import { paintedProps } from './css-families.mjs';
 import { inlineBox, INLINE_LEVEL } from './fill-inline-box.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -171,7 +171,10 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 		let result = null;
 		// One line centred in its box by flex or grid (lib/fill-centred-line.mjs) answers the box's layout rows first; where it
 		// raises (several lines), the rules below still try the row, and the raise names it only when none of them answers.
-		const line = CENTRED_ROWS.includes( row.property ) && /^no-setting\b/.test( row.reason ?? '' ) ? centredLine( { row, hit: rowTarget( { nodes, flat, refOf }, row ), flat, ctx, out, resolver, memo: centred } ) : null;
+		// A row with another reason (not-plain) is answered once its box is (the box's other rows started the rule).
+		const lineHit = CENTRED_ROWS.includes( row.property ) ? rowTarget( { nodes, flat, refOf }, row ) : null;
+		const starts = /^no-setting\b/.test( row.reason ?? '' ) || ( lineHit?.rec && lineHit?.target && centred.get( boxKey( lineHit ) )?.answered );
+		const line = lineHit && starts ? centredLine( { row, hit: lineHit, nodes, flat, ctx, out, resolver, memo: centred } ) : null;
 		if ( line && ! line.raise ) {
 			result = line;
 		} else if ( 'display' === row.property ) {

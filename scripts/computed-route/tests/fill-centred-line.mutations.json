@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-centred-line.mjs",
-		"find": "return ( centre( at( 'justify-items' ) ) || centre( at( 'justify-content' ) ) ) && ( centre( at( 'align-items' ) ) || centre( at( 'align-content' ) ) );",
-		"replace": "return centre( at( 'justify-content' ) ) && centre( at( 'align-items' ) );",
+		"find": "return ( centre( at( 'justify-items' ) ) || tracksCentred( 'justify-content', 'grid-template-columns' ) )",
+		"replace": "return ( tracksCentred( 'justify-content', 'grid-template-columns' ) )",
 		"why": "a grid's justify-items centring is not seen"
 	},
 	{
@@ -112,5 +112,65 @@
 		"find": "const centre = ( v ) => /^(?:(?:safe|unsafe)\\s+)?center$/.test( String( v ?? '' ).trim() );",
 		"replace": "const centre = ( v ) => /center/.test( String( v ?? '' ) ) || /start/.test( String( v ?? '' ) );",
 		"why": "a start alignment counts as centred"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "\tif ( fluid.length ) {",
+		"replace": "\tif ( false ) {",
+		"why": "a full-width banner centring one line is pinned to its rendered pixels"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "\tif ( ! FIXED_LENGTH.test( width ) ) {",
+		"replace": "\tif ( ! width ) {",
+		"why": "a width of 100% or auto reads as a fixed size"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "return FIXED_LENGTH.test( height ) || ( ! height && FIXED_LENGTH.test( declaredAt( reads, target, w, 'min-height' ) ) ) ? null",
+		"replace": "return true ? null",
+		"why": "a fluid height (50vh) reads as fixed"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "return FIXED_LENGTH.test( height ) || ( ! height && FIXED_LENGTH.test( declaredAt( reads, target, w, 'min-height' ) ) ) ? null",
+		"replace": "return FIXED_LENGTH.test( height ) ? null",
+		"why": "a box sized by a fixed min-height is refused"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "centre( at( content ) ) && ! FILL_TRACK.test(",
+		"replace": "centre( at( content ) ) && !! FILL_TRACK.test(",
+		"why": "a grid centring its tracks over a 1fr track counts as centring its line"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "const FILL_TRACK = /\\d*\\.?\\d+fr\\b|%/;",
+		"replace": "const FILL_TRACK = /\\d*\\.?\\d+fr\\b/;",
+		"why": "a 100% track counts as moved by the content alignment"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "\tresults.push( ...sides.map( ( s ) => [ s.prop, s.res ] ) );",
+		"replace": "",
+		"why": "a block that cannot centre an inline disc still writes the rest"
+	},
+	{
+		"file": "lib/fill-centred-line.mjs",
+		"find": "const { sides } = inline.length ? centreSides(",
+		"replace": "const { sides } = false ? centreSides(",
+		"why": "an inline disc the draft centres in its parent loses its automatic margins"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "|| ( lineHit?.rec && lineHit?.target && centred.get( boxKey( lineHit ) )?.answered );",
+		"replace": ";",
+		"why": "a sibling layout row with another reason stays open after its box is centred"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "const starts = /^no-setting\\b/.test( row.reason ?? '' ) ||",
+		"replace": "const starts = true ||",
+		"why": "a row with another reason starts the rule on its own"
 	}
 ]

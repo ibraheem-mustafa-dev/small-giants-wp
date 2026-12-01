@@ -11,12 +11,15 @@ import { dimensionWrites } from '../lib/fill-dimensions.mjs';
 import { centredLineBox } from '../lib/fill-centred-line.mjs';
 
 const W = [ 375, 768, 1440 ];
-const ATTR = { 'text-align': 'textAlign', 'line-height': 'lineHeight', width: 'customWidth' };
+const ATTR = { 'text-align': 'textAlign', 'line-height': 'lineHeight', width: 'customWidth', 'margin-left': 'marginLeft', 'margin-right': 'marginRight' };
 let calls = [];
 const resolver = ( { prop, draft, block, node } ) => {
 	calls.push( { prop, draft: { ...draft } } );
 	if ( 'sgs/noalign' === block && 'text-align' === prop ) {
 		return { status: 'gap', gap: 'no-setting', detail: 'no text-align setting' };
+	}
+	if ( 'sgs/nomargin' === block && /^margin-/.test( prop ) ) {
+		return { status: 'gap', gap: 'no-setting', detail: 'no margin setting' };
 	}
 	if ( 'width' === prop && node.attributes.customWidth?.desktop === draft[ 1440 ] ) {
 		return { status: 'equal' };
@@ -24,11 +27,15 @@ const resolver = ( { prop, draft, block, node } ) => {
 	return { status: 'written', writes: [ { attr: ATTR[ prop ], value: { desktop: draft[ 1440 ] }, merge: 'deep' } ], included: draft };
 };
 const DISC = { display: 'flex', 'justify-content': 'center', 'align-items': 'center', 'padding-top': '0px', 'padding-bottom': '0px', 'border-top-width': '2px', 'border-bottom-width': '2px', 'font-size': '24px', 'line-height': '34px' };
-function world( { block = 'sgs/text', styles = DISC, lines = 1, box = { w: 52, h: 52 }, declared = {}, attributes = {} } = {} ) {
-	const flat = [ { name: block, attributes: { ...attributes }, ref: 'n' } ];
-	const nodes = [ { index: 0, name: block, parent: null, node: flat[ 0 ], children: [], targets: [ { id: '0:', index: 0, slot: '', finder: 'x' } ] } ];
-	const widths = Object.fromEntries( W.map( ( w ) => [ w, { '0:': { rect: { x: 10, y: 10, ...box }, tag: 'div', styles: { ...styles }, ...( null === lines ? {} : { textLines: lines } ) } } ] ) );
-	return { flat, nodes, reads: { widths, declared: Object.fromEntries( W.map( ( w ) => [ w, { '0:': declared } ] ) ) }, refOf: ( n ) => n.ref };
+// The draft disc declares its size: `width:52px;height:52px` (Gifts.dc.html's step number). `parent`: a measured parent box
+// around the disc (its rect at every width).
+const FIXED = { width: '52px', height: '52px' };
+function world( { block = 'sgs/text', styles = DISC, lines = 1, box = { w: 52, h: 52 }, declared = {}, attributes = {}, parent = null } = {} ) {
+	const flat = [ { name: block, attributes: { ...attributes }, ref: 'n' }, ...( parent ? [ { name: 'sgs/container', attributes: {}, ref: 'p' } ] : [] ) ];
+	const disc = { index: 0, name: block, parent: parent ? 1 : null, node: flat[ 0 ], children: [], targets: [ { id: '0:', index: 0, slot: '', finder: 'x' } ] };
+	const nodes = [ disc, ...( parent ? [ { index: 1, name: 'sgs/container', parent: null, node: flat[ 1 ], children: [ 0 ], targets: [ { id: '1:', index: 1, slot: '', finder: 'p' } ] } ] : [] ) ];
+	const widths = Object.fromEntries( W.map( ( w ) => [ w, { '0:': { rect: { x: 10, y: 10, ...box }, tag: 'div', styles: { ...styles }, ...( null === lines ? {} : { textLines: lines } ) }, ...( parent ? { '1:': { rect: parent, tag: 'div', styles: {} } } : {} ) } ] ) );
+	return { flat, nodes, reads: { widths, declared: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { ...FIXED, ...declared } } ] ) ) }, refOf: ( n ) => n.ref };
 }
 const row = ( property, value, block = 'sgs/text' ) => ( { node: 'n', block, slot: '', property, value, reason: `no-setting: ${ block } has no setting for ${ property }` } );
 const ROWS = ( block ) => [ row( 'display', 'flex', block ), row( 'justify-content', 'center', block ), row( 'align-items', 'center', block ) ];
@@ -99,4 +106,55 @@ test( 'negative control: a block that cannot hold one of the settings writes non
 	assert.equal( hovered.unmapped.length, 3, 'a state row is not this rule\'s' );
 	const inner = world();
 	assert.equal( run( inner, ROWS().map( ( x ) => ( { ...x, slot: '.inner' } ) ) ).unmapped.length, 3, 'nor a part\'s row' );
+} );
+
+test( 'MUST FAIL: a box whose size the draft leaves fluid (a full-width banner centring one line) is not pinned to its rendered pixels', () => {
+	for ( const declared of [ { width: '100%', height: '', 'min-height': '200px' }, { width: 'auto' }, { width: '', height: '' }, { width: '52px', height: '50vh' }, { width: 'calc(100% - 2rem)' } ] ) {
+		const w = world( { box: { w: 1200, h: 200 }, declared } );
+		const r = run( w, ROWS() );
+		assert.equal( r.unmapped.length, 3, JSON.stringify( declared ) );
+		assert.ok( r.unmapped.every( ( u ) => /centred-line: the draft sizes the box /.test( u.reason ) ), JSON.stringify( r.unmapped.map( ( u ) => u.reason ) ) );
+		assert.deepEqual( w.flat[ 0 ].attributes, {}, JSON.stringify( declared ) );
+	}
+	const rem = world( { declared: { width: '3.25rem', height: '', 'min-height': '3.25rem' } } );
+	assert.deepEqual( run( rem, ROWS() ).unmapped, [], 'a fixed size in rem, the height from min-height, is the rule\'s' );
+} );
+
+test( 'MUST FAIL: an inline-flex disc the draft centres in its parent keeps the automatic side margins that centre it', () => {
+	const rows = [ row( 'display', 'inline-flex' ), row( 'justify-content', 'center' ), row( 'align-items', 'center' ) ];
+	const parent = { x: -164, y: 0, w: 400, h: 60 };
+	const w = world( { styles: { ...DISC, display: 'inline-flex' }, parent } );
+	assert.deepEqual( run( w, rows ).unmapped, [] );
+	assert.deepEqual( w.flat[ 0 ].attributes.marginLeft, { desktop: 'auto' } );
+	assert.deepEqual( w.flat[ 0 ].attributes.marginRight, { desktop: 'auto' } );
+	const none = world( { block: 'sgs/nomargin', styles: { ...DISC, display: 'inline-flex' }, parent } );
+	const r = run( none, rows.map( ( x ) => ( { ...x, block: 'sgs/nomargin' } ) ) );
+	assert.equal( r.unmapped.length, 3, 'a block that cannot centre the disc writes none of the settings' );
+	assert.deepEqual( none.flat[ 0 ].attributes, {} );
+	const left = world( { styles: { ...DISC, display: 'inline-flex' }, parent: { x: 10, y: 0, w: 400, h: 60 } } );
+	run( left, rows );
+	assert.equal( left.flat[ 0 ].attributes.marginLeft, undefined, 'a disc at its parent\'s left edge takes no margins' );
+	const block = world( { parent } );
+	run( block, ROWS() );
+	assert.equal( block.flat[ 0 ].attributes.marginLeft, undefined, 'a block-level flex box is not centred by margins here' );
+} );
+
+test( 'MUST FAIL: a grid that centres only its tracks, with a fill track on that axis, does not centre the line', () => {
+	const tracks = { ...DISC, display: 'grid', 'justify-content': 'center', 'align-content': 'center', 'align-items': 'normal' };
+	for ( const declared of [ { 'grid-template-columns': '1fr' }, { 'grid-template-rows': 'minmax(0, 1fr)' }, { 'grid-template-columns': '100%' } ] ) {
+		const w = world( { styles: tracks, declared } );
+		assert.equal( run( w, ROWS() ).unmapped.length, 3, JSON.stringify( declared ) );
+		assert.deepEqual( w.flat[ 0 ].attributes, {} );
+	}
+	assert.deepEqual( run( world( { styles: tracks } ), ROWS() ).unmapped, [], 'with no explicit tracks the content alignment centres the line' );
+	assert.deepEqual( run( world( { styles: tracks, declared: { 'grid-template-columns': 'auto' } } ), ROWS() ).unmapped, [], 'an auto track does not stretch under centre' );
+} );
+
+test( 'MUST FAIL: once the box is centred, a sibling layout row with another reason is answered too', () => {
+	const w = world();
+	const rows = [ row( 'display', 'flex' ), row( 'justify-content', 'center' ), { ...row( 'align-items', 'center' ), reason: 'not-plain: align-items center on sgs/text' } ];
+	const r = run( w, rows );
+	assert.deepEqual( r.unmapped, [], JSON.stringify( r.unmapped.map( ( u ) => u.reason ) ) );
+	const alone = run( world(), [ rows[ 2 ] ] );
+	assert.equal( alone.unmapped.length, 1, 'a row with another reason does not start the rule on its own' );
 } );
