@@ -27,9 +27,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', dirname( __DIR__, 2 ) . '/' );
 }
 
-// The loader requires every motion include, and support-registration.php calls add_filter() when it loads.
+// The loader requires every motion include: support-registration.php calls add_filter() when it loads, and each class
+// that registers itself on load (Sgs_Motion_Assets::register() and the others) calls add_action().
 if ( ! function_exists( 'add_filter' ) ) {
 	function add_filter(): bool {
+		return true;
+	}
+}
+if ( ! function_exists( 'add_action' ) ) {
+	function add_action(): bool {
 		return true;
 	}
 }

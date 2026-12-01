@@ -13,6 +13,8 @@ declare( strict_types=1 );
 
 use PHPUnit\Framework\TestCase;
 
+require_once dirname( __DIR__, 2 ) . '/includes/class-sgs-breakpoints.php';
+
 final class DecorativeImageLayerTest extends TestCase {
 
 	private const CONTENT = '<p class=sgs-test-copy>Baked to order</p>';

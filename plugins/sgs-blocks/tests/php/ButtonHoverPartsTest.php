@@ -15,6 +15,7 @@ use SGS\Blocks\Motion\Sgs_Motion_Emitter;
 
 require_once __DIR__ . '/BlockHarnessRenderTrait.php';
 require_once dirname( __DIR__, 2 ) . '/includes/class-sgs-button-hover-parts.php';
+require_once dirname( __DIR__, 2 ) . '/includes/motion/class-sgs-motion-emitter.php';
 
 final class ButtonHoverPartsTest extends TestCase {
 

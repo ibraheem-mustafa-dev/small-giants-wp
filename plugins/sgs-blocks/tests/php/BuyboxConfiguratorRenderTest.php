@@ -17,6 +17,7 @@ declare( strict_types=1 );
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/BuyboxSnapshotTest.php';
+require_once dirname( __DIR__, 2 ) . '/includes/helpers-colour-wcag.php';
 
 final class BuyboxConfiguratorRenderTest extends TestCase {
 

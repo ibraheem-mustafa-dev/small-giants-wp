@@ -14,6 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/BlockHarnessRenderTrait.php';
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-link-underline.php';
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
 
 final class ButtonLinkUnderlineTest extends TestCase {
 

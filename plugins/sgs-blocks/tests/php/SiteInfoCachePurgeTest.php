@@ -44,6 +44,7 @@ if ( ! function_exists( 'do_action' ) ) {
 }
 
 require_once __DIR__ . '/../../includes/class-sgs-site-info-cache-purge.php';
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
 
 /**
  * Class SiteInfoCachePurgeTest
