@@ -106,10 +106,10 @@ test( 'MUST FAIL: assertUnprotected refuses a protected site, quoting its reason
 	assert.doesNotThrow( () => assertUnprotected( 'unlisted-site', committed() ), 'a site with no target carries no protection' );
 } );
 
-test( 'the committed targets protect the hand-built presentation site and the live shop, never a mirror, and a protected site is still read', () => {
+test( 'the committed targets protect the hand-built presentation site, the client-approved Indus site and the live shop, never a mirror, and a protected site is still read', () => {
 	const t = readTargets( { local: false } );
 	const protectedSites = Object.entries( t ).filter( ( [ , v ] ) => v.protected ).map( ( [ k ] ) => k ).sort();
-	assert.deepEqual( protectedSites, [ 'eye-care-test', 'mamas-test' ] );
+	assert.deepEqual( protectedSites, [ 'eye-care-test', 'indus-test', 'mamas-test' ] );
 	assert.ok( protectedSites.every( ( k ) => 'string' === typeof t[ k ].protected ) );
 	assert.equal( paintSite( 'local-mamas' ), 'mamas-test', 'a cache lookup keyed by the protected test site still works' );
 	assert.ok( Object.entries( t ).filter( ( [ k ] ) => k.startsWith( 'local-' ) ).every( ( [ , v ] ) => ! v.protected ), 'a mirror is never protected' );
