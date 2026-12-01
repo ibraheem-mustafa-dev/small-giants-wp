@@ -19,6 +19,7 @@ import { holdsValue, mapTiers, pinEdges } from './resolve-enum.mjs';
 import { inForceAt } from './fill-device-mode.mjs';
 import { variantHeld } from './setting-variant.mjs';
 import { coversSlot } from './resolve-layer.mjs';
+import { deepMerge } from './deep-merge.mjs';
 export { valueBlind };
 import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -614,18 +615,33 @@ export const borderGradientOnly = ( row ) => {
 };
 
 // A setting a content writer decided from the draft (`input.owned`, lib/fill-prop.mjs::OWNED: the media writer's Ratio, Height and
-// Min height, an icon's source) is never changed by a styling answer, on the main path as on the discovered one (resolveDiscovered):
-// an answer that would leave an owned setting holding anything but its decided value is a no-setting gap for the draft's value
-// (it goes where no setting holds it), never a write over the decision.
+// Min height, an icon's source, a skeleton rule's `decided` values) is never changed by a styling answer, on the main path as on the
+// discovered one (resolveDiscovered): an answer that would leave an owned setting holding anything but its decided value is a
+// no-setting gap with the code `owned` for the draft's value (it goes where no setting holds it), never a write over the decision.
 export function resolve( input, ctx ) {
 	const r = resolveUnowned( input, ctx );
-	const owned = input.owned;
-	if ( ! owned || ! r?.writes?.length ) {
-		return r;
+	const clash = input.owned && r?.writes?.length ? ownedClash( input.owned, r.writes ) : null;
+	return clash ? { gap: 'no-setting', code: 'owned', detail: `${ clash.attr } holds ${ JSON.stringify( input.owned[ clash.attr ] ) }, which a content writer decided from the draft; the draft's ${ input.prop } is not written over it` } : r;
+}
+
+// Two setting values are the same when they hold the same tiers, sides and values: key order aside, and a scalar compared as
+// text, the form a discovered answer carries its value in (resolveDiscovered writes 'true' for true).
+const sameSetting = ( a, b ) => {
+	const obj = ( v ) => v && 'object' === typeof v;
+	if ( ! obj( a ) || ! obj( b ) ) {
+		return ! obj( a ) && ! obj( b ) && String( a ) === String( b );
 	}
-	const after = ( w ) => ( 'deep' === w.merge && w.value && 'object' === typeof w.value && owned[ w.attr ] && 'object' === typeof owned[ w.attr ] ? { ...owned[ w.attr ], ...w.value } : w.value );
-	const clash = r.writes.find( ( w ) => Object.hasOwn( owned, w.attr ) && JSON.stringify( after( w ) ) !== JSON.stringify( owned[ w.attr ] ) );
-	return clash ? { gap: 'no-setting', detail: `${ clash.attr } holds ${ JSON.stringify( owned[ clash.attr ] ) }, which a content writer decided from the draft; the draft's ${ input.prop } is not written over it` } : r;
+	if ( Array.isArray( a ) !== Array.isArray( b ) || Object.keys( a ).length !== Object.keys( b ).length ) {
+		return false;
+	}
+	return Object.keys( a ).every( ( k ) => Object.hasOwn( b, k ) && sameSetting( a[ k ], b[ k ] ) );
+};
+
+// The first write that leaves an owned setting holding anything but its decided value, judged by what lib/tree.mjs::setAttr
+// would leave (a 'deep' write merges at every level), or null.
+export function ownedClash( owned, writes ) {
+	const after = ( w ) => ( 'deep' === w.merge && w.value && 'object' === typeof w.value && ! Array.isArray( w.value ) ? deepMerge( owned[ w.attr ], w.value ) : w.value );
+	return writes.find( ( w ) => Object.hasOwn( owned, w.attr ) && ! sameSetting( after( w ), owned[ w.attr ] ) ) ?? null;
 }
 
 function resolveUnowned( input, ctx ) {

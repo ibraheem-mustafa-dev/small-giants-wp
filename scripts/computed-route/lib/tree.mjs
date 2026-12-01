@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { assertSiteContact } from './site-contact.mjs';
+import { deepMerge } from './deep-merge.mjs';
 
 export const REF_PREFIX = 'cr-ref-';
 
@@ -88,13 +89,6 @@ export function nodeByRef( tree, ref ) {
 }
 
 const isObj = ( v ) => v && typeof v === 'object' && ! Array.isArray( v );
-function deepMerge( base, patch ) {
-	const out = isObj( base ) ? { ...base } : {};
-	for ( const [ k, v ] of Object.entries( patch ) ) {
-		out[ k ] = isObj( v ) && isObj( out[ k ] ) ? deepMerge( out[ k ], v ) : v;
-	}
-	return out;
-}
 
 // Applies one resolver write to a node: 'deep' merges into what is there (other tiers and sides are kept), 'replace'
 // sets the value. Returns { before, after } for the report.

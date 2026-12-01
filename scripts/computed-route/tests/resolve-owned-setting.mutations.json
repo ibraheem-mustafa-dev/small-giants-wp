@@ -1,5 +1,9 @@
 [
-	{ "file": "lib/resolve.mjs", "find": "if ( ! owned || ! r?.writes?.length ) {", "replace": "if ( true ) {", "why": "the main path writes the draft's height over the Height the media writer decided" },
-	{ "file": "lib/resolve.mjs", "find": "return clash ? { gap: 'no-setting',", "replace": "return false ? { gap: 'no-setting',", "why": "a clash with an owned setting is written anyway" },
-	{ "file": "lib/resolve.mjs", "find": "const clash = r.writes.find( ( w ) => Object.hasOwn( owned, w.attr ) &&", "replace": "const clash = r.writes.find( ( w ) =>", "why": "a setting nobody owns is refused too" }
+	{ "file": "lib/resolve.mjs", "find": "const clash = input.owned && r?.writes?.length ? ownedClash( input.owned, r.writes ) : null;", "replace": "const clash = null;", "why": "the main path writes the draft's height over the Height the media writer decided" },
+	{ "file": "lib/resolve.mjs", "find": "return writes.find( ( w ) => Object.hasOwn( owned, w.attr ) && ! sameSetting(", "replace": "return writes.find( ( w ) => ! sameSetting(", "why": "a setting nobody owns is refused too" },
+	{ "file": "lib/resolve.mjs", "find": "? deepMerge( owned[ w.attr ], w.value ) : w.value );", "replace": "? { ...owned[ w.attr ], ...w.value } : w.value );", "why": "a nested deep write of a decided side reads as a clash" },
+	{ "file": "lib/resolve.mjs", "find": "return ! obj( a ) && ! obj( b ) && String( a ) === String( b );", "replace": "return a === b;", "why": "a discovered answer's text value reads as a clash with the decided true or 3" },
+	{ "file": "lib/resolve.mjs", "find": "return Object.keys( a ).every( ( k ) => Object.hasOwn( b, k ) && sameSetting( a[ k ], b[ k ] ) );", "replace": "return JSON.stringify( a ) === JSON.stringify( b );", "why": "the same tiers in another key order read as a clash" },
+	{ "file": "lib/resolve.mjs", "find": "if ( Array.isArray( a ) !== Array.isArray( b ) || Object.keys( a ).length !== Object.keys( b ).length ) {", "replace": "if ( false ) {", "why": "a write adding a tier the decision did not hold passes as no clash" },
+	{ "file": "lib/resolve.mjs", "find": "return clash ? { gap: 'no-setting', code: 'owned',", "replace": "return clash ? { gap: 'no-setting',", "why": "a refused answer reads as a missing setting in the report" }
 ]
