@@ -1,8 +1,48 @@
 {
  "block": "sgs/gift-order",
- "scriptHash": "02192177daea8f61",
- "measured": "2026-11-26, on the local scratch site local-mediatest-verdicts running the plugin build of ea46d5b3b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "28496247e341b2dd",
+ "measured": "2026-12-01, on the local scratch site local-mediatest-setrec running the plugin build of b811a13d3, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
+  {
+   "setting": "fieldBackground",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "background-color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgb(255, 255, 255)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgb(255, 255, 255)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgb(255, 255, 255)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldBackground-hex-v0"
+   ]
+  },
   {
    "setting": "fieldBorderColour",
    "part": "sgs-gift-order__input",
@@ -44,6 +84,142 @@
    ]
   },
   {
+   "setting": "fieldBorderRadius",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-radius": "0px"
+     },
+     "changed": {
+      "border-radius": "11px 13px 17px 19px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-radius": "0px"
+     },
+     "changed": {
+      "border-radius": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-radius": "0px"
+     },
+     "changed": {
+      "border-radius": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderRadius-corners-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderStyle",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "none"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "none"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "none"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderStyle-enum-none-v0",
+    "fieldBorderStyle-enum-solid-v0",
+    "fieldBorderStyle-enum-dashed-v0",
+    "fieldBorderStyle-enum-dotted-v0",
+    "fieldBorderStyle-enum-double-v0",
+    "fieldBorderStyle-enum-groove-v0",
+    "fieldBorderStyle-enum-ridge-v0",
+    "fieldBorderStyle-enum-inset-v0",
+    "fieldBorderStyle-enum-outset-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderStyle",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderStyle-enum-none-v0",
+    "fieldBorderStyle-enum-solid-v0",
+    "fieldBorderStyle-enum-dashed-v0",
+    "fieldBorderStyle-enum-dotted-v0",
+    "fieldBorderStyle-enum-double-v0",
+    "fieldBorderStyle-enum-groove-v0",
+    "fieldBorderStyle-enum-ridge-v0",
+    "fieldBorderStyle-enum-inset-v0",
+    "fieldBorderStyle-enum-outset-v0"
+   ]
+  },
+  {
    "setting": "fieldBorderWidth",
    "part": "sgs-gift-order__input",
    "props": [
@@ -76,6 +252,46 @@
      },
      "changed": {
       "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderWidth-box-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderWidth",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-width": "2px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-width": "2px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "2px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
      }
     }
    },

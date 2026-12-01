@@ -1,7 +1,7 @@
 {
  "block": "sgs/wishlist-panel",
- "scriptHash": "21ea1eac0d9e60af",
- "measured": "2026-11-26, on the local scratch site local-mediatest-verdicts running the plugin build of ea46d5b3b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "74c54016baef36ff",
+ "measured": "2026-12-01, on the local scratch site local-mediatest-setrec running the plugin build of b811a13d3, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "barBackgroundColour",

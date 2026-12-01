@@ -1,7 +1,7 @@
 {
  "block": "sgs/google-reviews",
- "scriptHash": "ba58b00910d3eb48",
- "measured": "2026-11-26, on the local scratch site local-mediatest-verdicts running the plugin build of ea46d5b3b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "02afd26dd4955e2e",
+ "measured": "2026-12-01, on the local scratch site local-mediatest-setrec running the plugin build of b811a13d3, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "accentColour",
@@ -4367,47 +4367,6 @@
    },
    "tested": [
     "arrowColourTextHoverGradient-gradient-v0"
-   ]
-  },
-  {
-   "setting": "theme",
-   "part": "sgs-google-reviews__dot::before",
-   "props": [
-    "background-color"
-   ],
-   "state": "hover",
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
-   "values": {
-    "1440": {
-     "plain": {
-      "background-color": "rgb(95, 99, 104)"
-     },
-     "changed": {
-      "background-color": "rgb(154, 160, 166)"
-     }
-    },
-    "768": {
-     "plain": {
-      "background-color": "rgb(95, 99, 104)"
-     },
-     "changed": {
-      "background-color": "rgb(154, 160, 166)"
-     }
-    },
-    "375": {
-     "plain": {
-      "background-color": "rgb(95, 99, 104)"
-     },
-     "changed": {
-      "background-color": "rgb(154, 160, 166)"
-     }
-    }
-   },
-   "tested": [
-    "theme-enum-dark-v0",
-    "theme-enum-transparent-v0"
    ]
   },
   {

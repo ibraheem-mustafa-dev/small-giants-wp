@@ -25,7 +25,6 @@
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -54,7 +53,6 @@
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -83,7 +81,6 @@
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "topLeft": "11px",
@@ -122,7 +119,6 @@
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "dashed",
     "dotted",
@@ -143,8 +139,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "none"
    ]
@@ -193,8 +188,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     {
      "top": "11px",
@@ -214,7 +208,6 @@
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "top": "11px",
@@ -252,8 +245,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "0 0 0 3px #13579b"
    ]
@@ -348,7 +340,6 @@
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -529,7 +520,6 @@
    ],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": {
@@ -565,7 +555,6 @@
    ],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": {
@@ -599,7 +588,6 @@
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": {
@@ -829,7 +817,6 @@
    ],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "137px",
@@ -850,7 +837,6 @@
    ],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "137px",
@@ -869,7 +855,6 @@
    "tiers": [],
    "selector": ".sgs-gift-order .sgs-gift-order__input",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "137px",
