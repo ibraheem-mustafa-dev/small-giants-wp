@@ -6,6 +6,8 @@
 //   freeBytes( dir )            free bytes on the drive holding `dir`
 //   wslAnswers( distro )        whether the WSL distribution runs a trivial command within the probe's time
 //   handoffWarnings( folder )   the handoff check's warnings for a handoff folder (shown by the preflight; never a failure)
+//   recordStaleness()           { records, verdicts }: how many setting records predate a change to their inputs, and the blocks whose browser verdicts do
+//                               (setting-record/changed.py::plan: stamps and hashes, no render)
 //   credentials( site ), restCheck( creds )   the site's REST login from its secrets file, and a read of /users/me with it (a read: a protected site is refused
 //                               by the guard in the plan, and SGS_NO_SITE stops this one)
 //   sourceCheckout()            the checkout that holds the gitignored intake files: SGS_INTAKE_SOURCE, else the main checkout this worktree belongs to
@@ -174,6 +176,15 @@ export function realPorts( { repo, client, site, target, logDir, env = process.e
 			} catch {
 				return [];
 			}
+		},
+		recordStaleness: () => {
+			const code = [
+				'import json, sys', 'from pathlib import Path', "sys.path.insert(0, 'scripts/setting-record')", 'import changed as C',
+				"p = C.plan(Path('.').resolve(), Path('scripts/data/setting-records'), Path('scripts/setting-record/fixtures.json'))",
+				"print(json.dumps({'records': len(p['full']), 'verdicts': [b for b, _ in p['staleVerdicts']]}))",
+			].join( '\n' );
+			const out = execFileSync( 'python', [ '-c', code ], { cwd: plugin, encoding: 'utf8', timeout: 120000 } );
+			return JSON.parse( out.trim().split( '\n' ).pop() );
 		},
 		credentials: ( s ) => siteCredentials( repo, s ),
 		restCheck: async ( creds ) => {

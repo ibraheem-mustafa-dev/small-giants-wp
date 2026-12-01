@@ -5,11 +5,12 @@
 //   - handoff: sites/<client>/handoff/MANIFEST.json exists.
 //   - handoff-warnings: the handoff check's warnings (`probes.handoffWarnings( folder )`), one `warn` line; never a failure.
 //   - divergences: sites/<client>/build/qa/divergences.json, when there is one, names only the rules lib/ledger.mjs::RULES holds.
+//   - setting-record: the records the run reads against the blocks' code (`probes.recordStaleness()`), one `warn` line when out of date; never a failure.
 //   - disk: the drive the checkout sits on, and any named in SGS_FREE_SPACE_PATHS, holds at least MIN_FREE_GB free (a scratch copy, a plugin build
 //     and a calibration each grow the WSL disk and the worktree).
 //   - wsl: a WSL site's distribution answers a trivial command within the probe's time.
 //   - password: the site's secrets file names a user and an application password and the site's REST API accepts them.
-// `probes` are the injected readers (`freeBytes( dir )`, `wslAnswers( distro )`, `credentials( site )`, `restCheck( creds )`); `deep: false` (the
+// `probes` are the injected readers (`recordStaleness()`, `freeBytes( dir )`, `wslAnswers( distro )`, `credentials( site )`, `restCheck( creds )`); `deep: false` (the
 // plan) makes no machine or site probe. Each check resolves { id, ok, detail, next?, skipped? }; runPreflight resolves the list and stops at the first
 // failure of the guard.
 import fs from 'fs';
@@ -65,6 +66,21 @@ export async function runPreflight( { client, site, repo, targets, probes, deep 
 	if ( ! deep ) {
 		[ 'disk', 'wsl', 'password' ].forEach( ( id ) => add( skipped( id, 'not checked in --plan' ) ) );
 		return out;
+	}
+	// Whether the setting records the run reads match the blocks' code (stamps and browser verdict hashes only: nothing renders).
+	if ( probes.recordStaleness ) {
+		try {
+			const { records, verdicts } = probes.recordStaleness();
+			const parts = [
+				records && `${ records } setting records were written before their inputs last changed`,
+				verdicts.length && `${ verdicts.length } blocks' browser verdicts (${ verdicts.join( ', ' ) }) were measured on code that has since changed`,
+			].filter( Boolean );
+			add( parts.length
+				? { id: 'setting-record', ok: true, warn: true, detail: `${ parts.join( '; ' ) }. The run reads them as they stand; refresh with: python plugins/sgs-blocks/scripts/setting-record/check.py --changed --restamp (browser verdicts: setting-record/browser/README.md)` }
+				: pass( 'setting-record', 'the setting records match the code of the blocks' ) );
+		} catch ( e ) {
+			add( { id: 'setting-record', ok: true, warn: true, detail: `whether the setting records are current could not be read: ${ String( e.message ).replace( /\s+/g, ' ' ).slice( 0, 300 ) }` } );
+		}
 	}
 	const dirs = [ repo, ...String( env.SGS_FREE_SPACE_PATHS ?? '' ).split( path.delimiter ).filter( Boolean ) ];
 	const free = dirs.map( ( d ) => ( { d, bytes: probes.freeBytes( d ) } ) );

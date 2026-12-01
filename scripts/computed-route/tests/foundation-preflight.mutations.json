@@ -70,5 +70,11 @@
 		"find": ")?.[ 1 ] ?? null;",
 		"replace": ")?.[ 0 ] ?? null;",
 		"why": "the distribution name is the whole match"
+	},
+	{
+		"file": "lib/foundation-preflight.mjs",
+		"find": "add( parts.length\n",
+		"replace": "add( false\n",
+		"why": "records out of date pass as current"
 	}
 ]

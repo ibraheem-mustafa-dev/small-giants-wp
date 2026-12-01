@@ -145,3 +145,21 @@ test( 'MUST FAIL: the handoff check\'s warnings are shown by the preflight as on
 	assert.equal( byId( await check( dir, probes( { handoffWarnings: () => [] } ) ) )[ 'handoff-warnings' ], undefined, 'negative control: none, no line' );
 	assert.equal( byId( await check( repo( { manifest: false } ), probes( { handoffWarnings: () => [ 'x' ] } ) ) )[ 'handoff-warnings' ], undefined, 'no handoff folder, no warnings read' );
 } );
+
+test( 'MUST FAIL: setting records out of date are one warn line naming the refresh, never a failure; current records pass; a plan reads none', async () => {
+	const dir = repo();
+	const stale = byId( await check( dir, probes( { recordStaleness: () => ( { records: 103, verdicts: [ 'sgs/cart', 'sgs/form' ] } ) } ) ) )[ 'setting-record' ];
+	assert.equal( stale.ok, true, 'a stale record never stops the run' );
+	assert.equal( stale.warn, true );
+	assert.match( stale.detail, /103 setting records.*2 blocks' browser verdicts \(sgs\/cart, sgs\/form\)/ );
+	assert.match( stale.detail, /check\.py --changed --restamp/ );
+	const current = byId( await check( dir, probes( { recordStaleness: () => ( { records: 0, verdicts: [] } ) } ) ) )[ 'setting-record' ];
+	assert.equal( current.warn, undefined, 'negative control: nothing out of date warns of nothing' );
+	assert.equal( current.ok, true );
+	const unread = byId( await check( dir, probes( { recordStaleness: () => { throw new Error( 'python is not on the path' ); } } ) ) )[ 'setting-record' ];
+	assert.equal( unread.ok, true );
+	assert.match( unread.detail, /could not be read: python is not on the path/ );
+	let asked = 0;
+	await check( dir, probes( { recordStaleness: () => ( ++asked, { records: 0, verdicts: [] } ) } ), { deep: false } );
+	assert.equal( asked, 0 );
+} );
