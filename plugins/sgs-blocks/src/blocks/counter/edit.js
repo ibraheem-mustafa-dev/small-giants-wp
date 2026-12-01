@@ -227,6 +227,9 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 
+			</InspectorControls>
+
+			<InspectorControls group="styles">
 				<ResponsiveBoxControls
 					attributes={ attributes }
 					setAttributes={ setAttributes }
