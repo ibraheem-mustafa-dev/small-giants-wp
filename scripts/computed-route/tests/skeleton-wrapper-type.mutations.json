@@ -1,6 +1,50 @@
 [
-	{"file":"lib/skeleton-part-pairing.mjs", "find":" && ! ( typed( g ) && wrapsWords( e ) ) ) ];", "replace":" ) ];", "why":"a wrapper round several elements' words is paired to a part whose settings carry typography"},
-	{"file":"lib/skeleton-part-pairing.mjs", "find":"&& wordsOf( d ) ).length > 1;", "replace":"&& wordsOf( d ) ).length > 0;", "why":"a wrapper round one element's words is kept off the part those words are"},
-	{"file":"lib/skeleton-part-pairing.mjs", "find":"const wrapsWords = ( e ) => 'box' === kindOf.get( e ) && ! wordsOf( e ) &&", "replace":"const wrapsWords = ( e ) => false &&", "why":"no wrapper is judged by the words it holds"},
-	{"file":"lib/skeleton-part-pairing.mjs", "find":".filter( ( st ) => TYPE_PROPS.has( st?.property ) )", "replace":".filter( ( st ) => 'padding' === st?.property )", "why":"a part is judged typographic by a property that is not type"}
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": " && ! ( typed( g ) && wrapsWords( e ) ) ) ];",
+		"replace": " ) ];",
+		"why": "a wrapper round words in two types is paired to a part whose settings carry typography"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "const tops = held.filter( ( d ) => ! held.some( ( o ) => o !== d && isAbove( o, d ) ) );",
+		"replace": "const tops = held;",
+		"why": "a link inside a paragraph counts as a second element's words"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "&& new Set( tops.map( ( d ) => typeAt( d, w ) ) ).size > 1 );",
+		"replace": ");",
+		"why": "two paragraphs in one type keep the wrapper off the description part"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "if ( 'box' !== kindOf.get( e ) || wordsOf( e ) ) {",
+		"replace": "if ( true ) {",
+		"why": "no wrapper is judged by the words it holds"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "&& paintedProps( st ).some( ( p ) => TYPE_PROPS.has( p ) ) )",
+		"replace": "&& TYPE_PROPS.has( st?.property ) )",
+		"why": "a setting listing its properties is not read as type"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "filter( ( st ) => ( ! st?.state || 'current' === st.state ) &&",
+		"replace": "filter( ( st ) =>",
+		"why": "a hover colour marks a part as typographic"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "filter( ( st ) => ( ! st?.state || 'current' === st.state ) &&",
+		"replace": "filter( ( st ) => ! st?.state &&",
+		"why": "a current-state type setting is not read as resting"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "&& paintedProps( st ).some( ( p ) => TYPE_PROPS.has( p ) ) )",
+		"replace": "&& paintedProps( st ).some( ( p ) => 'padding-top' === p ) )",
+		"why": "a part is judged typographic by a property that is not type"
+	}
 ]
