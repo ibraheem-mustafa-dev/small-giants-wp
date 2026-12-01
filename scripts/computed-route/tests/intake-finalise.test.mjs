@@ -146,6 +146,16 @@ test( 'MUST FAIL: a candidate carries its evidence lines, a candidate recorded b
 	assert.match( req.context, /null/ );
 } );
 
+test( 'MUST FAIL: a row with no candidates recorded asks with candidates null, and a null candidate in a row\'s list is left out rather than stopping the request', () => {
+	const intake = fixture();
+	delete intake.skeletons.header.rows[ 1 ].candidates;
+	intake.skeletons.footer.rows[ 1 ].candidates = [ null, { block: 'sgs/heading', score: 0.5, share: 1, evidence: [] } ];
+	const req = intakeFinaliseRequest( intake );
+	assert.equal( req.surfaces.header.rows.find( ( r ) => 'Site/5#0' === r.key ).candidates, null, 'no candidates recorded reads null, never an empty list the finaliser reads as "none fits"' );
+	assert.deepEqual( req.surfaces.header.rows.find( ( r ) => 'Site/9#0' === r.key ).candidates, [], 'a row whose candidates were none keeps its empty list' );
+	assert.deepEqual( req.surfaces.footer.rows.find( ( r ) => 'Site/18' === r.key ).candidates.map( ( c ) => c.block ), [ 'sgs/heading' ] );
+} );
+
 test( 'MUST FAIL: an invalid pick is refused, naming it, and nothing is written', () => {
 	write( fixture() );
 	assert.equal( run( '--finalise', CLIENT ).code, 0 );

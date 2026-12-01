@@ -103,7 +103,9 @@ copy_tree() {
     rm -rf "$stage"
     echo "copy_tree: tar.exe packing failed for $src; falling back to rsync over the file bridge" >&2
   fi
-  rsync -a --delete "${rs[@]}" "$src/" "$dest/"
+  # -L copies what a link points at, as tar.exe -h does above and as the sync digest reads it
+  # (scripts/computed-route/lib/foundation-ports.mjs::partHash), so either path leaves the same files.
+  rsync -aL --delete "${rs[@]}" "$src/" "$dest/"
 }
 
 sync_site() {

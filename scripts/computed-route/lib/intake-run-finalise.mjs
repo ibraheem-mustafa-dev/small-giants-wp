@@ -49,8 +49,11 @@ export function intakeFinaliseRequest( intake, { promptFile = FINALISER_PROMPT }
 			return {
 				...x, rowId: r.rowId, draftId: r.draftId, action: r.action ?? null, copies: r.copies ?? 1, keys: r.keys, otherWords: r.otherWords, alsoIn: r.alsoIn, neighbours: near,
 				// A candidate recorded before intake kept evidence lines (lib/intake-skeletons.mjs::rowsWith) reads null, so the finaliser
-				// tells "not kept" from "none found" ([]).
-				candidates: ( x.candidates || [] ).map( ( c ) => ( 'evidence' in c ? c : { ...c, evidence: null } ) ),
+				// tells "not kept" from "none found" ([]). A row with no candidate list recorded reads null too (an empty list says none
+				// fitted), and an entry that is no candidate object is left out.
+				candidates: Array.isArray( x.candidates )
+					? x.candidates.filter( ( c ) => c && 'object' === typeof c ).map( ( c ) => ( 'evidence' in c ? c : { ...c, evidence: null } ) )
+					: null,
 				// The writer's inventory context kept on the row (lib/intake-skeletons.mjs::contextOf); null where the record predates it.
 				parent: r.parent ?? null, siblings: r.siblings ?? null, siblingCount: r.siblingCount ?? null, boxes: r.boxes ?? null,
 			};
@@ -61,7 +64,7 @@ export function intakeFinaliseRequest( intake, { promptFile = FINALISER_PROMPT }
 	return {
 		generated: new Date().toISOString(), client: intake.client, prompt: promptFile, picksFile: 'finalise-picks.json',
 		picksShape: '{ "<surface>": [ <one answerShape entry per row of that surface> ] }',
-		context: 'Built from intake.json rows: the element is the row (tag, words, snippet); each candidate carries the evidence lines that scored it ([] when none did, null when the row was recorded before intake kept them: rerun intake to get them). parent, siblings (the nearest 12 in document order; siblingCount is the full number) and boxes (375, 768, 1440; x and y are page coordinates) come from the skeleton inventory, null where it held none. neighbours are the rows before and after it in the surface.',
+		context: 'Built from intake.json rows: the element is the row (tag, words, snippet); each candidate carries the evidence lines that scored it ([] when none did, null when the row was recorded before intake kept them: rerun intake to get them); candidates is null when the row recorded no candidate list. parent, siblings (the nearest 12 in document order; siblingCount is the full number) and boxes (375, 768, 1440; x and y are page coordinates) come from the skeleton inventory, null where it held none. neighbours are the rows before and after it in the surface.',
 		counts: { surfaces: Object.keys( surfaces ).length, rows }, surfaces,
 	};
 }
