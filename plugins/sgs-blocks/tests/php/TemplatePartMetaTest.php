@@ -75,6 +75,11 @@ if ( ! class_exists( 'WP_Block_Patterns_Registry' ) ) {
 			self::$patterns[ $slug ] = $content;
 		}
 
+		/** @param array<string,mixed> $args */
+		public function register( string $slug, array $args ): void {
+			self::$patterns[ $slug ] = $args['content'] ?? '';
+		}
+
 		public function is_registered( string $slug ): bool {
 			return isset( self::$patterns[ $slug ] );
 		}
@@ -166,9 +171,8 @@ if ( class_exists( 'PHPUnit\Framework\TestCase' ) ) {
 			$variation_slug = 'indus-foods';
 
 			// Register the pattern in the stub registry.
-			// Use register() — the shared stub from HeaderRulesTest.php (loaded first
-			// alphabetically) exposes register() but not seed(). Both stubs delegate
-			// to Sgs_Test_Pattern_Registry::$patterns, so register() is equivalent.
+			// Use register(): both this file's stub and HeaderRulesTest.php's (which a whole-suite run
+			// loads first) expose it, and only this file's has seed().
 			WP_Block_Patterns_Registry::get_instance()->register( $pattern_slug, array( 'content' => '<!-- wp:paragraph --><p>stub</p><!-- /wp:paragraph -->' ) );
 
 			// Write the meta.

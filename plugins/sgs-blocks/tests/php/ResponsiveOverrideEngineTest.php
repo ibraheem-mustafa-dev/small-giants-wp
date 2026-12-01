@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/class-sgs-breakpoints.php';
 require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/helpers-responsive.php';
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
 
 final class ResponsiveOverrideEngineTest extends TestCase {
 

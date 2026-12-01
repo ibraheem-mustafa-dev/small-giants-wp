@@ -76,6 +76,7 @@ require_once __DIR__ . '/../../includes/class-sgs-header-rules-redos-guard.php';
 require_once __DIR__ . '/../../includes/class-sgs-header-rules.php';
 
 require_once __DIR__ . '/../../includes/class-sgs-header-behaviours.php';
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
 
 use SGS\Blocks\Sgs_Header_Behaviours;
 

@@ -21,6 +21,8 @@
 
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
+
 /**
  * Class PricingTableTest
  */

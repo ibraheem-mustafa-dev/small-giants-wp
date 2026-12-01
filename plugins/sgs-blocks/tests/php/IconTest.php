@@ -7,6 +7,8 @@
 
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
+
 class IconTest extends TestCase {
 
 	private string $block_dir;

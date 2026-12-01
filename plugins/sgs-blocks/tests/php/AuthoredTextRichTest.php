@@ -18,6 +18,7 @@ declare( strict_types=1 );
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/BlockHarnessRenderTrait.php';
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
 
 final class AuthoredTextRichTest extends TestCase {
 

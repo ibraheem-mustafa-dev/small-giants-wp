@@ -47,7 +47,7 @@ last_updated: 2026-12-01
 
 ## Known failing tests
 
-- **PHP:** none: 5,506 pass on `main` (14 skipped; full run 2026-11-30). The suite is in no gate tier yet: you chose to make every test file stand alone and split it into six full-tier gates (plan Task 33, branch `fix/php-shards`, unmerged); until then about 40 tests pass only after another file loaded their stubs, so run it whole.
+- **PHP:** none: 5,506 pass on `main` (14 skipped). The suite runs in the full gate tier as six parts (`php-suite-1` to `-6`, `scripts/run-php-suite-shard.py`, merged 2026-12-01, plan Task 33), so a red PHP test blocks a gated deploy, and every test file passes alone.
 - **Jest:** about 11 suites fail on `main`, among them `configurator-schema-compat` and `cursor-field-reveal-open`.
 - **Python:** `plugins/sgs-blocks/scripts/db-consistency/tests/test_f6_consistency.py::TestCheck5VariantReseed` (4 tests whose fixtures predate the `slot_value` column).
 - **Route:** the font-wait test (`MUST FAIL (b): the font wait reads a late font loaded`) depends on timing and is the one failure left in `main`'s non-browser suite (2026-11-26). `scripts/computed-route/tests/lint.test.mjs` fails 2 tests in a worktree without `plugins/sgs-blocks/node_modules` (the walker loads Playwright from there); a fresh worktree needs `npm ci` in `plugins/sgs-blocks` (`dev-setup.md`).

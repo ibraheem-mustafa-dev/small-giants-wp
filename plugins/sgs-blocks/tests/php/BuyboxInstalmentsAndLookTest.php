@@ -19,6 +19,7 @@ declare( strict_types=1 );
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/BuyboxSnapshotTest.php';
+require_once dirname( __DIR__, 2 ) . '/includes/helpers-cart-panel.php';
 
 final class BuyboxInstalmentsAndLookTest extends TestCase {
 

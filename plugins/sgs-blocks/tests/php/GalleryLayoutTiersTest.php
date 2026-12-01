@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 require_once __DIR__ . '/BlockHarnessRenderTrait.php';
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-scrollbar.php';
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-gallery-grid-css.php';
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
 
 final class GalleryLayoutTiersTest extends TestCase {
 
