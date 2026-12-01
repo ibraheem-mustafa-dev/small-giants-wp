@@ -22,10 +22,15 @@ seeder is idempotent, the DB always equals the two channels' declarations):
   A. EVERY css_property override in ATTR_CLASSIFICATION_OVERRIDES is reflected in the DB
      row (slug, attr) with matching css_property + css_layer. A mismatch means the
      correction did NOT survive the reseed (or a bare UPDATE was used) — fail.
-  B. NO DB row carries a non-NULL css_property that is NOT declared in EITHER channel
-     (the derived layer OR the override layer) — proves no rogue seeding outside the two
-     legitimate channels, and that undeclared attrs stay NULL (parity-neutral by
-     construction: they never enter the column-first path).
+  A2-A4. The rows of the DB-driven channels hold the values their channel declares: an fx:*
+     row its FX_ATTR_CSS_PROPERTY marker (A2), an editor-extension row its roster's
+     css_property (A3), and a native-setting row (source='native') the css_property and
+     css_element dbschema/native-setting-rows.json declares, an override entry winning (A4).
+  B. NO DB row carries a non-NULL css_property that no reseed-durable channel declares
+     (the derived layer, the fx:* namespace, the editor-extension roster, the native-setting
+     rows or the override layer) — proves no rogue seeding outside the legitimate channels,
+     and that undeclared attrs stay NULL (parity-neutral by construction: they never enter
+     the column-first path).
   C. NO (block, css_property, css_layer, css_element, css_state, css_tier) resolves to
      >=2 attrs — the runtime AmbiguousLayerAttrError guard, caught at gate time before it
      can fire mid-clone. Widened 2026-07-21 to include the new element/state/tier
@@ -285,8 +290,33 @@ def run(conn: sqlite3.Connection) -> list[Violation]:
                 key=css_property_reseed_key(slug, attr, "ext-mismatch"),
             ))
 
-    # B. no rogue non-NULL css_property outside ANY reseed-durable channel (derived
-    # layer, fx:* namespace, extension roster, or override layer — 2026-08-01 layered architecture).
+    # A4. native-setting rows (source='native') VALUE-correctness: the stored css_property and css_element must equal
+    # what dbschema/native-setting-rows.json declares for the row (NULL when it declares none), with any
+    # ATTR_CLASSIFICATION_OVERRIDES entry winning, as the seeder merges them. Check B only proves the row is listed.
+    native_fields = _collect_native_setting_overrides(conn.cursor())
+    for slug, attr, db_prop, db_element in conn.execute(
+        "SELECT block_slug, attr_name, css_property, css_element FROM block_attributes WHERE source = 'native'"
+    ).fetchall():
+        if (slug, attr) not in native_fields:
+            continue
+        override = ATTR_CLASSIFICATION_OVERRIDES.get((slug, attr))
+        declared = {**native_fields[(slug, attr)], **(override if isinstance(override, dict) else {})}
+        exp_prop, exp_element = declared.get("css_property"), declared.get("css_element")
+        if (db_prop, db_element) != (exp_prop, exp_element):
+            violations.append(Violation(
+                check="css_property_reseed",
+                block=slug,
+                detail=(
+                    f"{slug}.{attr}: native-setting css_property/css_element did NOT survive reseed — "
+                    f"DB has ({db_prop!r}, {db_element!r}), dbschema/native-setting-rows.json declares "
+                    f"({exp_prop!r}, {exp_element!r})."
+                ),
+                fix="Run sgs-update-v2.py --stage 1 (never a bare UPDATE) — layer 2.7 re-applies the native-setting-rows.json values.",
+                key=css_property_reseed_key(slug, attr, "native-mismatch"),
+            ))
+
+    # B. no rogue non-NULL css_property outside ANY reseed-durable channel (derived layer, fx:* namespace, extension
+    # roster, native-setting rows, or override layer — 2026-08-01 layered architecture).
     legitimate = _legitimate_sources(conn)
     db_declared = conn.execute(
         "SELECT block_slug, attr_name, css_property, css_layer FROM block_attributes "
@@ -298,13 +328,16 @@ def run(conn: sqlite3.Connection) -> list[Violation]:
                 check="css_property_reseed",
                 block=slug,
                 detail=(
-                    f"{slug}.{attr}: has css_property={db_prop!r} in the DB but is NOT declared in "
-                    f"either the derived classifier layer (css-property-classifications.json) or "
-                    f"ATTR_CLASSIFICATION_OVERRIDES — a rogue seed (would vanish on the next reseed)."
+                    f"{slug}.{attr}: has css_property={db_prop!r} in the DB but is NOT declared by any "
+                    f"reseed-durable channel: the derived classifier layer (css-property-classifications.json), "
+                    f"the fx:* namespace (FX_ATTR_CSS_PROPERTY), the editor-extension roster (extension-roster.json), "
+                    f"the native-setting rows (dbschema/native-setting-rows.json) or ATTR_CLASSIFICATION_OVERRIDES "
+                    f"— a rogue seed (would vanish on the next reseed)."
                 ),
                 fix=(
                     f"Either re-run extract-signatures.py so the classifier declares "
-                    f"{slug}.{attr}, add it to ATTR_CLASSIFICATION_OVERRIDES, or remove "
+                    f"{slug}.{attr}, list it in dbschema/native-setting-rows.json if it is another plugin's "
+                    f"setting (a source='native' row), add it to ATTR_CLASSIFICATION_OVERRIDES, or remove "
                     f"the stray css_property."
                 ),
                 key=css_property_reseed_key(slug, attr, "rogue"),
