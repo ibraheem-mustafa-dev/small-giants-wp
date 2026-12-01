@@ -1,8 +1,14 @@
 [
-	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "pickLists( node ).filter( ( l ) => ! isFilter( l ) ).length >= 2", "replace": "pickLists( node ).length >= 2", "why": "filter lists count as pick lists of a flow" },
+	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "const lists = pickLists( node ).filter( ( l ) => ! isFilter( l ) );", "replace": "const lists = pickLists( node );", "why": "filter lists count as pick lists of a flow" },
 	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "return !! key && narrowsRenderedList( narrowedListsOfDraft( d, key ),", "replace": "return false && narrowsRenderedList( narrowedListsOfDraft( d, key ),", "why": "no pick list is ever a filter" },
 	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "return !! key && narrowsRenderedList( narrowedListsOfDraft( d, key ),", "replace": "return !! key && ! narrowsRenderedList( narrowedListsOfDraft( d, key ),", "why": "a list that narrows nothing is the filter and a real filter is a flow" },
 	{ "file": "lib/skeleton-narrowing.mjs", "find": "return narrowed.some( ( name ) => shown.has( `{{${ name }}}` ) );", "replace": "return narrowed.length > 0;", "why": "a narrowed list nothing renders still makes a filter" },
 	{ "file": "lib/skeleton-narrowing.mjs", "find": "return narrowed.some( ( name ) => shown.has( `{{${ name }}}` ) );", "replace": "return false;", "why": "a filter is never recognised" },
-	{ "file": "lib/skeleton-narrowing.mjs", "find": "[ ...filteredBy( d, d.values.get( k ) ) ].some( ( s ) => written.has( s ) ) );\n}\n\nconst logics", "replace": "[ ...filteredBy( d, d.values.get( k ) ) ].length > 0 );\n}\n\nconst logics", "why": "any list filtered by any state narrows, not only by a key the chips write" }
+	{ "file": "lib/skeleton-narrowing.mjs", "find": "[ ...filteredBy( d, d.values.get( k ) ) ].some( ( s ) => written.has( s ) ) );\n}\n\nconst logics", "replace": "[ ...filteredBy( d, d.values.get( k ) ) ].length > 0 );\n}\n\nconst logics", "why": "any list filtered by any state narrows, not only by a key the chips write" },
+	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "return !! lists && steppedLists( d, node, lists );", "replace": "return !! lists;", "why": "the stepping check is dropped: pick lists shown all at once are a flow again" },
+	{ "file": "lib/intake-pagemap-steps.mjs", "find": "if ( moves( lists.map( ( l ) => [ gateOf( l ) && gateTest( d, gateOf( l ) ) ].filter( Boolean ) ) ) ) {", "replace": "if ( false ) {", "why": "lists behind per-step sc-if gates are not read as steps" },
+	{ "file": "lib/intake-pagemap-steps.mjs", "find": "if ( moves( handlers ) ) {", "replace": "if ( false ) {", "why": "a pick that moves a shared step state is not read as steps" },
+	{ "file": "lib/intake-pagemap-steps.mjs", "find": "p.list !== i && p.value !== value", "replace": "p.list !== i", "why": "two lists writing the same value (added: false) count as moving a step" },
+	{ "file": "lib/intake-pagemap-steps.mjs", "find": "callees.some( ( f ) => passesFirst( d, f ) )", "replace": "false", "why": "a write through a local patch helper (setL) is not read" },
+	{ "file": "lib/intake-pagemap-steps.mjs", "find": "[ 'StringLiteral', 'NumericLiteral', 'BooleanLiteral' ]", "replace": "[ 'StringLiteral', 'BooleanLiteral' ]", "why": "a gate testing a numeric step (step === 0) is not read" }
 ]

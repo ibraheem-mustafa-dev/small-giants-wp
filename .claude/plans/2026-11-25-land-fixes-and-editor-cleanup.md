@@ -228,7 +228,7 @@ Why: the whole-site run on Mama's draft (see "Where it stands") came out clean, 
 - Card tilt and frame are lost.
 - Shop filter chip order differs from the draft, and the Subscribe chip is missing.
 - Gifts page step-number circles lose their yellow fill.
-- Home "Build your Zookie" section is broken.
+- Home "Build your Zookie" section is broken. Done on `fix/zookie` (Bean chose option 1 on 2026-12-01): the section showed every choice at once, and the route had made it a choice flow, whose layouts ask one question at a time. Intake now makes a choice flow only of pick lists asked in steps (Spec 48 FR-48-30, `lib/intake-pagemap-steps.mjs::steppedLists`); this section is a pick builder kept on the home page, built there from native blocks (frame, columns, chip rows, size tiles, price box, button), with a `custom-build` gap row and a missing-features row Bean marks, because the interactive builder stays a custom build. Mama's page map and intake record are regenerated; the clone needs `propose,fill,build,apply,walk` for home, and the old `sgs_choice_flow` post stays on the scratch copy unlinked.
 - Trust strip shows no icons.
 - Shop "Find a gift" banner is too tall.
 - Hover underline thickness and offset are not written.

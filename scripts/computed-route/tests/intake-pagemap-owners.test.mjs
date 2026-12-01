@@ -32,7 +32,7 @@ test( 'MUST FAIL (b): one site-owned form row; the sign-in and account forms are
 	assert.equal( state.rows.filter( ( r ) => 'my-account' === r.slug ).length, 1, 'the sign-in and account routes are one my-account row' );
 } );
 
-test( 'MUST FAIL (c): an overlay of pick lists is a choice flow, not a modal; a plain overlay stays a modal', () => {
+test( 'MUST FAIL (c): an overlay of pick lists shown in steps is a choice flow, not a modal; a plain overlay stays a modal', () => {
 	assert.deepEqual( slugsOf( state, 'sgs_choice_flow' ), [ 'choice-flow-add-lenses' ] );
 	assert.deepEqual( slugsOf( state, 'sgs_modal' ), [ 'modal-size-guide' ] );
 } );
@@ -77,8 +77,9 @@ test( 'MUST FAIL: forms on a page merged into my-account are its forms; the chec
 		[ 'Account.dc.html:my-account', 'Basket.dc.html:cart', 'Checkout.dc.html:checkout', 'Confirmation.dc.html:order-confirmation', 'Contact.dc.html:contact', 'Home.dc.html:home', 'Shop.dc.html:shop' ] );
 } );
 
-test( 'MUST FAIL: a page section of pick lists is a choice flow', () => {
+test( 'MUST FAIL: a page section of pick lists shown in steps is a choice flow', () => {
 	assert.deepEqual( files.rows.filter( ( r ) => 'sgs_choice_flow' === r.postType ).map( ( r ) => r.title ), [ 'Build your box' ] );
+	assert.deepEqual( files.rows.flatMap( ( r ) => ( r.parts || [] ).filter( ( p ) => 'builder' === p.kind ) ), [], 'pick lists inside a form (Contact) are neither a flow nor a pick builder' );
 } );
 
 test( 'MUST FAIL: a hint pairs with the code surface where it sits, and a hint the code does not show is its page\'s note', () => {

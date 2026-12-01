@@ -18,8 +18,8 @@ class Component extends DCLogic {
   renderVals() {
     const S = this.state;
     return {
-      slices: [ 'Whole', 'Sliced' ].map( ( label, i ) => ( { label, on: S.slice === i, pick: () => this.setState( { slice: i } ) } ) ),
-      seeds: [ 'Plain', 'Seeded' ].map( ( label, i ) => ( { label, on: S.seed === i, pick: () => this.setState( { seed: i } ) } ) ),
+      slices: [ 'Whole', 'Sliced' ].map( ( label, i ) => ( { label, on: S.slice === i, pick: () => this.setState( { slice: i, step: 1 } ) } ) ),
+      seeds: [ 'Plain', 'Seeded' ].map( ( label, i ) => ( { label, on: S.seed === i, pick: () => this.setState( { seed: i, step: 2 } ) } ) ),
       tabs: [ 'Details', 'Delivery' ].map( ( label, i ) => ( { label, on: S.tab === i, pick: () => this.setState( { tab: i } ) } ) ),
       faqs: [ 'Allergens', 'Storage' ].map( ( label, i ) => ( { label, open: S.faq === i, toggle: () => this.setState( { faq: S.faq === i ? null : i } ) } ) ),
     };

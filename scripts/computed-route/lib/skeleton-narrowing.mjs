@@ -177,6 +177,15 @@ export function narrowedListsOfDraft( draft, listKey ) {
 	return narrowedKeys( logics.get( draft ), listKey );
 }
 
+// The values renderVals returns, by key (Map key → value node), for a draft loaded by lib/intake-ast.mjs::loadDraft; an
+// empty Map when its renderVals returns no object literal. Read once per draft object.
+export function renderValsOf( draft ) {
+	if ( ! logics.has( draft ) ) {
+		logics.set( draft, build( draft ) );
+	}
+	return logics.get( draft )?.values ?? new Map();
+}
+
 // The standing filter rule, decided in this one place (the skeleton stage and the page map's choice-flow detection both ask
 // it): a group of choice chips is a filter when the lists it narrows (`narrowed`, what `narrowedLists` or
 // `narrowedListsOfDraft` answers) include a list the same component renders, that is, one an `sc-for` of the component

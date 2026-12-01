@@ -104,7 +104,9 @@ const LAYOUT_KIND = new Set( [ 'header', 'footer', 'drawer' ] );
 // cart block's panel, one showing order lines and leading to checkout, is a part of the cart row; any other is a part of
 // the page holding it, else of the site chrome); a form or modal inside a WooCommerce page (shop, product, cart,
 // checkout, its order confirmation, my account) is WooCommerce's or its shop block's, while a choice flow there stays its own sgs_choice_flow
-// row; a surfaces.json record with no surface in
+// row; a pick builder (every choice shown at once, lib/intake-pagemap-surfaces.mjs::pickBuilderLists) is a part of its
+// page, WooCommerce's pages included (no WooCommerce piece draws a builder of the draft's own), built there from its
+// layout, and one on no page (a shared component) is the site chrome's; a surfaces.json record with no surface in
 // the draft code is a part of its page (the code shows nothing to build). Returns { rows: the surfaces that become
 // rows, parts: [ { row, part } ] } with `row` the owning row (null for the site chrome).
 export function ownedSurfaces( surfaces, rows, routeSlug ) {
@@ -119,6 +121,8 @@ export function ownedSurfaces( surfaces, rows, routeSlug ) {
 		const part = ( owner, row = page ) => parts.push( { row, part: { kind: s.kind, label: s.label, owner, draftId: s.draftId } } );
 		if ( hintOnly ) {
 			part( 'draft-notes' );
+		} else if ( 'builder' === s.kind ) {
+			part( 'page' );
 		} else if ( LAYOUT_KIND.has( s.kind ) && page ) {
 			part( WOO_ROW( page ) ? 'woocommerce' : 'page' );
 		} else if ( cartPanel( s, checkout ) ) {

@@ -15,7 +15,8 @@ import { ref, resolveRefs, propRefs, elementsOf, evalDeep, oneString, loopEnvs }
 import { codeSurfaces, KIND_POST_TYPE, kebab, stem } from './intake-pagemap-surfaces.mjs';
 import { splitPoint } from './intake-pagemap-split.mjs';
 import { crossCheck } from './intake-pagemap-hints.mjs';
-import { wooSlugs, shopTitle, orderConfirmations, wooPages, ownedSurfaces } from './intake-pagemap-owners.mjs';
+import { builderLine } from './intake-pagemap-steps.mjs';
+import { wooSlugs, shopTitle, orderConfirmations, wooPages, ownedSurfaces, isWooRow } from './intake-pagemap-owners.mjs';
 import { commerceFacts, commerceKinds, declaredKind } from './intake-pagemap-commerce.mjs';
 import { frontRoute, routerFallbacks, surfaceTemplates, genericTemplates } from './intake-pagemap-templates.mjs';
 import { flowOpeners } from './intake-pagemap-flow-openers.mjs';
@@ -303,6 +304,8 @@ export function proposePageMap( { folder, routing = null, census = null, surface
 			postType: KIND_POST_TYPE[ s.kind ], collection: 'static', flags: [], id: null, ...( s.hint ? { draftId: `surfaces.json ${ s.hint }` } : {} ) } );
 	}
 	// A part with no owning row belongs to the site chrome, held by the header row; with no header row it is a gap row.
+	// A pick builder is built on its page from its layout; the interactive builder itself is a custom build no SGS block
+	// holds, so it is a gap row wherever it sits (and a missing-features row, lib/intake-missing.mjs::builderMissing).
 	owned.parts.forEach( ( { row, part } ) => {
 		const to = row || rows.find( ( r ) => 'sgs_header' === r.postType );
 		if ( to ) {
@@ -310,6 +313,7 @@ export function proposePageMap( { folder, routing = null, census = null, surface
 		} else {
 			gaps.push( gap( 'page-map', part.draftId, `the ${ part.kind } "${ part.label }" belongs to the site chrome, and the map has no header row to hold it` ) );
 		}
+		'builder' === part.kind && gaps.push( gap( 'custom-build', part.draftId, builderLine( part, to && { ...to, woo: isWooRow( to ) } ) ) );
 	} );
 	// A product page whose control opens a choice flow names it (`opensFlow`), for the product's flow link (Spec 43 FR-43-25).
 	gaps.push( ...flowOpeners( { exp, rows, hint, pageOfTag: code.pageOfTag } ) );

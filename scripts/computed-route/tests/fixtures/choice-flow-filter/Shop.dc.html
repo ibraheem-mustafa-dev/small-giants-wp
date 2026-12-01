@@ -17,21 +17,38 @@
   <div><sc-for list="{{ toppings }}" as="o"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}">{{ o.name }}</button></sc-for></div>
   <p>{{ summary }}</p>
 </section>
+<section aria-label="Find your blend">
+  <h2>Find your blend</h2>
+  <sc-if value="{{ atStrength }}"><div><sc-for list="{{ strengths }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div></sc-if>
+  <sc-if value="{{ atRoast }}"><div><sc-for list="{{ roasts }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div></sc-if>
+  <button onClick="{{ next }}">Next</button>
+</section>
+<section aria-label="Pick a plan">
+  <h2>Pick a plan</h2>
+  <div><sc-for list="{{ sizes }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+  <div><sc-for list="{{ terms }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+</section>
 </main>
 <footer><nav><a href="#">Home</a></nav></footer>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { occ: 'born', budget: 'any', base: 'a', top: 'x' };
+  state = { occ: 'born', budget: 'any', base: 'a', top: 'x', step: 0, plan: { step: 0 } };
   renderVals() {
     const S = this.state;
+    const setP = patch => this.setState(s => ({ plan: Object.assign({}, s.plan, patch) }));
     const results = [ { name: 'Box', occ: 'born', from: 10 } ].filter(p => p.occ === S.occ && (S.budget === 'any' || p.from < 20));
     return {
       occasions: [ { id: 'born', name: 'New baby' } ].map(o => ({ ...o, on: S.occ === o.id, pick: () => this.setState({ occ: o.id }) })),
       budgets: [ { id: 'any', name: 'Any' } ].map(o => ({ ...o, on: S.budget === o.id, pick: () => this.setState({ budget: o.id }) })),
       results,
-      bases: [ { id: 'a', name: 'Cookies' } ].map(o => ({ ...o, on: S.base === o.id, pick: () => this.setState({ base: o.id }) })),
-      toppings: [ { id: 'x', name: 'Chips' } ].map(o => ({ ...o, on: S.top === o.id, pick: () => this.setState({ top: o.id }) })),
+      bases: [ { id: 'a', name: 'Cookies' } ].map(o => ({ ...o, on: S.base === o.id, pick: () => this.setState({ base: o.id, added: false }) })),
+      toppings: [ { id: 'x', name: 'Chips' } ].map(o => ({ ...o, on: S.top === o.id, pick: () => this.setState({ top: o.id, added: false }) })),
+      atStrength: S.step === 0, atRoast: S.step === 1, next: () => this.setState({ step: 1 }),
+      strengths: [ { id: 'mild', name: 'Mild' } ].map(o => ({ ...o, pick: () => this.setState({ strength: o.id }) })),
+      roasts: [ { id: 'dark', name: 'Dark' } ].map(o => ({ ...o, pick: () => this.setState({ roast: o.id }) })),
+      sizes: [ { id: 's', name: 'Small' } ].map(o => ({ ...o, pick: () => setP({ size: o.id, step: 1 }) })),
+      terms: [ { id: 'm', name: 'Monthly' } ].map(o => ({ ...o, pick: () => setP({ term: o.id, step: 2 }) })),
       summary: 'Your box: ' + S.base + ' with ' + S.top
     };
   }

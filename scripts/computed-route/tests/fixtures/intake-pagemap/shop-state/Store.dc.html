@@ -84,9 +84,9 @@ class Component extends DCLogic {
       saveDetails: (e) => e.preventDefault(),
       shapes: [ { label: 'Round', pick: () => this.setState({ shape: 'round' }) }, { label: 'Square', pick: () => this.setState({ shape: 'square' }) } ],
       sorts: [ { label: 'Price', pick: () => this.setState({ sort: 'price' }) } ],
-      uses: [ { label: 'Distance', pick: () => this.setState({ use: 'distance' }) } ],
+      uses: [ { label: 'Distance', pick: () => this.setState({ use: 'distance', step: 1 }) } ],
       bag: [ { name: 'Frame', price: money(120) } ],
-      finishes: [ { label: 'Clear', pick: () => this.setState({ finish: 'clear' }) } ],
+      finishes: [ { label: 'Clear', pick: () => this.setState({ finish: 'clear', step: 2 }) } ],
     };
   }
 }

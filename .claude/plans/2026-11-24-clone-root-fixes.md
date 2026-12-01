@@ -14,7 +14,7 @@ Bean clones two new sites (SGS, and MIC, which has a shop) from Claude Design dr
 
 ## Settled by Bean (do not reopen; check every brief against this list)
 
-- Mama's "Build your Zookie" configurator is a custom build job, not a cloning target (2026-11-21, 2026-11-23); the buy box's configurator layout is not written by the route.
+- Mama's "Build your Zookie" configurator is a custom build job, not a cloning target (2026-11-21, 2026-11-23); the buy box's configurator layout is not written by the route; the route keeps such a section (every choice shown at once, no steps) on its page as a pick builder, built from native blocks with a `custom-build` gap row and a missing-features row, never a choice flow (Bean, 2026-12-01; Spec 48 FR-48-30).
 - Hover colour and shadow timing are set through the motion settings (the hover state's `paintDuration`, `paintEasing`, `shadowDuration`, `shadowEasing`); no new transition settings. The route's only job is to write them, including for a hover that changes colour or shadow without moving.
 - Draft-first matching (Spec 48 R-47-4, FR-48-8): read the draft's values per width and state, match each to a setting through the tables, Custom CSS for anything no setting holds (RF1).
 - "Featured", current, open, detached and pill are conditions of one kind; no stored per-placement condition schema.

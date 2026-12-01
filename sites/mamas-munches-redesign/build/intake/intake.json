@@ -60710,7 +60710,15 @@
    "postType": "page",
    "collection": "static",
    "flags": [],
-   "id": null
+   "id": null,
+   "parts": [
+    {
+     "kind": "builder",
+     "label": "Build your Zookie",
+     "owner": "page",
+     "draftId": "Home.dc.html:76:1 <section>"
+    }
+   ]
   },
   {
    "route": "Product.dc.html",
@@ -60801,18 +60809,6 @@
    "flags": [],
    "id": null,
    "draftId": "surfaces.json S-34"
-  },
-  {
-   "slug": "choice-flow-build-your-zookie",
-   "title": "Build your Zookie",
-   "parent": null,
-   "template": null,
-   "menus": [],
-   "postType": "sgs_choice_flow",
-   "collection": "static",
-   "flags": [],
-   "id": null,
-   "draftId": "surfaces.json S-08"
   },
   {
    "slug": "footer",
@@ -72094,6 +72090,15 @@
    "line": "<div>: no SGS block fits it",
    "mainFlow": null,
    "why": "no block fits this element: decide it with skeleton.mjs decide"
+  },
+  {
+   "rowId": "missing:builder:Home.dc.html:76:1 <section>",
+   "draftId": "Home.dc.html:76:1 <section>",
+   "construct": "pick builder",
+   "from": "page map",
+   "line": "pick builder \"Build your Zookie\" (Home.dc.html:76:1 <section>) shows every choice at once, with no steps: its layout is built on its page from native blocks, and the interactive builder itself is a custom build no SGS block holds.",
+   "mainFlow": null,
+   "why": "the page map gives the pick builder to the home row; its pick lists all render together with no steps, so it is no choice flow (Spec 48 FR-48-30)"
   },
   {
    "rowId": "missing:handler@Home:132/template:onPointerMove",
@@ -153375,6 +153380,12 @@
    "stage": "page map"
   },
   {
+   "construct": "custom-build",
+   "draftId": "Home.dc.html:76:1 <section>",
+   "error": "pick builder \"Build your Zookie\" (Home.dc.html:76:1 <section>) shows every choice at once, with no steps: its layout is built on its page from native blocks, and the interactive builder itself is a custom build no SGS block holds.",
+   "stage": "page map"
+  },
+  {
    "construct": "handler",
    "draftId": "Home:74",
    "error": "the census could not decide reach (handler onClick at Home:74: wires no function the trace can map (o.pick, 4 functions named pick)); not tested as a draft defect",
@@ -154779,14 +154790,6 @@
    "carriedFrom": "2026-10-19T01:02:50.451Z"
   },
   {
-   "rowId": "page:sgs_choice_flow:choice-flow-build-your-zookie",
-   "rowType": "page-map",
-   "contentHash": "8e3a04381591147d5a200a0589c988c83be5f0465fc3716e1978c819adb1fe5f",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T22:25:10.523Z"
-  },
-  {
    "rowId": "page:sgs_footer:footer",
    "rowType": "page-map",
    "contentHash": "83fa19d71b1f4da821ccb3d04ecfe7cd265278962a5c5cc2fbfc38b49605927a",
@@ -155278,6 +155281,14 @@
    "rowId": "missing:Confirmation:33",
    "rowType": "missing-feature",
    "contentHash": "9239abd80eeb4964376322e11f16bde3128e8d1c3057896935a4bb57264382fd",
+   "mark": null,
+   "markedOn": null,
+   "carriedFrom": null
+  },
+  {
+   "rowId": "missing:builder:Home.dc.html:76:1 <section>",
+   "rowType": "missing-feature",
+   "contentHash": "c24b597483a66169c68b9818fb8a4a87a0211506eca4cf0dd020cbd29739b0c4",
    "mark": null,
    "markedOn": null,
    "carriedFrom": null

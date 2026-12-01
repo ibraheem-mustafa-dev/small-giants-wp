@@ -250,7 +250,15 @@
     "postType": "page",
     "collection": "static",
     "flags": [],
-    "id": 154
+    "id": 154,
+    "parts": [
+      {
+        "kind": "builder",
+        "label": "Build your Zookie",
+        "owner": "page",
+        "draftId": "Home.dc.html:76:1 <section>"
+      }
+    ]
   },
   {
     "route": "Product.dc.html",
@@ -341,18 +349,6 @@
     "flags": [],
     "id": 157,
     "draftId": "surfaces.json S-34"
-  },
-  {
-    "slug": "choice-flow-build-your-zookie",
-    "title": "Build your Zookie",
-    "parent": null,
-    "template": null,
-    "menus": [],
-    "postType": "sgs_choice_flow",
-    "collection": "static",
-    "flags": [],
-    "id": null,
-    "draftId": "surfaces.json S-08"
   },
   {
     "slug": "footer",
