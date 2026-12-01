@@ -25,7 +25,8 @@
  *
  * Run (`apply`, `accept-conflicts` and `json` are positional words because eval-file passes those to the file and rejects other flags).
  * The scripts folder is not in the deploy payload, so on a site still running the old plugin copy this file to the server home with
- * its `lib/cart-trigger-sweep.php` beside it (`~/sweep-cart-trigger-attrs.php`, `~/lib/cart-trigger-sweep.php`) and run it from there:
+ * its `lib/cart-trigger-sweep.php` and `lib/sweep-preg.php` beside it (`~/sweep-cart-trigger-attrs.php`, `~/lib/cart-trigger-sweep.php`,
+ * `~/lib/sweep-preg.php`) and run it from there:
  *   wp eval-file ~/sweep-cart-trigger-attrs.php --user=1                       # dry run
  *   wp eval-file ~/sweep-cart-trigger-attrs.php apply --user=1                 # write
  *   wp eval-file ~/sweep-cart-trigger-attrs.php apply accept-conflicts --user=1  # write the posts with a radius conflict too
@@ -41,6 +42,7 @@ if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/lib/sweep-preg.php';
 require_once __DIR__ . '/lib/cart-trigger-sweep.php';
 
 /**

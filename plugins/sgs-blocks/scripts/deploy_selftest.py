@@ -742,9 +742,8 @@ def self_test_vendor_shell() -> list[str]:
     """Self-test case 27: the isolated worktree's vendor/ is a real folder whose composer files are its own, so a
     composer write there never reaches the shared checkout, while the packages are still read from it; and its bin/
     is its own, so `php vendor/bin/phpunit` loads the worktree's autoloader, the one tests/php/bootstrap.php loads.
-    Planted faults: vendor/ linked whole, as before 2026-11-11; bin/ linked like a package folder, as before
-    2026-12-01 (phpunit then declared the shared autoloader class and the bootstrap's second declaration was fatal, so
-    all six php-suite parts failed in the isolated worktree)."""
+    Planted faults: vendor/ linked whole; bin/ linked like a package folder (phpunit then loads the shared autoloader
+    beside the worktree's)."""
     failures: list[str] = []
 
     def problems_with(build) -> list[str]:

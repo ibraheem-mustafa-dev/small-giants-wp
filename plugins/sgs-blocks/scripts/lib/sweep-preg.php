@@ -2,11 +2,11 @@
 /**
  * What the saved-content sweeps share for matching a block delimiter's attributes: one pattern and one result check.
  *
- * `SGS_SWEEP_ATTRS_PATTERN` matches a delimiter's attribute JSON lazily up to the first `}` the caller's pattern follows with the
- * delimiter's end (`(\s+)(/?)-->`). WordPress writes `-`, `<` and `>` inside attribute JSON as JSON unicode escapes
- * (serialize_block_attributes), so a well-formed delimiter's attributes never hold `-->` and the lazy match ends at its own
- * delimiter. It is a single-character lazy repeat, so it holds on any length; a group that
- * ran a lookahead for `-->` at every character exhausted PCRE's JIT stack on a 27.5 KB delimiter and the sweep read the failure as "nothing to change".
+ * `SGS_SWEEP_ATTRS_PATTERN` matches a delimiter's attribute JSON from `{` to the `}` that the delimiter's end (`-->`, after
+ * optional space and `/`) follows. It never runs past a `-->`, so a malformed delimiter cannot swallow the next block's
+ * attributes, and it repeats once per `-` or `}` (runs of other characters possessively, in one step), so it holds on settings
+ * of any length without exhausting PCRE's JIT stack. Callers write it between their `(\s+)` groups:
+ * `'#<!--(\s+)wp:sgs/cart(\s+)(' . SGS_SWEEP_ATTRS_PATTERN . ')(\s+)(/?)-->#s'`.
  *
  * sgs_sweep_preg_result() turns a preg error (null or false) into an exception naming the error, so a sweep stops instead of
  * reporting no change.
@@ -17,7 +17,7 @@
  */
 
 if ( ! defined( 'SGS_SWEEP_ATTRS_PATTERN' ) ) {
-	define( 'SGS_SWEEP_ATTRS_PATTERN', '\{.*?\}' );
+	define( 'SGS_SWEEP_ATTRS_PATTERN', '\{(?:[^}-]++|-(?!->)|\}(?!\s*/?-->))*+\}' );
 }
 
 if ( ! function_exists( 'sgs_sweep_preg_result' ) ) {

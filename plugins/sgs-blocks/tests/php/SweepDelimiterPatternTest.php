@@ -48,5 +48,13 @@ final class SweepDelimiterPatternTest extends TestCase {
 		// A bare delimiter is not swallowed into the next one's attributes.
 		$this->assertSame( 1, preg_match_all( '#<!--(\s+)wp:sgs/(cart)(\s+)(' . SGS_SWEEP_ATTRS_PATTERN . ')(\s+)(/?)-->#s', '<!-- wp:sgs/cart /--><!-- wp:sgs/cart {"a":1} /-->', $all ) );
 		$this->assertSame( '{"a":1}', $all[4][0] );
+		// MUST FAIL on a plain lazy `.*?`: a malformed delimiter (no space before `-->`) never swallows the next block's attributes.
+		preg_match_all( '#<!--(\s+)wp:sgs/(cart)(\s+)(' . SGS_SWEEP_ATTRS_PATTERN . ')(\s+)(/?)-->#s', '<!-- wp:sgs/cart {"x":1}--><!-- wp:sgs/cart {"pillMinHeight":"40px"} /-->', $next );
+		$this->assertSame( array( '{"pillMinHeight":"40px"}' ), $next[4] );
+		// Thousands of nested objects and dashes in one delimiter match whole.
+		$items = array_fill( 0, 20000, array( 'k' => 'a-b' ) );
+		$deep  = json_encode( array( 'items' => $items ) );
+		$this->assertSame( 1, preg_match( '#<!--(\s+)wp:sgs/(cart)(\s+)(' . SGS_SWEEP_ATTRS_PATTERN . ')(\s+)(/?)-->#s', "<!-- wp:sgs/cart $deep /-->", $d ) );
+		$this->assertSame( $deep, $d[4] );
 	}
 }
