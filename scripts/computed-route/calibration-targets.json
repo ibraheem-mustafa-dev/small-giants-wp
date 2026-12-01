@@ -83,6 +83,7 @@
     }
   },
   "indus-test": {
+    "protected": "Indus Foods' client-approved site (Bean, 2026-12-01): no route step, push or calibration ever writes to it; Indus clones are built on a local copy",
     "envFile": ".claude/secrets/indus-test.env",
     "envKey": "INDUSTEST",
     "postId": 15,

@@ -56,15 +56,14 @@ TARGETS = {
         "kind": "canary",
         "editor_mirror": "local-sandybrown",
     },
-    # Dedicated Indus Foods test site — separate from sandybrown because
-    # sandybrown has a single global active-header/footer/theme-snapshot pointer,
-    # so Indus content there would un-render Mama's Munches sitewide.
+    # Indus Foods' site, approved by the client (Bean, 2026-12-01): kind "reference", so no mirror is copied over it and
+    # no clone writes to it; it takes a code deploy only when named. Indus clones are built on a local copy.
     "indus-test": {
         "host": "lavender-dinosaur-183533.hostingersite.com",
         "wp_content": "domains/lavender-dinosaur-183533.hostingersite.com/public_html/wp-content",
         "explicit_opt_in_required": True,
         "client": "indus-foods",
-        "kind": "test",
+        "kind": "reference",
         "editor_mirror": "local-indus",
     },
     # Dedicated Eye Care Birmingham test site — sgs-theme + sgs-blocks +
