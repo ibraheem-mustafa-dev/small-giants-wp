@@ -228,6 +228,16 @@ final class ButtonMigrationSweepTest extends TestCase {
 		$this->assertSame( $expect, $got, 'the values move to the kit names, the label (a different setting) stays where it was' );
 	}
 
+	public function test_a_block_whose_saved_settings_run_to_30_kb_is_still_swept(): void {
+		// MUST FAIL before the shared delimiter pattern: eye-care-test's account (post 9) stores 27.5 KB of settings, the old pattern's
+		// per-character lookahead exhausted PCRE's JIT stack, and the sweep reported "0 would change" with the old names still saved.
+		$attrs   = array( 'ordersEmptyButtonMinHeight' => array( 'desktop' => '52px' ), 'hiddenEndpoints' => array( str_repeat( 'x', 30000 ) ) );
+		$content = '<!-- wp:sgs/account ' . json_encode( $attrs ) . ' /-->';
+		$out     = self::run_cases( array( 'c' => array( 'fn' => 'content', 'blocks' => array( 'sgs/account' ), 'content' => $content, 'map' => self::account_merge_map() ) ) )['c'];
+		$this->assertSame( array( 'sgs/account' => 1 ), $out['changed'] );
+		$this->assertStringNotContainsString( 'ordersEmptyButtonMinHeight', $out['content'] );
+	}
+
 	public function test_a_device_or_side_the_kit_setting_holds_keeps_its_value_and_the_old_one_fills_the_rest(): void {
 		$both = self::merged(
 			array(

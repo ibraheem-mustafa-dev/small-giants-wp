@@ -138,4 +138,15 @@ final class SpacingSweepTest extends TestCase {
 		$this->assertStringContainsString( "in_array( 'apply', \$words, true )", $script );
 		$this->assertStringContainsString( 'Dry run by default', $script );
 	}
+
+	public function test_a_block_whose_saved_settings_run_to_30_kb_is_still_swept(): void {
+		// MUST FAIL before the shared delimiter pattern: the old pattern exhausted PCRE's JIT stack on a long delimiter and the sweep
+		// reported no change.
+		$attrs   = array( 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '10px' ) ) ), 'note' => str_repeat( 'x', 30000 ) );
+		$content = '<!-- wp:sgs/card-grid ' . json_encode( $attrs ) . ' /-->';
+		$result  = self::run_cases( array( 'c' => array( 'fn' => 'content', 'content' => $content, 'blocks' => array( 'sgs/card-grid' ) ) ) )['c'];
+		$this->assertSame( array( 'sgs/card-grid' => 1 ), $result['changed'] );
+		$this->assertStringContainsString( '"padding":{"desktop":{"top":"10px"}}', $result['content'] );
+	}
+
 }

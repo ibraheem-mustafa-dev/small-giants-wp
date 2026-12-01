@@ -29,6 +29,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/sweep-preg.php';
+
 if ( ! function_exists( 'sgs_builtin_button_sweep_map' ) ) {
 
 	/**
@@ -306,7 +308,7 @@ if ( ! function_exists( 'sgs_builtin_button_sweep_content' ) ) {
 				'attrs'   => $counted,
 			);
 		}
-		$pattern = '#<!--(\s+)wp:sgs/(' . $names . ')(\s+)(\{(?:(?!-->).)*?\})(\s+)(/?)-->#s';
+		$pattern = '#<!--(\s+)wp:sgs/(' . $names . ')(\s+)(' . SGS_SWEEP_ATTRS_PATTERN . ')(\s+)(/?)-->#s';
 		$new     = preg_replace_callback(
 			$pattern,
 			static function ( array $m ) use ( $map, $serialise, &$changed, &$counted ): string {
@@ -331,8 +333,9 @@ if ( ! function_exists( 'sgs_builtin_button_sweep_content' ) ) {
 			},
 			$content
 		);
+		$new = sgs_sweep_preg_result( $new, 'the built-in button sweep' );
 		return array(
-			'content' => is_string( $new ) ? $new : $content,
+			'content' => $new,
 			'changed' => $changed,
 			'attrs'   => $counted,
 		);

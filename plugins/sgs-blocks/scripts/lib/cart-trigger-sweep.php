@@ -484,13 +484,14 @@ if ( ! function_exists( 'sgs_cart_trigger_sweep_old_keys' ) ) {
 	 * @return array{content: string, changed: int, conflicts: string[], keys: array<string, int>}
 	 */
 	function sgs_cart_trigger_sweep_content( string $content, ?callable $serialise = null ): array {
+		require_once __DIR__ . '/sweep-preg.php';
 		$serialise = $serialise ?? 'serialize_block_attributes';
 		$changed   = 0;
 		$conflicts = array();
 		$keys      = array();
 		$old_keys  = sgs_cart_trigger_sweep_old_keys();
 		$new       = preg_replace_callback(
-			'#<!--(\s+)wp:sgs/cart(\s+)(\{(?:(?!-->).)*?\})(\s+)(/?)-->#s',
+			'#<!--(\s+)wp:sgs/cart(\s+)(' . SGS_SWEEP_ATTRS_PATTERN . ')(\s+)(/?)-->#s',
 			static function ( array $m ) use ( $serialise, $old_keys, &$changed, &$conflicts, &$keys ): string {
 				$attrs = json_decode( $m[3], true );
 				if ( ! is_array( $attrs ) ) {
@@ -513,9 +514,10 @@ if ( ! function_exists( 'sgs_cart_trigger_sweep_old_keys' ) ) {
 			},
 			$content
 		);
+		$new       = sgs_sweep_preg_result( $new, 'the cart trigger sweep' );
 		ksort( $keys );
 		return array(
-			'content'   => is_string( $new ) ? $new : $content,
+			'content'   => $new,
 			'changed'   => $changed,
 			'conflicts' => $conflicts,
 			'keys'      => $keys,

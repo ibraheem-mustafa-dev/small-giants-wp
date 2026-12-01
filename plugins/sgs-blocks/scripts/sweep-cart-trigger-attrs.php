@@ -92,7 +92,7 @@ function sgs_cart_trigger_sweep_prove( string $before, string $after ): string {
 		}
 	}
 	$strip = static function ( string $c ): string {
-		return (string) preg_replace( '#<!--(\s+)wp:([a-z0-9/-]+)(\s+)\{(?:(?!-->).)*?\}(\s+)(/?)-->#s', '<!--$1wp:$2$4$5-->', $c );
+		return (string) sgs_sweep_preg_result( preg_replace( '#<!--(\s+)wp:([a-z0-9/-]+)(\s+)' . SGS_SWEEP_ATTRS_PATTERN . '(\s+)(/?)-->#s', '<!--$1wp:$2$4$5-->', $c ), 'the proof' );
 	};
 	return $strip( $before ) === $strip( $after ) ? '' : 'content outside the block delimiters changed';
 }

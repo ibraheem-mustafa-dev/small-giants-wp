@@ -138,6 +138,15 @@ final class CartTriggerSharedSettingsTest extends TestCase {
 		$this->assertSame( array( 'tablet' => array( 'width' => '30px', 'height' => '30px' ) ), $tablet_only['triggerSize'] ?? null );
 	}
 
+	public function test_a_basket_whose_saved_settings_run_to_30_kb_is_still_swept(): void {
+		// MUST FAIL before the shared delimiter pattern: the old pattern exhausted PCRE's JIT stack on a long delimiter and the sweep
+		// reported no change.
+		$content = '<!-- wp:sgs/cart ' . json_encode( array( 'pillMinHeight' => '40px', 'note' => str_repeat( 'x', 30000 ) ) ) . ' /-->';
+		$result  = sgs_cart_trigger_sweep_content( $content, static fn( array $a ): string => json_encode( $a ) );
+		$this->assertSame( 1, $result['changed'] );
+		$this->assertStringNotContainsString( 'pillMinHeight', $result['content'] );
+	}
+
 	public function test_apply_holds_back_a_post_with_a_value_that_cannot_be_kept_unless_accepted(): void {
 		$this->assertTrue( sgs_cart_trigger_sweep_blocked( array( 'corner radius: the icon style carried "50%"' ), false ) );
 		$this->assertFalse( sgs_cart_trigger_sweep_blocked( array( 'corner radius: the icon style carried "50%"' ), true ) );
