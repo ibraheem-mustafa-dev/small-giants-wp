@@ -12,6 +12,9 @@
  *     node scripts/check-block-font-family.js --check       exit 1 naming each offending declaration
  *     node scripts/check-block-font-family.js --self-test   proves the reader flags a named family and passes the rest
  *
+ * It reads `font-family` and the `font` shorthand's family part (after the size), in every `.css` and `.scss` file under
+ * src/blocks (SCSS with its own syntax); an `@font-face` rule declares a font and puts none on text, so it is not read.
+ *
  * Run from plugins/sgs-blocks (the fast gate `check-block-font-family`). Reads src/blocks only; writes nothing.
  */
 
@@ -20,6 +23,7 @@
 const fs = require( 'fs' );
 const path = require( 'path' );
 const postcss = require( 'postcss' );
+const postcssScss = require( 'postcss-scss' );
 
 const BLOCKS = path.resolve( __dirname, '..', 'src', 'blocks' );
 const GENERIC = new Set( [ 'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'emoji', 'math', 'fangsong' ] );
@@ -37,7 +41,7 @@ function stylesheets( dir ) {
 		if ( e.isDirectory() ) {
 			return stylesheets( full );
 		}
-		return e.name.endsWith( '.css' ) ? [ full ] : [];
+		return /\.s?css$/.test( e.name ) ? [ full ] : [];
 	} );
 }
 
@@ -48,7 +52,15 @@ function stylesheets( dir ) {
  * @return {string[]} Family names that are neither generic nor a keyword.
  */
 function namedFamilies( value ) {
-	const stated = value.replace( /var\((?:[^()]|\([^()]*\))*\)/g, '' );
+	// Innermost var() first, until none is left: a fallback nested at any depth is a fallback.
+	let stated = value;
+	while ( /var\(/.test( stated ) ) {
+		const next = stated.replace( /var\([^()]*\)/g, '' );
+		if ( next === stated ) {
+			break;
+		}
+		stated = next;
+	}
 	return stated.split( ',' ).map( ( f ) => f.trim().replace( /^['"]|['"]$/g, '' ).toLowerCase() ).filter( ( f ) => f && ! GENERIC.has( f ) && ! KEYWORD.has( f ) );
 }
 
@@ -59,11 +71,21 @@ function namedFamilies( value ) {
  * @param {string} file Its path, for the report.
  * @return {string[]} One line per offending declaration.
  */
+// The family part of a `font` shorthand: what follows the size (and its `/line-height`); '' for a keyword value
+// (`inherit`, `menu`) or a value with no size.
+const SIZE = /(?:^|\s)(?:\d*\.?\d+(?:px|r?em|%|pt|vw|vh|ch|ex)|xx?-small|x?-?small|medium|x?x?-?large|larger|smaller|var\([^()]*\))(?:\s*\/\s*\S+)?\s+(.+)$/;
+const familyOfFont = ( value ) => SIZE.exec( value.trim() )?.[ 1 ] ?? '';
+
 function offenders( css, file ) {
 	const found = [];
-	postcss.parse( css ).walkDecls( 'font-family', ( decl ) => {
-		if ( namedFamilies( decl.value ).length ) {
-			found.push( `${ path.relative( BLOCKS, file ).replace( /\\/g, '/' ) }:${ decl.source.start.line } ${ decl.parent.selector } { font-family: ${ decl.value } }` );
+	const root = /\.scss$/.test( file ) ? postcssScss.parse( css ) : postcss.parse( css );
+	root.walkDecls( /^font(-family)?$/, ( decl ) => {
+		if ( 'atrule' === decl.parent?.type && 'font-face' === decl.parent.name ) {
+			return;
+		}
+		const families = 'font' === decl.prop ? familyOfFont( decl.value ) : decl.value;
+		if ( namedFamilies( families ).length ) {
+			found.push( `${ path.relative( BLOCKS, file ).replace( /\\/g, '/' ) }:${ decl.source.start.line } ${ decl.parent.selector ?? `@${ decl.parent.name }` } { ${ decl.prop }: ${ decl.value } }` );
 		}
 	} );
 	return found;
@@ -84,6 +106,10 @@ function selfTest() {
 		[ '.a { font-family: Georgia; }', 1 ],
 		[ '.a { font-family: inherit; } .b { font-family: monospace; } .c { font-family: var(--wp--preset--font-family--body, sans-serif); }', 0 ],
 		[ ".r { font-family: var(--sgs-review-font, 'Helvetica Neue', Arial, sans-serif); }", 0 ],
+		[ ".a { font: 700 12px/1.4 'Inter', sans-serif; }", 1 ],
+		[ '.a { font: inherit; } .b { font: 600 1rem var(--wp--preset--font-family--body); } .c { font: menu; }', 0 ],
+		[ "@font-face { font-family: 'sgs-icons'; src: url(x.woff2); }", 0 ],
+		[ ".r { font-family: var(--a, var(--b, var(--c, 'Helvetica Neue'))); }", 0 ],
 	];
 	const bad = cases.filter( ( [ css, n ] ) => offenders( css, path.join( BLOCKS, 'x.css' ) ).length !== n );
 	console.log( bad.length ? `[block-font-family] self-test FAIL: ${ bad.map( ( b ) => b[ 0 ] ).join( ' | ' ) }` : '[block-font-family] self-test: PASS' );

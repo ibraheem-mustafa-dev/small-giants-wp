@@ -22,6 +22,11 @@ test( 'MUST FAIL: the Shop gift promo, drawn 2,000 px and more down at every wid
 test( 'negative control: an image on the first screen at any width, or with no position read, keeps the automatic rule', () => {
 	assert.deepEqual( loadLaterWrites( { slots: SLOTS, attributes: {}, rects: at( 700, 2210, 2050 ) } ).writes, [], 'on the phone\'s first screen (812 px)' );
 	assert.deepEqual( loadLaterWrites( { slots: SLOTS, attributes: {}, rects: at( 2480, 2210, 880 ) } ).writes, [], 'its top inside the desktop\'s first 900 px' );
+	// A taller window than the draft read's, or a live header shorter than the draft's, shows a picture just below the read's
+	// screen at once: only a picture two screens down or more is surely off it.
+	assert.deepEqual( loadLaterWrites( { slots: SLOTS, attributes: {}, rects: at( 1300, 1300, 920 ) } ).writes, [], 'just below the first screen at 1440 (920 px)' );
+	assert.deepEqual( loadLaterWrites( { slots: SLOTS, attributes: {}, rects: at( 1500, 1900, 1900 ) } ).writes, [], 'under two phone screens down (1,624 px) at 375' );
+	assert.deepEqual( loadLaterWrites( { slots: SLOTS, attributes: {}, rects: at( 1700, 1850, 1850 ) } ).writes, [ { attr: 'loading', value: 'later', merge: 'replace' } ], 'two screens down at every width' );
 	assert.deepEqual( loadLaterWrites( { slots: SLOTS, attributes: {}, rects: {} } ).writes, [], 'no position read' );
 	assert.deepEqual( loadLaterWrites( { slots: SLOTS, attributes: {}, rects: { 1440: { y: 2050, h: 200 } } } ).writes, [ { attr: 'loading', value: 'later', merge: 'replace' } ], 'a width the image is not drawn at says nothing' );
 	assert.equal( FIRST_SCREEN( 375 ), 812 );

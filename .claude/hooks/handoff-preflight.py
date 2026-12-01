@@ -309,9 +309,15 @@ def check_plans_folder(claude_dir: Path | None = None, ages: dict[str, float] | 
             reach |= {Path(r).name for r in _plan_refs(h.read_text(encoding="utf-8", errors="replace")) if "/archive/" not in r}
         # A parked plan is recorded in the spec of its area, never in LEDGER (which holds current status only): any spec
         # that names it reaches it.
+        parked_hops = set()
         for spec in sorted((root / "specs").glob("*.md")) if (root / "specs").is_dir() else []:
             named = {Path(r).name for r in _plan_refs(spec.read_text(encoding="utf-8", errors="replace")) if "/archive/" not in r}
-            reach |= {n for n in named if statuses.get(n, "").lower() == "parked"}
+            parked_hops |= {n for n in named if statuses.get(n, "").lower() == "parked"}
+        reach |= parked_hops
+        # A plan such a parked plan names is reached through it, as through a plan LEDGER names.
+        for n in parked_hops:
+            if (plans / n).is_file():
+                reach |= {Path(r).name for r in _plan_refs((plans / n).read_text(encoding="utf-8", errors="replace")) if "/archive/" not in r}
         for f in plan_files:
             if f.name not in reach:
                 kind = "new plan not registered" if added and f.name in added else "orphaned"
@@ -437,6 +443,13 @@ def self_test() -> int:
                               "plans/p.md": "---\nstatus: active\n---\n", "specs/09-y.md": "plan: `plans/p.md`\n"}),
          lambda: _plans_case({"LEDGER.md": "`plans/a.md`\n", "plans/a.md": "---\nstatus: active\n---\n",
                               "plans/p.md": "---\nstatus: parked\n---\n", "specs/09-y.md": "plan: `plans/p.md`\n"})),
+        ("plans-folder: a plan reached only through a parked plan a spec names",
+         lambda: _plans_case({"LEDGER.md": "`plans/a.md`\n", "plans/a.md": "---\nstatus: active\n---\n",
+                              "plans/p.md": "---\nstatus: parked\n---\n", "plans/q.md": "---\nstatus: parked\n---\n",
+                              "specs/09-y.md": "plan: `plans/p.md`\n"}),
+         lambda: _plans_case({"LEDGER.md": "`plans/a.md`\n", "plans/a.md": "---\nstatus: active\n---\n",
+                              "plans/p.md": "---\nstatus: parked\n---\nsee `plans/q.md`\n", "plans/q.md": "---\nstatus: parked\n---\n",
+                              "specs/09-y.md": "plan: `plans/p.md`\n"})),
         ("plans-folder: new plan not registered",
          lambda: _plans_case({"LEDGER.md": "nothing\n", "plans/new.md": "---\nstatus: active\n---\n"}, added=["new.md"]),
          lambda: _plans_case({"LEDGER.md": "`plans/new.md`\n", "plans/new.md": "---\nstatus: active\n---\n"}, added=["new.md"])),
