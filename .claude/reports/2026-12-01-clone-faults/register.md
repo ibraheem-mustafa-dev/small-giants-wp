@@ -1,5 +1,7 @@
 # Clone fault register: Mama's, Eye Care and Indus (1 December 2026)
 
+This is my first reading, to be reconciled with Bean's own register (his is the main measure). Its fix order is not approved.
+
 All three drafts have been cloned on local copies and compared with their drafts at desktop, tablet and phone widths. Indus is closest to its draft, Eye Care furthest. Almost every cause below was proven in the files, and the faults repeat across clients, so one fix usually mends several sites.
 
 ## What is broken for a visitor
