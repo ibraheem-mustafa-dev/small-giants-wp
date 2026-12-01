@@ -5,15 +5,19 @@
 // tests/fixtures/choice-flow-builder: Home.dc.html holds a "Box builder" section (a framed two-column grid, two labelled
 // chip rows, a summary line and an add button, all at once) and a "Blend finder" section (each list behind an sc-if gate
 // on `step`); surfaces.json records each as a form (S-09, S-10). Each MUST FAIL test turns red under a mutation in
-// tests/intake-pagemap-builder.mutations.json
+// tests/intake-pagemap-builder.mutations.json. Home.dc.html also holds a "Size guide" dialog with its own modal record
+// (S-11), which a builder never takes.
 // (node scripts/computed-route/tools/mutate.mjs . tests/intake-pagemap-builder.mutations.json tests/intake-pagemap-builder.test.mjs, from scripts/computed-route).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { proposePageMap } from '../lib/intake-pagemap.mjs';
 import { builderMissing, proposeMissingFeatures } from '../lib/intake-missing.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
+import { ownedSurfaces } from '../lib/intake-pagemap-owners.mjs';
+import { syncIntake } from '../lib/intake-pagemap-regen.mjs';
 import { E, R0, R01, build, db, facts, names } from './fixtures/choice-flow-fixture.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -61,7 +65,6 @@ test( 'MUST FAIL: the missing-features list carries the pick builder as one row'
 	const rows = proposeMissingFeatures( { pageMap: map.rows } ).rows.filter( ( r ) => 'page map' === r.from );
 	assert.deepEqual( rows.map( ( r ) => [ r.rowId, r.draftId, r.construct ] ), [ [ `missing:builder:${ BUILDER }`, BUILDER, 'pick builder' ] ] );
 	assert.match( rows[ 0 ].why, /home row/ );
-	assert.deepEqual( builderMissing( [ { slug: 'shop', parts: [ { kind: 'builder', label: 'Buy box', owner: 'woocommerce', draftId: 'x' } ] } ] ), [], 'a builder WooCommerce\'s piece draws is no custom build' );
 } );
 
 test( 'MUST FAIL: the builder section is proposed from native blocks, never sgs/choice-flow, on its page and as its own record', () => {
@@ -80,4 +83,47 @@ test( 'MUST FAIL: the builder section is proposed from native blocks, never sgs/
 test( 'negative control: the same section named by a choice flow row is sgs/choice-flow', () => {
 	const { skeleton } = propose( [ { slug: 'choice-flow-box-builder', postType: 'sgs_choice_flow', draftId: 'surfaces.json S-09' } ], 'form' );
 	assert.equal( skeleton[ 0 ].name, 'sgs/choice-flow' );
+} );
+
+const HINT = JSON.parse( fs.readFileSync( path.join( FIX, 'surfaces.json' ), 'utf8' ) );
+
+test( "MUST FAIL: a builder with no record of its own takes no other surface's record and writes no surfaces-disagree row", () => {
+	const m = proposePageMap( { folder: FIX, surfacesHint: { ...HINT, records: HINT.records.filter( ( r ) => 'S-09' !== r.id ) } } );
+	assert.equal( m.rows.find( ( r ) => 'modal-size-guide' === r.slug )?.draftId, 'surfaces.json S-11', 'the dialog keeps its modal record' );
+	assert.deepEqual( m.gaps.filter( ( g ) => 'surfaces-disagree' === g.construct ).map( ( g ) => g.draftId ), [], 'neither the dialog nor the builder is a disagreement' );
+	const other = { id: 'S-12', kind: 'form', name: 'Newsletter', dc: 'Home', route: 'Home.dc.html' };
+	const n = proposePageMap( { folder: FIX, surfacesHint: { ...HINT, records: [ ...HINT.records.filter( ( r ) => 'S-09' !== r.id ), other ] } } );
+	assert.deepEqual( n.rows.find( ( r ) => 'home' === r.slug ).parts.map( ( p ) => `${ p.kind }:${ p.label }:${ p.owner }` ), [ 'builder:Box builder:page', 'form:Newsletter:draft-notes' ],
+		'a record that shares only the draft and the page stays its own note: the builder does not take it' );
+	const shared = HINT.records.filter( ( r ) => 'S-09' !== r.id ).map( ( r ) => ( 'S-11' === r.id ? { ...r, name: 'Box guide' } : r ) );
+	const q = proposePageMap( { folder: FIX, surfacesHint: { ...HINT, records: shared } } );
+	assert.equal( q.rows.find( ( r ) => 'modal-size-guide' === r.slug )?.draftId, 'surfaces.json S-11', 'a record naming both the dialog and the builder goes to the dialog: builders pair last' );
+	assert.deepEqual( m.gaps.filter( ( g ) => 'custom-build' === g.construct ).map( ( g ) => g.draftId ), [ BUILDER ], 'the builder is listed by its custom-build row' );
+} );
+
+test( "MUST FAIL: a builder on a WooCommerce page is its page's, with the custom-build rows and the buy box named", () => {
+	const product = { slug: 'product', route: 'Product.dc.html', postType: 'product', template: 'single-product' };
+	const { parts } = ownedSurfaces( [ { kind: 'builder', label: 'Pick a set', page: 'Product.dc.html', draftId: 'Product.dc.html:9:1 <section>' } ], [ product ], new Map( [ [ 'Product.dc.html', 'product' ] ] ) );
+	assert.deepEqual( parts.map( ( p ) => [ p.row?.slug, p.part.owner ] ), [ [ 'product', 'page' ] ] );
+	const rows = builderMissing( [ { ...product, parts: [ parts[ 0 ].part ] } ] );
+	assert.equal( rows.length, 1, 'a builder on a WooCommerce page is still a custom build to mark' );
+	assert.match( rows[ 0 ].line, /WooCommerce product page: check whether the buy box's Pick a set mode/ );
+} );
+
+test( "MUST FAIL: a builder on no page (a shared component) is the site chrome's, and its rows say so", () => {
+	const header = { slug: 'header', postType: 'sgs_header' };
+	const { parts } = ownedSurfaces( [ { kind: 'builder', label: 'Quick pick', page: null, draftId: 'Picker.dc.html:2:1 <section>' } ], [ header ], new Map() );
+	assert.deepEqual( parts.map( ( p ) => [ p.row, p.part.owner ] ), [ [ null, 'page' ] ], 'no page row holds it: the map gives it to the header row' );
+	const [ row ] = builderMissing( [ { ...header, parts: [ parts[ 0 ].part ] } ] );
+	assert.match( row.why, /the site chrome \(the header row\): it sits on no page/ );
+	assert.match( row.line, /shared component on no page/ );
+} );
+
+test( 'MUST FAIL: regenerating the page map carries its gap rows and its missing-features rows into the intake record', () => {
+	const intake = { pageMap: [], review: [],
+		gaps: [ { construct: 'x', draftId: 'a', error: 'e', stage: 'census' }, { construct: 'surfaces-disagree', draftId: 'b', error: 'old', stage: 'page map' } ],
+		missingFeatures: [ { rowId: 'missing:a', draftId: 'a', from: 'skeleton' }, { rowId: 'missing:builder:old', draftId: 'old', from: 'page map' }, { rowId: 'missing:c', draftId: 'c', from: 'census' } ] };
+	const { record } = syncIntake( intake, map.rows, { gaps: map.gaps } );
+	assert.deepEqual( record.gaps.map( ( g ) => `${ g.stage }:${ g.construct }` ), [ 'census:x', 'page map:custom-build' ], 'the old page-map gap rows give way to the new ones' );
+	assert.deepEqual( record.missingFeatures.map( ( m ) => m.rowId ), [ 'missing:a', `missing:builder:${ BUILDER }`, 'missing:c' ], "the builder row takes the old one's place after the skeleton rows" );
 } );

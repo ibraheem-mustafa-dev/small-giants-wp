@@ -23,6 +23,7 @@
   <button onClick="{{ next }}">Next</button>
 </section>
 </main>
+<div role="dialog" aria-label="Size guide" style="position:fixed;inset:0"><p>Sizes run small.</p><button onClick="{{ closeGuide }}">Close</button></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
@@ -34,6 +35,7 @@ class Component extends DCLogic {
       sizes: [ { n: 6, name: '6' }, { n: 12, name: '12' } ].map(o => ({ ...o, on: S.size === o.n, pick: () => this.setState({ size: o.n, added: false }) })),
       summary: S.size + ' x ' + S.base,
       add: () => this.setState({ added: true }),
+      closeGuide: () => this.setState({ guide: false }),
       atStrength: S.step === 0, atRoast: S.step === 1, next: () => this.setState({ step: S.step + 1 }),
       strengths: [ { id: 'mild', name: 'Mild' } ].map(o => ({ ...o, pick: () => this.setState({ strength: o.id }) })),
       roasts: [ { id: 'dark', name: 'Dark' } ].map(o => ({ ...o, pick: () => this.setState({ roast: o.id }) })),

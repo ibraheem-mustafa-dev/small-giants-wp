@@ -44,7 +44,7 @@ class Component extends DCLogic {
       results,
       bases: [ { id: 'a', name: 'Cookies' } ].map(o => ({ ...o, on: S.base === o.id, pick: () => this.setState({ base: o.id, added: false }) })),
       toppings: [ { id: 'x', name: 'Chips' } ].map(o => ({ ...o, on: S.top === o.id, pick: () => this.setState({ top: o.id, added: false }) })),
-      atStrength: S.step === 0, atRoast: S.step === 1, next: () => this.setState({ step: S.step + 1 }),
+      atStrength: S.step === 0, atRoast: S.step === 1, next: () => this.setState({ step: 1 }),
       strengths: [ { id: 'mild', name: 'Mild' } ].map(o => ({ ...o, pick: () => this.setState({ strength: o.id }) })),
       roasts: [ { id: 'dark', name: 'Dark' } ].map(o => ({ ...o, pick: () => this.setState({ roast: o.id }) })),
       sizes: [ { id: 's', name: 'Small' } ].map(o => ({ ...o, pick: () => setP({ size: o.id, step: 1 }) })),

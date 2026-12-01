@@ -14,6 +14,7 @@ import { safeRowId, renderReview, factTemplate } from './intake-review.mjs';
 import { carryOver, withUnappliedMarks } from './intake-review-carry.mjs';
 import { rowKey } from './site-build-map.mjs';
 import { loadAjv, schemaProblems } from './handoff.mjs';
+import { builderMissing } from './intake-missing.mjs';
 
 const SCHEMA = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data', 'intake.schema.json' );
 
@@ -94,14 +95,23 @@ export function mapChanges( before, after ) {
 
 // The saved intake record with `proposal` (the regenerated rows before marks and ids) as its page map, and its review rows
 // carried over as a re-run carries them (lib/intake-review-carry.mjs): review.md's marks not yet applied first, then every
-// mark whose row is unchanged. Returns { record, problems, refused } (problems: what stops it validating; refused: the
-// marks that reach no row). A palette-only record, or none, is { record: null }: it holds no page map.
-export function syncIntake( intake, proposal, { reviewText = null, day, template = null } = {} ) {
+// mark whose row is unchanged. Everything else the page map stage gives the record follows the regenerated map: its gap
+// rows (`gaps`, the proposal's, replacing the record's `stage: 'page map'` rows) and the missing-features rows read from
+// the map (`from: 'page map'`, lib/intake-missing.mjs::builderMissing), which take the place a full run gives them, after
+// the skeleton rows. Returns { record, problems, refused } (problems: what stops it validating; refused: the marks that
+// reach no row). A palette-only record, or none, is { record: null }: it holds no page map.
+export function syncIntake( intake, proposal, { reviewText = null, day, template = null, gaps = null } = {} ) {
 	if ( ! intake || intake.paletteOnly || ! Array.isArray( intake.pageMap ) ) {
 		return { record: null, problems: [], refused: [] };
 	}
 	const previous = null === reviewText ? intake : withUnappliedMarks( intake, reviewText, day ? { day } : {} ).intake;
 	const record = { ...intake, pageMap: proposal };
+	if ( gaps ) {
+		record.gaps = [ ...( intake.gaps || [] ).filter( ( g ) => 'page map' !== g.stage ), ...gaps.map( ( g ) => ( { ...g, stage: 'page map' } ) ) ];
+	}
+	const kept = ( intake.missingFeatures || [] ).filter( ( m ) => 'page map' !== m.from );
+	const at = kept.reduce( ( last, m, i ) => ( 'skeleton' === m.from ? i + 1 : last ), 0 );
+	record.missingFeatures = [ ...kept.slice( 0, at ), ...builderMissing( proposal ), ...kept.slice( at ) ];
 	const carried = carryOver( previous, record, { template } );
 	record.review = carried.review;
 	const ajv = loadAjv();
@@ -139,7 +149,7 @@ export function runPageMap( o, { log = ( l ) => process.stderr.write( `${ l }\n`
 	const reviewFile = path.join( path.dirname( intakeFile ), 'review.md' );
 	const template = factTemplate( path.join( path.dirname( intakeFile ), 'facts.json' ) );
 	const hasReview = fs.existsSync( reviewFile );
-	const synced = syncIntake( intake, proposal.rows, { reviewText: hasReview ? fs.readFileSync( reviewFile, 'utf8' ) : null, day: hasReview ? fs.statSync( reviewFile ).mtime.toISOString().slice( 0, 10 ) : undefined, template } );
+	const synced = syncIntake( intake, proposal.rows, { reviewText: hasReview ? fs.readFileSync( reviewFile, 'utf8' ) : null, day: hasReview ? fs.statSync( reviewFile ).mtime.toISOString().slice( 0, 10 ) : undefined, template, gaps: proposal.gaps } );
 	if ( synced.problems.length ) {
 		say( `intake.json with the regenerated page map does not validate, nothing written:\n${ synced.problems.map( ( p ) => `  - ${ p }` ).join( '\n' ) }` );
 		return 1;

@@ -24,19 +24,24 @@ export function crossCheck( code, hint ) {
 	}
 	const used = new Set();
 	const gaps = [];
-	const out = [];
-	for ( const c of code ) {
+	const paired = new Map();
+	// A pick builder pairs last, and only with a record its words or route name: it never takes the lone record, or a
+	// record that only shares its draft and page, that another surface (a real modal or form) owns.
+	const builder = ( c ) => 'builder' === c.kind;
+	for ( const c of [ ...code.filter( ( x ) => ! builder( x ) ), ...code.filter( builder ) ] ) {
 		const same = records.filter( ( h ) => ! used.has( h ) && sameKind( h, c ) && ( ! h.dc || h.dc === c.dc ) );
 		const peers = code.filter( ( x ) => x.kind === c.kind && x.dc === c.dc );
 		const score = ( h ) => ( normRoute( h.route ) && normRoute( h.route ) === normRoute( c.route ) ? 3 : 0 )
 			+ ( [ ...WORDS( c.label ) ].some( ( w ) => WORDS( h.name ).has( w ) ) ? 2 : 0 ) + ( h.dc === c.dc ? 1 : 0 ) + ( samePlace( h, c ) ? 1 : 0 );
-		const best = same.map( ( h ) => ( { h, s: score( h ) } ) ).sort( ( a, b ) => b.s - a.s )[ 0 ];
+		const names = ( h ) => ( normRoute( h.route ) && normRoute( h.route ) === normRoute( c.route ) ) || [ ...WORDS( c.label ) ].some( ( w ) => WORDS( h.name ).has( w ) );
+		const best = same.filter( ( h ) => ! builder( c ) || names( h ) ).map( ( h ) => ( { h, s: score( h ) } ) ).sort( ( a, b ) => b.s - a.s )[ 0 ];
 		const match = best && ( best.s >= 2 || ( 1 === same.length && 1 === peers.length ) ) ? best.h : null;
 		if ( match ) {
 			used.add( match );
+			paired.set( c, match.id );
 		}
-		out.push( match ? { ...c, hint: match.id } : c );
 	}
+	const out = code.map( ( c ) => ( paired.has( c ) ? { ...c, hint: paired.get( c ) } : c ) );
 	// Leftovers of one kind in one draft pair in document order when both sides have the same number.
 	for ( const c of out.filter( ( x ) => ! x.hint ) ) {
 		const mine = out.filter( ( x ) => ! x.hint && x.kind === c.kind && x.dc === c.dc );
@@ -48,8 +53,9 @@ export function crossCheck( code, hint ) {
 			} );
 		}
 	}
-	for ( const c of out.filter( ( x ) => ! x.hint ) ) {
-		gaps.push( { construct: 'surfaces-disagree', draftId: c.draftId, error: `${ KIND_POST_TYPE[ c.kind ] ?? `pick builder` } "${ c.label }" is in the draft code; handoff/surfaces.json has no ${ c.kind } record for it` } );
+	// An unpaired pick builder needs no record: its custom-build gap row (lib/intake-pagemap.mjs) already lists it.
+	for ( const c of out.filter( ( x ) => ! x.hint && ! builder( x ) ) ) {
+		gaps.push( { construct: 'surfaces-disagree', draftId: c.draftId, error: `${ KIND_POST_TYPE[ c.kind ] } "${ c.label }" is in the draft code; handoff/surfaces.json has no ${ c.kind } record for it` } );
 	}
 	for ( const h of records.filter( ( r ) => ! used.has( r ) ) ) {
 		out.push( { kind: h.kind, label: h.name, title: h.name, route: normRoute( h.route ) && '*' !== h.route ? normRoute( h.route ) : null, dc: h.dc || null, draftId: `surfaces.json ${ h.id }`, hint: h.id } );

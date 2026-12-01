@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Home | Bakery</title></head><body>
+<x-dc>
+<main>
+<h1>Welcome</h1><a href="About.dc.html">About</a>
+<section aria-label="Named steps">
+  <sc-if value="{{ atBase }}"><div><sc-for list="{{ bases }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div></sc-if>
+  <sc-if value="{{ atSize }}"><div><sc-for list="{{ sizes }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div></sc-if>
+</section>
+<section aria-label="Counted steps">
+  <sc-if value="{{ isFlavour }}"><div><sc-for list="{{ flavours }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div></sc-if>
+  <sc-if value="{{ isColour }}"><div><sc-for list="{{ colours }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div></sc-if>
+  <button onClick="{{ next }}">Next</button>
+</section>
+<section aria-label="Indexed steps">
+  <div><sc-for list="{{ cur.fillings }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+  <div><sc-for list="{{ cur.toppings }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+  <button onClick="{{ forward }}">Next</button>
+</section>
+<section aria-label="Two questions">
+  <div><sc-for list="{{ q1.options }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+  <div><sc-for list="{{ q2.options }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+</section>
+<section aria-label="Mirror chips">
+  <div><sc-for list="{{ looks.options }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+  <div><sc-for list="{{ looks.options }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+</section>
+<section aria-label="Gift wrap">
+  <div><sc-for list="{{ wraps.options }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+  <div><sc-for list="{{ looks.options }}" as="o"><button onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+</section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { step: 0, base: 'oat', size: 6, flavour: 'plain', colour: 'red', wrap: 'paper', view: 'grid', pie: { stage: 0 } };
+  advance() { this.setState(s => ({ step: s.step + 1 })); }
+  renderVals() {
+    const S = this.state;
+    const L = S.pie;
+    const FIRST = 0;
+    const SECOND = 1;
+    const setL = patch => this.setState(s => ({ pie: Object.assign({}, s.pie, patch) }));
+    const STAGES = [ { fillings: [ { name: 'Apple', pick: () => setL({ filling: 'apple' }) } ], toppings: [] }, { fillings: [], toppings: [ { name: 'Crumble', pick: () => setL({ topping: 'crumble' }) } ] } ];
+    return {
+      atBase: S.step === FIRST, atSize: S.step === SECOND,
+      bases: [ { id: 'oat', name: 'Oat' } ].map(o => ({ ...o, pick: () => this.setState({ base: o.id }) })),
+      sizes: [ { n: 6, name: '6' } ].map(o => ({ ...o, pick: () => this.setState({ size: o.n }) })),
+      isFlavour: S.step < 1, isColour: S.step >= 1,
+      flavours: [ { id: 'plain', name: 'Plain' } ].map(o => ({ ...o, pick: () => this.setState({ flavour: o.id }) })),
+      colours: [ { id: 'red', name: 'Red' } ].map(o => ({ ...o, pick: () => this.setState({ colour: o.id }) })),
+      next: () => this.advance(),
+      cur: STAGES[L.stage],
+      forward: () => setL({ stage: L.stage + 1 }),
+      q1: { options: [ { name: 'Mild', pick: () => this.setState({ heat: 'mild', step: 1 }) } ] },
+      q2: { options: [ { name: 'Dark', pick: () => this.setState({ roast: 'dark', step: 2 }) } ] },
+      wraps: { options: [ { id: 'paper', name: 'Paper' } ].map(o => ({ ...o, pick: () => this.setState({ wrap: o.id }) })) },
+      looks: { options: [ { name: 'Grid', pick: () => this.setState({ view: 'grid' }) }, { name: 'List', pick: () => this.setState({ view: 'list' }) } ] },
+    };
+  }
+}
+</script>
+</body></html>

@@ -1,4 +1,5 @@
 { "schema_version": "1.0", "records": [
   { "id": "S-09", "kind": "form", "name": "Box builder", "dc": "Home", "route": "Home.dc.html" },
-  { "id": "S-10", "kind": "form", "name": "Blend finder", "dc": "Home", "route": "Home.dc.html" }
+  { "id": "S-10", "kind": "form", "name": "Blend finder", "dc": "Home", "route": "Home.dc.html" },
+  { "id": "S-11", "kind": "modal", "name": "Size guide", "dc": "Home", "route": "Home.dc.html" }
 ] }

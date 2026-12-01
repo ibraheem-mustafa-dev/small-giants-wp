@@ -6,9 +6,9 @@
 	{ "file": "lib/skeleton-narrowing.mjs", "find": "return narrowed.some( ( name ) => shown.has( `{{${ name }}}` ) );", "replace": "return false;", "why": "a filter is never recognised" },
 	{ "file": "lib/skeleton-narrowing.mjs", "find": "[ ...filteredBy( d, d.values.get( k ) ) ].some( ( s ) => written.has( s ) ) );\n}\n\nconst logics", "replace": "[ ...filteredBy( d, d.values.get( k ) ) ].length > 0 );\n}\n\nconst logics", "why": "any list filtered by any state narrows, not only by a key the chips write" },
 	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "return !! lists && steppedLists( d, node, lists );", "replace": "return !! lists;", "why": "the stepping check is dropped: pick lists shown all at once are a flow again" },
-	{ "file": "lib/intake-pagemap-steps.mjs", "find": "\tif ( moves( gates ) ) {\n\t\treturn true;\n\t}", "replace": "", "why": "lists behind per-step sc-if gates are not read as steps" },
-	{ "file": "lib/intake-pagemap-steps.mjs", "find": "return moves( handlers );", "replace": "return false;", "why": "a pick that moves a shared step state is not read as steps" },
+	{ "file": "lib/intake-pagemap-steps.mjs", "find": "if ( moves( groups.map( ( g ) => [ gateOf( g.list ) && gateTest( d, gateOf( g.list ) ) ].filter( Boolean ) ) ) ) {", "replace": "if ( false ) {", "why": "lists behind per-step sc-if gates are not read as steps" },
+	{ "file": "lib/intake-pagemap-steps.mjs", "find": "if ( moves( handlers ) ) {", "replace": "if ( false ) {", "why": "a pick that moves a shared step state is not read as steps" },
 	{ "file": "lib/intake-pagemap-steps.mjs", "find": "p.list !== i && p.value !== value", "replace": "p.list !== i", "why": "two lists writing the same value (added: false) count as moving a step" },
-	{ "file": "lib/intake-pagemap-steps.mjs", "find": " || ( 'Identifier' === call.callee.type && setters.has( call.callee.name ) )", "replace": "", "why": "a write through a local patch helper (setL) is not read" },
+	{ "file": "lib/intake-pagemap-steps.mjs", "find": "const arg = 'setState' === name || ( own && setters.has( name ) ) ? call.arguments[ 0 ] : null;", "replace": "const arg = 'setState' === name ? call.arguments[ 0 ] : null;", "why": "a write through a local patch helper (setL) is not read" },
 	{ "file": "lib/intake-pagemap-steps.mjs", "find": "[ 'StringLiteral', 'NumericLiteral', 'BooleanLiteral' ]", "replace": "[ 'StringLiteral', 'BooleanLiteral' ]", "why": "a gate testing a numeric step (step === 0) is not read" }
 ]

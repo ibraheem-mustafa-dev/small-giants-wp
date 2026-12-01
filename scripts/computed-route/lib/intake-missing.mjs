@@ -27,6 +27,7 @@ import { createRequire } from 'module';
 import { statusOf } from './clone-coverage.mjs';
 import { headMissing } from './intake-head.mjs';
 import { builderLine } from './intake-pagemap-steps.mjs';
+import { isWooRow } from './intake-pagemap-owners.mjs';
 import { PROPS as FILL_PROPS, TIE_PROPS } from './fill-read.mjs';
 import { CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
 
@@ -247,13 +248,13 @@ export function coverageMissing( { skeletonRows = [], census = { rows: [] }, cov
 	return rows;
 }
 
-// Rule 4: each pick builder the page map gives its page (a part of kind `builder` owned by `page`: every choice shown at
-// once, lib/intake-pagemap-surfaces.mjs::pickBuilderLists), whose layout is built on the page and whose interactive
-// builder is a custom build.
+// Rule 4: each pick builder the page map holds (a part of kind `builder`: every choice shown at once,
+// lib/intake-pagemap-surfaces.mjs::pickBuilderLists), whose layout is built on its page and whose interactive builder is a
+// custom build, wherever it sits (a WooCommerce page, or the site chrome for one on no page).
 export function builderMissing( pageMap = [] ) {
-	return ( Array.isArray( pageMap ) ? pageMap : [] ).flatMap( ( row ) => ( row.parts || [] ).filter( ( p ) => 'builder' === p.kind && 'page' === p.owner ).map( ( p ) => ( {
-		rowId: `missing:builder:${ p.draftId }`, draftId: p.draftId, construct: 'pick builder', from: 'page map', line: builderLine( p ), mainFlow: null,
-		why: `the page map gives the pick builder to the ${ row.slug } row: its pick lists all render together with no steps, so it is no choice flow (Spec 48 FR-48-30)`,
+	return ( Array.isArray( pageMap ) ? pageMap : [] ).flatMap( ( row ) => ( row.parts || [] ).filter( ( p ) => 'builder' === p.kind ).map( ( p ) => ( {
+		rowId: `missing:builder:${ p.draftId }`, draftId: p.draftId, construct: 'pick builder', from: 'page map', line: builderLine( p, { ...row, woo: isWooRow( row ) } ), mainFlow: null,
+		why: `the page map gives the pick builder to ${ 'sgs_header' === row.postType ? 'the site chrome (the header row): it sits on no page' : `the ${ row.slug } row` }; its pick lists all render together with no steps, so it is no choice flow (Spec 48 FR-48-30)`,
 	} ) ) );
 }
 
