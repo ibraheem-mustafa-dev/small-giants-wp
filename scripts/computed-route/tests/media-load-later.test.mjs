@@ -54,3 +54,16 @@ test( 'pictureRects reads the one picture of a node where the draft draws it, an
 	const none = { 1440: { r: { rect: { y: 0, h: 10 } } } };
 	assert.deepEqual( pictureRects( { targets, readAt: ( t, w ) => none[ w ]?.[ t.id ], widths: [ 1440 ], at: 1440 } ), {} );
 } );
+
+test( 'MUST FAIL: a picture the draft paints as the own background of its box (the Shop gift banner) has its position read', () => {
+	const targets = [ { slot: '', id: 'r' } ];
+	const bg = { rect: { y: 2050, h: 200 }, media: [ { tag: 'img', element: { ownBackground: true } } ] };
+	assert.deepEqual( pictureRects( { targets, readAt: () => bg, widths: [ 1440 ], at: 1440 } ), { 1440: { y: 2050, h: 200 } } );
+	const plain = { rect: { y: 2050, h: 200 }, media: [ { tag: 'img', element: {} } ] };
+	assert.deepEqual( pictureRects( { targets, readAt: () => plain, widths: [ 1440 ], at: 1440 } ), {}, 'negative control: a picture inside the box is not the own background of the box' );
+	const two = [ { slot: '.a', id: 'a' }, { slot: '.b', id: 'b' } ];
+	const imgs = { a: { img: true, rect: { y: 2050, h: 200 } }, b: { img: true, rect: { y: 2300, h: 200 } } };
+	assert.deepEqual( pictureRects( { targets: two, readAt: ( t ) => imgs[ t.id ], widths: [ 1440 ], at: 1440 } ), {}, 'negative control: two real images stay undecided' );
+	const mixed = { a: { img: true, rect: { y: 2050, h: 200 } }, b: { img: true, rect: { y: 2300, h: 200 } }, c: bg };
+	assert.deepEqual( pictureRects( { targets: [ ...two, { slot: '.c', id: 'c' } ], readAt: ( t ) => mixed[ t.id ], widths: [ 1440 ], at: 1440 } ), {}, 'negative control: a background beside two images decides nothing' );
+} );

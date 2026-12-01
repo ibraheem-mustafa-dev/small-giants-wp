@@ -8,5 +8,8 @@
 	{"file": "lib/media/slots.mjs", "find": ", loading: has( 'Loading', 'string' ) };", "replace": " };", "why": "no block offers its Load priority to the rule"},
 	{"file": "lib/fill-media.mjs", "find": ".filter( ( [ , s ] ) => s && ! s.missing && s.rect && s.rect.h > 0 )", "replace": ".filter( ( [ , s ] ) => s && s.rect )", "why": "a width the picture is not drawn at counts as a position"},
 	{"file": "lib/fill-media.mjs", "find": "const target = null === slot ? null : targets.find( ( t ) => t.slot === slot );", "replace": "const target = targets[ 0 ];", "why": "the node's root box stands for its picture"},
-	{"file": "lib/media/load-later.mjs", "find": "export const SCREENS_DOWN = 2;", "replace": "export const SCREENS_DOWN = 1;", "why": "a picture just below the draft's first screen loads later"}
+	{"file": "lib/media/load-later.mjs", "find": "export const SCREENS_DOWN = 2;", "replace": "export const SCREENS_DOWN = 1;", "why": "a picture just below the draft's first screen loads later"},
+	{"file": "lib/fill-media.mjs", "find": "pictureSlotOf( snaps ) ?? backgroundSlotOf( snaps )", "replace": "pictureSlotOf( snaps )", "why": "a picture painted as the background of its box never loads later"},
+	{"file": "lib/fill-media.mjs", "find": "if ( drawn.some( ( [ , s ] ) => s.img || s.imageName ) ) {", "replace": "if ( false ) {", "why": "a background beside real images is taken as the one picture"},
+	{"file": "lib/fill-media.mjs", "find": "m.element?.ownBackground ) );", "replace": "m ) );", "why": "a picture inside the box is taken as the background of the box"}
 ]
