@@ -18,6 +18,7 @@ import { builderMissing, proposeMissingFeatures } from '../lib/intake-missing.mj
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
 import { ownedSurfaces } from '../lib/intake-pagemap-owners.mjs';
 import { syncIntake } from '../lib/intake-pagemap-regen.mjs';
+import { crossCheck } from '../lib/intake-pagemap-hints.mjs';
 import { E, R0, R01, build, db, facts, names } from './fixtures/choice-flow-fixture.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -87,14 +88,21 @@ test( 'negative control: the same section named by a choice flow row is sgs/choi
 
 const HINT = JSON.parse( fs.readFileSync( path.join( FIX, 'surfaces.json' ), 'utf8' ) );
 
-test( "MUST FAIL: a builder with no record of its own takes no other surface's record and writes no surfaces-disagree row", () => {
+test( "MUST FAIL: a builder takes no other surface's record, keeps the lone record of its page no other surface could take, and writes no surfaces-disagree row", () => {
 	const m = proposePageMap( { folder: FIX, surfacesHint: { ...HINT, records: HINT.records.filter( ( r ) => 'S-09' !== r.id ) } } );
 	assert.equal( m.rows.find( ( r ) => 'modal-size-guide' === r.slug )?.draftId, 'surfaces.json S-11', 'the dialog keeps its modal record' );
 	assert.deepEqual( m.gaps.filter( ( g ) => 'surfaces-disagree' === g.construct ).map( ( g ) => g.draftId ), [], 'neither the dialog nor the builder is a disagreement' );
 	const other = { id: 'S-12', kind: 'form', name: 'Newsletter', dc: 'Home', route: 'Home.dc.html' };
 	const n = proposePageMap( { folder: FIX, surfacesHint: { ...HINT, records: [ ...HINT.records.filter( ( r ) => 'S-09' !== r.id ), other ] } } );
-	assert.deepEqual( n.rows.find( ( r ) => 'home' === r.slug ).parts.map( ( p ) => `${ p.kind }:${ p.label }:${ p.owner }` ), [ 'builder:Box builder:page', 'form:Newsletter:draft-notes' ],
-		'a record that shares only the draft and the page stays its own note: the builder does not take it' );
+	assert.deepEqual( n.rows.find( ( r ) => 'home' === r.slug ).parts.map( ( p ) => `${ p.kind }:${ p.label }:${ p.owner }` ), [ 'builder:Box builder:page' ],
+		'the lone unused record of its draft and page, which no other surface could take, is the builder\'s (it describes it in other words): no phantom part' );
+	assert.deepEqual( n.gaps.filter( ( g ) => 'surfaces-disagree' === g.construct ).map( ( g ) => g.draftId ), [], 'and no surfaces-disagree row' );
+	const at = { kind: 'builder', dc: 'Home', page: 'Home.dc.html', route: null };
+	const two = crossCheck( [ { ...at, label: 'Box builder', draftId: 'a' }, { ...at, label: 'Tea builder', draftId: 'b' } ], { records: [ other ] } );
+	assert.deepEqual( two.surfaces.filter( ( s ) => 'builder' === s.kind ).map( ( s ) => s.hint ?? null ), [ null, null ], 'two builders could each take it: neither does' );
+	const code = [ { ...at, label: 'Box builder', draftId: 'a' } ];
+	crossCheck( code, { records: [ other ] } );
+	assert.equal( code[ 0 ].hint, undefined, 'the caller\'s surfaces are not changed' );
 	const shared = HINT.records.filter( ( r ) => 'S-09' !== r.id ).map( ( r ) => ( 'S-11' === r.id ? { ...r, name: 'Box guide' } : r ) );
 	const q = proposePageMap( { folder: FIX, surfacesHint: { ...HINT, records: shared } } );
 	assert.equal( q.rows.find( ( r ) => 'modal-size-guide' === r.slug )?.draftId, 'surfaces.json S-11', 'a record naming both the dialog and the builder goes to the dialog: builders pair last' );
@@ -126,4 +134,15 @@ test( 'MUST FAIL: regenerating the page map carries its gap rows and its missing
 	const { record } = syncIntake( intake, map.rows, { gaps: map.gaps } );
 	assert.deepEqual( record.gaps.map( ( g ) => `${ g.stage }:${ g.construct }` ), [ 'census:x', 'page map:custom-build' ], 'the old page-map gap rows give way to the new ones' );
 	assert.deepEqual( record.missingFeatures.map( ( m ) => m.rowId ), [ 'missing:a', `missing:builder:${ BUILDER }`, 'missing:c' ], "the builder row takes the old one's place after the skeleton rows" );
+} );
+
+test( 'MUST FAIL: the regenerated page-map gap rows sit where a full run puts them, and a repeated missing-features ID takes ~2', () => {
+	const later = { construct: 'handler', draftId: 'd', error: 'e', stage: 'draft defects' };
+	const census = { construct: 'x', draftId: 'a', error: 'e', stage: 'census' };
+	const placed = ( gaps ) => syncIntake( { pageMap: [], review: [], gaps, missingFeatures: [] }, map.rows, { gaps: map.gaps } ).record.gaps.map( ( g ) => `${ g.stage }:${ g.construct }` );
+	assert.deepEqual( placed( [ census, { construct: 'surfaces-disagree', draftId: 'b', error: 'old', stage: 'page map' }, later ] ), [ 'census:x', 'page map:custom-build', 'draft defects:handler' ], "in the page map's stage place, wherever the old rows were" );
+	assert.deepEqual( placed( [ census, later, { construct: 'surfaces-disagree', draftId: 'b', error: 'old', stage: 'page map' } ] ), [ 'census:x', 'page map:custom-build', 'draft defects:handler' ], 'old rows left at the end move back' );
+	assert.deepEqual( placed( [ census, later ] ), [ 'census:x', 'page map:custom-build', 'draft defects:handler' ], 'after the stages run before the page map' );
+	const twice = syncIntake( { pageMap: [], review: [], gaps: [], missingFeatures: [ { rowId: `missing:builder:${ BUILDER }`, draftId: BUILDER, from: 'skeleton' } ] }, map.rows, { gaps: map.gaps } ).record;
+	assert.deepEqual( twice.missingFeatures.map( ( m ) => m.rowId ), [ `missing:builder:${ BUILDER }`, `missing:builder:${ BUILDER }~2` ] );
 } );

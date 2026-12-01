@@ -14,7 +14,8 @@ import { safeRowId, renderReview, factTemplate } from './intake-review.mjs';
 import { carryOver, withUnappliedMarks } from './intake-review-carry.mjs';
 import { rowKey } from './site-build-map.mjs';
 import { loadAjv, schemaProblems } from './handoff.mjs';
-import { builderMissing } from './intake-missing.mjs';
+import { builderMissing, uniqueRowIds } from './intake-missing.mjs';
+import { STAGES } from './intake-run-stages.mjs';
 
 const SCHEMA = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data', 'intake.schema.json' );
 
@@ -93,6 +94,16 @@ export function mapChanges( before, after ) {
 	return out;
 }
 
+// A record's gap rows with stage `stage`'s replaced by `fresh` (each tagged with the stage), placed where a full run puts
+// that stage's rows: after the rows of the stages it runs after (STAGES order), before the rest.
+export function withStageGaps( gaps, stage, fresh ) {
+	const order = STAGES.map( ( s ) => s[ 0 ] );
+	const rank = ( s ) => ( order.includes( s ) ? order.indexOf( s ) : order.length );
+	const kept = gaps.filter( ( g ) => stage !== g.stage );
+	const at = kept.reduce( ( last, g, i ) => ( rank( g.stage ) <= rank( stage ) ? i + 1 : last ), 0 );
+	return [ ...kept.slice( 0, at ), ...fresh.map( ( g ) => ( { ...g, stage } ) ), ...kept.slice( at ) ];
+}
+
 // The saved intake record with `proposal` (the regenerated rows before marks and ids) as its page map, and its review rows
 // carried over as a re-run carries them (lib/intake-review-carry.mjs): review.md's marks not yet applied first, then every
 // mark whose row is unchanged. Everything else the page map stage gives the record follows the regenerated map: its gap
@@ -107,11 +118,11 @@ export function syncIntake( intake, proposal, { reviewText = null, day, template
 	const previous = null === reviewText ? intake : withUnappliedMarks( intake, reviewText, day ? { day } : {} ).intake;
 	const record = { ...intake, pageMap: proposal };
 	if ( gaps ) {
-		record.gaps = [ ...( intake.gaps || [] ).filter( ( g ) => 'page map' !== g.stage ), ...gaps.map( ( g ) => ( { ...g, stage: 'page map' } ) ) ];
+		record.gaps = withStageGaps( intake.gaps || [], 'page map', gaps );
 	}
 	const kept = ( intake.missingFeatures || [] ).filter( ( m ) => 'page map' !== m.from );
 	const at = kept.reduce( ( last, m, i ) => ( 'skeleton' === m.from ? i + 1 : last ), 0 );
-	record.missingFeatures = [ ...kept.slice( 0, at ), ...builderMissing( proposal ), ...kept.slice( at ) ];
+	record.missingFeatures = uniqueRowIds( [ ...kept.slice( 0, at ), ...builderMissing( proposal ), ...kept.slice( at ) ] );
 	const carried = carryOver( previous, record, { template } );
 	record.review = carried.review;
 	const ajv = loadAjv();

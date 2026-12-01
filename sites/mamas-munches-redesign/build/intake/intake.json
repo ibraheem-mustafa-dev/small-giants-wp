@@ -153314,6 +153314,78 @@
    "stage": "census"
   },
   {
+   "construct": "surfaces-disagree",
+   "draftId": "Account.dc.html:217:13 <form>",
+   "error": "sgs_form \"savePw\" is in the draft code; handoff/surfaces.json has no form record for it",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "Checkout.dc.html:18:1 <header>",
+   "error": "sgs_header \"Header\" is in the draft code; handoff/surfaces.json has no header record for it",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "SignIn.dc.html:102:9 <form>",
+   "error": "sgs_form \"doReset\" is in the draft code; handoff/surfaces.json has no form record for it",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "surfaces.json S-13",
+   "error": "surfaces.json S-13 form \"Shop filter + sort\" (Shop) has no matching surface in the draft code",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "surfaces.json S-15",
+   "error": "surfaces.json S-15 form \"Product buy box\" (Product) has no matching surface in the draft code",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "surfaces.json S-16",
+   "error": "surfaces.json S-16 form \"Product gift note\" (Product) has no matching surface in the draft code",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "surfaces.json S-20",
+   "error": "surfaces.json S-20 form \"Gift finder\" (Gifts) has no matching surface in the draft code",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "surfaces.json S-22",
+   "error": "surfaces.json S-22 form \"Gift note preview\" (Gifts) has no matching surface in the draft code",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "surfaces.json S-24",
+   "error": "surfaces.json S-24 form \"Basket gift note + upsell\" (Basket) has no matching surface in the draft code",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "surfaces.json S-37",
+   "error": "surfaces.json S-37 form \"Help search + category chips\" (Help) has no matching surface in the draft code",
+   "stage": "page map"
+  },
+  {
+   "construct": "surfaces-disagree",
+   "draftId": "surfaces.json S-55",
+   "error": "surfaces.json S-55 modal \"Cancel subscription confirm\" (Account) has no matching surface in the draft code",
+   "stage": "page map"
+  },
+  {
+   "construct": "custom-build",
+   "draftId": "Home.dc.html:76:1 <section>",
+   "error": "pick builder \"Build your Zookie\" (Home.dc.html:76:1 <section>) shows every choice at once, with no steps: its layout is built on its page from native blocks, and the interactive builder itself is a custom build no SGS block holds.",
+   "stage": "page map"
+  },
+  {
    "construct": "handler",
    "draftId": "Home:74",
    "error": "the census could not decide reach (handler onClick at Home:74: wires no function the trace can map (o.pick, 4 functions named pick)); not tested as a draft defect",
@@ -154626,78 +154698,6 @@
    "draftId": "checkout-header.json",
    "error": "the saved inventory is stale and its instance keys are not used (tokens/spacing.css changed); run intake again",
    "stage": "facts"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "Account.dc.html:217:13 <form>",
-   "error": "sgs_form \"savePw\" is in the draft code; handoff/surfaces.json has no form record for it",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "Checkout.dc.html:18:1 <header>",
-   "error": "sgs_header \"Header\" is in the draft code; handoff/surfaces.json has no header record for it",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "SignIn.dc.html:102:9 <form>",
-   "error": "sgs_form \"doReset\" is in the draft code; handoff/surfaces.json has no form record for it",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "surfaces.json S-13",
-   "error": "surfaces.json S-13 form \"Shop filter + sort\" (Shop) has no matching surface in the draft code",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "surfaces.json S-15",
-   "error": "surfaces.json S-15 form \"Product buy box\" (Product) has no matching surface in the draft code",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "surfaces.json S-16",
-   "error": "surfaces.json S-16 form \"Product gift note\" (Product) has no matching surface in the draft code",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "surfaces.json S-20",
-   "error": "surfaces.json S-20 form \"Gift finder\" (Gifts) has no matching surface in the draft code",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "surfaces.json S-22",
-   "error": "surfaces.json S-22 form \"Gift note preview\" (Gifts) has no matching surface in the draft code",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "surfaces.json S-24",
-   "error": "surfaces.json S-24 form \"Basket gift note + upsell\" (Basket) has no matching surface in the draft code",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "surfaces.json S-37",
-   "error": "surfaces.json S-37 form \"Help search + category chips\" (Help) has no matching surface in the draft code",
-   "stage": "page map"
-  },
-  {
-   "construct": "surfaces-disagree",
-   "draftId": "surfaces.json S-55",
-   "error": "surfaces.json S-55 modal \"Cancel subscription confirm\" (Account) has no matching surface in the draft code",
-   "stage": "page map"
-  },
-  {
-   "construct": "custom-build",
-   "draftId": "Home.dc.html:76:1 <section>",
-   "error": "pick builder \"Build your Zookie\" (Home.dc.html:76:1 <section>) shows every choice at once, with no steps: its layout is built on its page from native blocks, and the interactive builder itself is a custom build no SGS block holds.",
-   "stage": "page map"
   }
  ],
  "review": [

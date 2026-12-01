@@ -263,12 +263,16 @@ export function builderMissing( pageMap = [] ) {
 // intake stage passes the committed map). Row IDs are unique (a repeat gets `~2`, `~3`).
 export function proposeMissingFeatures( { skeletonRows = [], census = { rows: [], sources: [] }, facts = null, registry, coverage = null, usage = null, pageMap = [] } ) {
 	const c = censusMissing( census, { facts, ...( registry ? { registry } : {} ) } );
-	const seen = new Map();
 	const cov = coverage ? [ ...coverageMissing( { skeletonRows, census, coverage, usage } ), ...headMissing( census ) ] : [];
-	const rows = [ ...skeletonMissing( skeletonRows ), ...builderMissing( pageMap ), ...c.rows, ...cov ].map( ( r ) => {
+	return { rows: uniqueRowIds( [ ...skeletonMissing( skeletonRows ), ...builderMissing( pageMap ), ...c.rows, ...cov ] ), held: c.held };
+}
+
+// Missing-features rows with unique row IDs: a repeat gets `~2`, `~3` (a row already suffixed keeps its ID).
+export function uniqueRowIds( rows ) {
+	const seen = new Map();
+	return rows.map( ( r ) => {
 		const n = ( seen.get( r.rowId ) || 0 ) + 1;
 		seen.set( r.rowId, n );
 		return 1 === n ? r : { ...r, rowId: `${ r.rowId }~${ n }` };
 	} );
-	return { rows, held: c.held };
 }

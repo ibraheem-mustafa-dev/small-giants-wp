@@ -41,7 +41,7 @@ export function crossCheck( code, hint ) {
 			paired.set( c, match.id );
 		}
 	}
-	const out = code.map( ( c ) => ( paired.has( c ) ? { ...c, hint: paired.get( c ) } : c ) );
+	const out = code.map( ( c ) => ( paired.has( c ) ? { ...c, hint: paired.get( c ) } : { ...c } ) );
 	// Leftovers of one kind in one draft pair in document order when both sides have the same number.
 	for ( const c of out.filter( ( x ) => ! x.hint ) ) {
 		const mine = out.filter( ( x ) => ! x.hint && x.kind === c.kind && x.dc === c.dc );
@@ -51,6 +51,17 @@ export function crossCheck( code, hint ) {
 				x.hint = theirs[ i ].id;
 				used.add( theirs[ i ] );
 			} );
+		}
+	}
+	// A pick builder still unpaired keeps the lone unused record on its own draft and page that no other unpaired surface
+	// could take (a record describing the builder in other words); otherwise it needs no record: its custom-build gap row
+	// (lib/intake-pagemap.mjs) already lists it.
+	for ( const b of out.filter( ( x ) => ! x.hint && builder( x ) ) ) {
+		const fits = ( h, c ) => ! used.has( h ) && sameKind( h, c ) && ( ! h.dc || h.dc === c.dc );
+		const lone = records.filter( ( h ) => fits( h, b ) && samePlace( h, b ) );
+		if ( 1 === lone.length && ! out.some( ( x ) => x !== b && ! x.hint && fits( lone[ 0 ], x ) ) ) {
+			b.hint = lone[ 0 ].id;
+			used.add( lone[ 0 ] );
 		}
 	}
 	// An unpaired pick builder needs no record: its custom-build gap row (lib/intake-pagemap.mjs) already lists it.
