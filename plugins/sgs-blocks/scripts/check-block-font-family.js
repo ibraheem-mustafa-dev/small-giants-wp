@@ -5,6 +5,10 @@
  * gives it; a block takes its type from `inherit`, a `var(--wp--preset--font-family--…)` token or a generic family
  * (`monospace` for code) instead. Found 2026-12-01: the product card's percentage-off badge and stock line in Inter.
  *
+ * A block styled after a platform's own widget (a reviews strip in the platform's look) may state that platform's font as
+ * the default of a token the site or a setting can override, never as the value itself (Bean, 2026-12-01):
+ * `font-family: var(--sgs-review-font, 'Helvetica Neue', Arial, sans-serif)` passes, since a name inside var() is a fallback.
+ *
  *     node scripts/check-block-font-family.js --check       exit 1 naming each offending declaration
  *     node scripts/check-block-font-family.js --self-test   proves the reader flags a named family and passes the rest
  *
@@ -79,6 +83,7 @@ function selfTest() {
 		[ ".a { font-family: 'Inter', sans-serif; }", 1 ],
 		[ '.a { font-family: Georgia; }', 1 ],
 		[ '.a { font-family: inherit; } .b { font-family: monospace; } .c { font-family: var(--wp--preset--font-family--body, sans-serif); }', 0 ],
+		[ ".r { font-family: var(--sgs-review-font, 'Helvetica Neue', Arial, sans-serif); }", 0 ],
 	];
 	const bad = cases.filter( ( [ css, n ] ) => offenders( css, path.join( BLOCKS, 'x.css' ) ).length !== n );
 	console.log( bad.length ? `[block-font-family] self-test FAIL: ${ bad.map( ( b ) => b[ 0 ] ).join( ' | ' ) }` : '[block-font-family] self-test: PASS' );
