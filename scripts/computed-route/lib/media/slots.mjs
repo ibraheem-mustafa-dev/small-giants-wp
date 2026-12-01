@@ -22,12 +22,12 @@ function load() {
 			.filter( ( m ) => Array.isArray( m.kinds ) && m.kinds.length && 'object' === attrs[ slotAttr( m.prefix, 'Source' ) ]?.type )
 			.map( ( m ) => {
 				const has = ( base, type ) => ( type === [].concat( attrs[ slotAttr( m.prefix, base ) ]?.type ?? [] )[ 0 ] ? slotAttr( m.prefix, base ) : null );
-				return { prefix: m.prefix, context: m.context, kinds: m.kinds, source: slotAttr( m.prefix, 'Source' ), alt: has( 'Alt', 'string' ), decorative: has( 'Decorative', 'boolean' ), caption: has( 'Caption', 'string' ), ratio: has( 'Ratio', 'object' ), height: has( 'Height', 'object' ), minHeight: has( 'MinHeight', 'object' ) };
+				return { prefix: m.prefix, context: m.context, kinds: m.kinds, source: slotAttr( m.prefix, 'Source' ), alt: has( 'Alt', 'string' ), decorative: has( 'Decorative', 'boolean' ), caption: has( 'Caption', 'string' ), ratio: has( 'Ratio', 'object' ), height: has( 'Height', 'object' ), minHeight: has( 'MinHeight', 'object' ), loading: has( 'Loading', 'string' ) };
 			} );
 	}
 }
 
-/** @param {string} slug Block name. @return {Object[]} Its adopted media slots: { prefix, context, kinds, source, alt, decorative, caption, ratio, height, minHeight }. */
+/** @param {string} slug Block name. @return {Object[]} Its adopted media slots: { prefix, context, kinds, source, alt, decorative, caption, ratio, height, minHeight, loading }. */
 export function blockMediaSlots( slug ) {
 	index || load();
 	return index[ slug ] || [];

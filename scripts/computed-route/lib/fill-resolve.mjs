@@ -7,7 +7,8 @@ import { setAttr, refOf } from './tree.mjs';
 import { knownPaths, OWNED } from './fill-prop.mjs';
 import { presenceDecisions, textDecisions, linkDecisions } from './fill-presence.mjs';
 import { linkAttrDecisions, blockSupportsAnchor } from './fill-link-attrs.mjs';
-import { mediaDecisions, mediaAt, captionOf, factImage, pictureSlotOf, pictureSettles, withSizing } from './fill-media.mjs';
+import { mediaDecisions, mediaAt, captionOf, factImage, pictureSlotOf, pictureSettles, withSizing, pictureRects } from './fill-media.mjs';
+import { loadLaterWrites } from './media/load-later.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 import { mapDecisions } from './fill-map.mjs';
 import { iconDecisions } from './fill-icon.mjs';
@@ -174,6 +175,8 @@ function fillContent( st, rec, ref, cal ) {
 	const imageTarget = rec.targets.find( ( t ) => t.slot === imageSlot && t.finder?.tpl ) ?? rec.targets.find( ( t ) => t.finder?.tpl );
 	const media = mediaDecisions( { slots: blockMediaSlots( rec.name ), attributes: node.attributes || {}, reads, caption: captionOf( atDesktop ), media: { ...st.media, origin: st.origin }, fact: factImage( st.facts, imageTarget?.finder.tpl, st.rootComponent ) } );
 	take( media );
+	// A picture the draft draws below the first screen at every width loads later (lib/media/load-later.mjs).
+	take( loadLaterWrites( { slots: blockMediaSlots( rec.name ), attributes: node.attributes || {}, rects: pictureRects( { targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], widths: CONTENT_WIDTHS, at } ) } ) );
 	take( iconDecisions( { svg: atDesktop[ '' ]?.svg ?? null, schema: blockSchema( rec.name ), attributes: node.attributes || {}, href: hrefs[ '' ] ?? '' } ) );
 	// Each list item's own marker, read at the item's marker part, and the list's marker type (lib/fill-list-marker.mjs).
 	st.db && take( listMarkerDecisions( { db: st.db, block: rec.name, cal, attributes: node.attributes || {}, reads: atDesktop } ) );

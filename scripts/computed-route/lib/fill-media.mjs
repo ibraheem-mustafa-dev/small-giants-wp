@@ -128,6 +128,18 @@ export function withSizing( { entry, snap, declared, parentSnap = null, parentDe
 	};
 }
 
+// The page position of the node's one picture per read width ({ width: { y, h } }), for lib/media/load-later.mjs: the
+// picture's own target (the slot pictureSlotOf names at the content width), read where the draft draws it. {} when the
+// node holds no single picture. targets: the node's skeleton targets; readAt( target, width ): that element's read.
+export function pictureRects( { targets, readAt, widths, at } ) {
+	const slot = pictureSlotOf( Object.fromEntries( targets.map( ( t ) => [ t.slot, readAt( t, at ) ] ) ) );
+	const target = null === slot ? null : targets.find( ( t ) => t.slot === slot );
+	if ( ! target ) {
+		return {};
+	}
+	return Object.fromEntries( widths.map( ( w ) => [ w, readAt( target, w ) ] ).filter( ( [ , s ] ) => s && ! s.missing && s.rect && s.rect.h > 0 ).map( ( [ w, s ] ) => [ w, { y: s.rect.y, h: s.rect.h } ] ) );
+}
+
 // The slot of the one picture a node holds, the image its image settings describe: the node's own element when it is a
 // picture (an image read, or a picture's own name), else the single descendant slot that is one. snaps: { slot: the
 // element's desktop read }. null when none or when two slots each are one.
