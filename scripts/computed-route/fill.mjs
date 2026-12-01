@@ -420,8 +420,9 @@ export async function fillSurface( o ) {
 		result.writes.push( ...sticky.writes );
 		result.notes.push( ...sticky.notes );
 		// The render's resting turn of an element whose written hover state has no rest pose (a tilt the draft sets by a template
-		// value) is that state's restRotate (lib/fill-rest-rotate.mjs); motionSettled below settles its transform row.
-		const tilted = restRotateWrites( { unmapped: result.unmapped, writes: motion.writes, nodes, flat, refOf, mdb: motionDb( db ), reads, schema: loadMotionSchema() } );
+		// value) is that state's restRotate, a loop card's the list its copies' turns repeat (lib/fill-rest-rotate.mjs); motionSettled
+		// below settles its transform row.
+		const tilted = restRotateWrites( { unmapped: result.unmapped, writes: motion.writes, nodes, flat, refOf, mdb: motionDb( db ), reads, schema: loadMotionSchema(), inventory } );
 		result.writes.push( ...tilted.writes );
 		result.notes.push( ...tilted.notes );
 		// The resting timing and rest-length rows a motion part's written hover state holds (lib/fill-motion-settle.mjs).

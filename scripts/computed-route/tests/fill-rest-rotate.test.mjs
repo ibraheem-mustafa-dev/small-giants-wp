@@ -20,14 +20,14 @@ const turn = ( deg, e = 0, f = 0 ) => {
 	return `matrix(${ [ Math.cos( r ), Math.sin( r ), -Math.sin( r ), Math.cos( r ), e, f ].map( ( n ) => Number( n.toFixed( 6 ) ) ).join( ', ' ) })`;
 };
 const BLOCK = 'sgs/product-card';
-const run = ( { value = turn( -1 ), slot = '', state = null, held = {}, node: draft = {}, reveal = false } = {} ) => {
+const run = ( { value = turn( -1 ), slot = '', state = null, held = {}, node: draft = {}, reveal = false, inventory = null, ref = 'Root/4#0' } = {} ) => {
 	const doc = { v: 1, elements: { root: { hover: { state: { values: { rotate: 0, translateX: -4, translateY: -6, duration: 350, ...held } } } } } };
 	const node = { name: BLOCK, attributes: { sgsMotion: doc } };
-	const nodes = [ { index: 0, name: BLOCK, node: { draftRef: { tpl: 'Root/4#0' }, ...draft }, targets: [ { id: 't', slot: '' }, { id: 't2', slot: '.sgs-product-card__body' } ] } ];
+	const nodes = [ { index: 0, name: BLOCK, node: { draftRef: { tpl: ref }, ...draft }, targets: [ { id: 't', slot: '' }, { id: 't2', slot: '.sgs-product-card__body' } ] } ];
 	const writes = [ { node: 'n1', attr: 'sgsMotion', how: 'motion', after: doc } ];
 	const row = { property: 'transform', value, node: 'n1', block: BLOCK, slot, state, reason: 'no-setting' };
 	const reads = { widths: {} };
-	const opts = { unmapped: [ row ], writes, nodes, flat: [ node ], refOf: () => 'n1', mdb, reads, schema };
+	const opts = { unmapped: [ row ], writes, nodes, flat: [ node ], refOf: () => 'n1', mdb, reads, schema, inventory };
 	// A reveal mark on the same element is written after the motion pass, as fill.mjs runs them: it replaces the node's document.
 	reveal && revealMarkWrites( { nodes, flat: [ node ], refOf: () => 'n1', inventory: { elements: [ { key: 'Root/4#0', data: { reveal: '' } } ] }, mdb, schema } );
 	const out = restRotateWrites( opts );
@@ -55,7 +55,7 @@ test( 'negative controls: no turn, more than a turn, a turn that differs by widt
 	for ( const draft of [ { itemTemplate: true }, { eachRecord: true } ] ) {
 		const r = run( { node: draft } );
 		assert.equal( r.values.restRotate, undefined, 'one copy\'s turn is never given to every item of a loop' );
-		assert.match( r.out.notes[ 0 ], /first copy only/ );
+		assert.match( r.out.notes[ 0 ], /holds no resting transform of its copies/ );
 		assert.equal( r.settled.unmapped.length, 1, 'the row stays raised' );
 	}
 } );
@@ -81,4 +81,37 @@ test( 'a document the motion schema refuses is not written, and a note says so',
 	const r = run( { held: { duration: 'not a time' } } );
 	assert.equal( r.values.restRotate, undefined );
 	assert.match( r.out.notes.join( ' ' ), /sgsMotion refused/ );
+} );
+
+// A card standing for every item of a loop (the shop's product template): each copy's resting turn, read by the inventory in
+// document order (lib/skeleton-inventory.mjs records `transform`), as the shortest list that repeats to give them (the hover
+// state's restRotate angle list, which the framework cycles by the item's place: class-sgs-motion-rotation.php::nth_rules).
+const CARD = 'Root>Card@31#0/0#0';
+const copies = ( turns ) => ( { elements: [ { key: 'Root/2#0' }, ...turns.map( ( t, i ) => ( { key: `Root>Card@31#${ i }/0#0`, ...( null === t ? {} : { transform: 'string' === typeof t ? t : turn( t ) } ) } ) ), { key: 'Root>Card@31#0/1#0', transform: turn( 9 ) } ] } );
+const loop = ( turns, o = {} ) => run( { node: { itemTemplate: true, eachRecord: true }, ref: CARD, value: turn( turns[ 0 ] ?? 0 ), inventory: copies( turns ), ...o } );
+
+test( 'MUST FAIL: a loop card takes the resting turns of its copies, in order, as the shortest repeating angle list, and its row is settled', () => {
+	const shop = loop( [ -1, 1, -0.6, 1.2, -1.2 ] );
+	assert.deepEqual( shop.values.restRotate, [ -1, 1, -0.6, 1.2, -1.2 ] );
+	assert.equal( shop.out.writes.length, 1 );
+	assert.equal( shop.settled.unmapped.length, 0, 'the first copy, which the row was read at, is the first angle of the list' );
+	assert.deepEqual( loop( [ -1, 1, -1, 1, -1, 1, -1 ] ).values.restRotate, [ -1, 1 ], 'the shortest list that repeats to the copies' );
+	assert.deepEqual( loop( [ 2, 0, -2, 2, 0, -2 ] ).values.restRotate, [ 2, 0, -2 ], 'an unturned copy is an angle of 0 in the list' );
+	assert.equal( loop( [ -1, -1, -1 ] ).values.restRotate, -1, 'copies all turned alike are one angle' );
+	assert.equal( loop( [ 1.5 ] ).values.restRotate, 1.5, 'one copy is one angle' );
+} );
+
+test( 'negative controls: copies that follow no list of up to 12 angles, a copy that is more than a turn, and an inventory with no copy read write nothing, and a note says why', () => {
+	const thirteen = loop( [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 ] );
+	assert.equal( thirteen.values.restRotate, undefined );
+	assert.match( thirteen.out.notes.join( ' ' ), /no list of up to 12 angles/ );
+	assert.equal( loop( [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ] ).values.restRotate.length, 12, 'twelve angles is the most a list holds' );
+	const moved = loop( [ -1, 'matrix(1, 0, 0, 1, 4, 0)', -1 ] );
+	assert.equal( moved.values.restRotate, undefined );
+	assert.match( moved.out.notes.join( ' ' ), /more than a turn/ );
+	const old = run( { node: { itemTemplate: true }, ref: CARD, inventory: { elements: [ { key: CARD } ] } } );
+	assert.equal( old.values.restRotate, undefined, 'an inventory read before copies recorded their turn says nothing of them' );
+	assert.match( old.out.notes.join( ' ' ), /holds no resting transform of its copies/ );
+	const first = loop( [ 2, -1 ], { value: turn( 3 ) } );
+	assert.equal( first.values.restRotate, undefined, 'a list whose first angle is not the turn the row read is not the same copies' );
 } );

@@ -77,7 +77,8 @@ export function restPoseGives( raw, values ) {
 	if ( [ values.restRotateX, values.restRotateY ].some( ( v ) => undefined !== v && 0 !== Number( v ) ) || values.perspectiveOn ) {
 		return false;
 	}
-	const deg = Number( values.restRotate ?? 0 );
+	// A rest angle list turns each repeated item by its place: the element read is the first copy, so its first angle.
+	const deg = Number( [ values.restRotate ?? 0 ].flat()[ 0 ] ?? 0 );
 	if ( ! Number.isFinite( deg ) ) {
 		return false;
 	}
