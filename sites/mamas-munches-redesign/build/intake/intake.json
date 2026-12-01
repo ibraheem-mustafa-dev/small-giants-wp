@@ -60710,7 +60710,15 @@
    "postType": "page",
    "collection": "static",
    "flags": [],
-   "id": null
+   "id": null,
+   "parts": [
+    {
+     "kind": "builder",
+     "label": "Build your Zookie",
+     "owner": "page",
+     "draftId": "Home.dc.html:76:1 <section>"
+    }
+   ]
   },
   {
    "route": "Product.dc.html",
@@ -60801,18 +60809,6 @@
    "flags": [],
    "id": null,
    "draftId": "surfaces.json S-34"
-  },
-  {
-   "slug": "choice-flow-build-your-zookie",
-   "title": "Build your Zookie",
-   "parent": null,
-   "template": null,
-   "menus": [],
-   "postType": "sgs_choice_flow",
-   "collection": "static",
-   "flags": [],
-   "id": null,
-   "draftId": "surfaces.json S-08"
   },
   {
    "slug": "footer",
@@ -154777,14 +154773,6 @@
    "mark": "accept",
    "markedOn": "2026-10-26",
    "carriedFrom": "2026-10-19T01:02:50.451Z"
-  },
-  {
-   "rowId": "page:sgs_choice_flow:choice-flow-build-your-zookie",
-   "rowType": "page-map",
-   "contentHash": "8e3a04381591147d5a200a0589c988c83be5f0465fc3716e1978c819adb1fe5f",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T22:25:10.523Z"
   },
   {
    "rowId": "page:sgs_footer:footer",

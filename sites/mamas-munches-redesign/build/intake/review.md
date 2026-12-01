@@ -6,7 +6,7 @@ Taken on 2026-11-22T06:36:11.196Z; manifest 1.0, files hash f704ad40997ea61b.
 
 How to mark: put x in a section's `Accept all: [ ]` box to give every row the section's first mark; to mark one row differently, write its mark in that row's Mark cell (a row's own mark always beats Accept all). Flag rows left blank are accepted as flagged and not-a-defect rows left blank stay not defects; every other row needs Accept all or its own mark. Rows marked **changed** differ from the last export, lost their old mark and come first. Then run `node scripts/computed-route/intake.mjs --apply-review mamas-munches-redesign`.
 
-Rows: 1684; 779 need reading, 905 are confident proposals that Accept all covers (skeleton block choices 878, missing features 27).
+Rows: 1683; 778 need reading, 905 are confident proposals that Accept all covers (skeleton block choices 878, missing features 27).
 
 Not defects counted, not listed: breakpoint 6, reached-when-forced 206, render-wins 713.
 
@@ -38,7 +38,6 @@ Accept all: [ ]
 | `page:page:home` | Home.dc.html → Handmade lactation cookies (page, static, front-page) | home | footer-shop #2 | accept |
 | `page:page:my-account` | Account.dc.html → My account (page, static, page) | my-account |  | accept |
 | `page:product:product` | Product.dc.html → Product (product, live, single-product) | product | footer-shop #3, header #3, drawer-menu-links #2 | accept |
-| `page:sgs_choice_flow:choice-flow-build-your-zookie` | (no route) → Build your Zookie (sgs_choice_flow, static) | choice-flow-build-your-zookie |  | accept |
 | `page:sgs_drawer:drawer-menu` | (no route) → Menu (sgs_drawer, static) | drawer-menu |  | accept |
 | `page:sgs_footer:footer` | (no route) → Footer (sgs_footer, static) | footer |  | accept |
 | `page:sgs_form:form-send` | (no route) → send (sgs_form, static) | form-send |  | accept |
