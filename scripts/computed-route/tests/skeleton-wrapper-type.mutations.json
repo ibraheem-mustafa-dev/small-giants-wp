@@ -1,0 +1,6 @@
+[
+	{"file":"lib/skeleton-part-pairing.mjs", "find":" && ! ( typed( g ) && wrapsWords( e ) ) ) ];", "replace":" ) ];", "why":"a wrapper round several elements' words is paired to a part whose settings carry typography"},
+	{"file":"lib/skeleton-part-pairing.mjs", "find":"&& wordsOf( d ) ).length > 1;", "replace":"&& wordsOf( d ) ).length > 0;", "why":"a wrapper round one element's words is kept off the part those words are"},
+	{"file":"lib/skeleton-part-pairing.mjs", "find":"const wrapsWords = ( e ) => 'box' === kindOf.get( e ) && ! wordsOf( e ) &&", "replace":"const wrapsWords = ( e ) => false &&", "why":"no wrapper is judged by the words it holds"},
+	{"file":"lib/skeleton-part-pairing.mjs", "find":".filter( ( st ) => TYPE_PROPS.has( st?.property ) )", "replace":".filter( ( st ) => 'padding' === st?.property )", "why":"a part is judged typographic by a property that is not type"}
+]

@@ -58,6 +58,8 @@ const ALNUM = /[\p{L}\p{N}]/u;
 // must be than the next part.
 export const PLACE_NEAR = 0.12;
 const LIST_TAGS = new Set( [ 'ul', 'ol', 'menu' ] );
+// The properties that set type: a part whose settings write any of them prints words in that type.
+const TYPE_PROPS = new Set( [ 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'color' ] );
 const PLACE_MARGIN = 2;
 // The second candidate of an element whose part another element of the same item also claims.
 const SHARED = Object.freeze( { head: '(another element of the same item claims this part)', shared: true, inside: new Set() } );
@@ -468,8 +470,15 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	const looksOf = new Map( absorbed.map( ( a ) => [ a.element, a.looks ] ) );
 	const filledPart = ( g ) => g.painted && ! g.pseudo;
 	const fills = ( e ) => ( looksOf.get( e ) || [] ).some( ( l ) => [ 'background', 'border' ].includes( l ) );
+	// A wrapper with no words of its own round the words of two or more elements (a card body holding the title, the description and
+	// the price) owns no typography: the type read at it is whichever of those words comes first. It is never a part whose settings
+	// carry typography, which would be read from another part's words (a description set in the title's type).
+	const typeParts = new Set( Object.values( calibration.settings || {} ).filter( ( st ) => TYPE_PROPS.has( st?.property ) ).flatMap( ( st ) => [ st.slot, ...( st.slots || [] ) ] ).filter( Boolean ).map( templateOf ) );
+	const typed = ( g ) => g.members.some( ( t ) => typeParts.has( t ) );
+	const wordsOf = ( e ) => ALNUM.test( String( e.words ?? '' ) );
+	const wrapsWords = ( e ) => 'box' === kindOf.get( e ) && ! wordsOf( e ) && order.filter( ( d ) => isAbove( e, d ) && wordsOf( d ) ).length > 1;
 	const baseSets = new Map( order.map( ( e ) => {
-		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) ) ];
+		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) ) ];
 	} ) );
 	const below = new Map( order.map( ( e ) => [ e, order.filter( ( d ) => isAbove( e, d ) ) ] ) );
 	let flatNow = new Map();
