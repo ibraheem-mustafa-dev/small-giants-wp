@@ -28,6 +28,10 @@ Run the `wsl` commands below from PowerShell: Git Bash rewrites `/mnt/c/...` int
 - `WP_ENVIRONMENT_TYPE` is `local` and WP-Cron is disabled.
 - LiteSpeed Cache is deactivated on Sandybrown; the Hostinger must-use plugins are moved to `wp-content/mu-plugins-disabled/`.
 
+## Clone-and-draft pairs for eye checks
+
+`bash scripts/local-wp/compare-sites.sh start` (also `status`, `stop`) serves each client's Claude Design draft beside its clone's scratch copy so the two can be compared by eye: the drafts of Mama's (port 5390), Eye Care (5391) and Indus (5392) from `sites/<client>/handoff`, against the clones on `local-mediatest-rc-mm` (8131), `local-mediatest-rc-ec` (8133) and `local-mediatest-rc-in` (8132). It also writes and serves a landing page, `http://localhost:5399/` (folder `E:\sgs-tmp\compare-sites`), that links every page of every pair; `scripts/local-wp/compare-sites-index.py <out.html>` builds it from each clone's public page list and each client's page map, and `start` rebuilds it every time, still writing the other clients' cards when one clone is down. The draft servers run in their own sessions inside WSL, which never idles out (`C:\Users\Bean\.wslconfig`: `vmIdleTimeout=-1`, `instanceIdleTimeout=-1`), so they outlive the Claude Code session that started them and log to `/tmp/sgs-compare-<port>.log`; `stop` stops only the four servers the script started, never a clone. After a PC restart run `start` once (it also wakes WSL and the clones' Apache). Run it from Git Bash and do not `wsl --shutdown`.
+
 ## Start after a reboot
 
 ```

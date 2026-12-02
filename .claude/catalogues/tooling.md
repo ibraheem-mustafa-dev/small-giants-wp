@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 1833 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 1835 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1027 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 8 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -577,8 +577,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrate-core-blocks/block_parser.py` | manifest+script-call+test-import | Span-preserving WordPress block-comment parser. |
 | `migrate-core-blocks/build_register.py` | manifest+script-call | Track C register builder — read-only survey of replaceable core blocks. |
 | `migrate-core-blocks/capture-page.js` | manifest | Generic Track C first-paint capture: screenshots a URL at 375/768/1440 into reports/visual-diff/ and flags horizontal overflow. |
-| `migrate-core-blocks/contract.py` | manifest+script-call | Shared contract between the migration driver and pairing modules. |
-| `migrate-core-blocks/driver.py` | manifest+script-call+test-import | Track C migration driver — swaps core blocks for their SGS replacements. |
+| `migrate-core-blocks/contract.py` | manifest+script-call+skill | Shared contract between the migration driver and pairing modules. |
+| `migrate-core-blocks/driver.py` | manifest+script-call+skill+test-import | Track C migration driver — swaps core blocks for their SGS replacements. |
 | `migrate-core-blocks/lint-page.py` | manifest+script-call+test-import | Lint (and optionally fix) banned core blocks in a PAGE's block markup. |
 | `migrate-core-blocks/migrate-details-to-accordion.py` | manifest | core/details -> sgs/accordion + sgs/accordion-item (N sibling details -> 1 accordion). |
 | `migrate-core-blocks/pairings/__init__.py` | manifest+script-call |  |
@@ -872,7 +872,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `setting-record/computed.py` | manifest+script-call | Compute a property's value on an element of a rendered page, offline: the cascade (cascade.py), inheritance, var() |
 | `setting-record/diff.py` | hook+manifest+script-call+test-import | What one setting changes: a plain render and a changed render of the same block compared, as placements. |
 | `setting-record/included-files.php` | script-call | Loaded before the offline runner (php -d auto_prepend_file=...) by the setting check's renderer (render.py::Renderer): when the render ends it writes… |
-| `setting-record/instances.py` | manifest+script-call | The renders an offline block check needs to see what every setting of one block changes. |
+| `setting-record/instances.py` | manifest+script-call+skill | The renders an offline block check needs to see what every setting of one block changes. |
 | `setting-record/leaf_values.py` | script-call | Test values for the settings `instances.py` cannot value from a type and a name alone, read from the block's own code. |
 | `setting-record/loaded.py` | manifest+script-call | Which files of src/shared a block's front end loads: what its browser verdicts depend on beyond its own folder. |
 | `setting-record/proof.py` | manifest+script-call | Prove each placement the run found with the cascade, and decide its kind. |
@@ -1020,7 +1020,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_table.py` | script-call | The names the Cart and Checkout look table builds (`includes/woocommerce/commerce-look/selectors.json`). |
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 
-#### `scripts/` — 876 scripts
+#### `scripts/` — 878 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1142,7 +1142,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/brand-registry.mjs` | script-call | The brand and contact registry (plugins/sgs-blocks/includes/data/brand-registry.json, FP-1): read from the one file, never copied into a table here.… |
 | `computed-route/lib/browser-close.mjs` | script-call | Closing a Chromium browser without waiting on a page that cannot answer. A graceful close waits on every page's main thread (Playwright's own bound… |
 | `computed-route/lib/build-compare.mjs` | manifest+script-call+skill | The sgs-blocks build on a local mirror against the build on a test site, before a mirror's database is pushed |
-| `computed-route/lib/cache.mjs` | hook+manifest+script-call+test-import | What a reader works from for one block (§3.2): the setting record and the client's site look, in the keys the route reads… |
+| `computed-route/lib/cache.mjs` | hook+manifest+script-call+skill+test-import | What a reader works from for one block (§3.2): the setting record and the client's site look, in the keys the route reads… |
 | `computed-route/lib/calibrate-content.mjs` | manifest+script-call | The content side of the setting record's instance planning (FR-47-2, Spec 48 §3.2): which elements a setting makes appear or disappear |
 | `computed-route/lib/calibrate-instances.mjs` | manifest+script-call | Which instances one block's plan holds (FR-47-2): a default per fixture variant, then one marked instance per setting and marker, each carrying the… |
 | `computed-route/lib/calibrate-markers.mjs` | manifest+script-call | The marker values the record's instance plans write into one setting (Spec 48 §3.2 marker table). Each marker: { label, attrs, expect: { width: value… |
@@ -1785,6 +1785,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lint-naming-conventions.py` | manifest+test-import | CI linter for the SGS WordPress Framework naming conventions. |
 | `lint-patterns-for-personal-data.py` | manifest+npm+test-import | Lint SGS pattern PHP files for hardcoded personal data. |
 | `local-wp/backup-remote-db.sh` | script-call | Backs up a deploy target's database on its own server, outside public_html, and proves the backup is whole. |
+| `local-wp/compare-sites-index.py` | script-call | Writes the landing page for the clone-and-draft pairs (scripts/local-wp/compare-sites.sh): every page of every pair as a draft |
+| `local-wp/compare-sites.sh` | script-call | The three clone-and-draft pairs for eye checks (Mama's, Eye Care, Indus): each client's draft on its own port, its clone on its scratch copy, and one… |
 | `local-wp/export-block-tree.php` | — | Prints a post's blocks as a scripts/wp-build-page.js tree (an array of { name, attributes, innerBlocks }), so a hand edit starts from what the post… |
 | `local-wp/mirror_precheck.py` | script-call | The two checks push-to-remote.sh makes on a mirror's content before it copies the mirror onto a test site. |
 | `local-wp/mirror_theme_json.py` | script-call | : write the theme.json a local mirror must run, the same bytes a deploy ships to the test site it copies. |
@@ -1845,7 +1847,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `parity/lib/captures.mjs` | manifest+script-call | The files draft-live-walk.mjs owns in its output folder (GAP-CHECKLIST.md section 41): each side's state shots |
 | `parity/lib/chrome-compare.mjs` | script-call | Full-check comparisons for draft-live-walk.mjs (GAP-CHECKLIST.md section 11): painted ground and text inset, a root's inventory (text, order, media… |
 | `parity/lib/chrome-walk.mjs` | script-call | Full-check glue for draft-live-walk.mjs: samples motion after each action, collects each pair's painted ground, text inset and (for `inventory: true`… |
-| `parity/lib/chrome.mjs` | manifest+script-call | Full-check in-page collectors for draft-live-walk.mjs. Each is passed to page.evaluate(), so each is self-contained. GAP-CHECKLIST.md section 11 says… |
+| `parity/lib/chrome.mjs` | manifest+script-call+skill | Full-check in-page collectors for draft-live-walk.mjs. Each is passed to page.evaluate(), so each is self-contained. GAP-CHECKLIST.md section 11 says… |
 | `parity/lib/collect.mjs` | manifest+script-call | In-page collectors for draft-live-walk.mjs. Every function here is passed to page.evaluate(), so each one is self-contained (no closures over module… |
 | `parity/lib/compare-state.mjs` | manifest+script-call | One state's comparison for draft-live-walk.mjs: every named pair, the drive log, the automatic check, load entrances and links, each difference… |
 | `parity/lib/compare.mjs` | manifest+script-call+skill | Compares one pair's draft and live snapshots and returns the differences. |

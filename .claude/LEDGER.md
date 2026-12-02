@@ -1,7 +1,7 @@
 ---
 doc_type: ledger
 project: small-giants-wp
-last_updated: 2026-12-01
+last_updated: 2026-12-02
 ---
 
 # small-giants-wp: LEDGER (the one living status)
@@ -14,7 +14,7 @@ Current status only. Parked work lives in the spec (or plan) of its area, never 
 - **Next:** plan `plans/2026-11-25-land-fixes-and-editor-cleanup.md` Task 10 "Left": the Eye Care and Indus reclones are done; your own fault register (from the three local clone-and-draft pairs), then my reconciliation with my findings, then root causes and designs you approve, then fixes, then a third Mama's reclone.
 - **The rest of the WordPress framework is frozen** (your decision, 2026-11-12): security updates and client fixes only. The web engine is a separate project (`C:\Users\Bean\Projects\small-giants-engine`, its own LEDGER).
 - **Live sites:** Mama's Munches is a live shop (`mamasmunches.com`); Indus and Eye Care are signed off; the new SGS website is live on its own domain and the MIC placeholder at the root of `mic-test`. Each site's open items sit in its own brief (`sites/<client>/CLAUDE.md`).
-- **Need you:** nothing for the clone work now. For the new SGS website (plan `plans/2026-11-28-sgs-redesign-swap.md`): confirm the test message reached the Formspree owner's inbox, and submit the sitemap in Search Console.
+- **Need you:** for the clone work, finish your three fault registers (Mama's, Eye Care, Indus); nothing is fixed before they are in and the designs are approved. One wording choice is open: the Baby Shower gift card price ("£10 – £100" on the live shop against the draft's "from £15"; I recommend "from £10"). For the new SGS website (plan `plans/2026-11-28-sgs-redesign-swap.md`): confirm the test message reached the Formspree owner's inbox, and submit the sitemap in Search Console.
 
 ## Blockers
 
@@ -24,7 +24,7 @@ Current status only. Parked work lives in the spec (or plan) of its area, never 
 
 Governing spec: `specs/48-CLONING-SYSTEM.md`.
 
-**State (2026-12-01):** every fix is on `main` and pushed (code head `4f727cfa0`); no fix branch is open. Mama's second reclone passed all 24 surfaces with faults open (Task 35). The Eye Care and Indus reclones are done (worktree `E:/sgs-tmp/wt-reclone2`; Mama's outputs in `E:/sgs-tmp/wt-rehearsal`; keep both); Indus clones stay on the local copy because `indus-test` is protected like `eye-care-test`. The full gate tier passed (26 of 26), the setting record is re-stamped with its browser pass, and Task 37 B ("Load later") is proven; Task 37 A is not started. The `eye-care-clone-test` copy and deploy are parked (Bean). Bean is writing his own fault register from three clone-and-draft pairs running locally (`bash scripts/local-wp/compare-sites.sh start`, `http://localhost:5399/`); my first reading is `reports/2026-12-01-clone-faults/register.md`, to reconcile with his, and nothing is fixed until his register is in and its solution designs are approved. `eye-care-test` runs `224611814` (account menu, basket and checkout not checked there). Resume at Task 10 "Left", then Task 35 "Left". Heavy jobs queue through `scripts/computed-route/tools/heavy-slot.mjs run`; two may run at once when the machine is quiet.
+**State (2026-12-02):** every fix is on `main` and pushed (route code head `4f727cfa0`, tooling head `504be105c`); no fix branch is open. Mama's second reclone passed all 24 surfaces with faults open (Task 35). The Eye Care and Indus reclones are done (worktree `E:/sgs-tmp/wt-reclone2`; Mama's outputs in `E:/sgs-tmp/wt-rehearsal`; keep both); Indus clones stay on the local copy because `indus-test` is protected like `eye-care-test`. The full gate tier passed (26 of 26), the setting record is re-stamped with its browser pass, and Task 37 B ("Load later") is proven; Task 37 A is not started. The `eye-care-clone-test` copy and deploy are parked (Bean). Bean is writing his own fault registers (`.claude/reports/2026-12-01-clone-faults/register mamas.md`, `register eye care.md`, `register indus.md`: his files, untracked, still being written; Indus's is empty) from three clone-and-draft pairs running locally (`bash scripts/local-wp/compare-sites.sh start`, `http://localhost:5399/`); my first reading is `reports/2026-12-01-clone-faults/register.md`, to reconcile with his, and nothing is fixed until his register is in and its solution designs are approved. `eye-care-test` runs `224611814` (account menu, basket and checkout not checked there). Resume at Task 10 "Left", then Task 35 "Left". Heavy jobs queue through `scripts/computed-route/tools/heavy-slot.mjs run`; two may run at once when the machine is quiet.
 
 ## Live sites
 
