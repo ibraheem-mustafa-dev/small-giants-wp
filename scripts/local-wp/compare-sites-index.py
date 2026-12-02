@@ -40,9 +40,17 @@ CLIENTS = [
 
 
 def clone_links(port):
-    url = f'http://localhost:{port}/wp-json/wp/v2/pages?per_page=100&_fields=slug,link'
-    with urllib.request.urlopen(url, timeout=30) as r:
-        return {p['slug']: urllib.parse.urlparse(p['link']).path for p in json.load(r)}
+    """{slug: path and query} of every page of a clone, from its public page list (all pages, 100 at a time)."""
+    out, page, pages = {}, 1, 1
+    while page <= pages:
+        url = f'http://localhost:{port}/wp-json/wp/v2/pages?per_page=100&page={page}&_fields=slug,link'
+        with urllib.request.urlopen(url, timeout=30) as r:
+            pages = int(r.headers.get('X-WP-TotalPages') or 1)
+            for p in json.load(r):
+                u = urllib.parse.urlparse(p['link'])
+                out[p['slug']] = u.path + (f'?{u.query}' if u.query else '')
+        page += 1
+    return out
 
 
 def page_rows(c, links):
@@ -58,7 +66,7 @@ def page_rows(c, links):
     rows = json.loads((REPO / 'sites' / c['client'] / 'build' / 'page-map.json').read_text(encoding='utf-8'))
     out = []
     for r in rows:
-        if r.get('route') and r.get('template') in ('front-page', 'page', 'home') and r['slug'] in links:
+        if r.get('route') and r.get('slug') and r.get('template') in ('front-page', 'page', 'home') and r['slug'] in links:
             label = r['slug'].replace('-', ' ').title()
             out.append((label, f"/{urllib.parse.quote(c['entry'])}#/{r['route']}", links[r['slug']]))
     return out
@@ -78,7 +86,12 @@ def card(c, links):
 
 
 def main(out):
-    cards = [card(c, clone_links(c['clone'])) for c in CLIENTS]
+    cards = []
+    for c in CLIENTS:
+        try:
+            cards.append(card(c, clone_links(c['clone'])))
+        except OSError as e:
+            cards.append(f"<section><h2>{html.escape(c['name'])}</h2><p class='note'>Its clone did not answer ({html.escape(str(e))}): run compare-sites.sh start again.</p></section>")
     page = ("<!doctype html><meta charset='utf-8'><title>Clone and draft pairs</title><style>"
             "body{font:16px/1.5 system-ui,sans-serif;margin:24px auto;max-width:1100px;padding:0 16px;color:#222}"
             "section{border:1px solid #ccc;border-radius:10px;padding:8px 20px 18px;margin:20px 0}"

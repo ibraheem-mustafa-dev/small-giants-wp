@@ -49,7 +49,7 @@ start() {
 		if answers "$port"; then echo "already up :$port $name"; continue; fi
 		case "$dir" in [A-Za-z]:*) wdir="$(wsl_path "$dir")" ;; *) wdir="$(wsl_path "$REPO/$dir")" ;; esac
 		# a server that does not answer is cleared first, so a stale one cannot hold the port; 0.0.0.0 inside WSL is what Windows' localhost reaches
-		wsl -d Ubuntu -- bash -c "pkill -f 'http.server $port ' || true" >/dev/null 2>&1
+		wsl -d Ubuntu -- bash -c "pkill -f '[h]ttp.server $port ' || true" >/dev/null 2>&1
 		# the server's request log goes to a file inside WSL: a log pipe that closed with this launcher made every file request fail
 		wsl -d Ubuntu -- bash -c "setsid -f python3 -m http.server $port --bind 0.0.0.0 --directory '$wdir' > /tmp/sgs-compare-$port.log 2>&1 < /dev/null" >/dev/null 2>&1
 		echo "started    :$port $name ($wdir)"
@@ -64,7 +64,7 @@ stop() {
 	local s port
 	for s in "${SERVERS[@]}"; do
 		port="${s%%|*}"
-		wsl -d Ubuntu -- bash -c "pkill -f 'http.server $port ' || true"
+		wsl -d Ubuntu -- bash -c "pkill -f '[h]ttp.server $port ' || true"
 		echo "stopped :$port"
 	done
 }
