@@ -14,7 +14,7 @@ For each of the 23 causes in `reconciliation.md` this gives what actually produc
 
 Each is explained in its design. A recommendation is given with every one; "approve all" accepts the recommendations.
 
-- **New settings (all designs):** approve the settings that truly do not exist, listed by name in "New settings proposed" below; each is off by default. There are 17: the 11 the audit found, and 6 more that came out of writing the from-the-draft rule for the twelve looks the finished site builds another way (the other six of those twelve need no new setting). Recommend: approve them, deciding the shop filter search box and the plain commerce note after the fixes they depend on.
+- **New settings (all designs):** approve the settings that truly do not exist, listed in "New settings proposed" below; each is off by default. There are 14, down from 17 after each was compared with how the finished sites build that piece today: 4 your finished sites already need (they use Custom CSS for them now), 8 your finished sites were built without (small; built last), 2 that wait on another fix. Recommend: approve them. Three calls come with the three that fell away: (1) the footer heading above a link list goes back to being its own block, your suggestion (recommended); (2) withdraw your 19 October mark that makes the Indus heritage row a timeline, so the steps block is used as on the finished site (recommended); (3) the Indus About and Trade side panels link through their button only, so the drawer card's tap area is the button, not the whole card (recommended; say if you want the whole card back).
 - **Design 0:** may a reclone be called finished without the comparison (recommend no), and the split of the 41 earlier "Bean's choice" rulings (recommend as sorted).
 - **Design 2 (Inner parts not matched):** when the draft draws an inner part (an arrow, an icon, a badge) and the pipeline cannot find it on the clone, should the whole run stop, or only that page fail its sign-off? Recommend: stop the run when a client's count of these rises above today's frozen count (through Design 0's stop list), so a new miss is never quiet and the misses already known do not block work while they are cleared.
 - **Design 3 (Wrong block chosen, or a piece absorbed or cut):** the Indus footer's gradient top line and glow (IN-015, IN-036): let the footer block accept decorative layers, as the hero does (a block change, no new setting, so no other site changes), or write them as Custom CSS as the finished site does? Recommend: decorative layers, because the draft holds real elements and that is the route that works for any draft.
@@ -39,7 +39,7 @@ Each is explained in its design. A recommendation is given with every one; "appr
 | 5 | Block or theme code needs a change | 33 | about 12 hours, 16 commits. | 23 of 27 rewritten points hold across Designs 5 and 11; 4 corrected |
 | 6 | Layout values with no home | 24 | about 16 hours, 18 commits. | 6 of 13 rewritten points hold across Designs 6 and 23; 7 corrected |
 | 7 | Vertical spacing vanishes | 22 | 2 hours, 3 commits. | 12 of 17 rewritten points hold across Designs 7 and 8; the count of 561 lost gaps on 199 boxes was reproduced |
-| 8 | Leftover CSS on the wrong box | 17 | 12 hours, 9 commits (the rule test alone about 4). | checked with Design 7 (12 of 17 hold across both); 3 parts corrected |
+| 8 | Leftover CSS on the wrong box | 16 | 12 hours, 9 commits (the rule test alone about 4). | checked with Design 7 (12 of 17 hold across both); 3 parts corrected |
 | 9 | Eye Care mega menus | 13 | 2 hours, 5 commits. | checked with Design 12; counts reproduced |
 | 10 | Hover and picked states | 10 | 10 hours, 7 commits. | 21 of 28 rewritten points hold across Designs 10, 14, 17 and 19; 7 corrected |
 | 11 | Defaults left on | 8 | about 7 hours, 5 commits. | checked with Design 5 (23 of 27 hold across both); 1 corrected |
@@ -54,7 +54,7 @@ Each is explained in its design. A recommendation is given with every one; "appr
 | 20 | Address, hours, social icons | 4 | about 1.5 hours, 3 commits. | checked with Design 3; 3 corrected |
 | 21 | Indus pages squash on scroll | 2 | 1 hour, 3 commits. | checked with Design 12; the fix as written would not have worked |
 | 22 | Lens flow | 20 | about 15 hours, 16 commits. | 7 of 12 rewritten points hold across Designs 15 and 22; 5 corrected |
-| 23 | Site data and catalogue | 9 | about 11 hours, 10 commits. | checked with Design 6; 3 corrected |
+| 23 | Site data and catalogue | 10 | about 11 hours, 10 commits. | checked with Design 6; 3 corrected |
 
 ## The order I would build them in
 
@@ -73,7 +73,7 @@ Your items first, most items explained first, except where one design is the gro
 
 You asked on 3 December how many items are still labelled as a settings gap, and whether each was checked against the finished site, the block code and the database. They had not all been, so one audit re-opened every proposal in the ten design drafts that adds something to a block or the theme. Each was checked in four places: the framework database, the block's own code, the theme, and how the finished site gets the look. I re-read a sample of its findings in the database and the saved blocks myself, and they held. Full table: `E:/sgs-tmp/tmp-review/reconcile/designs/new-setting-audit.md`.
 
-**The audit's result: of 63 proposals, 11 are settings that truly do not exist.** Writing the from-the-draft rule for the twelve looks the finished site builds another way (below) added six more.
+**The audit's result: of 63 proposals, 11 are settings that truly do not exist.** Writing the from-the-draft rule for the twelve looks the finished site builds another way (below) added six more. Then, on your question of 3 December, every one of the 17 was compared with how the finished sites build that piece today, and three fell away: **14 new settings**. The comparison is the last table of this section.
 
 | Verdict | Proposals | What happens to them |
 |---|---|---|
@@ -103,7 +103,7 @@ Where this section and a design's own text disagree, this section wins: the desi
 | MM-136 | Commerce note: a plain variant | Open until it is checked whether the note can sit inside the totals block as plain text |
 | EC-089 | Shop filter search box: padding and font size | Decide after Design 2 is built; the clone currently puts the box's border on the wrong element |
 
-**The twelve looks the finished site builds another way: the rule that reaches each from the draft.** The audit found six looks where the finished site uses Custom CSS and six where it uses a different block or layout. On 3 December you ruled that the finished sites are the reference data for working out the pipeline's logic, not a thing to copy. So each look was re-opened in the draft, the finished site and the clone's run output, and given a rule of the form "when the draft shows this, this stage writes that", which must work for a client with no finished site. I checked the findings that change a recommendation against the code and saved blocks. **The result: six need no new setting, and six are settings after all**, which takes the genuinely missing settings from 11 to 17. Three of my earlier recommendations are reversed and marked.
+**The twelve looks the finished site builds another way: the rule that reaches each from the draft.** The audit found six looks where the finished site uses Custom CSS and six where it uses a different block or layout. On 3 December you ruled that the finished sites are the reference data for working out the pipeline's logic, not a thing to copy. So each look was re-opened in the draft, the finished site and the clone's run output, and given a rule of the form "when the draft shows this, this stage writes that", which must work for a client with no finished site. I checked the findings that change a recommendation against the code and saved blocks. **The result: nine need no new setting, and three are settings after all** (six at first; the comparison with the finished sites took out the list heading, the timeline hover and the drawer-only link), which takes the genuinely missing settings from 11 to 14. Three of my earlier recommendations are reversed and marked.
 
 | Item | What the draft shows | The rule (what the pipeline does) | New setting? |
 |---|---|---|---|
@@ -113,10 +113,10 @@ Where this section and a design's own text disagree, this section wins: the desi
 | MM-042 words centred over a sticker | A sticker that centres its own two lines of text | A decorative layer whose draft element centres its children gets one inner container carrying that layout and height. | No |
 | IN-059 hero labels start further in | A row of labels with no side padding, flush with the heading | A nested container whose draft box fills its parent with no side padding is written as full width. Why Fill's existing gutter logic stayed silent here is not yet traced. | No |
 | IN-015, IN-036 footer gradient line and glow | Two empty elements placed on the footer's top edge and corner | They stay on the footer as decorative layers. Today the footer step moves every placed element into the bottom row, which is right for a floating button and wrong for these. The footer block must accept such layers, as the hero already does. **Reversed:** I recommended Custom CSS; the draft holds real elements and the layer mechanism exists, so layers are the general route. | No (a small block change) |
-| IN-052 whole side panel is the hover surface | The whole card is one link in the drawer only | The step that builds the side panel applies the drawer card's link and hover to the shared panel, which also shows on desktop. It stops doing that unless the desktop panel is itself a link in the draft. Keeping the whole-card link in the drawer needs a drawer-only link. **Reversed:** I recommended the existing whole-block link, which leaves your complaint unfixed. | Yes: drawer-only link (off by default) |
+| IN-052 whole side panel is the hover surface | The whole card is one link in the drawer only; on desktop only the button is a link | The step that builds the side panel writes the drawer card's whole-card link on the shared panel, which also shows on desktop. It stops, and the button carries the link in both places. The finished Indus site has the same whole-panel link on About and Trade, so it shares this fault. The cost of no setting: in the drawer the tap area is the button, not the whole card. **Reversed again:** a drawer-only link setting would be exact, but nothing else needs it, so it is left out until you ask for it. | No (your call) |
 | IN-085 number ring and shadow | A 4px white border and a shadow on each number | First the number is matched to the draft's number (Design 2; today it is left unmatched). Then the border and shadow need a home. **Reversed:** I recommended Custom CSS, but Design 5's own safeguard stops a run that writes leftover CSS for a border, so the two clashed. | Yes: number border and number shadow on the steps block |
-| MM-031 list heading colour | A colour on the heading itself | The colour is written to a heading colour setting on the list. Writing it on a wrapping container, as the finished site does, only works when nothing else inside inherits it, which cannot be told safely from a draft. **Reversed.** | Yes: list heading colour |
-| IN-073 timeline date hover | The three hover effects belong to each ring | The timeline's date hover is tied to the ring. The pipeline cannot switch to the steps block here: you marked this section as a timeline in the 19 October intake review. | Yes: date hover area and ring hover colour on the timeline |
+| MM-031 list heading colour | A heading with its own colour above a list of links | The heading stays its own block above the list, as it did until 22 November and as the Indus clone still builds it (where the heading's gold and capitals cloned correctly). The rule that folds a footer heading into the list is switched off: the list's heading part has no colour setting, so by the fold-or-keep-separate rule the fold was never safe. This also restores Eye Care's footer headings (EC-034), which were right on 28 October. **Reversed again, on your suggestion.** | No |
+| IN-073 timeline date hover | Circles holding a year, each with its own hover, joined by a line that draws in | The steps block already holds all of this: hover tied to each circle, hover colours, the gradient line, the line drawing in, the line hidden on tablet and phone. The finished Indus site builds this row with the steps block and those settings. The clone builds a timeline only because the section was marked as a timeline in the 19 October intake review. The general rule: between two blocks that fit a pattern, pick the one whose settings hold every look the draft shows. This also covers IN-074 and IN-075. | No, if you withdraw the 19 October mark (recommended) |
 | EC-203 checkout radio circles | Options with no circle | An option with no indicator in the draft writes "hidden". Custom CSS is not possible: no pipeline stage writes Custom CSS on the checkout page. | Yes: show or hide the indicator |
 | EC-211, EC-213 summary placement when stacked | The summary follows the pay button when stacked | The draft's stacked order is read and written as a placement. Same reason as above. | Yes: summary placement when stacked |
 
@@ -125,6 +125,44 @@ Two findings from this pass that correct the audit: the finished Mama's site pla
 **Facts recorded earlier that the audit found wrong** (corrected in the item rows): the finished Eye Care header's cart is an icon on phones, not a pill at every width (EC-007); the finished Eye Care checkout numbers its steps (EC-194) and hides its radio circles with Custom CSS (EC-203).
 
 **So this cannot recur.** Design 0 gains a check (step 8): a commit that adds a setting to any block or to the theme is refused unless that setting is on an approved list, and each entry on the list must record the four places checked and what each showed. The settings above become the first entries once you approve them.
+
+## Each proposed setting against the finished sites
+
+You asked on 3 December whether the new settings had been compared with how the test and live sites build each piece today. The first audit asked "does the finished site get this look, and how". It did not ask "is there a simpler build that needs no setting". This table asks both, from the finished sites' saved blocks (`ref-settings-check.py` in the working folder prints them).
+
+**Falls away (3).**
+
+| Item | How the finished site builds it | What the pipeline does instead of a new setting |
+|---|---|---|
+| MM-031 list heading colour | Indus and Eye Care: a separate heading block above the list. Mama's: the list's built-in heading inside a wrapping container that lends it its colour | The heading stays its own block. The fold was added on 22 November to match Mama's finished footer |
+| IN-073 timeline hover | The steps block, with existing settings | The steps block, once the 19 October timeline mark is withdrawn |
+| IN-052 drawer-only link | The same whole-panel link the clone has | The button carries the link |
+
+**Stays, and the finished site already needs it: it does this with Custom CSS today (4).** Each setting would also let that Custom CSS come off the finished site.
+
+| Item | The finished site's Custom CSS |
+|---|---|
+| EC-007 phone bag button border | "Phone widths: the bag button keeps a 1px pill border" on the Eye Care cart block |
+| IN-085 step number border and shadow | On both Indus steps blocks, noted "no settings for these" |
+| EC-203 checkout option circles hidden | "The stretched radio input" on the Eye Care checkout |
+| EC-211, EC-213 summary placed after the pay button when stacked | A reorder rule on the Eye Care checkout |
+
+**Stays, and the finished site does not have the look at all (8).** These are places where the draft asks for something your finished site was built without. Each is a small block change. None blocks a reclone, so they are built last.
+
+| Item | On the finished site |
+|---|---|
+| MM-017 drawer badge font | The badge takes the menu item's font |
+| Lens flow info button hover (EC-LF-16) | The block's fixed dark hover |
+| EC-092 filter close icon size | The theme's fixed 20px icon |
+| EC-194 line under checkout step numbers | Step numbers are on and nothing hides the line; not yet looked at on screen |
+| MM-143 delivery option dot | WooCommerce's own circle (you noted the test site differs too) |
+| MM-129 gift box outer margin | No margin setting; the gap comes from the block above |
+| MM-132 gift tick row centred | Not centred |
+| MM-140 step title cut into the border | Titles sit inside the box |
+
+**Waits on another fix (2).** EC-089 (shop filter search box): the finished site writes nothing and takes the block's defaults; the clone's border comes from a matching fault, so decide after Design 2. MM-136 (plain note in the checkout summary): the finished checkout has no such line; decide once it is checked whether plain text can sit inside the summary.
+
+**The footer faults you linked to the list.** Folding the heading into the list (22 November) caused two: the heading colour (MM-031) and Eye Care's lost capitals (EC-034). The other three have their own causes and stay in their designs: the gap between list items (MM-033, and Indus IN-034) is the item padding recorded as "all four sides" where the block means top and bottom, so the draft's value was refused; the doubled space to the dashed lines (MM-032) is the footer row's default 48px gap left on; Eye Care's missing links (EC-033) come from the intake step not following the draft's click handlers, and were already missing on 28 October. The Indus links (IN-028) are present and work. The links as one list block is what all three finished sites use, so that part stays.
 
 ## What comparing with the finished sites settled
 
@@ -165,7 +203,7 @@ On 3 December you asked for the browser read on the 19 items whose cause the fil
 | MM-061 slider, "half the entries are empty" | Every slide has its text. The clone wrote a transition length of zero, and the slider's script only jumps back from its copied end slides when a transition finishes, so after six clicks it sits among the copies. Giving it a length in the page fixes it at both widths. | The pipeline never writes a zero length, and the slider's script copes with zero so no site can hit this. |
 | MM-075 arrow circle | The circle is an oval (28.8 by 34): its size setting was never written and a leftover rule forces only the height. Writing the size in the page gives a 34px circle. | Write the circle size and drop the leftover rule. |
 | MM-137 basket count badge | WooCommerce moves the badge by half its own size, and the position written for it never cancels that, so it sits 20px out where the draft sits 6px out. **The finished Mama's site has the same fault.** | The block cancels WooCommerce's shift whenever a badge position is set. |
-| MM-141 dashed line above Total | The line's setting is written and correct. A leftover rule on the checkout block (no top border on any totals row) outranks it. Deleting that one rule in the page paints the draft's dashed line. **The finished Mama's site has the same leftover rule and no line.** | Stop writing leftover CSS that overrides a written setting (Design 8's detector). |
+| MM-141 dashed line above Total | The line's setting is written and correct. One rule on the checkout block (no top border on any totals row) outranks it, and deleting that rule in the page paints the draft's dashed line. **Corrected 3 December: the pipeline did not write that rule.** It is the finished Mama's site's own hand-written CSS, carried onto the clone's Checkout page with older content; the finished site has the same rule and no line. | Not Design 8. The clone run starts its shop pages from blank and stops when a page holds anything the run did not write (Design 0, step 9). On the finished site, removing its hand-written rule is your call. |
 | EC-015 drawer menu names | Three causes: the first item was saved with no title of its own, so it prints the page's title "Shop"; Size guide is a button, and the drawer menu prints only menu items; the draft's "Glasses, soon" line is also missing. | The menu step saves the draft's words on each item and carries button and plain-text entries. |
 | EC-053 mega menu text | The menu's leftover styling (20.25px line height, uppercase) sits on the menu's root, so the panel inside inherits it. Overriding it in the page gives the draft's 39px and 21px lines and its spacing. | Leftover type values land on the menu's links, not its root (Design 8). |
 | EC-071 "Photo to come" hard to read | Twelve products have an uploaded picture with the words baked in, so on a phone the words are about 5px high. The draft and the finished site print live text at 10.5px. | The catalogue step leaves those products without a picture, and the card's no-photo label settings are written. |
@@ -189,6 +227,16 @@ On 3 December you asked for the browser read on the 19 items whose cause the fil
 
 **Also seen, not in a register:** the Indus clone's credit reads "Website by Small Giants Studio" where the draft says "Website by Ibraheem Mustafa"; the Indus drawer shows a stray second close button; the Mama's slider prints six dots where the draft has four; the Eye Care mega panel lays its four cards out two by two where the draft has four in a row. These are added to section 6 of `reconciliation.md`.
 
+## The Mama's clone's basket and checkout were not built from blank
+
+Found on 3 December while checking a side note on MM-141. The Mama's clone serves a Cart page and a Checkout page that still hold the finished site's hand-written styling, byte for byte, with the pipeline's settings added on top. On the checkout, 140 of the finished site's 159 settings are unchanged on the clone. The Eye Care and Indus clones hold nothing carried over (checked across every block with Custom CSS: 0 of 103 and 0 of 417).
+
+**How it happened.** The pipeline's shop steps add settings to whatever block is already on the page and keep what they find. That rule exists so a person's edits on a real site survive. On a scratch copy that started as a copy of the finished site, it kept the finished site's work.
+
+**What it means.** Your 17 Mama's basket and checkout items were raised against pages that are part finished site, part clone. Where a look is right there, the pipeline may not have produced it. A blank clone could show more faults than your register holds, as Eye Care's checkout does (it was built from blank and you raised 22 items on it).
+
+**The fix.** A clone run on a scratch copy owns every page it builds: it resets the basket, checkout and account pages to blank first, and it stops when a page it builds holds a setting or styling it did not write. That is now step 9 of Design 0. The Mama's basket and checkout items are measured again on the from-blank reclone before any of them is fixed.
+
 ## Design 0. Keep fixed things fixed: the comparison runs on every reclone
 
 Covers no single item: it is what stops any of the 431 coming back unseen. Written by the main session, not a helper; steps 7 and 8 were added after the second check and the settings audit.
@@ -206,6 +254,7 @@ Covers no single item: it is what stops any of the 431 coming back unseen. Writt
 6. An item with nothing measurable (how a movement feels) keeps a captured pair of pictures for your eye.
 7. One shared "stop list". The second check of these designs found the same weakness in ten of them (Designs 1, 2, 5, 6, 7, 8, 11, 17, 21 and 22): a safeguard that says "the run fails" where today's code only writes a row to a log and carries on (the 1 December About run finished with 669 such rows). So no design builds its own stop. Each design names the kind of row its safeguard produces; one gate at the end of every stage reads the stop list, counts each kind, and ends the run when a count is above that client's frozen number. A frozen number may only go down. A new kind of row starts at the number found on the day it is added, so known faults do not block work while they are cleared, and a new one is never quiet.
 8. A check on new settings. The audit of 3 December found that 25 of the 63 block changes these designs proposed duplicated a setting that already exists. So a commit that adds a setting to any block or to the theme is refused unless the setting is on an approved list, and each entry must record the four places checked (the framework database, the block's code, the theme, the finished site) and what each showed. You approve the list; it starts with the 11 in "New settings proposed".
+9. **The run starts from blank, and proves it** (added 3 December). On a scratch copy the run owns every page it builds: it resets the basket, checkout and account pages to WooCommerce's default blocks before the shop steps, and after the run it lists every setting and every piece of Custom CSS on a page it builds that its own record of writes does not hold. Any such leftover stops the run. Today the shop steps patch settings into the block already on the page and keep the rest (`lib/part-look-run.mjs::patchBlock`; `lib/site-build-checkout-content.mjs`: "a setting the page already holds with another value is kept"), which is right on a real site and wrong on a scratch copy: the Mama's clone's Cart and Checkout pages still hold the finished site's hand-written Custom CSS (ids `mmbk0001`, `mmco0002`), which produced MM-141. The same habit left Eye Care's drawer menu with a page's title (EC-015: "left as a person's change"). Test: a fixture page holding a setting and a Custom CSS id the run did not write makes the check fail; the same page after the reset passes.
 
 **Why this is the widest fix:** the class is "a fault returns and nothing looks". It covers every item in all three registers, every item you add later, and every future client, because the rows come from the register and not from code. Each design below also carries its own safeguard at the stage where its fault starts; this is the last line behind all of them.
 
@@ -382,7 +431,7 @@ Your items: 33. First check (of the first draft): 30 of 32 claims confirmed, non
 
 **How we will know it is fixed:** a fresh clone matches your items at 375, 768 and 1440; each change has a test that fails first.
 
-**Covers:** 32 of 36. EC-036, IN-035, IN-042, IN-045 and EC-003's caret move to the next cause. The eight rows that needed a browser read had it on 3 December (see "The 19 unproven items, measured in a browser"): MM-009 does not reproduce, MM-028 and MM-141 turned out to be pipeline faults and moved to Designs 4 and 8, and IN-040, IN-067 and the form overflow (EC-154, EC-157, EC-159) are proven. That section's fix wins over this design's text for those rows.
+**Covers:** 32 of 36. EC-036, IN-035, IN-042, IN-045 and EC-003's caret move to the next cause. The eight rows that needed a browser read had it on 3 December (see "The 19 unproven items, measured in a browser"): MM-009 does not reproduce, MM-028 turned out to be a pipeline fault and moved to Design 4, MM-141 is the finished site's own hand-written rule carried onto the clone's Checkout page (site data; Design 0 step 9), and IN-040, IN-067 and the form overflow (EC-154, EC-157, EC-159) are proven. That section's fix wins over this design's text for those rows.
 
 **Size:** about 12 hours, 16 commits.
 
@@ -457,7 +506,7 @@ Your items: 22. First check (of the first draft): confirmed except one count; co
 
 ## Design 8. Leftover styling written as Custom CSS lands on the wrong box or on nothing
 
-Your items: 17. First check (of the first draft): claims confirmed; one design flaw found and corrected by the author. Second check (of the parts rewritten after the first): checked with Design 7 (12 of 17 hold across both); 3 parts corrected.
+Your items: 16. First check (of the first draft): claims confirmed; one design flaw found and corrected by the author. Second check (of the parts rewritten after the first): checked with Design 7 (12 of 17 hold across both); 3 parts corrected.
 
 **Corrected after the first check:** the first draft's guard would also have stopped the drawer's and mega panel's own rules working when open (20 such rules exist today). The guard is now per panel, with a test for both sides. The rule test before saving is new work, not an existing step.
 
@@ -915,7 +964,7 @@ Your items: 20. First check (of the first draft): 38 of 40 claims confirmed; fiv
 
 ## Design 23. Site data and catalogue, not code
 
-Your items: 9. First check (of the first draft): claims hold; corrections applied by the author. Second check (of the parts rewritten after the first): checked with Design 6; 3 corrected.
+Your items: 10. First check (of the first draft): claims hold; corrections applied by the author. Second check (of the parts rewritten after the first): checked with Design 6; 3 corrected.
 
 **Corrected after the first check:** the hero column finding (a saved column list holding a comma is dropped) is proven from the code only; nothing was rendered to confirm it.
 
