@@ -1,6 +1,6 @@
 # Your three registers, reconciled (3 December 2026)
 
-All 431 of your items, plus 22 lens-flow differences, were measured on the clones and traced to where the pipeline first goes wrong. 430 have a root cause, and they fall into 23 causes: the first 8 explain 304. Nothing is fixed yet. Each cause now has a written design (what produces it, the solution, why it is the widest fix, and the check that stops it returning) in `designs.md` beside this file. Every item, its measurement and its proof is in `reconciliation.md` beside this file.
+All 431 of your items, plus 22 lens-flow differences, were measured on the clones and traced to where the pipeline first goes wrong. 429 have a root cause, and they fall into 23 causes: the first 8 explain 304. Nothing is fixed yet. Each cause now has a written design (what produces it, the solution, why it is the widest fix, and the check that stops it returning) in `designs.md` beside this file. Every item, its measurement and its proof is in `reconciliation.md` beside this file.
 
 ## (a) Your items by cause
 
@@ -15,7 +15,7 @@ All 431 of your items, plus 22 lens-flow differences, were measured on the clone
 | 7 | **Vertical spacing vanishes** under headings, labels and rows | 22 (11 / 4 / 7) | Restore the fix lost in the 2 November rewind | medium ✱ |
 | 8 | **Leftover CSS on the wrong box** (Mama's cart drawer as a thin strip, Eye Care's white-on-white bag) | 16 (6 / 3 / 7) | Write it on the part it came from and test it matches | medium ✱ |
 | 9–22 | Fourteen smaller causes: Eye Care mega menus 13, defaults left on 9, hover and picked states 10, movement 9, text centred 9, per-width values 8, shop filter 8, Indus mega menus 7, tilts 6, dead links and empty pop-ups 6, FAQ open look 5, address and hours 4, Indus page squash 2, site data 9 | 105 | Small each | small |
-| 23 | **Lens flow** (your 3 December addition) | 21 | Write prices, pictures and tags as a pipeline step | medium ✱ |
+| 23 | **Lens flow** (your 3 December addition) | 20 | Write prices, pictures and tags as a pipeline step | medium ✱ |
 
 ✱ changes a shared mechanism, so it needs your sign-off. The designs are in `designs.md`, numbered as in this table.
 
@@ -35,13 +35,19 @@ All 431 of your items, plus 22 lens-flow differences, were measured on the clone
 
 ## (d) False alarms and acceptable custom CSS
 
-11 items did not reproduce (the clone measures the same as the draft): MM-050, EC-067, EC-084, EC-088, EC-156, EC-158, EC-160, EC-212, IN-010, IN-028, IN-083. Each comes back to you with its pictures. 5 are lead-in lines or match the draft. 20 ledger entries are proposed in section 7.
+11 items did not reproduce (the clone measures the same as the draft): MM-050, EC-067, EC-084, EC-088, EC-156, EC-158, EC-160, EC-212, IN-010, IN-028, IN-083. Each comes back to you with its pictures. 7 are lead-in lines, match the draft, or are a false positive you withdrew (EC-069). 20 ledger entries are proposed in section 7.
 
 ## Your answers of 3 December, applied
 
 - **Phone number (IN-121):** it is Eye Care's header. Measured and proven: between 1160 and 1279 wide the clone's phone button gets 113px where the draft keeps 126px, so the number is cut short. It shares one cause with the narrow bag at 375 (EC-010), in Design 5.
 - **Indus footer description at tablet (IN-033) and Mama's footer link hover (MM-034):** the clone follows the draft; rulings made while hand-building a finished site do not bind the pipeline. IN-033 is now a fault (Design 13). On MM-034 the draft has no sweep, so that part is not a fault; the white hover text and the missing underline thickness and gap are real (Design 10).
-- **Eye Care "cards are taller" (EC-069):** side-by-side picture sent. The draft card is 446px and the clone 412px; the clone lacks the rating row, the "Save" badge and the crossed-out price, and sets the name and price larger.
+- **Eye Care "cards are taller" (EC-069):** recorded as a false positive on your word (two screens at different resolutions). The measurement agrees: the clone's cards are shorter, not taller. The real differences on those cards stay under EC-072 (saving badge and crossed-out price), EC-070 (fonts) and the not-raised list (no star rating row).
+
+## Checked again on 3 December, after your questions
+
+- **A second check of every design's rewritten parts** found real problems in most of them; each correction is stated under its design in `designs.md`.
+- **An audit of every new setting the designs proposed:** of 63, 25 already exist, 15 are not settings at all, 12 are done another way on the finished site, and 11 are truly missing. They are listed by name in `designs.md` for your approval.
+- **Your idea of comparing with the finished sites** settled 9 unproven items and named the missing settings for 9 more; 19 items remain unproven, each needing one browser read.
 
 ## What I need from you
 

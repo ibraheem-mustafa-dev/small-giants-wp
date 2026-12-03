@@ -2,9 +2,9 @@
 
 For each of the 23 causes in `reconciliation.md` this gives what actually produces the fault, the designed solution, why it is the widest fix and not a patch, and the automatic check that stops that kind of fault returning. Nothing is built yet.
 
-**How these were made.** A helper read the code for each cause and drafted the design (Opus for the shared mechanisms, Sonnet for the lists of small rules). A separate checker then re-opened every factual claim against the code and the clone outputs; the "Fact-check" line under each heading says what it found, and anything it corrected is stated at the top of that design. I read every design and wrote Design 0 myself.
+**How these were made, and how far to trust them.** A helper read the code for each cause and drafted the design (Opus for the shared mechanisms, Sonnet for the lists of small rules). A separate checker re-opened every factual claim against the code and the clone outputs, and the author rewrote what it faulted. A second checker then checked only those rewrites, because the first check never saw them. The second check found real problems in most designs. Its corrections were not sent back for another rewrite, since that text would again be unchecked: they are stated under each heading as "Corrected after the second check", and in the builder's file the second check is printed in full under each design and wins wherever it disagrees with the design's text. I read every design, spot-checked the checkers' findings that change what you decide, and wrote Design 0 myself.
 
-**Where the evidence per item is.** `reconciliation.md` section 2 lists every item with its measured draft-against-clone values and its proof. `designs-technical.md` beside this file holds each design's builder part: the mechanism traced through the code, a table of every sub-cause with its evidence, the other instances found by searching, the tests, and the claims that were checked.
+**Where the evidence per item is.** `reconciliation.md` section 2 lists every item with its measured draft-against-clone values and its proof. `designs-technical.md` beside this file holds each design's builder part: the mechanism traced through the code, a table of every sub-cause with its evidence, the other instances found by searching, the tests, the claims that were checked, and the second check.
 
 **How to answer.** Reply with the design numbers you approve, and for any you send back, what to change. "Approve all" works. Each of your calls below carries a recommendation.
 
@@ -14,46 +14,47 @@ For each of the 23 causes in `reconciliation.md` this gives what actually produc
 
 Each is explained in its design. A recommendation is given with every one; "approve all" accepts the recommendations.
 
+- **New settings (all designs):** two. (1) Approve the 11 settings that truly do not exist, listed by name in "New settings proposed" below; each is off by default. Recommend: approve the nine clear ones now and decide the last two (the shop filter search box and the plain commerce note) after the fixes they depend on. (2) For twelve looks the finished site uses Custom CSS or a different block where a design proposed a new setting. Recommend one rule: the clone does what the finished site does, and no new setting is built for those now.
 - **Design 0:** may a reclone be called finished without the comparison (recommend no), and the split of the 41 earlier "Bean's choice" rulings (recommend as sorted).
-- **Design 2 (Inner parts not matched):** when the draft draws an inner part (an arrow, an icon, a badge) and the pipeline cannot find it on the clone, should the whole run stop, or only that page fail its sign-off? Recommend: stop the run when a client's count of these rises above today's frozen count, so a new miss is never quiet and the misses already known do not block work while they are cleared.
-- **Design 3 (Wrong block chosen, or a piece absorbed or cut):** the Indus footer's gradient top line and glow (IN-015, IN-036). Let the footer block accept decorative layers (a new option, off by default, so no other site changes), or build it as a plain top border with no glow? Recommend: decorative layers.
-- **Design 4 (The setting list is wrong or incomplete):** the trust bar's text badges have a 36px minimum height fixed in code, which is why Mama's strip is taller (MM-001 to MM-003). Add a "Badge minimum height" setting, empty by default so no site changes? Recommend: yes.
-- **Design 6 (Layout values with no home):** three small ones, each recommended yes. (1) EC-155: when a draft dropdown's first option is a prompt ("What can I help with?") treat it as the placeholder, not a real choice, and record each use. (2) MM-133: a new "align this item" setting, off by default, so "Secure checkout" can sit on the right. (3) MM-078, MM-082, EC-162: the existing "float position" setting works on two blocks today; switch it on, off by default, for every block that can sit in a container, so the gift note's logo and the map's directions link can be pinned to a corner.
-- **Design 8 (Leftover CSS on the wrong box):** 185 values that change with screen width were written as leftover CSS although the block has a per-device setting for them; that silent route is what broke IN-057 and IN-108. Refuse them now (those runs fail loudly until the per-device route is fixed), or keep writing them until then? Recommend: refuse.
-- **Design 12 (Movement missing or wrong):** Mama's draft keeps its trust bar on one row and hides the claims that do not fit; the clone wraps them onto more rows. Follow the draft exactly (the claims that do not fit are not shown), or scroll them so all are seen? Recommend: follow the draft.
+- **Design 2 (Inner parts not matched):** when the draft draws an inner part (an arrow, an icon, a badge) and the pipeline cannot find it on the clone, should the whole run stop, or only that page fail its sign-off? Recommend: stop the run when a client's count of these rises above today's frozen count (through Design 0's stop list), so a new miss is never quiet and the misses already known do not block work while they are cleared.
+- **Design 3 (Wrong block chosen, or a piece absorbed or cut):** the Indus footer's gradient top line and glow (IN-015, IN-036) is now part of the settings rule above: the finished site does it with Custom CSS, so the clone does too (recommended), and letting the footer take decorative layers is the alternative.
+- **Design 4 (The setting list is wrong or incomplete):** Mama's taller strip (MM-001 to MM-003) is now part of the settings rule above: the finished site uses the bare-icon badge style, which has no fixed height, so the clone does too (recommended), and a new "badge minimum height" setting is the alternative.
+- **Design 6 (Layout values with no home):** one left. EC-155: when a draft dropdown's first option is a prompt ("What can I help with?") treat it as the placeholder, not a real choice, and record each use. Recommend: yes. The other two are settled by the audit: "Secure checkout" on the right (MM-133) uses a layout setting that already exists, and the pinned pieces (MM-078, MM-082, EC-162) are part of the settings rule above.
+- **Design 8 (Leftover CSS on the wrong box):** 185 values that change with screen width were written as leftover CSS on blocks that have a per-device setting for that property; that silent route is what broke IN-057 and IN-108. The second check found that for 155 of them the setting sits on a different part from the one the CSS paints, so it is no home for the value. Refuse the 30 whose setting is on the same part (those runs stop until the per-device route writes them), or keep writing all of them as CSS for now? Recommend: refuse the 30.
+- **Design 12 (Movement missing or wrong):** Mama's draft keeps its trust bar on one row and hides the claims that do not fit; the clone wraps them onto more rows; the finished Mama's site scrolls them. Follow the draft exactly (the claims that do not fit are not shown), or scroll them so all are seen? Recommend: follow the draft, and put "scroll" on Mama's polish list if you prefer it.
 - **Design 14 (Values that change with width):** Eye Care's shop grid changes its cards per row at different widths from the draft (EC-095). One "minimum card width" value (small; the gap cannot change per width), or a new per-width columns setting (larger, exact)? Recommend: minimum card width, and the run refuses when no single value fits the draft.
-- **Design 16 (Indus mega menus):** reading Indus's mega menus from their outer box fixes your seven items but also turns the Sectors panel from a plain container into a proper mega panel, which moves its gradient, padding and width onto different settings. Your earlier approval of Sectors covered its background, which is kept. Re-root Sectors too? Recommend: yes, with a before and after picture for you.
+- **Design 16 (Indus mega menus):** reading Indus's mega menus from their outer box fixes your seven items but also turns the Sectors panel from a plain container into a proper mega panel. Your earlier approval of Sectors covered its background, which is kept; the second check found its gradient and padding most likely stay where they are, so mainly its width moves to the panel's settings. Re-root Sectors too? Recommend: yes, with a before and after picture for you.
 - **Design 22 (Lens flow):** should the pipeline ever write a lens price list onto a live client site? Recommend: no. It writes prices on clone and test sites only; a live shop's prices come from the client.
 - **Design 23 (Site data and catalogue):** two. (1) IN-003, the WhatsApp button: you remembered a shine sweep on hover, but the draft's own code darkens the green and lifts the button 3px, and the clone does the same (both measured going from rgb(37,211,102) to rgb(30,190,90)). The shine comes from an earlier hand-build ruling (D-37). Recommend: leave the clone as the draft has it and move D-37 to the Indus polish list (Design 0). (2) EC-190, the privacy line under the register form: the draft has none; your earlier ruling was one short line with a link. Recommend: the site build writes the client's own line when one has been decided, and lists it for you when it has not.
 
 ## The designs at a glance
 
-| # | Design | Your items | Size | Fact-check |
+| # | Design | Your items | Size | Second check (of the rewritten parts) |
 |---|---|---|---|---|
-| 0 | Keep fixed things fixed (the comparison on every reclone) | all | 4 commits | written by the main session |
-| 1 | Shop looks thrown away or never read | 67 | about 5 hours of an AI coding session; 12 commits. | 26 of 26 claims confirmed; the check's four notes applied by the author |
-| 2 | Inner parts not matched | 64 | about 4 hours of AI coding session (smallest plausible), 7… | 27 of 27 claims confirmed, counts recounted independently; the check's six notes applied by the author |
-| 3 | Wrong block chosen, or a piece absorbed or cut | 40 | about 10 hours, 33 commits. | claims confirmed (27 of 29 across this group, none wrong); corrections applied by the author |
-| 4 | The setting list is wrong or incomplete | 35 | 13 hours, 10 commits. | 30 of 33 claims confirmed, none wrong, 3 counts not reproducible; five corrections applied by the author |
-| 5 | Block or theme code needs a change | 36 | about 12 hours, 16 commits. | 30 of 32 claims confirmed, none wrong; seven corrections applied by the author |
-| 6 | Layout values with no home | 24 | about 16 hours, 18 commits. | 34 of 34 claims hold across this group; seven corrections applied by the author |
-| 7 | Vertical spacing vanishes | 22 | 2 hours, 3 commits. | confirmed except one count; corrected by the author (561 lost gaps on 199 parent boxes, counted by a script beside the design) |
-| 8 | Leftover CSS on the wrong box | 16 | 12 hours, 9 commits (the rule test alone about 4). | claims confirmed; one design flaw found and corrected by the author |
-| 9 | Eye Care mega menus | 13 | 2 hours, 5 commits. | claims confirmed; two counts recounted by the author |
-| 10 | Hover and picked states | 10 | 10 hours, 7 commits. | 52 of 57 claims confirmed across this group, 5 wrong and corrected by the author; one cause still unproven |
-| 11 | Defaults left on | 9 | about 7 hours, 5 commits. | claims confirmed; the loud refusal given a data-driven test and a count that may only shrink |
-| 12 | Movement missing or wrong | 9 | 3 hours, 8 commits. | 49 of 53 claims confirmed across this group; corrections applied by the author |
-| 13 | Left-aligned text centred | 9 | 4 hours, 3 commits. | 10 of 10 claims confirmed; one missing item (IN-107) added by the author |
-| 14 | Values that change with width | 8 | 15 hours, 8 commits. | claims confirmed; counts corrected by the author |
-| 15 | Shop filter wording, breakpoint, looks | 8 | about 4 hours, 6 commits. | claims confirmed; the freshness check redesigned on stamps recorded inside the files, not file times (counts restated: Eye Care 1 broken chain, Mama's 2) |
-| 16 | Indus mega menus | 7 | 3 hours, 6 commits. | claims confirmed; one consequence found and now put to you |
-| 17 | Tilts sit straight | 6 | 3 hours, 3 commits. | claims confirmed; one clash found and handled (Indus's footer has a label turned 90 degrees that the new stop would have failed) |
-| 18 | Dead links and empty pop-ups | 6 | about 2.5 hours, 4 commits. | claims confirmed |
-| 19 | FAQ open look | 5 | 4 hours, 4 commits (the contrast read is counted in the… | claims confirmed; the open-state check given a count that may only shrink (473 settings lack a recorded state today) |
-| 20 | Address, hours, social icons | 4 | about 1.5 hours, 3 commits. | claims confirmed; one design flaw found and corrected by the author |
-| 21 | Indus pages squash on scroll | 2 | 1 hour, 3 commits. | claims confirmed; one design flaw found and corrected by the author |
-| 22 | Lens flow | 21 | about 15 hours, 16 commits. | 38 of 40 claims confirmed; five corrections applied by the author |
-| 23 | Site data and catalogue | 9 | about 11 hours, 10 commits. | claims hold; corrections applied by the author |
+| 0 | Keep fixed things fixed (the comparison on every reclone) | all | 6 commits | written by the main session |
+| 1 | Shop looks thrown away or never read | 67 | about 5 hours of an AI coding session; 12 commits. | 7 of 10 rewritten points hold; 3 corrected |
+| 2 | Inner parts not matched | 64 | about 4 hours of AI coding session (smallest plausible), 7… | 6 of 8 rewritten points hold; 2 corrected |
+| 3 | Wrong block chosen, or a piece absorbed or cut | 40 | about 10 hours, 33 commits. | 7 of 15 rewritten points hold across Designs 3, 18 and 20; the rest corrected, most of them wording |
+| 4 | The setting list is wrong or incomplete | 35 | 13 hours, 10 commits. | 19 of 25 rewritten points hold across Designs 4 and 13; 6 corrected |
+| 5 | Block or theme code needs a change | 36 | about 12 hours, 16 commits. | 23 of 27 rewritten points hold across Designs 5 and 11; 4 corrected |
+| 6 | Layout values with no home | 24 | about 16 hours, 18 commits. | 6 of 13 rewritten points hold across Designs 6 and 23; 7 corrected |
+| 7 | Vertical spacing vanishes | 22 | 2 hours, 3 commits. | 12 of 17 rewritten points hold across Designs 7 and 8; the count of 561 lost gaps on 199 boxes was reproduced |
+| 8 | Leftover CSS on the wrong box | 16 | 12 hours, 9 commits (the rule test alone about 4). | checked with Design 7 (12 of 17 hold across both); 3 parts corrected |
+| 9 | Eye Care mega menus | 13 | 2 hours, 5 commits. | checked with Design 12; counts reproduced |
+| 10 | Hover and picked states | 10 | 10 hours, 7 commits. | 21 of 28 rewritten points hold across Designs 10, 14, 17 and 19; 7 corrected |
+| 11 | Defaults left on | 9 | about 7 hours, 5 commits. | checked with Design 5 (23 of 27 hold across both); 1 corrected |
+| 12 | Movement missing or wrong | 9 | 3 hours, 8 commits. | 14 of 23 rewritten points hold across Designs 9, 12, 16 and 21; 9 corrected |
+| 13 | Left-aligned text centred | 9 | 4 hours, 3 commits. | checked with Design 4 (19 of 25 hold across both) |
+| 14 | Values that change with width | 8 | 15 hours, 8 commits. | checked with Design 10; 2 corrected |
+| 15 | Shop filter wording, breakpoint, looks | 8 | about 4 hours, 6 commits. | checked with Design 22 (7 of 12 hold across both); 4 corrected |
+| 16 | Indus mega menus | 7 | 3 hours, 6 commits. | checked with Design 12; 3 corrected |
+| 17 | Tilts sit straight | 6 | 3 hours, 3 commits. | checked with Design 10; 3 corrected |
+| 18 | Dead links and empty pop-ups | 6 | about 2.5 hours, 4 commits. | checked with Design 3; 1 corrected |
+| 19 | FAQ open look | 5 | 4 hours, 4 commits (the contrast read is counted in the… | checked with Design 10; 3 corrected |
+| 20 | Address, hours, social icons | 4 | about 1.5 hours, 3 commits. | checked with Design 3; 3 corrected |
+| 21 | Indus pages squash on scroll | 2 | 1 hour, 3 commits. | checked with Design 12; the fix as written would not have worked |
+| 22 | Lens flow | 20 | about 15 hours, 16 commits. | 7 of 12 rewritten points hold across Designs 15 and 22; 5 corrected |
+| 23 | Site data and catalogue | 9 | about 11 hours, 10 commits. | checked with Design 6; 3 corrected |
 
 ## The order I would build them in
 
@@ -68,9 +69,90 @@ Your items first, most items explained first, except where one design is the gro
 7. **Design 5, block and theme code**: each change is checked on the other sites before their next deploy, and the shop ones reach the live shop.
 8. The remaining small designs (9, 10, 12, 14 to 21, 23), then a from-blank reclone of all three clients through the complete route with the comparison, then your eye check.
 
+## New settings proposed: the audit you asked for
+
+You asked on 3 December how many items are still labelled as a settings gap, and whether each was checked against the finished site, the block code and the database. They had not all been, so one audit re-opened every proposal in the ten design drafts that adds something to a block or the theme. Each was checked in four places: the framework database, the block's own code, the theme, and how the finished site gets the look. I re-read a sample of its findings in the database and the saved blocks myself, and they held. Full table: `E:/sgs-tmp/tmp-review/reconcile/designs/new-setting-audit.md`.
+
+**The result: of 63 proposals, only 11 are settings that truly do not exist.**
+
+| Verdict | Proposals | What happens to them |
+|---|---|---|
+| The setting already exists | 25 | The proposal is withdrawn. The pipeline writes the existing setting. |
+| Not a setting at all | 15 | A fault in a block's stylesheet or code (a fixed value, two rules colliding). Fixed there; no new control. |
+| The finished site uses a different block or layout | 6 | The pipeline picks what the finished site uses. No block change. |
+| The finished site uses Custom CSS | 6 | Your choice, below. |
+| Genuinely missing | 11 | Listed below for your approval by name. |
+
+Where this section and a design's own text disagree, this section wins: the designs were written before the audit.
+
+**Withdrawn because the setting exists (25).** The ones you would recognise: the header's column setting (IN-121, EC-010); the product card's tag pill and button shadow (MM-074); the gap between burger bars (EC-008, where the clone wrote a different setting by mistake); the mega menu's alignment (EC-037); the resting tilt (MM-025, MM-055, MM-070: the setting exists and the finished Mama's site uses it); sideways scrolling on phones (MM-056); the round arrow on a button (MM-040, MM-075); the trust bar's padding (MM-028); "Secure checkout" on the right (MM-133: the bar's existing layout setting does it, so the new alignment setting planned for 91 blocks is dropped); the shop's toggle and price slider looks (EC-081, EC-090: existing presets cover them); the cart's four hover settings (EC-023); list columns, opening status, the map filter and column separators (IN-019, IN-029, IN-032, IN-038, MM-029).
+
+**Genuinely missing (11): each is off by default, so no other site changes.**
+
+| Item | The new setting | Note |
+|---|---|---|
+| EC-007 | Cart button on phones: a "pill with icon" style | The finished site fakes it with Custom CSS |
+| MM-017 | Drawer menu badge: font family | |
+| Lens flow (EC-LF-16) | Info toggle: hover colour and hover ground | |
+| EC-092 | Drawer close icon: size and line weight (theme) | The finished site has the same fixed look |
+| EC-194 | Checkout steps: show or hide the connecting line, and its colour | |
+| MM-143 | Checkout radio circles: their look | |
+| MM-129 | Gift order block: outer margin | |
+| MM-132 | Gift order block: vertical alignment of the switch row | |
+| MM-140 | Checkout step title: background | Smaller than designed; an existing margin setting holds the offset |
+| MM-136 | Commerce note: a plain variant | Open until it is checked whether the note can sit inside the totals block as plain text |
+| EC-089 | Shop filter search box: padding and font size | Decide after Design 2 is built; the clone currently puts the box's border on the wrong element |
+
+**Your choice (one rule covers all of these).** For six looks the finished site itself uses Custom CSS, and for six it uses a different block or layout. I recommend one rule: **the clone does what the finished site does, and no new setting is built for these now.** The reasons: those sites were approved built that way; the framework is frozen to client fixes (your decision of 12 November); and a setting can be added later, off by default, when a second client needs it. Each parked setting is recorded in its block's spec with that trigger. Say if any of these should be a setting now.
+
+| Item | The finished site's way (recommended) | The alternative |
+|---|---|---|
+| IN-015, IN-036 Indus footer gradient line and glow | Custom CSS on the footer | Let the footer take decorative layers (new, off by default) |
+| IN-085 number ring and shadow | Custom CSS | New ring and shadow settings on the steps block |
+| MM-130 Mama's hero card shadow cut off | Custom CSS that lets the shadow show | A hero "overflow" setting |
+| EC-203 checkout radio circles hidden | Custom CSS | A show or hide setting |
+| EC-211, EC-213 checkout summary placement when stacked | Custom CSS | A placement setting |
+| MM-078, MM-082, EC-162 pieces pinned to a corner (gift note logo, map directions link) | Custom CSS, landing on the right box once Design 8 is built | Switch the "float position" setting on for more blocks |
+| MM-001 to MM-003 Mama's strip taller | The bare-icon badge style, which has no fixed height | A "badge minimum height" setting |
+| MM-031 list heading colour | Colour on the wrapping container | A heading colour setting on the list |
+| MM-042 words centred over a decorative image | An inner centred container | Alignment settings on the decorative image |
+| IN-073 timeline date hover | The steps block for numbered circles | Hover settings on the timeline |
+| IN-052 whole side panel clickable in the drawer | The existing whole-block link | A drawer-only link setting |
+| IN-059 hero band side gutter | Full content width written on the inner container | Change the hero's stylesheet for every site |
+
+**Facts recorded earlier that the audit found wrong** (corrected in the item rows): the finished Eye Care header's cart is an icon on phones, not a pill at every width (EC-007); the finished Eye Care checkout numbers its steps (EC-194) and hides its radio circles with Custom CSS (EC-203).
+
+**So this cannot recur.** Design 0 gains a check (step 8): a commit that adds a setting to any block or to the theme is refused unless that setting is on an approved list, and each entry on the list must record the four places checked and what each showed. The 11 above become the first entries once you approve them.
+
+## What comparing with the finished sites settled
+
+Your suggestion of 3 December: for each fault still unproven, read which block and settings the finished site uses, read what the clone holds, and name the difference. Two helpers did this for about 30 items from saved blocks, drafts, block code and the run logs (no browser). I checked a sample of their findings against the saved blocks myself (MM-034, MM-046, EC-005, the lens flow counter). The full write-ups are `reference-compare-mamas-indus.md` and `reference-compare-eye-care.md` in `E:/sgs-tmp/tmp-review/reconcile/designs/`.
+
+**Settled.** The difference fully explains the fault and the draft supplies the value.
+
+| Item | What the clone must end up with |
+|---|---|
+| MM-034 footer links | Underline thickness 2px and gap 4px, text colour and hover text colour (both cocoa). The clone chose the right kind of underline and lost these four values. Which line of Fill skipped the two colours still needs one logged run. |
+| MM-046 cards shorter than the draft (445px against 304px) | The height the photo's own shape gives the card. The finished site pins it as a minimum height (445px desktop, 257px mobile); the clone tells the photo to fill a row that has no height of its own. |
+| EC-005 bag hover | Both of the cart's rival hover-ground settings written with the draft's colour, as the finished site does, and the hover text colour from the draft. The clone refused the ground as ambiguous and fell back to Custom CSS on the wrong box. |
+| EC-108 gallery photo hover | The buy box's own motion setting on the main photo (scale 1.04 over 900ms), which the finished site uses. No block change is needed. |
+| EC-146 size guide pop-up empty | The footer's pop-up block pointed at the size guide post (it has no post set). The close button's size still needs one browser read. |
+| EC-150 footer phone number | Padding 0 on the phone button, or the business-info block the finished site uses. |
+| EC-186 label gap on the account form | The account block's label gap (6px) and four sibling values, all existing settings. |
+| Lens flow opener label (EC-LF-20) | The opener's words on the flow. The step that writes them ran and refused because one saved record was stale: the same cause as Design 15. |
+| Lens flow step counter (EC-LF-22) | Nothing: it sits at the same place in the draft and the clone. Now recorded as not a fault. |
+
+**Narrowed: the missing settings are named; one read is left.** MM-028 (footer trust strip height: inner heights at 375), MM-061 (slider: arrows, dots and the review-card look are named; the empty slides need a click-through), MM-075 (arrow circle: icon shape size 34 and icon size 16), IN-014 (drawer: 37 drawer-side settings on the finished mega panels against 4 on the clone), IN-046 (arrow circle hover colours), IN-049 (mega panel shell), IN-062 (brand strip: edge fade on, and the width cap removed), EC-053 (mega menu text: an 8px gap was rounded to a 16px step), EC-154, EC-157 and EC-159 (contact form: the form's own column settings, not a nested grid).
+
+**Not a settings matter.** MM-009 (account icon not clickable: the link is there on both sites; needs a click test), MM-137 and MM-141 (basket badge and dashed total line: the same rule is on both sites, so the earlier finding "not written" was wrong; needs a browser read), IN-040 (block code), IN-067 (four candidates, needs a browser), EC-015 (drawer menu wording: the finished site types the words into buttons), EC-071 (the product has a real photo file named "photo to come", so the block's own no-photo box never shows), EC-082 (follows EC-080 and EC-081), EC-122 (the tabs come from a proposal rule, Design 3).
+
+**The header (IN-121, EC-010).** The finished Eye Care header uses a business-info block for the phone and holds neither of the two settings Design 5 proposed. The cause is confirmed in the block's stylesheet: every child of a header row is told it may shrink to nothing, which the draft's children are not. A second, smaller cause was found: a leftover rule removes the 8px gap inside the clone's phone button between 1024 and 1167px wide. Design 5's column fix should work by the CSS rules; it stays "one browser read before building".
+
+**Finished site differs from the draft on purpose (the draft wins).** The finished Contact page runs its form full width; the draft puts it in the left column, where the clone has it.
+
 ## Design 0. Keep fixed things fixed: the comparison runs on every reclone
 
-Covers no single item: it is what stops any of the 431 coming back unseen. Written by the main session, not a helper.
+Covers no single item: it is what stops any of the 431 coming back unseen. Written by the main session, not a helper; steps 7 and 8 were added after the second check and the settings audit.
 
 **What happens today:** the pipeline has its own draft-against-clone comparison, called the walk: it opens the draft and the clone side by side at three widths and measures every matched element. The 1 December reclones used a documented short route that leaves the walk out, because a walk took about 90 minutes a site. So "24 surfaces passed" meant "the run finished", not "the clone matches", and nothing measured whether a fault you had already confirmed fixed had returned. For example, the spacing under headings (MM-045) was fixed on 29 October, lost on 2 November, and no check noticed.
 
@@ -83,10 +165,12 @@ Covers no single item: it is what stops any of the 431 coming back unseen. Writt
 4. To keep that affordable, the closing walk covers only the pages and widths that have rows, several pages at a time (the 54 walks behind this reconciliation ran that way on 3 December).
 5. Accepted differences are keyed to the element's content, so a renumbered clone cannot move one onto the wrong element. The basket walk starts with the same item in both baskets. Form fields are compared at the input.
 6. An item with nothing measurable (how a movement feels) keeps a captured pair of pictures for your eye.
+7. One shared "stop list". The second check of these designs found the same weakness in ten of them (Designs 1, 2, 5, 6, 7, 8, 11, 17, 21 and 22): a safeguard that says "the run fails" where today's code only writes a row to a log and carries on (the 1 December About run finished with 669 such rows). So no design builds its own stop. Each design names the kind of row its safeguard produces; one gate at the end of every stage reads the stop list, counts each kind, and ends the run when a count is above that client's frozen number. A frozen number may only go down. A new kind of row starts at the number found on the day it is added, so known faults do not block work while they are cleared, and a new one is never quiet.
+8. A check on new settings. The audit of 3 December found that 25 of the 63 block changes these designs proposed duplicated a setting that already exists. So a commit that adds a setting to any block or to the theme is refused unless the setting is on an approved list, and each entry must record the four places checked (the framework database, the block's code, the theme, the finished site) and what each showed. You approve the list; it starts with the 11 in "New settings proposed".
 
 **Why this is the widest fix:** the class is "a fault returns and nothing looks". It covers every item in all three registers, every item you add later, and every future client, because the rows come from the register and not from code. Each design below also carries its own safeguard at the stage where its fault starts; this is the last line behind all of them.
 
-**Safeguard:** this design is the safeguard. Its own test: a made-up walk report with one row missing must fail, and one with a stale accepted difference must fail.
+**Safeguard:** this design is the safeguard. Its own test: a made-up walk report with one row missing must fail, and one with a stale accepted difference must fail. The stop list has the same kind of test: a made-up run with one row above its frozen number must end the run, and a design's safeguard counts as built only when its row kind is on the list.
 
 **Other options considered:** run the full walk and the repair loop on every reclone (about two and a quarter hours a site; it was skipped for that reason, so it would be skipped again). Rely on your eye alone (FP-13 says numbers and your eye close a section together).
 
@@ -94,7 +178,7 @@ Covers no single item: it is what stops any of the 431 coming back unseen. Writt
 
 **How we will know it is fixed:** before any fix, the checks file reports your items as failing (red). After each design is built, its rows turn green, and stay green on every later reclone.
 
-**Size:** 4 commits, built first so every later fix is measured by it.
+**Size:** 6 commits, built first so every later fix is measured by it.
 
 **Your call:** two.
 
@@ -107,7 +191,9 @@ Covers no single item: it is what stops any of the 431 coming back unseen. Writt
 
 ## Design 1. Shop looks are worked out, then thrown away or never read (basket, checkout, account, cart drawer, product card, buy box)
 
-Your items: 67. Fact-check: 26 of 26 claims confirmed; the check's four notes applied by the author.
+Your items: 67. First check (of the first draft): 26 of 26 claims confirmed; the check's four notes applied by the author. Second check (of the parts rewritten after the first): 7 of 10 rewritten points hold; 3 corrected.
+
+**Corrected after the second check:** two things. (1) The new shop-look step was written to copy the basket and checkout pages onto the clone itself. As worded, that copy would be refused for Mama's and Indus (their local mirrors point at protected sites), and if someone rebuilt it without the existing guard it could write to the live shop. The step now keeps the guard and the copy stays a separate, guarded command that the run calls and checks. (2) The "loud failures" would not have fired on 1 December: a refused look is only a note nothing reads. They go on Design 0's stop list. The count of 1,129 looks on 11 surfaces was reproduced.
 
 **What happens today:** A reader called part-look works out each shop part's look from your draft. For example, your item EC-021: it read the bag heading as 22px, weight 500. The Fill step (which writes settings) throws it away: the cart has a "setting record" (the framework's map of which setting paints which part), and a rule leaves such blocks to Fill's own matching, which never reached inside the drawer. The account, product card and buy box lose their looks the same way. Basket and checkout are never read: WooCommerce owns those pages, so the run stops early.
 
@@ -138,7 +224,9 @@ Your items: 67. Fact-check: 26 of 26 claims confirmed; the check's four notes ap
 
 ## Design 2. A block's inner parts are not matched to the draft's inner elements
 
-Your items: 64. Fact-check: 27 of 27 claims confirmed, counts recounted independently; the check's six notes applied by the author.
+Your items: 64. First check (of the first draft): 27 of 27 claims confirmed, counts recounted independently; the check's six notes applied by the author. Second check (of the parts rewritten after the first): 6 of 8 rewritten points hold; 2 corrected.
+
+**Corrected after the second check:** four things. (1) One rule (a part with no draft element is refused) would have refused about 882 writes that work today, not the two rows it was aimed at; it is narrowed to those. (2) Your slider ruling covers 3 of the 110 rows the design applied it to; the other 107 keep their own verdict. (3) The new part verdicts were stored where Fill does not read; they move to the file it does read. (4) The stop was per page with nothing reading its frozen count; it goes on Design 0's stop list, counted per run. The counts (2,633 refusals, 780 of them first-letter rows) were reproduced.
 
 **What happens today:** Blocks like the drawer, review slider and numbered steps draw their own inner parts. To copy a part's look, the proposal stage (draft into blocks) must name the draft element that is that part, but it searches only elements it "absorbed". Elements marked "remove" in your intake review, elements a rule removed, and the block's own element doubling as the part are never searched; ties are dropped silently. Fill (which writes settings) then reads the outer element, refuses the value and carries on. For example, your item IN-079: the slider arrows and dots were marked "remove" on 19 October, so their look was never read.
 
@@ -169,9 +257,11 @@ Your items: 64. Fact-check: 27 of 27 claims confirmed, counts recounted independ
 
 ## Design 3. The proposal picks the wrong block, or absorbs or drops a piece it should keep
 
-Your items: 40. Fact-check: claims confirmed (27 of 29 across this group, none wrong); corrections applied by the author.
+Your items: 40. First check (of the first draft): claims confirmed (27 of 29 across this group, none wrong); corrections applied by the author. Second check (of the parts rewritten after the first): 7 of 15 rewritten points hold across Designs 3, 18 and 20; the rest corrected, most of them wording.
 
-**Corrected after the fact-check:** the hero fix in the first draft would also have changed Eye Care's and Mama's product pages while saying they were untouched. The test is now right both ways; the product-page result is inferred from the code and needs one rerun to confirm. The tabs cause (EC-122) is narrowed to its likeliest test but not yet run.
+**Corrected after the first check:** the hero fix in the first draft would also have changed Eye Care's and Mama's product pages while saying they were untouched. The test is now right both ways; the product-page result is inferred from the code and needs one rerun to confirm. The tabs cause (EC-122) is narrowed to its likeliest test but not yet run.
+
+**Corrected after the second check:** the hero rule's effect on product pages is now confirmed by reading: neither product template holds a hero, so they do not change. The rewritten test changes six existing rows, not five (Mama's checkout has one the author's script skipped). The tabs cause (EC-122) is certain by reading. One test example cited the wrong element (the stars line is absorbed today and would split).
 
 **What happens today:** Small separate tests pick each block; 32 misfire on your 40 items. Wrong block: Eye Care's About row became a "hero" because the test only asks whether it holds the main heading, so two columns merged (EC-139); steps became a plain list because step 4 has 20 words against a cap of 14. Dropped: the footer's gradient line (IN-015). Cut off: text over 120 characters, so the disclaimer lost its link (MM-058). Misapplied: your step 1 choice covered step 1 only (MM-081).
 
@@ -197,9 +287,11 @@ Your items: 40. Fact-check: claims confirmed (27 of 29 across this group, none w
 
 ## Design 4. The setting record (the list of which setting paints which element) is wrong or incomplete
 
-Your items: 35. Fact-check: 30 of 33 claims confirmed, none wrong, 3 counts not reproducible; five corrections applied by the author.
+Your items: 35. First check (of the first draft): 30 of 33 claims confirmed, none wrong, 3 counts not reproducible; five corrections applied by the author. Second check (of the parts rewritten after the first): 19 of 25 rewritten points hold across Designs 4 and 13; 6 corrected.
 
-**Corrected after the fact-check:** the first draft said trying each setting's listed choices would fix four settings recorded as painting nothing. The check showed they were already tried; the author then found each one's real reason (two were tried with the wrong kind of value, one was read as a number and became 0, one is read only by a script) and the design now fixes those.
+**Corrected after the first check:** the first draft said trying each setting's listed choices would fix four settings recorded as painting nothing. The check showed they were already tried; the author then found each one's real reason (two were tried with the wrong kind of value, one was read as a number and became 0, one is read only by a script) and the design now fixes those.
+
+**Corrected after the second check:** three parts change. (1) Telling a burger that sits in the bar from one that is moved out relied on a marker the browser adds only while the page runs, so the check could never see it; it now uses a marker that is in the saved page. (2) The rule that settles two rival settings (cart pill against cart icon; a burger never moved out) worked only where the look changes between screen widths; it must also work where the look is the same at every width, which is the case for MM-006 and IN-001. (3) The property families the check uses must come from the CSS reference data, not a hand-written list. Size is 10 or 11 commits.
 
 **What happens today:** The setting record (which setting paints which part) fails four ways. (1) It drops the condition a setting paints under, so Fill refuses two lookalikes: IN-001, MM-005. (2) Settings tried with the wrong kind of value, without their partner, or read only by a script count as painting nothing: IN-029, EC-037, IN-060. (3) Four-sided paddings are marked as one value: MM-069. (4) Fill checks MM-093's icon border on the wrong element.
 
@@ -229,9 +321,11 @@ Your items: 35. Fact-check: 30 of 33 claims confirmed, none wrong, 3 counts not 
 
 ## Design 5. The block or theme code itself needs a change (a missing setting or a hard-coded style)
 
-Your items: 36. Fact-check: 30 of 32 claims confirmed, none wrong; seven corrections applied by the author.
+Your items: 36. First check (of the first draft): 30 of 32 claims confirmed, none wrong; seven corrections applied by the author. Second check (of the parts rewritten after the first): 23 of 27 rewritten points hold across Designs 5 and 11; 4 corrected.
 
-**Corrected after the fact-check:** the first draft proposed a new container setting for the phone number and mobile gutters. The check found existing settings already do it, so the new setting is withdrawn and both become pipeline gaps (Fill never reads a minimum width). One change marked a fix would have moved icons on every site; it is now opt-in.
+**Corrected after the first check:** the first draft proposed a new container setting for the phone number and mobile gutters. The check found existing settings already do it, so the new setting is withdrawn and both become pipeline gaps (Fill never reads a minimum width). One change marked a fix would have moved icons on every site; it is now opt-in.
+
+**Corrected after the second check:** the header fix (IN-121, EC-010) holds: both settings exist on the header row's block and accept the values, and working the rule through the 375px measurements gives the draft's own 63, 170 and 94px columns. Exact widths still need one browser read. Corrections: Fill already writes the header's columns (as 1fr auto 1fr), so the change is to write them so a column cannot go below its content, and that same rewrite reaches 19 other grids on Eye Care and 113 on Indus, which need a before and after; reading minimum width must be added as context only, or the comparison would flag nearly every child; the icon change touches the block's render and editor code as well; and the safeguard this design promised had no change behind it, so it goes on Design 0's stop list.
 
 **What happens today:** the block draws something the draft contradicts: a style fixed in its code, a look it has no setting for, or a setting that exists but is never written. For example, your item IN-121 (Eye Care's phone number, measured): SGS lets every row's children shrink below their content (a guard against sideways scrolling); the draft's header columns do not. At 1160px the clone's right column is too narrow, the phone button gets 109px of the 126px it needs, and the number ends in "...". At 375px the same makes the bag shrink and the gutter grow (EC-010). The header row's existing column setting can stop this; the pipeline never writes it.
 
@@ -257,9 +351,11 @@ Your items: 36. Fact-check: 30 of 32 claims confirmed, none wrong; seven correct
 
 ## Design 6. Fill reads a layout value it has no home for, and drops or misplaces it
 
-Your items: 24. Fact-check: 34 of 34 claims hold across this group; seven corrections applied by the author.
+Your items: 24. First check (of the first draft): 34 of 34 claims hold across this group; seven corrections applied by the author. Second check (of the parts rewritten after the first): 6 of 13 rewritten points hold across Designs 6 and 23; 7 corrected.
 
-**Corrected after the fact-check:** the grid fix for the Eye Care product page (EC-123) was reworded so it raises no new refusal; two safeguards that had no concrete mechanism now have one and a test.
+**Corrected after the first check:** the grid fix for the Eye Care product page (EC-123) was reworded so it raises no new refusal; two safeguards that had no concrete mechanism now have one and a test.
+
+**Corrected after the second check:** the Eye Care product grid fix (EC-123) works and keeps the purpose of the earlier commit, with one change to how the shared parent is found; a wrapper spanning cells would raise a new logged row, not behave "as today". The refusal gate as written could not see a value dropped with no row, contradicted itself on when it fails, and stored a hand-written property list; it is replaced by Design 0's stop list. MM-065 is settled: the centring comes from the accordion's header button.
 
 **What happens today:** Fill reads each draft element's look and writes it into a block setting. When a read value does not fit a setting, Fill refuses it and writes a row in a refusal list, and usually nothing else. What you see falls into four groups.
 - A box the wrong width. The draft says "as wide as its words" or "100%", Fill refuses a size given as a keyword, and the box stretches or shrinks. For example your item IN-055: the draft's "OWN BRANDS" label is `fit-content` wide, Fill refused it as a measured size, so the label fills the whole panel.
@@ -289,9 +385,11 @@ Your items: 24. Fact-check: 34 of 34 claims hold across this group; seven correc
 
 ## Design 7. Vertical spacing vanishes between a heading, label or row and what follows
 
-Your items: 22. Fact-check: confirmed except one count; corrected by the author (561 lost gaps on 199 parent boxes, counted by a script beside the design).
+Your items: 22. First check (of the first draft): confirmed except one count; corrected by the author (561 lost gaps on 199 parent boxes, counted by a script beside the design). Second check (of the parts rewritten after the first): 12 of 17 rewritten points hold across Designs 7 and 8; the count of 561 lost gaps on 199 boxes was reproduced.
 
-**Corrected after the fact-check:** that a lost 29 October fix could not have been what made the 2 November clones worse is a judgement from reading its code; no 2 November page output survives to prove it.
+**Corrected after the first check:** that a lost 29 October fix could not have been what made the 2 November clones worse is a judgement from reading its code; no 2 November page output survives to prove it.
+
+**Corrected after the second check:** the safeguard as worded would have stopped the run on a case the design itself says must pass (Mama's contact hero) and on up to 189 decisions that are not lost gaps. It now stops only when the gap's own box is recorded as painting nothing.
 
 **What happens today:** Fill (the stage that turns the draft's measurements into block settings) looks at the space between a block's children. When every space is equal it decides "the parent's gap holds this" (gap: one setting on a box that spaces all its children) and writes the children's own margins (margin: space a single block keeps around itself) as 0. A later step then checks the parent and finds that in the draft it is a plain box, which cannot draw a gap, so it drops the gap as "paints nothing". Both halves of the space are gone. For example, your item MM-045: the 28px between the home heading and the cards was handed to the parent's gap, the gap was dropped, and the cards' 28px top margin was written as 0.
 
@@ -320,9 +418,11 @@ Your items: 22. Fact-check: confirmed except one count; corrected by the author 
 
 ## Design 8. Leftover styling written as Custom CSS lands on the wrong box or on nothing
 
-Your items: 16. Fact-check: claims confirmed; one design flaw found and corrected by the author.
+Your items: 16. First check (of the first draft): claims confirmed; one design flaw found and corrected by the author. Second check (of the parts rewritten after the first): checked with Design 7 (12 of 17 hold across both); 3 parts corrected.
 
-**Corrected after the fact-check:** the first draft's guard would also have stopped the drawer's and mega panel's own rules working when open (20 such rules exist today). The guard is now per panel, with a test for both sides. The rule test before saving is new work, not an existing step.
+**Corrected after the first check:** the first draft's guard would also have stopped the drawer's and mega panel's own rules working when open (20 such rules exist today). The guard is now per panel, with a test for both sides. The rule test before saving is new work, not an existing step.
+
+**Corrected after the second check:** three things. (1) The test that each leftover rule actually matches something would have found nothing and passed quietly, because the served page merges all block CSS into one place; it now reads the merged CSS, and runs in the per-page build step, where pages are saved. (2) The guard itself is sound and leaves the drawer's and mega panel's own rules alone, but it makes every plain box rule on every site slightly stronger, which can change which rule wins a tie; the editor's copy changes with it, and that goes in the render check before each site's next deploy. (3) Your call changes: of the 185 width-dependent values, 155 have their per-device setting on a different part from the one the CSS paints, so refusing all 185 would refuse values that have no home. The refusal covers the 30 whose setting is on the same part.
 
 **What happens today:** when Fill cannot place a draft value in a setting, it writes it as Custom CSS (a small style rule saved on the block). Four things go wrong. (1) A rule aimed at the block's outer box also hits any panel that block moves to the page's top level when it opens: your item MM-024, the basket button's "height 48px" rule lands on the opened drawer, which becomes a 400 x 48 strip. (2) Rules for the list block are written as "inside the list, find the list", which never matches when the list is the outer box itself: your IN-116 separator lines. (3) Values the block has a real setting for are written as Custom CSS anyway, sometimes fighting the setting (IN-057's side padding beats the content width). (4) Some rules go on the wrong one of two boxes that show the same draft element (MM-030's logo centring).
 
@@ -353,7 +453,9 @@ Your items: 16. Fact-check: claims confirmed; one design flaw found and correcte
 
 ## Design 9. Eye Care mega menus: panels laid out as cards, with the nav's text styling leaking in
 
-Your items: 13. Fact-check: claims confirmed; two counts recounted by the author.
+Your items: 13. First check (of the first draft): claims confirmed; two counts recounted by the author. Second check (of the parts rewritten after the first): checked with Design 12; counts reproduced.
+
+**Corrected after the second check:** nothing that changes what is built.
 
 **What happens today:** Fill sees the panel's content as a grid. The panel's "style" choice has one value that paints a grid, "cards", so Fill picks it, though cards is a whole look (bordered tiles, hover lift, hidden headings). Separately, the nav's text styling is saved on its wrapper, so panel lists inherit it; the draft draws the panel outside. For example EC-041: sunglasses is saved as cards, and EC-039: its list text is uppercase.
 
@@ -379,9 +481,11 @@ Your items: 13. Fact-check: claims confirmed; two counts recounted by the author
 
 ## Design 10. Hover and picked states come out wrong
 
-Your items: 10. Fact-check: 52 of 57 claims confirmed across this group, 5 wrong and corrected by the author; one cause still unproven.
+Your items: 10. First check (of the first draft): 52 of 57 claims confirmed across this group, 5 wrong and corrected by the author; one cause still unproven. Second check (of the parts rewritten after the first): 21 of 28 rewritten points hold across Designs 10, 14, 17 and 19; 7 corrected.
 
-**Corrected after the fact-check:** MM-034's underline half is now proven (a link with no line reads its thickness and gap as "none" where the test expects "auto"). Why the text turns white is still not proven: the design covers both possible causes and names the one logged run that settles it, which is done first, before that fix is built.
+**Corrected after the first check:** MM-034's underline half is now proven (a link with no line reads its thickness and gap as "none" where the test expects "auto"). Why the text turns white is still not proven: the design covers both possible causes and names the one logged run that settles it, which is done first, before that fix is built.
+
+**Corrected after the second check:** MM-034's underline half is confirmed. Its hover text colour is settled as to what is missing (your comparison with the finished site: the clone lacks text colour, hover text colour, underline thickness and gap); which line of Fill skipped the two colours still needs the one logged run. Two builder corrections: the hover read through a parent needs the parent block's own record, and the tick rule named a role that does not exist.
 
 **What happens today:** Fill's "hold" step writes the draft's resting value into any hover the block has by default. It goes wrong four ways. It sees only the same block, so a card's gold hover is invisible to the text inside it and each text block gets a slate hover that beats it (your item IN-071). It reads a gradient icon as "transparent" and removes the gradient. It skips the footer link's underline thickness and gap, reading "no line" as `none` where the setting expects `auto`. It reads the picked filter pill, the first copy, as the normal look.
 
@@ -407,7 +511,9 @@ Your items: 10. Fact-check: 52 of 57 claims confirmed across this group, 5 wrong
 
 ## Design 11. Something the block draws by default stays on when the draft shows none of it
 
-Your items: 9. Fact-check: claims confirmed; the loud refusal given a data-driven test and a count that may only shrink.
+Your items: 9. First check (of the first draft): claims confirmed; the loud refusal given a data-driven test and a count that may only shrink. Second check (of the parts rewritten after the first): checked with Design 5 (23 of 27 hold across both); 1 corrected.
+
+**Corrected after the second check:** the refusal for a default the draft does not draw was described as stopping the run, but would only have added a logged row. It goes on Design 0's stop list.
 
 **What happens today:** Fill compares each draft value with what the block paints "by default", measured on a test page with the block alone. When the draft has nothing (no gap, padding, overlay or caret), Fill sees "equal" and writes nothing, but on the real page the block paints something. For example, your item EC-132: on Eye Care's product page the description section sits straight in the page, where the theme gives every top-level section 104px top and bottom padding. In the test page it sat nested, where it gets none, so Fill judged the draft's 0 "equal" and wrote nothing, and 104px stayed.
 
@@ -437,9 +543,11 @@ Your items: 9. Fact-check: claims confirmed; the loud refusal given a data-drive
 
 ## Design 12. Movement is missing or wrong (marquee, drawer slide and stagger, float, image reveal)
 
-Your items: 9. Fact-check: 49 of 53 claims confirmed across this group; corrections applied by the author.
+Your items: 9. First check (of the first draft): 49 of 53 claims confirmed across this group; corrections applied by the author. Second check (of the parts rewritten after the first): 14 of 23 rewritten points hold across Designs 9, 12, 16 and 21; 9 corrected.
 
-**Corrected after the fact-check:** the author dropped "every trust bar scrolls by default": Mama's draft clips its bar and does not scroll, so each bar's overflow behaviour follows its own draft. The gallery hover on Eye Care's buy box (EC-108) needs the photo mapped to a part whose hover support is not yet confirmed.
+**Corrected after the first check:** the author dropped "every trust bar scrolls by default": Mama's draft clips its bar and does not scroll, so each bar's overflow behaviour follows its own draft. The gallery hover on Eye Care's buy box (EC-108) needs the photo mapped to a part whose hover support is not yet confirmed.
+
+**Corrected after the second check:** context for your call: Eye Care's draft drops claims at tablet and scrolls only on phones; Mama's draft clips to one row; the finished Mama's header scrolls. Following the draft means Mama's clone clips, and scrolling would go on Mama's polish list. Corrections: the gallery hover on Eye Care's buy box (EC-108) had no code that would read the proposed change, so it needs its own small design; the image for the cursor effect is stored as a media id; only Mama's has a float squashed to zero travel.
 
 **What happens today:** Seven movements are read correctly, then lost. The trust bar wraps where the draft keeps one row. The drawer slide and menu stagger are refused, as the draft starts them from a bare state change. Apply squashes a float to zero travel. Three hover and reveal pieces have no owner. For example MM-041: a 10px float became 0px.
 
@@ -465,7 +573,9 @@ Your items: 9. Fact-check: 49 of 53 claims confirmed across this group; correcti
 
 ## Design 13. Text the draft left-aligns is centred
 
-Your items: 9. Fact-check: 10 of 10 claims confirmed; one missing item (IN-107) added by the author.
+Your items: 9. First check (of the first draft): 10 of 10 claims confirmed; one missing item (IN-107) added by the author. Second check (of the parts rewritten after the first): checked with Design 4 (19 of 25 hold across both).
+
+**Corrected after the second check:** the design said the text block has no width setting, so a width-capped text in a column would be written as leftover Custom CSS. It has one (`customWidth`), so Fill writes that. It needs one new read: which way the parent lays out its children.
 
 **What happens today:** EC-137's 600px intro sits left in the draft. Fill writes the limit; the text block then centres it unless "Max width position" says otherwise. Fill judged the margins equal to the plain block's, so never set it, and could not: the record lists it as painting nothing, because its test tried lengths without a width limit.
 
@@ -496,7 +606,9 @@ Your items: 9. Fact-check: 10 of 10 claims confirmed; one missing item (IN-107) 
 
 ## Design 14. A value that changes with screen width is written for one width only, or cut at the wrong width
 
-Your items: 8. Fact-check: claims confirmed; counts corrected by the author.
+Your items: 8. First check (of the first draft): claims confirmed; counts corrected by the author. Second check (of the parts rewritten after the first): checked with Design 10; 2 corrected.
+
+**Corrected after the second check:** "all 25 grid ladders cut at 384" was reproduced (Mama's 7, Indus 15, Eye Care 3). The nav collapse step relies on a role that does not exist and needs its own read.
 
 **What happens today:** Eight small faults share one habit: a per-width fact is read at one width and written for all. The main one is the width ladder, which cuts a value that differs by width at the first change in a 16-pixel sweep. A fluid grid changes at every step, so every grid is cut at 384, not the draft's 768 and 1024. For example, your item IN-076: the Indus timeline is 2x2 on the draft's tablet and four thin columns on the clone. All 25 grid ladders on the three clones cut at 384.
 
@@ -522,7 +634,9 @@ Your items: 8. Fact-check: claims confirmed; counts corrected by the author.
 
 ## Design 15. Shop filter wording, breakpoint and looks
 
-Your items: 8. Fact-check: claims confirmed; the freshness check redesigned on stamps recorded inside the files, not file times (counts restated: Eye Care 1 broken chain, Mama's 2).
+Your items: 8. First check (of the first draft): claims confirmed; the freshness check redesigned on stamps recorded inside the files, not file times (counts restated: Eye Care 1 broken chain, Mama's 2). Second check (of the parts rewritten after the first): checked with Design 22 (7 of 12 hold across both); 4 corrected.
+
+**Corrected after the second check:** the freshness check works for the chain it was built for (it would have caught Eye Care's checkout and Mama's basket and checkout), with three changes: Fill reads a file that carries no stamp today, so one must be added; the finish pass cannot sit before the comparison without splitting the run's closing step; and requiring the new stamp refuses most saved page inventories (14 of 22 on Eye Care, 27 of 36 on Indus, 15 of 18 on Mama's) until they are regenerated, which a from-blank reclone does anyway. The finish pass runs when a run touched a page it reads, not on every run.
 
 **What happens today:** A clone is built in two halves: the "foundation" makes the pages and then writes site-wide shop settings (when the filter becomes a pop-up, the count's words); the "site run" then reads each page of the draft. The shop settings are decided from the site run's files but written before it. For example, your item EC-094: on 1 December the settings were written at 11:47 from older files; the shop read finished at 12:06 with "switch at 1060px" and nothing wrote it. EC-080's "Showing all 19 results" is the same. Separately, the close icon has no setting, and the list size, title size and button and slider style readers were never written.
 
@@ -551,9 +665,11 @@ Your items: 8. Fact-check: claims confirmed; the freshness check redesigned on s
 
 ## Design 16. Indus mega menus: the panel's outer shell is never read, and the drawer cannot open them
 
-Your items: 7. Fact-check: claims confirmed; one consequence found and now put to you.
+Your items: 7. First check (of the first draft): claims confirmed; one consequence found and now put to you. Second check (of the parts rewritten after the first): checked with Design 12; 3 corrected.
 
-**Corrected after the fact-check:** reading the panel from its outer box turns the Sectors panel from a plain container into a mega panel, which moves its gradient, padding and width. Your earlier approval of Sectors covered its background only, so this is now one of your calls.
+**Corrected after the first check:** reading the panel from its outer box turns the Sectors panel from a plain container into a mega panel, which moves its gradient, padding and width. Your earlier approval of Sectors covered its background only, so this is now one of your calls.
+
+**Corrected after the second check:** three things. (1) A proposed new hover-shadow setting duplicates one the side panel already has; it is dropped and the existing one is written. (2) The change to the side panel's image would reach the approved Indus site's About and Trade panels, and cannot work as designed; it is held back until it has its own design. (3) For your Sectors call: the gradient and 28px padding most likely stay on the inner grid, so less moves than the design said.
 
 **What happens today:** Intake reads a mega panel from its inner content, so the outer box (ground, border, corners, shadows, width, 12px gap) is never read. Separately, Fill hides the panel on phone and tablet, but the drawer draws it in each accordion row, so the row opens onto nothing. For example IN-048: About draws 1120px wide, not 618.
 
@@ -579,7 +695,9 @@ Your items: 7. Fact-check: claims confirmed; one consequence found and now put t
 
 ## Design 17. Tilted labels, notes and cards sit straight
 
-Your items: 6. Fact-check: claims confirmed; one clash found and handled (Indus's footer has a label turned 90 degrees that the new stop would have failed).
+Your items: 6. First check (of the first draft): claims confirmed; one clash found and handled (Indus's footer has a label turned 90 degrees that the new stop would have failed). Second check (of the parts rewritten after the first): checked with Design 10; 3 corrected.
+
+**Corrected after the second check:** the stop for a lost tilt was written as failing the run in its tests but as a logged row in the change; it goes on Design 0's stop list. Two gaps in it: a tilt written through a CSS variable slips past, and Indus's footer icon, which already turns on hover, looks like a lost resting turn. Mama's tilt rows sit on 7 pages (contact, footer, gifts, home, my account, shop, order confirmation).
 
 **What happens today:** A plain `rotate(-2deg)` in the draft is refused as "no setting for transform", because no block has a tilt setting. The framework does hold a resting rotation in the motion layer for any block, but Fill writes it only into a hover layer that already exists, and not for repeated parts. For example, your item MM-025: the footer label "fresh out the oven" is tilted -2 degrees, pivot left; the clone has neither.
 
@@ -605,7 +723,9 @@ Your items: 6. Fact-check: claims confirmed; one clash found and handled (Indus'
 
 ## Design 18. Links and pop-ups that go nowhere
 
-Your items: 6. Fact-check: claims confirmed.
+Your items: 6. First check (of the first draft): claims confirmed. Second check (of the parts rewritten after the first): checked with Design 3; 1 corrected.
+
+**Corrected after the second check:** the change that gives each list its own loop needs a change to the draft scanner as well, which keeps no record of enclosing loops today.
 
 **What happens today:** Eye Care's draft links pages by a script call, not an address. The first stage reads these correctly. The proposal stage then looks each link up under the draft file's name, but calls this single-file draft "Root", so nothing matches and every mega-menu link is empty (EC-038). The footer pop-up (size guide, EC-146) opens empty because the proposal reads a page list without page numbers.
 
@@ -631,9 +751,11 @@ Your items: 6. Fact-check: claims confirmed.
 
 ## Design 19. FAQ items look wrong when open
 
-Your items: 5. Fact-check: claims confirmed; the open-state check given a count that may only shrink (473 settings lack a recorded state today).
+Your items: 5. First check (of the first draft): claims confirmed; the open-state check given a count that may only shrink (473 settings lack a recorded state today). Second check (of the parts rewritten after the first): checked with Design 10; 3 corrected.
 
-**Corrected after the fact-check:** the design now builds on three readers that already compare a picked or open copy with a plain one, instead of adding a new one beside them.
+**Corrected after the first check:** the design now builds on three readers that already compare a picked or open copy with a plain one, instead of adding a new one beside them.
+
+**Corrected after the second check:** one thing you should know: extending the open-state read reaches the nav drawer and nav bar blocks on every client as well, not accordions only, including Mama's header and drawer. It is a change to what a clone writes, not to a saved page, so the live shop changes only if it is re-cloned; those menus are added to the before and after. The record fix moves to the overrides file, and the contrast read cannot reuse the reader the design named.
 
 **What happens today:** Fill reads the FAQ as it loads, item 1 open, and writes item 1's open look (yellow, shadow) as its normal look. It never reads an opened item, so the block's open defaults stay: bold titles, an "x" swapped in for a turning plus, no open ground on the others. For example, your item MM-067: item 1 is always yellow and the others stay paper when opened. All six FAQ blocks (Mama's 4, Eye Care 2) turn bold when opened.
 
@@ -659,9 +781,11 @@ Your items: 5. Fact-check: claims confirmed; the open-state check given a count 
 
 ## Design 20. Address, opening hours and social icons missing or generic
 
-Your items: 4. Fact-check: claims confirmed; one design flaw found and corrected by the author.
+Your items: 4. First check (of the first draft): claims confirmed; one design flaw found and corrected by the author. Second check (of the parts rewritten after the first): checked with Design 3; 3 corrected.
 
-**Corrected after the fact-check:** the first draft's rule for joining two spellings of an address would not have joined Indus's ("St N" against "Street North, Sparkbrook") and would have stopped Indus's run. It now joins on postcode, house number and the street with abbreviations spelled out, checked on paper against all three clients.
+**Corrected after the first check:** the first draft's rule for joining two spellings of an address would not have joined Indus's ("St N" against "Street North, Sparkbrook") and would have stopped Indus's run. It now joins on postcode, house number and the street with abbreviations spelled out, checked on paper against all three clients.
+
+**Corrected after the second check:** the address rule is now checked against the real data of all three clients: Eye Care and Indus join, Mama's has nothing to join, and no run stops. Three corrections: Indus's address was already written on 1 December (your earlier "drop" on the duplicate had settled it), so the design's Indus sentences were wrong; a joined address gets a new row with no review mark, so Eye Care's and Indus's review must be re-marked once; and "fail when skipped" must apply only to conflicting addresses, or Mama's routine run would fail. The social icon change reaches 8 icons across all three clients and breaks 4 existing tests, which the design had not said.
 
 **What happens today:** Intake finds your address and hours twice, in two spellings, and keeps both: Eye Care's hours as "9.30-17.30" and "09:30-17:30", Indus's address as "St N" and "Street North, Sparkbrook". The storing step skips both, so the business block prints nothing (EC-035, 152, 163). Separately, on Mama's the footer's social icons use the stored brand picture, not the draft's thinner outline (MM-035).
 
@@ -687,9 +811,11 @@ Your items: 4. Fact-check: claims confirmed; one design flaw found and corrected
 
 ## Design 21. Indus inner pages: every section squashes as you scroll
 
-Your items: 2. Fact-check: claims confirmed; one design flaw found and corrected by the author.
+Your items: 2. First check (of the first draft): claims confirmed; one design flaw found and corrected by the author. Second check (of the parts rewritten after the first): checked with Design 12; the fix as written would not have worked.
 
-**Corrected after the fact-check:** the first draft changed the shared script, which would also have switched off the real timeline's progress bar, including on the client-approved Indus site. The design now writes the bar as the timeline block's own progress-bar setting, as the finished About page does, and leaves the script alone. No saved page changes until Indus is re-cloned.
+**Corrected after the first check:** the first draft changed the shared script, which would also have switched off the real timeline's progress bar, including on the client-approved Indus site. The design now writes the bar as the timeline block's own progress-bar setting, as the finished About page does, and leaves the script alone. No saved page changes until Indus is re-cloned.
+
+**Corrected after the second check:** the block setting exists and the finished About page uses it, but as written the progress bar would have been refused, exactly as the counter beside it is refused today (it lands on the section's container, not on the timeline). It needs a placement map that sends it to the timeline, which also fixes the counter. A second part of the change would have dropped the magnetic effect on Indus's menu labels; that part is removed. Nothing in the change can alter a page already saved on any site.
 
 **What happens today:** The draft's timeline bar fills as its pinned section scrolls. The route reads that write once from a template every inner page shares and attaches it to the nearest section container on every page, as an effect that needs a pinned section above it. None exists, so the container follows page scroll and starts squeezed to nothing. For example IN-100: a 1240px container on Certifications measures 0, 310, 620, 930, 1240px.
 
@@ -715,9 +841,11 @@ Your items: 2. Fact-check: claims confirmed; one design flaw found and corrected
 
 ## Design 22. Eye Care lens flow (added by Bean on 3 December)
 
-Your items: 21. Fact-check: 38 of 40 claims confirmed; five corrections applied by the author.
+Your items: 20. First check (of the first draft): 38 of 40 claims confirmed; five corrections applied by the author. Second check (of the parts rewritten after the first): 7 of 12 rewritten points hold across Designs 15 and 22; 5 corrected.
 
-**Corrected after the fact-check:** the first commit now also restores the flag that tells "picks a product variation" from "adds an extra", so Mama's "How many" can never be priced as an extra.
+**Corrected after the first check:** the first commit now also restores the flag that tells "picks a product variation" from "adds an extra", so Mama's "How many" can never be priced as an extra.
+
+**Corrected after the second check:** three things you should know. (1) Restoring the lost catalogue step changes Mama's Zookies on the next clone from 24 variations (pack, base and chip) to 3 (pack only), with base, chip and flavour becoming choices inside the flow. That was the lost fix's own intent, but the design did not say it. It never touches the live shop (protected). (2) Two "loud" refusals were not loud; they go on Design 0's stop list. (3) The site list has no "live" marker to read; the existing "protected" guard already refuses every write to the live shop and both approved sites, so the price-list rule uses that. Size is about 18 commits, not 16.
 
 **What happens today:** The propose stage (the step that decides which blocks build a page) reads the lens chooser and sees each option's price, picture and tag, but writes a note for a person instead of the values. Nobody acted on the notes, so no question is linked to a price list and the site has none. For example, your item EC-LF-03: the total stays at £139 and "Lenses: not chosen yet" never clears. A few other settings (move on when picked, Buy now, "Your order") keep factory defaults because no step reads them.
 
@@ -748,9 +876,11 @@ Your items: 21. Fact-check: 38 of 40 claims confirmed; five corrections applied 
 
 ## Design 23. Site data and catalogue, not code
 
-Your items: 9. Fact-check: claims hold; corrections applied by the author.
+Your items: 9. First check (of the first draft): claims hold; corrections applied by the author. Second check (of the parts rewritten after the first): checked with Design 6; 3 corrected.
 
-**Corrected after the fact-check:** the hero column finding (a saved column list holding a comma is dropped) is proven from the code only; nothing was rendered to confirm it.
+**Corrected after the first check:** the hero column finding (a saved column list holding a comma is dropped) is proven from the code only; nothing was rendered to confirm it.
+
+**Corrected after the second check:** the WhatsApp finding holds exactly as stated (the draft lifts 3px and darkens the green, with no shine). If you do want the shine, the route is the ledger's existing "apply" field, which two of the 41 rulings already use. The Indus form fix must be made in the overrides file, not in a generated one. The hero column finding (a column list holding a comma is dropped) is not established: a second writer prints the same list, so one local render settles it before anything is built.
 
 **What happens today:** each of the nine is a value that no step of the clone run writes, or writes under another name. For example your item IN-070: the Indus label asks for the colour `custom-0a6e93`, while WordPress defines the same colour as `custom-0-a-6-e-93`, so the label falls back to the wrong colour on rest and hover. Another, IN-094: the animated hero SVG file exists but the apply step never loads it.
 
