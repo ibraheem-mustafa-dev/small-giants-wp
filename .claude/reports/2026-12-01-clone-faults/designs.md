@@ -244,6 +244,8 @@ You are right that this needs no new mechanism. The framework already reserves r
 
 ## Design 0. Keep fixed things fixed: the comparison runs on every reclone
 
+**Parked on 3 December (your steer: cloning first, the checker is optional).** Nothing in this design is built now. The pipeline's own comparison and repair loop (the walk and Solve) are switched back on for the clones instead, and your items are read again after them. One correction to step 9: the reset of the basket, checkout and account pages already exists (`scripts/local-wp/scratch-mirror.sh reset-shop-pages`); it is run by hand, the route does not call it, and it was not run on the Mama's copy. The approved settings list of step 8 is dropped: the framework database already holds every built setting, and a claim that one is missing shows the query by property and part.
+
 Covers no single item: it is what stops any of the 431 coming back unseen. Written by the main session, not a helper; steps 7 and 8 were added after the second check and the settings audit.
 
 **What happens today:** the pipeline has its own draft-against-clone comparison, called the walk: it opens the draft and the clone side by side at three widths and measures every matched element. The 1 December reclones used a documented short route that leaves the walk out, because a walk took about 90 minutes a site. So "24 surfaces passed" meant "the run finished", not "the clone matches", and nothing measured whether a fault you had already confirmed fixed had returned. For example, the spacing under headings (MM-045) was fixed on 29 October, lost on 2 November, and no check noticed.
