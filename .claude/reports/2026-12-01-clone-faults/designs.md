@@ -35,19 +35,19 @@ Each is explained in its design. A recommendation is given with every one; "appr
 | 1 | Shop looks thrown away or never read | 67 | about 5 hours of an AI coding session; 12 commits. | 7 of 10 rewritten points hold; 3 corrected |
 | 2 | Inner parts not matched | 64 | about 4 hours of AI coding session (smallest plausible), 7… | 6 of 8 rewritten points hold; 2 corrected |
 | 3 | Wrong block chosen, or a piece absorbed or cut | 40 | about 10 hours, 33 commits. | 7 of 15 rewritten points hold across Designs 3, 18 and 20; the rest corrected, most of them wording |
-| 4 | The setting list is wrong or incomplete | 35 | 13 hours, 10 commits. | 19 of 25 rewritten points hold across Designs 4 and 13; 6 corrected |
-| 5 | Block or theme code needs a change | 36 | about 12 hours, 16 commits. | 23 of 27 rewritten points hold across Designs 5 and 11; 4 corrected |
+| 4 | The setting list is wrong or incomplete | 36 | 13 hours, 10 commits. | 19 of 25 rewritten points hold across Designs 4 and 13; 6 corrected |
+| 5 | Block or theme code needs a change | 33 | about 12 hours, 16 commits. | 23 of 27 rewritten points hold across Designs 5 and 11; 4 corrected |
 | 6 | Layout values with no home | 24 | about 16 hours, 18 commits. | 6 of 13 rewritten points hold across Designs 6 and 23; 7 corrected |
 | 7 | Vertical spacing vanishes | 22 | 2 hours, 3 commits. | 12 of 17 rewritten points hold across Designs 7 and 8; the count of 561 lost gaps on 199 boxes was reproduced |
-| 8 | Leftover CSS on the wrong box | 16 | 12 hours, 9 commits (the rule test alone about 4). | checked with Design 7 (12 of 17 hold across both); 3 parts corrected |
+| 8 | Leftover CSS on the wrong box | 17 | 12 hours, 9 commits (the rule test alone about 4). | checked with Design 7 (12 of 17 hold across both); 3 parts corrected |
 | 9 | Eye Care mega menus | 13 | 2 hours, 5 commits. | checked with Design 12; counts reproduced |
 | 10 | Hover and picked states | 10 | 10 hours, 7 commits. | 21 of 28 rewritten points hold across Designs 10, 14, 17 and 19; 7 corrected |
-| 11 | Defaults left on | 9 | about 7 hours, 5 commits. | checked with Design 5 (23 of 27 hold across both); 1 corrected |
+| 11 | Defaults left on | 8 | about 7 hours, 5 commits. | checked with Design 5 (23 of 27 hold across both); 1 corrected |
 | 12 | Movement missing or wrong | 9 | 3 hours, 8 commits. | 14 of 23 rewritten points hold across Designs 9, 12, 16 and 21; 9 corrected |
 | 13 | Left-aligned text centred | 9 | 4 hours, 3 commits. | checked with Design 4 (19 of 25 hold across both) |
 | 14 | Values that change with width | 8 | 15 hours, 8 commits. | checked with Design 10; 2 corrected |
 | 15 | Shop filter wording, breakpoint, looks | 8 | about 4 hours, 6 commits. | checked with Design 22 (7 of 12 hold across both); 4 corrected |
-| 16 | Indus mega menus | 7 | 3 hours, 6 commits. | checked with Design 12; 3 corrected |
+| 16 | Indus mega menus | 8 | 3 hours, 6 commits. | checked with Design 12; 3 corrected |
 | 17 | Tilts sit straight | 6 | 3 hours, 3 commits. | checked with Design 10; 3 corrected |
 | 18 | Dead links and empty pop-ups | 6 | about 2.5 hours, 4 commits. | checked with Design 3; 1 corrected |
 | 19 | FAQ open look | 5 | 4 hours, 4 commits (the contrast read is counted in the… | checked with Design 10; 3 corrected |
@@ -136,19 +136,56 @@ Your suggestion of 3 December: for each fault still unproven, read which block a
 | MM-046 cards shorter than the draft (445px against 304px) | The height the photo's own shape gives the card. The finished site pins it as a minimum height (445px desktop, 257px mobile); the clone tells the photo to fill a row that has no height of its own. |
 | EC-005 bag hover | Both of the cart's rival hover-ground settings written with the draft's colour, as the finished site does, and the hover text colour from the draft. The clone refused the ground as ambiguous and fell back to Custom CSS on the wrong box. |
 | EC-108 gallery photo hover | The buy box's own motion setting on the main photo (scale 1.04 over 900ms), which the finished site uses. No block change is needed. |
-| EC-146 size guide pop-up empty | The footer's pop-up block pointed at the size guide post (it has no post set). The close button's size still needs one browser read. |
+| EC-146 size guide pop-up empty | The footer's pop-up block pointed at the size guide post (it has no post set). The close button's look (a larger, thinner cross on a cream circle) still needs one browser read. |
 | EC-150 footer phone number | Padding 0 on the phone button, or the business-info block the finished site uses. |
 | EC-186 label gap on the account form | The account block's label gap (6px) and four sibling values, all existing settings. |
 | Lens flow opener label (EC-LF-20) | The opener's words on the flow. The step that writes them ran and refused because one saved record was stale: the same cause as Design 15. |
 | Lens flow step counter (EC-LF-22) | Nothing: it sits at the same place in the draft and the clone. Now recorded as not a fault. |
 
-**Narrowed: the missing settings are named; one read is left.** MM-028 (footer trust strip height: inner heights at 375), MM-061 (slider: arrows, dots and the review-card look are named; the empty slides need a click-through), MM-075 (arrow circle: icon shape size 34 and icon size 16), IN-014 (drawer: 37 drawer-side settings on the finished mega panels against 4 on the clone), IN-046 (arrow circle hover colours), IN-049 (mega panel shell), IN-062 (brand strip: edge fade on, and the width cap removed), EC-053 (mega menu text: an 8px gap was rounded to a 16px step), EC-154, EC-157 and EC-159 (contact form: the form's own column settings, not a nested grid).
+**Narrowed here, then settled by the browser read (next section).** The comparison named the missing settings for MM-028, MM-061, MM-075, IN-014, IN-046, IN-049, IN-062, EC-053, EC-154, EC-157 and EC-159; the browser read then proved each cause. One correction: the 8px gap thought to be rounded to 16px on EC-053 is 8px on both sides, and the real cause is an inherited line height.
 
-**Not a settings matter.** MM-009 (account icon not clickable: the link is there on both sites; needs a click test), MM-137 and MM-141 (basket badge and dashed total line: the same rule is on both sites, so the earlier finding "not written" was wrong; needs a browser read), IN-040 (block code), IN-067 (four candidates, needs a browser), EC-015 (drawer menu wording: the finished site types the words into buttons), EC-071 (the product has a real photo file named "photo to come", so the block's own no-photo box never shows), EC-082 (follows EC-080 and EC-081), EC-122 (the tabs come from a proposal rule, Design 3).
+**Not a settings matter (each since measured in the browser, next section).** MM-009 (the account icon clicks everywhere: not reproduced), MM-137 and MM-141 (basket badge and dashed total line: the same rules are on both sites, and both sites show the fault), IN-040 (block code), IN-067 (a leftover rule on the grid around the tilting cards), EC-015 (drawer menu wording: the finished site types the words into buttons), EC-071 (the product has a real photo file named "photo to come", so the block's own no-photo box never shows), EC-082 (follows EC-080 and EC-081), EC-122 (the tabs come from a proposal rule, Design 3).
 
-**The header (IN-121, EC-010).** The finished Eye Care header uses a business-info block for the phone and holds neither of the two settings Design 5 proposed. The cause is confirmed in the block's stylesheet: every child of a header row is told it may shrink to nothing, which the draft's children are not. A second, smaller cause was found: a leftover rule removes the 8px gap inside the clone's phone button between 1024 and 1167px wide. Design 5's column fix should work by the CSS rules; it stays "one browser read before building".
+**The header (IN-121, EC-010).** The finished Eye Care header uses a business-info block for the phone and holds neither of the two settings Design 5 proposed. The cause is confirmed in the block's stylesheet: every child of a header row is told it may shrink to nothing, which the draft's children are not. A second, smaller cause was found: a leftover rule removes the 8px gap inside the clone's phone button between 1024 and 1167px wide. Design 5's column fix is now measured in the live page and works (next section).
 
 **Finished site differs from the draft on purpose (the draft wins).** The finished Contact page runs its form full width; the draft puts it in the left column, where the clone has it.
+
+## The 19 unproven items, measured in a browser
+
+On 3 December you asked for the browser read on the 19 items whose cause the files could not prove. Three helpers, one per client, measured the draft, the clone and the finished site with a real pointer, then tested each suspected cause by changing it in the live page and measuring again. I re-read the findings that change what gets built against the saved blocks and the block code (the slider's zero transition, the checkout's leftover rule, the trust bar's 44px rule, the hidden drawer panels, the grid's perspective, the form's column). Evidence: `E:/sgs-tmp/tmp-review/reconcile/browser-read/<client>/`, indexed in `browser-read/RESULTS.md`.
+
+**Result: 18 of the 19 now have a proven cause, and one does not reproduce.** No item is left unproven. One detail inside IN-046 is still open (below).
+
+| Item | What the browser showed | The fix |
+|---|---|---|
+| MM-009 account icon "not clickable" | **Does not reproduce.** The icon clicks at every width on six pages; nothing covers it. One real difference: it lands on a signed-out My account page that needs a second click, where the draft opens sign-in directly. | If that is what you meant, the link goes to the sign-in page (Design 18). |
+| MM-028 footer strip taller, bigger gap below | On phones the trust bar's pill badges have a 44px minimum height, which leaves 10px under the words (16px above, 26px below). Removing it in the page gives equal gaps. | Write the bare-icon badge style, which has no fixed height: the same answer as MM-001 to MM-003. |
+| MM-061 slider, "half the entries are empty" | Every slide has its text. The clone wrote a transition length of zero, and the slider's script only jumps back from its copied end slides when a transition finishes, so after six clicks it sits among the copies. Giving it a length in the page fixes it at both widths. | The pipeline never writes a zero length, and the slider's script copes with zero so no site can hit this. |
+| MM-075 arrow circle | The circle is an oval (28.8 by 34): its size setting was never written and a leftover rule forces only the height. Writing the size in the page gives a 34px circle. | Write the circle size and drop the leftover rule. |
+| MM-137 basket count badge | WooCommerce moves the badge by half its own size, and the position written for it never cancels that, so it sits 20px out where the draft sits 6px out. **The finished Mama's site has the same fault.** | The block cancels WooCommerce's shift whenever a badge position is set. |
+| MM-141 dashed line above Total | The line's setting is written and correct. A leftover rule on the checkout block (no top border on any totals row) outranks it. Deleting that one rule in the page paints the draft's dashed line. **The finished Mama's site has the same leftover rule and no line.** | Stop writing leftover CSS that overrides a written setting (Design 8's detector). |
+| EC-015 drawer menu names | Three causes: the first item was saved with no title of its own, so it prints the page's title "Shop"; Size guide is a button, and the drawer menu prints only menu items; the draft's "Glasses, soon" line is also missing. | The menu step saves the draft's words on each item and carries button and plain-text entries. |
+| EC-053 mega menu text | The menu's leftover styling (20.25px line height, uppercase) sits on the menu's root, so the panel inside inherits it. Overriding it in the page gives the draft's 39px and 21px lines and its spacing. | Leftover type values land on the menu's links, not its root (Design 8). |
+| EC-071 "Photo to come" hard to read | Twelve products have an uploaded picture with the words baked in, so on a phone the words are about 5px high. The draft and the finished site print live text at 10.5px. | The catalogue step leaves those products without a picture, and the card's no-photo label settings are written. |
+| EC-082 sort wraps early | Your reading is right: with the draft's count wording and Filter button width set in the page, the sort wraps at the same width as the draft. | None of its own: it follows EC-080 and EC-081. |
+| EC-154, EC-157, EC-159 contact form | The form's fields are 1210px wide inside a 474px column: the form's single column cannot shrink below its content, and the clone built the fields in a nested five-column grid. Nothing white covers them; the hero cuts them off. The resize handle exists but lies outside the cut. One change in the page brings every field into its column. | The form block's column may shrink (a fix for every site's forms), and the pipeline builds two-per-row fields the form's own way, as the finished site does. |
+| IN-014 drawer and its mega menus | Each mega panel is set to hide on phones and tablets, so the copy inside the drawer is hidden and opening a parent shows an empty white strip. Tapping a parent's words leaves the page, where the draft opens the panel. The drawer menu's own look was never written. | Never hide a panel the drawer also shows; a parent row opens its panel; write the drawer menu's settings (Design 16). |
+| IN-040 attribution text thinner | Same font, weight and size as the draft. The link is painted through a gradient clipped to the letters, which lays down 10.8% less ink. Painting it solid in the page matches the draft exactly. | The block paints the link solid at rest and uses the gradient only during the hover sweep. Reaches every site's credit line. |
+| IN-046 back-to-top hover | The expand and turn are written but never play, because the button is not set up as the thing being hovered. The gold tint and border were never written. A leftover 40px label width squeezes the circle into an oval. | Make the button the hover host, write the two hover colours, drop the leftover width. **Open:** the 4px lift still did not play in the test; checked when the fix is built. |
+| IN-049 mega panel padding | **No extra padding:** top and bottom match the draft to the pixel. What reads as loose is the missing shell: no white ground, border or shadow, 1120px wide where the draft is 620, and touching the header. | The shell fix already in Design 16. |
+| IN-062 brand slider | The strip is capped at 1298px (the block's own tile sum) and has no edge fade anywhere. Lifting the cap and adding the draft's fade in the page gives the draft's look. | Write "no cap" and the edge fade setting. |
+| IN-067 card button hover offset | The cards tilt in 3D toward the pointer, and a leftover rule adds a second 3D depth on the grid around them. The doubled depth moves the clickable area 10 to 22px below the painted button. Removing the grid's rule in the page fixes it. | Do not write that leftover rule on the parent of a tilting block (the finished site has none). |
+
+**Design 5's header fix is measured too.** With the fix applied in the live page, the phone number is no longer cut off between 1160 and 1240 wide (125.6px, the draft's width), and at 375 the columns are 63, 170 and 102px against the draft's 63, 170 and 94. The 8px left at 1160 is the leftover gap rule already named.
+
+**What this changes for you.**
+
+- **The live Mama's shop has two of these faults today** (the badge 20px out, no dashed line above Total). Both fixes are in block or pipeline code, so the live shop gets them at its next deploy, after the usual page check.
+- **Three block fixes reach every site** and are checked on each site's pages before its next deploy: the form's column, the credit line's paint, and the slider coping with a zero transition.
+- **One small choice:** the draft draws "Start building" with a thin text arrow; both WordPress builds draw the icon arrow. I recommend keeping the icon, as the finished site does.
+- **One question:** MM-009. Did you mean that the icon takes you to a page with nothing to do on it? If so it is a link target fault and I will file it under Design 18.
+
+**Also seen, not in a register:** the Indus clone's credit reads "Website by Small Giants Studio" where the draft says "Website by Ibraheem Mustafa"; the Indus drawer shows a stray second close button; the Mama's slider prints six dots where the draft has four; the Eye Care mega panel lays its four cards out two by two where the draft has four in a row. These are added to section 6 of `reconciliation.md`.
 
 ## Design 0. Keep fixed things fixed: the comparison runs on every reclone
 
@@ -287,7 +324,7 @@ Your items: 40. First check (of the first draft): claims confirmed (27 of 29 acr
 
 ## Design 4. The setting record (the list of which setting paints which element) is wrong or incomplete
 
-Your items: 35. First check (of the first draft): 30 of 33 claims confirmed, none wrong, 3 counts not reproducible; five corrections applied by the author. Second check (of the parts rewritten after the first): 19 of 25 rewritten points hold across Designs 4 and 13; 6 corrected.
+Your items: 36. First check (of the first draft): 30 of 33 claims confirmed, none wrong, 3 counts not reproducible; five corrections applied by the author. Second check (of the parts rewritten after the first): 19 of 25 rewritten points hold across Designs 4 and 13; 6 corrected.
 
 **Corrected after the first check:** the first draft said trying each setting's listed choices would fix four settings recorded as painting nothing. The check showed they were already tried; the author then found each one's real reason (two were tried with the wrong kind of value, one was read as a number and became 0, one is read only by a script) and the design now fixes those.
 
@@ -321,11 +358,11 @@ Your items: 35. First check (of the first draft): 30 of 33 claims confirmed, non
 
 ## Design 5. The block or theme code itself needs a change (a missing setting or a hard-coded style)
 
-Your items: 36. First check (of the first draft): 30 of 32 claims confirmed, none wrong; seven corrections applied by the author. Second check (of the parts rewritten after the first): 23 of 27 rewritten points hold across Designs 5 and 11; 4 corrected.
+Your items: 33. First check (of the first draft): 30 of 32 claims confirmed, none wrong; seven corrections applied by the author. Second check (of the parts rewritten after the first): 23 of 27 rewritten points hold across Designs 5 and 11; 4 corrected.
 
 **Corrected after the first check:** the first draft proposed a new container setting for the phone number and mobile gutters. The check found existing settings already do it, so the new setting is withdrawn and both become pipeline gaps (Fill never reads a minimum width). One change marked a fix would have moved icons on every site; it is now opt-in.
 
-**Corrected after the second check:** the header fix (IN-121, EC-010) holds: both settings exist on the header row's block and accept the values, and working the rule through the 375px measurements gives the draft's own 63, 170 and 94px columns. Exact widths still need one browser read. Corrections: Fill already writes the header's columns (as 1fr auto 1fr), so the change is to write them so a column cannot go below its content, and that same rewrite reaches 19 other grids on Eye Care and 113 on Indus, which need a before and after; reading minimum width must be added as context only, or the comparison would flag nearly every child; the icon change touches the block's render and editor code as well; and the safeguard this design promised had no change behind it, so it goes on Design 0's stop list.
+**Corrected after the second check:** the header fix (IN-121, EC-010) holds: both settings exist on the header row's block and accept the values, and working the rule through the 375px measurements gives the draft's own 63, 170 and 94px columns. The fix was then measured in the live page on 3 December: the phone number is no longer cut off from 1160 to 1240 wide, and at 375 the columns are 63, 170 and 102px against the draft's 63, 170 and 94. Corrections: Fill already writes the header's columns (as 1fr auto 1fr), so the change is to write them so a column cannot go below its content, and that same rewrite reaches 19 other grids on Eye Care and 113 on Indus, which need a before and after; reading minimum width must be added as context only, or the comparison would flag nearly every child; the icon change touches the block's render and editor code as well; and the safeguard this design promised had no change behind it, so it goes on Design 0's stop list.
 
 **What happens today:** the block draws something the draft contradicts: a style fixed in its code, a look it has no setting for, or a setting that exists but is never written. For example, your item IN-121 (Eye Care's phone number, measured): SGS lets every row's children shrink below their content (a guard against sideways scrolling); the draft's header columns do not. At 1160px the clone's right column is too narrow, the phone button gets 109px of the 126px it needs, and the number ends in "...". At 375px the same makes the bag shrink and the gutter grow (EC-010). The header row's existing column setting can stop this; the pipeline never writes it.
 
@@ -343,7 +380,7 @@ Your items: 36. First check (of the first draft): 30 of 32 claims confirmed, non
 
 **How we will know it is fixed:** a fresh clone matches your items at 375, 768 and 1440; each change has a test that fails first.
 
-**Covers:** 32 of 36. EC-036, IN-035, IN-042, IN-045 and EC-003's caret move to the next cause. Eight rows (MM-009, MM-028, MM-141, IN-040, IN-067, and the form overflow EC-154, EC-157, EC-159) need one browser read before their change is built; Part 2 says what to measure.
+**Covers:** 32 of 36. EC-036, IN-035, IN-042, IN-045 and EC-003's caret move to the next cause. The eight rows that needed a browser read had it on 3 December (see "The 19 unproven items, measured in a browser"): MM-009 does not reproduce, MM-028 and MM-141 turned out to be pipeline faults and moved to Designs 4 and 8, and IN-040, IN-067 and the form overflow (EC-154, EC-157, EC-159) are proven. That section's fix wins over this design's text for those rows.
 
 **Size:** about 12 hours, 16 commits.
 
@@ -377,7 +414,7 @@ Your items: 24. First check (of the first draft): 34 of 34 claims hold across th
 
 **How we will know it is fixed:** at 375, 768 and 1440 the boxes in your items match the draft. The automatic check asserts each fix on a made-up fixture, and the register shows none of the counted refusals left.
 
-**Covers:** all 24 rows sit in a fix. 21 are designed to the end; 3 need one read first: MM-046 (not proven, one browser read), MM-065 (which element gave "center" is not confirmed) and EC-001's gap half (which pairing test refused it is not confirmed).
+**Covers:** all 24 rows sit in a fix. 21 are designed to the end; 2 need one read first (MM-046 is now proven from the finished site's saved blocks: the cards hold a minimum height the clone lacks): MM-065 (which element gave "center" is not confirmed) and EC-001's gap half (which pairing test refused it is not confirmed).
 
 **Size:** about 16 hours, 18 commits.
 
@@ -418,7 +455,7 @@ Your items: 22. First check (of the first draft): confirmed except one count; co
 
 ## Design 8. Leftover styling written as Custom CSS lands on the wrong box or on nothing
 
-Your items: 16. First check (of the first draft): claims confirmed; one design flaw found and corrected by the author. Second check (of the parts rewritten after the first): checked with Design 7 (12 of 17 hold across both); 3 parts corrected.
+Your items: 17. First check (of the first draft): claims confirmed; one design flaw found and corrected by the author. Second check (of the parts rewritten after the first): checked with Design 7 (12 of 17 hold across both); 3 parts corrected.
 
 **Corrected after the first check:** the first draft's guard would also have stopped the drawer's and mega panel's own rules working when open (20 such rules exist today). The guard is now per panel, with a test for both sides. The rule test before saving is new work, not an existing step.
 
@@ -473,7 +510,7 @@ Your items: 13. First check (of the first draft): claims confirmed; two counts r
 
 **How we will know it is fixed:** Sunglasses shows two plain columns, text not capitalised.
 
-**Covers:** 13 of 13 rows. EC-053 stays unproven until measured.
+**Covers:** 13 of 13 rows. EC-053 was measured on 3 December and is proven: the panel inherits the menu root's leftover 20.25px line height and uppercase.
 
 **Size:** 2 hours, 5 commits.
 
@@ -511,7 +548,7 @@ Your items: 10. First check (of the first draft): 52 of 57 claims confirmed acro
 
 ## Design 11. Something the block draws by default stays on when the draft shows none of it
 
-Your items: 9. First check (of the first draft): claims confirmed; the loud refusal given a data-driven test and a count that may only shrink. Second check (of the parts rewritten after the first): checked with Design 5 (23 of 27 hold across both); 1 corrected.
+Your items: 8. First check (of the first draft): claims confirmed; the loud refusal given a data-driven test and a count that may only shrink. Second check (of the parts rewritten after the first): checked with Design 5 (23 of 27 hold across both); 1 corrected.
 
 **Corrected after the second check:** the refusal for a default the draft does not draw was described as stopping the run, but would only have added a logged row. It goes on Design 0's stop list.
 
@@ -665,7 +702,7 @@ Your items: 8. First check (of the first draft): claims confirmed; the freshness
 
 ## Design 16. Indus mega menus: the panel's outer shell is never read, and the drawer cannot open them
 
-Your items: 7. First check (of the first draft): claims confirmed; one consequence found and now put to you. Second check (of the parts rewritten after the first): checked with Design 12; 3 corrected.
+Your items: 8. First check (of the first draft): claims confirmed; one consequence found and now put to you. Second check (of the parts rewritten after the first): checked with Design 12; 3 corrected.
 
 **Corrected after the first check:** reading the panel from its outer box turns the Sectors panel from a plain container into a mega panel, which moves its gradient, padding and width. Your earlier approval of Sectors covered its background only, so this is now one of your calls.
 
@@ -687,7 +724,7 @@ Your items: 7. First check (of the first draft): claims confirmed; one consequen
 
 **How we will know it is fixed:** Panels open 618 and 1078px wide; drawer rows open.
 
-**Covers:** 7 of 7 rows. IN-049 stays unproven until re-walked.
+**Covers:** 8 of 8 rows (IN-014 joined after the browser read of 3 December: the drawer's copy of each panel is hidden by the panel's own phone and tablet hide). IN-049 was measured: no extra padding, the missing shell is what reads as loose.
 
 **Size:** 3 hours, 6 commits.
 
@@ -868,7 +905,7 @@ Your items: 20. First check (of the first draft): 38 of 40 claims confirmed; fiv
 
 **How we will know it is fixed:** Picking Distance shows £198, as in the draft.
 
-**Covers:** 20 of 21; not EC-LF-22 (unproven, needs a rendered check).
+**Covers:** 20 of 20. EC-LF-22 was checked in the saved captures and is not a fault (the counter sits in the same place on both).
 
 **Size:** about 15 hours, 16 commits.
 

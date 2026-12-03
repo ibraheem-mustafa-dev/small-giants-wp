@@ -1892,7 +1892,7 @@ Fails loudly: `hold-shadows-ancestor` (change 1) and `ground-transparent-over-gr
 - If a draft rests a link with a real line (not `none`), change 4 changes nothing for it: the existing four tests handle that case, and the test control keeps it.
 - A card with a group hover where the child's colour is meant to differ would lose its own hold: the `declares no own value at any read width` condition prevents it, and the test control proves it.
 - The contrast read assumes the draft marks the picked copy with a token from the `states` table. A draft that paints a picked look by an unmarked class (`.on`) would not be seen: it stays as today, and the walk register reports it.
-- IN-046 may be a reading problem of the draft's custom properties, not of the hold; that stays unproven until the stated trace is run.
+- IN-046 was measured in a browser on 3 December: the motion is written to follow a hover group the button is not, the hover paint is not written, and a leftover label width squeezes the circle. Only the 4px lift is still open.
 
 ### Part 3. Claims to check
 
