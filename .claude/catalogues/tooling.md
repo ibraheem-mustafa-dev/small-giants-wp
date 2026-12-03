@@ -20,7 +20,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 | Directory | Runnable files | Holds |
 |---|---|---|
 | `scripts/` | 1835 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1027 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `plugins/sgs-blocks/scripts/` | 1028 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 8 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -107,7 +107,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 908 scripts
+#### `plugins/sgs-blocks/scripts/` — 909 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -992,6 +992,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `variant-value-extractor/extract-variation-values.js` | manifest+script-call | each variation's `attributes` object as PLAIN JSON to stdout. |
 | `verify-reseed-identity.py` | — | proves a faster reseed produces exactly what the old one did. |
 | `visual-report-sha.py` | manifest+script-call | Content hash binding a visual-diff report to the change it actually describes. |
+| `what-paints.py` | — | which settings can paint a CSS property on a part of a block, from the framework database. |
 | `wiring-fingerprint/editor_facts.js` | manifest+script-call | Editor-side facts for the wiring-fingerprint gate (read-only). |
 | `wiring-fingerprint/editor_facts_resolve.js` | manifest+script-call | Module resolution for editor_facts.js: parsing (cached), each file's exports, relative import specifiers, barrel re-exports followed to the declaring… |
 | `wiring-fingerprint/kit_wiring.py` | script-call | The kit attributes each block really wires, for detectors that read attribute names literally. |

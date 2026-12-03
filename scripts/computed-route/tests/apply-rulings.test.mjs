@@ -5,7 +5,8 @@ import test from 'node:test';
 import { ledgerIndex } from '../lib/apply-ledger.mjs';
 import { finish, noopWhy, rulingFor, same } from '../lib/apply-rulings.mjs';
 
-const rows = JSON.parse( fs.readFileSync( new URL( '../../../sites/indus-foods/build/qa/divergences.json', import.meta.url ), 'utf8' ) );
+// Two real rulings kept as this test's own fixture: no client's ledger is read (the client ledgers were reset on 2026-12-03).
+const rows = JSON.parse( fs.readFileSync( new URL( './fixtures/apply-rulings/divergences.json', import.meta.url ), 'utf8' ) );
 const index = ledgerIndex( rows, { surfaces: null } );
 const where = { ref: 'cr-ref-home-6', surface: 'home', block: 'sgs/button' };
 const magnet = { id: 'magnet-1', effect: 'magnet', trigger: 'hover', values: { engage: 'proximity', pullModel: 'distance', factor: 0.35, radius: 120, maxPullX: 14, maxPullY: 10, returnDuration: 600, returnEasing: 'cubic-bezier(.33,1,.68,1)' } };
