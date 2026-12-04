@@ -48,6 +48,7 @@ ROLES = [
     ('colour', r'(?:BorderColou?r|ColourBorder)'),
     ('width', r'Border' + EDGE + r'?Width'),
     ('style', r'Border' + EDGE + r'?Style'),
+    ('edgeColourHover', r'Border' + EDGE + r'Colou?rHover'),
     ('edgeColour', r'Border' + EDGE + r'Colou?r'),
     ('radiusHover', r'(?:BorderRadiusHover|RadiusHover)'),
     ('radius', r'(?:BorderRadius|Radius)'),
@@ -94,7 +95,11 @@ def classify_name(name):
             continue
         prefix = m.group('prefix')
         prefix = prefix[0].lower() + prefix[1:] if prefix else ''
-        if role in ('width', 'style', 'edgeColour') and re.search(EDGE + r'(?:Width|Style|Colou?r)$', m.group('suffix')):
+        if role == 'edgeColourHover':
+            # actionsBorderTopColourHover: the hover colour of the edge group actionsTop.
+            prefix = prefix + re.search(EDGE, m.group('suffix')).group(0)
+            role = 'colourHover'
+        elif role in ('width', 'style', 'edgeColour') and re.search(EDGE + r'(?:Width|Style|Colou?r)$', m.group('suffix')):
             # actionsBorderTopWidth: the edge is part of the element, so it is its own group (actionsTop).
             edge = re.search(EDGE, m.group('suffix')).group(0)
             prefix = prefix + edge
