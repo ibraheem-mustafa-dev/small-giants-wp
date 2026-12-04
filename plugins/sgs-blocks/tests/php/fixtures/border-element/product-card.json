@@ -92,6 +92,12 @@
             "border-width:2px 2px 2px 2px",
             "position:relative"
         ],
+        " || .sgs-pc-1.wp-block-sgs-product-card.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-pc-1.wp-block-sgs-product-card:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-pc-1.wp-block-sgs-product-card.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-pc-1.wp-block-sgs-product-card:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-pc-1.wp-block-sgs-product-card::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -104,6 +110,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-pc-1.wp-block-sgs-product-card:focus-visible,.sgs-pc-1.wp-block-sgs-product-card:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-pc-1.wp-block-sgs-product-card:focus-visible::before,.sgs-pc-1.wp-block-sgs-product-card:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ]
     },
     "j_radius_uniform": {
