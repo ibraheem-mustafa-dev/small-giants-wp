@@ -543,4 +543,46 @@ final class FormBorderPartsTest extends TestCase {
 		$css = $this->css( 'sgs/choice-flow-question', self::question( array( 'optionBadgeRadius' => '9px' ) ) );
 		$this->assertSame( array( '9px', '9px', '9px', '9px' ), self::corners( self::decls_at( $css, self::CFQ_BADGE ) ) );
 	}
+
+	public function test_question_option_card_corners_and_width_per_device_print_in_their_query(): void {
+		$css = $this->css(
+			'sgs/choice-flow-question',
+			self::question(
+				array(
+					'optionCardBorderWidth'  => array(
+						'desktop' => self::box( '2px' ),
+						'mobile'  => array( 'bottom' => '1px' ),
+					),
+					'optionCardBorderRadius' => array(
+						'desktop' => array( 'topLeft' => '12px' ),
+						'mobile'  => array( 'topLeft' => '4px' ),
+					),
+				)
+			)
+		);
+		$this->assertSame( array( '12px', '', '', '' ), self::corners( self::decls_at( $css, self::CFQ_CARD ) ) );
+		$this->assertSame( array( '4px', '', '', '' ), self::corners( self::decls_at( $css, self::CFQ_CARD, '@media' ) ) );
+		$this->assertSame( array( '0', '0', '1px', '0' ), self::width_sides( self::decls_at( $css, self::CFQ_CARD, '@media' ) ) );
+	}
+
+	public function test_question_badge_radius_per_device_prints_in_its_query(): void {
+		$css = $this->css(
+			'sgs/choice-flow-question',
+			self::question(
+				array(
+					'optionBadgeRadius' => array(
+						'desktop' => array(
+							'topLeft'     => '9px',
+							'topRight'    => '9px',
+							'bottomRight' => '9px',
+							'bottomLeft'  => '9px',
+						),
+						'mobile'  => array( 'topLeft' => '2px' ),
+					),
+				)
+			)
+		);
+		$this->assertSame( array( '9px', '9px', '9px', '9px' ), self::corners( self::decls_at( $css, self::CFQ_BADGE ) ) );
+		$this->assertSame( array( '2px', '', '', '' ), self::corners( self::decls_at( $css, self::CFQ_BADGE, '@media' ) ) );
+	}
 }
