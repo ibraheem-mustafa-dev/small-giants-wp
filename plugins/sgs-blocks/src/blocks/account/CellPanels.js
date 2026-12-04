@@ -1,26 +1,44 @@
 /**
  * sgs/account — spacing, size, border and underline settings that replace hand-written Custom CSS. Each row is
  * [ attribute, kind, label ]; the kind picks the control and matches the kind the PHP side prints
- * (includes/account/helpers-account-cells-css.php): len and edge and frame and rule take a length per device, num a
- * unitless number per device, box four sides per device, sel an underline choice and tog an on/off switch. The `desktop` kind is a length stored for the desktop device only,
- * for a rule that exists only from 1024px (the sidebar line), so the editor cannot store tablet or mobile values that do nothing.
+ * (includes/account/helpers-account-cells-css.php): len and edge and rule take a length per device, num a unitless number per
+ * device, box four sides per device, sel an underline choice and tog an on/off switch. The `border` kind is a shared border
+ * control (SgsBorderControl): the width per side and device, plus the corner radius when the row names one in its fourth item
+ * (`{ radius: 'attr' }`); `{ side: 'left' }` is the one side a line sits on, and `{ desktopOnly: true }` is a line that exists only
+ * from 1024px (the sidebar line), so the editor cannot store tablet or mobile widths that do nothing. The `desktop` kind is a
+ * length stored for the desktop device only.
  * Every attribute is absent until set, so an untouched block keeps the stylesheet's look.
  */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, TextControl } from '@wordpress/components';
-import { ResponsiveOverride, SgsLengthControl } from '../../components';
+import {
+	ResponsiveOverride,
+	SgsBorderControl,
+	SgsLengthControl,
+} from '../../components';
+import {
+	borderRadiusTiers,
+	borderRadiusWriter,
+} from '../../utils/border-control-props';
 import { Choice, TierBox, Toggle } from './extraControls';
+import {
+	accountRadiusAttrs,
+	accountWidthBox,
+	desktopWidthOnly,
+} from './border-compat';
 
 const ROWS_MENU = [
 	[
 		'menuSidebarBorderWidth',
-		'desktop',
+		'border',
 		__( 'Sidebar line width (desktop sidebar)', 'sgs-blocks' ),
+		{ side: 'left', desktopOnly: true },
 	],
 	[
 		'menuTabRowBorderWidth',
-		'edge',
+		'border',
 		__( 'Tab row line width', 'sgs-blocks' ),
+		{ side: 'bottom' },
 	],
 	[
 		'menuTabRowMarginBottom',
@@ -33,7 +51,6 @@ const ROWS_MENU = [
 		__( 'Menu item minimum height', 'sgs-blocks' ),
 	],
 	[ 'menuItemPadding', 'box', __( 'Menu item padding', 'sgs-blocks' ) ],
-	[ 'menuItemRadius', 'len', __( 'Menu item corner radius', 'sgs-blocks' ) ],
 	[
 		'menuItemGap',
 		'len',
@@ -98,16 +115,17 @@ const ROWS_AUTH = [
 	],
 	[
 		'authPairBorderWidth',
-		'frame',
+		'border',
 		__( 'Frame width around the two panels', 'sgs-blocks' ),
+		{},
 	],
 	[ 'authPairCellPadding', 'box', __( 'Panel padding', 'sgs-blocks' ) ],
 	[
 		'authPairCellBorderWidth',
-		'frame',
+		'border',
 		__( 'Panel border width', 'sgs-blocks' ),
+		{ radius: 'authPairCellRadius' },
 	],
-	[ 'authPairCellRadius', 'len', __( 'Panel corner radius', 'sgs-blocks' ) ],
 	[
 		'authPanelHeadingMargin',
 		'box',
@@ -177,10 +195,10 @@ const ROWS_RESET = [
 	[ 'resetFormMaxWidth', 'len', __( 'Form maximum width', 'sgs-blocks' ) ],
 	[
 		'resetFormBorderWidth',
-		'frame',
+		'border',
 		__( 'Form border width', 'sgs-blocks' ),
+		{ radius: 'resetFormRadius' },
 	],
-	[ 'resetFormRadius', 'len', __( 'Form corner radius', 'sgs-blocks' ) ],
 	[ 'resetFormPadding', 'box', __( 'Form padding', 'sgs-blocks' ) ],
 	[
 		'resetFormGap',
@@ -197,8 +215,9 @@ const ROWS_RESET = [
 	[ 'resetErrorMargin', 'box', __( 'Error line margin', 'sgs-blocks' ) ],
 	[
 		'resetNoticeBorderWidth',
-		'frame',
+		'border',
 		__( 'Error notice border width', 'sgs-blocks' ),
+		{},
 	],
 	[ 'resetNoticePadding', 'box', __( 'Error notice padding', 'sgs-blocks' ) ],
 	[ 'resetNoticeMargin', 'box', __( 'Error notice margin', 'sgs-blocks' ) ],
@@ -213,8 +232,9 @@ const ROWS_DETAILS = [
 	[ 'accountFormMaxWidth', 'len', __( 'Form maximum width', 'sgs-blocks' ) ],
 	[
 		'accountFieldsetBorderWidth',
-		'frame',
+		'border',
 		__( 'Section border width', 'sgs-blocks' ),
+		{},
 	],
 	[ 'accountFieldsetMargin', 'box', __( 'Section margin', 'sgs-blocks' ) ],
 	[ 'accountFieldsetPadding', 'box', __( 'Section padding', 'sgs-blocks' ) ],
@@ -339,7 +359,6 @@ const ROWS_ORDER = [
 		'len',
 		__( 'Item detail line: space above', 'sgs-blocks' ),
 	],
-	[ 'ordersRowRadius', 'len', __( 'Order row corner radius', 'sgs-blocks' ) ],
 	[
 		'ordersRowTextDecoration',
 		'sel',
@@ -455,6 +474,43 @@ function TierNumber( { name, label, attributes, setAttributes } ) {
 }
 
 /**
+ * A width (and, when the row names one, a corner radius) edited by the shared border control.
+ *
+ * @param {Object}   p
+ * @param {string}   p.name          Width attribute name.
+ * @param {string}   p.label         Control label.
+ * @param {Object}   p.options       `side` (the one side a line sits on), `desktopOnly`, `radius` (a corner attribute).
+ * @param {Object}   p.attributes    Block attributes.
+ * @param {Function} p.setAttributes Attribute setter.
+ * @return {JSX.Element} The border control.
+ */
+function BorderRow( { name, label, options, attributes, setAttributes } ) {
+	const { side, desktopOnly, radius } = options;
+	const saved = accountRadiusAttrs( attributes, radius ? [ radius ] : [] );
+	return (
+		<SgsBorderControl
+			label={ label }
+			widthValues={ accountWidthBox( attributes[ name ], side ) }
+			onWidthChange={ ( next ) =>
+				setAttributes( {
+					[ name ]: desktopOnly ? desktopWidthOnly( next ) : next,
+				} )
+			}
+			showColour={ false }
+			radiusLabel={ __( 'Corner radius', 'sgs-blocks' ) }
+			radiusValues={
+				radius ? borderRadiusTiers( saved[ radius ] ) : undefined
+			}
+			onRadiusChange={
+				radius
+					? borderRadiusWriter( saved, setAttributes, radius )
+					: undefined
+			}
+		/>
+	);
+}
+
+/**
  * One panel of setting rows.
  *
  * @param {Object}   p
@@ -468,7 +524,18 @@ function CellRows( { title, rows, attributes, setAttributes } ) {
 	const p = { attributes, setAttributes };
 	return (
 		<PanelBody title={ title } initialOpen={ false }>
-			{ rows.map( ( [ name, kind, label ] ) => {
+			{ rows.map( ( [ name, kind, label, options ] ) => {
+				if ( 'border' === kind ) {
+					return (
+						<BorderRow
+							key={ name }
+							{ ...p }
+							name={ name }
+							label={ label }
+							options={ options }
+						/>
+					);
+				}
 				if ( 'box' === kind ) {
 					return (
 						<TierBox
