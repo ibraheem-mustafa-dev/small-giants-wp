@@ -106,6 +106,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		pillShowWord,
 		pillLabel,
 		pillBorderColour,
+		pillBorderColourHover,
 		pillBorderWidth,
 		pillBorderStyle,
 		freeDeliveryThresholdOverride,
@@ -369,6 +370,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 				<PillBorderControl
 					isPill={ anyPill }
 					pillBorderColour={ pillBorderColour }
+					pillBorderColourHover={ pillBorderColourHover }
 					pillBorderWidth={ pillBorderWidth }
 					pillBorderStyle={ pillBorderStyle }
 					contrastAgainst={

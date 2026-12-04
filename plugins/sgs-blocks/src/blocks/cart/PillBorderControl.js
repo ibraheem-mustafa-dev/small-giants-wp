@@ -1,6 +1,11 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import { SgsBorderControl } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 
 /**
  * SGS Cart — the trigger pill's border (width, style, colour), Styles-tab panel. Split out of
@@ -18,6 +23,7 @@ import { SgsBorderControl } from '../../components';
  * @param {boolean}  root0.isPill           Whether triggerStyle is 'pill'.
  * @param {string}   root0.pillBorderColour Flat colour (no gradient sibling — see
  *                                          block.json's `pill` element note).
+ * @param {string}   root0.pillBorderColourHover Flat hover colour.
  * @param {Object}   root0.pillBorderWidth  `{top,right,bottom,left}` box object, base tier only.
  * @param {string}   root0.pillBorderStyle  '' | 'solid' | 'dashed' | 'dotted'.
  * @param {string}   root0.contrastAgainst  The pill's own solid fill, for the WCAG 3:1 border warning ('' = none).
@@ -26,6 +32,7 @@ import { SgsBorderControl } from '../../components';
 export default function PillBorderControl( {
 	isPill,
 	pillBorderColour,
+	pillBorderColourHover,
 	pillBorderWidth,
 	contrastAgainst = '',
 	pillBorderStyle,
@@ -41,7 +48,7 @@ export default function PillBorderControl( {
 			initialOpen={ false }
 		>
 			<SgsBorderControl
-				widthValues={ pillBorderWidth ?? {} }
+				widthValues={ borderWidthBox( pillBorderWidth ) }
 				onWidthChange={ ( next ) =>
 					setAttributes( { pillBorderWidth: next } )
 				}
@@ -49,10 +56,15 @@ export default function PillBorderControl( {
 				onStyleChange={ ( val ) =>
 					setAttributes( { pillBorderStyle: val } )
 				}
-				colourValue={ pillBorderColour }
-				onColourChange={ ( val ) =>
-					setAttributes( { pillBorderColour: val ?? '' } )
-				}
+				styleOptions={ ALL_BORDER_STYLES }
+				colourStates={ borderColourStates( {
+					attributes: { pillBorderColour, pillBorderColourHover },
+					setAttributes,
+					names: {
+						colour: 'pillBorderColour',
+						hover: 'pillBorderColourHover',
+					},
+				} ) }
 				colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 				colourLinked
 				contrastAgainst={ contrastAgainst }

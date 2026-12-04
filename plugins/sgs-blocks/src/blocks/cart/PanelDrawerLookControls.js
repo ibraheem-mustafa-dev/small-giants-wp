@@ -15,6 +15,13 @@ import {
 	SgsLengthControl,
 	TypographyControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 
 const target = ( prefix, label, fields ) => ( {
 	key: prefix,
@@ -60,15 +67,6 @@ export default function PanelDrawerLookControls( {
 					},
 				} );
 			} }
-		/>
-	);
-	const radius = ( attr, label ) => (
-		<SgsLengthControl
-			key={ attr }
-			presets={ false }
-			label={ label }
-			value={ attributes[ attr ] || '' }
-			onChange={ ( val ) => setAttributes( { [ attr ]: val || '' } ) }
 		/>
 	);
 	const removeText = 'text' === attributes.itemRemoveStyle;
@@ -215,7 +213,7 @@ export default function PanelDrawerLookControls( {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ attributes.giftBoxBorderWidth ?? {} }
+						widthValues={ borderWidthBox( attributes.giftBoxBorderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { giftBoxBorderWidth: next } )
 						}
@@ -223,17 +221,25 @@ export default function PanelDrawerLookControls( {
 						onStyleChange={ ( val ) =>
 							setAttributes( { giftBoxBorderStyle: val } )
 						}
-						colourValue={ attributes.giftBoxBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { giftBoxBorderColour: val ?? '' } )
-						}
+						styleOptions={ ALL_BORDER_STYLES }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'giftBoxBorderColour',
+								hover: 'giftBoxBorderColourHover',
+							},
+						} ) }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 						colourLinked
+						radiusLabel={ __( 'Gift box corners', 'sgs-blocks' ) }
+						radiusValues={ borderRadiusTiers( attributes.giftBoxRadius ) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'giftBoxRadius'
+						) }
 					/>
-					{ radius(
-						'giftBoxRadius',
-						__( 'Gift box corners', 'sgs-blocks' )
-					) }
 					{ box(
 						'giftBoxPadding',
 						__( 'Gift box padding', 'sgs-blocks' )
@@ -262,7 +268,7 @@ export default function PanelDrawerLookControls( {
 						] }
 					/>
 					<SgsBorderControl
-						widthValues={ attributes.giftFieldBorderWidth ?? {} }
+						widthValues={ borderWidthBox( attributes.giftFieldBorderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { giftFieldBorderWidth: next } )
 						}
@@ -270,19 +276,25 @@ export default function PanelDrawerLookControls( {
 						onStyleChange={ ( val ) =>
 							setAttributes( { giftFieldBorderStyle: val } )
 						}
-						colourValue={ attributes.giftFieldBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( {
-								giftFieldBorderColour: val ?? '',
-							} )
-						}
+						styleOptions={ ALL_BORDER_STYLES }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'giftFieldBorderColour',
+								hover: 'giftFieldBorderColourHover',
+							},
+						} ) }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 						colourLinked
+						radiusLabel={ __( 'Field corners', 'sgs-blocks' ) }
+						radiusValues={ borderRadiusTiers( attributes.giftFieldRadius ) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'giftFieldRadius'
+						) }
 					/>
-					{ radius(
-						'giftFieldRadius',
-						__( 'Field corners', 'sgs-blocks' )
-					) }
 					{ box(
 						'giftFieldPadding',
 						__( 'Field padding', 'sgs-blocks' )
@@ -295,10 +307,17 @@ export default function PanelDrawerLookControls( {
 					title={ __( 'Mini-cart upsell row look', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
-					{ radius(
-						'upsellRadius',
-						__( 'Row corners', 'sgs-blocks' )
-					) }
+					<SgsBorderControl
+						showWidth={ false }
+						showColour={ false }
+						radiusLabel={ __( 'Row corners', 'sgs-blocks' ) }
+						radiusValues={ borderRadiusTiers( attributes.upsellRadius ) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'upsellRadius'
+						) }
+					/>
 					{ box(
 						'upsellPadding',
 						__( 'Row padding', 'sgs-blocks' )
@@ -332,11 +351,19 @@ export default function PanelDrawerLookControls( {
 							) }
 						</ResponsiveOverride>
 					) }
-					{ false !== attributes.upsellShowImage &&
-						radius(
-							'upsellImageRadius',
-							__( 'Picture corners', 'sgs-blocks' )
-						) }
+					{ false !== attributes.upsellShowImage && (
+						<SgsBorderControl
+							showWidth={ false }
+							showColour={ false }
+							radiusLabel={ __( 'Picture corners', 'sgs-blocks' ) }
+							radiusValues={ borderRadiusTiers( attributes.upsellImageRadius ) }
+							onRadiusChange={ borderRadiusWriter(
+								attributes,
+								setAttributes,
+								'upsellImageRadius'
+							) }
+						/>
+					) }
 					<TypographyControls
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -359,7 +386,7 @@ export default function PanelDrawerLookControls( {
 						] }
 					/>
 					<SgsBorderControl
-						widthValues={ attributes.upsellButtonBorderWidth ?? {} }
+						widthValues={ borderWidthBox( attributes.upsellButtonBorderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { upsellButtonBorderWidth: next } )
 						}
@@ -367,19 +394,25 @@ export default function PanelDrawerLookControls( {
 						onStyleChange={ ( val ) =>
 							setAttributes( { upsellButtonBorderStyle: val } )
 						}
-						colourValue={ attributes.upsellButtonBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( {
-								upsellButtonBorderColour: val ?? '',
-							} )
-						}
+						styleOptions={ ALL_BORDER_STYLES }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'upsellButtonBorderColour',
+								hover: 'upsellButtonBorderColourHover',
+							},
+						} ) }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 						colourLinked
+						radiusLabel={ __( 'Button corners', 'sgs-blocks' ) }
+						radiusValues={ borderRadiusTiers( attributes.upsellButtonRadius ) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'upsellButtonRadius'
+						) }
 					/>
-					{ radius(
-						'upsellButtonRadius',
-						__( 'Button corners', 'sgs-blocks' )
-					) }
 					{ box(
 						'upsellButtonPadding',
 						__( 'Button padding', 'sgs-blocks' )

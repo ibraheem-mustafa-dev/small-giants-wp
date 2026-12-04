@@ -3,12 +3,19 @@
  *
  *   borderColourStates()   the `colourStates` array: Normal, plus Hover when the group has a Hover colour, each with its
  *                          gradient when the group has one.
- *   borderWidthProps()     `widthValues` / `onWidthChange` for a width attribute stored as a box, a tier object or (saved
- *                          before the box shape) a bare length string, which reads as the same width on every side.
- *   borderRadiusProps()    `radiusValues` / `onRadiusChange` for a radius attribute stored as a tier object, a corner object
- *                          or (saved before the tier shape) a bare length string; a tier is written through patchTier().
+ *   borderWidthBox()       `widthValues` for a width attribute stored as a box, a tier object or (saved before the box
+ *                          shape) a bare length string, which reads as the same width on every side.
+ *   borderRadiusTiers()    `radiusValues` for a radius attribute stored as a tier object, a corner object or (saved before
+ *                          the tier shape) a bare length string.
+ *   borderRadiusWriter()   `onRadiusChange` for the same attribute; a tier is written through patchTier().
  *
- * A call site spreads what it needs: `<SgsBorderControl { ...borderRadiusProps( attributes, setAttributes, 'tagBorderRadius' ) } />`.
+ * A call site names each prop, with the attribute in the expression, because scripts/border-settings/calls.py reads the
+ * attribute a prop edits from the prop's own text and does not read a `{ ...spread }`:
+ *   widthValues={ borderWidthBox( attributes.tagBorderWidth ) }
+ *   radiusValues={ borderRadiusTiers( attributes.tagBorderRadius ) }
+ *   onRadiusChange={ borderRadiusWriter( attributes, setAttributes, 'tagBorderRadius' ) }
+ * (borderWidthProps() and borderRadiusProps() return the same props as one object; do not spread them into a
+ * SgsBorderControl, the detector cannot see through a spread.)
  *
  * @package SGS\Blocks
  */
@@ -76,6 +83,74 @@ export function borderColourStates( {
 }
 
 /**
+ * A width attribute value as the box SgsBorderControl edits.
+ *
+ * @param {*} stored The width attribute as stored: a box, a tier object or a bare length string.
+ * @return {Object} The box or tier object to pass as `widthValues`.
+ */
+export function borderWidthBox( stored ) {
+	if ( 'string' === typeof stored || 'number' === typeof stored ) {
+		return '' === String( stored ).trim()
+			? {}
+			: {
+					top: stored,
+					right: stored,
+					bottom: stored,
+					left: stored,
+			  };
+	}
+	return stored && 'object' === typeof stored ? stored : {};
+}
+
+/**
+ * The tier object a radius attribute holds: its own, or the flat value (a bare length or a corner object) as the desktop tier.
+ *
+ * @param {*} stored The radius attribute as stored.
+ * @return {Object} `{ desktop, tablet, mobile }`, each possibly undefined.
+ */
+function radiusAsTiers( stored ) {
+	if ( isTierObject( stored ) ) {
+		return stored;
+	}
+	return { desktop: '' === stored || undefined === stored ? undefined : stored };
+}
+
+/**
+ * A radius attribute value as the three tiers SgsBorderControl's radius row edits.
+ *
+ * @param {*} stored The radius attribute as stored.
+ * @return {{base: *, tablet: *, mobile: *}} The `radiusValues` prop.
+ */
+export function borderRadiusTiers( stored ) {
+	const tiered = radiusAsTiers( stored );
+	return {
+		base: tiered.desktop ?? {},
+		tablet: tiered.tablet ?? {},
+		mobile: tiered.mobile ?? {},
+	};
+}
+
+/**
+ * The `onRadiusChange` writer for a radius attribute: one tier through patchTier(), the others kept.
+ *
+ * @param {Object}   attributes    The block's attributes.
+ * @param {Function} setAttributes The block's setAttributes.
+ * @param {string}   attrName      The radius attribute.
+ * @return {Function} Called as ( tier, nextCorners ), tier one of base, tablet, mobile.
+ */
+export function borderRadiusWriter( attributes, setAttributes, attrName ) {
+	const tiered = radiusAsTiers( attributes[ attrName ] );
+	return ( tier, next ) =>
+		patchTier(
+			{ [ attrName ]: tiered },
+			setAttributes,
+			attrName,
+			'base' === tier ? 'desktop' : tier,
+			next
+		);
+}
+
+/**
  * A width attribute as the box SgsBorderControl edits, and the writer back.
  *
  * @param {Object}   attributes    The block's attributes.
@@ -84,54 +159,23 @@ export function borderColourStates( {
  * @return {{widthValues: Object, onWidthChange: Function}} Spread into SgsBorderControl.
  */
 export function borderWidthProps( attributes, setAttributes, attrName ) {
-	const stored = attributes[ attrName ];
-	let widthValues = {};
-	if ( 'string' === typeof stored || 'number' === typeof stored ) {
-		widthValues =
-			'' === String( stored ).trim()
-				? {}
-				: {
-						top: stored,
-						right: stored,
-						bottom: stored,
-						left: stored,
-				  };
-	} else if ( stored && 'object' === typeof stored ) {
-		widthValues = stored;
-	}
 	return {
-		widthValues,
+		widthValues: borderWidthBox( attributes[ attrName ] ),
 		onWidthChange: ( next ) => setAttributes( { [ attrName ]: next } ),
 	};
 }
 
 /**
- * A radius attribute as the three tiers SgsBorderControl's radius row edits, and the tier writer.
+ * A radius attribute as the three tiers SgsBorderControl's radius row edits, and the tier writer, as one object.
  *
  * @param {Object}   attributes    The block's attributes.
  * @param {Function} setAttributes The block's setAttributes.
  * @param {string}   attrName      The radius attribute.
- * @return {{radiusValues: Object, onRadiusChange: Function}} Spread into SgsBorderControl.
+ * @return {{radiusValues: Object, onRadiusChange: Function}} The two props.
  */
 export function borderRadiusProps( attributes, setAttributes, attrName ) {
-	const stored = attributes[ attrName ];
-	// A tier object, or a flat value (a length string or a corner object) that is the desktop tier.
-	const tiered = isTierObject( stored )
-		? stored
-		: { desktop: stored === '' || stored === undefined ? undefined : stored };
 	return {
-		radiusValues: {
-			base: tiered.desktop ?? {},
-			tablet: tiered.tablet ?? {},
-			mobile: tiered.mobile ?? {},
-		},
-		onRadiusChange: ( tier, next ) =>
-			patchTier(
-				{ [ attrName ]: tiered },
-				setAttributes,
-				attrName,
-				'base' === tier ? 'desktop' : tier,
-				next
-			),
+		radiusValues: borderRadiusTiers( attributes[ attrName ] ),
+		onRadiusChange: borderRadiusWriter( attributes, setAttributes, attrName ),
 	};
 }

@@ -6,6 +6,13 @@ import {
 	SgsLengthControl,
 	TypographyControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 
 // The stepper's number and buttons share one text style (size and weight).
 const QTY_TARGETS = [
@@ -67,7 +74,7 @@ export default function PanelItemRowDesign( {
 				) }
 			</ResponsiveOverride>
 			<SgsBorderControl
-				widthValues={ attributes.itemQtyBorderWidth ?? {} }
+				widthValues={ borderWidthBox( attributes.itemQtyBorderWidth ) }
 				onWidthChange={ ( next ) =>
 					setAttributes( { itemQtyBorderWidth: next } )
 				}
@@ -75,21 +82,24 @@ export default function PanelItemRowDesign( {
 				onStyleChange={ ( val ) =>
 					setAttributes( { itemQtyBorderStyle: val } )
 				}
-				colourValue={ attributes.itemQtyBorderColour }
-				onColourChange={ ( val ) =>
-					setAttributes( { itemQtyBorderColour: val ?? '' } )
-				}
+				styleOptions={ ALL_BORDER_STYLES }
+				colourStates={ borderColourStates( {
+					attributes,
+					setAttributes,
+					names: {
+						colour: 'itemQtyBorderColour',
+						hover: 'itemQtyBorderColourHover',
+					},
+				} ) }
 				colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 				colourLinked
-			/>
-			<SgsLengthControl
-				presets={ false }
-				label={ __( 'Stepper corners', 'sgs-blocks' ) }
-				help={ __( 'Leave blank for fully rounded.', 'sgs-blocks' ) }
-				value={ attributes.itemQtyRadius || '' }
-				onChange={ ( val ) =>
-					setAttributes( { itemQtyRadius: val || '' } )
-				}
+				radiusLabel={ __( 'Stepper corners', 'sgs-blocks' ) }
+				radiusValues={ borderRadiusTiers( attributes.itemQtyRadius ) }
+				onRadiusChange={ borderRadiusWriter(
+					attributes,
+					setAttributes,
+					'itemQtyRadius'
+				) }
 			/>
 		</PanelBody>
 	);
