@@ -585,4 +585,27 @@ final class FormBorderPartsTest extends TestCase {
 		$this->assertSame( array( '9px', '9px', '9px', '9px' ), self::corners( self::decls_at( $css, self::CFQ_BADGE ) ) );
 		$this->assertSame( array( '2px', '', '', '' ), self::corners( self::decls_at( $css, self::CFQ_BADGE, '@media' ) ) );
 	}
+
+	private const CF_ROOT = '.UID.wp-block-sgs-choice-flow.sgs-choice-flow--layout-showcase';
+
+	public function test_flow_unset_prints_no_note_or_toggle_border(): void {
+		$css = $this->css( 'sgs/choice-flow', array() );
+		$this->assertSame( array(), self::decls_at( $css, self::CF_ROOT . ' .sgs-choice-flow__summary-note' ) );
+		$this->assertSame( array(), self::decls_of( $css, '.sgs-info-toggle' ) );
+	}
+
+	public function test_flow_stage_note_and_info_toggle_border_colours_saved_the_old_way_print_what_they_printed_before(): void {
+		$css = $this->css(
+			'sgs/choice-flow',
+			array(
+				'stageNoteBorderColour'       => 'primary',
+				'infoToggleBorderColour'      => '#112233',
+				'infoToggleBorderColourHover' => '#445566',
+			)
+		);
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--primary, currentColor)' ), self::decls_at( $css, self::CF_ROOT . ' .sgs-choice-flow__summary-note' ) );
+		$this->assertSame( array( 'border-color:#112233' ), self::decls_at( $css, self::CF_ROOT . ' .sgs-info-toggle' ) );
+		$this->assertSame( array( 'border-color:#445566' ), self::decls_of( $css, '.sgs-info-toggle:hover' ) );
+		$this->assertSame( array( 'border-color:#445566' ), self::decls_of( $css, '.sgs-info-toggle:focus-visible' ) );
+	}
 }
