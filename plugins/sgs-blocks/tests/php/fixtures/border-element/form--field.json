@@ -65,6 +65,12 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
         ],
+        " || .sgs-form-UID .sgs-form-field__input.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-form-UID .sgs-form-field__input:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-form-UID .sgs-form-field__input:focus-visible": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         " || .sgs-form-UID .sgs-form__progress": [
             "--sgs-progress-colour:var(--wp--preset--color--primary,currentColor)"
         ]

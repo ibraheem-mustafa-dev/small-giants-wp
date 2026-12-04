@@ -39,6 +39,9 @@ require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-container-wrapper.php'
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-form-submit-motion.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-button-preset.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-form-own-submit.php';
+require_once dirname( __DIR__, 3 ) . '/includes/forms/field-edge-colour.php';
+require_once dirname( __DIR__, 3 ) . '/includes/forms/file-zone-native-border.php';
+require_once dirname( __DIR__, 3 ) . '/includes/border-scalar-width.php';
 require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 
 // CSS-keyword sanitiser — letters + hyphen only (border-style — the only
@@ -471,15 +474,20 @@ $sgs_field_css   = '';
 $sgs_field_fill  = sgs_fill_decls( $attributes, array( 'base' => 'fieldBackground' ) );
 $sgs_field_text  = sgs_text_decls( $attributes, array( 'base' => 'fieldTextColour' ) );
 $sgs_field_decls = array_merge( $sgs_field_fill['normal'], $sgs_field_text['normal'] );
-// Width, style and corner radius go through the shared assembler. The resting
+// Width, style, corner radius and the hover colour go through the shared assembler. The resting
 // colour is NOT a border-color declaration: it travels as --sgs-field-edge-colour
 // (below) so the focus ring and error border keep winning, which the assembler's
-// flat border-color cannot express; hence no colour map here.
+// flat border-color cannot express; the assembler is handed the attributes without it.
 $sgs_field_border = sgs_border_element_decls(
-	$attributes,
+	\SGS\Blocks\Forms\without_field_edge_colour( $attributes ),
 	'field',
 	$sgs_field_sel,
-	array()
+	array(
+		'colour' => array(
+			'base'  => 'fieldBorderColour',
+			'hover' => 'fieldBorderColourHover',
+		),
+	)
 );
 $sgs_field_decls  = array_merge( $sgs_field_decls, $sgs_field_border['base'] );
 if ( ! empty( $sgs_field_decls ) ) {
@@ -493,9 +501,10 @@ if ( $sgs_field_border['mobile'] ) {
 }
 // The explicit `none` override, so a chosen "no border" also clears the stylesheet's field border.
 $sgs_field_css .= implode( '', $sgs_field_border['rules'] );
+$sgs_field_css .= sgs_hover_state_rules( $sgs_field_sel, implode( ';', $sgs_field_border['hover'] ), ':focus-visible' );
 
 $sgs_field_vars   = array();
-$sgs_field_edge   = sgs_colour_value( (string) ( $attributes['fieldBorderColour'] ?? '' ) );
+$sgs_field_edge   = \SGS\Blocks\Forms\field_edge_colour( $attributes );
 $sgs_field_holder = sgs_colour_value( (string) ( $attributes['fieldPlaceholderColour'] ?? '' ) );
 if ( '' !== $sgs_field_edge ) {
 	$sgs_field_vars[] = '--sgs-field-edge-colour:' . $sgs_field_edge;
@@ -1015,22 +1024,40 @@ foreach ( array( 'prev', 'next' ) as $sgs_form_nav_prefix ) {
 	}
 }
 
-// Tile border — routed through the shared sgs_border_states_css() emitter
-// (helpers-colour-variants.php) so a gradient sibling comes free: that helper
-// owns the flat-vs-gradient branch (a masked ::before ring only when a
-// gradient is actually set) rather than this block hand-building decls.
-$sgs_form_tile_border_css = function_exists( 'sgs_border_states_css' )
-	? sgs_border_states_css(
-		'.' . $sgs_form_uid . ' .sgs-form-tile',
+// Prints one assembler result for an element: the resting declarations, the tablet and mobile lists, the complete rules (a gradient
+// ring, the explicit `none` override) and the hover colour as a hover and focus pair keyed on $focus.
+$sgs_form_print_border = static function ( array $decls, string $selector, string $focus ): string {
+	$css = $decls['base'] ? $selector . '{' . implode( ';', $decls['base'] ) . ';}' : '';
+	foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+		if ( $decls[ $tier ] ) {
+			$css .= sgs_emit_tier_decls( $selector, array( $tier => $decls[ $tier ] ) );
+		}
+	}
+	return $css . implode( '', $decls['rules'] ) . sgs_hover_state_rules( $selector, implode( ';', $decls['hover'] ), $focus );
+};
+
+// Tile border: the colour, its gradient ring and the Hover of each, through the shared assembler. A tile has no width setting,
+// so a ring is 2px thick.
+$sgs_form_tile_sel        = '.' . $sgs_form_uid . ' .sgs-form-tile';
+$sgs_form_tile_border_css = $sgs_form_print_border(
+	sgs_border_element_decls(
 		$attributes,
+		'tile',
+		$sgs_form_tile_sel,
 		array(
-			'base'           => 'tileBorderColour',
-			'hover'          => 'tileBorderColourHover',
-			'gradient'       => 'tileBorderColourGradient',
-			'hover_gradient' => 'tileBorderColourHoverGradient',
+			'colour'     => array(
+				'base'           => 'tileBorderColour',
+				'hover'          => 'tileBorderColourHover',
+				'gradient'       => 'tileBorderColourGradient',
+				'hover_gradient' => 'tileBorderColourHoverGradient',
+			),
+			'radius'     => false,
+			'ring_width' => '2px',
 		)
-	)
-	: '';
+	),
+	$sgs_form_tile_sel,
+	':focus-within'
+);
 if ( '' !== $sgs_form_tile_border_css ) {
 	if ( ! in_array( $sgs_form_uid, $sgs_form_supports_classes, true ) ) {
 		$sgs_form_supports_classes[] = $sgs_form_uid;
@@ -1038,26 +1065,27 @@ if ( '' !== $sgs_form_tile_border_css ) {
 	$sgs_form_supports_css .= $sgs_form_tile_border_css;
 }
 
-// File-label border + background — this selector mixes TWO mechanisms (border
-// AND fill), so it cannot be a single sgs_border_states_css()/sgs_fill_states_css()
-// call the way the tile is. Call each shared emitter separately (both return
-// FINISHED css for their own selector, per their own docblocks) and concatenate;
-// this is the least invasive swap that keeps the file-label's existing
-// one-selector-two-properties shape while still getting gradient support on both.
+// File-label border and background. The border (every part of it) is one sgs_border_element_decls() call; the background is
+// sgs_fill_states_css() on the same selector. Each returns finished CSS for its own properties and the two are concatenated.
 $sgs_form_file_label_sel = '.' . $sgs_form_uid . ' .sgs-form-field__file-label';
 
-$sgs_form_file_border_css = function_exists( 'sgs_border_states_css' )
-	? sgs_border_states_css(
-		$sgs_form_file_label_sel,
-		$attributes,
-		array(
+// The label's whole border (width, style, corners, colour, gradient ring and the Hover of each) comes from one assembler call; a
+// ring with no width is 2px thick.
+$sgs_zone_border          = sgs_border_element_decls(
+	$attributes,
+	'fileLabel',
+	$sgs_form_file_label_sel,
+	array(
+		'colour'     => array(
 			'base'           => 'fileLabelBorderColour',
 			'hover'          => 'fileLabelBorderColourHover',
 			'gradient'       => 'fileLabelBorderColourGradient',
 			'hover_gradient' => 'fileLabelBorderColourHoverGradient',
-		)
+		),
+		'ring_width' => '2px',
 	)
-	: '';
+);
+$sgs_form_file_border_css = $sgs_form_print_border( $sgs_zone_border, $sgs_form_file_label_sel, ':focus-within' );
 
 $sgs_form_file_fill_css = function_exists( 'sgs_fill_states_css' )
 	? sgs_fill_states_css(
@@ -1084,16 +1112,11 @@ $sgs_form_file_fill_css   = str_replace( $sgs_form_file_label_sel . ':hover', $s
 // sits in the form, so every other form is unchanged.
 if ( str_contains( (string) $content, 'sgs-form-field__file-zone--native' ) ) {
 	$sgs_form_file_native_sel = '.' . $sgs_form_uid . ' .sgs-form-field__file-zone--native .sgs-form-field__file-input';
-	if ( function_exists( 'sgs_border_states_css' ) ) {
-		$sgs_form_file_border_css .= sgs_border_states_css(
-			$sgs_form_file_native_sel,
-			$attributes,
-			array(
-				'base'  => 'fileLabelBorderColour',
-				'hover' => 'fileLabelBorderColourHover',
-			)
-		);
-	}
+	$sgs_form_file_border_css .= $sgs_form_print_border(
+		\SGS\Blocks\Forms\file_zone_native_border_decls( $attributes, $sgs_form_file_native_sel ),
+		$sgs_form_file_native_sel,
+		':focus-within'
+	);
 	if ( function_exists( 'sgs_fill_states_css' ) ) {
 		$sgs_form_file_fill_css .= sgs_fill_states_css(
 			$sgs_form_file_native_sel,
@@ -1115,17 +1138,7 @@ if ( '' !== $sgs_form_file_border_css || '' !== $sgs_form_file_fill_css ) {
 
 // Upload zone box and icon: padding, border width, style and corner radius, gap, and the icon holder's size, fill,
 // colour and radius. The zone's colours are printed above; every value here is opt-in and an unset one prints nothing.
-$sgs_zone_border = sgs_border_element_decls( $attributes, 'fileLabel', $sgs_form_file_label_sel, array() );
-$sgs_zone_css    = '';
-if ( $sgs_zone_border['base'] ) {
-	$sgs_zone_css .= $sgs_form_file_label_sel . '{' . implode( ';', $sgs_zone_border['base'] ) . ';}';
-}
-foreach ( array( 'tablet', 'mobile' ) as $sgs_zone_tier ) {
-	if ( $sgs_zone_border[ $sgs_zone_tier ] ) {
-		$sgs_zone_css .= sgs_emit_tier_decls( $sgs_form_file_label_sel, array( $sgs_zone_tier => $sgs_zone_border[ $sgs_zone_tier ] ) );
-	}
-}
-$sgs_zone_css .= implode( '', $sgs_zone_border['rules'] );
+$sgs_zone_css = '';
 $sgs_zone_css .= sgs_emit_responsive_css(
 	$sgs_form_file_label_sel,
 	array(
@@ -1387,14 +1400,17 @@ $sgs_form_border = sgs_border_element_decls(
 	$sgs_form_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
 if ( $sgs_form_border['base'] ) {
 	$sgs_form_supports_css .= $sgs_form_sel . '{' . implode( ';', $sgs_form_border['base'] ) . ';}';
 }
+$sgs_form_supports_css .= sgs_hover_state_rules( $sgs_form_sel, implode( ';', $sgs_form_border['hover'] ), ':focus-within' );
 $sgs_form_supports_css .= implode( '', $sgs_form_border['rules'] );
 if ( $sgs_form_border['tablet'] ) {
 	$sgs_form_supports_css .= sgs_emit_tier_decls( $sgs_form_sel, array( 'tablet' => $sgs_form_border['tablet'] ) );

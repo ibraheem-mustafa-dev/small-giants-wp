@@ -832,4 +832,78 @@ final class FormBorderPartsTest extends TestCase {
 			self::decls_at( $css, '.UID .sgs-form__actions', '@media(max-width:1023.98px)' )
 		);
 	}
+
+	public function test_form_root_hover_colour_prints_a_hover_rule(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'borderColour'      => 'primary',
+				'borderColourHover' => 'accent',
+			)
+		);
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, '.UID.sgs-form:hover' ) );
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, '.UID.sgs-form:has(:focus-visible)' ) );
+	}
+
+	public function test_form_root_hover_gradient_paints_the_ring_on_hover(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'borderWidth'               => self::box( '2px' ),
+				'borderColourGradient'      => 'linear-gradient(red,blue)',
+				'borderColourHoverGradient' => 'linear-gradient(blue,red)',
+			)
+		);
+		$this->assertSame( self::RING_HOVER, self::decls_of( $css, '.UID.sgs-form:hover::before' ) );
+	}
+
+	public function test_form_field_hover_colour_prints_a_hover_rule_and_leaves_the_resting_colour_to_the_property(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'fieldBorderColour'      => 'primary',
+				'fieldBorderColourHover' => 'accent',
+			)
+		);
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, '.sgs-form-field__input:hover' ) );
+		$this->assertSame( array( '--sgs-field-edge-colour:var(--wp--preset--color--primary, currentColor)' ), self::decls_at( $css, '.UID' ) );
+		$this->assertSame( array(), self::decls_at( $css, '.UID .sgs-form-field__input' ) );
+	}
+
+	public function test_form_tile_hover_colour_prints_without_a_resting_colour(): void {
+		$css = $this->css( 'sgs/form', array( 'tileBorderColourHover' => 'accent' ) );
+		$this->assertSame( array(), self::decls_at( $css, self::FORM_TILE ) );
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'sgs-form-tile:hover' ) );
+	}
+
+	public function test_form_file_label_gradient_ring_takes_the_label_width(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'fileLabelBorderColourGradient' => 'linear-gradient(red,blue)',
+				'fileLabelBorderWidth'          => self::box( '3px' ),
+			)
+		);
+		$ring = self::decls_at( $css, self::FORM_FILE_LABEL . '::before' );
+		$this->assertContains( 'margin:-3px', $ring );
+		$this->assertContains( 'padding:3px', $ring );
+	}
+
+	public function test_form_file_label_width_per_side_and_per_device_prints_per_side_and_device(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'fileLabelBorderColour' => 'primary',
+				'fileLabelBorderWidth'  => array(
+					'desktop' => array( 'top' => '1px' ),
+					'mobile'  => array(
+						'top'    => '4px',
+						'bottom' => '2px',
+					),
+				),
+			)
+		);
+		$this->assertContains( 'border-width:1px 0 0 0', self::decls_at( $css, self::FORM_FILE_LABEL ) );
+		$this->assertContains( 'border-width:4px 0 2px 0', self::decls_at( $css, self::FORM_FILE_LABEL, '@media(max-width:767.98px)' ) );
+	}
 }
