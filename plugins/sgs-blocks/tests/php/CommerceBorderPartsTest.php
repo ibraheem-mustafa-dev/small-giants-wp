@@ -396,4 +396,56 @@ final class CommerceBorderPartsTest extends TestCase {
 			$this->assertContains( $var, $vars, $var );
 		}
 	}
+
+	public function test_the_option_picker_root_takes_a_hover_colour_and_a_per_device_radius(): void {
+		$css = $this->render_css(
+			'sgs/option-picker',
+			self::op(
+				array(
+					'borderWidth'       => self::box( '2px' ),
+					'borderColour'      => '#101010',
+					'borderColourHover' => '#abcdef',
+					'borderRadius'      => array(
+						'desktop' => array( 'topLeft' => '8px' ),
+						'tablet'  => array( 'topLeft' => '4px' ),
+					),
+				)
+			)
+		);
+		$this->assertMatchesRegularExpression( '/wp-block-sgs-option-picker:hover\{border-color:#abcdef\}/', $css );
+		$this->assertMatchesRegularExpression( '/wp-block-sgs-option-picker\{[^}]*border-top-left-radius:8px/', $css );
+		$this->assertMatchesRegularExpression( '/@media[^{]*\{[^@]*wp-block-sgs-option-picker\{border-top-left-radius:4px/', $css );
+	}
+
+	public function test_the_option_picker_pill_takes_a_hover_colour_a_box_width_and_per_device_values(): void {
+		$css  = $this->render_css(
+			'sgs/option-picker',
+			self::op(
+				array(
+					'pillBorderColour'         => '#111111',
+					'pillBorderColourHover'    => '#222222',
+					'pillBorderWidth'          => array(
+						'desktop' => array( 'top' => '3px', 'right' => '1px', 'bottom' => '3px', 'left' => '1px' ),
+						'tablet'  => self::box( '2px' ),
+					),
+					'pillBorderRadius'         => array(
+						'desktop' => array( 'topLeft' => '9px' ),
+						'mobile'  => array( 'bottomRight' => '2px' ),
+					),
+					'pillSelectedBorderRadius' => array(
+						'desktop' => '10px',
+						'tablet'  => array( 'topLeft' => '1px' ),
+					),
+				)
+			)
+		);
+		$base = self::decls( $css, self::OP_ROOT );
+		$mid  = 'var(--wp--custom--border-radius--medium, 6px)';
+		$this->assertContains( '--sgs-op-border-hover:#222222', $base );
+		$this->assertContains( '--sgs-op-border-width:3px 1px 3px 1px', $base );
+		$this->assertContains( "--sgs-op-pill-radius:9px $mid $mid $mid", $base );
+		$this->assertContains( '--sgs-op-sel-pill-radius:10px', $base );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:1023[^{]*\{[^}]*\{[^}]*--sgs-op-border-width:2px;[^}]*--sgs-op-sel-pill-radius:1px 10px 10px 10px/', $css );
+		$this->assertStringContainsString( "--sgs-op-pill-radius:9px $mid 2px $mid", $css );
+	}
 }
