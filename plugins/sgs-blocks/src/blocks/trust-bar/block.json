@@ -163,7 +163,9 @@
 						"hover": {
 							"attrMap": {
 								"css:background-color": "backgroundColourHover",
-								"css:color": "textColourHover"
+								"css:color": "textColourHover",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					},
@@ -203,7 +205,8 @@
 								"css:background-color": "iconCircleBackgroundHover",
 								"css:background-image": "iconCircleBackgroundHoverGradient",
 								"css:color": "iconColourHover",
-								"css:stroke": "iconColourHoverGradient"
+								"css:stroke": "iconColourHoverGradient",
+								"css:border-color": "iconCircleBorderColourHover"
 							}
 						}
 					},
@@ -288,6 +291,13 @@
 						"css:border-color": "textBadgeBorderColour",
 						"css:border-width": "textBadgeBorderWidth",
 						"css:border-radius": "textBadgeRadius"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "textBadgeBorderColourHover"
+							}
+						}
 					},
 					"_note": "The text-only badge (`.sgs-trust-bar__badge`) draws a pill by default (surface-alt fill, 1px border, 999px radius). These four settings are unset by default (the pill stays); a draft whose strip is plain words sets a transparent fill, a 0 width and a 0 radius. Printed as a scoped rule by includes/helpers-trust-bar-item.php::sgs_trust_bar_text_badge_css, with the fill and border colour repeated on :hover so the stylesheet's hover pill does not return."
 				},

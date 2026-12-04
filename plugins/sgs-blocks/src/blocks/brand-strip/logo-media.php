@@ -145,27 +145,76 @@ if ( ! function_exists( 'sgs_brand_strip_tile_shapes' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_brand_strip_tile_border_attrs' ) ) {
+	/**
+	 * The attributes the tile's border assembler call reads, with the saved forms a strip carries from before the tile's
+	 * border moved onto SgsBorderControl.
+	 *
+	 * - `tileRadius` was a bare number of pixels, 16 when never set, and `tileBorderWidth` one as well; the assembler reads a bare digit string as a spacing
+	 *   preset slug and reads no scalar width at all, so a number becomes a pixel length and a one-length width becomes a
+	 *   box of four sides (0 is no width).
+	 * - The tile's hover colour and gradient were `itemBorderColourHover` and `itemBorderColourHoverGradient`; they stand in
+	 *   until the tile's own `tileBorderColourHover` and `tileBorderColourHoverGradient` are set.
+	 *
+	 * @param array $attributes The block's attributes.
+	 * @return array The attributes with those values in the assembler's shapes.
+	 */
+	function sgs_brand_strip_tile_border_attrs( array $attributes ): array {
+		$out = $attributes;
+		if ( ! isset( $attributes['tileRadius'] ) ) {
+			$out['tileRadius'] = '16px';
+		} elseif ( is_numeric( $attributes['tileRadius'] ) ) {
+			$out['tileRadius'] = absint( $attributes['tileRadius'] ) . 'px';
+		}
+		if ( is_numeric( $attributes['tileBorderWidth'] ?? null ) ) {
+			$px                     = absint( $attributes['tileBorderWidth'] );
+			$out['tileBorderWidth'] = $px > 0 ? array_fill_keys( array( 'top', 'right', 'bottom', 'left' ), $px . 'px' ) : array();
+		}
+		foreach ( array(
+			'tileBorderColourHover'         => 'itemBorderColourHover',
+			'tileBorderColourHoverGradient' => 'itemBorderColourHoverGradient',
+		) as $own => $legacy ) {
+			if ( '' === (string) ( $attributes[ $own ] ?? '' ) && is_string( $attributes[ $legacy ] ?? null ) ) {
+				$out[ $own ] = $attributes[ $legacy ];
+			}
+		}
+		return $out;
+	}
+}
+
 if ( ! function_exists( 'sgs_brand_strip_tile_shape_css' ) ) {
 	/**
 	 * The tile shape's rules for the tablet and mobile devices where it differs from the wider device (desktop's is the
 	 * root modifier class `sgs-brand-strip--tile-{shape}`).
 	 *
-	 * @param array  $shapes   From sgs_brand_strip_tile_shapes().
-	 * @param string $root_sel The block's scoped root selector.
+	 * A device that returns to a square tile prints the tile's own corner radius for that device, so `$square_radius` holds
+	 * the radius declarations the border assembler resolved for each device (a device with none takes the one above).
+	 *
+	 * @param array  $shapes        From sgs_brand_strip_tile_shapes().
+	 * @param string $root_sel      The block's scoped root selector.
+	 * @param array  $square_radius Radius declarations per device: `array{desktop: string[], tablet: string[], mobile: string[]}`.
 	 * @return string
 	 */
-	function sgs_brand_strip_tile_shape_css( array $shapes, string $root_sel ): string {
-		$decls = array(
-			'circle' => 'border-radius:50%',
-			'none'   => 'background-color:transparent;border-color:transparent;border-radius:0',
-			'square' => 'border-radius:var(--sgs-tile-radius,16px)',
+	function sgs_brand_strip_tile_shape_css( array $shapes, string $root_sel, array $square_radius = array() ): string {
+		$decls   = array(
+			'circle' => array( 'border-radius:50%' ),
+			'none'   => array( 'background-color:transparent', 'border-color:transparent', 'border-radius:0' ),
 		);
-		$css   = '';
-		$prev  = $shapes['desktop'] ?? 'square';
+		$css     = '';
+		$prev    = $shapes['desktop'] ?? 'square';
+		$inherit = $square_radius['desktop'] ?? array();
 		foreach ( array( 'tablet', 'mobile' ) as $device ) {
+			if ( ! empty( $square_radius[ $device ] ) ) {
+				$inherit = $square_radius[ $device ];
+			}
 			$now = $shapes[ $device ] ?? $prev;
 			if ( $now !== $prev ) {
-				$css .= sgs_emit_tier_decls( $root_sel . ' .sgs-brand-strip__item', array( $device => array( $decls[ $now ] ) ) );
+				$device_decls = 'square' === $now ? $inherit : $decls[ $now ];
+				if ( $device_decls ) {
+					// The block's own class too: the stylesheet's circle and none rules (three classes) set a device's shape from
+					// the root modifier, so a device that differs from desktop has to outrank them.
+					$css .= sgs_emit_tier_decls( $root_sel . '.sgs-brand-strip .sgs-brand-strip__item', array( $device => $device_decls ) );
+				}
 			}
 			$prev = $now;
 		}

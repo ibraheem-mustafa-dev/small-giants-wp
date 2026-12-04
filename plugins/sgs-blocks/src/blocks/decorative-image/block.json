@@ -106,7 +106,8 @@
                         "hover": {
                             "attrMap": {
                                 "css:box-shadow-color": "layerBoxShadowColourHover",
-                                "css:border-color": "layerBorderColourHover"
+                                "css:border-color": "layerBorderColourHover",
+                                "css:border-color-gradient": "layerBorderColourHoverGradient"
                             }
                         }
                     },

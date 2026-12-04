@@ -585,6 +585,11 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 
 		$hover_colour = '';
 		$width_raw    = $attributes[ sgs_typography_attr( $prefix, 'BorderWidth' ) ] ?? null;
+		// An older save holds the width as one length: it is every side.
+		if ( is_string( $width_raw ) || is_int( $width_raw ) || is_float( $width_raw ) ) {
+			$width_one = sgs_css_length_value( $width_raw );
+			$width_raw = '' !== $width_one ? array_fill_keys( sgs_border_sides(), $width_one ) : null;
+		}
 		$style_raw    = $attributes[ sgs_typography_attr( $prefix, 'BorderStyle' ) ] ?? '';
 		$style_kw     = sgs_border_style_keyword( $style_raw );
 		$is_none      = sgs_border_style_is_none( $style_raw );

@@ -29,8 +29,10 @@ $dr_border = sgs_border_element_decls(
 	$dr_sel,
 	array(
 		'colour'     => array(
-			'base'     => 'dateRingBorderColour',
-			'gradient' => 'dateRingBorderColourGradient',
+			'base'           => 'dateRingBorderColour',
+			'gradient'       => 'dateRingBorderColourGradient',
+			'hover'          => 'dateRingBorderColourHover',
+			'hover_gradient' => 'dateRingBorderColourHoverGradient',
 		),
 		'ring_width' => '1px',
 	)
@@ -61,6 +63,9 @@ if ( '' !== $dr_hover_paint ) {
 		: sgs_hover_state_rules( $root_sel, $dr_hover_paint, ':focus-visible', ' .sgs-timeline__date' );
 }
 $scoped_css = array_merge( $scoped_css, $dr_border['rules'] );
+if ( $dr_border['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $dr_sel, implode( ';', $dr_border['hover'] ), ':focus-within' );
+}
 if ( $dr_border['tablet'] ) {
 	$scoped_css[] = sgs_emit_tier_decls( $dr_sel, array( 'tablet' => $dr_border['tablet'] ) );
 }

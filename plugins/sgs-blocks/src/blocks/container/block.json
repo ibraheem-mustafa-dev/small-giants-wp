@@ -983,6 +983,7 @@
 		"dotColourActive": {"type":"string","_generated":"carousel-dots"},
 		"dotColourHover": {"type":"string","_generated":"carousel-dots"},
 		"dotBorderWidth": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderStyle": {"type":["string","object"],"_generated":"carousel-dots"},
 		"dotBorderColour": {"type":["string","object"],"_generated":"carousel-dots"},
 		"dotBorderColourHover": {"type":["string","object"],"_generated":"carousel-dots"},
 		"dotRadius": {"type":["string","object"],"_generated":"carousel-dots"}

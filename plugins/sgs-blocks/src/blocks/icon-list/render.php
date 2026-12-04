@@ -140,7 +140,6 @@ $icon_size                  = $attributes['iconSize'] ?? 'medium';
 // no size override). Sanitised as a single CSS length (shared sanitiser).
 $icon_bg_colour     = trim( (string) ( $attributes['iconBackgroundColour'] ?? '' ) );
 $icon_box_size      = sgs_css_length_value( $attributes['iconBoxSize'] ?? '' );
-$icon_box_border    = sgs_css_length_value( $attributes['iconBoxBorderWidth'] ?? '' );
 $item_padding_block = sgs_css_length_value( $attributes['itemPaddingBlock'] ?? '' );
 $text_colour        = $attributes['textColour'] ?? '';
 $gap                = $attributes['gap'] ?? '20';
@@ -339,8 +338,10 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour'    => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'gradient'       => 'borderColourGradient',
+			'hover'          => 'borderColourHover',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -407,17 +408,40 @@ if ( $icon_colour ) {
 // per-item override exists for this setting). Empty colour = no circle,
 // today's output unchanged. iconBoxSize empty resolves to 26px, but only
 // once a background colour is actually set — it has no effect on its own. ---
-// A ring (iconBoxBorderWidth, colour iconBoxBorderColour or the icon's own colour) draws round the same circle and,
-// set alone, draws the circle without a fill.
-if ( '' !== $icon_bg_colour || '' !== $icon_box_border ) {
+// A ring (iconBoxBorder*: width, style, colour, hover colour) draws round the same circle and, set alone, draws the circle
+// without a fill. The shared border assembler paints it. An older save holds the ring width as one length: the assembler takes it as every side.
+// A ring with no width draws nothing, whatever colour is set; no colour takes the icon's own (currentColor).
+$icon_box_ring = sgs_border_element_decls(
+	$attributes,
+	'iconBox',
+	$icon_sel,
+	array(
+		'colour'         => array(
+			'base'  => 'iconBoxBorderColour',
+			'hover' => 'iconBoxBorderColourHover',
+		),
+		'colour_default' => 'currentColor',
+		'radius'         => false,
+		'facts'          => true,
+	)
+);
+$icon_box_has_ring = ! empty( $icon_box_ring['facts']['has_width'] );
+if ( '' !== $icon_bg_colour || $icon_box_has_ring ) {
 	$icon_box_size_value = '' !== $icon_box_size ? $icon_box_size : '26px';
 	$icon_box_fill       = '' !== $icon_bg_colour ? 'background-color:' . sgs_colour_value( $icon_bg_colour ) . ';' : '';
-	$icon_box_ring       = '';
-	if ( '' !== $icon_box_border ) {
-		$icon_box_ring_colour = sgs_colour_value( (string) ( $attributes['iconBoxBorderColour'] ?? '' ) );
-		$icon_box_ring        = "box-sizing:border-box;border:{$icon_box_border} solid " . ( '' !== $icon_box_ring_colour ? $icon_box_ring_colour : 'currentColor' ) . ';';
+	$icon_box_ring_css   = $icon_box_has_ring ? 'box-sizing:border-box;' . implode( ';', $icon_box_ring['base'] ) . ';' : '';
+	$scoped_css[]        = "{$icon_sel}{{$icon_box_fill}border-radius:50%;width:{$icon_box_size_value};height:{$icon_box_size_value};{$icon_box_ring_css}}";
+	if ( $icon_box_has_ring ) {
+		foreach ( array( 'tablet', 'mobile' ) as $icon_box_tier ) {
+			if ( array() !== $icon_box_ring[ $icon_box_tier ] ) {
+				$scoped_css[] = sgs_emit_tier_decls( $icon_sel, array( $icon_box_tier => $icon_box_ring[ $icon_box_tier ] ) );
+			}
+		}
+		$scoped_css = array_merge( $scoped_css, $icon_box_ring['rules'] );
+		if ( $icon_box_ring['hover'] ) {
+			$scoped_css[] = sgs_hover_state_rules( $icon_sel, implode( ';', $icon_box_ring['hover'] ), ':focus-visible' );
+		}
 	}
-	$scoped_css[] = "{$icon_sel}{{$icon_box_fill}border-radius:50%;width:{$icon_box_size_value};height:{$icon_box_size_value};{$icon_box_ring}}";
 }
 // --- Item vertical padding (top and bottom) — scoped to the item row, e.g.
 // so a divided list gets breathing room. This block's own <style> is emitted after the compiled
@@ -557,6 +581,9 @@ if ( $border['base'] ) {
 	$scoped_css[] = "{$root_sel}{" . implode( ';', $border['base'] ) . ';}';
 }
 $scoped_css = array_merge( $scoped_css, $border['rules'] );
+if ( $border['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
+}
 
 // --- Responsive padding/margin/border-radius tiers — box objects, longhands for
 // the set sides and corners only, scoped @media on the SAME root selector (contract §B2: tablet

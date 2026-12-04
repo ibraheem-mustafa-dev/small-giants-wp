@@ -175,10 +175,12 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_extras_css' ) ) {
 					),
 				)
 			);
-			$radius = sgs_css_single_length_value( $attributes['itemMediaRadius'] ?? '' );
-			if ( '' !== $radius ) {
-				$css .= $scope . ' .sgs-nav-drawer-menu__media{border-radius:' . $radius . ';}';
+			$media_sel    = $scope . ' .sgs-nav-drawer-menu__media';
+			$media_border = sgs_border_element_decls( $attributes, 'itemMedia', $media_sel, array( 'radius' => 'itemMediaRadius' ) );
+			if ( $media_border['base'] ) {
+				$css .= $media_sel . '{' . implode( ';', $media_border['base'] ) . ';}';
 			}
+			$css .= sgs_emit_tier_decls( $media_sel, array( 'tablet' => $media_border['tablet'], 'mobile' => $media_border['mobile'] ) );
 			$css .= sgs_hover_state_rules(
 				$link,
 				'width:var(--sgs-ndm-media-w, 160px);height:var(--sgs-ndm-media-h, 112px);margin-inline-start:0.75em',

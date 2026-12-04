@@ -113,7 +113,9 @@
 						"hover": {
 							"attrMap": {
 								"css:color": "textColourHover",
-								"css:color-gradient": "textColourHoverGradient"
+								"css:color-gradient": "textColourHoverGradient",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					},
@@ -366,7 +368,15 @@
 					},
 					"_note": "The card box of each entry in a horizontal timeline (background, padding, border, radius, shadow), printed on the entry element only when orientation is horizontal. With contentLayout 'same-side' the entry also becomes a two-column card (text on one side, media on the other, contentSide choosing the text side) from 768px up.",
 					"absentIn": [ "vertical" ],
-					"absentWhy": "The card box prints only for the horizontal orientation."
+					"absentWhy": "The card box prints only for the horizontal orientation.",
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "cardBorderColourHover",
+								"css:border-color-gradient": "cardBorderColourHoverGradient"
+							}
+						}
+					}
 				},
 				"dateRing": {
 					"selector": ".sgs-timeline__date",
@@ -394,7 +404,9 @@
 						"hover": {
 							"attrMap": {
 								"css:background-color": "dateRingBackgroundColourHover",
-								"css:background-image": "dateRingBackgroundColourHoverGradient"
+								"css:background-image": "dateRingBackgroundColourHoverGradient",
+								"css:border-color": "dateRingBorderColourHover",
+								"css:border-color-gradient": "dateRingBorderColourHoverGradient"
 							}
 						}
 					},

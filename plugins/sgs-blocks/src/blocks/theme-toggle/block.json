@@ -102,6 +102,8 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient",
 								"css:background-color": "backgroundColourHover",
 								"css:background-image": "backgroundColourHoverGradient"
 							}

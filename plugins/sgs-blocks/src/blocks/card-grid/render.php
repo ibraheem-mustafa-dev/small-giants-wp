@@ -33,6 +33,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 // Per-item glyph + image-fallback-tile helpers — kept in this block's own
 // directory rather than growing this already-oversized render.php.
 require_once __DIR__ . '/glyph-fallback.php';
+require_once __DIR__ . '/card-border-attrs.php';
 // Block-wide image overlay helper (wave B round 2) — same reasoning, kept out
 // of this file.
 require_once __DIR__ . '/image-overlay.php';
@@ -77,21 +78,11 @@ $hover_bg                 = $attributes['backgroundColourHover'] ?? '';
 $hover_bg_gradient        = $attributes['backgroundColourHoverGradient'] ?? '';
 $hover_text               = $attributes['textColourHover'] ?? '';
 $hover_text_gradient      = $attributes['textColourHoverGradient'] ?? '';
-$hover_border             = $attributes['borderColourHover'] ?? '';
-// D636 border-colour gradient siblings — resolved once here, emitted via
-// sgs_border_gradient_css() masked ::before further down; border-color can
-// never legally hold a gradient value, so these never feed the flat
-// border-colour paint above.
-$hover_border_gradient    = sgs_css_gradient_value( $attributes['borderColourHoverGradient'] ?? '' );
 $hover_scale              = $attributes['scaleHover'] ?? '';
 $hover_shadow             = $attributes['cardShadowHover'] ?? '';
 $hover_shadow_colour      = $attributes['cardShadowColourHover'] ?? '';
 $card_background          = $attributes['cardBackground'] ?? '';
 $card_background_gradient = $attributes['cardBackgroundGradient'] ?? '';
-$card_border_colour       = $attributes['cardBorderColour'] ?? '';
-$card_border_gradient     = sgs_css_gradient_value( $attributes['cardBorderColourGradient'] ?? '' );
-$card_border_width        = $attributes['cardBorderWidth'] ?? array();
-$card_radius              = $attributes['cardRadius'] ?? '';
 $card_shadow              = $attributes['cardShadow'] ?? '';
 $card_shadow_colour       = $attributes['cardShadowColour'] ?? '';
 $query_post_type          = sanitize_key( $attributes['queryPostType'] ?? 'post' );

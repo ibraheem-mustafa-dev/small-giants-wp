@@ -259,8 +259,10 @@ $border = $inherit_style
 		$root_sel,
 		array(
 			'colour'    => array(
-				'base'     => 'borderColour',
-				'gradient' => 'borderColourGradient',
+				'base'           => 'borderColour',
+				'gradient'       => 'borderColourGradient',
+				'hover'          => 'borderColourHover',
+				'hover_gradient' => 'borderColourHoverGradient',
 			),
 		)
 	);
@@ -308,6 +310,7 @@ if ( '' !== $hover_colour_effective ) {
 if ( $box_shadow_decls['hover'] ) {
 	$hover_rules = array_merge( $hover_rules, $box_shadow_decls['hover'] );
 }
+$hover_rules = array_merge( $hover_rules, $border['hover'] );
 if ( $hover_rules ) {
 	$scoped_css[] = "@media(prefers-reduced-motion:reduce){{$root_sel}{transition:none !important;transform:none !important;}}";
 	if ( $hover_rules ) {

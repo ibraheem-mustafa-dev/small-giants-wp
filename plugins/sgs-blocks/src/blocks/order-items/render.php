@@ -92,7 +92,10 @@ $row_border = sgs_border_element_decls(
 	'row',
 	$row_sel,
 	array(
-		'colour' => array( 'base' => 'rowBorderColour' ),
+		'colour' => array(
+			'base'  => 'rowBorderColour',
+			'hover' => 'rowBorderColourHover',
+		),
 		'radius' => false,
 	)
 );
@@ -105,6 +108,7 @@ $scoped[]   = sgs_emit_tier_decls(
 	)
 );
 $scoped     = array_merge( $scoped, $row_border['rules'] );
+$scoped[]   = sgs_hover_state_rules( $row_sel, implode( ';', $row_border['hover'] ), ':focus-within' );
 $scoped[]   = sgs_emit_responsive_css(
 	$row_sel,
 	array(
@@ -128,7 +132,10 @@ $totals_border = sgs_border_element_decls(
 	'totals',
 	$totals_sel,
 	array(
-		'colour' => array( 'base' => 'totalsBorderColour' ),
+		'colour' => array(
+			'base'  => 'totalsBorderColour',
+			'hover' => 'totalsBorderColourHover',
+		),
 		'radius' => false,
 	)
 );
@@ -141,6 +148,7 @@ $scoped[]      = sgs_emit_tier_decls(
 	)
 );
 $scoped        = array_merge( $scoped, $totals_border['rules'] );
+$scoped[]      = sgs_hover_state_rules( $totals_sel, implode( ';', $totals_border['hover'] ), ':focus-within' );
 $scoped[]      = sgs_emit_responsive_css(
 	$totals_sel,
 	array(

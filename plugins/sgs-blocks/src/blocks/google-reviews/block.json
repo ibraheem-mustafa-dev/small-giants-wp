@@ -65,6 +65,14 @@
 						"css:font-style": "fontStyle",
 						"css:line-height": "lineHeight"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
+							}
+						}
+					},
 					"_note": "Root, rendered by SGS_Container_Wrapper (container_kind=layout, wraps sgs/container — WS-4). Empty-string prefix lets the default {suffix} convention resolve the bare universal-container attrs case-insensitively: maxWidth, gap(+Tablet/Mobile), gridTemplateColumns/Rows(+Tablet/Mobile), gridAutoRows, flexDirection, flexWrap, alignItems, alignContent, justifyContent, justifyItems all resolve this way — no attrMap needed for those. Honest gaps: no display/order/overflow/width/height/max-height/min-height/box-shadow/aspect-ratio attribute exists on this block; no padding/margin attribute or native support is declared (spacing support absent); opacity/overlay/background-attachment/-position/-repeat/object-fit/object-position have no control (this block has no image element); starColour/cardStyle/theme/variant are variant/preset selectors, not style-cluster members — deliberately undeclared (no prefix claims them, so they surface neither as gap nor orphan)."
 				},
 				"inner": {
@@ -342,6 +350,14 @@
 						"css:background-color": "cardBackground",
 						"css:gap": "cardGap",
 						"css:width": "cardWidth"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "cardBorderColourHover",
+								"css:border-color-gradient": "cardBorderColourHoverGradient"
+							}
+						}
 					}
 				},
 				"avatar": {

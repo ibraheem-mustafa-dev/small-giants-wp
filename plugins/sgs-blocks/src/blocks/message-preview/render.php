@@ -100,7 +100,10 @@ $sgs_mp_input_border = sgs_border_element_decls(
 	'input',
 	$sgs_mp_input_sel,
 	array(
-		'colour'         => array( 'base' => 'inputBorderColour' ),
+		'colour'         => array(
+			'base'  => 'inputBorderColour',
+			'hover' => 'inputBorderColourHover',
+		),
 		'colour_default' => 'currentColor',
 	)
 );
@@ -111,7 +114,7 @@ $sgs_mp_css         .= sgs_emit_tier_decls(
 		'tablet'  => $sgs_mp_input_border['tablet'],
 		'mobile'  => $sgs_mp_input_border['mobile'],
 	)
-) . implode( '', $sgs_mp_input_border['rules'] );
+) . implode( '', $sgs_mp_input_border['rules'] ) . sgs_hover_state_rules( $sgs_mp_input_sel, implode( ';', $sgs_mp_input_border['hover'] ) );
 $sgs_mp_css         .= sgs_emit_responsive_css(
 	$sgs_mp_input_sel,
 	array(

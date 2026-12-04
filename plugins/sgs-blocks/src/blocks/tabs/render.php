@@ -99,11 +99,10 @@ $colour_props = array(
 	'tabIndicatorColour'       => '--sgs-tab-indicator',
 	'tabActiveIndicatorColour' => '--sgs-tab-active-indicator',
 	'tabHoverBgColour'         => '--sgs-tab-hover-bg',
-	'panelBorderColour'        => '--sgs-panel-border',
 );
 
 foreach ( $colour_props as $attr => $prop ) {
-	if ( ! empty( $attributes[ $attr ] ) ) {
+	if ( ! empty( $attributes[ $attr ] ) && is_string( $attributes[ $attr ] ) ) {
 		$resolved = sgs_colour_value( $attributes[ $attr ] );
 		if ( $resolved ) {
 			$css_vars[] = $prop . ':' . $resolved;
@@ -263,21 +262,42 @@ if ( '' !== $tab_active_indicator_gradient ) {
 		$tab_indicator_ring_width
 	);
 }
-// Panel border gradient ring through the shared assembler. The flat panel
-// border colour stays the --sgs-panel-border custom property the stylesheet's
-// own panel border consumes, so only the gradient is mapped here.
+// Panel border colour (resting, hover, gradient ring) through the shared assembler. The stylesheet draws the tab bar's
+// divider lines in the same colour through --sgs-panel-border, so a flat resting colour the assembler resolves is also
+// printed as that property (a colour per side, which a divider cannot take, leaves the stylesheet's default).
+$panel_sel            = "{$root_sel} .sgs-tabs__panel";
 $panel_border         = sgs_border_element_decls(
 	$attributes,
 	'panel',
-	"{$root_sel} .sgs-tabs__panel",
+	$panel_sel,
 	array(
 		'colour' => array(
-			'gradient' => 'panelBorderColourGradient',
+			'base'           => 'panelBorderColour',
+			'hover'          => 'panelBorderColourHover',
+			'gradient'       => 'panelBorderColourGradient',
+			'hover_gradient' => 'panelBorderColourHoverGradient',
 		),
 		'radius' => false,
 	)
 );
+if ( $panel_border['base'] ) {
+	$tabs_responsive_css .= $panel_sel . '{' . implode( ';', $panel_border['base'] ) . ';}';
+	foreach ( $panel_border['base'] as $panel_border_decl ) {
+		if ( 1 === preg_match( '/^border-color:((?:[^\s()]|\([^()]*\))+)$/', $panel_border_decl, $panel_border_flat ) && 'transparent' !== $panel_border_flat[1] ) {
+			$css_vars[] = '--sgs-panel-border:' . $panel_border_flat[1];
+		}
+	}
+}
 $tabs_responsive_css .= implode( '', $panel_border['rules'] );
+if ( $panel_border['tablet'] ) {
+	$tabs_responsive_css .= sgs_emit_tier_decls( $panel_sel, array( 'tablet' => $panel_border['tablet'] ) );
+}
+if ( $panel_border['mobile'] ) {
+	$tabs_responsive_css .= sgs_emit_tier_decls( $panel_sel, array( 'mobile' => $panel_border['mobile'] ) );
+}
+if ( $panel_border['hover'] ) {
+	$tabs_responsive_css .= sgs_hover_state_rules( $panel_sel, implode( ';', $panel_border['hover'] ), ':focus-within' );
+}
 
 // Resting tab TEXT colour/gradient override (D948-follow-up) — scoped rule
 // beats the compiled stylesheet's `color: var( --sgs-tab-text, … )` default by
@@ -402,13 +422,18 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
 if ( $border['base'] ) {
 	$tabs_responsive_css .= $root_sel . '{' . implode( ';', $border['base'] ) . ';}';
+}
+if ( $border['hover'] ) {
+	$tabs_responsive_css .= sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
 }
 $tabs_responsive_css .= implode( '', $border['rules'] );
 if ( $border['tablet'] ) {

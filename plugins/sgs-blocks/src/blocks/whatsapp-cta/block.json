@@ -70,7 +70,8 @@
 								"css:color": "labelColourHover",
 								"css:color-gradient": "labelColourHoverGradient",
 								"css:box-shadow": "boxShadowHover",
-								"css:-webkit-text-stroke-color": "labelTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "labelTextStrokeColourHover",
+								"css:border-color": "cardBorderColourHover"
 							}
 						}
 					},

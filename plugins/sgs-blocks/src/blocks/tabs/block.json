@@ -93,6 +93,14 @@
 						"css:max-width": "maxWidth",
 						"css:border-color-gradient": "borderColourGradient"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color-gradient": "borderColourHoverGradient",
+								"css:border-color": "borderColourHover"
+							}
+						}
+					},
 					"_note": "block.json declares no `typography` support at all on this block — every text-cluster member beyond colour is an honest gap. The 12 ARRANGEMENT members also apply here (layer OUTER) and are resolved by the sibling `inner` element."
 				},
 				"inner": {
@@ -181,6 +189,8 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color-gradient": "panelBorderColourHoverGradient",
+								"css:border-color": "panelBorderColourHover",
 								"css:background-color": "panelBgColourHover",
 								"css:background-image": "panelBgColourHoverGradient"
 							}

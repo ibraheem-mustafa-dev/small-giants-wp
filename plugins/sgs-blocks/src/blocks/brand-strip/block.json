@@ -93,6 +93,7 @@
 						"css:background-color": "tileBackgroundColour",
 						"css:background-image": "tileBackgroundColourGradient",
 						"css:border-width": "tileBorderWidth",
+						"css:border-style": "tileBorderStyle",
 						"css:border-color": "tileBorderColour",
 						"css:border-color-gradient": "tileBorderColourGradient",
 						"css:border-radius": "tileRadius",
@@ -104,7 +105,9 @@
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:box-shadow": "tileShadowHover"
+								"css:box-shadow": "tileShadowHover",
+								"css:border-color": "tileBorderColourHover",
+								"css:border-color-gradient": "tileBorderColourHoverGradient"
 							}
 						}
 					},
@@ -257,6 +260,14 @@
 						"css:border-color": "borderColour",
 						"css:border-radius": "borderRadius",
 						"css:border-color-gradient": "borderColourGradient"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color-gradient": "borderColourHoverGradient",
+								"css:border-color": "borderColourHover"
+							}
+						}
 					}
 				}
 			},
@@ -558,6 +569,7 @@
 		},
 		"tileRadius": {
 			"type": [
+				"number",
 				"string",
 				"object"
 			],
@@ -589,6 +601,7 @@
 		},
 		"tileBorderWidth": {
 			"type": [
+				"number",
 				"string",
 				"object"
 			],
@@ -601,6 +614,13 @@
 		"tileBackgroundColourGradient": {
 			"type": "string",
 			"default": ""
+		},
+		"tileBorderStyle": {
+			"type": [
+				"string",
+				"object"
+			],
+			"description": "The tile border's line style (solid, dashed and the other styles SgsBorderControl offers), one for every device or one per device. Unset paints solid. Paints only where the tile has a border width. Carries no default so a strip saved before it existed keeps its scope class (render.php hashes the attributes)."
 		},
 		"tileBorderColour": {
 			"type": [

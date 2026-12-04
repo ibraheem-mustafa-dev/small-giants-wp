@@ -98,6 +98,13 @@
                         "css:border-radius": "cardBorderRadius",
                         "css:padding": "cardPadding"
                     },
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:border-color": "cardBorderColourHover"
+                            }
+                        }
+                    },
                     "_note": "Each section's card, built client-side by review-cards.js as <section class=\"sgs-form-review__card\">. Painted by render.php under a scoped uid class."
                 },
                 "card-title": {

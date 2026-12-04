@@ -84,7 +84,9 @@
 						"hover": {
 							"attrMap": {
 								"css:background-color": "backgroundColourHover",
-								"css:background-color-gradient": "backgroundColourHoverGradient"
+								"css:background-color-gradient": "backgroundColourHoverGradient",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					}
@@ -109,7 +111,8 @@
 						"hover": {
 							"attrMap": {
 								"css:color": "iconColourHover",
-								"css:stroke": "iconColourHoverGradient"
+								"css:stroke": "iconColourHoverGradient",
+								"css:border-color": "iconBoxBorderColourHover"
 							}
 						}
 					},

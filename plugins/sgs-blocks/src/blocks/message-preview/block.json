@@ -105,6 +105,13 @@
 						"css:border-style": "inputBorderStyle",
 						"css:border-color": "inputBorderColour",
 						"css:border-radius": "inputBorderRadius"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "inputBorderColourHover"
+							}
+						}
 					}
 				}
 			}

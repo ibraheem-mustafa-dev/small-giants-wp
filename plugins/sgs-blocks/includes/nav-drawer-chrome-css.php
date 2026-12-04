@@ -148,16 +148,33 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_css' ) ) {
 		// The row's bottom border (chromeRowBorder), per device.
 		$css .= sgs_emit_responsive_css( $row_sel, sgs_tiered_border_specs( $attributes['chromeRowBorder'] ?? array(), 'border-bottom' ) );
 
-		// The × box border (closeBorderWidth box / closeBorderStyle / closeBorderColour,
-		// the SgsBorderControl family: width is one box for every device). A style
-		// is only ever emitted with a real width, the G5 rule every SGS border
-		// emitter follows.
-		$border_width = is_array( $attributes['closeBorderWidth'] ?? null ) ? sgs_box_object_shorthand( $attributes['closeBorderWidth'] ) : null;
-		if ( null !== $border_width && '' !== $border_width ) {
-			$style  = sgs_border_style_keyword( $attributes['closeBorderStyle'] ?? '' );
-			$colour = sgs_colour_value( (string) ( $attributes['closeBorderColour'] ?? '' ) );
-			$css   .= $close_sel . '{border-style:' . $style . ';border-width:' . esc_attr( $border_width ) . ';'
-				. ( '' !== $colour ? 'border-color:' . $colour . ';' : '' ) . '}';
+		// The × box border (closeBorderWidth / closeBorderStyle / closeBorderColour, its hover colour and gradient): the
+		// shared assembler, so a width, style or colour per side or per device paints like every other SGS border. It
+		// prints no style without a width (G5).
+		$close_border = sgs_border_element_decls(
+			$attributes,
+			'close',
+			$close_sel,
+			array(
+				'colour' => array(
+					'base'  => 'closeBorderColour',
+					'hover' => 'closeBorderColourHover',
+				),
+				'radius' => 'closeRadius',
+			)
+		);
+		if ( $close_border['base'] ) {
+			$css .= $close_sel . '{' . implode( ';', $close_border['base'] ) . ';}';
+		}
+		$css .= implode( '', $close_border['rules'] );
+		if ( $close_border['hover'] ) {
+			$css .= sgs_hover_state_rules( $close_sel, implode( ';', $close_border['hover'] ) );
+		}
+		if ( $close_border['tablet'] ) {
+			$css .= sgs_emit_tier_decls( $close_sel, array( 'tablet' => $close_border['tablet'] ) );
+		}
+		if ( $close_border['mobile'] ) {
+			$css .= sgs_emit_tier_decls( $close_sel, array( 'mobile' => $close_border['mobile'] ) );
 		}
 
 		// The × box padding (closePadding), per device. The scoped selector

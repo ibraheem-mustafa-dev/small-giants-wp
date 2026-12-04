@@ -279,8 +279,10 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'gradient'       => 'borderColourGradient',
+			'hover'          => 'borderColourHover',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -357,6 +359,9 @@ $full_text = $prefix . $formatted_number . $suffix . ' ' . $label;
 <?php
 // ── Border rules: the gradient ring and the explicit `none` override. ──
 $scoped_css = array_merge( $scoped_css, $border['rules'] );
+if ( $border['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
+}
 ?>
 <?php if ( $scoped_css ) : ?>
 	<?php

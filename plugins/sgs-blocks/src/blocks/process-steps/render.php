@@ -625,8 +625,10 @@ $sgs_ps_number_border = sgs_border_element_decls(
 	$num_scope,
 	array(
 		'colour'     => array(
-			'base'     => 'numberBorderColour',
-			'gradient' => 'numberBorderColourGradient',
+			'base'           => 'numberBorderColour',
+			'gradient'       => 'numberBorderColourGradient',
+			'hover'          => 'numberBorderColourHover',
+			'hover_gradient' => 'numberBorderColourHoverGradient',
 		),
 		'ring_width' => '1px',
 		'radius'     => false,
@@ -645,6 +647,9 @@ if ( $num_decls ) {
 	$scoped_css[] = "{$num_scope}{" . implode( ';', $num_decls ) . ';}';
 }
 $scoped_css = array_merge( $scoped_css, $sgs_ps_number_border['rules'] );
+if ( $sgs_ps_number_border['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $num_scope, implode( ';', $sgs_ps_number_border['hover'] ), ':focus-within' );
+}
 if ( $sgs_ps_number_border['tablet'] ) {
 	$scoped_css[] = sgs_emit_tier_decls( $num_scope, array( 'tablet' => $sgs_ps_number_border['tablet'] ) );
 }
