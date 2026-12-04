@@ -22,11 +22,6 @@
 			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): includes/choice-flow-bands.php (sgs_tiered_border_specs on the attribute named {prefix}Border), src/blocks/choice-flow/BandsPanel.js (TierBorderControl and tierBorderPreview), the three supports.sgs.elements css maps in block.json, tests/php/ChoiceFlowBandsTest.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
 		},
 		{
-			"block": "container",
-			"attr": "gridItemBorder",
-			"reason": "No mirror saves it outside revisions of calibration fixtures. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): a CSS border SHORTHAND string ('1px solid primary'), not a per-device object: includes/helpers-grid-item.php, includes/class-sgs-container-wrapper.php, src/blocks/container/components/GridItemDefaultsPanel.js, grid-item-preview.js, includes/helpers-tokens.php (sgs_grid_border_parts); its gradient sibling gridItemBorderGradient already has the target shape."
-		},
-		{
 			"block": "nav-drawer-menu",
 			"attr": "badgeBorder",
 			"reason": "Saved in local-mamas (a copy of the live shop): 2 pages, 2 templates and the menu drawer post carry it. It stays as it is; splitting it would orphan that content.  Readers to move together when it is split into the group shape (width box, style, colour, Hover): includes/nav-drawer-menu-parity-css.php (sgs_tiered_border_specs), src/blocks/nav-drawer-menu/BadgePanel.js (TierBorderControl). A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
@@ -124,11 +119,6 @@
 			"reason": "The child icon blocks inherit width, style and colour through custom properties set on the parent, so there is no single element to give the assembler. Reader: src/blocks/social-icons/render.php and the child icon stylesheet."
 		},
 		{
-			"block": "container",
-			"prefix": "gridItem",
-			"reason": "gridItemBorder is a CSS shorthand string (\"1px solid primary\") rendered by includes/helpers-grid-item.php and includes/class-sgs-container-wrapper.php for four blocks. Splitting it into width, style and colour attributes needs a stored-value migration (a sweep of saved posts, FP-14) and a render rewrite in both shared files, so it is its own task, together with the gridItemBorder composite_border entry."
-		},
-		{
 			"block": "post-grid",
 			"prefix": "card",
 			"reason": "cardRadius feeds the shared --sgs-card-radius custom property that the theme stylesheets and the REST card renderer read, so a radius declaration on the card element cannot replace it. Readers: src/blocks/post-grid/render-scoped-css.php, the card stylesheet, the REST card renderer."
@@ -169,21 +159,6 @@
 			"kind": "a",
 			"file": "src/blocks/timeline/edit.js",
 			"reason": "The picker edits connectorLineStyle, the solid, dashed or dotted style of the timeline's connector rail. Solid is a filled bar that can take a gradient; dashed and dotted are a one-side border on a zero-size box. Colour and thickness are separate connector settings, so this is a line style, not a box border."
-		},
-		{
-			"kind": "d",
-			"file": "src/blocks/container/components/GridItemDefaultsPanel.js",
-			"reason": "Edits gridItemBorder, a CSS shorthand string stored as one attribute; it stays with the gridItem render_path and composite_border exceptions until gridItemBorder is split."
-		},
-		{
-			"kind": "radius",
-			"file": "src/blocks/container/components/GridItemDefaultsPanel.js",
-			"reason": "gridItemBorderRadius sits beside gridItemBorder, painted with it by the same shared grid-item helper; it moves with the gridItem split."
-		},
-		{
-			"kind": "radius",
-			"file": "src/blocks/post-grid/components/CardStylePanel.js",
-			"reason": "cardRadius sets the shared --sgs-card-radius custom property read by the theme stylesheets and the REST card renderer (see the post-grid card render_path exception)."
 		}
 	]
 }

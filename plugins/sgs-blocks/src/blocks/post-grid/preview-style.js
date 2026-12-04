@@ -17,6 +17,7 @@ import {
 	isCssGradient,
 	resolveBoxTierPreview,
 	tierBoxLonghands,
+	borderRadiusProperties,
 } from '../../utils';
 import { resolveColourToken } from '../../components';
 
@@ -91,6 +92,19 @@ function widthShorthand( raw ) {
 	return sides.some( Boolean )
 		? sides.map( ( side ) => side || '0' ).join( ' ' )
 		: undefined;
+}
+
+/**
+ * The card corner radius as the custom properties card-radius-vars.php prints on the block root, at the previewed device:
+ * one `--sgs-card-radius-<corner>` per corner the setting gives (a saved length is every corner). Unset adds nothing, so
+ * style.css keeps its 8px.
+ *
+ * @param {string|number|Object} cardRadius The `cardRadius` attribute (a length, a corner box or a tier object).
+ * @param {string}               tier       Previewed device tier.
+ * @return {Object} Style fragment of custom properties.
+ */
+export function cardRadiusPreview( cardRadius, tier ) {
+	return borderRadiusProperties( cardRadius, tier, '--sgs-card-radius-' );
 }
 
 /**

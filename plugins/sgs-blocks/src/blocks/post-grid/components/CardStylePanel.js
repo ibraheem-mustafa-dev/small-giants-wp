@@ -12,7 +12,6 @@ import {
 import {
 	ResponsiveBoxControl,
 	SgsBorderControl,
-	SgsLengthControl,
 } from '../../../components';
 import {
 	radiusTiersOf,
@@ -58,23 +57,21 @@ export default function CardStylePanel( { attributes, setAttributes, set } ) {
 			/>
 			{ /* Card background colour moved to the shared SgsColourPanel above (D622 is superseded: fill, text and link colour live
 			   in the global panel). The card's hover border colour is the Hover tab of the Border panel's colour. */ }
-			<SgsLengthControl
-				label={ __( 'Card corner radius', 'sgs-blocks' ) }
-				value={ cardRadius || '' }
-				onChange={ ( val ) =>
-					setAttributes( { cardRadius: val || '' } )
+			{ /* The card's corners, per corner and per device, through the shared radius row (no width or colour: the card's
+			     border lives in the Border panel). Written to cardRadius, which render-scoped-css.php prints as the
+			     --sgs-card-radius custom properties every card part reads. Empty keeps the stylesheet's 8px. */ }
+			<SgsBorderControl
+				showWidth={ false }
+				widthValues={ {} }
+				onWidthChange={ () => {} }
+				showColour={ false }
+				radiusLabel={ __( 'Card corner radius', 'sgs-blocks' ) }
+				radiusValues={ radiusTiersOf( cardRadius ) }
+				onRadiusChange={ ( tier, next ) =>
+					setAttributes( {
+						cardRadius: writeRadiusTier( cardRadius, tier, next ),
+					} )
 				}
-				units={ [
-					{ value: 'px', label: 'px', default: 8 },
-					{ value: '%', label: '%', default: 50 },
-					{ value: 'rem', label: 'rem', default: 0.5 },
-					{ value: 'em', label: 'em', default: 0.5 },
-				] }
-				help={ __(
-					'Leave empty to use the theme default.',
-					'sgs-blocks'
-				) }
-				presets={ false }
 			/>
 			{ CARD_SPACING_BOXES.map( ( [ attrName, label ] ) => (
 				<ResponsiveBoxControl

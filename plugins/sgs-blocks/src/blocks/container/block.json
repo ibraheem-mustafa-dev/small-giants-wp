@@ -77,7 +77,8 @@
 					"gridItemBorderRadius"
 				],
 				"borderWidth": [
-					"borderWidth"
+					"borderWidth",
+					"gridItemBorderWidth"
 				],
 				"borderRadius": [
 					"borderRadius"
@@ -192,9 +193,9 @@
 						"css:background-color": "gridItemBackground",
 						"css:padding": "gridItemPadding",
 						"css:border-radius": "gridItemBorderRadius",
-						"css:border-width": "gridItemBorder",
-						"css:border-style": "gridItemBorder",
-						"css:border-color": "gridItemBorder",
+						"css:border-width": "gridItemBorderWidth",
+						"css:border-style": "gridItemBorderStyle",
+						"css:border-color": "gridItemBorderColour",
 						"css:border-color-gradient": "gridItemBorderGradient",
 						"css:box-shadow": "gridItemShadow",
 						"css:color": "gridItemTextColour",
@@ -203,6 +204,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "gridItemBorderColourHover",
 								"css:border-color-gradient": "gridItemBorderGradientHover",
 								"css:background-image": "gridItemBackgroundHoverGradient",
 								"css:color-gradient": "gridItemTextColourHoverGradient"
@@ -573,9 +575,34 @@
 				"desktop": {}
 			}
 		},
-		"gridItemBorder": {
-			"type": "string",
-			"default": ""
+		"gridItemBorderWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Border width of every grid cell: a {top,right,bottom,left} box (desktop) or a {desktop,tablet,mobile} object of boxes. Unset paints no border."
+		},
+		"gridItemBorderStyle": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border style of every grid cell: a keyword (every side and device), a per-side box or a per-device object. Empty paints solid once a side has a width."
+		},
+		"gridItemBorderColour": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border colour of every grid cell: a palette slug or CSS colour (every side and device), a per-side box or a per-device object."
+		},
+		"gridItemBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border colour of a grid cell on hover and keyboard focus (same shapes as gridItemBorderColour). Empty means no hover change."
 		},
 		"gridItemBorderGradient": {
 			"type": [
@@ -583,7 +610,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the grid item's resting border with a masked ring instead of a flat colour (D636 border-gradient rollout, residual scope). Non-empty wins over gridItemBorder's colour component; width/style still come from gridItemBorder."
+			"description": "CSS gradient string painting the grid item's resting border with a masked ring instead of a flat colour (D636 border-gradient rollout, residual scope). Non-empty wins over gridItemBorderColour; width and style still come from gridItemBorderWidth and gridItemBorderStyle. A string, or a per-device object of strings."
 		},
 		"gridItemBorderGradientHover": {
 			"type": [
@@ -591,7 +618,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the grid item's hover-state border (D636 border-gradient rollout, residual scope). Non-empty wins on :hover/:focus-within; empty means no hover change."
+			"description": "CSS gradient painting the grid item's hover-state border (a string, or a per-device object of strings). Non-empty wins on :hover/:focus-within; empty means no hover change."
 		},
 		"gridItemShadow": {
 			"type": "string",

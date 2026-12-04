@@ -445,7 +445,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		delete style.gridTemplateRows;
 	}
 
-	// Grid-item defaults (Spec 32 FR-32-12): the six --sgs-gi-* values on the grid
+	// Grid-item defaults (Spec 32 FR-32-12): the --sgs-gi-* values on the grid
 	// element itself (the band when one renders), where style.css's consumer
 	// paints every cell; the states a custom property cannot express ride a
 	// <style> scoped to this instance (grid-item-preview.js).
@@ -459,7 +459,8 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 			attributes,
 			`#block-${ clientId }`,
 			colourPalette,
-			customSettings?.shadowHover
+			customSettings?.shadowHover,
+			previewTier
 		);
 	}
 	gridItemScopedCss += textIndentPreviewCss(
