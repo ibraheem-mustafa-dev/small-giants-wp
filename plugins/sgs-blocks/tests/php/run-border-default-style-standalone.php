@@ -115,7 +115,7 @@ $cta = sgs_button_element_style_css( array( 'ctaBorderWidth' => array( 'bottom' 
 ok( false !== strpos( $cta, 'border-style:dotted' ), 'button-element: explicit dotted wins', $cta );
 
 // 5) sgs/account card border.
-$card = sgs_account_card_border_shape_css( array( 'cardBorderWidth' => array( 'top' => '2px' ), 'cardBorderStyle' => '' ), '.c' );
+$card = sgs_account_card_border_css( array( 'cardBorderWidth' => array( 'top' => '2px' ), 'cardBorderStyle' => '' ), '.c' );
 ok( '.c{border-style:solid;border-width:2px 0 0 0;}' === $card, 'account: width with no style paints solid', $card );
 
 echo "\n{$passes} passed, {$failures} failed" . ( $negative ? ' (negative-control mode)' : '' ) . "\n";
