@@ -36,8 +36,8 @@ export function resolveBorderStyle( style ) {
 /**
  * The width box a device paints. A stored width is a flat `{ top, right, bottom, left }`
  * box (the desktop width) or a tier object `{ desktop, tablet, mobile }` of boxes; a
- * tablet or mobile box that is absent takes the next device up, as the published page's
- * max-width queries do (`sgs_border_element_decls()`).
+ * side a tablet or mobile box leaves out takes that side from the next device up, as the
+ * published page's max-width queries do (`sgs_border_element_decls()`).
  *
  * @param {Object|undefined} width            Stored width: a flat box or a tier object.
  * @param {string}           [tier='desktop'] 'desktop' | 'tablet' | 'mobile'.
@@ -58,13 +58,26 @@ export function borderWidthBoxForTier( width, tier = 'desktop' ) {
 		tablet: [ 'tablet', 'desktop' ],
 		mobile: [ 'mobile', 'tablet', 'desktop' ],
 	}[ tier ] || [ 'desktop' ];
-	const key = chain.find(
-		( candidate ) =>
-			width[ candidate ] &&
-			'object' === typeof width[ candidate ] &&
-			boxShorthand( width[ candidate ] )
-	);
-	return key ? width[ key ] : undefined;
+	// Side by side: a side a narrower box leaves out takes the nearest wider device's.
+	const merged = {};
+	chain.forEach( ( key ) => {
+		const box = width[ key ];
+		if ( ! box || 'object' !== typeof box ) {
+			return;
+		}
+		[ 'top', 'right', 'bottom', 'left' ].forEach( ( side ) => {
+			const value = box[ side ];
+			if (
+				undefined === merged[ side ] &&
+				undefined !== value &&
+				null !== value &&
+				'' !== value
+			) {
+				merged[ side ] = value;
+			}
+		} );
+	} );
+	return boxShorthand( merged ) ? merged : undefined;
 }
 
 /**

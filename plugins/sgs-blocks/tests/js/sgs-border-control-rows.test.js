@@ -7,7 +7,7 @@
  *
  * Guards (each was proven able to fail by breaking the rule in turn):
  *   1 a zero or empty width counts as a width              -> "borderWidthIsSet"
- *   2 the default style control stops being the icon row   -> "BorderStyleControl keeps the three icons by default"
+ *   2 the default style control stops being the nine styles -> "BorderStyleControl offers the nine styles by default"
  *   3 the nine styles are not offered when asked for       -> "BorderStyleControl offers nine styles as a select"
  *   4 requireWidth is on without being asked               -> "a block that asks for nothing keeps every row live"
  *   5 Style and Colour stay live with no width             -> "requireWidth greys Style and Colour out until a width is set"
@@ -21,6 +21,7 @@ const { createRoot } = require( 'react-dom/client' );
 import { borderWidthIsSet } from '../../src/utils/border-style';
 import BorderStyleControl, {
 	ALL_BORDER_STYLES,
+	ICON_BORDER_STYLES,
 } from '../../src/components/BorderStyleControl';
 import SgsBorderControl from '../../src/components/SgsBorderControl';
 
@@ -28,6 +29,7 @@ jest.mock( '@wordpress/components', () => ( {
 	__esModule: true,
 	Flex: ( { children } ) => require( 'react' ).createElement( 'div', null, children ),
 	FlexItem: ( { children } ) => require( 'react' ).createElement( 'div', null, children ),
+	Button: () => null,
 	SelectControl: ( { label, value, options, onChange } ) =>
 		require( 'react' ).createElement(
 			'select',
@@ -105,8 +107,16 @@ describe( 'borderWidthIsSet', () => {
 } );
 
 describe( 'BorderStyleControl', () => {
-	test( 'keeps the three icons by default', () => {
+	test( 'offers the nine styles by default', () => {
 		const out = mount( <BorderStyleControl value="solid" onChange={ noop } /> );
+		expect( [ ...out.querySelectorAll( 'option' ) ].map( ( o ) => o.value ) ).toEqual( [ ...ALL_BORDER_STYLES ] );
+		expect( out.querySelector( '[data-icons]' ) ).toBeNull();
+	} );
+
+	test( 'keeps the three icons when asked for them', () => {
+		const out = mount(
+			<BorderStyleControl value="solid" styles={ ICON_BORDER_STYLES } onChange={ noop } />
+		);
 		expect( out.querySelector( '[data-icons]' ) ).not.toBeNull();
 		expect( [ ...out.querySelectorAll( '[data-icon]' ) ].map( ( i ) => i.dataset.icon ) ).toEqual( [
 			'solid',
@@ -216,14 +226,14 @@ describe( 'SgsBorderControl rows', () => {
 		const colour = out.querySelector( '[data-row="colour"]' );
 		expect( colour.closest( 'fieldset' ).disabled ).toBe( true );
 		expect( colour.dataset.styleInside ).toBe( 'false' );
-		const style = out.querySelector( '[data-icons]' );
+		const style = out.querySelector( 'select' );
 		expect( style ).not.toBeNull();
 		expect( style.closest( 'fieldset' ) ).toBeNull();
 		expect( out.textContent ).toContain( 'Colour comes from the theme.' );
 		// With nothing greyed the style stays inside the colour popover, as before.
 		act( () => root.render( <SgsBorderControl { ...base } widthValues={ { top: '1px' } } /> ) );
 		expect( out.querySelector( '[data-row="colour"]' ).dataset.styleInside ).toBe( 'true' );
-		expect( out.querySelector( '[data-icons]' ) ).toBeNull();
+		expect( out.querySelector( 'select' ) ).toBeNull();
 	} );
 
 	test( 'the styles a block asks for reach the style control', () => {

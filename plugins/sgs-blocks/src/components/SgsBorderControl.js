@@ -31,6 +31,15 @@
  *     the caller wires `onRadiusChange`, so an unmigrated block shows no
  *     empty control.
  *
+ * ── Sides, devices and hover (Bean, 2026-12-04) ───────────────────────────
+ * Style and colour take the width's shape (`utils/border-sides.js`): a string is every side on every device (what a
+ * uniform choice stores, so a block nobody touches saves nothing new), a box is per side, a `{desktop,tablet,mobile}`
+ * object is per device. A sides toggle at the top of the colour popover (`BorderSidesSwitch`) switches between one choice
+ * for every side and one side at a time; the device is the editor's one global device toggle, read through
+ * `ResponsiveControl`. The popover carries Normal and Hover tabs whenever the block gives a hover attribute
+ * (`colourHoverValue`/`onColourHoverChange`, or a second state in `colourStates`). The gradient is one paint per device,
+ * a string or a `{desktop,tablet,mobile}` object, never per side. The picker offers the nine styles by default.
+ *
  * ── Prop contract ────────────────────────────────────────────────────────
  * Deliberately NOT hardcoded to one block's attribute names — every value/
  * onChange pair is passed explicitly by the caller, so any block can reuse
@@ -38,15 +47,25 @@
  *
  * @package SGS\Blocks
  */
+import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Flex, FlexItem } from '@wordpress/components';
 import ResponsiveBoxControl, {
 	ResponsiveBorderRadiusControl,
 } from './ResponsiveBoxControl';
+import ResponsiveControl from './ResponsiveControl';
 import GradientCapableColourControl from './GradientCapableColourControl';
-import BorderStyleControl from './BorderStyleControl';
+import BorderStyleControl, { ALL_BORDER_STYLES } from './BorderStyleControl';
+import BorderSidesSwitch from './BorderSidesSwitch';
 import DisabledRow from './DisabledRow';
 import { borderWidthIsSet } from '../utils/border-style';
+import {
+	borderGradientForTier,
+	borderSideValue,
+	borderSidedIsUniform,
+	writeBorderGradient,
+	writeBorderSided,
+} from '../utils/border-sides';
 
 /** Why Style and Colour are off until the border has a width (the PHP prints no border without one). */
 const WIDTH_FIRST = __( 'Set a border width first.', 'sgs-blocks' );
@@ -62,17 +81,24 @@ const WIDTH_FIRST = __( 'Set a border width first.', 'sgs-blocks' );
  * @param {boolean|ReadonlyArray<string>} [props.widthPresets=false]     Forwarded verbatim
  *                                                                       to `SgsBoxControl`'s own `presets` prop
  *                                                                       (opt-in theme spacing-scale dropdown).
- * @param {string}                        [props.styleValue]             'solid' | 'dashed' | 'dotted' | '' (none).
- * @param {Function}                      props.onStyleChange            Receives the next style value.
- * @param {Array}                         [props.colourStates]           Multi-state form — passed straight
- *                                                                       through to `GradientCapableColourControl`'s
- *                                                                       own `states` prop (Normal/Hover tabs).
- *                                                                       Omit and use the four props below for the
- *                                                                       single-state (no hover) form instead.
- * @param {string}                        [props.colourValue]            Single-state form — the flat colour.
+ * @param {string|Object}                 [props.styleValue]             The style attribute as stored: a keyword (every side),
+ *                                                                       a `{top,right,bottom,left}` box, or a `{desktop,tablet,mobile}` object of boxes.
+ * @param {Function}                      props.onStyleChange            Receives the next whole style attribute value.
+ * @param {Array}                         [props.colourStates]           Multi-state form — `GradientCapableColourControl`'s own
+ *                                                                       `states` (Normal/Hover tabs), each state's `value` and
+ *                                                                       `gradientValue` the attribute as stored (a string, a box or a
+ *                                                                       tier object) and each `onChange`/`onGradientChange` receiving the
+ *                                                                       next whole attribute value. Omit and use the props below instead.
+ * @param {string|Object}                 [props.colourValue]            The colour attribute as stored (string, box or tier object).
  * @param {Function}                      [props.onColourChange]         Paired with `colourValue`.
- * @param {string}                        [props.colourGradientValue]    Single-state form — the sibling gradient.
+ * @param {string|Object}                 [props.colourGradientValue]    The sibling gradient attribute (string or tier object).
  * @param {Function}                      [props.onColourGradientChange] Paired with `colourGradientValue`.
+ * @param {string|Object}                 [props.colourHoverValue]       The hover colour attribute. Giving `onColourHoverChange`
+ *                                                                       adds the Hover tab beside Normal.
+ * @param {Function}                      [props.onColourHoverChange]    Paired with `colourHoverValue`.
+ * @param {string|Object}                 [props.colourHoverGradientValue] The hover gradient attribute; gives the Hover tab its
+ *                                                                       Solid/Gradient toggle when `onColourHoverGradientChange` is set.
+ * @param {Function}                      [props.onColourHoverGradientChange] Paired with `colourHoverGradientValue`.
  * @param {string}                        [props.colourLabel]            Swatch button label (default "Colour").
  * @param {boolean}                       [props.colourLinked]           Single-state form — when true the picker
  *                                                                       stores the palette token SLUG rather than a
@@ -90,9 +116,8 @@ const WIDTH_FIRST = __( 'Set a border width first.', 'sgs-blocks' );
  *                                                                       change (the default).
  * @param {string}                        [props.contrastLabel]          Forwarded to `GradientCapableColourControl`.
  * @param {string[]}                      [props.styleOptions]           The border styles to offer (`BorderStyleControl`'s
- *                                                                       `styles`). Omit for the three icon buttons; pass
- *                                                                       `ALL_BORDER_STYLES` for the nine the PHP accepts, only
- *                                                                       on a block whose style attribute allows all nine.
+ *                                                                       `styles`). Omit for the nine the PHP accepts; pass
+ *                                                                       `ICON_BORDER_STYLES` for the three icon buttons.
  * @param {boolean}                       [props.requireWidth=false]     Grey Style and Colour out, with "Set a border width
  *                                                                       first.", while no side has a width. Off by default: a
  *                                                                       block whose stylesheet draws a border with no stored
@@ -156,13 +181,17 @@ export default function SgsBorderControl( {
 	onColourChange,
 	colourGradientValue,
 	onColourGradientChange,
+	colourHoverValue,
+	onColourHoverChange,
+	colourHoverGradientValue,
+	onColourHoverGradientChange,
 	colourLinked,
 	radiusValues,
 	onRadiusChange,
 	radiusLabel,
 	showRadiusResponsive = true,
 	showColour = true,
-	styleOptions,
+	styleOptions = ALL_BORDER_STYLES,
 	requireWidth = false,
 	disabledRows = {},
 	colourLabel = __( 'Colour', 'sgs-blocks' ),
@@ -193,7 +222,91 @@ export default function SgsBorderControl( {
 	for ( const row of [ 'width', 'style', 'colour', 'radius' ] ) {
 		reasons[ row ] = reasons[ row ] || '';
 	}
-	const styleProps = styleOptions ? { styles: styleOptions } : {};
+	const styleProps = { styles: styleOptions };
+	// The states as the block stores them: the caller's own, or Normal (and Hover when the block has a hover attribute).
+	let storedStates = colourStates;
+	if ( ! storedStates || 0 === storedStates.length ) {
+		storedStates = [
+			{
+				key: 'normal',
+				label: __( 'Normal', 'sgs-blocks' ),
+				value: colourValue,
+				onChange: onColourChange,
+				gradientValue: colourGradientValue,
+				onGradientChange: onColourGradientChange,
+				linked: colourLinked,
+			},
+		];
+		if ( typeof onColourHoverChange === 'function' ) {
+			storedStates.push( {
+				key: 'hover',
+				label: __( 'Hover', 'sgs-blocks' ),
+				value: colourHoverValue,
+				onChange: onColourHoverChange,
+				gradientValue: colourHoverGradientValue,
+				onGradientChange: onColourHoverGradientChange,
+				linked: colourLinked,
+			} );
+		}
+	}
+	// One sides choice (every side, or one side) serves style and every colour state; it opens linked when no device
+	// has sides that differ.
+	const [ sidesLinked, setSidesLinked ] = useState(
+		() =>
+			borderSidedIsUniform( styleValue ) &&
+			storedStates.every( ( state ) =>
+				borderSidedIsUniform( state.value )
+			)
+	);
+	const [ activeSide, setActiveSide ] = useState( 'top' );
+	const sideKey = sidesLinked ? 'all' : activeSide;
+	/** Style and colour as the popover edits them on one device: the value that device paints, written back whole. */
+	const sidedFor = ( tier ) => ( {
+		states: storedStates.map( ( state ) => ( {
+			...state,
+			value: borderSideValue( state.value, tier, sideKey ),
+			onChange:
+				typeof state.onChange === 'function'
+					? ( next ) =>
+							state.onChange(
+								writeBorderSided( state.value, tier, sideKey, next )
+							)
+					: undefined,
+			gradientValue: borderGradientForTier(
+				state.gradientValue,
+				tier,
+				state.value
+			),
+			onGradientChange:
+				typeof state.onGradientChange === 'function'
+					? ( next ) =>
+							state.onGradientChange(
+								writeBorderGradient(
+									state.gradientValue,
+									tier,
+									next
+								)
+							)
+					: undefined,
+		} ) ),
+		borderStyle: borderSideValue( styleValue, tier, sideKey ),
+		onBorderStyleChange:
+			typeof onStyleChange === 'function'
+				? ( next ) =>
+						onStyleChange(
+							writeBorderSided( styleValue, tier, sideKey, next )
+						)
+				: undefined,
+		sidesSwitch: (
+			<BorderSidesSwitch
+				linked={ sidesLinked }
+				onLinkedChange={ setSidesLinked }
+				side={ activeSide }
+				onSideChange={ setActiveSide }
+				device={ tier }
+			/>
+		),
+	} );
 	// Style normally lives in the colour popover, so a greyed Colour row would lock it too, with no reason beside it. When
 	// Colour is off and Style is not, Style is drawn beside it instead, as it is when the colour row is left out.
 	const styleBesideColour =
@@ -240,28 +353,33 @@ export default function SgsBorderControl( {
 						style={ { minWidth: 180 } }
 					>
 						<DisabledRow reason={ reasons.colour }>
-							<GradientCapableColourControl
-								label={ colourLabel }
-								states={ colourStates }
-								value={ colourValue }
-								onChange={ onColourChange }
-								gradientValue={ colourGradientValue }
-								onGradientChange={ onColourGradientChange }
-								linked={ colourLinked }
-								borderStyle={ styleValue }
-								onBorderStyleChange={
-									styleBesideColour
-										? undefined
-										: onStyleChange
-								}
-								borderStyles={ styleOptions }
-								borderStyleReason={ reasons.style }
-								clearable={ clearable }
-								enableAlpha={ enableAlpha }
-								contrastAgainst={ contrastAgainst }
-								contrastLabel={ contrastLabel }
-								contrastLargeText={ contrastLargeText }
-							/>
+							<ResponsiveControl>
+								{ ( tier ) => {
+									const sided = sidedFor( tier );
+									return (
+										<GradientCapableColourControl
+											label={ colourLabel }
+											states={ sided.states }
+											borderStyle={ sided.borderStyle }
+											onBorderStyleChange={
+												styleBesideColour
+													? undefined
+													: sided.onBorderStyleChange
+											}
+											borderStyles={ styleOptions }
+											borderStyleReason={ reasons.style }
+											sidesControl={ sided.sidesSwitch }
+											clearable={ clearable }
+											enableAlpha={ enableAlpha }
+											contrastAgainst={ contrastAgainst }
+											contrastLabel={ contrastLabel }
+											contrastLargeText={
+												contrastLargeText
+											}
+										/>
+									);
+								} }
+							</ResponsiveControl>
 						</DisabledRow>
 					</FlexItem>
 				) }
@@ -274,11 +392,23 @@ export default function SgsBorderControl( {
 						style={ { minWidth: 180 } }
 					>
 						<DisabledRow reason={ reasons.style }>
-							<BorderStyleControl
-								value={ styleValue }
-								onChange={ onStyleChange }
-								{ ...styleProps }
-							/>
+							<ResponsiveControl>
+								{ ( tier ) => {
+									const sided = sidedFor( tier );
+									return (
+										<>
+											{ sided.sidesSwitch }
+											<BorderStyleControl
+												value={ sided.borderStyle }
+												onChange={
+													sided.onBorderStyleChange
+												}
+												{ ...styleProps }
+											/>
+										</>
+									);
+								} }
+							</ResponsiveControl>
 						</DisabledRow>
 					</FlexItem>
 				) }
