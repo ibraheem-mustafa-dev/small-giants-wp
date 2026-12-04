@@ -28,6 +28,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/product-card-card-parts.php';
+
 // The colour-swatch row this file renders lives in its own file (both this
 // file and the block's render.php are over the PHP file-length limit).
 require_once __DIR__ . '/product-card-swatches.php';
@@ -85,14 +87,15 @@ if ( ! function_exists( 'sgs_product_card_builtin_render' ) ) {
 			'showSelectedTick'         => array_key_exists( 'pickerShowSelectedTick', $attributes ) ? (bool) $attributes['pickerShowSelectedTick'] : false,
 			'pillBgColour'             => isset( $attributes['pickerPillBgColour'] ) ? sanitize_text_field( $attributes['pickerPillBgColour'] ) : '',
 			'pillTextColour'           => isset( $attributes['pickerPillTextColour'] ) ? sanitize_text_field( $attributes['pickerPillTextColour'] ) : '',
-			'pillBorderColour'         => isset( $attributes['pickerPillBorderColour'] ) ? sanitize_text_field( $attributes['pickerPillBorderColour'] ) : '',
-			// Border-radius forwards are CSS-length STRINGS (option-picker gates on
-			// '' !== + sanitises via $sgs_css_length; explicit "0" survives).
-			'pillBorderRadius'         => isset( $attributes['pickerPillBorderRadius'] ) ? sanitize_text_field( (string) $attributes['pickerPillBorderRadius'] ) : '',
+			'pillBorderColour'         => sgs_product_card_forward_border_value( $attributes['pickerPillBorderColour'] ?? null ),
+			'pillBorderColourHover'    => sgs_product_card_forward_border_value( $attributes['pickerPillBorderColourHover'] ?? null ),
+			// Border colour and radius forwards are a CSS-length string or a colour / per-corner object (the option-picker's border
+			// assembler sanitises each; an explicit "0" survives).
+			'pillBorderRadius'         => sgs_product_card_forward_border_value( $attributes['pickerPillBorderRadius'] ?? null ),
 			'pillSelectedBgColour'     => isset( $attributes['pickerPillSelectedBgColour'] ) ? sanitize_text_field( $attributes['pickerPillSelectedBgColour'] ) : '',
 			'pillSelectedTextColour'   => isset( $attributes['pickerPillSelectedTextColour'] ) ? sanitize_text_field( $attributes['pickerPillSelectedTextColour'] ) : '',
-			'pillSelectedBorderColour' => isset( $attributes['pickerPillSelectedBorderColour'] ) ? sanitize_text_field( $attributes['pickerPillSelectedBorderColour'] ) : '',
-			'pillSelectedBorderRadius' => isset( $attributes['pickerPillSelectedBorderRadius'] ) ? sanitize_text_field( (string) $attributes['pickerPillSelectedBorderRadius'] ) : '',
+			'pillSelectedBorderColour' => sgs_product_card_forward_border_value( $attributes['pickerPillSelectedBorderColour'] ?? null ),
+			'pillSelectedBorderRadius' => sgs_product_card_forward_border_value( $attributes['pickerPillSelectedBorderRadius'] ?? null ),
 		);
 
 		// Heading level — allowlisted against the block's own h2/h3/h4/p enum

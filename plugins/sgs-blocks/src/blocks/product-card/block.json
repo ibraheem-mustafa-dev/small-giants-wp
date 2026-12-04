@@ -224,6 +224,7 @@
 								"css:color": "textColourHover",
 								"css:color-gradient": "textColourHoverGradient",
 								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient",
 								"css:box-shadow": "cardShadowHover"
 							},
 							"noBaseByDesign": [
@@ -308,6 +309,13 @@
 					"prefix": "wishlist",
 					"attrMap": {
 						"css:border-color": "wishlistBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "wishlistBorderColourHover"
+							}
+						}
 					},
 					"_note": "The round wishlist button on the photo's top-right corner (showWishlist, .sgs-product-card__wishlist). Its fill is the card fill (surface-alt) in style.css; the ring colour is wishlistBorderColour, emitted by includes/product-card-card-parts.php::sgs_product_card_parts_css."
 				},
@@ -455,6 +463,7 @@
 						"css:background-color": "tagBackgroundColour",
 						"css:border-width": "tagBorderWidth",
 						"css:border-color": "tagBorderColour",
+						"css:border-radius": "tagBorderRadius",
 						"css:width": "tagFullWidth",
 						"css:background-image": "tagBackgroundColourGradient",
 						"css:color-gradient": "tagTextColourGradient",
@@ -466,6 +475,7 @@
 							"attrMap": {
 								"css:background-color": "tagBackgroundColourHover",
 								"css:background-image": "tagBackgroundColourHoverGradient",
+								"css:border-color": "tagBorderColourHover",
 								"css:-webkit-text-stroke-color": "tagTextStrokeColourHover"
 							}
 						}
@@ -590,6 +600,7 @@
 						"css:-webkit-text-stroke-width": "savingBadgeTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "savingBadgeTextStrokeColour",
 						"css:column-count": "savingBadgeTextColumns",
+						"css:border-radius": "savingBadgeBorderRadius",
 						"css:writing-mode": "savingBadgeWritingMode",
 						"css:background-color": "savingBadgeBackgroundColour",
 						"css:padding": "savingBadgePadding"
@@ -618,6 +629,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "swatchBorderColourHover",
 								"css:transform": "swatchHoverGrow"
 							}
 						}
@@ -660,6 +672,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "attributeTagBorderColourHover",
 								"css:-webkit-text-stroke-color": "attributeTagTextStrokeColourHover"
 							}
 						}
@@ -740,6 +753,13 @@
 					],
 					"attrMap": {
 						"css:border-color": "swatchMoreBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "swatchMoreBorderColourHover"
+							}
+						}
 					},
 					"_note": "The ring around the \"+N\" count; an unset colour keeps the stylesheet's faint dark ring."
 				},
@@ -1695,7 +1715,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "Forwarded to each in-card sgs/option-picker as pillBorderRadius. CSS length string (e.g. 6px); empty = the option-picker's own default."
+			"description": "Forwarded to each in-card sgs/option-picker as pillBorderRadius. A CSS length (e.g. 6px) for every corner, or the per-corner and per-device object the border control writes; empty = the option-picker's own default."
 		},
 		"pickerPillSelectedBgColour": {
 			"type": "string",
@@ -1718,7 +1738,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "Forwarded to each in-card sgs/option-picker as pillSelectedBorderRadius. CSS length string (e.g. 6px); empty = match the resting pill radius."
+			"description": "Forwarded to each in-card sgs/option-picker as pillSelectedBorderRadius. A CSS length (e.g. 6px) for every corner, or the per-corner and per-device object the border control writes; empty = match the resting pill radius."
 		},
 		"titleFontSize": {
 			"type": "object",
@@ -2747,7 +2767,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "Border radius for the in-body trial tag as a CSS length (e.g. '16px', '1.5rem'). Empty = the style.css default. A bare number is treated as px for pre-2026-08-13 instances. Cloning converter lifts the draft trial-tag border-radius here."
+			"description": "Border radius for the in-body trial tag: a CSS length (e.g. '16px', '1.5rem') for every corner, or the per-corner and per-device object the border control writes. Empty = the style.css default. A bare number is treated as px for pre-2026-08-13 instances. Cloning converter lifts the draft trial-tag border-radius here."
 		},
 		"tagBorderWidth": {
 			"type": "object",
@@ -3142,7 +3162,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "Border radius for the saving badge as a CSS length (e.g. '4px'). Empty = the style.css default. Mirrors tagBorderRadius's shape."
+			"description": "Border radius for the saving badge: a CSS length (e.g. '4px') for every corner, or the per-corner and per-device object the border control writes. Empty = the style.css default. Mirrors tagBorderRadius's shape."
 		},
 		"colourSwatches": {
 			"type": "array",
@@ -3244,7 +3264,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "Border radius for the attribute tag as a CSS length (e.g. '4px'). Empty = the style.css default (square corners, matching the Frame Card design source). Mirrors tagBorderRadius/savingBadgeBorderRadius."
+			"description": "Border radius for the attribute tag: a CSS length (e.g. '4px') for every corner, or the per-corner and per-device object the border control writes. Empty = the style.css default (square corners, matching the Frame Card design source). Mirrors tagBorderRadius/savingBadgeBorderRadius."
 		},
 		"attributeTagFontSize": {
 			"type": "object",

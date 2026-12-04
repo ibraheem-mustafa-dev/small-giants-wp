@@ -112,15 +112,16 @@ $picker_pill_bg_colour            = isset( $attributes['pickerPillBgColour'] ) ?
 $picker_pill_bg_colour_gradient   = isset( $attributes['pickerPillBgColourGradient'] ) ? sanitize_text_field( $attributes['pickerPillBgColourGradient'] ) : '';
 $picker_pill_text_colour          = isset( $attributes['pickerPillTextColour'] ) ? sanitize_text_field( $attributes['pickerPillTextColour'] ) : '';
 $picker_pill_text_colour_gradient = isset( $attributes['pickerPillTextColourGradient'] ) ? sanitize_text_field( $attributes['pickerPillTextColourGradient'] ) : '';
-$picker_pill_border_colour        = isset( $attributes['pickerPillBorderColour'] ) ? sanitize_text_field( $attributes['pickerPillBorderColour'] ) : '';
-// Border-radius forwards are CSS-length STRINGS (e.g. "6px") — the option-picker
-// side reads them as strings, gates on '' !== and sanitises via sgs_css_length_value(),
-// so an explicit "0"/"0px" survives and empty = the picker's own default.
-$picker_pill_border_radius  = isset( $attributes['pickerPillBorderRadius'] ) ? sanitize_text_field( (string) $attributes['pickerPillBorderRadius'] ) : '';
+$picker_pill_border_colour        = sgs_product_card_forward_border_value( $attributes['pickerPillBorderColour'] ?? null );
+$picker_pill_border_colour_hover  = sgs_product_card_forward_border_value( $attributes['pickerPillBorderColourHover'] ?? null );
+// Border colour and radius forwards are a CSS-length string (e.g. "6px") or a colour / per-corner object; the
+// option-picker paints them through the border assembler, which sanitises each, so an explicit "0"/"0px" survives
+// and empty = the picker's own default.
+$picker_pill_border_radius  = sgs_product_card_forward_border_value( $attributes['pickerPillBorderRadius'] ?? null );
 $picker_pill_sel_bg_colour  = isset( $attributes['pickerPillSelectedBgColour'] ) ? sanitize_text_field( $attributes['pickerPillSelectedBgColour'] ) : '';
 $picker_pill_sel_text_col   = isset( $attributes['pickerPillSelectedTextColour'] ) ? sanitize_text_field( $attributes['pickerPillSelectedTextColour'] ) : '';
-$picker_pill_sel_border_col = isset( $attributes['pickerPillSelectedBorderColour'] ) ? sanitize_text_field( $attributes['pickerPillSelectedBorderColour'] ) : '';
-$picker_pill_sel_radius_raw = isset( $attributes['pickerPillSelectedBorderRadius'] ) ? sanitize_text_field( (string) $attributes['pickerPillSelectedBorderRadius'] ) : '';
+$picker_pill_sel_border_col = sgs_product_card_forward_border_value( $attributes['pickerPillSelectedBorderColour'] ?? null );
+$picker_pill_sel_radius_raw = sgs_product_card_forward_border_value( $attributes['pickerPillSelectedBorderRadius'] ?? null );
 
 // Bundled into every render_block('sgs/option-picker') attrs array below —
 // kept as one array so the 3 call-sites (typed standalone + 2 here) stay in
@@ -133,6 +134,7 @@ $picker_style_attrs = array(
 	'pillTextColour'           => $picker_pill_text_colour,
 	'pillTextColourGradient'   => $picker_pill_text_colour_gradient,
 	'pillBorderColour'         => $picker_pill_border_colour,
+	'pillBorderColourHover'    => $picker_pill_border_colour_hover,
 	'pillBorderRadius'         => $picker_pill_border_radius,
 	'pillSelectedBgColour'     => $picker_pill_sel_bg_colour,
 	'pillSelectedTextColour'   => $picker_pill_sel_text_col,
@@ -387,15 +389,23 @@ if ( '' !== $sgs_brand_colour ) {
 // Emitted here (shared, pre-branch-split) so one control governs the badge
 // across every render branch (FP-9) — unlike the trial-tag box CSS, which
 // stays typed-mode-only because the trial tag itself only renders there.
-$sgs_saving_badge_radius_raw  = $attributes['savingBadgeBorderRadius'] ?? '';
+$sgs_saving_badge_sel         = '.' . $sgs_card_uid . ' .sgs-product-card__saving-badge';
 $sgs_saving_badge_box_css     = sgs_label_box_css_rule(
 	array(
 		'padding'    => is_array( $attributes['savingBadgePadding'] ?? null ) ? $attributes['savingBadgePadding'] : array(),
-		'radius'     => ( 0.0 !== floatval( $sgs_saving_badge_radius_raw ) ) ? $sgs_saving_badge_radius_raw : '',
 		'background' => (string) ( $attributes['savingBadgeBackgroundColour'] ?? '' ),
 		'fullWidth'  => false,
 	),
-	'.' . $sgs_card_uid . ' .sgs-product-card__saving-badge'
+	$sgs_saving_badge_sel
+);
+// The corners go through the shared assembler (a radius of zero is no radius, a bare number is px: sgs_product_card_radius_attr()).
+$sgs_saving_badge_box_css    .= sgs_product_card_border_css(
+	$sgs_saving_badge_sel,
+	sgs_border_element_decls(
+		array( 'savingBadgeBorderRadius' => sgs_product_card_radius_attr( $attributes['savingBadgeBorderRadius'] ?? '' ) ),
+		'savingBadge',
+		$sgs_saving_badge_sel
+	)
 );
 $sgs_saving_badge_text_colour = sgs_colour_value( $attributes['savingBadgeTextColour'] ?? '' );
 if ( '' !== $sgs_saving_badge_text_colour ) {
@@ -424,7 +434,8 @@ $sgs_attribute_tag_border      = sgs_border_element_decls(
 	$sgs_attribute_tag_sel,
 	array(
 		'colour' => array(
-			'base' => 'attributeTagBorderColour',
+			'base'  => 'attributeTagBorderColour',
+			'hover' => 'attributeTagBorderColourHover',
 		),
 	)
 );
@@ -432,16 +443,8 @@ $sgs_attribute_tag_decls       = $sgs_attribute_tag_border['base'];
 if ( '' !== $sgs_attribute_tag_text_colour ) {
 	array_unshift( $sgs_attribute_tag_decls, 'color:' . $sgs_attribute_tag_text_colour );
 }
-if ( $sgs_attribute_tag_decls ) {
-	$sgs_attribute_tag_box_css .= $sgs_attribute_tag_sel . '{' . implode( ';', $sgs_attribute_tag_decls ) . ';}';
-}
-if ( $sgs_attribute_tag_border['tablet'] ) {
-	$sgs_attribute_tag_box_css .= sgs_emit_tier_decls( $sgs_attribute_tag_sel, array( 'tablet' => $sgs_attribute_tag_border['tablet'] ) );
-}
-if ( $sgs_attribute_tag_border['mobile'] ) {
-	$sgs_attribute_tag_box_css .= sgs_emit_tier_decls( $sgs_attribute_tag_sel, array( 'mobile' => $sgs_attribute_tag_border['mobile'] ) );
-}
-$sgs_attribute_tag_box_css .= implode( '', $sgs_attribute_tag_border['rules'] );
+$sgs_attribute_tag_border['base'] = $sgs_attribute_tag_decls;
+$sgs_attribute_tag_box_css       .= sgs_product_card_border_css( $sgs_attribute_tag_sel, $sgs_attribute_tag_border );
 $sgs_card_typo_css         .= $sgs_attribute_tag_box_css;
 
 // ── Text-colour gradient siblings: title / desc / price / priceNote ──────
@@ -665,35 +668,25 @@ $sgs_card_typo_css .= sgs_block_background_layer_css(
 	$sgs_pc_bg_decls['hover'][0] ?? ''
 );
 
-// --- Border (width, style, colour, gradient ring, radius at three tiers)
-// through the shared assembler. The hover colour, borderColourHover, is
-// emitted by sgs_product_card_parts_css() below, so it is not in the colour
-// map. The base rule prints before the tier rules. ---
-$sgs_pc_border = sgs_border_element_decls(
+// --- Border (width, style, colour, gradient ring, hover colour and hover gradient, radius at three tiers)
+// through the shared assembler. The hover colour paints in the border's own hover rule. ---
+$sgs_pc_border      = sgs_border_element_decls(
 	$attributes,
 	'',
 	$sgs_pc_root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
-if ( $sgs_pc_border['base'] ) {
-	$sgs_card_typo_css .= $sgs_pc_root_sel . '{' . implode( ';', $sgs_pc_border['base'] ) . ';}';
-}
-$sgs_card_typo_css .= implode( '', $sgs_pc_border['rules'] );
+$sgs_card_typo_css .= sgs_product_card_border_css( $sgs_pc_root_sel, $sgs_pc_border );
 
-// Hover border colour, RRP colour, colour-dot size and hover growth.
+// RRP colour, colour-dot size and hover growth, the dots', chip's and heart's borders.
 $sgs_card_typo_css .= sgs_product_card_parts_css( $sgs_pc_root_sel, $attributes );
-
-if ( $sgs_pc_border['tablet'] ) {
-	$sgs_card_typo_css .= sgs_emit_tier_decls( $sgs_pc_root_sel, array( 'tablet' => $sgs_pc_border['tablet'] ) );
-}
-if ( $sgs_pc_border['mobile'] ) {
-	$sgs_card_typo_css .= sgs_emit_tier_decls( $sgs_pc_root_sel, array( 'mobile' => $sgs_pc_border['mobile'] ) );
-}
 // Skip-serialised color/border supports also stop WP auto-adding the standard
 // has-*-color / has-*-background-color / has-*-border-color classes onto the
 // wrapper — re-add them from the preset (palette-slug) attrs (mirrors sgs/hero
@@ -781,38 +774,32 @@ if ( 'typed' === $source_mode ) {
 	// STRING, and intval('0.5rem') is 0 — which would silently DROP every sub-1
 	// rem/em radius. floatval keeps the zero-is-absent guard working for both an
 	// explicit zero length and the legacy bare number. Mirrors sgs/label.
-	$sgs_tag_radius_raw = $attributes['tagBorderRadius'] ?? '';
-	$sgs_tag_box_css    = sgs_label_box_css_rule(
+	$sgs_tag_box_css = sgs_label_box_css_rule(
 		array(
 			'padding'    => is_array( $attributes['tagPadding'] ?? null ) ? $attributes['tagPadding'] : array(),
-			'radius'     => ( 0.0 !== floatval( $sgs_tag_radius_raw ) ) ? $sgs_tag_radius_raw : '',
 			'background' => (string) ( $attributes['tagBackgroundColour'] ?? '' ),
 			'fullWidth'  => ! empty( $attributes['tagFullWidth'] ),
 		),
 		'.' . $sgs_card_uid . '.sgs-product-card__tag--trial'
 	);
-	// Border width and colour (tagBorderWidth, tagBorderColour) through the shared border assembler, as the attribute
-	// tag's; the radius stays tagBorderRadius on the box rule above. Both unset print nothing.
+	// Border width, colour, hover colour and corners through the shared border assembler, as the attribute tag's. The
+	// corners keep the label box's rule for a single length: a bare number is px and zero is no radius
+	// (sgs_product_card_radius_attr()). All unset print nothing.
 	$sgs_tag_border_sel = '.' . $sgs_card_uid . '.sgs-product-card__tag--trial';
-	$sgs_tag_border     = sgs_border_element_decls(
-		$attributes,
-		'tag',
+	$sgs_tag_box_css   .= sgs_product_card_border_css(
 		$sgs_tag_border_sel,
-		array(
-			'colour' => array( 'base' => 'tagBorderColour' ),
-			'radius' => false,
+		sgs_border_element_decls(
+			array_merge( $attributes, array( 'tagBorderRadius' => sgs_product_card_radius_attr( $attributes['tagBorderRadius'] ?? '' ) ) ),
+			'tag',
+			$sgs_tag_border_sel,
+			array(
+				'colour' => array(
+					'base'  => 'tagBorderColour',
+					'hover' => 'tagBorderColourHover',
+				),
+			)
 		)
 	);
-	if ( $sgs_tag_border['base'] ) {
-		$sgs_tag_box_css .= $sgs_tag_border_sel . '{' . implode( ';', $sgs_tag_border['base'] ) . ';}';
-	}
-	if ( $sgs_tag_border['tablet'] ) {
-		$sgs_tag_box_css .= sgs_emit_tier_decls( $sgs_tag_border_sel, array( 'tablet' => $sgs_tag_border['tablet'] ) );
-	}
-	if ( $sgs_tag_border['mobile'] ) {
-		$sgs_tag_box_css .= sgs_emit_tier_decls( $sgs_tag_border_sel, array( 'mobile' => $sgs_tag_border['mobile'] ) );
-	}
-	$sgs_tag_box_css .= implode( '', $sgs_tag_border['rules'] );
 	// Text colour — the box helper handles background but not colour (mirrors the
 	// label split: colour is a $root_decls concern), so emit it on the same rule.
 	// D636 — sibling gradient attribute wins when set+valid (text-colour gradient
