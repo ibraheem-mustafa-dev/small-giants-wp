@@ -104,5 +104,48 @@
         " || @starting-style >> .sgs-modal-UID.sgs-modal__dialog[open]": [
             "transform:scale(0.5)"
         ]
+    },
+    "h_hover_flat": {
+        " || .sgs-modal-UID .sgs-modal__dialog": [
+            "background-color:white",
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-modal-UID.sgs-modal__dialog:not([open])": [
+            "transform:scale(0.5)"
+        ],
+        " || @starting-style >> .sgs-modal-UID.sgs-modal__dialog[open]": [
+            "transform:scale(0.5)"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-modal-UID .sgs-modal__dialog": [
+            "background-clip:padding-box",
+            "background-color:white",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-modal-UID .sgs-modal__dialog::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-modal-UID.sgs-modal__dialog:not([open])": [
+            "transform:scale(0.5)"
+        ],
+        " || @starting-style >> .sgs-modal-UID.sgs-modal__dialog[open]": [
+            "transform:scale(0.5)"
+        ]
     }
 }

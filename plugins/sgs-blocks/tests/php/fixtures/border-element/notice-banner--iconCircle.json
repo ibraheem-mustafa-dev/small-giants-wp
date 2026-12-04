@@ -31,6 +31,13 @@
             "border-color:var(--wp--preset--color--primary,currentColor)"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner .sgs-notice-banner__icon--circle": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner .sgs-notice-banner__icon--circle": [
             "border-radius:8px"

@@ -71,6 +71,28 @@
             "transition:none !important"
         ]
     },
+    "i_hover_gradient": {
+        " || .sgs-quote-UID.wp-block-sgs-quote": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-quote-UID.wp-block-sgs-quote::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-quote-UID.wp-block-sgs-quote": [
             "border-radius:8px"

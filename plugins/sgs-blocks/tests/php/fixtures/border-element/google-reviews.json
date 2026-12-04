@@ -124,6 +124,55 @@
             "scrollbar-color:auto"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews.sgs-google-reviews": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews.sgs-google-reviews": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews.sgs-google-reviews::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
             "height:var(--wp--custom--scrollbar--thin-width,10px)",

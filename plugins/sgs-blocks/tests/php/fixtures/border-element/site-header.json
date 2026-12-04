@@ -154,6 +154,63 @@
             "transition:none !important"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-sh-UID.sgs-site-header": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "display:flex",
+            "flex-direction:column",
+            "justify-content:center"
+        ],
+        " || .sgs-sh-UID.sgs-site-header>*": [
+            "flex:0 1 auto"
+        ],
+        " || :where(.sgs-sh-UID.sgs-site-header > *)": [
+            "min-height:auto",
+            "width:100%"
+        ],
+        "@media (prefers-reduced-motion:reduce) || .sgs-sh-UID.sgs-site-header": [
+            "animation:none !important",
+            "transition:none !important"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-sh-UID.sgs-site-header": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "display:flex",
+            "flex-direction:column",
+            "justify-content:center",
+            "position:relative"
+        ],
+        " || .sgs-sh-UID.sgs-site-header::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-sh-UID.sgs-site-header>*": [
+            "flex:0 1 auto"
+        ],
+        " || :where(.sgs-sh-UID.sgs-site-header > *)": [
+            "min-height:auto",
+            "width:100%"
+        ],
+        "@media (prefers-reduced-motion:reduce) || .sgs-sh-UID.sgs-site-header": [
+            "animation:none !important",
+            "transition:none !important"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-sh-UID.sgs-site-header": [
             "border-radius:8px",

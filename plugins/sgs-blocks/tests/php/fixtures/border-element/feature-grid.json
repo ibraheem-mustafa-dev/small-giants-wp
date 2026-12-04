@@ -147,6 +147,61 @@
             "grid-template-columns:repeat(1,1fr)"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-fg-1.sgs-feature-grid": [
+            "align-items:stretch",
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "display:grid",
+            "gap:24px",
+            "grid-template-columns:repeat(4,1fr)",
+            "justify-items:stretch"
+        ],
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+            "gap:24px",
+            "grid-template-columns:repeat(2,1fr)"
+        ],
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+            "gap:16px",
+            "grid-template-columns:repeat(1,1fr)"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-fg-1.sgs-feature-grid": [
+            "align-items:stretch",
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "display:grid",
+            "gap:24px",
+            "grid-template-columns:repeat(4,1fr)",
+            "justify-items:stretch",
+            "position:relative"
+        ],
+        " || .sgs-fg-1.sgs-feature-grid::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+            "gap:24px",
+            "grid-template-columns:repeat(2,1fr)"
+        ],
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+            "gap:16px",
+            "grid-template-columns:repeat(1,1fr)"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-fg-1.sgs-feature-grid": [
             "align-items:stretch",
