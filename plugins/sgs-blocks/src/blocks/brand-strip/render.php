@@ -289,14 +289,16 @@ $uid      = 'sgs-brandstrip-' . substr( md5( wp_json_encode( $hash_attrs ) ), 0,
 $root_sel = '.' . $uid . '.wp-block-sgs-brand-strip';
 
 // --- Tile border: width, style, colour, gradient ring, hover colour and radius at three devices, through the shared
-// assembler. A row layout draws no tile (style.css switches the frame off), and a plain text brand is no tile unless the
-// text tile setting is on, so the border selector skips those items and a row prints no border rule. The width still
-// sizes the tile, so --sgs-tile-border-thickness prints either way. ---
-// The selector holds two classes (the scope class and the item), one fewer than the stylesheet's tile shape rules, so a
-// circle or none shape still outranks the border settings.
+// assembler. A plain text brand is no tile unless the text tile setting is on, so outside a row the border selector skips
+// those items. A row layout draws no frame by default (style.css switches it off), but a tile border someone set paints
+// on every item of the row, as in the other layouts, and its corners stay square (the row has no tile shape). The width
+// also sizes the tile, so --sgs-tile-border-thickness prints either way. ---
+// Outside a row the selector holds two classes (the scope class and the item), one fewer than the stylesheet's tile shape
+// rules, so a circle or none shape still outranks the border settings. In a row it holds three, which outranks the
+// stylesheet's row rule that switches the frame off.
 $tile_scope      = '.' . $uid . ':where(.wp-block-sgs-brand-strip)';
 $tile_border_sel = $logo_layout_row
-	? ''
+	? $root_sel . ' .sgs-brand-strip__item'
 	: ( in_array( 'sgs-brand-strip--text-tile', $classes, true ) ? "{$tile_scope} .sgs-brand-strip__item" : "{$tile_scope} .sgs-brand-strip__item:where(:not(.sgs-brand-strip__item--text))" );
 $tile_border     = sgs_border_element_decls(
 	sgs_brand_strip_tile_border_attrs( $attributes ),
@@ -359,13 +361,21 @@ if ( $sgs_bs_cap_tiers ) {
 // The tile's border rules print before the tile shape's, so a circle or none shape on a device (same specificity, later
 // wins) overrides the corner radius and colour the border settings give.
 if ( '' !== $tile_border_sel ) {
-	if ( $tile_border['base'] ) {
-		$scoped_css[] = "{$tile_border_sel}{" . implode( ';', $tile_border['base'] ) . ';}';
+	// The corner pattern the assembler prints a radius with; a row keeps square items, so it drops them.
+	$tile_radius_pattern = '/^border(?:-(?:top|bottom)-(?:left|right))?-radius:/';
+	$tile_border_print   = array();
+	foreach ( array( 'base', 'tablet', 'mobile' ) as $tile_border_key ) {
+		$tile_border_print[ $tile_border_key ] = $logo_layout_row
+			? array_values( array_filter( $tile_border[ $tile_border_key ], static fn( $decl ) => 1 !== preg_match( $tile_radius_pattern, $decl ) ) )
+			: $tile_border[ $tile_border_key ];
+	}
+	if ( $tile_border_print['base'] ) {
+		$scoped_css[] = "{$tile_border_sel}{" . implode( ';', $tile_border_print['base'] ) . ';}';
 	}
 	$scoped_css = array_merge( $scoped_css, $tile_border['rules'] );
 	foreach ( array( 'tablet', 'mobile' ) as $tile_border_device ) {
-		if ( $tile_border[ $tile_border_device ] ) {
-			$scoped_css[] = sgs_emit_tier_decls( $tile_border_sel, array( $tile_border_device => $tile_border[ $tile_border_device ] ) );
+		if ( $tile_border_print[ $tile_border_device ] ) {
+			$scoped_css[] = sgs_emit_tier_decls( $tile_border_sel, array( $tile_border_device => $tile_border_print[ $tile_border_device ] ) );
 		}
 	}
 	if ( $tile_border['hover'] ) {

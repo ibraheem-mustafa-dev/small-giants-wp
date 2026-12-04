@@ -15,6 +15,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/filter-border-attrs.php';
+require_once __DIR__ . '/card-radius-vars.php';
 
 // -------------------------------------------------------------------------
 // NO-INLINE: this block emits zero inline style property declarations. Contract + mechanism: Spec 32. Enforced by scripts/audit-inline-styling.js --check.
@@ -117,13 +118,10 @@ if ( 'carousel' === $layout ) {
 	$responsive_css .= sgs_scrollbar_css( $root_sel . ' .sgs-post-grid__inner', sgs_scrollbar_style( $attributes['scrollbarStyle'] ?? null, 'hidden' ) );
 }
 
-// cardRadius: the one custom property every card, card image and list-card corner reads (style.css
-// declares the 8px default on the block root). A descendant-free rule on the root, so the later
-// AJAX-injected cards pick it up too. Unset prints nothing.
-$post_grid_card_radius = sgs_css_length_value( $attributes['cardRadius'] ?? '' );
-if ( '' !== $post_grid_card_radius ) {
-	$responsive_css .= $root_sel . '{--sgs-card-radius:' . $post_grid_card_radius . ';}';
-}
+// cardRadius: the custom properties every card, card image and list-card corner read (style.css declares the 8px default
+// on the block root), per device and per corner (card-radius-vars.php). Rules on the root, so the later AJAX-injected cards
+// pick them up too. Unset prints nothing.
+$responsive_css .= sgs_emit_tier_decls( $root_sel, sgs_post_grid_card_radius_vars( $attributes['cardRadius'] ?? '' ) );
 
 // Filter chips: the resting and active background, text colour, minimum height and weight ride custom properties on the
 // block root so style.css keeps owning hover/focus (an unset property prints nothing, so the stylesheet default stays

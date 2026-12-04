@@ -2023,10 +2023,11 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// scoped .$uid home, because they are no longer emitted inline (Spec 32
 				// FR-32-4 as amended). Without a uid there is nowhere to scope them.
 				|| ! empty( $styles )
-				// D636 border-gradient rollout (residual scope) — a grid-item gradient
-				// border is masked ::before CSS, which (like the shape-divider rules
-				// above) can only ever be a scoped .$uid rule, never inline.
-				|| ( ( $is_section || $is_layout ) && 'grid' === $layout && sgs_grid_item_needs_scoped_css( $grid_item ) )
+				// A grid-item border, radius or gradient ring is scoped CSS on the cells
+				// (sgs_grid_item_border_css(); the ring is masked ::before CSS, which
+				// like the shape-divider rules above can only ever be a scoped .$uid
+				// rule, never inline).
+				|| ( ( $is_section || $is_layout ) && 'grid' === $layout && sgs_grid_item_needs_scoped_css( $grid_item, $attributes ) )
 				// Hover-spill-scale (see `$hover_spill_scale` above) — its CSS below is
 				// always a `.$uid`-scoped rule, so a block that opts in must always mint
 				// a uid, even when it has no OTHER reason to (a minimal split-media hero
@@ -2996,8 +2997,8 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// selector the gap / grid-template-columns entries above already use.
 				//
 				// ⛔ STAGE 2 (named, NOT "out of scope" — STOP-29): the six
-				// grid-item properties (gridItemPadding, gridItemBorderRadius,
-				// gridItemBackground, gridItemTextColour, gridItemBorder,
+				// grid-item properties (gridItemPadding,
+				// gridItemBackground, gridItemTextColour, the gridItem border group,
 				// gridItemShadow) plus `shadow` and `contentBandBackground` are NOT
 				// here. They emit as CSS CUSTOM PROPERTIES (`--sgs-gi-*`, see $gi[]
 				// around :710) onto a different selector, so they need their own
@@ -3060,25 +3061,17 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// $obj_inner_props array and the SAME sgs_emit_responsive_css() call
 				// as the six LAYOUT properties above — one selector, one emission.
 				//
-				// gridItemPadding / gridItemBorderRadius print one custom property per
-				// side or corner (`--sgs-gi-padding-top`, `--sgs-gi-radius-top-left` …),
-				// each only for a side or corner a tier sets, so a narrower tier
-				// overrides just its own and the rest keep the wider tier's value.
-				// container/style.css reads each through its own var(). `box` expands
-				// the four sides, `corners` the four corners (topLeft … bottomLeft).
+				// gridItemPadding prints one custom property per side
+				// (`--sgs-gi-padding-top` …), each only for a side a tier sets, so a
+				// narrower tier overrides just its own and the rest keep the wider tier's
+				// value. container/style.css reads each through its own var(). `box`
+				// expands the four sides. The grid-item border and corner radius are not
+				// here: sgs_grid_item_border_css() assembles them.
 				if ( isset( $attributes['gridItemPadding'] ) && is_array( $attributes['gridItemPadding'] ) ) {
 					$obj_inner_props[] = array(
 						'value'        => $attributes['gridItemPadding'],
 						'css'          => '--sgs-gi-padding',
 						'box'          => true,
-						'unit_default' => 'px',
-					);
-				}
-				if ( isset( $attributes['gridItemBorderRadius'] ) && is_array( $attributes['gridItemBorderRadius'] ) ) {
-					$obj_inner_props[] = array(
-						'value'        => $attributes['gridItemBorderRadius'],
-						'css'          => '--sgs-gi-radius',
-						'corners'      => true,
 						'unit_default' => 'px',
 					);
 				}
@@ -3106,17 +3099,6 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 						'css'       => '--sgs-gi-shadow',
 						// sgs_shadow_value() self-escapes too (see its own return paths).
 						'transform' => 'sgs_shadow_value',
-					);
-				}
-				if ( isset( $attributes['gridItemBorder'] ) && is_array( $attributes['gridItemBorder'] ) ) {
-					$obj_inner_props[] = array(
-						'value'     => $attributes['gridItemBorder'],
-						'css'       => '--sgs-gi-border',
-						// The same resolver the flat path uses: width and style as
-						// written, the colour through sgs_colour_value().
-						'transform' => static function ( $raw ) {
-							return sgs_grid_item_border_value( is_string( $raw ) ? $raw : '' );
-						},
 					);
 				}
 
