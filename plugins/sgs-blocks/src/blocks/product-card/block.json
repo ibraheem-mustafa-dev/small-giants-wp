@@ -2764,6 +2764,7 @@
 		"tagBorderRadius": {
 			"type": [
 				"string",
+				"number",
 				"object"
 			],
 			"default": "",
@@ -3159,6 +3160,7 @@
 		"savingBadgeBorderRadius": {
 			"type": [
 				"string",
+				"number",
 				"object"
 			],
 			"default": "",
@@ -3261,6 +3263,7 @@
 		"attributeTagBorderRadius": {
 			"type": [
 				"string",
+				"number",
 				"object"
 			],
 			"default": "",

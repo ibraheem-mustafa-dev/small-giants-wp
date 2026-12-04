@@ -148,6 +148,16 @@ final class ProductCardBorderPartsTest extends TestCase {
 		$this->assertSame( array(), self::border_only( self::decls( $this->css( array( 'tagBorderRadius' => '0px' ) ), self::TAG ) ), 'a zero length prints nothing' );
 	}
 
+	public function test_a_corner_radius_saved_as_a_number_still_loads_and_prints_px(): void {
+		$json = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/product-card/block.json' ), true );
+		foreach ( array( 'tagBorderRadius', 'savingBadgeBorderRadius', 'attributeTagBorderRadius' ) as $name ) {
+			$this->assertContains( 'number', (array) $json['attributes'][ $name ]['type'], $name . ' keeps number in its type (WordPress drops a saved value whose type is not declared)' );
+		}
+		$this->assertSame( array( 'border-radius:16px' ), self::border_only( self::decls( $this->css( array( 'tagBorderRadius' => 16 ) ), self::TAG ) ) );
+		$this->assertSame( array( 'border-radius:6px' ), self::border_only( self::decls( $this->css( array( 'savingBadgeBorderRadius' => 6 ) ), self::BADGE ) ) );
+		$this->assertSame( array( 'border-radius:4px' ), self::border_only( self::decls( $this->css( array( 'attributeTagBorderRadius' => 4 ) ), self::ATTR_TAG ) ) );
+	}
+
 	public function test_the_trial_tag_radius_prints_once_beside_a_width_and_colour(): void {
 		$css   = $this->css(
 			array(
