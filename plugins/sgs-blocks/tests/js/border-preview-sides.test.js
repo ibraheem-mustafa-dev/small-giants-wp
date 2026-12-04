@@ -112,4 +112,68 @@ describe( 'sgsBorderPreview with sided values', () => {
 		expect( out.borderColor ).toBeUndefined();
 		expect( out.borderTopColor ).toBe( '#f00' );
 	} );
+
+	test( 'a side missing from a tablet style box takes that side from desktop', () => {
+		const styleValue = {
+			desktop: ALL( 'dotted' ),
+			tablet: { top: 'dashed' },
+		};
+		const out = sgsBorderPreview( { widthValues: W, styleValue }, 'tablet' );
+		expect( out.borderTopStyle ).toBe( 'dashed' );
+		expect( out.borderRightStyle ).toBe( 'dotted' );
+		expect( out.borderLeftStyle ).toBe( 'dotted' );
+	} );
+
+	test( 'a side missing from a tablet colour box takes that side from desktop', () => {
+		const colourValue = { desktop: ALL( '#f00' ), tablet: { top: '#0f0' } };
+		const out = sgsBorderPreview( { widthValues: W, colourValue }, 'tablet' );
+		expect( out.borderTopColor ).toBe( '#0f0' );
+		expect( out.borderBottomColor ).toBe( '#f00' );
+	} );
+
+	test( 'a side missing from a tablet width box takes that side from desktop', () => {
+		const widthValues = {
+			desktop: { top: '5px', right: '1px', bottom: '1px', left: '1px' },
+			tablet: { top: '9px' },
+		};
+		expect( sgsBorderPreview( { widthValues }, 'tablet' ).borderWidth ).toBe( '9px 1px 1px 1px' );
+		expect( sgsBorderPreview( { widthValues }, 'desktop' ).borderWidth ).toBe( '5px 1px 1px 1px' );
+	} );
+
+	test( 'a flat colour at a device with no gradient there turns the inherited gradient off', () => {
+		const colourGradientValue = 'linear-gradient(red, blue)';
+		const colourValue = { desktop: '#f00', tablet: '#00f' };
+		expect( sgsBorderPreview( { widthValues: W, colourValue, colourGradientValue }, 'desktop' ).borderImage ).toBe(
+			'linear-gradient(red, blue) 1'
+		);
+		const tablet = sgsBorderPreview( { widthValues: W, colourValue, colourGradientValue }, 'tablet' );
+		expect( tablet.borderImage ).toBeUndefined();
+		expect( tablet.borderColor ).toBe( '#00f' );
+	} );
+
+	test( 'style none on one side hides only that side', () => {
+		const out = sgsBorderPreview( { widthValues: ALL( '2px' ), styleValue: { top: 'none' } } );
+		expect( out.borderTopStyle ).toBe( 'none' );
+		expect( out.borderRightStyle ).toBe( 'solid' );
+		expect( out.borderBottomStyle ).toBe( 'solid' );
+		expect( out.borderLeftStyle ).toBe( 'solid' );
+		expect( out.borderWidth ).toBe( '2px 2px 2px 2px' );
+	} );
+
+	test( 'none at desktop, then a visible style at tablet, draws the border there with the width', () => {
+		const styleValue = { desktop: ALL( 'none' ), tablet: ALL( 'dashed' ) };
+		expect( sgsBorderPreview( { widthValues: ALL( '2px' ), styleValue }, 'desktop' ) ).toEqual( {} );
+		expect( sgsBorderPreview( { widthValues: ALL( '2px' ), styleValue }, 'tablet' ) ).toEqual( {
+			borderStyle: 'dashed',
+			borderWidth: '2px 2px 2px 2px',
+		} );
+		expect( sgsBorderPreview( { widthValues: ALL( '2px' ), styleValue }, 'mobile' ).borderStyle ).toBe( 'dashed' );
+	} );
+
+	test( 'none at desktop, a style on one side at tablet, paints only that side at tablet', () => {
+		const styleValue = { desktop: ALL( 'none' ), tablet: { top: 'dashed' } };
+		const out = sgsBorderPreview( { widthValues: ALL( '2px' ), styleValue }, 'tablet' );
+		expect( out.borderTopStyle ).toBe( 'dashed' );
+		expect( out.borderRightStyle ).toBe( 'none' );
+	} );
 } );

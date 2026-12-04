@@ -272,7 +272,11 @@ export default function SgsBorderControl( {
 								writeBorderSided( state.value, tier, sideKey, next )
 							)
 					: undefined,
-			gradientValue: borderGradientForTier( state.gradientValue, tier ),
+			gradientValue: borderGradientForTier(
+				state.gradientValue,
+				tier,
+				state.value
+			),
 			onGradientChange:
 				typeof state.onGradientChange === 'function'
 					? ( next ) =>

@@ -135,7 +135,7 @@ export function sgsBorderPreview(
 		!! style.borderStyle ||
 		BORDER_SIDES.some( ( side ) => style[ `border${ cap( side ) }Style` ] );
 	if ( painting ) {
-		const gradient = borderGradientForTier( colourGradientValue, tier );
+		const gradient = borderGradientForTier( colourGradientValue, tier, colourValue );
 		if ( null === sharedColour ) {
 			const colourBox = borderSidedBoxForTier( colourValue, tier );
 			BORDER_SIDES.forEach( ( side ) => {

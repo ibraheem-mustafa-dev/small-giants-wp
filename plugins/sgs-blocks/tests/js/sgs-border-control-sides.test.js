@@ -186,6 +186,11 @@ describe( 'SgsBorderControl sides, devices and hover', () => {
 		expect( seen[ 0 ] ).toEqual( { desktop: ALL( 'red' ), tablet: ALL( 'blue' ) } );
 		act( () => mockSeen.colour.onBorderStyleChange( 'dotted' ) );
 		expect( seen[ 1 ] ).toEqual( { desktop: ALL( 'solid' ), tablet: ALL( 'dotted' ) } );
+		// A side the tablet does not name takes the desktop side.
+		act( () => mockSeen.sides.onLinkedChange( false ) );
+		act( () => mockSeen.sides.onSideChange( 'left' ) );
+		act( () => mockSeen.colour.onBorderStyleChange( 'dashed' ) );
+		expect( seen[ 2 ] ).toEqual( { desktop: ALL( 'solid' ), tablet: { left: 'dashed' } } );
 	} );
 
 	test( 'what the picker shows is the previewed device\'s own value, falling back up the tiers', () => {
@@ -265,6 +270,20 @@ describe( 'SgsBorderControl sides, devices and hover', () => {
 			desktop: 'linear-gradient(red, blue)',
 			tablet: 'linear-gradient(green, black)',
 		} );
+	} );
+
+	test( 'a flat colour at a device with no gradient there shows no gradient at that device', () => {
+		mockSeen.device = 'tablet';
+		mount(
+			<SgsBorderControl
+				colourValue={ { desktop: ALL( 'red' ), tablet: ALL( 'blue' ) } }
+				onColourChange={ noop }
+				colourGradientValue="linear-gradient(red, blue)"
+				onColourGradientChange={ noop }
+				onStyleChange={ noop }
+			/>
+		);
+		expect( mockSeen.colour.states[ 0 ].gradientValue ).toBe( '' );
 	} );
 
 	test( 'a state with no gradient handler stays solid-only', () => {

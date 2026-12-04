@@ -48,7 +48,37 @@ describe( 'reading a sided value', () => {
 		};
 		expect( borderSideValue( value, 'tablet', 'top' ) ).toBe( 'solid' );
 		expect( borderSideValue( value, 'mobile', 'top' ) ).toBe( 'dotted' );
-		expect( borderSideValue( value, 'mobile', 'left' ) ).toBe( '' );
+		expect( borderSideValue( value, 'mobile', 'left' ) ).toBe( 'solid' );
+	} );
+
+	test( 'a side missing from a tablet or mobile box takes that side from the tier above', () => {
+		const value = {
+			desktop: { top: 'solid', right: 'solid', bottom: 'solid', left: 'solid' },
+			tablet: { top: 'dashed' },
+			mobile: { left: 'dotted' },
+		};
+		expect( borderSidedBoxForTier( value, 'tablet' ) ).toEqual( {
+			top: 'dashed',
+			right: 'solid',
+			bottom: 'solid',
+			left: 'solid',
+		} );
+		expect( borderSidedBoxForTier( value, 'mobile' ) ).toEqual( {
+			top: 'dashed',
+			right: 'solid',
+			bottom: 'solid',
+			left: 'dotted',
+		} );
+		expect( borderSideValue( value, 'mobile', 'right' ) ).toBe( 'solid' );
+	} );
+
+	test( 'a desktop box with a side missing leaves that side unset', () => {
+		expect( borderSidedBoxForTier( { top: 'red' }, 'mobile' ) ).toEqual( {
+			top: 'red',
+			right: '',
+			bottom: '',
+			left: '',
+		} );
 	} );
 
 	test( 'a tier may hold a plain string too', () => {
@@ -76,6 +106,7 @@ describe( 'borderSidedIsUniform', () => {
 		[ { top: 'a', right: 'a', bottom: 'a', left: 'a' }, true ],
 		[ { top: 'a' }, false ],
 		[ { desktop: { top: 'a', right: 'a', bottom: 'a', left: 'a' }, tablet: { top: 'b' } }, false ],
+		[ { desktop: { top: 'a', right: 'a', bottom: 'a', left: 'a' }, tablet: { top: 'a' } }, true ],
 		[ { desktop: 'a', tablet: 'b' }, true ],
 	] )( '%j -> %s', ( value, expected ) => {
 		expect( borderSidedIsUniform( value ) ).toBe( expected );
@@ -106,14 +137,29 @@ describe( 'writing a sided value', () => {
 		expect( writeBorderSided( box, 'desktop', 'top', 'solid' ) ).toBe( 'solid' );
 	} );
 
-	test( 'a tablet edit seeds from desktop and leaves desktop alone', () => {
+	test( 'a tablet edit writes only the side set and leaves desktop alone', () => {
 		const out = writeBorderSided( 'solid', 'tablet', 'top', 'dashed' );
 		expect( out ).toEqual( {
 			desktop: { top: 'solid', right: 'solid', bottom: 'solid', left: 'solid' },
-			tablet: { top: 'dashed', right: 'solid', bottom: 'solid', left: 'solid' },
+			tablet: { top: 'dashed' },
 		} );
 		expect( borderSideValue( out, 'desktop', 'top' ) ).toBe( 'solid' );
 		expect( borderSideValue( out, 'mobile', 'top' ) ).toBe( 'dashed' );
+		expect( borderSideValue( out, 'tablet', 'left' ) ).toBe( 'solid' );
+	} );
+
+	test( 'clearing one side of a tablet box lets it take the desktop side again', () => {
+		const value = writeBorderSided( 'solid', 'tablet', 'top', 'dashed' );
+		const out = writeBorderSided( value, 'tablet', 'top', '' );
+		expect( out ).toBe( 'solid' );
+		const two = writeBorderSided(
+			writeBorderSided( value, 'tablet', 'left', 'dotted' ),
+			'tablet',
+			'top',
+			''
+		);
+		expect( two.tablet ).toEqual( { left: 'dotted' } );
+		expect( borderSideValue( two, 'tablet', 'top' ) ).toBe( 'solid' );
 	} );
 
 	test( 'a linked tablet edit writes all four sides of the tablet', () => {
@@ -159,6 +205,18 @@ describe( 'gradient per device', () => {
 	test( 'a tier object inherits the device above', () => {
 		expect( borderGradientForTier( { desktop: G1, mobile: G2 }, 'tablet' ) ).toBe( G1 );
 		expect( borderGradientForTier( { desktop: G1, mobile: G2 }, 'mobile' ) ).toBe( G2 );
+	} );
+
+	test( 'a flat colour set at a device with no gradient there turns the inherited gradient off at that device', () => {
+		const colour = { desktop: 'red', tablet: 'blue' };
+		expect( borderGradientForTier( G1, 'desktop', colour ) ).toBe( G1 );
+		expect( borderGradientForTier( G1, 'tablet', colour ) ).toBe( '' );
+		expect( borderGradientForTier( G1, 'mobile', colour ) ).toBe( '' );
+	} );
+
+	test( 'a gradient set at the same device as the colour wins; a nearer gradient beats a farther colour', () => {
+		expect( borderGradientForTier( { desktop: G1, tablet: G2 }, 'tablet', { tablet: 'blue' } ) ).toBe( G2 );
+		expect( borderGradientForTier( { desktop: G1, tablet: G2 }, 'mobile', { desktop: 'red' } ) ).toBe( G2 );
 	} );
 
 	test( 'a desktop write stays a string', () => {

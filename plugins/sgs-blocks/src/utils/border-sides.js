@@ -6,7 +6,8 @@
  *   - a string: every side, every device (what every site saved before sides existed, and what a uniform choice still stores);
  *   - a box `{ top, right, bottom, left }`: the desktop value, per side;
  *   - a tier object `{ desktop, tablet, mobile }` of boxes: one per device.
- * A tier that is empty takes the nearest wider one, exactly as the width does (`border-style.js::borderWidthBoxForTier`).
+ * A side a tablet or mobile box leaves out takes that side from the nearest wider device (the width does the same,
+ * `border-style.js::borderWidthBoxForTier`); a desktop box leaves a missing side unset.
  * Gradient is a string or a `{ desktop, tablet, mobile }` object of strings (one paint per device, never per side).
  */
 
@@ -69,10 +70,20 @@ function ownTiers( value ) {
 	return { desktop: toBox( value ), tablet: null, mobile: null };
 }
 
-/** The box a device paints: its own, else the nearest wider device's, else null. */
+/**
+ * The box a device paints, side by side: each side is the device's own, else the nearest wider device's that sets it
+ * (what the published page's cascade does). null when no side is set anywhere in the chain.
+ */
 function effectiveTier( tiers, tier ) {
-	const key = ( CHAIN[ tier ] || CHAIN.desktop ).find( ( k ) => tiers[ k ] );
-	return key ? tiers[ key ] : null;
+	const box = emptyBox();
+	( CHAIN[ tier ] || CHAIN.desktop ).forEach( ( key ) => {
+		BORDER_SIDES.forEach( ( side ) => {
+			if ( ! isSet( box[ side ] ) && tiers[ key ] ) {
+				box[ side ] = tiers[ key ][ side ];
+			}
+		} );
+	} );
+	return boxHasAny( box ) ? box : null;
 }
 
 /** Does every side of the box hold the same, non-empty value? */
@@ -146,7 +157,10 @@ export function borderUniformForTier( value, tier = 'desktop' ) {
  */
 export function borderSidedIsUniform( value ) {
 	const tiers = ownTiers( value );
-	return TIERS.every( ( key ) => ! tiers[ key ] || boxIsUniform( tiers[ key ] ) );
+	return TIERS.every( ( key ) => {
+		const box = effectiveTier( tiers, key );
+		return ! box || boxIsUniform( box );
+	} );
 }
 
 /** The next stored value for these device boxes: a string when only desktop is set and uniform, else a box or tier object. */
@@ -170,8 +184,8 @@ function collapse( tiers ) {
 /**
  * The stored value after the client sets one side, or every side, on one device.
  *
- * A device with nothing of its own starts from what it paints now (the wider device's box), so setting one side on
- * tablet leaves the other three painting as they did. A uniform desktop value stays a plain string.
+ * Only the side or sides set are written into the device's own box; the others keep taking the wider device's value,
+ * and clearing a side lets it take that value again. A uniform desktop value stays a plain string.
  *
  * @param {*}      value Stored value now.
  * @param {string} tier  'desktop' | 'tablet' | 'mobile'.
@@ -181,7 +195,7 @@ function collapse( tiers ) {
  */
 export function writeBorderSided( value, tier, side, next ) {
 	const tiers = ownTiers( value );
-	const base = { ...( tiers[ tier ] || effectiveTier( tiers, tier ) || emptyBox() ) };
+	const base = { ...( tiers[ tier ] || emptyBox() ) };
 	const given = isSet( next ) ? next : '';
 	( 'all' === side ? BORDER_SIDES : [ side ] ).forEach( ( key ) => {
 		base[ key ] = given;
@@ -191,21 +205,34 @@ export function writeBorderSided( value, tier, side, next ) {
 }
 
 /**
- * The gradient a device paints (its own, else the nearest wider device's).
+ * The gradient a device paints: its own, else the nearest wider device's. A flat colour set at a device that has no
+ * gradient of its own turns the inherited gradient off at that device (the published page does the same), so pass the
+ * colour attribute to get that.
  *
- * @param {*}      value Stored gradient: a string or a `{ desktop, tablet, mobile }` object.
+ * @param {*}      value         Stored gradient: a string or a `{ desktop, tablet, mobile }` object.
  * @param {string} [tier='desktop']
+ * @param {*}      [colourValue] The sibling colour attribute; omit to ignore colours.
  * @return {string} The gradient, '' when none.
  */
-export function borderGradientForTier( value, tier = 'desktop' ) {
-	if ( 'string' === typeof value ) {
-		return value;
+export function borderGradientForTier( value, tier = 'desktop', colourValue ) {
+	const own = ( key ) => {
+		if ( 'string' === typeof value ) {
+			return 'desktop' === key ? value : '';
+		}
+		return value && 'object' === typeof value && isSet( value[ key ] )
+			? String( value[ key ] )
+			: '';
+	};
+	const colours = undefined === colourValue ? null : ownTiers( colourValue );
+	for ( const key of CHAIN[ tier ] || CHAIN.desktop ) {
+		if ( own( key ) ) {
+			return own( key );
+		}
+		if ( colours && colours[ key ] ) {
+			return '';
+		}
 	}
-	if ( ! value || 'object' !== typeof value ) {
-		return '';
-	}
-	const key = ( CHAIN[ tier ] || CHAIN.desktop ).find( ( k ) => isSet( value[ k ] ) );
-	return key ? String( value[ key ] ) : '';
+	return '';
 }
 
 /**
