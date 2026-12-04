@@ -58,9 +58,18 @@
 						"css:border-style": "tileBorderStyle",
 						"css:border-color": "tileBorderColour",
 						"css:border-radius": "tileRadius",
+						"css:border-color-gradient": "tileBorderColourGradient",
 						"css:padding": "tilePadding",
 						"css:gap": "tileInnerGap",
 						"css:align-items": "tileAlign"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "tileBorderColourHover",
+								"css:border-color-gradient": "tileBorderColourHoverGradient"
+							}
+						}
 					},
 					"_note": "Each tile's own surface, painted by render.php into the field's scoped style. The selected state (checked or --selected) keeps its own border colour and width: the tile border rule excludes it, and the hover colour stays the stylesheet's."
 				},
@@ -200,7 +209,9 @@
 						"hover": {
 							"attrMap": {
 								"css:color": "textColourHover",
-								"css:color-gradient": "textColourHoverGradient"
+								"css:color-gradient": "textColourHoverGradient",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					},
@@ -250,7 +261,8 @@
 				],
 				"borderWidth": [
 					"borderWidth",
-					"tileBorderWidth"
+					"tileBorderWidth",
+					"tileSelectedBorderWidth"
 				],
 				"padding": [
 					"tilePadding"

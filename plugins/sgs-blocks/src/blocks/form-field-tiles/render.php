@@ -50,6 +50,7 @@ use function SGS\Blocks\Forms\field_message_attrs;
 
 require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-container-wrapper.php';
 require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
+require_once dirname( __DIR__, 3 ) . '/includes/border-scalar-width.php';
 
 // CSS-keyword sanitiser — letters + hyphen only (border-style).
 // ---------------------------------------------------------------------------
@@ -197,8 +198,10 @@ $border = sgs_border_element_decls(
 	$sgs_ft_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -212,6 +215,9 @@ if ( $border['mobile'] ) {
 	$sgs_ft_supports_css .= sgs_emit_tier_decls( $sgs_ft_sel, array( 'mobile' => $border['mobile'] ) );
 }
 $sgs_ft_supports_css .= implode( '', $border['rules'] );
+if ( $border['hover'] ) {
+	$sgs_ft_supports_css .= sgs_hover_state_rules( $sgs_ft_sel, implode( ';', $border['hover'] ), ':focus-within' );
+}
 
 // ── Each tile's own surface: background, border, radius, padding, inner gap and alignment. ──
 // A selected tile (checked, or the --selected class) keeps the selected style's border colour and width: the
@@ -230,7 +236,12 @@ $sgs_ft_tile_border = sgs_border_element_decls(
 	'tile',
 	$sgs_ft_tile_rest_sel,
 	array(
-		'colour' => array( 'base' => 'tileBorderColour' ),
+		'colour' => array(
+			'base'           => 'tileBorderColour',
+			'hover'          => 'tileBorderColourHover',
+			'gradient'       => 'tileBorderColourGradient',
+			'hover_gradient' => 'tileBorderColourHoverGradient',
+		),
 		'radius' => 'tileRadius',
 	)
 );
@@ -274,6 +285,10 @@ foreach ( $sgs_ft_tile_targets as $sgs_ft_bucket => $sgs_ft_target ) {
 	);
 }
 $sgs_ft_supports_css .= implode( '', $sgs_ft_tile_border['rules'] );
+if ( $sgs_ft_tile_border['hover'] ) {
+	// A resting tile only: a chosen tile keeps the chosen look's colour.
+	$sgs_ft_supports_css .= sgs_hover_state_rules( $sgs_ft_tile_rest_sel, implode( ';', $sgs_ft_tile_border['hover'] ), ':has(input:focus-visible)' );
+}
 
 $sgs_ft_align_allowed = array( 'start', 'center', 'end', 'stretch' );
 $sgs_ft_tile_align    = sgs_responsive_normalise_object( $attributes['tileAlign'] ?? null );
@@ -337,10 +352,25 @@ if ( '' !== $sgs_ft_selected_text ) {
 	$sgs_ft_selected_decls[] = 'color:' . $sgs_ft_selected_text;
 	$sgs_ft_supports_css    .= '.' . $sgs_ft_uid . ' .sgs-form-tile--selected .sgs-form-tile__label,.' . $sgs_ft_uid . ' .sgs-form-tile--selected .sgs-form-tile__description,.' . $sgs_ft_uid . ' .sgs-form-tile:has(input:checked) .sgs-form-tile__label,.' . $sgs_ft_uid . ' .sgs-form-tile:has(input:checked) .sgs-form-tile__description{color:' . $sgs_ft_selected_text . ';}';
 }
-$sgs_ft_selected_width = sgs_css_single_length_value( (string) ( $attributes['tileSelectedBorderWidth'] ?? '' ) );
-if ( '' !== $sgs_ft_selected_width ) {
-	$sgs_ft_selected_decls[] = 'border-width:' . $sgs_ft_selected_width;
+// The chosen tile's width is a box or a tier object like any border width; saved as one length it reads as that length on every side.
+// Only the width is the chosen tile's: its style stays the resting tile's, so the assembler's `border-style` is dropped.
+$sgs_ft_selected_sel         = '.' . $sgs_ft_uid . ' .sgs-form-tile--selected,.' . $sgs_ft_uid . ' .sgs-form-tile:has(input:checked)';
+$sgs_ft_selected_width_decls = sgs_border_element_decls(
+	sgs_border_boxed_widths( $attributes, array( 'tileSelectedBorderWidth' ) ),
+	'tileSelected',
+	$sgs_ft_selected_sel,
+	array( 'radius' => false )
+);
+$sgs_ft_selected_width_tiers = array();
+foreach ( array( 'base', 'tablet', 'mobile' ) as $sgs_ft_tier ) {
+	$sgs_ft_selected_width_tiers[ $sgs_ft_tier ] = array_values(
+		array_filter(
+			$sgs_ft_selected_width_decls[ $sgs_ft_tier ],
+			static fn( $decl ): bool => ! str_starts_with( (string) $decl, 'border-style:' )
+		)
+	);
 }
+$sgs_ft_selected_decls = array_merge( $sgs_ft_selected_decls, $sgs_ft_selected_width_tiers['base'] );
 $sgs_ft_selected_offset = is_array( $attributes['tileSelectedOffset'] ?? null ) ? $attributes['tileSelectedOffset'] : array();
 $sgs_ft_offset_x = sgs_css_single_length_value( $sgs_ft_selected_offset['x'] ?? '', true );
 $sgs_ft_offset_y = sgs_css_single_length_value( $sgs_ft_selected_offset['y'] ?? '', true );
@@ -357,8 +387,15 @@ $sgs_ft_selected_shadow = sgs_shadow_decls(
 );
 $sgs_ft_selected_decls  = array_merge( $sgs_ft_selected_decls, $sgs_ft_selected_shadow['normal'] );
 if ( array() !== $sgs_ft_selected_decls ) {
-	$sgs_ft_supports_css .= '.' . $sgs_ft_uid . ' .sgs-form-tile--selected,.' . $sgs_ft_uid . ' .sgs-form-tile:has(input:checked){' . implode( ';', $sgs_ft_selected_decls ) . ';}';
+	$sgs_ft_supports_css .= $sgs_ft_selected_sel . '{' . implode( ';', $sgs_ft_selected_decls ) . ';}';
 }
+$sgs_ft_supports_css .= sgs_emit_tier_decls(
+	$sgs_ft_selected_sel,
+	array(
+		'tablet' => $sgs_ft_selected_width_tiers['tablet'],
+		'mobile' => $sgs_ft_selected_width_tiers['mobile'],
+	)
+);
 
 // ── The tile's hover and keyboard-focus shadow, through the shared hover pair (touch-guarded hover plus :focus-visible).
 // The motion hover state's shadow timing rides on the tile's motion transition list; an unset shadow prints nothing.

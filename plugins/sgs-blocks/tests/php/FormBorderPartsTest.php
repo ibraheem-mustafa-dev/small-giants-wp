@@ -383,4 +383,51 @@ final class FormBorderPartsTest extends TestCase {
 			$this->assertStringStartsNotWith( 'border-style:', $decl );
 		}
 	}
+
+	public function test_tiles_hover_colours_print_hover_rules_for_the_field_and_a_resting_tile(): void {
+		$css = $this->css(
+			'sgs/form-field-tiles',
+			self::tiles(
+				array(
+					'borderWidth'           => self::box( '2px' ),
+					'borderColour'          => 'primary',
+					'borderColourHover'     => 'secondary',
+					'tileBorderWidth'       => self::box( '1px' ),
+					'tileBorderColour'      => 'primary',
+					'tileBorderColourHover' => '#00ff00',
+				)
+			)
+		);
+		$this->assertContains( 'border-color:var(--wp--preset--color--secondary, currentColor)', self::decls_of( $css, '.sgs-form-field--tiles:hover' ) );
+		$this->assertContains( 'border-color:#00ff00', self::decls_of( $css, self::TILE_REST . ':hover' ) );
+	}
+
+	public function test_tiles_chosen_tile_width_per_side_and_device_prints_per_side_and_device(): void {
+		$css = $this->css(
+			'sgs/form-field-tiles',
+			self::tiles(
+				array(
+					'tileSelectedBorderWidth' => array(
+						'desktop' => array( 'bottom' => '3px' ),
+						'mobile'  => array( 'bottom' => '1px' ),
+					),
+				)
+			)
+		);
+		$this->assertSame( array( '0', '0', '3px', '0' ), self::width_sides( self::decls_at( $css, self::TILE_CHOSEN ) ) );
+		$this->assertSame( array( '0', '0', '1px', '0' ), self::width_sides( self::decls_at( $css, self::TILE_CHOSEN, '@media' ) ) );
+	}
+
+	public function test_tiles_tile_gradient_paints_a_ring_on_the_resting_tile(): void {
+		$css = $this->css(
+			'sgs/form-field-tiles',
+			self::tiles(
+				array(
+					'tileBorderWidth'          => self::box( '2px' ),
+					'tileBorderColourGradient' => 'linear-gradient(90deg,#f00,#00f)',
+				)
+			)
+		);
+		$this->assertContains( 'background:linear-gradient(90deg,#f00,#00f)', self::decls_of( $css, '.sgs-form-tile' ) );
+	}
 }

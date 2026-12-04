@@ -58,6 +58,12 @@
             "border-color:var(--wp--preset--color--primary,currentColor)",
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-ft-UID.sgs-form-field--tiles.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-ft-UID.sgs-form-field--tiles:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-ft-UID.sgs-form-field--tiles:focus-visible,.sgs-ft-UID.sgs-form-field--tiles:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
         ]
     },
     "i_hover_gradient": {
@@ -67,6 +73,12 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px",
             "position:relative"
+        ],
+        " || .sgs-ft-UID.sgs-form-field--tiles.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-ft-UID.sgs-form-field--tiles:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-ft-UID.sgs-form-field--tiles.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-ft-UID.sgs-form-field--tiles:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || .sgs-ft-UID.sgs-form-field--tiles::before": [
             "-webkit-mask-composite:xor",
@@ -80,6 +92,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-ft-UID.sgs-form-field--tiles:focus-visible,.sgs-ft-UID.sgs-form-field--tiles:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-ft-UID.sgs-form-field--tiles:focus-visible::before,.sgs-ft-UID.sgs-form-field--tiles:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ]
     },
     "j_radius_uniform": {
