@@ -15,6 +15,13 @@ import {
 } from '../../components';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 import { asTierObject } from '../../utils/responsive';
 /**
@@ -161,20 +168,40 @@ export function BuyboxExtraSettingsPanels3( { attributes, setAttributes } ) {
 				title={ __( 'Option pills and RRP pill', 'sgs-blocks' ) }
 				initialOpen={ false }
 			>
-				<SgsLengthControl
+				{ /* The option and tile border the box forwards to every picker. Empty width = the picker's own 2px. The colour
+				   (and its Hover) reaches the pickers in the Pick a set type only. */ }
+				<SgsBorderControl
 					label={ __(
 						'Option pill and tile border width',
 						'sgs-blocks'
 					) }
-					value={ pickerPillBorderWidth || '' }
-					onChange={ ( val ) =>
-						setAttributes( { pickerPillBorderWidth: val ?? '' } )
+					widthValues={ borderWidthBox( pickerPillBorderWidth ) }
+					onWidthChange={ ( next ) =>
+						setAttributes( { pickerPillBorderWidth: next } )
 					}
-					help={ __(
-						'Empty = the option picker default of 2px.',
+					styleOptions={ ALL_BORDER_STYLES }
+					colourLabel={ __(
+						'Option border colour (resting)',
 						'sgs-blocks'
 					) }
-					presets={ false }
+					colourStates={ borderColourStates( {
+						attributes,
+						setAttributes,
+						names: {
+							colour: 'pickerPillBorderColour',
+							hover: 'pickerPillBorderColourHover',
+						},
+					} ) }
+					disabledRows={
+						'configurator' === attributes.buyboxLayout
+							? {}
+							: {
+									colour: __(
+										'The option border colour is part of the Pick a set type.',
+										'sgs-blocks'
+									),
+							  }
+					}
 				/>
 				<SgsBoxControl
 					label={ __( 'RRP saving pill padding', 'sgs-blocks' ) }
@@ -184,17 +211,19 @@ export function BuyboxExtraSettingsPanels3( { attributes, setAttributes } ) {
 						setAttributes( { rrpPillPadding: next } )
 					}
 				/>
-				<SgsLengthControl
-					label={ __(
+				<SgsBorderControl
+					showWidth={ false }
+					showColour={ false }
+					radiusLabel={ __(
 						'RRP saving pill corner radius',
 						'sgs-blocks'
 					) }
-					value={ rrpPillRadius || '' }
-					onChange={ ( val ) =>
-						setAttributes( { rrpPillRadius: val ?? '' } )
-					}
-					help={ __( 'Empty = the default 4px.', 'sgs-blocks' ) }
-					presets={ false }
+					radiusValues={ borderRadiusTiers( rrpPillRadius ) }
+					onRadiusChange={ borderRadiusWriter(
+						attributes,
+						setAttributes,
+						'rrpPillRadius'
+					) }
 				/>
 				<SgsLengthControl
 					label={ __( 'Price row gap', 'sgs-blocks' ) }

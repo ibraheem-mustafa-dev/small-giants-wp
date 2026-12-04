@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-cart-panel-items-css.php';
+
 // Badge: badgeColour (fill) / badgeTextColour (text) share .sgs-cart__badge.
 // HAND-BUILT ::after, NOT sgs_block_background_layer_css() — the badge is
 // already `position:absolute` (style.css, positions it top:2px/right:2px on
@@ -172,21 +174,13 @@ if ( $trigger_has_pill ) {
 		$pill_sel,
 		array(
 			'colour' => array(
-				'base' => 'pillBorderColour',
+				'base'  => 'pillBorderColour',
+				'hover' => 'pillBorderColourHover',
 			),
 			'radius' => false,
 		)
 	);
-	if ( $pill_border['base'] ) {
-		$scoped_css[] = $pill_sel . '{' . implode( ';', $pill_border['base'] ) . ';}';
-	}
-	if ( $pill_border['tablet'] ) {
-		$scoped_css[] = sgs_emit_tier_decls( $pill_sel, array( 'tablet' => $pill_border['tablet'] ) );
-	}
-	if ( $pill_border['mobile'] ) {
-		$scoped_css[] = sgs_emit_tier_decls( $pill_sel, array( 'mobile' => $pill_border['mobile'] ) );
-	}
-	$scoped_css = array_merge( $scoped_css, $pill_border['rules'] );
+	$scoped_css  = array_merge( $scoped_css, sgs_cart_border_rules( $pill_border, $pill_sel ) );
 
 	// Pill text (size, weight, letter spacing, capitals) through the shared
 	// typography helper; unset keeps style.css's defaults.
@@ -254,10 +248,13 @@ if ( $trigger_has_pill ) {
 // the pill block above, the icon button's below, each only in its own style's devices.
 $trigger_sel = $sel . ' .sgs-cart__trigger';
 
-$trigger_radius = sgs_css_length_value( (string) ( $attributes['triggerBorderRadius'] ?? '' ) );
-if ( '' !== $trigger_radius ) {
-	$scoped_css[] = $trigger_sel . '{border-radius:' . $trigger_radius . ';}';
-}
+$trigger_border = sgs_border_element_decls(
+	$attributes,
+	'trigger',
+	$trigger_sel,
+	array( 'radius' => 'triggerBorderRadius' )
+);
+$scoped_css     = array_merge( $scoped_css, sgs_cart_border_rules( $trigger_border, $trigger_sel ) );
 
 // Padding per breakpoint (box with presets); unset keeps style.css's own padding for the style the device shows.
 $trigger_padding_tiers = sgs_responsive_normalise_object( $attributes['triggerPadding'] ?? null, true );

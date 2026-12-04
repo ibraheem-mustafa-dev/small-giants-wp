@@ -57,7 +57,25 @@
                         "css:padding": "rowPadding",
                         "css:gap": "rowGap"
                     },
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:border-color": "rowBorderColourHover"
+                            }
+                        }
+                    },
                     "_note": "Each entry in `options` renders as a repeated <label class=\"sgs-form-field__option\"><input type=\"checkbox\"><span> row. optionPresentation=card turns the row into a box (render.php prints a scoped rule on the field's uid class): background, border, radius, padding and gap on the row; boxSize, boxRadius and boxColourChecked on the custom tick box, which stays the real native input (appearance:none) with a visible focus ring. plain keeps the bare row."
+                },
+                "tick-box": {
+                    "label": "Tick box (card rows)",
+                    "selector": ".sgs-form-field__option input[type=\"checkbox\"]",
+                    "order": 0.6,
+                    "clusters": [ "border" ],
+                    "prefix": "box",
+                    "attrMap": {
+                        "css:border-radius": "boxRadius"
+                    },
+                    "_note": "The native checkbox, drawn as a custom box when optionPresentation is card. render.php paints its corners per device through the border assembler; boxSize and boxColourChecked stay custom properties and a scoped :checked rule."
                 },
                 "help": {
                     "label": "Help text",

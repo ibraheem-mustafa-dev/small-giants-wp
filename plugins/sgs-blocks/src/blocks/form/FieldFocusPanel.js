@@ -9,11 +9,8 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl } from '@wordpress/components';
 import { NumberControl, UnitControl } from '../../components/primitives';
-import {
-	ResponsiveLengthControl,
-	SgsBoxControl,
-	BOX_UNITS,
-} from '../../components';
+import { ResponsiveLengthControl, SgsBorderControl } from '../../components';
+import { borderWidthBox } from '../../utils/border-control-props';
 import SgsResetPanel from '../../components/SgsResetPanel';
 
 const RING_STYLE_OPTIONS = [
@@ -66,11 +63,13 @@ export default function FieldFocusPanel( { attributes, setAttributes } ) {
 				}
 				nested
 			>
-				<SgsBoxControl
+				<SgsBorderControl
 					label={ __( 'Focus border width', 'sgs-blocks' ) }
-					values={ attributes.fieldFocusBorderWidth ?? {} }
-					units={ BOX_UNITS }
-					onChange={ ( next ) =>
+					showColour={ false }
+					widthValues={ borderWidthBox(
+						attributes.fieldFocusBorderWidth
+					) }
+					onWidthChange={ ( next ) =>
 						setAttributes( { fieldFocusBorderWidth: next } )
 					}
 				/>

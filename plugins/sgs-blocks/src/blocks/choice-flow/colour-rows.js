@@ -79,7 +79,10 @@ export default function choiceFlowColourRows( { attributes, setAttributes } ) {
 		fillRow( {
 			key: 'note-border',
 			label: __( 'Help note border', 'sgs-blocks' ),
-			attrs: { base: 'stageNoteBorderColour' },
+			attrs: {
+				base: 'stageNoteBorderColour',
+				hover: 'stageNoteBorderColourHover',
+			},
 			attributes,
 			setAttributes,
 		} ),

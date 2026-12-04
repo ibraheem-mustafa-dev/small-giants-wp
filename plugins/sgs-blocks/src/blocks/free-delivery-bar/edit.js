@@ -31,6 +31,13 @@ import {
 	shadowAttrKeys,
 	textRow,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 
 const LENGTH_UNITS = [
 	{ value: 'px', label: 'px', default: 0 },
@@ -272,18 +279,6 @@ export default function Edit( { attributes, setAttributes } ) {
 							/>
 						) }
 					</ResponsiveOverride>
-					<SgsLengthControl
-						presets={ false }
-						label={ __( 'Bar corners', 'sgs-blocks' ) }
-						value={ attributes.freeDeliveryTrackRadius || '' }
-						placeholder="999px"
-						units={ LENGTH_UNITS }
-						onChange={ ( val ) =>
-							setAttributes( {
-								freeDeliveryTrackRadius: val || '',
-							} )
-						}
-					/>
 					{ BOXES.map( ( [ attr, label ] ) => (
 						<ResponsiveOverride
 							key={ attr }
@@ -325,7 +320,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ attributes.borderWidth ?? {} }
+						widthValues={ borderWidthBox( attributes.borderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
 						}
@@ -333,40 +328,28 @@ export default function Edit( { attributes, setAttributes } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { borderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 						colourLinked={ true }
 						contrastAgainst={ freeDeliveryBarContrastAgainst }
-						colourStates={ [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: attributes.borderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										borderColour: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: attributes.borderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										borderColourGradient: val ?? '',
-									} ),
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'borderColour',
+								hover: 'borderColourHover',
+								gradient: 'borderColourGradient',
+								hoverGradient: 'borderColourHoverGradient',
 							},
-						] }
-						radiusValues={ {
-							base: attributes.borderRadius?.desktop ?? {},
-							tablet: attributes.borderRadius?.tablet ?? {},
-							mobile: attributes.borderRadius?.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = 'base' === tier ? 'desktop' : tier;
-							setAttributes( {
-								borderRadius: {
-									...attributes.borderRadius,
-									[ key ]: next,
-								},
-							} );
-						} }
+						} ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.borderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'borderRadius'
+						) }
 					/>
 					<ShadowControl
 						label={ __( 'Card shadow', 'sgs-blocks' ) }
@@ -381,9 +364,9 @@ export default function Edit( { attributes, setAttributes } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={
-							attributes.freeDeliveryTrackBorderWidth ?? {}
-						}
+						widthValues={ borderWidthBox(
+							attributes.freeDeliveryTrackBorderWidth
+						) }
 						onWidthChange={ ( next ) =>
 							setAttributes( {
 								freeDeliveryTrackBorderWidth: next,
@@ -395,15 +378,27 @@ export default function Edit( { attributes, setAttributes } ) {
 								freeDeliveryTrackBorderStyle: val,
 							} )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 						colourLinked={ true }
 						contrastAgainst={ attributes.freeDeliveryTrackColour }
-						colourValue={ attributes.freeDeliveryTrackBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( {
-								freeDeliveryTrackBorderColour: val ?? '',
-							} )
-						}
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'freeDeliveryTrackBorderColour',
+								hover: 'freeDeliveryTrackBorderColourHover',
+							},
+						} ) }
+						radiusLabel={ __( 'Bar corners', 'sgs-blocks' ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.freeDeliveryTrackRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'freeDeliveryTrackRadius'
+						) }
 					/>
 				</PanelBody>
 			</InspectorControls>

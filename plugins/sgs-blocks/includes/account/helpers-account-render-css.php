@@ -116,20 +116,42 @@ if ( ! function_exists( 'sgs_account_icon_data_uri' ) ) {
 	}
 }
 
-if ( ! function_exists( 'sgs_account_card_border_shape_css' ) ) {
+if ( ! function_exists( 'sgs_account_card_border_css' ) ) {
 	/**
-	 * Card border width and style (the colour comes from sgs_border_states_css).
-	 * A width paints solid unless another style was chosen; no width, or
-	 * 'none', paints no border: the stylesheet gives the card width 0
-	 * (sgs_border_box_decls).
+	 * The card border (dashboard quick-cards, latest-order card, auth cards, tracking card): width, style, colour and its hover colour,
+	 * through the shared border assembler. A width paints solid unless another style was chosen; no width, or 'none', paints no
+	 * border (the stylesheet gives the card width 0).
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $selector   Scoped card selector.
 	 * @return string CSS text (may be '').
 	 */
-	function sgs_account_card_border_shape_css( array $attributes, string $selector ): string {
-		$decls = sgs_border_box_decls( $attributes['cardBorderWidth'] ?? null, $attributes['cardBorderStyle'] ?? '' );
-		return $decls ? $selector . '{' . implode( ';', $decls ) . ';}' : '';
+	function sgs_account_card_border_css( array $attributes, string $selector ): string {
+		$border = sgs_border_element_decls(
+			$attributes,
+			'card',
+			$selector,
+			array(
+				'colour' => array(
+					'base'  => 'cardBorderColour',
+					'hover' => 'cardBorderColourHover',
+				),
+				'radius' => false,
+			)
+		);
+		$css    = $border['base'] ? $selector . '{' . implode( ';', $border['base'] ) . ';}' : '';
+		$css   .= implode( '', $border['rules'] );
+		$css   .= sgs_emit_tier_decls(
+			$selector,
+			array(
+				'tablet' => $border['tablet'],
+				'mobile' => $border['mobile'],
+			)
+		);
+		if ( $border['hover'] ) {
+			$css .= sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), ':focus-within' );
+		}
+		return $css;
 	}
 }
 
@@ -190,8 +212,7 @@ if ( ! function_exists( 'sgs_account_scoped_css' ) ) {
 				'gradient' => 'cardBackgroundColourGradient',
 			)
 		);
-		$css[] = sgs_border_states_css( $root_sel . ' .sgs-account__card', $attributes, array( 'base' => 'cardBorderColour' ) );
-		$css[] = sgs_account_card_border_shape_css( $attributes, $root_sel . ' .sgs-account__card' );
+		$css[] = sgs_account_card_border_css( $attributes, $root_sel . ' .sgs-account__card' );
 
 		// Links in the account content and the log-in forms (not the menu,
 		// buttons or quick cards, which have their own controls).

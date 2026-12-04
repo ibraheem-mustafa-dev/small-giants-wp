@@ -8,9 +8,11 @@
  * value gets the same cascade result. Lengths go through the shared responsive emitter (a bare number is pixels).
  *
  * Kinds: len (one length per device), num (a unitless number per device), box (four sides per device), edge (a
- * one-side line: the width, solid, in the theme's border colour), frame (a four-side line, same colour; 0 prints
- * `border:0`), rule (a bottom rule in the link's own colour that also drops the underline), sel (a text-decoration
- * choice) and tog (hide the element).
+ * one-side line: the width, solid, in the theme's border colour), rule (a bottom rule in the link's own colour that also
+ * drops the underline), sel (a text-decoration choice) and tog (hide the element). The frames and lines that are the
+ * block's own borders (the sidebar and tab row lines, the frames round the sign-in and register panels, the reset form,
+ * the error notice and the details sections, and the corners of the menu item, panel, reset form and order row) are not
+ * rows: sgs_account_cell_borders_css() paints each through the shared border assembler.
  *
  * @package SGS\Blocks
  */
@@ -20,6 +22,8 @@ defined( 'ABSPATH' ) || exit;
 require_once dirname( __DIR__ ) . '/render-helpers.php';
 require_once dirname( __DIR__ ) . '/helpers-responsive.php';
 require_once dirname( __DIR__ ) . '/helpers-typography.php';
+require_once dirname( __DIR__ ) . '/helpers-border-style.php';
+require_once __DIR__ . '/helpers-account-border-compat.php';
 
 if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 	/**
@@ -30,13 +34,10 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 	 */
 	function sgs_account_cell_rows(): array {
 		return array(
-		// Menu: frame and items.
-		array( 'menuSidebarBorderWidth', 'edge', '@root.sgs-account--desktop-sidebar nav.woocommerce-MyAccount-navigation', array( 'border-left' ), 'desktop' ),
-		array( 'menuTabRowBorderWidth', 'edge', '@r nav.woocommerce-MyAccount-navigation', array( 'border-bottom' ), '' ),
+		// Menu: frame and items (the sidebar and tab row lines and the item corner are borders: sgs_account_cell_borders_css()).
 		array( 'menuTabRowMarginBottom', 'len', '@r nav.woocommerce-MyAccount-navigation', array( 'margin-bottom' ), '' ),
 		array( 'menuItemMinHeight', 'len', '@r nav.woocommerce-MyAccount-navigation li a', array( 'min-height' ), '' ),
 		array( 'menuItemPadding', 'box', '@r nav.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link > a', array( 'padding' ), '' ),
-		array( 'menuItemRadius', 'len', '@r nav.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link > a', array( 'border-radius' ), '' ),
 		array( 'menuItemGap', 'len', '@r nav.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link:not(.woocommerce-MyAccount-navigation-link--customer-logout) > a', array( 'gap' ), '' ),
 		array( 'menuListGap', 'len', '@r nav.woocommerce-MyAccount-navigation ul', array( 'gap' ), '' ),
 		array( 'menuListPadding', 'box', '@r nav.woocommerce-MyAccount-navigation ul', array( 'padding' ), '' ),
@@ -52,10 +53,7 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		array( 'mobileHintMargin', 'box', '@r .sgs-account__mobile-hint', array( 'margin' ), '' ),
 		// Sign-in and register: spacing and size.
 		array( 'authPairGap', 'len', '@r .sgs-account__wc > #customer_login.u-columns.col2-set', array( 'gap' ), '' ),
-		array( 'authPairBorderWidth', 'frame', '@r .sgs-account__wc > #customer_login.u-columns.col2-set', array( 'border' ), '' ),
 		array( 'authPairCellPadding', 'box', '@r .sgs-account__wc > #customer_login.u-columns.col2-set > div', array( 'padding' ), '' ),
-		array( 'authPairCellBorderWidth', 'frame', '@r .sgs-account__wc > #customer_login.u-columns.col2-set > div', array( 'border' ), '' ),
-		array( 'authPairCellRadius', 'len', '@r .sgs-account__wc > #customer_login.u-columns.col2-set > div', array( 'border-radius' ), '' ),
 		array( 'authPanelHeadingMargin', 'box', '@r #customer_login h2', array( 'margin' ), '' ),
 		array( 'authFormRowGap', 'len', '@r #customer_login form', array( 'row-gap' ), '' ),
 		array( 'loginFormRowGap', 'len', '@r #customer_login form.woocommerce-form-login', array( 'row-gap' ), '' ),
@@ -69,21 +67,17 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		array( 'privacyLinkTextDecoration', 'sel', '@r .woocommerce-privacy-policy-text a', array( 'text-decoration' ), '' ),
 		// Reset view: spacing and size.
 		array( 'resetFormMaxWidth', 'len', '@root:has(form.lost_reset_password.woocommerce-ResetPassword)', array( 'max-width' ), '' ),
-		array( 'resetFormBorderWidth', 'frame', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'border' ), '' ),
-		array( 'resetFormRadius', 'len', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'border-radius' ), '' ),
 		array( 'resetFormPadding', 'box', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'padding' ), '' ),
 		array( 'resetFormGap', 'len', '@r .sgs-account__wc > form.lost_reset_password', array( 'gap' ), '' ),
 		array( 'resetHideIntro', 'tog', '@r form.lost_reset_password > p:not(.form-row):not(.sgs-account__reset-error)', array( 'display:none' ), '' ),
 		array( 'resetRowMargin', 'box', '@r form.lost_reset_password .form-row', array( 'margin' ), '' ),
 		array( 'resetRowPadding', 'box', '@r form.lost_reset_password .form-row', array( 'padding' ), '' ),
 		array( 'resetErrorMargin', 'box', '@r .sgs-account__reset-error', array( 'margin' ), '' ),
-		array( 'resetNoticeBorderWidth', 'frame', '@root:has(form.lost_reset_password) .woocommerce-error', array( 'border' ), '' ),
 		array( 'resetNoticePadding', 'box', '@root:has(form.lost_reset_password) .woocommerce-error', array( 'padding' ), '' ),
 		array( 'resetNoticeMargin', 'box', '@root:has(form.lost_reset_password) .woocommerce-error', array( 'margin' ), '' ),
 		array( 'resetNoticeItemPadding', 'box', '@root:has(form.lost_reset_password) .woocommerce-error li', array( 'padding' ), '' ),
 		// Account details: spacing.
 		array( 'accountFormMaxWidth', 'len', '@r form.woocommerce-EditAccountForm', array( 'max-width' ), '' ),
-		array( 'accountFieldsetBorderWidth', 'frame', '@r form.woocommerce-EditAccountForm fieldset', array( 'border' ), '' ),
 		array( 'accountFieldsetMargin', 'box', '@r form.woocommerce-EditAccountForm fieldset', array( 'margin' ), '' ),
 		array( 'accountFieldsetPadding', 'box', '@r form.woocommerce-EditAccountForm fieldset', array( 'padding' ), '' ),
 		array( 'accountFieldsetGap', 'len', '@r form.woocommerce-EditAccountForm fieldset', array( 'gap' ), '' ),
@@ -116,7 +110,6 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		array( 'orderDetailTotalRowRuleWidth', 'edge', '@r .sgs-account__od-row--total', array( 'border-top' ), '' ),
 		array( 'orderDetailTitleMarginBottom', 'len', '@r .sgs-account__od-title', array( 'margin-bottom' ), '' ),
 		array( 'orderDetailItemMetaMarginTop', 'len', '@r .sgs-account__od-item-meta', array( 'margin-top' ), '' ),
-		array( 'ordersRowRadius', 'len', '@r.sgs-account--orders-rows table.woocommerce-orders-table .woocommerce-orders-table__row,@r .sgs-account__orders-list .sgs-account__order', array( 'border-radius' ), '' ),
 		array( 'ordersRowTextDecoration', 'sel', '@r .sgs-account__order,@r .sgs-account__order:hover,@r .sgs-account__order *', array( 'text-decoration' ), '' ),
 		// Orders, tabs and signed-out width.
 		array( 'tabHeadingMarginBottom', 'len', '@r .sgs-account__tab-heading,@r .sgs-account__tab-head .sgs-account__tab-heading', array( 'margin-bottom' ), '' ),
@@ -131,16 +124,12 @@ if ( ! function_exists( 'sgs_account_cell_line' ) ) {
 	 *
 	 * @param mixed  $raw    Stored width (a bare number is pixels).
 	 * @param string $colour The line colour: a token reference, or currentColor.
-	 * @param bool   $frame  True for a four-side line, where a zero width prints no border at all.
 	 * @return string '' when the width is unusable.
 	 */
-	function sgs_account_cell_line( $raw, string $colour, bool $frame ): string {
+	function sgs_account_cell_line( $raw, string $colour ): string {
 		$width = sgs_account_length_transform( $raw );
 		if ( '' === $width ) {
 			return '';
-		}
-		if ( $frame && 1 === preg_match( '/^0+(\.0+)?[a-z%]*$/i', $width ) ) {
-			return '0';
 		}
 		return $width . ' solid ' . $colour;
 	}
@@ -175,9 +164,9 @@ if ( ! function_exists( 'sgs_account_cell_css' ) ) {
 			$value = array( 'desktop' => $value['desktop'] );
 		}
 		$specs  = array();
-		$border = static function ( string $colour, bool $frame ) {
-			return static function ( $raw ) use ( $colour, $frame ): string {
-				return sgs_account_cell_line( $raw, $colour, $frame );
+		$border = static function ( string $colour ) {
+			return static function ( $raw ) use ( $colour ): string {
+				return sgs_account_cell_line( $raw, $colour );
 			};
 		};
 		foreach ( $props as $prop ) {
@@ -194,10 +183,10 @@ if ( ! function_exists( 'sgs_account_cell_css' ) ) {
 				$transform = static function ( $raw ): string {
 					return is_numeric( $raw ) ? (string) (float) $raw : '';
 				};
-			} elseif ( 'edge' === $kind || 'frame' === $kind ) {
-				$transform = $border( 'var(--wp--preset--color--border)', 'frame' === $kind );
+			} elseif ( 'edge' === $kind ) {
+				$transform = $border( 'var(--wp--preset--color--border)' );
 			} elseif ( 'rule' === $kind ) {
-				$transform = $border( 'currentColor', false );
+				$transform = $border( 'currentColor' );
 			}
 			$specs[] = array(
 				'value'     => $value,
@@ -264,6 +253,92 @@ if ( ! function_exists( 'sgs_account_name_row_css' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_account_cell_borders_css' ) ) {
+	/**
+	 * The block's own lines, frames and corners as CSS: each element's border goes through sgs_border_element_decls().
+	 *
+	 * A line or frame is the width the client set, solid, in the theme's border colour (no colour setting exists for them), so the
+	 * colour default is that token; a literal zero width paints no border. The sidebar line exists only from 1024px, so only the
+	 * desktop value of its setting is read.
+	 *
+	 * @param array<string,mixed> $attributes Block attributes.
+	 * @param string              $root_sel   Scoped root selector.
+	 * @return string CSS text (may be '').
+	 */
+	function sgs_account_cell_borders_css( array $attributes, string $root_sel ): string {
+		$attributes = sgs_account_border_attrs( $attributes );
+		$r          = $root_sel . '.sgs-account';
+
+		// The sidebar line sits inside the 1024px query, so only the assembler's desktop declarations print; a tablet or mobile width a
+		// block saved before the setting became desktop-only is ignored, as it always was.
+		$sidebar_sel    = $root_sel . '.sgs-account--desktop-sidebar nav.woocommerce-MyAccount-navigation';
+		$sidebar_border = sgs_border_element_decls( $attributes, 'menuSidebar', $sidebar_sel, array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => false ) );
+		$sidebar_css    = sgs_account_cell_border_rules(
+			array_merge( $sidebar_border, array( 'tablet' => array(), 'mobile' => array() ) ),
+			$sidebar_sel
+		);
+
+		$parts = array(
+			array(
+				sgs_border_element_decls( $attributes, 'menuTabRow', $r . ' nav.woocommerce-MyAccount-navigation', array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => false ) ),
+				$r . ' nav.woocommerce-MyAccount-navigation',
+			),
+			array(
+				sgs_border_element_decls( $attributes, 'authPair', $r . ' .sgs-account__wc > #customer_login.u-columns.col2-set', array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => false ) ),
+				$r . ' .sgs-account__wc > #customer_login.u-columns.col2-set',
+			),
+			array(
+				sgs_border_element_decls( $attributes, 'authPairCell', $r . ' .sgs-account__wc > #customer_login.u-columns.col2-set > div', array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => 'authPairCellRadius' ) ),
+				$r . ' .sgs-account__wc > #customer_login.u-columns.col2-set > div',
+			),
+			array(
+				sgs_border_element_decls( $attributes, 'resetForm', $r . ' .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => 'resetFormRadius' ) ),
+				$r . ' .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword',
+			),
+			array(
+				sgs_border_element_decls( $attributes, 'resetNotice', $root_sel . ':has(form.lost_reset_password) .woocommerce-error', array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => false ) ),
+				$root_sel . ':has(form.lost_reset_password) .woocommerce-error',
+			),
+			array(
+				sgs_border_element_decls( $attributes, 'accountFieldset', $r . ' form.woocommerce-EditAccountForm fieldset', array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => false ) ),
+				$r . ' form.woocommerce-EditAccountForm fieldset',
+			),
+		);
+		$css   = '' !== $sidebar_css ? SGS_Breakpoints::media( 'desktop' ) . '{' . $sidebar_css . '}' : '';
+		foreach ( $parts as $part ) {
+			$css .= sgs_account_cell_border_rules( $part[0], $part[1] );
+		}
+		return $css;
+	}
+}
+
+if ( ! function_exists( 'sgs_account_cell_border_rules' ) ) {
+	/**
+	 * One element's assembled border as rules: the base declarations, each device's own, the assembler's complete rules and, when a
+	 * focus pseudo-class is given, the hover colour paired with it.
+	 *
+	 * @param array<string,mixed> $border   The result of sgs_border_element_decls().
+	 * @param string              $selector The element's selector.
+	 * @param string              $focus    ':focus-visible' for an element that takes focus itself, ':focus-within' for a container; '' prints no hover.
+	 * @return string CSS text (may be '').
+	 */
+	function sgs_account_cell_border_rules( array $border, string $selector, string $focus = '' ): string {
+		$css  = $border['base'] ? $selector . '{' . implode( ';', $border['base'] ) . ';}' : '';
+		$css .= implode( '', $border['rules'] );
+		$css .= sgs_emit_tier_decls(
+			$selector,
+			array(
+				'tablet' => $border['tablet'],
+				'mobile' => $border['mobile'],
+			)
+		);
+		if ( '' !== $focus && $border['hover'] ) {
+			$css .= sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), $focus );
+		}
+		return $css;
+	}
+}
+
 if ( ! function_exists( 'sgs_account_cells_css' ) ) {
 	/**
 	 * Every setting row and type target of this file for one sgs/account instance.
@@ -288,6 +363,7 @@ if ( ! function_exists( 'sgs_account_cells_css' ) ) {
 			}
 			$css[] = $row_css;
 		}
+		$css[] = sgs_account_cell_borders_css( $attributes, $root_sel );
 		$css[] = sgs_account_name_row_css( $attributes, $r );
 		$css[] = sgs_typography_css_rule( $attributes, 'authHeading', $r . ' #customer_login h2', '', false, false, $tiered );
 		$css[] = sgs_typography_css_rule( $attributes, 'loginRememberText', $r . ' .woocommerce-form-login__rememberme', '', false, false, $tiered );

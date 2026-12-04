@@ -1,7 +1,7 @@
 /**
- * The upload zone's box and icon holder: border width, style and corners, padding, the gap between its parts, and the
- * icon holder's size, drawing size and corners. The zone's and the icon's colours are rows in the form's Colours
- * panel. render.php prints these on every upload field of the form.
+ * The upload zone's box and icon holder: border width, style, colour (and its gradient and Hover) and corners, padding, the gap
+ * between its parts, and the icon holder's size, drawing size and corners. The zone's fill and the icon's colours are rows in the
+ * form's Colours panel. render.php prints these on every upload field of the form.
  *
  * @package SGS\Blocks
  */
@@ -12,9 +12,15 @@ import { PanelBody } from '@wordpress/components';
 import {
 	ResponsiveLengthControl,
 	ResponsiveBoxControl,
-	ResponsiveBorderRadiusControl,
 	SgsBorderControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import SgsResetPanel from '../../components/SgsResetPanel';
 
 const hasKeys = ( value ) => Object.keys( value ?? {} ).length > 0;
@@ -43,8 +49,7 @@ export default function UploadZonePanel( { attributes, setAttributes } ) {
 			initialOpen={ false }
 		>
 			<SgsBorderControl
-				showColour={ false }
-				widthValues={ attributes.fileLabelBorderWidth ?? {} }
+				widthValues={ borderWidthBox( attributes.fileLabelBorderWidth ) }
 				onWidthChange={ ( next ) =>
 					setAttributes( { fileLabelBorderWidth: next } )
 				}
@@ -53,8 +58,27 @@ export default function UploadZonePanel( { attributes, setAttributes } ) {
 				onStyleChange={ ( val ) =>
 					setAttributes( { fileLabelBorderStyle: val } )
 				}
-				radiusValues={ tiers( attributes.fileLabelBorderRadius ) }
-				onRadiusChange={ writeTier( 'fileLabelBorderRadius' ) }
+				styleOptions={ ALL_BORDER_STYLES }
+				colourLabel={ __( 'File upload border colour', 'sgs-blocks' ) }
+				colourLinked={ true }
+				colourStates={ borderColourStates( {
+					attributes,
+					setAttributes,
+					names: {
+						colour: 'fileLabelBorderColour',
+						hover: 'fileLabelBorderColourHover',
+						gradient: 'fileLabelBorderColourGradient',
+						hoverGradient: 'fileLabelBorderColourHoverGradient',
+					},
+				} ) }
+				radiusValues={ borderRadiusTiers(
+					attributes.fileLabelBorderRadius
+				) }
+				onRadiusChange={ borderRadiusWriter(
+					attributes,
+					setAttributes,
+					'fileLabelBorderRadius'
+				) }
 			/>
 			<SgsResetPanel
 				title={ __( 'Upload zone spacing', 'sgs-blocks' ) }
@@ -145,10 +169,16 @@ export default function UploadZonePanel( { attributes, setAttributes } ) {
 					}
 				/>
 
-				<ResponsiveBorderRadiusControl
-					label={ __( 'Holder corners', 'sgs-blocks' ) }
-					values={ tiers( attributes.fileIconRadius ) }
-					onChange={ writeTier( 'fileIconRadius' ) }
+				<SgsBorderControl
+					showWidth={ false }
+					showColour={ false }
+					radiusLabel={ __( 'Holder corners', 'sgs-blocks' ) }
+					radiusValues={ borderRadiusTiers( attributes.fileIconRadius ) }
+					onRadiusChange={ borderRadiusWriter(
+						attributes,
+						setAttributes,
+						'fileIconRadius'
+					) }
 				/>
 			</SgsResetPanel>
 		</PanelBody>

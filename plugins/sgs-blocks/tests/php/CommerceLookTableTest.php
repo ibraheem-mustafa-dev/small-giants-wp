@@ -307,6 +307,28 @@ require ABSPATH . 'includes/render-helpers.php';
 		return array( (int) $a, (int) $b, (int) $c );
 	}
 
+	/**
+	 * A rule's declarations, plus `border-radius:V` when its four corner longhands all hold V (the shared border assembler
+	 * writes the corners one by one; they paint the same as the shorthand).
+	 *
+	 * @param string[] $decls Normalised declarations of one rule.
+	 * @return string[]
+	 */
+	private function with_radius_shorthand( array $decls ): array {
+		$values = array();
+		foreach ( array( 'top-left', 'top-right', 'bottom-left', 'bottom-right' ) as $corner ) {
+			foreach ( $decls as $decl ) {
+				if ( 0 === strpos( $decl, 'border-' . $corner . '-radius:' ) ) {
+					$values[ $corner ] = substr( $decl, strlen( 'border-' . $corner . '-radius:' ) );
+				}
+			}
+		}
+		if ( 4 === count( $values ) && 1 === count( array_unique( $values ) ) ) {
+			$decls[] = 'border-radius:' . reset( $values );
+		}
+		return $decls;
+	}
+
 	public function test_the_planned_values_print_each_replaced_declaration(): void {
 		$fixture = json_decode( (string) file_get_contents( __DIR__ . '/fixtures/commerce-look-checkout-table.json' ), true );
 		$rules   = $this->rules( $this->css( $fixture['settings'] ) );
@@ -323,7 +345,7 @@ require ABSPATH . 'includes/render-helpers.php';
 			$targets = $e['via'] ?? array( $e['replaces'] );
 			$found   = false;
 			foreach ( $rules as $rule ) {
-				if ( ! in_array( $want, $rule['decls'], true ) ) {
+				if ( ! in_array( $want, $this->with_radius_shorthand( $rule['decls'] ), true ) ) {
 					continue;
 				}
 				foreach ( $rule['sels'] as $s ) {

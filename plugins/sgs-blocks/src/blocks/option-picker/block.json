@@ -89,6 +89,14 @@
 						"css:color": "native:color.text",
 						"css:border-color-gradient": "borderColourGradient"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
+							}
+						}
+					},
 					"_note": "Content-KIND, no wrapper — the <fieldset> IS the block root (no SGS_Container_Wrapper call). Border radius stays WP-native; width/style/colour are SGS custom object/string attrs (borderWidth/borderStyle/borderColour) — mapped explicitly since no prefix covers bare root attrs. Root has no independent typography (fontSize/weight/etc belong to legend/pill) — those text-cluster members are honest gaps."
 				},
 				"label": {
@@ -140,7 +148,9 @@
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:background-color": "pillBgColourHover",
+								"css:border-color": "pillBorderColourHover",
+						"css:border-color-gradient": "pillBorderColourHoverGradient",
+						"css:background-color": "pillBgColourHover",
 								"css:background-image": "pillBgColourHoverGradient",
 								"css:color": "pillTextColourHover",
 								"css:-webkit-text-stroke-color": "pillTextStrokeColourHover",

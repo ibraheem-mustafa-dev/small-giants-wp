@@ -152,40 +152,36 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 
 	// Single-property colour rules: attribute => [ selector, property ].
 	$paints = array(
-		'panelCountColour'       => array( '.sgs-cart__panel-count', 'color' ),
-		'panelCloseColour'       => array( '.sgs-cart__panel-close', 'color' ),
-		'panelFooterBg'          => array( '.sgs-cart__panel-footer', 'background-color' ),
-		'panelHeadBorderColour'  => array( '.sgs-cart__panel-header', 'border-bottom-color' ),
-		'panelFooterBorderColour' => array( '.sgs-cart__panel-footer', 'border-top-color' ),
-		'panelEmptyColour'       => array( '.sgs-cart__panel-empty', 'color' ),
-		'emptyMessageColour'     => array( '.sgs-cart__panel-empty-message', 'color' ),
-		'emptyCtaBg'             => array( '.sgs-cart__panel-empty-cta', 'background-color' ),
-		'emptyCtaColour'         => array( '.sgs-cart__panel-empty-cta', 'color' ),
-		'itemThumbBg'            => array( '.sgs-cart__item-thumb', 'background-color' ),
-		'itemBrandColour'        => array( '.sgs-cart__item-brand', 'color' ),
-		'itemDetailColour'       => array( '.sgs-cart__item-details', 'color' ),
-		'itemRemoveColour'       => array( '.sgs-cart__item-remove--text', 'color' ),
-		'itemRemoveBorderColour' => array( '.sgs-cart__item-remove--text', 'border-bottom-color' ),
+		'panelCountColour'        => array( '.sgs-cart__panel-count', 'color' ),
+		'panelCloseColour'        => array( '.sgs-cart__panel-close', 'color' ),
+		'panelFooterBg'           => array( '.sgs-cart__panel-footer', 'background-color' ),
+		'panelEmptyColour'        => array( '.sgs-cart__panel-empty', 'color' ),
+		'emptyMessageColour'      => array( '.sgs-cart__panel-empty-message', 'color' ),
+		'emptyCtaBg'              => array( '.sgs-cart__panel-empty-cta', 'background-color' ),
+		'emptyCtaColour'          => array( '.sgs-cart__panel-empty-cta', 'color' ),
+		'itemThumbBg'             => array( '.sgs-cart__item-thumb', 'background-color' ),
+		'itemBrandColour'         => array( '.sgs-cart__item-brand', 'color' ),
+		'itemDetailColour'        => array( '.sgs-cart__item-details', 'color' ),
+		'itemRemoveColour'        => array( '.sgs-cart__item-remove--text', 'color' ),
 		// Both per-item text actions share one colour control. The second
 		// selector repeats $p because these are emitted as `$p . ' ' . $sel`
 		// (see the $paints loop below) — a bare comma would leave the second
 		// half unscoped and paint every cart on the page.
-		'itemActionColour'       => array( '.sgs-cart__item-save-for-later,' . $p . ' .sgs-cart__item-add-options', 'color' ),
-		'itemActionBorderColour' => array( '.sgs-cart__item-save-for-later,' . $p . ' .sgs-cart__item-add-options', 'border-bottom-color' ),
-		'subtotalLabelColour'    => array( '.sgs-cart__panel-subtotal', 'color' ),
-		'subtotalValueColour'    => array( '.sgs-cart__panel-subtotal-value', 'color' ),
-		'freeDeliveryTextColour' => array( '.sgs-cart__free-delivery-text', 'color' ),
-		'freeDeliveryFillColour' => array( '.sgs-cart__free-delivery-fill', 'background-color' ),
+		'itemActionColour'        => array( '.sgs-cart__item-save-for-later,' . $p . ' .sgs-cart__item-add-options', 'color' ),
+		'subtotalLabelColour'     => array( '.sgs-cart__panel-subtotal', 'color' ),
+		'subtotalValueColour'     => array( '.sgs-cart__panel-subtotal-value', 'color' ),
+		'freeDeliveryTextColour'  => array( '.sgs-cart__free-delivery-text', 'color' ),
+		'freeDeliveryFillColour'  => array( '.sgs-cart__free-delivery-fill', 'background-color' ),
 		'freeDeliveryTrackColour' => array( '.sgs-cart__free-delivery-track', 'background-color' ),
-		'checkoutBg'             => array( '.sgs-cart__panel-checkout', 'background-color' ),
-		'checkoutColour'         => array( '.sgs-cart__panel-checkout', 'color' ),
-		'panelNoteColour'        => array( '.sgs-cart__panel-note', 'color' ),
-		'emptyBodyColour'        => array( '.sgs-cart__panel-empty-body', 'color' ),
-		'emptyLinkColour'        => array( '.sgs-cart__panel-empty-link', 'color' ),
-		'giftBoxBg'              => array( '.sgs-cart__panel-gift', 'background-color' ),
-		'giftFieldBg'            => array( '.sgs-cart__panel-gift-to,' . $p . ' .sgs-cart__panel-gift-message', 'background-color' ),
-		'upsellBg'               => array( '.sgs-cart__panel-upsell', 'background-color' ),
-		'upsellTextColour'       => array( '.sgs-cart__panel-upsell-body', 'color' ),
+		'checkoutBg'              => array( '.sgs-cart__panel-checkout', 'background-color' ),
+		'checkoutColour'          => array( '.sgs-cart__panel-checkout', 'color' ),
+		'panelNoteColour'         => array( '.sgs-cart__panel-note', 'color' ),
+		'emptyBodyColour'         => array( '.sgs-cart__panel-empty-body', 'color' ),
+		'emptyLinkColour'         => array( '.sgs-cart__panel-empty-link', 'color' ),
+		'giftBoxBg'               => array( '.sgs-cart__panel-gift', 'background-color' ),
+		'giftFieldBg'             => array( '.sgs-cart__panel-gift-to,' . $p . ' .sgs-cart__panel-gift-message', 'background-color' ),
+		'upsellBg'                => array( '.sgs-cart__panel-upsell', 'background-color' ),
+		'upsellTextColour'        => array( '.sgs-cart__panel-upsell-body', 'color' ),
 	);
 	foreach ( $paints as $key => $target ) {
 		$value = $colour( $key );
@@ -258,23 +254,112 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 		$css[] = $tier( $p . $row[0], $row[1], array( $row[2] ), true );
 	}
 
-	// Corner radii — plain CSS-length strings.
-	$radii = array(
-		'itemThumbRadius'         => '.sgs-cart__item-thumb',
-		'emptyCtaRadius'          => '.sgs-cart__panel-empty-cta',
-		'itemQtyRadius'           => '.sgs-cart__item-stepper',
-		'checkoutRadius'          => '.sgs-cart__panel-checkout,' . $p . ' .sgs-cart__panel-view',
-		'freeDeliveryTrackRadius' => '.sgs-cart__free-delivery-track',
-		'giftBoxRadius'           => '.sgs-cart__panel-gift',
-		'giftFieldRadius'         => '.sgs-cart__panel-gift-to,' . $p . ' .sgs-cart__panel-gift-message',
-		'upsellRadius'            => '.sgs-cart__panel-upsell',
-		'upsellImageRadius'       => '.sgs-cart__panel-upsell-image',
-		'upsellButtonRadius'      => '.sgs-cart__panel-upsell-add',
+	// Borders and corner radii, each element through the shared border assembler. The dividers and underlines are one colour on
+	// the edge the stylesheet draws (the stylesheet gives that edge a width and no other edge one), so they carry a colour and its
+	// hover; the parts that only round take a radius.
+	$head_sel   = $p . ' .sgs-cart__panel-header';
+	$footer_sel = $p . ' .sgs-cart__panel-footer';
+	$remove_sel = $p . ' .sgs-cart__item-remove--text';
+	$action_sel = $p . ' .sgs-cart__item-save-for-later,' . $p . ' .sgs-cart__item-add-options';
+	$parts      = array(
+		array(
+			sgs_border_element_decls(
+				$attributes,
+				'panelHead',
+				$head_sel,
+				array(
+					'colour' => array(
+						'base'  => 'panelHeadBorderColour',
+						'hover' => 'panelHeadBorderColourHover',
+					),
+					'radius' => false,
+				)
+			),
+			$head_sel,
+			':focus-within',
+		),
+		array(
+			sgs_border_element_decls(
+				$attributes,
+				'panelFooter',
+				$footer_sel,
+				array(
+					'colour' => array(
+						'base'  => 'panelFooterBorderColour',
+						'hover' => 'panelFooterBorderColourHover',
+					),
+					'radius' => false,
+				)
+			),
+			$footer_sel,
+			':focus-within',
+		),
+		array(
+			sgs_border_element_decls(
+				$attributes,
+				'itemRemove',
+				$remove_sel,
+				array(
+					'colour' => array(
+						'base'  => 'itemRemoveBorderColour',
+						'hover' => 'itemRemoveBorderColourHover',
+					),
+					'radius' => false,
+				)
+			),
+			$remove_sel,
+			':focus-visible',
+		),
+		array(
+			sgs_border_element_decls(
+				$attributes,
+				'itemAction',
+				$action_sel,
+				array(
+					'colour' => array(
+						'base'  => 'itemActionBorderColour',
+						'hover' => 'itemActionBorderColourHover',
+					),
+					'radius' => false,
+				)
+			),
+			$action_sel,
+			':focus-visible',
+		),
+		array(
+			sgs_border_element_decls( $attributes, 'itemThumb', $p . ' .sgs-cart__item-thumb', array( 'radius' => 'itemThumbRadius' ) ),
+			$p . ' .sgs-cart__item-thumb',
+			':focus-visible',
+		),
+		array(
+			sgs_border_element_decls( $attributes, 'emptyCta', $p . ' .sgs-cart__panel-empty-cta', array( 'radius' => 'emptyCtaRadius' ) ),
+			$p . ' .sgs-cart__panel-empty-cta',
+			':focus-visible',
+		),
+		array(
+			sgs_border_element_decls( $attributes, 'checkout', $p . ' .sgs-cart__panel-checkout,' . $p . ' .sgs-cart__panel-view', array( 'radius' => 'checkoutRadius' ) ),
+			$p . ' .sgs-cart__panel-checkout,' . $p . ' .sgs-cart__panel-view',
+			':focus-visible',
+		),
+		array(
+			sgs_border_element_decls( $attributes, 'freeDeliveryTrack', $p . ' .sgs-cart__free-delivery-track', array( 'radius' => 'freeDeliveryTrackRadius' ) ),
+			$p . ' .sgs-cart__free-delivery-track',
+			':focus-visible',
+		),
+		array(
+			sgs_border_element_decls( $attributes, 'upsell', $p . ' .sgs-cart__panel-upsell', array( 'radius' => 'upsellRadius' ) ),
+			$p . ' .sgs-cart__panel-upsell',
+			':focus-visible',
+		),
+		array(
+			sgs_border_element_decls( $attributes, 'upsellImage', $p . ' .sgs-cart__panel-upsell-image', array( 'radius' => 'upsellImageRadius' ) ),
+			$p . ' .sgs-cart__panel-upsell-image',
+			':focus-visible',
+		),
 	);
-	foreach ( $radii as $key => $sel ) {
-		$radius = sgs_css_length_value( (string) ( $attributes[ $key ] ?? '' ) );
-		if ( '' !== $radius ) {
-			$css[] = $p . ' ' . $sel . '{border-radius:' . $radius . ';}';
+	foreach ( $parts as list( $border, $selector, $focus ) ) {
+		foreach ( sgs_cart_border_rules( $border, $selector, $focus ) as $border_rule ) {
+			$css[] = $border_rule;
 		}
 	}
 

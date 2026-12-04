@@ -68,6 +68,14 @@
 						"css:box-shadow": "boxShadow",
 						"css:border-color-gradient": "borderColourGradient",
 						"css:box-shadow-color": "boxShadowColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
+							}
+						}
 					}
 				},
 				"message": {
@@ -105,6 +113,13 @@
 						"css:border-width": "freeDeliveryTrackBorderWidth",
 						"css:border-style": "freeDeliveryTrackBorderStyle",
 						"css:border-color": "freeDeliveryTrackBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "freeDeliveryTrackBorderColourHover"
+							}
+						}
 					}
 				},
 				"fill": {

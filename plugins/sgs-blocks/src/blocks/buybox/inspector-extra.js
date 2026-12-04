@@ -10,10 +10,13 @@ import {
 	fillRow,
 	textRow,
 	SgsLengthControl,
+	SgsBorderControl,
 	ResponsiveLengthControl,
 	ResponsiveControl,
 	ResponsiveOverride,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import { borderColourStates } from '../../utils/border-control-props';
 import { patchTier } from '../../utils';
 import { asTierObject } from '../../utils/responsive';
 import {
@@ -189,6 +192,20 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 						/>
 					) }
 				</ResponsiveOverride>
+				{ /* The bar's top edge is drawn by the stylesheet; this sets its colour and its Hover colour. */ }
+				<SgsBorderControl
+					showWidth={ false }
+					styleOptions={ ALL_BORDER_STYLES }
+					colourLabel={ __( 'Bar border colour', 'sgs-blocks' ) }
+					colourStates={ borderColourStates( {
+						attributes,
+						setAttributes,
+						names: {
+							colour: 'stickyBarBorderColour',
+							hover: 'stickyBarBorderColourHover',
+						},
+					} ) }
+				/>
 			</PanelBody>
 
 			<PanelBody
@@ -451,13 +468,6 @@ export function getBuyboxExtraColourRows( { attributes, setAttributes } ) {
 			key: 'sticky-bar-text',
 			label: __( 'Bar text', 'sgs-blocks' ),
 			attrs: { base: 'stickyBarText' },
-			attributes,
-			setAttributes,
-		} ),
-		fillRow( {
-			key: 'sticky-bar-border',
-			label: __( 'Bar border', 'sgs-blocks' ),
-			attrs: { base: 'stickyBarBorderColour' },
 			attributes,
 			setAttributes,
 		} ),

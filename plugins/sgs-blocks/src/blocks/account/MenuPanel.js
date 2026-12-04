@@ -30,6 +30,14 @@ import {
 } from '../../components';
 import { Toggle, Choice, TextField } from './extraControls';
 import { patchTier } from '../../utils';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import { accountRadiusAttrs } from './border-compat';
 import ScrollbarStyleControl from '../../components/ScrollbarStyleControl';
 
 const DEFAULT_MENU_ICONS = {
@@ -65,6 +73,8 @@ export default function MenuPanel( { attributes, setAttributes } ) {
 	const { navLayout, showMenuIcons, navIcons, hiddenEndpoints } = attributes;
 	const icons = { ...DEFAULT_MENU_ICONS, ...( navIcons || {} ) };
 	const hidden = Array.isArray( hiddenEndpoints ) ? hiddenEndpoints : [];
+	// The menu item corner saved as one length per device reads as the corner object the border control edits.
+	const saved = accountRadiusAttrs( attributes, [ 'menuItemRadius' ] );
 
 	const toggleHidden = ( endpoint, checked ) => {
 		const next = checked
@@ -93,6 +103,8 @@ export default function MenuPanel( { attributes, setAttributes } ) {
 						menuItemBorderWidth: undefined,
 						menuItemBorderStyle: undefined,
 						menuItemBorderColour: undefined,
+						menuItemBorderColourHover: undefined,
+						menuItemRadius: undefined,
 						menuItemShadow: undefined,
 						menuItemShadowColour: undefined,
 					} )
@@ -187,6 +199,8 @@ export default function MenuPanel( { attributes, setAttributes } ) {
 					hasValue={ () =>
 						!! attributes.menuItemBorderStyle ||
 						!! attributes.menuItemBorderColour ||
+						!! attributes.menuItemBorderColourHover ||
+						!! attributes.menuItemRadius ||
 						!! attributes.menuItemShadow ||
 						( !! attributes.menuItemBorderWidth &&
 							Object.keys( attributes.menuItemBorderWidth )
@@ -197,13 +211,17 @@ export default function MenuPanel( { attributes, setAttributes } ) {
 							menuItemBorderWidth: undefined,
 							menuItemBorderStyle: undefined,
 							menuItemBorderColour: undefined,
+							menuItemBorderColourHover: undefined,
+							menuItemRadius: undefined,
 							menuItemShadow: undefined,
 							menuItemShadowColour: undefined,
 						} )
 					}
 				>
 					<SgsBorderControl
-						widthValues={ attributes.menuItemBorderWidth ?? {} }
+						widthValues={ borderWidthBox(
+							attributes.menuItemBorderWidth
+						) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { menuItemBorderWidth: next } )
 						}
@@ -213,17 +231,31 @@ export default function MenuPanel( { attributes, setAttributes } ) {
 								menuItemBorderStyle: val || undefined,
 							} )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __(
 							'Menu item border colour',
 							'sgs-blocks'
 						) }
-						colourValue={ attributes.menuItemBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( {
-								menuItemBorderColour: val || undefined,
-							} )
-						}
-						colourLinked
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'menuItemBorderColour',
+								hover: 'menuItemBorderColourHover',
+							},
+						} ) }
+						radiusLabel={ __(
+							'Menu item corner radius',
+							'sgs-blocks'
+						) }
+						radiusValues={ borderRadiusTiers(
+							saved.menuItemRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							saved,
+							setAttributes,
+							'menuItemRadius'
+						) }
 					/>
 					<ShadowControl
 						label={ __( 'Menu item shadow', 'sgs-blocks' ) }

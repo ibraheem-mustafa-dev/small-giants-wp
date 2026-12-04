@@ -290,6 +290,7 @@
 						"hover": {
 							"attrMap": {
 								"css:box-shadow": "pillShadowHover",
+								"css:border-color": "pillBorderColourHover",
 								"css:background-color": "pillBgColourHover",
 								"css:background-image": "pillBgColourHoverGradient",
 								"css:color": "pillTextColourHover",
@@ -359,6 +360,13 @@
 					"attrMap": {
 						"css:padding": "panelHeadPadding",
 						"css:border-color": "panelHeadBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "panelHeadBorderColourHover"
+							}
+						}
 					},
 					"absentIn": [ "icon-link", "pill-link" ],
 					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
@@ -520,6 +528,13 @@
 						"css:border-radius": "itemQtyRadius",
 						"css:height": "itemQtyHeight"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "itemQtyBorderColourHover"
+							}
+						}
+					},
 					"_note": "The item row's quantity stepper (itemQtyStyle 'stepper'): a minus button, the number and a plus button in one pill. Only drawn when the stepper style is chosen."
 				},
 				"panelView": {
@@ -587,6 +602,13 @@
 						"css:border-style": "freeDeliveryBandBorderStyle",
 						"css:padding": "freeDeliveryBandPadding"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "freeDeliveryBandBorderColourHover"
+							}
+						}
+					},
 					"_note": "The band holding the free-delivery message and its bar. Set only the bottom border width for a line under it."
 				},
 				"itemBrand": {
@@ -650,6 +672,13 @@
 					"attrMap": {
 						"css:color": "itemActionColour",
 						"css:border-color": "itemActionBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "itemActionBorderColourHover"
+							}
+						}
 					}
 				},
 				"itemRemove": {
@@ -666,6 +695,13 @@
 						"css:color": "itemRemoveColour",
 						"css:border-color": "itemRemoveBorderColour",
 						"css:padding": "itemRemovePadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "itemRemoveBorderColourHover"
+							}
+						}
 					}
 				},
 				"panelFooter": {
@@ -681,6 +717,13 @@
 						"css:background-color": "panelFooterBg",
 						"css:padding": "panelFooterPadding",
 						"css:border-color": "panelFooterBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "panelFooterBorderColourHover"
+							}
+						}
 					},
 					"absentIn": [ "icon-link", "pill-link" ],
 					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
@@ -885,6 +928,13 @@
 						"css:padding": "giftBoxPadding",
 						"css:margin": "giftBoxMargin"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "giftBoxBorderColourHover"
+							}
+						}
+					},
 					"absentIn": [
 						"icon-link",
 						"pill-link"
@@ -943,6 +993,13 @@
 						"css:border-color": "giftFieldBorderColour",
 						"css:border-radius": "giftFieldRadius",
 						"css:padding": "giftFieldPadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "giftFieldBorderColourHover"
+							}
+						}
 					},
 					"_note": "The gift note field; the recipient field takes the same field look (giftField*).",
 					"absentIn": [
@@ -1050,6 +1107,7 @@
 						"hover": {
 							"attrMap": {
 								"css:color": "upsellButtonColourHover",
+								"css:border-color": "upsellButtonBorderColourHover",
 								"css:background-color": "upsellButtonBgHover"
 							}
 						}

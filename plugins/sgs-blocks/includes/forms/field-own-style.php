@@ -7,7 +7,9 @@
  * `fieldBorderColour`, `fieldBorderRadius`, `fieldShadow`, `fieldShadowColour`), so a field carries the same
  * vocabulary wherever it sits. The rules are scoped to the field's uid class; the resting border colour travels as
  * `--sgs-field-edge-colour`, which style.css's base rule reads, so the focus ring and the error border still win.
- * An unset attribute prints nothing.
+ * The hover colour (`fieldBorderColourHover`) is painted by the assembler as a hover rule. A caller whose stylesheet does not
+ * read the custom property passes `$paint_colour` and the resting colour is painted by the assembler too (a plain
+ * `border-color`). An unset attribute prints nothing.
  *
  * @package SGS\Blocks\Forms
  */
@@ -17,6 +19,7 @@ namespace SGS\Blocks\Forms;
 defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__ ) . '/render-helpers.php';
+require_once __DIR__ . '/field-edge-colour.php';
 
 /**
  * The attributes of a field that this helper reads: the form's own `field*` names (without the field's name) and the
@@ -45,15 +48,28 @@ function field_own_style_set_attrs( array $attributes ): array {
  * @param array<string, mixed> $attributes Block attributes.
  * @param string               $uid        The field's uid class, no leading dot.
  * @param string $field_selector Full field selector, already scoped; empty keeps the field's own input.
+ * @param bool   $paint_colour   True to paint the resting colour as a `border-color` declaration through the assembler instead
+ *                               of the `--sgs-field-edge-colour` custom property.
  * @return string CSS text without a <style> wrapper; '' when nothing is set.
  */
-function field_own_style_css( array $attributes, string $uid, string $field_selector = '' ): string {
+function field_own_style_css( array $attributes, string $uid, string $field_selector = '', bool $paint_colour = false ): string {
 	if ( '' === $uid ) {
 		return '';
 	}
 	$field_sel = '' !== $field_selector ? $field_selector : '.' . $uid . ' .sgs-form-field__input';
 	$decls     = sgs_fill_decls( $attributes, array( 'base' => 'fieldBackground' ) )['normal'];
-	$border    = sgs_border_element_decls( $attributes, 'field', $field_sel, array() );
+	// The resting colour is the assembler's only when the caller's stylesheet does not read --sgs-field-edge-colour.
+	$border    = sgs_border_element_decls(
+		$paint_colour ? $attributes : without_field_edge_colour( $attributes ),
+		'field',
+		$field_sel,
+		array(
+			'colour' => array(
+				'base'  => 'fieldBorderColour',
+				'hover' => 'fieldBorderColourHover',
+			),
+		)
+	);
 	$decls     = array_merge( $decls, $border['base'] );
 	$shadow    = sgs_shadow_decls(
 		$attributes,
@@ -84,9 +100,12 @@ function field_own_style_css( array $attributes, string $uid, string $field_sele
 		$css .= sgs_emit_tier_decls( $field_sel, array( 'mobile' => $border['mobile'] ) );
 	}
 	$css .= implode( '', $border['rules'] );
+	if ( $border['hover'] ) {
+		$css .= sgs_hover_state_rules( $field_sel, implode( ';', $border['hover'] ), ':focus-visible' );
+	}
 
 	$vars = array();
-	$edge = sgs_colour_value( (string) ( $attributes['fieldBorderColour'] ?? '' ) );
+	$edge = $paint_colour ? '' : field_edge_colour( $attributes );
 	if ( '' !== $edge ) {
 		$vars[] = '--sgs-field-edge-colour:' . $edge;
 	}

@@ -36,7 +36,8 @@ if ( ! function_exists( 'sgs_gift_order_element_css' ) ) {
 				'tablet'  => $border['tablet'],
 				'mobile'  => $border['mobile'],
 			)
-		) . implode( '', $border['rules'] );
+		) . implode( '', $border['rules'] )
+			. ( $border['hover'] ? sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), ':focus-within' ) : '' );
 	}
 }
 
@@ -135,7 +136,17 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 		$css  = sgs_gift_order_element_css(
 			$root,
 			sgs_background_paint_decl( (string) ( $attributes['giftPanelBackground'] ?? '' ), '' ),
-			sgs_border_element_decls( $attributes, 'giftPanel', $root, array( 'colour' => array( 'base' => 'giftPanelBorderColour' ) ) ),
+			sgs_border_element_decls(
+				$attributes,
+				'giftPanel',
+				$root,
+				array(
+					'colour' => array(
+						'base'  => 'giftPanelBorderColour',
+						'hover' => 'giftPanelBorderColourHover',
+					),
+				)
+			),
 			sgs_shadow_box_decls( (string) ( $attributes['giftPanelShadow'] ?? '' ), (string) ( $attributes['giftPanelShadowColour'] ?? '' ) )
 		);
 		$css .= sgs_emit_responsive_css(
@@ -153,7 +164,17 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 		$css .= sgs_gift_order_element_css(
 			$tile,
 			sgs_background_paint_decl( (string) ( $attributes['giftTileBackground'] ?? '' ), '' ),
-			sgs_border_element_decls( $attributes, 'giftTile', $tile, array( 'colour' => array( 'base' => 'giftTileBorderColour' ) ) ),
+			sgs_border_element_decls(
+				$attributes,
+				'giftTile',
+				$tile,
+				array(
+					'colour' => array(
+						'base'  => 'giftTileBorderColour',
+						'hover' => 'giftTileBorderColourHover',
+					),
+				)
+			),
 			array()
 		);
 
@@ -276,11 +297,7 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 		);
 		$css .= sgs_typography_css_rule( $attributes, 'giftNote', $note_sel, '', false, false, sgs_gift_order_tiered_keys() );
 
-		$css .= \SGS\Blocks\Forms\field_own_style_css( $attributes, 'sgs-gift-order', $field );
-		$edge = sgs_colour_value( (string) ( $attributes['fieldBorderColour'] ?? '' ) );
-		if ( '' !== $edge ) {
-			$css .= $field . '{border-color:' . $edge . ';}';
-		}
+		$css .= \SGS\Blocks\Forms\field_own_style_css( $attributes, 'sgs-gift-order', $field, true );
 		return $css;
 	}
 }

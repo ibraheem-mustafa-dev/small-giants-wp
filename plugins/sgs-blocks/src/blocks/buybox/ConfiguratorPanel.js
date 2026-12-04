@@ -18,8 +18,16 @@ import {
 	ResponsiveBoxControl,
 	ResponsiveLengthControl,
 	SgsLengthControl,
+	SgsBorderControl,
 	MediaElementPanel,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import SgsResetPanel, { SgsResetItem } from '../../components/SgsResetPanel';
 
 /** The preview slot's atoms: Source and Fit for the picture; Shape, Radius and Border for the preview box (render.php prints them there). */
@@ -595,16 +603,21 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					>
-						<SgsLengthControl
-							presets
-							label={ __(
+						<SgsBorderControl
+							showWidth={ false }
+							showColour={ false }
+							radiusLabel={ __(
 								'Option pill corner radius',
 								'sgs-blocks'
 							) }
-							value={ attributes.pickOptionRadius || '' }
-							onChange={ ( val ) =>
-								setAttributes( { pickOptionRadius: val ?? '' } )
-							}
+							radiusValues={ borderRadiusTiers(
+								attributes.pickOptionRadius
+							) }
+							onRadiusChange={ borderRadiusWriter(
+								attributes,
+								setAttributes,
+								'pickOptionRadius'
+							) }
 						/>
 					</Item>
 					<Item
@@ -701,16 +714,21 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					>
-						<SgsLengthControl
-							presets
-							label={ __(
+						<SgsBorderControl
+							showWidth={ false }
+							showColour={ false }
+							radiusLabel={ __(
 								'Priced pill corner radius',
 								'sgs-blocks'
 							) }
-							value={ attributes.pickPricedRadius || '' }
-							onChange={ ( val ) =>
-								setAttributes( { pickPricedRadius: val ?? '' } )
-							}
+							radiusValues={ borderRadiusTiers(
+								attributes.pickPricedRadius
+							) }
+							onRadiusChange={ borderRadiusWriter(
+								attributes,
+								setAttributes,
+								'pickPricedRadius'
+							) }
 						/>
 					</Item>
 					<Item
@@ -892,45 +910,62 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 					resetAll={ () =>
 						setAttributes( {
 							pickerBoxBorderWidth: '',
+							pickerBoxBorderColour: '',
+							pickerBoxBorderColourHover: '',
 							pickerBoxRadius: '',
 						} )
 					}
 					nested
 				>
-					<Item
-						label={ __( 'Border width', 'sgs-blocks' ) }
-						name="pickerBoxBorderWidth"
-						fallback={ '' }
-						attributes={ attributes }
-						setAttributes={ setAttributes }
+					{ /* The box's border: width, colour with its Hover, and corners, one control. A width saved as one length reads as every side. */ }
+					<SgsResetItem
+						hasValue={ () =>
+							!! attributes.pickerBoxBorderWidth ||
+							!! attributes.pickerBoxBorderColour ||
+							!! attributes.pickerBoxBorderColourHover ||
+							!! attributes.pickerBoxRadius
+						}
+						onDeselect={ () =>
+							setAttributes( {
+								pickerBoxBorderWidth: '',
+								pickerBoxBorderColour: '',
+								pickerBoxBorderColourHover: '',
+								pickerBoxRadius: '',
+							} )
+						}
 					>
-						<SgsLengthControl
-							presets
+						<SgsBorderControl
 							label={ __( 'Border width', 'sgs-blocks' ) }
-							value={ attributes.pickerBoxBorderWidth || '' }
-							onChange={ ( val ) =>
-								setAttributes( {
-									pickerBoxBorderWidth: val ?? '',
-								} )
+							widthValues={ borderWidthBox(
+								attributes.pickerBoxBorderWidth
+							) }
+							onWidthChange={ ( next ) =>
+								setAttributes( { pickerBoxBorderWidth: next } )
 							}
+							styleOptions={ ALL_BORDER_STYLES }
+							colourLabel={ __(
+								'Picker box border colour',
+								'sgs-blocks'
+							) }
+							colourStates={ borderColourStates( {
+								attributes,
+								setAttributes,
+								names: {
+									colour: 'pickerBoxBorderColour',
+									hover: 'pickerBoxBorderColourHover',
+								},
+							} ) }
+							radiusLabel={ __( 'Corner radius', 'sgs-blocks' ) }
+							radiusValues={ borderRadiusTiers(
+								attributes.pickerBoxRadius
+							) }
+							onRadiusChange={ borderRadiusWriter(
+								attributes,
+								setAttributes,
+								'pickerBoxRadius'
+							) }
 						/>
-					</Item>
-					<Item
-						label={ __( 'Corner radius', 'sgs-blocks' ) }
-						name="pickerBoxRadius"
-						fallback={ '' }
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-					>
-						<SgsLengthControl
-							presets
-							label={ __( 'Corner radius', 'sgs-blocks' ) }
-							value={ attributes.pickerBoxRadius || '' }
-							onChange={ ( val ) =>
-								setAttributes( { pickerBoxRadius: val ?? '' } )
-							}
-						/>
-					</Item>
+					</SgsResetItem>
 				</SgsResetPanel>
 			</PanelBody>
 			<ConfiguratorLookPanel
@@ -959,13 +994,6 @@ export function configuratorColourRows( { attributes, setAttributes } ) {
 			key: 'pickerBoxFill',
 			label: __( 'Picker box fill', 'sgs-blocks' ),
 			attrs: { base: 'pickerBoxBackgroundColour' },
-			attributes,
-			setAttributes,
-		} ),
-		fillRow( {
-			key: 'pickerBoxBorder',
-			label: __( 'Picker box border colour', 'sgs-blocks' ),
-			attrs: { base: 'pickerBoxBorderColour' },
 			attributes,
 			setAttributes,
 		} ),
@@ -1022,13 +1050,6 @@ export function configuratorColourRows( { attributes, setAttributes } ) {
 			key: 'pickerPillFill',
 			label: __( 'Option fill (resting)', 'sgs-blocks' ),
 			attrs: { base: 'pickerPillBackgroundColour' },
-			attributes,
-			setAttributes,
-		} ),
-		fillRow( {
-			key: 'pickerPillBorder',
-			label: __( 'Option border colour (resting)', 'sgs-blocks' ),
-			attrs: { base: 'pickerPillBorderColour' },
 			attributes,
 			setAttributes,
 		} ),

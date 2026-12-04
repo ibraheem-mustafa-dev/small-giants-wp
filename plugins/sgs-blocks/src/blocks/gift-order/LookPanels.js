@@ -24,6 +24,13 @@ import {
 	normaliseResponsiveBox,
 	textRow,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 
 // Where the tick box sits against its text in the basket tick box row.
 const SWITCH_ALIGN_OPTIONS = [
@@ -60,16 +67,15 @@ const TILE_UNITS = [
  * One border, radius pair.
  *
  * @param {Object}   props
- * @param {Object}   props.names         Attribute names: `width`, `style`, `colour`, `radius`.
+ * @param {Object}   props.names         Attribute names: `width`, `style`, `colour`, `hover` (the Hover colour), `radius`.
  * @param {Object}   props.attributes    Block attributes.
  * @param {Function} props.setAttributes Setter.
  * @return {JSX.Element} Border control.
  */
 function BorderRows( { names, attributes, setAttributes } ) {
-	const radius = attributes[ names.radius ] ?? {};
 	return (
 		<SgsBorderControl
-			widthValues={ attributes[ names.width ] ?? {} }
+			widthValues={ borderWidthBox( attributes[ names.width ] ) }
 			onWidthChange={ ( next ) =>
 				setAttributes( { [ names.width ]: next } )
 			}
@@ -77,25 +83,20 @@ function BorderRows( { names, attributes, setAttributes } ) {
 			onStyleChange={ ( val ) =>
 				setAttributes( { [ names.style ]: val } )
 			}
+			styleOptions={ ALL_BORDER_STYLES }
 			colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 			colourLinked
-			colourValue={ attributes[ names.colour ] }
-			onColourChange={ ( val ) =>
-				setAttributes( { [ names.colour ]: val ?? '' } )
-			}
-			radiusValues={ {
-				base: radius.desktop ?? {},
-				tablet: radius.tablet ?? {},
-				mobile: radius.mobile ?? {},
-			} }
-			onRadiusChange={ ( tier, next ) =>
-				setAttributes( {
-					[ names.radius ]: {
-						...radius,
-						[ 'base' === tier ? 'desktop' : tier ]: next,
-					},
-				} )
-			}
+			colourStates={ borderColourStates( {
+				attributes,
+				setAttributes,
+				names: { colour: names.colour, hover: names.hover },
+			} ) }
+			radiusValues={ borderRadiusTiers( attributes[ names.radius ] ) }
+			onRadiusChange={ borderRadiusWriter(
+				attributes,
+				setAttributes,
+				names.radius
+			) }
 		/>
 	);
 }
@@ -227,6 +228,7 @@ export default function LookPanels( { attributes, setAttributes } ) {
 						width: 'giftPanelBorderWidth',
 						style: 'giftPanelBorderStyle',
 						colour: 'giftPanelBorderColour',
+						hover: 'giftPanelBorderColourHover',
 						radius: 'giftPanelBorderRadius',
 					} }
 					{ ...common }
@@ -318,6 +320,7 @@ export default function LookPanels( { attributes, setAttributes } ) {
 						width: 'giftTileBorderWidth',
 						style: 'giftTileBorderStyle',
 						colour: 'giftTileBorderColour',
+						hover: 'giftTileBorderColourHover',
 						radius: 'giftTileBorderRadius',
 					} }
 					{ ...common }
@@ -387,6 +390,7 @@ export default function LookPanels( { attributes, setAttributes } ) {
 						width: 'fieldBorderWidth',
 						style: 'fieldBorderStyle',
 						colour: 'fieldBorderColour',
+						hover: 'fieldBorderColourHover',
 						radius: 'fieldBorderRadius',
 					} }
 					{ ...common }

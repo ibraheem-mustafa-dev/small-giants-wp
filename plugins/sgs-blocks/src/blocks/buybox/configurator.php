@@ -91,28 +91,20 @@ if ( ! function_exists( 'sgs_buybox_configurator_css' ) ) {
 				}
 			}
 		}
-		$box = array();
-		$box_fill   = sgs_colour_value( (string) ( $attributes['pickerBoxBackgroundColour'] ?? '' ) );
-		$box_border = sgs_colour_value( (string) ( $attributes['pickerBoxBorderColour'] ?? '' ) );
+		$box      = array();
+		$box_fill = sgs_colour_value( (string) ( $attributes['pickerBoxBackgroundColour'] ?? '' ) );
 		if ( '' !== $box_fill ) {
 			$box[] = 'background-color:' . $box_fill;
 		}
-		if ( '' !== $box_border ) {
-			$box[] = 'border-color:' . $box_border;
-		}
-		$width  = sgs_css_length_value( (string) ( $attributes['pickerBoxBorderWidth'] ?? '' ) );
-		$radius = sgs_css_length_value( (string) ( $attributes['pickerBoxRadius'] ?? '' ) );
-		if ( '' !== $width ) {
-			$box[] = 'border-width:' . $width;
-			$box[] = 'border-style:solid';
-		}
-		if ( '' !== $radius ) {
-			$box[] = 'border-radius:' . $radius;
-		}
-		$css = array_merge( $css, sgs_buybox_configurator_look_css( $attributes, $root_sel ) );
+		// The box's border (width as one length or a box, colour with its Hover, corners) is the assembler's; its base declarations share the box's rule.
+		$box_sel    = $root_sel . ' .sgs-buybox__pick-box';
+		$box_border = sgs_buybox_picker_box_border( sgs_border_boxed_widths( $attributes, array( 'pickerBoxBorderWidth' ) ), $box_sel );
+		$box        = array_merge( $box, $box_border['base'] );
+		$css        = array_merge( $css, sgs_buybox_configurator_look_css( $attributes, $root_sel ) );
 		if ( $box ) {
-			$css[] = $root_sel . ' .sgs-buybox__pick-box{' . implode( ';', $box ) . ';padding:var(--wp--preset--spacing--30,1rem);}';
+			$css[] = $box_sel . '{' . implode( ';', $box ) . ';padding:var(--wp--preset--spacing--30,1rem);}';
 		}
+		$css = array_merge( $css, sgs_buybox_border_tail( $box_border, $box_sel ) );
 		return array_merge( $css, sgs_buybox_configurator_extra_css( $attributes, $root_sel, $tiered_keys ) );
 	}
 }
@@ -210,14 +202,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 			$css[] = $root_sel . '{' . implode( ';', $vars ) . ';}';
 		}
 
-		$option = array();
-		$o_rad  = sgs_css_length_value( (string) ( $attributes['pickOptionRadius'] ?? '' ) );
-		if ( '' !== $o_rad ) {
-			$option[] = 'border-radius:' . $o_rad;
-		}
-		if ( $option ) {
-			$css[] = $root_sel . ' .sgs-buybox__pick-option{' . implode( ';', $option ) . ';}';
-		}
+		$css    = array_merge( $css, sgs_buybox_pick_option_border_css( $attributes, $root_sel . ' .sgs-buybox__pick-option' ) );
 		$css    = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickOptionPadding'] ?? null, $root_sel . ' .sgs-buybox__pick-option' ) );
 		$o_gap  = sgs_css_length_value( (string) ( $attributes['pickOptionGap'] ?? '' ) );
 		if ( '' !== $o_gap ) {
@@ -238,13 +223,10 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 
 		// Pill-style priced groups (base, chips): their own radius, padding, gap and text size.
 		$pill  = $root_sel . ' .sgs-buybox__pick-box .sgs-option-picker:not(.sgs-option-picker--tile)';
-		$p_rad = sgs_css_length_value( (string) ( $attributes['pickPricedRadius'] ?? '' ) );
 		$p_gap = sgs_css_length_value( (string) ( $attributes['pickPricedGap'] ?? '' ) );
-		if ( '' !== $p_rad ) {
-			// The selected pill reads the custom property; the resting pill takes the declaration.
-			$css[] = $pill . '{--sgs-op-pill-radius:' . $p_rad . ';}';
-			$css[] = $pill . ' .sgs-option-picker__pill{border-radius:' . $p_rad . ';}';
-		}
+		// The selected pill reads the custom property (per device); the resting pill takes the assembler's declarations.
+		$css = array_merge( $css, sgs_op_pill_radius_var_rules( $attributes['pickPricedRadius'] ?? null, $pill ) );
+		$css = array_merge( $css, sgs_buybox_pick_priced_border_css( $attributes, $pill . ' .sgs-option-picker__pill' ) );
 		if ( '' !== $p_gap ) {
 			$css[] = $pill . ' .sgs-option-picker__options{gap:' . $p_gap . ';}';
 		}

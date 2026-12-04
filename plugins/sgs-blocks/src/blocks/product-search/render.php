@@ -143,18 +143,38 @@ $sgs_ps_results_sel = '.' . $sgs_style_uid . ' .sgs-product-search__results';
 
 // -- inputBorderColour: paints the search input's border AND (a
 // KNOWN MODELLING LIMIT, see block.json's "input" element _note) the
-// listbox's border, which shares the same variable/value. --
-$sgs_ps_input_border_css = sgs_border_states_css(
-	$sgs_ps_input_sel . ', ' . $sgs_ps_results_sel,
-	$attributes,
-	array(
-		'base'           => 'inputBorderColour',
-		'hover'          => 'inputBorderColourHover',
-		'gradient'       => 'inputBorderColourGradient',
-		'hover_gradient' => 'inputBorderColourHoverGradient',
-		'width'          => '1px',
-	)
-);
+// listbox's border, which shares the same attributes. One assembler call per
+// element, so a gradient ring lands on each. --
+$sgs_ps_input_border_css = array();
+foreach ( array( $sgs_ps_input_sel, $sgs_ps_results_sel ) as $sgs_ps_part_sel ) {
+	$sgs_ps_part = sgs_border_element_decls(
+		$attributes,
+		'input',
+		$sgs_ps_part_sel,
+		array(
+			'colour' => array(
+				'base'           => 'inputBorderColour',
+				'hover'          => 'inputBorderColourHover',
+				'gradient'       => 'inputBorderColourGradient',
+				'hover_gradient' => 'inputBorderColourHoverGradient',
+			),
+			'radius' => false,
+		)
+	);
+	if ( $sgs_ps_part['base'] ) {
+		$sgs_ps_input_border_css[] = $sgs_ps_part_sel . '{' . implode( ';', $sgs_ps_part['base'] ) . ';}';
+	}
+	if ( $sgs_ps_part['hover'] ) {
+		$sgs_ps_input_border_css[] = sgs_hover_state_rules( $sgs_ps_part_sel, implode( ';', $sgs_ps_part['hover'] ), ':focus-within' );
+	}
+	$sgs_ps_input_border_css = array_merge( $sgs_ps_input_border_css, $sgs_ps_part['rules'] );
+	if ( $sgs_ps_part['tablet'] ) {
+		$sgs_ps_input_border_css[] = sgs_emit_tier_decls( $sgs_ps_part_sel, array( 'tablet' => $sgs_ps_part['tablet'] ) );
+	}
+	if ( $sgs_ps_part['mobile'] ) {
+		$sgs_ps_input_border_css[] = sgs_emit_tier_decls( $sgs_ps_part_sel, array( 'mobile' => $sgs_ps_part['mobile'] ) );
+	}
+}
 
 // -- listboxBackgroundColour / resultHoverBackgroundColour
 // / matchHighlightColour: bare custom-property VALUES; style.css's existing
@@ -243,9 +263,7 @@ if ( $sgs_ps_border['mobile'] ) {
 // the flat focus-ring row and the three fill rows, only emitted when at
 // least one has a client-set value. style.css consumes each var via
 // var(--sgs-ps-*, existing-token-default). ---
-if ( '' !== $sgs_ps_input_border_css ) {
-	$sgs_scoped_css[] = $sgs_ps_input_border_css;
-}
+$sgs_scoped_css = array_merge( $sgs_scoped_css, $sgs_ps_input_border_css );
 if ( $sgs_ps_fill_decls ) {
 	// Keyed on the uid class ALONE (not $sgs_style_sel's wrapper-qualified
 	// form) so the rule also matches the <dialog> once view.js reparents it

@@ -61,6 +61,14 @@ import {
 	tierBoxLonghands,
 	gapVar,
 } from '../../utils';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
+import { pillBorderVars } from './pill-border-preview';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
@@ -116,12 +124,10 @@ function buildRootPreviewStyle( attributes, tier, palette ) {
 		pillBgColourHoverGradient,
 		pillTextColourHover,
 		pillBorderColour,
+		pillBorderColourHover,
 		pillSelectedBgColour,
 		pillSelectedTextColour,
 		pillSelectedBorderColour,
-		pillBorderRadius,
-		pillBorderWidth,
-		pillSelectedBorderRadius,
 		pillShadow,
 		pillShadowColour,
 		pillSelectedShadow,
@@ -191,16 +197,12 @@ function buildRootPreviewStyle( attributes, tier, palette ) {
 			pillSelectedBorderColour
 		);
 	}
-	if ( pillBorderWidth ) {
-		rootStyle[ '--sgs-op-border-width' ] = pillBorderWidth;
+	if ( pillBorderColourHover ) {
+		rootStyle[ '--sgs-op-border-hover' ] = colourVar(
+			pillBorderColourHover
+		);
 	}
-	if ( pillBorderRadius ) {
-		rootStyle[ '--sgs-op-pill-radius' ] = pillBorderRadius + 'px';
-	}
-	if ( pillSelectedBorderRadius ) {
-		rootStyle[ '--sgs-op-sel-pill-radius' ] =
-			pillSelectedBorderRadius + 'px';
-	}
+	Object.assign( rootStyle, pillBorderVars( attributes, tier ) );
 	if ( tileGap ) {
 		rootStyle[ '--sgs-option-picker-tile-gap' ] = tileGap;
 	}
@@ -310,7 +312,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		pillTextColour,
 		pillTextColourGradient,
 		pillTextColourHover,
-		pillBorderColour,
 		pillBorderColourGradient,
 		pillSelectedBgColour,
 		pillSelectedTextColour,
@@ -324,8 +325,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		pillPadding,
 		borderWidth,
 		borderStyle,
-		borderColour,
-		borderColourGradient,
 		width,
 		maxWidth,
 	} = attributes;
@@ -563,8 +562,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			   pillBgColourHover/pillTextColourHover are real
 			   attributes (mirroring sgs/nav-bar-menu's item-bg/item-text
 			   normal+hover rows) wired as a "Hover" state
-			   between Normal and Current. pillBorderColour has no
-			   hover sibling. The other state is "current"
+			   between Normal and Current. The pill's border colour
+			   is not here: it is part of the Pill border control
+			   in the Pill panel below. The other state is "current"
 			   (pillSelected*Colour, driven by :checked). Grouped here as
 			   Normal/Hover/Current triples per pill property, all
 			   `linked: true`. */ }
@@ -703,43 +703,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								// Same reasoning as 'hover' above — no
 								// pillSelectedTextColourGradient attribute exists.
 								onGradientChange: () => {},
-							},
-						],
-					},
-					{
-						key: 'pillBorder',
-						label: __( 'Pill border', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: pillBorderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										pillBorderColour: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: pillBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										pillBorderColourGradient: val ?? '',
-									} ),
-							},
-							{
-								key: 'current',
-								label: __( 'Current', 'sgs-blocks' ),
-								value: pillSelectedBorderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										pillSelectedBorderColour: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: pillSelectedBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										pillSelectedBorderColourGradient:
-											val ?? '',
-									} ),
 							},
 						],
 					},
@@ -1103,34 +1066,35 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					{ /* Typography controls (label + pill) are unified in the Label
 					   panel's targets-based TypographyControls above — search for
 					   "Group label" target to adjust both text surfaces from one call. */ }
-					{ /* Border-radius is a CSS-length STRING (number+unit), so the
-					   styling-lift's generic string value lands directly and an
-					   explicit "0"/"0px" is distinct from empty (= CSS default). */ }
-					<SgsLengthControl
+					{ /* The pill's border: width, colour with its Hover, and corners, one control. The pill's stylesheet draws
+					   its border from custom properties (pill-border-vars.php), so a width saved as one length reads as
+					   every side. The pill has no border style setting: it is always solid. */ }
+					<SgsBorderControl
 						label={ __( 'Pill border width', 'sgs-blocks' ) }
-						value={ pillBorderWidth || '' }
-						units={ LENGTH_UNITS }
-						onChange={ ( val ) =>
-							setAttributes( { pillBorderWidth: val ?? '' } )
+						widthValues={ borderWidthBox( pillBorderWidth ) }
+						onWidthChange={ ( next ) =>
+							setAttributes( { pillBorderWidth: next } )
 						}
-						help={ __(
-							'Leave blank for the default (2px).',
-							'sgs-blocks'
+						widthPresets={ [ '10', '20', '30' ] }
+						styleOptions={ ALL_BORDER_STYLES }
+						colourLabel={ __( 'Pill border colour', 'sgs-blocks' ) }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'pillBorderColour',
+								hover: 'pillBorderColourHover',
+								gradient: 'pillBorderColourGradient',
+								hoverGradient: 'pillBorderColourHoverGradient',
+							},
+						} ) }
+						radiusLabel={ __( 'Pill border radius', 'sgs-blocks' ) }
+						radiusValues={ borderRadiusTiers( pillBorderRadius ) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'pillBorderRadius'
 						) }
-						presets={ false }
-					/>
-					<SgsLengthControl
-						label={ __( 'Pill border radius', 'sgs-blocks' ) }
-						value={ pillBorderRadius || '' }
-						units={ LENGTH_UNITS }
-						onChange={ ( val ) =>
-							setAttributes( { pillBorderRadius: val ?? '' } )
-						}
-						help={ __(
-							'Leave blank for the default. Set 0 for square corners.',
-							'sgs-blocks'
-						) }
-						presets={ false }
 					/>
 					{ /* Pill padding — SGS custom TIER-OF-BOXES object family
 					   {desktop,tablet,mobile} (Spec 35 box-tier) — the
@@ -1352,36 +1316,51 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							} )
 						}
 					>
-						{ /* CSS-length STRING (see Pill border radius above). */ }
 						<ToolsPanelItem
-							label={ __(
-								'Selected pill border radius',
-								'sgs-blocks'
-							) }
-							hasValue={ () => !! pillSelectedBorderRadius }
+							label={ __( 'Selected pill border', 'sgs-blocks' ) }
+							hasValue={ () =>
+								!! pillSelectedBorderRadius ||
+								!! pillSelectedBorderColour ||
+								!! pillSelectedBorderColourGradient
+							}
 							onDeselect={ () =>
 								setAttributes( {
 									pillSelectedBorderRadius: '',
+									pillSelectedBorderColour: '',
+									pillSelectedBorderColourGradient: '',
 								} )
 							}
 						>
-							<SgsLengthControl
-								label={ __(
+							{ /* The chosen pill's border colour and corners. Its width is the resting pill's. A corner left
+							   blank matches the resting pill's. */ }
+							<SgsBorderControl
+								showWidth={ false }
+								styleOptions={ ALL_BORDER_STYLES }
+								colourLabel={ __(
+									'Selected pill border colour',
+									'sgs-blocks'
+								) }
+								colourStates={ borderColourStates( {
+									attributes,
+									setAttributes,
+									names: {
+										colour: 'pillSelectedBorderColour',
+										gradient:
+											'pillSelectedBorderColourGradient',
+									},
+								} ) }
+								radiusLabel={ __(
 									'Selected pill border radius',
 									'sgs-blocks'
 								) }
-								help={ __(
-									'Leave blank to match the resting pill radius above. Set 0 for square corners.',
-									'sgs-blocks'
+								radiusValues={ borderRadiusTiers(
+									pillSelectedBorderRadius
 								) }
-								value={ pillSelectedBorderRadius || '' }
-								units={ LENGTH_UNITS }
-								onChange={ ( val ) =>
-									setAttributes( {
-										pillSelectedBorderRadius: val ?? '',
-									} )
-								}
-								presets={ false }
+								onRadiusChange={ borderRadiusWriter(
+									attributes,
+									setAttributes,
+									'pillSelectedBorderRadius'
+								) }
 							/>
 						</ToolsPanelItem>
 						<ToolsPanelItem
@@ -1618,7 +1597,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					   matching sgs/product-card + sgs/quote. Border-radius stays
 					   WP-native. */ }
 					<SgsBorderControl
-						widthValues={ borderWidth ?? {} }
+						widthValues={ borderWidthBox( borderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
 						}
@@ -1627,33 +1606,29 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { borderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __(
 							'Wrapper border colour',
 							'sgs-blocks'
 						) }
-						colourValue={ borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
-						colourLinked={ true }
-						radiusValues={ {
-							base: attributes.borderRadius?.desktop ?? {},
-							tablet: attributes.borderRadius?.tablet ?? {},
-							mobile: attributes.borderRadius?.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = tier === 'base' ? 'desktop' : tier;
-							setAttributes( {
-								borderRadius: {
-									...attributes.borderRadius,
-									[ key ]: next,
-								},
-							} );
-						} }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'borderColour',
+								hover: 'borderColourHover',
+								gradient: 'borderColourGradient',
+								hoverGradient: 'borderColourHoverGradient',
+							},
+						} ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.borderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'borderRadius'
+						) }
 					/>
 				</PanelBody>
 			</InspectorControls>

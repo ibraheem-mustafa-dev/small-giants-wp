@@ -136,12 +136,15 @@ $pill_sel_bg_colour   = $attributes['pillSelectedBgColour'] ?? '';
 $pill_sel_text_colour = $attributes['pillSelectedTextColour'] ?? '';
 $pill_sel_border_col  = $attributes['pillSelectedBorderColour'] ?? '';
 $pill_sel_border_gradient = sgs_css_gradient_value( $attributes['pillSelectedBorderColourGradient'] ?? '' );
-// Border-radius attrs are CSS-length STRINGS (e.g. "6px") — so the universal
-// styling-lift's generic string value lands in a matching string attr (no
-// number/string mismatch) AND an explicit "0"/"0px" is distinguishable from
-// unset (empty = fall to the CSS default var). '' !== gate, never `> 0`.
-$pill_border_radius   = isset( $attributes['pillBorderRadius'] ) ? (string) $attributes['pillBorderRadius'] : '';
-$pill_sel_radius_raw  = isset( $attributes['pillSelectedBorderRadius'] ) ? (string) $attributes['pillSelectedBorderRadius'] : '';
+// The pill's border width and corner radius travel as custom properties (pill-border-vars.php): a length, a box or corner object, or
+// a per-device object of either. '' = unset, which leaves the stylesheet's default.
+require_once __DIR__ . '/pill-border-vars.php';
+$pill_width_vals      = sgs_op_pill_width_values( $attributes['pillBorderWidth'] ?? null );
+$pill_radius_eff      = sgs_op_pill_radius_effective( $attributes['pillBorderRadius'] ?? null );
+$pill_radius_vals     = sgs_op_pill_radius_values( $pill_radius_eff );
+$pill_sel_radius_vals = sgs_op_pill_radius_values( sgs_op_pill_radius_effective( $attributes['pillSelectedBorderRadius'] ?? null, $pill_radius_eff ) );
+$pill_border_hover    = $attributes['pillBorderColourHover'] ?? '';
+$pill_border_hover_gradient = sgs_css_gradient_value( $attributes['pillBorderColourHoverGradient'] ?? '' );
 
 // Root wrapper (box+width only, content-kind — matches the mirrored
 // SGS_Container_Wrapper 'content' capability set). This block renders
@@ -150,20 +153,6 @@ $pill_sel_radius_raw  = isset( $attributes['pillSelectedBorderRadius'] ) ? (stri
 // width is `width`.
 $content_width = $attributes['width'] ?? '';
 $max_width     = $attributes['maxWidth'] ?? '';
-
-// Root border — custom attrs (mirrors sgs/quote: radius stays WP-native,
-// width/style/colour are SGS custom so width can be a 4-side object).
-$border_width_obj    = is_array( $attributes['borderWidth'] ?? null ) ? $attributes['borderWidth'] : array();
-$border_width_top    = sgs_css_length_value( $border_width_obj['top'] ?? '' );
-$border_width_right  = sgs_css_length_value( $border_width_obj['right'] ?? '' );
-$border_width_bottom = sgs_css_length_value( $border_width_obj['bottom'] ?? '' );
-$border_width_left   = sgs_css_length_value( $border_width_obj['left'] ?? '' );
-$has_border_width     = ( '' !== $border_width_top || '' !== $border_width_right || '' !== $border_width_bottom || '' !== $border_width_left );
-
-$border_style_raw      = $attributes['borderStyle'] ?? '';
-$border_style          = sgs_border_style_keyword( $border_style_raw );
-$border_colour         = $attributes['borderColour'] ?? '';
-$border_colour_gradient = sgs_css_gradient_value( $attributes['borderColourGradient'] ?? '' );
 
 // ---------------------------------------------------------------------------
 // 3. Guard: render nothing if no options.
@@ -291,11 +280,6 @@ $padding_mobile_obj = is_array( $sgs_tor_padding_tiers['mobile'] ?? null ) ? $sg
 $margin_tablet_obj  = is_array( $sgs_tor_margin_tiers['tablet'] ?? null ) ? $sgs_tor_margin_tiers['tablet'] : array();
 $margin_mobile_obj  = is_array( $sgs_tor_margin_tiers['mobile'] ?? null ) ? $sgs_tor_margin_tiers['mobile'] : array();
 
-$radius_tiers            = sgs_border_radius_tiers( $attributes );
-$base_border_radius       = $radius_tiers['base'];
-$border_radius_tablet_obj = $radius_tiers['tablet'];
-$border_radius_mobile_obj = $radius_tiers['mobile'];
-
 $style_colour_text     = isset( $attributes['style']['color']['text'] ) ? (string) $attributes['style']['color']['text'] : '';
 $style_colour_bg       = isset( $attributes['style']['color']['background'] ) ? (string) $attributes['style']['color']['background'] : '';
 $style_colour_gradient = isset( $attributes['style']['color']['gradient'] ) ? (string) $attributes['style']['color']['gradient'] : '';
@@ -365,26 +349,17 @@ if ( $pill_sel_border_col ) {
 	// its own fallback to --sgs-op-sel-bg.
 	$var_decls[] = '--sgs-op-sel-border:' . sgs_colour_value( $pill_sel_border_col );
 }
-if ( '' !== $pill_border_radius ) {
-	// CSS-length string — emit the value directly (sanitised), preserving an
-	// explicit "0"/"0px". '' = unset → the CSS default var governs.
-	$pbr_safe = sgs_css_length_value( $pill_border_radius );
-	if ( '' !== $pbr_safe ) {
-		$var_decls[] = '--sgs-op-pill-radius:' . $pbr_safe;
-	}
+if ( $pill_border_hover ) {
+	$var_decls[] = '--sgs-op-border-hover:' . sgs_colour_value( $pill_border_hover );
 }
-$pill_border_width_safe = sgs_css_length_value( (string) ( $attributes['pillBorderWidth'] ?? '' ) );
-if ( '' !== $pill_border_width_safe ) {
-	$var_decls[] = '--sgs-op-border-width:' . $pill_border_width_safe;
+if ( '' !== $pill_width_vals['desktop'] ) {
+	$var_decls[] = '--sgs-op-border-width:' . $pill_width_vals['desktop'];
 }
-if ( '' !== $pill_sel_radius_raw ) {
-	$psr_safe = sgs_css_length_value( $pill_sel_radius_raw );
-	if ( '' !== $psr_safe ) {
-		$var_decls[] = '--sgs-op-sel-pill-radius:' . $psr_safe;
-	}
+if ( '' !== $pill_radius_vals['desktop'] ) {
+	$var_decls[] = '--sgs-op-pill-radius:' . $pill_radius_vals['desktop'];
 }
-if ( $border_colour ) {
-	$var_decls[] = '--sgs-op-root-border-colour:' . sgs_colour_value( $border_colour );
+if ( '' !== $pill_sel_radius_vals['desktop'] ) {
+	$var_decls[] = '--sgs-op-sel-pill-radius:' . $pill_sel_radius_vals['desktop'];
 }
 // Tile gap (Wave B, tile pill style only) — CSS-length string, same shape as
 // the border-radius vars above. Empty = unset, style.css's own
@@ -414,6 +389,21 @@ if ( $swatch_tick_inside && '' !== $swatch_tick_colour ) {
 if ( $var_decls ) {
 	$scoped_css[] = "{$root_sel}{" . implode( ';', $var_decls ) . ';}';
 }
+// The pill's width and corners at the devices that set their own.
+$pill_tier_vars = array();
+foreach ( array( 'tablet', 'mobile' ) as $pill_tier ) {
+	$pill_tier_vars[ $pill_tier ] = array();
+	if ( '' !== $pill_width_vals[ $pill_tier ] ) {
+		$pill_tier_vars[ $pill_tier ][] = '--sgs-op-border-width:' . $pill_width_vals[ $pill_tier ];
+	}
+	if ( '' !== $pill_radius_vals[ $pill_tier ] ) {
+		$pill_tier_vars[ $pill_tier ][] = '--sgs-op-pill-radius:' . $pill_radius_vals[ $pill_tier ];
+	}
+	if ( '' !== $pill_sel_radius_vals[ $pill_tier ] ) {
+		$pill_tier_vars[ $pill_tier ][] = '--sgs-op-sel-pill-radius:' . $pill_sel_radius_vals[ $pill_tier ];
+	}
+}
+$scoped_css[] = sgs_emit_tier_decls( $root_sel, $pill_tier_vars );
 
 // --- Colour dot shape, size and ring (a tile keeps its full-width colour block). Unset prints nothing. ---
 if ( 'tile' !== $pill_style_safe ) {
@@ -444,24 +434,22 @@ if ( 'tile' !== $pill_style_safe ) {
 	}
 }
 
-// --- Root box declarations (border-style/width, width, max-width) ---
-$root_decls = array();
-// 'style set, no width' means no border by
-// default — never fall through to the browser's initial medium (~3px)
-// border-width.
-if ( 'none' !== $border_style && $has_border_width ) {
-	if ( $has_border_width ) {
-		$bwt          = '' !== $border_width_top ? $border_width_top : '0';
-		$bwr          = '' !== $border_width_right ? $border_width_right : '0';
-		$bwb          = '' !== $border_width_bottom ? $border_width_bottom : '0';
-		$bwl          = '' !== $border_width_left ? $border_width_left : '0';
-		$root_decls[] = "border-width:{$bwt} {$bwr} {$bwb} {$bwl}";
-	}
-	$root_decls[] = 'border-style:' . $border_style;
-	if ( $border_colour ) {
-		$root_decls[] = 'border-color:var(--sgs-op-root-border-colour)';
-	}
-}
+// --- Root box declarations (border, width, max-width) ---
+// The root's border (width, style, colour and gradient with their Hover, corners) is the shared assembler's.
+$border     = sgs_border_element_decls(
+	$attributes,
+	'',
+	$root_sel,
+	array(
+		'colour' => array(
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
+		),
+	)
+);
+$root_decls = $border['base'];
 if ( $max_width ) {
 	$mw_safe = sgs_css_length_value( $max_width );
 	if ( '' !== $mw_safe ) {
@@ -488,12 +476,8 @@ if ( $root_decls ) {
 // reproduced verbatim so specificity matches the flat-colour rule it
 // overrides (both rooted at $root_sel, which out-specifies the variant
 // class prefix style.css itself uses). ---
-if ( '' !== $border_colour_gradient && 'none' !== $border_style ) {
-	$root_gradient_width = '' !== $border_width_top ? $border_width_top : '1px';
-	$scoped_css[]         = sgs_border_gradient_css( $root_sel, $border_colour_gradient, null, $root_gradient_width );
-}
 if ( '' !== $pill_border_gradient ) {
-	$scoped_css[] = sgs_border_gradient_css( "{$root_sel} .sgs-option-picker__pill", $pill_border_gradient, null, '2px' );
+	$scoped_css[] = sgs_border_gradient_css( "{$root_sel} .sgs-option-picker__pill", $pill_border_gradient, '' !== $pill_border_hover_gradient ? $pill_border_hover_gradient : null, '2px' );
 }
 if ( '' !== $pill_sel_border_gradient ) {
 	$scoped_css[] = sgs_border_gradient_css(
@@ -571,10 +555,6 @@ if ( ! empty( $base_spacing ) ) {
 	$base_style_engine_args['spacing'] = $base_spacing;
 }
 
-if ( null !== $base_border_radius ) {
-	$base_style_engine_args['border'] = array( 'radius' => $base_border_radius );
-}
-
 $color_args = array();
 if ( '' !== $style_colour_text ) {
 	$color_args['text'] = $style_colour_text;
@@ -605,8 +585,6 @@ $padding_tab_val = sgs_box_object_longhands( $padding_tablet_obj, 'padding' );
 $padding_mob_val = sgs_box_object_longhands( $padding_mobile_obj, 'padding' );
 $margin_tab_val  = sgs_box_object_longhands( $margin_tablet_obj, 'margin' );
 $margin_mob_val  = sgs_box_object_longhands( $margin_mobile_obj, 'margin' );
-$radius_tab_val  = sgs_corner_object_longhands( $border_radius_tablet_obj );
-$radius_mob_val  = sgs_corner_object_longhands( $border_radius_mobile_obj );
 
 $tablet_root_decls = array();
 if ( null !== $padding_tab_val ) {
@@ -615,9 +593,7 @@ if ( null !== $padding_tab_val ) {
 if ( null !== $margin_tab_val ) {
 	$tablet_root_decls[] = "{$margin_tab_val}";
 }
-if ( null !== $radius_tab_val ) {
-	$tablet_root_decls[] = "{$radius_tab_val}";
-}
+$tablet_root_decls = array_merge( $tablet_root_decls, $border['tablet'] );
 if ( $tablet_root_decls ) {
 	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'tablet' => $tablet_root_decls ) );
 }
@@ -629,11 +605,13 @@ if ( null !== $padding_mob_val ) {
 if ( null !== $margin_mob_val ) {
 	$mobile_root_decls[] = "{$margin_mob_val}";
 }
-if ( null !== $radius_mob_val ) {
-	$mobile_root_decls[] = "{$radius_mob_val}";
-}
+$mobile_root_decls = array_merge( $mobile_root_decls, $border['mobile'] );
 if ( $mobile_root_decls ) {
 	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'mobile' => $mobile_root_decls ) );
+}
+$scoped_css = array_merge( $scoped_css, $border['rules'] );
+if ( $border['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
 }
 
 // Wrap setting of the option pills (tile mode lays the options on a grid, where it has no effect).

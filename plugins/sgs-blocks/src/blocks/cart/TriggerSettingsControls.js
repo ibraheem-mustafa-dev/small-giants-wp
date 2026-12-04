@@ -9,8 +9,12 @@ import {
 	IconPicker,
 	ResponsiveControl,
 	ResponsiveBoxControl,
-	SgsLengthControl,
+	SgsBorderControl,
 } from '../../components';
+import {
+	borderRadiusTiers,
+	borderRadiusWriter,
+} from '../../utils/border-control-props';
 import { ShapeSizeControl } from '../icon/inspector-shape';
 import { resolveTier, patchTier } from '../../utils';
 import {
@@ -20,12 +24,6 @@ import {
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import { pillIconObject, pillIconOn, pillWordOn } from './pill-show';
-
-// One CSS length for the whole button, in px or %.
-const RADIUS_UNITS = [
-	{ value: 'px', label: 'px', default: 0 },
-	{ value: '%', label: '%', default: 0 },
-];
 
 /**
  * SGS Cart — Cart trigger (what it opens, how it looks) + Icon + Badge inspector controls. Split out of
@@ -374,18 +372,18 @@ export default function TriggerSettingsControls( {
 						} );
 					} }
 				/>
-				<SgsLengthControl
-					label={ __( 'Button radius', 'sgs-blocks' ) }
-					value={ attributes.triggerBorderRadius || '' }
-					units={ RADIUS_UNITS }
-					onChange={ ( val ) =>
-						setAttributes( { triggerBorderRadius: val ?? '' } )
-					}
-					help={ __(
-						'Leave blank for the default corners (square-ish for the icon button, fully rounded for the pill); 999px makes it round.',
-						'sgs-blocks'
+				<SgsBorderControl
+					showWidth={ false }
+					showColour={ false }
+					radiusLabel={ __( 'Button radius', 'sgs-blocks' ) }
+					radiusValues={ borderRadiusTiers(
+						attributes.triggerBorderRadius
 					) }
-					presets={ false }
+					onRadiusChange={ borderRadiusWriter(
+						attributes,
+						setAttributes,
+						'triggerBorderRadius'
+					) }
 				/>
 			</PanelBody>
 
