@@ -99,6 +99,10 @@ jest.mock( '../../src/components/LinkPopoverControl.js', () => ( {
 	__esModule: true,
 	default: () => null,
 } ) );
+jest.mock( '../../src/components/SgsBorderControl.js', () => ( {
+	__esModule: true,
+	default: () => null,
+} ) );
 jest.mock( '../../src/components/ShadowControl.js', () => ( {
 	__esModule: true,
 	default: () => null,

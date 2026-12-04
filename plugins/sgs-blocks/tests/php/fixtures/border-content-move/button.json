@@ -1,0 +1,125 @@
+{
+    "button:colour": {
+        " || .sgs-btn-UID.sgs-btn-UID.sgs-button": [
+            "min-height:48px"
+        ],
+        " || .sgs-btn-UID.sgs-button": [
+            "--sgs-btn-border:var(--wp--preset--color--primary,currentColor)",
+            "width:fit-content"
+        ],
+        "@media(prefers-reduced-motion:reduce) || .sgs-button--still.sgs-button": [
+            "transform:none !important",
+            "transition:none !important",
+            "translate:none !important"
+        ]
+    },
+    "button:gradient": {
+        " || .sgs-btn-UID.sgs-btn-UID.sgs-button": [
+            "min-height:48px"
+        ],
+        " || .sgs-btn-UID.sgs-button": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-width:2px 2px 2px 2px",
+            "position:relative",
+            "width:fit-content"
+        ],
+        " || .sgs-btn-UID.sgs-button::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#ff0000,#0000ff)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        "@media(prefers-reduced-motion:reduce) || .sgs-button--still.sgs-button": [
+            "transform:none !important",
+            "transition:none !important",
+            "translate:none !important"
+        ]
+    },
+    "button:hover_colour": {
+        " || .sgs-btn-UID.sgs-btn-UID.sgs-button": [
+            "min-height:48px"
+        ],
+        " || .sgs-btn-UID.sgs-button": [
+            "--sgs-btn-border-hover:var(--wp--preset--color--secondary,currentColor)",
+            "--sgs-btn-border:var(--wp--preset--color--primary,currentColor)",
+            "border-width:2px 2px 2px 2px",
+            "width:fit-content"
+        ],
+        "@media(prefers-reduced-motion:reduce) || .sgs-button--still.sgs-button": [
+            "transform:none !important",
+            "transition:none !important",
+            "translate:none !important"
+        ]
+    },
+    "button:style_none": {
+        " || .sgs-btn-UID.sgs-btn-UID.sgs-button": [
+            "min-height:48px"
+        ],
+        " || .sgs-btn-UID.sgs-button": [
+            "--sgs-btn-border:var(--wp--preset--color--primary,currentColor)",
+            "border-style:none",
+            "border-width:2px 2px 2px 2px",
+            "width:fit-content"
+        ],
+        "@media(prefers-reduced-motion:reduce) || .sgs-button--still.sgs-button": [
+            "transform:none !important",
+            "transition:none !important",
+            "translate:none !important"
+        ]
+    },
+    "button:unset": {
+        " || .sgs-btn-UID.sgs-btn-UID.sgs-button": [
+            "min-height:48px"
+        ],
+        " || .sgs-btn-UID.sgs-button": [
+            "width:fit-content"
+        ],
+        "@media(prefers-reduced-motion:reduce) || .sgs-button--still.sgs-button": [
+            "transform:none !important",
+            "transition:none !important",
+            "translate:none !important"
+        ]
+    },
+    "button:width_style_colour": {
+        " || .sgs-btn-UID.sgs-btn-UID.sgs-button": [
+            "min-height:48px"
+        ],
+        " || .sgs-btn-UID.sgs-button": [
+            "--sgs-btn-border:var(--wp--preset--color--primary,currentColor)",
+            "border-style:dashed",
+            "border-width:2px 2px 2px 2px",
+            "width:fit-content"
+        ],
+        "@media(prefers-reduced-motion:reduce) || .sgs-button--still.sgs-button": [
+            "transform:none !important",
+            "transition:none !important",
+            "translate:none !important"
+        ]
+    },
+    "button:width_tiers": {
+        " || .sgs-btn-UID.sgs-btn-UID.sgs-button": [
+            "min-height:48px"
+        ],
+        " || .sgs-btn-UID.sgs-button": [
+            "--sgs-btn-border:var(--wp--preset--color--primary,currentColor)",
+            "border-width:2px 2px 2px 2px",
+            "width:fit-content"
+        ],
+        "@media(max-width:1023.98px) || .sgs-btn-UID.sgs-button": [
+            "border-width:1px 1px 1px 1px"
+        ],
+        "@media(prefers-reduced-motion:reduce) || .sgs-button--still.sgs-button": [
+            "transform:none !important",
+            "transition:none !important",
+            "translate:none !important"
+        ]
+    }
+}

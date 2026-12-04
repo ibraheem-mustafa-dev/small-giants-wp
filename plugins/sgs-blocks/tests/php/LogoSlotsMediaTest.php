@@ -155,7 +155,8 @@ final class LogoSlotsMediaTest extends TestCase {
 
 	public function test_an_item_with_no_file_prints_no_tile(): void {
 		$html = $this->render( 'sgs/brand-strip', array( 'logos' => array( array( 'alt' => 'None', '_key' => 'k3' ) ) ) )['html'];
-		$this->assertStringNotContainsString( 'sgs-brand-strip__item', $html );
+		// The printed html leads with the block's <style>, whose tile border rule names the item class, so look for the element.
+		$this->assertStringNotContainsString( 'class="sgs-brand-strip__item', $html );
 	}
 
 	public function test_logo_else_text_falls_back_to_the_name_and_keeps_the_block_rules_with_the_first_logo(): void {

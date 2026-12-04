@@ -77,6 +77,12 @@
             "border-color:var(--wp--preset--color--primary,currentColor)",
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-cd-UID.wp-block-sgs-countdown-timer.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-cd-UID.wp-block-sgs-countdown-timer:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-cd-UID.wp-block-sgs-countdown-timer:focus-visible,.sgs-cd-UID.wp-block-sgs-countdown-timer:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
         ]
     },
     "i_hover_gradient": {
@@ -88,6 +94,12 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px",
             "position:relative"
+        ],
+        " || .sgs-cd-UID.wp-block-sgs-countdown-timer.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-cd-UID.wp-block-sgs-countdown-timer:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-cd-UID.wp-block-sgs-countdown-timer.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-cd-UID.wp-block-sgs-countdown-timer:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || .sgs-cd-UID.wp-block-sgs-countdown-timer::before": [
             "-webkit-mask-composite:xor",
@@ -101,6 +113,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-cd-UID.wp-block-sgs-countdown-timer:focus-visible,.sgs-cd-UID.wp-block-sgs-countdown-timer:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-cd-UID.wp-block-sgs-countdown-timer:focus-visible::before,.sgs-cd-UID.wp-block-sgs-countdown-timer:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ]
     },
     "j_radius_uniform": {

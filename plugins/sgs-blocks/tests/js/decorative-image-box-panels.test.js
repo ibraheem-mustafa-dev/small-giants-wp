@@ -1,5 +1,5 @@
 /**
- * The Floating layer's own box paint panels: the fill row and the Border gradient panel. The shared controls are
+ * The Floating layer's own box paint panel: the fill row. The border is the media panels' one `SgsBorderControl`. The shared controls are
  * replaced by stand-ins that expose their props, so a test reads back what each control is wired to and what it
  * writes. block.json is the REAL schema, so the test breaks when a control and the schema drift apart.
  */
@@ -23,6 +23,8 @@ const BOX_ATTRIBUTES = [
 	'layerBorderStyle',
 	'layerBorderColour',
 	'layerBorderColourGradient',
+	'layerBorderColourHover',
+	'layerBorderColourHoverGradient',
 	'layerRadius',
 	'layerBoxShadow',
 	'layerBoxShadowColour',
@@ -83,24 +85,11 @@ describe( 'Floating layer box paint panels', () => {
 		] );
 	} );
 
-	it( 'reads and writes the border ring gradient in its own panel', () => {
-		const setAttributes = jest.fn();
-		const host = mount( { layerBorderColourGradient: 'linear-gradient(red, blue)' }, setAttributes );
-		const picker = host.querySelector( '[data-panel="Border gradient"] [data-gradient-picker]' );
+	it( 'has no border panel of its own: the border gradient and its hover forms belong to the media panels', () => {
+		const host = mount( { layerBorderColourGradient: 'linear-gradient(red, blue)' }, () => {} );
 
-		expect( picker.dataset.value ).toBe( 'linear-gradient(red, blue)' );
-		act( () => {
-			picker.click();
-		} );
-		expect( setAttributes ).toHaveBeenCalledWith( { layerBorderColourGradient: 'linear-gradient(red, blue)' } );
-		act( () => {
-			host.querySelector( '[data-clear]' ).click();
-		} );
-		expect( setAttributes ).toHaveBeenCalledWith( { layerBorderColourGradient: '' } );
-	} );
-
-	it( 'offers no clear button while no ring is set', () => {
-		expect( mount( {}, () => {} ).querySelector( '[data-clear]' ) ).toBeNull();
+		expect( host.querySelector( '[data-panel]' ) ).toBeNull();
+		expect( host.querySelector( '[data-gradient-picker]' ) ).toBeNull();
 	} );
 
 	it( 'every box attribute is declared, and the old names are gone', () => {

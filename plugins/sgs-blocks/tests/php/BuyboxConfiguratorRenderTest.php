@@ -166,7 +166,7 @@ final class BuyboxConfiguratorRenderTest extends TestCase {
 		$this->assertStringContainsString( '.sgs-buybox__pick-preview{background:#FFFAF0;}', $html );
 		// The `preview` slot's border and corners print on the preview box under its own scope class, whose rules come from the media renderer's shape emitter.
 		$this->assertMatchesRegularExpression( '/\.sgs-bb-[0-9a-f]+-preview\{[^}]*border-top-left-radius:28px;[^}]*\}/', $html );
-		$this->assertMatchesRegularExpression( '/\.sgs-bb-[0-9a-f]+-preview\{[^}]*border-color:#3A2A22;[^}]*border-top-width:2px;/', $html );
+		$this->assertMatchesRegularExpression( '/\.sgs-bb-[0-9a-f]+-preview\{[^}]*border-color:#3A2A22;[^}]*border-width:2px 2px 2px 2px;/', $html );
 		$this->assertMatchesRegularExpression( '/class="sgs-buybox-pick__preview-box sgs-buybox__pick-preview sgs-bb-[0-9a-f]+-preview/', $html );
 		$this->assertStringContainsString( '.sgs-buybox__pick-preview{padding-top:28px;padding-right:20px;}', $html );
 		$this->assertStringContainsString( '@media(max-width:767.98px){', $html );

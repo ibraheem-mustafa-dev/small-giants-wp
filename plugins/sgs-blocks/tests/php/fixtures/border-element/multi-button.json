@@ -243,6 +243,12 @@
             "gap:12px",
             "justify-content:flex-start"
         ],
+        " || .sgs-mb-1.sgs-multi-button.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-mb-1.sgs-multi-button:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:focus-visible,.sgs-mb-1.sgs-multi-button:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         " || .sgs-mb-1.sgs-multi-button:has(>.sgs-container__inner)": [
             "display:block"
         ],
@@ -277,6 +283,12 @@
             "gap:12px",
             "justify-content:flex-start"
         ],
+        " || .sgs-mb-1.sgs-multi-button.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-mb-1.sgs-multi-button:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-mb-1.sgs-multi-button.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-mb-1.sgs-multi-button:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-mb-1.sgs-multi-button::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -289,6 +301,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:focus-visible,.sgs-mb-1.sgs-multi-button:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:focus-visible::before,.sgs-mb-1.sgs-multi-button:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || .sgs-mb-1.sgs-multi-button:has(>.sgs-container__inner)": [
             "display:block"

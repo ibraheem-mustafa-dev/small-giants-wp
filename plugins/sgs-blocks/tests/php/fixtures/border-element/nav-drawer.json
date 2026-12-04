@@ -308,9 +308,15 @@
             "min-width:44px",
             "width:44px"
         ],
+        " || .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         " || .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer::-webkit-scrollbar": [
             "height:var(--wp--custom--scrollbar--thin-width,10px)",
             "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer:focus-visible,.sgs-nav-drawer-UID.wp-block-sgs-nav-drawer:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
         ],
         "@supports not selector(::-webkit-scrollbar) || :where(.sgs-nav-drawer-UID.wp-block-sgs-nav-drawer)": [
             "scrollbar-width:thin"
@@ -349,6 +355,12 @@
             "min-width:44px",
             "width:44px"
         ],
+        " || .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer::-webkit-scrollbar": [
             "height:var(--wp--custom--scrollbar--thin-width,10px)",
             "width:var(--wp--custom--scrollbar--thin-width,10px)"
@@ -365,6 +377,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer:focus-visible,.sgs-nav-drawer-UID.wp-block-sgs-nav-drawer:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-nav-drawer-UID.wp-block-sgs-nav-drawer:focus-visible::before,.sgs-nav-drawer-UID.wp-block-sgs-nav-drawer:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         "@supports not selector(::-webkit-scrollbar) || :where(.sgs-nav-drawer-UID.wp-block-sgs-nav-drawer)": [
             "scrollbar-width:thin"

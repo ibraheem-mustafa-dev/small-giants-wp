@@ -179,6 +179,12 @@
         ],
         " || .sgs-pricing-UID.wp-block-sgs-pricing-table .sgs-pricing-table__ribbon": [
             "background-color:var(--sgs-pt-ribbon-bg,var(--wp--preset--color--accent,#d4a843))"
+        ],
+        " || .sgs-pricing-UID.wp-block-sgs-pricing-table.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-pricing-UID.wp-block-sgs-pricing-table:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-pricing-UID.wp-block-sgs-pricing-table:focus-visible,.sgs-pricing-UID.wp-block-sgs-pricing-table:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
         ]
     },
     "i_hover_gradient": {
@@ -204,6 +210,12 @@
         " || .sgs-pricing-UID.wp-block-sgs-pricing-table .sgs-pricing-table__ribbon": [
             "background-color:var(--sgs-pt-ribbon-bg,var(--wp--preset--color--accent,#d4a843))"
         ],
+        " || .sgs-pricing-UID.wp-block-sgs-pricing-table.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-pricing-UID.wp-block-sgs-pricing-table:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-pricing-UID.wp-block-sgs-pricing-table.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-pricing-UID.wp-block-sgs-pricing-table:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-pricing-UID.wp-block-sgs-pricing-table::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -216,6 +228,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-pricing-UID.wp-block-sgs-pricing-table:focus-visible,.sgs-pricing-UID.wp-block-sgs-pricing-table:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-pricing-UID.wp-block-sgs-pricing-table:focus-visible::before,.sgs-pricing-UID.wp-block-sgs-pricing-table:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ]
     },
     "j_radius_uniform": {

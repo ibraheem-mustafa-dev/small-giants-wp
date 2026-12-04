@@ -1,0 +1,788 @@
+{
+	"before": {
+		"button unset": [],
+		"button saved look": {
+			"|| .u .btn": [
+				"--sgs-focus-host-border:2px",
+				"border-bottom-right-radius:8px",
+				"border-color:var(--wp--preset--color--accent, currentColor)",
+				"border-style:dashed",
+				"border-top-left-radius:4px",
+				"border-width:2px 2px 2px 2px"
+			],
+			"|| .u .btn.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:hover": [
+				"border-color:#ff0000"
+			],
+			"|| .u .btn:focus-visible": [
+				"border-color:#ff0000"
+			]
+		},
+		"button style without width": {
+			"|| .u .btn": [
+				"border-color:#123456"
+			]
+		},
+		"button none style": {
+			"|| .u .btn": [
+				"border-color:#123456",
+				"border-style:none",
+				"border-width:2px 2px 2px 2px"
+			]
+		},
+		"button width only": {
+			"|| .u .btn": [
+				"--sgs-focus-host-border:3px",
+				"border-style:solid",
+				"border-width:3px 3px 3px 3px"
+			]
+		},
+		"button gradient ring": {
+			"|| .u .btn": [
+				"--sgs-focus-host-border:2px",
+				"background-clip:padding-box",
+				"border-color:transparent",
+				"border-style:solid",
+				"border-width:2px 2px 2px 2px",
+				"position:relative"
+			],
+			"|| .u .btn.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:hover": [
+				"border-color:#ff0000",
+				"border-color:transparent"
+			],
+			"|| .u .btn.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .u .btn:hover::before": [
+				"background:#ff0000"
+			],
+			"|| .u .btn::before": [
+				"-webkit-mask-composite:xor",
+				"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+				"background:linear-gradient(90deg,#f00,#00f)",
+				"border-radius:inherit",
+				"content:\"\"",
+				"inset:0",
+				"margin:-2px 2px 2px 2px",
+				"mask-composite:exclude",
+				"padding:2px 2px 2px 2px",
+				"pointer-events:none",
+				"position:absolute"
+			],
+			"|| .u .btn:focus-visible": [
+				"border-color:#ff0000"
+			],
+			"|| .u .btn:focus-visible,.u .btn:has(:focus-visible)": [
+				"border-color:transparent"
+			],
+			"|| .u .btn:focus-visible::before,.u .btn:has(:focus-visible)::before": [
+				"background:#ff0000"
+			]
+		},
+		"button hover gradient only": {
+			"|| .u .btn": [
+				"--sgs-focus-host-border:2px",
+				"border-color:#000000",
+				"border-style:solid",
+				"border-width:2px 2px 2px 2px"
+			],
+			"|| .u .btn.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:hover": [
+				"background-clip:padding-box",
+				"border-color:transparent",
+				"position:relative"
+			],
+			"|| .u .btn.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .u .btn:hover::before": [
+				"-webkit-mask-composite:xor",
+				"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+				"background:linear-gradient(90deg,#f00,#00f)",
+				"border-radius:inherit",
+				"content:\"\"",
+				"inset:0",
+				"margin:-2px 2px 2px 2px",
+				"mask-composite:exclude",
+				"padding:2px 2px 2px 2px",
+				"pointer-events:none",
+				"position:absolute"
+			],
+			"|| .u .btn:focus-visible": [
+				"background-clip:padding-box",
+				"border-color:transparent",
+				"position:relative"
+			],
+			"|| .u .btn:focus-visible::before": [
+				"-webkit-mask-composite:xor",
+				"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+				"background:linear-gradient(90deg,#f00,#00f)",
+				"border-radius:inherit",
+				"content:\"\"",
+				"inset:0",
+				"margin:-2px 2px 2px 2px",
+				"mask-composite:exclude",
+				"padding:2px 2px 2px 2px",
+				"pointer-events:none",
+				"position:absolute"
+			]
+		},
+		"button radius per device": {
+			"@@media(max-width:1023.98px) || .u .btn": [
+				"border-top-left-radius:2px"
+			],
+			"@@media(max-width:767.98px) || .u .btn": [
+				"border-top-left-radius:0px"
+			],
+			"|| .u .btn": [
+				"border-top-left-radius:4px"
+			]
+		},
+		"button radius string": {
+			"|| .u .btn": [
+				"border-radius:6px"
+			]
+		},
+		"button hover colour only": {
+			"|| .u .btn.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:hover": [
+				"border-color:#ff0000"
+			],
+			"|| .u .btn:focus-visible": [
+				"border-color:#ff0000"
+			]
+		},
+		"button element style scalars": {
+			"|| .u .x": [
+				"border-radius:6px",
+				"border-style:solid",
+				"border-width:3px"
+			]
+		},
+		"button element style bg layer": {
+			"|| .u .x": [
+				"border-color:#000",
+				"border-style:solid",
+				"border-width:1px 1px 1px 1px"
+			],
+			"|| .u .x.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .x:hover": [
+				"border-color:#f00"
+			],
+			"|| .u .x::after": [
+				"background-color:var(--wp--preset--color--primary, currentColor)",
+				"border-radius:inherit",
+				"content:\"\"",
+				"inset:0",
+				"pointer-events:none",
+				"position:absolute",
+				"z-index:-1"
+			],
+			"|| .u .x:focus-visible": [
+				"border-color:#f00"
+			]
+		},
+		"dots unset": [],
+		"dots saved string": {
+			"|| .u .dot::before": [
+				"border-color:#112233",
+				"border-radius:50%",
+				"border-style:solid",
+				"border-width:2px",
+				"box-sizing:border-box"
+			]
+		},
+		"dots colour only": {
+			"|| .u .dot::before": [
+				"border-color:#112233"
+			]
+		},
+		"dots width only": {
+			"|| .u .dot::before": [
+				"border-style:solid",
+				"border-width:3px",
+				"box-sizing:border-box"
+			]
+		},
+		"dots radius only": {
+			"|| .u .dot::before": [
+				"border-radius:4px"
+			]
+		},
+		"dots saved hover": {
+			"|| .u .dot::before": [
+				"border-color:#112233",
+				"border-style:solid",
+				"border-width:2px",
+				"box-sizing:border-box"
+			]
+		},
+		"media unset": [],
+		"media saved flat": {
+			"@@media(hover:hover) and (prefers-reduced-motion:no-preference) || .u": [
+				"transition:border-color 200ms"
+			],
+			"@@media(hover:hover) || .u:hover": [
+				"border-color:var(--wp--preset--color--secondary, currentColor)"
+			],
+			"|| .u": [
+				"border-bottom-width:2px",
+				"border-color:#f00",
+				"border-left-width:2px",
+				"border-right-width:2px",
+				"border-style:dashed",
+				"border-top-width:2px"
+			]
+		},
+		"media width only": {
+			"|| .u": [
+				"border-style:solid",
+				"border-top-width:3px"
+			]
+		},
+		"media none style": {
+			"|| .u": [
+				"border-bottom-width:2px",
+				"border-color:#f00",
+				"border-left-width:2px",
+				"border-right-width:2px",
+				"border-style:none",
+				"border-top-width:2px"
+			]
+		},
+		"media gradient": {
+			"|| .u": [
+				"background-clip:padding-box,border-box",
+				"background-image:linear-gradient(#ffffff,#ffffff),linear-gradient(90deg,#f00,#00f)",
+				"background-origin:border-box",
+				"border-bottom-width:2px",
+				"border-color:transparent",
+				"border-left-width:2px",
+				"border-right-width:2px",
+				"border-style:solid",
+				"border-top-width:2px"
+			]
+		},
+		"media gradient hover": {
+			"@@media(hover:hover) and (prefers-reduced-motion:no-preference) || .u": [
+				"transition:background-image 200ms,border-color 200ms"
+			],
+			"@@media(hover:hover) || .u:hover": [
+				"background-image:linear-gradient(0deg,#000,#fff)",
+				"border-color:transparent"
+			],
+			"|| .u": [
+				"background-clip:border-box",
+				"background-image:linear-gradient(90deg,#f00,#00f)",
+				"background-origin:border-box",
+				"border-bottom-width:2px",
+				"border-color:transparent",
+				"border-left-width:2px",
+				"border-right-width:2px",
+				"border-style:solid",
+				"border-top-width:2px"
+			]
+		},
+		"media radius corners": {
+			"|| .u": [
+				"border-bottom-right-radius:1rem",
+				"border-top-left-radius:8px"
+			]
+		}
+	},
+	"intended": {
+		"button none style": {
+			"reason": "A style of none prints the assembler's own `border-style:none;border-width:0` and no colour: the same (absent) border as today's `none` with a width and colour.",
+			"sets": {
+				"|| .u .btn": [
+					"border-style:none",
+					"border-width:0"
+				]
+			}
+		},
+		"button gradient ring": {
+			"reason": "The ring geometry is one length (`margin:-2px; padding:2px`): today's four-length shorthand put a 2px 2px 2px offset on the ring. The flat hover colour is the ring's hover paint, as before; the shadowed `border-color:#ff0000` that a later `transparent` overrode is gone.",
+			"sets": {
+				"|| .u .btn": [
+					"--sgs-focus-host-border:2px",
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px",
+					"position:relative"
+				],
+				"|| .u .btn.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:hover": [
+					"border-color:transparent"
+				],
+				"|| .u .btn.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .u .btn:hover::before": [
+					"background:#ff0000"
+				],
+				"|| .u .btn::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-2px",
+					"mask-composite:exclude",
+					"padding:2px",
+					"pointer-events:none",
+					"position:absolute"
+				],
+				"|| .u .btn:focus-visible,.u .btn:focus-visible": [
+					"border-color:transparent"
+				],
+				"|| .u .btn:focus-visible::before,.u .btn:focus-visible::before": [
+					"background:#ff0000"
+				]
+			}
+		},
+		"button hover gradient only": {
+			"reason": "Same ring geometry fix as the ring case; the hover-only ring's keyboard twin stays on the button's own :focus-visible.",
+			"sets": {
+				"|| .u .btn": [
+					"--sgs-focus-host-border:2px",
+					"border-color:#000000",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px"
+				],
+				"|| .u .btn.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:hover": [
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"position:relative"
+				],
+				"|| .u .btn.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .u .btn:hover::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-2px",
+					"mask-composite:exclude",
+					"padding:2px",
+					"pointer-events:none",
+					"position:absolute"
+				],
+				"|| .u .btn:focus-visible": [
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"position:relative"
+				],
+				"|| .u .btn:focus-visible::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-2px",
+					"mask-composite:exclude",
+					"padding:2px",
+					"pointer-events:none",
+					"position:absolute"
+				]
+			}
+		},
+		"button element style scalars": {
+			"reason": "A bare number width prints the four-side shorthand `3px 3px 3px 3px`, which paints the same border as `3px`.",
+			"sets": {
+				"|| .u .x": [
+					"border-radius:6px",
+					"border-style:solid",
+					"border-width:3px 3px 3px 3px"
+				]
+			}
+		},
+		"dots saved string": {
+			"reason": "A length saved as one string prints the four-side shorthand `2px 2px 2px 2px`, the same border as `2px`.",
+			"sets": {
+				"|| .u .dot::before": [
+					"border-color:#112233",
+					"border-radius:50%",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px",
+					"box-sizing:border-box"
+				]
+			}
+		},
+		"dots width only": {
+			"reason": "A length saved as one string prints the four-side shorthand, the same border.",
+			"sets": {
+				"|| .u .dot::before": [
+					"border-style:solid",
+					"border-width:3px 3px 3px 3px",
+					"box-sizing:border-box"
+				]
+			}
+		},
+		"dots saved hover": {
+			"reason": "The new dot border hover colour (a setting that did not exist before) prints on the hovered dot; the width prints as the four-side shorthand.",
+			"sets": {
+				"|| .u .dot::before": [
+					"border-color:#112233",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px",
+					"box-sizing:border-box"
+				],
+				"|| .u .dot:not(.dot--active).sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .u .dot:not(.dot--active):hover::before": [
+					"border-color:#ff0000"
+				]
+			}
+		},
+		"button per device width and colour": {
+			"reason": "New target shape (per side, per device, guard, list): no value of today's saved content reaches it.",
+			"sets": {
+				"@@media(max-width:1023.98px) || .u .btn": [
+					"border-style:dashed",
+					"border-width:1px 1px 1px 1px"
+				],
+				"@@media(max-width:1023.98px) || .u .btn:not(.sgs-b-t).sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:not(.sgs-b-t):hover": [
+					"border-color:#bb0000"
+				],
+				"@@media(max-width:1023.98px) || .u .btn:not(.sgs-b-t):focus-visible": [
+					"border-color:#bb0000"
+				],
+				"@@media(max-width:767.98px) || .u .btn": [
+					"border-color:#222222"
+				],
+				"|| .u .btn": [
+					"border-color:#111111",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px"
+				],
+				"|| .u .btn.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:hover": [
+					"border-color:#aa0000"
+				],
+				"|| .u .btn:focus-visible": [
+					"border-color:#aa0000"
+				]
+			}
+		},
+		"button per side style and colour": {
+			"reason": "New target shape (per side, per device, guard, list): no value of today's saved content reaches it.",
+			"sets": {
+				"|| .u .btn": [
+					"--sgs-focus-host-border:2px",
+					"border-bottom-style:dotted",
+					"border-left-color:#222222",
+					"border-style:solid",
+					"border-top-color:#111111",
+					"border-top-style:dashed",
+					"border-width:2px 2px 2px 2px"
+				]
+			}
+		},
+		"button one-side gradient ring": {
+			"reason": "New target shape (per side, per device, guard, list): no value of today's saved content reaches it.",
+			"sets": {
+				"|| .u .btn": [
+					"--sgs-focus-host-border:max(3px,0px,0px,0px)",
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"border-style:solid",
+					"border-width:3px 0 0 0",
+					"position:relative"
+				],
+				"|| .u .btn::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-3px 0 0 0",
+					"mask-composite:exclude",
+					"padding:3px 0 0 0",
+					"pointer-events:none",
+					"position:absolute"
+				]
+			}
+		},
+		"button guarded hover ring": {
+			"reason": "New target shape (per side, per device, guard, list): no value of today's saved content reaches it.",
+			"sets": {
+				"|| .u .btn": [
+					"--sgs-focus-host-border:2px",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px"
+				],
+				"|| .u .btn:not([disabled]).sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:not([disabled]):hover": [
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"position:relative"
+				],
+				"|| .u .btn:not([disabled]).sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .u .btn:not([disabled]):hover::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-2px",
+					"mask-composite:exclude",
+					"padding:2px",
+					"pointer-events:none",
+					"position:absolute"
+				],
+				"|| .u .btn:not([disabled]):focus-visible": [
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"position:relative"
+				],
+				"|| .u .btn:not([disabled]):focus-visible::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-2px",
+					"mask-composite:exclude",
+					"padding:2px",
+					"pointer-events:none",
+					"position:absolute"
+				]
+			}
+		},
+		"button selector list gradient": {
+			"reason": "New target shape (per side, per device, guard, list): no value of today's saved content reaches it.",
+			"sets": {
+				"|| .u .a": [
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"position:relative"
+				],
+				"|| .u .a,.u .b": [
+					"--sgs-focus-host-border:2px",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px"
+				],
+				"|| .u .a::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-2px",
+					"mask-composite:exclude",
+					"padding:2px",
+					"pointer-events:none",
+					"position:absolute"
+				],
+				"|| .u .b": [
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"position:relative"
+				],
+				"|| .u .b::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-2px",
+					"mask-composite:exclude",
+					"padding:2px",
+					"pointer-events:none",
+					"position:absolute"
+				]
+			}
+		},
+		"dots per device width style colour hover": {
+			"reason": "New target shape (per side, per device, guard, list): no value of today's saved content reaches it.",
+			"sets": {
+				"@@media(max-width:1023.98px) || .u .dot::before": [
+					"border-style:dashed",
+					"border-top-left-radius:2px",
+					"border-width:1px 1px 1px 1px"
+				],
+				"@@media(max-width:1023.98px) || .u .dot:not(.dot--active).sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .u .dot:not(.dot--active):hover::before": [
+					"border-color:#00ff00"
+				],
+				"@@media(max-width:767.98px) || .u .dot::before": [
+					"border-color:#445566"
+				],
+				"|| .u .dot::before": [
+					"border-color:#112233",
+					"border-style:dashed",
+					"border-top-left-radius:4px",
+					"border-width:2px 2px 2px 2px",
+					"box-sizing:border-box"
+				],
+				"|| .u .dot:not(.dot--active).sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .u .dot:not(.dot--active):hover::before": [
+					"border-color:#ff0000"
+				]
+			}
+		},
+		"dots none style": {
+			"reason": "New target shape (per side, per device, guard, list): no value of today's saved content reaches it.",
+			"sets": {
+				"|| .u .dot::before": [
+					"border-style:none",
+					"border-width:0"
+				]
+			}
+		},
+		"media saved flat": {
+			"reason": "the four widths print as one `border-width` shorthand instead of four longhands: the same widths, colour, style and hover colour",
+			"sets": {
+				"@@media(hover:hover) and (prefers-reduced-motion:no-preference) || .u": [
+					"transition:border-color 200ms"
+				],
+				"@@media(hover:hover) || .u:hover": [
+					"border-color:var(--wp--preset--color--secondary, currentColor)"
+				],
+				"|| .u": [
+					"border-color:#f00",
+					"border-style:dashed",
+					"border-width:2px 2px 2px 2px"
+				]
+			}
+		},
+		"media width only": {
+			"reason": "unset sides now print 0 (the assembler's rule, D-4): with `border-style:solid` and one width the old output left the other three sides at the browser's `medium` width, so a one-side border painted on all four. A fix, so it lands for every site",
+			"sets": {
+				"|| .u": [
+					"border-style:solid",
+					"border-width:3px 0 0 0"
+				]
+			}
+		},
+		"media none style": {
+			"reason": "a style of `none` prints `border-style:none;border-width:0` and no colour: nothing paints either way, the old output only listed widths and a colour that a `none` border never shows",
+			"sets": {
+				"|| .u": [
+					"border-style:none",
+					"border-width:0"
+				]
+			}
+		},
+		"media gradient": {
+			"reason": "the gradient border is the shared masked `::before` ring on the surface (`position:relative`, `margin`/`padding` of the width) instead of background layers across the border box; a slot with a gradient border now gets the `.sgs-media-box` helper so a bare picture can hold the ring (`sgs_media_needs_helper`, `helper-cases.json`)",
+			"sets": {
+				"|| .u": [
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px",
+					"position:relative"
+				],
+				"|| .u::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-2px",
+					"mask-composite:exclude",
+					"padding:2px",
+					"pointer-events:none",
+					"position:absolute"
+				]
+			}
+		},
+		"media gradient hover": {
+			"reason": "the hover gradient is the shared ring's hover paint (hover and focus rules, guarded for touch) instead of a `:hover` background-image swap; the helper box holds the ring",
+			"sets": {
+				"|| .u": [
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px",
+					"position:relative"
+				],
+				"|| .u.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u:hover": [
+					"border-color:transparent"
+				],
+				"|| .u.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .u:hover::before": [
+					"background:linear-gradient(0deg,#000,#fff)"
+				],
+				"|| .u::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-2px",
+					"mask-composite:exclude",
+					"padding:2px",
+					"pointer-events:none",
+					"position:absolute"
+				],
+				"|| .u:focus-visible,.u:has(:focus-visible)": [
+					"border-color:transparent"
+				],
+				"|| .u:focus-visible::before,.u:has(:focus-visible)::before": [
+					"background:linear-gradient(0deg,#000,#fff)"
+				]
+			}
+		},
+		"media per device width and colour": {
+			"reason": "new: width, style, colour and hover colour per device print in each device's own rule through the assembler (before, only the desktop value printed)",
+			"sets": {
+				"@@media(hover:hover) and (prefers-reduced-motion:no-preference) || .u": [
+					"transition:border-color 200ms"
+				],
+				"@@media(hover:hover) || .u:hover": [
+					"border-color:#aa0000"
+				],
+				"@@media(max-width:1023.98px) || .u": [
+					"border-style:dashed",
+					"border-width:1px 1px 1px 1px"
+				],
+				"@@media(max-width:1023.98px) || .u:not(.sgs-b-t).sgs-pressed,:where(:root:not(.sgs-touch-input)) .u:not(.sgs-b-t):hover": [
+					"border-color:#bb0000"
+				],
+				"@@media(max-width:1023.98px) || .u:not(.sgs-b-t):focus-visible": [
+					"border-color:#bb0000"
+				],
+				"@@media(max-width:767.98px) || .u": [
+					"border-color:#222222"
+				],
+				"|| .u": [
+					"border-color:#111111",
+					"border-style:solid",
+					"border-width:2px 2px 2px 2px"
+				]
+			}
+		},
+		"media per side style and colour": {
+			"reason": "new: a style and a colour per side print as longhands after the shorthand (before, only one style and one colour for every side)",
+			"sets": {
+				"|| .u": [
+					"border-bottom-style:dotted",
+					"border-left-color:#222222",
+					"border-style:solid",
+					"border-top-color:#111111",
+					"border-top-style:dashed",
+					"border-width:2px 2px 2px 2px"
+				]
+			}
+		},
+		"media one-side gradient ring": {
+			"reason": "new: a gradient ring on one side only covers that side (`padding`/`margin` of that width, 0 elsewhere)",
+			"sets": {
+				"|| .u": [
+					"background-clip:padding-box",
+					"border-color:transparent",
+					"border-style:solid",
+					"border-width:3px 0 0 0",
+					"position:relative"
+				],
+				"|| .u::before": [
+					"-webkit-mask-composite:xor",
+					"-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+					"background:linear-gradient(90deg,#f00,#00f)",
+					"border-radius:inherit",
+					"content:\"\"",
+					"inset:0",
+					"margin:-3px 0 0 0",
+					"mask-composite:exclude",
+					"padding:3px 0 0 0",
+					"pointer-events:none",
+					"position:absolute"
+				]
+			}
+		},
+		"media zero width": {
+			"reason": "new: widths that are all zero print nothing, as before (no style, colour or ring without a width above zero)",
+			"sets": []
+		}
+	}
+}

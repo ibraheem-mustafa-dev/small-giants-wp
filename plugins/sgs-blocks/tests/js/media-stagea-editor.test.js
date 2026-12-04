@@ -51,6 +51,7 @@ jest.mock( '@wordpress/components', () => {
 jest.mock( '../../src/components/SgsFreeTextField.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/SgsLengthControl.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/SgsBoxControl.js', () => ( { __esModule: true, default: () => null } ) );
+jest.mock( '../../src/components/SgsBorderControl.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/GradientCapableColourControl.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/LinkPopoverControl.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/ShadowControl.js', () => ( { __esModule: true, default: () => null } ) );

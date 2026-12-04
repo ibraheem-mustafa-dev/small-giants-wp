@@ -112,6 +112,12 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
         ],
+        " || .sgs-modal-UID .sgs-modal__dialog.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-modal-UID .sgs-modal__dialog:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-modal-UID .sgs-modal__dialog:focus-visible,.sgs-modal-UID .sgs-modal__dialog:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         " || .sgs-modal-UID.sgs-modal__dialog:not([open])": [
             "transform:scale(0.5)"
         ],
@@ -128,6 +134,12 @@
             "border-width:2px 2px 2px 2px",
             "position:relative"
         ],
+        " || .sgs-modal-UID .sgs-modal__dialog.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-modal-UID .sgs-modal__dialog:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-modal-UID .sgs-modal__dialog.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-modal-UID .sgs-modal__dialog:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-modal-UID .sgs-modal__dialog::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -140,6 +152,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-modal-UID .sgs-modal__dialog:focus-visible,.sgs-modal-UID .sgs-modal__dialog:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-modal-UID .sgs-modal__dialog:focus-visible::before,.sgs-modal-UID .sgs-modal__dialog:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || .sgs-modal-UID.sgs-modal__dialog:not([open])": [
             "transform:scale(0.5)"

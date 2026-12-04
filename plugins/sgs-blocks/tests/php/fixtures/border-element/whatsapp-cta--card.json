@@ -67,6 +67,12 @@
         ],
         " || .sgs-wac-UID.wp-block-sgs-whatsapp-cta .sgs-whatsapp-cta__icon-badge": [
             "background-color:#25D366"
+        ],
+        " || .sgs-wac-UID.wp-block-sgs-whatsapp-cta.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-wac-UID.wp-block-sgs-whatsapp-cta:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-wac-UID.wp-block-sgs-whatsapp-cta:focus-visible,.sgs-wac-UID.wp-block-sgs-whatsapp-cta:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
         ]
     }
 }

@@ -7,11 +7,11 @@
             "grid-template-columns:repeat(4,1fr)",
             "justify-items:stretch"
         ],
-        "@media (max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
             "grid-template-columns:repeat(2,1fr)"
         ],
-        "@media (max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:16px",
             "grid-template-columns:repeat(1,1fr)"
         ]
@@ -27,11 +27,11 @@
             "grid-template-columns:repeat(4,1fr)",
             "justify-items:stretch"
         ],
-        "@media (max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
             "grid-template-columns:repeat(2,1fr)"
         ],
-        "@media (max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:16px",
             "grid-template-columns:repeat(1,1fr)"
         ]
@@ -47,11 +47,11 @@
             "grid-template-columns:repeat(4,1fr)",
             "justify-items:stretch"
         ],
-        "@media (max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
             "grid-template-columns:repeat(2,1fr)"
         ],
-        "@media (max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:16px",
             "grid-template-columns:repeat(1,1fr)"
         ]
@@ -66,11 +66,11 @@
             "grid-template-columns:repeat(4,1fr)",
             "justify-items:stretch"
         ],
-        "@media (max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
             "grid-template-columns:repeat(2,1fr)"
         ],
-        "@media (max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:16px",
             "grid-template-columns:repeat(1,1fr)"
         ]
@@ -85,11 +85,11 @@
             "grid-template-columns:repeat(4,1fr)",
             "justify-items:stretch"
         ],
-        "@media (max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
             "grid-template-columns:repeat(2,1fr)"
         ],
-        "@media (max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:16px",
             "grid-template-columns:repeat(1,1fr)"
         ]
@@ -103,11 +103,11 @@
             "grid-template-columns:repeat(4,1fr)",
             "justify-items:stretch"
         ],
-        "@media (max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
             "grid-template-columns:repeat(2,1fr)"
         ],
-        "@media (max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:16px",
             "grid-template-columns:repeat(1,1fr)"
         ]
@@ -138,11 +138,11 @@
             "pointer-events:none",
             "position:absolute"
         ],
-        "@media (max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
             "grid-template-columns:repeat(2,1fr)"
         ],
-        "@media (max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:16px",
             "grid-template-columns:repeat(1,1fr)"
         ]
@@ -157,6 +157,12 @@
             "gap:24px",
             "grid-template-columns:repeat(4,1fr)",
             "justify-items:stretch"
+        ],
+        " || .sgs-fg-1.sgs-feature-grid.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-fg-1.sgs-feature-grid:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-fg-1.sgs-feature-grid:focus-visible,.sgs-fg-1.sgs-feature-grid:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
         ],
         "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
@@ -180,6 +186,12 @@
             "justify-items:stretch",
             "position:relative"
         ],
+        " || .sgs-fg-1.sgs-feature-grid.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-fg-1.sgs-feature-grid:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-fg-1.sgs-feature-grid.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-fg-1.sgs-feature-grid:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-fg-1.sgs-feature-grid::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -192,6 +204,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-fg-1.sgs-feature-grid:focus-visible,.sgs-fg-1.sgs-feature-grid:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-fg-1.sgs-feature-grid:focus-visible::before,.sgs-fg-1.sgs-feature-grid:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
@@ -211,11 +229,11 @@
             "grid-template-columns:repeat(4,1fr)",
             "justify-items:stretch"
         ],
-        "@media (max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:24px",
             "grid-template-columns:repeat(2,1fr)"
         ],
-        "@media (max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
             "gap:16px",
             "grid-template-columns:repeat(1,1fr)"
         ]
@@ -232,20 +250,16 @@
             "grid-template-columns:repeat(4,1fr)",
             "justify-items:stretch"
         ],
-        "@media (max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
+            "border-top-left-radius:6px",
             "gap:24px",
             "grid-template-columns:repeat(2,1fr)"
         ],
-        "@media (max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
-            "gap:16px",
-            "grid-template-columns:repeat(1,1fr)"
-        ],
-        "@media(max-width:1023.98px) || .sgs-fg-1.sgs-feature-grid": [
-            "border-top-left-radius:6px"
-        ],
         "@media(max-width:767.98px) || .sgs-fg-1.sgs-feature-grid": [
             "border-top-left-radius:2px",
-            "border-top-right-radius:3px"
+            "border-top-right-radius:3px",
+            "gap:16px",
+            "grid-template-columns:repeat(1,1fr)"
         ]
     }
 }

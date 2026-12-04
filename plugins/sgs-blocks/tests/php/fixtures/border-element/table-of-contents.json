@@ -107,6 +107,12 @@
         ],
         " || .sgs-toc-UID.wp-block-sgs-table-of-contents .sgs-toc__link.sgs-toc__link--active": [
             "color:var(--wp--preset--color--primary-dark,currentColor)"
+        ],
+        " || .sgs-toc-UID.wp-block-sgs-table-of-contents.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-toc-UID.wp-block-sgs-table-of-contents:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-toc-UID.wp-block-sgs-table-of-contents:focus-visible,.sgs-toc-UID.wp-block-sgs-table-of-contents:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
         ]
     },
     "i_hover_gradient": {
@@ -123,6 +129,12 @@
         " || .sgs-toc-UID.wp-block-sgs-table-of-contents .sgs-toc__link.sgs-toc__link--active": [
             "color:var(--wp--preset--color--primary-dark,currentColor)"
         ],
+        " || .sgs-toc-UID.wp-block-sgs-table-of-contents.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-toc-UID.wp-block-sgs-table-of-contents:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-toc-UID.wp-block-sgs-table-of-contents.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-toc-UID.wp-block-sgs-table-of-contents:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-toc-UID.wp-block-sgs-table-of-contents::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -135,6 +147,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-toc-UID.wp-block-sgs-table-of-contents:focus-visible,.sgs-toc-UID.wp-block-sgs-table-of-contents:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-toc-UID.wp-block-sgs-table-of-contents:focus-visible::before,.sgs-toc-UID.wp-block-sgs-table-of-contents:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ]
     },
     "j_radius_uniform": {
