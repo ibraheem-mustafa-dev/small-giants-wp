@@ -1,7 +1,8 @@
 /**
  * Nav drawer close-button box controls, in the "Top row" panel: the box's
  * border (closeBorderWidth / closeBorderStyle / closeBorderColour through the
- * shared SgsBorderControl) and the glyph size per device (closeIconSize). The
+ * shared SgsBorderControl), the glyph size per device (closeIconSize) and the
+ * thickness of its lines (closeIconStrokeWidth, one length). The
  * rest of the close family (style, placement, size, radius, label, icon,
  * colour) stays where it was in edit.js; the button's background is a row in
  * the drawer's Styles-tab colour panel (`chrome-colour-rows.js`). Render side:
@@ -16,6 +17,7 @@ import {
 	SgsBorderControl,
 	ResponsiveBoxControl,
 	ResponsiveLengthControl,
+	SgsLengthControl,
 } from '../../components';
 
 /**
@@ -30,6 +32,7 @@ export default function CloseBoxControls( { attributes, setAttributes } ) {
 		closeBorderStyle,
 		closeBorderColour,
 		closeIconSize,
+		closeIconStrokeWidth,
 		closePadding,
 		closeHoverOpacity,
 	} = attributes;
@@ -57,6 +60,19 @@ export default function CloseBoxControls( { attributes, setAttributes } ) {
 				label={ __( 'Close icon size', 'sgs-blocks' ) }
 				value={ closeIconSize }
 				onChange={ ( obj ) => setAttributes( { closeIconSize: obj } ) }
+			/>
+			<SgsLengthControl
+				label={ __( 'Close icon line thickness', 'sgs-blocks' ) }
+				help={ __(
+					'How thick the icon lines are. Leave empty for the default (2).',
+					'sgs-blocks'
+				) }
+				scale="spacing"
+				max={ 8 }
+				value={ closeIconStrokeWidth || '' }
+				onChange={ ( val ) =>
+					setAttributes( { closeIconStrokeWidth: val ?? '' } )
+				}
 			/>
 			<ResponsiveBoxControl
 				label={ __( 'Close button padding', 'sgs-blocks' ) }

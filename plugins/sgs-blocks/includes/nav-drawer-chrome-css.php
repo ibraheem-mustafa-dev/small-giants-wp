@@ -201,6 +201,12 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_css' ) ) {
 			)
 		);
 
+		// The × glyph's line thickness (closeIconStrokeWidth), one length for every device.
+		$stroke = sgs_css_length_value( (string) ( $attributes['closeIconStrokeWidth'] ?? '' ) );
+		if ( '' !== $stroke ) {
+			$css .= $root_sel . ' .sgs-nav-drawer__close svg{stroke-width:' . $stroke . ';}';
+		}
+
 		if ( $has_logo ) {
 			$logo_sel = $row_sel . ' .sgs-nav-drawer__chrome-logo';
 			$css     .= sgs_emit_responsive_css(
