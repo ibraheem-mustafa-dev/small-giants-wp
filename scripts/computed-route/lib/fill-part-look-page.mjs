@@ -38,6 +38,8 @@
 // precedesAnchor (the match comes before an anchor's element in the same row or the same parent: the column labels above a
 // loop of lines), allChildren (a matcher every direct child satisfies), rule (a line the draft draws: an hr, an empty strip
 // under 4px tall, or an element with a top or bottom border but not a border on every side, so a boxed card is not a rule),
+// vrule (a vertical line: an empty strip at most 3px wide and over 16px tall, an element with a left or right border but not a border
+// on every side, or an element whose ::before or ::after draws one as an absolutely placed line),
 // linksTo (a link whose file is the page named for that role, or any of several roles, in `pages`; or an element whose own click handler
 // in the draft's template takes the visitor to that role's page, `spec.routeHandlers` mapping a role to { dc, handler }), control (a button, link, input, select or
 // textarea), scope ('page' outside the header, footer and any fixed panel, 'overlay' inside a fixed panel or dialog, 'any'),
@@ -119,6 +121,28 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 			return true;
 		}
 		return ( drawn( el, 'Top' ) || drawn( el, 'Bottom' ) ) && ! ( drawn( el, 'Top' ) && drawn( el, 'Right' ) && drawn( el, 'Bottom' ) && drawn( el, 'Left' ) );
+	};
+	// A vertical line the draft draws (the line joining a form's numbered steps): an empty strip at most 3px wide and over 16px tall, an
+	// element with a left or right border but not a border on every side, or one whose ::before or ::after draws either of those as an
+	// absolutely placed line.
+	const isVRule = ( el ) => {
+		const r = box( el );
+		if ( ! textOf( el ) && ! el.children.length && r.width <= 3 && r.height > 16 ) {
+			return true;
+		}
+		if ( ( drawn( el, 'Left' ) || drawn( el, 'Right' ) ) && ! ( drawn( el, 'Top' ) && drawn( el, 'Right' ) && drawn( el, 'Bottom' ) && drawn( el, 'Left' ) ) && r.height > 16 ) {
+			return true;
+		}
+		return [ '::before', '::after' ].some( ( which ) => {
+			const p = getComputedStyle( el, which );
+			if ( 'none' === p.content || 'normal' === p.content || 'absolute' !== p.position ) {
+				return false;
+			}
+			const side = ( n ) => parseFloat( p[ `border${ n }Width` ] ) > 0 && ! [ 'none', 'hidden' ].includes( p[ `border${ n }Style` ] );
+			const strip = parseFloat( p.width ) <= 3 && parseFloat( p.height ) > 16;
+			const edge = ( side( 'Left' ) || side( 'Right' ) ) && ! ( side( 'Top' ) && side( 'Bottom' ) ) && parseFloat( p.height ) > 16;
+			return strip || edge;
+		} );
 	};
 	// A pill: a fill of its own (a background colour that is not transparent) with corners rounded to at least 40% of its height.
 	const isPill = ( el ) => {
@@ -365,6 +389,9 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 			return false;
 		}
 		if ( undefined !== m.rule && isRule( el ) !== m.rule ) {
+			return false;
+		}
+		if ( undefined !== m.vrule && isVRule( el ) !== m.vrule ) {
 			return false;
 		}
 		if ( m.inAnchor && ! anchorEls( m.inAnchor ).some( ( a ) => a.contains( el ) ) ) {

@@ -1,0 +1,134 @@
+// The Checkout look's three marks, read from a draft (Spec 27 FR-30-18c): the line joining numbered steps is hidden where the draft numbers
+// its steps and draws no vertical line (data/part-look-modes.json rule, locator `step-connector`, matcher key `vrule`); the radio circle's
+// size and border come from the draft's own mark through the look pairing (the `option_radio` table row names the `option-mark` part); the
+// step title's fill and padding come from the draft's legend or heading through the same pairing. Planted pages in a headless browser, no site.
+// Run: SGS_NO_SITE=1 node --test tests/part-look-checkout-marks.test.mjs (from scripts/computed-route)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test, { after, before } from 'node:test';
+import { buildLook, findPartsInPage, READ_PROPS, WIDTHS } from '../lib/fill-part-look.mjs';
+import { evaluateModes } from '../lib/part-look-modes.mjs';
+import { loadChromium } from '../lib/fill-read.mjs';
+
+const MODES = JSON.parse( fs.readFileSync( new URL( '../data/part-look-modes.json', import.meta.url ), 'utf8' ) );
+const G = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.wc;
+const TABLE = JSON.parse( fs.readFileSync( new URL( '../../../plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json', import.meta.url ), 'utf8' ) );
+const BLOCK = 'woocommerce/checkout';
+const rule = ( setting ) => MODES.blocks[ BLOCK ].rules.filter( ( r ) => r.setting === setting );
+
+let browser;
+let page;
+before( async () => {
+	const { chromium } = await loadChromium();
+	browser = await chromium.launch( { headless: true } );
+	page = await ( await browser.newContext( { viewport: { width: 1440, height: 900 } } ) ).newPage();
+} );
+after( async () => {
+	await browser?.close();
+} );
+
+async function read( html ) {
+	await page.setContent( html );
+	return page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: Object.keys( G.parts ), props: READ_PROPS, pages: { checkout: 'Checkout.html' } } );
+}
+const everywhere = ( found ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, found ] ) );
+const reads = ( r, parts ) => Object.fromEntries( parts.map( ( p ) => [ p, everywhere( r[ p ] || [] ) ] ) );
+const connector = ( found ) => evaluateModes( { block: BLOCK, rules: rule( 'sgsStepConnector' ), rows: [ { attr_name: 'sgsStepConnector' } ], reads: reads( found, [ 'step', 'step-number', 'step-connector' ] ) } );
+
+// Eye Care's shape: sections led by a heading that holds a number span, no step box and no line.
+const SECTION = ( inner = '' ) => `<section style="position:relative"><h2 style="display:flex;gap:12px"><span style="font-size:22px">1</span>Contact</h2><input type="email" autocomplete="email">${ inner }</section>`;
+const PAGE = ( ...sections ) => `<!doctype html><body style="margin:0;font:16px sans-serif"><main style="width:900px"><h1>Checkout</h1>${ sections.join( '' ) }<section><h2><span>2</span>Delivery</h2><button type="button">Collect</button></section></main></body>`;
+const STRIP = '<div style="position:absolute;left:-24px;top:0;bottom:0;width:1px;background:#ccc"></div>';
+const LEFT_BORDER = '<div style="border-left:1px solid #ccc;padding-left:12px;min-height:60px">Details</div>';
+const PSEUDO = '<style>.line{position:relative}.line::before{content:"";position:absolute;left:-24px;top:0;bottom:0;border-left:1px solid #ccc}</style>';
+
+test( 'MUST FAIL: a draft that numbers its steps and draws no vertical line has the connector hidden, with the evidence', async () => {
+	const r = await read( PAGE( SECTION() ) );
+	assert.ok( r[ 'step-number' ].length >= 1, 'the numbers are found' );
+	assert.deepEqual( r[ 'step-connector' ], [] );
+	const out = connector( r );
+	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsStepConnector', 'hidden' ] ] );
+	assert.match( out.writes[ 0 ].evidence, /draws no step-connector at any width/ );
+} );
+
+test( 'negative control: a thin strip, a left border on its own, or a pseudo-element line inside a step is a connector and nothing is written', async () => {
+	for ( const [ name, html ] of [
+		[ 'strip', PAGE( SECTION( STRIP ) ) ],
+		[ 'left border', PAGE( SECTION( LEFT_BORDER ) ) ],
+		[ 'pseudo-element', PAGE( PSEUDO + SECTION( '<div class="line">Details</div>' ) ) ],
+	] ) {
+		const r = await read( html );
+		assert.ok( r[ 'step-connector' ].length >= 1, `${ name }: the line is found` );
+		const out = connector( r );
+		assert.equal( out.writes.length, 0, name );
+		assert.equal( out.settings.sgsStepConnector.code, 'drawn', name );
+	}
+} );
+
+test( 'negative control: a boxed card (a border on every side) is no vertical line, and a draft with no step numbers writes nothing', async () => {
+	const boxed = await read( PAGE( SECTION( '<div style="border:1px solid #ccc;min-height:60px">Card</div>' ) ) );
+	assert.deepEqual( boxed[ 'step-connector' ], [] );
+	assert.equal( connector( boxed ).writes.length, 1 );
+	const plain = await read( '<!doctype html><body><form><fieldset><legend>1 · Your details</legend><input type="email" autocomplete="email"></fieldset></form></body>' );
+	assert.deepEqual( plain[ 'step-number' ], [] );
+	const out = connector( plain );
+	assert.equal( out.writes.length, 0 );
+	assert.equal( out.settings.sgsStepConnector.code, 'notDrawn' );
+} );
+
+test( 'a setting the database does not hold, and the Cart block, never write the connector', () => {
+	const gap = evaluateModes( { block: BLOCK, rules: rule( 'sgsStepConnector' ), rows: [], reads: {} } );
+	assert.equal( gap.writes.length, 0 );
+	assert.match( gap.gaps[ 0 ].what, /holds no such setting/ );
+	assert.equal( MODES.blocks[ 'woocommerce/cart' ].rules.filter( ( r ) => 'sgsStepConnector' === r.setting ).length, 0 );
+	assert.ok( G.parts[ 'step-connector' ] && G.parts[ 'step-number' ] && G.parts.step );
+} );
+
+// Mama's shape: labelled fieldsets, delivery buttons that each draw a 22px bordered dot, and legends drawn as chips with padding and a fill.
+const MAMAS = `<!doctype html><body style="margin:0;font:16px sans-serif"><form style="width:700px">
+<fieldset style="border:2px solid #3A2A22"><legend style="font-size:22px;padding:0 8px;background:#FCEBBE">1 · Your details</legend><input type="email" autocomplete="email"></fieldset>
+<fieldset style="border:2px solid #3A2A22"><legend style="font-size:22px;padding:0 8px;background:#FCEBBE">2 · Delivery</legend>
+<button type="button" style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;width:400px"><span style="width:22px;height:22px;border-radius:99px;border:2px solid #3A2A22;box-sizing:border-box"></span><span>Tracked 48</span><b>£3.95</b></button>
+<button type="button" style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;width:400px"><span style="width:22px;height:22px;border-radius:99px;border:2px solid #3A2A22;box-sizing:border-box"></span><span>Collect</span><b>£0.00</b></button>
+</fieldset></form></body>`;
+const row = ( attr_name, attr_type, css_property, css_element, is_responsive = 1 ) => ( { attr_name, attr_type, css_property, css_element, css_state: null, css_tier: null, is_responsive, tier_shape: is_responsive ? 'tier_object' : null, enum_values: null, default_value: null } );
+const look = ( r, rows ) => buildLook( { block: BLOCK, rows, names: rows.map( ( x ) => x.attr_name ), locators: { anchors: G.anchors, parts: G.parts }, reads: Object.fromEntries( Object.keys( G.parts ).map( ( p ) => [ p, everywhere( r[ p ] || [] ) ] ) ) } );
+const valueOf = ( out, attr ) => out.writes.find( ( w ) => w.attr === attr )?.value;
+
+test( 'MUST FAIL: the radio circle takes the draft mark\'s size and border through the option-mark part the table row names', async () => {
+	assert.equal( TABLE.rows.option_radio.element, 'option-mark', 'the table row paints the part the draft locator finds' );
+	const r = await read( MAMAS );
+	assert.equal( r[ 'option-mark' ].length, 2 );
+	const out = look( r, [
+		row( 'sgsRadioIndicatorWidth', 'object', 'width', 'option-mark' ),
+		row( 'sgsRadioIndicatorHeight', 'object', 'height', 'option-mark' ),
+		row( 'sgsRadioIndicatorBorder', 'object', 'border', 'option-mark' ),
+	] );
+	assert.deepEqual( valueOf( out, 'sgsRadioIndicatorWidth' ), { desktop: '22px' } );
+	assert.deepEqual( valueOf( out, 'sgsRadioIndicatorHeight' ), { desktop: '22px' } );
+	const border = valueOf( out, 'sgsRadioIndicatorBorder' );
+	assert.equal( border.desktop.width, '2px' );
+	assert.equal( border.desktop.style, 'solid' );
+	assert.match( String( border.desktop.colour ), /3a2a22/i );
+} );
+
+test( 'the chosen fill is a state setting the route does not read, so it is reported and never written', () => {
+	const out = buildLook( { block: BLOCK, rows: [ { ...row( 'sgsRadioIndicatorCheckedFill', 'string', 'background-color', 'option-mark', 0 ), css_state: 'checked' } ], names: [ 'sgsRadioIndicatorCheckedFill' ], locators: { anchors: {}, parts: {} }, reads: {} } );
+	assert.equal( out.writes.length, 0 );
+	assert.equal( out.settings.sgsRadioIndicatorCheckedFill.code, 'state' );
+} );
+
+test( 'MUST FAIL: the step title takes the draft legend\'s fill and padding through the step-title part the table row already names', async () => {
+	assert.ok( TABLE.rows.step_title.columns.includes( 'fill' ) && TABLE.rows.step_title.columns.includes( 'padding' ) );
+	const r = await read( MAMAS );
+	assert.equal( r[ 'step-title' ].length, 2 );
+	const out = look( r, [ row( 'sgsStepTitleBackground', 'string', 'background-color', 'step-title', 0 ), row( 'sgsStepTitlePadding', 'object', 'padding', 'step-title' ) ] );
+	assert.match( String( valueOf( out, 'sgsStepTitleBackground' ) ), /fcebbe/i );
+	assert.deepEqual( valueOf( out, 'sgsStepTitlePadding' ), { desktop: { top: '0px', right: '8px', bottom: '0px', left: '8px' } } );
+} );
+
+test( 'negative control: a legend with no fill writes no step title fill', async () => {
+	const r = await read( MAMAS.replaceAll( 'background:#FCEBBE', '' ) );
+	const out = look( r, [ row( 'sgsStepTitleBackground', 'string', 'background-color', 'step-title', 0 ) ] );
+	assert.equal( valueOf( out, 'sgsStepTitleBackground' ), undefined );
+} );
