@@ -1,0 +1,39 @@
+---
+doc_type: plan
+status: active
+created: 2026-12-04
+---
+
+# Shop settings move from the Customizer onto the shop template's blocks
+
+**Goal and why:** Bean, 4 December (option A). WordPress hides the Customizer for block themes and expects a site to be set up in the Site Editor; the SGS theme still registers its shop settings in the Customizer (11 files under `theme/sgs-theme/inc/` hooking `customize_register`: filter looks, chosen filters, control looks, layout and grid, the drawer breakpoint, the drawer close button and more). The framework rule is that every customisable property has a block-editor inspector control with the standard controls. So every shop setting moves onto the block in the shop template that draws it (`woocommerce/product-collection` and its product template for the grid, `woocommerce/product-filters` for the drawer and filter looks, others as the survey finds), edited in the Site Editor with the standard per-device controls (responsive objects, the shared unit, colour, border, typography and spacing controls).
+
+**Rules:** each site's saved values are copied across once, so no site changes how it looks; the live shop gets a database backup first (`bash scripts/local-wp/backup-remote-db.sh mamas-test <label>`) and its basket, checkout and account are checked before and after, at its next deploy only (its deploys stay paused until Bean says). No legacy fallback is left in the renderer (FP-14): the copy runs, then the theme mod readers and Customizer registrations are deleted in the same release. Nothing is deployed by this plan. Same working rules as `plans/2026-12-04-border-settings-responsive.md` ("How it runs").
+
+**Done when:** the theme registers no shop setting in the Customizer; each setting is a block setting with an inspector control in the Site Editor; the copy command moves a site's saved values and reports what it moved; the clone writes the settings onto the template's blocks; a mirror of each shop site renders its shop pages unchanged after the copy (render-check on `local-mamas` and `local-eye-care`).
+
+## Wave 1
+
+### Task 1: The shop-setting detector and the owner of each setting
+
+Build `scripts/shop-settings/survey.py` (`.claude/skills/migration-method/SKILL.md` step 2): every Customizer setting the theme registers (id, type, default, sanitiser), every reader of it (PHP, JS via localised data, CSS custom properties it prints), the element it paints and the block in `theme/sgs-theme/templates/*product*.html` and template parts that draws that element (the proposed owner), every clone writer and reader (`scripts/computed-route/data/shop-options.json`, `lib/site-build-shop-options*`), and the saved values on each local mirror (`local-mamas`, `local-eye-care`, `local-indus`, `local-sandybrown`: `wp theme mod list`). `--check` fails while any shop setting is registered in the Customizer; `--self-test` proves it. Report the table of setting, owner block, proposed attribute name and control, and every setting with no clear owner block (those come back to the controller before Task 2).
+
+## Wave 2
+
+### Task 2: The settings on the blocks
+
+An SGS block extension (follow the commerce-look extension's pattern: `src/blocks/extensions/`, `includes/woocommerce/commerce-look/`, its roster entry and generated attribute files) gives each owner block its settings with the standard controls and per-device responsive objects, printed through the shared collector as scoped CSS (no inline style), unset printing nothing. The theme's CSS that read a theme mod reads the block's printed custom property instead. Tests first (PHP and the shop browser tests in `theme/sgs-theme/tests/`), unset output byte-identical to today's default output.
+
+### Task 3: The one-time copy and the removal
+
+A `wp sgs shop-settings-migrate [--dry-run]` command (`.claude/wp-sgs-cli.md`): for each shop template a site renders (the saved `wp_template` post if the site customised it, else a new saved copy of the theme's file, as the Site Editor does on first save), write each saved theme mod into its owner block's attributes, then delete the theme mod; it prints what it moved and refuses a value it cannot place. In the same task, delete the Customizer registrations and theme mod readers. Prove it on scratch copies of `local-mamas` and `local-eye-care` (`scripts/local-wp/scratch-mirror.sh`): render-check before and after shows no difference on the shop pages.
+
+### Task 4: The clone writes the block settings
+
+The shop options step (`data/shop-options.json`, `lib/site-build-shop-options*`) writes each value onto the owner block in the template instead of a theme mod, keeping every reader built so far (the grid columns, minimum and gap per device, the drawer breakpoint snapped to a tier). Route tests and mutations; README and Spec 48 rows.
+
+## Wave 3
+
+### Task 5: Docs and the deploy note
+
+Spec 27 (shop and filter requirements), Spec 48 (shop options), `.claude/wp-sgs-cli.md`, `theme/sgs-theme/CLAUDE.md`, LEDGER: each site's next deploy runs the copy command after its backup, with render-scope and the shop checks.
