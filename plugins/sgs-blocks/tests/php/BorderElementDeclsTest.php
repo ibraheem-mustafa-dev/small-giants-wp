@@ -179,18 +179,20 @@ final class BorderElementDeclsTest extends TestCase {
 	}
 
 	/**
-	 * Ring width option when top unset.
+	 * The ring width option applies only when no side has a width; a width on one side rings that side only.
 	 */
-	public function test_ring_width_option_when_top_unset(): void {
+	public function test_ring_width_option_when_no_width(): void {
 		$grad = 'linear-gradient(90deg,#f00,#00f)';
-		$out  = $this->decls(
+		$none = $this->decls( array( 'borderColourGradient' => $grad ), array( 'ring_width' => '2px' ) );
+		$this->assertSame( array( sgs_border_gradient_css( self::SEL, $grad, null, '2px' ) ), $none['rules'] );
+		$out = $this->decls(
 			array(
 				'borderWidth'          => array( 'bottom' => '5px' ),
 				'borderColourGradient' => $grad,
 			),
 			array( 'ring_width' => '2px' )
 		);
-		$this->assertSame( array( sgs_border_gradient_css( self::SEL, $grad, null, '2px' ) ), $out['rules'] );
+		$this->assertStringContainsString( 'margin:0 0 -5px 0;', $out['rules'][0] );
 	}
 
 	/**
