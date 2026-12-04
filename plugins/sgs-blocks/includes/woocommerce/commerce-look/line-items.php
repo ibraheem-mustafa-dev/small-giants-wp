@@ -74,11 +74,11 @@ function sgs_commerce_look_line_items_css( array $attrs, string $block, string $
 		$css .= sgs_emit_responsive_css( $description, array( array( 'value' => $attrs['sgsItemTextGap'] ?? null, 'css' => 'gap', 'unit_default' => 'px' ) ) );
 	}
 
-	// Quantity stepper: corners (the buttons inherit the radius, so the stepper clips them) and width; its fill and edge print with the cards (cards.php).
+	// Quantity stepper: width, and clipping its buttons to the corners (the corners print with the card's border, cards.php,
+	// with its fill and edge).
 	$stepper = sgs_commerce_look_selector( 'item_stepper', $block, $root );
-	$radius  = sgs_css_single_length_value( (string) ( $attrs['sgsItemStepperRadius'] ?? '' ) );
-	if ( '' !== $stepper && '' !== $radius ) {
-		$css .= $stepper . '{border-radius:' . $radius . ';overflow:hidden;}';
+	if ( '' !== $stepper && ! in_array( $attrs['sgsItemStepperRadius'] ?? '', array( '', array(), null ), true ) ) {
+		$css .= $stepper . '{overflow:hidden;}';
 	}
 	if ( '' !== $stepper ) {
 		$css .= sgs_emit_responsive_css( $stepper, array( array( 'value' => $attrs['sgsItemStepperWidth'] ?? null, 'css' => 'width', 'unit_default' => 'px' ) ) );

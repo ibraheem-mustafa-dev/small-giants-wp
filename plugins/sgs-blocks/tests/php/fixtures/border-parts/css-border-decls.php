@@ -53,14 +53,19 @@ function sgs_test_css_rules( string $css, string $media = '' ): array {
  * The border declarations of some CSS.
  *
  * @param string   $css  CSS text.
- * @param string[] $keep Add 'hover' to keep the declarations of hover and focus rules (dropped by default).
+ * @param string[] $keep Add 'hover' to keep the declarations of hover and focus rules (dropped by default); 'only-hover'
+ *                       keeps only those.
  * @return string[] Sorted, unique `[media ]property:value`.
  */
 function sgs_test_border_decls( string $css, array $keep = array() ): array {
 	$corners = array( 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius' );
 	$set     = array();
 	foreach ( sgs_test_css_rules( $css ) as list( $media, $selector, $body ) ) {
-		if ( ! in_array( 'hover', $keep, true ) && ( false !== strpos( $selector, ':hover' ) || false !== strpos( $selector, ':focus' ) ) ) {
+		$is_state = false !== strpos( $selector, ':hover' ) || false !== strpos( $selector, ':focus' );
+		if ( $is_state && ! in_array( 'hover', $keep, true ) && ! in_array( 'only-hover', $keep, true ) ) {
+			continue;
+		}
+		if ( ! $is_state && in_array( 'only-hover', $keep, true ) ) {
 			continue;
 		}
 		$prefix = '' === $media ? '' : $media . ' ';

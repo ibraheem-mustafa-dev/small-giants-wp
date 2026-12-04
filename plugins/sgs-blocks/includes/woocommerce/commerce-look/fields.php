@@ -2,10 +2,10 @@
 /**
  * Cart and Checkout look: the form fields.
  *
- * The fill, border, corner radius and shadow come from the form's own helper
- * (`includes/forms/field-own-style.php::field_own_style_css`) with WooCommerce's controls as the field selector, so
- * the same code paints a form field and a checkout field. This file adds what that helper does not own: padding,
- * minimum height, text colour and typography, and the label above the field.
+ * The fill and shadow come from the form's own helper (`includes/forms/field-own-style.php::field_own_style_css`) with
+ * WooCommerce's controls as the field selector, so the same code paints a form field and a checkout field; the border
+ * (width, style, colour, hover colour, corner radius) is painted here by the shared assembler. This file adds what that
+ * helper does not own: padding, minimum height, text colour and typography, and the label above the field.
  *
  * @package SGS\Blocks
  */
@@ -56,14 +56,11 @@ function sgs_commerce_look_fields_css( array $attrs, string $block, string $root
 		return '';
 	}
 
-	// The form's `field*` names are the roster's `sgsField*` names without the `sgs` prefix.
+	// Fill and shadow come from the form's own helper, under the form's `field*` names (the roster's `sgsField*` without the
+	// `sgs`). The border is painted below by the assembler under the roster's own names.
 	$own = array_filter(
 		array(
 			'fieldBackground'   => $attrs['sgsFieldBackground'] ?? null,
-			'fieldBorderWidth'  => $attrs['sgsFieldBorderWidth'] ?? null,
-			'fieldBorderStyle'  => $attrs['sgsFieldBorderStyle'] ?? null,
-			'fieldBorderColour' => $attrs['sgsFieldBorderColour'] ?? null,
-			'fieldBorderRadius' => $attrs['sgsFieldBorderRadius'] ?? null,
 			'fieldShadow'       => $attrs['sgsFieldShadow'] ?? null,
 			'fieldShadowColour' => $attrs['sgsFieldShadowColour'] ?? null,
 		),
@@ -98,13 +95,43 @@ function sgs_commerce_look_fields_css( array $attrs, string $block, string $root
 	$css .= (string) sgs_typography_css_rule( $attrs, 'sgsField', $controls );
 	$css .= sgs_commerce_look_active_padding_css( $attrs, $block, $root );
 
-	// The resting edge colour: the form's helper keeps it as a custom property for the form's own stylesheet, which
-	// WooCommerce's inputs do not read, so it is painted here and kept in the same property for the focus state
-	// (theme woocommerce.css holds the border at it).
-	$edge = sgs_colour_value( (string) ( $attrs['sgsFieldBorderColour'] ?? '' ) );
-	if ( '' !== $edge ) {
-		$css .= $controls . '{--sgs-field-edge-colour:' . $edge . ';border-color:' . $edge . ';}';
+	// The border: width, style, resting and hover colour and corners, per device, from the shared assembler. The resting colour
+	// is also kept in `--sgs-field-edge-colour` for the focus state (theme woocommerce.css holds the border at it).
+	$border = sgs_border_element_decls(
+		$attrs,
+		'sgsField',
+		$controls,
+		array(
+			'colour' => array(
+				'base'  => 'sgsFieldBorderColour',
+				'hover' => 'sgsFieldBorderColourHover',
+			),
+		)
+	);
+	$decls  = $border['base'];
+	$edge   = '';
+	foreach ( $border['base'] as $decl ) {
+		if ( 0 === strpos( $decl, 'border-color:' ) ) {
+			$edge = substr( $decl, strlen( 'border-color:' ) );
+		}
 	}
+	if ( '' !== $edge ) {
+		// The resting colour, kept on the block root and on the controls for the focus state.
+		$css .= $root . '{--sgs-field-edge-colour:' . $edge . ';}';
+		array_unshift( $decls, '--sgs-field-edge-colour:' . $edge );
+	}
+	if ( array() !== $decls ) {
+		$css .= $controls . '{' . implode( ';', $decls ) . ';}';
+	}
+	$css .= sgs_emit_tier_decls(
+		$controls,
+		array(
+			'tablet' => $border['tablet'],
+			'mobile' => $border['mobile'],
+		)
+	);
+	$css .= implode( '', $border['rules'] );
+	$css .= sgs_hover_state_rules( $controls, implode( ';', $border['hover'] ), ':focus-visible' );
 
 	$css .= sgs_commerce_look_label_position_css( $attrs, $block, $root );
 	return $css;

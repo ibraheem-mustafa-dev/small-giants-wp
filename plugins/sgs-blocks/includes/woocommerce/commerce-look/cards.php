@@ -50,34 +50,125 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 	$notice  = sgs_commerce_look_selector( 'notice', $block, $root );
 	$bar     = sgs_commerce_look_selector( 'summary_bar', $block, $root );
 
-	$b_item = sgs_border_element_decls( $attrs, 'sgsItem', $item, array( 'colour' => array( 'base' => 'sgsItemBorderColour' ) ) );
-	$css = sgs_commerce_look_card_css( $attrs, 'sgsItem', $item, $b_item ) . sgs_commerce_look_border_tiers( $item, $b_item );
-	$b_image = sgs_border_element_decls( $attrs, 'sgsItemImage', $image, array( 'colour' => array( 'base' => 'sgsItemImageBorderColour' ) ) );
-	$css .= sgs_commerce_look_card_css( $attrs, 'sgsItemImage', $image, $b_image ) . sgs_commerce_look_border_tiers( $image, $b_image );
-	$b_stepper = sgs_border_element_decls( $attrs, 'sgsItemStepper', $stepper, array( 'colour' => array( 'base' => 'sgsItemStepperBorderColour' ) ) );
-	$css .= sgs_commerce_look_card_css( $attrs, 'sgsItemStepper', $stepper, $b_stepper ) . sgs_commerce_look_border_tiers( $stepper, $b_stepper );
-	$b_summary = sgs_border_element_decls( $attrs, 'sgsSummary', $summary, array( 'colour' => array( 'base' => 'sgsSummaryBorderColour' ) ) );
-	$css .= sgs_commerce_look_card_css( $attrs, 'sgsSummary', $summary, $b_summary ) . sgs_commerce_look_border_tiers( $summary, $b_summary );
+	$b_item    = sgs_border_element_decls(
+		$attrs,
+		'sgsItem',
+		$item,
+		array(
+			'colour' => array(
+				'base'  => 'sgsItemBorderColour',
+				'hover' => 'sgsItemBorderColourHover',
+			),
+		)
+	);
+	$css       = sgs_commerce_look_card_css( $attrs, 'sgsItem', $item, $b_item ) . sgs_commerce_look_border_tiers( $item, $b_item );
+	$b_image   = sgs_border_element_decls(
+		$attrs,
+		'sgsItemImage',
+		$image,
+		array(
+			'colour' => array(
+				'base'  => 'sgsItemImageBorderColour',
+				'hover' => 'sgsItemImageBorderColourHover',
+			),
+		)
+	);
+	$css      .= sgs_commerce_look_card_css( $attrs, 'sgsItemImage', $image, $b_image ) . sgs_commerce_look_border_tiers( $image, $b_image );
+	$b_stepper = sgs_border_element_decls(
+		$attrs,
+		'sgsItemStepper',
+		$stepper,
+		array(
+			'colour' => array(
+				'base'  => 'sgsItemStepperBorderColour',
+				'hover' => 'sgsItemStepperBorderColourHover',
+			),
+			'radius' => 'sgsItemStepperRadius',
+		)
+	);
+	$css      .= sgs_commerce_look_card_css( $attrs, 'sgsItemStepper', $stepper, $b_stepper ) . sgs_commerce_look_border_tiers( $stepper, $b_stepper );
+	$b_summary = sgs_border_element_decls(
+		$attrs,
+		'sgsSummary',
+		$summary,
+		array(
+			'colour' => array(
+				'base'  => 'sgsSummaryBorderColour',
+				'hover' => 'sgsSummaryBorderColourHover',
+			),
+		)
+	);
+	$css      .= sgs_commerce_look_card_css( $attrs, 'sgsSummary', $summary, $b_summary ) . sgs_commerce_look_border_tiers( $summary, $b_summary );
 	// With the card on the side column, the summary block inside it drops the card the theme paints on it (fill,
 	// corners, padding: theme woocommerce.css), so one card shows, not a card inside a card.
 	if ( true === ( $attrs['sgsSummaryWrapsButton'] ?? false ) && 'cart' === $block ) {
 		$inner = sgs_commerce_look_selector( 'summary', $block, $root );
 		$css  .= '' === $inner ? '' : $inner . '{background:transparent;border-radius:0;padding:0;}';
 	}
-	$b_step = sgs_border_element_decls( $attrs, 'sgsStep', $step, array( 'colour' => array( 'base' => 'sgsStepBorderColour' ) ) );
-	$css .= sgs_commerce_look_card_css( $attrs, 'sgsStep', $step, $b_step ) . sgs_commerce_look_border_tiers( $step, $b_step );
+	$b_step = sgs_border_element_decls(
+		$attrs,
+		'sgsStep',
+		$step,
+		array(
+			'colour' => array(
+				'base'  => 'sgsStepBorderColour',
+				'hover' => 'sgsStepBorderColourHover',
+			),
+		)
+	);
+	$css   .= sgs_commerce_look_card_css( $attrs, 'sgsStep', $step, $b_step ) . sgs_commerce_look_border_tiers( $step, $b_step );
 	// The payment option boxes (WooCommerce draws each method as one accordion box around its inner label) take the
 	// same card look; the inner label already carries the option padding, so the box takes none.
 	$option_cards = implode( ',', array_filter( array( $option, sgs_commerce_look_selector( 'payment_option', $block, $root ) ) ) );
-	$b_option     = sgs_border_element_decls( $attrs, 'sgsOption', $option_cards, array( 'colour' => array( 'base' => 'sgsOptionBorderColour' ) ) );
+	$b_option     = sgs_border_element_decls(
+		$attrs,
+		'sgsOption',
+		$option_cards,
+		array(
+			'colour' => array(
+				'base'  => 'sgsOptionBorderColour',
+				'hover' => 'sgsOptionBorderColourHover',
+			),
+		)
+	);
 	$css         .= sgs_commerce_look_card_css( array_diff_key( $attrs, array( 'sgsOptionPadding' => true ) ), 'sgsOption', $option_cards, $b_option ) . sgs_commerce_look_border_tiers( $option_cards, $b_option );
 	if ( '' !== $option ) {
-		$css .= sgs_emit_responsive_css( $option, array( array( 'value' => $attrs['sgsOptionPadding'] ?? null, 'css' => 'padding', 'box' => true, 'unit_default' => 'px' ) ) );
+		$css .= sgs_emit_responsive_css(
+			$option,
+			array(
+				array(
+					'value'        => $attrs['sgsOptionPadding'] ?? null,
+					'css'          => 'padding',
+					'box'          => true,
+					'unit_default' => 'px',
+				),
+			)
+		);
 	}
-	$b_notice = sgs_border_element_decls( $attrs, 'sgsNotice', $notice, array( 'colour' => array( 'base' => 'sgsNoticeBorderColour' ) ) );
-	$css .= sgs_commerce_look_card_css( $attrs, 'sgsNotice', $notice, $b_notice ) . sgs_commerce_look_border_tiers( $notice, $b_notice );
-	$b_bar = sgs_border_element_decls( $attrs, 'sgsBar', $bar, array( 'colour' => array( 'base' => 'sgsBarBorderColour' ) ) );
-	$css .= sgs_commerce_look_card_css( $attrs, 'sgsBar', $bar, $b_bar ) . sgs_commerce_look_border_tiers( $bar, $b_bar );
+	$b_notice = sgs_border_element_decls(
+		$attrs,
+		'sgsNotice',
+		$notice,
+		array(
+			'colour' => array(
+				'base'  => 'sgsNoticeBorderColour',
+				'hover' => 'sgsNoticeBorderColourHover',
+			),
+		)
+	);
+	$css     .= sgs_commerce_look_card_css( $attrs, 'sgsNotice', $notice, $b_notice ) . sgs_commerce_look_border_tiers( $notice, $b_notice );
+	$b_bar    = sgs_border_element_decls(
+		$attrs,
+		'sgsBar',
+		$bar,
+		array(
+			'colour' => array(
+				'base'  => 'sgsBarBorderColour',
+				'hover' => 'sgsBarBorderColourHover',
+			),
+		)
+	);
+	$css     .= sgs_commerce_look_card_css( $attrs, 'sgsBar', $bar, $b_bar ) . sgs_commerce_look_border_tiers( $bar, $b_bar );
 
 	// The chosen option card: its own fill, edge and shadow.
 	$chosen = implode( ',', array_filter( array( sgs_commerce_look_selector( 'option_chosen', $block, $root ), sgs_commerce_look_selector( 'payment_option_chosen', $block, $root ) ) ) );
@@ -201,14 +292,26 @@ function sgs_commerce_look_step_title_hug_css( array $attrs, string $block, stri
 }
 
 /**
- * The primary button's edge (width, style, colour) per device, painted on the button of a block.
+ * The primary button's edge (width, style, colour and hover colour) per device, painted on the button of a block.
  *
  * @param array<string, mixed> $attrs    Set attributes.
  * @param string               $selector Scoped selector list of the button.
  * @return string CSS text; '' when no edge setting is set.
  */
 function sgs_commerce_look_button_edge_css( array $attrs, string $selector ): string {
-	$border = sgs_border_element_decls( $attrs, 'sgsButton', $selector, array( 'colour' => array( 'base' => 'sgsButtonBorderColour' ) ) );
+	$border = sgs_border_element_decls(
+		$attrs,
+		'sgsButton',
+		$selector,
+		array(
+			'colour' => array(
+				'base'  => 'sgsButtonBorderColour',
+				'hover' => 'sgsButtonBorderColourHover',
+			),
+		)
+	);
 	$base   = array() === $border['base'] ? '' : $selector . '{' . implode( ';', $border['base'] ) . ';}';
-	return $base . implode( '', $border['rules'] ) . sgs_commerce_look_border_tiers( $selector, $border );
+	// The button takes focus itself, so its hover colour pairs with `:focus-visible`.
+	$hover = sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), ':focus-visible' );
+	return $base . implode( '', $border['rules'] ) . sgs_commerce_look_border_tiers( $selector, $border ) . $hover;
 }

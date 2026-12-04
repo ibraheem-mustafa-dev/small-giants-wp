@@ -228,10 +228,13 @@ final class CommerceLookBorderPartsTest extends TestCase {
 		),
 	);
 
+	// The one declaration the move adds: a chip width now prints on `border-style:solid` (the assembler's rule: a width paints solid
+	// unless a style says otherwise; WooCommerce's chip already draws its border solid, so the chip looks the same).
 	private const FILTER_BEFORE = array(
 		'chips width radius string' => array(
 			'border-bottom-left-radius:12px',
 			'border-bottom-right-radius:12px',
+			'border-style:solid',
 			'border-top-left-radius:12px',
 			'border-top-right-radius:12px',
 			'border-width:2px 2px 2px 2px',
@@ -493,5 +496,195 @@ final class CommerceLookBorderPartsTest extends TestCase {
 		foreach ( self::FILTER_BEFORE as $name => $expected ) {
 			$this->assertSame( $expected, $got[ $name ], $name );
 		}
+	}
+
+	/**
+	 * The table rows that list the corner radius column, as `[ attribute name, block ]`.
+	 *
+	 * @return array<int, array{0: string, 1: string}>
+	 */
+	private static function radius_rows(): array {
+		$table = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/woocommerce/commerce-look/selectors.json' ), true );
+		$out   = array();
+		foreach ( $table['rows'] as $id => $row ) {
+			if ( ! in_array( 'radius', (array) ( $row['columns'] ?? array() ), true ) ) {
+				continue;
+			}
+			$prefix = ! empty( $row['prefix'] ) ? $row['prefix'] : 'sgs' . str_replace( ' ', '', ucwords( str_replace( '_', ' ', $id ) ) );
+			$out[]  = array( $prefix . 'Radius', ! empty( $row['checkout'] ) ? 'checkout' : 'cart' );
+		}
+		return $out;
+	}
+
+	/**
+	 * A hover colour prints a hover rule on every card, the stepper, the button and the field.
+	 */
+	public function test_a_hover_colour_prints_a_hover_rule_on_each_look_border(): void {
+		$cases = array();
+		foreach ( self::CARD_BLOCKS as $prefix => $block ) {
+			$cases[ $prefix ] = array(
+				$block,
+				array(
+					$prefix . 'BorderWidth'       => self::box( '2px' ),
+					$prefix . 'BorderColour'      => '#3a2a22',
+					$prefix . 'BorderColourHover' => '#b0306a',
+				),
+			);
+		}
+		foreach ( array( 'sgsButton', 'sgsField' ) as $prefix ) {
+			$cases[ $prefix ] = array(
+				'cart',
+				array(
+					$prefix . 'BorderWidth'       => self::box( '2px' ),
+					$prefix . 'BorderColour'      => '#3a2a22',
+					$prefix . 'BorderColourHover' => '#b0306a',
+				),
+			);
+		}
+		$got = $this->look( $cases, array( 'only-hover' ) );
+		foreach ( array_keys( $cases ) as $name ) {
+			$this->assertSame( array( 'border-color:#b0306a' ), $got[ $name ], $name . ' paints its hover colour on :hover, and nothing else there' );
+		}
+		// Negative control: no hover colour, no hover rule.
+		$none = $this->look(
+			array(
+				'item' => array(
+					'cart',
+					array(
+						'sgsItemBorderWidth'  => self::box( '2px' ),
+						'sgsItemBorderColour' => '#3a2a22',
+					),
+				),
+			),
+			array( 'only-hover' )
+		);
+		$this->assertSame( array(), $none['item'] );
+	}
+
+	/**
+	 * A width, a style and a corner per device print through the assembler into each device's media query.
+	 */
+	public function test_per_side_and_per_device_values_print_in_their_media_queries(): void {
+		$got = $this->look(
+			array(
+				'item'  => array(
+					'cart',
+					array(
+						'sgsItemBorderWidth' => array(
+							'desktop' => self::box( '2px' ),
+							'mobile'  => array( 'top' => '4px' ),
+						),
+						'sgsItemBorderStyle' => array(
+							'desktop' => 'solid',
+							'mobile'  => array( 'top' => 'dashed' ),
+						),
+					),
+				),
+				'table' => array(
+					'checkout',
+					array(
+						'sgsSummaryFillRadius' => array(
+							'desktop' => self::corners( '10px' ),
+							'tablet'  => array( 'topLeft' => '6px' ),
+						),
+					),
+				),
+			)
+		);
+		$this->assertSame(
+			array(
+				'@media(max-width:767.98px) border-top-style:dashed',
+				'@media(max-width:767.98px) border-width:4px 0 0 0',
+				'border-style:solid',
+				'border-width:2px 2px 2px 2px',
+			),
+			$got['item']
+		);
+		$this->assertSame(
+			array(
+				'@media(max-width:1023.98px) border-top-left-radius:6px',
+				'border-bottom-left-radius:10px',
+				'border-bottom-right-radius:10px',
+				'border-top-left-radius:10px',
+				'border-top-right-radius:10px',
+			),
+			$got['table']
+		);
+	}
+
+	/**
+	 * Every table row with a corner radius column paints it (a third such row needs its own branch in table.php).
+	 */
+	public function test_every_table_row_with_a_radius_column_prints_its_corners(): void {
+		$rows = self::radius_rows();
+		$this->assertCount( 2, $rows, 'the two rows with a corner radius column: ' . json_encode( $rows ) );
+		$cases = array();
+		foreach ( $rows as list( $name, $block ) ) {
+			$cases[ $name ] = array( $block, array( $name => array( 'desktop' => self::corners( '5px' ) ) ) );
+		}
+		$got = $this->look( $cases );
+		foreach ( $cases as $name => $unused ) {
+			$this->assertContains( 'border-top-left-radius:5px', $got[ $name ], $name );
+		}
+	}
+
+	/**
+	 * A filter chip's width and corners, the count pill's corners and the sort select's width, colour, hover colour and corners
+	 * take a box or a value per device, which the one-length hand-built rules never printed.
+	 */
+	public function test_filter_look_borders_take_per_side_and_per_device_values(): void {
+		$tier_width = array(
+			'desktop' => self::box( '2px' ),
+			'tablet'  => self::box( '1px' ),
+		);
+		$got        = $this->filter(
+			array(
+				'chips' => array(
+					'chips',
+					array(
+						'sgsChipBorderWidth' => $tier_width,
+						'sgsChipRadius'      => array(
+							'desktop' => self::corners( '12px' ),
+							'tablet'  => array( 'topLeft' => '6px' ),
+						),
+					),
+				),
+				'count' => array(
+					'chips',
+					array(
+						'sgsChipCountPill'   => true,
+						'sgsChipCountRadius' => array(
+							'desktop' => self::corners( '6px' ),
+							'mobile'  => array( 'topLeft' => '2px' ),
+						),
+					),
+				),
+				'sort'  => array(
+					'sort',
+					array(
+						'sgsSortBorderWidth'       => self::box( '2px' ),
+						'sgsSortBorderColour'      => array(
+							'desktop' => '#3A2A22',
+							'mobile'  => '#111111',
+						),
+						'sgsSortHoverBorderColour' => '#B0306A',
+						'sgsSortBorderRadius'      => array(
+							'desktop' => self::corners( '9px' ),
+							'tablet'  => array( 'topLeft' => '3px' ),
+						),
+					),
+				),
+			),
+			array( 'hover' )
+		);
+		$this->assertContains( '@media(max-width:1023.98px) border-width:1px 1px 1px 1px', $got['chips'] );
+		$this->assertContains( '@media(max-width:1023.98px) border-top-left-radius:6px', $got['chips'] );
+		$this->assertContains( 'border-top-left-radius:12px', $got['chips'] );
+		$this->assertContains( '@media(max-width:767.98px) border-top-left-radius:2px', $got['count'] );
+		$this->assertContains( 'border-top-left-radius:6px', $got['count'] );
+		$this->assertContains( '@media(max-width:767.98px) border-color:#111111', $got['sort'] );
+		$this->assertContains( '@media(max-width:1023.98px) border-top-left-radius:3px', $got['sort'] );
+		$this->assertContains( 'border-color:#B0306A', $got['sort'] );
+		$this->assertContains( 'border-width:2px 2px 2px 2px', $got['sort'] );
 	}
 }
