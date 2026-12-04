@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 1840 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1028 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 1844 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1034 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 8 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -107,7 +107,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 909 scripts
+#### `plugins/sgs-blocks/scripts/` — 915 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -148,6 +148,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `block-source-scan/selector_eval.py` | script-call+test-import | The selector evaluator: what a PHP expression can hold, as a value tree, and the CSS |
 | `block-source-scan/settings.py` | manifest+script-call+skill+test-import | Setting reading: where each block setting paints (part, CSS properties, state, tier) |
 | `block-source-scan/values.py` | manifest+script-call+skill+test-import | Which block settings a PHP expression carries: direct `$attributes['x']` reads, |
+| `border-settings/calls.py` | script-call | Border settings, part 2: the editor side. |
+| `border-settings/names.py` | manifest+script-call | Border settings, part 1: the names, the groups and the target-shape rules. |
+| `border-settings/render.py` | manifest+script-call+skill+test-import | Border settings, part 3: how each group is painted in PHP. |
+| `border-settings/selftest.py` | script-call | Border settings, part 4: the self-test. Every rule and every UI kind fails on a seeded wrong shape; a right shape |
+| `border-settings/survey.py` | script-call | Border-settings detector: does every border setting group have the target shape? |
 | `build-deploy.py` | manifest+script-call+skill+test-import | One-shot SGS build, gates, upload of only what the site lacks, checked remote apply, verify. |
 | `build-tier-fixture-page.py` | manifest+script-call | Build (and publish) ONE canary page carrying every block that has migrated |
 | `build-with-gates.mjs` | manifest+npm+script-call | The fast tier (scripts/gates.json, 245 s on 2026-11-11) used to run at the end of `prebuild`, before webpack (159 s) started. Nothing makes them… |
@@ -566,7 +571,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `make-visual-diff-reports.py` | manifest+script-call | Emit visual-diff reports, each citing ITS OWN measurement. |
 | `mark-postbuild-done.js` | npm | The last step of npm's postbuild: writes build/.postbuild-done once every postbuild step has passed. |
 | `migrate-border-control.js` | manifest+script-call | an already block-private border UI (width + style + colour) in edit.js. |
-| `migrate-border-element.py` | manifest | Border-element census: HOW each block's PHP glues its border CSS together today. |
+| `migrate-border-element.py` | manifest+script-call | Border-element census: HOW each block's PHP glues its border CSS together today. |
 | `migrate-border-shape-b.js` | manifest+npm | ⛔ THIS IS NOT A BRANCH OF migrate-border-control.js. That script's header declares a hard Shape-B exclusion, on the stated grounds that "there is no… |
 | `migrate-box-alignment.py` | manifest+npm | physical `left\|right` to logical `start\|end` for four settings. |
 | `migrate-box-control-presets.py` | manifest+script-call | - roll the C16 spacing-preset dropdown out from its |
@@ -908,6 +913,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `stage-c/survey-probe.php` | script-call | Stage C survey probe (must-use plugin, local mirrors only; never deployed). |
 | `stage8-audit.js` | manifest+npm+script-call | ONE Lighthouse run. ⚠ **header disputes this — it IS wired** |
 | `survey-border-control-migration.py` | manifest+npm+script-call | Classify every block's border UI against the SgsBorderControl target shape. |
+| `survey-colour-row-hover.py` | — | Colour-row hover survey: every textRow / fillRow call that gives only a resting colour for an element that has a hover or focus state. |
 | `survey-commerce-saved-content.py` | script-call | counts the saved instances Stage E3's commerce change will touch, on every mirror and in the repo. |
 | `survey-length-control-scale.py` | manifest+npm+script-call | Classify every <SgsLengthControl> mount by the scale its ROLE needs ("spacing" or "font-size"). |
 | `survey-link-underline-family.js` | manifest | link-underline setting set, wires it into its inspector and its canvas preview, and is registered (Spec 32 FR-32-24). |
@@ -1078,7 +1084,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/apply-chrome-number.mjs` | script-call | Chrome rule: the process steps' number badge hover as the number part's own motion hover (sgs/process-steps). The draft's badge moves only when the… |
 | `computed-route/lib/apply-chrome-records.mjs` | script-call | The chrome family's record helpers: the animations.json records that name the draft ids a target owns (or reaches), read as hover looks. A record… |
 | `computed-route/lib/apply-chrome-rows.mjs` | script-call | Chrome rule: a mega panel's link rows hover twice in the drawer. The row container's own hover (sgsMotion, an indent that moves the whole row, number… |
-| `computed-route/lib/apply-chrome-state.mjs` | script-call | Chrome rules, states and measured parts: the open-status badge (sgs/business-info), the header's top row leaving with the page |
+| `computed-route/lib/apply-chrome-state.mjs` | manifest+script-call | Chrome rules, states and measured parts: the open-status badge (sgs/business-info), the header's top row leaving with the page |
 | `computed-route/lib/apply-drawer-core.mjs` | script-call | Shared pieces of the applier's drawer family (lib/apply-family-drawer.mjs): which draft records are open-triggered entrances, how one becomes an… |
 | `computed-route/lib/apply-drawer-devices.mjs` | script-call | Drawer rules on the mega posts' own blocks (surfaces `mega-<name>`): the drawer draws the same post as the header's panel, so the drawer's values are… |
 | `computed-route/lib/apply-drawer-entrance.mjs` | script-call | The drawer family's open entrances: an animation the draft starts when a disclosure opens (a drawer, a menu panel, an accordion section) becomes an… |

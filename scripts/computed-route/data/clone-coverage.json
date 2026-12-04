@@ -16298,6 +16298,13 @@
 				"date": "2026-11-12"
 			}
 		},
+		"sgs-support:trim": {
+			"recognise": null,
+			"write": null,
+			"check": null,
+			"wave": "unassigned",
+			"note": "seeded 2026-12-04, not yet triaged"
+		},
 		"sgs-support:variantAttr": {
 			"excluded": {
 				"reason": "block.json metadata that tells the tools how to treat a block, not a value a draft holds; the settings it switches on are in the block-setting families",
@@ -16759,6 +16766,27 @@
 			"check": null,
 			"wave": "site and surfaces",
 			"note": "site tokens: intake proposes the palette and Site Info; no snapshot writer or site-level check in this route (FR-48-48)"
+		},
+		"snapshot-key:settings.viewport": {
+			"recognise": null,
+			"write": null,
+			"check": null,
+			"wave": "unassigned",
+			"note": "seeded 2026-12-04, not yet triaged"
+		},
+		"snapshot-key:settings.viewport.mobile": {
+			"recognise": null,
+			"write": null,
+			"check": null,
+			"wave": "unassigned",
+			"note": "seeded 2026-12-04, not yet triaged"
+		},
+		"snapshot-key:settings.viewport.tablet": {
+			"recognise": null,
+			"write": null,
+			"check": null,
+			"wave": "unassigned",
+			"note": "seeded 2026-12-04, not yet triaged"
 		},
 		"snapshot-key:styles.blocks": {
 			"recognise": null,

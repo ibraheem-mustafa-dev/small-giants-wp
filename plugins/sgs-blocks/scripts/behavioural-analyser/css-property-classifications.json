@@ -11242,6 +11242,46 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "infoToggleBg",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "infoToggleBgGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "infoToggleBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "infoToggleBgHoverGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "infoToggleBorderColour",
       "fields": {
         "css_property": "border-color",
@@ -11252,12 +11292,34 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "infoToggleBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "infoToggleColour",
       "fields": {
         "css_property": "color",
         "role": "color",
         "css_layer": "CONTENT",
         "css_element": "info-toggle"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "infoToggleColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle",
+        "css_state": "hover"
       }
     },
     {
@@ -17975,14 +18037,6 @@
       "fields": {
         "css_property": "line-height",
         "css_element": "tileText"
-      }
-    },
-    {
-      "slug": "sgs/gift-order",
-      "attr": "margin",
-      "fields": {
-        "css_property": "margin",
-        "css_element": "panel"
       }
     },
     {
@@ -25939,6 +25993,14 @@
       "attr": "closeIconSize",
       "fields": {
         "css_property": "height,width",
+        "css_element": "closeIcon"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "closeIconStrokeWidth",
+      "fields": {
+        "css_property": "stroke-width",
         "css_element": "closeIcon"
       }
     },
@@ -38356,23 +38418,6 @@
     },
     {
       "slug": "sgs/timeline",
-      "attr": "dateRingBackgroundColour",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_element": "dateRing"
-      }
-    },
-    {
-      "slug": "sgs/timeline",
-      "attr": "dateRingBackgroundColourGradient",
-      "fields": {
-        "css_property": "background-image",
-        "css_element": "dateRing"
-      }
-    },
-    {
-      "slug": "sgs/timeline",
       "attr": "dateRingBorderStyle",
       "fields": {
         "css_property": "border-style",
@@ -47225,6 +47270,14 @@
       }
     },
     {
+      "slug": "sgs/gift-order",
+      "attr": "margin",
+      "fields": {
+        "css_property": "margin",
+        "css_element": "panel"
+      }
+    },
+    {
       "slug": "sgs/google-rating-badge",
       "attr": "accentStripeColour",
       "fields": {
@@ -55072,6 +55125,42 @@
       "fields": {
         "css_property": "margin",
         "css_element": "date"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "dateRingBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "dateRing"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "dateRingBackgroundColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_element": "dateRing"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "dateRingBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "dateRing",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "dateRingBackgroundColourHoverGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_element": "dateRing",
+        "css_state": "hover"
       }
     },
     {

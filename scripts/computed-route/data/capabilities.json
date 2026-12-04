@@ -34,13 +34,13 @@
 				{
 					"id": "block-setting:behaviour:boolean",
 					"label": "block settings, role behaviour, boolean",
-					"count": 181,
+					"count": 185,
 					"examples": [
 						"sgs/accordion-item.sgsFocusRests",
 						"sgs/accordion.allowMultiple",
 						"sgs/accordion.sgsFocusRests",
 						"sgs/account.accountDetailsCards",
-						"sgs/account.sgsFocusRests"
+						"sgs/account.hideUnofferedTabs"
 					],
 					"motion": false
 				},
@@ -58,7 +58,7 @@
 				{
 					"id": "block-setting:behaviour:mode",
 					"label": "block settings, role behaviour, mode",
-					"count": 278,
+					"count": 279,
 					"examples": [
 						"sgs/accordion-item.sgsConditionLoggedIn",
 						"sgs/accordion-item.sgsConditionProductReviews",
@@ -110,7 +110,7 @@
 				{
 					"id": "block-setting:behaviour:string",
 					"label": "block settings, role behaviour, string",
-					"count": 1145,
+					"count": 1146,
 					"examples": [
 						"sgs/accordion-item.sgsCollapseVisibility",
 						"sgs/accordion-item.sgsConditionDateEnd",
@@ -123,20 +123,20 @@
 				{
 					"id": "block-setting:behaviour:styling",
 					"label": "block settings, role behaviour, styling",
-					"count": 9,
+					"count": 8,
 					"examples": [
 						"sgs/form.actionsBorderTopStyle",
-						"sgs/google-reviews.scrollbarStyle",
 						"sgs/google-reviews.textClampLines",
 						"sgs/hero.verticalAlignment",
-						"sgs/measured-diagram.extensionStyle"
+						"sgs/measured-diagram.extensionStyle",
+						"sgs/nav-drawer-menu.itemExpanderRotate"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:boolean-visibility:boolean",
 					"label": "block settings, role boolean-visibility, boolean",
-					"count": 354,
+					"count": 362,
 					"examples": [
 						"sgs/accordion-item.isOpen",
 						"sgs/accordion-item.showCategoryEyebrow",
@@ -185,32 +185,33 @@
 				{
 					"id": "block-setting:button-preset:string",
 					"label": "block settings, role button-preset, string",
-					"count": 4,
+					"count": 8,
 					"examples": [
 						"sgs/buybox.addToCartStyle",
-						"sgs/buybox.flowOpenerStyle",
-						"sgs/product-card.cta2Style",
-						"sgs/product-card.ctaStyle"
+						"sgs/choice-flow.addToBasketStyle",
+						"sgs/choice-flow.buyNowStyle",
+						"sgs/choice-flow.closeButtonStyle",
+						"sgs/choice-flow.continueStyle"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:button-preset:styling",
 					"label": "block settings, role button-preset, styling",
-					"count": 5,
+					"count": 7,
 					"examples": [
 						"sgs/account.emptyStateStyle",
 						"sgs/account.signedOutRegisterStyle",
 						"sgs/account.signedOutSignInStyle",
-						"sgs/form.submitStyle",
-						"sgs/product-search.submitStyle"
+						"sgs/buybox.flowOpenerStyle",
+						"sgs/choice-flow.backStyle"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:color:string",
 					"label": "block settings, role color, string",
-					"count": 124,
+					"count": 108,
 					"examples": [
 						"sgs/accordion-item.backgroundColourHover",
 						"sgs/brand-strip.logoBorderColourHover",
@@ -223,7 +224,7 @@
 				{
 					"id": "block-setting:color:styling",
 					"label": "block settings, role color, styling",
-					"count": 1554,
+					"count": 1686,
 					"examples": [
 						"sgs/accordion-item.backgroundColour",
 						"sgs/accordion-item.borderColour",
@@ -236,20 +237,20 @@
 				{
 					"id": "block-setting:colour-background:styling",
 					"label": "block settings, role colour-background, styling",
-					"count": 20,
+					"count": 26,
 					"examples": [
 						"woocommerce/cart.sgsBarBackground",
 						"woocommerce/cart.sgsFieldBackground",
 						"woocommerce/cart.sgsItemBackground",
 						"woocommerce/cart.sgsItemImageBackground",
-						"woocommerce/cart.sgsItemStepperBackground"
+						"woocommerce/cart.sgsItemQuantityBackground"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:colour-gradient:string",
 					"label": "block settings, role colour-gradient, string",
-					"count": 84,
+					"count": 67,
 					"examples": [
 						"sgs/accordion-item.backgroundColourHoverGradient",
 						"sgs/brand-strip.logoBorderColourGradient",
@@ -262,7 +263,7 @@
 				{
 					"id": "block-setting:colour-gradient:styling",
 					"label": "block settings, role colour-gradient, styling",
-					"count": 580,
+					"count": 601,
 					"examples": [
 						"sgs/accordion-item.backgroundColourGradient",
 						"sgs/accordion-item.borderColourGradient",
@@ -275,13 +276,13 @@
 				{
 					"id": "block-setting:colour-text:styling",
 					"label": "block settings, role colour-text, styling",
-					"count": 36,
+					"count": 44,
 					"examples": [
 						"woocommerce/cart.sgsBarColour",
 						"woocommerce/cart.sgsCouponLabelColour",
 						"woocommerce/cart.sgsDeliveryDescriptionColour",
 						"woocommerce/cart.sgsDeliveryTitleColour",
-						"woocommerce/cart.sgsFieldColour"
+						"woocommerce/cart.sgsErrorColour"
 					],
 					"motion": false
 				},
@@ -349,11 +350,12 @@
 				{
 					"id": "block-setting:enum-class-probe:integer",
 					"label": "block settings, role enum-class-probe, integer",
-					"count": 4,
+					"count": 5,
 					"examples": [
 						"sgs/audio.audioId",
 						"sgs/buybox.buyboxProductId",
 						"sgs/cart.emptyProductId",
+						"sgs/cart.upsellProductId",
 						"sgs/choice-flow.flowProductId"
 					],
 					"motion": false
@@ -419,13 +421,13 @@
 				{
 					"id": "block-setting:enum-mode:mode",
 					"label": "block settings, role enum-mode, mode",
-					"count": 139,
+					"count": 141,
 					"examples": [
 						"sgs/account.headerTitleTag",
 						"sgs/account.loginButtonScope",
-						"sgs/account.orderDetailChatUnderline",
 						"sgs/audio.audioPreload",
-						"sgs/audio.audioSource"
+						"sgs/audio.audioSource",
+						"sgs/before-after.handleIconSource"
 					],
 					"motion": false
 				},
@@ -445,13 +447,13 @@
 				{
 					"id": "block-setting:enum-mode:styling",
 					"label": "block settings, role enum-mode, styling",
-					"count": 31,
+					"count": 35,
 					"examples": [
 						"sgs/accordion.filterChipsJustify",
 						"sgs/accordion.filterSearchAlign",
 						"sgs/account.loginLinkPlacement",
-						"sgs/business-info.hoursRowJustify",
-						"sgs/button.alignSelf"
+						"sgs/account.orderDetailChatUnderline",
+						"sgs/business-info.hoursRowJustify"
 					],
 					"motion": false
 				},
@@ -616,46 +618,46 @@
 				{
 					"id": "block-setting:layout:mode",
 					"label": "block settings, role layout, mode",
-					"count": 62,
+					"count": 143,
 					"examples": [
 						"sgs/accordion.layout",
+						"sgs/accordion.sgsChildSizing",
 						"sgs/account.authLayout",
 						"sgs/account.navLayout",
-						"sgs/account.wishlistLayout",
-						"sgs/brand-strip.brandOrder"
+						"sgs/account.sgsChildSizing"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:layout:number",
 					"label": "block settings, role layout, number",
-					"count": 8,
+					"count": 6,
 					"examples": [
 						"sgs/brand-strip.logoGreyscale",
 						"sgs/hero.splitGreyscale",
 						"sgs/media.greyscale",
-						"sgs/nav-bar-menu.itemTextColumns",
-						"sgs/nav-bar-menu.submenuTextColumns"
+						"sgs/nav-bar-menu.submenuTextColumns",
+						"sgs/nav-drawer-menu.submenuTextColumns"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:layout:object",
 					"label": "block settings, role layout, object",
-					"count": 230,
+					"count": 261,
 					"examples": [
-						"sgs/account.accountFieldsetGap",
-						"sgs/account.accountFieldsetMargin",
-						"sgs/account.accountFieldsetPadding",
-						"sgs/account.accountLegendMargin",
-						"sgs/account.accountLegendPadding"
+						"sgs/accordion.sgsChildWidth",
+						"sgs/account.gap",
+						"sgs/account.sgsChildWidth",
+						"sgs/audio.sgsChildWidth",
+						"sgs/before-after.sgsChildWidth"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:layout:string",
 					"label": "block settings, role layout, string",
-					"count": 51,
+					"count": 53,
 					"examples": [
 						"sgs/accordion.scrollToOpenedGap",
 						"sgs/brand-strip.logoBorderColour",
@@ -668,7 +670,7 @@
 				{
 					"id": "block-setting:layout:styling",
 					"label": "block settings, role layout, styling",
-					"count": 1103,
+					"count": 1262,
 					"examples": [
 						"sgs/accordion-item.contentWidth",
 						"sgs/accordion-item.maxWidth",
@@ -803,8 +805,9 @@
 				{
 					"id": "block-setting:position:styling",
 					"label": "block settings, role position, styling",
-					"count": 3,
+					"count": 4,
 					"examples": [
+						"sgs/choice-flow-question.optionCheckInset",
 						"sgs/decorative-image.zIndex",
 						"sgs/form-field-tiles.tileCheckInset",
 						"sgs/nav-bar-menu.triggerDetachZIndex"
@@ -846,7 +849,7 @@
 				{
 					"id": "block-setting:select-from-enum:mode",
 					"label": "block settings, role select-from-enum, mode",
-					"count": 76,
+					"count": 77,
 					"examples": [
 						"sgs/accordion.iconPosition",
 						"sgs/account.loginButtonIconPosition",
@@ -871,7 +874,7 @@
 				{
 					"id": "block-setting:select-from-enum:object",
 					"label": "block settings, role select-from-enum, object",
-					"count": 23,
+					"count": 21,
 					"examples": [
 						"sgs/account.loginButtonIconGap",
 						"sgs/account.loginButtonIconShapeSize",
@@ -897,7 +900,7 @@
 				{
 					"id": "block-setting:select-from-enum:styling",
 					"label": "block settings, role select-from-enum, styling",
-					"count": 205,
+					"count": 218,
 					"examples": [
 						"sgs/accordion.filterSearchIconSize",
 						"sgs/accordion.iconCircleSize",
@@ -979,7 +982,7 @@
 				{
 					"id": "block-setting:styling:styling",
 					"label": "block settings, role styling, styling",
-					"count": 96,
+					"count": 116,
 					"examples": [
 						"sgs/accordion.filterChipSelectedOffsetX",
 						"sgs/accordion.filterChipSelectedOffsetY",
@@ -1134,7 +1137,7 @@
 				{
 					"id": "block-setting:text-content:string",
 					"label": "block settings, role text-content, string",
-					"count": 255,
+					"count": 263,
 					"examples": [
 						"sgs/accordion-item.category",
 						"sgs/accordion-item.title",
@@ -1157,46 +1160,44 @@
 				{
 					"id": "block-setting:typography:mode",
 					"label": "block settings, role typography, mode",
-					"count": 47,
+					"count": 11,
 					"examples": [
-						"sgs/account.accountSectionFontStyle",
-						"sgs/account.accountSectionTextDecoration",
-						"sgs/account.accountSectionTextTransform",
-						"sgs/account.addressEditLinkFontStyle",
-						"sgs/account.addressEditLinkTextDecoration"
+						"sgs/button.textDecorationHover",
+						"sgs/form-field-tiles.tileDescriptionFontStyle",
+						"sgs/form-field-tiles.tileDescriptionTextAlign",
+						"sgs/form-field-tiles.tileDescriptionTextDecoration",
+						"sgs/form-field-tiles.tileDescriptionTextTransform"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:typography:number",
 					"label": "block settings, role typography, number",
-					"count": 70,
+					"count": 84,
 					"examples": [
-						"sgs/account.menuLetterSpacing",
-						"sgs/account.menuLineHeight",
 						"woocommerce/cart.sgsCheckboxLabelFontSizeMobile",
 						"woocommerce/cart.sgsCheckboxLabelFontSizeTablet",
-						"woocommerce/cart.sgsCheckboxWrapLabelFontSizeMobile"
+						"woocommerce/cart.sgsCheckboxWrapLabelFontSizeMobile",
+						"woocommerce/cart.sgsCheckboxWrapLabelFontSizeTablet",
+						"woocommerce/cart.sgsCreateAccountLabelFontSizeMobile"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:typography:object",
 					"label": "block settings, role typography, object",
-					"count": 34,
+					"count": 3,
 					"examples": [
-						"sgs/account.accountSectionFontSize",
-						"sgs/account.accountSectionLetterSpacing",
-						"sgs/account.accountSectionLineHeight",
-						"sgs/account.addressEditLinkFontSize",
-						"sgs/account.addressEditLinkLetterSpacing"
+						"sgs/buybox.pickerPillFontSize",
+						"sgs/form-field-tiles.tileDescriptionLetterSpacing",
+						"sgs/form-field-tiles.tileLabelLetterSpacing"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:typography:string",
 					"label": "block settings, role typography, string",
-					"count": 970,
+					"count": 1006,
 					"examples": [
 						"sgs/accordion.categoryEyebrowFontSizeUnit",
 						"sgs/accordion.categoryEyebrowLetterSpacingUnit",
@@ -1209,7 +1210,7 @@
 				{
 					"id": "block-setting:typography:styling",
 					"label": "block settings, role typography, styling",
-					"count": 2979,
+					"count": 3232,
 					"examples": [
 						"sgs/accordion.categoryEyebrowFontFamily",
 						"sgs/accordion.categoryEyebrowFontSize",
@@ -1248,20 +1249,20 @@
 				{
 					"id": "block-setting:unclassified:number",
 					"label": "block settings, role unclassified, number",
-					"count": 31,
+					"count": 32,
 					"examples": [
 						"sgs/audio.reactiveSensitivity",
 						"sgs/brand-strip.brandMaxItems",
 						"sgs/business-info.mapZoom",
-						"sgs/container.surfaceSaturate",
-						"sgs/diagram-dimension.endX"
+						"sgs/buybox.instalmentsCount",
+						"sgs/container.surfaceSaturate"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:unclassified:object",
 					"label": "block settings, role unclassified, object",
-					"count": 28,
+					"count": 29,
 					"examples": [
 						"sgs/account.cardDescriptions",
 						"sgs/account.navIcons",
@@ -1287,7 +1288,7 @@
 				{
 					"id": "block-setting:visual:boolean",
 					"label": "block settings, role visual, boolean",
-					"count": 14,
+					"count": 17,
 					"examples": [
 						"sgs/container.backgroundPinned",
 						"sgs/hero.backgroundPinned",
@@ -1323,33 +1324,33 @@
 				{
 					"id": "block-setting:visual:object",
 					"label": "block settings, role visual, object",
-					"count": 94,
+					"count": 78,
 					"examples": [
-						"sgs/account.accountFieldsetBorderWidth",
-						"sgs/account.authPairBorderWidth",
-						"sgs/account.authPairCellBorderWidth",
-						"sgs/account.authPairCellRadius",
-						"sgs/account.resetFormBorderWidth"
+						"sgs/before-after.afterFit",
+						"sgs/before-after.afterFocal",
+						"sgs/before-after.beforeFit",
+						"sgs/before-after.beforeFocal",
+						"sgs/brand-strip.separators"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:visual:string",
 					"label": "block settings, role visual, string",
-					"count": 37,
+					"count": 34,
 					"examples": [
 						"sgs/buybox.mainBoxShadow",
 						"sgs/buybox.pickerPillBorderWidth",
-						"sgs/container.backgroundOverlayBlend",
 						"sgs/decorative-image.layerBlend",
-						"sgs/form-field-checkbox.boxRadius"
+						"sgs/form-field-checkbox.boxRadius",
+						"sgs/google-rating-badge.shadow"
 					],
 					"motion": false
 				},
 				{
 					"id": "block-setting:visual:styling",
 					"label": "block settings, role visual, styling",
-					"count": 693,
+					"count": 818,
 					"examples": [
 						"sgs/accordion-item.borderRadius",
 						"sgs/accordion-item.borderStyle",
@@ -2284,24 +2285,26 @@
 				{
 					"id": "sgs-support:builtinButtons",
 					"label": "supports.sgs.builtinButtons",
-					"count": 7,
+					"count": 11,
 					"examples": [
 						"sgs/account",
 						"sgs/buybox",
+						"sgs/choice-flow",
 						"sgs/container",
-						"sgs/gallery",
-						"sgs/product-card"
+						"sgs/gallery"
 					],
 					"motion": false
 				},
 				{
 					"id": "sgs-support:carouselDots",
 					"label": "supports.sgs.carouselDots",
-					"count": 3,
+					"count": 5,
 					"examples": [
 						"sgs/container",
 						"sgs/gallery",
-						"sgs/testimonial-slider"
+						"sgs/post-grid",
+						"sgs/testimonial-slider",
+						"sgs/trustpilot-reviews"
 					],
 					"motion": false
 				},
@@ -2360,13 +2363,13 @@
 				{
 					"id": "sgs-support:enabledExtensions",
 					"label": "supports.sgs.enabledExtensions",
-					"count": 21,
+					"count": 91,
 					"examples": [
-						"sgs/business-info",
-						"sgs/button",
-						"sgs/container",
-						"sgs/heading",
-						"sgs/hero"
+						"sgs/accordion",
+						"sgs/account",
+						"sgs/audio",
+						"sgs/before-after",
+						"sgs/brand-strip"
 					],
 					"motion": false
 				},
@@ -2594,7 +2597,7 @@
 				{
 					"id": "sgs-support:spacingDefaults",
 					"label": "supports.sgs.spacingDefaults",
-					"count": 20,
+					"count": 21,
 					"examples": [
 						"sgs/account",
 						"sgs/buybox",
@@ -2635,6 +2638,15 @@
 						"sgs/heading",
 						"sgs/label",
 						"sgs/text"
+					],
+					"motion": false
+				},
+				{
+					"id": "sgs-support:trim",
+					"label": "supports.sgs.trim",
+					"count": 1,
+					"examples": [
+						"sgs/trust-bar"
 					],
 					"motion": false
 				},
@@ -2723,7 +2735,7 @@
 				{
 					"id": "extension:commerceLook",
 					"label": "extension commerceLook (commerce-look/attributes.js)",
-					"count": 689,
+					"count": 769,
 					"examples": [
 						"sgsActionsMargin",
 						"sgsAddressFormColumnGap",
@@ -2760,7 +2772,7 @@
 				{
 					"id": "extension:filterLook",
 					"label": "extension filterLook (product-filter-look.js)",
-					"count": 23,
+					"count": 36,
 					"examples": [
 						"sgsChipAllCount",
 						"sgsChipAllLabel",
@@ -3973,6 +3985,27 @@
 				{
 					"id": "snapshot-key:settings.useRootPaddingAwareAlignments",
 					"label": "theme-snapshot settings.useRootPaddingAwareAlignments",
+					"count": 1,
+					"examples": [],
+					"motion": false
+				},
+				{
+					"id": "snapshot-key:settings.viewport",
+					"label": "theme-snapshot settings.viewport",
+					"count": 1,
+					"examples": [],
+					"motion": false
+				},
+				{
+					"id": "snapshot-key:settings.viewport.mobile",
+					"label": "theme-snapshot settings.viewport.mobile",
+					"count": 1,
+					"examples": [],
+					"motion": false
+				},
+				{
+					"id": "snapshot-key:settings.viewport.tablet",
+					"label": "theme-snapshot settings.viewport.tablet",
 					"count": 1,
 					"examples": [],
 					"motion": false
