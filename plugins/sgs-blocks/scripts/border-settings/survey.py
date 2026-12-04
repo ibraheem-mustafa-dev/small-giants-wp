@@ -108,7 +108,7 @@ def load_exceptions(path=None):
 
 def db_names(block):
     try:
-        con = sqlite3.connect('file:%s?mode=ro' % DB_PATH.replace('\\', '/'), uri=True)
+        con = sqlite3.connect('file:%s?mode=ro' % str(DB_PATH).replace('\\', '/'), uri=True)
         rows = con.execute("select attr_name from block_attributes where block_slug=? and source='sgs'", ('sgs/' + block,)).fetchall()
         con.close()
         return {r[0] for r in rows if MENTIONS.search(r[0])}
