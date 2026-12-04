@@ -67,6 +67,9 @@ MENTIONS = re.compile(r'border|radius', re.I)
 EXCLUDED = {
     ('nav-bar-menu', 'triggerMagnetRadius'): 'the pointer pull distance in pixels of the burger magnet effect, not a corner radius',
     ('nav-bar-menu', 'triggerDetachRadius'): 'the detach distance of the burger magnet effect (9999px = never), not a corner radius',
+    ('nav-bar-menu', 'burgerBar1BorderRadius'): 'rounds bar 1 of the burger icon (a glyph part), not a box border',
+    ('nav-bar-menu', 'burgerBar2BorderRadius'): 'rounds bar 2 of the burger icon (a glyph part), not a box border',
+    ('nav-bar-menu', 'burgerBar3BorderRadius'): 'rounds bar 3 of the burger icon (a glyph part), not a box border',
 }
 
 TYPE_BOTH = frozenset(('string', 'object'))

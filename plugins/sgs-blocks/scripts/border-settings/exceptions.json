@@ -72,5 +72,93 @@
 			"reason": "Saved in local-mamas (a copy of the live shop): 14 pages and templates carry it. It stays as it is; splitting it would orphan that content.  Readers to move together when it is split into the group shape (width box, style, colour, Hover): the same generated table and table.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
 		}
 	],
-	"render_path": []
+	"render_path": [
+		{
+			"block": "multi-button",
+			"prefix": "childBtn",
+			"reason": "The group's default child border is a custom property chain read by the child buttons, var(--sgs-btn-border, var(--sgs-mb-btn-border-default, transparent)). A literal assembler border-color on `.group .sgs-btn` (0,2,0) would override a child's own colour, and on a :where() selector it would never show, because button/style.css always sets border-color on the child. Painting it through the assembler means rewriting the button default ladder that the Customizer presets (class-button-presets-customiser.php) and woocommerce.css also feed. Readers: src/blocks/multi-button/render.php, src/blocks/button/style.css, includes/class-button-presets-customiser.php."
+		},
+		{
+			"block": "nav-bar-menu",
+			"prefix": "item",
+			"reason": "The border has a Current state (`[aria-current]`), hover treatments swap, sweep (a ::after band) and none, and a label-scope band, none of which sgs_border_element_decls() expresses. Readers: includes/nav-menu-css.php, nav-menu-item-border-featured-css.php, nav-menu-item-hover-scope-css.php. Moving it needs a current colour state and a hover-treatment option in the assembler."
+		},
+		{
+			"block": "nav-bar-menu",
+			"prefix": "submenu",
+			"reason": "Printed as custom properties (--sgs-nm-submenu-border-width, --sgs-nm-submenu-radius-*) that a static stylesheet reads with token fallbacks, in bar, drawer and drill modes; the assembler prints real properties and zero for unset sides, which would override those fallbacks. Readers: includes/nav-menu-submenu-css.php, includes/nav-drawer-menu-section-css.php. Moving it needs a custom-property output mode in the assembler."
+		},
+		{
+			"block": "nav-bar-menu",
+			"prefix": "featured",
+			"reason": "featuredRadius and featuredRadiusHover are numbers (px) with a hover pair, not a corner object; moving them means an attribute type change plus a batch sweep of saved posts (FP-14), a scope call for Bean. Reader: includes/nav-menu-item-border-featured-css.php."
+		},
+		{
+			"block": "nav-drawer-menu",
+			"prefix": "item",
+			"reason": "The border has a Current state (`[aria-current]`), hover treatments swap, sweep (a ::after band) and none, and a label-scope band, none of which sgs_border_element_decls() expresses. Readers: includes/nav-menu-css.php, nav-menu-item-border-featured-css.php, nav-menu-item-hover-scope-css.php. Moving it needs a current colour state and a hover-treatment option in the assembler."
+		},
+		{
+			"block": "nav-drawer-menu",
+			"prefix": "submenu",
+			"reason": "Printed as custom properties (--sgs-nm-submenu-border-width, --sgs-nm-submenu-radius-*) that a static stylesheet reads with token fallbacks, in bar, drawer and drill modes; the assembler prints real properties and zero for unset sides, which would override those fallbacks. Readers: includes/nav-menu-submenu-css.php, includes/nav-drawer-menu-section-css.php. Moving it needs a custom-property output mode in the assembler."
+		},
+		{
+			"block": "nav-drawer-menu",
+			"prefix": "featured",
+			"reason": "featuredRadius and featuredRadiusHover are numbers (px) with a hover pair, not a corner object; moving them means an attribute type change plus a batch sweep of saved posts (FP-14), a scope call for Bean. Reader: includes/nav-menu-item-border-featured-css.php."
+		},
+		{
+			"block": "nav-bar-menu",
+			"prefix": "burger",
+			"reason": "The burger trigger's border is hand-built in includes/nav-menu-trigger-css.php with per-device string radius and the trigger's own mode branches (icon, text, icon-and-text) and hover; moving it means rewriting that trigger painter, which the live header uses. Reader: includes/nav-menu-trigger-css.php."
+		},
+		{
+			"block": "mega-panel",
+			"prefix": "group",
+			"reason": "The resting colour is a custom property (--sgs-mm-group-border-resting) read by the cards tile in style.css, and the hover colour shares one hover rule with the lift transform in render.php; the assembler's hover would need to take extra declarations in its rule. The editor control is on SgsBorderControl. Readers: src/blocks/mega-panel/render.php, src/blocks/mega-panel/style.css."
+		},
+		{
+			"block": "social-icons",
+			"prefix": "childIcon",
+			"reason": "The child icon blocks inherit width, style and colour through custom properties set on the parent, so there is no single element to give the assembler. Reader: src/blocks/social-icons/render.php and the child icon stylesheet."
+		},
+		{
+			"block": "container",
+			"prefix": "gridItem",
+			"reason": "gridItemBorder is a CSS shorthand string (\"1px solid primary\") rendered by includes/helpers-grid-item.php and includes/class-sgs-container-wrapper.php for four blocks. Splitting it into width, style and colour attributes needs a stored-value migration (a sweep of saved posts, FP-14) and a render rewrite in both shared files, so it is its own task, together with the gridItemBorder composite_border entry."
+		},
+		{
+			"block": "post-grid",
+			"prefix": "card",
+			"reason": "cardRadius feeds the shared --sgs-card-radius custom property that the theme stylesheets and the REST card renderer read, so a radius declaration on the card element cannot replace it. Readers: src/blocks/post-grid/render-scoped-css.php, the card stylesheet, the REST card renderer."
+		}
+	],
+	"ui": [
+		{
+			"kind": "a",
+			"file": "src/blocks/process-steps/edit.js",
+			"reason": "The picker edits connectorLineStyle, the solid, dashed or dotted style of the connector line between steps. Solid is a filled bar that can take a gradient; dashed and dotted are a one-side border on a zero-size box. Colour and thickness are separate connector settings, so this is a line style, not a box border."
+		},
+		{
+			"kind": "a",
+			"file": "src/blocks/timeline/edit.js",
+			"reason": "The picker edits connectorLineStyle, the solid, dashed or dotted style of the timeline's connector rail. Solid is a filled bar that can take a gradient; dashed and dotted are a one-side border on a zero-size box. Colour and thickness are separate connector settings, so this is a line style, not a box border."
+		},
+		{
+			"kind": "d",
+			"file": "src/blocks/container/components/GridItemDefaultsPanel.js",
+			"reason": "Edits gridItemBorder, a CSS shorthand string stored as one attribute; it stays with the gridItem render_path and composite_border exceptions until gridItemBorder is split."
+		},
+		{
+			"kind": "radius",
+			"file": "src/blocks/container/components/GridItemDefaultsPanel.js",
+			"reason": "gridItemBorderRadius sits beside gridItemBorder, painted with it by the same shared grid-item helper; it moves with the gridItem split."
+		},
+		{
+			"kind": "radius",
+			"file": "src/blocks/post-grid/components/CardStylePanel.js",
+			"reason": "cardRadius sets the shared --sgs-card-radius custom property read by the theme stylesheets and the REST card renderer (see the post-grid card render_path exception)."
+		}
+	]
 }

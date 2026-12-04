@@ -87,6 +87,7 @@ from calls import (
     js_elements,
     reconcile_call_site,
     resolve_wrappers,
+    ui_exceptions_apply,
     ui_findings,
     wrapper_tags_of,
 )
@@ -142,7 +143,7 @@ def census():
     wrappers = wrapper_tags_of()
     sites = [reconcile_call_site(s, blocks, ext) for s in find_call_sites(blocks, ext, elements)]
     sites = resolve_wrappers(sites, blocks, ext, wrappers, elements)
-    ui = ui_findings(blocks, ext, sites, wrappers, elements)
+    ui, ui_problems = ui_exceptions_apply(ui_findings(blocks, ext, sites, wrappers, elements), load_exceptions())
     by_group = {}
     for s in sites:
         for g in s['groups']:
@@ -175,7 +176,7 @@ def census():
         if dn != disk:
             db_findings.append('%s: only in block.json %s; only in DB %s' % (block, sorted(disk - dn), sorted(dn - disk)))
     return {
-        'exception_problems': exception_problems(exceptions, all_groups),
+        'exception_problems': exception_problems(exceptions, all_groups) + ui_problems,
         'blocks': blocks, 'groups': all_groups, 'sites': sites, 'unrecognised': sorted(unrecognised),
         'excluded_missing': excluded_missing, 'db_findings': db_findings, 'extension_attrs': len(ext), 'ui': ui,
         'extras_only': ['%s.%s (%s)' % (g['block'], g['prefix'], ', '.join(g['extras'])) for g in orphans],
