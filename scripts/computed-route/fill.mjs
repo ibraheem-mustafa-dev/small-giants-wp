@@ -42,6 +42,7 @@ import { widthLadderWrites } from './lib/fill-width-ladder.mjs';
 import { residualCssWrites, PASS as PASS_RESIDUAL } from './lib/fill-residual-css.mjs';
 import { stepRungWrites } from './lib/fill-step-rungs.mjs';
 import { dimensionWrites } from './lib/fill-dimensions.mjs';
+import { heightFloorWrites } from './lib/fill-height-floor.mjs';
 import { gridTrackWrites, confirmable } from './lib/fill-grid-tracks.mjs';
 import { inventoryModel } from './lib/skeleton-model.mjs';
 import { partMarginWrites } from './lib/fill-part-margin.mjs';
@@ -323,9 +324,12 @@ export async function fillSurface( o ) {
 		// A margin the draft states on a part only at some widths, where the part is the block's only visible element there, is the block's own margin (lib/fill-part-margin.mjs).
 		const partMargins = partMarginWrites( { nodes, flat, refOf, reads, db, unmapped: dims.unmapped, calFor: nodeCal, snapshot } );
 		result.writes.push( ...ladder.writes, ...dims.writes, ...partMargins.writes );
+		// A declared height whose content fits is the block's minimum where the block holds both (lib/fill-height-floor.mjs).
+		const floors = heightFloorWrites( { nodes, flat, refOf, reads, db, writes: result.writes, calFor: nodeCal, snapshot } );
+		result.writes = [ ...result.writes.filter( ( w ) => ! floors.dropped.includes( w ) ), ...floors.writes ];
 		result.settled.push( ...passSettled( result.unmapped, ladder.unmapped, 'width-ladder', ladder.answered ), ...passSettled( ladder.unmapped, dims.unmapped, 'dimension', dims.answered ), ...passSettled( dims.unmapped, partMargins.unmapped, 'part-margin', partMargins.answered ) );
 		result.unmapped = partMargins.unmapped;
-		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes );
+		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes, ...floors.notes );
 		// A step between the read widths that a written per-device setting cannot hold, as a scoped @media rule at the draft's threshold (lib/fill-step-rungs.mjs).
 		const stepRungs = stepRungWrites( { nodes, flat, refOf, reads, writes: result.writes, scope: o.surface, entries: loadLedger( ledgerFile ) } );
 		addEntries( ledgerFile, stepRungs.ledger );

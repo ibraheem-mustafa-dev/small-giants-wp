@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "out.dropped.push( ...own );",
+		"replace": "out.dropped.push();",
+		"why": "the height write stays in the write list beside the minimum, so the box is fixed after all"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": ".filter( ( [ , e, h ] ) => null === e || e > h + PX_TOL );",
+		"replace": ".filter( () => false );",
+		"why": "a box the draft overflows, or whose content height is unknown, is turned into a minimum that grows it"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": ".filter( ( [ , v ] ) => ! VISIBLE.has( v ) );",
+		"replace": ".filter( () => false );",
+		"why": "a box that crops or scrolls loses its fixed height"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "! widths.every( ( w ) => PLAIN_LENGTH.test( declared[ w ] ) )",
+		"replace": "false",
+		"why": "a percentage, an expression or an undeclared height is written as a minimum"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "if ( statedFloor || ! calibratedAt( cal, slot, 'min-height' ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a minimum the draft states is overwritten, and a block with no minimum setting is asked for one"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "node.attributes[ attr ] = value;",
+		"replace": "",
+		"why": "a height the minimum cannot hold is lost: neither setting is written"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "const isHeight = ( w ) => 'height' === physical( w.prop ?? '' ) && ! w.state && ! w.unit;",
+		"replace": "const isHeight = ( w ) => ! w.unit;",
+		"why": "a hover height or a width is moved to the minimum height"
+	}
+]
