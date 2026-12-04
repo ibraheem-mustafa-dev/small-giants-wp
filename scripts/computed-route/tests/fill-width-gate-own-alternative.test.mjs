@@ -1,6 +1,7 @@
 // A node the skeleton marks `ownAlternativeBelow` (the filter rail: the theme's own drawer opens from the rail's element, below
-// a threshold held in a theme option) is never hidden by a width-gate flag, takes the draft's own threshold unsnapped, and is
-// pinned at the desktop tier only (lib/fill-width-gate.mjs, FR-48-50 step 3).
+// a threshold held in a theme option) is never hidden by a width-gate flag, takes the draft's own threshold snapped to a tier
+// within 5% (FR-48-50 step 1, with its `breakpoint-snap` ledger entry; Bean 2026-12-04) or else as it is, and is pinned at the
+// desktop tier only (lib/fill-width-gate.mjs, FR-48-50 step 3).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { widthGateWrites, desktopOnlyPin } from '../lib/fill-width-gate.mjs';
@@ -24,14 +25,27 @@ function run( { marked, width = { w: '>=', n: 1060 }, pinEdge = STICKY, withGate
 }
 const hideFlags = ( r ) => r.writes.filter( ( w ) => /^sgsHideOn/.test( w.attr ) );
 
-test( 'MUST FAIL: a marked rail gets no hide flag and no scoped rule, and the draft\'s own 1060 goes on the node unsnapped', () => {
+test( 'MUST FAIL: a marked rail gets no hide flag and no scoped rule, and the draft\'s own 1060 snaps to the 1024 tier with a ledger entry', () => {
 	const { flat, r } = run( { marked: true } );
 	assert.deepEqual( hideFlags( r ), [] );
 	assert.equal( flat[ 0 ].attributes.sgsHideOnMobile, undefined );
 	assert.equal( flat[ 0 ].attributes.sgsHideOnTablet, undefined );
 	assert.equal( flat[ 0 ].attributes.sgsCustomCss, undefined );
-	assert.deepEqual( flat[ 0 ].ownAlternativeBelow, { ...MARK, value: 1060 } );
-	assert.deepEqual( r.ledger, [], 'the threshold is not snapped to a tier, so no snap entry' );
+	assert.deepEqual( flat[ 0 ].ownAlternativeBelow, { ...MARK, value: 1024 } );
+	assert.equal( r.ledger.length, 1 );
+	assert.deepEqual( r.ledger[ 0 ].snap, { draft: 1060, tier: 1024, distance: 36 } );
+	assert.equal( r.ledger[ 0 ].expected.rule, 'breakpoint-snap' );
+	assert.match( r.notes.join( ' ' ), /= 1024px \(the draft's condition, 1060px snapped to the 1024px tier\)/ );
+} );
+
+test( 'MUST FAIL: a marked rail\'s 782 snaps to the 768 tier; 1200, outside 5%, is written as it is with no entry', () => {
+	const near = run( { marked: true, width: { w: '>=', n: 782 } } );
+	assert.equal( near.flat[ 0 ].ownAlternativeBelow.value, 768 );
+	assert.deepEqual( near.r.ledger.map( ( e ) => e.snap ), [ { draft: 782, tier: 768, distance: 14 } ] );
+	const far = run( { marked: true, width: { w: '>=', n: 1200 } } );
+	assert.equal( far.flat[ 0 ].ownAlternativeBelow.value, 1200 );
+	assert.deepEqual( far.r.ledger, [] );
+	assert.match( far.r.notes.join( ' ' ), /= 1200px \(the draft's condition\)/ );
 } );
 
 test( 'MUST FAIL: a marked rail is pinned at the desktop tier only, and the earlier write record follows', () => {
@@ -70,14 +84,15 @@ function readGated( { thresholds, sweepAt = [ 1056, 1072 ], parentHolds = false 
 	return { flat, r };
 }
 
-test( 'MUST FAIL: a gate the read made takes the one draft threshold the sweep step holds (1060), never a tier', () => {
+test( 'MUST FAIL: a gate the read made takes the one draft threshold the sweep step holds (1060), then snaps it to 1024', () => {
 	const { flat, r } = readGated( { thresholds: [ 768, 1060, 1160, 1280 ] } );
-	assert.deepEqual( flat[ 1 ].ownAlternativeBelow, { ...MARK, value: 1060 } );
+	assert.deepEqual( flat[ 1 ].ownAlternativeBelow, { ...MARK, value: 1024 } );
+	assert.deepEqual( r.ledger.map( ( e ) => e.snap ), [ { draft: 1060, tier: 1024, distance: 36 } ] );
 	assert.deepEqual( hideFlags( r ), [] );
 	assert.deepEqual( r.unmapped, [] );
-	assert.match( r.notes.join( ' ' ), /= 1060px \(the draft's code threshold, found between 1056 and 1072px/ );
+	assert.match( r.notes.join( ' ' ), /= 1024px \(the draft's code threshold, found between 1056 and 1072px by the width sweep, 1060px snapped/ );
 	// The step may sit on an ancestor node that holds the rail.
-	assert.equal( readGated( { thresholds: [ 1060, 1280 ], parentHolds: true } ).flat[ 1 ].ownAlternativeBelow.value, 1060 );
+	assert.equal( readGated( { thresholds: [ 1060, 1280 ], parentHolds: true } ).flat[ 1 ].ownAlternativeBelow.value, 1024 );
 } );
 
 test( 'a gate the read made with no single draft threshold in the sweep step writes no value and says why', () => {

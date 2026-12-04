@@ -71,7 +71,7 @@ function register_shop_filter_customizer_settings( \WP_Customize_Manager $wp_cus
 		),
 		'sgs_shop_filter_drawer_breakpoint' => array(
 			'type'    => 'number',
-			'default' => 782,
+			'default' => 768,
 			'label'   => __( 'Drawer breakpoint (px) — filters become a mobile drawer below this width', 'sgs-theme' ),
 		),
 		'sgs_shop_result_count_enabled'     => array(

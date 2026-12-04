@@ -155,11 +155,11 @@ test( 'F-28 negative control: open, the panel is the full-height sheet at 375 an
 			await setLayout( page, cls );
 			await page.evaluate( ( w ) => {
 				const d = document.getElementById( 'sgs-shop-filters' );
-				w < 782 ? d.showModal() : d.show();
+				w < 768 ? d.showModal() : d.show();
 			}, width );
 			await page.waitForTimeout( 450 );
 			const box = await panelBox( page );
-			if ( width < 782 ) {
+			if ( width < 768 ) {
 				assert.equal( box.position, 'fixed', `${ cls } at ${ width }` );
 				assert.equal( box.height, 800, `${ cls } at ${ width }: the sheet fills the viewport` );
 			} else {
@@ -282,12 +282,12 @@ function differences( a, b ) {
 	return diffs;
 }
 
-test( 'F-68: option never saved, every drawer part computes what woocommerce.css alone gave before the move', { skip: Boolean( WC_CSS ) }, async () => {
+test( 'F-68: option saved at 782 (the default until 2026-12-04), every drawer part computes what woocommerce.css alone gave before the move', { skip: Boolean( WC_CSS ) }, async () => {
 	const before = execFileSync( 'git', [ 'show', `${ BEFORE_MOVE }:theme/sgs-theme/assets/css/woocommerce.css` ], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 24 } );
 	assert.match( before, /@media \( max-width: 781\.98px \)/, 'the old file holds the rules this test compares' );
 	for ( const width of [ 375, 781, 782, 1060, 1440 ] ) {
 		const oldPage = await open( width, { css: before } );
-		const newPage = await open( width );
+		const newPage = await open( width, { saved: 782 } );
 		const a = await computedParts( oldPage, 782 );
 		const b = await computedParts( newPage, 782 );
 		await oldPage.close();
@@ -312,7 +312,7 @@ async function presentation( width, saved ) {
 	await page.evaluate( ( bp ) => {
 		const d = document.getElementById( 'sgs-shop-filters' );
 		window.innerWidth < bp ? d.showModal() : d.show();
-	}, saved ?? 782 );
+	}, saved ?? 768 );
 	await page.waitForTimeout( 450 );
 	const opened = await page.evaluate( () => {
 		const d = document.getElementById( 'sgs-shop-filters' );
@@ -332,10 +332,11 @@ async function presentation( width, saved ) {
 }
 
 for ( const [ saved, cases ] of [
-	[ undefined, [ [ 375, 'drawer' ], [ 781, 'drawer' ], [ 782, 'sidebar' ], [ 1440, 'sidebar' ] ] ],
+	[ undefined, [ [ 375, 'drawer' ], [ 767, 'drawer' ], [ 768, 'sidebar' ], [ 781, 'sidebar' ], [ 1440, 'sidebar' ] ] ],
+	[ 1024, [ [ 375, 'drawer' ], [ 900, 'drawer' ], [ 1023, 'drawer' ], [ 1024, 'sidebar' ], [ 1440, 'sidebar' ] ] ],
 	[ 1060, [ [ 375, 'drawer' ], [ 900, 'drawer' ], [ 1059, 'drawer' ], [ 1060, 'sidebar' ], [ 1080, 'sidebar' ], [ 1440, 'sidebar' ] ] ],
 ] ) {
-	const label = saved === undefined ? 'never saved (782)' : `saved ${ saved } (MUST FAIL on the old CSS)`;
+	const label = saved === undefined ? 'never saved (768)' : `saved ${ saved } (MUST FAIL on the old CSS)`;
 	test( `F-68: option ${ label }: the drawer below the breakpoint, the sidebar from it`, async () => {
 		const wrong = [];
 		for ( const [ width, want ] of cases ) {

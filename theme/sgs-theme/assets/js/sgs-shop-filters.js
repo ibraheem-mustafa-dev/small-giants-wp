@@ -2,7 +2,7 @@
  * SGS Shop Filter Drawer — Native <dialog> Bottom Sheet (Mobile) / In-Flow Sidebar (Desktop)
  *
  * Behaviour (the breakpoint is `sgsShopFilters.breakpoint`, the Customizer's
- * Shop Filters > Drawer breakpoint, 782px by default; the drawer CSS switches at
+ * Shop Filters > Drawer breakpoint, 768px (the tablet tier) by default; the drawer CSS switches at
  * the same width, inc/shop-filters-drawer-css.php):
  *   From the breakpoint up: the filters block is a static, always-open,
  *                      NON-MODAL <dialog open> — renders in-flow as today's
@@ -60,11 +60,11 @@
 	 */
 	const SETTINGS = window.sgsShopFilters || {};
 
-	// px — 782 (WP admin's breakpoint) by default; configurable via the Customizer
+	// px — 768 (the tablet tier) by default; configurable via the Customizer
 	// (Shop Filters -> Drawer breakpoint) for a client whose draft switches to a
 	// drawer at a different width. The theme prints the drawer CSS's media queries
 	// from the same value (inc/shop-filters-drawer-css.php).
-	const BREAKPOINT = Number( SETTINGS.breakpoint ) > 0 ? Number( SETTINGS.breakpoint ) : 782;
+	const BREAKPOINT = Number( SETTINGS.breakpoint ) > 0 ? Number( SETTINGS.breakpoint ) : 768;
 	const SCROLL_REVEAL_PX = () => window.innerHeight; // ~1 viewport of scroll.
 
 	/** Main init — runs once after DOM is ready. */

@@ -3,12 +3,12 @@
  *
  * NOT enqueued on its own. inc/shop-filters-drawer-css.php reads this file and prints it with
  * wp_add_inline_style() right after woocommerce.css (handle `sgs-woocommerce`), with every
- * `max-width: 781.98px` and `min-width: 782px` below rewritten from the Customizer's
- * Shop Filters > Drawer breakpoint (`sgs_shop_filter_drawer_breakpoint`, default 782), the same
+ * `max-width: 767.98px` and `min-width: 768px` below rewritten from the Customizer's
+ * Shop Filters > Drawer breakpoint (`sgs_shop_filter_drawer_breakpoint`, default 768, the tablet tier), the same
  * value sgs-shop-filters.js switches between the sheet and the sidebar on. At the default the
- * file prints unchanged, so a site that never sets the option renders as before.
+ * file prints unchanged.
  *
- * Write every media query here as `( max-width: 781.98px )` (the drawer) or `( min-width: 782px )`
+ * Write every media query here as `( max-width: 767.98px )` (the drawer) or `( min-width: 768px )`
  * (the sidebar), and keep the rules in the order they had in woocommerce.css: printed after the
  * whole file, a rule here wins every tie against a rule there, and none of woocommerce.css's
  * later rules ties with these (each later rule on the same element is more specific, less
@@ -16,7 +16,7 @@
  */
 
 /* ── 8a. Shop layout: one column, and room for the floating Filter button ── */
-@media ( max-width: 781.98px ) {
+@media ( max-width: 767.98px ) {
 	/* Mobile: single column; aside sits above grid (no-JS fallback) */
 	.wp-block-sgs-container.sgs-shop-layout {
 		display: block;
@@ -33,7 +33,7 @@
 
 /* ── 8c. The Filter button ── */
 /* JS-enhanced mobile: show the toggle. */
-@media ( max-width: 781.98px ) {
+@media ( max-width: 767.98px ) {
 	body.is-enhanced .sgs-shop-filters__toggle {
 		/* ── Toggle-only layout (NOT owned by .btn-primary) ── */
 		display: inline-flex;       /* icon + label row (.btn is inline-block) */
@@ -74,7 +74,7 @@
 }
 
 /* ── 8d. The bottom sheet and its motion ── */
-@media ( max-width: 781.98px ) {
+@media ( max-width: 767.98px ) {
 	dialog#sgs-shop-filters:modal {
 		/* Bottom sheet: full width, ~85vh, anchored to the viewport bottom. */
 		position: fixed;
@@ -114,7 +114,7 @@
 	 * Keyed on `[open]` rather than `:modal` deliberately — `:modal` stops
 	 * matching the instant `close()` is called, which would kill the exit
 	 * transition. Inside this media query `[open]` implies modal anyway, because
-	 * the non-modal `show()` path only runs at >=782px.
+	 * the non-modal `show()` path only runs from the breakpoint up.
 	 *
 	 * Easing is a decelerate curve, not `ease`: a bottom sheet should arrive fast
 	 * and settle, the way a physical panel does. */
@@ -177,7 +177,7 @@
 }
 
 /* ── 8d-i. The sheet footer ── */
-@media ( max-width: 781.98px ) {
+@media ( max-width: 767.98px ) {
 	dialog.sgs-shop-filters:modal .sgs-shop-filters__sheet-footer {
 		display: flex;
 		align-items: center;
@@ -196,7 +196,7 @@
 }
 
 /* ── 8d-ii. The floating Filter button stays hidden from the breakpoint up ── */
-@media ( min-width: 782px ) {
+@media ( min-width: 768px ) {
 	.sgs-shop-filters__sticky-trigger {
 		display: none !important;
 	}
@@ -204,7 +204,7 @@
 
 /* ── 8k. The outlined Filter button ── */
 /* Filter button: outlined text in capitals, and its place in the toolbar. */
-@media ( max-width: 781.98px ) {
+@media ( max-width: 767.98px ) {
 	body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle,
 body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle.sgs-pressed,
 :where(:root:not(.sgs-touch-input)) body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle:hover {
@@ -232,7 +232,7 @@ body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle.sgs-pressed,
 
 /* ── 8j. First paint: the aside before its script runs ── */
 /* Below the drawer breakpoint the panel is a closed dialog, so the aside is never part of the page. */
-@media ( max-width: 781.98px ) {
+@media ( max-width: 767.98px ) {
 	body.is-enhanced aside#sgs-shop-filters {
 		display: none;
 	}

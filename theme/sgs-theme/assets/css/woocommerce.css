@@ -463,7 +463,7 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
  * From the drawer breakpoint up: CSS grid — sidebar left, grid right.
  * Below it (is-enhanced): sidebar is off-canvas; toggle is visible.
  * The breakpoint is the Customizer's Shop Filters > Drawer breakpoint
- * (`sgs_shop_filter_drawer_breakpoint`, default 782px). Every rule that switches
+ * (`sgs_shop_filter_drawer_breakpoint`, default 768px). Every rule that switches
  * at it lives in shop-filters-drawer.css, which inc/shop-filters-drawer-css.php
  * prints right after this file with its queries set from that value.
  */
@@ -743,7 +743,7 @@ body.sgs-shop-filters-no-desktop-heading .sgs-shop-filters:not(:modal) .sgs-shop
  * `.sgs-shop-filters` is now a <dialog> element (converted at runtime by
  * sgs-shop-filters.js — the template still authors a plain <aside>). Two
  * presentations, one DOM:
- *   - From the drawer breakpoint up (782px by default): opened NON-MODALLY via `.show()` — renders in-flow,
+ *   - From the drawer breakpoint up (768px by default): opened NON-MODALLY via `.show()` — renders in-flow,
  *     using the SAME sticky-sidebar rules above (`.sgs-shop-filters`), no
  *     ::backdrop, no top layer.
  *   - Below it: opened via `.showModal()` — promoted to the browser's

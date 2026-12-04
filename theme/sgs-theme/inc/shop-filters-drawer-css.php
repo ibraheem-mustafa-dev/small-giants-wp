@@ -2,7 +2,7 @@
 /**
  * SGS Shop filter drawer: the breakpoint rules, printed from the drawer breakpoint option.
  *
- * The Customizer's Shop Filters > Drawer breakpoint (`sgs_shop_filter_drawer_breakpoint`, default 782,
+ * The Customizer's Shop Filters > Drawer breakpoint (`sgs_shop_filter_drawer_breakpoint`, default 768,
  * registered in inc/shop-filters-settings.php) sets the width below which the filter panel is a bottom
  * sheet behind a Filter button and from which it is a sidebar. sgs-shop-filters.js switches on it
  * (`sgsShopFilters.breakpoint`); the CSS that goes with each presentation lives in
@@ -20,10 +20,10 @@ namespace SGS\Theme;
 defined( 'ABSPATH' ) || exit;
 
 /** The width the drawer CSS is written at (assets/css/shop-filters-drawer.css) and the option's default. */
-const SHOP_FILTER_DRAWER_DEFAULT_BREAKPOINT = 782;
+const SHOP_FILTER_DRAWER_DEFAULT_BREAKPOINT = 768;
 
 /**
- * The drawer breakpoint in px: the saved option, or 782 when it is unset, zero or not a number.
+ * The drawer breakpoint in px: the saved option, or 768 when it is unset, zero or not a number.
  *
  * @return int
  */
@@ -34,9 +34,9 @@ function shop_filter_drawer_breakpoint(): int {
 
 /**
  * The drawer CSS for a breakpoint: assets/css/shop-filters-drawer.css with each drawer query
- * (`max-width: 781.98px`) moved to just below the breakpoint and each sidebar query
- * (`min-width: 782px`) to the breakpoint. Matches the deployed, minified file too
- * (`@media (max-width:781.98px)`).
+ * (`max-width: 767.98px`) moved to just below the breakpoint and each sidebar query
+ * (`min-width: 768px`) to the breakpoint. Matches the deployed, minified file too
+ * (`@media (max-width:767.98px)`).
  *
  * @param int $breakpoint Drawer breakpoint in px.
  * @return string The CSS, or '' when the file cannot be read.
@@ -51,12 +51,12 @@ function shop_filter_drawer_css( int $breakpoint ): string {
 		return $source;
 	}
 	$css = preg_replace(
-		'/@media\s*\(\s*max-width:\s*781\.98px\s*\)/',
+		'/@media\s*\(\s*max-width:\s*767\.98px\s*\)/',
 		sprintf( '@media ( max-width: %spx )', number_format( $breakpoint - 0.02, 2, '.', '' ) ),
 		$source
 	);
 	return (string) preg_replace(
-		'/@media\s*\(\s*min-width:\s*782px\s*\)/',
+		'/@media\s*\(\s*min-width:\s*768px\s*\)/',
 		sprintf( '@media ( min-width: %dpx )', $breakpoint ),
 		(string) $css
 	);

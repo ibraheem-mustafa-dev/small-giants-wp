@@ -9,8 +9,9 @@
 //      threshold (or left when the node holds it already) and no hiding flag, which would hide the alternative too. A node
 //      the skeleton marks `ownAlternativeBelow` ({ setting, scope: 'theme-mod' }: the filter rail, whose alternative is the
 //      theme's own drawer, opened from the rail's element itself, with its threshold in a theme option) is step 3 as well: no
-//      hiding flag, the draft's own threshold (px, never snapped to a tier) written as `ownAlternativeBelow.value` on the
-//      node for the site build to write to the named theme option, and the node pinned at the desktop tier only;
+//      hiding flag, the draft's own threshold (px, snapped to a tier within 5% as in step 2, with its ledger entry) written
+//      as `ownAlternativeBelow.value` on the node for the site build to write to the named theme option, and the node pinned
+//      at the desktop tier only;
 //   4. otherwise a hidden range whose boundaries are all tiers writes the conditional-visibility flags (sgsHideOnMobile,
 //      sgsHideOnTablet, sgsHideOnDesktop; the block must hold them, by the framework DB);
 //   5. otherwise a bounded `@media` rule in the block's Additional CSS (`sgsCustomCss`, scoped to the instance by
@@ -404,7 +405,8 @@ export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads =
 			continue;
 		}
 		// A node the skeleton marks as drawing its own alternative below a theme option's threshold (the filter rail) is never
-		// hidden by a flag: the draft's own threshold goes on the node, unsnapped.
+		// hidden by a flag: the draft's own threshold goes on the node, snapped to a tier within 5% (FR-48-50 step 1) with its
+		// ledger entry, like every other threshold (Bean 2026-12-04).
 		if ( mark ) {
 			const raw = complement( at.shown );
 			const below = 1 === raw.length && 0 === raw[ 0 ][ 0 ] && Infinity > raw[ 0 ][ 1 ] ? raw[ 0 ][ 1 ] : null;
@@ -419,9 +421,16 @@ export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads =
 				t = 1 === found.length ? found[ 0 ] : null;
 				how = `the draft's code threshold, found between ${ step?.join( ' and ' ) }px by the width sweep`;
 			}
-			node.ownAlternativeBelow = { ...mark, ...( t ? { value: t } : {} ) };
+			const snapped = t ? snapThreshold( t ) : null;
+			if ( snapped ) {
+				const e = snapEntry( { scope, ref, snap: { draft: t, tier: snapped.tier, distance: snapped.distance }, entries: [ ...entries, ...out.ledger ], date } );
+				e && out.ledger.push( e );
+				how = `${ how }, ${ t }px snapped to the ${ snapped.tier }px tier`;
+			}
+			const value = snapped ? snapped.tier : t;
+			node.ownAlternativeBelow = { ...mark, ...( value ? { value } : {} ) };
 			t || out.unmapped.push( { node: ref, block: n.name, slot: '', property: 'width gate', value: via, reason: `width-gate: ${ n.name } draws its own alternative below ${ mark.setting }, but the draft's own threshold is not known (${ below ? "the read shows it hidden below a tier only, and the width sweep and the draft's code thresholds do not name one width" : `the draft's conditions (${ via }) hide it at ${ raw.map( ( [ lo, hi ] ) => `${ lo }-${ Infinity === hi ? 'up' : hi - 1 }` ).join( ', ' ) }, not below one width` }); no threshold is written` } );
-			out.notes.push( `${ ref } ${ n.name }: ${ via } is its own alternative below ${ mark.setting }${ t ? ` = ${ t }px (${ how }, not snapped)` : '' }; no hiding flag is written` );
+			out.notes.push( `${ ref } ${ n.name }: ${ via } is its own alternative below ${ mark.setting }${ value ? ` = ${ value }px (${ how })` : '' }; no hiding flag is written` );
 			continue;
 		}
 		for ( const s of snaps ) {

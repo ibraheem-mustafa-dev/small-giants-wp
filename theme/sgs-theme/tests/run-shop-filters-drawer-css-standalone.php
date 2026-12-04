@@ -1,7 +1,7 @@
 <?php
 /**
  * Standalone runner: the drawer CSS is printed from `sgs_shop_filter_drawer_breakpoint`
- * (inc/shop-filters-drawer-css.php). At the default (unset, 782, or a value that is not a
+ * (inc/shop-filters-drawer-css.php). At the default (unset, 768, or a value that is not a
  * positive number) it is assets/css/shop-filters-drawer.css unchanged; at another value every
  * drawer query moves to just below it and the sidebar query to it, in the source file and in its
  * minified form.
@@ -72,11 +72,11 @@ namespace SGS\Theme {
 
 	$source = (string) file_get_contents( $GLOBALS['t_file'] );
 	$check(
-		array( '@media ( max-width: 781.98px )' => 6, '@media ( min-width: 782px )' => 1 ) === $queries( $source ),
+		array( '@media ( max-width: 767.98px )' => 6, '@media ( min-width: 768px )' => 1 ) === $queries( $source ),
 		'the source holds 6 drawer queries, 1 sidebar query and no other: ' . json_encode( $queries( $source ) )
 	);
 
-	foreach ( array( null, 782, '782', 0, '', 'abc' ) as $saved ) {
+	foreach ( array( null, 768, '768', 0, '', 'abc' ) as $saved ) {
 		$label = null === $saved ? 'never saved' : var_export( $saved, true );
 		$check( $source === $printed( $saved ), "default ($label): the file prints unchanged" );
 	}
@@ -88,6 +88,10 @@ namespace SGS\Theme {
 	);
 	$check( preg_replace( '/@media[^{]*/', '', $css ) === preg_replace( '/@media[^{]*/', '', $source ), '1060: only the queries change' );
 	$check(
+		array( '@media ( max-width: 781.98px )' => 6, '@media ( min-width: 782px )' => 1 ) === $queries( $printed( 782 ) ),
+		'782 saved (the default before 2026-12-04): drawer queries at 781.98px, sidebar at 782px'
+	);
+	$check(
 		array( '@media ( max-width: 599.98px )' => 6, '@media ( min-width: 600px )' => 1 ) === $queries( $printed( '600' ) ),
 		'600 saved as text: drawer queries at 599.98px, sidebar at 600px'
 	);
@@ -95,7 +99,7 @@ namespace SGS\Theme {
 	// The deployed file is minified (csso): the same queries without the spaces. The file is read once per process,
 	// so the minified copy is printed by a child process.
 	$min_file = tempnam( sys_get_temp_dir(), 'sgs' );
-	file_put_contents( $min_file, '@media (max-width:781.98px){a{b:c}}@media (min-width:782px){d{e:f}}' );
+	file_put_contents( $min_file, '@media (max-width:767.98px){a{b:c}}@media (min-width:768px){d{e:f}}' );
 	$min_out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' --print 1060 ' . escapeshellarg( $min_file ) );
 	unlink( $min_file );
 	$check( '@media ( max-width: 1059.98px ){a{b:c}}@media ( min-width: 1060px ){d{e:f}}' === $min_out, "minified file: both queries rewritten ($min_out)" );
