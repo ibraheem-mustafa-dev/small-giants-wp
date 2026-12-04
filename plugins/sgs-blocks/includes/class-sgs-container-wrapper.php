@@ -291,6 +291,21 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 		return ! empty( $style_colour['background'] ) || ! empty( $style_colour['gradient'] );
 	}
 
+	/**
+	 * Whether a per-device length setting holds a usable length at any device.
+	 *
+	 * @param mixed $value The stored `{desktop,tablet,mobile}` value.
+	 * @return bool
+	 */
+	private static function has_length_tier( $value ): bool {
+		foreach ( sgs_responsive_normalise_object( $value ) as $tier_value ) {
+			if ( '' !== sgs_length_transform( $tier_value ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static function declares_attribute( $block, string $attribute ): bool {
 			$attributes = null;
 			if ( $block instanceof \WP_Block && isset( $block->block_type->attributes ) && is_array( $block->block_type->attributes ) ) {
@@ -625,6 +640,26 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			$min_height        = $min_height_obj['desktop'] ?? '';
 			$min_height_tablet = $min_height_obj['tablet'] ?? '';
 			$min_height_mobile = $min_height_obj['mobile'] ?? '';
+
+			// Fixed height and height ceiling of the box, per device tier, only on a block that declares the attribute. They are
+			// named boxHeight and boxMaxHeight (beside boxAspectRatio) because a composite block's own `height` setting sizes
+			// one of its parts, never this wrapper.
+			$sgs_box_height_props = array();
+			$sgs_has_box_height   = self::declares_attribute( $block, 'boxHeight' ) && self::has_length_tier( $attributes['boxHeight'] ?? null );
+			if ( $sgs_has_box_height ) {
+				$sgs_box_height_props[] = array(
+					'value'     => $attributes['boxHeight'],
+					'css'       => 'height',
+					'transform' => 'sgs_length_transform',
+				);
+			}
+			if ( self::declares_attribute( $block, 'boxMaxHeight' ) && self::has_length_tier( $attributes['boxMaxHeight'] ?? null ) ) {
+				$sgs_box_height_props[] = array(
+					'value'     => $attributes['boxMaxHeight'],
+					'css'       => 'max-height',
+					'transform' => 'sgs_length_transform',
+				);
+			}
 			// ⛔ The WS-A DUAL-KEY FALLBACK IS GONE (2026-08-12). This used to read
 			// EITHER `verticalAlign` (container/hero/cta/trust-bar) or `alignItems`
 			// (grid-mirror blocks: feature-grid/card-grid/gallery), with
@@ -1162,7 +1197,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				$sgs_box_ratio = $sgs_ar[1] . ( isset( $sgs_ar[2] ) && '' !== $sgs_ar[2] ? ' / ' . $sgs_ar[2] : '' );
 			}
 
-			$sgs_min_height_flex_fill = $has_min_height_capability && $grid_on_inner && ( '' !== $min_height || $has_responsive_min_height || '' !== $sgs_box_ratio );
+			$sgs_min_height_flex_fill = $grid_on_inner && ( ( $has_min_height_capability && ( '' !== $min_height || $has_responsive_min_height || '' !== $sgs_box_ratio ) ) || $sgs_has_box_height );
 			if ( $sgs_min_height_flex_fill ) {
 				$base_outer_decls[] = 'display:flex';
 				$base_outer_decls[] = 'flex-direction:column';
@@ -1650,11 +1685,11 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				$classes[] = 'sgs-container--has-min-height';
 			}
 
-			// A container whose height comes from itself (an aspect ratio, a minimum height, a responsive minimum height) passes
+			// A container whose height comes from itself (an aspect ratio, a fixed height, a minimum height at any tier) passes
 			// that height to its content band, so a child set to fill it fills it (style.css `.sgs-container--sized`). A
 			// grid/flex layout on the band is handled by the flex-fill above; this covers the plain band. Never added to a
 			// container sized by its content.
-			if ( ! $grid_on_inner && ( ( $has_min_height_capability && ( '' !== $min_height || $has_responsive_min_height ) ) || '' !== ( $sgs_box_ratio ?? '' ) ) ) {
+			if ( ! $grid_on_inner && ( ( $has_min_height_capability && ( '' !== $min_height || $has_responsive_min_height ) ) || '' !== ( $sgs_box_ratio ?? '' ) || $sgs_has_box_height ) ) {
 				$classes[] = 'sgs-container--sized';
 			}
 
@@ -1933,7 +1968,8 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// for such a block — it holds only the desktop tier's sides.
 				// See decisions.md for the D-number.
 				|| $sgs_needs_uid_object_tier( $attributes['padding'] ?? null )
-				|| $sgs_needs_uid_object_tier( $attributes['margin'] ?? null );
+				|| $sgs_needs_uid_object_tier( $attributes['margin'] ?? null )
+				|| array() !== $sgs_box_height_props;
 
 			// uid also needed when parallax/ken-burns is active, bg-video is responsive,
 			// base padding/margin needs a scoped (non-inline) home, a base outer
@@ -2197,6 +2233,12 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 					$sgs_flat_band_seed    = implode( ';', $base_band_decls );
 					$responsive_css       .= sgs_container_shared_band_rule( $sgs_flat_band_seed, $classes );
 				}
+			}
+
+			// Fixed height and height ceiling on the outer box: one rule per tier that differs from the tier above. No container
+			// query, because an element cannot be styled by a query on its own size.
+			if ( $uid && $sgs_box_height_props ) {
+				$responsive_css .= sgs_emit_responsive_css( '.' . $uid, $sgs_box_height_props, array( 'container' => false ) );
 			}
 
 			// Base grid/flex real-property scoped rule (Spec 32, D293 no-inline

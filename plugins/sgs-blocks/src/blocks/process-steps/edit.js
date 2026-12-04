@@ -67,6 +67,9 @@ import {
 	connectorLineStyleProps,
 } from '../../utils/connector-line';
 import { spacingDefaultsFor } from '../../utils/spacing-defaults';
+import NumberBorderShadowControls, {
+	numberBorderShadowPreviewStyle,
+} from './number-border-shadow';
 
 // Spec 35 Part B: 2 options, short labels → ToggleGroupControl (mirrors
 // sgs/icon-list's "List content" source toggle).
@@ -503,6 +506,8 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			  ) ),
 		...typographyPreviewStyle( numberTypography, 'number', previewTier ),
 		...tierBoxLonghands( attributes.numberMargin, previewTier, 'margin' ),
+		// The number's own border and shadow, in every layout, as render.php prints them.
+		...numberBorderShadowPreviewStyle( attributes, previewTier, palette ),
 	};
 
 	// A step's own number colours beat the block-wide pair for that step (the list layout draws no badge fill).
@@ -759,6 +764,10 @@ export default function Edit( { attributes, setAttributes, name } ) {
 						blockName={ name }
 						attrName="numberMargin"
 						label={ __( 'Number margin', 'sgs-blocks' ) }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
+					<NumberBorderShadowControls
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>

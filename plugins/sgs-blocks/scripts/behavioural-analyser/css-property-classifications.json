@@ -12142,6 +12142,24 @@
     },
     {
       "slug": "sgs/container",
+      "attr": "boxHeight",
+      "fields": {
+        "css_property": "height",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/container",
+      "attr": "boxMaxHeight",
+      "fields": {
+        "css_property": "max-height",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/container",
       "attr": "columns",
       "fields": {
         "css_property": "grid-template-columns:count",
@@ -18782,7 +18800,10 @@
       "slug": "sgs/google-reviews",
       "attr": "buttonHoverLift",
       "fields": {
-        "css_property": "transform"
+        "css_property": "transform",
+        "css_layer": "OUTER",
+        "css_element": "see-all",
+        "css_state": "hover"
       }
     },
     {
@@ -21372,13 +21393,6 @@
       "fields": {
         "css_property": "background-image,border-color,box-shadow,stroke",
         "css_element": "link"
-      }
-    },
-    {
-      "slug": "sgs/icon",
-      "attr": "colourMode",
-      "fields": {
-        "css_property": "stroke"
       }
     },
     {
@@ -30507,6 +30521,22 @@
         "role": "color",
         "css_element": "number",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "numberBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "numberBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "number"
       }
     },
     {
@@ -52021,6 +52051,23 @@
     },
     {
       "slug": "sgs/process-steps",
+      "attr": "numberBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "numberBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
       "attr": "numberGap",
       "fields": {
         "css_property": "gap",
@@ -52033,6 +52080,22 @@
       "attr": "numberMargin",
       "fields": {
         "css_property": "margin",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "numberShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "numberShadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
         "css_element": "number"
       }
     },

@@ -69,10 +69,12 @@
 	line-height: 1;
 }
 
+/* box-sizing keeps the number's own border (numberBorderWidth) inside its size. */
 .sgs-process-steps__number {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	box-sizing: border-box;
 	width: var(--sgs-step-number-size);
 	height: var(--sgs-step-number-size);
 	margin-bottom: var(--wp--preset--spacing--20);

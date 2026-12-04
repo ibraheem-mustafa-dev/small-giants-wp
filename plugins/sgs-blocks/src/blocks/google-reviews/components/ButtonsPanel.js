@@ -194,15 +194,16 @@ export default function ButtonsPanel( { attributes, setAttributes } ) {
 			>
 				<RangeControl
 					label={ __( 'Lift on hover (px)', 'sgs-blocks' ) }
-					value={ attributes.buttonHoverLift ?? 0 }
+					value={ attributes.buttonHoverLift }
 					onChange={ ( value ) =>
-						setAttributes( { buttonHoverLift: value ?? 0 } )
+						setAttributes( { buttonHoverLift: value } )
 					}
 					min={ 0 }
 					max={ 8 }
 					step={ 1 }
+					allowReset
 					help={ __(
-						'How far both buttons rise when hovered. 0 keeps them still, as Google does.',
+						'How far both buttons rise when hovered. Empty follows the lift of the site’s buttons; 0 keeps them still.',
 						'sgs-blocks'
 					) }
 					__next40pxDefaultSize

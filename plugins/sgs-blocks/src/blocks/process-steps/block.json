@@ -45,7 +45,8 @@
 					"margin"
 				],
 				"borderWidth": [
-					"borderWidth"
+					"borderWidth",
+					"numberBorderWidth"
 				],
 				"borderRadius": [
 					"borderRadius"
@@ -170,6 +171,12 @@
 						"css:background-image": "numberBackgroundGradient",
 						"css:width": "numberSize",
 						"css:height": "numberSize",
+						"css:border-width": "numberBorderWidth",
+						"css:border-color": "numberBorderColour",
+						"css:border-color-gradient": "numberBorderColourGradient",
+						"css:border-style": "numberBorderStyle",
+						"css:box-shadow": "numberShadow",
+						"css:box-shadow-color": "numberShadowColour",
 						"css:font-family": "numberFontFamily",
 						"css:font-size": "numberFontSize",
 						"css:font-weight": "numberFontWeight",
@@ -198,7 +205,7 @@
 							]
 						}
 					},
-					"_note": "numberStyle (circle/square/none variant) is a structural/variant selector, not a style-cluster member — not mapped. Both colour members resolve via default convention (`number`+`Colour`/`Background`). numberColourHoverGradient mirrors the wrapper element's textColourHoverGradient sibling pattern — hover text colour or gradient, ancestor-hover shape (`.step:hover .number{color}`), lifted from sgs/post-grid's textColourHover precedent (see the block's own CLAUDE.md known-precedent registry). When the `layout` attribute (also a structural/variant selector, not mapped) is 'list', render.php suppresses numberBackground/numberBackgroundGradient/numberBackgroundHover — the number keeps numberColour but paints no badge fill, matching the plain-numbered-copy layout. Typography is the full shared TypographyControls/sgs_typography_css_rule() family under prefix 'number'; only set properties are emitted, and unset, style.css's own `:where()` size, weight and line-height defaults stay."
+					"_note": "numberStyle (circle/square/none variant) is a structural/variant selector, not a style-cluster member — not mapped. Both colour members resolve via default convention (`number`+`Colour`/`Background`). numberColourHoverGradient mirrors the wrapper element's textColourHoverGradient sibling pattern — hover text colour or gradient, ancestor-hover shape (`.step:hover .number{color}`), lifted from sgs/post-grid's textColourHover precedent (see the block's own CLAUDE.md known-precedent registry). When the `layout` attribute (also a structural/variant selector, not mapped) is 'list', render.php suppresses numberBackground/numberBackgroundGradient/numberBackgroundHover — the number keeps numberColour but paints no badge fill, matching the plain-numbered-copy layout. Typography is the full shared TypographyControls/sgs_typography_css_rule() family under prefix 'number'; only set properties are emitted, and unset, style.css's own `:where()` size, weight and line-height defaults stay. The number's own border (numberBorderWidth, numberBorderStyle, numberBorderColour, numberBorderColourGradient) prints through sgs_border_element_decls() and its shadow (numberShadow, numberShadowColour) through sgs_shadow_decls(), in every layout and inside the number's size (style.css sets box-sizing). There is no radius setting: numberStyle's stylesheet rule shapes the number, and a gradient border's ring inherits that shape."
 				},
 				"description": {
 					"text": true,
@@ -625,6 +632,44 @@
 			"default": ""
 		},
 		"numberColourHoverGradient": {
+			"type": "string",
+			"default": ""
+		},
+		"numberBorderWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Border width of the step number (per-side box, or a tier object of boxes). Empty draws no border. The border sits inside the number's size."
+		},
+		"numberBorderStyle": {
+			"type": "string",
+			"default": "solid",
+			"enum": [
+				"none",
+				"solid",
+				"dashed",
+				"dotted",
+				"double",
+				"groove",
+				"ridge",
+				"inset",
+				"outset"
+			]
+		},
+		"numberBorderColour": {
+			"type": "string",
+			"default": ""
+		},
+		"numberBorderColourGradient": {
+			"type": "string",
+			"default": "",
+			"description": "CSS gradient string painting the step number's border with a masked ring instead of a flat colour. Non-empty wins over numberBorderColour."
+		},
+		"numberShadow": {
+			"type": "string",
+			"default": "",
+			"description": "Box-shadow shape of the step number (the shared ShadowControl value). Empty draws none."
+		},
+		"numberShadowColour": {
 			"type": "string",
 			"default": ""
 		},

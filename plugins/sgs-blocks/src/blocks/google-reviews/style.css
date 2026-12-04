@@ -671,10 +671,20 @@ a.sgs-google-reviews__author:hover {
 	border-color: var( --sgs-gr-blue );
 }
 
-/* Hover timing follows the site's button timing (buttonPresets.default, else 150ms). The
-   buttons stay still by default, as Google's do; the block's buttonHoverLift setting
-   (render.php) adds a lift for a site that wants one. */
+/* Hover timing and movement follow the site's buttons (else 150ms and no movement): both buttons take the lift, scale
+   and rotate parts of the site-wide button preset (`default`), as the form's buttons do. No part set = every var() is
+   empty, the declaration is invalid at computed-value time and the button stays still. The block's buttonHoverLift
+   setting (render-wrapper.php) replaces the movement, and 0 holds the buttons still. Zero specificity, so that scoped
+   rule wins. */
 @media ( prefers-reduced-motion: no-preference ) {
+	:where( .sgs-google-reviews__see-all:hover ) {
+		transform: var( --wp--custom--button-presets--default--hover-lift, ) var( --wp--custom--button-presets--default--hover-scale, ) var( --wp--custom--button-presets--default--hover-rotate, );
+	}
+
+	:where( .sgs-google-reviews__write-review:hover ) {
+		transform: var( --wp--custom--button-presets--default--hover-lift, ) var( --wp--custom--button-presets--default--hover-scale, ) var( --wp--custom--button-presets--default--hover-rotate, );
+	}
+
 	.sgs-google-reviews__write-review,
 	.sgs-google-reviews__see-all {
 		transition: background-color var( --wp--custom--button-presets--default--hover-transition, 150ms ) var(--wp--custom--easing--ease, ease), border-color var( --wp--custom--button-presets--default--hover-transition, 150ms ) var(--wp--custom--easing--ease, ease), box-shadow var( --wp--custom--button-presets--default--hover-transition, 150ms ) var(--wp--custom--easing--ease, ease), transform var( --wp--custom--button-presets--default--hover-transition, 150ms ) var(--wp--custom--easing--ease, ease);

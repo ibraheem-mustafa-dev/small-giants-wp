@@ -114,6 +114,8 @@
 						"css:position": "pinEdge",
 						"css:max-width": "maxWidth",
 						"css:min-height": "minHeight",
+						"css:height": "boxHeight",
+						"css:max-height": "boxMaxHeight",
 						"css:order": "order",
 						"css:aspect-ratio": "boxAspectRatio",
 						"css:box-shadow": "shadow",
@@ -440,6 +442,16 @@
 		"minHeight": {
 			"type": "object",
 			"default": {}
+		},
+		"boxHeight": {
+			"type": "object",
+			"default": {},
+			"description": "Fixed height of the box, per device tier: a CSS length. Content taller than the box overflows it unless Overflow hides it. Empty sizes the box by its content."
+		},
+		"boxMaxHeight": {
+			"type": "object",
+			"default": {},
+			"description": "Height ceiling of the box, per device tier: a CSS length. The box grows with its content up to this height. Empty sets no ceiling."
 		},
 		"order": {
 			"type": "object",

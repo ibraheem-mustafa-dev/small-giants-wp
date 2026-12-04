@@ -161,7 +161,15 @@ $preset_bg_slug        = isset( $attributes['backgroundColor'] ) ? sanitize_html
 // `supports.anchor`, so the root `id` must stay free for the ToC anchor).
 // ---------------------------------------------------------------------------
 
-$uid      = 'sgs-proc-' . substr( md5( wp_json_encode( $attributes ) ), 0, 8 );
+// The number's border and shadow settings stay out of the scope hash while unset (empty, or the default solid style),
+// so a block that sets none has the same scope class as one saved without them.
+$sgs_ps_hash_attrs = $attributes;
+foreach ( array_keys( $sgs_ps_hash_attrs ) as $sgs_ps_hash_key ) {
+	if ( ( 0 === strpos( (string) $sgs_ps_hash_key, 'numberBorder' ) || 0 === strpos( (string) $sgs_ps_hash_key, 'numberShadow' ) ) && ( empty( $sgs_ps_hash_attrs[ $sgs_ps_hash_key ] ) || 'solid' === $sgs_ps_hash_attrs[ $sgs_ps_hash_key ] ) ) {
+		unset( $sgs_ps_hash_attrs[ $sgs_ps_hash_key ] );
+	}
+}
+$uid      = 'sgs-proc-' . substr( md5( wp_json_encode( $sgs_ps_hash_attrs ) ), 0, 8 );
 $root_sel = '.' . $uid . '.sgs-process-steps';
 
 // Wrapper class array (parity with save.js className).
@@ -606,8 +614,42 @@ if ( $number_colour ) {
 if ( $number_background && 'list' !== $layout ) {
 	$num_decls[] = sgs_background_paint_decl( $number_background, $number_background_gradient );
 }
+
+// The number's own border and shadow (numberBorder*, numberShadow*), in every layout: width, style and flat or gradient
+// colour through the shared border assembler, the shadow through the shared shadow composer. The number has no radius
+// setting (numberStyle's stylesheet rule shapes it), so the assembler reads none; a gradient ring inherits that shape.
+// style.css keeps the border inside the number's size (box-sizing).
+$sgs_ps_number_border = sgs_border_element_decls(
+	$attributes,
+	'number',
+	$num_scope,
+	array(
+		'colour'     => array(
+			'base'     => 'numberBorderColour',
+			'gradient' => 'numberBorderColourGradient',
+		),
+		'ring_width' => '1px',
+		'radius'     => false,
+	)
+);
+$sgs_ps_number_shadow = sgs_shadow_decls(
+	$attributes,
+	array(
+		'base'   => 'numberShadow',
+		'colour' => 'numberShadowColour',
+	),
+	( $block instanceof \WP_Block ) ? (string) $block->name : ''
+);
+$num_decls            = array_merge( $num_decls, $sgs_ps_number_border['base'], $sgs_ps_number_shadow['normal'] );
 if ( $num_decls ) {
 	$scoped_css[] = "{$num_scope}{" . implode( ';', $num_decls ) . ';}';
+}
+$scoped_css = array_merge( $scoped_css, $sgs_ps_number_border['rules'] );
+if ( $sgs_ps_number_border['tablet'] ) {
+	$scoped_css[] = sgs_emit_tier_decls( $num_scope, array( 'tablet' => $sgs_ps_number_border['tablet'] ) );
+}
+if ( $sgs_ps_number_border['mobile'] ) {
+	$scoped_css[] = sgs_emit_tier_decls( $num_scope, array( 'mobile' => $sgs_ps_number_border['mobile'] ) );
 }
 
 // A step's own number colours (steps[].numberBackground / numberColour) beat the block-wide pair for that step only.

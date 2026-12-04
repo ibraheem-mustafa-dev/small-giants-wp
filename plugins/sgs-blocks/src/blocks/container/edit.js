@@ -17,6 +17,7 @@ import { useMergeRefs } from '@wordpress/compose';
 import { useSeparatorsCanvas } from '../../shared/separators/useSeparatorsCanvas';
 import {
 	ResponsiveOverride,
+	ResponsiveLengthControl,
 	ShadowControl,
 	shadowAttrKeys,
 	SgsColourPanel,
@@ -242,6 +243,12 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 			separatorsFlowPreview( attributes.separators, previewTier ) ),
 		minHeight:
 			resolveResponsiveTier( attributes.minHeight, previewTier )?.value ||
+			undefined,
+		height:
+			resolveResponsiveTier( attributes.boxHeight, previewTier )?.value ||
+			undefined,
+		maxHeight:
+			resolveResponsiveTier( attributes.boxMaxHeight, previewTier )?.value ||
 			undefined,
 		order: ( () => {
 			const tierOrder = resolveResponsiveTier(
@@ -897,6 +904,26 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 							/>
 						) }
 					</ResponsiveOverride>
+					<ResponsiveLengthControl
+						label={ __( 'Height', 'sgs-blocks' ) }
+						help={ __(
+							'A fixed height. Content taller than the box spills out unless Overflow hides it. Leave empty to size by the content.',
+							'sgs-blocks'
+						) }
+						value={ attributes.boxHeight }
+						onChange={ ( obj ) => setAttributes( { boxHeight: obj } ) }
+					/>
+					<ResponsiveLengthControl
+						label={ __( 'Max height', 'sgs-blocks' ) }
+						help={ __(
+							'The box grows with its content up to this height. Leave empty for no ceiling.',
+							'sgs-blocks'
+						) }
+						value={ attributes.boxMaxHeight }
+						onChange={ ( obj ) =>
+							setAttributes( { boxMaxHeight: obj } )
+						}
+					/>
 					<ResponsiveOverride
 						label={ __( 'Order', 'sgs-blocks' ) }
 						value={ attributes.order }

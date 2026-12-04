@@ -1,8 +1,8 @@
-# Stage 3 Style Variation Sync — 2026-11-27 08:57:45 UTC
+# Stage 3 Style Variation Sync — 2026-12-04 01:00:14 UTC
 
 Phase 5a shipped. DB writes active.
 
-Snapshots found: 9 | Missing: 4 | Inserted: 0 | Skipped: 286 | Conflicts: 213
+Snapshots found: 9 | Missing: 6 | Inserted: 0 | Skipped: 286 | Conflicts: 213
 
 ## Per-client results
 
@@ -151,6 +151,10 @@ Inserted: 0 | Skipped: 37 | Conflicts: 18
 
 _(theme-snapshot.json not found)_
 
+### mic
+
+_(theme-snapshot.json not found)_
+
 ### sgs-construction
 
 Inserted: 0 | Skipped: 31 | Conflicts: 26
@@ -271,6 +275,10 @@ Inserted: 0 | Skipped: 32 | Conflicts: 25
 - CONFLICT: font-size-xx-large (framework='36px', client='clamp(1.75rem, 4vw, 2.5rem)') → inserted as sgs-professional-font-size-xx-large
 - CONFLICT: shadow-floating (framework='0 8px 30px rgba(0,0,0,0.12)', client='0px 2px 4px 0px color-mix(in srgb, var(--wp--custom--shadow-colour) 4%, transparent), 0px 8px 16px 0px color-mix(in srgb, var(--wp--custom--shadow-colour) 6%, transparent), 0px 24px 48px -8px color-mix(in srgb, var(--wp--custom--shadow-colour) 12%, transparent), 0px 48px 96px -16px color-mix(in srgb, var(--wp--custom--shadow-colour) 10%, transparent)') → inserted as sgs-professional-shadow-floating
 - CONFLICT: shadow-glow (framework='0 0 20px rgba(248,122,31,0.3)', client='0px 0px 16px 0px color-mix(in srgb, var(--wp--preset--color--primary) 55%, transparent), 0px 0px 40px 0px color-mix(in srgb, var(--wp--preset--color--primary) 28%, transparent)') → inserted as sgs-professional-shadow-glow
+
+### small-giants-studio
+
+_(theme-snapshot.json not found)_
 
 ### small-giants-studio-v2
 
