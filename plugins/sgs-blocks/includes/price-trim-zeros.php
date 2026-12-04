@@ -2,8 +2,8 @@
 /**
  * Whole-pound prices: "£139", not "£139.00", across the shop's own pages.
  *
- * When the `sgs_price_trim_zeros` filter returns true (the theme's Shop setting
- * "Hide .00 on whole-pound savings and card prices"), WooCommerce's own
+ * When the `sgs_price_trim_zeros` filter returns true (SGS > Shop settings, "Hide .00
+ * on whole-pound prices and savings", read by `Shop_Settings_Admin::hide_zero_decimals()`), WooCommerce's own
  * `woocommerce_price_trim_zeros` is switched on for every price the shop
  * formats through wc_price(): product page, product cards, live search, pack
  * pricing and the lens pop-up (choice-flow seeds the same filter into its

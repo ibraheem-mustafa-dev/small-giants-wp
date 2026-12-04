@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/functions.php';
 
-// WooCommerce → Add-on prices settings page — admin only.
+// SGS > Add-on prices settings page — admin only.
 if ( \is_admin() ) {
 	require_once __DIR__ . '/class-addon-price-list-admin.php';
 	Addon_Price_List_Admin::register();

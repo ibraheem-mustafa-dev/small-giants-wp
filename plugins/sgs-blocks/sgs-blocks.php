@@ -328,6 +328,10 @@ Sitemap_Exclusions::register();
 require_once SGS_BLOCKS_PATH . 'includes/class-product-page-schema.php';
 Product_Page_Schema::register();
 
+// SGS > Shop settings: the shop-wide whole-pound prices checkbox, and the `sgs_price_trim_zeros` / `sgs_saving_trim_zeros` filters that read it.
+require_once SGS_BLOCKS_PATH . 'includes/class-shop-settings-admin.php';
+Shop_Settings_Admin::register();
+
 // Settings > SGS shop policies: the return policy, the WooCommerce shipping opt-in and the delivery time the product structured data publishes.
 require_once SGS_BLOCKS_PATH . 'includes/class-shop-policy-settings.php';
 Shop_Policy_Settings::register();
