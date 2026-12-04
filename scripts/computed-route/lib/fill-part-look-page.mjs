@@ -25,8 +25,9 @@
 // button or input), has, hasAll, hasMany ({ match, atLeast }), lacks, inside, notInside, inAnchor, notInAnchor,
 // parentOfAnchor, holdsAnchor (an anchor's elements: the match is inside, outside, the parent of, or holds one),
 // followsAnchor (the match comes after an anchor's element in the same row or parent), lacksAnchor (holds none of an anchor's elements),
+// labelFor (an anchor name: the element's `for` names one of that anchor's elements by id: a label beside its field),
 // ariaExpanded (has an aria-expanded attribute: a disclosure's button), ariaOn (aria-pressed, aria-checked or aria-selected is true),
-// not (a matcher the element must fail), hasPercent (its text holds a number and a percent sign), boxed (a background colour of its own or a drawn border: a badge, not a wordmark
+// not (a matcher the element must fail, or a list of them: it must fail every one), hasPercent (its text holds a number and a percent sign), boxed (a background colour of its own or a drawn border: a badge, not a wordmark
 // on a scrim), firstSibling (the first element of its parent), overAnchor (its middle lies inside an anchor element's box and it takes at most 60% of its area: a label drawn over it, inside
 // it or beside it), besideAnchor (it sits in the same row as an anchor element: they share a parent, or the anchor is one wrapper down),
 // ariaCurrent (carries aria-current, other than "false": a menu's current item), pill (a fill of its own with corners rounded to at
@@ -312,7 +313,7 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 		if ( undefined !== m.hasPercent && PERCENT.test( textOf( el ) ) !== m.hasPercent ) {
 			return false;
 		}
-		if ( m.not && test( el, m.not ) ) {
+		if ( m.not && [].concat( m.not ).some( ( n ) => test( el, n ) ) ) {
 			return false;
 		}
 		if ( undefined !== m.boxed && isBoxed( el ) !== m.boxed ) {
@@ -376,6 +377,9 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 			return false;
 		}
 		if ( m.holdsAnchor && ! anchorEls( m.holdsAnchor ).some( ( a ) => el !== a && el.contains( a ) ) ) {
+			return false;
+		}
+		if ( m.labelFor && ! ( el.getAttribute( 'for' ) && anchorEls( m.labelFor ).some( ( a ) => a.id === el.getAttribute( 'for' ) ) ) ) {
 			return false;
 		}
 		if ( m.childText ) {

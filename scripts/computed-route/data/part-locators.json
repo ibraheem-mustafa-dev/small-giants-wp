@@ -256,6 +256,41 @@
 						}
 					]
 				},
+				"steps": {
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"fieldset"
+								],
+								"has": {
+									"tag": [
+										"legend"
+									]
+								}
+							}
+						},
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"section",
+									"fieldset",
+									"article"
+								],
+								"firstChild": {
+									"role": [
+										"heading"
+									]
+								},
+								"has": {
+									"control": true
+								}
+							}
+						}
+					]
+				},
 				"radioCards": {
 					"from": "page",
 					"match": {
@@ -280,6 +315,28 @@
 						}
 					}
 				},
+				"entryControls": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"input",
+							"select",
+							"textarea"
+						],
+						"not": {
+							"inputType": [
+								"radio",
+								"checkbox",
+								"submit",
+								"button",
+								"image",
+								"reset",
+								"hidden",
+								"file"
+							]
+						}
+					}
+				},
 				"optionCards": {
 					"from": "page",
 					"match": {
@@ -289,9 +346,18 @@
 						],
 						"repeats": true,
 						"scope": "page",
-						"has": {
-							"text": "currency"
-						}
+						"not": [
+							{
+								"type": [
+									"submit"
+								]
+							},
+							{
+								"labelFor": "entryControls"
+							}
+						],
+						"lacksAnchor": "entryControls",
+						"inAnchor": "steps"
 					}
 				},
 				"placeOrder": {
@@ -448,39 +514,7 @@
 					]
 				},
 				"step": {
-					"any": [
-						{
-							"from": "page",
-							"match": {
-								"tag": [
-									"fieldset"
-								],
-								"has": {
-									"tag": [
-										"legend"
-									]
-								}
-							}
-						},
-						{
-							"from": "page",
-							"match": {
-								"tag": [
-									"section",
-									"fieldset",
-									"article"
-								],
-								"firstChild": {
-									"role": [
-										"heading"
-									]
-								},
-								"has": {
-									"control": true
-								}
-							}
-						}
-					]
+					"sameAs": "steps"
 				},
 				"step-title": {
 					"sameAs": "legends"
