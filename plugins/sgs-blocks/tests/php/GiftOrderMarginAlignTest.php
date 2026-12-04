@@ -1,7 +1,7 @@
 <?php
 /**
  * Outside spacing and tick box alignment of sgs/gift-order: `margin` prints one scoped rule on the block root through the
- * shared box emitter, `giftSwitchAlign` prints `align-items` on the tick box row, and a block that sets neither prints
+ * shared box emitter as one custom property per set side (`--sgs-gift-margin-top` and the others, read by style.css), `giftSwitchAlign` prints `align-items` on the tick box row, and a block that sets neither prints
  * neither.
  *
  * Every case renders the real render.php in a child process (scripts/qa/lib/render-css-harness.php), with the classes
@@ -82,7 +82,7 @@ final class GiftOrderMarginAlignTest extends TestCase {
 			)
 		);
 		$this->assertSame( 1, preg_match_all( '/\.sgs-gift-order\{[^}]*\}/', $out['css'] ), 'one rule on the root: ' . $out['css'] );
-		$this->assertStringContainsString( '.sgs-gift-order{margin-top:18px;margin-bottom:0px;}', $out['css'], 'only the set sides print, so an untouched side keeps the stylesheet value' );
+		$this->assertStringContainsString( '.sgs-gift-order{--sgs-gift-margin-top:18px;--sgs-gift-margin-bottom:0px;margin-top:var(--sgs-gift-margin-top) !important;margin-bottom:var(--sgs-gift-margin-bottom) !important;}', $out['css'], 'only the set sides print, so an untouched side keeps the stylesheet value' );
 		$this->assertStringNotContainsString( 'margin-left', $out['css'] );
 		$this->assertStringNotContainsString( 'margin-right', $out['css'] );
 		$this->assertStringNotContainsString( 'align-items', $out['css'] );
@@ -99,7 +99,7 @@ final class GiftOrderMarginAlignTest extends TestCase {
 				),
 			)
 		);
-		$this->assertMatchesRegularExpression( '/@media[^{]*\{\.sgs-gift-order\{margin-top:8px;/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/@media[^{]*\{\.sgs-gift-order\{--sgs-gift-margin-top:8px;/', $out['css'] );
 	}
 
 	/** MUST FAIL on a render without the setting: the tick row had no alignment rule. */
@@ -112,7 +112,7 @@ final class GiftOrderMarginAlignTest extends TestCase {
 				substr_count( $out['css'], '.sgs-gift-order__checkbox{margin-top:0;}' ),
 				$value . ': the top nudge on the box is dropped for every alignment but the top'
 			);
-			$this->assertStringNotContainsString( '.sgs-gift-order{margin', $out['css'], 'the alignment prints no outside spacing on the block' );
+			$this->assertStringNotContainsString( '.sgs-gift-order{--sgs-gift-margin', $out['css'], 'the alignment prints no outside spacing on the block' );
 			$this->assertStringNotContainsString( 'style="', $out['html'] );
 		}
 	}
@@ -133,8 +133,87 @@ final class GiftOrderMarginAlignTest extends TestCase {
 				'giftSwitchAlign' => 'center',
 			)
 		);
-		$this->assertStringContainsString( '.sgs-gift-order{margin-top:18px;}', $out['css'] );
+		$this->assertStringContainsString( '.sgs-gift-order{--sgs-gift-margin-top:18px;margin-top:var(--sgs-gift-margin-top) !important;}', $out['css'] );
 		$this->assertStringContainsString( '.sgs-gift-order .sgs-gift-order__switch{align-items:center;}', $out['css'] );
 		$this->assertSame( 1, substr_count( $out['css'], 'align-items' ) );
+	}
+
+	/**
+	 * The stylesheet is the only owner of the default and reads every side the block can set: the four properties
+	 * the helper prints are the four the margin rules read, and the unset defaults are 0 0 1.5em.
+	 */
+	public function test_stylesheet_reads_each_printed_side_with_the_unset_default(): void {
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/gift-order/style.css' );
+		$this->assertStringContainsString( 'margin-top: var(--sgs-gift-margin-top, 0);', $css );
+		$this->assertStringContainsString( 'margin-right: var(--sgs-gift-margin-right, 0);', $css );
+		$this->assertStringContainsString( 'margin-bottom: var(--sgs-gift-margin-bottom, 1.5em);', $css );
+		$this->assertStringContainsString( 'margin-left: var(--sgs-gift-margin-left, 0);', $css );
+		$out = $this->render(
+			array(
+				'margin' => array(
+					'desktop' => array(
+						'top'    => '1px',
+						'right'  => '2px',
+						'bottom' => '3px',
+						'left'   => '4px',
+					),
+				),
+			)
+		);
+		foreach ( array( 'top' => '1px', 'right' => '2px', 'bottom' => '3px', 'left' => '4px' ) as $side => $value ) {
+			$this->assertStringContainsString( '--sgs-gift-margin-' . $side . ':' . $value . ';', $out['css'], $side );
+		}
+	}
+
+	/**
+	 * A set side also prints the important consumption beside its custom property, so core's flow block gap
+	 * (`:root :where(.is-layout-flow) > *`, equal specificity, loaded later) cannot cancel it inside a product tab.
+	 * MUST FAIL on a render that prints only the custom property.
+	 */
+	public function test_a_set_top_prints_the_important_consumption_in_the_same_desktop_rule(): void {
+		$out = $this->render( array( 'margin' => array( 'desktop' => array( 'top' => '18px' ) ) ) );
+		$this->assertSame(
+			'.sgs-gift-order{--sgs-gift-margin-top:18px;margin-top:var(--sgs-gift-margin-top) !important;}',
+			$out['css'],
+			'one root rule: the variable, then its important consumption, and nothing for the sides left unset'
+		);
+	}
+
+	/** A side set at every tier but desktop needs the stylesheet's default as the desktop fallback. */
+	public function test_a_mobile_only_bottom_prints_the_fallback_form(): void {
+		$out = $this->render( array( 'margin' => array( 'mobile' => array( 'bottom' => '6px' ) ) ) );
+		$this->assertStringContainsString( '.sgs-gift-order{margin-bottom:var(--sgs-gift-margin-bottom, 1.5em) !important;}', $out['css'] );
+		$this->assertMatchesRegularExpression( '/@media[^{]*\{\.sgs-gift-order\{--sgs-gift-margin-bottom:6px;\}\}/', $out['css'], 'the tier rule changes only the variable' );
+		$this->assertStringNotContainsString( 'margin-top:', $out['css'], 'a side no tier sets prints nothing' );
+		$this->assertSame( 1, substr_count( $out['css'], '!important' ), 'one consumption, none in the media rule' );
+	}
+
+	/** Each side's fallback is the stylesheet's own value for that side. */
+	public function test_each_side_set_only_on_tablet_falls_back_to_its_stylesheet_value(): void {
+		$out = $this->render(
+			array(
+				'margin' => array(
+					'tablet' => array(
+						'top'    => '1px',
+						'right'  => '2px',
+						'bottom' => '3px',
+						'left'   => '4px',
+					),
+				),
+			)
+		);
+		$this->assertStringContainsString( 'margin-top:var(--sgs-gift-margin-top, 0) !important;', $out['css'] );
+		$this->assertStringContainsString( 'margin-right:var(--sgs-gift-margin-right, 0) !important;', $out['css'] );
+		$this->assertStringContainsString( 'margin-bottom:var(--sgs-gift-margin-bottom, 1.5em) !important;', $out['css'] );
+		$this->assertStringContainsString( 'margin-left:var(--sgs-gift-margin-left, 0) !important;', $out['css'] );
+	}
+
+	/** Unset (and the empty default) prints no margin declaration of any kind, so the block renders as before. */
+	public function test_unset_margin_prints_no_consumption(): void {
+		foreach ( array( array(), array( 'margin' => array( 'desktop' => array() ) ) ) as $attrs ) {
+			$out = $this->render( $attrs );
+			$this->assertSame( '', $out['css'] );
+			$this->assertStringNotContainsString( '!important', $out['html'] );
+		}
 	}
 }

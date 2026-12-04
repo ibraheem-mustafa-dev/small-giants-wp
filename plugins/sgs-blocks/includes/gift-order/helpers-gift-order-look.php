@@ -52,6 +52,74 @@ if ( ! function_exists( 'sgs_gift_order_tiered_keys' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_gift_order_margin_css' ) ) {
+	/**
+	 * The block's outside margin: one custom property per set side at each tier, and one `!important` consumption per side
+	 * set at any tier in the desktop rule.
+	 *
+	 * The stylesheet reads each side through `var( --sgs-gift-margin-<side>, <default> )` at specificity (0,1,0), the same
+	 * as core's flow block gap `:root :where(.is-layout-flow) > *`, which loads later and so cancels it inside a product
+	 * tab. A margin the author sets must win, so the desktop rule also prints `margin-<side>: var( --sgs-gift-margin-<side> )
+	 * !important` (the framework's rule for a block's own set margin, as `SGS_Container_Wrapper` prints it). The tier media
+	 * rules change only the variable, so the one important declaration follows them. A side set only at tablet or mobile
+	 * has no desktop variable, so its consumption carries the stylesheet's default for that side. A block with no margin
+	 * prints nothing and renders as the stylesheet and the theme decide.
+	 *
+	 * @param mixed  $margin The `margin` attribute: a `{desktop,tablet,mobile}` object of boxes.
+	 * @param string $root   The block root selector.
+	 * @return string CSS text; '' when no side is set.
+	 */
+	function sgs_gift_order_margin_css( $margin, string $root ): string {
+		$css = sgs_emit_responsive_css(
+			$root,
+			array(
+				array(
+					'value'        => $margin,
+					'css'          => '--sgs-gift-margin',
+					'box'          => true,
+					'unit_default' => 'px',
+				),
+			)
+		);
+		if ( '' === $css ) {
+			return '';
+		}
+
+		// The stylesheet's value for each side, which a side set only at a narrower tier keeps on desktop.
+		$defaults = array(
+			'top'    => '0',
+			'right'  => '0',
+			'bottom' => '1.5em',
+			'left'   => '0',
+		);
+		$set      = array();
+		foreach ( array_keys( $defaults ) as $side ) {
+			if ( false !== strpos( $css, '--sgs-gift-margin-' . $side . ':' ) ) {
+				$set[] = $side;
+			}
+		}
+		if ( ! $set ) {
+			return $css;
+		}
+
+		// The desktop rule is the first rule when it carries any variable; otherwise it is added in front of the tier rules.
+		$base_open = $root . '{';
+		$has_base  = 0 === strpos( $css, $base_open );
+		$base_end  = $has_base ? (int) strpos( $css, '}' ) : 0;
+		$base      = $has_base ? substr( $css, strlen( $base_open ), $base_end - strlen( $base_open ) ) : '';
+		$consume   = '';
+		foreach ( $set as $side ) {
+			$var      = '--sgs-gift-margin-' . $side;
+			$fallback = false !== strpos( $base, $var . ':' ) ? '' : ', ' . $defaults[ $side ];
+			$consume .= 'margin-' . $side . ':var(' . $var . $fallback . ') !important;';
+		}
+
+		return $has_base
+			? $base_open . $base . $consume . substr( $css, $base_end )
+			: $base_open . $consume . '}' . $css;
+	}
+}
+
 if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 	/**
 	 * The look rules for the gift component.
@@ -79,14 +147,9 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 					'box'          => true,
 					'unit_default' => 'px',
 				),
-				array(
-					'value'        => $attributes['margin'] ?? null,
-					'css'          => 'margin',
-					'box'          => true,
-					'unit_default' => 'px',
-				),
 			)
 		);
+		$css .= sgs_gift_order_margin_css( $attributes['margin'] ?? null, $root );
 		$css .= sgs_gift_order_element_css(
 			$tile,
 			sgs_background_paint_decl( (string) ( $attributes['giftTileBackground'] ?? '' ), '' ),

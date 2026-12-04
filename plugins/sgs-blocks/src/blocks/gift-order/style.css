@@ -5,10 +5,19 @@
  * when their column is too narrow for two. Focus rings come from the theme's
  * shared focus system (focus.css): inputs through :focus-visible, the tiles
  * through .sgs-focus-card around the hidden .sgs-focus-source radio.
+ *
+ * The block's margin setting prints one custom property per set side (--sgs-gift-margin-top and the others,
+ * sgs_gift_order_margin_css), read by the margin rules below, so an unset side keeps its default here. These rules sit
+ * at specificity (0,1,0), the same as core's flow block gap `:root :where(.is-layout-flow) > *`, which loads later and
+ * wins inside a product tab; so a block with a margin set also prints each set side with !important (the helper does
+ * that), and a block with none set renders as these rules and the theme decide.
  */
 .sgs-gift-order {
 	box-sizing: border-box;
-	margin: var(--sgs-gift-margin, 0 0 1.5em);
+	margin-top: var(--sgs-gift-margin-top, 0);
+	margin-right: var(--sgs-gift-margin-right, 0);
+	margin-bottom: var(--sgs-gift-margin-bottom, 1.5em);
+	margin-left: var(--sgs-gift-margin-left, 0);
 	min-width: 0;
 }
 
