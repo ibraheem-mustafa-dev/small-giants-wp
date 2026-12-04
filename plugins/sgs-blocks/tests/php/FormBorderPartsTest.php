@@ -211,4 +211,59 @@ final class FormBorderPartsTest extends TestCase {
 	public function test_checkbox_tick_box_radius_saved_as_a_bare_number_is_pixels(): void {
 		$this->assertSame( '9px', self::tick_box_radius( $this->css( 'sgs/form-field-checkbox', self::checkbox( array( 'boxRadius' => '9' ) ) ) ) );
 	}
+
+	public function test_checkbox_row_hover_colour_prints_a_hover_rule(): void {
+		$css = $this->css(
+			'sgs/form-field-checkbox',
+			self::checkbox(
+				array(
+					'rowBorderWidth'       => self::box( '2px' ),
+					'rowBorderColour'      => 'primary',
+					'rowBorderColourHover' => 'secondary',
+				)
+			)
+		);
+		$this->assertContains( 'border-color:var(--wp--preset--color--secondary, currentColor)', self::decls_of( $css, ':hover' ) );
+	}
+
+	public function test_checkbox_row_border_per_side_and_per_device_prints_per_side_and_device(): void {
+		$css = $this->css(
+			'sgs/form-field-checkbox',
+			self::checkbox(
+				array(
+					'rowBorderWidth' => array(
+						'desktop' => array( 'bottom' => '1px' ),
+						'mobile'  => array( 'bottom' => '3px' ),
+					),
+					'rowBorderStyle' => array(
+						'top'    => 'solid',
+						'bottom' => 'dashed',
+					),
+				)
+			)
+		);
+		$this->assertContains( 'border-bottom-style:dashed', self::decls_of( $css, '.UID .sgs-form-field__option' ) );
+		$this->assertContains( 'border-width:0 0 3px 0', self::decls_of( $css, '.UID .sgs-form-field__option', '@media' ) );
+	}
+
+	public function test_checkbox_tick_box_radius_per_device_prints_per_device(): void {
+		$css = $this->css(
+			'sgs/form-field-checkbox',
+			self::checkbox(
+				array(
+					'boxRadius' => array(
+						'desktop' => array(
+							'topLeft'     => '10px',
+							'topRight'    => '10px',
+							'bottomRight' => '10px',
+							'bottomLeft'  => '10px',
+						),
+						'mobile'  => array( 'topLeft' => '2px' ),
+					),
+				)
+			)
+		);
+		$this->assertContains( 'border-bottom-right-radius:10px', self::decls_of( $css, 'input[type="checkbox"]' ) );
+		$this->assertSame( array( 'border-top-left-radius:2px' ), self::decls_of( $css, 'input[type="checkbox"]', '@media' ) );
+	}
 }
