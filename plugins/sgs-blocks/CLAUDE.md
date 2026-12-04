@@ -38,7 +38,7 @@ Spec 49 is the one media system. A block declares each slot in `block.json::supp
 
 ## Build
 
-`npm run build` needs `--experimental-modules` (for `viewScriptModule`) and `--webpack-copy-php` (copies `render.php` to `build/`; dynamic blocks do not render without it); both are already in the script. Lint scripts are in `package.json`.
+`npm run build` needs `--experimental-modules` (for `viewScriptModule`) and `--webpack-copy-php` (copies `render.php` to `build/`; dynamic blocks do not render without it); both are already in the script. Lint scripts are in `package.json`. On a machine short of memory build with `SGS_BUILD_WORKERS=3` and `--serial` (`.claude/dev-setup.md`).
 
 **Side-effect modules:** a module that does its work just by being imported (a `registerPlugin`, an `addFilter`, a bindings source, an Interactivity `store()`) must match a `package.json` `sideEffects` glob or be added to it, or the build silently drops it. Check by counting `registerBlockType`, `addFilter`, `registerPlugin` and `registerBlockBindingsSource` across `build/**/*.js` before and after.
 

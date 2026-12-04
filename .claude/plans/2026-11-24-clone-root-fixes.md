@@ -151,7 +151,7 @@ Every "never built / half built / partly built" verdict was checked against the 
 - **Footer column headings:** keep the design, fix the pairing (see the Restore map row).
 - **Filter chips: built and lost** (`d2bcd2a91`, removed by the rewind): restore the wrapper, taxonomy and chips into `categoryFilter`.
 - **Card look: built and working through part-look** (the saved clone's card matches the hand-built one); the Fill pairing is still to fix, and `variantStyle` is never written for a template card. Related-product cards need the same card rules.
-- **part-look: a standalone command by design** (template-rework Task 4); it becomes a run stage.
+- **part-look is the run stage `shop-look`** (`site-run.mjs`, after `apply`, built 2026-12-04, Spec 48 FR-48-87; not yet run on a site).
 - **Test products: the hiding code exists** (`29f7008f7`, `shop-fixtures.mjs` `hide`), uncalled: call it from a run stage.
 - **`disabledItemIds`: built and working**; "soon" entries are dropped by Bean's ruling. `featuredItemIds` and `triggerMode` are not built (`triggerMode` from the draft's hidden "Menu" label).
 - **Shrink timing: built.** `lib/motion-behaviour-settings.mjs::shrinkTiming` reads the record through `lib/motion-record-text.mjs::durationOf` and `easingOf` and writes `rowShrinkDuration`, `rowShrinkEasing` and `rowShrinkEasingCustom`.
