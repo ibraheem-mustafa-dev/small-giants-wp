@@ -430,4 +430,117 @@ final class FormBorderPartsTest extends TestCase {
 		);
 		$this->assertContains( 'background:linear-gradient(90deg,#f00,#00f)', self::decls_of( $css, '.sgs-form-tile' ) );
 	}
+
+	/**
+	 * The four corner radii a declaration list ends up with, whatever longhands or shorthand wrote them.
+	 *
+	 * @param string[] $decls Declarations.
+	 * @return string[] top-left, top-right, bottom-right, bottom-left; a corner nobody set is ''.
+	 */
+	private static function corners( array $decls ): array {
+		$out = array( '', '', '', '' );
+		$map = array(
+			'border-top-left-radius'     => 0,
+			'border-top-right-radius'    => 1,
+			'border-bottom-right-radius' => 2,
+			'border-bottom-left-radius'  => 3,
+		);
+		foreach ( $decls as $decl ) {
+			if ( 0 === strpos( $decl, 'border-radius:' ) ) {
+				$parts = preg_split( '/\s+/', trim( substr( $decl, strlen( 'border-radius:' ) ) ) );
+				$n     = count( $parts );
+				$out   = 1 === $n ? array_fill( 0, 4, $parts[0] ) : ( 2 === $n ? array( $parts[0], $parts[1], $parts[0], $parts[1] ) : ( 3 === $n ? array( $parts[0], $parts[1], $parts[2], $parts[1] ) : $parts ) );
+				continue;
+			}
+			foreach ( $map as $prop => $at ) {
+				if ( 0 === strpos( $decl, $prop . ':' ) ) {
+					$out[ $at ] = substr( $decl, strlen( $prop ) + 1 );
+				}
+			}
+		}
+		return $out;
+	}
+
+	private const CFQ_CARD = '.UID.UID.sgs-choice-flow-question .sgs-choice-flow-question__options .sgs-choice-flow-question__option-button';
+
+	private const CFQ_REST = self::CFQ_CARD . ':not(.sgs-choice-flow-question__option-button--selected)';
+
+	private const CFQ_BADGE = '.UID.UID.sgs-choice-flow-question .sgs-choice-flow-question__options .sgs-choice-flow-question__option-badge';
+
+	/**
+	 * Attributes of a two-option question.
+	 *
+	 * @param array<string, mixed> $extra Further attributes.
+	 * @return array<string, mixed>
+	 */
+	private static function question( array $extra = array() ): array {
+		return array_merge(
+			array(
+				'question' => 'Which box?',
+				'options'  => array(
+					array(
+						'label' => 'Single',
+						'value' => 'single',
+					),
+					array(
+						'label' => 'Double',
+						'value' => 'double',
+					),
+				),
+			),
+			$extra
+		);
+	}
+
+	public function test_question_unset_prints_no_card_border(): void {
+		$css = $this->css( 'sgs/choice-flow-question', self::question() );
+		$this->assertSame( array(), self::decls_at( $css, self::CFQ_CARD ) );
+		$this->assertSame( array(), self::decls_at( $css, self::CFQ_BADGE ) );
+	}
+
+	public function test_question_option_card_border_saved_the_old_way_reaches_the_card(): void {
+		$css = $this->css(
+			'sgs/choice-flow-question',
+			self::question(
+				array(
+					'optionCardBorderWidth'      => self::box( '1px' ),
+					'optionCardBorderStyle'      => 'solid',
+					'optionCardBorderRadius'     => array(
+						'topLeft'     => '14px',
+						'topRight'    => '14px',
+						'bottomRight' => '14px',
+						'bottomLeft'  => '14px',
+					),
+					'optionCardColourBorder'     => '#e8e0d0',
+					'optionCardColourBorderHover' => '#1d3557',
+				)
+			)
+		);
+		$card = self::decls_at( $css, self::CFQ_CARD );
+		$this->assertContains( 'border-style:solid', $card );
+		$this->assertSame( array( '1px', '1px', '1px', '1px' ), self::width_sides( $card ) );
+		$this->assertSame( array( '14px', '14px', '14px', '14px' ), self::corners( $card ) );
+		$this->assertContains( 'border-color:#e8e0d0', self::decls_at( $css, self::CFQ_REST ) );
+		$this->assertContains( 'border-color:#1d3557', self::decls_of( $css, self::CFQ_REST . ':hover' ) );
+		$this->assertContains( 'border-color:#1d3557', self::decls_at( $css, self::CFQ_REST . ':focus-visible' ) );
+	}
+
+	public function test_question_option_card_fill_still_prints_at_rest_and_on_hover(): void {
+		$css = $this->css(
+			'sgs/choice-flow-question',
+			self::question(
+				array(
+					'optionCardColourBackground'      => '#fffdf8',
+					'optionCardColourBackgroundHover' => '#f9cf6e',
+				)
+			)
+		);
+		$this->assertContains( 'background-color:#fffdf8', self::decls_at( $css, self::CFQ_REST ) );
+		$this->assertContains( 'background-color:#f9cf6e', self::decls_of( $css, self::CFQ_REST . ':hover' ) );
+	}
+
+	public function test_question_badge_radius_saved_as_a_length_reaches_every_corner(): void {
+		$css = $this->css( 'sgs/choice-flow-question', self::question( array( 'optionBadgeRadius' => '9px' ) ) );
+		$this->assertSame( array( '9px', '9px', '9px', '9px' ), self::corners( self::decls_at( $css, self::CFQ_BADGE ) ) );
+	}
 }
