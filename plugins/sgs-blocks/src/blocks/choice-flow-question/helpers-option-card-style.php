@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-tiered-border.php';
-require_once dirname( __DIR__, 3 ) . '/includes/border-scalar-width.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-border-style.php';
 
 if ( ! function_exists( 'sgs_choice_flow_question_option_card_css' ) ) {
 	/**

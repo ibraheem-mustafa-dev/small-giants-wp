@@ -14,7 +14,7 @@ namespace SGS\Blocks\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
-require_once dirname( __DIR__ ) . '/border-scalar-width.php';
+require_once dirname( __DIR__ ) . '/helpers-border-style.php';
 
 /**
  * The assembler's declarations for the colour of a native file input.

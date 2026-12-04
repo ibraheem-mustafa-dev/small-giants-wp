@@ -698,6 +698,24 @@
     "order": 80
   },
   {
+    "id": "border-settings-selftest",
+    "cmd": "python scripts/border-settings/survey.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 266,
+    "order": 80
+  },
+  {
+    "id": "border-settings-check",
+    "cmd": "python scripts/border-settings/survey.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 14169,
+    "order": 80
+  },
+  {
     "id": "check-state-classification",
     "cmd": "python scripts/check-state-classification.py --check",
     "tier": "fast",

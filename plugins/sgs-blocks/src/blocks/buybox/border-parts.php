@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once dirname( __DIR__, 3 ) . '/includes/border-scalar-width.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-border-style.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-hover-state.php';
 require_once dirname( __DIR__ ) . '/option-picker/pill-border-vars.php';
 
@@ -101,10 +101,9 @@ if ( ! function_exists( 'sgs_buybox_picker_box_border' ) ) {
 	 * The picker box's border: width (one length or a box), colour with its Hover, and corners.
 	 *
 	 * The box's rule carries the base declarations with its fill and padding, so the caller places them; the rest goes through
-	 * sgs_buybox_border_tail(). The caller boxes a width saved as one length first (sgs_border_boxed_widths()), because this file
-	 * may not name the width attribute outside the assembler call.
+	 * sgs_buybox_border_tail(). The assembler reads a width saved as one length as every side.
 	 *
-	 * @param array<string, mixed> $attributes Block attributes, a bare-length width already boxed.
+	 * @param array<string, mixed> $attributes Block attributes.
 	 * @param string               $selector   The box's scoped selector.
 	 * @return array<string, mixed> The result of sgs_border_element_decls().
 	 */

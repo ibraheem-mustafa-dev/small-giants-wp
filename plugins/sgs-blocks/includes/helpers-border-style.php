@@ -485,6 +485,22 @@ if ( ! function_exists( 'sgs_border_ring_tiers_css' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_border_attrs_without_box' ) ) {
+	/**
+	 * The attributes without one prefix's border width, style and corner radius.
+	 *
+	 * @param array<string,mixed> $attributes The block's attributes.
+	 * @param string              $prefix     The group's prefix ('' for borderWidth, 'card' for cardBorderWidth).
+	 * @return array<string,mixed> The attributes the colour of that group is read from, without its box.
+	 */
+	function sgs_border_attrs_without_box( array $attributes, string $prefix ): array {
+		foreach ( array( 'BorderWidth', 'BorderStyle', 'BorderRadius' ) as $part ) {
+			unset( $attributes[ sgs_typography_attr( $prefix, $part ) ] );
+		}
+		return $attributes;
+	}
+}
+
 if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 	/**
 	 * Every border declaration one element needs: width, style, colour (flat or

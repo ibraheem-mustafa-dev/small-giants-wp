@@ -171,9 +171,9 @@ function sgs_filter_look_chips_css( array $attrs, string $scope ): string {
 	if ( '' !== $font_size ) {
 		$rest[] = 'font-size:' . $font_size;
 	}
-	// The chip's border width and corners, per device, from the shared assembler (a width saved as one length is boxed first).
-	require_once __DIR__ . '/border-scalar-width.php';
-	$chip_border = sgs_border_element_decls( sgs_border_boxed_widths( $attrs, array( 'sgsChipBorderWidth' ) ), 'sgsChip', $item, array( 'radius' => 'sgsChipRadius' ) );
+	// The chip's border width and corners, per device, from the shared assembler (it reads a width saved as one length as every side).
+	require_once __DIR__ . '/helpers-border-style.php';
+	$chip_border = sgs_border_element_decls( $attrs, 'sgsChip', $item, array( 'radius' => 'sgsChipRadius' ) );
 	$rest        = array_merge( $rest, $chip_border['base'] );
 	require_once __DIR__ . '/helpers-box.php';
 	$rest = array_merge( $rest, sgs_box_object_longhand_list( $attrs['sgsChipPadding'] ?? null, 'padding' ) );
@@ -306,12 +306,12 @@ function sgs_filter_look_sort_css( array $attrs, string $scope ): string {
 	if ( '' !== $fill ) {
 		$decls[] = 'background-color:' . $fill;
 	}
-	// The select's border: width, colour, hover colour and corners, per device, from the shared assembler (a width saved as
-	// one length is boxed first).
-	require_once __DIR__ . '/border-scalar-width.php';
+	// The select's border: width, colour, hover colour and corners, per device, from the shared assembler (it reads a width
+	// saved as one length as every side).
+	require_once __DIR__ . '/helpers-border-style.php';
 	$select = '.sgs-filter-look.' . $scope . ' select.orderby';
 	$border = sgs_border_element_decls(
-		sgs_border_boxed_widths( $attrs, array( 'sgsSortBorderWidth' ) ),
+		$attrs,
 		'sgsSort',
 		$select,
 		array(

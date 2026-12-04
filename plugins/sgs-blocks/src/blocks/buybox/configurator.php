@@ -98,7 +98,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_css' ) ) {
 		}
 		// The box's border (width as one length or a box, colour with its Hover, corners) is the assembler's; its base declarations share the box's rule.
 		$box_sel    = $root_sel . ' .sgs-buybox__pick-box';
-		$box_border = sgs_buybox_picker_box_border( sgs_border_boxed_widths( $attributes, array( 'pickerBoxBorderWidth' ) ), $box_sel );
+		$box_border = sgs_buybox_picker_box_border( $attributes, $box_sel );
 		$box        = array_merge( $box, $box_border['base'] );
 		$css        = array_merge( $css, sgs_buybox_configurator_look_css( $attributes, $root_sel ) );
 		if ( $box ) {

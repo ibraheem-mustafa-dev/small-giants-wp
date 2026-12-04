@@ -41,7 +41,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-button-preset.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-form-own-submit.php';
 require_once dirname( __DIR__, 3 ) . '/includes/forms/field-edge-colour.php';
 require_once dirname( __DIR__, 3 ) . '/includes/forms/file-zone-native-border.php';
-require_once dirname( __DIR__, 3 ) . '/includes/border-scalar-width.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-border-style.php';
 require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 
 // CSS-keyword sanitiser — letters + hyphen only (border-style — the only

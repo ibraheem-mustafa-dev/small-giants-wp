@@ -50,7 +50,7 @@ use function SGS\Blocks\Forms\field_message_attrs;
 
 require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-container-wrapper.php';
 require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
-require_once dirname( __DIR__, 3 ) . '/includes/border-scalar-width.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-border-style.php';
 
 // CSS-keyword sanitiser — letters + hyphen only (border-style).
 // ---------------------------------------------------------------------------
@@ -356,7 +356,7 @@ if ( '' !== $sgs_ft_selected_text ) {
 // Only the width is the chosen tile's: its style stays the resting tile's, so the assembler's `border-style` is dropped.
 $sgs_ft_selected_sel         = '.' . $sgs_ft_uid . ' .sgs-form-tile--selected,.' . $sgs_ft_uid . ' .sgs-form-tile:has(input:checked)';
 $sgs_ft_selected_width_decls = sgs_border_element_decls(
-	sgs_border_boxed_widths( $attributes, array( 'tileSelectedBorderWidth' ) ),
+	$attributes,
 	'tileSelected',
 	$sgs_ft_selected_sel,
 	array( 'radius' => false )
