@@ -57,7 +57,7 @@ The proposed settings, Bean's answers:
 - **EC-194, MM-143, MM-140:** approved as proposed.
 - **MM-017:** waits for the drawer extra-layer fix (Bean). **MM-136, EC-089:** come back once the fix each waits on lands (the note's placement; Design 2's pairing).
 
-Still open (Bean): whether the shop filter drawer's default switch point becomes 768, and whether eye-care-test's is set to 1024.
+Bean's answers (4 December): the drawer default becomes 768 (built) and eye-care-test is set to 1024 (done on the site). Bean then asked that every shared border setting work per side and per device with a hover colour and the nine styles; that work is `plans/2026-12-04-border-settings-responsive.md` and includes the Design 3 ring fix.
 
 - **Design 1, shop looks:** approved.
 - **Design 2, inner parts:** approved, with a change: a part the clone cannot pair is logged and the run carries on; it never stops the run. Because a log nothing reads is how 2,633 such misses went unnoticed (Design 0, which would have counted them, is parked), each run's summary prints the count of unpaired parts per client and its rise or fall since the previous run, so a new miss is seen without stopping anything (added in the main session, 4 December; Bean can drop it).
