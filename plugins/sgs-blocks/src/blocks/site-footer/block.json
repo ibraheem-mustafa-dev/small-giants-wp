@@ -203,7 +203,8 @@
 		}
 	},
 	"allowedBlocks": [
-		"sgs/site-footer-row"
+		"sgs/site-footer-row",
+		"sgs/decorative-image"
 	],
 	"attributes": {
 		"shadowLiftOnHover": {

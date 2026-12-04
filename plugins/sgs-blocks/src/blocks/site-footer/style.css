@@ -16,3 +16,8 @@
 .sgs-site-footer > .sgs-container__inner {
 	max-width: 100%;
 }
+
+/* A footer that holds a decorative layer (sgs/decorative-image) is the positioned ancestor its edge offsets are measured from. */
+.sgs-site-footer--has-layers {
+	position: relative;
+}
