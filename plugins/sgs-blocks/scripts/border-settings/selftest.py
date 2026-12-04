@@ -1,0 +1,188 @@
+"""Border settings, part 4: the self-test. Every rule and every UI kind fails on a seeded wrong shape; a right shape
+passes. survey.py passes in the census-level `problems` function it owns.
+"""
+
+from names import EXCLUDED, MENTIONS, build_groups, classify_name, is_regular, load_blocks, shape_misses
+from render import BE, RenderIndex, assembler_calls, render_misses, render_path
+from calls import (
+    call_site_misses,
+    call_site_record,
+    jsx_elements,
+    parse_props,
+    reconcile_call_site,
+    strip_js_comments,
+    ui_findings,
+)
+
+# ---------------------------------------------------------------------------------------------------------------
+# Self-test: every rule fails on a seeded wrong shape, and a right shape passes.
+# ---------------------------------------------------------------------------------------------------------------
+def _d(*types, enum=None, default=None):
+    return {'types': frozenset(types), 'enum': enum, 'default': default}
+
+
+GOOD = {
+    'xBorderWidth': _d('object'),
+    'xBorderStyle': _d('string', 'object'),
+    'xBorderColour': _d('string', 'object'),
+    'xBorderColourHover': _d('string', 'object'),
+    'xBorderColourGradient': _d('string', 'object'),
+    'xBorderColourHoverGradient': _d('string', 'object'),
+    'xBorderRadius': _d('object'),
+}
+
+
+def _misses(attrs, block='b'):
+    groups, unr = build_groups(block, attrs)
+    return [m['rule'] for g in groups for m in shape_misses(g)], unr
+
+
+def _php_assembler(prefix, colour):
+    return ("<?php $b = sgs_border_element_decls( $attributes, '%s', '.x', array( 'colour' => array( %s ) ) );"
+            % (prefix, colour))
+
+
+def self_test(problems):
+    failed = 0
+
+    def expect(label, cond):
+        nonlocal failed
+        print(('ok    ' if cond else 'FAIL  ') + label)
+        if not cond:
+            failed += 1
+
+    rules, unr = _misses(GOOD)
+    expect('a group on the target shape has no miss and nothing unrecognised', rules == [] and unr == [])
+    seeded = {
+        'width-shape': ('xBorderWidth', _d('string')),
+        'style-shape': ('xBorderStyle', _d('string')),
+        'style-enum': ('xBorderStyle', _d('string', 'object', enum=['solid', 'dashed'])),
+        'colour-shape': ('xBorderColour', _d('string')),
+        'colour-hover-shape': ('xBorderColourHover', _d('string')),
+        'gradient-shape': ('xBorderColourGradient', _d('string')),
+        'hover-gradient-shape': ('xBorderColourHoverGradient', _d('string')),
+        'radius-shape': ('xBorderRadius', _d('string')),
+    }
+    for rule, (attr, wrong) in seeded.items():
+        rules, _ = _misses(dict(GOOD, **{attr: wrong}))
+        expect('%s fails on a seeded wrong shape' % rule, rule in rules)
+    no_hover = {k: v for k, v in GOOD.items() if not k.endswith('ColourHover')}
+    expect('colour-hover-missing fails when the Hover sibling is absent', 'colour-hover-missing' in _misses(no_hover)[0])
+    no_hover_grad = {k: v for k, v in GOOD.items() if not k.endswith('HoverGradient')}
+    expect('hover-gradient-missing fails when the hover gradient is absent',
+           'hover-gradient-missing' in _misses(no_hover_grad)[0])
+    expect('composite-border fails on a {prefix}Border object',
+           'composite-border' in _misses({'badgeBorder': _d('object')})[0])
+    expect('radius-shape fails on a bare scalar Radius', _misses({'cardRadius': _d('string')})[0] == ['radius-shape'])
+
+    # names: each irregular spelling in use lands in the group it belongs to
+    cases = {
+        'borderWidth': ('', 'width'), 'borderRadius': ('', 'radius'), 'radius': ('', 'radius'),
+        'addToCartColourBorderHover': ('addToCart', 'colourHover'), 'cardRadius': ('card', 'radius'),
+        'gridItemBorderGradientHover': ('gridItem', 'hoverGradient'), 'itemBorderHoverGradient': ('item', 'hoverGradient'),
+        'actionsBorderTopWidth': ('actionsTop', 'width'), 'sgsSortHoverBorderColour': ('sgsSort', 'colourHover'),
+        'itemBorderColourCurrent': ('item', 'extra'), 'featuredRadiusHover': ('featured', 'radiusHover'),
+        'groupBorderColourGradientHover': ('group', 'hoverGradient'), 'sgsOptionChosenBorderColour': ('sgsOption', 'extra'),
+    }
+    for name, want in cases.items():
+        expect('name rule: %s -> %s' % (name, want), classify_name(name) == want)
+    expect('name rule: an unrelated word is not a border', classify_name('boardMember') is None)
+    expect('regular spelling is recognised, ColourBorder is irregular', is_regular('ctaBorderColourHover') and not is_regular('ctaColourBorder'))
+
+    # the corpus control: a border or radius attribute that fits no group is reported, never dropped
+    expect('an unrecognised border attribute is reported', _misses({'borderlineThing': _d('string')})[1] == ['borderlineThing'])
+    expect('an excluded attribute is skipped only for its own block',
+           build_groups('nav-bar-menu', {'triggerMagnetRadius': _d('number')})[1] == []
+           and build_groups('other', {'triggerMagnetRadius': _d('number')})[0][0]['roles']['radius']['name'] == 'triggerMagnetRadius')
+
+    # call sites
+    jsx = ("<SgsBorderControl widthValues={ a.xBorderWidth ?? {} } onWidthChange={ ( n ) => setAttributes( { xBorderWidth: n } ) }"
+           " styleValue={ xBorderStyle } onStyleChange={ ( v ) => setAttributes( { xBorderStyle: v } ) }"
+           " colourValue={ xBorderColour } onColourChange={ ( v ) => setAttributes( { xBorderColour: v } ) } />")
+    el = jsx_elements(jsx)
+    expect('the call-site parser reads one element and its props', len(el) == 1 and 'styleValue' in el[0][1])
+    rec = call_site_record('f.js', 1, el[0][1], set(GOOD))
+    expect('the call site edits width, style and colour attributes',
+           {a for _, _, a in rec['edits']} == {'xBorderWidth', 'xBorderStyle', 'xBorderColour'})
+    expect('a call site without colourStates passes no hover', rec['passes_hover'] is False)
+    groups, _ = build_groups('b', GOOD)
+    expect('site-hover fails on a site that passes no hover', [m['rule'] for m in call_site_misses(groups[0], [rec])].count('site-hover') == 1)
+    expect('site-style-options fails on a site that passes style without styleOptions',
+           'site-style-options' in [m['rule'] for m in call_site_misses(groups[0], [rec])])
+    full = call_site_record('f.js', 1, dict(el[0][1], colourStates='[]', styleOptions='ALL'), set(GOOD))
+    expect('a site passing colourStates and styleOptions has no site miss', call_site_misses(groups[0], [full]) == [])
+    two = ("<SgsBorderControl widthValues={ aBorderWidth } colourValue={ bBorderColour } onColourChange={ f } />")
+    rec2 = reconcile_call_site(call_site_record('g.js', 1, jsx_elements(two)[0][1], {'aBorderWidth', 'bBorderColour'}) | {'block': 'b'}, {'b': {'attrs': {}}}, {})
+    expect('a call site spanning two prefixes is reported', any('span 2 groups' in d for d in rec2['disagreements']))
+    rec3 = reconcile_call_site(call_site_record('g.js', 1, jsx_elements("<SgsBorderControl widthValues={ aBorderColour } />")[0][1], {'aBorderColour'}) | {'block': 'b'}, {'b': {'attrs': {}}}, {})
+    expect('a prop given an attribute of another role is a disagreement', any('reads as colour' in d for d in rec3['disagreements']))
+
+    # render paths
+    calls_ = assembler_calls(_php_assembler('cta', "'base' => 'ctaBorderColour', 'gradient' => 'ctaBorderColourGradient'"))
+    expect('the assembler call is read with its prefix and colour map',
+           calls_ == [{'prefix': 'cta', 'radius': 'true', 'colour': {'base': 'ctaBorderColour', 'gradient': 'ctaBorderColourGradient'}}])
+    g = {'block': 'b', 'prefix': 'cta', 'roles': {k: dict(v, name=k) for k, v in {'colour': GOOD['xBorderColour'], 'colourHover': GOOD['xBorderColourHover']}.items()}, 'extras': [], 'composites': []}
+    idx = RenderIndex()
+    idx._raw['p'] = idx._clean['p'] = BE.ASSEMBLER
+    idx._calls['p'] = assembler_calls(_php_assembler('cta', "'base' => 'colour'"))
+    idx._q['p'] = set()
+    r = render_path(g, idx, php_files=['p'])
+    expect('render-hover-unmapped fails when the colour map omits the Hover attribute',
+           [m['rule'] for m in render_misses(g, r, {})] == ['render-hover-unmapped'])
+    expect('render-not-assembler fails for a group painted outside the assembler and an exception clears it',
+           [m['rule'] for m in render_misses(g, dict(r, kind='other', how='hand-built', not_in_assembler=['colour'], hover_unmapped=[]), {})] == ['render-not-assembler']
+           and render_misses(g, dict(r, kind='other', how='hand-built', not_in_assembler=['colour'], hover_unmapped=[]),
+                             {'render_path': [{'block': 'b', 'prefix': 'cta', 'reason': 'x'}]}) == [])
+
+    # border UI that is not SgsBorderControl: one seeded case of each kind
+    blk = {'x': {'attrs': {'xBorderStyle': _d('string'), 'xBorderWidth': _d('object'), 'xRadius': _d('string')},
+                 'native': False, 'path': 'src/blocks/x/block.json'}}
+    covered = [('src/blocks/x/edit.js', 1, 'SgsBorderControl', {'styleValue': 'xBorderStyle'})]
+
+    def ui(elements, blocks=blk, sites=(), wrappers=None):
+        return ui_findings(blocks, {}, list(sites), wrappers or {}, elements)
+
+    def kinds(found):
+        return sorted(f['kind'] for f in found)
+
+    expect('ui-a fails on a BorderStyleControl mounted outside the colour popover',
+           kinds(ui(covered + [('src/blocks/x/edit.js', 9, 'BorderStyleControl', {'value': 'xBorderStyle'})])) == ['a'])
+    expect('ui-a ignores the colour popover internals',
+           ui(covered + [('src/components/DesignTokenPicker.js', 9, 'BorderStyleControl', {'value': 'borderStyle'})]) == [])
+    expect('ui-b fails on a native BorderBoxControl element',
+           kinds(ui(covered + [('src/blocks/x/edit.js', 9, 'BorderBoxControl', {'value': 'xBorderWidth'})])) == ['b'])
+    expect('ui-b fails on native border support in block.json',
+           kinds(ui(covered, dict(blk, x=dict(blk['x'], native=True)))) == ['b'])
+    expect('ui-c fails on a block with border attributes and no SgsBorderControl', kinds(ui([])) == ['c'])
+    expect('ui-c is cleared by an SgsBorderControl in the block folder', ui(covered) == [])
+    gen = {'y': {'attrs': {'yBorderWidth': dict(_d('object'), generated='media-atoms')}, 'native': False, 'path': 'y'}}
+    expect('ui-c names a shared kit that mounts no SgsBorderControl',
+           [f['kind'] for f in ui([], gen)] == ['c'] and 'media-atoms (no SgsBorderControl)' in ui([], gen)[0]['how'])
+    kit = [('src/components/MediaElementPanel.js', 1, 'SgsBorderControl', {})]
+    expect('ui-c is cleared by a shared kit that mounts SgsBorderControl', ui(kit, gen) == [])
+    expect('ui-d fails on a SelectControl editing a border style',
+           kinds(ui(covered + [('src/blocks/x/edit.js', 9, 'SelectControl', {'value': 'xBorderStyle', 'label': 'xBorderWidth'})])) == ['d'])
+    expect('a radius on another control is reported as radius, not d',
+           kinds(ui(covered + [('src/blocks/x/edit.js', 9, 'SgsLengthControl', {'value': 'xRadius'})])) == ['radius'])
+    expect('a wrapper around SgsBorderControl is not a finding',
+           ui(covered + [('src/blocks/x/edit.js', 9, 'PillBorder', {'xBorderStyle': 'xBorderStyle'})], wrappers={'PillBorder': 'f'}) == [])
+    expect('a commented-out element is not read',
+           'BorderStyleControl' not in strip_js_comments('a /* <BorderStyleControl value={ x } /> */ b // <BorderBoxControl />'))
+    expect('a quoted prefix literal is marked as a string prop', parse_props(' prefix="cta" label={ x }')['prefix'] == "'cta'")
+    fake = {'groups': [], 'blocks': {}, 'sites': [], 'unrecognised': [], 'excluded_missing': [], 'ui': ui(covered + [('f.js', 1, 'BorderStyleControl', {'value': 'xBorderStyle'})])}
+    expect('--check fails while a border UI that is not SgsBorderControl exists', any('ui-a' in p for p in problems(fake)))
+    expect('--check passes on a clean census', problems(dict(fake, ui=[])) == [])
+
+    # the real tree: every exclusion still names an attribute, and the corpus reconciles
+    blocks = load_blocks()
+    expect('every EXCLUDED attribute still exists', all(a in blocks.get(b, {}).get('attrs', {}) for b, a in EXCLUDED))
+    expect('block.json files were found', len(blocks) > 50)
+    wide = sum(1 for d in blocks.values() for a in d['attrs'] if MENTIONS.search(a))
+    placed = 0
+    for block, data in blocks.items():
+        gs, unr = build_groups(block, data['attrs'])
+        placed += sum(len(g['roles']) + len(g['extras']) + len(g['composites']) for g in gs) + len(unr)
+    placed += sum(1 for (b, a) in EXCLUDED if a in blocks.get(b, {}).get('attrs', {}))
+    expect('every attribute that mentions border or radius is in a group, unrecognised or excluded (%d)' % wide, placed == wide)
+    print('self-test: %s' % ('FAILED (%d)' % failed if failed else 'passed'))
+    return 1 if failed else 0
