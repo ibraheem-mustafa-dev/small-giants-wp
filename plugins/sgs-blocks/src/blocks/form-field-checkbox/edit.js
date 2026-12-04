@@ -28,6 +28,13 @@ import {
 	normaliseResponsiveBox,
 } from '../../components';
 import FormFieldAdvancedPanel from '../../components/FormFieldAdvancedPanel';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import { fieldLabelClasses } from '../../components/form-field-preview';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 
@@ -98,11 +105,16 @@ export default function Edit( { attributes, setAttributes } ) {
 	const boxVars = isCard
 		? {
 				'--sgs-option-box-size': sgsLengthPreview( attributes.boxSize ),
-				'--sgs-option-box-radius': sgsLengthPreview(
-					attributes.boxRadius
-				),
 		  }
 		: undefined;
+	// The tick box's corners, as render.php paints them on the box itself.
+	const boxRadiusStyle = isCard
+		? sgsBorderPreview(
+				{ radiusValues: attributes.boxRadius },
+				previewTier,
+				colourPalette
+		  )
+		: {};
 	const tickedPaint = isCard
 		? backgroundPaintPreview(
 				attributes.boxColourChecked,
@@ -299,6 +311,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							rowBorderWidth: {},
 							rowBorderStyle: '',
 							rowBorderColour: '',
+							rowBorderColourHover: '',
 							rowBorderRadius: {},
 							rowPadding: {},
 							rowGap: '',
@@ -392,6 +405,7 @@ export default function Edit( { attributes, setAttributes } ) {
 									!! (
 										attributes.rowBorderStyle ||
 										attributes.rowBorderColour ||
+										attributes.rowBorderColourHover ||
 										Object.keys(
 											attributes.rowBorderWidth ?? {}
 										).length ||
@@ -405,14 +419,15 @@ export default function Edit( { attributes, setAttributes } ) {
 										rowBorderWidth: {},
 										rowBorderStyle: '',
 										rowBorderColour: '',
+										rowBorderColourHover: '',
 										rowBorderRadius: {},
 									} )
 								}
 							>
 								<SgsBorderControl
-									widthValues={
-										attributes.rowBorderWidth ?? {}
-									}
+									widthValues={ borderWidthBox(
+										attributes.rowBorderWidth
+									) }
 									onWidthChange={ ( next ) =>
 										setAttributes( {
 											rowBorderWidth: next,
@@ -423,38 +438,28 @@ export default function Edit( { attributes, setAttributes } ) {
 									onStyleChange={ ( val ) =>
 										setAttributes( { rowBorderStyle: val } )
 									}
+									styleOptions={ ALL_BORDER_STYLES }
 									colourLabel={ __(
 										'Row border colour',
 										'sgs-blocks'
 									) }
-									colourValue={ attributes.rowBorderColour }
-									onColourChange={ ( val ) =>
-										setAttributes( {
-											rowBorderColour: val ?? '',
-										} )
-									}
 									colourLinked={ true }
-									radiusValues={ {
-										base:
-											attributes.rowBorderRadius
-												?.desktop ?? {},
-										tablet:
-											attributes.rowBorderRadius
-												?.tablet ?? {},
-										mobile:
-											attributes.rowBorderRadius
-												?.mobile ?? {},
-									} }
-									onRadiusChange={ ( tier, next ) => {
-										const key =
-											tier === 'base' ? 'desktop' : tier;
-										setAttributes( {
-											rowBorderRadius: {
-												...attributes.rowBorderRadius,
-												[ key ]: next,
-											},
-										} );
-									} }
+									colourStates={ borderColourStates( {
+										attributes,
+										setAttributes,
+										names: {
+											colour: 'rowBorderColour',
+											hover: 'rowBorderColourHover',
+										},
+									} ) }
+									radiusValues={ borderRadiusTiers(
+										attributes.rowBorderRadius
+									) }
+									onRadiusChange={ borderRadiusWriter(
+										attributes,
+										setAttributes,
+										'rowBorderRadius'
+									) }
 								/>
 							</ToolsPanelItem>
 							<ToolsPanelItem
@@ -554,18 +559,21 @@ export default function Edit( { attributes, setAttributes } ) {
 									setAttributes( { boxRadius: '' } )
 								}
 							>
-								<SgsLengthControl
-									presets={ false }
-									label={ __(
+								<SgsBorderControl
+									showWidth={ false }
+									showColour={ false }
+									radiusLabel={ __(
 										'Tick box corner radius',
 										'sgs-blocks'
 									) }
-									value={ attributes.boxRadius ?? '' }
-									onChange={ ( val ) =>
-										setAttributes( {
-											boxRadius: val || undefined,
-										} )
-									}
+									radiusValues={ borderRadiusTiers(
+										attributes.boxRadius
+									) }
+									onRadiusChange={ borderRadiusWriter(
+										attributes,
+										setAttributes,
+										'boxRadius'
+									) }
 								/>
 							</ToolsPanelItem>
 							<ToolsPanelItem
@@ -631,11 +639,12 @@ export default function Edit( { attributes, setAttributes } ) {
 									option.checked &&
 									tickedPaint.backgroundColor
 										? {
+												...boxRadiusStyle,
 												...tickedPaint,
 												borderColor:
 													tickedPaint.backgroundColor,
 										  }
-										: undefined
+										: boxRadiusStyle
 								}
 							/>
 							<span>{ option.label || '' }</span>
