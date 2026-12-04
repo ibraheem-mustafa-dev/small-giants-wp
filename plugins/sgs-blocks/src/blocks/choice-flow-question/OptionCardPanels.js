@@ -23,6 +23,12 @@ import {
 	fillRow,
 	textRow,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import {
 	colourVar,
 	resolveShadowPreviewComposed,
@@ -76,7 +82,7 @@ export function OptionCardPanel( { attributes, setAttributes } ) {
 			initialOpen={ false }
 		>
 			<SgsBorderControl
-				widthValues={ attributes.optionCardBorderWidth ?? {} }
+				widthValues={ borderWidthBox( attributes.optionCardBorderWidth ) }
 				onWidthChange={ ( next ) =>
 					setAttributes( { optionCardBorderWidth: next } )
 				}
@@ -84,6 +90,7 @@ export function OptionCardPanel( { attributes, setAttributes } ) {
 				onStyleChange={ ( val ) =>
 					setAttributes( { optionCardBorderStyle: val } )
 				}
+				styleOptions={ ALL_BORDER_STYLES }
 				colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 				colourStates={ [
 					{
@@ -117,13 +124,14 @@ export function OptionCardPanel( { attributes, setAttributes } ) {
 						linked: true,
 					},
 				] }
-				radiusValues={ {
-					base: attributes.optionCardBorderRadius ?? {},
-				} }
-				showRadiusResponsive={ false }
-				onRadiusChange={ ( _tier, next ) =>
-					setAttributes( { optionCardBorderRadius: next } )
-				}
+				radiusValues={ borderRadiusTiers(
+					attributes.optionCardBorderRadius
+				) }
+				onRadiusChange={ borderRadiusWriter(
+					attributes,
+					setAttributes,
+					'optionCardBorderRadius'
+				) }
 			/>
 			<TierPadding
 				label={ __( 'Card padding', 'sgs-blocks' ) }
@@ -178,13 +186,16 @@ export function OptionBadgeBoxPanel( { attributes, setAttributes } ) {
 					setAttributes( { optionBadgeBorder: next } )
 				}
 			/>
-			<SgsLengthControl
-				presets={ false }
-				label={ __( 'Badge corner radius', 'sgs-blocks' ) }
-				value={ attributes.optionBadgeRadius || '' }
-				onChange={ ( val ) =>
-					setAttributes( { optionBadgeRadius: val || '' } )
-				}
+			<SgsBorderControl
+				showWidth={ false }
+				showColour={ false }
+				radiusLabel={ __( 'Badge corner radius', 'sgs-blocks' ) }
+				radiusValues={ borderRadiusTiers( attributes.optionBadgeRadius ) }
+				onRadiusChange={ borderRadiusWriter(
+					attributes,
+					setAttributes,
+					'optionBadgeRadius'
+				) }
 			/>
 			<TierPadding
 				label={ __( 'Badge padding', 'sgs-blocks' ) }
@@ -355,9 +366,7 @@ export function tierBorderPreview( border, tier ) {
 	} );
 	return {
 		borderWidth: merged.width,
-		borderStyle: [ 'none', 'solid', 'dashed', 'dotted' ].includes(
-			merged.style
-		)
+		borderStyle: ALL_BORDER_STYLES.includes( merged.style )
 			? merged.style
 			: undefined,
 		borderColor: colourVar( merged.colour ),
@@ -383,13 +392,11 @@ export function OptionCardStyle( { attributes, clientId } ) {
 			{
 				...sgsBorderPreview(
 					{
-						widthValues: attributes.optionCardBorderWidth ?? {},
+						widthValues: attributes.optionCardBorderWidth,
 						styleValue: attributes.optionCardBorderStyle,
-						radiusValues: {
-							base: attributes.optionCardBorderRadius ?? {},
-						},
+						radiusValues: attributes.optionCardBorderRadius,
 					},
-					'desktop'
+					tier
 				),
 				...tierBoxLonghands(
 					attributes.optionCardPadding,
@@ -451,7 +458,10 @@ export function OptionCardStyle( { attributes, clientId } ) {
 			`${ scope } .sgs-choice-flow-question__option-badge`,
 			{
 				...tierBorderPreview( attributes.optionBadgeBorder, tier ),
-				borderRadius: attributes.optionBadgeRadius || undefined,
+				...sgsBorderPreview(
+					{ radiusValues: attributes.optionBadgeRadius },
+					tier
+				),
 				...tierBoxLonghands(
 					attributes.optionBadgePadding,
 					tier,
