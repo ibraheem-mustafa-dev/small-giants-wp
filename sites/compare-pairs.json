@@ -1,0 +1,148 @@
+{
+	"_comment": "The clone-and-draft pairs scripts/local-wp/compare-sites.sh serves and compare-sites-index.py lists. Per pair: name (the landing page's heading), client (its folder under sites/, whose handoff folder is the draft), clone and draft (local ports), cloneName and draftName (status lines), kind (files: one draft file per page; single: one draft page with no page addresses; hash: one draft page whose address ends in the page), entry (the draft's entry file), note, pages ([label, draft file or null, clone page slug or null]; null reads the client's build/page-map.json), extra ([label, clone path]).",
+	"pairs": [
+		{
+			"name": "Mama's Munches",
+			"client": "mamas-munches-redesign",
+			"clone": 8131,
+			"draft": 5390,
+			"kind": "files",
+			"note": "Each draft page is its own file; links inside a draft move between the draft files.",
+			"pages": [
+				[
+					"Home",
+					"Home.dc.html",
+					"home"
+				],
+				[
+					"Shop",
+					"Shop.dc.html",
+					"shop"
+				],
+				[
+					"Gifts",
+					"Gifts.dc.html",
+					"gifts"
+				],
+				[
+					"Product",
+					"Product.dc.html",
+					null
+				],
+				[
+					"Basket",
+					"Basket.dc.html",
+					"cart"
+				],
+				[
+					"Checkout",
+					"Checkout.dc.html",
+					"checkout"
+				],
+				[
+					"Confirmation",
+					"Confirmation.dc.html",
+					null
+				],
+				[
+					"Contact",
+					"Contact.dc.html",
+					"contact"
+				],
+				[
+					"Help",
+					"Help.dc.html",
+					"help"
+				],
+				[
+					"Sign in",
+					"SignIn.dc.html",
+					"sign-in"
+				],
+				[
+					"Account",
+					"Account.dc.html",
+					"my-account"
+				]
+			],
+			"cloneName": "Mama's clone",
+			"draftName": "Mama's draft"
+		},
+		{
+			"name": "Eye Care Birmingham",
+			"client": "eye-care-ward-end",
+			"clone": 8133,
+			"draft": 5391,
+			"kind": "single",
+			"entry": "Eye Care Birmingham.dc.html",
+			"note": "The draft is one page that changes by itself: open it, then click through its menu. The clone's shop also shows the copy's own test products (\"CR calibration product\", \"Fixture ...\"): ignore those, they are not part of the clone.",
+			"pages": [
+				[
+					"Home",
+					null,
+					"home"
+				],
+				[
+					"Shop",
+					null,
+					"shop"
+				],
+				[
+					"Prescription lenses",
+					null,
+					"prescription-lenses"
+				],
+				[
+					"About",
+					null,
+					"about"
+				],
+				[
+					"Help",
+					null,
+					"help"
+				],
+				[
+					"Contact",
+					null,
+					"contact"
+				],
+				[
+					"Sign in / account",
+					null,
+					"my-account"
+				],
+				[
+					"Basket",
+					null,
+					"cart"
+				],
+				[
+					"Checkout",
+					null,
+					"checkout"
+				]
+			],
+			"extra": [
+				[
+					"A product page (clone)",
+					"/frames/ray-ban-aviator-classic/"
+				]
+			],
+			"cloneName": "Eye Care clone",
+			"draftName": "Eye Care draft"
+		},
+		{
+			"name": "Indus Foods",
+			"client": "indus-foods",
+			"clone": 8132,
+			"draft": 5392,
+			"kind": "hash",
+			"entry": "Indus Foods Website v2.dc.html",
+			"note": "The draft is one page; each address ends in the page it opens.",
+			"pages": null,
+			"cloneName": "Indus clone",
+			"draftName": "Indus draft"
+		}
+	]
+}

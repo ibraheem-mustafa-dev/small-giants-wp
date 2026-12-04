@@ -1,28 +1,26 @@
 #!/usr/bin/env bash
-# The three clone-and-draft pairs for eye checks (Mama's, Eye Care, Indus): each client's draft on its own port, its clone
-# on its scratch copy, and one landing page that links every page of every pair. The draft servers run inside WSL, which
-# never idles out (C:\Users\Bean\.wslconfig), so they keep running when the Claude Code session that started them ends.
+# The clone-and-draft pairs for eye checks: each client's draft on its own port, its clone on its scratch copy, and one
+# landing page that links every page of every pair. The pairs (ports, folders, names) are sites/compare-pairs.json. The
+# draft servers run inside WSL, which never idles out (C:\Users\Bean\.wslconfig), so they keep running when the Claude
+# Code session that started them ends.
 #
 #   bash scripts/local-wp/compare-sites.sh start    start what is not running, rebuild the landing page, print the addresses
-#   bash scripts/local-wp/compare-sites.sh status   say which of the seven addresses answer
-#   bash scripts/local-wp/compare-sites.sh stop     stop the four servers this script started (never the clones)
+#   bash scripts/local-wp/compare-sites.sh status   say which addresses answer
+#   bash scripts/local-wp/compare-sites.sh stop     stop the servers this script started (never the clones)
 #
 # After a PC restart nothing is running until `start` is run once (it also wakes WSL and the clone copies' Apache).
-# Draft server ports: 5390 Mama's, 5391 Eye Care, 5392 Indus, 5399 the landing page. The clones are the scratch copies
-# local-mediatest-rc-mm (8131), local-mediatest-rc-in (8132) and local-mediatest-rc-ec (8133). Landing page folder:
-# E:\sgs-tmp\compare-sites (written by compare-sites-index.py).
+# The landing page is on port 5399; its folder is E:\sgs-tmp\compare-sites (written by compare-sites-index.py).
 set -u
 export MSYS_NO_PATHCONV=1
 REPO="$( cd "$( dirname "${BASH_SOURCE[0]}" )/../.." && pwd -W )"   # Windows form (C:/Users/...): python and wslpath both read it
 INDEX_DIR="E:/sgs-tmp/compare-sites"
-# port|folder (Windows side, relative to the repo or absolute)|name
-SERVERS=(
-	"5390|sites/mamas-munches-redesign/handoff|Mama's draft"
-	"5391|sites/eye-care-ward-end/handoff|Eye Care draft"
-	"5392|sites/indus-foods/handoff|Indus draft"
-	"5399|${INDEX_DIR}|landing page"
-)
-CLONES=( "8131|Mama's clone" "8132|Indus clone" "8133|Eye Care clone" )
+# SERVERS: port|folder (Windows side, relative to the repo or absolute)|name. CLONES: port|name.
+mapfile -t SERVERS < <( python "$REPO/scripts/local-wp/compare-sites-index.py" --servers | tr -d '\r' )
+SERVERS+=( "5399|${INDEX_DIR}|landing page" )
+mapfile -t CLONES < <( python "$REPO/scripts/local-wp/compare-sites-index.py" --clones | tr -d '\r' )
+if [ "${#SERVERS[@]}" -lt 2 ] || [ "${#CLONES[@]}" -lt 1 ]; then
+	echo "no pairs read from sites/compare-pairs.json"; exit 1
+fi
 
 wsl_path() { wsl -d Ubuntu -- wslpath -a "$1" | tr -d '\r'; }
 answers() { [ "$(curl -s -o /dev/null -w '%{http_code}' -m 8 "http://localhost:$1/" 2>/dev/null)" = "200" ]; }

@@ -2,6 +2,8 @@
 link and a clone link. The clone's addresses come from its own public page list, the draft's from the client's page map.
 
 usage: python compare-sites-index.py <out.html>
+       python compare-sites-index.py --servers    one "port|draft folder|name" line per pair, for compare-sites.sh
+       python compare-sites-index.py --clones     one "port|name" line per pair
 """
 import html
 import json
@@ -12,31 +14,13 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 
-# Each client: its clone's port, its draft's port and entry file, how a draft page is addressed, and the pages to list.
-CLIENTS = [
-    {
-        'name': "Mama's Munches", 'client': 'mamas-munches-redesign', 'clone': 8131, 'draft': 5390, 'kind': 'files',
-        'note': 'Each draft page is its own file; links inside a draft move between the draft files.',
-        'pages': [('Home', 'Home.dc.html', 'home'), ('Shop', 'Shop.dc.html', 'shop'), ('Gifts', 'Gifts.dc.html', 'gifts'),
-                  ('Product', 'Product.dc.html', None), ('Basket', 'Basket.dc.html', 'cart'), ('Checkout', 'Checkout.dc.html', 'checkout'),
-                  ('Confirmation', 'Confirmation.dc.html', None), ('Contact', 'Contact.dc.html', 'contact'), ('Help', 'Help.dc.html', 'help'),
-                  ('Sign in', 'SignIn.dc.html', 'sign-in'), ('Account', 'Account.dc.html', 'my-account')],
-    },
-    {
-        'name': 'Eye Care Birmingham', 'client': 'eye-care-ward-end', 'clone': 8133, 'draft': 5391, 'kind': 'single',
-        'entry': 'Eye Care Birmingham.dc.html',
-        'note': 'The draft is one page that changes by itself: open it, then click through its menu. The clone\'s shop also shows the copy\'s own test products ("CR calibration product", "Fixture ..."): ignore those, they are not part of the clone.',
-        'pages': [('Home', None, 'home'), ('Shop', None, 'shop'), ('Prescription lenses', None, 'prescription-lenses'), ('About', None, 'about'),
-                  ('Help', None, 'help'), ('Contact', None, 'contact'), ('Sign in / account', None, 'my-account'), ('Basket', None, 'cart'), ('Checkout', None, 'checkout')],
-        'extra': [('A product page (clone)', '/frames/ray-ban-aviator-classic/')],
-    },
-    {
-        'name': 'Indus Foods', 'client': 'indus-foods', 'clone': 8132, 'draft': 5392, 'kind': 'hash',
-        'entry': 'Indus Foods Website v2.dc.html',
-        'note': 'The draft is one page; each address ends in the page it opens.',
-        'pages': None,
-    },
-]
+# The pairs: each client's clone port, draft port and entry file, how a draft page is addressed, and the pages to list.
+PAIRS_FILE = REPO / 'sites' / 'compare-pairs.json'
+
+
+def pairs():
+    """The pairs in sites/compare-pairs.json (its `_comment` names every field)."""
+    return json.loads(PAIRS_FILE.read_text(encoding='utf-8'))['pairs']
 
 
 def clone_links(port):
@@ -87,7 +71,7 @@ def card(c, links):
 
 def main(out):
     cards = []
-    for c in CLIENTS:
+    for c in pairs():
         try:
             cards.append(card(c, clone_links(c['clone'])))
         except OSError as e:
@@ -104,4 +88,12 @@ def main(out):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    sys.stdout.reconfigure(encoding='utf-8')
+    if '--servers' == sys.argv[1]:
+        for c in pairs():
+            print(f"{c['draft']}|sites/{c['client']}/handoff|{c['draftName']}")
+    elif '--clones' == sys.argv[1]:
+        for c in pairs():
+            print(f"{c['clone']}|{c['cloneName']}")
+    else:
+        main(sys.argv[1])
