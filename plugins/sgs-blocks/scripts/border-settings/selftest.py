@@ -2,7 +2,7 @@
 passes. survey.py passes in the census-level `problems` function it owns.
 """
 
-from names import EXCLUDED, MENTIONS, build_groups, classify_name, is_regular, load_blocks, shape_misses
+from names import EXCLUDED, MENTIONS, build_groups, classify_name, exception_problems, is_regular, load_blocks, shape_misses
 from render import BE, RenderIndex, assembler_calls, render_misses, render_path
 from calls import (
     call_site_misses,
@@ -73,6 +73,18 @@ def self_test(problems):
            'hover-gradient-missing' in _misses(no_hover_grad)[0])
     expect('composite-border fails on a {prefix}Border object',
            'composite-border' in _misses({'badgeBorder': _d('object')})[0])
+    comp_groups, _ = build_groups('b', {'badgeBorder': _d('object')})
+    reasoned = {'composite_border': [{'block': 'b', 'attr': 'badgeBorder', 'reason': 'saved on a mirror'}]}
+    expect('composite-border is cleared by a reasoned exception for that block and attribute',
+           [m['rule'] for g in comp_groups for m in shape_misses(g, reasoned)] == [])
+    expect('composite-border is not cleared by an exception for another block',
+           [m['rule'] for g in comp_groups for m in shape_misses(g, {'composite_border': [{'block': 'other', 'attr': 'badgeBorder', 'reason': 'x'}]})] == ['composite-border'])
+    expect('composite-border is not cleared by an exception with no reason',
+           [m['rule'] for g in comp_groups for m in shape_misses(g, {'composite_border': [{'block': 'b', 'attr': 'badgeBorder', 'reason': ' '}]})] == ['composite-border'])
+    expect('an exception with no reason is reported', len(exception_problems({'composite_border': [{'block': 'b', 'attr': 'badgeBorder'}]}, comp_groups)) == 1)
+    expect('an exception that names no composite attribute is reported as stale',
+           len(exception_problems({'composite_border': [{'block': 'b', 'attr': 'gone', 'reason': 'x'}]}, comp_groups)) == 1)
+    expect('a valid exception is not reported', exception_problems(reasoned, comp_groups) == [])
     expect('radius-shape fails on a bare scalar Radius', _misses({'cardRadius': _d('string')})[0] == ['radius-shape'])
 
     # names: each irregular spelling in use lands in the group it belongs to
@@ -80,7 +92,7 @@ def self_test(problems):
         'borderWidth': ('', 'width'), 'borderRadius': ('', 'radius'), 'radius': ('', 'radius'),
         'addToCartColourBorderHover': ('addToCart', 'colourHover'), 'cardRadius': ('card', 'radius'),
         'gridItemBorderGradientHover': ('gridItem', 'hoverGradient'), 'itemBorderHoverGradient': ('item', 'hoverGradient'),
-        'actionsBorderTopWidth': ('actionsTop', 'width'), 'sgsSortHoverBorderColour': ('sgsSort', 'colourHover'),
+        'actionsBorderTopWidth': ('actionsTop', 'width'), 'actionsBorderTopColourHover': ('actionsTop', 'colourHover'), 'sgsSortHoverBorderColour': ('sgsSort', 'colourHover'),
         'itemBorderColourCurrent': ('item', 'extra'), 'featuredRadiusHover': ('featured', 'radiusHover'),
         'groupBorderColourGradientHover': ('group', 'hoverGradient'), 'sgsOptionChosenBorderColour': ('sgsOption', 'extra'),
     }

@@ -1,0 +1,76 @@
+{
+	"_doc": "Reasoned exceptions read by survey.py. composite_border: a {prefix}Border object or edge border attribute that is not yet split into the group shape; each entry is {block, attr, reason}, the reason says why it stays and names every reader to move together. render_path: groups painted by hand or another helper on purpose ({block, prefix}).",
+	"composite_border": [
+		{
+			"block": "choice-flow-question",
+			"attr": "optionBadgeBorder",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): src/blocks/choice-flow-question/helpers-option-card-style.php (sgs_tiered_border_specs), OptionCardPanels.js (TierBorderControl and tierBorderPreview), tests/php/ChoiceFlowQuestionBadgeBoxTest.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
+		},
+		{
+			"block": "choice-flow",
+			"attr": "headerBandBorder",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): includes/choice-flow-bands.php (sgs_tiered_border_specs on the attribute named {prefix}Border), src/blocks/choice-flow/BandsPanel.js (TierBorderControl and tierBorderPreview), the three supports.sgs.elements css maps in block.json, tests/php/ChoiceFlowBandsTest.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
+		},
+		{
+			"block": "choice-flow",
+			"attr": "footerBandBorder",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): includes/choice-flow-bands.php (sgs_tiered_border_specs on the attribute named {prefix}Border), src/blocks/choice-flow/BandsPanel.js (TierBorderControl and tierBorderPreview), the three supports.sgs.elements css maps in block.json, tests/php/ChoiceFlowBandsTest.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
+		},
+		{
+			"block": "choice-flow",
+			"attr": "summaryBorder",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): includes/choice-flow-bands.php (sgs_tiered_border_specs on the attribute named {prefix}Border), src/blocks/choice-flow/BandsPanel.js (TierBorderControl and tierBorderPreview), the three supports.sgs.elements css maps in block.json, tests/php/ChoiceFlowBandsTest.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
+		},
+		{
+			"block": "container",
+			"attr": "gridItemBorder",
+			"reason": "No mirror saves it outside revisions of calibration fixtures. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): a CSS border SHORTHAND string ('1px solid primary'), not a per-device object: includes/helpers-grid-item.php, includes/class-sgs-container-wrapper.php, src/blocks/container/components/GridItemDefaultsPanel.js, grid-item-preview.js, includes/helpers-tokens.php (sgs_grid_border_parts); its gradient sibling gridItemBorderGradient already has the target shape."
+		},
+		{
+			"block": "nav-drawer-menu",
+			"attr": "badgeBorder",
+			"reason": "Saved in local-mamas (a copy of the live shop): 2 pages, 2 templates and the menu drawer post carry it. It stays as it is; splitting it would orphan that content.  Readers to move together when it is split into the group shape (width box, style, colour, Hover): includes/nav-drawer-menu-parity-css.php (sgs_tiered_border_specs), src/blocks/nav-drawer-menu/BadgePanel.js (TierBorderControl). A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
+		},
+		{
+			"block": "nav-drawer",
+			"attr": "chromeRowBorder",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): includes/nav-drawer-chrome-css.php (sgs_tiered_border_specs with border-bottom), src/blocks/nav-drawer/ChromeRowBorderControls.js, chrome-preview-style.js, tests/php/NavDrawerChromeRowBorderTest.php, tests/fixtures/media/pre-adoption/nav-drawer.block.json. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
+		},
+		{
+			"block": "testimonial",
+			"attr": "reviewFooterBorder",
+			"reason": "Saved in local-mamas (a copy of the live shop): 94 posts, pages and templates carry it. It stays as it is; splitting it would orphan that content.  Readers to move together when it is split into the group shape (width box, style, colour, Hover): src/blocks/testimonial/render.php (sgs_tiered_border_specs with border-top). A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
+		},
+		{
+			"block": "(extensions)",
+			"attr": "sgsExpressContentBorder",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): the extension attribute is generated from includes/woocommerce/commerce-look/selectors.json into src/blocks/extensions/commerce-look/attributes-table.generated.js (scripts/generate-commerce-look-table.js) and painted by includes/woocommerce/commerce-look/table.php through sgs_tiered_border_specs; its fixture is tests/php/fixtures/commerce-look-checkout-table.json."
+		},
+		{
+			"block": "(extensions)",
+			"attr": "sgsPaymentOptionLabelBorder",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): the extension attribute is generated from includes/woocommerce/commerce-look/selectors.json into src/blocks/extensions/commerce-look/attributes-table.generated.js (scripts/generate-commerce-look-table.js) and painted by includes/woocommerce/commerce-look/table.php through sgs_tiered_border_specs; its fixture is tests/php/fixtures/commerce-look-checkout-table.json."
+		},
+		{
+			"block": "(extensions)",
+			"attr": "sgsSummaryEditBorderBottom",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): the extension attribute is generated from includes/woocommerce/commerce-look/selectors.json into src/blocks/extensions/commerce-look/attributes-table.generated.js (scripts/generate-commerce-look-table.js) and painted by includes/woocommerce/commerce-look/table.php through sgs_tiered_border_specs; its fixture is tests/php/fixtures/commerce-look-checkout-table.json."
+		},
+		{
+			"block": "(extensions)",
+			"attr": "sgsTermsBorderTop",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): the extension attribute is generated from includes/woocommerce/commerce-look/selectors.json into src/blocks/extensions/commerce-look/attributes-table.generated.js (scripts/generate-commerce-look-table.js) and painted by includes/woocommerce/commerce-look/table.php through sgs_tiered_border_specs; its fixture is tests/php/fixtures/commerce-look-checkout-table.json."
+		},
+		{
+			"block": "(extensions)",
+			"attr": "sgsRadioIndicatorBorder",
+			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): the extension attribute is generated from includes/woocommerce/commerce-look/selectors.json into src/blocks/extensions/commerce-look/attributes-table.generated.js (scripts/generate-commerce-look-table.js) and painted by includes/woocommerce/commerce-look/table.php through sgs_tiered_border_specs; its fixture is tests/php/fixtures/commerce-look-checkout-table.json, tests/php/CommerceLookCheckoutMarksTest.php, scripts/computed-route/tests/part-look-checkout-marks.test.mjs."
+		},
+		{
+			"block": "(extensions)",
+			"attr": "sgsSummaryFillBorder",
+			"reason": "Saved in local-mamas (a copy of the live shop): 14 pages and templates carry it. It stays as it is; splitting it would orphan that content.  Readers to move together when it is split into the group shape (width box, style, colour, Hover): the same generated table and table.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
+		}
+	],
+	"render_path": []
+}

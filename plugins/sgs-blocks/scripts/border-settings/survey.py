@@ -18,7 +18,9 @@ THE TARGET SHAPE (.claude/plans/2026-12-04-border-settings-responsive.md, "Targe
     hover-gradient-missing  a gradient has a hover-gradient sibling
     hover-gradient-shape    the hover gradient type is exactly ["string","object"]
     radius-shape            radius (and its Hover) takes the per-corner tier object: type includes "object"
-    composite-border        a {prefix}Border object / edge border is not the target shape: needs a decision
+    composite-border        a {prefix}Border object / edge border is not the target shape: needs a decision (a reasoned
+                            entry {block, attr, reason} under "composite_border" in border-settings/exceptions.json clears
+                            it; an entry with no reason, or naming an attribute that is no longer a composite, fails)
     site-hover              a call site that edits a group with a Hover colour passes the hover (colourStates)
     site-style-options      a call site that edits a style passes styleOptions (the nine styles)
     render-not-assembler    a group painted by hand or by another helper, not sgs_border_element_decls
@@ -74,6 +76,7 @@ from names import (
     load_blocks,
     load_extension_attrs,
     read,
+    exception_problems,
     shape_misses,
 )
 from render import RenderIndex, render_misses, render_path
@@ -151,8 +154,8 @@ def census():
         g['call_sites'] = [{k: s[k] for k in ('file', 'line', 'passes_hover', 'passes_style', 'passes_style_options')}
                            for s in by_group.get((g['block'], g['prefix']), [])]
         g['render'] = render_path(g, index)
-        g['misses'] = shape_misses(g) + call_site_misses(g, g['call_sites']) + render_misses(g, g['render'], exceptions)
-        g['shape_on_target'] = not shape_misses(g)
+        g['misses'] = shape_misses(g, exceptions) + call_site_misses(g, g['call_sites']) + render_misses(g, g['render'], exceptions)
+        g['shape_on_target'] = not shape_misses(g, exceptions)
         g['on_target'] = not g['misses']
         g['has_hover_sibling'] = 'colourHover' in g['roles']
         attrs = {d['name'] for d in g['roles'].values()} | set(g['composites'])
@@ -172,6 +175,7 @@ def census():
         if dn != disk:
             db_findings.append('%s: only in block.json %s; only in DB %s' % (block, sorted(disk - dn), sorted(dn - disk)))
     return {
+        'exception_problems': exception_problems(exceptions, all_groups),
         'blocks': blocks, 'groups': all_groups, 'sites': sites, 'unrecognised': sorted(unrecognised),
         'excluded_missing': excluded_missing, 'db_findings': db_findings, 'extension_attrs': len(ext), 'ui': ui,
         'extras_only': ['%s.%s (%s)' % (g['block'], g['prefix'], ', '.join(g['extras'])) for g in orphans],
@@ -267,6 +271,7 @@ def problems(c):
     out += ['%d  ui-%s (%d files)' % (t['ui_findings_by_kind'][k], k, t['ui_files_by_kind'][k])
             for k in UI_KINDS if t['ui_findings_by_kind'][k]]
     out += ['unrecognised: ' + u for u in c['unrecognised']]
+    out += ['exceptions.json: ' + e for e in c.get('exception_problems', [])]
     out += ['EXCLUDED attribute is gone (re-judge it): ' + e for e in c['excluded_missing']]
     return out
 
