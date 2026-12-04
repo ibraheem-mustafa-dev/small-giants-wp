@@ -15,6 +15,15 @@ import {
 } from './border-style';
 import { borderPaintPreview } from './background-preview';
 import { borderRadiusLonghands } from './radius-preview';
+import { resolveColourToken } from '../components/DesignTokenPicker';
+import {
+	BORDER_SIDES,
+	borderGradientForTier,
+	borderSidedBoxForTier,
+	borderUniformForTier,
+} from './border-sides';
+
+const cap = ( side ) => side.charAt( 0 ).toUpperCase() + side.slice( 1 );
 
 /**
  * The radius attribute behind a panel's `radiusValues`: the panel envelope
@@ -53,9 +62,9 @@ function radiusSource( radiusValues ) {
  *
  * @param {Object}  values
  * @param {Object}  [values.widthValues]          `{ top, right, bottom, left }` width box, or a `{ desktop, tablet, mobile }` tier object of boxes.
- * @param {string}  [values.styleValue]           Stored border-style.
- * @param {string}  [values.colourValue]          Flat colour (slug or CSS colour).
- * @param {string}  [values.colourGradientValue]  Gradient border colour.
+ * @param {*}       [values.styleValue]           Stored border-style: a keyword, a per-side box or a per-device object (`border-sides.js`).
+ * @param {*}       [values.colourValue]          Stored colour (slug or CSS colour): a string, a per-side box or a per-device object.
+ * @param {*}       [values.colourGradientValue]  Gradient border colour: a string or a per-device object.
  * @param {*}       [values.radiusValues]         Panel radius envelope or the radius attribute.
  * @param {string}  [tier='desktop']              Previewed device tier.
  * @param {Array}   [palette]                     Theme colour palette.
@@ -76,27 +85,78 @@ export function sgsBorderPreview(
 	palette,
 	{ defaultBorder = false, fallbackColour } = {}
 ) {
+	// Style and colour are a string (every side), a box or a per-device object; the shared value is what the shorthand
+	// paints, and a value that differs by side paints each side.
+	const sharedStyle = borderUniformForTier( styleValue, tier );
+	const sharedColour = borderUniformForTier( colourValue, tier );
+	const sidedStyle = null === sharedStyle;
+	const styleBox = sidedStyle ? borderSidedBoxForTier( styleValue, tier ) : {};
 	let style;
 	if ( defaultBorder ) {
 		style = {};
 		const width = boxShorthand(
 			borderWidthBoxForTier( widthValues, tier )
 		);
-		if ( styleValue || width ) {
-			style.borderStyle = resolveBorderStyle( styleValue );
+		if ( sidedStyle ) {
+			// Only the sides the client styled override the stylesheet's own border.
+			BORDER_SIDES.forEach( ( side ) => {
+				if ( styleBox[ side ] ) {
+					style[ `border${ cap( side ) }Style` ] = resolveBorderStyle(
+						styleBox[ side ]
+					);
+				}
+			} );
+		} else if ( sharedStyle || width ) {
+			style.borderStyle = resolveBorderStyle( sharedStyle );
 		}
 		if ( width ) {
 			style.borderWidth = width;
 		}
+	} else if ( sidedStyle ) {
+		// A width paints solid unless a side says otherwise; a side set to none paints nothing.
+		const base = borderBoxPreview( widthValues, '', tier );
+		style = {};
+		if ( base.borderWidth ) {
+			style.borderWidth = base.borderWidth;
+			const resolved = {};
+			BORDER_SIDES.forEach( ( side ) => {
+				resolved[ side ] = resolveBorderStyle( styleBox[ side ] );
+				style[ `border${ cap( side ) }Style` ] = resolved[ side ];
+			} );
+			if ( BORDER_SIDES.every( ( side ) => 'none' === resolved[ side ] ) ) {
+				style = {};
+			}
+		}
 	} else {
-		style = borderBoxPreview( widthValues, styleValue, tier );
+		style = borderBoxPreview( widthValues, sharedStyle, tier );
 	}
-	if ( style.borderStyle || defaultBorder ) {
-		Object.assign(
-			style,
-			borderPaintPreview( colourValue, colourGradientValue, palette )
-		);
-		if ( ! style.borderColor && fallbackColour ) {
+	const painting =
+		defaultBorder ||
+		!! style.borderStyle ||
+		BORDER_SIDES.some( ( side ) => style[ `border${ cap( side ) }Style` ] );
+	if ( painting ) {
+		const gradient = borderGradientForTier( colourGradientValue, tier );
+		if ( null === sharedColour ) {
+			const colourBox = borderSidedBoxForTier( colourValue, tier );
+			BORDER_SIDES.forEach( ( side ) => {
+				const resolved = colourBox[ side ]
+					? resolveColourToken( colourBox[ side ], palette )
+					: '';
+				if ( resolved ) {
+					style[ `border${ cap( side ) }Color` ] = resolved;
+				}
+			} );
+			Object.assign( style, borderPaintPreview( '', gradient, palette ) );
+		} else {
+			Object.assign(
+				style,
+				borderPaintPreview( sharedColour, gradient, palette )
+			);
+		}
+		const coloured =
+			style.borderColor ||
+			BORDER_SIDES.some( ( side ) => style[ `border${ cap( side ) }Color` ] );
+		if ( ! coloured && fallbackColour ) {
 			style.borderColor = fallbackColour;
 		}
 	}
