@@ -34,6 +34,12 @@
 			"reason": "sgs_button_style_css: the closure builds the :focus-visible half of a hover pair; the hover half is built beside it with SGS_HOVER_NOT_TOUCH and both carry the same hover declarations (or the hover gradient border via sgs_border_gradient_css)."
 		},
 		{
+			"path": "plugins/sgs-blocks/includes/helpers-button-style.php",
+			"contains": "$border_part . ",
+			"category": "not-css",
+			"reason": "sgs_button_style_css: selector strings handed to str_replace to turn the border assembler's container pairing (:has(:focus-visible)) into the button's own :focus-visible and to chain the state guard; they are rewrite keys, not rules, and the assembler's own ring colour pairs are the same hover declarations."
+		},
+		{
 			"path": "plugins/sgs-blocks/includes/motion/class-sgs-motion-focus-state.php",
 			"contains": "FOCUS_SUFFIX =",
 			"category": "shared-state",
