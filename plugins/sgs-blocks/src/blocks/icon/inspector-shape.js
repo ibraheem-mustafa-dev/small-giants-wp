@@ -12,6 +12,7 @@ import {
 	SgsLengthControl,
 	SgsBorderControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { patchTier } from '../../utils';
 import { isOutlineShape, shapeUsesWidthOnly } from '../../utils/icon-shapes';
 import { ShapeToggle } from './shape-options';
@@ -213,6 +214,7 @@ export default function ShapePanels( {
 				initialOpen={ false }
 			>
 				<SgsBorderControl
+					styleOptions={ ALL_BORDER_STYLES }
 					widthValues={ borderWidth ?? {} }
 					onWidthChange={ ( next ) =>
 						setAttributes( { borderWidth: next } )

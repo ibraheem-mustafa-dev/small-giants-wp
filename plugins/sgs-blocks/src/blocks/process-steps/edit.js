@@ -44,6 +44,7 @@ import {
 	ShadowLiftControls,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
@@ -1705,6 +1706,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 					   matching sgs/product-card + sgs/quote. Border-radius is unchanged
 					   (stays WP-native). */ }
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

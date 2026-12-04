@@ -13,16 +13,21 @@ import {
 	textRow,
 	fillRow,
 	SgsLengthControl,
+	SgsBorderControl,
 	LinkUnderlineControl,
 	IconPicker,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	radiusTierValues,
+	writeRadiusTier,
+} from '../../shared/nav-menu-panels/border-radius-tier-props';
 import { loadLucide } from '../../components/IconPicker';
 import {
 	colourVar,
 	SGS_LENGTH_UNITS,
 	sgsNormaliseLength,
-	sgsHasLength,
-	sgsLengthPreview,
+	borderRadiusLonghands,
 	resolveTextColourPreviewStyle,
 	typographyPreviewStyle,
 	linkUnderlinePreviewCss,
@@ -163,6 +168,7 @@ function buildStyle( attributes, tier ) {
 				styleValue: borderStyle,
 				colourValue: borderColour,
 				colourGradientValue: borderColourGradient,
+				radiusValues: borderRadius,
 			},
 			tier
 		)
@@ -173,13 +179,11 @@ function buildStyle( attributes, tier ) {
 			previewStyle.borderColor = 'transparent';
 		}
 	}
-	// borderRadius is a CSS-length STRING (2026-08-13). The old check used
-	// `Number( borderRadius ) !== 0`, which is NaN for '1.5rem' — and the old
-	// preview appended 'px' unconditionally, so '1.5rem' painted as '1.5rempx'
-	// and silently did nothing. Both now go through the shared helpers so the
-	// canvas matches render.php exactly, legacy bare numbers included.
-	const hasRadius = sgsHasLength( borderRadius );
-	previewStyle.borderRadius = sgsLengthPreview( borderRadius );
+	// The radius is the shared border panel's: a tier object of corner boxes, or the single length older content stored.
+	// render.php treats a zero radius as no rounding, so the display model below does the same.
+	const hasRadius = Object.values(
+		borderRadiusLonghands( borderRadius, 'desktop' )
+	).some( ( corner ) => 0 !== parseFloat( corner ) );
 
 	// Display model — mirrors render.php. When an is-style-* variant class owns
 	// display, emit none (the variant CSS decides). Otherwise: fullWidth →
@@ -226,7 +230,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		linkUnderlineOffset,
 		backgroundColour,
 		backgroundColourGradient,
-		borderRadius,
 		fullWidth,
 		dot,
 		dotSize,
@@ -415,22 +418,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 						__nextHasNoMarginBottom
 					/>
-					{ /* UnitControl, not a raw-px RangeControl (contract §4.3) —
-					     the operator picks the unit. Stored as a CSS-length
-					     STRING; a legacy bare number is treated as px by both
-					     render.php and the canvas preview. */ }
-					{ /* SgsLengthControl adoption (Gate B, presets={false}). */ }
-					<SgsLengthControl
-						label={ __( 'Border radius', 'sgs-blocks' ) }
-						value={ borderRadius ?? '' }
-						units={ SGS_LENGTH_UNITS }
-						onChange={ ( val ) =>
-							setAttributes( {
-								borderRadius: sgsNormaliseLength( val ),
-							} )
-						}
-						presets={ false }
-					/>
 				</PanelBody>
 			</InspectorControls>
 
@@ -510,17 +497,25 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 											} )
 										}
 									/>
-									<SgsLengthControl
-										presets
-										label={ __(
+									<SgsBorderControl
+										showWidth={ false }
+										showColour={ false }
+										styleOptions={ ALL_BORDER_STYLES }
+										radiusLabel={ __(
 											'Line corner radius',
 											'sgs-blocks'
 										) }
-										value={ lineRadius ?? '' }
-										onChange={ ( val ) =>
-											setAttributes( {
-												lineRadius: val ?? '',
-											} )
+										radiusValues={ radiusTierValues(
+											lineRadius
+										) }
+										onRadiusChange={ ( tier, next ) =>
+											writeRadiusTier(
+												lineRadius,
+												'lineRadius',
+												setAttributes,
+												tier,
+												next
+											)
 										}
 									/>
 								</>

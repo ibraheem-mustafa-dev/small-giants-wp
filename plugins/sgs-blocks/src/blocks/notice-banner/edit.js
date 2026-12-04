@@ -27,6 +27,7 @@ import {
 	ResponsiveBoxControls,
 	ShadowControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	colourVar,
 	resolveShadowPreviewComposed,
@@ -162,6 +163,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		iconCircleBorderWidth,
 		iconCircleBorderStyle,
 		iconCircleBorderColour,
+		iconCircleBorderColourHover,
 		iconCircleShadow,
 		iconCircleShadowColour,
 		displayMode,
@@ -178,6 +180,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		pauseOnHover,
 		pauseButton,
 	} = attributes;
+	// The radius is a tier object, or the single length older content stored.
+	const iconCircleRadiusIsTiered =
+		!! iconCircleBorderRadius &&
+		'object' === typeof iconCircleBorderRadius &&
+		[ 'desktop', 'tablet', 'mobile' ].some(
+			( key ) => key in iconCircleBorderRadius
+		);
 
 	const isAnnouncement = 'announcement' === displayMode;
 	const isIconCircle = 'circle' === iconStyle;
@@ -709,47 +718,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										__nextHasNoMarginBottom
 										__next40pxDefaultSize
 									/>
-									<SgsLengthControl
-										presets={ false }
-										label={ __(
-											'Icon badge border radius',
-											'sgs-blocks'
-										) }
-										value={ iconCircleBorderRadius }
-										onChange={ ( val ) =>
+									<SgsBorderControl
+										styleOptions={ ALL_BORDER_STYLES }
+										colourHoverValue={ iconCircleBorderColourHover }
+										onColourHoverChange={ ( val ) =>
 											setAttributes( {
-												iconCircleBorderRadius:
-													val || '',
+												iconCircleBorderColourHover:
+													val ?? '',
 											} )
 										}
-										units={ [
-											{
-												value: '%',
-												label: '%',
-												default: 50,
-											},
-											{
-												value: 'px',
-												label: 'px',
-												default: 8,
-											},
-											{
-												value: 'rem',
-												label: 'rem',
-												default: 0.5,
-											},
-											{
-												value: 'em',
-												label: 'em',
-												default: 0.5,
-											},
-										] }
-										help={ __(
-											'50% makes a circle; a px value makes a rounded square.',
-											'sgs-blocks'
-										) }
-									/>
-									<SgsBorderControl
 										label={ __(
 											'Icon badge border width',
 											'sgs-blocks'
@@ -784,6 +761,34 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										contrastAgainst={ colourVar(
 											iconCircleBackground
 										) }
+										radiusLabel={ __(
+											'Icon badge border radius',
+											'sgs-blocks'
+										) }
+										radiusValues={ {
+											base: iconCircleRadiusIsTiered
+												? iconCircleBorderRadius.desktop
+												: iconCircleBorderRadius,
+											tablet: iconCircleBorderRadius?.tablet,
+											mobile: iconCircleBorderRadius?.mobile,
+										} }
+										onRadiusChange={ ( tier, next ) => {
+											const key =
+												'base' === tier
+													? 'desktop'
+													: tier;
+											setAttributes( {
+												iconCircleBorderRadius: {
+													...( iconCircleRadiusIsTiered
+														? iconCircleBorderRadius
+														: {
+																desktop:
+																	iconCircleBorderRadius,
+														  } ),
+													[ key ]: next,
+												},
+											} );
+										} }
 									/>
 									<ShadowControl
 										label={ __(
@@ -1010,6 +1015,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
+						colourHoverValue={ attributes.borderColourHover }
+						onColourHoverChange={ ( val ) =>
+							setAttributes( { borderColourHover: val ?? '' } )
+						}
+						colourHoverGradientValue={ attributes.borderColourHoverGradient }
+						onColourHoverGradientChange={ ( val ) =>
+							setAttributes( { borderColourHoverGradient: val ?? '' } )
+						}
 						widthValues={ attributes.borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

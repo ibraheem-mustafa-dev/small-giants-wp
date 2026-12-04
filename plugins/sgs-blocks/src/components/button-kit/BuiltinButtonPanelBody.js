@@ -19,6 +19,7 @@ import { PanelBody, SelectControl } from '@wordpress/components';
 import registry from './registry.json';
 import ResponsiveOverride from '../ResponsiveOverride';
 import SgsBorderControl from '../SgsBorderControl';
+import { ALL_BORDER_STYLES } from '../BorderStyleControl';
 import SgsBoxControl from '../SgsBoxControl';
 import KitColourPanel from '../KitColourPanel';
 import SgsLengthControl from '../SgsLengthControl';
@@ -427,6 +428,7 @@ export default function BuiltinButtonPanelBody( {
 							onStyleChange={ ( val ) =>
 								write( 'BorderStyle', val )
 							}
+							styleOptions={ ALL_BORDER_STYLES }
 							showColour={ has( 'colour' ) }
 							colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 							colourStates={ [

@@ -33,6 +33,7 @@
  * @package
  */
 
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import {
@@ -89,6 +90,8 @@ import {
 } from '../../components/primitives';
 
 import AuthoredText from '../../components/AuthoredText';
+import { radiusTierValues, writeRadiusTier } from '../../shared/nav-menu-panels/border-radius-tier-props';
+import { borderRadiusLonghands } from '../../utils/radius-preview';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 /**
  * Default general-variant template: 2 mega-groups — a starting
@@ -259,6 +262,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		borderStyle,
 		borderColour,
 		borderColourGradient,
+		borderColourHover,
+		borderColourHoverGradient,
 		borderRadius,
 		asideWidth,
 		asideSeparator,
@@ -503,7 +508,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		// itself that render.php pads, not the content row) — a real CSS
 		// property, not a custom-prop indirection.
 		padding: paddingFromBox( boxAtTier( panelPadding ) ),
-		borderRadius: borderRadius || undefined,
+		...borderRadiusLonghands( borderRadius || '20px', deviceTier ),
 		// Drawer preview ground — mirrors render.php's in-drawer root rule
 		// (transparent unless drawerBg / drawerBgGradient is set). Inline so it
 		// out-ranks style.css's own root background rules.
@@ -753,43 +758,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						],
 					},
 					{
-						key: 'groupBorderColour',
-						label: __( 'Group border colour', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: groupBorderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										groupBorderColour: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: groupBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										groupBorderColourGradient: val ?? '',
-									} ),
-							},
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: groupBorderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										groupBorderColourHover: val ?? 'accent',
-									} ),
-								linked: true,
-								gradientValue: groupBorderColourGradientHover,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										groupBorderColourGradientHover:
-											val ?? '',
-									} ),
-							},
-						],
-					},
-					{
 						key: 'iconColour',
 						label: __( 'Accent text colour', 'sgs-blocks' ),
 						states: [
@@ -872,7 +840,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			/>
 			<InspectorControls>
 				{ /* A ToolsPanel — all controls (surface blur, maxWidth,
-				   panelPadding, groupGap, borderRadius) are optional style/layout
+				   panelPadding, groupGap) are optional style/layout
 				   customisations, so none are marked isShownByDefault. Same pattern
 				   as team-member's optional controls. */ }
 				<ToolsPanel
@@ -888,7 +856,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							panelPadding: undefined,
 							groupGap: undefined,
 							groupPadding: undefined,
-							borderRadius: '',
 						} )
 					}
 				>
@@ -1053,32 +1020,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									},
 								} );
 							} }
-						/>
-					</ToolsPanelItem>
-
-					{ /* units array REQUIRED by the box-object interface contract. */ }
-					<ToolsPanelItem
-						label={ __( 'Border radius', 'sgs-blocks' ) }
-						hasValue={ () => !! borderRadius }
-						onDeselect={ () =>
-							setAttributes( { borderRadius: '' } )
-						}
-					>
-						<SgsLengthControl
-							label={ __( 'Border radius', 'sgs-blocks' ) }
-							value={ borderRadius || '' }
-							onChange={ ( value ) =>
-								setAttributes( {
-									borderRadius: value || '20px',
-								} )
-							}
-							units={ [
-								{ value: 'px', label: 'px', default: 20 },
-								{ value: '%', label: '%', default: 50 },
-								{ value: 'rem', label: 'rem', default: 1.25 },
-								{ value: 'em', label: 'em', default: 1.25 },
-							] }
-							presets={ false }
 						/>
 					</ToolsPanelItem>
 				</ToolsPanel>
@@ -1721,18 +1662,26 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								setAttributes( { drawerCardRadius: '' } )
 							}
 						>
-							<SgsLengthControl
-								label={ __(
+							<SgsBorderControl
+								showWidth={ false }
+								showColour={ false }
+								styleOptions={ ALL_BORDER_STYLES }
+								radiusLabel={ __(
 									'Card corner radius',
 									'sgs-blocks'
 								) }
-								value={ drawerCardRadius || '' }
-								onChange={ ( value ) =>
-									setAttributes( {
-										drawerCardRadius: value || '',
-									} )
+								radiusValues={ radiusTierValues(
+									drawerCardRadius
+								) }
+								onRadiusChange={ ( tier, next ) =>
+									writeRadiusTier(
+										drawerCardRadius,
+										'drawerCardRadius',
+										setAttributes,
+										tier,
+										next
+									)
 								}
-								presets={ false }
 							/>
 						</ToolsPanelItem>
 						<ToolsPanelItem
@@ -2035,22 +1984,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					) }
 				</PanelBody>
 
-				{ /* SgsBorderControl: width + style + colour (+ gradient) — borderWidth/
-				   borderStyle default to 1px/solid, matching render.php's fallback
-				   (SgsBorderControl always renders the width box; there is no
-				   colour+radius-only composition). Radius is DELIBERATELY left out of
-				   this control (no onRadiusChange wired) and stays on its own scalar
-				   `borderRadius` control in the Panel ToolsPanel above —
-				   SgsBorderControl's radius param expects a per-CORNER object
-				   ({topLeft,topRight,bottomLeft,bottomRight}), a different shape from
-				   this block's plain-string `borderRadius` (`"20px"`). Placed LAST in
-				   InspectorControls (not next to the Panel ToolsPanel it conceptually
-				   belongs beside) so its borderStyle/onStyleChange lines sit outside
-				   the enum-control-shape gate's 900-char proximity window of the
-				   unrelated Style/Motion/Aside panels' own ToggleGroupControl mounts —
-				   those would falsely resolve as the bound control for borderStyle
-				   (SgsBorderControl's OWN internal style picker is invisible to the
-				   file-local scan, same as every other "shared-component" skip). */ }
+				{ /* The panel border (width, style, colour, hover, radius) is the SgsBorderControl in the Border panel below;
+				   it sits in the "styles" group, outside the enum-control-shape gate's window of the Style/Motion/Aside
+				   panels' own toggle groups. */ }
 			</InspectorControls>
 
 			{ /* Routed to its own explicit "styles" group (RULE 01-tab-group,
@@ -2066,6 +2002,31 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						colourStates={ [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: borderColour,
+								onChange: ( val ) =>
+									setAttributes( { borderColour: val ?? '' } ),
+								gradientValue: borderColourGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( { borderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: borderColourHover,
+								onChange: ( val ) =>
+									setAttributes( { borderColourHover: val ?? '' } ),
+								gradientValue: borderColourHoverGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( { borderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
@@ -2075,15 +2036,55 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { borderStyle: val } )
 						}
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
+						radiusLabel={ __( 'Border radius', 'sgs-blocks' ) }
+						radiusValues={ radiusTierValues( borderRadius ) }
+						onRadiusChange={ ( tier, next ) =>
+							writeRadiusTier(
+								borderRadius,
+								'borderRadius',
+								setAttributes,
+								tier,
+								next
+							)
 						}
-						colourGradientValue={ borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
-						colourLinked={ true }
+					/>
+					<SgsBorderControl
+						showWidth={ false }
+						styleOptions={ ALL_BORDER_STYLES }
+						colourStates={ [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: groupBorderColour,
+								onChange: ( val ) =>
+									setAttributes( {
+										groupBorderColour: val ?? '',
+									} ),
+								gradientValue: groupBorderColourGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( {
+										groupBorderColourGradient: val ?? '',
+									} ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: groupBorderColourHover,
+								onChange: ( val ) =>
+									setAttributes( {
+										groupBorderColourHover: val ?? 'accent',
+									} ),
+								gradientValue: groupBorderColourGradientHover,
+								onGradientChange: ( val ) =>
+									setAttributes( {
+										groupBorderColourGradientHover:
+											val ?? '',
+									} ),
+								linked: true,
+							},
+						] }
+						colourLabel={ __( 'Group border colour', 'sgs-blocks' ) }
 					/>
 				</PanelBody>
 			</InspectorControls>

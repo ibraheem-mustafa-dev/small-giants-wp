@@ -35,6 +35,7 @@ import {
 	SGS_FONT_WEIGHT_OPTIONS,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	ToolsPanel,
 	ToolsPanelItem,
@@ -1461,6 +1462,7 @@ export default function Edit( {
 						   matching sgs/product-card + sgs/quote. Border-radius is unchanged
 						   (stays WP-native). */ }
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

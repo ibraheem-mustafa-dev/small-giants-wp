@@ -68,7 +68,7 @@ export function declaredDots( blockName, prefix ) {
 
 /**
  * The kit's colour rows for the declared dots, for a block's own main `SgsColourPanel`: the headed Dot row (Normal, Hover,
- * Current) and the Dot border row. Empty when the block does not declare the prefix or the dots are not printed (`showWhen`).
+ * Current). Empty when the block does not declare the prefix or the dots are not printed (`showWhen`).
  *
  * @param {Object}   args
  * @param {Object}   args.attributes    Block attributes.

@@ -24,6 +24,12 @@ import {
 	textRow,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	radiusTiersOf,
+	writeRadiusTier,
+	widthBoxOf,
+} from '../../utils/border-legacy-shapes';
 import MediaSlotField from '../../components/media/MediaSlotField.js';
 import FitField from '../../components/media/FitField.js';
 import MediaElementPanel from '../../components/MediaElementPanel';
@@ -183,8 +189,11 @@ export default function Edit( { attributes, setAttributes } ) {
 		tileBackgroundColour,
 		tileBackgroundColourGradient,
 		tileBorderWidth,
+		tileBorderStyle,
 		tileBorderColour,
 		tileBorderColourGradient,
+		tileBorderColourHover,
+		tileBorderColourHoverGradient,
 		tileShadow,
 		itemBackgroundColourHover,
 		itemBorderColourHover,
@@ -256,8 +265,8 @@ export default function Edit( { attributes, setAttributes } ) {
 			   rows previously inline inside the Styles-tab "Tile colours"
 			   StateToggleControl and the Caption panel below. Hover pairs:
 			   tileBackgroundColour⇆itemBackgroundColourHover,
-			   tileBorderColour⇆itemBorderColourHover,
-			   nameColour⇆nameColourHover. */ }
+			   nameColour⇆nameColourHover. The tile border's colours are in the
+			   Tile panel's Border settings. */ }
 			<SgsColourPanel
 				initialOpen
 				rows={ [
@@ -360,39 +369,6 @@ export default function Edit( { attributes, setAttributes } ) {
 								onChange: ( val ) =>
 									setAttributes( {
 										itemBackgroundColourHover: val,
-									} ),
-							},
-						],
-					},
-					{
-						key: 'tileBorder',
-						label: __( 'Tile border colour', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: tileBorderColour,
-								onChange: ( val ) =>
-									setAttributes( { tileBorderColour: val } ),
-								gradientValue: tileBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										tileBorderColourGradient: val ?? '',
-									} ),
-							},
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: itemBorderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										itemBorderColourHover: val,
-									} ),
-								gradientValue: itemBorderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										itemBorderColourHoverGradient:
-											val ?? '',
 									} ),
 							},
 						],
@@ -716,6 +692,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ attributes.borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
@@ -726,15 +703,24 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { borderStyle: val } )
 						}
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ attributes.borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
-						colourLinked={ true }
+						colourStates={ [
+							{
+								key: 'normal', label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.borderColour,
+								onChange: ( val ) => setAttributes( { borderColour: val ?? '' } ),
+								gradientValue: attributes.borderColourGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover', label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.borderColourHover,
+								onChange: ( val ) => setAttributes( { borderColourHover: val ?? '' } ),
+								gradientValue: attributes.borderColourHoverGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
 						contrastAgainst={ brandStripContrastAgainst }
 						radiusValues={ {
 							base: attributes.borderRadius?.desktop ?? {},
@@ -784,8 +770,11 @@ export default function Edit( { attributes, setAttributes } ) {
 							logoGap: '10px',
 							tileBackgroundColour: '',
 							tileBorderWidth: 0,
+							tileBorderStyle: undefined,
 							tileBorderColour: '',
 							tileBorderColourGradient: '',
+							tileBorderColourHover: '',
+							tileBorderColourHoverGradient: '',
 							itemBackgroundColourHover: '',
 							itemBorderColourHover: '',
 							itemBorderColourHoverGradient: '',
@@ -813,27 +802,6 @@ export default function Edit( { attributes, setAttributes } ) {
 								'sgs-blocks'
 							) }
 						</p>
-					</ToolsPanelItem>
-
-					<ToolsPanelItem
-						label={ __( 'Tile corner radius', 'sgs-blocks' ) }
-						hasValue={ () => tileRadius !== 16 }
-						onDeselect={ () => setAttributes( { tileRadius: 16 } ) }
-					>
-						<RangeControl
-							label={ __(
-								'Tile corner radius (px)',
-								'sgs-blocks'
-							) }
-							value={ tileRadius }
-							onChange={ ( val ) =>
-								setAttributes( { tileRadius: val } )
-							}
-							min={ 0 }
-							max={ 100 }
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-						/>
 					</ToolsPanelItem>
 
 					<ToolsPanelItem
@@ -871,31 +839,100 @@ export default function Edit( { attributes, setAttributes } ) {
 						/>
 					</ToolsPanelItem>
 
-					{ /* Border width — a non-colour numeric control, kept here
-					   (the colour rows themselves moved into the shared
-					   SgsColourPanel at the top of the inspector, D609/D618). */ }
+					{ /* The tile's border: width, style, colour and hover colour (a
+					   flat colour or a gradient ring) and corner radius per device,
+					   painted by render.php through the shared border assembler. A
+					   strip saved before this held a pixel radius and width and an
+					   item* hover colour; the helpers read those and write the new
+					   shapes on the first edit. */ }
 					<ToolsPanelItem
-						label={ __( 'Tile border width', 'sgs-blocks' ) }
-						hasValue={ () => tileBorderWidth !== 0 }
+						label={ __( 'Tile border', 'sgs-blocks' ) }
+						hasValue={ () =>
+							16 !== tileRadius ||
+							( tileBorderWidth && 0 !== tileBorderWidth ) ||
+							!! tileBorderColour ||
+							!! tileBorderColourGradient ||
+							!! tileBorderColourHover ||
+							!! itemBorderColourHover
+						}
 						onDeselect={ () =>
-							setAttributes( { tileBorderWidth: 0 } )
+							setAttributes( {
+								tileRadius: 16,
+								tileBorderWidth: 0,
+								tileBorderStyle: undefined,
+								tileBorderColour: '',
+								tileBorderColourGradient: '',
+								tileBorderColourHover: '',
+								tileBorderColourHoverGradient: '',
+								itemBorderColourHover: '',
+								itemBorderColourHoverGradient: '',
+							} )
 						}
 						isShownByDefault
 					>
-						<RangeControl
-							label={ __( 'Border width (px)', 'sgs-blocks' ) }
-							help={ __(
-								'Static border shown on every tile at rest.',
+						<SgsBorderControl
+							styleOptions={ ALL_BORDER_STYLES }
+							widthValues={ widthBoxOf( tileBorderWidth ) }
+							onWidthChange={ ( next ) =>
+								setAttributes( { tileBorderWidth: next } )
+							}
+							styleValue={ tileBorderStyle ?? 'solid' }
+							onStyleChange={ ( val ) =>
+								setAttributes( { tileBorderStyle: val } )
+							}
+							colourLabel={ __(
+								'Tile border colour',
 								'sgs-blocks'
 							) }
-							value={ tileBorderWidth }
-							onChange={ ( val ) =>
-								setAttributes( { tileBorderWidth: val } )
+							colourStates={ [
+								{
+									key: 'normal',
+									label: __( 'Normal', 'sgs-blocks' ),
+									value: tileBorderColour,
+									onChange: ( val ) =>
+										setAttributes( {
+											tileBorderColour: val ?? '',
+										} ),
+									gradientValue: tileBorderColourGradient,
+									onGradientChange: ( val ) =>
+										setAttributes( {
+											tileBorderColourGradient: val ?? '',
+										} ),
+									linked: true,
+								},
+								{
+									key: 'hover',
+									label: __( 'Hover', 'sgs-blocks' ),
+									value:
+										tileBorderColourHover ||
+										itemBorderColourHover,
+									onChange: ( val ) =>
+										setAttributes( {
+											tileBorderColourHover: val ?? '',
+											itemBorderColourHover: '',
+										} ),
+									gradientValue:
+										tileBorderColourHoverGradient ||
+										itemBorderColourHoverGradient,
+									onGradientChange: ( val ) =>
+										setAttributes( {
+											tileBorderColourHoverGradient:
+												val ?? '',
+											itemBorderColourHoverGradient: '',
+										} ),
+									linked: true,
+								},
+							] }
+							radiusValues={ radiusTiersOf( tileRadius ) }
+							onRadiusChange={ ( tier, next ) =>
+								setAttributes( {
+									tileRadius: writeRadiusTier(
+										tileRadius,
+										tier,
+										next
+									),
+								} )
 							}
-							min={ 0 }
-							max={ 10 }
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
 						/>
 					</ToolsPanelItem>
 				</ToolsPanel>

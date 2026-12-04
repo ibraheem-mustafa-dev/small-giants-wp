@@ -18,6 +18,7 @@ import {
 	BOX_UNITS,
 	normaliseResponsiveBox,
 } from '../../../components';
+import { ALL_BORDER_STYLES } from '../../../components/BorderStyleControl';
 import { spacingDefaultsFor } from '../../../utils/spacing-defaults';
 import { spacingAxesFor } from '../../../utils/spacing-axes';
 import { Row, borderStyleValue, typographyAttrs } from './panel-kit';
@@ -151,36 +152,24 @@ export function BorderField( {
 			  }
 			: {} ),
 	} );
-	const colourProps = hoverAttr
-		? {
-				colourStates: [
-					state(
-						'normal',
-						__( 'Normal', 'sgs-blocks' ),
-						colourAttr,
-						gradientAttr
-					),
-					state(
-						'hover',
-						__( 'Hover', 'sgs-blocks' ),
-						hoverAttr,
-						hoverGradientAttr
-					),
-				],
-		  }
-		: {
-				colourValue: attributes[ colourAttr ],
-				onColourChange: ( val ) =>
-					setAttributes( { [ colourAttr ]: val ?? '' } ),
-				colourGradientValue: gradientAttr
-					? attributes[ gradientAttr ]
-					: undefined,
-				onColourGradientChange: gradientAttr
-					? ( val ) =>
-							setAttributes( { [ gradientAttr ]: val ?? '' } )
-					: undefined,
-				colourLinked: true,
-		  };
+	const colourStates = [
+		state(
+			'normal',
+			__( 'Normal', 'sgs-blocks' ),
+			colourAttr,
+			gradientAttr
+		),
+	];
+	if ( hoverAttr ) {
+		colourStates.push(
+			state(
+				'hover',
+				__( 'Hover', 'sgs-blocks' ),
+				hoverAttr,
+				hoverGradientAttr
+			)
+		);
+	}
 	const radius = radiusAttr ? attributes[ radiusAttr ] : null;
 
 	return (
@@ -198,23 +187,28 @@ export function BorderField( {
 				} )
 			}
 			colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-			{ ...colourProps }
+			colourStates={ colourStates }
+			styleOptions={ ALL_BORDER_STYLES }
 			contrastAgainst={ contrastAgainst }
-			{ ...( radiusAttr
-				? {
-						radiusValues: {
+			radiusValues={
+				radiusAttr
+					? {
 							base: radius?.desktop ?? {},
 							tablet: radius?.tablet ?? {},
 							mobile: radius?.mobile ?? {},
-						},
-						onRadiusChange: ( tier, next ) => {
+					  }
+					: undefined
+			}
+			onRadiusChange={
+				radiusAttr
+					? ( tier, next ) => {
 							const key = 'base' === tier ? 'desktop' : tier;
 							setAttributes( {
 								[ radiusAttr ]: { ...radius, [ key ]: next },
 							} );
-						},
-				  }
-				: {} ) }
+					  }
+					: undefined
+			}
 		/>
 	);
 }

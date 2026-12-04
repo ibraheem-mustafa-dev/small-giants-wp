@@ -10,7 +10,7 @@
 
 import { __ } from '@wordpress/i18n';
 import { ToggleControl } from '@wordpress/components';
-import { ResponsiveBorderRadiusControl } from '../../../components';
+import { SgsBorderControl } from '../../../components';
 import { Section, Row, typographyAttrs } from './panel-kit';
 import { TierLength, TypographyRow, typoTarget } from './panel-fields';
 
@@ -57,14 +57,16 @@ export default function ReviewerPanel( { attributes, setAttributes } ) {
 				attrs={ [ 'avatarBorderRadius' ] }
 				{ ...shared }
 			>
-				<ResponsiveBorderRadiusControl
-					label={ __( 'Avatar corners', 'sgs-blocks' ) }
-					values={ {
+				<SgsBorderControl
+					showWidth={ false }
+					showColour={ false }
+					radiusLabel={ __( 'Avatar corners', 'sgs-blocks' ) }
+					radiusValues={ {
 						base: radius?.desktop ?? {},
 						tablet: radius?.tablet ?? {},
 						mobile: radius?.mobile ?? {},
 					} }
-					onChange={ ( tier, next ) => {
+					onRadiusChange={ ( tier, next ) => {
 						const key = 'base' === tier ? 'desktop' : tier;
 						setAttributes( {
 							avatarBorderRadius: { ...radius, [ key ]: next },

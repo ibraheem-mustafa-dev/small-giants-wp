@@ -13,6 +13,7 @@ import { __ } from '@wordpress/i18n';
 import { SelectControl, TextControl } from '@wordpress/components';
 import {
 	ResponsiveControl,
+	SgsBorderControl,
 	SgsBoxControl,
 	SgsLengthControl,
 	ShadowControl,
@@ -22,6 +23,12 @@ import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
 } from '../../components/primitives';
+
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	radiusTierValues,
+	writeRadiusTier,
+} from '../../shared/nav-menu-panels/border-radius-tier-props';
 
 const LAYOUT_OPTIONS = [
 	{ label: __( 'Compact', 'sgs-blocks' ), value: '' },
@@ -49,16 +56,21 @@ export default function DrawerShellControls( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			<SgsLengthControl
-				label={ __(
-					'Panel corner radius in the drawer',
-					'sgs-blocks'
-				) }
-				value={ drawerShellRadius || '' }
-				onChange={ ( value ) =>
-					setAttributes( { drawerShellRadius: value || '' } )
+			<SgsBorderControl
+				showWidth={ false }
+				showColour={ false }
+				styleOptions={ ALL_BORDER_STYLES }
+				radiusLabel={ __( 'Panel corner radius in the drawer', 'sgs-blocks' ) }
+				radiusValues={ radiusTierValues( drawerShellRadius ) }
+				onRadiusChange={ ( tier, next ) =>
+					writeRadiusTier(
+						drawerShellRadius,
+						'drawerShellRadius',
+						setAttributes,
+						tier,
+						next
+					)
 				}
-				presets={ false }
 			/>
 			<SgsBoxControl
 				label={ __( 'Panel padding in the drawer', 'sgs-blocks' ) }
@@ -81,13 +93,21 @@ export default function DrawerShellControls( { attributes, setAttributes } ) {
 					colour: 'drawerShellShadowColour',
 				} }
 			/>
-			<SgsLengthControl
-				label={ __( 'Link row corner radius', 'sgs-blocks' ) }
-				value={ drawerLinkRadius || '' }
-				onChange={ ( value ) =>
-					setAttributes( { drawerLinkRadius: value || '' } )
+			<SgsBorderControl
+				showWidth={ false }
+				showColour={ false }
+				styleOptions={ ALL_BORDER_STYLES }
+				radiusLabel={ __( 'Link row corner radius', 'sgs-blocks' ) }
+				radiusValues={ radiusTierValues( drawerLinkRadius ) }
+				onRadiusChange={ ( tier, next ) =>
+					writeRadiusTier(
+						drawerLinkRadius,
+						'drawerLinkRadius',
+						setAttributes,
+						tier,
+						next
+					)
 				}
-				presets={ false }
 			/>
 			<ToggleGroupControl
 				label={ __( 'Side card layout', 'sgs-blocks' ) }
@@ -144,16 +164,21 @@ export default function DrawerShellControls( { attributes, setAttributes } ) {
 					/>
 				) }
 			</ResponsiveControl>
-			<SgsLengthControl
-				label={ __(
-					'Side card tag corner radius (stacked)',
-					'sgs-blocks'
-				) }
-				value={ drawerCardTagRadius || '' }
-				onChange={ ( value ) =>
-					setAttributes( { drawerCardTagRadius: value || '' } )
+			<SgsBorderControl
+				showWidth={ false }
+				showColour={ false }
+				styleOptions={ ALL_BORDER_STYLES }
+				radiusLabel={ __( 'Side card tag corner radius (stacked)', 'sgs-blocks' ) }
+				radiusValues={ radiusTierValues( drawerCardTagRadius ) }
+				onRadiusChange={ ( tier, next ) =>
+					writeRadiusTier(
+						drawerCardTagRadius,
+						'drawerCardTagRadius',
+						setAttributes,
+						tier,
+						next
+					)
 				}
-				presets={ false }
 			/>
 			<SelectControl
 				label={ __( 'Link row trailing icon', 'sgs-blocks' ) }

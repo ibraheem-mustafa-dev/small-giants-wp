@@ -10,6 +10,7 @@ import {
 	ShadowControl,
 	TypographyControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	CARD_DEVICE_ATTRS,
 	CardDeviceShadowItems,
@@ -157,6 +158,15 @@ export function EntryCardControls( { attributes, setAttributes } ) {
 				isShownByDefault
 			>
 				<SgsBorderControl
+					styleOptions={ ALL_BORDER_STYLES }
+					colourHoverValue={ attributes.cardBorderColourHover }
+					onColourHoverChange={ ( val ) =>
+						setAttributes( { cardBorderColourHover: val ?? '' } )
+					}
+					colourHoverGradientValue={ attributes.cardBorderColourHoverGradient }
+					onColourHoverGradientChange={ ( val ) =>
+						setAttributes( { cardBorderColourHoverGradient: val ?? '' } )
+					}
 					widthValues={ attributes.cardBorderWidth ?? {} }
 					onWidthChange={ ( next ) =>
 						setAttributes( { cardBorderWidth: next } )

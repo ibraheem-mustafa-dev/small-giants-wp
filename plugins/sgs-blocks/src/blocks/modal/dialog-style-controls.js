@@ -8,6 +8,7 @@
  * @package SGS\Blocks
  */
 
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __ } from '@wordpress/i18n';
 import {
 	SgsBorderControl,
@@ -48,6 +49,8 @@ export function DialogSizeBorderControls( { attributes, setAttributes } ) {
 		borderStyle,
 		borderColour,
 		borderColourGradient,
+		borderColourHover,
+		borderColourHoverGradient,
 	} = attributes;
 
 	return (
@@ -74,6 +77,31 @@ export function DialogSizeBorderControls( { attributes, setAttributes } ) {
 				) }
 			</ResponsiveOverride>
 			<SgsBorderControl
+				colourStates={ [
+					{
+						key: 'normal',
+						label: __( 'Normal', 'sgs-blocks' ),
+						value: borderColour,
+						onChange: ( val ) =>
+							setAttributes( { borderColour: val ?? '' } ),
+						gradientValue: borderColourGradient,
+						onGradientChange: ( val ) =>
+							setAttributes( { borderColourGradient: val ?? '' } ),
+						linked: true,
+					},
+					{
+						key: 'hover',
+						label: __( 'Hover', 'sgs-blocks' ),
+						value: borderColourHover,
+						onChange: ( val ) =>
+							setAttributes( { borderColourHover: val ?? '' } ),
+						gradientValue: borderColourHoverGradient,
+						onGradientChange: ( val ) =>
+							setAttributes( { borderColourHoverGradient: val ?? '' } ),
+						linked: true,
+					},
+				] }
+				styleOptions={ ALL_BORDER_STYLES }
 				widthValues={ borderWidth ?? {} }
 				onWidthChange={ ( next ) =>
 					setAttributes( { borderWidth: next } )
@@ -83,15 +111,6 @@ export function DialogSizeBorderControls( { attributes, setAttributes } ) {
 					setAttributes( { borderStyle: val } )
 				}
 				colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-				colourValue={ borderColour }
-				onColourChange={ ( val ) =>
-					setAttributes( { borderColour: val ?? '' } )
-				}
-				colourGradientValue={ borderColourGradient }
-				onColourGradientChange={ ( val ) =>
-					setAttributes( { borderColourGradient: val ?? '' } )
-				}
-				colourLinked
 			/>
 		</>
 	);

@@ -74,6 +74,26 @@ export function cardGradientPreview( gradient ) {
 }
 
 /**
+ * A chip border width as the `border-width` value the preview's custom property carries: one length passes through; a
+ * `{ top, right, bottom, left }` box (or the desktop box of a per-device object) becomes its four-side shorthand.
+ *
+ * @param {string|number|Object} raw The stored width.
+ * @return {string|number|undefined} A length or a four-side shorthand; undefined when no side is set.
+ */
+function widthShorthand( raw ) {
+	if ( ! raw || 'object' !== typeof raw ) {
+		return raw;
+	}
+	const box = raw.desktop ?? raw;
+	const sides = [ 'top', 'right', 'bottom', 'left' ].map(
+		( side ) => box?.[ side ] || ''
+	);
+	return sides.some( Boolean )
+		? sides.map( ( side ) => side || '0' ).join( ' ' )
+		: undefined;
+}
+
+/**
  * The filter chip custom properties render-scoped-css.php prints on the block root.
  *
  * @param {Object} attributes Block attributes.
@@ -101,8 +121,11 @@ export function filterChipVarsPreview( attributes, palette ) {
 		'--sgs-pg-filter-active-border',
 		attributes.filterActiveBorderColour
 	);
-	length( '--sgs-pg-filter-bw', attributes.filterBorderWidth );
-	length( '--sgs-pg-filter-active-bw', attributes.filterActiveBorderWidth );
+	length( '--sgs-pg-filter-bw', widthShorthand( attributes.filterBorderWidth ) );
+	length(
+		'--sgs-pg-filter-active-bw',
+		widthShorthand( attributes.filterActiveBorderWidth )
+	);
 	length( '--sgs-pg-filter-min-h', attributes.filterMinHeight );
 	const weight = parseInt( attributes.filterFontWeight, 10 );
 	if ( weight >= 100 && weight <= 900 ) {

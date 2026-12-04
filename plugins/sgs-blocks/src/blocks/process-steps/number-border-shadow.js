@@ -8,6 +8,7 @@
 import { __ } from '@wordpress/i18n';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 import { SgsBorderControl, ShadowControl } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	colourVar,
 	sgsBorderPreview,
@@ -96,6 +97,19 @@ export default function NumberBorderShadowControls( {
 				isShownByDefault
 			>
 				<SgsBorderControl
+					styleOptions={ ALL_BORDER_STYLES }
+					colourHoverValue={ attributes.numberBorderColourHover }
+					onColourHoverChange={ ( val ) =>
+						setAttributes( { numberBorderColourHover: val ?? '' } )
+					}
+					colourHoverGradientValue={
+						attributes.numberBorderColourHoverGradient
+					}
+					onColourHoverGradientChange={ ( val ) =>
+						setAttributes( {
+							numberBorderColourHoverGradient: val ?? '',
+						} )
+					}
 					widthValues={ attributes.numberBorderWidth ?? {} }
 					onWidthChange={ ( next ) =>
 						setAttributes( { numberBorderWidth: next } )

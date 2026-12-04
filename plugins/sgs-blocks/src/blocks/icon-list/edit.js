@@ -31,6 +31,7 @@ import {
 	LinkPopoverField,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { SITE_INFO_ADMIN_URL } from '../icon/icon-state';
 import { LINK_SOURCES_ALL } from '../../shared/link-source-options';
 import { resolveLinkSource } from '../../utils/link-source';
@@ -47,6 +48,7 @@ import {
 	usePreviewTier,
 	tierBoxLonghands,
 	sgsBorderPreview,
+	borderWidthIsSet,
 	linkUnderlinePreviewCss,
 } from '../../utils';
 import { useSeparatorsCanvas } from '../../shared/separators/useSeparatorsCanvas';
@@ -388,6 +390,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		borderWidth,
 		borderColour,
 		borderColourGradient,
+		borderColourHover,
+		borderColourHoverGradient,
 		borderStyle,
 		heading,
 		headingLevel,
@@ -555,12 +559,23 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		},
 	} );
 
+	// The ring width: a box or a tier object; an older save holds one length for every side.
+	const iconRingWidthBox =
+		'string' === typeof attributes.iconBoxBorderWidth &&
+		'' !== attributes.iconBoxBorderWidth
+			? {
+					top: attributes.iconBoxBorderWidth,
+					right: attributes.iconBoxBorderWidth,
+					bottom: attributes.iconBoxBorderWidth,
+					left: attributes.iconBoxBorderWidth,
+			  }
+			: attributes.iconBoxBorderWidth || {};
 	const iconStyle = {
 		color: colourVar( iconColour ) || undefined,
 		// Icon background circle — empty colour keeps today's output (no
 		// circle); a set colour also sizes the span into a circle, matching
 		// render.php's scoped rule.
-		...( iconBackgroundColour || attributes.iconBoxBorderWidth
+		...( iconBackgroundColour || borderWidthIsSet( iconRingWidthBox )
 			? {
 					backgroundColor:
 						colourVar( iconBackgroundColour ) || undefined,
@@ -569,13 +584,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					height: iconBoxSize || '26px',
 			  }
 			: {} ),
-		...( attributes.iconBoxBorderWidth
+		...( borderWidthIsSet( iconRingWidthBox )
 			? {
 					boxSizing: 'border-box',
-					border: `${ attributes.iconBoxBorderWidth } solid ${
-						colourVar( attributes.iconBoxBorderColour ) ||
-						'currentColor'
-					}`,
+					...sgsBorderPreview(
+						{
+							widthValues: iconRingWidthBox,
+							colourValue: attributes.iconBoxBorderColour,
+						},
+						previewTier,
+						undefined,
+						{ fallbackColour: 'currentColor' }
+					),
 			  }
 			: {} ),
 	};
@@ -899,14 +919,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							key: 'icon-background',
 							label: __( 'Icon background circle', 'sgs-blocks' ),
 							attrs: { base: 'iconBackgroundColour' },
-							attributes,
-							setAttributes,
-						} ),
-					showIconColourRow &&
-						fillRow( {
-							key: 'icon-box-border',
-							label: __( 'Icon circle ring', 'sgs-blocks' ),
-							attrs: { base: 'iconBoxBorderColour' },
 							attributes,
 							setAttributes,
 						} ),
@@ -1309,28 +1321,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						__next40pxDefaultSize
 					/>
 					{ showIconColourRow && (
-						<SgsLengthControl
-							scale="spacing"
-							label={ __(
-								'Icon circle ring width',
-								'sgs-blocks'
-							) }
-							help={ __(
-								'A solid ring round each icon. Empty draws none.',
-								'sgs-blocks'
-							) }
-							value={ attributes.iconBoxBorderWidth || '' }
-							onChange={ ( val ) =>
+						<SgsBorderControl
+							label={ __( 'Icon circle ring width', 'sgs-blocks' ) }
+							widthValues={ iconRingWidthBox }
+							onWidthChange={ ( next ) =>
+								setAttributes( { iconBoxBorderWidth: next } )
+							}
+							colourLabel={ __( 'Icon circle ring', 'sgs-blocks' ) }
+							colourValue={ attributes.iconBoxBorderColour }
+							onColourChange={ ( val ) =>
 								setAttributes( {
-									iconBoxBorderWidth: val || '',
+									iconBoxBorderColour: val ?? '',
 								} )
 							}
-							presets={ false }
+							colourHoverValue={ attributes.iconBoxBorderColourHover }
+							onColourHoverChange={ ( val ) =>
+								setAttributes( {
+									iconBoxBorderColourHover: val ?? '',
+								} )
+							}
+							colourLinked={ true }
+							styleOptions={ ALL_BORDER_STYLES }
 						/>
 					) }
 					{ showIconColourRow &&
 						( !! iconBackgroundColour ||
-							!! attributes.iconBoxBorderWidth ) && (
+							borderWidthIsSet( iconRingWidthBox ) ) && (
 							<SgsLengthControl
 								label={ __( 'Icon circle size', 'sgs-blocks' ) }
 								help={ __(
@@ -1539,6 +1555,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
               control to switch a border back on.
               Border radius stays WP-native, below. */ }
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
+						colourHoverValue={ borderColourHover }
+						onColourHoverChange={ ( val ) =>
+							setAttributes( { borderColourHover: val ?? '' } )
+						}
+						colourHoverGradientValue={ borderColourHoverGradient }
+						onColourHoverGradientChange={ ( val ) =>
+							setAttributes( { borderColourHoverGradient: val ?? '' } )
+						}
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

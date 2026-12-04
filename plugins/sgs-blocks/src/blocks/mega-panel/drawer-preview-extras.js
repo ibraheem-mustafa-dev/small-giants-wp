@@ -15,6 +15,7 @@ import {
 	resolveShadowPreviewComposed,
 } from '../../utils';
 import { fontFamilyCssValue } from '../../utils/typography-preview';
+import { radiusPreviewDecls } from '../../shared/nav-menu-panels/border-radius-tier-props';
 import { MEDIA_TABLET, MEDIA_MOBILE } from '../../utils/breakpoints';
 
 const BOX_SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -74,16 +75,14 @@ export function drawerShellPreviewCss( scope, row, v ) {
 		v.drawerShellShadowColour
 	);
 	const shell =
-		( v.drawerShellRadius
-			? `border-radius:${ v.drawerShellRadius };`
-			: '' ) +
+		radiusPreviewDecls( v.drawerShellRadius ) +
 		padBox( v.drawerShellPadding ) +
 		( shadow ? `box-shadow:${ shadow };` : '' );
 	if ( shell ) {
 		css += `${ scope }{${ shell }}`;
 	}
 	const rest =
-		( v.drawerLinkRadius ? `border-radius:${ v.drawerLinkRadius };` : '' ) +
+		radiusPreviewDecls( v.drawerLinkRadius ) +
 		fill( v.drawerLinkBg, v.drawerLinkBgGradient );
 	if ( rest ) {
 		css += `${ row }{${ rest }}`;
@@ -122,7 +121,7 @@ export function drawerTilePreviewCss( scope, v ) {
  */
 export function drawerCardBoxPreviewDecls( v ) {
 	return (
-		( v.drawerCardRadius ? `border-radius:${ v.drawerCardRadius };` : '' ) +
+		radiusPreviewDecls( v.drawerCardRadius ) +
 		( v.drawerCardPadding ? `padding:${ v.drawerCardPadding };` : '' )
 	);
 }
@@ -187,7 +186,7 @@ export function drawerStackedPreviewCss( aside, cardDecls, v ) {
 		`${ aside }{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:${
 			v.drawerCardGap || '12px'
 		};align-items:center;position:relative;overflow:hidden;flex:none;width:100%;padding:0;` +
-		( v.drawerCardRadius ? `border-radius:${ v.drawerCardRadius };` : '' ) +
+		radiusPreviewDecls( v.drawerCardRadius ) +
 		`${ cardDecls }}`;
 	css += `${ cardSlotSel(
 		aside,
@@ -301,9 +300,10 @@ export function drawerTagTypePreviewDecls( v ) {
 export function drawerCardTagPreviewCss( aside, v ) {
 	const tagPad = padBox( v.drawerCardTagPadding );
 	const tagRadius =
-		v.drawerCardTagRadius && SAFE_LENGTH_RE.test( v.drawerCardTagRadius )
-			? `border-radius:${ v.drawerCardTagRadius };`
-			: '';
+		'string' === typeof v.drawerCardTagRadius &&
+		! SAFE_LENGTH_RE.test( v.drawerCardTagRadius )
+			? ''
+			: radiusPreviewDecls( v.drawerCardTagRadius );
 	const tagType = drawerTagTypePreviewDecls( v );
 	if ( ! v.drawerCardTagSize && ! tagPad && ! tagRadius && ! tagType ) {
 		return '';

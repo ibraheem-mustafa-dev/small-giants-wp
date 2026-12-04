@@ -27,6 +27,7 @@ import {
 	shadowAttrKeys,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import ContainerWrapperControls from '../container/components/ContainerWrapperControls';
 import { usePreviewTier } from '../../utils';
 import { accordionWrapperPreview } from './preview-style';
@@ -68,6 +69,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		borderStyle,
 		borderColour,
 		borderColourGradient,
+		borderColourHover,
+		borderColourHoverGradient,
 		faqSchema,
 		headerColour,
 		headerColourGradient,
@@ -828,13 +831,22 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							'Icon ring border colour',
 							'sgs-blocks'
 						) }
-						colourValue={ attributes.iconCircleBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( {
+						colourStates={ [
+							{
+								key: 'normal', label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.iconCircleBorderColour,
+								onChange: ( val ) => setAttributes( {
 								iconCircleBorderColour: val ?? '',
-							} )
-						}
-						colourLinked={ true }
+								} ),
+								linked: true,
+							},
+							{
+								key: 'hover', label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.iconCircleBorderColourHover,
+								onChange: ( val ) => setAttributes( { iconCircleBorderColourHover: val ?? '' } ),
+								linked: true,
+							},
+						] }
 					/>
 					<DesignTokenPicker
 						label={ __(
@@ -911,6 +923,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
@@ -921,15 +934,24 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { borderStyle: val } )
 						}
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
-						colourLinked={ true }
+						colourStates={ [
+							{
+								key: 'normal', label: __( 'Normal', 'sgs-blocks' ),
+								value: borderColour,
+								onChange: ( val ) => setAttributes( { borderColour: val ?? '' } ),
+								gradientValue: borderColourGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover', label: __( 'Hover', 'sgs-blocks' ),
+								value: borderColourHover,
+								onChange: ( val ) => setAttributes( { borderColourHover: val ?? '' } ),
+								gradientValue: borderColourHoverGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
 						radiusValues={ {
 							base: attributes.borderRadius?.desktop ?? {},
 							tablet: attributes.borderRadius?.tablet ?? {},

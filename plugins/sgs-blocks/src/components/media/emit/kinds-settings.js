@@ -200,7 +200,7 @@ export const SHAPE_SETTINGS = [
 		'sides',
 		'border-width',
 		'surface',
-		'SidesField',
+		'BorderField',
 		'Border width',
 		BORDER,
 		3
