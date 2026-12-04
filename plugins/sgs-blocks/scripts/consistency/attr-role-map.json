@@ -3497,7 +3497,7 @@
     "sgs/cart::pillShadowColourHover": "color",
     "sgs/cart::pillShadowHover": "visual",
     "sgs/cart::pillShowIcon": "boolean-visibility",
-    "sgs/cart::pillShowWord": null,
+    "sgs/cart::pillShowWord": "boolean-visibility",
     "sgs/cart::pillTextColour": "color",
     "sgs/cart::pillTextColourGradient": "colour-gradient",
     "sgs/cart::pillTextColourHover": "color",
