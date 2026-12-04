@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 27
-spec_version: 8.11
+spec_version: 8.12
 status: active
 title: "SGS Product & WooCommerce Layer"
 project: small-giants-wp

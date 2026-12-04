@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 43
-spec_version: 1.18.0
+spec_version: 1.19.0
 status: active
 owner: framework
 created: 2026-09-14

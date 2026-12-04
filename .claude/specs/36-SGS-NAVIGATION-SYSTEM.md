@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 36
-spec_version: 3.1
+spec_version: 3.2
 title: SGS Navigation System
 project: small-giants-wp
 status: active

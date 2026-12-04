@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 37
-spec_version: 1.8.0
+spec_version: 1.9.0
 title: SGS Header/Footer Builder — CPT editing home, container blocks, behaviours, binding
 project: small-giants-wp
 status: active
