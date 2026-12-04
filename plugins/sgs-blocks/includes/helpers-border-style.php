@@ -131,24 +131,66 @@ if ( ! function_exists( 'sgs_border_style_keyword' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_border_style_none_tiers' ) ) {
+	/**
+	 * Per device: whether the border style is `none` on every side.
+	 *
+	 * A side or device with no style inherits the one above (the sides of a smaller device's box layer over the wider
+	 * device's), and an unset desktop style is solid, so `{top:'none'}` hides the top edge only and a `none` set for
+	 * tablet alone leaves the desktop border.
+	 *
+	 * @param array $style_tiers Tiers from sgs_border_value_tiers().
+	 * @return array{desktop: bool, tablet: bool, mobile: bool}
+	 */
+	function sgs_border_style_none_tiers( array $style_tiers ): array {
+		$sides = array_fill_keys( sgs_border_sides(), null );
+		$out   = array();
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+			$own = $style_tiers[ $tier ] ?? null;
+			if ( is_string( $own ) ) {
+				$sides = array_fill_keys( sgs_border_sides(), $own );
+			} elseif ( is_array( $own ) ) {
+				foreach ( $own as $side => $value ) {
+					$sides[ $side ] = $value;
+				}
+			}
+			$all_none = true;
+			foreach ( $sides as $value ) {
+				if ( null === $value || 'none' !== sgs_border_style_keyword( $value ) ) {
+					$all_none = false;
+					break;
+				}
+			}
+			$out[ $tier ] = $all_none;
+		}
+		return $out;
+	}
+}
+
 if ( ! function_exists( 'sgs_border_style_is_none' ) ) {
 	/**
-	 * Whether a stored style is the explicit `none`: every value it holds, at every side and device, is `none`.
+	 * Whether a stored style is the explicit `none`: every side is `none` on every device.
 	 *
 	 * @param mixed $raw Stored style attribute.
 	 * @return bool
 	 */
 	function sgs_border_style_is_none( $raw ): bool {
-		$seen = false;
-		foreach ( sgs_border_value_tiers( $raw ) as $value ) {
-			foreach ( null === $value ? array() : (array) $value as $one ) {
-				$seen = true;
-				if ( 'none' !== sgs_border_style_keyword( $one ) ) {
-					return false;
-				}
-			}
-		}
-		return $seen;
+		return ! in_array( false, sgs_border_style_none_tiers( sgs_border_value_tiers( $raw ) ), true );
+	}
+}
+
+if ( ! function_exists( 'sgs_border_tier_selector' ) ) {
+	/**
+	 * Raise a selector's specificity by one class, so a rule for a smaller device beats the caller's own rule for the same
+	 * state whichever of the two the caller prints first.
+	 *
+	 * The class never exists on an element, so the `:not()` matches everything the plain selector does.
+	 *
+	 * @param string $selector One or more comma-separated selectors.
+	 * @return string The selector with `:not(.sgs-b-t)` after each member.
+	 */
+	function sgs_border_tier_selector( string $selector ): string {
+		return implode( ',', array_map( static fn ( string $part ): string => trim( $part ) . ':not(.sgs-b-t)', explode( ',', $selector ) ) );
 	}
 }
 
@@ -264,7 +306,7 @@ if ( ! function_exists( 'sgs_border_edge_width' ) ) {
 	 * @return string A length, `max(...)` of the distinct lengths, or `''`.
 	 */
 	function sgs_border_edge_width( $width_raw, $style_raw ): string {
-		if ( ! is_array( $width_raw ) || 'none' === sgs_border_style_keyword( $style_raw ) ) {
+		if ( ! is_array( $width_raw ) || sgs_border_style_is_none( $style_raw ) ) {
 			return '';
 		}
 		$is_tiered = isset( $width_raw['desktop'] ) || isset( $width_raw['tablet'] ) || isset( $width_raw['mobile'] );
@@ -352,7 +394,9 @@ if ( ! function_exists( 'sgs_border_ring_tiers_css' ) ) {
 	 * A device that sets nothing of its own inherits the one above, so a ring that does not change prints nothing for it. A
 	 * ring that first appears on a smaller device prints whole inside that device's media query. A device that changes the
 	 * width prints the new `margin` and `padding`; one that changes the paint prints the new `background`; one that changes
-	 * the hover paint prints the guarded hover rules; one whose style is `none` hides the ring.
+	 * the hover paint prints the guarded hover rules; one whose style is `none` hides the ring. A device that sets a flat
+	 * colour and no gradient (`$flat`) cancels the ring there: the pseudo-element is hidden and the flat colour paints on the
+	 * border itself, in this rule list so it prints after the ring's own `border-color:transparent`.
 	 *
 	 * @param string                           $selector The ring's element selector (the hover-only ring passes its `:hover` selector).
 	 * @param array<string,string>             $paints   Resolved gradient per device, '' = inherit.
@@ -360,9 +404,10 @@ if ( ! function_exists( 'sgs_border_ring_tiers_css' ) ) {
 	 * @param array<string,mixed>              $widths   Ring width per device as sgs_border_ring_width() returns it; `null` = inherit; desktop is never null.
 	 * @param array<string,bool>               $off      Per device: the border style is `none`, so the ring is hidden.
 	 * @param callable|null                    $wrap     Applied to each piece of CSS before a device's media query wraps it (the hover-only ring passes sgs_hover_media_wrap()).
+	 * @param array<string,string[]>           $flat     Per device that paints a flat border colour after a ring: the colour declarations.
 	 * @return string CSS, or '' when no device has a ring.
 	 */
-	function sgs_border_ring_tiers_css( string $selector, array $paints, array $hovers, array $widths, array $off, ?callable $wrap = null ): string {
+	function sgs_border_ring_tiers_css( string $selector, array $paints, array $hovers, array $widths, array $off, ?callable $wrap = null, array $flat = array() ): string {
 		$wrap_piece = static function ( string $piece ) use ( $wrap ): string {
 			return null === $wrap ? $piece : (string) $wrap( $piece );
 		};
@@ -371,15 +416,39 @@ if ( ! function_exists( 'sgs_border_ring_tiers_css' ) ) {
 		$eff_hover  = '';
 		$eff_width  = $widths['desktop'] ?? '1px';
 		$eff_off    = false;
+		$cancelled  = false;
 		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
-			$paint = '' !== ( $paints[ $tier ] ?? '' ) ? $paints[ $tier ] : $eff_paint;
-			$hover = '' !== ( $hovers[ $tier ] ?? '' ) ? $hovers[ $tier ] : $eff_hover;
-			$width = $widths[ $tier ] ?? $eff_width;
+			if ( isset( $flat[ $tier ] ) && array() !== $flat[ $tier ] ) {
+				// A flat colour here and no gradient: the ring is off on this device.
+				$piece = '';
+				if ( '' !== $eff_paint ) {
+					$cancelled = true;
+					$piece    .= $selector . '::before{display:none;}';
+					if ( '' !== $eff_hover && $eff_hover !== $eff_paint ) {
+						// The ring's hover rule made the border transparent: give it the flat colour back.
+						$piece .= sgs_hover_state_rules( sgs_border_tier_selector( $selector ), implode( ';', $flat[ $tier ] ) . ';', ':focus-within' );
+					}
+				}
+				$piece .= $selector . '{' . implode( ';', $flat[ $tier ] ) . ';}';
+				$css   .= SGS_Breakpoints::media( $tier ) . '{' . $piece . '}';
+				$eff_paint = '';
+				$eff_hover = '';
+				$eff_off   = (bool) ( $off[ $tier ] ?? false );
+				$eff_width = $widths[ $tier ] ?? $eff_width;
+				continue;
+			}
+			$paint  = '' !== ( $paints[ $tier ] ?? '' ) ? $paints[ $tier ] : $eff_paint;
+			$hover  = '' !== ( $hovers[ $tier ] ?? '' ) ? $hovers[ $tier ] : $eff_hover;
+			$width  = $widths[ $tier ] ?? $eff_width;
 			$is_off = (bool) ( $off[ $tier ] ?? false );
-			$piece = '';
+			$piece  = '';
 			if ( '' === $eff_paint ) {
 				if ( '' !== $paint ) {
-					$piece = $wrap_piece( sgs_border_gradient_css( $selector, $paint, '' !== $hover ? $hover : null, $width ) );
+					$piece = $wrap_piece(
+						sgs_border_gradient_css( $selector, $paint, '' !== $hover ? $hover : null, $width )
+						. ( $cancelled ? $selector . '::before{display:block;}' : '' )
+						. ( $is_off ? $selector . '::before{display:none;}' : '' )
+					);
 				}
 			} else {
 				$ring = sgs_border_ring_geometry( $width );
@@ -540,38 +609,40 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 
 		// Width and style, tier by tier. A tier that sets no style takes the one above.
 		$style_tiers = sgs_border_value_tiers( $style_raw );
-		$tier_none   = array(
-			'desktop' => false,
-			'tablet'  => false,
-			'mobile'  => false,
-		);
+		$tier_none   = sgs_border_style_none_tiers( $style_tiers );
 		if ( ! $is_none ) {
-			$eff        = null;
-			$width_seen = false;
+			$eff            = null;
+			$eff_width_decl = '';
+			$prev_none      = false;
 			foreach ( $tiers as $tier ) {
 				$own = $style_tiers[ $tier ];
 				if ( null !== $own ) {
 					$eff = $own;
 				}
-				$tier_none[ $tier ] = is_string( $eff ) && 'none' === sgs_border_style_keyword( $eff );
-				$decls              = array();
 				if ( '' !== $width_decl[ $tier ] ) {
-					$width_seen = true;
+					$eff_width_decl = $width_decl[ $tier ];
+				}
+				$decls = array();
+				// A device that leaves `none` prints the width again: the `none` printed `border-width:0`.
+				$reprint = $prev_none && ! $tier_none[ $tier ] && '' !== $eff_width_decl;
+				if ( '' !== $width_decl[ $tier ] || $reprint ) {
 					if ( $tier_none[ $tier ] ) {
 						$decls = array( 'border-style:none', 'border-width:0' );
+					} elseif ( null !== $own ) {
+						$decls   = sgs_border_style_decls( $own, 'desktop' === $tier );
+						$decls[] = $eff_width_decl;
 					} elseif ( null === $eff || is_string( $eff ) ) {
-						$decls = array( 'border-style:' . ( null === $eff ? 'solid' : sgs_border_style_keyword( $eff ) ), $width_decl[ $tier ] );
+						$decls = array( 'border-style:' . ( null === $eff ? 'solid' : sgs_border_style_keyword( $eff ) ), $eff_width_decl );
 					} else {
-						$decls   = ( 'desktop' === $tier || null !== $own ) ? sgs_border_style_decls( $eff, 'desktop' === $tier ) : array();
-						$decls[] = $width_decl[ $tier ];
+						$decls = array( $eff_width_decl );
 					}
-				} elseif ( 'desktop' !== $tier && null !== $own && $width_seen ) {
+				} elseif ( 'desktop' !== $tier && null !== $own && '' !== $eff_width_decl ) {
 					$decls = $tier_none[ $tier ] ? array( 'border-style:none', 'border-width:0' ) : sgs_border_style_decls( $own, false );
 				}
 				$out[ $bucket[ $tier ] ] = $decls;
+				$prev_none               = $tier_none[ $tier ];
 			}
 		}
-		// A border painted `none` has no width to report.
 		$facts['has_width'] = $has_width && ! $is_none;
 		$facts['edge']      = $is_none ? '' : sgs_border_edge_width( $width_raw, $style_raw );
 		$facts['has_ring']  = false;
@@ -611,20 +682,29 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 				$hgrad_tiers = $empty_tiers;
 			}
 
-			// The ring each device paints: its own gradient, else the one above.
+			// The ring each device paints: its own gradient; else, when it sets a flat colour, none (the flat colour cancels
+			// the ring there); else the one above.
 			$ring_at = array();
 			$eff_g   = '';
 			foreach ( $tiers as $tier ) {
-				$eff_g             = '' !== $grad_tiers[ $tier ] ? $grad_tiers[ $tier ] : $eff_g;
+				if ( '' !== $grad_tiers[ $tier ] ) {
+					$eff_g = $grad_tiers[ $tier ];
+				} elseif ( null !== $flat_tiers[ $tier ] ) {
+					$eff_g = '';
+				}
 				$ring_at[ $tier ] = '' !== $eff_g;
 			}
-			$any_ring = in_array( true, $ring_at, true );
+			$any_ring  = in_array( true, $ring_at, true );
 			$any_hgrad = '' !== $hgrad_tiers['desktop'] || '' !== $hgrad_tiers['tablet'] || '' !== $hgrad_tiers['mobile'];
 
-			// Flat resting colour, on each device the ring does not cover.
+			// Flat resting colour, on each device the ring does not cover. Once a ring has been printed for a larger device the
+			// flat colour travels in the ring's rule list (it must print after the ring's `border-color:transparent`).
 			$colour_default = (string) ( $options['colour_default'] ?? '' );
+			$flat_after     = array();
+			$ring_before    = false;
 			foreach ( $tiers as $tier ) {
 				if ( $ring_at[ $tier ] ) {
+					$ring_before = true;
 					continue;
 				}
 				$decls = sgs_border_colour_decls( $flat_tiers[ $tier ] );
@@ -635,7 +715,11 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 						array_unshift( $decls, 'border-color:' . $colour_default );
 					}
 				}
-				$out[ $bucket[ $tier ] ] = array_merge( $out[ $bucket[ $tier ] ], $decls );
+				if ( $ring_before ) {
+					$flat_after[ $tier ] = $decls;
+				} else {
+					$out[ $bucket[ $tier ] ] = array_merge( $out[ $bucket[ $tier ] ], $decls );
+				}
 			}
 
 			// Ring width per device: each side's own width; no width at all is `ring_width` on every side.
@@ -649,7 +733,7 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 				foreach ( $tiers as $tier ) {
 					$hover_paints[ $tier ] = '' !== $hgrad_tiers[ $tier ] ? $hgrad_tiers[ $tier ] : sgs_colour_value( $first( $hover_tiers[ $tier ] ) );
 				}
-				$ring = sgs_border_ring_tiers_css( $selector, $grad_tiers, $hover_paints, $widths, $tier_none );
+				$ring = sgs_border_ring_tiers_css( $selector, $grad_tiers, $hover_paints, $widths, $tier_none, null, $flat_after );
 				if ( '' !== $ring ) {
 					$out['rules'][] = $ring;
 				}
@@ -664,8 +748,14 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 						$out['rules'][] = $ring;
 					}
 				}
-			} else {
+			}
+			if ( ! $any_hgrad || $any_ring ) {
+				// Flat hover colour, on each device the ring does not cover. Tablet and mobile rules take one more class of
+				// specificity than the caller's desktop `hover` rule, so they win at their width whichever prints first.
 				foreach ( $tiers as $tier ) {
+					if ( $ring_at[ $tier ] ) {
+						continue;
+					}
 					$decls = sgs_border_colour_decls( $hover_tiers[ $tier ] );
 					if ( array() === $decls ) {
 						continue;
@@ -674,7 +764,7 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 						$out['hover'] = $decls;
 						$hover_colour = sgs_colour_value( $first( $hover_tiers['desktop'] ) );
 					} else {
-						$out['rules'][] = SGS_Breakpoints::media( $tier ) . '{' . sgs_hover_state_rules( $selector, implode( ';', $decls ), ':focus-visible' ) . '}';
+						$out['rules'][] = SGS_Breakpoints::media( $tier ) . '{' . sgs_hover_state_rules( sgs_border_tier_selector( $selector ), implode( ';', $decls ), ':focus-visible' ) . '}';
 					}
 				}
 			}

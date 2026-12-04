@@ -292,7 +292,7 @@ final class BorderAssemblerShapeTest extends TestCase {
 	}
 
 	/**
-	 * A resting gradient keeps the flat colour out of every tier.
+	 * A resting gradient keeps the flat colour out of the device that has the ring; the desktop flat colour is dropped.
 	 */
 	public function test_gradient_keeps_flat_colour_out_of_every_tier(): void {
 		$out = $this->decls(
@@ -305,7 +305,7 @@ final class BorderAssemblerShapeTest extends TestCase {
 			)
 		);
 		$this->assertSame( array(), $out['base'] );
-		$this->assertSame( array(), $out['tablet'] );
+		$this->assertSame( array(), $out['tablet'], 'a flat colour at a tier that cancels the ring prints in the ring rule, not the bucket' );
 	}
 
 	/**
@@ -343,8 +343,8 @@ final class BorderAssemblerShapeTest extends TestCase {
 		$this->assertSame( array( 'border-color:' . sgs_colour_value( 'secondary' ) ), $out['hover'] );
 		$this->assertSame(
 			array(
-				SGS_Breakpoints::media( 'tablet' ) . '{' . sgs_hover_state_rules( self::SEL, 'border-color:#0000ff', ':focus-visible' ) . '}',
-				SGS_Breakpoints::media( 'mobile' ) . '{' . sgs_hover_state_rules( self::SEL, 'border-top-color:#00ff00', ':focus-visible' ) . '}',
+				SGS_Breakpoints::media( 'tablet' ) . '{' . sgs_hover_state_rules( self::SEL . ':not(.sgs-b-t)', 'border-color:#0000ff', ':focus-visible' ) . '}',
+				SGS_Breakpoints::media( 'mobile' ) . '{' . sgs_hover_state_rules( self::SEL . ':not(.sgs-b-t)', 'border-top-color:#00ff00', ':focus-visible' ) . '}',
 			),
 			$out['rules']
 		);
@@ -642,5 +642,178 @@ final class BorderAssemblerShapeTest extends TestCase {
 		$this->assertSame( array( 'border-style:dashed', 'border-width:2px 2px 2px 2px', 'border-color:#000000' ), $out['base'] );
 		$this->assertSame( array( 'border-top-style:dotted', 'border-top-color:#ff0000' ), $out['tablet'] );
 		$this->assertSame( array( 'border-style:solid' ), $out['mobile'] );
+	}
+
+	/**
+	 * One side set to none hides that side only; the other sides keep their border.
+	 */
+	public function test_none_on_one_side_hides_only_that_side(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth' => self::box( '2px' ),
+				'borderStyle' => array( 'top' => 'none' ),
+			)
+		);
+		$this->assertSame( array( 'border-style:solid', 'border-top-style:none', 'border-width:2px 2px 2px 2px' ), $out['base'] );
+		$this->assertSame( array(), $out['rules'] );
+	}
+
+	/**
+	 * None on a device with no desktop style leaves the desktop border alone.
+	 */
+	public function test_none_at_tablet_with_no_desktop_style_keeps_the_desktop_border(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth' => self::box( '2px' ),
+				'borderStyle' => array(
+					'tablet' => array(
+						'top'    => 'none',
+						'right'  => 'none',
+						'bottom' => 'none',
+						'left'   => 'none',
+					),
+				),
+			)
+		);
+		$this->assertSame( array( 'border-style:solid', 'border-width:2px 2px 2px 2px' ), $out['base'] );
+		$this->assertSame( array( 'border-style:none', 'border-width:0' ), $out['tablet'] );
+		$this->assertSame( array(), $out['rules'] );
+	}
+
+	/**
+	 * Leaving none for a style at a smaller device prints the width there.
+	 */
+	public function test_leaving_none_at_a_smaller_device_reprints_the_width(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth' => self::box( '2px' ),
+				'borderStyle' => array(
+					'desktop' => 'none',
+					'tablet'  => 'dashed',
+				),
+			)
+		);
+		$this->assertSame( array( 'border-style:none', 'border-width:0' ), $out['base'] );
+		$this->assertSame( array( 'border-style:dashed', 'border-width:2px 2px 2px 2px' ), $out['tablet'] );
+		$this->assertSame( array(), $out['mobile'] );
+		$this->assertSame( array(), $out['rules'] );
+	}
+
+	/**
+	 * Each device that leaves none reprints the width of the device above it that set one.
+	 */
+	public function test_none_at_tablet_then_a_style_at_mobile_reprints_the_tier_width(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth' => array(
+					'desktop' => self::box( '2px' ),
+					'tablet'  => self::box( '3px' ),
+				),
+				'borderStyle' => array(
+					'tablet' => 'none',
+					'mobile' => 'dotted',
+				),
+			)
+		);
+		$this->assertSame( array( 'border-style:solid', 'border-width:2px 2px 2px 2px' ), $out['base'] );
+		$this->assertSame( array( 'border-style:none', 'border-width:0' ), $out['tablet'] );
+		$this->assertSame( array( 'border-style:dotted', 'border-width:3px 3px 3px 3px' ), $out['mobile'] );
+	}
+
+	/**
+	 * A flat colour at a device with no gradient there cancels the ring at that device and paints the flat colour.
+	 */
+	public function test_flat_colour_at_a_tier_cancels_the_inherited_gradient(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth'          => self::box( '3px' ),
+				'borderColour'         => array( 'tablet' => '#0000ff' ),
+				'borderColourGradient' => self::G1,
+			)
+		);
+		$this->assertSame( array( 'border-style:solid', 'border-width:3px 3px 3px 3px' ), $out['base'] );
+		$this->assertSame( array(), $out['tablet'] );
+		$this->assertSame(
+			array(
+				sgs_border_gradient_css( self::SEL, self::G1, null, '3px' )
+				. SGS_Breakpoints::media( 'tablet' ) . '{' . self::SEL . '::before{display:none;}' . self::SEL . '{border-color:#0000ff;}}',
+			),
+			$out['rules']
+		);
+	}
+
+	/**
+	 * A device that sets neither a colour nor a gradient keeps what the device above has, ring or flat.
+	 */
+	public function test_a_tier_with_neither_colour_nor_gradient_inherits(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth'          => self::box( '3px' ),
+				'borderColour'         => array( 'tablet' => '#0000ff' ),
+				'borderColourGradient' => self::G1,
+				'borderColourHover'    => array( 'mobile' => '#00ff00' ),
+			)
+		);
+		$this->assertSame( array(), $out['mobile'] );
+		$this->assertStringNotContainsString( SGS_Breakpoints::media( 'mobile' ) . '{' . self::SEL . '::before{display:block', $out['rules'][0] );
+	}
+
+	/**
+	 * A ring that returns after a cancelled device shows the pseudo-element again.
+	 */
+	public function test_ring_returns_after_a_cancelled_tier(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth'          => self::box( '3px' ),
+				'borderColour'         => array( 'tablet' => '#0000ff' ),
+				'borderColourGradient' => array(
+					'desktop' => self::G1,
+					'mobile'  => self::G2,
+				),
+			)
+		);
+		$this->assertSame(
+			array(
+				sgs_border_gradient_css( self::SEL, self::G1, null, '3px' )
+				. SGS_Breakpoints::media( 'tablet' ) . '{' . self::SEL . '::before{display:none;}' . self::SEL . '{border-color:#0000ff;}}'
+				. SGS_Breakpoints::media( 'mobile' ) . '{' . sgs_border_gradient_css( self::SEL, self::G2, null, '3px' ) . self::SEL . '::before{display:block;}}',
+			),
+			$out['rules']
+		);
+	}
+
+	/**
+	 * A flat colour after a cancelled ring prints in the rule list, after the ring's own rule, so the ring's transparent border cannot win.
+	 */
+	public function test_flat_colour_after_a_ring_prints_after_the_ring_rule(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth'          => self::box( '3px' ),
+				'borderColour'         => array(
+					'tablet' => '#0000ff',
+					'mobile' => '#00ff00',
+				),
+				'borderColourGradient' => self::G1,
+			)
+		);
+		$this->assertSame( array(), $out['mobile'] );
+		$this->assertStringContainsString( SGS_Breakpoints::media( 'mobile' ) . '{' . self::SEL . '{border-color:#00ff00;}}', $out['rules'][0] );
+	}
+
+	/**
+	 * Tablet and mobile hover colours outrank the desktop hover rule whatever order the caller prints them in.
+	 */
+	public function test_tier_hover_rules_outrank_the_desktop_hover_rule(): void {
+		$out = $this->decls(
+			array(
+				'borderColour'      => 'primary',
+				'borderColourHover' => array(
+					'desktop' => 'secondary',
+					'tablet'  => '#0000ff',
+				),
+			)
+		);
+		$this->assertStringContainsString( ':not(.sgs-b-t)', $out['rules'][0] );
+		$this->assertStringNotContainsString( ':not(', implode( '', $out['hover'] ) );
 	}
 }
