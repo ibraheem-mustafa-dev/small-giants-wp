@@ -1882,40 +1882,6 @@ export default function Edit( {
 					linked: true,
 				},
 			],
-		},
-		{
-			key: 'pickerPillBorder',
-			label: __( 'Picker pill border', 'sgs-blocks' ),
-			states: [
-				{
-					key: 'normal',
-					label: __( 'Normal', 'sgs-blocks' ),
-					value: pickerPillBorderColour,
-					onChange: ( val ) =>
-						setAttributes( { pickerPillBorderColour: val ?? '' } ),
-					linked: true,
-				},
-				{
-					key: 'hover',
-					label: __( 'Hover', 'sgs-blocks' ),
-					value: pickerPillBorderColourHover,
-					onChange: ( val ) =>
-						setAttributes( {
-							pickerPillBorderColourHover: val ?? '',
-						} ),
-					linked: true,
-				},
-				{
-					key: 'selected',
-					label: __( 'Selected', 'sgs-blocks' ),
-					value: pickerPillSelectedBorderColour,
-					onChange: ( val ) =>
-						setAttributes( {
-							pickerPillSelectedBorderColour: val ?? '',
-						} ),
-					linked: true,
-				},
-			],
 		}
 	);
 
@@ -3672,17 +3638,35 @@ export default function Edit( {
 							/>
 						</ToolsPanelItem>
 						<ToolsPanelItem
-							label={ __( 'Pill border radius', 'sgs-blocks' ) }
+							label={ __( 'Pill border', 'sgs-blocks' ) }
 							hasValue={ () =>
+								!! pickerPillBorderColour ||
+								!! pickerPillBorderColourHover ||
 								borderRadiusIsSet( pickerPillBorderRadius )
 							}
 							onDeselect={ () =>
-								setAttributes( { pickerPillBorderRadius: '' } )
+								setAttributes( {
+									pickerPillBorderColour: '',
+									pickerPillBorderColourHover: '',
+									pickerPillBorderRadius: '',
+								} )
 							}
 						>
 							<SgsBorderControl
 								showWidth={ false }
-								showColour={ false }
+								colourLabel={ __(
+									'Pill border colour',
+									'sgs-blocks'
+								) }
+								colourStates={ borderColourStates( {
+									attributes,
+									setAttributes,
+									names: {
+										colour: 'pickerPillBorderColour',
+										hover: 'pickerPillBorderColourHover',
+									},
+								} ) }
+								colourLinked
 								radiusLabel={ __(
 									'Pill border radius',
 									'sgs-blocks'
@@ -3698,24 +3682,39 @@ export default function Edit( {
 							/>
 						</ToolsPanelItem>
 						<ToolsPanelItem
-							label={ __(
-								'Selected pill border radius',
-								'sgs-blocks'
-							) }
+							label={ __( 'Selected pill border', 'sgs-blocks' ) }
 							hasValue={ () =>
+								!! pickerPillSelectedBorderColour ||
 								borderRadiusIsSet(
 									pickerPillSelectedBorderRadius
 								)
 							}
 							onDeselect={ () =>
 								setAttributes( {
+									pickerPillSelectedBorderColour: '',
 									pickerPillSelectedBorderRadius: '',
 								} )
 							}
 						>
 							<SgsBorderControl
 								showWidth={ false }
-								showColour={ false }
+								colourLabel={ __(
+									'Selected pill border colour',
+									'sgs-blocks'
+								) }
+								colourStates={ [
+									{
+										key: 'normal',
+										label: __( 'Selected', 'sgs-blocks' ),
+										value: pickerPillSelectedBorderColour,
+										onChange: ( val ) =>
+											setAttributes( {
+												pickerPillSelectedBorderColour:
+													val ?? '',
+											} ),
+										linked: true,
+									},
+								] }
 								radiusLabel={ __(
 									'Selected pill border radius',
 									'sgs-blocks'
