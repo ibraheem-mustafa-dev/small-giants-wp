@@ -10,13 +10,15 @@ created: 2026-12-04
 
 **Rules:** each site's saved values are copied across once, so no site changes how it looks; the live shop gets a database backup first (`bash scripts/local-wp/backup-remote-db.sh mamas-test <label>`) and its basket, checkout and account are checked before and after, at its next deploy only (its deploys stay paused until Bean says). No legacy fallback is left in the renderer (FP-14): the copy runs, then the theme mod readers and Customizer registrations are deleted in the same release. Nothing is deployed by this plan. Same working rules as `plans/2026-12-04-border-settings-responsive.md` ("How it runs").
 
+**Status:** not started; the nine settings of 4 December (including the Customizer form of the shop grid per device and the filter close size, which this plan replaces) are merged on `main`, so Wave 1 can begin.
+
 **Done when:** the theme registers no shop setting in the Customizer; each setting is a block setting with an inspector control in the Site Editor; the copy command moves a site's saved values and reports what it moved; the clone writes the settings onto the template's blocks; a mirror of each shop site renders its shop pages unchanged after the copy (render-check on `local-mamas` and `local-eye-care`).
 
 ## Wave 1
 
 ### Task 1: The shop-setting detector and the owner of each setting
 
-Build `scripts/shop-settings/survey.py` (`.claude/skills/migration-method/SKILL.md` step 2): every Customizer setting the theme registers (id, type, default, sanitiser), every reader of it (PHP, JS via localised data, CSS custom properties it prints), the element it paints and the block in `theme/sgs-theme/templates/*product*.html` and template parts that draws that element (the proposed owner), every clone writer and reader (`scripts/computed-route/data/shop-options.json`, `lib/site-build-shop-options*`), and the saved values on each local mirror (`local-mamas`, `local-eye-care`, `local-indus`, `local-sandybrown`: `wp theme mod list`). `--check` fails while any shop setting is registered in the Customizer; `--self-test` proves it. Report the table of setting, owner block, proposed attribute name and control, and every setting with no clear owner block (those come back to the controller before Task 2).
+Build `scripts/shop-settings/survey.py` (`.claude/skills/migration-method/SKILL.md` step 2): every Customizer setting the theme registers (id, type, default, sanitiser), every reader of it (PHP, JS via localised data, CSS custom properties it prints), the element it paints and the block in `theme/sgs-theme/templates/*product*.html` and template parts that draws that element (the proposed owner), every clone writer and reader (`scripts/computed-route/data/shop-options.json`, `lib/site-build-shop-options*`), and the saved values on each local mirror (`local-mamas`, `local-eye-care`, `local-indus`, `local-sandybrown`: `wp theme mod list`). `--check` fails while any shop setting is registered in the Customizer; `--self-test` proves it. Report the table of setting, owner block, proposed attribute name and control, and every setting with no clear owner block (those come back to the controller before Task 2). <!-- dangling-ok: built by this task -->
 
 ## Wave 2
 
