@@ -204,6 +204,13 @@
 						"css:box-shadow-color": "actionsStickyShadowColour",
 						"css:margin-inline": "actionsStickyBleed"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "actionsStickyBorderColourHover"
+							}
+						}
+					},
 					"_note": "The form buttons row: a flex row; the wrap setting chooses between one line and wrapping onto further rows. actionsSticky (per device, off by default) pins the row to the bottom of the viewport while the form is on screen; actionsStickyBackground, actionsStickyBorderColour (1px top line), actionsStickyPadding (box), actionsStickyShadow (+Colour) and actionsStickyBleed (negative side margin, so the row spans a padded card) style it. render.php prints them only on the devices where sticky is on."
 				},
 				"step-number-completed": {
@@ -564,7 +571,15 @@
 						"css:border-style": "actionsBorderTopStyle",
 						"css:border-color": "actionsBorderTopColour",
 						"css:gap": "actionsGap"
-					}
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "actionsBorderTopColourHover"
+							}
+						}
+					},
+					"_note": "The divider along the top of the buttons row: actionsBorderTopWidth is one length (the top edge alone) or a box / one box per device, painted by sgs_border_element_decls under the prefix actionsTop."
 				},
 				"tile": {
 					"selector": ".sgs-form-tile",

@@ -777,6 +777,10 @@ final class FormBorderPartsTest extends TestCase {
 		$this->assertSame( array( 'border-width:2px 2px 2px 2px' ), self::decls_at( $css, '.UID .sgs-form-field__input:focus' ) );
 	}
 
+	/**
+	 * The divider is the same line as before (a 2px dashed line along the top edge in the colour, with the same three custom
+	 * properties the sticky row's reset reads): the assembler writes it as shorthands with the other three sides at 0.
+	 */
 	public function test_form_actions_divider_prints_what_it_printed_before(): void {
 		$css = $this->css(
 			'sgs/form',
@@ -791,9 +795,9 @@ final class FormBorderPartsTest extends TestCase {
 				'--sgs-form-actions-border-colour:var(--wp--preset--color--primary, currentColor)',
 				'--sgs-form-actions-border-style:dashed',
 				'--sgs-form-actions-border-width:2px',
-				'border-top-color:var(--wp--preset--color--primary, currentColor)',
-				'border-top-style:dashed',
-				'border-top-width:2px',
+				'border-color:var(--wp--preset--color--primary, currentColor)',
+				'border-style:dashed',
+				'border-width:2px 0 0 0',
 			),
 			self::decls_at( $css, '.UID .sgs-form__actions' )
 		);
@@ -806,9 +810,9 @@ final class FormBorderPartsTest extends TestCase {
 				'--sgs-form-actions-border-colour:currentcolor',
 				'--sgs-form-actions-border-style:solid',
 				'--sgs-form-actions-border-width:1px',
-				'border-top-color:currentcolor',
-				'border-top-style:solid',
-				'border-top-width:1px',
+				'border-color:currentcolor',
+				'border-style:solid',
+				'border-width:1px 0 0 0',
 			),
 			self::decls_at( $css, '.UID .sgs-form__actions' )
 		);
@@ -905,5 +909,77 @@ final class FormBorderPartsTest extends TestCase {
 		);
 		$this->assertContains( 'border-width:1px 0 0 0', self::decls_at( $css, self::FORM_FILE_LABEL ) );
 		$this->assertContains( 'border-width:4px 0 2px 0', self::decls_at( $css, self::FORM_FILE_LABEL, '@media(max-width:767.98px)' ) );
+	}
+
+	public function test_form_field_focus_width_per_side_and_per_device_prints_per_side_and_device(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'fieldFocusBorderWidth' => array(
+					'desktop' => array( 'top' => '1px' ),
+					'mobile'  => array(
+						'top'    => '4px',
+						'bottom' => '2px',
+					),
+				),
+			)
+		);
+		$this->assertSame( array( 'border-width:1px 0 0 0' ), self::decls_at( $css, '.UID .sgs-form-field__input:focus' ) );
+		$this->assertSame( array( 'border-width:4px 0 2px 0' ), self::decls_at( $css, '.UID .sgs-form-field__input:focus', '@media(max-width:767.98px)' ) );
+	}
+
+	public function test_form_actions_divider_per_side_and_per_device_prints_per_side_and_device(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'actionsBorderTopWidth'  => array(
+					'desktop' => array(
+						'top'    => '2px',
+						'bottom' => '1px',
+					),
+					'mobile'  => array( 'top' => '0' ),
+				),
+				'actionsBorderTopColour' => 'primary',
+			)
+		);
+		$this->assertContains( 'border-width:2px 0 1px 0', self::decls_at( $css, '.UID .sgs-form__actions' ) );
+		$this->assertContains( '--sgs-form-actions-border-width:2px', self::decls_at( $css, '.UID .sgs-form__actions' ) );
+		$this->assertContains( 'border-width:0px 0 0 0', self::decls_at( $css, '.UID .sgs-form__actions', '@media(max-width:767.98px)' ) );
+	}
+
+	public function test_form_actions_divider_hover_colour_prints_a_hover_rule_and_no_divider_without_a_width(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'actionsBorderTopWidth'       => '1px',
+				'actionsBorderTopColour'      => 'primary',
+				'actionsBorderTopColourHover' => 'accent',
+			)
+		);
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'sgs-form__actions:hover' ) );
+		$none = $this->css(
+			'sgs/form',
+			array(
+				'actionsBorderTopColour'      => 'primary',
+				'actionsBorderTopColourHover' => 'accent',
+			)
+		);
+		$this->assertSame( array(), self::decls_of( $none, 'sgs-form__actions' ) );
+	}
+
+	public function test_form_sticky_row_hover_colour_changes_the_line_through_a_property(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'actionsSticky'                 => array( 'desktop' => true ),
+				'actionsStickyBorderColour'     => 'primary',
+				'actionsStickyBorderColourHover' => 'accent',
+			)
+		);
+		$this->assertContains(
+			'border-top:1px solid var(--sgs-form-sticky-line,var(--wp--preset--color--primary, currentColor))',
+			self::decls_at( $css, '.UID .sgs-form__actions' )
+		);
+		$this->assertSame( array( '--sgs-form-sticky-line:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'sgs-form__actions:hover' ) );
 	}
 }

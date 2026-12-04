@@ -39,7 +39,11 @@ function field_focus_css( array $attributes, string $uid, array $floated_colour 
 	$fill     = sgs_colour_value( (string) ( $attributes['fieldFocusBackground'] ?? '' ) );
 	$edge     = sgs_colour_value( (string) ( $attributes['fieldFocusBorderColour'] ?? '' ) );
 	$ring     = sgs_colour_value( (string) ( $attributes['fieldFocusRingColour'] ?? '' ) );
-	$width    = is_array( $attributes['fieldFocusBorderWidth'] ?? null ) ? sgs_box_object_shorthand( $attributes['fieldFocusBorderWidth'] ) : null;
+	// The focused border width (a box, or one per device) goes through the assembler for its sides and devices. A focus rule
+	// does not set a style (the field's own border style stays), so the style the assembler adds for a partial box is dropped.
+	$focus_sel = $field . ':focus';
+	$width     = sgs_border_element_decls( $attributes, 'fieldFocus', $focus_sel, array( 'radius' => false ) );
+	$width_set = array_values( array_filter( $width['base'], static fn( $decl ) => ! str_starts_with( (string) $decl, 'border-style:' ) ) );
 	$ring_px  = is_numeric( $attributes['fieldFocusRingWidth'] ?? null ) && (float) $attributes['fieldFocusRingWidth'] > 0 ? (float) $attributes['fieldFocusRingWidth'] : 2.0;
 	$inset    = 'inset' === ( $attributes['fieldFocusRingStyle'] ?? '' );
 	$has_ring = '' !== $ring;
@@ -54,11 +58,15 @@ function field_focus_css( array $attributes, string $uid, array $floated_colour 
 	} elseif ( $has_ring ) {
 		$decls[] = 'border-color:var(--sgs-focus-ring-on-light)';
 	}
-	if ( null !== $width ) {
-		$decls[] = 'border-width:' . $width;
-	}
+	$decls = array_merge( $decls, $width_set );
 	if ( array() !== $decls ) {
-		$css .= $field . ':focus{' . implode( ';', $decls ) . ';}';
+		$css .= $focus_sel . '{' . implode( ';', $decls ) . ';}';
+	}
+	foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+		$tier_decls = array_values( array_filter( $width[ $tier ], static fn( $decl ) => ! str_starts_with( (string) $decl, 'border-style:' ) ) );
+		if ( $tier_decls ) {
+			$css .= sgs_emit_tier_decls( $focus_sel, array( $tier => $tier_decls ) );
+		}
 	}
 	if ( $has_ring ) {
 		$css .= $field . ':focus-visible{--sgs-focus-halo:0 0 #0000;--sgs-focus-under:' . ( $inset ? 'inset ' : '' ) . '0 0 0 ' . rtrim( rtrim( number_format( $ring_px, 2, '.', '' ), '0' ), '.' ) . 'px ' . $ring . ',var(--sgs-field-shadow,0 0 #0000);--sgs-focus-ring:transparent;}';
