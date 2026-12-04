@@ -40,6 +40,9 @@ $dr_paint  = sgs_background_paint_decl( (string) ( $attributes['dateRingBackgrou
 if ( '' !== $dr_paint ) {
 	$dr_decls[] = $dr_paint;
 }
+// The ring's ground on hover (flat or gradient): the date's own hover when `dateHoverTrigger` is 'date', else the whole
+// timeline's, as the date's hover colour does (render.php `$date_hover_own`).
+$dr_hover_paint = sgs_background_paint_decl( (string) ( $attributes['dateRingBackgroundColourHover'] ?? '' ), (string) ( $attributes['dateRingBackgroundColourHoverGradient'] ?? '' ) );
 $dr_shadow = sgs_shadow_decls(
 	$attributes,
 	array(
@@ -51,6 +54,11 @@ $dr_shadow = sgs_shadow_decls(
 $dr_decls  = array_merge( $dr_decls, $dr_shadow['normal'] );
 if ( $dr_decls ) {
 	$scoped_css[] = $dr_sel . '{' . implode( ';', $dr_decls ) . ';}';
+}
+if ( '' !== $dr_hover_paint ) {
+	$scoped_css[] = $date_hover_own
+		? sgs_hover_state_rules( $dr_sel, $dr_hover_paint )
+		: sgs_hover_state_rules( $root_sel, $dr_hover_paint, ':focus-visible', ' .sgs-timeline__date' );
 }
 $scoped_css = array_merge( $scoped_css, $dr_border['rules'] );
 if ( $dr_border['tablet'] ) {

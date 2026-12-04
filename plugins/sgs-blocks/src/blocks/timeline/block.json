@@ -390,6 +390,14 @@
 						"css:box-shadow": "dateRingShadow",
 						"css:width": "dateRingSize"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "dateRingBackgroundColourHover",
+								"css:background-image": "dateRingBackgroundColourHoverGradient"
+							}
+						}
+					},
 					"_note": "A box drawn around each entry's date in a horizontal timeline (background, padding, border, radius, shadow). A size turns it into a square or round marker that sits on the connecting line and replaces the dot, from 768px up.",
 					"absentIn": [ "vertical" ],
 					"absentWhy": "The year ring prints only for the horizontal orientation."
@@ -815,6 +823,15 @@
 			"type": "string",
 			"default": "",
 			"description": "CSS gradient string painting the date text via background-clip:text (helpers-tokens.php sgs_resolve_text_colour_or_gradient()/sgs_text_colour_decl(), the text trio — not sgs_custom_property_gradient_decls(), which cannot express background-clip:text). Non-empty wins over dateColour."
+		},
+		"dateHoverTrigger": {
+			"type": "string",
+			"enum": [
+				"block",
+				"date"
+			],
+			"default": "block",
+			"description": "What a pointer must be over to repaint the date's hover colour and the year ring's hover ground. 'block' (default): anywhere on the timeline. 'date': only the date itself. The title and description hover colours always follow the whole timeline."
 		},
 		"dateColourHover": {
 			"type": "string",
@@ -1514,6 +1531,16 @@
 		"dateRingBackgroundColourGradient": {
 			"type": "string",
 			"default": ""
+		},
+		"dateRingBackgroundColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Horizontal timeline: background colour of the year ring while the pointer is on it (dateHoverTrigger 'date') or on the timeline ('block'). Empty keeps the resting ground."
+		},
+		"dateRingBackgroundColourHoverGradient": {
+			"type": "string",
+			"default": "",
+			"description": "Hover ground of the year ring as a gradient; non-empty wins over dateRingBackgroundColourHover."
 		},
 		"dateRingPadding": {
 			"type": "object",

@@ -52,6 +52,24 @@ $classes  = array( 'sgs-site-footer', $uid );
 
 $css = '';
 
+// ── Decorative layers beside the rows ──────────────────────────────────────
+// The footer accepts sgs/decorative-image next to its rows (block.json allowedBlocks), as sgs/hero accepts layers. A layer
+// whose `anchorTo` is 'section' is lifted out of the content and printed as the last child of the footer root, so its edge
+// offsets are measured from the whole footer (includes/section-anchored-layers.php); a layer kept in the flow stays where it
+// is. A footer that holds a layer as a direct child takes `sgs-site-footer--has-layers`, which makes the root the positioned
+// ancestor (style.css). A footer with no layer prints exactly what it did.
+list( $content, $sf_layers_html ) = \SGS\Blocks\sgs_lift_section_anchored_layers( (string) $content );
+$sf_has_layers                    = '' !== $sf_layers_html;
+foreach ( $block->inner_blocks ?? array() as $sf_inner_block ) {
+	if ( 'sgs/decorative-image' === ( $sf_inner_block->name ?? '' ) ) {
+		$sf_has_layers = true;
+		break;
+	}
+}
+if ( $sf_has_layers ) {
+	$classes[] = 'sgs-site-footer--has-layers';
+}
+
 // ── Scoped colour + border — no-inline contract (Spec 32). ─────────────────
 // Mirrors sgs/site-header + sgs/site-footer-row: every value is emitted into
 // this block's scoped <style>, never inline.
@@ -189,6 +207,10 @@ if ( $border['mobile'] ) {
 // with a width cap carries centring auto margins that cancel its stretch and
 // collapse it to zero content width. See the helper for the full cause. ──
 $css .= sgs_footer_rows_full_width_css( $root_sel );
+if ( $sf_has_layers ) {
+	// The rows rule above stretches every direct child; a layer takes the width its own settings give it (a class rule beats this zero-specificity one).
+	$css .= ':where(' . $root_sel . ' > .sgs-decorative-image,' . $root_sel . ' > .sgs-container__inner > .sgs-decorative-image){width:auto;}';
+}
 
 if ( '' !== $css ) {
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_strip_all_tags() applied; $css from pre-sanitised values only (wp_style_engine_get_styles()).
@@ -198,7 +220,7 @@ if ( '' !== $css ) {
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- SGS_Container_Wrapper::render() escapes all output internally; variables are pre-sanitised above.
 // The kind resolves through SGS_Container_Wrapper::resolve_kind() with
 // `$fallback`.
-echo SGS_Container_Wrapper::render(
+$sf_html = SGS_Container_Wrapper::render(
 	$attributes,
 	$block,
 	$content,
@@ -212,4 +234,10 @@ echo SGS_Container_Wrapper::render(
 		'extra_attrs'   => array( 'id' => $uid ),
 	)
 );
+if ( '' !== $sf_layers_html ) {
+	// The lifted layers close the footer root: the last `</footer>` is the root's own (a footer never nests another).
+	$sf_close = strrpos( $sf_html, '</footer>' );
+	$sf_html  = false === $sf_close ? $sf_html . $sf_layers_html : substr_replace( $sf_html, $sf_layers_html, $sf_close, 0 );
+}
+echo $sf_html;
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped

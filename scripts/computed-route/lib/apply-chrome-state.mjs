@@ -1,9 +1,10 @@
 // Chrome rules, states and measured parts: the open-status badge (sgs/business-info), the header's top row leaving with the page
 // (sgs/site-header-row), the burger bar thickness (sgs/nav-bar-menu) and the process steps' connector line and badge hover
-// trigger (sgs/process-steps). A value is a computed read of the draft element, a record, or the client's chrome values file.
+// trigger (sgs/process-steps), the timeline's date circle hover (sgs/timeline). A value is a computed read of the draft element, a record, or the client's chrome values file.
 import { TIER_WIDTHS } from './fill-prop.mjs';
 import { recordsOf, settle } from './apply-chrome-records.mjs';
 import { stateLook } from './apply-records.mjs';
+import { colourValue } from './apply-probe-items.mjs';
 import { numberHover } from './apply-chrome-number.mjs';
 import { iconHoverColour } from './apply-chrome-iconcolour.mjs';
 import { closeIconSize } from './apply-chrome-closeicon.mjs';
@@ -185,6 +186,30 @@ function timelineRail( { saved, draft, aux, target } ) {
 	return writes.length ? [ settle( { prop: 'connectorLineStyle', why: `${ target.tpl } draws a ${ lineStyleOf( line ) || 'solid' } rail`, saved, writes } ) ] : [];
 }
 
+// The timeline's date circle on hover. A draft whose hover sits on the circle itself (a style-hover record on an element of the
+// timeline, none driven by a parent) makes the date the trigger (dateHoverTrigger), as the badge hover does for the process steps
+// (processSteps below); the ground the record paints is the ring's hover ground (dateRingBackgroundColourHover), a colour only:
+// colourValue gives nothing for a gradient or variable, so none is written, and nothing else is invented. The records are the timeline's reach: the chrome context
+// carries the block's draft ids, not the id of its date part, so any own hover record in the reach stands for the circle.
+function timelineDate( ctx ) {
+	const { saved, target, snapshot } = ctx;
+	const records = recordsOf( ctx, 'reach' ).filter( ( r ) => 'hover' === r.trigger?.type );
+	const own = records.filter( ( r ) => /style-hover/.test( r.trigger?.detail ?? '' ) );
+	if ( ! own.length || records.some( ( r ) => /parent-driven/.test( r.trigger?.detail ?? '' ) ) ) {
+		return [];
+	}
+	const out = [ settle( { prop: 'dateHoverTrigger', why: `${ target.tpl } the date circle repaints on its own hover (${ own[ 0 ].id })`, saved, writes: [ { attr: 'dateHoverTrigger', value: 'date' } ], record: own[ 0 ].id, state: 'hover' } ) ];
+	for ( const r of own ) {
+		const look = stateLook( r )?.looks.find( ( l ) => 'background-color' === l.property );
+		const value = look && colourValue( look.to, snapshot );
+		if ( value ) {
+			out.push( settle( { prop: 'dateRingBackgroundColourHover', why: `${ target.tpl } the date circle turns ${ look.to } on hover (${ r.id })`, saved, writes: [ { attr: 'dateRingBackgroundColourHover', value } ], record: r.id, state: 'hover' } ) );
+			break;
+		}
+	}
+	return out;
+}
+
 // The draft states its inset as a round percentage (16%), a few px off the exact centre at the narrower widths.
 const CENTRE_TOLERANCE = 3;
 
@@ -314,5 +339,5 @@ export function stateRule( ctx ) {
 		return drawerRow( ctx );
 	}
 	const own = cursorField( ctx );
-	return [ ...own, ...( { 'sgs/business-info': openStatus, 'sgs/site-header-row': headerRow, 'sgs/nav-bar-menu': ( c ) => [ ...burger( c ), ...menuIntent( c ) ], 'sgs/process-steps': processSteps, 'sgs/timeline': timelineRail, 'sgs/whatsapp-cta': whatsapp, 'sgs/nav-drawer': closeIconSize, 'sgs/icon': iconHoverColour }[ ctx.block ]?.( ctx ) ?? [] ) ];
+	return [ ...own, ...( { 'sgs/business-info': openStatus, 'sgs/site-header-row': headerRow, 'sgs/nav-bar-menu': ( c ) => [ ...burger( c ), ...menuIntent( c ) ], 'sgs/process-steps': processSteps, 'sgs/timeline': ( c ) => [ ...timelineRail( c ), ...timelineDate( c ) ], 'sgs/whatsapp-cta': whatsapp, 'sgs/nav-drawer': closeIconSize, 'sgs/icon': iconHoverColour }[ ctx.block ]?.( ctx ) ?? [] ) ];
 }

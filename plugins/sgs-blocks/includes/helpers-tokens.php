@@ -1285,9 +1285,10 @@ function sgs_text_colour_gradient_fallback_rule( string $selector, ?string $valu
  * @param string   $hover_value   Resolved hover value (flat colour or gradient), '' for none.
  * @param bool     $localise      Give each gradient child its own gradient box (sgs_text_gradient_box_decls()); the '' suffix (the root) is never resized.
  * @param string   $align         The children's text-align for sgs_text_gradient_box_decls().
+ * @param bool     $hover_on_child Key each child's hover rule on that child being hovered or focused, not on the root (default false: the root).
  * @return string[] CSS rules, in cascade order.
  */
-function sgs_text_colour_child_rules( string $root_sel, array $child_suffixes, string $normal_value, string $hover_value, bool $localise = false, string $align = '' ): array {
+function sgs_text_colour_child_rules( string $root_sel, array $child_suffixes, string $normal_value, string $hover_value, bool $localise = false, string $align = '', bool $hover_on_child = false ): array {
 	$rules       = array();
 	foreach ( $child_suffixes as $suffix ) {
 		$box         = $localise && '' !== $suffix;
@@ -1298,7 +1299,10 @@ function sgs_text_colour_child_rules( string $root_sel, array $child_suffixes, s
 			$rules[] = "{$child_sel}{" . $normal_decl . ';}';
 			$rules[] = sgs_text_colour_gradient_fallback_rule( $child_sel, $normal_value );
 		}
-		if ( '' !== $hover_decl ) {
+		if ( '' !== $hover_decl && $hover_on_child ) {
+			$rules[] = sgs_hover_state_rules( $child_sel, $hover_decl );
+			$rules[] = sgs_text_colour_gradient_fallback_rule( $child_sel . ':hover', $hover_value );
+		} elseif ( '' !== $hover_decl ) {
 			$rules[] = sgs_hover_state_rules( $root_sel, $hover_decl, ':focus-visible', $suffix );
 			$rules[] = sgs_text_colour_gradient_fallback_rule( $root_sel . ':hover' . $suffix, $hover_value );
 		}

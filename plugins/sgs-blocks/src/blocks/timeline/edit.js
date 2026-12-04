@@ -28,6 +28,10 @@ import {
 	MediaElementPanel,
 	ResponsiveBoxControls,
 } from '../../components';
+import {
+	ToggleGroupControl,
+	ToggleGroupControlOption,
+} from '../../components/primitives';
 import MediaSlotField from '../../components/media/MediaSlotField.js';
 import FitField from '../../components/media/FitField.js';
 import FocalField from '../../components/media/FocalField.js';
@@ -500,6 +504,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		dateColourGradient,
 		dateColourHover,
 		dateColourHoverGradient,
+		dateHoverTrigger,
 		titleTextAlign,
 		titleColour,
 		titleColourGradient,
@@ -674,7 +679,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// scoped rule (an inline style would pin the resting colour). Own hover
 	// colour first, then the generic hover colour; `!important` is editor-only
 	// because the resting colour is an inline style here.
-	const hoverTextRule = ( suffix, ownFlat, ownGradient, align = '' ) => {
+	const hoverTextRule = (
+		suffix,
+		ownFlat,
+		ownGradient,
+		align = '',
+		onElement = false
+	) => {
 		const style =
 			ownFlat || ownGradient
 				? resolveTextColourPreviewStyle(
@@ -702,9 +713,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						) }:${ value } !important`
 			)
 			.join( ';' );
-		return decls
-			? `#block-${ clientId }:hover .sgs-timeline__${ suffix }{${ decls }}`
-			: '';
+		const trigger = onElement
+			? `#block-${ clientId } .sgs-timeline__${ suffix }:hover`
+			: `#block-${ clientId }:hover .sgs-timeline__${ suffix }`;
+		return decls ? `${ trigger }{${ decls }}` : '';
 	};
 	const hoverPreviewCss = [
 		hoverTextRule(
@@ -713,7 +725,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			titleColourHoverGradient,
 			titleTextAlign
 		),
-		hoverTextRule( 'date', dateColourHover, dateColourHoverGradient ),
+		hoverTextRule(
+			'date',
+			dateColourHover,
+			dateColourHoverGradient,
+			'',
+			'date' === dateHoverTrigger
+		),
 		hoverTextRule(
 			'description',
 			descriptionTextColourHover,
@@ -1311,6 +1329,34 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						setAttributes={ setAttributes }
 					/>
 				</PanelBody>
+				<PanelBody
+					title={ __( 'Date hover', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					<ToggleGroupControl
+						label={ __( 'Date hover trigger', 'sgs-blocks' ) }
+						value={ dateHoverTrigger || 'block' }
+						onChange={ ( val ) =>
+							setAttributes( { dateHoverTrigger: val } )
+						}
+						help={ __(
+							'What the pointer must be over to repaint the date’s hover colour and the year ring’s hover ground. The title and description hover colours always follow the whole timeline.',
+							'sgs-blocks'
+						) }
+						isBlock
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					>
+						<ToggleGroupControlOption
+							value="block"
+							label={ __( 'Whole block', 'sgs-blocks' ) }
+						/>
+						<ToggleGroupControlOption
+							value="date"
+							label={ __( 'Date only', 'sgs-blocks' ) }
+						/>
+					</ToggleGroupControl>
+				</PanelBody>
 			</InspectorControls>
 
 			<InspectorControls>
@@ -1322,7 +1368,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				     so this panel holds just that one control. Renamed from
 				     "Timeline Settings", which was a catch-all name for the
 				     single title-tag control it always held. */ }
-				<PanelBody initialOpen title={ __( 'Entry title', 'sgs-blocks' ) }>
+				<PanelBody
+					initialOpen
+					title={ __( 'Entry title', 'sgs-blocks' ) }
+				>
 					<SelectControl
 						label={ __( 'Heading level', 'sgs-blocks' ) }
 						value={ headingLevel || 'h3' }
@@ -1339,7 +1388,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 				</PanelBody>
 				{ /* ── Entries ── */ }
-				<PanelBody initialOpen={ false } title={ __( 'Timeline entries', 'sgs-blocks' ) }>
+				<PanelBody
+					initialOpen={ false }
+					title={ __( 'Timeline entries', 'sgs-blocks' ) }
+				>
 					{ entries.map( ( entry, index ) => (
 						<EntryEditor
 							key={ index }

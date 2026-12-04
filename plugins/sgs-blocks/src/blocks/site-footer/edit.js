@@ -54,18 +54,18 @@ import {
 	meetsWCAG_AA,
 } from '../../utils/wcag-contrast';
 
-const ALLOWED_BLOCKS = [ 'sgs/site-footer-row' ];
+const ALLOWED_BLOCKS = [ 'sgs/site-footer-row', 'sgs/decorative-image' ];
 
 /**
  * This block declares no `templateMode` (the container-family allowed-children
- * preset): its allowedBlocks is fixed to a single type — `sgs/site-footer-row` —
- * at the block.json level, enforced alongside a structural 3-row TEMPLATE
+ * preset): its allowedBlocks is the row block plus `sgs/decorative-image` (a
+ * floating layer positioned against the footer, as the hero accepts layers) at
+ * the block.json level, enforced alongside a structural 3-row TEMPLATE
  * under `templateLock: 'all'` (see the seed-once guard below). Both
  * templateMode presets (grid-section/card-grid) list content blocks like
  * heading/text/button/info-box that this block can never accept, so neither
- * preset could do anything. Same shape as physics-canvas: no room for a
- * variable content-type restriction on a block already locked to one child
- * type.
+ * preset could do anything. The lock keeps the rows fixed, so a layer is
+ * written into the footer's content (a clone, a pattern) and edited in place.
  */
 
 // calculateRelativeLuminance / calculateContrastRatio / meetsWCAG_AA moved to
