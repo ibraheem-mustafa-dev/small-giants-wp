@@ -113,7 +113,10 @@ final class BuyboxConfiguratorRenderTest extends TestCase {
 
 	public function test_the_picker_box_colours_print_scoped(): void {
 		$html = self::html( array( 'pickerBoxBorderColour' => '#112233', 'pickerBoxBorderWidth' => '2px', 'pickerBoxRadius' => '16px' ) );
-		$this->assertMatchesRegularExpression( '/\.sgs-buybox__pick-box\{[^}]*border-color:#112233[^}]*border-width:2px[^}]*border-radius:16px/', $html );
+		// The assembler prints the width as a four-side box, so a width saved as one length reaches every side.
+		foreach ( array( 'border-color:#112233', 'border-width:2px 2px 2px 2px', 'border-style:solid', 'border-radius:16px' ) as $decl ) {
+			$this->assertMatchesRegularExpression( '/\.sgs-buybox__pick-box\{[^}]*' . preg_quote( $decl, '/' ) . '/', $html, $decl );
+		}
 	}
 
 	public function test_a_product_with_no_pick_groups_renders_the_shell_without_groups(): void {

@@ -141,3 +141,26 @@ if ( ! function_exists( 'sgs_op_pill_radius_values' ) ) {
 		return $out;
 	}
 }
+
+if ( ! function_exists( 'sgs_op_pill_radius_var_rules' ) ) {
+	/**
+	 * The `--sgs-op-pill-radius` custom property for a pill radius setting, as scoped rules per device.
+	 *
+	 * For a caller that sets the resting pill's corners from outside the picker (sgs/buybox's priced pills): the picker's chosen pill
+	 * reads the property, and a device that sets nothing prints nothing.
+	 *
+	 * @param mixed  $raw      The stored radius: a length, a corner object, or a `{desktop,tablet,mobile}` object of either.
+	 * @param string $selector The scoped selector of the picker.
+	 * @return string[] CSS rules.
+	 */
+	function sgs_op_pill_radius_var_rules( $raw, string $selector ): array {
+		$values = sgs_op_pill_radius_values( sgs_op_pill_radius_effective( $raw ) );
+		$tiers  = array();
+		foreach ( $values as $tier => $value ) {
+			if ( '' !== $value ) {
+				$tiers[ $tier ] = array( '--sgs-op-pill-radius:' . $value );
+			}
+		}
+		return $tiers ? array( sgs_emit_tier_decls( $selector, $tiers ) ) : array();
+	}
+}

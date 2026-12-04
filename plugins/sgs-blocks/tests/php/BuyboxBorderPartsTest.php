@@ -173,4 +173,102 @@ final class BuyboxBorderPartsTest extends TestCase {
 		$this->assertContains( '--sgs-op-border:#00aa00', $vars );
 		$this->assertContains( '--sgs-op-border-width:4px', $vars );
 	}
+
+	// ── What the move adds: Hover, boxes and per-device values ───────────────────────────────────────────────────────
+
+	/** Does the CSS hold a hover rule on this selector that sets this colour? */
+	private function assertHoverColour( string $css, string $selector, string $colour ): void {
+		$this->assertMatchesRegularExpression( '/' . preg_quote( $selector, '/' ) . ':hover\{border-color:' . preg_quote( $colour, '/' ) . '\}/', $css, "hover $colour on $selector" );
+		$this->assertMatchesRegularExpression( '/' . preg_quote( $selector, '/' ) . ':focus-visible[^{]*\{border-color:' . preg_quote( $colour, '/' ) . '\}/', $css, "focus $colour on $selector" );
+	}
+
+	public function test_the_root_the_picker_box_the_sticker_and_the_bar_take_a_hover_colour(): void {
+		$css = self::css(
+			array(
+				'borderWidth'                    => self::box( '2px' ),
+				'borderColour'                   => '#101010',
+				'borderColourHover'              => '#abcdef',
+				'pickerBoxBorderColour'          => '#aa0000',
+				'pickerBoxBorderColourHover'     => '#bb1111',
+				'galleryStickerText'             => 'New',
+				'galleryStickerBorderWidth'      => self::box( '1px' ),
+				'galleryStickerBorderColour'     => '#bb00bb',
+				'galleryStickerBorderColourHover' => '#cc00cc',
+				'stickyBar'                      => array( 'mobile' => 'after-button' ),
+				'stickyBarBorderColour'          => '#445566',
+				'stickyBarBorderColourHover'     => '#665544',
+			)
+		);
+		$this->assertHoverColour( $css, self::ROOT, '#abcdef' );
+		$this->assertHoverColour( $css, self::ROOT . ' .sgs-buybox__pick-box', '#bb1111' );
+		$this->assertHoverColour( $css, self::ROOT . ' .sgs-buybox__gallery-sticker', '#cc00cc' );
+		$this->assertHoverColour( $css, self::ROOT . ' .sgs-buybox__bar', '#665544' );
+		$this->assertSame( array( 'border-color:#445566' ), self::decls( $css, self::ROOT . ' .sgs-buybox__bar' ), 'the bar border colour is the bar own declaration' );
+	}
+
+	public function test_the_option_and_tile_border_hover_and_a_box_width_reach_every_picker(): void {
+		$css = self::css(
+			array(
+				'pickerPillBorderColour'      => '#00aa00',
+				'pickerPillBorderColourHover' => '#11bb11',
+				'pickerPillBorderWidth'       => array( 'top' => '4px', 'right' => '4px', 'bottom' => '1px', 'left' => '4px' ),
+			)
+		);
+		$this->assertContains( '--sgs-pick-border-hover:#11bb11', self::decls( $css, self::ROOT ) );
+		$vars = self::decls( $css, '.OP.wp-block-sgs-option-picker' );
+		$this->assertContains( '--sgs-op-border-hover:#11bb11', $vars );
+		$this->assertContains( '--sgs-op-border-width:4px 4px 1px 4px', $vars );
+	}
+
+	public function test_a_picker_box_width_saved_per_device_prints_each_device_in_its_media_query(): void {
+		$css = self::css(
+			array(
+				'pickerBoxBorderColour' => '#aa0000',
+				'pickerBoxBorderWidth'  => array(
+					'desktop' => array( 'top' => '3px', 'right' => '1px', 'bottom' => '3px', 'left' => '1px' ),
+					'tablet'  => self::box( '2px' ),
+				),
+			)
+		);
+		$box = self::ROOT . ' .sgs-buybox__pick-box';
+		$this->assertContains( 'border-width:3px 1px 3px 1px', self::decls( $css, $box ) );
+		$this->assertContains( 'border-width:2px', self::media_decls( $css, $box, '1023' ) );
+	}
+
+	public function test_corners_saved_per_corner_or_per_device_print_in_their_media_query(): void {
+		$css = self::css(
+			array(
+				'borderRadius'            => array( 'desktop' => array( 'topLeft' => '8px' ), 'tablet' => array( 'topLeft' => '4px' ) ),
+				'rrpPillRadius'           => array( 'desktop' => array( 'topLeft' => '7px' ), 'mobile' => array( 'topLeft' => '2px' ) ),
+				'pickOptionRadius'        => array( 'desktop' => '5px', 'tablet' => array( 'topRight' => '1px' ) ),
+				'pickPricedRadius'        => array( 'desktop' => array( 'topLeft' => '6px' ), 'tablet' => array( 'bottomLeft' => '3px' ) ),
+				'pickerBoxRadius'         => array( 'desktop' => array( 'topLeft' => '9px' ) ),
+				'galleryStickerText'      => 'New',
+				'galleryStickerRadius'    => array( 'desktop' => array( 'topLeft' => '11px' ), 'tablet' => array( 'topLeft' => '5px' ) ),
+			)
+		);
+		$this->assertContains( 'border-top-left-radius:7px', self::decls( $css, self::ROOT . ' .buybox__rrp-pill' ) );
+		$this->assertSame( array( 'border-top-left-radius:2px' ), self::media_decls( $css, self::ROOT . ' .buybox__rrp-pill', '767' ) );
+		$this->assertContains( 'border-radius:5px', self::decls( $css, self::ROOT . ' .sgs-buybox__pick-option' ) );
+		$this->assertSame( array( 'border-top-right-radius:1px' ), self::media_decls( $css, self::ROOT . ' .sgs-buybox__pick-option', '1023' ) );
+		$this->assertContains( 'border-top-left-radius:9px', self::decls( $css, self::ROOT . ' .sgs-buybox__pick-box' ) );
+		$this->assertContains( 'border-top-left-radius:8px', self::decls( $css, self::ROOT ) );
+		$this->assertSame( array( 'border-top-left-radius:4px' ), self::media_decls( $css, self::ROOT, '1023' ) );
+		$sticker = self::ROOT . ' .sgs-buybox__gallery-sticker';
+		$this->assertContains( 'border-top-left-radius:11px', self::decls( $css, $sticker ) );
+		$this->assertSame( array( 'border-top-left-radius:5px' ), self::media_decls( $css, $sticker, '1023' ) );
+		$pill = self::ROOT . ' .sgs-buybox__pick-box .sgs-option-picker:not(.sgs-option-picker--tile)';
+		$mid  = 'var(--wp--custom--border-radius--medium, 6px)';
+		$this->assertContains( "--sgs-op-pill-radius:6px $mid $mid $mid", self::decls( $css, $pill ) );
+		$this->assertContains( "--sgs-op-pill-radius:6px $mid $mid 3px", self::media_decls( $css, $pill, '1023' ) );
+		$this->assertContains( 'border-top-left-radius:6px', self::decls( $css, $pill . ' .sgs-option-picker__pill' ) );
+		$this->assertSame( array( 'border-bottom-left-radius:3px' ), self::media_decls( $css, $pill . ' .sgs-option-picker__pill', '1023' ) );
+	}
+
+	public function test_the_pill_and_tag_sticker_shapes_ignore_the_radius_setting(): void {
+		$css = self::css( array( 'galleryStickerText' => 'New', 'galleryStickerShape' => 'pill', 'galleryStickerRadius' => '11px' ) );
+		$this->assertSame( array( 'border-radius:999px' ), self::decls( $css, self::ROOT . ' .sgs-buybox__gallery-sticker' ) );
+		$css = self::css( array( 'galleryStickerText' => 'New', 'galleryStickerShape' => 'tag', 'galleryStickerRadius' => '11px' ) );
+		$this->assertNotContains( 'border-radius:11px', self::decls( $css, self::ROOT . ' .sgs-buybox__gallery-sticker' ) );
+	}
 }

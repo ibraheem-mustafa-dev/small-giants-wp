@@ -82,6 +82,11 @@
 			"block": "option-picker",
 			"prefix": "pillSelected",
 			"reason": "The chosen pill's corners and colour are the custom properties --sgs-op-sel-pill-radius and --sgs-op-sel-border, read by style.css's :checked rules; a corner left unset takes the resting pill's. sgs_op_pill_radius_effective() (src/blocks/option-picker/pill-border-vars.php) resolves that fallback per device, which a rule on the pill cannot express."
+		},
+		{
+			"block": "buybox",
+			"prefix": "pickerPill",
+			"reason": "The buy box paints no border for these two settings itself. It forwards pickerPillBorderWidth, pickerPillBorderColour and pickerPillBorderColourHover to every option picker it holds as that picker's pillBorderWidth, pillBorderColour and pillBorderColourHover, and as --sgs-pick-border and --sgs-pick-border-hover for the flavour pills. Those are custom properties the picker's and configurator.css's stylesheets read in the resting, hover, chosen and tile rules, which a rule on the pill would outrank (see the option-picker pill exception)."
 		}
 	]
 }

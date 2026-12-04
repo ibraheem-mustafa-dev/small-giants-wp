@@ -14,6 +14,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/border-parts.php';
+
 if ( ! function_exists( 'sgs_buybox_gallery_sticker_text' ) ) {
 	/**
 	 * The sticker's text, '' when the sticker is off.
@@ -106,16 +108,12 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 			$decls[] = 'color:' . $ink;
 		}
 
+		// The pill and tag shapes draw their own outline; only the rounded shape takes the radius setting.
 		$shape = (string) ( $attributes['galleryStickerShape'] ?? 'rounded' );
 		if ( 'pill' === $shape ) {
 			$decls[] = 'border-radius:999px';
 		} elseif ( 'tag' === $shape ) {
 			$decls[] = 'clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)';
-		} else {
-			$radius = sgs_css_length_value( (string) ( $attributes['galleryStickerRadius'] ?? '' ) );
-			if ( '' !== $radius ) {
-				$decls[] = 'border-radius:' . $radius;
-			}
 		}
 
 		$rotation = (float) ( $attributes['galleryStickerRotation'] ?? 0 );
@@ -139,8 +137,11 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 			'gallerySticker',
 			$sel,
 			array(
-				'colour' => array( 'base' => 'galleryStickerBorderColour' ),
-				'radius' => false,
+				'colour' => array(
+					'base'  => 'galleryStickerBorderColour',
+					'hover' => 'galleryStickerBorderColourHover',
+				),
+				'radius' => ( 'pill' === $shape || 'tag' === $shape ) ? false : 'galleryStickerRadius',
 			)
 		);
 		$decls  = array_merge( $border['base'], $decls );
@@ -148,13 +149,7 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 		if ( ! empty( $decls ) ) {
 			$css .= $sel . '{' . implode( ';', $decls ) . ';}';
 		}
-		$css .= implode( '', $border['rules'] );
-		if ( $border['tablet'] ) {
-			$css .= sgs_emit_tier_decls( $sel, array( 'tablet' => $border['tablet'] ) );
-		}
-		if ( $border['mobile'] ) {
-			$css .= sgs_emit_tier_decls( $sel, array( 'mobile' => $border['mobile'] ) );
-		}
+		$css .= implode( '', sgs_buybox_border_tail( array_merge( $border, array( 'base' => array() ) ), $sel ) );
 		$css .= sgs_label_box_css_rule(
 			array( 'padding' => is_array( $attributes['galleryStickerPadding'] ?? null ) ? $attributes['galleryStickerPadding'] : array() ),
 			$sel

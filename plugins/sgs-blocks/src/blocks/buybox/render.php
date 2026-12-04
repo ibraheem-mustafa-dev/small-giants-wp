@@ -56,6 +56,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/buybox-picker-band.php';
 require_once __DIR__ . '/picker-variation-swatch.php';
 require_once __DIR__ . '/gallery-saving-badge.php';
 require_once __DIR__ . '/gallery-sticker.php';
+require_once __DIR__ . '/border-parts.php';
 require_once __DIR__ . '/gallery-width.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-hover-state.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-colour-variants.php';
@@ -830,8 +831,10 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -844,6 +847,9 @@ if ( $border['tablet'] ) {
 }
 if ( $border['mobile'] ) {
 	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'mobile' => $border['mobile'] ) );
+}
+if ( $border['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
 }
 
 // FR-Wave-B: sticky column / RRP pill / stock-status scoped CSS (extras.php).
@@ -862,10 +868,7 @@ $sgs_bb_row_gap = sgs_css_length_value( (string) ( $attributes['priceRowGap'] ??
 if ( '' !== $sgs_bb_row_gap ) {
 	$scoped_css[] = $root_sel . ' .buybox__price-row{gap:' . $sgs_bb_row_gap . ';}';
 }
-$sgs_bb_pill_radius = sgs_css_length_value( (string) ( $attributes['rrpPillRadius'] ?? '' ) );
-if ( '' !== $sgs_bb_pill_radius ) {
-	$scoped_css[] = $root_sel . ' .buybox__rrp-pill{border-radius:' . $sgs_bb_pill_radius . ';}';
-}
+$scoped_css = array_merge( $scoped_css, sgs_buybox_rrp_pill_border_css( $attributes, $root_sel . ' .buybox__rrp-pill' ) );
 
 // Wrap settings of the rows: gallery thumbnails, price row, guided meter and Back/Next.
 $scoped_css[] = sgs_flex_wrap_css(
@@ -882,6 +885,7 @@ $scoped_css[] = sgs_flex_wrap_css(
 // Add-to-basket bar colours (only while the bar prints).
 if ( $buybox_bar_on ) {
 	$scoped_css[] = sgs_buybox_sticky_bar_colour_css( $attributes, $root_sel );
+	$scoped_css   = array_merge( $scoped_css, sgs_buybox_sticky_bar_border_css( $attributes, $root_sel ) );
 }
 
 // Price typography (font-family/size/weight) — shared
@@ -1340,7 +1344,7 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 	$buybox_picker_label_colour_raw     = (string) ( $attributes['pickerLabelColour'] ?? '' );
 	$buybox_picker_pill_font_size       = is_array( $attributes['pickerPillFontSize'] ?? null ) ? $attributes['pickerPillFontSize'] : array();
 	$buybox_picker_pill_font_size_unit  = (string) ( $attributes['pickerPillFontSizeUnit'] ?? 'px' );
-	$buybox_picker_pill_border_width    = sgs_css_length_value( (string) ( $attributes['pickerPillBorderWidth'] ?? '' ) );
+	$buybox_picker_pill_border_width    = $attributes['pickerPillBorderWidth'] ?? '';
 	$buybox_picker_pill_sel_text_colour = sanitize_text_field( (string) ( $attributes['pickerPillSelectedTextColour'] ?? '' ) );
 	// $buybox_picker_term_label_map (the "show selected value" slug->label
 	// lookup) is computed early, above the RRP block, next to
@@ -1457,7 +1461,7 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 			}
 			// Pill border width reaches every style; pill font size reaches the
 			// pill styles only, so a tile's caption keeps its own em-relative size.
-			if ( '' !== $buybox_picker_pill_border_width ) {
+			if ( is_array( $buybox_picker_pill_border_width ) ? array() !== $buybox_picker_pill_border_width : '' !== trim( (string) $buybox_picker_pill_border_width ) ) {
 				$buybox_picker_attrs['pillBorderWidth'] = $buybox_picker_pill_border_width;
 			}
 			if ( '' !== $buybox_picker_pill_sel_text_colour ) {

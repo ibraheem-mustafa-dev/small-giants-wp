@@ -253,7 +253,9 @@
 								"css:background-color": "backgroundColourHover",
 								"css:background-color-gradient": "backgroundColourHoverGradient",
 								"css:color": "textColourHover",
-								"css:color-gradient": "textColourHoverGradient"
+								"css:color-gradient": "textColourHoverGradient",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					}
@@ -346,7 +348,14 @@
 						"css:color": "stickyBarText",
 						"css:border-color": "stickyBarBorderColour"
 					},
-					"_note": "The fixed bar at the bottom of the screen (render.php, sticky-bar.js) holding the live price, the chosen options and an Add button. The three colours print as --sgs-buybox-bar-bg / -text / -border on the block root; style.css reads them with the surface, text and border tokens as fallbacks. The Add button inside is styled by the add-to-cart element.",
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "stickyBarBorderColourHover"
+							}
+						}
+					},
+					"_note": "The fixed bar at the bottom of the screen (render.php, sticky-bar.js) holding the live price, the chosen options and an Add button. The background and text colours print as --sgs-buybox-bar-bg and -text on the block root, which style.css reads with the surface and text tokens as fallbacks; the border colour and its Hover print as border-color on the bar (border-parts.php), the stylesheet drawing the top edge. The Add button inside is styled by the add-to-cart element.",
 					"absentIn": [
 						"main",
 						"guided"
@@ -690,6 +699,13 @@
 						"css:right": "galleryStickerOffsetX",
 						"css:padding": "galleryStickerPadding"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "galleryStickerBorderColourHover"
+							}
+						}
+					},
 					"_note": "The sticker over the main photo (.sgs-buybox__gallery-sticker, gallery-sticker.php). The text, corner and shape are layout settings, not paint: galleryStickerText, galleryStickerPosition, galleryStickerShape, galleryStickerDecorative. Offsets print on the side the corner names (top or bottom, left or right). Typography prints under the gallerySticker prefix."
 				},
 				"stock": {
@@ -860,6 +876,13 @@
 						"css:border-radius": "pickerBoxRadius",
 						"css:padding": "pickerBoxPadding",
 						"css:gap": "pickerBoxGap"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "pickerBoxBorderColourHover"
+							}
+						}
 					}
 				},
 				"pick-preview": {
@@ -982,6 +1005,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "pickerPillBorderColourHover",
 								"css:translate": "pickerPillHoverOffsetX",
 								"css:translate-y": "pickerPillHoverOffsetY"
 							},
@@ -1134,7 +1158,8 @@
 					"attrMap": {
 						"css:font-size": "pickPricedFontSize",
 						"css:min-height": "pickPricedMinHeight",
-						"css:display": "pickPricedLayout"
+						"css:display": "pickPricedLayout",
+						"css:border-radius": "pickPricedRadius"
 					}
 				},
 				"pick-badge": {
