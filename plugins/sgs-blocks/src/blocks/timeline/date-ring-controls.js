@@ -8,6 +8,8 @@ import { TierLengthItem } from './card-device-controls';
 const DATE_RING_ATTRS = {
 	dateRingBackgroundColour: '',
 	dateRingBackgroundColourGradient: '',
+	dateRingBackgroundColourHover: '',
+	dateRingBackgroundColourHoverGradient: '',
 	dateRingPadding: {},
 	dateRingBorderRadius: {},
 	dateRingBorderWidth: {},
@@ -53,6 +55,22 @@ export function dateRingColourRows( attributes, setAttributes ) {
 					onGradientChange: ( val ) =>
 						setAttributes( {
 							dateRingBackgroundColourGradient: val ?? '',
+						} ),
+				},
+				{
+					key: 'hover',
+					label: __( 'Hover', 'sgs-blocks' ),
+					value: attributes.dateRingBackgroundColourHover,
+					onChange: ( val ) =>
+						setAttributes( {
+							dateRingBackgroundColourHover: val ?? '',
+						} ),
+					linked: true,
+					gradientValue:
+						attributes.dateRingBackgroundColourHoverGradient,
+					onGradientChange: ( val ) =>
+						setAttributes( {
+							dateRingBackgroundColourHoverGradient: val ?? '',
 						} ),
 				},
 			],

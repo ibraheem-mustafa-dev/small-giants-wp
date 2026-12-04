@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "writes: [ { attr: 'dateHoverTrigger', value: 'date' } ]",
+		"replace": "writes: [ { attr: 'dateHoverTrigger', value: 'block' } ]",
+		"why": "the date would not become the trigger"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "records.some( ( r ) => /parent-driven/.test( r.trigger?.detail ?? '' ) )",
+		"replace": "false",
+		"why": "a parent-driven hover would be taken for the circle's own"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "! own.length || records.some",
+		"replace": "records.some",
+		"why": "a timeline with no own hover record would still get the trigger"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "const value = look && colourValue( look.to, snapshot );",
+		"replace": "const value = look && look.to;",
+		"why": "a gradient ground would be written raw as the ring hover colour"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "writes: [ { attr: 'dateRingBackgroundColourHover', value } ]",
+		"replace": "writes: [ { attr: 'dateRingBackgroundColour', value } ]",
+		"why": "the hover ground would overwrite the resting ground"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "'sgs/timeline': ( c ) => [ ...timelineRail( c ), ...timelineDate( c ) ],",
+		"replace": "'sgs/timeline': timelineRail,",
+		"why": "the rule would never run for a timeline"
+	}
+]

@@ -278,11 +278,13 @@ $margin_mobile_obj  = is_array( $sgs_tor_margin_tiers['mobile'] ?? null ) ? $sgs
 // the ToC, so the `id` attribute stays free for the anchor).
 // ---------------------------------------------------------------------------
 
-// The equal-columns, year ring, card row gap and card alignment settings stay out of the scope hash while unset (empty, false, or the default solid
-// style), so a timeline that sets none keeps the class suffix it had before they existed.
+// The equal-columns, year ring, date hover trigger, card row gap and card alignment settings stay out of the scope hash while unset (empty, false, or the default solid
+// style or 'block' trigger), so a timeline that sets none keeps the class suffix it had before they existed.
 $hash_attrs = $attributes;
 foreach ( array_keys( $hash_attrs ) as $hash_key ) {
 	if ( ( in_array( $hash_key, array( 'cardsShareRow', 'cardRowGap', 'cardAlign' ), true ) || 0 === strpos( (string) $hash_key, 'dateRing' ) ) && ( empty( $hash_attrs[ $hash_key ] ) || 'solid' === $hash_attrs[ $hash_key ] ) ) {
+		unset( $hash_attrs[ $hash_key ] );
+	} elseif ( 'dateHoverTrigger' === $hash_key && 'block' === $hash_attrs[ $hash_key ] ) {
 		unset( $hash_attrs[ $hash_key ] );
 	}
 }
@@ -337,6 +339,9 @@ if ( '' !== $bg_paint_decl ) {
 // paint their own `color` in style.scss, so each gets its own scoped rule, and a
 // gradient is localised to the element so every one paints its full gradient. Hover
 // is independent of the resting colour, keyed on the root being hovered or focused.
+// `dateHoverTrigger` 'date' keys the date's hover (its colour here, the year ring's ground in date-ring.php) on the date being hovered;
+// 'block' (default, and any other value) keeps the whole timeline as the trigger. The title and description always follow the block.
+$date_hover_own         = 'date' === ( $attributes['dateHoverTrigger'] ?? 'block' );
 $text_colour_flat       = sgs_resolve_text_colour_or_gradient( $style_color_text, sgs_css_gradient_value( $text_colour_gradient ) );
 $text_colour_hover_flat = sgs_resolve_text_colour_or_gradient( $text_colour_hover, sgs_css_gradient_value( $text_colour_hover_gradient ) );
 $scoped_css             = array_merge( $scoped_css, sgs_text_colour_child_rules( $root_sel, array( '' ), $text_colour_flat, $text_colour_hover_flat ) );
@@ -369,7 +374,8 @@ foreach ( $text_targets as list( $text_suffix, $text_align, $own_normal, $own_ho
 			'' !== $own_normal ? $own_normal : $text_colour_flat,
 			'' !== $own_hover ? $own_hover : $text_colour_hover_flat,
 			true,
-			$text_align
+			$text_align,
+			$date_hover_own && ' .sgs-timeline__date' === $text_suffix
 		)
 	);
 }
