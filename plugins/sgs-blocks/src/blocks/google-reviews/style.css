@@ -654,7 +654,7 @@ a.sgs-google-reviews__author:hover {
 	color: var( --sgs-gr-blue );
 }
 
-:where( .sgs-google-reviews__see-all:hover ) {
+:where( .sgs-google-reviews__see-all:hover, .sgs-google-reviews__see-all:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ) {
 	background-color: var( --sgs-gr-blue-dark );
 }
 
@@ -667,7 +667,7 @@ a.sgs-google-reviews__author:hover {
 	border: 1px solid var( --sgs-gr-line );
 }
 
-:where( .sgs-google-reviews__write-review:hover ) {
+:where( .sgs-google-reviews__write-review:hover, .sgs-google-reviews__write-review:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ) {
 	border-color: var( --sgs-gr-blue );
 }
 
@@ -677,11 +677,11 @@ a.sgs-google-reviews__author:hover {
    setting (render-wrapper.php) replaces the movement, and 0 holds the buttons still. Zero specificity, so that scoped
    rule wins. */
 @media ( prefers-reduced-motion: no-preference ) {
-	:where( .sgs-google-reviews__see-all:hover ) {
+	:where( .sgs-google-reviews__see-all:hover, .sgs-google-reviews__see-all:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ) {
 		transform: var( --wp--custom--button-presets--default--hover-lift, ) var( --wp--custom--button-presets--default--hover-scale, ) var( --wp--custom--button-presets--default--hover-rotate, );
 	}
 
-	:where( .sgs-google-reviews__write-review:hover ) {
+	:where( .sgs-google-reviews__write-review:hover, .sgs-google-reviews__write-review:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ) {
 		transform: var( --wp--custom--button-presets--default--hover-lift, ) var( --wp--custom--button-presets--default--hover-scale, ) var( --wp--custom--button-presets--default--hover-rotate, );
 	}
 
