@@ -422,6 +422,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		attributes.backgroundColour && ! attributes.backgroundColourGradient
 			? attributes.backgroundColour
 			: '';
+	// The ring sits on the icon circle's edge, over the circle's own fill when it has one (the fill runs under the border),
+	// otherwise over the block's background.
+	const iconRingContrastAgainst =
+		iconBackgroundColour || iconListContrastAgainst;
 
 	const resolvedSource = source || 'typed';
 
@@ -1341,6 +1345,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								} )
 							}
 							colourLinked={ true }
+							contrastAgainst={ iconRingContrastAgainst }
 							styleOptions={ ALL_BORDER_STYLES }
 						/>
 					) }

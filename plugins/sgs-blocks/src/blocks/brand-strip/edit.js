@@ -923,6 +923,8 @@ export default function Edit( { attributes, setAttributes } ) {
 									linked: true,
 								},
 							] }
+							// The tile fill is clipped to the padding box, so the tile's border shows the strip's own background behind it.
+							contrastAgainst={ brandStripContrastAgainst }
 							radiusValues={ radiusTiersOf( tileRadius ) }
 							onRadiusChange={ ( tier, next ) =>
 								setAttributes( {

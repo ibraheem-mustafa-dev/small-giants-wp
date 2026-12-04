@@ -23,7 +23,7 @@ import {
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
-	borderPaintPreview,
+	sgsBorderPreview,
 	textPaintPreview,
 	tierBoxLonghands,
 	usePreviewTier,
@@ -55,11 +55,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// custom-property indirection to mirror, so the same resolved values are
 	// applied straight to the preview <input>'s inline style below.
 	const [ colourPalette ] = useSettings( 'color.palette' );
+	const previewTier = usePreviewTier();
+	// The stylesheet already draws the input's 1px line (`defaultBorder`), so only the colour (or gradient) the Input
+	// border panel sets is applied, exactly as render.php paints it.
 	const inputPreviewStyle = {
-		...borderPaintPreview(
-			inputBorderColour,
-			inputBorderColourGradient,
-			colourPalette
+		...sgsBorderPreview(
+			{
+				colourValue: inputBorderColour,
+				colourGradientValue: inputBorderColourGradient,
+			},
+			previewTier,
+			colourPalette,
+			{ defaultBorder: true }
 		),
 		...textPaintPreview( textColour, '', colourPalette ),
 	};
@@ -90,7 +97,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		? `.${ filterSearchPreviewScope } .sgs-filter-search__input:hover,.${ filterSearchPreviewScope } .sgs-filter-search__input:has(:focus-visible){${ inputBorderHoverDecl }}`
 		: '';
 
-	const previewTier = usePreviewTier();
 	const marginLonghands = tierBoxLonghands( margin, previewTier, 'margin' );
 	const blockProps = useBlockProps( {
 		className: `sgs-filter-search sgs-filter-search--editor-preview ${ filterSearchPreviewScope }`,

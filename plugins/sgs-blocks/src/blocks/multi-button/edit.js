@@ -225,6 +225,13 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 		( val ) => resolveColourToken( val, colourPalette ) || val,
 		'transparent'
 	);
+	// The hover rungs of the child buttons read this (button/style.css), so the canvas shows it when a child is hovered.
+	const groupBorderColourHover = borderPropertyList(
+		childBtnBorderColourHover,
+		previewTier,
+		( val ) => resolveColourToken( val, colourPalette ) || val,
+		'transparent'
+	);
 	const groupBorderStyle =
 		borderPropertyList(
 			childBtnBorderStyle,
@@ -300,6 +307,9 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 		// (childBtnBackground/childBtnTextColour were not part of this finding).
 		...( groupBorderColour && {
 			'--sgs-mb-btn-border-default': groupBorderColour,
+		} ),
+		...( groupBorderColourHover && {
+			'--sgs-mb-btn-border-hover-default': groupBorderColourHover,
 		} ),
 		...( boxShorthand( groupWidthBox ) && {
 			'--sgs-mb-btn-border-width-default': boxShorthand( groupWidthBox ),

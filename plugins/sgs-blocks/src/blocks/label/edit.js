@@ -241,6 +241,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		lineRadius,
 	} = attributes;
 
+	// The label's own flat fill, for the border control's contrast check. This mount is radius-only (no colour row shows),
+	// so the check is inert here; it is wired so every border mount takes the same props.
+	const labelContrastAgainst =
+		backgroundColour && ! backgroundColourGradient ? backgroundColour : '';
 	const previewTier = usePreviewTier();
 	const hasEndShape =
 		Object.keys( labelEndShapeEnds( attributes ) ).length > 0;
@@ -500,6 +504,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									<SgsBorderControl
 										showWidth={ false }
 										showColour={ false }
+										colourLinked={ true }
+										contrastAgainst={ labelContrastAgainst }
 										styleOptions={ ALL_BORDER_STYLES }
 										radiusLabel={ __(
 											'Line corner radius',

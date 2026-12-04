@@ -11,6 +11,7 @@ import ContainerWrapperControls from '../container/components/ContainerWrapperCo
 import { PanelBody, Button, SelectControl } from '@wordpress/components';
 import MediaElementPanel from '../../components/MediaElementPanel';
 import ResponsiveBoxControls from '../../components/ResponsiveBoxControls';
+import { resolveColourToken } from '../../components';
 import CollectionPanel from './components/collection-panel';
 import ItemEditor from './components/ItemEditor';
 import ElementColourPanels from './components/ElementColourPanels';
@@ -36,6 +37,7 @@ import {
 	usePreviewTier,
 	typographyPreviewCss,
 	wrapperPreview,
+	isCssGradient,
 } from '../../utils';
 import { cardGridPreview } from './preview-style';
 import { showsManualCardPanels, templateBlocksFor } from './template-preview';
@@ -181,6 +183,22 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 	const [ palette ] = useSettings( 'color.palette' );
 	const wrapper = wrapperPreview( attributes, previewTier, palette );
 	const cardPreview = cardGridPreview( attributes, previewTier, palette );
+	// The card's hover border (render.php's `.sgs-card-grid__item:hover` rule): the card's own hover attribute, or the
+	// root's old `borderColourHover` a strip saved before the card had one. A scoped rule, because the resting border is
+	// a custom property the stylesheet reads and a hover needs a real declaration.
+	const cardHoverBorderGradient =
+		attributes.cardBorderColourHoverGradient ||
+		attributes.borderColourHoverGradient;
+	const cardHoverBorderColour =
+		attributes.cardBorderColourHover || attributes.borderColourHover;
+	const cardHoverBorderDecl = isCssGradient( cardHoverBorderGradient )
+		? `border-image:${ cardHoverBorderGradient } 1;`
+		: cardHoverBorderColour
+		? `border-color:${ resolveColourToken( cardHoverBorderColour, palette ) };`
+		: '';
+	const cardHoverBorderCss = cardHoverBorderDecl
+		? `#block-${ clientId } .sgs-card-grid__item:hover,#block-${ clientId } .sgs-card-grid__item:has(:focus-visible){${ cardHoverBorderDecl }}`
+		: '';
 	// In the products and collection modes the template-card canvas prints its own grid element, so the editor
 	// wrapper carries none of the grid's layout classes: its own grid rule would put that canvas in one column of three.
 	const blockProps = useBlockProps(
@@ -426,6 +444,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 				/>
 			) }
 
+			{ cardHoverBorderCss && <style>{ cardHoverBorderCss }</style> }
 			<CardGridCanvas
 				attributes={ attributes }
 				clientId={ clientId }

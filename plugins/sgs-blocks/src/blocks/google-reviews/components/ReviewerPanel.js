@@ -34,6 +34,12 @@ export const REVIEWER_ATTRS = [
 export default function ReviewerPanel( { attributes, setAttributes } ) {
 	const shared = { attributes, setAttributes };
 	const radius = attributes.avatarBorderRadius;
+	// The avatar sits on the review card's background, or on the panel behind it when the card has none.
+	const cardBackdrop =
+		attributes.cardBackground ||
+		( ! attributes.backgroundColourGradient &&
+			attributes.backgroundColour ) ||
+		'';
 
 	return (
 		<Section
@@ -59,6 +65,7 @@ export default function ReviewerPanel( { attributes, setAttributes } ) {
 			>
 				<SgsBorderControl
 					showWidth={ false }
+					contrastAgainst={ cardBackdrop }
 					showColour={ false }
 					radiusLabel={ __( 'Avatar corners', 'sgs-blocks' ) }
 					radiusValues={ {

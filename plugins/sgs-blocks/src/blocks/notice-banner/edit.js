@@ -298,6 +298,30 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		  }
 		: undefined;
 
+	// The circle's hover border colour: render.php prints it in a hover rule beside the width, so the canvas prints the
+	// same rule in an editor `<style>` (a hover state cannot be an inline style). Only the colour properties are kept.
+	const iconCircleHoverCss = isIconCircle
+		? Object.entries(
+				sgsBorderPreview(
+					{
+						widthValues: iconCircleBorderWidth,
+						styleValue: iconCircleBorderStyle,
+						colourValue: iconCircleBorderColourHover,
+					},
+					previewTier
+				)
+		  )
+				.filter( ( [ key, value ] ) => /Color$/.test( key ) && value )
+				.map(
+					( [ key, value ] ) =>
+						`${ key.replace(
+							/[A-Z]/g,
+							( c ) => '-' + c.toLowerCase()
+						) }:${ value }`
+				)
+				.join( ';' )
+		: '';
+
 	return (
 		<>
 			{ /* D618/D609 — grouped, SGS-owned colour panel, rendered FIRST so it
@@ -1068,6 +1092,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			     the editor renders it inline — fixed-position only on the frontend. */ }
 			<div { ...blockProps } role={ isAnnouncement ? 'banner' : 'note' }>
 				{ indentPreviewCss && <style>{ indentPreviewCss }</style> }
+				{ iconCircleHoverCss && (
+					<style>
+						{ `#block-${ clientId } .sgs-notice-banner__icon--circle:hover{${ iconCircleHoverCss };}` }
+					</style>
+				) }
 				{ showIcon && (
 					<span
 						className={

@@ -442,7 +442,6 @@ export default function Edit( { attributes, setAttributes, name } ) {
 		itemPadding,
 		textBadgeBackground,
 		textBadgeBorderColour,
-		textBadgeBorderColourHover,
 		textBadgeBorderWidth,
 		textBadgeRadius,
 		textBadgeSeparator,
@@ -459,7 +458,6 @@ export default function Edit( { attributes, setAttributes, name } ) {
 		iconCircleBorderWidth,
 		iconCircleBorderStyle,
 		iconCircleBorderColour,
-		iconCircleBorderColourHover,
 		iconCircleShadow,
 		iconCircleShadowColour,
 		badgeImageShadow,
@@ -1811,7 +1809,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								{
 									key: 'hover',
 									label: __( 'Hover', 'sgs-blocks' ),
-									value: iconCircleBorderColourHover,
+									value: attributes.iconCircleBorderColourHover,
 									onChange: ( val ) =>
 										setAttributes( {
 											iconCircleBorderColourHover:
@@ -1910,7 +1908,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								{
 									key: 'hover',
 									label: __( 'Hover', 'sgs-blocks' ),
-									value: textBadgeBorderColourHover,
+									value: attributes.textBadgeBorderColourHover,
 									onChange: ( val ) =>
 										setAttributes( {
 											textBadgeBorderColourHover:
@@ -1919,6 +1917,12 @@ export default function Edit( { attributes, setAttributes, name } ) {
 									linked: true,
 								},
 							] }
+							contrastAgainst={
+								textBadgeBackground ||
+								( backgroundColour && ! backgroundColourGradient
+									? backgroundColour
+									: '' )
+							}
 							radiusLabel={ __(
 								'Badge corner radius',
 								'sgs-blocks'
