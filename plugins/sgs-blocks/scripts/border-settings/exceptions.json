@@ -72,5 +72,16 @@
 			"reason": "Saved in local-mamas (a copy of the live shop): 14 pages and templates carry it. It stays as it is; splitting it would orphan that content.  Readers to move together when it is split into the group shape (width box, style, colour, Hover): the same generated table and table.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
 		}
 	],
-	"render_path": []
+	"render_path": [
+		{
+			"block": "option-picker",
+			"prefix": "pill",
+			"reason": "The option pill draws its border from custom properties on the picker root (--sgs-op-border, --sgs-op-border-hover, --sgs-op-border-width, --sgs-op-pill-radius), which style.css reads in the resting, hover, chosen and tile rules of every pill look. One sgs_border_element_decls() rule on the pill would outrank those hover, chosen and tile rules, so the pill border is painted by sgs_op_pill_width_values() and sgs_op_pill_radius_effective() (src/blocks/option-picker/pill-border-vars.php), which take the same width box, per-device values and corner objects the assembler does, and by the gradient ring in render.php."
+		},
+		{
+			"block": "option-picker",
+			"prefix": "pillSelected",
+			"reason": "The chosen pill's corners and colour are the custom properties --sgs-op-sel-pill-radius and --sgs-op-sel-border, read by style.css's :checked rules; a corner left unset takes the resting pill's. sgs_op_pill_radius_effective() (src/blocks/option-picker/pill-border-vars.php) resolves that fallback per device, which a rule on the pill cannot express."
+		}
+	]
 }
