@@ -27,6 +27,19 @@ Each is explained in its design. A recommendation is given with every one; "appr
 - **Design 22 (Lens flow):** should the pipeline ever write a lens price list onto a live client site? Recommend: no. It writes prices on clone and test sites only; a live shop's prices come from the client.
 - **Design 23 (Site data and catalogue):** two. (1) IN-003, the WhatsApp button: you remembered a shine sweep on hover, but the draft's own code darkens the green and lifts the button 3px, and the clone does the same (both measured going from rgb(37,211,102) to rgb(30,190,90)). The shine comes from an earlier hand-build ruling (D-37). Recommend: leave the clone as the draft has it and move D-37 to the Indus polish list (Design 0). (2) EC-190, the privacy line under the register form: the draft has none; your earlier ruling was one short line with a link. Recommend: the site build writes the client's own line when one has been decided, and lists it for you when it has not.
 
+## Bean's answers of 4 December (the eight designs that change a shared mechanism)
+
+All eight are approved. Still open at the top of this file: the calls on Designs 0, 3, 6, 12, 14, 16 and 23 and the 15 proposed settings.
+
+- **Design 1, shop looks:** approved.
+- **Design 2, inner parts:** approved, with a change: a part the clone cannot pair is logged and the run carries on; it never stops the run. Because a log nothing reads is how 2,633 such misses went unnoticed (Design 0, which would have counted them, is parked), each run's summary prints the count of unpaired parts per client and its rise or fall since the previous run, so a new miss is seen without stopping anything (added in the main session, 4 December; Bean can drop it).
+- **Design 4, setting list:** approved apart from Mama's top strip, where Bean asked what the badge styles mean and why the finished site's strip is right. Answered from the finished site (local-mamas, header post 178): its trust bar uses the existing `badgeStyle: "icon-bare"` (claims as small icons and words, no box) with `minHeight` 0; the clone chose `text-only`, which gives every claim its own box with a 36px floor. So the recommendation stands with no new setting: where the draft's claims have no box, the proposal picks `icon-bare`. Approved by Bean, 4 December.
+- **Design 5, block code:** Bean noted that most of these were found to need no new setting. That is right: the header phone (IN-121, EC-010) uses settings the header row already has, and the change is in the row's stylesheet, which lets every child shrink below its content. The hide rule itself carried over (draft and clone both hide the number below 1160px); the fault is between 1160 and 1279px, where the draft shows the whole number and the clone cuts it to an ellipsis. Approved by Bean, 4 December.
+- **Design 7, spacing:** approved (Bean confirmed his second "5 - Yes" meant 7).
+- **Design 8, leftover CSS:** Bean asked whether the per-device rule is failing. It is tried first (`lib/fill-width-ladder.mjs`, rung 2: a per-device setting on the same part, with a threshold within 5% of 768 or 1024 snapping to the tier); in 30 places it misses a setting that is on the same part and falls back to a Custom CSS width rule without a word, and that rule then beats the block's own layout (IN-057, IN-108: the hero's gutters). Revised recommendation, in line with Bean's Design 2 answer: for those 30, write no Custom CSS, log each miss and let the run carry on, so the per-device route is fixed instead of hidden. Approved by Bean, 4 December.
+- **Design 11, defaults left on:** approved.
+- **Design 22, lens flow:** approved. Prices and pictures are cloned as placeholders for the testing and design phases; nothing is ever cloned to a live site, so no live-site rule is needed beyond the existing protected-site guard.
+
 ## The designs at a glance
 
 | # | Design | Your items | Size | Second check (of the rewritten parts) |
@@ -222,7 +235,7 @@ On 3 December you asked for the browser read on the 19 items whose cause the fil
 - **The live Mama's shop has two of these faults today** (the badge 20px out, no dashed line above Total). Both fixes are in block or pipeline code, so the live shop gets them at its next deploy, after the usual page check.
 - **Three block fixes reach every site** and are checked on each site's pages before its next deploy: the form's column, the credit line's paint, and the slider coping with a zero transition.
 - **One small choice:** the draft draws "Start building" with a thin text arrow; both WordPress builds draw the icon arrow. I recommend keeping the icon, as the finished site does.
-- **One question:** MM-009. Did you mean that the icon takes you to a page with nothing to do on it? If so it is a link target fault and I will file it under Design 18.
+- **MM-009, answered 4 December:** it was an Eye Care item written in the Mama's register; on Eye Care's clone the account icon has no link at all, filed under Design 18 (see `reconciliation.md`).
 
 **Also seen, not in a register:** the Indus clone's credit reads "Website by Small Giants Studio" where the draft says "Website by Ibraheem Mustafa"; the Indus drawer shows a stray second close button; the Mama's slider prints six dots where the draft has four; the Eye Care mega panel lays its four cards out two by two where the draft has four in a row. These are added to section 6 of `reconciliation.md`.
 

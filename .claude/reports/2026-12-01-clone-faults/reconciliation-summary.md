@@ -52,6 +52,13 @@ All 431 of your items, plus 22 lens-flow differences, were measured on the clone
 - **The browser read you asked for on those 19:** 18 now have a proven cause and one does not reproduce (MM-009: the account icon clicks at every width; it lands on a signed-out page that needs a second click, where the draft opens sign-in directly). No item is left unproven. Design 5's header fix was measured in the live page and works. Two finds matter beyond the clones: the finished Mama's site has the same basket badge and missing dashed line faults (MM-137, MM-141), and three fixes sit in block code that every site uses (the form's column, the credit line's paint, the slider coping with a zero transition). The table is in `designs.md` under "The 19 unproven items, measured in a browser".
 - **Gift card price wording:** you approved "from £10" for the Baby Shower gift card.
 
+## Your answers of 4 December, applied
+
+- **MM-009 (account icon not clickable):** you moved it to the Eye Care register (main header strip, point 10). It reproduces there: Eye Care's clone draws the account icon as a picture with no link. The draft opens sign-in through a script call, so this is most likely Design 18 (script links the clone cannot look up), the same fault that empties the mega-menu links; Design 18's fix is checked against it.
+- **MM-017 (drawer menu badges):** left until the drawer's extra layer is fixed (the top strip with the close button cloned as content inside the drawer: EC-014, IN-009, MM-014, under cause 11), then read again; most of its differences are expected to go with that fix.
+- **MM-081 (gift step numbers):** your description (step 1's background wraps the number instead of making a circle; steps 2 and 3 are the right size with the number off centre) matches the diagnosis already recorded: step 1 became a different block than steps 2 and 3, and neither centres its number. It is in Design 3, which needs no sign-off.
+- **MM-140 is a different item from the step numbers:** it is Mama's checkout, where each section's number and heading ("1 Your details") should sit cut into the box's top border line, as a label on the line; the clone puts them inside the box. It needs a small Checkout look setting (Design 5), still to be approved with Design 5.
+
 ## What I need from you
 
 Read `designs.md` and reply with the design numbers you approve, and for any you send back, what to change. "Approve all" works. Your calls are listed at its top, each with a recommendation. Nothing is built before your answer.
