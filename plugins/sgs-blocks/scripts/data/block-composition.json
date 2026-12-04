@@ -1144,6 +1144,12 @@
       null
     ],
     [
+      "sgs/filter-switch",
+      null,
+      "content-block",
+      null
+    ],
+    [
       "sgs/product-search",
       null,
       "content-block",

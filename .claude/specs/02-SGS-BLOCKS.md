@@ -1203,6 +1203,16 @@ Attributes: `/wp-blocks schema sgs/filter-search`. `threshold` (default 16, mini
 
 **Render:** Dynamic `render.php`. `viewScriptModule` handles keystroke-narrowing of the ancestor's term chips; ARIA: `role="searchbox"`, live region "N of M options shown", "No matching options" message. Core WC URL-filtering is untouched — the block only hides/shows chips client-side.
 
+### sgs/filter-switch (FR-30-6B)
+
+A one-switch filter ("Polarised only") for a shop's filter panel: an on-off switch that narrows the products to one term of a product attribute or product tag. It is the block form of the theme's Customizer-driven switch (`theme/sgs-theme/inc/shop-filters-first-paint.php::shop_filters_boolean_markup`), so another shop can place an "only X" switch anywhere in its filter tree (Bean, 4 December 2026). Status: built (block, render and behaviour); the shop template places it from each site's saved values at the settings-move release (plan `2026-12-04-shop-settings-to-blocks.md`, Task 3).
+
+**Category:** `sgs-interactive`. No parent constraint; its place in the filter tree is its position in the panel (the Customizer's top or bottom setting has no attribute).
+
+Attributes: `/wp-blocks schema sgs/filter-switch`. `enabled` (default true; off prints nothing), `source` (`attribute` or `tag`), `attribute` (slug without `pa_`, for an attribute switch), `term` (the slug that means on), `label` (blank: the term's name and "only"). Nothing prints when the term, or an attribute switch's attribute, is blank or does not exist on the site.
+
+**Render:** Dynamic `render.php` (`resolve-switch.php::sgs_filter_switch_config` and `sgs_filter_switch_markup`): a root `div.sgs-filter-switch` carrying `data-sgs-filter-switch-param` (`filter_<attribute>` or `tags`) and `data-sgs-filter-switch-term`, around the theme's own switch markup (`.sgs-shop-filters__bool-filter*`, a native checkbox with `role="switch"` and `aria-checked`, checked when the request already carries the term), byte for byte. Its track, thumb and words are drawn by the theme's shop filter panel rules on those classes; the block carries no look settings yet. `viewScriptModule` (`view.js`) turns a change into the shop's filter request (sets or removes the parameter, keeps the others, navigates), through one delegated listener.
+
 ### sgs/collapsible-text
 
 Operator-editable body copy that optionally collapses behind a "Read more / Read less" toggle. Designed for shop archive SEO copy where the full text must be available to crawlers and assistive technology in every state.

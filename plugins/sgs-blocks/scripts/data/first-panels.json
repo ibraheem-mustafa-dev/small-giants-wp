@@ -370,6 +370,16 @@
 				"note": "SgsColourPanel: the mount passes initialOpen"
 			}
 		},
+		"filter-switch": {
+			"settings": {
+				"title": "Filter Switch Settings",
+				"kind": "body",
+				"opened": true,
+				"source": "block",
+				"note": "src/blocks/filter-switch/edit.js::Edit",
+				"count": 1
+			}
+		},
 		"filter-search": {
 			"settings": {
 				"title": "Filter Search Settings",
