@@ -179,3 +179,21 @@ export function borderRadiusProps( attributes, setAttributes, attrName ) {
 		onRadiusChange: borderRadiusWriter( attributes, setAttributes, attrName ),
 	};
 }
+
+/**
+ * Does a radius attribute hold any corner at any device? (A tier object whose boxes were cleared is not a value.)
+ *
+ * @param {*} stored The radius attribute as stored.
+ * @return {boolean} True when a length is set.
+ */
+export function borderRadiusIsSet( stored ) {
+	const isLength = ( v ) => undefined !== v && null !== v && '' !== v;
+	if ( ! stored || 'object' !== typeof stored ) {
+		return isLength( stored );
+	}
+	return Object.values( stored ).some( ( part ) =>
+		part && 'object' === typeof part
+			? Object.values( part ).some( isLength )
+			: isLength( part )
+	);
+}
