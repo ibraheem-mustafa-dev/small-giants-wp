@@ -77,22 +77,19 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_shell_css' ) ) {
 	function sgs_mega_panel_drawer_shell_css( array $attributes, string $root_sel, string $row_sel ): string {
 		$css    = '';
 		$decls  = array();
-		$radius = sgs_mega_panel_drawer_len( $attributes, 'drawerShellRadius' );
-		if ( '' !== $radius ) {
-			$decls[] = 'border-radius:' . $radius;
-		}
+		// The card's corner radius: the shared assembler, so a corner box or a per-device radius paints like every other SGS border.
+		$shell_border = sgs_border_element_decls( $attributes, 'drawerShell', $root_sel, array( 'radius' => 'drawerShellRadius' ) );
+		$decls        = $shell_border['base'];
 		$decls  = array_merge( $decls, sgs_box_object_longhand_list( $attributes['drawerShellPadding'] ?? null, 'padding' ) );
 		$shadow = sgs_shadow_decls( $attributes, array( 'base' => 'drawerShellShadow', 'colour' => 'drawerShellShadowColour' ), 'sgs/mega-panel' );
 		$decls  = array_merge( $decls, $shadow['normal'] );
 		if ( $decls ) {
 			$css .= $root_sel . '{' . implode( ';', $decls ) . ';}';
 		}
+		$css .= sgs_emit_tier_decls( $root_sel, array( 'tablet' => $shell_border['tablet'], 'mobile' => $shell_border['mobile'] ) );
 
-		$row_decls  = array();
-		$row_radius = sgs_mega_panel_drawer_len( $attributes, 'drawerLinkRadius' );
-		if ( '' !== $row_radius ) {
-			$row_decls[] = 'border-radius:' . $row_radius;
-		}
+		$link_border = sgs_border_element_decls( $attributes, 'drawerLink', $row_sel, array( 'radius' => 'drawerLinkRadius' ) );
+		$row_decls   = $link_border['base'];
 		$fill      = sgs_fill_decls(
 			$attributes,
 			array(
@@ -106,6 +103,7 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_shell_css' ) ) {
 		if ( $row_decls ) {
 			$css .= $row_sel . '{' . implode( ';', $row_decls ) . ';}';
 		}
+		$css .= sgs_emit_tier_decls( $row_sel, array( 'tablet' => $link_border['tablet'], 'mobile' => $link_border['mobile'] ) );
 		if ( $fill['hover'] ) {
 			$css .= sgs_hover_state_rules( $row_sel, implode( ';', $fill['hover'] ), ':focus-within' );
 		}
@@ -113,24 +111,112 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_shell_css' ) ) {
 	}
 }
 
-if ( ! function_exists( 'sgs_mega_panel_drawer_card_box_decls' ) ) {
+if ( ! function_exists( 'sgs_mega_panel_drawer_card_border' ) ) {
 	/**
-	 * The aside card's radius and padding outside compact mode.
+	 * The aside card's corner radius and (when `$with_colour`) its 1px border colour, assembled by the shared border
+	 * assembler: a corner box or a per-device radius paints like every other SGS border; a gradient colour is a masked ring.
 	 *
-	 * @param array $attributes Block attributes.
-	 * @return string Declarations (each ending `;`), or ''.
+	 * @param array  $attributes  Block attributes.
+	 * @param string $aside_sel   The in-drawer aside selector.
+	 * @param bool   $with_colour Whether the colour is painted (compact and stacked cards; the plain card has none).
+	 * @return array{radius: string[], colour: string[], hover: string[], rules: string[], tablet: string[], mobile: string[]}
 	 */
-	function sgs_mega_panel_drawer_card_box_decls( array $attributes ): string {
-		$out    = '';
-		$radius = sgs_mega_panel_drawer_len( $attributes, 'drawerCardRadius' );
-		$pad    = sgs_mega_panel_drawer_len( $attributes, 'drawerCardPadding' );
-		if ( '' !== $radius ) {
-			$out .= 'border-radius:' . $radius . ';';
-		}
-		if ( '' !== $pad ) {
-			$out .= 'padding:' . $pad . ';';
+	function sgs_mega_panel_drawer_card_border( array $attributes, string $aside_sel, bool $with_colour = true ): array {
+		$border = sgs_border_element_decls(
+			$attributes,
+			'drawerCard',
+			$aside_sel,
+			array(
+				'colour' => array(
+					'base'           => 'drawerCardBorderColour',
+					'hover'          => 'drawerCardBorderColourHover',
+					'gradient'       => 'drawerCardBorderColourGradient',
+					'hover_gradient' => 'drawerCardBorderColourHoverGradient',
+				),
+				'radius' => 'drawerCardRadius',
+			)
+		);
+		$out    = array(
+			'radius' => array(),
+			'colour' => array(),
+			'hover'  => $with_colour ? $border['hover'] : array(),
+			'rules'  => $with_colour ? $border['rules'] : array(),
+			'tablet' => $with_colour ? $border['tablet'] : array_filter( $border['tablet'], static fn( string $d ): bool => false !== strpos( $d, 'radius' ) ),
+			'mobile' => $with_colour ? $border['mobile'] : array_filter( $border['mobile'], static fn( string $d ): bool => false !== strpos( $d, 'radius' ) ),
+		);
+		foreach ( $border['base'] as $decl ) {
+			if ( false !== strpos( $decl, 'radius' ) ) {
+				$out['radius'][] = $decl;
+			} elseif ( $with_colour ) {
+				$out['colour'][] = $decl;
+			}
 		}
 		return $out;
+	}
+}
+
+if ( ! function_exists( 'sgs_mega_panel_drawer_card_border_tail_css' ) ) {
+	/**
+	 * What follows the card's own rule: the gradient ring or flat colour rules, then the tablet and mobile radius.
+	 *
+	 * @param array  $border    sgs_mega_panel_drawer_card_border().
+	 * @param string $aside_sel The in-drawer aside selector.
+	 * @return string CSS.
+	 */
+	function sgs_mega_panel_drawer_card_border_tail_css( array $border, string $aside_sel ): string {
+		$css = '';
+		if ( $border['colour'] ) {
+			$css .= $aside_sel . '{' . implode( ';', $border['colour'] ) . ';}';
+		}
+		$css .= implode( '', $border['rules'] );
+		if ( $border['hover'] ) {
+			$css .= sgs_hover_state_rules( $aside_sel, implode( ';', $border['hover'] ), ':focus-within' );
+		}
+		return $css . sgs_emit_tier_decls( $aside_sel, array( 'tablet' => $border['tablet'], 'mobile' => $border['mobile'] ) );
+	}
+}
+
+if ( ! function_exists( 'sgs_mega_panel_drawer_compact_card_css' ) ) {
+	/**
+	 * The compact aside card: a thumbnail column beside the text, a 1px border when a colour is set.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $aside_sel  The in-drawer aside selector.
+	 * @param string $card_decls The card's ground and spacing declarations.
+	 * @return string CSS.
+	 */
+	function sgs_mega_panel_drawer_compact_card_css( array $attributes, string $aside_sel, string $card_decls ): string {
+		$thumb  = sgs_mega_panel_drawer_len( $attributes, 'drawerCardThumbSize' );
+		$thumb  = '' !== $thumb ? $thumb : '64px';
+		$gap    = sgs_mega_panel_drawer_len( $attributes, 'drawerCardGap' );
+		$pad    = sgs_mega_panel_drawer_len( $attributes, 'drawerCardPadding' );
+		$border = sgs_mega_panel_drawer_card_border( $attributes, $aside_sel );
+		$has    = (bool) $border['colour'] || (bool) $border['rules'];
+
+		return $aside_sel . '{display:grid;grid-template-columns:' . $thumb . ' minmax(0,1fr);column-gap:' . ( '' !== $gap ? $gap : '14px' ) . ';align-items:center;align-content:center;flex:none;width:100%;'
+			. 'border-style:solid;border-width:' . ( $has ? '1px' : '0' ) . ';'
+			. ( $border['radius'] ? implode( ';', $border['radius'] ) : 'border-radius:0' ) . ';'
+			. 'padding:' . ( '' !== $pad ? $pad : '0' ) . ';'
+			. $card_decls . '}'
+			. sgs_mega_panel_drawer_card_border_tail_css( $border, $aside_sel );
+	}
+}
+
+if ( ! function_exists( 'sgs_mega_panel_drawer_plain_card_css' ) ) {
+	/**
+	 * The aside card outside compact and stacked mode: its ground, radius and padding (no border colour).
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $aside_sel  The in-drawer aside selector.
+	 * @param string $card_decls The card's ground and spacing declarations.
+	 * @return string CSS, or ''.
+	 */
+	function sgs_mega_panel_drawer_plain_card_css( array $attributes, string $aside_sel, string $card_decls ): string {
+		$border = sgs_mega_panel_drawer_card_border( $attributes, $aside_sel, false );
+		$pad    = sgs_mega_panel_drawer_len( $attributes, 'drawerCardPadding' );
+		$decls  = $card_decls . ( $border['radius'] ? implode( ';', $border['radius'] ) . ';' : '' ) . ( '' !== $pad ? 'padding:' . $pad . ';' : '' );
+		$css    = '' !== $decls ? $aside_sel . '{' . $decls . '}' : '';
+		return $css . sgs_emit_tier_decls( $aside_sel, array( 'tablet' => $border['tablet'], 'mobile' => $border['mobile'] ) );
 	}
 }
 
@@ -207,17 +293,20 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_tag_css' ) ) {
 	function sgs_mega_panel_drawer_card_tag_css( array $attributes, string $aside_sel ): string {
 		$tag_size = sgs_mega_panel_drawer_len( $attributes, 'drawerCardTagSize' );
 		$tag_pad  = sgs_box_object_longhand_list( $attributes['drawerCardTagPadding'] ?? null, 'padding' );
-		$tag_rad  = sgs_mega_panel_drawer_len( $attributes, 'drawerCardTagRadius' );
 		$tag_type = sgs_mega_panel_drawer_tag_type_decls( $attributes );
-		if ( '' === $tag_size && ! $tag_pad && '' === $tag_rad && '' === $tag_type ) {
+		$slot     = sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, '.wp-block-sgs-label' ) . ',' . sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, ' .wp-block-sgs-label' );
+		// The tag's corner radius: the shared assembler (a corner box or a per-device radius paints like every other SGS border).
+		$tag_border = sgs_border_element_decls( $attributes, 'drawerCardTag', $slot, array( 'radius' => 'drawerCardTagRadius' ) );
+		$tag_rad    = implode( ';', $tag_border['base'] );
+		$tiers_css  = sgs_emit_tier_decls( $slot, array( 'tablet' => $tag_border['tablet'], 'mobile' => $tag_border['mobile'] ) );
+		if ( '' === $tag_size && ! $tag_pad && '' === $tag_rad && '' === $tag_type && '' === $tiers_css ) {
 			return '';
 		}
-		$slot = sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, '.wp-block-sgs-label' ) . ',' . sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, ' .wp-block-sgs-label' );
 		return $slot . '{'
 			. $tag_type
 			. ( '' !== $tag_size ? 'font-size:' . $tag_size . ';line-height:1.5;' : '' )
-			. ( '' !== $tag_rad ? 'border-radius:' . $tag_rad . ';' : '' )
-			. ( $tag_pad ? implode( ';', $tag_pad ) . ';' : '' ) . '}';
+			. ( '' !== $tag_rad ? $tag_rad . ';' : '' )
+			. ( $tag_pad ? implode( ';', $tag_pad ) . ';' : '' ) . '}' . $tiers_css;
 	}
 }
 
@@ -231,24 +320,16 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_stacked_css' ) ) {
 	 * @return string CSS.
 	 */
 	function sgs_mega_panel_drawer_stacked_css( array $attributes, string $aside_sel, string $card_decls ): string {
-		$radius = sgs_mega_panel_drawer_len( $attributes, 'drawerCardRadius' );
 		$pad    = sgs_mega_panel_drawer_len( $attributes, 'drawerCardPadding' );
 		$pad    = '' !== $pad ? $pad : '14px';
 		$gap    = sgs_mega_panel_drawer_len( $attributes, 'drawerCardGap' );
 		$gap    = '' !== $gap ? $gap : '12px';
+		$border = sgs_mega_panel_drawer_card_border( $attributes, $aside_sel );
 
 		$css  = $aside_sel . '{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:' . $gap . ';align-items:center;position:relative;overflow:hidden;flex:none;width:100%;padding:0;'
-			. ( '' !== $radius ? 'border-radius:' . $radius . ';' : '' )
+			. ( $border['radius'] ? implode( ';', $border['radius'] ) . ';' : '' )
 			. $card_decls . '}';
-		$css .= sgs_border_states_css(
-			$aside_sel,
-			$attributes,
-			array(
-				'base'     => 'drawerCardBorderColour',
-				'gradient' => 'drawerCardBorderColourGradient',
-				'width'    => '1px',
-			)
-		);
+		$css .= sgs_mega_panel_drawer_card_border_tail_css( $border, $aside_sel );
 		// The aside's slots are its five children (media, tag, title, description,
 		// link), or, when the clone wraps them, an image wrapper followed by one
 		// wrapper holding the tag, title, description and link. The wrapper
@@ -422,14 +503,28 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_tile_css' ) ) {
 	 * @return string CSS, or ''.
 	 */
 	function sgs_mega_panel_drawer_tile_css( array $attributes, string $drawer_sel ): string {
-		return sgs_border_states_css(
-			$drawer_sel . ' .sgs-gallery__item',
+		$tile_sel = $drawer_sel . ' .sgs-gallery__item';
+		$border   = sgs_border_element_decls(
 			$attributes,
+			'drawerTile',
+			$tile_sel,
 			array(
-				'base'  => 'drawerTileBorderColour',
-				'hover' => 'drawerTileBorderColourHover',
+				'colour' => array(
+					'base'  => 'drawerTileBorderColour',
+					'hover' => 'drawerTileBorderColourHover',
+				),
+				'radius' => false,
 			)
 		);
+		$css      = '';
+		if ( $border['base'] ) {
+			$css .= $tile_sel . '{' . implode( ';', $border['base'] ) . ';}';
+		}
+		$css .= implode( '', $border['rules'] );
+		if ( $border['hover'] && $border['hover'] !== $border['base'] ) {
+			$css .= sgs_hover_state_rules( $tile_sel, implode( ';', $border['hover'] ) . ';', ':focus-within' );
+		}
+		return $css . sgs_emit_tier_decls( $tile_sel, array( 'tablet' => $border['tablet'], 'mobile' => $border['mobile'] ) );
 	}
 }
 

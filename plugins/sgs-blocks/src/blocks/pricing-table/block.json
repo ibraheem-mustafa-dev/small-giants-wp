@@ -81,6 +81,14 @@
 						"css:max-width": "maxWidth",
 						"css:border-color-gradient": "borderColourGradient"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color-gradient": "borderColourHoverGradient",
+								"css:border-color": "borderColourHover"
+							}
+						}
+					},
 					"_note": "Mirrors sgs/container's wrapper/grid split. Typography (fontSize/lineHeight) migrated OFF this element's WP-native support onto the `title` element's own titleFontSize*/titleLineHeight* attrs (D971/D972 full-replacement track) — the native support always rendered onto `.sgs-pricing-table__name` via `selectors.typography`, not the wrapper, so this was a mis-scoped mapping being corrected, not a capability removed. The remaining text-cluster members (letterSpacing/textTransform/textAlign/fontFamily) are honest gaps. The 12 ARRANGEMENT members also apply here (layer OUTER) and are resolved by the sibling `inner` element."
 				},
 				"inner": {

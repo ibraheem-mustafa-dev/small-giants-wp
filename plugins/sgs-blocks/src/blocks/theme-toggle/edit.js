@@ -1,3 +1,4 @@
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __ } from '@wordpress/i18n';
 import {
 	useBlockProps,
@@ -12,7 +13,6 @@ import {
 	textRow,
 	TypographyControls,
 	ResponsiveOverride,
-	ResponsiveBorderRadiusControl,
 	SgsBorderControl,
 	IconPicker,
 	SgsLengthControl,
@@ -20,6 +20,7 @@ import {
 	ResponsiveBoxControls,
 } from '../../components';
 import { usePreviewTier } from '../../utils';
+import { patchTier } from '../../utils/patch-tier';
 import { themeTogglePreview } from './preview-style';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
@@ -49,6 +50,8 @@ export default function Edit( { attributes, setAttributes } ) {
 		darkIcon,
 		borderColour,
 		borderColourGradient,
+		borderColourHover,
+		borderColourHoverGradient,
 		borderWidth,
 		borderStyle,
 		borderRadius,
@@ -261,6 +264,31 @@ export default function Edit( { attributes, setAttributes } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						colourStates={ [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: borderColour,
+								onChange: ( val ) =>
+									setAttributes( { borderColour: val ?? '' } ),
+								gradientValue: borderColourGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( { borderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: borderColourHover,
+								onChange: ( val ) =>
+									setAttributes( { borderColourHover: val ?? '' } ),
+								gradientValue: borderColourHoverGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( { borderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ borderWidth }
 						onWidthChange={ ( val ) =>
 							setAttributes( { borderWidth: val } )
@@ -269,33 +297,23 @@ export default function Edit( { attributes, setAttributes } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { borderStyle: val } )
 						}
-						colourValue={ borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourGradientValue={ borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
-						colourLinked
 						contrastAgainst={ themeToggleContrastAgainst }
-					/>
-					<ResponsiveBorderRadiusControl
-						label={ __( 'Border radius', 'sgs-blocks' ) }
-						values={ {
+						radiusLabel={ __( 'Border radius', 'sgs-blocks' ) }
+						radiusValues={ {
 							base: borderRadius?.desktop ?? {},
 							tablet: borderRadius?.tablet ?? {},
 							mobile: borderRadius?.mobile ?? {},
 						} }
-						onChange={ ( tier, next ) => {
+						onRadiusChange={ ( tier, next ) => {
 							const key = 'base' === tier ? 'desktop' : tier;
-							setAttributes( {
-								borderRadius: {
-									...borderRadius,
-									[ key ]: next,
-								},
-							} );
+							patchTier(
+								attributes,
+								setAttributes,
+								'borderRadius',
+								key,
+								next
+							);
 						} }
 					/>
 				</PanelBody>

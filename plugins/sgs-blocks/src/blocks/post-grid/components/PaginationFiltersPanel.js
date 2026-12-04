@@ -16,8 +16,11 @@ import { store as coreStore } from '@wordpress/core-data';
 import {
 	DesignTokenPicker,
 	ResponsiveBoxControl,
+	SgsBorderControl,
 	SgsLengthControl,
 } from '../../../components';
+import { ALL_BORDER_STYLES } from '../../../components/BorderStyleControl';
+import { widthBoxOf } from '../../../utils/border-legacy-shapes';
 import { patchTier } from '../../../utils';
 import { spacingDefaultsFor } from '../../../utils/spacing-defaults';
 import { PAGINATION_OPTIONS, FILTER_TAXONOMY_OPTIONS } from './constants';
@@ -183,6 +186,7 @@ export default function PaginationFiltersPanel( {
 								filterTextColour: '',
 								filterActiveTextColour: '',
 								filterBorderColour: '',
+								filterBorderColourHover: '',
 								filterActiveBorderColour: '',
 								filterBorderWidth: '2px',
 								filterActiveBorderWidth: '3px',
@@ -237,80 +241,103 @@ export default function PaginationFiltersPanel( {
 							) }
 						</ToolsPanelItem>
 						<ToolsPanelItem
-							label={ __( 'Filter border colour', 'sgs-blocks' ) }
+							label={ __( 'Filter border', 'sgs-blocks' ) }
 							isShownByDefault
 							hasValue={ () =>
-								!! (
-									attributes.filterBorderColour ||
-									attributes.filterActiveBorderColour
-								)
+								'2px' !== attributes.filterBorderWidth ||
+								!! attributes.filterBorderColour ||
+								!! attributes.filterBorderColourHover
 							}
 							onDeselect={ () =>
 								setAttributes( {
+									filterBorderWidth: '2px',
 									filterBorderColour: '',
-									filterActiveBorderColour: '',
+									filterBorderColourHover: '',
 								} )
 							}
 						>
-							{ chipColour(
-								__( 'Filter border colour', 'sgs-blocks' ),
-								'filterBorderColour',
-								'filterActiveBorderColour'
-							) }
-						</ToolsPanelItem>
-						<ToolsPanelItem
-							label={ __( 'Filter border width', 'sgs-blocks' ) }
-							hasValue={ () =>
-								'2px' !== attributes.filterBorderWidth
-							}
-							onDeselect={ () =>
-								setAttributes( { filterBorderWidth: '2px' } )
-							}
-						>
-							<SgsLengthControl
-								label={ __(
-									'Filter border width',
+							<SgsBorderControl
+								label={ __( 'Filter border width', 'sgs-blocks' ) }
+								widthValues={ widthBoxOf(
+									attributes.filterBorderWidth
+								) }
+								onWidthChange={ ( next ) =>
+									setAttributes( { filterBorderWidth: next } )
+								}
+								styleOptions={ ALL_BORDER_STYLES }
+								colourLabel={ __(
+									'Filter border colour',
 									'sgs-blocks'
 								) }
-								value={ attributes.filterBorderWidth || '' }
-								onChange={ ( v ) =>
-									setAttributes( {
-										filterBorderWidth: v ?? '',
-									} )
-								}
-								help={ __( 'Default 2px.', 'sgs-blocks' ) }
-								presets={ false }
+								colourStates={ [
+									{
+										key: 'normal',
+										label: __( 'Normal', 'sgs-blocks' ),
+										value: attributes.filterBorderColour,
+										onChange: ( val ) =>
+											setAttributes( {
+												filterBorderColour: val ?? '',
+											} ),
+										linked: true,
+									},
+									{
+										key: 'hover',
+										label: __( 'Hover', 'sgs-blocks' ),
+										value: attributes.filterBorderColourHover,
+										onChange: ( val ) =>
+											setAttributes( {
+												filterBorderColourHover:
+													val ?? '',
+											} ),
+										linked: true,
+									},
+								] }
 							/>
 						</ToolsPanelItem>
 						<ToolsPanelItem
-							label={ __(
-								'Active filter border width',
-								'sgs-blocks'
-							) }
+							label={ __( 'Active filter border', 'sgs-blocks' ) }
 							hasValue={ () =>
-								'3px' !== attributes.filterActiveBorderWidth
+								'3px' !== attributes.filterActiveBorderWidth ||
+								!! attributes.filterActiveBorderColour
 							}
 							onDeselect={ () =>
 								setAttributes( {
 									filterActiveBorderWidth: '3px',
+									filterActiveBorderColour: '',
 								} )
 							}
 						>
-							<SgsLengthControl
+							<SgsBorderControl
 								label={ __(
 									'Active filter border width',
 									'sgs-blocks'
 								) }
-								value={
-									attributes.filterActiveBorderWidth || ''
-								}
-								onChange={ ( v ) =>
+								widthValues={ widthBoxOf(
+									attributes.filterActiveBorderWidth
+								) }
+								onWidthChange={ ( next ) =>
 									setAttributes( {
-										filterActiveBorderWidth: v ?? '',
+										filterActiveBorderWidth: next,
 									} )
 								}
-								help={ __( 'Default 3px.', 'sgs-blocks' ) }
-								presets={ false }
+								styleOptions={ ALL_BORDER_STYLES }
+								colourLabel={ __(
+									'Active filter border colour',
+									'sgs-blocks'
+								) }
+								colourStates={ [
+									{
+										key: 'normal',
+										label: __( 'Normal', 'sgs-blocks' ),
+										value: attributes.filterActiveBorderColour,
+										onChange: ( val ) =>
+											setAttributes( {
+												filterActiveBorderColour:
+													val ?? '',
+											} ),
+										linked: true,
+									},
+								] }
 							/>
 						</ToolsPanelItem>
 						<ToolsPanelItem

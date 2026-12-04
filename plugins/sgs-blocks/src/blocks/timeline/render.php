@@ -301,8 +301,10 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour'     => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'gradient'       => 'borderColourGradient',
+			'hover'          => 'borderColourHover',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 		'ring_width' => '2px',
 	)
@@ -405,6 +407,9 @@ if ( $root_decls ) {
 	$scoped_css[] = "{$root_sel}{" . implode( ';', $root_decls ) . ';}';
 }
 $scoped_css = array_merge( $scoped_css, $border['rules'] );
+if ( $border['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
+}
 
 // --- Base spacing (padding/margin), border-radius, WP colour + shadow
 // supports — skip-serialised, emitted scoped via the stable core style
@@ -794,8 +799,10 @@ if ( 'horizontal' === $orientation ) {
 		$entry_sel,
 		array(
 			'colour'     => array(
-				'base'     => 'cardBorderColour',
-				'gradient' => 'cardBorderColourGradient',
+				'base'           => 'cardBorderColour',
+				'gradient'       => 'cardBorderColourGradient',
+				'hover'          => 'cardBorderColourHover',
+				'hover_gradient' => 'cardBorderColourHoverGradient',
 			),
 			'ring_width' => '1px',
 		)
@@ -818,6 +825,9 @@ if ( 'horizontal' === $orientation ) {
 		$scoped_css[] = "{$entry_sel}{" . implode( ';', $card_decls ) . ';}';
 	}
 	$scoped_css = array_merge( $scoped_css, $card_border['rules'] );
+	if ( $card_border['hover'] ) {
+		$scoped_css[] = sgs_hover_state_rules( $entry_sel, implode( ';', $card_border['hover'] ), ':focus-within' );
+	}
 	if ( $card_border['tablet'] ) {
 		$scoped_css[] = sgs_emit_tier_decls( $entry_sel, array( 'tablet' => $card_border['tablet'] ) );
 	}

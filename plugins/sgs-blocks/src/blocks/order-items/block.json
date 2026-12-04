@@ -92,6 +92,13 @@
 						"css:border-color": "rowBorderColour",
 						"css:padding": "rowPadding",
 						"css:align-items": "rowAlign"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "rowBorderColourHover"
+							}
+						}
 					}
 				},
 				"itemName": {
@@ -149,6 +156,13 @@
 						"css:border-style": "totalsBorderStyle",
 						"css:border-color": "totalsBorderColour",
 						"css:padding": "totalsPadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "totalsBorderColourHover"
+							}
+						}
 					}
 				},
 				"total": {

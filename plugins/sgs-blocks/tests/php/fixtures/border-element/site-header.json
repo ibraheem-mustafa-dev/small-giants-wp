@@ -163,6 +163,12 @@
             "flex-direction:column",
             "justify-content:center"
         ],
+        " || .sgs-sh-UID.sgs-site-header.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-sh-UID.sgs-site-header:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-sh-UID.sgs-site-header:focus-visible,.sgs-sh-UID.sgs-site-header:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         " || .sgs-sh-UID.sgs-site-header>*": [
             "flex:0 1 auto"
         ],
@@ -186,6 +192,12 @@
             "justify-content:center",
             "position:relative"
         ],
+        " || .sgs-sh-UID.sgs-site-header.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-sh-UID.sgs-site-header:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-sh-UID.sgs-site-header.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-sh-UID.sgs-site-header:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-sh-UID.sgs-site-header::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -198,6 +210,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-sh-UID.sgs-site-header:focus-visible,.sgs-sh-UID.sgs-site-header:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-sh-UID.sgs-site-header:focus-visible::before,.sgs-sh-UID.sgs-site-header:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || .sgs-sh-UID.sgs-site-header>*": [
             "flex:0 1 auto"

@@ -227,6 +227,12 @@
         " || .sgs-before-after-UID.wp-block-sgs-before-after .wp-block-sgs-before-after__stage": [
             "height:400px"
         ],
+        " || .sgs-before-after-UID.wp-block-sgs-before-after.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-before-after-UID.wp-block-sgs-before-after:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-before-after-UID.wp-block-sgs-before-after:focus-visible,.sgs-before-after-UID.wp-block-sgs-before-after:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         "@media(prefers-reduced-motion:reduce) || .sgs-before-after-UID.wp-block-sgs-before-after .wp-block-sgs-before-after__handle": [
             "transition:none !important"
         ]
@@ -257,6 +263,12 @@
         " || .sgs-before-after-UID.wp-block-sgs-before-after .wp-block-sgs-before-after__stage": [
             "height:400px"
         ],
+        " || .sgs-before-after-UID.wp-block-sgs-before-after.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-before-after-UID.wp-block-sgs-before-after:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-before-after-UID.wp-block-sgs-before-after.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-before-after-UID.wp-block-sgs-before-after:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-before-after-UID.wp-block-sgs-before-after::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -269,6 +281,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-before-after-UID.wp-block-sgs-before-after:focus-visible,.sgs-before-after-UID.wp-block-sgs-before-after:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-before-after-UID.wp-block-sgs-before-after:focus-visible::before,.sgs-before-after-UID.wp-block-sgs-before-after:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         "@media(prefers-reduced-motion:reduce) || .sgs-before-after-UID.wp-block-sgs-before-after .wp-block-sgs-before-after__handle": [
             "transition:none !important"

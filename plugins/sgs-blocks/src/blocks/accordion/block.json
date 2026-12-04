@@ -98,6 +98,8 @@
           "states": {
             "hover": {
               "attrMap": {
+                "css:border-color-gradient": "borderColourHoverGradient",
+                "css:border-color": "borderColourHover",
                 "css:-webkit-text-stroke-color": "textStrokeColourHover"
               }
             }
@@ -1303,6 +1305,7 @@
     "sgs/accordionIconCircleSize": "iconCircleSize",
     "sgs/accordionIconCircleBorderWidth": "iconCircleBorderWidth",
     "sgs/accordionIconCircleBorderColour": "iconCircleBorderColour",
+    "sgs/accordionIconCircleBorderColourHover": "iconCircleBorderColourHover",
     "sgs/accordionIconCircleBackground": "iconCircleBackground",
     "sgs/accordionIconCircleBorderColourOpen": "iconCircleBorderColourOpen",
     "sgs/accordionIconCircleBackgroundOpen": "iconCircleBackgroundOpen",

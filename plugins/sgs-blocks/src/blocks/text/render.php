@@ -333,9 +333,10 @@ $border = sgs_border_element_decls(
 	$scope,
 	array(
 		'colour'         => array(
-			'base'     => 'borderColour',
-			'hover'    => 'borderColourHover',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 		'colour_default' => 'currentColor',
 		'ring_width'     => '2px',

@@ -14,13 +14,16 @@ import {
 	InspectorControls,
 	useSettings,
 } from '@wordpress/block-editor';
+import { PanelBody } from '@wordpress/components';
 import {
 	ResponsiveBoxControls,
+	SgsBorderControl,
 	SgsColourPanel,
 	resolveColourToken,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
-	borderPaintPreview,
+	sgsBorderPreview,
 	textPaintPreview,
 	tierBoxLonghands,
 	usePreviewTier,
@@ -52,11 +55,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// custom-property indirection to mirror, so the same resolved values are
 	// applied straight to the preview <input>'s inline style below.
 	const [ colourPalette ] = useSettings( 'color.palette' );
+	const previewTier = usePreviewTier();
+	// The stylesheet already draws the input's 1px line (`defaultBorder`), so only the colour (or gradient) the Input
+	// border panel sets is applied, exactly as render.php paints it.
 	const inputPreviewStyle = {
-		...borderPaintPreview(
-			inputBorderColour,
-			inputBorderColourGradient,
-			colourPalette
+		...sgsBorderPreview(
+			{
+				colourValue: inputBorderColour,
+				colourGradientValue: inputBorderColourGradient,
+			},
+			previewTier,
+			colourPalette,
+			{ defaultBorder: true }
 		),
 		...textPaintPreview( textColour, '', colourPalette ),
 	};
@@ -87,7 +97,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		? `.${ filterSearchPreviewScope } .sgs-filter-search__input:hover,.${ filterSearchPreviewScope } .sgs-filter-search__input:has(:focus-visible){${ inputBorderHoverDecl }}`
 		: '';
 
-	const previewTier = usePreviewTier();
 	const marginLonghands = tierBoxLonghands( margin, previewTier, 'margin' );
 	const blockProps = useBlockProps( {
 		className: `sgs-filter-search sgs-filter-search--editor-preview ${ filterSearchPreviewScope }`,
@@ -101,43 +110,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			<SgsColourPanel
 				initialOpen
 				rows={ [
-					{
-						key: 'inputBorder',
-						label: __( 'Input border colour', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: inputBorderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										inputBorderColour: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: inputBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										inputBorderColourGradient: val ?? '',
-									} ),
-							},
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: inputBorderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										inputBorderColourHover: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: inputBorderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										inputBorderColourHoverGradient:
-											val ?? '',
-									} ),
-							},
-						],
-					},
 					{
 						key: 'text',
 						label: __( 'Text colour', 'sgs-blocks' ),
@@ -168,6 +140,46 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 				/>
+
+				<PanelBody
+					title={ __( 'Input border', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					{ /* The stylesheet draws the input's 1px line, so width and style are not stored; colour (resting, hover, gradient) is. */ }
+					<SgsBorderControl
+						widthValues={ {} }
+						onWidthChange={ () => {} }
+						disabledRows={ {
+							width: __( 'The input line is 1px.', 'sgs-blocks' ),
+						} }
+						styleOptions={ ALL_BORDER_STYLES }
+						colourLabel={ __( 'Input border colour', 'sgs-blocks' ) }
+						colourStates={ [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: inputBorderColour,
+								onChange: ( val ) =>
+									setAttributes( { inputBorderColour: val ?? '' } ),
+								gradientValue: inputBorderColourGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( { inputBorderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: inputBorderColourHover,
+								onChange: ( val ) =>
+									setAttributes( { inputBorderColourHover: val ?? '' } ),
+								gradientValue: inputBorderColourHoverGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( { inputBorderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
+					/>
+				</PanelBody>
 
 				<ResponsiveBoxControls
 					attributes={ attributes }

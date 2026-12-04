@@ -23,8 +23,8 @@
  * {desktop,tablet,mobile} (folded 2026-09-11 from the wrong 3-sibling shape
  * margin/marginTablet/marginMobile), scoped via wp_style_engine_get_styles();
  * NOT pill-gated.
- * `borderRadius` stays a single scalar number (one uniform value, not a
- * 4-corner family — Spec 32 §6.1(c)) but is rendered scoped, never inline.
+ * `borderRadius` is the shared border panel's radius: a length (every corner) or a tier object of corner boxes,
+ * painted by the shared border assembler with the border, scoped, never inline.
  *
  * @since 2026-05-16  P-PHASE8-2 render.php audit
  * @since 2026-07-10  No-inline migration (padding object + scoped output).
@@ -65,7 +65,6 @@ $background_colour    = $attributes['backgroundColour'] ?? '';
 // textDecoration/fontFamily/textAlign are all emitted via the shared
 // sgs_typography_css_rule() helper below (step 4, D971/D972 full-replacement
 // track) — no local variables needed for them any more.
-$border_radius = $attributes['borderRadius'] ?? '';
 
 // End shapes: each end of the label may be cut into a shape from the shape-divider
 // library (includes/helpers-end-shape.php). A shape outside the allowed list is Straight.
@@ -230,23 +229,63 @@ if ( ! empty( $base_margin_obj ) ) {
 	}
 }
 
+// --- Border and end shapes. ---
+// No end shape: an ordinary border on the root through the shared border assembler.
+// With an end shape the root keeps its border widths for layout with a transparent
+// colour, and the `::after` layer, inset outwards by each side's width so it covers the
+// root's border box, carries the fill and the real border together; the cut mask on that
+// layer removes both along the cut. The label itself is never masked, so its text, dot
+// and focus ring stay.
+$border_parts = sgs_border_element_decls(
+	$attributes,
+	'',
+	$root_sel,
+	array(
+		'colour'          => array(
+			'base'           => 'borderColour',
+			'gradient'       => 'borderColourGradient',
+			'hover'          => 'borderColourHover',
+			'hover_gradient' => 'borderColourHoverGradient',
+		),
+		'colour_as_paint' => $has_end_shape,
+		'facts'           => true,
+	)
+);
+
+// The radius rounds the label itself, shaped or not, so it prints on the root apart from the border's width, style and
+// colour (an end shape moves those onto its layer, which takes the root's radius by inheritance). A zero base radius
+// prints nothing, as before.
+$border_radius_decls = array(
+	'base'   => array(),
+	'tablet' => array(),
+	'mobile' => array(),
+);
+foreach ( array_keys( $border_radius_decls ) as $radius_tier ) {
+	foreach ( $border_parts[ $radius_tier ] as $border_decl ) {
+		if ( 1 === preg_match( '/^border(-[a-z]+)*-radius:/', (string) $border_decl ) ) {
+			$border_radius_decls[ $radius_tier ][] = $border_decl;
+		}
+	}
+	$border_parts[ $radius_tier ] = array_values( array_diff( $border_parts[ $radius_tier ], $border_radius_decls[ $radius_tier ] ) );
+}
+// A meaningful radius is a non-zero corner: a stored 0 is "no rounding" and prints nothing (regression guard: a bare
+// eyebrow stays box-free). floatval, not intval: floatval('0.5rem') is 0.5, so a sub-1 rem/em radius still counts.
+$has_radius = false;
+foreach ( $border_radius_decls['base'] as $radius_decl ) {
+	$has_radius = $has_radius || 0.0 !== floatval( substr( (string) $radius_decl, (int) strpos( (string) $radius_decl, ':' ) + 1 ) );
+}
+if ( ! $has_radius ) {
+	$border_radius_decls['base'] = array();
+}
+if ( array() !== $border_radius_decls['base'] ) {
+	$scoped_css[] = $root_sel . '{' . implode( ';', $border_radius_decls['base'] ) . ';}';
+}
+
 // --- BOX (padding base + tiers, radius, background) + DISPLAY model — emitted
 // through the shared sgs_label_box_css_rule() helper: the SAME renderer the
 // product-card trial tag uses, so label + product-card produce byte-identical
 // box CSS (Bean's composite wrapper requirement, FP-9). Padding + background +
 // radius paint on VALUE-PRESENCE (ungated 2026-07-12). ---
-// A meaningful (non-zero, present) border-radius. A stored 0 is treated as
-// "no rounding" and not emitted — keeps a bare eyebrow free of a pointless
-// `border-radius:0px` (regression guard: bare eyebrows stay box-free).
-//
-// floatval, NOT intval (2026-08-13): borderRadius is now a CSS-length STRING,
-// and intval('0.5rem') is 0 — which would silently DROP every sub-1 rem/em
-// radius. floatval('0.5rem') is 0.5, while floatval('0px') is still 0.0, so the
-// zero-is-absent guard above keeps working for both the legacy bare number and
-// an explicit zero length.
-$has_radius   = ( '' !== (string) $border_radius && 0.0 !== floatval( $border_radius ) );
-$radius_value = $has_radius ? $border_radius : '';
-
 // Box-present = either background channel (native style.color.background OR the
 // custom backgroundColour attr), a base padding with at least one valid side
 // (sgs_box_object_longhand_list() lists only the set sides), or a meaningful
@@ -283,7 +322,7 @@ $box_css = sgs_label_box_css_rule(
 		'padding'       => $padding_obj,
 		'paddingTablet' => $padding_tablet_obj,
 		'paddingMobile' => $padding_mobile_obj,
-		'radius'        => $radius_value,
+		'radius'        => '',
 		'display'       => $label_display,
 		'fullWidth'     => $label_fullwidth,
 	),
@@ -325,11 +364,25 @@ if ( ! empty( $attributes['dot'] ) ) {
 	if ( 'line' === ( $attributes['markerShape'] ?? 'dot' ) ) {
 		$line_length    = sgs_css_length_value( (string) ( $attributes['lineLength'] ?? '' ) );
 		$line_thickness = sgs_css_length_value( (string) ( $attributes['lineThickness'] ?? '' ) );
-		$line_radius    = sgs_css_length_value( (string) ( $attributes['lineRadius'] ?? '' ) );
 		$line_length    = '' !== $line_length ? $line_length : '28px';
 		$line_thickness = '' !== $line_thickness ? $line_thickness : '2px';
-		$line_radius    = '' !== $line_radius ? $line_radius : '0';
-		$scoped_css[]   = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$line_length};height:{$line_thickness};border-radius:{$line_radius};vertical-align:middle;margin-inline-end:{$dot_gap};{$dot_paint};}";
+		// The line's corners go through the shared border assembler (a radius only: the line has no border). Unset prints a
+		// square line, as before; a tier object rounds it per corner and per device.
+		$line_corners = sgs_border_element_decls(
+			$attributes,
+			'line',
+			$root_sel . '::before',
+			array( 'radius' => 'lineRadius' )
+		);
+		$line_radius_base = array() !== $line_corners['base'] ? $line_corners['base'] : array( 'border-radius:0' );
+		$scoped_css[]     = "{$root_sel}::before{content:\"\";display:inline-block;flex-shrink:0;width:{$line_length};height:{$line_thickness};" . implode( ';', $line_radius_base ) . ";vertical-align:middle;margin-inline-end:{$dot_gap};{$dot_paint};}";
+		$scoped_css[]     = sgs_emit_tier_decls(
+			$root_sel . '::before',
+			array(
+				'tablet' => $line_corners['tablet'],
+				'mobile' => $line_corners['mobile'],
+			)
+		);
 	} else {
 		$dot_size = sgs_css_length_value( (string) ( $attributes['dotSize'] ?? '' ) );
 		// markerShape icon: the Lucide icon is a mask on the same `::before` box, so the dot paint
@@ -354,28 +407,6 @@ if ( ! empty( $attributes['dot'] ) ) {
 	}
 }
 
-// --- Border and end shapes. ---
-// No end shape: an ordinary border on the root through the shared border assembler.
-// With an end shape the root keeps its border widths for layout with a transparent
-// colour, and the `::after` layer, inset outwards by each side's width so it covers the
-// root's border box, carries the fill and the real border together; the cut mask on that
-// layer removes both along the cut. The label itself is never masked, so its text, dot
-// and focus ring stay.
-$border_parts = sgs_border_element_decls(
-	$attributes,
-	'',
-	$root_sel,
-	array(
-		'colour'          => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
-		),
-		'colour_as_paint' => $has_end_shape,
-		'facts'           => true,
-		'radius'          => false,
-	)
-);
-
 $border_base = $border_parts['base'];
 if ( $has_end_shape ) {
 	if ( array() !== $border_base ) {
@@ -390,14 +421,17 @@ if ( $has_end_shape ) {
 if ( array() !== $border_base ) {
 	$scoped_css[] = $root_sel . '{' . implode( ';', $border_base ) . ';}';
 }
-if ( array() !== $border_parts['tablet'] ) {
-	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'tablet' => $border_parts['tablet'] ) );
+if ( array() !== array_merge( $border_parts['tablet'], $border_radius_decls['tablet'] ) ) {
+	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'tablet' => array_merge( $border_parts['tablet'], $border_radius_decls['tablet'] ) ) );
 }
-if ( array() !== $border_parts['mobile'] ) {
-	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'mobile' => $border_parts['mobile'] ) );
+if ( array() !== array_merge( $border_parts['mobile'], $border_radius_decls['mobile'] ) ) {
+	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'mobile' => array_merge( $border_parts['mobile'], $border_radius_decls['mobile'] ) ) );
 }
 foreach ( $border_parts['rules'] as $border_rule ) {
 	$scoped_css[] = $border_rule;
+}
+if ( $border_parts['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', $border_parts['hover'] ), ':focus-within' );
 }
 
 // The shaped layer: the root's border (width and style from the assembler, colour from its

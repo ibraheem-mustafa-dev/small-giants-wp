@@ -22,6 +22,7 @@ import {
 	LinkUnderlineControl,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { fontFamilyCssValue } from '../../utils/typography-preview';
 import {
 	colourVar,
@@ -326,6 +327,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		borderStyle,
 		borderColour,
 		borderColourGradient,
+		borderColourHover,
+		borderColourHoverGradient,
 		customWidth,
 		maxWidth,
 		boxAlign,
@@ -798,6 +801,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					     width sits with its own style and colour instead of being split from
 					     them. Border radius stays WP-native, below. */ }
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
+						colourHoverValue={ borderColourHover }
+						onColourHoverChange={ ( val ) =>
+							setAttributes( { borderColourHover: val ?? '' } )
+						}
+						colourHoverGradientValue={ borderColourHoverGradient }
+						onColourHoverGradientChange={ ( val ) =>
+							setAttributes( { borderColourHoverGradient: val ?? '' } )
+						}
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

@@ -107,7 +107,9 @@
 								"css:background-color-gradient": "backgroundColourHoverGradient",
 								"css:color": "textColourHover",
 								"css:color-gradient": "textColourHoverGradient",
-								"css:-webkit-text-stroke-color": "textStrokeColourHover"
+								"css:-webkit-text-stroke-color": "textStrokeColourHover",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					}

@@ -1,8 +1,11 @@
 /**
- * TierBorderControl: one border (width, style, colour) per device, stored as
- * `{desktop|tablet|mobile: {width, style, colour}}`. One ResponsiveOverride carries the device strip, the inherited cue
- * and the reset; a member left empty on a device takes the device above's. The PHP side is
- * `includes/helpers-tiered-border.php::sgs_tiered_border_specs`.
+ * TierBorderControl: the border panel for a composite border, stored as one border per device,
+ * `{desktop|tablet|mobile: {width, style, colour}}`. It is `SgsBorderControl`, so it looks and works like every other
+ * border panel (width with the device switcher, the sides toggle, the colour popover, the nine styles); the stored shape
+ * is unchanged and `utils/tier-border-shape.js` converts each way: a device keeps one width, one style and one colour,
+ * and a member left empty on a device takes the device above's. The PHP side is
+ * `includes/helpers-tiered-border.php::sgs_tiered_border_specs`. A composite has no hover colour, so the colour popover
+ * has no Hover tab, and no radius row.
  *
  * Usage:
  *   <TierBorderControl
@@ -15,73 +18,41 @@
  */
 
 import { __ } from '@wordpress/i18n';
-import ResponsiveOverride from './ResponsiveOverride';
-import SgsLengthControl from './SgsLengthControl';
-import BorderStyleControl from './BorderStyleControl';
-import DesignTokenPicker from './DesignTokenPicker';
+import SgsBorderControl from './SgsBorderControl';
+import { ALL_BORDER_STYLES } from './BorderStyleControl';
+import {
+	tierBorderControlValues,
+	writeTierBorderMember,
+} from '../utils/tier-border-shape';
 
 /**
  * @param {Object}   props          Props.
- * @param {string}   props.label    Visible label.
- * @param {Object}   props.value    The tier object.
- * @param {Function} props.onChange Receives the whole next tier object.
+ * @param {string}   props.label    Visible label (the width row's heading).
+ * @param {Object}   props.value    The stored composite.
+ * @param {Function} props.onChange Receives the whole next composite.
  * @return {Element} The control.
  */
 export default function TierBorderControl( { label, value, onChange } ) {
+	const shown = tierBorderControlValues( value );
+	const write = ( member ) => ( next ) =>
+		onChange( writeTierBorderMember( value, member, next ) );
 	return (
-		<ResponsiveOverride
+		<SgsBorderControl
 			label={ label }
-			value={ value }
-			onChange={ onChange }
-		>
-			{ ( { ownValue, effectiveValue, inherited, setOwnValue } ) => {
-				const own =
-					ownValue && 'object' === typeof ownValue ? ownValue : {};
-				const effective =
-					effectiveValue && 'object' === typeof effectiveValue
-						? effectiveValue
-						: {};
-				const write = ( member, next ) => {
-					const merged = { ...own };
-					if ( next ) {
-						merged[ member ] = next;
-					} else {
-						delete merged[ member ];
-					}
-					setOwnValue(
-						Object.keys( merged ).length ? merged : undefined
-					);
-				};
-				return (
-					<>
-						<SgsLengthControl
-							label={ __( 'Width', 'sgs-blocks' ) }
-							value={ own.width ?? '' }
-							placeholder={ inherited ? effective.width : '' }
-							onChange={ ( next ) => write( 'width', next ) }
-						/>
-						<BorderStyleControl
-							label={ __( 'Style', 'sgs-blocks' ) }
-							value={ own.style ?? effective.style ?? '' }
-							onChange={ ( next ) =>
-								write( 'style', next || 'none' )
-							}
-						/>
-						<DesignTokenPicker
-							label={ __( 'Colour', 'sgs-blocks' ) }
-							states={ [
-								{
-									key: 'normal',
-									label: __( 'Normal', 'sgs-blocks' ),
-									value: own.colour ?? effective.colour ?? '',
-									onChange: ( next ) =>
-										write( 'colour', next ),
-								},
-							] }
-						/>
-					</>
-				);
-			} }
-		</ResponsiveOverride>
+			widthValues={ shown.width }
+			onWidthChange={ write( 'width' ) }
+			styleValue={ shown.style }
+			onStyleChange={ write( 'style' ) }
+			styleOptions={ ALL_BORDER_STYLES }
+			colourLabel={ __( 'Colour', 'sgs-blocks' ) }
+			colourStates={ [
+				{
+					key: 'normal',
+					label: __( 'Normal', 'sgs-blocks' ),
+					value: shown.colour,
+					onChange: write( 'colour' ),
+				},
+			] }
+		/>
 	);
 }

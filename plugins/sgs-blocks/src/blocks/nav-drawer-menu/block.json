@@ -398,6 +398,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "caretBoxBorderColourHover",
 								"css:box-shadow": "caretBoxShadowHover",
 								"css:box-shadow-color": "caretBoxShadowColourHover"
 							}
@@ -1340,6 +1341,7 @@
 		},
 		"featuredRadius": {
 			"type": [
+				"number",
 				"string",
 				"object"
 			],
@@ -1347,6 +1349,7 @@
 		},
 		"featuredRadiusHover": {
 			"type": [
+				"number",
 				"string",
 				"object"
 			]

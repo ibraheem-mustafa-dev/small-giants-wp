@@ -198,7 +198,9 @@
 								"css:background-color": "numberBackgroundHover",
 								"css:color": "numberColourHover",
 								"css:color-gradient": "numberColourHoverGradient",
-								"css:-webkit-text-stroke-color": "numberTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "numberTextStrokeColourHover",
+								"css:border-color": "numberBorderColourHover",
+								"css:border-color-gradient": "numberBorderColourHoverGradient"
 							},
 							"noBaseByDesign": [
 								"css:color-gradient"

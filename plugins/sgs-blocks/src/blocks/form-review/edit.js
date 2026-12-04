@@ -22,6 +22,7 @@ import {
 	ResponsiveLengthControl,
 	ResponsiveBoxControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { patchTier } from '../../utils/patch-tier';
 import {
 	backgroundPaintPreview,
@@ -144,7 +145,10 @@ export default function Edit( { attributes, setAttributes } ) {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody initialOpen title={ __( 'Review Settings', 'sgs-blocks' ) }>
+				<PanelBody
+					initialOpen
+					title={ __( 'Review Settings', 'sgs-blocks' ) }
+				>
 					<SgsFreeTextField
 						type="rich"
 						label={ __( 'Heading', 'sgs-blocks' ) }
@@ -286,7 +290,17 @@ export default function Edit( { attributes, setAttributes } ) {
 										cardBorderColour: val ?? '',
 									} ),
 							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.cardBorderColourHover,
+								onChange: ( val ) =>
+									setAttributes( {
+										cardBorderColourHover: val ?? '',
+									} ),
+							},
 						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						radiusValues={ {
 							base: attributes.cardBorderRadius?.desktop ?? {},
 							tablet: attributes.cardBorderRadius?.tablet ?? {},
@@ -561,6 +575,7 @@ export default function Edit( { attributes, setAttributes } ) {
 									} ),
 							},
 						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						radiusValues={ {
 							base:
 								attributes.editButtonBorderRadius?.desktop ??

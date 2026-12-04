@@ -81,6 +81,12 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
         ],
+        " || .sgs-sf-UID.sgs-site-footer.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-sf-UID.sgs-site-footer:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-sf-UID.sgs-site-footer:focus-visible,.sgs-sf-UID.sgs-site-footer:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         " || :where(.sgs-sf-UID.sgs-site-footer > *,.sgs-sf-UID.sgs-site-footer > .sgs-container__inner > *)": [
             "width:100%"
         ]
@@ -92,6 +98,12 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px",
             "position:relative"
+        ],
+        " || .sgs-sf-UID.sgs-site-footer.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-sf-UID.sgs-site-footer:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-sf-UID.sgs-site-footer.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-sf-UID.sgs-site-footer:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || .sgs-sf-UID.sgs-site-footer::before": [
             "-webkit-mask-composite:xor",
@@ -105,6 +117,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-sf-UID.sgs-site-footer:focus-visible,.sgs-sf-UID.sgs-site-footer:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-sf-UID.sgs-site-footer:focus-visible::before,.sgs-sf-UID.sgs-site-footer:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || :where(.sgs-sf-UID.sgs-site-footer > *,.sgs-sf-UID.sgs-site-footer > .sgs-container__inner > *)": [
             "width:100%"

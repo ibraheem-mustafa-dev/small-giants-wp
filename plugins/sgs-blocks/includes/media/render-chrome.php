@@ -79,6 +79,12 @@ if ( ! function_exists( 'sgs_media_needs_helper' ) ) {
 				return true;
 			}
 		}
+		// A gradient border paints as a ring on a pseudo-element, which a bare picture cannot hold.
+		foreach ( array( 'BorderColourGradient', 'BorderColourHoverGradient' ) as $base ) {
+			if ( sgs_media_any_value( $attrs[ sgs_media_element_attr( $prefix, $base ) ] ?? null, $filled ) ) {
+				return true;
+			}
+		}
 		$mask = static function ( $value ): bool {
 			$shape = is_array( $value ) ? (string) ( $value['shape'] ?? '' ) : (string) $value;
 			return ! in_array( $shape, array( '', 'none', 'circle', 'ellipse', 'pill' ), true );

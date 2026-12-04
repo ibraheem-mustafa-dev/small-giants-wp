@@ -23,6 +23,7 @@ import {
 	resolveColourToken,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	backgroundMediaPreview,
 	spacingPreview,
@@ -33,7 +34,13 @@ import {
 	flattenPresetSetting,
 	usePreviewTier,
 	borderRadiusProperties,
+	borderWidthBoxForTier,
 } from '../../utils';
+import {
+	BORDER_SIDES,
+	borderSidedBoxForTier,
+	borderUniformForTier,
+} from '../../utils/border-sides';
 import {
 	multiButtonFlexPreview,
 	multiButtonWrapperPreview,
@@ -52,6 +59,27 @@ import {
 	groupFocusHostBorder,
 } from '../button/focus-style';
 import { presetOptions } from '../button/preset-names';
+
+/**
+ * A child-button default border colour or style as its custom property holds it on one device: the one value every side
+ * shares, or one value per side (a side the client left out takes `fill`). The PHP twin is in render.php.
+ *
+ * @param {*}        value   Stored value: a string, a box or a per-device object.
+ * @param {string}   tier    'desktop' | 'tablet' | 'mobile'.
+ * @param {Function} resolve Turns one stored value into the CSS value.
+ * @param {string}   fill    What a side with no value takes.
+ * @return {string} The property value, '' when nothing is set.
+ */
+function borderPropertyList( value, tier, resolve, fill ) {
+	const shared = borderUniformForTier( value, tier );
+	if ( null === shared ) {
+		const box = borderSidedBoxForTier( value, tier );
+		return BORDER_SIDES.map( ( side ) =>
+			box[ side ] ? resolve( box[ side ] ) : fill
+		).join( ' ' );
+	}
+	return shared ? resolve( shared ) : '';
+}
 
 const CHILD_PRESET_LABELS = {
 	primary: __( 'Primary', 'sgs-blocks' ),
@@ -124,6 +152,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 		textColourHover,
 		textColourHoverGradient,
 		childBtnBorderColour,
+		childBtnBorderColourHover,
 		childBtnBorderWidth,
 		childBtnBorderStyle,
 		childBtnBorderRadius,
@@ -185,6 +214,31 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 
 	// The device tier the canvas previews (core/editor's device type).
 	const previewTier = usePreviewTier();
+	// The child buttons' default border on the previewed device (render.php prints the same custom properties).
+	const groupWidthBox = borderWidthBoxForTier(
+		childBtnBorderWidth,
+		previewTier
+	);
+	const groupBorderColour = borderPropertyList(
+		childBtnBorderColour,
+		previewTier,
+		( val ) => resolveColourToken( val, colourPalette ) || val,
+		'transparent'
+	);
+	// The hover rungs of the child buttons read this (button/style.css), so the canvas shows it when a child is hovered.
+	const groupBorderColourHover = borderPropertyList(
+		childBtnBorderColourHover,
+		previewTier,
+		( val ) => resolveColourToken( val, colourPalette ) || val,
+		'transparent'
+	);
+	const groupBorderStyle =
+		borderPropertyList(
+			childBtnBorderStyle,
+			previewTier,
+			resolveBorderStyle,
+			'solid'
+		) || 'solid';
 	const bgPreview = backgroundMediaPreview(
 		attributes,
 		colourPalette,
@@ -251,24 +305,23 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 		// `var(--sgs-mb-btn-*-default)` fallback in button/style.css — no
 		// child-block edit needed. Only the 6 flagged attrs are wired here
 		// (childBtnBackground/childBtnTextColour were not part of this finding).
-		...( childBtnBorderColour && {
-			'--sgs-mb-btn-border-default':
-				resolveColourToken( childBtnBorderColour, colourPalette ) ||
-				childBtnBorderColour,
+		...( groupBorderColour && {
+			'--sgs-mb-btn-border-default': groupBorderColour,
 		} ),
-		...( boxShorthand( childBtnBorderWidth ) && {
-			'--sgs-mb-btn-border-width-default':
-				boxShorthand( childBtnBorderWidth ),
-			'--sgs-mb-btn-border-style-default':
-				resolveBorderStyle( childBtnBorderStyle ),
+		...( groupBorderColourHover && {
+			'--sgs-mb-btn-border-hover-default': groupBorderColourHover,
+		} ),
+		...( boxShorthand( groupWidthBox ) && {
+			'--sgs-mb-btn-border-width-default': boxShorthand( groupWidthBox ),
+			'--sgs-mb-btn-border-style-default': groupBorderStyle,
 		} ),
 		...( groupFocusHostBorder( {
-			childBtnBorderWidth,
-			childBtnBorderStyle,
+			childBtnBorderWidth: groupWidthBox,
+			childBtnBorderStyle: groupBorderStyle.split( ' ' )[ 0 ],
 		} ) && {
 			[ GROUP_HOST_BORDER_PROPERTY ]: groupFocusHostBorder( {
-				childBtnBorderWidth,
-				childBtnBorderStyle,
+				childBtnBorderWidth: groupWidthBox,
+				childBtnBorderStyle: groupBorderStyle.split( ' ' )[ 0 ],
 			} ),
 		} ),
 		...borderRadiusProperties(
@@ -512,6 +565,11 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 					    border and never matches a standalone sgs/button, so
 					    the 2026-08-27 preset-less-border fix stays intact. */ }
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
+						colourHoverValue={ childBtnBorderColourHover }
+						onColourHoverChange={ ( val ) =>
+							setAttributes( { childBtnBorderColourHover: val ?? '' } )
+						}
 						label={ __( 'Button border', 'sgs-blocks' ) }
 						widthValues={ childBtnBorderWidth ?? {} }
 						onWidthChange={ ( next ) =>
@@ -876,6 +934,19 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 						{ /* ── Border — group root border (width/style/colour/gradient/
 					    radius). Merged in from the former standalone "Border" panel. */ }
 						<SgsBorderControl
+							styleOptions={ ALL_BORDER_STYLES }
+							colourHoverValue={ attributes.borderColourHover }
+							onColourHoverChange={ ( val ) =>
+								setAttributes( { borderColourHover: val ?? '' } )
+							}
+							colourHoverGradientValue={
+								attributes.borderColourHoverGradient
+							}
+							onColourHoverGradientChange={ ( val ) =>
+								setAttributes( {
+									borderColourHoverGradient: val ?? '',
+								} )
+							}
 							widthValues={ attributes.borderWidth ?? {} }
 							onWidthChange={ ( next ) =>
 								setAttributes( { borderWidth: next } )

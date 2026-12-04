@@ -8,6 +8,9 @@
         " || .sgs-container-UID": [
             "--sgs-panel-border:var(--wp--preset--color--primary,currentColor)",
             "--sgs-transition-duration:200ms"
+        ],
+        " || .sgs-tabs-uid-UID.wp-block-sgs-tabs .sgs-tabs__panel": [
+            "border-color:var(--wp--preset--color--primary,currentColor)"
         ]
     },
     "m_colour_gradient_only": {

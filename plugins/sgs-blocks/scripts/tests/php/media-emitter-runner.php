@@ -30,6 +30,11 @@ if ( ! function_exists( '_doing_it_wrong' ) ) {
 }
 
 $sgs_plugin = dirname( __DIR__, 3 );
+// The shape atom paints its border through the shared assembler, which reads the token, box and style-engine helpers.
+define( 'SGS_BLOCKS_PATH', ABSPATH );
+define( 'SGS_BLOCKS_VERSION', 't' );
+require_once $sgs_plugin . '/scripts/qa/lib/wp-stubs.php';
+require_once $sgs_plugin . '/includes/render-helpers.php';
 require_once $sgs_plugin . '/includes/media/media-values.php';
 foreach ( glob( $sgs_plugin . '/includes/media/atoms/*.php' ) as $sgs_file ) {
 	require_once $sgs_file;

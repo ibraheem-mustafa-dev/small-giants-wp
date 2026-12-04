@@ -34,20 +34,6 @@ if ( '' !== $card_background || '' !== $card_background_gradient ) {
 		$card_state_vars[] = '--sgs-card-background:' . $card_bg_paint['value'] . ';';
 	}
 }
-if ( '' !== $card_border_colour ) {
-	$card_state_vars[] = '--sgs-card-border-color:' . sgs_colour_value( $card_border_colour ) . ';';
-}
-if ( is_array( $card_border_width ) && array_filter( $card_border_width, static fn( $v ) => '' !== (string) $v ) ) {
-	$card_border_width_sides = array();
-	foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
-		$side_value                = $card_border_width[ $side ] ?? '';
-		$card_border_width_sides[] = '' !== $side_value ? sgs_css_length_value( $side_value ) : '0';
-	}
-	$card_state_vars[] = '--sgs-card-border-width:' . implode( ' ', $card_border_width_sides ) . ';';
-}
-if ( '' !== $card_radius ) {
-	$card_state_vars[] = '--sgs-card-radius:' . sgs_css_length_value( $card_radius ) . ';';
-}
 if ( '' !== $card_shadow ) {
 	$card_state_vars[] = '--sgs-card-shadow:' . sgs_shadow_value_composed( $card_shadow, $card_shadow_colour ) . ';';
 	// AUTOMATIC LIFT (design H4) — the card variant has no explicit hover-shadow attr of
@@ -61,6 +47,37 @@ if ( '' !== $card_shadow ) {
 }
 if ( ! empty( $card_state_vars ) ) {
 	$card_grid_native_css .= $root_sel . ' .sgs-card-grid__item{' . implode( '', $card_state_vars ) . '}';
+}
+
+// The card tile's border (width, style, colour, gradient ring, hover, radius at three tiers) through the shared assembler.
+// A card-grid saved before the card had its own hover keeps it in the root's `borderColourHover` (card-border-attrs.php).
+$card_grid_card_sel    = $root_sel . ' .sgs-card-grid__item';
+$card_grid_card_border = sgs_border_element_decls(
+	sgs_card_grid_card_border_attrs( $attributes ),
+	'card',
+	$card_grid_card_sel,
+	array(
+		'colour' => array(
+			'base'           => 'cardBorderColour',
+			'hover'          => 'cardBorderColourHover',
+			'gradient'       => 'cardBorderColourGradient',
+			'hover_gradient' => 'cardBorderColourHoverGradient',
+		),
+		'radius' => 'cardRadius',
+	)
+);
+if ( $card_grid_card_border['base'] ) {
+	$card_grid_native_css .= $card_grid_card_sel . '{' . implode( ';', $card_grid_card_border['base'] ) . ';}';
+}
+$card_grid_native_css .= implode( '', $card_grid_card_border['rules'] );
+if ( $card_grid_card_border['tablet'] ) {
+	$card_grid_native_css .= sgs_emit_tier_decls( $card_grid_card_sel, array( 'tablet' => $card_grid_card_border['tablet'] ) );
+}
+if ( $card_grid_card_border['mobile'] ) {
+	$card_grid_native_css .= sgs_emit_tier_decls( $card_grid_card_sel, array( 'mobile' => $card_grid_card_border['mobile'] ) );
+}
+if ( $card_grid_card_border['hover'] ) {
+	$card_grid_native_css .= sgs_hover_state_rules( $card_grid_card_sel, implode( ';', $card_grid_card_border['hover'] ), ':focus-within' );
 }
 
 // --- Hover COLOUR, via the one shared helper. The helper emits the real
@@ -99,9 +116,6 @@ if ( $card_grid_hover_text_is_gradient ) {
 } elseif ( $hover_text ) {
 	$card_grid_hover_decls[] = 'color:' . sgs_colour_value( $hover_text );
 }
-if ( $hover_border ) {
-	$card_grid_hover_decls[] = 'border-color:' . sgs_colour_value( $hover_border );
-}
 if ( $card_grid_hover_decls ) {
 	$card_grid_native_css .= sgs_emit_state_colour_css(
 		$root_sel . ' .sgs-card-grid__item',
@@ -126,19 +140,6 @@ if ( '' !== ( $attributes['subtitleColourHover'] ?? '' ) ) {
 		$root_sel . ' .sgs-card-grid__subtitle',
 		array(),
 		array( 'color:' . sgs_colour_value( $attributes['subtitleColourHover'] ) )
-	);
-}
-
-// --- Border gradient (D636 border builder) — masked ::before, replaces the
-// flat border-colour paint above when set (the resting --sgs-card-border-color
-// var, and the scoped :hover border-color rule sgs_emit_state_colour_css()
-// emits). ---
-if ( '' !== $card_border_gradient ) {
-	$card_grid_native_css .= sgs_border_gradient_css(
-		$root_sel . ' .sgs-card-grid__item',
-		$card_border_gradient,
-		'' !== $hover_border_gradient ? $hover_border_gradient : sgs_colour_value( $hover_border ),
-		'1px'
 	);
 }
 

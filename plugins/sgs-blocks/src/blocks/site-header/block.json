@@ -98,6 +98,12 @@
 						"css:border-color-gradient": "borderColourGradient"
 					},
 					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
+							}
+						},
 						"scrolled": {
 							"attrMap": {
 								"css:color": "textColourScrolled",

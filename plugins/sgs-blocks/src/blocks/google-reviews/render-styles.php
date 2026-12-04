@@ -20,7 +20,6 @@ defined( 'ABSPATH' ) || exit;
 // `cardStyle` look, which has two classes) supplies the value.
 // ───────────────────────────────────────────────────────────────────────────
 $gr_sides   = array( 'top', 'right', 'bottom', 'left' );
-$gr_corners = array( 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' );
 
 // One length rule per property, per device tier (`{desktop,tablet,mobile}` objects, bare numbers read as px).
 $gr_len_rule = static function ( string $selector, $raw, array $props ): string {
@@ -129,24 +128,43 @@ $gr_colour_rule = static function ( string $selector, string $prop, $value ): st
 	return '' === $colour ? '' : $selector . '{' . $prop . ':' . $colour . ';}';
 };
 
-// A border style that is written only alongside a width (G5: a style with no width is no border).
-$gr_border_style = static function ( string $selector, string $prefix, string $width_css ) use ( $attributes, $gr_is_set ): string {
-	$style = sgs_border_style_keyword( $attributes[ $prefix . 'BorderStyle' ] ?? '' );
-	if ( 'none' === $style && $gr_is_set( $prefix . 'BorderStyle', 'solid' ) ) {
-		return $selector . '{border-style:none;}';
-	}
-	return ( '' !== $width_css && 'none' !== $style ) ? $selector . '{border-style:' . $style . ';}' : '';
+// A button-shaped element (write-review, see-all, arrow): padding, height and width. Its border prints through the
+// shared assembler ($gr_button_border below). `$size` is the element's own size attribute where it has one (only the
+// arrow does), read literally by the caller.
+$gr_button_box = static function ( string $selector, string $prefix, $size = null ) use ( $attributes, $gr_box_rule, $gr_len_rule, $gr_sides ): string {
+	$css  = $gr_box_rule( $selector, $attributes[ $prefix . 'Padding' ] ?? null, 'padding', $gr_sides );
+	$css .= $gr_len_rule( $selector, $size, array( 'width', 'height' ) );
+	return $css;
 };
 
-// A button-shaped element (write-review, see-all, arrow): padding, border, radius, height and width.
-// `$size` is the element's own size attribute where it has one (only the arrow does), read literally by the caller.
-$gr_button_box = static function ( string $selector, string $prefix, $size = null ) use ( $attributes, $gr_box_rule, $gr_len_rule, $gr_border_style, $gr_sides, $gr_corners ): string {
-	$width = $gr_box_rule( $selector, $attributes[ $prefix . 'BorderWidth' ] ?? null, 'border-width', $gr_sides );
-	$css   = $gr_box_rule( $selector, $attributes[ $prefix . 'Padding' ] ?? null, 'padding', $gr_sides );
-	$css  .= $width . $gr_border_style( $selector, $prefix, $width );
-	$css  .= $gr_box_rule( $selector, $attributes[ $prefix . 'BorderRadius' ] ?? null, 'border-radius', $gr_corners );
-	$css  .= $gr_len_rule( $selector, $size, array( 'width', 'height' ) );
+// The rules of one assembled border: the base rule, the gradient ring and `none` override, the hover state, then the
+// tablet and mobile tiers.
+$gr_border_css = static function ( array $border, string $selector ): string {
+	$css = '';
+	if ( $border['base'] ) {
+		$css .= $selector . '{' . implode( ';', $border['base'] ) . ';}';
+	}
+	$css .= implode( '', $border['rules'] );
+	if ( $border['hover'] ) {
+		$css .= sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ) );
+	}
+	foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+		if ( $border[ $tier ] ) {
+			$css .= sgs_emit_tier_decls( $selector, array( $tier => $border[ $tier ] ) );
+		}
+	}
 	return $css;
+};
+// A button's attributes for its border: the colours with the author's hover defaults ($gr_btn_attrs, render-wrapper.php)
+// and the width, style and radius that helper leaves out.
+$gr_button_border_attrs = static function ( string $prefix ) use ( $attributes, $gr_btn_attrs ): array {
+	$out = $gr_btn_attrs( $prefix );
+	foreach ( array( 'BorderWidth', 'BorderStyle', 'BorderRadius' ) as $suffix ) {
+		if ( isset( $attributes[ $prefix . $suffix ] ) ) {
+			$out[ $prefix . $suffix ] = $attributes[ $prefix . $suffix ];
+		}
+	}
+	return $out;
 };
 
 // ── The block root: background and the block's own type. `padding` is printed once, by SGS_Container_Wrapper, on the content band (`.sgs-container__inner`). ──
@@ -197,8 +215,10 @@ $gr_card_border = sgs_border_element_decls(
 	$gr_card_sel,
 	array(
 		'colour' => array(
-			'base'     => 'cardBorderColour',
-			'gradient' => 'cardBorderColourGradient',
+			'base'           => 'cardBorderColour',
+			'hover'          => 'cardBorderColourHover',
+			'gradient'       => 'cardBorderColourGradient',
+			'hover_gradient' => 'cardBorderColourHoverGradient',
 		),
 	)
 );
@@ -212,6 +232,9 @@ if ( $gr_card_border['mobile'] ) {
 	$gr_responsive_css .= sgs_emit_tier_decls( $gr_card_sel, array( 'mobile' => $gr_card_border['mobile'] ) );
 }
 $gr_responsive_css .= implode( '', $gr_card_border['rules'] );
+if ( $gr_card_border['hover'] ) {
+	$gr_responsive_css .= sgs_hover_state_rules( $gr_card_sel, implode( ';', $gr_card_border['hover'] ), ':focus-within' );
+}
 $gr_responsive_css .= $gr_colour_rule( $gr_card_sel, 'background-color', $attributes['cardBackground'] ?? '' );
 $gr_responsive_css .= $gr_len_rule( $gr_card_sel, $attributes['cardGap'] ?? null, array( 'gap' ) );
 // The card width is the slider's flex basis; the other variants size the card by its own width.
@@ -220,7 +243,10 @@ $gr_responsive_css .= $gr_len_rule( $gr_card_sel, $attributes['cardWidth'] ?? nu
 // ── Avatar. ──
 $gr_avatar_sel      = $gr_root_sel . ' .sgs-google-reviews__avatar';
 $gr_responsive_css .= $gr_len_rule( $gr_avatar_sel, $attributes['avatarSize'] ?? null, array( 'width', 'height' ) );
-$gr_responsive_css .= $gr_box_rule( $gr_avatar_sel, $attributes['avatarBorderRadius'] ?? null, 'border-radius', $gr_corners );
+$gr_responsive_css .= $gr_border_css(
+	sgs_border_element_decls( $attributes, 'avatar', $gr_avatar_sel, array() ),
+	$gr_avatar_sel
+);
 $gr_responsive_css .= $gr_colour_rule( $gr_root_sel . ' .sgs-google-reviews__avatar-initials', 'color', $attributes['avatarTextColour'] ?? '' );
 
 // ── Reviewer lines, review text, card logo, read-more link, footnote. ──
@@ -287,10 +313,64 @@ if ( 'scrollbar' === $gr_pagination ) {
 
 // ── Buttons and arrows: box, border, radius, height, width. Type and colour come from the families above. ──
 $gr_responsive_css .= $gr_button_box( $gr_root_sel . ' .sgs-google-reviews__write-review', 'writeReview' );
+$gr_write_review_sel = $gr_root_sel . ' .sgs-google-reviews__write-review';
+$gr_responsive_css  .= $gr_border_css(
+	sgs_border_element_decls(
+		$gr_button_border_attrs( 'writeReview' ),
+		'writeReview',
+		$gr_write_review_sel,
+		array(
+			'colour' => array(
+				'base'  => 'writeReviewColourBorder',
+				'hover' => 'writeReviewColourBorderHover',
+			),
+			'ring_width' => '2px',
+		)
+	),
+	$gr_write_review_sel
+);
 $gr_responsive_css .= $gr_len_rule( $gr_root_sel . ' .sgs-google-reviews__write-review', $attributes['writeReviewMinHeight'] ?? null, array( 'min-height' ) );
 $gr_responsive_css .= $gr_button_box( $gr_root_sel . ' .sgs-google-reviews__see-all', 'seeAll' );
+$gr_see_all_sel      = $gr_root_sel . ' .sgs-google-reviews__see-all';
+$gr_responsive_css  .= $gr_border_css(
+	sgs_border_element_decls(
+		$gr_button_border_attrs( 'seeAll' ),
+		'seeAll',
+		$gr_see_all_sel,
+		array(
+			'colour' => array(
+				'base'           => 'seeAllColourBorder',
+				'hover'          => 'seeAllColourBorderHover',
+				'gradient'       => 'seeAllColourBorderGradient',
+				'hover_gradient' => 'seeAllColourBorderHoverGradient',
+			),
+			'ring_width' => '2px',
+		)
+	),
+	$gr_see_all_sel
+);
 $gr_responsive_css .= $gr_len_rule( $gr_root_sel . ' .sgs-google-reviews__see-all', $attributes['seeAllMinHeight'] ?? null, array( 'min-height' ) );
 $gr_responsive_css .= $gr_button_box( $gr_root_sel . ' .sgs-google-reviews__arrow', 'arrow', $attributes['arrowSize'] ?? null );
+$gr_arrow_sel        = $gr_root_sel . ' .sgs-google-reviews__arrow';
+$gr_arrow_border     = $gr_button_border_attrs( 'arrow' );
+$gr_responsive_css  .= $gr_border_css(
+	sgs_border_element_decls(
+		$gr_arrow_border,
+		'arrow',
+		$gr_arrow_sel,
+		array(
+			'colour' => array(
+				'base'           => 'arrowColourBorder',
+				'hover'          => 'arrowColourBorderHover',
+				'gradient'       => 'arrowColourBorderGradient',
+				'hover_gradient' => 'arrowColourBorderHoverGradient',
+			),
+			'ring_width' => '2px',
+		)
+	),
+	$gr_arrow_sel
+);
+// The pause / play button wears the arrows' border colours (render-pause-border.php).
 // The same size feeds the shared navigation's custom property, so the overlay-inset gutter always equals the button.
 $gr_responsive_css .= $gr_len_rule( $gr_root_sel . ' .sgs-google-reviews__slider', $attributes['arrowSize'] ?? null, array( '--sgs-slider-nav-arrow-size' ) );
 

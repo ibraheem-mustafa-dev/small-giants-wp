@@ -165,8 +165,8 @@
               "attrMap": {
                 "css:background-color": "backgroundColourHover",
                 "css:background-image": "backgroundColourHoverGradient",
-                "css:border-color": "borderColourHover",
-                "css:border-color-gradient": "borderColourHoverGradient",
+                "css:border-color": "cardBorderColourHover",
+                "css:border-color-gradient": "cardBorderColourHoverGradient",
                 "css:box-shadow": "cardShadowHover"
               }
             }

@@ -144,6 +144,9 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 	 * @return string CSS text (no <style> wrapper); '' when nothing is set.
 	 */
 	function sgs_button_element_style_css( array $attrs, string $prefix, string $selector, bool $bg_layer = false, bool $bg_layer_positioned = false, string $state_guard = '' ): string {
+		// Loaded on first use: render-helpers.php loads this file before the border and responsive helpers.
+		require_once __DIR__ . '/helpers-border-style.php';
+		require_once __DIR__ . '/helpers-responsive.php';
 		$read = static function ( string $base ) use ( $attrs, $prefix ) {
 			$key = $prefix . $base;
 			return isset( $attrs[ $key ] ) ? $attrs[ $key ] : '';
@@ -151,10 +154,8 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 
 		$colour_bg           = (string) $read( 'ColourBackground' );
 		$colour_text         = (string) $read( 'ColourText' );
-		$colour_border       = (string) $read( 'ColourBorder' );
 		$colour_bg_hover     = (string) $read( 'ColourBackgroundHover' );
 		$colour_text_hover   = (string) $read( 'ColourTextHover' );
-		$colour_border_hover = (string) $read( 'ColourBorderHover' );
 		// Fill (background) gradient — delegates to the same shared primitive
 		// sgs_fill_decls() uses, so this is a swap-in, not new paint logic.
 		$colour_bg_gradient       = (string) $read( 'ColourBackgroundGradient' );
@@ -170,45 +171,79 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 		$colour_text_gradient       = (string) $read( 'ColourTextGradient' );
 		$colour_text_hover_gradient = (string) $read( 'ColourTextHoverGradient' );
 
-		// D636 border-gradient rollout — sibling attributes, gradient-wins-when-set.
-		$colour_border_gradient       = function_exists( 'sgs_css_gradient_value' ) ? sgs_css_gradient_value( (string) $read( 'ColourBorderGradient' ) ) : '';
-		$colour_border_hover_gradient = function_exists( 'sgs_css_gradient_value' ) ? sgs_css_gradient_value( (string) $read( 'ColourBorderHoverGradient' ) ) : '';
-		$font_weight                  = (string) $read( 'FontWeight' );
-		$line_height                  = sgs_button_element_line_height( $read( 'LineHeight' ) );
-		$width_type                   = (string) $read( 'WidthType' );
+		$font_weight = (string) $read( 'FontWeight' );
+		$line_height = sgs_button_element_line_height( $read( 'LineHeight' ) );
+		$width_type  = (string) $read( 'WidthType' );
 
-		// '' (never picked, or the active option deselected) paints solid once a
-		// width exists — sgs_border_style_keyword() (helpers-border-style.php).
-		$border_style = sgs_border_style_keyword( $read( 'BorderStyle' ) );
-
-		// A2 box-object migration (2026-07-26): ctaBorderWidth/ctaBorderRadius are
-		// now {top,right,bottom,left} / {topLeft,topRight,bottomLeft,bottomRight}
-		// objects (mirrors sgs/button). Widen BACKWARD-COMPATIBLY: an array raw
-		// value serialises to CSS shorthand via the shared box-object helpers
-		// (helpers-container.php); any OTHER caller of this shared function still
-		// passing the legacy scalar px NUMBER keeps the original absint() path.
-		// Empty/absent object → '' (matches the pre-migration `null`/'' guard
-		// semantics below — nothing emitted for that property).
-		$border_width_raw       = $read( 'BorderWidth' );
-		$border_width_shorthand = null;
-		$border_width           = null;
-		if ( is_array( $border_width_raw ) ) {
-			$shorthand = function_exists( 'sgs_serialise_box_sides' ) ? sgs_serialise_box_sides( $border_width_raw ) : '';
-			if ( '' !== $shorthand ) {
-				$border_width_shorthand = $shorthand;
-			}
-		} elseif ( '' !== $border_width_raw && null !== $border_width_raw ) {
-			$border_width = absint( $border_width_raw );
+		// The border (width, style, colour, gradient ring, hover and radius) is one sgs_border_element_decls() call per selector
+		// (see below), so every button the kit or a block draws takes the same width, side and device shapes as every other border.
+		// A selector list gets one call each: the ring's `::before` attaches to a single selector.
+		$border_width_raw = $read( 'BorderWidth' );
+		if ( is_int( $border_width_raw ) || is_float( $border_width_raw ) ) {
+			// A bare number is a uniform width in px (a caller that still holds one).
+			$border_width_raw = array_fill_keys( array( 'top', 'right', 'bottom', 'left' ), $border_width_raw . 'px' );
 		}
-
-		$border_radius_raw       = $read( 'BorderRadius' );
-		$border_radius_longhands = null;
-		$border_radius           = null;
-		if ( is_array( $border_radius_raw ) ) {
-			// Only the corners the client set: an unset corner keeps the stylesheet's radius.
-			$border_radius_longhands = function_exists( 'sgs_corner_object_longhands' ) ? sgs_corner_object_longhands( $border_radius_raw ) : null;
-		} elseif ( '' !== $border_radius_raw && null !== $border_radius_raw ) {
-			$border_radius = absint( $border_radius_raw );
+		$border_radius_raw = $read( 'BorderRadius' );
+		if ( is_int( $border_radius_raw ) || is_float( $border_radius_raw ) ) {
+			$border_radius_raw = $border_radius_raw . 'px';
+		}
+		$border_style_raw = $read( 'BorderStyle' );
+		$border_colour     = $read( 'ColourBorder' );
+		$border_hover      = $read( 'ColourBorderHover' );
+		$border_gradient   = $read( 'ColourBorderGradient' );
+		$border_hover_grad = $read( 'ColourBorderHoverGradient' );
+		$border_parts      = array_values( array_filter( array_map( 'trim', explode( ',', $selector ) ), 'strlen' ) );
+		// A button that must not change while `[disabled]` keeps that for a hover-only gradient ring too (the ring's hover rules are
+		// the only rules then, so the guard goes onto those selectors). A resting ring pairs its own hover with it, unguarded, as the
+		// shared ring has always done.
+		$guarded_ring = '' !== $state_guard && '' === (string) $border_gradient && '' !== (string) $border_hover_grad;
+		$border       = array(
+			'base'   => array(),
+			'tablet' => array(),
+			'mobile' => array(),
+			'hover'  => array(),
+			'rules'  => array(),
+		);
+		foreach ( $border_parts as $border_index => $border_part ) {
+			$one = sgs_border_element_decls(
+				array(
+					'borderWidth'               => $border_width_raw,
+					'borderStyle'               => $border_style_raw,
+					'borderColour'              => $border_colour,
+					'borderColourHover'         => $border_hover,
+					'borderColourGradient'      => $border_gradient,
+					'borderColourHoverGradient' => $border_hover_grad,
+					'borderRadius'              => $border_radius_raw,
+				),
+				'',
+				$border_part,
+				array(
+					'colour'     => array(
+						'base'           => 'borderColour',
+						'hover'          => 'borderColourHover',
+						'gradient'       => 'borderColourGradient',
+						'hover_gradient' => 'borderColourHoverGradient',
+					),
+					'ring_width' => '2px',
+				)
+			);
+			if ( 0 === $border_index ) {
+				// Declarations are the same for every part of the list; each part's rules name their own selector.
+				$border          = $one;
+				$border['rules'] = array();
+			}
+			// The assembler pairs a hover-only ring with `:has(:focus-visible)`, which suits a container; a button holds the focus itself.
+			$from = array( $border_part . ':has(:focus-visible)' );
+			$to   = array( $border_part . ':focus-visible' );
+			if ( $guarded_ring ) {
+				$from[] = $border_part . ':hover';
+				$to[]   = $border_part . $state_guard . ':hover';
+				$from[] = $border_part . ':focus-visible';
+				$to[]   = $border_part . $state_guard . ':focus-visible';
+				$from[] = $border_part . '.sgs-pressed';
+				$to[]   = $border_part . $state_guard . '.sgs-pressed';
+			}
+			$border['rules'] = array_merge( $border['rules'], str_replace( $from, $to, $one['rules'] ) );
 		}
 
 		$font_size_raw = $read( 'FontSize' );
@@ -242,26 +277,8 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 		} elseif ( '' !== $colour_text ) {
 			$base_decls[] = 'color:' . sgs_colour_value( $colour_text ) . ';';
 		}
-		if ( '' !== $colour_border ) {
-			$base_decls[] = 'border-color:' . sgs_colour_value( $colour_border ) . ';';
-		}
-		// G5 (Bean, 2026-08-26): "border with no width should mean no border by
-		// default." A border-style set with no width falls through to the
-		// browser's initial border-width (`medium`, ~3px) — bit the hero image.
-		// border-style is only ever emitted alongside a real width.
-		$border_has_width = ( null !== $border_width_shorthand || null !== $border_width );
-		if ( '' !== $border_style && $border_has_width ) {
-			$base_decls[] = 'border-style:' . $border_style . ';';
-		}
-		if ( null !== $border_width_shorthand ) {
-			$base_decls[] = 'border-width:' . esc_attr( $border_width_shorthand ) . ';';
-		} elseif ( null !== $border_width ) {
-			$base_decls[] = 'border-width:' . $border_width . 'px;';
-		}
-		if ( null !== $border_radius_longhands ) {
-			$base_decls[] = esc_attr( $border_radius_longhands ) . ';';
-		} elseif ( null !== $border_radius ) {
-			$base_decls[] = 'border-radius:' . $border_radius . 'px;';
+		foreach ( $border['base'] as $border_decl ) {
+			$base_decls[] = $border_decl . ';';
 		}
 		$font_weight = sgs_font_weight_value( $font_weight );
 		if ( '' !== $font_weight ) {
@@ -317,8 +334,8 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 		} elseif ( '' !== $colour_text_hover ) {
 			$hover_decls[] = 'color:' . sgs_colour_value( $colour_text_hover ) . ';';
 		}
-		if ( '' !== $colour_border_hover ) {
-			$hover_decls[] = 'border-color:' . sgs_colour_value( $colour_border_hover ) . ';';
+		foreach ( $border['hover'] as $border_decl ) {
+			$hover_decls[] = $border_decl . ';';
 		}
 
 		if ( ! empty( $hover_decls ) ) {
@@ -381,73 +398,16 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 			}
 		}
 
-		// ── Border gradient (D636 border builder) — masked ::before ring,
-		// appended so it wins the cascade over the flat border-color
-		// declarations above (same selector, later source order — the shared
-		// sgs_border_gradient_css() helper sets border-color:transparent on
-		// the base rule itself). Width mirrors whatever border-width this
-		// call resolved above, falling to 2px (this helper's typical
-		// default) when unset. NOTE: sgs_border_gradient_css()'s own hover
-		// pairing is fixed to :hover/:has(:focus-visible) (not this file's
-		// :focus-visible convention) — a documented, deliberate reuse of the
-		// shared helper rather than a hand-rolled duplicate.
-		if ( function_exists( 'sgs_border_gradient_css' ) && '' !== $colour_border_gradient ) {
-			$gradient_width = null !== $border_width_shorthand
-				? $border_width_shorthand
-				: ( null !== $border_width ? $border_width . 'px' : '2px' );
-			$css           .= sgs_border_gradient_css(
-				$selector,
-				$colour_border_gradient,
-				'' !== $colour_border_hover_gradient ? $colour_border_hover_gradient : ( '' !== $colour_border_hover ? sgs_colour_value( $colour_border_hover ) : null ),
-				$gradient_width
-			);
-		} elseif ( function_exists( 'sgs_border_gradient_css' ) && '' !== $colour_border_hover_gradient ) {
-			// Resting border stays flat/unset; only the hover state gains a
-			// gradient ring. sgs_border_gradient_css() has no hover-only mode
-			// (empty $normal_paint short-circuits to '', and its OWN guarded
-			// branch only repaints ::before's background — the mask geometry
-			// lives in the base ::before rule, so a hover paint with no
-			// resting ring has no geometry to fill) — so the ring is painted
-			// via $normal_paint against a selector scoped to the STATE
-			// pseudo-class instead of the element. Touch-safety needs the two
-			// states split, each carrying its own guard treatment: the
-			// `:hover` half behind the touch-class guard (SGS_HOVER_NOT_TOUCH, wrapped
-			// by sgs_hover_media_wrap(), both from
-			// helpers-hover-state.php, never hand-rolled here), the
-			// `:focus-visible` half — keyboard-reachable, matching
-			// $hover_decls above's convention — left unguarded so a keyboard
-			// user on a touchscreen laptop still sees the ring on focus.
-			$gradient_width = null !== $border_width_shorthand
-				? $border_width_shorthand
-				: ( null !== $border_width ? $border_width . 'px' : '2px' );
-			$selector_parts = array_map( 'trim', explode( ',', $selector ) );
-
-			$hover_only_selector = implode(
-				',',
-				array_map(
-					static function ( $part ) use ( $state_guard ) {
-						return SGS_HOVER_NOT_TOUCH . ' ' . $part . $state_guard . ':hover';
-					},
-					$selector_parts
-				)
-			);
-			$focus_only_selector = implode(
-				',',
-				array_map(
-					static function ( $part ) use ( $state_guard ) {
-						return $part . $state_guard . ':focus-visible';
-					},
-					$selector_parts
-				)
-			);
-
-			$css .= sgs_hover_media_wrap(
-				sgs_border_gradient_css( $hover_only_selector, $colour_border_hover_gradient, null, $gradient_width )
-			);
-			if ( ! sgs_focus_rests_active() ) {
-				$css .= sgs_border_gradient_css( $focus_only_selector, $colour_border_hover_gradient, null, $gradient_width );
-			}
-		}
+		// ── Border: the gradient ring and the guarded hover rules for the tablet and mobile colours, then each smaller device's
+		// declarations. The ring's rules print after the flat border colour, so a ring's `border-color:transparent` wins.
+		$css .= implode( '', $border['rules'] );
+		$css .= sgs_emit_tier_decls(
+			$selector,
+			array(
+				'tablet' => $border['tablet'],
+				'mobile' => $border['mobile'],
+			)
+		);
 
 		return $css;
 	}
@@ -477,10 +437,11 @@ if ( ! function_exists( 'sgs_button_kit_look_bases' ) ) {
 
 	/**
 	 * The attribute names (after the prefix) the look step of the built-in button kit reads: colour and hover colour, the
-	 * six gradient colours, the border style and width (one box of sides) and the width type. The radius and padding are
-	 * stored per device and print through their own steps; the typography, min height and shadow families have theirs too.
-	 * None of those is handed to the look emitter, whose flat readers would print nothing for a per-device box, and whose
-	 * legacy scalar font size would read a tier object as `1px`.
+	 * six gradient colours, the whole border (style, width, radius: each a plain value, a box of sides or corners, or a
+	 * per-device object, painted by `sgs_border_element_decls()`) and the width type. The padding is stored per device and
+	 * prints through its own step; the typography, min height and shadow families have theirs too. None of those is handed
+	 * to the look emitter, whose flat readers would print nothing for a per-device box, and whose legacy scalar font size
+	 * would read a tier object as `1px`.
 	 *
 	 * @return string[]
 	 */
@@ -500,6 +461,7 @@ if ( ! function_exists( 'sgs_button_kit_look_bases' ) ) {
 			'ColourBorderHoverGradient',
 			'BorderStyle',
 			'BorderWidth',
+			'BorderRadius',
 			'WidthType',
 		);
 	}
@@ -600,9 +562,9 @@ if ( ! function_exists( 'sgs_button_kit_css' ) ) {
 	 *      however many buttons wear it), so the button must carry `sgs_button_kit_classes()` on its element. An empty or unknown
 	 *      name prints nothing: the block's own CSS stays. The focus ring's host border (`--sgs-focus-host-border`) follows the
 	 *      preset's own border width unless this button sets a border width or no border, which prints here on `$selector`.
-	 *   2. Look, on `$selector`: `sgs_button_element_style_css()` on the colour, gradient, border style and width, and width type
-	 *      keys only (and `width:fit-content` for `fit`); then the radius (`sgs_border_element_decls()`) and the padding
-	 *      (`sgs_emit_responsive_css()`), both stored per device.
+	 *   2. Look, on `$selector`: `sgs_button_element_style_css()` on the colour, gradient, border (style, width, radius, each with its
+	 *      hover and per-device forms through `sgs_border_element_decls()`) and width type keys only (and `width:fit-content` for
+	 *      `fit`); then the padding (`sgs_emit_responsive_css()`), stored per device.
 	 *   3. Typography: `sgs_typography_css_rule()`, the font size, line height and letter spacing as `{desktop, tablet, mobile}` objects.
 	 *   4. Size and min height: `sgs_emit_responsive_css()` on `{p}Size` (a square control's width and height, the `size` group) and on `{p}MinHeight`.
 	 *   4c. Content alignment: `sgs_emit_responsive_css()` on `{p}ContentAlign` (`justify-content`, one of flex-start, center, flex-end, space-between, per device).
@@ -700,20 +662,8 @@ if ( ! function_exists( 'sgs_button_kit_css' ) ) {
 			$css .= $selector . '{width:fit-content;}';
 		}
 
-		// 2b. Radius and padding, each stored per device (`{desktop, tablet, mobile}` of corners and of sides): the shared border
-		// resolver and responsive emitter print them, as sgs/account's sign-in button does. The resolver gets the radius alone, under
-		// the literal name `borderRadius` (its gate wants literal names), so the border width and colours print once, from the look step.
-		if ( isset( $attrs[ $prefix . 'BorderRadius' ] ) ) {
-			$border = sgs_border_element_decls( array( 'borderRadius' => $attrs[ $prefix . 'BorderRadius' ] ), '', $selector, array( 'radius' => 'borderRadius' ) );
-			$css   .= $border['base'] ? $selector . '{' . implode( ';', $border['base'] ) . ';}' : '';
-			$css   .= sgs_emit_tier_decls(
-				$selector,
-				array(
-					'tablet' => $border['tablet'],
-					'mobile' => $border['mobile'],
-				)
-			);
-		}
+		// 2b. Padding, stored per device (`{desktop, tablet, mobile}` of sides): the shared responsive emitter prints it. The radius
+		// printed with the border in the look step.
 		$padding = $attrs[ $prefix . 'Padding' ] ?? array();
 		if ( is_array( $padding ) && array() !== $padding ) {
 			$css .= sgs_emit_responsive_css(

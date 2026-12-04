@@ -811,6 +811,7 @@
 		},
 		"featuredRadius": {
 			"type": [
+				"number",
 				"string",
 				"object"
 			],
@@ -818,6 +819,7 @@
 		},
 		"featuredRadiusHover": {
 			"type": [
+				"number",
 				"string",
 				"object"
 			]

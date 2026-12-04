@@ -30,6 +30,7 @@ import {
 	mediaAttrName,
 	mediaStoredAttrName,
 } from '../../MediaElementControls.js';
+import BorderField from './BorderField.js';
 import FitField from '../FitField.js';
 import FocalField from '../FocalField.js';
 import MediaSlotCaptions from '../MediaSlotCaptions.js';
@@ -402,6 +403,7 @@ const CornersOrRadius = ( props ) =>
 
 /** Components that print their own device note: `PanelRow` adds none under them. */
 export const OWN_NOTE = [
+	'BorderField',
 	'MediaSlotField',
 	'CaptionsField',
 	'FitField',
@@ -423,6 +425,7 @@ export const COMPONENT_MAP = {
 	AltField: Alt,
 	LengthField: Length,
 	SidesField: Sides,
+	BorderField,
 	CornersField: CornersOrRadius,
 	ColourField: Colour,
 	ShadowControl: Shadow,

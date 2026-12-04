@@ -57,8 +57,10 @@ export function buildSchema( settings, shapes ) {
 	for ( const base of [ ...bases.keys() ].sort() ) {
 		const s = bases.get( base );
 		const shape = shapes[ base ];
-		if ( s.type !== shape.type && ! ( s.responsive && 'object' === s.type ) ) {
-			throw new Error( `${ base }: the adopted setting is "${ s.type }" but its shape is "${ shape.type }"` );
+		// A union-typed setting (`[ 'string', 'object' ]`, the border target shape) takes a slot value of any one of its types.
+		const adopted = Array.isArray( s.type ) ? s.type : [ s.type ];
+		if ( ! adopted.includes( shape.type ) && ! ( s.responsive && adopted.includes( 'object' ) ) ) {
+			throw new Error( `${ base }: the adopted setting is "${ adopted.join( ',' ) }" but its shape is "${ shape.type }"` );
 		}
 		defs[ base ] = {
 			...attributeNode( shape, !! s.responsive ),

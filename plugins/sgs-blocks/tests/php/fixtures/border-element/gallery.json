@@ -270,6 +270,12 @@
             "position:absolute",
             "z-index:-1"
         ],
+        " || .sgs-gallery-UID.wp-block-sgs-gallery.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-gallery-UID.wp-block-sgs-gallery:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-gallery-UID.wp-block-sgs-gallery:focus-visible,.sgs-gallery-UID.wp-block-sgs-gallery:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         " || :where(.sgs-container-UID)": [
             "box-sizing:border-box",
             "width:-moz-available",
@@ -306,6 +312,12 @@
             "position:absolute",
             "z-index:-1"
         ],
+        " || .sgs-gallery-UID.wp-block-sgs-gallery.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-gallery-UID.wp-block-sgs-gallery:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-gallery-UID.wp-block-sgs-gallery.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-gallery-UID.wp-block-sgs-gallery:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-gallery-UID.wp-block-sgs-gallery::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -318,6 +330,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-gallery-UID.wp-block-sgs-gallery:focus-visible,.sgs-gallery-UID.wp-block-sgs-gallery:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-gallery-UID.wp-block-sgs-gallery:focus-visible::before,.sgs-gallery-UID.wp-block-sgs-gallery:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         " || :where(.sgs-container-UID)": [
             "box-sizing:border-box",

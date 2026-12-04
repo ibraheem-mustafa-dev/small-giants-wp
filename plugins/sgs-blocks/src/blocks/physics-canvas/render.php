@@ -152,8 +152,10 @@ $border = sgs_border_element_decls(
 	$sgs_ps_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'gradient'       => 'borderColourGradient',
+			'hover'          => 'borderColourHover',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -167,6 +169,9 @@ if ( $border['mobile'] ) {
 	$sgs_ps_supports_css .= sgs_emit_tier_decls( $sgs_ps_sel, array( 'mobile' => $border['mobile'] ) );
 }
 $sgs_ps_supports_css .= implode( '', $border['rules'] );
+if ( $border['hover'] ) {
+	$sgs_ps_supports_css .= sgs_hover_state_rules( $sgs_ps_sel, implode( ';', $border['hover'] ), ':focus-within' );
+}
 
 if ( '' !== $sgs_ps_supports_css ) {
 	$sgs_ps_output = '<style>' . wp_strip_all_tags( $sgs_ps_supports_css ) . '</style>' . $sgs_ps_output;

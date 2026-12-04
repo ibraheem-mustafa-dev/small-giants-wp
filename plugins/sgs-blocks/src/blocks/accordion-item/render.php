@@ -539,13 +539,18 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
 if ( $border['base'] ) {
 	$responsive_css .= $root_sel . '{' . implode( ';', $border['base'] ) . ';}';
+}
+if ( $border['hover'] ) {
+	$responsive_css .= sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
 }
 if ( $border['tablet'] ) {
 	$responsive_css .= sgs_emit_tier_decls( $root_sel, array( 'tablet' => $border['tablet'] ) );
@@ -596,13 +601,15 @@ $sgs_ai_ring_border      = sgs_border_element_decls(
 	array(
 		'iconCircleBorderWidth'  => $block->context['sgs/accordionIconCircleBorderWidth'] ?? array(),
 		'iconCircleBorderColour' => $block->context['sgs/accordionIconCircleBorderColour'] ?? '',
+		'iconCircleBorderColourHover' => $block->context['sgs/accordionIconCircleBorderColourHover'] ?? '',
 	),
 	'iconCircle',
 	$root_sel,
 	array(
 		'radius' => false,
 		'colour' => array(
-			'base' => 'iconCircleBorderColour',
+			'base'  => 'iconCircleBorderColour',
+			'hover' => 'iconCircleBorderColourHover',
 		),
 	)
 );
@@ -614,7 +621,7 @@ foreach ( $sgs_ai_var_tiers as $sgs_ai_tier => $sgs_ai_media ) {
 		$sgs_ai_ring_sizes[ $sgs_ai_tier ] = (float) $sgs_ai_ring_px;
 	}
 }
-if ( $sgs_ai_ring_sizes || $sgs_ai_ring_border['base'] || '' !== $sgs_ai_ring_bg || '' !== $sgs_ai_ring_bg_open || '' !== $sgs_ai_ring_border_open ) {
+if ( $sgs_ai_ring_sizes || $sgs_ai_ring_border['base'] || $sgs_ai_ring_border['hover'] || '' !== $sgs_ai_ring_bg || '' !== $sgs_ai_ring_bg_open || '' !== $sgs_ai_ring_border_open ) {
 	$sgs_ai_ring_sel   = $root_sel . ' > .sgs-accordion-item__header .sgs-accordion-item__icons';
 	$sgs_ai_ring_decls = array( 'box-sizing:border-box', 'border-radius:50%', 'display:grid', 'place-items:center' );
 	if ( '' !== $sgs_ai_ring_bg ) {
@@ -629,6 +636,9 @@ if ( $sgs_ai_ring_sizes || $sgs_ai_ring_border['base'] || '' !== $sgs_ai_ring_bg
 		// The glyph keeps the Icon size inside the larger ring.
 		$responsive_css .= $sgs_ai_ring_sel . ' > .sgs-accordion-item__icon-open,' . $sgs_ai_ring_sel . ' > .sgs-accordion-item__icon-close'
 			. '{width:var(--sgs-accordion-icon-size,24px);height:var(--sgs-accordion-icon-size,24px);}';
+	}
+	if ( $sgs_ai_ring_border['hover'] ) {
+		$responsive_css .= sgs_hover_state_rules( $sgs_ai_ring_sel, implode( ';', $sgs_ai_ring_border['hover'] ), ':focus-within' );
 	}
 	$sgs_ai_ring_open_decls = array();
 	if ( '' !== $sgs_ai_ring_border_open ) {

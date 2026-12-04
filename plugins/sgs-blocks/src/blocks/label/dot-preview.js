@@ -15,6 +15,7 @@ import {
 	isCssGradient,
 	sgsLengthPreview,
 } from '../../utils';
+import { borderRadiusLonghands } from '../../utils/radius-preview';
 
 const SAFE_LENGTH = /^-?(?:\d+|\d*\.\d+)(?:[a-z]+|%)?$/i;
 const SAFE_PRESET = /^var\(--wp--preset--spacing--[a-z0-9-]+\)$/i;
@@ -29,6 +30,25 @@ const UNSAFE_CHARS = /[{};<>]/;
 function safeLength( value ) {
 	const text = 'string' === typeof value ? value.trim() : '';
 	return SAFE_LENGTH.test( text ) || SAFE_PRESET.test( text ) ? text : '';
+}
+
+/**
+ * The line marker's corner radius as declarations, from the stored value (a length, a flat corner box or a
+ * `{ desktop, tablet, mobile }` tier object; the desktop tier previews). Each corner is checked like any other length;
+ * none set is a square line, as render.php prints.
+ *
+ * @param {string|Object|undefined} stored lineRadius.
+ * @return {string} Declarations joined with `;`, without a trailing semicolon.
+ */
+function lineRadiusDecls( stored ) {
+	const decls = Object.entries( borderRadiusLonghands( stored, 'desktop' ) )
+		.map( ( [ key, value ] ) => {
+			const safe = safeLength( gapVar( value ) );
+			const prop = key.replace( /[A-Z]/g, ( c ) => '-' + c.toLowerCase() );
+			return safe ? `${ prop }:${ safe }` : '';
+		} )
+		.filter( Boolean );
+	return decls.length ? decls.join( ';' ) : 'border-radius:0';
 }
 
 /**
@@ -71,8 +91,8 @@ export function labelDotPreviewCss( selector, attributes = {}, iconSvg = '' ) {
 		const length = safeLength( gapVar( attributes.lineLength ) ) || '28px';
 		const thickness =
 			safeLength( gapVar( attributes.lineThickness ) ) || '2px';
-		const radius = safeLength( gapVar( attributes.lineRadius ) ) || '0';
-		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ length };height:${ thickness };border-radius:${ radius };vertical-align:middle;margin-inline-end:${ gap };${ paint };}`;
+		const radius = lineRadiusDecls( attributes.lineRadius );
+		return `${ selector }::before{content:"";display:inline-block;flex-shrink:0;width:${ length };height:${ thickness };${ radius };vertical-align:middle;margin-inline-end:${ gap };${ paint };}`;
 	}
 	if (
 		'icon' === attributes.markerShape &&

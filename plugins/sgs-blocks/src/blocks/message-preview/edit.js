@@ -24,6 +24,7 @@ import {
 	fillRow,
 	textRow,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	colourVar,
 	resolveTier,
@@ -233,7 +234,18 @@ export default function Edit( { attributes, setAttributes } ) {
 									} ),
 								linked: true,
 							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.inputBorderColourHover,
+								onChange: ( val ) =>
+									setAttributes( {
+										inputBorderColourHover: val ?? '',
+									} ),
+								linked: true,
+							},
 						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						radiusValues={ {
 							base: attributes.inputBorderRadius?.desktop ?? {},
 							tablet: attributes.inputBorderRadius?.tablet ?? {},

@@ -11,7 +11,7 @@
  *
  * `className` is the layout box's class list: the uid, plus `sgs-media-box` when the helper is printed and
  * `sgs-media-box--fill` when Height is Match its space. `needsHelper` is §7.3 on resolved values: at any device Height
- * is `fill`; an overlay colour or gradient (or its hover form) is set; Shape is a mask (not none, circle, ellipse
+ * is `fill`; an overlay colour or gradient (or its hover form) is set; the border colour has a gradient (or a hover gradient); Shape is a mask (not none, circle, ellipse
  * or pill); or the media part's motion (`options.motion`: `{ hoverScale, effects, entrance }`) has hover scale above 1,
  * Parallax, Ken Burns, a clip entrance or an effect that paints a layer. A caption or link never causes it.
  *
@@ -109,6 +109,14 @@ export function needsHelper( slot, attrs, motion = {} ) {
 				key.startsWith( overlayKey ) &&
 				key.includes( 'Hover' ) &&
 				isFilled( value )
+		)
+	) {
+		return true;
+	}
+	// A gradient border paints as a ring on a pseudo-element, which a bare picture cannot hold.
+	if (
+		[ 'BorderColourGradient', 'BorderColourHoverGradient' ].some( ( base ) =>
+			read( base ).some( isFilled )
 		)
 	) {
 		return true;

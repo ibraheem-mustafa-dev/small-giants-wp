@@ -162,7 +162,7 @@ function selfTest() {
 	const namesOf = ( text ) => generatedOf( text ).map( ( [ n ] ) => n );
 
 	// The registry: typed, roled, every row names a property, no base twice; an object row is a tier object.
-	ck( 'the registry has the ten dot settings', registry.rows.length === 10 );
+	ck( 'the registry has the eleven dot settings', registry.rows.length === 11 );
 	ck( 'registry: the size, gap and active width rows are {desktop,tablet,mobile} objects', [ 'Size', 'ActiveWidth', 'Gap' ].every( ( b ) => registry.rows.find( ( r ) => r.base === b )?.tier_shape === 'tier_object' ) );
 	ck( 'registry: a row with no property fails validation naming it', throws( () => loadRegistryFrom( { rows: [ { base: 'Size', type: 'object', role: 'layout', tier_shape: 'tier_object' } ] } ) ).includes( '"Size"' ) );
 	ck( 'registry: a repeated base fails validation', throws( () => loadRegistryFrom( { rows: [ ...registry.rows, registry.rows[ 0 ] ] } ) ).includes( 'twice' ) );
@@ -180,10 +180,11 @@ function selfTest() {
 		dotBorderWidth: [ 'string', 'object' ],
 		dotBorderColour: [ 'string', 'object' ],
 		dotBorderColourHover: [ 'string', 'object' ],
+		dotBorderStyle: [ 'string', 'object' ],
 		dotRadius: [ 'string', 'object' ],
 	};
 	ck(
-		'declaration: writes the nine settings the block does not hold itself, with their types',
+		'declaration: writes the ten settings the block does not hold itself, with their types',
 		JSON.stringify( Object.keys( written ).sort() ) === JSON.stringify( Object.keys( expected ).sort() ) && Object.entries( expected ).every( ( [ n, t ] ) => JSON.stringify( written[ n ]?.type ) === JSON.stringify( t ) )
 	);
 	ck( 'declaration: a generated attribute carries no default', Object.values( written ).every( ( d ) => ! ( 'default' in d ) ) );
@@ -225,7 +226,7 @@ function selfTest() {
 	const overridden = applyOverrideEntries( FIXTURE_OVERRIDES, done.entries );
 	ck( 'idempotence: a second block.json run changes nothing', planBlock( done.next, registry, new Set() ).next === done.next );
 	ck( 'idempotence: a second override run changes nothing', applyOverrideEntries( overridden, done.entries ) === overridden );
-	ck( 'override file: keeps the hand-written entry and gains one per setting', JSON.parse( overridden ).entries.length === 1 + done.entries.length && done.entries.length === 10 );
+	ck( 'override file: keeps the hand-written entry and gains one per setting', JSON.parse( overridden ).entries.length === 1 + done.entries.length && done.entries.length === 11 );
 	const tampered = done.next.replace( /("dotSize": \{"type":)"object"/, '$1"string"' );
 	ck( 'drift check: an edited generated attribute differs from what a run writes', tampered !== done.next && planBlock( tampered, registry, new Set() ).next !== tampered );
 	ck(

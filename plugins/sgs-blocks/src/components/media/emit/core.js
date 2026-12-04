@@ -175,10 +175,21 @@ export function add( rules, selector, device, prop, value ) {
 	rules[ selector ][ device ][ prop ] = value;
 }
 
-// A key starting with `@` is a nested at-rule: its value is printed as it is.
+// Properties sorted, a side's border width, style or colour and a corner's radius right after the shorthand it refines
+// (`border-style`, then `border-top-style`), so the side wins. A key starting with `@` is a nested at-rule: its value is printed as it is.
+const order = ( prop ) =>
+	prop
+		.replace(
+			/^border-(top|right|bottom|left)-(width|style|color)$/,
+			'border-$2-$1'
+		)
+		.replace( /^border-(top|bottom)-(left|right)-radius$/, 'border-radius-$1-$2' );
 const body = ( decls ) =>
 	Object.keys( decls )
-		.sort()
+		.sort( ( a, b ) => {
+			const [ x, y ] = [ order( a ), order( b ) ];
+			return x < y ? -1 : x > y ? 1 : 0;
+		} )
 		.map( ( p ) =>
 			'@' === p[ 0 ] ? decls[ p ] : `${ p }:${ decls[ p ] };`
 		)

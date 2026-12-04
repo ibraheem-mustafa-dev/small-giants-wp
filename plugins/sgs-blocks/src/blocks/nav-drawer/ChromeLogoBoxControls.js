@@ -10,10 +10,16 @@
 
 import { __ } from '@wordpress/i18n';
 import {
+	SgsBorderControl,
 	SgsBoxControl,
-	SgsLengthControl,
 	ShadowControl,
 } from '../../components';
+
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	radiusTierValues,
+	writeRadiusTier,
+} from '../../shared/nav-menu-panels/border-radius-tier-props';
 
 /**
  * @param {Object}   props               Props.
@@ -26,15 +32,20 @@ export default function ChromeLogoBoxControls( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			<SgsLengthControl
-				label={ __( 'Logo box corner radius', 'sgs-blocks' ) }
-				help={ __(
-					'Rounds the box around the logo. Empty: square corners.',
-					'sgs-blocks'
-				) }
-				value={ chromeLogoBoxRadius || '' }
-				onChange={ ( value ) =>
-					setAttributes( { chromeLogoBoxRadius: value || '' } )
+			<SgsBorderControl
+				showWidth={ false }
+				showColour={ false }
+				styleOptions={ ALL_BORDER_STYLES }
+				radiusLabel={ __( 'Logo box corner radius', 'sgs-blocks' ) }
+				radiusValues={ radiusTierValues( chromeLogoBoxRadius ) }
+				onRadiusChange={ ( tier, next ) =>
+					writeRadiusTier(
+						chromeLogoBoxRadius,
+						'chromeLogoBoxRadius',
+						setAttributes,
+						tier,
+						next
+					)
 				}
 			/>
 			<SgsBoxControl

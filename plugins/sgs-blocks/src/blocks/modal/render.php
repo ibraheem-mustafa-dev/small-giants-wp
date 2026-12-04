@@ -156,8 +156,10 @@ $border       = sgs_border_element_decls(
 	$root_sel . ' .sgs-modal__dialog',
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -273,6 +275,9 @@ $scoped_css_rules[] = sgs_emit_responsive_css(
 // Dialog border rules: the gradient ring and, for an explicit none style, the
 // none override.
 $scoped_css_rules = array_merge( $scoped_css_rules, $border['rules'] );
+if ( $border['hover'] ) {
+	$scoped_css_rules[] = sgs_hover_state_rules( $root_sel . ' .sgs-modal__dialog', implode( ';', $border['hover'] ), ':focus-within' );
+}
 if ( $border['tablet'] ) {
 	$scoped_css_rules[] = sgs_emit_tier_decls( $root_sel . ' .sgs-modal__dialog', array( 'tablet' => $border['tablet'] ) );
 }

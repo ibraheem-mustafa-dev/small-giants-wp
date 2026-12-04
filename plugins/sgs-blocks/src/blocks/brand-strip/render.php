@@ -102,18 +102,11 @@ $logo_gap     = sgs_css_length_value( $attributes['logoGap'] ?? '' );
 $logo_gap     = '' !== $logo_gap ? $logo_gap : '10px';
 $tile_padding = sgs_css_length_value( $attributes['tilePadding'] ?? '' );
 $tile_padding = '' !== $tile_padding ? $tile_padding : '0px';
-$tile_radius  = isset( $attributes['tileRadius'] ) ? absint( $attributes['tileRadius'] ) : 16;
 // The tile's shape (circle, none or square) is the `logo` slot's Shape setting, per device; desktop's is the root class.
 $tile_shapes = sgs_brand_strip_tile_shapes( $attributes );
 $tile_shape  = $tile_shapes['desktop'] ?? 'square';
 // Fit (`logoFit`, an item may set its own) is the slot's, printed by the media renderer with each logo.
-$tile_bg_colour     = $attributes['tileBackgroundColour'] ?? '';
-$tile_border_width  = isset( $attributes['tileBorderWidth'] ) ? absint( $attributes['tileBorderWidth'] ) : 0;
-$tile_border_colour = $attributes['tileBorderColour'] ?? '';
-// D636 border-colour gradient siblings — non-empty wins over the flat colour
-// above at render time (helpers-tokens.php sgs_border_gradient_css()).
-$tile_border_gradient  = sgs_css_gradient_value( $attributes['tileBorderColourGradient'] ?? '' );
-$hover_border_gradient = sgs_css_gradient_value( $attributes['itemBorderColourHoverGradient'] ?? '' );
+$tile_bg_colour = $attributes['tileBackgroundColour'] ?? '';
 // Raw CSS box-shadow VALUE (or theme shadow-preset slug) from the shared
 // ShadowControl builder. A legacy string such as "small"/"medium" (neither a
 // raw shadow nor a real theme.json shadow preset slug — those are
@@ -137,7 +130,6 @@ $tile_shadow_decls   = sgs_shadow_decls(
 	$block->name ?? ''
 );
 $hover_bg_colour     = $attributes['itemBackgroundColourHover'] ?? '';
-$hover_border_colour = $attributes['itemBorderColourHover'] ?? '';
 // Root-element colour + gradient + hover -- paints the block's OWN
 // root `<div>` (see $root_sel below), distinct from tileBackgroundColour (the
 // 'tile' element) and the item*Hover attrs above (the 'item' element, the
@@ -243,12 +235,6 @@ $css_vars = array_merge(
 		'--sgs-columns-tablet:' . $columns_tablet,
 		'--sgs-columns-mobile:' . $columns_mobile,
 		'--sgs-tile-padding:' . $tile_padding,
-		'--sgs-tile-radius:' . $tile_radius . 'px',
-		// NB: named "thickness" NOT "border-width" — an inline value containing the
-		// substring "border-width" is matched by WP core's border-support selector
-		// `html :where([style*="border-width"]){border-style:solid}`, which then
-		// paints a phantom 3px currentColor border on this root (D-2026-07-17).
-		'--sgs-tile-border-thickness:' . $tile_border_width . 'px',
 	)
 );
 if ( $logo_layout_row ) {
@@ -263,9 +249,6 @@ if ( $logo_layout_row ) {
 }
 if ( $hover_bg_colour ) {
 	$css_vars[] = '--sgs-tile-hover-bg:' . sgs_colour_value( $hover_bg_colour );
-}
-if ( $hover_border_colour ) {
-	$css_vars[] = '--sgs-tile-hover-border:' . sgs_colour_value( $hover_border_colour );
 }
 // Resting tile background (client tileBackgroundColour control) feeds the
 // --sgs-tile-bg hook already consumed by style.css .sgs-brand-strip__item.
@@ -305,6 +288,37 @@ if ( empty( $hash_attrs['brandTextTile'] ) ) {
 $uid      = 'sgs-brandstrip-' . substr( md5( wp_json_encode( $hash_attrs ) ), 0, 8 );
 $root_sel = '.' . $uid . '.wp-block-sgs-brand-strip';
 
+// --- Tile border: width, style, colour, gradient ring, hover colour and radius at three devices, through the shared
+// assembler. A row layout draws no tile (style.css switches the frame off), and a plain text brand is no tile unless the
+// text tile setting is on, so the border selector skips those items and a row prints no border rule. The width still
+// sizes the tile, so --sgs-tile-border-thickness prints either way. ---
+// The selector holds two classes (the scope class and the item), one fewer than the stylesheet's tile shape rules, so a
+// circle or none shape still outranks the border settings.
+$tile_scope      = '.' . $uid . ':where(.wp-block-sgs-brand-strip)';
+$tile_border_sel = $logo_layout_row
+	? ''
+	: ( in_array( 'sgs-brand-strip--text-tile', $classes, true ) ? "{$tile_scope} .sgs-brand-strip__item" : "{$tile_scope} .sgs-brand-strip__item:where(:not(.sgs-brand-strip__item--text))" );
+$tile_border     = sgs_border_element_decls(
+	sgs_brand_strip_tile_border_attrs( $attributes ),
+	'tile',
+	$tile_border_sel,
+	array(
+		'colour' => array(
+			'base'           => 'tileBorderColour',
+			'hover'          => 'tileBorderColourHover',
+			'gradient'       => 'tileBorderColourGradient',
+			'hover_gradient' => 'tileBorderColourHoverGradient',
+		),
+		'radius' => 'tileRadius',
+		'facts'  => true,
+	)
+);
+// NB: named "thickness" NOT "border-width" — an inline value containing the
+// substring "border-width" is matched by WP core's border-support selector
+// `html :where([style*="border-width"]){border-style:solid}`, which then
+// paints a phantom 3px currentColor border on this root (D-2026-07-17).
+$css_vars[] = '--sgs-tile-border-thickness:' . ( '' !== $tile_border['facts']['edge'] ? $tile_border['facts']['edge'] : '0px' );
+
 $scoped_css = array();
 
 // Per-instance CSS custom-property VALUES → a scoped `.uid{…}` rule in the
@@ -342,8 +356,33 @@ if ( $sgs_bs_cap_tiers ) {
 	);
 }
 
+// The tile's border rules print before the tile shape's, so a circle or none shape on a device (same specificity, later
+// wins) overrides the corner radius and colour the border settings give.
+if ( '' !== $tile_border_sel ) {
+	if ( $tile_border['base'] ) {
+		$scoped_css[] = "{$tile_border_sel}{" . implode( ';', $tile_border['base'] ) . ';}';
+	}
+	$scoped_css = array_merge( $scoped_css, $tile_border['rules'] );
+	foreach ( array( 'tablet', 'mobile' ) as $tile_border_device ) {
+		if ( $tile_border[ $tile_border_device ] ) {
+			$scoped_css[] = sgs_emit_tier_decls( $tile_border_sel, array( $tile_border_device => $tile_border[ $tile_border_device ] ) );
+		}
+	}
+	if ( $tile_border['hover'] ) {
+		$scoped_css[] = sgs_hover_state_rules( $tile_border_sel, implode( ';', $tile_border['hover'] ), ':focus-within' );
+	}
+}
 // The tile shape on the tablet and mobile devices where it differs from desktop.
-$scoped_css[] = sgs_brand_strip_tile_shape_css( $tile_shapes, $root_sel );
+$tile_radius_decls = static fn( array $decls ): array => array_values( array_filter( $decls, static fn( $decl ) => 1 === preg_match( '/^border(?:-(?:top|bottom)-(?:left|right))?-radius:/', $decl ) ) );
+$scoped_css[]      = sgs_brand_strip_tile_shape_css(
+	$tile_shapes,
+	$root_sel,
+	array(
+		'desktop' => $tile_radius_decls( $tile_border['base'] ),
+		'tablet'  => $tile_radius_decls( $tile_border['tablet'] ),
+		'mobile'  => $tile_radius_decls( $tile_border['mobile'] ),
+	)
+);
 
 // --- Base spacing (padding/margin) + native border (width/style/colour/
 // radius) + native background colour — all skip-serialised WP supports,
@@ -449,36 +488,6 @@ if ( $root_hover_decls ) {
 	}
 }
 
-// --- Static tile border (distinct from the hover border colour system —
-// `--sgs-tile-hover-border` above only applies `:hover`; this is the resting-
-// state border). Width sanitised via absint on extraction; colour resolved
-// through the shared sgs_colour_value() helper (handles hex/token/rgba
-// normalisation and matches the pattern used for the hover colours). ---
-if ( $tile_border_width > 0 || '' !== $tile_border_colour ) {
-	$tile_border_decls = array();
-	if ( $tile_border_width > 0 ) {
-		$tile_border_decls[] = 'border-width:' . $tile_border_width . 'px';
-		$tile_border_decls[] = 'border-style:solid';
-	}
-	if ( '' !== $tile_border_colour ) {
-		$tile_border_decls[] = 'border-color:' . sgs_colour_value( $tile_border_colour );
-	}
-	if ( $tile_border_decls ) {
-		$scoped_css[] = "{$root_sel} .sgs-brand-strip__item{" . implode( ';', $tile_border_decls ) . ';}';
-	}
-}
-
-// --- Border gradient (D636 border builder) — masked ::before, replaces the
-// flat border-color above (and its :hover var-driven sibling) when set. ---
-if ( '' !== $tile_border_gradient ) {
-	$scoped_css[] = sgs_border_gradient_css(
-		"{$root_sel} .sgs-brand-strip__item",
-		$tile_border_gradient,
-		'' !== $hover_border_gradient ? $hover_border_gradient : sgs_colour_value( $hover_border_colour ),
-		$tile_border_width > 0 ? $tile_border_width . 'px' : '1px'
-	);
-}
-
 // --- Tile shadow (ShadowControl builder, via sgs_shadow_decls()). Accepts either a
 // raw CSS box-shadow string (the builder's normal output — colour normalised to
 // hex so it survives `safecss_filter_attr()`-style stripping even though this
@@ -547,8 +556,10 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -556,6 +567,9 @@ $border = sgs_border_element_decls(
 // radius (same specificity) wins inside its media query.
 if ( $border['base'] ) {
 	$scoped_css[] = "{$root_sel}{" . implode( ';', $border['base'] ) . ';}';
+}
+if ( $border['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
 }
 
 // --- Responsive padding/margin tiers — box objects, hand-built shorthand,

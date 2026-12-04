@@ -150,6 +150,19 @@ export const BACKGROUND_PANEL = {
 };
 
 /**
+ * The bases the one border control (`SgsBorderControl`, led by BorderWidth) also edits: style, colour with its gradient and hover
+ * forms, and the corner radius. Only the members that have a row at the active device are absorbed; the rest are left out.
+ */
+const BORDER_MEMBERS = [
+	'BorderStyle',
+	'BorderColour',
+	'BorderColourGradient',
+	'BorderColourHover',
+	'BorderColourHoverGradient',
+	'Radius',
+];
+
+/**
  * Leader base to the bases its one control also edits. A colour row carries its
  * gradient and hover forms, a shadow row its colours, a link row its tab and
  * rel; the absorbed bases get no row of their own.
@@ -160,19 +173,14 @@ export const COMPOSITES = {
 		'OverlayColourHover',
 		'OverlayGradientHover',
 	],
-	BorderColour: [ 'BorderColourGradient' ],
+	BorderWidth: BORDER_MEMBERS,
 	BoxShadow: [ 'BoxShadowColour', 'BoxShadowColourHover' ],
 	LinkUrl: [ 'LinkOpensNewTab', 'LinkRel', 'LinkUrlSource' ],
 };
 
-/** The adopted path's composites: the same leaders, with the §8 members. A border colour carries its gradient and hover forms. */
+/** The adopted path's composites: the same leaders. The border control carries the §8 gradient and hover forms of its colour. */
 export const ADOPTED_COMPOSITES = {
 	...COMPOSITES,
-	BorderColour: [
-		'BorderColourGradient',
-		'BorderColourHover',
-		'BorderColourHoverGradient',
-	],
 };
 
 /** Components that edit a whole slot or group: one render per panel, however many rows name them. */
@@ -258,7 +266,14 @@ export function buildPanelModel( {
 	Object.entries( adopted ? ADOPTED_COMPOSITES : COMPOSITES ).forEach(
 		( [ leader, members ] ) => {
 			if ( present.has( leader ) ) {
-				members.forEach( ( m ) => absorbed.add( m ) );
+				const held = members.filter( ( m ) => present.has( m ) );
+				held.forEach( ( m ) => absorbed.add( m ) );
+				// The leader's control draws the members that have a row at this device.
+				rows
+					.filter( ( r ) => r.setting.base === leader )
+					.forEach( ( r ) => {
+						r.absorbed = held;
+					} );
 			}
 		}
 	);

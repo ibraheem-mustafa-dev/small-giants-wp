@@ -120,7 +120,7 @@ final class BorderElementParityTest extends TestCase {
 	 * their render, and neither that case nor the desktop-before-tier order test applies. j_radius_uniform
 	 * covers them.
 	 */
-	private const SCALAR_RADIUS_TARGETS = array( 'cart[pill]', 'product-card[attributeTag]', 'notice-banner[iconCircle]' );
+	private const SCALAR_RADIUS_TARGETS = array( 'cart[pill]', 'product-card[attributeTag]' );
 
 	/**
 	 * Cases that only apply to the named targets (all other cases apply to every target that declares their

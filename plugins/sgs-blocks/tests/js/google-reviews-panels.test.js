@@ -748,11 +748,12 @@ describe( 'Reviewer', () => {
 	test( 'avatar, star size and card mark controls write their attributes', () => {
 		const m = mount( ReviewerPanel.default );
 		m.type( 'input[aria-label="Avatar size"]', '40px' );
-		m.click( '[data-radius="Avatar corners"]' );
+		// The avatar's corners are the radius row of the shared border control (no width or colour row).
+		m.click( '[data-act="radius"]' );
 		m.type( 'input[aria-label="Star size on each review card"]', '15px' );
 		expect( lastPatch( m ) ).toEqual( {
 			avatarSize: { desktop: '40px' },
-			avatarBorderRadius: { desktop: { topLeft: '50%' } },
+			avatarBorderRadius: { desktop: { topLeft: '8px' } },
 			starSize: { desktop: '15px' },
 		} );
 		m.unmount();

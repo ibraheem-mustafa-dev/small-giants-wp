@@ -5,6 +5,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import { SgsBorderControl } from '../../../components';
+import { ALL_BORDER_STYLES } from '../../../components/BorderStyleControl';
 
 export default function LayoutBorderPanel( { attributes, setAttributes } ) {
 	return (
@@ -21,6 +22,7 @@ export default function LayoutBorderPanel( { attributes, setAttributes } ) {
 				initialOpen={ false }
 			>
 				<SgsBorderControl
+					styleOptions={ ALL_BORDER_STYLES }
 					widthValues={ attributes.borderWidth ?? {} }
 					onWidthChange={ ( next ) =>
 						setAttributes( { borderWidth: next } )
@@ -31,15 +33,16 @@ export default function LayoutBorderPanel( { attributes, setAttributes } ) {
 						setAttributes( { borderStyle: val } )
 					}
 					colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-					colourValue={ attributes.borderColour }
-					onColourChange={ ( val ) =>
-						setAttributes( { borderColour: val ?? '' } )
-					}
-					colourGradientValue={ attributes.borderColourGradient }
-					onColourGradientChange={ ( val ) =>
-						setAttributes( { borderColourGradient: val ?? '' } )
-					}
-					colourLinked={ true }
+					colourStates={ [
+						{
+							key: 'normal', label: __( 'Normal', 'sgs-blocks' ),
+							value: attributes.borderColour,
+							onChange: ( val ) => setAttributes( { borderColour: val ?? '' } ),
+							gradientValue: attributes.borderColourGradient,
+							onGradientChange: ( val ) => setAttributes( { borderColourGradient: val ?? '' } ),
+							linked: true,
+						},
+					] }
 					radiusValues={ {
 						base: attributes.borderRadius?.desktop ?? {},
 						tablet: attributes.borderRadius?.tablet ?? {},

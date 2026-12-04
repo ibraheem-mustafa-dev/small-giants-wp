@@ -5,6 +5,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import { SgsBorderControl } from '../../../components';
+import { ALL_BORDER_STYLES } from '../../../components/BorderStyleControl';
 
 // Attribute names per target, as render.php (grid) and render-tile.php (tile) read them.
 const NAMES = {
@@ -13,6 +14,8 @@ const NAMES = {
 		BorderStyle: 'borderStyle',
 		BorderColour: 'borderColour',
 		BorderColourGradient: 'borderColourGradient',
+		BorderColourHover: 'borderColourHover',
+		BorderColourHoverGradient: 'borderColourHoverGradient',
 		BorderRadius: 'borderRadius',
 	},
 	tile: {
@@ -34,65 +37,13 @@ export default function GalleryBorderControl( {
 	const key = ( part ) => NAMES[ prefix ][ part ];
 	const radius = attributes[ key( 'BorderRadius' ) ];
 
-	// The tile's border colour has a Hover tab (the helper reads tileBorderColourHover*); the grid wrapper has none.
-	const colourProps =
-		'tile' === prefix
-			? {
-					colourStates: [
-						{
-							key: 'normal',
-							label: __( 'Normal', 'sgs-blocks' ),
-							value: attributes.tileBorderColour,
-							onChange: ( val ) =>
-								setAttributes( {
-									tileBorderColour: val ?? '',
-								} ),
-							gradientValue: attributes.tileBorderColourGradient,
-							onGradientChange: ( val ) =>
-								setAttributes( {
-									tileBorderColourGradient: val ?? '',
-								} ),
-							linked: true,
-						},
-						{
-							key: 'hover',
-							label: __( 'Hover', 'sgs-blocks' ),
-							value: attributes.tileBorderColourHover,
-							onChange: ( val ) =>
-								setAttributes( {
-									tileBorderColourHover: val ?? '',
-								} ),
-							gradientValue:
-								attributes.tileBorderColourHoverGradient,
-							onGradientChange: ( val ) =>
-								setAttributes( {
-									tileBorderColourHoverGradient: val ?? '',
-								} ),
-							linked: true,
-						},
-					],
-			  }
-			: {
-					colourValue: attributes[ key( 'BorderColour' ) ],
-					onColourChange: ( val ) =>
-						setAttributes( {
-							[ key( 'BorderColour' ) ]: val ?? '',
-						} ),
-					colourGradientValue:
-						attributes[ key( 'BorderColourGradient' ) ],
-					onColourGradientChange: ( val ) =>
-						setAttributes( {
-							[ key( 'BorderColourGradient' ) ]: val ?? '',
-						} ),
-					colourLinked: true,
-			  };
-
 	return (
 		<>
 			{ /* Border + radius — collapsed into this same Layout family panel
 					   (was a standalone "Border" PanelBody further down; border is a
 					   box-shape property of the same `grid` wrapper element). */ }
 			<SgsBorderControl
+				styleOptions={ ALL_BORDER_STYLES }
 				widthValues={ attributes[ key( 'BorderWidth' ) ] ?? {} }
 				onWidthChange={ ( next ) =>
 					setAttributes( { [ key( 'BorderWidth' ) ]: next } )
@@ -103,7 +54,40 @@ export default function GalleryBorderControl( {
 					setAttributes( { [ key( 'BorderStyle' ) ]: val } )
 				}
 				colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-				{ ...colourProps }
+				colourStates={ [
+					{
+						key: 'normal',
+						label: __( 'Normal', 'sgs-blocks' ),
+						value: attributes[ key( 'BorderColour' ) ],
+						onChange: ( val ) =>
+							setAttributes( {
+								[ key( 'BorderColour' ) ]: val ?? '',
+							} ),
+						gradientValue:
+							attributes[ key( 'BorderColourGradient' ) ],
+						onGradientChange: ( val ) =>
+							setAttributes( {
+								[ key( 'BorderColourGradient' ) ]: val ?? '',
+							} ),
+						linked: true,
+					},
+					{
+						key: 'hover',
+						label: __( 'Hover', 'sgs-blocks' ),
+						value: attributes[ key( 'BorderColourHover' ) ],
+						onChange: ( val ) =>
+							setAttributes( {
+								[ key( 'BorderColourHover' ) ]: val ?? '',
+							} ),
+						gradientValue:
+							attributes[ key( 'BorderColourHoverGradient' ) ],
+						onGradientChange: ( val ) =>
+							setAttributes( {
+								[ key( 'BorderColourHoverGradient' ) ]: val ?? '',
+							} ),
+						linked: true,
+					},
+				] }
 				radiusValues={ {
 					base: radius?.desktop ?? {},
 					tablet: radius?.tablet ?? {},

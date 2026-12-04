@@ -686,13 +686,18 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
 if ( $border['base'] ) {
 	$css .= $root_sel . '{' . implode( ';', $border['base'] ) . ';}';
+}
+if ( $border['hover'] ) {
+	$css .= sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
 }
 if ( $border['tablet'] ) {
 	$css .= sgs_emit_tier_decls( $root_sel, array( 'tablet' => $border['tablet'] ) );
@@ -989,21 +994,8 @@ if ( $sgs_nd_placement_mobile !== $sgs_nd_placement_tablet || $sgs_nd_offset_mob
 	$css .= SGS_Breakpoints::media( 'mobile' ) . '{' . $close_sel . '{' . $sgs_nd_placement_decls_for( $sgs_nd_placement_mobile, $sgs_nd_offset_mobile ) . '}}';
 }
 
-// closeRadius (§4.10, Bean 2026-09-24) — tier object of CSS lengths, default
-// {} = today's hardcoded 4px (style.css's own `.sgs-nav-drawer__close` base
-// rule), emitted only when the operator actually sets a tier.
-if ( function_exists( 'sgs_emit_responsive_css' ) && is_array( $attributes['closeRadius'] ?? null ) && ! empty( $attributes['closeRadius'] ) ) {
-	$css .= sgs_emit_responsive_css(
-		$close_sel,
-		array(
-			array(
-				'value'        => $attributes['closeRadius'],
-				'css'          => 'border-radius',
-				'unit_default' => 'px',
-			),
-		)
-	);
-}
+// closeRadius (§4.10, Bean 2026-09-24): a tier object of CSS lengths, default {} = style.css's own 4px; painted with the close
+// box border by includes/nav-drawer-chrome-css.php through the shared border assembler.
 
 // ── Close-button LABEL typography (closeFontSize/closeFontFamily/closeFontWeight/
 // closeTextTransform/closeLetterSpacing — mirrors sgs/nav-bar-menu's burgerFontSize

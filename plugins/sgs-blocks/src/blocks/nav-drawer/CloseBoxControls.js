@@ -11,6 +11,7 @@
  * @package SGS\Blocks
  */
 
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __ } from '@wordpress/i18n';
 import { RangeControl } from '@wordpress/components';
 import {
@@ -31,6 +32,7 @@ export default function CloseBoxControls( { attributes, setAttributes } ) {
 		closeBorderWidth,
 		closeBorderStyle,
 		closeBorderColour,
+		closeBorderColourHover,
 		closeIconSize,
 		closeIconStrokeWidth,
 		closePadding,
@@ -40,6 +42,25 @@ export default function CloseBoxControls( { attributes, setAttributes } ) {
 	return (
 		<>
 			<SgsBorderControl
+				colourStates={ [
+					{
+						key: 'normal',
+						label: __( 'Normal', 'sgs-blocks' ),
+						value: closeBorderColour,
+						onChange: ( value ) =>
+					setAttributes( { closeBorderColour: value ?? '' } ),
+						linked: true,
+					},
+					{
+						key: 'hover',
+						label: __( 'Hover', 'sgs-blocks' ),
+						value: closeBorderColourHover,
+						onChange: ( val ) =>
+							setAttributes( { closeBorderColourHover: val ?? '' } ),
+						linked: true,
+					},
+				] }
+				styleOptions={ ALL_BORDER_STYLES }
 				label={ __( 'Close button border', 'sgs-blocks' ) }
 				widthValues={ closeBorderWidth ?? {} }
 				onWidthChange={ ( next ) =>
@@ -50,11 +71,6 @@ export default function CloseBoxControls( { attributes, setAttributes } ) {
 					setAttributes( { closeBorderStyle: value } )
 				}
 				colourLabel={ __( 'Close button border colour', 'sgs-blocks' ) }
-				colourValue={ closeBorderColour }
-				onColourChange={ ( value ) =>
-					setAttributes( { closeBorderColour: value ?? '' } )
-				}
-				colourLinked
 			/>
 			<ResponsiveLengthControl
 				label={ __( 'Close icon size', 'sgs-blocks' ) }

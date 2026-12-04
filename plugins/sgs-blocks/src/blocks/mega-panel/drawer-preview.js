@@ -21,6 +21,7 @@
 
 import { colourVar, isCssGradient } from '../../utils';
 import { fontFamilyCssValue } from '../../utils/typography-preview';
+import { radiusPreviewDecls } from '../../shared/nav-menu-panels/border-radius-tier-props';
 import {
 	drawerShellPreviewCss,
 	drawerTilePreviewCss,
@@ -209,7 +210,9 @@ function drawerPreviewBaseCss( scope, v ) {
 			v.drawerCardGap || '14px'
 		};align-items:center;align-content:center;flex:none;width:100%;` +
 		`border-style:solid;border-width:${ hasBorder ? '1px' : '0' };` +
-		`border-radius:${ v.drawerCardRadius || '0' };padding:${
+		`${
+			radiusPreviewDecls( v.drawerCardRadius ) || 'border-radius:0;'
+		}padding:${
 			v.drawerCardPadding || '0'
 		};` +
 		`${ cardDecls }${ borderPaint(

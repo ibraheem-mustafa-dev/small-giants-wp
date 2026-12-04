@@ -64,17 +64,9 @@ $icon_colour_gradient       = $attributes['iconColourGradient'] ?? '';
 $icon_colour_hover_gradient = $attributes['iconColourHoverGradient'] ?? '';
 $tb_stroke_grad_defs_used   = false;
 $text_colour                = $attributes['textColour'] ?? 'text';
-$icon_circle_border_radius  = isset( $attributes['iconCircleBorderRadius'] ) ? (string) $attributes['iconCircleBorderRadius'] : '50%';
-// iconCircleBorderWidth/Style/Colour (2026-09-10) — box-object family
-// (box_family 'iconCircleBorderWidth', mirrors sgs/hero's splitMediaBorderWidth
-// shape: sgs_box_object_shorthand() takes a MIXED value and guards internally,
-// but the riskiest caller casts first — see helpers-box.php docblock). Left
-// UNSET by default, so style.css's fallback (width 0, solid, rgba(0,0,0,.08))
-// paints no border; an operator's width rides the scoped custom-property
-// VALUE below, never inline (Spec 32 FR-32-4).
-$icon_circle_border_width_obj = is_array( $attributes['iconCircleBorderWidth'] ?? null ) ? $attributes['iconCircleBorderWidth'] : array();
-$icon_circle_border_style     = isset( $attributes['iconCircleBorderStyle'] ) ? (string) $attributes['iconCircleBorderStyle'] : '';
-$icon_circle_border_colour    = $attributes['iconCircleBorderColour'] ?? '';
+// The icon circle's border (iconCircleBorderWidth/Style/Colour/ColourHover/BorderRadius) prints through the shared
+// assembler further down, on the circle itself. Left unset it prints nothing, so style.css's fallback (width 0, solid,
+// rgba(0,0,0,.08), a full circle) paints no border.
 
 // --- Root-element background/text colour (+ hover), D636-style gradient siblings.
 // Mirrors sgs/testimonial-slider's `slider` wrapper element exactly (css:background-color
@@ -172,11 +164,6 @@ if ( 'icon-circle' === $badge_style ) {
 	if ( $text_colour_value ) {
 		$styles[] = '--sgs-trust-badge-text-colour: ' . $text_colour_value;
 	}
-	// Border-radius: only emit when it differs from the default (full circle).
-	if ( '' !== $icon_circle_border_radius && '50%' !== $icon_circle_border_radius ) {
-		$safe_radius = preg_replace( '/[^A-Za-z0-9\s%().,\-]/', '', $icon_circle_border_radius );
-		$styles[]    = '--sgs-trust-badge-circle-radius: ' . esc_attr( trim( $safe_radius ) );
-	}
 	// Shadow: only emit when non-empty (empty string = resets to CSS default).
 	// sgs_shadow_value_composed() composes the SHAPE-only attr (D621/D622
 	// colour-panel split) with the separate colour attr — a preset slug
@@ -185,19 +172,6 @@ if ( 'icon-circle' === $badge_style ) {
 	$safe_icon_circle_shadow = sgs_shadow_value_composed( $icon_circle_shadow, $icon_circle_shadow_colour );
 	if ( '' !== $safe_icon_circle_shadow ) {
 		$styles[] = '--sgs-trust-badge-circle-shadow: ' . $safe_icon_circle_shadow;
-	}
-	// Border width/style/colour: only emit when the operator has set something —
-	// unset means "inherit style.css's fallback" (Spec 32 FR-32-6): width 0,
-	// so the circle paints a border only once the operator sets a width.
-	$icon_circle_border_width_val = sgs_box_object_shorthand( $icon_circle_border_width_obj );
-	if ( null !== $icon_circle_border_width_val ) {
-		$styles[] = '--sgs-trust-badge-circle-border-width: ' . $icon_circle_border_width_val;
-	}
-	if ( '' !== $icon_circle_border_style ) {
-		$styles[] = '--sgs-trust-badge-circle-border-style: ' . sgs_border_style_keyword( $icon_circle_border_style );
-	}
-	if ( '' !== $icon_circle_border_colour ) {
-		$styles[] = '--sgs-trust-badge-circle-border-color: ' . sgs_colour_value( $icon_circle_border_colour );
 	}
 }
 
@@ -377,8 +351,10 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -386,6 +362,40 @@ if ( $border['base'] ) {
 	$tb_extra_scoped_css .= $root_sel . '{' . implode( ';', $border['base'] ) . ';}';
 }
 $tb_extra_scoped_css .= implode( '', $border['rules'] );
+if ( $border['hover'] ) {
+	$tb_extra_scoped_css .= sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
+}
+
+// The icon circle's own border (icon-circle badges only): width, style, colour, hover colour and radius through the
+// assembler, printed on the circle. style.css's fallback (no width, a faint solid colour, a full circle) shows through
+// whatever is left unset.
+if ( 'icon-circle' === $badge_style ) {
+	$tb_circle_sel    = $root_sel . ' .sgs-trust-bar__circle';
+	$tb_circle_border = sgs_border_element_decls(
+		$attributes,
+		'iconCircle',
+		$tb_circle_sel,
+		array(
+			'colour' => array(
+				'base'  => 'iconCircleBorderColour',
+				'hover' => 'iconCircleBorderColourHover',
+			),
+		)
+	);
+	if ( $tb_circle_border['base'] ) {
+		$tb_extra_scoped_css .= $tb_circle_sel . '{' . implode( ';', $tb_circle_border['base'] ) . ';}';
+	}
+	$tb_extra_scoped_css .= implode( '', $tb_circle_border['rules'] );
+	if ( $tb_circle_border['hover'] ) {
+		$tb_extra_scoped_css .= sgs_hover_state_rules( $tb_circle_sel, implode( ';', $tb_circle_border['hover'] ) );
+	}
+	if ( $tb_circle_border['tablet'] ) {
+		$tb_extra_scoped_css .= sgs_emit_tier_decls( $tb_circle_sel, array( 'tablet' => $tb_circle_border['tablet'] ) );
+	}
+	if ( $tb_circle_border['mobile'] ) {
+		$tb_extra_scoped_css .= sgs_emit_tier_decls( $tb_circle_sel, array( 'mobile' => $tb_circle_border['mobile'] ) );
+	}
+}
 if ( $border['tablet'] ) {
 	$tb_extra_scoped_css .= sgs_emit_tier_decls( $root_sel, array( 'tablet' => $border['tablet'] ) );
 }
@@ -432,7 +442,12 @@ $tb_extra_scoped_css .= sgs_trust_bar_icon_stroke_force_css( $attributes, $badge
 // Text-only badge look (fill, border, corner radius). The separator glyph is the same in every badge style: a row prints
 // it as a sibling after each badge, a grid inside each badge (a grid gives every direct child a cell); its colour, and
 // the grid's per-device rules (the end of each row, a centred last row), are scoped CSS.
-$tb_extra_scoped_css .= sgs_trust_bar_text_badge_css( $attributes, $badge_style, $root_sel );
+// A text badge width saved by the old single-length control ("2px") is that width on every side: the assembler reads a box.
+$tb_badge_attributes = $attributes;
+if ( is_string( $tb_badge_attributes['textBadgeBorderWidth'] ?? null ) && '' !== trim( $tb_badge_attributes['textBadgeBorderWidth'] ) ) {
+	$tb_badge_attributes['textBadgeBorderWidth'] = array_fill_keys( array( 'top', 'right', 'bottom', 'left' ), trim( $tb_badge_attributes['textBadgeBorderWidth'] ) );
+}
+$tb_extra_scoped_css .= sgs_trust_bar_text_badge_css( $tb_badge_attributes, $badge_style, $root_sel );
 $tb_sep_glyph         = sgs_trust_bar_separator_glyph( $attributes );
 $tb_sep_cell          = 'grid' === ( $attributes['layout'] ?? '' );
 $tb_separator_html    = $tb_sep_cell ? '' : sgs_trust_bar_separator_html( $tb_sep_glyph );

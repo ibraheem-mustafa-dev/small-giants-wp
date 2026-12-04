@@ -190,6 +190,7 @@ $reviews = 'inline' === $data_source ? array_values( $filtered_reviews ) : array
 
 require __DIR__ . '/render-wrapper.php';
 require __DIR__ . '/render-styles.php';
+require __DIR__ . '/render-pause-border.php';
 // ───────────────────────────────────────────────────────────────────────────
 // Schema.org JSON-LD (emitted before the wrapper element).
 // ───────────────────────────────────────────────────────────────────────────
@@ -226,8 +227,10 @@ $border = sgs_border_element_decls(
 	$gr_root_hi,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -241,6 +244,9 @@ if ( $border['mobile'] ) {
 	$gr_responsive_css .= sgs_emit_tier_decls( $gr_root_hi, array( 'mobile' => $border['mobile'] ) );
 }
 $gr_responsive_css .= implode( '', $border['rules'] );
+if ( $border['hover'] ) {
+	$gr_responsive_css .= sgs_hover_state_rules( $gr_root_hi, implode( ';', $border['hover'] ), ':focus-within' );
+}
 
 // Output responsive CSS if needed. wp_strip_all_tags (NOT esc_html) blocks a
 // </style> breakout while leaving CSS combinators like `>` intact (contract

@@ -18,7 +18,9 @@ import { register } from 'node:module';
 register(
 	'data:text/javascript,' +
 		encodeURIComponent(
-			"export async function load(url, context, nextLoad){ return url.endsWith('.json') ? nextLoad(url, { ...context, importAttributes: { type: 'json' } }) : nextLoad(url, context); }"
+			// `utils/border-preview.js` is the editor's border painter and needs the block editor: plain Node gets an empty one, so the JS twin
+			// prints no border here (the carve-out, see `withoutBorder`); `tests/js/media-shape-border.test.js` holds its output to the PHP assembler's.
+			"export async function load(url, context, nextLoad){ if (url.endsWith('/src/utils/border-preview.js')) { return { format: 'module', shortCircuit: true, source: 'export function sgsBorderPreview(){ return {}; }' }; } return url.endsWith('.json') ? nextLoad(url, { ...context, importAttributes: { type: 'json' } }) : nextLoad(url, context); }"
 		)
 );
 
@@ -30,6 +32,49 @@ const readJson = ( name ) => JSON.parse( fs.readFileSync( path.join( FIXTURES, n
 
 const { MEDIA_EMITTERS } = await load( 'src/components/media/emit/emitters.js' );
 const values = await load( 'src/components/media/emit/values.js' );
+
+/**
+ * The border carve-out. The `shape` atom's border is the one thing the two twins do not print byte for byte: PHP calls the shared
+ * assembler (`sgs_border_element_decls()`), and the editor paints through `utils/border-preview.js`, which plain Node cannot load
+ * (it is stubbed to print nothing). So for `shape` this keeps only what the twins still share, the mask and corner declarations
+ * (`mask*`, `*-radius`), and drops every other declaration, the gradient ring's `::before` rules and any rule left empty.
+ *
+ * @param {string} css One emitter's CSS.
+ * @return {string} The CSS without the border.
+ */
+function withoutBorder( css ) {
+	const keep = ( prop ) => /^(-webkit-)?mask/.test( prop ) || /-radius$/.test( prop ) || 'border-radius' === prop;
+	const walk = ( text ) => {
+		let out = '';
+		let i = 0;
+		while ( i < text.length ) {
+			const open = text.indexOf( '{', i );
+			if ( -1 === open ) {
+				break;
+			}
+			let depth = 1;
+			let j = open + 1;
+			while ( j < text.length && depth > 0 ) {
+				depth += '{' === text[ j ] ? 1 : '}' === text[ j ] ? -1 : 0;
+				j++;
+			}
+			const prelude = text.slice( i, open ).trim();
+			const body = text.slice( open + 1, j - 1 );
+			if ( prelude.startsWith( '@' ) ) {
+				const inner = walk( body );
+				out += inner ? `${ prelude }{${ inner }}` : '';
+			} else if ( ! prelude.includes( '::before' ) ) {
+				const decls = body.split( ';' ).filter( ( d ) => d.trim() && keep( d.split( ':' )[ 0 ].trim() ) );
+				out += decls.length ? `${ prelude }{${ decls.join( ';' ) };}` : '';
+			}
+			i = j;
+		}
+		return out;
+	};
+	return walk( css );
+}
+/** Compare one case's emitter output: `shape` without its border, every other atom byte for byte. */
+const comparable = ( atom, css ) => ( 'shape' === atom ? withoutBorder( css ) : css );
 
 let fail = 0;
 const ck = ( name, cond, extra = '' ) => {
@@ -189,19 +234,19 @@ const printedBy = {};
 let mismatches = 0;
 const shown = [];
 for ( const c of cases ) {
-	const js = MEDIA_EMITTERS[ c.atom ]( c.slot, c.attrs, c.uid, c.helper );
-	const ph = php[ c.id ];
+	const js = comparable( c.atom, MEDIA_EMITTERS[ c.atom ]( c.slot, c.attrs, c.uid, c.helper ) );
+	const ph = comparable( c.atom, php[ c.id ] );
 	if ( js !== ph ) {
 		mismatches++;
 		if ( shown.length < 6 ) {
 			shown.push( `${ c.id }\n      JS : ${ js }\n      PHP: ${ ph }` );
 		}
 	}
-	if ( js ) {
+	if ( MEDIA_EMITTERS[ c.atom ]( c.slot, c.attrs, c.uid, c.helper ) || php[ c.id ] ) {
 		printedBy[ c.atom ] = ( printedBy[ c.atom ] || 0 ) + 1;
 	}
 }
-ck( `PHP and JS print identical CSS in all ${ cases.length } cases (${ atomIds.length } atoms)`, 0 === mismatches, `${ mismatches } differ:\n    ${ shown.join( '\n    ' ) }` );
+ck( `PHP and JS print identical CSS in all ${ cases.length } cases (${ atomIds.length } atoms; the shape atom's border carved out, see withoutBorder)`, 0 === mismatches, `${ mismatches } differ:\n    ${ shown.join( '\n    ' ) }` );
 
 // 1b. Print order: the JS map lists the atoms in the order PHP sorts them, and a slot's CSS (every atom's string
 // joined in that order) is identical on both sides, not merely the same set of strings.
@@ -212,10 +257,10 @@ const slotCaseKeys = new Set( cases.map( ( c ) => c.id.split( '|' ).slice( 0, 1 
 for ( const key of slotCaseKeys ) {
 	const [ label, h, w ] = [ key.split( '|' )[ 0 ], key.split( '|' )[ 1 ], key.split( '|' )[ 2 ] ];
 	const own = cases.filter( ( c ) => c.id.startsWith( label + '|' ) && c.id.endsWith( `|${ h }|${ w }` ) );
-	const jsJoined = own.map( ( c ) => MEDIA_EMITTERS[ c.atom ]( c.slot, c.attrs, c.uid, c.helper ) ).join( '' );
+	const jsJoined = own.map( ( c ) => comparable( c.atom, MEDIA_EMITTERS[ c.atom ]( c.slot, c.attrs, c.uid, c.helper ) ) ).join( '' );
 	const phpJoined = php.__order
 		.map( ( id ) => own.find( ( c ) => c.atom.replace( /-/g, '_' ) === id ) )
-		.map( ( c ) => ( c ? php[ c.id ] : '' ) )
+		.map( ( c ) => ( c ? comparable( c.atom, php[ c.id ] ) : '' ) )
 		.join( '' );
 	if ( jsJoined !== phpJoined ) {
 		orderMismatches++;

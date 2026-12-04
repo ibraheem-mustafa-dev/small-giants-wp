@@ -8,12 +8,18 @@ import {
 import {
 	IconPicker,
 	ResponsiveLengthControl,
+	SgsBorderControl,
 	SgsLengthControl,
 } from '../../components';
 import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
 } from '../../components/primitives';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	radiusTierValues,
+	writeRadiusTier,
+} from '../../shared/nav-menu-panels/border-radius-tier-props';
 import OrnamentFramesControls from './OrnamentFramesControls';
 import ExpanderCaretControls from './ExpanderCaretControls';
 import CaretBoxControls from './CaretBoxControls';
@@ -281,13 +287,21 @@ export default function RowExtrasPanel( { attributes, setAttributes } ) {
 							setAttributes( { itemMediaHeight: obj } )
 						}
 					/>
-					<SgsLengthControl
-						label={ __( 'Image corner radius', 'sgs-blocks' ) }
-						value={ itemMediaRadius || '' }
-						onChange={ ( val ) =>
-							setAttributes( { itemMediaRadius: val || '' } )
+					<SgsBorderControl
+						showWidth={ false }
+						showColour={ false }
+						styleOptions={ ALL_BORDER_STYLES }
+						radiusLabel={ __( 'Image corner radius', 'sgs-blocks' ) }
+						radiusValues={ radiusTierValues( itemMediaRadius ) }
+						onRadiusChange={ ( tier, next ) =>
+							writeRadiusTier(
+								itemMediaRadius,
+								'itemMediaRadius',
+								setAttributes,
+								tier,
+								next
+							)
 						}
-						presets={ false }
 					/>
 				</>
 			) }

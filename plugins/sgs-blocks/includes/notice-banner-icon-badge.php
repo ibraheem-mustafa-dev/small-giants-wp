@@ -145,7 +145,8 @@ if ( ! function_exists( 'sgs_notice_banner_icon_badge_css' ) ) {
 			$badge_sel,
 			array(
 				'colour' => array(
-					'base' => 'iconCircleBorderColour',
+					'base'  => 'iconCircleBorderColour',
+					'hover' => 'iconCircleBorderColourHover',
 				),
 			)
 		);
@@ -159,6 +160,9 @@ if ( ! function_exists( 'sgs_notice_banner_icon_badge_css' ) ) {
 			$css[] = SGS_Breakpoints::media( 'mobile' ) . '{' . $badge_sel . '{' . implode( ';', $border['mobile'] ) . ';}}';
 		}
 		$css = array_merge( $css, $border['rules'] );
+		if ( $border['hover'] ) {
+			$css[] = sgs_hover_state_rules( $badge_sel, implode( ';', $border['hover'] ), ':focus-within' );
+		}
 
 		// --- Shadow (base + hover-colour) -----------------------------------
 		// iconCircleShadow defaults to 'none' (Bean-ruled — a strip banner

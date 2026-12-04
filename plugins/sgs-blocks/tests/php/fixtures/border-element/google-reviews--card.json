@@ -134,6 +134,12 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px"
         ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review:focus-visible,.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
         "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
             "scrollbar-width:thin"
         ],
@@ -153,6 +159,12 @@
             "border-width:2px 2px 2px 2px",
             "position:relative"
         ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
         " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review::before": [
             "-webkit-mask-composite:xor",
             "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
@@ -165,6 +177,12 @@
             "padding:2px",
             "pointer-events:none",
             "position:absolute"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review:focus-visible,.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review:focus-visible::before,.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__review:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
         ],
         "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
             "scrollbar-width:thin"

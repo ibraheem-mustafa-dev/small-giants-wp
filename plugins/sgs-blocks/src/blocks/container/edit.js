@@ -26,6 +26,7 @@ import {
 	SeparatorsPanel,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import BuiltinButtonPanel from '../../components/BuiltinButtonPanel';
 import CarouselDotsPanel from '../../components/CarouselDotsPanel';
 import ScrollSidewaysPanel from './components/ScrollSidewaysPanel';
@@ -1054,6 +1055,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
              matching sgs/product-card + sgs/quote. Border-radius is unchanged
              (stays WP-native). */ }
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

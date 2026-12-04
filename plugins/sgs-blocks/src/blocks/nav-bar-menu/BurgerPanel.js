@@ -1,3 +1,4 @@
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	PanelBody,
@@ -149,6 +150,7 @@ export default function BurgerPanel( {
 				burgerBorderWidth: stored.burgerBorderWidth,
 				burgerBorderStyle: stored.burgerBorderStyle,
 				burgerBorderColour: stored.burgerBorderColour,
+				burgerBorderColourHover: stored.burgerBorderColourHover,
 				burgerBarGap: stored.burgerBarGap,
 				burgerBarThickness: stored.burgerBarThickness,
 				burgerTextGap: stored.burgerTextGap,
@@ -170,6 +172,7 @@ export default function BurgerPanel( {
 		burgerBorderWidth,
 		burgerBorderStyle,
 		burgerBorderColour,
+		burgerBorderColourHover,
 		burgerBarGap,
 		burgerBarThickness,
 		burgerTextGap,
@@ -676,6 +679,25 @@ export default function BurgerPanel( {
 			</ResponsiveOverride>
 
 			<SgsBorderControl
+				colourStates={ [
+					{
+						key: 'normal',
+						label: __( 'Normal', 'sgs-blocks' ),
+						value: burgerBorderColour,
+						onChange: ( value ) =>
+					setAttributes( { burgerBorderColour: value ?? '' } ),
+						linked: true,
+					},
+					{
+						key: 'hover',
+						label: __( 'Hover', 'sgs-blocks' ),
+						value: burgerBorderColourHover,
+						onChange: ( val ) =>
+							setAttributes( { burgerBorderColourHover: val ?? '' } ),
+						linked: true,
+					},
+				] }
+				styleOptions={ ALL_BORDER_STYLES }
 				label={ __( 'Button border', 'sgs-blocks' ) }
 				widthValues={ burgerBorderWidth ?? {} }
 				onWidthChange={ ( next ) =>
@@ -686,11 +708,6 @@ export default function BurgerPanel( {
 					setAttributes( { burgerBorderStyle: value } )
 				}
 				colourLabel={ __( 'Button border colour', 'sgs-blocks' ) }
-				colourValue={ burgerBorderColour }
-				onColourChange={ ( value ) =>
-					setAttributes( { burgerBorderColour: value ?? '' } )
-				}
-				colourLinked
 			/>
 
 			<ToggleControl

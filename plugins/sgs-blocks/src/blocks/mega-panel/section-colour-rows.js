@@ -145,6 +145,8 @@ export default function sectionColourRows( {
 			attrs: {
 				base: 'drawerCardBorderColour',
 				gradient: 'drawerCardBorderColourGradient',
+				hover: 'drawerCardBorderColourHover',
+				hoverGradient: 'drawerCardBorderColourHoverGradient',
 			},
 			attributes,
 			setAttributes,
