@@ -24,8 +24,9 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 	 * own rule for the same element, so the chosen colour wins without a
 	 * source-order tie. The step indicator's resting rule excludes the current
 	 * and complete items (which have their own control), and the '?' toggle's
-	 * rule excludes its hover and focus state (the stylesheet inverts the toggle
-	 * there, so a fixed glyph colour would vanish on the dark fill).
+	 * resting glyph and ground rules exclude its hover and focus state (the stylesheet
+	 * inverts the toggle there, so a fixed glyph colour would vanish on the dark fill)
+	 * unless the client sets that part's hover value.
 	 *
 	 * @param array  $attributes Root block attributes.
 	 * @param string $root_sel   The instance's scoped root selector.
@@ -50,10 +51,29 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 			$attributes,
 			array( 'base' => 'headerEyebrowColour' )
 		);
-		$css .= sgs_text_states_css(
-			$showcase . ' .sgs-info-toggle:not(:hover):not(:focus-visible)',
+		// The '?' toggle: its glyph, ground and border. The resting rules keep off the hover and focus state (the stylesheet
+		// fills the toggle dark there) until the client sets a hover value for that part; then the part's own hover rule, which
+		// the helpers print inside the touch guard, takes the state over.
+		$toggle      = $showcase . ' .sgs-info-toggle';
+		$toggle_rest = $toggle . ':not(:hover):not(:focus-visible)';
+		$css        .= sgs_text_states_css(
+			'' !== (string) ( $attributes['infoToggleColourHover'] ?? '' ) ? $toggle : $toggle_rest,
 			$attributes,
-			array( 'base' => 'infoToggleColour' )
+			array(
+				'base'  => 'infoToggleColour',
+				'hover' => 'infoToggleColourHover',
+			)
+		);
+		$bg_has_hover = '' !== ( (string) ( $attributes['infoToggleBgHover'] ?? '' ) . (string) ( $attributes['infoToggleBgHoverGradient'] ?? '' ) );
+		$css        .= sgs_fill_states_css(
+			$bg_has_hover ? $toggle : $toggle_rest,
+			$attributes,
+			array(
+				'base'           => 'infoToggleBg',
+				'gradient'       => 'infoToggleBgGradient',
+				'hover'          => 'infoToggleBgHover',
+				'hover_gradient' => 'infoToggleBgHoverGradient',
+			)
 		);
 		$css .= sgs_text_states_css(
 			$rest . ' .sgs-choice-flow__stepper-circle,' . $rest . ' .sgs-choice-flow__stepper-label',
@@ -76,9 +96,12 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 			array( 'base' => 'stageNoteBorderColour' )
 		);
 		$css .= sgs_border_states_css(
-			$showcase . ' .sgs-info-toggle',
+			$toggle,
 			$attributes,
-			array( 'base' => 'infoToggleBorderColour' )
+			array(
+				'base'  => 'infoToggleBorderColour',
+				'hover' => 'infoToggleBorderColourHover',
+			)
 		);
 
 		// The step indicator's active ring follows the active colour too.

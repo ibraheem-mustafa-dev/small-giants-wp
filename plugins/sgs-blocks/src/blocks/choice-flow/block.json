@@ -127,9 +127,21 @@
 					"prefix": "infoToggle",
 					"attrMap": {
 						"css:color": "infoToggleColour",
+						"css:background-color": "infoToggleBg",
+						"css:background-image": "infoToggleBgGradient",
 						"css:border-color": "infoToggleBorderColour"
 					},
-					"_note": "The round ? button beside a showcase option (.sgs-info-toggle); its colours are painted by includes/choice-flow-colour.php::sgs_choice_flow_colour_rules_css."
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "infoToggleColourHover",
+								"css:background-color": "infoToggleBgHover",
+								"css:background-image": "infoToggleBgHoverGradient",
+								"css:border-color": "infoToggleBorderColourHover"
+							}
+						}
+					},
+					"_note": "The round ? button beside a showcase option (.sgs-info-toggle); its colours are painted by includes/choice-flow-colour.php::sgs_choice_flow_colour_rules_css. Unset hover values keep the stylesheet's dark hover."
 				},
 				"back": {
 					"selector": ".sgs-choice-flow__nav-back",
@@ -651,6 +663,36 @@
 			"type": "string",
 			"default": "",
 			"description": "The option cards' '?' toggle border colour (showcase). Empty mixes the border colour 94% with the text colour."
+		},
+		"infoToggleColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The option cards' '?' toggle glyph colour on hover and keyboard focus (showcase). Empty keeps the stylesheet's inverse text colour."
+		},
+		"infoToggleBg": {
+			"type": "string",
+			"default": "",
+			"description": "The option cards' '?' toggle ground colour at rest (showcase). Empty keeps the stylesheet's soft surface."
+		},
+		"infoToggleBgGradient": {
+			"type": "string",
+			"default": "",
+			"description": "The option cards' '?' toggle gradient ground at rest. Wins over infoToggleBg when set."
+		},
+		"infoToggleBgHover": {
+			"type": "string",
+			"default": "",
+			"description": "The option cards' '?' toggle ground colour on hover and keyboard focus (showcase). Empty keeps the stylesheet's dark fill."
+		},
+		"infoToggleBgHoverGradient": {
+			"type": "string",
+			"default": "",
+			"description": "The option cards' '?' toggle gradient ground on hover and keyboard focus. Wins over infoToggleBgHover when set."
+		},
+		"infoToggleBorderColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The option cards' '?' toggle border colour on hover and keyboard focus (showcase). Empty keeps the resting border colour."
 		},
 		"optionMediaSize": {
 			"type": "object",

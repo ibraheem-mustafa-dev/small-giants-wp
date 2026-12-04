@@ -101,18 +101,39 @@ export default function choiceFlowColourRows( { attributes, setAttributes } ) {
 				attributes,
 				setAttributes,
 			} ),
+		// The '?' toggle paints its own disc under the glyph, so the glyph and the border take a hover colour only (a clipped
+		// text gradient would hide the disc, and a border gradient ring would pull the absolutely placed toggle out of its
+		// corner); the ground takes the full set.
 		textRow( {
 			key: 'toggle',
 			heading: __( 'Option cards', 'sgs-blocks' ),
 			label: __( 'Option ’?’ toggle', 'sgs-blocks' ),
-			attrs: { base: 'infoToggleColour' },
+			attrs: {
+				base: 'infoToggleColour',
+				hover: 'infoToggleColourHover',
+			},
+			attributes,
+			setAttributes,
+		} ),
+		fillRow( {
+			key: 'toggle-bg',
+			label: __( 'Option ’?’ toggle ground', 'sgs-blocks' ),
+			attrs: {
+				base: 'infoToggleBg',
+				gradient: 'infoToggleBgGradient',
+				hover: 'infoToggleBgHover',
+				hoverGradient: 'infoToggleBgHoverGradient',
+			},
 			attributes,
 			setAttributes,
 		} ),
 		fillRow( {
 			key: 'toggle-border',
 			label: __( 'Option ’?’ toggle border', 'sgs-blocks' ),
-			attrs: { base: 'infoToggleBorderColour' },
+			attrs: {
+				base: 'infoToggleBorderColour',
+				hover: 'infoToggleBorderColourHover',
+			},
 			attributes,
 			setAttributes,
 		} ),
