@@ -197,9 +197,12 @@ export function recordView( record, { openers = {}, rootComponent = null } = {} 
 		if ( ! NO_COLOUR.has( String( st[ 'background-color' ] ?? '' ).toLowerCase() ) || ! UNSET.has( st[ 'background-image' ] ?? '' ) || ! [ NO_COLOUR, UNSET ].some( ( set ) => set.has( String( st.background ?? '' ).toLowerCase() ) ) || ! UNSET.has( st[ 'box-shadow' ] ?? '' ) ) {
 			return true;
 		}
-		// A border on one side is a rule or underline (a link row's hairline divider), not a box; a box has two or more.
-		return [ 'top', 'right', 'bottom', 'left' ].filter( ( side ) => ! zeroWidth( st[ `border-${ side }-width` ] ) && ! UNSET.has( st[ `border-${ side }-style` ] ?? '' ) ).length >= BOX_SIDES;
+		return drawsBorderBox( st );
 	};
+	// Whether the element draws a border box: two or more drawn sides (a border on one side is a rule or underline, a link row's
+	// hairline divider, not a box). The background and shadow of ownPaint are not read.
+	const drawsBorderBox = ( st ) => [ 'top', 'right', 'bottom', 'left' ].filter( ( side ) => ! zeroWidth( st[ `border-${ side }-width` ] ) && ! UNSET.has( st[ `border-${ side }-style` ] ?? '' ) ).length >= BOX_SIDES;
+	const ownBorder = ( e ) => drawsBorderBox( declared( e ) );
 	const parentsOf = ( e ) => {
 		const rec = entry( e );
 		return rec ? { parent: rec.template.parent, realParent: rec.template.realParent, chain: rec.template.parentChain } : null;
@@ -235,7 +238,7 @@ export function recordView( record, { openers = {}, rootComponent = null } = {} 
 		const pr = renderedParent ? keyOf( renderedParent ) : null;
 		rec && pr && renderedParent.template === e.template && rec.template.realParent !== pr && note( e, 'parent', rec.template.realParent, pr );
 	};
-	return { has: ( e ) => !! entry( e ), entry, attr, realTag, declared, holeProps, ownPaint, describe, childrenOf, repeated, linkRun, parentsOf, checkParent, disagreements, untranslated, openers, surfaces: record?.surfaces ?? {}, sources: record?.sources ?? null, recordOf: ( id ) => record?.surfaces?.[ id ] ?? null, elements: els };
+	return { has: ( e ) => !! entry( e ), entry, attr, realTag, declared, holeProps, ownPaint, ownBorder, describe, childrenOf, repeated, linkRun, parentsOf, checkParent, disagreements, untranslated, openers, surfaces: record?.surfaces ?? {}, sources: record?.sources ?? null, recordOf: ( id ) => record?.surfaces?.[ id ] ?? null, elements: els };
 }
 
 // The surface the proposal is for, read from the record's `surfaces` and the elements' memberships: { id, kind, parent: { id,

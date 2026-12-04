@@ -73,6 +73,7 @@ export function buildWrapperStyle( attributes, tier = 'desktop' ) {
 	);
 	setColour( '--sgs-choice-flow-eyebrow', attributes.headerEyebrowColour );
 	setColour( '--sgs-choice-flow-toggle', attributes.infoToggleColour );
+	setColour( '--sgs-choice-flow-toggle-bg', attributes.infoToggleBg );
 	setColour(
 		'--sgs-choice-flow-toggle-border',
 		attributes.infoToggleBorderColour

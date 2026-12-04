@@ -586,7 +586,7 @@
 	width: 30px;
 	height: 30px;
 	border-color: var( --sgs-choice-flow-toggle-border, color-mix( in srgb, var( --wp--preset--color--border, #d4dbe5 ) 94%, var( --wp--preset--color--text, #1a202c ) ) );
-	background-color: color-mix( in srgb, var( --wp--preset--color--surface-alt, #fff ) 94%, transparent );
+	background-color: var( --sgs-choice-flow-toggle-bg, color-mix( in srgb, var( --wp--preset--color--surface-alt, #fff ) 94%, transparent ) );
 	color: var( --sgs-choice-flow-toggle, var( --wp--preset--color--text, #1a202c ) );
 	font-size: 14px;
 	font-weight: 400;

@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Colour-row hover survey: every textRow / fillRow call that gives only a resting colour for an element that has a hover or focus state.
+
+The shared colour rows (src/components/colour-variants/textRow.js, fillRow.js) take `hover` and `gradient` attributes, but a
+block's colour-rows file may pass only `base`. A client then cannot colour the element's hover, and the block's own fixed hover
+(a dark fill, an underline colour) stays. This script finds those rows.
+
+How it reads, with no file read by hand:
+  1. Every `textRow(` / `fillRow(` call under src/blocks/<block>/ is cut out (brackets matched outside quotes, comments blanked)
+     and its `attrs: { ... }` literal read: `base`, `hover`, `gradient`, `hoverGradient`, `current`, `currentGradient`. A call
+     bound with `get` / `set` (a non-top-level value) or whose attrs are not string literals is counted as unresolved, never guessed.
+  2. A row with a literal `base` and no `hover` names an element. The element is the part `setting_placements` (the framework DB,
+     read-only) records for the base setting at rest: its part name and selector. A setting with no placement is counted as
+     "no element found".
+  3. The element has a hover or focus state when ANY of these holds, each named in the finding:
+       placement  the DB records a hover or focus placement on the same part that paints a property the base row paints (the
+                  block's fixed hover behaviours included; the universal focus-ring setting is ignored);
+       css        a stylesheet or PHP file of the block (or src/shared, or the block's includes files) holds a rule for the
+                  part's class followed by :hover, :focus, :focus-visible or :focus-within;
+       markup     the part's class sits on an <a> or <button> tag in the block's render source.
+     Anything else is `no-state-evidence` (counted, not listed as a finding).
+
+Modes:
+  --survey        print the findings grouped by block, with the counts (default).
+  --check         exit 1 when there is a finding. Red on today's tree by design (the rows are fixed block by block in later
+                  batches); it is registered in no gate until the list is empty.
+  --json          the survey as JSON.
+  --self-test     prove the parser and the classifier on synthetic input (exit 0 when every check passes).
+
+There is no --fix: giving a row its hover attribute is a design (a new setting, its render rule, its default) per block, proved
+by that block's own test.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sqlite3
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "lib"))
+import framework_db  # noqa: E402
+
+PLUGIN = HERE.parent
+BLOCKS = PLUGIN / "src" / "blocks"
+ROW_CALL = re.compile(r"\b(textRow|fillRow)\s*\(")
+STATE_KEYS = ("base", "hover", "gradient", "hoverGradient", "current", "currentGradient")
+HOVER_STATES = ("hover", "focus", "focus-visible", "active")
+
+
+def blank_comments(src: str) -> str:
+    """The source with comments replaced by spaces (offsets kept); string and template literals are left alone."""
+    out = []
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if c in "\"'`":
+            j = i + 1
+            while j < n and src[j] != c:
+                j += 2 if src[j] == "\\" else 1
+            out.append(src[i : j + 1])
+            i = j + 1
+        elif src.startswith("//", i):
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i))
+            i = j
+        elif src.startswith("/*", i):
+            j = src.find("*/", i)
+            j = n if j < 0 else j + 2
+            out.append(re.sub(r"[^\n]", " ", src[i:j]))
+            i = j
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def match_close(src: str, open_at: int) -> int:
+    """The index of the bracket closing the one at open_at, or -1."""
+    pairs = {"(": ")", "{": "}", "[": "]"}
+    stack = [pairs[src[open_at]]]
+    i, n = open_at + 1, len(src)
+    while i < n and stack:
+        c = src[i]
+        if c in "\"'`":
+            j = i + 1
+            while j < n and src[j] != c:
+                j += 2 if src[j] == "\\" else 1
+            i = j + 1
+            continue
+        if c in pairs:
+            stack.append(pairs[c])
+        elif c == stack[-1]:
+            stack.pop()
+        i += 1
+    return i - 1 if not stack else -1
+
+
+def top_level_entries(body: str) -> list[str]:
+    """The comma-separated entries of an object literal body, brackets and strings respected."""
+    parts, depth, start, i, n = [], 0, 0, 0, len(body)
+    while i < n:
+        c = body[i]
+        if c in "\"'`":
+            j = i + 1
+            while j < n and body[j] != c:
+                j += 2 if body[j] == "\\" else 1
+            i = j + 1
+            continue
+        if c in "({[":
+            depth += 1
+        elif c in ")}]":
+            depth -= 1
+        elif c == "," and depth == 0:
+            parts.append(body[start:i])
+            start = i + 1
+        i += 1
+    parts.append(body[start:])
+    return [p.strip() for p in parts if p.strip()]
+
+
+def read_calls(src: str) -> list[dict]:
+    """Every textRow / fillRow call in the source: { fn, key, attrs: {name: literal | None}, bound, line }."""
+    clean = blank_comments(src)
+    calls = []
+    for m in ROW_CALL.finditer(clean):
+        open_at = m.end() - 1
+        close = match_close(clean, open_at)
+        if close < 0:
+            continue
+        arg = clean[open_at + 1 : close].strip()
+        if not arg.startswith("{"):
+            calls.append({"fn": m.group(1), "key": None, "attrs": {}, "bound": False, "dynamic": True, "line": clean.count("\n", 0, m.start()) + 1})
+            continue
+        entries = top_level_entries(arg[1 : match_close(arg, 0)])
+        key, attrs, bound, dynamic = None, {}, False, False
+        for e in entries:
+            em = re.match(r"(\w+)\s*(?::\s*(.*))?$", e, re.DOTALL)
+            if not em:
+                continue
+            name, value = em.group(1), (em.group(2) or "").strip()
+            if name == "key":
+                km = re.match(r"""^['"]([^'"]+)['"]$""", value)
+                key = km.group(1) if km else None
+            elif name in ("get", "set"):
+                bound = True
+            elif name == "attrs":
+                if not value.startswith("{"):
+                    dynamic = True
+                    continue
+                for a in top_level_entries(value[1 : match_close(value, 0)]):
+                    am = re.match(r"(\w+)\s*(?::\s*(.*))?$", a, re.DOTALL)
+                    if not am or am.group(1) not in STATE_KEYS:
+                        continue
+                    lit = re.match(r"""^['"]([^'"]+)['"]$""", (am.group(2) or "").strip())
+                    attrs[am.group(1)] = lit.group(1) if lit else None
+        calls.append({"fn": m.group(1), "key": key, "attrs": attrs, "bound": bound, "dynamic": dynamic, "line": clean.count("\n", 0, m.start()) + 1})
+    return calls
+
+
+def classify(call: dict) -> str:
+    """'bound', 'unresolved', 'has-hover' or 'base-only' for one call."""
+    if call["bound"]:
+        return "bound"
+    attrs = call["attrs"]
+    if call.get("dynamic") or ("base" in attrs and attrs["base"] is None) or "base" not in attrs:
+        return "unresolved"
+    if "hover" in attrs or "hoverGradient" in attrs:
+        return "has-hover"
+    return "base-only"
+
+
+def class_of(selector: str) -> str | None:
+    """The last class token of a selector (`.a .b:hover` gives `b`), or None."""
+    found = re.findall(r"\.([A-Za-z_][\w-]*)", selector or "")
+    return found[-1] if found else None
+
+
+def state_evidence(cls: str, texts: dict[str, str], markup: str) -> list[str]:
+    """The reasons class `cls` has a hover or focus state in these texts (path -> source) and render markup."""
+    why = []
+    rule = re.compile(r"\." + re.escape(cls) + r"(?![\w-])[^{},;\s]*:(?:hover|focus-visible|focus-within|focus|active)\b")
+    for path, text in texts.items():
+        if rule.search(text):
+            why.append(f"css:{path}")
+    tag = re.compile(r"<(?:a|button)\b[^>]*\bclass\s*=\s*[\"'][^\"']*(?<![\w-])" + re.escape(cls) + r"(?![\w-])")
+    if tag.search(markup):
+        why.append("markup:a-or-button")
+    return why
+
+
+def has_state_placement(con: sqlite3.Connection, slug: str, part: str, props: set[str]) -> bool:
+    """Whether the DB records a hover or focus placement on the part that paints one of the base row's own properties
+    (the universal focus ring and text-stroke settings paint other properties, so they do not count)."""
+    for setting, raw in con.execute(
+        "select setting, props from setting_placements where block_slug=? and part=? and state in ('hover','focus') and setting != 'sgsFocusRests'",
+        (slug, part),
+    ):
+        if props & set(json.loads(raw or "[]")):
+            return True
+    return False
+
+
+def block_texts(block_dir: Path) -> tuple[dict[str, str], str]:
+    """The block's stylesheets, PHP and JS (path -> text) and its render source."""
+    texts: dict[str, str] = {}
+    roots = [block_dir, PLUGIN / "src" / "shared"]
+    for root in roots:
+        for f in root.rglob("*"):
+            if f.suffix in (".css", ".php", ".js") and f.is_file() and "node_modules" not in f.parts:
+                texts[str(f.relative_to(PLUGIN)).replace("\\", "/")] = f.read_text(encoding="utf-8", errors="replace")
+    stem = block_dir.name
+    for f in (PLUGIN / "includes").glob(f"{stem}*.php"):
+        texts[str(f.relative_to(PLUGIN)).replace("\\", "/")] = f.read_text(encoding="utf-8", errors="replace")
+    markup = "\n".join(t for p, t in texts.items() if p.endswith(".php"))
+    return texts, markup
+
+
+def survey(db_path: str | None = None) -> dict:
+    """{ findings: [...], counts: {...} } for the whole tree."""
+    con = sqlite3.connect(f"file:{db_path or framework_db.framework_db_path()}?mode=ro", uri=True)
+    findings, counts = [], {"calls": 0, "bound": 0, "unresolved": 0, "has-hover": 0, "base-only": 0, "no-element": 0, "no-state-evidence": 0}
+    for js in sorted(BLOCKS.glob("*/**/*.js")):
+        block_dir = BLOCKS / js.relative_to(BLOCKS).parts[0]
+        if not (block_dir / "block.json").is_file() or "node_modules" in js.parts:
+            continue
+        slug = json.loads((block_dir / "block.json").read_text(encoding="utf-8")).get("name", "")
+        calls = read_calls(js.read_text(encoding="utf-8", errors="replace"))
+        if not calls:
+            continue
+        texts, markup = block_texts(block_dir)
+        for call in calls:
+            counts["calls"] += 1
+            kind = classify(call)
+            counts[kind] = counts.get(kind, 0) + 1
+            if kind != "base-only":
+                continue
+            base = call["attrs"]["base"]
+            rows = con.execute("select part, selector, state, props from setting_placements where block_slug=? and setting=?", (slug, base)).fetchall()
+            rest = [r for r in rows if r[2] in (None, "", "rest")]
+            if not rest:
+                counts["no-element"] += 1
+                continue
+            part, selector = rest[0][0], rest[0][1]
+            cls = class_of(selector) or part
+            why = []
+            if has_state_placement(con, slug, part, set(json.loads(rest[0][3] or "[]"))):
+                why.append("placement:hover-or-focus-paint")
+            why += state_evidence(cls, texts, markup)
+            if not why:
+                counts["no-state-evidence"] += 1
+                continue
+            findings.append({
+                "block": slug, "file": str(js.relative_to(PLUGIN)).replace("\\", "/"), "line": call["line"], "fn": call["fn"],
+                "row": call["key"], "base": base, "part": part, "has": sorted(call["attrs"]), "evidence": why,
+            })
+    return {"findings": findings, "counts": counts}
+
+
+def render(result: dict) -> str:
+    by_block: dict[str, list[dict]] = {}
+    for f in result["findings"]:
+        by_block.setdefault(f["block"], []).append(f)
+    lines = []
+    for block, rows in sorted(by_block.items()):
+        lines.append(f"{block} ({len(rows)})")
+        for r in rows:
+            lines.append(f"  {r['fn']} '{r['row']}' base={r['base']} part={r['part']} [{r['file']}:{r['line']}] via {', '.join(r['evidence'])}")
+    c = result["counts"]
+    lines.append("")
+    lines.append(f"findings {len(result['findings'])} in {len(by_block)} blocks; calls {c['calls']}: has-hover {c['has-hover']}, base-only {c['base-only']} "
+                 f"(finding {len(result['findings'])}, no element found {c['no-element']}, no hover evidence {c['no-state-evidence']}), "
+                 f"bound {c['bound']}, unresolved {c['unresolved']}")
+    return "\n".join(lines)
+
+
+def self_test() -> int:
+    failed = []
+
+    def check(name: str, ok: bool) -> None:
+        if not ok:
+            failed.append(name)
+
+    src = """
+    // textRow( { key: 'commented', attrs: { base: 'x' } } )
+    export default () => [
+        textRow( { key: 'a', label: __( 'A, b', 'x' ), attrs: { base: 'aColour' }, attributes, setAttributes } ),
+        fillRow( { key: 'b', attrs: { base: 'bBg', gradient: 'bBgGradient', hover: 'bBgHover' }, attributes, setAttributes } ),
+        textRow( { key: 'c', get: () => 1, set: () => 2 } ),
+        textRow( { key: 'd', attrs: { base: `${ p }Colour` }, attributes } ),
+        textRow( { key: 'e', attrs: dynamicAttrs } ),
+        fillRow( { key: 'f', attrs: { base: 'fBg', hoverGradient: 'fBgHoverGradient' } } ),
+    ];
+    """
+    calls = read_calls(src)
+    check("parses six calls and skips the commented one", [c["key"] for c in calls] == ["a", "b", "c", "d", "e", "f"])
+    kinds = [classify(c) for c in calls]
+    check("base only", kinds[0] == "base-only")
+    check("hover given", kinds[1] == "has-hover")
+    check("bound", kinds[2] == "bound")
+    check("template literal base is unresolved", kinds[3] == "unresolved")
+    check("non-literal attrs unresolved", kinds[4] == "unresolved")
+    check("a hover gradient counts as a hover", kinds[5] == "has-hover")
+    check("a comma inside a string does not split the call", calls[0]["attrs"] == {"base": "aColour"})
+    check("last class of a selector", class_of(".sgs-a .sgs-a__b:hover") == "sgs-a__b" and class_of("") is None)
+    css = {"x/style.css": ".sgs-t__btn:hover { color: red }", "x/other.css": ".sgs-t__plain { color: red } .sgs-t__plain-x:hover {}"}
+    check("css hover rule is evidence", state_evidence("sgs-t__btn", css, "") == ["css:x/style.css"])
+    check("a longer class name is not the same class", state_evidence("sgs-t__plain", css, "") == [])
+    check("focus-visible counts", state_evidence("c", {"p.css": ".c:focus-visible{}"}, "") == ["css:p.css"])
+    check("an anchor with the class is evidence", state_evidence("sgs-t__link", {}, '<a class="sgs-t__link x" href="#">') == ["markup:a-or-button"])
+    check("a span with the class is not", state_evidence("sgs-t__link", {}, '<span class="sgs-t__link">') == [])
+    if failed:
+        print("self-test FAILED: " + "; ".join(failed))
+        return 1
+    print("self-test ok: 15 checks")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--survey", action="store_true")
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--json", action="store_true")
+    mode.add_argument("--self-test", action="store_true")
+    args = ap.parse_args()
+    if args.self_test:
+        return self_test()
+    result = survey()
+    if args.json:
+        print(json.dumps(result, indent=1))
+        return 0
+    print(render(result))
+    return 1 if args.check and result["findings"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

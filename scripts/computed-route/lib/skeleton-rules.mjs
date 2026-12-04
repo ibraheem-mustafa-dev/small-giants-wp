@@ -1199,14 +1199,20 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// The label is the words drawn at the widest width any label is drawn at.
 		const labelWidth = [ 1440, 768, 375 ].find( drawsLabel ) ?? null;
 		const label = labelLeaves.filter( ( k ) => k.visible?.[ labelWidth ] ).map( ( k ) => m.words( k ).trim() ).join( ' ' );
-		const desktop = drawsLabel( 1440 ) ? T.pill : T.icon;
-		const tablet = drawsLabel( 768 ) ? T.pill : T.icon;
-		const mobile = drawsLabel( 375 ) ? T.pill : T.icon;
+		// A control that keeps its pill border where the draft hides the word stays the pill there, with the icon and no word
+		// (the entry's `showIcon` and `showWord` per-device settings), not the borderless icon button.
+		const keepsPill = !! ( label && T.showIcon && T.showWord && view.ownBorder( e ) );
+		const pillAt = ( w ) => drawsLabel( w ) || keepsPill;
+		const desktop = pillAt( 1440 ) ? T.pill : T.icon;
+		const tablet = pillAt( 768 ) ? T.pill : T.icon;
+		const mobile = pillAt( 375 ) ? T.pill : T.icon;
+		const wordless = keepsPill && [ 1440, 768, 375 ].some( ( w ) => ! drawsLabel( w ) );
 		const attributes = {
 			[ T.style ]: label ? desktop : T.icon,
 			...( label && T.styleTablet && desktop !== tablet ? { [ T.styleTablet ]: tablet } : {} ),
 			...( label && T.styleMobile && mobile !== tablet ? { [ T.styleMobile ]: mobile } : {} ),
 			...( label ? { [ T.label ]: label } : {} ),
+			...( wordless ? { [ T.showWord ]: { desktop: drawsLabel( 1440 ), tablet: drawsLabel( 768 ), mobile: drawsLabel( 375 ) }, [ T.showIcon ]: { desktop: ! drawsLabel( 1440 ), tablet: ! drawsLabel( 768 ), mobile: ! drawsLabel( 375 ) } } : {} ),
 			...( count ? { [ T.countStyle ]: view.ownPaint( count ) ? T.bubble : T.plain } : {} ),
 			...( count && 0 === Number( m.words( count ).trim() ) ? { [ T.showZero ]: { desktop: true } } : {} ),
 			...( aria && ! /\{\{/.test( aria ) ? { [ T.ariaLabel ]: aria } : {} ),

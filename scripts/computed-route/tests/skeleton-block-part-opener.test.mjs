@@ -62,7 +62,7 @@ const HEADER = ( pill = {} ) => [
 	[ 3, 2, 'a', 'Home', { depth: 2, attrs: { href: '/' } } ],
 	[ 4, 2, 'a', 'About', { depth: 2, attrs: { href: '/about' } } ],
 	[ 5, 1, 'button', '', { click: 'toggleMenu', attrs: { 'aria-label': 'Menu' } } ],
-	[ 6, 1, pill.tag ?? 'button', '', { click: pill.click ?? 'openBag', attrs: { 'aria-label': pill.aria ?? 'Bag' }, allText: 'Bag 0' } ],
+	[ 6, 1, pill.tag ?? 'button', '', { click: pill.click ?? 'openBag', attrs: { 'aria-label': pill.aria ?? 'Bag' }, allText: 'Bag 0', style: pill.ctrlStyle } ],
 	...( false === pill.label ? [] : [ [ 7, 6, 'span', 'Bag', { depth: 2, visible: pill.labelVisible } ] ] ),
 	...( false === pill.count ? [] : [ [ 8, 6, 'span', pill.countWords ?? '0', { depth: 2, style: pill.countStyle ?? BUBBLE } ] ] ),
 ];
@@ -126,6 +126,26 @@ test( 'MUST FAIL: a label hidden on a phone and shown from tablet up is a pill w
 	assert.equal( 'triggerStyleMobile' in every.attributes || 'triggerStyleTablet' in every.attributes, false );
 	const narrow = nodeOf( run( { pill: { labelVisible: { 375: false, 768: false, 1440: true } } } ), 'Root/6#0' );
 	assert.deepEqual( [ narrow.attributes.triggerStyle, narrow.attributes.triggerStyleTablet, narrow.attributes.triggerStyleMobile ], [ 'pill', 'icon', undefined ] );
+} );
+
+// A control that keeps its pill border (two or more drawn border sides) while the draft hides the word on a device (EC-007): the
+// device keeps the pill style, with the icon shown and the word off, instead of becoming the borderless icon button.
+const BORDER = [ [ 'border-top-width', '1px' ], [ 'border-top-style', 'solid' ], [ 'border-bottom-width', '1px' ], [ 'border-bottom-style', 'solid' ] ];
+test( 'MUST FAIL: a pill border kept on a phone that hides the word writes pill with the icon and no word there (EC-007)', () => {
+	const phone = nodeOf( run( { pill: { ctrlStyle: BORDER, labelVisible: { 375: false, 768: true, 1440: true } } } ), 'Root/6#0' );
+	assert.equal( phone.attributes.triggerStyle, 'pill' );
+	assert.equal( 'triggerStyleMobile' in phone.attributes, false, 'every device stays the pill' );
+	assert.deepEqual( phone.attributes.pillShowWord, { desktop: true, tablet: true, mobile: false } );
+	assert.deepEqual( phone.attributes.pillShowIcon, { desktop: false, tablet: false, mobile: true } );
+	// Negative controls: the same hidden word on a control with no border keeps the icon style; a bordered control that shows its word at every width writes neither setting.
+	const bare = nodeOf( run( { pill: { labelVisible: { 375: false, 768: true, 1440: true } } } ), 'Root/6#0' );
+	assert.equal( bare.attributes.triggerStyleMobile, 'icon' );
+	assert.equal( 'pillShowWord' in bare.attributes || 'pillShowIcon' in bare.attributes, false );
+	const shown = nodeOf( run( { pill: { ctrlStyle: BORDER } } ), 'Root/6#0' );
+	assert.equal( 'pillShowWord' in shown.attributes || 'pillShowIcon' in shown.attributes, false );
+	// A single border side is a rule, not a pill border.
+	const rule = nodeOf( run( { pill: { ctrlStyle: BORDER.slice( 0, 2 ), labelVisible: { 375: false, 768: true, 1440: true } } } ), 'Root/6#0' );
+	assert.equal( rule.attributes.triggerStyleMobile, 'icon' );
 } );
 
 test( 'MUST FAIL: a label drawn only on a phone is read: the trigger is an icon at tablet and up and a pill on a phone', () => {
@@ -221,6 +241,7 @@ test( 'decisionsProblems refuses a block-owned part trigger naming a setting its
 	assert.ok( bad.some( ( p ) => /blockOwnedPart\.byTemplate\.cart\.trigger\.label/.test( p ) ) );
 	assert.ok( decisionsProblems( facts( REPO, ( R ) => delete R.blockOwnedPart.byTemplate.cart.trigger.style ) ).some( ( p ) => /trigger\.style/.test( p ) ) );
 	assert.ok( decisionsProblems( facts( REPO, ( R ) => ( R.blockOwnedPart.byTemplate.cart.trigger.styleMobile = 'noSuchSetting' ) ) ).some( ( p ) => /trigger\.styleMobile/.test( p ) ), 'a phone style naming a setting the block lacks is refused' );
+	assert.ok( decisionsProblems( facts( REPO, ( R ) => ( R.blockOwnedPart.byTemplate.cart.trigger.showWord = 'noSuchSetting' ) ) ).some( ( p ) => /trigger\.showWord/.test( p ) ), 'a per-device word setting naming a setting the block lacks is refused' );
 } );
 
 // A drawer surface: its top row holds the logo and a close button; its body a worded link.

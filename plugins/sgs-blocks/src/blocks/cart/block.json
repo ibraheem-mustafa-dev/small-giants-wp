@@ -1371,9 +1371,17 @@
 			"description": "Mobile-tier override of triggerStyle (viewport up to 767px). Empty inherits the resolved tablet value."
 		},
 		"pillShowIcon": {
-			"type": "boolean",
+			"type": [
+				"boolean",
+				"object"
+			],
 			"default": false,
-			"description": "In a pill tier, show the cart icon (sized by iconSize) before the label. Off keeps the word-and-count pill."
+			"description": "In a pill tier, show the cart icon (sized by iconSize) before the label, per breakpoint: {desktop,tablet,mobile} of booleans, an empty tier inherits the tier above. A saved boolean means every device. Off keeps the word-and-count pill."
+		},
+		"pillShowWord": {
+			"type": "object",
+			"default": {},
+			"description": "In a pill tier, show the word (pillLabel) beside the count, per breakpoint: {desktop,tablet,mobile} of booleans, an empty tier inherits the tier above. Unset shows the word; off on a device leaves the pill with its icon and count there."
 		},
 		"pillLabel": {
 			"type": "string",

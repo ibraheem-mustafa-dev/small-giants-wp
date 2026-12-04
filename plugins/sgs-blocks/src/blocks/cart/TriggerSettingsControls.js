@@ -19,6 +19,7 @@ import {
 } from '../../components/primitives';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
+import { pillIconObject, pillIconOn, pillWordOn } from './pill-show';
 
 // One CSS length for the whole button, in px or %.
 const RADIUS_UNITS = [
@@ -44,7 +45,8 @@ const RADIUS_UNITS = [
  * @param {string}   root0.triggerStyle       Desktop style: 'icon' (icon+badge) or 'pill' (word+count).
  * @param {string}   root0.triggerStyleTablet Tablet override ('' inherits desktop).
  * @param {string}   root0.triggerStyleMobile Mobile override ('' inherits tablet).
- * @param {boolean}  root0.pillShowIcon       Whether a pill tier shows the icon before the word.
+ * @param {boolean|Object} root0.pillShowIcon  Per breakpoint, whether a pill shows the icon before the word (a saved boolean means every device).
+ * @param {Object}   root0.pillShowWord       Per breakpoint, whether a pill shows its word.
  * @param {string}   root0.pillLabel          The pill trigger's editable word (e.g. "Cart"/"Bag").
  * @param {string}   root0.pillCountStyle     'plain' (count as text) or 'bubble' (round filled chip).
  * @param {Function} root0.setAttributes      The block's attribute setter.
@@ -64,6 +66,7 @@ export default function TriggerSettingsControls( {
 	triggerStyleTablet,
 	triggerStyleMobile,
 	pillShowIcon,
+	pillShowWord,
 	pillLabel,
 	pillCountStyle,
 	setAttributes,
@@ -194,21 +197,107 @@ export default function TriggerSettingsControls( {
 					/>
 				) }
 				{ isPill && (
-					<ToggleControl
-						label={ __(
-							'Show the icon in the pill',
-							'sgs-blocks'
-						) }
-						help={ __(
-							'Puts the cart icon, at the icon size below, before the word.',
-							'sgs-blocks'
-						) }
-						checked={ !! pillShowIcon }
-						onChange={ ( val ) =>
-							setAttributes( { pillShowIcon: val } )
+					<ResponsiveControl
+						label={ __( 'Show the icon in the pill', 'sgs-blocks' ) }
+						value={ pillIconObject( pillShowIcon ) }
+						isInherited={ ( tier ) =>
+							resolveTier(
+								pillIconObject( pillShowIcon ),
+								tier,
+								false
+							).inherited
 						}
-						__nextHasNoMarginBottom
-					/>
+						resolvedValue={ ( tier ) =>
+							pillIconOn( pillShowIcon, tier )
+								? __( 'Shown', 'sgs-blocks' )
+								: __( 'Hidden', 'sgs-blocks' )
+						}
+						onReset={ ( tier ) =>
+							patchTier(
+								{ pillShowIcon: pillIconObject( pillShowIcon ) },
+								setAttributes,
+								'pillShowIcon',
+								tier,
+								null
+							)
+						}
+					>
+						{ ( tier ) => (
+							<ToggleControl
+								label={ __(
+									'Show the icon in the pill',
+									'sgs-blocks'
+								) }
+								hideLabelFromVision
+								help={ __(
+									'Puts the cart icon, at the icon size below, before the word, on this device.',
+									'sgs-blocks'
+								) }
+								checked={ pillIconOn( pillShowIcon, tier ) }
+								onChange={ ( val ) =>
+									patchTier(
+										{
+											pillShowIcon:
+												pillIconObject( pillShowIcon ),
+										},
+										setAttributes,
+										'pillShowIcon',
+										tier,
+										val
+									)
+								}
+								__nextHasNoMarginBottom
+							/>
+						) }
+					</ResponsiveControl>
+				) }
+				{ isPill && (
+					<ResponsiveControl
+						label={ __( 'Show the word in the pill', 'sgs-blocks' ) }
+						value={ pillShowWord }
+						isInherited={ ( tier ) =>
+							resolveTier( pillShowWord, tier, true ).inherited
+						}
+						resolvedValue={ ( tier ) =>
+							pillWordOn( pillShowWord, tier )
+								? __( 'Shown', 'sgs-blocks' )
+								: __( 'Hidden', 'sgs-blocks' )
+						}
+						onReset={ ( tier ) =>
+							patchTier(
+								{ pillShowWord },
+								setAttributes,
+								'pillShowWord',
+								tier,
+								null
+							)
+						}
+					>
+						{ ( tier ) => (
+							<ToggleControl
+								label={ __(
+									'Show the word in the pill',
+									'sgs-blocks'
+								) }
+								hideLabelFromVision
+								help={ __(
+									'Turn off to leave the pill with its border, icon and count on this device. A pill with neither icon nor word shows only the count.',
+									'sgs-blocks'
+								) }
+								checked={ pillWordOn( pillShowWord, tier ) }
+								onChange={ ( val ) =>
+									patchTier(
+										{ pillShowWord },
+										setAttributes,
+										'pillShowWord',
+										tier,
+										val
+									)
+								}
+								__nextHasNoMarginBottom
+							/>
+						) }
+					</ResponsiveControl>
 				) }
 				{ isPill && (
 					<ToggleGroupControl
