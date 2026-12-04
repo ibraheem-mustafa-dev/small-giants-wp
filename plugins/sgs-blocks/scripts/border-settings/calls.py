@@ -421,4 +421,4 @@ def ui_findings(blocks, ext_attrs, sites, wrappers, elements=None):
     return out
 
 
-UI_KINDS = ('a', 'b', 'c', 'd')
+UI_KINDS = ('a', 'b', 'c', 'd', 'radius')

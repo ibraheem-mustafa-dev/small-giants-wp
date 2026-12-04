@@ -25,7 +25,7 @@ THE TARGET SHAPE (.claude/plans/2026-12-04-border-settings-responsive.md, "Targe
                             (a reasoned entry in border-settings/exceptions.json clears it)
     render-hover-unmapped   the assembler paints the colour but its colour map does not name the Hover attribute
 BORDER UI THAT IS NOT SgsBorderControl (Bean, 4 December: every block's border panel looks and works the same).
-Each is a finding per file and block, with the attributes it edits and how; --check fails while any of a-d exists:
+Each is a finding per file and block, with the attributes it edits and how; --check fails while any of them exists:
     ui-a  a standalone <BorderStyleControl> outside the colour popover (the popover's own parts are INTERNAL_UI)
     ui-b  a native BorderBoxControl / BorderControl element, or native border support in a block.json
     ui-c  a block that holds border attributes, with no SgsBorderControl (or wrapper of it) in its folder, no call
@@ -33,7 +33,8 @@ Each is a finding per file and block, with the attributes it edits and how; --ch
           package) that mounts one; the kits the block's generated attributes come from are named
     ui-d  a width, style or colour (or a custom *Border* control) edited by SelectControl, BoxControl,
           ToggleGroupControl, a colour picker or another D_TAGS control directly
-    radius  a radius edited by a control other than SgsBorderControl: reported in the census, not part of --check
+    ui-radius  a radius edited by SgsLengthControl, ResponsiveBorderRadiusControl, RangeControl or another D_TAGS
+          control instead of SgsBorderControl's radius row (Bean, 4 December: every border panel the same)
 A wrapper component that mounts SgsBorderControl (PillBorderControl, ItemsPanel, BuiltinButtonPanelBody) is read
 through its callers (their attribute props, or a literal prefix="...") to find the groups it edits.
 
@@ -203,8 +204,8 @@ def totals(c):
         'call_sites_several_groups': sum(1 for s in c['sites'] if len(s['groups']) > 1),
         'call_sites_disagreeing': sum(1 for s in c['sites'] if s['disagreements']),
         'unrecognised': len(c['unrecognised']),
-        'ui_findings_by_kind': {k: sum(1 for f in c['ui'] if f['kind'] == k) for k in UI_KINDS + ('radius',)},
-        'ui_files_by_kind': {k: len({f['file'] for f in c['ui'] if f['kind'] == k}) for k in UI_KINDS + ('radius',)},
+        'ui_findings_by_kind': {k: sum(1 for f in c['ui'] if f['kind'] == k) for k in UI_KINDS},
+        'ui_files_by_kind': {k: len({f['file'] for f in c['ui'] if f['kind'] == k}) for k in UI_KINDS},
         'native_border_blocks': sorted(b for b, d in c['blocks'].items() if d['native']),
     }
 
@@ -231,9 +232,9 @@ def survey(json_path):
     print('Call sites: %d   edit no group: %d   edit several groups: %d   disagree with the name rule: %d'
           % (t['call_sites'], t['call_sites_no_group'], t['call_sites_several_groups'], t['call_sites_disagreeing']))
     print('Border UI not built on SgsBorderControl (findings / files): ' + ', '.join(
-        '%s %d/%d' % (k, t['ui_findings_by_kind'][k], t['ui_files_by_kind'][k]) for k in UI_KINDS + ('radius',)))
+        '%s %d/%d' % (k, t['ui_findings_by_kind'][k], t['ui_files_by_kind'][k]) for k in UI_KINDS))
     print('  a standalone BorderStyleControl, b native border control or support, c block with border attributes and no '
-          'SgsBorderControl, d width/style/colour on another control, radius (reported only) radius on another control')
+          'SgsBorderControl, d width/style/colour on another control, radius a radius on another control (all five fail --check)')
     print('Unrecognised border or radius attributes: %d' % t['unrecognised'])
     for u in c['unrecognised']:
         print('  ' + u)

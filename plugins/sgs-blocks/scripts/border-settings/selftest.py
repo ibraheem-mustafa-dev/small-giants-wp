@@ -162,7 +162,7 @@ def self_test(problems):
     expect('ui-c is cleared by a shared kit that mounts SgsBorderControl', ui(kit, gen) == [])
     expect('ui-d fails on a SelectControl editing a border style',
            kinds(ui(covered + [('src/blocks/x/edit.js', 9, 'SelectControl', {'value': 'xBorderStyle', 'label': 'xBorderWidth'})])) == ['d'])
-    expect('a radius on another control is reported as radius, not d',
+    expect('ui-radius fails on a radius edited by SgsLengthControl (and is not counted as d)',
            kinds(ui(covered + [('src/blocks/x/edit.js', 9, 'SgsLengthControl', {'value': 'xRadius'})])) == ['radius'])
     expect('a wrapper around SgsBorderControl is not a finding',
            ui(covered + [('src/blocks/x/edit.js', 9, 'PillBorder', {'xBorderStyle': 'xBorderStyle'})], wrappers={'PillBorder': 'f'}) == [])
@@ -171,6 +171,8 @@ def self_test(problems):
     expect('a quoted prefix literal is marked as a string prop', parse_props(' prefix="cta" label={ x }')['prefix'] == "'cta'")
     fake = {'groups': [], 'blocks': {}, 'sites': [], 'unrecognised': [], 'excluded_missing': [], 'ui': ui(covered + [('f.js', 1, 'BorderStyleControl', {'value': 'xBorderStyle'})])}
     expect('--check fails while a border UI that is not SgsBorderControl exists', any('ui-a' in p for p in problems(fake)))
+    radius_only = dict(fake, ui=ui(covered + [('src/blocks/x/edit.js', 9, 'SgsLengthControl', {'value': 'xRadius'})]))
+    expect('--check fails while a radius is edited outside SgsBorderControl', any('ui-radius' in p for p in problems(radius_only)))
     expect('--check passes on a clean census', problems(dict(fake, ui=[])) == [])
 
     # the real tree: every exclusion still names an attribute, and the corpus reconciles
