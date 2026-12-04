@@ -1068,7 +1068,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					   "Group label" target to adjust both text surfaces from one call. */ }
 					{ /* The pill's border: width, colour with its Hover, and corners, one control. The pill's stylesheet draws
 					   its border from custom properties (pill-border-vars.php), so a width saved as one length reads as
-					   every side. The pill's border style is always solid. */ }
+					   every side. The pill has no border style setting: it is always solid. */ }
 					<SgsBorderControl
 						label={ __( 'Pill border width', 'sgs-blocks' ) }
 						widthValues={ borderWidthBox( pillBorderWidth ) }
@@ -1077,12 +1077,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						}
 						widthPresets={ [ '10', '20', '30' ] }
 						styleOptions={ ALL_BORDER_STYLES }
-						disabledRows={ {
-							style: __(
-								'The pill border is always solid.',
-								'sgs-blocks'
-							),
-						} }
 						colourLabel={ __( 'Pill border colour', 'sgs-blocks' ) }
 						colourStates={ borderColourStates( {
 							attributes,

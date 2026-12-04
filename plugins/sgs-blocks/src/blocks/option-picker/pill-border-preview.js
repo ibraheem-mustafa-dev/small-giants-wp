@@ -22,11 +22,11 @@ const CORNER_KEYS = [
 const DEFAULT_CORNER = 'var(--wp--custom--border-radius--medium, 6px)';
 
 /**
- * @param {*}      stored The stored width.
+ * @param {*}      stored The stored width: a length, a box or a per-device object.
  * @param {string} tier   Previewed device.
- * @return {string|undefined} The `border-width` value, undefined when the pill sets none.
+ * @return {string|undefined} The `border-width` value, undefined when nothing is set.
  */
-function widthValue( stored, tier ) {
+export function pillWidthValue( stored, tier ) {
 	const box = borderWidthBoxForTier( borderWidthBox( stored ), tier );
 	const lengths = {};
 	[ 'top', 'right', 'bottom', 'left' ].forEach( ( side ) => {
@@ -35,7 +35,10 @@ function widthValue( stored, tier ) {
 			lengths[ side ] = bareLength( String( value ) );
 		}
 	} );
-	return boxShorthand( lengths );
+	const shorthand = boxShorthand( lengths );
+	// Four equal sides are the one length, as pill-border-vars.php prints them.
+	const sides = shorthand ? shorthand.split( ' ' ) : [];
+	return 1 === new Set( sides ).size ? sides[ 0 ] : shorthand;
 }
 
 /**
@@ -63,7 +66,7 @@ const asValue = ( corners ) => {
  */
 export function pillBorderVars( attributes, tier = 'desktop' ) {
 	const vars = {};
-	const width = widthValue( attributes.pillBorderWidth, tier );
+	const width = pillWidthValue( attributes.pillBorderWidth, tier );
 	if ( width ) {
 		vars[ '--sgs-op-border-width' ] = width;
 	}

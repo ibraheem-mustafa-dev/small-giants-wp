@@ -10,6 +10,7 @@
 import { resolveColourToken } from '../../components';
 import { typographyPreviewCss } from '../../utils';
 import { composeShadow } from '../../utils/shadow-layers';
+import { borderRadiusDecls } from './border-mock';
 
 const CORNERS = [ 'top-left', 'top-right', 'bottom-left', 'bottom-right' ];
 const SAFE_LENGTH = /^[\w.%() ,-]+$/;
@@ -74,9 +75,9 @@ export function galleryStickerPreviewCss( attributes, root, palette, tier ) {
 		decls.push( 'border-radius:999px' );
 	} else if ( 'tag' === shape ) {
 		decls.push( 'clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)' );
-	} else if ( length( attributes.galleryStickerRadius ) ) {
+	} else {
 		decls.push(
-			`border-radius:${ length( attributes.galleryStickerRadius ) }`
+			...borderRadiusDecls( attributes.galleryStickerRadius, tier )
 		);
 	}
 	const rotation = Number( attributes.galleryStickerRotation ) || 0;
