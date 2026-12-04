@@ -1,5 +1,5 @@
 {
-	"_comment": "The one table of WooCommerce selectors the Cart and Checkout look settings paint. Read by includes/woocommerce/commerce-look/selectors.php (the writer) and scripts/computed-route/lib/site-check-commerce-look.mjs (the drift probe). Selectors are read from the DOM WooCommerce renders on wc_version, never guessed. cart / checkout: selector list relative to the block root (a missing key means the row does not apply to that block; no comma inside a functional pseudo-class). state: prose. needs: machine-readable state for the probe (basket filled; viewport any|wide|narrow; action none|open-coupon-on-cart|tick-order-note|optional). columns: the property kinds a row can take (attribute suffixes, CSS property, inspector control kind); a row's `columns` list names the extra settings it carries, its attribute names are the row prefix plus the column suffix (`prefix` overrides the row id), generated into src/blocks/extensions/commerce-look/attributes-table.generated.js and the extension roster by scripts/generate-commerce-look-table.js, printed by includes/woocommerce/commerce-look/table.php and drawn by src/blocks/extensions/commerce-look/table-panels.js. `label` names the row in the inspector; `probe: false` leaves a row out of the selector-drift probe. `root_repeat`: how many times the scope class leads the row's selectors when its settings print (default 1); a row whose WooCommerce rule carries three classes or more sets 3 so the setting wins on specificity at every width and state, not on stylesheet order.",
+	"_comment": "The one table of WooCommerce selectors the Cart and Checkout look settings paint. Read by includes/woocommerce/commerce-look/selectors.php (the writer) and scripts/computed-route/lib/site-check-commerce-look.mjs (the drift probe). Selectors are read from the DOM WooCommerce renders on wc_version, never guessed. cart / checkout: selector list relative to the block root (a missing key means the row does not apply to that block; no comma inside a functional pseudo-class). state: prose. needs: machine-readable state for the probe (basket filled; viewport any|wide|narrow; action none|open-coupon-on-cart|tick-order-note|optional). columns: the property kinds a row can take (attribute suffixes, CSS property, inspector control kind); a row's `columns` list names the extra settings it carries, its attribute names are the row prefix plus the column suffix (`prefix` overrides the row id), generated into src/blocks/extensions/commerce-look/attributes-table.generated.js and the extension roster by scripts/generate-commerce-look-table.js, printed by includes/woocommerce/commerce-look/table.php and drawn by src/blocks/extensions/commerce-look/table-panels.js. `label` names the row in the inspector; `probe: false` leaves a row out of the selector-drift probe. `root_repeat`: how many times the scope class leads the row's selectors when its settings print (default 1); a row whose WooCommerce rule carries three classes or more sets 3 so the setting wins on specificity at every width and state, not on stylesheet order. `unless`: the name of a switch attribute; the row's settings print only while that switch is not true (the option radio's circle settings stand down while `sgsOptionHideDot` stretches the input over its card).",
 	"columns": {
 		"margin": {
 			"kind": "box",
@@ -778,7 +778,9 @@
 			},
 			"columns": [
 				"gap",
-				"decoration"
+				"decoration",
+				"fill",
+				"padding"
 			],
 			"label": "Step title"
 		},
@@ -1981,8 +1983,28 @@
 		"option_radio": {
 			"checkout": "label.wc-block-components-radio-control__option .wc-block-components-radio-control__input",
 			"root_repeat": 3,
+			"prefix": "sgsRadioIndicator",
+			"element": "option-mark",
+			"label": "Option radio circle",
+			"columns": [
+				"width",
+				"height",
+				"border"
+			],
+			"unless": "sgsOptionHideDot",
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the radio input WooCommerce draws inside each delivery and payment option card (a 20px circle, left 16px and top 16px of its card); the part may show only in some states (a shipping zone with a rate, a payment method), so a missing match is reported as not showing, not as drift",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"step_connector": {
+			"checkout": ".wc-block-checkout__form--with-step-numbers .wc-block-components-checkout-step--with-step-number .wc-block-components-checkout-step__content::before,.wc-block-checkout__form--with-step-numbers .wc-block-components-checkout-step--with-step-number .wc-block-components-checkout-step__description::before",
+			"root_repeat": 3,
+			"probe": false,
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page with step numbers on (showFormStepNumbers) and the block wider than WooCommerce's small-screen width; WooCommerce draws the line as a 1px left border on the ::before of each numbered step's content and description, 24px left of the step, and hides it under .is-mobile and .is-small; a pseudo-element never matches a query, so the drift probe checks the step row instead",
 			"needs": {
 				"basket": "filled",
 				"action": "optional"

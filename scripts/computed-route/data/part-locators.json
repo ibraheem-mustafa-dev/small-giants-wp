@@ -1211,6 +1211,12 @@
 					"perRoot": true,
 					"pick": "first"
 				},
+				"step-connector": {
+					"from": "steps",
+					"match": {
+						"vrule": true
+					}
+				},
 				"line-item-brand": {
 					"from": "lines",
 					"match": {

@@ -482,6 +482,9 @@
 				"sgsOptionGroupOutline": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border-top-style", "css_element": "option-group-outline" },
 				"sgsOptionHideDot": { "type": "boolean", "role": "boolean-visibility" },
 				"sgsSummaryPlacement": { "type": "string", "enum": [ "before", "after" ], "role": "layout" },
+				"sgsStepConnector": { "type": "string", "enum": [ "shown", "hidden" ], "role": "layout" },
+				"sgsStepConnectorColour": { "type": "string", "role": "visual", "css_property": "border-left-color", "css_element": "step-connector" },
+				"sgsRadioIndicatorCheckedFill": { "type": "string", "role": "colour-background", "css_property": "background-color", "css_element": "option-mark", "css_state": "checked" },
 				"sgsOptionGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "margin-bottom", "css_element": "payment-option" },
 				"sgsCouponPadding": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding", "css_element": "coupon-panel" },
 				"sgsCouponControlHeight": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "height", "css_element": "coupon-apply" },
@@ -590,6 +593,8 @@
 				"sgsStepMinHeight": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "min-height", "css_element": "step", "gen": "table" },
 				"sgsStepTitleGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "gap", "css_element": "step-title", "gen": "table" },
 				"sgsStepTitleTextDecoration": { "type": "string", "role": "typography", "css_property": "text-decoration", "css_element": "step-title", "gen": "table" },
+				"sgsStepTitleBackground": { "type": "string", "role": "colour-background", "css_property": "background-color", "css_element": "step-title", "gen": "table" },
+				"sgsStepTitlePadding": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding", "css_element": "step-title", "gen": "table" },
 				"sgsOptionMargin": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "margin", "css_element": "option", "gen": "table" },
 				"sgsOptionWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "width", "css_element": "option", "gen": "table" },
 				"sgsOptionMinHeight": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "min-height", "css_element": "option", "gen": "table" },
@@ -964,6 +969,9 @@
 				"sgsFieldInputHeight": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "height", "css_element": "field-text-input", "gen": "table" },
 				"sgsTotalsFooterItemAlignItems": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "align-items", "css_element": "totals-footer-item", "gen": "table" },
 				"sgsTotalsFooterItemJustifyContent": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "justify-content", "css_element": "totals-footer-item", "gen": "table" },
+				"sgsRadioIndicatorWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "width", "css_element": "option-mark", "gen": "table" },
+				"sgsRadioIndicatorHeight": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "height", "css_element": "option-mark", "gen": "table" },
+				"sgsRadioIndicatorBorder": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border", "css_element": "option-mark", "gen": "table" },
 
 				"sgsCheckoutStrings": { "type": "object", "role": "text-content" }
 			}

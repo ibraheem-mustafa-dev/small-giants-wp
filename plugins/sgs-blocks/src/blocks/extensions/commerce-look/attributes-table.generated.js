@@ -47,6 +47,8 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsStepMinHeight: { type: 'object' },
 	sgsStepTitleGap: { type: 'object' },
 	sgsStepTitleTextDecoration: { type: 'string' },
+	sgsStepTitleBackground: { type: 'string' },
+	sgsStepTitlePadding: { type: 'object' },
 	sgsOptionMargin: { type: 'object' },
 	sgsOptionWidth: { type: 'object' },
 	sgsOptionMinHeight: { type: 'object' },
@@ -421,4 +423,7 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsFieldInputHeight: { type: 'object' },
 	sgsTotalsFooterItemAlignItems: { type: 'object' },
 	sgsTotalsFooterItemJustifyContent: { type: 'object' },
+	sgsRadioIndicatorWidth: { type: 'object' },
+	sgsRadioIndicatorHeight: { type: 'object' },
+	sgsRadioIndicatorBorder: { type: 'object' },
 };

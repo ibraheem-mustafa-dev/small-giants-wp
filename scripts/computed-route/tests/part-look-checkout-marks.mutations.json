@@ -1,0 +1,74 @@
+[
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"sgsStepConnector\",\n\t\t\t\t\t\"value\": \"hidden\",",
+		"replace": "\"setting\": \"sgsStepConnector\",\n\t\t\t\t\t\"value\": \"shown\",",
+		"why": "the connector rule writes the default value instead of hidden"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"sgsStepConnector\",\n\t\t\t\t\t\"value\": \"hidden\",\n\t\t\t\t\t\"whenFound\": \"step-number\",",
+		"replace": "\"setting\": \"sgsStepConnector\",\n\t\t\t\t\t\"value\": \"hidden\",\n\t\t\t\t\t\"whenFound\": \"step\",",
+		"why": "the rule needs a step, not a step number, so a draft that does not number its steps hides the line"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"whenAbsent\": \"step-connector\",",
+		"replace": "\"whenAbsent\": \"step-number\",",
+		"why": "a drawn line is looked for under the wrong part, so a draft that draws one still has it hidden"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"sgsStepConnector\",",
+		"replace": "\"setting\": \"sgsStepConnectorX\",",
+		"why": "the rule names another setting"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"step-connector\": {\n\t\t\t\t\t\"from\": \"steps\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"vrule\": true",
+		"replace": "\"step-connector\": {\n\t\t\t\t\t\"from\": \"steps\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"vrule\": false",
+		"why": "the connector locator finds everything that is not a line"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "r.width <= 3 && r.height > 16 ) {\n\t\t\treturn true;\n\t\t}\n\t\tif ( ( drawn( el, 'Left' )",
+		"replace": "r.width <= 0 && r.height > 16 ) {\n\t\t\treturn true;\n\t\t}\n\t\tif ( ( drawn( el, 'Left' )",
+		"why": "a thin strip is no longer a line"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( ( drawn( el, 'Left' ) || drawn( el, 'Right' ) ) && ! ( drawn( el, 'Top' ) && drawn( el, 'Right' ) && drawn( el, 'Bottom' ) && drawn( el, 'Left' ) ) && r.height > 16 ) {",
+		"replace": "if ( ( drawn( el, 'Left' ) || drawn( el, 'Right' ) ) && r.height > 16 ) {",
+		"why": "a boxed card counts as a vertical line"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( ( drawn( el, 'Left' ) || drawn( el, 'Right' ) ) && ! ( drawn( el, 'Top' ) && drawn( el, 'Right' ) && drawn( el, 'Bottom' ) && drawn( el, 'Left' ) ) && r.height > 16 ) {",
+		"replace": "if ( ( drawn( el, 'Top' ) || drawn( el, 'Right' ) ) && ! ( drawn( el, 'Top' ) && drawn( el, 'Right' ) && drawn( el, 'Bottom' ) && drawn( el, 'Left' ) ) && r.height > 16 ) {",
+		"why": "a left border on its own is no longer a line"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "return [ '::before', '::after' ].some(",
+		"replace": "return [].some(",
+		"why": "a line drawn by a pseudo-element is no longer seen"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( undefined !== m.vrule && isVRule( el ) !== m.vrule ) {",
+		"replace": "if ( undefined !== m.vrule && false ) {",
+		"why": "the vrule matcher key is ignored"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json",
+		"find": "\"element\": \"option-mark\",",
+		"replace": "\"element\": \"option-radio\",",
+		"why": "the circle settings name a part the draft locator does not find"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json",
+		"find": "\"decoration\",\n\t\t\t\t\"fill\",\n\t\t\t\t\"padding\"",
+		"replace": "\"decoration\"",
+		"why": "the step title takes no fill and no padding"
+	}
+]
