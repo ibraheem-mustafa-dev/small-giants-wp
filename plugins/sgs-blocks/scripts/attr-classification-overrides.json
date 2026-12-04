@@ -6556,6 +6556,14 @@
 		},
 		{
 			"slug": "sgs/cart",
+			"attr": "pillShowWord",
+			"fields": {
+				"role": "boolean-visibility"
+			},
+			"_why": "2026-12-04 (EC-007). Whether the trigger pill prints its word on a device, an object of per-device booleans; it paints nothing itself. The classifier leaves role NULL for a boolean-valued object, so check-element-manifest-conformance counted it UNCLASSIFIED. Role mirrors its sibling pillShowIcon (boolean-visibility)."
+		},
+		{
+			"slug": "sgs/cart",
 			"attr": "freeDeliveryMessage",
 			"fields": {
 				"role": "text-content"

@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import sys
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +28,10 @@ def _repo_root():
 
 REPO = _repo_root()
 EXCEPTIONS = os.path.join(HERE, 'exceptions.json')
-DB_PATH = os.path.expanduser('~/.claude/skills/sgs-wp-engine/sgs-framework.db')
+sys.path.insert(0, os.path.join(PLUGIN, 'scripts', 'lib'))
+import framework_db  # noqa: E402
+
+DB_PATH = framework_db.framework_db_path()
 EXT_BLOCK = '(extensions)'
 
 

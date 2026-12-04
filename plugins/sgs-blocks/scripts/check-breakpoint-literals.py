@@ -48,6 +48,9 @@ ALLOW = {"includes/class-sgs-breakpoints.php", "includes/helpers-responsive.php"
 EXCEPTIONS = {
     "theme/sgs-theme/assets/js/sgs-shop-load-more.js": "a classic, unbundled theme script (it cannot import src/utils/breakpoints.js) and the theme "
     "must not depend on the blocks plugin's SGS_Breakpoints; the query also joins the width to `(pointer: fine)`",
+    "theme/sgs-theme/inc/shop-grid-device-settings.php": "the theme prints a shop's saved per-device grid values and must work with the blocks plugin "
+    "inactive, so it cannot read SGS_Breakpoints; its ranges are the device tiers' edges (767.98, 768, 1023.98, 1024) written once at the top of "
+    "shop_grid_device_css",
 }
 LIT = re.compile(r"\(\s*(max|min)-width\s*:\s*(767|768|1023|1024)(?:\.98)?px\s*\)")
 # Rule 2: a width condition whose value is concatenated (`' .`, `' +`), interpolated (`${`) or a variable (`$x`).
