@@ -87,8 +87,10 @@ $border     = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -104,6 +106,9 @@ $scoped[]   = sgs_emit_tier_decls(
 	)
 );
 $scoped     = array_merge( $scoped, $border['rules'] );
+if ( $border['hover'] ) {
+	$scoped[] = sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
+}
 $scoped[]   = sgs_emit_responsive_css(
 	$root_sel,
 	array(
@@ -135,18 +140,17 @@ $scoped[] = sgs_fill_states_css(
 	$attributes,
 	array( 'base' => 'freeDeliveryTrackColour' )
 );
-$track_radius = sgs_css_length_value( (string) ( $attributes['freeDeliveryTrackRadius'] ?? '' ) );
-if ( '' !== $track_radius ) {
-	$scoped[] = $root_sel . ' .sgs-free-delivery-bar__track{border-radius:' . $track_radius . ';}';
-}
 $track_sel    = $root_sel . ' .sgs-free-delivery-bar__track';
 $track_border = sgs_border_element_decls(
 	$attributes,
 	'freeDeliveryTrack',
 	$track_sel,
 	array(
-		'colour' => array( 'base' => 'freeDeliveryTrackBorderColour' ),
-		'radius' => false,
+		'colour' => array(
+			'base'  => 'freeDeliveryTrackBorderColour',
+			'hover' => 'freeDeliveryTrackBorderColourHover',
+		),
+		'radius' => 'freeDeliveryTrackRadius',
 	)
 );
 $scoped[]     = sgs_emit_tier_decls(
@@ -158,6 +162,9 @@ $scoped[]     = sgs_emit_tier_decls(
 	)
 );
 $scoped       = array_merge( $scoped, $track_border['rules'] );
+if ( $track_border['hover'] ) {
+	$scoped[] = sgs_hover_state_rules( $track_sel, implode( ';', $track_border['hover'] ), ':focus-within' );
+}
 $scoped[]     = sgs_emit_responsive_css(
 	$root_sel . ' .sgs-free-delivery-bar__track',
 	array(

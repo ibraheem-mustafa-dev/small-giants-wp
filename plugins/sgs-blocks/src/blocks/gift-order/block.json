@@ -58,6 +58,13 @@
 						"css:box-shadow-color": "giftPanelShadowColour",
 						"css:padding": "giftPanelPadding",
 						"css:margin": "margin"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "giftPanelBorderColourHover"
+							}
+						}
 					}
 				},
 				"tile": {
@@ -78,6 +85,13 @@
 						"css:border-radius": "giftTileBorderRadius",
 						"css:min-height": "giftTileMinHeight",
 						"css:padding": "giftTilePadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "giftTileBorderColourHover"
+							}
+						}
 					}
 				},
 				"tileSelected": {
@@ -116,6 +130,13 @@
 						"css:box-shadow-color": "fieldShadowColour",
 						"css:padding": "giftFieldPadding",
 						"css:min-height": "giftInputMinHeight"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "fieldBorderColourHover"
+							}
+						}
 					}
 				},
 				"label": {
