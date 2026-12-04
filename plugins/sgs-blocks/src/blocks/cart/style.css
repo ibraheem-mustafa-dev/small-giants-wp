@@ -368,6 +368,39 @@
 	}
 }
 
+/* ── The pill's word and icon per device (pillShowWord, pillShowIcon) ─────────
+   render.php prints an off class for each device whose pill hides the word or the icon, so a pill on phones can keep its
+   border and icon and drop the word. The ranges match the tier rules above. */
+@media (min-width: 1024px) {
+	.sgs-cart.sgs-cart--pill-word-off-lg .sgs-cart__pill-label {
+		display: none;
+	}
+
+	.sgs-cart.sgs-cart--pill-icon-off-lg .sgs-cart__icon {
+		display: none;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+	.sgs-cart.sgs-cart--pill-word-off-md .sgs-cart__pill-label {
+		display: none;
+	}
+
+	.sgs-cart.sgs-cart--pill-icon-off-md .sgs-cart__icon {
+		display: none;
+	}
+}
+
+@media (max-width: 767.98px) {
+	.sgs-cart.sgs-cart--pill-word-off-sm .sgs-cart__pill-label {
+		display: none;
+	}
+
+	.sgs-cart.sgs-cart--pill-icon-off-sm .sgs-cart__icon {
+		display: none;
+	}
+}
+
 /* ── Has-items modifier — added by view.js ─────────────────────────────────── */
 /* Useful for parent-chain CSS hooks (e.g. header styling when cart has items) */
 .sgs-cart--has-items .sgs-cart__trigger {

@@ -131,7 +131,36 @@ $trigger_tiers        = array(
 // A block that sets no tier override keeps the single-style markup and rules exactly as before.
 $trigger_mixed    = count( array_unique( $trigger_tiers ) ) > 1;
 $trigger_has_pill = in_array( 'pill', $trigger_tiers, true );
-$pill_show_icon   = ! empty( $attributes['pillShowIcon'] );
+// The pill's icon and its word are each per device (lg desktop, md tablet, sm mobile). A saved boolean pillShowIcon means every device;
+// an object inherits up like the other per-device settings. The word shows unless a device says otherwise. Only a device that
+// shows the pill reads either value.
+$pill_icon_setting = $attributes['pillShowIcon'] ?? false;
+$pill_icon_obj     = is_array( $pill_icon_setting ) ? $pill_icon_setting : array( 'desktop' => (bool) $pill_icon_setting );
+$pill_word_obj     = is_array( $attributes['pillShowWord'] ?? null ) ? $attributes['pillShowWord'] : array();
+$pill_icon_off     = array();
+$pill_word_off     = array();
+$pill_show_icon    = false;
+foreach ( array(
+	'lg' => 'desktop',
+	'md' => 'tablet',
+	'sm' => 'mobile',
+) as $pill_tier_key => $pill_tier_name ) {
+	if ( 'pill' !== $trigger_tiers[ $pill_tier_key ] ) {
+		continue;
+	}
+	if ( ! empty( sgs_resolve_tier( $pill_icon_obj, $pill_tier_name, false )['value'] ) ) {
+		$pill_show_icon = true;
+	} else {
+		$pill_icon_off[] = $pill_tier_key;
+	}
+	if ( empty( sgs_resolve_tier( $pill_word_obj, $pill_tier_name, true )['value'] ) ) {
+		$pill_word_off[] = $pill_tier_key;
+	}
+}
+// The icon is printed when any pill device shows it; the devices that do not carry an off class (none when every pill device agrees).
+if ( ! $pill_show_icon ) {
+	$pill_icon_off = array();
+}
 // Media ranges where each style is live (merged where adjacent tiers share a style); used only when mixed.
 $trigger_ranges = array( 'pill' => array(), 'icon' => array() );
 if ( $trigger_mixed ) {
@@ -345,6 +374,12 @@ if ( $trigger_mixed ) {
 }
 if ( $trigger_has_pill && $pill_show_icon ) {
 	$wrapper_classes[] = 'sgs-cart--pill-icon';
+}
+foreach ( $pill_icon_off as $pill_tier_key ) {
+	$wrapper_classes[] = 'sgs-cart--pill-icon-off-' . $pill_tier_key;
+}
+foreach ( $pill_word_off as $pill_tier_key ) {
+	$wrapper_classes[] = 'sgs-cart--pill-word-off-' . $pill_tier_key;
 }
 if ( $trigger_has_pill && 'bubble' === ( $attributes['pillCountStyle'] ?? 'plain' ) ) {
 	$wrapper_classes[] = 'sgs-cart--pill-count-bubble';

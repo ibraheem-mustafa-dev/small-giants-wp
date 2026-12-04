@@ -45,6 +45,7 @@ import PanelDrawerLookControls from './PanelDrawerLookControls';
 import PanelItemRowDesign from './PanelItemRowDesign';
 import PanelPreview from './PanelPreview';
 import { triggerStyles } from './panel-preview-style';
+import { pillIconOn, pillWordOn } from './pill-show';
 
 import AuthoredText from '../../components/AuthoredText';
 /**
@@ -102,6 +103,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		triggerStyleTablet,
 		triggerStyleMobile,
 		pillShowIcon,
+		pillShowWord,
 		pillLabel,
 		pillBorderColour,
 		pillBorderWidth,
@@ -235,6 +237,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 					triggerStyleTablet={ triggerStyleTablet }
 					triggerStyleMobile={ triggerStyleMobile }
 					pillShowIcon={ pillShowIcon }
+					pillShowWord={ pillShowWord }
 					pillLabel={ pillLabel }
 					pillCountStyle={ attributes.pillCountStyle }
 					setAttributes={ setAttributes }
@@ -505,7 +508,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 					aria-label={ ariaLabel }
 					style={ parts.trigger }
 				>
-					{ ( ! hasPill || pillShowIcon ) && (
+					{ ( ! hasPill || pillIconOn( pillShowIcon, previewTier ) ) && (
 						<span className="sgs-cart__icon" aria-hidden="true">
 							<IconPreview
 								source={
@@ -520,7 +523,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 							/>
 						</span>
 					) }
-					{ hasPill && (
+					{ hasPill && pillWordOn( pillShowWord, previewTier ) && (
 						<span
 							className="sgs-cart__pill-label"
 							style={ parts.pillLabel }

@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import buildCartPanelSurfaceColourRows from './panelSurfaceColourRows';
+import { pillIconOn } from './pill-show';
 
 /**
  * SGS Cart — builds the `<SgsColourPanel rows={...} />` array: the trigger and
@@ -56,7 +57,10 @@ export default function buildCartColourRows( {
 	// Pill rows show when any device uses the pill; the icon row when any device shows the icon.
 	const hasPill = [ desktop, tablet, mobile ].includes( 'pill' );
 	const hasIcon =
-		[ desktop, tablet, mobile ].includes( 'icon' ) || !! pillShowIcon;
+		[ desktop, tablet, mobile ].includes( 'icon' ) ||
+		[ 'desktop', 'tablet', 'mobile' ].some( ( tier ) =>
+			pillIconOn( pillShowIcon, tier )
+		);
 	// The icon button's own background only paints in an icon tier.
 	const hasIconTier = [ desktop, tablet, mobile ].includes( 'icon' );
 
