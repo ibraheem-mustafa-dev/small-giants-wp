@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-height-floor.mjs",
-		"find": "out.dropped.push( ...own );",
+		"find": "out.dropped.push( ...own, ...units );",
 		"replace": "out.dropped.push();",
 		"why": "the height write stays in the write list beside the minimum, so the box is fixed after all"
 	},
@@ -31,14 +31,116 @@
 	},
 	{
 		"file": "lib/fill-height-floor.mjs",
-		"find": "node.attributes[ attr ] = value;",
-		"replace": "",
-		"why": "a height the minimum cannot hold is lost: neither setting is written"
-	},
-	{
-		"file": "lib/fill-height-floor.mjs",
 		"find": "const isHeight = ( w ) => 'height' === physical( w.prop ?? '' ) && ! w.state && ! w.unit;",
 		"replace": "const isHeight = ( w ) => ! w.unit;",
 		"why": "a hover height or a width is moved to the minimum height"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "( FLEX.test( display ) || GRID.test( display ) ) && STRETCHES.has( effective )",
+		"replace": "false",
+		"why": "a flex row or grid item its parent stretches is turned into a minimum that grows to the tallest sibling"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "( FLEX.test( display ) || GRID.test( display ) )",
+		"replace": "FLEX.test( display )",
+		"why": "a grid item its parent stretches loses its fixed height"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "const effective = [ 'auto', '' ].includes( align ) ? String( parent.styles[ 'align-items' ] ?? '' ).trim() : align;",
+		"replace": "const effective = String( parent.styles[ 'align-items' ] ?? '' ).trim();",
+		"why": "the box's own align-self is ignored: a box that centres itself keeps its height, one that stretches itself loses it"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "'column' === String( parent.styles[ 'flex-direction' ] ?? 'row' ).replace( /-reverse$/, '' )",
+		"replace": "false",
+		"why": "a flex column parent is judged as a row: its items stretch across the width, never the height"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "parseFloat( own[ 'flex-grow' ] ) > 0 ?",
+		"replace": "false ?",
+		"why": "an item of a flex column that grows is turned into a minimum, which changes the basis its free space is shared from"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "return 'the box\\'s parent layout was not read';",
+		"replace": "return null;",
+		"why": "a box whose parent layout was not read is moved to a minimum on a guess"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "null === rec.parent || undefined === rec.parent ? null :",
+		"replace": "true ? null :",
+		"why": "the parent of a node's root element is never looked up"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": ".find( ( t ) => ( t.slot ?? '' ) === steps.slice( 0, -1 ).join( ' > ' ) );",
+		"replace": ".find( () => false );",
+		"why": "the parent of an inner element is not found one step up its slot path"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "const held = widths.map( ( w ) => [ w, layoutHold(",
+		"replace": "const held = [ 1440 ].map( ( w ) => [ w, layoutHold(",
+		"why": "the parent's layout is checked at the widest read width only"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "/%/.test( String( reads.declared?.[ w ]?.[ t.id ]?.height ?? '' ) )",
+		"replace": "/^$/.test( String( reads.declared?.[ w ]?.[ t.id ]?.height ?? '' ) )",
+		"why": "a child's percentage height no longer keeps the fixed height"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "WIDTHS.some( ( w ) => /%/",
+		"replace": "[ 1440 ].some( ( w ) => /%/",
+		"why": "a child's percentage height is looked for at the widest read width only"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "false !== reads.widths?.[ w ]?.[ t.id ]?.inFlow",
+		"replace": "true",
+		"why": "an absolutely positioned child's percentage height keeps the fixed height though it resolves against its own containing block"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "...( rec.children || [] ).flatMap(",
+		"replace": "...[].flatMap(",
+		"why": "the child nodes' roots are not looked at for a percentage height"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "return steps.length === at.length + 1 && at.every( ( x, i ) => x === steps[ i ] );",
+		"replace": "return true;",
+		"why": "every target of the node counts as a child of the box, a grandchild or an element outside it included"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "out.dropped.push( ...own, ...units );",
+		"replace": "out.dropped.push( ...own );",
+		"why": "a height unit write stays in the write list after its height moved to the minimum, a row nothing explains"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "first.has( w.attr ) || first.set( w.attr, w.before );",
+		"replace": "first.set( w.attr, w.before );",
+		"why": "a setting written twice comes back to the value after the first write, not before it"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "Object.assign( node.attributes, attributesBefore );",
+		"replace": "",
+		"why": "a height the minimum cannot hold is lost: the attributes are not restored from the copy"
+	},
+	{
+		"file": "lib/fill-height-floor.mjs",
+		"find": "w.unit && 'height' === physical( w.prop ?? '' ) && ! w.state && w.node === ref",
+		"replace": "w.unit && 'height' === physical( w.prop ?? '' ) && ! w.state",
+		"why": "a unit write for another element's height moves with this one"
 	}
 ]
