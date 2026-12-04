@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop grid per device fixture</title>
+<!--
+  Fixture for tests/shop-grid-device.test.mjs: the theme's real woocommerce.css around the shop's product grid
+  (`.sgs-shop-layout` > `.wp-block-woocommerce-product-collection` > `ul.wc-block-product-template`, nine cards) and the
+  filter drawer's close button. The test adds the CSS and the body classes the theme prints for a set of saved
+  Customizer values. The page has 20px of margin each side, so the grid is the viewport width less 40px.
+-->
+<link id="sgs-woocommerce-css" rel="stylesheet" href="../../assets/css/woocommerce.css">
+<style>
+	body { margin: 0 20px; }
+	.wc-block-product-template { list-style: none; margin: 0; padding: 0; }
+</style>
+</head>
+<body class="is-enhanced">
+<div class="sgs-shop-layout">
+	<aside class="sgs-shop-filters">
+		<div class="sgs-shop-filters__header"><h2 class="sgs-shop-filters__heading">Filters</h2><button type="button" class="sgs-shop-filters__close" aria-label="Close filters"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+	</aside>
+	<div class="wp-block-woocommerce-product-collection">
+		<ul class="wc-block-product-template is-flex-container columns-3">
+			<li><div class="product-card"><div class="product-card__media">Photo</div><div class="product-card-body">One</div></div></li>
+			<li><div class="product-card"><div class="product-card__media">Photo</div><div class="product-card-body">Two</div></div></li>
+			<li><div class="product-card"><div class="product-card__media">Photo</div><div class="product-card-body">Three</div></div></li>
+			<li><div class="product-card"><div class="product-card__media">Photo</div><div class="product-card-body">Four</div></div></li>
+			<li><div class="product-card"><div class="product-card__media">Photo</div><div class="product-card-body">Five</div></div></li>
+			<li><div class="product-card"><div class="product-card__media">Photo</div><div class="product-card-body">Six</div></div></li>
+			<li><div class="product-card"><div class="product-card__media">Photo</div><div class="product-card-body">Seven</div></div></li>
+			<li><div class="product-card"><div class="product-card__media">Photo</div><div class="product-card-body">Eight</div></div></li>
+			<li><div class="product-card"><div class="product-card__media">Photo</div><div class="product-card-body">Nine</div></div></li>
+		</ul>
+	</div>
+</div>
+</body>
+</html>
