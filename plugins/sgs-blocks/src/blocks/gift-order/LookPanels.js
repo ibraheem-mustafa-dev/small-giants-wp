@@ -1,5 +1,5 @@
 /**
- * Gift order: the look panels (panel, choice tiles, name and note fields).
+ * Gift order: the look panels (panel, choice tiles, name and note fields, tick box row) and the shared Spacing panel (margin).
  *
  * Every control is a shared SGS control writing the block's own attributes (render.php prints them through
  * includes/gift-order/helpers-gift-order-look.php). Each starts unset, so the block keeps the Cart and Checkout
@@ -12,6 +12,7 @@ import { PanelBody, SelectControl } from '@wordpress/components';
 import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 import {
 	BOX_UNITS,
+	ResponsiveBoxControls,
 	ResponsiveOverride,
 	SgsBorderControl,
 	SgsBoxControl,
@@ -23,6 +24,14 @@ import {
 	normaliseResponsiveBox,
 	textRow,
 } from '../../components';
+
+// Where the tick box sits against its text in the basket tick box row.
+const SWITCH_ALIGN_OPTIONS = [
+	{ value: '', label: __( 'Default (top)', 'sgs-blocks' ) },
+	{ value: 'start', label: __( 'Top', 'sgs-blocks' ) },
+	{ value: 'center', label: __( 'Middle', 'sgs-blocks' ) },
+	{ value: 'end', label: __( 'Bottom', 'sgs-blocks' ) },
+];
 
 const TILE_COLUMN_OPTIONS = [
 	{ value: '', label: __( 'Automatic (stack when narrow)', 'sgs-blocks' ) },
@@ -453,6 +462,20 @@ export default function LookPanels( { attributes, setAttributes } ) {
 					] }
 				/>
 				<HeightRows section="tick" { ...common } />
+				<SelectControl
+					label={ __( 'Tick box alignment', 'sgs-blocks' ) }
+					help={ __(
+						'Lines the tick box up against the text beside it.',
+						'sgs-blocks'
+					) }
+					value={ attributes.giftSwitchAlign ?? '' }
+					options={ SWITCH_ALIGN_OPTIONS }
+					onChange={ ( val ) =>
+						setAttributes( { giftSwitchAlign: val } )
+					}
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
 				<TypographyControls
 					attributes={ attributes }
 					setAttributes={ setAttributes }
@@ -475,6 +498,10 @@ export default function LookPanels( { attributes, setAttributes } ) {
 					showTextAlign
 				/>
 			</PanelBody>
+			<ResponsiveBoxControls
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 		</>
 	);
 }

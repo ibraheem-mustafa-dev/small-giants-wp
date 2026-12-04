@@ -8,7 +8,7 @@
  */
 .sgs-gift-order {
 	box-sizing: border-box;
-	margin: 0 0 1.5em;
+	margin: var(--sgs-gift-margin, 0 0 1.5em);
 	min-width: 0;
 }
 

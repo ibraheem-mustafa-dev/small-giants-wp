@@ -1,6 +1,6 @@
 <?php
 /**
- * Look settings for sgs/gift-order: the panel, the choice tiles and the name and note fields (Spec 27, FR-30-21).
+ * Look settings for sgs/gift-order: the panel (with its outside spacing), the choice tiles, the tick box row and the name and note fields (Spec 27, FR-30-21).
  *
  * The block prints one placeholder that WooCommerce replaces with its React component, so the look is a single scoped
  * `<style>` printed beside it. The block allows one instance per page (`supports.multiple` false), so the selectors
@@ -76,6 +76,12 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 				array(
 					'value'        => $attributes['giftPanelPadding'] ?? null,
 					'css'          => 'padding',
+					'box'          => true,
+					'unit_default' => 'px',
+				),
+				array(
+					'value'        => $attributes['margin'] ?? null,
+					'css'          => 'margin',
 					'box'          => true,
 					'unit_default' => 'px',
 				),
@@ -168,6 +174,15 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 				),
 			)
 		);
+		$switch_align = (string) ( $attributes['giftSwitchAlign'] ?? '' );
+		if ( in_array( $switch_align, array( 'start', 'center', 'end' ), true ) ) {
+			$css .= $root . ' .sgs-gift-order__switch{align-items:' . $switch_align . ';}';
+			// The stylesheet nudges the box down to meet the first line of text when it sits at the top; any other
+			// alignment places the box by the row alone.
+			if ( 'start' !== $switch_align ) {
+				$css .= $root . ' .sgs-gift-order__checkbox{margin-top:0;}';
+			}
+		}
 		$tick = sgs_colour_value( (string) ( $attributes['giftCheckboxColour'] ?? '' ) );
 		if ( '' !== $tick ) {
 			$css .= $root . ' .sgs-gift-order__checkbox{accent-color:' . $tick . ';}';

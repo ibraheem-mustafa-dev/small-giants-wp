@@ -17823,6 +17823,15 @@
     },
     {
       "slug": "sgs/gift-order",
+      "attr": "giftSwitchAlign",
+      "fields": {
+        "css_property": "align-items",
+        "css_layer": "GRID",
+        "css_element": "switch"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
       "attr": "giftSwitchMinHeight",
       "fields": {
         "css_property": "min-height",
@@ -17966,6 +17975,14 @@
       "fields": {
         "css_property": "line-height",
         "css_element": "tileText"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "margin",
+      "fields": {
+        "css_property": "margin",
+        "css_element": "panel"
       }
     },
     {

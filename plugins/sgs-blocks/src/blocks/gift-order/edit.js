@@ -100,7 +100,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// no second copy of the rules, and editing the words never asks again.
 	const lookAttributes = Object.fromEntries(
 		Object.entries( attributes ).filter( ( [ name ] ) =>
-			/^(giftPanel|giftTile|giftField|giftInput|giftNote|giftLabel|giftSwitch|giftCheckbox|giftHelp|giftCount|field)/.test(
+			/^(giftPanel|giftTile|giftField|giftInput|giftNote|giftLabel|giftSwitch|giftCheckbox|giftHelp|giftCount|field|margin$)/.test(
 				name
 			)
 		)

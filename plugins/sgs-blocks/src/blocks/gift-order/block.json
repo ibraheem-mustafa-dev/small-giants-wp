@@ -56,7 +56,8 @@
 						"css:border-radius": "giftPanelBorderRadius",
 						"css:box-shadow": "giftPanelShadow",
 						"css:box-shadow-color": "giftPanelShadowColour",
-						"css:padding": "giftPanelPadding"
+						"css:padding": "giftPanelPadding",
+						"css:margin": "margin"
 					}
 				},
 				"tile": {
@@ -164,6 +165,7 @@
 					"prefix": "giftSwitch",
 					"attrMap": {
 						"css:min-height": "giftSwitchMinHeight",
+						"css:align-items": "giftSwitchAlign",
 						"css:accent-color": "giftCheckboxColour"
 					}
 				},
@@ -493,6 +495,19 @@
 			"type": "object",
 			"default": {},
 			"description": "Minimum height of the tick box row per device: {desktop,tablet,mobile}, each a CSS length or a bare number of px. Unset keeps the stylesheet value."
+		},
+		"giftSwitchAlign": {
+			"type": "string",
+			"default": "",
+			"enum": [ "", "start", "center", "end" ],
+			"description": "Vertical alignment of the tick box against its text in the basket tick box row: start (top), center or end (bottom). Unset keeps the stylesheet (top)."
+		},
+		"margin": {
+			"type": "object",
+			"default": {
+				"desktop": {}
+			},
+			"description": "Outside spacing of the gift block per device: {desktop,tablet,mobile}, each a box {top,right,bottom,left}. Unset keeps the stylesheet's 1.5em gap below."
 		},
 		"giftCheckboxColour": {
 			"type": "string",
