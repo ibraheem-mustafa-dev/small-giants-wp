@@ -59,6 +59,10 @@ function toBox( part ) {
 }
 
 /** The stored value as one box per device ( null where a device holds nothing ). */
+export function borderOwnTiers( value ) {
+	return ownTiers( value );
+}
+
 function ownTiers( value ) {
 	if ( isTierObject( value ) ) {
 		return {

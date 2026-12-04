@@ -201,6 +201,22 @@ describe( 'SgsBorderControl rows', () => {
 		expect( set.querySelector( 'select, [data-icons]' ) ).not.toBeNull();
 	} );
 
+	test( 'showWidth={ false } leaves the Width row out and keeps the radius row', () => {
+		const out = mount(
+			<SgsBorderControl
+				showWidth={ false }
+				showColour={ false }
+				radiusValues={ {} }
+				onRadiusChange={ () => {} }
+			/>
+		);
+		expect( out.querySelector( '[data-row="width"]' ) ).toBeNull();
+		expect( out.querySelector( '.sgs-border-control__width' ) ).toBeNull();
+		expect( out.querySelector( '[data-row="radius"]' ) ).not.toBeNull();
+		act( () => root.render( <SgsBorderControl { ...base } /> ) );
+		expect( out.querySelector( '[data-row="width"]' ) ).not.toBeNull();
+	} );
+
 	test( 'a reason a block names wins and reaches its own row', () => {
 		const out = mount(
 			<SgsBorderControl

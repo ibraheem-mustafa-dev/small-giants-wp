@@ -132,6 +132,11 @@ const WIDTH_FIRST = __( 'Set a border width first.', 'sgs-blocks' );
  *                                                                       case (WCAG 1.4.11, 3:1), never body text —
  *                                                                       callers should not need to remember to flip
  *                                                                       this for the one shape this control ever draws.
+ * @param {boolean}                       [props.showWidth=true]         `false` leaves the Width row out (and the sides
+ *                                                                       it carries), so a group that is only a corner radius
+ *                                                                       mounts the shared radius row alone. Style and Colour
+ *                                                                       follow `showColour` as before; a radius-only caller
+ *                                                                       passes `showColour={ false }` and no `onStyleChange`.
  * @param {boolean}                       [props.showColour=true]        Additive (Spec 36 §14 FR-41-33/FR-41-2b). `true`
  *                                                                       (the default) is byte-identical to this
  *                                                                       control's pre-existing behaviour. `false`
@@ -191,6 +196,7 @@ export default function SgsBorderControl( {
 	radiusLabel,
 	showRadiusResponsive = true,
 	showColour = true,
+	showWidth = true,
 	styleOptions = ALL_BORDER_STYLES,
 	requireWidth = false,
 	disabledRows = {},
@@ -334,19 +340,21 @@ export default function SgsBorderControl( {
 	return (
 		<div className="sgs-border-control">
 			<Flex align="flex-start" gap={ 3 } wrap>
-				<FlexItem
-					className="sgs-border-control__width"
-					style={ { flexGrow: 1, minWidth: 220 } }
-				>
-					<DisabledRow reason={ reasons.width }>
-						<ResponsiveBoxControl
-							label={ label || __( 'Width', 'sgs-blocks' ) }
-							values={ widthTiers }
-							onChange={ writeWidth }
-							presets={ widthPresets }
-						/>
-					</DisabledRow>
-				</FlexItem>
+				{ showWidth && (
+					<FlexItem
+						className="sgs-border-control__width"
+						style={ { flexGrow: 1, minWidth: 220 } }
+					>
+						<DisabledRow reason={ reasons.width }>
+							<ResponsiveBoxControl
+								label={ label || __( 'Width', 'sgs-blocks' ) }
+								values={ widthTiers }
+								onChange={ writeWidth }
+								presets={ widthPresets }
+							/>
+						</DisabledRow>
+					</FlexItem>
+				) }
 				{ showColour && (
 					<FlexItem
 						className="sgs-border-control__colour"
