@@ -17,7 +17,10 @@
 	max-width: 100%;
 }
 
-/* A footer that holds a decorative layer (sgs/decorative-image) is the positioned ancestor its edge offsets are measured from. */
+/* A footer that holds a decorative layer (sgs/decorative-image) is the positioned ancestor its edge offsets are measured from.
+   A layer set past the footer's side edge is cut at that edge, so it never widens the page; clip (not hidden) keeps the
+   vertical overflow visible and makes no scroll container. */
 .sgs-site-footer--has-layers {
 	position: relative;
+	overflow-x: clip;
 }
