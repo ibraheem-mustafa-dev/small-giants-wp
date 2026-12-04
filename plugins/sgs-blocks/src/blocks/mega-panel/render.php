@@ -160,8 +160,8 @@ $icon_bg_hover_gradient = sgs_css_gradient_value( $attributes['iconBackgroundGra
 // draws a hairline: each side with no width of its own falls back to 1px, the radius to 20px, and the style to 'solid'
 // (the assembler's own rule), so an instance that never set these renders a `border:1px solid var(--sgs-mm-panel-border)`
 // ring. A width stored per device keeps its tablet and mobile boxes as they are (includes/mega-panel-border-attrs.php).
-$mm_border_attrs   = sgs_mega_panel_border_attrs( $attributes );
 $border_colour_raw = sgs_mega_panel_border_colour_string( $attributes );
+$attributes        = sgs_mega_panel_border_attrs( $attributes );
 $aside_width       = function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $attributes['asideWidth'] ?? '340px' ) : '340px';
 $aside_separator   = is_array( $attributes['asideSeparator'] ?? null ) ? $attributes['asideSeparator'] : array( 'style' => 'line' );
 
@@ -433,7 +433,7 @@ $css .= $root_sel . '{'
 // width always exists here (see the 1px fallback above), so the border is always gated on a width.
 if ( ! $sgs_mm_in_drawer ) {
 	$mm_border = sgs_border_element_decls(
-		$mm_border_attrs,
+		$attributes,
 		'',
 		$root_sel,
 		array(
