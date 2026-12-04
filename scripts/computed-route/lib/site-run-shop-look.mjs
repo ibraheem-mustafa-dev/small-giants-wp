@@ -2,7 +2,11 @@
 // the walk. The decisions are here, pure, so a test can prove each without a site; site-run.mjs::shopLookStage runs the command.
 //   shopLookPlan     which part-look surfaces the run takes, and for each: run it (verified or not, and why not) or record it skipped
 //   shopLookArgs     the part-look.mjs command line of one planned surface (after `node`)
-//   shopLookOutcome  a finished part-look process read into the stage's record: { ok, detail }
+//   shopLookOutcome  a finished part-look process read into the stage's record: { ok, detail, written? }
+//   shopSeedOf       the --shop-seed file as an absolute path, or why there is none
+//   shopLookMayMark  whether the stage may store the owner post's content marker after part-look wrote into it
+import fs from 'node:fs';
+import path from 'node:path';
 import { roleOfRow } from './skeleton-commerce-region.mjs';
 
 export const SHOP_LOOK = 'shop-look';
@@ -66,13 +70,33 @@ export function shopLookArgs( { client, item, site, out, seed = null, login = nu
 	];
 }
 
-// A finished part-look process as the stage's record. Exit 0 with a totals line is a pass: the detail names the values written and
-// either the verdict of the verify pass or why none was asked. A REFUSED surface, a VERIFY FAILED line or any other exit fails with
-// part-look's own words; a run that printed no totals read no block, which passes nothing.
+// The --shop-seed file as part-look reads it: `file` is the absolute path (resolved once against `cwd`, the folder the run was started
+// from, because the stage spawns part-look from the repository root, where a relative path would name another file), or null with
+// `why` when there is none or it does not exist. `exists` is injected so a test needs no disk.
+export function shopSeedOf( { given, cwd = process.cwd(), exists = fs.existsSync } ) {
+	if ( ! given ) {
+		return { file: null, why: 'no --shop-seed was given' };
+	}
+	const file = path.resolve( cwd, given );
+	return exists( file ) ? { file, why: null } : { file: null, why: `the --shop-seed file ${ file } does not exist` };
+}
+
+// Whether the stage may store the post's content marker after part-look wrote into it: the post's marker matched its content before
+// the write (`markedBefore`: the clone's own content, not a person's edit or a post it never built), WooCommerce does not keep the
+// post's content (`kept`), and part-look wrote values (`outcome.written`, set when its write finished, whether or not its verify matched).
+// Marking over a hand edit would present it as the clone's own, so the marker is stored only when this run owned the content before.
+export const shopLookMayMark = ( { outcome, markedBefore, kept } ) => ! kept && true === markedBefore && Number( outcome?.written ) > 0;
+
+// A finished part-look process as the stage's record: { ok, detail, written? } (`written`: the values part-look wrote, present once its
+// write finished). Exit 0 with a totals line and, where a verify was asked, an all-match verdict is a pass: the detail names the values
+// written and either that verdict or why none was asked. A verify that is not a full match FAILS the stage, with the write count and
+// part-look's verdict in the detail, because a pass hiding a mismatch is not done (the plan: a shop is not done until it passes verify
+// --strict). A REFUSED surface, a VERIFY FAILED line or any other exit fails with part-look's own words; a run that printed no totals
+// read no block, which passes nothing.
 export function shopLookOutcome( { code, log, item } ) {
 	const lines = String( log ).split( /\r?\n/ ).map( ( l ) => l.trim() ).filter( Boolean );
 	const problems = lines.filter( ( l ) => /^(REFUSED|VERIFY FAILED|STRICT) /.test( l ) );
-	const said = ( text ) => ( { ok: false, detail: String( text ).slice( 0, 600 ) } );
+	const said = ( text, extra = {} ) => ( { ok: false, detail: String( text ).slice( 0, 600 ), ...extra } );
 	if ( problems.length ) {
 		return said( problems.join( '; ' ) );
 	}
@@ -85,11 +109,12 @@ export function shopLookOutcome( { code, log, item } ) {
 	}
 	const written = totals.reduce( ( n, m ) => n + Number( m[ 1 ] ), 0 );
 	if ( ! item.verify ) {
-		return { ok: true, detail: `${ written } values written, not verified (${ item.why })` };
+		return { ok: true, detail: `${ written } values written, not verified (${ item.why })`, written };
 	}
 	const verdict = /^[^\s:]+: verify (.+)$/m.exec( String( log ) );
 	if ( ! verdict ) {
-		return said( `${ written } values written; the verify pass printed no verdict` );
+		return said( `${ written } values written; the verify pass printed no verdict`, { written } );
 	}
-	return { ok: true, detail: `${ written } values written; verify ${ verdict[ 1 ] }`.slice( 0, 600 ) };
+	const detail = `${ written } values written; verify ${ verdict[ 1 ] }`;
+	return /^compared every part with settings: all match/.test( verdict[ 1 ] ) ? { ok: true, detail: detail.slice( 0, 600 ), written } : said( detail, { written } );
 }

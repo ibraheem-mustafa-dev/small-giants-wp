@@ -83,7 +83,8 @@ update_option( '${ TEMPLATE_CONTENT_OPTION }', $o );
 }
 
 // The PHP storing a post's content marker: the hash of the content as the site holds it now, read back on the site so
-// both sides hash the same text. The site build writes it after each save and the site run after each post it builds.
+// both sides hash the same text. The site build writes it after each save and the site run after each post it builds, applies or
+// writes a shop look into.
 export function contentMarkPhp( id ) {
 	if ( ! Number.isInteger( id ) || id <= 0 ) {
 		throw new Error( `post id "${ id }" is not a post id` );
@@ -91,6 +92,34 @@ export function contentMarkPhp( id ) {
 	return `<?php
 update_post_meta( ${ id }, '${ CONTENT_META }', hash( 'sha256', get_post_field( 'post_content', ${ id }, 'raw' ) ) );
 `;
+}
+
+// The PHP printing `marked` when the post's stored content marker equals the hash of the content the site holds now (no person has
+// edited it since the clone last marked it), else `unmarked` (no marker, or a content that differs: a hand edit, or a post the clone
+// never built). It hashes the same text `contentMarkPhp` does.
+export function contentMarkedPhp( id ) {
+	if ( ! Number.isInteger( id ) || id <= 0 ) {
+		throw new Error( `post id "${ id }" is not a post id` );
+	}
+	return `<?php
+$m = (string) get_post_meta( ${ id }, '${ CONTENT_META }', true );
+echo ( '' !== $m && hash_equals( $m, hash( 'sha256', get_post_field( 'post_content', ${ id }, 'raw' ) ) ) ) ? 'marked' : 'unmarked';
+`;
+}
+
+// Whether `postId`'s content still matches its stored marker, read through `runPhp` before a stage patches the post: true only when the
+// site's last printed line is `marked`. A surface with no post id, an `unmarked` reply and a read that fails (reported through `note`,
+// never thrown) are all false, so a stage that cannot tell leaves the post unmarked and the next site build stops on it.
+export function contentMarked( { postId, runPhp, note } ) {
+	if ( ! Number.isInteger( postId ) ) {
+		return false;
+	}
+	try {
+		return 'marked' === String( runPhp( contentMarkedPhp( postId ) ) ).trim().split( /\r?\n/ ).pop().trim();
+	} catch ( e ) {
+		note && note( `the content marker of post ${ postId } could not be read (${ e.message }); it is left as it is` );
+		return false;
+	}
 }
 
 // Tries a marker write three times, as `applyPhase`'s bookkeeping writes are (a dropped connection must not leave a built post unmarked).

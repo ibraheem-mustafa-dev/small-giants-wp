@@ -45,8 +45,10 @@
 // basket, checkout, account, shop or product records the stage not applicable. part-look's own write guard stays the only one: on a site it
 // refuses (not a `local-mediatest-*` scratch copy, protected, SGS_NO_SITE) each surface is recorded skipped with that reason and the run goes
 // on; a surface part-look REFUSES or whose write fails is a failed stage with part-look's message. With --shop-seed (the output of
-// scripts/render-check/seed.php on the copy; --shop-login <user:pass> adds the signed-in views) the write is followed by --verify; without
-// it the stage says "written, not verified".
+// scripts/render-check/seed.php on the copy, resolved against the folder the run starts from; --shop-login <user:pass> adds the signed-in
+// views) the write is followed by --verify, and a verify that is not a full match is a failed stage (with the write count and the verdict);
+// without a seed the stage says "written, not verified". After a write the owner post's content marker is stored again only where it
+// matched the content before the write (so a hand-edited post is never marked as the clone's own) and part-look wrote values.
 // The run ledger (lib/run-ledger.mjs): every surface's stages append what they did with each draft look to
 // sites/<client>/build/qa/ledger/<surface>/<Fill stamp>/run.jsonl (the skeleton's drops, Fill's records and silent drops, the
 // build's saved markup against Fill's writes in built.json beside it, the applier's plan); --stages ...,verify adds the verify
@@ -76,7 +78,7 @@ import { failureClass, failureCounts } from './lib/failure-class.mjs';
 import { walkArgs } from './lib/site-run-walk.mjs';
 import { openerRow, openersUnrecorded } from './lib/site-run-opener-row.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
-import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
+import { buildThenMarkPost, contentMarked, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
 import { pointAfterBuild } from './lib/site-run-layout.mjs';
@@ -97,7 +99,7 @@ import { ledgerTargets } from './lib/ledger-pairs.mjs';
 import { blockSchema } from './lib/resolve.mjs';
 import { summaryRows } from './lib/apply-summary.mjs';
 import { pageMapStaleProblem, PAGE_MAP_STAGES } from './lib/page-map-fresh.mjs';
-import { SHOP_LOOK, shopLookArgs, shopLookOutcome, shopLookPlan } from './lib/site-run-shop-look.mjs';
+import { SHOP_LOOK, shopLookArgs, shopLookMayMark, shopLookOutcome, shopLookPlan, shopSeedOf } from './lib/site-run-shop-look.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'apply', 'shop-look', 'walk' ];
@@ -419,9 +421,9 @@ export async function main( argv ) {
 	const withCopies = ! argv.includes( '--no-copies' );
 	const strict = argv.includes( '--strict' );
 	// --shop-seed <file> (the output of scripts/render-check/seed.php on the site) lets the shop-look stage verify what it writes;
-	// --shop-login <user:pass> adds the signed-in account views. Without a seed file the stage says "written, not verified".
-	const seedFile = flag( '--shop-seed' );
-	const shopSeed = seedFile && fs.existsSync( seedFile ) ? { file: seedFile, why: null } : { file: null, why: seedFile ? `the --shop-seed file ${ seedFile } does not exist` : 'no --shop-seed was given' };
+	// --shop-login <user:pass> adds the signed-in account views. Without a seed file the stage says "written, not verified". The seed path
+	// is resolved against the folder the run was started from, because part-look is spawned from the repository root.
+	const shopSeed = shopSeedOf( { given: flag( '--shop-seed' ) } );
 	const shopLogin = flag( '--shop-login' );
 	// --allow-missing-paint <blocks> (lib/paint-gate.mjs): passed to propose, fill and apply, each of which prints the blocks it used without default paint.
 	const allowMissingPaint = allowMissingPaintArg( argv );
@@ -719,13 +721,16 @@ export async function main( argv ) {
 			}
 			const t = Date.now();
 			const logFile = path.join( dir, `${ item.surface }.${ SHOP_LOOK }.log` );
-			const r = await run( 'node', shopLookArgs( { client, item, site, out: path.join( dir, SHOP_LOOK, item.surface ), seed: shopSeed.file, login: shopLogin } ), { logFile } );
-			const outcome = shopLookOutcome( { code: r.code, log: fs.readFileSync( logFile, 'utf8' ), item } );
-			// part-look patches the owner post's content after the build and the applier marked it, so the content marker is stored again
-			// over what the run leaves (a post WooCommerce keeps is never built, so it holds no marker).
+			// part-look patches the owner post's content. The marker is read first: it matches the content only where this clone built or
+			// applied the post and no person has edited it since (a post WooCommerce keeps is never built, so it holds no marker).
 			const owner = surfaces[ item.owner ];
 			const kept = isUnwalkedWooPage( owner.target, surfaceReach( { key: item.owner, entry: owner, skel: intake.skeletons?.[ owner.intakeSurface ], rows, withContent, routing: intake.routing ?? null } ).row );
-			! kept && markPost( { postId: owner.target?.postId, runPhp, note: markerNote( item.surface ) } );
+			const markedBefore = ! kept && contentMarked( { postId: owner.target?.postId, runPhp, note: markerNote( item.surface ) } );
+			const r = await run( 'node', shopLookArgs( { client, item, site, out: path.join( dir, SHOP_LOOK, item.surface ), seed: shopSeed.file, login: shopLogin } ), { logFile } );
+			const outcome = shopLookOutcome( { code: r.code, log: fs.readFileSync( logFile, 'utf8' ), item } );
+			// The marker is stored again over what part-look left only when this clone owned the content before (shopLookMayMark): a hand
+			// edit is never marked as the clone's own, and a post the clone never built stays unmarked.
+			shopLookMayMark( { outcome, markedBefore, kept } ) && markPost( { postId: owner.target?.postId, runPhp, note: markerNote( item.surface ) } );
 			note( item.surface, SHOP_LOOK, outcome.ok, Date.now() - t, outcome.detail );
 		}
 	}

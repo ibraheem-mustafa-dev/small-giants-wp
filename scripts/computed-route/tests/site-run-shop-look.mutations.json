@@ -139,8 +139,116 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "! kept && markPost(",
+		"find": "shopLookMayMark( { outcome, markedBefore, kept } ) && markPost(",
 		"replace": "false && markPost(",
 		"why": "the post part-look patched keeps a stale content marker, so the next site build treats the clone's own write as a person's edit"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "return /^compared every part with settings: all match/.test( verdict[ 1 ] ) ?",
+		"replace": "return true ?",
+		"why": "a verify that is not a full match, or one whose verdict part-look never printed before, passes the stage and hides the mismatch"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": ": said( detail, { written } )",
+		"replace": ": said( detail )",
+		"why": "a mismatch fails without the write count, so the stage cannot tell the clone wrote the post and leaves the write unmarked"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "detail: `${ written } values written, not verified (${ item.why })`, written }",
+		"replace": "detail: `${ written } values written, not verified (${ item.why })` }",
+		"why": "a write that was not verified carries no write count, so its marker is never stored"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "const file = path.resolve( cwd, given );",
+		"replace": "const file = given;",
+		"why": "a relative --shop-seed is checked against the run's folder but handed to part-look, which runs from the repository root"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "! kept && true === markedBefore && ",
+		"replace": "! kept && ",
+		"why": "the marker is stored over a hand-edited post, presenting the person's edit as the clone's own"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "true === markedBefore && ",
+		"replace": "",
+		"why": "a post that did not match its marker before the write (a hand edit, or never built by the clone) is marked"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": " && Number( outcome?.written ) > 0",
+		"replace": "",
+		"why": "a failed or empty write stores a marker over content the clone did not write"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "export const shopLookMayMark = ( { outcome, markedBefore, kept } ) => ! kept && ",
+		"replace": "export const shopLookMayMark = ( { outcome, markedBefore, kept } ) => ",
+		"why": "a post WooCommerce keeps is marked"
+	},
+	{
+		"file": "lib/site-build-apply.mjs",
+		"find": "return 'marked' === String( runPhp( contentMarkedPhp( postId ) ) ).trim().split( /\\r?\\n/ ).pop().trim();",
+		"replace": "return String( runPhp( contentMarkedPhp( postId ) ) ).includes( 'marked' );",
+		"why": "`unmarked` reads as marked, so a hand-edited post is marked"
+	},
+	{
+		"file": "lib/site-build-apply.mjs",
+		"find": "hash_equals( $m, hash( 'sha256', get_post_field( 'post_content', ${ id }, 'raw' ) ) )",
+		"replace": "true",
+		"why": "the marker is called matching whatever the content is"
+	},
+	{
+		"file": "lib/site-build-apply.mjs",
+		"find": "'' !== $m && ",
+		"replace": "",
+		"why": "a post with no marker at all reads as marked"
+	},
+	{
+		"file": "lib/site-build-apply.mjs",
+		"find": "it is left as it is` );\n\t\treturn false;",
+		"replace": "it is left as it is` );\n\t\treturn true;",
+		"why": "a marker that cannot be read counts as matching, so an unreadable hand edit is marked"
+	},
+	{
+		"file": "lib/site-build-apply.mjs",
+		"find": "note && note( `the content marker of post",
+		"replace": "note( `the content marker of post",
+		"why": "a failed marker read without a note throws and fails the stage"
+	},
+	{
+		"file": "lib/failure-class.mjs",
+		"find": "/^\\d+ values written; verify not a full match/",
+		"replace": "/never matches/",
+		"why": "a shop look whose verify is not a full match is classed `other`"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "const markedBefore = ! kept && contentMarked(",
+		"replace": "const markedBefore = ! kept || contentMarked(",
+		"why": "the stage assumes every post is the clone's own without reading its marker"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "shopLookMayMark( { outcome, markedBefore, kept } ) && markPost(",
+		"replace": "! kept && markPost(",
+		"why": "every post part-look wrote into is marked, hand edits included"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "seed: shopSeed.file, login: shopLogin } ), { logFile }",
+		"replace": "seed: flag( '--shop-seed' ), login: shopLogin } ), { logFile }",
+		"why": "part-look gets the seed path as the caller typed it, not the resolved one"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "const shopSeed = shopSeedOf( { given: flag( '--shop-seed' ) } );",
+		"replace": "const shopSeed = flag( '--shop-seed' ) && fs.existsSync( flag( '--shop-seed' ) ) ? { file: flag( '--shop-seed' ), why: null } : { file: null, why: 'no --shop-seed was given' };",
+		"why": "the seed is checked and passed on as typed, against the caller's folder"
 	}
 ]

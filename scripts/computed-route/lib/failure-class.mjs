@@ -21,6 +21,8 @@ export const FAILURE_CLASSES = [
 	[ 'browser-timeout', /Timeout \d+ms|timed out|Execution context was destroyed|Target (page|closed)/i ],
 	[ 'no-intake-surface', /no intake surface/ ],
 	[ 'missing-input', /no such file|ENOENT|Cannot find module/ ],
+	// The shop-look stage (lib/site-run-shop-look.mjs::shopLookOutcome): the write finished and the verify pass is not a full match.
+	[ 'shop-look-mismatch', /^\d+ values written; verify not a full match/ ],
 ];
 
 export const OTHER_FAILURE = 'other';

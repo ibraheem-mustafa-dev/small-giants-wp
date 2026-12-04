@@ -4,8 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHOP_LOOK, hasShop, shopLookArgs, shopLookOutcome, shopLookPlan } from '../lib/site-run-shop-look.mjs';
+import { SHOP_LOOK, hasShop, shopLookArgs, shopLookMayMark, shopLookOutcome, shopLookPlan, shopSeedOf } from '../lib/site-run-shop-look.mjs';
+import { contentMarked, contentMarkedPhp } from '../lib/site-build-apply.mjs';
+import { failureClass } from '../lib/failure-class.mjs';
 import { unknownStages } from '../site-run.mjs';
 
 // Four part-look surfaces on three owners: `beta` reads alpha's post and is signed in, `gamma` is never verified, `delta` is its own.
@@ -115,9 +119,102 @@ test( 'a pass names the values written and the verdict of the verify pass', () =
 	const r = shopLookOutcome( { code: 0, log: `${ TOTALS }alpha: verify compared every part with settings: all match (9 of 9 compared pairs match)\n`, item: item() } );
 	assert.equal( r.ok, true );
 	assert.match( r.detail, /^12 values written; verify compared every part with settings: all match/ );
-	const partial = shopLookOutcome( { code: 0, log: `${ TOTALS }alpha: verify not a full match: 2 of 7 parts with settings not verified, 1 pairs still differ (4 of 5 compared pairs match)\n`, item: item() } );
-	assert.equal( partial.ok, true, 'a verdict that is not a full match is reported, and without --strict the run passes' );
-	assert.match( partial.detail, /verify not a full match: 2 of 7 parts/ );
+	assert.equal( r.written, 12 );
+} );
+
+test( 'MUST FAIL WITHOUT THE RULE: a verify that is not a full match fails the stage, and the detail keeps the write count and the verdict', () => {
+	const log = `${ TOTALS }alpha: verify not a full match: 2 of 7 parts with settings not verified, 1 pairs still differ (4 of 5 compared pairs match)\n`;
+	const partial = shopLookOutcome( { code: 0, log, item: item() } );
+	assert.equal( partial.ok, false, 'a pass that hides a mismatch is not done, even though part-look itself exits 0 without --strict' );
+	assert.match( partial.detail, /^12 values written; verify not a full match: 2 of 7 parts with settings not verified, 1 pairs still differ/ );
+	assert.equal( partial.written, 12, 'the write finished, so the stage knows what it wrote' );
+	assert.equal( failureClass( partial.detail ), 'shop-look-mismatch', 'the failure has its own class, not `other`' );
+	const unknown = shopLookOutcome( { code: 0, log: `${ TOTALS }alpha: verify something part-look has never printed\n`, item: item() } );
+	assert.equal( unknown.ok, false, 'only the all-match verdict passes' );
+} );
+
+test( 'a run with no verify asked is written, not verified, and a failure with no finished write carries no write count', () => {
+	assert.equal( shopLookOutcome( { code: 0, log: TOTALS, item: item( { verify: false, why: 'x' } ) } ).written, 12 );
+	assert.equal( 'written' in shopLookOutcome( { code: 1, log: `${ TOTALS }REFUSED checkout: x\n`, item: item() } ), false );
+	assert.equal( 'written' in shopLookOutcome( { code: 2, log: 'boom\n', item: item() } ), false );
+	assert.equal( 'written' in shopLookOutcome( { code: 0, log: 'no totals here\n', item: item() } ), false );
+} );
+
+test( 'MUST FAIL WITHOUT THE RULE: the content marker is stored only when the post matched its marker before and part-look wrote values', () => {
+	const pass = { ok: true, detail: '12 values written; verify all match', written: 12 };
+	assert.equal( shopLookMayMark( { outcome: pass, markedBefore: true, kept: false } ), true );
+	assert.equal( shopLookMayMark( { outcome: pass, markedBefore: false, kept: false } ), false, 'a hand-edited post, or one the clone never built, is not marked as the clone\'s own' );
+	assert.equal( shopLookMayMark( { outcome: pass, markedBefore: true, kept: true } ), false, 'a post WooCommerce keeps holds no marker' );
+	assert.equal( shopLookMayMark( { outcome: { ok: true, detail: '0 values written', written: 0 }, markedBefore: true, kept: false } ), false, 'nothing was written, so the marker still matches and is left alone' );
+	assert.equal( shopLookMayMark( { outcome: { ok: false, detail: 'REFUSED x' }, markedBefore: true, kept: false } ), false, 'a failed write is not marked' );
+	assert.equal( shopLookMayMark( { outcome: { ok: false, detail: '12 values written; verify not a full match', written: 12 }, markedBefore: true, kept: false } ), true, 'the write itself was the clone\'s own, so a mismatch does not leave it looking like a person\'s edit' );
+	assert.equal( shopLookMayMark( { outcome: pass, markedBefore: undefined, kept: false } ), false, 'an unread marker is not a matching one' );
+} );
+
+test( 'the marker is read through the site: marked only when the site\'s last line says so, never thrown, and a surface with no post id reads nothing', () => {
+	const notes = [];
+	const reads = [];
+	const runner = ( reply ) => ( php ) => {
+		reads.push( php );
+		return reply;
+	};
+	assert.equal( contentMarked( { postId: 12, runPhp: runner( 'marked\n' ), note: ( m ) => notes.push( m ) } ), true );
+	assert.equal( contentMarked( { postId: 12, runPhp: runner( 'PHP Notice: x\nmarked' ) } ), true, 'warnings before the answer do not hide it' );
+	assert.equal( contentMarked( { postId: 12, runPhp: runner( 'unmarked' ) } ), false, '`unmarked` is not `marked`' );
+	assert.equal( contentMarked( { postId: 12, runPhp: runner( '' ) } ), false );
+	assert.equal( contentMarked( { postId: undefined, runPhp: runner( 'marked' ) } ), false );
+	assert.equal( reads.length, 4, 'no post id, no read' );
+	assert.match( reads[ 0 ], /get_post_meta\( 12, '_sgs_site_build_content', true \)/ );
+	assert.match( reads[ 0 ], /hash_equals\( \$m, hash\( 'sha256', get_post_field\( 'post_content', 12, 'raw' \) \) \)/, 'the same hash contentMarkPhp stores' );
+	assert.match( reads[ 0 ], /'' !== \$m && hash_equals/, 'a post with no marker is never marked' );
+	assert.throws( () => contentMarkedPhp( 0 ), /not a post id/ );
+	assert.equal( contentMarked( { postId: 12, runPhp: () => { throw new Error( 'ssh dropped' ); }, note: ( m ) => notes.push( m ) } ), false );
+	assert.match( notes.at( -1 ), /post 12 could not be read \(ssh dropped\)/ );
+	assert.doesNotThrow( () => contentMarked( { postId: 12, runPhp: () => { throw new Error( 'x' ); } } ), 'a failed read without a note does not throw either' );
+} );
+
+test( 'MUST FAIL WITHOUT THE RULE: a relative --shop-seed is resolved once against the folder the run started from', () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'shop-seed-' ) );
+	try {
+		fs.writeFileSync( path.join( dir, 'seed-out.json' ), '{}' );
+		const found = shopSeedOf( { given: 'seed-out.json', cwd: dir } );
+		assert.equal( found.file, path.join( dir, 'seed-out.json' ), 'part-look is spawned from the repository root, so the path it gets is absolute' );
+		assert.equal( path.isAbsolute( found.file ), true );
+		assert.equal( found.why, null );
+		const missing = shopSeedOf( { given: 'gone.json', cwd: dir } );
+		assert.equal( missing.file, null );
+		assert.equal( missing.why, `the --shop-seed file ${ path.join( dir, 'gone.json' ) } does not exist` );
+		assert.equal( shopSeedOf( { given: path.join( dir, 'seed-out.json' ), cwd: 'elsewhere' } ).file, path.join( dir, 'seed-out.json' ), 'an absolute path stays as given' );
+		assert.deepEqual( shopSeedOf( { given: null } ), { file: null, why: 'no --shop-seed was given' } );
+		const start = process.cwd();
+		process.chdir( dir );
+		try {
+			assert.equal( fs.realpathSync( shopSeedOf( { given: 'seed-out.json' } ).file ), fs.realpathSync( path.join( dir, 'seed-out.json' ) ), 'the default folder is the run\'s own working folder' );
+		} finally {
+			process.chdir( start );
+		}
+	} finally {
+		fs.rmSync( dir, { recursive: true, force: true } );
+	}
+} );
+
+test( 'the login password reaches no file the run writes: it is a child argument only, and part-look prints and stores the user alone', () => {
+	const route = fileURLToPath( new URL( '..', import.meta.url ) );
+	const read = ( f ) => fs.readFileSync( path.join( route, f ), 'utf8' );
+	const args = shopLookArgs( { client: 'acme', item: { surface: 'beta', verify: true, signedIn: true }, site: 's', out: 'o', seed: 'x.json', login: 'u:SECRETPASS' } );
+	const outcome = shopLookOutcome( { code: 0, log: 'cart: 12 values to write\nbeta: verify compared every part with settings: all match (1 of 1 compared pairs match)\n', item: item() } );
+	assert.equal( JSON.stringify( outcome ).includes( 'SECRETPASS' ), false, 'a record is built from part-look\'s log, which never carries the login' );
+	assert.equal( args.includes( 'u:SECRETPASS' ), true, 'the login is passed to part-look as an argument, which the run never writes to a file' );
+	// site-run's own files: the status records, the logs of the children and the ledger hold no argv.
+	const siteRun = read( 'site-run.mjs' );
+	assert.doesNotMatch( siteRun, /writeFileSync\([^)]*(argv|shopLogin)/, 'site-run writes no argv or login to a file' );
+	assert.doesNotMatch( siteRun, /console\.log\([^)]*shopLogin/, 'site-run prints no login' );
+	// part-look: the only text it prints about the login names the user (signInLive's error), never the password; its report holds no options.
+	const signedIn = read( 'lib/part-look-signed-in.mjs' );
+	assert.match( signedIn, /did not sign \$\{ user \} in/ );
+	assert.doesNotMatch( signedIn, /\$\{ pass \}/, 'the password is typed into the form and never interpolated into text' );
+	assert.match( read( 'part-look.mjs' ), /const report = \{ client, site, compare, generated: [^}]*\}/ );
+	assert.doesNotMatch( read( 'part-look.mjs' ).match( /const report = \{[^}]*\}/ )[ 0 ], /login|argv/, 'the report.json part-look writes names no login' );
 } );
 
 test( 'a write with no seed is recorded written, not verified, with the reason: never a verify that did not run', () => {
@@ -179,7 +276,11 @@ test( 'the stage is wired to the run\'s own facts: --stages, part-look\'s write 
 	assert.match( source, /blocked: failedStageOf/ );
 	assert.match( source, /seed: shopSeed, login: shopLogin/ );
 	assert.match( source, /seed: shopSeed\.file, login: shopLogin/ );
-	assert.match( source, /! kept && markPost\( \{ postId: owner\.target\?\.postId/, 'the post part-look patched is marked again, unless WooCommerce keeps its content' );
+	assert.match( source, /const markedBefore = ! kept && contentMarked\( \{ postId: owner\.target\?\.postId/, 'the marker is read before part-look writes, and not for a post WooCommerce keeps' );
+	assert.ok( source.indexOf( 'const markedBefore = ! kept && contentMarked(' ) < source.indexOf( 'shopLookArgs( { client, item, site' ), 'the marker is read before part-look runs' );
+	assert.match( source, /shopLookMayMark\( \{ outcome, markedBefore, kept \} \) && markPost\( \{ postId: owner\.target\?\.postId/, 'the post part-look patched is marked again only where it matched its marker before and part-look wrote' );
+	assert.match( source, /const shopSeed = shopSeedOf\( \{ given: flag\( '--shop-seed' \) \} \)/, 'the seed path is resolved once, and the check and the argument both use that path' );
+	assert.doesNotMatch( source, /fs\.existsSync\( seedFile \)/ );
 	assert.match( source, /await shopLookStage\(\)\.catch\( \( e \) => note\( 'run', SHOP_LOOK, false/, 'a failure of the stage is a failed record, and the walks still run' );
 	assert.match( source, /return ctx;\n\t\}/, 'a surface that passed its build and apply goes on to the walk' );
 } );
