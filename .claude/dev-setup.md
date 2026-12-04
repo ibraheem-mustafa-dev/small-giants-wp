@@ -68,6 +68,10 @@ npm install
 # Production build (required before deployment)
 npm run build
 
+# The same on a machine short of memory: gates first, then webpack with three minifier workers
+# (PowerShell: $env:SGS_BUILD_WORKERS='3'; npm run build -- --serial). Unset, webpack starts one worker per CPU
+# and peaks near 4.9 GB; with three it peaks near 3 GB. A failed build leaves no build/ (prebuild cleans it first).
+
 # Development watch (rebuilds on file change)
 npm run start
 ```

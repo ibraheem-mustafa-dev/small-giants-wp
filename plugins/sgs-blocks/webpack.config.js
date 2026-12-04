@@ -16,6 +16,19 @@ const configs = Array.isArray( defaultConfig )
 	? defaultConfig
 	: [ defaultConfig ];
 
+// SGS_BUILD_WORKERS (a whole number) caps the minifier's worker count on a machine short of memory. Unset keeps the
+// default of one worker per CPU.
+const buildWorkers = Number.parseInt( process.env.SGS_BUILD_WORKERS || '', 10 );
+if ( buildWorkers > 0 ) {
+	for ( const config of configs ) {
+		for ( const minimizer of config.optimization?.minimizer || [] ) {
+			if ( minimizer?.options && 'parallel' in minimizer.options ) {
+				minimizer.options.parallel = buildWorkers;
+			}
+		}
+	}
+}
+
 // Find the script config (the one that is NOT a module config).
 const scriptConfig = configs.find(
 	( config ) => config.output?.module !== true
