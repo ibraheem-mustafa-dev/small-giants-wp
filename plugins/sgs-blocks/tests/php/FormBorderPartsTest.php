@@ -608,4 +608,15 @@ final class FormBorderPartsTest extends TestCase {
 		$this->assertSame( array( 'border-color:#445566' ), self::decls_of( $css, '.sgs-info-toggle:hover' ) );
 		$this->assertSame( array( 'border-color:#445566' ), self::decls_of( $css, '.sgs-info-toggle:focus-visible' ) );
 	}
+
+	public function test_flow_stage_note_hover_colour_prints_a_hover_rule(): void {
+		$css = $this->css(
+			'sgs/choice-flow',
+			array(
+				'stageNoteBorderColour'      => 'primary',
+				'stageNoteBorderColourHover' => '#abcdef',
+			)
+		);
+		$this->assertSame( array( 'border-color:#abcdef' ), self::decls_of( $css, '.sgs-choice-flow__summary-note:hover' ) );
+	}
 }
