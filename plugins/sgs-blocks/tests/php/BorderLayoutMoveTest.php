@@ -151,18 +151,52 @@ final class BorderLayoutMoveTest extends TestCase {
 		$this->assertDecl( $lines, '', self::TILE . ':hover::before', 'background:linear-gradient(90deg,#00ff00,#ffff00)' );
 	}
 
-	/** The row layout switches the tile frame off, so it prints no border rule, but the width still sizes the tile. */
-	public function test_brand_strip_row_layout_prints_no_tile_border(): void {
+	/** The item selector a row layout prints its border on: three classes, so it outranks the stylesheet's row rule. */
+	private const ROW_ITEM = '.wp-block-sgs-brand-strip .sgs-brand-strip__item';
+
+	/**
+	 * A row layout shows no frame by default: with no border set it prints no border rule (style.css switches the frame off),
+	 * and the width custom property stays 0.
+	 */
+	public function test_brand_strip_row_layout_with_no_border_set_prints_no_frame(): void {
+		$lines = $this->lines( 'brand-strip', array( 'logoLayout' => 'row' ) );
+		$this->assertNoProperty( $lines, '.sgs-brand-strip__item', 'border' );
+		$this->assertDecl( $lines, '', '.wp-block-sgs-brand-strip', '--sgs-tile-border-thickness:0px' );
+	}
+
+	/**
+	 * A tile border someone set paints in a row layout, as in the others (border Task 4 part D; part C had switched it off).
+	 * The corners stay square, the row has no tile shape, and the width still sizes the item.
+	 */
+	public function test_brand_strip_row_layout_paints_a_set_tile_border(): void {
 		$lines = $this->lines(
 			'brand-strip',
 			array(
-				'logoLayout'       => 'row',
-				'tileBorderWidth'  => 2,
-				'tileBorderColour' => 'primary',
+				'logoLayout'            => 'row',
+				'tileBorderWidth'       => 2,
+				'tileBorderStyle'       => 'dashed',
+				'tileBorderColour'      => 'primary',
+				'tileBorderColourHover' => 'accent',
+				'tileRadius'            => array( 'desktop' => array( 'topLeft' => '8px' ) ),
 			)
 		);
-		$this->assertNoProperty( $lines, '.sgs-brand-strip__item', 'border' );
+		$this->assertDecl( $lines, '', self::ROW_ITEM, 'border-style:dashed' );
+		$this->assertDecl( $lines, '', self::ROW_ITEM, 'border-width:2px 2px 2px 2px' );
+		$this->assertDecl( $lines, '', self::ROW_ITEM, 'border-color:var(--wp--preset--color--primary,currentColor)' );
+		$this->assertDecl( $lines, '', self::ROW_ITEM . ':hover', 'border-color:var(--wp--preset--color--accent,currentColor)' );
 		$this->assertDecl( $lines, '', '.wp-block-sgs-brand-strip', '--sgs-tile-border-thickness:2px' );
+		$this->assertNoProperty( $lines, self::ROW_ITEM, 'border-top-left-radius' );
+		$this->assertNoProperty( $lines, self::ROW_ITEM, 'border-radius' );
+	}
+
+	/** Each of width, style and colour set alone paints in a row; the tiles layout still prints its own selector. */
+	public function test_brand_strip_row_layout_paints_a_colour_set_alone_and_tiles_keep_their_selector(): void {
+		$lines = $this->lines( 'brand-strip', array( 'logoLayout' => 'row', 'tileBorderColour' => 'primary' ) );
+		$this->assertDecl( $lines, '', self::ROW_ITEM, 'border-color:var(--wp--preset--color--primary,currentColor)' );
+
+		$tiles = $this->lines( 'brand-strip', array( 'tileBorderWidth' => 2, 'tileBorderColour' => 'primary' ) );
+		$this->assertDecl( $tiles, '', self::TILE, 'border-width:2px 2px 2px 2px' );
+		$this->assertNoProperty( $tiles, self::ROW_ITEM . '{', 'border-width' );
 	}
 
 	/** A text tile (names drawn as tiles) takes the tile border on the text items too. */

@@ -57,7 +57,7 @@ final class VarHoldoutPropertiesTest extends TestCase {
 		$this->assertSame( array(), sgs_box_object_property_list( array( 'top' => 'url(x)' ), '--x-pad-' ) );
 	}
 
-	public function test_grid_item_padding_and_radius_print_per_side_and_corner_per_tier(): void {
+	public function test_grid_item_padding_prints_per_side_per_tier_and_radius_prints_longhands(): void {
 		$out = $this->render_block(
 			'sgs/container',
 			array(
@@ -87,14 +87,15 @@ final class VarHoldoutPropertiesTest extends TestCase {
 		$this->assertStringContainsString( '--sgs-gi-padding-top:10px', $css );
 		$this->assertStringContainsString( '--sgs-gi-padding-left:16px', $css );
 		$this->assertStringContainsString( '--sgs-gi-padding-top:30px', $css );
-		$this->assertStringContainsString( '--sgs-gi-radius-top-left:6px', $css );
-		$this->assertStringContainsString( '--sgs-gi-radius-bottom-right:4px', $css );
-		// Negative controls: no whole-shorthand property, and a tier prints no side or corner it does not set.
+		// The radius is the assembler's now: longhand declarations on the cells, the mobile tier only the corner it sets.
+		$this->assertStringContainsString( '{border-top-left-radius:6px;border-top-right-radius:6px;border-bottom-left-radius:6px;border-bottom-right-radius:6px;}', $css );
+		$this->assertStringContainsString( '{border-bottom-right-radius:4px;}', $css );
+		$this->assertStringNotContainsString( '--sgs-gi-radius', $css );
+		// Negative controls: no whole-shorthand property, and a tier prints no side it does not set.
 		$this->assertDoesNotMatchRegularExpression( '/--sgs-gi-padding:/', $css );
-		$this->assertDoesNotMatchRegularExpression( '/--sgs-gi-radius:/', $css );
 		$this->assertSame( 1, substr_count( $css, '--sgs-gi-padding-top:30px' ) );
 		$this->assertSame( 2, substr_count( $css, '--sgs-gi-padding-top:' ) );
-		$this->assertSame( 2, substr_count( $css, '--sgs-gi-radius-bottom-right:' ) );
+		$this->assertSame( 2, substr_count( $css, '{border-bottom-right-radius:4px;}' ) );
 	}
 
 	public function test_grid_item_bare_numbers_print_with_px_and_a_flat_corner_box_is_the_desktop_tier(): void {
@@ -109,7 +110,7 @@ final class VarHoldoutPropertiesTest extends TestCase {
 		$css = $out['css'];
 
 		$this->assertStringContainsString( '--sgs-gi-padding-top:24px', $css );
-		$this->assertStringContainsString( '--sgs-gi-radius-top-left:5px', $css );
+		$this->assertStringContainsString( '{border-top-left-radius:5px;}', $css );
 		$this->assertDoesNotMatchRegularExpression( '/--sgs-gi-padding-top:24;/', $css );
 	}
 
