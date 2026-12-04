@@ -128,5 +128,7 @@ test( 'MUST FAIL: a label whose words sit above its field reads above, one besid
 	// Negative controls: one label beside its field, or no label at all (placeholders only), leaves WooCommerce's floating label.
 	assert.deepEqual( evaluateModes( { block: 'woocommerce/checkout', rules, rows, reads: at( [ 'true', 'false' ] ) } ).writes, [] );
 	assert.deepEqual( evaluateModes( { block: 'woocommerce/checkout', rules, rows, reads: {} } ).writes, [] );
-	assert.deepEqual( MODES.blocks[ 'woocommerce/cart' ].rules, rules );
+	// The Cart block carries the same label rule; the Checkout alone adds the option dot and the summary placement (tests/part-look-checkout-switches.test.mjs).
+	const labelRule = ( list ) => list.filter( ( r ) => 'sgsFieldLabelPosition' === r.setting );
+	assert.deepEqual( labelRule( MODES.blocks[ 'woocommerce/cart' ].rules ), labelRule( rules ) );
 } );

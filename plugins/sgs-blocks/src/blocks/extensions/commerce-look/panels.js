@@ -7,6 +7,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 import { ResponsiveBoxControl, ResponsiveLengthControl, SgsLengthControl, ShadowControl, TierBorderControl } from '../../../components';
 import { boxTiers, CardControls, ColourRow, TextControls, writeTier } from './controls';
+import { OptionDotSwitch, SummaryPlacementControl } from './panels-checkout-switches';
 
 const LENGTH_UNITS = [
 	{ value: 'px', label: 'px' },
@@ -183,6 +184,7 @@ export function SummaryPanel( { attributes, setAttributes, isCart } ) {
 	return (
 		<PanelBody title={ __( 'Summary and totals', 'sgs-blocks' ) } initialOpen={ false }>
 			<CardControls { ...shared } prefix="sgsSummary" />
+			{ ! isCart && <SummaryPlacementControl { ...shared } /> }
 			{ isCart && (
 				<ToggleControl
 					label={ __( 'Card wraps the checkout button', 'sgs-blocks' ) }
@@ -315,6 +317,7 @@ export function CheckoutPanels( { attributes, setAttributes } ) {
 					value={ attributes.sgsOptionGroupOutline }
 					onChange={ ( next ) => setAttributes( { sgsOptionGroupOutline: next } ) }
 				/>
+				<OptionDotSwitch { ...shared } />
 				<ResponsiveLengthControl
 					scale="spacing"
 					label={ __( 'Gap below each payment option', 'sgs-blocks' ) }

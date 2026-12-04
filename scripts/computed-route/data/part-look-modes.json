@@ -769,7 +769,7 @@
 			]
 		},
 		"woocommerce/checkout": {
-			"_comment": "WooCommerce's fields (F-25): the label sits above its field where every label the draft draws sits above its field; a draft whose fields carry placeholders and no label keeps WooCommerce's floating label.",
+			"_comment": "WooCommerce's fields (F-25): the label sits above its field where every label the draft draws sits above its field; a draft whose fields carry placeholders and no label keeps WooCommerce's floating label. The option cards' selector dot is hidden where the draft draws option cards and none of them draws a mark (no radio input, no small square element); the order summary goes after the Place order button where, at the phone width, the draft's summary sits beneath its Place order button.",
 			"rules": [
 				{
 					"setting": "sgsFieldLabelPosition",
@@ -778,6 +778,23 @@
 						"part": "field-label",
 						"style": "label:above",
 						"equals": "true"
+					}
+				},
+				{
+					"setting": "sgsOptionHideDot",
+					"value": true,
+					"whenAbsent": "option-mark",
+					"neighbours": [
+						"option-card"
+					]
+				},
+				{
+					"setting": "sgsSummaryPlacement",
+					"value": "after",
+					"whenBelow": {
+						"part": "summary",
+						"of": "place-order",
+						"width": 375
 					}
 				}
 			]

@@ -1977,6 +1977,47 @@
 				"justify_content"
 			],
 			"label": "Total row"
+		},
+		"option_radio": {
+			"checkout": "label.wc-block-components-radio-control__option .wc-block-components-radio-control__input",
+			"root_repeat": 3,
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; the radio input WooCommerce draws inside each delivery and payment option card (a 20px circle, left 16px and top 16px of its card); the part may show only in some states (a shipping zone with a rate, a payment method), so a missing match is reported as not showing, not as drift",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"option_radio_mark": {
+			"checkout": "label.wc-block-components-radio-control__option .wc-block-components-radio-control__input::before, label.wc-block-components-radio-control__option .wc-block-components-radio-control__input::after",
+			"root_repeat": 3,
+			"probe": false,
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; the dot WooCommerce draws as a pseudo-element of the radio input (a 10px circle in the input's centre once the option is chosen); a pseudo-element never matches a query, so the drift probe checks the input row instead",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"actions_stacked": {
+			"checkout": ".wc-block-components-sidebar-layout:not(.is-large) .wc-block-checkout__actions",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (WooCommerce stacks the checkout into one column and drops `is-large` from the layout once its block is narrower than about 700px: `is-medium`, `is-small` or `is-mobile`; the place order row and the order summary card are then both children of this element)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow",
+				"action": "none"
+			}
+		},
+		"summary_fill_holder": {
+			"checkout": ".wc-block-components-sidebar-layout:not(.is-large) .wc-block-checkout__actions > :has(.checkout-order-summary-block-fill-wrapper)",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (the child of the actions element that holds the order summary card WooCommerce prints before the place order row on a stacked checkout)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow",
+				"action": "none"
+			}
 		}
 	}
 }

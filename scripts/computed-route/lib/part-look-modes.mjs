@@ -6,6 +6,8 @@
 //   neighbours              parts that must be found, so an absence is never read from a failed read
 //   unsure                  with whenAbsent: looser parts that find an element of the same kind the strict locator cannot place (a
 //                           view link drawn as a button, a quantity select); one found leaves the setting unwritten as a gap row
+//   whenBelow               { part, of, width }: at that width the first drawn copy of `part` sits beneath the first drawn copy of `of`
+//                           (it starts where `of` ends); either undrawn, or any other place, writes nothing
 //   whenStyle               { part, style, equals }: every copy of the part the draft draws reads `equals` for that page reading
 //                           (`label:above`: the label's words sit above its field)
 //   from.text               the part's own words (all instances must agree), from.look the part's computed value of a property
@@ -155,6 +157,23 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			out.settings[ rule.setting ] = { code: 'notDrawn' };
 			continue;
 		}
+		// A part the draft draws beneath another at one width (the order summary under the Place order button on a phone): the first
+		// drawn copy of each at that width, set against each other by their boxes. Either undrawn or any other place writes nothing.
+		let belowEvidence = '';
+		if ( rule.whenBelow ) {
+			const { part, of, width } = rule.whenBelow;
+			const mine = ( reads[ part ]?.[ width ] || [] ).find( drawn );
+			const ref = ( reads[ of ]?.[ width ] || [] ).find( drawn );
+			if ( ! mine || ! ref ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
+			if ( 'below' !== placeOf( ref.box, mine.box ) ) {
+				out.settings[ rule.setting ] = { code: 'notBelow' };
+				continue;
+			}
+			belowEvidence = `at ${ width }px the draft's ${ part } sits beneath its ${ of }`;
+		}
 		// A switch that makes other settings paint (the chips' sgsChipPaintButtons for WooCommerce's chip colours) is on where the
 		// look pairing writes one of them (`written`: the attribute names the pairing wrote).
 		if ( rule.whenWritten && ! [].concat( rule.whenWritten ).some( ( a ) => written?.has( a ) ) ) {
@@ -180,7 +199,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			continue;
 		}
 		let value = rule.value;
-		let evidence = rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
+		let evidence = rule.whenBelow ? belowEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
 		if ( rule.from?.text ) {
 			const cut = ( t ) => {
 				const tail = rule.from.minus ? instances( reads, rule.from.minus ).map( ( i ) => String( i.text || '' ) ).find( ( x ) => x && String( t ).endsWith( x ) ) : null;

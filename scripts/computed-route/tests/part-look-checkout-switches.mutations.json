@@ -1,0 +1,104 @@
+[
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"sgsOptionHideDot\",\n\t\t\t\t\t\"value\": true,",
+		"replace": "\"setting\": \"sgsOptionHideDot\",\n\t\t\t\t\t\"value\": false,",
+		"why": "the dot rule writes the switch off instead of on"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"whenAbsent\": \"option-mark\",",
+		"replace": "\"whenAbsent\": \"option-card\",",
+		"why": "the dot rule looks for the card, so a drawn card reads as a drawn mark"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"whenAbsent\": \"option-mark\",\n\t\t\t\t\t\"neighbours\": [\n\t\t\t\t\t\t\"option-card\"\n\t\t\t\t\t]",
+		"replace": "\"whenAbsent\": \"option-mark\",\n\t\t\t\t\t\"neighbours\": []",
+		"why": "cards the finder did not find still hide the dot"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"sgsOptionHideDot\",",
+		"replace": "\"setting\": \"sgsOptionHideDotX\",",
+		"why": "the dot rule names another setting"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"value\": \"after\",",
+		"replace": "\"value\": \"before\",",
+		"why": "the placement rule writes the default value"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"of\": \"place-order\",",
+		"replace": "\"of\": \"summary\",",
+		"why": "the placement rule compares the summary with itself"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"width\": 375",
+		"replace": "\"width\": 1440",
+		"why": "the placement rule reads the wide screen, not the phone"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"sgsSummaryPlacement\",",
+		"replace": "\"setting\": \"sgsSummaryPlacementX\",",
+		"why": "the placement rule names another setting"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( 'below' !== placeOf( ref.box, mine.box ) ) {",
+		"replace": "if ( 'below' === placeOf( ref.box, mine.box ) ) {",
+		"why": "a summary that is not beneath the button is written"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "placeOf( ref.box, mine.box )",
+		"replace": "placeOf( mine.box, ref.box )",
+		"why": "the two boxes are compared the wrong way round"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "const mine = ( reads[ part ]?.[ width ] || [] ).find( drawn );",
+		"replace": "const mine = ( reads[ part ]?.[ width ] || [] )[ 0 ];",
+		"why": "an undrawn first copy of the summary counts"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "const ref = ( reads[ of ]?.[ width ] || [] ).find( drawn );",
+		"replace": "const ref = ( reads[ of ]?.[ width ] || [] )[ 0 ];",
+		"why": "an undrawn first copy of the button counts"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "( reads[ part ]?.[ width ] ||",
+		"replace": "( reads[ part ]?.[ 1440 ] ||",
+		"why": "the width the rule names is ignored for the part"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( ! mine || ! ref ) {",
+		"replace": "if ( ! mine && ! ref ) {",
+		"why": "one missing part is enough evidence"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "let evidence = rule.whenBelow ? belowEvidence : rule.whenStyle",
+		"replace": "let evidence = rule.whenStyle",
+		"why": "the placement write carries no evidence"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"inputType\": [\n\t\t\t\t\t\t\t\t\t\"radio\"",
+		"replace": "\"inputType\": [\n\t\t\t\t\t\t\t\t\t\"checkbox\"",
+		"why": "a radio input is no longer read as a mark"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"square\": true,\n\t\t\t\t\t\t\t\t\"text\": \"none\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"place-order\"",
+		"replace": "\"square\": false,\n\t\t\t\t\t\t\t\t\"text\": \"none\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"place-order\"",
+		"why": "a small square element is no longer read as a mark"
+	}
+]

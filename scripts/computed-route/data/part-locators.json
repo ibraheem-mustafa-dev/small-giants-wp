@@ -280,6 +280,20 @@
 						}
 					}
 				},
+				"optionCards": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"button",
+							"label"
+						],
+						"repeats": true,
+						"scope": "page",
+						"has": {
+							"text": "currency"
+						}
+					}
+				},
 				"placeOrder": {
 					"from": "page",
 					"match": {
@@ -518,6 +532,34 @@
 				},
 				"option": {
 					"sameAs": "radioCards"
+				},
+				"option-card": {
+					"sameAs": "optionCards"
+				},
+				"option-mark": {
+					"any": [
+						{
+							"from": "optionCards",
+							"match": {
+								"tag": [
+									"input"
+								],
+								"inputType": [
+									"radio"
+								]
+							}
+						},
+						{
+							"from": "optionCards",
+							"match": {
+								"square": true,
+								"text": "none"
+							}
+						}
+					]
+				},
+				"place-order": {
+					"sameAs": "placeOrder"
 				},
 				"delivery-card-title": {
 					"from": "radioCards",

@@ -105,7 +105,33 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 	if ( '' !== $bar_colour && '' !== $bar ) {
 		$css .= $bar . '{color:' . $bar_colour . ';}';
 	}
-	return $css;
+	return $css . sgs_commerce_look_option_dot_css( $attrs, $block, $root );
+}
+
+/**
+ * The option cards' selector dot (`sgsOptionHideDot`). Off by default: WooCommerce draws each delivery and payment choice as a
+ * card holding a radio input with a dot. On, the card draws no dot: the native radio input stays in the page (focusable,
+ * operable by keyboard and screen reader, never `display: none`) and is stretched, transparent and borderless, over the whole
+ * card (WooCommerce's own vertical offset on the input, a translate, is reset so the stretched input sits on the card), and the
+ * two pseudo-elements that draw its circle and dot are removed. Keyboard focus rings the whole card through the
+ * framework's focus system (theme focus.css: a radio's inset ring on an input that covers its card), so this prints no outline.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' unless the setting is on and the block has option cards.
+ */
+function sgs_commerce_look_option_dot_css( array $attrs, string $block, string $root ): string {
+	if ( true !== ( $attrs['sgsOptionHideDot'] ?? false ) ) {
+		return '';
+	}
+	$input = sgs_commerce_look_selector( 'option_radio', $block, $root );
+	$marks = sgs_commerce_look_selector( 'option_radio_mark', $block, $root );
+	if ( '' === $input || '' === $marks ) {
+		return '';
+	}
+	return $input . '{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:none;margin:0;transform:none;border:0;border-radius:inherit;background:transparent;cursor:pointer;}'
+		. $marks . '{display:none;}';
 }
 
 /**

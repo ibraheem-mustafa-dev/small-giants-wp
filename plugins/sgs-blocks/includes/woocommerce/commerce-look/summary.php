@@ -73,6 +73,7 @@ function sgs_commerce_look_layout_css( array $attrs, string $block, string $root
 	}
 	$layout = sgs_commerce_look_selector( 'layout', $block, $root );
 	$css   .= sgs_commerce_look_stack_below_css( $attrs, $block, $root );
+	$css   .= sgs_commerce_look_summary_placement_css( $attrs, $block, $root );
 	if ( '' !== $layout && ! empty( $attrs['sgsColumnGap'] ) ) {
 		$css .= sgs_emit_responsive_css( $layout, array( array( 'value' => $attrs['sgsColumnGap'], 'css' => 'column-gap', 'unit_default' => 'px' ) ) );
 		// The form column's fill follows the gap's own devices (a value the writer would refuse prints no fill either).
@@ -101,6 +102,32 @@ function sgs_commerce_look_layout_css( array $attrs, string $block, string $root
 		}
 	}
 	return $css;
+}
+
+/**
+ * Where the order summary sits once WooCommerce stacks the checkout into one column (`sgsSummaryPlacement`: `before`, the
+ * default and WooCommerce's own order, or `after`). WooCommerce prints the summary card before the place order row inside the
+ * actions element; `after` makes that element a column and moves the summary's holder behind the row with `order`. The state is
+ * WooCommerce's own: its layout without the `is-large` class (selector rows `actions_stacked` and `summary_fill_holder`), never
+ * a pixel breakpoint of ours. `order` moves what is seen, not the DOM, so `reading-flow: flex-visual` makes keyboard focus
+ * follow the visual order in the browsers that support it; elsewhere focus keeps WooCommerce's own order (the summary's links
+ * before the button). Only `after` prints; `before`, an unknown value and the Cart block print nothing.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' unless the checkout's setting is `after`.
+ */
+function sgs_commerce_look_summary_placement_css( array $attrs, string $block, string $root ): string {
+	if ( 'after' !== ( $attrs['sgsSummaryPlacement'] ?? '' ) ) {
+		return '';
+	}
+	$actions = sgs_commerce_look_selector( 'actions_stacked', $block, $root );
+	$holder  = sgs_commerce_look_selector( 'summary_fill_holder', $block, $root );
+	if ( '' === $actions || '' === $holder ) {
+		return '';
+	}
+	return $actions . '{display:flex;flex-direction:column;reading-flow:flex-visual;}' . $holder . '{order:1;}';
 }
 
 /**

@@ -286,6 +286,8 @@ export const COMMERCE_LOOK_ATTRIBUTES = {
 	sgsSummaryEditLinkLabel: { type: 'string' },
 	sgsCheckoutStrings: { type: 'object' },
 	sgsOptionGroupOutline: { type: 'object' },
+	sgsOptionHideDot: { type: 'boolean' },
+	sgsSummaryPlacement: { type: 'string' },
 	sgsOptionGap: { type: 'object' },
 	sgsCouponPadding: { type: 'object' },
 	sgsCouponControlHeight: { type: 'object' },
