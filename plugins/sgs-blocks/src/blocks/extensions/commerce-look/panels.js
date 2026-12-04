@@ -7,7 +7,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 import { ResponsiveBoxControl, ResponsiveLengthControl, SgsLengthControl, ShadowControl, TierBorderControl } from '../../../components';
 import { boxTiers, CardControls, ColourRow, TextControls, writeTier } from './controls';
-import { OptionDotSwitch, SummaryPlacementControl } from './panels-checkout-switches';
+import { OptionDotSwitch, RadioCheckedFillControl, StepConnectorControls, SummaryPlacementControl } from './panels-checkout-switches';
 
 const LENGTH_UNITS = [
 	{ value: 'px', label: 'px' },
@@ -298,6 +298,7 @@ export function CheckoutPanels( { attributes, setAttributes } ) {
 		<>
 			<PanelBody title={ __( 'Checkout steps', 'sgs-blocks' ) } initialOpen={ false }>
 				<CardControls { ...shared } prefix="sgsStep" />
+				<StepConnectorControls { ...shared } />
 				<PanelBody title={ __( 'Step titles', 'sgs-blocks' ) } initialOpen={ false }>
 					<TextControls { ...shared } prefix="sgsStepTitle" />
 				</PanelBody>
@@ -318,6 +319,7 @@ export function CheckoutPanels( { attributes, setAttributes } ) {
 					onChange={ ( next ) => setAttributes( { sgsOptionGroupOutline: next } ) }
 				/>
 				<OptionDotSwitch { ...shared } />
+				<RadioCheckedFillControl { ...shared } />
 				<ResponsiveLengthControl
 					scale="spacing"
 					label={ __( 'Gap below each payment option', 'sgs-blocks' ) }

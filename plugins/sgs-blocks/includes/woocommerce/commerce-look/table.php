@@ -92,6 +92,11 @@ function sgs_commerce_look_table_css( array $attrs, string $block, string $root 
 		if ( array() === $list ) {
 			continue;
 		}
+		// A row's `unless` names a switch that takes the part over (the option radio's circle settings stand down while the
+		// dot is hidden and the input is stretched over its card).
+		if ( ! empty( $row['unless'] ) && true === ( $attrs[ $row['unless'] ] ?? false ) ) {
+			continue;
+		}
 		// `&` names the block root itself (the scope class), not a part inside it. The selector carries the row's
 		// `root_repeat` (selectors.php::sgs_commerce_look_selector).
 		$selector = '&' === ( $row[ $block ] ?? '' ) ? $root : sgs_commerce_look_selector( (string) $row_id, $block, $root );

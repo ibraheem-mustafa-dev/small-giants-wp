@@ -105,7 +105,10 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 	if ( '' !== $bar_colour && '' !== $bar ) {
 		$css .= $bar . '{color:' . $bar_colour . ';}';
 	}
-	return $css . sgs_commerce_look_option_dot_css( $attrs, $block, $root );
+	return $css . sgs_commerce_look_option_dot_css( $attrs, $block, $root )
+		. sgs_commerce_look_radio_checked_css( $attrs, $block, $root )
+		. sgs_commerce_look_step_connector_css( $attrs, $block, $root )
+		. sgs_commerce_look_step_title_hug_css( $attrs, $block, $root );
 }
 
 /**
@@ -132,6 +135,69 @@ function sgs_commerce_look_option_dot_css( array $attrs, string $block, string $
 	}
 	return $input . '{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:none;margin:0;transform:none;border:0;border-radius:inherit;background:transparent;cursor:pointer;}'
 		. $marks . '{display:none;}';
+}
+
+/**
+ * The option radio circle's chosen fill (`sgsRadioIndicatorCheckedFill`). The circle's size and border are table settings
+ * (selectors.json row `option_radio`, prefix `sgsRadioIndicator`); the fill is a state, so it is written here. WooCommerce draws
+ * the chosen circle as an unfilled ring with a 10px dot (the input's `::before`); a draft that fills the chosen circle solid has
+ * the fill painted on the circle and on its dot, so the dot disappears into the fill. Unset prints nothing, the unchosen circle
+ * keeps WooCommerce's own fill, and the rule stands down while `sgsOptionHideDot` stretches the input over its card.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' unless the fill is set, the dot is not hidden and the block has option cards.
+ */
+function sgs_commerce_look_radio_checked_css( array $attrs, string $block, string $root ): string {
+	$fill = sgs_colour_value( (string) ( $attrs['sgsRadioIndicatorCheckedFill'] ?? '' ) );
+	if ( '' === $fill || true === ( $attrs['sgsOptionHideDot'] ?? false ) ) {
+		return '';
+	}
+	$chosen = sgs_commerce_look_selector( 'option_radio', $block, $root, ':checked' );
+	$dot    = sgs_commerce_look_selector( 'option_radio', $block, $root, ':checked::before' );
+	return '' === $chosen ? '' : $chosen . '{background-color:' . $fill . ';}' . $dot . '{background:' . $fill . ';}';
+}
+
+/**
+ * The line WooCommerce draws down the left of numbered checkout steps (`sgsStepConnector`, `sgsStepConnectorColour`). WooCommerce
+ * paints it as a 1px left border on the `::before` of each numbered step's content and description, and hides it on small
+ * screens. `hidden` removes it (`display:none`, and the value `shown`, an unknown value or unset leave WooCommerce's own rule, so
+ * its small-screen hiding is never overridden); the colour sets the border's colour, three scope classes deep so it out-ranks
+ * WooCommerce's dark-controls colour as well.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' unless one of the two settings is set and the block is the checkout.
+ */
+function sgs_commerce_look_step_connector_css( array $attrs, string $block, string $root ): string {
+	$line = sgs_commerce_look_selector( 'step_connector', $block, $root );
+	if ( '' === $line ) {
+		return '';
+	}
+	$css    = 'hidden' === ( $attrs['sgsStepConnector'] ?? '' ) ? $line . '{display:none;}' : '';
+	$colour = sgs_colour_value( (string) ( $attrs['sgsStepConnectorColour'] ?? '' ) );
+	return $css . ( '' === $colour ? '' : $line . '{border-left-color:' . $colour . ';}' );
+}
+
+/**
+ * A step title with its own fill (`sgsStepTitleBackground`, a table setting) takes the width of its words. WooCommerce's title
+ * is a block as wide as its row, so a fill painted on it would run the whole width of the step and cover the box edge a title
+ * sitting on the border is meant to interrupt only behind its words. Its offset onto the border is the existing margin setting of
+ * the step heading box (`sgsStepHeadingContainerMargin`). Unset prints nothing.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' unless the fill is set and the block is the checkout.
+ */
+function sgs_commerce_look_step_title_hug_css( array $attrs, string $block, string $root ): string {
+	if ( '' === sgs_colour_value( (string) ( $attrs['sgsStepTitleBackground'] ?? '' ) ) ) {
+		return '';
+	}
+	$title = sgs_commerce_look_selector( 'step_title', $block, $root );
+	return '' === $title ? '' : $title . '{width:fit-content;}';
 }
 
 /**
