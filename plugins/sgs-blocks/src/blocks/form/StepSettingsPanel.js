@@ -21,7 +21,10 @@ import {
 	normaliseResponsiveBox,
 	ShadowControl,
 	shadowAttrKeys,
+	SgsBorderControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import { borderColourStates } from '../../utils/border-control-props';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 
 const PROGRESS_FILL_OPTIONS = [
@@ -47,6 +50,20 @@ const COMPLETED_ICON_OPTIONS = [
 ];
 
 const STICKY_SHADOW_KEYS = shadowAttrKeys( 'actionsStickyShadow' );
+
+/**
+ * The divider's width as the box SgsBorderControl edits. A width saved as one length is the line along the top edge alone
+ * (the sides stay at no line), so it reads as a top-only box; a box or one box per device passes through.
+ *
+ * @param {*} stored The width attribute as stored.
+ * @return {Object} The box or tier object to pass as `widthValues`.
+ */
+const dividerWidthBox = ( stored ) => {
+	if ( 'string' === typeof stored || 'number' === typeof stored ) {
+		return '' === String( stored ).trim() ? {} : { top: stored };
+	}
+	return stored && 'object' === typeof stored ? stored : {};
+};
 
 const STEP_LAYOUT_OPTIONS = [
 	{
@@ -78,8 +95,6 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 		statusRowGap,
 		actionsTopPadding,
 		actionsTopMargin,
-		actionsBorderTopWidth,
-		actionsBorderTopStyle,
 		statusRowMarginBottom,
 		progressFill,
 		stepCompletedIcon,
@@ -131,6 +146,7 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 					actionsBorderTopWidth: undefined,
 					actionsBorderTopStyle: undefined,
 					actionsBorderTopColour: undefined,
+					actionsBorderTopColourHover: undefined,
 					stepLabelFontWeightCompleted: undefined,
 					statusRowMarginBottom: undefined,
 					progressTrackHeight: undefined,
@@ -141,6 +157,8 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 					actionsStickyBleed: undefined,
 					actionsStickyShadow: undefined,
 					actionsStickyShadowColour: undefined,
+					actionsStickyBorderColour: undefined,
+					actionsStickyBorderColourHover: undefined,
 				} )
 			}
 		>
@@ -476,41 +494,43 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 					'actionsBorderTopWidth',
 					'actionsBorderTopStyle',
 					'actionsBorderTopColour',
+					'actionsBorderTopColourHover',
 				],
 				<>
-					<SgsLengthControl
-						presets={ false }
+					<SgsBorderControl
 						label={ __( 'Divider thickness', 'sgs-blocks' ) }
-						help={ __(
-							'A line along the top of the buttons row. Empty = no line. Its colour sits in the Colours panel. A sticky row’s own line colour wins when set.',
-							'sgs-blocks'
+						widthValues={ dividerWidthBox(
+							attributes.actionsBorderTopWidth
 						) }
-						value={ actionsBorderTopWidth ?? '' }
-						placeholder="0"
-						onChange={ ( val ) =>
+						onWidthChange={ ( next ) =>
 							setAttributes( {
-								actionsBorderTopWidth: val || undefined,
+								actionsBorderTopWidth: next,
 							} )
 						}
-					/>
-					<SelectControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __( 'Divider style', 'sgs-blocks' ) }
-						value={ actionsBorderTopStyle || 'solid' }
-						options={ [ 'solid', 'dashed', 'dotted' ].map(
-							( v ) => ( {
-								label:
-									v.charAt( 0 ).toUpperCase() + v.slice( 1 ),
-								value: v,
-							} )
-						) }
-						onChange={ ( val ) =>
+						styleValue={ attributes.actionsBorderTopStyle }
+						onStyleChange={ ( val ) =>
 							setAttributes( {
 								actionsBorderTopStyle: val || undefined,
 							} )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
+						colourLabel={ __( 'Divider colour', 'sgs-blocks' ) }
+						colourLinked={ true }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'actionsBorderTopColour',
+								hover: 'actionsBorderTopColourHover',
+							},
+						} ) }
 					/>
+					<p className="components-base-control__help">
+						{ __(
+							'A line along the top of the buttons row. A single length is the top edge alone; set the other sides to box the row in. Empty = no line. A sticky row’s own line colour wins when set.',
+							'sgs-blocks'
+						) }
+					</p>
 				</>
 			) }
 			{ item(
@@ -555,6 +575,8 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 					'actionsStickyBleed',
 					'actionsStickyShadow',
 					'actionsStickyShadowColour',
+					'actionsStickyBorderColour',
+					'actionsStickyBorderColourHover',
 				],
 				<>
 					<ResponsiveOverride
@@ -594,7 +616,7 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 									)
 								}
 								help={ __(
-									'Pins Back / Next / Submit to the bottom of the screen while the form is in view. Colours are in the colour panel.',
+									'Pins Back / Next / Submit to the bottom of the screen while the form is in view. The row’s background colour is in the colour panel.',
 									'sgs-blocks'
 								) }
 								__nextHasNoMarginBottom
@@ -646,6 +668,22 @@ export default function StepSettingsPanel( { attributes, setAttributes } ) {
 								actionsStickyBleed: val || undefined,
 							} )
 						}
+					/>
+					<SgsBorderControl
+						showWidth={ false }
+						colourLabel={ __(
+							'Sticky row top line colour',
+							'sgs-blocks'
+						) }
+						colourLinked={ true }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'actionsStickyBorderColour',
+								hover: 'actionsStickyBorderColourHover',
+							},
+						} ) }
 					/>
 					<ShadowControl
 						label={ __( 'Sticky row shadow', 'sgs-blocks' ) }
