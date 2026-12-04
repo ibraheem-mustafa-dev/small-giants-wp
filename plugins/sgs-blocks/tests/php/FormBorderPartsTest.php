@@ -102,6 +102,26 @@ final class FormBorderPartsTest extends TestCase {
 	}
 
 	/**
+	 * Every declaration of the rules whose selector is exactly $selector, in the given media context, sorted.
+	 *
+	 * @param string $css      CSS text.
+	 * @param string $selector The whole selector.
+	 * @param string $ctx      '' or the media query text begun with '@media'.
+	 * @return string[]
+	 */
+	private static function decls_at( string $css, string $selector, string $ctx = '' ): array {
+		$found = array();
+		foreach ( self::rules( $css ) as $rule ) {
+			if ( ( '' === $ctx ? '' === $rule[0] : 0 === strpos( $rule[0], $ctx ) ) && $rule[1] === $selector ) {
+				$found = array_merge( $found, $rule[2] );
+			}
+		}
+		$found = array_values( array_unique( $found ) );
+		sort( $found );
+		return $found;
+	}
+
+	/**
 	 * The corner radius the tick box of a checkbox field ends up with: a border-radius on the box, or the custom property the
 	 * stylesheet reads for it.
 	 *
@@ -265,5 +285,102 @@ final class FormBorderPartsTest extends TestCase {
 		);
 		$this->assertContains( 'border-bottom-right-radius:10px', self::decls_of( $css, 'input[type="checkbox"]' ) );
 		$this->assertSame( array( 'border-top-left-radius:2px' ), self::decls_of( $css, 'input[type="checkbox"]', '@media' ) );
+	}
+
+	/**
+	 * The four sides of a `border-width` declaration in the list, whatever shorthand it was written in.
+	 *
+	 * @param string[] $decls Declarations.
+	 * @return string[] top, right, bottom, left; empty when the list holds no border-width.
+	 */
+	private static function width_sides( array $decls ): array {
+		foreach ( $decls as $decl ) {
+			if ( 0 === strpos( $decl, 'border-width:' ) ) {
+				$parts = preg_split( '/\s+/', trim( substr( $decl, strlen( 'border-width:' ) ) ) );
+				$n     = count( $parts );
+				if ( 1 === $n ) {
+					return array_fill( 0, 4, $parts[0] );
+				}
+				if ( 2 === $n ) {
+					return array( $parts[0], $parts[1], $parts[0], $parts[1] );
+				}
+				if ( 3 === $n ) {
+					return array( $parts[0], $parts[1], $parts[2], $parts[1] );
+				}
+				return $parts;
+			}
+		}
+		return array();
+	}
+
+	/**
+	 * Attributes of a two-tile field.
+	 *
+	 * @param array<string, mixed> $extra Further attributes.
+	 * @return array<string, mixed>
+	 */
+	private static function tiles( array $extra = array() ): array {
+		return array_merge(
+			array(
+				'fieldName' => 't',
+				'label'     => 'T',
+				'tiles'     => array(
+					array(
+						'value' => 'a',
+						'label' => 'A',
+					),
+				),
+			),
+			$extra
+		);
+	}
+
+	private const TILE_REST = '.UID .sgs-form-tile:not(.sgs-form-tile--selected):not(:has(input:checked))';
+
+	private const TILE_CHOSEN = '.UID .sgs-form-tile--selected,.UID .sgs-form-tile:has(input:checked)';
+
+	public function test_tiles_unset_prints_no_border(): void {
+		$css = $this->css( 'sgs/form-field-tiles', self::tiles() );
+		$this->assertSame( array(), self::decls_of( $css, 'border' ) );
+	}
+
+	public function test_tiles_field_and_tile_borders_saved_as_strings_print_what_they_printed_before(): void {
+		$css = $this->css(
+			'sgs/form-field-tiles',
+			self::tiles(
+				array(
+					'borderWidth'      => self::box( '2px' ),
+					'borderStyle'      => 'dashed',
+					'borderColour'     => 'primary',
+					'tileBorderWidth'  => self::box( '1px' ),
+					'tileBorderStyle'  => 'dotted',
+					'tileBorderColour' => '#ff0000',
+					'tileRadius'       => '6px',
+				)
+			)
+		);
+		$this->assertSame(
+			array(
+				'border-color:var(--wp--preset--color--primary, currentColor)',
+				'border-style:dashed',
+				'border-width:2px 2px 2px 2px',
+			),
+			self::decls_of( $css, '.UID.sgs-form-field--tiles' )
+		);
+		$this->assertSame( array( 'border-color:#ff0000' ), self::decls_at( $css, self::TILE_REST . ':not(:hover)' ) );
+		$this->assertSame( array( 'border-style:dotted', 'border-width:1px 1px 1px 1px' ), self::decls_at( $css, self::TILE_REST ) );
+		$this->assertSame( array( 'border-radius:6px' ), self::decls_at( $css, '.UID .sgs-form-tile' ) );
+	}
+
+	public function test_tiles_chosen_tile_width_saved_as_a_length_reaches_every_side(): void {
+		$css = $this->css( 'sgs/form-field-tiles', self::tiles( array( 'tileSelectedBorderWidth' => '4px' ) ) );
+		$this->assertSame( array( '4px', '4px', '4px', '4px' ), self::width_sides( self::decls_at( $css, self::TILE_CHOSEN ) ) );
+	}
+
+	public function test_tiles_chosen_tile_width_never_sets_a_style(): void {
+		$css = $this->css( 'sgs/form-field-tiles', self::tiles( array( 'tileSelectedBorderWidth' => '4px' ) ) );
+		foreach ( self::decls_at( $css, self::TILE_CHOSEN ) as $decl ) {
+			$this->assertStringStartsNotWith( 'border-style:', $decl );
+		}
 	}
 }
