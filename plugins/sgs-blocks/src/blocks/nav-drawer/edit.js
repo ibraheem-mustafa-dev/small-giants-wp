@@ -88,6 +88,7 @@ import {
 	flattenPresetSetting,
 	tierBoxLonghands,
 	tierLengthPreview,
+	sgsLengthPreview,
 } from '../../utils';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
@@ -1799,6 +1800,16 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 											tierLengthPreview(
 												attributes.closeIconSize,
 												activeDeviceTier
+											),
+								  }
+								: {} ),
+							...( sgsLengthPreview(
+								attributes.closeIconStrokeWidth
+							)
+								? {
+										'--sgs-nd-editor-close-stroke':
+											sgsLengthPreview(
+												attributes.closeIconStrokeWidth
 											),
 								  }
 								: {} ),

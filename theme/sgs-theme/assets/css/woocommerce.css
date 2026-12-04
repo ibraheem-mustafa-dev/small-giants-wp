@@ -694,6 +694,16 @@ body.sgs-shop-filters-no-desktop-heading .sgs-shop-filters:not(:modal) .sgs-shop
 	cursor: pointer;
 }
 
+/* The close glyph's size and line thickness (Customizer > Shop Filters, inc/shop-filter-close-settings.php).
+   The fallbacks are the 20px and the 2 the SVG markup carries (inc/shop-filters-first-paint.php,
+   assets/js/sgs-shop-filters.js, templates/archive-product.html), so a site that sets neither renders as before;
+   a CSS declaration outranks the SVG's presentation attributes. */
+.sgs-shop-filters__close svg {
+	width: var(--sgs-filter-close-size, 20px);
+	height: var(--sgs-filter-close-size, 20px);
+	stroke-width: var(--sgs-filter-close-stroke, 2px);
+}
+
 /* ── 8c. Mobile filter toggle button ── */
 
 /*
@@ -1418,16 +1428,18 @@ body.woocommerce-cart .with-empty-cart-icon,
 /* ── 10f. "Product grid on narrow screens" setting (Customizer -> Shop
  * Filters). Default "Rows" is every rule in this container query, below —
  * unchanged from today, so an unconfigured site is unaffected. Each row-mode
- * selector is guarded with `:where(body:not(.sgs-shop-narrow-grid))`, a
+ * selector is guarded with `:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright))`, a
  * zero-specificity wrapper (`:where()` never adds to the specificity of its
  * argument), so the guard changes WHICH rule applies without raising any
  * selector's weight against the rest of this file. Setting "Grid" adds
  * `sgs-shop-narrow-grid` to `<body>` (inc/shop-filters-layout-settings.php),
  * which turns every row-mode rule below off and turns on the two-column grid
- * rule at the end of this block instead. */
+ * rule at the end of this block instead. `sgs-shop-cards-upright` (the same file's
+ * per-device column count, inc/shop-grid-device-settings.php) turns the row-mode rules off the same way
+ * without touching the grid rule: a grid fixed at two or more columns never shows the one-a-row strip. */
 @container sgs-shop-grid (max-width: 495px) {
 
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card {
 		flex-direction: row;
 		align-items: flex-start;
 
@@ -1452,7 +1464,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 	 * be raised with `position:relative; z-index:1` or the overlay will eat
 	 * it. Nothing else is interactive in this mode today — the CTA and the
 	 * thumb strip are both hidden below. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card__title-link::after {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card__title-link::after {
 		content: "";
 		position: absolute;
 		inset: 0;
@@ -1481,8 +1493,8 @@ body.woocommerce-cart .with-empty-cart-icon,
 	 * because the block's own CSS happens to put `overflow:hidden` on the
 	 * `.product-card__media` class and not on `.sgs-product-card__media-wrap`
 	 * — i.e. it was right by accident, on one of the two markup paths. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card__media,
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .sgs-product-card__media-wrap {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card__media,
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .sgs-product-card__media-wrap {
 		flex: 0 0 132px;
 		align-self: flex-start;
 		aspect-ratio: 1;
@@ -1491,12 +1503,12 @@ body.woocommerce-cart .with-empty-cart-icon,
 		overflow: hidden;
 	}
 
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card__img-link {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card__img-link {
 		display: block;
 		height: 100%;
 	}
 
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card-img {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card-img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
@@ -1505,7 +1517,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 	/* The no-image placeholder is authored at a fixed 220px for the vertical
 	   card. Told to fill the square box instead of setting its own height, so
 	   a product without a photo occupies the same footprint as one with. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card__no-image {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card__no-image {
 		width: 100%;
 		height: 100%;
 	}
@@ -1514,7 +1526,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 	   card carrying one measured 290px against 203px for a card without. Two
 	   lines keeps the strips close to uniform, which is the whole point of the
 	   horizontal treatment; the full text is on the product page. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-desc {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-desc {
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		-webkit-box-orient: vertical;
@@ -1534,7 +1546,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 	 *
 	 * Text is TOP-aligned. 6 of 6 reference rows top-align; none centre it and
 	 * none use space-between to pin the price to the bottom. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card-body {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card-body {
 		flex: 1 1 auto;
 		min-width: 0;
 		padding: 14px 16px;
@@ -1546,8 +1558,8 @@ body.woocommerce-cart .with-empty-cart-icon,
 	   entire observed range — which is what pushed most names onto a second
 	   line in a 153px measure. 17px keeps Fraunces feeling deliberate while
 	   fitting ~18 characters per line instead of ~14. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .sgs-product-card__title,
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card__title-link {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .sgs-product-card__title,
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card__title-link {
 		font-size: 17px;
 		line-height: 1.3;
 	}
@@ -1556,7 +1568,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 	   visual subject of a row whose subject should be the product. Median
 	   across the six reference rows is ~19px. Kept in Fraunces 700 so it still
 	   reads as a value rather than as data. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .price {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .price {
 		font-size: var(--wp--preset--font-size--large);
 	}
 
@@ -1564,7 +1576,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 	   reference rows carry a navigational button; where a button exists at all
 	   it is transactional ("Add"), a genuinely different action that would earn
 	   its own control rather than inheriting this one. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card__add-to-cart {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card__add-to-cart {
 		display: none;
 	}
 
@@ -1574,7 +1586,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 	   it cost 8px on every card. Measured: body 244.6 -> 236.6px.
 	   ⚠ It is also why positional selectors (:last-child, :nth-last-child)
 	   against .product-card-body are off by one. Section 9 already hit this. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card__cart-status:empty {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card__cart-status:empty {
 		display: none;
 	}
 
@@ -1586,7 +1598,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 	   listing, not the ability to choose a size or flavour. That is what IKEA,
 	   Amazon and Waitrose all do on a mobile list. `display:none` correctly
 	   removes them from the tab order and the accessibility tree. */
-	:where(body:not(.sgs-shop-narrow-grid)) .sgs-shop-layout .product-card .product-card__thumbs {
+	:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) .sgs-shop-layout .product-card .product-card__thumbs {
 		display: none;
 	}
 }
@@ -1604,11 +1616,11 @@ body.woocommerce-cart .with-empty-cart-icon,
  * than two squashed ones. No column count is stated here either. */
 @media ( max-width: 767.98px ) {
 	.sgs-shop-layout .wc-block-product-template {
-		/* Customizer > Shop Filters gap between products on phones
-		   (inc/shop-filter-look-settings.php) sets both gaps here. */
-		--sgs-shop-col-gap: var(--sgs-shop-gap-phone-setting, 16px);
+		/* Customizer > Shop Filters: the mobile column and row gaps (inc/shop-grid-device-settings.php) first,
+		   then the phone gap that sets both (inc/shop-filter-look-settings.php), then today's defaults. */
+		--sgs-shop-col-gap: var(--sgs-shop-col-gap-mobile-setting, var(--sgs-shop-gap-phone-setting, 16px));
 
-		row-gap: var(--sgs-shop-gap-phone-setting, var(--sgs-shop-row-gap-setting, 24px));
+		row-gap: var(--sgs-shop-row-gap-mobile-setting, var(--sgs-shop-gap-phone-setting, var(--sgs-shop-row-gap-setting, 24px)));
 	}
 }
 

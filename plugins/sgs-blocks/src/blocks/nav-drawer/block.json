@@ -205,14 +205,16 @@
 					"label": "Close icon",
 					"order": 2,
 					"clusters": [
-						"layout"
+						"layout",
+						"fill"
 					],
 					"prefix": "closeIcon",
 					"attrMap": {
 						"css:width": "closeIconSize",
-						"css:height": "closeIconSize"
+						"css:height": "closeIconSize",
+						"css:stroke-width": "closeIconStrokeWidth"
 					},
-					"_note": "The glyph inside the close button (`.sgs-nav-drawer__close svg`), a per-device length that sets both sides. Emitted by includes/nav-drawer-chrome-css.php."
+					"_note": "The glyph inside the close button (`.sgs-nav-drawer__close svg`): closeIconSize is a per-device length that sets both sides, closeIconStrokeWidth is one length for the thickness of its lines (the same two controls the theme's shop filter drawer close button has). Emitted by includes/nav-drawer-chrome-css.php."
 				},
 				"chrome": {
 					"label": "Top row",
@@ -514,6 +516,11 @@
 			"type": "object",
 			"default": {},
 			"description": "Close glyph size per device, a CSS length for both sides of the icon. Unset keeps the stylesheet's 28px (20px beside a word)."
+		},
+		"closeIconStrokeWidth": {
+			"type": "string",
+			"default": "",
+			"description": "Thickness of the close glyph's lines, one CSS length for every device (the icon is drawn on a 24-unit grid; 2px is the Lucide default). Unset keeps the icon's own 2."
 		},
 		"_comment_accordionExclusive": "ENG-02 (§4.7) -- default true (today's exclusive `<details name>` accordion). Published as context `sgs/navDrawerAccordionExclusive` (providesContext, above); nav-drawer-menu's sgs_nav_drawer_menu_render_items() omits `name=` when false, letting more than one panel stay open (away's reference).",
 		"accordionExclusive": {
