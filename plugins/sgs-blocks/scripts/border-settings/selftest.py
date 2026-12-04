@@ -175,6 +175,19 @@ def self_test(problems):
     plain = {'block': 'b', 'prefix': 'cta', 'roles': {'colour': dict(GOOD['xBorderColour'], name='ctaColourBorder')}, 'extras': [], 'composites': []}
     expect('a block that calls the button kit with the group prefix has the kit paint the group',
            render_path(plain, kit_idx, php_files=[caller])['kind'] == 'assembler')
+    kit_caller = 'kit-caller.php'
+    kit_idx._raw[kit_caller] = kit_idx._clean[kit_caller] = ("$css .= sgs_button_kit_css(\n\t$attributes,\n\t'cta',\n"
+                                                             "\t'.x',\n\tarray( 'preset' => false )\n);")
+    kit_idx._calls[kit_caller] = []
+    kit_idx._q[kit_caller] = set()
+    expect('a block that calls sgs_button_kit_css with the group prefix has the kit paint the group',
+           render_path(plain, kit_idx, php_files=[kit_caller])['kind'] == 'assembler')
+    other = 'other-caller.php'
+    kit_idx._raw[other] = kit_idx._clean[other] = "sgs_button_kit_css( $attributes, 'cta2', '.x' );"
+    kit_idx._calls[other] = []
+    kit_idx._q[other] = set()
+    expect('a kit call with another prefix does not paint the group',
+           render_path(plain, kit_idx, php_files=[other])['kind'] != 'assembler')
 
     # border UI that is not SgsBorderControl: one seeded case of each kind
     blk = {'x': {'attrs': {'xBorderStyle': _d('string'), 'xBorderWidth': _d('object'), 'xRadius': _d('string')},

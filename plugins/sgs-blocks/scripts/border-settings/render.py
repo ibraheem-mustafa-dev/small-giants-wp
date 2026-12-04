@@ -98,7 +98,7 @@ class RenderIndex:
         if key not in self._kits:
             call = KIT_CALLS[package]
             text = self.raw(path)
-            self._kits[key] = set(call.findall(BE.blank_comments(text))) if KIT_FUNCTIONS[package] in text else set()
+            self._kits[key] = set(call.findall(BE.blank_comments(text))) if any(fn in text for fn in KIT_FUNCTIONS[package]) else set()
         return self._kits[key]
 
     def calls(self, path):
@@ -125,8 +125,9 @@ KIT_PAINTERS = {
 }
 # A kit function a block calls with the group's literal prefix: the whole group is the kit's, whether or not the generator marked
 # each of its attributes (a block that declares one itself keeps it unmarked).
-KIT_FUNCTIONS = {'button-kit': 'sgs_button_element_style_css'}
-KIT_CALLS = {package: re.compile(fn + r"\(\s*[^,]+,\s*'(\w*)'") for package, fn in KIT_FUNCTIONS.items()}
+# sgs_button_kit_css() paints a button's whole look and its border through sgs_button_element_style_css().
+KIT_FUNCTIONS = {'button-kit': ('sgs_button_element_style_css', 'sgs_button_kit_css')}
+KIT_CALLS = {package: re.compile(r"(?:%s)\(\s*[^,]+,\s*'(\w*)'" % '|'.join(fns)) for package, fns in KIT_FUNCTIONS.items()}
 
 
 def render_path(group, index, php_files=None):

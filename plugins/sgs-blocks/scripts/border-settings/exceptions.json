@@ -132,6 +132,31 @@
 			"block": "post-grid",
 			"prefix": "card",
 			"reason": "cardRadius feeds the shared --sgs-card-radius custom property that the theme stylesheets and the REST card renderer read, so a radius declaration on the card element cannot replace it. Readers: src/blocks/post-grid/render-scoped-css.php, the card stylesheet, the REST card renderer."
+		},
+		{
+			"block": "option-picker",
+			"prefix": "pill",
+			"reason": "The option pill draws its border from custom properties on the picker root (--sgs-op-border, --sgs-op-border-hover, --sgs-op-border-width, --sgs-op-pill-radius), which style.css reads in the resting, hover, chosen and tile rules of every pill look. One sgs_border_element_decls() rule on the pill would outrank those hover, chosen and tile rules, so the pill border is painted by sgs_op_pill_width_values() and sgs_op_pill_radius_effective() (src/blocks/option-picker/pill-border-vars.php), which take the same width box, per-device values and corner objects the assembler does, and by the gradient ring in render.php."
+		},
+		{
+			"block": "option-picker",
+			"prefix": "pillSelected",
+			"reason": "The chosen pill's corners and colour are the custom properties --sgs-op-sel-pill-radius and --sgs-op-sel-border, read by style.css's :checked rules; a corner left unset takes the resting pill's. sgs_op_pill_radius_effective() (src/blocks/option-picker/pill-border-vars.php) resolves that fallback per device, which a rule on the pill cannot express."
+		},
+		{
+			"block": "buybox",
+			"prefix": "pickerPill",
+			"reason": "The buy box paints no border for these two settings itself. It forwards pickerPillBorderWidth, pickerPillBorderColour and pickerPillBorderColourHover to every option picker it holds as that picker's pillBorderWidth, pillBorderColour and pillBorderColourHover, and as --sgs-pick-border and --sgs-pick-border-hover for the flavour pills. Those are custom properties the picker's and configurator.css's stylesheets read in the resting, hover, chosen and tile rules, which a rule on the pill would outrank (see the option-picker pill exception)."
+		},
+		{
+			"block": "product-card",
+			"prefix": "pickerPill",
+			"reason": "The card never paints the pill: it forwards pickerPillBorderColour, pickerPillBorderColourHover and pickerPillBorderRadius to the in-card sgs/option-picker blocks (render.php::$picker_style_attrs, includes/product-card-builtin-render.php) and each picker paints its pills from custom properties (see the option-picker pill entry)."
+		},
+		{
+			"block": "product-card",
+			"prefix": "pickerPillSelected",
+			"reason": "Same as pickerPill: pickerPillSelectedBorderColour and pickerPillSelectedBorderRadius are forwarded as pillSelectedBorderColour and pillSelectedBorderRadius; the in-card option-picker paints the chosen pill from custom properties (see the option-picker pillSelected entry)."
 		}
 	],
 	"ui": [

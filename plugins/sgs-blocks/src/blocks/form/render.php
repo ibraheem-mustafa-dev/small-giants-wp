@@ -434,11 +434,12 @@ if ( ! empty( $submit_box_decls ) ) {
 
 // Submit button border and radius: the shared sgs_button_element_style_css() reads only the
 // border keys handed to it, so the submit colour, fill and padding keep their own emitters above.
-$sgs_form_submit_border_css = sgs_button_element_style_css(
-	array_intersect_key(
-		$attributes,
-		array_flip( array( 'submitColourBorder', 'submitColourBorderHover', 'submitBorderStyle', 'submitBorderWidth', 'submitBorderRadius' ) )
-	),
+$sgs_form_submit_border_attrs = array_intersect_key(
+	$attributes,
+	array_flip( array( 'submitColourBorder', 'submitColourBorderHover', 'submitBorderStyle', 'submitBorderWidth', 'submitBorderRadius' ) )
+);
+$sgs_form_submit_border_css   = sgs_button_element_style_css(
+	$sgs_form_submit_border_attrs,
 	'submit',
 	'.' . $sgs_form_uid . ' .sgs-form__button--submit'
 );
