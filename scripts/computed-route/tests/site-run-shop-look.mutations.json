@@ -1,0 +1,146 @@
+[
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( ! asked ) {",
+		"replace": "if ( false ) {",
+		"why": "a run whose --stages leaves the shop look out writes it anyway"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( ! hasShop( rows ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a client with no basket, checkout, account, shop or product runs the shop look instead of recording it not applicable"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "( r ) => roleOfRow( r ) || 'product' === r?.postType",
+		"replace": "( r ) => roleOfRow( r )",
+		"why": "a client whose only commerce row is a product has no shop look"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "const ownerOf = ( surface, loc ) => loc?.entryOf || surface;",
+		"replace": "const ownerOf = ( surface, loc ) => surface;",
+		"why": "a part-look surface that reads another surface's post (the signed-in views, the shop chips) is looked for under a surface of its own name"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "present.filter( ( c ) => keys.includes( c.owner ) )",
+		"replace": "present.filter( () => true )",
+		"why": "--only still writes the shop look of surfaces the run does not cover"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "const items = only ? [] : all.filter(",
+		"replace": "const items = all.filter(",
+		"why": "a run with --only names every surface the client lacks"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( failed ) {",
+		"replace": "if ( false ) {",
+		"why": "the look is written into the stale post of a surface whose build failed this run"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "} else if ( refusal ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a site part-look refuses is run against anyway, and each surface fails instead of recording the refusal"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "false === loc.verify ? 'its page shows only at a real order\\'s address' : ",
+		"replace": "",
+		"why": "the order confirmation is sent to a verify that cannot open its page"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "signedIn && ! login ? 'the signed-in views need --shop-login <user:pass>' : null",
+		"replace": "null",
+		"why": "the signed-in views are verified with no login, so --verify throws"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "'--site', site, '--write',",
+		"replace": "'--site', site,",
+		"why": "the stage reads the look and writes nothing"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "...( item.signedIn && login ? [ '--login', login ] : [] )",
+		"replace": "...( login ? [ '--login', login ] : [] )",
+		"why": "the customer's login goes to surfaces that are not signed in"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": ".filter( ( l ) => /^(REFUSED|VERIFY FAILED|STRICT) /.test( l ) )",
+		"replace": ".filter( ( l ) => /^(REFUSED) /.test( l ) )",
+		"why": "a VERIFY FAILED line is not read as a failure"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( problems.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a REFUSED surface is reported as part-look's exit code alone, or as a pass when the process exits 0"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( 0 !== code ) {",
+		"replace": "if ( false ) {",
+		"why": "a part-look process that threw (exit 2) passes"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( ! totals.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a run that read no block passes"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( ! item.verify ) {",
+		"replace": "if ( false ) {",
+		"why": "a write with no seed is reported as verified, or fails for want of a verdict it never asked for"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( ! verdict ) {",
+		"replace": "if ( false ) {",
+		"why": "a verify that printed no verdict is reported as a pass"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "'apply', 'shop-look', 'walk' ];",
+		"replace": "'apply', 'walk' ];",
+		"why": "the stage is not in the default stage list, so a plain run leaves the shop without its look"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "await shopLookStage().catch(",
+		"replace": "await Promise.resolve().catch(",
+		"why": "the run never takes the stage"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "asked: stages.includes( SHOP_LOOK ), ",
+		"replace": "asked: true, ",
+		"why": "--stages without shop-look still writes the look"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "refusal: await shopLookRefusal(), ",
+		"replace": "refusal: null, ",
+		"why": "a site part-look refuses is not recorded as skipped with its reason"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "blocked: failedStageOf,",
+		"replace": "blocked: () => null,",
+		"why": "the look is written into surfaces whose build failed"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "! kept && markPost(",
+		"replace": "false && markPost(",
+		"why": "the post part-look patched keeps a stale content marker, so the next site build treats the clone's own write as a person's edit"
+	}
+]

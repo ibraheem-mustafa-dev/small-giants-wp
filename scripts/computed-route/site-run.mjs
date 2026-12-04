@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Phase 2 site run (Spec 48, plan 2026-10-23-cloning-tool-completion, Phase 2 step 4 and 5): every surface of one client
-// through inventory, skeleton propose, Fill, the build's dry run, the build, the applier and the parity walk, with one status
+// through inventory, skeleton propose, Fill, the build's dry run, the build, the applier, the shop look and the parity walk, with one status
 // line per surface. A failed surface is logged and the run goes on. The draft folder is served once, from a process of its own
 // (lib/draft.mjs::serveDraftApart, so a surface proposed on this thread never stalls another's draft load), and each page surface opens at
 // its hash route.
@@ -19,8 +19,8 @@
 // A built header, footer or drawer (a page-map layout row) becomes its area's active layout, whatever the pointer named
 // before (lib/site-run-layout.mjs, FR-48-55); a run whose `--only` leaves it out changes no pointer.
 //   node scripts/computed-route/site-run.mjs <client> --site <target> [--only a,b]
-//        [--stages inventory,propose,fill,build,apply,walk[,verify]] [--jobs 3] [--widths 1440,768,375] [--live-base <url>] [--with-content]
-//        [--fresh-draft] [--no-copies] [--strict]
+//        [--stages inventory,propose,fill,build,apply,shop-look,walk[,verify]] [--jobs 3] [--widths 1440,768,375] [--live-base <url>] [--with-content]
+//        [--fresh-draft] [--no-copies] [--strict] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]
 // --site is the only site the run reads or writes (prepareSite): every surfaces.json entry moves onto it, its address is the live
 // address (--live-base overrides it), and a protected site, a site with other post ids than the surfaces' and a scratch copy
 // (`local-mediatest*`) in a main checkout are refused before any stage. The run stops before any stage, naming the file and how to
@@ -37,6 +37,16 @@
 // the rules that read only the draft element, lib/site-run-template-apply.mjs, before it is written). Its failure stops the
 // surface like any stage; the stage result names the ops written and lists any no-setting row naming a setting the block has
 // (apply-gate's `unresolved`): a look the clone cannot place is listed there and never fails the stage or the applier.
+// The shop-look stage (Spec 48 FR-48-87, lib/site-run-shop-look.mjs, shopLookStage) runs once all surfaces are built and applied and before
+// any walk, so the walk measures the finished look: part-look.mjs --surface <s> --write for each part-look surface the client has (the
+// Cart and Checkout blocks, `sgs/account` signed out and in, the header's basket, the product page's buy box, the shop's cards, chips,
+// sorting and count, the order confirmation), one at a time, each recorded under its own name. It belongs to the surface part-look reads
+// (data/part-locators.json `entryOf`), so --only runs just the part-look surfaces of the surfaces in the run; a client whose page map has no
+// basket, checkout, account, shop or product records the stage not applicable. part-look's own write guard stays the only one: on a site it
+// refuses (not a `local-mediatest-*` scratch copy, protected, SGS_NO_SITE) each surface is recorded skipped with that reason and the run goes
+// on; a surface part-look REFUSES or whose write fails is a failed stage with part-look's message. With --shop-seed (the output of
+// scripts/render-check/seed.php on the copy; --shop-login <user:pass> adds the signed-in views) the write is followed by --verify; without
+// it the stage says "written, not verified".
 // The run ledger (lib/run-ledger.mjs): every surface's stages append what they did with each draft look to
 // sites/<client>/build/qa/ledger/<surface>/<Fill stamp>/run.jsonl (the skeleton's drops, Fill's records and silent drops, the
 // build's saved markup against Fill's writes in built.json beside it, the applier's plan); --stages ...,verify adds the verify
@@ -87,9 +97,10 @@ import { ledgerTargets } from './lib/ledger-pairs.mjs';
 import { blockSchema } from './lib/resolve.mjs';
 import { summaryRows } from './lib/apply-summary.mjs';
 import { pageMapStaleProblem, PAGE_MAP_STAGES } from './lib/page-map-fresh.mjs';
+import { SHOP_LOOK, shopLookArgs, shopLookOutcome, shopLookPlan } from './lib/site-run-shop-look.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
-const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'apply', 'walk' ];
+const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'apply', 'shop-look', 'walk' ];
 // The stages a run takes only when --stages names them: verify (tools/clone-ledger.mjs reads the built page against the draft
 // and the run ledger file, after apply).
 const ASKED_STAGES = [ 'verify' ];
@@ -388,7 +399,7 @@ export async function main( argv ) {
 	const flag = ( n, d = null ) => ( argv.includes( n ) ? argv[ argv.indexOf( n ) + 1 ] : d );
 	const site = flag( '--site' );
 	if ( ! client || ! site ) {
-		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,apply,walk[,verify]] [--jobs 3] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b]' );
+		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,apply,shop-look,walk[,verify]] [--jobs 3] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]' );
 	}
 	const stages = ( flag( '--stages' ) || ALL_STAGES.join( ',' ) ).split( ',' );
 	if ( unknownStages( stages ).length ) {
@@ -407,6 +418,11 @@ export async function main( argv ) {
 	const intake = readJson( path.join( build, 'intake', 'intake.json' ) );
 	const withCopies = ! argv.includes( '--no-copies' );
 	const strict = argv.includes( '--strict' );
+	// --shop-seed <file> (the output of scripts/render-check/seed.php on the site) lets the shop-look stage verify what it writes;
+	// --shop-login <user:pass> adds the signed-in account views. Without a seed file the stage says "written, not verified".
+	const seedFile = flag( '--shop-seed' );
+	const shopSeed = seedFile && fs.existsSync( seedFile ) ? { file: seedFile, why: null } : { file: null, why: seedFile ? `the --shop-seed file ${ seedFile } does not exist` : 'no --shop-seed was given' };
+	const shopLogin = flag( '--shop-login' );
 	// --allow-missing-paint <blocks> (lib/paint-gate.mjs): passed to propose, fill and apply, each of which prints the blocks it used without default paint.
 	const allowMissingPaint = allowMissingPaintArg( argv );
 	allowMissingPaint.length && console.log( `site-run: --allow-missing-paint ${ allowMissingPaint.join( ',' ) }: a stage whose tree uses one of these without default paint prints it in its log, and Fill's report lists it` );
@@ -637,6 +653,16 @@ export async function main( argv ) {
 		if ( stages.includes( 'verify' ) && ! await verifyStage( { ctx, key, slug, step } ) ) {
 			return;
 		}
+		// The surface is built and applied: its walk runs in pass 3, after the shop look (walkStage).
+		return ctx;
+	}
+
+	// Pass 3: the walk of one surface that passed its build and apply, after the shop look has written its parts.
+	async function walkStage( ctx ) {
+		const { key, entry } = ctx;
+		const step = ctx.step || stepper( key, null );
+		const exec = ctx.exec || execFor( key );
+		const slug = entry.target?.template;
 		if ( [ 'pages', 'page' ].includes( entry.copy?.from ) || ( slug && entry.copy && null === ctx.address ) ) {
 			return note( key, 'walk', true, 0, null, 'pages' === entry.copy?.from ? `walked with its pages (${ entry.copy.surfaces.join( ', ' ) })` : 'page' === entry.copy?.from ? 'no draft surface plays it' : `the ${ slug } template shows only at a WooCommerce endpoint`, true );
 		}
@@ -672,6 +698,55 @@ export async function main( argv ) {
 			ctx.ledger && fs.existsSync( planFile ) && ctx.ledger.append( applyRunRows( { plan: readJson( planFile ), planFile: path.relative( build, planFile ).split( path.sep ).join( '/' ) } ) );
 			return applyDetail( path.join( dir, `${ key }.apply.log` ), said );
 		} ) );
+	}
+
+	// The shop-look stage (lib/site-run-shop-look.mjs): part-look.mjs --write for each part-look surface the plan takes, one at a time (each
+	// writes a post or template of the site). Every outcome is a record under the part-look surface's own name (`run` when the stage has
+	// nothing to do); the stage never fails the run for a refused site.
+	async function shopLookStage() {
+		const plan = shopLookPlan( {
+			locators: readJson( path.join( REPO, 'scripts', 'computed-route', 'data', 'part-locators.json' ) ), surfaces, rows, keys, only,
+			asked: stages.includes( SHOP_LOOK ), refusal: await shopLookRefusal(), seed: shopSeed, login: shopLogin,
+			blocked: failedStageOf,
+		} );
+		if ( plan.none ) {
+			return note( 'run', SHOP_LOOK, true, 0, null, plan.none.reason, plan.none.na );
+		}
+		for ( const item of plan.items ) {
+			if ( 'skip' === item.action ) {
+				note( item.surface, SHOP_LOOK, true, 0, null, item.reason, item.na );
+				continue;
+			}
+			const t = Date.now();
+			const logFile = path.join( dir, `${ item.surface }.${ SHOP_LOOK }.log` );
+			const r = await run( 'node', shopLookArgs( { client, item, site, out: path.join( dir, SHOP_LOOK, item.surface ), seed: shopSeed.file, login: shopLogin } ), { logFile } );
+			const outcome = shopLookOutcome( { code: r.code, log: fs.readFileSync( logFile, 'utf8' ), item } );
+			// part-look patches the owner post's content after the build and the applier marked it, so the content marker is stored again
+			// over what the run leaves (a post WooCommerce keeps is never built, so it holds no marker).
+			const owner = surfaces[ item.owner ];
+			const kept = isUnwalkedWooPage( owner.target, surfaceReach( { key: item.owner, entry: owner, skel: intake.skeletons?.[ owner.intakeSurface ], rows, withContent, routing: intake.routing ?? null } ).row );
+			! kept && markPost( { postId: owner.target?.postId, runPhp, note: markerNote( item.surface ) } );
+			note( item.surface, SHOP_LOOK, outcome.ok, Date.now() - t, outcome.detail );
+		}
+	}
+
+	// The first stage of a surface that failed this run, as "<stage>: <why>", or null.
+	function failedStageOf( key ) {
+		const failed = Object.entries( status[ key ] || {} ).find( ( [ , r ] ) => ! r.ok );
+		return failed ? `${ failed[ 0 ] }: ${ failed[ 1 ].detail ?? 'failed' }` : null;
+	}
+
+	// Why part-look.mjs --write would refuse the run's site, or null (lib/part-look-run.mjs::assertMayWrite is the only write guard).
+	async function shopLookRefusal() {
+		if ( ! stages.includes( SHOP_LOOK ) ) {
+			return null;
+		}
+		try {
+			( await import( './lib/part-look-run.mjs' ) ).assertMayWrite( site, readTargets() );
+			return null;
+		} catch ( e ) {
+			return String( e.message || e ).split( '\n' )[ 0 ];
+		}
 	}
 
 	// The build rows of one surface (lib/run-ledger-build.mjs): each Fill write against what the build saved.
@@ -760,8 +835,11 @@ export async function main( argv ) {
 		// The template copies build first, so a page never shows its content-only post inside the theme's generic template; then the
 		// header, footer, drawer, menus, forms, modals and flows pages link by reference (lib/site-run-order.mjs).
 		const rank = ( c ) => buildRank( { entry: c.entry, kind: intake.skeletons?.[ c.entry.intakeSurface ]?.kind, buildDir: build } );
-		await pool( ready.sort( ( a, b ) => rank( a ) - rank( b ) ), finish );
+		const walkable = ( await pool( ready.sort( ( a, b ) => rank( a ) - rank( b ) ), finish ) ).filter( Boolean );
 		session && await session.close();
+		// Every surface is built and applied: the shop look is written into the finished posts and templates, then each walk measures it.
+		await shopLookStage().catch( ( e ) => note( 'run', SHOP_LOOK, false, 0, String( e.message || e ).slice( 0, 400 ) ) );
+		await pool( walkable, walkStage );
 	} finally {
 		Object.hasOwn( shown, 'order-confirmation' ) && console.log( `test orders deleted: ${ String( runPhp( deleteTestOrdersPhp() ) ).trim().split( /\r?\n/ ).pop() }` );
 		await Promise.all( [ ...servers.values() ].map( async ( x ) => ( await x ).close() ) );
