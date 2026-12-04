@@ -13,6 +13,13 @@ import {
 	ShadowControl,
 } from '../../components';
 import { Choice, TextField, TierBox, Toggle } from './extraControls';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 
 const WORDING = [
 	[
@@ -345,7 +352,6 @@ export function HeaderPanel( { attributes, setAttributes } ) {
  */
 export function AddressesPanel( { attributes, setAttributes } ) {
 	const p = { attributes, setAttributes };
-	const radius = attributes.addressCardBorderRadius;
 	return (
 		<PanelBody
 			title={ __( 'Address cards', 'sgs-blocks' ) }
@@ -470,7 +476,9 @@ export function AddressesPanel( { attributes, setAttributes } ) {
 				) }
 			/>
 			<SgsBorderControl
-				widthValues={ attributes.addressCardBorderWidth ?? {} }
+				widthValues={ borderWidthBox(
+					attributes.addressCardBorderWidth
+				) }
 				onWidthChange={ ( next ) =>
 					setAttributes( { addressCardBorderWidth: next } )
 				}
@@ -480,25 +488,24 @@ export function AddressesPanel( { attributes, setAttributes } ) {
 						addressCardBorderStyle: val || undefined,
 					} )
 				}
+				styleOptions={ ALL_BORDER_STYLES }
 				colourLabel={ __( 'Card border colour', 'sgs-blocks' ) }
-				colourValue={ attributes.addressCardBorderColour }
-				onColourChange={ ( val ) =>
-					setAttributes( {
-						addressCardBorderColour: val || undefined,
-					} )
-				}
-				colourLinked
-				radiusValues={ {
-					base: radius?.desktop ?? {},
-					tablet: radius?.tablet ?? {},
-					mobile: radius?.mobile ?? {},
-				} }
-				onRadiusChange={ ( tier, next ) => {
-					const key = 'base' === tier ? 'desktop' : tier;
-					setAttributes( {
-						addressCardBorderRadius: { ...radius, [ key ]: next },
-					} );
-				} }
+				colourStates={ borderColourStates( {
+					attributes,
+					setAttributes,
+					names: {
+						colour: 'addressCardBorderColour',
+						hover: 'addressCardBorderColourHover',
+					},
+				} ) }
+				radiusValues={ borderRadiusTiers(
+					attributes.addressCardBorderRadius
+				) }
+				onRadiusChange={ borderRadiusWriter(
+					attributes,
+					setAttributes,
+					'addressCardBorderRadius'
+				) }
 			/>
 			<ShadowControl
 				label={ __( 'Card shadow', 'sgs-blocks' ) }
