@@ -619,4 +619,217 @@ final class FormBorderPartsTest extends TestCase {
 		);
 		$this->assertSame( array( 'border-color:#abcdef' ), self::decls_of( $css, '.sgs-choice-flow__summary-note:hover' ) );
 	}
+
+	private const FORM_ROOT = '.UID.sgs-form';
+
+	private const FORM_TILE = '.UID .sgs-form-tile';
+
+	private const FORM_FILE_LABEL = '.UID .sgs-form-field__file-label';
+
+	private const FORM_NATIVE_INPUT = '.UID .sgs-form-field__file-zone--native .sgs-form-field__file-input';
+
+	private const FORM_NATIVE_CONTENT = '<div class="sgs-form-field__file-zone sgs-form-field__file-zone--native"><input class="sgs-form-field__file-input"></div>';
+
+	private const RING = array(
+		'-webkit-mask-composite:xor',
+		'-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)',
+		'background:linear-gradient(red,blue)',
+		'border-radius:inherit',
+		'content:""',
+		'inset:0',
+		'margin:-2px',
+		'mask-composite:exclude',
+		'padding:2px',
+		'pointer-events:none',
+		'position:absolute',
+	);
+
+	private const RING_HOVER = array( 'background:linear-gradient(blue,red)' );
+
+	public function test_form_unset_prints_no_border_on_any_group(): void {
+		$css = $this->css( 'sgs/form', array() );
+		$this->assertSame( array(), self::decls_at( $css, self::FORM_ROOT ) );
+		$this->assertSame( array(), self::decls_of( $css, 'sgs-form-tile' ) );
+		$this->assertSame( array(), self::decls_of( $css, 'file-label' ) );
+		$this->assertSame( array(), self::decls_of( $css, 'sgs-form__actions' ) );
+		$this->assertSame( array(), self::decls_of( $css, ':focus' ) );
+	}
+
+	public function test_form_root_border_and_ring_print_what_they_printed_before(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'borderWidth'  => self::box( '2px' ),
+				'borderStyle'  => 'dashed',
+				'borderColour' => 'primary',
+			)
+		);
+		$this->assertSame(
+			array(
+				'border-color:var(--wp--preset--color--primary, currentColor)',
+				'border-style:dashed',
+				'border-width:2px 2px 2px 2px',
+			),
+			self::decls_at( $css, self::FORM_ROOT )
+		);
+		$ring = $this->css(
+			'sgs/form',
+			array(
+				'borderWidth'          => self::box( '2px' ),
+				'borderStyle'          => 'dashed',
+				'borderColourGradient' => 'linear-gradient(red,blue)',
+			)
+		);
+		$this->assertSame( self::RING, self::decls_at( $ring, self::FORM_ROOT . '::before' ) );
+		$this->assertContains( 'border-color:transparent', self::decls_at( $ring, self::FORM_ROOT ) );
+	}
+
+	public function test_form_tile_colours_print_what_they_printed_before(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'tileBorderColour'      => 'primary',
+				'tileBorderColourHover' => 'accent',
+			)
+		);
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--primary, currentColor)' ), self::decls_at( $css, self::FORM_TILE ) );
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'sgs-form-tile:hover' ) );
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'sgs-form-tile:focus-visible' ) );
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'sgs-form-tile:has(:focus-visible)' ) );
+	}
+
+	public function test_form_tile_gradient_ring_prints_what_it_printed_before(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'tileBorderColour'              => 'primary',
+				'tileBorderColourGradient'      => 'linear-gradient(red,blue)',
+				'tileBorderColourHover'         => 'accent',
+				'tileBorderColourHoverGradient' => 'linear-gradient(blue,red)',
+			)
+		);
+		$this->assertSame( array( 'background-clip:padding-box', 'border-color:transparent', 'position:relative' ), self::decls_at( $css, self::FORM_TILE ) );
+		$this->assertSame( self::RING, self::decls_at( $css, self::FORM_TILE . '::before' ) );
+		$this->assertSame( self::RING_HOVER, self::decls_of( $css, 'sgs-form-tile:hover::before' ) );
+		$this->assertSame( self::RING_HOVER, self::decls_of( $css, 'sgs-form-tile:has(:focus-visible)::before' ) );
+	}
+
+	public function test_form_file_label_colours_print_what_they_printed_before(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'fileLabelBorderColour'      => 'primary',
+				'fileLabelBorderColourHover' => 'accent',
+			)
+		);
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--primary, currentColor)' ), self::decls_at( $css, self::FORM_FILE_LABEL ) );
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'file-zone:not(.sgs-form-field__file-zone--native):hover .sgs-form-field__file-label' ) );
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'file-label:focus-visible' ) );
+	}
+
+	public function test_form_file_label_gradient_ring_prints_what_it_printed_before(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'fileLabelBorderColour'              => 'primary',
+				'fileLabelBorderColourGradient'      => 'linear-gradient(red,blue)',
+				'fileLabelBorderColourHover'         => 'accent',
+				'fileLabelBorderColourHoverGradient' => 'linear-gradient(blue,red)',
+			)
+		);
+		$this->assertSame( array( 'background-clip:padding-box', 'border-color:transparent', 'position:relative' ), self::decls_at( $css, self::FORM_FILE_LABEL ) );
+		$this->assertSame( self::RING, self::decls_at( $css, self::FORM_FILE_LABEL . '::before' ) );
+		$this->assertSame( self::RING_HOVER, self::decls_of( $css, 'file-zone:not(.sgs-form-field__file-zone--native):hover .sgs-form-field__file-label::before' ) );
+		$this->assertSame( self::RING_HOVER, self::decls_of( $css, 'file-label:has(:focus-visible)::before' ) );
+	}
+
+	public function test_form_file_label_width_style_and_corners_print_what_they_printed_before(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'fileLabelBorderWidth'  => self::box( '3px' ),
+				'fileLabelBorderStyle'  => 'dashed',
+				'fileLabelBorderRadius' => '8px',
+			)
+		);
+		$this->assertSame( array( 'border-radius:8px', 'border-style:dashed', 'border-width:3px 3px 3px 3px' ), self::decls_at( $css, self::FORM_FILE_LABEL ) );
+	}
+
+	public function test_form_native_file_input_takes_the_colours_but_not_the_box(): void {
+		$css = $this->render_block(
+			'sgs/form',
+			array(
+				'fileLabelBorderColour'      => 'primary',
+				'fileLabelBorderColourHover' => 'accent',
+				'fileLabelBorderWidth'       => self::box( '3px' ),
+			),
+			array(),
+			array(),
+			self::FORM_NATIVE_CONTENT
+		)['css'];
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--primary, currentColor)' ), self::decls_at( $css, self::FORM_NATIVE_INPUT ) );
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'file-input:hover' ) );
+		$this->assertSame( array( 'border-color:var(--wp--preset--color--accent, currentColor)' ), self::decls_of( $css, 'file-input:focus-visible' ) );
+	}
+
+	public function test_form_field_focus_width_prints_what_it_printed_before(): void {
+		$css = $this->css( 'sgs/form', array( 'fieldFocusBorderWidth' => self::box( '2px' ) ) );
+		$this->assertSame( array( 'border-width:2px 2px 2px 2px' ), self::decls_at( $css, '.UID .sgs-form-field__input:focus' ) );
+	}
+
+	public function test_form_actions_divider_prints_what_it_printed_before(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'actionsBorderTopWidth'  => '2px',
+				'actionsBorderTopStyle'  => 'dashed',
+				'actionsBorderTopColour' => 'primary',
+			)
+		);
+		$this->assertSame(
+			array(
+				'--sgs-form-actions-border-colour:var(--wp--preset--color--primary, currentColor)',
+				'--sgs-form-actions-border-style:dashed',
+				'--sgs-form-actions-border-width:2px',
+				'border-top-color:var(--wp--preset--color--primary, currentColor)',
+				'border-top-style:dashed',
+				'border-top-width:2px',
+			),
+			self::decls_at( $css, '.UID .sgs-form__actions' )
+		);
+	}
+
+	public function test_form_actions_divider_with_only_a_width_is_solid_in_the_text_colour(): void {
+		$css = $this->css( 'sgs/form', array( 'actionsBorderTopWidth' => '1px' ) );
+		$this->assertSame(
+			array(
+				'--sgs-form-actions-border-colour:currentcolor',
+				'--sgs-form-actions-border-style:solid',
+				'--sgs-form-actions-border-width:1px',
+				'border-top-color:currentcolor',
+				'border-top-style:solid',
+				'border-top-width:1px',
+			),
+			self::decls_at( $css, '.UID .sgs-form__actions' )
+		);
+	}
+
+	public function test_form_sticky_row_border_prints_what_it_printed_before(): void {
+		$css = $this->css(
+			'sgs/form',
+			array(
+				'actionsSticky'             => array(
+					'desktop' => true,
+					'tablet'  => false,
+				),
+				'actionsStickyBorderColour' => 'primary',
+				'actionsBorderTopWidth'     => '2px',
+			)
+		);
+		$this->assertContains( 'border-top:1px solid var(--wp--preset--color--primary, currentColor)', self::decls_at( $css, '.UID .sgs-form__actions' ) );
+		$this->assertContains(
+			'border-top:var(--sgs-form-actions-border-width,0) var(--sgs-form-actions-border-style,solid) var(--sgs-form-actions-border-colour,currentcolor)',
+			self::decls_at( $css, '.UID .sgs-form__actions', '@media(max-width:1023.98px)' )
+		);
+	}
 }
