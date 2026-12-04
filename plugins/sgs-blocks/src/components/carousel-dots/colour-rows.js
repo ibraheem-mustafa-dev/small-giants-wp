@@ -47,7 +47,10 @@ export function dotsColourRows( { attributes, setAttributes, prefix, label } ) {
 		fillRow( {
 			key: `${ prefix }-border`,
 			label: __( 'Dot border', 'sgs-blocks' ),
-			attrs: { base: attr( 'BorderColour' ) },
+			attrs: {
+				base: attr( 'BorderColour' ),
+				hover: attr( 'BorderColourHover' ),
+			},
 			attributes,
 			setAttributes,
 		} ),

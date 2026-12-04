@@ -43,6 +43,19 @@ export const GENERATORS = [
 	},
 ];
 
+/**
+ * Whether an attribute's declared type accepts what a generator needs. A needed union (`[ 'string', 'object' ]`, the
+ * border target shape) is accepted when every member is declared; a single needed type when it is among the declared.
+ *
+ * @param {string|string[]} declared The block's own `type`.
+ * @param {string|string[]} wanted   The type the generator writes.
+ * @return {boolean} True when the declaration can stand in for the generated one.
+ */
+export function typeAccepts( declared, wanted ) {
+	const have = Array.isArray( declared ) ? declared : [ declared ];
+	return ( Array.isArray( wanted ) ? wanted : [ wanted ] ).every( ( type ) => have.includes( type ) );
+}
+
 const markRe = ( mark ) => new RegExp( `"_generated"\\s*:\\s*"${ mark }"` );
 const MARK_RE = markRe( GENERATED_MARK );
 
@@ -119,10 +132,9 @@ export function generatedAttributes( block, env, ownDefs, report ) {
 			if ( Object.prototype.hasOwnProperty.call( own, name ) ) {
 				const wanted = setting.responsive ? 'object' : setting.type;
 				const declaredType = own[ name ]?.type;
-				const types = Array.isArray( declaredType ) ? declaredType : [ declaredType ];
-				if ( ! types.includes( wanted ) ) {
+				if ( ! typeAccepts( declaredType, wanted ) ) {
 					clashes.push(
-						`${ block?.name }: attribute "${ name }" is declared as ${ JSON.stringify( declaredType ) } but the media atom setting needs "${ wanted }"`
+						`${ block?.name }: attribute "${ name }" is declared as ${ JSON.stringify( declaredType ) } but the media atom setting needs ${ JSON.stringify( wanted ) }`
 					);
 				} else if ( report ) {
 					report.kept.push( `${ block?.name } ${ name }` );

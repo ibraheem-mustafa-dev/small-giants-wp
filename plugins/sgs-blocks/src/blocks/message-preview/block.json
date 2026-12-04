@@ -315,22 +315,24 @@
 			"default": {}
 		},
 		"inputBorderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"inputBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"inputBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"inputBorderRadius": {

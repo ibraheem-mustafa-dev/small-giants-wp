@@ -482,13 +482,33 @@
 			"default": ""
 		},
 		"pillBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"pillBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"pillBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the resting pill border with a masked ring instead of a flat colour. Non-empty wins over pillBorderColour."
+		},
+		"pillBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"pillSelectedBgColour": {
 			"type": "string",
@@ -520,16 +540,25 @@
 			"default": ""
 		},
 		"pillBorderWidth": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border width of every option pill and tile (CSS length, e.g. \"1px\"). Empty = the framework default (2px)."
 		},
 		"pillBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"pillSelectedBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"pillShadow": {
@@ -579,28 +608,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
-			]
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the root fieldset border with a masked ring instead of a flat colour. Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"width": {
 			"type": "string",
@@ -795,11 +836,11 @@
 		"swatchShape": {"type":"object","_generated":"media-atoms"},
 		"swatchRadius": {"type":"object","_generated":"media-atoms"},
 		"swatchBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"swatchBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"swatchBorderColour": {"type":"string","_generated":"media-atoms"},
-		"swatchBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"swatchBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"swatchBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"}
+		"swatchBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"swatchBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"swatchBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"swatchBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"swatchBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

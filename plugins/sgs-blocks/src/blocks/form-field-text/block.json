@@ -213,14 +213,26 @@
             "description": "This field's input border width as a box {top,right,bottom,left}, or one box per device. Empty = the stylesheet's 1px."
         },
         "fieldBorderStyle": {
-            "type": "string",
-            "enum": [ "", "none", "solid", "dashed", "dotted", "double" ],
-            "default": ""
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "fieldBorderColour": {
-            "type": "string",
-            "default": "",
-            "description": "Resting border colour of this field's input. Empty = the stylesheet's border colour."
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": "",
+        	"description": "Resting border colour of this field's input. Empty = the stylesheet's border colour."
+        },
+        "fieldBorderColourHover": {
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "fieldBorderRadius": {
             "type": "object",

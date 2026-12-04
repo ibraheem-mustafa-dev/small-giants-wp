@@ -478,22 +478,34 @@
 			"description": "Gradient sibling for iconBackgroundHover. Non-empty wins over iconBackgroundHover on the SAME hover/focus-within `.sgs-icon-list__icon` state via the --sgs-mm-icon-hover-bg-gradient custom property — same flat/gradient sibling pattern as every other pair in this block."
 		},
 		"groupBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"_note": "Resting-state border-colour control, paired with groupBorderColourHover/groupBorderColourGradientHover (the hover pair; see the `group` manifest element's note). Default empty string: renders NO colour override at rest, so a fresh instance keeps its --sgs-mm-panel-border-derived `cards`-style tile border. Feeds `border-color` on `.sgs-mega-group` (cards style only) via the `--sgs-mm-group-border-resting` custom property, with a `var(..., var(--sgs-mm-panel-border))` fallback chain so an unset value is behaviour-neutral."
 		},
 		"groupBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Resting-state gradient override, paired with groupBorderColour above. Non-empty wins over groupBorderColour on the SAME resting `.sgs-mega-group` (cards style) border via a masked ::before ring — independent of the hover pair's own groupBorderColourGradientHover."
 		},
 		"groupBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "accent",
 			"_note": "Feeds `border-color` on the `cards` style's hover/focus-within state, and is ALSO the default source colour for the aside separator's border-left (asideSeparator.colour still overrides) — that dependency reads the resolved `--sgs-mm-accent-border` custom property. Default 'accent'."
 		},
 		"groupBorderColourGradientHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the `cards` style's hover/focus-within border with a masked ::before ring instead of a flat colour. Non-empty wins over groupBorderColourHover on that hover/focus-within state only."
 		},
@@ -599,21 +611,46 @@
 			"_note": "SgsBorderControl attribute. Empty object = unset; render.php falls back to 1px on every side. Base tier only per SgsBorderControl's own contract (per-device border width has no real use case)."
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [ "none", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset" ],
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid",
 			"_note": "Paired with borderWidth above. Default 'solid' matches the `border:1px solid` hairline fallback."
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "20px"
 		},
 		"asideWidth": {
@@ -658,7 +695,10 @@
 			"description": "CSS gradient string painting the panel root in the mobile drawer only, instead of drawerBg (emitted as --sgs-mm-drawer-bg-gradient through sgs_custom_property_gradient_decls()). Non-empty wins over drawerBg."
 		},
 		"drawerShellRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "In the drawer: the panel's corner radius (a CSS length), so the drawer copy reads as a card. '' emits nothing (includes/mega-panel-drawer-extras-css.php)."
 		},
@@ -778,7 +818,10 @@
 			"description": "Gradient fill for a hovered link row in the drawer; wins over drawerLinkHoverBg."
 		},
 		"drawerLinkRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "In the drawer: a link row's corner radius (a CSS length). '' emits nothing."
 		},
@@ -807,7 +850,10 @@
 			"description": "In the drawer: a fixed height per device ({desktop,tablet,mobile}, a CSS length, px when a bare number) of a fill photo in the aside card, at full width, the photo cropping to it. An unset device keeps the ratio rule of drawerCardMediaRatio. Not read in compact card mode."
 		},
 		"drawerCardTagRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "In the drawer, with the stacked card layout: the corner radius of the tag over the photo (for example 999px for a pill). '' keeps the tag's own radius."
 		},
@@ -873,27 +919,56 @@
 			"description": "CSS gradient string painting the drawer aside card ground (--sgs-mm-drawer-card-bg-gradient). Non-empty wins over drawerCardBg."
 		},
 		"drawerCardBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Compact card's 1px border colour in the drawer. Empty = no border."
 		},
+		"drawerCardBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
 		"drawerCardBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the compact drawer card border through a masked ring. Non-empty wins over drawerCardBorderColour."
 		},
+		"drawerCardBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
 		"drawerTileBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "In the drawer: the resting border colour of the tiles of an sgs/gallery inside this panel (a palette slug or any CSS colour). Empty = the gallery's own tileBorderColour."
 		},
 		"drawerTileBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "In the drawer: the border colour of those gallery tiles on hover and keyboard focus (a palette slug or any CSS colour). Skipped on touch devices. Empty = the gallery's own tileBorderColourHover."
 		},
 		"drawerCardRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Compact card's corner radius in the drawer. Empty = square."
 		},

@@ -8,21 +8,21 @@
 		"colour": [
 			{ "base": "ColourBackground", "type": "string", "role": "color", "css_property": "background-color", "css_state": null, "tier_shape": null },
 			{ "base": "ColourText", "type": "string", "role": "color", "css_property": "color", "css_state": null, "tier_shape": null },
-			{ "base": "ColourBorder", "type": "string", "role": "color", "css_property": "border-color", "css_state": null, "tier_shape": null },
+			{ "base": "ColourBorder", "type": ["string","object"], "role": "color", "css_property": "border-color", "css_state": null, "tier_shape": null },
 			{ "base": "ColourBackgroundHover", "type": "string", "role": "color", "css_property": "background-color", "css_state": "hover", "tier_shape": null },
 			{ "base": "ColourTextHover", "type": "string", "role": "color", "css_property": "color", "css_state": "hover", "tier_shape": null },
-			{ "base": "ColourBorderHover", "type": "string", "role": "color", "css_property": "border-color", "css_state": "hover", "tier_shape": null }
+			{ "base": "ColourBorderHover", "type": ["string","object"], "role": "color", "css_property": "border-color", "css_state": "hover", "tier_shape": null }
 		],
 		"gradient": [
 			{ "base": "ColourBackgroundGradient", "type": "string", "role": "colour-gradient", "css_property": "background-image", "css_state": null, "tier_shape": null },
 			{ "base": "ColourBackgroundHoverGradient", "type": "string", "role": "colour-gradient", "css_property": "background-image", "css_state": "hover", "tier_shape": null },
 			{ "base": "ColourTextGradient", "type": "string", "role": "colour-gradient", "css_property": "color-gradient", "css_state": null, "tier_shape": null },
 			{ "base": "ColourTextHoverGradient", "type": "string", "role": "colour-gradient", "css_property": "color-gradient", "css_state": "hover", "tier_shape": null },
-			{ "base": "ColourBorderGradient", "type": "string", "role": "colour-gradient", "css_property": "border-color-gradient", "css_state": null, "tier_shape": null },
-			{ "base": "ColourBorderHoverGradient", "type": "string", "role": "colour-gradient", "css_property": "border-color-gradient", "css_state": "hover", "tier_shape": null }
+			{ "base": "ColourBorderGradient", "type": ["string","object"], "role": "colour-gradient", "css_property": "border-color-gradient", "css_state": null, "tier_shape": null },
+			{ "base": "ColourBorderHoverGradient", "type": ["string","object"], "role": "colour-gradient", "css_property": "border-color-gradient", "css_state": "hover", "tier_shape": null }
 		],
 		"border": [
-			{ "base": "BorderStyle", "type": "string", "role": "visual", "css_property": "border-style", "css_state": null, "tier_shape": null },
+			{ "base": "BorderStyle", "type": ["string","object"], "role": "visual", "css_property": "border-style", "css_state": null, "tier_shape": null },
 			{ "base": "BorderWidth", "type": "object", "role": "visual", "css_property": "border-width", "css_state": null, "tier_shape": "box_only", "value_shape": "sides" },
 			{ "base": "BorderRadius", "type": "object", "role": "visual", "css_property": "border-radius", "css_state": null, "tier_shape": "box_only", "value_shape": "device_corners" }
 		],

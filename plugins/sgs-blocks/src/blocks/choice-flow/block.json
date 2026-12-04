@@ -389,7 +389,10 @@
 			"default": "text"
 		},
 		"backColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "border"
 		},
 		"backColourBackgroundHover": {
@@ -401,12 +404,17 @@
 			"default": "text"
 		},
 		"backColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "text"
 		},
 		"backBorderStyle": {
-			"type": "string",
-			"enum": [ "solid", "dashed", "dotted", "none" ],
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"backBorderWidth": {
@@ -635,9 +643,19 @@
 			"description": "The help note icon badge's gradient fill. Wins over stageNoteIconColour when set. Empty = the flat colour."
 		},
 		"stageNoteBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "The help note's border colour. Empty uses the border colour."
+		},
+		"stageNoteBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"stageNoteHoverColour": {
 			"type": "string",
@@ -660,7 +678,10 @@
 			"description": "The option cards' '?' toggle glyph colour (showcase). Empty uses the text colour."
 		},
 		"infoToggleBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "The option cards' '?' toggle border colour (showcase). Empty mixes the border colour 94% with the text colour."
 		},
@@ -690,7 +711,10 @@
 			"description": "The option cards' '?' toggle gradient ground on hover and keyboard focus. Wins over infoToggleBgHover when set."
 		},
 		"infoToggleBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "The option cards' '?' toggle border colour on hover and keyboard focus (showcase). Empty keeps the resting border colour."
 		},
@@ -730,11 +754,11 @@
 		"skipStyle": {"type":"string","_generated":"button-kit"},
 		"skipColourBackground": {"type":"string","_generated":"button-kit"},
 		"skipColourText": {"type":"string","_generated":"button-kit"},
-		"skipColourBorder": {"type":"string","_generated":"button-kit"},
+		"skipColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"skipColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"skipColourTextHover": {"type":"string","_generated":"button-kit"},
-		"skipColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"skipBorderStyle": {"type":"string","_generated":"button-kit"},
+		"skipColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"skipBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"skipBorderWidth": {"type":"object","_generated":"button-kit"},
 		"skipBorderRadius": {"type":"object","_generated":"button-kit"},
 		"skipPadding": {"type":"object","_generated":"button-kit"},
@@ -759,11 +783,11 @@
 		"continueStyle": {"type":"string","_generated":"button-kit"},
 		"continueColourBackground": {"type":"string","_generated":"button-kit"},
 		"continueColourText": {"type":"string","_generated":"button-kit"},
-		"continueColourBorder": {"type":"string","_generated":"button-kit"},
+		"continueColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"continueColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"continueColourTextHover": {"type":"string","_generated":"button-kit"},
-		"continueColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"continueBorderStyle": {"type":"string","_generated":"button-kit"},
+		"continueColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"continueBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"continueBorderWidth": {"type":"object","_generated":"button-kit"},
 		"continueBorderRadius": {"type":"object","_generated":"button-kit"},
 		"continuePadding": {"type":"object","_generated":"button-kit"},
@@ -789,11 +813,11 @@
 		"addToBasketStyle": {"type":"string","_generated":"button-kit"},
 		"addToBasketColourBackground": {"type":"string","_generated":"button-kit"},
 		"addToBasketColourText": {"type":"string","_generated":"button-kit"},
-		"addToBasketColourBorder": {"type":"string","_generated":"button-kit"},
+		"addToBasketColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"addToBasketColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"addToBasketColourTextHover": {"type":"string","_generated":"button-kit"},
-		"addToBasketColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"addToBasketBorderStyle": {"type":"string","_generated":"button-kit"},
+		"addToBasketColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"addToBasketBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"addToBasketBorderWidth": {"type":"object","_generated":"button-kit"},
 		"addToBasketBorderRadius": {"type":"object","_generated":"button-kit"},
 		"addToBasketPadding": {"type":"object","_generated":"button-kit"},
@@ -819,11 +843,11 @@
 		"buyNowStyle": {"type":"string","_generated":"button-kit"},
 		"buyNowColourBackground": {"type":"string","_generated":"button-kit"},
 		"buyNowColourText": {"type":"string","_generated":"button-kit"},
-		"buyNowColourBorder": {"type":"string","_generated":"button-kit"},
+		"buyNowColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"buyNowColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"buyNowColourTextHover": {"type":"string","_generated":"button-kit"},
-		"buyNowColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"buyNowBorderStyle": {"type":"string","_generated":"button-kit"},
+		"buyNowColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"buyNowBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"buyNowBorderWidth": {"type":"object","_generated":"button-kit"},
 		"buyNowBorderRadius": {"type":"object","_generated":"button-kit"},
 		"buyNowPadding": {"type":"object","_generated":"button-kit"},
@@ -849,11 +873,11 @@
 		"closeButtonStyle": {"type":"string","_generated":"button-kit"},
 		"closeButtonColourBackground": {"type":"string","_generated":"button-kit"},
 		"closeButtonColourText": {"type":"string","_generated":"button-kit"},
-		"closeButtonColourBorder": {"type":"string","_generated":"button-kit"},
+		"closeButtonColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"closeButtonColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"closeButtonColourTextHover": {"type":"string","_generated":"button-kit"},
-		"closeButtonColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"closeButtonBorderStyle": {"type":"string","_generated":"button-kit"},
+		"closeButtonColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"closeButtonBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"closeButtonBorderWidth": {"type":"object","_generated":"button-kit"},
 		"closeButtonBorderRadius": {"type":"object","_generated":"button-kit"},
 		"closeButtonPadding": {"type":"object","_generated":"button-kit"},

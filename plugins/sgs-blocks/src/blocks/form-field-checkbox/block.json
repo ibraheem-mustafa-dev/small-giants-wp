@@ -151,14 +151,27 @@
             "description": "Card row border width as a box {top,right,bottom,left}, or one box per device. Empty = no border."
         },
         "rowBorderStyle": {
-            "type": "string",
-            "default": "",
-            "description": "Card row border style (solid, dashed, none...). Empty = solid."
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": "",
+        	"description": "Card row border style (solid, dashed, none...). Empty = solid."
         },
         "rowBorderColour": {
-            "type": "string",
-            "default": "",
-            "description": "Card row border colour: a palette slug or a custom colour. Empty = the text colour."
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": "",
+        	"description": "Card row border colour: a palette slug or a custom colour. Empty = the text colour."
+        },
+        "rowBorderColourHover": {
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "rowBorderRadius": {
             "type": "object",
@@ -181,9 +194,12 @@
             "description": "Width and height of the card row's tick box: a CSS length. Empty = 24px."
         },
         "boxRadius": {
-            "type": "string",
-            "default": "",
-            "description": "Corner radius of the card row's tick box: a CSS length. Empty = 7px."
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": "",
+        	"description": "Corner radius of the card row's tick box: a CSS length. Empty = 7px."
         },
         "boxColourChecked": {
             "type": "string",

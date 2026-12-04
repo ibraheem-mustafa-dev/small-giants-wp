@@ -557,7 +557,10 @@
 			"description": "Space between a logo and its tile edge: a spacing preset slug (\"30\") or a custom length (\"10px\"), validated by sgs_css_length_value()."
 		},
 		"tileRadius": {
-			"type": "number",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": 16
 		},
 		"logoLayout": {
@@ -585,7 +588,10 @@
 			"description": "Row layout: each brand's resting opacity in %, rising to full on hover or keyboard focus."
 		},
 		"tileBorderWidth": {
-			"type": "number",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": 0
 		},
 		"tileBackgroundColour": {
@@ -597,13 +603,33 @@
 			"default": ""
 		},
 		"tileBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"tileBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"tileBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the tile border instead of a flat colour. Non-empty wins over tileBorderColour at render time (D636)."
+		},
+		"tileBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"tileShadow": {
 			"type": "string",
@@ -626,11 +652,17 @@
 			"default": ""
 		},
 		"itemBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"itemBorderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Hover-state sibling of tileBorderColourGradient. Non-empty wins over itemBorderColourHover on :hover/:focus-within."
 		},
@@ -675,28 +707,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",
@@ -873,11 +917,11 @@
 		"logoShape": {"type":"object","_generated":"media-atoms"},
 		"logoRadius": {"type":"object","_generated":"media-atoms"},
 		"logoBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"logoBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"logoBorderColour": {"type":"string","_generated":"media-atoms"},
-		"logoBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"logoBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"logoBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+		"logoBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"logoBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"logoBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"logoBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"logoBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"logoColour": {"type":"object","_generated":"media-atoms"},
 		"logoGreyscale": {"type":"number","_generated":"media-atoms"}
 	},

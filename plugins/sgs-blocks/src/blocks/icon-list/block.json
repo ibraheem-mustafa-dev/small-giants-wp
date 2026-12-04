@@ -478,14 +478,27 @@
 			"description": "Diameter of the icon background circle. Empty resolves to 26px when `iconBackgroundColour` is set or `iconBoxBorderWidth` draws a ring; has no effect otherwise."
 		},
 		"iconBoxBorderWidth": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Width of a solid ring round each item's icon circle (a CSS length). Empty = no ring. A ring alone also draws the circle (size `iconBoxSize`, 26px when empty)."
 		},
 		"iconBoxBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Colour of the icon circle's ring: a theme colour slug or a CSS colour. Empty = the icon's own colour (currentColor)."
+		},
+		"iconBoxBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"itemTextShiftHover": {
 			"type": "number",
@@ -560,26 +573,38 @@
 			"default": {}
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border instead of a flat colour. Non-empty wins over borderColour at render time."
 		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},

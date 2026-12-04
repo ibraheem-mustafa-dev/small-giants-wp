@@ -325,7 +325,17 @@
 			"default": "text-muted"
 		},
 		"cardBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"cardBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"cardBorderWidth": {
@@ -334,14 +344,11 @@
 			"description": "Card variant border width, base tier only (Spec 35 §14 — no per-device border width). Empty = the block's own CSS default (1px)."
 		},
 		"cardBorderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"",
-				"solid",
-				"dashed",
-				"dotted"
+			"type": [
+				"string",
+				"object"
 			],
+			"default": "solid",
 			"description": "Card variant border style. '' = inherit the block's own CSS default (solid)."
 		},
 		"cardTitleFontSize": {

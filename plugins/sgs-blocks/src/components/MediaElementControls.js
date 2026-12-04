@@ -325,9 +325,11 @@ export const MEDIA_ATTR_TYPES = {
 	// SgsBorderControl's own `widthValues` shape. Untiered — see the
 	// MEDIA_BASES.shape docblock above.
 	BorderWidth: 'object',
-	BorderStyle: 'string',
-	BorderColour: 'string',
-	BorderColourGradient: 'string',
+	// A keyword or colour or gradient string (every side, every device), or the per-side / per-device object
+	// SgsBorderControl writes; no enum, so the style's object shape fits (the border target shape, Spec 02).
+	BorderStyle: [ 'string', 'object' ],
+	BorderColour: [ 'string', 'object' ],
+	BorderColourGradient: [ 'string', 'object' ],
 	OverlayColour: 'string',
 	OverlayColourHover: 'string',
 	OverlayGradient: 'string',

@@ -576,13 +576,33 @@
       "default": ""
     },
     "cardBorderColour": {
-      "type": "string",
-      "default": ""
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
+    },
+    "cardBorderColourHover": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "cardBorderColourGradient": {
-      "type": "string",
-      "default": "",
-      "description": "CSS gradient string painting the card border instead of a flat colour. Non-empty wins over cardBorderColour at render time (D636)."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "CSS gradient string painting the card border instead of a flat colour. Non-empty wins over cardBorderColour at render time (D636)."
+    },
+    "cardBorderColourHoverGradient": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "cardBorderWidth": {
       "type": "object",
@@ -596,8 +616,11 @@
       "description": "Box padding for the card's content BODY ({desktop,tablet,mobile}, each {top,right,bottom,left}) — mirrors sgs/hero's mediaPadding tier-object shape. Empty tier = theme default (var(--wp--preset--spacing--30), style.css)."
     },
     "cardRadius": {
-      "type": "string",
-      "default": ""
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "cardShadow": {
       "type": "string",
@@ -617,13 +640,19 @@
       "type": "string"
     },
     "borderColourHover": {
-      "type": "string",
-      "default": "primary"
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "primary"
     },
     "borderColourHoverGradient": {
-      "type": "string",
-      "default": "",
-      "description": "Hover-state sibling of cardBorderColourGradient. Non-empty wins over borderColourHover on :hover."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "Hover-state sibling of cardBorderColourGradient. Non-empty wins over borderColourHover on :hover."
     },
     "scaleHover": {
       "type": "string",
@@ -842,28 +871,26 @@
       "default": {}
     },
     "borderStyle": {
-      "type": "string",
-      "enum": [
-        "none",
-        "solid",
-        "dashed",
-        "dotted",
-        "double",
-        "groove",
-        "ridge",
-        "inset",
-        "outset"
-      ],
-      "default": "solid"
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "solid"
     },
     "borderColour": {
-      "type": "string",
-      "default": ""
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "borderColourGradient": {
-      "type": "string",
-      "default": "",
-      "description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
     },
     "borderRadius": {
       "type": "object",
@@ -1337,11 +1364,11 @@
   	"imageShape": {"type":"object","_generated":"media-atoms"},
   	"imageRadius": {"type":"object","_generated":"media-atoms"},
   	"imageBorderWidth": {"type":"object","_generated":"media-atoms"},
-  	"imageBorderStyle": {"type":"string","_generated":"media-atoms"},
-  	"imageBorderColour": {"type":"string","_generated":"media-atoms"},
-  	"imageBorderColourHover": {"type":"string","_generated":"media-atoms"},
-  	"imageBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-  	"imageBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"}
+  	"imageBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+  	"imageBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+  	"imageBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+  	"imageBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+  	"imageBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"}
   },
   "render": "file:./render.php",
   "editorScript": "file:./index.js",

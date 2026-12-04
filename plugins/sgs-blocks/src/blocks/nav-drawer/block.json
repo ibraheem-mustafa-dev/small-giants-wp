@@ -476,21 +476,27 @@
 			"description": "Close box border width, a {top,right,bottom,left} box of CSS lengths (1.5px is fine), one value for every device like every SgsBorderControl width. Unset draws no border. Emitted by includes/nav-drawer-chrome-css.php."
 		},
 		"closeBorderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"none"
+			"type": [
+				"string",
+				"object"
 			],
+			"default": "solid",
 			"description": "Close box border style, written only where closeBorderWidth is set."
 		},
 		"closeBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Close box border colour: a palette slug or any colour. Unset follows the close button's text colour."
+		},
+		"closeBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"closeBg": {
 			"type": "string",
@@ -782,7 +788,10 @@
 			"description": "Gradient fill behind the top-row logo; wins over chromeLogoBoxBg."
 		},
 		"chromeLogoBoxRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Corner radius of the box around the top-row logo (a CSS length). '' emits nothing."
 		},
@@ -982,22 +991,25 @@
 			"description": "Hover sibling of chromeButtonColourTextGradient."
 		},
 		"chromeButtonColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"chromeButtonColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"chromeButtonBorderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"solid",
-				"dashed",
-				"dotted",
-				"none"
-			]
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
 		},
 		"chromeButtonBorderWidth": {
 			"type": "object",
@@ -1167,28 +1179,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour. Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",

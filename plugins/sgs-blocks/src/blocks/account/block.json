@@ -1699,26 +1699,27 @@
 			"description": "Placeholder colour of the account forms' fields. Unset = the browser's placeholder colour."
 		},
 		"fieldBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"description": "Resting border colour of the account forms' fields, via --sgs-field-edge-colour so the focus ring still wins. Unset = the stylesheet's border colour."
+		},
+		"fieldBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"fieldBorderWidth": {
 			"type": "object",
 			"description": "Field border width as a box {top,right,bottom,left}. Unset = the stylesheet's 1px."
 		},
 		"fieldBorderStyle": {
-			"type": "string",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"description": "Field border style. Unset = solid when a width is set."
 		},
@@ -2141,10 +2142,23 @@
 			"type": "string"
 		},
 		"signedOutCardBorderColour": {
-			"type": "string"
+			"type": [
+				"string",
+				"object"
+			]
+		},
+		"signedOutCardBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"signedOutCardBorderStyle": {
-			"type": "string"
+			"type": [
+				"string",
+				"object"
+			]
 		},
 		"signedOutCardShadow": {
 			"type": "string"
@@ -2253,7 +2267,17 @@
 			"description": "CSS gradient string painting the card background instead of a flat colour. Non-empty wins over cardBackgroundColour at render time."
 		},
 		"cardBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"cardBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"cardBorderWidth": {
@@ -2261,7 +2285,10 @@
 			"default": {}
 		},
 		"cardBorderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"headingMarginBottom": {
@@ -3165,7 +3192,17 @@
 				"type": "string"
 			},
 			"ordersRowBorderColour": {
-				"type": "string"
+				"type": [
+					"string",
+					"object"
+				]
+			},
+			"ordersRowBorderColourHover": {
+				"type": [
+					"string",
+					"object"
+				],
+				"default": ""
 			},
 			"ordersNumberColour": {
 				"type": "string"
@@ -3206,14 +3243,9 @@
 				"description": "Each order row's own frame: a four-side box, or one box per device, in the rows' border colour. Unset = no frame (separate cards from ordersRowGap take 1px)."
 			},
 			"ordersRowBorderStyle": {
-				"type": "string",
-				"enum": [
-					"",
-					"none",
-					"solid",
-					"dashed",
-					"dotted",
-					"double"
+				"type": [
+					"string",
+					"object"
 				]
 			},
 			"ordersNumberFontSize": {
@@ -3453,19 +3485,24 @@
 				"description": "Menu item border width: a four-side box, or one box per device. Unset = no border."
 			},
 			"menuItemBorderStyle": {
-				"type": "string",
-				"enum": [
-					"",
-					"none",
-					"solid",
-					"dashed",
-					"dotted",
-					"double"
+				"type": [
+					"string",
+					"object"
 				]
 			},
 			"menuItemBorderColour": {
-				"type": "string",
+				"type": [
+					"string",
+					"object"
+				],
 				"description": "Menu item border colour. Unset = the text colour."
+			},
+			"menuItemBorderColourHover": {
+				"type": [
+					"string",
+					"object"
+				],
+				"default": ""
 			},
 			"menuItemShadow": {
 				"type": "string",
@@ -4854,7 +4891,17 @@
 				"type": "string"
 			},
 			"ordersEmptyBorderColour": {
-				"type": "string"
+				"type": [
+					"string",
+					"object"
+				]
+			},
+			"ordersEmptyBorderColourHover": {
+				"type": [
+					"string",
+					"object"
+				],
+				"default": ""
 			},
 			"ordersEmptyTitleColour": {
 				"type": "string"
@@ -4971,7 +5018,17 @@
 				"type": "string"
 			},
 			"addressCardBorderColour": {
-				"type": "string"
+				"type": [
+					"string",
+					"object"
+				]
+			},
+			"addressCardBorderColourHover": {
+				"type": [
+					"string",
+					"object"
+				],
+				"default": ""
 			},
 			"addressCardShadow": {
 				"type": "string"
@@ -4986,14 +5043,9 @@
 				"type": "string"
 			},
 			"addressCardBorderStyle": {
-				"type": "string",
-				"enum": [
-					"",
-					"none",
-					"solid",
-					"dashed",
-					"dotted",
-					"double"
+				"type": [
+					"string",
+					"object"
 				]
 			},
 			"addressCardBorderWidth": {
@@ -5406,7 +5458,10 @@
 				"type": "string"
 			},
 			"loginButtonColourBorder": {
-				"type": "string"
+				"type": [
+					"string",
+					"object"
+				]
 			},
 			"loginButtonShadow": {
 				"type": "string"
@@ -5421,14 +5476,9 @@
 				"type": "string"
 			},
 			"loginButtonBorderStyle": {
-				"type": "string",
-				"enum": [
-					"",
-					"none",
-					"solid",
-					"dashed",
-					"dotted",
-					"double"
+				"type": [
+					"string",
+					"object"
 				]
 			},
 			"loginButtonBorderWidth": {
@@ -5754,11 +5804,11 @@
 		"signedOutSignInStyle": {"type":"string","_generated":"button-kit"},
 		"signedOutSignInColourBackground": {"type":"string","_generated":"button-kit"},
 		"signedOutSignInColourText": {"type":"string","_generated":"button-kit"},
-		"signedOutSignInColourBorder": {"type":"string","_generated":"button-kit"},
+		"signedOutSignInColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"signedOutSignInColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"signedOutSignInColourTextHover": {"type":"string","_generated":"button-kit"},
-		"signedOutSignInColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"signedOutSignInBorderStyle": {"type":"string","_generated":"button-kit"},
+		"signedOutSignInColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"signedOutSignInBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"signedOutSignInBorderWidth": {"type":"object","_generated":"button-kit"},
 		"signedOutSignInBorderRadius": {"type":"object","_generated":"button-kit"},
 		"signedOutSignInPadding": {"type":"object","_generated":"button-kit"},
@@ -5783,11 +5833,11 @@
 		"signedOutRegisterStyle": {"type":"string","_generated":"button-kit"},
 		"signedOutRegisterColourBackground": {"type":"string","_generated":"button-kit"},
 		"signedOutRegisterColourText": {"type":"string","_generated":"button-kit"},
-		"signedOutRegisterColourBorder": {"type":"string","_generated":"button-kit"},
+		"signedOutRegisterColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"signedOutRegisterColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"signedOutRegisterColourTextHover": {"type":"string","_generated":"button-kit"},
-		"signedOutRegisterColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"signedOutRegisterBorderStyle": {"type":"string","_generated":"button-kit"},
+		"signedOutRegisterColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"signedOutRegisterBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"signedOutRegisterBorderWidth": {"type":"object","_generated":"button-kit"},
 		"signedOutRegisterBorderRadius": {"type":"object","_generated":"button-kit"},
 		"signedOutRegisterPadding": {"type":"object","_generated":"button-kit"},
@@ -5812,11 +5862,11 @@
 		"emptyStateStyle": {"type":"string","_generated":"button-kit"},
 		"emptyStateColourBackground": {"type":"string","_generated":"button-kit"},
 		"emptyStateColourText": {"type":"string","_generated":"button-kit"},
-		"emptyStateColourBorder": {"type":"string","_generated":"button-kit"},
+		"emptyStateColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"emptyStateColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"emptyStateColourTextHover": {"type":"string","_generated":"button-kit"},
-		"emptyStateColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"emptyStateBorderStyle": {"type":"string","_generated":"button-kit"},
+		"emptyStateColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"emptyStateBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"emptyStateBorderWidth": {"type":"object","_generated":"button-kit"},
 		"emptyStateBorderRadius": {"type":"object","_generated":"button-kit"},
 		"emptyStatePadding": {"type":"object","_generated":"button-kit"},
@@ -5838,17 +5888,17 @@
 		"emptyStateFontSizeUnit": {"type":"string","_generated":"button-kit"},
 		"emptyStateLineHeightUnit": {"type":"string","_generated":"button-kit"},
 		"emptyStateLetterSpacingUnit": {"type":"string","_generated":"button-kit"},
-		"loginButtonColourBorderHover": {"type":"string","_generated":"button-kit"},
+		"loginButtonColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
 		"loginButtonShadowHover": {"type":"string","_generated":"button-kit"},
 		"loginButtonShadowColourHover": {"type":"string","_generated":"button-kit"},
 		"loginButtonHoverLiftDistance": {"type":"string","_generated":"button-kit"},
 		"registerButtonColourBackground": {"type":"string","_generated":"button-kit"},
 		"registerButtonColourText": {"type":"string","_generated":"button-kit"},
-		"registerButtonColourBorder": {"type":"string","_generated":"button-kit"},
+		"registerButtonColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"registerButtonColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"registerButtonColourTextHover": {"type":"string","_generated":"button-kit"},
-		"registerButtonColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"registerButtonBorderStyle": {"type":"string","_generated":"button-kit"},
+		"registerButtonColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"registerButtonBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"registerButtonBorderWidth": {"type":"object","_generated":"button-kit"},
 		"registerButtonBorderRadius": {"type":"object","_generated":"button-kit"},
 		"registerButtonPadding": {"type":"object","_generated":"button-kit"},

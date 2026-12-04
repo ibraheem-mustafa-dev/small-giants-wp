@@ -197,30 +197,41 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
+			"default": "solid",
 			"description": "Empty (default) paints solid once a border width is set, so a dialog with no width stays borderless; 'none' paints no border. SgsBorderControl (Shape B, block-private) — same shape as sgs/accordion."
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the dialog's border with a masked ring instead of a flat colour. Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"dialogShadow": {
 			"type": "string",

@@ -207,7 +207,7 @@ export const SHAPE_SETTINGS = [
 	),
 	entry(
 		'BorderStyle',
-		'string',
+		[ 'string', 'object' ],
 		false,
 		'plain',
 		'border-style',
@@ -219,7 +219,7 @@ export const SHAPE_SETTINGS = [
 	),
 	entry(
 		'BorderColour',
-		'string',
+		[ 'string', 'object' ],
 		false,
 		'colour-states',
 		'border-color',

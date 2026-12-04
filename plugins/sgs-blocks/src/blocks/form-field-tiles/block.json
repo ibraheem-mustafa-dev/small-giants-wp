@@ -483,28 +483,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",
@@ -701,7 +713,10 @@
 			"default": ""
 		},
 		"tileSelectedBorderWidth": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border width of the chosen tile (a length). Empty = the stylesheet's 3px of the checkmark and border styles."
 		},
@@ -786,22 +801,17 @@
 			"description": "Border width of each tile as a {top,right,bottom,left} box or a {desktop,tablet,mobile} object of boxes. Empty = the stylesheet's 2px. A chosen tile takes its width from tileSelectedBorderWidth."
 		},
 		"tileBorderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"tileBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Resting border colour of each tile (slug or CSS colour). Empty = the stylesheet's border colour. The hover and selected colours still apply."
 		},
@@ -837,9 +847,9 @@
 		"tileMinHeight": {"type":"object","_generated":"media-atoms"},
 		"tileMaxHeight": {"type":"object","_generated":"media-atoms"},
 		"tileShape": {"type":"object","_generated":"media-atoms"},
-		"tileBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"tileBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"tileBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"}
+		"tileBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"tileBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"tileBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"}
 	},
 	"render": "file:./render.php",
 	"editorScript": "file:./index.js",

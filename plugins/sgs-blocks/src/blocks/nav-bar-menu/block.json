@@ -810,11 +810,17 @@
 			"description": "CSS gradient string painting the featured item's PILL-form :hover/:focus-visible background (mirrors featuredBgGradient). Non-empty wins over the resolved featuredBgHover slug/hex. Same WCAG-skip rationale as featuredBgGradient: the hover foreground uses the operator's own flat featuredColourHover (falling back to featuredColour) rather than computing WCAG contrast against a gradient."
 		},
 		"featuredRadius": {
-			"type": "number",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": 8
 		},
 		"featuredRadiusHover": {
-			"type": "number"
+			"type": [
+				"string",
+				"object"
+			]
 		},
 		"featuredFontWeight": {
 			"type": "number",
@@ -864,15 +870,27 @@
 			"description": "Menu button border width, a {top,right,bottom,left} box of CSS lengths, one value for every device like every SgsBorderControl width. Unset keeps style.css's border:none. A 0 width with a style still writes the border-style."
 		},
 		"burgerBorderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid",
-			"enum": [ "solid", "dashed", "dotted", "double", "none" ],
 			"description": "Menu button border style, written only alongside burgerBorderWidth."
 		},
 		"burgerBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Menu button border colour: a palette slug or any colour. Unset follows the button's text colour (currentColor)."
+		},
+		"burgerBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"burgerBarThickness": {
 			"type": "object",
@@ -1307,7 +1325,10 @@
 			"description": "Default is OFF (empty object, no border painted) until the operator sets a width. On the horizontal bar this is the ITEM UNDERLINE — a bottom-edge text-indicator under one item's own label. (The drawer list's copy of this attribute family paints the same bottom edge as a ROW SEPARATOR between two adjacent rows.) See nav-menu-css.php's item-border comment for the full reasoning. Not to be confused with `separators`, the independent vertical line between top-level bar items (FR-41-37)."
 		},
 		"itemBorderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"itemBorderRadius": {
@@ -1327,12 +1348,18 @@
 			"description": "Where the item bottom border (the underline: itemBorderWidth bottom, with itemBorderColour / Hover / Current and the Sweep treatment) is drawn. 'item' (default): the link's own border-bottom, spanning the whole link including its padding and following itemBorderRadius. 'label': a flat band on the link's ::after at the link's bottom edge, as wide as the label (the link's inline padding is left out) with square ends, unaffected by itemBorderRadius; the link itself paints no border. Bar-only (the drawer menu has no such attribute). includes/nav-menu-item-border-featured-css.php."
 		},
 		"itemBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "border-light",
 			"description": "FR-41-36 locked default: underline/row-separator colour at rest (bar: item underline; drawer: row separator — see itemBorderWidth's note)."
 		},
 		"itemBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "accent",
 			"description": "FR-41-36 locked default: underline/row-separator colour on hover."
 		},
@@ -1432,7 +1459,10 @@
 			"default": {}
 		},
 		"submenuBorderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"submenuBorderRadius": {
@@ -1441,13 +1471,33 @@
 			"description": "The submenu panel's corner radius — the same FLAT corner object shape as itemBorderRadius (topLeft / topRight / bottomRight / bottomLeft, CSS length strings, printed as one custom property per corner by sgs_corner_object_property_list()). Its default stays EMPTY: the panel already renders its own radius from --sgs-nm-submenu-radius with a token fallback, so there is no behaviour here for a default to preserve."
 		},
 		"submenuBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"submenuBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"submenuBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Normal-state gradient sibling of submenuBorderColour; non-empty wins over the flat colour."
+		},
+		"submenuBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"submenuShadow": {
 			"type": "string",
@@ -1797,7 +1847,10 @@
 			"description": "Badge chip padding, a {desktop,tablet,mobile} tier object of {top,right,bottom,left}. Empty keeps the stylesheet's em-based default."
 		},
 		"itemBadgeBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Badge chip corner radius (CSS length). Empty keeps the stylesheet default."
 		},

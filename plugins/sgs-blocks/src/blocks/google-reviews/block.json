@@ -1048,28 +1048,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",
@@ -1150,20 +1162,32 @@
 			"description": "Hover sibling of arrowColourTextGradient."
 		},
 		"arrowColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"arrowColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"arrowColourBorderGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the slider arrow's border with a masked ring instead of a flat colour (D636 mechanism, already supported by sgs_button_element_style_css()). Non-empty wins over arrowColourBorder."
 		},
 		"arrowColourBorderHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Hover sibling of arrowColourBorderGradient."
 		},
@@ -1266,23 +1290,40 @@
 			"default": { "desktop": {} }
 		},
 		"cardBorderStyle": {
-			"type": "string",
-			"enum": [
-				"solid",
-				"dashed",
-				"dotted",
-				"none"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"cardBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"cardBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"cardBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the review card border with a masked ring instead of a flat colour. Non-empty wins over cardBorderColour."
+		},
+		"cardBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"cardBorderRadius": {
 			"type": "object",
@@ -1433,12 +1474,9 @@
 			"default": {}
 		},
 		"arrowBorderStyle": {
-			"type": "string",
-			"enum": [
-				"solid",
-				"dashed",
-				"dotted",
-				"none"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
@@ -1458,21 +1496,24 @@
 			"default": {}
 		},
 		"writeReviewBorderStyle": {
-			"type": "string",
-			"enum": [
-				"solid",
-				"dashed",
-				"dotted",
-				"none"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"writeReviewColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"writeReviewColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"writeReviewBorderRadius": {
@@ -1518,11 +1559,17 @@
 			"default": ""
 		},
 		"seeAllColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"seeAllColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"seeAllColourBackgroundGradient": {
@@ -1546,12 +1593,18 @@
 			"description": "CSS gradient string for the see-all button's text (hover) instead of a flat colour. Non-empty wins over the flat colour."
 		},
 		"seeAllColourBorderGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string for the see-all button's border instead of a flat colour. Non-empty wins over the flat colour."
 		},
 		"seeAllColourBorderHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string for the see-all button's border (hover) instead of a flat colour. Non-empty wins over the flat colour."
 		},
@@ -1560,12 +1613,9 @@
 			"default": {}
 		},
 		"seeAllBorderStyle": {
-			"type": "string",
-			"enum": [
-				"solid",
-				"dashed",
-				"dotted",
-				"none"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},

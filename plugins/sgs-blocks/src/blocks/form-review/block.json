@@ -225,18 +225,25 @@
             "default": ""
         },
         "cardBorderColour": {
-            "type": "string",
-            "default": ""
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
+        },
+        "cardBorderColourHover": {
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "cardBorderStyle": {
-            "type": "string",
-            "enum": [
-                "none",
-                "solid",
-                "dashed",
-                "dotted"
-            ],
-            "default": "solid"
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": "solid"
         },
         "cardBorderWidth": {
             "type": "object",
@@ -360,22 +367,25 @@
             "default": ""
         },
         "editButtonBorderColour": {
-            "type": "string",
-            "default": ""
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "editButtonBorderColourHover": {
-            "type": "string",
-            "default": ""
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "editButtonBorderStyle": {
-            "type": "string",
-            "enum": [
-                "none",
-                "solid",
-                "dashed",
-                "dotted"
-            ],
-            "default": "solid"
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": "solid"
         },
         "editButtonBorderWidth": {
             "type": "object",

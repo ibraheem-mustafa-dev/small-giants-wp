@@ -219,26 +219,42 @@
 			"description": "Hover-state sibling of backgroundColourGradient. Non-empty wins over backgroundColourHover on :hover/:focus-visible."
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour. Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderWidth": {
 			"type": "object",
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
