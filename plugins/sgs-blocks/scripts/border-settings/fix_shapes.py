@@ -30,12 +30,17 @@ import json
 import os
 import sys
 
+import re
+
 from names import (
+    EXT_BLOCK,
+    EXT_DIR,
     PLUGIN,
     TYPE_BOTH,
     attr_def,
     build_groups,
     classify_name,
+    load_extension_attrs,
     read,
 )
 
@@ -223,6 +228,141 @@ def plan_block(block, text):
     return edits, report
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# The editor-extension attributes: JS literals under src/blocks/extensions and the extension roster
+# ---------------------------------------------------------------------------------------------------------------
+ROSTER = os.path.join(EXT_DIR, 'extension-roster.json')
+JS_TYPE = re.compile(r"""\btype\s*:\s*(["'])(\w+)\1""")
+
+
+def js_literal(text, name):
+    """(start, end, body) of the one `name: { ... }` attribute literal in the JS text, or None."""
+    found = [m for m in re.finditer(r'(?<![\w.])' + re.escape(name) + r'\s*:\s*\{([^}]*)\}', text)]
+    if len(found) != 1:
+        return None
+    m = found[0]
+    return m.start(), m.end(), m.group(1)
+
+
+def plan_extension_groups():
+    """[(role, name, current types, after, hover_name_or_None)] for the extension attributes off the target shape."""
+    ext = load_extension_attrs()
+    groups, _ = build_groups(EXT_BLOCK, ext)
+    out = []
+    for g in groups:
+        roles = g['roles']
+        for role, d in roles.items():
+            wants = False
+            if role in TYPE_ROLES:
+                wants = d['types'] != TYPE_BOTH
+            elif role in BOX_ROLES:
+                wants = 'object' not in d['types']
+            if wants:
+                out.append(('retype', d['name'], g['prefix'], None))
+        if 'colour' in roles and 'colourHover' not in roles:
+            out.append(('add', roles['colour']['name'] + 'Hover', g['prefix'], roles['colour']['name']))
+        if 'gradient' in roles and 'hoverGradient' not in roles:
+            out.append(('add', hover_gradient_name(roles['gradient']['name']), g['prefix'], roles['gradient']['name']))
+    return out
+
+
+def edit_js(text, kind, name, after, problems, file):
+    """The JS text with one attribute retyped (kind 'retype') or its hover written after `after` (kind 'add')."""
+    if kind == 'retype':
+        lit = js_literal(text, name)
+        if lit is None:
+            return text
+        start, end, body = lit
+        new_body = JS_TYPE.sub(lambda m: "type: [ 'string', 'object' ]", body, count=1)
+        return text[:start] + text[start:end].replace(body, new_body, 1) + text[end:]
+    lit = js_literal(text, after)
+    if lit is None:
+        return text
+    if js_literal(text, name) is not None:
+        problems.append('%s: %s already exists' % (file, name))
+        return text
+    start, end, body = lit
+    line_start = text.rfind('\n', 0, start) + 1
+    indent = text[line_start:start]
+    if indent.strip():
+        problems.append('%s: %s is not first on its line, hover not written' % (file, after))
+        return text
+    default = re.search(r"\bdefault\s*:\s*('[^']*'|\"[^\"]*\")", body)
+    new_body = " type: [ 'string', 'object' ]" + (', default: ' + default.group(1) if default else '') + ' '
+    tail = text[end:end + 1]
+    new = '\n' + indent + name + ': {' + new_body + '}' + (',' if tail == ',' else '')
+    # insert after the literal's trailing comma, on its own line
+    after_end = end + (1 if tail == ',' else 0)
+    return text[:after_end] + new + text[after_end:]
+
+
+def edit_roster(text, kind, name, after, problems):
+    """The roster text with one attribute entry retyped, or its hover entry written under `after`."""
+    line_re = lambda n: re.compile(r'^(?P<ind>[ \t]*)"' + re.escape(n) + r'": \{(?P<body>.*)\}(?P<comma>,?)[ \t]*$', re.M)
+    if kind == 'retype':
+        return line_re(name).sub(lambda m: m.group('ind') + '"' + name + '": {' + re.sub(
+            r'"type": "(\w+)"', '"type": [ "string", "object" ]', m.group('body'), count=1) + '}' + m.group('comma'), text)
+    m = line_re(after).search(text)
+    if not m:
+        return text
+    if line_re(name).search(text):
+        problems.append('roster: %s already exists' % name)
+        return text
+    body = m.group('body')
+    if '"css_state"' in body:
+        problems.append('roster: %s carries a css_state, its hover is not written' % after)
+        return text
+    body = re.sub(r'"type": "(\w+)"', '"type": [ "string", "object" ]', body, count=1)
+    body = re.sub(r'("css_element": "[^"]*")', r'\1, "css_state": "hover"', body, count=1)
+    if '"css_state"' not in body:
+        body = body.rstrip() + ', "css_state": "hover" '
+    line = m.group('ind') + '"' + name + '": {' + body + '},'
+    return text[:m.end()] + '\n' + line + text[m.end():]
+
+
+def run_extensions(write):
+    """Edits the extension JS literals and the roster. Returns (retyped names, added names, problems)."""
+    plan = plan_extension_groups()
+    files = {}
+    for dirpath, _, names_ in os.walk(EXT_DIR):
+        for f in sorted(names_):
+            if f.endswith('.js'):
+                full = os.path.join(dirpath, f)
+                files[full] = read(full)
+    original = dict(files)
+    roster = read(ROSTER)
+    roster_original = roster
+    problems, retyped, added = [], [], []
+    for kind, name, prefix, after in plan:
+        hit = False
+        for full, text in files.items():
+            probe = after if kind == 'add' else name
+            if js_literal(text, probe) is None:
+                continue
+            if 'AUTO-GENERATED' in text[:400]:
+                problems.append('%s is generated: change its source, not this file (%s)' % (os.path.relpath(full, PLUGIN), name))
+                hit = True
+                break
+            files[full] = edit_js(text, kind, name, after, problems, os.path.relpath(full, PLUGIN))
+            hit = True
+            break
+        if not hit:
+            problems.append('no JS literal found for %s' % (after if kind == 'add' else name))
+            continue
+        roster = edit_roster(roster, kind, name, after, problems)
+        (retyped if kind == 'retype' else added).append(name)
+    if write:
+        for full, text in files.items():
+            if text != original[full]:
+                with io.open(full, 'w', encoding='utf-8', newline='') as fh:
+                    fh.write(text)
+        if roster != roster_original:
+            json.loads(roster)
+            with io.open(ROSTER, 'w', encoding='utf-8', newline='') as fh:
+                fh.write(roster)
+    return retyped, added, problems
+
+
 def run(write, json_path):
     blocks_dir = os.path.join(PLUGIN, 'src', 'blocks')
     summary = {'changed': 0, 'added': 0, 'files': 0, 'skipped': []}
@@ -249,6 +389,13 @@ def run(write, json_path):
                 fh.write(new)
     print('%s: %d block.json files, %d attributes retyped, %d added' % (
         'WROTE' if write else 'DRY RUN', summary['files'], summary['changed'], summary['added']))
+    retyped, ext_added, ext_problems = run_extensions(write)
+    print('%s extensions: %d attributes retyped, %d added (JS literals and the roster)' % (
+        'WROTE' if write else 'DRY RUN', len(retyped), len(ext_added)))
+    for p in ext_problems:
+        print('  extension problem: ' + p)
+    if ext_added:
+        added[EXT_BLOCK] = ext_added
     for s in summary['skipped']:
         print('  skipped ' + s)
     if json_path:

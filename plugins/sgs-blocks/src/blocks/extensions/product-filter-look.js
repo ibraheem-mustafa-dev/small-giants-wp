@@ -94,8 +94,8 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						...settings.attributes,
 						sgsChipFontWeight: { type: 'string', default: '' },
 						sgsChipFontSize: { type: 'string', default: '' },
-						sgsChipBorderWidth: { type: 'string', default: '' },
-						sgsChipRadius: { type: 'string', default: '' },
+						sgsChipBorderWidth: { type: [ 'string', 'object' ], default: '' },
+						sgsChipRadius: { type: [ 'string', 'object' ], default: '' },
 						sgsChipPadding: { type: 'object', default: {} },
 						sgsChipMinHeight: { type: 'string', default: '' },
 						sgsChipPaintButtons: {
@@ -105,7 +105,7 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						sgsChipCountPill: { type: 'boolean', default: false },
 						sgsChipCountBackground: { type: 'string', default: '' },
 						sgsChipCountColour: { type: 'string', default: '' },
-						sgsChipCountRadius: { type: 'string', default: '' },
+						sgsChipCountRadius: { type: [ 'string', 'object' ], default: '' },
 						sgsChipCountSize: { type: 'string', default: '' },
 						sgsChipCountFontSize: { type: 'string', default: '' },
 						sgsChipAllLabel: { type: 'string', default: '' },
@@ -128,9 +128,9 @@ if ( ! window.__sgsFilterLookRegistered ) {
 					attributes: {
 						...settings.attributes,
 						sgsSortBackground: { type: 'string', default: '' },
-						sgsSortBorderColour: { type: 'string', default: '' },
-						sgsSortBorderWidth: { type: 'string', default: '' },
-						sgsSortBorderRadius: { type: 'string', default: '' },
+						sgsSortBorderColour: { type: [ 'string', 'object' ], default: '' },
+						sgsSortBorderWidth: { type: [ 'string', 'object' ], default: '' },
+						sgsSortBorderRadius: { type: [ 'string', 'object' ], default: '' },
 						sgsSortFontWeight: { type: 'string', default: '' },
 						sgsSortFontFamily: { type: 'string', default: '' },
 						sgsSortHeight: { type: 'string', default: '' },
@@ -139,7 +139,7 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						sgsSortShadowColour: { type: 'string', default: '' },
 						sgsSortHoverBackground: { type: 'string', default: '' },
 						sgsSortHoverBorderColour: {
-							type: 'string',
+							type: [ 'string', 'object' ],
 							default: '',
 						},
 						sgsSortFocusBorderColour: {
