@@ -9,9 +9,9 @@
 //     scripts/wp-build-page.js --template (lib/site-build-plan.mjs applies this to the archive-product tree before it hashes it).
 //   - A value the block already holds is never overwritten: a blank one is set, a matching one kept, a differing one noted. A value
 //     that is the block's default (a select's blank option, an `invert` boolean turned on) writes nothing.
-//   - The filter column's width, the gap beside it and the sticky gap have no row in settings.json: Task 2 gave them to `sgs/container`'s
-//     own attributes, read by the container bridge (includes/woocommerce/shop-settings/css.php::sgs_shop_set_container_css). CONTAINER_BRIDGE
-//     is that bridge's inverse: on the container carrying `sgs-shop-layout`, `gap` is the gap and the first track of `gridTemplateColumns` the
+//   - The filter column's width, the gap beside it and the sticky gap have no row in settings.json's `settings`: Task 2 gave them to
+//     `sgs/container`'s own attributes, read by the container bridge (includes/woocommerce/shop-settings/css.php::sgs_shop_set_container_css),
+//     and the table's `copy.container` says where each goes. CONTAINER_BRIDGE is read from it and is that bridge's inverse: on the container carrying `sgs-shop-layout`, `gap` is the gap and the first track of `gridTemplateColumns` the
 //     column's width; on the one carrying `sgs-shop-filters`, `pinGap` is the sticky gap.
 //   - An option with no owner row at all is not placed here: `slotOf` says null.
 //   - placeFilterSwitch and placeFilterToggle add the two blocks the theme used to draw itself (the one-switch filter, the Filter button).
@@ -22,14 +22,21 @@ import { fileURLToPath } from 'node:url';
 import { walk } from './tree.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-export const SHOP_SETTINGS = JSON.parse( fs.readFileSync( path.join( HERE, '..', '..', '..', 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'shop-settings', 'settings.json' ), 'utf8' ) ).settings;
-// The container bridge (css.php::sgs_shop_set_container_css), as rows of the same shape settings.json has. `heldPart`: which part of a held
-// value is compared ('first': the first track of a template, 'column': the column side of a gap).
-export const CONTAINER_BRIDGE = [
-	{ attr: 'gridTemplateColumns', blocks: [ 'sgs/container' ], match: 'sgs-shop-layout', type: 'object', control: 'first-track', heldPart: 'first', ids: { sgs_shop_filters_width: 'desktop' } },
-	{ attr: 'gap', blocks: [ 'sgs/container' ], match: 'sgs-shop-layout', type: 'object', control: 'length-tier', heldPart: 'column', ids: { sgs_shop_layout_gap: 'desktop' } },
-	{ attr: 'pinGap', blocks: [ 'sgs/container' ], match: 'sgs-shop-filters', type: 'object', control: 'length-tier', ids: { sgs_shop_filter_sticky_gap: 'desktop' } },
-];
+const TABLE = JSON.parse( fs.readFileSync( path.join( HERE, '..', '..', '..', 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'shop-settings', 'settings.json' ), 'utf8' ) );
+export const SHOP_SETTINGS = TABLE.settings;
+// The container bridge (css.php::sgs_shop_set_container_css) as rows of the same shape as settings.json's: read from the table's
+// `copy.container` section (each Customizer id: the class of the sgs/container that carries it, its attribute and the value's shape), which
+// the shop settings copy reads too. `shape` 'first-track' writes "<length> 1fr", 'length' a length. `heldPart`: which part of a held value
+// is compared ('first': the first track of a template, 'column': the column side of a "row column" gap), a fact of the container attribute.
+const CONTROL_OF_SHAPE = { 'first-track': 'first-track', length: 'length-tier' };
+const HELD_PART = { gridTemplateColumns: 'first', gap: 'column' };
+export const CONTAINER_BRIDGE = Object.entries( TABLE.copy?.container || {} ).map( ( [ id, c ] ) => {
+	if ( ! CONTROL_OF_SHAPE[ c.shape ] ) {
+		throw new Error( `settings.json copy.container.${ id }: unknown shape "${ c.shape }"` );
+	}
+	return { attr: c.attr, blocks: [ 'sgs/container' ], match: c.class, type: 'object', control: CONTROL_OF_SHAPE[ c.shape ],
+		...( HELD_PART[ c.attr ] ? { heldPart: HELD_PART[ c.attr ] } : {} ), ids: { [ id ]: 'desktop' } };
+} );
 export const SHOP_ROWS = [ ...SHOP_SETTINGS, ...CONTAINER_BRIDGE ];
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
 // The drawer breakpoint is one of two tiers (the attribute's select options), so a drawn width snaps to the nearer: the midpoint of

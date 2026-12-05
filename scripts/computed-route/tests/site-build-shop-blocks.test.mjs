@@ -85,6 +85,7 @@ test( 'MUST FAIL: the tables are the only map: an option of the data file is pla
 	assert.deepEqual( slotOf( 'sgs_shop_row_gap_tablet' ), { row: SHOP_SETTINGS.find( ( r ) => 'sgsShopGridGap' === r.attr ), part: 'tablet:row' } );
 	assert.deepEqual( CONTAINER_BRIDGE.map( ( r ) => Object.keys( r.ids )[ 0 ] ), [ 'sgs_shop_filters_width', 'sgs_shop_layout_gap', 'sgs_shop_filter_sticky_gap' ] );
 	assert.ok( CONTAINER_BRIDGE.every( ( r ) => SHOP_ROWS.includes( r ) ), 'the bridge is in the default table' );
+	assert.deepEqual( CONTAINER_BRIDGE.map( ( r ) => [ r.match, r.attr ] ), [ [ 'sgs-shop-layout', 'gridTemplateColumns' ], [ 'sgs-shop-layout', 'gap' ], [ 'sgs-shop-filters', 'pinGap' ] ], 'read from settings.json copy.container, as the shop settings copy reads it' );
 	// Every option placed above is one the table owns, so an option moved to another block follows the table.
 	const moved = SHOP_SETTINGS.map( ( r ) => ( 'sgsShopCountLabel' === r.attr ? { ...r, blocks: [ 'woocommerce/product-collection' ] } : r ) );
 	const got = placeShopSettings( TREE(), decided( { sgs_shop_count_label: '%d frames' } ), moved );

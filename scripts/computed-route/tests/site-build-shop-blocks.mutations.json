@@ -175,14 +175,14 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "match: 'sgs-shop-layout', type: 'object', control: 'length-tier', heldPart: 'column',",
-		"replace": "match: 'sgs-shop-layout', type: 'object', control: 'length-tier',",
+		"find": "const HELD_PART = { gridTemplateColumns: 'first', gap: 'column' };",
+		"replace": "const HELD_PART = { gridTemplateColumns: 'first' };",
 		"why": "a held gap pair is compared whole, not by its column side"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "match: 'sgs-shop-filters', type: 'object', control: 'length-tier', ids: { sgs_shop_filter_sticky_gap",
-		"replace": "match: 'sgs-shop-layout', type: 'object', control: 'length-tier', ids: { sgs_shop_filter_sticky_gap",
+		"find": "match: c.class, type: 'object'",
+		"replace": "match: 'sgs-shop-layout', type: 'object'",
 		"why": "the sticky gap lands on the layout container, not the filter aside"
 	},
 	{
