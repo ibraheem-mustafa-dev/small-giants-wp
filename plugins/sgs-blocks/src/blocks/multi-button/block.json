@@ -349,6 +349,11 @@
       "type": "string",
       "default": ""
     },
+    "childBtnTextColourHover": {
+      "type": "string",
+      "default": "",
+      "description": "The default text colour of the child buttons on hover and keyboard focus. A button's own colours still win. Empty keeps the resting default (childBtnTextColour)."
+    },
     "childBtnBorderColour": {
     	"type": [
     		"string",
