@@ -2366,6 +2366,18 @@ body.woocommerce-cart .with-empty-cart-icon,
 	color: var(--wp--preset--color--text, #1e1e1e);
 }
 
+/* The one-switch filter block sits first or last among the filter block's children, which are one flex column with a gap
+ * between them (WooCommerce's block gap). The switch row carries its own spacing (the margin above), so it takes back the
+ * gap on the side that meets a group: a site whose switch the theme once printed outside that column renders it unchanged.
+ * The plain panel has no gap (8i), so nothing is taken back there. */
+body:not(.sgs-shop-filters-plain) .sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-filter-switch:first-child {
+	margin-bottom: calc(-1 * var(--wc-product-filter-block-spacing, var(--wp--style--block-gap, 1.2rem)));
+}
+
+body:not(.sgs-shop-filters-plain) .sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-filter-switch:last-child:not(:first-child) {
+	margin-top: calc(-1 * var(--wc-product-filter-block-spacing, var(--wp--style--block-gap, 1.2rem)));
+}
+
 /* ── 8i. The "plain" filter panel (the product filters block's Filter panel
  * style setting: plain, body.sgs-shop-filters-plain): each group a 52px heading row
  * ruled below, its options 18px clear of the rule, and the one-switch toggle a
