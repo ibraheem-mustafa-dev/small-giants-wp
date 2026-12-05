@@ -419,7 +419,7 @@ final class BorderAssemblerShapeTest extends TestCase {
 	}
 
 	/**
-	 * The ring follows a width stored per tier.
+	 * The ring follows a width stored per tier; a side a device leaves out takes the wider device's (tablet keeps the desktop top).
 	 */
 	public function test_ring_follows_a_tiered_width(): void {
 		$out = $this->decls(
@@ -445,7 +445,7 @@ final class BorderAssemblerShapeTest extends TestCase {
 		);
 		$this->assertSame(
 			array(
-				$desktop . SGS_Breakpoints::media( 'tablet' ) . '{' . self::SEL . '::before{margin:0 0 -3px 0;padding:0 0 3px 0;}}'
+				$desktop . SGS_Breakpoints::media( 'tablet' ) . '{' . self::SEL . '::before{margin:-5px 0 -3px 0;padding:5px 0 3px 0;}}'
 				. SGS_Breakpoints::media( 'mobile' ) . '{' . self::SEL . '::before{margin:-2px;padding:2px;}}',
 			),
 			$out['rules']
@@ -815,5 +815,109 @@ final class BorderAssemblerShapeTest extends TestCase {
 		);
 		$this->assertStringContainsString( ':not(.sgs-b-t)', $out['rules'][0] );
 		$this->assertStringNotContainsString( ':not(', implode( '', $out['hover'] ) );
+	}
+	/**
+	 * A side a tablet box leaves out takes the desktop width, as the editor shows it (the editor twin is borderWidthBoxForTier).
+	 */
+	public function test_partial_tablet_width_inherits_the_missing_sides_from_desktop(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth'  => array(
+					'desktop' => self::box( '1px' ),
+					'tablet'  => array( 'top' => '3px' ),
+				),
+				'borderStyle'  => 'solid',
+				'borderColour' => '#cc0000',
+			)
+		);
+		$this->assertContains( 'border-width:1px 1px 1px 1px', $out['base'] );
+		$this->assertContains( 'border-width:3px 1px 1px 1px', $out['tablet'] );
+		$this->assertSame( array(), $out['mobile'], 'A mobile box that sets nothing inherits the tablet width without printing.' );
+	}
+
+	/**
+	 * A mobile box reads over tablet, then desktop, side by side.
+	 */
+	public function test_partial_mobile_width_inherits_tablet_then_desktop(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth'  => array(
+					'desktop' => self::box( '1px' ),
+					'tablet'  => array(
+						'top'    => '3px',
+						'bottom' => '4px',
+					),
+					'mobile'  => array( 'bottom' => '6px' ),
+				),
+				'borderStyle'  => 'solid',
+				'borderColour' => '#cc0000',
+			)
+		);
+		$this->assertContains( 'border-width:3px 1px 4px 1px', $out['tablet'] );
+		$this->assertContains( 'border-width:3px 1px 6px 1px', $out['mobile'] );
+	}
+
+	/**
+	 * A tablet box with no side at all prints nothing, and a side no device sets stays 0.
+	 */
+	public function test_empty_tablet_width_prints_nothing_and_an_unset_side_stays_zero(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth' => array(
+					'desktop' => array( 'top' => '2px' ),
+					'tablet'  => array(),
+					'mobile'  => array( 'bottom' => '5px' ),
+				),
+			)
+		);
+		$this->assertContains( 'border-width:2px 0 0 0', $out['base'] );
+		$this->assertSame( array(), $out['tablet'] );
+		$this->assertContains( 'border-width:2px 0 5px 0', $out['mobile'] );
+	}
+
+	/**
+	 * The gradient ring's width on a device reads the same merged box.
+	 */
+	public function test_partial_tablet_width_reaches_the_gradient_ring(): void {
+		$out = $this->decls(
+			array(
+				'borderWidth'          => array(
+					'desktop' => self::box( '2px' ),
+					'tablet'  => array( 'top' => '5px' ),
+				),
+				'borderColourGradient' => self::G1,
+			)
+		);
+		$ring = implode( '', $out['rules'] );
+		$this->assertStringContainsString( SGS_Breakpoints::media( 'tablet' ), $ring );
+		$this->assertStringNotContainsString( '0 2px 2px 2px', $ring );
+		$this->assertStringContainsString( '5px', $ring );
+		$this->assertMatchesRegularExpression( '/5px[^}]*2px/', substr( $ring, (int) strpos( $ring, SGS_Breakpoints::media( 'tablet' ) ) ) );
+	}
+	/**
+	 * An empty or blank colour string prints no declaration (it printed `border-color:` with nothing after it).
+	 */
+	public function test_blank_colour_string_prints_nothing(): void {
+		$this->assertSame( array(), sgs_border_colour_decls( '' ) );
+		$this->assertSame( array(), sgs_border_colour_decls( '   ' ) );
+		$this->assertSame( array( 'border-color:#111' ), sgs_border_colour_decls( '#111' ) );
+	}
+
+	/**
+	 * A flat colour that cancels the ring on tablet keeps the desktop hover colour for that device.
+	 */
+	public function test_flat_tablet_colour_over_a_ring_keeps_the_inherited_hover_colour(): void {
+		$out  = $this->decls(
+			array(
+				'borderWidth'          => self::box( '1px' ),
+				'borderColourGradient' => self::G1,
+				'borderColourHover'    => '#00ff00',
+				'borderColour'         => array( 'tablet' => '#111111' ),
+			)
+		);
+		$rule = implode( '', $out['rules'] );
+		$this->assertStringContainsString( self::SEL . '{border-color:#111111;}', $rule );
+		$this->assertStringContainsString( ':hover{border-color:#00ff00}', $rule );
+		$this->assertStringContainsString( self::SEL . ':not(.sgs-b-t):focus-visible{border-color:#00ff00}', $rule );
 	}
 }

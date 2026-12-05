@@ -293,3 +293,19 @@ def test_must_fail_border_width_object_is_tried_flat_and_per_device():
         values = [m['attrs']['arrowBorderWidth'] for m in got]
         assert any(set(v) == set(I.SIDES) for v in values), shape
         assert any(set(v) == set(I.TIERS) and all(set(x) == set(I.SIDES) for x in v.values()) for v in values), shape
+
+
+def test_must_fail_border_style_without_an_enum_also_tries_none():
+    # Breaks if a border style that lost its enum (type ["string","object"]) were tried with one keyword only: the assembler
+    # prints `border-style:none;border-width:0` for `none`, so a record that never tries it loses that branch ("switched on by a
+    # style" rows for about 65 blocks went missing when the enum went).
+    row = {'attr': 'borderStyle', 'vprop': 'border-style', 'props': ['border-style'], 'shape': 'tier_object', 'box_family': True}
+    d = {'type': ['string', 'object'], 'default': 'solid'}
+    schema = {'borderStyle': d}
+    got = I.values_for(row, d, schema, {})
+    tried = [m['attrs']['borderStyle'] for m in got]
+    assert 'none' in tried and len(tried) >= 2
+    # A style already `none` (held or the default) is not tried twice.
+    held = I.values_for(row, dict(d, default='none'), schema, {})
+    assert [m['attrs']['borderStyle'] for m in held].count('none') == 0
+

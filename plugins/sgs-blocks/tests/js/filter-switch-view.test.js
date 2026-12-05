@@ -1,8 +1,8 @@
 /**
  * @jest-environment jsdom
  *
- * sgs/filter-switch's view: a change of the switch sets or removes its query parameter and navigates, keeping every other
- * parameter; a switch with no parameter or term to act on (not one of this block's) does nothing.
+ * sgs/filter-switch's view: a change of the switch adds or removes its own term in its query parameter (a comma list) and
+ * navigates, keeping every other parameter and term, at page 1; a switch with no parameter or term to act on (not one of this block's) does nothing.
  */
 const SWITCH = ( param, term ) => `<div data-sgs-filter-switch data-sgs-filter-switch-param="${ param }" data-sgs-filter-switch-term="${ term }">
 	<div class="sgs-shop-filters__bool-filter"><label class="sgs-shop-filters__bool-filter-label">
@@ -72,5 +72,40 @@ describe( 'sgs/filter-switch view', () => {
 		document.getElementById( 'b' ).appendChild( document.querySelector( '[data-sgs-filter-switch]' ) );
 		toggle( true );
 		expect( assign ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	test( 'switching on adds the term to the terms already chosen', () => {
+		load( SWITCH( 'filter_lens-type', 'polarised' ), 'https://shop.test/shop/?filter_lens-type=photochromic' );
+		toggle( true );
+		const url = new URL( assign.mock.calls[ 0 ][ 0 ] );
+		expect( url.searchParams.get( 'filter_lens-type' ) ).toBe( 'photochromic,polarised' );
+	} );
+
+	test( 'switching on twice does not repeat the term', () => {
+		load( SWITCH( 'filter_lens-type', 'polarised' ), 'https://shop.test/shop/?filter_lens-type=polarised,photochromic' );
+		toggle( true );
+		const url = new URL( assign.mock.calls[ 0 ][ 0 ] );
+		expect( url.searchParams.get( 'filter_lens-type' ) ).toBe( 'photochromic,polarised' );
+	} );
+
+	test( 'switching off removes only this term and keeps the others', () => {
+		load( SWITCH( 'filter_lens-type', 'polarised' ), 'https://shop.test/shop/?filter_lens-type=polarised,photochromic' );
+		toggle( false );
+		const url = new URL( assign.mock.calls[ 0 ][ 0 ] );
+		expect( url.searchParams.get( 'filter_lens-type' ) ).toBe( 'photochromic' );
+	} );
+
+	test( 'switching on or off drops the page number, as a query parameter and as a path segment', () => {
+		load( SWITCH( 'tags', 'sale' ), 'https://shop.test/shop/?paged=3&orderby=price' );
+		toggle( true );
+		let url = new URL( assign.mock.calls[ 0 ][ 0 ] );
+		expect( url.searchParams.has( 'paged' ) ).toBe( false );
+		expect( url.searchParams.get( 'orderby' ) ).toBe( 'price' );
+
+		load( SWITCH( 'tags', 'sale' ), 'https://shop.test/shop/page/3/?tags=sale,new' );
+		toggle( false );
+		url = new URL( assign.mock.calls[ 0 ][ 0 ] );
+		expect( url.pathname ).toBe( '/shop/' );
+		expect( url.searchParams.get( 'tags' ) ).toBe( 'new' );
 	} );
 } );

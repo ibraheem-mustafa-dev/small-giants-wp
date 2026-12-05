@@ -10,8 +10,11 @@ WHAT IT FLAGS
   no-tablet-list  a PHP file calling sgs_border_element_decls() that never reads a 'tablet' key
   no-mobile-list  the same for a 'mobile' key
 
-WHAT COUNTS AS PRINTING. The file reads the key itself, or it hands the result to a PRINTER: a function defined anywhere in
-the plugin whose body reads both keys (sgs_buybox_border_tail, sgs_cart_border_rules and the like). A PRODUCER is a function
+WHAT COUNTS AS PRINTING. The file reads the key itself, or it hands the assembler's result to a PRINTER: a function defined
+anywhere in the plugin whose body reads both keys (sgs_buybox_border_tail, sgs_cart_border_rules and the like). The result is
+followed into the printer: a variable assigned from the assembler (or a producer) must be passed WHOLE as an argument of the
+printer's call (or the call itself nested inside it); a printer called with anything else (sgs_resolve_tier( $attributes ), or only
+`$b['base']`) clears nothing. A PRODUCER is a function
 that returns sgs_border_element_decls()'s result unchanged (file_zone_native_border_decls): the wrapper's own call is not
 checked, and a file calling the wrapper is held to the same rule as a file calling the assembler.
 
@@ -80,6 +83,58 @@ def _calls(name: str, code: str) -> bool:
     return re.search(r"(?<![\w>:$])" + re.escape(name) + r"\s*\(", code) is not None
 
 
+def _call_args(code: str, name: str) -> list[str]:
+    """The argument text of every call to `name` in the code (up to the matching close parenthesis)."""
+    out = []
+    for m in re.finditer(r"(?<![\w>:$])" + re.escape(name) + r"\s*\(", code):
+        depth, i = 1, m.end()
+        while i < len(code) and depth:
+            depth += {"(": 1, ")": -1}.get(code[i], 0)
+            i += 1
+        out.append(code[m.end():i - 1])
+    return out
+
+
+def _result_vars(code: str, makers: frozenset) -> set[str]:
+    """Variables that hold the assembler's result: assigned from a call to it or a producer (`$b = sgs_border_element_decls(...)`),
+    assigned an `array( ... )` that contains such a call, or the variables a `foreach` pulls out of one of those."""
+    names = "|".join(re.escape(n) for n in sorted(makers | {"sgs_border_element_decls"}))
+    maker_call = re.compile(r"(?<![\w>:$])(?:" + names + r")\s*\(")
+    held = {
+        m.group(1)
+        for m in re.finditer(r"(\$\w+)(?:\s*\[[^\]]*\])*\s*=\s*@?\s*" + maker_call.pattern, code)
+    }
+    for m in re.finditer(r"(\$\w+)\s*=\s*array\s*\(", code):
+        depth, i = 1, m.end()
+        while i < len(code) and depth:
+            depth += {"(": 1, ")": -1}.get(code[i], 0)
+            i += 1
+        if maker_call.search(code[m.end():i - 1]):
+            held.add(m.group(1))
+    for m in re.finditer(r"\bforeach\s*\(", code):
+        depth, i = 1, m.end()
+        while i < len(code) and depth:
+            depth += {"(": 1, ")": -1}.get(code[i], 0)
+            i += 1
+        source, _, targets = code[m.end():i - 1].partition(" as ")
+        if re.sub(r"\s+", "", source) in {re.sub(r"\s+", "", v) for v in held}:
+            held.update(re.findall(r"\$\w+", targets))
+    return held
+
+
+def _hands_result_to_printer(code: str, producers: frozenset, printers: frozenset) -> bool:
+    """True when some printer's call receives the assembler's result whole: its variable, or the producing call itself."""
+    makers = producers | {"sgs_border_element_decls"}
+    result_vars = _result_vars(code, producers)
+    for printer in printers:
+        for args in _call_args(code, printer):
+            if any(_calls(maker, args) for maker in makers):
+                return True
+            if any(re.search(re.escape(v) + r"(?!\s*\[)", args) for v in result_vars):
+                return True
+    return False
+
+
 def analyse(text: str, producers: frozenset = frozenset(), printers: frozenset = frozenset()) -> list[str]:
     """Rule ids a PHP source breaks; empty when it makes no call or prints both lists."""
     code = _code(text)
@@ -91,7 +146,7 @@ def analyse(text: str, producers: frozenset = frozenset(), printers: frozenset =
             code = code.replace(body, "")
     if not (CALL.search(code) or any(_calls(name, code) for name in producers)):
         return []
-    if any(_calls(name, code) for name in printers):
+    if _hands_result_to_printer(code, producers, printers):
         return []
     out = []
     if not TABLET.search(code):
@@ -146,15 +201,38 @@ def cmd_self_test() -> int:
     wrapper_src = "<?php\nfunction wrap( $a ) {\n\treturn sgs_border_element_decls( $a, 'x', '.y' );\n}\n"
     via_printer = "<?php\n$b = sgs_border_element_decls( $attributes, '', $sel );\n$css .= tail( $b );\n"
     via_wrapper = "<?php\n$b = wrap( $attributes );\n$css .= implode( ';', $b['base'] );\n"
-    producers, printers = roles([_code(printer_src), _code(wrapper_src)])
+    # The planted faults: the printer is called, but not with the assembler's result.
+    resolve_src = "<?php\nfunction sgs_resolve_tier( $v ) { return array( 'tablet' => $v['tablet'], 'mobile' => $v['mobile'] ); }\n"
+    unrelated_printer = (
+        "<?php\n$b = sgs_border_element_decls( $attributes, '', $sel );\n$css .= implode( ';', $b['base'] );\n"
+        "$other = sgs_resolve_tier( $attributes );\n"
+    )
+    base_only_to_printer = "<?php\n$b = sgs_border_element_decls( $attributes, '', $sel );\n$css .= sgs_resolve_tier( $b['base'] );\n"
+    nested_call = "<?php\n$css .= tail( sgs_border_element_decls( $attributes, '', $sel ) );\n"
+    via_producer_var = "<?php\n$b = wrap( $attributes );\n$css .= tail( $b );\n"
+    via_list = (
+        "<?php\n$parts = array( array( sgs_border_element_decls( $attributes, '', $sel ), $sel ) );\n"
+        "foreach ( $parts as list( $border, $selector ) ) { $css .= tail( $border ); }\n"
+    )
+    list_unrelated = (
+        "<?php\n$parts = array( array( sgs_border_element_decls( $attributes, '', $sel ), $sel ) );\n"
+        "foreach ( $parts as list( $border, $selector ) ) { $css .= $border['base']; }\n$css .= tail( $attributes );\n"
+    )
+    producers, printers = roles([_code(printer_src), _code(wrapper_src), _code(resolve_src)])
     cases = (
         ("red fixture flagged", analyse(red) == ["no-tablet-list", "no-mobile-list"]),
         ("green fixture clean", analyse(green) == []),
         ("comment-only mention ignored", analyse(comment_only) == []),
-        ("a printer is found by its body", printers == frozenset({"tail"})),
+        ("a printer is found by its body", printers == frozenset({"tail", "sgs_resolve_tier"})),
         ("a producer is found by its return", producers == frozenset({"wrap"})),
         ("handing the result to a printer is clean", analyse(via_printer, producers, printers) == []),
         ("the same call with no printer is flagged", analyse(via_printer) == ["no-tablet-list", "no-mobile-list"]),
+        ("a printer called with something else does not clear the file (planted fault)", analyse(unrelated_printer, producers, printers) == ["no-tablet-list", "no-mobile-list"]),
+        ("a printer given only the base list does not clear the file (planted fault)", analyse(base_only_to_printer, producers, printers) == ["no-tablet-list", "no-mobile-list"]),
+        ("the assembler call nested in a printer's call is clean", analyse(nested_call, producers, printers) == []),
+        ("a producer's result handed to a printer is clean", analyse(via_producer_var, producers, printers) == []),
+        ("results gathered in a list and printed through the loop variable are clean", analyse(via_list, producers, printers) == []),
+        ("a list of results whose printer gets something else is flagged (planted fault)", analyse(list_unrelated, producers, printers) == ["no-tablet-list", "no-mobile-list"]),
         ("a producer's own body is not a caller", analyse(wrapper_src, producers, printers) == []),
         ("a caller of a producer that prints nothing is flagged", analyse(via_wrapper, producers, printers) == ["no-tablet-list", "no-mobile-list"]),
     )

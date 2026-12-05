@@ -37,15 +37,14 @@ def assembler_calls(text):
         if len(args) < 2:
             continue
         m = re.fullmatch(r"'(\w*)'", args[1].strip())
-        if not m:
-            out.append({'prefix': None})
-            continue
         options = args[3] if len(args) > 3 else ''
         rm = BE.RADIUS_ENTRY.search(options)
         colour = {}
         for key, name in re.findall(r"'(base|hover|gradient|hover_gradient)'\s*=>\s*'(\w+)'", options):
             colour[key] = name
-        out.append({'prefix': m.group(1), 'radius': rm.group(1).strip("'") if rm else 'true', 'colour': colour})
+        # A call with a variable prefix (a shared kit's painter) has no literal prefix to match; its colour map and radius
+        # option are still read, so a kit group is covered only for the slots the painter maps.
+        out.append({'prefix': m.group(1) if m else None, 'radius': rm.group(1).strip("'") if rm else 'true', 'colour': colour})
     return out
 
 
@@ -127,7 +126,14 @@ KIT_PAINTERS = {
 # each of its attributes (a block that declares one itself keeps it unmarked).
 # sgs_button_kit_css() paints a button's whole look and its border through sgs_button_element_style_css().
 KIT_FUNCTIONS = {'button-kit': ('sgs_button_element_style_css', 'sgs_button_kit_css')}
-KIT_CALLS = {package: re.compile(r"(?:%s)\(\s*[^,]+,\s*'(\w*)'" % '|'.join(fns)) for package, fns in KIT_FUNCTIONS.items()}
+KIT_CALLS = {package: re.compile(r"(?:%s)\(\s*(?:[^,()]|\([^()]*\))+,\s*'(\w*)'" % '|'.join(fns)) for package, fns in KIT_FUNCTIONS.items()}
+# A role a kit's painter paints itself with the assembler's own value helpers, because its element is a pseudo-element the
+# assembler's hover rules cannot address (the carousel dot's hover colour is read per device by sgs_border_value_tiers() and
+# printed by sgs_border_colour_decls() on the hover selector). The role counts as painted only while the painter's code still
+# holds every marker named here.
+KIT_OWN_PAINTED = {'carousel-dots': {'colourHover': ('sgs_border_value_tiers', 'sgs_border_colour_decls', "'BorderColourHover'")}}
+# The assembler colour-map slot that paints each role: a kit paints a role only when its painter's call maps that slot.
+SLOT_ROLES = {'base': 'colour', 'hover': 'colourHover', 'gradient': 'gradient', 'hover_gradient': 'hoverGradient'}
 
 
 def render_path(group, index, php_files=None):
@@ -171,8 +177,16 @@ def render_path(group, index, php_files=None):
                 kit_packages.add(package)
     for package in kit_packages:
         painter = KIT_PAINTERS[package]
-        if index.calls(os.path.join(PLUGIN, painter)):
-            for role in names:
+        # The kit paints a role only when its painter's assembler call maps it: width and style are read whole by any call, the
+        # radius unless the call turns it off, each colour role only through its own slot of the colour map.
+        painter_calls = index.calls(os.path.join(PLUGIN, painter))
+        mapped = {SLOT_ROLES[slot] for call in painter_calls for slot in call['colour']}
+        for role in names:
+            if not painter_calls:
+                break
+            own = KIT_OWN_PAINTED.get(package, {}).get(role)
+            own_painted = own is not None and all(marker in index.clean(os.path.join(PLUGIN, painter)) for marker in own)
+            if role in ('width', 'style') or (role == 'radius' and any(c['radius'] != 'false' for c in painter_calls)) or role in mapped or own_painted:
                 covered.setdefault(role, painter)
     painted = [r for r in ('width', 'style', 'colour', 'gradient', 'radius') if r in names]
     outside = [r for r in painted if r not in covered]
