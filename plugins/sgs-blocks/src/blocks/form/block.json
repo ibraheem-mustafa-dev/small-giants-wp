@@ -32,6 +32,14 @@
 		"sgs": {
 			"enabledExtensions": [ "childSizing" ],
 			"colourExemptions": {
+				"field-label": {
+					"rule": "states",
+					"reason": "A field label is not a control and has no hover look; its focus look is the floating label, which the Floated label colour row (labelFloatedColour) already sets."
+				},
+				"field-placeholder": {
+					"rule": "states",
+					"reason": "The placeholder is the hint inside an empty field; it has no hover look, and on focus the stylesheet fades it out (a motion, not a colour a client chooses)."
+				},
 				"field-background": {
 					"rule": "states",
 					"reason": "A form field has no hover ground; its focused ground is the separate Focused field background colour row (fieldFocusBackground), because the field element's focus state also carries border, ring and width that a colour tab could not hold."

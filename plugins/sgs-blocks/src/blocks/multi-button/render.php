@@ -318,6 +318,11 @@ if ( '' !== $mb_child_bg_hover_gradient ) {
 if ( isset( $attributes['childBtnTextColour'] ) && '' !== $attributes['childBtnTextColour'] ) {
 	$mb_child_defaults[] = '--sgs-mb-btn-color-default:' . sgs_colour_value( (string) $attributes['childBtnTextColour'] );
 }
+// The child buttons' default text colour on hover and keyboard focus: the rung button/style.css reads between a button's own
+// colours and its group's resting text colour. Unset, the hover keeps the resting default.
+if ( isset( $attributes['childBtnTextColourHover'] ) && '' !== $attributes['childBtnTextColourHover'] ) {
+	$mb_child_defaults[] = '--sgs-mb-btn-color-hover-default:' . sgs_colour_value( (string) $attributes['childBtnTextColourHover'] );
+}
 // The child buttons' default border: colour, hover colour, width and style, as the custom properties button/style.css reads
 // (a `:where()` ancestor rule of zero specificity, so a button's own preset border still wins). The assembler cannot paint
 // it: it prints declarations on an element, and these are defaults handed down to the buttons. Each setting is the shared

@@ -26,6 +26,12 @@
 			"__experimentalSkipSerialization": true
 		},
 		"sgs": {
+			"colourExemptions": {
+				"accentStripe": {
+					"rule": "states",
+					"reason": "The accent stripe is the 3px decorative bar on the card badge's leading edge; the badge's hover look is a lift and a border colour, and the stripe never reacts."
+				}
+			},
 			"enabledExtensions": [ "childSizing" ],
 			"motion": true,
 			"boxFamilies": {

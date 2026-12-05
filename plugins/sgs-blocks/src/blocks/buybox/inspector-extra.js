@@ -538,14 +538,20 @@ export function getBuyboxExtraColourRows( { attributes, setAttributes } ) {
 		textRow( {
 			key: 'picker-label-link',
 			label: __( 'Picker label link', 'sgs-blocks' ),
-			attrs: { base: 'pickerLabelLinkColour' },
+			attrs: {
+				base: 'pickerLabelLinkColour',
+				hover: 'pickerLabelLinkColourHover',
+			},
 			attributes,
 			setAttributes,
 		} ),
 		fillRow( {
 			key: 'picker-label-link-underline',
 			label: __( 'Picker label link underline', 'sgs-blocks' ),
-			attrs: { base: 'pickerLabelLinkUnderlineColour' },
+			attrs: {
+				base: 'pickerLabelLinkUnderlineColour',
+				hover: 'pickerLabelLinkUnderlineColourHover',
+			},
 			attributes,
 			setAttributes,
 		} ),

@@ -22,10 +22,16 @@ How it reads, with no file read by hand:
 
 Modes:
   --survey        print the findings grouped by block, with the counts (default).
-  --check         exit 1 when there is a finding. Red on today's tree by design (the rows are fixed block by block in later
-                  batches); it is registered in no gate until the list is empty.
+  --check         exit 1 when there is a finding. Registered in the fast gate tier: a row either takes a hover attribute or
+                  is exempt (below), so the list stays empty.
   --json          the survey as JSON.
   --self-test     prove the parser and the classifier on synthetic input (exit 0 when every check passes).
+
+Exemptions: an element that reacts to nothing a client would colour (a decorative stripe, a placeholder, a sibling-dim colour that
+is itself the hover effect) is recorded in its block.json as `supports.sgs.colourExemptions.<row key>` with `"rule": "states"` and a
+real reason. This is the same record the inspector-scan rule 31 and colour-codemod/survey.js read, with the same reading: the
+reason must be real (12 characters or more, not a seed template), and the exemption is void when the block already declares the
+base attribute's `...Hover` sibling (the attribute proves the element can carry a hover). An exempt row is counted, never listed.
 
 There is no --fix: giving a row its hover attribute is a design (a new setting, its render rule, its default) per block, proved
 by that block's own test.
@@ -219,15 +225,32 @@ def block_texts(block_dir: Path) -> tuple[dict[str, str], str]:
     return texts, markup
 
 
+MIN_REASON_LENGTH = 12
+SEED_REASON = re.compile(r"^seeded on \d{4}-\d{2}-\d{2}\.?$", re.IGNORECASE)
+
+
+def states_exempt(block_json: dict, row_key: str | None, base: str) -> bool:
+    """Whether block.json records a real `states` exemption for this row (rule 31's reading): a reason of at least 12
+    characters that is not the seed template, and no `<base>Hover` attribute (that attribute proves a hover can be carried)."""
+    entry = ((block_json.get("supports") or {}).get("sgs") or {}).get("colourExemptions", {}).get(row_key or "")
+    if not isinstance(entry, dict) or entry.get("rule") != "states":
+        return False
+    reason = str(entry.get("reason") or "").strip()
+    if len(reason) < MIN_REASON_LENGTH or SEED_REASON.match(reason):
+        return False
+    return (base + "Hover") not in (block_json.get("attributes") or {})
+
+
 def survey(db_path: str | None = None) -> dict:
     """{ findings: [...], counts: {...} } for the whole tree."""
     con = sqlite3.connect(f"file:{db_path or framework_db.framework_db_path()}?mode=ro", uri=True)
-    findings, counts = [], {"calls": 0, "bound": 0, "unresolved": 0, "has-hover": 0, "base-only": 0, "no-element": 0, "no-state-evidence": 0}
+    findings, counts = [], {"calls": 0, "bound": 0, "unresolved": 0, "has-hover": 0, "base-only": 0, "no-element": 0, "no-state-evidence": 0, "exempt": 0}
     for js in sorted(BLOCKS.glob("*/**/*.js")):
         block_dir = BLOCKS / js.relative_to(BLOCKS).parts[0]
         if not (block_dir / "block.json").is_file() or "node_modules" in js.parts:
             continue
-        slug = json.loads((block_dir / "block.json").read_text(encoding="utf-8")).get("name", "")
+        block_json = json.loads((block_dir / "block.json").read_text(encoding="utf-8"))
+        slug = block_json.get("name", "")
         calls = read_calls(js.read_text(encoding="utf-8", errors="replace"))
         if not calls:
             continue
@@ -239,6 +262,9 @@ def survey(db_path: str | None = None) -> dict:
             if kind != "base-only":
                 continue
             base = call["attrs"]["base"]
+            if states_exempt(block_json, call["key"], base):
+                counts["exempt"] += 1
+                continue
             rows = con.execute("select part, selector, state, props from setting_placements where block_slug=? and setting=?", (slug, base)).fetchall()
             rest = [r for r in rows if r[2] in (None, "", "rest")]
             if not rest:
@@ -272,7 +298,7 @@ def render(result: dict) -> str:
     c = result["counts"]
     lines.append("")
     lines.append(f"findings {len(result['findings'])} in {len(by_block)} blocks; calls {c['calls']}: has-hover {c['has-hover']}, base-only {c['base-only']} "
-                 f"(finding {len(result['findings'])}, no element found {c['no-element']}, no hover evidence {c['no-state-evidence']}), "
+                 f"(finding {len(result['findings'])}, exempt {c['exempt']}, no element found {c['no-element']}, no hover evidence {c['no-state-evidence']}), "
                  f"bound {c['bound']}, unresolved {c['unresolved']}")
     return "\n".join(lines)
 
@@ -312,10 +338,22 @@ def self_test() -> int:
     check("focus-visible counts", state_evidence("c", {"p.css": ".c:focus-visible{}"}, "") == ["css:p.css"])
     check("an anchor with the class is evidence", state_evidence("sgs-t__link", {}, '<a class="sgs-t__link x" href="#">') == ["markup:a-or-button"])
     check("a span with the class is not", state_evidence("sgs-t__link", {}, '<span class="sgs-t__link">') == [])
+    real = "A decorative stripe that never reacts to the pointer."
+    bj = {"supports": {"sgs": {"colourExemptions": {"a": {"rule": "states", "reason": real}, "g": {"rule": "gradient", "reason": real},
+          "s": {"rule": "states", "reason": "short"}, "t": {"rule": "states", "reason": "seeded on 2026-12-05."}}}},
+          "attributes": {"aColour": {}, "gColour": {}}}
+    check("a real states reason exempts the row", states_exempt(bj, "a", "aColour"))
+    check("a gradient exemption does not exempt a hover", not states_exempt(bj, "g", "gColour"))
+    check("a short reason does not exempt", not states_exempt(bj, "s", "sColour"))
+    check("the seed template does not exempt", not states_exempt(bj, "t", "tColour"))
+    check("an unlisted row is not exempt", not states_exempt(bj, "zz", "zzColour") and not states_exempt(bj, None, "x"))
+    bj["attributes"]["aColourHover"] = {}
+    check("a declared Hover attribute voids the exemption", not states_exempt(bj, "a", "aColour"))
+    check("a block with no supports is not exempt", not states_exempt({}, "a", "aColour"))
     if failed:
         print("self-test FAILED: " + "; ".join(failed))
         return 1
-    print("self-test ok: 15 checks")
+    print("self-test ok")
     return 0
 
 
