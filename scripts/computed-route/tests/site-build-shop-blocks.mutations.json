@@ -199,15 +199,21 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const attrs = { enabled: true, source: 'attribute', attribute, term, ...( label ? { label } : {} ) };",
+		"find": "const attrs = { enabled: true, attribute, term, ...( label ? { label } : {} ) };",
 		"replace": "const attrs = { enabled: true, source: 'tag', attribute, term, ...( label ? { label } : {} ) };",
 		"why": "the switch reads a product tag"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const attrs = { enabled: true, source: 'attribute', attribute, term, ...( label ? { label } : {} ) };",
-		"replace": "const attrs = { enabled: true, source: 'attribute', attribute, term, label };",
+		"find": "const attrs = { enabled: true, attribute, term, ...( label ? { label } : {} ) };",
+		"replace": "const attrs = { enabled: true, attribute, term, label };",
 		"why": "a blank label is written, so the block shows no words"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const attrs = { enabled: true, attribute, term, ...( label ? { label } : {} ) };",
+		"replace": "const attrs = { enabled: true, source: 'attribute', attribute, term, ...( label ? { label } : {} ) };",
+		"why": "the block's default source is written out, so the clone's markup differs from what the shop settings copy saves"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",

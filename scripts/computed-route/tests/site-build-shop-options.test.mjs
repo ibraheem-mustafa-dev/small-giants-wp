@@ -288,7 +288,7 @@ test( 'MUST FAIL: the shop template takes the on-off filter as an sgs/filter-swi
 	const plan = planShopBlocks( ARTEFACTS(), SHOP_LAYOUT(), 'polarised' );
 	const panel = findNode( plan.tree, 'woocommerce/product-filters' );
 	assert.deepEqual( panel.innerBlocks.map( ( n ) => n.name ), [ 'woocommerce/product-filter-active', 'sgs/filter-switch' ], 'the draft on-off row follows its groups: the last block of the panel' );
-	assert.deepEqual( panel.innerBlocks[ 1 ].attributes, { enabled: true, source: 'attribute', attribute: 'polarised', term: 'polarised', label: 'Polarised only' } );
+	assert.deepEqual( panel.innerBlocks[ 1 ].attributes, { enabled: true, attribute: 'polarised', term: 'polarised', label: 'Polarised only' } );
 	const wrapper = plan.tree[ 0 ].innerBlocks;
 	assert.deepEqual( wrapper.map( ( n ) => n.name ), [ 'sgs/button', 'sgs/container' ], 'the Filter button sits ahead of the layout' );
 	assert.deepEqual( wrapper[ 0 ].attributes, { label: 'Filter', className: 'sgs-shop-filters__toggle', sgsShopTogglePlace: 'toolbar', sgsShopHideStickyTrigger: true } );

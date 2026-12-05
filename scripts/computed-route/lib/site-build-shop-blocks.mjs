@@ -256,10 +256,11 @@ function fillAttrs( node, wanted, who ) {
 
 // The one-switch filter (Polarised only): an `sgs/filter-switch` block in the filter tree (the `woocommerce/product-filters` block), the first
 // child for 'top' and the last for 'bottom' (the place the theme's switch setting named). `config`: { attribute, term, label } (the attribute
-// slug without pa_, the slug of the term that means on, the words or blank); `position`: 'top' | 'bottom'. Mutates `tree` (a copy the caller owns).
+// slug without pa_, the slug of the term that means on, the words or blank; `source` is left to the block's default, 'attribute', as the
+// shop settings copy writes it); `position`: 'top' | 'bottom'. Mutates `tree` (a copy the caller owns).
 // A tree already holding the block keeps its place and attributes (a differing one is noted). Returns { placed, notes }.
 export function placeFilterSwitch( tree, { attribute, term, label = '' }, position = 'top' ) {
-	const attrs = { enabled: true, source: 'attribute', attribute, term, ...( label ? { label } : {} ) };
+	const attrs = { enabled: true, attribute, term, ...( label ? { label } : {} ) };
 	const held = findBlock( tree, 'sgs/filter-switch' );
 	if ( held ) {
 		const f = fillAttrs( held, attrs, 'sgs/filter-switch' );

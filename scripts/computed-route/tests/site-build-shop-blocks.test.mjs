@@ -126,7 +126,7 @@ test( 'MUST FAIL: the on-off filter is an sgs/filter-switch block, first or last
 	assert.deepEqual( placeFilterSwitch( top, cfg, 'top' ), { placed: true, notes: [] } );
 	const panel = findBlock( top, 'woocommerce/product-filters' ).innerBlocks;
 	assert.deepEqual( panel.map( ( n ) => n.name ), [ 'sgs/filter-switch', 'woocommerce/product-filter-active' ] );
-	assert.deepEqual( panel[ 0 ].attributes, { enabled: true, source: 'attribute', attribute: 'polarised', term: 'polarised-lenses', label: 'Polarised only' } );
+	assert.deepEqual( panel[ 0 ].attributes, { enabled: true, attribute: 'polarised', term: 'polarised-lenses', label: 'Polarised only' } );
 	const bottom = LAYOUT();
 	placeFilterSwitch( bottom, { ...cfg, label: '' }, 'bottom' );
 	const last = findBlock( bottom, 'woocommerce/product-filters' ).innerBlocks.at( -1 );
