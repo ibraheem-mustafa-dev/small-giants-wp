@@ -149,10 +149,12 @@ test( 'MUST FAIL: the Filter button is an sgs/button with the toggle class on it
 	assert.deepEqual( main[ 0 ].attributes, { label: 'Filter', className: 'sgs-shop-filters__toggle' } );
 	const kit = placeShopSettings( tree, decided( { sgs_shop_toggle_place: 'toolbar', sgs_shop_sticky_trigger: false, sgs_shop_toggle_count: false } ) );
 	assert.deepEqual( kit.tree[ 0 ].innerBlocks[ 0 ].attributes, { label: 'Filter', className: 'sgs-shop-filters__toggle', sgsShopTogglePlace: 'toolbar', sgsShopHideStickyTrigger: true, sgsShopHideToggleCount: true } );
-	// A column whose parent does not hold the product list: the button goes just ahead of the column itself.
-	const loose = [ node( 'sgs/container', {}, [ node( 'sgs/container', { className: 'sgs-shop-filters' } ), node( 'sgs/text' ) ] ) ];
-	placeFilterToggle( loose );
-	assert.deepEqual( loose[ 0 ].innerBlocks.map( ( n ) => n.name ), [ 'sgs/button', 'sgs/container', 'sgs/text' ] );
+	// A column with no sgs-shop-layout wrapper (as the shop settings copy treats it): no block, a note, the tree unchanged.
+	const loose = [ node( 'sgs/container', {}, [ node( 'sgs/container', { className: 'sgs-shop-filters' } ), node( 'woocommerce/product-collection' ) ] ) ];
+	const r = placeFilterToggle( loose );
+	assert.equal( r.placed, false );
+	assert.match( r.notes[ 0 ], /no sgs\/container carrying the class sgs-shop-layout/ );
+	assert.deepEqual( loose[ 0 ].innerBlocks.map( ( n ) => n.name ), [ 'sgs/container', 'woocommerce/product-collection' ] );
 	// Already there: no second one. No filter column: noted.
 	assert.equal( placeFilterToggle( tree, 'Filter' ).placed, false );
 	assert.equal( tree[ 0 ].innerBlocks.filter( ( n ) => 'sgs/button' === n.name ).length, 1 );

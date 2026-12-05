@@ -223,15 +223,15 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const layout = at.parent && holds( at.parent, 'woocommerce/product-collection' ) ? locate( tree, at.parent ) : at;",
-		"replace": "const layout = at;",
+		"find": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' );",
+		"replace": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-filters' );",
 		"why": "the Filter button goes inside the layout, ahead of the column"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const layout = at.parent && holds( at.parent, 'woocommerce/product-collection' ) ? locate( tree, at.parent ) : at;",
-		"replace": "const layout = at.parent ? locate( tree, at.parent ) : at;",
-		"why": "the Filter button goes ahead of any wrapper, even one that holds no product list"
+		"find": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' );",
+		"replace": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' ) || aside;",
+		"why": "a tree with no layout wrapper still gets a Filter button block, which the shop settings copy never places"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",

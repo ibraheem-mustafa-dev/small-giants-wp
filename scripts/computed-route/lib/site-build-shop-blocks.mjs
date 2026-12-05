@@ -236,7 +236,6 @@ function locate( list, target, parent = null ) {
 	}
 	return null;
 }
-const holds = ( node, name ) => Boolean( findBlock( node.innerBlocks || [], name ) );
 
 // Sets each wanted attribute a block leaves blank, keeps a matching one, notes a differing one (never overwritten): { written, left }.
 function fillAttrs( node, wanted, who ) {
@@ -275,10 +274,11 @@ export function placeFilterSwitch( tree, { attribute, term, label = '' }, positi
 	return { placed: true, notes: [] };
 }
 
-// The Filter button: an `sgs/button` carrying the class sgs-shop-filters__toggle, where the theme's template draws it: on its own row ahead
-// of the layout that holds the filter column and the product list (the aside carrying `sgs-shop-filters`; its parent when that parent
-// also holds the product list, else the aside itself). Its kit attributes are placed afterwards by placeShopSettings (the table's `match`).
-// A tree already holding such a button keeps it. Mutates `tree`. Returns { placed, notes }.
+// The Filter button: an `sgs/button` carrying the class sgs-shop-filters__toggle, where the theme's template draws it: on its own row just
+// ahead of the `sgs/container` carrying `sgs-shop-layout` (the wrapper of the filter column and the product list), as the shop settings copy
+// places it (includes/woocommerce/shop-settings/migrate.php::sgs_shop_migrate_place_button). A tree with the filter column but no such
+// wrapper gets no button block and a note: the theme then draws its own Filter button, as on a copied site. Its kit attributes are placed
+// afterwards by placeShopSettings (the table's `match`). A tree already holding such a button keeps it. Mutates `tree`. Returns { placed, notes }.
 export function placeFilterToggle( tree, label = 'Filter' ) {
 	if ( findBlock( tree, 'sgs/button', 'sgs-shop-filters__toggle' ) ) {
 		return { placed: false, notes: [] };
@@ -287,8 +287,11 @@ export function placeFilterToggle( tree, label = 'Filter' ) {
 	if ( ! aside ) {
 		return { placed: false, notes: [ 'the shop template tree has no sgs/container carrying the class sgs-shop-filters, so the Filter button has no filter column to sit ahead of' ] };
 	}
-	const at = locate( tree, aside );
-	const layout = at.parent && holds( at.parent, 'woocommerce/product-collection' ) ? locate( tree, at.parent ) : at;
-	layout.list.splice( layout.index, 0, { name: 'sgs/button', attributes: { label, className: 'sgs-shop-filters__toggle' }, innerBlocks: [] } );
+	const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' );
+	if ( ! layout ) {
+		return { placed: false, notes: [ 'the shop template tree has no sgs/container carrying the class sgs-shop-layout, so no Filter button block is placed and the theme draws its own' ] };
+	}
+	const at = locate( tree, layout );
+	at.list.splice( at.index, 0, { name: 'sgs/button', attributes: { label, className: 'sgs-shop-filters__toggle' }, innerBlocks: [] } );
 	return { placed: true, notes: [] };
 }
