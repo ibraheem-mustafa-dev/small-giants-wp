@@ -10,6 +10,11 @@ WHAT IT FLAGS
   no-tablet-list  a PHP file calling sgs_border_element_decls() that never reads a 'tablet' key
   no-mobile-list  the same for a 'mobile' key
 
+WHAT COUNTS AS PRINTING. The file reads the key itself, or it hands the result to a PRINTER: a function defined anywhere in
+the plugin whose body reads both keys (sgs_buybox_border_tail, sgs_cart_border_rules and the like). A PRODUCER is a function
+that returns sgs_border_element_decls()'s result unchanged (file_zone_native_border_decls): the wrapper's own call is not
+checked, and a file calling the wrapper is held to the same rule as a file calling the assembler.
+
 THE TRIAD
   --survey     list every caller and what it reads
   --check      exit 1 on any caller missing a list (the gate)
@@ -43,10 +48,50 @@ def _code_lines(text: str):
         yield line
 
 
-def analyse(text: str) -> list[str]:
+FUNC = re.compile(r"\bfunction\s+(\w+)\s*\(")
+RETURNS_DECLS = re.compile(r"\breturn\s+sgs_border_element_decls\s*\(")
+
+
+def _code(text: str) -> str:
+    return "\n".join(_code_lines(text))
+
+
+def _chunks(code: str) -> list[tuple[str, str]]:
+    """(function name, its text up to the next named function) for each named function in the code."""
+    marks = [(m.start(), m.group(1)) for m in FUNC.finditer(code)]
+    return [(name, code[at:(marks[i + 1][0] if i + 1 < len(marks) else len(code))]) for i, (at, name) in enumerate(marks)]
+
+
+def roles(codes: list[str]) -> tuple[frozenset, frozenset]:
+    """(producers, printers) over a set of PHP sources (comments already dropped)."""
+    producers, printers = set(), set()
+    for code in codes:
+        for name, body in _chunks(code):
+            if name == "sgs_border_element_decls":
+                continue
+            if RETURNS_DECLS.search(body):
+                producers.add(name)
+            if TABLET.search(body) and MOBILE.search(body):
+                printers.add(name)
+    return frozenset(producers), frozenset(printers)
+
+
+def _calls(name: str, code: str) -> bool:
+    return re.search(r"(?<![\w>:$])" + re.escape(name) + r"\s*\(", code) is not None
+
+
+def analyse(text: str, producers: frozenset = frozenset(), printers: frozenset = frozenset()) -> list[str]:
     """Rule ids a PHP source breaks; empty when it makes no call or prints both lists."""
-    code = "\n".join(_code_lines(text))
-    if not CALL.search(code) or re.search(r"function\s+sgs_border_element_decls\b", code):
+    code = _code(text)
+    if re.search(r"function\s+sgs_border_element_decls\b", code):
+        return []
+    # A producer's own body is the wrapper, not a caller that prints.
+    for name, body in _chunks(code):
+        if name in producers:
+            code = code.replace(body, "")
+    if not (CALL.search(code) or any(_calls(name, code) for name in producers)):
+        return []
+    if any(_calls(name, code) for name in printers):
         return []
     out = []
     if not TABLET.search(code):
@@ -57,14 +102,14 @@ def analyse(text: str) -> list[str]:
 
 
 def scan() -> list[tuple[str, list[str]]]:
+    files = [p for root in ROOTS for p in sorted(root.rglob("*.php")) if p.name != DEFINER]
+    texts = {p: p.read_text(encoding="utf-8", errors="replace") for p in files}
+    producers, printers = roles([_code(x) for x in texts.values()])
     hits = []
-    for root in ROOTS:
-        for path in sorted(root.rglob("*.php")):
-            if path.name == DEFINER:
-                continue
-            rules = analyse(path.read_text(encoding="utf-8", errors="replace"))
-            if rules:
-                hits.append((path.relative_to(PLUGIN).as_posix(), rules))
+    for path, text in texts.items():
+        rules = analyse(text, producers, printers)
+        if rules:
+            hits.append((path.relative_to(PLUGIN).as_posix(), rules))
     return hits
 
 
@@ -97,10 +142,21 @@ def cmd_self_test() -> int:
         "if ( $b['mobile'] ) { $css .= '@media(max-width:767px){}'; }\n"
     )
     comment_only = "<?php\n// sgs_border_element_decls( $a ) is described here\n"
+    printer_src = "<?php\nfunction tail( $b ) { foreach ( array( 'tablet', 'mobile' ) as $t ) { $x[] = $b[ $t ]; } }\n"
+    wrapper_src = "<?php\nfunction wrap( $a ) {\n\treturn sgs_border_element_decls( $a, 'x', '.y' );\n}\n"
+    via_printer = "<?php\n$b = sgs_border_element_decls( $attributes, '', $sel );\n$css .= tail( $b );\n"
+    via_wrapper = "<?php\n$b = wrap( $attributes );\n$css .= implode( ';', $b['base'] );\n"
+    producers, printers = roles([_code(printer_src), _code(wrapper_src)])
     cases = (
         ("red fixture flagged", analyse(red) == ["no-tablet-list", "no-mobile-list"]),
         ("green fixture clean", analyse(green) == []),
         ("comment-only mention ignored", analyse(comment_only) == []),
+        ("a printer is found by its body", printers == frozenset({"tail"})),
+        ("a producer is found by its return", producers == frozenset({"wrap"})),
+        ("handing the result to a printer is clean", analyse(via_printer, producers, printers) == []),
+        ("the same call with no printer is flagged", analyse(via_printer) == ["no-tablet-list", "no-mobile-list"]),
+        ("a producer's own body is not a caller", analyse(wrapper_src, producers, printers) == []),
+        ("a caller of a producer that prints nothing is flagged", analyse(via_wrapper, producers, printers) == ["no-tablet-list", "no-mobile-list"]),
     )
     failures = 0
     for name, ok in cases:

@@ -91,6 +91,13 @@
 						"css:box-shadow": "fieldShadow",
 						"css:box-shadow-color": "fieldShadowColour"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "fieldBorderColourHover"
+							}
+						}
+					},
 					"_note": "WooCommerce's own log-in, register, lost-password, address and account-details inputs, selects and textareas, painted through includes/forms/field-own-style.php::field_own_style_css (the form's field* names) plus includes/account/helpers-account-field-css.php for padding, height, text colour and type."
 				},
 				"fieldPlaceholder": {
@@ -246,6 +253,13 @@
 						"css:border-color": "cardBorderColour",
 						"css:border-width": "cardBorderWidth",
 						"css:border-style": "cardBorderStyle"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "cardBorderColourHover"
+							}
+						}
 					}
 				},
 				"signed-out-actions": {
@@ -362,6 +376,13 @@
 						"css:padding": "signedOutCardPadding",
 						"css:max-width": "signedOutCardMaxWidth",
 						"css:gap": "signedOutCardGap"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "signedOutCardBorderColourHover"
+							}
+						}
 					},
 					"_note": "The card a signed-out visitor sees when signedOutView is card, and the card holding the sign-in tabs when authLayout is tabs. Its shadow is the signedOutCardShadow family (ShadowControl)."
 				},
@@ -558,6 +579,7 @@
 						"states": {
 							"hover": {
 								"attrMap": {
+									"css:border-color": "ordersRowBorderColourHover",
 									"css:background-color": "ordersRowBackgroundHover"
 								}
 							}
@@ -923,6 +945,13 @@
 							"css:background-color": "ordersEmptyBackground",
 							"css:border-color": "ordersEmptyBorderColour",
 							"css:padding": "ordersEmptyPadding"
+						},
+						"states": {
+							"hover": {
+								"attrMap": {
+									"css:border-color": "ordersEmptyBorderColourHover"
+								}
+							}
 						}
 					},
 					"ordersEmptyTitle": {
@@ -969,6 +998,13 @@
 							"css:padding": "addressCardPadding",
 							"css:box-shadow": "addressCardShadow",
 							"css:box-shadow-color": "addressCardShadowColour"
+						},
+						"states": {
+							"hover": {
+								"attrMap": {
+									"css:border-color": "addressCardBorderColourHover"
+								}
+							}
 						}
 					},
 					"addressTitle": {
@@ -1306,6 +1342,13 @@
 							"css:border-color": "menuItemBorderColour",
 							"css:box-shadow": "menuItemShadow",
 							"css:box-shadow-color": "menuItemShadowColour"
+						},
+						"states": {
+							"hover": {
+								"attrMap": {
+									"css:border-color": "menuItemBorderColourHover"
+								}
+							}
 						},
 						"_note": "Every menu item box, current or not: height, padding, corners and the gap between label and count."
 					},

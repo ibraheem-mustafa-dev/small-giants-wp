@@ -50,6 +50,13 @@
                         "css:box-shadow": "fieldShadow",
                         "css:box-shadow-color": "fieldShadowColour"
                     },
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:border-color": "fieldBorderColourHover"
+                            }
+                        }
+                    },
                     "motion": false,
                     "_note": "Renders as <input class=\"sgs-form-field__input\">. Fill, border, corner radius and shadow are this field's own (includes/forms/field-own-style.php, scoped to the field's uid class), for a field outside an sgs/form such as a search box; the names are the form's own field* names. Typography has no per-field attribute."
                 },

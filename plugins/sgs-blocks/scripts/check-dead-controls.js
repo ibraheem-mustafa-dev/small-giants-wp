@@ -1274,6 +1274,8 @@ function checkBlock( block, wrapperControlled, sharedCorpus, contextConsumed ) {
 
 function checkSharedControls( wrapperControlled, sharedCorpus, declaredAnywhere ) {
 	const findings = [];
+	// Names a shared include reaches through a prefixed helper call (`sgs_border_element_decls( $attributes, 'gridItem', ... )`).
+	const prefixedConsumed = collectPrefixedHelperConsumed( sharedCorpus );
 	for ( const attr of wrapperControlled ) {
 		if ( isSystemAttr( attr ) || EDITOR_ONLY_ATTRS.has( attr ) || KEY_NOISE.has( attr ) ) {
 			continue;
@@ -1287,7 +1289,7 @@ function checkSharedControls( wrapperControlled, sharedCorpus, declaredAnywhere 
 		// that mounts them gets the effect for free. If the name appears nowhere in
 		// the shared includes corpus, the control is dead on every block that does
 		// not separately consume it itself.
-		if ( ! isConsumed( attr, sharedCorpus ) ) {
+		if ( ! isConsumed( attr, sharedCorpus ) && ! prefixedConsumed.has( attr ) ) {
 			findings.push( {
 				check: 'shared',
 				block: 'ContainerWrapperControls (shared)',

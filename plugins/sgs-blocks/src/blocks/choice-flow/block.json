@@ -272,6 +272,31 @@
 					"motion": false,
 					"_note": "The rules between the summary's lines and above its total: summaryDividerColour paints the border colour of .sgs-choice-flow__summary-lines and .sgs-choice-flow__summary-total (includes/choice-flow-bands.php)."
 				},
+				"note": {
+					"absentIn": [
+						"compact"
+					],
+					"absentWhy": "The help note prints only in the showcase layout.",
+					"selector": ".sgs-choice-flow__summary-note",
+					"label": "Help note",
+					"layer": "CONTENT",
+					"order": 4.9,
+					"clusters": [
+						"border"
+					],
+					"attrMap": {
+						"css:border-color": "stageNoteBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "stageNoteBorderColourHover"
+							}
+						}
+					},
+					"motion": false,
+					"_note": "The border of the help note box (includes/choice-flow-colour.php prints it through sgs_border_element_decls, at rest and on hover or focus within). The note icon disc inside it is the note-icon element."
+				},
 				"note-icon": {
 					"absentIn": [
 						"compact"

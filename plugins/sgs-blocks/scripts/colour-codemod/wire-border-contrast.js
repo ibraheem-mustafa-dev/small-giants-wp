@@ -175,6 +175,16 @@ function jsxAttr( openingElement, name ) {
 }
 
 /**
+ * A mount with `showColour={ false }` draws no colour control (a width-only or corner-only panel), so there is no
+ * border colour to warn about and nothing to pass `contrastAgainst` to.
+ */
+function hasNoColourControl( openingElement ) {
+	const attr = jsxAttr( openingElement, 'showColour' );
+	const expr = attr && attr.value && 'JSXExpressionContainer' === attr.value.type ? attr.value.expression : null;
+	return Boolean( expr && 'BooleanLiteral' === expr.type && false === expr.value );
+}
+
+/**
  * `attributes.NAME` or bare identifier `NAME` — the two live sub-shapes
  * this codemod's REUSE detector recognises (see module docblock — the
  * generated code always uses the `attributes.X` inline form, but existing
@@ -298,6 +308,9 @@ function classifyFile( dir ) {
 			const entry = EXCLUDE.find( ( e ) => e.block === dir && e.mountIndex === mountIndex );
 			return { block: dir, mountIndex, status: 'excluded', reason: entry.reason };
 		}
+		if ( hasNoColourControl( mount ) ) {
+			return { block: dir, mountIndex, status: 'exempt', reason: 'showColour={ false }: this mount draws no border colour control' };
+		}
 		if ( ! hasBg ) {
 			return {
 				block: dir,
@@ -346,6 +359,8 @@ function classifyComponentMounts( dir, firstIndex ) {
 				out.push( { block: dir, mountIndex, status: 'wired' } );
 			} else if ( isExcluded( dir, mountIndex ) ) {
 				out.push( { block: dir, mountIndex, status: 'excluded', reason: EXCLUDE.find( ( e ) => e.block === dir && e.mountIndex === mountIndex ).reason } );
+			} else if ( hasNoColourControl( mount ) ) {
+				out.push( { block: dir, mountIndex, status: 'exempt', reason: 'showColour={ false }: this mount draws no border colour control' } );
 			} else if ( ! hasBg ) {
 				out.push( { block: dir, mountIndex, status: 'exempt', reason: 'no comparable flat backgroundColour attribute on this block' } );
 			} else {
@@ -817,6 +832,18 @@ function runSelfTest() {
 		assert( plan === null, 'expected no plan (nothing left to fix), got a plan' );
 	} );
 
+	// --- No colour control: a showColour={ false } mount has nothing to contrast, even with a background attribute ---
+	const fixtNoColour = makeFixtureBlock(
+		tmpRoot,
+		'fixture-no-colour',
+		FIXTURE_POSITIVE.replace( 'colourLinked={ true }', 'showColour={ false } colourLinked={ true }' ),
+		{ borderWidth: { type: 'object', default: {} }, backgroundColour: { type: 'string', default: '' } }
+	);
+	check( 'a showColour={ false } mount is exempt, never target', () => {
+		const findings = classifyFileAt( fixtNoColour, 'fixture-no-colour' );
+		assert( findings.length === 1 && findings[ 0 ].status === 'exempt', 'expected exempt, got ' + JSON.stringify( findings.map( ( f ) => f.status ) ) );
+	} );
+
 	// --- Definition: already wired, must be classified wired and left alone ---
 	const fixtDefinition = makeFixtureBlock( tmpRoot, 'fixture-definition', FIXTURE_DEFINITION, {
 		borderWidth: { type: 'object', default: {} },
@@ -910,6 +937,7 @@ function classifyFileAt( dirPath, name ) {
 	const fnBody = findEditFunctionBody( ast );
 	return mounts.map( ( mount, mountIndex ) => {
 		if ( jsxAttr( mount, 'contrastAgainst' ) ) return { block: name, mountIndex, status: 'wired' };
+		if ( hasNoColourControl( mount ) ) return { block: name, mountIndex, status: 'exempt', reason: 'no-colour-control' };
 		if ( ! hasBg ) return { block: name, mountIndex, status: 'exempt', reason: 'no-backgroundColour-attr' };
 		const anchorAttr = jsxAttr( mount, 'colourLinked' ) || jsxAttr( mount, 'colourStates' );
 		if ( ! anchorAttr ) return { block: name, mountIndex, status: 'unrecognised', reason: 'no-anchor-attr' };

@@ -70,12 +70,13 @@
                     "label": "Tick box (card rows)",
                     "selector": ".sgs-form-field__option input[type=\"checkbox\"]",
                     "order": 0.6,
-                    "clusters": [ "border" ],
+                    "clusters": [ "fill", "layout" ],
                     "prefix": "box",
                     "attrMap": {
+                        "css:background-color": "boxColourChecked",
                         "css:border-radius": "boxRadius"
                     },
-                    "_note": "The native checkbox, drawn as a custom box when optionPresentation is card. render.php paints its corners per device through the border assembler; boxSize and boxColourChecked stay custom properties and a scoped :checked rule."
+                    "_note": "The native checkbox, drawn as a custom box when optionPresentation is card. render.php paints its corners per device through the border assembler; boxColourChecked fills the box (and its border) in the checked state only, through a scoped :checked rule; boxSize stays a custom property."
                 },
                 "help": {
                     "label": "Help text",

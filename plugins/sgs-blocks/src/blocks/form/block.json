@@ -587,7 +587,7 @@
 					"label": "Choice tile",
 					"order": 11,
 					"clusters": [
-						"fill"
+						"layout"
 					],
 					"prefix": "tile",
 					"attrMap": {

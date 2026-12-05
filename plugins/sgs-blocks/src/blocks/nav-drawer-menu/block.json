@@ -328,6 +328,14 @@
 						"css:box-shadow": "submenuShadow",
 						"css:box-shadow-color": "submenuShadowColour"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color-gradient": "submenuBorderColourHoverGradient",
+								"css:border-color": "submenuBorderColourHover"
+							}
+						}
+					},
 					"_note": "The open accordion SECTION — <ul class=\"sgs-nav-drawer-menu__submenu\"> — as distinct from the links inside it, which are the `sublink` element (Spec 36 section 14 FR-41-9). Base only: NO `states` key at all, because the panel has neither a hover nor a current state for any property. Its visibility is a binary open/closed disclosure toggled by the trigger; once open the pointer is always over an interactive CHILD, so a pointer-driven change on the panel surface itself is never perceivable — the hoverable surface inside the panel is the LINK background (submenuLinkBg / submenuLinkBgHover / submenuLinkBgCurrent on `sublink`). Recorded as `supports.sgs.colourExemptions.submenu-bg` and `.submenu-border`. `\"prefix\": \"\"` for the same reason `sublink` carries it: a `submenu` prefix would claim submenuColour* and the submenu typography family, which belong to the LINK. Every member is therefore explicit. submenuBorderRadius, submenuShadow and submenuShadowColour paint the section's own box (includes/nav-drawer-menu-section-css.php::sgs_nav_drawer_menu_section_box_css). submenuMinWidth is not declared here: a section is exactly as wide as the drawer, so a minimum width has nothing to protect against."
 				},
 				"item-dimmed": {

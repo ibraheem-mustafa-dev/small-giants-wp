@@ -214,6 +214,11 @@
             "css:border-color": "iconCircleBorderColour"
           },
           "states": {
+            "hover": {
+              "attrMap": {
+                "css:border-color": "iconCircleBorderColourHover"
+              }
+            },
             "open": {
               "attrMap": {
                 "css:background-color": "iconCircleBackgroundOpen",
@@ -316,6 +321,13 @@
             "css:border-style": "filterBandBorderStyle",
             "css:border-color": "filterBandBorderColour"
           },
+          "states": {
+            "hover": {
+              "attrMap": {
+                "css:border-color": "filterBandBorderColourHover"
+              }
+            }
+          },
           "_note": "The search box and chip wrapper, drawn as a band when its fill, padding or bottom line is set. filterBandFullWidth spreads the fill and line to the screen edges (a pseudo-element shadow and border-image-outset), so it has no CSS property of its own."
         },
         "chip": {
@@ -338,6 +350,11 @@
             "css:box-shadow-color": "filterChipShadowColour"
           },
           "states": {
+            "hover": {
+              "attrMap": {
+                "css:border-color": "filterChipBorderColourHover"
+              }
+            },
             "current": {
               "attrMap": {
                 "css:color": "filterChipColourPressed",

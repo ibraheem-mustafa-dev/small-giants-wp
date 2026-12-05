@@ -1166,6 +1166,17 @@
 		},
 		{
 			"slug": "sgs/product-card",
+			"attr": "pickerPillBorderColourHover",
+			"fields": {
+				"derived_selector": ".sgs-product-card__pill",
+				"css_property": "border-color",
+				"css_element": "pill",
+				"css_state": "hover"
+			},
+			"_why": "Border Task 4 part E: the hover colour of the pill border. Collected by product-card/includes/product-card-builtin-render.php into the pill attributes (key pillBorderColourHover) and forwarded through render_block('sgs/option-picker'); the same blind spot as pickerPillBorderColour above, so the same route: option-picker's own row for pillBorderColourHover places it on the pill in the hover state."
+		},
+		{
+			"slug": "sgs/product-card",
 			"attr": "pickerPillSelectedBgColour",
 			"fields": {
 				"derived_selector": ".sgs-product-card__pill--active",

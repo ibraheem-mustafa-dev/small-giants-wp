@@ -140,6 +140,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "iconCircleBorderColourHover",
 								"css:color": "iconColourHover",
 								"css:stroke": "iconColourHoverGradient",
 								"css:background-color": "iconCircleBackgroundHover",

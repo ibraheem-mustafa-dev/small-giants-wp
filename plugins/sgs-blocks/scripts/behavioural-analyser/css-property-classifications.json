@@ -23989,16 +23989,6 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
-      "attr": "itemBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
       "attr": "itemBorderStyle",
       "fields": {
         "css_property": "border-style",
@@ -25100,16 +25090,6 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "badge"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
-      "attr": "itemBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item",
-        "css_state": "hover"
       }
     },
     {
@@ -38515,6 +38495,16 @@
     },
     {
       "slug": "sgs/accordion",
+      "attr": "filterBandBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "filterbar",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
       "attr": "filterBandBorderWidth",
       "fields": {
         "css_property": "border-width",
@@ -38547,6 +38537,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "chip"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "filterChipBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "chip",
+        "css_state": "hover"
       }
     },
     {
@@ -38857,6 +38857,17 @@
         "role": "color",
         "css_layer": "OUTER",
         "css_element": "icon-ring"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "iconCircleBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "icon-ring",
+        "css_state": "hover"
       }
     },
     {
@@ -39292,6 +39303,16 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "addressCardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "addressCard",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "addressCardBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -39507,6 +39528,16 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "cardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "cardBox",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "cardBorderWidth",
       "fields": {
         "css_property": "border-width",
@@ -39537,6 +39568,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "fieldInput"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "fieldBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "fieldInput",
+        "css_state": "hover"
       }
     },
     {
@@ -39916,6 +39957,16 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "menuItemBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "menuItem",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "menuItemBorderWidth",
       "fields": {
         "css_property": "border-width",
@@ -40176,6 +40227,16 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "ordersEmptyBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "ordersEmpty",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "ordersEmptyState",
       "fields": {
         "css_element": "ordersEmpty"
@@ -40357,6 +40418,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "ordersRows"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "ordersRowBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "ordersRows",
+        "css_state": "hover"
       }
     },
     {
@@ -40671,6 +40742,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "signedOutCard"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "signedOutCardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "signedOutCard",
+        "css_state": "hover"
       }
     },
     {
@@ -42239,6 +42320,27 @@
     },
     {
       "slug": "sgs/card-grid",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -43241,6 +43343,27 @@
         "css_property": "background-image",
         "css_layer": "CONTENT",
         "css_element": "progress-fill"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stageNoteBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stageNoteBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note",
+        "css_state": "hover"
       }
     },
     {
@@ -44984,6 +45107,15 @@
     },
     {
       "slug": "sgs/form-field-checkbox",
+      "attr": "boxColourChecked",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "tick-box"
+      }
+    },
+    {
+      "slug": "sgs/form-field-checkbox",
       "attr": "boxRadius",
       "fields": {
         "css_property": "border-radius",
@@ -45075,6 +45207,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "fieldBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
       }
     },
     {
@@ -49577,6 +49719,16 @@
     },
     {
       "slug": "sgs/multi-button",
+      "attr": "childBtnBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
       "attr": "childBtnBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -49598,6 +49750,16 @@
       "fields": {
         "css_property": "height",
         "css_element": "burger-bar"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "burgerBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "burger",
+        "css_state": "hover"
       }
     },
     {
@@ -49821,6 +49983,16 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "itemBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "itemBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -50037,6 +50209,25 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "submenu-panel"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "submenuBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "submenuBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
       }
     },
     {
@@ -50938,6 +51129,16 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "itemBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "itemBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -51186,6 +51387,25 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "submenu-panel"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "submenuBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "submenuBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
       }
     },
     {
@@ -51450,6 +51670,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "icon"
+      }
+    },
+    {
+      "slug": "sgs/notice-banner",
+      "attr": "iconCircleBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "icon",
+        "css_state": "hover"
       }
     },
     {
