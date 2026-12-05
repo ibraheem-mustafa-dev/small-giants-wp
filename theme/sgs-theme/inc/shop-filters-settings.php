@@ -25,6 +25,8 @@ namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/shop-block-settings.php';
+
 require_once __DIR__ . '/shop-filters-layout-settings.php';
 
 /**
@@ -212,13 +214,13 @@ function localise_shop_filter_settings(): void {
 		'breakpoint'    => shop_filter_drawer_breakpoint(),
 		'booleanFilter' => get_shop_filter_boolean_config(),
 		'resultCount'   => null,
-		'clearLabel'    => (string) get_theme_mod( 'sgs_shop_clear_label', __( 'Clear all', 'sgs-theme' ) ),
+		'clearLabel'    => (string) shop_block_setting( 'sgs_shop_clear_label', __( 'Clear all', 'sgs-theme' ) ),
 		// A string: wp_localize_script() turns scalars into strings (false would read "").
-		'stickyTrigger' => wp_validate_boolean( get_theme_mod( 'sgs_shop_sticky_trigger', true ) ) ? 'on' : 'off',
+		'stickyTrigger' => wp_validate_boolean( shop_block_setting( 'sgs_shop_sticky_trigger', true ) ) ? 'on' : 'off',
 	);
 
 	if (
-		get_theme_mod( 'sgs_shop_result_count_enabled', false ) &&
+		shop_block_setting( 'sgs_shop_result_count_enabled', false ) &&
 		class_exists( 'WooCommerce' ) &&
 		function_exists( 'rest_url' )
 	) {
@@ -226,7 +228,7 @@ function localise_shop_filter_settings(): void {
 		$default_label           = __( 'Show %d results', 'sgs-theme' );
 		$settings['resultCount'] = array(
 			'endpoint'      => rest_url( 'wc/store/v1/products' ),
-			'label'         => (string) get_theme_mod( 'sgs_shop_result_count_label', $default_label ),
+			'label'         => (string) shop_block_setting( 'sgs_shop_result_count_label', $default_label ),
 			// The Store API takes prices in the currency's smallest unit.
 			'priceDecimals' => function_exists( 'wc_get_price_decimals' ) ? wc_get_price_decimals() : 2,
 		);

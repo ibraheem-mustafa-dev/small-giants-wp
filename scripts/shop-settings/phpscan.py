@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RECORDER = os.path.join(HERE, 'recorder.php')
 SHOP_ID = re.compile(r'sgs_shop_[a-z0-9_]+')
 # Wrappers around get_theme_mod() the theme defines: a call to one with a literal id is a read of that id.
-HELPERS = ('get_theme_mod', 'shop_controls_look_value', 'shop_grid_device_value')
+HELPERS = ('get_theme_mod', 'shop_block_setting', 'shop_controls_look_value', 'shop_grid_device_value')
 QUERY_HOOKS = ('pre_get_posts', 'loop_shop_per_page', 'the_posts', 'get_canonical_url', 'woocommerce_', 'sgs_')
 
 

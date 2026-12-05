@@ -14,6 +14,8 @@ namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/shop-block-settings.php';
+
 /**
  * Register the controls in the existing Shop Filters section.
  *
@@ -138,7 +140,7 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\output_shop_layout_style', 2
  * @return int
  */
 function shop_sort_longest_label(): int {
-	$menu = trim( (string) get_theme_mod( 'sgs_shop_sort_menu', '' ) );
+	$menu = trim( (string) shop_block_setting( 'sgs_shop_sort_menu', '' ) );
 	if ( '' === $menu ) {
 		return 0;
 	}
@@ -182,7 +184,7 @@ function sanitize_shop_boolean_position( $value ): string {
  * @return array<string,string>
  */
 function apply_shop_sort_menu( array $options ): array {
-	$menu = trim( (string) get_theme_mod( 'sgs_shop_sort_menu', '' ) );
+	$menu = trim( (string) shop_block_setting( 'sgs_shop_sort_menu', '' ) );
 	if ( '' === $menu ) {
 		return $options;
 	}
@@ -206,7 +208,7 @@ add_filter( 'woocommerce_default_catalog_orderby_options', __NAMESPACE__ . '\app
  * @return string
  */
 function apply_shop_count_label( string $html ): string {
-	$plural = trim( (string) get_theme_mod( 'sgs_shop_count_label', '' ) );
+	$plural = trim( (string) shop_block_setting( 'sgs_shop_count_label', '' ) );
 	if ( '' === $plural || false === strpos( $plural, '%d' ) ) {
 		return $html;
 	}
@@ -214,7 +216,7 @@ function apply_shop_count_label( string $html ): string {
 	if ( $total <= 0 && preg_match_all( '/\d+/', wp_strip_all_tags( $html ), $m ) ) {
 		$total = (int) end( $m[0] );
 	}
-	$single = trim( (string) get_theme_mod( 'sgs_shop_count_label_single', '' ) );
+	$single = trim( (string) shop_block_setting( 'sgs_shop_count_label_single', '' ) );
 	$label  = sprintf( 1 === $total && false !== strpos( $single, '%d' ) ? $single : $plural, $total );
 	$result = preg_replace( '#(<p\b[^>]*>).*?(</p>)#s', '${1}' . esc_html( $label ) . '${2}', $html, 1 );
 	return is_string( $result ) ? $result : $html;
