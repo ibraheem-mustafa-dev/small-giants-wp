@@ -125,7 +125,7 @@ def census():
     ext = load_extension_attrs()
     all_groups, unrecognised, excluded_missing = [], [], []
     for (b, a), why in EXCLUDED.items():
-        if a not in blocks.get(b, {}).get('attrs', {}):
+        if a not in (ext if b == EXT_BLOCK else blocks.get(b, {}).get('attrs', {})):
             excluded_missing.append('%s.%s' % (b, a))
     for block, data in blocks.items():
         gs, unr = build_groups(block, data['attrs'])
