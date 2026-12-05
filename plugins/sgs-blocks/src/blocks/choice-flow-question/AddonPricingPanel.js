@@ -115,7 +115,7 @@ export default function AddonPricingPanel( {
 				help={
 					groups.length === 0
 						? __(
-								'No add-on price groups are set up yet — add them under WooCommerce > Add-on prices.',
+								'No add-on price groups are set up yet — add them under SGS > Add-on prices.',
 								'sgs-blocks'
 						  )
 						: __(

@@ -15,17 +15,29 @@ This section is **GENERATED** by `plugins/sgs-blocks/scripts/generate-helper-cat
 
 Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, grouped by file, with the one-line purpose from its own docblock (or the adjacent `//` comment when it has no docblock). **UNDOCUMENTED** means neither exists in source — that is a real gap in the code, not a gap in this catalogue; add a docblock rather than inferring a purpose here. **Prints** is what calling the helper can put on the page (tags, ARIA roles, ARIA attributes), read by the identification-facts extractor (`scripts/lib/block_identity_facts.py`) from the helper and every repo function it calls.
 
-#### `includes/helpers-border-style.php` — 5 function(s)
+#### `includes/helpers-border-style.php` — 17 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_border_style_allowed` | `function sgs_border_style_allowed(): array` | Every CSS border-style keyword an SGS border may emit. | no markup |
+| `sgs_border_sides` | `function sgs_border_sides(): array` | The four sides of a border box, in the order CSS shorthands list them. | no markup |
+| `sgs_border_value_tiers` | `function sgs_border_value_tiers( $raw ): array` | Read a style, colour or hover colour setting in the target shape into one value per device. | no markup |
 | `sgs_border_style_keyword` | `function sgs_border_style_keyword( $raw ): string` | Resolve a stored border-style value to the keyword a width paints with. | no markup |
+| `sgs_border_style_none_tiers` | `function sgs_border_style_none_tiers( array $style_tiers ): array` | Per device: whether the border style is `none` on every side. | no markup |
+| `sgs_border_style_is_none` | `function sgs_border_style_is_none( $raw ): bool` | Whether a stored style is the explicit `none`: every side is `none` on every device. | no markup |
+| `sgs_border_tier_selector` | `function sgs_border_tier_selector( string $selector ): string` | Raise a selector's specificity by one class, so a rule for a smaller device beats the caller's own rule for the same state whichever of the… | no markup |
+| `sgs_border_width_decl` | `function sgs_border_width_decl( $width_box ): string` | The `border-width` declaration for a 4-side width box, or '' when no side has a width. | no markup |
+| `sgs_border_style_decls` | `function sgs_border_style_decls( $value, bool $fill ): array` | The style declarations for one tier's value: a string is the `border-style` shorthand, a box is one longhand per side. | no markup |
+| `sgs_border_colour_decls` | `function sgs_border_colour_decls( $value ): array` | The border-colour declarations for one tier's value: a string is the `border-color` shorthand, a box is one longhand per side. | no markup |
 | `sgs_border_box_decls` | `function sgs_border_box_decls( $width_box, $style_raw ): array` | Build the border-style + border-width declarations for a 4-side width box and a stored style. | no markup |
 | `sgs_border_edge_width` | `function sgs_border_edge_width( $width_raw, $style_raw ): string` | The widest border a block draws, as a CSS length, for an element that rings itself inside its own border. | no markup |
+| `sgs_border_gradient_tiers` | `function sgs_border_gradient_tiers( $raw ): array` | Read a gradient setting in the target shape into one resolved gradient per device. | no markup |
+| `sgs_border_ring_width` | `function sgs_border_ring_width( $width_box, $fallback )` | The ring width for one device's width box: one length when every side has the same, else one length per side. | no markup |
+| `sgs_border_ring_tiers_css` | `function sgs_border_ring_tiers_css( string $selector, array $paints, array $hovers, array $widths, array…` | The gradient ring of one selector across the three devices: the desktop ring as sgs_border_gradient_css() prints it, then, for each smaller… | no markup |
+| `sgs_border_attrs_without_box` | `function sgs_border_attrs_without_box( array $attributes, string $prefix ): array` | The attributes without one prefix's border width, style and corner radius. | no markup |
 | `sgs_border_element_decls` | `function sgs_border_element_decls( array $attributes, string $prefix, string $selector, array $options =…` | Every border declaration one element needs: width, style, colour (flat or gradient, resting and hover) and corner radius at three tiers. | no markup |
 
-#### `includes/helpers-box.php` — 12 function(s)
+#### `includes/helpers-box.php` — 13 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -40,6 +52,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_corner_object_property_list` | `function sgs_corner_object_property_list( $box, string $prefix ): array` | Build one custom property per SET corner of a corner-keyed box object ("--sgs-x-radius-top-left:20px"), in top-left, top-right… | no markup |
 | `sgs_box_object_property_list` | `function sgs_box_object_property_list( $box, string $prefix ): array` | Build one custom property per SET side of a side-keyed box object ("--sgs-x-pad-top:20px"), in top, right, bottom, left order. The… | no markup |
 | `sgs_border_radius_tiers` | `function sgs_border_radius_tiers( array $attributes ): array` | Resolve a block's `borderRadius` attribute into desktop/tablet/mobile corner objects, shape-agnostic (Phase 2 tier-object migration… | no markup |
+| `sgs_border_radius_tier_corners` | `function sgs_border_radius_tier_corners( $value ): array` | One smaller device's radius as a corner object: a corner object stays, a plain length (a tier stored as one length) is every corner… | no markup |
 | `sgs_label_box_css_rule` | `function sgs_label_box_css_rule( array $box, string $selector ): string` | Build the SCOPED CSS for a label-style box on ONE selector. | no markup |
 
 #### `includes/helpers-brand-glyphs.php` — 9 function(s)
@@ -212,11 +225,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_cart_empty_state_html` | `function sgs_cart_empty_state_html( array $args ): string` | The drawer's empty state, centred: an optional picture, the heading, an optional body line, an optional button for one product and an… | tags a, button, div, p |
 | `sgs_cart_upsell_html` | `function sgs_cart_upsell_html( array $args ): string` | The upsell row: an optional picture, a heading, an optional line of text and an Add button for one product. It starts hidden; the view… | tags a, button, div, p |
 
-#### `includes/helpers-cart-panel-items-css.php` — 4 function(s)
+#### `includes/helpers-cart-panel-items-css.php` — 5 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_cart_qty_stepper_css` | `function sgs_cart_qty_stepper_css( array $attributes, string $p ): array` | Scoped CSS for the quantity stepper (itemQtyStyle "stepper"). | no markup |
+| `sgs_cart_border_rules` | `function sgs_cart_border_rules( array $border, string $selector, string $focus = ':focus-visible' ): array` | The CSS rules for one element's border, from sgs_border_element_decls(): its declarations at rest and at each device, the assembler's own… | no markup |
+| `sgs_cart_qty_stepper_css` | `function sgs_cart_qty_stepper_css( array $attributes, string $p ): array` | Scoped CSS for the quantity stepper (itemQtyStyle "stepper"): fill, text colour, border (width, style, colour, hover and corners) and… | no markup |
 | `sgs_cart_view_cart_css` | `function sgs_cart_view_cart_css( array $attributes, string $p ): array` | Scoped CSS for the "View cart" button or link: its text colour at rest and on hover or keyboard focus. Its typography prints through the… | no markup |
 | `sgs_cart_footer_band_css` | `function sgs_cart_footer_band_css( array $attributes, string $p ): array` | Scoped CSS for the note under the subtotal (its colour; its typography prints through the panel's shared typography loop) and the… | no markup |
 | `sgs_cart_drawer_extras_css` | `function sgs_cart_drawer_extras_css( array $attributes, string $p ): array` | Scoped CSS for the drawer's extra looks that are more than one declaration on one element: the text Remove link's decoration, the empty… | no markup |
@@ -420,17 +434,19 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_gradient_resolve_value` | `function sgs_gradient_resolve_value( string $value ): string` | Resolve a gradient attribute value to a literal CSS gradient string. | no markup |
 | `sgs_gradient_tone` | `function sgs_gradient_tone( string $value ): string` | Judge a gradient's tone as the WEIGHTED MEAN luminance of its stops — each stop weighted by the share of the 0-100% line closest to it… | no markup |
 
-#### `includes/helpers-grid-item.php` — 7 function(s)
+#### `includes/helpers-grid-item.php` — 9 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_grid_item_cell_filter` | `function sgs_grid_item_cell_filter( bool $under_inner = false ): string` | The `:not()` chain that turns "any direct child" into "a grid cell". | no markup |
 | `sgs_grid_item_cell_selectors` | `function sgs_grid_item_cell_selectors( string $uid ): array` | The two scoped cell selectors of one grid container instance, each at specificity (0,1,0): `.{uid} > :where(cell)` and `.{uid} >… | no markup |
 | `sgs_grid_item_settings` | `function sgs_grid_item_settings( array $attributes ): array` | Read the flat (scalar) grid-item attributes. A value of the wrong shape (an array where a string belongs) reads as unset, so a malformed… | no markup |
-| `sgs_grid_item_border_value` | `function sgs_grid_item_border_value( string $raw ): string` | Resolve a `gridItemBorder` shorthand ("1px solid primary") to a safe CSS `border` value: width and style as written, the colour through… | no markup |
-| `sgs_grid_item_vars` | `function sgs_grid_item_vars( array $s ): array` | The resting `--sgs-gi-*` declarations from the flat settings (ground, border, shadow, text colour). The background gradient, when valid, is… | no markup |
-| `sgs_grid_item_needs_scoped_css` | `function sgs_grid_item_needs_scoped_css( array $s ): bool` | Does any grid-item state need a scoped rule (and so a uid)? | no markup |
-| `sgs_grid_item_state_css` | `function sgs_grid_item_state_css( array $s, string $uid, array $attributes = array(), string $block_name = ''…` | The scoped grid-item state rules at both cell depths: background hover, text-colour gradient and hover, the border-gradient ring, and the… | no markup |
+| `sgs_grid_item_vars` | `function sgs_grid_item_vars( array $s ): array` | The resting `--sgs-gi-*` declarations from the flat settings (ground, shadow, text colour). The background gradient, when valid, is the… | no markup |
+| `sgs_grid_item_value_is_set` | `function sgs_grid_item_value_is_set( $value ): bool` | Does a stored border setting hold any value? A string, or a box or tier object with a non-empty string or number anywhere inside it. | no markup |
+| `sgs_grid_item_border_is_set` | `function sgs_grid_item_border_is_set( array $attributes ): bool` | Does the grid-item border group hold any value? Every attribute of the group (`gridItemBorderWidth`, `...Style`, `...Colour`… | no markup |
+| `sgs_grid_item_needs_scoped_css` | `function sgs_grid_item_needs_scoped_css( array $s, array $attributes = array() ): bool` | Does any grid-item state need a scoped rule (and so a uid)? | no markup |
+| `sgs_grid_item_border_css` | `function sgs_grid_item_border_css( array $attributes, string $uid ): string` | The grid-item border and corner radius at both cell depths, assembled by sgs_border_element_decls(). | no markup |
+| `sgs_grid_item_state_css` | `function sgs_grid_item_state_css( array $s, string $uid, array $attributes = array(), string $block_name = ''…` | The scoped grid-item state rules at both cell depths: the border (sgs_grid_item_border_css()), background hover, text-colour gradient and… | no markup |
 
 #### `includes/helpers-hover-lift.php` — 5 function(s)
 
@@ -1072,7 +1088,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_tiered_border_specs` | `function sgs_tiered_border_specs( $raw, string $prefix = 'border' ): array` | Responsive property specs for sgs_emit_responsive_css(): width a CSS length, style `none\|solid\|dashed\|dotted`, colour a palette slug or… | no markup |
+| `sgs_tiered_border_specs` | `function sgs_tiered_border_specs( $raw, string $prefix = 'border' ): array` | Responsive property specs for sgs_emit_responsive_css(): width a CSS length, style one of the nine sgs_border_style_allowed() keywords… | no markup |
 
 #### `includes/helpers-tokens.php` — 35 function(s)
 
@@ -1108,8 +1124,8 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_text_colour_gradient_fallback_rule` | `function sgs_text_colour_gradient_fallback_rule( string $selector, ?string $value ): string` | The `@supports not (background-clip: text)` fallback rule that MUST accompany `sgs_text_colour_decl()` whenever its input was a gradient (a… | no markup |
 | `sgs_text_colour_child_rules` | `function sgs_text_colour_child_rules( string $root_sel, array $child_suffixes, string $normal_value, string…` | Rules that carry a block's text colour (resting and hover, flat or gradient) onto the text elements inside it that paint their own `color`. | no markup |
 | `sgs_resolve_text_colour_or_gradient` | `function sgs_resolve_text_colour_or_gradient( ?string $flat_value, ?string $gradient_value ): string` | Resolve which of a text-colour attribute's two SIBLING values should be used — the flat colour attribute, or its `{attr}Gradient` sibling. | no markup |
-| `sgs_grid_border_parts` | `function sgs_grid_border_parts( string $value ): array` | Split a `gridItemBorder`-style CSS border SHORTHAND string ("1px solid #ccc") into its width/style/colour parts, order-independent. | no markup |
-| `sgs_border_gradient_css` | `function sgs_border_gradient_css( string $selector, string $normal_paint, ?string $hover_paint = null, string…` | Universal masked-`::before` gradient-border emitter (D636 border builder, 2026-08-16). `border-color` cannot legally hold a CSS gradient —… | no markup |
+| `sgs_border_ring_geometry` | `function sgs_border_ring_geometry( $width ): array` | The `margin` and `padding` a gradient ring uses to sit exactly over the border it replaces. | no markup |
+| `sgs_border_gradient_css` | `function sgs_border_gradient_css( string $selector, string $normal_paint, ?string $hover_paint = null, $width…` | Universal masked-`::before` gradient-border emitter (D636 border builder, 2026-08-16). `border-color` cannot legally hold a CSS gradient —… | no markup |
 | `sgs_emit_state_colour_css` | `function sgs_emit_state_colour_css( string $selector, array $decls_normal, array $decls_hover, array…` | Universal per-instance hover/focus-visible colour-state emitter. | no markup |
 | `sgs_font_size_value` | `function sgs_font_size_value( ?string $slug_or_value ): string` | Resolve a font-size attribute value to a CSS font-size string. | no markup |
 | `sgs_transition_vars` | `function sgs_transition_vars( array $attributes ): array` | Build CSS custom properties for transition duration and easing. | no markup |
@@ -1140,7 +1156,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_trust_bar_separator_glyph` | `function sgs_trust_bar_separator_glyph( array $attributes ): string` | The separator glyph the bar prints between its badges, in every badge style. | no markup |
 | `sgs_trust_bar_separator_html` | `function sgs_trust_bar_separator_html( string $glyph, bool $in_cell = false ): string` | The separator element for one badge. | tags span; aria aria-hidden |
 | `sgs_trust_bar_separator_css` | `function sgs_trust_bar_separator_css( array $attributes, string $uid_scope ): string` | Scoped CSS for the separator's colour. Unset takes the bar's text colour (the separator inherits it). | no markup |
-| `sgs_trust_bar_text_badge_css` | `function sgs_trust_bar_text_badge_css( array $attributes, string $badge_style, string $root_sel ): string` | Scoped CSS for the text-only badge's own look (fill, border colour and width, corner radius). Every value is unset by default: an unset one… | no markup |
+| `sgs_trust_bar_text_badge_css` | `function sgs_trust_bar_text_badge_css( array $attributes, string $badge_style, string $root_sel ): string` | Scoped CSS for the text-only badge's own look (fill, border and corner radius). Every value is unset by default: an unset one prints… | no markup |
 
 #### `includes/helpers-typography.php` — 8 function(s)
 
@@ -1163,7 +1179,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**113 files, 583 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**113 files, 599 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1173,6 +1189,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 |---|---|---|
 | `AuthoredText.js` | `AuthoredText (default)` | AuthoredText — the editor canvas's print of a typed rich value (a setting edited with `SgsFreeTextField type="rich"`), the twin… |
 | `BooleanResponsiveControl.js` | `BooleanResponsiveControl (default)` | BooleanResponsiveControl — a single ToggleControl on Desktop, a 3-way Inherit/On/Off switch on Tablet/Mobile, driven by the… |
+| `BorderSidesSwitch.js` | `BorderSidesSwitch (default)` | BorderSidesSwitch: the linked/unlinked sides toggle for a border's style and colour, drawn as the width's own |
 | `BorderStyleControl.js` | `BorderStyleControl (default)`, `ICON_BORDER_STYLES`, `ALL_BORDER_STYLES` | BorderStyleControl — thin SGS wrapper matching WP core's native `BorderControlStylePicker` exactly (Bean-directed, 2026-08-19). |
 | `BuiltinButtonPanel.js` | `BuiltinButtonPanel (default)`, `builtinButtonAttrName`, `builtinButtonAttrKeys`… | The built-in button kit's editor panel mount. |
 | `CarouselControls.js` | `CarouselControls (default)`, `carouselControlsAttrKeys`, `carouselControlsColourRows` | The carousel controls mount: one component for a slider block's arrows (and its pause button) and its dots. |
@@ -1244,12 +1261,12 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `SvgPartsControls.js` | `SvgPartsControls (default)` | Editor controls for SVG part animation (the `svgParts`, trigger and hover-cooldown attributes of a block that prints an inline… |
 | `SweepAngleControl.js` | `SweepAngleControl (default)` | SweepAngleControl — the directional sweep angle: one preset SelectControl (UI sugar) plus core's own AnglePickerControl, both… |
 | `TextAlignTierControl.js` | `TextAlignTierControl (default)`, `SGS_TEXT_ALIGN_OPTIONS` | TextAlignTierControl - the per-breakpoint text alignment row (FW-F). |
-| `TierBorderControl.js` | `TierBorderControl (default)` | TierBorderControl: one border (width, style, colour) per device, stored as `{desktop\|tablet\|mobile: {width, style, colour}}`.… |
+| `TierBorderControl.js` | `TierBorderControl (default)` | TierBorderControl: the border panel for a composite border, stored as one border per device, `{desktop\|tablet\|mobile: {width… |
 | `TierSelectControl.js` | `TierSelectControl (default)` | TierSelectControl - a per-breakpoint select for one keyword layout setting (cross-axis alignment, justify content, justify items… |
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**77 files.**
+**78 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 

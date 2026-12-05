@@ -3,7 +3,7 @@
  * Add-on price list helpers — Spec 43 FR-43-17/FR-43-18 (v1.4.0).
  *
  * Pure, side-effect-free lookups over the site-wide add-on price list
- * (WooCommerce > Add-on prices, includes/addon-price-list/). This file is in
+ * (SGS > Add-on prices, includes/addon-price-list/). This file is in
  * the global namespace and the list's API is in SGS\Blocks, so every call and
  * `function_exists()` check uses the fully qualified name; a bare name finds
  * nothing and every price silently disappears:

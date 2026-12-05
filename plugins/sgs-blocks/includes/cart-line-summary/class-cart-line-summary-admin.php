@@ -2,7 +2,7 @@
 /**
  * Cart line summary — "Shop wording" settings page.
  *
- * WooCommerce > Shop wording. A plain accessible form for the wording
+ * SGS > Shop wording. A plain accessible form for the wording
  * fields a client edits without code: the two lead words, the label
  * separator and the two add-to-bag toast sentences. The attribute renames and
  * size band stay as they are stored (the CLI seeder writes them); a save here
@@ -36,10 +36,10 @@ final class Cart_Line_Summary_Admin {
 		\add_action( 'admin_post_' . self::SAVE_ACTION, array( __CLASS__, 'handle_save' ) );
 	}
 
-	/** Register the submenu page under WooCommerce. */
+	/** Register the submenu page under the SGS menu. */
 	public static function add_menu_page(): void {
 		\add_submenu_page(
-			'woocommerce',
+			Sgs_Admin_Menu::MENU_SLUG,
 			\__( 'Shop wording', 'sgs-blocks' ),
 			\__( 'Shop wording', 'sgs-blocks' ),
 			self::CAP,

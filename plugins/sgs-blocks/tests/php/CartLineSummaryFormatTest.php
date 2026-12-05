@@ -1,7 +1,7 @@
 <?php
 /**
  * The line under a cart item's name can show its attribute values alone ("Classic oat · Milk choc") instead of
- * "Base: Classic oat · Chip: Milk choc" (wording option `labelFormat`, WooCommerce > Shop wording).
+ * "Base: Classic oat · Chip: Milk choc" (wording option `labelFormat`, SGS > Shop wording).
  *
  * Layer A is the one shaper every surface reads (the basket drawer, the cart page, the checkout and new order emails),
  * so the format is tested there and in the wording normaliser that stores it.

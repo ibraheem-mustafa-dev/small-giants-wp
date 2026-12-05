@@ -1,8 +1,8 @@
 <?php
 /**
- * SGS Add-on price list — WooCommerce settings page (Spec 43 FR-43-17).
+ * SGS Add-on price list — SGS settings page (Spec 43 FR-43-17).
  *
- * WooCommerce > Add-on prices. A plain accessible form: each group (key,
+ * SGS > Add-on prices. A plain accessible form: each group (key,
  * label) with a table of options (key, label, price) and Add option / Add
  * group / Remove buttons. Nonce + capability checked on save via
  * admin-post.php; the option is the only price authority (FR-43-18) so this
@@ -37,10 +37,10 @@ final class Addon_Price_List_Admin {
 		\add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 	}
 
-	/** Register the submenu page under WooCommerce. */
+	/** Register the submenu page under the SGS menu. */
 	public static function add_menu_page(): void {
 		\add_submenu_page(
-			'woocommerce',
+			Sgs_Admin_Menu::MENU_SLUG,
 			\__( 'Add-on prices', 'sgs-blocks' ),
 			\__( 'Add-on prices', 'sgs-blocks' ),
 			self::CAP,
