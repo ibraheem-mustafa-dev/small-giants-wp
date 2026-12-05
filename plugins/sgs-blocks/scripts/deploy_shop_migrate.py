@@ -27,12 +27,12 @@ build logs one line and does nothing. Two stages:
    count line, then (nothing refused) the real copy with `--user=Claude`, then a second dry run that must report 0 to delete,
    0 refused and 0 to write. Anything else ends the deploy non-zero with `[DEPLOYED-NEEDS-SHOP-COPY]`: the code is live.
 
-The pre-upload planner run catches a value the planner refuses (`sgs_shop_migrate_plan`). A refusal that depends on the
-templates (no block of that name in a shop template) is made inside the command class today (`run_templates`, which reads the
-site's templates itself); the check script runs it too when `SGS\\Blocks\\sgs_shop_migrate_run_templates( $table, $copy, $plan,
-$templates )` exists, `$templates` being a list of `array( 'slug' => string, 'content' => string )`, and returns
-`array( 'save' => ..., 'delete' => string[], 'refused' => array<string,string>, ... )` like `run_templates` does. Until it
-exists the post-upload dry run is the backstop for those.
+The pre-upload planner run catches every refusal the copy would make: a value the planner refuses (`sgs_shop_migrate_plan`)
+and one that depends on the templates (no block of that name in a shop template, no filter block for the switch), which
+`SGS\Blocks\sgs_shop_migrate_run_templates( $table, $copy, $plan, $templates )` in migrate.php makes for the command too.
+The check passes it the site's saved copy of each shop template, else the payload's file (a list of
+`array( 'slug' => string, 'content' => string )`). The check still asks `function_exists` first, so a payload whose migrate.php
+predates that function checks values only and leaves the template refusals to the post-upload dry run.
 """
 from __future__ import annotations
 
