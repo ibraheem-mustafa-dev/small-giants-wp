@@ -104,6 +104,23 @@ def test_must_fail_a_shared_rule_for_what_a_script_adds_still_selects(tmp_path):
         assert selected(tmp_path, record) == ['reach:assets/css/shared.css changed'], rule
 
 
+def test_must_fail_an_element_a_script_makes_counts_only_for_the_blocks_it_can_reach(tmp_path):
+    # a rule aimed at a bare <label> reaches block a only if a script that can reach block a makes one
+    sheet = put(tmp_path, 'assets/css/shared.css', SHEET + 'label{color:green}\n')
+    put(tmp_path, 'src/blocks/a/block.json', '{"name":"sgs/a"}')
+    panel = put(tmp_path, 'src/shared/panel.js', "document.querySelector('.sgs-panel').append(document.createElement('label'));\n")
+    ST.scripted_reset()
+    record = record_for(tmp_path, sheet)
+    # a page-wide script that makes its label in a panel block a never renders: deleting it moves nothing for a
+    panel.unlink()
+    ST.scripted_reset()
+    assert selected(tmp_path, record) == []
+    # a script that names one of block a's classes can put the label inside it: adding that one re-checks a
+    put(tmp_path, 'src/shared/a-labels.js', "document.querySelector('.sgs-a__x').append(document.createElement('label'));\n")
+    ST.scripted_reset()
+    assert selected(tmp_path, record) == ['reach:assets/css/shared.css changed']
+
+
 def test_must_fail_moving_a_rule_past_another_selects(tmp_path):
     ordered = '.sgs-a__x{color:red}\n.sgs-a{color:blue}\n.sgs-a__x{margin:0}\n'
     sheet = put(tmp_path, 'assets/css/shared.css', ordered)
