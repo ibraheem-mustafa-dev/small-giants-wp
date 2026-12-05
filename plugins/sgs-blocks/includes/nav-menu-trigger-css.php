@@ -394,16 +394,9 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 				),
 			)
 		);
-		$burger_border_width = is_array( $attributes['burgerBorderWidth'] ?? null ) ? sgs_box_object_shorthand( $attributes['burgerBorderWidth'] ) : null;
-		if ( null !== $burger_border_width && '' !== $burger_border_width ) {
-			$burger_border_style  = sgs_border_style_keyword( $attributes['burgerBorderStyle'] ?? '' );
-			$burger_border_colour = sgs_colour_value( (string) ( $attributes['burgerBorderColour'] ?? '' ) );
-			$css                 .= $burger_sel . '{border-style:' . $burger_border_style . ';border-width:' . esc_attr( $burger_border_width ) . ';'
-				. ( '' !== $burger_border_colour ? 'border-color:' . $burger_border_colour . ';' : '' ) . '}';
-		}
-		// The border's Hover colour (a flat colour, or one per device), through the shared assembler's hover half; its width and
-		// style are the rule above's.
-		$burger_hover_border = sgs_border_element_decls(
+		// The border (width, style, colour and its Hover colour) through the shared assembler: unset or a style alone prints
+		// nothing, so style.css's border:none stands; the corners stay the box rule's above.
+		$burger_border = sgs_border_element_decls(
 			$attributes,
 			'burger',
 			$burger_sel,
@@ -415,9 +408,18 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 				'radius' => false,
 			)
 		);
-		if ( array() !== $burger_hover_border['hover'] ) {
-			$css .= sgs_hover_state_rules( $burger_sel, implode( ';', $burger_hover_border['hover'] ), ':focus-visible' );
+		if ( array() !== $burger_border['base'] ) {
+			$css .= $burger_sel . '{' . implode( ';', $burger_border['base'] ) . ';}';
 		}
+		if ( array() !== $burger_border['hover'] ) {
+			$css .= sgs_hover_state_rules( $burger_sel, implode( ';', $burger_border['hover'] ), ':focus-visible' );
+		}
+		foreach ( array( 'tablet', 'mobile' ) as $burger_tier ) {
+			if ( array() !== $burger_border[ $burger_tier ] ) {
+				$css .= sgs_emit_tier_decls( $burger_sel, array( $burger_tier => $burger_border[ $burger_tier ] ) );
+			}
+		}
+		$css .= implode( '', $burger_border['rules'] );
 
 		/*
 		 * Menu-button LABEL typography. Scoped to the TEXT SPAN

@@ -786,11 +786,10 @@ if ( 'typed' === $source_mode ) {
 	// corners keep the label box's rule for a single length: a bare number is px and zero is no radius
 	// (sgs_product_card_radius_attr()). All unset print nothing.
 	$sgs_tag_border_sel   = '.' . $sgs_card_uid . '.sgs-product-card__tag--trial';
-	$sgs_tag_border_attrs = array_merge( $attributes, array( 'tagBorderRadius' => sgs_product_card_radius_attr( $attributes['tagBorderRadius'] ?? '' ) ) );
 	$sgs_tag_box_css     .= sgs_product_card_border_css(
 		$sgs_tag_border_sel,
 		sgs_border_element_decls(
-			$sgs_tag_border_attrs,
+			array_merge( $attributes, array( 'tagBorderRadius' => sgs_product_card_radius_attr( $attributes['tagBorderRadius'] ?? '' ) ) ),
 			'tag',
 			$sgs_tag_border_sel,
 			array(

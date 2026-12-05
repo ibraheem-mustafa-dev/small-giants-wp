@@ -106,7 +106,7 @@
 		{
 			"block": "nav-bar-menu",
 			"prefix": "burger",
-			"reason": "The burger trigger's border is hand-built in includes/nav-menu-trigger-css.php with per-device string radius and the trigger's own mode branches (icon, text, icon-and-text) and hover; moving it means rewriting that trigger painter, which the live header uses. Reader: includes/nav-menu-trigger-css.php."
+			"reason": "The burger's width, style, colour and Hover colour are painted by sgs_border_element_decls() in includes/nav-menu-trigger-css.php; its corners stay in that file's box rule (sgs_box_object_css_rule with burgerPadding), which prints the per-device radius beside the padding for the trigger's icon, text and icon-and-text modes. Reader: includes/nav-menu-trigger-css.php."
 		},
 		{
 			"block": "mega-panel",
