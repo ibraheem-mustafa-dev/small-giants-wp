@@ -63,6 +63,15 @@
     "order": 7
   },
   {
+    "id": "check-dead-controls-selftest",
+    "cmd": "node scripts/check-dead-controls.js --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 7
+  },
+  {
     "id": "check-dead-pattern-attrs",
     "cmd": "python scripts/check-dead-pattern-attrs.py --check",
     "tier": "fast",
