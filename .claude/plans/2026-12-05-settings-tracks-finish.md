@@ -50,6 +50,8 @@ Shop plan Tasks 2 to 5, in that plan's order, one agent per task, with these reu
 
 Detector: `python scripts/shop-settings/survey.py --check` reaches 0 at the end of shop Task 3.
 
+**Status:** done, merged on `main` (`bd22f4a14`, 5 December): shop plan Tasks 2 to 5 and the temporary deploy step that runs the copy on each site's first deploy with it; `survey.py --check` reports 0 findings; the PHP suite's 6155 tests pass but for the three known failures, and 323 site-build route tests pass. The shop plan's open items (under its Task 4) stay there.
+
 ## Task 5: Close (about 15 minutes)
 
 `/handoff`: LEDGER, the two plans archived when done, Spec 27 and Spec 48 rows, the deploy note for each site (render-scope list, the live shop's backup and basket, checkout and account checks). Then redo the backups on `B:\sgs-backups\` (Bean, 5 December): the copies there predate this day's later work (the shop settings on blocks, the review fixes, the record rewrite and shop Tasks 3 to 5), so take them again from the finished `main` and the local mirrors before the 120 GB drive is wiped.
