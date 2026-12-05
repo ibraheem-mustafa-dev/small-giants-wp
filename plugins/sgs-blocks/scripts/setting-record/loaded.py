@@ -80,6 +80,18 @@ def _drawn_with(plugin: Path, short: str) -> set:
     return names
 
 
+def block_scripts(plugin: Path, short: str) -> set:
+    """The plugin-relative scripts that run as part of the block: its folder's own front-end scripts and those of the blocks
+    drawn with it (_drawn_with), with everything they import. A page-wide script no block imports is left out: it runs on
+    the page but has no hold on the block."""
+    plugin = Path(plugin)
+    base = plugin.resolve()
+    mine = set()
+    for name in _drawn_with(plugin, short):
+        mine |= _reached(str(plugin), name)
+    return {f.relative_to(base).as_posix() for f in mine if base in f.parents}
+
+
 def shared_loaded(plugin: Path, short: str) -> set:
     """The plugin-relative src/shared files the block depends on."""
     plugin = Path(plugin)

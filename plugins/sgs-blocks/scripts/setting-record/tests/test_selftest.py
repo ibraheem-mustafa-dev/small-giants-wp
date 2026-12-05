@@ -60,6 +60,18 @@ def test_delete_rule_cuts_exactly_one_declaration(tmp_path):
     assert 'border-color' not in new and new.count('color:') == CSS.count('color:') - 1
 
 
+def test_delete_rule_prefers_a_property_no_php_prints_itself(tmp_path):
+    # a paint helper printing border-color makes the style.css border-color a fallback: the text colour is cut instead
+    plugin = make_plugin(tmp_path, '<?php')
+    (plugin / 'includes' / 'border.php').write_text("<?php $d[] = 'border-color:' . $c;", encoding='utf-8')
+    record = {**RECORD, 'entries': [*RECORD['entries'], entry('colourText', 'ROOT', ['color'])]}
+    f = S.pick_delete_rule(CSS, record, plugin)
+    assert f['expect'] == {'kind': 'remove', 'setting': 'colourText', 'part': 'ROOT', 'props': ['color']}
+    # with no such helper the border colour (alphabetically first) is still the pick
+    (plugin / 'includes' / 'border.php').unlink()
+    assert S.pick_delete_rule(CSS, record, plugin)['expect']['setting'] == 'borderColour'
+
+
 def test_rename_selector_changes_only_the_hover_of_the_entry(tmp_path):
     f = S.pick_rename_selector(CSS, RECORD)
     assert f['expect'] == {'kind': 'state', 'setting': 'colourHover', 'part': 'ROOT', 'state': 'active'}
@@ -72,6 +84,32 @@ def test_rename_selector_changes_only_the_hover_of_the_entry(tmp_path):
 def test_rename_selector_fails_without_a_candidate():
     with pytest.raises(S.NoCandidate):
         S.pick_rename_selector(CSS, {**RECORD, 'entries': [RECORD['entries'][0]]})
+
+
+def test_rename_selector_falls_back_to_the_hover_builder(tmp_path):
+    # every hover setting printed by PHP: the rename goes where sgs_hover_state_rules() builds hover selectors
+    record = {**RECORD, 'entries': [{**e, 'selector': ':where(:root) ' + e['selector']} if e.get('selector') else e for e in RECORD['entries']]}
+    builder = tmp_path / S.HOVER_BUILDER
+    builder.parent.mkdir(parents=True)
+    text = "<?php\n// a comment naming :hover\nfunction f( $part, $suffix ) {\n\t" + S.HOVER_BUILDER_LINE + "\n}\n"
+    builder.write_text(text, encoding='utf-8')
+    with pytest.raises(S.NoCandidate):
+        S.pick_rename_selector(CSS, record)  # no plugin to look in
+    f = S.pick_rename_selector(CSS, record, tmp_path)
+    assert f['file'] == S.HOVER_BUILDER and f['expect'] == {'kind': 'state', 'setting': '*', 'part': '*', 'state': 'active'}
+    S.apply_edit(builder, f['edit'])
+    assert builder.read_text(encoding='utf-8') == text.replace("$part . ':hover'", "$part . ':active'")
+    with pytest.raises(S.NoCandidate):
+        S.pick_rename_selector(CSS, {**record, 'entries': [e for e in record['entries'] if e['state'] != 'hover']}, tmp_path)
+
+
+def test_a_builder_rename_is_caught_by_any_hover_setting_now_active():
+    fault = {'expect': {'kind': 'state', 'setting': '*', 'part': '*', 'state': 'active'}}
+    moved = {'change': [{'setting': 'borderColourHover', 'part': 'ROOT', 'props': ['border-color'], 'record': [['hover']], 'code': [['active']]}]}
+    still = {'change': [{'setting': 'borderColourHover', 'part': 'ROOT', 'props': ['border-color'], 'record': [['hover']], 'code': [['hover']]}]}
+    assert S.judge(fault, moved)[0]
+    assert not S.judge(fault, still)[0]
+    assert not S.judge(fault, {})[0]
 
 
 def test_add_declaration_reads_a_written_property(tmp_path):

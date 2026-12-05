@@ -145,7 +145,7 @@ def block_inputs(plugin: Path, short: str, fixture: dict, shared: dict, fixtures
         if src != f:
             shipped[f'shipped:{rel}'] = file_hash(f)
         elif rel.endswith('.css') and rel.startswith(SHARED_SHEET_ROOTS):
-            reached[f'reach:{rel}'] = sheet_now(plugin, rel, classes, tags)
+            reached[f'reach:{rel}'] = sheet_now(plugin, rel, classes, tags, short)
         else:
             files.add(rel)
     out = {p: file_hash(plugin / p) for p in sorted(files)}
@@ -201,21 +201,51 @@ def _at_blocks(css: str) -> list:
 
 
 @lru_cache(maxsize=8)
-def scripted(plugin: str) -> tuple:
-    """(words, built prefixes, created tags) of the front-end scripts: what a script can put on a page that no render
-    prints."""
+def script_parts(plugin: str) -> tuple:
+    """((path, words, created tags), ...) of each front-end script."""
     import proof as PR
+    return tuple((rel, frozenset(SCRIPT_WORD.findall(text)), frozenset(t.lower() for t in CREATED_TAG.findall(text)))
+                 for rel, text in PR.front_end_scripts(plugin))
+
+
+@lru_cache(maxsize=8)
+def scripted(plugin: str) -> tuple:
+    """(words, built prefixes, created tags) of all the front-end scripts together: what a script can put on a page that
+    no render prints."""
     words, tags = set(), set()
-    for _rel_path, text in PR.front_end_scripts(plugin):
-        words.update(SCRIPT_WORD.findall(text))
-        tags.update(t.lower() for t in CREATED_TAG.findall(text))
+    for _rel, w, t in script_parts(plugin):
+        words |= w
+        tags |= t
     return frozenset(words), tuple(sorted(w for w in words if BUILT_PREFIX.match(w) and w.endswith(('-', '__')))), frozenset(tags)
+
+
+@lru_cache(maxsize=512)
+def scripted_for(plugin: str, short: str, classes: tuple) -> tuple:
+    """scripted() as it bears on one block. Every script's words and built prefixes count (a class a script names can go
+    on any element), but a created tag counts only from a script that can put it inside the block: one that runs as part of
+    the block (loaded.py::block_scripts: its own and its parents' scripts and what they import) or one that names one of
+    the block's rendered `classes`. A tag a page-wide script makes elsewhere (the shop filter panel's <label>) therefore does not count for a
+    heading, and deleting that script re-checks only the blocks it could reach. A page-wide script that finds a block by
+    something other than a class the block renders (a data attribute, a tag) is not counted for that block."""
+    import loaded as LD
+    words, prefixes, _ = scripted(plugin)
+    runs = LD.block_scripts(Path(plugin), short) if short else set()
+    named = set(classes)
+    made = set()
+    for rel, w, t in script_parts(plugin):
+        if t and (rel in runs or w & named):
+            made |= t
+    return words, prefixes, frozenset(made)
 
 
 def scripted_reset() -> None:
     """Forgets what the scripts hold (a test that writes one after a reading)."""
     import proof as PR
+    import loaded as LD
     scripted.cache_clear()
+    script_parts.cache_clear()
+    LD.reset()
+    scripted_for.cache_clear()
     PR.front_end_scripts.cache_clear()
     PR.corpus.cache_clear()
 
@@ -224,7 +254,7 @@ def sheet_reach(css: str, classes, tags, by_script=(frozenset(), (), frozenset()
     """One hash of what a shared stylesheet can do to the block's rendered elements: every rule that can reach one,
     in the order written, with its conditions, and the sheet's at-blocks. A class counts as present when a render prints
     it, when it is a state class, or when a front-end script names it or builds it from a prefix; a tag also when a
-    script creates it (`by_script`, scripted())."""
+    script that can reach the block creates it (`by_script`, scripted_for())."""
     import diff as D
     words, prefixes, made = by_script
     classes, tags = set(classes), set(tags) | set(made)
@@ -237,10 +267,12 @@ def sheet_reach(css: str, classes, tags, by_script=(frozenset(), (), frozenset()
     return text_hash(json.dumps([reaching, _at_blocks(re.sub(r'/\*.*?\*/', ' ', css, flags=re.S))]))
 
 
-def sheet_now(plugin: Path, rel: str, classes, tags) -> str:
-    """sheet_reach of a stylesheet as the file is now ('' when it is gone)."""
+def sheet_now(plugin: Path, rel: str, classes, tags, short: str) -> str:
+    """sheet_reach of a stylesheet as the file is now, for block `short` ('' when the file is gone)."""
     f = Path(plugin) / rel
-    return sheet_reach(f.read_text(encoding='utf-8'), classes, tags, scripted(str(plugin))) if f.is_file() else ''
+    if not f.is_file():
+        return ''
+    return sheet_reach(f.read_text(encoding='utf-8'), classes, tags, scripted_for(str(plugin), short, tuple(sorted(set(classes)))))
 
 
 def theme_rules(css: str) -> dict:
@@ -337,7 +369,7 @@ def input_now(plugin: Path, key: str, stamp: dict, block: str, fixtures: dict, f
     if key.startswith('shipped:'):
         return shipped_now(plugin, key.split(':', 1)[1])
     if key.startswith('reach:'):
-        return sheet_now(plugin, key.split(':', 1)[1], stamp.get('classes') or [], stamp.get('tags') or [])
+        return sheet_now(plugin, key.split(':', 1)[1], stamp.get('classes') or [], stamp.get('tags') or [], block.split('/', 1)[-1])
     if key.startswith('fixture:'):
         hit = [f for f in RN.fixture_files(fixture, fixtures_dir) if Path(f).name == key.split(':', 1)[1]]
         return file_hash(Path(hit[0])) if hit else ''
