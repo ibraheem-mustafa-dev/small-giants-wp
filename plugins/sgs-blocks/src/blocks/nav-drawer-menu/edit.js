@@ -125,6 +125,8 @@ export default function Edit( { attributes, setAttributes, name } ) {
 		submenuShadowColour,
 		submenuBorderColour,
 		submenuBorderColourGradient,
+		submenuBorderColourHover,
+		submenuBorderColourHoverGradient,
 		sublinkMarkerIcon,
 		submenuPadding,
 		submenuBorderWidth,
@@ -393,7 +395,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			attributes,
 			setAttributes,
 		} ),
-		// Normal-only, per FR-41-9 — no hover moment on the panel itself.
+		// The panel border has a Normal and a Hover state (the panel is hovered while the pointer is over it).
 		{
 			key: 'submenu-border',
 			label: __( 'Panel border colour', 'sgs-blocks' ),
@@ -412,6 +414,19 @@ export default function Edit( { attributes, setAttributes, name } ) {
 					onGradientChange: ( val ) =>
 						setAttributes( {
 							submenuBorderColourGradient: val ?? '',
+						} ),
+					linked: true,
+				},
+				{
+					key: 'hover',
+					label: __( 'Hover', 'sgs-blocks' ),
+					value: submenuBorderColourHover,
+					onChange: ( val ) =>
+						setAttributes( { submenuBorderColourHover: val ?? '' } ),
+					gradientValue: submenuBorderColourHoverGradient,
+					onGradientChange: ( val ) =>
+						setAttributes( {
+							submenuBorderColourHoverGradient: val ?? '',
 						} ),
 					linked: true,
 				},

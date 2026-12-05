@@ -89,7 +89,7 @@ final class CarouselDotsCssTest extends TestCase {
 
 	public function test_border_and_radius_print_on_the_resting_dot(): void {
 		$css = $this->dots( array( 'dotBorderWidth' => '2px', 'dotBorderColour' => '#ff0000', 'dotRadius' => '3px' ) );
-		$this->assertStringContainsString( '.u .dot::before{box-sizing:border-box;border-style:solid;border-width:2px;border-color:#ff0000;border-radius:3px;}', $css, 'MUST FAIL' );
+		$this->assertStringContainsString( '.u .dot::before{box-sizing:border-box;border-style:solid;border-width:2px 2px 2px 2px;border-color:#ff0000;border-radius:3px;}', $css, 'MUST FAIL' );
 		$colour_only = $this->dots( array( 'dotBorderColour' => '#ff0000' ) );
 		$this->assertStringNotContainsString( 'border-style', $colour_only, 'a colour with no width draws no border' );
 	}

@@ -251,11 +251,17 @@
 			"default": ""
 		},
 		"childIconBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"childIconBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"childIconBorderWidth": {
@@ -264,20 +270,11 @@
 			"description": "Border width {top,right,bottom,left} for every icon's shape. An icon's own border wins."
 		},
 		"childIconBorderStyle": {
-			"type": "string",
-			"default": "",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
+			"default": "",
 			"description": "Group default: '' paints solid when a width is set."
 		},
 		"childIconBrandHover": {

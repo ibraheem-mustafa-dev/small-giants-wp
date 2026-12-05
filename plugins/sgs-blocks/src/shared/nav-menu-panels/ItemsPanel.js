@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, RangeControl, SelectControl } from '@wordpress/components';
 import { SgsBorderControl, SgsLengthControl } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 
 /**
  * SGS Nav Bar/Drawer Menu (shared, sgs/nav-bar-menu + sgs/nav-drawer-menu) — Styles tab: the "Menu item" panel (Spec 36 §14.9.7).
@@ -72,8 +73,9 @@ export default function ItemsPanel( {
 				onStyleChange={ ( next ) =>
 					setAttributes( { itemBorderStyle: next || '' } )
 				}
-				radiusValues={ itemBorderRadius || {} }
-				onRadiusChange={ ( next ) =>
+				styleOptions={ ALL_BORDER_STYLES }
+				radiusValues={ { base: itemBorderRadius || {} } }
+				onRadiusChange={ ( _tier, next ) =>
 					setAttributes( { itemBorderRadius: next || {} } )
 				}
 			/>

@@ -21,6 +21,7 @@ require_once dirname( __DIR__ ) . '/helpers-button-preset.php';
 require_once dirname( __DIR__ ) . '/helpers-button-style.php';
 require_once __DIR__ . '/helpers-account-header.php';
 require_once __DIR__ . '/helpers-account-cells-css.php';
+require_once __DIR__ . '/helpers-account-border-compat.php';
 
 if ( ! function_exists( 'sgs_account_box_shape_css' ) ) {
 	/**
@@ -53,6 +54,9 @@ if ( ! function_exists( 'sgs_account_box_shape_css' ) ) {
 				'mobile' => $border['mobile'],
 			)
 		);
+		if ( $border['hover'] ) {
+			$css .= sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), ':focus-within' );
+		}
 		return $css;
 	}
 }
@@ -78,6 +82,7 @@ if ( ! function_exists( 'sgs_account_menu_look_css' ) ) {
 	 * @return string CSS text (may be '').
 	 */
 	function sgs_account_menu_look_css( array $attributes, string $root_sel ): string {
+		$attributes = sgs_account_border_attrs( $attributes );
 		$tiered = sgs_object_attr_keys( 'sgs/account' );
 		$css    = array();
 		$bar    = $root_sel . ' nav.woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link.is-active > a::after';
@@ -118,8 +123,11 @@ if ( ! function_exists( 'sgs_account_menu_look_css' ) ) {
 			'menuItem',
 			$item,
 			array(
-				'colour' => array( 'base' => 'menuItemBorderColour' ),
-				'radius' => false,
+				'colour' => array(
+					'base'  => 'menuItemBorderColour',
+					'hover' => 'menuItemBorderColourHover',
+				),
+				'radius' => 'menuItemRadius',
 			)
 		);
 		$shadow = sgs_shadow_decls(
@@ -140,6 +148,7 @@ if ( ! function_exists( 'sgs_account_menu_look_css' ) ) {
 				'mobile' => $border['mobile'],
 			)
 		);
+		$css[]  = $border['hover'] ? sgs_hover_state_rules( $item, implode( ';', $border['hover'] ), ':focus-visible' ) : '';
 		$css[] = sgs_typography_css_rule( $attributes, 'menuCount', $root_sel . ' .sgs-account__menu-count', '', false, false, $tiered );
 		$css[] = sgs_text_states_css( $root_sel . ' .sgs-account__menu-count', $attributes, array( 'base' => 'menuCountColour' ) );
 		return implode( '', array_filter( $css ) );
@@ -155,6 +164,7 @@ if ( ! function_exists( 'sgs_account_orders_look_css' ) ) {
 	 * @return string CSS text (may be '').
 	 */
 	function sgs_account_orders_look_css( array $attributes, string $root_sel ): string {
+		$attributes = sgs_account_border_attrs( $attributes );
 		$tiered = sgs_object_attr_keys( 'sgs/account' );
 		$css    = array();
 
@@ -170,9 +180,12 @@ if ( ! function_exists( 'sgs_account_orders_look_css' ) ) {
 				'ordersRow',
 				$row,
 				array(
-					'colour'         => array( 'base' => 'ordersRowBorderColour' ),
+					'colour'         => array(
+						'base'  => 'ordersRowBorderColour',
+						'hover' => 'ordersRowBorderColourHover',
+					),
 					'colour_default' => 'var(--wp--preset--color--border, #e2e2e2)',
-					'radius'         => false,
+					'radius'         => 'ordersRowRadius',
 					'facts'          => true,
 				)
 			);
@@ -212,14 +225,21 @@ if ( ! function_exists( 'sgs_account_orders_look_css' ) ) {
 			// A frame is a width (or the style none) the setting holds; the colour alone paints the hairlines, not a frame.
 			$has_frame  = array() !== preg_grep( '/^border-(?:width|style)\b/', array_merge( $row_border['base'], $row_border['tablet'], $row_border['mobile'] ) ) || array() !== $row_border['rules'];
 			if ( $has_frame ) {
-				$css[] = $row_border['base'] ? $row . '{' . implode( ';', $row_border['base'] ) . ';}' : '';
-				$css[] = implode( '', $row_border['rules'] );
-				$css[] = sgs_emit_tier_decls(
-					$row,
+				$css[] = sgs_account_cell_border_rules( $row_border, $row, ':focus-within' );
+			} else {
+				// No frame: the colour alone paints the hairlines, so only the corners print.
+				$corners = static function ( array $decls ): array {
+					return array_values( preg_grep( '/^border(?:-[a-z]+){0,2}-radius:/', $decls ) );
+				};
+				$css[]   = sgs_account_cell_border_rules(
 					array(
-						'tablet' => $row_border['tablet'],
-						'mobile' => $row_border['mobile'],
-					)
+						'base'   => $corners( $row_border['base'] ),
+						'tablet' => $corners( $row_border['tablet'] ),
+						'mobile' => $corners( $row_border['mobile'] ),
+						'hover'  => array(),
+						'rules'  => array(),
+					),
+					$row
 				);
 			}
 			// A gap makes the rows separate cards: the list drops its hairline fill and frame, and a row with no frame of
@@ -284,7 +304,22 @@ if ( ! function_exists( 'sgs_account_orders_look_css' ) ) {
 		if ( ! empty( $attributes['ordersEmptyState'] ) ) {
 			$card  = $root_sel . ' .sgs-account__orders-empty';
 			$css[] = sgs_fill_states_css( $card, $attributes, array( 'base' => 'ordersEmptyBackground' ) );
-			$css[] = sgs_border_states_css( $card, $attributes, array( 'base' => 'ordersEmptyBorderColour' ) );
+			$css[] = sgs_account_cell_border_rules(
+				sgs_border_element_decls(
+					$attributes,
+					'ordersEmpty',
+					$card,
+					array(
+						'colour' => array(
+							'base'  => 'ordersEmptyBorderColour',
+							'hover' => 'ordersEmptyBorderColourHover',
+						),
+						'radius' => false,
+					)
+				),
+				$card,
+				':focus-within'
+			);
 			$css[] = sgs_emit_responsive_css(
 				$card,
 				array(
@@ -321,7 +356,10 @@ if ( ! function_exists( 'sgs_account_address_look_css' ) ) {
 			'addressCard',
 			$card,
 			array(
-				'colour' => array( 'base' => 'addressCardBorderColour' ),
+				'colour' => array(
+					'base'  => 'addressCardBorderColour',
+					'hover' => 'addressCardBorderColourHover',
+				),
 				'radius' => 'addressCardBorderRadius',
 			)
 		);
@@ -545,6 +583,7 @@ if ( ! function_exists( 'sgs_account_look_css' ) ) {
 	 * @return string CSS text (may be '').
 	 */
 	function sgs_account_look_css( array $attributes, string $root_sel ): string {
+		$attributes = sgs_account_border_attrs( $attributes );
 		return sgs_account_menu_look_css( $attributes, $root_sel )
 			. sgs_account_orders_look_css( $attributes, $root_sel )
 			. sgs_account_order_detail_look_css( $attributes, $root_sel )

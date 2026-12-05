@@ -35,6 +35,7 @@ import {
 	FlexWrapControl,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 
 import {
 	openStatusColourRows,
@@ -725,6 +726,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

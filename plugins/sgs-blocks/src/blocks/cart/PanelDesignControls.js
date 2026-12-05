@@ -3,6 +3,7 @@ import { PanelBody, RangeControl } from '@wordpress/components';
 import {
 	ResponsiveBoxControl,
 	ResponsiveOverride,
+	SgsBorderControl,
 	SgsLengthControl,
 	SeparatorsPanel,
 	ShadowControl,
@@ -10,6 +11,10 @@ import {
 	TypographyControls,
 } from '../../components';
 import EasingAtom from '../../components/motion/EasingAtom';
+import {
+	borderRadiusTiers,
+	borderRadiusWriter,
+} from '../../utils/border-control-props';
 import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 
 // Typography per panel text element: [prefix, label, fields]. The fields match
@@ -225,14 +230,17 @@ export default function PanelDesignControls( {
 					/>
 				) ) }
 				{ RADII.map( ( [ attr, label ] ) => (
-					<SgsLengthControl
+					<SgsBorderControl
 						key={ attr }
-						presets={ false }
-						label={ label }
-						value={ attributes[ attr ] || '' }
-						onChange={ ( val ) =>
-							setAttributes( { [ attr ]: val || '' } )
-						}
+						showWidth={ false }
+						showColour={ false }
+						radiusLabel={ label }
+						radiusValues={ borderRadiusTiers( attributes[ attr ] ) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							attr
+						) }
 					/>
 				) ) }
 			</PanelBody>

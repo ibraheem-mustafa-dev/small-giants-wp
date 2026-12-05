@@ -145,8 +145,10 @@ function classifyBlock( slug, blockJson ) {
 	if ( attrs.borderWidth.type !== 'object' ) {
 		return { slug, ok: false, reason: `borderWidth is type "${ attrs.borderWidth.type }", expected object` };
 	}
-	if ( attrs.borderStyle.type !== 'string' ) {
-		return { slug, ok: false, reason: `borderStyle is type "${ attrs.borderStyle.type }", expected string` };
+	// A style is a keyword string, or the per-side / per-device object (type ["string","object"], no enum).
+	const styleTypes = [].concat( attrs.borderStyle.type );
+	if ( ! styleTypes.includes( 'string' ) ) {
+		return { slug, ok: false, reason: `borderStyle is type "${ styleTypes.join( '|' ) }", expected string or string|object` };
 	}
 
 	// The enum, when declared, is the contract. WP silently coerces an

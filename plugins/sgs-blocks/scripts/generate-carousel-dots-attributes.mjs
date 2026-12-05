@@ -162,7 +162,7 @@ function selfTest() {
 	const namesOf = ( text ) => generatedOf( text ).map( ( [ n ] ) => n );
 
 	// The registry: typed, roled, every row names a property, no base twice; an object row is a tier object.
-	ck( 'the registry has the nine dot settings', registry.rows.length === 9 );
+	ck( 'the registry has the eleven dot settings', registry.rows.length === 11 );
 	ck( 'registry: the size, gap and active width rows are {desktop,tablet,mobile} objects', [ 'Size', 'ActiveWidth', 'Gap' ].every( ( b ) => registry.rows.find( ( r ) => r.base === b )?.tier_shape === 'tier_object' ) );
 	ck( 'registry: a row with no property fails validation naming it', throws( () => loadRegistryFrom( { rows: [ { base: 'Size', type: 'object', role: 'layout', tier_shape: 'tier_object' } ] } ) ).includes( '"Size"' ) );
 	ck( 'registry: a repeated base fails validation', throws( () => loadRegistryFrom( { rows: [ ...registry.rows, registry.rows[ 0 ] ] } ) ).includes( 'twice' ) );
@@ -177,13 +177,15 @@ function selfTest() {
 		dotGap: 'object',
 		dotColourActive: 'string',
 		dotColourHover: 'string',
-		dotBorderWidth: 'string',
-		dotBorderColour: 'string',
-		dotRadius: 'string',
+		dotBorderWidth: [ 'string', 'object' ],
+		dotBorderColour: [ 'string', 'object' ],
+		dotBorderColourHover: [ 'string', 'object' ],
+		dotBorderStyle: [ 'string', 'object' ],
+		dotRadius: [ 'string', 'object' ],
 	};
 	ck(
-		'declaration: writes the eight settings the block does not hold itself, with their types',
-		JSON.stringify( Object.keys( written ).sort() ) === JSON.stringify( Object.keys( expected ).sort() ) && Object.entries( expected ).every( ( [ n, t ] ) => written[ n ]?.type === t )
+		'declaration: writes the ten settings the block does not hold itself, with their types',
+		JSON.stringify( Object.keys( written ).sort() ) === JSON.stringify( Object.keys( expected ).sort() ) && Object.entries( expected ).every( ( [ n, t ] ) => JSON.stringify( written[ n ]?.type ) === JSON.stringify( t ) )
 	);
 	ck( 'declaration: a generated attribute carries no default', Object.values( written ).every( ( d ) => ! ( 'default' in d ) ) );
 	ck( 'kept: the block\'s own dotColour (string) stays one line with no generated mark', ! ( 'dotColour' in written ) && done.next.split( '\n' ).filter( ( l ) => l.includes( '"dotColour"' ) ).length === 1 && done.kept.includes( 'sgs/dots-fixture dotColour' ) );
@@ -195,6 +197,13 @@ function selfTest() {
 	clash.attributes.dotGap = { type: 'string' };
 	const clashMessage = throws( () => planBlock( JSON.stringify( clash, null, '\t' ), registry, new Set() ) );
 	ck( 'type clash: both clashing own attributes are named, with the type the kit needs', clashMessage.includes( '"dotSize"' ) && clashMessage.includes( '"dotGap"' ) && clashMessage.includes( 'needs "object"' ) );
+
+	const unionClash = JSON.parse( FIXTURE_BLOCK );
+	unionClash.attributes.dotBorderColour = { type: 'string' };
+	ck( 'type clash: an own border colour typed only string is refused (the kit needs the string or object union)', throws( () => planBlock( JSON.stringify( unionClash, null, '\t' ), registry, new Set() ) ).includes( '["string","object"]' ) );
+	const unionKept = JSON.parse( FIXTURE_BLOCK );
+	unionKept.attributes.dotBorderColour = { type: [ 'string', 'object' ], default: '' };
+	ck( 'kept: an own border colour already the union is kept as the block\'s own', planBlock( JSON.stringify( unionKept, null, '\t' ), registry, new Set() ).kept.includes( 'sgs/dots-fixture dotBorderColour' ) );
 
 	// 3. The declaration is validated.
 	const noPrefix = JSON.parse( FIXTURE_BLOCK );
@@ -217,7 +226,7 @@ function selfTest() {
 	const overridden = applyOverrideEntries( FIXTURE_OVERRIDES, done.entries );
 	ck( 'idempotence: a second block.json run changes nothing', planBlock( done.next, registry, new Set() ).next === done.next );
 	ck( 'idempotence: a second override run changes nothing', applyOverrideEntries( overridden, done.entries ) === overridden );
-	ck( 'override file: keeps the hand-written entry and gains one per setting', JSON.parse( overridden ).entries.length === 1 + done.entries.length && done.entries.length === 9 );
+	ck( 'override file: keeps the hand-written entry and gains one per setting', JSON.parse( overridden ).entries.length === 1 + done.entries.length && done.entries.length === 11 );
 	const tampered = done.next.replace( /("dotSize": \{"type":)"object"/, '$1"string"' );
 	ck( 'drift check: an edited generated attribute differs from what a run writes', tampered !== done.next && planBlock( tampered, registry, new Set() ).next !== tampered );
 	ck(

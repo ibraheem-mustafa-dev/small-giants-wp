@@ -1,6 +1,6 @@
 /**
  * Colour rows for sgs/product-card's card parts that the main colour list in
- * edit.js doesn't build: the card's hover border colour, the RRP colour, the
+ * edit.js doesn't build: the RRP colour, the
  * photo's fill, the no-photo label, the colour dots' ring and the wishlist
  * heart's ring.
  * Both apply in typed and bound modes (includes/product-card-card-parts.php
@@ -15,29 +15,17 @@ import { __ } from '@wordpress/i18n';
  */
 export function cardPartColourRows( attributes, setAttributes ) {
 	const {
-		borderColourHover,
 		rrpColour,
 		noImageLabelColour,
 		swatchBorderColour,
+		swatchBorderColourHover,
 		swatchMoreBorderColour,
+		swatchMoreBorderColourHover,
 		wishlistBorderColour,
+		wishlistBorderColourHover,
 	} = attributes;
 
 	return [
-		{
-			key: 'cardBorderHover',
-			label: __( 'Card border colour on hover', 'sgs-blocks' ),
-			states: [
-				{
-					key: 'hover',
-					label: __( 'Hover', 'sgs-blocks' ),
-					value: borderColourHover,
-					onChange: ( val ) =>
-						setAttributes( { borderColourHover: val ?? '' } ),
-					linked: true,
-				},
-			],
-		},
 		{
 			key: 'rrp',
 			label: __( 'RRP colour', 'sgs-blocks' ),
@@ -78,6 +66,14 @@ export function cardPartColourRows( attributes, setAttributes ) {
 						setAttributes( { swatchBorderColour: val ?? '' } ),
 					linked: true,
 				},
+				{
+					key: 'hover',
+					label: __( 'Hover', 'sgs-blocks' ),
+					value: swatchBorderColourHover,
+					onChange: ( val ) =>
+						setAttributes( { swatchBorderColourHover: val ?? '' } ),
+					linked: true,
+				},
 			],
 		},
 		{
@@ -92,6 +88,16 @@ export function cardPartColourRows( attributes, setAttributes ) {
 						setAttributes( { swatchMoreBorderColour: val ?? '' } ),
 					linked: true,
 				},
+				{
+					key: 'hover',
+					label: __( 'Hover', 'sgs-blocks' ),
+					value: swatchMoreBorderColourHover,
+					onChange: ( val ) =>
+						setAttributes( {
+							swatchMoreBorderColourHover: val ?? '',
+						} ),
+					linked: true,
+				},
 			],
 		},
 		{
@@ -104,6 +110,16 @@ export function cardPartColourRows( attributes, setAttributes ) {
 					value: wishlistBorderColour,
 					onChange: ( val ) =>
 						setAttributes( { wishlistBorderColour: val ?? '' } ),
+					linked: true,
+				},
+				{
+					key: 'hover',
+					label: __( 'Hover', 'sgs-blocks' ),
+					value: wishlistBorderColourHover,
+					onChange: ( val ) =>
+						setAttributes( {
+							wishlistBorderColourHover: val ?? '',
+						} ),
 					linked: true,
 				},
 			],

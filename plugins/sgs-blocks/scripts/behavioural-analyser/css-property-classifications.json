@@ -31,15 +31,6 @@
     },
     {
       "slug": "sgs/accordion",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/accordion",
       "attr": "categoryEyebrowColour",
       "fields": {
         "css_property": "color",
@@ -127,14 +118,6 @@
       "attr": "filterBandBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "filterbar"
-      }
-    },
-    {
-      "slug": "sgs/accordion",
-      "attr": "filterBandBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "filterbar"
       }
     },
@@ -661,14 +644,6 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "addressCardBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "addressCard"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "addressCardPadding",
       "fields": {
         "css_property": "padding",
@@ -1087,15 +1062,6 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "cardBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "cardBox"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "cardBorderStyle",
       "fields": {
         "css_property": "border-style",
@@ -1438,30 +1404,6 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "emptyStateBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "orders-empty-actions"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "emptyStateBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "orders-empty-actions"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "emptyStateBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "orders-empty-actions"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "emptyStateColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -1473,22 +1415,6 @@
       "attr": "emptyStateColourBackgroundHover",
       "fields": {
         "css_property": "background-color",
-        "css_element": "orders-empty-actions"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "emptyStateColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "css_element": "orders-empty-actions"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "emptyStateColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
         "css_element": "orders-empty-actions"
       }
     },
@@ -1606,26 +1532,9 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "fieldBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "fieldInput"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "fieldBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "fieldInput"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "fieldBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "fieldInput"
       }
     },
@@ -2390,39 +2299,6 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "loginButtonBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "loginButton"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "loginButtonBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "loginButton"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "loginButtonBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "loginButton"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "loginButtonColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "loginButton"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "loginButtonFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -2849,14 +2725,6 @@
       "attr": "menuItemBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "menuItem"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "menuItemBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "menuItem"
       }
     },
@@ -3359,15 +3227,6 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "ordersEmptyBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "ordersEmpty"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "ordersEmptyPadding",
       "fields": {
         "css_property": "padding",
@@ -3671,14 +3530,6 @@
       "attr": "ordersRowBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "ordersRows"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "ordersRowBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "ordersRows"
       }
     },
@@ -4128,14 +3979,6 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "signedOutCardBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "signedOutCard"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "signedOutCardPadding",
       "fields": {
         "css_property": "padding",
@@ -4351,30 +4194,6 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "signedOutRegisterBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "signed-out-register"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "signedOutRegisterBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "signed-out-register"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "signedOutRegisterBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "signed-out-register"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "signedOutRegisterColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -4386,22 +4205,6 @@
       "attr": "signedOutRegisterColourBackgroundHover",
       "fields": {
         "css_property": "background-color",
-        "css_element": "signed-out-register"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "signedOutRegisterColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "css_element": "signed-out-register"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "signedOutRegisterColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
         "css_element": "signed-out-register"
       }
     },
@@ -4519,30 +4322,6 @@
     },
     {
       "slug": "sgs/account",
-      "attr": "signedOutSignInBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "signed-out-sign-in"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "signedOutSignInBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "signed-out-sign-in"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "signedOutSignInBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "signed-out-sign-in"
-      }
-    },
-    {
-      "slug": "sgs/account",
       "attr": "signedOutSignInColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -4554,22 +4333,6 @@
       "attr": "signedOutSignInColourBackgroundHover",
       "fields": {
         "css_property": "background-color",
-        "css_element": "signed-out-sign-in"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "signedOutSignInColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "css_element": "signed-out-sign-in"
-      }
-    },
-    {
-      "slug": "sgs/account",
-      "attr": "signedOutSignInColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
         "css_element": "signed-out-sign-in"
       }
     },
@@ -4749,14 +4512,6 @@
     },
     {
       "slug": "sgs/audio",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/audio",
       "attr": "margin",
       "fields": {
         "css_property": "margin",
@@ -4776,14 +4531,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/before-after",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -5006,14 +4753,6 @@
     },
     {
       "slug": "sgs/brand-strip",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "strip-spacing"
-      }
-    },
-    {
-      "slug": "sgs/brand-strip",
       "attr": "brandTextColour",
       "fields": {
         "css_property": "color",
@@ -5099,20 +4838,19 @@
     },
     {
       "slug": "sgs/brand-strip",
-      "attr": "itemBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "css_element": "item",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/brand-strip",
       "attr": "logoGap",
       "fields": {
         "css_property": "gap",
         "css_layer": "GRID",
         "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/brand-strip",
+      "attr": "logoLayout",
+      "fields": {
+        "css_property": "border-color,height,max-width,min-height,width",
+        "css_layer": "OUTER"
       }
     },
     {
@@ -5321,18 +5059,9 @@
     },
     {
       "slug": "sgs/brand-strip",
-      "attr": "tileBorderColour",
+      "attr": "tileBorderStyle",
       "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "tile"
-      }
-    },
-    {
-      "slug": "sgs/brand-strip",
-      "attr": "tileBorderWidth",
-      "fields": {
-        "css_property": "border-width",
+        "css_property": "border-style",
         "css_element": "tile"
       }
     },
@@ -5341,14 +5070,6 @@
       "attr": "tilePadding",
       "fields": {
         "css_property": "padding",
-        "css_element": "tile"
-      }
-    },
-    {
-      "slug": "sgs/brand-strip",
-      "attr": "tileRadius",
-      "fields": {
-        "css_property": "border-radius",
         "css_element": "tile"
       }
     },
@@ -5499,14 +5220,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/breadcrumbs",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -5807,14 +5520,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/business-info",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -6460,15 +6165,6 @@
     },
     {
       "slug": "sgs/buybox",
-      "attr": "addToCartColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "add-to-cart"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
       "attr": "addToCartFontSize",
       "fields": {
         "css_property": "font-size",
@@ -6569,14 +6265,6 @@
     },
     {
       "slug": "sgs/buybox",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
       "attr": "flowOpenerStyle",
       "fields": {
         "css_property": "border-color,border-radius,border-width,box-shadow,color,font-weight,letter-spacing,rotate,scale,text-transform,transform",
@@ -6604,14 +6292,6 @@
       "attr": "galleryStickerBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "gallery-sticker"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
-      "attr": "galleryStickerBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "gallery-sticker"
       }
     },
@@ -7773,26 +7453,10 @@
     },
     {
       "slug": "sgs/buybox",
-      "attr": "pickOptionRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "pick-option"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
       "attr": "pickPricedGap",
       "fields": {
         "css_property": "gap",
         "css_layer": "GRID",
-        "css_element": "pick-box"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
-      "attr": "pickPricedRadius",
-      "fields": {
-        "css_property": "border-radius",
         "css_element": "pick-box"
       }
     },
@@ -7978,23 +7642,6 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "picker-box"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
-      "attr": "pickerBoxBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "picker-box"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
-      "attr": "pickerBoxBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "picker-box"
       }
     },
@@ -8286,14 +7933,6 @@
       "attr": "rrpPillPadding",
       "fields": {
         "css_property": "padding",
-        "css_element": "rrp-pill"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
-      "attr": "rrpPillRadius",
-      "fields": {
-        "css_property": "border-radius",
         "css_element": "rrp-pill"
       }
     },
@@ -9134,28 +8773,9 @@
     },
     {
       "slug": "sgs/card-grid",
-      "attr": "borderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/card-grid",
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/card-grid",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -9179,27 +8799,10 @@
     },
     {
       "slug": "sgs/card-grid",
-      "attr": "cardBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item"
-      }
-    },
-    {
-      "slug": "sgs/card-grid",
       "attr": "cardPadding",
       "fields": {
         "css_property": "padding",
         "css_element": "body"
-      }
-    },
-    {
-      "slug": "sgs/card-grid",
-      "attr": "cardRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "item"
       }
     },
     {
@@ -10091,14 +9694,6 @@
     },
     {
       "slug": "sgs/cart",
-      "attr": "freeDeliveryBandBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "freeDeliveryBand"
-      }
-    },
-    {
-      "slug": "sgs/cart",
       "attr": "freeDeliveryBandPadding",
       "fields": {
         "css_property": "padding",
@@ -10191,25 +9786,9 @@
     },
     {
       "slug": "sgs/cart",
-      "attr": "giftBoxBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "giftBox"
-      }
-    },
-    {
-      "slug": "sgs/cart",
       "attr": "giftFieldBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "giftMessage"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "giftFieldBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "giftMessage"
       }
     },
@@ -10458,14 +10037,6 @@
     },
     {
       "slug": "sgs/cart",
-      "attr": "itemQtyBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "itemQty"
-      }
-    },
-    {
-      "slug": "sgs/cart",
       "attr": "itemQtyFontSize",
       "fields": {
         "css_property": "font-size",
@@ -10478,15 +10049,6 @@
       "fields": {
         "css_property": "font-weight",
         "css_element": "itemQty"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "itemRemoveBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "itemRemove"
       }
     },
     {
@@ -10622,24 +10184,6 @@
         "css_property": "background-color",
         "role": "color",
         "css_element": "panelFooter"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "panelFooterBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "panelFooter"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "panelHeadBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "panelHead"
       }
     },
     {
@@ -10871,14 +10415,6 @@
     },
     {
       "slug": "sgs/cart",
-      "attr": "pillBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "pill"
-      }
-    },
-    {
-      "slug": "sgs/cart",
       "attr": "pillFontSize",
       "fields": {
         "css_property": "font-size",
@@ -10964,14 +10500,6 @@
     },
     {
       "slug": "sgs/cart",
-      "attr": "triggerBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "trigger"
-      }
-    },
-    {
-      "slug": "sgs/cart",
       "attr": "triggerPadding",
       "fields": {
         "css_property": "padding",
@@ -10992,14 +10520,6 @@
       "attr": "upsellButtonBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "upsellButton"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "upsellButtonBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "upsellButton"
       }
     },
@@ -11064,33 +10584,6 @@
     },
     {
       "slug": "sgs/choice-flow",
-      "attr": "backBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_layer": "CONTENT",
-        "css_element": "back"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
-      "attr": "backBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_layer": "CONTENT",
-        "css_element": "back"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
-      "attr": "backBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "CONTENT",
-        "css_element": "back"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
       "attr": "backColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -11104,27 +10597,6 @@
       "attr": "backColourBackgroundHover",
       "fields": {
         "css_property": "background-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "back",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
-      "attr": "backColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "back"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
-      "attr": "backColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
         "role": "color",
         "css_layer": "CONTENT",
         "css_element": "back",
@@ -11282,27 +10754,6 @@
     },
     {
       "slug": "sgs/choice-flow",
-      "attr": "infoToggleBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "info-toggle"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
-      "attr": "infoToggleBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "info-toggle",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
       "attr": "infoToggleColour",
       "fields": {
         "css_property": "color",
@@ -11364,14 +10815,6 @@
         "role": "color",
         "css_layer": "CONTENT",
         "css_element": "progress-track"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
-      "attr": "stageNoteBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "css_element": "summary-note"
       }
     },
     {
@@ -11454,14 +10897,6 @@
     },
     {
       "slug": "sgs/choice-flow-question",
-      "attr": "optionBadgeRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "option-badge"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow-question",
       "attr": "optionBadgeTextColour",
       "fields": {
         "css_property": "color",
@@ -11471,27 +10906,9 @@
     },
     {
       "slug": "sgs/choice-flow-question",
-      "attr": "optionCardBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_layer": "CONTENT",
-        "css_element": "option-card"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow-question",
       "attr": "optionCardBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "CONTENT",
-        "css_element": "option-card"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow-question",
-      "attr": "optionCardBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "CONTENT",
         "css_element": "option-card"
       }
@@ -11511,27 +10928,6 @@
       "attr": "optionCardColourBackgroundHover",
       "fields": {
         "css_property": "background-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "option-card",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow-question",
-      "attr": "optionCardColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "option-card"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow-question",
-      "attr": "optionCardColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
         "role": "color",
         "css_layer": "CONTENT",
         "css_element": "option-card",
@@ -12140,20 +11536,6 @@
     },
     {
       "slug": "sgs/container",
-      "attr": "arrowBorderRadius",
-      "fields": {
-        "css_property": "border-radius"
-      }
-    },
-    {
-      "slug": "sgs/container",
-      "attr": "arrowBorderWidth",
-      "fields": {
-        "css_property": "border-width"
-      }
-    },
-    {
-      "slug": "sgs/container",
       "attr": "arrowPosition",
       "fields": {
         "css_property": "position"
@@ -12189,15 +11571,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/container",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -12306,6 +11679,15 @@
         "css_property": "grid-auto-rows",
         "css_layer": "GRID",
         "css_element": "inner"
+      }
+    },
+    {
+      "slug": "sgs/container",
+      "attr": "gridItemBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_layer": "GRID_AREA",
+        "css_element": "grid-item"
       }
     },
     {
@@ -12555,14 +11937,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/countdown-timer",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -13093,14 +12467,6 @@
     },
     {
       "slug": "sgs/counter",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/counter",
       "attr": "labelColour",
       "fields": {
         "css_property": "color",
@@ -13329,14 +12695,6 @@
     },
     {
       "slug": "sgs/decorative-image",
-      "attr": "layerBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/decorative-image",
       "attr": "layerHeight",
       "fields": {
         "css_property": "height",
@@ -13478,15 +12836,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/feature-grid",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -13656,31 +13005,6 @@
     },
     {
       "slug": "sgs/form",
-      "attr": "actionsBorderTopColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "submit-actions"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "actionsBorderTopStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "submit-actions"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "actionsBorderTopWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "submit-actions"
-      }
-    },
-    {
-      "slug": "sgs/form",
       "attr": "actionsGap",
       "fields": {
         "css_property": "gap",
@@ -13703,16 +13027,6 @@
       "attr": "actionsStickyBleed",
       "fields": {
         "css_property": "margin-inline",
-        "css_layer": "OUTER",
-        "css_element": "actions"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "actionsStickyBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
         "css_layer": "OUTER",
         "css_element": "actions"
       }
@@ -13765,15 +13079,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -14052,14 +13357,6 @@
     },
     {
       "slug": "sgs/form",
-      "attr": "fieldBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "field-input"
-      }
-    },
-    {
-      "slug": "sgs/form",
       "attr": "fieldFocusBackground",
       "fields": {
         "css_property": "background-color",
@@ -14070,9 +13367,10 @@
     },
     {
       "slug": "sgs/form",
-      "attr": "fieldFocusBorderWidth",
+      "attr": "fieldFocusBorderColour",
       "fields": {
-        "css_property": "border-width",
+        "css_property": "border-color",
+        "role": "color",
         "css_element": "field-input",
         "css_state": "focus"
       }
@@ -14342,14 +13640,6 @@
       "attr": "fileLabelBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "file-zone-box"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "fileLabelBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "file-zone-box"
       }
     },
@@ -15371,30 +14661,6 @@
     },
     {
       "slug": "sgs/form",
-      "attr": "nextBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "next-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "nextBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "next-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "nextBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "next-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
       "attr": "nextButtonFill",
       "fields": {
         "css_property": "flex",
@@ -15433,25 +14699,6 @@
       "attr": "nextColourBackgroundHoverGradient",
       "fields": {
         "css_property": "background-image",
-        "css_element": "next-button",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "nextColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "next-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "nextColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
         "css_element": "next-button",
         "css_state": "hover"
       }
@@ -15617,30 +14864,6 @@
     },
     {
       "slug": "sgs/form",
-      "attr": "prevBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "prev-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "prevBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "prev-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "prevBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "prev-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
       "attr": "prevColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -15671,25 +14894,6 @@
       "attr": "prevColourBackgroundHoverGradient",
       "fields": {
         "css_property": "background-image",
-        "css_element": "prev-button",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "prevColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "prev-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "prevColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
         "css_element": "prev-button",
         "css_state": "hover"
       }
@@ -16680,53 +15884,10 @@
     },
     {
       "slug": "sgs/form",
-      "attr": "submitBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "submit-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "submitBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "submit-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "submitBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "submit-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
       "attr": "submitColour",
       "fields": {
         "css_property": "color",
         "css_element": "button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "submitColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "submit-button"
-      }
-    },
-    {
-      "slug": "sgs/form",
-      "attr": "submitColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "submit-button",
-        "css_state": "hover"
       }
     },
     {
@@ -17247,14 +16408,6 @@
     },
     {
       "slug": "sgs/free-delivery-bar",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/free-delivery-bar",
       "attr": "boxShadow",
       "fields": {
         "css_property": "box-shadow",
@@ -17330,14 +16483,6 @@
     },
     {
       "slug": "sgs/free-delivery-bar",
-      "attr": "freeDeliveryTrackBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "track"
-      }
-    },
-    {
-      "slug": "sgs/free-delivery-bar",
       "attr": "freeDeliveryTrackColour",
       "fields": {
         "css_property": "background-color",
@@ -17350,14 +16495,6 @@
       "attr": "freeDeliveryTrackHeight",
       "fields": {
         "css_property": "height",
-        "css_element": "track"
-      }
-    },
-    {
-      "slug": "sgs/free-delivery-bar",
-      "attr": "freeDeliveryTrackRadius",
-      "fields": {
-        "css_property": "border-radius",
         "css_element": "track"
       }
     },
@@ -17397,20 +16534,6 @@
     },
     {
       "slug": "sgs/gallery",
-      "attr": "arrowBorderRadius",
-      "fields": {
-        "css_property": "border-radius"
-      }
-    },
-    {
-      "slug": "sgs/gallery",
-      "attr": "arrowBorderWidth",
-      "fields": {
-        "css_property": "border-width"
-      }
-    },
-    {
-      "slug": "sgs/gallery",
       "attr": "arrowSize",
       "fields": {
         "css_property": "height,width"
@@ -17421,15 +16544,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/gallery",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -17607,15 +16721,6 @@
     },
     {
       "slug": "sgs/gallery",
-      "attr": "tileBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "GRID_AREA",
-        "css_element": "item"
-      }
-    },
-    {
-      "slug": "sgs/gallery",
       "attr": "tileColour",
       "fields": {
         "css_property": "background-color",
@@ -17683,26 +16788,9 @@
     },
     {
       "slug": "sgs/gift-order",
-      "attr": "fieldBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "field"
-      }
-    },
-    {
-      "slug": "sgs/gift-order",
       "attr": "fieldBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "field"
-      }
-    },
-    {
-      "slug": "sgs/gift-order",
-      "attr": "fieldBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "field"
       }
     },
@@ -17861,14 +16949,6 @@
     },
     {
       "slug": "sgs/gift-order",
-      "attr": "giftPanelBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "panel"
-      }
-    },
-    {
-      "slug": "sgs/gift-order",
       "attr": "giftPanelPadding",
       "fields": {
         "css_property": "padding",
@@ -17914,14 +16994,6 @@
       "attr": "giftTileBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "tile"
-      }
-    },
-    {
-      "slug": "sgs/gift-order",
-      "attr": "giftTileBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "tile"
       }
     },
@@ -17987,6 +17059,15 @@
       "attr": "giftTileSelectedBackground",
       "fields": {
         "css_property": "background-color",
+        "role": "color",
+        "css_element": "tileSelected"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftTileSelectedBorderColour",
+      "fields": {
+        "css_property": "border-color",
         "role": "color",
         "css_element": "tileSelected"
       }
@@ -18062,14 +17143,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "badge"
-      }
-    },
-    {
-      "slug": "sgs/google-rating-badge",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "badge"
       }
     },
@@ -18354,27 +17427,9 @@
     },
     {
       "slug": "sgs/google-reviews",
-      "attr": "arrowBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_layer": "OUTER",
-        "css_element": "arrow"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
       "attr": "arrowBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "arrow"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "arrowBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "arrow"
       }
@@ -18414,27 +17469,6 @@
       "attr": "arrowColourBackgroundHoverGradient",
       "fields": {
         "css_property": "background-image",
-        "css_layer": "OUTER",
-        "css_element": "arrow",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "arrowColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "OUTER",
-        "css_element": "arrow"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "arrowColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
         "css_layer": "OUTER",
         "css_element": "arrow",
         "css_state": "hover"
@@ -18740,15 +17774,6 @@
     },
     {
       "slug": "sgs/google-reviews",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
       "attr": "breakdownRowFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -18882,15 +17907,6 @@
       "attr": "cardBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "review"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "cardBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "review"
       }
@@ -19934,27 +18950,9 @@
     },
     {
       "slug": "sgs/google-reviews",
-      "attr": "seeAllBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_layer": "OUTER",
-        "css_element": "see-all"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
       "attr": "seeAllBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "see-all"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "seeAllBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "see-all"
       }
@@ -19994,27 +18992,6 @@
       "attr": "seeAllColourBackgroundHoverGradient",
       "fields": {
         "css_property": "background-image",
-        "css_layer": "OUTER",
-        "css_element": "see-all",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "seeAllColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "OUTER",
-        "css_element": "see-all"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "seeAllColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
         "css_layer": "OUTER",
         "css_element": "see-all",
         "css_state": "hover"
@@ -20449,27 +19426,9 @@
     },
     {
       "slug": "sgs/google-reviews",
-      "attr": "writeReviewBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_layer": "OUTER",
-        "css_element": "write-review"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
       "attr": "writeReviewBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "write-review"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "writeReviewBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "write-review"
       }
@@ -20509,27 +19468,6 @@
       "attr": "writeReviewColourBackgroundHoverGradient",
       "fields": {
         "css_property": "background-image",
-        "css_layer": "OUTER",
-        "css_element": "write-review",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "writeReviewColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "OUTER",
-        "css_element": "write-review"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
-      "attr": "writeReviewColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
         "css_layer": "OUTER",
         "css_element": "write-review",
         "css_state": "hover"
@@ -20700,14 +19638,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/heading",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -21033,15 +19963,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/hero",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -21445,14 +20366,6 @@
     },
     {
       "slug": "sgs/icon",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "shape"
-      }
-    },
-    {
-      "slug": "sgs/icon",
       "attr": "brandHover",
       "fields": {
         "css_property": "background-image"
@@ -21692,14 +20605,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/icon-list",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -21972,15 +20877,6 @@
       "attr": "iconBackgroundColour",
       "fields": {
         "css_property": "background-color",
-        "css_element": "item-icon"
-      }
-    },
-    {
-      "slug": "sgs/icon-list",
-      "attr": "iconBoxBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
         "css_element": "item-icon"
       }
     },
@@ -22460,14 +21356,6 @@
     },
     {
       "slug": "sgs/info-box",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/info-box",
       "attr": "fontFamily",
       "fields": {
         "css_property": "font-family"
@@ -22686,14 +21574,6 @@
     },
     {
       "slug": "sgs/label",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/label",
       "attr": "dotColour",
       "fields": {
         "css_property": "background-color",
@@ -22771,14 +21651,6 @@
       "fields": {
         "css_property": "line-height",
         "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/label",
-      "attr": "lineRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "dot"
       }
     },
     {
@@ -23741,15 +22613,6 @@
     },
     {
       "slug": "sgs/mega-aside",
-      "attr": "asideBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "GRID",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/mega-aside",
       "attr": "asideGap",
       "fields": {
         "css_property": "gap",
@@ -23811,37 +22674,9 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "borderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "borderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -23921,31 +22756,12 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "drawerCardBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "drawerCard"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
       "attr": "drawerCardDescColour",
       "fields": {
         "css_property": "color",
         "role": "color",
         "css_layer": "CONTENT",
         "css_element": "drawerCardDesc"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerCardGap",
-      "fields": {
-        "css_property": "gap",
-        "css_layer": "CONTENT",
-        "css_element": "drawerCard"
       }
     },
     {
@@ -23992,24 +22808,6 @@
       "attr": "drawerCardMediaHeight",
       "fields": {
         "css_property": "height",
-        "css_layer": "CONTENT",
-        "css_element": "drawerCard"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerCardPadding",
-      "fields": {
-        "css_property": "padding",
-        "css_layer": "CONTENT",
-        "css_element": "drawerCard"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerCardRadius",
-      "fields": {
-        "css_property": "border-radius",
         "css_layer": "CONTENT",
         "css_element": "drawerCard"
       }
@@ -24079,6 +22877,16 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "drawerLinkDivider",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinks"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "drawerLinkHoverBg",
       "fields": {
         "css_property": "background-color",
@@ -24114,17 +22922,6 @@
         "css_property": "padding",
         "css_layer": "GRID",
         "css_element": "drawer"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerTileBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "drawerTiles",
-        "css_state": "hover"
       }
     },
     {
@@ -24323,15 +23120,6 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "shadowColour",
-      "fields": {
-        "css_property": "box-shadow-color",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
       "attr": "surfaceOpacity",
       "fields": {
         "css_property": "background-color"
@@ -24360,14 +23148,6 @@
       "attr": "inputBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "input"
-      }
-    },
-    {
-      "slug": "sgs/message-preview",
-      "attr": "inputBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "input"
       }
     },
@@ -24598,14 +23378,6 @@
     },
     {
       "slug": "sgs/modal",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "dialog"
-      }
-    },
-    {
-      "slug": "sgs/modal",
       "attr": "closeColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -24799,24 +23571,6 @@
         "css_property": "border-style",
         "css_layer": "OUTER",
         "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/multi-button",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/multi-button",
-      "attr": "childBtnBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "button"
       }
     },
     {
@@ -25159,14 +23913,6 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
-      "attr": "itemBadgeBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "badge"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
       "attr": "itemBadgeColour",
       "fields": {
         "css_property": "background-color",
@@ -25239,16 +23985,6 @@
         "role": "color",
         "css_element": "item-open",
         "css_state": "open"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
-      "attr": "itemBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item",
-        "css_state": "hover"
       }
     },
     {
@@ -25688,39 +24424,6 @@
     },
     {
       "slug": "sgs/nav-drawer",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
-      "attr": "chromeButtonBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "chromeButton"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
-      "attr": "chromeButtonBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "chromeButton"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
-      "attr": "chromeButtonBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "chromeButton"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
       "attr": "chromeButtonColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -25759,14 +24462,6 @@
       "attr": "chromeLogoBoxPadding",
       "fields": {
         "css_property": "padding",
-        "css_element": "chromeLogo"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
-      "attr": "chromeLogoBoxRadius",
-      "fields": {
-        "css_property": "border-radius",
         "css_element": "chromeLogo"
       }
     },
@@ -25925,26 +24620,9 @@
     },
     {
       "slug": "sgs/nav-drawer",
-      "attr": "closeBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "close"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
       "attr": "closeBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "close"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
-      "attr": "closeBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "close"
       }
     },
@@ -26025,14 +24703,6 @@
       "attr": "closePadding",
       "fields": {
         "css_property": "padding",
-        "css_element": "close"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
-      "attr": "closeRadius",
-      "fields": {
-        "css_property": "border-radius",
         "css_element": "close"
       }
     },
@@ -26185,14 +24855,6 @@
       "attr": "caretBoxBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "caret-box"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
-      "attr": "caretBoxBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "caret-box"
       }
     },
@@ -26358,14 +25020,6 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
-      "attr": "itemBadgeBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "badge"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
       "attr": "itemBadgeColour",
       "fields": {
         "css_property": "background-color",
@@ -26436,16 +25090,6 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "badge"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
-      "attr": "itemBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item",
-        "css_state": "hover"
       }
     },
     {
@@ -26565,14 +25209,6 @@
       "fields": {
         "css_property": "line-height",
         "css_element": "item"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
-      "attr": "itemMediaRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "media"
       }
     },
     {
@@ -27095,15 +25731,6 @@
     },
     {
       "slug": "sgs/notice-banner",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "CONTENT",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/notice-banner",
       "attr": "fontFamily",
       "fields": {
         "css_property": "font-family"
@@ -27141,14 +25768,6 @@
       "attr": "iconCircleBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "icon"
-      }
-    },
-    {
-      "slug": "sgs/notice-banner",
-      "attr": "iconCircleBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "icon"
       }
     },
@@ -27348,14 +25967,6 @@
     },
     {
       "slug": "sgs/option-picker",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/option-picker",
       "attr": "labelColour",
       "fields": {
         "css_property": "color",
@@ -27533,6 +26144,15 @@
       "attr": "pillBorderColour",
       "fields": {
         "css_property": "border-color",
+        "css_element": "pill"
+      }
+    },
+    {
+      "slug": "sgs/option-picker",
+      "attr": "pillBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
         "css_element": "pill",
         "css_state": "hover"
       }
@@ -27921,14 +26541,6 @@
     },
     {
       "slug": "sgs/order-items",
-      "attr": "rowBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "row"
-      }
-    },
-    {
-      "slug": "sgs/order-items",
       "attr": "rowGap",
       "fields": {
         "css_property": "gap",
@@ -27982,14 +26594,6 @@
       "attr": "totalsBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "totals"
-      }
-    },
-    {
-      "slug": "sgs/order-items",
-      "attr": "totalsBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "totals"
       }
     },
@@ -28070,15 +26674,6 @@
     },
     {
       "slug": "sgs/physics-canvas",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/physics-canvas",
       "attr": "contentWidth",
       "fields": {
         "css_property": "max-width",
@@ -28145,13 +26740,6 @@
       "fields": {
         "css_property": "align-items",
         "css_layer": "GRID"
-      }
-    },
-    {
-      "slug": "sgs/post-grid",
-      "attr": "arrowBorderWidth",
-      "fields": {
-        "css_property": "border-width"
       }
     },
     {
@@ -28315,27 +26903,10 @@
     },
     {
       "slug": "sgs/post-grid",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/post-grid",
       "attr": "cardBgColour",
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "card"
-      }
-    },
-    {
-      "slug": "sgs/post-grid",
-      "attr": "cardRadius",
-      "fields": {
-        "css_property": "border-radius",
         "css_element": "card"
       }
     },
@@ -28403,14 +26974,6 @@
       "fields": {
         "css_property": "line-height",
         "css_element": "category"
-      }
-    },
-    {
-      "slug": "sgs/post-grid",
-      "attr": "categoryRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "category-badge"
       }
     },
     {
@@ -29424,15 +27987,6 @@
     },
     {
       "slug": "sgs/pricing-table",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/pricing-table",
       "attr": "columns",
       "fields": {
         "css_property": "grid-template-columns:count",
@@ -30224,14 +28778,6 @@
     },
     {
       "slug": "sgs/process-steps",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/process-steps",
       "attr": "connectorColour",
       "fields": {
         "css_property": "background-color",
@@ -30612,14 +29158,6 @@
     },
     {
       "slug": "sgs/process-steps",
-      "attr": "numberBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "number"
-      }
-    },
-    {
-      "slug": "sgs/process-steps",
       "attr": "numberColour",
       "fields": {
         "css_property": "color",
@@ -30972,14 +29510,6 @@
     },
     {
       "slug": "sgs/product-card",
-      "attr": "attributeTagBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "attributeTag"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
       "attr": "attributeTagFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -31148,27 +29678,9 @@
     },
     {
       "slug": "sgs/product-card",
-      "attr": "borderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "wrapper",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -31322,30 +29834,6 @@
     },
     {
       "slug": "sgs/product-card",
-      "attr": "cta2BorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "cta"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "cta2BorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "cta"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "cta2BorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "cta"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
       "attr": "cta2ColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -31376,25 +29864,6 @@
       "attr": "cta2ColourBackgroundHoverGradient",
       "fields": {
         "css_property": "background-image",
-        "css_element": "cta2",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "cta2ColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "cta2"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "cta2ColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
         "css_element": "cta2",
         "css_state": "hover"
       }
@@ -31533,30 +30002,6 @@
     },
     {
       "slug": "sgs/product-card",
-      "attr": "ctaBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "cta"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "ctaBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "cta"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "ctaBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "cta"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
       "attr": "ctaColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -31587,25 +30032,6 @@
       "attr": "ctaColourBackgroundHoverGradient",
       "fields": {
         "css_property": "background-image",
-        "css_element": "cta",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "ctaColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "cta"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "ctaColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
         "css_element": "cta",
         "css_state": "hover"
       }
@@ -32734,29 +31160,11 @@
     },
     {
       "slug": "sgs/product-card",
-      "attr": "swatchBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "swatch"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
       "attr": "swatchHoverGrow",
       "fields": {
         "css_property": "transform",
         "css_element": "swatch",
         "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "swatchMoreBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "swatchMoreRing"
       }
     },
     {
@@ -32899,14 +31307,6 @@
         "css_property": "background-image",
         "css_element": "tag",
         "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "tagBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "tag"
       }
     },
     {
@@ -33424,15 +31824,6 @@
       }
     },
     {
-      "slug": "sgs/product-card",
-      "attr": "wishlistBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "wishlist"
-      }
-    },
-    {
       "slug": "sgs/product-faq",
       "attr": "backgroundColour",
       "fields": {
@@ -33472,14 +31863,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/product-faq",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -33780,33 +32163,6 @@
     },
     {
       "slug": "sgs/product-search",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
-      "attr": "inputBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "input"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
-      "attr": "inputBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "input",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
       "attr": "margin",
       "fields": {
         "css_property": "margin",
@@ -33823,30 +32179,6 @@
     },
     {
       "slug": "sgs/product-search",
-      "attr": "submitBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "submit"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
-      "attr": "submitBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "submit"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
-      "attr": "submitBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "submit"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
       "attr": "submitColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -33858,22 +32190,6 @@
       "attr": "submitColourBackgroundHover",
       "fields": {
         "css_property": "background-color",
-        "css_element": "submit"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
-      "attr": "submitColourBorder",
-      "fields": {
-        "css_property": "border-color",
-        "css_element": "submit"
-      }
-    },
-    {
-      "slug": "sgs/product-search",
-      "attr": "submitColourBorderHover",
-      "fields": {
-        "css_property": "border-color",
         "css_element": "submit"
       }
     },
@@ -34207,14 +32523,6 @@
     },
     {
       "slug": "sgs/quote",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/quote",
       "attr": "margin",
       "fields": {
         "css_property": "margin",
@@ -34253,14 +32561,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/responsive-logo",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -34552,15 +32852,6 @@
     },
     {
       "slug": "sgs/site-footer",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/site-footer",
       "attr": "columns",
       "fields": {
         "css_property": "grid-template-columns",
@@ -34726,15 +33017,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/site-footer-row",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -34924,15 +33206,6 @@
     },
     {
       "slug": "sgs/site-header",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/site-header",
       "attr": "contentWidth",
       "fields": {
         "css_property": "max-width",
@@ -35069,15 +33342,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/site-header-row",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -35395,14 +33659,6 @@
     },
     {
       "slug": "sgs/star-rating",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/star-rating",
       "attr": "margin",
       "fields": {
         "css_property": "margin",
@@ -35422,14 +33678,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "panel"
-      }
-    },
-    {
-      "slug": "sgs/store-selector",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "panel"
       }
     },
@@ -35522,14 +33770,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/table-of-contents",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -35844,15 +34084,6 @@
     },
     {
       "slug": "sgs/tabs",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/tabs",
       "attr": "columns",
       "fields": {
         "css_property": "grid-template-columns:count",
@@ -35961,9 +34192,9 @@
     },
     {
       "slug": "sgs/tabs",
-      "attr": "panelBorderColour",
+      "attr": "panelBgColour",
       "fields": {
-        "css_property": "border-color",
+        "css_property": "background-color",
         "role": "color",
         "css_element": "panel"
       }
@@ -36262,14 +34493,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/team-member",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -36850,14 +35073,6 @@
     },
     {
       "slug": "sgs/testimonial",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/testimonial",
       "attr": "linkUnderline",
       "fields": {
         "css_property": "text-decoration-link",
@@ -37396,30 +35611,6 @@
     },
     {
       "slug": "sgs/testimonial-slider",
-      "attr": "arrowBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "arrow"
-      }
-    },
-    {
-      "slug": "sgs/testimonial-slider",
-      "attr": "arrowBorderStyle",
-      "fields": {
-        "css_property": "border-style",
-        "css_element": "arrow"
-      }
-    },
-    {
-      "slug": "sgs/testimonial-slider",
-      "attr": "arrowBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "arrow"
-      }
-    },
-    {
-      "slug": "sgs/testimonial-slider",
       "attr": "arrowPosition",
       "fields": {
         "css_property": "position",
@@ -37475,15 +35666,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/testimonial-slider",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -37712,14 +35894,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/text",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -38069,14 +36243,6 @@
     },
     {
       "slug": "sgs/theme-toggle",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/theme-toggle",
       "attr": "iconSize",
       "fields": {
         "css_property": "width",
@@ -38160,14 +36326,6 @@
     },
     {
       "slug": "sgs/timeline",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/timeline",
       "attr": "cardAlign",
       "fields": {
         "css_property": "text-align",
@@ -38199,15 +36357,6 @@
       "attr": "cardBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "GRID",
-        "css_element": "card"
-      }
-    },
-    {
-      "slug": "sgs/timeline",
-      "attr": "cardBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "GRID",
         "css_element": "card"
       }
@@ -38421,14 +36570,6 @@
       "attr": "dateRingBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "dateRing"
-      }
-    },
-    {
-      "slug": "sgs/timeline",
-      "attr": "dateRingBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "dateRing"
       }
     },
@@ -39025,15 +37166,6 @@
     },
     {
       "slug": "sgs/trust-bar",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/trust-bar",
       "attr": "columns",
       "fields": {
         "css_property": "grid-template-columns:count",
@@ -39141,34 +37273,9 @@
     },
     {
       "slug": "sgs/trust-bar",
-      "attr": "iconCircleBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "icon-badge"
-      }
-    },
-    {
-      "slug": "sgs/trust-bar",
-      "attr": "iconCircleBorderRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "icon-badge"
-      }
-    },
-    {
-      "slug": "sgs/trust-bar",
       "attr": "iconCircleBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "icon-badge"
-      }
-    },
-    {
-      "slug": "sgs/trust-bar",
-      "attr": "iconCircleBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "icon-badge"
       }
     },
@@ -39440,40 +37547,6 @@
     },
     {
       "slug": "sgs/trust-bar",
-      "attr": "textBadgeBackground",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_element": "text-badge"
-      }
-    },
-    {
-      "slug": "sgs/trust-bar",
-      "attr": "textBadgeBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "text-badge"
-      }
-    },
-    {
-      "slug": "sgs/trust-bar",
-      "attr": "textBadgeBorderWidth",
-      "fields": {
-        "css_property": "border-width",
-        "css_element": "text-badge"
-      }
-    },
-    {
-      "slug": "sgs/trust-bar",
-      "attr": "textBadgeRadius",
-      "fields": {
-        "css_property": "border-radius",
-        "css_element": "text-badge"
-      }
-    },
-    {
-      "slug": "sgs/trust-bar",
       "attr": "textBadgeSeparatorColour",
       "fields": {
         "css_property": "color",
@@ -39664,20 +37737,6 @@
     },
     {
       "slug": "sgs/trustpilot-reviews",
-      "attr": "arrowBorderRadius",
-      "fields": {
-        "css_property": "border-radius"
-      }
-    },
-    {
-      "slug": "sgs/trustpilot-reviews",
-      "attr": "arrowBorderWidth",
-      "fields": {
-        "css_property": "border-width"
-      }
-    },
-    {
-      "slug": "sgs/trustpilot-reviews",
       "attr": "arrowSize",
       "fields": {
         "css_property": "height,width"
@@ -39721,15 +37780,6 @@
       "attr": "borderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_layer": "OUTER",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/trustpilot-reviews",
-      "attr": "borderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -39887,14 +37937,6 @@
       "attr": "cardBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/whatsapp-cta",
-      "attr": "cardBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -40397,9 +38439,39 @@
     },
     {
       "slug": "sgs/accordion",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -40418,6 +38490,24 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "filterbar"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "filterBandBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "filterbar",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "filterBandBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "filterbar"
       }
     },
@@ -40447,6 +38537,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "chip"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "filterChipBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "chip",
+        "css_state": "hover"
       }
     },
     {
@@ -40761,6 +38861,17 @@
     },
     {
       "slug": "sgs/accordion",
+      "attr": "iconCircleBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "icon-ring",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
       "attr": "iconCircleBorderColourOpen",
       "fields": {
         "css_property": "border-color",
@@ -40940,6 +39051,25 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/accordion-item",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/accordion-item",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
       }
     },
     {
@@ -41173,9 +39303,27 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "addressCardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "addressCard",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "addressCardBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "addressCard"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "addressCardBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "addressCard"
       }
     },
@@ -41371,6 +39519,25 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "cardBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "cardBox"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "cardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "cardBox",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "cardBorderWidth",
       "fields": {
         "css_property": "border-width",
@@ -41396,9 +39563,36 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "fieldBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "fieldInput"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "fieldBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "fieldInput",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "fieldBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "fieldInput"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "fieldBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "fieldInput"
       }
     },
@@ -41533,6 +39727,30 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "loginButtonBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "loginButton"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "loginButtonBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "loginButton"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "loginButtonBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "loginButton"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "loginButtonColourBackground",
       "fields": {
         "css_property": "background-color",
@@ -41548,6 +39766,15 @@
         "role": "color",
         "css_element": "loginButton",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "loginButtonColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "loginButton"
       }
     },
     {
@@ -41725,6 +39952,24 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "menuItem"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "menuItemBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "menuItem",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "menuItemBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "menuItem"
       }
     },
@@ -41973,6 +40218,25 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "ordersEmptyBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "ordersEmpty"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "ordersEmptyBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "ordersEmpty",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "ordersEmptyState",
       "fields": {
         "css_element": "ordersEmpty"
@@ -42153,6 +40417,24 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "ordersRows"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "ordersRowBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "ordersRows",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "ordersRowBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "ordersRows"
       }
     },
@@ -42464,9 +40746,27 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "signedOutCardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "signedOutCard",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "signedOutCardBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "signedOutCard"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "signedOutCardBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "signedOutCard"
       }
     },
@@ -42565,6 +40865,14 @@
     },
     {
       "slug": "sgs/audio",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/audio",
       "attr": "spectrumColour",
       "fields": {
         "css_property": "background-color",
@@ -42591,9 +40899,36 @@
     },
     {
       "slug": "sgs/before-after",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -42798,9 +41133,36 @@
     },
     {
       "slug": "sgs/brand-strip",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "strip-spacing",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/brand-strip",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "strip-spacing",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/brand-strip",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "strip-spacing"
+      }
+    },
+    {
+      "slug": "sgs/brand-strip",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "strip-spacing"
       }
     },
@@ -42873,9 +41235,53 @@
     },
     {
       "slug": "sgs/brand-strip",
+      "attr": "tileBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/brand-strip",
       "attr": "tileBorderColourGradient",
       "fields": {
         "css_property": "border-color-gradient",
+        "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/brand-strip",
+      "attr": "tileBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "tile",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/brand-strip",
+      "attr": "tileBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "tile",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/brand-strip",
+      "attr": "tileBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/brand-strip",
+      "attr": "tileRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_element": "tile"
       }
     },
@@ -42959,6 +41365,14 @@
     },
     {
       "slug": "sgs/breadcrumbs",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/breadcrumbs",
       "attr": "currentColourHoverGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -43033,6 +41447,14 @@
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -43258,6 +41680,15 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "addToCartColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "add-to-cart"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "addToCartShadow",
       "fields": {
         "css_property": "box-shadow",
@@ -43291,9 +41722,36 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -43311,6 +41769,24 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "gallery-sticker"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryStickerBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "gallery-sticker",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryStickerBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "gallery-sticker"
       }
     },
@@ -43394,6 +41870,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickOptionRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "pick-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickPricedFontSize",
       "fields": {
         "css_property": "font-size",
@@ -43413,6 +41897,14 @@
       "attr": "pickPricedMinHeight",
       "fields": {
         "css_property": "min-height",
+        "css_element": "pick-priced-pill"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickPricedRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_element": "pick-priced-pill"
       }
     },
@@ -43446,6 +41938,33 @@
       "fields": {
         "css_property": "font-size",
         "css_element": "pick-tile-price"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickerBoxBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "picker-box"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickerBoxBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "picker-box",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickerBoxBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "picker-box"
       }
     },
     {
@@ -43514,6 +42033,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "pick-pill-look"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickerPillBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "pick-pill-look",
+        "css_state": "hover"
       }
     },
     {
@@ -43631,6 +42160,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "rrpPillRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "rrp-pill"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "stickyBarBackground",
       "fields": {
         "css_property": "background-color",
@@ -43645,6 +42182,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "sticky-bar"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stickyBarBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "sticky-bar",
+        "css_state": "hover"
       }
     },
     {
@@ -43773,10 +42320,22 @@
     },
     {
       "slug": "sgs/card-grid",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
       "attr": "borderColourHoverGradient",
       "fields": {
         "css_property": "border-color-gradient",
-        "css_element": "item",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
         "css_state": "hover"
       }
     },
@@ -43791,6 +42350,24 @@
     },
     {
       "slug": "sgs/card-grid",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "cardBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
       "attr": "cardBorderColourGradient",
       "fields": {
         "css_property": "border-color-gradient",
@@ -43799,9 +42376,36 @@
     },
     {
       "slug": "sgs/card-grid",
+      "attr": "cardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "cardBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "item",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
       "attr": "cardBorderWidth",
       "fields": {
         "css_property": "border-width",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "cardRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_element": "item"
       }
     },
@@ -43965,6 +42569,24 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "freeDeliveryBandBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "freeDeliveryBand",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "freeDeliveryBandBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "freeDeliveryBand"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "freeDeliveryBarMargin",
       "fields": {
         "css_property": "margin",
@@ -43993,6 +42615,24 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "giftBox"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "giftBoxBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "giftBox",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "giftBoxBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "giftBox"
       }
     },
@@ -44040,6 +42680,24 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "giftFieldBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "giftMessage",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "giftFieldBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "giftMessage"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "giftFieldPadding",
       "fields": {
         "css_property": "padding",
@@ -44079,6 +42737,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "itemAction"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemActionBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "itemAction",
+        "css_state": "hover"
       }
     },
     {
@@ -44128,6 +42796,24 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "itemQtyBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "itemQty",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemQtyBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "itemQty"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "itemQtyColour",
       "fields": {
         "css_property": "color",
@@ -44157,6 +42843,25 @@
       "fields": {
         "css_property": "border-radius",
         "css_element": "itemQty"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemRemoveBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "itemRemove"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemRemoveBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "itemRemove",
+        "css_state": "hover"
       }
     },
     {
@@ -44226,10 +42931,48 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "panelFooterBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "panelFooter"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "panelFooterBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "panelFooter",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "panelFooterPadding",
       "fields": {
         "css_property": "padding",
         "css_element": "panelFooter"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "panelHeadBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "panelHead"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "panelHeadBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "panelHead",
+        "css_state": "hover"
       }
     },
     {
@@ -44272,6 +43015,24 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "pill"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "pillBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "pill",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "pillBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "pill"
       }
     },
@@ -44352,6 +43113,14 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "triggerBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "trigger"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "triggerSize",
       "fields": {
         "css_property": "min-height,min-width",
@@ -44383,6 +43152,24 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "upsellButton"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "upsellButtonBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "upsellButton",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "upsellButtonBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "upsellButton"
       }
     },
@@ -44445,6 +43232,54 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "backBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_layer": "CONTENT",
+        "css_element": "back"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "backBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_layer": "CONTENT",
+        "css_element": "back"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "backBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "CONTENT",
+        "css_element": "back"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "backColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "back"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "backColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "back",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "flexWrap",
       "fields": {
         "css_property": "flex-wrap",
@@ -44472,6 +43307,27 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "infoToggleBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "infoToggleBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "progressColour",
       "fields": {
         "css_property": "background-color",
@@ -44487,6 +43343,27 @@
         "css_property": "background-image",
         "css_layer": "CONTENT",
         "css_element": "progress-fill"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stageNoteBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stageNoteBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note",
+        "css_state": "hover"
       }
     },
     {
@@ -44532,6 +43409,53 @@
       "fields": {
         "css_property": "border-color,border-style,border-width",
         "css_element": "option-badge"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-question",
+      "attr": "optionBadgeRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "option-badge"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-question",
+      "attr": "optionCardBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_layer": "CONTENT",
+        "css_element": "option-card"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-question",
+      "attr": "optionCardBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "CONTENT",
+        "css_element": "option-card"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-question",
+      "attr": "optionCardColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "option-card"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow-question",
+      "attr": "optionCardColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "option-card",
+        "css_state": "hover"
       }
     },
     {
@@ -44747,6 +43671,15 @@
     },
     {
       "slug": "sgs/container",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/container",
       "attr": "boxAspectRatio",
       "fields": {
         "css_property": "aspect-ratio",
@@ -44785,11 +43718,23 @@
     },
     {
       "slug": "sgs/container",
-      "attr": "gridItemBorder",
+      "attr": "gridItemBorderColour",
       "fields": {
-        "css_property": "border-color,border-style,border-width",
+        "css_property": "border-color",
+        "role": "color",
         "css_layer": "GRID_AREA",
         "css_element": "grid-item"
+      }
+    },
+    {
+      "slug": "sgs/container",
+      "attr": "gridItemBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "GRID_AREA",
+        "css_element": "grid-item",
+        "css_state": "hover"
       }
     },
     {
@@ -44816,6 +43761,15 @@
       "attr": "gridItemBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "GRID_AREA",
+        "css_element": "grid-item"
+      }
+    },
+    {
+      "slug": "sgs/container",
+      "attr": "gridItemBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "GRID_AREA",
         "css_element": "grid-item"
       }
@@ -44951,9 +43905,36 @@
     },
     {
       "slug": "sgs/countdown-timer",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/countdown-timer",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/countdown-timer",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/countdown-timer",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -45028,9 +44009,36 @@
     },
     {
       "slug": "sgs/counter",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/counter",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/counter",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/counter",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -45075,6 +44083,23 @@
         "role": "color",
         "css_element": "wrapper",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/decorative-image",
+      "attr": "layerBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/decorative-image",
+      "attr": "layerBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
       }
     },
     {
@@ -45207,9 +44232,39 @@
     },
     {
       "slug": "sgs/feature-grid",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/feature-grid",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/feature-grid",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/feature-grid",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -45280,6 +44335,41 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "actionsBorderTopColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submit-actions"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsBorderTopColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submit-actions",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsBorderTopStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "submit-actions"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsBorderTopWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "submit-actions"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "actionsFlexWrap",
       "fields": {
         "css_property": "flex-wrap",
@@ -45293,6 +44383,27 @@
       "fields": {
         "css_property": "display",
         "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsStickyBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "actions"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsStickyBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "actions",
+        "css_state": "hover"
       }
     },
     {
@@ -45334,9 +44445,39 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -45370,6 +44511,16 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "fieldBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "field-input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "fieldBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -45378,10 +44529,17 @@
     },
     {
       "slug": "sgs/form",
-      "attr": "fieldFocusBorderColour",
+      "attr": "fieldBorderWidth",
       "fields": {
-        "css_property": "border-color",
-        "role": "color",
+        "css_property": "border-width",
+        "css_element": "field-input"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "fieldFocusBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "field-input",
         "css_state": "focus"
       }
@@ -45466,9 +44624,53 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "fileLabelBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "file-zone-box"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "fileLabelBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "file-zone-box"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "fileLabelBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "file-zone-box",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "fileLabelBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "file-zone-box",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "fileLabelBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "file-zone-box"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "fileLabelBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "file-zone-box"
       }
     },
@@ -45537,6 +44739,49 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "nextBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "next-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "nextBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "next-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "nextBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "next-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "nextColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "next-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "nextColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "next-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "nextShadow",
       "fields": {
         "css_property": "box-shadow",
@@ -45559,6 +44804,49 @@
         "css_property": "color",
         "role": "color",
         "css_element": "optional-tag"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "prevBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "prev-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "prevBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "prev-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "prevBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "prev-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "prevColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "prev-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "prevColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "prev-button",
+        "css_state": "hover"
       }
     },
     {
@@ -45723,6 +45011,49 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "submitBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "submit-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "submitBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "submit-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "submitBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "submit-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "submitColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submit-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "submitColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submit-button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "submitShadow",
       "fields": {
         "css_property": "box-shadow",
@@ -45736,6 +45067,59 @@
         "css_property": "box-shadow",
         "css_element": "submit-button",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "tileBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "tileBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "tileBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "tile",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "tileBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "tile",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-checkbox",
+      "attr": "boxColourChecked",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "tick-box"
+      }
+    },
+    {
+      "slug": "sgs/form-field-checkbox",
+      "attr": "boxRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "tick-box"
       }
     },
     {
@@ -45754,6 +45138,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "option"
+      }
+    },
+    {
+      "slug": "sgs/form-field-checkbox",
+      "attr": "rowBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "option",
+        "css_state": "hover"
       }
     },
     {
@@ -45813,6 +45207,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/form-field-text",
+      "attr": "fieldBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
       }
     },
     {
@@ -45975,6 +45379,27 @@
         "css_property": "border-color-gradient",
         "css_layer": "OUTER",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
       }
     },
     {
@@ -46161,6 +45586,36 @@
         "role": "color",
         "css_layer": "CONTENT",
         "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "tileBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "CONTENT",
+        "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "tileBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "tile",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "tileBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "CONTENT",
+        "css_element": "tile",
+        "css_state": "hover"
       }
     },
     {
@@ -46474,6 +45929,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "card"
+      }
+    },
+    {
+      "slug": "sgs/form-review",
+      "attr": "cardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "card",
+        "css_state": "hover"
       }
     },
     {
@@ -46843,6 +46308,27 @@
     },
     {
       "slug": "sgs/form-step",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-step",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "CONTENT",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form-step",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -46954,9 +46440,36 @@
     },
     {
       "slug": "sgs/free-delivery-bar",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/free-delivery-bar",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/free-delivery-bar",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/free-delivery-bar",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -46974,6 +46487,32 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "track"
+      }
+    },
+    {
+      "slug": "sgs/free-delivery-bar",
+      "attr": "freeDeliveryTrackBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "track",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/free-delivery-bar",
+      "attr": "freeDeliveryTrackBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "track"
+      }
+    },
+    {
+      "slug": "sgs/free-delivery-bar",
+      "attr": "freeDeliveryTrackRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_element": "track"
       }
     },
@@ -46998,9 +46537,39 @@
     },
     {
       "slug": "sgs/gallery",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -47153,6 +46722,15 @@
     },
     {
       "slug": "sgs/gallery",
+      "attr": "tileBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "GRID_AREA",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
       "attr": "visibleItems",
       "fields": {
         "css_property": "display",
@@ -47162,9 +46740,36 @@
     },
     {
       "slug": "sgs/gift-order",
+      "attr": "fieldBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "field"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "fieldBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "field",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
       "attr": "fieldBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "field"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "fieldBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "field"
       }
     },
@@ -47213,9 +46818,27 @@
     },
     {
       "slug": "sgs/gift-order",
+      "attr": "giftPanelBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "panel",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
       "attr": "giftPanelBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "panel"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftPanelBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "panel"
       }
     },
@@ -47238,9 +46861,27 @@
     },
     {
       "slug": "sgs/gift-order",
+      "attr": "giftTileBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "tile",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
       "attr": "giftTileBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftTileBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "tile"
       }
     },
@@ -47250,15 +46891,6 @@
       "fields": {
         "css_property": "min-height",
         "css_element": "tile"
-      }
-    },
-    {
-      "slug": "sgs/gift-order",
-      "attr": "giftTileSelectedBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "tileSelected"
       }
     },
     {
@@ -47324,6 +46956,14 @@
     },
     {
       "slug": "sgs/google-rating-badge",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "badge"
+      }
+    },
+    {
+      "slug": "sgs/google-rating-badge",
       "attr": "captionColour",
       "fields": {
         "css_property": "color",
@@ -47360,11 +47000,50 @@
     },
     {
       "slug": "sgs/google-reviews",
+      "attr": "arrowBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "arrow"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "arrowBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "OUTER",
+        "css_element": "arrow"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "arrowColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "arrow"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
       "attr": "arrowColourBorderGradient",
       "fields": {
         "css_property": "border-color-gradient",
         "css_layer": "OUTER",
         "css_element": "arrow"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "arrowColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "arrow",
+        "css_state": "hover"
       }
     },
     {
@@ -47455,9 +47134,39 @@
     },
     {
       "slug": "sgs/google-reviews",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -47493,9 +47202,39 @@
     },
     {
       "slug": "sgs/google-reviews",
+      "attr": "cardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "review",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "cardBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "review",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
       "attr": "cardBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "review"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "cardBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "review"
       }
@@ -47652,11 +47391,50 @@
     },
     {
       "slug": "sgs/google-reviews",
+      "attr": "seeAllBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "see-all"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "seeAllBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "OUTER",
+        "css_element": "see-all"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "seeAllColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "see-all"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
       "attr": "seeAllColourBorderGradient",
       "fields": {
         "css_property": "border-color-gradient",
         "css_layer": "OUTER",
         "css_element": "see-all"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "seeAllColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "see-all",
+        "css_state": "hover"
       }
     },
     {
@@ -47737,6 +47515,45 @@
     },
     {
       "slug": "sgs/google-reviews",
+      "attr": "writeReviewBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "write-review"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "writeReviewBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "OUTER",
+        "css_element": "write-review"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "writeReviewColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "write-review"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "writeReviewColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "write-review",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
       "attr": "writeReviewColourTextGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -47808,9 +47625,36 @@
     },
     {
       "slug": "sgs/heading",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/heading",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/heading",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/heading",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -47981,6 +47825,15 @@
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/hero",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -48216,6 +48069,14 @@
     },
     {
       "slug": "sgs/icon",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "shape"
+      }
+    },
+    {
+      "slug": "sgs/icon",
       "attr": "boxShadow",
       "fields": {
         "css_property": "box-shadow",
@@ -48336,10 +48197,56 @@
     },
     {
       "slug": "sgs/icon-list",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "iconBoxBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item-icon"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "iconBoxBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item-icon",
+        "css_state": "hover"
       }
     },
     {
@@ -48475,6 +48382,14 @@
     },
     {
       "slug": "sgs/info-box",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/info-box",
       "attr": "textColourGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -48519,9 +48434,36 @@
     },
     {
       "slug": "sgs/label",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/label",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/label",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/label",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -48532,6 +48474,14 @@
         "css_property": "gap",
         "css_layer": "GRID",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/label",
+      "attr": "lineRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "dot"
       }
     },
     {
@@ -48930,6 +48880,15 @@
     },
     {
       "slug": "sgs/mega-aside",
+      "attr": "asideBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "GRID",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/mega-aside",
       "attr": "asideRadius",
       "fields": {
         "css_property": "border-radius",
@@ -48967,9 +48926,58 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "borderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "borderColourGradient",
       "fields": {
         "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "borderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -49023,9 +49031,49 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "drawerCardBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "drawerCardBorderColourGradient",
       "fields": {
         "css_property": "border-color-gradient",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardGap",
+      "fields": {
+        "css_property": "gap",
         "css_layer": "CONTENT",
         "css_element": "drawerCard"
       }
@@ -49055,6 +49103,24 @@
       "attr": "drawerCardMediaRatio",
       "fields": {
         "css_property": "aspect-ratio",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_layer": "CONTENT",
         "css_element": "drawerCard"
       }
@@ -49149,16 +49215,6 @@
         "css_property": "font-size",
         "css_layer": "CONTENT",
         "css_element": "drawerLinkDesc"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerLinkDivider",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "drawerLinks"
       }
     },
     {
@@ -49332,6 +49388,17 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "drawerTileBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerTiles",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "groupBorderColourGradient",
       "fields": {
         "css_property": "border-color-gradient",
@@ -49350,6 +49417,15 @@
       }
     },
     {
+      "slug": "sgs/mega-panel",
+      "attr": "shadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
       "slug": "sgs/message-preview",
       "attr": "inputBorderColour",
       "fields": {
@@ -49360,9 +49436,27 @@
     },
     {
       "slug": "sgs/message-preview",
+      "attr": "inputBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/message-preview",
       "attr": "inputBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/message-preview",
+      "attr": "inputBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "input"
       }
     },
@@ -49398,6 +49492,33 @@
       "attr": "borderColourGradient",
       "fields": {
         "css_property": "border-color-gradient",
+        "css_element": "dialog"
+      }
+    },
+    {
+      "slug": "sgs/modal",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "dialog",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/modal",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "dialog",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/modal",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "dialog"
       }
     },
@@ -49550,11 +49671,60 @@
     },
     {
       "slug": "sgs/multi-button",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
         "css_layer": "OUTER",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "childBtnBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "childBtnBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "button",
+        "css_state": "hover"
       }
     },
     {
@@ -49580,6 +49750,16 @@
       "fields": {
         "css_property": "height",
         "css_element": "burger-bar"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "burgerBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "burger",
+        "css_state": "hover"
       }
     },
     {
@@ -49721,6 +49901,14 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "itemBadgeBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "badge"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "itemBg",
       "fields": {
         "css_property": "background-color",
@@ -49791,6 +49979,16 @@
         "role": "color",
         "css_element": "item",
         "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "itemBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item",
+        "css_state": "hover"
       }
     },
     {
@@ -50011,6 +50209,25 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "submenu-panel"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "submenuBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "submenuBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
       }
     },
     {
@@ -50253,11 +50470,65 @@
     },
     {
       "slug": "sgs/nav-drawer",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
         "css_layer": "OUTER",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "chromeButtonBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "chromeButton"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "chromeButtonBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "chromeButton"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "chromeButtonBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "chromeButton"
       }
     },
     {
@@ -50329,6 +50600,14 @@
       "attr": "chromeLogoBoxBgGradient",
       "fields": {
         "css_property": "background-image",
+        "css_element": "chromeLogo"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "chromeLogoBoxRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_element": "chromeLogo"
       }
     },
@@ -50428,9 +50707,44 @@
     },
     {
       "slug": "sgs/nav-drawer",
+      "attr": "closeBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "close"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "closeBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "close",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "closeBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "close"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
       "attr": "closeOffset",
       "fields": {
         "css_property": "transform",
+        "css_element": "close"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "closeRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_element": "close"
       }
     },
@@ -50610,6 +50924,24 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "caretBoxBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "caret-box",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "caretBoxBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "caret-box"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "caretBoxShadow",
       "fields": {
         "css_property": "box-shadow",
@@ -50715,6 +51047,14 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "itemBadgeBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "badge"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "itemBg",
       "fields": {
         "css_property": "background-color",
@@ -50789,6 +51129,16 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "itemBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "itemBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -50846,6 +51196,14 @@
       "attr": "itemMediaHeight",
       "fields": {
         "css_property": "height",
+        "css_element": "media"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "itemMediaRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_element": "media"
       }
     },
@@ -51033,6 +51391,25 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "submenuBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "submenuBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "submenuBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -51213,9 +51590,39 @@
     },
     {
       "slug": "sgs/notice-banner",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/notice-banner",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "CONTENT",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/notice-banner",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "CONTENT",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/notice-banner",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "CONTENT",
         "css_element": "wrapper"
       }
@@ -51267,9 +51674,27 @@
     },
     {
       "slug": "sgs/notice-banner",
+      "attr": "iconCircleBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "icon",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/notice-banner",
       "attr": "iconCircleBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "icon"
+      }
+    },
+    {
+      "slug": "sgs/notice-banner",
+      "attr": "iconCircleBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "icon"
       }
     },
@@ -51387,9 +51812,36 @@
     },
     {
       "slug": "sgs/option-picker",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/option-picker",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/option-picker",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/option-picker",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -51461,6 +51913,15 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "pill"
+      }
+    },
+    {
+      "slug": "sgs/option-picker",
+      "attr": "pillBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "pill",
+        "css_state": "hover"
       }
     },
     {
@@ -51543,10 +52004,46 @@
     },
     {
       "slug": "sgs/order-items",
+      "attr": "rowBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "row",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "rowBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "row"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
       "attr": "totalsBorderColour",
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "totals"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "totalsBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "totals",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "totalsBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "totals"
       }
     },
@@ -51623,9 +52120,39 @@
     },
     {
       "slug": "sgs/physics-canvas",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/physics-canvas",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/physics-canvas",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/physics-canvas",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -51660,9 +52187,26 @@
     },
     {
       "slug": "sgs/post-grid",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
       "attr": "cardBgColourGradient",
       "fields": {
         "css_property": "background-image",
+        "css_element": "card"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "cardRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_element": "card"
       }
     },
@@ -51716,6 +52260,14 @@
       "attr": "categoryPadding",
       "fields": {
         "css_property": "padding",
+        "css_element": "category-badge"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "categoryRadius",
+      "fields": {
+        "css_property": "border-radius",
         "css_element": "category-badge"
       }
     },
@@ -51797,6 +52349,16 @@
         "css_property": "border-color",
         "role": "color",
         "css_element": "filter"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "filterBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "filter",
+        "css_state": "hover"
       }
     },
     {
@@ -51970,9 +52532,39 @@
     },
     {
       "slug": "sgs/pricing-table",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/pricing-table",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -52088,6 +52680,14 @@
     },
     {
       "slug": "sgs/process-steps",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
       "attr": "connectorThickness",
       "fields": {
         "css_property": "height",
@@ -52133,6 +52733,33 @@
       "attr": "numberBorderColourGradient",
       "fields": {
         "css_property": "border-color-gradient",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "numberBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "number",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "numberBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "number",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/process-steps",
+      "attr": "numberBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "number"
       }
     },
@@ -52250,9 +52877,27 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "attributeTagBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "attributeTag",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "attributeTagBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "attributeTag"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "attributeTagBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "attributeTag"
       }
     },
@@ -52283,9 +52928,36 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -52301,10 +52973,29 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "cta2ColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "cta2"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "cta2ColourBorderGradient",
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "cta2"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "cta2ColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "cta2",
+        "css_state": "hover"
       }
     },
     {
@@ -52335,10 +53026,29 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "ctaColourBorder",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "cta"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "ctaColourBorderGradient",
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "cta"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "ctaColourBorderHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "cta",
+        "css_state": "hover"
       }
     },
     {
@@ -52438,10 +53148,56 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "savingBadgeBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "savingBadge"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "savingBadgePadding",
       "fields": {
         "css_property": "padding",
         "css_element": "savingBadge"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "swatchBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "swatch"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "swatchBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "swatch",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "swatchMoreBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "swatchMoreRing"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "swatchMoreBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "swatchMoreRing",
+        "css_state": "hover"
       }
     },
     {
@@ -52476,6 +53232,32 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "tag"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "tagBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "tag",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "tagBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "tag"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "tagBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "tag"
       }
     },
@@ -52541,6 +53323,25 @@
       }
     },
     {
+      "slug": "sgs/product-card",
+      "attr": "wishlistBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wishlist"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "wishlistBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wishlist",
+        "css_state": "hover"
+      }
+    },
+    {
       "slug": "sgs/product-faq",
       "attr": "borderColour",
       "fields": {
@@ -52559,9 +53360,36 @@
     },
     {
       "slug": "sgs/product-faq",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/product-faq",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -52606,6 +53434,25 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/product-faq-item",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-faq-item",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
       }
     },
     {
@@ -52714,10 +53561,37 @@
     },
     {
       "slug": "sgs/product-search",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "inputBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
       "attr": "inputBorderColourGradient",
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/product-search",
+      "attr": "inputBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "input",
+        "css_state": "hover"
       }
     },
     {
@@ -52933,9 +53807,26 @@
     },
     {
       "slug": "sgs/quote",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/quote",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/quote",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -53066,6 +53957,14 @@
     },
     {
       "slug": "sgs/responsive-logo",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/responsive-logo",
       "attr": "width",
       "fields": {
         "css_property": "width",
@@ -53181,9 +54080,39 @@
     },
     {
       "slug": "sgs/site-footer",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/site-footer",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/site-footer",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/site-footer",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -53209,9 +54138,39 @@
     },
     {
       "slug": "sgs/site-footer-row",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/site-footer-row",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/site-footer-row",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/site-footer-row",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -53336,9 +54295,39 @@
     },
     {
       "slug": "sgs/site-header",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -53393,9 +54382,39 @@
     },
     {
       "slug": "sgs/site-header-row",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/site-header-row",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/site-header-row",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/site-header-row",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -53661,6 +54680,14 @@
     },
     {
       "slug": "sgs/star-rating",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/star-rating",
       "attr": "emptyColour",
       "fields": {
         "css_property": "fill",
@@ -53773,6 +54800,14 @@
     },
     {
       "slug": "sgs/store-selector",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "panel"
+      }
+    },
+    {
+      "slug": "sgs/store-selector",
       "attr": "itemColour",
       "fields": {
         "css_property": "color",
@@ -53833,6 +54868,25 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/tab",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/tab",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
       }
     },
     {
@@ -53941,9 +54995,36 @@
     },
     {
       "slug": "sgs/table-of-contents",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/table-of-contents",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/table-of-contents",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/table-of-contents",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -53993,9 +55074,39 @@
     },
     {
       "slug": "sgs/tabs",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/tabs",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/tabs",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/tabs",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -54007,15 +55118,6 @@
         "css_property": "grid-template-columns",
         "css_layer": "GRID",
         "css_element": "inner"
-      }
-    },
-    {
-      "slug": "sgs/tabs",
-      "attr": "panelBgColour",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_element": "panel"
       }
     },
     {
@@ -54047,10 +55149,38 @@
     },
     {
       "slug": "sgs/tabs",
+      "attr": "panelBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "panel"
+      }
+    },
+    {
+      "slug": "sgs/tabs",
       "attr": "panelBorderColourGradient",
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "panel"
+      }
+    },
+    {
+      "slug": "sgs/tabs",
+      "attr": "panelBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "panel",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/tabs",
+      "attr": "panelBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "panel",
+        "css_state": "hover"
       }
     },
     {
@@ -54122,9 +55252,36 @@
     },
     {
       "slug": "sgs/team-member",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -54229,6 +55386,14 @@
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -54382,6 +55547,30 @@
         "css_property": "color-gradient",
         "css_element": "wrapper",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/testimonial-slider",
+      "attr": "arrowBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "arrow"
+      }
+    },
+    {
+      "slug": "sgs/testimonial-slider",
+      "attr": "arrowBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "arrow"
+      }
+    },
+    {
+      "slug": "sgs/testimonial-slider",
+      "attr": "arrowBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "arrow"
       }
     },
     {
@@ -54552,6 +55741,15 @@
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/testimonial-slider",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -54730,9 +55928,26 @@
     },
     {
       "slug": "sgs/text",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/text",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/text",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -54850,9 +56065,36 @@
     },
     {
       "slug": "sgs/theme-toggle",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/theme-toggle",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/theme-toggle",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/theme-toggle",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -54913,9 +56155,36 @@
     },
     {
       "slug": "sgs/timeline",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -54940,9 +56209,39 @@
     },
     {
       "slug": "sgs/timeline",
+      "attr": "cardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "GRID",
+        "css_element": "card",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "cardBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "GRID",
+        "css_element": "card",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
       "attr": "cardBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "GRID",
+        "css_element": "card"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "cardBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "GRID",
         "css_element": "card"
       }
@@ -55182,9 +56481,36 @@
     },
     {
       "slug": "sgs/timeline",
+      "attr": "dateRingBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "dateRing",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "dateRingBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "dateRing",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
       "attr": "dateRingBorderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "dateRing"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "dateRingBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "dateRing"
       }
     },
@@ -55424,9 +56750,39 @@
     },
     {
       "slug": "sgs/trust-bar",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -55438,6 +56794,41 @@
         "css_property": "grid-template-columns",
         "css_layer": "OUTER",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "iconCircleBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "icon-badge"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "iconCircleBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "icon-badge",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "iconCircleBorderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "icon-badge"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "iconCircleBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "icon-badge"
       }
     },
     {
@@ -55486,6 +56877,50 @@
     },
     {
       "slug": "sgs/trust-bar",
+      "attr": "textBadgeBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "text-badge"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "textBadgeBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "text-badge"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "textBadgeBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "text-badge",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "textBadgeBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "text-badge"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "textBadgeRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "text-badge"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
       "attr": "titleColourGradient",
       "fields": {
         "css_property": "background-image",
@@ -55522,9 +56957,39 @@
     },
     {
       "slug": "sgs/trustpilot-reviews",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/trustpilot-reviews",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_layer": "OUTER",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/trustpilot-reviews",
       "attr": "borderRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/trustpilot-reviews",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -55607,6 +57072,24 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/whatsapp-cta",
+      "attr": "cardBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/whatsapp-cta",
+      "attr": "cardBorderWidth",
+      "fields": {
+        "css_property": "border-width",
         "css_element": "wrapper"
       }
     },
@@ -55740,15 +57223,6 @@
       }
     },
     {
-      "slug": "sgs/brand-strip",
-      "attr": "itemBorderColourHoverGradient",
-      "fields": {
-        "css_property": "border-color-gradient",
-        "css_element": "item",
-        "css_state": "hover"
-      }
-    },
-    {
       "slug": "sgs/breadcrumbs",
       "attr": "currentColourGradient",
       "fields": {
@@ -55834,15 +57308,6 @@
       }
     },
     {
-      "slug": "sgs/decorative-image",
-      "attr": "layerBorderColourHoverGradient",
-      "fields": {
-        "css_property": "border-color-gradient",
-        "css_element": "wrapper",
-        "css_state": "hover"
-      }
-    },
-    {
       "slug": "sgs/form",
       "attr": "submitColourGradient",
       "fields": {
@@ -55857,15 +57322,6 @@
         "css_property": "background-color-gradient",
         "css_layer": "OUTER",
         "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/form-field-tiles",
-      "attr": "tileBorderColourGradient",
-      "fields": {
-        "css_property": "border-color-gradient",
-        "css_layer": "CONTENT",
-        "css_element": "tile"
       }
     },
     {
@@ -55973,6 +57429,15 @@
         "css_property": "background-color-gradient",
         "css_layer": "OUTER",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "card",
+        "css_state": "hover"
       }
     },
     {

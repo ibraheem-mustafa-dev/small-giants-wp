@@ -9,11 +9,12 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/helpers-responsive.php';
+require_once __DIR__ . '/helpers-border-style.php';
 require_once __DIR__ . '/helpers-tokens.php';
 
 if ( ! function_exists( 'sgs_tiered_border_specs' ) ) {
 	/**
-	 * Responsive property specs for sgs_emit_responsive_css(): width a CSS length, style `none|solid|dashed|dotted`,
+	 * Responsive property specs for sgs_emit_responsive_css(): width a CSS length, style one of the nine sgs_border_style_allowed() keywords,
 	 * colour a palette slug or any colour. A member a device leaves empty inherits the device above's, so each member
 	 * is its own spec; a value that fails its check contributes nothing.
 	 *
@@ -35,7 +36,7 @@ if ( ! function_exists( 'sgs_tiered_border_specs' ) ) {
 				'css'       => $prefix . '-style',
 				'transform' => static function ( $value ) {
 					$style = is_string( $value ) ? strtolower( trim( $value ) ) : '';
-					return in_array( $style, array( 'none', 'solid', 'dashed', 'dotted' ), true ) ? $style : null;
+					return in_array( $style, sgs_border_style_allowed(), true ) ? $style : null;
 				},
 			),
 			'colour' => array(

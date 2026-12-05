@@ -346,13 +346,15 @@ if ( ! function_exists( 'sgs_trust_bar_separator_css' ) ) {
 
 if ( ! function_exists( 'sgs_trust_bar_text_badge_css' ) ) {
 	/**
-	 * Scoped CSS for the text-only badge's own look (fill, border colour and width, corner radius). Every value is
-	 * unset by default: an unset one prints nothing, so style.css's pill stays as it was.
+	 * Scoped CSS for the text-only badge's own look (fill, border and corner radius). Every value is unset by default: an
+	 * unset one prints nothing, so style.css's pill stays as it was.
 	 *
-	 * A set fill and border colour are repeated on `:hover`, because the stylesheet's hover rule (one more pseudo-class
-	 * than the scoped rule) would otherwise draw its own pill on a strip made plain on purpose.
+	 * The border (width, style, colour, hover colour, radius) is assembled by `sgs_border_element_decls()`. A set fill and
+	 * border colour are repeated on `:hover`, because the stylesheet's hover rule (one more pseudo-class than the scoped
+	 * rule) would otherwise draw its own pill on a strip made plain on purpose; a hover colour the client set replaces the
+	 * repeated border colour there.
 	 *
-	 * @param array  $attributes  Block attributes.
+	 * @param array  $attributes  Block attributes (a text badge width saved as one length is already a box here: render.php).
 	 * @param string $badge_style Active variant.
 	 * @param string $root_sel    Block root selector, e.g. ".sgs-tb-3.wp-block-sgs-trust-bar".
 	 * @return string CSS text; '' when nothing is set or the variant is not text-only.
@@ -362,34 +364,44 @@ if ( ! function_exists( 'sgs_trust_bar_text_badge_css' ) ) {
 			return '';
 		}
 
-		$rest  = array();
-		$paint = array();
+		$sel    = $root_sel . ' .sgs-trust-bar__badge';
+		$border = sgs_border_element_decls(
+			$attributes,
+			'textBadge',
+			$sel,
+			array(
+				'colour' => array(
+					'base'  => 'textBadgeBorderColour',
+					'hover' => 'textBadgeBorderColourHover',
+				),
+				'radius' => 'textBadgeRadius',
+			)
+		);
 
 		$background = sgs_colour_value( is_string( $attributes['textBadgeBackground'] ?? null ) ? $attributes['textBadgeBackground'] : '' );
-		if ( '' !== $background ) {
-			$paint[] = 'background-color:' . $background;
-		}
-		$border_colour = sgs_colour_value( is_string( $attributes['textBadgeBorderColour'] ?? null ) ? $attributes['textBadgeBorderColour'] : '' );
-		if ( '' !== $border_colour ) {
-			$paint[] = 'border-color:' . $border_colour;
-		}
-		$border_width = sgs_css_length_value( is_scalar( $attributes['textBadgeBorderWidth'] ?? null ) ? (string) $attributes['textBadgeBorderWidth'] : '' );
-		if ( '' !== $border_width ) {
-			$rest[] = 'border-width:' . $border_width;
-		}
-		$radius = sgs_css_length_value( is_scalar( $attributes['textBadgeRadius'] ?? null ) ? (string) $attributes['textBadgeRadius'] : '' );
-		if ( '' !== $radius ) {
-			$rest[] = 'border-radius:' . $radius;
-		}
+		$fill       = '' !== $background ? array( 'background-color:' . $background ) : array();
 
-		$css  = '';
-		$sel  = $root_sel . ' .sgs-trust-bar__badge';
-		$rest = array_merge( $paint, $rest );
-		if ( $rest ) {
-			$css .= $sel . '{' . implode( ';', $rest ) . ';}';
+		// The resting border colour declarations, repeated on hover when the client set no hover colour.
+		$resting_colour = array_values(
+			array_filter(
+				$border['base'],
+				static function ( string $decl ): bool {
+					return 1 === preg_match( '/^border(-(top|right|bottom|left))?-color:/', $decl );
+				}
+			)
+		);
+		$hover          = array_merge( $fill, $border['hover'] ? $border['hover'] : $resting_colour );
+
+		$base = array_merge( $fill, $border['base'] );
+		$css  = $base ? $sel . '{' . implode( ';', $base ) . ';}' : '';
+		$css .= implode( '', $border['rules'] );
+		if ( $hover ) {
+			$css .= sgs_hover_guarded_rule( $sel . ':hover', implode( ';', $hover ) . ';' );
 		}
-		if ( $paint ) {
-			$css .= sgs_hover_guarded_rule( $sel . ':hover', implode( ';', $paint ) . ';' );
+		foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+			if ( $border[ $tier ] ) {
+				$css .= sgs_emit_tier_decls( $sel, array( $tier => $border[ $tier ] ) );
+			}
 		}
 
 		return $css;

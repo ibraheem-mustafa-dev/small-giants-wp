@@ -98,6 +98,8 @@
           "states": {
             "hover": {
               "attrMap": {
+                "css:border-color-gradient": "borderColourHoverGradient",
+                "css:border-color": "borderColourHover",
                 "css:-webkit-text-stroke-color": "textStrokeColourHover"
               }
             }
@@ -212,6 +214,11 @@
             "css:border-color": "iconCircleBorderColour"
           },
           "states": {
+            "hover": {
+              "attrMap": {
+                "css:border-color": "iconCircleBorderColourHover"
+              }
+            },
             "open": {
               "attrMap": {
                 "css:background-color": "iconCircleBackgroundOpen",
@@ -314,6 +321,13 @@
             "css:border-style": "filterBandBorderStyle",
             "css:border-color": "filterBandBorderColour"
           },
+          "states": {
+            "hover": {
+              "attrMap": {
+                "css:border-color": "filterBandBorderColourHover"
+              }
+            }
+          },
           "_note": "The search box and chip wrapper, drawn as a band when its fill, padding or bottom line is set. filterBandFullWidth spreads the fill and line to the screen edges (a pseudo-element shadow and border-image-outset), so it has no CSS property of its own."
         },
         "chip": {
@@ -336,6 +350,11 @@
             "css:box-shadow-color": "filterChipShadowColour"
           },
           "states": {
+            "hover": {
+              "attrMap": {
+                "css:border-color": "filterChipBorderColourHover"
+              }
+            },
             "current": {
               "attrMap": {
                 "css:color": "filterChipColourPressed",
@@ -572,14 +591,27 @@
       "description": "Chip background (palette slug or CSS colour). Empty keeps the theme default."
     },
     "filterChipBorderColour": {
-      "type": "string",
-      "default": "",
-      "description": "Chip border colour (palette slug or CSS colour). Empty keeps the theme default."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "Chip border colour (palette slug or CSS colour). Empty keeps the theme default."
+    },
+    "filterChipBorderColourHover": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "filterChipRadius": {
-      "type": "string",
-      "default": "",
-      "description": "Chip corner radius (a CSS length). Empty keeps the pill shape."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "Chip corner radius (a CSS length). Empty keeps the pill shape."
     },
     "filterChipColourPressed": {
       "type": "string",
@@ -692,15 +724,27 @@
       "description": "Band border width as a {top,right,bottom,left} box; the bottom edge is the band's line. Empty = no line."
     },
     "filterBandBorderStyle": {
-      "type": "string",
-      "enum": ["none", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"],
-      "default": "solid",
-      "description": "Band border style. With full width on, the line is always solid (none removes it)."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "solid",
+    	"description": "Band border style. With full width on, the line is always solid (none removes it)."
     },
     "filterBandBorderColour": {
-      "type": "string",
-      "default": "",
-      "description": "Band border colour (palette slug or CSS colour). Empty = the current text colour."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "Band border colour (palette slug or CSS colour). Empty = the current text colour."
+    },
+    "filterBandBorderColourHover": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "filterBandFullWidth": {
       "type": "boolean",
@@ -752,28 +796,40 @@
       "default": {}
     },
     "borderStyle": {
-      "type": "string",
-      "enum": [
-        "none",
-        "solid",
-        "dashed",
-        "dotted",
-        "double",
-        "groove",
-        "ridge",
-        "inset",
-        "outset"
-      ],
-      "default": "solid"
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "solid"
     },
     "borderColour": {
-      "type": "string",
-      "default": ""
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
+    },
+    "borderColourHover": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "borderColourGradient": {
-      "type": "string",
-      "default": "",
-      "description": "CSS gradient string painting the accordion's border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "CSS gradient string painting the accordion's border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+    },
+    "borderColourHoverGradient": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "borderRadius": {
       "type": "object",
@@ -1183,9 +1239,19 @@
       "description": "Ring around the toggle icon: border width as a {top,right,bottom,left} box. Empty = no ring border."
     },
     "iconCircleBorderColour": {
-      "type": "string",
-      "default": "",
-      "description": "Ring around the toggle icon: border colour. Empty = the current text colour."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "Ring around the toggle icon: border colour. Empty = the current text colour."
+    },
+    "iconCircleBorderColourHover": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "iconCircleBackground": {
       "type": "string",
@@ -1256,6 +1322,7 @@
     "sgs/accordionIconCircleSize": "iconCircleSize",
     "sgs/accordionIconCircleBorderWidth": "iconCircleBorderWidth",
     "sgs/accordionIconCircleBorderColour": "iconCircleBorderColour",
+    "sgs/accordionIconCircleBorderColourHover": "iconCircleBorderColourHover",
     "sgs/accordionIconCircleBackground": "iconCircleBackground",
     "sgs/accordionIconCircleBorderColourOpen": "iconCircleBorderColourOpen",
     "sgs/accordionIconCircleBackgroundOpen": "iconCircleBackgroundOpen",

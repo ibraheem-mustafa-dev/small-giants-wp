@@ -725,8 +725,10 @@ $border = sgs_border_element_decls(
 	$tp_root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -739,6 +741,9 @@ if ( $border['tablet'] ) {
 }
 if ( $border['mobile'] ) {
 	$tp_responsive_css .= sgs_emit_tier_decls( $tp_root_sel, array( 'mobile' => $border['mobile'] ) );
+}
+if ( $border['hover'] ) {
+	$tp_responsive_css .= sgs_hover_state_rules( $tp_root_sel, implode( ';', $border['hover'] ), ':focus-within' );
 }
 
 // The arrows and the pause button (the button kit, prefix `arrow`) and the dots (the carousel dots kit, prefix `dot`),

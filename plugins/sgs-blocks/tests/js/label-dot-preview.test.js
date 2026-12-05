@@ -39,4 +39,18 @@ describe( 'label dot preview', () => {
 	it( 'prints nothing while the dot is off', () => {
 		expect( labelDotPreviewCss( SEL, { dot: false, dotColour: '#0A7EA8' } ) ).toBe( '' );
 	} );
+
+	it( 'previews the line radius: a square line when unset, a length for every corner, a tier object per corner', () => {
+		const line = { dot: true, markerShape: 'line' };
+		expect( labelDotPreviewCss( SEL, line ) ).toContain( 'height:2px;border-radius:0;vertical-align' );
+		expect( labelDotPreviewCss( SEL, { ...line, lineRadius: '6px' } ) ).toContain(
+			'border-top-left-radius:6px;border-top-right-radius:6px;border-bottom-right-radius:6px;border-bottom-left-radius:6px;'
+		);
+		const tiered = labelDotPreviewCss( SEL, {
+			...line,
+			lineRadius: { desktop: { topLeft: '2px', bottomRight: '4px' }, mobile: { topLeft: '0px' } },
+		} );
+		expect( tiered ).toContain( 'border-top-left-radius:2px;border-bottom-right-radius:4px;vertical-align' );
+		expect( labelDotPreviewCss( SEL, { ...line, lineRadius: '4px}body{color:red' } ) ).toContain( 'border-radius:0;' );
+	} );
 } );

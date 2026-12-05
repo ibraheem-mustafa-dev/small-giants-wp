@@ -8,10 +8,12 @@
  * @package SGS\Blocks
  */
 
+import { sgsBorderPreview } from '../../../utils/border-preview.js';
 import { MEDIA_SHAPES } from '../../../utils/icon-shapes.js';
 import {
 	DEVICES,
 	add,
+	mediaKey,
 	nodes,
 	own,
 	resolved,
@@ -26,12 +28,7 @@ import {
 	shapeHasMask,
 } from '../emit/mask.js';
 import { maskCss } from '../emit/mask-css.js';
-import {
-	isNumeric,
-	mediaColour,
-	mediaGradient,
-	mediaPx,
-} from '../emit/values.js';
+import { isNumeric, mediaColour, mediaPx } from '../emit/values.js';
 
 const CORNERS = {
 	topLeft: 'border-top-left-radius',
@@ -39,17 +36,42 @@ const CORNERS = {
 	bottomRight: 'border-bottom-right-radius',
 	bottomLeft: 'border-bottom-left-radius',
 };
-const BORDER_STYLES = [
-	'none',
-	'solid',
-	'dashed',
-	'dotted',
-	'double',
-	'groove',
-	'ridge',
-	'inset',
-	'outset',
-];
+/**
+ * A border width (a box, or a per-device object of boxes) with each side as a CSS length: a bare number is pixels, at most 40,
+ * as `sgs_media_px( $v, 40.0 )` reads it in the PHP twin.
+ *
+ * @param {*} value Stored width value.
+ * @return {*} The same shape with lengths, or the value as it is when it is not an object.
+ */
+function lengthLeaves( value ) {
+	if ( ! value || 'object' !== typeof value ) {
+		return value;
+	}
+	return Object.fromEntries(
+		Object.entries( value )
+			.map( ( [ key, leaf ] ) => [
+				key,
+				leaf && 'object' === typeof leaf
+					? lengthLeaves( leaf )
+					: mediaPx( leaf, 40 ),
+			] )
+			.filter( ( [ , leaf ] ) => '' !== leaf )
+	);
+}
+
+/**
+ * @param {*} value Border width as `lengthLeaves()` returns it.
+ * @return {boolean} Whether a side (at any device) is above zero.
+ */
+function hasWidth( value ) {
+	if ( value && 'object' === typeof value ) {
+		return Object.values( value ).some( hasWidth );
+	}
+	return 0 !== parseFloat( value || 0 );
+}
+
+const kebab = ( name ) =>
+	name.replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
 
 registerMaskShapes(
 	MEDIA_SHAPES.filter( ( entry ) => 'mask' === entry.paint )
@@ -57,97 +79,52 @@ registerMaskShapes(
 
 export { shapeAt, shapeHasMask };
 
+/**
+ * The border, painted in the editor by `utils/border-preview.js` (the editor twin of `sgs_border_element_decls()`, which the
+ * PHP twin calls) at each device: a property is printed at the device where its value first differs from the wider one.
+ * A flat hover colour paints on hover.
+ *
+ * @param {Object} rules    Rule set.
+ * @param {Array}  hover    Hover list.
+ * @param {Object} attrs    Attributes.
+ * @param {Object} slot     Slot.
+ * @param {string} selector Surface selector.
+ */
 function addBorder( rules, hover, attrs, slot, selector ) {
-	const widths = scalar( attrs, slot, 'BorderWidth' );
-	let set = false;
-	if ( widths && 'object' === typeof widths ) {
-		for ( const side of [ 'top', 'right', 'bottom', 'left' ] ) {
-			const value = mediaPx( widths[ side ], 40 );
-			if ( '' !== value ) {
-				add(
-					rules,
-					selector,
-					'desktop',
-					`border-${ side }-width`,
-					value
-				);
-				set = set || 0 !== parseFloat( value );
-			}
-		}
-	}
-	if ( ! set ) {
+	const raw = ( base ) => attrs?.[ mediaKey( slot, base ) ];
+	const widths = lengthLeaves( raw( 'BorderWidth' ) );
+	if ( ! hasWidth( widths ) ) {
 		return;
 	}
-	const style = scalar( attrs, slot, 'BorderStyle' );
-	add(
-		rules,
-		selector,
-		'desktop',
-		'border-style',
-		BORDER_STYLES.includes( style ) ? style : 'solid'
-	);
-	const background = mediaColour( scalar( attrs, slot, 'Background' ) );
-	const gradient = mediaGradient(
-		scalar( attrs, slot, 'BorderColourGradient' )
-	);
-	const gradientHover = mediaGradient(
-		scalar( attrs, slot, 'BorderColourHoverGradient' )
-	);
-	const colour = mediaColour( scalar( attrs, slot, 'BorderColour' ) );
-	const colourHover = mediaColour(
-		scalar( attrs, slot, 'BorderColourHover' )
-	);
-	// A gradient cannot be a border colour: it paints as the surface's background across the border box, the
-	// Background colour (if any) painted over it in the padding box, so corners and a circle or pill follow
-	// `border-radius`. The border itself is transparent.
-	const layers = ( paint ) =>
-		'' !== background
-			? `linear-gradient(${ background },${ background }),${ paint }`
-			: paint;
-	if ( '' !== gradient || '' !== gradientHover ) {
-		add( rules, selector, 'desktop', 'background-origin', 'border-box' );
-		add(
-			rules,
-			selector,
-			'desktop',
-			'background-clip',
-			'' !== background ? 'padding-box,border-box' : 'border-box'
-		);
-	}
-	if ( '' !== gradient ) {
-		add( rules, selector, 'desktop', 'border-color', 'transparent' );
-		add(
-			rules,
-			selector,
-			'desktop',
-			'background-image',
-			layers( gradient )
-		);
-	} else if ( '' !== colour ) {
-		add( rules, selector, 'desktop', 'border-color', colour );
-	}
-	let decls = null;
-	if ( '' !== gradientHover ) {
-		decls = {
-			'background-image': layers( gradientHover ),
-			'border-color': 'transparent',
-		};
-	} else if ( '' !== colourHover ) {
-		decls = { 'border-color': colourHover };
-		if ( '' !== gradient ) {
-			decls[ 'background-image' ] =
-				'' !== background
-					? layers( 'linear-gradient(transparent,transparent)' )
-					: 'none';
+	const values = {
+		widthValues: widths,
+		styleValue: raw( 'BorderStyle' ),
+		colourValue: raw( 'BorderColour' ),
+		colourGradientValue: raw( 'BorderColourGradient' ),
+	};
+	let before = {};
+	for ( const device of DEVICES ) {
+		const painted = sgsBorderPreview( values, device );
+		for ( const [ name, value ] of Object.entries( painted ) ) {
+			if ( before[ name ] !== value ) {
+				add( rules, selector, device, kebab( name ), String( value ) );
+			}
 		}
+		before = painted;
 	}
-	if ( decls ) {
-		hover.push( [ `${ selector }:hover`, selector, decls ] );
+	const colourHover = mediaColour( scalar( attrs, slot, 'BorderColourHover' ) );
+	if ( '' !== colourHover && Object.keys( before ).length ) {
+		hover.push( [
+			`${ selector }:hover`,
+			selector,
+			{ 'border-color': colourHover },
+		] );
 	}
 }
 
 /**
- * C3 emitter: radius shapes and corners on the surface, the mask on the mask layer, the border on the surface.
+ * C3 emitter: radius shapes and corners on the surface, the mask on the mask layer, the border on the surface (the border is not
+ * byte-identical to the PHP twin: see `addBorder`).
  *
  * @param {Object}  slot   Slot.
  * @param {Object}  attrs  Attributes.
@@ -187,14 +164,14 @@ export function emit( slot, attrs, uid, helper ) {
 				corners &&
 				'object' === typeof corners &&
 				! Array.isArray( corners );
-			if ( isBox || '' !== prevRadius ) {
-				for ( const [ corner, prop ] of Object.entries( CORNERS ) ) {
-					const value = isBox ? mediaPx( corners[ corner ] ) : '';
-					if ( '' !== value ) {
-						add( rules, n.surface, device, prop, value );
-					} else if ( '' !== prevRadius ) {
-						add( rules, n.surface, device, prop, '0' );
-					}
+			// Leaving a shape resets the corners first; each corner the slot sets prints after it.
+			if ( '' !== prevRadius ) {
+				add( rules, n.surface, device, 'border-radius', '0' );
+			}
+			for ( const [ corner, prop ] of Object.entries( CORNERS ) ) {
+				const value = isBox ? mediaPx( corners[ corner ] ) : '';
+				if ( '' !== value ) {
+					add( rules, n.surface, device, prop, value );
 				}
 			}
 		} else if ( '' !== prevRadius ) {

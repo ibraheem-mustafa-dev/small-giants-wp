@@ -52,6 +52,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-surface-ground.php';
 
 require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 require_once dirname( __DIR__, 3 ) . '/includes/mega-panel-drawer-extras-css.php';
+require_once dirname( __DIR__, 3 ) . '/includes/mega-panel-border-attrs.php';
 
 // ---------------------------------------------------------------------------
 // 0. Sanitise every attribute. variant/style/colourScheme are PHP-validated
@@ -154,25 +155,13 @@ $icon_bg_gradient  = sgs_css_gradient_value( $attributes['iconBackgroundGradient
 // used for accentBackgroundImageGradient above.
 $icon_bg_hover_raw      = isset( $attributes['iconBackgroundHover'] ) ? (string) $attributes['iconBackgroundHover'] : '';
 $icon_bg_hover_gradient = sgs_css_gradient_value( $attributes['iconBackgroundGradientHover'] ?? '' );
-$border_colour_raw = isset( $attributes['borderColour'] ) ? (string) $attributes['borderColour'] : '';
-$border_colour_gradient = sgs_css_gradient_value( $attributes['borderColourGradient'] ?? '' );
-$border_radius     = function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $attributes['borderRadius'] ?? '20px' ) : '20px';
 
-// Border width + style (SgsBorderControl). Each side falls back to 1px, and
-// the style falls back to 'solid', independently, so an instance that never
-// set these attrs renders a
-// `border:1px solid var(--sgs-mm-panel-border);` hairline.
-$border_width_obj    = is_array( $attributes['borderWidth'] ?? null ) ? $attributes['borderWidth'] : array();
-$border_width_top    = function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $border_width_obj['top'] ?? '' ) : '';
-$border_width_right  = function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $border_width_obj['right'] ?? '' ) : '';
-$border_width_bottom = function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $border_width_obj['bottom'] ?? '' ) : '';
-$border_width_left   = function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $border_width_obj['left'] ?? '' ) : '';
-$border_width_top    = '' !== $border_width_top ? $border_width_top : '1px';
-$border_width_right  = '' !== $border_width_right ? $border_width_right : '1px';
-$border_width_bottom = '' !== $border_width_bottom ? $border_width_bottom : '1px';
-$border_width_left   = '' !== $border_width_left ? $border_width_left : '1px';
-
-$border_style = sgs_border_style_keyword( $attributes['borderStyle'] ?? '' );
+// Border width, style and radius (SgsBorderControl), assembled below by sgs_border_element_decls(). The panel always
+// draws a hairline: each side with no width of its own falls back to 1px, the radius to 20px, and the style to 'solid'
+// (the assembler's own rule), so an instance that never set these renders a `border:1px solid var(--sgs-mm-panel-border)`
+// ring. A width stored per device keeps its tablet and mobile boxes as they are (includes/mega-panel-border-attrs.php).
+$border_colour_raw = sgs_mega_panel_border_colour_string( $attributes );
+$attributes        = sgs_mega_panel_border_attrs( $attributes );
 $aside_width       = function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $attributes['asideWidth'] ?? '340px' ) : '340px';
 $aside_separator   = is_array( $attributes['asideSeparator'] ?? null ) ? $attributes['asideSeparator'] : array( 'style' => 'line' );
 
@@ -425,15 +414,6 @@ if ( ! $sgs_mm_in_drawer && function_exists( 'sgs_emit_responsive_css' ) ) {
 	}
 }
 
-// A style with no width must render NO border — CSS's
-// initial border-width is `medium` (~3px), so an ungated `border-style:` alone
-// paints an unwanted border. $has_border_width is always true here by
-// construction (every side falls back to '1px' above unless the operator
-// explicitly sets one, including an explicit 0 to remove it), but the
-// condition still has to ENCLOSE the emission for the shared detector
-// (check-border-style-without-width.py) to recognise it as gated.
-$has_border_width = ( '' !== $border_width_top || '' !== $border_width_right || '' !== $border_width_bottom || '' !== $border_width_left );
-
 // The panel's ONE box-shadow writer: the `shadow` attribute (a theme preset slug by default, or a raw
 // single-layer shape + `shadowColour`). Empty means no shadow, as on every other SGS surface.
 $panel_shadow_raw  = isset( $attributes['shadow'] ) && is_string( $attributes['shadow'] ) ? trim( $attributes['shadow'] ) : 'floating';
@@ -445,23 +425,40 @@ $panel_shadow_decl = $panel_shadow_list ? implode( ';', $panel_shadow_list ) . '
 // `container-type` stays in the drawer: the `@container (max-width: 640px)`
 // stack rule in style.css reads it.
 $css .= $root_sel . '{'
-	. ( $sgs_mm_in_drawer ? '' : 'border-radius:' . ( '' !== $border_radius ? $border_radius : '20px' ) . ';' . $panel_shadow_decl )
+	. ( $sgs_mm_in_drawer ? '' : $panel_shadow_decl )
 	. 'container-type:inline-size;'
 	. '}';
 
-if ( $has_border_width && ! $sgs_mm_in_drawer ) {
-	$css .= $root_sel . '{'
-		. 'border-style:' . $border_style . ';'
-		. 'border-width:' . "{$border_width_top} {$border_width_right} {$border_width_bottom} {$border_width_left}" . ';'
-		. 'border-color:var(--sgs-mm-panel-border);'
-		. '}';
-}
-
-// Border gradient — masked ::before on the panel root.
-// Mask ring thickness follows the operator's own top-side width, so the
-// gradient ring stays in step with a resized border.
-if ( '' !== $border_colour_gradient && ! $sgs_mm_in_drawer ) {
-	$css .= sgs_border_gradient_css( $root_sel, $border_colour_gradient, null, $border_width_top );
+// Border, gradient ring, hover colour and corner radius (the drawer draws no floating shell, so none of it there). A
+// width always exists here (see the 1px fallback above), so the border is always gated on a width.
+if ( ! $sgs_mm_in_drawer ) {
+	$mm_border = sgs_border_element_decls(
+		$attributes,
+		'',
+		$root_sel,
+		array(
+			'colour'         => array(
+				'base'           => 'borderColour',
+				'hover'          => 'borderColourHover',
+				'gradient'       => 'borderColourGradient',
+				'hover_gradient' => 'borderColourHoverGradient',
+			),
+			'colour_default' => 'var(--sgs-mm-panel-border)',
+		)
+	);
+	if ( $mm_border['base'] ) {
+		$css .= $root_sel . '{' . implode( ';', $mm_border['base'] ) . ';}';
+	}
+	$css .= implode( '', $mm_border['rules'] );
+	if ( $mm_border['hover'] ) {
+		$css .= sgs_hover_state_rules( $root_sel, implode( ';', $mm_border['hover'] ), ':focus-within' );
+	}
+	if ( $mm_border['tablet'] ) {
+		$css .= sgs_emit_tier_decls( $root_sel, array( 'tablet' => $mm_border['tablet'] ) );
+	}
+	if ( $mm_border['mobile'] ) {
+		$css .= sgs_emit_tier_decls( $root_sel, array( 'mobile' => $mm_border['mobile'] ) );
+	}
 }
 
 // Backdrop blur and saturate: the shared helper (empty emits nothing).
@@ -998,29 +995,11 @@ if ( $sgs_mm_in_drawer ) {
 		$css .= sgs_mega_panel_drawer_stacked_css( $attributes, $sgs_dv_aside, $sgs_dv_card_decls );
 		$css .= sgs_mega_panel_drawer_media_css( $attributes, $sgs_dv_aside );
 	} elseif ( ! empty( $attributes['drawerCardCompact'] ) ) {
-		$sgs_dv_thumb  = $sgs_dv_len( 'drawerCardThumbSize' );
-		$sgs_dv_thumb  = '' !== $sgs_dv_thumb ? $sgs_dv_thumb : '64px';
-		$sgs_dv_gap    = $sgs_dv_len( 'drawerCardGap' );
-		$sgs_dv_radius = $sgs_dv_len( 'drawerCardRadius' );
-		$sgs_dv_pad    = $sgs_dv_len( 'drawerCardPadding' );
-		$sgs_dv_border = '' !== trim( (string) ( $attributes['drawerCardBorderColour'] ?? '' ) )
-			|| '' !== trim( (string) ( $attributes['drawerCardBorderColourGradient'] ?? '' ) );
+		$sgs_dv_thumb = $sgs_dv_len( 'drawerCardThumbSize' );
+		$sgs_dv_thumb = '' !== $sgs_dv_thumb ? $sgs_dv_thumb : '64px';
 
-		$css .= $sgs_dv_aside . '{display:grid;grid-template-columns:' . $sgs_dv_thumb . ' minmax(0,1fr);column-gap:' . ( '' !== $sgs_dv_gap ? $sgs_dv_gap : '14px' ) . ';align-items:center;align-content:center;flex:none;width:100%;'
-			. 'border-style:solid;border-width:' . ( $sgs_dv_border ? '1px' : '0' ) . ';'
-			. 'border-radius:' . ( '' !== $sgs_dv_radius ? $sgs_dv_radius : '0' ) . ';'
-			. 'padding:' . ( '' !== $sgs_dv_pad ? $sgs_dv_pad : '0' ) . ';'
-			. $sgs_dv_card_decls . '}';
-		// The card's 1px border colour (flat, or a gradient ring).
-		$css .= sgs_border_states_css(
-			$sgs_dv_aside,
-			$attributes,
-			array(
-				'base'     => 'drawerCardBorderColour',
-				'gradient' => 'drawerCardBorderColourGradient',
-				'width'    => '1px',
-			)
-		);
+		// The card's grid, 1px border colour (flat, or a gradient ring) and radius (includes/mega-panel-drawer-extras-css.php).
+		$css .= sgs_mega_panel_drawer_compact_card_css( $attributes, $sgs_dv_aside, $sgs_dv_card_decls );
 		// Slot 1 (media frame) is the thumbnail, spanning the tag, title and link rows.
 		$css .= $sgs_dv_aside . ' > :nth-child(1):not(.sgs-block-link-overlay){grid-column:1;grid-row:1 / span 3;width:' . $sgs_dv_thumb . ';height:' . $sgs_dv_thumb . ';min-height:0;margin:0;overflow:hidden;}';
 		$sgs_dv_tag_margin  = $sgs_dv_box( 'drawerCardTagMargin', 'margin' );
@@ -1040,11 +1019,8 @@ if ( $sgs_mm_in_drawer ) {
 		}
 	} else {
 		// Outside compact mode the card's radius and padding print here.
-		$sgs_dv_card_decls .= sgs_mega_panel_drawer_card_box_decls( $attributes );
-		$css               .= sgs_mega_panel_drawer_media_css( $attributes, $sgs_dv_aside );
-		if ( '' !== $sgs_dv_card_decls ) {
-			$css .= $sgs_dv_aside . '{' . $sgs_dv_card_decls . '}';
-		}
+		$css .= sgs_mega_panel_drawer_media_css( $attributes, $sgs_dv_aside );
+		$css .= sgs_mega_panel_drawer_plain_card_css( $attributes, $sgs_dv_aside, $sgs_dv_card_decls );
 	}
 	// The card tag's typography and box, in every layout.
 	$css .= sgs_mega_panel_drawer_card_tag_css( $attributes, $sgs_dv_aside );

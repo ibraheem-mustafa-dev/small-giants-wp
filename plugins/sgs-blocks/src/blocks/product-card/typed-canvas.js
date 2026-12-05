@@ -18,7 +18,6 @@ import {
 	borderPaintPreview,
 	boxLonghands,
 	resolveTier,
-	sgsLengthPreview,
 	typographyPreviewStyle,
 	textPaintPreview,
 	borderRadiusLonghands,
@@ -41,13 +40,38 @@ const colour = ( value ) => resolveColourToken( value ) || undefined;
 const paddingOf = ( box ) => boxLonghands( box, 'padding' );
 
 // sgs_label_box_css_rule(): padding, radius, background and the full-width switch.
-function labelBox( padding, radius, background, fullWidth ) {
+function labelBox( padding, background, fullWidth ) {
 	return {
 		...paddingOf( padding ),
-		borderRadius: sgsLengthPreview( radius ),
 		backgroundColor: colour( background ),
 		...( fullWidth ? { display: 'block', width: '100%' } : {} ),
 	};
+}
+
+/**
+ * A picker pill radius as the option picker's one radius variable takes it: a length, or the four corners as a
+ * `border-radius` shorthand when the client set corners (per device).
+ *
+ * @param {*}      value The radius attribute: a length string, a corner object or a tier object.
+ * @param {string} tier  Previewed device tier.
+ * @return {string|undefined} The variable's value; undefined when unset.
+ */
+function pillRadius( value, tier ) {
+	if ( ! value || 'object' !== typeof value ) {
+		return value || undefined;
+	}
+	const corners = borderRadiusLonghands( value, tier );
+	if ( 0 === Object.keys( corners ).length ) {
+		return undefined;
+	}
+	return [
+		corners.borderTopLeftRadius,
+		corners.borderTopRightRadius,
+		corners.borderBottomRightRadius,
+		corners.borderBottomLeftRadius,
+	]
+		.map( ( corner ) => corner ?? '0' )
+		.join( ' ' );
 }
 
 function textColour( flat, gradient ) {
@@ -146,7 +170,6 @@ export function typedCardPreview( attrs, tier ) {
 			...typographyPreviewStyle( attrs, 'tag', tier ),
 			...labelBox(
 				attrs.tagPadding,
-				attrs.tagBorderRadius,
 				attrs.tagBackgroundColour,
 				attrs.tagFullWidth
 			),
@@ -157,11 +180,12 @@ export function typedCardPreview( attrs, tier ) {
 				  )
 				: {} ),
 			...textColour( attrs.tagTextColour, attrs.tagTextColourGradient ),
-			// tagBorderWidth and tagBorderColour, as render.php's sgs_border_element_decls() rule paints them.
+			// tagBorderWidth, tagBorderColour and the corners, as render.php's sgs_border_element_decls() rule paints them.
 			...sgsBorderPreview(
 				{
 					widthValues: attrs.tagBorderWidth,
 					colourValue: attrs.tagBorderColour,
+					radiusValues: attrs.tagBorderRadius,
 				},
 				tier
 			),
@@ -175,9 +199,12 @@ export function typedCardPreview( attrs, tier ) {
 			...typographyPreviewStyle( attrs, 'savingBadge', tier ),
 			...labelBox(
 				attrs.savingBadgePadding,
-				attrs.savingBadgeBorderRadius,
 				attrs.savingBadgeBackgroundColour,
 				false
+			),
+			...sgsBorderPreview(
+				{ radiusValues: attrs.savingBadgeBorderRadius },
+				tier
 			),
 			color: colour( attrs.savingBadgeTextColour ),
 		},
@@ -185,7 +212,6 @@ export function typedCardPreview( attrs, tier ) {
 			...typographyPreviewStyle( attrs, 'attributeTag', tier ),
 			...labelBox(
 				attrs.attributeTagPadding,
-				attrs.attributeTagBorderRadius,
 				attrs.attributeTagBackgroundColour,
 				false
 			),
@@ -195,6 +221,7 @@ export function typedCardPreview( attrs, tier ) {
 				{
 					widthValues: attrs.attributeTagBorderWidth,
 					colourValue: attrs.attributeTagBorderColour,
+					radiusValues: attrs.attributeTagBorderRadius,
 				},
 				tier
 			),
@@ -237,9 +264,14 @@ export function typedCardPreview( attrs, tier ) {
 			'--sgs-op-sel-border': colour(
 				attrs.pickerPillSelectedBorderColour
 			),
-			'--sgs-op-pill-radius': attrs.pickerPillBorderRadius || undefined,
-			'--sgs-op-sel-pill-radius':
-				attrs.pickerPillSelectedBorderRadius || undefined,
+			'--sgs-op-pill-radius': pillRadius(
+				attrs.pickerPillBorderRadius,
+				tier
+			),
+			'--sgs-op-sel-pill-radius': pillRadius(
+				attrs.pickerPillSelectedBorderRadius,
+				tier
+			),
 		},
 		pickerClasses: [
 			[ 'soft', 'solid' ].includes( attrs.pickerColourPreset )

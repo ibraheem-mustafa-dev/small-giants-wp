@@ -28,7 +28,7 @@ describe( 'ItemSlotPicture', () => {
 		expect( img.className ).toContain( 'sgs-card-grid__image' );
 		expect( img.className ).toContain( 'sgs-cg-test-i0' );
 		const css = container.querySelector( 'style' ).textContent;
-		expect( css ).toMatch( /\.sgs-cg-test-i0\{[^}]*border-top-width:3px/ );
+		expect( css ).toMatch( /\.sgs-cg-test-i0\{[^}]*border-width:3px( 3px 3px 3px)?[;}]/ );
 		expect( css ).toMatch( /\.sgs-cg-test-i0\{[^}]*border-style:dashed/ );
 		expect( css ).toMatch( /\.sgs-cg-test-i0\{[^}]*border-color:#123456/ );
 		expect( css ).toMatch( /\.sgs-cg-test-i0\{[^}]*border-top-left-radius:9px/ );

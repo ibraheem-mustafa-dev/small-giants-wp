@@ -115,7 +115,10 @@
 			}
 		},
 		"asideRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"asideGap": {
@@ -129,20 +132,32 @@
 			"description": "Per-device vertical alignment of the aside's content along its column (justify-content: flex-start|center|flex-end|space-between). Tier object {desktop,tablet,mobile}; empty keeps the CSS initial value (start). PHP-validated enum (no JSON enum, so an out-of-set value cannot coerce to the default)."
 		},
 		"asideBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"asideBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the aside border instead of a flat colour. Non-empty wins over asideBorderColour at render time."
 		},
 		"asideBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"asideBorderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the aside border on hover instead of a flat colour. Non-empty wins over asideBorderColourHover at render time."
 		},

@@ -31,6 +31,7 @@ import { ResponsiveBoxControls,
 	resolveColourToken,
 	DesignTokenPicker,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import WrittenReviewsPanel from './components/WrittenReviewsPanel';
 import { borderStyleValue } from './components/panel-kit';
 import ColourPanel from './components/ColourPanel';
@@ -565,11 +566,27 @@ export default function Edit( { attributes, setAttributes, name } ) {
 						styleValue={ attributes.borderStyle }
 						onStyleChange={ ( val ) => setAttributes( { borderStyle: borderStyleValue( 'borderStyle', val ) } ) }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.borderColour }
-						onColourChange={ ( val ) => setAttributes( { borderColour: val ?? '' } ) }
-						colourGradientValue={ attributes.borderColourGradient }
-						onColourGradientChange={ ( val ) => setAttributes( { borderColourGradient: val ?? '' } ) }
-						colourLinked={ true }
+						colourStates={ [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.borderColour,
+								onChange: ( val ) => setAttributes( { borderColour: val ?? '' } ),
+								gradientValue: attributes.borderColourGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.borderColourHover,
+								onChange: ( val ) => setAttributes( { borderColourHover: val ?? '' } ),
+								gradientValue: attributes.borderColourHoverGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						contrastAgainst={ googleReviewsContrastAgainst }
 						radiusValues={ {
 								base: attributes.borderRadius?.desktop ?? {},

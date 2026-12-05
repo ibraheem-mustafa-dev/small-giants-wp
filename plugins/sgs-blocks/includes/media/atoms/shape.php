@@ -12,6 +12,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__ ) . '/media-values.php';
+require_once dirname( __DIR__, 2 ) . '/helpers-border-style.php';
 
 if ( ! function_exists( 'sgs_media_atom_shape_entries' ) ) {
 	/**
@@ -184,7 +185,7 @@ if ( ! function_exists( 'sgs_media_atom_shape_mask_css' ) ) {
 
 if ( ! function_exists( 'sgs_media_atom_shape_emit' ) ) {
 	/**
-	 * C3 emitter: radius shapes and corners on the surface, the mask on the mask layer, the border on the surface.
+	 * C3 emitter: radius shapes and corners on the surface, the mask on the mask layer, the border on the surface (through `sgs_border_element_decls()`).
 	 *
 	 * @param array  $slot   Slot.
 	 * @param array  $attrs  Attributes.
@@ -195,14 +196,9 @@ if ( ! function_exists( 'sgs_media_atom_shape_emit' ) ) {
 	function sgs_media_atom_shape_emit( array $slot, array $attrs, string $uid, bool $helper ): string {
 		$has_mask  = sgs_media_shape_has_mask( $attrs, $slot );
 		$nodes     = sgs_media_nodes( $slot, $uid, $helper, $has_mask );
-		$radii     = array(
-			'topLeft'     => 'border-top-left-radius',
-			'topRight'    => 'border-top-right-radius',
-			'bottomRight' => 'border-bottom-right-radius',
-			'bottomLeft'  => 'border-bottom-left-radius',
-		);
 		$rules     = array();
 		$hover     = array();
+		$corners   = array();
 		$prev      = '';
 		$prev_radius = '';
 		foreach ( sgs_media_devices() as $device ) {
@@ -220,90 +216,146 @@ if ( ! function_exists( 'sgs_media_atom_shape_emit' ) ) {
 					sgs_media_add( $rules, $nodes['surface'], $device, 'border-radius', $radius );
 				}
 			} elseif ( 'none' === $shape['kind'] ) {
+				// The corners the slot sets print through the assembler below; leaving a shape resets them first.
+				if ( '' !== $prev_radius ) {
+					sgs_media_add( $rules, $nodes['surface'], $device, 'border-radius', '0' );
+				}
 				$own = sgs_media_own( $attrs, $slot, 'Radius', $device );
-				foreach ( ( is_array( $own ) || '' !== $prev_radius ) ? $radii : array() as $corner => $prop ) {
-					$value = is_array( $own ) ? sgs_media_px( $own[ $corner ] ?? null ) : '';
-					if ( '' !== $value ) {
-						sgs_media_add( $rules, $nodes['surface'], $device, $prop, $value );
-					} elseif ( '' !== $prev_radius ) {
-						sgs_media_add( $rules, $nodes['surface'], $device, $prop, '0' );
-					}
+				if ( is_array( $own ) ) {
+					$corners[ $device ] = $own;
 				}
 			} elseif ( '' !== $prev_radius ) {
 				sgs_media_add( $rules, $nodes['surface'], $device, 'border-radius', '0' );
 			}
 			$prev_radius = $radius;
 		}
-		if ( ! $has_mask ) {
-			sgs_media_atom_shape_border( $rules, $hover, $attrs, $slot, $nodes['surface'] );
+		$extra = '';
+		sgs_media_atom_shape_border( $rules, $hover, $extra, $attrs, $slot, $nodes['surface'], ! $has_mask, $corners );
+		return sgs_media_rules_css( $rules, $hover ) . $extra;
+	}
+}
+
+if ( ! function_exists( 'sgs_media_border_leaves' ) ) {
+	/**
+	 * A border value (a string, a per-side box or a per-device object of either) with each leaf run through a checker.
+	 * A leaf the checker refuses ('') is dropped, so the assembler never sees a refused value.
+	 *
+	 * @param mixed    $raw   Stored value.
+	 * @param callable $check Leaf checker: raw leaf => printed leaf, '' for refused.
+	 * @return mixed A string, an array, or null when nothing is left.
+	 */
+	function sgs_media_border_leaves( $raw, callable $check ) {
+		if ( ! is_array( $raw ) ) {
+			$leaf = $check( $raw );
+			return '' === $leaf ? null : $leaf;
 		}
-		return sgs_media_rules_css( $rules, $hover );
+		$out = array();
+		foreach ( $raw as $key => $value ) {
+			$next = sgs_media_border_leaves( $value, $check );
+			if ( null !== $next && array() !== $next ) {
+				$out[ $key ] = $next;
+			}
+		}
+		return array() === $out ? null : $out;
+	}
+}
+
+if ( ! function_exists( 'sgs_media_border_has_width' ) ) {
+	/**
+	 * Whether a border width (a box, or a per-device object of boxes) holds a side above zero.
+	 *
+	 * @param mixed $raw Checked width value.
+	 * @return bool
+	 */
+	function sgs_media_border_has_width( $raw ): bool {
+		if ( ! is_array( $raw ) ) {
+			return is_string( $raw ) && 0.0 !== (float) $raw;
+		}
+		foreach ( $raw as $value ) {
+			if ( sgs_media_border_has_width( $value ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 }
 
 if ( ! function_exists( 'sgs_media_atom_shape_border' ) ) {
 	/**
-	 * Add the border: widths per side, a style (solid unless set) and a colour with its hover colour.
+	 * Add the border and the corners through the shared assembler: widths per side and per device, a style (solid unless set), a
+	 * colour with its hover colour and a gradient ring with its hover gradient, and the corners the slot sets at devices that
+	 * have no shape. A slot with no width above zero prints no border, and one with a mask prints none.
 	 *
 	 * @param array  $rules    Rule set, by reference.
 	 * @param array  $hover    Hover list, by reference.
+	 * @param string $extra    Complete rules the assembler prints on their own (the gradient ring, a style of none), by reference.
 	 * @param array  $attrs    Attributes.
 	 * @param array  $slot     Slot.
 	 * @param string $selector Surface selector.
+	 * @param bool   $border   Whether the slot may print a border (it has no mask).
+	 * @param array  $corners  Corner box by device, for the devices that have no shape.
 	 */
-	function sgs_media_atom_shape_border( array &$rules, array &$hover, array $attrs, array $slot, string $selector ): void {
-		$widths = sgs_media_scalar( $attrs, $slot, 'BorderWidth' );
-		$set    = false;
-		foreach ( is_array( $widths ) ? array( 'top', 'right', 'bottom', 'left' ) : array() as $side ) {
-			$value = sgs_media_px( $widths[ $side ] ?? null, 40.0 );
-			if ( '' !== $value ) {
-				sgs_media_add( $rules, $selector, 'desktop', 'border-' . $side . '-width', $value );
-				$set = $set || 0.0 !== (float) $value;
-			}
-		}
-		if ( ! $set ) {
-			return;
-		}
-		$style   = sgs_media_scalar( $attrs, $slot, 'BorderStyle' );
-		$allowed = array( 'none', 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset' );
-		sgs_media_add( $rules, $selector, 'desktop', 'border-style', in_array( $style, $allowed, true ) ? $style : 'solid' );
-		$background    = sgs_media_colour( sgs_media_scalar( $attrs, $slot, 'Background' ) );
-		$gradient      = sgs_media_gradient( sgs_media_scalar( $attrs, $slot, 'BorderColourGradient' ) );
-		$gradient_over = sgs_media_gradient( sgs_media_scalar( $attrs, $slot, 'BorderColourHoverGradient' ) );
-		$colour        = sgs_media_colour( sgs_media_scalar( $attrs, $slot, 'BorderColour' ) );
-		$colour_hover  = sgs_media_colour( sgs_media_scalar( $attrs, $slot, 'BorderColourHover' ) );
-		// A gradient cannot be a border colour: it paints as the surface's background across the border box, the
-		// Background colour (if any) painted over it in the padding box, so corners and a circle or pill follow
-		// `border-radius`. The border itself is transparent.
-		$layers = static function ( string $paint ) use ( $background ): string {
-			return '' !== $background ? 'linear-gradient(' . $background . ',' . $background . '),' . $paint : $paint;
+	function sgs_media_atom_shape_border( array &$rules, array &$hover, string &$extra, array $attrs, array $slot, string $selector, bool $border, array $corners ): void {
+		$raw = static function ( string $base ) use ( $attrs, $slot ) {
+			return $attrs[ sgs_media_key( $slot, $base ) ] ?? null;
 		};
-		if ( '' !== $gradient || '' !== $gradient_over ) {
-			sgs_media_add( $rules, $selector, 'desktop', 'background-origin', 'border-box' );
-			sgs_media_add( $rules, $selector, 'desktop', 'background-clip', '' !== $background ? 'padding-box,border-box' : 'border-box' );
+		$width = $border ? sgs_media_border_leaves( $raw( 'BorderWidth' ), static fn( $v ): string => sgs_media_px( $v, 40.0 ) ) : null;
+		$paint = sgs_media_border_has_width( $width );
+		$width = $paint ? $width : null;
+		$read  = static function ( string $base, callable $check ) use ( $raw, $paint ) {
+			return $paint ? sgs_media_border_leaves( $raw( $base ), $check ) : null;
+		};
+		$colour   = static fn( $v ): string => sgs_media_colour( $v );
+		$gradient = static fn( $v ): string => sgs_media_gradient( $v );
+		$radius   = array();
+		foreach ( $corners as $device => $box ) {
+			$radius[ $device ] = sgs_media_border_leaves( $box, static fn( $v ): string => sgs_media_px( $v ) );
 		}
-		if ( '' !== $gradient ) {
-			sgs_media_add( $rules, $selector, 'desktop', 'border-color', 'transparent' );
-			sgs_media_add( $rules, $selector, 'desktop', 'background-image', $layers( $gradient ) );
-		} elseif ( '' !== $colour ) {
-			sgs_media_add( $rules, $selector, 'desktop', 'border-color', $colour );
+		$border = sgs_border_element_decls(
+			array(
+				'borderWidth'               => $width,
+				'borderStyle'               => $paint ? $raw( 'BorderStyle' ) : null,
+				'borderColour'              => $read( 'BorderColour', $colour ),
+				'borderColourHover'         => $read( 'BorderColourHover', $colour ),
+				'borderColourGradient'      => $read( 'BorderColourGradient', $gradient ),
+				'borderColourHoverGradient' => $read( 'BorderColourHoverGradient', $gradient ),
+				'borderRadius'              => array_filter( $radius ),
+			),
+			'',
+			$selector,
+			array(
+				'colour' => array(
+					'base'           => 'borderColour',
+					'hover'          => 'borderColourHover',
+					'gradient'       => 'borderColourGradient',
+					'hover_gradient' => 'borderColourHoverGradient',
+				),
+			)
+		);
+		$split = static function ( string $decl ): array {
+			$at = strpos( $decl, ':' );
+			return array( substr( $decl, 0, $at ), substr( $decl, $at + 1 ) );
+		};
+		foreach ( array(
+			'base'   => 'desktop',
+			'tablet' => 'tablet',
+			'mobile' => 'mobile',
+		) as $bucket => $device ) {
+			foreach ( $border[ $bucket ] as $decl ) {
+				list( $prop, $value ) = $split( $decl );
+				sgs_media_add( $rules, $selector, $device, $prop, $value );
+			}
 		}
 		$decls = array();
-		if ( '' !== $gradient_over ) {
-			$decls = array(
-				'background-image' => $layers( $gradient_over ),
-				'border-color'     => 'transparent',
-			);
-		} elseif ( '' !== $colour_hover ) {
-			$decls = array( 'border-color' => $colour_hover );
-			if ( '' !== $gradient ) {
-				$decls['background-image'] = '' !== $background ? $layers( 'linear-gradient(transparent,transparent)' ) : 'none';
-			}
+		foreach ( $border['hover'] as $decl ) {
+			list( $prop, $value ) = $split( $decl );
+			$decls[ $prop ]       = $value;
 		}
 		if ( array() !== $decls ) {
 			ksort( $decls );
 			$hover[] = array( $selector . ':hover', $selector, $decls );
 		}
+		$extra .= implode( '', $border['rules'] );
 	}
 }
 

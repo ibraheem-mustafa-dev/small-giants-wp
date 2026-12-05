@@ -9,10 +9,15 @@ import {
 	ShadowControl,
 	shadowAttrKeys,
 	ResponsiveBoxControl,
-	SgsLengthControl,
+	SgsBorderControl,
 	DesignTokenPicker,
 	GradientCapableColourControl,
 } from '../../../components';
+import { ALL_BORDER_STYLES } from '../../../components/BorderStyleControl';
+import {
+	radiusTiersOf,
+	writeRadiusTier,
+} from '../../../utils/border-legacy-shapes';
 import { patchTier } from '../../../utils';
 import { spacingDefaultsFor } from '../../../utils/spacing-defaults';
 
@@ -22,6 +27,8 @@ export default function CardStylesPanel( { name, attributes, setAttributes } ) {
 		cardBackgroundGradient,
 		cardBorderColour,
 		cardBorderColourGradient,
+		cardBorderColourHover,
+		cardBorderColourHoverGradient,
 		cardBorderWidth,
 		cardRadius,
 		cardPadding,
@@ -91,9 +98,19 @@ export default function CardStylesPanel( { name, attributes, setAttributes } ) {
 							},
 						] }
 					/>
-					<DesignTokenPicker
-						label={ __( 'Card border colour', 'sgs-blocks' ) }
-						states={ [
+					{ /* The card's whole border: width, colour (resting, hover, gradient) and corner radius in one control. The hover is
+					   cardBorderColourHover; a grid saved before it existed holds the hover in borderColourHover, shown here and replaced
+					   by the card's own on the first edit. */ }
+					<SgsBorderControl
+						label={ __( 'Border width', 'sgs-blocks' ) }
+						widthValues={ cardBorderWidth || {} }
+						onWidthChange={ ( next ) =>
+							setAttributes( { cardBorderWidth: next } )
+						}
+						widthPresets={ [ '10', '20', '30' ] }
+						styleOptions={ ALL_BORDER_STYLES }
+						colourLabel={ __( 'Card border colour', 'sgs-blocks' ) }
+						colourStates={ [
 							{
 								key: 'normal',
 								label: __( 'Normal', 'sgs-blocks' ),
@@ -112,19 +129,30 @@ export default function CardStylesPanel( { name, attributes, setAttributes } ) {
 							{
 								key: 'hover',
 								label: __( 'Hover', 'sgs-blocks' ),
-								value: borderColourHover,
+								value: cardBorderColourHover || borderColourHover,
 								onChange: ( val ) =>
 									setAttributes( {
-										borderColourHover: val ?? '',
+										cardBorderColourHover: val ?? '',
+										borderColourHover: '',
 									} ),
 								linked: true,
-								gradientValue: borderColourHoverGradient,
+								gradientValue:
+									cardBorderColourHoverGradient ||
+									borderColourHoverGradient,
 								onGradientChange: ( val ) =>
 									setAttributes( {
-										borderColourHoverGradient: val ?? '',
+										cardBorderColourHoverGradient: val ?? '',
+										borderColourHoverGradient: '',
 									} ),
 							},
 						] }
+						radiusLabel={ __( 'Corner radius', 'sgs-blocks' ) }
+						radiusValues={ radiusTiersOf( cardRadius ) }
+						onRadiusChange={ ( tier, next ) =>
+							setAttributes( {
+								cardRadius: writeRadiusTier( cardRadius, tier, next ),
+							} )
+						}
 					/>
 					{ /* Was a bare DesignTokenPicker with a gradientValue prop — inspector-scan
 					   rule 31 flagged it as a mechanism mismatch (text needs
@@ -167,19 +195,6 @@ export default function CardStylesPanel( { name, attributes, setAttributes } ) {
 							hoverColour: true,
 						} ) }
 					/>
-					{ /* Moved in from the Settings-tab "Card Styling (resting
-					     state)" panel (D622 — an element-scoped control
-					     belongs in its own element's TIER 1 panel;
-					     cardBorderWidth/cardRadius are owned by "Card"). */ }
-					<ResponsiveBoxControl
-						label={ __( 'Border width', 'sgs-blocks' ) }
-						showResponsive={ false }
-						presets={ [ '10', '20', '30' ] }
-						values={ { base: cardBorderWidth || {} } }
-						onChange={ ( _tier, next ) =>
-							setAttributes( { cardBorderWidth: next } )
-						}
-					/>
 					{ /* cardPadding is a TIER-OBJECT {desktop,tablet,mobile} (2026-09-15) —
 					     mirrors sgs/hero's mediaPadding (render.php: sgs_responsive_
 					     normalise_object() + sgs_box_object_shorthand() per tier). Closes
@@ -209,24 +224,6 @@ export default function CardStylesPanel( { name, attributes, setAttributes } ) {
 								next
 							);
 						} }
-					/>
-					<SgsLengthControl
-						label={ __( 'Corner radius', 'sgs-blocks' ) }
-						value={ cardRadius || '' }
-						onChange={ ( val ) =>
-							setAttributes( { cardRadius: val || '' } )
-						}
-						units={ [
-							{ value: 'px', label: 'px', default: 8 },
-							{ value: '%', label: '%', default: 50 },
-							{ value: 'rem', label: 'rem', default: 0.5 },
-							{ value: 'em', label: 'em', default: 0.5 },
-						] }
-						help={ __(
-							'Leave empty to use the theme default.',
-							'sgs-blocks'
-						) }
-						presets={ false }
 					/>
 				</PanelBody>
 			</InspectorControls>

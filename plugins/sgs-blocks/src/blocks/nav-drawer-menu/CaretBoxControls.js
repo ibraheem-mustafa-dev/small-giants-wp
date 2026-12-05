@@ -9,6 +9,7 @@
  * @package SGS\Blocks
  */
 
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __ } from '@wordpress/i18n';
 import { ToggleControl } from '@wordpress/components';
 import {
@@ -80,6 +81,7 @@ export default function CaretBoxControls( { attributes, setAttributes } ) {
 				] }
 			/>
 			<SgsBorderControl
+				styleOptions={ ALL_BORDER_STYLES }
 				label={ __( 'Expander circle border', 'sgs-blocks' ) }
 				widthValues={ caretBoxBorderWidth ?? {} }
 				onWidthChange={ ( next ) =>
@@ -101,6 +103,15 @@ export default function CaretBoxControls( { attributes, setAttributes } ) {
 						onChange: ( value ) =>
 							setAttributes( {
 								caretBoxBorderColour: value ?? '',
+							} ),
+					},
+					{
+						key: 'hover',
+						label: __( 'Hover', 'sgs-blocks' ),
+						value: attributes.caretBoxBorderColourHover,
+						onChange: ( value ) =>
+							setAttributes( {
+								caretBoxBorderColourHover: value ?? '',
 							} ),
 					},
 					{

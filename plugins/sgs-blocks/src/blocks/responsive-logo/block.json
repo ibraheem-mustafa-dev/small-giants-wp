@@ -367,19 +367,31 @@
 			"_comment": "WCAG 2.1 AA 1.1.1 explicit editorial decorative-image flag (mirrors sgs/timeline's milestoneMediaDecorative). Block-level, not per-tier: one flag covers the logo concept across logoId/logoIdTablet/logoIdMobile the same way `alt` already does. A site logo wrapped in a homepage link is almost never truly decorative — but this block sets the <a>'s aria-label independently of the <img> alt (see render.php's $link_aria_label), so the link keeps its accessible name ('Go to [Site] homepage') even when the logo image itself is marked decorative. render.php blanks alt + adds aria-hidden on the <img> when true."
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"backgroundColour": {
@@ -409,17 +421,9 @@
 			"description": "Forces the logo IMAGE (not its background tile) to pure white via a CSS filter. '' = no override, the image renders as uploaded. 'white' = always white, regardless of ground. 'auto' (U-13 §4.5) = white only wherever the logo sits on a dark ground (same signals as darkLogoId: site dark mode, nearest static section tone, live header scroll state) -- never on a light ground, and never on a dedicated dark-logo image that is currently showing (darkLogoId wins over the filter)."
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},

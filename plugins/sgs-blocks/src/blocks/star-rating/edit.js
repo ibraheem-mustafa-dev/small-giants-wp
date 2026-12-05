@@ -18,6 +18,7 @@ import {
 	textRow,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	parseSvgGradient,
 	SvgGradientDefs,
@@ -428,6 +429,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									} ),
 							},
 						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						contrastAgainst={ starRatingContrastAgainst }
 						radiusValues={ {
 							base: attributes.borderRadius?.desktop ?? {},

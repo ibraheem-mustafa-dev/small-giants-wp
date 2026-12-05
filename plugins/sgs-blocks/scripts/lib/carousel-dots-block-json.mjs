@@ -23,12 +23,17 @@ import { checkShowWhen } from './kit-show-when.mjs';
 import {
 	GENERATORS,
 	findBlockJsons,
+	typeAccepts,
 	applyGeneratedAttributes as applyMarked,
 	applyOverrideEntries as applyMarkedOverrides,
 	handWrittenOverrideKeys as handWrittenFor,
 } from './media-block-json.mjs';
 
 export { findBlockJsons };
+
+/** A row's `type`: one of the two, or the union a border row takes so a value may be a string or a per-side / per-device object. */
+const validRowType = ( type ) =>
+	'string' === type || 'object' === type || ( Array.isArray( type ) && 2 === type.length && type.includes( 'string' ) && type.includes( 'object' ) );
 
 export const GENERATED_MARK = 'carousel-dots';
 export const OVERRIDE_REASON = GENERATORS.find( ( g ) => g.mark === GENERATED_MARK ).reason;
@@ -56,8 +61,8 @@ export function validateRegistry( registry ) {
 			problems.push( `base "${ row.base }" appears twice` );
 		}
 		seen.add( row.base );
-		if ( ! [ 'string', 'object' ].includes( row.type ) ) {
-			problems.push( `base "${ row.base }": type must be string or object` );
+		if ( ! validRowType( row.type ) ) {
+			problems.push( `base "${ row.base }": type must be string, object or [ "string", "object" ]` );
 		}
 		if ( ! row.role ) {
 			problems.push( `base "${ row.base }": no role` );
@@ -143,9 +148,8 @@ export function generatedAttributes( block, registry, ownDefs, report ) {
 		let kept = false;
 		if ( Object.prototype.hasOwnProperty.call( own, name ) ) {
 			const declaredType = own[ name ]?.type;
-			const types = Array.isArray( declaredType ) ? declaredType : [ declaredType ];
-			if ( ! types.includes( row.type ) ) {
-				clashes.push( `${ block.name }: attribute "${ name }" is declared as ${ JSON.stringify( declaredType ) } but the carousel dots kit needs "${ row.type }"` );
+			if ( ! typeAccepts( declaredType, row.type ) ) {
+				clashes.push( `${ block.name }: attribute "${ name }" is declared as ${ JSON.stringify( declaredType ) } but the carousel dots kit needs ${ JSON.stringify( row.type ) }` );
 				continue;
 			}
 			kept = true;

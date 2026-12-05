@@ -276,13 +276,18 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour'    => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
 if ( $border['base'] ) {
 	$css .= $root_sel . '{' . implode( ';', $border['base'] ) . ';}';
+}
+if ( $border['hover'] ) {
+	$css .= sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
 }
 $css .= implode( '', $border['rules'] );
 if ( $border['tablet'] ) {

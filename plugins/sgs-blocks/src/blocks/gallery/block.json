@@ -144,6 +144,14 @@
 						"css:flex-wrap": "flexWrap",
 						"css:border-color-gradient": "borderColourGradient"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color-gradient": "borderColourHoverGradient",
+								"css:border-color": "borderColourHover"
+							}
+						}
+					},
 					"_note": "No `display`/`order`/`overflow` attribute exists on this block — honest GAPs."
 				},
 				"image": {
@@ -583,28 +591,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",
@@ -638,26 +658,41 @@
 			"description": "Border width of each item's tile, per side (or per device tier). Empty draws no border."
 		},
 		"tileBorderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border style of each item's tile. Empty paints solid once a width is set."
 		},
 		"tileBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"tileBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Gradient border ring for each item's tile. Non-empty wins over tileBorderColour."
 		},
 		"tileBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border colour of each item's tile on hover and keyboard focus. Empty keeps the resting border colour."
 		},
 		"tileBorderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Gradient border ring for each item's tile on hover and keyboard focus. Non-empty wins over tileBorderColourHover."
 		},
@@ -686,18 +721,18 @@
 		"itemShape": {"type":"object","_generated":"media-atoms"},
 		"itemRadius": {"type":"object","_generated":"media-atoms"},
 		"itemBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"itemBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"itemBorderColour": {"type":"string","_generated":"media-atoms"},
-		"itemBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"itemBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"itemBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+		"itemBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"itemBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"itemBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"itemBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"itemBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"arrowColourBackground": {"type":"string","_generated":"button-kit"},
 		"arrowColourText": {"type":"string","_generated":"button-kit"},
-		"arrowColourBorder": {"type":"string","_generated":"button-kit"},
+		"arrowColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"arrowColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"arrowColourTextHover": {"type":"string","_generated":"button-kit"},
-		"arrowColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"arrowBorderStyle": {"type":"string","_generated":"button-kit"},
+		"arrowColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"arrowBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"arrowBorderWidth": {"type":"object","_generated":"button-kit"},
 		"arrowBorderRadius": {"type":"object","_generated":"button-kit"},
 		"arrowSize": {"type":"object","_generated":"button-kit"},
@@ -711,9 +746,11 @@
 		"dotColour": {"type":"string","_generated":"carousel-dots"},
 		"dotColourActive": {"type":"string","_generated":"carousel-dots"},
 		"dotColourHover": {"type":"string","_generated":"carousel-dots"},
-		"dotBorderWidth": {"type":"string","_generated":"carousel-dots"},
-		"dotBorderColour": {"type":"string","_generated":"carousel-dots"},
-		"dotRadius": {"type":"string","_generated":"carousel-dots"}
+		"dotBorderWidth": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderStyle": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderColour": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderColourHover": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotRadius": {"type":["string","object"],"_generated":"carousel-dots"}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

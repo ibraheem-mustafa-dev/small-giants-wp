@@ -1,0 +1,170 @@
+{
+    "label:border_radius_end_shape": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "background-color:transparent",
+            "border-color:transparent",
+            "border-radius:12px",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "display:inline-block",
+            "isolation:isolate",
+            "position:relative"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label::after": [
+            "background-clip:padding-box",
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-left:1px solid transparent",
+            "border-radius:inherit",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "box-sizing:border-box",
+            "content:\"\"",
+            "inset:calc(-1 * 2px) calc(-1 * 2px) calc(-1 * 2px) calc(-1 * 2px)",
+            "mask-composite:subtract",
+            "mask-image:linear-gradient(#000 0 0),url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='45' height='100' viewBox='0 0 45 100' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' transform='matrix(0 0.0833 0.375 0 0 0)' d='M0,0H1200V120H0Z M0,0 L600,120 L1200,0 L1200,120 L0,120 Z'/%3E%3C/svg%3E\")",
+            "mask-position:0 0,left center",
+            "mask-repeat:no-repeat",
+            "mask-size:100% 100%,auto 100%",
+            "pointer-events:none",
+            "position:absolute",
+            "z-index:-2"
+        ]
+    },
+    "label:border_string": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:dashed",
+            "border-width:2px 2px 2px 2px",
+            "display:block"
+        ]
+    },
+    "label:line_default": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "display:block"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label::before": [
+            "background-color:currentColor",
+            "border-radius:0",
+            "content:\"\"",
+            "display:inline-block",
+            "flex-shrink:0",
+            "height:2px",
+            "margin-inline-end:8px",
+            "vertical-align:middle",
+            "width:28px"
+        ]
+    },
+    "label:line_radius_percent": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "display:block"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label::before": [
+            "background-color:currentColor",
+            "border-radius:50%",
+            "content:\"\"",
+            "display:inline-block",
+            "flex-shrink:0",
+            "height:2px",
+            "margin-inline-end:8px",
+            "vertical-align:middle",
+            "width:28px"
+        ]
+    },
+    "label:line_radius_px": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "display:block"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label::before": [
+            "background-color:currentColor",
+            "border-radius:6px",
+            "content:\"\"",
+            "display:inline-block",
+            "flex-shrink:0",
+            "height:2px",
+            "margin-inline-end:8px",
+            "vertical-align:middle",
+            "width:28px"
+        ]
+    },
+    "label:line_radius_rem": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "display:block"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label::before": [
+            "background-color:currentColor",
+            "border-radius:0.5rem",
+            "content:\"\"",
+            "display:inline-block",
+            "flex-shrink:0",
+            "height:4px",
+            "margin-inline-end:8px",
+            "vertical-align:middle",
+            "width:28px"
+        ]
+    },
+    "label:line_radius_unitless": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "display:block"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label::before": [
+            "background-color:currentColor",
+            "border-radius:3px",
+            "content:\"\"",
+            "display:inline-block",
+            "flex-shrink:0",
+            "height:2px",
+            "margin-inline-end:8px",
+            "vertical-align:middle",
+            "width:28px"
+        ]
+    },
+    "label:line_radius_zero": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "display:block"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label::before": [
+            "background-color:currentColor",
+            "border-radius:0px",
+            "content:\"\"",
+            "display:inline-block",
+            "flex-shrink:0",
+            "height:2px",
+            "margin-inline-end:8px",
+            "vertical-align:middle",
+            "width:28px"
+        ]
+    },
+    "label:radius_and_background": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "border-radius:999px",
+            "display:inline-block",
+            "isolation:isolate",
+            "position:relative"
+        ],
+        " || .sgs-lbl-UID.wp-block-sgs-label::after": [
+            "background-color:var(--wp--preset--color--primary,currentColor)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "pointer-events:none",
+            "position:absolute",
+            "z-index:-1"
+        ]
+    },
+    "label:radius_string": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "border-radius:8px",
+            "display:inline-block"
+        ]
+    },
+    "label:radius_zero": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "display:block"
+        ]
+    },
+    "label:unset": {
+        " || .sgs-lbl-UID.wp-block-sgs-label": [
+            "display:block"
+        ]
+    }
+}

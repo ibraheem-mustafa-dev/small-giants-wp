@@ -28,6 +28,7 @@ import { LogicalAlignControl,
 	resolveColourToken,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { colourVar, textPaintPreview, borderPaintPreview, containerWrapperPreview, usePreviewTier, tierBoxLonghands, BandWrap } from '../../utils';
 import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 import { spacingAxesFor } from '../../utils/spacing-axes';
@@ -390,22 +391,6 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 							},
 						],
 					},
-					{
-						key: 'panel-border',
-						label: __( 'Panel border colour', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'current',
-								label: __( 'Current', 'sgs-blocks' ),
-								value: panelBorderColour,
-								onChange: ( val ) => setAttributes( { panelBorderColour: val ?? '' } ),
-								linked: true,
-								gradientValue: panelBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( { panelBorderColourGradient: val ?? '' } ),
-							},
-						],
-					},
 				] }
 			/>
 			<InspectorControls>
@@ -640,17 +625,31 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 				</PanelBody>
 				<PanelBody title={ __( 'Border', 'sgs-blocks' ) } initialOpen={ false }>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ attributes.borderWidth ?? {} }
 						onWidthChange={ ( next ) => setAttributes( { borderWidth: next } ) }
 						widthPresets={ [ '10', '20', '30' ] }
 						styleValue={ attributes.borderStyle }
 						onStyleChange={ ( val ) => setAttributes( { borderStyle: val } ) }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.borderColour }
-						onColourChange={ ( val ) => setAttributes( { borderColour: val ?? '' } ) }
-						colourGradientValue={ attributes.borderColourGradient }
-						onColourGradientChange={ ( val ) => setAttributes( { borderColourGradient: val ?? '' } ) }
-						colourLinked={ true }
+						colourStates={ [
+							{
+								key: 'normal', label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.borderColour,
+								onChange: ( val ) => setAttributes( { borderColour: val ?? '' } ),
+								gradientValue: attributes.borderColourGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover', label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.borderColourHover,
+								onChange: ( val ) => setAttributes( { borderColourHover: val ?? '' } ),
+								gradientValue: attributes.borderColourHoverGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
 						radiusValues={ {
 								base: attributes.borderRadius?.desktop ?? {},
 								tablet: attributes.borderRadius?.tablet ?? {},
@@ -660,6 +659,32 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 							const key = tier === 'base' ? 'desktop' : tier;
 							setAttributes( { borderRadius: { ...attributes.borderRadius, [ key ]: next } } );
 						} }
+					/>
+					{ /* The panel's own border: the stylesheet draws its 1px line, so width and style are not stored; colour (resting, hover, gradient) is. */ }
+					<SgsBorderControl
+						label={ __( 'Panel border', 'sgs-blocks' ) }
+						widthValues={ {} }
+						onWidthChange={ () => {} }
+						disabledRows={ { width: __( 'The panel line is 1px.', 'sgs-blocks' ) } }
+						colourLabel={ __( 'Panel border colour', 'sgs-blocks' ) }
+						colourStates={ [
+							{
+								key: 'normal', label: __( 'Normal', 'sgs-blocks' ),
+								value: panelBorderColour,
+								onChange: ( val ) => setAttributes( { panelBorderColour: val ?? '' } ),
+								gradientValue: panelBorderColourGradient,
+								onGradientChange: ( val ) => setAttributes( { panelBorderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover', label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.panelBorderColourHover,
+								onChange: ( val ) => setAttributes( { panelBorderColourHover: val ?? '' } ),
+								gradientValue: attributes.panelBorderColourHoverGradient,
+								onGradientChange: ( val ) => setAttributes( { panelBorderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
 					/>
 				</PanelBody>
 				<ResponsiveBoxControls

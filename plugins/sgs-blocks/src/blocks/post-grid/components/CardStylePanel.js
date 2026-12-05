@@ -10,10 +10,13 @@ import {
 	SelectControl,
 } from '@wordpress/components';
 import {
-	DesignTokenPicker,
 	ResponsiveBoxControl,
-	SgsLengthControl,
+	SgsBorderControl,
 } from '../../../components';
+import {
+	radiusTiersOf,
+	writeRadiusTier,
+} from '../../../utils/border-legacy-shapes';
 import { patchTier } from '../../../utils';
 import ShadowControl, {
 	shadowAttrKeys,
@@ -36,7 +39,6 @@ export default function CardStylePanel( { attributes, setAttributes, set } ) {
 		cardRadius,
 		categoryPadding,
 		categoryRadius,
-		borderColourHover,
 		scaleHover,
 		transitionDuration,
 		transitionEasing,
@@ -53,28 +55,23 @@ export default function CardStylePanel( { attributes, setAttributes, set } ) {
 				options={ CARD_STYLE_OPTIONS }
 				onChange={ set( 'cardStyle' ) }
 			/>
-			{ /* Card background colour moved to the shared SgsColourPanel
-					     above (D622 is superseded — fill/text/link colour lives
-					     in the global panel; border colour stays element-scoped,
-					     which is why "Card border hover colour" below is
-					     correctly untouched). */ }
-			<SgsLengthControl
-				label={ __( 'Card corner radius', 'sgs-blocks' ) }
-				value={ cardRadius || '' }
-				onChange={ ( val ) =>
-					setAttributes( { cardRadius: val || '' } )
+			{ /* Card background colour moved to the shared SgsColourPanel above (D622 is superseded: fill, text and link colour live
+			   in the global panel). The card's hover border colour is the Hover tab of the Border panel's colour. */ }
+			{ /* The card's corners, per corner and per device, through the shared radius row (no width or colour: the card's
+			     border lives in the Border panel). Written to cardRadius, which render-scoped-css.php prints as the
+			     --sgs-card-radius custom properties every card part reads. Empty keeps the stylesheet's 8px. */ }
+			<SgsBorderControl
+				showWidth={ false }
+				widthValues={ {} }
+				onWidthChange={ () => {} }
+				showColour={ false }
+				radiusLabel={ __( 'Card corner radius', 'sgs-blocks' ) }
+				radiusValues={ radiusTiersOf( cardRadius ) }
+				onRadiusChange={ ( tier, next ) =>
+					setAttributes( {
+						cardRadius: writeRadiusTier( cardRadius, tier, next ),
+					} )
 				}
-				units={ [
-					{ value: 'px', label: 'px', default: 8 },
-					{ value: '%', label: '%', default: 50 },
-					{ value: 'rem', label: 'rem', default: 0.5 },
-					{ value: 'em', label: 'em', default: 0.5 },
-				] }
-				help={ __(
-					'Leave empty to use the theme default.',
-					'sgs-blocks'
-				) }
-				presets={ false }
 			/>
 			{ CARD_SPACING_BOXES.map( ( [ attrName, label ] ) => (
 				<ResponsiveBoxControl
@@ -128,36 +125,28 @@ export default function CardStylePanel( { attributes, setAttributes, set } ) {
 					);
 				} }
 			/>
-			<SgsLengthControl
-				label={ __(
+			<SgsBorderControl
+				showWidth={ false }
+				widthValues={ {} }
+				onWidthChange={ () => {} }
+				disabledRows={ {
+					width: __( 'The category label has no border.', 'sgs-blocks' ),
+				} }
+				showColour={ false }
+				radiusLabel={ __(
 					'Category label corner radius (flat and minimal)',
 					'sgs-blocks'
 				) }
-				value={ categoryRadius || '' }
-				onChange={ ( val ) =>
-					setAttributes( { categoryRadius: val || '' } )
+				radiusValues={ radiusTiersOf( categoryRadius ) }
+				onRadiusChange={ ( tier, next ) =>
+					setAttributes( {
+						categoryRadius: writeRadiusTier(
+							categoryRadius,
+							tier,
+							next
+						),
+					} )
 				}
-				units={ [
-					{ value: 'px', label: 'px', default: 3 },
-					{ value: '%', label: '%', default: 50 },
-					{ value: 'rem', label: 'rem', default: 0.25 },
-					{ value: 'em', label: 'em', default: 0.25 },
-				] }
-				help={ __( 'Leave empty for square corners.', 'sgs-blocks' ) }
-				presets={ false }
-			/>
-			<DesignTokenPicker
-				label={ __( 'Card border hover colour', 'sgs-blocks' ) }
-				states={ [
-					{
-						key: 'hover',
-						label: __( 'Hover', 'sgs-blocks' ),
-						value: borderColourHover,
-						onChange: ( val ) =>
-							setAttributes( { borderColourHover: val ?? '' } ),
-						linked: true,
-					},
-				] }
 			/>
 			{ /* Consolidated in from the "Hover Effects" panel — CO-2 /
 					     THE PLACEMENT RULE TIER 1 names "Post card" a declared

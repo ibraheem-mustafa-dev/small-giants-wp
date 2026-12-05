@@ -574,7 +574,10 @@
 			"description": "Border round the option badge tag per device: {desktop|tablet|mobile: {width, style, colour}}. Width is a CSS length, style is none, solid, dashed or dotted, colour is a palette slug or any colour. A member a device leaves empty takes the device above's. Unset draws no border."
 		},
 		"optionBadgeRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"description": "Corner radius of the option badge tag (a CSS length). Empty keeps the stylesheet's: a pill on a compact card, square in the showcase layout."
 		},
 		"optionBadgePadding": {
@@ -590,11 +593,17 @@
 			"description": "Fill of an option card that is not chosen while the pointer is over it or it has keyboard focus. Empty keeps the resting fill."
 		},
 		"optionCardColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"description": "Border colour of each option card that is not chosen. Empty keeps the stylesheet's border colour (and its darker hover border)."
 		},
 		"optionCardColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"description": "Border colour of an option card that is not chosen while the pointer is over it or it has keyboard focus. Empty keeps the resting border colour once one is set, else the stylesheet's hover border."
 		},
 		"optionCardBorderWidth": {
@@ -602,8 +611,10 @@
 			"description": "Border width of every option card, a {top,right,bottom,left} box of lengths. Empty keeps the stylesheet's 2px."
 		},
 		"optionCardBorderStyle": {
-			"type": "string",
-			"enum": [ "solid", "dashed", "dotted", "none" ],
+			"type": [
+				"string",
+				"object"
+			],
 			"description": "Border style of every option card; printed beside a border width. Empty with a width set paints solid."
 		},
 		"optionCardBorderRadius": {
@@ -682,11 +693,11 @@
 		"optionShape": {"type":"object","_generated":"media-atoms"},
 		"optionRadius": {"type":"object","_generated":"media-atoms"},
 		"optionBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"optionBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"optionBorderColour": {"type":"string","_generated":"media-atoms"},
-		"optionBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"optionBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"optionBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"}
+		"optionBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"optionBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"optionBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"optionBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"optionBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"}
 	},
 	"render": "file:./render.php",
 	"editorScript": "file:./index.js",

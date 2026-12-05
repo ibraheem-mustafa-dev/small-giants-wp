@@ -62,7 +62,10 @@ if ( 'card' === ( $attributes['optionPresentation'] ?? 'plain' ) ) {
 		'row',
 		$sgs_cb_row,
 		array(
-			'colour'         => array( 'base' => 'rowBorderColour' ),
+			'colour'         => array(
+				'base'  => 'rowBorderColour',
+				'hover' => 'rowBorderColourHover',
+			),
 			'colour_default' => 'currentColor',
 		)
 	);
@@ -77,6 +80,9 @@ if ( 'card' === ( $attributes['optionPresentation'] ?? 'plain' ) ) {
 		$sgs_cb_css .= sgs_emit_tier_decls( $sgs_cb_row, array( 'mobile' => $sgs_cb_border['mobile'] ) );
 	}
 	$sgs_cb_css .= implode( '', $sgs_cb_border['rules'] );
+	if ( $sgs_cb_border['hover'] ) {
+		$sgs_cb_css .= sgs_hover_state_rules( $sgs_cb_row, implode( ';', $sgs_cb_border['hover'] ), ':focus-within' );
+	}
 	if ( is_array( $attributes['rowPadding'] ?? null ) && array() !== $attributes['rowPadding'] ) {
 		$sgs_cb_css .= sgs_emit_responsive_css(
 			$sgs_cb_row,
@@ -95,9 +101,23 @@ if ( 'card' === ( $attributes['optionPresentation'] ?? 'plain' ) ) {
 	if ( '' !== $sgs_cb_size ) {
 		$sgs_cb_vars[] = '--sgs-option-box-size:' . $sgs_cb_size;
 	}
-	$sgs_cb_rad = $sgs_cb_len( $attributes['boxRadius'] ?? '' );
-	if ( '' !== $sgs_cb_rad ) {
-		$sgs_cb_vars[] = '--sgs-option-box-radius:' . $sgs_cb_rad;
+	// The tick box's corners, per device, on the box itself (the class that carries the uid also carries the card class, so this
+	// rule outranks the stylesheet's own box radius).
+	$sgs_cb_box_sel = '.' . $sgs_cb_uid . '.sgs-form-field--option-card .sgs-form-field__option input[type="checkbox"]';
+	$sgs_cb_box     = sgs_border_element_decls(
+		$attributes,
+		'box',
+		$sgs_cb_box_sel,
+		array( 'radius' => 'boxRadius' )
+	);
+	if ( $sgs_cb_box['base'] ) {
+		$sgs_cb_css .= $sgs_cb_box_sel . '{' . implode( ';', $sgs_cb_box['base'] ) . ';}';
+	}
+	if ( $sgs_cb_box['tablet'] ) {
+		$sgs_cb_css .= sgs_emit_tier_decls( $sgs_cb_box_sel, array( 'tablet' => $sgs_cb_box['tablet'] ) );
+	}
+	if ( $sgs_cb_box['mobile'] ) {
+		$sgs_cb_css .= sgs_emit_tier_decls( $sgs_cb_box_sel, array( 'mobile' => $sgs_cb_box['mobile'] ) );
 	}
 	$sgs_cb_on = sgs_fill_decls( $attributes, array( 'base' => 'boxColourChecked' ) );
 	if ( $sgs_cb_on['normal'] ) {

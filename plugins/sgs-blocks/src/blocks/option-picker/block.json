@@ -89,6 +89,14 @@
 						"css:color": "native:color.text",
 						"css:border-color-gradient": "borderColourGradient"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
+							}
+						}
+					},
 					"_note": "Content-KIND, no wrapper — the <fieldset> IS the block root (no SGS_Container_Wrapper call). Border radius stays WP-native; width/style/colour are SGS custom object/string attrs (borderWidth/borderStyle/borderColour) — mapped explicitly since no prefix covers bare root attrs. Root has no independent typography (fontSize/weight/etc belong to legend/pill) — those text-cluster members are honest gaps."
 				},
 				"label": {
@@ -140,7 +148,9 @@
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:background-color": "pillBgColourHover",
+								"css:border-color": "pillBorderColourHover",
+						"css:border-color-gradient": "pillBorderColourHoverGradient",
+						"css:background-color": "pillBgColourHover",
 								"css:background-image": "pillBgColourHoverGradient",
 								"css:color": "pillTextColourHover",
 								"css:-webkit-text-stroke-color": "pillTextStrokeColourHover",
@@ -482,13 +492,33 @@
 			"default": ""
 		},
 		"pillBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"pillBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"pillBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the resting pill border with a masked ring instead of a flat colour. Non-empty wins over pillBorderColour."
+		},
+		"pillBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"pillSelectedBgColour": {
 			"type": "string",
@@ -520,16 +550,25 @@
 			"default": ""
 		},
 		"pillBorderWidth": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border width of every option pill and tile (CSS length, e.g. \"1px\"). Empty = the framework default (2px)."
 		},
 		"pillBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"pillSelectedBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"pillShadow": {
@@ -579,28 +618,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
-			]
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the root fieldset border with a masked ring instead of a flat colour. Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"width": {
 			"type": "string",
@@ -795,11 +846,11 @@
 		"swatchShape": {"type":"object","_generated":"media-atoms"},
 		"swatchRadius": {"type":"object","_generated":"media-atoms"},
 		"swatchBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"swatchBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"swatchBorderColour": {"type":"string","_generated":"media-atoms"},
-		"swatchBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"swatchBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"swatchBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"}
+		"swatchBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"swatchBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"swatchBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"swatchBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"swatchBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

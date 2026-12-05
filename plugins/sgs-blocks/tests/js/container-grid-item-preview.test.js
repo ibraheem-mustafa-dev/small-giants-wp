@@ -1,20 +1,18 @@
 /**
  * The editor twin of the grid-item defaults (Spec 32 FR-32-12): all six
- * --sgs-gi-* values at the previewed tier, and the scoped state rules at both
- * cell depths.
+ * --sgs-gi-* values at the previewed tier, and the scoped state rules (the
+ * border and radius among them) at both cell depths.
  */
 
-import { gridItemVars, gridItemStateCss, gridBorderParts } from '../../src/blocks/container/grid-item-preview';
+import { gridItemVars, gridItemStateCss } from '../../src/blocks/container/grid-item-preview';
 
 const palette = [ { slug: 'primary', color: '#123456' } ];
 
 describe( 'gridItemVars', () => {
-	it( 'sets all six variables, tier-resolved, with slugs resolved', () => {
+	it( 'sets the four variables, tier-resolved, with slugs resolved', () => {
 		const vars = gridItemVars( {
 			gridItemPadding: { desktop: { top: '10px', right: '10px', bottom: '10px', left: '10px' }, mobile: { top: '4px' } },
-			gridItemBorderRadius: { desktop: { topLeft: '8px' } },
 			gridItemBackground: 'primary',
-			gridItemBorder: '2px dashed primary',
 			gridItemShadow: '0 1px 2px #000',
 			gridItemTextColour: '#ffffff',
 		}, 'mobile', palette );
@@ -23,29 +21,22 @@ describe( 'gridItemVars', () => {
 			'--sgs-gi-padding-right': '10px',
 			'--sgs-gi-padding-bottom': '10px',
 			'--sgs-gi-padding-left': '10px',
-			'--sgs-gi-radius-top-left': '8px',
 			'--sgs-gi-bg': '#123456',
-			'--sgs-gi-border': '2px dashed #123456',
 			'--sgs-gi-color': '#ffffff',
 		} ) );
 		expect( vars[ '--sgs-gi-shadow' ] ).toBeTruthy();
+		expect( Object.keys( vars ).filter( ( key ) => /radius|border/.test( key ) ) ).toEqual( [] );
 	} );
 
-	it( 'prints only the sides and corners a tier sets, never a zero fill', () => {
+	it( 'prints only the sides a tier sets, never a zero fill', () => {
 		const attributes = {
 			gridItemPadding: { desktop: { top: '10px' }, tablet: { left: '6px' } },
-			gridItemBorderRadius: { desktop: { topLeft: '8px' }, mobile: { bottomRight: '2px' } },
 		};
 		const tablet = gridItemVars( attributes, 'tablet', palette );
 		expect( tablet[ '--sgs-gi-padding-top' ] ).toBe( '10px' );
 		expect( tablet[ '--sgs-gi-padding-left' ] ).toBe( '6px' );
 		expect( tablet ).not.toHaveProperty( '--sgs-gi-padding-right' );
 		expect( tablet ).not.toHaveProperty( '--sgs-gi-padding-bottom' );
-		expect( tablet ).not.toHaveProperty( '--sgs-gi-radius-bottom-right' );
-		const mobile = gridItemVars( attributes, 'mobile', palette );
-		expect( mobile[ '--sgs-gi-radius-top-left' ] ).toBe( '8px' );
-		expect( mobile[ '--sgs-gi-radius-bottom-right' ] ).toBe( '2px' );
-		expect( Object.keys( mobile ).filter( ( key ) => key.startsWith( '--sgs-gi-radius' ) ) ).toHaveLength( 2 );
 		// Negative control: a zero-filled side would be caught by the same assertions.
 		expect( { ...tablet, '--sgs-gi-padding-right': '0' } ).toHaveProperty( '--sgs-gi-padding-right' );
 	} );
@@ -69,7 +60,47 @@ describe( 'gridItemStateCss', () => {
 		expect( gridItemStateCss( {}, '#block-x', palette ) ).toBe( '' );
 	} );
 
-	it( 'parses a border shorthand in any order', () => {
-		expect( gridBorderParts( 'red solid 3px' ) ).toEqual( { width: '3px', style: 'solid', colour: 'red' } );
+	const cell = '#block-x > :where(:not(.sgs-container__inner)';
+
+	it( 'paints the border and corners at the previewed device on a zero-specificity rule, at both depths', () => {
+		const attributes = {
+			gridItemBorderWidth: { top: '2px', right: '2px', bottom: '2px', left: '2px' },
+			gridItemBorderStyle: 'groove',
+			gridItemBorderColour: 'primary',
+			gridItemBorderRadius: { desktop: { topLeft: '8px' }, mobile: { topLeft: '2px' } },
+		};
+		const desktop = gridItemStateCss( attributes, '#block-x', palette, undefined, 'desktop' );
+		expect( desktop ).toContain( ':where(' + cell );
+		expect( desktop ).toContain( 'border-style:groove' );
+		expect( desktop ).toContain( 'border-color:#123456' );
+		expect( desktop ).toContain( 'border-top-left-radius:8px' );
+		expect( desktop ).toContain( ':where(#block-x > :where(.sgs-container__inner) > :where(' );
+		expect( gridItemStateCss( attributes, '#block-x', palette, undefined, 'mobile' ) ).toContain( 'border-top-left-radius:2px' );
+	} );
+
+	it( 'previews every one of the nine styles', () => {
+		[ 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset' ].forEach( ( style ) => {
+			const css = gridItemStateCss(
+				{ gridItemBorderWidth: { top: '1px', right: '1px', bottom: '1px', left: '1px' }, gridItemBorderStyle: style },
+				'#block-x',
+				palette
+			);
+			expect( css ).toContain( `border-style:${ style }` );
+		} );
+	} );
+
+	it( 'paints the hover colour on hover and keyboard focus, and the ring from the first side width', () => {
+		const css = gridItemStateCss(
+			{
+				gridItemBorderWidth: { top: '3px' },
+				gridItemBorderGradient: 'linear-gradient(#fff,#000)',
+				gridItemBorderColourHover: 'primary',
+			},
+			'#block-x',
+			palette
+		);
+		expect( css ).toContain( ':hover,' + '#block-x > :where(:not(.sgs-container__inner)' );
+		expect( css ).toContain( 'border-color:#123456' );
+		expect( css ).toContain( 'margin:-3px' );
 	} );
 } );

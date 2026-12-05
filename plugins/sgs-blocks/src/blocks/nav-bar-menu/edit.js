@@ -152,6 +152,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		itemMagnetStrength,
 		submenuBorderColour,
 		submenuBorderColourGradient,
+		submenuBorderColourHover,
+		submenuBorderColourHoverGradient,
 		burgerSize,
 		triggerMode,
 		triggerLabel,
@@ -499,6 +501,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					onGradientChange: ( val ) =>
 						setAttributes( {
 							submenuBorderColourGradient: val ?? '',
+						} ),
+					linked: true,
+				},
+				{
+					key: 'hover',
+					label: __( 'Hover', 'sgs-blocks' ),
+					value: submenuBorderColourHover,
+					onChange: ( val ) =>
+						setAttributes( { submenuBorderColourHover: val ?? '' } ),
+					gradientValue: submenuBorderColourHoverGradient,
+					onGradientChange: ( val ) =>
+						setAttributes( {
+							submenuBorderColourHoverGradient: val ?? '',
 						} ),
 					linked: true,
 				},

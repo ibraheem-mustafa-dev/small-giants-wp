@@ -24,6 +24,11 @@ import {
 	TypographyControls,
 } from '../../components';
 import { patchTier } from '../../utils';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import MenuPanel from './MenuPanel';
 import DashboardPanel from './DashboardPanel';
 import FieldsPanel, { fieldColourRows } from './FieldsPanel';
@@ -247,7 +252,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ attributes.cardBorderWidth ?? {} }
+						widthValues={ borderWidthBox( attributes.cardBorderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { cardBorderWidth: next } )
 						}
@@ -255,11 +260,16 @@ export default function Edit( { attributes, setAttributes } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { cardBorderStyle: val ?? '' } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Card border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.cardBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { cardBorderColour: val ?? '' } )
-						}
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'cardBorderColour',
+								hover: 'cardBorderColourHover',
+							},
+						} ) }
 					/>
 				</PanelBody>
 				<PanelBody

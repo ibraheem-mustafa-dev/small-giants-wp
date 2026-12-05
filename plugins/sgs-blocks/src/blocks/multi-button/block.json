@@ -108,7 +108,15 @@
             "css:align-items": "alignItems",
             "css:border-color-gradient": "borderColourGradient"
           },
-          "_note": "The root IS the flex arranger (own scoped CSS in render.php, not the shared wrapper's grid layer) — layer OUTER is correct per the MF-3 guard, same reasoning as sgs/card-grid's `grid` element. `spacing.margin`/`spacing.padding` are declared (2026-08-13/2026-08-16). `typography` remains an honest gap. `display` is hardcoded to flex in render.php — not attribute-controlled, an honest gap. Background media (image/video/SVG) + overlay colour/gradient render through the shared SGS_Container_Wrapper (D6, universal regardless of kind) — mapped by convention, not every bg sub-attr individually. Attribute names diverge from the default suffix convention (`direction`/`wrap`, not `flexDirection`/`flexWrap`) — every arrangement member is explicitly mapped per ROLLOUT REQUIREMENT 1."
+          "_note": "The root IS the flex arranger (own scoped CSS in render.php, not the shared wrapper's grid layer) — layer OUTER is correct per the MF-3 guard, same reasoning as sgs/card-grid's `grid` element. `spacing.margin`/`spacing.padding` are declared (2026-08-13/2026-08-16). `typography` remains an honest gap. `display` is hardcoded to flex in render.php — not attribute-controlled, an honest gap. Background media (image/video/SVG) + overlay colour/gradient render through the shared SGS_Container_Wrapper (D6, universal regardless of kind) — mapped by convention, not every bg sub-attr individually. Attribute names diverge from the default suffix convention (`direction`/`wrap`, not `flexDirection`/`flexWrap`) — every arrangement member is explicitly mapped per ROLLOUT REQUIREMENT 1.",
+          "states": {
+          	"hover": {
+          		"attrMap": {
+          			"css:border-color": "borderColourHover",
+          			"css:border-color-gradient": "borderColourHoverGradient"
+          		}
+          	}
+          }
         },
         "button": {
           "motion": false,
@@ -120,6 +128,13 @@
             "css:border-width": "childBtnBorderWidth",
             "css:border-style": "childBtnBorderStyle",
             "css:border-radius": "childBtnBorderRadius"
+          },
+          "states": {
+            "hover": {
+              "attrMap": {
+                "css:border-color": "childBtnBorderColourHover"
+              }
+            }
           },
           "_note": "Buttons are native InnerBlocks children (`sgs/button`, the only entry in allowedBlocks), each with its own full text/fill/layout controls. The group sets their default border through the childBtn* attributes, which render.php prints as --sgs-mb-btn-* custom properties that button/style.css reads; a button's own border attributes override them."
         },
@@ -335,8 +350,18 @@
       "default": ""
     },
     "childBtnBorderColour": {
-      "type": "string",
-      "default": ""
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
+    },
+    "childBtnBorderColourHover": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "childBtnBorderWidth": {
       "type": "object",
@@ -344,9 +369,12 @@
       "_comment": "2026-08-30 owner decision -- added alongside childBtnBorderStyle so SgsBorderControl can mount for this group-default row (D338: mounting the composite with a missing sibling attr crashes/discards edits). Box-object shape MATCHES every other SgsBorderControl widthValues attr (e.g. sgs/button's own borderWidth) so the shared control needs no special-casing. Reduced to a single CSS-length shorthand string via sgs_box_object_shorthand() at render time and consumed by a :where(.sgs-multi-button) .sgs-button rule in button/style.css -- zero-specificity ancestor scoping, so it never outranks a preset and never matches a standalone button (see that file's comment for why the base .sgs-button rule itself could not be reused, unlike radius/font-weight)."
     },
     "childBtnBorderStyle": {
-      "type": "string",
-      "default": "",
-      "_comment": "2026-08-30 owner decision. Default '' (not 'solid', unlike a per-instance borderStyle attr) matches this block's own childBtn* GROUP-DEFAULT convention: empty means no override, so an unconfigured multi-button changes nothing."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"_comment": "2026-08-30 owner decision. Default '' (not 'solid', unlike a per-instance borderStyle attr) matches this block's own childBtn* GROUP-DEFAULT convention: empty means no override, so an unconfigured multi-button changes nothing."
     },
     "childBtnBorderRadius": {
       "type": "object",
@@ -419,28 +447,40 @@
       "default": {}
     },
     "borderStyle": {
-      "type": "string",
-      "enum": [
-        "none",
-        "solid",
-        "dashed",
-        "dotted",
-        "double",
-        "groove",
-        "ridge",
-        "inset",
-        "outset"
-      ],
-      "default": "solid"
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "solid"
     },
     "borderColour": {
-      "type": "string",
-      "default": ""
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
+    },
+    "borderColourHover": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "borderColourGradient": {
-      "type": "string",
-      "default": "",
-      "description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+    },
+    "borderColourHoverGradient": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "borderRadius": {
       "type": "object",

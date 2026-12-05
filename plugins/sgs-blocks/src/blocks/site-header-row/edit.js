@@ -1,3 +1,4 @@
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { useMergeRefs } from '@wordpress/compose';
@@ -904,6 +905,31 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</ResponsiveOverride>
 
 					<SgsBorderControl
+						colourStates={ [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.borderColour,
+								onChange: ( val ) =>
+									setAttributes( { borderColour: val ?? '' } ),
+								gradientValue: attributes.borderColourGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( { borderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.borderColourHover,
+								onChange: ( val ) =>
+									setAttributes( { borderColourHover: val ?? '' } ),
+								gradientValue: attributes.borderColourHoverGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( { borderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ attributes.borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
@@ -914,15 +940,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { borderStyle: val } )
 						}
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ attributes.borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
-						colourLinked={ true }
 						contrastAgainst={ siteHeaderRowContrastAgainst }
 						radiusValues={ {
 							base: attributes.borderRadius?.desktop ?? {},

@@ -48,7 +48,10 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_css' ) ) {
 			'caretBox',
 			$caret,
 			array(
-				'colour' => array( 'base' => 'caretBoxBorderColour' ),
+				'colour' => array(
+					'base'  => 'caretBoxBorderColour',
+					'hover' => 'caretBoxBorderColourHover',
+				),
 				'radius' => false,
 			)
 		);
@@ -123,6 +126,9 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_css' ) ) {
 		if ( $border['mobile'] ) {
 			$css .= sgs_emit_tier_decls( $box_sel, array( 'mobile' => $border['mobile'] ) );
 		}
+		if ( $border['hover'] ) {
+			$css .= sgs_nav_drawer_menu_caret_box_row_hover_css( $border['hover'], $uid_sel, $on_all );
+		}
 		if ( $on_all ) {
 			// The trailing icon draws its glyph at 1em of its own font size (itemTrailingIconSize).
 			$css .= $trail . ' svg{width:1em;height:1em;}';
@@ -137,6 +143,42 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_css' ) ) {
 			$css .= $open . '{' . implode( ';', $open_decls ) . ';}';
 		}
 		return $css . $glyph_css . $shadow_css;
+	}
+}
+
+if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_row_hover_css' ) ) {
+	/**
+	 * Declarations applied to the circle while its row is hovered, tapped or keyboard-focused.
+	 *
+	 * The hover reaches the circle from its row: the accordion row or summary for the expander, the row's link for a
+	 * trailing icon. Mouse hover is skipped on touch devices; a tap (`:active`) and keyboard focus (`:focus-visible`)
+	 * always apply.
+	 *
+	 * @param string[] $decls    Declarations without trailing semicolons.
+	 * @param string   $uid_sel  The menu's scoped selector.
+	 * @param bool     $on_all   Whether the trailing icons wear the circle too.
+	 * @return string CSS text.
+	 */
+	function sgs_nav_drawer_menu_caret_box_row_hover_css( array $decls, string $uid_sel, bool $on_all ): string {
+		$bem   = $uid_sel . ' .sgs-nav-drawer-menu__';
+		$body  = '{' . implode( ';', $decls ) . ';}';
+		$pairs = array(
+			array( $bem . 'accordion-row:has(> .sgs-nav-drawer-menu__link:%s) .sgs-nav-drawer-menu__caret' ),
+			array( $bem . 'accordion-summary:%s .sgs-nav-drawer-menu__caret' ),
+		);
+		if ( $on_all ) {
+			$pairs[] = array( $bem . 'link:%s .sgs-nav-drawer-menu__trailing-icon' );
+		}
+		$hover = array();
+		$other = array();
+		foreach ( $pairs as $pair ) {
+			$hover[] = SGS_HOVER_NOT_TOUCH . ' ' . sprintf( $pair[0], 'hover' );
+			$other[] = sprintf( $pair[0], 'active' );
+			if ( ! sgs_focus_rests_active() ) {
+				$other[] = sprintf( $pair[0], 'focus-visible' );
+			}
+		}
+		return sgs_hover_media_wrap( implode( ',', $hover ) . $body ) . implode( ',', $other ) . $body;
 	}
 }
 
@@ -182,25 +224,7 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_shadow_css' ) ) {
 			$css .= $bem . 'trailing-icon{' . $normal . 'transition:' . $glow . ';}';
 		}
 		if ( $shadow['hover'] ) {
-			$body  = '{' . implode( ';', $shadow['hover'] ) . ';}';
-			$pairs = array(
-				array( $bem . 'accordion-row:has(> .sgs-nav-drawer-menu__link:%s) .sgs-nav-drawer-menu__caret' ),
-				array( $bem . 'accordion-summary:%s .sgs-nav-drawer-menu__caret' ),
-			);
-			if ( $on_all ) {
-				$pairs[] = array( $bem . 'link:%s .sgs-nav-drawer-menu__trailing-icon' );
-			}
-			$hover = array();
-			$other = array();
-			foreach ( $pairs as $pair ) {
-				$hover[] = SGS_HOVER_NOT_TOUCH . ' ' . sprintf( $pair[0], 'hover' );
-				$other[] = sprintf( $pair[0], 'active' );
-				if ( ! sgs_focus_rests_active() ) {
-					$other[] = sprintf( $pair[0], 'focus-visible' );
-				}
-			}
-			$css .= sgs_hover_media_wrap( implode( ',', $hover ) . $body );
-			$css .= implode( ',', $other ) . $body;
+			$css .= sgs_nav_drawer_menu_caret_box_row_hover_css( $shadow['hover'], $uid_sel, $on_all );
 		}
 		$css .= '@media (prefers-reduced-motion: reduce){' . $boxes . '{transition:none;}}';
 		return $css;

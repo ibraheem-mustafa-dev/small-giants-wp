@@ -53,6 +53,53 @@
             "position:absolute"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-ps-UID.wp-block-sgs-physics-canvas": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-ps-UID.wp-block-sgs-physics-canvas.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-ps-UID.wp-block-sgs-physics-canvas:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-ps-UID.wp-block-sgs-physics-canvas:focus-visible,.sgs-ps-UID.wp-block-sgs-physics-canvas:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-ps-UID.wp-block-sgs-physics-canvas": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-ps-UID.wp-block-sgs-physics-canvas.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-ps-UID.wp-block-sgs-physics-canvas:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-ps-UID.wp-block-sgs-physics-canvas.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-ps-UID.wp-block-sgs-physics-canvas:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-ps-UID.wp-block-sgs-physics-canvas::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-ps-UID.wp-block-sgs-physics-canvas:focus-visible,.sgs-ps-UID.wp-block-sgs-physics-canvas:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-ps-UID.wp-block-sgs-physics-canvas:focus-visible::before,.sgs-ps-UID.wp-block-sgs-physics-canvas:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-ps-UID.wp-block-sgs-physics-canvas": [
             "border-radius:8px"

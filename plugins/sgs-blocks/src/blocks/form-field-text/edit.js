@@ -26,6 +26,13 @@ import {
 	sgsLengthPreview,
 } from '../../utils';
 import { cssLengthValue } from '../../utils/css-length';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import { resolveTier } from '../../utils/responsive';
 import FormFieldAdvancedPanel from '../../components/FormFieldAdvancedPanel';
 import {
@@ -225,7 +232,9 @@ export default function Edit( { attributes, setAttributes } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ attributes.fieldBorderWidth ?? {} }
+						widthValues={ borderWidthBox(
+							attributes.fieldBorderWidth
+						) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { fieldBorderWidth: next } )
 						}
@@ -234,23 +243,25 @@ export default function Edit( { attributes, setAttributes } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { fieldBorderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.fieldBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { fieldBorderColour: val ?? '' } )
-						}
 						colourLinked={ true }
-						radiusValues={ {
-							base: radius.desktop ?? {},
-							tablet: radius.tablet ?? {},
-							mobile: radius.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = tier === 'base' ? 'desktop' : tier;
-							setAttributes( {
-								fieldBorderRadius: { ...radius, [ key ]: next },
-							} );
-						} }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'fieldBorderColour',
+								hover: 'fieldBorderColourHover',
+							},
+						} ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.fieldBorderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'fieldBorderRadius'
+						) }
 					/>
 					<ShadowControl
 						label={ __( 'Input shadow', 'sgs-blocks' ) }

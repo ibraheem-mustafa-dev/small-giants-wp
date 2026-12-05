@@ -11,6 +11,13 @@ import {
 	SgsBoxControl,
 	SgsBorderControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 
 const CORNERS = [
 	[ 'top-left', __( 'Top left', 'sgs-blocks' ) ],
@@ -38,7 +45,6 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 		galleryStickerOffsetY,
 		galleryStickerBorderWidth,
 		galleryStickerBorderStyle,
-		galleryStickerBorderColour,
 		galleryStickerBackgroundColour,
 		galleryStickerShape,
 		galleryStickerRadius,
@@ -165,23 +171,6 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 								label={ __( 'Tag', 'sgs-blocks' ) }
 							/>
 						</ToggleGroupControl>
-						{ 'rounded' ===
-							( galleryStickerShape || 'rounded' ) && (
-							<SgsLengthControl
-								label={ __( 'Corner radius', 'sgs-blocks' ) }
-								value={ galleryStickerRadius || '' }
-								onChange={ ( val ) =>
-									setAttributes( {
-										galleryStickerRadius: val ?? '',
-									} )
-								}
-								help={ __(
-									'Empty = square corners.',
-									'sgs-blocks'
-								) }
-								presets={ false }
-							/>
-						) }
 						<NumberControl
 							__next40pxDefaultSize
 							label={ __( 'Tilt (degrees)', 'sgs-blocks' ) }
@@ -214,7 +203,9 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 						/>
 						<SgsBorderControl
 							label={ __( 'Sticker border width', 'sgs-blocks' ) }
-							widthValues={ galleryStickerBorderWidth ?? {} }
+							widthValues={ borderWidthBox(
+								galleryStickerBorderWidth
+							) }
 							onWidthChange={ ( next ) =>
 								setAttributes( {
 									galleryStickerBorderWidth: next,
@@ -226,6 +217,7 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 									galleryStickerBorderStyle: val,
 								} )
 							}
+							styleOptions={ ALL_BORDER_STYLES }
 							contrastAgainst={
 								galleryStickerBackgroundColour || ''
 							}
@@ -233,19 +225,33 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 								'Sticker border colour',
 								'sgs-blocks'
 							) }
-							colourStates={ [
-								{
-									key: 'normal',
-									label: __( 'Normal', 'sgs-blocks' ),
-									value: galleryStickerBorderColour,
-									onChange: ( val ) =>
-										setAttributes( {
-											galleryStickerBorderColour:
-												val ?? '',
-										} ),
-									linked: true,
+							colourStates={ borderColourStates( {
+								attributes,
+								setAttributes,
+								names: {
+									colour: 'galleryStickerBorderColour',
+									hover: 'galleryStickerBorderColourHover',
 								},
-							] }
+							} ) }
+							radiusLabel={ __( 'Corner radius', 'sgs-blocks' ) }
+							radiusValues={ borderRadiusTiers(
+								galleryStickerRadius
+							) }
+							onRadiusChange={ borderRadiusWriter(
+								attributes,
+								setAttributes,
+								'galleryStickerRadius'
+							) }
+							disabledRows={
+								'rounded' === ( galleryStickerShape || 'rounded' )
+									? {}
+									: {
+											radius: __(
+												'Only the rounded shape takes a corner radius.',
+												'sgs-blocks'
+											),
+									  }
+							}
 						/>
 						<ToggleControl
 							label={ __(

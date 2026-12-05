@@ -17,8 +17,13 @@ import {
 import {
 	DesignTokenPicker,
 	LinkPopoverField,
-	SgsLengthControl,
+	SgsBorderControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	radiusTiersOf,
+	writeRadiusTier,
+} from '../../utils/border-legacy-shapes';
 import { ToolsPanel } from '../../components/primitives';
 import { LINK_SOURCES_NO_TOP } from '../../shared/link-source-options';
 import {
@@ -300,14 +305,78 @@ export default function FilterPanel( { attributes, setAttributes } ) {
 								attribute="filterChipBackground"
 								{ ...shared }
 							/>
-							<ColourField
-								label={ __(
-									'Chip border colour',
-									'sgs-blocks'
-								) }
-								attribute="filterChipBorderColour"
-								{ ...shared }
-							/>
+							{ /* The chip's border: the stylesheet draws its line, so width and style are not stored; colour (resting and hover) and the corner radius are. */ }
+							<SgsResetItem
+								hasValue={ () =>
+									!! attributes.filterChipBorderColour ||
+									!! attributes.filterChipBorderColourHover ||
+									'' !== ( attributes.filterChipRadius ?? '' )
+								}
+								onDeselect={ () =>
+									setAttributes( {
+										filterChipBorderColour: '',
+										filterChipBorderColourHover: '',
+										filterChipRadius: '',
+									} )
+								}
+							>
+								<SgsBorderControl
+									label={ __( 'Chip border', 'sgs-blocks' ) }
+									widthValues={ {} }
+									onWidthChange={ () => {} }
+									disabledRows={ {
+										width: __(
+											'The chip line is set by the theme.',
+											'sgs-blocks'
+										),
+									} }
+									styleOptions={ ALL_BORDER_STYLES }
+									colourLabel={ __(
+										'Chip border colour',
+										'sgs-blocks'
+									) }
+									colourStates={ [
+										{
+											key: 'normal',
+											label: __( 'Normal', 'sgs-blocks' ),
+											value: attributes.filterChipBorderColour,
+											onChange: ( val ) =>
+												setAttributes( {
+													filterChipBorderColour:
+														val ?? '',
+												} ),
+											linked: true,
+										},
+										{
+											key: 'hover',
+											label: __( 'Hover', 'sgs-blocks' ),
+											value: attributes.filterChipBorderColourHover,
+											onChange: ( val ) =>
+												setAttributes( {
+													filterChipBorderColourHover:
+														val ?? '',
+												} ),
+											linked: true,
+										},
+									] }
+									radiusLabel={ __(
+										'Chip corner radius',
+										'sgs-blocks'
+									) }
+									radiusValues={ radiusTiersOf(
+										attributes.filterChipRadius
+									) }
+									onRadiusChange={ ( tier, next ) =>
+										setAttributes( {
+											filterChipRadius: writeRadiusTier(
+												attributes.filterChipRadius,
+												tier,
+												next
+											),
+										} )
+									}
+								/>
+							</SgsResetItem>
 							<ColourField
 								label={ __(
 									'Selected chip text colour',
@@ -325,28 +394,6 @@ export default function FilterPanel( { attributes, setAttributes } ) {
 								{ ...shared }
 							/>
 							<ChipLookFields { ...shared } />
-							<SgsResetItem
-								hasValue={ () =>
-									'' !== ( attributes.filterChipRadius ?? '' )
-								}
-								onDeselect={ () =>
-									setAttributes( { filterChipRadius: '' } )
-								}
-							>
-								<SgsLengthControl
-									presets
-									label={ __(
-										'Chip corner radius',
-										'sgs-blocks'
-									) }
-									value={ attributes.filterChipRadius ?? '' }
-									onChange={ ( val ) =>
-										setAttributes( {
-											filterChipRadius: val,
-										} )
-									}
-								/>
-							</SgsResetItem>
 						</>
 					) }
 					<Field

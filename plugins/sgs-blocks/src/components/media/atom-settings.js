@@ -413,7 +413,7 @@ const BASE_TABLE = {
 		'surface',
 		'sides',
 		'visual',
-		'SidesField',
+		'BorderField',
 		'Border width',
 		'border-and-shape',
 	],

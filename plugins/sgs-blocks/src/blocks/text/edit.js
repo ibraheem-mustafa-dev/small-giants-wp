@@ -45,6 +45,7 @@ import {
 	SGS_FONT_WEIGHT_OPTIONS,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	colourVar,
 	resolveTextColourPreviewStyle,
@@ -353,6 +354,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		borderStyle,
 		borderColour,
 		borderColourHover,
+		borderColourHoverGradient,
 		borderColourGradient,
 		backgroundColour,
 		backgroundColourGradient,
@@ -1009,6 +1011,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					   composite row (width/style/colour) mirroring native's
 					   BorderBoxControl layout, matching sgs/product-card + sgs/quote. */ }
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
@@ -1044,6 +1047,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										borderColourHover: val ?? '',
 									} ),
 								linked: true,
+								gradientValue: borderColourHoverGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( {
+										borderColourHoverGradient: val ?? '',
+									} ),
 							},
 						] }
 						contrastAgainst={ textContrastAgainst }

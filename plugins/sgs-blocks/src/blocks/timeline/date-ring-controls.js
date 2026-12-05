@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 import { SgsBorderControl, ShadowControl } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { TierBox } from './card-panel-controls';
 import { TierLengthItem } from './card-device-controls';
 
@@ -145,6 +146,19 @@ export default function DateRingControls( { attributes, setAttributes } ) {
 				isShownByDefault
 			>
 				<SgsBorderControl
+					styleOptions={ ALL_BORDER_STYLES }
+					colourHoverValue={ attributes.dateRingBorderColourHover }
+					onColourHoverChange={ ( val ) =>
+						setAttributes( { dateRingBorderColourHover: val ?? '' } )
+					}
+					colourHoverGradientValue={
+						attributes.dateRingBorderColourHoverGradient
+					}
+					onColourHoverGradientChange={ ( val ) =>
+						setAttributes( {
+							dateRingBorderColourHoverGradient: val ?? '',
+						} )
+					}
 					widthValues={ attributes.dateRingBorderWidth ?? {} }
 					onWidthChange={ ( next ) =>
 						setAttributes( { dateRingBorderWidth: next } )

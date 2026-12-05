@@ -9,6 +9,8 @@
  * the same in both modes and one snapshot covers it. The cases cover the footer with the skip link off and on, and the Close
  * button as an icon and as text, each with the block's own attribute defaults applied.
  *
+ * Re-recorded 2026-12-04 after the button kit's border moved onto sgs_border_element_decls: per selector and context the declaration sets are unchanged (checked old against new, every rule); only the order of declarations and of rules differs.
+ *
  * Run with: vendor/bin/phpunit --filter ChoiceFlowFooterPinTest
  *
  * @package SGS\Blocks\Tests

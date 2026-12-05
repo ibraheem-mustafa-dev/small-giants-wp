@@ -3,6 +3,8 @@
  * Pins what sgs/trustpilot-reviews, sgs/post-grid and sgs/google-reviews render for their carousel arrows, dots and pause
  * button, and proves the kit settings those blocks gained print their rules.
  *
+ * Re-recorded 2026-12-04 after the button kit's border moved onto sgs_border_element_decls: per selector and context the declaration sets are unchanged (checked old against new, every rule); only the order of declarations and of rules differs.
+ *
  * Part 1 (the pin): each case renders the real render.php in a child process (scripts/qa/lib/render-css-harness.php) with every
  * carousel control on and no arrow or dot look setting, and compares the HTML and the scoped CSS with the copy recorded on the
  * code before the blocks moved onto the shared package (tests/fixtures/carousel-kit-blocks-pin/). The look settings the button kit

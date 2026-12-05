@@ -193,19 +193,31 @@
 			}
 		},
 		"inputBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"inputBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"inputBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"inputBorderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"listboxBackgroundColour": {
@@ -257,33 +269,37 @@
 			"default": ""
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
@@ -316,11 +332,11 @@
 		"submitStyle": {"type":"string","_generated":"button-kit"},
 		"submitColourBackground": {"type":"string","_generated":"button-kit"},
 		"submitColourText": {"type":"string","_generated":"button-kit"},
-		"submitColourBorder": {"type":"string","_generated":"button-kit"},
+		"submitColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"submitColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"submitColourTextHover": {"type":"string","_generated":"button-kit"},
-		"submitColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"submitBorderStyle": {"type":"string","_generated":"button-kit"},
+		"submitColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"submitBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"submitBorderWidth": {"type":"object","_generated":"button-kit"},
 		"submitBorderRadius": {"type":"object","_generated":"button-kit"},
 		"submitPadding": {"type":"object","_generated":"button-kit"},

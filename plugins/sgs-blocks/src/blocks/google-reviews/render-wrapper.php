@@ -140,12 +140,21 @@ $gr_btn_attrs       = static function ( string $prefix ) use ( $attributes ): ar
 	}
 	return $out;
 };
-$gr_responsive_css .= sgs_button_element_style_css( $gr_btn_attrs( 'writeReview' ), 'writeReview', $gr_root_sel . ' .sgs-google-reviews__write-review', true, false );
-$gr_responsive_css .= sgs_button_element_style_css( $gr_btn_attrs( 'seeAll' ), 'seeAll', $gr_root_sel . ' .sgs-google-reviews__see-all', true, false );
-$gr_responsive_css .= sgs_button_element_style_css( $gr_btn_attrs( 'arrow' ), 'arrow', $gr_root_sel . ' .sgs-google-reviews__arrow', true, true );
+// The border (width, style, colour, gradient ring, hover, radius) of these buttons prints through the shared assembler in
+// render-styles.php; the helper below keeps the fill and the text colour, so it is handed no border colour.
+$gr_btn_look = static function ( string $prefix ) use ( $gr_btn_attrs ): array {
+	$out = $gr_btn_attrs( $prefix );
+	foreach ( array( 'ColourBorder', 'ColourBorderHover', 'ColourBorderGradient', 'ColourBorderHoverGradient' ) as $suffix ) {
+		unset( $out[ $prefix . $suffix ] );
+	}
+	return $out;
+};
+$gr_responsive_css .= sgs_button_element_style_css( $gr_btn_look( 'writeReview' ), 'writeReview', $gr_root_sel . ' .sgs-google-reviews__write-review', true, false );
+$gr_responsive_css .= sgs_button_element_style_css( $gr_btn_look( 'seeAll' ), 'seeAll', $gr_root_sel . ' .sgs-google-reviews__see-all', true, false );
+$gr_responsive_css .= sgs_button_element_style_css( $gr_btn_look( 'arrow' ), 'arrow', $gr_root_sel . ' .sgs-google-reviews__arrow', true, true );
 // The slider's pause / play button wears the arrows' colours (it is static in the leading slot, so the
 // helper adds its own position for the background layer).
-$gr_responsive_css .= sgs_button_element_style_css( $gr_btn_attrs( 'arrow' ), 'arrow', $gr_root_sel . ' .sgs-google-reviews__pause', true, false );
+$gr_responsive_css .= sgs_button_element_style_css( $gr_btn_look( 'arrow' ), 'arrow', $gr_root_sel . ' .sgs-google-reviews__pause', true, false );
 
 // Lift on hover for the two header buttons. Unset, they follow the site's button lift (style.css reads the button
 // presets' hover lift). A number set on the block replaces it, and 0 holds the buttons still. Touch-guarded and

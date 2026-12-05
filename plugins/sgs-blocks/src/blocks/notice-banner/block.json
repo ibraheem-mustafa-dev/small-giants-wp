@@ -107,7 +107,9 @@
 								"css:background-color-gradient": "backgroundColourHoverGradient",
 								"css:color": "textColourHover",
 								"css:color-gradient": "textColourHoverGradient",
-								"css:-webkit-text-stroke-color": "textStrokeColourHover"
+								"css:-webkit-text-stroke-color": "textStrokeColourHover",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					}
@@ -138,6 +140,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "iconCircleBorderColourHover",
 								"css:color": "iconColourHover",
 								"css:stroke": "iconColourHoverGradient",
 								"css:background-color": "iconCircleBackgroundHover",
@@ -317,28 +320,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",
@@ -389,7 +404,10 @@
 			"description": "Hover-state gradient sibling of iconCircleBackgroundHover. Non-empty wins over iconCircleBackgroundHover at render time."
 		},
 		"iconCircleBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Unset keeps the stylesheet circle (50%); a px value makes a rounded square."
 		},
@@ -411,26 +429,27 @@
 			"description": "4-side box-object family (box_family 'iconCircleBorderWidth'). Empty (unset) paints no border (style.css gives the circle width 0); a set width paints solid unless another style is chosen."
 		},
 		"iconCircleBorderStyle": {
-			"type": "string",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid",
 			"description": "Unset (default) falls through to style.css's framework-default fallback (solid)."
 		},
 		"iconCircleBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Unset (default) falls through to style.css's framework-default fallback (rgba(0,0,0,0.08))."
+		},
+		"iconCircleBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"fontSize": {
 			"type": "object",

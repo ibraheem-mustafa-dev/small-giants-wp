@@ -110,7 +110,7 @@
 			"label": "Minimum height"
 		},
 		"radius": {
-			"kind": "length",
+			"kind": "radius",
 			"css": "border-radius",
 			"role": "visual",
 			"attrs": [

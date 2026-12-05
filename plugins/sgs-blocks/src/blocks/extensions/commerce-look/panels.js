@@ -93,20 +93,13 @@ export function LineItemsPanel( { attributes, setAttributes, isCart } ) {
 			</PanelBody>
 			{ isCart && (
 				<PanelBody title={ __( 'Quantity stepper', 'sgs-blocks' ) } initialOpen={ false }>
-					<CardControls { ...shared } prefix="sgsItemStepper" noShadow noPadding noRadius />
+					<CardControls { ...shared } prefix="sgsItemStepper" radiusAttr="sgsItemStepperRadius" noShadow noPadding />
 					<ResponsiveLengthControl
 						scale="spacing"
 						label={ __( 'Width', 'sgs-blocks' ) }
 						value={ attributes.sgsItemStepperWidth }
 						units={ LENGTH_UNITS }
 						onChange={ ( next ) => setAttributes( { sgsItemStepperWidth: next } ) }
-					/>
-					<SgsLengthControl
-						scale="spacing"
-						label={ __( 'Corner radius', 'sgs-blocks' ) }
-						value={ attributes.sgsItemStepperRadius || '' }
-						units={ LENGTH_UNITS }
-						onChange={ ( val ) => setAttributes( { sgsItemStepperRadius: val || undefined } ) }
 					/>
 				</PanelBody>
 			) }

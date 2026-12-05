@@ -152,6 +152,81 @@
             "position:absolute"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-container-UID": [
+            "--sgs-tp-cols-mobile:1",
+            "--sgs-tp-cols-tablet:2",
+            "--sgs-tp-cols:3"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__track": [
+            "scrollbar-width:none"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__track::-webkit-scrollbar": [
+            "display:none"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__track>.sgs-overlay-scroll__thumb": [
+            "display:none"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews:focus-visible,.sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-container-UID": [
+            "--sgs-tp-cols-mobile:1",
+            "--sgs-tp-cols-tablet:2",
+            "--sgs-tp-cols:3"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__track": [
+            "scrollbar-width:none"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__track::-webkit-scrollbar": [
+            "display:none"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__track>.sgs-overlay-scroll__thumb": [
+            "display:none"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews:focus-visible,.sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews:focus-visible::before,.sgs-trustpilot-reviews-UID.wp-block-sgs-trustpilot-reviews:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-container-UID": [
             "--sgs-tp-cols-mobile:1",

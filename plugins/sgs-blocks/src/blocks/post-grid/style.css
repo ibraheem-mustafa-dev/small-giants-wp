@@ -23,6 +23,11 @@
 	--sgs-gap: 30px;
 	--sgs-card-bg: var( --wp--preset--color--surface, #ffffff );
 	--sgs-card-radius: 8px;
+	/* Each corner falls back to the one radius; the card radius setting sets a corner on its own, per device. */
+	--sgs-card-radius-top-left: var( --sgs-card-radius );
+	--sgs-card-radius-top-right: var( --sgs-card-radius );
+	--sgs-card-radius-bottom-right: var( --sgs-card-radius );
+	--sgs-card-radius-bottom-left: var( --sgs-card-radius );
 	/* cardStyle preset default (card/overlay variants). render.php overrides
 	   this same property inline, on this same element, only when the
 	   `shadow` attribute is set — so an unset shadow leaves this default,
@@ -32,7 +37,7 @@
 	--sgs-hover-shadow: none;
 	--sgs-transition-duration: 300ms;
 	--sgs-transition-easing: ease;
-	--sgs-image-radius: var( --sgs-card-radius ) var( --sgs-card-radius ) 0 0;
+	--sgs-image-radius: var( --sgs-card-radius-top-left ) var( --sgs-card-radius-top-right ) 0 0;
 }
 
 /* ==========================================================================
@@ -89,7 +94,7 @@
 
 .sgs-post-grid--list .sgs-post-grid__image-link {
 	display: block;
-	border-radius: var( --sgs-card-radius ) 0 0 var( --sgs-card-radius );
+	border-radius: var( --sgs-card-radius-top-left ) 0 0 var( --sgs-card-radius-bottom-left );
 	overflow: hidden;
 }
 
@@ -174,7 +179,7 @@
    ========================================================================== */
 
 .sgs-post-grid__card--card {
-	border-radius: var( --sgs-card-radius );
+	border-radius: var( --sgs-card-radius-top-left ) var( --sgs-card-radius-top-right ) var( --sgs-card-radius-bottom-right ) var( --sgs-card-radius-bottom-left );
 	box-shadow: var( --sgs-card-shadow );
 }
 
@@ -188,7 +193,7 @@
    ========================================================================== */
 
 .sgs-post-grid__card--flat {
-	border-radius: var( --sgs-card-radius );
+	border-radius: var( --sgs-card-radius-top-left ) var( --sgs-card-radius-top-right ) var( --sgs-card-radius-bottom-right ) var( --sgs-card-radius-bottom-left );
 	box-shadow: none;
 	border: 1px solid var( --wp--preset--color--border, #e0e0e0 );
 }
@@ -203,7 +208,7 @@
    ========================================================================== */
 
 .sgs-post-grid__card--overlay {
-	border-radius: var( --sgs-card-radius );
+	border-radius: var( --sgs-card-radius-top-left ) var( --sgs-card-radius-top-right ) var( --sgs-card-radius-bottom-right ) var( --sgs-card-radius-bottom-left );
 	box-shadow: var( --sgs-card-shadow );
 }
 
@@ -213,7 +218,7 @@
 }
 
 .sgs-post-grid__card--overlay .sgs-post-grid__image {
-	border-radius: var( --sgs-card-radius );
+	border-radius: var( --sgs-card-radius-top-left ) var( --sgs-card-radius-top-right ) var( --sgs-card-radius-bottom-right ) var( --sgs-card-radius-bottom-left );
 	overflow: hidden;
 }
 
@@ -224,7 +229,7 @@
 	right: 0;
 	padding: 24px 20px 20px;
 	background: linear-gradient( to top, rgba( 0, 0, 0, 0.75 ) 0%, transparent 100% );
-	border-radius: 0 0 var( --sgs-card-radius ) var( --sgs-card-radius );
+	border-radius: 0 0 var( --sgs-card-radius-bottom-right ) var( --sgs-card-radius-bottom-left );
 	color: var( --wp--preset--color--text-inverse, #fff );
 }
 
@@ -829,7 +834,7 @@
 	background-image: linear-gradient( 90deg, var( --wp--preset--color--surface-alt, #f0f0f0 ) 25%, var( --wp--preset--color--border, #e0e0e0 ) 50%, var( --wp--preset--color--surface-alt, #f0f0f0 ) 75% );
 	background-size: 200% 100%;
 	animation: sgs-shimmer 1.5s infinite;
-	border-radius: var( --sgs-card-radius );
+	border-radius: var( --sgs-card-radius-top-left ) var( --sgs-card-radius-top-right ) var( --sgs-card-radius-bottom-right ) var( --sgs-card-radius-bottom-left );
 	min-height: 300px;
 	box-shadow: none;
 }
@@ -902,7 +907,7 @@
 	}
 
 	.sgs-post-grid--list .sgs-post-grid__image-link {
-		border-radius: var( --sgs-card-radius ) var( --sgs-card-radius ) 0 0;
+		border-radius: var( --sgs-card-radius-top-left ) var( --sgs-card-radius-top-right ) 0 0;
 	}
 
 	.sgs-post-grid--list .sgs-post-grid__image {

@@ -520,7 +520,7 @@ const LINK_SETTINGS = [
 /** The shape emitter's hover border colour, which `kinds-settings.js` leaves without a setting. */
 const BORDER_HOVER = row( {
 	base: 'BorderColourHover',
-	type: 'string',
+	type: [ 'string', 'object' ],
 	emitter: 'colour-states',
 	property: 'border-color',
 	paintNode: 'surface',
@@ -537,7 +537,7 @@ const BORDER_HOVER = row( {
 const BORDER_GRADIENTS = [
 	row( {
 		base: 'BorderColourGradient',
-		type: 'string',
+		type: [ 'string', 'object' ],
 		emitter: 'colour-states',
 		property: 'background-image',
 		paintNode: 'surface',
@@ -550,7 +550,7 @@ const BORDER_GRADIENTS = [
 	} ),
 	row( {
 		base: 'BorderColourHoverGradient',
-		type: 'string',
+		type: [ 'string', 'object' ],
 		emitter: 'colour-states',
 		property: 'background-image',
 		paintNode: 'surface',

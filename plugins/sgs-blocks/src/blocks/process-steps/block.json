@@ -198,7 +198,9 @@
 								"css:background-color": "numberBackgroundHover",
 								"css:color": "numberColourHover",
 								"css:color-gradient": "numberColourHoverGradient",
-								"css:-webkit-text-stroke-color": "numberTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "numberTextStrokeColourHover",
+								"css:border-color": "numberBorderColourHover",
+								"css:border-color-gradient": "numberBorderColourHoverGradient"
 							},
 							"noBaseByDesign": [
 								"css:color-gradient"
@@ -569,11 +571,17 @@
 			"description": "CSS gradient string painting the HOVER wrapper text colour instead of the flat textColourHover. Non-empty wins over textColourHover at render time (background-clip:text)."
 		},
 		"borderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the wrapper's hover-state border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColourHover on :hover."
 		},
@@ -588,26 +596,24 @@
 			}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the wrapper's resting border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
 		},
@@ -641,28 +647,40 @@
 			"description": "Border width of the step number (per-side box, or a tier object of boxes). Empty draws no border. The border sits inside the number's size."
 		},
 		"numberBorderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
-			]
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
 		},
 		"numberBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"numberBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"numberBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the step number's border with a masked ring instead of a flat colour. Non-empty wins over numberBorderColour."
+		},
+		"numberBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"numberShadow": {
 			"type": "string",

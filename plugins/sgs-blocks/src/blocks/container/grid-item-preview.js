@@ -2,55 +2,29 @@
  * Editor-canvas mirror of the grid-item defaults (Spec 32 FR-32-12), the JS
  * twin of includes/helpers-grid-item.php.
  *
- * The six `--sgs-gi-*` values are set on the grid element itself (the band when
- * one renders, as the front end does), where container/style.css's one
- * zero-specificity consumer paints them on every direct cell. The states a
- * custom property cannot express (background hover, text-colour gradient and
- * hover, the border-gradient ring) ride an editor <style> scoped to this
- * instance, at both cell depths, exactly like the front end's scoped rules.
+ * The `--sgs-gi-*` values (padding, ground, shadow, text colour) are set on the
+ * grid element itself (the band when one renders, as the front end does), where
+ * container/style.css's one zero-specificity consumer paints them on every
+ * direct cell. The border and corner radius, and the states a custom property
+ * cannot express (background hover, text-colour gradient and hover, the
+ * border-gradient ring), ride an editor <style> scoped to this instance, at
+ * both cell depths, exactly like the front end's scoped rules.
  *
  * @package SGS\Blocks
  */
 
 import {
 	tierBoxProperties,
-	borderRadiusProperties,
 	resolveShadowPreviewComposed,
 	backgroundPaintPreview,
 	textPaintPreview,
 	isCssGradient,
 	shadowHoverValue,
-	BORDER_STYLE_KEYWORDS,
+	sgsBorderPreview,
+	borderWidthBoxForTier,
 } from '../../utils';
+import { borderUniformForTier } from '../../utils/border-sides';
 import { resolveColourToken } from '../../components/DesignTokenPicker';
-
-/**
- * Split a `gridItemBorder` shorthand into width/style/colour, order-independent
- * (the twin of sgs_grid_border_parts()).
- *
- * @param {string} value Shorthand, e.g. "2px dashed primary".
- * @return {{width: string, style: string, colour: string}} Parts.
- */
-export function gridBorderParts( value ) {
-	const out = { width: '', style: '', colour: '' };
-	const tokens = String( value || '' )
-		.trim()
-		.split( /\s+/ )
-		.filter( Boolean );
-	for ( const token of tokens ) {
-		if (
-			! out.style &&
-			BORDER_STYLE_KEYWORDS.includes( token.toLowerCase() )
-		) {
-			out.style = token.toLowerCase();
-		} else if ( ! out.width && /^[\d.]+(px|rem|em|%)?$/.test( token ) ) {
-			out.width = token;
-		} else if ( ! out.colour ) {
-			out.colour = token;
-		}
-	}
-	return out;
-}
 
 // A React style fragment as CSS declarations (camelCase to kebab-case). A value
 // carrying `; { } < >` is dropped: it would break out of the <style> text.
@@ -75,17 +49,12 @@ const paintDecls = ( paint ) =>
  * @return {Object} React style fragment of custom properties.
  */
 export function gridItemVars( attributes, tier, palette ) {
-	// Padding and radius are one custom property per set side or corner, as render.php prints them.
+	// Padding is one custom property per set side, as render.php prints it.
 	const vars = {
 		...tierBoxProperties(
 			attributes.gridItemPadding,
 			tier,
 			'--sgs-gi-padding-'
-		),
-		...borderRadiusProperties(
-			attributes.gridItemBorderRadius,
-			tier,
-			'--sgs-gi-radius-'
 		),
 	};
 	const gradient = attributes.gridItemBackgroundGradient;
@@ -94,17 +63,6 @@ export function gridItemVars( attributes, tier, palette ) {
 		: resolveColourToken( attributes.gridItemBackground, palette );
 	if ( ground ) {
 		vars[ '--sgs-gi-bg' ] = ground;
-	}
-	const border = gridBorderParts( attributes.gridItemBorder );
-	const borderValue = [
-		border.width,
-		border.style,
-		border.colour ? resolveColourToken( border.colour, palette ) : '',
-	]
-		.filter( Boolean )
-		.join( ' ' );
-	if ( borderValue ) {
-		vars[ '--sgs-gi-border' ] = borderValue;
 	}
 	const shadow = resolveShadowPreviewComposed(
 		attributes.gridItemShadow,
@@ -129,9 +87,16 @@ export function gridItemVars( attributes, tier, palette ) {
  * @param {string} scope            Selector of this instance's root in the canvas.
  * @param {Array}  palette          Theme colour palette.
  * @param {Object} [shadowHoverMap] `settings.custom.shadowHover`, for the shadow's lift on hover.
+ * @param {string} [tier]           Previewed device, 'desktop' | 'tablet' | 'mobile' (the border and radius paint at it).
  * @return {string} CSS, '' when nothing is set.
  */
-export function gridItemStateCss( attributes, scope, palette, shadowHoverMap ) {
+export function gridItemStateCss(
+	attributes,
+	scope,
+	palette,
+	shadowHoverMap,
+	tier = 'desktop'
+) {
 	const cellFilter =
 		':not([aria-hidden="true"]):not(.sgs-container__lottie-bg):not(style):not(script):not(.block-list-appender)';
 	const cells = [
@@ -179,12 +144,39 @@ export function gridItemStateCss( attributes, scope, palette, shadowHoverMap ) {
 		  )
 		: '';
 	const lift = liftValue ? paintDecls( { boxShadow: liftValue } ) : '';
+	// The border and corners at the previewed device (sgsBorderPreview is the editor twin of the assembler). The ring paints
+	// the gradient itself, so the flat preview takes none; its thickness is the width's first side, 2px when no width is set.
+	const borderPaint = paintDecls(
+		sgsBorderPreview(
+			{
+				widthValues: attributes.gridItemBorderWidth,
+				styleValue: attributes.gridItemBorderStyle,
+				colourValue: attributes.gridItemBorderColour,
+				radiusValues: attributes.gridItemBorderRadius,
+			},
+			tier,
+			palette
+		)
+	);
+	const hoverColour = resolveColourToken(
+		borderUniformForTier( attributes.gridItemBorderColourHover, tier ) ||
+			'',
+		palette
+	);
 	const ringWidth =
-		gridBorderParts( attributes.gridItemBorder ).width || '2px';
+		borderWidthBoxForTier( attributes.gridItemBorderWidth, tier )?.top ||
+		'2px';
 
 	return cells
 		.map( ( cell ) => {
 			let css = '';
+			if ( borderPaint ) {
+				// A zero-specificity default, as the front end prints it, so a cell's own border wins.
+				css += `:where(${ cell }){${ borderPaint };}`;
+			}
+			if ( hoverColour ) {
+				css += `${ cell }:hover,${ cell }:has(:focus-visible){border-color:${ hoverColour };}`;
+			}
 			if ( borderGradient ) {
 				// The same masked ::before ring sgs_border_gradient_css() emits.
 				css += `${ cell }{border-color:transparent;position:relative;background-clip:padding-box;}`;

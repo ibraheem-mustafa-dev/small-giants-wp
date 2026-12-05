@@ -697,8 +697,10 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'hover'          => 'borderColourHover',
+			'gradient'       => 'borderColourGradient',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -715,6 +717,9 @@ if ( $border['mobile'] ) {
 }
 // ── Border rules: the gradient ring and the explicit `none` override. ──
 $scoped_css = array_merge( $scoped_css, $border['rules'] );
+if ( $border['hover'] ) {
+	$scoped_css[] = sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
+}
 
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- $sgs_inner_html built with esc_*/wp_kses()/wp_json_encode(); $wrapper_attrs from get_block_wrapper_attributes(); $scoped_css pre-sanitised below.
 $sgs_card_html  = '';

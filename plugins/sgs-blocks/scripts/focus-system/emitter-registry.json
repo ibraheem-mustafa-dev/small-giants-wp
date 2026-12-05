@@ -34,6 +34,12 @@
 			"reason": "sgs_button_style_css: the closure builds the :focus-visible half of a hover pair; the hover half is built beside it with SGS_HOVER_NOT_TOUCH and both carry the same hover declarations (or the hover gradient border via sgs_border_gradient_css)."
 		},
 		{
+			"path": "plugins/sgs-blocks/includes/helpers-button-style.php",
+			"contains": "$border_part . ",
+			"category": "not-css",
+			"reason": "sgs_button_style_css: selector strings handed to str_replace to turn the border assembler's container pairing (:has(:focus-visible)) into the button's own :focus-visible and to chain the state guard; they are rewrite keys, not rules, and the assembler's own ring colour pairs are the same hover declarations."
+		},
+		{
 			"path": "plugins/sgs-blocks/includes/motion/class-sgs-motion-focus-state.php",
 			"contains": "FOCUS_SUFFIX =",
 			"category": "shared-state",
@@ -41,9 +47,9 @@
 		},
 		{
 			"path": "plugins/sgs-blocks/includes/forms/field-focus-css.php",
-			"contains": ":focus{",
+			"contains": "$focus_sel = $field",
 			"category": "shared-state",
-			"reason": "field_focus_css: the form field Focus look paints only background-color, border-color and border-width on .sgs-form-field__input:focus; it writes no outline or box-shadow. The ring goes through the override contract on :focus-visible (--sgs-focus-under, --sgs-focus-halo, --sgs-focus-ring), so the focus system stays the indicator."
+			"reason": "field_focus_css: the form field Focus look paints only background-color, border-color and the border width (through the border assembler) on .sgs-form-field__input:focus; it writes no outline or box-shadow. The ring goes through the override contract on :focus-visible (--sgs-focus-under, --sgs-focus-halo, --sgs-focus-ring), so the focus system stays the indicator."
 		},
 		{
 			"path": "plugins/sgs-blocks/src/blocks/extensions/motion/canvas/emit-focus.js",
@@ -104,6 +110,24 @@
 			"contains": "field_text_active",
 			"category": "shared-state",
 			"reason": "sgs_commerce_look_active_padding_css: re-applies the field's own side padding to a focused or filled WooCommerce text field (WooCommerce re-pads it to float the label); it writes padding only, never outline or box-shadow, so the focus system stays the indicator."
+		},
+		{
+			"path": "plugins/sgs-blocks/includes/helpers-cart-panel-items-css.php",
+			"contains": "function sgs_cart_border_rules",
+			"category": "shared-state",
+			"reason": "sgs_cart_border_rules: places the border assembler's result; its `$focus` parameter (default ':focus-visible') is handed to sgs_hover_state_rules(), which pairs the hover declarations with it. It paints a border colour, never an outline or box-shadow, so the focus system stays the indicator."
+		},
+		{
+			"path": "plugins/sgs-blocks/includes/product-card-card-parts.php",
+			"contains": "wishlistBorderColourHover",
+			"category": "shared-state",
+			"reason": "sgs_product_card_parts_css: the wishlist button's border call passes ':focus-visible' as the focus half that sgs_product_card_border_css() hands to sgs_hover_state_rules() for the hover border colour. A border colour only; the focus system stays the indicator."
+		},
+		{
+			"path": "plugins/sgs-blocks/src/blocks/form/render.php",
+			"contains": "$sgs_form_print_border( $sgs_actions_top",
+			"category": "shared-state",
+			"reason": "The buttons row divider: $sgs_form_print_border() places the border assembler's result and pairs the divider's hover colour with ':focus-visible' through sgs_hover_state_rules(). A border colour only; the focus system stays the indicator."
 		}
 	]
 }

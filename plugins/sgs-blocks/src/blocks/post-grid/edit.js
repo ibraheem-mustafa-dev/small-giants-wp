@@ -40,6 +40,7 @@ import { useSeparatorsCanvas } from '../../shared/separators/useSeparatorsCanvas
 import {
 	postGridWrapperPreview,
 	filterChipVarsPreview,
+	cardRadiusPreview,
 	orderFilterTerms,
 } from './preview-style';
 import ContainerWrapperControls from '../container/components/ContainerWrapperControls';
@@ -332,7 +333,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			...inlineStyles,
 			...rootStyle,
 			...filterChipVarsPreview( attributes, colourPalette ),
-			...( cardRadius ? { '--sgs-card-radius': cardRadius } : {} ),
+			...cardRadiusPreview( cardRadius, previewTier ),
 		},
 	} );
 

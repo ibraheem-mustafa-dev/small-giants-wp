@@ -33,7 +33,9 @@ import { resolveColourToken } from '../../components';
  */
 export function panelElementStyles( attributes, tier, palette ) {
 	const colour = ( value ) => resolveColourToken( value, palette );
-	const radius = ( value ) => sgsLengthPreview( value );
+	// The corners the client set at this device, as the published page prints them (a bare length, a corner box or a tier object).
+	const radiusStyle = ( value ) =>
+		sgsBorderPreview( { radiusValues: value }, tier, palette );
 	const styles = {
 		heading: {
 			...typographyPreviewStyle( attributes, 'panelTitle', tier ),
@@ -70,7 +72,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 			backgroundColor: colour( attributes.emptyCtaBg ),
 			color: colour( attributes.emptyCtaColour ),
 			...tierBoxLonghands( attributes.emptyCtaPadding, tier, 'padding' ),
-			borderRadius: radius( attributes.emptyCtaRadius ),
+			...radiusStyle( attributes.emptyCtaRadius ),
 		},
 		brand: {
 			...typographyPreviewStyle( attributes, 'itemBrand', tier ),
@@ -94,7 +96,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 			...typographyPreviewStyle( attributes, 'itemQty', tier ),
 			color: colour( attributes.itemQtyColour ),
 			backgroundColor: colour( attributes.itemQtyBg ),
-			borderRadius: radius( attributes.itemQtyRadius ),
+			...radiusStyle( attributes.itemQtyRadius ),
 			'--sgs-cart-qty-height': tierLengthPreview(
 				attributes.itemQtyHeight,
 				tier
@@ -144,7 +146,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 			backgroundColor: colour( attributes.checkoutBg ),
 			color: colour( attributes.checkoutColour ),
 			minHeight: tierLengthPreview( attributes.checkoutMinHeight, tier ),
-			borderRadius: radius( attributes.checkoutRadius ),
+			...radiusStyle( attributes.checkoutRadius ),
 		},
 		note: {
 			...typographyPreviewStyle( attributes, 'panelNote', tier ),
@@ -182,7 +184,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 		},
 		thumb: {
 			backgroundColor: colour( attributes.itemThumbBg ),
-			borderRadius: radius( attributes.itemThumbRadius ),
+			...radiusStyle( attributes.itemThumbRadius ),
 		},
 		removeText: {
 			...typographyPreviewStyle( attributes, 'itemRemove', tier ),
@@ -227,7 +229,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 				tier,
 				palette
 			),
-			borderRadius: radius( attributes.giftBoxRadius ),
+			...radiusStyle( attributes.giftBoxRadius ),
 			...tierBoxLonghands( attributes.giftBoxPadding, tier, 'padding' ),
 			...tierBoxLonghands( attributes.giftBoxMargin, tier, 'margin' ),
 		},
@@ -250,7 +252,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 				tier,
 				palette
 			),
-			borderRadius: radius( attributes.giftFieldRadius ),
+			...radiusStyle( attributes.giftFieldRadius ),
 			...tierBoxLonghands( attributes.giftFieldPadding, tier, 'padding' ),
 		},
 		giftMessage: {
@@ -259,13 +261,13 @@ export function panelElementStyles( attributes, tier, palette ) {
 		// The upsell row under the basket lines (render: includes/helpers-cart-panel-extras.php::sgs_cart_upsell_html).
 		upsell: {
 			backgroundColor: colour( attributes.upsellBg ),
-			borderRadius: radius( attributes.upsellRadius ),
+			...radiusStyle( attributes.upsellRadius ),
 			...tierBoxLonghands( attributes.upsellPadding, tier, 'padding' ),
 		},
 		upsellImage: {
 			width: tierLengthPreview( attributes.upsellImageSize, tier ),
 			height: tierLengthPreview( attributes.upsellImageSize, tier ),
-			borderRadius: radius( attributes.upsellImageRadius ),
+			...radiusStyle( attributes.upsellImageRadius ),
 		},
 		upsellTitle: {
 			...typographyPreviewStyle( attributes, 'upsellTitle', tier ),
@@ -287,7 +289,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 				tier,
 				palette
 			),
-			borderRadius: radius( attributes.upsellButtonRadius ),
+			...radiusStyle( attributes.upsellButtonRadius ),
 			...tierBoxLonghands(
 				attributes.upsellButtonPadding,
 				tier,
@@ -315,7 +317,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 				tier,
 				'margin'
 			),
-			borderRadius: radius( attributes.freeDeliveryTrackRadius ),
+			...radiusStyle( attributes.freeDeliveryTrackRadius ),
 		},
 		items: {
 			gap: tierLengthPreview( attributes.panelBodyGap, tier ),
@@ -331,7 +333,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 		view: {
 			...typographyPreviewStyle( attributes, 'panelView', tier ),
 			color: colour( attributes.panelViewColour ),
-			borderRadius: radius( attributes.checkoutRadius ),
+			...radiusStyle( attributes.checkoutRadius ),
 		},
 	};
 	// An unset setting is left off so the element keeps the stylesheet's own value.
@@ -477,10 +479,14 @@ export function triggerStyles( attributes, tier, palette, hasPill ) {
 				: '--sgs-cart-editor-icon-fill'
 		] = fill.backgroundImage || fill.backgroundColor;
 	}
-	const radius = sgsLengthPreview( attributes.triggerBorderRadius );
-	if ( radius ) {
-		trigger.borderRadius = radius;
-	}
+	Object.assign(
+		trigger,
+		sgsBorderPreview(
+			{ radiusValues: attributes.triggerBorderRadius },
+			tier,
+			palette
+		)
+	);
 	const size = resolveTriggerSize( attributes.triggerSize, tier );
 	if ( ! hasPill && size.width ) {
 		trigger.minWidth = size.width;

@@ -28,6 +28,7 @@ import {
 	MediaElementPanel,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
@@ -540,6 +541,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		borderWidth,
 		borderColour,
 		borderColourGradient,
+		borderColourHover,
+		borderColourHoverGradient,
 		borderStyle,
 		textColour,
 		textColourGradient,
@@ -1795,6 +1798,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					   matching sgs/product-card + sgs/quote. Border-radius is unchanged
 					   (stays WP-native). */ }
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
+						colourHoverValue={ borderColourHover }
+						onColourHoverChange={ ( val ) =>
+							setAttributes( { borderColourHover: val ?? '' } )
+						}
+						colourHoverGradientValue={ borderColourHoverGradient }
+						onColourHoverGradientChange={ ( val ) =>
+							setAttributes( { borderColourHoverGradient: val ?? '' } )
+						}
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

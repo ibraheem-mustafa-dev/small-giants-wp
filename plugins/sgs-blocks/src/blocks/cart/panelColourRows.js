@@ -23,7 +23,11 @@ export default function buildPanelColourRows( {
 	const rows = [
 		[ 'panelCountColour', __( 'Panel heading count', 'sgs-blocks' ) ],
 		[ 'panelCloseColour', __( 'Panel close button', 'sgs-blocks' ) ],
-		[ 'panelHeadBorderColour', __( 'Panel head divider', 'sgs-blocks' ) ],
+		[
+			'panelHeadBorderColour',
+			__( 'Panel head divider', 'sgs-blocks' ),
+			'panelHeadBorderColourHover',
+		],
 		[ 'panelEmptyColour', __( 'Empty-cart text', 'sgs-blocks' ) ],
 		[ 'emptyMessageColour', __( 'Empty-cart message', 'sgs-blocks' ) ],
 		[ 'emptyCtaBg', __( 'Empty-cart button background', 'sgs-blocks' ) ],
@@ -35,6 +39,7 @@ export default function buildPanelColourRows( {
 		[
 			'itemActionBorderColour',
 			__( 'Save for later underline', 'sgs-blocks' ),
+			'itemActionBorderColourHover',
 		],
 		...( 'stepper' === attributes.itemQtyStyle &&
 		false !== attributes.itemShowQty
@@ -53,11 +58,13 @@ export default function buildPanelColourRows( {
 		[
 			'itemRemoveBorderColour',
 			__( 'Remove link underline', 'sgs-blocks' ),
+			'itemRemoveBorderColourHover',
 		],
 		[ 'panelFooterBg', __( 'Panel footer background', 'sgs-blocks' ) ],
 		[
 			'panelFooterBorderColour',
 			__( 'Panel footer divider', 'sgs-blocks' ),
+			'panelFooterBorderColourHover',
 		],
 		[ 'subtotalLabelColour', __( 'Subtotal label', 'sgs-blocks' ) ],
 		[ 'subtotalValueColour', __( 'Subtotal amount', 'sgs-blocks' ) ],

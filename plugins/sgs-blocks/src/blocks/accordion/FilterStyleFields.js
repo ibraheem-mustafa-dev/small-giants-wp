@@ -24,6 +24,7 @@ import {
 	TextAlignTierControl,
 	normaliseResponsiveBox,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { FontFamilyControl, ToolsPanelItem } from '../../components/primitives';
 import { ToggleControl } from '@wordpress/components';
 import {
@@ -471,6 +472,7 @@ export function BandFields( { attributes, setAttributes } ) {
 				}
 			>
 				<SgsBorderControl
+					styleOptions={ ALL_BORDER_STYLES }
 					label={ __( 'Band bottom line', 'sgs-blocks' ) }
 					widthValues={ width }
 					onWidthChange={ ( next ) =>
@@ -481,11 +483,20 @@ export function BandFields( { attributes, setAttributes } ) {
 						setAttributes( { filterBandBorderStyle: val } )
 					}
 					colourLabel={ __( 'Band line colour', 'sgs-blocks' ) }
-					colourValue={ attributes.filterBandBorderColour }
-					onColourChange={ ( val ) =>
-						setAttributes( { filterBandBorderColour: val ?? '' } )
-					}
-					colourLinked
+					colourStates={ [
+						{
+							key: 'normal', label: __( 'Normal', 'sgs-blocks' ),
+							value: attributes.filterBandBorderColour,
+							onChange: ( val ) => setAttributes( { filterBandBorderColour: val ?? '' } ),
+							linked: true,
+						},
+						{
+							key: 'hover', label: __( 'Hover', 'sgs-blocks' ),
+							value: attributes.filterBandBorderColourHover,
+							onChange: ( val ) => setAttributes( { filterBandBorderColourHover: val ?? '' } ),
+							linked: true,
+						},
+					] }
 				/>
 			</SgsResetItem>
 			<SgsResetItem

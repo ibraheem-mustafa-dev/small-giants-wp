@@ -224,6 +224,7 @@
 								"css:color": "textColourHover",
 								"css:color-gradient": "textColourHoverGradient",
 								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient",
 								"css:box-shadow": "cardShadowHover"
 							},
 							"noBaseByDesign": [
@@ -308,6 +309,13 @@
 					"prefix": "wishlist",
 					"attrMap": {
 						"css:border-color": "wishlistBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "wishlistBorderColourHover"
+							}
+						}
 					},
 					"_note": "The round wishlist button on the photo's top-right corner (showWishlist, .sgs-product-card__wishlist). Its fill is the card fill (surface-alt) in style.css; the ring colour is wishlistBorderColour, emitted by includes/product-card-card-parts.php::sgs_product_card_parts_css."
 				},
@@ -455,6 +463,7 @@
 						"css:background-color": "tagBackgroundColour",
 						"css:border-width": "tagBorderWidth",
 						"css:border-color": "tagBorderColour",
+						"css:border-radius": "tagBorderRadius",
 						"css:width": "tagFullWidth",
 						"css:background-image": "tagBackgroundColourGradient",
 						"css:color-gradient": "tagTextColourGradient",
@@ -466,6 +475,7 @@
 							"attrMap": {
 								"css:background-color": "tagBackgroundColourHover",
 								"css:background-image": "tagBackgroundColourHoverGradient",
+								"css:border-color": "tagBorderColourHover",
 								"css:-webkit-text-stroke-color": "tagTextStrokeColourHover"
 							}
 						}
@@ -590,6 +600,7 @@
 						"css:-webkit-text-stroke-width": "savingBadgeTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "savingBadgeTextStrokeColour",
 						"css:column-count": "savingBadgeTextColumns",
+						"css:border-radius": "savingBadgeBorderRadius",
 						"css:writing-mode": "savingBadgeWritingMode",
 						"css:background-color": "savingBadgeBackgroundColour",
 						"css:padding": "savingBadgePadding"
@@ -618,6 +629,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "swatchBorderColourHover",
 								"css:transform": "swatchHoverGrow"
 							}
 						}
@@ -660,6 +672,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "attributeTagBorderColourHover",
 								"css:-webkit-text-stroke-color": "attributeTagTextStrokeColourHover"
 							}
 						}
@@ -740,6 +753,13 @@
 					],
 					"attrMap": {
 						"css:border-color": "swatchMoreBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "swatchMoreBorderColourHover"
+							}
+						}
 					},
 					"_note": "The ring around the \"+N\" count; an unset colour keeps the stylesheet's faint dark ring."
 				},
@@ -1132,12 +1152,18 @@
 			"description": "CSS gradient string painting the CTA's resting text with a background-clip:text mechanism instead of a flat colour (D636 text-colour gradient rollout). Non-empty wins over ctaColourText, and only paints when ctaColourBackground/ctaColourBackgroundGradient are unset (helpers-button-style.php D942/D956 gate — a gradient here would otherwise clip an operator-set CTA background)."
 		},
 		"ctaColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Built-in CTA border colour override. EMPTY (default) = inherit the shared button-preset channel via the sgs-button--{style} class. Set only to override."
 		},
 		"ctaColourBorderGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the CTA's resting border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over ctaColourBorder."
 		},
@@ -1162,24 +1188,27 @@
 			"description": "CSS gradient string painting the CTA's hover text with a background-clip:text mechanism instead of a flat colour (D636 text-colour gradient rollout). Non-empty wins over ctaColourTextHover, and only paints when ctaColourBackgroundHover is unset (same D942/D956 gate as the resting state)."
 		},
 		"ctaColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Built-in CTA hover border colour override. EMPTY (default) = inherit the shared button-preset hover channel via the sgs-button--{style} class. Set only to override."
 		},
 		"ctaColourBorderHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the CTA's hover-state border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over ctaColourBorderHover on :hover/:focus-visible."
 		},
 		"ctaBorderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"solid",
-				"dashed",
-				"dotted",
-				"none"
-			]
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
 		},
 		"ctaBorderWidth": {
 			"type": "object",
@@ -1272,14 +1301,27 @@
 			"description": "CSS gradient string painting the card root text on hover/focus-within. Non-empty wins over textColourHover."
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Card root border colour. R2c (B-3/B-8): block-private, replaces the native __experimentalBorder.color path (no hover pair — the root border has none)."
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the card root border with a masked ring instead of a flat colour. Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderWidth": {
 			"type": "object",
@@ -1294,17 +1336,9 @@
 			"description": "Card root border radius { topLeft, topRight, bottomLeft, bottomRight }. Block-private (2026-08-30 radius target-shape correction), replaces the native __experimentalBorder.radius path."
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid",
 			"description": "Card root border style. R2c (B-3/B-8): block-private, replaces the native __experimentalBorder.style path."
@@ -1661,14 +1695,27 @@
 			"description": "Forwarded to each in-card sgs/option-picker as pillTextColourGradient — sgs/option-picker already carries the full gradient sibling for its pill text colour (2026-09-05); this attribute was the missing forward. Non-empty wins over pickerPillTextColour."
 		},
 		"pickerPillBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Forwarded to each in-card sgs/option-picker as pillBorderColour (resting pill border)."
 		},
+		"pickerPillBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
 		"pickerPillBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
-			"description": "Forwarded to each in-card sgs/option-picker as pillBorderRadius. CSS length string (e.g. 6px); empty = the option-picker's own default."
+			"description": "Forwarded to each in-card sgs/option-picker as pillBorderRadius. A CSS length (e.g. 6px) for every corner, or the per-corner and per-device object the border control writes; empty = the option-picker's own default."
 		},
 		"pickerPillSelectedBgColour": {
 			"type": "string",
@@ -1686,9 +1733,12 @@
 			"description": "Forwarded to each in-card sgs/option-picker as pillSelectedBorderColour (R2 decoupled selected border)."
 		},
 		"pickerPillSelectedBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
-			"description": "Forwarded to each in-card sgs/option-picker as pillSelectedBorderRadius. CSS length string (e.g. 6px); empty = match the resting pill radius."
+			"description": "Forwarded to each in-card sgs/option-picker as pillSelectedBorderRadius. A CSS length (e.g. 6px) for every corner, or the per-corner and per-device object the border control writes; empty = match the resting pill radius."
 		},
 		"titleFontSize": {
 			"type": "object",
@@ -1768,7 +1818,10 @@
 			"description": "Colour of the struck-through RRP beside a live card's price. Theme token slug or raw hex. Empty = the theme's muted text colour."
 		},
 		"borderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Card border colour while the card is hovered or focused (touch-guarded). Theme token slug or raw hex. Empty = the border keeps its resting colour."
 		},
@@ -1783,8 +1836,18 @@
 			"description": "How far a colour dot grows when pointed at, in % (125 = a quarter larger). 0 = no growth."
 		},
 		"swatchMoreBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"description": "Ring colour of the \"+N\" colour-count chip. Theme token slug or raw hex. Empty = a faint dark ring."
+		},
+		"swatchMoreBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"cardShadowHover": {
 			"type": "string",
@@ -1795,9 +1858,19 @@
 			"description": "Colour of the hover shadow: a theme token with a percentage (\"primary 10%\") or a hex."
 		},
 		"swatchBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Ring colour of a card's colour dots. Theme token slug or raw hex. Empty = a faint dark ring."
+		},
+		"swatchBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"brandPadding": {
 			"type": "object",
@@ -1805,9 +1878,19 @@
 			"description": "Box padding for the brand overlay on the photo { top, right, bottom, left }. Rendered via the shared sgs_label_box_css_rule() helper, mirroring savingBadgePadding. Empty = theme default (style.css)."
 		},
 		"wishlistBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Ring colour of the wishlist heart button. Theme token slug or raw hex. Empty = the palette's border colour."
+		},
+		"wishlistBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"descFontSize": {
 			"type": "object",
@@ -2681,10 +2764,11 @@
 		"tagBorderRadius": {
 			"type": [
 				"string",
-				"number"
+				"number",
+				"object"
 			],
 			"default": "",
-			"description": "Border radius for the in-body trial tag as a CSS length (e.g. '16px', '1.5rem'). Empty = the style.css default. A bare number is treated as px for pre-2026-08-13 instances. Cloning converter lifts the draft trial-tag border-radius here."
+			"description": "Border radius for the in-body trial tag: a CSS length (e.g. '16px', '1.5rem') for every corner, or the per-corner and per-device object the border control writes. Empty = the style.css default. A bare number is treated as px for pre-2026-08-13 instances. Cloning converter lifts the draft trial-tag border-radius here."
 		},
 		"tagBorderWidth": {
 			"type": "object",
@@ -2692,9 +2776,19 @@
 			"description": "Border width for the in-body trial tag { top, right, bottom, left }, set with its colour in the border control. Empty = no border."
 		},
 		"tagBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border colour for the in-body trial tag. Theme token slug or raw CSS colour. Empty = currentColor once a width is set."
+		},
+		"tagBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"tagFullWidth": {
 			"type": "boolean",
@@ -3066,10 +3160,11 @@
 		"savingBadgeBorderRadius": {
 			"type": [
 				"string",
-				"number"
+				"number",
+				"object"
 			],
 			"default": "",
-			"description": "Border radius for the saving badge as a CSS length (e.g. '4px'). Empty = the style.css default. Mirrors tagBorderRadius's shape."
+			"description": "Border radius for the saving badge: a CSS length (e.g. '4px') for every corner, or the per-corner and per-device object the border control writes. Empty = the style.css default. Mirrors tagBorderRadius's shape."
 		},
 		"colourSwatches": {
 			"type": "array",
@@ -3136,9 +3231,19 @@
 			"description": "Text + border colour for the attribute tag. Theme token slug or raw CSS colour. Empty = theme default (muted), matching the Frame Card design's bordered-only chip."
 		},
 		"attributeTagBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border colour for the attribute tag. Theme token slug or raw CSS colour. Empty = theme default."
+		},
+		"attributeTagBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"attributeTagBorderWidth": {
 			"type": "object",
@@ -3158,10 +3263,11 @@
 		"attributeTagBorderRadius": {
 			"type": [
 				"string",
-				"number"
+				"number",
+				"object"
 			],
 			"default": "",
-			"description": "Border radius for the attribute tag as a CSS length (e.g. '4px'). Empty = the style.css default (square corners, matching the Frame Card design source). Mirrors tagBorderRadius/savingBadgeBorderRadius."
+			"description": "Border radius for the attribute tag: a CSS length (e.g. '4px') for every corner, or the per-corner and per-device object the border control writes. Empty = the style.css default (square corners, matching the Frame Card design source). Mirrors tagBorderRadius/savingBadgeBorderRadius."
 		},
 		"attributeTagFontSize": {
 			"type": "object",
@@ -3355,11 +3461,11 @@
 		"imageShape": {"type":"object","_generated":"media-atoms"},
 		"imageRadius": {"type":"object","_generated":"media-atoms"},
 		"imageBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"imageBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"imageBorderColour": {"type":"string","_generated":"media-atoms"},
-		"imageBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"imageBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"imageBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+		"imageBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"imageBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"imageBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"imageBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"imageBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"imageBoxShadow": {"type":"string","_generated":"media-atoms"},
 		"imageBoxShadowColour": {"type":"string","_generated":"media-atoms"},
 		"imageBoxShadowColourHover": {"type":"string","_generated":"media-atoms"},
@@ -3369,11 +3475,11 @@
 		"thumbShape": {"type":"object","_generated":"media-atoms"},
 		"thumbRadius": {"type":"object","_generated":"media-atoms"},
 		"thumbBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"thumbBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColour": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+		"thumbBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"logoSource": {"type":"object","_generated":"media-atoms"},
 		"logoLoading": {"type":"string","_generated":"media-atoms"},
 		"logoRatio": {"type":"object","_generated":"media-atoms"},
@@ -3400,17 +3506,17 @@
 		"ctaLetterSpacingUnit": {"type":"string","_generated":"button-kit"},
 		"cta2ColourBackground": {"type":"string","_generated":"button-kit"},
 		"cta2ColourText": {"type":"string","_generated":"button-kit"},
-		"cta2ColourBorder": {"type":"string","_generated":"button-kit"},
+		"cta2ColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"cta2ColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"cta2ColourTextHover": {"type":"string","_generated":"button-kit"},
-		"cta2ColourBorderHover": {"type":"string","_generated":"button-kit"},
+		"cta2ColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
 		"cta2ColourBackgroundGradient": {"type":"string","_generated":"button-kit"},
 		"cta2ColourBackgroundHoverGradient": {"type":"string","_generated":"button-kit"},
 		"cta2ColourTextGradient": {"type":"string","_generated":"button-kit"},
 		"cta2ColourTextHoverGradient": {"type":"string","_generated":"button-kit"},
-		"cta2ColourBorderGradient": {"type":"string","_generated":"button-kit"},
-		"cta2ColourBorderHoverGradient": {"type":"string","_generated":"button-kit"},
-		"cta2BorderStyle": {"type":"string","_generated":"button-kit"},
+		"cta2ColourBorderGradient": {"type":["string","object"],"_generated":"button-kit"},
+		"cta2ColourBorderHoverGradient": {"type":["string","object"],"_generated":"button-kit"},
+		"cta2BorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"cta2BorderWidth": {"type":"object","_generated":"button-kit"},
 		"cta2BorderRadius": {"type":"object","_generated":"button-kit"},
 		"cta2Padding": {"type":"object","_generated":"button-kit"},

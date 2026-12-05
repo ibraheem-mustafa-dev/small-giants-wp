@@ -2,7 +2,8 @@
 passes. survey.py passes in the census-level `problems` function it owns.
 """
 
-from names import EXCLUDED, MENTIONS, build_groups, classify_name, is_regular, load_blocks, shape_misses
+import os
+from names import PLUGIN, EXCLUDED, MENTIONS, build_groups, classify_name, exception_problems, is_regular, load_blocks, shape_misses
 from render import BE, RenderIndex, assembler_calls, render_misses, render_path
 from calls import (
     call_site_misses,
@@ -11,6 +12,7 @@ from calls import (
     parse_props,
     reconcile_call_site,
     strip_js_comments,
+    ui_exceptions_apply,
     ui_findings,
 )
 
@@ -73,6 +75,18 @@ def self_test(problems):
            'hover-gradient-missing' in _misses(no_hover_grad)[0])
     expect('composite-border fails on a {prefix}Border object',
            'composite-border' in _misses({'badgeBorder': _d('object')})[0])
+    comp_groups, _ = build_groups('b', {'badgeBorder': _d('object')})
+    reasoned = {'composite_border': [{'block': 'b', 'attr': 'badgeBorder', 'reason': 'saved on a mirror'}]}
+    expect('composite-border is cleared by a reasoned exception for that block and attribute',
+           [m['rule'] for g in comp_groups for m in shape_misses(g, reasoned)] == [])
+    expect('composite-border is not cleared by an exception for another block',
+           [m['rule'] for g in comp_groups for m in shape_misses(g, {'composite_border': [{'block': 'other', 'attr': 'badgeBorder', 'reason': 'x'}]})] == ['composite-border'])
+    expect('composite-border is not cleared by an exception with no reason',
+           [m['rule'] for g in comp_groups for m in shape_misses(g, {'composite_border': [{'block': 'b', 'attr': 'badgeBorder', 'reason': ' '}]})] == ['composite-border'])
+    expect('an exception with no reason is reported', len(exception_problems({'composite_border': [{'block': 'b', 'attr': 'badgeBorder'}]}, comp_groups)) == 1)
+    expect('an exception that names no composite attribute is reported as stale',
+           len(exception_problems({'composite_border': [{'block': 'b', 'attr': 'gone', 'reason': 'x'}]}, comp_groups)) == 1)
+    expect('a valid exception is not reported', exception_problems(reasoned, comp_groups) == [])
     expect('radius-shape fails on a bare scalar Radius', _misses({'cardRadius': _d('string')})[0] == ['radius-shape'])
 
     # names: each irregular spelling in use lands in the group it belongs to
@@ -80,7 +94,7 @@ def self_test(problems):
         'borderWidth': ('', 'width'), 'borderRadius': ('', 'radius'), 'radius': ('', 'radius'),
         'addToCartColourBorderHover': ('addToCart', 'colourHover'), 'cardRadius': ('card', 'radius'),
         'gridItemBorderGradientHover': ('gridItem', 'hoverGradient'), 'itemBorderHoverGradient': ('item', 'hoverGradient'),
-        'actionsBorderTopWidth': ('actionsTop', 'width'), 'sgsSortHoverBorderColour': ('sgsSort', 'colourHover'),
+        'actionsBorderTopWidth': ('actionsTop', 'width'), 'actionsBorderTopColourHover': ('actionsTop', 'colourHover'), 'sgsSortHoverBorderColour': ('sgsSort', 'colourHover'),
         'itemBorderColourCurrent': ('item', 'extra'), 'featuredRadiusHover': ('featured', 'radiusHover'),
         'groupBorderColourGradientHover': ('group', 'hoverGradient'), 'sgsOptionChosenBorderColour': ('sgsOption', 'extra'),
     }
@@ -111,6 +125,10 @@ def self_test(problems):
            'site-style-options' in [m['rule'] for m in call_site_misses(groups[0], [rec])])
     full = call_site_record('f.js', 1, dict(el[0][1], colourStates='[]', styleOptions='ALL'), set(GOOD))
     expect('a site passing colourStates and styleOptions has no site miss', call_site_misses(groups[0], [full]) == [])
+    direct = call_site_record('f.js', 1, dict(el[0][1], colourHoverValue='h', onColourHoverChange='f', styleOptions='ALL'), set(GOOD))
+    expect('a site passing colourHoverValue and onColourHoverChange passes the hover', direct['passes_hover'] is True)
+    nocolour = call_site_record('f.js', 1, dict(el[0][1], showColour='{ false }'), set(GOOD))
+    expect('a site that hides the colour row has no hover to pass', nocolour['passes_hover'] is True)
     two = ("<SgsBorderControl widthValues={ aBorderWidth } colourValue={ bBorderColour } onColourChange={ f } />")
     rec2 = reconcile_call_site(call_site_record('g.js', 1, jsx_elements(two)[0][1], {'aBorderWidth', 'bBorderColour'}) | {'block': 'b'}, {'b': {'attrs': {}}}, {})
     expect('a call site spanning two prefixes is reported', any('span 2 groups' in d for d in rec2['disagreements']))
@@ -134,6 +152,43 @@ def self_test(problems):
            and render_misses(g, dict(r, kind='other', how='hand-built', not_in_assembler=['colour'], hover_unmapped=[]),
                              {'render_path': [{'block': 'b', 'prefix': 'cta', 'reason': 'x'}]}) == [])
 
+    # a shared kit's group is painted through the assembler when its painter file calls it, or a block calls the kit with the prefix
+    kg = {'block': 'b', 'prefix': 'cta', 'roles': {'colour': dict(GOOD['xBorderColour'], name='ctaColourBorder'),
+                                                   'colourHover': dict(GOOD['xBorderColourHover'], name='ctaColourBorderHover', generated='button-kit')},
+          'extras': [], 'composites': []}
+    kit_idx = RenderIndex()
+    painter = os.path.join(PLUGIN, 'includes/helpers-button-style.php')
+    kit_idx._raw[painter] = kit_idx._clean[painter] = BE.ASSEMBLER
+    kit_idx._calls[painter] = assembler_calls(_php_assembler('', "'base' => 'borderColour'"))
+    kit_idx._q[painter] = set()
+    expect("a group with one generated role is the kit's: every role is painted through the kit's assembler call",
+           render_path(kg, kit_idx, php_files=[])['kind'] == 'assembler')
+    kit_idx._calls[painter] = []
+    expect('a kit whose painter file no longer calls the assembler leaves the group unpainted by it',
+           render_path(kg, kit_idx, php_files=[])['kind'] != 'assembler')
+    caller = 'caller.php'
+    kit_idx._raw[caller] = "sgs_button_element_style_css( $attributes, 'cta', '.x' );"
+    kit_idx._clean[caller] = kit_idx._raw[caller]
+    kit_idx._calls[caller] = []
+    kit_idx._q[caller] = set()
+    kit_idx._calls[painter] = assembler_calls(_php_assembler('', "'base' => 'borderColour'"))
+    plain = {'block': 'b', 'prefix': 'cta', 'roles': {'colour': dict(GOOD['xBorderColour'], name='ctaColourBorder')}, 'extras': [], 'composites': []}
+    expect('a block that calls the button kit with the group prefix has the kit paint the group',
+           render_path(plain, kit_idx, php_files=[caller])['kind'] == 'assembler')
+    kit_caller = 'kit-caller.php'
+    kit_idx._raw[kit_caller] = kit_idx._clean[kit_caller] = ("$css .= sgs_button_kit_css(\n\t$attributes,\n\t'cta',\n"
+                                                             "\t'.x',\n\tarray( 'preset' => false )\n);")
+    kit_idx._calls[kit_caller] = []
+    kit_idx._q[kit_caller] = set()
+    expect('a block that calls sgs_button_kit_css with the group prefix has the kit paint the group',
+           render_path(plain, kit_idx, php_files=[kit_caller])['kind'] == 'assembler')
+    other = 'other-caller.php'
+    kit_idx._raw[other] = kit_idx._clean[other] = "sgs_button_kit_css( $attributes, 'cta2', '.x' );"
+    kit_idx._calls[other] = []
+    kit_idx._q[other] = set()
+    expect('a kit call with another prefix does not paint the group',
+           render_path(plain, kit_idx, php_files=[other])['kind'] != 'assembler')
+
     # border UI that is not SgsBorderControl: one seeded case of each kind
     blk = {'x': {'attrs': {'xBorderStyle': _d('string'), 'xBorderWidth': _d('object'), 'xRadius': _d('string')},
                  'native': False, 'path': 'src/blocks/x/block.json'}}
@@ -149,6 +204,14 @@ def self_test(problems):
            kinds(ui(covered + [('src/blocks/x/edit.js', 9, 'BorderStyleControl', {'value': 'xBorderStyle'})])) == ['a'])
     expect('ui-a ignores the colour popover internals',
            ui(covered + [('src/components/DesignTokenPicker.js', 9, 'BorderStyleControl', {'value': 'borderStyle'})]) == [])
+    seeded = ui(covered + [('src/blocks/x/edit.js', 9, 'BorderStyleControl', {'value': 'xBorderStyle'})])
+    kept, ui_probs = ui_exceptions_apply(seeded, {'ui': [{'kind': 'a', 'file': 'src/blocks/x/edit.js', 'reason': 'a line, not a border'}]})
+    expect('a reasoned ui exception clears the finding of its kind in its file', kept == [] and ui_probs == [])
+    expect('a ui exception with no reason clears nothing and is a problem',
+           len(ui_exceptions_apply(seeded, {'ui': [{'kind': 'a', 'file': 'src/blocks/x/edit.js'}]})[0]) == 1)
+    expect('a ui exception that clears nothing is stale', len(ui_exceptions_apply([], {'ui': [{'kind': 'a', 'file': 'f', 'reason': 'r'}]})[1]) == 1)
+    nav = {'nav-bar-menu': {'attrs': {'triggerMagnetRadius': _d('number')}, 'native': False, 'path': 'p'}}
+    expect('ui-radius skips an excluded attribute', ui([('src/blocks/nav-bar-menu/edit.js', 9, 'RangeControl', {'value': 'triggerMagnetRadius'})], nav) == [])
     expect('ui-b fails on a native BorderBoxControl element',
            kinds(ui(covered + [('src/blocks/x/edit.js', 9, 'BorderBoxControl', {'value': 'xBorderWidth'})])) == ['b'])
     expect('ui-b fails on native border support in block.json',

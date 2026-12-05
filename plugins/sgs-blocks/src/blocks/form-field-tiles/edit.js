@@ -36,6 +36,13 @@ import {
 	TierSelectControl,
 } from '../../components';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import {
 	resolveResponsiveTier,
 	textPaintPreview,
@@ -261,9 +268,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			if ( selectedBorder ) {
 				style.borderColor = selectedBorder;
 			}
-			if ( attributes.tileSelectedBorderWidth ) {
+			const selectedWidth = sgsBorderPreview(
+				{ widthValues: attributes.tileSelectedBorderWidth },
+				previewTier,
+				colourPalette
+			).borderWidth;
+			if ( selectedWidth ) {
 				style.borderStyle = style.borderStyle || 'solid';
-				style.borderWidth = attributes.tileSelectedBorderWidth;
+				style.borderWidth = selectedWidth;
 			}
 			const offsetX = attributes.tileSelectedOffset?.x;
 			const offsetY = attributes.tileSelectedOffset?.y;
@@ -718,28 +730,36 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</ToolsPanelItem>
 					<ToolsPanelItem
 						label={ __( 'Chosen tile border width', 'sgs-blocks' ) }
-						hasValue={ () => !! attributes.tileSelectedBorderWidth }
+						hasValue={ () =>
+							Object.keys(
+								borderWidthBox( attributes.tileSelectedBorderWidth )
+							).length > 0
+						}
 						onDeselect={ () =>
 							setAttributes( { tileSelectedBorderWidth: '' } )
 						}
 					>
-						<SgsLengthControl
+						<SgsBorderControl
 							label={ __(
 								'Chosen tile border width',
 								'sgs-blocks'
 							) }
-							value={ attributes.tileSelectedBorderWidth || '' }
-							max={ 12 }
-							onChange={ ( val ) =>
+							showColour={ false }
+							widthValues={ borderWidthBox(
+								attributes.tileSelectedBorderWidth
+							) }
+							onWidthChange={ ( next ) =>
 								setAttributes( {
-									tileSelectedBorderWidth: val || '',
+									tileSelectedBorderWidth: next,
 								} )
 							}
-							help={ __(
+						/>
+						<p className="components-base-control__help">
+							{ __(
 								'Empty keeps 3px for the checkmark and border styles.',
 								'sgs-blocks'
 							) }
-						/>
+						</p>
 					</ToolsPanelItem>
 					<ToolsPanelItem
 						label={ __( 'Chosen tile offset', 'sgs-blocks' ) }
@@ -946,7 +966,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ attributes.borderWidth ?? {} }
+						widthValues={ borderWidthBox( attributes.borderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
 						}
@@ -955,31 +975,28 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { borderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ attributes.borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
 						colourLinked={ true }
 						contrastAgainst={ formFieldTilesContrastAgainst }
-						radiusValues={ {
-							base: attributes.borderRadius?.desktop ?? {},
-							tablet: attributes.borderRadius?.tablet ?? {},
-							mobile: attributes.borderRadius?.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = tier === 'base' ? 'desktop' : tier;
-							setAttributes( {
-								borderRadius: {
-									...attributes.borderRadius,
-									[ key ]: next,
-								},
-							} );
-						} }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'borderColour',
+								hover: 'borderColourHover',
+								gradient: 'borderColourGradient',
+								hoverGradient: 'borderColourHoverGradient',
+							},
+						} ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.borderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'borderRadius'
+						) }
 					/>
 				</PanelBody>
 			</InspectorControls>
@@ -999,7 +1016,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ attributes.tileBorderWidth ?? {} }
+						widthValues={ borderWidthBox(
+							attributes.tileBorderWidth
+						) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { tileBorderWidth: next } )
 						}
@@ -1008,27 +1027,28 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { tileBorderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Tile border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.tileBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { tileBorderColour: val ?? '' } )
-						}
 						colourLinked={ true }
 						contrastAgainst={ formFieldTilesTileContrastAgainst }
-						radiusValues={ {
-							base: attributes.tileRadius?.desktop ?? {},
-							tablet: attributes.tileRadius?.tablet ?? {},
-							mobile: attributes.tileRadius?.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = tier === 'base' ? 'desktop' : tier;
-							setAttributes( {
-								tileRadius: {
-									...attributes.tileRadius,
-									[ key ]: next,
-								},
-							} );
-						} }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'tileBorderColour',
+								hover: 'tileBorderColourHover',
+								gradient: 'tileBorderColourGradient',
+								hoverGradient: 'tileBorderColourHoverGradient',
+							},
+						} ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.tileRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'tileRadius'
+						) }
 					/>
 					<ResponsiveOverride
 						label={ __( 'Tile padding', 'sgs-blocks' ) }

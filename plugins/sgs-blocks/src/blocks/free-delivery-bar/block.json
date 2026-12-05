@@ -68,6 +68,14 @@
 						"css:box-shadow": "boxShadow",
 						"css:border-color-gradient": "borderColourGradient",
 						"css:box-shadow-color": "boxShadowColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
+							}
+						}
 					}
 				},
 				"message": {
@@ -105,6 +113,13 @@
 						"css:border-width": "freeDeliveryTrackBorderWidth",
 						"css:border-style": "freeDeliveryTrackBorderStyle",
 						"css:border-color": "freeDeliveryTrackBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "freeDeliveryTrackBorderColourHover"
+							}
+						}
 					}
 				},
 				"fill": {
@@ -180,7 +195,10 @@
 			"description": "Margin around the free-delivery progress track: tier object of boxes."
 		},
 		"freeDeliveryTrackRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Free-delivery track corner radius (CSS length). Empty keeps fully rounded."
 		},
@@ -190,12 +208,24 @@
 			"description": "Free-delivery progress track border width per device: a box or a tier object of boxes. Empty prints no border."
 		},
 		"freeDeliveryTrackBorderStyle": {
-			"type": "string",
-			"enum": [ "none", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset" ],
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"freeDeliveryTrackBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"freeDeliveryTrackBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"freeDeliveryFillDuration": {
@@ -231,26 +261,38 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderRadius": {

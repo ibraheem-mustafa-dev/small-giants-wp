@@ -371,13 +371,26 @@ if ( ! function_exists( 'sgs_media_add' ) ) {
 
 if ( ! function_exists( 'sgs_media_decls_body' ) ) {
 	/**
-	 * A declaration map as rule text, properties sorted. A key starting with `@` is a nested at-rule: its value is printed as it is.
+	 * A declaration map as rule text, properties sorted, a side's border width, style or colour and a corner's radius right after the shorthand it
+	 * refines (`border-style`, then `border-top-style`), so the side wins. A key starting with `@` is a nested at-rule: its value is printed as it is.
 	 *
 	 * @param array $decls Property => value.
 	 * @return string
 	 */
 	function sgs_media_decls_body( array $decls ): string {
-		ksort( $decls, SORT_STRING );
+		$order = static function ( string $prop ): string {
+			return (string) preg_replace(
+				array( '/^border-(top|right|bottom|left)-(width|style|color)$/', '/^border-(top|bottom)-(left|right)-radius$/' ),
+				array( 'border-$2-$1', 'border-radius-$1-$2' ),
+				$prop
+			);
+		};
+		uksort(
+			$decls,
+			static function ( $a, $b ) use ( $order ): int {
+				return strcmp( $order( (string) $a ), $order( (string) $b ) );
+			}
+		);
 		$body = '';
 		foreach ( $decls as $prop => $value ) {
 			$body .= ( '@' === $prop[0] ) ? $value : $prop . ':' . $value . ';';

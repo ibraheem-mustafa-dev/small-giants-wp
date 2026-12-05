@@ -48,6 +48,7 @@ ROLES = [
     ('colour', r'(?:BorderColou?r|ColourBorder)'),
     ('width', r'Border' + EDGE + r'?Width'),
     ('style', r'Border' + EDGE + r'?Style'),
+    ('edgeColourHover', r'Border' + EDGE + r'Colou?rHover'),
     ('edgeColour', r'Border' + EDGE + r'Colou?r'),
     ('radiusHover', r'(?:BorderRadiusHover|RadiusHover)'),
     ('radius', r'(?:BorderRadius|Radius)'),
@@ -66,6 +67,9 @@ MENTIONS = re.compile(r'border|radius', re.I)
 EXCLUDED = {
     ('nav-bar-menu', 'triggerMagnetRadius'): 'the pointer pull distance in pixels of the burger magnet effect, not a corner radius',
     ('nav-bar-menu', 'triggerDetachRadius'): 'the detach distance of the burger magnet effect (9999px = never), not a corner radius',
+    ('nav-bar-menu', 'burgerBar1BorderRadius'): 'rounds bar 1 of the burger icon (a glyph part), not a box border',
+    ('nav-bar-menu', 'burgerBar2BorderRadius'): 'rounds bar 2 of the burger icon (a glyph part), not a box border',
+    ('nav-bar-menu', 'burgerBar3BorderRadius'): 'rounds bar 3 of the burger icon (a glyph part), not a box border',
 }
 
 TYPE_BOTH = frozenset(('string', 'object'))
@@ -94,7 +98,11 @@ def classify_name(name):
             continue
         prefix = m.group('prefix')
         prefix = prefix[0].lower() + prefix[1:] if prefix else ''
-        if role in ('width', 'style', 'edgeColour') and re.search(EDGE + r'(?:Width|Style|Colou?r)$', m.group('suffix')):
+        if role == 'edgeColourHover':
+            # actionsBorderTopColourHover: the hover colour of the edge group actionsTop.
+            prefix = prefix + re.search(EDGE, m.group('suffix')).group(0)
+            role = 'colourHover'
+        elif role in ('width', 'style', 'edgeColour') and re.search(EDGE + r'(?:Width|Style|Colou?r)$', m.group('suffix')):
             # actionsBorderTopWidth: the edge is part of the element, so it is its own group (actionsTop).
             edge = re.search(EDGE, m.group('suffix')).group(0)
             prefix = prefix + edge
@@ -207,8 +215,32 @@ def build_groups(block, attrs):
     return sorted(groups.values(), key=lambda g: g['prefix']), unrecognised
 
 
-def shape_misses(group):
-    """[{rule, attr, detail}] for one group against the target shape (block.json layer only)."""
+def composite_exceptions(exceptions):
+    """{(block, attr): reason} for the reasoned entries of exceptions['composite_border'] (an entry with no reason counts for nothing)."""
+    out = {}
+    for e in (exceptions or {}).get('composite_border', []):
+        if str(e.get('reason', '')).strip():
+            out[(e.get('block'), e.get('attr'))] = e['reason']
+    return out
+
+
+def exception_problems(exceptions, groups):
+    """[str] for composite_border entries that lack a reason or no longer name a composite attribute of their block."""
+    live = {(g['block'], name) for g in groups for name in g['composites']}
+    out = []
+    for e in (exceptions or {}).get('composite_border', []):
+        key = (e.get('block'), e.get('attr'))
+        if not str(e.get('reason', '')).strip():
+            out.append('composite_border exception %s.%s has no reason' % key)
+        if key not in live:
+            out.append('composite_border exception %s.%s names no composite border attribute (stale: remove it)' % key)
+    return out
+
+
+def shape_misses(group, exceptions=None):
+    """[{rule, attr, detail}] for one group against the target shape (block.json layer only).
+
+    A composite border attribute is cleared only by a reasoned entry in exceptions['composite_border'] ({block, attr, reason})."""
     out = []
     roles = group['roles']
     for role, d in roles.items():
@@ -222,7 +254,10 @@ def shape_misses(group):
         out.append({'rule': 'colour-hover-missing', 'attr': roles['colour']['name'], 'detail': 'no Hover colour sibling'})
     if 'gradient' in roles and 'hoverGradient' not in roles:
         out.append({'rule': 'hover-gradient-missing', 'attr': roles['gradient']['name'], 'detail': 'no hover gradient sibling'})
+    excused = composite_exceptions(exceptions)
     for name in group['composites']:
+        if (group['block'], name) in excused:
+            continue
         out.append({'rule': 'composite-border', 'attr': name, 'detail': 'a border object / edge, not the width, style, colour shape'})
     return out
 

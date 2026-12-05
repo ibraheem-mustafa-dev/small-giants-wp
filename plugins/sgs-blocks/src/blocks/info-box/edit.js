@@ -27,6 +27,7 @@ import {
 	TextAlignTierControl,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 import {
 	colourVar,
@@ -312,8 +313,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		textAlign,
 		width,
 		maxWidth,
-		borderColourHover,
-		borderColourHoverGradient,
 		borderColourGradient,
 		shadowHover,
 		scaleHover,
@@ -477,9 +476,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			   attrs so the client sees ONE colour control per property, not two
 			   competing ones. Background/text now render as full rows (both
 			   Normal + Hover states, via the shared fillRow/textRow helpers) —
-			   Border stays native for its RESTING solid colour (only the
-			   gradient sibling + the hover state are custom, unchanged by
-			   D744). Link colour has no shared row helper, so it is hand-built
+			   Border colour, hover and gradient live in the Border panel's
+			   SgsBorderControl. Link colour has no shared row helper, so it is hand-built
 			   below matching sgs/table-of-contents' linkColour/hover pairing.
 			   Every state links to the theme palette (D619). */ }
 			<SgsColourPanel
@@ -520,35 +518,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						attributes,
 						setAttributes,
 					} ),
-					{
-						key: 'border',
-						label: __( 'Border colour (hover)', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: borderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										borderColourHover: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: borderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										borderColourHoverGradient: val ?? '',
-									} ),
-							},
-						],
-					},
 				] }
 			/>
-			{ /* Resting border gradient — the missing base counterpart to the
-			   "Border colour (hover)" row above. Solid resting colour stays the
-			   native `__experimentalBorder.color` control (WP's own Border panel
-			   in the Styles tab, left untouched) — this control ONLY owns the
-			   gradient sibling attribute, so there is no second control that can
-			   disagree with the native one about what the solid colour is. */ }
 			<InspectorControls group="styles">
 				{ /* Typography — replaces the old WP-native supports.typography
 				   (fontSize/lineHeight only) with the shared TypographyControls
@@ -582,6 +553,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ attributes.borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
@@ -592,15 +564,24 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { borderStyle: val } )
 						}
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ attributes.borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
-						colourLinked={ true }
+						colourStates={ [
+							{
+								key: 'normal', label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.borderColour,
+								onChange: ( val ) => setAttributes( { borderColour: val ?? '' } ),
+								gradientValue: attributes.borderColourGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover', label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.borderColourHover,
+								onChange: ( val ) => setAttributes( { borderColourHover: val ?? '' } ),
+								gradientValue: attributes.borderColourHoverGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
 						contrastAgainst={ infoBoxContrastAgainst }
 						radiusValues={ {
 							base: attributes.borderRadius?.desktop ?? {},

@@ -17,6 +17,7 @@ import { RichText } from '@wordpress/block-editor';
 import { PanelBody } from '@wordpress/components';
 import TypographyControls from '../../components/TypographyControls';
 import { SgsBorderControl } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import textRow from '../../components/colour-variants/textRow';
 import {
 	typographyPreviewStyle,
@@ -184,14 +185,9 @@ export function cardColourRows( { attributes, setAttributes } ) {
 }
 
 /**
- * Inspector panel: card title/sub-line typography + the card's border pair
- * (Spec 35 §14 — width as a box object + colour + style, radius left to the
- * block's own existing borderRadius control, shared across every variant,
- * so this does not mount a second radius control).
+ * Inspector panel: card title/sub-line typography.
  */
 export function CardTypographyPanel( { attributes, setAttributes } ) {
-	const { cardBorderWidth, cardBorderColour, cardBorderStyle } = attributes;
-
 	return (
 		<PanelBody
 			title={ __( 'Card typography', 'sgs-blocks' ) }
@@ -209,29 +205,77 @@ export function CardTypographyPanel( { attributes, setAttributes } ) {
 				prefix="cardSubline"
 				fontSizePresets
 			/>
-			<SgsBorderControl
-				label={ __( 'Card border', 'sgs-blocks' ) }
-				widthValues={ cardBorderWidth }
-				onWidthChange={ ( next ) =>
-					setAttributes( { cardBorderWidth: next } )
-				}
-				styleValue={ cardBorderStyle }
-				onStyleChange={ ( next ) =>
-					setAttributes( { cardBorderStyle: next } )
-				}
-				colourValue={ cardBorderColour }
-				onColourChange={ ( next ) =>
-					setAttributes( { cardBorderColour: next } )
-				}
-				colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-				colourLinked
-				contrastAgainst={
-					attributes.backgroundColour &&
-					! attributes.backgroundColourGradient
-						? attributes.backgroundColour
-						: ''
-				}
-			/>
 		</PanelBody>
+	);
+}
+
+/**
+ * The block's one border control (Spec 35 §14): the card's width, style, colour and hover colour, and the radius every
+ * variant shares, on the same element. Only the card variant paints a width, style or colour, so the other variants
+ * show those rows greyed with the reason and keep the radius live.
+ */
+export function CardBorderControl( {
+	attributes,
+	setAttributes,
+	variant,
+	radiusValues,
+	onRadiusChange,
+} ) {
+	const {
+		cardBorderWidth,
+		cardBorderColour,
+		cardBorderColourHover,
+		cardBorderStyle,
+	} = attributes;
+	const cardOnly =
+		'card' === variant
+			? ''
+			: __( 'Only the card layout has an outline.', 'sgs-blocks' );
+
+	return (
+		<SgsBorderControl
+			label={ __( 'Card border', 'sgs-blocks' ) }
+			widthValues={ cardBorderWidth }
+			onWidthChange={ ( next ) =>
+				setAttributes( { cardBorderWidth: next } )
+			}
+			styleValue={ cardBorderStyle }
+			onStyleChange={ ( next ) =>
+				setAttributes( { cardBorderStyle: next } )
+			}
+			colourStates={ [
+				{
+					key: 'normal',
+					label: __( 'Normal', 'sgs-blocks' ),
+					value: cardBorderColour,
+					onChange: ( next ) =>
+						setAttributes( { cardBorderColour: next ?? '' } ),
+					linked: true,
+				},
+				{
+					key: 'hover',
+					label: __( 'Hover', 'sgs-blocks' ),
+					value: cardBorderColourHover,
+					onChange: ( next ) =>
+						setAttributes( { cardBorderColourHover: next ?? '' } ),
+					linked: true,
+				},
+			] }
+			styleOptions={ ALL_BORDER_STYLES }
+			colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
+			contrastAgainst={
+				attributes.backgroundColour &&
+				! attributes.backgroundColourGradient
+					? attributes.backgroundColour
+					: ''
+			}
+			radiusValues={ radiusValues }
+			onRadiusChange={ onRadiusChange }
+			disabledRows={ {
+				width: cardOnly,
+				style: cardOnly,
+				colour: cardOnly,
+			} }
+		/>
 	);
 }

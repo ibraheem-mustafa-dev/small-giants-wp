@@ -61,7 +61,7 @@ final class FormFieldTilesChosenLookTest extends TestCase {
 				)
 			)
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-form-tile--selected,[^{]*:has\(input:checked\)\{[^}]*border-width:2px;[^}]*transform:translate\(-2px,-2px\);/', $out['html'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-form-tile--selected,[^{]*:has\(input:checked\)\{[^}]*border-width:2px 2px 2px 2px;[^}]*transform:translate\(-2px,-2px\);/', $out['html'] );
 	}
 
 	public function test_unsafe_values_print_nothing(): void {

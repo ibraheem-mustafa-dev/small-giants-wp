@@ -14,10 +14,21 @@ import {
 	ResponsiveBoxControl,
 	ResponsiveLengthControl,
 	ShadowControl,
+	SgsBorderControl,
 	TierBorderControl,
 } from '../../../components';
+import {
+	borderRadiusTiers,
+	borderRadiusWriter,
+} from '../../../utils/border-control-props';
 import TABLE from '../../../../includes/woocommerce/commerce-look/selectors.json';
-import { boxTiers, ColourRow, TextControls, writeTier } from './controls';
+import {
+	boxTiers,
+	ColourRow,
+	radiusCorners,
+	TextControls,
+	writeTier,
+} from './controls';
 
 const LENGTH_UNITS = [
 	{ value: 'px', label: 'px' },
@@ -100,6 +111,23 @@ function ColumnControl( { column, prefix, attributes, setAttributes } ) {
 					value={ attributes[ name ] }
 					units={ LENGTH_UNITS }
 					onChange={ ( next ) => setAttributes( { [ name ]: next } ) }
+				/>
+			);
+		case 'radius':
+			// Corners only: the row's width and colour are other columns of the same part.
+			return (
+				<SgsBorderControl
+					showWidth={ false }
+					showColour={ false }
+					radiusLabel={ label }
+					radiusValues={ borderRadiusTiers(
+						radiusCorners( attributes[ name ] )
+					) }
+					onRadiusChange={ borderRadiusWriter(
+						{ [ name ]: radiusCorners( attributes[ name ] ) },
+						setAttributes,
+						name
+					) }
 				/>
 			);
 		case 'border':

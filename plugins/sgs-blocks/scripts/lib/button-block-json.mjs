@@ -27,6 +27,7 @@ import { checkShowWhen } from './kit-show-when.mjs';
 import {
 	GENERATORS,
 	findBlockJsons,
+	typeAccepts,
 	applyGeneratedAttributes as applyMarked,
 	applyOverrideEntries as applyMarkedOverrides,
 	handWrittenOverrideKeys as handWrittenFor,
@@ -40,6 +41,10 @@ export const OVERRIDE_REASON = GENERATORS.find( ( g ) => g.mark === GENERATED_MA
 
 /** What a box attribute stores: one box, or one box per device (sides for padding and widths, corners for a radius). */
 export const BOX_VALUE_SHAPES = [ 'sides', 'corners', 'device_sides', 'device_corners' ];
+
+/** A row's `type`: one of the two, or the union a border row takes so a value may be a string or a per-side / per-device object. */
+export const validRowType = ( type ) =>
+	'string' === type || 'object' === type || ( Array.isArray( type ) && 2 === type.length && type.includes( 'string' ) && type.includes( 'object' ) );
 
 const PREFIX_RE = /^[a-z][A-Za-z0-9]*$/;
 const PART_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
@@ -71,8 +76,8 @@ export function validateRegistry( registry ) {
 				problems.push( `base "${ row.base }" appears in two groups or twice` );
 			}
 			seen.add( row.base );
-			if ( ! [ 'string', 'object' ].includes( row.type ) ) {
-				problems.push( `base "${ row.base }": type must be string or object` );
+			if ( ! validRowType( row.type ) ) {
+				problems.push( `base "${ row.base }": type must be string, object or [ "string", "object" ]` );
 			}
 			if ( ! row.role ) {
 				problems.push( `base "${ row.base }": no role` );
@@ -245,9 +250,8 @@ export function generatedAttributes( block, registry, ownDefs, report ) {
 				let kept = false;
 				if ( Object.prototype.hasOwnProperty.call( own, name ) ) {
 					const declaredType = own[ name ]?.type;
-					const types = Array.isArray( declaredType ) ? declaredType : [ declaredType ];
-					if ( ! types.includes( row.type ) ) {
-						clashes.push( `${ block.name }: attribute "${ name }" is declared as ${ JSON.stringify( declaredType ) } but the button kit needs "${ row.type }"` );
+					if ( ! typeAccepts( declaredType, row.type ) ) {
+						clashes.push( `${ block.name }: attribute "${ name }" is declared as ${ JSON.stringify( declaredType ) } but the button kit needs ${ JSON.stringify( row.type ) }` );
 						continue;
 					}
 					if ( row.value_shape ) {

@@ -324,7 +324,10 @@ if ( ! function_exists( 'sgs_account_auth_card_css' ) ) {
 			'signedOutCard',
 			$sel,
 			array(
-				'colour' => array( 'base' => 'signedOutCardBorderColour' ),
+				'colour' => array(
+					'base'  => 'signedOutCardBorderColour',
+					'hover' => 'signedOutCardBorderColourHover',
+				),
 				'radius' => 'signedOutCardBorderRadius',
 			)
 		);
@@ -341,6 +344,7 @@ if ( ! function_exists( 'sgs_account_auth_card_css' ) ) {
 				'mobile' => $border['mobile'],
 			)
 		);
+		$css[] = $border['hover'] ? sgs_hover_state_rules( $sel, implode( ';', $border['hover'] ), ':focus-within' ) : '';
 		$css[] = sgs_emit_responsive_css(
 			$sel,
 			array(

@@ -1339,7 +1339,7 @@
 	padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
 	background: var(--sgs-buybox-bar-bg, var(--wp--preset--color--surface));
 	color: var(--sgs-buybox-bar-text, var(--wp--preset--color--text));
-	border-top: 2px solid var(--sgs-buybox-bar-border, var(--wp--preset--color--border));
+	border-top: 2px solid var(--wp--preset--color--border);
 	transform: translateY(110%);
 	visibility: hidden;
 	transition: transform var(--wp--custom--duration--medium, 0.3s) cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s var(--wp--custom--easing--linear, linear) 0.3s; /* sgs-motion: exact */

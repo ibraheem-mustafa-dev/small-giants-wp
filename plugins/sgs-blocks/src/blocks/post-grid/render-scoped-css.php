@@ -14,6 +14,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/filter-border-attrs.php';
+require_once __DIR__ . '/card-radius-vars.php';
+
 // -------------------------------------------------------------------------
 // NO-INLINE: this block emits zero inline style property declarations. Contract + mechanism: Spec 32. Enforced by scripts/audit-inline-styling.js --check.
 // Read the resolved values from
@@ -115,22 +118,15 @@ if ( 'carousel' === $layout ) {
 	$responsive_css .= sgs_scrollbar_css( $root_sel . ' .sgs-post-grid__inner', sgs_scrollbar_style( $attributes['scrollbarStyle'] ?? null, 'hidden' ) );
 }
 
-// cardRadius: the one custom property every card, card image and list-card corner reads (style.css
-// declares the 8px default on the block root). A descendant-free rule on the root, so the later
-// AJAX-injected cards pick it up too. Unset prints nothing.
-$post_grid_card_radius = sgs_css_length_value( $attributes['cardRadius'] ?? '' );
-if ( '' !== $post_grid_card_radius ) {
-	$responsive_css .= $root_sel . '{--sgs-card-radius:' . $post_grid_card_radius . ';}';
-}
+// cardRadius: the custom properties every card, card image and list-card corner read (style.css declares the 8px default
+// on the block root), per device and per corner (card-radius-vars.php). Rules on the root, so the later AJAX-injected cards
+// pick them up too. Unset prints nothing.
+$responsive_css .= sgs_emit_tier_decls( $root_sel, sgs_post_grid_card_radius_vars( $attributes['cardRadius'] ?? '' ) );
 
-// Filter chips: resting and active looks ride custom properties on the block root so
-// style.css keeps owning hover/focus (an unset property prints nothing, so the stylesheet
-// default stays today's look).
+// Filter chips: the resting and active background, text colour, minimum height and weight ride custom properties on the
+// block root so style.css keeps owning hover/focus (an unset property prints nothing, so the stylesheet default stays
+// today's look). The chips' border is the assembler's, below.
 $post_grid_filter_vars = '';
-$post_grid_filter_val = sgs_colour_value( (string) ( $attributes['filterBorderColour'] ?? '' ) );
-if ( '' !== $post_grid_filter_val ) {
-	$post_grid_filter_vars .= '--sgs-pg-filter-border:' . $post_grid_filter_val . ';';
-}
 $post_grid_filter_val = sgs_colour_value( (string) ( $attributes['filterBackground'] ?? '' ) );
 if ( '' !== $post_grid_filter_val ) {
 	$post_grid_filter_vars .= '--sgs-pg-filter-bg:' . $post_grid_filter_val . ';';
@@ -147,18 +143,6 @@ $post_grid_filter_val = sgs_colour_value( (string) ( $attributes['filterActiveTe
 if ( '' !== $post_grid_filter_val ) {
 	$post_grid_filter_vars .= '--sgs-pg-filter-active-text:' . $post_grid_filter_val . ';';
 }
-$post_grid_filter_val = sgs_colour_value( (string) ( $attributes['filterActiveBorderColour'] ?? '' ) );
-if ( '' !== $post_grid_filter_val ) {
-	$post_grid_filter_vars .= '--sgs-pg-filter-active-border:' . $post_grid_filter_val . ';';
-}
-$post_grid_filter_val = sgs_css_length_value( $attributes['filterBorderWidth'] ?? '' );
-if ( '' !== $post_grid_filter_val ) {
-	$post_grid_filter_vars .= '--sgs-pg-filter-bw:' . $post_grid_filter_val . ';';
-}
-$post_grid_filter_val = sgs_css_length_value( $attributes['filterActiveBorderWidth'] ?? '' );
-if ( '' !== $post_grid_filter_val ) {
-	$post_grid_filter_vars .= '--sgs-pg-filter-active-bw:' . $post_grid_filter_val . ';';
-}
 $post_grid_filter_val = sgs_css_length_value( $attributes['filterMinHeight'] ?? '' );
 if ( '' !== $post_grid_filter_val ) {
 	$post_grid_filter_vars .= '--sgs-pg-filter-min-h:' . $post_grid_filter_val . ';';
@@ -169,6 +153,57 @@ if ( $post_grid_filter_weight >= 100 && $post_grid_filter_weight <= 900 ) {
 }
 if ( '' !== $post_grid_filter_vars ) {
 	$responsive_css .= $root_sel . '{' . $post_grid_filter_vars . '}';
+}
+
+// The chips' border, resting and active, through the shared border assembler (a width saved as one length is read as a box
+// in filter-border-attrs.php). The active rule names the active selector so it keeps beating the resting one, as the
+// stylesheet's own active rule did.
+$post_grid_filter_attrs = sgs_post_grid_filter_border_attrs( $attributes );
+$post_grid_filter_sel        = $root_sel . ' .sgs-post-grid__filter';
+$post_grid_filter_active_sel = $post_grid_filter_sel . '--active,' . $post_grid_filter_sel . '[aria-pressed="true"]';
+$post_grid_filter_borders    = array(
+	array(
+		sgs_border_element_decls(
+			$post_grid_filter_attrs,
+			'filter',
+			$post_grid_filter_sel,
+			array(
+				'colour' => array(
+					'base'  => 'filterBorderColour',
+					'hover' => 'filterBorderColourHover',
+				),
+				'radius' => false,
+			)
+		),
+		$post_grid_filter_sel,
+	),
+	array(
+		sgs_border_element_decls(
+			$post_grid_filter_attrs,
+			'filterActive',
+			$post_grid_filter_active_sel,
+			array(
+				'colour' => array( 'base' => 'filterActiveBorderColour' ),
+				'radius' => false,
+			)
+		),
+		$post_grid_filter_active_sel,
+	),
+);
+foreach ( $post_grid_filter_borders as list( $post_grid_filter_border, $post_grid_filter_border_sel ) ) {
+	if ( $post_grid_filter_border['base'] ) {
+		$responsive_css .= $post_grid_filter_border_sel . '{' . implode( ';', $post_grid_filter_border['base'] ) . ';}';
+	}
+	$responsive_css .= implode( '', $post_grid_filter_border['rules'] );
+	if ( $post_grid_filter_border['tablet'] ) {
+		$responsive_css .= sgs_emit_tier_decls( $post_grid_filter_border_sel, array( 'tablet' => $post_grid_filter_border['tablet'] ) );
+	}
+	if ( $post_grid_filter_border['mobile'] ) {
+		$responsive_css .= sgs_emit_tier_decls( $post_grid_filter_border_sel, array( 'mobile' => $post_grid_filter_border['mobile'] ) );
+	}
+	if ( $post_grid_filter_border['hover'] ) {
+		$responsive_css .= sgs_hover_state_rules( $post_grid_filter_border_sel, implode( ';', $post_grid_filter_border['hover'] ), ':focus-visible' );
+	}
 }
 
 // The image frame's ratio per device (imageRatio) and a fixed frame height per device (imageHeight), which wins over
@@ -195,9 +230,21 @@ foreach ( $post_grid_category_pad as $post_grid_category_media => $post_grid_cat
 	$post_grid_category_rule = $post_grid_category_sel . '{' . $post_grid_category_decls . ';}';
 	$responsive_css         .= '' === $post_grid_category_media ? $post_grid_category_rule : $post_grid_category_media . '{' . $post_grid_category_rule . '}';
 }
-$post_grid_category_radius = sgs_css_length_value( $attributes['categoryRadius'] ?? '' );
-if ( '' !== $post_grid_category_radius ) {
-	$responsive_css .= $post_grid_category_sel . '{border-radius:' . $post_grid_category_radius . ';}';
+// The corner radius (one length, or per corner and per device) comes out of the shared border assembler.
+$post_grid_category_border = sgs_border_element_decls(
+	$attributes,
+	'category',
+	$post_grid_category_sel,
+	array( 'radius' => 'categoryRadius' )
+);
+if ( $post_grid_category_border['base'] ) {
+	$responsive_css .= $post_grid_category_sel . '{' . implode( ';', $post_grid_category_border['base'] ) . ';}';
+}
+if ( $post_grid_category_border['tablet'] ) {
+	$responsive_css .= sgs_emit_tier_decls( $post_grid_category_sel, array( 'tablet' => $post_grid_category_border['tablet'] ) );
+}
+if ( $post_grid_category_border['mobile'] ) {
+	$responsive_css .= sgs_emit_tier_decls( $post_grid_category_sel, array( 'mobile' => $post_grid_category_border['mobile'] ) );
 }
 
 // contentPadding / metaMargin / titleMargin / excerptMargin / readMoreMargin / filterPadding: per-device

@@ -139,7 +139,7 @@
         " || .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item:hover": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
         ],
-        " || .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item:focus-visible": [
+        " || .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item:focus-visible,.sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item:has(:focus-visible)": [
             "border-color:var(--wp--preset--color--secondary,currentColor)"
         ],
         " || .sgs-container-UID": [
@@ -160,6 +160,42 @@
             "border-style:solid",
             "border-width:2px 2px 2px 2px",
             "position:relative"
+        ],
+        " || .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item:hover": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "position:relative"
+        ],
+        " || .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item:hover::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(45deg,#0f0,#ff0)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-1px",
+            "mask-composite:exclude",
+            "padding:1px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item:has(:focus-visible)": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "position:relative"
+        ],
+        " || .sgs-cg-UID.wp-block-sgs-card-grid .sgs-card-grid__item:has(:focus-visible)::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(45deg,#0f0,#ff0)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-1px",
+            "mask-composite:exclude",
+            "padding:1px",
+            "pointer-events:none",
+            "position:absolute"
         ],
         " || .sgs-cg-UID.wp-block-sgs-card-grid::before": [
             "-webkit-mask-composite:xor",

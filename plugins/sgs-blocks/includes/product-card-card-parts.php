@@ -2,9 +2,12 @@
 /**
  * Product card (sgs/product-card): scoped CSS for the card parts that have their own
  * inspector controls outside the shared typography and colour emitters —
- * the hover border colour, the RRP colour, the colour dots' size, ring and
+ * the RRP colour, the colour dots' size, ring (border colour and its hover) and
  * hover growth, the photo's fill, the brand overlay's padding and the
- * wishlist heart's ring.
+ * wishlist heart's ring; plus the helpers the render uses to place each part's
+ * border from the shared assembler (sgs_product_card_border_css()), to read a
+ * corner radius saved as one length (sgs_product_card_radius_attr()) and to
+ * forward a border value to the in-card option pickers.
  *
  * Kept out of the block's render.php (over the PHP file-length limit); the
  * render appends this function's result to its one scoped <style> rule.
@@ -16,6 +19,76 @@
 
 defined( 'ABSPATH' ) || exit;
 
+if ( ! function_exists( 'sgs_product_card_radius_attr' ) ) {
+	/**
+	 * A corner radius saved as one length, as the shared assembler reads it.
+	 *
+	 * The card's trial tag and saving badge read a radius saved before the tier shape as a CSS length where a bare number
+	 * is px and a zero (or a value that is not a length) is no radius at all. An object (the per-corner or per-device shape)
+	 * passes through for the assembler to read.
+	 *
+	 * @param mixed $value The radius attribute as saved.
+	 * @return string|array<mixed> A CSS length, '' for none, or the object as saved.
+	 */
+	function sgs_product_card_radius_attr( $value ) {
+		if ( is_array( $value ) ) {
+			return $value;
+		}
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+		$length = trim( (string) $value );
+		if ( '' === $length || 0.0 === floatval( $length ) ) {
+			return '';
+		}
+		return preg_match( '/^\d+(\.\d+)?$/', $length ) ? $length . 'px' : $length;
+	}
+}
+
+if ( ! function_exists( 'sgs_product_card_border_css' ) ) {
+	/**
+	 * One part's border rules from the shared assembler's result: the resting rule, its hover rule, the tablet and mobile
+	 * lists and the assembler's own whole rules (gradient ring, per-device hover).
+	 *
+	 * @param string               $selector The part's scoped selector.
+	 * @param array<string, mixed> $border   Result of sgs_border_element_decls().
+	 * @param string               $focus    Focus state the hover rule pairs with (see sgs_hover_state_rules()).
+	 * @return string CSS, or '' when the part sets no border.
+	 */
+	function sgs_product_card_border_css( string $selector, array $border, string $focus = ':focus-within' ): string {
+		$css = '';
+		if ( $border['base'] ) {
+			$css .= $selector . '{' . implode( ';', $border['base'] ) . ';}';
+		}
+		if ( $border['hover'] ) {
+			$css .= sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ) . ';', $focus );
+		}
+		if ( $border['tablet'] ) {
+			$css .= sgs_emit_tier_decls( $selector, array( 'tablet' => $border['tablet'] ) );
+		}
+		if ( $border['mobile'] ) {
+			$css .= sgs_emit_tier_decls( $selector, array( 'mobile' => $border['mobile'] ) );
+		}
+		return $css . implode( '', $border['rules'] );
+	}
+}
+
+if ( ! function_exists( 'sgs_product_card_forward_border_value' ) ) {
+	/**
+	 * A border setting the card forwards to its option pickers: a colour or corner object passes whole (the picker's own
+	 * border assembler reads and sanitises it), anything else is the sanitised string it always was.
+	 *
+	 * @param mixed $value The card's attribute as saved, or null when unset.
+	 * @return string|array<mixed>
+	 */
+	function sgs_product_card_forward_border_value( $value ) {
+		if ( is_array( $value ) ) {
+			return $value;
+		}
+		return null === $value ? '' : sanitize_text_field( (string) $value );
+	}
+}
+
 if ( ! function_exists( 'sgs_product_card_parts_css' ) ) {
 	/**
 	 * Build the card-part rules for one card instance.
@@ -26,17 +99,6 @@ if ( ! function_exists( 'sgs_product_card_parts_css' ) ) {
 	 */
 	function sgs_product_card_parts_css( string $root_sel, array $attributes ): string {
 		$css = '';
-
-		// Hover border colour: a touch-guarded rule on the card root, one
-		// specificity step above the resting border-color rule.
-		$border_hover = (string) ( $attributes['borderColourHover'] ?? '' );
-		if ( '' !== $border_hover ) {
-			$css .= sgs_hover_state_rules(
-				$root_sel,
-				'border-color:' . sgs_colour_value( $border_hover ) . ';',
-				':focus-within'
-			);
-		}
 
 		$rrp_colour = (string) ( $attributes['rrpColour'] ?? '' );
 		if ( '' !== $rrp_colour ) {
@@ -55,15 +117,40 @@ if ( ! function_exists( 'sgs_product_card_parts_css' ) ) {
 			$css .= $root_sel . '{--sgs-pc-swatch-hover-scale:' . number_format( $swatch_hover / 100, 2 ) . ';}';
 		}
 
-		$swatch_border = (string) ( $attributes['swatchBorderColour'] ?? '' );
-		if ( '' !== $swatch_border ) {
-			$css .= $root_sel . ' .sgs-product-card__swatch{border-color:' . sgs_colour_value( $swatch_border ) . ';}';
-		}
+		// The colour dots, their count chip and the wishlist heart: a border colour (and its hover) each, through the assembler.
+		$swatch_sel = $root_sel . ' .sgs-product-card__swatch';
+		$css       .= sgs_product_card_border_css(
+			$swatch_sel,
+			sgs_border_element_decls(
+				$attributes,
+				'swatch',
+				$swatch_sel,
+				array(
+					'colour' => array(
+						'base'  => 'swatchBorderColour',
+						'hover' => 'swatchBorderColourHover',
+					),
+					'radius' => false,
+				)
+			)
+		);
 
-		$swatch_more_border = (string) ( $attributes['swatchMoreBorderColour'] ?? '' );
-		if ( '' !== $swatch_more_border ) {
-			$css .= $root_sel . ' .sgs-product-card__swatch-more{border-color:' . sgs_colour_value( $swatch_more_border ) . ';}';
-		}
+		$swatch_more_sel = $root_sel . ' .sgs-product-card__swatch-more';
+		$css            .= sgs_product_card_border_css(
+			$swatch_more_sel,
+			sgs_border_element_decls(
+				$attributes,
+				'swatchMore',
+				$swatch_more_sel,
+				array(
+					'colour' => array(
+						'base'  => 'swatchMoreBorderColour',
+						'hover' => 'swatchMoreBorderColourHover',
+					),
+					'radius' => false,
+				)
+			)
+		);
 
 		// Hover shadow: the shared composer, with the stylesheet's own resting shadow left as it is (the card has no
 		// resting-shadow attribute, so only the hover pair is mapped). A touch-guarded hover rule plus its focus-within twin.
@@ -89,10 +176,24 @@ if ( ! function_exists( 'sgs_product_card_parts_css' ) ) {
 			$css .= $root_sel . ' .product-card__no-image{background:' . sgs_colour_value( $media_bg ) . ';border-bottom:0;}';
 		}
 
-		$wishlist_border = (string) ( $attributes['wishlistBorderColour'] ?? '' );
-		if ( '' !== $wishlist_border ) {
-			$css .= $root_sel . ' .sgs-product-card__wishlist{border-color:' . sgs_colour_value( $wishlist_border ) . ';}';
-		}
+		// The wishlist heart is a button, so its hover rule pairs with its own keyboard focus.
+		$wishlist_sel = $root_sel . ' .sgs-product-card__wishlist';
+		$css         .= sgs_product_card_border_css(
+			$wishlist_sel,
+			sgs_border_element_decls(
+				$attributes,
+				'wishlist',
+				$wishlist_sel,
+				array(
+					'colour' => array(
+						'base'  => 'wishlistBorderColour',
+						'hover' => 'wishlistBorderColourHover',
+					),
+					'radius' => false,
+				)
+			),
+			':focus-visible'
+		);
 
 		// Brand overlay padding: the same box helper as the saving badge.
 		if ( is_array( $attributes['brandPadding'] ?? null ) && array() !== $attributes['brandPadding'] && function_exists( 'sgs_label_box_css_rule' ) ) {

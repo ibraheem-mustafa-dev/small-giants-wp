@@ -12,5 +12,14 @@
     "Add an entry ONLY when gating the emission would make the render WORSE.",
     "Everywhere else, gate it."
   ],
-  "entries": []
+  "entries": [
+    {
+      "key": "plugins/sgs-blocks/includes/helpers-border-style.php:240",
+      "reason": "sgs_border_style_decls() is called only from sgs_border_element_decls() for a tier that has a width (the `'' !== $width_decl[ $tier ] || $reprint` branch, or an inherited width for a later tier), so the style never prints without a width; gating inside the helper would repeat that test."
+    },
+    {
+      "key": "plugins/sgs-blocks/includes/helpers-border-style.php:244",
+      "reason": "sgs_border_style_decls() is called only from sgs_border_element_decls() for a tier that has a width (the `'' !== $width_decl[ $tier ] || $reprint` branch, or an inherited width for a later tier), so the style never prints without a width; gating inside the helper would repeat that test."
+    }
+  ]
 }

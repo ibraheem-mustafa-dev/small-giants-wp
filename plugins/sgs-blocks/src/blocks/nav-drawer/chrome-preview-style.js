@@ -185,9 +185,7 @@ export function chromeLogoBoxStyle( attributes, palette ) {
 		attributes.chromeLogoBoxBgGradient,
 		palette
 	);
-	if ( attributes.chromeLogoBoxRadius ) {
-		style.borderRadius = attributes.chromeLogoBoxRadius;
-	}
+	Object.assign( style, borderRadiusLonghands( attributes.chromeLogoBoxRadius ) );
 	Object.assign(
 		style,
 		boxLonghands( attributes.chromeLogoBoxPadding, 'padding' )

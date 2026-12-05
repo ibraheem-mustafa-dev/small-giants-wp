@@ -377,6 +377,9 @@ export default function GradientCapableColourControl( {
 	// plain reason it is greyed out. Both default to the control's earlier behaviour.
 	borderStyles,
 	borderStyleReason = '',
+	// A node drawn above the state tabs inside the popover: `SgsBorderControl` puts the sides toggle (linked or one
+	// side) there, because it applies to the colour of every state and to the style below.
+	sidesControl,
 	clearable = true,
 	enableAlpha = true,
 	contrastAgainst,
@@ -475,6 +478,11 @@ export default function GradientCapableColourControl( {
 					) }
 					renderContent={ () => (
 						<>
+							{ sidesControl && (
+								<div className="sgs-colour-control__sides">
+									{ sidesControl }
+								</div>
+							) }
 							{ hasStates ? (
 								<TabPanel
 									className="sgs-colour-control__tabs"
