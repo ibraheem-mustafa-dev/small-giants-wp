@@ -1,12 +1,12 @@
 {
-	"generatedAt": "2026-12-04T22:35:23.055Z",
+	"generatedAt": "2026-12-05T23:00:02.919Z",
 	"total": 16,
 	"violations": 0,
 	"findings": [
 		{
 			"file": "src/blocks/account/edit.js",
 			"block": "sgs/account",
-			"line": 468,
+			"line": 478,
 			"wrapped": true,
 			"ancestors": [
 				"",
@@ -30,7 +30,7 @@
 		{
 			"file": "src/blocks/brand-strip/edit.js",
 			"block": "sgs/brand-strip",
-			"line": 1052,
+			"line": 1054,
 			"wrapped": true,
 			"ancestors": [
 				"",
@@ -65,7 +65,7 @@
 		{
 			"file": "src/blocks/free-delivery-bar/edit.js",
 			"block": "sgs/free-delivery-bar",
-			"line": 413,
+			"line": 408,
 			"wrapped": true,
 			"ancestors": [
 				"",
@@ -108,7 +108,7 @@
 		{
 			"file": "src/blocks/nav-bar-menu/edit.js",
 			"block": "sgs/nav-bar-menu",
-			"line": 1043,
+			"line": 1058,
 			"wrapped": true,
 			"ancestors": [
 				"",
@@ -130,7 +130,7 @@
 		{
 			"file": "src/blocks/nav-drawer-menu/edit.js",
 			"block": "sgs/nav-drawer-menu",
-			"line": 865,
+			"line": 880,
 			"wrapped": true,
 			"ancestors": [
 				"",
@@ -152,7 +152,7 @@
 		{
 			"file": "src/blocks/product-card/edit.js",
 			"block": "sgs/product-card",
-			"line": 3791,
+			"line": 3792,
 			"wrapped": true,
 			"ancestors": [
 				"",
