@@ -16,6 +16,8 @@ import diff as D  # noqa: E402
 import proof as PR  # noqa: E402
 import render as RN  # noqa: E402
 import selftest as ST  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from php_fake import php_result  # noqa: E402
 
 
 # ---------------------------------------------------------------- cascade.PSEUDO_EL
@@ -128,12 +130,11 @@ def _renderer(tmp_path, monkeypatch):
 def test_must_fail_failed_render_is_not_cached(tmp_path, monkeypatch):
     # Breaks on the old code: a failed render was written to the cache and returned as failed on every later run.
     r = _renderer(tmp_path, monkeypatch)
-    outs = iter([types.SimpleNamespace(stdout='PHP Fatal error: x', stderr='Fatal', returncode=255),
-                 types.SimpleNamespace(stdout='{"ok": true, "html": "<p></p>", "css": ""}', stderr='', returncode=0)])
+    outs = iter([('PHP Fatal error: x', 'Fatal'), ('{"ok": true, "html": "<p></p>", "css": ""}', '')])
 
     def run(*a, **k):  # the runner's hook reports the render.php the render loaded (a render naming none is never cached)
         Path(k['env']['SGS_SETTING_RECORD_INCLUDED']).write_text(json.dumps([str(r.plugin / 'src/blocks/demo/render.php')]), encoding='utf-8')
-        return next(outs)
+        return php_result(k, *next(outs))
     monkeypatch.setattr(RN.subprocess, 'run', run)
     assert r.render('sgs/demo', {})['ok'] is False
     assert r.render('sgs/demo', {})['ok'] is True
@@ -145,7 +146,7 @@ def test_must_fail_last_json_object_wins(tmp_path, monkeypatch):
     # Breaks on the old parse (from the first `{`): a notice holding a brace ahead of the result spoiled it.
     r = _renderer(tmp_path, monkeypatch)
     out = 'Warning: array {oops} in x.php\n{"ok": true, "html": "<style>.a{color:red}</style>", "css": ".a{color:red}"}\n'
-    monkeypatch.setattr(RN.subprocess, 'run', lambda *a, **k: types.SimpleNamespace(stdout=out, stderr='', returncode=0))
+    monkeypatch.setattr(RN.subprocess, 'run', lambda *a, **k: php_result(k, out))
     assert r.render('sgs/demo', {})['css'] == '.a{color:red}'
 
 

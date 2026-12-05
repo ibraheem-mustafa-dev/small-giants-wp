@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import render as RN  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from php_fake import php_result  # noqa: E402
 
 
 def make_plugin(root: Path) -> Path:
@@ -71,7 +73,7 @@ def fake_runner(monkeypatch, reads, calls, seen=None, loads=True, html=None):
         Path(k['env']['SGS_SETTING_RECORD_INCLUDED']).write_text(json.dumps([str(Path(k['cwd']) / 'src/blocks/button/render.php')] if loads else []), encoding='utf-8')
         taken = {str(r): (seen or {}).get(r) or hashlib.md5(Path(r).read_bytes()).hexdigest() for r in reads}
         Path(k['env']['SGS_SETTING_RECORD_READS']).write_text(json.dumps(taken), encoding='utf-8')
-        return SimpleNamespace(stdout=json.dumps({'ok': True, 'html': html or f'<p>{len(calls)}</p>'}), stderr='')
+        return php_result(k, json.dumps({'ok': True, 'html': html or f'<p>{len(calls)}</p>'}))
     monkeypatch.setattr(subprocess, 'run', run)
 
 

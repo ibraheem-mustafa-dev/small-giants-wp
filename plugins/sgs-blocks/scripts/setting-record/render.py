@@ -394,7 +394,7 @@ class Renderer:
         try:
             return self._render_side(key, slug, attrs, content, inner, extra, cf, side, af, inc, reads)
         finally:
-            for f in (af, inc, reads, Path(f'{side}content.html'), Path(f'{side}inner.json')):
+            for f in (af, inc, reads, Path(f'{side}content.html'), Path(f'{side}inner.json'), Path(f'{side}stdout.txt'), Path(f'{side}stderr.txt')):
                 f.unlink(missing_ok=True)
 
     def _render_side(self, key, slug, attrs, content, inner, extra, cf, side, af, inc, reads) -> dict:
@@ -411,18 +411,25 @@ class Renderer:
             cmd += ['--inner-blocks-file', str(ifile)]
         t0 = time.time()
         env = {**(self.env or os.environ), 'SGS_SETTING_RECORD_INCLUDED': str(inc), 'SGS_SETTING_RECORD_READS': str(reads)}
+        # PHP writes its output to this writer's own files, not pipes: capturing two pipes makes subprocess start a reader
+        # thread for each, and on Windows a Thread.start that never returned froze a whole worker pool (twice on
+        # 5 December, every worker idle); with files there is no thread to start and the timeout still stops PHP.
+        out_f, err_f = Path(f'{side}stdout.txt'), Path(f'{side}stderr.txt')
         for attempt in (1, 2):  # a render the busy machine starved is tried once more before it counts as failed
             try:
-                p = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(self.plugin), timeout=TIMEOUT, env=env)
+                with open(out_f, 'wb') as out_h, open(err_f, 'wb') as err_h:
+                    subprocess.run(cmd, stdout=out_h, stderr=err_h, cwd=str(self.plugin), timeout=TIMEOUT, env=env)
                 break
             except subprocess.TimeoutExpired:
                 if attempt == 2:
                     return {'ok': False, 'error': f'the render did not finish in {TIMEOUT} s (tried twice)', 'secs': round(time.time() - t0, 3), 'notices': []}
-        res = last_json(p.stdout)
+        stdout = out_f.read_bytes().decode('utf-8', errors='replace').replace('\r\n', '\n')
+        stderr = err_f.read_bytes().decode('utf-8', errors='replace').replace('\r\n', '\n')
+        res = last_json(stdout)
         if res is None:
-            res = {'ok': False, 'error': 'no JSON result: ' + (p.stderr[-500:] or p.stdout[-500:])}
+            res = {'ok': False, 'error': 'no JSON result: ' + (stderr[-500:] or stdout[-500:])}
         res['secs'] = round(time.time() - t0, 3)
-        res['notices'] = [ln for ln in (p.stderr or '').splitlines() if 'Warning' in ln or 'Fatal' in ln or 'Deprecated' in ln][:8]
+        res['notices'] = [ln for ln in stderr.splitlines() if 'Warning' in ln or 'Fatal' in ln or 'Deprecated' in ln][:8]
         if res.get('ok'):
             # included-files.php writes the list at every render's end (an empty list only if PHP never reached it)
             res['included'] = included_paths(json.loads(inc.read_text(encoding='utf-8')), self.plugin) if inc.is_file() else []

@@ -13,6 +13,8 @@ import check as CK  # noqa: E402
 import diff as D  # noqa: E402
 import render as RN  # noqa: E402
 import seed_fixtures as SF  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from php_fake import php_result  # noqa: E402
 
 PLUGIN = RN.DEFAULT_PLUGIN
 
@@ -382,7 +384,7 @@ def test_a_cached_render_without_its_files_is_rendered_again(tmp_path, monkeypat
         calls.append(cmd)
         inc = Path(k['env']['SGS_SETTING_RECORD_INCLUDED'])
         inc.write_text(json.dumps([str(PLUGIN / 'includes' / 'helper.php')]), encoding='utf-8')
-        return SimpleNamespace(stdout=json.dumps({'ok': True, 'html': '<p></p>'}), stderr='')
+        return php_result(k, json.dumps({'ok': True, 'html': '<p></p>'}))
     monkeypatch.setattr(subprocess, 'run', fake_run)
     import hashlib
     key = hashlib.md5(json.dumps(['sgs/text', {}, '', None, list(rn.extra), rn.post], sort_keys=True).encode()).hexdigest()
@@ -495,7 +497,7 @@ def test_a_timed_out_render_is_tried_once_more(tmp_path, monkeypatch):
         if len(calls) == 1:
             raise subprocess.TimeoutExpired(cmd, 1)
         Path(k['env']['SGS_SETTING_RECORD_INCLUDED']).write_text('[]', encoding='utf-8')
-        return SimpleNamespace(stdout=json.dumps({'ok': True, 'html': '<p></p>'}), stderr='')
+        return php_result(k, json.dumps({'ok': True, 'html': '<p></p>'}))
     monkeypatch.setattr(subprocess, 'run', flaky)
     assert rn.render('sgs/text', {'x': 1})['ok'] is True and len(calls) == 2
 
@@ -644,7 +646,7 @@ def test_a_render_that_loads_a_stylesheet_reader_is_refused(tmp_path, monkeypatc
 
     def fake(cmd, **k):
         Path(k['env']['SGS_SETTING_RECORD_INCLUDED']).write_text(json.dumps([str(PLUGIN / RN.STYLESHEET_READERS[0])]), encoding='utf-8')
-        return SimpleNamespace(stdout=json.dumps({'ok': True, 'html': '<p></p>'}), stderr='')
+        return php_result(k, json.dumps({'ok': True, 'html': '<p></p>'}))
     monkeypatch.setattr(subprocess, 'run', fake)
     with pytest.raises(RuntimeError, match='reads stylesheet files'):
         rn.render('sgs/text', {'y': 1})
