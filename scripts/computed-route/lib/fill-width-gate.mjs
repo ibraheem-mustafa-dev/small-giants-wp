@@ -8,9 +8,9 @@
 //      collapsePoint draws its burger under it); when the hidden range is [0, threshold) that setting is written with the
 //      threshold (or left when the node holds it already) and no hiding flag, which would hide the alternative too. A node
 //      the skeleton marks `ownAlternativeBelow` ({ setting, scope: 'theme-mod' }: the filter rail, whose alternative is the
-//      theme's own drawer, opened from the rail's element itself, with its threshold in a theme option) is step 3 as well: no
+//      theme's own drawer, opened from the rail's element itself, with its threshold in the filter panel block's setting) is step 3 as well: no
 //      hiding flag, the draft's own threshold (px, snapped to a tier within 5% as in step 2, with its ledger entry) written
-//      as `ownAlternativeBelow.value` on the node for the site build to write to the named theme option, and the node pinned
+//      as `ownAlternativeBelow.value` on the node for the site build to write to the named shop setting, and the node pinned
 //      at the desktop tier only;
 //   4. otherwise a hidden range whose boundaries are all tiers writes the conditional-visibility flags (sgsHideOnMobile,
 //      sgsHideOnTablet, sgsHideOnDesktop; the block must hold them, by the framework DB);

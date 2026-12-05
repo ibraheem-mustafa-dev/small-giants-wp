@@ -153,7 +153,7 @@ test( 'negative controls: a draft that draws otherwise decides otherwise, and on
 	assert.deepEqual( Object.keys( bare.set ), [ 'sgs_shop_hide_zero_decimals', 'sgs_shop_sort_size' ] );
 } );
 
-test( 'MUST FAIL: a node marked ownAlternativeBelow gives its value to the theme mod it names; with no value it is reported, never guessed', () => {
+test( 'MUST FAIL: a node marked ownAlternativeBelow gives its value to the shop setting id it names; with no value it is reported, never guessed', () => {
 	assert.deepEqual( ownAlternatives( [ RAIL_NODE( 1059.6 ) ] ).set, { sgs_shop_filter_drawer_breakpoint: { value: 1060, evidence: 'sgs/container swaps for its own alternative below 1059.6px (ownAlternativeBelow.value, the draft\'s threshold read by Fill)' } } );
 	const none = ownAlternatives( [ RAIL_NODE( null ) ] );
 	assert.deepEqual( none.set, {} );

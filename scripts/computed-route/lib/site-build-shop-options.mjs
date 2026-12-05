@@ -18,8 +18,8 @@
 //     the template pieces), its filled tree (trees/template/archive-product.json, else the entry's tree), and the draft's
 //     template and logic.
 //   - Every node of the filled tree carrying `ownAlternativeBelow` with scope `theme-mod` and a numeric `value` (the rail's
-//     drawer threshold, written by Fill's width gate) gives that value to the theme mod it names; a node with no value is
-//     reported, never guessed.
+//     drawer threshold, written by Fill's width gate) gives that value to the shop setting id it names, which placeShopSettings
+//     puts on its block like every other id; a node with no value is reported, never guessed.
 //   - Each reader returns { value, evidence } or { why } (not decided, reported).
 //   - `sgs_shop_hide_zero_decimals` is a site option on SGS > Shop settings, not a theme mod (SITE_OPTIONS): the step reads and
 //     writes it with get_option and update_option.
@@ -76,7 +76,7 @@ export function readShopArtefacts( { repo, client } ) {
 	};
 }
 
-// The theme mods every node marked ownAlternativeBelow (scope theme-mod) gives: { set: { mod: { value, evidence } }, unread: [ { option, why } ] }.
+// The shop setting ids every node marked ownAlternativeBelow (scope theme-mod) gives: { set: { mod: { value, evidence } }, unread: [ { option, why } ] }.
 export function ownAlternatives( tree ) {
 	const set = {};
 	const unread = [];
