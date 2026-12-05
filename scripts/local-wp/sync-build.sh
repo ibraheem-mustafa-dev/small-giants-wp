@@ -5,6 +5,8 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TARGET="${1:-}"
+# TEMPORARY: the shop settings copy (see sync-shop-copy.sh, which lists every place to delete).
+source "$(dirname "${BASH_SOURCE[0]}")/sync-shop-copy.sh"
 
 # Refuse a missing or partial plugin build: rsync --delete would otherwise empty the site's build/ (a stopped
 # `npm run build` cleans build/ before it writes). Every src block needs its built block.json.
@@ -150,6 +152,9 @@ sync_site() {
   install -m 644 "$REPO"/scripts/local-wp/mu-plugins/*.php "$dir/wp-content/mu-plugins/"
 
   chown -R www-data:www-data "$dir/wp-content/plugins" "$dir/wp-content/themes" "$dir/wp-content/mu-plugins"
+
+  # TEMPORARY: a site that failed its shop settings copy is recorded, and the sync goes on to the next site (sync-shop-copy.sh).
+  shop_copy_site "$site" "$dir" || SHOP_COPY_FAILED+=("$site")
   sudo -u www-data wp --path="$dir" cache flush
 }
 
@@ -158,8 +163,8 @@ case "$TARGET" in
 esac
 
 case "$TARGET" in
-  local-eye-care|local-sandybrown|local-indus|local-mamas|local-sgs|local-mic) sync_site "$TARGET" ;;
-  local-mediatest*) [ -f "/var/www/$TARGET/.scratch-source" ] || { echo "$TARGET is not a scratch copy (scratch-mirror.sh)" >&2; exit 1; }; sync_site "$TARGET" ;;
-  all) sync_site local-eye-care; sync_site local-sandybrown; sync_site local-indus; sync_site local-mamas; sync_site local-sgs; sync_site local-mic ;;
+  local-eye-care|local-sandybrown|local-indus|local-mamas|local-sgs|local-mic) sync_site "$TARGET"; shop_copy_report ;;
+  local-mediatest*) [ -f "/var/www/$TARGET/.scratch-source" ] || { echo "$TARGET is not a scratch copy (scratch-mirror.sh)" >&2; exit 1; }; sync_site "$TARGET"; shop_copy_report ;;
+  all) sync_site local-eye-care; sync_site local-sandybrown; sync_site local-indus; sync_site local-mamas; sync_site local-sgs; sync_site local-mic; shop_copy_report ;;
   *) echo "Usage: $0 <local-eye-care|local-sandybrown|local-indus|local-mamas|local-sgs|local-mic|all|local-mediatest-*>" >&2; exit 2 ;;
 esac

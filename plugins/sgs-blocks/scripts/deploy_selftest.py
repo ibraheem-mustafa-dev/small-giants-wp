@@ -16,6 +16,7 @@ from deploy_scratch import scratch_dir
 from pathlib import Path
 import deploy_cache
 import deploy_cart_trigger_guard
+import deploy_shop_migrate
 import deploy_delta
 from deploy_common import posix_bash
 import deploy_media_guard
@@ -945,6 +946,7 @@ def self_test() -> int:
     failures.extend(deploy_qa_tier.self_test())
     failures.extend(deploy_media_guard.self_test())
     failures.extend(deploy_cart_trigger_guard.self_test())
+    failures.extend(deploy_shop_migrate.self_test())
 
     if failures:
         print("[SELF-TEST FAIL]")
@@ -1008,4 +1010,10 @@ def self_test() -> int:
     print(" 29. cart trigger guard: a build that still reads the old trigger settings skips, a swept target passes, a target holding an old key is "
           "refused with the backup and sweep commands named (negative control), an old key in an options or post meta row is refused, an unreadable "
           "result fails closed, and the PHP the target runs names only the post with an old key and stops on a database error or a multisite network")
+    print(" 30. shop settings copy (deploy_shop_migrate.py): a build without the command skips, a site with no shop theme mods skips, a live target "
+          "takes the database backup first and a failed backup aborts, a refusal found by the planner before the upload aborts naming the id with nothing "
+          "uploaded, the server's bundle folder is deleted after success, a refusal, a failed check and a failed upload, an unreadable read or check fails "
+          "closed, a theme-only deploy to a site whose plugin lacks the command is refused; after the upload a refusal stops before the real copy, a clean "
+          "copy is dry run, copied as Claude and dry run again, a second dry run that still finds work, a failed copy and a dry run with no count line all "
+          "fail; the check script runs under real PHP; each check is proven red on a planted fault")
     return 0
