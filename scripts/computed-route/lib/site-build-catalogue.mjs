@@ -14,8 +14,8 @@
 //   - each facet (a filter the draft's shop offers) is a global attribute with its terms, and each product's terms a
 //     filter-only product attribute (lib/site-build-catalogue-facets.mjs); a product lacking one is completed, and each
 //     facet's attribute id is recorded in `sites.<site>.attributes`, and so is the id of the attribute a variation axis is that a
-//     facet names (the attribute the product's choice made, read after the products step); a true-or-false facet is the theme's on-off filter,
-//     whose theme mods it sets (lib/site-build-catalogue-toggle.mjs);
+//     facet names (the attribute the product's choice made, read after the products step); a true-or-false facet is the shop's on-off filter,
+//     which the site build places as an sgs/filter-switch block; this step only reads its term (lib/site-build-catalogue-toggle.mjs);
 //   - a product dropped in the intake review is skipped; the page map is never read or written;
 //   - each attribute's `variesBy` is written as `_sgs_variesby_value` on its terms that have none (an existing value is
 //     never replaced), so SGS's product preflight publishes the product; a product with no variesBy axis (heldDraft) is
@@ -310,7 +310,7 @@ export function runCatalogue( { repo, client, site, runPhp, apply, log = console
 	const t = tallyCatalogue( plan );
 	const ft = tallyFacets( plan.facets );
 	if ( ! apply ) {
-		runToggle( { catalogue, runPhp, apply, log, error } );
+		runToggle( { catalogue, runPhp, log } );
 		log( `${ t.create } to create, ${ t.complete } to complete, ${ t.exists } existing, ${ t.left } left; filter attributes ${ ft.create } to create, ${ ft.complete } to complete, ${ ft.exists } existing (dry run: re-run with --apply)` );
 		return 0;
 	}
@@ -326,15 +326,12 @@ export function runCatalogue( { repo, client, site, runPhp, apply, log = console
 	const again = planCatalogue( catalogue, after );
 	const left = [ ...again.facets, ...again.categories, ...again.actions ].filter( ( a ) => 'create' === a.action || 'complete' === a.action );
 	const recorded = recordSite( repo, client, site, after, catalogue );
-	const toggleFailed = runToggle( { catalogue, runPhp, apply, log, error } );
+	runToggle( { catalogue, runPhp, log } );
 	log( `catalogue.json: ${ recorded } product id(s) recorded for ${ site }` );
 	const placeholders = after.products.filter( ( s ) => s.id && ! s.fixture && s.photoToCome ).map( ( s ) => s.draftId );
 	placeholders.length && log( `${ placeholders.length } product(s) carry the photo-to-come image (a real photo replaces it): ${ placeholders.join( ', ' ) }` );
 	if ( done.issues.length || left.length || again.productBase ) {
 		error( `FAILED: a fresh read still plans ${ left.length } product, filter or category step(s)${ again.productBase ? ' and the product base' : '' }: ${ left.map( ( a ) => a.say ).join( '; ' ) }` );
-		return 1;
-	}
-	if ( toggleFailed ) {
 		return 1;
 	}
 	log( `${ steps.length } product step(s) run; a fresh read plans 0` );

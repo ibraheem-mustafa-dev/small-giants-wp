@@ -63,7 +63,7 @@ import { runStoreVisible } from './lib/site-build-store-visible.mjs';
 import { runAccountRegistration } from './lib/site-build-account-registration.mjs';
 import { runMenus, supersededItems } from './lib/site-build-menus-step.mjs';
 import { menuLinksOf } from './lib/site-build-menu-links.mjs';
-import { runShopOptions } from './lib/site-build-shop-options.mjs';
+import { runShopOptions, switchTermSlug } from './lib/site-build-shop-options.mjs';
 import { runCheckoutContent } from './lib/site-build-checkout-content.mjs';
 
 const args = process.argv.slice( 2 );
@@ -229,9 +229,12 @@ try {
 	const wp = wpCommand( target, site, repo, { readOnly: ! apply } );
 	const ids = {};
 	let rows = original;
+	// The slug of the on-off filter's term on the site, read once (the shop template places its switch from it).
+	let switchTerm = null;
+	const shopSwitchTerm = () => ( switchTerm ??= switchTermSlug( { repo, client, runPhp } ) );
 	const plan = () => {
 		const link = readLinkTextReport( { repo, client } );
-		const p = planBuild( { rows, state: readState( runPhp, rows ), repo, client, linkText: link.text, menuLinks: menuLinksOf( { repo, client, site, rows } ), flowProducts: flowProductIdsFor( { repo, client, site, rows } ).ids, provisionalIds } );
+		const p = planBuild( { rows, state: readState( runPhp, rows ), repo, client, linkText: link.text, menuLinks: menuLinksOf( { repo, client, site, rows } ), flowProducts: flowProductIdsFor( { repo, client, site, rows } ).ids, provisionalIds, shopSwitchTerm: shopSwitchTerm() } );
 		p.notes.push( ...link.conflicts );
 		if ( p.problems.length ) {
 			p.problems.forEach( ( m ) => console.error( `STOP ${ m }` ) );

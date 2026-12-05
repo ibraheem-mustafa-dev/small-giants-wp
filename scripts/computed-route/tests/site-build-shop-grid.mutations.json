@@ -109,8 +109,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "{ value: `${ Math.round( n * 100 ) / 100 }px` }",
-		"replace": "{ value: String( n ) }",
+		"find": "const length = `${ Math.round( n * 100 ) / 100 }px`;",
+		"replace": "const length = String( n );",
 		"why": "a minimum card width is written without its unit"
 	},
 	{

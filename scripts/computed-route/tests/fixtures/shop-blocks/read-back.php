@@ -32,4 +32,19 @@ foreach ( $table['settings'] as $row ) {
 		}
 	}
 }
+// The container bridge: what css.php prints for the layout container and the filter aside (the filter column's width, the gap beside it, the sticky gap).
+$out['bridge'] = array();
+foreach ( array( 'sgs-shop-layout', 'sgs-shop-filters' ) as $class ) {
+	$node = null;
+	$find = function ( $blocks ) use ( &$find, &$node, $class ) {
+		foreach ( $blocks as $b ) {
+			if ( null === $node && 'sgs/container' === $b['blockName'] && false !== strpos( ' ' . ( $b['attrs']['className'] ?? '' ) . ' ', ' ' . $class . ' ' ) ) {
+				$node = $b;
+			}
+			$find( $b['innerBlocks'] ?? array() );
+		}
+	};
+	$find( $tree );
+	$out['bridge'][ $class ] = $node ? SGS\Blocks\sgs_shop_set_container_css( $node['attrs'], 'x' ) : null;
+}
 echo json_encode( $out );

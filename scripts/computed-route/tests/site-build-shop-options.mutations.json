@@ -96,12 +96,6 @@
 		"why": "a value the site holds is overwritten"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
-		"find": "if ( ! apply || ! Object.keys( plan.set ).length ) {",
-		"replace": "if ( ! Object.keys( plan.set ).length ) {",
-		"why": "a dry run writes"
-	},
-	{
 		"file": "lib/template-piece-shop-sort.mjs",
 		"find": "} else if ( by( 'brand' ) && how.text && 'asc' === how.dir ) {",
 		"replace": "} else if ( how && 'none' !== how && how.text && 'asc' === how.dir ) {",
@@ -145,32 +139,68 @@
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "const names = all.filter( ( m ) => placed.other.includes( m ) || SITE_OPTIONS.includes( m ) );",
-		"replace": "const names = all;",
-		"why": "an option a block owns is also written as a theme mod"
+		"find": "const position = 'bottom' === decided.set[ SWITCH_PLACE ]?.value ? 'bottom' : 'top';",
+		"replace": "const position = 'top';",
+		"why": "the on-off row's place is ignored"
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "const names = all.filter( ( m ) => placed.other.includes( m ) || SITE_OPTIONS.includes( m ) );",
-		"replace": "const names = all.filter( ( m ) => placed.other.includes( m ) );",
+		"find": "\t\tif ( ! termSlug ) {\n\t\t\tnotes.push(",
+		"replace": "\t\tif ( false ) {\n\t\t\tnotes.push(",
+		"why": "a switch is placed before its term exists"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "\tif ( ev.toggle ) {\n\t\tconst r = placeFilterToggle(",
+		"replace": "\tif ( true ) {\n\t\tconst r = placeFilterToggle(",
+		"why": "a Filter button is placed for a draft that has none"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "! SITE_OPTIONS.includes( m ) && SWITCH_PLACE !== m ) );",
+		"replace": "! SITE_OPTIONS.includes( m ) ) );",
+		"why": "the switch's place is placed as an attribute and reported as unplaced"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "const names = all.filter( ( m ) => SITE_OPTIONS.includes( m ) );",
+		"replace": "const names = all;",
+		"why": "an option a block owns is also written to the site"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "const names = all.filter( ( m ) => SITE_OPTIONS.includes( m ) );",
+		"replace": "const names = [];",
 		"why": "the whole-pound prices site option is no longer written"
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "\tplaced.unplaced.forEach( ( u ) => log( `  not written: ${ u.option }: ${ u.why }` ) );\n",
+		"find": "\tplaced.written.forEach( ( w ) => log( `  ${ w.option } ->",
+		"replace": "\t[].forEach( ( w ) => log( `  ${ w.option } ->",
+		"why": "the dry run does not say where an option lands"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "\tplan.notes.forEach( ( n ) => log( `note: ${ n }` ) );\n",
 		"replace": "",
-		"why": "an option whose owner block the template lacks is dropped without a word"
+		"why": "the dry run drops what was left or not placed"
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "\tplaced.left.forEach( ( l ) => log( `note: ${ l }` ) );\n\tplaced.unplaced",
-		"replace": "\tplaced.unplaced",
-		"why": "a value the template's block holds that differs is not noted"
+		"find": "runPhp( shopOptionsApplyPhp( site.set ) );",
+		"replace": "",
+		"why": "the apply writes nothing"
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "const placed = placeShopSettings( artefacts.tree || [], onlyBlockOptions( decided.set ) );",
-		"replace": "const placed = placeShopSettings( [], onlyBlockOptions( decided.set ) );",
-		"why": "the dry run reads the placement against an empty template, not the filled tree"
+		"find": "if ( ! apply || ! Object.keys( site.set ).length ) {",
+		"replace": "if ( ! Object.keys( site.set ).length ) {",
+		"why": "a dry run writes the site option"
+	},
+	{
+		"file": "site-build.mjs",
+		"find": "provisionalIds, shopSwitchTerm: shopSwitchTerm() } );",
+		"replace": "provisionalIds } );",
+		"why": "the site build never reads the on-off term"
 	}
 ]

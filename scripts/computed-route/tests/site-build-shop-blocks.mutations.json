@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "{ value: `${ Math.round( n * 100 ) / 100 }px` }",
-		"replace": "{ value: `${ Math.round( n ) }px` }",
+		"find": "const length = `${ Math.round( n * 100 ) / 100 }px`;",
+		"replace": "const length = `${ Math.round( n ) }px`;",
 		"why": "a length loses its decimals"
 	},
 	{
@@ -109,8 +109,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const norm = ( v ) => ( 'count-tier' === row.control ? String( v ) : String( v ).split( /\\s+/ ).map( lengthOf ).join( ' ' ) );",
-		"replace": "const norm = ( v ) => String( v );",
+		"find": "const norm = ( v ) => {\n\t\t\tif ( 'count-tier' === row.control ) {\n\t\t\t\treturn String( v );\n\t\t\t}",
+		"replace": "const norm = ( v ) => {\n\t\t\tif ( true ) {\n\t\t\t\treturn String( v );\n\t\t\t}",
 		"why": "a bare pixel length and the same length with its unit are different values"
 	},
 	{
@@ -145,8 +145,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "notes: [ ...placed.left.map( ( l ) => `shop options: ${ l }` ), ...placed.unplaced.map(",
-		"replace": "notes: [ ...placed.unplaced.map(",
+		"find": "notes.push( ...placed.left.map( ( l ) => `shop options: ${ l }` ), ...placed.unplaced.map(",
+		"replace": "notes.push( ...placed.unplaced.map(",
 		"why": "a value the block holds that differs is not reported to the plan"
 	},
 	{
@@ -166,5 +166,83 @@
 		"find": "notes.push( ...shop.notes );",
 		"replace": "",
 		"why": "the plan does not report what the shop step left"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "'first-track' === row.control ? `${ length } 1fr` : length",
+		"replace": "length",
+		"why": "the filter column's width is written as a bare length, not as the first track of the layout's template"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "match: 'sgs-shop-layout', type: 'object', control: 'length-tier', heldPart: 'column',",
+		"replace": "match: 'sgs-shop-layout', type: 'object', control: 'length-tier',",
+		"why": "a held gap pair is compared whole, not by its column side"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "match: 'sgs-shop-filters', type: 'object', control: 'length-tier', ids: { sgs_shop_filter_sticky_gap",
+		"replace": "match: 'sgs-shop-layout', type: 'object', control: 'length-tier', ids: { sgs_shop_filter_sticky_gap",
+		"why": "the sticky gap lands on the layout container, not the filter aside"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "panel.innerBlocks = 'bottom' === position ? [ ...( panel.innerBlocks || [] ), block ] : [ block, ...( panel.innerBlocks || [] ) ];",
+		"replace": "panel.innerBlocks = [ block, ...( panel.innerBlocks || [] ) ];",
+		"why": "an on-off row after the groups is placed first in the panel"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "panel.innerBlocks = 'bottom' === position ? [ ...( panel.innerBlocks || [] ), block ] : [ block, ...( panel.innerBlocks || [] ) ];",
+		"replace": "panel.innerBlocks = [ ...( panel.innerBlocks || [] ), block ];",
+		"why": "an on-off row before the groups is placed last in the panel"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const attrs = { enabled: true, source: 'attribute', attribute, term, ...( label ? { label } : {} ) };",
+		"replace": "const attrs = { enabled: true, source: 'tag', attribute, term, ...( label ? { label } : {} ) };",
+		"why": "the switch reads a product tag"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const attrs = { enabled: true, source: 'attribute', attribute, term, ...( label ? { label } : {} ) };",
+		"replace": "const attrs = { enabled: true, source: 'attribute', attribute, term, label };",
+		"why": "a blank label is written, so the block shows no words"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "\tif ( held ) {\n\t\tconst f = fillAttrs( held, attrs, 'sgs/filter-switch' );",
+		"replace": "\tif ( false ) {\n\t\tconst f = fillAttrs( held, attrs, 'sgs/filter-switch' );",
+		"why": "a tree that already holds the switch gets a second one"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const layout = at.parent && holds( at.parent, 'woocommerce/product-collection' ) ? locate( tree, at.parent ) : at;",
+		"replace": "const layout = at;",
+		"why": "the Filter button goes inside the layout, ahead of the column"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const layout = at.parent && holds( at.parent, 'woocommerce/product-collection' ) ? locate( tree, at.parent ) : at;",
+		"replace": "const layout = at.parent ? locate( tree, at.parent ) : at;",
+		"why": "the Filter button goes ahead of any wrapper, even one that holds no product list"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "if ( findBlock( tree, 'sgs/button', 'sgs-shop-filters__toggle' ) ) {\n\t\treturn { placed: false, notes: [] };",
+		"replace": "if ( false ) {\n\t\treturn { placed: false, notes: [] };",
+		"why": "a tree that already holds the Filter button gets a second one"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "attributes: { label, className: 'sgs-shop-filters__toggle' }",
+		"replace": "attributes: { label }",
+		"why": "the Filter button has no class, so the kit options and the drawer script never find it"
+	},
+	{
+		"file": "lib/site-build-plan.mjs",
+		"find": "termSlug: shopSwitchTerm } );",
+		"replace": "termSlug: '' } );",
+		"why": "the plan never gives the on-off term to the shop step"
 	}
 ]

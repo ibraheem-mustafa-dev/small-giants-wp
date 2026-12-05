@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { SHOP_SETTINGS, findBlock, placeShopSettings, slotOf } from '../lib/site-build-shop-blocks.mjs';
+import { CONTAINER_BRIDGE, SHOP_ROWS, SHOP_SETTINGS, findBlock, placeFilterSwitch, placeFilterToggle, placeShopSettings, slotOf } from '../lib/site-build-shop-blocks.mjs';
 import { SHOP_OPTIONS, SITE_OPTIONS, shopBlockTree } from '../lib/site-build-shop-options.mjs';
 import { planBuild } from '../lib/site-build-plan.mjs';
 
@@ -71,23 +71,92 @@ test( 'MUST FAIL: every decided option lands on the attribute settings.json name
 	assert.deepEqual( input, TREE(), 'the input tree is left as it was' );
 } );
 
-test( 'MUST FAIL: the table is the only map: an option of the data file is placed by settings.json, a site option, or one of the three the table has no row for', () => {
-	const stay = [ 'sgs_shop_filters_width', 'sgs_shop_layout_gap', 'sgs_shop_filter_boolean_position' ];
+test( 'MUST FAIL: the tables are the only map: an option of the data file is placed by settings.json or the container bridge, is a site option, or sets the on-off switch\'s place', () => {
 	const never = [ 'sgs_shop_columns_wide', 'sgs_shop_gap_phone' ];
+	const place = [ 'sgs_shop_filter_boolean_position' ];
 	for ( const o of SHOP_OPTIONS.filter( ( x ) => x.read && ! never.includes( x.option ) ) ) {
-		const where = slotOf( o.option ) ? 'block' : SITE_OPTIONS.includes( o.option ) ? 'site option' : stay.includes( o.option ) ? 'theme mod' : 'nowhere';
-		assert.notEqual( where, 'nowhere', `${ o.option } is decided by the clone but has no row in settings.json, no site option and is not a known theme mod` );
+		const where = slotOf( o.option ) ? 'block' : SITE_OPTIONS.includes( o.option ) ? 'site option' : place.includes( o.option ) ? 'switch place' : 'nowhere';
+		assert.notEqual( where, 'nowhere', `${ o.option } is decided by the clone but no block, site option or switch place takes it: it would be written to nothing` );
 	}
 	assert.equal( slotOf( 'sgs_shop_hide_zero_decimals' ), null );
-	assert.equal( slotOf( 'sgs_shop_filters_width' ), null );
+	assert.equal( slotOf( 'sgs_shop_filter_boolean_position' ), null, 'the switch\'s place is the block\'s place in the tree, not an attribute' );
 	assert.equal( slotOf( 'sgs_shop_columns_wide' ).row.attr, 'sgsShopColumnsWide', 'an id is matched whole, not by its start' );
 	assert.equal( slotOf( 'sgs_shop_no_such_option' ), null );
 	assert.deepEqual( slotOf( 'sgs_shop_row_gap_tablet' ), { row: SHOP_SETTINGS.find( ( r ) => 'sgsShopGridGap' === r.attr ), part: 'tablet:row' } );
+	assert.deepEqual( CONTAINER_BRIDGE.map( ( r ) => Object.keys( r.ids )[ 0 ] ), [ 'sgs_shop_filters_width', 'sgs_shop_layout_gap', 'sgs_shop_filter_sticky_gap' ] );
+	assert.ok( CONTAINER_BRIDGE.every( ( r ) => SHOP_ROWS.includes( r ) ), 'the bridge is in the default table' );
 	// Every option placed above is one the table owns, so an option moved to another block follows the table.
 	const moved = SHOP_SETTINGS.map( ( r ) => ( 'sgsShopCountLabel' === r.attr ? { ...r, blocks: [ 'woocommerce/product-collection' ] } : r ) );
 	const got = placeShopSettings( TREE(), decided( { sgs_shop_count_label: '%d frames' } ), moved );
 	assert.equal( attrsOf( got.tree, 'woocommerce/product-collection' ).sgsShopCountLabel, '%d frames' );
 	assert.equal( attrsOf( got.tree, 'woocommerce/product-results-count' ).sgsShopCountLabel, undefined );
+} );
+
+// The shop layout the theme draws: a wrapper holding the filter column (the aside) and the product list.
+const LAYOUT = ( over = {} ) => [ node( 'sgs/container', { className: 'sgs-shop-layout', ...( over.layout || {} ) }, [
+	node( 'sgs/container', { className: 'sgs-shop-filters', ...( over.aside || {} ) }, [ node( 'woocommerce/product-filters', { className: 'f' }, [ node( 'woocommerce/product-filter-active' ) ] ) ] ),
+	node( 'woocommerce/product-collection', {}, [ node( 'woocommerce/product-template' ) ] ),
+] ) ];
+
+test( 'MUST FAIL: the filter column\'s width, the gap beside it and the sticky gap land on the containers\' own attributes, the inverse of the container bridge', () => {
+	const input = LAYOUT();
+	const got = placeShopSettings( input, decided( { sgs_shop_filters_width: 270, sgs_shop_layout_gap: 40, sgs_shop_filter_sticky_gap: 24 } ) );
+	assert.deepEqual( got.unplaced, [] );
+	assert.deepEqual( got.tree[ 0 ].attributes, { className: 'sgs-shop-layout', gridTemplateColumns: { desktop: '270px 1fr' }, gap: { desktop: '40px' } } );
+	assert.deepEqual( got.tree[ 0 ].innerBlocks[ 0 ].attributes, { className: 'sgs-shop-filters', pinGap: { desktop: '24px' } } );
+	assert.deepEqual( input, LAYOUT(), 'the input tree is left as it was' );
+	// A held value that matches (the first track of a template, the column side of a gap) is kept; a differing one is noted and left.
+	const held = placeShopSettings( LAYOUT( { layout: { gridTemplateColumns: { desktop: '270px 2fr' }, gap: { desktop: '10px 40px' } } } ), decided( { sgs_shop_filters_width: 270, sgs_shop_layout_gap: 40 } ) );
+	assert.deepEqual( held.exists.sort(), [ 'sgs_shop_filters_width', 'sgs_shop_layout_gap' ] );
+	assert.deepEqual( held.written, [] );
+	const differ = placeShopSettings( LAYOUT( { layout: { gridTemplateColumns: { desktop: '300px 1fr' }, gap: { desktop: '10px 20px' } } } ), decided( { sgs_shop_filters_width: 270, sgs_shop_layout_gap: 40 } ) );
+	assert.equal( differ.left.length, 2 );
+	assert.match( differ.left.find( ( l ) => /^sgs_shop_filters_width:/.test( l ) ), /sgs\/container holds gridTemplateColumns\.desktop "300px 1fr" in the template, the draft's "270px 1fr"/ );
+	assert.deepEqual( differ.tree[ 0 ].attributes.gridTemplateColumns, { desktop: '300px 1fr' } );
+	// A tree with no container carrying the class says so.
+	const none = placeShopSettings( [ node( 'sgs/container', { className: 'cr-ref-shop-7' } ) ], decided( { sgs_shop_filters_width: 270, sgs_shop_filter_sticky_gap: 24 } ) );
+	assert.deepEqual( none.written, [] );
+	assert.match( none.unplaced.find( ( u ) => 'sgs_shop_filters_width' === u.option ).why, /no sgs\/container carrying the class sgs-shop-layout, so gridTemplateColumns has nowhere to land/ );
+	assert.match( none.unplaced.find( ( u ) => 'sgs_shop_filter_sticky_gap' === u.option ).why, /carrying the class sgs-shop-filters, so pinGap has nowhere to land/ );
+} );
+
+test( 'MUST FAIL: the on-off filter is an sgs/filter-switch block, first or last in the filter panel by the old setting\'s place, never twice', () => {
+	const cfg = { attribute: 'polarised', term: 'polarised-lenses', label: 'Polarised only' };
+	const top = LAYOUT();
+	assert.deepEqual( placeFilterSwitch( top, cfg, 'top' ), { placed: true, notes: [] } );
+	const panel = findBlock( top, 'woocommerce/product-filters' ).innerBlocks;
+	assert.deepEqual( panel.map( ( n ) => n.name ), [ 'sgs/filter-switch', 'woocommerce/product-filter-active' ] );
+	assert.deepEqual( panel[ 0 ].attributes, { enabled: true, source: 'attribute', attribute: 'polarised', term: 'polarised-lenses', label: 'Polarised only' } );
+	const bottom = LAYOUT();
+	placeFilterSwitch( bottom, { ...cfg, label: '' }, 'bottom' );
+	const last = findBlock( bottom, 'woocommerce/product-filters' ).innerBlocks.at( -1 );
+	assert.equal( last.name, 'sgs/filter-switch' );
+	assert.equal( 'label' in last.attributes, false, 'no label: the block prints "<term> only"' );
+	// Placed twice (a tree that already holds it): no second block, a differing term is noted and left.
+	const again = placeFilterSwitch( top, { ...cfg, term: 'other' }, 'bottom' );
+	assert.equal( again.placed, false );
+	assert.equal( findBlock( top, 'woocommerce/product-filters' ).innerBlocks.filter( ( n ) => 'sgs/filter-switch' === n.name ).length, 1 );
+	assert.match( again.notes[ 0 ], /sgs\/filter-switch holds term "polarised-lenses" in the template, the draft's "other"; it is left/ );
+	// No filter panel to sit in.
+	assert.match( placeFilterSwitch( [ node( 'sgs/container' ) ], cfg, 'top' ).notes[ 0 ], /no woocommerce\/product-filters/ );
+} );
+
+test( 'MUST FAIL: the Filter button is an sgs/button with the toggle class on its own row ahead of the layout, and the kit options land on it', () => {
+	const tree = [ node( 'sgs/container', { className: 'main' }, LAYOUT() ) ];
+	assert.deepEqual( placeFilterToggle( tree, 'Filter' ), { placed: true, notes: [] } );
+	const main = tree[ 0 ].innerBlocks;
+	assert.deepEqual( main.map( ( n ) => n.name ), [ 'sgs/button', 'sgs/container' ], 'ahead of the wrapper holding the column and the product list' );
+	assert.deepEqual( main[ 0 ].attributes, { label: 'Filter', className: 'sgs-shop-filters__toggle' } );
+	const kit = placeShopSettings( tree, decided( { sgs_shop_toggle_place: 'toolbar', sgs_shop_sticky_trigger: false, sgs_shop_toggle_count: false } ) );
+	assert.deepEqual( kit.tree[ 0 ].innerBlocks[ 0 ].attributes, { label: 'Filter', className: 'sgs-shop-filters__toggle', sgsShopTogglePlace: 'toolbar', sgsShopHideStickyTrigger: true, sgsShopHideToggleCount: true } );
+	// A column whose parent does not hold the product list: the button goes just ahead of the column itself.
+	const loose = [ node( 'sgs/container', {}, [ node( 'sgs/container', { className: 'sgs-shop-filters' } ), node( 'sgs/text' ) ] ) ];
+	placeFilterToggle( loose );
+	assert.deepEqual( loose[ 0 ].innerBlocks.map( ( n ) => n.name ), [ 'sgs/button', 'sgs/container', 'sgs/text' ] );
+	// Already there: no second one. No filter column: noted.
+	assert.equal( placeFilterToggle( tree, 'Filter' ).placed, false );
+	assert.equal( tree[ 0 ].innerBlocks.filter( ( n ) => 'sgs/button' === n.name ).length, 1 );
+	assert.match( placeFilterToggle( [ node( 'sgs/container' ) ] ).notes[ 0 ], /no sgs\/container carrying the class sgs-shop-filters/ );
 } );
 
 test( 'MUST FAIL: a value the template\'s block already holds is kept when it matches, noted and never overwritten when it differs; a blank one is set', () => {
@@ -213,6 +282,12 @@ test( 'MUST FAIL: read.php reads the written tree back as the value each option 
 	assert.deepEqual( out.gaps.desktop, { row: '40px', column: '28px' } );
 	assert.deepEqual( out.gaps.tablet, { row: '22px', column: '22px' } );
 	assert.deepEqual( out.gaps.mobile, { row: '14px', column: '14px' } );
+	// The container bridge reads the placed width, gap and sticky gap back as the custom properties the theme's stylesheet uses.
+	const layout = placeShopSettings( LAYOUT(), decided( { sgs_shop_filters_width: 270, sgs_shop_layout_gap: 40, sgs_shop_filter_sticky_gap: 24 } ) );
+	const bridge = JSON.parse( execFileSync( 'php', [ path.join( HERE, 'fixtures', 'shop-blocks', 'read-back.php' ) ], { input: JSON.stringify( blocksOf( layout.tree ) ), encoding: 'utf8' } ) ).bridge;
+	assert.match( bridge[ 'sgs-shop-layout' ], /--sgs-shop-layout-gap-setting:40px;/ );
+	assert.match( bridge[ 'sgs-shop-layout' ], /--sgs-shop-filters-width-setting:270px;/ );
+	assert.match( bridge[ 'sgs-shop-filters' ], /--sgs-shop-filter-sticky-gap:24px;/ );
 	// What the draft leaves at the theme's default reads back as nothing set.
 	const plain = placeShopSettings( TREE(), decided( { sgs_shop_filter_panel_style: 'panel', sgs_shop_toggle_count: true } ) );
 	const dflt = JSON.parse( execFileSync( 'php', [ path.join( HERE, 'fixtures', 'shop-blocks', 'read-back.php' ) ], { input: JSON.stringify( blocksOf( plain.tree ) ), encoding: 'utf8' } ) );
@@ -296,5 +371,5 @@ test( 'MUST FAIL: the site build\'s plan builds the archive-product template wit
 
 test( 'the plan applies the shop options to the archive-product copy only', () => {
 	const src = fs.readFileSync( path.join( HERE, '..', 'lib', 'site-build-plan.mjs' ), 'utf8' );
-	assert.match( src, /if \( 'archive-product' === slug \) \{\s*const shop = shopBlockTree\( \{ repo, client, tree: pick\.tree \} \);\s*pick = \{ \.\.\.pick, tree: shop\.tree \};/ );
+	assert.match( src, /if \( 'archive-product' === slug \) \{\s*const shop = shopBlockTree\( \{ repo, client, tree: pick\.tree, termSlug: shopSwitchTerm \} \);\s*pick = \{ \.\.\.pick, tree: shop\.tree \};/ );
 } );

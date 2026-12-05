@@ -97,7 +97,7 @@ function wooRoles( rows ) {
 	];
 }
 
-export function planBuild( { rows, state, repo, client, frontRoute = 'home', linkText = {}, menuLinks, flowProducts = {}, provisionalIds = false, menuItems = draftLinksFor( { repo, client } )?.menuItems } ) {
+export function planBuild( { rows, state, repo, client, frontRoute = 'home', linkText = {}, menuLinks, flowProducts = {}, provisionalIds = false, shopSwitchTerm = '', menuItems = draftLinksFor( { repo, client } )?.menuItems } ) {
 	const problems = [];
 	// Each problem sorted by the step it stops: `map` (a row's post or the rows' order, which every step reads), `menus`,
 	// `posts` (a post, layout surface or template copy) and `site` (the site options and active pointers).
@@ -335,7 +335,7 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 		if ( pick ) {
 			// The shop options the draft decides land on the owner blocks of the shop template (FR-48-61), before the tree is hashed and built.
 			if ( 'archive-product' === slug ) {
-				const shop = shopBlockTree( { repo, client, tree: pick.tree } );
+				const shop = shopBlockTree( { repo, client, tree: pick.tree, termSlug: shopSwitchTerm } );
 				pick = { ...pick, tree: shop.tree };
 				notes.push( ...shop.notes );
 			}
