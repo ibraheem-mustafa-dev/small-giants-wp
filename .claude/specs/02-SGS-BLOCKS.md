@@ -1206,7 +1206,7 @@ Attributes: `/wp-blocks schema sgs/filter-search`. `threshold` (default 16, mini
 
 ### sgs/filter-switch (FR-30-6B)
 
-A one-switch filter ("Polarised only") for a shop's filter panel: an on-off switch that narrows the products to one term of a product attribute or product tag. It is the block form of the theme's Customizer-driven switch (`theme/sgs-theme/inc/shop-filters-first-paint.php::shop_filters_boolean_markup`), so another shop can place an "only X" switch anywhere in its filter tree (Bean, 4 December 2026). Status: built (block, render and behaviour); the shop template places it from each site's saved values at the settings-move release (plan `2026-12-04-shop-settings-to-blocks.md`, Task 3).
+A one-switch filter ("Polarised only") for a shop's filter panel: an on-off switch that narrows the products to one term of a product attribute or product tag. It replaces the theme's Customizer-driven switch (deleted 5 December 2026), so any shop can place an "only X" switch anywhere in its filter tree (Bean, 4 December 2026). Status: built (block, render and behaviour); `wp sgs shop-settings-migrate` places it first or last in the filter panel from a site's saved `sgs_shop_filter_boolean_*` values, only when the switch was on.
 
 **Category:** `sgs-interactive`. No parent constraint; its place in the filter tree is its position in the panel (the Customizer's top or bottom setting has no attribute).
 

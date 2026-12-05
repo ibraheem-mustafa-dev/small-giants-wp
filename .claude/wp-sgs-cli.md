@@ -14,6 +14,7 @@ All groups register only when `WP_CLI` is defined, so they cost nothing on a fro
 | `sgs media` | `plugins/sgs-blocks/sgs-blocks.php` | `Sgs_Media_Cli_Commands` (`plugins/sgs-blocks/includes/class-sgs-media-cli-commands.php`) | `measure-tone`, `modernise` |
 | `sgs addon-prices` | `plugins/sgs-blocks/includes/addon-price-list/load.php` | `Addon_Price_List_CLI` (`plugins/sgs-blocks/includes/addon-price-list/class-addon-price-list-cli.php`) | `seed` |
 | `sgs google-fonts` | `plugins/sgs-blocks/includes/class-font-collection.php` | `Google_Fonts_Cli` (`plugins/sgs-blocks/includes/class-google-fonts-cli.php`) | `sync`, `status` |
+| `sgs shop-settings-migrate` | `plugins/sgs-blocks/sgs-blocks.php` | `Sgs_Shop_Settings_Migrate_Command` (`plugins/sgs-blocks/includes/class-sgs-shop-settings-migrate-command.php`) | the command itself |
 
 List the live registrations with `git grep -n "WP_CLI::add_command" -- plugins theme`.
 
@@ -107,6 +108,17 @@ Moves stored old motion attributes onto the block's `sgsMotion` document (Spec 3
 
 Folds a stored `contentBandPadding` and `contentBandMargin` into `padding` and `margin` in every post's block comments (`plugins/sgs-blocks/includes/class-sgs-band-padding-migrate-command.php`, fold in `class-sgs-band-padding-folder.php`): a block that declares `contentWidth` has one padding control, which paints its content band. The fold is per device and per side and keeps the look: before it, both painted (the block's padding outside the band, the band's inside), so each folded side is the two added together, each read as its tier paints it (an unset tier takes the nearest larger tier's value); a zero or absent side adds nothing, and where both hold a length the side becomes `calc(<padding> + <band>)` and the command prints a BOTH SET line. A post whose block comments do not line up with its parsed blocks is left as it is and named in a `Skipped post` warning. Revisions, trashed posts and auto-drafts are not swept: restoring an old revision brings `contentBandPadding` back, so re-run the command after a restore. `--dry-run` is the default and writes nothing. `--apply` and `--rollback` work as in `motion-migrate` (backup outside the web root, `$wpdb->update`, read-back, published counts per post type, posts open in the editor skipped). A `contentBandMargin` folds by where it painted. The band is a block-flow child of the block's outer element: a top or bottom band margin stays inside that element when the element holds it in (a border on that side, or a minimum height, which makes the element a flex box) and is added to `padding` as above; otherwise it collapsed through the element and merged with the block's own margin on that side, so that side of `margin` becomes the larger of the two (`max(<margin>, <band>)` when both are lengths). Each folded side is printed with where it went. A zero left or right band margin is dropped with a `BAND MARGIN … dropped` warning (it moved the band only where the band is narrower than the block: check those). A non-zero left or right side overrides the band's auto centring, so that block's band margin is left as stored with a `BAND MARGIN` warning, counted in the summary, for a person to place. Only the attribute JSON of the folded block comments changes.
 
+### `wp sgs shop-settings-migrate [--dry-run]`
+
+The one-time copy of a site's saved shop Customizer values onto the shop template's blocks (shop plan Task 3; `plugins/sgs-blocks/includes/class-sgs-shop-settings-migrate-command.php`, logic in `includes/woocommerce/shop-settings/migrate.php`, table `includes/woocommerce/shop-settings/settings.json`: each row's `ids` say which Customizer id becomes which attribute and `copy` holds the ranges, the "theme's own look" values, the shop templates and the layout containers). It reads the active theme's saved theme mods, writes each onto its owner block in every shop listing template the site renders (`archive-product`, `product-search-results`, `taxonomy-product_*`: the saved copy, or a new saved copy of the theme's file as the Site Editor makes on first save), then deletes the theme mods it moved. Needs `--user=<admin id>` (the write path checks `edit_theme_options`); `--dry-run` prints and writes nothing.
+
+- Lengths become `"24px"` strings in tier objects, a gap becomes the `"row column"` pair per device with each blank side resolved the way the stylesheet did (tablet from desktop, phone from the phone gap, then the stylesheet's own 24px, 40px and 16px), the sort menu's `option|Label` lines become rows, and a setting that was on by default becomes a hide switch written only when it was off.
+- The grid settings (`woocommerce/product-template`) go only into a template that holds the `sgs-shop-layout` wrapper, because the theme's grid rules reached only inside it; every other owner block gets the value in every shop template that holds it. The three layout settings (`sgs_shop_filters_width`, `sgs_shop_layout_gap`, `sgs_shop_filter_sticky_gap`) go on the existing `gridTemplateColumns`, `gap` and `pinGap` of the `sgs-shop-layout` and `sgs-shop-filters` containers. A block that already holds the attribute keeps it.
+- `sgs_shop_hide_zero_decimals` becomes the site option of the same name (kept when the option is already on).
+- The one-switch filter: when `sgs_shop_filter_boolean_enabled` was on with a term (and an attribute, for an attribute switch), an `sgs/filter-switch` is placed as the first or last child of `woocommerce/product-filters` by `sgs_shop_filter_boolean_position`; a switch that was off gets no block.
+- The Filter button: in a template that carries the theme's filter panel (the text `sgs-shop-filters`), an `sgs/button` with the class `sgs-shop-filters__toggle` replaces the theme's raw-HTML button, or goes before the `sgs-shop-layout` wrapper, carrying the saved button settings. A template without the panel (a clone's own layout) gets neither the button nor the switch, because the theme never drew them there.
+- Refused (the theme mod is kept and named in a warning, exit 1 after everything else moved): a number outside the control's range, text where a number belongs, a choice the block does not offer, a colour that is not a hex, a drawer breakpoint that is not 768 or 1024, a value whose owner block is in no shop template, a switch whose template has the panel but no filter block. Ignored (reported, mod deleted): a blank, a value equal to the theme's own look, a number the theme painted nothing for.
+
 ## Cheatsheet
 
 ```bash
@@ -143,6 +155,7 @@ wp sgs media modernise [--batch=<n>] [--after=<id>] [--repair] [--dry-run]
 wp sgs addon-prices seed <file.json>
 wp sgs google-fonts sync
 wp sgs google-fonts status
+wp sgs shop-settings-migrate [--dry-run] --user=1
 ```
 
 ## Related

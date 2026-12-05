@@ -2969,5 +2969,23 @@
     "added_commit": null,
     "budget_ms": 1000,
     "order": 308
+  },
+  {
+    "id": "shop-settings-survey-selftest",
+    "cmd": "python ../../scripts/shop-settings/survey.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 309
+  },
+  {
+    "id": "shop-settings-survey-check",
+    "cmd": "python ../../scripts/shop-settings/survey.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 310
   }
 ]
