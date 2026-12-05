@@ -291,12 +291,14 @@
 						"border"
 					],
 					"attrMap": {
-						"css:border-color": "stageNoteBorderColour"
+						"css:border-color": "stageNoteBorderColour",
+						"css:color": "summaryNoteColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:border-color": "stageNoteBorderColourHover"
+								"css:border-color": "stageNoteBorderColourHover",
+								"css:color": "summaryNoteColourHover"
 							}
 						}
 					},

@@ -125,6 +125,7 @@
           "clusters": [],
           "attrMap": {
             "css:border-color": "childBtnBorderColour",
+            "css:color": "childBtnTextColour",
             "css:border-width": "childBtnBorderWidth",
             "css:border-style": "childBtnBorderStyle",
             "css:border-radius": "childBtnBorderRadius"
@@ -132,7 +133,8 @@
           "states": {
             "hover": {
               "attrMap": {
-                "css:border-color": "childBtnBorderColourHover"
+                "css:border-color": "childBtnBorderColourHover",
+                "css:color": "childBtnTextColourHover"
               }
             }
           },

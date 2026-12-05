@@ -7722,6 +7722,16 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickerLabelLinkColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "picker-label-link",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickerLabelLinkPadding",
       "fields": {
         "css_property": "padding",
@@ -7734,6 +7744,15 @@
       "fields": {
         "css_property": "border-bottom-color",
         "css_element": "picker-label-link"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickerLabelLinkUnderlineColourHover",
+      "fields": {
+        "css_property": "border-bottom-color",
+        "css_element": "picker-label-link",
+        "css_state": "hover"
       }
     },
     {
@@ -10764,17 +10783,6 @@
     },
     {
       "slug": "sgs/choice-flow",
-      "attr": "infoToggleColourHover",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "info-toggle",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/choice-flow",
       "attr": "maxWidth",
       "fields": {
         "css_property": "max-width",
@@ -10866,7 +10874,9 @@
       "attr": "summaryNoteColour",
       "fields": {
         "css_property": "color",
-        "css_element": "summary-note"
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note"
       }
     },
     {
@@ -17904,6 +17914,27 @@
     },
     {
       "slug": "sgs/google-reviews",
+      "attr": "cardBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "review"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "cardBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "review",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
       "attr": "cardBorderStyle",
       "fields": {
         "css_property": "border-style",
@@ -23601,13 +23632,6 @@
       "attr": "childBtnFontWeight",
       "fields": {
         "css_property": "font-weight"
-      }
-    },
-    {
-      "slug": "sgs/multi-button",
-      "attr": "childBtnTextColour",
-      "fields": {
-        "css_property": "color"
       }
     },
     {
@@ -43311,6 +43335,17 @@
     },
     {
       "slug": "sgs/choice-flow",
+      "attr": "infoToggleColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "info-toggle",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
       "attr": "progressColour",
       "fields": {
         "css_property": "background-color",
@@ -43375,6 +43410,17 @@
         "css_property": "border-color,border-style,border-width",
         "css_layer": "CONTENT",
         "css_element": "summary-box"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "summaryNoteColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "note",
+        "css_state": "hover"
       }
     },
     {
@@ -47156,16 +47202,6 @@
     },
     {
       "slug": "sgs/google-reviews",
-      "attr": "cardBackground",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_layer": "OUTER",
-        "css_element": "review"
-      }
-    },
-    {
-      "slug": "sgs/google-reviews",
       "attr": "cardBorderColour",
       "fields": {
         "css_property": "border-color",
@@ -49716,6 +49752,25 @@
       "fields": {
         "css_property": "border-radius",
         "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "childBtnTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "childBtnTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "button",
+        "css_state": "hover"
       }
     },
     {
