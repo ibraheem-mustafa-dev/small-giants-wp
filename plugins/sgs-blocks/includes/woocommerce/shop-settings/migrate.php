@@ -640,10 +640,11 @@ function sgs_shop_migrate_place_button( array $blocks, array $attrs, array $copy
 			'status' => 'present',
 		);
 	}
-	$new    = sgs_shop_migrate_new_block( $name, $attrs );
-	$done   = false;
-	$blocks = sgs_shop_migrate_edit_first(
-		$blocks,
+	$new  = sgs_shop_migrate_new_block( $name, $attrs );
+	$done = false;
+	// The template itself is the first holder, so a raw button or layout at its top level is found as in any block.
+	$root = sgs_shop_migrate_edit_first(
+		array( array( 'innerBlocks' => $blocks ) ),
 		static function ( array $holder ) use ( $token, $new ): ?array {
 			foreach ( $holder['innerBlocks'] ?? array() as $k => $child ) {
 				if ( sgs_shop_migrate_is_html_toggle( $child, $token ) ) {
@@ -657,12 +658,12 @@ function sgs_shop_migrate_place_button( array $blocks, array $attrs, array $copy
 	);
 	if ( $done ) {
 		return array(
-			'blocks' => $blocks,
+			'blocks' => $root[0]['innerBlocks'],
 			'status' => 'replaced',
 		);
 	}
-	$blocks = sgs_shop_migrate_edit_first(
-		$blocks,
+	$root = sgs_shop_migrate_edit_first(
+		$root,
 		static function ( array $holder ) use ( $layout, $new ): ?array {
 			foreach ( $holder['innerBlocks'] ?? array() as $k => $child ) {
 				if ( sgs_shop_migrate_has_class( $child['attrs']['className'] ?? '', $layout ) && 'sgs/container' === ( $child['blockName'] ?? '' ) ) {
@@ -674,7 +675,7 @@ function sgs_shop_migrate_place_button( array $blocks, array $attrs, array $copy
 		$done
 	);
 	return array(
-		'blocks' => $blocks,
+		'blocks' => $root[0]['innerBlocks'],
 		'status' => $done ? 'inserted' : 'no-layout',
 	);
 }

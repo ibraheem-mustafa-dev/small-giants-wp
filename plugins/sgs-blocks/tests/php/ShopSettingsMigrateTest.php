@@ -484,6 +484,25 @@ namespace SGS\Blocks\Tests {
 			$this->assertSame( 'no-layout', $bare['status'] );
 		}
 
+		/**
+		 * MUST FAIL before 5 December: a raw-HTML button or layout wrapper at the template's top level is found as inside any
+		 * block (the walk looked only at blocks' children, so a top-level layout reported no-layout and every button row was refused).
+		 */
+		public function test_button_placed_at_the_template_top_level(): void {
+			$copy   = $this->table()['copy'];
+			$attrs  = \SGS\Blocks\sgs_shop_migrate_button_attrs( $copy );
+			$html   = $this->block( 'core/html', array(), array(), '<button class="sgs-shop-filters__toggle">Filter</button>' );
+			$layout = $this->block( 'sgs/container', array( 'className' => 'sgs-shop-layout' ) );
+
+			$replaced = \SGS\Blocks\sgs_shop_migrate_place_button( array( $html, $layout ), $attrs, $copy );
+			$this->assertSame( 'replaced', $replaced['status'] );
+			$this->assertSame( array( 'sgs/button', 'sgs/container' ), array_column( $replaced['blocks'], 'blockName' ) );
+
+			$inserted = \SGS\Blocks\sgs_shop_migrate_place_button( array( $this->block( 'sgs/text' ), $layout ), $attrs, $copy );
+			$this->assertSame( 'inserted', $inserted['status'] );
+			$this->assertSame( array( 'sgs/text', 'sgs/button', 'sgs/container' ), array_column( $inserted['blocks'], 'blockName' ) );
+		}
+
 		// ── Writing onto the template's blocks ──────────────────────────────────────────────────
 
 		/**
