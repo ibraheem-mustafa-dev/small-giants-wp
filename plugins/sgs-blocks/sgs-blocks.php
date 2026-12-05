@@ -770,6 +770,10 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	// Stored band padding folded into `padding` (container band layers).
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-band-padding-migrate-command.php';
 	\WP_CLI::add_command( 'sgs band-padding-migrate', Sgs_Band_Padding_Migrate_Command::class );
+
+	// The one-time copy of a site's saved shop Customizer values onto the shop template's blocks (shop plan Task 3).
+	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-shop-settings-migrate-command.php';
+	\WP_CLI::add_command( 'sgs shop-settings-migrate', Sgs_Shop_Settings_Migrate_Command::class );
 }
 
 SGS_Blocks::instance();

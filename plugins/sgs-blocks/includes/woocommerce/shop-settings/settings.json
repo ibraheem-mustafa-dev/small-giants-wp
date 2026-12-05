@@ -21,6 +21,33 @@
 		"sgs/container": "Shop layout",
 		"sgs/button": "Shop filter button"
 	},
+	"copy": {
+		"_meta": "What the one-time copy (wp sgs shop-settings-migrate, shop plan Task 3) needs beyond the rows below, each keyed by the Customizer id it concerns. ranges: the pixel range the Customizer control allowed; a saved value outside it is refused (the Customizer's own sanitiser clamped it on save, so an outside value was written by a script). floor: a number at or under it painted nothing, so the copy writes no attribute. unset: the saved value that meant the theme's own look (the attribute stays empty). layout_only: owner blocks the theme's grid rules reached only inside the shop layout wrapper, so only a template that holds that wrapper receives them. templates: the WooCommerce templates the shop listing renders through ('*' ends a prefix). panel_marker: the text a template holds when it carries the theme's shop filter panel, the only place the theme ever drew the Filter button and the one-switch filter. container: settings that sit on the existing attribute of the shop layout containers (the container printer reads them). switch: the one-switch filter's ids. option: a site option that replaced a theme mod. button: the Filter button block the copy places.",
+		"templates": [ "archive-product", "product-search-results", "taxonomy-product_*" ],
+		"panel_marker": "sgs-shop-filters",
+		"layout_class": "sgs-shop-layout",
+		"layout_only": [ "woocommerce/product-template" ],
+		"ranges": {
+			"sgs_shop_card_min_width": [ 120, 480 ], "sgs_shop_card_min_width_tablet": [ 120, 480 ], "sgs_shop_card_min_width_mobile": [ 120, 480 ],
+			"sgs_shop_col_gap": [ 0, 64 ], "sgs_shop_row_gap": [ 0, 64 ], "sgs_shop_col_gap_tablet": [ 0, 64 ], "sgs_shop_row_gap_tablet": [ 0, 64 ], "sgs_shop_col_gap_mobile": [ 0, 64 ], "sgs_shop_row_gap_mobile": [ 0, 64 ], "sgs_shop_gap_phone": [ 0, 64 ],
+			"sgs_shop_sort_size": [ 0, 64 ], "sgs_shop_filter_list_size": [ 0, 64 ], "sgs_shop_filter_list_row": [ 0, 64 ], "sgs_shop_filter_heading_size": [ 0, 64 ], "sgs_shop_filter_count_size": [ 0, 64 ], "sgs_shop_filter_box_size": [ 0, 64 ], "sgs_shop_filter_box_border": [ 0, 64 ],
+			"sgs_shop_filter_option_size": [ 1, 400 ], "sgs_shop_filter_close_size": [ 12, 64 ],
+			"sgs_shop_filters_width": [ 0, 600 ], "sgs_shop_layout_gap": [ 0, 600 ], "sgs_shop_filter_sticky_gap": [ 0, 200 ]
+		},
+		"floor": { "sgs_shop_columns": 0, "sgs_shop_columns_tablet": 0, "sgs_shop_columns_mobile": 0, "sgs_shop_columns_wide": 0, "sgs_shop_filter_swatch_hover": 100 },
+		"unset": {
+			"sgs_shop_narrow_layout": [ "rows" ], "sgs_shop_filter_panel_style": [ "panel" ], "sgs_shop_sort_arrow": [ "theme" ], "sgs_shop_toggle_look": [ "filled" ], "sgs_shop_toggle_place": [ "row" ],
+			"sgs_shop_active_look": [ "theme" ], "sgs_shop_active_place": [ "panel" ], "sgs_shop_price_look": [ "theme" ], "sgs_shop_pagination_mode": [ "load_more" ], "sgs_shop_filter_drawer_breakpoint": [ "768" ]
+		},
+		"container": {
+			"sgs_shop_filters_width": { "class": "sgs-shop-layout", "attr": "gridTemplateColumns", "shape": "first-track" },
+			"sgs_shop_layout_gap": { "class": "sgs-shop-layout", "attr": "gap", "shape": "length" },
+			"sgs_shop_filter_sticky_gap": { "class": "sgs-shop-filters", "attr": "pinGap", "shape": "length" }
+		},
+		"switch": { "block": "sgs/filter-switch", "enabled": "sgs_shop_filter_boolean_enabled", "source": "sgs_shop_filter_boolean_source", "attribute": "sgs_shop_filter_boolean_attribute", "term": "sgs_shop_filter_boolean_term", "label": "sgs_shop_filter_boolean_label", "position": "sgs_shop_filter_boolean_position", "into": "woocommerce/product-filters" },
+		"option": { "sgs_shop_hide_zero_decimals": "sgs_shop_hide_zero_decimals" },
+		"button": { "block": "sgs/button", "class": "sgs-shop-filters__toggle", "attrs": { "label": "Filter" } }
+	},
 	"settings": [
 		{ "attr": "sgsShopGridColumns", "blocks": [ "woocommerce/product-template" ], "type": "object", "role": "layout", "read": "S", "panel": "Shop grid", "label": "Product columns", "help": "A whole number fixes the grid at that many equal columns on that device. Leave empty for the automatic grid, which fits as many cards of the minimum width as the row holds. A count set for a wider device carries down to a narrower one with none.", "control": "count-tier", "min": 1, "max": 12, "ids": { "sgs_shop_columns": "desktop", "sgs_shop_columns_tablet": "tablet", "sgs_shop_columns_mobile": "mobile" } },
 		{ "attr": "sgsShopCardMinWidth", "blocks": [ "woocommerce/product-template" ], "type": "object", "role": "layout", "read": "S", "panel": "Shop grid", "label": "Minimum card width", "help": "The smallest a product card shrinks to before the row wraps to fewer columns. A value set for a wider device carries down to a narrower one with none. Leave empty to keep the theme's 240px.", "control": "length-tier", "units": [ "px", "rem", "em" ], "ids": { "sgs_shop_card_min_width": "desktop", "sgs_shop_card_min_width_tablet": "tablet", "sgs_shop_card_min_width_mobile": "mobile" } },
