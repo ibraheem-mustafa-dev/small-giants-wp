@@ -65,7 +65,10 @@ export function colourRows( attributes, setAttributes ) {
 		fillRow( {
 			key: 'card-background',
 			label: __( 'Review card background', 'sgs-blocks' ),
-			attrs: { base: 'cardBackground' },
+			attrs: {
+				base: 'cardBackground',
+				hover: 'cardBackgroundHover',
+			},
 			...own,
 		} ),
 		fillRow( {

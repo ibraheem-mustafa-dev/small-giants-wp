@@ -447,7 +447,10 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 					textRow( {
 						key: 'child-btn-text-colour',
 						label: __( 'Button text colour', 'sgs-blocks' ),
-						attrs: { base: 'childBtnTextColour' },
+						attrs: {
+							base: 'childBtnTextColour',
+							hover: 'childBtnTextColourHover',
+						},
 						attributes,
 						setAttributes,
 					} ),
