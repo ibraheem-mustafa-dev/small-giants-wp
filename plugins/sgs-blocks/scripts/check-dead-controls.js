@@ -848,6 +848,44 @@ const PREFIXED_HELPER_SUFFIXES = {
 };
 
 /**
+ * The call's second argument when it is a quoted literal (`'cta'`), reading from just after the call's `(`: the first
+ * comma at the call's own depth ends the first argument, whatever brackets and quoted strings it holds.
+ *
+ * @param {string} corpus PHP source (comments already stripped).
+ * @param {number} start  Offset just after the call's opening bracket.
+ * @return {string|null} The literal, or null when the second argument is not a quoted literal or the call ends first.
+ */
+function secondArgLiteral( corpus, start ) {
+	let depth = 0;
+	let quote = '';
+	for ( let i = start; i < corpus.length; i++ ) {
+		const c = corpus[ i ];
+		if ( quote ) {
+			if ( '\\' === c ) {
+				i++;
+			} else if ( c === quote ) {
+				quote = '';
+			}
+			continue;
+		}
+		if ( "'" === c || '"' === c ) {
+			quote = c;
+		} else if ( '(' === c || '[' === c ) {
+			depth++;
+		} else if ( ')' === c || ']' === c ) {
+			if ( 0 === depth ) {
+				return null;
+			}
+			depth--;
+		} else if ( ',' === c && 0 === depth ) {
+			const lit = /^\s*['"]([A-Za-z0-9_]*)['"]/.exec( corpus.slice( i + 1, i + 200 ) );
+			return lit ? lit[ 1 ] : null;
+		}
+	}
+	return null;
+}
+
+/**
  * Scan `corpus` for call sites of every helper in PREFIXED_HELPER_SUFFIXES,
  * extract the literal prefix argument (2nd parameter, e.g. 'cta' / 'title'),
  * and return the set of `prefix + suffix` attribute names each call site
@@ -866,10 +904,15 @@ function collectPrefixedHelperConsumed( corpus ) {
 		}
 	};
 	for ( const [ fnName, suffixes ] of Object.entries( PREFIXED_HELPER_SUFFIXES ) ) {
-		const re = new RegExp( fnName + '\\s*\\(\\s*[^,]+,\\s*[\'"]([A-Za-z0-9_]*)[\'"]', 'g' );
+		// The first argument may itself hold commas (`array_merge( $attributes, array( ... ) )`), so the prefix is read
+		// after the first comma at the call's own bracket depth, not after the first comma in the text.
+		const re = new RegExp( fnName + '\\s*\\(', 'g' );
 		let m;
 		while ( ( m = re.exec( corpus ) ) !== null ) {
-			addPrefix( m[ 1 ], suffixes );
+			const prefix = secondArgLiteral( corpus, m.index + m[ 0 ].length );
+			if ( null !== prefix ) {
+				addPrefix( prefix, suffixes );
+			}
 		}
 		// The prefix as a foreach KEY variable over a literal array map, in the same function:
 		//   $typography = array( 'itemName' => '.sel', ... );
@@ -2358,6 +2401,18 @@ function runSelfTest() {
 	const os = require( 'os' );
 	let pass = true;
 	const log = ( msg ) => process.stdout.write( msg + '\n' );
+
+	// A prefixed helper whose first argument holds commas still has its literal prefix read; a computed prefix is not.
+	const nested = collectPrefixedHelperConsumed(
+		"sgs_border_element_decls( array_merge( $attributes, array( 'tagBorderRadius' => f( $a, 'x' ) ) ), 'tag', $sel, array() );"
+	);
+	const computed = collectPrefixedHelperConsumed( 'sgs_border_element_decls( $attributes, $p . "x", $sel );' );
+	if ( nested.has( 'tagBorderWidth' ) && ! computed.has( 'BorderWidth' ) && 0 === computed.size ) {
+		log( '  PASS: a nested first argument keeps the literal prefix; a computed prefix claims nothing' );
+	} else {
+		log( '  FAIL: prefixed helper prefix reading (nested ' + [ ...nested ].join( ',' ) + '; computed ' + [ ...computed ].join( ',' ) + ')' );
+		pass = false;
+	}
 
 	log( '[check-dead-controls --self-test] CHECK 3 (extension-file dead controls)\n' );
 
