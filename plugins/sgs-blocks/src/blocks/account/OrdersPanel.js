@@ -9,8 +9,16 @@ import {
 	SgsBorderControl,
 	ShadowControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import { TextField, TierBox, Toggle, TYPE_TARGET } from './extraControls';
 import { TierLength } from './CellPanels';
+import { accountRadiusAttrs } from './border-compat';
 
 // [ row key, label, background attribute, text attribute ]
 const STATUSES = [
@@ -66,6 +74,8 @@ const STATUSES = [
  */
 export default function OrdersPanel( { attributes, setAttributes } ) {
 	const p = { attributes, setAttributes };
+	// The order row corner saved as one length per device reads as the corner object the border control edits.
+	const saved = accountRadiusAttrs( attributes, [ 'ordersRowRadius' ] );
 	return (
 		<PanelBody
 			title={ __( 'Orders list', 'sgs-blocks' ) }
@@ -106,7 +116,9 @@ export default function OrdersPanel( { attributes, setAttributes } ) {
 					/>
 					<SgsBorderControl
 						label={ __( 'Row frame', 'sgs-blocks' ) }
-						widthValues={ attributes.ordersRowBorderWidth ?? {} }
+						widthValues={ borderWidthBox(
+							attributes.ordersRowBorderWidth
+						) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { ordersRowBorderWidth: next } )
 						}
@@ -116,7 +128,27 @@ export default function OrdersPanel( { attributes, setAttributes } ) {
 								ordersRowBorderStyle: val || undefined,
 							} )
 						}
-						showColour={ false }
+						styleOptions={ ALL_BORDER_STYLES }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'ordersRowBorderColour',
+								hover: 'ordersRowBorderColourHover',
+							},
+						} ) }
+						radiusLabel={ __(
+							'Order row corner radius',
+							'sgs-blocks'
+						) }
+						radiusValues={ borderRadiusTiers(
+							saved.ordersRowRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							saved,
+							setAttributes,
+							'ordersRowRadius'
+						) }
 					/>
 					<ShadowControl
 						label={ __( 'Row shadow', 'sgs-blocks' ) }
@@ -166,6 +198,18 @@ export default function OrdersPanel( { attributes, setAttributes } ) {
 						name="ordersEmptyPadding"
 						label={ __( 'Card padding', 'sgs-blocks' ) }
 					/>
+					<SgsBorderControl
+						label={ __( 'Card border colour', 'sgs-blocks' ) }
+						showWidth={ false }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'ordersEmptyBorderColour',
+								hover: 'ordersEmptyBorderColourHover',
+							},
+						} ) }
+					/>
 				</>
 			) }
 		</PanelBody>
@@ -210,11 +254,6 @@ export function extraColourRows( attributes, setAttributes ) {
 			base: 'ordersRowBackground',
 			hover: 'ordersRowBackgroundHover',
 		} ),
-		f(
-			'ordersRowBorder',
-			__( 'Order rows frame and lines', 'sgs-blocks' ),
-			{ base: 'ordersRowBorderColour' }
-		),
 		t( 'ordersNumber', __( 'Order number', 'sgs-blocks' ), {
 			base: 'ordersNumberColour',
 		} ),
@@ -252,11 +291,6 @@ export function extraColourRows( attributes, setAttributes ) {
 			'ordersEmptyBackground',
 			__( 'Orders empty card background', 'sgs-blocks' ),
 			{ base: 'ordersEmptyBackground' }
-		),
-		f(
-			'ordersEmptyBorder',
-			__( 'Orders empty card border', 'sgs-blocks' ),
-			{ base: 'ordersEmptyBorderColour' }
 		),
 		t(
 			'ordersEmptyTitle',

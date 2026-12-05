@@ -1,0 +1,173 @@
+{
+    "a_baseline": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
+    "b_equal_sides": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review:hover": [
+            "border-color:var(--sgs-gr-blue)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review:focus-visible": [
+            "border-color:var(--sgs-gr-blue)"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
+    "c_unequal_dashed_raw": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review": [
+            "border-color:#ff0000",
+            "border-style:dashed",
+            "border-width:1px 0 0 4px"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review:hover": [
+            "border-color:var(--sgs-gr-blue)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review:focus-visible": [
+            "border-color:var(--sgs-gr-blue)"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
+    "d_style_none": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review": [
+            "border-style:none",
+            "border-width:0"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
+    "e_widths_no_colour": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review": [
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
+    "f_colour_no_widths": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review": [
+            "border-color:var(--wp--preset--color--primary,currentColor)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review:hover": [
+            "border-color:var(--sgs-gr-blue)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review:focus-visible": [
+            "border-color:var(--sgs-gr-blue)"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
+    "h_hover_flat": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review:focus-visible": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
+    "j_radius_uniform": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    },
+    "k_radius_tiers": {
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list::-webkit-scrollbar": [
+            "height:var(--wp--custom--scrollbar--thin-width,10px)",
+            "width:var(--wp--custom--scrollbar--thin-width,10px)"
+        ],
+        " || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review": [
+            "border-bottom-left-radius:4px",
+            "border-bottom-right-radius:4px",
+            "border-top-left-radius:12px",
+            "border-top-right-radius:12px"
+        ],
+        "@media(max-width:1023.98px) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review": [
+            "border-top-left-radius:6px"
+        ],
+        "@media(max-width:767.98px) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__write-review": [
+            "border-top-left-radius:2px",
+            "border-top-right-radius:3px"
+        ],
+        "@supports not selector(::-webkit-scrollbar) || :where(.sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list)": [
+            "scrollbar-width:thin"
+        ],
+        "@supports selector(::-webkit-scrollbar) || .sgs-gr-UID.wp-block-sgs-google-reviews .sgs-google-reviews__list": [
+            "scrollbar-color:auto"
+        ]
+    }
+}

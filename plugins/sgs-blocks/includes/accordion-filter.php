@@ -131,7 +131,10 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 			'filterBand',
 			'.sgs-accordion__filter',
 			array(
-				'colour'         => array( 'base' => 'filterBandBorderColour' ),
+				'colour'         => array(
+					'base'  => 'filterBandBorderColour',
+					'hover' => 'filterBandBorderColourHover',
+				),
 				'colour_default' => 'currentColor',
 				'radius'         => false,
 				'facts'          => true,
@@ -201,8 +204,6 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 			'.sgs-accordion__chip'                      => array(
 				'color'            => $colour( 'filterChipColour' ),
 				'background-color' => $colour( 'filterChipBackground' ),
-				'border-color'     => $colour( 'filterChipBorderColour' ),
-				'border-radius'    => sgs_css_length_value( $attributes['filterChipRadius'] ?? '' ),
 				'font-family'      => sgs_font_family_sanitise( $attributes['filterChipFontFamily'] ?? '' ),
 			),
 			'.sgs-accordion__chip[aria-pressed="true"]' => array(
@@ -237,6 +238,35 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 		}
 
 		$band_css = sgs_accordion_filter_band_css( $attributes, $root_sel, $lists );
+
+		// The chip's border colour (resting and hover) and corner radius come out of the shared border assembler; the chip
+		// has no stored width or style (its stylesheet draws the line), so only the colour and radius print.
+		$chip_sel    = '.sgs-accordion__chip';
+		$chip_border = sgs_border_element_decls(
+			$attributes,
+			'filterChip',
+			$root_sel . ' ' . $chip_sel,
+			array(
+				'colour' => array(
+					'base'  => 'filterChipBorderColour',
+					'hover' => 'filterChipBorderColourHover',
+				),
+				'radius' => 'filterChipRadius',
+			)
+		);
+		foreach ( $chip_border['base'] as $decl ) {
+			$lists[ $chip_sel ][] = $decl;
+		}
+		$chip_border_css = sgs_emit_tier_decls(
+			$root_sel . ' ' . $chip_sel,
+			array(
+				'tablet' => $chip_border['tablet'],
+				'mobile' => $chip_border['mobile'],
+			)
+		) . implode( '', $chip_border['rules'] );
+		if ( $chip_border['hover'] ) {
+			$chip_border_css .= sgs_hover_state_rules( $root_sel . ' ' . $chip_sel, implode( ';', $chip_border['hover'] ), ':focus-visible' );
+		}
 
 		// The chips (resting and selected) and the search box take the shared layered shadow; the selected chip also takes an offset
 		// through the individual `translate` property, so the chip's hover `transform` is untouched.
@@ -284,7 +314,7 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 		foreach ( $lists as $selector => $parts ) {
 			$css .= $root_sel . ' ' . $selector . '{' . implode( ';', $parts ) . ';}';
 		}
-		return $css . $band_css . sgs_accordion_filter_tier_css( $attributes, $root_sel );
+		return $css . $band_css . $chip_border_css . sgs_accordion_filter_tier_css( $attributes, $root_sel );
 	}
 
 	/**
@@ -327,8 +357,24 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 			}
 			$lists[ $bar ][] = $decl;
 		}
+		// The hover colour, and the tablet and mobile widths and colours (a full-width band keeps its desktop line only: the
+		// border-image below carries the one bottom line).
+		$band_sel = $root_sel . ' ' . $bar;
+		$extra    = '';
 		if ( ! $full ) {
-			return '';
+			$extra .= sgs_emit_tier_decls(
+				$band_sel,
+				array(
+					'tablet' => $border['tablet'],
+					'mobile' => $border['mobile'],
+				)
+			);
+		}
+		if ( $border['hover'] ) {
+			$extra .= sgs_hover_state_rules( $band_sel, implode( ';', $border['hover'] ), ':focus-within' );
+		}
+		if ( ! $full ) {
+			return $extra;
 		}
 
 		$css = $root_sel . ' ' . $bar . '{position:relative;isolation:isolate;}';
@@ -346,7 +392,7 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 			$css .= $root_sel . ' ' . $bar . '::before{content:"";position:absolute;inset-block:0;inset-inline:0;z-index:-1;background-color:' . $background
 				. ';box-shadow:0 0 0 100vmax ' . $background . ';clip-path:inset(0 -100vmax);}';
 		}
-		return $css;
+		return $css . $extra;
 	}
 
 	/**

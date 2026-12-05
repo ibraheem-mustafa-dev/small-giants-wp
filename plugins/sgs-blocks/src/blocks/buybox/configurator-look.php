@@ -164,6 +164,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_picker_attrs' ) ) {
 		$map = array(
 			'pickerPillBackgroundColour'     => 'pillBgColour',
 			'pickerPillBorderColour'         => 'pillBorderColour',
+			'pickerPillBorderColourHover'    => 'pillBorderColourHover',
 			'pickerPillFontWeight'           => 'pillFontWeight',
 			'pickerPillSelectedShadow'       => 'pillSelectedShadow',
 			'pickerPillSelectedShadowColour' => 'pillSelectedShadowColour',
@@ -269,6 +270,10 @@ if ( ! function_exists( 'sgs_buybox_configurator_extra_css' ) ) {
 		$border = sgs_colour_value( (string) ( $attributes['pickerPillBorderColour'] ?? '' ) );
 		if ( '' !== $border ) {
 			$vars[] = '--sgs-pick-border:' . $border;
+		}
+		$border_hover = sgs_colour_value( (string) ( $attributes['pickerPillBorderColourHover'] ?? '' ) );
+		if ( '' !== $border_hover ) {
+			$vars[] = '--sgs-pick-border-hover:' . $border_hover;
 		}
 		$weight = (string) ( $attributes['pickerPillFontWeight'] ?? '' );
 		if ( preg_match( '/^[1-9]00$/', $weight ) ) {

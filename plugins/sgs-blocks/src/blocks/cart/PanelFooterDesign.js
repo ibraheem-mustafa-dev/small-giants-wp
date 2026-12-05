@@ -5,6 +5,11 @@ import {
 	SgsBorderControl,
 	TypographyControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 
 // The delivery note under the subtotal: its own text style, apart from the instalments note under Checkout.
@@ -60,7 +65,9 @@ export default function PanelFooterDesign( {
 				initialOpen={ false }
 			>
 				<SgsBorderControl
-					widthValues={ attributes.freeDeliveryBandBorderWidth ?? {} }
+					widthValues={ borderWidthBox(
+						attributes.freeDeliveryBandBorderWidth
+					) }
 					onWidthChange={ ( next ) =>
 						setAttributes( { freeDeliveryBandBorderWidth: next } )
 					}
@@ -68,12 +75,15 @@ export default function PanelFooterDesign( {
 					onStyleChange={ ( val ) =>
 						setAttributes( { freeDeliveryBandBorderStyle: val } )
 					}
-					colourValue={ attributes.freeDeliveryBandBorderColour }
-					onColourChange={ ( val ) =>
-						setAttributes( {
-							freeDeliveryBandBorderColour: val ?? '',
-						} )
-					}
+					styleOptions={ ALL_BORDER_STYLES }
+					colourStates={ borderColourStates( {
+						attributes,
+						setAttributes,
+						names: {
+							colour: 'freeDeliveryBandBorderColour',
+							hover: 'freeDeliveryBandBorderColourHover',
+						},
+					} ) }
 					colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 					colourLinked
 				/>

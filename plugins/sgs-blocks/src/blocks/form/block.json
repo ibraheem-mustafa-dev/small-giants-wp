@@ -204,6 +204,13 @@
 						"css:box-shadow-color": "actionsStickyShadowColour",
 						"css:margin-inline": "actionsStickyBleed"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "actionsStickyBorderColourHover"
+							}
+						}
+					},
 					"_note": "The form buttons row: a flex row; the wrap setting chooses between one line and wrapping onto further rows. actionsSticky (per device, off by default) pins the row to the bottom of the viewport while the form is on screen; actionsStickyBackground, actionsStickyBorderColour (1px top line), actionsStickyPadding (box), actionsStickyShadow (+Colour) and actionsStickyBleed (negative side margin, so the row spans a padded card) style it. render.php prints them only on the devices where sticky is on."
 				},
 				"step-number-completed": {
@@ -258,7 +265,9 @@
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:-webkit-text-stroke-color": "textStrokeColourHover"
+								"css:-webkit-text-stroke-color": "textStrokeColourHover",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					}
@@ -470,7 +479,8 @@
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:-webkit-text-stroke-color": "fieldTextStrokeColourHover"
+								"css:-webkit-text-stroke-color": "fieldTextStrokeColourHover",
+								"css:border-color": "fieldBorderColourHover"
 							}
 						},
 						"focus": {
@@ -561,7 +571,38 @@
 						"css:border-style": "actionsBorderTopStyle",
 						"css:border-color": "actionsBorderTopColour",
 						"css:gap": "actionsGap"
-					}
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "actionsBorderTopColourHover"
+							}
+						}
+					},
+					"_note": "The divider along the top of the buttons row: actionsBorderTopWidth is one length (the top edge alone) or a box / one box per device, painted by sgs_border_element_decls under the prefix actionsTop."
+				},
+				"tile": {
+					"selector": ".sgs-form-tile",
+					"motion": false,
+					"label": "Choice tile",
+					"order": 11,
+					"clusters": [
+						"layout"
+					],
+					"prefix": "tile",
+					"attrMap": {
+						"css:border-color": "tileBorderColour",
+						"css:border-color-gradient": "tileBorderColourGradient"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "tileBorderColourHover",
+								"css:border-color-gradient": "tileBorderColourHoverGradient"
+							}
+						}
+					},
+					"_note": "The border colour of a tile the child sgs/form-field-tiles block draws (the tile has no width setting; its look is the child's). render.php paints it with sgs_border_element_decls under the form's scope; a gradient paints a 2px ring."
 				},
 				"tile-icon": {
 					"selector": ".sgs-form-tile__icon",
@@ -1065,10 +1106,20 @@
 						"css:padding": "fileLabelPadding",
 						"css:border-width": "fileLabelBorderWidth",
 						"css:border-style": "fileLabelBorderStyle",
+						"css:border-color": "fileLabelBorderColour",
+						"css:border-color-gradient": "fileLabelBorderColourGradient",
 						"css:border-radius": "fileLabelBorderRadius",
 						"css:gap": "fileLabelGap"
 					},
-					"_note": "The upload zone's box (padding, border width, style and corner radius, gap). Its border and fill colours are fileLabelBorderColour* and fileLabelBackgroundColour*. render.php prints it with sgs_emit_responsive_css and sgs_border_element_decls under the form's scope."
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "fileLabelBorderColourHover",
+								"css:border-color-gradient": "fileLabelBorderColourHoverGradient"
+							}
+						}
+					},
+					"_note": "The upload zone's box (padding, border width, style, colour, gradient and corner radius, gap). Its fill colours are fileLabelBackgroundColour*. render.php prints the whole border with sgs_border_element_decls (a native-look zone paints the colours on the file input through includes/forms/file-zone-native-border.php) and the rest with sgs_emit_responsive_css, under the form's scope. The hover colours key on the zone's own :hover, because the file input covers the label."
 				},
 				"file-zone-icon": {
 					"selector": ".sgs-form-field__file-icon",
@@ -1350,9 +1401,19 @@
 			"description": "Background of the sticky buttons row: a palette slug or a custom colour. Empty = transparent."
 		},
 		"actionsStickyBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Colour of the 1px line along the top of the sticky buttons row: a palette slug or a custom colour. Empty = no line."
+		},
+		"actionsStickyBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"actionsStickyPadding": {
 			"type": "object",
@@ -1619,9 +1680,19 @@
 			"description": "Placeholder colour of every field control, via --sgs-field-placeholder-colour. Empty = the stylesheet's muted text colour."
 		},
 		"fieldBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Resting border colour of every field control, via --sgs-field-edge-colour so the focus ring and the error border still win. Empty = the stylesheet's border colour."
+		},
+		"fieldBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"fieldBorderWidth": {
 			"type": "object",
@@ -1629,18 +1700,9 @@
 			"description": "Field control border width as a box {top,right,bottom,left}. Empty = the stylesheet's 1px."
 		},
 		"fieldBorderStyle": {
-			"type": "string",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid",
 			"description": "Field control border style. Empty = solid when a width is set."
@@ -1945,16 +2007,24 @@
 			"default": ""
 		},
 		"prevColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"prevColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"prevBorderStyle": {
-			"type": "string",
-			"enum": [ "solid", "dashed", "dotted", "none" ],
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"prevBorderWidth": {
@@ -2002,16 +2072,24 @@
 			"default": true
 		},
 		"nextColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"nextColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"nextBorderStyle": {
-			"type": "string",
-			"enum": [ "solid", "dashed", "dotted", "none" ],
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"nextBorderWidth": {
@@ -2059,16 +2137,24 @@
 			"default": true
 		},
 		"submitColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"submitColourBorderHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"submitBorderStyle": {
-			"type": "string",
-			"enum": [ "solid", "dashed", "dotted", "none" ],
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"submitBorderWidth": {
@@ -2080,35 +2166,59 @@
 			"default": {}
 		},
 		"tileBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"tileBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"tileBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"tileBorderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"fileLabelBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"fileLabelBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"fileLabelBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"fileLabelBorderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"fileLabelBackgroundColour": {
@@ -2254,18 +2364,9 @@
 			"description": "Border width of the upload zone as a box {top,right,bottom,left}, or one box per device. Empty = the stylesheet's 2px."
 		},
 		"fileLabelBorderStyle": {
-			"type": "string",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "dashed",
 			"description": "Border style of the upload zone once a width is set. Colour is fileLabelBorderColour."
@@ -2428,28 +2529,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",
@@ -4123,20 +4236,35 @@
 			"description": "Margin above the buttons row, per device: {desktop,tablet,mobile}, each a CSS length or a bare number of px. Empty = 0. The form's fields sit in a grid with a row gap, so this margin adds to that gap."
 		},
 		"actionsBorderTopWidth": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Thickness of the divider line along the top of the buttons row: a CSS length or a bare number of px. Empty = no line."
 		},
 		"actionsBorderTopStyle": {
-			"type": "string",
-			"enum": [ "solid", "dashed", "dotted" ],
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid",
 			"description": "Line style of the buttons row divider. Applies once a width is set."
 		},
 		"actionsBorderTopColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Colour of the buttons row divider: a palette slug or a custom colour. Empty = the text colour. On a sticky device the sticky row's own line colour (actionsStickyBorderColour) wins when it is set."
+		},
+		"actionsBorderTopColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"statusRowMarginBottom": {
 			"type": "string",

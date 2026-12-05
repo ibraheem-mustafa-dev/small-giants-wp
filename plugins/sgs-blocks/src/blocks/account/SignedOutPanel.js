@@ -26,6 +26,13 @@ import {
 	ToggleGroupControlOption,
 } from '../../components/primitives';
 import { patchTier } from '../../utils';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import { LINK_SOURCES_PAGES } from '../../shared/link-source-options';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 
@@ -166,7 +173,6 @@ export function SignedOutCardPanel( { attributes, setAttributes } ) {
 	) {
 		return null;
 	}
-	const radius = attributes.signedOutCardBorderRadius;
 
 	return (
 		<>
@@ -175,7 +181,9 @@ export function SignedOutCardPanel( { attributes, setAttributes } ) {
 				initialOpen={ false }
 			>
 				<SgsBorderControl
-					widthValues={ attributes.signedOutCardBorderWidth ?? {} }
+					widthValues={ borderWidthBox(
+						attributes.signedOutCardBorderWidth
+					) }
 					onWidthChange={ ( next ) =>
 						setAttributes( { signedOutCardBorderWidth: next } )
 					}
@@ -183,27 +191,24 @@ export function SignedOutCardPanel( { attributes, setAttributes } ) {
 					onStyleChange={ ( val ) =>
 						setAttributes( { signedOutCardBorderStyle: val ?? '' } )
 					}
+					styleOptions={ ALL_BORDER_STYLES }
 					colourLabel={ __( 'Card border colour', 'sgs-blocks' ) }
-					colourValue={ attributes.signedOutCardBorderColour }
-					onColourChange={ ( val ) =>
-						setAttributes( {
-							signedOutCardBorderColour: val ?? '',
-						} )
-					}
-					radiusValues={ {
-						base: radius?.desktop ?? {},
-						tablet: radius?.tablet ?? {},
-						mobile: radius?.mobile ?? {},
-					} }
-					onRadiusChange={ ( tier, next ) => {
-						const key = 'base' === tier ? 'desktop' : tier;
-						setAttributes( {
-							signedOutCardBorderRadius: {
-								...radius,
-								[ key ]: next,
-							},
-						} );
-					} }
+					colourStates={ borderColourStates( {
+						attributes,
+						setAttributes,
+						names: {
+							colour: 'signedOutCardBorderColour',
+							hover: 'signedOutCardBorderColourHover',
+						},
+					} ) }
+					radiusValues={ borderRadiusTiers(
+						attributes.signedOutCardBorderRadius
+					) }
+					onRadiusChange={ borderRadiusWriter(
+						attributes,
+						setAttributes,
+						'signedOutCardBorderRadius'
+					) }
 				/>
 				<ShadowControl
 					label={ __( 'Card shadow', 'sgs-blocks' ) }

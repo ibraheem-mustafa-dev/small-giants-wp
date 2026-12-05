@@ -53,6 +53,7 @@ if ( ! function_exists( 'sgs_carousel_dots_css' ) ) {
 		require_once __DIR__ . '/helpers-button-style.php';
 		require_once __DIR__ . '/helpers-border-style.php';
 		require_once __DIR__ . '/helpers-hover-state.php';
+		require_once __DIR__ . '/helpers-responsive.php';
 		$responsive = array( 'container' => ! empty( $opts['container'] ) );
 		$sel        = static fn ( string $key ): string => isset( $selectors[ $key ] ) && is_string( $selectors[ $key ] ) ? trim( $selectors[ $key ] ) : '';
 		$read       = static fn ( string $base ) => $attrs[ sgs_carousel_dots_attr( $prefix, $base ) ] ?? null;
@@ -87,29 +88,69 @@ if ( ! function_exists( 'sgs_carousel_dots_css' ) ) {
 			$css .= $rest . '{background-color:' . $colour( 'Colour' ) . ';}';
 		}
 
-		// Border and radius, on every dot.
-		$decls            = array();
-		$has_border_width = '' !== $length( 'BorderWidth' );
+		// Border and radius, on every dot, from one sgs_border_element_decls() call: the width, style, colour and radius each as a plain
+		// value, a box or a per-device object. The dot's own selector can be a pseudo-element, which carries no hover rules of its own,
+		// so the hover colour is read as a second, colour-only call and printed on the hover selector below.
+		$border_width = $read( 'BorderWidth' );
+		if ( is_string( $border_width ) || is_int( $border_width ) || is_float( $border_width ) ) {
+			// One length is every side.
+			$border_width = '' !== $length( 'BorderWidth' ) ? array_fill_keys( array( 'top', 'right', 'bottom', 'left' ), (string) $border_width ) : null;
+		}
+		$border_style  = $read( 'BorderStyle' );
+		$border_colour = $read( 'BorderColour' );
+		$border_radius = $read( 'Radius' );
+		$border        = sgs_border_element_decls(
+			array(
+				'borderWidth'  => $border_width,
+				'borderStyle'  => $border_style,
+				'borderColour' => $border_colour,
+				'borderRadius' => $border_radius,
+			),
+			'',
+			$dot,
+			array( 'colour' => array( 'base' => 'borderColour' ) )
+		);
+		$has_border_width = false;
+		foreach ( array( 'base', 'tablet', 'mobile' ) as $tier ) {
+			foreach ( $border[ $tier ] as $decl ) {
+				if ( 0 === strpos( $decl, 'border-width:' ) ) {
+					$has_border_width = true;
+				}
+			}
+		}
 		if ( $has_border_width ) {
 			// Border-box, so a dot sized 12px with a 2px border is still 12px across.
-			$decls[] = 'box-sizing:border-box';
-			$decls[] = 'border-style:solid';
-			$decls[] = 'border-width:' . $length( 'BorderWidth' );
+			array_unshift( $border['base'], 'box-sizing:border-box' );
 		}
-		if ( '' !== $colour( 'BorderColour' ) ) {
-			$decls[] = 'border-color:' . $colour( 'BorderColour' );
-		}
-		if ( '' !== $length( 'Radius' ) ) {
-			$decls[] = 'border-radius:' . $length( 'Radius' );
-		}
-		if ( '' !== $dot && array() !== $decls ) {
-			$css .= $dot . '{' . implode( ';', $decls ) . ';}';
+		if ( '' !== $dot ) {
+			$css .= sgs_emit_tier_decls(
+				$dot,
+				array(
+					'desktop' => $border['base'],
+					'tablet'  => $border['tablet'],
+					'mobile'  => $border['mobile'],
+				)
+			);
+			// A style of `none` prints its own rule: no border on any device.
+			$css .= implode( '', $border['rules'] );
 		}
 
-		// Hover: the painted dot under the pointer, behind the touch guard.
-		$hover = $sel( 'dot_hover' );
-		if ( '' !== $hover && '' !== $colour( 'ColourHover' ) ) {
-			$css .= sgs_hover_guarded_rule( $hover, 'background-color:' . $colour( 'ColourHover' ) . ';' );
+		// Hover: the painted dot under the pointer, behind the touch guard; the border colour per device beside the fill. The dot's own
+		// selector can be a pseudo-element, which the assembler's hover rules cannot address, so the hover colour is read per device
+		// with the assembler's own value and colour helpers and printed on the hover selector.
+		$hover      = $sel( 'dot_hover' );
+		$hover_ring = array();
+		foreach ( sgs_border_value_tiers( $read( 'BorderColourHover' ) ) as $tier => $tier_value ) {
+			$hover_ring[ $tier ] = sgs_border_colour_decls( $tier_value );
+		}
+		if ( '' !== $hover ) {
+			$fill = '' !== $colour( 'ColourHover' ) ? 'background-color:' . $colour( 'ColourHover' ) . ';' : '';
+			$css .= sgs_hover_guarded_rule( $hover, $fill . ( $hover_ring['desktop'] ? implode( ';', $hover_ring['desktop'] ) . ';' : '' ) );
+			foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+				if ( $hover_ring[ $tier ] ) {
+					$css .= SGS_Breakpoints::media( $tier ) . '{' . sgs_hover_guarded_rule( $hover, implode( ';', $hover_ring[ $tier ] ) . ';' ) . '}';
+				}
+			}
 		}
 
 		// The current dot: its colour (kept under the pointer too, so a coloured current dot does not change on hover) and width.

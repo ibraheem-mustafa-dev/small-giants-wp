@@ -4,7 +4,7 @@
  *
  * The table in selectors.json names every WooCommerce part (a row) and the property kinds (columns) the part takes. A row's
  * `columns` list adds one setting per column: margin, padding, gap, column gap, width, height, minimum width and
- * height, offsets from the top and right, corner radius, border (all sides, top, bottom), shadow, text, text colour, fill
+ * height, offsets from the top and right, corner radius (painted by the shared border assembler), border (all sides, top, bottom), shadow, text, text colour, fill
  * colour, underline, and the keyword columns (align items, align this part, justify content, fill spare space, show or
  * hide, picture fit). The attribute name is the row's
  * prefix (`sgs` plus the row id in PascalCase, or the row's own `prefix`) plus the column's suffix, so the settings
@@ -113,11 +113,68 @@ function sgs_commerce_look_table_css( array $attrs, string $block, string $root 
 }
 
 /**
+ * A corner radius column's tier object with each device's length read as the same corner on all four corners.
+ *
+ * The column used to store one length per device (`{desktop: '10px', tablet: '6px'}`); the assembler reads a corner object per
+ * device, so a saved length becomes `{topLeft, topRight, bottomLeft, bottomRight}` of that length and a corner object passes
+ * unchanged.
+ *
+ * @param mixed $value The stored radius: a tier object, a single length or nothing.
+ * @return mixed The value with its per-device lengths turned into corner objects.
+ */
+function sgs_commerce_look_radius_corners( $value ) {
+	if ( ! is_array( $value ) ) {
+		return $value;
+	}
+	foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+		if ( isset( $value[ $tier ] ) && ( is_string( $value[ $tier ] ) || is_numeric( $value[ $tier ] ) ) && '' !== (string) $value[ $tier ] ) {
+			$length         = (string) $value[ $tier ];
+			$value[ $tier ] = array(
+				'topLeft'     => $length,
+				'topRight'    => $length,
+				'bottomLeft'  => $length,
+				'bottomRight' => $length,
+			);
+		}
+	}
+	return $value;
+}
+
+/**
+ * The corner radius of a table row that has a radius column, painted by the shared assembler.
+ *
+ * The two rows that list the column each name their prefix literally, so the border gates see which attribute each call reads.
+ * A third row with the column needs its own branch here; CommerceLookBorderPartsTest fails until it has one.
+ *
+ * @param array<string, mixed> $attrs    Set attributes.
+ * @param string               $name     The column's attribute name (row prefix plus `Radius`).
+ * @param string               $selector Scoped selector list of the part.
+ * @return string CSS text; '' when the radius is unset or the row has no branch.
+ */
+function sgs_commerce_look_table_radius_css( array $attrs, string $name, string $selector ): string {
+	if ( isset( $attrs[ $name ] ) ) {
+		$attrs[ $name ] = sgs_commerce_look_radius_corners( $attrs[ $name ] );
+	}
+	switch ( substr( $name, 0, -strlen( 'Radius' ) ) ) {
+		case 'sgsCheckboxInput':
+			$border = sgs_border_element_decls( $attrs, 'sgsCheckboxInput', $selector, array( 'radius' => 'sgsCheckboxInputRadius' ) );
+			break;
+		case 'sgsSummaryFill':
+			$border = sgs_border_element_decls( $attrs, 'sgsSummaryFill', $selector, array( 'radius' => 'sgsSummaryFillRadius' ) );
+			break;
+		default:
+			return '';
+	}
+	$css = array() === $border['base'] ? '' : $selector . '{' . implode( ';', $border['base'] ) . ';}';
+	return $css . sgs_commerce_look_border_tiers( $selector, $border );
+}
+
+/**
  * One column of one row.
  *
  * @param array<string, mixed> $attrs    Set attributes.
  * @param string               $name     The column's first attribute name (row prefix plus suffix; a text column passes the bare prefix below).
- * @param string               $kind     Column kind: box, length, border, shadow, text, colour, keyword or decoration.
+ * @param string               $kind     Column kind: box, length, radius, border, shadow, text, colour, keyword or decoration.
  * @param string               $property CSS property (the property prefix for a border).
  * @param string               $selector Scoped selector list.
  * @param array                $options  A keyword column's allowed values, each `[ value, label ]`.
@@ -161,6 +218,8 @@ function sgs_commerce_look_table_column_css( array $attrs, string $name, string 
 					),
 				)
 			);
+		case 'radius':
+			return sgs_commerce_look_table_radius_css( $attrs, $name, $selector );
 		case 'border':
 			return sgs_emit_responsive_css( $selector, sgs_tiered_border_specs( $attrs[ $name ] ?? array(), $property ) );
 		case 'shadow':

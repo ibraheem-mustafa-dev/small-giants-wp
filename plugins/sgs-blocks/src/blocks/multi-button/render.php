@@ -318,21 +318,70 @@ if ( '' !== $mb_child_bg_hover_gradient ) {
 if ( isset( $attributes['childBtnTextColour'] ) && '' !== $attributes['childBtnTextColour'] ) {
 	$mb_child_defaults[] = '--sgs-mb-btn-color-default:' . sgs_colour_value( (string) $attributes['childBtnTextColour'] );
 }
-if ( isset( $attributes['childBtnBorderColour'] ) && '' !== $attributes['childBtnBorderColour'] ) {
-	$mb_child_defaults[] = '--sgs-mb-btn-border-default:' . sgs_colour_value( (string) $attributes['childBtnBorderColour'] );
+// The child buttons' default border: colour, hover colour, width and style, as the custom properties button/style.css reads
+// (a `:where()` ancestor rule of zero specificity, so a button's own preset border still wins). The assembler cannot paint
+// it: it prints declarations on an element, and these are defaults handed down to the buttons. Each setting is the shared
+// border panel's shape: a string (every side, every device), a box (per side) or a {desktop,tablet,mobile} object. A side
+// the box leaves out takes `$fill`; a custom property holds one value per side, so a box prints as a four-value list. The
+// tablet and mobile values print as the same properties inside their media queries, on the block's own selector.
+$mb_border_tier_props = array(
+	'desktop' => array(),
+	'tablet'  => array(),
+	'mobile'  => array(),
+);
+$mb_border_list       = static function ( $value, callable $clean, string $fill ): string {
+	if ( is_array( $value ) ) {
+		$parts = array();
+		foreach ( sgs_border_sides() as $side ) {
+			$one     = isset( $value[ $side ] ) ? $clean( $value[ $side ] ) : '';
+			$parts[] = '' !== $one ? $one : $fill;
+		}
+		return implode( ' ', $parts );
+	}
+	return null === $value ? '' : $clean( $value );
+};
+$mb_border_colour     = static function ( $slug ): string {
+	return sgs_colour_value( (string) $slug );
+};
+$mb_border_style      = static function ( $keyword ): string {
+	return sgs_border_style_keyword( $keyword );
+};
+foreach ( array(
+	'--sgs-mb-btn-border-default'       => 'childBtnBorderColour',
+	'--sgs-mb-btn-border-hover-default' => 'childBtnBorderColourHover',
+) as $mb_border_prop => $mb_border_attr ) {
+	foreach ( sgs_border_value_tiers( $attributes[ $mb_border_attr ] ?? null ) as $mb_border_tier => $mb_border_value ) {
+		$mb_border_list_value = $mb_border_list( $mb_border_value, $mb_border_colour, 'transparent' );
+		if ( '' !== $mb_border_list_value ) {
+			$mb_border_tier_props[ $mb_border_tier ][] = $mb_border_prop . ':' . $mb_border_list_value;
+		}
+	}
 }
 // 2026-08-30 owner decision (Residual 1, scoped-to-multi-button option). Consumed
 // by a `:where(.sgs-multi-button) .sgs-button` rule in button/style.css -- zero
 // specificity ancestor, so it never outranks a preset's own border and never
 // matches a standalone button (see that rule's comment for the full reasoning).
-$mb_child_border_width           = is_array( $attributes['childBtnBorderWidth'] ?? null ) ? $attributes['childBtnBorderWidth'] : array();
-$mb_child_border_width_shorthand = sgs_box_object_shorthand( $mb_child_border_width );
-// The style travels with the width: a width with no chosen style paints solid
-// (helpers-border-style.php), and a style with no width paints nothing (G5).
-if ( null !== $mb_child_border_width_shorthand ) {
-	$mb_child_defaults[] = '--sgs-mb-btn-border-width-default:' . $mb_child_border_width_shorthand;
-	$mb_child_defaults[] = '--sgs-mb-btn-border-style-default:' . sgs_border_style_keyword( $attributes['childBtnBorderStyle'] ?? '' );
+$mb_border_width_raw = $attributes['childBtnBorderWidth'] ?? null;
+$mb_border_tiered    = is_array( $mb_border_width_raw ) && ( isset( $mb_border_width_raw['desktop'] ) || isset( $mb_border_width_raw['tablet'] ) || isset( $mb_border_width_raw['mobile'] ) );
+$mb_border_style_by  = sgs_border_value_tiers( $attributes['childBtnBorderStyle'] ?? null );
+$mb_border_has_width = false;
+foreach ( array( 'desktop', 'tablet', 'mobile' ) as $mb_border_tier ) {
+	$mb_border_box      = $mb_border_tiered ? ( $mb_border_width_raw[ $mb_border_tier ] ?? null ) : ( 'desktop' === $mb_border_tier ? $mb_border_width_raw : null );
+	$mb_border_shorthand = is_array( $mb_border_box ) ? sgs_box_object_shorthand( $mb_border_box ) : null;
+	if ( null !== $mb_border_shorthand ) {
+		$mb_border_has_width                       = true;
+		$mb_border_tier_props[ $mb_border_tier ][] = '--sgs-mb-btn-border-width-default:' . $mb_border_shorthand;
+	}
+	// The style travels with the width: a width with no chosen style paints solid
+	// (helpers-border-style.php), and a style with no width paints nothing (G5).
+	if ( 'desktop' === $mb_border_tier && null !== $mb_border_shorthand ) {
+		$mb_border_style_value = $mb_border_list( $mb_border_style_by['desktop'], $mb_border_style, 'solid' );
+		$mb_border_tier_props['desktop'][] = '--sgs-mb-btn-border-style-default:' . ( '' !== $mb_border_style_value ? $mb_border_style_value : 'solid' );
+	} elseif ( 'desktop' !== $mb_border_tier && null !== $mb_border_style_by[ $mb_border_tier ] && $mb_border_has_width ) {
+		$mb_border_tier_props[ $mb_border_tier ][] = '--sgs-mb-btn-border-style-default:' . $mb_border_list( $mb_border_style_by[ $mb_border_tier ], $mb_border_style, 'solid' );
+	}
 }
+$mb_child_defaults = array_merge( $mb_child_defaults, $mb_border_tier_props['desktop'] );
 // childBtnBorderRadius is a RESPONSIVE TIER OBJECT (2026-09-07), matching this
 // block's own `borderRadius` and every other radius attr in the framework. Its
 // three tiers are emitted into this block's own scoped <style> below (search
@@ -358,8 +407,10 @@ $border = sgs_border_element_decls(
 	$root_sel,
 	array(
 		'colour' => array(
-			'base'     => 'borderColour',
-			'gradient' => 'borderColourGradient',
+			'base'           => 'borderColour',
+			'gradient'       => 'borderColourGradient',
+			'hover'          => 'borderColourHover',
+			'hover_gradient' => 'borderColourHoverGradient',
 		),
 	)
 );
@@ -373,6 +424,15 @@ if ( $border['mobile'] ) {
 	$css .= sgs_emit_tier_decls( $root_sel, array( 'mobile' => $border['mobile'] ) );
 }
 $css .= implode( '', $border['rules'] );
+if ( $border['hover'] ) {
+	$css .= sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
+}
+// The child buttons' default border at tablet and mobile (the desktop values are the wrapper's custom properties above).
+foreach ( array( 'tablet', 'mobile' ) as $mb_border_tier ) {
+	if ( $mb_border_tier_props[ $mb_border_tier ] ) {
+		$css .= sgs_emit_tier_decls( $root_sel, array( $mb_border_tier => $mb_border_tier_props[ $mb_border_tier ] ) );
+	}
+}
 
 // wp_strip_all_tags (NOT esc_html) blocks a `</style>` breakout while leaving CSS
 // combinators intact (contract §D) — every value reaching $css is either hand-built

@@ -112,7 +112,8 @@ namespace {
 				),
 				'sgs-look-1a2b3c4d'
 			);
-			$this->assertStringContainsString( '.sgs-filter-look.sgs-look-1a2b3c4d .wc-block-product-filter-chips__item{font-weight:700;border-width:2px;}', $css );
+			// The width prints through the shared border assembler: all four sides, on the solid style a width paints.
+			$this->assertStringContainsString( '.sgs-filter-look.sgs-look-1a2b3c4d .wc-block-product-filter-chips__item{font-weight:700;border-style:solid;border-width:2px 2px 2px 2px;}', $css );
 		}
 
 		public function test_stored_colours_reach_the_buttons_only_when_painting_is_on(): void {
@@ -151,7 +152,10 @@ namespace {
 				),
 				'sgs-look-5e6f7a8b'
 			);
-			$this->assertSame( '.sgs-filter-look.sgs-look-5e6f7a8b select.orderby{background-color:#FFFAF0;border-style:solid;border-width:2px;border-color:#3A2A22;border-radius:999px;font-weight:700;}', $css );
+			// The border prints through the shared assembler (all four sides); the corner is checked by CommerceLookBorderPartsTest, whose
+			// child process loads the style-engine stub the assembler reads.
+			$this->assertStringContainsString( '{background-color:#FFFAF0;border-style:solid;border-width:2px 2px 2px 2px;border-color:#3A2A22;', $css );
+			$this->assertStringContainsString( 'font-weight:700;}', $css );
 		}
 
 		public function test_sort_select_extras(): void {
@@ -193,9 +197,9 @@ namespace {
 		}
 
 		public function test_render_filter_scopes_the_block_and_appends_the_rule(): void {
-			$out = \SGS\Blocks\sgs_inject_filter_look( self::SORT, array( 'blockName' => 'woocommerce/catalog-sorting', 'attrs' => array( 'sgsSortBorderRadius' => '999px' ) ) );
+			$out = \SGS\Blocks\sgs_inject_filter_look( self::SORT, array( 'blockName' => 'woocommerce/catalog-sorting', 'attrs' => array( 'sgsSortBorderWidth' => '2px' ) ) );
 			$this->assertMatchesRegularExpression( '/class="sgs-filter-look sgs-look-5e6f7a8b woocommerce/', $out );
-			$this->assertStringContainsString( '<style>.sgs-filter-look.sgs-look-5e6f7a8b select.orderby{border-radius:999px;}</style>', $out );
+			$this->assertStringContainsString( '<style>.sgs-filter-look.sgs-look-5e6f7a8b select.orderby{border-style:solid;border-width:2px 2px 2px 2px;}</style>', $out );
 			$this->assertStringNotContainsString( 'style="', $out );
 		}
 
@@ -209,7 +213,6 @@ namespace {
 			$css = \SGS\Blocks\sgs_filter_look_chips_css(
 				array(
 					'sgsChipFontSize' => '15px',
-					'sgsChipRadius'   => '999px',
 					'sgsChipPadding'  => array(
 						'top'    => '0px',
 						'right'  => '18px',
@@ -219,7 +222,7 @@ namespace {
 				),
 				'sgs-look-1a2b3c4d'
 			);
-			$this->assertStringContainsString( '.sgs-filter-look.sgs-look-1a2b3c4d .wc-block-product-filter-chips__item{font-size:15px;border-radius:999px;padding-top:0px;padding-right:18px;padding-bottom:0px;padding-left:18px;}', $css );
+			$this->assertStringContainsString( '.sgs-filter-look.sgs-look-1a2b3c4d .wc-block-product-filter-chips__item{font-size:15px;padding-top:0px;padding-right:18px;padding-bottom:0px;padding-left:18px;}', $css );
 			// One side set prints that side alone; an unsafe or empty value prints nothing.
 			$this->assertStringContainsString( '__item{padding-left:12px;}', \SGS\Blocks\sgs_filter_look_chips_css( array( 'sgsChipPadding' => array( 'left' => '12px' ) ), 'sgs-look-1a2b3c4d' ) );
 			$this->assertSame( '', \SGS\Blocks\sgs_filter_look_chips_css( array( 'sgsChipFontSize' => '', 'sgsChipRadius' => '', 'sgsChipPadding' => array() ), 'sgs-look-1a2b3c4d' ) );

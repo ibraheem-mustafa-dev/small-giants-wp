@@ -9,6 +9,8 @@
  * these pins are the bar for "today's look when unset". The looks the old settings produced are pinned apart, in computed styles:
  * tests/playwright/button-migration/probe.mjs and tests/fixtures/button-migration/looks-before.json.
  *
+ * Re-recorded 2026-12-04 after the button kit's border moved onto sgs_border_element_decls: per selector and context the declaration sets are unchanged (checked old against new, every rule); only the order of declarations and of rules differs.
+ *
  * Re-record the pins (only when a render change is intended) with SGS_WRITE_PINS=1.
  *
  * Run with: php vendor/phpunit/phpunit/phpunit --filter ButtonMigrationDefaultsPinTest

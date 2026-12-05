@@ -2,17 +2,22 @@
 /**
  * Grid-item defaults (Spec 32 FR-32-12) for SGS_Container_Wrapper.
  *
- * A grid container (`layout: grid`) carries six default values for its cells:
- * padding, ground, corner radius, border, shadow and text colour. They travel
- * as `--sgs-gi-*` custom-property VALUES on the grid element; the one
- * zero-specificity consumer in `src/blocks/container/style.css` paints them on
- * every direct cell, whatever block the cell is, at both depths (cells directly
- * under the container and cells under its `.sgs-container__inner` band). The
- * states a custom property cannot express (background/text-colour gradients and
- * hover, the border-gradient ring) are scoped rules emitted here against the
- * same two cell depths, at specificity (0,1,0) so they beat the zero-specificity
- * consumer whatever the stylesheet order, while a cell's own scoped rule (printed
- * later in the document, inside the grid) still wins a tie.
+ * A grid container (`layout: grid`) carries default values for its cells:
+ * padding, ground, border and corner radius, shadow and text colour. Padding,
+ * ground, shadow and text colour travel as `--sgs-gi-*` custom-property VALUES
+ * on the grid element; the one zero-specificity consumer in
+ * `src/blocks/container/style.css` paints them on every direct cell, whatever
+ * block the cell is, at both depths (cells directly under the container and
+ * cells under its `.sgs-container__inner` band). The border (width, style,
+ * colour, gradient ring, hover colour and corner radius, `gridItem*` through
+ * `SgsBorderControl`) is assembled by `sgs_border_element_decls()`: its resting
+ * declarations print on a zero-specificity rule over the same two cell depths
+ * (a default a cell's own styling beats), its ring and hover rules at (0,1,0).
+ * The other states a custom property cannot express (background/text-colour
+ * gradients and hover) are scoped rules emitted here against the same two cell
+ * depths, at specificity (0,1,0) so they beat the zero-specificity consumer
+ * whatever the stylesheet order, while a cell's own scoped rule (printed later
+ * in the document, inside the grid) still wins a tie.
  *
  * A cell is any direct child that is neither the band wrapper nor a decorative
  * layer the wrapper itself renders (background image/video/SVG/overlay/shape
@@ -65,8 +70,9 @@ if ( ! function_exists( 'sgs_grid_item_settings' ) ) {
 	 * (an array where a string belongs) reads as unset, so a malformed stored
 	 * value can never reach a string-typed helper.
 	 *
-	 * Padding and corner radius are tier-of-box objects; they emit through the
-	 * wrapper's responsive tier path, not here.
+	 * Padding is a tier-of-box object and emits through the wrapper's responsive
+	 * tier path; the border and its corner radius are assembled by
+	 * sgs_grid_item_border_css(). Neither is read here.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return array<string,string> Normalised settings keyed by attribute name.
@@ -77,7 +83,6 @@ if ( ! function_exists( 'sgs_grid_item_settings' ) ) {
 			'gridItemBackgroundHover',
 			'gridItemBackgroundGradient',
 			'gridItemBackgroundHoverGradient',
-			'gridItemBorder',
 			'gridItemShadow',
 			'gridItemShadowColour',
 			'gridItemTextColour',
@@ -90,36 +95,14 @@ if ( ! function_exists( 'sgs_grid_item_settings' ) ) {
 			$value       = $attributes[ $key ] ?? '';
 			$out[ $key ] = is_array( $value ) || is_object( $value ) ? '' : (string) $value;
 		}
-		$out['gridItemBorderGradient']      = sgs_css_gradient_value( (string) ( is_string( $attributes['gridItemBorderGradient'] ?? null ) ? $attributes['gridItemBorderGradient'] : '' ) );
-		$out['gridItemBorderGradientHover'] = sgs_css_gradient_value( (string) ( is_string( $attributes['gridItemBorderGradientHover'] ?? null ) ? $attributes['gridItemBorderGradientHover'] : '' ) );
 		return $out;
-	}
-}
-
-if ( ! function_exists( 'sgs_grid_item_border_value' ) ) {
-	/**
-	 * Resolve a `gridItemBorder` shorthand ("1px solid primary") to a safe CSS
-	 * `border` value: width and style as written, the colour through
-	 * sgs_colour_value() so a palette slug becomes its preset custom property.
-	 *
-	 * @param string $raw Stored shorthand.
-	 * @return string CSS border value, or '' when nothing usable is set.
-	 */
-	function sgs_grid_item_border_value( string $raw ): string {
-		$safe = trim( (string) preg_replace( '/[^A-Za-z0-9\s%(),.\-#]/', '', $raw ) );
-		if ( '' === $safe ) {
-			return '';
-		}
-		$parts  = sgs_grid_border_parts( $safe );
-		$colour = '' !== $parts['colour'] ? sgs_colour_value( $parts['colour'] ) : '';
-		return trim( implode( ' ', array_filter( array( $parts['width'], $parts['style'], $colour ), 'strlen' ) ) );
 	}
 }
 
 if ( ! function_exists( 'sgs_grid_item_vars' ) ) {
 	/**
 	 * The resting `--sgs-gi-*` declarations from the flat settings (ground,
-	 * border, shadow, text colour). The background gradient, when valid, is the
+	 * shadow, text colour). The background gradient, when valid, is the
 	 * ground value itself: the consumer's `background` shorthand takes either.
 	 *
 	 * @param array<string,string> $s Settings from sgs_grid_item_settings().
@@ -134,10 +117,6 @@ if ( ! function_exists( 'sgs_grid_item_vars' ) ) {
 		if ( '' !== $ground ) {
 			$gi[] = '--sgs-gi-bg:' . esc_attr( $ground );
 		}
-		$border = sgs_grid_item_border_value( $s['gridItemBorder'] );
-		if ( '' !== $border ) {
-			$gi[] = '--sgs-gi-border:' . esc_attr( $border );
-		}
 		if ( '' !== $s['gridItemShadow'] ) {
 			$shadow = sgs_shadow_value_composed( $s['gridItemShadow'], $s['gridItemShadowColour'] );
 			if ( '' !== $shadow ) {
@@ -151,16 +130,39 @@ if ( ! function_exists( 'sgs_grid_item_vars' ) ) {
 	}
 }
 
-if ( ! function_exists( 'sgs_grid_item_needs_scoped_css' ) ) {
+if ( ! function_exists( 'sgs_grid_item_value_is_set' ) ) {
 	/**
-	 * Does any grid-item state need a scoped rule (and so a uid)?
+	 * Does a stored border setting hold any value? A string, or a box or tier object with a non-empty string or number
+	 * anywhere inside it.
 	 *
-	 * @param array<string,string> $s Settings from sgs_grid_item_settings().
+	 * @param mixed $value Stored attribute value.
 	 * @return bool
 	 */
-	function sgs_grid_item_needs_scoped_css( array $s ): bool {
-		foreach ( array( 'gridItemBorderGradient', 'gridItemBackgroundHover', 'gridItemBackgroundHoverGradient', 'gridItemTextColourHover', 'gridItemTextColourGradient', 'gridItemTextColourHoverGradient', 'gridItemShadow' ) as $key ) {
-			if ( '' !== $s[ $key ] ) {
+	function sgs_grid_item_value_is_set( $value ): bool {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $inner ) {
+				if ( sgs_grid_item_value_is_set( $inner ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+		return is_scalar( $value ) && '' !== trim( (string) $value );
+	}
+}
+
+if ( ! function_exists( 'sgs_grid_item_border_is_set' ) ) {
+	/**
+	 * Does the grid-item border group hold any value? Every attribute of the group (`gridItemBorderWidth`, `...Style`,
+	 * `...Colour`, `...ColourHover`, `...Gradient`, `...GradientHover`, `...Radius`) starts with the prefix; the paint itself
+	 * reads them only through sgs_border_element_decls().
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return bool
+	 */
+	function sgs_grid_item_border_is_set( array $attributes ): bool {
+		foreach ( $attributes as $key => $value ) {
+			if ( is_string( $key ) && str_starts_with( $key, 'gridItemBorder' ) && sgs_grid_item_value_is_set( $value ) ) {
 				return true;
 			}
 		}
@@ -168,10 +170,77 @@ if ( ! function_exists( 'sgs_grid_item_needs_scoped_css' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_grid_item_needs_scoped_css' ) ) {
+	/**
+	 * Does any grid-item state need a scoped rule (and so a uid)?
+	 *
+	 * @param array<string,string> $s          Settings from sgs_grid_item_settings().
+	 * @param array                $attributes Block attributes, read for the border group.
+	 * @return bool
+	 */
+	function sgs_grid_item_needs_scoped_css( array $s, array $attributes = array() ): bool {
+		foreach ( array( 'gridItemBackgroundHover', 'gridItemBackgroundHoverGradient', 'gridItemTextColourHover', 'gridItemTextColourGradient', 'gridItemTextColourHoverGradient', 'gridItemShadow' ) as $key ) {
+			if ( '' !== $s[ $key ] ) {
+				return true;
+			}
+		}
+		return sgs_grid_item_border_is_set( $attributes );
+	}
+}
+
+if ( ! function_exists( 'sgs_grid_item_border_css' ) ) {
+	/**
+	 * The grid-item border and corner radius at both cell depths, assembled by sgs_border_element_decls().
+	 *
+	 * The resting declarations (width, style, colour, radius, at each device) print on a ZERO-specificity rule, so the
+	 * border stays a default a cell's own styling beats, as the `--sgs-gi-border` consumer was. The gradient ring, the
+	 * `none` override and the hover colour print at (0,1,0) like the other grid-item states.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $uid        The grid container's scope class.
+	 * @return string CSS, '' when nothing is set.
+	 */
+	function sgs_grid_item_border_css( array $attributes, string $uid ): string {
+		if ( ! sgs_grid_item_border_is_set( $attributes ) ) {
+			return '';
+		}
+		$css = '';
+		foreach ( sgs_grid_item_cell_selectors( $uid ) as $cell ) {
+			$border = sgs_border_element_decls(
+				$attributes,
+				'gridItem',
+				$cell,
+				array(
+					'colour'     => array(
+						'base'           => 'gridItemBorderColour',
+						'hover'          => 'gridItemBorderColourHover',
+						'gradient'       => 'gridItemBorderGradient',
+						'hover_gradient' => 'gridItemBorderGradientHover',
+					),
+					'ring_width' => '2px',
+				)
+			);
+			$css .= sgs_emit_tier_decls(
+				':where(' . $cell . ')',
+				array(
+					'desktop' => $border['base'],
+					'tablet'  => $border['tablet'],
+					'mobile'  => $border['mobile'],
+				)
+			);
+			$css .= implode( '', $border['rules'] );
+			if ( $border['hover'] ) {
+				$css .= sgs_hover_state_rules( $cell, implode( ';', $border['hover'] ), ':focus-within' );
+			}
+		}
+		return $css;
+	}
+}
+
 if ( ! function_exists( 'sgs_grid_item_state_css' ) ) {
 	/**
-	 * The scoped grid-item state rules at both cell depths: background hover,
-	 * text-colour gradient and hover, the border-gradient ring, and the shadow's
+	 * The scoped grid-item state rules at both cell depths: the border (sgs_grid_item_border_css()), background hover,
+	 * text-colour gradient and hover, and the shadow's
 	 * automatic lift on hover (sgs_shadow_hover_rules(): on unless the block's
 	 * `shadowLiftOnHover` switch is off or a hover shadow preset replaces it).
 	 *
@@ -182,20 +251,10 @@ if ( ! function_exists( 'sgs_grid_item_state_css' ) ) {
 	 * @return string CSS, '' when nothing is set.
 	 */
 	function sgs_grid_item_state_css( array $s, string $uid, array $attributes = array(), string $block_name = '' ): string {
-		$css = '';
+		$css = sgs_grid_item_border_css( $attributes, $uid );
 		foreach ( sgs_grid_item_cell_selectors( $uid ) as $cell ) {
 			if ( '' !== $s['gridItemShadow'] ) {
 				$css .= sgs_shadow_hover_rules( $cell, $s['gridItemShadow'], $s['gridItemShadowColour'], $attributes, $block_name );
-			}
-
-			if ( '' !== $s['gridItemBorderGradient'] ) {
-				$width = sgs_grid_border_parts( $s['gridItemBorder'] )['width'];
-				$css  .= sgs_border_gradient_css(
-					$cell,
-					$s['gridItemBorderGradient'],
-					'' !== $s['gridItemBorderGradientHover'] ? $s['gridItemBorderGradientHover'] : null,
-					'' !== $width ? $width : '2px'
-				);
 			}
 
 			$bg_hover = sgs_background_paint_decl( $s['gridItemBackgroundHover'], $s['gridItemBackgroundHoverGradient'] );

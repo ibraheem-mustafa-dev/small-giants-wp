@@ -40,6 +40,7 @@ import {
 	LinkPopoverField,
 	SgsLengthControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { usePreviewTier } from '../../utils';
 import { LINK_SOURCES_PAGES } from '../../shared/link-source-options';
 import { flagSizeAtTier, storeSelectorPreviewStyles } from './preview-style';
@@ -472,6 +473,7 @@ export default function Edit( { attributes, setAttributes } ) {
 									} ),
 							},
 						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						radiusValues={ {
 							base: borderRadius?.desktop ?? {},
 							tablet: borderRadius?.tablet ?? {},

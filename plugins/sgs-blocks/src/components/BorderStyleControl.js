@@ -10,17 +10,12 @@
  * `lineSolid`/`lineDashed`/`lineDotted` from `@wordpress/icons`. "None" is
  * reached by clicking the active option again (deselect), not a 4th icon.
  *
- * ── The three icons are the default; the full set is opt-in ───────────
- * The previous hand-rolled `<SelectControl>` this replaces (duplicated
- * across 13 blocks with no shared component) offered
- * None/Solid/Dashed/Dotted/Double/Groove/Ridge/Inset/Outset. Bean confirmed
- * dropping the six rarely-used ones to match native exactly, rather than
- * keeping all nine as icon buttons. `sgs/media` still offers all nine, and the
- * PHP allow-list (`sgs_border_style_allowed()`) accepts them, so a block whose
- * attribute allows them passes `styles={ ALL_BORDER_STYLES }` and gets a
- * select of the nine. The default stays the three icons: a block whose
- * `block.json` enum is shorter would drop a style it does not list on reload,
- * so the full set is the caller's choice, never assumed.
+ * ── The nine styles are the default; the three icons are opt-in ───────
+ * The picker offers the nine styles the PHP allow-list
+ * (`sgs_border_style_allowed()`) accepts, as a select (Bean, 2026-12-04: every
+ * border style control offers all nine). A caller that wants the native
+ * three-icon row passes `styles={ ICON_BORDER_STYLES }`. A stored style outside
+ * the offered list shows as itself so it can be seen and changed.
  *
  * @package SGS\Blocks
  */
@@ -66,15 +61,15 @@ export const ALL_BORDER_STYLES = Object.freeze( [
  * @param {string}   [props.label]   Field label.
  * @param {string}   [props.value]   A border-style keyword, or '' (unset, which paints solid).
  * @param {Function} props.onChange  Receives the next style value ('' on deselecting an icon).
- * @param {string[]} [props.styles]  The keywords to offer. The default is the three icon buttons; any list with a
- *                                   keyword beyond solid, dashed and dotted draws a select of exactly that list.
+ * @param {string[]} [props.styles]  The keywords to offer. The default is all nine (a select); a list of only solid,
+ *                                   dashed and dotted (`ICON_BORDER_STYLES`) draws the three icon buttons.
  * @return {JSX.Element} Controls fragment.
  */
 export default function BorderStyleControl( {
 	label = __( 'Style', 'sgs-blocks' ),
 	value,
 	onChange,
-	styles = ICON_BORDER_STYLES,
+	styles = ALL_BORDER_STYLES,
 } ) {
 	const listed = styles.filter( ( keyword ) => keyword in STYLE_LABELS );
 	if (

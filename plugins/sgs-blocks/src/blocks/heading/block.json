@@ -108,7 +108,9 @@
 								"css:color-gradient": "textColourHoverGradient",
 								"css:text-decoration-color-link": "linkUnderlineColourHover",
 								"css:-webkit-text-stroke-color": "textStrokeColourHover",
-								"css:text-shadow-color": "textShadowColourHover"
+								"css:text-shadow-color": "textShadowColourHover",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					},
@@ -336,28 +338,40 @@
 			}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border instead of a flat colour. Non-empty wins over borderColour at render time (D636)."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"boxShadow": {
 			"type": "string",

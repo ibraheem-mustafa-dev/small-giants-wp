@@ -216,9 +216,10 @@ $border = $inherit_style
 		$root_sel,
 		array(
 			'colour' => array(
-				'base'     => 'borderColour',
-				'hover'    => 'borderColourHover',
-				'gradient' => 'borderColourGradient',
+				'base'           => 'borderColour',
+				'hover'          => 'borderColourHover',
+				'gradient'       => 'borderColourGradient',
+				'hover_gradient' => 'borderColourHoverGradient',
 			),
 		)
 	);

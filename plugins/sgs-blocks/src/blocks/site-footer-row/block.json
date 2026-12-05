@@ -96,6 +96,8 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient",
 								"css:color": "textColourHover",
 								"css:background-image": "textColourHoverGradient"
 							}
@@ -316,28 +318,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour. Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",

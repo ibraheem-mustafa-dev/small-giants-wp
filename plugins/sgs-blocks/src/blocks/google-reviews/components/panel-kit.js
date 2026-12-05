@@ -67,23 +67,16 @@ export function isSet( attributes, attr ) {
 
 /**
  * The value to store when the border-style control is cleared. The control reports '' for "no
- * style", but the preview request validates every attribute against block.json, and an enum that
- * does not list '' rejects it (REST 400, the canvas goes blank). Use the enum's own "none".
+ * style"; this panel stores the keyword "none" (no border), as it did when these attributes
+ * listed their styles as an enum. A border style attribute is now a keyword string or a
+ * per-side / per-device object with no enum, and `sgs_border_style_allowed()` checks each keyword.
  *
  * @param {string} attr  A border-style attribute.
  * @param {string} value What the control reported.
- * @return {string} A value the attribute's enum accepts.
+ * @return {string} The chosen keyword, or "none" when cleared.
  */
 export function borderStyleValue( attr, value ) {
-	if ( value ) {
-		return value;
-	}
-	const allowed = SCHEMA[ attr ]?.enum;
-	return Array.isArray( allowed ) &&
-		! allowed.includes( '' ) &&
-		allowed.includes( 'none' )
-		? 'none'
-		: '';
+	return value || 'none';
 }
 
 /** A setAttributes patch that puts every named attribute back to its block.json default. */

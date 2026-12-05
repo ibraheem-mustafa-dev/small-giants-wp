@@ -9,6 +9,7 @@
  * @package SGS\Blocks
  */
 
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __ } from '@wordpress/i18n';
 import { SelectControl } from '@wordpress/components';
 import {
@@ -194,6 +195,7 @@ export default function ChromeSlotControls( {
 					{ isButton && (
 						<>
 							<SgsBorderControl
+								styleOptions={ ALL_BORDER_STYLES }
 								label={ __( 'Button border', 'sgs-blocks' ) }
 								widthValues={ chromeButtonBorderWidth ?? {} }
 								onWidthChange={ ( next ) =>

@@ -135,7 +135,7 @@
         "animation": false
       },
       "qualifies": {
-        "paintDeclarations": 12,
+        "paintDeclarations": 11,
         "replacedCoreSupports": []
       }
     },
@@ -1431,7 +1431,7 @@
         "animation": false
       },
       "qualifies": {
-        "paintDeclarations": 37,
+        "paintDeclarations": 41,
         "replacedCoreSupports": []
       }
     },

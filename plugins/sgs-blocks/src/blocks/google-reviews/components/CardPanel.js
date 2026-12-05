@@ -46,6 +46,8 @@ const BORDER_ATTRS = [
 	'cardBorderStyle',
 	'cardBorderColour',
 	'cardBorderColourGradient',
+	'cardBorderColourHover',
+	'cardBorderColourHoverGradient',
 	'cardBorderRadius',
 ];
 
@@ -130,6 +132,8 @@ export default function CardPanel( { name, attributes, setAttributes } ) {
 					styleAttr="cardBorderStyle"
 					colourAttr="cardBorderColour"
 					gradientAttr="cardBorderColourGradient"
+					hoverAttr="cardBorderColourHover"
+					hoverGradientAttr="cardBorderColourHoverGradient"
 					radiusAttr="cardBorderRadius"
 					contrastAgainst={ cardBackdrop }
 					{ ...shared }

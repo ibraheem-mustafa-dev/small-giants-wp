@@ -36,6 +36,7 @@ import {
 	textRow,
 	LinkPopoverField,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { LINK_SOURCES_WEB } from '../../shared/link-source-options';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
@@ -555,6 +556,7 @@ export default function Edit( { attributes, setAttributes } ) {
 									} ),
 							},
 						] }
+						styleOptions={ ALL_BORDER_STYLES }
 						contrastAgainst={ backgroundColour }
 						radiusValues={ {
 							base: borderRadius?.desktop ?? {},

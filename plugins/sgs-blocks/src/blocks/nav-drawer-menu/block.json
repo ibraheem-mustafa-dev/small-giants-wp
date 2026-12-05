@@ -328,6 +328,14 @@
 						"css:box-shadow": "submenuShadow",
 						"css:box-shadow-color": "submenuShadowColour"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color-gradient": "submenuBorderColourHoverGradient",
+								"css:border-color": "submenuBorderColourHover"
+							}
+						}
+					},
 					"_note": "The open accordion SECTION — <ul class=\"sgs-nav-drawer-menu__submenu\"> — as distinct from the links inside it, which are the `sublink` element (Spec 36 section 14 FR-41-9). Base only: NO `states` key at all, because the panel has neither a hover nor a current state for any property. Its visibility is a binary open/closed disclosure toggled by the trigger; once open the pointer is always over an interactive CHILD, so a pointer-driven change on the panel surface itself is never perceivable — the hoverable surface inside the panel is the LINK background (submenuLinkBg / submenuLinkBgHover / submenuLinkBgCurrent on `sublink`). Recorded as `supports.sgs.colourExemptions.submenu-bg` and `.submenu-border`. `\"prefix\": \"\"` for the same reason `sublink` carries it: a `submenu` prefix would claim submenuColour* and the submenu typography family, which belong to the LINK. Every member is therefore explicit. submenuBorderRadius, submenuShadow and submenuShadowColour paint the section's own box (includes/nav-drawer-menu-section-css.php::sgs_nav_drawer_menu_section_box_css). submenuMinWidth is not declared here: a section is exactly as wide as the drawer, so a minimum width has nothing to protect against."
 				},
 				"item-dimmed": {
@@ -398,6 +406,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "caretBoxBorderColourHover",
 								"css:box-shadow": "caretBoxShadowHover",
 								"css:box-shadow-color": "caretBoxShadowColourHover"
 							}
@@ -955,14 +964,27 @@
 			"description": "Border width box of the expander circle (one box for every device, the SgsBorderControl family). Unset: no border."
 		},
 		"caretBoxBorderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid",
 			"description": "Border style of the expander circle; written only alongside a width."
 		},
 		"caretBoxBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border colour of the expander circle at rest."
+		},
+		"caretBoxBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"caretBoxBorderColourOpen": {
 			"type": "string",
@@ -1202,7 +1224,10 @@
 			"description": "Per tier media height. Unset 112px."
 		},
 		"itemMediaRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Media corner radius."
 		},
@@ -1323,11 +1348,19 @@
 			"description": "CSS gradient string painting the featured item's PILL-form :hover/:focus-visible background (mirrors featuredBgGradient). Non-empty wins over the resolved featuredBgHover slug/hex. Same WCAG-skip rationale as featuredBgGradient: the hover foreground uses the operator's own flat featuredColourHover (falling back to featuredColour) rather than computing WCAG contrast against a gradient."
 		},
 		"featuredRadius": {
-			"type": "number",
+			"type": [
+				"number",
+				"string",
+				"object"
+			],
 			"default": 8
 		},
 		"featuredRadiusHover": {
-			"type": "number"
+			"type": [
+				"number",
+				"string",
+				"object"
+			]
 		},
 		"featuredFontWeight": {
 			"type": "number",
@@ -1506,7 +1539,10 @@
 			"description": "Default is OFF (empty object, no border painted) until the operator sets a width. On a vertical list (this block, rendered inside a nav-drawer, or a submenu-root stacked in-drawer) the bottom edge is geometrically a ROW SEPARATOR between two adjacent rows; on the horizontal bar (sgs/nav-bar-menu's copy of this attribute family) the identical bottom edge is the ITEM UNDERLINE. See nav-menu-css.php's item-border comment for the full reasoning. Not to be confused with `separators`, the independent line between top-level rows (FR-41-37)."
 		},
 		"itemBorderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"itemBorderRadius": {
@@ -1520,12 +1556,18 @@
 			"description": "A FLAT corner object of CSS length STRINGS, read by sgs_corner_object_longhands(), which looks for exactly topLeft / topRight / bottomRight / bottomLeft. NOT the {\"desktop\":{}} tier envelope — that shape belongs to BLOCK-ROOT radii read by sgs_border_radius_tiers(); used here it would carry no corner keys, the helper would return null, and the radius would silently vanish. Per-element precedent: sgs/product-card::ctaBorderRadius."
 		},
 		"itemBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "border-light",
 			"description": "FR-41-36 locked default: underline/row-separator colour at rest (bar: item underline; drawer: row separator — see itemBorderWidth's note)."
 		},
 		"itemBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "accent",
 			"description": "FR-41-36 locked default: underline/row-separator colour on hover."
 		},
@@ -1615,17 +1657,40 @@
 			"default": {}
 		},
 		"submenuBorderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"submenuBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"submenuBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"submenuBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Normal-state gradient sibling of submenuBorderColour; non-empty wins over the flat colour."
+		},
+		"submenuBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"submenuFontFamily": {
 			"type": "string",
@@ -1899,7 +1964,10 @@
 			"description": "Badge chip padding, a {desktop,tablet,mobile} tier object of {top,right,bottom,left}. Empty keeps the stylesheet's em-based default."
 		},
 		"itemBadgeBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Badge chip corner radius (CSS length). Empty keeps the stylesheet default."
 		},

@@ -113,7 +113,9 @@
 						"hover": {
 							"attrMap": {
 								"css:color": "textColourHover",
-								"css:color-gradient": "textColourHoverGradient"
+								"css:color-gradient": "textColourHoverGradient",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					},
@@ -366,7 +368,15 @@
 					},
 					"_note": "The card box of each entry in a horizontal timeline (background, padding, border, radius, shadow), printed on the entry element only when orientation is horizontal. With contentLayout 'same-side' the entry also becomes a two-column card (text on one side, media on the other, contentSide choosing the text side) from 768px up.",
 					"absentIn": [ "vertical" ],
-					"absentWhy": "The card box prints only for the horizontal orientation."
+					"absentWhy": "The card box prints only for the horizontal orientation.",
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "cardBorderColourHover",
+								"css:border-color-gradient": "cardBorderColourHoverGradient"
+							}
+						}
+					}
 				},
 				"dateRing": {
 					"selector": ".sgs-timeline__date",
@@ -394,7 +404,9 @@
 						"hover": {
 							"attrMap": {
 								"css:background-color": "dateRingBackgroundColourHover",
-								"css:background-image": "dateRingBackgroundColourHoverGradient"
+								"css:background-image": "dateRingBackgroundColourHoverGradient",
+								"css:border-color": "dateRingBorderColourHover",
+								"css:border-color-gradient": "dateRingBorderColourHoverGradient"
 							}
 						}
 					},
@@ -1057,26 +1069,38 @@
 			"default": {}
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ::before ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour at render time."
 		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
@@ -1502,16 +1526,38 @@
 			"description": "Horizontal timeline: border width of each entry card (per-side box, or a tier object of boxes)."
 		},
 		"cardBorderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": ["none", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"]
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
 		},
 		"cardBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"cardBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"cardBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"cardBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"cardShadow": {
@@ -1558,16 +1604,38 @@
 			"description": "Horizontal timeline: border width of the year ring (per-side box, or a tier object of boxes)."
 		},
 		"dateRingBorderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": ["none", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"]
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
 		},
 		"dateRingBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"dateRingBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"dateRingBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"dateRingBorderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"dateRingShadow": {
@@ -1905,11 +1973,11 @@
 		"entryShape": {"type":"object","_generated":"media-atoms"},
 		"entryRadius": {"type":"object","_generated":"media-atoms"},
 		"entryBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"entryBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"entryBorderColour": {"type":"string","_generated":"media-atoms"},
-		"entryBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"entryBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"entryBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"}
+		"entryBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"entryBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"entryBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"entryBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"entryBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"}
 	},
 	"render": "file:./render.php",
 	"viewScriptModule": "file:./view.js",

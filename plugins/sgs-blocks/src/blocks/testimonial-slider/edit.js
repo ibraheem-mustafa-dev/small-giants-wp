@@ -32,6 +32,7 @@ import {
 	resolveColourToken,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { resolveResponsiveTier } from '../../utils/responsive';
 import {
 	containerWrapperPreview,
@@ -101,8 +102,6 @@ export default function Edit( { attributes, setAttributes } ) {
 		cardStyle,
 		backgroundColour,
 		backgroundColourGradient,
-		borderColourHover,
-		borderColourHoverGradient,
 		transitionDuration,
 		transitionEasing,
 		changeTransition,
@@ -218,27 +217,6 @@ export default function Edit( { attributes, setAttributes } ) {
 						attributes,
 						setAttributes,
 					} ),
-					{
-						key: 'border',
-						label: __( 'Border colour', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: borderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										borderColourHover: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: borderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										borderColourHoverGradient: val ?? '',
-									} ),
-							},
-						],
-					},
 					...builtinButtonColourRows( {
 						attributes,
 						setAttributes,
@@ -812,19 +790,42 @@ export default function Edit( { attributes, setAttributes } ) {
 									'Border colour',
 									'sgs-blocks'
 								) }
-								colourValue={ attributes.borderColour }
-								onColourChange={ ( val ) =>
-									setAttributes( { borderColour: val ?? '' } )
-								}
-								colourGradientValue={
-									attributes.borderColourGradient
-								}
-								onColourGradientChange={ ( val ) =>
-									setAttributes( {
-										borderColourGradient: val ?? '',
-									} )
-								}
-								colourLinked={ true }
+								colourStates={ [
+									{
+										key: 'normal',
+										label: __( 'Normal', 'sgs-blocks' ),
+										value: attributes.borderColour,
+										onChange: ( val ) =>
+											setAttributes( {
+												borderColour: val ?? '',
+											} ),
+										gradientValue:
+											attributes.borderColourGradient,
+										onGradientChange: ( val ) =>
+											setAttributes( {
+												borderColourGradient: val ?? '',
+											} ),
+										linked: true,
+									},
+									{
+										key: 'hover',
+										label: __( 'Hover', 'sgs-blocks' ),
+										value: attributes.borderColourHover,
+										onChange: ( val ) =>
+											setAttributes( {
+												borderColourHover: val ?? '',
+											} ),
+										gradientValue:
+											attributes.borderColourHoverGradient,
+										onGradientChange: ( val ) =>
+											setAttributes( {
+												borderColourHoverGradient:
+													val ?? '',
+											} ),
+										linked: true,
+									},
+								] }
+								styleOptions={ ALL_BORDER_STYLES }
 								contrastAgainst={ sliderContrastAgainst }
 								radiusValues={ {
 									base:

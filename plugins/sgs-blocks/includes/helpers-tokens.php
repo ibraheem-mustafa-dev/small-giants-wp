@@ -1339,41 +1339,52 @@ function sgs_resolve_text_colour_or_gradient( ?string $flat_value, ?string $grad
 }
 
 /**
- * Split a `gridItemBorder`-style CSS border SHORTHAND string ("1px solid
- * #ccc") into its width/style/colour parts, order-independent.
+ * The `margin` and `padding` a gradient ring uses to sit exactly over the border it replaces.
  *
- * Mirrors `_gridBorderParts()` in
- * `container/components/ContainerWrapperControls.js` exactly (same
- * whitespace-split + fixed style-word list + width regex classification) —
- * PHP and JS must agree on which token is which, since the editor writes the
- * shorthand and render.php/the wrapper reads it back. Only the width part is
- * used by the gradient mechanism below (the colour part is superseded by the
- * gradient when one is set; the style part is untouched either way).
+ * The ring is a `::before` that grows from the padding edge out to the border edge (a negative margin) and keeps a padding
+ * of the same size, which the mask then cuts away from the centre. Each side takes its own width, so a border that paints
+ * one side paints a ring on that side only.
  *
- * @param string $value Raw shorthand string, e.g. "2px dashed #ccc".
- * @return array{width:string,style:string,colour:string}
+ * @param string|array<string,string> $width One length for every side, or `{top,right,bottom,left}` lengths (an unset side is 0).
+ * @return array{margin: string, padding: string} The two declaration values; one length (or four equal) gives `-W` and `W`.
  */
-function sgs_grid_border_parts( string $value ): array {
-	$parts = array(
-		'width'  => '',
-		'style'  => '',
-		'colour' => '',
-	);
-	$style_words = array( 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset', 'none' );
-	$tokens      = preg_split( '/\s+/', trim( $value ), -1, PREG_SPLIT_NO_EMPTY );
-	if ( ! $tokens ) {
-		return $parts;
-	}
-	foreach ( $tokens as $token ) {
-		if ( '' === $parts['style'] && in_array( strtolower( $token ), $style_words, true ) ) {
-			$parts['style'] = strtolower( $token );
-		} elseif ( '' === $parts['width'] && preg_match( '/^[\d.]+(px|rem|em|%)?$/', $token ) ) {
-			$parts['width'] = $token;
-		} elseif ( '' === $parts['colour'] ) {
-			$parts['colour'] = $token;
+function sgs_border_ring_geometry( $width ): array {
+	$resolve = static function ( $value ): string {
+		$length = is_scalar( $value ) ? ( function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $value ) : (string) $value ) : '';
+		return $length;
+	};
+	if ( is_array( $width ) ) {
+		$sides = array();
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			$length    = $resolve( $width[ $side ] ?? '' );
+			$sides[]   = ( '' === $length || 1 === preg_match( '/^0+(?:\.0+)?(?:[a-z%]+)?$/', $length ) ) ? '0' : $length;
+		}
+		if ( 1 === count( array_unique( $sides ) ) && '0' !== $sides[0] ) {
+			$width = $sides[0];
+		} else {
+			$margin = array_map(
+				static function ( string $length ): string {
+					if ( '0' === $length ) {
+						return '0';
+					}
+					return 1 === preg_match( '/^\d*\.?\d+[a-z%]*$/', $length ) ? '-' . $length : 'calc(-1 * ' . $length . ')';
+				},
+				$sides
+			);
+			return array(
+				'margin'  => implode( ' ', $margin ),
+				'padding' => implode( ' ', $sides ),
+			);
 		}
 	}
-	return $parts;
+	$width = $resolve( $width );
+	if ( '' === $width ) {
+		$width = '2px';
+	}
+	return array(
+		'margin'  => '-' . $width,
+		'padding' => $width,
+	);
 }
 
 /**
@@ -1396,21 +1407,21 @@ function sgs_grid_border_parts( string $value ): array {
  * @param string      $selector     CSS selector for the bordered element (already scoped, e.g. "{$root_sel} .sgs-x__item").
  * @param string      $normal_paint Resolved CSS paint for the resting state. Empty short-circuits to ''.
  * @param string|null $hover_paint  Resolved CSS paint for `:hover`/`:focus-within`. Omitted/empty/identical to $normal_paint = no separate hover rule emitted.
- * @param string      $width        Border thickness, e.g. '1px' / '2px'. Should match the real border-width the mask replaces.
+ * @param string|array<string,string> $width Border thickness, e.g. '1px' / '2px', that should match the real border-width the mask replaces; or
+ *                                           a `{top,right,bottom,left}` array of one length per side, so a ring follows a border that
+ *                                           is thicker on one side and absent on another (an unset side is 0). One length, or four
+ *                                           equal, prints `margin:-W;padding:W`.
  * @return string Scoped CSS (one to two rules), or '' when there is nothing to paint.
  */
-function sgs_border_gradient_css( string $selector, string $normal_paint, ?string $hover_paint = null, string $width = '2px' ): string {
+function sgs_border_gradient_css( string $selector, string $normal_paint, ?string $hover_paint = null, $width = '2px' ): string {
 	if ( '' === $normal_paint ) {
 		return '';
 	}
 
-	$width = function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $width ) : $width;
-	if ( '' === $width ) {
-		$width = '2px';
-	}
+	$ring = sgs_border_ring_geometry( $width );
 
 	$css  = "{$selector}{border-color:transparent;position:relative;background-clip:padding-box;}";
-	$css .= "{$selector}::before{content:\"\";position:absolute;inset:0;margin:-{$width};border-radius:inherit;padding:{$width};background:{$normal_paint};-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}";
+	$css .= "{$selector}::before{content:\"\";position:absolute;inset:0;margin:{$ring['margin']};border-radius:inherit;padding:{$ring['padding']};background:{$normal_paint};-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}";
 
 	if ( null !== $hover_paint && '' !== $hover_paint && $hover_paint !== $normal_paint ) {
 		// Both declarations, not just the pseudo-element's background: a

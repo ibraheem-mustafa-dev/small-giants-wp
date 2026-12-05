@@ -53,6 +53,53 @@
             "position:absolute"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-notice-banner-UID.wp-block-sgs-notice-banner:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner:focus-visible,.sgs-notice-banner-UID.wp-block-sgs-notice-banner:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-notice-banner-UID.wp-block-sgs-notice-banner:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-notice-banner-UID.wp-block-sgs-notice-banner:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner:focus-visible,.sgs-notice-banner-UID.wp-block-sgs-notice-banner:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner:focus-visible::before,.sgs-notice-banner-UID.wp-block-sgs-notice-banner:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-notice-banner-UID.wp-block-sgs-notice-banner": [
             "border-radius:8px"

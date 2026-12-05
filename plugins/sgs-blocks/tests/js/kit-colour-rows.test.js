@@ -102,10 +102,10 @@ describe( 'builtinButtonColourRows', () => {
 } );
 
 describe( 'carouselDotsColourRows and carouselControlsColourRows', () => {
-	test( 'the dots give the headed Dot row and the Dot border row', () => {
+	test( 'the dots give the headed Dot row only (the border sits in the shared border control)', () => {
 		declare( { carouselDots: DOTS } );
 		const rows = CarouselDotsPanel.carouselDotsColourRows( args( { prefix: 'dot' } ) );
-		expect( rows.map( ( r ) => r.key ) ).toEqual( [ 'dot-dot', 'dot-border' ] );
+		expect( rows.map( ( r ) => r.key ) ).toEqual( [ 'dot-dot' ] );
 		expect( rows[ 0 ].heading ).toBe( 'Carousel dots' );
 	} );
 
@@ -117,7 +117,7 @@ describe( 'carouselDotsColourRows and carouselControlsColourRows', () => {
 	test( 'carouselControlsColourRows joins the arrow and dot rows', () => {
 		declare( { builtinButtons: [ ARROW ], carouselDots: DOTS } );
 		const keys = carouselControlsColourRows( args() ).map( ( r ) => r.key );
-		expect( keys ).toEqual( [ 'arrow-background', 'arrow-text', 'arrow-border', 'dot-dot', 'dot-border' ] );
+		expect( keys ).toEqual( [ 'arrow-background', 'arrow-text', 'arrow-border', 'dot-dot' ] );
 	} );
 } );
 

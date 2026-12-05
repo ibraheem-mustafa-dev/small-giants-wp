@@ -27,6 +27,13 @@ import {
 	MediaElementPanel,
 	RowWrapPanel,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import { BuyboxExtraPanels, getBuyboxExtraColourRows } from './inspector-extra';
 import { BuyboxExtraSettingsPanels2 } from './inspector-extra-2';
 import {
@@ -519,7 +526,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ attributes.borderWidth ?? {} }
+						widthValues={ borderWidthBox( attributes.borderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
 						}
@@ -528,31 +535,27 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { borderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ attributes.borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
-						colourLinked={ true }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'borderColour',
+								hover: 'borderColourHover',
+								gradient: 'borderColourGradient',
+								hoverGradient: 'borderColourHoverGradient',
+							},
+						} ) }
 						contrastAgainst={ buyboxContrastAgainst }
-						radiusValues={ {
-							base: attributes.borderRadius?.desktop ?? {},
-							tablet: attributes.borderRadius?.tablet ?? {},
-							mobile: attributes.borderRadius?.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = tier === 'base' ? 'desktop' : tier;
-							setAttributes( {
-								borderRadius: {
-									...attributes.borderRadius,
-									[ key ]: next,
-								},
-							} );
-						} }
+						radiusValues={ borderRadiusTiers(
+							attributes.borderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'borderRadius'
+						) }
 					/>
 				</PanelBody>
 

@@ -35,6 +35,7 @@ import {
 	LinkUnderlineControl,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import SlotPicture from '../../components/media/SlotPicture';
 import ReviewLineBorder from './ReviewLineBorder';
 import metadata from './block.json';
@@ -434,8 +435,6 @@ export default function Edit( {
 		nameFontSize,
 		backgroundColour,
 		backgroundColourGradient,
-		borderColourHover,
-		borderColourHoverGradient,
 		transitionDuration,
 		transitionEasing,
 		scaleHover,
@@ -682,8 +681,8 @@ export default function Edit( {
 			   scattered DesignTokenPicker rows that used to sit in "Rating
 			   appearance" (ratingColour), "Typography" (quoteColour/
 			   summaryColour/nameColour/roleColour/orgColour) and "Hover
-			   states" (backgroundColourHover/textColourHover/
-			   borderColourHover) below.
+			   states" (backgroundColourHover/textColourHover) below; the border's hover colour is the Hover tab of the
+			   Border panel's colour control.
 			   Background + text are WP-NATIVE colours (block.json
 			   `supports.color.background/text`, read from
 			   `style.color.background`/`style.color.text` by render.php's
@@ -692,13 +691,8 @@ export default function Edit( {
 			   (block.json), this panel's Normal state is the ONLY way to set
 			   them, paired with the existing backgroundColourHover/
 			   textColourHover custom attrs (render.php:419-424, scoped
-			   `:hover{}` rule). Border colour's Normal state stays on WP's
-			   native Border ToolsPanel (`__experimentalBorder.color` was
-			   NOT turned off — width/style/radius have no SGS-custom
-			   equivalent on this block, so removing color alone would just
-			   split one native control family across two UIs); this panel
-			   only carries borderColourHover, which has no native
-			   equivalent (WP has no hover-state border colour). quote/
+			   `:hover{}` rule). The border colour (Normal and Hover) is in the
+			   Border panel, not here. quote/
 			   summary/name/role/org colours are single-state (no hover
 			   attribute exists for any of them in block.json) — confirmed
 			   via block.json's attributes list + render.php:135-251. Rating
@@ -788,27 +782,6 @@ export default function Edit( {
 								}
 							/>
 						),
-					},
-					{
-						key: 'border',
-						label: __( 'Border colour (hover)', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: borderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										borderColourHover: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: borderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										borderColourHoverGradient: val ?? '',
-									} ),
-							},
-						],
 					},
 					{
 						/* Name colour — was a bare DesignTokenPicker inside the
@@ -959,7 +932,10 @@ export default function Edit( {
 			{ /* ── Settings tab (behaviour, content, structural choices) ── */ }
 			<InspectorControls>
 				{ /* ── Variant picker (visual thumbnail grid) ── */ }
-				<PanelBody initialOpen={ false } title={ __( 'Layout variant', 'sgs-blocks' ) }>
+				<PanelBody
+					initialOpen={ false }
+					title={ __( 'Layout variant', 'sgs-blocks' ) }
+				>
 					<BaseControl
 						__nextHasNoMarginBottom
 						help={ __(
@@ -1405,19 +1381,42 @@ export default function Edit( {
 									'Border colour',
 									'sgs-blocks'
 								) }
-								colourValue={ attributes.borderColour }
-								onColourChange={ ( val ) =>
-									setAttributes( { borderColour: val ?? '' } )
-								}
-								colourGradientValue={
-									attributes.borderColourGradient
-								}
-								onColourGradientChange={ ( val ) =>
-									setAttributes( {
-										borderColourGradient: val ?? '',
-									} )
-								}
-								colourLinked={ true }
+								colourStates={ [
+									{
+										key: 'normal',
+										label: __( 'Normal', 'sgs-blocks' ),
+										value: attributes.borderColour,
+										onChange: ( val ) =>
+											setAttributes( {
+												borderColour: val ?? '',
+											} ),
+										gradientValue:
+											attributes.borderColourGradient,
+										onGradientChange: ( val ) =>
+											setAttributes( {
+												borderColourGradient: val ?? '',
+											} ),
+										linked: true,
+									},
+									{
+										key: 'hover',
+										label: __( 'Hover', 'sgs-blocks' ),
+										value: attributes.borderColourHover,
+										onChange: ( val ) =>
+											setAttributes( {
+												borderColourHover: val ?? '',
+											} ),
+										gradientValue:
+											attributes.borderColourHoverGradient,
+										onGradientChange: ( val ) =>
+											setAttributes( {
+												borderColourHoverGradient:
+													val ?? '',
+											} ),
+										linked: true,
+									},
+								] }
+								styleOptions={ ALL_BORDER_STYLES }
 								contrastAgainst={ testimonialContrastAgainst }
 								radiusValues={ {
 									base:

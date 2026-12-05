@@ -68,7 +68,7 @@ class RenderIndex:
     """Reads each PHP file once and parses it only when a group's attribute names, or the assembler, appear in it."""
 
     def __init__(self):
-        self._raw, self._clean, self._calls, self._els, self._q, self._cq = {}, {}, {}, {}, {}, {}
+        self._raw, self._clean, self._calls, self._els, self._q, self._cq, self._kits = {}, {}, {}, {}, {}, {}, {}
 
     def raw(self, path):
         if path not in self._raw:
@@ -92,6 +92,15 @@ class RenderIndex:
             self._cq[path] = set(QUOTED.findall(self.clean(path)))
         return self._cq[path]
 
+    def kit_prefixes(self, path, package):
+        """The literal prefixes the file passes to the kit's function (read once per file)."""
+        key = (path, package)
+        if key not in self._kits:
+            call = KIT_CALLS[package]
+            text = self.raw(path)
+            self._kits[key] = set(call.findall(BE.blank_comments(text))) if any(fn in text for fn in KIT_FUNCTIONS[package]) else set()
+        return self._kits[key]
+
     def calls(self, path):
         if path not in self._calls:
             self._calls[path] = assembler_calls(self.raw(path)) if BE.ASSEMBLER in self.raw(path) else []
@@ -105,6 +114,20 @@ class RenderIndex:
 
 # The assembler's own file names every attribute it can read; it paints for no block by itself.
 NOT_A_PAINTER = {'includes/helpers-border-style.php'}
+
+# A shared kit's painter: it calls the assembler once with the kit's own attribute keys and a variable prefix and
+# selector, so no call carries a block's literal prefix. A group whose roles the kit generates is painted through the
+# assembler when its package's painter file calls it.
+KIT_PAINTERS = {
+    'button-kit': 'includes/helpers-button-style.php',
+    'carousel-dots': 'includes/helpers-carousel-dots.php',
+    'media-atoms': 'includes/media/atoms/shape.php',
+}
+# A kit function a block calls with the group's literal prefix: the whole group is the kit's, whether or not the generator marked
+# each of its attributes (a block that declares one itself keeps it unmarked).
+# sgs_button_kit_css() paints a button's whole look and its border through sgs_button_element_style_css().
+KIT_FUNCTIONS = {'button-kit': ('sgs_button_element_style_css', 'sgs_button_kit_css')}
+KIT_CALLS = {package: re.compile(r"(?:%s)\(\s*[^,]+,\s*'(\w*)'" % '|'.join(fns)) for package, fns in KIT_FUNCTIONS.items()}
 
 
 def render_path(group, index, php_files=None):
@@ -141,6 +164,16 @@ def render_path(group, index, php_files=None):
             for el in index.elements(path):
                 if el['prefix'] == prefix:
                     descriptors.setdefault(rel(path), el)
+    kit_packages = {package for package in gen.values() if package in KIT_PAINTERS}
+    for path in (php_files if php_files is not None else php_files_for(block)):
+        for package in KIT_CALLS:
+            if prefix in index.kit_prefixes(path, package):
+                kit_packages.add(package)
+    for package in kit_packages:
+        painter = KIT_PAINTERS[package]
+        if index.calls(os.path.join(PLUGIN, painter)):
+            for role in names:
+                covered.setdefault(role, painter)
     painted = [r for r in ('width', 'style', 'colour', 'gradient', 'radius') if r in names]
     outside = [r for r in painted if r not in covered]
     hover_unmapped = []

@@ -58,6 +58,35 @@ jest.mock( '../../src/components/SgsLengthControl', () => ( {
 		require( 'react' ).createElement( 'input', { 'aria-label': label, type: 'text', value: value ?? '', onChange: ( e ) => onChange( e.target.value ) } ),
 } ) );
 
+/**
+ * Stand-in for `SgsBorderControl`: it shows what it was handed (as JSON in data attributes) and one button per write, so a test
+ * reads the values the panel passes in and the attribute each write lands on.
+ */
+jest.mock( '../../src/components/SgsBorderControl', () => ( {
+	__esModule: true,
+	default: ( props ) => {
+		const r = require( 'react' );
+		const call = ( name, ...args ) => () => props[ name ]( ...args );
+		return r.createElement(
+			'div',
+			{
+				'data-border-control': props.label,
+				'data-width': JSON.stringify( props.widthValues ),
+				'data-radius': JSON.stringify( props.radiusValues ),
+				'data-style-options': String( ( props.styleOptions || [] ).length ),
+				'data-has-hover': String( ( props.colourStates || [] ).some( ( st ) => 'hover' === st.key ) ),
+			},
+			[
+				[ 'width', call( 'onWidthChange', { top: '2px', right: '2px', bottom: '2px', left: '2px' } ) ],
+				[ 'style', call( 'onStyleChange', 'dashed' ) ],
+				[ 'colour', () => props.colourStates[ 0 ].onChange( 'primary' ) ],
+				[ 'hover', () => props.colourStates[ 1 ].onChange( 'accent' ) ],
+				[ 'radius', call( 'onRadiusChange', 'base', { topLeft: '4px' } ) ],
+			].map( ( [ key, onClick ] ) => mockBtn( { key, 'data-write': key }, onClick ) )
+		);
+	},
+} ) );
+
 jest.mock( '../../src/components/SgsColourPanel', () => ( {
 	__esModule: true,
 	default: ( { rows } ) =>
@@ -133,15 +162,17 @@ describe( 'CarouselDotsPanel: when it shows', () => {
 		m.unmount();
 	} );
 
-	test( 'a declared block shows the colour rows and the five lengths, under the declared label', async () => {
+	test( 'a declared block shows the dot colour row, the three lengths and the border control, under the declared label', async () => {
 		declare( DOTS );
 		const m = await mount();
 		expect( m.q( '[data-colour-row="dot-dot"]' ).getAttribute( 'data-heading' ) ).toBe( 'Navigation dots' );
-		expect( m.q( '[data-colour-row="dot-border"]' ) ).not.toBeNull();
+		expect( m.q( '[data-colour-row="dot-border"]' ) ).toBeNull();
 		expect( m.q( '[data-panel="Navigation dots"]' ) ).not.toBeNull();
-		[ 'Dot size', 'Current dot width', 'Space between dots', 'Dot border width', 'Dot corner radius' ].forEach( ( l ) =>
-			expect( m.q( `input[aria-label="${ l }"]` ) ).not.toBeNull()
-		);
+		[ 'Dot size', 'Current dot width', 'Space between dots' ].forEach( ( l ) => expect( m.q( `input[aria-label="${ l }"]` ) ).not.toBeNull() );
+		const border = m.q( '[data-border-control="Dot border width"]' );
+		expect( border ).not.toBeNull();
+		expect( border.getAttribute( 'data-has-hover' ) ).toBe( 'true' );
+		expect( border.getAttribute( 'data-style-options' ) ).toBe( '9' );
 		m.unmount();
 	} );
 } );
@@ -168,12 +199,28 @@ describe( 'CarouselDotsPanel: what it writes', () => {
 		m.unmount();
 	} );
 
-	test( 'a single length writes a string, and clearing it removes the attribute', async () => {
+	test( 'the border control writes the box, style, colour, hover colour and per-device radius under {prefix}{Base}', async () => {
 		declare( DOTS );
-		const m = await mount( {}, { dotRadius: '4px' } );
-		m.type( 'input[aria-label="Dot corner radius"]', '' );
-		m.type( 'input[aria-label="Dot border width"]', '2px' );
-		expect( written( m ) ).toEqual( { dotRadius: undefined, dotBorderWidth: '2px' } );
+		const m = await mount();
+		[ 'width', 'style', 'colour', 'hover', 'radius' ].forEach( ( key ) => m.click( `[data-write="${ key }"]` ) );
+		expect( written( m ) ).toEqual( {
+			dotBorderWidth: { top: '2px', right: '2px', bottom: '2px', left: '2px' },
+			dotBorderStyle: 'dashed',
+			dotBorderColour: 'primary',
+			dotBorderColourHover: 'accent',
+			dotRadius: { desktop: { topLeft: '4px' } },
+		} );
+		m.unmount();
+	} );
+
+	test( 'a width and a radius saved as one length read as that length on every side and corner', async () => {
+		declare( DOTS );
+		const m = await mount( {}, { dotBorderWidth: '2px', dotRadius: '50%' } );
+		const border = m.q( '[data-border-control]' );
+		expect( JSON.parse( border.getAttribute( 'data-width' ) ) ).toEqual( { top: '2px', right: '2px', bottom: '2px', left: '2px' } );
+		expect( JSON.parse( border.getAttribute( 'data-radius' ) ).base ).toEqual( { topLeft: '50%', topRight: '50%', bottomLeft: '50%', bottomRight: '50%' } );
+		m.click( '[data-write="radius"]' );
+		expect( written( m ).dotRadius ).toEqual( { desktop: { topLeft: '4px' } } );
 		m.unmount();
 	} );
 
@@ -181,7 +228,8 @@ describe( 'CarouselDotsPanel: what it writes', () => {
 		declare( { ...DOTS, prefix: 'pager' } );
 		const m = await mount( { prefix: 'pager' } );
 		m.all( '[data-colour-row] [data-state]' ).forEach( ( el ) => act( () => el.click() ) );
-		[ 'Dot size', 'Current dot width', 'Space between dots', 'Dot border width', 'Dot corner radius' ].forEach( ( l ) => m.type( `input[aria-label="${ l }"]`, '5px' ) );
+		[ 'Dot size', 'Current dot width', 'Space between dots' ].forEach( ( l ) => m.type( `input[aria-label="${ l }"]`, '5px' ) );
+		[ 'width', 'style', 'colour', 'hover', 'radius' ].forEach( ( key ) => m.click( `[data-write="${ key }"]` ) );
 		const names = Object.keys( written( m ) );
 		expect( names ).toHaveLength( registry.rows.length );
 		names.forEach( ( name ) => {

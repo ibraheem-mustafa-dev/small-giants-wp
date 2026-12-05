@@ -10,7 +10,6 @@ import {
 import {
 	SgsLengthControl,
 	TypographyControls,
-	ResponsiveBorderRadiusControl,
 	SgsColourPanel,
 	ShadowControl,
 	shadowAttrKeys,
@@ -28,6 +27,7 @@ import {
 	VariantContent,
 	cardColourRows,
 	CardTypographyPanel,
+	CardBorderControl,
 } from './card-fields';
 import { FloatingPanel } from './floating-panel';
 import {
@@ -346,7 +346,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					setAttributes={ setAttributes }
 				/>
 
-				{ /* ── Border panel ── border-radius is a single block-owned
+				{ /* ── Border panel ── the card outline and the radius in one control; border-radius is a single block-owned
 				   TIER-of-BOXES envelope attr { desktop, tablet, mobile }
 				   (folded 2026-09-11 from the wrong 3-sibling shape — no more
 				   WP-native style.border.radius, retired the same day this
@@ -357,14 +357,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					title={ __( 'Border', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
-					<ResponsiveBorderRadiusControl
-						label={ __( 'Border radius', 'sgs-blocks' ) }
-						values={ {
+					<CardBorderControl
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						variant={ variant }
+						radiusValues={ {
 							base: borderRadius?.desktop ?? {},
 							tablet: borderRadius?.tablet ?? {},
 							mobile: borderRadius?.mobile ?? {},
 						} }
-						onChange={ ( tier, next ) => {
+						onRadiusChange={ ( tier, next ) => {
 							const key = 'base' === tier ? 'desktop' : tier;
 							setAttributes( {
 								borderRadius: {

@@ -151,7 +151,8 @@ final class CartDrawerLookTest extends TestCase {
 		$box = self::P . ' .sgs-cart__panel-gift';
 		$this->assertStringContainsString( $box . '{background-color:#fffaf0;}', $css );
 		$this->assertMatchesRegularExpression( '/' . preg_quote( $box, '/' ) . '\{[^}]*border[^}]*dashed/', $css );
-		$this->assertStringContainsString( $box . '{border-radius:18px;}', $css );
+		// The corner radius rides in the same rule as the box's border: both come from the shared border assembler.
+		$this->assertMatchesRegularExpression( '/' . preg_quote( $box, '/' ) . '\{[^}]*border-radius:18px/', $css );
 		$this->assertMatchesRegularExpression( '/' . preg_quote( self::P . ' .sgs-cart__panel-gift-label', '/' ) . '\{[^}]*font-weight:700/', $css );
 		$this->assertStringContainsString( self::P . ' .sgs-cart__panel-gift-help{color:#6b5646;opacity:1;}', $css );
 		$this->assertStringContainsString( self::P . ' .sgs-cart__panel-gift-to,' . self::P . ' .sgs-cart__panel-gift-message{background-color:#ffffff;}', $css );

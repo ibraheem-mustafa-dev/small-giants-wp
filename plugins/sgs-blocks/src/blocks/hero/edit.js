@@ -28,6 +28,7 @@ import {
 	SgsLengthControl,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 
 const CONTENT_GAP_UNITS = [
 	{ value: 'px', label: 'px', default: 0 },
@@ -873,6 +874,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ attributes.borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

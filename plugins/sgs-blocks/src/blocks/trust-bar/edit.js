@@ -15,7 +15,13 @@ import {
 	overflowRefusalText,
 	withOverflowChoice,
 } from './overflow-choice';
-import { Fragment, useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import {
+	Fragment,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import useOverflowRuns from './use-overflow-fit';
 import { tierColumns, gridBadgeRules, columnGapPreview } from './grid-columns';
 import {
@@ -42,13 +48,13 @@ import {
 	ShadowControl,
 	SgsColourPanel,
 	LinkPopoverField,
-	SgsLengthControl,
 	fillRow,
 	textRow,
 	SgsBorderControl,
 	resolveColourToken,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import MediaElementPanel from '../../components/MediaElementPanel';
 import ItemSlotFields from '../../components/media/ItemSlotFields.js';
 import { LINK_SOURCES_ALL } from '../../shared/link-source-options';
@@ -98,7 +104,6 @@ import {
 	shapeDividerClassName,
 } from '../../components/ShapeDividerPreview';
 import { RICH_TEXT_BODY } from '../../utils/rich-text-formats';
-import { cssLengthValue } from '../../utils/css-length';
 // GridItemDefaultsPanel deliberately NOT imported — see the withdrawal note
 // beside its former mount point below (D-pending, 2026-08-30). This block
 // never renders a direct-child `.sgs-container` element, so the panel's
@@ -152,6 +157,54 @@ const BADGE_SIZE_OPTIONS = [
 	{ label: __( 'Large', 'sgs-blocks' ), value: 'large' },
 ];
 
+// ─── Border value helpers ─────────────────────────────────────────────────────
+
+/**
+ * A radius attribute (one length, or a per-device object) as the border control's `radiusValues`
+ * `{ base, tablet, mobile }`; a one-length value fills the desktop tier.
+ *
+ * @param {string|Object|undefined} radius The radius attribute.
+ * @return {Object} Panel radius values.
+ */
+function radiusPanelValues( radius ) {
+	const tiers =
+		radius && 'object' === typeof radius ? radius : { desktop: radius };
+	return {
+		base: tiers.desktop ?? {},
+		tablet: tiers.tablet ?? {},
+		mobile: tiers.mobile ?? {},
+	};
+}
+
+/**
+ * The radius attribute after the control edits one device tier; a one-length value becomes the desktop tier.
+ *
+ * @param {string|Object|undefined} radius The radius attribute now.
+ * @param {string}                  tier   'base' | 'tablet' | 'mobile'.
+ * @param {Object}                  next   The corner box for that tier.
+ * @return {Object} The attribute to save.
+ */
+function writeRadiusTier( radius, tier, next ) {
+	const tiers =
+		radius && 'object' === typeof radius ? radius : { desktop: radius };
+	return { ...tiers, [ 'base' === tier ? 'desktop' : tier ]: next };
+}
+
+/**
+ * The word badge's border width as a side box: a width saved as one length ("2px", from the old single control) is
+ * that width on every side.
+ *
+ * @param {string|Object|undefined} width The textBadgeBorderWidth attribute.
+ * @return {Object} Width box, or a per-device object.
+ */
+function textBadgeWidthBox( width ) {
+	if ( 'string' === typeof width && '' !== width.trim() ) {
+		const one = width.trim();
+		return { top: one, right: one, bottom: one, left: one };
+	}
+	return width && 'object' === typeof width ? width : {};
+}
+
 // ─── Editor sub-components ────────────────────────────────────────────────────
 
 /** Circle wrapper with the actual selected icon for editor preview. */
@@ -162,7 +215,6 @@ function EditorIconCircle( {
 	iconGradient,
 	iconSlug,
 	svg,
-	borderRadius,
 	border,
 	boxShadow,
 	filled,
@@ -174,7 +226,7 @@ function EditorIconCircle( {
 	const style = {
 		width: size,
 		height: size,
-		borderRadius: borderRadius || '50%',
+		borderRadius: '50%',
 		backgroundColor: circleBg || '#ffffff',
 		display: 'inline-flex',
 		alignItems: 'center',
@@ -609,10 +661,6 @@ export default function Edit( { attributes, setAttributes, name } ) {
 		.filter( Boolean )
 		.join( ' ' );
 
-	const circleRadiusValue =
-		iconCircleBorderRadius && iconCircleBorderRadius !== '50%'
-			? iconCircleBorderRadius
-			: undefined;
 	const circleShadowValue = resolveShadowPreviewComposed(
 		iconCircleShadow,
 		iconCircleShadowColour
@@ -625,8 +673,9 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			widthValues: iconCircleBorderWidth,
 			styleValue: iconCircleBorderStyle,
 			colourValue: iconCircleBorderColour,
+			radiusValues: iconCircleBorderRadius,
 		},
-		'desktop',
+		previewTier,
 		colourPalette
 	);
 
@@ -733,7 +782,6 @@ export default function Edit( { attributes, setAttributes, name } ) {
 							circleBgGradientValue,
 						'--sgs-trust-badge-icon-colour': iconColourValue,
 						'--sgs-trust-badge-text-colour': textColourValue,
-						'--sgs-trust-badge-circle-radius': circleRadiusValue,
 						'--sgs-trust-badge-circle-shadow': circleShadowValue,
 				  }
 				: {} ),
@@ -779,12 +827,17 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			? {
 					backgroundColor:
 						colourVar( textBadgeBackground ) || undefined,
-					borderColor:
-						colourVar( textBadgeBorderColour ) || undefined,
-					borderWidth:
-						cssLengthValue( textBadgeBorderWidth ) || undefined,
-					borderRadius:
-						cssLengthValue( textBadgeRadius ) || undefined,
+					...sgsBorderPreview(
+						{
+							widthValues:
+								textBadgeWidthBox( textBadgeBorderWidth ),
+							colourValue: textBadgeBorderColour,
+							radiusValues: textBadgeRadius,
+						},
+						previewTier,
+						colourPalette,
+						{ defaultBorder: true }
+					),
 			  }
 			: undefined;
 	const updateItem = ( index, updated ) => {
@@ -891,11 +944,6 @@ export default function Edit( { attributes, setAttributes, name } ) {
 									iconColour={ iconColourValue }
 									iconGradient={ iconColourGradient }
 									{ ...badgeIcon( item ) }
-									borderRadius={
-										iconCircleBorderRadius !== '50%'
-											? iconCircleBorderRadius
-											: undefined
-									}
 									border={ circleBorderPreview }
 									boxShadow={ circleShadowValue }
 									filled={ item.fillStyle === 'filled' }
@@ -1192,20 +1240,12 @@ export default function Edit( { attributes, setAttributes, name } ) {
 							},
 						],
 					},
-					// Word badge fill and border colours (text-only only; unset keeps the pill).
+					// Word badge fill (text-only only; unset keeps the pill). Its border colour is in the Word badge panel's border control.
 					badgeStyle === 'text-only' &&
 						fillRow( {
 							key: 'text-badge-background',
 							label: __( 'Badge fill', 'sgs-blocks' ),
 							attrs: { base: 'textBadgeBackground' },
-							attributes,
-							setAttributes,
-						} ),
-					badgeStyle === 'text-only' &&
-						fillRow( {
-							key: 'text-badge-border',
-							label: __( 'Badge border colour', 'sgs-blocks' ),
-							attrs: { base: 'textBadgeBorderColour' },
 							attributes,
 							setAttributes,
 						} ),
@@ -1258,10 +1298,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			/>
 			<InspectorControls>
 				{ /* ── Variant (behaviour: which badge mode renders) ─────────── */ }
-				<PanelBody
-					title={ __( 'Style', 'sgs-blocks' ) }
-					initialOpen
-				>
+				<PanelBody title={ __( 'Style', 'sgs-blocks' ) } initialOpen>
 					<SelectControl
 						label={ __( 'Badge style', 'sgs-blocks' ) }
 						value={ badgeStyle }
@@ -1352,7 +1389,10 @@ export default function Edit( { attributes, setAttributes, name } ) {
 				</PanelBody>
 
 				{ /* ── Badge items repeater (content) ─────────────────────────── */ }
-				<PanelBody initialOpen={ false } title={ __( 'Badges', 'sgs-blocks' ) }>
+				<PanelBody
+					initialOpen={ false }
+					title={ __( 'Badges', 'sgs-blocks' ) }
+				>
 					{ items.map( ( item, index ) =>
 						isIconStyle ? (
 							<IconCircleItemEditor
@@ -1409,19 +1449,42 @@ export default function Edit( { attributes, setAttributes, name } ) {
 									'Border colour',
 									'sgs-blocks'
 								) }
-								colourValue={ attributes.borderColour }
-								onColourChange={ ( val ) =>
-									setAttributes( { borderColour: val ?? '' } )
-								}
-								colourGradientValue={
-									attributes.borderColourGradient
-								}
-								onColourGradientChange={ ( val ) =>
-									setAttributes( {
-										borderColourGradient: val ?? '',
-									} )
-								}
-								colourLinked={ true }
+								colourStates={ [
+									{
+										key: 'normal',
+										label: __( 'Normal', 'sgs-blocks' ),
+										value: attributes.borderColour,
+										onChange: ( val ) =>
+											setAttributes( {
+												borderColour: val ?? '',
+											} ),
+										linked: true,
+										gradientValue:
+											attributes.borderColourGradient,
+										onGradientChange: ( val ) =>
+											setAttributes( {
+												borderColourGradient: val ?? '',
+											} ),
+									},
+									{
+										key: 'hover',
+										label: __( 'Hover', 'sgs-blocks' ),
+										value: attributes.borderColourHover,
+										onChange: ( val ) =>
+											setAttributes( {
+												borderColourHover: val ?? '',
+											} ),
+										linked: true,
+										gradientValue:
+											attributes.borderColourHoverGradient,
+										onGradientChange: ( val ) =>
+											setAttributes( {
+												borderColourHoverGradient:
+													val ?? '',
+											} ),
+									},
+								] }
+								styleOptions={ ALL_BORDER_STYLES }
 								contrastAgainst={ trustBarContrastAgainst }
 								radiusValues={ {
 									base:
@@ -1470,7 +1533,10 @@ export default function Edit( { attributes, setAttributes, name } ) {
 				/>
 
 				{ /* ── Section (outer): width + min-height ──────────────────── */ }
-				<PanelBody initialOpen={ false } title={ __( 'Section (outer)', 'sgs-blocks' ) }>
+				<PanelBody
+					initialOpen={ false }
+					title={ __( 'Section (outer)', 'sgs-blocks' ) }
+				>
 					<WidthPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -1700,33 +1766,6 @@ export default function Edit( { attributes, setAttributes, name } ) {
 							__next40pxDefaultSize
 						/>
 						{ /* Icon circle background moved to the Colour panel (2026-08-30). */ }
-						{ /* §14.3 raw-TextControl violation fixed (D561). '%' is
-						     load-bearing here — the attribute DEFAULTS to '50%' to
-						     make the circle, so a px-only units array would silently
-						     remove the block's own default shape. */ }
-						<SgsLengthControl
-							presets={ false }
-							label={ __(
-								'Icon circle border radius',
-								'sgs-blocks'
-							) }
-							value={ iconCircleBorderRadius }
-							onChange={ ( val ) =>
-								setAttributes( {
-									iconCircleBorderRadius: val || '',
-								} )
-							}
-							units={ [
-								{ value: '%', label: '%', default: 50 },
-								{ value: 'px', label: 'px', default: 8 },
-								{ value: 'rem', label: 'rem', default: 0.5 },
-								{ value: 'em', label: 'em', default: 0.5 },
-							] }
-							help={ __(
-								'50% makes a circle; a px value makes a rounded square.',
-								'sgs-blocks'
-							) }
-						/>
 						{ /* Icon circle border (2026-09-10) — mirrors sgs/hero's
 						     splitMediaBorderWidth/Style/Colour family, scoped to
 						     the icon-badge element (not the block wrapper, which
@@ -1734,11 +1773,9 @@ export default function Edit( { attributes, setAttributes, name } ) {
 						     (default) keeps style.css's framework-default fallback
 						     (1px solid rgba(0,0,0,.08)) so an unmodified block
 						     renders unchanged; dialling width to 0 on every side
-						     removes the border entirely — the control this block
-						     had no way to reach before. Radius intentionally NOT
-						     wired here (onRadiusChange omitted) — the dedicated
-						     SgsLengthControl above already owns iconCircleBorderRadius
-						     and a second radius control would duplicate it. */ }
+						     removes the border entirely. The corner radius is the
+						     control's own radius row: the block's default 50% makes
+						     a circle, and a px value makes a rounded square. */ }
 						<SgsBorderControl
 							label={ __(
 								'Icon circle border width',
@@ -1758,14 +1795,47 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								'Icon circle border colour',
 								'sgs-blocks'
 							) }
-							colourValue={ iconCircleBorderColour }
-							onColourChange={ ( val ) =>
+							colourStates={ [
+								{
+									key: 'normal',
+									label: __( 'Normal', 'sgs-blocks' ),
+									value: iconCircleBorderColour,
+									onChange: ( val ) =>
+										setAttributes( {
+											iconCircleBorderColour: val ?? '',
+										} ),
+									linked: true,
+								},
+								{
+									key: 'hover',
+									label: __( 'Hover', 'sgs-blocks' ),
+									value: attributes.iconCircleBorderColourHover,
+									onChange: ( val ) =>
+										setAttributes( {
+											iconCircleBorderColourHover:
+												val ?? '',
+										} ),
+									linked: true,
+								},
+							] }
+							styleOptions={ ALL_BORDER_STYLES }
+							contrastAgainst={ circleBgValue }
+							radiusLabel={ __(
+								'Icon circle border radius',
+								'sgs-blocks'
+							) }
+							radiusValues={ radiusPanelValues(
+								iconCircleBorderRadius
+							) }
+							onRadiusChange={ ( tier, next ) =>
 								setAttributes( {
-									iconCircleBorderColour: val ?? '',
+									iconCircleBorderRadius: writeRadiusTier(
+										iconCircleBorderRadius,
+										tier,
+										next
+									),
 								} )
 							}
-							colourLinked={ true }
-							contrastAgainst={ circleBgValue }
 						/>
 						<ShadowControl
 							label={ __( 'Icon circle shadow', 'sgs-blocks' ) }
@@ -1805,38 +1875,69 @@ export default function Edit( { attributes, setAttributes, name } ) {
 					</PanelBody>
 				) }
 
-				{ /* ── Word badge (text-only): border width and corner radius. Their colours are rows of the Colour panel above. ── */ }
+				{ /* ── Word badge (text-only): border width, colour and corner radius in one border control; the fill colour is a row of the Colour panel above. ── */ }
 				{ badgeStyle === 'text-only' && (
 					<PanelBody
 						title={ __( 'Word badge', 'sgs-blocks' ) }
 						initialOpen={ false }
 					>
-						<SgsLengthControl
-							scale="spacing"
-							presets={ false }
+						<SgsBorderControl
 							label={ __( 'Badge border width', 'sgs-blocks' ) }
-							help={ __(
-								'0 draws no border. Empty keeps the pill border.',
-								'sgs-blocks'
+							widthValues={ textBadgeWidthBox(
+								textBadgeBorderWidth
 							) }
-							value={ textBadgeBorderWidth ?? '' }
-							onChange={ ( val ) =>
-								setAttributes( {
-									textBadgeBorderWidth: val || '',
-								} )
+							onWidthChange={ ( next ) =>
+								setAttributes( { textBadgeBorderWidth: next } )
 							}
-						/>
-						<SgsLengthControl
-							scale="spacing"
-							presets={ false }
-							label={ __( 'Badge corner radius', 'sgs-blocks' ) }
-							help={ __(
-								'0 gives square corners. Empty keeps the full pill rounding.',
+							widthPresets={ [ '10', '20', '30' ] }
+							colourLabel={ __(
+								'Badge border colour',
 								'sgs-blocks'
 							) }
-							value={ textBadgeRadius ?? '' }
-							onChange={ ( val ) =>
-								setAttributes( { textBadgeRadius: val || '' } )
+							colourStates={ [
+								{
+									key: 'normal',
+									label: __( 'Normal', 'sgs-blocks' ),
+									value: textBadgeBorderColour,
+									onChange: ( val ) =>
+										setAttributes( {
+											textBadgeBorderColour: val ?? '',
+										} ),
+									linked: true,
+								},
+								{
+									key: 'hover',
+									label: __( 'Hover', 'sgs-blocks' ),
+									value: attributes.textBadgeBorderColourHover,
+									onChange: ( val ) =>
+										setAttributes( {
+											textBadgeBorderColourHover:
+												val ?? '',
+										} ),
+									linked: true,
+								},
+							] }
+							contrastAgainst={
+								textBadgeBackground ||
+								( backgroundColour && ! backgroundColourGradient
+									? backgroundColour
+									: '' )
+							}
+							radiusLabel={ __(
+								'Badge corner radius',
+								'sgs-blocks'
+							) }
+							radiusValues={ radiusPanelValues(
+								textBadgeRadius
+							) }
+							onRadiusChange={ ( tier, next ) =>
+								setAttributes( {
+									textBadgeRadius: writeRadiusTier(
+										textBadgeRadius,
+										tier,
+										next
+									),
+								} )
 							}
 						/>
 					</PanelBody>

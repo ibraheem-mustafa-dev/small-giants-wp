@@ -260,5 +260,12 @@
     "plugins/sgs-blocks/src/blocks/*/index.css": "Editor-only stylesheets (block.json editorStyle): the block editor canvas, never loaded on the front end.",
     "plugins/sgs-blocks/src/components/*": "Inspector and editor UI components (the block editor interface a site owner uses): not part of what a visitor sees."
   },
-  "unmapped_exemptions": []
+  "unmapped_exemptions": [
+    {
+      "id": "brand-strip-item-border-hover-legacy",
+      "block": "brand-strip",
+      "attr": "^itemBorderColourHover(Gradient)?$",
+      "reason": "The old names of the tile's hover border colour and gradient. The tile element maps tileBorderColourHover and tileBorderColourHoverGradient (the same css:border-color and css:border-color-gradient hover slots, which hold one attribute each), and logo-media.php::sgs_brand_strip_tile_border_attrs() reads these two as their stand-ins until the tile's own are set, so the route places the tile's own attributes and these two ride with them."
+    }
+  ]
 }

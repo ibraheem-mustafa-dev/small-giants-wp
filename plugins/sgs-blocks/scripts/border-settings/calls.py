@@ -5,7 +5,7 @@ site-style-options) and the border UI that is not SgsBorderControl (ui-a to ui-d
 """
 import os
 import re
-from names import EXT_BLOCK, MENTIONS, PLUGIN, QUOTED, build_groups, classify_name, read, rel
+from names import EXCLUDED, EXT_BLOCK, MENTIONS, PLUGIN, QUOTED, build_groups, classify_name, read, rel
 
 
 def call_site_misses(group, sites):
@@ -31,6 +31,8 @@ PROP_ROLE = {
     'colourValue': 'colour', 'onColourChange': 'colour', 'colourGradientValue': 'gradient',
     'onColourGradientChange': 'gradient', 'radiusValues': 'radius', 'onRadiusChange': 'radius',
     'colourStates': 'states',
+    'colourHoverValue': 'colourHover', 'onColourHoverChange': 'colourHover',
+    'colourHoverGradientValue': 'hoverGradient', 'onColourHoverGradientChange': 'hoverGradient',
 }
 IDENT = re.compile(r'[A-Za-z_$][\w$]*')
 
@@ -157,7 +159,8 @@ def call_site_record(file, line, props, attr_names):
                 edits.append((prop, role, tok))
     return {
         'file': file, 'line': line, 'props': sorted(props),
-        'passes_hover': 'colourStates' in props,
+        'passes_hover': 'colourStates' in props or 'onColourHoverChange' in props
+        or re.sub(r'[\s{}]', '', props.get('showColour', '')) == 'false',
         'passes_style': 'styleValue' in props or 'onStyleChange' in props,
         'passes_style_options': 'styleOptions' in props,
         'edits': edits,
@@ -231,13 +234,24 @@ def attr_tokens(props, names):
 
 
 def wrapper_tags_of(elements=None):
-    """{tag: file} for each component defined in a file that mounts <SgsBorderControl> (a wrapper around it)."""
+    """{tag: file} for each component defined in a file that mounts <SgsBorderControl> or another wrapper (a
+    component that mounts a wrapper is a wrapper too: ReviewLineBorder mounts TierBorderControl)."""
     out = {}
     sources = js_sources()
-    for r, text in sources.items():
-        if '<SgsBorderControl' in text and r != 'src/components/SgsBorderControl.js':
-            for name in re.findall(r'(?:function|const|class)\s+([A-Z]\w*)', text):
-                out.setdefault(name, r)
+    used = {r: set(re.findall(r'<([A-Z][\w]*)(?![\w.])', text)) for r, text in sources.items()
+            if r != 'src/components/SgsBorderControl.js'}
+    mounted = {'SgsBorderControl'}
+    grown = True
+    while grown:
+        grown = False
+        for r, tags in used.items():
+            if not tags & mounted:
+                continue
+            for name in re.findall(r'(?:function|const|class)\s+([A-Z]\w*)', sources[r]):
+                if name not in out:
+                    out[name] = r
+                    mounted.add(name)
+                    grown = True
     return out
 
 
@@ -348,7 +362,7 @@ DIRECT_ROLES = {'width', 'style', 'colour', 'colourHover', 'gradient', 'hoverGra
 # The shared editors that edit a generated attribute family, by the generator's marker.
 KIT_EDITORS = {
     'button-kit': ('src/components/button-kit/',),
-    'carousel-dots': ('src/components/CarouselControls.js',),
+    'carousel-dots': ('src/components/CarouselControls.js', 'src/components/carousel-dots/'),
     'media-atoms': ('src/components/MediaElementPanel.js', 'src/components/media/'),
 }
 
@@ -374,7 +388,7 @@ def ui_findings(blocks, ext_attrs, sites, wrappers, elements=None):
             continue
         block = block_of_path(r, blocks)
         names = scope_names(block, blocks, ext_attrs)
-        attrs = sorted(a for a in attr_tokens(props, names) if role_of(a))
+        attrs = sorted(a for a in attr_tokens(props, names) if role_of(a) and (block, a) not in EXCLUDED)
         if tag == 'BorderStyleControl':
             out.append({'kind': 'a', 'file': r, 'line': line, 'block': block, 'tag': tag, 'attrs': attrs,
                         'how': 'a style picker mounted on its own, not inside the colour popover'})
@@ -422,3 +436,25 @@ def ui_findings(blocks, ext_attrs, sites, wrappers, elements=None):
 
 
 UI_KINDS = ('a', 'b', 'c', 'd', 'radius')
+
+
+def ui_exceptions_apply(findings, exceptions):
+    """(kept findings, [problem]) after the reasoned entries of exceptions['ui'] ({kind, file, reason}) clear the
+    findings of that kind in that file. An entry with no reason clears nothing and is a problem; an entry that
+    clears nothing is stale and is a problem."""
+    entries = (exceptions or {}).get('ui', [])
+    problems, used, drop = [], set(), set()
+    for i, e in enumerate(entries):
+        if not str(e.get('reason', '')).strip():
+            problems.append('ui exception %s %s has no reason' % (e.get('kind'), e.get('file')))
+            continue
+        drop.add((e.get('kind'), e.get('file')))
+    kept = []
+    for f in findings:
+        if (f['kind'], f['file']) in drop:
+            used.add((f['kind'], f['file']))
+        else:
+            kept.append(f)
+    for key in sorted(drop - used):
+        problems.append('ui exception %s %s clears no finding (stale: remove it)' % key)
+    return kept, problems

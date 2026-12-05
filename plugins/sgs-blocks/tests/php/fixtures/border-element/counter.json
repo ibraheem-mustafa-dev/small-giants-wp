@@ -53,6 +53,53 @@
             "position:absolute"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-cnt-UID.wp-block-sgs-counter": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-cnt-UID.wp-block-sgs-counter.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-cnt-UID.wp-block-sgs-counter:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-cnt-UID.wp-block-sgs-counter:focus-visible,.sgs-cnt-UID.wp-block-sgs-counter:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-cnt-UID.wp-block-sgs-counter": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-cnt-UID.wp-block-sgs-counter.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-cnt-UID.wp-block-sgs-counter:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-cnt-UID.wp-block-sgs-counter.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-cnt-UID.wp-block-sgs-counter:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-cnt-UID.wp-block-sgs-counter::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-cnt-UID.wp-block-sgs-counter:focus-visible,.sgs-cnt-UID.wp-block-sgs-counter:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-cnt-UID.wp-block-sgs-counter:focus-visible::before,.sgs-cnt-UID.wp-block-sgs-counter:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-cnt-UID.wp-block-sgs-counter": [
             "border-radius:8px"

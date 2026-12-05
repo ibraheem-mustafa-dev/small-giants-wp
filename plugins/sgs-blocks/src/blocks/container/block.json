@@ -77,7 +77,8 @@
 					"gridItemBorderRadius"
 				],
 				"borderWidth": [
-					"borderWidth"
+					"borderWidth",
+					"gridItemBorderWidth"
 				],
 				"borderRadius": [
 					"borderRadius"
@@ -192,9 +193,9 @@
 						"css:background-color": "gridItemBackground",
 						"css:padding": "gridItemPadding",
 						"css:border-radius": "gridItemBorderRadius",
-						"css:border-width": "gridItemBorder",
-						"css:border-style": "gridItemBorder",
-						"css:border-color": "gridItemBorder",
+						"css:border-width": "gridItemBorderWidth",
+						"css:border-style": "gridItemBorderStyle",
+						"css:border-color": "gridItemBorderColour",
 						"css:border-color-gradient": "gridItemBorderGradient",
 						"css:box-shadow": "gridItemShadow",
 						"css:color": "gridItemTextColour",
@@ -203,6 +204,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "gridItemBorderColourHover",
 								"css:border-color-gradient": "gridItemBorderGradientHover",
 								"css:background-image": "gridItemBackgroundHoverGradient",
 								"css:color-gradient": "gridItemTextColourHoverGradient"
@@ -573,19 +575,50 @@
 				"desktop": {}
 			}
 		},
-		"gridItemBorder": {
-			"type": "string",
-			"default": ""
+		"gridItemBorderWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Border width of every grid cell: a {top,right,bottom,left} box (desktop) or a {desktop,tablet,mobile} object of boxes. Unset paints no border."
+		},
+		"gridItemBorderStyle": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border style of every grid cell: a keyword (every side and device), a per-side box or a per-device object. Empty paints solid once a side has a width."
+		},
+		"gridItemBorderColour": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border colour of every grid cell: a palette slug or CSS colour (every side and device), a per-side box or a per-device object."
+		},
+		"gridItemBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border colour of a grid cell on hover and keyboard focus (same shapes as gridItemBorderColour). Empty means no hover change."
 		},
 		"gridItemBorderGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
-			"description": "CSS gradient string painting the grid item's resting border with a masked ring instead of a flat colour (D636 border-gradient rollout, residual scope). Non-empty wins over gridItemBorder's colour component; width/style still come from gridItemBorder."
+			"description": "CSS gradient string painting the grid item's resting border with a masked ring instead of a flat colour (D636 border-gradient rollout, residual scope). Non-empty wins over gridItemBorderColour; width and style still come from gridItemBorderWidth and gridItemBorderStyle. A string, or a per-device object of strings."
 		},
 		"gridItemBorderGradientHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
-			"description": "CSS gradient string painting the grid item's hover-state border (D636 border-gradient rollout, residual scope). Non-empty wins on :hover/:focus-within; empty means no hover change."
+			"description": "CSS gradient painting the grid item's hover-state border (a string, or a per-device object of strings). Non-empty wins on :hover/:focus-within; empty means no hover change."
 		},
 		"gridItemShadow": {
 			"type": "string",
@@ -736,21 +769,33 @@
 			"description": "TIER-of-BOXES: {desktop,tablet,mobile}, each tier a {top,right,bottom,left} box (Phase 2 tier-object migration, 2026-09-06)."
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Wrapper root border colour (R2c pattern — block-private, replaces the native __experimentalBorder.color path). Empty = no border colour; the colour only emits when some side has a border width and borderStyle is not 'none'."
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the wrapper's border with a masked ring instead of a flat colour. Non-empty wins over borderColour, matching sgs/product-card."
 		},
 		"borderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderWidth": {
@@ -765,20 +810,11 @@
 			}
 		},
 		"borderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
+			"default": "solid",
 			"description": "Wrapper root border style. Empty = solid once any side has a width (sgs_border_box_decls); 'none' = no border rendered regardless of colour/width."
 		},
 		"backgroundColour": {
@@ -950,11 +986,11 @@
 		"backgroundPlayback": {"type":"object","_generated":"media-atoms"},
 		"arrowColourBackground": {"type":"string","_generated":"button-kit"},
 		"arrowColourText": {"type":"string","_generated":"button-kit"},
-		"arrowColourBorder": {"type":"string","_generated":"button-kit"},
+		"arrowColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"arrowColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"arrowColourTextHover": {"type":"string","_generated":"button-kit"},
-		"arrowColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"arrowBorderStyle": {"type":"string","_generated":"button-kit"},
+		"arrowColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"arrowBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"arrowBorderWidth": {"type":"object","_generated":"button-kit"},
 		"arrowBorderRadius": {"type":"object","_generated":"button-kit"},
 		"arrowSize": {"type":"object","_generated":"button-kit"},
@@ -973,9 +1009,11 @@
 		"dotColour": {"type":"string","_generated":"carousel-dots"},
 		"dotColourActive": {"type":"string","_generated":"carousel-dots"},
 		"dotColourHover": {"type":"string","_generated":"carousel-dots"},
-		"dotBorderWidth": {"type":"string","_generated":"carousel-dots"},
-		"dotBorderColour": {"type":"string","_generated":"carousel-dots"},
-		"dotRadius": {"type":"string","_generated":"carousel-dots"}
+		"dotBorderWidth": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderStyle": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderColour": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderColourHover": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotRadius": {"type":["string","object"],"_generated":"carousel-dots"}
 	},
 	"render": "file:./render.php",
 	"editorScript": "file:./index.js",

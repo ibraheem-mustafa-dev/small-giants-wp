@@ -22,6 +22,13 @@ import {
 	ResponsiveBoxControls,
 } from '../../components';
 import { ToolsPanel } from '../../components/primitives';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 import {
 	borderPaintPreview,
 	backgroundPaintPreview,
@@ -63,8 +70,6 @@ export default function Edit( { attributes, setAttributes } ) {
 		maxResults,
 		inputBorderColour,
 		inputBorderColourGradient,
-		inputBorderColourHover,
-		inputBorderColourHoverGradient,
 		listboxBackgroundColour,
 		listboxBackgroundColourGradient,
 		listboxBackgroundColourHover,
@@ -79,8 +84,6 @@ export default function Edit( { attributes, setAttributes } ) {
 		matchHighlightColourHoverGradient,
 		borderColour,
 		borderColourGradient,
-		borderColourHover,
-		borderColourHoverGradient,
 		borderStyle,
 		borderWidth,
 	} = attributes;
@@ -178,42 +181,6 @@ export default function Edit( { attributes, setAttributes } ) {
 			<SgsColourPanel
 				initialOpen
 				rows={ [
-					{
-						key: 'input-border',
-						label: __( 'Input border colour', 'sgs-blocks' ),
-						gradientCapable: true,
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: inputBorderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										inputBorderColour: val ?? '',
-									} ),
-								gradientValue: inputBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										inputBorderColourGradient: val ?? '',
-									} ),
-							},
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: inputBorderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										inputBorderColourHover: val ?? '',
-									} ),
-								gradientValue: inputBorderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										inputBorderColourHoverGradient:
-											val ?? '',
-									} ),
-							},
-						],
-					},
 					{
 						key: 'listbox-background',
 						label: __( 'Listbox background colour', 'sgs-blocks' ),
@@ -342,6 +309,29 @@ export default function Edit( { attributes, setAttributes } ) {
 					} ),
 				] }
 			/>
+
+			{ /* The search input's border colour (the listbox shares it), with its Hover colour and gradients, as the one border control. */ }
+			<InspectorControls group="styles">
+				<PanelBody
+					title={ __( 'Input border', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					<SgsBorderControl
+						showWidth={ false }
+						colourLabel={ __( 'Input border colour', 'sgs-blocks' ) }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'inputBorderColour',
+								hover: 'inputBorderColourHover',
+								gradient: 'inputBorderColourGradient',
+								hoverGradient: 'inputBorderColourHoverGradient',
+							},
+						} ) }
+					/>
+				</PanelBody>
+			</InspectorControls>
 			<InspectorControls>
 				<PanelBody initialOpen title={ __( 'Search settings', 'sgs-blocks' ) }>
 					<SelectControl
@@ -511,7 +501,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ borderWidth ?? {} }
+						widthValues={ borderWidthBox( borderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
 						}
@@ -520,51 +510,26 @@ export default function Edit( { attributes, setAttributes } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { borderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourStates={ [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: borderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										borderColour: val ?? '',
-									} ),
-								gradientValue: borderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										borderColourGradient: val ?? '',
-									} ),
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'borderColour',
+								hover: 'borderColourHover',
+								gradient: 'borderColourGradient',
+								hoverGradient: 'borderColourHoverGradient',
 							},
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: borderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										borderColourHover: val ?? '',
-									} ),
-								gradientValue: borderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										borderColourHoverGradient: val ?? '',
-									} ),
-							},
-						] }
-						radiusValues={ {
-							base: attributes.borderRadius?.desktop ?? {},
-							tablet: attributes.borderRadius?.tablet ?? {},
-							mobile: attributes.borderRadius?.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = tier === 'base' ? 'desktop' : tier;
-							setAttributes( {
-								borderRadius: {
-									...attributes.borderRadius,
-									[ key ]: next,
-								},
-							} );
-						} }
+						} ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.borderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'borderRadius'
+						) }
 					/>
 				</PanelBody>
 

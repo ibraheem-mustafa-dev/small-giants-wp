@@ -64,10 +64,9 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_extras_css' ) ) {
 				)
 			);
 			$decls = array_merge( $decls, $fill['normal'] );
-			$radius = sgs_css_length_value( (string) ( $attributes['chromeLogoBoxRadius'] ?? '' ) );
-			if ( '' !== $radius ) {
-				$decls[] = 'border-radius:' . $radius;
-			}
+			// The corner radius: the shared assembler, so a corner box or a per-device radius paints like every other SGS border.
+			$logo_border = sgs_border_element_decls( $attributes, 'chromeLogoBox', $logo, array( 'radius' => 'chromeLogoBoxRadius' ) );
+			$decls       = array_merge( $decls, $logo_border['base'] );
 			$padding = is_array( $attributes['chromeLogoBoxPadding'] ?? null ) ? sgs_box_object_longhands( $attributes['chromeLogoBoxPadding'], 'padding' ) : null;
 			if ( null !== $padding && '' !== $padding ) {
 				$decls[] = rtrim( $padding, ';' );
@@ -77,6 +76,7 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_extras_css' ) ) {
 			if ( $decls ) {
 				$css .= $logo . '{' . implode( ';', $decls ) . ';}';
 			}
+			$css .= sgs_emit_tier_decls( $logo, array( 'tablet' => $logo_border['tablet'], 'mobile' => $logo_border['mobile'] ) );
 		}
 
 		$css .= sgs_fill_states_css(

@@ -6,7 +6,9 @@
  * and Current states, and the border colour as a second row) go in the block's one main Colour panel when the block passes
  * `colourInMainPanel`, and in the kit's own Colour panel otherwise. The lengths sit in one
  * Styles panel titled with the declared label: dot size, current dot width and gap are `{desktop,tablet,mobile}` lengths
- * (`ResponsiveOverride` around `SgsLengthControl`); border width and radius are one length each.
+ * (`ResponsiveOverride` around `SgsLengthControl`); the dot's border (width, style, colour with its hover, and the corner
+ * radius) is one `SgsBorderControl`, like every other border panel. A width or radius saved as one length (`2px`, `50%`) reads
+ * as that length on every side and corner, and the control writes a box or a per-device object from then on.
  *
  * @package
  */
@@ -18,10 +20,25 @@ import registry from './registry.json';
 import ResponsiveOverride from '../ResponsiveOverride';
 import KitColourPanel from '../KitColourPanel';
 import SgsLengthControl from '../SgsLengthControl';
+import SgsBorderControl from '../SgsBorderControl';
+import { ALL_BORDER_STYLES } from '../BorderStyleControl';
 import { dotsColourRows } from './colour-rows';
 import { carouselDotsAttrName } from '../CarouselDotsPanel';
 
 const BASES = new Set( registry.rows.map( ( row ) => row.base ) );
+
+/**
+ * One saved length as the value of every key.
+ *
+ * @param {string[]} keys   The keys of the box.
+ * @param {string}   length The saved length.
+ * @return {Object} `{ key: length }` for each key.
+ */
+const uniform = ( keys, length ) =>
+	Object.fromEntries( keys.map( ( key ) => [ key, length ] ) );
+
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const CORNERS = [ 'topLeft', 'topRight', 'bottomLeft', 'bottomRight' ];
 
 /**
  * @param {Object}   props
@@ -87,22 +104,26 @@ export default function CarouselDotsPanelBody( {
 		</ResponsiveOverride>
 	);
 
-	/**
-	 * One length that is the same at every device.
-	 *
-	 * @param {string} base  Registry base.
-	 * @param {string} title Control label.
-	 * @return {JSX.Element} The control.
-	 */
-	const singleLength = ( base, title ) => (
-		<SgsLengthControl
-			label={ title }
-			value={ attributes[ attr( base ) ] ?? '' }
-			onChange={ ( val ) =>
-				setAttributes( { [ attr( base ) ]: val || undefined } )
-			}
-		/>
-	);
+	const borderColourState = ( key, stateLabel, base ) => ( {
+		key,
+		label: stateLabel,
+		value: attributes[ attr( base ) ],
+		onChange: ( next ) =>
+			setAttributes( { [ attr( base ) ]: next ?? '' } ),
+		linked: true,
+	} );
+
+	// Saved as one length: that length on every side and corner.
+	const storedWidth = attributes[ attr( 'BorderWidth' ) ];
+	const borderWidth =
+		'string' === typeof storedWidth && '' !== storedWidth
+			? uniform( SIDES, storedWidth )
+			: storedWidth ?? {};
+	const storedRadius = attributes[ attr( 'Radius' ) ];
+	const radius =
+		'string' === typeof storedRadius && '' !== storedRadius
+			? { desktop: uniform( CORNERS, storedRadius ) }
+			: storedRadius ?? {};
 
 	return (
 		<>
@@ -118,14 +139,45 @@ export default function CarouselDotsPanelBody( {
 						'Gap',
 						__( 'Space between dots', 'sgs-blocks' )
 					) }
-					{ singleLength(
-						'BorderWidth',
-						__( 'Dot border width', 'sgs-blocks' )
-					) }
-					{ singleLength(
-						'Radius',
-						__( 'Dot corner radius', 'sgs-blocks' )
-					) }
+					<SgsBorderControl
+						label={ __( 'Dot border width', 'sgs-blocks' ) }
+						widthValues={ borderWidth }
+						onWidthChange={ ( next ) =>
+							setAttributes( { [ attr( 'BorderWidth' ) ]: next } )
+						}
+						styleValue={ attributes[ attr( 'BorderStyle' ) ] }
+						onStyleChange={ ( next ) =>
+							setAttributes( { [ attr( 'BorderStyle' ) ]: next } )
+						}
+						styleOptions={ ALL_BORDER_STYLES }
+						colourLabel={ __( 'Dot border colour', 'sgs-blocks' ) }
+						colourStates={ [
+							borderColourState(
+								'normal',
+								__( 'Normal', 'sgs-blocks' ),
+								'BorderColour'
+							),
+							borderColourState(
+								'hover',
+								__( 'Hover', 'sgs-blocks' ),
+								'BorderColourHover'
+							),
+						] }
+						radiusLabel={ __( 'Dot corner radius', 'sgs-blocks' ) }
+						radiusValues={ {
+							base: radius.desktop ?? {},
+							tablet: radius.tablet ?? {},
+							mobile: radius.mobile ?? {},
+						} }
+						onRadiusChange={ ( tier, next ) =>
+							setAttributes( {
+								[ attr( 'Radius' ) ]: {
+									...radius,
+									[ 'base' === tier ? 'desktop' : tier ]: next,
+								},
+							} )
+						}
+					/>
 				</PanelBody>
 			</InspectorControls>
 		</>

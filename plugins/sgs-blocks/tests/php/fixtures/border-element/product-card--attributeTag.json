@@ -18,6 +18,19 @@
             "border-color:var(--wp--preset--color--primary,currentColor)"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-pc-1 .sgs-product-card__attribute-tag": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-pc-1 .sgs-product-card__attribute-tag.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-pc-1 .sgs-product-card__attribute-tag:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-pc-1 .sgs-product-card__attribute-tag:focus-visible,.sgs-pc-1 .sgs-product-card__attribute-tag:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-pc-1 .sgs-product-card__attribute-tag": [
             "border-radius:8px"

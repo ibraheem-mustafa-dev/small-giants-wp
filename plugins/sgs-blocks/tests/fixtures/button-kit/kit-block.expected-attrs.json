@@ -1,11 +1,11 @@
 {
 	"flowOpenerColourBackground": { "type": "string" },
 	"flowOpenerColourText": { "type": "string" },
-	"flowOpenerColourBorder": { "type": "string" },
+	"flowOpenerColourBorder": { "type": ["string","object"] },
 	"flowOpenerColourBackgroundHover": { "type": "string" },
 	"flowOpenerColourTextHover": { "type": "string" },
-	"flowOpenerColourBorderHover": { "type": "string" },
-	"flowOpenerBorderStyle": { "type": "string" },
+	"flowOpenerColourBorderHover": { "type": ["string","object"] },
+	"flowOpenerBorderStyle": { "type": ["string","object"] },
 	"flowOpenerBorderWidth": { "type": "object" },
 	"flowOpenerBorderRadius": { "type": "object" },
 	"flowOpenerPadding": { "type": "object" },
@@ -30,8 +30,8 @@
 	"backStyle": { "type": "string" },
 	"backColourBackground": { "type": "string" },
 	"backColourText": { "type": "string" },
-	"backColourBorder": { "type": "string" },
+	"backColourBorder": { "type": ["string","object"] },
 	"backColourBackgroundHover": { "type": "string" },
 	"backColourTextHover": { "type": "string" },
-	"backColourBorderHover": { "type": "string" }
+	"backColourBorderHover": { "type": ["string","object"] }
 }

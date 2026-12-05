@@ -106,6 +106,11 @@
             "css:min-height": "filterMinHeight"
           },
           "states": {
+            "hover": {
+              "attrMap": {
+                "css:border-color": "filterBorderColourHover"
+              }
+            },
             "current": {
               "attrMap": {
                 "css:border-width": "filterActiveBorderWidth",
@@ -637,14 +642,27 @@
       }
     },
     "filterBorderWidth": {
-      "type": "string",
-      "default": "2px",
-      "description": "Border width of the filter chips. Set 0 for no outline."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "2px",
+    	"description": "Border width of the filter chips. Set 0 for no outline."
     },
     "filterBorderColour": {
-      "type": "string",
-      "default": "",
-      "description": "Border colour of the filter chips. Empty keeps the primary colour."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "Border colour of the filter chips. Empty keeps the primary colour."
+    },
+    "filterBorderColourHover": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "filterBackground": {
       "type": "string",
@@ -682,9 +700,12 @@
       "description": "Border colour of the active filter chip. Empty keeps the primary colour."
     },
     "filterActiveBorderWidth": {
-      "type": "string",
-      "default": "3px",
-      "description": "Border width of the active filter chip. Set 0 for no outline."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "3px",
+    	"description": "Border width of the active filter chip. Set 0 for no outline."
     },
     "filterOrder": {
       "type": "string",
@@ -808,7 +829,10 @@
       "description": "CSS gradient string painting the card's descendant text (title link/excerpt/meta/read-more) on hover with a masked text-clip gradient instead of a flat colour (D636 text-gradient rollout). Non-empty wins over textColourHover."
     },
     "borderColourHover": {
-      "type": "string"
+    	"type": [
+    		"string",
+    		"object"
+    	]
     },
     "scaleHover": {
       "type": "string",
@@ -936,28 +960,33 @@
       "default": {}
     },
     "borderStyle": {
-      "type": "string",
-      "enum": [
-        "none",
-        "solid",
-        "dashed",
-        "dotted",
-        "double",
-        "groove",
-        "ridge",
-        "inset",
-        "outset"
-      ],
-      "default": "solid"
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "solid"
     },
     "borderColour": {
-      "type": "string",
-      "default": ""
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "borderColourGradient": {
-      "type": "string",
-      "default": "",
-      "description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+    },
+    "borderColourHoverGradient": {
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": ""
     },
     "borderRadius": {
       "type": "object",
@@ -1767,14 +1796,20 @@
       "description": "Padding of the plain category label (flat and minimal cards), per device ({desktop,tablet,mobile} tier object of {top,right,bottom,left}). Empty keeps the stylesheet's none."
     },
     "categoryRadius": {
-      "type": "string",
-      "default": "",
-      "description": "Corner radius of the plain category label and its painted background (flat and minimal cards). Empty keeps square corners."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "Corner radius of the plain category label and its painted background (flat and minimal cards). Empty keeps square corners."
     },
     "cardRadius": {
-      "type": "string",
-      "default": "",
-      "description": "Corner radius of every card, written to --sgs-card-radius on the block. Empty keeps the stylesheet's 8px."
+    	"type": [
+    		"string",
+    		"object"
+    	],
+    	"default": "",
+    	"description": "Corner radius of every card, written to --sgs-card-radius on the block. Empty keeps the stylesheet's 8px."
     },
   	"imageRatio": {"type":"object","default":{"desktop":"16 / 9"},"description":"The ratio of each card's image area per device. Unset on every device keeps 16 / 9."},
   	"imageLoading": {"type":"string","_generated":"media-atoms"},
@@ -1787,18 +1822,18 @@
   	"imageShape": {"type":"object","_generated":"media-atoms"},
   	"imageRadius": {"type":"object","_generated":"media-atoms"},
   	"imageBorderWidth": {"type":"object","_generated":"media-atoms"},
-  	"imageBorderStyle": {"type":"string","_generated":"media-atoms"},
-  	"imageBorderColour": {"type":"string","_generated":"media-atoms"},
-  	"imageBorderColourHover": {"type":"string","_generated":"media-atoms"},
-  	"imageBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-  	"imageBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+  	"imageBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+  	"imageBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+  	"imageBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+  	"imageBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+  	"imageBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
   	"arrowColourBackground": {"type":"string","_generated":"button-kit"},
   	"arrowColourText": {"type":"string","_generated":"button-kit"},
-  	"arrowColourBorder": {"type":"string","_generated":"button-kit"},
+  	"arrowColourBorder": {"type":["string","object"],"_generated":"button-kit"},
   	"arrowColourBackgroundHover": {"type":"string","_generated":"button-kit"},
   	"arrowColourTextHover": {"type":"string","_generated":"button-kit"},
-  	"arrowColourBorderHover": {"type":"string","_generated":"button-kit"},
-  	"arrowBorderStyle": {"type":"string","_generated":"button-kit"},
+  	"arrowColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+  	"arrowBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
   	"arrowBorderWidth": {"type":"object","_generated":"button-kit"},
   	"arrowBorderRadius": {"type":"object","_generated":"button-kit"},
   	"arrowSize": {"type":"object","_generated":"button-kit"},
@@ -1812,9 +1847,11 @@
   	"dotColour": {"type":"string","_generated":"carousel-dots"},
   	"dotColourActive": {"type":"string","_generated":"carousel-dots"},
   	"dotColourHover": {"type":"string","_generated":"carousel-dots"},
-  	"dotBorderWidth": {"type":"string","_generated":"carousel-dots"},
-  	"dotBorderColour": {"type":"string","_generated":"carousel-dots"},
-  	"dotRadius": {"type":"string","_generated":"carousel-dots"}
+  	"dotBorderWidth": {"type":["string","object"],"_generated":"carousel-dots"},
+  	"dotBorderStyle": {"type":["string","object"],"_generated":"carousel-dots"},
+  	"dotBorderColour": {"type":["string","object"],"_generated":"carousel-dots"},
+  	"dotBorderColourHover": {"type":["string","object"],"_generated":"carousel-dots"},
+  	"dotRadius": {"type":["string","object"],"_generated":"carousel-dots"}
   },
   "editorScript": "file:./index.js",
   "editorStyle": "file:./index.css",

@@ -105,6 +105,67 @@
             "position:absolute"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-container-UID": [
+            "--sgs-trust-badge-circle-bg:var(--wp--preset--color--surface,currentColor)",
+            "--sgs-trust-badge-circle-shadow:var(--wp--preset--shadow--whisper)",
+            "--sgs-trust-badge-icon-colour:var(--wp--preset--color--primary-dark,currentColor)",
+            "--sgs-trust-badge-text-colour:var(--wp--preset--color--text,currentColor)"
+        ],
+        " || .sgs-tb-1.wp-block-sgs-trust-bar": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "color:var(--wp--preset--color--text,currentColor)"
+        ],
+        " || .sgs-tb-1.wp-block-sgs-trust-bar.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-tb-1.wp-block-sgs-trust-bar:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-tb-1.wp-block-sgs-trust-bar:focus-visible,.sgs-tb-1.wp-block-sgs-trust-bar:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-container-UID": [
+            "--sgs-trust-badge-circle-bg:var(--wp--preset--color--surface,currentColor)",
+            "--sgs-trust-badge-circle-shadow:var(--wp--preset--shadow--whisper)",
+            "--sgs-trust-badge-icon-colour:var(--wp--preset--color--primary-dark,currentColor)",
+            "--sgs-trust-badge-text-colour:var(--wp--preset--color--text,currentColor)"
+        ],
+        " || .sgs-tb-1.wp-block-sgs-trust-bar": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "color:var(--wp--preset--color--text,currentColor)",
+            "position:relative"
+        ],
+        " || .sgs-tb-1.wp-block-sgs-trust-bar.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-tb-1.wp-block-sgs-trust-bar:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-tb-1.wp-block-sgs-trust-bar.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-tb-1.wp-block-sgs-trust-bar:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-tb-1.wp-block-sgs-trust-bar::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-tb-1.wp-block-sgs-trust-bar:focus-visible,.sgs-tb-1.wp-block-sgs-trust-bar:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-tb-1.wp-block-sgs-trust-bar:focus-visible::before,.sgs-tb-1.wp-block-sgs-trust-bar:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-container-UID": [
             "--sgs-trust-badge-circle-bg:var(--wp--preset--color--surface,currentColor)",

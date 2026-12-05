@@ -36,6 +36,7 @@ import {
 	LogicalAlignControl,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	colourVar,
 	tierBoxLonghands,
@@ -589,6 +590,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									} ),
 							},
 						] }
+						styleOptions={ ALL_BORDER_STYLES }
 					/>
 				</PanelBody>
 				<RowShadowPanels

@@ -167,18 +167,14 @@ function sgs_filter_look_chips_css( array $attrs, string $scope ): string {
 	if ( '' !== $min_height ) {
 		$rest[] = 'min-height:' . $min_height;
 	}
-	$border_width = sgs_css_single_length_value( (string) ( $attrs['sgsChipBorderWidth'] ?? '' ) );
-	if ( '' !== $border_width ) {
-		$rest[] = 'border-width:' . $border_width;
-	}
 	$font_size = sgs_css_single_length_value( (string) ( $attrs['sgsChipFontSize'] ?? '' ) );
 	if ( '' !== $font_size ) {
 		$rest[] = 'font-size:' . $font_size;
 	}
-	$chip_radius = sgs_css_single_length_value( (string) ( $attrs['sgsChipRadius'] ?? '' ) );
-	if ( '' !== $chip_radius ) {
-		$rest[] = 'border-radius:' . $chip_radius;
-	}
+	// The chip's border width and corners, per device, from the shared assembler (it reads a width saved as one length as every side).
+	require_once __DIR__ . '/helpers-border-style.php';
+	$chip_border = sgs_border_element_decls( $attrs, 'sgsChip', $item, array( 'radius' => 'sgsChipRadius' ) );
+	$rest        = array_merge( $rest, $chip_border['base'] );
 	require_once __DIR__ . '/helpers-box.php';
 	$rest = array_merge( $rest, sgs_box_object_longhand_list( $attrs['sgsChipPadding'] ?? null, 'padding' ) );
 
@@ -212,11 +208,13 @@ function sgs_filter_look_chips_css( array $attrs, string $scope ): string {
 	}
 	$chosen = array_merge( $chosen, $chosen_look );
 
-	$count = array();
+	$count     = array();
+	$count_sel = $root . ' .wc-block-product-filter-chips__count';
 	if ( true === ( $attrs['sgsChipCountPill'] ?? false ) ) {
 		$size      = sgs_css_single_length_value( (string) ( $attrs['sgsChipCountSize'] ?? '' ) );
 		$font_size = sgs_css_single_length_value( (string) ( $attrs['sgsChipCountFontSize'] ?? '' ) );
-		$radius    = sgs_css_single_length_value( (string) ( $attrs['sgsChipCountRadius'] ?? '' ) );
+		// The pill's corners, per device; an unset radius is the full pill.
+		$count_border = sgs_border_element_decls( $attrs, 'sgsChipCount', $count_sel, array( 'radius' => 'sgsChipCountRadius' ) );
 		$count[]   = 'display:inline-flex';
 		$count[]   = 'align-items:center';
 		$count[]   = 'justify-content:center';
@@ -228,7 +226,7 @@ function sgs_filter_look_chips_css( array $attrs, string $scope ): string {
 		if ( '' !== $font_size ) {
 			$count[] = 'font-size:' . $font_size;
 		}
-		$count[]    = 'border-radius:' . ( '' !== $radius ? $radius : '999px' );
+		$count      = array_merge( $count, array() !== $count_border['base'] ? $count_border['base'] : array( 'border-radius:999px' ) );
 		$count_fill = sgs_filter_look_colour( $attrs, array( 'sgsChipCountBackground' ) );
 		if ( '' !== $count_fill ) {
 			$count[] = 'background-color:' . $count_fill;
@@ -251,9 +249,26 @@ function sgs_filter_look_chips_css( array $attrs, string $scope ): string {
 		$all_current = array_merge( $all_current, $chosen_look );
 	}
 
+	$count_tiers = isset( $count_border ) ? sgs_emit_tier_decls(
+		$count_sel,
+		array(
+			'tablet' => $count_border['tablet'],
+			'mobile' => $count_border['mobile'],
+		)
+	) . implode( '', $count_border['rules'] ) : '';
+
 	return sgs_filter_look_rule( $item, $rest )
+		. sgs_emit_tier_decls(
+			$item,
+			array(
+				'tablet' => $chip_border['tablet'],
+				'mobile' => $chip_border['mobile'],
+			)
+		)
+		. implode( '', $chip_border['rules'] )
 		. sgs_filter_look_rule( $item . '[aria-checked="true"]', $chosen )
-		. sgs_filter_look_rule( $root . ' .wc-block-product-filter-chips__count', $count )
+		. sgs_filter_look_rule( $count_sel, $count )
+		. $count_tiers
 		. sgs_filter_look_rule( $root . ' .sgs-filter-look__all', $all )
 		. sgs_filter_look_rule( $root . ' .sgs-filter-look__all[aria-current="true"]', $all_current );
 }
@@ -287,23 +302,26 @@ function sgs_filter_look_sort_css( array $attrs, string $scope ): string {
 	require_once __DIR__ . '/helpers-shadow-layers.php';
 	$decls  = array();
 	$fill   = sgs_filter_look_colour( $attrs, array( 'sgsSortBackground' ) );
-	$edge   = sgs_filter_look_colour( $attrs, array( 'sgsSortBorderColour' ) );
-	$width  = sgs_css_single_length_value( (string) ( $attrs['sgsSortBorderWidth'] ?? '' ) );
-	$radius = sgs_css_single_length_value( (string) ( $attrs['sgsSortBorderRadius'] ?? '' ) );
 	$weight = sgs_font_weight_value( $attrs['sgsSortFontWeight'] ?? '' );
 	if ( '' !== $fill ) {
 		$decls[] = 'background-color:' . $fill;
 	}
-	if ( '' !== $width ) {
-		$decls[] = 'border-style:solid';
-		$decls[] = 'border-width:' . $width;
-	}
-	if ( '' !== $edge ) {
-		$decls[] = 'border-color:' . $edge;
-	}
-	if ( '' !== $radius ) {
-		$decls[] = 'border-radius:' . $radius;
-	}
+	// The select's border: width, colour, hover colour and corners, per device, from the shared assembler (it reads a width
+	// saved as one length as every side).
+	require_once __DIR__ . '/helpers-border-style.php';
+	$select = '.sgs-filter-look.' . $scope . ' select.orderby';
+	$border = sgs_border_element_decls(
+		$attrs,
+		'sgsSort',
+		$select,
+		array(
+			'colour' => array(
+				'base'  => 'sgsSortBorderColour',
+				'hover' => 'sgsSortHoverBorderColour',
+			),
+		)
+	);
+	$decls  = array_merge( $decls, $border['base'] );
 	if ( '' !== $weight ) {
 		$decls[] = 'font-weight:' . $weight;
 	}
@@ -321,8 +339,15 @@ function sgs_filter_look_sort_css( array $attrs, string $scope ): string {
 		$decls[] = 'padding-inline:' . $inline;
 	}
 	$decls = array_merge( $decls, sgs_shadow_box_decls( (string) ( $attrs['sgsSortShadow'] ?? '' ), (string) ( $attrs['sgsSortShadowColour'] ?? '' ) ) );
-	$select = '.sgs-filter-look.' . $scope . ' select.orderby';
-	$css    = sgs_filter_look_rule( $select, $decls );
+	$css = sgs_filter_look_rule( $select, $decls )
+		. sgs_emit_tier_decls(
+			$select,
+			array(
+				'tablet' => $border['tablet'],
+				'mobile' => $border['mobile'],
+			)
+		)
+		. implode( '', $border['rules'] );
 
 	// Hover: a fill and a border colour (the shared hover pair also paints them while the select has keyboard focus).
 	$hover      = array();
@@ -330,10 +355,7 @@ function sgs_filter_look_sort_css( array $attrs, string $scope ): string {
 	if ( '' !== $hover_fill ) {
 		$hover[] = 'background-color:' . $hover_fill;
 	}
-	$hover_edge = sgs_filter_look_colour( $attrs, array( 'sgsSortHoverBorderColour' ) );
-	if ( '' !== $hover_edge ) {
-		$hover[] = 'border-color:' . $hover_edge;
-	}
+	$hover = array_merge( $hover, $border['hover'] );
 	if ( array() !== $hover ) {
 		$css .= sgs_hover_state_rules( $select, implode( ';', $hover ) . ';' );
 	}

@@ -215,10 +215,10 @@ if ( ! function_exists( 'sgs_nav_item_badge_css' ) ) {
 			);
 		}
 
-		$decls  = '';
-		$radius = sgs_css_length_value( (string) ( $attributes['itemBadgeBorderRadius'] ?? '' ) );
-		if ( '' !== $radius ) {
-			$decls .= 'border-radius:' . $radius . ';';
+		$decls        = '';
+		$badge_border = sgs_border_element_decls( $attributes, 'itemBadge', $badge_sel, array( 'radius' => 'itemBadgeBorderRadius' ) );
+		if ( $badge_border['base'] ) {
+			$decls .= implode( ';', $badge_border['base'] ) . ';';
 		}
 		$gap = sgs_css_length_value( (string) ( $attributes['itemBadgeGap'] ?? '' ) );
 		if ( '' !== $gap ) {
@@ -227,6 +227,7 @@ if ( ! function_exists( 'sgs_nav_item_badge_css' ) ) {
 		if ( '' !== $decls ) {
 			$css .= $badge_sel . '{' . $decls . '}';
 		}
+		$css .= sgs_emit_tier_decls( $badge_sel, array( 'tablet' => $badge_border['tablet'], 'mobile' => $badge_border['mobile'] ) );
 		return $css;
 	}
 }

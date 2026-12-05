@@ -82,7 +82,8 @@ final class CartPanelOptionsTest extends TestCase {
 		$this->assertStringContainsString( $s . '{background-color:#fffaf0', $css );
 		$this->assertMatchesRegularExpression( '/' . preg_quote( $s, '/' ) . '\{[^}]*border-color:#d9c7a6/', $css );
 		$this->assertMatchesRegularExpression( '/' . preg_quote( $s, '/' ) . '\{[^}]*border-width:1px/', $css );
-		$this->assertStringContainsString( $s . '{border-radius:12px;}', $css );
+		// The corner radius rides in the same rule as the stepper's border: both come from the shared border assembler.
+		$this->assertMatchesRegularExpression( '/' . preg_quote( $s, '/' ) . '\{[^}]*border-radius:12px/', $css );
 		$this->assertStringContainsString( $s . '{--sgs-cart-qty-height:40px;}', $css );
 		$this->assertMatchesRegularExpression( '/@media\(max-width:767.98px\)\{[^}]*--sgs-cart-qty-height:36px/', $css );
 		$this->assertStringContainsString( $s . '{font-size:15px;}', $css );

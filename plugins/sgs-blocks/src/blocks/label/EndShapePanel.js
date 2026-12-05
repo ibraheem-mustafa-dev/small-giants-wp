@@ -10,6 +10,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, RangeControl, SelectControl } from '@wordpress/components';
 import { SgsBorderControl } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 
 export const END_SHAPE_OPTIONS = [
 	{ label: __( 'Straight', 'sgs-blocks' ), value: '' },
@@ -41,12 +42,20 @@ export default function EndShapePanel( { attributes, setAttributes } ) {
 		borderStyle,
 		borderColour,
 		borderColourGradient,
+		borderColourHover,
+		borderColourHoverGradient,
+		borderRadius,
 		backgroundColour,
 		backgroundColourGradient,
 	} = attributes;
 	const labelContrastAgainst =
 		backgroundColour && ! backgroundColourGradient ? backgroundColour : '';
 	const shaped = !! endShapeLeft || !! endShapeRight;
+	// The radius is a tier object of corner boxes, or the single length older content stored.
+	const radiusIsTiered =
+		!! borderRadius &&
+		'object' === typeof borderRadius &&
+		[ 'desktop', 'tablet', 'mobile' ].some( ( key ) => key in borderRadius );
 
 	return (
 		<PanelBody title={ __( 'Shape', 'sgs-blocks' ) } initialOpen={ false }>
@@ -86,6 +95,15 @@ export default function EndShapePanel( { attributes, setAttributes } ) {
 				/>
 			) }
 			<SgsBorderControl
+				styleOptions={ ALL_BORDER_STYLES }
+				colourHoverValue={ borderColourHover }
+				onColourHoverChange={ ( val ) =>
+					setAttributes( { borderColourHover: val ?? '' } )
+				}
+				colourHoverGradientValue={ borderColourHoverGradient }
+				onColourHoverGradientChange={ ( val ) =>
+					setAttributes( { borderColourHoverGradient: val ?? '' } )
+				}
 				label={ __( 'Border', 'sgs-blocks' ) }
 				widthValues={ borderWidth ?? {} }
 				onWidthChange={ ( next ) =>
@@ -106,6 +124,23 @@ export default function EndShapePanel( { attributes, setAttributes } ) {
 				}
 				colourLinked={ true }
 				contrastAgainst={ labelContrastAgainst }
+				radiusLabel={ __( 'Border radius', 'sgs-blocks' ) }
+				radiusValues={ {
+					base: radiusIsTiered ? borderRadius.desktop : borderRadius,
+					tablet: borderRadius?.tablet,
+					mobile: borderRadius?.mobile,
+				} }
+				onRadiusChange={ ( tier, next ) => {
+					const key = 'base' === tier ? 'desktop' : tier;
+					setAttributes( {
+						borderRadius: {
+							...( radiusIsTiered
+								? borderRadius
+								: { desktop: borderRadius } ),
+							[ key ]: next,
+						},
+					} );
+				} }
 			/>
 			<p className="components-base-control__help">
 				{ __(

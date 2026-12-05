@@ -31,6 +31,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-tiered-border.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-border-style.php';
 
 if ( ! function_exists( 'sgs_choice_flow_question_option_card_css' ) ) {
 	/**
@@ -50,8 +51,19 @@ if ( ! function_exists( 'sgs_choice_flow_question_option_card_css' ) ) {
 			return array_intersect_key( $attributes, array_flip( $names ) );
 		};
 
-		// Border width, style and corners on every card, chosen or not.
-		$css .= sgs_button_element_style_css( $pick( array( 'optionCardBorderWidth', 'optionCardBorderStyle', 'optionCardBorderRadius' ) ), 'optionCard', $card );
+		// Border width, style and corners on every card, chosen or not (per device where a value is per device).
+		$card_border = sgs_border_element_decls( $attributes, 'optionCard', $card );
+		if ( array() !== $card_border['base'] ) {
+			$css .= $card . '{' . implode( ';', $card_border['base'] ) . ';}';
+		}
+		$css .= sgs_emit_tier_decls(
+			$card,
+			array(
+				'tablet' => $card_border['tablet'],
+				'mobile' => $card_border['mobile'],
+			)
+		);
+		$css .= implode( '', $card_border['rules'] );
 		$css .= sgs_emit_responsive_css(
 			$card,
 			array(
@@ -71,8 +83,29 @@ if ( ! function_exists( 'sgs_choice_flow_question_option_card_css' ) ) {
 			)
 		);
 
-		// The fill and border colour at rest and on hover, on the cards that are not chosen.
-		$css .= sgs_button_element_style_css( $pick( array( 'optionCardColourBackground', 'optionCardColourBackgroundHover', 'optionCardColourBorder', 'optionCardColourBorderHover' ) ), 'optionCard', $rest );
+		// The fill at rest and on hover, on the cards that are not chosen.
+		$css .= sgs_button_element_style_css( $pick( array( 'optionCardColourBackground', 'optionCardColourBackgroundHover' ) ), 'optionCard', $rest );
+
+		// The border colour at rest and on hover, on the cards that are not chosen.
+		$rest_border = sgs_border_element_decls(
+			sgs_border_attrs_without_box( $attributes, 'optionCard' ),
+			'optionCard',
+			$rest,
+			array(
+				'colour' => array(
+					'base'  => 'optionCardColourBorder',
+					'hover' => 'optionCardColourBorderHover',
+				),
+				'radius' => false,
+			)
+		);
+		if ( array() !== $rest_border['base'] ) {
+			$css .= $rest . '{' . implode( ';', $rest_border['base'] ) . ';}';
+		}
+		$css .= implode( '', $rest_border['rules'] );
+		if ( array() !== $rest_border['hover'] ) {
+			$css .= sgs_hover_state_rules( $rest, implode( ';', $rest_border['hover'] ) );
+		}
 
 		$shadow = sgs_shadow_decls(
 			$attributes,
@@ -129,10 +162,18 @@ if ( ! function_exists( 'sgs_choice_flow_question_option_card_css' ) ) {
 				),
 			)
 		);
-		$badge_radius = sgs_css_length_value( (string) ( $attributes['optionBadgeRadius'] ?? '' ) );
-		if ( '' !== $badge_radius ) {
-			$css .= $badge . '{border-radius:' . $badge_radius . ';}';
+		// The badge's corners, per device, through the shared assembler (its border is the tiered object above).
+		$badge_corners = sgs_border_element_decls( $attributes, 'optionBadge', $badge, array( 'radius' => 'optionBadgeRadius' ) );
+		if ( array() !== $badge_corners['base'] ) {
+			$css .= $badge . '{' . implode( ';', $badge_corners['base'] ) . ';}';
 		}
+		$css .= sgs_emit_tier_decls(
+			$badge,
+			array(
+				'tablet' => $badge_corners['tablet'],
+				'mobile' => $badge_corners['mobile'],
+			)
+		);
 
 		// The band behind an option's picture, and the blank band of a picture-less card beside pictured ones.
 		$band = sgs_colour_value( (string) ( $attributes['optionMediaBackground'] ?? '' ) );

@@ -23,6 +23,13 @@ import {
 	normaliseResponsiveBox,
 } from '../../components';
 import { patchTier } from '../../utils';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 
 /**
  * Colour rows for the block's colour panel: field ground, typed text, placeholder and label colour.
@@ -79,7 +86,7 @@ const TYPE_TARGET = {
  * @return {JSX.Element} The Fields panels.
  */
 export default function FieldsPanel( { attributes, setAttributes } ) {
-	const { fieldBorderRadius, labelGap } = attributes;
+	const { labelGap } = attributes;
 
 	return (
 		<>
@@ -88,7 +95,9 @@ export default function FieldsPanel( { attributes, setAttributes } ) {
 				initialOpen={ false }
 			>
 				<SgsBorderControl
-					widthValues={ attributes.fieldBorderWidth ?? {} }
+					widthValues={ borderWidthBox(
+						attributes.fieldBorderWidth
+					) }
 					onWidthChange={ ( next ) =>
 						setAttributes( { fieldBorderWidth: next } )
 					}
@@ -97,26 +106,24 @@ export default function FieldsPanel( { attributes, setAttributes } ) {
 					onStyleChange={ ( val ) =>
 						setAttributes( { fieldBorderStyle: val || undefined } )
 					}
+					styleOptions={ ALL_BORDER_STYLES }
 					colourLabel={ __( 'Field border colour', 'sgs-blocks' ) }
-					colourValue={ attributes.fieldBorderColour }
-					onColourChange={ ( val ) =>
-						setAttributes( { fieldBorderColour: val || undefined } )
-					}
-					colourLinked
-					radiusValues={ {
-						base: fieldBorderRadius?.desktop ?? {},
-						tablet: fieldBorderRadius?.tablet ?? {},
-						mobile: fieldBorderRadius?.mobile ?? {},
-					} }
-					onRadiusChange={ ( tier, next ) => {
-						const key = 'base' === tier ? 'desktop' : tier;
-						setAttributes( {
-							fieldBorderRadius: {
-								...fieldBorderRadius,
-								[ key ]: next,
-							},
-						} );
-					} }
+					colourStates={ borderColourStates( {
+						attributes,
+						setAttributes,
+						names: {
+							colour: 'fieldBorderColour',
+							hover: 'fieldBorderColourHover',
+						},
+					} ) }
+					radiusValues={ borderRadiusTiers(
+						attributes.fieldBorderRadius
+					) }
+					onRadiusChange={ borderRadiusWriter(
+						attributes,
+						setAttributes,
+						'fieldBorderRadius'
+					) }
 				/>
 				<ShadowControl
 					label={ __( 'Field shadow', 'sgs-blocks' ) }

@@ -253,7 +253,9 @@
 								"css:background-color": "backgroundColourHover",
 								"css:background-color-gradient": "backgroundColourHoverGradient",
 								"css:color": "textColourHover",
-								"css:color-gradient": "textColourHoverGradient"
+								"css:color-gradient": "textColourHoverGradient",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					}
@@ -346,7 +348,14 @@
 						"css:color": "stickyBarText",
 						"css:border-color": "stickyBarBorderColour"
 					},
-					"_note": "The fixed bar at the bottom of the screen (render.php, sticky-bar.js) holding the live price, the chosen options and an Add button. The three colours print as --sgs-buybox-bar-bg / -text / -border on the block root; style.css reads them with the surface, text and border tokens as fallbacks. The Add button inside is styled by the add-to-cart element.",
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "stickyBarBorderColourHover"
+							}
+						}
+					},
+					"_note": "The fixed bar at the bottom of the screen (render.php, sticky-bar.js) holding the live price, the chosen options and an Add button. The background and text colours print as --sgs-buybox-bar-bg and -text on the block root, which style.css reads with the surface and text tokens as fallbacks; the border colour and its Hover print as border-color on the bar (border-parts.php), the stylesheet drawing the top edge. The Add button inside is styled by the add-to-cart element.",
 					"absentIn": [
 						"main",
 						"guided"
@@ -690,6 +699,13 @@
 						"css:right": "galleryStickerOffsetX",
 						"css:padding": "galleryStickerPadding"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "galleryStickerBorderColourHover"
+							}
+						}
+					},
 					"_note": "The sticker over the main photo (.sgs-buybox__gallery-sticker, gallery-sticker.php). The text, corner and shape are layout settings, not paint: galleryStickerText, galleryStickerPosition, galleryStickerShape, galleryStickerDecorative. Offsets print on the side the corner names (top or bottom, left or right). Typography prints under the gallerySticker prefix."
 				},
 				"stock": {
@@ -860,6 +876,13 @@
 						"css:border-radius": "pickerBoxRadius",
 						"css:padding": "pickerBoxPadding",
 						"css:gap": "pickerBoxGap"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "pickerBoxBorderColourHover"
+							}
+						}
 					}
 				},
 				"pick-preview": {
@@ -982,6 +1005,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:border-color": "pickerPillBorderColourHover",
 								"css:translate": "pickerPillHoverOffsetX",
 								"css:translate-y": "pickerPillHoverOffsetY"
 							},
@@ -1134,7 +1158,8 @@
 					"attrMap": {
 						"css:font-size": "pickPricedFontSize",
 						"css:min-height": "pickPricedMinHeight",
-						"css:display": "pickPricedLayout"
+						"css:display": "pickPricedLayout",
+						"css:border-radius": "pickPricedRadius"
 					}
 				},
 				"pick-badge": {
@@ -1683,28 +1708,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",
@@ -1738,9 +1775,19 @@
 			"description": "Text colour of the add-to-basket bar (price and options line): a palette slug or any CSS colour. Empty = the text colour token."
 		},
 		"stickyBarBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Colour of the add-to-basket bar's top edge line: a palette slug or any CSS colour. Empty = the border colour token."
+		},
+		"stickyBarBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"stackBelow": {
 			"type": "string",
@@ -2141,25 +2188,27 @@
 			"description": "Border width of the sticker, a {top, right, bottom, left} box of CSS lengths, or per-device {desktop, tablet, mobile} boxes. Empty = no border."
 		},
 		"galleryStickerBorderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid",
 			"description": "Border style of the sticker. Read only when a width is set."
 		},
 		"galleryStickerBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border colour of the sticker (palette slug or colour)."
+		},
+		"galleryStickerBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"galleryStickerShape": {
 			"type": "string",
@@ -2172,7 +2221,10 @@
 			"description": "The sticker's outline: rounded corners (see galleryStickerRadius), a pill, or a tag with a notched end."
 		},
 		"galleryStickerRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Corner radius of the rounded shape as a CSS length. Empty = square corners."
 		},
@@ -2403,7 +2455,10 @@
 			"default": "px"
 		},
 		"addToCartColourBorder": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border colour for the add-to-cart button (a palette slug or raw CSS colour, resolved via sgs_colour_value()). Empty = the active addToCartStyle preset's own border (today's look). An outline preset may carry a translucent border; this override lets a different add-to-cart instance (e.g. a white-fill button beside it) paint a solid border instead, without changing the shared preset for every other outline button on the site."
 		},
@@ -3465,7 +3520,10 @@
 			"default": "px"
 		},
 		"pickerPillBorderWidth": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border width of every option pill and tile in the pickers (CSS length, e.g. \"1px\"), forwarded to sgs/option-picker's pillBorderWidth. Empty = the option picker's own 2px."
 		},
@@ -3505,17 +3563,33 @@
 			"description": "Pick a set only: background of the box around the pickers. A palette slug or a hex colour. Empty = no fill."
 		},
 		"pickerBoxBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Pick a set only: border colour of the box around the pickers. A palette slug or a hex colour."
 		},
+		"pickerBoxBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
 		"pickerBoxBorderWidth": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Pick a set only: border width of the box around the pickers (CSS length, for example 2px). Empty = no border."
 		},
 		"pickerBoxRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Pick a set only: corner radius of the box around the pickers (CSS length)."
 		},
@@ -3535,9 +3609,19 @@
 			"description": "Pick a set only: resting fill of every option pill and tile (the pack tiles, base and chip pills and the flavour pills), forwarded to sgs/option-picker as pillBgColour. A palette slug or a hex colour. Empty = each picker's own fill."
 		},
 		"pickerPillBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Pick a set only: resting border colour of every option pill and tile, forwarded to sgs/option-picker as pillBorderColour."
+		},
+		"pickerPillBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"pickerPillFontWeight": {
 			"type": "string",
@@ -3784,7 +3868,10 @@
 			"description": "Pick a set only: background of the live preview box. A palette slug or a hex colour."
 		},
 		"previewBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Pick a set only: border colour of the live preview box."
 		},
@@ -3809,7 +3896,10 @@
 			"description": "Pick a set only: border colour of a selected option in every group."
 		},
 		"pickOptionRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Pick a set only: corner radius of the pick-several option pills (CSS length, for example 999px)."
 		},
@@ -3834,7 +3924,10 @@
 			"description": "Pick a set only: space between the priced option tiles (CSS length)."
 		},
 		"pickPricedRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Pick a set only: corner radius of the pill-style priced options (for example base and chips; not the pack tiles), CSS length such as 999px. Empty keeps the option picker's radius."
 		},
@@ -3899,7 +3992,10 @@
 			"description": "Pick a set only: text colour on a selected option in every group, including the pack tile's small lines. Empty picks black or white, whichever reads best on the selected fill (4.5:1) when a selected fill is set."
 		},
 		"rrpPillRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Corner radius of the RRP saving pill as a CSS length. Empty keeps the stylesheet's 4px."
 		},
@@ -4127,11 +4223,11 @@
 		"mainShape": {"type":"object","_generated":"media-atoms"},
 		"mainRadius": {"type":"object","_generated":"media-atoms"},
 		"mainBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"mainBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"mainBorderColour": {"type":"string","_generated":"media-atoms"},
-		"mainBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"mainBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"mainBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+		"mainBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"mainBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"mainBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"mainBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"mainBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"mainBoxShadow": {"type":"string","_generated":"media-atoms"},
 		"mainBoxShadowColour": {"type":"string","_generated":"media-atoms"},
 		"mainBoxShadowColourHover": {"type":"string","_generated":"media-atoms"},
@@ -4141,29 +4237,29 @@
 		"thumbShape": {"type":"object","_generated":"media-atoms"},
 		"thumbRadius": {"type":"object","_generated":"media-atoms"},
 		"thumbBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"thumbBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColour": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+		"thumbBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"previewSource": {"type":"object","_generated":"media-atoms"},
 		"previewLoading": {"type":"string","_generated":"media-atoms"},
 		"previewFit": {"type":"object","_generated":"media-atoms"},
 		"previewShape": {"type":"object","_generated":"media-atoms"},
 		"previewRadius": {"type":"object","_generated":"media-atoms"},
 		"previewBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"previewBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"previewBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"previewBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"previewBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+		"previewBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"previewBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"previewBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"previewBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"flowOpenerStyle": {"type":"string","_generated":"button-kit"},
 		"flowOpenerColourBackground": {"type":"string","_generated":"button-kit"},
 		"flowOpenerColourText": {"type":"string","_generated":"button-kit"},
-		"flowOpenerColourBorder": {"type":"string","_generated":"button-kit"},
+		"flowOpenerColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"flowOpenerColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"flowOpenerColourTextHover": {"type":"string","_generated":"button-kit"},
-		"flowOpenerColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"flowOpenerBorderStyle": {"type":"string","_generated":"button-kit"},
+		"flowOpenerColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"flowOpenerBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"flowOpenerBorderWidth": {"type":"object","_generated":"button-kit"},
 		"flowOpenerBorderRadius": {"type":"object","_generated":"button-kit"},
 		"flowOpenerPadding": {"type":"object","_generated":"button-kit"},
@@ -4189,8 +4285,8 @@
 		"addToCartColourText": {"type":"string","_generated":"button-kit"},
 		"addToCartColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"addToCartColourTextHover": {"type":"string","_generated":"button-kit"},
-		"addToCartColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"addToCartBorderStyle": {"type":"string","_generated":"button-kit"},
+		"addToCartColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"addToCartBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"addToCartBorderWidth": {"type":"object","_generated":"button-kit"},
 		"addToCartBorderRadius": {"type":"object","_generated":"button-kit"},
 		"addToCartWidthType": {"type":"string","_generated":"button-kit"},

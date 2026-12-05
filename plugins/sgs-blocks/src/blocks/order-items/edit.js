@@ -29,6 +29,7 @@ import {
 	normaliseResponsiveBox,
 	textRow,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 
 const LENGTH_UNITS = [
 	{ value: 'px', label: 'px', default: 0 },
@@ -146,7 +147,10 @@ export default function Edit( { attributes, setAttributes } ) {
 				<SgsColourPanel rows={ colourRows } />
 			</InspectorControls>
 			<InspectorControls>
-				<PanelBody initialOpen title={ __( 'Item lines to show', 'sgs-blocks' ) }>
+				<PanelBody
+					initialOpen
+					title={ __( 'Item lines to show', 'sgs-blocks' ) }
+				>
 					<ToggleControl
 						label={ __( 'Item pictures', 'sgs-blocks' ) }
 						checked={ false !== attributes.showThumbnail }
@@ -316,11 +320,29 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { rowBorderStyle: val } )
 						}
 						colourLabel={ __( 'Divider colour', 'sgs-blocks' ) }
-						colourLinked={ true }
-						colourValue={ attributes.rowBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { rowBorderColour: val ?? '' } )
-						}
+						colourStates={ [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.rowBorderColour,
+								onChange: ( val ) =>
+									setAttributes( {
+										rowBorderColour: val ?? '',
+									} ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.rowBorderColourHover,
+								onChange: ( val ) =>
+									setAttributes( {
+										rowBorderColourHover: val ?? '',
+									} ),
+								linked: true,
+							},
+						] }
+						styleOptions={ ALL_BORDER_STYLES }
 					/>
 					<SelectControl
 						label={ __( 'Row alignment', 'sgs-blocks' ) }
@@ -355,11 +377,29 @@ export default function Edit( { attributes, setAttributes } ) {
 							'Totals border colour',
 							'sgs-blocks'
 						) }
-						colourLinked={ true }
-						colourValue={ attributes.totalsBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { totalsBorderColour: val ?? '' } )
-						}
+						colourStates={ [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.totalsBorderColour,
+								onChange: ( val ) =>
+									setAttributes( {
+										totalsBorderColour: val ?? '',
+									} ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.totalsBorderColourHover,
+								onChange: ( val ) =>
+									setAttributes( {
+										totalsBorderColourHover: val ?? '',
+									} ),
+								linked: true,
+							},
+						] }
+						styleOptions={ ALL_BORDER_STYLES }
 					/>
 				</PanelBody>
 

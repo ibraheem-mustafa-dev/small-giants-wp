@@ -74,6 +74,13 @@ import { formButtonShapePreviewStyle } from './button-shape-preview';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
 import { QUERY_MOBILE, QUERY_TABLET } from '../../utils/breakpoints';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 const SUBMIT_ALIGN_OPTIONS = [
 	{ label: __( 'Right (default)', 'sgs-blocks' ), value: '' },
 	{ label: __( 'Left', 'sgs-blocks' ), value: 'start' },
@@ -173,13 +180,9 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		nextColourBackgroundGradient,
 		nextColourBackgroundHoverGradient,
 		tileBorderColour,
-		tileBorderColourHover,
 		tileBorderColourGradient,
-		tileBorderColourHoverGradient,
 		fileLabelBorderColour,
-		fileLabelBorderColourHover,
 		fileLabelBorderColourGradient,
-		fileLabelBorderColourHoverGradient,
 		fileLabelBackgroundColour,
 		fileLabelBackgroundColourHover,
 		fileLabelBackgroundColourGradient,
@@ -292,9 +295,8 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		),
 	};
 
-	// GROUND-TRUTH: source=file, confirmed against render.php:311-373 +
-	// helpers-colour-variants.php's sgs_border_states_css()/sgs_fill_states_css()
-	// this session. RESTING state only — the Hover-suffixed siblings are
+	// GROUND-TRUTH: render.php's tile and upload-zone rules (sgs_border_element_decls() for
+	// the borders, sgs_fill_states_css() for the zone fill). RESTING state only — the Hover-suffixed siblings are
 	// already canvas-exempted. tileBorderColour(Gradient) paints
 	// `.sgs-form-tile` and fileLabelBorderColour(Gradient)/
 	// fileLabelBackgroundColour(Gradient) paint `.sgs-form-field__file-label` —
@@ -1249,82 +1251,6 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						],
 					},
 					{
-						key: 'tile-border',
-						label: __( 'Tile border colour', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: tileBorderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										tileBorderColour: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: tileBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										tileBorderColourGradient: val ?? '',
-									} ),
-							},
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: tileBorderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										tileBorderColourHover: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: tileBorderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										tileBorderColourHoverGradient:
-											val ?? '',
-									} ),
-							},
-						],
-					},
-					{
-						key: 'file-label-border',
-						label: __( 'File upload border colour', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: fileLabelBorderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										fileLabelBorderColour: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: fileLabelBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										fileLabelBorderColourGradient:
-											val ?? '',
-									} ),
-							},
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: fileLabelBorderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										fileLabelBorderColourHover: val ?? '',
-									} ),
-								linked: true,
-								gradientValue:
-									fileLabelBorderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										fileLabelBorderColourHoverGradient:
-											val ?? '',
-									} ),
-							},
-						],
-					},
-					{
 						key: 'file-label-background',
 						label: __(
 							'File upload background colour',
@@ -1539,23 +1465,6 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 							'sgs-blocks'
 						),
 						attrs: { base: 'actionsStickyBackground' },
-						attributes,
-						setAttributes,
-					} ),
-					fillRow( {
-						key: 'actions-sticky-border',
-						label: __(
-							'Sticky buttons row top line',
-							'sgs-blocks'
-						),
-						attrs: { base: 'actionsStickyBorderColour' },
-						attributes,
-						setAttributes,
-					} ),
-					fillRow( {
-						key: 'actions-divider',
-						label: __( 'Buttons row divider colour', 'sgs-blocks' ),
-						attrs: { base: 'actionsBorderTopColour' },
 						attributes,
 						setAttributes,
 					} ),
@@ -1868,38 +1777,39 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ fieldBorderWidth ?? {} }
+						widthValues={ borderWidthBox(
+							attributes.fieldBorderWidth
+						) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { fieldBorderWidth: next } )
 						}
 						widthPresets={ [ '10', '20', '30' ] }
-						styleValue={ fieldBorderStyle }
+						styleValue={ attributes.fieldBorderStyle }
 						onStyleChange={ ( val ) =>
 							setAttributes( { fieldBorderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __(
 							'Field border colour',
 							'sgs-blocks'
 						) }
-						colourValue={ fieldBorderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { fieldBorderColour: val ?? '' } )
-						}
 						colourLinked={ true }
-						radiusValues={ {
-							base: fieldBorderRadius?.desktop ?? {},
-							tablet: fieldBorderRadius?.tablet ?? {},
-							mobile: fieldBorderRadius?.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = tier === 'base' ? 'desktop' : tier;
-							setAttributes( {
-								fieldBorderRadius: {
-									...fieldBorderRadius,
-									[ key ]: next,
-								},
-							} );
-						} }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'fieldBorderColour',
+								hover: 'fieldBorderColourHover',
+							},
+						} ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.fieldBorderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'fieldBorderRadius'
+						) }
 					/>
 					<ResponsiveOverride
 						label={ __( 'Field padding', 'sgs-blocks' ) }
@@ -2430,11 +2340,31 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 					setAttributes={ setAttributes }
 				/>
 				<PanelBody
+					title={ __( 'Choice tile border', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					<SgsBorderControl
+						showWidth={ false }
+						colourLabel={ __( 'Tile border colour', 'sgs-blocks' ) }
+						colourLinked={ true }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'tileBorderColour',
+								hover: 'tileBorderColourHover',
+								gradient: 'tileBorderColourGradient',
+								hoverGradient: 'tileBorderColourHoverGradient',
+							},
+						} ) }
+					/>
+				</PanelBody>
+				<PanelBody
 					title={ __( 'Border', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ attributes.borderWidth ?? {} }
+						widthValues={ borderWidthBox( attributes.borderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
 						}
@@ -2443,30 +2373,27 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						onStyleChange={ ( val ) =>
 							setAttributes( { borderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ attributes.borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
 						colourLinked={ true }
-						radiusValues={ {
-							base: attributes.borderRadius?.desktop ?? {},
-							tablet: attributes.borderRadius?.tablet ?? {},
-							mobile: attributes.borderRadius?.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = tier === 'base' ? 'desktop' : tier;
-							setAttributes( {
-								borderRadius: {
-									...attributes.borderRadius,
-									[ key ]: next,
-								},
-							} );
-						} }
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'borderColour',
+								hover: 'borderColourHover',
+								gradient: 'borderColourGradient',
+								hoverGradient: 'borderColourHoverGradient',
+							},
+						} ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.borderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'borderRadius'
+						) }
 					/>
 				</PanelBody>
 			</InspectorControls>

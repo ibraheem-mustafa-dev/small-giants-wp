@@ -100,6 +100,8 @@ ROLE_EXCEPTIONS = {
     'extension/sgsOptionGap': ('spacing', 'extension attribute: the space below each Checkout payment option'),
     'extension/sgsItemThumbSize': ('spacing', 'extension attribute: the width of a line-item picture'),
     'extension/sgsItemStepperRadius': ('spacing', 'extension attribute: the corner radius of the quantity stepper'),
+    'extension/sgsItemTextTop': ('spacing', 'extension attribute: the space above a summary line text and price per device'),
+    'extension/sgsItemTextGap': ('spacing', 'extension attribute: the gap between a summary line brand, name and variant lines per device'),
     'extension/sgsSidebarWidth': ('spacing', 'extension attribute: the width of the Cart or Checkout summary column per device'),
     'extension/sgsButtonMinHeight': ('spacing', 'extension attribute: the minimum height of the Cart or Checkout primary button per device'),
     'extension/sgsColumnGap': ('spacing', 'extension attribute: the gap between the Cart or Checkout form and summary columns per device'),

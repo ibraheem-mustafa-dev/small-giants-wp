@@ -81,11 +81,12 @@ if ( ! function_exists( 'sgs_buybox_sticky_bar_data' ) ) {
 
 if ( ! function_exists( 'sgs_buybox_sticky_bar_colour_css' ) ) {
 	/**
-	 * The bar's three colours as custom properties on the block root.
+	 * The bar's background and text colours as custom properties on the block root.
 	 *
 	 * Each is printed only when set, through sgs_colour_value() so a palette
 	 * slug becomes its token and a custom colour passes through; style.css
-	 * reads them with the surface, text and border tokens as the fallbacks.
+	 * reads them with the surface and text tokens as the fallbacks. The border
+	 * colour is border-parts.php's.
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $root_sel   The block's scoped root selector.
@@ -95,7 +96,6 @@ if ( ! function_exists( 'sgs_buybox_sticky_bar_colour_css' ) ) {
 		$map   = array(
 			'--sgs-buybox-bar-bg'     => 'stickyBarBackground',
 			'--sgs-buybox-bar-text'   => 'stickyBarText',
-			'--sgs-buybox-bar-border' => 'stickyBarBorderColour',
 		);
 		$decls = array();
 		foreach ( $map as $property => $attribute ) {

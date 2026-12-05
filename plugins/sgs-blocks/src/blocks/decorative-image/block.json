@@ -106,7 +106,8 @@
                         "hover": {
                             "attrMap": {
                                 "css:box-shadow-color": "layerBoxShadowColourHover",
-                                "css:border-color": "layerBorderColourHover"
+                                "css:border-color": "layerBorderColourHover",
+                                "css:border-color-gradient": "layerBorderColourHoverGradient"
                             }
                         }
                     },
@@ -202,8 +203,11 @@
             "default": ""
         },
         "layerBorderColourGradient": {
-            "type": "string",
-            "default": ""
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "layerDecorative": {
             "type": "boolean",
@@ -217,19 +221,11 @@
             }
         },
         "layerBorderStyle": {
-            "type": "string",
-            "enum": [
-                "none",
-                "solid",
-                "dashed",
-                "dotted",
-                "double",
-                "groove",
-                "ridge",
-                "inset",
-                "outset"
-            ],
-            "default": "solid"
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": "solid"
         },
     	"layerSource": {"type":"object","_generated":"media-atoms"},
     	"layerLoading": {"type":"string","_generated":"media-atoms"},
@@ -247,9 +243,9 @@
     	"layerShape": {"type":"object","_generated":"media-atoms"},
     	"layerRadius": {"type":"object","_generated":"media-atoms"},
     	"layerBorderWidth": {"type":"object","_generated":"media-atoms"},
-    	"layerBorderColour": {"type":"string","_generated":"media-atoms"},
-    	"layerBorderColourHover": {"type":"string","_generated":"media-atoms"},
-    	"layerBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+    	"layerBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+    	"layerBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+    	"layerBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
     	"layerBoxShadow": {"type":"string","_generated":"media-atoms"},
     	"layerBoxShadowColour": {"type":"string","_generated":"media-atoms"},
     	"layerBoxShadowColourHover": {"type":"string","_generated":"media-atoms"},

@@ -268,3 +268,28 @@ def test_must_fail_one_sided_padding_gets_lengths_not_a_box():
     plan = I.plan_block(bj, plugin=PLUGIN, shapes={'actionsTopPadding': 'tier_object'})
     values = [i['attrs']['actionsTopPadding'] for i in setting_instances(plan, 'actionsTopPadding')]
     assert values and all(isinstance(v, dict) and all(not isinstance(x, dict) for x in v.values()) for v in values)
+
+
+def test_must_fail_button_kit_border_colour_gets_a_colour_value():
+    # Breaks if the button kit's <part>ColourBorder (a ["string","object"] setting no cluster member names) got no test
+    # value: the check then lists the setting as unvalued and every record entry for it reads as removed.
+    for attr in ('continueColourBorder', 'continueColourBorderHover'):
+        assert I.name_prop(attr, PLUGIN) == 'border-color'
+        row = {'attr': attr, 'vprop': 'border-color', 'props': [], 'shape': 'tier_object', 'box_family': False}
+        d = {'type': ['string', 'object']}
+        got = I.values_for(row, d, {attr: d}, {})
+        assert got and not (isinstance(got, tuple) and got[0] is None)
+    assert I.name_prop('continueColourBorderless', PLUGIN) is None
+
+
+def test_must_fail_border_width_object_is_tried_flat_and_per_device():
+    # Breaks if a border width that can be an object were tried in only the one shape its own PHP names: the assembler reads
+    # a flat box and one box per device whatever the block's render says, so a per-device width (the arrows' tablet and
+    # mobile widths) would drop out of the record as "removed".
+    for shape in (None, 'box_only', 'tier_object'):
+        row = {'attr': 'arrowBorderWidth', 'vprop': 'border-width', 'props': ['border-width'], 'shape': shape, 'box_family': True}
+        d = {'type': 'object', 'default': {}}
+        got = I.values_for(row, d, {'arrowBorderWidth': d}, {})
+        values = [m['attrs']['arrowBorderWidth'] for m in got]
+        assert any(set(v) == set(I.SIDES) for v in values), shape
+        assert any(set(v) == set(I.TIERS) and all(set(x) == set(I.SIDES) for x in v.values()) for v in values), shape

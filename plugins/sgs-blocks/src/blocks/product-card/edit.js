@@ -13,7 +13,6 @@ import {
 	LinkPopoverField,
 	DesignTokenPicker,
 	SgsColourPanel,
-	SgsLengthControl,
 	SgsBorderControl,
 	MediaElementPanel,
 	SsrPreviewGuard,
@@ -33,6 +32,14 @@ import {
 	ListingOverlaysPanel,
 } from './listing-panels';
 import { cardPartColourRows } from './card-part-rows';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusIsSet,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
 
 import {
 	PanelBody,
@@ -67,8 +74,6 @@ import {
 } from '../../components/primitives';
 import {
 	colourVar,
-	SGS_LENGTH_UNITS,
-	sgsNormaliseLength,
 	resolveTextColourPreviewStyle,
 	linkColourPreviewCss,
 	linkUnderlinePreviewCss,
@@ -94,14 +99,6 @@ import BuiltinButtonPanel from '../../components/BuiltinButtonPanel';
 import buttonKitStyle from '../../components/button-kit/button-kit-style';
 /** Sentinel value for the "No product connected" option. */
 const TYPED_VALUE = '__typed__';
-
-/** CSS-length units for the picker border-radius UnitControls (R4 forward). */
-const PICKER_RADIUS_UNITS = [
-	{ value: 'px', label: 'px', default: 0 },
-	{ value: 'rem', label: 'rem', default: 0 },
-	{ value: 'em', label: 'em', default: 0 },
-	{ value: '%', label: '%', default: 0 },
-];
 
 /*
  * Override-able elements (Bean design, FP-H final unit): 'name', 'description',
@@ -905,6 +902,7 @@ export default function Edit( {
 		pickerPillTextColour,
 		pickerPillTextColourGradient,
 		pickerPillBorderColour,
+		pickerPillBorderColourHover,
 		pickerPillBorderRadius,
 		pickerPillSelectedBgColour,
 		pickerPillSelectedTextColour,
@@ -952,7 +950,6 @@ export default function Edit( {
 		attributeTagTaxonomy,
 		attributeTagTerm,
 		attributeTagTextColour,
-		attributeTagBorderColour,
 		attributeTagBorderWidth,
 		attributeTagBackgroundColour,
 		attributeTagPadding,
@@ -1885,30 +1882,6 @@ export default function Edit( {
 					linked: true,
 				},
 			],
-		},
-		{
-			key: 'pickerPillBorder',
-			label: __( 'Picker pill border', 'sgs-blocks' ),
-			states: [
-				{
-					key: 'normal',
-					label: __( 'Normal', 'sgs-blocks' ),
-					value: pickerPillBorderColour,
-					onChange: ( val ) =>
-						setAttributes( { pickerPillBorderColour: val ?? '' } ),
-					linked: true,
-				},
-				{
-					key: 'selected',
-					label: __( 'Selected', 'sgs-blocks' ),
-					value: pickerPillSelectedBorderColour,
-					onChange: ( val ) =>
-						setAttributes( {
-							pickerPillSelectedBorderColour: val ?? '',
-						} ),
-					linked: true,
-				},
-			],
 		}
 	);
 
@@ -2029,24 +2002,21 @@ export default function Edit( {
 					) }
 				</PanelBody>
 
-				{ /* ── Card border panel — R2c (B-3/B-8): width/style/colour are
-				     SGS custom attrs (borderWidth is an object, base only, no
-				     tiers; borderStyle + borderColour/Gradient are flat) — now
-				     ONE composite row (Task 0, 2026-08-27) mirroring native's
-				     BorderBoxControl layout (width, style, colour side by
-				     side) instead of style hiding inside the colour popover
-				     and width living in a separate panel. borderColour has no
-				     hover pair on this block (block.json declares none), so
-				     the colour slot uses the single-state form. Border-radius
-				     stays WP-native (style.border.radius) — the block declares
+				{ /* ── Card border panel — R2c (B-3/B-8): width, style, colour,
+				     gradient, hover colour and hover gradient and the corners
+				     are ONE SgsBorderControl (Task 0, 2026-08-27, mirroring
+				     native's BorderBoxControl layout): the colour popover holds
+				     Normal and Hover, and the radius row is the card's corners
+				     per device. The block declares
 				     __experimentalBorder.__experimentalSkipSerialization so it
-				     serialises scoped, not inline (mirrors sgs/heading + sgs/quote). ── */ }
+				     serialises scoped, not inline (mirrors sgs/heading +
+				     sgs/quote). ── */ }
 				<PanelBody
 					title={ __( 'Card border', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
 					<SgsBorderControl
-						widthValues={ borderWidth ?? {} }
+						widthValues={ borderWidthBox( borderWidth ) }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
 						}
@@ -2055,31 +2025,28 @@ export default function Edit( {
 						onStyleChange={ ( val ) =>
 							setAttributes( { borderStyle: val } )
 						}
+						styleOptions={ ALL_BORDER_STYLES }
 						colourLabel={ __( 'Card border colour', 'sgs-blocks' ) }
-						colourValue={ borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'borderColour',
+								hover: 'borderColourHover',
+								gradient: 'borderColourGradient',
+								hoverGradient: 'borderColourHoverGradient',
+							},
+						} ) }
 						colourLinked={ true }
 						contrastAgainst={ productCardContrastAgainst }
-						radiusValues={ {
-							base: attributes.borderRadius?.desktop ?? {},
-							tablet: attributes.borderRadius?.tablet ?? {},
-							mobile: attributes.borderRadius?.mobile ?? {},
-						} }
-						onRadiusChange={ ( tier, next ) => {
-							const key = tier === 'base' ? 'desktop' : tier;
-							setAttributes( {
-								borderRadius: {
-									...attributes.borderRadius,
-									[ key ]: next,
-								},
-							} );
-						} }
+						radiusValues={ borderRadiusTiers(
+							attributes.borderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'borderRadius'
+						) }
 					/>
 				</PanelBody>
 
@@ -2660,20 +2627,21 @@ export default function Edit( {
 									} )
 								}
 							/>
-							<SgsLengthControl
-								label={ __(
+							<SgsBorderControl
+								showWidth={ false }
+								showColour={ false }
+								radiusLabel={ __(
 									'Saving badge border radius',
 									'sgs-blocks'
 								) }
-								value={ savingBadgeBorderRadius ?? '' }
-								units={ SGS_LENGTH_UNITS }
-								presets={ false }
-								onChange={ ( v ) =>
-									setAttributes( {
-										savingBadgeBorderRadius:
-											sgsNormaliseLength( v ),
-									} )
-								}
+								radiusValues={ borderRadiusTiers(
+									savingBadgeBorderRadius
+								) }
+								onRadiusChange={ borderRadiusWriter(
+									attributes,
+									setAttributes,
+									'savingBadgeBorderRadius'
+								) }
 							/>
 						</>
 					) }
@@ -2787,20 +2755,18 @@ export default function Edit( {
 									} )
 								}
 							/>
-							{ /* Border width + colour as ONE composite row (Spec 35 C1 —
-							     border colour lives in SgsBorderControl, never a sibling
-							     SgsColourPanel row), mirroring the block's own "Card
-							     border" panel above. Radius stays the block's existing
-							     scalar SgsLengthControl below, OUTSIDE the pair — a
-							     single uniform radius on a tag/pill is a deliberate
-							     scalar keep (Spec 32 §6.1), so onRadiusChange is not
-							     wired here. */ }
+							{ /* Border width, colour (Normal and Hover) and corners as ONE
+							     SgsBorderControl (Spec 35 C1: border colour lives in the
+							     border control, never a sibling SgsColourPanel row),
+							     mirroring the block's own "Card border" panel above. */ }
 							<SgsBorderControl
 								label={ __(
 									'Attribute tag border width',
 									'sgs-blocks'
 								) }
-								widthValues={ attributeTagBorderWidth ?? {} }
+								widthValues={ borderWidthBox(
+									attributeTagBorderWidth
+								) }
 								onWidthChange={ ( next ) =>
 									setAttributes( {
 										attributeTagBorderWidth: next,
@@ -2810,31 +2776,30 @@ export default function Edit( {
 									'Attribute tag border colour',
 									'sgs-blocks'
 								) }
-								colourValue={ attributeTagBorderColour }
-								onColourChange={ ( val ) =>
-									setAttributes( {
-										attributeTagBorderColour: val ?? '',
-									} )
-								}
+								colourStates={ borderColourStates( {
+									attributes,
+									setAttributes,
+									names: {
+										colour: 'attributeTagBorderColour',
+										hover: 'attributeTagBorderColourHover',
+									},
+								} ) }
 								colourLinked
 								contrastAgainst={
 									attributeTagBackgroundColour || ''
 								}
-							/>
-							<SgsLengthControl
-								label={ __(
+								radiusLabel={ __(
 									'Attribute tag border radius',
 									'sgs-blocks'
 								) }
-								value={ attributeTagBorderRadius ?? '' }
-								units={ SGS_LENGTH_UNITS }
-								presets={ false }
-								onChange={ ( v ) =>
-									setAttributes( {
-										attributeTagBorderRadius:
-											sgsNormaliseLength( v ),
-									} )
-								}
+								radiusValues={ borderRadiusTiers(
+									attributeTagBorderRadius
+								) }
+								onRadiusChange={ borderRadiusWriter(
+									attributes,
+									setAttributes,
+									'attributeTagBorderRadius'
+								) }
 							/>
 						</>
 					) }
@@ -3213,19 +3178,19 @@ export default function Edit( {
 									}
 									__nextHasNoMarginBottom
 								/>
-								{ /* UnitControl, not a raw-px RangeControl (contract
-								     §4.3). Stored as a CSS-length STRING; a legacy
-								     bare number is treated as px by render.php.
-								     Mirrors sgs/label — both feed the SAME shared
-								     sgs_label_box_css_rule() emitter. */ }
+								{ /* Width, colour (Normal and Hover) and corners as ONE
+								     SgsBorderControl. The corners are stored per device (a
+								     legacy single length is the desktop value; a bare number
+								     is px). Mirrors sgs/label: both feed the SAME shared
+								     border assembler. */ }
 								<SgsBorderControl
 									label={ __(
 										'Tag border width',
 										'sgs-blocks'
 									) }
-									widthValues={
-										attributes.tagBorderWidth ?? {}
-									}
+									widthValues={ borderWidthBox(
+										attributes.tagBorderWidth
+									) }
 									onWidthChange={ ( next ) =>
 										setAttributes( {
 											tagBorderWidth: next,
@@ -3235,31 +3200,30 @@ export default function Edit( {
 										'Tag border colour',
 										'sgs-blocks'
 									) }
-									colourValue={ attributes.tagBorderColour }
-									onColourChange={ ( val ) =>
-										setAttributes( {
-											tagBorderColour: val ?? '',
-										} )
-									}
+									colourStates={ borderColourStates( {
+										attributes,
+										setAttributes,
+										names: {
+											colour: 'tagBorderColour',
+											hover: 'tagBorderColourHover',
+										},
+									} ) }
 									colourLinked
 									contrastAgainst={
 										attributes.tagBackgroundColour || ''
 									}
-								/>
-								<SgsLengthControl
-									label={ __(
+									radiusLabel={ __(
 										'Tag border radius',
 										'sgs-blocks'
 									) }
-									value={ attributes.tagBorderRadius ?? '' }
-									units={ SGS_LENGTH_UNITS }
-									presets={ false }
-									onChange={ ( v ) =>
-										setAttributes( {
-											tagBorderRadius:
-												sgsNormaliseLength( v ),
-										} )
-									}
+									radiusValues={ borderRadiusTiers(
+										attributes.tagBorderRadius
+									) }
+									onRadiusChange={ borderRadiusWriter(
+										attributes,
+										setAttributes,
+										'tagBorderRadius'
+									) }
 								/>
 								<SgsBoxControl
 									label={ __( 'Tag padding', 'sgs-blocks' ) }
@@ -3674,59 +3638,96 @@ export default function Edit( {
 							/>
 						</ToolsPanelItem>
 						<ToolsPanelItem
-							label={ __( 'Pill border radius', 'sgs-blocks' ) }
-							hasValue={ () => !! pickerPillBorderRadius }
+							label={ __( 'Pill border', 'sgs-blocks' ) }
+							hasValue={ () =>
+								!! pickerPillBorderColour ||
+								!! pickerPillBorderColourHover ||
+								borderRadiusIsSet( pickerPillBorderRadius )
+							}
 							onDeselect={ () =>
-								setAttributes( { pickerPillBorderRadius: '' } )
+								setAttributes( {
+									pickerPillBorderColour: '',
+									pickerPillBorderColourHover: '',
+									pickerPillBorderRadius: '',
+								} )
 							}
 						>
-							<SgsLengthControl
-								presets={ false }
-								label={ __(
+							<SgsBorderControl
+								showWidth={ false }
+								colourLabel={ __(
+									'Pill border colour',
+									'sgs-blocks'
+								) }
+								colourStates={ borderColourStates( {
+									attributes,
+									setAttributes,
+									names: {
+										colour: 'pickerPillBorderColour',
+										hover: 'pickerPillBorderColourHover',
+									},
+								} ) }
+								colourLinked
+								contrastAgainst={ productCardContrastAgainst }
+								radiusLabel={ __(
 									'Pill border radius',
 									'sgs-blocks'
 								) }
-								value={ pickerPillBorderRadius || '' }
-								units={ PICKER_RADIUS_UNITS }
-								onChange={ ( v ) =>
-									setAttributes( {
-										pickerPillBorderRadius: v ?? '',
-									} )
-								}
-								help={ __(
-									'CSS length, e.g. 6px. Blank = default; 0 = square.',
-									'sgs-blocks'
+								radiusValues={ borderRadiusTiers(
+									pickerPillBorderRadius
+								) }
+								onRadiusChange={ borderRadiusWriter(
+									attributes,
+									setAttributes,
+									'pickerPillBorderRadius'
 								) }
 							/>
 						</ToolsPanelItem>
 						<ToolsPanelItem
-							label={ __(
-								'Selected pill border radius',
-								'sgs-blocks'
-							) }
-							hasValue={ () => !! pickerPillSelectedBorderRadius }
+							label={ __( 'Selected pill border', 'sgs-blocks' ) }
+							hasValue={ () =>
+								!! pickerPillSelectedBorderColour ||
+								borderRadiusIsSet(
+									pickerPillSelectedBorderRadius
+								)
+							}
 							onDeselect={ () =>
 								setAttributes( {
+									pickerPillSelectedBorderColour: '',
 									pickerPillSelectedBorderRadius: '',
 								} )
 							}
 						>
-							<SgsLengthControl
-								presets={ false }
-								label={ __(
+							<SgsBorderControl
+								showWidth={ false }
+								colourLabel={ __(
+									'Selected pill border colour',
+									'sgs-blocks'
+								) }
+								colourStates={ [
+									{
+										key: 'normal',
+										label: __( 'Selected', 'sgs-blocks' ),
+										value: pickerPillSelectedBorderColour,
+										onChange: ( val ) =>
+											setAttributes( {
+												pickerPillSelectedBorderColour:
+													val ?? '',
+											} ),
+										linked: true,
+									},
+								] }
+								contrastAgainst={ productCardContrastAgainst }
+								radiusLabel={ __(
 									'Selected pill border radius',
 									'sgs-blocks'
 								) }
-								value={ pickerPillSelectedBorderRadius || '' }
-								units={ PICKER_RADIUS_UNITS }
-								onChange={ ( v ) =>
-									setAttributes( {
-										pickerPillSelectedBorderRadius: v ?? '',
-									} )
-								}
-								help={ __(
-									'Blank = match resting radius; 0 = square.',
-									'sgs-blocks'
+								radiusValues={ borderRadiusTiers(
+									pickerPillSelectedBorderRadius
+								) }
+								onRadiusChange={ borderRadiusWriter(
+									attributes,
+									setAttributes,
+									'pickerPillSelectedBorderRadius'
 								) }
 							/>
 						</ToolsPanelItem>

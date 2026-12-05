@@ -50,6 +50,7 @@ jest.mock( '@wordpress/components', () => {
 jest.mock( '../../src/components/SgsFreeTextField.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/SgsLengthControl.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/SgsBoxControl.js', () => ( { __esModule: true, default: () => null } ) );
+jest.mock( '../../src/components/SgsBorderControl.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/GradientCapableColourControl.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/LinkPopoverControl.js', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/ShadowControl.js', () => ( {
@@ -123,11 +124,29 @@ describe( 'an adopted slot\'s panels', () => {
 		[ 'MediaType', 'ImageUrl', 'MediaSizing', 'AspectRatio', 'ObjectFit', 'BorderRadius', 'OverlayBlendMode' ].forEach( ( b ) =>
 			expect( bases ).not.toContain( b )
 		);
-		[ 'Source', 'Fit', 'Ratio', 'Radius', 'OverlayBlend', 'Playback', 'Colour', 'Alignment' ].forEach( ( b ) => {
+		[ 'Source', 'Fit', 'Ratio', 'BorderWidth', 'OverlayBlend', 'Playback', 'Colour', 'Alignment' ].forEach( ( b ) => {
 			if ( 'Playback' !== b ) {
 				expect( bases ).toContain( b );
 			}
 		} );
+	} );
+
+	it( 'draws the border as one control: the Border width row carries style, colour, gradient, hover and corners, which get no row of their own', () => {
+		const panels = model( 'image' );
+		const bases = basesOf( panels );
+		const border = panels.flatMap( ( p ) => p.rows ).find( ( r ) => 'BorderWidth' === r.setting.base );
+		expect( border.setting.control.component ).toBe( 'BorderField' );
+		expect( [ ...border.absorbed ].sort() ).toEqual(
+			[ 'BorderColour', 'BorderColourGradient', 'BorderColourHover', 'BorderColourHoverGradient', 'BorderStyle', 'Radius' ].sort()
+		);
+		border.absorbed.forEach( ( b ) => expect( bases ).not.toContain( b ) );
+	} );
+
+	it( 'leaves the corners out of the border control under a shape that takes them', () => {
+		const panels = model( 'image', { [ key( 'Shape' ) ]: { shape: 'circle' } } );
+		const border = panels.flatMap( ( p ) => p.rows ).find( ( r ) => 'BorderWidth' === r.setting.base );
+		expect( border.absorbed ).not.toContain( 'Radius' );
+		expect( border.absorbed ).toContain( 'BorderColourHover' );
 	} );
 
 	[ 'image', 'video', 'embed', 'svg' ].forEach( ( kind ) =>

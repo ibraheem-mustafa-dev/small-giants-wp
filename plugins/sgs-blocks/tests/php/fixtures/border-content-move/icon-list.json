@@ -1,0 +1,49 @@
+{
+    "icon-list:colour_no_width": {
+        " || .sgs-ilist-UID.wp-block-sgs-icon-list": [
+            "--sgs-icon-list-gap:20px"
+        ]
+    },
+    "icon-list:ring_and_colour": {
+        " || .sgs-ilist-UID.wp-block-sgs-icon-list": [
+            "--sgs-icon-list-gap:20px"
+        ],
+        " || .sgs-ilist-UID.wp-block-sgs-icon-list .sgs-icon-list__icon": [
+            "border-radius:50%",
+            "border:2px solid var(--wp--preset--color--primary,currentColor)",
+            "box-sizing:border-box",
+            "height:26px",
+            "width:26px"
+        ]
+    },
+    "icon-list:ring_width_only": {
+        " || .sgs-ilist-UID.wp-block-sgs-icon-list": [
+            "--sgs-icon-list-gap:20px"
+        ],
+        " || .sgs-ilist-UID.wp-block-sgs-icon-list .sgs-icon-list__icon": [
+            "border-radius:50%",
+            "border:2px solid currentColor",
+            "box-sizing:border-box",
+            "height:26px",
+            "width:26px"
+        ]
+    },
+    "icon-list:ring_with_fill": {
+        " || .sgs-ilist-UID.wp-block-sgs-icon-list": [
+            "--sgs-icon-list-gap:20px"
+        ],
+        " || .sgs-ilist-UID.wp-block-sgs-icon-list .sgs-icon-list__icon": [
+            "background-color:var(--wp--preset--color--secondary,currentColor)",
+            "border-radius:50%",
+            "border:3px solid #112233",
+            "box-sizing:border-box",
+            "height:30px",
+            "width:30px"
+        ]
+    },
+    "icon-list:unset": {
+        " || .sgs-ilist-UID.wp-block-sgs-icon-list": [
+            "--sgs-icon-list-gap:20px"
+        ]
+    }
+}

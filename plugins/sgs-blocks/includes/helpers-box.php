@@ -307,6 +307,26 @@ if ( ! function_exists( 'sgs_border_radius_tiers' ) ) {
 	 * @return array{base: array|string|null, tablet: array, mobile: array}
 	 */
 	function sgs_border_radius_tiers( array $attributes ): array {
+		if ( ! function_exists( 'sgs_border_radius_tier_corners' ) ) {
+			/**
+			 * One smaller device's radius as a corner object: a corner object stays, a plain length (a tier stored as one
+			 * length) is every corner, anything else is no radius for that device.
+			 *
+			 * @param mixed $value The tablet or mobile value as stored.
+			 * @return array<string,mixed>
+			 */
+			function sgs_border_radius_tier_corners( $value ): array {
+				if ( is_array( $value ) ) {
+					return $value;
+				}
+				if ( ( is_string( $value ) && '' !== $value ) || is_int( $value ) || is_float( $value ) ) {
+					$length = sgs_css_length_value( $value );
+					return '' !== $length ? array_fill_keys( array( 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ), $length ) : array();
+				}
+				return array();
+			}
+		}
+
 		$raw = $attributes['borderRadius'] ?? null;
 
 		$has_tier_key = is_array( $raw ) && (
@@ -315,8 +335,8 @@ if ( ! function_exists( 'sgs_border_radius_tiers' ) ) {
 
 		if ( $has_tier_key ) {
 			$desktop_raw = $raw['desktop'] ?? null;
-			$tablet_obj  = is_array( $raw['tablet'] ?? null ) ? $raw['tablet'] : array();
-			$mobile_obj  = is_array( $raw['mobile'] ?? null ) ? $raw['mobile'] : array();
+			$tablet_obj  = sgs_border_radius_tier_corners( $raw['tablet'] ?? null );
+			$mobile_obj  = sgs_border_radius_tier_corners( $raw['mobile'] ?? null );
 		} else {
 			// Flat shape: the whole value IS the desktop tier. There is no
 			// tablet/mobile source in this shape (the old sibling attributes are

@@ -52,6 +52,7 @@ import {
 	LinkUnderlineControl,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	colourVar,
 	resolveTextColourPreviewStyle,
@@ -230,6 +231,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		borderStyle,
 		borderColour,
 		borderColourHover,
+		borderColourHoverGradient,
 		borderColourGradient,
 		boxShadow,
 		boxShadowHover,
@@ -904,8 +906,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 											borderColourHover: val ?? '',
 										} ),
 									linked: true,
+									gradientValue: borderColourHoverGradient,
+									onGradientChange: ( val ) =>
+										setAttributes( {
+											borderColourHoverGradient:
+												val ?? '',
+										} ),
 								},
 							] }
+							styleOptions={ ALL_BORDER_STYLES }
 							contrastAgainst={ quoteContrastAgainst }
 							radiusValues={ {
 								base: attributes.borderRadius?.desktop ?? {},

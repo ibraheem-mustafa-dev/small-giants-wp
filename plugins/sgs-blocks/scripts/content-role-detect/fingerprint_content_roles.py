@@ -880,13 +880,11 @@ def _styling_upgrades(rows: list[tuple[str, str]]) -> list[dict]:
     (D7's own generic CSS_VALUE shape) is discarded here, because re-writing `styling`
     with `styling` is churn that would make a reseed look like it changed something.
 
-    THE BUILT-IN NEGATIVE CONTROL is a real row, not a fixture: `gridItemBorder` on
-    container/hero ALSO carries css_property='border-color' and looks
-    identical to the four upgradeable rows in a GROUP BY — but its value is a border
-    SHORTHAND (`1px solid #ccc`), sanitised by a regex that deliberately permits spaces
-    and emitted raw into `--sgs-gi-border`. Filing it `color` would hand
-    `attr_is_colour_role()` a shorthand and call it a colour. It must survive this sweep
-    unchanged, and the self-test asserts exactly that.
+    THE NEGATIVE CONTROL WAS a real row, not a fixture: `gridItemBorder` on container, a border SHORTHAND
+    (`1px solid #ccc`) that looked identical to the upgradeable rows in a GROUP BY. Border Task 4 part D (4 December 2026)
+    split it into the group attributes (`gridItemBorderWidth`, `...Style`, `...Colour`, `...ColourHover`), so no shorthand
+    border row remains once the framework DB is reseeded; this sweep has no real-row negative control until another
+    shorthand-valued row is named.
     """
     if not rows:
         return []

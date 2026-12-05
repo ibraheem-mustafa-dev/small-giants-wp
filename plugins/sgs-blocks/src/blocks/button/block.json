@@ -406,25 +406,40 @@
 			"default": ""
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the button border instead of a flat colour. Non-empty wins over borderColour at render time (D636)."
 		},
 		"borderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Hover-state sibling of borderColourGradient. Non-empty wins over borderColourHover on :hover/:focus-visible."
 		},
 		"borderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"borderWidth": {

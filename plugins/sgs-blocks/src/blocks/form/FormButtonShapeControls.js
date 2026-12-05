@@ -10,6 +10,7 @@
 
 import { __ } from '@wordpress/i18n';
 import { SgsBorderControl, SgsBoxControl, BOX_UNITS } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import SubmitMotionControls from './SubmitMotionControls';
 
 /**
@@ -42,6 +43,7 @@ export default function FormButtonShapeControls( {
 				onStyleChange={ ( val ) =>
 					setAttributes( { [ `${ prefix }BorderStyle` ]: val } )
 				}
+				styleOptions={ ALL_BORDER_STYLES }
 				colourLabel={ name + ' ' + __( 'border colour', 'sgs-blocks' ) }
 				colourStates={ [
 					{

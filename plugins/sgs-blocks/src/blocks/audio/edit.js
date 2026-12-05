@@ -18,6 +18,7 @@ import {
 	BooleanResponsiveControl,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { ToggleGroupControl, ToggleGroupControlOption } from '../../components/primitives';
 import { usePreviewTier, boxPreview } from '../../utils';
 
@@ -353,6 +354,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 				<PanelBody title={ __( 'Border', 'sgs-blocks' ) } initialOpen={ false }>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ borderWidth ?? {} }
 						onWidthChange={ ( next ) => setAttributes( { borderWidth: next } ) }
 						widthPresets={ [ '10', '20', '30' ] }

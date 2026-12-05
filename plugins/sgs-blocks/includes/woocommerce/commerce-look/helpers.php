@@ -55,7 +55,7 @@ function sgs_commerce_look_has_any( array $attrs, array $prefixes ): bool {
 }
 
 /**
- * One card's rules: fill, border (per-device width and corner radius), shadow and per-device padding.
+ * One card's rules: fill, border (per-device width and corner radius, and the hover colour), shadow and per-device padding.
  *
  * The border declarations arrive already built: the caller reads each card's border through
  * sgs_border_element_decls() with a literal prefix and colour map (the border gates read those literals) and prints
@@ -81,8 +81,10 @@ function sgs_commerce_look_card_css( array $attrs, string $prefix, string $selec
 	);
 	$decls  = array_merge( $decls, $border['base'], $shadow['normal'] );
 
-	$css = array() === $decls ? '' : $selector . '{' . implode( ';', $decls ) . ';}';
+	$css  = array() === $decls ? '' : $selector . '{' . implode( ';', $decls ) . ';}';
 	$css .= implode( '', $border['rules'] );
+	// A card's hover colour also shows while a control inside it has keyboard focus.
+	$css .= sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), ':focus-within' );
 	$css .= sgs_emit_responsive_css(
 		$selector,
 		array(

@@ -7,6 +7,7 @@ import {
 	shadowAttrKeys,
 } from '../../components';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import SubmenuLinkPaddingRow from './SubmenuLinkPaddingRow';
 
 /**
@@ -236,10 +237,14 @@ export default function DropdownStylePanel( {
 					onStyleChange={ ( next ) =>
 						setAttributes( { submenuBorderStyle: next || '' } )
 					}
+					styleOptions={ ALL_BORDER_STYLES }
 					{ ...( showBox
 						? {
-								radiusValues: submenuBorderRadius || {},
-								onRadiusChange: ( next ) =>
+								radiusValues: {
+									base: submenuBorderRadius || {},
+								},
+								showRadiusResponsive: false,
+								onRadiusChange: ( _tier, next ) =>
 									setAttributes( {
 										submenuBorderRadius: next || {},
 									} ),

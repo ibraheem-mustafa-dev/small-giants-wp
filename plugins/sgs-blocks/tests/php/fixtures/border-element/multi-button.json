@@ -229,6 +229,103 @@
             "justify-content:flex-start"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-mb-1.sgs-multi-button": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "display:flex",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        " || .sgs-mb-1.sgs-multi-button.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-mb-1.sgs-multi-button:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:focus-visible,.sgs-mb-1.sgs-multi-button:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:has(>.sgs-container__inner)": [
+            "display:block"
+        ],
+        "@media(max-width:1023.98px) and (min-width:768px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        "@media(max-width:767.98px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:stretch",
+            "flex-direction:column",
+            "flex-wrap:nowrap",
+            "gap:8px",
+            "justify-content:flex-start"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-mb-1.sgs-multi-button": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "display:flex",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        " || .sgs-mb-1.sgs-multi-button.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-mb-1.sgs-multi-button:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-mb-1.sgs-multi-button.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-mb-1.sgs-multi-button:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-mb-1.sgs-multi-button::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:focus-visible,.sgs-mb-1.sgs-multi-button:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:focus-visible::before,.sgs-mb-1.sgs-multi-button:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:has(>.sgs-container__inner)": [
+            "display:block"
+        ],
+        "@media(max-width:1023.98px) and (min-width:768px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        "@media(max-width:767.98px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:stretch",
+            "flex-direction:column",
+            "flex-wrap:nowrap",
+            "gap:8px",
+            "justify-content:flex-start"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-mb-1.sgs-multi-button": [
             "border-radius:8px"

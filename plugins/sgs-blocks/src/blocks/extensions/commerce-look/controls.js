@@ -14,6 +14,13 @@ import {
 	SgsBorderControl,
 	TypographyControls,
 } from '../../../components';
+import { ALL_BORDER_STYLES } from '../../../components/BorderStyleControl';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../../utils/border-control-props';
 import { COMMERCE_LOOK_TABLE_ATTRIBUTES } from './attributes-table.generated';
 
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
@@ -49,6 +56,32 @@ export const writeTier = ( current, tier, next ) => {
 			)
 	);
 	return filled ? merged : undefined;
+};
+
+const CORNERS = [ 'topLeft', 'topRight', 'bottomLeft', 'bottomRight' ];
+
+/**
+ * A table row's corner radius as per-device corner objects: a length saved per device (the column's old shape) reads as the
+ * same length on all four corners, and a corner object passes through (table.php::sgs_commerce_look_radius_corners).
+ *
+ * @param {Object|undefined} stored The stored radius, `{ desktop, tablet, mobile }`.
+ * @return {Object} The same tiers with each length turned into a corner object.
+ */
+export const radiusCorners = ( stored ) => {
+	const out = {};
+	TIERS.forEach( ( tier ) => {
+		const value = stored?.[ tier ];
+		if ( 'string' === typeof value || 'number' === typeof value ) {
+			if ( '' !== String( value ) ) {
+				out[ tier ] = Object.fromEntries(
+					CORNERS.map( ( corner ) => [ corner, String( value ) ] )
+				);
+			}
+		} else if ( value ) {
+			out[ tier ] = value;
+		}
+	} );
+	return out;
 };
 
 /**
@@ -90,7 +123,8 @@ export function ColourRow( { label, attributes, setAttributes, name } ) {
  * @param {string}   props.prefix        Attribute prefix (`sgsItem`, `sgsSummary`, ...).
  * @param {boolean}  [props.noPadding]   Omit the padding row.
  * @param {boolean}  [props.noShadow]    Omit the shadow row.
- * @param {boolean}  [props.noRadius]    Omit the corner radius (the element has its own radius setting).
+ * @param {boolean}  [props.noRadius]    Omit the corner radius (the element has no corner to round).
+ * @param {string}   [props.radiusAttr]  The corner radius attribute when it is not `{prefix}BorderRadius` (the stepper's `sgsItemStepperRadius`).
  * @param {boolean}  [props.noFill]      Omit the fill row (the element's colours come from elsewhere).
  * @return {JSX.Element} The rows.
  */
@@ -102,7 +136,9 @@ export function CardControls( {
 	noShadow = false,
 	noRadius = false,
 	noFill = false,
+	radiusAttr = '',
 } ) {
+	const radiusName = radiusAttr || prefix + 'BorderRadius';
 	return (
 		<>
 			{ ! noFill && (
@@ -114,40 +150,41 @@ export function CardControls( {
 				/>
 			) }
 			<SgsBorderControl
-				widthValues={ attributes[ prefix + 'BorderWidth' ] ?? {} }
+				widthValues={ borderWidthBox(
+					attributes[ prefix + 'BorderWidth' ]
+				) }
 				onWidthChange={ ( next ) =>
 					setAttributes( { [ prefix + 'BorderWidth' ]: next } )
 				}
 				styleValue={ attributes[ prefix + 'BorderStyle' ] }
+				styleOptions={ ALL_BORDER_STYLES }
 				onStyleChange={ ( val ) =>
 					setAttributes( {
 						[ prefix + 'BorderStyle' ]: val || undefined,
 					} )
 				}
 				colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-				colourValue={ attributes[ prefix + 'BorderColour' ] }
-				onColourChange={ ( val ) =>
-					setAttributes( {
-						[ prefix + 'BorderColour' ]: val || undefined,
-					} )
-				}
-				colourLinked
+				colourStates={ borderColourStates( {
+					attributes,
+					setAttributes,
+					names: {
+						colour: prefix + 'BorderColour',
+						hover: prefix + 'BorderColourHover',
+					},
+				} ) }
 				radiusValues={
 					noRadius
 						? undefined
-						: boxTiers( attributes[ prefix + 'BorderRadius' ] )
+						: borderRadiusTiers( attributes[ radiusName ] )
 				}
 				onRadiusChange={
 					noRadius
 						? undefined
-						: ( tier, next ) =>
-								setAttributes( {
-									[ prefix + 'BorderRadius' ]: writeTier(
-										attributes[ prefix + 'BorderRadius' ],
-										tier,
-										next
-									),
-								} )
+						: borderRadiusWriter(
+								attributes,
+								setAttributes,
+								radiusName
+						  )
 				}
 			/>
 			{ ! noShadow && (

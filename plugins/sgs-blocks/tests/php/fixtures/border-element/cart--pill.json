@@ -104,6 +104,31 @@
             "border-color:var(--wp--preset--color--primary,currentColor)"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-cart-UID.wp-block-sgs-cart": [
+            "--sgs-cart-icon-size:24px"
+        ],
+        " || .sgs-cart-UID.wp-block-sgs-cart .sgs-cart__badge::after": [
+            "background-color:var(--wp--preset--color--accent,currentColor)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "pointer-events:none",
+            "position:absolute",
+            "z-index:-1"
+        ],
+        " || .sgs-cart-UID.wp-block-sgs-cart .sgs-cart__trigger": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-cart-UID.wp-block-sgs-cart .sgs-cart__trigger.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-cart-UID.wp-block-sgs-cart .sgs-cart__trigger:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-cart-UID.wp-block-sgs-cart .sgs-cart__trigger:focus-visible": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-cart-UID.wp-block-sgs-cart": [
             "--sgs-cart-icon-size:24px"

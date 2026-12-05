@@ -109,20 +109,32 @@
 			"default": ""
 		},
 		"inputBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"inputBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the search input's border instead of a flat colour. Non-empty wins over inputBorderColour at render time (D636)."
 		},
 		"inputBorderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"inputBorderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the search input's border on hover instead of a flat colour. Non-empty wins over inputBorderColourHover at render time."
 		},

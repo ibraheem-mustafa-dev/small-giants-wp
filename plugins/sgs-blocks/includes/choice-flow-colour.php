@@ -90,18 +90,53 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 			$attributes,
 			array( 'base' => 'progressBadgeColour' )
 		);
-		$css .= sgs_border_states_css(
-			$showcase . ' .sgs-choice-flow__summary-note',
-			$attributes,
-			array( 'base' => 'stageNoteBorderColour' )
+		// The stage note's and the '?' toggle's border colour, at rest and on hover, through the shared border assembler.
+		$print_border = static function ( array $border, string $selector ): string {
+			$out = '';
+			if ( array() !== $border['base'] ) {
+				$out .= $selector . '{' . implode( ';', $border['base'] ) . ';}';
+			}
+			// A width saved per device prints its tablet and mobile values in their own media rules.
+			foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+				if ( array() !== $border[ $tier ] ) {
+					$out .= sgs_emit_tier_decls( $selector, array( $tier => $border[ $tier ] ) );
+				}
+			}
+			if ( array() !== $border['hover'] ) {
+				$out .= sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), ':focus-within' );
+			}
+			return $out . implode( '', $border['rules'] );
+		};
+		$note_sel     = $showcase . ' .sgs-choice-flow__summary-note';
+		$css         .= $print_border(
+			sgs_border_element_decls(
+				$attributes,
+				'stageNote',
+				$note_sel,
+				array(
+					'colour' => array(
+						'base'  => 'stageNoteBorderColour',
+						'hover' => 'stageNoteBorderColourHover',
+					),
+					'radius' => false,
+				)
+			),
+			$note_sel
 		);
-		$css .= sgs_border_states_css(
-			$toggle,
-			$attributes,
-			array(
-				'base'  => 'infoToggleBorderColour',
-				'hover' => 'infoToggleBorderColourHover',
-			)
+		$css .= $print_border(
+			sgs_border_element_decls(
+				$attributes,
+				'infoToggle',
+				$toggle,
+				array(
+					'colour' => array(
+						'base'  => 'infoToggleBorderColour',
+						'hover' => 'infoToggleBorderColourHover',
+					),
+					'radius' => false,
+				)
+			),
+			$toggle
 		);
 
 		// The step indicator's active ring follows the active colour too.

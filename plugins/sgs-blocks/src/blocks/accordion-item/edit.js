@@ -31,6 +31,7 @@ import {
 	SgsBorderControl,
 	resolveColourToken,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { RICH_TEXT_BODY_NO_LINK } from '../../utils/rich-text-formats';
 
 // The chevron glyph; a parsed icon gradient paints its stroke through a
@@ -343,6 +344,7 @@ export default function Edit( {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
 						widthValues={ attributes.borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )
@@ -353,15 +355,24 @@ export default function Edit( {
 							setAttributes( { borderStyle: val } )
 						}
 						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-						colourValue={ attributes.borderColour }
-						onColourChange={ ( val ) =>
-							setAttributes( { borderColour: val ?? '' } )
-						}
-						colourGradientValue={ attributes.borderColourGradient }
-						onColourGradientChange={ ( val ) =>
-							setAttributes( { borderColourGradient: val ?? '' } )
-						}
-						colourLinked={ true }
+						colourStates={ [
+							{
+								key: 'normal', label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.borderColour,
+								onChange: ( val ) => setAttributes( { borderColour: val ?? '' } ),
+								gradientValue: attributes.borderColourGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover', label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.borderColourHover,
+								onChange: ( val ) => setAttributes( { borderColourHover: val ?? '' } ),
+								gradientValue: attributes.borderColourHoverGradient,
+								onGradientChange: ( val ) => setAttributes( { borderColourHoverGradient: val ?? '' } ),
+								linked: true,
+							},
+						] }
 						contrastAgainst={ accordionItemContrastAgainst }
 						radiusValues={ {
 							base: attributes.borderRadius?.desktop ?? {},

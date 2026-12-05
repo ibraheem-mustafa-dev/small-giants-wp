@@ -23,6 +23,7 @@ import {
 	resolveColourToken,
 	ResponsiveBoxControls,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	backgroundMediaPreview,
 	spacingPreview,
@@ -264,6 +265,15 @@ export default function Edit( { attributes, setAttributes, name } ) {
 					initialOpen={ false }
 				>
 					<SgsBorderControl
+						styleOptions={ ALL_BORDER_STYLES }
+						colourHoverValue={ attributes.borderColourHover }
+						onColourHoverChange={ ( val ) =>
+							setAttributes( { borderColourHover: val ?? '' } )
+						}
+						colourHoverGradientValue={ attributes.borderColourHoverGradient }
+						onColourHoverGradientChange={ ( val ) =>
+							setAttributes( { borderColourHoverGradient: val ?? '' } )
+						}
 						widthValues={ attributes.borderWidth ?? {} }
 						onWidthChange={ ( next ) =>
 							setAttributes( { borderWidth: next } )

@@ -64,7 +64,9 @@
 						"hover": {
 							"attrMap": {
 								"css:color": "textColourHover",
-								"css:background-image": "textColourHoverGradient"
+								"css:background-image": "textColourHoverGradient",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					},
@@ -436,28 +438,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",
@@ -467,11 +481,11 @@
 		},
 		"arrowColourBackground": {"type":"string","_generated":"button-kit"},
 		"arrowColourText": {"type":"string","_generated":"button-kit"},
-		"arrowColourBorder": {"type":"string","_generated":"button-kit"},
+		"arrowColourBorder": {"type":["string","object"],"_generated":"button-kit"},
 		"arrowColourBackgroundHover": {"type":"string","_generated":"button-kit"},
 		"arrowColourTextHover": {"type":"string","_generated":"button-kit"},
-		"arrowColourBorderHover": {"type":"string","_generated":"button-kit"},
-		"arrowBorderStyle": {"type":"string","_generated":"button-kit"},
+		"arrowColourBorderHover": {"type":["string","object"],"_generated":"button-kit"},
+		"arrowBorderStyle": {"type":["string","object"],"_generated":"button-kit"},
 		"arrowBorderWidth": {"type":"object","_generated":"button-kit"},
 		"arrowBorderRadius": {"type":"object","_generated":"button-kit"},
 		"arrowSize": {"type":"object","_generated":"button-kit"},
@@ -485,9 +499,11 @@
 		"dotColour": {"type":"string","_generated":"carousel-dots"},
 		"dotColourActive": {"type":"string","_generated":"carousel-dots"},
 		"dotColourHover": {"type":"string","_generated":"carousel-dots"},
-		"dotBorderWidth": {"type":"string","_generated":"carousel-dots"},
-		"dotBorderColour": {"type":"string","_generated":"carousel-dots"},
-		"dotRadius": {"type":"string","_generated":"carousel-dots"}
+		"dotBorderWidth": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderStyle": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderColour": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotBorderColourHover": {"type":["string","object"],"_generated":"carousel-dots"},
+		"dotRadius": {"type":["string","object"],"_generated":"carousel-dots"}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

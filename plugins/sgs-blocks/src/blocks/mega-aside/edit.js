@@ -36,8 +36,13 @@ import {
 	resolveColourToken,
 	SgsColourPanel,
 	SgsGapControl,
-	SgsLengthControl,
+	SgsBorderControl,
 } from '../../components';
+import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	radiusTierValues,
+	writeRadiusTier,
+} from '../../shared/nav-menu-panels/border-radius-tier-props';
 import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
@@ -277,43 +282,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							},
 						],
 					},
-					{
-						key: 'border',
-						label: __( 'Border colour', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: asideBorderColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										asideBorderColour: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: asideBorderColourGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										asideBorderColourGradient: val ?? '',
-									} ),
-							},
-							{
-								key: 'hover',
-								label: __( 'Hover', 'sgs-blocks' ),
-								value: asideBorderColourHover,
-								onChange: ( val ) =>
-									setAttributes( {
-										asideBorderColourHover: val ?? '',
-									} ),
-								linked: true,
-								gradientValue: asideBorderColourHoverGradient,
-								onGradientChange: ( val ) =>
-									setAttributes( {
-										asideBorderColourHoverGradient:
-											val ?? '',
-									} ),
-							},
-						],
-					},
 				] }
 			/>
 			<InspectorControls>
@@ -430,32 +398,51 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						) }
 					</ResponsiveOverride>
 
-					{ /* units array is REQUIRED by the box-object interface contract. Without it
-					     the operator gets whatever unit set core happens to
-					     default to, and '%' (a pill/circle radius) may not be
-					     reachable at all. */ }
-					<SgsLengthControl
-						label={ __( 'Corner radius', 'sgs-blocks' ) }
-						value={ asideRadius || '' }
-						onChange={ ( value ) =>
-							setAttributes( { asideRadius: value || '' } )
-						}
-						units={ [
-							{ value: 'px', label: 'px', default: 8 },
-							{ value: '%', label: '%', default: 50 },
-							{ value: 'rem', label: 'rem', default: 0.5 },
-							{ value: 'em', label: 'em', default: 0.5 },
-						] }
-						presets={ false }
-					/>
-
-					<ResponsiveBoxControl
-						label={ __( 'Border width', 'sgs-blocks' ) }
-						presets={ [ '10', '20', '30' ] }
-						values={ { base: asideBorderWidth ?? {} } }
-						showResponsive={ false }
-						onChange={ ( tier, next ) =>
+					{ /* Width, colour (Normal and Hover, solid or gradient) and corner radius: one shared border control.
+					   The aside draws no style attribute, so no style picker is wired. */ }
+					<SgsBorderControl
+						colourStates={ [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: asideBorderColour,
+								onChange: ( val ) =>
+									setAttributes( { asideBorderColour: val ?? '' } ),
+								gradientValue: asideBorderColourGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( { asideBorderColourGradient: val ?? '' } ),
+								linked: true,
+							},
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: asideBorderColourHover,
+								onChange: ( val ) =>
+									setAttributes( { asideBorderColourHover: val ?? '' } ),
+								gradientValue: asideBorderColourHoverGradient,
+								onGradientChange: ( val ) =>
+							setAttributes( {
+								asideBorderColourHoverGradient: val ?? '',
+							} ),
+								linked: true,
+							},
+							] }
+						widthValues={ asideBorderWidth ?? {} }
+						onWidthChange={ ( next ) =>
 							setAttributes( { asideBorderWidth: next } )
+						}
+						widthPresets={ [ '10', '20', '30' ] }
+						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
+						styleOptions={ ALL_BORDER_STYLES }
+						radiusValues={ radiusTierValues( asideRadius ) }
+						onRadiusChange={ ( tier, next ) =>
+							writeRadiusTier(
+								asideRadius,
+								'asideRadius',
+								setAttributes,
+								tier,
+								next
+							)
 						}
 					/>
 				</PanelBody>

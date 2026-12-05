@@ -58,6 +58,13 @@
 						"css:box-shadow-color": "giftPanelShadowColour",
 						"css:padding": "giftPanelPadding",
 						"css:margin": "margin"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "giftPanelBorderColourHover"
+							}
+						}
 					}
 				},
 				"tile": {
@@ -78,6 +85,13 @@
 						"css:border-radius": "giftTileBorderRadius",
 						"css:min-height": "giftTileMinHeight",
 						"css:padding": "giftTilePadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "giftTileBorderColourHover"
+							}
+						}
 					}
 				},
 				"tileSelected": {
@@ -116,6 +130,13 @@
 						"css:box-shadow-color": "fieldShadowColour",
 						"css:padding": "giftFieldPadding",
 						"css:min-height": "giftInputMinHeight"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "fieldBorderColourHover"
+							}
+						}
 					}
 				},
 				"label": {
@@ -319,26 +340,27 @@
 			"description": "Gift panel border width as a box {top,right,bottom,left} or a tier object of boxes. Unset prints no border."
 		},
 		"giftPanelBorderStyle": {
-			"type": "string",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "",
 			"description": "Gift panel border style. Unset = solid when a width is set."
 		},
 		"giftPanelBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Gift panel border colour: a palette slug or any CSS colour."
+		},
+		"giftPanelBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"giftPanelBorderRadius": {
 			"type": "object",
@@ -375,26 +397,27 @@
 			"description": "Choice tile border width as a box {top,right,bottom,left} or a tier object of boxes. Default 2px on every side."
 		},
 		"giftTileBorderStyle": {
-			"type": "string",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "",
 			"description": "Choice tile border style. Unset = solid when a width is set."
 		},
 		"giftTileBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Choice tile border colour: a palette slug or any CSS colour."
+		},
+		"giftTileBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"giftTileBorderRadius": {
 			"type": "object",
@@ -422,26 +445,27 @@
 			"description": "Field border width as a box {top,right,bottom,left}."
 		},
 		"fieldBorderStyle": {
-			"type": "string",
-			"enum": [
-				"",
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "",
 			"description": "Field border style. Unset = solid when a width is set."
 		},
 		"fieldBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Resting border colour of the fields."
+		},
+		"fieldBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"fieldBorderRadius": {
 			"type": "object",

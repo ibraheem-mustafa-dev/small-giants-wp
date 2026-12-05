@@ -98,6 +98,13 @@
                         "css:border-radius": "cardBorderRadius",
                         "css:padding": "cardPadding"
                     },
+                    "states": {
+                        "hover": {
+                            "attrMap": {
+                                "css:border-color": "cardBorderColourHover"
+                            }
+                        }
+                    },
                     "_note": "Each section's card, built client-side by review-cards.js as <section class=\"sgs-form-review__card\">. Painted by render.php under a scoped uid class."
                 },
                 "card-title": {
@@ -225,18 +232,25 @@
             "default": ""
         },
         "cardBorderColour": {
-            "type": "string",
-            "default": ""
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
+        },
+        "cardBorderColourHover": {
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "cardBorderStyle": {
-            "type": "string",
-            "enum": [
-                "none",
-                "solid",
-                "dashed",
-                "dotted"
-            ],
-            "default": "solid"
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": "solid"
         },
         "cardBorderWidth": {
             "type": "object",
@@ -360,22 +374,25 @@
             "default": ""
         },
         "editButtonBorderColour": {
-            "type": "string",
-            "default": ""
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "editButtonBorderColourHover": {
-            "type": "string",
-            "default": ""
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": ""
         },
         "editButtonBorderStyle": {
-            "type": "string",
-            "enum": [
-                "none",
-                "solid",
-                "dashed",
-                "dotted"
-            ],
-            "default": "solid"
+        	"type": [
+        		"string",
+        		"object"
+        	],
+        	"default": "solid"
         },
         "editButtonBorderWidth": {
             "type": "object",

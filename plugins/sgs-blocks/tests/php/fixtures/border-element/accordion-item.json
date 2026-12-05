@@ -96,6 +96,65 @@
             "font-weight:700"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item .sgs-accordion-item__header": [
+            "font-weight:600"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-accordion-item-UID.wp-block-sgs-accordion-item:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item:focus-visible,.sgs-accordion-item-UID.wp-block-sgs-accordion-item:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item[open]>.sgs-accordion-item__header,.sgs-accordion-item-UID.wp-block-sgs-accordion-item[open]>summary>.sgs-accordion-item__header": [
+            "font-weight:700"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item .sgs-accordion-item__header": [
+            "font-weight:600"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-accordion-item-UID.wp-block-sgs-accordion-item:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-accordion-item-UID.wp-block-sgs-accordion-item:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item:focus-visible,.sgs-accordion-item-UID.wp-block-sgs-accordion-item:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item:focus-visible::before,.sgs-accordion-item-UID.wp-block-sgs-accordion-item:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item[open]>.sgs-accordion-item__header,.sgs-accordion-item-UID.wp-block-sgs-accordion-item[open]>summary>.sgs-accordion-item__header": [
+            "font-weight:700"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-accordion-item-UID.wp-block-sgs-accordion-item": [
             "border-radius:8px"

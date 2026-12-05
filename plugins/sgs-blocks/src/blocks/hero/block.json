@@ -530,16 +530,25 @@
 			"description": "CSS gradient string painting the hover root text colour (background-clip: text) instead of a flat colour. Non-empty wins over textColourHover at render time."
 		},
 		"borderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the hover border instead of a flat colour. Non-empty wins over borderColourHover at render time (D636)."
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the resting (non-hover) border instead of a flat colour. Non-empty wins over the WP-native __experimentalBorder.color at render time (D701)."
 		},
@@ -556,7 +565,10 @@
 			"default": {}
 		},
 		"splitBorderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the split media border instead of a flat colour. Non-empty wins over splitBorderColour at render time (D636)."
 		},
@@ -809,22 +821,17 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderRadius": {
@@ -932,10 +939,10 @@
 		"splitShape": {"type":"object","_generated":"media-atoms"},
 		"splitRadius": {"type":"object","_generated":"media-atoms"},
 		"splitBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"splitBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"splitBorderColour": {"type":"string","_generated":"media-atoms"},
-		"splitBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"splitBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+		"splitBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"splitBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"splitBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"splitBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"splitColour": {"type":"object","_generated":"media-atoms"},
 		"splitGreyscale": {"type":"number","_generated":"media-atoms"},
 		"splitAlignment": {"type":"object","_generated":"media-atoms"},

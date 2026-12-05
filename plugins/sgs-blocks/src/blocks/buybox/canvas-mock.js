@@ -34,6 +34,8 @@ import ItemSlotPicture from '../../components/media/ItemSlotPicture.js';
 import { hasFile } from '../../components/media/mediaSlotWrites.js';
 import { QUERY_DESKTOP, QUERY_TABLET_UP } from '../../utils/breakpoints';
 import { composeShadow } from '../../utils/shadow-layers';
+import { borderRadiusDecls, borderWidthDecls } from './border-mock';
+import { pillBorderVars } from '../option-picker/pill-border-preview';
 import { presetNames } from '../button/preset-names';
 import {
 	galleryStickerPreviewCss,
@@ -418,10 +420,9 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			attributes.priceRowGap
 		) };}`;
 	}
-	if ( safeLength( attributes.rrpPillRadius ) ) {
-		css += `${ root } .buybox__rrp-pill{border-radius:${ safeLength(
-			attributes.rrpPillRadius
-		) };}`;
+	const rrpRadius = borderRadiusDecls( attributes.rrpPillRadius, tier );
+	if ( rrpRadius.length ) {
+		css += `${ root } .buybox__rrp-pill{${ rrpRadius.join( ';' ) };}`;
 	}
 	const hairlineMargin = attributes.stockLineHairlineMargin || {};
 	const hairlineMarginDecls = [ 'top', 'bottom' ]
@@ -623,8 +624,14 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			`${ root } .sgs-buybox__pick-summary`,
 			tier
 		);
-		if ( attributes.pickOptionRadius ) {
-			css += `${ root } .sgs-buybox__pick-option{border-radius:${ attributes.pickOptionRadius };}`;
+		const optionRadius = borderRadiusDecls(
+			attributes.pickOptionRadius,
+			tier
+		);
+		if ( optionRadius.length ) {
+			css += `${ root } .sgs-buybox__pick-option{${ optionRadius.join(
+				';'
+			) };}`;
 		}
 		const kebab = ( prop ) =>
 			prop.replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
@@ -719,12 +726,22 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 				attributes.pickPricedGap
 			) };}`;
 		}
-		if ( attributes.pickPricedRadius ) {
-			css += `${ pill }{--sgs-op-pill-radius:${ safeLength(
-				attributes.pickPricedRadius
-			) };}${ pill } .sgs-option-picker__pill{border-radius:${ safeLength(
-				attributes.pickPricedRadius
+		const pricedRadius = borderRadiusDecls(
+			attributes.pickPricedRadius,
+			tier
+		);
+		if ( pricedRadius.length ) {
+			css += `${ pill } .sgs-option-picker__pill{${ pricedRadius.join(
+				';'
 			) };}`;
+			css += `${ pill }{${ Object.entries(
+				pillBorderVars(
+					{ pillBorderRadius: attributes.pickPricedRadius },
+					tier
+				)
+			)
+				.map( ( [ name, value ] ) => `${ name }:${ value }` )
+				.join( ';' ) };}`;
 		}
 		if ( attributes.pickOptionGap ) {
 			css += `${ root } .sgs-buybox-pick__options{gap:${ attributes.pickOptionGap };}`;
@@ -768,6 +785,11 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 				attributes.pickerPillBorderColour,
 				'--sgs-op-border',
 				'--sgs-pick-border',
+			],
+			[
+				attributes.pickerPillBorderColourHover,
+				'--sgs-op-border-hover',
+				'--sgs-pick-border-hover',
 			],
 		].forEach( ( [ value, opVar, pickVar ] ) => {
 			if ( value ) {
@@ -918,15 +940,10 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 				}`
 			);
 		}
-		if ( attributes.pickerBoxBorderWidth ) {
-			boxDecls.push(
-				`border-width:${ attributes.pickerBoxBorderWidth }`,
-				'border-style:solid'
-			);
-		}
-		if ( attributes.pickerBoxRadius ) {
-			boxDecls.push( `border-radius:${ attributes.pickerBoxRadius }` );
-		}
+		boxDecls.push(
+			...borderWidthDecls( attributes.pickerBoxBorderWidth, tier ),
+			...borderRadiusDecls( attributes.pickerBoxRadius, tier )
+		);
 		if ( boxDecls.length ) {
 			css += `${ root } .sgs-buybox__pick-box{${ boxDecls.join(
 				';'
@@ -1369,7 +1386,7 @@ function SampleStickyBar( { attributes, palette, cartVariant } ) {
 		visibility: 'visible',
 		'--sgs-buybox-bar-bg': colour( attributes.stickyBarBackground ),
 		'--sgs-buybox-bar-text': colour( attributes.stickyBarText ),
-		'--sgs-buybox-bar-border': colour( attributes.stickyBarBorderColour ),
+		borderColor: colour( attributes.stickyBarBorderColour ),
 	};
 	return (
 		<div
@@ -1476,15 +1493,14 @@ export function BuyboxCanvasMock( {
 				palette
 		  ) || attributes.pickerPillSelectedTextColour
 		: '';
+	const pillWidthVars = pillBorderVars(
+		{ pillBorderWidth: attributes.pickerPillBorderWidth },
+		tier
+	);
 	const pillStyleVars =
-		attributes.pickerPillBorderWidth || pillSelTextColour
+		Object.keys( pillWidthVars ).length || pillSelTextColour
 			? {
-					...( attributes.pickerPillBorderWidth
-						? {
-								'--sgs-op-border-width':
-									attributes.pickerPillBorderWidth,
-						  }
-						: {} ),
+					...pillWidthVars,
 					...( pillSelTextColour
 						? { '--sgs-op-sel-text': pillSelTextColour }
 						: {} ),

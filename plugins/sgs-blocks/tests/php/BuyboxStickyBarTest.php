@@ -150,7 +150,7 @@ final class BuyboxStickyBarTest extends TestCase {
 		$this->assertStringContainsString( 'data-sgs-bar="{&quot;d&quot;:1,&quot;t&quot;:0,&quot;m&quot;:0}"', $both, 'mobile inherits the tablet tier, which is off' );
 	}
 
-	public function test_the_bar_colours_print_as_scoped_custom_properties(): void {
+	public function test_the_bar_colours_print_as_scoped_custom_properties_and_the_border_colour_on_the_bar(): void {
 		$html = $this->buybox_html(
 			array(
 				'stickyBar'             => array( 'mobile' => 'after-button' ),
@@ -161,7 +161,8 @@ final class BuyboxStickyBarTest extends TestCase {
 		);
 		$this->assertStringContainsString( '--sgs-buybox-bar-bg:#112233', $html );
 		$this->assertStringContainsString( '--sgs-buybox-bar-text:var(--wp--preset--color--primary', $html );
-		$this->assertStringContainsString( '--sgs-buybox-bar-border:#445566', $html );
+		$this->assertMatchesRegularExpression( '/\.wp-block-sgs-buybox \.sgs-buybox__bar\{border-color:#445566;\}/', $html );
+		$this->assertStringNotContainsString( '--sgs-buybox-bar-border', $html, 'the border colour is the bar own declaration now' );
 	}
 
 	public function test_no_bar_when_the_setting_is_unset_or_off(): void {

@@ -45,6 +45,9 @@ function selfTest() {
 	ck( 'a base with no shape fails', throws( () => buildSchema( set, { Fit: shapes.Fit } ) ) );
 	ck( 'a shape for a base nothing adopts fails', throws( () => buildSchema( set, { ...shapes, Nope: { type: 'string' } } ) ) );
 	ck( 'a type clash fails', throws( () => buildSchema( set, { Fit: { type: 'number' }, Alt: shapes.Alt } ) ) );
+	const union = [ { base: 'Alt', type: [ 'string', 'object' ], responsive: false, role: 'color' } ];
+	ck( 'a union-typed base takes a shape of one member', 'string' === buildSchema( union, { Alt: { type: 'string' } } ).$defs.Alt.type );
+	ck( 'a union-typed base refuses a shape outside it', throws( () => buildSchema( union, { Alt: { type: 'number' } } ) ) );
 	process.exit( failed ? 1 : 0 );
 }
 

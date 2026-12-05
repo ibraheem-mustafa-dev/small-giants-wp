@@ -292,14 +292,52 @@ $colour_bg                = isset( $attributes['colourBackground'] ) ? $attribut
 $colour_bg_gradient       = isset( $attributes['colourBackgroundGradient'] ) ? $attributes['colourBackgroundGradient'] : '';
 $colour_bg_hover          = isset( $attributes['colourBackgroundHover'] ) ? $attributes['colourBackgroundHover'] : '';
 $colour_bg_hover_gradient = isset( $attributes['colourBackgroundHoverGradient'] ) ? $attributes['colourBackgroundHoverGradient'] : '';
-$colour_border            = isset( $attributes['borderColour'] ) ? $attributes['borderColour'] : '';
-$colour_border_hover      = isset( $attributes['borderColourHover'] ) ? $attributes['borderColourHover'] : '';
+// The border colour, hover colour and style are the shared border panel's shape: a string (every side, every device), a
+// box (per side) or a {desktop,tablet,mobile} object. The colours travel as the `--sgs-btn-border*` custom properties, which
+// hold one value per side (a four-value list, a side left out takes `transparent`); a device other than the desktop prints
+// the same properties inside its media query. The preset rules in style.css read them, so a preset's own border still
+// wins where the button sets none.
+$sgs_btn_border_list = static function ( $value, callable $clean, string $fill ): string {
+	if ( is_array( $value ) ) {
+		$parts = array();
+		foreach ( sgs_border_sides() as $side ) {
+			$one     = isset( $value[ $side ] ) ? $clean( $value[ $side ] ) : '';
+			$parts[] = '' !== $one ? $one : $fill;
+		}
+		return implode( ' ', $parts );
+	}
+	return null === $value ? '' : $clean( $value );
+};
+$sgs_btn_border_colour_by = static function ( $raw ) use ( $sgs_btn_border_list ): array {
+	$out = array();
+	foreach ( sgs_border_value_tiers( $raw ) as $tier => $value ) {
+		$out[ $tier ] = $sgs_btn_border_list(
+			$value,
+			static function ( $slug ): string {
+				return sgs_colour_value( (string) $slug );
+			},
+			'transparent'
+		);
+	}
+	return $out;
+};
+$colour_border_by         = $sgs_btn_border_colour_by( $attributes['borderColour'] ?? null );
+$colour_border_hover_by   = $sgs_btn_border_colour_by( $attributes['borderColourHover'] ?? null );
+$colour_border            = $colour_border_by['desktop'];
+$colour_border_hover      = $colour_border_hover_by['desktop'];
+// The hover paint a gradient ring falls back to: the one colour, or the first side's.
+$colour_border_hover_desktop = sgs_border_value_tiers( $attributes['borderColourHover'] ?? null )['desktop'];
+$colour_border_hover_first   = is_array( $colour_border_hover_desktop ) ? sgs_colour_value( (string) reset( $colour_border_hover_desktop ) ) : $colour_border_hover;
 // D636 border-colour gradient siblings — resolved here, emitted as a masked
 // ::before border (sgs_border_gradient_css) further down; border-color cannot
 // legally hold a gradient itself, so these do NOT feed the --sgs-btn-border*
 // custom properties above.
-$colour_border_gradient       = isset( $attributes['borderColourGradient'] ) ? sgs_css_gradient_value( $attributes['borderColourGradient'] ) : '';
-$colour_border_hover_gradient = isset( $attributes['borderColourHoverGradient'] ) ? sgs_css_gradient_value( $attributes['borderColourHoverGradient'] ) : '';
+// A gradient is one paint per device: a string, or a tier object of strings (sgs_border_gradient_tiers() resolves both).
+$colour_border_gradient_tiers       = sgs_border_gradient_tiers( $attributes['borderColourGradient'] ?? null );
+$colour_border_hover_gradient_tiers = sgs_border_gradient_tiers( $attributes['borderColourHoverGradient'] ?? null );
+$colour_border_gradient_by_device   = is_array( $attributes['borderColourGradient'] ?? null );
+$colour_border_gradient             = $colour_border_gradient_tiers['desktop'];
+$colour_border_hover_gradient       = $colour_border_hover_gradient_tiers['desktop'];
 
 // NO-INLINE: this block emits zero inline style property declarations.
 // Contract + mechanism: Spec 32. Enforced by scripts/audit-inline-styling.js --check.
@@ -332,7 +370,12 @@ if ( $sgs_btn_underline_owned ) {
 // is an SGS custom OBJECT attr — a flat { top, right, bottom, left } box (the
 // desktop width) or a { desktop, tablet, mobile } tier object holding one such
 // box per device (what SgsBorderControl writes once a tablet/mobile width is set).
-$border_style     = isset( $attributes['borderStyle'] ) ? sgs_css_keyword_sanitise( $attributes['borderStyle'] ) : 'solid';
+$border_style_tiers = sgs_border_value_tiers( $attributes['borderStyle'] ?? null );
+$sgs_btn_style_word = static function ( $keyword ): string {
+	return sgs_border_style_keyword( sgs_css_keyword_sanitise( (string) $keyword ) );
+};
+// The desktop style: one keyword, or one per side as the `border-style` list ('solid' when none is chosen).
+$border_style       = null === $border_style_tiers['desktop'] ? 'solid' : $sgs_btn_border_list( $border_style_tiers['desktop'], $sgs_btn_style_word, 'solid' );
 $border_width_raw = is_array( $attributes['borderWidth'] ?? null ) ? $attributes['borderWidth'] : array();
 $border_width_tiered = isset( $border_width_raw['desktop'] ) || isset( $border_width_raw['tablet'] ) || isset( $border_width_raw['mobile'] );
 $border_width_obj = $border_width_tiered ? ( is_array( $border_width_raw['desktop'] ?? null ) ? $border_width_raw['desktop'] : array() ) : $border_width_raw;
@@ -445,7 +488,8 @@ if ( $has_border_width ) {
 // its width paints with the resolved style ('' = solid, helpers-border-style.php).
 $border_style_is_preset = ! in_array( $inherit_style, array( 'link', 'custom' ), true );
 $border_style_has_width = $has_border_width_any || $border_style_is_preset;
-$border_style_resolved  = sgs_border_style_keyword( $border_style );
+$border_style_resolved  = is_array( $border_style_tiers['desktop'] ) ? $border_style : sgs_border_style_keyword( $border_style );
+$border_style_first     = explode( ' ', $border_style_resolved )[0];
 if ( ( $has_border_width_any && ! $border_style_is_preset ) || ( $border_style_has_width && 'solid' !== $border_style_resolved ) ) {
 	$base_decls[] = 'border-style:' . $border_style_resolved;
 }
@@ -625,6 +669,9 @@ if ( null !== $radius_tab_val ) {
 if ( null !== $border_width_tab_val ) {
 	$tablet_box_decls[] = "border-width:{$border_width_tab_val}";
 }
+if ( null !== $border_style_tiers['tablet'] && $has_border_width_any ) {
+	$tablet_box_decls[] = 'border-style:' . $sgs_btn_border_list( $border_style_tiers['tablet'], $sgs_btn_style_word, 'solid' );
+}
 if ( $tablet_box_decls ) {
 	$scoped_css_parts[] = SGS_Breakpoints::media( 'tablet' ) . '{' . ".{$uid}.sgs-button{" . implode( ';', $tablet_box_decls ) . ';}}';
 }
@@ -641,6 +688,9 @@ if ( null !== $radius_mob_val ) {
 }
 if ( null !== $border_width_mob_val ) {
 	$mobile_box_decls[] = "border-width:{$border_width_mob_val}";
+}
+if ( null !== $border_style_tiers['mobile'] && $has_border_width_any ) {
+	$mobile_box_decls[] = 'border-style:' . $sgs_btn_border_list( $border_style_tiers['mobile'], $sgs_btn_style_word, 'solid' );
 }
 if ( $mobile_box_decls ) {
 	$scoped_css_parts[] = SGS_Breakpoints::media( 'mobile' ) . '{' . ".{$uid}.sgs-button{" . implode( ';', $mobile_box_decls ) . ';}}';
@@ -790,7 +840,7 @@ if ( '' !== $sgs_focus_class ) {
 	$btn_classes[] = $sgs_focus_class;
 }
 $sgs_focus_host_border = 'sgs-focus--signature' === $sgs_focus_class
-	? sgs_button_focus_host_border( array( $border_width_top, $border_width_rgt, $border_width_bot, $border_width_lft ), $border_style_resolved, $inherit_style )
+	? sgs_button_focus_host_border( array( $border_width_top, $border_width_rgt, $border_width_bot, $border_width_lft ), $border_style_first, $inherit_style )
 	: '';
 // No border of its own and no border preset: the multi-button group default border is what paints.
 if ( '' === $sgs_focus_host_border && 'sgs-focus--signature' === $sgs_focus_class && ! $has_border_width && 'custom' === $inherit_style ) {
@@ -962,15 +1012,52 @@ $merged_style = trim( $btn_style_str );
 if ( '' !== $merged_style ) {
 	$scoped_css_parts[] = ".{$uid}.sgs-button{" . $merged_style . '}';
 }
+// The border colour and hover colour at tablet and mobile: the same custom properties, after the desktop rule above so the
+// narrower device wins.
+foreach ( array( 'tablet', 'mobile' ) as $sgs_btn_border_tier ) {
+	$sgs_btn_border_tier_decls = array();
+	if ( '' !== $colour_border_by[ $sgs_btn_border_tier ] ) {
+		$sgs_btn_border_tier_decls[] = '--sgs-btn-border:' . $colour_border_by[ $sgs_btn_border_tier ];
+	}
+	if ( '' !== $colour_border_hover_by[ $sgs_btn_border_tier ] ) {
+		$sgs_btn_border_tier_decls[] = '--sgs-btn-border-hover:' . $colour_border_hover_by[ $sgs_btn_border_tier ];
+	}
+	if ( $sgs_btn_border_tier_decls ) {
+		$scoped_css_parts[] = SGS_Breakpoints::media( $sgs_btn_border_tier ) . '{' . ".{$uid}.sgs-button{" . implode( ';', $sgs_btn_border_tier_decls ) . ';}}';
+	}
+}
 
 // --- Border gradient (D636 border builder) — masked ::before, replaces the
 // flat --sgs-btn-border* custom-property scheme above when set (border-color
 // can never legally hold a gradient value). ---
-if ( '' !== $colour_border_gradient ) {
+if ( $colour_border_gradient_by_device && ( '' !== $colour_border_gradient_tiers['tablet'] || '' !== $colour_border_gradient_tiers['mobile'] ) ) {
+	// A gradient stored per device: the shared ring prints each device's own paint and width.
+	$sgs_btn_ring_hovers = array();
+	foreach ( array( 'desktop', 'tablet', 'mobile' ) as $sgs_btn_ring_tier ) {
+		$sgs_btn_ring_hovers[ $sgs_btn_ring_tier ] = '' !== $colour_border_hover_gradient_tiers[ $sgs_btn_ring_tier ]
+			? $colour_border_hover_gradient_tiers[ $sgs_btn_ring_tier ]
+			: ( 'desktop' === $sgs_btn_ring_tier ? $colour_border_hover_first : '' );
+	}
+	$scoped_css_parts[] = sgs_border_ring_tiers_css(
+		".{$uid}.sgs-button",
+		$colour_border_gradient_tiers,
+		$sgs_btn_ring_hovers,
+		array(
+			'desktop' => sgs_border_ring_width( $border_width_obj, '1px' ),
+			'tablet'  => sgs_border_ring_width( $border_width_tablet_obj, null ),
+			'mobile'  => sgs_border_ring_width( $border_width_mobile_obj, null ),
+		),
+		array(
+			'desktop' => false,
+			'tablet'  => false,
+			'mobile'  => false,
+		)
+	);
+} elseif ( '' !== $colour_border_gradient ) {
 	$scoped_css_parts[] = sgs_border_gradient_css(
 		".{$uid}.sgs-button",
 		$colour_border_gradient,
-		'' !== $colour_border_hover_gradient ? $colour_border_hover_gradient : sgs_colour_value( $colour_border_hover ),
+		'' !== $colour_border_hover_gradient ? $colour_border_hover_gradient : $colour_border_hover_first,
 		$has_border_width ? ( '' !== $border_width_top ? $border_width_top : '1px' ) : '1px'
 	);
 }

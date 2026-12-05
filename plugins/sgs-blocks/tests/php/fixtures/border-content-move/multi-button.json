@@ -1,0 +1,169 @@
+{
+    "multi-button:colour": {
+        " || .sgs-container-UID": [
+            "--sgs-mb-btn-border-default:var(--wp--preset--color--primary,currentColor)"
+        ],
+        " || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "display:flex",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:has(>.sgs-container__inner)": [
+            "display:block"
+        ],
+        " || :where(.sgs-container--fit>*,.sgs-container--fit-band>.sgs-container__inner>*)": [
+            "min-height:0",
+            "min-width:0"
+        ],
+        "@media(max-width:1023.98px) and (min-width:768px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        "@media(max-width:767.98px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:stretch",
+            "flex-direction:column",
+            "flex-wrap:nowrap",
+            "gap:8px",
+            "justify-content:flex-start"
+        ]
+    },
+    "multi-button:unequal_width": {
+        " || .sgs-container-UID": [
+            "--sgs-mb-btn-border-style-default:dotted",
+            "--sgs-mb-btn-border-width-default:1px 0 3px 0"
+        ],
+        " || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "display:flex",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:has(>.sgs-container__inner)": [
+            "display:block"
+        ],
+        " || :where(.sgs-container--fit>*,.sgs-container--fit-band>.sgs-container__inner>*)": [
+            "min-height:0",
+            "min-width:0"
+        ],
+        "@media(max-width:1023.98px) and (min-width:768px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        "@media(max-width:767.98px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:stretch",
+            "flex-direction:column",
+            "flex-wrap:nowrap",
+            "gap:8px",
+            "justify-content:flex-start"
+        ]
+    },
+    "multi-button:unset": {
+        " || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "display:flex",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:has(>.sgs-container__inner)": [
+            "display:block"
+        ],
+        "@media(max-width:1023.98px) and (min-width:768px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        "@media(max-width:767.98px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:stretch",
+            "flex-direction:column",
+            "flex-wrap:nowrap",
+            "gap:8px",
+            "justify-content:flex-start"
+        ]
+    },
+    "multi-button:width_no_style": {
+        " || .sgs-container-UID": [
+            "--sgs-mb-btn-border-style-default:solid",
+            "--sgs-mb-btn-border-width-default:2px 2px 2px 2px"
+        ],
+        " || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "display:flex",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:has(>.sgs-container__inner)": [
+            "display:block"
+        ],
+        " || :where(.sgs-container--fit>*,.sgs-container--fit-band>.sgs-container__inner>*)": [
+            "min-height:0",
+            "min-width:0"
+        ],
+        "@media(max-width:1023.98px) and (min-width:768px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        "@media(max-width:767.98px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:stretch",
+            "flex-direction:column",
+            "flex-wrap:nowrap",
+            "gap:8px",
+            "justify-content:flex-start"
+        ]
+    },
+    "multi-button:width_style_colour": {
+        " || .sgs-container-UID": [
+            "--sgs-mb-btn-border-default:var(--wp--preset--color--primary,currentColor)",
+            "--sgs-mb-btn-border-style-default:dashed",
+            "--sgs-mb-btn-border-width-default:2px 2px 2px 2px"
+        ],
+        " || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "display:flex",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        " || .sgs-mb-1.sgs-multi-button:has(>.sgs-container__inner)": [
+            "display:block"
+        ],
+        " || :where(.sgs-container--fit>*,.sgs-container--fit-band>.sgs-container__inner>*)": [
+            "min-height:0",
+            "min-width:0"
+        ],
+        "@media(max-width:1023.98px) and (min-width:768px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:center",
+            "flex-direction:row",
+            "flex-wrap:nowrap",
+            "gap:12px",
+            "justify-content:flex-start"
+        ],
+        "@media(max-width:767.98px) || .sgs-mb-1.sgs-multi-button,.sgs-mb-1.sgs-multi-button>.sgs-container__inner": [
+            "align-items:stretch",
+            "flex-direction:column",
+            "flex-wrap:nowrap",
+            "gap:8px",
+            "justify-content:flex-start"
+        ]
+    }
+}

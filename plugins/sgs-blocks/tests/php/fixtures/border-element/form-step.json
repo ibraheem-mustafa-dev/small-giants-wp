@@ -53,6 +53,53 @@
             "position:absolute"
         ]
     },
+    "h_hover_flat": {
+        " || .sgs-fs-UID.sgs-form-step": [
+            "border-color:var(--wp--preset--color--primary,currentColor)",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px"
+        ],
+        " || .sgs-fs-UID.sgs-form-step.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-fs-UID.sgs-form-step:hover": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ],
+        " || .sgs-fs-UID.sgs-form-step:focus-visible,.sgs-fs-UID.sgs-form-step:has(:focus-visible)": [
+            "border-color:var(--wp--preset--color--secondary,currentColor)"
+        ]
+    },
+    "i_hover_gradient": {
+        " || .sgs-fs-UID.sgs-form-step": [
+            "background-clip:padding-box",
+            "border-color:transparent",
+            "border-style:solid",
+            "border-width:2px 2px 2px 2px",
+            "position:relative"
+        ],
+        " || .sgs-fs-UID.sgs-form-step.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-fs-UID.sgs-form-step:hover": [
+            "border-color:transparent"
+        ],
+        " || .sgs-fs-UID.sgs-form-step.sgs-pressed::before,:where(:root:not(.sgs-touch-input)) .sgs-fs-UID.sgs-form-step:hover::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ],
+        " || .sgs-fs-UID.sgs-form-step::before": [
+            "-webkit-mask-composite:xor",
+            "-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)",
+            "background:linear-gradient(90deg,#f00,#00f)",
+            "border-radius:inherit",
+            "content:\"\"",
+            "inset:0",
+            "margin:-2px",
+            "mask-composite:exclude",
+            "padding:2px",
+            "pointer-events:none",
+            "position:absolute"
+        ],
+        " || .sgs-fs-UID.sgs-form-step:focus-visible,.sgs-fs-UID.sgs-form-step:has(:focus-visible)": [
+            "border-color:transparent"
+        ],
+        " || .sgs-fs-UID.sgs-form-step:focus-visible::before,.sgs-fs-UID.sgs-form-step:has(:focus-visible)::before": [
+            "background:linear-gradient(45deg,#0f0,#ff0)"
+        ]
+    },
     "j_radius_uniform": {
         " || .sgs-fs-UID.sgs-form-step": [
             "border-radius:8px"

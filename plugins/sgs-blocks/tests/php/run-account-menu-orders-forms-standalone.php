@@ -100,12 +100,14 @@ ok( has_decl( $joined, $table . ' .woocommerce-orders-table__row', 'border-width
 $plain = sgs_account_orders_look_css( array( 'ordersLook' => true ), $root );
 ok( false === strpos( $plain, 'box-shadow' ) && false === strpos( $plain, 'background:none' ) && false === strpos( $plain, 'gap:' ), 'unset: no shadow, no gap, the joined rows keep their look' );
 
-// 3) Cells: order row corners and the required-mark switch.
+// 3) The order row corners (printed with the row's border by the shared border assembler, for rows of either kind) and the required-mark switch.
+$corner = sgs_account_orders_look_css( array( 'ordersLook' => true, 'ordersRowRadius' => array( 'desktop' => '14px' ) ), $root );
+ok( has_decl( $corner, $table . ' .woocommerce-orders-table__row', 'border-radius:14px' ), 'order rows take the corner radius' );
 $cells = sgs_account_cells_css( array( 'ordersRowRadius' => array( 'desktop' => '14px' ), 'hideRequiredMarks' => true ), $root );
-ok( false !== strpos( $cells, '.woocommerce-orders-table__row,' ) && false !== strpos( $cells, '.sgs-account__orders-list .sgs-account__order{border-radius:14px;}' ), 'order rows of either kind take the corner radius' );
 ok( has_decl( $cells, $root . '.sgs-account form .required', 'display:none' ), 'hideRequiredMarks hides the required marks in the block\'s forms' );
 $none = sgs_account_cells_css( array( 'hideRequiredMarks' => false ), $root );
 ok( false === strpos( $none, '.required' ) && false === strpos( $none, 'border-radius' ), 'unset or off: neither prints' );
+ok( false === strpos( $cells, 'border-radius' ), 'the cells file no longer prints the order row corner (the border assembler does)' );
 
 // 4) Password wording: the two labels apart, the placeholder, the required mark kept.
 $wc = '<form class="woocommerce-form woocommerce-form-login login"><p class="form-row"><label for="username">Username or email address&nbsp;<span class="required" aria-hidden="true">*</span></label><input type="text" name="username" id="username" /></p>'

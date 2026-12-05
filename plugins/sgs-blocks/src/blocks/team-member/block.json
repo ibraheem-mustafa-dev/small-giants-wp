@@ -94,7 +94,9 @@
 								"css:background-color": "backgroundColourHover",
 								"css:background-color-gradient": "backgroundColourHoverGradient",
 								"css:color": "textColourHover",
-								"css:color-gradient": "textColourHoverGradient"
+								"css:color-gradient": "textColourHoverGradient",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					},
@@ -429,28 +431,40 @@
 			"default": {}
 		},
 		"borderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"borderRadius": {
 			"type": "object",
@@ -914,11 +928,11 @@
 		"photoShape": {"type":"object","_generated":"media-atoms"},
 		"photoRadius": {"type":"object","_generated":"media-atoms"},
 		"photoBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"photoBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"photoBorderColour": {"type":"string","_generated":"media-atoms"},
-		"photoBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"photoBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"photoBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"},
+		"photoBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"photoBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"photoBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"photoBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"photoBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"photoWidth": {"type":"object","_generated":"media-atoms"},
 		"photoHeight": {"type":"object","_generated":"media-atoms"},
 		"photoMinWidth": {"type":"object","_generated":"media-atoms"},

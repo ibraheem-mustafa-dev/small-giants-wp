@@ -91,7 +91,9 @@
 								"css:color-gradient": "textColourHoverGradient",
 								"css:text-decoration-color-link": "linkUnderlineColourHover",
 								"css:-webkit-text-stroke-color": "textStrokeColourHover",
-								"css:text-shadow-color": "textShadowColourHover"
+								"css:text-shadow-color": "textShadowColourHover",
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
 							}
 						}
 					},
@@ -265,8 +267,9 @@
 		},
 		"borderRadius": {
 			"type": [
+				"number",
 				"string",
-				"number"
+				"object"
 			],
 			"default": "",
 			"description": "Border radius as a CSS length (e.g. '16px', '1.5rem'). A bare number is treated as px for pre-2026-08-13 instances."
@@ -300,19 +303,42 @@
 			"description": "Border width as a { top, right, bottom, left } box of CSS lengths. With an end shape the border paints on the cut `::after` layer and the cut removes it along the cut."
 		},
 		"borderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border style; empty paints solid beside a width, none draws no border."
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Border colour (palette slug or CSS colour)."
 		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS gradient painting the border instead of a flat colour. Non-empty wins over borderColour."
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"dot": {
 			"type": "boolean",
@@ -365,7 +391,10 @@
 			"description": "Line marker thickness as a CSS length; empty uses 2px. Only read when markerShape is line."
 		},
 		"lineRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "0",
 			"description": "Line marker corner radius as a CSS length; empty or 0 is square. Only read when markerShape is line."
 		},

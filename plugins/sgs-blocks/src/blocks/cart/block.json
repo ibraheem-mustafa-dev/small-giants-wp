@@ -290,6 +290,7 @@
 						"hover": {
 							"attrMap": {
 								"css:box-shadow": "pillShadowHover",
+								"css:border-color": "pillBorderColourHover",
 								"css:background-color": "pillBgColourHover",
 								"css:background-image": "pillBgColourHoverGradient",
 								"css:color": "pillTextColourHover",
@@ -359,6 +360,13 @@
 					"attrMap": {
 						"css:padding": "panelHeadPadding",
 						"css:border-color": "panelHeadBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "panelHeadBorderColourHover"
+							}
+						}
 					},
 					"absentIn": [ "icon-link", "pill-link" ],
 					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
@@ -520,6 +528,13 @@
 						"css:border-radius": "itemQtyRadius",
 						"css:height": "itemQtyHeight"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "itemQtyBorderColourHover"
+							}
+						}
+					},
 					"_note": "The item row's quantity stepper (itemQtyStyle 'stepper'): a minus button, the number and a plus button in one pill. Only drawn when the stepper style is chosen."
 				},
 				"panelView": {
@@ -587,6 +602,13 @@
 						"css:border-style": "freeDeliveryBandBorderStyle",
 						"css:padding": "freeDeliveryBandPadding"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "freeDeliveryBandBorderColourHover"
+							}
+						}
+					},
 					"_note": "The band holding the free-delivery message and its bar. Set only the bottom border width for a line under it."
 				},
 				"itemBrand": {
@@ -650,6 +672,13 @@
 					"attrMap": {
 						"css:color": "itemActionColour",
 						"css:border-color": "itemActionBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "itemActionBorderColourHover"
+							}
+						}
 					}
 				},
 				"itemRemove": {
@@ -666,6 +695,13 @@
 						"css:color": "itemRemoveColour",
 						"css:border-color": "itemRemoveBorderColour",
 						"css:padding": "itemRemovePadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "itemRemoveBorderColourHover"
+							}
+						}
 					}
 				},
 				"panelFooter": {
@@ -681,6 +717,13 @@
 						"css:background-color": "panelFooterBg",
 						"css:padding": "panelFooterPadding",
 						"css:border-color": "panelFooterBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "panelFooterBorderColourHover"
+							}
+						}
 					},
 					"absentIn": [ "icon-link", "pill-link" ],
 					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
@@ -885,6 +928,13 @@
 						"css:padding": "giftBoxPadding",
 						"css:margin": "giftBoxMargin"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "giftBoxBorderColourHover"
+							}
+						}
+					},
 					"absentIn": [
 						"icon-link",
 						"pill-link"
@@ -943,6 +993,13 @@
 						"css:border-color": "giftFieldBorderColour",
 						"css:border-radius": "giftFieldRadius",
 						"css:padding": "giftFieldPadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "giftFieldBorderColourHover"
+							}
+						}
 					},
 					"_note": "The gift note field; the recipient field takes the same field look (giftField*).",
 					"absentIn": [
@@ -1050,6 +1107,7 @@
 						"hover": {
 							"attrMap": {
 								"css:color": "upsellButtonColourHover",
+								"css:border-color": "upsellButtonBorderColourHover",
 								"css:background-color": "upsellButtonBgHover"
 							}
 						}
@@ -1136,7 +1194,10 @@
 			"description": "Trigger padding box per breakpoint: {desktop,tablet,mobile} of {top,right,bottom,left}, for the icon button and the text pill alike. Empty keeps style.css's own padding (0 for the icon button, 0 14px for the pill)."
 		},
 		"triggerBorderRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "CSS length (e.g. \"999px\" or \"50%\") for the trigger's corners, icon button and text pill alike. Empty keeps style.css's own radius (4px for the icon button, fully rounded for the pill)."
 		},
@@ -1466,7 +1527,17 @@
 			"description": "CSS gradient string painting the pill label text via background-clip:text. Non-empty wins over pillTextColour at render time."
 		},
 		"pillBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"pillBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"pillBorderWidth": {
@@ -1475,14 +1546,11 @@
 			"description": "Pill border width, base tier only (Spec 35 §14 — no per-device border width). Empty = the block's own CSS default (1px)."
 		},
 		"pillBorderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"",
-				"solid",
-				"dashed",
-				"dotted"
+			"type": [
+				"string",
+				"object"
 			],
+			"default": "solid",
 			"description": "Pill border style. '' = inherit the block's own CSS default (solid)."
 		},
 		"pillShadow": {
@@ -1731,7 +1799,17 @@
 			"default": {}
 		},
 		"panelHeadBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"panelHeadBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"panelCountColour": {
@@ -1747,7 +1825,17 @@
 			"default": ""
 		},
 		"panelFooterBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"panelFooterBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"panelEmptyColour": {
@@ -1783,7 +1871,17 @@
 			"default": ""
 		},
 		"itemRemoveBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"itemRemoveBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"itemActionColour": {
@@ -1791,7 +1889,17 @@
 			"default": ""
 		},
 		"itemActionBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"itemActionBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"separators": {
@@ -1902,22 +2010,34 @@
 			"description": "Margin around the free-delivery progress track: tier object of boxes."
 		},
 		"itemThumbRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Item image corner radius (CSS length). Empty keeps 4px."
 		},
 		"emptyCtaRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Empty-cart button corner radius (CSS length). Empty keeps 4px."
 		},
 		"checkoutRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Checkout and View cart button corner radius (CSS length). Empty keeps 4px."
 		},
 		"freeDeliveryTrackRadius": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Free-delivery track corner radius (CSS length). Empty keeps fully rounded."
 		},
@@ -1965,10 +2085,11 @@
 		"itemQtyHeight": {"type": "object", "default": {}, "description": "Stepper height per device (CSS length). Empty keeps 44px."},
 		"itemQtyBg": {"type": "string", "default": "", "description": "Stepper pill background colour."},
 		"itemQtyColour": {"type": "string", "default": "", "description": "Stepper text and button colour."},
-		"itemQtyBorderColour": {"type": "string", "default": "", "description": "Stepper pill border colour."},
+		"itemQtyBorderColour": {"type":["string","object"],"default":"","description":"Stepper pill border colour."},
+		"itemQtyBorderColourHover": {"type":["string","object"],"default":""},
 		"itemQtyBorderWidth": {"type": "object", "default": {}, "description": "Stepper pill border width (box object). Empty keeps no border."},
-		"itemQtyBorderStyle": {"type": "string", "default": "", "description": "Stepper pill border style."},
-		"itemQtyRadius": {"type": "string", "default": "", "description": "Stepper pill corner radius (CSS length). Empty keeps fully rounded."},
+		"itemQtyBorderStyle": {"type":["string","object"],"default":"","description":"Stepper pill border style."},
+		"itemQtyRadius": {"type":["string","object"],"default":"","description":"Stepper pill corner radius (CSS length). Empty keeps fully rounded."},
 		"itemQtyFontSize": {"type": "object", "default": {}},
 		"itemQtyFontSizeUnit": {"type": "string", "default": "px"},
 		"itemQtyFontWeight": {"type": "string", "default": ""},
@@ -1990,9 +2111,10 @@
 		"panelTaxNoteFontWeight": {"type": "string", "default": ""},
 		"panelTaxNoteTextAlign": {"type": "object", "default": {}},
 		"freeDeliveryBandBg": {"type": "string", "default": "", "description": "Background colour of the free-delivery band (its message and bar)."},
-		"freeDeliveryBandBorderColour": {"type": "string", "default": ""},
+		"freeDeliveryBandBorderColour": {"type":["string","object"],"default":""},
+		"freeDeliveryBandBorderColourHover": {"type":["string","object"],"default":""},
 		"freeDeliveryBandBorderWidth": {"type": "object", "default": {}, "description": "Border width of the free-delivery band (box object): set only the bottom for a line under it."},
-		"freeDeliveryBandBorderStyle": {"type": "string", "default": ""},
+		"freeDeliveryBandBorderStyle": {"type":["string","object"],"default":""},
 		"freeDeliveryBandPadding": {"type": "object", "default": {}, "description": "Padding of the free-delivery band: tier object of boxes."},
 		"autoOpenDrawerOnAdd": {"type": "boolean", "default": false, "description": "Drawer mode only: open the drawer when an item is added elsewhere on the page. Off by default because a drawer is a modal takeover; the Add to basket confirmation toast still offers View bag. Needs 'Auto-open when an item is added' on as well."},
 		"itemShowQty": {
@@ -2088,9 +2210,10 @@
 		"panelGiftPlacement": {"type": "string", "enum": ["footer", "after-items"], "default": "footer", "description": "Where the gift box sits: 'footer' (default) between the item list and the footer, or 'after-items' inside the scrolling list, under the last line."},
 		"giftBoxBg": {"type": "string", "default": "", "description": "Gift box background colour."},
 		"giftBoxBorderWidth": {"type": "object", "default": {}, "description": "Gift box border width (box object). Empty keeps no border."},
-		"giftBoxBorderStyle": {"type": "string", "default": "", "description": "Gift box border style."},
-		"giftBoxBorderColour": {"type": "string", "default": "", "description": "Gift box border colour."},
-		"giftBoxRadius": {"type": "string", "default": "", "description": "Gift box corner radius (CSS length). Empty keeps square corners."},
+		"giftBoxBorderStyle": {"type":["string","object"],"default":"","description":"Gift box border style."},
+		"giftBoxBorderColour": {"type":["string","object"],"default":"","description":"Gift box border colour."},
+		"giftBoxBorderColourHover": {"type":["string","object"],"default":""},
+		"giftBoxRadius": {"type":["string","object"],"default":"","description":"Gift box corner radius (CSS length). Empty keeps square corners."},
 		"giftBoxPadding": {"type": "object", "default": {}, "description": "Gift box padding: tier object of boxes. Empty keeps the stylesheet default."},
 		"giftBoxMargin": {"type": "object", "default": {}, "description": "Gift box margin: tier object of boxes. Empty keeps the stylesheet default."},
 		"giftLabelFontSize": {"type": "object", "default": {}},
@@ -2101,9 +2224,10 @@
 		"giftHelpColour": {"type": "string", "default": "", "description": "Colour of the helper line under the gift label (set, it is drawn at full strength)."},
 		"giftFieldBg": {"type": "string", "default": "", "description": "Background colour of the gift name and note fields."},
 		"giftFieldBorderWidth": {"type": "object", "default": {}, "description": "Border width of the gift name and note fields (box object). Empty keeps the browser border."},
-		"giftFieldBorderStyle": {"type": "string", "default": "", "description": "Border style of the gift name and note fields."},
-		"giftFieldBorderColour": {"type": "string", "default": "", "description": "Border colour of the gift name and note fields."},
-		"giftFieldRadius": {"type": "string", "default": "", "description": "Corner radius of the gift name and note fields (CSS length)."},
+		"giftFieldBorderStyle": {"type":["string","object"],"default":"","description":"Border style of the gift name and note fields."},
+		"giftFieldBorderColour": {"type":["string","object"],"default":"","description":"Border colour of the gift name and note fields."},
+		"giftFieldBorderColourHover": {"type":["string","object"],"default":""},
+		"giftFieldRadius": {"type":["string","object"],"default":"","description":"Corner radius of the gift name and note fields (CSS length)."},
 		"giftFieldPadding": {"type": "object", "default": {}, "description": "Padding of the gift name and note fields: tier object of boxes. Empty keeps the stylesheet default."},
 		"giftMessageFontFamily": {"type": "string", "default": ""},
 		"giftMessageFontSize": {"type": "object", "default": {}},
@@ -2116,7 +2240,7 @@
 		"upsellButtonLabel": {"type": "string", "default": "Add", "description": "The label on the upsell row's button; {price} is replaced with the product's current price."},
 		"upsellShowImage": {"type": "boolean", "default": true, "description": "Show the product's picture at the start of the upsell row."},
 		"upsellBg": {"type": "string", "default": "", "description": "Upsell row background colour."},
-		"upsellRadius": {"type": "string", "default": "", "description": "Upsell row corner radius (CSS length)."},
+		"upsellRadius": {"type":["string","object"],"default":"","description":"Upsell row corner radius (CSS length)."},
 		"upsellPadding": {"type": "object", "default": {}, "description": "Upsell row padding: tier object of boxes. Empty keeps the stylesheet default."},
 		"upsellTitleFontSize": {"type": "object", "default": {}},
 		"upsellTitleFontSizeUnit": {"type": "string", "default": "px"},
@@ -2125,15 +2249,16 @@
 		"upsellTextFontSizeUnit": {"type": "string", "default": "px"},
 		"upsellTextColour": {"type": "string", "default": "", "description": "Colour of the line under the upsell heading."},
 		"upsellImageSize": {"type": "object", "default": {}, "description": "Upsell picture size (square), per device (CSS length). Empty keeps the stylesheet default (56px)."},
-		"upsellImageRadius": {"type": "string", "default": "", "description": "Upsell picture corner radius (CSS length)."},
+		"upsellImageRadius": {"type":["string","object"],"default":"","description":"Upsell picture corner radius (CSS length)."},
 		"upsellButtonBg": {"type": "string", "default": "", "description": "Upsell button background colour."},
 		"upsellButtonBgHover": {"type": "string", "default": "", "description": "Upsell button background colour on hover and keyboard focus."},
 		"upsellButtonColour": {"type": "string", "default": "", "description": "Upsell button text colour."},
 		"upsellButtonColourHover": {"type": "string", "default": "", "description": "Upsell button text colour on hover and keyboard focus."},
 		"upsellButtonBorderWidth": {"type": "object", "default": {}, "description": "Upsell button border width (box object). Empty keeps the stylesheet border."},
-		"upsellButtonBorderStyle": {"type": "string", "default": "", "description": "Upsell button border style."},
-		"upsellButtonBorderColour": {"type": "string", "default": "", "description": "Upsell button border colour."},
-		"upsellButtonRadius": {"type": "string", "default": "", "description": "Upsell button corner radius (CSS length)."},
+		"upsellButtonBorderStyle": {"type":["string","object"],"default":"","description":"Upsell button border style."},
+		"upsellButtonBorderColour": {"type":["string","object"],"default":"","description":"Upsell button border colour."},
+		"upsellButtonBorderColourHover": {"type":["string","object"],"default":""},
+		"upsellButtonRadius": {"type":["string","object"],"default":"","description":"Upsell button corner radius (CSS length)."},
 		"upsellButtonFontSize": {"type": "object", "default": {}},
 		"upsellButtonFontSizeUnit": {"type": "string", "default": "px"},
 		"upsellButtonFontWeight": {"type": "string", "default": ""},

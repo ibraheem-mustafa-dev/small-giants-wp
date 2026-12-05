@@ -48,7 +48,8 @@ function sgs_whatsapp_cta_card_css( array $attributes, string $uid, string $root
 		$root_sel,
 		array(
 			'colour' => array(
-				'base' => 'cardBorderColour',
+				'base'  => 'cardBorderColour',
+				'hover' => 'cardBorderColourHover',
 			),
 			'radius' => false,
 		)
@@ -62,6 +63,9 @@ function sgs_whatsapp_cta_card_css( array $attributes, string $uid, string $root
 	}
 	if ( $border['mobile'] ) {
 		$css[] = sgs_emit_tier_decls( $root_sel, array( 'mobile' => $border['mobile'] ) );
+	}
+	if ( $border['hover'] ) {
+		$css[] = sgs_hover_state_rules( $root_sel, implode( ';', $border['hover'] ), ':focus-within' );
 	}
 
 	return array_filter(

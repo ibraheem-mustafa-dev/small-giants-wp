@@ -46,9 +46,12 @@ final class ChoiceFlowQuestionOptionCardTest extends TestCase {
 			)
 		);
 
-		$this->assertMatchesRegularExpression( '/\.(sgs-cfq-[0-9a-f]{8})\.\1' . preg_quote( self::REST, '/' ) . '\{background-color:#fffdf8;border-color:#e8e0d0;\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.(sgs-cfq-[0-9a-f]{8})\.\1' . preg_quote( self::REST, '/' ) . '\{background-color:#fffdf8;\}/', $out['css'] );
+		// The border colour is the border assembler's own rule on the same cards (a rule of its own, same specificity).
+		$this->assertMatchesRegularExpression( '/' . preg_quote( self::REST, '/' ) . '\{border-color:#e8e0d0;\}/', $out['css'] );
 		$this->assertStringContainsString( self::REST . ':hover', $out['css'] );
-		$this->assertStringContainsString( 'background-color:#f9cf6e;border-color:#1d3557;', $out['css'] );
+		$this->assertStringContainsString( 'background-color:#f9cf6e;', $out['css'] );
+		$this->assertStringContainsString( 'border-color:#1d3557', $out['css'] );
 	}
 
 	public function test_border_corners_and_padding_go_on_every_card(): void {

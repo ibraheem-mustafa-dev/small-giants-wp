@@ -136,7 +136,7 @@ describe( 'shape emitter', () => {
 	it( 'prints the border with its hover colour, and none with a mask', () => {
 		const border = { BorderWidth: { top: 2, right: 2, bottom: 2, left: 2 }, BorderStyle: 'dashed', BorderColour: '#f00', BorderColourHover: 'secondary' };
 		const css = shape( SLOT, attrsOf( border ), 'u', false );
-		expect( css ).toContain( '.u{border-bottom-width:2px;border-color:#f00;border-left-width:2px;border-right-width:2px;border-style:dashed;border-top-width:2px;}' );
+		expect( css ).toContain( '.u{border-color:#f00;border-style:dashed;border-width:2px 2px 2px 2px;}' );
 		expect( css ).toContain( '@media(hover:hover){.u:hover{border-color:var(--wp--preset--color--secondary, currentColor);}}' );
 		expect( shape( SLOT, attrsOf( { ...border, Shape: { shape: 'hexagon' } } ), 'u', true ) ).not.toContain( 'border-' );
 	} );

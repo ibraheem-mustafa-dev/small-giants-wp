@@ -92,6 +92,13 @@
 						"css:border-color": "rowBorderColour",
 						"css:padding": "rowPadding",
 						"css:align-items": "rowAlign"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "rowBorderColourHover"
+							}
+						}
 					}
 				},
 				"itemName": {
@@ -149,6 +156,13 @@
 						"css:border-style": "totalsBorderStyle",
 						"css:border-color": "totalsBorderColour",
 						"css:padding": "totalsPadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "totalsBorderColourHover"
+							}
+						}
 					}
 				},
 				"total": {
@@ -346,12 +360,24 @@
 			"description": "Border round the totals block per device: a box or a tier object of boxes (set the top side alone for a rule above the totals). Empty prints none."
 		},
 		"totalsBorderStyle": {
-			"type": "string",
-			"default": "",
-			"enum": [ "", "none", "solid", "dashed", "dotted", "double" ]
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
 		},
 		"totalsBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"totalsBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"totalsPadding": {
@@ -382,22 +408,24 @@
 			"description": "Divider under each item per device: a box or a tier object of boxes. Empty prints no divider."
 		},
 		"rowBorderStyle": {
-			"type": "string",
-			"default": "solid",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
-			]
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
 		},
 		"rowBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"rowBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"padding": {
@@ -423,11 +451,11 @@
 		"thumbShape": {"type":"object","_generated":"media-atoms"},
 		"thumbRadius": {"type":"object","_generated":"media-atoms"},
 		"thumbBorderWidth": {"type":"object","_generated":"media-atoms"},
-		"thumbBorderStyle": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColour": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColourHover": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColourGradient": {"type":"string","_generated":"media-atoms"},
-		"thumbBorderColourHoverGradient": {"type":"string","_generated":"media-atoms"}
+		"thumbBorderStyle": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

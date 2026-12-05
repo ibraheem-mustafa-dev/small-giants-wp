@@ -31,7 +31,7 @@ final class IconListIconRingTest extends TestCase {
 				'iconBoxBorderColour'  => '#3a2a22',
 			)
 		);
-		$this->assertStringContainsString( '{background-color:#f5efe6;border-radius:50%;width:26px;height:26px;box-sizing:border-box;border:2px solid #3a2a22;}', $css );
+		$this->assertStringContainsString( '{background-color:#f5efe6;border-radius:50%;width:26px;height:26px;box-sizing:border-box;border-style:solid;border-width:2px 2px 2px 2px;border-color:#3a2a22;}', $css );
 	}
 
 	public function test_a_ring_alone_draws_the_circle_in_the_icon_colour(): void {
@@ -41,7 +41,7 @@ final class IconListIconRingTest extends TestCase {
 				'iconBoxSize'        => '40px',
 			)
 		);
-		$this->assertStringContainsString( '{border-radius:50%;width:40px;height:40px;box-sizing:border-box;border:1.5px solid currentColor;}', $css );
+		$this->assertStringContainsString( '{border-radius:50%;width:40px;height:40px;box-sizing:border-box;border-style:solid;border-width:1.5px 1.5px 1.5px 1.5px;border-color:currentColor;}', $css );
 		$this->assertStringNotContainsString( 'background-color', $css );
 	}
 

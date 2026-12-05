@@ -31,8 +31,17 @@ import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import SgsLengthControl from '../../components/SgsLengthControl';
 import SgsBoxControl from '../../components/SgsBoxControl';
+import SgsBorderControl from '../../components/SgsBorderControl';
 import ShadowControl from '../../components/ShadowControl';
-import { resolveShadowPreviewComposed } from '../../utils';
+import { resolveShadowPreviewComposed, usePreviewTier } from '../../utils';
+import {
+	borderColourStates,
+	borderRadiusTiers,
+	borderRadiusWriter,
+	borderWidthBox,
+} from '../../utils/border-control-props';
+import { borderWidthBoxForTier } from '../../utils/border-style';
+import { borderRadiusLonghands } from '../../utils/radius-preview';
 import { flattenPresetSetting } from '../../utils/presetSettings';
 import DesignTokenPicker, {
 	resolveColourToken,
@@ -79,6 +88,37 @@ const boxShorthand = ( box ) => {
 		: '';
 };
 
+/**
+ * A border width attribute (a length, a box or a tier object of boxes) as one CSS width for the editor preview.
+ *
+ * @param {*}      stored The width attribute.
+ * @param {string} tier   Previewed device tier.
+ * @return {string} The shorthand, or ''.
+ */
+const widthPreview = ( stored, tier ) =>
+	boxShorthand( borderWidthBoxForTier( borderWidthBox( stored ), tier ) );
+
+/**
+ * A corner radius attribute (a length, a corner object or a tier object) as one CSS radius for the editor preview (an unset
+ * corner is 0), or '' when no corner is set.
+ *
+ * @param {*}      stored The radius attribute.
+ * @param {string} tier   Previewed device tier.
+ * @return {string} The shorthand, or ''.
+ */
+const radiusPreview = ( stored, tier ) => {
+	const corners = borderRadiusLonghands( stored, tier );
+	const values = [
+		'borderTopLeftRadius',
+		'borderTopRightRadius',
+		'borderBottomRightRadius',
+		'borderBottomLeftRadius',
+	].map( ( key ) => String( corners[ key ] ?? '' ) );
+	return values.some( Boolean )
+		? values.map( ( value ) => value || '0' ).join( ' ' )
+		: '';
+};
+
 /** Guard against double registration (a CJS + ESM double-load would register every filter twice). */
 if ( ! window.__sgsFilterLookRegistered ) {
 	window.__sgsFilterLookRegistered = true;
@@ -94,8 +134,8 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						...settings.attributes,
 						sgsChipFontWeight: { type: 'string', default: '' },
 						sgsChipFontSize: { type: 'string', default: '' },
-						sgsChipBorderWidth: { type: 'string', default: '' },
-						sgsChipRadius: { type: 'string', default: '' },
+						sgsChipBorderWidth: { type: [ 'string', 'object' ], default: '' },
+						sgsChipRadius: { type: [ 'string', 'object' ], default: '' },
 						sgsChipPadding: { type: 'object', default: {} },
 						sgsChipMinHeight: { type: 'string', default: '' },
 						sgsChipPaintButtons: {
@@ -105,7 +145,7 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						sgsChipCountPill: { type: 'boolean', default: false },
 						sgsChipCountBackground: { type: 'string', default: '' },
 						sgsChipCountColour: { type: 'string', default: '' },
-						sgsChipCountRadius: { type: 'string', default: '' },
+						sgsChipCountRadius: { type: [ 'string', 'object' ], default: '' },
 						sgsChipCountSize: { type: 'string', default: '' },
 						sgsChipCountFontSize: { type: 'string', default: '' },
 						sgsChipAllLabel: { type: 'string', default: '' },
@@ -128,9 +168,9 @@ if ( ! window.__sgsFilterLookRegistered ) {
 					attributes: {
 						...settings.attributes,
 						sgsSortBackground: { type: 'string', default: '' },
-						sgsSortBorderColour: { type: 'string', default: '' },
-						sgsSortBorderWidth: { type: 'string', default: '' },
-						sgsSortBorderRadius: { type: 'string', default: '' },
+						sgsSortBorderColour: { type: [ 'string', 'object' ], default: '' },
+						sgsSortBorderWidth: { type: [ 'string', 'object' ], default: '' },
+						sgsSortBorderRadius: { type: [ 'string', 'object' ], default: '' },
 						sgsSortFontWeight: { type: 'string', default: '' },
 						sgsSortFontFamily: { type: 'string', default: '' },
 						sgsSortHeight: { type: 'string', default: '' },
@@ -139,7 +179,7 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						sgsSortShadowColour: { type: 'string', default: '' },
 						sgsSortHoverBackground: { type: 'string', default: '' },
 						sgsSortHoverBorderColour: {
-							type: 'string',
+							type: [ 'string', 'object' ],
 							default: '',
 						},
 						sgsSortFocusBorderColour: {
@@ -244,24 +284,6 @@ if ( ! window.__sgsFilterLookRegistered ) {
 									}
 									help={ empty }
 								/>
-								<SgsLengthControl
-									scale="spacing"
-									label={ __(
-										'Chip corner radius',
-										'sgs-blocks'
-									) }
-									value={ attributes.sgsChipRadius || '' }
-									units={ LENGTH_UNITS }
-									onChange={ ( val ) =>
-										setAttributes( {
-											sgsChipRadius: val || '',
-										} )
-									}
-									help={ __(
-										'A radius of half the chip height or more draws a pill. Leave empty to keep the default.',
-										'sgs-blocks'
-									) }
-								/>
 								<SgsBoxControl
 									label={ __( 'Chip padding', 'sgs-blocks' ) }
 									values={
@@ -279,22 +301,28 @@ if ( ! window.__sgsFilterLookRegistered ) {
 										} )
 									}
 								/>
-								<SgsLengthControl
-									scale="spacing"
-									label={ __(
-										'Chip border width',
-										'sgs-blocks'
+								<SgsBorderControl
+									showColour={ false }
+									widthValues={ borderWidthBox(
+										attributes.sgsChipBorderWidth
 									) }
-									value={
-										attributes.sgsChipBorderWidth || ''
-									}
-									units={ LENGTH_UNITS }
-									onChange={ ( val ) =>
+									onWidthChange={ ( next ) =>
 										setAttributes( {
-											sgsChipBorderWidth: val || '',
+											sgsChipBorderWidth: next,
 										} )
 									}
-									help={ empty }
+									radiusLabel={ __(
+										'Chip corner radius',
+										'sgs-blocks'
+									) }
+									radiusValues={ borderRadiusTiers(
+										attributes.sgsChipRadius
+									) }
+									onRadiusChange={ borderRadiusWriter(
+										attributes,
+										setAttributes,
+										'sgsChipRadius'
+									) }
 								/>
 								<SgsLengthControl
 									scale="spacing"
@@ -372,26 +400,20 @@ if ( ! window.__sgsFilterLookRegistered ) {
 											'sgsChipCountColour',
 											empty
 										) }
-										<SgsLengthControl
-											scale="spacing"
-											label={ __(
+										<SgsBorderControl
+											showWidth={ false }
+											showColour={ false }
+											radiusLabel={ __(
 												'Count pill corner radius',
 												'sgs-blocks'
 											) }
-											value={
-												attributes.sgsChipCountRadius ||
-												''
-											}
-											units={ LENGTH_UNITS }
-											onChange={ ( val ) =>
-												setAttributes( {
-													sgsChipCountRadius:
-														val || '',
-												} )
-											}
-											help={ __(
-												'Empty makes a full pill.',
-												'sgs-blocks'
+											radiusValues={ borderRadiusTiers(
+												attributes.sgsChipCountRadius
+											) }
+											onRadiusChange={ borderRadiusWriter(
+												attributes,
+												setAttributes,
+												'sgsChipCountRadius'
 											) }
 										/>
 										<SgsLengthControl
@@ -580,43 +602,39 @@ if ( ! window.__sgsFilterLookRegistered ) {
 									'sgsSortBackground',
 									empty
 								) }
-								{ colourControl(
-									__( 'Border colour', 'sgs-blocks' ),
-									attributes,
-									setAttributes,
-									'sgsSortBorderColour',
-									empty
-								) }
-								<SgsLengthControl
-									scale="spacing"
-									label={ __( 'Border width', 'sgs-blocks' ) }
-									value={
-										attributes.sgsSortBorderWidth || ''
-									}
-									units={ LENGTH_UNITS }
-									onChange={ ( val ) =>
+								<SgsBorderControl
+									widthValues={ borderWidthBox(
+										attributes.sgsSortBorderWidth
+									) }
+									onWidthChange={ ( next ) =>
 										setAttributes( {
-											sgsSortBorderWidth: val || '',
+											sgsSortBorderWidth: next,
 										} )
 									}
-									help={ empty }
-								/>
-								<SgsLengthControl
-									scale="spacing"
-									label={ __(
+									colourLabel={ __(
+										'Border colour',
+										'sgs-blocks'
+									) }
+									colourStates={ borderColourStates( {
+										attributes,
+										setAttributes,
+										names: {
+											colour: 'sgsSortBorderColour',
+											hover: 'sgsSortHoverBorderColour',
+										},
+									} ) }
+									radiusLabel={ __(
 										'Corner radius',
 										'sgs-blocks'
 									) }
-									value={
-										attributes.sgsSortBorderRadius || ''
-									}
-									units={ LENGTH_UNITS }
-									onChange={ ( val ) =>
-										setAttributes( {
-											sgsSortBorderRadius: val || '',
-										} )
-									}
-									help={ empty }
+									radiusValues={ borderRadiusTiers(
+										attributes.sgsSortBorderRadius
+									) }
+									onRadiusChange={ borderRadiusWriter(
+										attributes,
+										setAttributes,
+										'sgsSortBorderRadius'
+									) }
 								/>
 								{ weightControl(
 									__( 'Font weight', 'sgs-blocks' ),
@@ -692,16 +710,6 @@ if ( ! window.__sgsFilterLookRegistered ) {
 								) }
 								{ colourControl(
 									__(
-										'Border colour on hover',
-										'sgs-blocks'
-									),
-									attributes,
-									setAttributes,
-									'sgsSortHoverBorderColour',
-									empty
-								) }
-								{ colourControl(
-									__(
 										'Border colour with keyboard focus',
 										'sgs-blocks'
 									),
@@ -756,6 +764,7 @@ if ( ! window.__sgsFilterLookRegistered ) {
 	const withFilterLookPreview = createHigherOrderComponent(
 		( BlockListBlock ) => ( props ) => {
 			const [ palette ] = useSettings( 'color.palette' );
+			const tier = usePreviewTier();
 			const { attributes, name, clientId } = props;
 			const startTerm =
 				CHIPS_BLOCK === name && attributes
@@ -819,8 +828,14 @@ if ( ! window.__sgsFilterLookRegistered ) {
 				rows = [
 					[ 'chip-weight', attributes.sgsChipFontWeight ],
 					[ 'chip-font-size', attributes.sgsChipFontSize ],
-					[ 'chip-border-width', attributes.sgsChipBorderWidth ],
-					[ 'chip-radius', attributes.sgsChipRadius ],
+					[
+						'chip-border-width',
+						widthPreview( attributes.sgsChipBorderWidth, tier ),
+					],
+					[
+						'chip-radius',
+						radiusPreview( attributes.sgsChipRadius, tier ),
+					],
 					[
 						'chip-padding',
 						boxShorthand( attributes.sgsChipPadding ),
@@ -913,9 +928,15 @@ if ( ! window.__sgsFilterLookRegistered ) {
 			} else {
 				rows = [
 					[ 'sort-fill', colour( attributes.sgsSortBackground ) ],
-					[ 'sort-border-width', attributes.sgsSortBorderWidth ],
+					[
+						'sort-border-width',
+						widthPreview( attributes.sgsSortBorderWidth, tier ),
+					],
 					[ 'sort-edge', colour( attributes.sgsSortBorderColour ) ],
-					[ 'sort-radius', attributes.sgsSortBorderRadius ],
+					[
+						'sort-radius',
+						radiusPreview( attributes.sgsSortBorderRadius, tier ),
+					],
 					[ 'sort-weight', attributes.sgsSortFontWeight ],
 					[
 						'sort-font',
@@ -947,9 +968,9 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						( attributes.sgsChipAllCount ? ' (n)' : '' )
 				);
 			}
-			if ( CHIPS_BLOCK === name && attributes.sgsChipCountRadius ) {
-				style[ '--sgs-fl-count-radius' ] =
-					attributes.sgsChipCountRadius;
+			const countRadius = radiusPreview( attributes.sgsChipCountRadius, tier );
+			if ( CHIPS_BLOCK === name && countRadius ) {
+				style[ '--sgs-fl-count-radius' ] = countRadius;
 			}
 			if ( ! classes.length ) {
 				return <BlockListBlock { ...props } />;

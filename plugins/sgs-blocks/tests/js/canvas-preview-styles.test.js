@@ -148,7 +148,9 @@ describe( 'cart panel preview', () => {
 		);
 		expect( s.heading.fontSize ).toBe( '22px' );
 		expect( s.checkout.backgroundColor ).toBe( '#112233' );
-		expect( s.thumb.borderRadius ).toBe( '6px' );
+		// A bare length is every corner: the preview prints the four longhands the published page prints.
+		expect( s.thumb ).toMatchObject( { borderTopLeftRadius: '6px', borderTopRightRadius: '6px', borderBottomRightRadius: '6px', borderBottomLeftRadius: '6px' } );
+		expect( s.thumb.borderRadius ).toBeUndefined();
 		// Set sides only, as the per-side emitter prints them (CR6): four longhand keys, no shorthand.
 		expect( s.header ).toMatchObject( { paddingTop: '2px', paddingRight: '2px', paddingBottom: '2px', paddingLeft: '2px' } );
 		expect( s.header.padding ).toBeUndefined();

@@ -1,0 +1,32 @@
+{
+    "unset": {
+        "attrs": [],
+        "css": ""
+    },
+    "rest": {
+        "attrs": {
+            "drawerTileBorderColour": "#123456"
+        },
+        "css": ".u .sgs-gallery__item{border-color:#123456;}"
+    },
+    "hover": {
+        "attrs": {
+            "drawerTileBorderColourHover": "#abcdef"
+        },
+        "css": ".u .sgs-gallery__item.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .sgs-gallery__item:hover{border-color:#abcdef;}.u .sgs-gallery__item:focus-visible,.u .sgs-gallery__item:has(:focus-visible){border-color:#abcdef;}"
+    },
+    "both": {
+        "attrs": {
+            "drawerTileBorderColour": "primary",
+            "drawerTileBorderColourHover": "accent"
+        },
+        "css": ".u .sgs-gallery__item{border-color:var(--wp--preset--color--primary, currentColor);}.u .sgs-gallery__item.sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .sgs-gallery__item:hover{border-color:var(--wp--preset--color--accent, currentColor);}.u .sgs-gallery__item:focus-visible,.u .sgs-gallery__item:has(:focus-visible){border-color:var(--wp--preset--color--accent, currentColor);}"
+    },
+    "equal": {
+        "attrs": {
+            "drawerTileBorderColour": "#111111",
+            "drawerTileBorderColourHover": "#111111"
+        },
+        "css": ".u .sgs-gallery__item{border-color:#111111;}"
+    }
+}

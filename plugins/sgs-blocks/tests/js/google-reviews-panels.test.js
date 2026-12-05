@@ -32,6 +32,8 @@ const { act } = require( 'react' );
 
 const BLOCK_DIR = path.join( __dirname, '../../src/blocks/google-reviews' );
 const SCHEMA = require( path.join( BLOCK_DIR, 'block.json' ) ).attributes;
+// Border styles carry no enum (a keyword string or a per-side / per-device object): each keyword is one of these nine.
+const { ALL_BORDER_STYLES } = require( '../../src/components/BorderStyleControl' );
 const EDIT_JS = fs.readFileSync( path.join( BLOCK_DIR, 'edit.js' ), 'utf8' );
 
 const h = React.createElement;
@@ -646,13 +648,15 @@ describe( 'Card', () => {
 		m.unmount();
 	} );
 
-	test( 'clearing the border style stores a value the cardBorderStyle enum accepts (no REST 400)', () => {
+	test( 'clearing the border style stores one of the nine styles, and cardBorderStyle takes a string or an object with no enum (no REST 400)', () => {
 		const m = mount( CardPanel.default );
 		m.click(
 			'[data-border="Review card border width"] [data-act="style-clear"]'
 		);
 		const written = lastPatch( m ).cardBorderStyle;
-		expect( SCHEMA.cardBorderStyle.enum ).toContain( written );
+		expect( ALL_BORDER_STYLES ).toContain( written );
+		expect( SCHEMA.cardBorderStyle.enum ).toBeUndefined();
+		expect( SCHEMA.cardBorderStyle.type ).toEqual( [ 'string', 'object' ] );
 		m.unmount();
 	} );
 
@@ -744,11 +748,12 @@ describe( 'Reviewer', () => {
 	test( 'avatar, star size and card mark controls write their attributes', () => {
 		const m = mount( ReviewerPanel.default );
 		m.type( 'input[aria-label="Avatar size"]', '40px' );
-		m.click( '[data-radius="Avatar corners"]' );
+		// The avatar's corners are the radius row of the shared border control (no width or colour row).
+		m.click( '[data-act="radius"]' );
 		m.type( 'input[aria-label="Star size on each review card"]', '15px' );
 		expect( lastPatch( m ) ).toEqual( {
 			avatarSize: { desktop: '40px' },
-			avatarBorderRadius: { desktop: { topLeft: '50%' } },
+			avatarBorderRadius: { desktop: { topLeft: '8px' } },
 			starSize: { desktop: '15px' },
 		} );
 		m.unmount();
@@ -945,7 +950,7 @@ describe( 'Buttons', () => {
 		m.unmount();
 	} );
 
-	test( "clearing a button border style stores a value that button's enum accepts", () => {
+	test( 'clearing a button border style stores one of the nine styles', () => {
 		const m = mount( ButtonsPanel.default );
 		m.click(
 			'[data-border="See all reviews button border width"] [data-act="style-clear"]'
@@ -954,12 +959,10 @@ describe( 'Buttons', () => {
 			'[data-border="Write a review button border width"] [data-act="style-clear"]'
 		);
 		const patch = lastPatch( m );
-		expect( SCHEMA.seeAllBorderStyle.enum ).toContain(
-			patch.seeAllBorderStyle
-		);
-		expect( SCHEMA.writeReviewBorderStyle.enum ).toContain(
-			patch.writeReviewBorderStyle
-		);
+		expect( ALL_BORDER_STYLES ).toContain( patch.seeAllBorderStyle );
+		expect( ALL_BORDER_STYLES ).toContain( patch.writeReviewBorderStyle );
+		expect( SCHEMA.seeAllBorderStyle.enum ).toBeUndefined();
+		expect( SCHEMA.writeReviewBorderStyle.enum ).toBeUndefined();
 		m.unmount();
 	} );
 
@@ -1150,7 +1153,7 @@ describe( 'the preview request stays valid', () => {
 		expect( bad ).toEqual( [] );
 	} );
 
-	test( "borderStyleValue never returns a value outside the attribute's enum", () => {
+	test( 'borderStyleValue never returns a value outside the nine styles', () => {
 		for ( const attr of [
 			'borderStyle',
 			'cardBorderStyle',
@@ -1158,7 +1161,8 @@ describe( 'the preview request stays valid', () => {
 			'writeReviewBorderStyle',
 			'seeAllBorderStyle',
 		] ) {
-			expect( SCHEMA[ attr ].enum ).toContain(
+			expect( SCHEMA[ attr ].enum ).toBeUndefined();
+			expect( ALL_BORDER_STYLES ).toContain(
 				kit.borderStyleValue( attr, '' )
 			);
 			expect( kit.borderStyleValue( attr, 'dashed' ) ).toBe( 'dashed' );
@@ -1268,8 +1272,8 @@ describe( 'negative controls that need no source edit', () => {
 		m.unmount();
 	} );
 
-	test( 'the enum guard fails for an empty string in an enum that lacks it', () => {
-		expect( SCHEMA.cardBorderStyle.enum ).not.toContain( '' );
+	test( 'the style guard fails for an empty string, which is not one of the nine styles', () => {
+		expect( ALL_BORDER_STYLES ).not.toContain( '' );
 	} );
 
 	test( 'a row at its default reports no value, so a reset dot only shows for real changes', () => {

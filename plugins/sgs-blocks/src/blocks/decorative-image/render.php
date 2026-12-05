@@ -150,6 +150,7 @@ if ( $sgs_di_as_box ) {
 				'base'     => 'layerBorderColour',
 				'hover'    => 'layerBorderColourHover',
 				'gradient' => 'layerBorderColourGradient',
+				'hover_gradient' => 'layerBorderColourHoverGradient',
 			),
 			'radius' => 'layerRadius',
 			'facts'  => true,
