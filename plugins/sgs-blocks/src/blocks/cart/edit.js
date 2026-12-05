@@ -151,8 +151,6 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 	// Every per-breakpoint value resolves for the previewed device, as render.php's tier rules do on the front end.
 	const iconSizeOwn = resolveTier( iconSizeSet, previewTier, null ).value;
 	const iconSize = iconSizeOwn ?? 24;
-	const showZeroPreview =
-		true === resolveTier( showZero, previewTier, false ).value;
 	const badgeSizePreview = resolveTier(
 		attributes.badgeSize,
 		previewTier,
@@ -169,6 +167,12 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		{ desktop: desktopStyle, tablet: tabletStyle, mobile: mobileStyle }[
 			previewTier
 		];
+	// A pill with neither its icon nor its word shows its count, zero included (render.php does the same).
+	const showZeroPreview =
+		true === resolveTier( showZero, previewTier, false ).value ||
+		( hasPill &&
+			! pillIconOn( pillShowIcon, previewTier ) &&
+			! pillWordOn( pillShowWord, previewTier ) );
 	const [ palette ] = useSettings( 'color.palette' );
 	const parts = triggerStyles( attributes, previewTier, palette, hasPill );
 	const marginLonghands = tierBoxLonghands( margin, previewTier, 'margin' );

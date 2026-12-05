@@ -118,4 +118,17 @@ final class CartPillIconWordPerDeviceTest extends TestCase {
 			$this->assertMatchesRegularExpression( '/\.sgs-cart\.sgs-cart--pill-icon-off-' . $tier . ' \.sgs-cart__icon\s*\{\s*display:\s*none/', $css, "icon rule for $tier" );
 		}
 	}
+	public function test_a_pill_device_with_neither_icon_nor_word_shows_its_count_at_zero(): void {
+		$html = $this->html(
+			array(
+				'triggerStyle'       => 'pill',
+				'triggerStyleMobile' => 'icon',
+				'pillShowWord'       => array( 'desktop' => false ),
+			)
+		);
+		$this->assertStringContainsString( 'data-show-zero-any="true"', $html, 'the bare pill keeps its count on an empty cart' );
+		$this->assertSame( 1, substr_count( $html, ':not(.sgs-cart--has-items) .sgs-cart__badge{display:none}' ), 'only the icon-style phone hides a zero count; the bare pill desktop and tablet show it' );
+		$plain = $this->html( array( 'triggerStyle' => 'pill', 'pillShowWord' => array( 'mobile' => false ), 'pillShowIcon' => true ) );
+		$this->assertStringContainsString( 'data-show-zero-any="false"', $plain, 'a pill that keeps its icon is unchanged' );
+	}
 }

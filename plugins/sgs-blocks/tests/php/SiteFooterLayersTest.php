@@ -137,4 +137,10 @@ final class SiteFooterLayersTest extends TestCase {
 
 		$this->assertMatchesRegularExpression( '/\.sgs-site-footer--has-layers\s*\{[^}]*position:\s*relative;/', $css );
 	}
+
+	public function test_a_layer_past_the_footer_edge_does_not_widen_the_page(): void {
+		$css = (string) file_get_contents( $this->root() . '/src/blocks/site-footer/style.css' );
+
+		$this->assertMatchesRegularExpression( '/\.sgs-site-footer--has-layers\s*\{[^}]*overflow-x:\s*clip;/', $css );
+	}
 }

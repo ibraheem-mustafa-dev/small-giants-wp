@@ -157,6 +157,17 @@ foreach ( array(
 		$pill_word_off[] = $pill_tier_key;
 	}
 }
+// A pill device that shows neither its icon nor its word shows its count, zero included, so the pill is never an empty outline.
+foreach ( array(
+	'lg' => 'desktop',
+	'md' => 'tablet',
+	'sm' => 'mobile',
+) as $pill_tier_key => $pill_tier_name ) {
+	if ( 'pill' === $trigger_tiers[ $pill_tier_key ] && in_array( $pill_tier_key, $pill_word_off, true ) && ( ! $pill_show_icon || in_array( $pill_tier_key, $pill_icon_off, true ) ) ) {
+		$show_zero_tiers[ $pill_tier_name ] = true;
+	}
+}
+$show_zero = in_array( true, $show_zero_tiers, true );
 // The icon is printed when any pill device shows it; the devices that do not carry an off class (none when every pill device agrees).
 if ( ! $pill_show_icon ) {
 	$pill_icon_off = array();

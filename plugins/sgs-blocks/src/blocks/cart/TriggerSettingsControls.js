@@ -279,7 +279,7 @@ export default function TriggerSettingsControls( {
 								) }
 								hideLabelFromVision
 								help={ __(
-									'Turn off to leave the pill with its border, icon and count on this device. A pill with neither icon nor word shows only the count.',
+									'Turn off to leave the pill with its border, icon and count on this device. A pill with neither icon nor word shows only the count, even when the basket is empty.',
 									'sgs-blocks'
 								) }
 								checked={ pillWordOn( pillShowWord, tier ) }
