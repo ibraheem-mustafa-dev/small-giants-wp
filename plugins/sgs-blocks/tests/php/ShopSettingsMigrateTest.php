@@ -557,6 +557,111 @@ namespace SGS\Blocks\Tests {
 			$this->assertFalse( \SGS\Blocks\sgs_shop_migrate_has_panel( '<aside>', $copy ) );
 		}
 
+		// ── The whole template run (what the command and the deploy's pre-upload check both call) ──
+
+		/**
+		 * Run the planner over one template, with the parser stand-in handing back the given tree.
+		 *
+		 * @param array<int, array>    $tree Top-level blocks the template parses to.
+		 * @param array<string, mixed> $mods Saved theme mods.
+		 * @param string               $slug Template slug.
+		 * @return array<string, mixed>
+		 */
+		private function run_one( array $tree, array $mods, string $slug = 'archive-product' ): array {
+			\sgs_shop_migrate_test_fakes();
+			$GLOBALS['sgs_test_top_blocks'] = $tree;
+			$table                          = $this->table();
+			return \SGS\Blocks\sgs_shop_migrate_run_templates(
+				$table,
+				$table['copy'],
+				$this->plan( $mods ),
+				array(
+					array(
+						'slug'    => 'single-product',
+						'content' => 'not a shop template: never parsed',
+					),
+					array(
+						'slug'    => $slug,
+						'content' => \serialize_blocks( $tree ),
+					),
+				)
+			);
+		}
+
+		/**
+		 * A template with the filter panel gets the button and the switch, every value lands, and every moved theme mod is
+		 * deleted; only the shop template is saved, with its slug and its new content.
+		 */
+		public function test_run_templates_places_and_moves(): void {
+			$panel  = $this->block( 'sgs/container', array( 'className' => 'sgs-shop-filters' ), array( $this->block( 'woocommerce/product-filters', array(), array( $this->block( 'woocommerce/product-filter-active' ) ) ) ) );
+			$layout = $this->block( 'sgs/container', array( 'className' => 'sgs-shop-layout' ), array( $panel, $this->block( 'woocommerce/catalog-sorting' ) ) );
+			$mods   = array(
+				'sgs_shop_sort_arrow'             => 'joined',
+				'sgs_shop_toggle_look'            => 'outlined',
+				'sgs_shop_filter_boolean_enabled' => true,
+				'sgs_shop_filter_boolean_source'  => 'tag',
+				'sgs_shop_filter_boolean_term'    => 'sale',
+				'sgs_shop_hide_zero_decimals'     => '1',
+			);
+			$result = $this->run_one( array( $this->block( 'sgs/container', array(), array( $layout ) ) ), $mods );
+
+			$this->assertSame( array(), $result['refused'] );
+			$this->assertCount( 1, $result['save'] );
+			$this->assertSame( 'archive-product', $result['save'][0]['slug'] );
+			$this->assertSame( array( 'slug', 'content' ), array_keys( $result['save'][0] ) );
+			$saved = $result['save'][0]['content'];
+			$this->assertStringContainsString( '"sgsShopSortArrow":"joined"', $saved );
+			$this->assertStringContainsString( '"sgsShopToggleLook":"outlined"', $saved, 'the button settings land on the placed Filter button' );
+			$this->assertStringContainsString( '<!-- wp:sgs/filter-switch ', $saved );
+			$moved = $result['delete'];
+			sort( $moved );
+			$this->assertSame( array( 'sgs_shop_filter_boolean_enabled', 'sgs_shop_filter_boolean_source', 'sgs_shop_filter_boolean_term', 'sgs_shop_hide_zero_decimals', 'sgs_shop_sort_arrow', 'sgs_shop_toggle_look' ), $moved );
+		}
+
+		/**
+		 * A value with no block to land on is refused and kept; the button settings on a site whose templates carry no
+		 * filter panel are ignored and deleted; a template already holding every value is not saved again.
+		 */
+		public function test_run_templates_refuses_ignores_and_leaves_alone(): void {
+			$bare   = array( $this->block( 'sgs/container', array( 'className' => 'sgs-shop-layout' ), array( $this->block( 'woocommerce/product-template' ) ) ) );
+			$result = $this->run_one(
+				$bare,
+				array(
+					'sgs_shop_sort_arrow'  => 'joined',
+					'sgs_shop_toggle_look' => 'outlined',
+				)
+			);
+			$this->assertArrayHasKey( 'sgs_shop_sort_arrow', $result['refused'] );
+			$this->assertStringContainsString( 'woocommerce/catalog-sorting', $result['refused']['sgs_shop_sort_arrow'] );
+			$this->assertNotContains( 'sgs_shop_sort_arrow', $result['delete'], 'a refused theme mod is kept' );
+			$this->assertArrayHasKey( 'sgs_shop_toggle_look', $result['ignored'] );
+			$this->assertContains( 'sgs_shop_toggle_look', $result['delete'] );
+			$this->assertSame( array(), $result['save'] );
+
+			$held  = array( $this->block( 'woocommerce/catalog-sorting', array( 'sgsShopSortArrow' => 'browser' ) ) );
+			$again = $this->run_one( $held, array( 'sgs_shop_sort_arrow' => 'joined' ), 'taxonomy-product_cat' );
+			$this->assertSame( array(), $again['save'], 'nothing changed, so nothing is written' );
+			$this->assertSame( array( 'sgs_shop_sort_arrow' ), $again['delete'], 'the block holds its own value, so the theme mod goes' );
+		}
+
+		/**
+		 * A switch that was on, in a template with the filter panel but no filter block, is refused with its theme mods kept.
+		 */
+		public function test_run_templates_refuses_a_switch_with_no_filter_block(): void {
+			$tree   = array( $this->block( 'sgs/container', array( 'className' => 'sgs-shop-filters' ), array( $this->block( 'sgs/container', array( 'className' => 'sgs-shop-layout' ) ) ) ) );
+			$result = $this->run_one(
+				$tree,
+				array(
+					'sgs_shop_filter_boolean_enabled' => true,
+					'sgs_shop_filter_boolean_source'  => 'tag',
+					'sgs_shop_filter_boolean_term'    => 'sale',
+				)
+			);
+			$this->assertSame( array( 'sgs_shop_filter_boolean_enabled', 'sgs_shop_filter_boolean_source', 'sgs_shop_filter_boolean_term' ), array_keys( $result['refused'] ) );
+			$this->assertStringContainsString( 'no woocommerce/product-filters block', $result['refused']['sgs_shop_filter_boolean_enabled'] );
+			$this->assertSame( array(), array_intersect( array_keys( $result['refused'] ), $result['delete'] ) );
+		}
+
 		/**
 		 * Every Customizer id the table's rows name is something the copy can place: its control is one the converter handles.
 		 */
@@ -564,6 +669,42 @@ namespace SGS\Blocks\Tests {
 			$handled = array( 'count-tier', 'length-tier', 'gap-tier', 'range', 'select', 'length', 'toggle', 'text', 'number', 'colour', 'options-list' );
 			foreach ( $this->table()['settings'] as $row ) {
 				$this->assertContains( $row['control'], $handled, $row['attr'] );
+			}
+		}
+	}
+}
+
+namespace {
+	/**
+	 * WordPress's block serialiser and wp_json_encode, stood in for when no other test has. Two parser stand-ins exist in
+	 * this suite, loaded in whichever order PHPUnit picks: the motion tests' hands back $GLOBALS['sgs_test_top_blocks'],
+	 * ShopSettingsBlocksTest's reads the block comments. A test here sets both (the tree, and content the serialiser wrote
+	 * from it), so either parser returns the same tree and an unchanged tree serialises back to the content it came from.
+	 * The parse_blocks() here is used only when neither has loaded.
+	 */
+	function sgs_shop_migrate_test_fakes(): void {
+		if ( ! function_exists( 'parse_blocks' ) ) {
+			function parse_blocks( $content ) {
+				return $GLOBALS['sgs_test_top_blocks'] ?? array();
+			}
+		}
+		if ( ! function_exists( 'serialize_blocks' ) ) {
+			function serialize_blocks( $blocks ) {
+				$out = '';
+				foreach ( $blocks as $block ) {
+					$name  = (string) $block['blockName'];
+					$attrs = array() === ( $block['attrs'] ?? array() ) ? '' : ' ' . json_encode( $block['attrs'], JSON_UNESCAPED_SLASHES );
+					$inner = $block['innerBlocks'] ?? array();
+					$out  .= array() === $inner
+						? '<!-- wp:' . $name . $attrs . ' /-->'
+						: '<!-- wp:' . $name . $attrs . ' -->' . serialize_blocks( $inner ) . '<!-- /wp:' . $name . ' -->';
+				}
+				return $out;
+			}
+		}
+		if ( ! function_exists( 'wp_json_encode' ) ) {
+			function wp_json_encode( $data ) {
+				return json_encode( $data );
 			}
 		}
 	}

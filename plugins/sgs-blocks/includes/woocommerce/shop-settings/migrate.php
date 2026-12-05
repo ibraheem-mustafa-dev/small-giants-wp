@@ -2,9 +2,10 @@
 /**
  * Shop settings: the one-time copy of a site's saved Customizer values onto the shop template's blocks.
  *
- * `wp sgs shop-settings-migrate` (includes/class-sgs-shop-settings-migrate-command.php) calls these pure functions. They take
- * the settings table (settings.json), the site's saved theme mods and the parsed blocks of a shop template, and return what
- * to write; nothing here touches the database, so a test can call each one.
+ * `wp sgs shop-settings-migrate` (includes/class-sgs-shop-settings-migrate-command.php) calls these pure functions, and so does
+ * the deploy's pre-upload check (scripts/deploy_shop_migrate.py), which loads this file alone. They take the settings table
+ * (settings.json), the site's saved theme mods and the shop templates' markup, and return what to write
+ * (sgs_shop_migrate_run_templates() is the whole run); nothing here touches the database, so a test can call each one.
  *
  * The inverse of read.php: read.php turns a block attribute back into the shape the Customizer setting had; these turn the
  * saved Customizer value into the attribute. Which attribute a Customizer id becomes is the table's `ids`; the range a
@@ -689,4 +690,123 @@ function sgs_shop_migrate_button_attrs( array $copy ): array {
 	$attrs              = is_array( $copy['button']['attrs'] ?? null ) ? $copy['button']['attrs'] : array();
 	$attrs['className'] = (string) ( $copy['button']['class'] ?? 'sgs-shop-filters__toggle' );
 	return $attrs;
+}
+
+/**
+ * Work out every shop template's new content and each theme mod's fate, writing nothing.
+ *
+ * The command passes the templates the site renders (get_block_templates()); the deploy's pre-upload check passes the
+ * site's saved copies and the payload's theme files, so both see the same refusals before anything is written.
+ *
+ * - a template with the filter panel gets the Filter button and, when the switch was on, the one-switch filter;
+ * - every planned value goes on its owner blocks (sgs_shop_migrate_apply_attrs());
+ * - a value that reached a block is deleted; a Filter button setting or the switch on a site whose templates carry no
+ *   filter panel is ignored (the theme never drew them) and deleted; anything else that found no block is refused;
+ * - the hide-zero-decimals theme mod becomes its site option and is deleted.
+ *
+ * @param array<string, mixed>                          $table     Settings table.
+ * @param array<string, mixed>                          $copy      Its `copy` section.
+ * @param array<string, mixed>                          $plan      From sgs_shop_migrate_plan().
+ * @param array<int, array{slug:string,content:string}> $templates The site's templates (non-shop slugs are skipped).
+ * @return array{save:array<int,array{slug:string,content:string}>,delete:string[],refused:array<string,string>,ignored:array<string,string>,lines:string[]}
+ */
+function sgs_shop_migrate_run_templates( array $table, array $copy, array $plan, array $templates ): array {
+	unset( $table );
+	$lines   = array();
+	$save    = array();
+	$hit     = array();
+	$refused = $plan['refused'];
+	$ignored = $plan['ignored'];
+	$panels  = 0;
+	$switch  = array(
+		'ok'   => false,
+		'fail' => '',
+	);
+	$button  = sgs_shop_migrate_button_attrs( $copy );
+
+	foreach ( $templates as $template ) {
+		$slug = (string) ( $template['slug'] ?? '' );
+		if ( ! sgs_shop_migrate_is_shop_template( $slug, $copy ) ) {
+			continue;
+		}
+		$content = (string) ( $template['content'] ?? '' );
+		$blocks  = parse_blocks( $content );
+
+		if ( sgs_shop_migrate_has_panel( $content, $copy ) ) {
+			++$panels;
+			$placed  = sgs_shop_migrate_place_button( $blocks, $button, $copy );
+			$blocks  = $placed['blocks'];
+			$lines[] = sprintf( '  %s: Filter button %s', $slug, $placed['status'] );
+			if ( null !== $plan['switch'] ) {
+				$placed  = sgs_shop_migrate_place_switch( $blocks, $plan['switch'], $copy );
+				$blocks  = $placed['blocks'];
+				$lines[] = sprintf( '  %s: one-switch filter %s (%s)', $slug, $placed['status'], $plan['switch']['position'] );
+				if ( 'no-filter-block' === $placed['status'] ) {
+					$switch['fail'] = sprintf( 'template %s has the filter panel but no %s block to place the switch in', $slug, $copy['switch']['into'] ?? 'filter' );
+				} else {
+					$switch['ok'] = true;
+				}
+			}
+		}
+		$applied = sgs_shop_migrate_apply_attrs( $blocks, $plan, $copy );
+		foreach ( array_keys( $applied['hits'] + $applied['kept'] ) as $n ) {
+			$hit[ $n ] = true;
+		}
+		foreach ( $applied['hits'] as $n => $count ) {
+			$lines[] = sprintf( '  %s: %s on %d %s block(s) = %s', $slug, $plan['writes'][ $n ]['attr'], $count, $plan['writes'][ $n ]['block'], wp_json_encode( $plan['writes'][ $n ]['value'] ) );
+		}
+		foreach ( $applied['kept'] as $n => $count ) {
+			$lines[] = sprintf( '  %s: %s already set on %d %s block(s), kept as the block holds it', $slug, $plan['writes'][ $n ]['attr'], $count, $plan['writes'][ $n ]['block'] );
+		}
+		$new = serialize_blocks( $applied['blocks'] );
+		if ( $new !== $content ) {
+			$save[] = array(
+				'slug'    => $slug,
+				'content' => $new,
+			);
+		}
+	}
+
+	$delete = array_keys( $ignored );
+	foreach ( $plan['writes'] as $n => $write ) {
+		foreach ( $write['ids'] as $id ) {
+			if ( isset( $hit[ $n ] ) ) {
+				$delete[] = $id;
+			} elseif ( ( $copy['button']['block'] ?? 'sgs/button' ) === $write['block'] && 0 === $panels ) {
+				$ignored[ $id ] = 'no shop template carries the filter panel, so the theme never drew the Filter button';
+				$delete[]       = $id;
+			} else {
+				$refused[ $id ] = sprintf( 'no %s block%s in any shop template', $write['block'], '' === $write['match'] ? '' : ' with the class ' . $write['match'] );
+			}
+		}
+	}
+	if ( array() !== $plan['switch_ids'] ) {
+		if ( null !== $plan['switch'] && 0 === $panels ) {
+			foreach ( $plan['switch_ids'] as $id ) {
+				$ignored[ $id ] = 'no shop template carries the filter panel, so the theme never drew the switch';
+				$delete[]       = $id;
+			}
+		} elseif ( null !== $plan['switch'] && '' !== $switch['fail'] && ! $switch['ok'] ) {
+			foreach ( $plan['switch_ids'] as $id ) {
+				$refused[ $id ] = $switch['fail'];
+			}
+		} else {
+			foreach ( $plan['switch_ids'] as $id ) {
+				if ( null === $plan['switch'] ) {
+					$ignored[ $id ] = 'the switch was off or had no term, so the theme printed none';
+				}
+				$delete[] = $id;
+			}
+		}
+	}
+	foreach ( $plan['option'] as $spec ) {
+		$delete[] = $spec['id'];
+	}
+	return array(
+		'save'    => $save,
+		'delete'  => array_values( array_unique( array_diff( $delete, array_keys( $refused ) ) ) ),
+		'refused' => $refused,
+		'ignored' => $ignored,
+		'lines'   => $lines,
+	);
 }
