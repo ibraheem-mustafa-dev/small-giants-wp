@@ -305,8 +305,10 @@ namespace {
 			$css    = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/woocommerce/shop-settings/css.php' );
 			$theme  = dirname( __DIR__, 4 ) . '/theme/sgs-theme/inc';
 			$theme_src = '';
+			$theme_files = array();
 			foreach ( glob( $theme . '/shop-*.php' ) ?: array() as $file ) {
-				$theme_src .= (string) file_get_contents( $file );
+				$theme_files[ $file ] = (string) file_get_contents( $file );
+				$theme_src           .= $theme_files[ $file ];
 			}
 			$this->assertNotEmpty( $table['settings'] );
 			foreach ( $table['settings'] as $row ) {
@@ -316,6 +318,17 @@ namespace {
 				} elseif ( is_dir( $theme ) ) {
 					foreach ( array_keys( $row['ids'] ) as $id ) {
 						$this->assertStringContainsString( "'" . $id . "'", $theme_src, $row['attr'] . ': the theme never reads ' . $id );
+						// A setting read before or outside its block's render goes through shop_block_setting(): the id is named in a
+						// direct call, or sits in a file that passes an id variable to it (a table walked by a helper).
+						$direct = 1 === preg_match( "/shop_block_setting\(\s*'" . preg_quote( $id, '/' ) . "'/", $theme_src );
+						$walked = false;
+						foreach ( $theme_files as $source ) {
+							if ( str_contains( $source, "'" . $id . "'" ) && 1 === preg_match( '/shop_block_setting\(\s*\$/', $source ) ) {
+								$walked = true;
+							}
+						}
+						$this->assertTrue( $direct || $walked, $id . ' is read by the theme without going through shop_block_setting()' );
+						$this->assertSame( 0, preg_match( "/get_theme_mod\(\s*'" . preg_quote( $id, '/' ) . "'/", $theme_src ), $id . ' is still read straight from the theme mod' );
 					}
 				}
 			}
