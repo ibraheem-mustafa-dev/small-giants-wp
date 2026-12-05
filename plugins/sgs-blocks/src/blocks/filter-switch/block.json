@@ -1,0 +1,69 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "sgs/filter-switch",
+	"version": "1.0.0",
+	"title": "Filter Switch",
+	"category": "sgs-interactive",
+	"description": "A one-switch filter for a shop's filter panel: an on-off switch such as \"Polarised only\" that narrows the products to one term of a product attribute or product tag. Place it in the filter panel beside the other filters; its place in the panel is its position.",
+	"keywords": [
+		"filter",
+		"switch",
+		"toggle",
+		"only",
+		"attribute",
+		"tag",
+		"woocommerce",
+		"shop"
+	],
+	"textdomain": "sgs-blocks",
+	"icon": "filter",
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"sgs": {
+			"enabledExtensions": [ "childSizing" ],
+			"elements": {
+				"switch": {
+					"label": "Switch",
+					"order": 1,
+					"motion": false,
+					"clusters": [ "layout" ],
+					"isWrapper": true,
+					"_note": "The switch is the shop filter panel's own control: its track, thumb, words and rule are drawn by the theme's panel rules on the .sgs-shop-filters__bool-filter classes (theme/sgs-theme/assets/css/woocommerce.css), the same look the Customizer-driven switch has today, so this block carries no look settings of its own yet."
+				}
+			}
+		}
+	},
+	"attributes": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"description": "Whether the switch prints. Off keeps the block in the panel but prints nothing on the page."
+		},
+		"source": {
+			"type": "string",
+			"enum": [ "attribute", "tag" ],
+			"default": "attribute",
+			"description": "What the switch reads: a product attribute (WooCommerce's filter_<attribute> query parameter) or a product tag (its tags parameter)."
+		},
+		"attribute": {
+			"type": "string",
+			"default": "",
+			"description": "The attribute slug without the pa_ prefix, for example lens-type. Used when the switch reads an attribute; ignored for a product tag."
+		},
+		"term": {
+			"type": "string",
+			"default": "",
+			"description": "The slug of the term that means on, for example polarised. The attribute term or the product tag it filters to."
+		},
+		"label": {
+			"type": "string",
+			"default": "",
+			"description": "The switch's words. Blank prints the term's name followed by only."
+		}
+	},
+	"render": "file:./render.php",
+	"editorScript": "file:./index.js",
+	"viewScriptModule": "file:./view.js"
+}

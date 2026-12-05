@@ -69,7 +69,7 @@ if ( ! function_exists( 'sgs_product_rrp_saving' ) ) {
 		 * Whether a whole-pound saving drops its ".00" ("Save £32", not
 		 * "Save £32.00"). Only the saving amount; a product card's price and
 		 * RRP follow `sgs_price_trim_zeros` (price-trim-zeros.php).
-		 * The theme's Shop setting switches both on.
+		 * SGS > Shop settings switches both on (`Shop_Settings_Admin::hide_zero_decimals()`).
 		 *
 		 * @param bool $trim Default false.
 		 */

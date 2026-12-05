@@ -1364,6 +1364,12 @@
       null,
       "content-block",
       null
+    ],
+    [
+      "sgs/filter-switch",
+      null,
+      "content-block",
+      null
     ]
   ]
 }

@@ -4887,5 +4887,36 @@
 			"heading": "Saved for later"
 		},
 		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json. Calibration-only keys not carried (they set up a live site): settleGone, wishlist."
+	},
+	"sgs/filter-switch": {
+		"attributes": {
+			"enabled": true,
+			"source": "attribute",
+			"attribute": "lens-type",
+			"term": "polarised",
+			"label": ""
+		},
+		"harness": {
+			"taxonomies": {
+				"pa_lens-type": {
+					"label": "Lens type",
+					"object_types": [
+						"product"
+					],
+					"terms": [
+						{
+							"term_id": 1,
+							"slug": "polarised",
+							"name": "Polarised",
+							"count": 3
+						}
+					]
+				}
+			},
+			"renderFile": "fixtures/filter-switch-wc.php"
+		},
+		"notes": [
+			"Written by hand for the new block (2026-12-04). The switch prints only when its taxonomy and term exist (src/blocks/filter-switch/resolve-switch.php::sgs_filter_switch_config): the attributes name the attribute lens-type and the term polarised, and harness.taxonomies registers pa_lens-type with that term. The runner's stubs lack get_term_by(), which the config calls to read the term's name, so the render file declares it from that registry before requiring render.php."
+		]
 	}
 }

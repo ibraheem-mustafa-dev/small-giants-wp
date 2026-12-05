@@ -23742,15 +23742,6 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
-      "attr": "burgerBorderColour",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "burger"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
       "attr": "burgerBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -23762,14 +23753,6 @@
       "attr": "burgerBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "burger"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
-      "attr": "burgerBorderWidth",
-      "fields": {
-        "css_property": "border-width",
         "css_element": "burger"
       }
     },
@@ -49754,12 +49737,29 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "burgerBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "burger"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "burgerBorderColourHover",
       "fields": {
         "css_property": "border-color",
         "role": "color",
         "css_element": "burger",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "burgerBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "burger"
       }
     },
     {

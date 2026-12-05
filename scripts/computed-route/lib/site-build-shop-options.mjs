@@ -13,6 +13,8 @@
 //     drawer threshold, written by Fill's width gate) gives that value to the theme mod it names; a node with no value is
 //     reported, never guessed.
 //   - Each reader returns { value, evidence } or { why } (not decided, reported).
+//   - `sgs_shop_hide_zero_decimals` is a site option on SGS > Shop settings, not a theme mod (SITE_OPTIONS): the step reads and
+//     writes it with get_option and update_option.
 //   - A value the site already holds that differs is never overwritten: it is a note, as the catalogue toggle does.
 // Pure apart from runShopOptions and readShopArtefacts (files and the site's PHP runner).
 import fs from 'node:fs';
@@ -524,11 +526,15 @@ export function decideShopOptions( artefacts, options = SHOP_OPTIONS ) {
 	return { set, unread };
 }
 
-// The read of the site's values of the given theme mods.
+// The shop settings that are site options (SGS > Shop settings), not theme mods: read with get_option, written with update_option.
+export const SITE_OPTIONS = [ 'sgs_shop_hide_zero_decimals' ];
+
+// The read of the site's values of the given theme mods (a site option from get_option).
 export function shopOptionsStatePhp( mods ) {
 	return `$in = json_decode( base64_decode( '${ b64( mods ) }' ), true );
+$site = json_decode( base64_decode( '${ b64( SITE_OPTIONS ) }' ), true );
 $out = array();
-foreach ( $in as $m ) { $out[ $m ] = get_theme_mod( $m, null ); }
+foreach ( $in as $m ) { $out[ $m ] = in_array( $m, $site, true ) ? get_option( $m, null ) : get_theme_mod( $m, null ); }
 echo wp_json_encode( array( 'mods' => (object) $out ) );`;
 }
 
@@ -551,10 +557,13 @@ export function planShopOptions( decided, state ) {
 	return out;
 }
 
-// The write: sets the planned theme mods.
+// The write: sets the planned theme mods (a site option through update_option, the boolean as the page stores it: 1 or empty).
 export function shopOptionsApplyPhp( set ) {
 	return `$set = json_decode( base64_decode( '${ b64( set ) }' ), true );
-foreach ( $set as $m => $v ) { set_theme_mod( $m, $v ); }
+$site = json_decode( base64_decode( '${ b64( SITE_OPTIONS ) }' ), true );
+foreach ( $set as $m => $v ) {
+	if ( in_array( $m, $site, true ) ) { update_option( $m, $v ? '1' : '' ); } else { set_theme_mod( $m, $v ); }
+}
 echo wp_json_encode( array( 'set' => array_keys( $set ) ) );`;
 }
 

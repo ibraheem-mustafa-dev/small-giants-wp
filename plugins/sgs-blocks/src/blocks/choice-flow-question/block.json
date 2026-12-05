@@ -333,7 +333,7 @@
 		"priceGroup": {
 			"type": "string",
 			"default": "",
-			"description": "FR-43-17 (v1.4.0): names one group in the site-wide add-on price list (WooCommerce > Add-on prices). When set, this question is a priced add-on step — each option's `value` is expected to be one of that group's option keys, and its price is read from the list at render time, never typed into the block. Empty string = plain question, no pricing."
+			"description": "FR-43-17 (v1.4.0): names one group in the site-wide add-on price list (SGS > Add-on prices). When set, this question is a priced add-on step — each option's `value` is expected to be one of that group's option keys, and its price is read from the list at render time, never typed into the block. Empty string = plain question, no pricing."
 		},
 		"productAttribute": {
 			"type": "string",
