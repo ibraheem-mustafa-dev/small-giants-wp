@@ -44,7 +44,7 @@
 			"sgs_shop_layout_gap": { "class": "sgs-shop-layout", "attr": "gap", "shape": "length" },
 			"sgs_shop_filter_sticky_gap": { "class": "sgs-shop-filters", "attr": "pinGap", "shape": "length" }
 		},
-		"switch": { "block": "sgs/filter-switch", "enabled": "sgs_shop_filter_boolean_enabled", "source": "sgs_shop_filter_boolean_source", "attribute": "sgs_shop_filter_boolean_attribute", "term": "sgs_shop_filter_boolean_term", "label": "sgs_shop_filter_boolean_label", "position": "sgs_shop_filter_boolean_position", "into": "woocommerce/product-filters" },
+		"switch": { "block": "sgs/filter-switch", "enabled": "sgs_shop_filter_boolean_enabled", "source": "sgs_shop_filter_boolean_source", "attribute": "sgs_shop_filter_boolean_attribute", "term": "sgs_shop_filter_boolean_term", "label": "sgs_shop_filter_boolean_label", "position": "sgs_shop_filter_boolean_position", "into": "woocommerce/product-filters", "text": [ "label" ] },
 		"option": { "sgs_shop_hide_zero_decimals": "sgs_shop_hide_zero_decimals" },
 		"button": { "block": "sgs/button", "class": "sgs-shop-filters__toggle", "attrs": { "label": "Filter" } }
 	},

@@ -287,7 +287,10 @@ function sgs_shop_migrate_plan( array $table, array $mods ): array {
 
 	// The one-switch filter.
 	$placement = $copy['switch'] ?? array();
-	foreach ( array( 'enabled', 'source', 'attribute', 'term', 'label', 'position' ) as $key ) {
+	foreach ( $placement as $key => $mod_id ) {
+		if ( in_array( $key, array( 'block', 'into', 'text' ), true ) ) {
+			continue;
+		}
 		if ( isset( $placement[ $key ] ) && array_key_exists( $placement[ $key ], $mods ) ) {
 			$plan['switch_ids'][] = $placement[ $key ];
 		}
@@ -308,12 +311,15 @@ function sgs_shop_migrate_plan( array $table, array $mods ): array {
 				$attrs['attribute'] = $attribute;
 			}
 			$attrs['term'] = $term;
-			if ( '' !== $get( 'label' ) ) {
-				$attrs['label'] = $get( 'label' );
+			foreach ( (array) ( $placement['text'] ?? array() ) as $text_attr ) {
+				if ( '' !== $get( $text_attr ) ) {
+					$attrs[ $text_attr ] = $get( $text_attr );
+				}
 			}
+			$position       = 'bottom' === $get( 'position' ) ? 'bottom' : 'top';
 			$plan['switch'] = array(
 				'attrs'    => $attrs,
-				'position' => 'bottom' === $get( 'position' ) ? 'bottom' : 'top',
+				'position' => $position,
 			);
 		}
 	}
