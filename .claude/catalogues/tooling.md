@@ -20,7 +20,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 | Directory | Runnable files | Holds |
 |---|---|---|
 | `scripts/` | 1795 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1039 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `plugins/sgs-blocks/scripts/` | 1040 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 9 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -107,10 +107,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 920 scripts
+#### `plugins/sgs-blocks/scripts/` — 921 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
+| `add-colour-row-hover-attrs.py` | — | Colour-row hover attributes: give every row the survey lists its `<base>Hover` attribute and manifest entry, by text edit. |
 | `adopt-media-blocks.mjs` | manifest+script-call | Stage B adoption script (Spec 49 §8.3, §14.1, §14.4). |
 | `audit-bindable-attrs.py` | manifest+npm | C15-5/C15-12 detector: which SGS block attributes are SAFE Block Bindings targets? |
 | `audit-block-file-consistency.py` | manifest+script-call | WHOLE-BLOCK CROSS-FILE CONSISTENCY CHECKER. |
@@ -150,7 +151,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `block-source-scan/values.py` | manifest+script-call+skill+test-import | Which block settings a PHP expression carries: direct `$attributes['x']` reads, |
 | `border-settings/calls.py` | script-call | Border settings, part 2: the editor side. |
 | `border-settings/fix_shapes.py` | — | Border-settings fixer: puts every block.json border attribute on the target shape (the survey.py block.json rules). |
-| `border-settings/map_hover.py` | — | Border settings: map a hover attribute into its block's supports.sgs.elements manifest by a text edit (no re-serialise). |
+| `border-settings/map_hover.py` | script-call | Border settings: map a hover attribute into its block's supports.sgs.elements manifest by a text edit (no re-serialise). |
 | `border-settings/names.py` | manifest+script-call | Border settings, part 1: the names, the groups and the target-shape rules. |
 | `border-settings/narrowed_types.py` | — | Border settings: every block attribute whose type on a branch lacks a type the base ref declares (WordPress drops a saved |
 | `border-settings/render.py` | manifest+script-call+skill+test-import | Border settings, part 3: how each group is painted in PHP. |
@@ -918,7 +919,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `stage-c/survey-probe.php` | script-call | Stage C survey probe (must-use plugin, local mirrors only; never deployed). |
 | `stage8-audit.js` | npm+script-call | ONE Lighthouse run. ⚠ **header disputes this — it IS wired** |
 | `survey-border-control-migration.py` | manifest+npm+script-call | Classify every block's border UI against the SgsBorderControl target shape. |
-| `survey-colour-row-hover.py` | — | Colour-row hover survey: every textRow / fillRow call that gives only a resting colour for an element that has a hover or focus state. |
+| `survey-colour-row-hover.py` | manifest+script-call | Colour-row hover survey: every textRow / fillRow call that gives only a resting colour for an element that has a hover or focus state. |
 | `survey-commerce-saved-content.py` | script-call | counts the saved instances Stage E3's commerce change will touch, on every mirror and in the repo. |
 | `survey-length-control-scale.py` | manifest+npm+script-call | Classify every <SgsLengthControl> mount by the scale its ROLE needs ("spacing" or "font-size"). |
 | `survey-link-underline-family.js` | manifest | link-underline setting set, wires it into its inspector and its canvas preview, and is registered (Spec 32 FR-32-24). |

@@ -854,6 +854,14 @@
 						"css:color": "pickerLabelLinkColour",
 						"css:border-bottom-color": "pickerLabelLinkUnderlineColour",
 						"css:padding": "pickerLabelLinkPadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-bottom-color": "pickerLabelLinkUnderlineColourHover",
+								"css:color": "pickerLabelLinkColourHover"
+							}
+						}
 					}
 				},
 				"picker-box": {
@@ -3500,10 +3508,20 @@
 			"default": "",
 			"description": "Text colour of the picker-label link (e.g. \"Which size am I?\"). Theme token slug or raw CSS colour. Empty = the muted text colour."
 		},
+		"pickerLabelLinkColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The text colour of the size-guide link beside a picker's label on hover and keyboard focus. Empty keeps the resting colour (pickerLabelLinkColour)."
+		},
 		"pickerLabelLinkUnderlineColour": {
 			"type": "string",
 			"default": "",
 			"description": "Colour of the 1px line under the picker-label link (its bottom border). Empty = the theme border colour."
+		},
+		"pickerLabelLinkUnderlineColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The underline colour of the size-guide link beside a picker's label on hover and keyboard focus. Empty keeps the resting underline colour (pickerLabelLinkUnderlineColour)."
 		},
 		"pickerLabelLinkPadding": {
 			"type": "object",

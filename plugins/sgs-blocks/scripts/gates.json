@@ -716,6 +716,24 @@
     "order": 80
   },
   {
+    "id": "colour-row-hover-selftest",
+    "cmd": "python scripts/survey-colour-row-hover.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 100,
+    "order": 80
+  },
+  {
+    "id": "colour-row-hover-check",
+    "cmd": "python scripts/survey-colour-row-hover.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 11000,
+    "order": 80
+  },
+  {
     "id": "check-state-classification",
     "cmd": "python scripts/check-state-classification.py --check",
     "tier": "fast",

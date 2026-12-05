@@ -951,6 +951,22 @@ if ( $buybox_picker_show_selected_value || $buybox_picker_has_link || ( $buybox_
 	if ( '' !== $sgs_bb_link_underline ) {
 		$scoped_css[] = $sgs_bb_link_sel . '{border-bottom-color:' . $sgs_bb_link_underline . ';}';
 	}
+	// Hover and keyboard focus (touch-guarded, through the shared state emitter): the link's text colour and its underline.
+	// Only the hover half prints here, so an unset hover leaves the resting rules above exactly as they were.
+	$sgs_bb_link_hover_decls = sgs_text_decls(
+		$attributes,
+		array(
+			'base'  => 'pickerLabelLinkColour',
+			'hover' => 'pickerLabelLinkColourHover',
+		)
+	)['hover'];
+	$sgs_bb_link_underline_hover = sgs_colour_value( (string) ( $attributes['pickerLabelLinkUnderlineColourHover'] ?? '' ) );
+	if ( '' !== $sgs_bb_link_underline_hover ) {
+		$sgs_bb_link_hover_decls[] = 'border-bottom-color:' . $sgs_bb_link_underline_hover;
+	}
+	if ( $sgs_bb_link_hover_decls ) {
+		$scoped_css[] = sgs_emit_state_colour_css( $sgs_bb_link_sel, array(), $sgs_bb_link_hover_decls );
+	}
 	$sgs_bb_link_padding_css = sgs_label_box_css_rule(
 		array( 'padding' => is_array( $attributes['pickerLabelLinkPadding'] ?? null ) ? $attributes['pickerLabelLinkPadding'] : array() ),
 		$sgs_bb_link_sel

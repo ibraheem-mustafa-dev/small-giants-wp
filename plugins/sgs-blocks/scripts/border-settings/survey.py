@@ -7,7 +7,7 @@ prefix: {prefix}BorderWidth, {prefix}BorderStyle, {prefix}BorderColour, {prefix}
 borderWidth). Groups are found by name (ROLES below, which also reads the irregular spellings in use) and by the
 SgsBorderControl call sites (which attributes each passes); the two are reconciled and any disagreement is reported.
 
-THE TARGET SHAPE (.claude/plans/2026-12-04-border-settings-responsive.md, "Target shape"), one rule id per line:
+THE TARGET SHAPE (.claude/plans/archive/2026-12-04-border-settings-responsive.md, "Target shape"), one rule id per line:
     width-shape             width takes the box / tier-object shape: type includes "object" (a scalar width misses)
     style-shape             style type is exactly ["string","object"]
     style-enum              style carries no enum (an enum cannot hold an object)

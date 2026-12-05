@@ -100,7 +100,10 @@ export default function choiceFlowColourRows( { attributes, setAttributes } ) {
 			textRow( {
 				key: 'summary-note',
 				label: __( 'Help note text', 'sgs-blocks' ),
-				attrs: { base: 'summaryNoteColour' },
+				attrs: {
+					base: 'summaryNoteColour',
+					hover: 'summaryNoteColourHover',
+				},
 				attributes,
 				setAttributes,
 			} ),

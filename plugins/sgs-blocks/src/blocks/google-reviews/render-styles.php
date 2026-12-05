@@ -235,7 +235,19 @@ $gr_responsive_css .= implode( '', $gr_card_border['rules'] );
 if ( $gr_card_border['hover'] ) {
 	$gr_responsive_css .= sgs_hover_state_rules( $gr_card_sel, implode( ';', $gr_card_border['hover'] ), ':focus-within' );
 }
+// The card ground at rest, and on hover and keyboard focus inside the card (the card's border hover above uses the same pair of
+// states). Unset hover prints exactly the resting rule.
+$gr_card_fill = sgs_fill_decls(
+	$attributes,
+	array(
+		'base'  => 'cardBackground',
+		'hover' => 'cardBackgroundHover',
+	)
+);
 $gr_responsive_css .= $gr_colour_rule( $gr_card_sel, 'background-color', $attributes['cardBackground'] ?? '' );
+if ( $gr_card_fill['hover'] ) {
+	$gr_responsive_css .= sgs_hover_state_rules( $gr_card_sel, implode( ';', $gr_card_fill['hover'] ), ':focus-within' );
+}
 $gr_responsive_css .= $gr_len_rule( $gr_card_sel, $attributes['cardGap'] ?? null, array( 'gap' ) );
 // The card width is the slider's flex basis; the other variants size the card by its own width.
 $gr_responsive_css .= $gr_len_rule( $gr_card_sel, $attributes['cardWidth'] ?? null, 'slider' === $variant ? array( 'flex-basis' ) : array( 'width' ) );

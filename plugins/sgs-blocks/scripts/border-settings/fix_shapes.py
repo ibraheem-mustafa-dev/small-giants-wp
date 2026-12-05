@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Border-settings fixer: puts every block.json border attribute on the target shape (the survey.py block.json rules).
 
-THE TARGET SHAPE (.claude/plans/2026-12-04-border-settings-responsive.md, "Target shape"):
+THE TARGET SHAPE (.claude/plans/archive/2026-12-04-border-settings-responsive.md, "Target shape"):
     style, colour, colour Hover, gradient, hover gradient   type ["string","object"], no enum, default kept as it is
     a scalar width or radius                                type ["string","object"] (a saved string still accepted), default kept
     a colour with no Hover sibling                          gains {colour}Hover  {"type":["string","object"],"default":""}
