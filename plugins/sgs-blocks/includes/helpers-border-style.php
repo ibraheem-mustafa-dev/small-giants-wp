@@ -194,6 +194,50 @@ if ( ! function_exists( 'sgs_border_tier_selector' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_border_width_box_for_tier' ) ) {
+	/**
+	 * One device's width box, with every side that device leaves out taken from the nearest wider device.
+	 *
+	 * The PHP twin of `borderWidthBoxForTier()` in `src/utils/border-style.js`: tablet reads over desktop, mobile over tablet
+	 * over desktop, side by side. A device that sets no side of its own returns null (it prints nothing and inherits whole).
+	 *
+	 * @param array<string,mixed> $boxes `{desktop,tablet,mobile}` width boxes, each a `{top,right,bottom,left}` array or null.
+	 * @param string              $tier  `desktop`, `tablet` or `mobile`.
+	 * @return array<string,string>|null The merged box, or null when `$tier` sets no side of its own.
+	 */
+	function sgs_border_width_box_for_tier( array $boxes, string $tier ): ?array {
+		$chains = array(
+			'desktop' => array( 'desktop' ),
+			'tablet'  => array( 'tablet', 'desktop' ),
+			'mobile'  => array( 'mobile', 'tablet', 'desktop' ),
+		);
+		$own    = is_array( $boxes[ $tier ] ?? null ) ? $boxes[ $tier ] : array();
+		$set    = static function ( array $box, string $side ): string {
+			return is_scalar( $box[ $side ] ?? null ) ? sgs_css_length_value( $box[ $side ] ) : '';
+		};
+		$has    = false;
+		foreach ( sgs_border_sides() as $side ) {
+			if ( '' !== $set( $own, $side ) ) {
+				$has = true;
+			}
+		}
+		if ( ! $has ) {
+			return null;
+		}
+		$merged = array();
+		foreach ( $chains[ $tier ] ?? array( 'desktop' ) as $key ) {
+			$box = is_array( $boxes[ $key ] ?? null ) ? $boxes[ $key ] : array();
+			foreach ( sgs_border_sides() as $side ) {
+				$value = $set( $box, $side );
+				if ( ! isset( $merged[ $side ] ) && '' !== $value ) {
+					$merged[ $side ] = $value;
+				}
+			}
+		}
+		return $merged;
+	}
+}
+
 if ( ! function_exists( 'sgs_border_width_decl' ) ) {
 	/**
 	 * The `border-width` declaration for a 4-side width box, or '' when no side has a width.
@@ -263,7 +307,8 @@ if ( ! function_exists( 'sgs_border_colour_decls' ) ) {
 			}
 			return $decls;
 		}
-		return null === $value ? array() : array( 'border-color:' . sgs_colour_value( $value ) );
+		$colour = ( null === $value || '' === trim( (string) $value ) ) ? '' : sgs_colour_value( $value );
+		return '' === $colour ? array() : array( 'border-color:' . $colour );
 	}
 }
 
@@ -622,9 +667,12 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 			'tablet'  => $is_tiered ? ( $width_raw['tablet'] ?? null ) : null,
 			'mobile'  => $is_tiered ? ( $width_raw['mobile'] ?? null ) : null,
 		);
-		$width_decl  = array();
+		// A side a narrower device leaves out takes the nearest wider device's width (the editor does the same).
+		$width_merged = array();
+		$width_decl   = array();
 		foreach ( $tiers as $tier ) {
-			$width_decl[ $tier ] = sgs_border_width_decl( $width_boxes[ $tier ] );
+			$width_merged[ $tier ] = sgs_border_width_box_for_tier( $width_boxes, $tier );
+			$width_decl[ $tier ]   = sgs_border_width_decl( $width_merged[ $tier ] );
 		}
 		$has_width = '' !== $width_decl['desktop'] || '' !== $width_decl['tablet'] || '' !== $width_decl['mobile'];
 
@@ -746,7 +794,7 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 			// Ring width per device: each side's own width; no width at all is `ring_width` on every side.
 			$widths = array( 'desktop' => sgs_border_ring_width( $width_boxes['desktop'], (string) ( $options['ring_width'] ?? '1px' ) ) );
 			foreach ( array( 'tablet', 'mobile' ) as $tier ) {
-				$widths[ $tier ] = sgs_border_ring_width( $width_boxes[ $tier ], null );
+				$widths[ $tier ] = sgs_border_ring_width( $width_merged[ $tier ], null );
 			}
 
 			if ( $any_ring ) {
@@ -778,6 +826,16 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 						continue;
 					}
 					$decls = sgs_border_colour_decls( $hover_tiers[ $tier ] );
+					if ( array() === $decls && ! empty( $flat_after[ $tier ] ) ) {
+						// A flat colour cancelled the ring here: the hover colour of the nearest wider device carries on.
+						$wider = 'mobile' === $tier ? array( $hover_tiers['tablet'], $hover_tiers['desktop'] ) : array( $hover_tiers['desktop'] );
+						foreach ( $wider as $inherited ) {
+							if ( null !== $inherited ) {
+								$decls = sgs_border_colour_decls( $inherited );
+								break;
+							}
+						}
+					}
 					if ( array() === $decls ) {
 						continue;
 					}

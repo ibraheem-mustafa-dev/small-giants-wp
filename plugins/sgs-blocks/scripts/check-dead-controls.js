@@ -3206,83 +3206,56 @@ function runDumpJsonSelfTest( log ) {
 		pass = false;
 	}
 
-	// Live check — task-2 findings-34 fix (2026-09-02): sgs/hero declares
-	// `splitMediaObjectPosition`/`splitMediaOverlayColour`/`splitMediaOverlayGradient`
-	// with NO own edit.js control and consumes them entirely via
-	// `SGS_Media_Element::style( $attributes, 'splitMedia'|'media', 'sgs/hero',
-	// $uid, array( 'focal-point' )|array( 'overlay' ) )` — a bracket read keyed
-	// by a HELPER FUNCTION CALL (`sgs_media_element_stored_attr()`), which
-	// neither PREFIXED_HELPER_SUFFIXES nor the dynamic-prefix resolver could
-	// see (both require the key expression to be a literal or a simple `$var .
-	// 'Suffix'` concatenation). Positive control for the new
-	// collectMediaElementAtomConsumed() resolver.
-	const heroObjectPositionRow = liveRows.find(
-		( r ) => 'sgs/hero' === r.block && 'splitMediaObjectPosition' === r.attr
-	);
-	if (
-		heroObjectPositionRow &&
-		true === heroObjectPositionRow.renderConsumed &&
-		'media-element-atom' === heroObjectPositionRow.renderVia
-	) {
-		log(
-			'PASS — Test K (live): sgs/hero.splitMediaObjectPosition -> renderConsumed=true, ' +
-				'renderVia=media-element-atom (hero/render.php SGS_Media_Element::style(), focal-point atom).'
-		);
-	} else {
-		log( `FAIL — Test K (live): got ${ JSON.stringify( heroObjectPositionRow ) }` );
-		pass = false;
+	// Test K — the media-element-atom resolver (collectMediaElementAtomConsumed). No live block calls
+	// `SGS_Media_Element::style()` today (the hero's call went when its split media moved to the media atoms, so no live attribute
+	// can resolve through it), so the resolver is proved on a fixture call instead of on attributes that do not exist: a bracket
+	// read keyed by a helper call, which neither the prefixed-helper nor the dynamic-prefix resolver can see, must still count the
+	// prefix + base (+ tier) of each atom the call names, and must not count an atom it does not name.
+	const atomCorpus =
+		"SGS_Media_Element::style( $attributes, 'splitMedia', 'sgs/hero', $uid, array( 'focal-point' ) );\n" +
+		"SGS_Media_Element::style( $attributes, 'media', 'sgs/hero', $uid, array( 'overlay', 'box-shape' ) );";
+	const atomConsumed = collectMediaElementAtomConsumed( atomCorpus );
+	for ( const [ attr, want ] of [
+		[ 'splitMediaObjectPosition', true ],
+		[ 'splitMediaObjectPositionTablet', true ],
+		[ 'mediaOverlayColour', true ],
+		[ 'mediaOverlayOpacityMobile', true ],
+		[ 'mediaBorderColour', true ],
+		// Negative controls: an atom the call does not name, a base another atom owns, and another prefix are not claimed.
+		[ 'splitMediaOverlayColour', false ],
+		[ 'mediaObjectPosition', false ],
+		[ 'splitImage', false ],
+	] ) {
+		if ( atomConsumed.has( attr ) === want ) {
+			log( `PASS — Test K (media-element-atom resolver): ${ attr } ${ want ? 'counted' : 'not counted' }.` );
+		} else {
+			log( `FAIL — Test K (media-element-atom resolver): ${ attr } should be ${ want ? 'counted' : 'not counted' }.` );
+			pass = false;
+		}
 	}
-	const heroOverlayColourRow = liveRows.find(
-		( r ) => 'sgs/hero' === r.block && 'splitMediaOverlayColour' === r.attr
-	);
+	// Through the row dump: a block whose own source holds the call has the attribute resolved as media-element-atom.
+	const atomBlock = {
+		name: 'sgs/atomtest',
+		dir: path.join( os.tmpdir(), 'sgs-dead-controls-atomtest-none' ),
+		attrs: [ 'splitMediaObjectPosition', 'splitMediaOverlayColour' ],
+		ownCorpus: atomCorpus.split( '\n' )[ 0 ],
+		usesWrapper: false,
+		supports: {},
+	};
+	const atomRows = dumpAttributeRows( [ atomBlock ], new Set(), '', new Map() );
+	const atomRow = atomRows.find( ( r ) => 'splitMediaObjectPosition' === r.attr );
+	const orphanRow = atomRows.find( ( r ) => 'splitMediaOverlayColour' === r.attr );
 	if (
-		heroOverlayColourRow &&
-		true === heroOverlayColourRow.renderConsumed &&
-		'media-element-atom' === heroOverlayColourRow.renderVia
+		atomRow &&
+		true === atomRow.renderConsumed &&
+		'media-element-atom' === atomRow.renderVia &&
+		orphanRow &&
+		false === orphanRow.renderConsumed &&
+		'none' === orphanRow.renderVia
 	) {
-		log(
-			'PASS — Test K (live): sgs/hero.splitMediaOverlayColour -> renderConsumed=true, ' +
-				'renderVia=media-element-atom (hero/render.php SGS_Media_Element::style(), overlay atom).'
-		);
+		log( 'PASS — Test K (rows): the called atom is consumed via media-element-atom; an attribute of an atom the call does not name is not.' );
 	} else {
-		log( `FAIL — Test K (live): got ${ JSON.stringify( heroOverlayColourRow ) }` );
-		pass = false;
-	}
-
-	// Negative control — USED to target sgs/hero's `splitImage` (object, no
-	// suffix), a genuinely orphaned attribute left over from the 2026-09-01
-	// migration to the decomposed splitImageId/splitImageUrl/splitImageAlt
-	// fields (never a media-element-atom base, never read anywhere in
-	// render.php). Proved the resolver does not over-match: it must NOT clear
-	// a real dead attribute just because the block also uses
-	// SGS_Media_Element::style() for unrelated atoms.
-	//
-	// 2026-09-02 (Wave 7b): `splitImage`/`splitImageMobile` were DELETED from
-	// block.json outright. That removed this negative control's
-	// fixture: sgs/hero currently declares no unexempt orphaned attribute at
-	// all (verified via `--dump-json` the same day), so there is nothing live
-	// left to assert a FAIL against without inventing one. Rather than either
-	// silently deleting the negative control (leaving the resolver's
-	// non-over-match behaviour unproven) or hard-failing the whole self-test
-	// on an absent-by-design fixture, this WARNS and skips — honest about
-	// what it can and cannot currently prove. If a future change reintroduces
-	// a genuinely orphaned attribute on sgs/hero (or another
-	// SGS_Media_Element::style()-using block), retarget this at it.
-	const heroSplitImageRow = liveRows.find( ( r ) => 'sgs/hero' === r.block && 'splitImage' === r.attr );
-	if ( heroSplitImageRow && false === heroSplitImageRow.renderConsumed && 'none' === heroSplitImageRow.renderVia ) {
-		log(
-			'PASS — Test K (live, negative control): sgs/hero.splitImage -> renderConsumed=false, ' +
-				'renderVia=none (genuinely orphaned, not a media-element-atom base — resolver does not over-match).'
-		);
-	} else if ( undefined === heroSplitImageRow ) {
-		log(
-			'WARN — Test K (live, negative control): sgs/hero.splitImage no longer exists ' +
-				'(deleted 2026-09-02, Wave 7b) — no live orphaned-attr fixture currently ' +
-				'available on sgs/hero to prove the resolver does not over-match. Not counted ' +
-				'as a failure; retarget at a real fixture if one reappears.'
-		);
-	} else {
-		log( `FAIL — Test K (live, negative control): got ${ JSON.stringify( heroSplitImageRow ) }` );
+		log( `FAIL — Test K (rows): got ${ JSON.stringify( [ atomRow, orphanRow ] ) }` );
 		pass = false;
 	}
 

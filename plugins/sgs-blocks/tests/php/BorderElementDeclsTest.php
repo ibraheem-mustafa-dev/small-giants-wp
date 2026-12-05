@@ -230,7 +230,7 @@ final class BorderElementDeclsTest extends TestCase {
 	}
 
 	/**
-	 * A tier-object width prints each device tier into its own list.
+	 * A tier-object width prints each device tier into its own list; a side a device leaves out takes the wider device's width.
 	 */
 	public function test_tiered_width_prints_each_tier(): void {
 		$out = $this->decls(
@@ -242,7 +242,7 @@ final class BorderElementDeclsTest extends TestCase {
 			)
 		);
 		$this->assertSame( array( 'border-style:solid', 'border-width:2px 0 0 0' ), $out['base'] );
-		$this->assertSame( array( 'border-style:solid', 'border-width:0 0 0 3px' ), $out['tablet'] );
+		$this->assertSame( array( 'border-style:solid', 'border-width:2px 0 0 3px' ), $out['tablet'] );
 		$this->assertSame( array(), $out['mobile'] );
 	}
 

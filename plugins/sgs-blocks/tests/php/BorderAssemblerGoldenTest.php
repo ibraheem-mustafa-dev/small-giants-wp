@@ -11,6 +11,10 @@
  * tier): the gradient ring now follows each side's own width, which is the one intended difference and has its own tests in
  * BorderAssemblerShapeTest.
  *
+ * The second intended difference: a side that a tablet or mobile width box leaves out takes the wider device's width (it
+ * printed `0`), so the `tier-sides` and `tier-mobile-un` cases were recorded again (the two shapes with a partial narrower box;
+ * only their `border-width` declaration moved, tests in BorderAssemblerShapeTest).
+ *
  * Record the golden (only against an assembler known to be right):
  *   SGS_RECORD_BORDER_GOLDEN=1 vendor/bin/phpunit --filter BorderAssemblerGoldenTest
  * Assert:

@@ -6,6 +6,8 @@ from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import render as RN  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from php_fake import php_result  # noqa: E402
 
 
 def el(html, sel):
@@ -104,12 +106,9 @@ def test_must_fail_render_applies_directives_before_post(tmp_path, monkeypatch):
     import json
     import subprocess
 
-    class P:
-        stdout = json.dumps({'ok': True, 'html': '<div data-wp-interactive="n"><p hidden data-wp-bind--hidden="state.h"></p></div>',
-                             'interactivityState': {'n': {'h': False}}})
-        stderr = ''
-
-    monkeypatch.setattr(subprocess, 'run', lambda *a, **k: P())
+    out = json.dumps({'ok': True, 'html': '<div data-wp-interactive="n"><p hidden data-wp-bind--hidden="state.h"></p></div>',
+                      'interactivityState': {'n': {'h': False}}})
+    monkeypatch.setattr(subprocess, 'run', lambda *a, **k: php_result(k, out))
     monkeypatch.setattr(RN, 'CACHE_ROOT', tmp_path)
     plugin = tmp_path / 'plugin'
     (plugin / 'includes').mkdir(parents=True)

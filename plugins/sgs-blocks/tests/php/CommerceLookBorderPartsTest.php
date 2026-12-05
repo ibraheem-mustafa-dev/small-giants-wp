@@ -594,7 +594,7 @@ final class CommerceLookBorderPartsTest extends TestCase {
 		$this->assertSame(
 			array(
 				'@media(max-width:767.98px) border-top-style:dashed',
-				'@media(max-width:767.98px) border-width:4px 0 0 0',
+				'@media(max-width:767.98px) border-width:4px 2px 2px 2px',
 				'border-style:solid',
 				'border-width:2px 2px 2px 2px',
 			),

@@ -159,13 +159,37 @@ def self_test(problems):
     kit_idx = RenderIndex()
     painter = os.path.join(PLUGIN, 'includes/helpers-button-style.php')
     kit_idx._raw[painter] = kit_idx._clean[painter] = BE.ASSEMBLER
-    kit_idx._calls[painter] = assembler_calls(_php_assembler('', "'base' => 'borderColour'"))
+    kit_idx._calls[painter] = assembler_calls(_php_assembler('', "'base' => 'borderColour', 'hover' => 'borderColourHover'"))
     kit_idx._q[painter] = set()
-    expect("a group with one generated role is the kit's: every role is painted through the kit's assembler call",
-           render_path(kg, kit_idx, php_files=[])['kind'] == 'assembler')
+    kit_r = render_path(kg, kit_idx, php_files=[])
+    expect("a group with one generated role is the kit's: every role is painted through the kit's assembler call that maps it",
+           kit_r['kind'] == 'assembler' and kit_r['hover_unmapped'] == [] and render_misses(kg, kit_r, {}) == [])
+    kit_idx._calls[painter] = assembler_calls(_php_assembler('', "'base' => 'borderColour'"))
+    kit_r = render_path(kg, kit_idx, php_files=[])
+    expect("a kit painter that maps the colour but not its hover leaves the group's hover unpainted (planted fault: render-hover-unmapped)",
+           [m['rule'] for m in render_misses(kg, kit_r, {})] == ['render-hover-unmapped'])
+    kit_idx._calls[painter] = assembler_calls(_php_assembler('', "'hover' => 'borderColourHover'"))
+    kit_r = render_path(kg, kit_idx, php_files=[])
+    expect("a kit painter that maps only the hover leaves the group's colour unpainted (planted fault: render-not-assembler)",
+           kit_r['kind'] != 'assembler' and 'render-not-assembler' in [m['rule'] for m in render_misses(kg, kit_r, {})])
+    kit_idx._calls[painter] = assembler_calls(_php_assembler('', "'base' => 'borderColour', 'hover' => 'borderColourHover'"))
     kit_idx._calls[painter] = []
     expect('a kit whose painter file no longer calls the assembler leaves the group unpainted by it',
            render_path(kg, kit_idx, php_files=[])['kind'] != 'assembler')
+    dg = {'block': 'b', 'prefix': 'dot', 'roles': {'colour': dict(GOOD['xBorderColour'], name='dotBorderColour', generated='carousel-dots'),
+                                                   'colourHover': dict(GOOD['xBorderColourHover'], name='dotBorderColourHover', generated='carousel-dots')},
+          'extras': [], 'composites': []}
+    dots = os.path.join(PLUGIN, 'includes/helpers-carousel-dots.php')
+    dots_code = "sgs_border_element_decls(); sgs_border_value_tiers( $read( 'BorderColourHover' ) ); sgs_border_colour_decls( $v );"
+    kit_idx._raw[dots] = kit_idx._clean[dots] = dots_code
+    kit_idx._calls[dots] = assembler_calls(_php_assembler('', "'base' => 'borderColour'"))
+    kit_idx._q[dots] = set()
+    expect("a carousel dot's hover painted with the assembler's value helpers counts as painted",
+           render_misses(dg, render_path(dg, kit_idx, php_files=[]), {}) == [])
+    kit_idx._raw[dots] = kit_idx._clean[dots] = dots_code.replace('sgs_border_colour_decls', 'sgs_nothing')
+    expect("a carousel dot painter that no longer prints the hover colour fails (planted fault: render-hover-unmapped)",
+           [m['rule'] for m in render_misses(dg, render_path(dg, kit_idx, php_files=[]), {})] == ['render-hover-unmapped'])
+    kit_idx._raw[dots] = kit_idx._clean[dots] = dots_code
     caller = 'caller.php'
     kit_idx._raw[caller] = "sgs_button_element_style_css( $attributes, 'cta', '.x' );"
     kit_idx._clean[caller] = kit_idx._raw[caller]
