@@ -1,7 +1,7 @@
 /**
  * Shop filter controls hand their keyboard focus ring to the focus system (focus plan §2.1 decisions 8 and 9):
- *   - the boolean switch's hidden checkbox carries `sgs-focus-source` and its visible track `sgs-focus-proxy`,
- *     the track being the checkbox's NEXT sibling so the adjacent-sibling arm in focus.css matches;
+ *   - the boolean switch (printed by the sgs/filter-switch block, markup pinned in tests/php/FilterSwitchRenderTest.php)
+ *     has its hidden checkbox carry `sgs-focus-source` and its visible track `sgs-focus-proxy`; the drawer script builds no switch;
  *   - each segmented-row button carries `sgs-focus--inset` (the row clips an outside ring).
  */
 
@@ -26,17 +26,12 @@ describe( 'shop filter focus classes', () => {
 		delete window.sgsShopFilters;
 	} );
 
-	test( 'boolean switch: hidden input is a focus source, the track its adjacent proxy', () => {
+	test( 'boolean switch: the drawer script builds none; the sgs/filter-switch block prints it', () => {
 		window.sgsShopFilters = { booleanFilter: { param: 'filter_x', term: 'yes', label: 'Polarised only' } };
 		buildDialog( '<div class="sgs-shop-filters__scroll"></div>' );
 		runScript( 'sgs-shop-filters-extras.js' );
 
-		const input = document.querySelector( '.sgs-shop-filters__bool-filter-input' );
-		const track = document.querySelector( '.sgs-shop-filters__bool-filter-switch' );
-		expect( input ).not.toBeNull();
-		expect( input.classList.contains( 'sgs-focus-source' ) ).toBe( true );
-		expect( track.classList.contains( 'sgs-focus-proxy' ) ).toBe( true );
-		expect( input.nextElementSibling ).toBe( track );
+		expect( document.querySelector( '.sgs-shop-filters__bool-filter-input' ) ).toBeNull();
 	} );
 
 	test( 'segmented row: every segment carries sgs-focus--inset', () => {

@@ -1,8 +1,8 @@
 <?php
 /**
- * Test scaffolding for sgs/filter-switch: a product taxonomy with two terms, the request's query parameters and the
- * theme mods the theme's own switch reads. State comes from the environment: SGS_T_TERMS (JSON: taxonomy => [term slug =>
- * name]), SGS_T_GET (JSON: query parameters), SGS_T_MODS (JSON: theme mod => value). Nothing here is shipped.
+ * Test scaffolding for sgs/filter-switch: a product taxonomy with two terms and the request's query parameters. State comes
+ * from the environment: SGS_T_TERMS (JSON: taxonomy => [term slug => name]), SGS_T_GET (JSON: query parameters). Nothing
+ * here is shipped.
  *
  * @package SGS\Blocks\Tests
  */
@@ -20,8 +20,4 @@ function get_term_by( $field, $value, $taxonomy ) {
 }
 function wp_unslash( $value ) {
 	return is_string( $value ) ? stripslashes( $value ) : $value;
-}
-function get_theme_mod( string $name, $default = false ) {
-	$mods = json_decode( (string) getenv( 'SGS_T_MODS' ), true ) ?: array();
-	return array_key_exists( $name, $mods ) ? $mods[ $name ] : $default;
 }

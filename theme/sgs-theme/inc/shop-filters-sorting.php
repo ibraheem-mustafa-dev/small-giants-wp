@@ -5,7 +5,7 @@
  * Two additional, opt-in "Sort by" options for any WooCommerce shop: "Biggest
  * saving" (by RRP minus current price, RRP meta key configurable) and "Brand
  * A-Z" (by the `product_brand` taxonomy term name). Both are OFF until a
- * client enables them in the Customizer (sgs_shop_filters_settings.php), so
+ * client enables them on the catalog sorting block, so
  * an existing site's sort dropdown is unchanged by default.
  *
  * Uses WooCommerce's own documented extension points for adding a custom

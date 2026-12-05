@@ -14,8 +14,12 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECORDER = os.path.join(HERE, 'recorder.php')
 SHOP_ID = re.compile(r'sgs_shop_[a-z0-9_]+')
-# Wrappers around get_theme_mod() the theme defines: a call to one with a literal id is a read of that id.
-HELPERS = ('get_theme_mod', 'shop_block_setting', 'shop_controls_look_value', 'shop_grid_device_value')
+# What reads a shop setting's saved value: the theme's readers of a block's attribute (the census follows these to the
+# hook that runs them) and get_theme_mod().
+HELPERS = ('get_theme_mod', 'shop_block_setting', 'shop_controls_look_value')
+# What reads a Customizer theme mod: only get_theme_mod() does (shop_block_setting() reads the owner block's attribute
+# and its default, never a theme mod), so only a call to it is a finding of the check.
+THEME_MOD_READS = ('get_theme_mod',)
 QUERY_HOOKS = ('pre_get_posts', 'loop_shop_per_page', 'the_posts', 'get_canonical_url', 'woocommerce_', 'sgs_')
 
 
@@ -257,12 +261,12 @@ def find_readers(files, ids):
 
 
 def literal_reads(files):
-    """Every read of a shop setting through get_theme_mod() or a helper: [(file, function, id)] (comments skipped). A read
+    """Every read of a shop setting through get_theme_mod(): [(file, function, id)] (comments skipped). A read
     whose id is a variable, in a file that names shop ids, is reported with the id "(variable id)": the check must not
     pass while a loop still reads whichever setting its array names."""
     rows = []
     for pf in files:
-        for m in re.finditer(r"\b(?:%s)\(\s*'(sgs_shop_[a-z0-9_]+)'" % '|'.join(HELPERS), pf.text):
+        for m in re.finditer(r"\b(?:%s)\(\s*'(sgs_shop_[a-z0-9_]+)'" % '|'.join(THEME_MOD_READS), pf.text):
             if pf.masked[m.start()] != ' ':
                 rows.append((pf.rel, (pf.func_at(m.start()) or ('top level',))[0], m.group(1)))
         if 'sgs_shop_' in pf.text:

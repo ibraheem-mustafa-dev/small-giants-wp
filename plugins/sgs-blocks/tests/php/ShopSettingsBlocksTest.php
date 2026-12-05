@@ -278,7 +278,7 @@ namespace {
 			$this->assertTrue( $read( 'sgs_shop_sort_brand_az_enabled' ) );
 		}
 
-		public function test_an_unset_template_answers_null_so_the_theme_keeps_its_theme_mod(): void {
+		public function test_an_unset_template_answers_null_so_the_theme_uses_its_default(): void {
 			$bare = '<!-- wp:woocommerce/product-filters /--><!-- wp:woocommerce/catalog-sorting /--><!-- wp:sgs/button {"className":"sgs-shop-filters__toggle"} /-->';
 			foreach ( array( 'sgs_shop_filter_desktop_heading', 'sgs_shop_filter_drawer_breakpoint', 'sgs_shop_clear_label', 'sgs_shop_sort_menu', 'sgs_shop_toggle_look', 'sgs_shop_sticky_trigger', 'sgs_shop_not_a_setting' ) as $id ) {
 				$this->assertNull( \SGS\Blocks\sgs_shop_setting( $id, null, $bare ), $id );

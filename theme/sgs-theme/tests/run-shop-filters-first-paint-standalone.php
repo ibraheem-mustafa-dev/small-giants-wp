@@ -39,6 +39,22 @@ namespace {
 	function __( $s, $d = '' ) {
 		return $GLOBALS['t_label'] ?? $s;
 	}
+	/** A one-tag stand-in for WP_HTML_Tag_Processor: the first tag of a name, attributes added at its end. */
+	class WP_HTML_Tag_Processor {
+		private $html;
+		public function __construct( $html ) {
+			$this->html = $html;
+		}
+		public function next_tag( $name ) {
+			return false !== strpos( $this->html, '<' . $name );
+		}
+		public function set_attribute( $k, $v ) {
+			$this->html = preg_replace( '/^(\s*<[a-z]+)/', '$1 ' . $k . '="' . $v . '"', $this->html, 1 );
+		}
+		public function get_updated_html() {
+			return $this->html;
+		}
+	}
 	function wp_add_inline_style( $h, $css ) {
 		$GLOBALS['t_inline_css'] = $css;
 	}
@@ -72,6 +88,12 @@ namespace SGS\Theme {
 	$GLOBALS['t_label'] = "A\"l\l\r\nx";
 	add_shop_segmented_label_style();
 	$check( ':root{--sgs-segmented-all-label:"A\\"l\\\\l  x";}' === $GLOBALS['t_inline_css'], 'quote and backslash are escaped and CR/LF become spaces' );
+
+	$plain = adopt_shop_filters_toggle_block( '<button class="x">Buy</button>', array( 'attrs' => array( 'className' => 'x' ) ) );
+	$check( '<button class="x">Buy</button>' === $plain && ! shop_filters_toggle_printed(), 'an sgs/button without the toggle class is left alone and is not the Filter button' );
+	$adopted = adopt_shop_filters_toggle_block( '<button class="sgs-shop-filters__toggle">Filter</button>', array( 'attrs' => array( 'className' => 'a sgs-shop-filters__toggle' ) ) );
+	$check( shop_filters_toggle_printed(), 'an sgs/button carrying the toggle class is the one Filter button (no second one is printed)' );
+	$check( false !== strpos( $adopted, 'aria-controls="sgs-shop-filters"' ) && false !== strpos( $adopted, 'aria-expanded="false"' ), 'it gets aria-controls and aria-expanded' );
 
 	echo "{$pass} passed, {$fail} failed\n";
 	exit( $fail > 0 ? 1 : 0 );

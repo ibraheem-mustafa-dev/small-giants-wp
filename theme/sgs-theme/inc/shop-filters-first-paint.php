@@ -9,8 +9,8 @@
  *
  * - the body class is set by a one-line script at the top of `<body>` (`wp_body_open`), before anything paints;
  * - the panel header is added to the panel's own markup when the template carries none;
- * - the Filter button is printed where the shop puts it: just before the sort menu when the Customizer's
- *   "Filter button place" is the toolbar (with the modifier class the move used to add), otherwise before the
+ * - the Filter button is printed where the shop puts it: just before the sort menu when the shop's
+ *   "Filter button place" setting is the toolbar (with the modifier class the move used to add), otherwise before the
  *   shop layout. A copy the template already carries is kept in place of a second one.
  *
  * @package SGS\Theme
@@ -120,6 +120,34 @@ function dedupe_shop_filters_toggle( $content ) {
 add_filter( 'render_block_core/html', __NAMESPACE__ . '\dedupe_shop_filters_toggle', 20 );
 
 /**
+ * Adopts a Filter button the template carries as an `sgs/button` block (class `sgs-shop-filters__toggle`): it is the one
+ * Filter button, so no second one is printed, and it gets the two attributes the drawer's scripts and assistive
+ * technology read (the panel it opens and that it starts closed).
+ *
+ * @param string               $content Rendered block.
+ * @param array<string, mixed> $block   Parsed block.
+ * @return string
+ */
+function adopt_shop_filters_toggle_block( $content, $block ) {
+	if ( ! is_string( $content ) || '' === $content || ! is_array( $block ) ) {
+		return $content;
+	}
+	$classes = ' ' . (string) ( $block['attrs']['className'] ?? '' ) . ' ';
+	if ( false === strpos( $classes, ' sgs-shop-filters__toggle ' ) ) {
+		return $content;
+	}
+	shop_filters_toggle_printed( true );
+	$tags = new \WP_HTML_Tag_Processor( $content );
+	if ( ! $tags->next_tag( 'button' ) ) {
+		return $content;
+	}
+	$tags->set_attribute( 'aria-expanded', 'false' );
+	$tags->set_attribute( 'aria-controls', 'sgs-shop-filters' );
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_sgs/button', __NAMESPACE__ . '\adopt_shop_filters_toggle_block', 20, 2 );
+
+/**
  * Adds the Filter button and the panel header to the shop layout and its panel when the template has none.
  *
  * @param string               $content Rendered block.
@@ -146,67 +174,34 @@ function add_shop_filters_parts( $content, $block ) {
 add_filter( 'render_block', __NAMESPACE__ . '\add_shop_filters_parts', 20, 2 );
 
 /**
- * The panel header and the one-switch filter, printed in the panel's own markup.
+ * The panel header, printed in the panel's own markup when the template carries none.
  *
  * @param string $content Rendered panel block.
  * @return string
  */
 function add_shop_filters_panel_parts( string $content ): string {
-	$bool = shop_filters_boolean_markup();
-
-	if ( false === strpos( $content, 'sgs-shop-filters__header' ) ) {
-		$header  = '<div class="sgs-shop-filters__header"><h2 class="sgs-shop-filters__heading">' . esc_html__( 'Filter', 'sgs-theme' ) . '</h2>'
-			. '<button type="button" class="sgs-shop-filters__close" aria-label="' . esc_attr__( 'Close filters', 'sgs-theme' ) . '">'
-			. shop_filters_icon( '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' ) . '</button></div>';
-		$content = shop_filters_insert_inside_panel( $content, $header, true );
-	}
-
-	if ( '' === $bool || false !== strpos( $content, 'sgs-shop-filters__bool-filter' ) ) {
+	if ( false !== strpos( $content, 'sgs-shop-filters__header' ) ) {
 		return $content;
 	}
-	$config = get_shop_filter_boolean_config();
-	return shop_filters_insert_inside_panel( $content, $bool, 'bottom' !== ( $config['position'] ?? 'top' ) );
+	$header = '<div class="sgs-shop-filters__header"><h2 class="sgs-shop-filters__heading">' . esc_html__( 'Filter', 'sgs-theme' ) . '</h2>'
+		. '<button type="button" class="sgs-shop-filters__close" aria-label="' . esc_attr__( 'Close filters', 'sgs-theme' ) . '">'
+		. shop_filters_icon( '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' ) . '</button></div>';
+	return shop_filters_insert_inside_panel( $content, $header );
 }
 
 /**
- * Inserts markup at the start or end of the panel's content, inside its inner wrapper when it has one.
+ * Inserts markup at the start of the panel's content, inside its inner wrapper when it has one.
  *
  * @param string $content Rendered panel block.
  * @param string $html    Markup to insert.
- * @param bool   $at_start True for the start, false for the end.
  * @return string
  */
-function shop_filters_insert_inside_panel( string $content, string $html, bool $at_start ): string {
-	if ( $at_start ) {
-		if ( 1 !== preg_match( '/<aside\b[^>]*>(?:\s*<div class="sgs-container__inner[^"]*"[^>]*>)?/', $content, $m, PREG_OFFSET_CAPTURE ) ) {
-			return $content;
-		}
-		$at = $m[0][1] + strlen( $m[0][0] );
-		return substr( $content, 0, $at ) . $html . substr( $content, $at );
-	}
-	if ( 1 !== preg_match( '/(?:<\/div>\s*)?<\/aside>\s*$/', $content, $m, PREG_OFFSET_CAPTURE ) ) {
+function shop_filters_insert_inside_panel( string $content, string $html ): string {
+	if ( 1 !== preg_match( '/<aside\b[^>]*>(?:\s*<div class="sgs-container__inner[^"]*"[^>]*>)?/', $content, $m, PREG_OFFSET_CAPTURE ) ) {
 		return $content;
 	}
-	return substr( $content, 0, $m[0][1] ) . $html . substr( $content, $m[0][1] );
-}
-
-/**
- * The one-switch filter ("Polarised only") the Customizer sets up, as the script used to build it.
- *
- * @return string Markup, or '' when no switch is configured.
- */
-function shop_filters_boolean_markup(): string {
-	$config = get_shop_filter_boolean_config();
-	if ( null === $config ) {
-		return '';
-	}
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a public filter parameter, read only.
-	$raw     = isset( $_GET[ $config['param'] ] ) ? sanitize_text_field( wp_unslash( (string) $_GET[ $config['param'] ] ) ) : '';
-	$checked = in_array( $config['term'], explode( ',', $raw ), true );
-	return '<div class="sgs-shop-filters__bool-filter"><label class="sgs-shop-filters__bool-filter-label">'
-		. '<input type="checkbox" role="switch" class="sgs-shop-filters__bool-filter-input sgs-focus-source"' . ( $checked ? ' checked' : '' ) . ' aria-checked="' . ( $checked ? 'true' : 'false' ) . '">'
-		. '<span class="sgs-shop-filters__bool-filter-switch sgs-focus-proxy" aria-hidden="true"></span>'
-		. '<span class="sgs-shop-filters__bool-filter-text">' . esc_html( $config['label'] ) . '</span></label></div>';
+	$at = $m[0][1] + strlen( $m[0][0] );
+	return substr( $content, 0, $at ) . $html . substr( $content, $at );
 }
 
 /**

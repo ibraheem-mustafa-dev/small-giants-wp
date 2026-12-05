@@ -1,8 +1,8 @@
 /**
  * SGS Shop Filter Drawer — Native <dialog> Bottom Sheet (Mobile) / In-Flow Sidebar (Desktop)
  *
- * Behaviour (the breakpoint is `sgsShopFilters.breakpoint`, the Customizer's
- * Shop Filters > Drawer breakpoint, 768px (the tablet tier) by default; the drawer CSS switches at
+ * Behaviour (the breakpoint is `sgsShopFilters.breakpoint`, the product filters block's
+ * Drawer breakpoint setting, 768px (the tablet tier) by default; the drawer CSS switches at
  * the same width, inc/shop-filters-drawer-css.php):
  *   From the breakpoint up: the filters block is a static, always-open,
  *                      NON-MODAL <dialog open> — renders in-flow as today's
@@ -60,8 +60,8 @@
 	 */
 	const SETTINGS = window.sgsShopFilters || {};
 
-	// px — 768 (the tablet tier) by default; configurable via the Customizer
-	// (Shop Filters -> Drawer breakpoint) for a client whose draft switches to a
+	// px — 768 (the tablet tier) by default; configurable via the product filters block's
+	// Drawer breakpoint setting for a client whose draft switches to a
 	// drawer at a different width. The theme prints the drawer CSS's media queries
 	// from the same value (inc/shop-filters-drawer-css.php).
 	const BREAKPOINT = Number( SETTINGS.breakpoint ) > 0 ? Number( SETTINGS.breakpoint ) : 768;
@@ -276,7 +276,7 @@
 
 		let scrollTicking = false;
 		function onScroll() {
-			// Customizer "Show a floating Filter button": off keeps it hidden.
+			// The shop's "Show a floating Filter button" setting: off keeps it hidden.
 			if ( scrollTicking || isDesktop() || 'off' === SETTINGS.stickyTrigger ) {
 				return;
 			}

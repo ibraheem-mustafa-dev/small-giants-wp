@@ -1,6 +1,6 @@
 <?php
 /**
- * Chosen filters on the shop (Customizer > Shop Filters): the settings the
+ * Chosen filters on the shop: the settings (attributes of the shop template's blocks) the
  * drawer's scripts read (the Filter button's place, whether it counts the chosen
  * filters as "FILTER (1)", and where the chosen filters sit), the script that
  * shows them in a row under the title (assets/js/sgs-shop-filters-chosen.js),
@@ -15,31 +15,6 @@ namespace SGS\Theme;
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/shop-block-settings.php';
-
-/**
- * The "count chosen filters on the Filter button" control.
- *
- * @param \WP_Customize_Manager $wp_customize Customizer manager.
- * @return void
- */
-function register_shop_chosen_filter_settings( \WP_Customize_Manager $wp_customize ): void {
-	$wp_customize->add_setting(
-		'sgs_shop_toggle_count',
-		array(
-			'default'           => true,
-			'sanitize_callback' => 'wp_validate_boolean',
-		)
-	);
-	$wp_customize->add_control(
-		'sgs_shop_toggle_count',
-		array(
-			'section' => 'sgs_shop_filters',
-			'type'    => 'checkbox',
-			'label'   => __( 'The Filter button counts the chosen filters ("FILTER (1)")', 'sgs-theme' ),
-		)
-	);
-}
-add_action( 'customize_register', __NAMESPACE__ . '\register_shop_chosen_filter_settings', 23 );
 
 /**
  * The drawer scripts' chosen-filter settings, and the script for the row under the title.

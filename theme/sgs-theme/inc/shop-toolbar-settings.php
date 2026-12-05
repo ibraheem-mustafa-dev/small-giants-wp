@@ -1,9 +1,8 @@
 <?php
 /**
- * Shop toolbar and filter-panel settings (Customizer > Shop Filters):
- * the result count's wording, the sort menu's options and labels, where the
- * one-switch filter sits and what it reads, and the colour swatches'
- * stylesheet.
+ * Shop toolbar and filter-panel settings the theme reads from the shop template's
+ * blocks: the result count's wording, the sort menu's options and labels, and the
+ * colour swatches' stylesheet.
  *
  * Kept apart from inc/shop-filters-settings.php, which is near its size cap.
  *
@@ -17,94 +16,9 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/shop-block-settings.php';
 
 /**
- * Register the controls in the existing Shop Filters section.
- *
- * @param \WP_Customize_Manager $wp_customize Customizer manager.
- * @return void
- */
-function register_shop_toolbar_customizer_settings( \WP_Customize_Manager $wp_customize ): void {
-	$fields = array(
-		'sgs_shop_count_label'             => array(
-			'type'     => 'text',
-			/* translators: %d is shown as typed: it marks where the setting puts the number. */
-			'label'    => __( 'Result count wording, with %d where the number goes (blank keeps WooCommerce\'s wording)', 'sgs-theme' ),
-			'sanitize' => 'sanitize_text_field',
-		),
-		'sgs_shop_count_label_single'      => array(
-			'type'     => 'text',
-			/* translators: %d is shown as typed: it marks where the setting puts the number. */
-			'label'    => __( 'Result count wording for one result, with %d where the number goes', 'sgs-theme' ),
-			'sanitize' => 'sanitize_text_field',
-		),
-		'sgs_shop_sort_menu'               => array(
-			'type'     => 'textarea',
-			'label'    => __( 'Sort menu: one "option|Label" per line, in order (options: menu_order, popularity, rating, date, price, price-desc, sgs_biggest_saving, sgs_brand_az). Blank keeps WooCommerce\'s menu.', 'sgs-theme' ),
-			'sanitize' => 'sanitize_textarea_field',
-		),
-		'sgs_shop_filters_width'           => array(
-			'type'     => 'number',
-			'label'    => __( 'Filter column width on desktop (px, blank for 260)', 'sgs-theme' ),
-			'sanitize' => __NAMESPACE__ . '\sanitize_shop_px',
-		),
-		'sgs_shop_layout_gap'              => array(
-			'type'     => 'number',
-			'label'    => __( 'Gap between the filter column and the products (px, blank for the theme spacing)', 'sgs-theme' ),
-			'sanitize' => __NAMESPACE__ . '\sanitize_shop_px',
-		),
-		'sgs_shop_filter_boolean_source'   => array(
-			'type'     => 'select',
-			'label'    => __( 'The toggle reads', 'sgs-theme' ),
-			'choices'  => array(
-				'attribute' => __( 'A product attribute (slug above)', 'sgs-theme' ),
-				'tag'       => __( 'A product tag (the term slug above)', 'sgs-theme' ),
-			),
-			'default'  => 'attribute',
-			'sanitize' => __NAMESPACE__ . '\sanitize_shop_boolean_source',
-		),
-		'sgs_shop_filter_boolean_position' => array(
-			'type'     => 'select',
-			'label'    => __( 'Toggle position in the filter panel', 'sgs-theme' ),
-			'choices'  => array(
-				'top'    => __( 'Top', 'sgs-theme' ),
-				'bottom' => __( 'Bottom', 'sgs-theme' ),
-			),
-			'default'  => 'top',
-			'sanitize' => __NAMESPACE__ . '\sanitize_shop_boolean_position',
-		),
-	);
-	foreach ( $fields as $id => $field ) {
-		$wp_customize->add_setting(
-			$id,
-			array(
-				'default'           => $field['default'] ?? '',
-				'sanitize_callback' => $field['sanitize'],
-			)
-		);
-		$wp_customize->add_control(
-			$id,
-			array(
-				'section' => 'sgs_shop_filters',
-				'type'    => $field['type'],
-				'label'   => $field['label'],
-				'choices' => $field['choices'] ?? array(),
-			)
-		);
-	}
-}
-add_action( 'customize_register', __NAMESPACE__ . '\register_shop_toolbar_customizer_settings', 20 );
-
-/**
- * Sanitise a pixel setting: a whole number from 0 to 600, or blank.
- *
- * @param mixed $value Raw value.
- * @return string
- */
-function sanitize_shop_px( $value ): string {
-	return '' === trim( (string) $value ) ? '' : (string) min( 600, absint( $value ) );
-}
-
-/**
- * The filter column's width and gap as custom properties woocommerce.css reads.
+ * The sort menu's longest label as a custom property woocommerce.css reads (the joined sort button is as wide as its list).
+ * The filter column's width, the gap beside it and the sticky gap are painted by the shop layout containers (the
+ * sgs-blocks plugin, includes/woocommerce/shop-settings/css.php).
  *
  * @return void
  */
@@ -112,22 +26,9 @@ function output_shop_layout_style(): void {
 	if ( ! wp_style_is( 'sgs-woocommerce', 'enqueued' ) ) {
 		return;
 	}
-	$css = '';
-	foreach ( array(
-		'sgs_shop_filters_width' => '--sgs-shop-filters-width-setting',
-		'sgs_shop_layout_gap'    => '--sgs-shop-layout-gap-setting',
-	) as $mod => $property ) {
-		$value = sanitize_shop_px( get_theme_mod( $mod, '' ) );
-		if ( '' !== $value ) {
-			$css .= $property . ':' . $value . 'px;';
-		}
-	}
 	$longest = shop_sort_longest_label();
 	if ( $longest > 0 ) {
-		$css .= '--sgs-shop-sort-chars:' . $longest . ';';
-	}
-	if ( '' !== $css ) {
-		wp_add_inline_style( 'sgs-woocommerce', ':root{' . $css . '}' );
+		wp_add_inline_style( 'sgs-woocommerce', ':root{--sgs-shop-sort-chars:' . $longest . ';}' );
 	}
 }
 add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\output_shop_layout_style', 20 );
@@ -153,26 +54,6 @@ function shop_sort_longest_label(): int {
 		}
 	}
 	return $longest;
-}
-
-/**
- * Sanitise the toggle's source.
- *
- * @param mixed $value Raw value.
- * @return string 'attribute' or 'tag'.
- */
-function sanitize_shop_boolean_source( $value ): string {
-	return 'tag' === $value ? 'tag' : 'attribute';
-}
-
-/**
- * Sanitise the toggle's position.
- *
- * @param mixed $value Raw value.
- * @return string 'top' or 'bottom'.
- */
-function sanitize_shop_boolean_position( $value ): string {
-	return 'bottom' === $value ? 'bottom' : 'top';
 }
 
 /**

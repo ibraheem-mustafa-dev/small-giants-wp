@@ -3,7 +3,7 @@
  *
  * NOT enqueued on its own. inc/shop-filters-drawer-css.php reads this file and prints it with
  * wp_add_inline_style() right after woocommerce.css (handle `sgs-woocommerce`), with every
- * `max-width: 767.98px` and `min-width: 768px` below rewritten from the Customizer's
+ * `max-width: 767.98px` and `min-width: 768px` below rewritten from the product filters block's
  * Shop Filters > Drawer breakpoint (`sgs_shop_filter_drawer_breakpoint`, default 768, the tablet tier), the same
  * value sgs-shop-filters.js switches between the sheet and the sidebar on. At the default the
  * file prints unchanged.
@@ -24,7 +24,7 @@
 
 	/* Reserve space for the sticky filter trigger (8d-ii) so its reveal never
 	   occludes the last product row. Reserved whether or not it is showing (no
-	   layout shift when it fades in on scroll), and only while the Customizer's
+	   layout shift when it fades in on scroll), and only while the shop's
 	   "Show a floating Filter button" is on. */
 	body.is-enhanced:not(.sgs-shop-no-sticky-trigger) .sgs-shop-layout {
 		padding-bottom: calc(48px + var(--wp--preset--spacing--30, 1rem) * 2 + env(safe-area-inset-bottom, 0px));

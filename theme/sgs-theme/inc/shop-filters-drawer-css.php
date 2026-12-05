@@ -2,8 +2,8 @@
 /**
  * SGS Shop filter drawer: the breakpoint rules, printed from the drawer breakpoint option.
  *
- * The Customizer's Shop Filters > Drawer breakpoint (`sgs_shop_filter_drawer_breakpoint`, default 768,
- * registered in inc/shop-filters-settings.php) sets the width below which the filter panel is a bottom
+ * The product filters block's drawer breakpoint (`sgs_shop_filter_drawer_breakpoint`, default 768, read through
+ * `shop_block_setting()`) sets the width below which the filter panel is a bottom
  * sheet behind a Filter button and from which it is a sidebar. sgs-shop-filters.js switches on it
  * (`sgsShopFilters.breakpoint`); the CSS that goes with each presentation lives in
  * assets/css/shop-filters-drawer.css, written at the default, and is printed here after woocommerce.css
@@ -21,11 +21,11 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/shop-block-settings.php';
 
-/** The width the drawer CSS is written at (assets/css/shop-filters-drawer.css) and the option's default. */
+/** The width the drawer CSS is written at (assets/css/shop-filters-drawer.css) and the setting's default. */
 const SHOP_FILTER_DRAWER_DEFAULT_BREAKPOINT = 768;
 
 /**
- * The drawer breakpoint in px: the saved option, or 768 when it is unset, zero or not a number.
+ * The drawer breakpoint in px: the saved block setting, or 768 when it is unset, zero or not a number.
  *
  * @return int
  */

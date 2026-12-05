@@ -1,8 +1,8 @@
 /**
- * SGS Shop Filter Drawer — extras (boolean attribute toggle + live result count)
+ * SGS Shop Filter Drawer — extras (live result count + the Filter button's place)
  *
  * Kept in its own file rather than grown into sgs-shop-filters.js, which is
- * already over the theme's 250-line JS budget. Both features are entirely
+ * already over the theme's 250-line JS budget. Its features are entirely
  * config-driven (see inc/shop-filters-settings.php) so a site with nothing
  * configured renders unchanged — no client word or endpoint is hardcoded.
  *
@@ -24,86 +24,7 @@
 
 	const SETTINGS = window.sgsShopFilters || {};
 
-	/* ── 1. Boolean attribute toggle ("Polarised only", generically: any
-	 * yes/no attribute term) ────────────────────────────────────────────────
-	 *
-	 * Uses the SAME URL query param WooCommerce's own attribute filter blocks
-	 * use (`filter_<attribute-slug-without-pa_>=<term-slug>`), so toggling it
-	 * is a normal, server-understood filter request the product-collection's
-	 * `inherit` query already applies — no bespoke query logic, no cheat. */
-	function buildBooleanFilterToggle( dialog, config ) {
-		if ( ! config || ! ( config.param || config.attribute ) || ! config.term || ! config.label ) {
-			return;
-		}
-		const scrollWrap = dialog.querySelector( '.sgs-shop-filters__scroll' );
-		if ( ! scrollWrap ) {
-			return;
-		}
-
-		// `param` is `filter_<attribute>` or, for a product tag, WooCommerce's `tags`.
-		const paramName = config.param || 'filter_' + config.attribute;
-		const currentParams = new URLSearchParams( window.location.search );
-		const currentValue = currentParams.get( paramName );
-		const isChecked = currentValue ? currentValue.split( ',' ).indexOf( config.term ) !== -1 : false;
-
-		// A full navigation, the same round trip WC's own filter chips take, so
-		// server-side filtering picks it up with no extra JS of ours.
-		function bind( input ) {
-			input.addEventListener( 'change', function () {
-				input.setAttribute( 'aria-checked', input.checked ? 'true' : 'false' );
-				const url = new URL( window.location.href );
-				if ( input.checked ) {
-					url.searchParams.set( paramName, config.term );
-				} else {
-					url.searchParams.delete( paramName );
-				}
-				window.location.assign( url.toString() );
-			} );
-		}
-
-		// The server prints the switch (inc/shop-filters-first-paint.php), so it is in
-		// place from the first frame and only needs its behaviour here.
-		const printed = dialog.querySelector( '.sgs-shop-filters__bool-filter-input' );
-		if ( printed ) {
-			bind( printed );
-			return;
-		}
-
-		const wrap = document.createElement( 'div' );
-		wrap.className = 'sgs-shop-filters__bool-filter';
-
-		const label = document.createElement( 'label' );
-		label.className = 'sgs-shop-filters__bool-filter-label';
-
-		const input = document.createElement( 'input' );
-		input.type = 'checkbox';
-		input.setAttribute( 'role', 'switch' );
-		input.className = 'sgs-shop-filters__bool-filter-input sgs-focus-source';
-		input.checked = isChecked;
-		input.setAttribute( 'aria-checked', isChecked ? 'true' : 'false' );
-
-		const track = document.createElement( 'span' );
-		track.className = 'sgs-shop-filters__bool-filter-switch sgs-focus-proxy';
-		track.setAttribute( 'aria-hidden', 'true' );
-
-		const text = document.createElement( 'span' );
-		text.className = 'sgs-shop-filters__bool-filter-text';
-		text.textContent = config.label;
-
-		bind( input );
-
-		label.appendChild( input );
-		label.appendChild( track );
-		label.appendChild( text );
-		wrap.appendChild( label );
-		if ( 'bottom' === config.position ) {
-			scrollWrap.appendChild( wrap );
-		} else {
-			scrollWrap.insertBefore( wrap, scrollWrap.firstChild );
-		}
-	}
-
-	/* ── 2. Live result count on the Apply button ("Show 12 results") ───────
+	/* ── 1. Live result count on the Apply button ("Show 12 results") ───────
 	 *
 	 * Config-supplied endpoint + label (`SETTINGS.resultCount`, only set when
 	 * WooCommerce's Store API is available). Reads the same `filter_*` /
@@ -186,14 +107,14 @@
 		} ).observe( dialog, { childList: true, subtree: true } );
 	}
 
-	/* ── 3. Wait for sgs-shop-filters.js to convert the aside into the dialog ── */
+	/* ── 2. Wait for sgs-shop-filters.js to convert the aside into the dialog ── */
 
 	function isDialogReady() {
 		const el = document.getElementById( 'sgs-shop-filters' );
 		return el && 'DIALOG' === el.tagName ? el : null;
 	}
 
-	/* The Filter button's place (Customizer > Shop Filters > Filter button place):
+	/* The Filter button's place (the shop's Filter button place setting):
 	 * "toolbar" moves it beside the result count, just before the sort menu. */
 	function placeToggle() {
 		const toggle = document.querySelector( '.sgs-shop-filters__toggle' );
@@ -205,7 +126,6 @@
 	}
 
 	function run( dialog ) {
-		buildBooleanFilterToggle( dialog, SETTINGS.booleanFilter );
 		setupResultCount( dialog );
 		placeToggle();
 	}

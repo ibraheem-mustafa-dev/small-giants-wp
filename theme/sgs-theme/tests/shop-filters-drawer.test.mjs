@@ -1,11 +1,11 @@
 /**
  * The shop filter drawer's CSS, in Chromium, on tests/fixtures/shop-filters-drawer.html (the theme's real
  * woocommerce.css and the container block's real style.css, plus the drawer CSS the theme prints after woocommerce.css
- * for a saved `sgs_shop_filter_drawer_breakpoint`, through tests/run-shop-filters-drawer-css-standalone.php --print).
+ * for a saved drawer breakpoint (`sgs_shop_filter_drawer_breakpoint`, the product filters block's attribute), through tests/run-shop-filters-drawer-css-standalone.php --print).
  *
  * - F-28: a closed `dialog#sgs-shop-filters` takes no space whatever layout class the panel carries, at 375 and 1440;
  *   open, it is the full-height sheet at 375 and the in-flow sidebar at 1440; closing the sheet still plays its slide-out.
- * - F-68: the drawer rules follow the option: never saved, every element computes exactly what woocommerce.css alone gave
+ * - F-68: the drawer rules follow the drawer breakpoint setting: never saved, every element computes exactly what woocommerce.css alone gave
  *   before the rules moved out of it; at 1060 the drawer is in force from 1059 down and the sidebar from 1060 up.
  *
  * Run from the repo root: node --test theme/sgs-theme/tests/shop-filters-drawer.test.mjs
@@ -55,7 +55,7 @@ after( async () => {
 // woocommerce.css as it was before its breakpoint rules moved to shop-filters-drawer.css (the F-28 commit).
 const BEFORE_MOVE = '5d4ac5ae0';
 
-/** The drawer CSS the theme prints after woocommerce.css for a saved option value (undefined: never saved). */
+/** The drawer CSS the theme prints after woocommerce.css for a saved block value (undefined: never saved). */
 function drawerCss( saved ) {
 	const args = [ path.join( HERE, 'run-shop-filters-drawer-css-standalone.php' ), '--print' ];
 	if ( saved !== undefined ) {

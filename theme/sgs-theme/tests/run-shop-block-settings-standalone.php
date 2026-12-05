@@ -3,9 +3,10 @@
  * Standalone runner: the shop settings that moved onto the shop template's blocks (the sgs-blocks plugin,
  * includes/woocommerce/shop-settings/), as the theme reads and paints them.
  *
- * - Block first, theme mod second (inc/shop-block-settings.php): with the template carrying none of the attributes every reader
- *   answers what it answered before (the unset cases below match the readers' own defaults); a block attribute wins over a saved
- *   theme mod, in the shape the reader expects (a body class, a drawer width, the sort menu's lines, the labels).
+ * - The block's value, else the reader's default (inc/shop-block-settings.php): with the template carrying none of the
+ *   attributes every reader answers its own default (the unset cases below); a block attribute is read in the shape the reader
+ *   expects (a body class, a drawer width, the sort menu's lines, the labels). A saved theme mod is never read: the stand-in
+ *   `get_theme_mod()` below answers a marker value, and no reader may return it.
  * - The block's scoped CSS (the plugin's builders) is what tests/shop-block-settings.test.mjs paints in Chromium:
  *   `--print <block> <json attributes>` writes it with the scope class `sgs-shop-set-test`.
  *
@@ -19,7 +20,12 @@ namespace {
 	define( 'ABSPATH', __DIR__ );
 	$GLOBALS['t_mods']  = array();
 	$GLOBALS['t_block'] = array();
-	function add_action( ...$a ) {}
+	$GLOBALS['t_hooks_customize'] = array();
+	function add_action( $hook, ...$a ) {
+		if ( 'customize_register' === $hook ) {
+			$GLOBALS['t_hooks_customize'][] = $a;
+		}
+	}
 	function add_filter( ...$a ) {}
 	function __( $text ) {
 		return $text;
@@ -30,6 +36,7 @@ namespace {
 	function wp_validate_boolean( $v ) {
 		return filter_var( $v, FILTER_VALIDATE_BOOLEAN );
 	}
+	/** A trap: no shop reader may call it. It answers whatever the test saved as a theme mod. */
 	function get_theme_mod( $name, $default = false ) {
 		return array_key_exists( $name, $GLOBALS['t_mods'] ) ? $GLOBALS['t_mods'][ $name ] : $default;
 	}
@@ -56,6 +63,7 @@ namespace SGS\Blocks {
 
 namespace SGS\Theme {
 	$theme = dirname( __DIR__ );
+	require $theme . '/inc/shop-block-settings.php';
 	require $theme . '/inc/shop-filters-layout-settings.php';
 	require $theme . '/inc/shop-grid-device-settings.php';
 	require $theme . '/inc/shop-filter-look-settings.php';
@@ -95,16 +103,16 @@ namespace SGS\Theme {
 		);
 	};
 
-	// 1. Unset: the readers answer what they answered before the settings moved.
-	$same( array(), $classes( array(), array() ), 'nothing on the blocks, nothing saved: no body class' );
+	// 1. Unset: the readers answer their own defaults.
+	$same( array(), $classes( array(), array() ), 'nothing on the blocks: no body class' );
 	$same( 768, $read( array(), array(), 'SGS\Theme\shop_filter_drawer_breakpoint' ), 'the drawer breakpoint is 768' );
-	$same( array( 'sgs-shop-narrow-grid', 'sgs-shop-drawer-caps' ), $classes( array( 'sgs_shop_narrow_layout' => 'grid', 'sgs_shop_drawer_caps' => true ), array() ), 'saved theme mods still class the body when the blocks carry nothing' );
-	$same( 1100, $read( array( 'sgs_shop_filter_drawer_breakpoint' => 1100 ), array(), 'SGS\Theme\shop_filter_drawer_breakpoint' ), 'a saved drawer breakpoint is still read' );
+	$same( array(), $classes( array( 'sgs_shop_narrow_layout' => 'grid', 'sgs_shop_drawer_caps' => true ), array() ), 'a saved theme mod no longer classes the body' );
+	$same( 768, $read( array( 'sgs_shop_filter_drawer_breakpoint' => 1100 ), array(), 'SGS\Theme\shop_filter_drawer_breakpoint' ), 'a saved theme mod drawer breakpoint is not read' );
 
-	// 2. The blocks win over a saved theme mod, in the reader's shape.
-	$same( 1024, $read( array( 'sgs_shop_filter_drawer_breakpoint' => 1100 ), array( 'sgs_shop_filter_drawer_breakpoint' => 1024 ), 'SGS\Theme\shop_filter_drawer_breakpoint' ), 'the block drawer width beats the theme mod' );
+	// 2. The blocks' values, in the reader's shape (a theme mod saved beside them changes nothing).
+	$same( 1024, $read( array( 'sgs_shop_filter_drawer_breakpoint' => 1100 ), array( 'sgs_shop_filter_drawer_breakpoint' => 1024 ), 'SGS\Theme\shop_filter_drawer_breakpoint' ), 'the block drawer width is read, not the theme mod' );
 	$same( array( 'sgs-shop-narrow-grid' ), $classes( array(), array( 'sgs_shop_narrow_layout' => 'grid' ) ), 'a block narrow layout classes the body' );
-	$same( array(), $classes( array( 'sgs_shop_narrow_layout' => 'grid' ), array( 'sgs_shop_narrow_layout' => 'rows' ) ), 'a block that says rows beats a theme mod that said grid' );
+	$same( array(), $classes( array( 'sgs_shop_narrow_layout' => 'grid' ), array( 'sgs_shop_narrow_layout' => 'rows' ) ), 'a block that says rows classes nothing, whatever a theme mod said' );
 	$same( array( 'sgs-shop-filters-plain', 'sgs-shop-filters-no-desktop-heading' ), $classes( array(), array( 'sgs_shop_filter_panel_style' => 'plain', 'sgs_shop_filter_desktop_heading' => false ) ), 'panel style and the hidden desktop heading class the body' );
 	$same( array( 'sgs-shop-cards-upright' ), $classes( array(), array( '_upright' => true ) ), 'a column count of 2 or more on the product list keeps the cards upright' );
 	$same( array( 'sgs-shop-sort-joined', 'sgs-shop-drawer-caps' ), $classes( array(), array( 'sgs_shop_sort_arrow' => 'joined', 'sgs_shop_drawer_caps' => true ) ), 'sort arrow and drawer capitals class the body' );
@@ -128,7 +136,27 @@ namespace SGS\Theme {
 	// 3. The sort menu's lines and the result count's words come from the blocks.
 	$same( 'Hello %d', $read( array(), array( 'sgs_shop_count_label' => 'Hello %d' ), static fn() => trim( (string) shop_block_setting( 'sgs_shop_count_label', '' ) ) ), 'the count words come from the block' );
 	$same( "price|Cheapest\ndate|Newest", $read( array( 'sgs_shop_sort_menu' => 'old|Old' ), array( 'sgs_shop_sort_menu' => "price|Cheapest\ndate|Newest" ), static fn() => shop_block_setting( 'sgs_shop_sort_menu', '' ) ), 'the sort menu lines come from the block' );
-	$same( 'old|Old', $read( array( 'sgs_shop_sort_menu' => 'old|Old' ), array(), static fn() => shop_block_setting( 'sgs_shop_sort_menu', '' ) ), 'with no block menu the saved lines are read' );
+	$same( '', $read( array( 'sgs_shop_sort_menu' => 'old|Old' ), array(), static fn() => shop_block_setting( 'sgs_shop_sort_menu', '' ) ), 'with no block menu the default is returned, never a saved theme mod' );
+	$same( 'x', $read( array(), array(), static fn() => shop_block_setting( 'sgs_shop_clear_label', 'x' ) ), 'the default passed in is what an unset setting returns' );
+
+	// 4. The stylesheet reads the properties the blocks print, with its own fallbacks, and keeps upright cards under the body classes.
+	$css = (string) file_get_contents( $theme . '/assets/css/woocommerce.css' );
+	$check( str_contains( $css, '--sgs-shop-col-gap: var(--sgs-shop-col-gap-mobile-setting, var(--sgs-shop-gap-phone-setting, 16px));' ), 'css: the mobile column gap reads the mobile setting, then the phone gap, then 16px' );
+	$check( str_contains( $css, 'row-gap: var(--sgs-shop-row-gap-mobile-setting, var(--sgs-shop-gap-phone-setting, var(--sgs-shop-row-gap-setting, 24px)));' ), 'css: the mobile row gap reads the mobile setting, then the phone gap, then the row gap, then 24px' );
+	$same( 0, substr_count( $css, ':where(body:not(.sgs-shop-narrow-grid))' ), 'css: no one-card-a-row rule is guarded by the narrow-grid class alone' );
+	$check( substr_count( $css, ':where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright))' ) >= 15, 'css: the one-card-a-row rules are guarded by both classes: ' . substr_count( $css, ':where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright))' ) );
+
+	// 5. The theme registers no shop setting in the Customizer, reads no theme mod for one, and no longer prints a setting from a theme mod.
+	$same( array(), $GLOBALS['t_hooks_customize'], 'the theme hooks nothing to customize_register' );
+	$reads = array();
+	foreach ( glob( $theme . '/inc/shop-*.php' ) as $file ) {
+		if ( false !== strpos( (string) file_get_contents( $file ), 'get_theme_mod' ) || false !== strpos( (string) file_get_contents( $file ), 'add_setting' ) ) {
+			$reads[] = basename( $file );
+		}
+	}
+	$same( array(), $reads, 'no shop include reads a theme mod or registers a Customizer setting' );
+	$gone = array( 'output_shop_controls_look_style', 'output_shop_filter_look_style', 'output_shop_card_dimensions_style', 'output_shop_grid_device_style', 'output_shop_filter_close_style', 'output_shop_columns_wide_style', 'get_shop_filter_boolean_config', 'shop_filters_boolean_markup' );
+	$same( array(), array_values( array_filter( $gone, static fn( $f ) => function_exists( __NAMESPACE__ . '\\' . $f ) ) ), 'the theme-mod printers and the Customizer one-switch filter are gone' );
 
 	echo "\n$pass passed, $fail failed\n";
 	exit( $fail ? 1 : 0 );

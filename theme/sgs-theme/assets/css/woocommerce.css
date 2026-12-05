@@ -462,7 +462,7 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
  *
  * From the drawer breakpoint up: CSS grid — sidebar left, grid right.
  * Below it (is-enhanced): sidebar is off-canvas; toggle is visible.
- * The breakpoint is the Customizer's Shop Filters > Drawer breakpoint
+ * The breakpoint is the product filters block's Drawer breakpoint setting
  * (`sgs_shop_filter_drawer_breakpoint`, default 768px). Every rule that switches
  * at it lives in shop-filters-drawer.css, which inc/shop-filters-drawer-css.php
  * prints right after this file with its queries set from that value.
@@ -498,7 +498,7 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
  * error, because the per-instance rule still ties it on specificity. */
 .wp-block-sgs-container.sgs-shop-layout {
 	display: grid;
-	/* Customizer > Shop Filters: filter column width and the gap beside it. */
+	/* The shop layout container's setting: filter column width and the gap beside it. */
 	grid-template-columns: var(--sgs-shop-filters-width-setting, 260px) 1fr;
 	gap: var(--sgs-shop-layout-gap-setting, var(--wp--preset--spacing--50, 2rem));
 	align-items: start;
@@ -581,8 +581,7 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
 	   data-sgs-header-sticky="1"). The property defaults to 0px when
 	   unpublished (header not sticky, or JS not yet run), so this is a
 	   no-op everywhere the bug did not exist. The gap below the header is
-	   the Customizer's "Space between the header and the desktop filter
-	   column" (--sgs-shop-filter-sticky-gap), else spacing 40. */
+	   the filter panel container's pin gap setting (--sgs-shop-filter-sticky-gap), else spacing 40. */
 	top: calc(var(--sgs-header-height, 0px) + var(--sgs-shop-filter-sticky-gap, var(--wp--preset--spacing--40, 1.5rem)));
 
 	/* ── Filter skin (brand-derived, palette-agnostic) ──
@@ -612,7 +611,7 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
 
 @media (forced-colors:active){#sgs-shop-filters:not(:focus-visible),.sgs-shop-filters:not(:focus-visible){outline:1px solid CanvasText;outline-offset:-1px}}
 
-/* ── "Filter panel style" setting (Customizer -> Shop Filters). Default
+/* ── "Filter panel style" setting (the product filters block). Default
  * "Panel" is every rule above — unchanged from today. "Plain" adds
  * `sgs-shop-filters-plain` to `<body>` (inc/shop-filters-layout-settings.php)
  * and strips the fill/border/radius/padding/shadow this element carries in
@@ -664,8 +663,8 @@ body.sgs-shop-filters-plain .sgs-shop-filters.sgs-pressed:not(:modal),
 	margin-bottom: var(--wp--preset--spacing--30, 1rem);
 }
 
-/* Customizer > Shop Filters "Show the Filter heading above the desktop filter
-   column" off: the non-modal (desktop sidebar) panel keeps its heading for
+/* The product filters block's "Show the Filter heading above the desktop filter
+   column" setting, off: the non-modal (desktop sidebar) panel keeps its heading for
    screen readers only; the modal drawer is untouched. */
 body.sgs-shop-filters-no-desktop-heading .sgs-shop-filters:not(:modal) .sgs-shop-filters__header {
 	position: absolute;
@@ -694,7 +693,7 @@ body.sgs-shop-filters-no-desktop-heading .sgs-shop-filters:not(:modal) .sgs-shop
 	cursor: pointer;
 }
 
-/* The close glyph's size and line thickness (Customizer > Shop Filters, inc/shop-filter-close-settings.php).
+/* The close glyph's size and line thickness (the product filters block's close icon settings).
    The fallbacks are the 20px and the 2 the SVG markup carries (inc/shop-filters-first-paint.php,
    assets/js/sgs-shop-filters.js, templates/archive-product.html), so a site that sets neither renders as before;
    a CSS declaration outranks the SVG's presentation attributes. */
@@ -1276,8 +1275,8 @@ body.woocommerce-cart .with-empty-cart-icon,
  * --sgs-shop-card-min, so no column number is hardcoded and mobile still resolves
  * to one full-width readable card with no breakpoint involved.
  *
- * Both values are configurable per site (Customizer -> Shop Filters ->
- * "Gap between product cards" / "Product card minimum width"; output as the
+ * Both values are configurable per site (the product list block's
+ * gap and card minimum width settings; output as the
  * `--sgs-shop-col-gap-setting` / `--sgs-shop-card-min-setting` custom
  * properties by inc/shop-filters-layout-settings.php). No setting configured
  * -> the 24px / 240px fallbacks below apply, so an existing site renders
@@ -1412,8 +1411,8 @@ body.woocommerce-cart .with-empty-cart-icon,
  * to size each column's WIDTH exactly as 10c already does — no card-size
  * value is duplicated here.
  *
- * `--sgs-shop-columns-wide` is configurable (Customizer -> Shop Filters ->
- * "Product columns once the grid is wide"; output as this custom property by
+ * `--sgs-shop-columns-wide` is configurable (the product list block's
+ * "Product columns once the grid is wide" setting; output as this custom property by
  * inc/shop-filters-settings.php::output_shop_columns_wide_style()). No
  * setting configured -> the `4` fallback below applies, so an existing site
  * renders unchanged. A CONTAINER query, not a viewport media query, matching
@@ -1425,8 +1424,8 @@ body.woocommerce-cart .with-empty-cart-icon,
 	}
 }
 
-/* ── 10f. "Product grid on narrow screens" setting (Customizer -> Shop
- * Filters). Default "Rows" is every rule in this container query, below —
+/* ── 10f. "Product grid on narrow screens" setting (the shop
+ * layout block). Default "Rows" is every rule in this container query, below —
  * unchanged from today, so an unconfigured site is unaffected. Each row-mode
  * selector is guarded with `:where(body:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright))`, a
  * zero-specificity wrapper (`:where()` never adds to the specificity of its
@@ -1616,8 +1615,8 @@ body.woocommerce-cart .with-empty-cart-icon,
  * than two squashed ones. No column count is stated here either. */
 @media ( max-width: 767.98px ) {
 	.sgs-shop-layout .wc-block-product-template {
-		/* Customizer > Shop Filters: the mobile column and row gaps (inc/shop-grid-device-settings.php) first,
-		   then the phone gap that sets both (inc/shop-filter-look-settings.php), then today's defaults. */
+		/* The product list block's mobile column and row gaps first,
+		   then its phone gap that sets both, then today's defaults. */
 		--sgs-shop-col-gap: var(--sgs-shop-col-gap-mobile-setting, var(--sgs-shop-gap-phone-setting, 16px));
 
 		row-gap: var(--sgs-shop-row-gap-mobile-setting, var(--sgs-shop-gap-phone-setting, var(--sgs-shop-row-gap-setting, 24px)));
@@ -1916,7 +1915,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 	border: 1px solid var(--sgs-btn-border);
 	border-radius: var(--wp--custom--border-radius--pill, 9999px);
 	font-family: inherit;
-	/* Customizer > Shop Filters option text size (inc/shop-filter-look-settings.php). */
+	/* The attribute filter chips block's option text size setting. */
 	font-size: var(--sgs-filter-option-size, var(--wp--preset--font-size--small));
 	line-height: 1.2;
 	color: var(--sgs-btn-color);
@@ -1991,14 +1990,14 @@ body.woocommerce-cart .with-empty-cart-icon,
 	align-items: center;
 	gap: 0.625rem;
 	min-height: 44px;
-	font-size: var(--sgs-filter-list-size, 0.875rem); /* Customizer > Shop Filters */
+	font-size: var(--sgs-filter-list-size, 0.875rem); /* the checkbox list block's setting */
 	font-weight: var(--sgs-filter-list-weight, 400);
 	color: var(--wp--preset--color--text, #1e1e1e);
 	cursor: pointer;
 	padding: var(--sgs-filter-list-row, 0.125rem) 0;
 }
 
-/* Label hover colour (Customizer > Shop Filters). The body class is present only when the colour is set,
+/* Label hover colour (the checkbox list block's setting). The body class is present only when the colour is set,
    so an unset site keeps its labels' own hover behaviour. */
 .sgs-shop-list-hover .sgs-shop-filters .wc-block-components-product-filter-checkbox-list__item label.sgs-pressed,
 :where(:root:not(.sgs-touch-input)) .sgs-shop-list-hover .sgs-shop-filters .wc-block-components-product-filter-checkbox-list__item label:hover,
@@ -2013,8 +2012,8 @@ body.woocommerce-cart .with-empty-cart-icon,
 
 /* Checkbox-list tick boxes on a site that opted in to the shared tick box look (assets/css/choice-controls.css; the body
  * class `sgs-choice-controls`): the native box, undoing the drawn box WooCommerce gives its own list input (appearance
- * none, a border, a fill) and hiding WooCommerce's SVG tick, which only belongs to that drawn box. The Customizer's tick-box
- * size, when set, overrides the site-wide size here. */
+ * none, a border, a fill) and hiding WooCommerce's SVG tick, which only belongs to that drawn box. The checkbox list block's tick-box
+ * size setting, when set, overrides the site-wide size here. */
 :where(body.sgs-choice-controls) .sgs-shop-filters.sgs-shop-filters .wc-block-components-checkbox input[type="checkbox"],
 :where(body.sgs-choice-controls) .sgs-shop-filters.sgs-shop-filters .wc-block-product-filter-checkbox-list input[type="checkbox"] {
 	appearance: auto;
@@ -2034,7 +2033,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 :where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-product-filter-checkbox-list input[type="checkbox"] {
 	appearance: none;
 	-webkit-appearance: none;
-	width: var(--sgs-filter-box-size, 18px); /* Customizer > Shop Filters */
+	width: var(--sgs-filter-box-size, 18px); /* the checkbox list block's setting */
 	height: var(--sgs-filter-box-size, 18px);
 	min-width: var(--sgs-filter-box-size, 18px);
 	border: var(--sgs-filter-box-border, 2px) solid color-mix(in srgb, var(--wp--preset--color--text, #1e1e1e) 40%, transparent);
@@ -2267,7 +2266,7 @@ body.woocommerce-cart .with-empty-cart-icon,
 :where(:root:not(.sgs-touch-input)) :is( .sgs-shop-filters__group:has( .sgs-filter-swatches ), .sgs-filter-swatches + .wp-block-woocommerce-product-filter-attribute ) button.wc-block-product-filter-chips__item:hover {
 	background: var(--sgs-swatch, var(--wp--preset--color--surface-alt));
 	border-color: var(--wp--preset--color--border-strong, var(--sgs-filter-line));
-	/* Customizer > Shop Filters swatch growth (inc/shop-filter-look-settings.php). */
+	/* The attribute filter chips block's swatch growth setting. */
 	transform: scale(var(--sgs-swatch-hover-scale, 1.08));
 }
 
@@ -2292,8 +2291,8 @@ body.woocommerce-cart .with-empty-cart-icon,
 /* ── Boolean attribute toggle ("Polarised only" — any yes/no attribute term) ──
  *
  * Built by assets/js/sgs-shop-filters-extras.js, inserted at the top of the
- * scrollable panel (above the accordion groups) only when the Customizer
- * setting resolves to a real attribute + term. A standard checkbox styled as
+ * scrollable panel (above the accordion groups) only when the one-switch filter block
+ * resolves to a real attribute + term. A standard checkbox styled as
  * a switch — `role="switch"` + `aria-checked` kept in sync by the JS — rather
  * than a bespoke ARIA widget, so screen readers announce it as an on/off
  * control with native keyboard support (Space toggles a checkbox already). */
@@ -2367,8 +2366,8 @@ body.woocommerce-cart .with-empty-cart-icon,
 	color: var(--wp--preset--color--text, #1e1e1e);
 }
 
-/* ── 8i. The "plain" filter panel (Customizer > Shop Filters > Filter panel
- * style: plain, body.sgs-shop-filters-plain): each group a 52px heading row
+/* ── 8i. The "plain" filter panel (the product filters block's Filter panel
+ * style setting: plain, body.sgs-shop-filters-plain): each group a 52px heading row
  * ruled below, its options 18px clear of the rule, and the one-switch toggle a
  * row of its own with the label left and the switch right. ── */
 .sgs-shop-filters-plain .sgs-shop-filters__group,
@@ -2442,7 +2441,7 @@ body.sgs-shop-filters-plain .sgs-shop-filters__sheet-footer .sgs-shop-filters__c
 	border: 1px solid var(--sgs-filter-line, var(--wp--preset--color--border));
 }
 
-/* Customizer > Shop Filters "Drawer buttons in capitals" (inc/shop-filter-look-settings.php). */
+/* The product filters block's "Drawer buttons in capitals" setting. */
 body.sgs-shop-drawer-caps .sgs-shop-filters__sheet-footer .sgs-shop-filters__apply,
 body.sgs-shop-drawer-caps .sgs-shop-filters__sheet-footer .sgs-shop-filters__clear-all {
 	text-transform: uppercase;
@@ -2618,7 +2617,7 @@ select.orderby,
 .wc-block-product-sort-select select,
 .wp-block-woocommerce-product-sort-select select {
 	font-family: inherit;
-	font-size: var(--sgs-shop-sort-size, 0.9375rem); /* Customizer > Shop Filters > Sort menu text size */
+	font-size: var(--sgs-shop-sort-size, 0.9375rem); /* the catalog sorting block's text size setting */
 	line-height: 1.2;
 	color: var(--wp--preset--color--text);
 	background-color: var(--wp--preset--color--surface-alt, var(--wp--preset--color--surface));
@@ -2637,7 +2636,7 @@ select.orderby,
 	background-repeat: no-repeat;
 }
 
-/* Customizer > Shop Filters > Sort menu arrow: the browser's own. */
+/* The catalog sorting block's sort menu arrow setting: the browser's own. */
 body.sgs-shop-sort-native .sgs-shop-toolbar select,
 body.sgs-shop-sort-native select.orderby,
 body.sgs-shop-sort-native .wc-block-product-sort-select select,
@@ -2650,19 +2649,19 @@ body.sgs-shop-sort-native .wp-block-woocommerce-product-sort-select select {
 /* WooCommerce's inline rule for the sort select sets `font-size: inherit` and
  * `field-sizing: content` (the select shrinks to its chosen option) at (0,3,1), which
  * beats the toolbar rule above. Same specificity here, loaded after it: the select reads
- * Customizer > Shop Filters > Sort menu text size, and is as wide as its longest option
+ * the catalog sorting block's text size setting, and is as wide as its longest option
  * like a native select. */
 .woocommerce.wc-block-catalog-sorting select.orderby {
 	font-size: var(--sgs-shop-sort-size, 0.9375rem);
 	field-sizing: fixed;
 }
 
-/* The sort dropdown's open list, joined to its button. Opt-in: Customizer > Shop Filters > Sort menu arrow = "A joined list"
+/* The sort dropdown's open list, joined to its button. Opt-in: the catalog sorting block's sort menu arrow setting = "A joined list"
  * puts `sgs-shop-sort-joined` on <body>, so a site that does not choose it renders exactly as before. Where the browser supports a customisable select
  * (`appearance: base-select`, Chromium only) the list takes the button's own border, fill and text through
  * `inherit` (so the block's Sort control look settings carry over), is as wide as the button, and meets it with no
  * gap; the button's bottom corners square off while the list is open. Every other browser, and a site that
- * picked the browser's own arrow in the Customizer (`sgs-shop-sort-native`), keeps the standard dropdown. */
+ * picked the browser's own arrow in the sort menu arrow setting (`sgs-shop-sort-native`), keeps the standard dropdown. */
 @supports (appearance: base-select) {
 	body.sgs-shop-sort-joined select.orderby,
 	body.sgs-shop-sort-joined select.orderby::picker(select) {
@@ -2678,7 +2677,7 @@ body.sgs-shop-sort-native .wp-block-woocommerce-product-sort-select select {
 		 * as wide as the menu's longest option: half an em a character plus three em for the option's padding and
 		 * its tick column (measured: an 18-character menu's list is 174.8px at 15px type, so two em fell 10px
 		 * short and the list stuck out past the button). WooCommerce's longest ("Sort by price: high to low",
-		 * 26 characters) gives 16em; a site with its own menu (Customizer > Shop Filters > Sort menu) gets its own
+		 * 26 characters) gives 16em; a site with its own menu (the catalog sorting block's sort menu setting) gets its own
 		 * longest label through --sgs-shop-sort-chars. */
 		min-inline-size: calc(var(--sgs-shop-sort-chars, 26) * 0.5em + 3em);
 	}
@@ -2846,8 +2845,8 @@ body.sgs-shop-sort-joined select.orderby option:focus-visible {
 }
 
 /* (6) "Filters" is the panel's title and the group labels sit beneath it, but
- * both measured 16px, so the hierarchy read flat. Customizer > Shop Filters
- * "Filter panel heading size" sets --sgs-filter-heading-size. */
+ * both measured 16px, so the hierarchy read flat. The product filters block's
+ * "Filter panel heading size" setting sets --sgs-filter-heading-size. */
 .sgs-shop-filters .sgs-shop-filters__heading {
 	font-size: var(--sgs-filter-heading-size, var(--wp--preset--font-size--large));
 	line-height: 1.2;
@@ -3081,7 +3080,7 @@ body.sgs-shop-sort-joined select.orderby option:focus-visible {
 	}
 }
 
-/* ── 8k. Toolbar and filter looks (Customizer > Shop Filters; inc/shop-controls-look-settings.php) ── */
+/* ── 8k. Toolbar and filter looks (the shop blocks' settings; inc/shop-controls-look-settings.php) ── */
 
 /* A checkbox-list option's count keeps the regular weight whatever the name's weight. */
 .sgs-shop-filters .wc-block-product-filter-checkbox-list__count {
@@ -3209,7 +3208,7 @@ dialog.sgs-shop-filters:modal .sgs-shop-filters__group {
 	font-size: 1em;
 }
 
-/* Chosen filters in a row under the title (Customizer > Chosen filters place;
+/* Chosen filters in a row under the title (the chosen filters place setting;
    assets/js/sgs-shop-filters-chosen.js). The panel's own copy steps aside. */
 body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-active {
 	display: none; /* (0,3,1): beats the one-line layout for chips kept in the panel */

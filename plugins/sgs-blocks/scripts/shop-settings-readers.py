@@ -9,9 +9,9 @@ A shop setting the theme must read before or outside its owner block's render (t
 media queries, the body classes, the render filters) is marked "read": "R" (or "also_read": true) in
 plugins/sgs-blocks/includes/woocommerce/shop-settings/settings.json. The theme reads those through
 theme/sgs-theme/inc/shop-block-settings.php::shop_block_setting(), which answers with the owner block's saved attribute and
-falls back to the theme mod, so a site whose template carries none of the attributes reads what it read before. This script
-finds each remaining literal `get_theme_mod( '<id>'` read of such an id in theme/sgs-theme/inc/shop-*.php and rewrites it. A read
-whose id is a variable is listed for a hand edit: only the author knows which ids the loop names.
+falls back to the caller's default; no shop setting is a theme mod any more. This script finds a `get_theme_mod( '<id>'` read of
+such an id in theme/sgs-theme/inc/shop-*.php (none should remain) and rewrites it. A read whose id is a variable is listed
+for a hand edit: only the author knows which ids the loop names.
 """
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 <?php
 /**
- * Standalone runner: the drawer CSS is printed from `sgs_shop_filter_drawer_breakpoint`
- * (inc/shop-filters-drawer-css.php). At the default (unset, 768, or a value that is not a
+ * Standalone runner: the drawer CSS is printed from `sgs_shop_filter_drawer_breakpoint`, the product filters block's
+ * saved drawer breakpoint (inc/shop-filters-drawer-css.php). At the default (unset, 768, or a value that is not a
  * positive number) it is assets/css/shop-filters-drawer.css unchanged; at another value every
  * drawer query moves to just below it and the sidebar query to it, in the source file and in its
  * minified form.
@@ -16,16 +16,13 @@
 
 namespace {
 	define( 'ABSPATH', __DIR__ );
-	$GLOBALS['t_mods']       = array();
+	$GLOBALS['t_block']      = array();
 	$GLOBALS['t_inline_css'] = array();
 	$GLOBALS['t_style_off']  = false;
 	$GLOBALS['t_file']       = dirname( __DIR__ ) . '/assets/css/shop-filters-drawer.css';
 	function add_action( ...$a ) {}
 	function absint( $v ) {
 		return abs( (int) $v );
-	}
-	function get_theme_mod( $name, $default = false ) {
-		return array_key_exists( $name, $GLOBALS['t_mods'] ) ? $GLOBALS['t_mods'][ $name ] : $default;
 	}
 	function get_theme_file_path( $rel ) {
 		return $GLOBALS['t_file'];
@@ -38,12 +35,19 @@ namespace {
 	}
 }
 
+namespace SGS\Blocks {
+	/** The plugin's read, replaced by the saved template of the test: setting id => value. */
+	function sgs_shop_setting( string $id ) {
+		return array_key_exists( $id, $GLOBALS['t_block'] ) ? $GLOBALS['t_block'][ $id ] : null;
+	}
+}
+
 namespace SGS\Theme {
 	require dirname( __DIR__ ) . '/inc/shop-filters-drawer-css.php';
 
-	/** The CSS the theme prints for a saved option value (null: never saved). */
+	/** The CSS the theme prints for a saved block value (null: the block carries none). */
 	$printed = static function ( $saved ): string {
-		$GLOBALS['t_mods']       = null === $saved ? array() : array( 'sgs_shop_filter_drawer_breakpoint' => $saved );
+		$GLOBALS['t_block']      = null === $saved ? array() : array( 'sgs_shop_filter_drawer_breakpoint' => $saved );
 		$GLOBALS['t_inline_css'] = array();
 		output_shop_filter_drawer_style();
 		$out = $GLOBALS['t_inline_css'];
@@ -89,7 +93,7 @@ namespace SGS\Theme {
 	$check( preg_replace( '/@media[^{]*/', '', $css ) === preg_replace( '/@media[^{]*/', '', $source ), '1060: only the queries change' );
 	$check(
 		array( '@media ( max-width: 781.98px )' => 6, '@media ( min-width: 782px )' => 1 ) === $queries( $printed( 782 ) ),
-		'782 saved (the default before 2026-12-04): drawer queries at 781.98px, sidebar at 782px'
+		'782 saved: drawer queries at 781.98px, sidebar at 782px'
 	);
 	$check(
 		array( '@media ( max-width: 599.98px )' => 6, '@media ( min-width: 600px )' => 1 ) === $queries( $printed( '600' ) ),

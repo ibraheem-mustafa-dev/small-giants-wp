@@ -1,6 +1,6 @@
 <?php
 /**
- * Shop "Load more" mode (Spec 30 FR-30-3b): the Customizer settings, the page size, the `sgs_batches` URL parameter
+ * Shop "Load more" mode (Spec 30 FR-30-3b): the settings read from the product collection block, the page size, the `sgs_batches` URL parameter
  * and the settings handed to the client module.
  *
  * With the mode on, a shop or product-category archive renders `P` products (the batch size). The URL parameter
@@ -23,87 +23,6 @@ const SHOP_LOAD_MORE_MODULE      = '@sgs/shop-load-more';
 const SHOP_LOAD_MORE_MODULE_PATH = 'assets/js/sgs-shop-load-more.js';
 
 /**
- * Register the controls in the existing Shop Filters section.
- *
- * @param \WP_Customize_Manager $wp_customize Customizer manager.
- * @return void
- */
-function register_shop_load_more_customizer_settings( \WP_Customize_Manager $wp_customize ): void {
-	$fields = array(
-		'sgs_shop_pagination_mode'         => array(
-			'type'     => 'select',
-			'label'    => __( 'Shop pagination', 'sgs-theme' ),
-			'choices'  => array(
-				'load_more' => __( 'Load more button', 'sgs-theme' ),
-				'pages'     => __( 'Numbered pages', 'sgs-theme' ),
-			),
-			'default'  => 'load_more',
-			'sanitize' => __NAMESPACE__ . '\sanitize_shop_pagination_mode',
-		),
-		'sgs_shop_batch_size'              => array(
-			'type'        => 'number',
-			'label'       => __( 'Load more: products per batch (also the first load on a phone)', 'sgs-theme' ),
-			'default'     => 24,
-			'sanitize'    => __NAMESPACE__ . '\sanitize_shop_batch_size',
-			'input_attrs' => array(
-				'min' => 12,
-				'max' => 60,
-			),
-		),
-		'sgs_shop_desktop_first_load'      => array(
-			'type'        => 'number',
-			'label'       => __( 'Load more: products shown on a wide screen before the button (rounded up to whole batches)', 'sgs-theme' ),
-			'default'     => 120,
-			'sanitize'    => __NAMESPACE__ . '\sanitize_shop_desktop_first_load',
-			'input_attrs' => array(
-				'min' => 24,
-				'max' => SHOP_LOAD_MORE_MAX_ITEMS,
-			),
-		),
-		'sgs_shop_load_more_label'         => array(
-			'type'     => 'text',
-			'label'    => __( 'Load more: button wording', 'sgs-theme' ),
-			'default'  => __( 'Load more', 'sgs-theme' ),
-			'sanitize' => 'sanitize_text_field',
-		),
-		'sgs_shop_load_more_count_label'   => array(
-			'type'     => 'text',
-			/* translators: %1$d and %2$d are shown as typed: they mark where the setting puts the numbers. */
-			'label'    => __( 'Load more: count wording, with %1$d for the products shown and %2$d for all of them', 'sgs-theme' ),
-			/* translators: %1$d is the number of products shown, %2$d the number in the list. */
-			'default'  => __( 'Showing %1$d of %2$d products', 'sgs-theme' ),
-			'sanitize' => 'sanitize_text_field',
-		),
-		'sgs_shop_load_more_loading_label' => array(
-			'type'     => 'text',
-			'label'    => __( 'Load more: button wording while loading', 'sgs-theme' ),
-			'default'  => __( 'Loading…', 'sgs-theme' ),
-			'sanitize' => 'sanitize_text_field',
-		),
-	);
-	foreach ( $fields as $id => $field ) {
-		$wp_customize->add_setting(
-			$id,
-			array(
-				'default'           => $field['default'],
-				'sanitize_callback' => $field['sanitize'],
-			)
-		);
-		$wp_customize->add_control(
-			$id,
-			array(
-				'section'     => 'sgs_shop_filters',
-				'type'        => $field['type'],
-				'label'       => $field['label'],
-				'choices'     => $field['choices'] ?? array(),
-				'input_attrs' => $field['input_attrs'] ?? array(),
-			)
-		);
-	}
-}
-add_action( 'customize_register', __NAMESPACE__ . '\register_shop_load_more_customizer_settings', 20 );
-
-/**
  * Sanitise the pagination mode.
  *
  * @param mixed $value Raw value.
@@ -111,26 +30,6 @@ add_action( 'customize_register', __NAMESPACE__ . '\register_shop_load_more_cust
  */
 function sanitize_shop_pagination_mode( $value ): string {
 	return 'pages' === $value ? 'pages' : 'load_more';
-}
-
-/**
- * Sanitise the batch size: a whole number from 12 to 60.
- *
- * @param mixed $value Raw value.
- * @return int
- */
-function sanitize_shop_batch_size( $value ): int {
-	return max( 12, min( 60, absint( $value ) ) );
-}
-
-/**
- * Sanitise the wide-screen first load: a whole number from 24 to 200.
- *
- * @param mixed $value Raw value.
- * @return int
- */
-function sanitize_shop_desktop_first_load( $value ): int {
-	return max( 24, min( SHOP_LOAD_MORE_MAX_ITEMS, absint( $value ) ) );
 }
 
 /**

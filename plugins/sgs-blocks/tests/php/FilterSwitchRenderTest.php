@@ -1,11 +1,11 @@
 <?php
 /**
- * Tests: sgs/filter-switch prints the same one-switch filter the theme prints from its Customizer settings.
+ * Tests: sgs/filter-switch prints the one-switch filter the theme's panel rules draw.
  *
- * Renders the REAL src/blocks/filter-switch/render.php in the QA harness (a child process) and the theme's own
- * shop_filters_boolean_markup() in a second child process, both against the same taxonomy doubles
- * (tests/php/stubs/filter-switch-stubs.php), and compares them. The block wraps the switch in its own root (the
- * wp-block class, the query parameter and the term view.js reads); the switch markup inside it is the theme's, byte for byte.
+ * Renders the REAL src/blocks/filter-switch/render.php in the QA harness (a child process) against taxonomy doubles
+ * (tests/php/stubs/filter-switch-stubs.php). The block wraps the switch in its own root (the wp-block class, the query
+ * parameter and the term view.js reads); the switch markup inside it is pinned below byte for byte, because the theme's
+ * `.sgs-shop-filters__bool-filter*` rules in assets/css/woocommerce.css select on exactly those classes.
  *
  * Run with:
  *   vendor/bin/phpunit --filter FilterSwitchRenderTest
@@ -27,50 +27,36 @@ final class FilterSwitchRenderTest extends TestCase {
 		'product_tag'  => array( 'sale' => 'On sale' ),
 	);
 
-	/** The theme mods a Customizer-configured attribute switch holds. */
-	private const THEME_MODS = array(
-		'sgs_shop_filter_boolean_enabled'   => true,
-		'sgs_shop_filter_boolean_attribute' => 'lens-type',
-		'sgs_shop_filter_boolean_term'      => 'polarised',
-	);
+	/** The switch markup the theme's stylesheet draws, for the words and the on/off state. */
+	private static function switch_markup( string $words, bool $on = false ): string {
+		return '<div class="sgs-shop-filters__bool-filter"><label class="sgs-shop-filters__bool-filter-label">'
+			. '<input type="checkbox" role="switch" class="sgs-shop-filters__bool-filter-input sgs-focus-source"' . ( $on ? ' checked' : '' ) . ' aria-checked="' . ( $on ? 'true' : 'false' ) . '">'
+			. '<span class="sgs-shop-filters__bool-filter-switch sgs-focus-proxy" aria-hidden="true"></span>'
+			. '<span class="sgs-shop-filters__bool-filter-text">' . $words . '</span></label></div>';
+	}
 
-	/** The same switch as block attributes. */
+	/** An attribute switch as block attributes. */
 	private const ATTRS = array(
 		'enabled'   => true,
 		'attribute' => 'lens-type',
 		'term'      => 'polarised',
 	);
 
-	private function with_state( array $get, array $mods, callable $run ): string {
+	private function with_state( array $get, callable $run ): string {
 		putenv( 'SGS_T_TERMS=' . json_encode( self::TERMS, JSON_THROW_ON_ERROR ) );
 		putenv( 'SGS_T_GET=' . json_encode( (object) $get, JSON_THROW_ON_ERROR ) );
-		putenv( 'SGS_T_MODS=' . json_encode( (object) $mods, JSON_THROW_ON_ERROR ) );
 		try {
 			return $run();
 		} finally {
 			putenv( 'SGS_T_TERMS' );
 			putenv( 'SGS_T_GET' );
-			putenv( 'SGS_T_MODS' );
 		}
-	}
-
-	/** What the theme prints for these theme mods and request parameters. */
-	private function theme_markup( array $mods, array $get = array() ): string {
-		return $this->with_state(
-			$get,
-			$mods,
-			fn() => (string) shell_exec(
-				escapeshellarg( PHP_BINARY ) . ' -d auto_prepend_file=' . escapeshellarg( __DIR__ . '/stubs/filter-switch-stubs.php' )
-				. ' ' . escapeshellarg( __DIR__ . '/stubs/filter-switch-theme-markup.php' ) . ' 2>&1'
-			)
-		);
 	}
 
 	/** What the block prints for these attributes and request parameters. */
 	private function block_html( array $attrs, array $get = array() ): string {
 		return $this->with_state(
 			$get,
-			array(),
 			function () use ( $attrs ) {
 				$harness = dirname( __DIR__, 2 ) . '/scripts/qa/lib/render-css-harness.php';
 				$attrs_f = tempnam( sys_get_temp_dir(), 'sgsfs' );
@@ -97,16 +83,13 @@ final class FilterSwitchRenderTest extends TestCase {
 		return array( 'attrs' => $m[1], 'inner' => $m[2] );
 	}
 
-	public function test_unset_attributes_and_default_theme_mods_both_print_nothing(): void {
-		$this->assertSame( '', $this->theme_markup( array() ) );
+	public function test_unset_attributes_print_nothing(): void {
 		$this->assertSame( '', $this->block_html( array() ) );
 	}
 
-	public function test_an_attribute_switch_prints_the_themes_markup_byte_for_byte(): void {
-		$theme = $this->theme_markup( self::THEME_MODS );
-		$this->assertStringContainsString( 'Polarised only', $theme );
+	public function test_an_attribute_switch_prints_the_markup_the_themes_rules_draw_byte_for_byte(): void {
 		$block = $this->split_root( $this->block_html( self::ATTRS ) );
-		$this->assertSame( $theme, $block['inner'] );
+		$this->assertSame( self::switch_markup( 'Polarised only' ), $block['inner'] );
 	}
 
 	public function test_the_root_carries_the_wp_block_class_and_what_view_js_reads(): void {
@@ -117,17 +100,10 @@ final class FilterSwitchRenderTest extends TestCase {
 		$this->assertStringContainsString( 'data-sgs-filter-switch-term="polarised"', $root );
 	}
 
-	public function test_a_tag_switch_with_its_own_words_matches_the_theme_and_uses_the_tags_parameter(): void {
-		$mods  = array(
-			'sgs_shop_filter_boolean_enabled' => true,
-			'sgs_shop_filter_boolean_source'  => 'tag',
-			'sgs_shop_filter_boolean_term'    => 'sale',
-			'sgs_shop_filter_boolean_label'   => 'Show sale items',
-		);
+	public function test_a_tag_switch_with_its_own_words_uses_the_tags_parameter(): void {
 		$attrs = array( 'source' => 'tag', 'term' => 'sale', 'label' => 'Show sale items' );
 		$block = $this->split_root( $this->block_html( $attrs ) );
-		$this->assertSame( $this->theme_markup( $mods ), $block['inner'] );
-		$this->assertStringContainsString( 'Show sale items', $block['inner'] );
+		$this->assertSame( self::switch_markup( 'Show sale items' ), $block['inner'] );
 		$this->assertStringContainsString( 'data-sgs-filter-switch-param="tags"', $block['attrs'] );
 	}
 
@@ -137,10 +113,8 @@ final class FilterSwitchRenderTest extends TestCase {
 	}
 
 	public function test_the_switch_is_on_when_the_request_already_carries_the_term(): void {
-		$get   = array( 'filter_lens-type' => 'photochromic,polarised' );
-		$theme = $this->theme_markup( self::THEME_MODS, $get );
-		$this->assertStringContainsString( ' checked aria-checked="true"', $theme );
-		$this->assertSame( $theme, $this->split_root( $this->block_html( self::ATTRS, $get ) )['inner'] );
+		$get = array( 'filter_lens-type' => 'photochromic,polarised' );
+		$this->assertSame( self::switch_markup( 'Polarised only', true ), $this->split_root( $this->block_html( self::ATTRS, $get ) )['inner'] );
 
 		$other = array( 'filter_lens-type' => 'photochromic' );
 		$this->assertStringContainsString( 'aria-checked="false"', $this->split_root( $this->block_html( self::ATTRS, $other ) )['inner'] );

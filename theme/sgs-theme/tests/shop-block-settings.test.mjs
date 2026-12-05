@@ -41,11 +41,11 @@ after( async () => {
 const cssFor = ( block, attrs ) => execFileSync( 'php', [ RUNNER, '--print', block, JSON.stringify( attrs ) ], { encoding: 'utf8' } );
 
 /** The fixture at a width with a block's printed CSS applied; `scoped` is the selector of the element that is the block's root. */
-async function open( width, block, attrs, scoped ) {
+async function open( width, block, attrs, scoped, bodyClasses = '' ) {
 	const page = await browser.newPage( { viewport: { width, height: 900 } } );
 	await page.goto( FIXTURE );
 	const css = cssFor( block, attrs );
-	await page.evaluate( ( { text, selector, marker, scope } ) => {
+	await page.evaluate( ( { text, selector, marker, scope, classes } ) => {
 		const root = document.querySelector( selector );
 		if ( text !== '' ) {
 			root.classList.add( marker, scope );
@@ -53,7 +53,8 @@ async function open( width, block, attrs, scoped ) {
 		const style = document.createElement( 'style' );
 		style.textContent = text;
 		document.head.append( style );
-	}, { text: css, selector: scoped, marker: MARKER, scope: SCOPE } );
+		document.body.className += ' ' + classes;
+	}, { text: css, selector: scoped, marker: MARKER, scope: SCOPE, classes: bodyClasses } );
 	return page;
 }
 
@@ -65,6 +66,7 @@ const layout = ( page ) => page.evaluate( () => {
 		columns: [ ...grid.children ].filter( ( c ) => Math.abs( c.getBoundingClientRect().top - top ) < 1 ).length,
 		columnGap: cs.columnGap,
 		rowGap: cs.rowGap,
+		cardDirection: getComputedStyle( grid.querySelector( '.product-card' ) ).flexDirection,
 	};
 } );
 
@@ -145,4 +147,28 @@ test( 'the drawer close icon and the panel heading take the filter block\'s size
 	const got = await read( set );
 	assert.deepEqual( [ got.width, got.strokeWidth, got.heading ], [ '28px', '3px', '30px' ] );
 	await set.close();
+} );
+
+test( 'a block column count wins over the narrow-grid body class and over the wide container rule', async () => {
+	const page = await open( 1440, 'woocommerce/product-template', { sgsShopGridColumns: { desktop: 3 } }, LIST, 'sgs-shop-narrow-grid' );
+	assert.equal( ( await layout( page ) ).columns, 3 );
+	await page.close();
+	// At 1440 the fixture's grid is 1400px wide: past the 1280px container rule that gives 4 columns when no count is set.
+	const plain = await open( 1440, 'woocommerce/product-template', {}, LIST );
+	assert.equal( ( await layout( plain ) ).columns, 4, 'no count: the wide container rule still gives 4' );
+	await plain.close();
+} );
+
+test( 'a mobile count of 2 keeps the cards upright in the narrow grid; the same grid set by a minimum width shows one-a-row strips', async () => {
+	// The theme adds `sgs-shop-cards-upright` to <body> when the product list block carries a count of 2 or more (add_shop_grid_device_body_class).
+	const fixed = await open( 375, 'woocommerce/product-template', { sgsShopGridColumns: { mobile: 2 } }, LIST, 'sgs-shop-cards-upright' );
+	const fixedGot = await layout( fixed );
+	assert.equal( fixedGot.columns, 2 );
+	assert.notEqual( fixedGot.cardDirection, 'row', 'upright cards under a fixed count of 2' );
+	await fixed.close();
+	const auto = await open( 375, 'woocommerce/product-template', { sgsShopCardMinWidth: { mobile: '150px' } }, LIST );
+	const autoGot = await layout( auto );
+	assert.equal( autoGot.columns, 2 );
+	assert.equal( autoGot.cardDirection, 'row', 'the one-a-row strip under the automatic grid' );
+	await auto.close();
 } );
