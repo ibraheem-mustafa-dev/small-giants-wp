@@ -119,6 +119,7 @@ GENERIC_FILES = {
     'components/button-kit/BuiltinButtonPanelBody.js': ('spacing', "the built-in button kit's size and minimum height: box lengths, each attribute name built from the registry as prefix + base"),
     'components/carousel-dots/CarouselDotsPanelBody.js': ('spacing', "the carousel dots kit's dot size, current dot width, gap, border width and radius: box lengths, each attribute name built from the registry as prefix + base"),
     'blocks/account/CellPanels.js': ('spacing', "the account block's gap, margin, padding-side, width, min-height, radius and rule-width rows: box lengths, each row named in the file's row tables"),
+    'blocks/extensions/shop-settings/panels.js': ('mixed-loop', "the shop settings table's length rows (includes/woocommerce/shop-settings/settings.json): each row's scale is chosen from its `role` column, typography rows on the font-size scale and every other row on spacing, so the mount must pass the scale on as an expression"),
 }
 EXTENSION_ATTRS =sorted(k.split('/', 1)[1] for k in ROLE_EXCEPTIONS if k.startswith('extension/'))
 
@@ -519,6 +520,10 @@ def self_test():
     neg = classify({'owners': ['sgs/x'], 'attrs': ['nope'], 'storage': 'string'}, {}, {})
     if neg['proposed'] != 'unresolved':
         failures.append('an unknown attribute must be unresolved, not defaulted: %r' % (neg,))
+    # A table file whose rows mix scales must choose the scale per row: a literal scale on its mount is pending.
+    table_mount = classify({'file': 'blocks/extensions/shop-settings/panels.js', 'owners': ['(shared)'], 'attrs': [], 'storage': 'string', 'declared_scale': 'spacing'}, {}, {})
+    if table_mount['proposed'] != 'mixed-loop' or len(tally([table_mount])['PENDING_FONT_SIZE']) != 1:
+        failures.append('a literal scale on the shop settings table mount must be pending: %r' % (table_mount,))
     # The gate can FAIL: a mount declaring font-size over a spacing role is WRONG_SCALE.
     fake = [{'proposed': 'spacing', 'declared_scale': 'font-size'}, {'proposed': 'font-size', 'declared_scale': None}]
     t = tally(fake)

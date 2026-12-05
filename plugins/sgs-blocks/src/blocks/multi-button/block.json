@@ -125,6 +125,7 @@
           "clusters": [],
           "attrMap": {
             "css:border-color": "childBtnBorderColour",
+            "css:color": "childBtnTextColour",
             "css:border-width": "childBtnBorderWidth",
             "css:border-style": "childBtnBorderStyle",
             "css:border-radius": "childBtnBorderRadius"
@@ -132,7 +133,8 @@
           "states": {
             "hover": {
               "attrMap": {
-                "css:border-color": "childBtnBorderColourHover"
+                "css:border-color": "childBtnBorderColourHover",
+                "css:color": "childBtnTextColourHover"
               }
             }
           },
@@ -348,6 +350,11 @@
     "childBtnTextColour": {
       "type": "string",
       "default": ""
+    },
+    "childBtnTextColourHover": {
+      "type": "string",
+      "default": "",
+      "description": "The default text colour of the child buttons on hover and keyboard focus. A button's own colours still win. Empty keeps the resting default (childBtnTextColour)."
     },
     "childBtnBorderColour": {
     	"type": [

@@ -20,8 +20,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 | Directory | Runnable files | Holds |
 |---|---|---|
 | `scripts/` | 1795 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1037 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
-| `.claude/hooks/` | 8 | session + commit hooks (handoff preflight, doc gates) |
+| `plugins/sgs-blocks/scripts/` | 1041 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `.claude/hooks/` | 9 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
 Worktrees under `.claude/worktrees/` mirror this tree — never cite them as a source.
@@ -107,10 +107,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 918 scripts
+#### `plugins/sgs-blocks/scripts/` — 921 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
+| `add-colour-row-hover-attrs.py` | — | Colour-row hover attributes: give every row the survey lists its `<base>Hover` attribute and manifest entry, by text edit. |
 | `adopt-media-blocks.mjs` | manifest+script-call | Stage B adoption script (Spec 49 §8.3, §14.1, §14.4). |
 | `audit-bindable-attrs.py` | manifest+npm | C15-5/C15-12 detector: which SGS block attributes are SAFE Block Bindings targets? |
 | `audit-block-file-consistency.py` | manifest+script-call | WHOLE-BLOCK CROSS-FILE CONSISTENCY CHECKER. |
@@ -150,7 +151,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `block-source-scan/values.py` | manifest+script-call+skill+test-import | Which block settings a PHP expression carries: direct `$attributes['x']` reads, |
 | `border-settings/calls.py` | script-call | Border settings, part 2: the editor side. |
 | `border-settings/fix_shapes.py` | — | Border-settings fixer: puts every block.json border attribute on the target shape (the survey.py block.json rules). |
-| `border-settings/map_hover.py` | — | Border settings: map a hover attribute into its block's supports.sgs.elements manifest by a text edit (no re-serialise). |
+| `border-settings/map_hover.py` | script-call | Border settings: map a hover attribute into its block's supports.sgs.elements manifest by a text edit (no re-serialise). |
 | `border-settings/names.py` | manifest+script-call | Border settings, part 1: the names, the groups and the target-shape rules. |
 | `border-settings/narrowed_types.py` | — | Border settings: every block attribute whose type on a branch lacks a type the base ref declares (WordPress drops a saved |
 | `border-settings/render.py` | manifest+script-call+skill+test-import | Border settings, part 3: how each group is painted in PHP. |
@@ -460,6 +461,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `generate-motion-editor-defs.py` | script-call | - writes src/components/motion/generated-motion-defs.json. |
 | `generate-motion-presets-json.py` | script-call+skill | - writes src/components/motion/generated-motion-presets.json. |
 | `generate-motion-stagger-columns.py` | manifest+npm+skill | - writes the grid-columns attribute map the stagger helper reads (FR-38A-24). |
+| `generate-shop-settings-attributes.js` | manifest | The shop settings that moved from the Customizer onto WooCommerce's shop blocks are defined once, in includes/woocommerce/shop-settings/settings.json… |
 | `generate-svg-allowlist.js` | manifest+npm | Single source of truth for the SVG sanitiser allowlist, PHP -> JS. |
 | `generate-tooling-catalogue.py` | script-call | DERIVE the tooling catalogue in .claude/catalogues/tooling.md. |
 | `generative-background/capture-render.mjs` | script-call | Render the SHIPPING generative-background module and capture a PNG. |
@@ -902,6 +904,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `shadow-lift/transform.js` | manifest+script-call+skill+test-import | Shadow lift on hover for STATIC stylesheets (design H4, stylesheet part — `.claude/reports/2026-09-23-shadow-hover-lift-design.md`). |
 | `shared_utils.py` | script-call+skill | Shared, zero-dependency utilities for the SGS clone scripts. |
 | `ship.py` | manifest+script-call+test-import | one command from a committed tree to a deployed, published, pushed release. |
+| `shop-settings-readers.py` | manifest | Detector and fixer: every theme reader of a shop setting the owner block carries reads the block's value first. |
 | `site-look/site_look.py` | manifest+script-call | The site look: what each SGS block looks like by default on one site, worked out offline from the block's code and the |
 | `site_info_intake.py` | script-call+test-import | : the confirmed Site Info proposal from intake as provision-site-info-from-draft.py entries. |
 | `snapshot_focus_tokens.py` | script-call+test-import | : the keyboard-focus tokens every client snapshot carries (focus plan section 2.3, owner decision Q1-B). |
@@ -916,7 +919,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `stage-c/survey-probe.php` | script-call | Stage C survey probe (must-use plugin, local mirrors only; never deployed). |
 | `stage8-audit.js` | npm+script-call | ONE Lighthouse run. ⚠ **header disputes this — it IS wired** |
 | `survey-border-control-migration.py` | manifest+npm+script-call | Classify every block's border UI against the SgsBorderControl target shape. |
-| `survey-colour-row-hover.py` | — | Colour-row hover survey: every textRow / fillRow call that gives only a resting colour for an element that has a hover or focus state. |
+| `survey-colour-row-hover.py` | manifest+script-call | Colour-row hover survey: every textRow / fillRow call that gives only a resting colour for an element that has a hover or focus state. |
 | `survey-commerce-saved-content.py` | script-call | counts the saved instances Stage E3's commerce change will touch, on every mirror and in the repo. |
 | `survey-length-control-scale.py` | manifest+npm+script-call | Classify every <SgsLengthControl> mount by the scale its ROLE needs ("spacing" or "font-size"). |
 | `survey-link-underline-family.js` | manifest | link-underline setting set, wires it into its inspector and its canvas preview, and is registered (Spec 32 FR-32-24). |
@@ -1001,7 +1004,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `variant-value-extractor/extract-variation-values.js` | script-call | each variation's `attributes` object as PLAIN JSON to stdout. |
 | `verify-reseed-identity.py` | — | proves a faster reseed produces exactly what the old one did. |
 | `visual-report-sha.py` | script-call | Content hash binding a visual-diff report to the change it actually describes. |
-| `what-paints.py` | — | which settings can paint a CSS property on a part of a block, from the framework database. |
+| `what-paints.py` | hook+script-call | which settings can paint a CSS property on a part of a block, from the framework database. |
 | `wiring-fingerprint/editor_facts.js` | script-call | Editor-side facts for the wiring-fingerprint gate (read-only). |
 | `wiring-fingerprint/editor_facts_resolve.js` | script-call | Module resolution for editor_facts.js: parsing (cached), each file's exports, relative import specifiers, barrel re-exports followed to the declaring… |
 | `wiring-fingerprint/kit_wiring.py` | script-call | The kit attributes each block really wires, for detectors that read attribute names literally. |

@@ -18,6 +18,12 @@
 	"supports": {
 		"html": false,
 		"sgs": {
+			"colourExemptions": {
+				"eyebrow": {
+					"rule": "states",
+					"reason": "The eyebrow is a small caption above the step heading; it is not a link or control and has no hover or focus look, so there is no state to colour."
+				}
+			},
 			"enabledExtensions": [ "childSizing" ],
 			"builtinButtons": [
 				{
@@ -285,12 +291,14 @@
 						"border"
 					],
 					"attrMap": {
-						"css:border-color": "stageNoteBorderColour"
+						"css:border-color": "stageNoteBorderColour",
+						"css:color": "summaryNoteColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:border-color": "stageNoteBorderColourHover"
+								"css:border-color": "stageNoteBorderColourHover",
+								"css:color": "summaryNoteColourHover"
 							}
 						}
 					},
@@ -574,6 +582,11 @@
 			"type": "string",
 			"default": "",
 			"description": "The text colour of the summary panel's help note, in both layouts. Empty = the muted text colour in the compact layout and the text colour in the showcase layout."
+		},
+		"summaryNoteColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The text colour of the help note's text and link line on hover and keyboard focus, when the note is a link (showcase layout). Empty keeps the resting colour (summaryNoteColour)."
 		},
 		"showHeader": {
 			"type": "boolean",

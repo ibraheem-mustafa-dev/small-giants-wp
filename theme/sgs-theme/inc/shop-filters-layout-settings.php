@@ -15,6 +15,8 @@ namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/shop-block-settings.php';
+
 /**
  * Register the card-sizing, narrow-layout and filter-panel-style controls
  * under the existing "Shop Filters" Customizer section (added by
@@ -275,15 +277,15 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\output_shop_card_dimensions_
  * @return string[] Filtered body classes.
  */
 function add_shop_layout_body_classes( array $classes ): array {
-	if ( 'grid' === get_theme_mod( 'sgs_shop_narrow_layout', 'rows' ) ) {
+	if ( 'grid' === shop_block_setting( 'sgs_shop_narrow_layout', 'rows' ) ) {
 		$classes[] = 'sgs-shop-narrow-grid';
 	}
 
-	if ( 'plain' === get_theme_mod( 'sgs_shop_filter_panel_style', 'panel' ) ) {
+	if ( 'plain' === shop_block_setting( 'sgs_shop_filter_panel_style', 'panel' ) ) {
 		$classes[] = 'sgs-shop-filters-plain';
 	}
 
-	if ( ! wp_validate_boolean( get_theme_mod( 'sgs_shop_filter_desktop_heading', true ) ) ) {
+	if ( ! wp_validate_boolean( shop_block_setting( 'sgs_shop_filter_desktop_heading', true ) ) ) {
 		$classes[] = 'sgs-shop-filters-no-desktop-heading';
 	}
 

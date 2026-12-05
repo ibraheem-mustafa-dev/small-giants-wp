@@ -184,6 +184,8 @@ final class SGS_Blocks {
 		// One writer for the front end (render_block) and the editor canvas (POST sgs/v1/commerce-look/css).
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/commerce-look/writer.php';
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/commerce-look/rest.php';
+		// The shop settings on WooCommerce's shop blocks (settings.json): scoped CSS from the owner blocks, and the read the theme uses.
+		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/shop-settings/shop-settings.php';
 		// Checkout wording (client-side gettext filter) and the optional mobile field under Contact.
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/checkout-strings.php';
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/stripe-appearance.php';

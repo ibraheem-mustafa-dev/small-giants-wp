@@ -1,0 +1,363 @@
+/**
+ * The inspector rows of the shop settings (includes/woocommerce/shop-settings/settings.json): one row per attribute, drawn by the
+ * standard controls the table's `control` names, grouped into one panel per owner block.
+ *
+ * A cleared row is removed from the block (written as `undefined`), so an unset setting leaves no trace in the saved markup and
+ * the theme's own look holds.
+ *
+ * @package
+ */
+import { __ } from '@wordpress/i18n';
+import { Button, PanelBody, SelectControl } from '@wordpress/components';
+import {
+	DesignTokenPicker,
+	ResponsiveOverride,
+	SgsBooleanField,
+	SgsFreeTextField,
+	SgsGapControl,
+	SgsLengthControl,
+} from '../../../components';
+import { resolveResponsiveTier } from '../../../utils/responsive';
+import table from '../../../../includes/woocommerce/shop-settings/settings.json';
+import { SHOP_SETTING_PANELS, SHOP_SETTING_STRINGS } from './strings.generated';
+
+const TIERS = [ 'desktop', 'tablet', 'mobile' ];
+
+/** The rows by owner block name. */
+export const SHOP_SETTING_ROWS = table.settings.reduce( ( byBlock, row ) => {
+	const block = row.blocks[ 0 ];
+	byBlock[ block ] = [ ...( byBlock[ block ] || [] ), row ];
+	return byBlock;
+}, {} );
+
+const isBlank = ( v ) => undefined === v || null === v || '' === v;
+
+/**
+ * A tier object with its blank tiers dropped, or undefined when none holds a value.
+ *
+ * @param {Object|undefined} value Tier object.
+ * @return {Object|undefined} The cleaned object.
+ */
+export const cleanTiers = ( value ) => {
+	const kept = {};
+	TIERS.forEach( ( tier ) => {
+		if ( value && ! isBlank( value[ tier ] ) ) {
+			kept[ tier ] = value[ tier ];
+		}
+	} );
+	return Object.keys( kept ).length ? kept : undefined;
+};
+
+/**
+ * The unit list a length control takes: objects for the spacing scale, plain strings for the font-size scale.
+ * @param {Object}  row   The settings.json row.
+ * @param {boolean} plain True for plain unit strings.
+ * @return {Array} The unit list.
+ */
+const unitList = ( row, plain ) =>
+	( row.units || [ 'px', 'rem', 'em' ] ).map( ( u ) =>
+		plain ? u : { value: u, label: u }
+	);
+
+/**
+ * One row.
+ *
+ * @param {Object}   props               Props.
+ * @param {Object}   props.row           The settings.json row.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Block setAttributes.
+ * @return {JSX.Element|null} The control.
+ */
+function ShopSettingRow( { row, attributes, setAttributes } ) {
+	const value = attributes[ row.attr ];
+	const set = ( next ) =>
+		setAttributes( { [ row.attr ]: isBlank( next ) ? undefined : next } );
+	const strings = SHOP_SETTING_STRINGS[ row.attr ];
+	const label = strings.label;
+	const help = strings.help;
+	const fontScale = 'typography' === row.role;
+
+	switch ( row.control ) {
+		case 'length-tier':
+		case 'gap-tier':
+		case 'count-tier':
+			return (
+				<ResponsiveOverride
+					label={ label }
+					value={ value }
+					onChange={ ( obj ) =>
+						setAttributes( { [ row.attr ]: cleanTiers( obj ) } )
+					}
+				>
+					{ ( { tier, ownValue, setOwnValue } ) => {
+						const inherited =
+							ownValue ||
+							resolveResponsiveTier( value || {}, tier ).value ||
+							'';
+						if ( 'gap-tier' === row.control ) {
+							return (
+								<SgsGapControl
+									label={ label }
+									hideLabelFromVision
+									value={ ownValue }
+									placeholder={
+										ownValue ? undefined : inherited
+									}
+									help={ help }
+									presets
+									onChange={ setOwnValue }
+								/>
+							);
+						}
+						if ( 'count-tier' === row.control ) {
+							return (
+								<SgsFreeTextField
+									type="range"
+									label={ label }
+									hideLabelFromVision
+									value={
+										ownValue
+											? Number( ownValue )
+											: undefined
+									}
+									min={ row.min }
+									max={ row.max }
+									allowReset
+									initialPosition={
+										inherited
+											? Number( inherited )
+											: undefined
+									}
+									help={ help }
+									onChange={ ( n ) => setOwnValue( n ) }
+								/>
+							);
+						}
+						return (
+							<SgsLengthControl
+								label={ label }
+								hideLabelFromVision
+								scale={ fontScale ? 'font-size' : 'spacing' }
+								value={ ownValue }
+								placeholder={ ownValue ? undefined : inherited }
+								units={ unitList( row, fontScale ) }
+								help={ help }
+								onChange={ setOwnValue }
+							/>
+						);
+					} }
+				</ResponsiveOverride>
+			);
+		case 'length':
+			return (
+				<SgsLengthControl
+					label={ label }
+					scale={ fontScale ? 'font-size' : 'spacing' }
+					value={ value || '' }
+					units={ unitList( row, fontScale ) }
+					help={ help }
+					onChange={ set }
+				/>
+			);
+		case 'range':
+			return (
+				<SgsFreeTextField
+					type="range"
+					label={ label }
+					value={ isBlank( value ) ? undefined : Number( value ) }
+					min={ row.min }
+					max={ row.max }
+					allowReset
+					help={ help }
+					onChange={ set }
+				/>
+			);
+		case 'toggle':
+			return (
+				<SgsBooleanField
+					label={ label }
+					checked={ !! value }
+					help={ help }
+					onChange={ ( on ) => set( on ? true : undefined ) }
+				/>
+			);
+		case 'select':
+			return (
+				<SelectControl
+					label={ label }
+					help={ help }
+					value={ value || '' }
+					options={ row.options.map( ( o, i ) => ( {
+						value: o.value,
+						label: strings.options[ i ],
+					} ) ) }
+					onChange={ set }
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
+			);
+		case 'text':
+			return (
+				<SgsFreeTextField
+					label={ label }
+					value={ value || '' }
+					help={ help }
+					onChange={ set }
+				/>
+			);
+		case 'number':
+			return (
+				<SgsFreeTextField
+					type="number"
+					label={ label }
+					value={ value || '' }
+					min={ row.min }
+					max={ row.max }
+					step={ row.step }
+					help={ help }
+					onChange={ ( n ) => set( isBlank( n ) ? '' : String( n ) ) }
+				/>
+			);
+		case 'colour':
+			return (
+				<DesignTokenPicker
+					linked
+					clearable
+					label={ label }
+					states={ [
+						{
+							key: 'normal',
+							label: __( 'Normal', 'sgs-blocks' ),
+							value: value || '',
+							onChange: ( picked ) => set( picked || undefined ),
+							linked: true,
+						},
+					] }
+				/>
+			);
+		case 'options-list':
+			return (
+				<OptionsListRow
+					label={ label }
+					help={ help }
+					rows={ Array.isArray( value ) ? value : [] }
+					onChange={ ( rows ) =>
+						set( rows.length ? rows : undefined )
+					}
+				/>
+			);
+		default:
+			return null;
+	}
+}
+
+/**
+ * The sort menu: rows of an ordering key and the words shown for it.
+ *
+ * @param {Object}   props          Props.
+ * @param {string}   props.label    Label.
+ * @param {string}   props.help     Help line.
+ * @param {Object[]} props.rows     Stored rows.
+ * @param {Function} props.onChange Receives the next rows.
+ * @return {JSX.Element} The rows.
+ */
+function OptionsListRow( { label, help, rows, onChange } ) {
+	const update = ( index, key, next ) =>
+		onChange(
+			rows.map( ( row, i ) =>
+				i === index ? { ...row, [ key ]: next } : row
+			)
+		);
+	return (
+		<fieldset className="sgs-shop-options-list">
+			<legend>{ label }</legend>
+			{ help && (
+				<p className="components-base-control__help">{ help }</p>
+			) }
+			{ rows.map( ( row, index ) => (
+				<div key={ index } className="sgs-shop-options-list__row">
+					<SgsFreeTextField
+						label={ __( 'Ordering key', 'sgs-blocks' ) }
+						value={ row.value || '' }
+						onChange={ ( next ) => update( index, 'value', next ) }
+					/>
+					<SgsFreeTextField
+						label={ __( 'Words shown', 'sgs-blocks' ) }
+						value={ row.label || '' }
+						onChange={ ( next ) => update( index, 'label', next ) }
+					/>
+					<Button
+						variant="tertiary"
+						isDestructive
+						onClick={ () =>
+							onChange( rows.filter( ( r, i ) => i !== index ) )
+						}
+					>
+						{ __( 'Remove row', 'sgs-blocks' ) }
+					</Button>
+				</div>
+			) ) }
+			<Button
+				variant="secondary"
+				onClick={ () =>
+					onChange( [ ...rows, { value: '', label: '' } ] )
+				}
+			>
+				{ __( 'Add a row', 'sgs-blocks' ) }
+			</Button>
+		</fieldset>
+	);
+}
+
+/**
+ * A block's class tokens, to decide whether a row that names a class applies to it.
+ * @param {Object} attributes Block attributes.
+ * @return {string[]} The class names.
+ */
+const classTokens = ( attributes ) =>
+	String( attributes.className || '' )
+		.split( /\s+/ )
+		.filter( Boolean );
+
+/**
+ * The panels of one block: one per panel title, holding the rows that apply to it (a row that names a class applies to a block
+ * carrying that class only).
+ *
+ * @param {Object}   props               Props.
+ * @param {string}   props.name          Block name.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Block setAttributes.
+ * @return {JSX.Element|null} The panels.
+ */
+export function ShopSettingPanels( { name, attributes, setAttributes } ) {
+	const tokens = classTokens( attributes );
+	const rows = ( SHOP_SETTING_ROWS[ name ] || [] ).filter(
+		( row ) => ! row.match || tokens.includes( row.match )
+	);
+	if ( ! rows.length ) {
+		return null;
+	}
+	const panels = [ ...new Set( rows.map( ( row ) => row.panel ) ) ];
+	return (
+		<>
+			{ panels.map( ( panel ) => (
+				<PanelBody
+					key={ panel }
+					title={ SHOP_SETTING_PANELS[ panel ] }
+					initialOpen={ false }
+				>
+					{ rows
+						.filter( ( row ) => row.panel === panel )
+						.map( ( row ) => (
+							<ShopSettingRow
+								key={ row.attr }
+								row={ row }
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+							/>
+						) ) }
+				</PanelBody>
+			) ) }
+		</>
+	);
+}

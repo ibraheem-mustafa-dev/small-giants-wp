@@ -28,6 +28,12 @@
 			"__experimentalSkipSerialization": true
 		},
 		"sgs": {
+			"colourExemptions": {
+				"dot": {
+					"rule": "states",
+					"reason": "The leading dot is a decorative marker on a label chip; a label is not a link or control, so the dot has no hover or focus look to colour."
+				}
+			},
 			"motion": true,
 			"iconPicker": true,
 			"enabledExtensions": [

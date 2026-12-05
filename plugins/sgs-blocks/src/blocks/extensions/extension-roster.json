@@ -198,6 +198,137 @@
 			}
 		},
 		{
+			"id": "shopSettings-template",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/product-template" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopGridColumns": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" },
+				"sgsShopCardMinWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" },
+				"sgsShopGridGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" },
+				"sgsShopColumnsWide": { "type": "number", "role": "layout" },
+				"sgsShopNarrowLayout": { "type": "string", "role": "layout" }
+			}
+		},
+		{
+			"id": "shopSettings-filters",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filters" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopCloseIconSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual" },
+				"sgsShopCloseIconStroke": { "type": "string", "role": "visual" },
+				"sgsShopHeadingSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "typography" },
+				"sgsShopHideDesktopHeading": { "type": "boolean", "role": "behaviour" },
+				"sgsShopDrawerBreakpoint": { "type": "string", "role": "behaviour" },
+				"sgsShopDrawerApplyShowsCount": { "type": "boolean", "role": "behaviour" },
+				"sgsShopDrawerApplyLabel": { "type": "string", "role": "content" },
+				"sgsShopDrawerClearLabel": { "type": "string", "role": "content" },
+				"sgsShopDrawerCaps": { "type": "boolean", "role": "typography" }
+			}
+		},
+		{
+			"id": "shopSettings-catalog-sorting",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/catalog-sorting" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopSortBiggestSaving": { "type": "boolean", "role": "behaviour" },
+				"sgsShopSortRrpMetaKey": { "type": "string", "role": "behaviour" },
+				"sgsShopSortBrandAz": { "type": "boolean", "role": "behaviour" },
+				"sgsShopSortOptions": { "type": "array", "role": "content" },
+				"sgsShopSortArrow": { "type": "string", "role": "visual" },
+				"sgsShopSortSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "typography" }
+			}
+		},
+		{
+			"id": "shopSettings-results-count",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/product-results-count" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopCountLabel": { "type": "string", "role": "content" },
+				"sgsShopCountLabelSingle": { "type": "string", "role": "content" }
+			}
+		},
+		{
+			"id": "shopSettings-collection",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/product-collection" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopPaginationMode": { "type": "string", "role": "behaviour" },
+				"sgsShopBatchSize": { "type": "number", "role": "behaviour" },
+				"sgsShopDesktopFirstLoad": { "type": "number", "role": "behaviour" },
+				"sgsShopLoadMoreLabel": { "type": "string", "role": "content" },
+				"sgsShopLoadMoreCountLabel": { "type": "string", "role": "content" },
+				"sgsShopLoadMoreLoadingLabel": { "type": "string", "role": "content" }
+			}
+		},
+		{
+			"id": "shopSettings-filter-checkbox-list",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-checkbox-list" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopListFontSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "typography" },
+				"sgsShopListRowSpacing": { "type": "string", "role": "layout" },
+				"sgsShopListFontWeight": { "type": "string", "role": "typography" },
+				"sgsShopListCountSize": { "type": "string", "role": "typography" },
+				"sgsShopListBoxSize": { "type": "string", "role": "layout" },
+				"sgsShopListBoxBorderWidth": { "type": "string", "role": "visual" },
+				"sgsShopListHoverColour": { "type": "string", "role": "colour-text" },
+				"sgsShopListCountColour": { "type": "string", "role": "colour-text" }
+			}
+		},
+		{
+			"id": "shopSettings-filter-chips",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-chips" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopOptionSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "typography" },
+				"sgsShopSwatchHoverScale": { "type": "number", "role": "visual" }
+			}
+		},
+		{
+			"id": "shopSettings-filter-removable-chips",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-removable-chips" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopChipLook": { "type": "string", "role": "visual" }
+			}
+		},
+		{
+			"id": "shopSettings-filter-active",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-active" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopActivePlacement": { "type": "string", "role": "layout" },
+				"sgsShopActiveHideGroupName": { "type": "boolean", "role": "content" }
+			}
+		},
+		{
+			"id": "shopSettings-filter-price-slider",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-price-slider" ], "seedRows": true, "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopSliderLook": { "type": "string", "role": "visual" }
+			}
+		},
+		{
+			"id": "shopSettings-container",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "sgs/container" ], "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopPanelStyle": { "type": "string", "role": "visual" }
+			}
+		},
+		{
+			"id": "shopSettings-button",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "sgs/button" ], "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopToggleLook": { "type": "string", "role": "visual" },
+				"sgsShopTogglePlace": { "type": "string", "role": "layout" },
+				"sgsShopHideStickyTrigger": { "type": "boolean", "role": "behaviour" },
+				"sgsShopHideToggleCount": { "type": "boolean", "role": "behaviour" }
+			}
+		},
+		{
 			"id": "commerceLook",
 			"file": "commerce-look/attributes.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/cart", "woocommerce/checkout" ], "seedRows": true },

@@ -126,7 +126,7 @@
 .sgs-button:hover,
 .sgs-button:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
 	text-decoration: none;
-	color: var(--sgs-btn-color-hover, var(--sgs-btn-color, var(--sgs-mb-btn-color-default, var(--wp--preset--color--text))));
+	color: var(--sgs-btn-color-hover, var(--sgs-btn-color, var(--sgs-mb-btn-color-hover-default, var(--sgs-mb-btn-color-default, var(--wp--preset--color--text)))));
 	background-color: var(--sgs-btn-bg-hover, var(--sgs-btn-bg, var(--sgs-mb-btn-bg-hover-default, var(--sgs-mb-btn-bg-default, transparent))));
 	background-image: var(--sgs-btn-bg-hover-image, var(--sgs-btn-bg-image, var(--sgs-mb-btn-bg-hover-image-default, var(--sgs-mb-btn-bg-image-default, none))));
 	border-color: var(--sgs-btn-border-hover, var(--sgs-btn-border, var(--sgs-mb-btn-border-hover-default, var(--sgs-mb-btn-border-default, transparent))));
@@ -166,7 +166,7 @@
 :where(:root:not(.sgs-touch-input)) [data-sgs-hover-group]:hover .sgs-button.sgs-button--visual-only,
 [data-sgs-hover-group]:has(:focus-visible) .sgs-button.sgs-button--visual-only:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
 	text-decoration: none;
-	color: var(--sgs-btn-color-hover, var(--sgs-btn-color, var(--sgs-mb-btn-color-default, var(--wp--preset--color--text))));
+	color: var(--sgs-btn-color-hover, var(--sgs-btn-color, var(--sgs-mb-btn-color-hover-default, var(--sgs-mb-btn-color-default, var(--wp--preset--color--text)))));
 	background-color: var(--sgs-btn-bg-hover, var(--sgs-btn-bg, var(--sgs-mb-btn-bg-hover-default, var(--sgs-mb-btn-bg-default, transparent))));
 	background-image: var(--sgs-btn-bg-hover-image, var(--sgs-btn-bg-image, var(--sgs-mb-btn-bg-hover-image-default, var(--sgs-mb-btn-bg-image-default, none))));
 	border-color: var(--sgs-btn-border-hover, var(--sgs-btn-border, var(--sgs-mb-btn-border-hover-default, var(--sgs-mb-btn-border-default, transparent))));

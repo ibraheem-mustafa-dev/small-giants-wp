@@ -229,6 +229,11 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\output_shop_grid_device_styl
  * @return string[] Filtered body classes.
  */
 function add_shop_grid_device_body_class( array $classes ): array {
+	// A column count of 2 or more on the shop template's product list block (the plugin's shop settings) keeps them upright too.
+	if ( function_exists( '\SGS\Blocks\sgs_shop_columns_upright' ) && \SGS\Blocks\sgs_shop_columns_upright() ) {
+		$classes[] = 'sgs-shop-cards-upright';
+		return $classes;
+	}
 	foreach ( shop_grid_device_columns() as $count ) {
 		if ( null !== $count && $count >= 2 ) {
 			$classes[] = 'sgs-shop-cards-upright';

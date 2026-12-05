@@ -19,6 +19,8 @@ namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/shop-block-settings.php';
+
 /** The width the drawer CSS is written at (assets/css/shop-filters-drawer.css) and the option's default. */
 const SHOP_FILTER_DRAWER_DEFAULT_BREAKPOINT = 768;
 
@@ -28,7 +30,7 @@ const SHOP_FILTER_DRAWER_DEFAULT_BREAKPOINT = 768;
  * @return int
  */
 function shop_filter_drawer_breakpoint(): int {
-	$breakpoint = absint( get_theme_mod( 'sgs_shop_filter_drawer_breakpoint', SHOP_FILTER_DRAWER_DEFAULT_BREAKPOINT ) );
+	$breakpoint = absint( shop_block_setting( 'sgs_shop_filter_drawer_breakpoint', SHOP_FILTER_DRAWER_DEFAULT_BREAKPOINT ) );
 	return $breakpoint > 0 ? $breakpoint : SHOP_FILTER_DRAWER_DEFAULT_BREAKPOINT;
 }
 

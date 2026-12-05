@@ -885,6 +885,10 @@
 				}
 			},
 			"colourExemptions": {
+				"hoursTodayText": {
+					"rule": "states",
+					"reason": "The today's-hours highlight marks which row is current; a row of opening hours is plain text that nothing reacts to, so a hover colour would describe a state that never happens."
+				},
 				"hover-colour-older-browsers": {
 					"rule": "gradient",
 					"reason": "Feeds a hardcoded single-colour-stop sweep animation baked into style.css — the general gradient trio cannot drop in without redesigning that effect. The mechanism: attributionHoverColour holds the gradient colour-stop inside background-image:linear-gradient(...) text-clip sweep (modern browsers); attributionHoverColourFallback holds the plain color: declaration inside the @supports not (background-clip:text) fallback (older browsers). A color: declaration can never legally hold a CSS gradient, so the pair stays split. Structurally impossible, not merely undecided."

@@ -7,7 +7,7 @@ prefix: {prefix}BorderWidth, {prefix}BorderStyle, {prefix}BorderColour, {prefix}
 borderWidth). Groups are found by name (ROLES below, which also reads the irregular spellings in use) and by the
 SgsBorderControl call sites (which attributes each passes); the two are reconciled and any disagreement is reported.
 
-THE TARGET SHAPE (.claude/plans/2026-12-04-border-settings-responsive.md, "Target shape"), one rule id per line:
+THE TARGET SHAPE (.claude/plans/archive/2026-12-04-border-settings-responsive.md, "Target shape"), one rule id per line:
     width-shape             width takes the box / tier-object shape: type includes "object" (a scalar width misses)
     style-shape             style type is exactly ["string","object"]
     style-enum              style carries no enum (an enum cannot hold an object)
@@ -125,7 +125,7 @@ def census():
     ext = load_extension_attrs()
     all_groups, unrecognised, excluded_missing = [], [], []
     for (b, a), why in EXCLUDED.items():
-        if a not in blocks.get(b, {}).get('attrs', {}):
+        if a not in (ext if b == EXT_BLOCK else blocks.get(b, {}).get('attrs', {})):
             excluded_missing.append('%s.%s' % (b, a))
     for block, data in blocks.items():
         gs, unr = build_groups(block, data['attrs'])

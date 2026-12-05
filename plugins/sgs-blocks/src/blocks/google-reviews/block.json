@@ -17,6 +17,12 @@
 	"textdomain": "sgs-blocks",
 	"supports": {
 		"sgs": {
+			"colourExemptions": {
+				"star-empty": {
+					"rule": "states",
+					"reason": "An empty star is a fixed part of a rating's five-star scale; it has no hover look and reacts to nothing."
+				}
+			},
 			"enabledExtensions": [ "childSizing" ],
 			"builtinButtons": [ { "prefix": "arrow", "showWhen": [ { "attr": "variant", "op": "equals", "value": "slider", "default": "slider" }, { "any": [ { "attr": "showArrows", "op": "on", "default": true }, { "all": [ { "attr": "autoplay", "op": "on", "default": false }, { "attr": "pauseButton", "op": "on" } ] } ] } ], "part": "arrow", "label": "Slider arrows and pause button", "groups": [ "colour", "gradient", "border", "size" ], "elements": [ "pause" ] } ],
 			"motion": true,
@@ -354,6 +360,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:background-color": "cardBackgroundHover",
 								"css:border-color": "cardBorderColourHover",
 								"css:border-color-gradient": "cardBorderColourHoverGradient"
 							}
@@ -1350,6 +1357,11 @@
 		"cardBackground": {
 			"type": "string",
 			"default": ""
+		},
+		"cardBackgroundHover": {
+			"type": "string",
+			"default": "",
+			"description": "The review card's ground colour on hover and keyboard focus inside the card. Empty keeps the resting ground (cardBackground)."
 		},
 		"cardGap": {
 			"type": "object",

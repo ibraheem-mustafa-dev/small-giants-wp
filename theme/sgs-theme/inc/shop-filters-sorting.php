@@ -30,6 +30,8 @@ namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/shop-block-settings.php';
+
 const BIGGEST_SAVING_ORDERBY = 'sgs_biggest_saving';
 const BRAND_AZ_ORDERBY       = 'sgs_brand_az';
 
@@ -40,10 +42,10 @@ const BRAND_AZ_ORDERBY       = 'sgs_brand_az';
  * @return array<string,string>
  */
 function add_catalog_orderby_options( array $options ): array {
-	if ( get_theme_mod( 'sgs_shop_sort_biggest_saving_enabled', false ) ) {
+	if ( shop_block_setting( 'sgs_shop_sort_biggest_saving_enabled', false ) ) {
 		$options[ BIGGEST_SAVING_ORDERBY ] = __( 'Biggest saving', 'sgs-theme' );
 	}
-	if ( get_theme_mod( 'sgs_shop_sort_brand_az_enabled', false ) ) {
+	if ( shop_block_setting( 'sgs_shop_sort_brand_az_enabled', false ) ) {
 		$options[ BRAND_AZ_ORDERBY ] = __( 'Brand: A-Z', 'sgs-theme' );
 	}
 	return $options;
@@ -66,10 +68,10 @@ function filter_catalog_ordering_args( array $args ): array {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only sort choice, same GET param WooCommerce's own catalog ordering reads unguarded.
 	$chosen = isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : '';
 
-	if ( BIGGEST_SAVING_ORDERBY === $chosen && get_theme_mod( 'sgs_shop_sort_biggest_saving_enabled', false ) ) {
+	if ( BIGGEST_SAVING_ORDERBY === $chosen && shop_block_setting( 'sgs_shop_sort_biggest_saving_enabled', false ) ) {
 		$args['orderby'] = BIGGEST_SAVING_ORDERBY;
 		$args['order']   = 'DESC';
-	} elseif ( BRAND_AZ_ORDERBY === $chosen && get_theme_mod( 'sgs_shop_sort_brand_az_enabled', false ) ) {
+	} elseif ( BRAND_AZ_ORDERBY === $chosen && shop_block_setting( 'sgs_shop_sort_brand_az_enabled', false ) ) {
 		$args['orderby'] = BRAND_AZ_ORDERBY;
 		$args['order']   = 'ASC';
 	}
@@ -106,8 +108,8 @@ function filter_shop_query_clauses( array $clauses, \WP_Query $query ): array {
 	// row per term the product carries (categories, tags, attributes), and a join
 	// on `_price` would return two rows for a variable product (WooCommerce stores
 	// its min and max price as separate `_price` rows).
-	if ( BIGGEST_SAVING_ORDERBY === $orderby && get_theme_mod( 'sgs_shop_sort_biggest_saving_enabled', false ) ) {
-		$rrp_meta_key = sanitize_key( (string) get_theme_mod( 'sgs_shop_sort_rrp_meta_key', '' ) );
+	if ( BIGGEST_SAVING_ORDERBY === $orderby && shop_block_setting( 'sgs_shop_sort_biggest_saving_enabled', false ) ) {
+		$rrp_meta_key = sanitize_key( (string) shop_block_setting( 'sgs_shop_sort_rrp_meta_key', '' ) );
 		if ( '' === $rrp_meta_key ) {
 			return $clauses;
 		}
@@ -118,7 +120,7 @@ function filter_shop_query_clauses( array $clauses, \WP_Query $query ): array {
 			$rrp_meta_key
 		);
 		$clauses['orderby'] = "( {$saving_sql} ) DESC, " . $clauses['orderby'];
-	} elseif ( BRAND_AZ_ORDERBY === $orderby && get_theme_mod( 'sgs_shop_sort_brand_az_enabled', false ) && taxonomy_exists( 'product_brand' ) ) {
+	} elseif ( BRAND_AZ_ORDERBY === $orderby && shop_block_setting( 'sgs_shop_sort_brand_az_enabled', false ) && taxonomy_exists( 'product_brand' ) ) {
 		$brand_sql          = "( SELECT MIN( sgs_brand_term.name ) FROM {$wpdb->term_relationships} AS sgs_brand_tr"
 			. " INNER JOIN {$wpdb->term_taxonomy} AS sgs_brand_tt ON sgs_brand_tt.term_taxonomy_id = sgs_brand_tr.term_taxonomy_id AND sgs_brand_tt.taxonomy = 'product_brand'"
 			. " INNER JOIN {$wpdb->terms} AS sgs_brand_term ON sgs_brand_term.term_id = sgs_brand_tt.term_id"

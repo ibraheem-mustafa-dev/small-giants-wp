@@ -14,6 +14,8 @@ namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/shop-block-settings.php';
+
 /**
  * Register the controls in the existing Shop Filters section.
  *
@@ -185,13 +187,13 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\output_shop_filter_look_styl
  * @return string[]
  */
 function add_shop_filter_look_body_class( array $classes ): array {
-	$arrow = get_theme_mod( 'sgs_shop_sort_arrow', 'theme' );
+	$arrow = shop_block_setting( 'sgs_shop_sort_arrow', 'theme' );
 	if ( 'browser' === $arrow ) {
 		$classes[] = 'sgs-shop-sort-native';
 	} elseif ( 'joined' === $arrow ) {
 		$classes[] = 'sgs-shop-sort-joined';
 	}
-	if ( wp_validate_boolean( get_theme_mod( 'sgs_shop_drawer_caps', false ) ) ) {
+	if ( wp_validate_boolean( shop_block_setting( 'sgs_shop_drawer_caps', false ) ) ) {
 		$classes[] = 'sgs-shop-drawer-caps';
 	}
 	return $classes;
