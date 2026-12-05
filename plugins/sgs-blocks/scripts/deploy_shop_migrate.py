@@ -29,7 +29,7 @@ build logs one line and does nothing. Two stages:
 
 The pre-upload planner run catches every refusal the copy would make: a value the planner refuses (`sgs_shop_migrate_plan`)
 and one that depends on the templates (no block of that name in a shop template, no filter block for the switch), which
-`SGS\Blocks\sgs_shop_migrate_run_templates( $table, $copy, $plan, $templates )` in migrate.php makes for the command too.
+`SGS\\Blocks\\sgs_shop_migrate_run_templates( $table, $copy, $plan, $templates )` in migrate.php makes for the command too.
 The check passes it the site's saved copy of each shop template, else the payload's file (a list of
 `array( 'slug' => string, 'content' => string )`). The check still asks `function_exists` first, so a payload whose migrate.php
 predates that function checks values only and leaves the template refusals to the post-upload dry run.
