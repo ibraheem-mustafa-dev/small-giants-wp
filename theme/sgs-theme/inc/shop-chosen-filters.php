@@ -14,6 +14,8 @@ namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/shop-block-settings.php';
+
 /**
  * The "count chosen filters on the Filter button" control.
  *
@@ -50,7 +52,7 @@ function enqueue_shop_chosen_filters(): void {
 	}
 	$settings = array(
 		'togglePlace' => shop_controls_look_value( 'sgs_shop_toggle_place' ),
-		'toggleCount' => wp_validate_boolean( get_theme_mod( 'sgs_shop_toggle_count', true ) ),
+		'toggleCount' => wp_validate_boolean( shop_block_setting( 'sgs_shop_toggle_count', true ) ),
 		'activePlace' => shop_controls_look_value( 'sgs_shop_active_place' ),
 		'clearAll'    => __( 'Clear all', 'sgs-theme' ),
 		'chosenLabel' => __( 'Chosen filters', 'sgs-theme' ),
@@ -83,7 +85,7 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\enqueue_shop_chosen_filters'
  * @return array<int,array<string,mixed>>
  */
 function strip_shop_active_filter_prefix( $items ) {
-	if ( ! is_array( $items ) || wp_validate_boolean( get_theme_mod( 'sgs_shop_active_prefix', true ) ) ) {
+	if ( ! is_array( $items ) || wp_validate_boolean( shop_block_setting( 'sgs_shop_active_prefix', true ) ) ) {
 		return $items;
 	}
 	foreach ( $items as $i => $item ) {
@@ -102,7 +104,7 @@ add_filter( 'woocommerce_blocks_product_filters_selected_items', __NAMESPACE__ .
  * @return string
  */
 function strip_shop_filter_label_template( $html ) {
-	if ( ! is_string( $html ) || wp_validate_boolean( get_theme_mod( 'sgs_shop_active_prefix', true ) ) ) {
+	if ( ! is_string( $html ) || wp_validate_boolean( shop_block_setting( 'sgs_shop_active_prefix', true ) ) ) {
 		return $html;
 	}
 	$tags = new \WP_HTML_Tag_Processor( $html );

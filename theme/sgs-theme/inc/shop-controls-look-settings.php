@@ -15,6 +15,8 @@ namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/shop-block-settings.php';
+
 /**
  * The choice controls: setting => [ label, [ value => label ], default ].
  *
@@ -219,7 +221,7 @@ function sanitize_shop_controls_look_choice( $value, $setting ): string {
  */
 function shop_controls_look_value( string $id ): string {
 	$spec  = shop_controls_look_choices()[ $id ];
-	$value = (string) get_theme_mod( $id, $spec[2] );
+	$value = (string) shop_block_setting( $id, $spec[2] );
 	return isset( $spec[1][ $value ] ) ? $value : $spec[2];
 }
 
@@ -290,11 +292,14 @@ function add_shop_controls_look_body_class( array $classes ): array {
 		}
 	}
 	// The filter list's hover colour applies only when it is set (woocommerce.css reads the class).
-	if ( sanitize_hex_color( (string) get_theme_mod( 'sgs_shop_filter_list_hover', '' ) ) ) {
+	// A hover colour set on the filter list block is a colour slug or a hex; the theme mod is a hex.
+	$hover       = trim( (string) shop_block_setting( 'sgs_shop_filter_list_hover', '' ) );
+	$block_hover = function_exists( '\SGS\Blocks\sgs_shop_setting' ) && null !== \SGS\Blocks\sgs_shop_setting( 'sgs_shop_filter_list_hover' );
+	if ( '' !== $hover && ( $block_hover || sanitize_hex_color( $hover ) ) ) {
 		$classes[] = 'sgs-shop-list-hover';
 	}
 	// No floating Filter button: the shop layout keeps no space for it on narrow screens.
-	if ( ! wp_validate_boolean( get_theme_mod( 'sgs_shop_sticky_trigger', true ) ) ) {
+	if ( ! wp_validate_boolean( shop_block_setting( 'sgs_shop_sticky_trigger', true ) ) ) {
 		$classes[] = 'sgs-shop-no-sticky-trigger';
 	}
 	return $classes;

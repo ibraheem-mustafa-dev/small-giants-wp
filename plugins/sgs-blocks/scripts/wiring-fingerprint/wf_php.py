@@ -315,11 +315,12 @@ def _array_open(src: str, at: int) -> int | None:
     return m.end() - 1 if m else None
 
 
-def loop_literals(src: str, mask: str, pos: int, var: str) -> list[str]:
+def loop_literals(src: str, mask: str, pos: int, var: str, keyed_tuples: bool = False) -> list[str]:
     """The literal strings `$var` takes at `pos` when it is the key or value of an
     enclosing `foreach` over an array literal (inline, or a variable assigned one
     earlier): `foreach ( array( 'title' => '.t' ) as $prefix => $sel )` gives
-    ['title'] for `$prefix`; a list of tuples gives each tuple's first element."""
+    ['title'] for `$prefix`; a list of tuples gives each tuple's first element. `keyed_tuples` also reads a tuple that
+    sits under a key (`'button' => array( 'id', 'default' )`) when `$var` is the value."""
     for m in reversed(list(LOOP_HEAD_RE.finditer(mask, 0, pos))):
         key_var, val_var = m.group(2), m.group(3)
         if var not in (key_var, val_var):
@@ -345,7 +346,7 @@ def loop_literals(src: str, mask: str, pos: int, var: str) -> list[str]:
             elif km and not km.group(3):
                 out.append(km.group(2))
             else:
-                inner = _array_open(src, s)
+                inner = _array_open(src, km.end() if keyed_tuples and km and km.group(3) else s)
                 if inner is not None:
                     first = split_arg_spans(src, inner)
                     fm = KEY_LIT_RE.match(src, first[0][0]) if first else None

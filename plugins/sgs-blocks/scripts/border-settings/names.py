@@ -70,6 +70,7 @@ EXCLUDED = {
     ('nav-bar-menu', 'burgerBar1BorderRadius'): 'rounds bar 1 of the burger icon (a glyph part), not a box border',
     ('nav-bar-menu', 'burgerBar2BorderRadius'): 'rounds bar 2 of the burger icon (a glyph part), not a box border',
     ('nav-bar-menu', 'burgerBar3BorderRadius'): 'rounds bar 3 of the burger icon (a glyph part), not a box border',
+    (EXT_BLOCK, 'sgsShopListBoxBorderWidth'): 'the outline thickness of the shop filter list tick box (a 10 to 24px form glyph, read beside its size by css.php::sgs_shop_set_list_css as one length), not a box border: the site-wide tick box look (theme-snapshot settings.custom.choiceControls) owns tick boxes',
 }
 
 TYPE_BOTH = frozenset(('string', 'object'))

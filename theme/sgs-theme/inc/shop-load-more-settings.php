@@ -14,6 +14,8 @@ namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/shop-block-settings.php';
+
 const SHOP_LOAD_MORE_PARAM       = 'sgs_batches';
 const SHOP_LOAD_MORE_MAX_BATCHES = 8;
 const SHOP_LOAD_MORE_MAX_ITEMS   = 200;
@@ -137,7 +139,7 @@ function sanitize_shop_desktop_first_load( $value ): int {
  * @return bool
  */
 function shop_load_more_enabled(): bool {
-	if ( 'load_more' !== sanitize_shop_pagination_mode( get_theme_mod( 'sgs_shop_pagination_mode', 'load_more' ) ) ) {
+	if ( 'load_more' !== sanitize_shop_pagination_mode( shop_block_setting( 'sgs_shop_pagination_mode', 'load_more' ) ) ) {
 		return false;
 	}
 	return function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
@@ -149,7 +151,7 @@ function shop_load_more_enabled(): bool {
  * @return int
  */
 function shop_load_more_batch_size(): int {
-	$stored = absint( get_theme_mod( 'sgs_shop_batch_size', 24 ) );
+	$stored = absint( shop_block_setting( 'sgs_shop_batch_size', 24 ) );
 	return max( 1, min( SHOP_LOAD_MORE_MAX_ITEMS, 0 === $stored ? 24 : $stored ) );
 }
 
@@ -267,7 +269,7 @@ add_filter( 'render_block_woocommerce/product-collection', __NAMESPACE__ . '\add
  */
 function shop_load_more_client_settings(): array {
 	$batch   = shop_load_more_batch_size();
-	$desktop = max( $batch, min( SHOP_LOAD_MORE_MAX_ITEMS, absint( get_theme_mod( 'sgs_shop_desktop_first_load', 120 ) ) ) );
+	$desktop = max( $batch, min( SHOP_LOAD_MORE_MAX_ITEMS, absint( shop_block_setting( 'sgs_shop_desktop_first_load', 120 ) ) ) );
 	$labels  = array(
 		'button'  => array( 'sgs_shop_load_more_label', __( 'Load more', 'sgs-theme' ) ),
 		/* translators: %1$d is the number of products shown, %2$d the number in the list. */
@@ -276,7 +278,7 @@ function shop_load_more_client_settings(): array {
 	);
 	$text = array();
 	foreach ( $labels as $key => $pair ) {
-		$value        = trim( sanitize_text_field( (string) get_theme_mod( $pair[0], $pair[1] ) ) );
+		$value        = trim( sanitize_text_field( (string) shop_block_setting( $pair[0], $pair[1] ) ) );
 		$text[ $key ] = '' === $value ? $pair[1] : $value;
 	}
 	return array(

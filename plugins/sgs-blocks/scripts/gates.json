@@ -2933,5 +2933,41 @@
     "added_commit": null,
     "budget_ms": 400,
     "order": 304
+  },
+  {
+    "id": "shop-settings-attributes-selftest",
+    "cmd": "node scripts/generate-shop-settings-attributes.js --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 1000,
+    "order": 305
+  },
+  {
+    "id": "shop-settings-attributes-check",
+    "cmd": "node scripts/generate-shop-settings-attributes.js --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 1000,
+    "order": 306
+  },
+  {
+    "id": "shop-settings-readers-selftest",
+    "cmd": "python scripts/shop-settings-readers.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 1000,
+    "order": 307
+  },
+  {
+    "id": "shop-settings-readers-check",
+    "cmd": "python scripts/shop-settings-readers.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 1000,
+    "order": 308
   }
 ]

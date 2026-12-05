@@ -25,6 +25,7 @@ from wf_inputs import Inputs
 from wf_links import ADVISORY, runtime_only
 from wf_paint import PaintClassifier, is_motion, is_state
 from wf_php import lower_first, read
+from wf_table import shop_panel_controls, shop_read_ids
 
 
 def scan_extensions(inp: Inputs, fe: FrontEnd, css: CssIndex, js: str, editor: EditorModel,
@@ -52,6 +53,15 @@ def scan_extensions(inp: Inputs, fe: FrontEnd, css: CssIndex, js: str, editor: E
     table = getattr(inp, "table_names", frozenset())
     table_control = any(f.endswith("commerce-look/table-panels.js") for f in ctl_files)
     table_emitter = any(t.path.replace("\\", "/").endswith("commerce-look/table.php") for t in fe.hook_reach())
+    # Settings the shop-settings table (settings.json) defines, one row per attribute, wired through the table: the panels file
+    # draws a control for each row whose `control` type it handles (L2), and the front end reads a row through the theme and
+    # plugin PHP that call `sgs_shop_setting` with one of the row's Customizer ids (L4 and L5, the R rows; an S row is printed by
+    # includes/woocommerce/shop-settings/css.php, which names it, so the literal flow credits it).
+    shop_rows = {r["attr"]: r for r in getattr(inp, "shop_rows", ())}
+    shop_panels = next((f for f in ctl_files if f.endswith("shop-settings/panels.js")), None)
+    shop_controls = shop_panel_controls(read(editor.plugin / shop_panels.removeprefix("plugins/sgs-blocks/"))) if shop_panels and shop_rows else frozenset()
+    shop_reads = shop_read_ids(list(getattr(inp, "theme_php", {}).values()) + [t.src for t in fe.hook_reach()],
+                               frozenset(i for r in shop_rows.values() for i in r.get("ids", {}))) if shop_rows else frozenset()
     # ShadowControl keys: a shadow base names its colour, hover and hover-colour attributes too.
     for f in ctl_files:
         for sb in files.get(f, {}).get("shadowBases", []):
@@ -76,6 +86,11 @@ def scan_extensions(inp: Inputs, fe: FrontEnd, css: CssIndex, js: str, editor: E
                 ch.read = True
                 ch.helpers.add("sgs_commerce_look_table_attributes")
                 ch.decl = True
+            shop = shop_rows.get(attr)
+            theme_read = bool(shop and "R" == shop.get("read") and shop_reads & set(shop.get("ids", {})))
+            if theme_read:
+                ch.read = True
+                ch.helpers.add("sgs_shop_setting")
             row = {"attr_name": attr, "role": spec.get("role"), "css_property": spec.get("css_property")}
             signals = {
                 "class_rule": any(css.has_class(c) for c in ch.classes if own_modifier(c)),
@@ -95,7 +110,7 @@ def scan_extensions(inp: Inputs, fe: FrontEnd, css: CssIndex, js: str, editor: E
                 rec["class"] = "not-paint"
                 records.append(rec)
                 continue
-            ctl = attr in family or (attr in table and table_control) or any(attr in files.get(f, {}).get("setKeys", []) or (files.get(f, {}).get("callsSet") and attr in files.get(f, {}).get("literals", []))
+            ctl = attr in family or (attr in table and table_control) or (shop and shop.get("control") in shop_controls) or any(attr in files.get(f, {}).get("setKeys", []) or (files.get(f, {}).get("callsSet") and attr in files.get(f, {}).get("literals", []))
                                        for f in ctl_files)
             canvas = rest_canvas or (blb and any(attr in files.get(f, {}).get("canvasReads", {}) for f in fam_files))
             missing, details = [], {}
@@ -110,7 +125,7 @@ def scan_extensions(inp: Inputs, fe: FrontEnd, css: CssIndex, js: str, editor: E
             if not ch.read:
                 missing.append("L4")
                 details["L4"] = "no includes/ hook emitter reads it"
-            elif not ch.kinds():
+            elif not ch.kinds() and not theme_read:   # a theme read is the delivery: the theme's own code turns the value into its output
                 missing.append("L5")
                 details["L5"] = "a hook emitter reads it but reaches no declaration, custom property, class or data attribute"
             blocking = [m for m in missing if m not in ADVISORY]

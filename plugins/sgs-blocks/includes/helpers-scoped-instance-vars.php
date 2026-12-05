@@ -45,6 +45,7 @@ const SGS_MINTED_SCOPE_PREFIXES = array(
 	'sgs-filter-look',
 	'sgs-commerce-look',
 	'sgs-chip-gap',
+	'sgs-shop-set',
 	'sgs-band-width',
 	'sgs-band-cap',
 	'sgs-band-pad',

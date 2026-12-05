@@ -3,7 +3,7 @@ passes. survey.py passes in the census-level `problems` function it owns.
 """
 
 import os
-from names import PLUGIN, EXCLUDED, MENTIONS, build_groups, classify_name, exception_problems, is_regular, load_blocks, shape_misses
+from names import PLUGIN, EXCLUDED, EXT_BLOCK, MENTIONS, build_groups, classify_name, exception_problems, is_regular, load_blocks, load_extension_attrs, shape_misses
 from render import BE, RenderIndex, assembler_calls, render_misses, render_path
 from calls import (
     call_site_misses,
@@ -240,7 +240,8 @@ def self_test(problems):
 
     # the real tree: every exclusion still names an attribute, and the corpus reconciles
     blocks = load_blocks()
-    expect('every EXCLUDED attribute still exists', all(a in blocks.get(b, {}).get('attrs', {}) for b, a in EXCLUDED))
+    ext = load_extension_attrs()
+    expect('every EXCLUDED attribute still exists', all(a in (ext if b == EXT_BLOCK else blocks.get(b, {}).get('attrs', {})) for b, a in EXCLUDED))
     expect('block.json files were found', len(blocks) > 50)
     wide = sum(1 for d in blocks.values() for a in d['attrs'] if MENTIONS.search(a))
     placed = 0

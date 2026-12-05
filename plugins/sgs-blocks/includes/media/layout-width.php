@@ -837,9 +837,13 @@ if ( ! class_exists( 'Sgs_Layout_Width' ) ) {
 			$cells   = $own;
 			$columns = min( 6, (int) ( $layout['columns'] ?? 0 ) );
 			if ( ! empty( $parent['shop_layout'] ) ) {
-				$min = function_exists( 'get_theme_mod' ) ? absint( get_theme_mod( 'sgs_shop_card_min_width', '' ) ) : 0;
-				$gap = function_exists( 'get_theme_mod' ) ? trim( (string) get_theme_mod( 'sgs_shop_col_gap', '' ) ) : '';
-				$wid = function_exists( 'get_theme_mod' ) ? absint( get_theme_mod( 'sgs_shop_columns_wide', 4 ) ) : 4;
+				// The product list's own attributes first (the shop settings on the block), then the Customizer value of a site not yet copied.
+				$min_attr = function_exists( 'SGS\Blocks\sgs_shop_attr_px' ) ? \SGS\Blocks\sgs_shop_attr_px( $attrs, 'sgsShopCardMinWidth' ) : null;
+				$gap_attr = function_exists( 'SGS\Blocks\sgs_shop_attr_px' ) ? \SGS\Blocks\sgs_shop_attr_px( $attrs, 'sgsShopGridGap', 'column' ) : null;
+				$wid_attr = isset( $attrs['sgsShopColumnsWide'] ) && is_numeric( $attrs['sgsShopColumnsWide'] ) ? absint( $attrs['sgsShopColumnsWide'] ) : null;
+				$min      = null !== $min_attr ? absint( $min_attr ) : ( function_exists( 'get_theme_mod' ) ? absint( get_theme_mod( 'sgs_shop_card_min_width', '' ) ) : 0 );
+				$gap      = null !== $gap_attr ? (string) absint( $gap_attr ) : ( function_exists( 'get_theme_mod' ) ? trim( (string) get_theme_mod( 'sgs_shop_col_gap', '' ) ) : '' );
+				$wid      = null !== $wid_attr ? $wid_attr : ( function_exists( 'get_theme_mod' ) ? absint( get_theme_mod( 'sgs_shop_columns_wide', 4 ) ) : 4 );
 				$min = $min >= 120 && $min <= 480 ? (float) $min : 240.0;
 				$gap = '' !== $gap && absint( $gap ) <= 64 ? (float) absint( $gap ) : 24.0;
 				$cap = max( 2 * $min + $gap, ceil( self::theme_sizes()[1] / max( 1, $wid ) ) );
