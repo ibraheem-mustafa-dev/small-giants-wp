@@ -23,6 +23,8 @@ build logs one line and does nothing. Two stages:
    script), runs the planner read-only with the site's own mods and aborts the deploy, nothing uploaded, when it refuses any value;
    the folder is deleted afterwards, success or failure. On a `live` target it then takes a database backup
    (`scripts/local-wp/backup-remote-db.sh <target> shop-settings-copy`) and aborts if that fails. Any read error aborts too.
+   With mods waiting it refuses a plugin-only deploy (the copy deletes them while the site's current theme may still read
+   them) and a theme-only deploy to a site whose plugin lacks the command.
 2. `step_shop_migrate_copy` (after the files land, before the cache purge): `wp sgs shop-settings-migrate --dry-run`, parse its
    count line, then (nothing refused) the real copy with `--user=Claude`, then a second dry run that must report 0 to delete,
    0 refused and 0 to write. Anything else ends the deploy non-zero with `[DEPLOYED-NEEDS-SHOP-COPY]`: the code is live.
@@ -59,7 +61,7 @@ CHECK_MARKER = "SGS_SHOP_PRECHECK "
 COUNT_RE = re.compile(r"(\d+) theme mod\(s\) to delete, (\d+) refused, (\d+) template\(s\) to write\.")
 BACKUP_LABEL = "shop-settings-copy"
 # Return codes of step_shop_migrate_copy (every non-zero one ends the deploy with [DEPLOYED-NEEDS-SHOP-COPY]).
-COPY_OK, COPY_UNREADABLE, COPY_REFUSED, COPY_NOT_CLEAN = 0, 1, 2, 3
+COPY_OK, COPY_UNREADABLE, COPY_REFUSED, COPY_NOT_CLEAN, COPY_STALE = 0, 1, 2, 3, 4
 
 _READ_PHP = (
     '$m = get_theme_mods(); $k = array_values( array_filter( array_keys( is_array( $m ) ? $m : array() ), '
@@ -217,6 +219,13 @@ def step_shop_migrate_precheck(dry_run: bool, use_alias: bool, target_key: str, 
         err(f"[shop-settings-precheck] REFUSED: {target_key} holds shop settings to copy, this deploy ships the theme only and the "
             "site's plugin has no copy command yet. Deploy the plugin with the theme (drop --theme-only).")
         return 1, False
+    if not deploy_theme:
+        # The copy deletes the theme mods it moves, and a theme from before the copy still reads them: a plugin-only deploy
+        # would leave the site's current theme drawing default shop settings until the theme arrives.
+        err(f"[shop-settings-precheck] REFUSED: {target_key} holds shop settings to copy and this deploy ships the plugin only; "
+            "the copy deletes them while the site's current theme may still read them. Deploy the theme with the plugin "
+            "(drop --blocks-only).")
+        return 1, False
 
     refused: dict = {}
     try:
@@ -329,7 +338,8 @@ def needs_copy_message(target_key: str, wp_content: str, code: int) -> list[str]
     """The lines printed under [DEPLOYED-NEEDS-SHOP-COPY]: the code IS live, what to run by hand."""
     root = wp_root_of(wp_content)
     why = {COPY_UNREADABLE: "the copy's dry run gave no readable answer", COPY_REFUSED: "the copy refuses some values and was not run",
-           COPY_NOT_CLEAN: "the copy did not finish clean"}.get(code, "the copy did not complete")
+           COPY_NOT_CLEAN: "the copy did not finish clean",
+           COPY_STALE: "the live tree is not this deploy's payload, so the copy was not run against it"}.get(code, "the copy did not complete")
     return [f"[DEPLOYED-NEEDS-SHOP-COPY] the new code IS live on {target_key} but {why}, so its shop pages show default shop settings until it is run.",
             "[DEPLOYED-NEEDS-SHOP-COPY] do NOT re-run the deploy. Fix what is listed above, then run by hand:",
             f"[DEPLOYED-NEEDS-SHOP-COPY]   ssh hd \"cd {root} && wp sgs shop-settings-migrate --dry-run\"",
@@ -373,6 +383,9 @@ function wp_json_encode( $v ) { return json_encode( $v ); }
 function get_posts( $a ) { return array(); }
 function get_stylesheet() { return 'sgs-theme'; }
 function get_stylesheet_directory() { return __DIR__ . '/nonexistent'; }
+// The template run parses each template; with no saved values nothing is written, so an empty parse is enough here.
+function parse_blocks( $c ) { return array(); }
+function serialize_blocks( $b ) { return ''; }
 require $argv[1];
 """
 
@@ -479,6 +492,13 @@ def self_test() -> list[str]:
     (rc, _w), _ = pre(_Remote(server_cmd=1), blocks=False)
     if rc != 0:
         failures.append("shop migrate: a theme-only deploy to a site whose plugin has the command was refused")
+    r = _Remote()
+    (rc, _w), msg = pre(r, theme=False)
+    if rc != 1 or "--blocks-only" not in msg or r.had("check.php"):
+        failures.append("shop migrate NEGATIVE CONTROL: a plugin-only deploy with shop theme mods waiting was not refused before the check")
+    (rc, _w), _ = pre(_Remote(mods=[]), theme=False)
+    if rc != 0:
+        failures.append("shop migrate: a plugin-only deploy to a site with nothing to move was refused")
     r = _Remote()
     if step_shop_migrate_precheck(True, False, "t", live, True, True, ssh=r, has_command=True) != (0, False) or r.calls:
         failures.append("shop migrate: a --dry-run deploy touched the server in the pre-upload step")

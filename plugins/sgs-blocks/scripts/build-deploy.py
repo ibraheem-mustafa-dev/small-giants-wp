@@ -56,7 +56,7 @@ import deploy_multi  # several sites from one build (sibling module)
 from deploy_common import BUILD_DIR, NON_BLOCK_POST_TYPES, PLUGIN_DIR, REPO_ROOT, SSH_ALIAS, TARGETS, err, fmt_cmd, log, resolve_exe, run, scp_base_cmd, ssh_base_cmd, ssh_has_alias  # noqa: F401 (re-exported)
 from deploy_cart_trigger_guard import step_cart_trigger_guard  # TEMPORARY, see the call in main()
 from deploy_media_guard import step_media_guard
-from deploy_shop_migrate import needs_copy_message, step_shop_migrate_copy, step_shop_migrate_precheck  # TEMPORARY, see the calls in main()
+from deploy_shop_migrate import COPY_STALE, needs_copy_message, step_shop_migrate_copy, step_shop_migrate_precheck  # TEMPORARY, see the calls in main()
 from deploy_guards import deploy_roots_for_scope, deployed_dirty_files, resolve_theme_json_payload, should_isolate, split_dirty_by_payload, step_deploy_ownership, step_oldshape_audit, step_theme_json_guard, write_deploy_marker
 from deploy_selftest import self_test
 from deploy_timing import finish as finish_timings, record as record_stage, stage, timed
@@ -517,9 +517,9 @@ def main() -> int:
         # The swap ran, so the new code is live: purge the caches before reporting.
         timed("deploy-marker", write_deploy_marker, use_alias, target_key, args.dry_run)
         step_local_cleanup(args.dry_run)
-        stale_copy = timed("shop-settings-copy", step_shop_migrate_copy, args.dry_run, use_alias, target_key, target["wp_content"], shop_copy_has_work)
-        if stale_copy != 0:
-            for line in needs_copy_message(target_key, target["wp_content"], stale_copy):
+        # The live tree is not this payload, so the shop settings copy is not run against it: the hand-run steps are printed.
+        if shop_copy_has_work:
+            for line in needs_copy_message(target_key, target["wp_content"], COPY_STALE):
                 print(line, flush=True)
         if not args.skip_purge:
             timed("purge-caches", step_purge_caches, args.dry_run, use_alias, target["wp_content"], target["host"])
