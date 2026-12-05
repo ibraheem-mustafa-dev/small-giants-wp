@@ -176,4 +176,16 @@ describe( 'sgsBorderPreview with sided values', () => {
 		expect( out.borderTopStyle ).toBe( 'dashed' );
 		expect( out.borderRightStyle ).toBe( 'none' );
 	} );
+
+	test( 'a side a tablet or mobile width box leaves out takes the wider width, as the PHP twin prints it', () => {
+		const widthValues = {
+			desktop: ALL( '1px' ),
+			tablet: { top: '3px' },
+			mobile: { bottom: '6px' },
+		};
+		const tablet = sgsBorderPreview( { widthValues, styleValue: 'solid' }, 'tablet' );
+		expect( tablet.borderWidth ).toBe( '3px 1px 1px 1px' );
+		const mobile = sgsBorderPreview( { widthValues, styleValue: 'solid' }, 'mobile' );
+		expect( mobile.borderWidth ).toBe( '3px 1px 6px 1px' );
+	} );
 } );

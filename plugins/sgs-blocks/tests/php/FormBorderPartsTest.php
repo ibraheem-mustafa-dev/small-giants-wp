@@ -562,7 +562,8 @@ final class FormBorderPartsTest extends TestCase {
 		);
 		$this->assertSame( array( '12px', '', '', '' ), self::corners( self::decls_at( $css, self::CFQ_CARD ) ) );
 		$this->assertSame( array( '4px', '', '', '' ), self::corners( self::decls_at( $css, self::CFQ_CARD, '@media' ) ) );
-		$this->assertSame( array( '0', '0', '1px', '0' ), self::width_sides( self::decls_at( $css, self::CFQ_CARD, '@media' ) ) );
+		// A side the mobile box leaves out takes the desktop width.
+		$this->assertSame( array( '2px', '2px', '1px', '2px' ), self::width_sides( self::decls_at( $css, self::CFQ_CARD, '@media' ) ) );
 	}
 
 	public function test_question_badge_radius_per_device_prints_in_its_query(): void {
@@ -944,7 +945,8 @@ final class FormBorderPartsTest extends TestCase {
 		);
 		$this->assertContains( 'border-width:2px 0 1px 0', self::decls_at( $css, '.UID .sgs-form__actions' ) );
 		$this->assertContains( '--sgs-form-actions-border-width:2px', self::decls_at( $css, '.UID .sgs-form__actions' ) );
-		$this->assertContains( 'border-width:0px 0 0 0', self::decls_at( $css, '.UID .sgs-form__actions', '@media(max-width:767.98px)' ) );
+		// The mobile box sets only its top (0): the bottom takes the desktop width.
+		$this->assertContains( 'border-width:0px 0 1px 0', self::decls_at( $css, '.UID .sgs-form__actions', '@media(max-width:767.98px)' ) );
 	}
 
 	public function test_form_actions_divider_hover_colour_prints_a_hover_rule_and_no_divider_without_a_width(): void {
