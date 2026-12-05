@@ -189,7 +189,7 @@ test( 'runShopOptions writes the planned theme mods with --apply and reads them 
 		fs.writeFileSync( path.join( build, 'surfaces.json' ), JSON.stringify( { shop: { target: { template: 'archive-product' }, draftDir: 'sites/demo/handoff', draftIndex: 'Shop.dc.html' } } ) );
 		fs.writeFileSync( path.join( build, 'skeleton', 'shop.inventory.json' ), JSON.stringify( INVENTORY() ) );
 		fs.writeFileSync( path.join( build, 'skeleton', 'shop.proposal.json' ), JSON.stringify( PROPOSAL() ) );
-		fs.writeFileSync( path.join( build, 'trees', 'template', 'archive-product.json' ), JSON.stringify( [ RAIL_NODE( 1060 ) ] ) );
+		fs.writeFileSync( path.join( build, 'trees', 'template', 'archive-product.json' ), JSON.stringify( [ RAIL_NODE( 1060 ), { name: 'woocommerce/product-filters', attributes: {}, innerBlocks: [] }, { name: 'woocommerce/product-results-count', attributes: { sgsShopCountLabel: '%d pairs' }, innerBlocks: [] } ] ) );
 		fs.writeFileSync( path.join( tmp, 'sites', 'demo', 'handoff', 'Shop.dc.html' ), SOURCE );
 		const mods = { sgs_shop_filters_width: 300 };
 		const writes = [];
@@ -210,9 +210,15 @@ test( 'runShopOptions writes the planned theme mods with --apply and reads them 
 		assert.ok( log.some( ( l ) => /not written: sgs_shop_toggle_look: /.test( l ) ) );
 		assert.equal( runShopOptions( { repo: tmp, client: 'demo', runPhp, apply: true, log: () => {}, error: ( l ) => log.push( l ) } ), 0 );
 		assert.equal( writes.length, 1 );
-		assert.equal( writes[ 0 ].sgs_shop_filter_drawer_breakpoint, 1060 );
 		assert.equal( writes[ 0 ].sgs_shop_filters_width, undefined, 'a value the site holds is never overwritten' );
-		assert.equal( mods.sgs_shop_count_label, '%d frames' );
+		// The options a block owns (settings.json) are no theme mod any more: they land on the template's blocks when the site build makes it.
+		assert.equal( writes[ 0 ].sgs_shop_filter_drawer_breakpoint, undefined );
+		assert.equal( mods.sgs_shop_count_label, undefined );
+		assert.equal( writes[ 0 ].sgs_shop_layout_gap, 40, 'an option settings.json has no row for stays a theme mod' );
+		assert.ok( 'sgs_shop_hide_zero_decimals' in writes[ 0 ], 'the whole-pound prices stay a site option' );
+		assert.ok( log.some( ( l ) => /sgs_shop_sort_size: the shop template tree has no woocommerce\/catalog-sorting/.test( l ) ), 'an option whose block the template lacks is reported' );
+		assert.ok( log.some( ( l ) => /^  sgs_shop_filter_drawer_breakpoint -> woocommerce\/product-filters sgsShopDrawerBreakpoint = 1024 \(1060px is snapped to the tablet and mobile \(under 1024px\) tier\): set on the block when the site build makes the archive-product template/.test( l ) ), 'the dry run says where the drawer width lands' );
+		assert.ok( log.some( ( l ) => /^note: sgs_shop_count_label: woocommerce\/product-results-count holds sgsShopCountLabel "%d pairs" in the template, the draft's "%d frames"/.test( l ) ), 'a value the block holds that differs is noted' );
 	} finally {
 		fs.rmSync( tmp, { recursive: true, force: true } );
 	}

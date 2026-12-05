@@ -20,6 +20,7 @@ import { readSurfaces } from './site-build-labels.mjs';
 import { comingSoonAction, COMING_SOON_OPTION } from './site-build-store-visible.mjs';
 import { withFlowProduct } from './site-build-flow-product.mjs';
 import { ownParts } from './template-frame.mjs';
+import { shopBlockTree } from './site-build-shop-options.mjs';
 import { COMMERCE_ROLES } from './skeleton-commerce-region.mjs';
 import { commerceRefusal, commerceRoles, rowCommerceRole } from './skeleton-commerce-refusal.mjs';
 import { CONTENT_META, FIELDS_META, MENU_META, ROW_META, TEMPLATE_OPTION, WOO_ROLE, isWooDefaultContent } from './site-build-state.mjs';
@@ -332,6 +333,12 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 			pick = { row: null, tree: copyTree( { slug, chain: readShell( buildDir, 'page' ).chain } ), source: `the page copy's shell (${ rel( copyFile( buildDir, 'page' ) ) })` };
 		}
 		if ( pick ) {
+			// The shop options the draft decides land on the owner blocks of the shop template (FR-48-61), before the tree is hashed and built.
+			if ( 'archive-product' === slug ) {
+				const shop = shopBlockTree( { repo, client, tree: pick.tree } );
+				pick = { ...pick, tree: shop.tree };
+				notes.push( ...shop.notes );
+			}
 			builders.set( slug, pick );
 		} else if ( ! ( state.templateHashes || {} )[ slug ] && ( state.customTemplates || [] ).includes( slug ) ) {
 			uncopied.push( { slug, why: 'the site holds a copy that neither the site build nor the site run made (Site Editor > Templates); the site run replaces it with the draft\'s copy' } );

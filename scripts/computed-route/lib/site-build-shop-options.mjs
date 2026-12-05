@@ -1,10 +1,15 @@
-// The theme's shop options (Spec 48 FR-48-61): the `sgs_shop_*` theme mods the theme's shop template reads
-// (theme/sgs-theme/inc/shop-*.php: the count's words, the sort menu, the filter panel, the drawer's words and width), set
-// from what the shop draft draws. They are site options, not block settings, so neither Fill nor part-look can reach them;
-// this step of the site build (`site-build.mjs --shop-options`, and a whole build after its phases) decides each from the
-// shop surface's artefacts and writes it with set_theme_mod, the way the catalogue step writes the on-off filter
-// (lib/site-build-catalogue-toggle.mjs). `data/shop-options.json` lists every option with the reader that decides it, or
-// why the step never writes it.
+// The shop options (Spec 48 FR-48-61): the shop settings the theme's shop template reads (the count's words, the sort menu, the
+// filter panel, the drawer's words and width, the grid per device), set from what the shop draft draws. Neither Fill nor
+// part-look can reach them; this step of the site build (`site-build.mjs --shop-options`, and a whole build) decides each from the
+// shop surface's artefacts. `data/shop-options.json` lists every option with the reader that decides it, or why the step never
+// writes it. Where a decided value lands:
+//   - On the owner block's attribute in the shop template (shop plan Task 4): the plugin's shop-settings/settings.json says which
+//     block and attribute each `sgs_shop_*` id became (lib/site-build-shop-blocks.mjs::placeShopSettings). The site build puts them
+//     on the archive-product tree before it hashes and builds that template (lib/site-build-plan.mjs, `shopBlockTree` below), so a
+//     changed value rebuilds the template and `--shop-options` only reports where each lands.
+//   - As a theme mod (set_theme_mod, the way the catalogue step writes the on-off filter, lib/site-build-catalogue-toggle.mjs): the
+//     few options settings.json has no row for (the rail's width, the gap beside it, the on-off row's place).
+//   - As a site option (SITE_OPTIONS, SGS > Shop settings), through update_option.
 //   - The artefacts: the surfaces.json entry building the shop template (target.template archive-product), its skeleton
 //     inventory and proposal (skeleton/<surface>.inventory.json, .proposal.json: the commerce region, the placed filter rail,
 //     the template pieces), its filled tree (trees/template/archive-product.json, else the entry's tree), and the draft's
@@ -15,7 +20,8 @@
 //   - Each reader returns { value, evidence } or { why } (not decided, reported).
 //   - `sgs_shop_hide_zero_decimals` is a site option on SGS > Shop settings, not a theme mod (SITE_OPTIONS): the step reads and
 //     writes it with get_option and update_option.
-//   - A value the site already holds that differs is never overwritten: it is a note, as the catalogue toggle does.
+//   - A value the site (or the template's block) already holds that differs is never overwritten: it is a note, as the catalogue
+//     toggle does.
 // Pure apart from runShopOptions and readShopArtefacts (files and the site's PHP runner).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +34,7 @@ import { sortOptionsOf } from './template-piece-shop-sort.mjs';
 import { productFieldsOf } from './template-pieces-context.mjs';
 import { toggleFacet } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
+import { placeShopSettings } from './site-build-shop-blocks.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const SHOP_OPTIONS = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'shop-options.json' ), 'utf8' ) ).options;
@@ -569,8 +576,26 @@ echo wp_json_encode( array( 'set' => array_keys( $set ) ) );`;
 
 const parse = ( text ) => JSON.parse( String( text ).slice( Math.max( 0, String( text ).indexOf( '{' ) ) ) );
 
-// Runs the step: prints each decision and each option it cannot decide, and with `apply` writes the planned theme mods and reads
-// them back. Returns the number of failures.
+// The decided options placed on the archive-product tree before the site build hashes and builds it: { tree, notes }. The options
+// settings.json has an owner row for land on their blocks; every other option stays with runShopOptions (a theme mod or a site option).
+// A tree with no shop surface in the manifest is returned as it is.
+export function shopBlockTree( { repo, client, tree, artefacts = readShopArtefacts( { repo, client } ) } ) {
+	if ( ! artefacts ) {
+		return { tree, notes: [] };
+	}
+	const placed = placeShopSettings( tree, onlyBlockOptions( decideShopOptions( artefacts ).set ) );
+	return {
+		tree: placed.tree,
+		notes: [ ...placed.left.map( ( l ) => `shop options: ${ l }` ), ...placed.unplaced.map( ( u ) => `shop options: ${ u.option } is not written: ${ u.why }` ) ],
+	};
+}
+
+// The decided options with a block to land on (a site option never does).
+const onlyBlockOptions = ( set ) => Object.fromEntries( Object.entries( set ).filter( ( [ m ] ) => ! SITE_OPTIONS.includes( m ) ) );
+const valueText = ( v ) => ( 'string' === typeof v ? v : JSON.stringify( v ) );
+
+// Runs the step: prints each decision and each option it cannot decide, says where each decided option lands on a block, and with
+// `apply` writes the planned theme mods and site options and reads them back. Returns the number of failures.
 export function runShopOptions( { repo, client, runPhp, apply, log = console.log, error = console.error } ) {
 	const artefacts = readShopArtefacts( { repo, client } );
 	if ( ! artefacts ) {
@@ -578,21 +603,29 @@ export function runShopOptions( { repo, client, runPhp, apply, log = console.log
 		return 0;
 	}
 	const decided = decideShopOptions( artefacts );
-	const names = Object.keys( decided.set );
-	log( `shop options (${ artefacts.key }): ${ names.length } decided by the draft, ${ decided.unread.length } not` );
-	names.forEach( ( m ) => log( `  ${ m } = ${ JSON.stringify( decided.set[ m ].value ) }: ${ decided.set[ m ].evidence }` ) );
+	const all = Object.keys( decided.set );
+	log( `shop options (${ artefacts.key }): ${ all.length } decided by the draft, ${ decided.unread.length } not` );
+	all.forEach( ( m ) => log( `  ${ m } = ${ JSON.stringify( decided.set[ m ].value ) }: ${ decided.set[ m ].evidence }` ) );
 	decided.unread.forEach( ( u ) => log( `  not written: ${ u.option }: ${ u.why }` ) );
+	// The options with a block to land on are placed in the template tree by the site build (lib/site-build-plan.mjs); the dry run
+	// of the same placement says where each goes and what it would leave.
+	const placed = placeShopSettings( artefacts.tree || [], onlyBlockOptions( decided.set ) );
+	placed.written.forEach( ( w ) => log( `  ${ w.option } -> ${ w.block } ${ w.attr }${ 'value' === w.part ? '' : ` (${ w.part })` } = ${ valueText( w.value ) }${ w.snapped ? ` (${ w.snapped })` : '' }: set on the block when the site build makes the archive-product template` ) );
+	placed.left.forEach( ( l ) => log( `note: ${ l }` ) );
+	placed.unplaced.forEach( ( u ) => log( `  not written: ${ u.option }: ${ u.why }` ) );
+	log( `  ${ placed.written.length } to put on blocks, ${ placed.exists.length } already on them, ${ placed.left.length } left, ${ placed.unplaced.length } with no block or value to put` );
+	const names = all.filter( ( m ) => placed.other.includes( m ) || SITE_OPTIONS.includes( m ) );
 	if ( ! names.length ) {
 		return 0;
 	}
-	const plan = planShopOptions( decided, parse( runPhp( shopOptionsStatePhp( names ) ) ) );
+	const plan = planShopOptions( { set: Object.fromEntries( names.map( ( m ) => [ m, decided.set[ m ] ] ) ) }, parse( runPhp( shopOptionsStatePhp( names ) ) ) );
 	plan.left.forEach( ( l ) => log( `note: ${ l }` ) );
 	log( `  ${ Object.keys( plan.set ).length } to set, ${ plan.exists.length } already set, ${ plan.left.length } left` );
 	if ( ! apply || ! Object.keys( plan.set ).length ) {
 		return 0;
 	}
 	runPhp( shopOptionsApplyPhp( plan.set ) );
-	const again = planShopOptions( decided, parse( runPhp( shopOptionsStatePhp( names ) ) ) );
+	const again = planShopOptions( { set: Object.fromEntries( names.map( ( m ) => [ m, decided.set[ m ] ] ) ) }, parse( runPhp( shopOptionsStatePhp( names ) ) ) );
 	if ( Object.keys( again.set ).length ) {
 		error( `FAILED: the shop options ${ Object.keys( again.set ).join( ', ' ) } are not set after the write` );
 		return 1;
