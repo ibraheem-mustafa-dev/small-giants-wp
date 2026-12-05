@@ -1,0 +1,254 @@
+[
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const tier = px >= TIER_SPLIT ? '1024' : '';",
+		"replace": "const tier = px > 0 ? '1024' : '';",
+		"why": "every drawer width snaps to the tablet tier"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const TIER_SPLIT = 896;",
+		"replace": "const TIER_SPLIT = 768;",
+		"why": "the snap midpoint moves, so a width under it writes the wider tier"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "return row.invert ? ( on ? { unset: true } : { value: true } ) : { value: on };",
+		"replace": "return { value: on };",
+		"why": "a hide switch is written as the setting, not turned round"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "return row.invert ? ( on ? { unset: true } : { value: true } ) : { value: on };",
+		"replace": "return row.invert ? ( on ? { unset: true } : { value: true } ) : { value: true };",
+		"why": "a boolean the draft turns off is written on"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "return at > 0 ? { value: line.slice( 0, at ).trim(), label: line.slice( at + 1 ).trim() } : null;",
+		"replace": "return at > 0 ? { value: line.slice( 0, at ).trim(), label: line.slice( at + 1 ).trim() } : { value: line, label: line };",
+		"why": "a sort line with no words becomes a row of its key twice"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const at = line.indexOf( '|' );",
+		"replace": "const at = line.lastIndexOf( '|' );",
+		"why": "the words of a sort option that holds a bar are cut at the last one"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "return count >= row.min && count <= row.max ? { value: count }",
+		"replace": "return true ? { value: count }",
+		"why": "a column count outside the block's range is written"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const length = `${ Math.round( n * 100 ) / 100 }px`;",
+		"replace": "const length = `${ Math.round( n ) }px`;",
+		"why": "a length loses its decimals"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "return allowed.includes( '' ) ? { unset: true } : { why:",
+		"replace": "return allowed.includes( '' ) ? { value: String( value ) } : { why:",
+		"why": "the theme mod's word for the default (panel, row) is written as a choice the block does not have"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const row = table.find( ( r ) => Object.hasOwn( r.ids || {}, option ) );",
+		"replace": "const row = table.find( ( r ) => Object.keys( r.ids || {} ).some( ( k ) => option.startsWith( k ) ) );",
+		"why": "an option is matched by the start of an id, so a longer id lands on the wrong attribute"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "if ( ! hit && name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {",
+		"replace": "if ( ! hit && name === n.name ) {",
+		"why": "a button without the filter button's class takes its settings"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "if ( ! hit && name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {",
+		"replace": "if ( name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {",
+		"why": "the last block of a type takes the value, not the first read.php finds"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "} else if ( ! c.unset && sameValue( held, incoming ) ) {",
+		"replace": "} else if ( true ) {",
+		"why": "a scalar the block holds that differs is counted as kept, never noted"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "if ( Array.isArray( held ) ? ! held.length : blank( held ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a scalar the block holds is overwritten"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "\t\tif ( blank( had ) ) {\n\t\t\tnext[ tier ] = value;",
+		"replace": "\t\tif ( true ) {\n\t\t\tnext[ tier ] = value;",
+		"why": "a tier the block holds is overwritten"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "} else if ( norm( had ) === norm( value ) ) {",
+		"replace": "} else if ( true ) {",
+		"why": "a tier the block holds that differs is counted as kept, never noted"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "incoming[ tier ] = c.value === r.value ? c.value : `${ r.value } ${ c.value }`;",
+		"replace": "incoming[ tier ] = c.value === r.value ? c.value : `${ c.value } ${ r.value }`;",
+		"why": "a gap is written column then row, the order read.php does not read"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "if ( ! col || ! rw ) {",
+		"replace": "if ( ! col && ! rw ) {",
+		"why": "a gap with only one side is paired with nothing"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const norm = ( v ) => {\n\t\t\tif ( 'count-tier' === row.control ) {\n\t\t\t\treturn String( v );\n\t\t\t}",
+		"replace": "const norm = ( v ) => {\n\t\t\tif ( true ) {\n\t\t\t\treturn String( v );\n\t\t\t}",
+		"why": "a bare pixel length and the same length with its unit are different values"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const key = `${ slot.row.attr }|${ slot.row.match || '' }`;",
+		"replace": "const key = `${ slot.row.blocks[ 0 ] }|${ slot.row.match || '' }`;",
+		"why": "two attributes of one block are placed through the first one's row"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const node = findBlock( out.tree, block, row.match );",
+		"replace": "const node = findBlock( tree || [], block, row.match );",
+		"why": "the values go on the input tree, not on the copy"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const out = { tree: structuredClone( tree || [] ),",
+		"replace": "const out = { tree: tree || [],",
+		"why": "the input tree is changed in place"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "entries.forEach( ( e ) => out.unplaced.push( { option: e.option, why: `the shop template tree has no ${ where }, so ${ row.attr } has nowhere to land` } ) );",
+		"replace": "entries.forEach( () => {} );",
+		"why": "an option with no owner block in the tree is dropped without a word"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "if ( ! artefacts ) {\n\t\treturn { tree, notes: [] };",
+		"replace": "if ( false ) {\n\t\treturn { tree, notes: [] };",
+		"why": "a site with no shop surface is read anyway"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "notes.push( ...placed.left.map( ( l ) => `shop options: ${ l }` ), ...placed.unplaced.map(",
+		"replace": "notes.push( ...placed.unplaced.map(",
+		"why": "a value the block holds that differs is not reported to the plan"
+	},
+	{
+		"file": "lib/site-build-plan.mjs",
+		"find": "if ( 'archive-product' === slug ) {\n\t\t\t\tconst shop",
+		"replace": "if ( false ) {\n\t\t\t\tconst shop",
+		"why": "the shop options are never placed on the template tree"
+	},
+	{
+		"file": "lib/site-build-plan.mjs",
+		"find": "pick = { ...pick, tree: shop.tree };",
+		"replace": "pick = { ...pick };",
+		"why": "the placed tree is thrown away before it is hashed and built"
+	},
+	{
+		"file": "lib/site-build-plan.mjs",
+		"find": "notes.push( ...shop.notes );",
+		"replace": "",
+		"why": "the plan does not report what the shop step left"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "'first-track' === row.control ? `${ length } 1fr` : length",
+		"replace": "length",
+		"why": "the filter column's width is written as a bare length, not as the first track of the layout's template"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "match: 'sgs-shop-layout', type: 'object', control: 'length-tier', heldPart: 'column',",
+		"replace": "match: 'sgs-shop-layout', type: 'object', control: 'length-tier',",
+		"why": "a held gap pair is compared whole, not by its column side"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "match: 'sgs-shop-filters', type: 'object', control: 'length-tier', ids: { sgs_shop_filter_sticky_gap",
+		"replace": "match: 'sgs-shop-layout', type: 'object', control: 'length-tier', ids: { sgs_shop_filter_sticky_gap",
+		"why": "the sticky gap lands on the layout container, not the filter aside"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "panel.innerBlocks = 'bottom' === position ? [ ...( panel.innerBlocks || [] ), block ] : [ block, ...( panel.innerBlocks || [] ) ];",
+		"replace": "panel.innerBlocks = [ block, ...( panel.innerBlocks || [] ) ];",
+		"why": "an on-off row after the groups is placed first in the panel"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "panel.innerBlocks = 'bottom' === position ? [ ...( panel.innerBlocks || [] ), block ] : [ block, ...( panel.innerBlocks || [] ) ];",
+		"replace": "panel.innerBlocks = [ ...( panel.innerBlocks || [] ), block ];",
+		"why": "an on-off row before the groups is placed last in the panel"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const attrs = { enabled: true, attribute, term, ...( label ? { label } : {} ) };",
+		"replace": "const attrs = { enabled: true, source: 'tag', attribute, term, ...( label ? { label } : {} ) };",
+		"why": "the switch reads a product tag"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const attrs = { enabled: true, attribute, term, ...( label ? { label } : {} ) };",
+		"replace": "const attrs = { enabled: true, attribute, term, label };",
+		"why": "a blank label is written, so the block shows no words"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const attrs = { enabled: true, attribute, term, ...( label ? { label } : {} ) };",
+		"replace": "const attrs = { enabled: true, source: 'attribute', attribute, term, ...( label ? { label } : {} ) };",
+		"why": "the block's default source is written out, so the clone's markup differs from what the shop settings copy saves"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "\tif ( held ) {\n\t\tconst f = fillAttrs( held, attrs, 'sgs/filter-switch' );",
+		"replace": "\tif ( false ) {\n\t\tconst f = fillAttrs( held, attrs, 'sgs/filter-switch' );",
+		"why": "a tree that already holds the switch gets a second one"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' );",
+		"replace": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-filters' );",
+		"why": "the Filter button goes inside the layout, ahead of the column"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' );",
+		"replace": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' ) || aside;",
+		"why": "a tree with no layout wrapper still gets a Filter button block, which the shop settings copy never places"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "if ( findBlock( tree, 'sgs/button', 'sgs-shop-filters__toggle' ) ) {\n\t\treturn { placed: false, notes: [] };",
+		"replace": "if ( false ) {\n\t\treturn { placed: false, notes: [] };",
+		"why": "a tree that already holds the Filter button gets a second one"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "attributes: { label, className: 'sgs-shop-filters__toggle' }",
+		"replace": "attributes: { label }",
+		"why": "the Filter button has no class, so the kit options and the drawer script never find it"
+	},
+	{
+		"file": "lib/site-build-plan.mjs",
+		"find": "termSlug: shopSwitchTerm } );",
+		"replace": "termSlug: '' } );",
+		"why": "the plan never gives the on-off term to the shop step"
+	}
+]

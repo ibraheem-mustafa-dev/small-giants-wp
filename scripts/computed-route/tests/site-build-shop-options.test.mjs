@@ -1,13 +1,13 @@
 // The theme's shop options (Spec 48 FR-48-61; lib/site-build-shop-options.mjs, data/shop-options.json): the site build decides
-// each sgs_shop_* theme mod the shop draft draws from the shop surface's artefacts, writes it with set_theme_mod, never
-// overwrites a value the site holds, and reports every option it cannot decide. Tests marked MUST FAIL fail without the step.
+// each sgs_shop_* option the shop draft draws from the shop surface's artefacts, puts it on its block in the template
+// (tests/site-build-shop-blocks.test.mjs) or writes the one site option, never overwrites a value the site holds, and reports every option it cannot decide. Tests marked MUST FAIL fail without the step.
 // Synthetic artefacts and a stand-in PHP runner, plus Eye Care's saved shop artefacts; no browser, no site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHOP_OPTIONS, decideShopOptions, ownAlternatives, planShopOptions, readShopArtefacts, runShopOptions, shopOptionsApplyPhp, shopOptionsStatePhp, SITE_OPTIONS } from '../lib/site-build-shop-options.mjs';
+import { SHOP_OPTIONS, decideShopOptions, ownAlternatives, planShopOptions, planShopBlocks, readShopArtefacts, runShopOptions, shopBlockTree, shopOptionsApplyPhp, shopOptionsStatePhp, SITE_OPTIONS } from '../lib/site-build-shop-options.mjs';
 import { sortOptionsOf } from '../lib/template-piece-shop-sort.mjs';
 import { inventoryIndex } from '../lib/template-piece-draft.mjs';
 import { logicOf } from '../lib/shop-parts-logic.mjs';
@@ -172,14 +172,15 @@ test( 'MUST FAIL: the plan sets what the site leaves blank, keeps what matches a
 	assert.deepEqual( plan.exists, [ 'b' ] );
 	assert.equal( plan.left.length, 1 );
 	assert.match( plan.left[ 0 ], /^c is 300 on the site, the draft's 270/ );
-	assert.match( shopOptionsApplyPhp( { a: 'x' } ), /set_theme_mod\( \$m, \$v \)/ );
+	assert.doesNotMatch( shopOptionsApplyPhp( { a: 'x' } ), /set_theme_mod/, 'no shop theme mod is written: nothing reads one' );
 	// The whole-pound prices setting is a site option on SGS > Shop settings, so the write and the read name option functions.
 	assert.deepEqual( SITE_OPTIONS, [ 'sgs_shop_hide_zero_decimals' ] );
 	assert.match( shopOptionsApplyPhp( { a: 'x' } ), /update_option\( \$m, \$v \? '1' : '' \)/ );
-	assert.match( shopOptionsStatePhp( [ 'a' ] ), /get_option\( \$m, null \) : get_theme_mod/ );
+	assert.match( shopOptionsStatePhp( [ 'a' ] ), /get_option\( \$m, null \)/ );
+	assert.doesNotMatch( shopOptionsStatePhp( [ 'a' ] ), /get_theme_mod/ );
 } );
 
-test( 'runShopOptions writes the planned theme mods with --apply and reads them back; a dry run writes nothing', () => {
+test( 'runShopOptions writes only the site option with --apply and reads it back; a dry run writes nothing, and no theme mod is written', () => {
 	const tmp = fs.mkdtempSync( path.join( REPO, 'scripts', 'computed-route', 'tests', '.tmp-shop-options-' ) );
 	try {
 		const build = path.join( tmp, 'sites', 'demo', 'build' );
@@ -189,14 +190,15 @@ test( 'runShopOptions writes the planned theme mods with --apply and reads them 
 		fs.writeFileSync( path.join( build, 'surfaces.json' ), JSON.stringify( { shop: { target: { template: 'archive-product' }, draftDir: 'sites/demo/handoff', draftIndex: 'Shop.dc.html' } } ) );
 		fs.writeFileSync( path.join( build, 'skeleton', 'shop.inventory.json' ), JSON.stringify( INVENTORY() ) );
 		fs.writeFileSync( path.join( build, 'skeleton', 'shop.proposal.json' ), JSON.stringify( PROPOSAL() ) );
-		fs.writeFileSync( path.join( build, 'trees', 'template', 'archive-product.json' ), JSON.stringify( [ RAIL_NODE( 1060 ) ] ) );
+		fs.writeFileSync( path.join( build, 'trees', 'template', 'archive-product.json' ), JSON.stringify( [ RAIL_NODE( 1060 ), { name: 'woocommerce/product-filters', attributes: {}, innerBlocks: [] }, { name: 'woocommerce/product-results-count', attributes: { sgsShopCountLabel: '%d pairs' }, innerBlocks: [] } ] ) );
 		fs.writeFileSync( path.join( tmp, 'sites', 'demo', 'handoff', 'Shop.dc.html' ), SOURCE );
-		const mods = { sgs_shop_filters_width: 300 };
+		const mods = {};
 		const writes = [];
 		const runPhp = ( php ) => {
 			const asked = /base64_decode\( '([^']+)' \)/.exec( php )?.[ 1 ];
 			const v = JSON.parse( Buffer.from( asked, 'base64' ).toString() );
-			if ( /set_theme_mod/.test( php ) ) {
+			assert.ok( ! php.includes( 'set_theme_mod' ), 'no shop theme mod is written' );
+			if ( php.includes( 'update_option' ) ) {
 				writes.push( v );
 				Object.assign( mods, v );
 				return JSON.stringify( { set: Object.keys( v ) } );
@@ -206,13 +208,18 @@ test( 'runShopOptions writes the planned theme mods with --apply and reads them 
 		const log = [];
 		assert.equal( runShopOptions( { repo: tmp, client: 'demo', runPhp, apply: false, log: ( l ) => log.push( l ), error: ( l ) => log.push( l ) } ), 0 );
 		assert.equal( writes.length, 0 );
-		assert.ok( log.some( ( l ) => /^note: sgs_shop_filters_width is 300 on the site, the draft's 270/.test( l ) ) );
+		assert.ok( log.some( ( l ) => /sgs_shop_filters_width is not written: the shop template tree has no sgs\/container carrying the class sgs-shop-layout/.test( l ) ), 'the rail width has a block home, and none in this tree' );
 		assert.ok( log.some( ( l ) => /not written: sgs_shop_toggle_look: /.test( l ) ) );
 		assert.equal( runShopOptions( { repo: tmp, client: 'demo', runPhp, apply: true, log: () => {}, error: ( l ) => log.push( l ) } ), 0 );
 		assert.equal( writes.length, 1 );
-		assert.equal( writes[ 0 ].sgs_shop_filter_drawer_breakpoint, 1060 );
-		assert.equal( writes[ 0 ].sgs_shop_filters_width, undefined, 'a value the site holds is never overwritten' );
-		assert.equal( mods.sgs_shop_count_label, '%d frames' );
+		assert.deepEqual( Object.keys( writes[ 0 ] ), [ 'sgs_shop_hide_zero_decimals' ], 'the one write is the SGS > Shop settings site option' );
+		// The options a block owns (settings.json) are no theme mod any more: they land on the template's blocks when the site build makes it.
+		assert.equal( writes[ 0 ].sgs_shop_filter_drawer_breakpoint, undefined );
+		assert.equal( mods.sgs_shop_count_label, undefined );
+		assert.equal( writes[ 0 ].sgs_shop_layout_gap, undefined );
+		assert.ok( log.some( ( l ) => /sgs_shop_sort_size is not written: the shop template tree has no woocommerce\/catalog-sorting/.test( l ) ), 'an option whose block the template lacks is reported' );
+		assert.ok( log.some( ( l ) => /^  sgs_shop_filter_drawer_breakpoint -> woocommerce\/product-filters sgsShopDrawerBreakpoint = 1024 \(1060px is snapped to the tablet and mobile \(under 1024px\) tier\): set on the block when the site build makes the archive-product template/.test( l ) ), 'the dry run says where the drawer width lands' );
+		assert.ok( log.some( ( l ) => /^note: shop options: sgs_shop_count_label: woocommerce\/product-results-count holds sgsShopCountLabel "%d pairs" in the template, the draft's "%d frames"/.test( l ) ), 'a value the block holds that differs is noted' );
 	} finally {
 		fs.rmSync( tmp, { recursive: true, force: true } );
 	}
@@ -232,6 +239,7 @@ test( 'site-build.mjs runs the shop options step on its own flag, in a dry run a
 	assert.match( src, /args\.includes\( '--shop-options' \)[\s\S]*?runShopOptions\( \{ repo, client, runPhp: wpEvalRunner/ );
 	assert.match( src, /runAccountRegistration\( \{ rows, repo, client, runPhp, apply: false \} \) \|\| runShopOptions\( \{ repo, client, runPhp, apply: false \} \)/ );
 	assert.match( src, /0 !== runShopOptions\( \{ repo, client, runPhp, apply: true \} \)/ );
+	assert.match( src, /provisionalIds, shopSwitchTerm: shopSwitchTerm\(\) \} \)/ );
 } );
 
 test( 'Eye Care\'s saved shop artefacts decide its sort menu, panel, rail width and gap, heading and on-off row as its draft draws them', () => {
@@ -267,3 +275,37 @@ test( 'MUST FAIL: a stored false matches a draft false, and a stray % in the cou
 	assert.equal( d.sgs_shop_count_label, '%d frames, %% fresh' );
 } );
 
+
+const node = ( name, attributes = {}, innerBlocks = [] ) => ( { name, attributes, innerBlocks } );
+const SHOP_LAYOUT = () => [ node( 'sgs/container', { className: 'main' }, [ node( 'sgs/container', { className: 'sgs-shop-layout' }, [
+	node( 'sgs/container', { className: 'sgs-shop-filters' }, [ node( 'woocommerce/product-filters', {}, [ node( 'woocommerce/product-filter-active' ) ] ) ] ),
+	node( 'woocommerce/product-collection', {}, [ node( 'woocommerce/product-template' ) ] ),
+] ) ] ) ];
+const flat = ( list ) => list.flatMap( ( n ) => [ n, ...flat( n.innerBlocks || [] ) ] );
+const findNode = ( list, name ) => flat( list ).find( ( n ) => name === n.name );
+
+test( 'MUST FAIL: the shop template takes the on-off filter as an sgs/filter-switch block at the row place, the draft Filter button as an sgs/button with its kit, and the rail width and gap on the layout container; no shop option is left for a theme mod', () => {
+	const plan = planShopBlocks( ARTEFACTS(), SHOP_LAYOUT(), 'polarised' );
+	const panel = findNode( plan.tree, 'woocommerce/product-filters' );
+	assert.deepEqual( panel.innerBlocks.map( ( n ) => n.name ), [ 'woocommerce/product-filter-active', 'sgs/filter-switch' ], 'the draft on-off row follows its groups: the last block of the panel' );
+	assert.deepEqual( panel.innerBlocks[ 1 ].attributes, { enabled: true, attribute: 'polarised', term: 'polarised', label: 'Polarised only' } );
+	const wrapper = plan.tree[ 0 ].innerBlocks;
+	assert.deepEqual( wrapper.map( ( n ) => n.name ), [ 'sgs/button', 'sgs/container' ], 'the Filter button sits ahead of the layout' );
+	assert.deepEqual( wrapper[ 0 ].attributes, { label: 'Filter', className: 'sgs-shop-filters__toggle', sgsShopTogglePlace: 'toolbar', sgsShopHideStickyTrigger: true } );
+	assert.deepEqual( wrapper[ 1 ].attributes, { className: 'sgs-shop-layout', gridTemplateColumns: { desktop: '270px 1fr' }, gap: { desktop: '40px' } } );
+	assert.equal( findNode( plan.tree, 'sgs/container' ) && wrapper[ 1 ].innerBlocks[ 0 ].attributes.sgsShopPanelStyle, 'plain' );
+	assert.deepEqual( plan.other, [], 'every decided option has a block, a site option or the switch place' );
+	assert.ok( ! plan.placed.written.some( ( w ) => 'sgs_shop_filter_boolean_position' === w.option ) );
+	assert.ok( plan.lines.some( ( l ) => l.startsWith( 'on-off filter -> sgs/filter-switch' ) ) && plan.lines.some( ( l ) => l.startsWith( 'filter button -> sgs/button' ) ) );
+} );
+
+test( 'MUST FAIL: no switch is placed when the term is not on the site yet or the catalogue has no on-off facet; no filter button when the draft has none', () => {
+	const none = planShopBlocks( ARTEFACTS(), SHOP_LAYOUT(), '' );
+	assert.equal( findNode( none.tree, 'sgs/filter-switch' ), undefined );
+	assert.ok( none.notes.some( ( n ) => n.includes( 'has no term on the site yet, so the switch is not placed' ) ) );
+	assert.equal( findNode( planShopBlocks( ARTEFACTS( { catalogue: null } ), SHOP_LAYOUT(), 'polarised' ).tree, 'sgs/filter-switch' ), undefined );
+	const proposal = { ...PROPOSAL(), filterRail: { ...PROPOSAL().filterRail, toggle: undefined } };
+	const noButton = planShopBlocks( ARTEFACTS( { proposal, source: null } ), SHOP_LAYOUT(), 'polarised' );
+	assert.equal( findNode( noButton.tree, 'sgs/button' ), undefined, 'a draft with no filter button gets none' );
+	assert.equal( shopBlockTree( { repo: '.', client: 'x', tree: SHOP_LAYOUT(), artefacts: null } ).notes.length, 0 );
+} );

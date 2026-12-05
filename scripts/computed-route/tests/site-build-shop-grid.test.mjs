@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SHOP_OPTIONS, decideShopOptions } from '../lib/site-build-shop-options.mjs';
+import { placeShopSettings } from '../lib/site-build-shop-blocks.mjs';
 
 const ALL = [ 375, 768, 1440 ];
 const el = ( key, parent, extra = {} ) => ( {
@@ -190,4 +191,24 @@ test( 'the data file lists each grid option with its reader, the close icon opti
 	const d = decideShopOptions( MAMAS() );
 	const named = [ ...Object.keys( d.set ), ...d.unread.map( ( u ) => u.option ) ];
 	assert.deepEqual( [ ...named ].sort(), SHOP_OPTIONS.map( ( o ) => o.option ).sort() );
+} );
+
+// Where the grid lands (shop plan Task 4): on the product list block of the shop template, per device, not in theme mods.
+const LIST = () => [ { name: 'woocommerce/product-collection', attributes: {}, innerBlocks: [ { name: 'woocommerce/product-template', attributes: { className: 'cr-ref-shop-11' }, innerBlocks: [] } ] } ];
+const listAttrs = ( tree ) => tree[ 0 ].innerBlocks[ 0 ].attributes;
+
+test( 'MUST FAIL: a fixed grid lands as column counts and gaps on the product list block, an auto-fill grid as minimum card widths', () => {
+	const fixed = placeShopSettings( LIST(), decideShopOptions( MAMAS() ).set );
+	assert.deepEqual( fixed.unplaced.map( ( u ) => u.option ), [] );
+	assert.deepEqual( listAttrs( fixed.tree ), {
+		className: 'cr-ref-shop-11',
+		sgsShopGridColumns: { desktop: 3, tablet: 3, mobile: 2 },
+		sgsShopGridGap: { desktop: '28px', tablet: '22px', mobile: '14px' },
+	} );
+	const auto = placeShopSettings( LIST(), decideShopOptions( EYE() ).set );
+	const a = listAttrs( auto.tree );
+	assert.equal( a.sgsShopGridColumns, undefined, 'an auto-fill grid has no column count' );
+	assert.deepEqual( a.sgsShopCardMinWidth, { desktop: '250px', tablet: '250px', mobile: '150px' } );
+	assert.deepEqual( a.sgsShopGridGap, { desktop: '18px', tablet: '18px', mobile: '10px' } );
+	assert.equal( a.sgsShopNarrowLayout, 'grid', 'two cards a row on the phone keep the cards upright' );
 } );

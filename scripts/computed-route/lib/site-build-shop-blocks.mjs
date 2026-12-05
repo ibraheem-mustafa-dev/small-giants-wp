@@ -1,0 +1,297 @@
+// Where each shop option lands (Spec 48 FR-48-61, shop plan Task 4): on the attribute of the block in the shop template that draws
+// it, not in a theme mod. The one table that says which block and attribute a Customizer id became is the plugin's
+// includes/woocommerce/shop-settings/settings.json (`settings` rows: `attr`, `blocks`, `ids`, `match`, `invert`); this module reads it
+// (FP-1, never a copy of it) and writes the inverse of includes/woocommerce/shop-settings/read.php: the same shapes the front end
+// reads back (a tier object of numbers or lengths, a gap as "row column", the sort menu as rows of value and label, a boolean
+// with `invert` turned round, a select by its option values).
+//   - placeShopSettings( tree, set ) puts the decided options on the first block of the owner type in a template tree (a class
+//     token of `match` when the row names one), the way read.php finds it. The tree is the template the site build builds with
+//     scripts/wp-build-page.js --template (lib/site-build-plan.mjs applies this to the archive-product tree before it hashes it).
+//   - A value the block already holds is never overwritten: a blank one is set, a matching one kept, a differing one noted. A value
+//     that is the block's default (a select's blank option, an `invert` boolean turned on) writes nothing.
+//   - The filter column's width, the gap beside it and the sticky gap have no row in settings.json: Task 2 gave them to `sgs/container`'s
+//     own attributes, read by the container bridge (includes/woocommerce/shop-settings/css.php::sgs_shop_set_container_css). CONTAINER_BRIDGE
+//     is that bridge's inverse: on the container carrying `sgs-shop-layout`, `gap` is the gap and the first track of `gridTemplateColumns` the
+//     column's width; on the one carrying `sgs-shop-filters`, `pinGap` is the sticky gap.
+//   - An option with no owner row at all is not placed here: `slotOf` says null.
+//   - placeFilterSwitch and placeFilterToggle add the two blocks the theme used to draw itself (the one-switch filter, the Filter button).
+// Pure: no file is written and the input tree is not changed.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { walk } from './tree.mjs';
+
+const HERE = path.dirname( fileURLToPath( import.meta.url ) );
+export const SHOP_SETTINGS = JSON.parse( fs.readFileSync( path.join( HERE, '..', '..', '..', 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'shop-settings', 'settings.json' ), 'utf8' ) ).settings;
+// The container bridge (css.php::sgs_shop_set_container_css), as rows of the same shape settings.json has. `heldPart`: which part of a held
+// value is compared ('first': the first track of a template, 'column': the column side of a gap).
+export const CONTAINER_BRIDGE = [
+	{ attr: 'gridTemplateColumns', blocks: [ 'sgs/container' ], match: 'sgs-shop-layout', type: 'object', control: 'first-track', heldPart: 'first', ids: { sgs_shop_filters_width: 'desktop' } },
+	{ attr: 'gap', blocks: [ 'sgs/container' ], match: 'sgs-shop-layout', type: 'object', control: 'length-tier', heldPart: 'column', ids: { sgs_shop_layout_gap: 'desktop' } },
+	{ attr: 'pinGap', blocks: [ 'sgs/container' ], match: 'sgs-shop-filters', type: 'object', control: 'length-tier', ids: { sgs_shop_filter_sticky_gap: 'desktop' } },
+];
+export const SHOP_ROWS = [ ...SHOP_SETTINGS, ...CONTAINER_BRIDGE ];
+const TIERS = [ 'desktop', 'tablet', 'mobile' ];
+// The drawer breakpoint is one of two tiers (the attribute's select options), so a drawn width snaps to the nearer: the midpoint of
+// the default 768 and the 1024 tier.
+const TIER_SPLIT = 896;
+const blank = ( v ) => null == v || '' === v;
+const isObj = ( v ) => v && 'object' === typeof v && ! Array.isArray( v );
+
+// The row and the part of it a Customizer id became: { row, part } (part 'desktop', 'tablet', 'mobile', 'desktop:column' or 'value'), or null.
+export function slotOf( option, table = SHOP_ROWS ) {
+	const row = table.find( ( r ) => Object.hasOwn( r.ids || {}, option ) );
+	return row ? { row, part: row.ids[ option ] } : null;
+}
+
+// The attribute's value for a Customizer value, the inverse of read.php: { value }, { unset: true } (the block's default, nothing to
+// write) or { why }. `snapped` carries the words when the value moved to the nearest choice.
+function convert( row, part, value ) {
+	if ( 'boolean' === row.type ) {
+		const on = ! [ false, 0, '0', 'false', '' ].includes( value );
+		return row.invert ? ( on ? { unset: true } : { value: true } ) : { value: on };
+	}
+	if ( 'array' === row.type ) {
+		const rows = String( value ).split( '\n' ).map( ( line ) => {
+			const at = line.indexOf( '|' );
+			return at > 0 ? { value: line.slice( 0, at ).trim(), label: line.slice( at + 1 ).trim() } : null;
+		} );
+		return rows.length && rows.every( Boolean ) && rows.every( ( r ) => r.value && r.label ) ? { value: rows } : { why: `the sort menu "${ value }" is not lines of an order and its words` };
+	}
+	if ( 'number' === row.type ) {
+		return Number.isFinite( Number( value ) ) ? { value: Number( value ) } : { why: `"${ value }" is not a number` };
+	}
+	if ( 'object' === row.type ) {
+		const n = Number( value );
+		if ( 'count-tier' === row.control ) {
+			const count = Math.round( n );
+			return count >= row.min && count <= row.max ? { value: count } : { why: `${ value } columns are outside the block's ${ row.min } to ${ row.max }` };
+		}
+		const length = `${ Math.round( n * 100 ) / 100 }px`;
+		return Number.isFinite( n ) && n >= 0 ? { value: 'first-track' === row.control ? `${ length } 1fr` : length } : { why: `"${ value }" is not a length in pixels` };
+	}
+	if ( 'sgsShopDrawerBreakpoint' === row.attr ) {
+		const px = Number( value );
+		if ( ! Number.isFinite( px ) || px <= 0 ) {
+			return { why: `"${ value }" is not a width` };
+		}
+		const tier = px >= TIER_SPLIT ? '1024' : '';
+		return { ...( tier ? { value: tier } : { unset: true } ), snapped: `${ px }px is snapped to the ${ tier ? 'tablet and mobile (under 1024px)' : 'mobile only (under 768px)' } tier` };
+	}
+	if ( row.options ) {
+		const allowed = row.options.map( ( o ) => o.value );
+		if ( allowed.includes( String( value ) ) ) {
+			return '' === String( value ) ? { unset: true } : { value: String( value ) };
+		}
+		// A value no option carries (the theme mod's own word for the default, as 'row' or 'panel') is the blank option.
+		return allowed.includes( '' ) ? { unset: true } : { why: `"${ value }" is none of the choices (${ allowed.join( ', ' ) })` };
+	}
+	return { value: String( value ) };
+}
+
+const tokens = ( node ) => String( node.attributes?.className || '' ).split( /\s+/ ).filter( Boolean );
+
+// The first block of a type in a template tree (carrying the class token `match` when one is named), as read.php finds it.
+export function findBlock( tree, name, match = '' ) {
+	let hit = null;
+	walk( tree, ( n ) => {
+		if ( ! hit && name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {
+			hit = n;
+		}
+	} );
+	return hit;
+}
+
+const lengthOf = ( v ) => ( /^\d+(?:\.\d+)?$/.test( String( v ).trim() ) ? `${ String( v ).trim() }px` : String( v ).trim() );
+const sameValue = ( a, b ) => ( isObj( a ) || Array.isArray( a ) || isObj( b ) || Array.isArray( b ) ? JSON.stringify( a ) === JSON.stringify( b ) : String( a ) === String( b ) );
+
+// The decided options placed on a copy of the tree: { tree, written, exists, left, unplaced }.
+//   written: [ { option, block, attr, part, value, snapped? } ]  exists: [ option ]  left: [ say ]  unplaced: [ { option, why } ]
+// `set`: { option: { value, evidence } } (decideShopOptions' `set`); only options a settings.json row owns are placed, the rest are returned in `other`.
+export function placeShopSettings( tree, set, table = SHOP_ROWS ) {
+	const out = { tree: structuredClone( tree || [] ), written: [], exists: [], left: [], unplaced: [], other: [] };
+	const groups = new Map();
+	for ( const [ option, d ] of Object.entries( set ) ) {
+		const slot = slotOf( option, table );
+		if ( ! slot ) {
+			out.other.push( option );
+			continue;
+		}
+		const key = `${ slot.row.attr }|${ slot.row.match || '' }`;
+		groups.set( key, groups.get( key ) || { row: slot.row, entries: [] } );
+		groups.get( key ).entries.push( { option, part: slot.part, d } );
+	}
+	for ( const { row, entries } of groups.values() ) {
+		const block = row.blocks[ 0 ];
+		const node = findBlock( out.tree, block, row.match );
+		const where = `${ block }${ row.match ? ` carrying the class ${ row.match }` : '' }`;
+		if ( ! node ) {
+			entries.forEach( ( e ) => out.unplaced.push( { option: e.option, why: `the shop template tree has no ${ where }, so ${ row.attr } has nowhere to land` } ) );
+			continue;
+		}
+		'object' === row.type ? placeObject( out, node, row, entries, block ) : placeScalar( out, node, row, entries[ 0 ], block );
+	}
+	return out;
+}
+
+function record( out, row, block, e, part, value, snapped ) {
+	out.written.push( { option: e.option, block, attr: row.attr, part, value, ...( snapped ? { snapped } : {} ) } );
+}
+
+function placeScalar( out, node, row, e, block ) {
+	const c = convert( row, e.part, e.d.value );
+	if ( c.why ) {
+		out.unplaced.push( { option: e.option, why: c.why } );
+		return;
+	}
+	const held = node.attributes?.[ row.attr ];
+	const incoming = c.unset ? undefined : c.value;
+	if ( Array.isArray( held ) ? ! held.length : blank( held ) ) {
+		if ( c.unset ) {
+			out.exists.push( e.option );
+			return;
+		}
+		node.attributes = { ...( node.attributes || {} ), [ row.attr ]: incoming };
+		record( out, row, block, e, 'value', incoming, c.snapped );
+	} else if ( ! c.unset && sameValue( held, incoming ) ) {
+		out.exists.push( e.option );
+	} else {
+		out.left.push( `${ e.option }: ${ block } holds ${ row.attr } ${ JSON.stringify( held ) } in the template, the draft's ${ c.unset ? 'default' : JSON.stringify( incoming ) } (${ e.d.evidence }); it is left` );
+	}
+}
+
+// A tier object (columns, minimum card width, sort size) or a gap object (a "row column" string per tier, both sides needed).
+function placeObject( out, node, row, entries, block ) {
+	const incoming = {};
+	const by = Object.fromEntries( entries.map( ( e ) => [ e.part, e ] ) );
+	const cause = {};
+	if ( 'gap-tier' === row.control ) {
+		for ( const tier of TIERS ) {
+			const col = by[ `${ tier }:column` ];
+			const rw = by[ `${ tier }:row` ];
+			if ( ! col || ! rw ) {
+				[ col, rw ].filter( Boolean ).forEach( ( e ) => out.unplaced.push( { option: e.option, why: `the ${ tier } gap needs both its column and row gap, and the draft decided only one (${ col ? 'the row gap' : 'the column gap' } is not read), so no gap is written for ${ tier }` } ) );
+				continue;
+			}
+			const c = convert( { ...row, control: 'length-tier' }, tier, col.d.value );
+			const r = convert( { ...row, control: 'length-tier' }, tier, rw.d.value );
+			if ( c.why || r.why ) {
+				[ [ col, c ], [ rw, r ] ].forEach( ( [ e, x ] ) => out.unplaced.push( { option: e.option, why: x.why || `the ${ tier } gap needs both its column and row gap, and the other one could not be written` } ) );
+				continue;
+			}
+			incoming[ tier ] = c.value === r.value ? c.value : `${ r.value } ${ c.value }`;
+			cause[ tier ] = [ col, rw ];
+		}
+	} else {
+		for ( const e of entries ) {
+			const c = convert( row, e.part, e.d.value );
+			if ( c.why ) {
+				out.unplaced.push( { option: e.option, why: c.why } );
+			} else if ( c.unset ) {
+				out.exists.push( e.option );
+			} else {
+				incoming[ e.part ] = c.value;
+				cause[ e.part ] = [ e ];
+			}
+		}
+	}
+	const held = node.attributes?.[ row.attr ];
+	const own = isObj( held ) ? held : ( blank( held ) ? {} : { desktop: held } );
+	const next = { ...own };
+	for ( const [ tier, value ] of Object.entries( incoming ) ) {
+		const had = own[ tier ];
+		const norm = ( v ) => {
+			if ( 'count-tier' === row.control ) {
+				return String( v );
+			}
+			const t = String( v ).trim().split( /\s+(?![^(]*\))/ );
+			return ( 'first' === row.heldPart ? [ t[ 0 ] ] : 'column' === row.heldPart ? [ t.at( -1 ) ] : t ).map( lengthOf ).join( ' ' );
+		};
+		if ( blank( had ) ) {
+			next[ tier ] = value;
+			cause[ tier ].forEach( ( e ) => record( out, row, block, e, tier, value ) );
+		} else if ( norm( had ) === norm( value ) ) {
+			cause[ tier ].forEach( ( e ) => out.exists.push( e.option ) );
+		} else {
+			cause[ tier ].forEach( ( e ) => out.left.push( `${ e.option }: ${ block } holds ${ row.attr }.${ tier } ${ JSON.stringify( had ) } in the template, the draft's ${ JSON.stringify( value ) } (${ e.d.evidence }); it is left` ) );
+		}
+	}
+	if ( Object.keys( next ).length !== Object.keys( own ).length || Object.keys( next ).some( ( k ) => next[ k ] !== own[ k ] ) ) {
+		node.attributes = { ...( node.attributes || {} ), [ row.attr ]: next };
+	}
+}
+
+// ── The two blocks the theme drew itself ──
+
+// Where a block sits: { list, index, parent } (the array holding it, its index, and the block holding that array), or null.
+function locate( list, target, parent = null ) {
+	for ( let i = 0; i < list.length; i++ ) {
+		if ( list[ i ] === target ) {
+			return { list, index: i, parent };
+		}
+		const hit = locate( list[ i ].innerBlocks || [], target, list[ i ] );
+		if ( hit ) {
+			return hit;
+		}
+	}
+	return null;
+}
+
+// Sets each wanted attribute a block leaves blank, keeps a matching one, notes a differing one (never overwritten): { written, left }.
+function fillAttrs( node, wanted, who ) {
+	const out = { written: [], left: [] };
+	node.attributes = node.attributes || {};
+	for ( const [ attr, value ] of Object.entries( wanted ) ) {
+		const held = node.attributes[ attr ];
+		if ( blank( held ) ) {
+			node.attributes[ attr ] = value;
+			out.written.push( attr );
+		} else if ( ! sameValue( held, value ) ) {
+			out.left.push( `${ who } holds ${ attr } ${ JSON.stringify( held ) } in the template, the draft's ${ JSON.stringify( value ) }; it is left` );
+		}
+	}
+	return out;
+}
+
+// The one-switch filter (Polarised only): an `sgs/filter-switch` block in the filter tree (the `woocommerce/product-filters` block), the first
+// child for 'top' and the last for 'bottom' (the place the theme's switch setting named). `config`: { attribute, term, label } (the attribute
+// slug without pa_, the slug of the term that means on, the words or blank; `source` is left to the block's default, 'attribute', as the
+// shop settings copy writes it); `position`: 'top' | 'bottom'. Mutates `tree` (a copy the caller owns).
+// A tree already holding the block keeps its place and attributes (a differing one is noted). Returns { placed, notes }.
+export function placeFilterSwitch( tree, { attribute, term, label = '' }, position = 'top' ) {
+	const attrs = { enabled: true, attribute, term, ...( label ? { label } : {} ) };
+	const held = findBlock( tree, 'sgs/filter-switch' );
+	if ( held ) {
+		const f = fillAttrs( held, attrs, 'sgs/filter-switch' );
+		return { placed: false, notes: f.left };
+	}
+	const panel = findBlock( tree, 'woocommerce/product-filters' );
+	if ( ! panel ) {
+		return { placed: false, notes: [ 'the shop template tree has no woocommerce/product-filters, so the on-off filter has no filter panel to sit in' ] };
+	}
+	const block = { name: 'sgs/filter-switch', attributes: attrs, innerBlocks: [] };
+	panel.innerBlocks = 'bottom' === position ? [ ...( panel.innerBlocks || [] ), block ] : [ block, ...( panel.innerBlocks || [] ) ];
+	return { placed: true, notes: [] };
+}
+
+// The Filter button: an `sgs/button` carrying the class sgs-shop-filters__toggle, where the theme's template draws it: on its own row just
+// ahead of the `sgs/container` carrying `sgs-shop-layout` (the wrapper of the filter column and the product list), as the shop settings copy
+// places it (includes/woocommerce/shop-settings/migrate.php::sgs_shop_migrate_place_button). A tree with the filter column but no such
+// wrapper gets no button block and a note: the theme then draws its own Filter button, as on a copied site. Its kit attributes are placed
+// afterwards by placeShopSettings (the table's `match`). A tree already holding such a button keeps it. Mutates `tree`. Returns { placed, notes }.
+export function placeFilterToggle( tree, label = 'Filter' ) {
+	if ( findBlock( tree, 'sgs/button', 'sgs-shop-filters__toggle' ) ) {
+		return { placed: false, notes: [] };
+	}
+	const aside = findBlock( tree, 'sgs/container', 'sgs-shop-filters' );
+	if ( ! aside ) {
+		return { placed: false, notes: [ 'the shop template tree has no sgs/container carrying the class sgs-shop-filters, so the Filter button has no filter column to sit ahead of' ] };
+	}
+	const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' );
+	if ( ! layout ) {
+		return { placed: false, notes: [ 'the shop template tree has no sgs/container carrying the class sgs-shop-layout, so no Filter button block is placed and the theme draws its own' ] };
+	}
+	const at = locate( tree, layout );
+	at.list.splice( at.index, 0, { name: 'sgs/button', attributes: { label, className: 'sgs-shop-filters__toggle' }, innerBlocks: [] } );
+	return { placed: true, notes: [] };
+}

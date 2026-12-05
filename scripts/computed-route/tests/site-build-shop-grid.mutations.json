@@ -100,5 +100,23 @@
 		"find": "\t\tif ( null === r.colGap ) {\n\t\t\treturn no( `one card a row at ${ width }: no gap between two cards to read, so the minimum",
 		"replace": "\t\tif ( false ) {\n\t\t\treturn no( `one card a row at ${ width }: no gap between two cards to read, so the minimum",
 		"why": "a minimum is decided from a single column"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "incoming[ tier ] = c.value === r.value ? c.value : `${ r.value } ${ c.value }`;",
+		"replace": "incoming[ tier ] = `${ r.value } ${ c.value }`;",
+		"why": "a gap with the same row and column is written as a pair"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const length = `${ Math.round( n * 100 ) / 100 }px`;",
+		"replace": "const length = String( n );",
+		"why": "a minimum card width is written without its unit"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const count = Math.round( n );",
+		"replace": "const count = 0;",
+		"why": "every column count is read as zero and refused"
 	}
 ]
