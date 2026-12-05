@@ -87,7 +87,9 @@ KEYWORDS = {
     'flex-wrap': ['wrap', 'nowrap'],
     'flex-direction': ['column', 'row-reverse', 'row'],
     'object-fit': ['contain', 'cover'],
-    'border-style': ['dashed', 'solid', 'dotted'],
+    # `none` last: the first keyword other than the baseline is the one tried, and a border style also tries `none` beside it,
+    # because the assembler prints `border-style:none;border-width:0` for it (a branch of its own).
+    'border-style': ['dashed', 'solid', 'dotted', 'none'],
     'writing-mode': ['vertical-rl'],
     'background-attachment': ['fixed'],
     'mix-blend-mode': ['multiply'],
@@ -717,7 +719,10 @@ def _values_for(row: dict, d: dict, schema: dict, current: dict):
         v = next((k for k in KEYWORDS[prop] if k != held and k != d.get('default')), None)
         if v is None:
             return None, f'every {prop} keyword equals the baseline'
-        return [{'label': 'kw-' + re.sub(r'[^a-z0-9]+', '-', v, flags=re.I).strip('-'), 'attrs': {**set_(v), **(pair or {})}, **({'base': pair} if pair else {})}]
+        keywords = [v]
+        if prop == 'border-style' and v != 'none' and 'none' not in (held, d.get('default')):
+            keywords.append('none')
+        return [{'label': 'kw-' + re.sub(r'[^a-z0-9]+', '-', k, flags=re.I).strip('-'), 'attrs': {**set_(k), **(pair or {})}, **({'base': pair} if pair else {})} for k in keywords]
     if enum:
         pair = companion_width(name, schema) if prop == 'border-style' else None
         per_device = tiered and 'object' in t and 'string' not in t
