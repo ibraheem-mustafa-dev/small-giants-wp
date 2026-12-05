@@ -470,8 +470,8 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		 *   border                               reads
 		 *     `submenuBorderWidth` / `submenuBorderStyle` through custom properties
 		 *     whose UNSET fallback is a literal, and its COLOUR through
-		 *     the shared `sgs_border_states_css()` (Normal-only, FR-41-9: a panel
-		 *     that cannot be hovered for one property cannot be hovered for another)
+		 *     the shared `sgs_border_states_css()` (its Normal and Hover paints, and the
+		 *     gradient of each; FR-41-9's panel-background rule is separate)
 		 *     appended after this rule, so a set colour wins on source order and an
 		 *     unset one leaves the token fallback below in place.
 		 *   box-shadow                           reads `submenuShadow` /
@@ -566,16 +566,18 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 			. 'background-color:var(--sgs-nm-submenu-bg, var(--wp--preset--color--surface-alt, var(--wp--preset--color--surface, #fff)));'
 			. 'background-image:var(--sgs-nm-submenu-bg-gradient, none);}';
 
-		// Normal-only, by FR-41-9: no `hover`, no `current`, and no `suppress_edges`
-		// key at all. Emits nothing when neither colour attribute is set, so the
-		// token fallback in the rule above survives untouched.
+		// Normal and Hover paints: no `current`, and no `suppress_edges` key at all.
+		// Emits nothing when no colour attribute is set, so the token fallback in
+		// the rule above survives untouched.
 		$css .= sgs_border_states_css(
 			$uid_sel . ' .' . $bem_root . '__submenu',
 			$attributes,
 			array(
-				'base'     => 'submenuBorderColour',
-				'gradient' => 'submenuBorderColourGradient',
-				'width'    => ( null !== $sgs_nm_submenu_border_w && '' !== $sgs_nm_submenu_border_w ) ? $sgs_nm_submenu_border_w : '1px',
+				'base'           => 'submenuBorderColour',
+				'gradient'       => 'submenuBorderColourGradient',
+				'hover'          => 'submenuBorderColourHover',
+				'hover_gradient' => 'submenuBorderColourHoverGradient',
+				'width'          => ( null !== $sgs_nm_submenu_border_w && '' !== $sgs_nm_submenu_border_w ) ? $sgs_nm_submenu_border_w : '1px',
 			)
 		);
 		

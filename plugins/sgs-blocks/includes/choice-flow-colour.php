@@ -96,6 +96,12 @@ if ( ! function_exists( 'sgs_choice_flow_colour_rules_css' ) ) {
 			if ( array() !== $border['base'] ) {
 				$out .= $selector . '{' . implode( ';', $border['base'] ) . ';}';
 			}
+			// A width saved per device prints its tablet and mobile values in their own media rules.
+			foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+				if ( array() !== $border[ $tier ] ) {
+					$out .= sgs_emit_tier_decls( $selector, array( $tier => $border[ $tier ] ) );
+				}
+			}
 			if ( array() !== $border['hover'] ) {
 				$out .= sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), ':focus-within' );
 			}

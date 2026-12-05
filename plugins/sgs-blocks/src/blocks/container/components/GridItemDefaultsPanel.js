@@ -166,6 +166,11 @@ export function GridItemDefaultsPanel( { attributes, setAttributes } ) {
 				}
 				colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 				colourLinked
+				contrastAgainst={
+					gridItemBackground && ! gridItemBackgroundGradient
+						? gridItemBackground
+						: ''
+				}
 				colourValue={ gridItemBorderColour }
 				onColourChange={ ( val ) =>
 					setAttributes( { gridItemBorderColour: val ?? '' } )

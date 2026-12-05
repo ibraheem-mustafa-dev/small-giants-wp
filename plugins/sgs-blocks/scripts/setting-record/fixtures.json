@@ -142,6 +142,11 @@
 			"upsellTitle": "Goes well with",
 			"upsellText": "A case for your new frames."
 		},
+		"familyPreconditions": {
+			"itemQty": {
+				"itemQtyStyle": "stepper"
+			}
+		},
 		"variants": [
 			{},
 			{
@@ -592,6 +597,11 @@
 	},
 	"sgs/account": {
 		"attributes": {},
+		"familyPreconditions": {
+			"ordersRow": {
+				"ordersRowList": true
+			}
+		},
 		"harness": {
 			"stubWoocommerce": true
 		},

@@ -3667,6 +3667,7 @@ export default function Edit( {
 									},
 								} ) }
 								colourLinked
+								contrastAgainst={ productCardContrastAgainst }
 								radiusLabel={ __(
 									'Pill border radius',
 									'sgs-blocks'
@@ -3715,6 +3716,7 @@ export default function Edit( {
 										linked: true,
 									},
 								] }
+								contrastAgainst={ productCardContrastAgainst }
 								radiusLabel={ __(
 									'Selected pill border radius',
 									'sgs-blocks'

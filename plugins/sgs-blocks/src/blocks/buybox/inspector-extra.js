@@ -197,6 +197,7 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 					showWidth={ false }
 					styleOptions={ ALL_BORDER_STYLES }
 					colourLabel={ __( 'Bar border colour', 'sgs-blocks' ) }
+					contrastAgainst={ attributes.stickyBarBackground || '' }
 					colourStates={ borderColourStates( {
 						attributes,
 						setAttributes,

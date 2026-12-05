@@ -947,6 +947,12 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 								'Picker box border colour',
 								'sgs-blocks'
 							) }
+							contrastAgainst={
+								attributes.backgroundColour &&
+								! attributes.backgroundColourGradient
+									? attributes.backgroundColour
+									: ''
+							}
 							colourStates={ borderColourStates( {
 								attributes,
 								setAttributes,

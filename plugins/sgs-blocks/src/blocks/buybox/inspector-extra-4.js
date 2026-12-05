@@ -184,6 +184,12 @@ export function BuyboxExtraSettingsPanels3( { attributes, setAttributes } ) {
 						'Option border colour (resting)',
 						'sgs-blocks'
 					) }
+					contrastAgainst={
+						attributes.backgroundColour &&
+						! attributes.backgroundColourGradient
+							? attributes.backgroundColour
+							: ''
+					}
 					colourStates={ borderColourStates( {
 						attributes,
 						setAttributes,

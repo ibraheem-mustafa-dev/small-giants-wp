@@ -401,6 +401,23 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 			$css                 .= $burger_sel . '{border-style:' . $burger_border_style . ';border-width:' . esc_attr( $burger_border_width ) . ';'
 				. ( '' !== $burger_border_colour ? 'border-color:' . $burger_border_colour . ';' : '' ) . '}';
 		}
+		// The border's Hover colour (a flat colour, or one per device), through the shared assembler's hover half; its width and
+		// style are the rule above's.
+		$burger_hover_border = sgs_border_element_decls(
+			$attributes,
+			'burger',
+			$burger_sel,
+			array(
+				'colour' => array(
+					'base'  => 'burgerBorderColour',
+					'hover' => 'burgerBorderColourHover',
+				),
+				'radius' => false,
+			)
+		);
+		if ( array() !== $burger_hover_border['hover'] ) {
+			$css .= sgs_hover_state_rules( $burger_sel, implode( ';', $burger_hover_border['hover'] ), ':focus-visible' );
+		}
 
 		/*
 		 * Menu-button LABEL typography. Scoped to the TEXT SPAN

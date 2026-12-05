@@ -389,6 +389,8 @@ def name_prop(attr: str, plugin: Path) -> str | None:
             for s in suffixes:
                 if p and (attr == lcfirst(s) or attr.endswith(s)) and (not best or len(s) > len(best[0])):
                     best = (s, p)
+    if best is None and re.search(r'Colou?rBorder(Hover)?$', attr):
+        return 'border-color'  # the button kit names its border colour <part>ColourBorder, a suffix no cluster member lists
     if best is None:
         m = re.search(r'(Hover|Active|Focus|Current|Open|Disabled)$', attr)
         if m and attr != m.group(1):
@@ -645,6 +647,15 @@ def values_for(row: dict, d: dict, schema: dict, current: dict):
     held = current.get(row['attr'], d.get('default'))
     pool = list(KEYWORDS.get(row['vprop'] or '', [])) + [x for x in (d.get('enum') or []) if x != '']
     extra = []
+    # A border width that can be an object is a box of sides, saved flat or one box per device (the assembler,
+    # helpers-border-style.php::sgs_border_element_decls, reads both whatever the block's own PHP names): try both shapes
+    # beside whatever the setting's own shape asked for.
+    if (row['vprop'] or '') == 'border-width' and 'object' in types(d):
+        have = {m['label'] for m in got}
+        flat = {s: f'{BOX["desktop"][i]}px' for i, s in enumerate(SIDES)}
+        for label, v in (('box', flat), ('box-tiers', {t: {s: f'{BOX[t][i]}px' for i, s in enumerate(SIDES)} for t in TIERS})):
+            if label not in have:
+                extra.append({'label': label, 'attrs': {row['attr']: v}})
     for m in got:
         v = m['attrs'].get(row['attr'])
         if isinstance(v, dict) and set(v) <= set(TIERS) and v and all(not isinstance(x, (dict, list)) for x in v.values()):
@@ -845,15 +856,15 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
         if all(p in props for p in BORDER_TRIO):
             return [{'label': 'tiers-border', 'attrs': set_({t: {'width': f'{(3, 5, 7)[i]}px', 'style': 'dashed', 'colour': MARKER_HEX} for i, t in enumerate(TIERS)})}]
         if (leaves and all(v in ('on', 'off', 'inherit') for v in leaves)) or re.search(r'\bon\s*/\s*off\b', desc):
-            first = 'off' if (held or {}).get('desktop') == 'on' else 'on'
+            first = 'off' if (held if isinstance(held, dict) else {}).get('desktop') == 'on' else 'on'
             other = 'on' if first == 'off' else 'off'
             return [{'label': 'tiers-switch', 'attrs': set_({'desktop': first, 'tablet': other, 'mobile': first})}]
         if (leaves and all(isinstance(v, bool) for v in leaves)) or (not leaves and re.search(r'\btrue\b.*\bfalse\b|\bbooleans?\b', desc)):
-            b = bool((held or {}).get('desktop', leaves[0] if leaves else False))
+            b = bool((held if isinstance(held, dict) else {}).get('desktop', leaves[0] if leaves else False))
             return [{'label': 'tiers-bool', 'attrs': set_({'desktop': not b, 'tablet': b, 'mobile': not b})}]
         choices = described_choices(desc)
         if len(choices) >= 2:
-            now = (held or {}).get('desktop')
+            now = (held if isinstance(held, dict) else {}).get('desktop')
             free = [c for c in choices if c != now] + [c for c in choices if c == now]
             return [{'label': 'tiers-value', 'attrs': set_({t: free[i % len(free)] for i, t in enumerate(TIERS)})}]
         if not prop and re.search(r'\bpx\b', desc) and not re.search(r'CSS length', desc):
@@ -877,10 +888,10 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
         leafy = LV.object_leaf_values(name, d, held, row.get('plugin'), row.get('literals') or (), schema)
         if isinstance(leafy, list) and not set(LV.object_shape(name, d, row.get('plugin'), schema)) <= set(TIERS):
             return leafy  # an object keyed by something other than devices (separators): its leaves, not per-device choices
-        coded = LV.code_choices(row.get('literals'), (held or {}).get('desktop'))
+        coded = LV.code_choices(row.get('literals'), (held if isinstance(held, dict) else {}).get('desktop'))
         if re.search(r'Ratio$', name):
             coded = [c for c in coded if re.fullmatch(r'[\d.]+\s*/\s*[\d.]+|[\d.]+', c)] or list(LV.RATIO_VALUES)
-        now = (held or {}).get('desktop')
+        now = (held if isinstance(held, dict) else {}).get('desktop')
         free = [c for c in coded if c != now]
         if free:
             return [{'label': 'tiers-code-values', 'attrs': set_({t: free[i % len(free)] for i, t in enumerate(TIERS)})}]

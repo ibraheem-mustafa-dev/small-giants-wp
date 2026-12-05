@@ -354,6 +354,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		borderStyle,
 		borderColour,
 		borderColourHover,
+		borderColourHoverGradient,
 		borderColourGradient,
 		backgroundColour,
 		backgroundColourGradient,
@@ -1046,6 +1047,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										borderColourHover: val ?? '',
 									} ),
 								linked: true,
+								gradientValue: borderColourHoverGradient,
+								onGradientChange: ( val ) =>
+									setAttributes( {
+										borderColourHoverGradient: val ?? '',
+									} ),
 							},
 						] }
 						contrastAgainst={ textContrastAgainst }
