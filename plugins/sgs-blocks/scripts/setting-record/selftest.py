@@ -138,9 +138,23 @@ def first_var(value: str) -> str | None:
 
 
 # ---------------------------------------------------------------- choosing the faults
+def php_printed_props(plugin: Path) -> set:
+    """The CSS properties the block's PHP prints as a declaration of its own (a string starting `'<prop>:`) in its render.php
+    or the plugin's includes/: a paint helper that prints the property itself makes a style.css declaration of it a
+    fallback, so deleting that declaration changes nothing a setting paints (the button's border colour since the
+    shared border helper paints it)."""
+    files = [plugin / 'src' / 'blocks' / SHORT / 'render.php', *sorted((plugin / 'includes').rglob('*.php'))]
+    out = set()
+    for f in files:
+        if f.is_file():
+            out.update(m.group(1).lower() for m in re.finditer(r"""['"]([a-z-]+):""", f.read_text(encoding='utf-8', errors='ignore')))
+    return out
+
+
 def pick_delete_rule(css: str, record: dict, plugin: Path) -> dict:
     """A declaration a stateless, always-on record entry rests on: the entry's selector is a rule's selector in style.css,
-    and the rule declares the entry's one property once, from a custom property a setting writes."""
+    and the rule declares the entry's one property once, from a custom property a setting writes, preferring a property
+    no PHP prints itself (php_printed_props)."""
     rules = top_rules(css)
     count = {}
     for r in rules:
@@ -148,6 +162,7 @@ def pick_delete_rule(css: str, record: dict, plugin: Path) -> dict:
             for d in r['decls']:
                 count[(s, d['prop'])] = count.get((s, d['prop']), 0) + 1
     written = written_vars(plugin)
+    printed = php_printed_props(plugin)
     found = []
     for e in sorted(record['entries'], key=lambda e: json.dumps([e['setting'], e['part'], e['props']])):
         if e.get('runner') or e['state'] is not None or e['tiers'] or len(e['props']) != 1 or not e.get('selector'):
@@ -160,19 +175,26 @@ def pick_delete_rule(css: str, record: dict, plugin: Path) -> dict:
                 if d['prop'] != e['props'][0] or count[(sel, d['prop'])] != 1:
                     continue
                 v = first_var(d['value'])
-                found.append((0 if (v and v in written) else 1, len(r['selectors']), e, d, v))
+                found.append((1 if d['prop'] in printed else 0, 0 if (v and v in written) else 1, len(r['selectors']), e, d, v))
     if not found:
         raise NoCandidate('no always-on record entry with one property sits on a single declaration in style.css')
-    _, _, e, d, v = min(found, key=lambda t: t[:2])
+    _, _, _, e, d, v = min(found, key=lambda t: t[:3])
     a, b = d['span']
     return {'file': 'src/blocks/button/style.css', 'edit': ('cut', a, b), 'line': css.count('\n', 0, a) + 1,
             'what': f'deleted `{css[a:b].strip()[:70]}` (rule `{e["selector"]}`)',
             'expect': {'kind': 'remove', 'setting': e['setting'], 'part': e['part'], 'props': e['props']}}
 
 
-def pick_rename_selector(css: str, record: dict) -> dict:
-    """One `:hover` of a rule a hover record entry rests on becomes `:active`: the entry's selector is one selector of the rule,
-    has a single `:hover`, and no other rule in the file carries that selector."""
+HOVER_BUILDER = 'includes/helpers-hover-state.php'
+HOVER_BUILDER_LINE = "return $part . ':hover' . $suffix;"  # sgs_hover_state_rules(): where a paint helper's hover rule gets `:hover`
+
+
+def pick_rename_selector(css: str, record: dict, plugin: Path | None = None) -> dict:
+    """One `:hover` becomes `:active`. Where a hover record entry rests on a style.css rule (its selector one selector of the
+    rule, with a single `:hover`, and no other rule in the file carrying it), that rule's `:hover`. Otherwise (the block's hover
+    settings are all printed by PHP paint helpers) the `:hover` sgs_hover_state_rules() appends to every hover selector it
+    builds: each hover setting painted through it moves to `:active`, so the check must report at least one of the record's
+    hover settings in state `active` (setting and part `*`)."""
     rules = top_rules(css)
     seen = {}
     for r in rules:
@@ -199,7 +221,17 @@ def pick_rename_selector(css: str, record: dict) -> dict:
         return {'file': 'src/blocks/button/style.css', 'edit': ('sub', a + at, a + at + len(':hover'), ':active'), 'line': css.count('\n', 0, a + at) + 1,
                 'what': f'renamed `:hover` to `:active` in selector `{sel}`',
                 'expect': {'kind': 'state', 'setting': e['setting'], 'part': e['part'], 'state': 'active'}}
-    raise NoCandidate('no hover record entry rests on a style.css rule whose selector is unique and has one :hover')
+    if plugin is None or not any(e['state'] == 'hover' and not e.get('runner') for e in record['entries']):
+        raise NoCandidate('no hover record entry rests on a style.css rule whose selector is unique and has one :hover')
+    builder = Path(plugin) / HOVER_BUILDER
+    text = builder.read_text(encoding='utf-8') if builder.is_file() else ''
+    if text.count(HOVER_BUILDER_LINE) != 1:
+        raise NoCandidate(f'no hover record entry rests on a style.css rule with one :hover, and {HOVER_BUILDER} does not hold '
+                          f'`{HOVER_BUILDER_LINE}` once')
+    at = text.index(HOVER_BUILDER_LINE) + HOVER_BUILDER_LINE.index(':hover')
+    return {'file': HOVER_BUILDER, 'edit': ('sub', at, at + len(':hover'), ':active'), 'line': text.count('\n', 0, at) + 1,
+            'what': 'renamed `:hover` to `:active` where sgs_hover_state_rules() builds every hover selector',
+            'expect': {'kind': 'state', 'setting': '*', 'part': '*', 'state': 'active'}}
 
 
 def pick_add_declaration(css: str, record: dict, plugin: Path) -> dict:
@@ -290,8 +322,9 @@ def judge(fault: dict, rep: dict) -> tuple:
         ok = any(e['setting'] == x['setting'] and e['part'] == x['part'] and e['props'] == x['props'] for e in rem) or \
             any(c['setting'] == x['setting'] and c['part'] == x['part'] and c['props'] == x['props'] for c in chg)
     elif x['kind'] == 'state':
-        ok = any(c['setting'] == x['setting'] and c['part'] == x['part'] and any(s[0] == x['state'] for s in c['code']) for c in chg) or \
-            any(e['setting'] == x['setting'] and e['part'] == x['part'] and e['state'] == x['state'] for e in add)
+        hit = lambda e: x['setting'] in ('*', e['setting']) and x['part'] in ('*', e['part'])  # noqa: E731  ('*': any hover setting)
+        ok = any(hit(c) and any(s[0] == x['state'] for s in c['code']) for c in chg) or \
+            any(hit(e) and e['state'] == x['state'] for e in add)
     elif x['kind'] == 'add':
         ok = any(e['part'] == x['part'] and x['prop'] in e['props'] for e in add)
     else:
@@ -305,6 +338,8 @@ def expected_text(fault: dict) -> str:
     x = fault['expect']
     if x['kind'] == 'remove':
         return f"remove (or change): {x['setting']} on {x['part']} {'|'.join(x['props'])}"
+    if x['kind'] == 'state' and '*' == x['setting']:
+        return f"change (or add): at least one hover setting now in state {x['state']}"
     if x['kind'] == 'state':
         return f"change (or add): {x['setting']} on {x['part']} now in state {x['state']}"
     if x['kind'] == 'add':
@@ -393,7 +428,7 @@ def main(args) -> int:
     # 2. choose the four faults from the code and the record
     css = (clean / 'src' / 'blocks' / SHORT / 'style.css').read_text(encoding='utf-8')
     pickers = [('delete-rule', lambda: pick_delete_rule(css, record, clean)),
-               ('rename-selector', lambda: pick_rename_selector(css, record)),
+               ('rename-selector', lambda: pick_rename_selector(css, record, clean)),
                ('add-declaration', lambda: pick_add_declaration(css, record, clean)),
                ('drop-part-class', lambda: pick_drop_part_class(clean, record))]
     faults, missing = [], []
