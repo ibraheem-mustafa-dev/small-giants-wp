@@ -61,15 +61,15 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "if ( ! hit && name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {",
-		"replace": "if ( ! hit && name === n.name ) {",
+		"find": "if ( name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {",
+		"replace": "if ( name === n.name ) {",
 		"why": "a button without the filter button's class takes its settings"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "if ( ! hit && name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {",
-		"replace": "if ( name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {",
-		"why": "the last block of a type takes the value, not the first read.php finds"
+		"find": "return findBlocks( tree, name, match )[ 0 ] || null;",
+		"replace": "return findBlocks( tree, name, match ).at( -1 ) || null;",
+		"why": "the last block of a type is found, not the first read.php finds"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
@@ -121,8 +121,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const node = findBlock( out.tree, block, row.match );",
-		"replace": "const node = findBlock( tree || [], block, row.match );",
+		"find": "const nodes = findBlocks( out.tree, block, row.match );",
+		"replace": "const nodes = findBlocks( tree || [], block, row.match );",
 		"why": "the values go on the input tree, not on the copy"
 	},
 	{
@@ -250,5 +250,17 @@
 		"find": "termSlug: shopSwitchTerm } );",
 		"replace": "termSlug: '' } );",
 		"why": "the plan never gives the on-off term to the shop step"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "nodes.forEach( ( node, i ) => {",
+		"replace": "nodes.slice( 0, 1 ).forEach( ( node, i ) => {",
+		"why": "only the first block of the owner type takes the value, so the other filter groups lose the look the copy gives them"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const into = i ? { written: [], exists: [], left: [], unplaced: [] } : out;",
+		"replace": "const into = out;",
+		"why": "the placement is reported once per block instead of once"
 	}
 ]

@@ -156,6 +156,10 @@ test( 'MUST FAIL: the Filter button is an sgs/button with the toggle class on it
 	assert.equal( r.placed, false );
 	assert.match( r.notes[ 0 ], /no sgs\/container carrying the class sgs-shop-layout/ );
 	assert.deepEqual( loose[ 0 ].innerBlocks.map( ( n ) => n.name ), [ 'sgs/container', 'woocommerce/product-collection' ] );
+	// Two layout wrappers: the button goes ahead of the first, as the copy (migrate.php) places it.
+	const twice = [ node( 'sgs/container', { className: 'main' }, [ ...LAYOUT(), node( 'sgs/text' ), node( 'sgs/container', { className: 'sgs-shop-layout' } ) ] ) ];
+	placeFilterToggle( twice );
+	assert.deepEqual( twice[ 0 ].innerBlocks.map( ( n ) => n.name ), [ 'sgs/button', 'sgs/container', 'sgs/text', 'sgs/container' ] );
 	// Already there: no second one. No filter column: noted.
 	assert.equal( placeFilterToggle( tree, 'Filter' ).placed, false );
 	assert.equal( tree[ 0 ].innerBlocks.filter( ( n ) => 'sgs/button' === n.name ).length, 1 );
@@ -223,10 +227,12 @@ test( 'MUST FAIL: an owner block the tree lacks, or a button without the class t
 	assert.match( got.unplaced.find( ( u ) => 'sgs_shop_clear_label' === u.option ).why, /no woocommerce\/product-filters/ );
 	assert.equal( attrsOf( got.tree, 'sgs/button' ).sgsShopTogglePlace, undefined, 'a button of another look is never given the filter button\'s settings' );
 	assert.deepEqual( got.written.map( ( w ) => w.option ), [ 'sgs_shop_columns' ] );
-	// The first block of the type with the class takes the value, as read.php finds it.
-	const two = [ node( 'woocommerce/product-filters', { className: 'a' } ), node( 'woocommerce/product-filters', { className: 'b' } ) ];
-	assert.equal( placeShopSettings( two, decided( { sgs_shop_clear_label: 'Clear' } ) ).tree[ 0 ].attributes.sgsShopDrawerClearLabel, 'Clear' );
-	assert.equal( placeShopSettings( two, decided( { sgs_shop_clear_label: 'Clear' } ) ).tree[ 1 ].attributes.sgsShopDrawerClearLabel, undefined );
+	// Every block of the type takes the value, as the copy (migrate.php) writes them and css.php prints each from its own
+	// attributes; a block holding its own value keeps it, and the placement is reported once.
+	const two = [ node( 'woocommerce/product-filters', { className: 'a' } ), node( 'woocommerce/product-filters', { className: 'b' } ), node( 'woocommerce/product-filters', { sgsShopDrawerClearLabel: 'Reset' } ) ];
+	const both = placeShopSettings( two, decided( { sgs_shop_clear_label: 'Clear' } ) );
+	assert.deepEqual( both.tree.map( ( n ) => n.attributes.sgsShopDrawerClearLabel ), [ 'Clear', 'Clear', 'Reset' ] );
+	assert.deepEqual( both.written.map( ( w ) => w.option ), [ 'sgs_shop_clear_label' ] );
 } );
 
 test( 'MUST FAIL: a gap needs both sides for a device; a lone column or row gap is reported, never paired with a guess', () => {

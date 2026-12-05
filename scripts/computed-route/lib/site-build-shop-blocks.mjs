@@ -4,8 +4,8 @@
 // (FP-1, never a copy of it) and writes the inverse of includes/woocommerce/shop-settings/read.php: the same shapes the front end
 // reads back (a tier object of numbers or lengths, a gap as "row column", the sort menu as rows of value and label, a boolean
 // with `invert` turned round, a select by its option values).
-//   - placeShopSettings( tree, set ) puts the decided options on the first block of the owner type in a template tree (a class
-//     token of `match` when the row names one), the way read.php finds it. The tree is the template the site build builds with
+//   - placeShopSettings( tree, set ) puts the decided options on every block of the owner type in a template tree (a class
+//     token of `match` when the row names one), as the shop settings copy (migrate.php) writes them; each prints its own look. The tree is the template the site build builds with
 //     scripts/wp-build-page.js --template (lib/site-build-plan.mjs applies this to the archive-product tree before it hashes it).
 //   - A value the block already holds is never overwritten: a blank one is set, a matching one kept, a differing one noted. A value
 //     that is the block's default (a select's blank option, an `invert` boolean turned on) writes nothing.
@@ -98,15 +98,20 @@ function convert( row, part, value ) {
 
 const tokens = ( node ) => String( node.attributes?.className || '' ).split( /\s+/ ).filter( Boolean );
 
-// The first block of a type in a template tree (carrying the class token `match` when one is named), as read.php finds it.
-export function findBlock( tree, name, match = '' ) {
-	let hit = null;
+// Every block of a type in a template tree, in document order (carrying the class token `match` when one is named).
+export function findBlocks( tree, name, match = '' ) {
+	const hits = [];
 	walk( tree, ( n ) => {
-		if ( ! hit && name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {
-			hit = n;
+		if ( name === n.name && ( ! match || tokens( n ).includes( match ) ) ) {
+			hits.push( n );
 		}
 	} );
-	return hit;
+	return hits;
+}
+
+// The first block of a type in a template tree (carrying the class token `match` when one is named), as read.php finds it.
+export function findBlock( tree, name, match = '' ) {
+	return findBlocks( tree, name, match )[ 0 ] || null;
 }
 
 const lengthOf = ( v ) => ( /^\d+(?:\.\d+)?$/.test( String( v ).trim() ) ? `${ String( v ).trim() }px` : String( v ).trim() );
@@ -130,13 +135,18 @@ export function placeShopSettings( tree, set, table = SHOP_ROWS ) {
 	}
 	for ( const { row, entries } of groups.values() ) {
 		const block = row.blocks[ 0 ];
-		const node = findBlock( out.tree, block, row.match );
+		const nodes = findBlocks( out.tree, block, row.match );
 		const where = `${ block }${ row.match ? ` carrying the class ${ row.match }` : '' }`;
-		if ( ! node ) {
+		if ( ! nodes.length ) {
 			entries.forEach( ( e ) => out.unplaced.push( { option: e.option, why: `the shop template tree has no ${ where }, so ${ row.attr } has nowhere to land` } ) );
 			continue;
 		}
-		'object' === row.type ? placeObject( out, node, row, entries, block ) : placeScalar( out, node, row, entries[ 0 ], block );
+		// Every block of the owner type takes the value (each filter group's list prints its look from its own attributes, and the
+		// copy in migrate.php writes them all); only the first is reported.
+		nodes.forEach( ( node, i ) => {
+			const into = i ? { written: [], exists: [], left: [], unplaced: [] } : out;
+			'object' === row.type ? placeObject( into, node, row, entries, block ) : placeScalar( into, node, row, entries[ 0 ], block );
+		} );
 	}
 	return out;
 }
