@@ -26,10 +26,11 @@ CATALOGUES = ('helpers.md', 'tooling.md')
 ESCAPE = re.compile(r'\[reuse-n/a:\s*[^\]\s][^\]]*\]', re.I)
 MD_PATH = re.compile(r'([A-Za-z]:[\\/][^\s"\'`<>|]+?\.md|(?:\.{0,2}/)?[\w.\-/\\]+\.md)')
 REASON = ('Agent refused (reuse-first gate, .claude/hooks/agent-reuse-brief.py): the brief has no "Reuse first" section. '
-          'Add a heading "## Reuse first" to the prompt or to the brief file it names, telling the agent to look in '
-          '.claude/catalogues/helpers.md and .claude/catalogues/tooling.md (shared helpers, extensions, injectors, atoms, '
-          'shared controls, generators, check, migration and codemod scripts; `python plugins/sgs-blocks/scripts/what-paints.py`) '
-          'before writing anything new; to list in its report the shared piece each change used, or why none fits; and to '
+          'Add a heading "## Reuse first" to the prompt or to the brief file it names, telling the agent to SEARCH (grep, '
+          'never read whole: together about 120,000 tokens) .claude/catalogues/helpers.md and .claude/catalogues/tooling.md '
+          'for the property, part or job it is about to build (shared helpers, extensions, injectors, atoms, shared controls, '
+          'generators, check, migration and codemod scripts), and to run `python plugins/sgs-blocks/scripts/what-paints.py` '
+          'for a paint question, before writing anything new; to list in its report the shared piece each change used, or why none fits; and to '
           'move any script that makes the same edit in more than 3 files into plugins/sgs-blocks/scripts/ with a self-test '
           'and a catalogue entry. For work with nothing to reuse (docs only), put [reuse-n/a: <reason>] in the prompt.')
 
