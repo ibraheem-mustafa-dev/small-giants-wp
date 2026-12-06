@@ -54,4 +54,6 @@ Detector: `python scripts/shop-settings/survey.py --check` reaches 0 at the end 
 
 ## Task 5: Close (about 15 minutes)
 
+**Status:** done except the B: drive backups, taken by the main session after the handoff commit.
+
 `/handoff`: LEDGER, the two plans archived when done, Spec 27 and Spec 48 rows, the deploy note for each site (render-scope list, the live shop's backup and basket, checkout and account checks). Then redo the backups on `B:\sgs-backups\` (Bean, 5 December): the copies there predate this day's later work (the shop settings on blocks, the review fixes, the record rewrite and shop Tasks 3 to 5), so take them again from the finished `main` and the local mirrors before the 120 GB drive is wiped.

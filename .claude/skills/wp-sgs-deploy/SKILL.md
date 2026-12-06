@@ -117,7 +117,7 @@ python plugins/sgs-blocks/scripts/build-deploy.py --target eye-care-test
 | `--motion-qa-tier none\|smoke\|full\|auto` | Which live motion probes run on the canary after the deploy. `none` (default) runs none: the motion model is finished, so a routine deploy skips them. `full` runs all 18 (about 16 minutes), `smoke` the 14 quick ones (about 6), `auto` full when no full pass is recorded, the last one is over 24 hours old, or a full-tier path changed since (uncommitted `--payload` files count). The log line `[motion-qa] tier ...` says which and why. | `full` before any release that touches motion, shared effects or the theme tokens |
 | `--motion-qa-parallel N` | Runs N probes at once. **Leave at 1**: four at a time made probes fail and the host's CDN answered 403 to everything for about seven minutes (2026-10-17). | Never against the canary |
 | `--skip-motion-qa` | Skips the live motion probes even when a tier is named | Never to get past a red probe; read its output first |
-| `--blocks-only` / `--theme-only` | Narrows scope (pick one — you can't pass both) | Scoped deploys |
+| `--blocks-only` / `--theme-only` | Narrows scope (pick one — you can't pass both). While a shop site still holds shop settings to copy (the first deploy with the shop-settings-on-blocks code), a `--blocks-only` deploy is refused, and so is a `--theme-only` one to a site whose plugin lacks `wp sgs shop-settings-migrate`: deploy both together (`.claude/dev-setup.md` "The shop settings copy") | Scoped deploys |
 | `--skip-build` | Reuses existing `build/` | Only when you *just* built |
 | `--dry-run` | Prints commands, executes nothing | Rehearsal |
 | `--verify-url <url>` | GETs a URL post-deploy as the smoke check | Page-specific confidence |
