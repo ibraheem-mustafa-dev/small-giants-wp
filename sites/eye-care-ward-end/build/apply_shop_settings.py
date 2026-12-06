@@ -1,5 +1,7 @@
-"""Applies Eye Care's shop settings (the theme's Customizer > Shop Filters theme mods) to a site over SSH.
-The reproducible record of those settings: re-run after a site rebuild. Values follow the draft's shop
+"""Applies Eye Care's shop settings to a site over SSH: the reproducible record of those settings, re-run after a site rebuild.
+It saves them as the shop theme mods, then, on a site whose plugin has `wp sgs shop-settings-migrate`, runs that command,
+which writes each onto its block in the shop template and deletes the theme mods (the theme reads no shop theme mod since
+the shop settings moved onto the blocks). On a site still on the older code the theme mods stay, which that theme reads. Values follow the draft's shop
 (Eye Care Birmingham.dc.html): 270px filter column 40px from a grid of 18px gaps, "16 frames", the draft's five
 sort options, and "Polarised only" (a product tag) at the bottom of the panel.
 
@@ -70,7 +72,10 @@ def main():
     ap.add_argument('--path', default='domains/darkcyan-grouse-898606.hostingersite.com/public_html')
     args = ap.parse_args()
     commands = [f'wp theme mod set {shlex.quote(k)} {shlex.quote(v)}' for k, v in SETTINGS.items()]
-    remote = f'cd {shlex.quote(args.path)} && ' + ' && '.join(commands) + ' && wp theme mod list --format=csv | grep -c sgs_shop_'
+    copy = ('if wp cli has-command "sgs shop-settings-migrate"; then wp sgs shop-settings-migrate --user=Claude; '
+            'else echo "the plugin here has no shop settings copy: the theme mods stay"; fi')
+    remote = (f'cd {shlex.quote(args.path)} && ' + ' && '.join(commands) + f' && {copy}'
+              ' && echo "shop theme mods left: $(wp theme mod list --format=csv | grep -c sgs_shop_)"')
     result = subprocess.run(SSH + [remote], capture_output=True, text=True, encoding='utf-8')
     print(result.stdout.strip() or result.stderr.strip())
     if result.returncode:

@@ -45,8 +45,6 @@ The shop options step (`data/shop-options.json`, `lib/site-build-shop-options*`)
 **Open (Tasks 3 and 4):**
 - The `sgs/button` that replaces the theme's raw Filter button has been compared by structure only: neither mirror's templates hold the raw button, so no render-check reaches it. Next: a seeded run on a `local-sandybrown` scratch copy, `render-check.py --step` running the copy command, the shop state at 375, 768 and 1440.
 - Eye Care's clone trees (`sites/eye-care-ward-end/build/trees/`) have no `sgs-shop-layout` wrapper, so the clone places no Filter button block there and notes it; the theme still draws its button. Closing it is a clone-pipeline change (the shop template tree's layout wrapper), done while the three clones may be run again (after the new PC's database backups).
-- `scripts/shop-settings/owners.json` (the setting detector's owner list) still gives the six `sgs_shop_filter_boolean_*` settings no owner block; their owner is now `sgs/filter-switch`.
-- `sites/eye-care-ward-end/build/apply_shop_settings.py` still writes theme mods; on a rebuilt site it must be followed by `wp sgs shop-settings-migrate --user=<admin>`, or rewritten to set the blocks. Eye Care's finishing stream owns it.
 
 **Parked (not built): a live editor preview of the shop grid and drawer settings.** Task 2's settings print on the front end only; the Site Editor canvas does not redraw the product grid's columns, gap or drawer look when they change. Trigger: a client or Bean edits the shop layout in the Site Editor and needs to see it there. Built by giving `src/blocks/extensions/shop-settings/` an editor style through the same printer the front end uses.
 
