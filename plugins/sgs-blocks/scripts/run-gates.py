@@ -65,6 +65,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import setting_record_cache  # noqa: E402
+
 if sys.stdout.encoding is None or sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -708,6 +711,7 @@ def main() -> int:
     if not args.only and not args.only_failed:
         # Only a whole-tier run is the record: a narrower run would overwrite the failures --only-failed needs.
         save_last_run(results, label)
+        setting_record_cache.prune()
     return report(results, total, label)
 
 
