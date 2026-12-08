@@ -38,7 +38,7 @@ import { openRunLedger } from './lib/run-ledger.mjs';
 import { skeletonRunRows } from './lib/run-ledger-skeleton.mjs';
 import { calKeysFor, calTagsFor, calSettingsFor, calPartsFor, statesOfRecord, thresholdsOf, assertSkeletonPaints } from './lib/skeleton-context.mjs';
 import { allowMissingPaintArg } from './lib/paint-gate.mjs';
-import { assertCurrent } from './lib/freshness.mjs';
+import { assertCurrent, assertInventoryCurrent, inventorySources } from './lib/freshness.mjs';
 import { carriedIds } from './lib/skeleton-carried.mjs';
 import { formLinksFor } from './lib/skeleton-form-link.mjs';
 import { draftLinksFor } from './lib/draft-link.mjs';
@@ -140,6 +140,7 @@ export function reviewSurface( { client, surface, repo = REPO } ) {
 export function proposeSurface( { client, surface, repo = REPO, siteName = null, db = openDb(), propose = proposeSkeleton, cache = undefined, allowMissingPaint = [], site: runSite = null, runLedger = null } ) {
 	const p = skeletonPaths( { client, surface, repo } );
 	const inventory = JSON.parse( fs.readFileSync( p.inventory, 'utf8' ) );
+	assertInventoryCurrent( inventory, { repo, client, surface } );
 	const { ctx, saved, served, clientDecisions } = surfaceDecisions( { client, surface, repo, inventory, file: p.decisions } );
 	const facts = loadFacts( { db, client, repo, siteName: siteName || saved.siteName || null } );
 	const bad = decisionsProblems( facts );
@@ -205,13 +206,14 @@ export async function main( argv, { read = readInventory, repo = REPO, cache = u
 		}
 		// A hand-set draftUrl wins; otherwise the handoff folder is served as Fill serves it, and closed afterwards.
 		const served = p.draftUrl ? null : await serveDraft( assertDraftPage( p.draftDir, p.draftIndex ), { index: p.draftIndex } );
+		const sources = inventorySources( repo, client );
 		let inv;
 		try {
 			inv = await read( { url: `${ served ? served.url : p.draftUrl }${ flag( '--route' ) ?? '' }`, root, shotsDir: p.shots, log, strips: inventoryStrips( { client, surface, repo } ), reveal: argv.includes( '--reveals' ) ? { records: handoffRecords( { repo, client } ) } : null, branches: inventoryBranches( { repo, client, surface } ) } );
 		} finally {
 			served && await served.close();
 		}
-		json( p.inventory, inv );
+		json( p.inventory, { ...inv, ...sources } );
 		log( `inventory ${ surface }: ${ inv.elements.length } elements, ${ Object.keys( inv.elements.reduce( ( a, e ) => Object.assign( a, e.screenshots ), {} ) ).length ? 'screenshots in' : 'no screenshots in' } ${ p.shots }, ${ inv.checks.duplicateKeys } duplicate keys` );
 	} else if ( 'propose' === cmd ) {
 		const r = proposeSurface( { client, surface, repo, cache, siteName: flag( '--site-name' ), allowMissingPaint: allowMissingPaintArg( argv ), runLedger: openRunLedger( flag( '--run-ledger' ) ) } );

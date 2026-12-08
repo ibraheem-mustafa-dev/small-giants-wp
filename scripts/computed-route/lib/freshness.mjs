@@ -67,3 +67,23 @@ export function assertCurrent( record, handoffRoot, { label = 'the record', warn
 	}
 	return { checked: true };
 }
+
+// The handoff folder a client's inventories are read from, or null when the checkout holds none.
+const handoffOf = ( repo, client ) => {
+	const root = path.join( repo, 'sites', client, 'handoff' );
+	return fs.existsSync( root ) ? root : null;
+};
+
+// { sources } for an inventory about to be read from the client's draft, taken before the read so an edit during it shows as a change
+// ({} when the checkout holds no handoff folder).
+export function inventorySources( repo, client ) {
+	const root = handoffOf( repo, client );
+	return root ? { sources: sourcesOf( root ) } : {};
+}
+
+// Refuses (StaleRecordError) to propose from a surface's saved inventory read from another version of the draft: an element's key is its
+// position in the draft, so a changed draft pairs each decision with the wrong element. An inventory with no `sources` passes with a warning.
+export function assertInventoryCurrent( inventory, { repo, client, surface, warn } ) {
+	const root = handoffOf( repo, client );
+	return root ? assertCurrent( inventory, root, { label: `${ client } ${ surface }.inventory.json`, ...( warn ? { warn } : {} ) } ) : { checked: false };
+}

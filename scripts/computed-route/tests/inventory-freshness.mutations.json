@@ -1,0 +1,6 @@
+[
+	{ "file": "skeleton.mjs", "find": "assertInventoryCurrent( inventory, { repo, client, surface } );", "replace": "", "why": "a proposal runs on a reading of another version of the draft" },
+	{ "file": "skeleton.mjs", "find": "json( p.inventory, { ...inv, ...sources } );", "replace": "json( p.inventory, { ...inv, ...inventorySources( repo, client ) } );", "why": "a draft edited during the read is recorded as the one read" },
+	{ "file": "lib/freshness.mjs", "find": "return root ? { sources: sourcesOf( root ) } : {};", "replace": "return {};", "why": "an inventory records no version, so it is never refused" },
+	{ "file": "lib/freshness.mjs", "find": "return root ? assertCurrent( inventory, root,", "replace": "return true ? assertCurrent( inventory, root ?? '',", "why": "a checkout with no handoff folder is checked against nothing" }
+]
