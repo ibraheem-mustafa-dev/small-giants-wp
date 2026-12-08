@@ -13,7 +13,7 @@
 //     element's `name`, its swatch the element's `#rgb` field. A list whose elements carry no name (a thumbnail picker
 //     over images) is no choice;
 //   - no basket line reads the key (a key the line reads keeps lib/catalogue-options.mjs's path).
-// The axis is labelled by the picker's visible heading (the last plain text before the `<sc-for>` that draws the list:
+// The axis is labelled by the picker's visible heading (lib/catalogue-labels.mjs::loopHeading, at most three words:
 // `Colour`), else by the list's binding name, as a basket-line choice is. Each product whose record yields two or more
 // options gets the axis, last after the line's own choices; one gap row of kind `draft-omission` per key names the draft
 // file, the state key, the list and what the line leaves out (lib/draft-defects.mjs lists it with the draft's other defects).
@@ -21,6 +21,7 @@ import { isFn, keyName, resolveName } from './intake-ast.mjs';
 import { returnsOf } from './intake-ast-eval.mjs';
 import { UNREAD, arraysOf, valueOf } from './catalogue-source.mjs';
 import { bindingName, initialOf, lineKeys, written } from './catalogue-options.mjs';
+import { loopHeading } from './catalogue-labels.mjs';
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const PICK = new Set( [ 'find', 'findLast', 'filter', 'at', 'slice' ] );
@@ -170,24 +171,9 @@ function derivedOptions( ctx, p, record ) {
 	return out.every( Boolean ) ? out : null;
 }
 
-// The words shown just above a picker: the last plain text (no binding, at most three words) before the `<sc-for>` that
-// draws the list kept under `binding`, after the previous `</sc-for>` (another picker's heading is never taken) and within
-// 600 characters, in the draft whose template holds it; null when none.
-function headingOf( src, binding ) {
-	if ( ! binding || ! src.text || ! src.draft?.cut ) {
-		return null;
-	}
-	const t = src.text.slice( src.draft.cut.templateStart, src.draft.cut.templateEnd );
-	const at = new RegExp( `<sc-for\\b[^>]*\\blist="\\{\\{\\s*${ binding }\\s*\\}\\}"` ).exec( t );
-	if ( ! at ) {
-		return null;
-	}
-	const earlier = t.slice( 0, at.index );
-	const before = earlier.slice( Math.max( earlier.lastIndexOf( '</sc-for>' ) + 9, at.index - 600 ) );
-	const texts = [ ...before.matchAll( />([^<>{}]+)</g ) ].map( ( m ) => m[ 1 ].replace( /\s+/g, ' ' ).trim() ).filter( Boolean );
-	const last = texts[ texts.length - 1 ];
-	return last && last.split( ' ' ).length <= 3 ? last.charAt( 0 ).toUpperCase() + last.slice( 1 ) : null;
-}
+// The words shown just above a picker (lib/catalogue-labels.mjs::loopHeading) when they are short enough to name an axis by: its
+// slug comes from them too.
+const headingOf = ( src, binding ) => ( ( h ) => ( h && h.split( ' ' ).length <= 3 ? h : null ) )( loopHeading( src, binding ) );
 
 // The choices the basket lines of `list` leave out: [{ key, file, field, binding, label, name, optionsFor( record ) }].
 // `file` is the draft of the page map's product row; its pickers come first.

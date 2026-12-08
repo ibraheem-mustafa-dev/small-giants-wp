@@ -14,6 +14,9 @@
 //   - a multi-choice, a switch (and the choices it gates), a choice whose options cannot be read, an amount the shopper
 //     picks as the price itself, more than one priced choice, too many variations and every filter field with no
 //     WooCommerce home are gap rows (`kind`, `detail`), never silent drops;
+//   - an attribute is named by what the draft shows for the choice (lib/catalogue-labels.mjs: the code's label, else the heading
+//     above its options), its slug staying the short one its list's binding or state key gives; a pack size is "Pack size", and a choice the
+//     draft names nowhere is named from its key with a note;
 //   - every other filter field is a facet (lib/catalogue-facets.mjs): a global attribute with its terms, and each
 //     product's terms in its `facets`;
 //   - `menuOrder` is the product's place in the draft's lists (the shop's own order), and `card` the per-product words its
@@ -26,6 +29,7 @@ import { codeField, descriptionField, facetFields, imageFields, recordLists } fr
 import { basketLines, keyOptions, lineFor, lineKeys } from './catalogue-options.mjs';
 import { omittedChoices } from './catalogue-omitted.mjs';
 import { cardFacts } from './catalogue-card-facts.mjs';
+import { choiceLabel } from './catalogue-labels.mjs';
 import { readFacets, settleFacets } from './catalogue-facets.mjs';
 
 export const MAX_VARIATIONS = 100;
@@ -118,13 +122,15 @@ export function variesByOf( label, key, pack ) {
 	return hit ? VARIESBY_WORDS[ hit ] : null;
 }
 
-// One attribute from a choice: { key, label, slug, packSize, variesBy, options, default }.
+// One attribute from a choice: { key, label, slug, packSize, variesBy, options, default }. `choice.shown` is the name the draft shows for
+// it (lib/catalogue-labels.mjs): the label, while the slug stays the short one the list's binding or the state key gives.
 function attributeOf( choice ) {
 	const priced = choice.options.every( ( o ) => 'number' === typeof o.price );
 	const pack = priced && choice.options.every( ( o ) => Number.isInteger( o.value ) && o.value >= 2 ) && choice.options.some( ( o ) => o.price !== o.value );
-	const label = pack ? 'Pack size' : choice.label || human( choice.name ) || human( choice.key ) || choice.key;
+	const short = pack ? 'Pack size' : choice.label || human( choice.name ) || human( choice.key ) || choice.key;
+	const label = ! pack && choice.shown ? choice.shown : short;
 	return {
-		key: choice.key, label, slug: pack ? PACK_SLUG : slugify( label ), packSize: pack, variesBy: variesByOf( label, choice.key, pack ), priced,
+		key: choice.key, label, slug: pack ? PACK_SLUG : slugify( short ), packSize: pack, variesBy: variesByOf( short, choice.key, pack ) ?? variesByOf( label, '', pack ), priced,
 		options: choice.options.map( ( o ) => ( { value: o.value, term: String( o.label ?? o.value ), price: priced ? o.price : null, swatch: o.swatch || null, badge: pack ? o.badge || null : null } ) ),
 		default: choice.options.some( ( o ) => o.value === choice.first ) ? String( choice.options.find( ( o ) => o.value === choice.first ).label ?? choice.first ) : null,
 	};
@@ -139,7 +145,7 @@ function combinations( attrs, price ) {
 	return out;
 }
 
-// The choices of one record turned into attributes and gap rows: { attributes, gaps }.
+// The choices of one record turned into attributes and gap rows: { attributes, gaps, unnamed (the attributes the draft names nowhere) }.
 function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 	const gaps = [];
 	const gap = ( kind, detail ) => gaps.push( { draftId, kind, detail } );
@@ -148,7 +154,7 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 		if ( lines.length ) {
 			gap( 'basket-line', `no single basket line in the draft code builds this product (${ found.problem }); it is made with no choices` );
 		}
-		return { attributes: [], gaps };
+		return { attributes: [], gaps, unnamed: [] };
 	}
 	const keys = lineKeys( ctx, found.line ).map( ( k ) => keyOptions( ctx, found.line.src, k ) );
 	const list2 = ( c ) => c.options.map( ( o ) => o.label ?? o.value ).join( ', ' );
@@ -167,7 +173,7 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 		} else if ( 'multi' === c.kind ) {
 			gap( 'multi-choice', `choice "${ c.key }" lets the shopper pick several of ${ list2( c ) || 'options the code does not list' }${ gatedText }: a WooCommerce variation holds one value per attribute, so it needs a product add-ons field; recorded, not built` );
 		} else if ( 'choice' === c.kind ) {
-			choices.push( c );
+			choices.push( { ...c, shown: choiceLabel( found.line.src, { key: c.key, binding: c.name } ) } );
 			if ( gatedText ) {
 				gap( 'gated-choice', `choice "${ c.key }"${ gatedText }: a choice that appears only after another is not a WooCommerce variation; recorded, not built` );
 			}
@@ -193,7 +199,7 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 	if ( attributes.length && ! attributes.some( ( a ) => a.variesBy ) ) {
 		gap( 'no-variesby', `no choice (${ attributes.map( ( a ) => `"${ a.key }"` ).join( ', ' ) }) is one of Google's variesBy axes (${ VARIESBY_VALUES.join( ', ' ) }), and SGS's product preflight publishes a variable product only when one of its variation terms maps to one (no_variesby); the product is made and kept a draft` );
 	}
-	return { attributes, gaps };
+	return { attributes, gaps, unnamed: attributes.filter( ( a ) => ! a.packSize && choices.some( ( c ) => c.key === a.key && null === c.shown ) ) };
 }
 
 // The gap row for a choice the basket line omits (lib/catalogue-omitted.mjs) that `n` products got as an axis, with the
@@ -276,7 +282,8 @@ export function readCatalogue( { repo, client, rows } ) {
 		const first = out.products.length;
 		for ( const r of list.records ) {
 			const draftId = String( r[ list.key ] );
-			const { attributes, gaps } = choicesOf( ctx, lines, list, r, draftId, omitted );
+			const { attributes, gaps, unnamed } = choicesOf( ctx, lines, list, r, draftId, omitted );
+			unnamed.map( ( a ) => `choice "${ a.key }": neither the code nor the draft's template names it, so its attribute is named "${ a.label }" from its key` ).filter( ( n ) => ! notes.includes( n ) ).forEach( ( n ) => notes.push( n ) );
 			out.gaps.push( ...gaps );
 			const sku = skuOf( draftId );
 			const variations = attributes.length ? combinations( attributes, r[ prices.price ] ).map( ( c ) => ( { sku: `${ sku }-${ c.parts.join( '-' ) }`, options: c.options, price: c.price } ) ) : [];

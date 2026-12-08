@@ -1,0 +1,15 @@
+[
+	{"file": "lib/catalogue-read.mjs", "find": "const label = ! pack && choice.shown ? choice.shown : short;", "replace": "const label = short;", "why": "the choice is named from its key"},
+	{"file": "lib/catalogue-read.mjs", "find": "const label = ! pack && choice.shown ? choice.shown : short;", "replace": "const label = choice.shown ? choice.shown : short;", "why": "a pack size takes the draft's heading"},
+	{"file": "lib/catalogue-read.mjs", "find": "slug: pack ? PACK_SLUG : slugify( short ),", "replace": "slug: pack ? PACK_SLUG : slugify( label ),", "why": "the slug follows the heading, so the taxonomy moves"},
+	{"file": "lib/catalogue-read.mjs", "find": "variesByOf( short, choice.key, pack ) ?? variesByOf( label, '', pack )", "replace": "variesByOf( short, choice.key, pack )", "why": "a heading's axis is not read"},
+	{"file": "lib/catalogue-read.mjs", "find": "choices.some( ( c ) => c.key === a.key && null === c.shown )", "replace": "false", "why": "a choice named from its key is not said"},
+	{"file": "lib/catalogue-labels.mjs", "find": "groupLabel( { sources: [ src ] }, key ) || loopHeading( src, binding )", "replace": "loopHeading( src, binding )", "why": "the code's label is not read"},
+	{"file": "lib/catalogue-labels.mjs", "find": "groupLabel( { sources: [ src ] }, key ) || loopHeading( src, binding )", "replace": "loopHeading( src, binding ) || groupLabel( { sources: [ src ] }, key )", "why": "the heading wins over the code's label"},
+	{"file": "lib/catalogue-labels.mjs", "find": "text.replace( STEP_NUMBER, '' )", "replace": "text", "why": "the step number stays in the name"},
+	{"file": "lib/catalogue-labels.mjs", "find": "if ( isLoop( sib ) || below( sib ).some( isLoop ) ) {", "replace": "if ( false ) {", "why": "another picker's heading names this one"},
+	{"file": "lib/catalogue-labels.mjs", "find": "if ( ! isLoop( at ) && 1 < below( at ).filter( isLoop ).length ) {", "replace": "if ( false ) {", "why": "words above a group of pickers name its first"},
+	{"file": "lib/catalogue-labels.mjs", "find": "CONTROLS.has( n.tag ) ? ''", "replace": "false ? ''", "why": "a control's words name the choice"},
+	{"file": "lib/catalogue-labels.mjs", "find": "&& ! w.includes( '{{' )", "replace": "", "why": "a bound line names the choice"},
+	{"file": "lib/catalogue-labels.mjs", "find": "name.length <= MAX_LENGTH", "replace": "true", "why": "a sentence names the choice"}
+]

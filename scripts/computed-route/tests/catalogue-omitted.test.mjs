@@ -109,9 +109,9 @@ test( 'a key the basket line reads keeps the line\'s own path: no omission row, 
 	const cat = read( edited( 'const item = { pid: p.id, size: this.state.curSize };', 'const item = { pid: p.id, size: this.state.curSize, tone: this.state.curTone };' ) );
 	assert.deepEqual( omissions( cat ).map( ( g ) => g.defect.id ), [ 'defect:Store:basket-line:curFinish' ] );
 	assert.equal( byId( cat, '1' ).attributes.filter( ( a ) => 'curTone' === a.key ).length, 1 );
-	// The line path names the choice by its list's binding and reads its options from the setter's own lists, so neither
-	// the record's own names (Ink, Sand, Moss) nor the heading (Shade) comes from the omitted-choice rule.
-	assert.equal( attr( cat, '1', 'curTone' ).label, 'Tone tile' );
+	// The line path keeps the short slug of the list's binding under the heading the draft shows, and reads its options from the
+	// setter's own lists, so the record's own names (Ink, Sand, Moss) do not come from the omitted-choice rule.
+	assert.deepEqual( [ attr( cat, '1', 'curTone' ).label, attr( cat, '1', 'curTone' ).slug ], [ 'Shade', 'tone-tile' ] );
 	assert.ok( ! attr( cat, '1', 'curTone' ).options.some( ( o ) => [ 'Ink', 'Sand', 'Moss' ].includes( o.term ) ) );
 } );
 
