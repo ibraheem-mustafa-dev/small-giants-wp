@@ -248,7 +248,28 @@ test( 'MUST FAIL: --apply-review saves block:<slug> marks and accepted finaliser
 	assert.equal( fs.existsSync( path.join( HERE, '..', 'data', 'skeleton-decisions.json' ) ) ? JSON.stringify( JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'skeleton-decisions.json' ), 'utf8' ) ) ).includes( CLIENT ) : false, false, 'the framework-wide file is never written' );
 	const varied = { ...JSON.parse( read( 'intake.json' ) ) };
 	varied.skeletons.footer.rows[ 1 ].distinctWords = 3;
-	assert.deepEqual( reviewDecisions( varied, '2026-10-12' ).filter( ( d ) => 'footer' === d.surface && d.element.key.startsWith( 'Site/18' ) ).map( ( d ) => d.element.key ), [ 'Site/18#0' ], 'copies with other words save the first copy only' );
+	assert.deepEqual( reviewDecisions( varied, '2026-10-12' ).filter( ( d ) => 'footer' === d.surface && d.element.key.startsWith( 'Site/18' ) ).map( ( d ) => d.element.key ), [ 'Site/18#0' ], 'copies with other words and no saved inventory save the first copy only' );
+} );
+
+test( 'MUST FAIL: --apply-review saves every copy of a repeated element under the words the saved inventory gives it', () => {
+	const intake = fixture();
+	const copies = intake.skeletons.footer.rows.find( ( r ) => r.keys?.length > 1 );
+	copies.distinctWords = 3;
+	write( intake );
+	fs.mkdirSync( file( 'inventories' ), { recursive: true } );
+	const words = [ 'Pricing', 'Delivery', 'Payment' ];
+	fs.writeFileSync( file( 'inventories/footer.json' ), JSON.stringify( { elements: copies.keys.map( ( key, i ) => ( { key, tag: copies.tag, words: words[ i ] } ) ) } ) );
+	const marks = { 'missing:Quiz:1': 'build', 'missing:Site:9': 'difference', 'missing:Map:1': 'build' };
+	const md = renderReview( intake ).split( '\n' ).map( ( l ) => {
+		const id = /^\| `([^`]+)` \|/.exec( l )?.[ 1 ];
+		return id ? l.replace( /\|[^|]*\|$/, `| ${ id.startsWith( 'skeleton' ) ? 'block:sgs/heading' : marks[ id ] || 'accept' } |` ) : l;
+	} ).join( '\n' );
+	fs.writeFileSync( file( 'review.md' ), md );
+	const r = run( '--apply-review', CLIENT );
+	fs.rmSync( file( 'inventories' ), { recursive: true } );
+	assert.equal( r.code, 0, r.out );
+	const dec = JSON.parse( fs.readFileSync( path.join( REPO, 'sites', CLIENT, 'build', 'skeleton', 'decisions.json' ), 'utf8' ) );
+	assert.deepEqual( copies.keys.map( ( k ) => dec.surfaces.footer[ k ].signature ), words.map( ( w ) => `${ copies.tag }|${ w }` ) );
 } );
 
 test( 'MUST FAIL: --apply-review naming an unknown block in a block:<slug> mark writes nothing', () => {

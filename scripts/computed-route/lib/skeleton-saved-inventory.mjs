@@ -31,3 +31,16 @@ export function savedInventoryOf( { repo, client, surface, surfaces, intake } ) 
 	}
 	return servedInventoryOf( JSON.parse( fs.readFileSync( file, 'utf8' ) ), entry.inventory?.checks?.rootName ?? null );
 }
+
+// The elements intake saved, in intake's own keys (the key space of decisions.json): ( intake surface, key ) -> the element, or
+// null when intake saved no inventory for the surface or it holds no such key. Each inventory is read once.
+export function savedElements( repo, client ) {
+	const bySurface = new Map();
+	return ( surface, key ) => {
+		if ( ! bySurface.has( surface ) ) {
+			const file = path.join( repo, 'sites', client, 'build', 'intake', 'inventories', `${ surface }.json` );
+			bySurface.set( surface, new Map( ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ).elements : [] ).map( ( e ) => [ e.key, e ] ) ) );
+		}
+		return bySurface.get( surface ).get( key ) ?? null;
+	};
+}

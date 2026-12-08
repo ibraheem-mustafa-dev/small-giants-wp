@@ -1,0 +1,11 @@
+[
+	{"file": "lib/intake-run-finalise.mjs", "find": "const el = one ? elementOf( h.surface, key ) : null;", "replace": "const el = null;", "why": "only the first copy is saved"},
+	{"file": "lib/intake-run-finalise.mjs", "find": "const el = one ? elementOf( h.surface, key ) : null;", "replace": "const el = elementOf( h.surface, key );", "why": "a row of one text takes the inventory's words"},
+	{"file": "lib/intake-run-finalise.mjs", "find": "if ( ! one || el || ( h.surface === surface && key === h.keys[ 0 ] ) ) {", "replace": "if ( true ) {", "why": "a copy with unknown words is saved under the first copy's"},
+	{"file": "lib/intake-run-finalise.mjs", "find": "( h.surface === surface && key === h.keys[ 0 ] )", "replace": "( key === h.keys[ 0 ] )", "why": "another surface's first copy is saved under this surface's words"},
+	{"file": "lib/intake-run-finalise.mjs", "find": "( el || r ).words ?? ''", "replace": "r.words ?? ''", "why": "every copy takes the first copy's words"},
+	{"file": "lib/intake-run-finalise.mjs", "find": "el && el.words !== r.words ? ofEveryCopy( choice ) : choice", "replace": "choice", "why": "a pick's own words go to every copy"},
+	{"file": "lib/intake-run-finalise.mjs", "find": "el && el.words !== r.words ? ofEveryCopy( choice ) : choice", "replace": "el ? ofEveryCopy( choice ) : choice", "why": "the first copy loses its own words"},
+	{"file": "lib/intake-run-finalise.mjs", "find": "schema[ a ].enum || ", "replace": "", "why": "a display type is dropped from the other copies"},
+	{"file": "lib/skeleton-saved-inventory.mjs", "find": "fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ).elements : []", "replace": "[]", "why": "the saved inventory is never read"}
+]

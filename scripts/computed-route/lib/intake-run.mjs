@@ -19,6 +19,7 @@ import { renderReview, applyReview, carryOver, reviewRows, isoDay, withDefaultsL
 import { withUnappliedMarks, writeProposedPageMap, writeConfirmedPageMap } from './intake-review-carry.mjs';
 import { carryIds, lostIds } from './intake-pagemap-regen.mjs';
 import { mergeBlocked } from './intake-run-collapse.mjs';
+import { savedElements } from './skeleton-saved-inventory.mjs';
 import { reviewDecisions, recordReviewDecisions, decisionsFile, dbKnownBlock } from './intake-run-finalise.mjs';
 import { refreshIntakeSkeletons } from './skeleton-rerun.mjs';
 import { parseAllowMissingPaint } from './paint-gate.mjs';
@@ -393,7 +394,7 @@ export function applyIntakeReview( o, { log = ( l ) => process.stderr.write( `${
 	const ajv = loadAjv();
 	const problems = [ ...recordProblems( res.intake, ajv ), ...pageMapProblems( pageMap, ajv ).map( ( p ) => `confirmed page map ${ p }` ),
 		...lostIds( Array.isArray( current ) ? current : [], pageMap, marks ).map( ( g ) => `confirmed page map loses the WordPress id of ${ g }; mark that row drop to remove it` ) ];
-	const decisions = reviewDecisions( res.intake, today );
+	const decisions = reviewDecisions( res.intake, today, savedElements( o.repo, o.client ) );
 	if ( decisions.length ) {
 		const db = knownBlock ? null : dbKnownBlock();
 		try {

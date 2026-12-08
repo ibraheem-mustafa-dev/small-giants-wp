@@ -14,6 +14,7 @@
 import fs from 'fs';
 import path from 'path';
 import { openDb } from './db.mjs';
+import { blockSchema } from './resolve.mjs';
 import { finaliseRequest, readPicks, recordDecision, skeletonDir } from './skeleton-finalise.mjs';
 import { reviewRows, renderReview, readingCounts, factTemplate } from './intake-review.mjs';
 import { refreshIntakeSkeletons } from './skeleton-rerun.mjs';
@@ -152,13 +153,23 @@ export function applyIntakePicks( intake, picks, { template = null } = {} ) {
 	return { intake: next, applied: picked.length, missing };
 }
 
+// A pick's attributes that hold for a copy with other words: every one whose setting is not free text in the block's block.json.
+function ofEveryCopy( choice ) {
+	const schema = choice.attributes ? blockSchema( choice.block ) : null;
+	const kept = Object.entries( choice.attributes || {} ).filter( ( [ a ] ) => schema?.[ a ] && ( schema[ a ].enum || [ 'boolean', 'number', 'integer' ].includes( schema[ a ].type ) ) );
+	const { attributes, ...rest } = choice;
+	return kept.length ? { ...rest, attributes: Object.fromEntries( kept ) } : rest;
+}
+
 // The skeleton choices --apply-review saves in the client decisions file (§3.4 step 4): a row Bean marked
 // `block:<slug>` (his correction), and a finaliser pick he accepted or that `--apply-review --go-through` took by default (its reason says which). A confident writer proposal he accepted is not
 // saved: it already follows from the framework DB, so a decision would add no evidence the next run lacks. Each copy of
-// a collapsed row is saved under its own element key when the copies share one text; otherwise only the first copy
-// (the element signature is tag and words, so a copy with other words would read as stale). Returns
-// [ { surface, element: { key, tag, words }, choice, reason } ].
-export function reviewDecisions( intake, today ) {
+// a collapsed row is saved under its own element key: with the row's words when the copies share one text, else with the
+// tag and words `elementOf( surface, key )` gives that copy (lib/skeleton-saved-inventory.mjs::savedElements; the element
+// signature is tag and words, so a copy saved under another's words would read as stale). Where it knows no element, only the
+// first copy is saved, under the row's words. A pick's free-text attribute (its words, its link) is the first copy's own, so a
+// copy with other words takes only the attributes whose setting is a fixed choice, a number or a switch (ofEveryCopy). Returns [ { surface, element: { key, tag, words }, choice, reason } ].
+export function reviewDecisions( intake, today, elementOf = () => null ) {
 	const marks = new Map( ( intake.review || [] ).map( ( r ) => [ r.rowId, r.mark ] ) );
 	const byDefault = new Set( ( intake.review || [] ).filter( ( r ) => r.by ).map( ( r ) => r.rowId ) );
 	const out = [];
@@ -175,10 +186,12 @@ export function reviewDecisions( intake, today ) {
 			const defaulted = byDefault.has( r.rowId || `skeleton:${ surface }:${ r.key }` );
 			const reason = own ? `Bean marked block:${ own } in the intake review on ${ today }` : removed ? `Bean marked remove in the intake review on ${ today }: the element is absorbed into its parent block` : `${ defaulted ? `Taken by default (--go-through), not Bean's mark, in the intake review on` : `Bean accepted the finaliser's pick in the intake review on` } ${ today }: ${ r.reason || '' }`.trim();
 			const one = Boolean( r.distinctWords && r.distinctWords > 1 );
-			const homes = [ { surface, keys: r.keys || [ r.key ] }, ...( one ? [] : r.alsoIn || [] ) ];
-			for ( const h of homes ) {
-				for ( const key of one ? h.keys.slice( 0, 1 ) : h.keys ) {
-					out.push( { surface: h.surface, element: { key, tag: r.tag, words: r.words ?? '' }, choice, reason } );
+			for ( const h of [ { surface, keys: r.keys || [ r.key ] }, ...( r.alsoIn || [] ) ] ) {
+				for ( const key of h.keys ) {
+					const el = one ? elementOf( h.surface, key ) : null;
+					if ( ! one || el || ( h.surface === surface && key === h.keys[ 0 ] ) ) {
+						out.push( { surface: h.surface, element: { key, tag: el?.tag ?? r.tag, words: ( el || r ).words ?? '' }, choice: el && el.words !== r.words ? ofEveryCopy( choice ) : choice, reason } );
+					}
 				}
 			}
 		}
