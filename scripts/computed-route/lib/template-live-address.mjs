@@ -22,7 +22,7 @@ export function draftProductSlugs( routes ) {
 // The PHP printing one JSON line { shop, product, basket }: the shop page's path; the path of the first published, visible
 // product whose slug `productSlugs` names, else the first such product that is no stand-in; and the product a basket accepts
 // with the form fields that add it ({ path, fields }), found as WooCommerce's own add-to-cart form would add it: a simple
-// product, else a variation with every attribute set (its parent no stand-in), each tried with no picks and then with the
+// product, else a variation (its parent no stand-in; an attribute it leaves at any value takes the parent's first option), each tried with no picks and then with the
 // fewest picks each SGS pick group asks for. A stand-in is a calibration fixture (`_sgs_cr_fixture` or `_sgs_fixture` meta,
 // or an `sgs-fixture-` SKU) or a gift card (a product type naming a gift, such as the plugin's `sgs_gift_card`, or a name or
 // SKU saying "gift card"): neither shows the template as a shopper's product does. Any part the site cannot answer is null.
@@ -93,6 +93,7 @@ const FLOW_LINKED_PICK_PHP = `if ( null === $sgs_out['product'] ) {
 
 // liveFactsPhp's basket half: the product a basket accepts, tried in WP-CLI's own basket, emptied and forgotten.
 const BASKET_PHP = `
+$sgs_picked = array();
 foreach ( wc_get_products( array( 'status' => 'publish', 'type' => 'simple', 'stock_status' => 'instock', 'limit' => 20, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $sgs_p ) {
 	if ( $sgs_p->is_purchasable() && $sgs_p->is_in_stock() && $sgs_real( $sgs_p ) ) { $sgs_candidates[] = $sgs_p; }
 }
@@ -100,7 +101,13 @@ foreach ( wc_get_products( array( 'status' => 'publish', 'type' => 'variable', '
 	if ( ! $sgs_real( $sgs_p ) ) { continue; }
 	foreach ( $sgs_p->get_children() as $sgs_vid ) {
 		$sgs_v = wc_get_product( $sgs_vid );
-		if ( $sgs_v && $sgs_v->is_purchasable() && $sgs_v->is_in_stock() && ! in_array( '', $sgs_v->get_variation_attributes(), true ) ) { $sgs_candidates[] = $sgs_v; break; }
+		if ( ! $sgs_v || ! $sgs_v->is_purchasable() || ! $sgs_v->is_in_stock() ) { continue; }
+		$sgs_set_attrs = $sgs_v->get_variation_attributes();
+		foreach ( $sgs_p->get_variation_attributes() as $sgs_name => $sgs_options ) {
+			$sgs_key = wc_variation_attribute_name( $sgs_name );
+			if ( '' === (string) ( $sgs_set_attrs[ $sgs_key ] ?? '' ) ) { $sgs_set_attrs[ $sgs_key ] = (string) ( array_values( $sgs_options )[0] ?? '' ); }
+		}
+		if ( ! in_array( '', $sgs_set_attrs, true ) ) { $sgs_candidates[] = $sgs_v; $sgs_picked[ $sgs_v->get_id() ] = $sgs_set_attrs; break; }
 	}
 }
 $sgs_pick_sets = static function ( $parent_id ) {
@@ -120,7 +127,7 @@ if ( function_exists( 'wc_load_cart' ) ) {
 	wc_load_cart();
 	foreach ( $sgs_candidates as $sgs_c ) {
 		$sgs_pid = $sgs_c->get_parent_id() ? $sgs_c->get_parent_id() : $sgs_c->get_id();
-		$sgs_attrs = $sgs_c->get_parent_id() ? $sgs_c->get_variation_attributes() : array();
+		$sgs_attrs = $sgs_picked[ $sgs_c->get_id() ] ?? array();
 		foreach ( $sgs_pick_sets( $sgs_pid ) as $sgs_set ) {
 			$_POST = array();
 			foreach ( $sgs_set as $sgs_k => $sgs_val ) {

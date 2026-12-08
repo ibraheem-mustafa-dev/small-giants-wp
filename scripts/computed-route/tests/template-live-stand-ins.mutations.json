@@ -16,5 +16,9 @@
 	{ "file": "lib/template-live-address.mjs", "find": "if ( $sgs_p->is_type( 'variable' ) ) { $sgs_out['product']", "replace": "if ( true ) { $sgs_out['product']", "why": "the first linked product of any type is read, a simple product whose Add to Cart core prints outside the buy box"},
 	{ "file": "lib/template-live-address.mjs", "find": "if ( null === $sgs_out['product'] && $sgs_linked_first ) {", "replace": "if ( false ) {", "why": "a shop whose only linked products are simple has no product address"},
 	{ "file": "lib/template-live-address.mjs", "find": "$sgs_linked_first = $sgs_linked_first ?? $sgs_p;", "replace": "$sgs_linked_first = $sgs_p;", "why": "the fallback is the last linked product, not the first"},
-	{ "file": "lib/template-live-address.mjs", "find": "get_permalink( $sgs_p->get_id() ) ); break; }\n\t\t$sgs_linked_first", "replace": "get_permalink( $sgs_p->get_id() ) ); }\n\t\t$sgs_linked_first", "why": "the last linked variable product wins, not the first"}
+	{ "file": "lib/template-live-address.mjs", "find": "get_permalink( $sgs_p->get_id() ) ); break; }\n\t\t$sgs_linked_first", "replace": "get_permalink( $sgs_p->get_id() ) ); }\n\t\t$sgs_linked_first", "why": "the last linked variable product wins, not the first"},
+	{"file": "lib/template-live-address.mjs", "find": "$sgs_set_attrs[ $sgs_key ] = (string) ( array_values( $sgs_options )[0] ?? '' );", "replace": "", "why": "an attribute left at any value takes the parent's first option"},
+	{"file": "lib/template-live-address.mjs", "find": "if ( '' === (string) ( $sgs_set_attrs[ $sgs_key ] ?? '' ) ) {", "replace": "if ( true ) {", "why": "a value the variation gives stays"},
+	{"file": "lib/template-live-address.mjs", "find": "$sgs_key = wc_variation_attribute_name( $sgs_name );", "replace": "$sgs_key = 'attribute_' . $sgs_name;", "why": "the form's own field name"},
+	{"file": "lib/template-live-address.mjs", "find": "if ( ! in_array( '', $sgs_set_attrs, true ) ) {", "replace": "if ( true ) {", "why": "a variation with an attribute no option fills is passed over"}
 ]

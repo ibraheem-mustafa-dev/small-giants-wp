@@ -26,12 +26,13 @@ class SgsStubProduct {
 	public function is_in_stock() { return true; }
 	public function get_parent_id() { return $this->d['parent'] ?? 0; }
 	public function get_children() { return $this->d['children'] ?? array(); }
-	public function get_variation_attributes() { return array( 'attribute_pa_size' => 'm' ); }
+	public function get_variation_attributes() { return $this->d['attrs'] ?? ( $this->get_parent_id() ? array( 'attribute_pa_size' => 'm' ) : array( 'pa_size' => array( 's', 'm' ) ) ); }
 }
 class SgsStubCart {
 	public function add_to_cart( $pid ) { return 'key'; }
 	public function empty_cart() {}
 }
+function wc_variation_attribute_name( $n ) { return 'attribute_' . strtolower( str_replace( ' ', '-', $n ) ); }
 function sgs_stub_products() { return $GLOBALS['sgs_stub']; }
 function wc_get_product( $id ) { foreach ( sgs_stub_products() as $d ) { if ( $d['id'] === $id ) { return new SgsStubProduct( $d ); } } return null; }
 function wc_get_products( $args ) {
@@ -85,6 +86,14 @@ test( 'MUST FAIL: the basket product skips a calibration fixture\'s variation an
 	assert.equal( f.basket.path, '/product/aviator/' );
 	assert.equal( f.basket.fields.variation_id, '22' );
 	assert.equal( f.product, '/product/aviator/', 'an all-variable shop is read at its first real variable product' );
+} );
+
+test( 'MUST FAIL: a variation that leaves an attribute at any value goes in the basket with the parent\'s first option for it', () => {
+	const frame = { ...REAL_VARIABLE, attrs: { pa_size: [ 's', 'm' ], 'Lens tint': [ 'Grey', 'Brown' ], pa_fit: [ 'wide' ] } };
+	const f = factsFor( [ frame, { ...REAL_VARIATION, attrs: { attribute_pa_size: 'm', 'attribute_lens-tint': '' } } ] );
+	assert.deepEqual( f.basket?.fields, { 'add-to-cart': '21', product_id: '21', quantity: '1', variation_id: '22', attribute_pa_size: 'm', 'attribute_lens-tint': 'Grey', attribute_pa_fit: 'wide' } );
+	// Negative: an attribute with no option at all leaves nothing to add.
+	assert.equal( factsFor( [ { ...frame, attrs: { pa_size: [] } }, { ...REAL_VARIATION, attrs: { attribute_pa_size: '' } } ] ).basket, null );
 } );
 
 test( 'negative control: a product the draft names is read even when it is a gift card', () => {
