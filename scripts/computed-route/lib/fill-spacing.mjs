@@ -6,7 +6,9 @@ import { PX_TOL } from './css-equivalence/tolerance.mjs';
 // not confirm it, the rendered gaps decide (a gap is the distance between consecutive children's border boxes): when
 // every gap along an axis is equal the parent owns it (its gap setting holds that value and the children carry no margin
 // on that axis); otherwise the parent's gap is 0 and each child takes its own margin. A declared gap the render does not
-// confirm is reported on the decision (`disagree`).
+// confirm is reported on the decision (`disagree`). A parent that cannot paint a gap on an axis in the draft (a plain block
+// box, a grid with one track there) never owns that axis: the draft spaces those children with their own margins, which stay
+// on them, and the decision names why (`unpainted`).
 
 // Equal means within this many px (the spread of the gaps).
 export const EQUAL_PX = PX_TOL;
@@ -64,10 +66,15 @@ function decideRendered( prop, gaps ) {
 	return { prop, owner: parent ? 'parent' : 'children', value: parent ? `${ round2( mean ) }px` : '0px', gaps, margins: MARGINS[ prop ], source: 'rendered' };
 }
 
-// One axis's decision: the declared gap when the render confirms it, else the rendered gaps; null when the axis has none.
-function decide( prop, gaps, declared ) {
+// One axis's decision: the children's margins where the parent's gap cannot paint, the declared gap when the render confirms
+// it, else the rendered gaps; null when the axis has none.
+function decide( prop, gaps, declared, gapPaints ) {
 	if ( ! gaps.length ) {
 		return null;
+	}
+	const unpainted = gapPaints( prop );
+	if ( unpainted ) {
+		return { prop, owner: 'children', value: '0px', gaps, margins: MARGINS[ prop ], source: 'rendered', unpainted };
 	}
 	const want = declaredGap( declared, prop );
 	if ( null === want ) {
@@ -84,14 +91,14 @@ function decide( prop, gaps, declared ) {
 // rects: the parent's children's border boxes at one tier, in tree order: { x, y, w, h, inFlow? } for a rendered child,
 // null for one not rendered at this tier. unmeasured: how many children have no draft element to measure (the list is
 // partial, so nothing is decided). declared: the longhands the draft's code declares on the parent at this tier
-// (`display`, `column-gap`, `row-gap`, `justify-content`, `flex-direction`), or null. Returns { owner, count,
-// decisions }: owner is 'none' (fewer than two children render, no gap exists), 'unknown', 'parent', 'children' or
+// (`display`, `column-gap`, `row-gap`, `justify-content`, `flex-direction`), or null. gapPaints( prop ): why a gap on that axis
+// paints nothing on the parent as the draft lays it out, or null where it may paint. Returns { owner, count, decisions }: owner is 'none' (fewer than two children render, no gap exists), 'unknown', 'parent', 'children' or
 // 'mixed' (one axis each, in a wrapped or grid layout); decisions holds one entry per axis that has gaps: { prop:
 // 'row-gap' (between lines) | 'column-gap' (within a line), owner, value (the parent's gap setting: the gap, or 0px when
 // the children own it), gaps (px, each), margins (the sides a child would take), source ('declared' | 'rendered'),
 // distributed? (the `space-*` justify-content that spreads the axis), disagree? ({ declared, distributed? }: the
-// declared gap the render did not confirm) }.
-export function spacingOwnership( rects, { unmeasured = 0, declared = null } = {} ) {
+// declared gap the render did not confirm), unpainted? (why the parent's gap cannot paint) }.
+export function spacingOwnership( rects, { unmeasured = 0, declared = null, gapPaints = () => null } = {} ) {
 	const shown = rects.filter( flows );
 	if ( unmeasured > 0 ) {
 		return { owner: 'unknown', count: shown.length, decisions: [] };
@@ -105,7 +112,7 @@ export function spacingOwnership( rects, { unmeasured = 0, declared = null } = {
 		return xs.slice( 1 ).map( ( r, i ) => round2( r.x - ( xs[ i ].x + xs[ i ].w ) ) );
 	} );
 	const block = rows.slice( 1 ).map( ( b, i ) => round2( b.top - rows[ i ].bottom ) );
-	const decisions = [ decide( 'column-gap', inline, declared ), decide( 'row-gap', block, declared ) ].filter( Boolean );
+	const decisions = [ decide( 'column-gap', inline, declared, gapPaints ), decide( 'row-gap', block, declared, gapPaints ) ].filter( Boolean );
 	if ( ! decisions.length ) {
 		return { owner: 'none', count: shown.length, decisions };
 	}

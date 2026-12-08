@@ -4,7 +4,7 @@ import { HOVER_PROPS } from '../../parity/lib/collect.mjs';
 import { blockSchema, splitProperty, LOOSE } from './resolve.mjs';
 import { refOf, walk } from './tree.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
-import { INHERITED, CARRIED, FLEX_ONLY, TIER_WIDTHS, defaultPaint } from './fill-prop.mjs';
+import { INHERITED, CARRIED, FLEX_ONLY, TIER_WIDTHS, defaultPaint, gapPaintsNothing } from './fill-prop.mjs';
 import { candidates } from './db.mjs';
 import { paintedProps } from './css-families.mjs';
 import { calSameBox } from './fill-same-box.mjs';
@@ -345,7 +345,9 @@ export const draftOf = ( snaps, get ) => Object.fromEntries( Object.entries( sna
 
 // Spacing ownership for one node's children, per tier (step 3), from the children's layout boxes (each read's `layoutRect`:
 // its border box with transforms off, lib/fill-read-collect.mjs::collectMany; the painted box where a read has none): fills
-// gapSet (the parent's gap per width) and margins (the sides each child gives up), and logs the decision. A parent with no
+// gapSet (the parent's gap per width) and margins (the sides each child gives up), and logs the decision. Whether the parent
+// can paint a gap is lib/fill-prop.mjs::gapPaintsNothing on the gap holder's own read, the question the element's resolution
+// asks of the same read before it writes a gap, so a gap is never decided here and dropped there. A parent with no
 // element of its own, or children without one, decides nothing.
 export function planSpacing( st, rec ) {
 	const kids = rec.children;
@@ -376,7 +378,9 @@ export function planSpacing( st, rec ) {
 			const s = st.reads.widths[ w ]?.[ `${ c }:` ];
 			return s && ! s.missing ? { ...( s.layoutRect || s.rect ), inFlow: s.inFlow } : standIn( c, w );
 		} );
-		const ownership = spacingOwnership( rects, { unmeasured, declared: ( holder && st.reads.declared?.[ w ]?.[ holder.id ] ) || null } );
+		const held = holder && st.reads.widths[ w ]?.[ holder.id ];
+		const gapPaints = ( prop ) => ( held && ! held.missing ? gapPaintsNothing( prop, held.styles || {}, held ) : null );
+		const ownership = spacingOwnership( rects, { unmeasured, gapPaints, declared: ( holder && st.reads.declared?.[ w ]?.[ holder.id ] ) || null } );
 		if ( 'unknown' === ownership.owner || ownership.decisions.length ) {
 			st.out.spacing.push( { node: refOf( st.flat[ rec.index ] ), index: rec.index, width: w, owner: ownership.owner, count: ownership.count, decisions: ownership.decisions } );
 		}
@@ -395,6 +399,21 @@ export function planSpacing( st, rec ) {
 				per[ w ] = [ ...( per[ w ] || [] ), ...d.margins.filter( ( side, k ) => ( 0 === k ? i > 0 : i < rendered.length - 1 ) ) ];
 				st.margins.set( c, per );
 			} );
+		}
+	}
+}
+
+// Refuses a run whose space landed nowhere: a gap planSpacing gave the parent (so the children's margins were zeroed) that the
+// gap holder's own resolution then settled as painting nothing at that width. A `not-painted` gap on another element of the
+// same node (a hero's media layer) is that element's own and says nothing about the decided gap.
+export function assertSpacingKept( st ) {
+	for ( const s of st.out.spacing ) {
+		const slot = gapTarget( st, st.nodes[ s.index ] )?.slot;
+		for ( const d of s.decisions.filter( ( x ) => 'parent' === x.owner && '0px' !== x.value ) ) {
+			const lost = st.out.settled.find( ( r ) => r.node === s.node && r.slot === slot && r.property === d.prop && 'not-painted' === r.reason && ( r.widths || [] ).includes( s.width ) );
+			if ( lost ) {
+				throw new Error( `spacing-lost: ${ s.node } "${ slot }" ${ d.prop } ${ d.value } at ${ s.width }px was taken from the children's margins and then dropped (${ lost.detail })` );
+			}
 		}
 	}
 }

@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "spacingOwnership( rects, { unmeasured, gapPaints, declared:",
+		"replace": "spacingOwnership( rects, { unmeasured, declared:",
+		"why": "the parent's layout would never be asked, so its gap is decided and then dropped"
+	},
+	{
+		"file": "lib/fill-spacing.mjs",
+		"find": "\tif ( unpainted ) {",
+		"replace": "\tif ( unpainted && null === declaredGap( declared, prop ) ) {",
+		"why": "a declared gap that cannot paint would own the axis"
+	},
+	{
+		"file": "lib/fill-spacing.mjs",
+		"find": "\tif ( unpainted ) {",
+		"replace": "\tif ( unpainted && null !== declaredGap( declared, prop ) ) {",
+		"why": "equal rendered gaps under a block parent would be the parent's"
+	},
+	{
+		"file": "lib/fill-spacing.mjs",
+		"find": "const unpainted = gapPaints( prop );",
+		"replace": "const unpainted = gapPaints( 'row-gap' );",
+		"why": "the two axes would be judged as one"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "r.slot === slot && r.property === d.prop",
+		"replace": "r.property === d.prop",
+		"why": "a dropped gap on another element of the node would stop the run"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "'parent' === x.owner && '0px' !== x.value",
+		"replace": "'parent' === x.owner",
+		"why": "a 0px gap would stop the run"
+	}
+]

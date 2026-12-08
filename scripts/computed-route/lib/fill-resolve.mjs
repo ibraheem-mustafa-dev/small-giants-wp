@@ -20,7 +20,7 @@ import { fillVisibleCount } from './fill-visible-count.mjs';
 import { absentByDefault, withoutOmittedAbsences } from './fill-fixture.mjs';
 import { hasRow } from './fill-skeleton.mjs';
 import { liftRow } from './fill-row-lift.mjs';
-import { json, makeState, snapsOf, planSpacing } from './fill-resolve-state.mjs';
+import { json, makeState, snapsOf, planSpacing, assertSpacingKept } from './fill-resolve-state.mjs';
 import { fillElement, unmapped } from './fill-resolve-element.mjs';
 import { completePaint } from './css-families.mjs';
 import { makeSettle } from './fill-held.mjs';
@@ -303,6 +303,7 @@ export function fillTree( opts ) {
 		const judged = new Set( [ ...st.out.writes.filter( ( w ) => w.index === rec.index ).map( ( w ) => w.attr ), ...( band ? [ band.attr ] : [] ), ...( counted ? [ counted.attr ] : [] ) ] );
 		st.out.unread.push( ...unreadOf( { db: st.db, block: rec.name, cal, attributes: st.nodes[ rec.index ].node.attributes || {}, slots: read, written: judged } ).map( ( u ) => ( { node: ref, block: rec.name, ...u } ) ) );
 	}
+	assertSpacingKept( st );
 	// A host block's setting that paints the same part on every instance of a child block is written once (FR-48-14b).
 	partWideWrites( st, opts.partWide );
 	// A parent's row at an element a block inside it reads itself is that block's (lib/fill-child-held.mjs).
