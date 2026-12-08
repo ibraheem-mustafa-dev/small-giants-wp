@@ -44,6 +44,7 @@ import { absorbedSlots } from './skeleton-conserve-slots.mjs';
 import { listUnclaimed } from './skeleton-widgets.mjs';
 import { pairAbsorbed, pairingNotes, unpairedRecords, isSummaryRow, drawsSummaryPart } from './skeleton-part-pairing.mjs';
 import { printedField } from './skeleton-part-content.mjs';
+import { partCensus, surfacePairing } from './skeleton-part-census.mjs';
 import { switchesFor, switchAttributes } from './skeleton-part-switch.mjs';
 import { hostParts } from './skeleton-part-reads.mjs';
 import { copylessKey } from './fact-key.mjs';
@@ -695,6 +696,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	const refusedLayers = dropRefusedLayers( skeleton );
 	// A problem both checks find (skeletonProblems and lintSkeleton each check a node's handover) is listed once.
 	const problems = [ ...new Set( [ ...refusedLayers, ...skeletonProblems( skeleton ), ...unclaimedLines, ...doubleClaims( skeleton, { sanctioned: ( host, child ) => !! R.wrappedWords?.block && child.name === R.wrappedWords.block && !! composition[ host.name ]?.wraps_block } ), ...carryProblems, ...slotProblems, ...wordProblems, ...( widgets?.problems ?? [] ), ...pairProblems, ...( db ? lintSkeleton( skeleton, db ) : [] ), ...[ noRegionProblem( { surface, commerce, region: cls.commerceRegion } ) ].filter( Boolean ), ...paintProblems( { inventory, proposal: { rows }, skeleton, view, calibration, strict: strictPaint } ), ...readingOrderProblems( { skeleton, m, rows: R.headerSlots?.rowBlock ? [ R.headerSlots.rowBlock ] : [] } ) ] ) ];
+	// Each block's parts read from the draft, and each one that is not with its reason (lib/skeleton-part-census.mjs).
+	const drawnBy = new Map( [ ...partsOf ].map( ( [ hostKey, keys ] ) => [ rowOf[ hostKey ]?.cardAt ?? hostKey, keys ] ) );
+	const partPairing = surfacePairing( [ ...refNodes ].map( ( [ key, node ] ) => ( { node: key, block: node.name, census: partCensus( { host: m.byKey[ key ], kids: ( x ) => m.kids( x ).filter( ( k ) => 'svg' === k.tag || ! m.isPart( k ) ), isNode: ( x ) => refNodes.has( x.key ), own: ( k ) => !! drawnBy.get( key )?.has( k ), calibration: calParts( node.name ), slots: node.draftSlots } ) } ) ) );
 	// The painted elements a record lists and no block reads (RECORDED-UNREAD): looks the clone does not show, named for the run's report.
 	const paintUnread = unreadList( { inventory, proposal: { rows }, skeleton, view, calibration } );
 	const proposal = {
@@ -708,7 +712,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		...( cls.pictureTileGrids?.grids.size || cls.pictureTileGrids?.notes.length ? { pictureTileGrids: { grids: Object.fromEntries( [ ...cls.pictureTileGrids.grids ].map( ( [ k, x ] ) => [ k, x.tiles.length ] ) ), notes: cls.pictureTileGrids.notes } } : {} ),
 		...( cls.reviewPlatforms?.regions.size || cls.reviewPlatforms?.notes.length ? { reviewPlatforms: { regions: Object.fromEntries( [ ...cls.reviewPlatforms.regions ].map( ( [ k, x ] ) => [ k, x.platform ] ) ), notes: cls.reviewPlatforms.notes } } : {} ),
 		counts: { inventoryElements: m.els.length, parts: m.els.filter( m.isPart ).length, rows: rows.length, skeletonNodes: count( skeleton ), expandedNodes: count( expandSiteInfoRows( skeleton ) ), low: rows.filter( ( r ) => r.low && ! r.action ).length, removed: rows.filter( ( r ) => [ 'remove', 'absorbed', 'unwrap' ].includes( r.action ) ).length, unresolved: rows.filter( ( r ) => 'unresolved' === r.action ).length, byRule: rows.reduce( ( o, r ) => ( r.rule ? { ...o, [ r.rule ]: ( o[ r.rule ] || 0 ) + 1 } : o ), {} ) },
-		widthAlternatives, problems, paintUnread, rows,
+		widthAlternatives, problems, paintUnread, partPairing, rows,
 	};
 	return { skeleton, proposal, problems };
 }

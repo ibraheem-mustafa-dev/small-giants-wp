@@ -53,7 +53,7 @@ test( 'MUST FAIL: the run\'s looks asked first are built before the first propos
 test( 'MUST FAIL: the site run proposes through the thread and closes it', () => {
 	const src = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
 	assert.doesNotMatch( src, /proposeSurface/ );
-	assert.match( src, /await proposer\.propose\( \{ client, surface: key, allowMissingPaint, site, runLedger: ledger\.file \}, waits \)/ );
+	assert.match( src, /await pairing\.propose\( key, p\.proposal, \(\) => proposer\.propose\( \{ client, surface: key, allowMissingPaint, site, runLedger: ledger\.file \}, waits \)/ );
 	assert.match( src, /await proposer\.close\(\);/ );
 	// The batch is asked for before the surfaces start, with the machine's own number of builders (read before the run lowers its children's).
 	assert.ok( src.indexOf( '? looks().catch(' ) > 0 && src.indexOf( '? looks().catch(' ) < src.indexOf( 'await pool( keys, prepare )' ) );

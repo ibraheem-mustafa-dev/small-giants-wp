@@ -80,6 +80,7 @@ import { skeletonPaths, inventoryStrips } from './skeleton.mjs';
 import { proposeApart } from './lib/propose-apart.mjs';
 import { blocksOfRows } from './lib/skeleton-rerun.mjs';
 import { lookJobs } from './lib/setting-record.mjs';
+import { pairingWatch } from './lib/skeleton-part-census.mjs';
 import { allowMissingPaintArg, allowMissingPaintArgs } from './lib/paint-gate.mjs';
 import { routeHash, withRoute } from './lib/fill-open.mjs';
 import { isStatePage, stateRouteHash } from './lib/state-route.mjs';
@@ -470,6 +471,8 @@ async function siteRun( argv, openRecord ) {
 		throw new Error( missingInputs.join( '\n' ) );
 	}
 	const dir = path.join( build, 'qa', 'site-run', stamp() );
+	// The parts each proposal could not pair, for the run's summary (lib/skeleton-part-census.mjs).
+	const pairing = pairingWatch( client );
 	fs.mkdirSync( dir, { recursive: true } );
 	openRecord( { dir, client, site, jobs, stages, widths, surfaces: keys.length, commit: commitOf( REPO ) } );
 	const status = {};
@@ -585,7 +588,8 @@ async function siteRun( argv, openRecord ) {
 			return void await endWooPage( step );
 		}
 		if ( ! await step( 'propose', async ( waits ) => {
-			return proposeDetail( await proposer.propose( { client, surface: key, allowMissingPaint, site, runLedger: ledger.file }, waits ), { strict } );
+			const r = await pairing.propose( key, p.proposal, () => proposer.propose( { client, surface: key, allowMissingPaint, site, runLedger: ledger.file }, waits ) );
+			return proposeDetail( r, { strict } );
 		} ) ) {
 			return;
 		}
@@ -978,6 +982,7 @@ async function siteRun( argv, openRecord ) {
 	const failed = Object.entries( status ).filter( ( [ , s ] ) => Object.values( s ).some( ( x ) => ! x.ok ) );
 	const problems = stageProblems( status );
 	console.log( `site run ${ client }: ${ keys.length } surfaces, ${ failed.length } with a failed stage, ${ problems.skipped.length } stages not run. ${ path.join( dir, 'status.json' ) }` );
+	pairing.lines( path.join( build, 'skeleton' ) ).forEach( ( l ) => console.log( l ) );
 	// --strict: a stage that did not run counts as a failure of the run, and the run lists each one.
 	strict && problems.skipped.forEach( ( l ) => console.log( `strict: not run: ${ l }` ) );
 	problems.failed.forEach( ( l ) => console.log( `failed: ${ l }` ) );

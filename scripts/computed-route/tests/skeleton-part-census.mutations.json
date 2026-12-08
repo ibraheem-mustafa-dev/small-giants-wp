@@ -1,0 +1,104 @@
+[
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "g && ! g.root && ! g.pseudo && ! g.hidden",
+		"replace": "g && ! g.pseudo && ! g.hidden",
+		"why": "the block's root is counted as a part"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "g && ! g.root && ! g.pseudo && ! g.hidden",
+		"replace": "g && ! g.root && ! g.hidden",
+		"why": "a pseudo-element part is counted"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "s && ( ! s.state || 'current' === s.state )",
+		"replace": "s",
+		"why": "a hover setting makes a part"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "! isNode( k ) && visible( k )",
+		"replace": "visible( k )",
+		"why": "another node's element could be the part"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "! isNode( k ) && visible( k )",
+		"replace": "! isNode( k )",
+		"why": "a hidden element could be the part"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "held || ! drawnBy( k.key ) || free",
+		"replace": "held || free",
+		"why": "a removed element could be the part"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "held || ! drawnBy( k.key ) || free",
+		"replace": "! drawnBy( k.key ) || free",
+		"why": "an element a slot reads could be another part"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "walk( k, held ?? within );",
+		"replace": "walk( k, null );",
+		"why": "an element inside a read part could be a part outside it"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "FITS[ e.kind ].includes( g.kind ) && ",
+		"replace": "",
+		"why": "a picture could be a words part"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "if ( read.has( g ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a paired part is counted as unpaired"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "elements.length ? out.unpaired.push( { part: g.head, elements } ) : out.absent++;",
+		"replace": "out.unpaired.push( { part: g.head, elements } );",
+		"why": "a part the draft does not draw is counted as unpaired"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "could.map( ( e ) => [ idOf( e.key ), e.key ] )",
+		"replace": "could.map( ( e ) => [ e.key, e.key ] )",
+		"why": "a loop's copies are several elements"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "const both = keys.filter( ( k ) => before[ k ] );",
+		"replace": "const both = keys; before = Object.fromEntries( keys.map( ( k ) => [ k, before[ k ] ?? { unpaired: [] } ] ) );",
+		"why": "a surface new to the run is a rise"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "move > 0 ? 'more' : 'fewer'",
+		"replace": "move < 0 ? 'more' : 'fewer'",
+		"why": "a fall is said as a rise"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "before[ surface ] = savedPairing( file );\n\t\t\tconst r = await run();",
+		"replace": "const r = await run();\n\t\t\tbefore[ surface ] = savedPairing( file );",
+		"why": "the earlier count is read after it is replaced"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "saved.length > Object.keys( now ).length ?",
+		"replace": "false ?",
+		"why": "the client's whole count is not said"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "} catch {\n\t\treturn null;",
+		"replace": "} catch ( e ) {\n\t\tthrow e;",
+		"why": "an unreadable proposal stops the run"
+	}
+]

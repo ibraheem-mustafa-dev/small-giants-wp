@@ -49,7 +49,7 @@ const WIDTH = '1440';
 const KINDS = [ 'control', 'picture', 'glyph', 'words', 'mark', 'box' ];
 // The kinds of part a draft element of each kind may be: a glyph drawn as a character may be a part drawn as a box (a tick
 // mark); a box with no words is never an icon part, which draws nothing until an icon is chosen.
-const FITS = { control: [ 'control' ], picture: [ 'picture' ], glyph: [ 'glyph', 'mark' ], mark: [ 'mark' ], words: [ 'words' ], box: [ 'box' ] };
+export const FITS = { control: [ 'control' ], picture: [ 'picture' ], glyph: [ 'glyph', 'mark' ], mark: [ 'mark' ], words: [ 'words' ], box: [ 'box' ] };
 const CONTROL_TAGS = new Set( [ 'button', 'a', 'label', 'summary', 'select', 'input', 'textarea' ] );
 const CONTROL_ROLES = new Set( [ 'button', 'radio', 'checkbox', 'tab', 'option', 'link', 'switch', 'menuitemradio' ] );
 const PICTURE_TAGS = new Set( [ 'img', 'picture', 'video' ] );

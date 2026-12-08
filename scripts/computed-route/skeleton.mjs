@@ -46,6 +46,7 @@ import { detectReferences } from './lib/references.mjs';
 import { withSiteIds } from './lib/intake-pagemap-regen.mjs';
 import { savedInventoryOf } from './lib/skeleton-saved-inventory.mjs';
 import { skeletonDir, readDecisions, readPicks, recordDecision, recordSiteName, finaliseRequest, applyPicks } from './lib/skeleton-finalise.mjs';
+import { pairingLine, savedPairing } from './lib/skeleton-part-census.mjs';
 import { commerceOf, regionRun } from './lib/skeleton-commerce-region.mjs';
 import { loadCatalogue } from './lib/catalogue-read.mjs';
 import { tileProducts } from './lib/skeleton-product-tile.mjs';
@@ -217,12 +218,15 @@ export async function main( argv, { read = readInventory, repo = REPO, cache = u
 		json( p.inventory, { ...inv, ...sources } );
 		log( `inventory ${ surface }: ${ inv.elements.length } elements, ${ Object.keys( inv.elements.reduce( ( a, e ) => Object.assign( a, e.screenshots ), {} ) ).length ? 'screenshots in' : 'no screenshots in' } ${ p.shots }, ${ inv.checks.duplicateKeys } duplicate keys` );
 	} else if ( 'propose' === cmd ) {
+		const earlier = savedPairing( p.proposal );
 		const r = proposeSurface( { client, surface, repo, cache, siteName: flag( '--site-name' ), allowMissingPaint: allowMissingPaintArg( argv ), runLedger: openRunLedger( flag( '--run-ledger' ) ) } );
 		const c = r.proposal.counts;
 		log( `propose ${ surface }: ${ c.skeletonNodes } skeleton nodes (${ c.expandedNodes } with Fill's generated icons), ${ c.low } low confidence, ${ c.removed } removed or absorbed, ${ c.unresolved } unresolved, ${ r.problems.length } problems` );
 		r.problems.forEach( ( x ) => log( ` - ${ x }` ) );
 		const unread = r.proposal.paintUnread || [];
 		unread.length && log( `paint not shown: ${ unread.length } painted element${ 1 === unread.length ? '' : 's' } no block reads (recorded, not conserved): ${ Object.entries( unread.reduce( ( o, x ) => ( { ...o, [ x.block ]: ( o[ x.block ] || 0 ) + 1 } ), {} ) ).map( ( [ b, n ] ) => [ b, n ].join( ' ' ) ).join( ', ' ) }` );
+		const said = pairingLine( { client, now: { [ surface ]: r.proposal.partPairing }, before: { [ surface ]: earlier } } );
+		said && log( said );
 		process.exitCode = r.problems.length ? 1 : 0;
 	} else if ( 'review' === cmd ) {
 		write( p.review, reviewSurface( { client, surface, repo } ) );
