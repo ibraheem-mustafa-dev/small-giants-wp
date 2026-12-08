@@ -61,6 +61,11 @@ export const fieldRoles = ( name ) => ITEM_ROLES.filter( ( [ , words ] ) => word
 export const keyRole = ( name ) => fieldRoles( name )[ 0 ] ?? null;
 // The roles an item key plays: a key the block declares as a picture (role `image-object`, a slot's `source`) is the image key whatever its name; any other takes the roles its words name.
 export const keyRoles = ( k ) => ( 'image-object' === k.role ? [ 'image' ] : fieldRoles( k.key ) );
+// Whether an item key plays `role` as a later role through the words that give it its primary one: a team member's `name` is an
+// author and, by the same word, a title; an `orgName` is an organisation, and its `name` only says which of the organisation's
+// words it holds, so it never takes a title.
+const viaWords = ( name, role ) => wordsOf( name ).filter( ( w ) => ITEM_ROLES.find( ( [ r ] ) => r === role )?.[ 1 ].has( w ) );
+export const laterRole = ( k, role ) => keyRoles( k ).slice( 1 ).includes( role ) && viaWords( k.key, role ).every( ( w ) => viaWords( k.key, keyRoles( k )[ 0 ] ).includes( w ) );
 
 // The item key role a draft item colour (a style field: `background:{{ st.bg }}`) goes to, by the property the colour paints: the
 // key the block declares as a background colour or as a text colour (block.json item property `role`).
@@ -70,15 +75,19 @@ const COLOUR_KEY_ROLES = new Set( Object.values( STYLE_FIELD_KEY_ROLE ) );
 // Each draft field's item key: { map: { field: key }, unmatched: [field] }. fields: [{ name, image, style? }]; keys: [{ key, role? }].
 // A style field (an item's own colour, `style` the property it paints) takes the open key whose role is that of the colour it
 // paints (STYLE_FIELD_KEY_ROLE), by role alone: no word of its name is read.
-// A field takes the key of its own name first. Otherwise, for each role the field plays in order, it takes an open key whose
-// primary role that is; only when the block's item has no such key does a key that names the role as a later one take it
-// (a team member's `name`, primary role author, takes a draft `title` when the item has no title key). Within either
+// A field takes the key of its own name first. Then every field, for each role it plays in order, takes an open key whose
+// primary role that is, so a key takes the field named for it before any field takes it by a later role (a testimonial's `name`
+// field is its reviewer's name even when a `title` field comes first). Only then does a field left over take a key that plays one
+// of its roles as a later one through the words of its primary role (laterRole: a team member's `name`, primary role author, takes
+// a draft `title` when the item has no title key; an `orgName` never does). Within either
 // tier a tie goes to the key sharing a word with the field. Last, a field still unmatched that the draft prints as visible words
 // (`text`: a field only an attribute carries, a path or an alt text, is never words), not a picture or a colour, and whose roles
 // include none of the unmatched role's `skipRoles` (a picture, a glyph, an address, an identity, a title or button label) takes an
 // open string key whose primary role is the unmatched role (a card's `subtitle`, data/item-roles.json `takesUnmatched`): a count, a
 // price, a tag. A field matched above is never moved; when several leftovers compete for one key the first in draft order wins.
-export function matchFields( fields, keys ) {
+// primaryOnly stops after the primary roles (lib/skeleton-part-content.mjs: a part is paired only where the field is that setting's
+// own content).
+export function matchFields( fields, keys, { primaryOnly = false } = {} ) {
 	const map = {};
 	const used = new Set();
 	const take = ( f, k ) => {
@@ -94,18 +103,20 @@ export function matchFields( fields, keys ) {
 		k && take( f, k );
 	}
 	const pick = ( f, open ) => open.find( ( k ) => wordsOf( k.key ).some( ( w ) => wordsOf( f.name ).includes( w ) ) ) ?? open[ 0 ];
-	for ( const f of fields.filter( ( x ) => ! ( x.name in map ) && ! x.style ) ) {
-		for ( const role of f.image ? [ 'image' ] : fieldRoles( f.name ) ) {
-			const free = keys.filter( ( k ) => ! used.has( k.key ) );
-			const primary = free.filter( ( k ) => keyRoles( k )[ 0 ] === role );
-			const open = primary.length ? primary : free.filter( ( k ) => keyRoles( k ).includes( role ) );
-			if ( open.length ) {
-				take( f, pick( f, open ) );
-				break;
+	const tier = ( plays ) => {
+		for ( const f of fields.filter( ( x ) => ! ( x.name in map ) && ! x.style ) ) {
+			for ( const role of f.image ? [ 'image' ] : fieldRoles( f.name ) ) {
+				const open = keys.filter( ( k ) => ! used.has( k.key ) && plays( k, role ) );
+				if ( open.length ) {
+					take( f, pick( f, open ) );
+					break;
+				}
 			}
 		}
-	}
-	if ( UNMATCHED_ROLE ) {
+	};
+	tier( ( k, role ) => keyRoles( k )[ 0 ] === role );
+	primaryOnly || tier( laterRole );
+	if ( UNMATCHED_ROLE && ! primaryOnly ) {
 		for ( const f of fields.filter( ( x ) => ! ( x.name in map ) && ! x.style && ! x.image && true === x.text && ! fieldRoles( x.name ).some( ( r ) => UNMATCHED_ROLE.skip.has( r ) ) ) ) {
 			const k = keys.find( ( x ) => ! used.has( x.key ) && ( null == x.type || 'string' === x.type ) && keyRoles( x )[ 0 ] === UNMATCHED_ROLE.role );
 			k && take( f, k );

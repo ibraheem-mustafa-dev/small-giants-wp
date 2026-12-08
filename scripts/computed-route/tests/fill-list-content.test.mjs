@@ -12,7 +12,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { parseLogic } from '../lib/intake-ast.mjs';
 import { listItems, loopItems, currentItems, holeField } from '../lib/fill-list-items.mjs';
-import { listContentWrites, listTarget, matchFields, listDecisions, withPictures, applyChildren, keyRole, itemAttrs, loadItemRoles, loadUnmatchedRole, ITEM_ROLES, ITEM_ROLES_FILE } from '../lib/fill-list-content.mjs';
+import { listContentWrites, listTarget, matchFields, laterRole, listDecisions, withPictures, applyChildren, keyRole, itemAttrs, loadItemRoles, loadUnmatchedRole, ITEM_ROLES, ITEM_ROLES_FILE } from '../lib/fill-list-content.mjs';
 import { pictureSettles } from '../lib/fill-media.mjs';
 import { blockMediaSlots } from '../lib/media/slots.mjs';
 
@@ -313,6 +313,27 @@ test( 'MUST FAIL: a key\'s later role takes a field when the block\'s item has n
 	assert.deepEqual( matchFields( [ { name: 'description', image: false } ], [ { key: 'name' }, { key: 'text' } ] ).map, { description: 'text' } );
 	assert.deepEqual( matchFields( [ { name: 'heading', image: false } ], [ { key: 'reviewerName' }, { key: 'title' } ] ).map, { heading: 'title' }, 'a key whose primary role is the field\'s wins over one naming it later' );
 	assert.deepEqual( matchFields( [ { name: 'customer', image: false }, { name: 'heading', image: false } ], [ { key: 'name' }, { key: 'title' } ] ).map, { customer: 'name', heading: 'title' } );
+} );
+
+test( 'MUST FAIL: a key takes the field named for it first: a review loop printing title, text, name and date gives the name field to the reviewer name key, and no key takes the headline by a word that only qualifies it', () => {
+	// The fields a review loop prints in document order, and sgs/testimonial's content keys as the database lists them.
+	const fields = [ 'title', 'text', 'name', 'date' ].map( ( name ) => ( { name, image: false, text: true } ) );
+	const keys = [ 'quote', 'summaryPhrase', 'reviewerName', 'reviewerRole', 'orgName', 'reviewDate', 'sourcePlatform' ].map( ( key ) => ( { key } ) );
+	const got = matchFields( fields, keys );
+	assert.deepEqual( got.map, { text: 'quote', name: 'reviewerName', date: 'reviewDate' } );
+	assert.deepEqual( got.unmatched, [ 'title' ], 'the headline is a named row, never the organisation' );
+	// Negative controls: a key whose word gives it both roles still takes the later one; a picture key is the image key whatever its name.
+	assert.deepEqual( matchFields( [ { name: 'title', image: false } ], [ { key: 'name' } ] ).map, { title: 'name' } );
+	assert.equal( laterRole( { key: 'orgName' }, 'title' ), false );
+	assert.equal( laterRole( { key: 'name' }, 'title' ), true );
+	assert.equal( laterRole( { key: 'titleSource', role: 'image-object' }, 'title' ), false );
+} );
+
+test( 'primaryOnly: a field takes a key of its own name or of its primary role, never a later role or the unmatched role', () => {
+	const only = ( fields, keys ) => matchFields( fields.map( ( name ) => ( { name, text: true } ) ), keys.map( ( key ) => ( { key } ) ), { primaryOnly: true } ).map;
+	assert.deepEqual( only( [ 'title' ], [ 'name' ] ), {} );
+	assert.deepEqual( only( [ 'price' ], [ 'subtitle' ] ), {} );
+	assert.deepEqual( only( [ 'who', 'price' ], [ 'reviewerName', 'price' ] ), { who: 'reviewerName', price: 'price' } );
 } );
 
 test( 'the item-role vocabulary is data: a file breaking its schema or naming a role twice is refused', () => {

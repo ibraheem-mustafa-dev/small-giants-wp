@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-list-content.mjs",
-		"find": "if ( UNMATCHED_ROLE ) {",
+		"find": "if ( UNMATCHED_ROLE && ! primaryOnly ) {",
 		"replace": "if ( false ) {",
 		"why": "an unmatched count is lost without the unmatched role"
 	},
@@ -136,5 +136,11 @@
 		"find": "label: `draft item ${ i + 1 }`",
 		"replace": "label: `item ${ i + 1 }`",
 		"why": "a row's item number reads as the written list's, which an item left out shifts"
-	}
+	},
+	{ "file": "lib/fill-list-content.mjs", "find": "primaryOnly || tier( laterRole );", "replace": "", "why": "a team member's name never takes the draft title" },
+	{ "file": "lib/fill-list-content.mjs", "find": "primaryOnly || tier( laterRole );", "replace": "tier( laterRole );", "why": "a part is paired by a later role" },
+	{ "file": "lib/fill-list-content.mjs", "find": "tier( ( k, role ) => keyRoles( k )[ 0 ] === role );", "replace": "", "why": "a headline takes the reviewer's name before the name field" },
+	{ "file": "lib/fill-list-content.mjs", "find": "tier( ( k, role ) => keyRoles( k )[ 0 ] === role );", "replace": "tier( ( k, role ) => keyRoles( k ).includes( role ) );", "why": "a key naming the role later competes with the field it is named for" },
+	{ "file": "lib/fill-list-content.mjs", "find": "keyRoles( k ).slice( 1 ).includes( role ) && viaWords( k.key, role ).every( ( w ) => viaWords( k.key, keyRoles( k )[ 0 ] ).includes( w ) );", "replace": "keyRoles( k ).slice( 1 ).includes( role );", "why": "an organisation's name takes a headline" },
+	{ "file": "lib/fill-list-content.mjs", "find": "if ( UNMATCHED_ROLE && ! primaryOnly ) {", "replace": "if ( UNMATCHED_ROLE ) {", "why": "a price is paired with a subtitle part it is not" }
 ]
