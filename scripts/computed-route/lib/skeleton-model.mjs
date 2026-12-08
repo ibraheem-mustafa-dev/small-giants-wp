@@ -39,6 +39,11 @@ export function inventoryModel( inventory ) {
 	const words = ( e ) => ws( e.words );
 	// The element's own text with its never-shown br children kept as <br>, read from the annotated source.
 	const textWithBreaks = ( e ) => ws( ( e.snippet || '' ).replace( /^<[^>]*>/, '' ).replace( /<\/[a-z]+>\s*$/i, '' ).replace( /<br[^>]*>/gi, '<br>' ).replace( /<(?!br>)[^>]+>/g, '' ) );
+	// The element's own words, with its line breaks where the source holds nothing but them (a child's words are never its own).
+	const ownWords = ( e ) => {
+		const broken = textWithBreaks( e );
+		return broken.includes( '<br>' ) && broken.replace( /<br>/g, '' ).replace( /\s/g, '' ) === words( e ).replace( /\s/g, '' ) ? broken : words( e );
+	};
 	// The draft's own placeholders in the element's opening tag and own text ({{ phone }}), not those of its children.
 	const placeholders = ( e ) => {
 		const first = /^<[^>]*>/.exec( e.snippet || '' )?.[ 0 ] || '';
@@ -58,5 +63,5 @@ export function inventoryModel( inventory ) {
 	const childIndex = ( e ) => blockKids( byKey[ e.parentKey ] || { key: null } ).indexOf( e );
 	// The fingerprint Fill's origin map keeps (lib/identity.mjs::fingerprintOf): tag, class, a hash of the style attribute (only a hash, never a value), the ancestor tags, a hash of the element's own words and its template line.
 	const fingerprint = ( e ) => fingerprintOf( e, byKey );
-	return { uaPadding: inventory.uaPadding, els, byKey, kids, isPart, blockKids, widthKids, widthOnly, shownAt, words, textWithBreaks, placeholders, box, stacked, isTextLink, isIconLink, childIndex, fingerprint, root: els.find( ( e ) => 0 === e.depth ) || els[ 0 ], tplFinder: ( e ) => ( parseTplKey( e.key ) ? { tpl: e.key } : null ) };
+	return { uaPadding: inventory.uaPadding, els, byKey, kids, isPart, blockKids, widthKids, widthOnly, shownAt, words, textWithBreaks, ownWords, placeholders, box, stacked, isTextLink, isIconLink, childIndex, fingerprint, root: els.find( ( e ) => 0 === e.depth ) || els[ 0 ], tplFinder: ( e ) => ( parseTplKey( e.key ) ? { tpl: e.key } : null ) };
 }

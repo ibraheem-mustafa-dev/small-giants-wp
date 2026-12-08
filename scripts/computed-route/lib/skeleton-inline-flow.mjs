@@ -1,0 +1,107 @@
+// Which inline children of a draft element are part of its text, and which are pieces of their own (Spec 48 FR-48-97). A
+// worded child belongs to its parent's text only when it flows in the line at every width it shows at, is no painted pill and
+// is no click control. The displays that flow in a line are data (decisions structural.inlineText.flowDisplays): a child of a
+// flex or grid parent computes to a box, so it never does.
+//
+// makeInlineFlow( { m, view, siteLink, flowDisplays } ) -> {
+//   pill( e )     it paints a box of its own: a border, or a fill with padding round the words;
+//   control( e )  a click on it does something other than go to a page: a button, or a handler that reaches no one page;
+//   apart( e )    it is either, or leaves the line at some width;
+//   inLine( e )   it flows in the line at every width it shows at;
+//   piece( e, test )  whether `e`, or a worded element anywhere under it, passes `test`; a wordless element is no piece;
+// }
+import { handlerOf, ownHandler } from './draft-link.mjs';
+import { countRowDecided } from './template-piece-woo-layout.mjs';
+
+const ZERO = /^(?:0(?:px|r?em|%)?|auto)$/;
+const NOWHERE = /^#?$/;
+export function makeInlineFlow( { m, view, siteLink, flowDisplays = [] } ) {
+	const worded = ( e ) => !! String( e.allText ?? m.words( e ) ).trim();
+	const declared = ( e ) => view?.declared?.( e ) ?? {};
+	const padded = ( e ) => Object.entries( declared( e ) ).some( ( [ p, v ] ) => /^padding(?:-|$)/.test( p ) && String( v ).split( /\s+/ ).some( ( x ) => ! ZERO.test( x ) ) );
+	const pill = ( e ) => !! view?.has?.( e ) && ( view.ownBorder( e ) || ( view.ownPaint( e ) && padded( e ) ) );
+	const control = ( e ) => {
+		const href = String( e.attrs?.href ?? '' ).trim();
+		return 'button' === e.tag || ( NOWHERE.test( href ) && !! handlerOf( ownHandler( e ) ?? view?.entry?.( e )?.template.attrs.onClick ) && 'address' !== siteLink?.( href, e )?.kind );
+	};
+	const inLine = ( e ) => m.shownAt( e ).every( ( w ) => flowDisplays.includes( e.displayAt?.[ w ] ?? e.display ) );
+	const apart = ( e ) => ! inLine( e ) || pill( e ) || control( e );
+	const piece = ( e, test = apart ) => worded( e ) && ( test( e ) || m.kids( e ).some( ( k ) => piece( k, test ) ) );
+	return { worded, inLine, pill, control, apart, piece };
+}
+
+// Words as a text setting holds them elsewhere in the skeleton: only the angle brackets escaped.
+export const escText = ( x ) => String( x ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' );
+
+const HEADING = /^h[1-6]$/;
+// The children of a wrapper built for an element whose own words sit beside blocks of their own, in document order: each run
+// of words one text child (rules.wrappedWords' block) holding its inline children as rich text, each other child the block it
+// is. Returns the child nodes, or null when the words cannot be read in order.
+//
+// The wrapper reads the element's look and a text child inherits its type from it, so that child names no draft element. A
+// heading's words are the heading block, which draws its own type: it reads the heading, and the wrapper, which would read the
+// same element, reads none. Pieces that flow in the words' line sit in one wrapping row, as a line of text does, a word space
+// apart where the draft has one.
+// o: { ctx (the writer's context), e, node (the wrapper's node), row (its proposal row), block, textOf( block ) (its words' setting) }
+export function wordChildren( { ctx, e, node, row, block, textOf } ) {
+	const { m, facts, cls, R, view, w, base } = ctx;
+	const own = facts.tagMap[ e.tag ]?.core_block_slug;
+	const heading = HEADING.test( e.tag ) && cls.headingSplits( e ) ? facts.replacedBy?.[ own ] ?? own : null;
+	const held = heading ?? R.wrappedWords?.block;
+	const text = held ? textOf( held ) : null;
+	const runs = text && ! m.widthKids( e ).length ? w.wordRuns( e, cls.wordBoundary( e ) ) : null;
+	if ( ! runs?.some( ( x ) => x.html ) ) {
+		return null;
+	}
+	const declared = ( x ) => view?.declared?.( x ) ?? {};
+	const pieces = runs.filter( ( x ) => x.key ).map( ( x ) => m.byKey[ x.key ] );
+	// An item of a flex or grid element computes to a box, so a draft's own row is never replaced.
+	const inRow = pieces.length > 0 && pieces.every( ( k ) => cls.inLine( k ) );
+	if ( heading ) {
+		delete node.draftRef;
+		delete node.draftFingerprint;
+	}
+	if ( inRow ) {
+		let at = e;
+		while ( at && ! declared( at )[ 'text-align' ] ) {
+			at = m.byKey[ at.parentKey ];
+		}
+		const align = { center: 'center', right: 'flex-end', end: 'flex-end' }[ at ? declared( at )[ 'text-align' ] : '' ];
+		// The word space and the piece's place on the line, as a basket count's row reads them; a piece that states no place sits on
+		// the baseline, and a word space whose font size was not read is listed for the review.
+		const line = countRowDecided( { hostEl: e, chipEl: pieces[ 0 ], rule: R.commerceRegion } );
+		const spaced = runs.some( ( x ) => x.spaced );
+		const { gap, alignItems = { desktop: 'baseline' } } = line.decided;
+		node.attributes.layout = 'flex';
+		node.decided = { ...node.decided, layout: 'flex', alignItems, ...( spaced && gap ? { gap } : {} ), ...( align ? { justifyContent: { desktop: align } } : {} ) };
+		const unread = spaced ? line.missing.filter( ( x ) => 'gap' === x.property ) : [];
+		unread.length && ( node.unmapped = unread.map( ( x ) => ( { property: x.property, reason: `${ pieces[ 0 ].key } sits a word space from the words of ${ e.key }: the row's gap is not set (${ x.why }); set it to match` } ) ) );
+	} else if ( heading && declared( e ).gap ) {
+		node.decided = { ...node.decided, gap: { desktop: declared( e ).gap } };
+	}
+	const why = `the element's own words and its inline children are one ${ held }`;
+	const out = [];
+	let list = [];
+	const flush = () => {
+		list.length && out.push( ...w.buildChildren( e, block, list ) );
+		list = [];
+	};
+	for ( const run of runs ) {
+		if ( run.key ) {
+			list.push( m.byKey[ run.key ] );
+			continue;
+		}
+		flush();
+		const attributes = { [ text ]: run.html, ...w.timeTextAttrs( held, e, run.html ) };
+		out.push( { ...( heading ? base( e, held, attributes ) : { name: held, attributes, innerBlocks: [] } ), ...( run.handover.length ? { handover: run.handover } : {} ) } );
+		run.kids.filter( ( k ) => ! m.isPart( k ) ).forEach( ( k ) => {
+			ctx.w.record( k, { action: 'absorbed', reason: `drawn by ${ held }: ${ why }`, confidence: 1, candidates: [], rule: 'drawsChildren', into: e.key } );
+			ctx.w.absorbSubtree( k, { block: held, key: e.key }, why, 'drawsChildren' );
+		} );
+		run.formats.forEach( ( f ) => ctx.rowOf[ f.key ] && ( ctx.rowOf[ f.key ].conserve = [ { kind: 'format', node: e.key, format: f.format, looks: [ 'text-decoration' ] } ] ) );
+	}
+	flush();
+	const n = runs.filter( ( x ) => x.html ).length;
+	row.rowNote = [ row.rowNote, 1 === n ? `its own words are one ${ held } inside it` : `its own words are ${ n } ${ held } inside it, in the draft's order` ].filter( Boolean ).join( '; ' );
+	return out;
+}

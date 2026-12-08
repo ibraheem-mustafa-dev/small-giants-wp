@@ -52,7 +52,7 @@ test( 'negative control: a control with words keeps its words', () => {
 } );
 
 test( 'MUST FAIL (any leaf block): every leaf block whose text setting has a non-empty default takes the empty write', () => {
-	const m = { words: ( e ) => e.words, blockKids: ( e ) => e.kids || [], textWithBreaks: ( e ) => e.words };
+	const m = { words: ( e ) => e.words, blockKids: ( e ) => e.kids || [], textWithBreaks: ( e ) => e.words, ownWords: ( e ) => e.words };
 	const { contentAttrs } = makeContent( { m, facts, view: null, carried: null, surfaceKind: 'page', siteLink: () => ( { kind: 'none' } ) } );
 	const leaves = db.prepare( "SELECT block_slug FROM block_composition WHERE composition_role = 'leaf'" ).all().map( ( r ) => r.block_slug );
 	const defaulted = leaves.map( ( block ) => [ block, facts.firstAttrByRole( block, 'text-content' ) ] ).filter( ( [ block, attr ] ) => printsDefaultText( facts, block, attr ) );
@@ -65,7 +65,7 @@ test( 'MUST FAIL (any leaf block): every leaf block whose text setting has a non
 } );
 
 test( 'negative control: a composite block text setting is another part words, so a wordless trigger leaves it (the cart panel heading)', () => {
-	const m = { words: ( e ) => e.words, blockKids: () => [], textWithBreaks: ( e ) => e.words };
+	const m = { words: ( e ) => e.words, blockKids: () => [], textWithBreaks: ( e ) => e.words, ownWords: ( e ) => e.words };
 	const { contentAttrs } = makeContent( { m, facts, view: null, carried: null, surfaceKind: 'page', siteLink: () => ( { kind: 'none' } ) } );
 	for ( const [ block, attr ] of [ [ 'sgs/cart', 'panelHeading' ], [ 'sgs/modal', 'triggerText' ], [ 'sgs/form', 'submitLabel' ] ] ) {
 		assert.equal( printsDefaultText( facts, block, attr ), true, `${ block } ${ attr } has a default` );
@@ -76,7 +76,7 @@ test( 'negative control: a composite block text setting is another part words, s
 test( 'negative control: a text setting with an empty default, a non-string setting and a missing setting get no write', () => {
 	const rows = db.prepare( "SELECT DISTINCT block_slug, attr_name FROM block_attributes WHERE role = 'text-content' AND source IN ( 'sgs', 'sgs-ext' ) AND default_value IN ( '', '\"\"' )" ).all();
 	assert.ok( rows.length > 0, 'the database holds text settings whose default is empty' );
-	const m = { words: ( e ) => e.words, blockKids: () => [], textWithBreaks: ( e ) => e.words };
+	const m = { words: ( e ) => e.words, blockKids: () => [], textWithBreaks: ( e ) => e.words, ownWords: ( e ) => e.words };
 	const { contentAttrs } = makeContent( { m, facts, view: null, carried: null, surfaceKind: 'page', siteLink: () => ( { kind: 'none' } ) } );
 	for ( const r of rows ) {
 		assert.equal( printsDefaultText( facts, r.block_slug, r.attr_name ), false, `${ r.block_slug } ${ r.attr_name }` );

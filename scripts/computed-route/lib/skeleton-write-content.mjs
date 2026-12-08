@@ -6,6 +6,7 @@
 import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
 import { LOGO_HANDOVER } from './skeleton-write-units.mjs';
+import { escText } from './skeleton-inline-flow.mjs';
 import { handlerOf, linkWrite, nowhereRow, ownHandler } from './draft-link.mjs';
 import { makeClock, timeTextRanges } from './skeleton-clock.mjs';
 import fs from 'fs';
@@ -118,8 +119,6 @@ export function makeContent( ctx ) {
 	const VOID = new Set( [ 'img', 'br', 'wbr', 'hr', 'input', 'source' ] );
 	const TAG = /<\/?([a-zA-Z][\w-]*)\b[^>]*>/g;
 	const esc = ( x ) => String( x ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' ).replace( /"/g, '&quot;' );
-	// Words as a text setting holds them elsewhere in the skeleton: only the angle brackets escaped.
-	const escText = ( x ) => String( x ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' );
 	const drafts = new Map();
 	// An element's outer source in its draft file, or null.
 	const sourceOf = ( e ) => {
@@ -209,9 +208,9 @@ export function makeContent( ctx ) {
 		}
 		return false;
 	};
-	const pieceRows = ( e, IH, words ) => {
+	const pieceRows = ( e, IH, words, kids = m.kids( e ) ) => {
 		const out = [];
-		const visit = ( x ) => m.kids( x ).forEach( ( k ) => {
+		const visit = ( list ) => list.forEach( ( k ) => {
 			const text = String( k.allText ?? m.words( k ) ).replace( /\s+/g, ' ' ).trim();
 			const own = ( IH.ownTypeProps || [] ).filter( ( p ) => ownValue( declared( k )[ p ] ) && declared( k )[ p ] !== declared( e )[ p ] ).map( ( p ) => `${ p } ${ declared( k )[ p ] }` );
 			const lost = [ ...( ( IH.boxDisplays || [] ).includes( k.display ) ? [ `its own ${ k.display } line` ] : [] ), ...own ];
@@ -219,14 +218,18 @@ export function makeContent( ctx ) {
 				out.push( { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds "${ text }" as a piece of its own (${ lost.join( ', ' ) }), which the ${ noun( e ) }'s rich text cannot carry: split it into its own block or restyle it` } );
 				return;
 			}
-			visit( k );
+			visit( m.kids( k ) );
 		} );
-		visit( e );
+		visit( kids );
 		return out;
 	};
-	function inlineContent( e ) {
+	const plain = ( h ) => decodeEntities( String( h ).replace( /<br>/g, ' ' ).replace( /<[^>]+>/g, '' ) ).replace( /\s+/g, ' ' ).trim();
+	const bare = ( x ) => x.replace( /\s/g, '' );
+	// The writer of one element's rich text: `render( x, parts, kids )` is the markup of a run of x's parts (null when they cannot
+	// be read in order); `handover` is what it could not write, `filled` the words the draft's code fills and `formats` the
+	// formats it wrote from a style.
+	function inlineWriter( e, words ) {
 		const IH = facts.decisions.structural?.inlineHeading || {};
-		const words = String( e.allText ?? m.words( e ) ).replace( /\s+/g, ' ' ).trim();
 		const handover = [];
 		const filled = [];
 		// The phrasing children written in a format their style draws: [ { key, format } ] (the row records it, kind `format`).
@@ -239,9 +242,9 @@ export function makeContent( ctx ) {
 			handover.push( { owner: 'content-page', kind: 'presence', detail: `the inline photo ${ img.attrs?.srcBasename || img.attrs?.src || '' } in the ${ noun( e ) } "${ words }": ${ hit?.reason || 'no media map is read for this run' }; insert it with the Inline photo format` } );
 			return '';
 		};
-		const render = ( x, outer ) => {
-			const parts = topLevel( outer );
-			const kids = m.kids( x );
+		const renderAll = ( x, outer ) => render( x, topLevel( outer ), m.kids( x ) );
+		// `all`: every part of x, when `parts` is one run of them.
+		const render = ( x, parts, kids, all = parts ) => {
 			if ( parts.filter( ( q ) => q.tag ).length !== kids.length ) {
 				return null;
 			}
@@ -249,7 +252,7 @@ export function makeContent( ctx ) {
 			let at = 0;
 			let gap = false;
 			// Text the draft's code fills (`{{ s.h }}`) is the element's rendered words when it is the element's only text.
-			const texts = parts.filter( ( q ) => undefined !== q.text && q.text.trim() );
+			const texts = all.filter( ( q ) => undefined !== q.text && q.text.trim() );
 			for ( const part of parts ) {
 				if ( undefined !== part.text ) {
 					let text = decodeEntities( part.text );
@@ -273,7 +276,7 @@ export function makeContent( ctx ) {
 				} else if ( 'img' === kid.tag ) {
 					out += photoOf( kid );
 				} else if ( ! wordless( kid ) ) {
-					const inner = render( kid, part.html );
+					const inner = renderAll( kid, part.html );
 					if ( null === inner ) {
 						return null;
 					}
@@ -293,8 +296,8 @@ export function makeContent( ctx ) {
 				FORMAT[ kid.tag ] || formats.push( { key: kid.key, format: tag } );
 				return `<${ tag }>${ inner }</${ tag }>`;
 			}
-			const href = 'a' === kid.tag ? kid.attrs?.href : null;
-			if ( ! href || ! siteLink || insideControl( kid ) ) {
+			const href = ( 'a' === kid.tag ? kid.attrs?.href : null ) ?? '';
+			if ( ! siteLink || insideControl( kid ) || ( ! href && ! handlerOf( ownHandler( kid ) ) ) ) {
 				return inner;
 			}
 			const r = siteLink( href, kid );
@@ -302,14 +305,63 @@ export function makeContent( ctx ) {
 			out.handover && handover.push( out.handover );
 			return null === out.value ? inner : `<a href="${ esc( out.value ) }">${ inner }</a>`;
 		}
+		return { render, renderAll, handover, filled, formats };
+	}
+	// The row of a text holding words the draft's code fills.
+	const filledRow = ( e, words, filled ) => ( { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds words the draft's code fills (${ filled.join( ', ' ) }): its rendered words are written` } );
+	// An element's own words as runs in document order, between the children that are blocks of their own (`boundary( kid )`):
+	// [ { html, kids, handover, formats } | { key } ], or null when the draft's source cannot be read in order or does not say the
+	// element's words. A run takes the inline children among its words; a glyph or a child never shown sits in neither.
+	function wordRuns( e, boundary ) {
 		const outer = sourceOf( e );
-		const html = outer ? render( e, outer ) : null;
-		const plain = ( h ) => decodeEntities( String( h ).replace( /<br>/g, ' ' ).replace( /<[^>]+>/g, '' ) ).replace( /\s+/g, ' ' ).trim();
+		const parts = outer ? topLevel( outer ) : [];
+		const kids = m.kids( e );
+		if ( ! parts.length || parts.filter( ( q ) => q.tag ).length !== kids.length ) {
+			return null;
+		}
+		const out = [];
+		let run = null;
+		let at = 0;
+		for ( const part of parts ) {
+			const kid = part.tag ? kids[ at++ ] : null;
+			if ( kid && kid.tag !== part.tag ) {
+				return null;
+			}
+			if ( kid && 'br' !== kid.tag && m.isPart( kid ) ) {
+				continue;
+			}
+			if ( kid && 'br' !== kid.tag && boundary( kid ) ) {
+				out.push( { key: kid.key } );
+				run = null;
+				continue;
+			}
+			run || out.push( run = { parts: [], kids: [] } );
+			run.parts.push( part );
+			kid && run.kids.push( kid );
+		}
+		let own = '';
+		for ( const r of out.filter( ( x ) => x.parts ) ) {
+			const made = inlineWriter( e, m.words( e ) );
+			const html = made.render( e, r.parts, r.kids, parts );
+			if ( null === html ) {
+				return null;
+			}
+			own += made.filled.length ? m.words( e ) : decodeEntities( r.parts.map( ( q ) => q.text ?? '' ).join( ' ' ) );
+			const text = html.replace( /\s+/g, ' ' ).replace( /^(?:\s|<br>)+|(?:\s|<br>)+$/g, '' );
+			Object.assign( r, { html: text, spaced: /^\s|\s$/.test( html ), handover: [ ...( made.filled.length && r.kids.length ? [ filledRow( e, plain( text ), made.filled ) ] : [] ), ...pieceRows( e, facts.decisions.structural?.inlineHeading || {}, plain( text ), r.kids ), ...made.handover ], formats: made.formats } );
+		}
+		return bare( own ) === bare( m.words( e ) ) ? out.filter( ( x ) => x.key || x.html ).map( ( { parts: _, ...x } ) => x ) : null;
+	}
+	function inlineContent( e ) {
+		const IH = facts.decisions.structural?.inlineHeading || {};
+		const words = String( e.allText ?? m.words( e ) ).replace( /\s+/g, ' ' ).trim();
+		const { renderAll, handover, filled, formats } = inlineWriter( e, words );
+		const outer = sourceOf( e );
+		const html = outer ? renderAll( e, outer ) : null;
 		// The rendered text is kept to ALL_TEXT_CAP characters: a longer element's source matches it as far as it goes.
-		const bare = ( x ) => x.replace( /\s/g, '' );
 		const capped = words.length >= ALL_TEXT_CAP;
 		if ( null !== html && ( capped ? bare( plain( html ) ).startsWith( bare( words ) ) : bare( plain( html ) ) === bare( words ) ) ) {
-			filled.length && handover.unshift( { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds words the draft's code fills (${ filled.join( ', ' ) }): its rendered words are written` } );
+			filled.length && handover.unshift( filledRow( e, words, filled ) );
 			return { html: html.replace( /\s+/g, ' ' ).trim(), handover: [ ...pieceRows( e, IH, plain( html ) ), ...handover ], formats };
 		}
 		const imgs = [];
@@ -318,7 +370,7 @@ export function makeContent( ctx ) {
 		// The words the draft's code fills: the fact record's text holes of the heading and everything in it.
 		const holes = ( x ) => [ ...( view?.entry( x )?.template.holes || [] ).filter( ( h ) => 'text' === h.where ).map( ( h ) => `{{ ${ h.expr } }}` ), ...m.kids( x ).flatMap( holes ) ];
 		const bound = [ ...new Set( holes( e ) ) ];
-		const said = bound.length ? [ { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds words the draft's code fills (${ bound.join( ', ' ) }): its rendered words are written` } ] : [];
+		const said = bound.length ? [ filledRow( e, words, bound ) ] : [];
 		const cut = capped ? [ { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" is longer than the ${ ALL_TEXT_CAP } characters of rendered text the inventory keeps and its source cannot be read in order: type the rest of its words` } ] : [];
 		return { html: escText( words ), handover: [ ...cut, ...pieceRows( e, IH, words ), ...said, ...imgs.map( ( img ) => ( { owner: 'content-page', kind: 'presence', detail: `the inline photo ${ img.attrs?.srcBasename || img.attrs?.src || '' } in the ${ noun( e ) } "${ words }": its place among the words is not readable from the draft's source; insert it with the Inline photo format` } ) ) ] };
 	}
@@ -394,7 +446,7 @@ export function makeContent( ctx ) {
 		if ( wrappedBody( block, e ) ) {
 			return { a: { ...a, ...( top.attributes || {} ) }, handover };
 		}
-		textAttr && t && ( a[ textAttr ] = m.textWithBreaks( e ).includes( '<br>' ) ? m.textWithBreaks( e ) : t );
+		textAttr && t && ( a[ textAttr ] = m.ownWords( e ) );
 		textAttr && t && Object.assign( a, timeTextAttrs( block, e ) );
 		// A wordless element with no block inside it writes its text setting empty, so the block's default words never print. Only
 		// a leaf block (the element is its text: button, heading, label) is that element's words: a composite block's first text
@@ -502,5 +554,5 @@ export function makeContent( ctx ) {
 		}
 		return out;
 	}
-	return { contentAttrs, carriedAttrs, wrappedBody, timeTextAttrs };
+	return { contentAttrs, carriedAttrs, wrappedBody, timeTextAttrs, wordRuns };
 }

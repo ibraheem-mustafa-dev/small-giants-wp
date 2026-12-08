@@ -107,7 +107,7 @@ test( 'every setting skeletonSettings claims is written by contentAttrs or carri
 	const facts = loadFacts( { db, client: '' } );
 	const e = { key: 'k', tag: 'nav', words: 'Hello', display: 'flex', flexDirection: 'column', attrs: { href: '/x', target: '_blank' } };
 	// The element is the surface's one top-level navigation group, so a menu block's ref is bound to its group.
-	const m = { words: ( x ) => x.words ?? '', textWithBreaks: ( x ) => x.words ?? '', blockKids: () => [], els: [ e ], byKey: { k: e } };
+	const m = { words: ( x ) => x.words ?? '', textWithBreaks: ( x ) => x.words ?? '', ownWords: ( x ) => x.words ?? '', blockKids: () => [], els: [ e ], byKey: { k: e } };
 	const carried = { logo: () => ( { id: 5, asset: 'logo.png', url: 'https://t.test/logo.png' } ), menu: () => 9 };
 	const { contentAttrs, carriedAttrs } = makeContent( { m, facts, view: 1440, carried, surfaceKind: 'header', siteLink: ( href ) => ( { kind: 'url', value: href } ) } );
 		const writes = ( block, top = {} ) => new Set( [ ...Object.keys( contentAttrs( block, e, top ).a ), ...Object.keys( carriedAttrs( block, e ).attrs ) ] );

@@ -335,6 +335,20 @@ test( 'MUST FAIL: a piece counting the basket\'s lines beside the heading become
 	assert.deepEqual( got.placed.find( ( p ) => 'core/post-content' === p.block ).run, [ 'Root/22#0', 'Root/14#0' ] );
 } );
 
+test( 'MUST FAIL: a count the skeleton already built as its own block beside the heading is the live basket count there, never a second one', () => {
+	const input = BASKET();
+	const hero = input.tree[ 0 ].innerBlocks[ 0 ];
+	const at = hero.innerBlocks.findIndex( ( n ) => 'Root/11#0' === n.draftRef?.tpl );
+	const { handover: _, ...heading } = hero.innerBlocks[ at ];
+	hero.innerBlocks[ at ] = { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex' }, innerBlocks: [ { ...heading, attributes: { ...heading.attributes, content: 'Your basket' } }, { name: 'sgs/text', attributes: { text: '2' }, draftRef: { tpl: 'Root/12#0' }, innerBlocks: [] } ] };
+	const got = placePieces( { key: 'cart', tree: input.tree, data: DATA, ctx: basketCtx( input ), builders: BUILDERS } );
+	assert.deepEqual( got.problems, [] );
+	const row = got.tree[ 0 ].innerBlocks[ 0 ].innerBlocks[ at ];
+	assert.deepEqual( shape( [ row ] ), [ [ 'sgs/container', null, [ [ 'sgs/heading', 'Root/11#0' ], [ 'sgs/text', 'Root/12#0' ] ] ] ], 'MUST FAIL: one count' );
+	assert.equal( row.innerBlocks[ 0 ].attributes.content, 'Your basket' );
+	assert.equal( row.innerBlocks[ 1 ].attributes.text, '<span class="sgs-basket-count">0</span>', 'MUST FAIL: never the fixed number of the draft' );
+} );
+
 test( 'MUST FAIL: the basket count row gap is one word space at the heading computed size, whether the heading is sized inline, by a class (no inline style) or not at all', () => {
 	const gapOf = ( edit ) => {
 		const input = BASKET();

@@ -1,13 +1,13 @@
 [
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "if ( facts.wrapperShells.includes( block ) && m.words( e ) ) {",
-		"replace": "if ( facts.wrapperShells.includes( block ) ) {",
+		"find": "if ( ! inOrder && facts.wrapperShells.includes( block ) && m.words( e ) ) {",
+		"replace": "if ( ! inOrder && facts.wrapperShells.includes( block ) ) {",
 		"why": "a wordless wrapper gets an empty text child"
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "if ( facts.wrapperShells.includes( block ) && m.words( e ) ) {",
+		"find": "if ( ! inOrder && facts.wrapperShells.includes( block ) && m.words( e ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a wrapper's own words are dropped as before"
 	},

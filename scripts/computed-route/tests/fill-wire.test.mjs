@@ -133,7 +133,7 @@ test( 'MUST FAIL: the copyright prefix is the draft\'s own words before the ©',
 
 test( 'MUST FAIL: the skeleton writes the copyright prefix from the draft line through contentAttrs', () => {
 	const facts = { composition: {}, enumOf: ( b, a ) => ( 'displayType' === a ? [ 'copyright', 'phone' ] : null ), attr: ( b, a ) => 'copyrightPrefix' === a, wrapperShells: [], displayTypes: [ 'copyright', 'phone' ], logoBlocks: [], firstAttrByRole: () => null };
-	const m = { words: ( e ) => e.text, textWithBreaks: ( e ) => e.text, blockKids: () => [] };
+	const m = { words: ( e ) => e.text, textWithBreaks: ( e ) => e.text, ownWords: ( e ) => e.text, blockKids: () => [] };
 	const { contentAttrs } = makeContent( { m, facts, view: null, carried: null, surfaceKind: 'footer' } );
 	const attrs = ( text ) => contentAttrs( 'sgs/business-info', { text, tag: 'p' }, { siteInfoKind: 'copyright' } ).a;
 	assert.equal( attrs( 'All content © 2026 Acme' ).copyrightPrefix, 'All content' );

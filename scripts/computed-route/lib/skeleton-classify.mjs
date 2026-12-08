@@ -7,6 +7,7 @@ import { brandOwnsAddress } from './brand-registry.mjs';
 import { specHit } from './skeleton-facts.mjs';
 import { makeRules } from './skeleton-rules.mjs';
 import { headedRunOf } from './skeleton-panel-rules.mjs';
+import { makeInlineFlow } from './skeleton-inline-flow.mjs';
 
 export const W = { tag: 0.5, composition: 0.35, capability: 0.25, structure: 0.4, siteInfo: 0.3, pattern: 0.5, decision: 1, logo: 0.5, rule: 1 };
 
@@ -68,7 +69,7 @@ export function overrideFor( e, { clientDecisions = {}, picks = {}, facts, surfa
 	return hit ? { block: hit.block || null, remove: 'remove' === hit.action, attributes: hit.attributes, reason: hit.reason, source: `standing decision ${ hit.id }` } : null;
 }
 
-export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey = () => null, motion = new Set(), view = undefined, scope = null, formLinkOf = () => null, siteLink = undefined, unwrapReads = undefined, absorbInto = undefined, overlayInto = undefined } ) {
+export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey = () => null, motion = new Set(), view = undefined, scope = null, formLinkOf = () => null, siteLink = undefined, unwrapReads = undefined, absorbInto = undefined, overlayInto = undefined, wordRuns = () => null } ) {
 	const { composition, capsOf, tagMap, decisions } = facts;
 	const minLinks = decisions.structural?.linkList?.minLinks ?? 2;
 	const textBlock = tagMap.p?.core_block_slug || null;
@@ -164,6 +165,18 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 	const descOf = ( e ) => m.kids( e ).flatMap( ( k ) => [ k, ...descOf( k ) ] );
 	// Whether every element under a heading is inline phrasing content (decisions structural.inlineHeading.phrasingTags).
 	const inlineOnly = ( e, IH ) => descOf( e ).every( ( k ) => ( IH.phrasingTags || [] ).includes( k.tag ) );
+	// Which of them are pieces of their own beside the text (lib/skeleton-inline-flow.mjs).
+	const flow = makeInlineFlow( { m, view, siteLink, flowDisplays: decisions.structural?.inlineText?.flowDisplays ?? [] } );
+	// A heading whose own words are one run beside a painted pill or a click control: the words are the heading and the piece a
+	// block beside it. Words on both sides of the piece stay one heading (two headings would split its sentence).
+	const headingPiece = ( k ) => flow.piece( k, ( x ) => flow.pill( x ) || flow.control( x ) );
+	const headingSplits = ( e ) => {
+		const runs = m.words( e ) && m.blockKids( e ).some( headingPiece ) ? wordRuns( e, headingPiece ) : null;
+		return 1 === runs?.filter( ( x ) => x.html ).length;
+	};
+	// Where an element's words stop and a block of its own begins: a heading's pill or control, and beside any other words also
+	// a wordless child, a child that is no phrasing content and one that leaves the line.
+	const wordBoundary = ( e ) => ( /^h[1-6]$/.test( e.tag ) ? headingPiece : ( k ) => ! flow.worded( k ) || flow.piece( k ) || ! [ k, ...descOf( k ) ].every( ( x ) => ( decisions.structural?.inlineHeading?.phrasingTags || [] ).includes( x.tag ) ) );
 
 	// The candidates for one element. ctx: { parentBlock, typedBrand (the element is part of a typed brand name) }.
 	function classify( e, parentBlock = null, ctx = {} ) {
@@ -238,7 +251,7 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		// the heading block at its level: its words in order and its inline photo are its own rich text
 		// (lib/skeleton-write-content.mjs::inlineContent), never a wrapper holding loose pieces (Spec 48 FR-48-97).
 		const IH = decisions.structural?.inlineHeading;
-		if ( IH && bk.length && /^h[1-6]$/.test( e.tag ) && tagMap[ e.tag ] && inlineOnly( e, IH ) ) {
+		if ( IH && bk.length && /^h[1-6]$/.test( e.tag ) && tagMap[ e.tag ] && inlineOnly( e, IH ) && ! headingSplits( e ) ) {
 			const own = tagMap[ e.tag ].core_block_slug;
 			add( C, own, 'db', W.tag, `html_tag_to_core_block: ${ e.tag } -> ${ own } ("${ tagMap[ e.tag ].note }")`, { inline: true } );
 			add( C, own, 'structure', W.structure, `every descendant is inline phrasing content (${ [ ...new Set( descOf( e ).map( ( k ) => k.tag ) ) ].join( ', ' ) }): ${ IH.reason }` );
@@ -252,7 +265,7 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		// never one whose children carry all the words (a wrapper of phrasing children with no words of its own stays a wrapper).
 		const IT = decisions.structural?.inlineText;
 		const tagOwn = tagMap[ e.tag ]?.core_block_slug;
-		if ( IH && IT && textBlock && bk.length && words && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) ) {
+		if ( IH && IT && textBlock && bk.length && words && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {
 			add( C, textBlock, 'db', W.tag, `html_tag_to_core_block: p -> ${ textBlock }: the element's own words and its inline children are one text`, { inline: true } );
 			add( C, textBlock, 'structure', W.structure, `own words beside inline phrasing content (${ [ ...new Set( descOf( e ).map( ( k ) => k.tag ) ) ].join( ', ' ) }): ${ IT.reason }` );
 			return { ...finish( C ), stale };
@@ -312,5 +325,5 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		return { ...finish( C ), stale };
 	}
 
-	return { classify: ( ...a ) => sgsOnly( classify( ...a ), facts.replacedBy, facts.decisions.rules?.coreExceptions || [] ), brandFor, siteInfoKinds, isColumnLabel, briefOnly, drawsChildren: rules.drawsChildren, iconRun: rules.iconRun, siteInfoBrand: rules.siteInfoBrand, commerceRegion: rules.commerceRegion, filterRail: rules.filterRail, productTiles: rules.productTiles, reviewPlatforms: rules.reviewPlatforms, pictureTileGrids: rules.pictureTileGrids, choiceFlow: rules.choiceFlow, widgets: rules.widgets, accordionRun: rules.accordionRun };
+	return { classify: ( ...a ) => sgsOnly( classify( ...a ), facts.replacedBy, facts.decisions.rules?.coreExceptions || [] ), brandFor, siteInfoKinds, isColumnLabel, briefOnly, wordBoundary, headingSplits, inLine: flow.inLine, drawsChildren: rules.drawsChildren, iconRun: rules.iconRun, siteInfoBrand: rules.siteInfoBrand, commerceRegion: rules.commerceRegion, filterRail: rules.filterRail, productTiles: rules.productTiles, reviewPlatforms: rules.reviewPlatforms, pictureTileGrids: rules.pictureTileGrids, choiceFlow: rules.choiceFlow, widgets: rules.widgets, accordionRun: rules.accordionRun };
 }

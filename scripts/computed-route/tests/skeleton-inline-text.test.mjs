@@ -70,6 +70,8 @@ test( 'negative control: no words of its own, a control, a block child and a tag
 	assert.ok( ! byRule( row( run( page( button ), LOGIC ), EL ) ), 'a button is a control' );
 	const block = N( 'div', { words: 'Note', parts: [ 'Note ', 0 ] }, [ N( 'div', { words: 'A box' } ) ] );
 	assert.ok( ! byRule( row( run( page( block ), LOGIC ), EL ) ), 'a div child is no phrasing content' );
+	const inLine = N( 'div', { words: 'Note', parts: [ 'Note ', 0 ] }, [ N( 'div', { words: 'A box', display: 'inline' } ) ] );
+	assert.ok( ! byRule( row( run( page( inLine ), LOGIC ), EL ) ), 'nor is one drawn in the line' );
 	const quote = N( 'blockquote', { words: 'Lovely', parts: [ 'Lovely ', 0 ] }, [ N( 'cite', { words: 'Sam' } ) ] );
 	assert.ok( ! byRule( row( run( page( quote ), LOGIC ), EL ) ), 'a quote has its own block' );
 } );

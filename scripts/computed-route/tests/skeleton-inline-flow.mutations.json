@@ -1,0 +1,242 @@
+[
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "( view.ownPaint( e ) && padded( e ) )",
+		"replace": "view.ownPaint( e )",
+		"why": "a fill without padding is a pill"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "view.ownBorder( e ) || ( view.ownPaint",
+		"replace": "( view.ownPaint",
+		"why": "a border is no pill"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "some( ( x ) => ! ZERO.test( x ) )",
+		"replace": "some( ( x ) => !! x )",
+		"why": "zero padding counts"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "'button' === e.tag || ( NOWHERE",
+		"replace": "( NOWHERE",
+		"why": "a button is no control"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "NOWHERE.test( href ) && ",
+		"replace": "",
+		"why": "a link with an address is a control"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": " && 'address' !== siteLink?.( href, e )?.kind",
+		"replace": "",
+		"why": "a click to a page is a control"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": " ?? view?.entry?.( e )?.template.attrs.onClick",
+		"replace": "",
+		"why": "the record's handler is not read"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "e.displayAt?.[ w ] ?? e.display",
+		"replace": "e.display",
+		"why": "one width's display decides"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "m.shownAt( e ).every",
+		"replace": "[ 375, 768, 1440 ].every",
+		"why": "a width it is not shown at counts"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "! inLine( e ) || pill( e )",
+		"replace": "pill( e )",
+		"why": "leaving the line is no piece"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "|| pill( e ) || control( e );",
+		"replace": "|| control( e );",
+		"why": "a pill is no piece"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "|| pill( e ) || control( e );",
+		"replace": "|| pill( e );",
+		"why": "a control is no piece"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": " || m.kids( e ).some( ( k ) => piece( k, test ) )",
+		"replace": "",
+		"why": "a nested piece is missed"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "=> worded( e ) && ( test",
+		"replace": "=> ( test",
+		"why": "a wordless layer is a piece"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "HEADING.test( e.tag ) && cls.headingSplits( e ) ?",
+		"replace": "false ?",
+		"why": "a heading's words are plain text"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "\t\tdelete node.draftRef;\n",
+		"replace": "",
+		"why": "two blocks read the heading"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "\t\tdelete node.draftFingerprint;\n",
+		"replace": "",
+		"why": "the wrapper keeps the heading's fingerprint"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": " && pieces.every( ( k ) => cls.inLine( k ) )",
+		"replace": "",
+		"why": "a line under the words joins their row"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "...( align ? { justifyContent: { desktop: align } } : {} )",
+		"replace": "",
+		"why": "the text's alignment is lost"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "const { gap, alignItems = { desktop: 'baseline' } } = line.decided;",
+		"replace": "const { gap } = line.decided; const alignItems = { desktop: 'baseline' };",
+		"why": "a middle pill sits on the baseline"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "unread.length && ( node.unmapped",
+		"replace": "false && ( node.unmapped",
+		"why": "an unread word space is dropped in silence"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "alignItems = { desktop: 'baseline' } }",
+		"replace": "alignItems = undefined }",
+		"why": "a piece with no stated place has no alignment"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "runs.some( ( x ) => x.spaced )",
+		"replace": "false",
+		"why": "the word space is lost"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "runs.some( ( x ) => x.spaced )",
+		"replace": "true",
+		"why": "a gap where the words touch"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "node.attributes.layout = 'flex';",
+		"replace": "",
+		"why": "the layout setting is not written"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "node.decided = { ...node.decided, layout: 'flex', alignItems,",
+		"replace": "node.decided = { ...node.decided, alignItems,",
+		"why": "the layout is not decided"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "heading && declared( e ).gap",
+		"replace": "false",
+		"why": "a row heading's gap is lost"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "\t\tflush();\n\t\tconst attributes",
+		"replace": "\t\tconst attributes",
+		"why": "the runs are written after the blocks"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "\tflush();\n\tconst n",
+		"replace": "\tconst n",
+		"why": "the last blocks are dropped"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "confidence: 1, candidates: [], rule: 'drawsChildren', into: e.key",
+		"replace": "confidence: 1, candidates: [], rule: 'drawsChildren'",
+		"why": "an inline child of a run has no row"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "return 1 === runs?.filter( ( x ) => x.html ).length;",
+		"replace": "return !! runs;",
+		"why": "a heading with words on both sides splits"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": " && ! headingSplits( e ) ) {",
+		"replace": " ) {",
+		"why": "a heading never splits"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": " && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {",
+		"replace": " ) {",
+		"why": "a text never splits"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "flow.piece( k, ( x ) => flow.pill( x ) || flow.control( x ) )",
+		"replace": "flow.piece( k )",
+		"why": "a heading's own-line piece splits it"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "return bare( own ) === bare( m.words( e ) ) ?",
+		"replace": "return true ?",
+		"why": "a source that says other words is read"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "\t\t\t\trun = null;\n\t\t\t\tcontinue;",
+		"replace": "\t\t\t\tcontinue;",
+		"why": "a child block ends no run"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "( ! href && ! handlerOf( ownHandler( kid ) ) )",
+		"replace": "! href",
+		"why": "a scripted link keeps only its words"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const inOrder = facts.wrapperShells.includes( block )",
+		"replace": "const inOrder = false && facts.wrapperShells.includes( block )",
+		"why": "own words are never read in order"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "if ( ! inOrder && facts.wrapperShells",
+		"replace": "if ( facts.wrapperShells",
+		"why": "the words are written twice"
+	},
+	{
+		"file": "lib/skeleton-model.mjs",
+		"find": "broken.includes( '<br>' ) && broken.replace( /<br>/g, '' ).replace( /\\s/g, '' ) === words( e ).replace( /\\s/g, '' )",
+		"replace": "broken.includes( '<br>' )",
+		"why": "a child's words join the element's own"
+	}
+]

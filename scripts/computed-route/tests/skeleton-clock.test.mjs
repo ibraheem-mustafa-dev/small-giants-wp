@@ -131,8 +131,8 @@ test( 'MUST FAIL: Mama\'s hero greeting is the text block\'s time-based text wit
 	const text = flat( propose( REPO, MAMA, list, extDb ).skeleton ).find( ( n ) => n.attributes?.text?.endsWith( 'good morning, mama' ) );
 	assert.ok( text, 'the greeting is a text block' );
 	assert.deepEqual( text.attributes.sgsTimeText.map( ( x ) => [ x.start, x.end ] ), [ [ 0, 5 ], [ 5, 12 ], [ 12, 17 ], [ 17, 21 ], [ 21, 24 ] ] );
-	// The greeting's glyph (a sibling span, an inline child of the rich text) stays in every range.
-	assert.deepEqual( text.attributes.sgsTimeText.map( ( x ) => x.text ), [ '✦ up for a night feed? we see you, mama', '✦ good morning, mama', '✦ good afternoon, mama', '✦ good evening, mama', '✦ up late feeding? we see you, mama' ] );
+	// The greeting's star is an item of the row of its own, a block beside the words (decisions structural.inlineText.pieces).
+	assert.deepEqual( text.attributes.sgsTimeText.map( ( x ) => x.text ), [ 'up for a night feed? we see you, mama', 'good morning, mama', 'good afternoon, mama', 'good evening, mama', 'up late feeding? we see you, mama' ] );
 	assert.equal( text.attributes.sgsTimeTextZone, undefined, 'the visitor\'s own time decides' );
 	const plain = flat( propose( REPO, MAMA, list, extDb, ( rules ) => delete rules.timeText ).skeleton ).find( ( n ) => n.attributes?.text?.endsWith( 'good morning, mama' ) );
 	assert.equal( plain.attributes.sgsTimeText, undefined, 'the option is switched on by its decisions entry' );
@@ -142,7 +142,7 @@ test( 'MUST FAIL: Mama\'s hero greeting is the text block\'s time-based text wit
 
 test( 'MUST FAIL: a greeting with an angle bracket beside a glyph keeps the time-based option, each range\'s words written as the rich text holds them (escaped)', () => {
 	const repo = draftRepo( LOGIC( 'cheer: hr < 12 ? \'Hi <3 & you\' : \'Bye <b>\'' ) );
-	const list = [ [ 11, null, 'div', '', { display: 'flex', allText: '✦ Hi <3 & you' } ], [ 12, 11, 'div', 'Hi <3 & you', { display: 'flex', hole: 'cheer', allText: '✦ Hi <3 & you' } ], [ 13, 12, 'span', '✦' ] ];
+	const list = [ [ 11, null, 'div', '', { display: 'flex', allText: '✦ Hi <3 & you' } ], [ 12, 11, 'div', 'Hi <3 & you', { hole: 'cheer', allText: '✦ Hi <3 & you' } ], [ 13, 12, 'span', '✦', { display: 'inline' } ] ];
 	const text = flat( propose( repo, FIXTURE, list, extDb ).skeleton ).find( ( n ) => n.attributes?.text?.endsWith( 'Hi &lt;3 & you' ) );
 	assert.ok( text, 'the greeting is a text block holding its words escaped' );
 	assert.deepEqual( text.attributes.sgsTimeText.map( ( x ) => x.text ), [ '✦ Hi &lt;3 & you', '✦ Bye &lt;b&gt;' ], 'the glyph stays and no range holds a raw angle bracket' );

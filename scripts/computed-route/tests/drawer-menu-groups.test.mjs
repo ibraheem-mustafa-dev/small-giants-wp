@@ -75,7 +75,7 @@ const withLinks = ( els ) => [ ...els, ...els.filter( ( e ) => 'nav' === e.tag &
 const content = ( allEls, surfaceKind, menu, extra = {} ) => {
 	const els = withLinks( allEls );
 	const asked = [];
-	const m = { words: () => '', textWithBreaks: () => '', blockKids: () => [], els, byKey: Object.fromEntries( els.map( ( e ) => [ e.key, e ] ) ) };
+	const m = { words: () => '', textWithBreaks: () => '', ownWords: () => '', blockKids: () => [], els, byKey: Object.fromEntries( els.map( ( e ) => [ e.key, e ] ) ) };
 	const carried = { menu: ( ...a ) => ( asked.push( a ), menu( ...a ) ), items: extra.items ?? ( () => ( {} ) ) };
 	const draftLinks = { menuItems: extra.menuItems ?? MAP.menuItems };
 	return { asked, run: ( e ) => makeContent( { m, facts, view: 1440, carried, draftLinks, surfaceKind, surfaceId: 'S-02', siteLink: () => ( { kind: 'none' } ) } ).carriedAttrs( 'sgs/navlike', e ) };
@@ -172,7 +172,7 @@ test( 'MUST FAIL: a run that names no site reports no missing drawer menu; a nam
 	const shop = nav( 'shop' );
 	const run = ( site ) => {
 		const els = withLinks( [ root, shop ] );
-		const m = { words: () => '', textWithBreaks: () => '', blockKids: () => [], els, byKey: Object.fromEntries( els.map( ( e ) => [ e.key, e ] ) ) };
+		const m = { words: () => '', textWithBreaks: () => '', ownWords: () => '', blockKids: () => [], els, byKey: Object.fromEntries( els.map( ( e ) => [ e.key, e ] ) ) };
 		return makeContent( { m, facts, view: 1440, carried: carriedIds( { repo, client: 'c', site } ), draftLinks: { menuItems: MAP.menuItems }, surfaceKind: 'drawer', surfaceId: 'S-02', siteLink: () => ( { kind: 'none' } ) } ).carriedAttrs( 'sgs/navlike', els[ 1 ] );
 	};
 	assert.deepEqual( run( null ).missing, [], 'no site: the menus are unknown, not missing' );

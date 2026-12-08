@@ -174,6 +174,8 @@ function headOf( v, form ) {
 }
 
 const keyOf = ( node ) => node?.draftRef?.tpl ?? null;
+// The "Basket count" format, as a text setting holds it.
+const LIVE_COUNT = '<span class="sgs-basket-count">0</span>';
 
 // The pieces outside the region whose words are the count of the region's lines: [{ host, chip, expr }] (template keys), where
 // `chip` holds a text hole whose binding counts a variable a list the region loops over is drawn from, and `host` is its parent,
@@ -248,7 +250,7 @@ const widths = ( devices ) => `${ devices.join( ' and ' ) } width${ devices.leng
 // They travel as the row's `decided` (R-47-10: a setting that paints a CSS property is never a skeleton attribute), which Fill
 // writes. The row has no draft element of its own, so no reader would find them. `unmapped` names the settings that could not be
 // read, as the rows Fill lists for the surface (the block has the settings; the draft did not give their values).
-function countRowDecided( { hostEl, chipEl, rule } ) {
+export function countRowDecided( { hostEl, chipEl, rule } ) {
 	const em = rule?.basketCount?.wordSpaceEm;
 	const gap = perDevice( ( width ) => {
 		const size = em ? pxOf( hostEl, 'font-size', width ) : null;
@@ -279,7 +281,7 @@ function countRow( n, { hostEl, chipEl, expr, m, rule } ) {
 	const handover = ( n.handover || [] ).filter( ( h ) => ! String( h.detail || '' ).includes( `{{ ${ expr } }}` ) && ! String( h.detail || '' ).includes( `"${ ws( chipEl.words ) }" as a piece of its own` ) );
 	const { handover: _drop, ...rest } = n;
 	const own = { ...rest, attributes: { ...n.attributes, [ text ]: words }, ...( handover.length ? { handover } : {} ) };
-	const chip = { name: 'sgs/text', attributes: { text: '<span class="sgs-basket-count">0</span>' }, draftRef: { tpl: chipEl.key }, draftFingerprint: fingerprintOf( chipEl, m.byKey ), innerBlocks: [] };
+	const chip = { name: 'sgs/text', attributes: { text: LIVE_COUNT }, draftRef: { tpl: chipEl.key }, draftFingerprint: fingerprintOf( chipEl, m.byKey ), innerBlocks: [] };
 	const snippet = String( hostEl.snippet || '' ).replace( /^<[^>]*>/, '' );
 	const first = ! ws( snippet.slice( 0, Math.max( 0, snippet.indexOf( '<' ) ) ) );
 	const { decided, missing } = countRowDecided( { hostEl, chipEl, rule } );
@@ -337,11 +339,24 @@ export function place( ctx, piece ) {
 	} );
 	const counts = basketCounts( v, regionKey, ctx.draftSource ? logicOf( ctx.draftSource ) : null );
 	const counted = [];
+	// A count the skeleton built as a block of its own beside the words (a painted pill, lib/skeleton-inline-flow.mjs) is that
+	// block drawing the live count; its words' block is left as it is.
+	const built = new Set();
+	const look = ( list ) => ( list || [] ).forEach( ( n ) => {
+		built.add( keyOf( n ) );
+		look( n.innerBlocks );
+	} );
+	look( tree );
 	const split = ( list ) => ( list || [] ).map( ( n ) => {
+		const own = counts.find( ( x ) => keyOf( n ) === `Root/${ nOf( x.chip ) }#0` );
+		if ( own && 'sgs/text' === n.name ) {
+			counted.push( `${ ctx.key }: ${ keyOf( n ) } counts the region's lines ({{ ${ own.expr } }}): its text is the live basket count` );
+			return { ...n, attributes: { ...n.attributes, text: LIVE_COUNT } };
+		}
 		const c = counts.find( ( x ) => keyOf( n ) === `Root/${ nOf( x.host ) }#0` );
 		const hostEl = c && m.byKey[ keyOf( n ) ];
 		const chipEl = c && m.byKey[ `Root/${ nOf( c.chip ) }#0` ];
-		if ( hostEl && chipEl && [ 'sgs/heading', 'sgs/text' ].includes( n.name ) ) {
+		if ( hostEl && chipEl && ! built.has( chipEl.key ) && [ 'sgs/heading', 'sgs/text' ].includes( n.name ) ) {
 			counted.push( `${ ctx.key }: ${ chipEl.key } in ${ keyOf( n ) } counts the region's lines ({{ ${ c.expr } }}): built as the live basket count beside the ${ n.name }'s words` );
 			return countRow( n, { hostEl, chipEl, expr: c.expr, m, rule } );
 		}

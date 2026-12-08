@@ -47,6 +47,7 @@ import { switchesFor, switchAttributes } from './skeleton-part-switch.mjs';
 import { hostParts } from './skeleton-part-reads.mjs';
 import { copylessKey } from './fact-key.mjs';
 import { modeSettingsOf } from './db.mjs';
+import { escText, wordChildren } from './skeleton-inline-flow.mjs';
 
 // A carried or decided value as text: an id as itself, a Source object as its JSON.
 const shown = ( v ) => ( v && 'object' === typeof v ? JSON.stringify( v ) : String( v ) );
@@ -147,7 +148,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// The page map's role for the surface: a choice flow, a part another row's block draws, or a part another row holds
 	// (lib/skeleton-surface-role.mjs).
 	const role = surfaceRole( { pageMap, id: surfaceId ?? scope?.id ?? null, kind: surfaceKind, name: surfaceName, route: surfaceRoute, m, view, postType: facts.decisions.rules?.choiceFlow?.postType } );
-	const cls = makeClassifier( { m, facts, overrides, surface: { slug: surface, kind: surfaceKind, name: surfaceName, commerce, products, saleOf, role, pageMap, formLinks, megaOpeners: megaOpenerMenus( draftLinks?.menuItems ), splitMenu: splitMenuOf( draftLinks?.menuItems ) }, motion, view, scope, formLinkOf, siteLink, blockOfKey: ( k ) => rowOf[ k ]?.block ?? null, unwrapReads: ( e, r, at ) => w.unwrapReads( e, r, at ), absorbInto: ( e, looks ) => w.absorbInto( e, looks ), overlayInto: ( e ) => w.overlayInto( e ) } );
+	const cls = makeClassifier( { m, facts, overrides, surface: { slug: surface, kind: surfaceKind, name: surfaceName, commerce, products, saleOf, role, pageMap, formLinks, megaOpeners: megaOpenerMenus( draftLinks?.menuItems ), splitMenu: splitMenuOf( draftLinks?.menuItems ) }, motion, view, scope, formLinkOf, siteLink, blockOfKey: ( k ) => rowOf[ k ]?.block ?? null, unwrapReads: ( e, r, at ) => w.unwrapReads( e, r, at ), absorbInto: ( e, looks ) => w.absorbInto( e, looks ), wordRuns: ( e, boundary ) => w.wordRuns( e, boundary ), overlayInto: ( e ) => w.overlayInto( e ) } );
 	const R = facts.decisions.rules || {};
 	const rows = [];
 	const finder = ( e ) => m.tplFinder( e );
@@ -422,23 +423,26 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			return node;
 		}
 		hosts.push( { block, node, row, e } );
-		node.innerBlocks = e !== m.root ? buildChildren( e, block ) : R.headerSlots && block === R.headerSlots.block ? buildHeaderRows( e, block ) : R.footerSlots && block === R.footerSlots.block ? buildFooterRows( e, block ) : buildChildren( e, block );
+		// A plain wrapper's own words are text children in the draft's order among its blocks (lib/skeleton-inline-flow.mjs::wordChildren).
+		const inOrder = facts.wrapperShells.includes( block ) && m.words( e ) && e !== m.root ? wordChildren( { ctx, e, node, row, block, textOf: ( b ) => skeletonSettings( facts, b ).text } ) : null;
+		node.innerBlocks = inOrder ?? ( e !== m.root ? buildChildren( e, block ) : R.headerSlots && block === R.headerSlots.block ? buildHeaderRows( e, block ) : R.footerSlots && block === R.footerSlots.block ? buildFooterRows( e, block ) : buildChildren( e, block ) );
 		// The element's own words in a block that holds its body as inner blocks (rules.wrappedWords): one body child holding them,
 		// read at the same draft element (a review's text inside sgs/quote, which would otherwise print its placeholder body).
 		if ( ! node.innerBlocks.length && ! r.split && ! r.drawsWords && wrappedBody( block, e ) ) {
 			const W = R.wrappedWords;
 			const text = skeletonSettings( facts, W.block ).text;
-			text && ( node.innerBlocks = [ base( e, W.block, { [ text ]: m.textWithBreaks( e ).includes( '<br>' ) ? m.textWithBreaks( e ) : m.words( e ) } ) ] );
+			text && ( node.innerBlocks = [ base( e, W.block, { [ text ]: m.ownWords( e ) } ) ] );
 			text && ( row.rowNote = [ row.rowNote, `the words are its body: one ${ W.block } inside it` ].filter( Boolean ).join( '; ' ) );
 		}
-		// A plain wrapper (a wrapper-shell block) has no setting for words, so an element's own words beside its block children, or
-		// alone, would print nowhere. They become one text child (rules.wrappedWords' block) with no draft element of its own (the
-		// wrapper reads the element's look), set before the first child when the draft's source opens with the words and after the
-		// last child otherwise. Where no text block can hold them, the proposal names the element in its problems.
-		if ( facts.wrapperShells.includes( block ) && m.words( e ) ) {
+		// Where the draft's source cannot be read in order, a plain wrapper's own words become one text child (rules.wrappedWords'
+		// block) with no draft element of its own (the wrapper reads the element's look), set before the first child when the
+		// snippet opens with the words and after the last child otherwise. Where no text block can hold them, the proposal names
+		// the element in its problems.
+		if ( ! inOrder && facts.wrapperShells.includes( block ) && m.words( e ) ) {
 			const text = R.wrappedWords?.block ? skeletonSettings( facts, R.wrappedWords.block ).text : null;
 			if ( text ) {
-				const child = { name: R.wrappedWords.block, attributes: { [ text ]: m.textWithBreaks( e ).includes( '<br>' ) ? m.textWithBreaks( e ) : m.words( e ), ...timeTextAttrs( R.wrappedWords.block, e ) }, innerBlocks: [] };
+				const own = m.ownWords( e ).split( '<br>' ).map( escText ).join( '<br>' );
+				const child = { name: R.wrappedWords.block, attributes: { [ text ]: own, ...timeTextAttrs( R.wrappedWords.block, e, own ) }, innerBlocks: [] };
 				/^<[^>]*>\s*[^<\s]/.test( e.snippet || '' ) ? node.innerBlocks.unshift( child ) : node.innerBlocks.push( child );
 				row.rowNote = [ row.rowNote, `its own words are one ${ R.wrappedWords.block } inside it` ].filter( Boolean ).join( '; ' );
 			} else {

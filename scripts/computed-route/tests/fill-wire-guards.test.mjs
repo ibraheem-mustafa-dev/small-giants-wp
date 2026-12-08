@@ -76,7 +76,7 @@ test( 'MUST FAIL: a copyright prefix is a short run of words that never holds th
 
 test( 'MUST FAIL: contentAttrs leaves a rejected prefix out and hands its words to the Site Info line', () => {
 	const facts = { composition: {}, enumOf: ( b, a ) => ( 'displayType' === a ? [ 'copyright' ] : null ), attr: ( b, a ) => 'copyrightPrefix' === a, wrapperShells: [], displayTypes: [ 'copyright' ], logoBlocks: [], firstAttrByRole: () => null, siteName: 'Acme Foods' };
-	const m = { words: ( e ) => e.text, textWithBreaks: ( e ) => e.text, blockKids: () => [] };
+	const m = { words: ( e ) => e.text, textWithBreaks: ( e ) => e.text, ownWords: ( e ) => e.text, blockKids: () => [] };
 	const { contentAttrs } = makeContent( { m, facts, view: null, carried: null, surfaceKind: 'footer' } );
 	const r = contentAttrs( 'sgs/business-info', { text: 'Acme Foods 1998 - 2026', tag: 'p' }, { siteInfoKind: 'copyright' } );
 	assert.equal( r.a.copyrightPrefix, '' );
