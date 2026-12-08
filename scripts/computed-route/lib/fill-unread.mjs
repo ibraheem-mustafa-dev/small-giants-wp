@@ -10,6 +10,7 @@
 // roles (lib/calibrate-content.mjs::contentRowsFor), never a list of names.
 import { contentRowsFor, STRUCTURE_ROLES, STRUCTURE_WHERE, isStructureRow, structureValues } from './calibrate-content.mjs';
 import { LOOSE } from './resolve.mjs';
+import { calSameBox } from './fill-same-box.mjs';
 
 export { STRUCTURE_ROLES };
 
@@ -24,12 +25,16 @@ export function structureRowsFor( db, block ) {
 }
 
 // One node's unjudged settings. cal: the block's calibration; attributes: the skeleton node's own attributes; slots:
-// the element paths a finder read on this node ('' is the draftRef element); written: the settings Fill wrote on it.
+// the element paths a finder read on this node ('' is the draftRef element); written: the settings Fill wrote on it. The
+// draft's one element is the block's root and its content band where the look holds the two as one box (`cal.contentBand`,
+// lib/fill-same-box.mjs::calSameBox, the test lib/fill-same-box.mjs::layoutHome writes the band's layout by), so a root that was
+// read is the band read too; the band's children are elements of their own.
 // Returns [ { kind, slot, settings: [ attr ], reason } ].
 export function unreadOf( { db, block, cal, attributes = {}, slots = [], written = new Set() } ) {
 	const out = [];
 	const decided = ( a ) => Object.prototype.hasOwnProperty.call( attributes, a ) || written.has( a );
 	const read = new Set( slots.map( LOOSE ) );
+	cal?.contentBand && read.has( '' ) && calSameBox( cal, '', cal.contentBand ) && read.add( LOOSE( cal.contentBand ) );
 	const reached = ( paths ) => paths.some( ( p ) => read.has( LOOSE( p ) ) );
 
 	const byElement = new Map();

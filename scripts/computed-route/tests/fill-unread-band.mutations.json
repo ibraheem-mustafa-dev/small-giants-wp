@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-unread.mjs",
+		"find": "cal?.contentBand && read.has( '' ) && calSameBox( cal, '', cal.contentBand ) && read.add(",
+		"replace": "false && read.add(",
+		"why": "the band's settings are listed unread though the root's read judged them"
+	},
+	{
+		"file": "lib/fill-unread.mjs",
+		"find": "cal?.contentBand && read.has( '' ) && calSameBox( cal, '', cal.contentBand ) && read.add(",
+		"replace": "cal?.contentBand && read.has( '' ) && read.add(",
+		"why": "a band that is another box counts as read with the root"
+	},
+	{
+		"file": "lib/fill-unread.mjs",
+		"find": "cal?.contentBand && read.has( '' ) && calSameBox( cal, '', cal.contentBand ) && read.add(",
+		"replace": "cal?.contentBand && calSameBox( cal, '', cal.contentBand ) && read.add(",
+		"why": "the band counts as read on a node whose root was not"
+	}
+]
