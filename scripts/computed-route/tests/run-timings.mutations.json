@@ -1,0 +1,11 @@
+[
+	{"file": "lib/run-timings.mjs", "find": "work: ( r.seconds ?? 0 ) - ( waited ?? 0 )", "replace": "work: ( r.seconds ?? 0 )", "why": "queuing counts as work"},
+	{"file": "lib/run-timings.mjs", "find": "const waited = Number.isFinite( r.waitedSeconds ) ? r.waitedSeconds : null;", "replace": "const waited = r.waitedSeconds ?? 0;", "why": "an old record reads as having waited 0 seconds"},
+	{"file": "lib/run-timings.mjs", "find": ".filter( ( [ , r ] ) => r && ! r.skipped )", "replace": ".filter( ( [ , r ] ) => r )", "why": "a stage that did not run is a row"},
+	{"file": "lib/run-timings.mjs", "find": "to - Math.max( from, end )", "replace": "to - from", "why": "overlapping surfaces are counted twice in the clock time"},
+	{"file": "lib/run-timings.mjs", "find": "s.at >= from && s.at <= to", "replace": "s.at >= from", "why": "load after the stage ended counts as its own"},
+	{"file": "lib/run-timings.mjs", "find": "stageRows( statusB ).filter( ( r ) => r.ok )", "replace": "stageRows( statusB )", "why": "a stage that failed in the second run is compared"},
+	{"file": "lib/run-timings.mjs", "find": "return own > 0 ? shared / own : null;", "replace": "return own > 0 ? Math.min( shared, own ) / own / 2 : null;", "why": "the number of other runs is wrong"},
+	{"file": "lib/run-timings.mjs", "find": "failed: mine.filter( ( r ) => ! r.ok ).length", "replace": "failed: 0", "why": "failures are not counted"},
+	{"file": "tools/run-timings.mjs", "find": " || wanted.some( ( w ) => ! w || ! labels.has( w[ 0 ] ) || ! labels.has( w[ 1 ] ) )", "replace": "", "why": "a comparison naming no run is not refused"}
+]
