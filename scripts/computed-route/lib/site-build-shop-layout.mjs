@@ -17,18 +17,19 @@
 // list ahead of the column, or a lowest block that is no sgs/container. The caller says whether the draft draws the column to the
 // left of the list. It runs on the Filled tree, since Fill reads the draft's wrapper as one element.
 //
-// The theme's shop card rule (`.post-type-archive-product .sgs-shop-layout .product-card`) outranks the card's corner setting and the
-// block's own ground, so each card in a placed layout holds both as Additional CSS, the channel that outranks it.
+// The theme gives a card in the shop layout a ground and corners of its own where the card's settings say nothing. Fill leaves both
+// settings blank on a card whose draft matches the block's default, so each card in a placed layout takes that default as its own
+// Background and Corner settings, which the theme's look gives way to.
 // Files read: the framework DB (read-only) and the product card's stylesheet. The caller owns `tree`, which is changed in place.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attrsFor, openDb } from './db.mjs';
-import { mediaRule, scopedCssPuts } from './fill-width-gate.mjs';
 import { findBlock, findBlocks, SHOP_COPY } from './site-build-shop-blocks.mjs';
 
 const CONTAINER = 'sgs/container';
 const CARD = 'sgs/product-card';
+const CORNERS = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
 const CARD_CSS = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..', 'plugins', 'sgs-blocks', 'src', 'blocks', 'product-card', 'style.css' );
 
 // The blocks from the top of a tree down to `target`, itself included, or null.
@@ -94,11 +95,11 @@ export function placeShopLayout( tree ) {
 	}
 	const layout = { name: CONTAINER, attributes, innerBlocks: [ a[ depth ], b[ depth ] ] };
 	list.splice( at, 2, layout );
-	holdCardPaint( layout );
+	holdCardLook( layout );
 	return { placed: true, notes };
 }
 
-// The product card's own ground and corners, as its stylesheet's `.product-card` rule states them.
+// The product card's default ground and corners, as its stylesheet's `.product-card` rule states them (a var()'s fallback).
 export function cardDefaults( css = fs.readFileSync( CARD_CSS, 'utf8' ) ) {
 	const body = /(?:^|\n)\.product-card \{([^}]*)\}/.exec( css.replace( /\/\*[\s\S]*?\*\//g, '' ) )?.[ 1 ] ?? '';
 	const value = ( prop ) => {
@@ -106,20 +107,19 @@ export function cardDefaults( css = fs.readFileSync( CARD_CSS, 'utf8' ) ) {
 		if ( ! v ) {
 			throw new Error( `the product card's stylesheet states no ${ prop } in its .product-card rule` );
 		}
-		return v;
+		return /^var\(\s*--[\w-]+\s*,\s*(.+)\)$/.exec( v )?.[ 1 ].trim() ?? v;
 	};
 	return { ground: value( 'background-color' ), corners: value( 'border-radius' ) };
 }
 
-// Each card of the layout keeps its own ground and corners over the theme's shop card rule.
-function holdCardPaint( layout ) {
+// Each card of the layout holds its ground and its four desktop corners as settings: a value it has stays, a blank one is the default.
+function holdCardLook( layout ) {
 	const own = cardDefaults();
-	const corners = ( box ) => ( box && Object.values( box ).some( Boolean ) ? [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ].map( ( c ) => box[ c ] || own.corners ).join( ' ' ) : null );
-	findBlocks( [ layout ], CARD ).forEach( ( card, index ) => {
-		const held = card.attributes?.borderRadius || {};
-		const below = [ [ 'tablet', 1024 ], [ 'mobile', 768 ] ].filter( ( [ tier ] ) => corners( held[ tier ] ) ).map( ( [ tier, hi ] ) => mediaRule( [ 0, hi ], `& { border-radius: ${ corners( held[ tier ] ) }; }` ) );
-		const css = [ `& { background-color: ${ own.ground }; border-radius: ${ corners( held.desktop ) || own.corners }; }`, ...below ].join( ' ' );
-		const puts = scopedCssPuts( card, { css, label: "The card's own ground and corners, over the theme's shop card rule", index: `card${ index }`, why: 'shop layout' } );
-		card.attributes = { ...( card.attributes || {} ), ...Object.fromEntries( puts.map( ( p ) => [ p.attr, p.value ] ) ) };
-	} );
+	for ( const card of findBlocks( [ layout ], CARD ) ) {
+		const a = card.attributes || {};
+		const held = Object.fromEntries( Object.entries( a.borderRadius?.desktop || {} ).filter( ( [ , v ] ) => v ) );
+		const desktop = { ...Object.fromEntries( CORNERS.map( ( c ) => [ c, own.corners ] ) ), ...held };
+		const ground = a.backgroundColour || a.backgroundColourGradient ? {} : { backgroundColour: own.ground };
+		card.attributes = { ...a, ...ground, borderRadius: { ...( a.borderRadius || {} ), desktop } };
+	}
 }

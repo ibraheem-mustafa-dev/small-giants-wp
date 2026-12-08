@@ -151,8 +151,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "\tif ( ev.toggle ) {\n\t\tconst place",
-		"replace": "\tif ( true ) {\n\t\tconst place",
+		"find": "\tif ( ev.toggle ) {\n\t\tconst r = placeFilterToggle(",
+		"replace": "\tif ( true ) {\n\t\tconst r = placeFilterToggle(",
 		"why": "a Filter button is placed for a draft that has none"
 	},
 	{
@@ -202,5 +202,17 @@
 		"find": "provisionalIds, shopSwitchTerm: shopSwitchTerm() } );",
 		"replace": "provisionalIds } );",
 		"why": "the site build never reads the on-off term"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "findBlock( work, block, `${ toggle }--toolbar` ) ? 'sort menu' : 'shop layout'",
+		"replace": "'sort menu'",
+		"why": "the report names a sort menu the tree does not hold"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "findBlock( work, block, `${ toggle }--toolbar` ) ? 'sort menu' : 'shop layout'",
+		"replace": "'shop layout'",
+		"why": "the report names the layout for a button placed beside the sort menu"
 	}
 ]

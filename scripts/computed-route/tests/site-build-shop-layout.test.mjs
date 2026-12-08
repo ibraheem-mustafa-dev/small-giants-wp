@@ -1,7 +1,6 @@
 // The shop layout container of a cloned shop template (Spec 48 FR-48-61, lib/site-build-shop-layout.mjs): the filter column and the product
 // list sit in a container of their own carrying the plugin's layout class, inside the draft's wrapper, so the theme's two columns, the
-// column's width and gap and the Filter button all have their place; each card keeps its own ground and corners over the theme's shop card
-// rule. Tests marked MUST FAIL fail without the code they name. Synthetic trees and a synthetic draft; no browser, no site.
+// column's width and gap and the Filter button all have their place; each card holds its ground and corners as its own settings. Tests marked MUST FAIL fail without the code they name. Synthetic trees and a synthetic draft; no browser, no site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -81,23 +80,24 @@ test( 'MUST FAIL: a tree with no filter column is unchanged and says nothing; a 
 	same( [ box( 'sgs-shop-filters', {}, [ listing() ] ) ], /one inside the other/ );
 } );
 
-test( 'MUST FAIL: each card in a placed layout keeps its own ground and corners over the theme\'s shop card rule, beside the Custom CSS it holds', () => {
-	const square = { desktop: { topLeft: '0px', topRight: '0px', bottomRight: '0px', bottomLeft: '0px' }, mobile: { topLeft: '4px', topRight: '4px' } };
+test( 'MUST FAIL: each card in a placed layout holds its ground and corners as its own settings: what it has stays, a blank one is the block\'s default, and no Custom CSS is written', () => {
 	const own = cardDefaults();
+	const all = ( v ) => ( { topLeft: v, topRight: v, bottomRight: v, bottomLeft: v } );
 	const cardOf = ( card ) => {
 		const tree = [ box( 'ref-wrap', {}, [ rail(), listing( card ) ] ) ];
 		placeShopLayout( tree );
-		return findBlock( tree, 'sgs/product-card' ).attributes;
+		const { className, ...attributes } = findBlock( tree, 'sgs/product-card' ).attributes;
+		return attributes;
 	};
-	const held = cardOf( { borderRadius: square, sgsCustomCss: '& { color: red; }', sgsCustomCssId: 'cabc', sgsCustomCssNote: 'x' } );
-	assert.equal( held.sgsCustomCss, `& { color: red; } & { background-color: ${ own.ground }; border-radius: 0px 0px 0px 0px; } @media (max-width: 767px) { & { border-radius: 4px 4px ${ own.corners } ${ own.corners }; } }` );
-	assert.equal( held.sgsCustomCssId, 'cabc' );
-	assert.match( held.sgsCustomCssNote, /^x; The card's own ground and corners/ );
-	assert.deepEqual( held.borderRadius, square, 'the setting stays' );
-	const plain = cardOf( {} );
-	assert.equal( plain.sgsCustomCss, `& { background-color: ${ own.ground }; border-radius: ${ own.corners }; }` );
-	assert.match( plain.sgsCustomCssId, /^[a-z0-9]{4,16}$/ );
-	assert.deepEqual( cardDefaults( '.x { border-radius: 1px; }\n.product-card {\n\t/* border-radius: 9px; */\n\tbackground-color: pink;\n\tborder-radius: 3px;\n}\n' ), { ground: 'pink', corners: '3px' } );
+	assert.deepEqual( cardOf( {} ), { backgroundColour: own.ground, borderRadius: { desktop: all( own.corners ) } } );
+	const held = { backgroundColour: 'surface', borderRadius: { desktop: all( '0px' ), mobile: { topLeft: '4px' } }, sgsCustomCss: '& { color: red; }' };
+	assert.deepEqual( cardOf( structuredClone( held ) ), held );
+	assert.deepEqual( cardOf( { borderRadius: { desktop: { topLeft: '2px', topRight: '' } } } ).borderRadius.desktop, { ...all( own.corners ), topLeft: '2px' } );
+	assert.equal( cardOf( { backgroundColourGradient: 'linear-gradient(red, blue)' } ).backgroundColour, undefined );
+	const types = JSON.parse( fs.readFileSync( path.join( REPO, 'plugins', 'sgs-blocks', 'src', 'blocks', 'product-card', 'block.json' ), 'utf8' ) ).attributes;
+	assert.deepEqual( [ types.backgroundColour.type, types.borderRadius.type ], [ 'string', 'object' ] );
+	assert.doesNotMatch( own.ground, /var\(/, 'a colour the Background control shows' );
+	assert.deepEqual( cardDefaults( '.x { border-radius: 1px; }\n.product-card {\n\t/* border-radius: 9px; */\n\tbackground-color: var(--a, pink);\n\tborder-radius: 3px;\n}\n' ), { ground: 'pink', corners: '3px' } );
 	assert.throws( () => cardDefaults( '.product-card {\n\tcolor: red;\n}' ), /states no background-color/ );
 } );
 
@@ -195,6 +195,6 @@ test( 'MUST FAIL: end to end, a shop with no placed rail, a rail drawn above the
 	for ( const r of [ none, above, right ] ) {
 		assert.equal( findBlock( r.plan.tree, 'sgs/container', LAYOUT ), null );
 		assert.equal( findBlock( r.plan.tree, 'sgs/button', SHOP_COPY.button.class ), null );
-		assert.equal( findBlocks( r.plan.tree, 'sgs/product-card' ).some( ( c ) => c.attributes.sgsCustomCss ), false );
+		assert.equal( findBlocks( r.plan.tree, 'sgs/product-card' ).some( ( c ) => c.attributes.backgroundColour || c.attributes.borderRadius ), false );
 	}
 } );

@@ -121,24 +121,6 @@
 	},
 	{
 		"file": "lib/site-build-shop-layout.mjs",
-		"find": "\tholdCardPaint( layout );\n",
-		"replace": "",
-		"why": "the theme's shop card rule overrides each card's ground and corners"
-	},
-	{
-		"file": "lib/site-build-shop-layout.mjs",
-		"find": "${ corners( held.desktop ) || own.corners }",
-		"replace": "${ own.corners }",
-		"why": "a card's own corners are lost to the default"
-	},
-	{
-		"file": "lib/site-build-shop-layout.mjs",
-		"find": "[ 'tablet', 1024 ], [ 'mobile', 768 ]",
-		"replace": "[ 'tablet', 1024 ]",
-		"why": "a card's phone corners are lost"
-	},
-	{
-		"file": "lib/site-build-shop-layout.mjs",
 		"find": "css.replace( /\\/\\*[\\s\\S]*?\\*\\//g, '' )",
 		"replace": "css",
 		"why": "a value inside a comment is read as the card's own"
@@ -154,5 +136,47 @@
 		"find": "if ( ev.rail && decided.set.sgs_shop_layout_gap ) {",
 		"replace": "if ( ev.rail ) {",
 		"why": "a column drawn above or to the right of the list gets the theme's left column"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "\tholdCardLook( layout );\n",
+		"replace": "",
+		"why": "a card with no ground or corners of its own takes the theme's shop look"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "a.backgroundColour || a.backgroundColourGradient ? {}",
+		"replace": "false ? {}",
+		"why": "a card's own ground is replaced by the default"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "a.backgroundColour || a.backgroundColourGradient ? {}",
+		"replace": "a.backgroundColour ? {}",
+		"why": "a card with a gradient ground also gets a flat one"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "[ c, own.corners ] ) ), ...held }",
+		"replace": "[ c, own.corners ] ) ) }",
+		"why": "a card's own corners are lost to the default"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": ".filter( ( [ , v ] ) => v )",
+		"replace": "",
+		"why": "a blank corner stays blank"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "{ ...( a.borderRadius || {} ), desktop }",
+		"replace": "{ desktop }",
+		"why": "a card's phone corners are lost"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "?.[ 1 ].trim() ?? v;",
+		"replace": "?.[ 9 ] ?? v;",
+		"why": "the ground is held as a var(), which the Background control cannot show as a colour"
 	}
 ]

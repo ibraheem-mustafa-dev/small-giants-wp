@@ -40,7 +40,7 @@ import { sortOptionsOf } from './template-piece-shop-sort.mjs';
 import { productFieldsOf } from './template-pieces-context.mjs';
 import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
-import { placeFilterSwitch, placeFilterToggle, placeShopSettings } from './site-build-shop-blocks.mjs';
+import { findBlock, placeFilterSwitch, placeFilterToggle, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -615,9 +615,10 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 		notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
 	}
 	if ( ev.toggle ) {
-		const place = decided.set.sgs_shop_toggle_place?.value;
-		const r = placeFilterToggle( work, holeless( ev.toggle.srcOwnText ) || 'Filter', place );
-		r.placed && lines.push( `filter button -> sgs/button with the class sgs-shop-filters__toggle, ahead of the ${ 'toolbar' === place ? 'sort menu' : 'shop layout' }` );
+		const r = placeFilterToggle( work, holeless( ev.toggle.srcOwnText ) || 'Filter', decided.set.sgs_shop_toggle_place?.value );
+		// A toolbar button with no sort menu to sit beside keeps its row ahead of the layout, so the line reads where it landed.
+		const { block, class: toggle } = SHOP_COPY.button;
+		r.placed && lines.push( `filter button -> sgs/button with the class sgs-shop-filters__toggle, ahead of the ${ findBlock( work, block, `${ toggle }--toolbar` ) ? 'sort menu' : 'shop layout' }` );
 		notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
 	}
 	const wanted = Object.fromEntries( Object.entries( decided.set ).filter( ( [ m ] ) => ! SITE_OPTIONS.includes( m ) && SWITCH_PLACE !== m ) );
