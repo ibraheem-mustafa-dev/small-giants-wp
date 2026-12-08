@@ -1,6 +1,6 @@
 // Proves the surface command passes only when every stage ran and passed, without running a site (the site-run launch is a fake):
 // the finaliser check (a surface with a row awaiting an agent pick fails, naming the next action, and runs nothing), the one site-run
-// command line (every stage, --strict, one job, never --no-copies), the single retry of a timed-out build with build,apply,walk whose
+// command line (every stage, --strict, one job, never --no-copies), the single retry of a timed-out build, from the build on, whose
 // records replace the failed ones, the verdict (a failed stage, a stage that did not run and a surface with no record each fail it;
 // a stage recorded not applicable does not) and the launch that finds a run's status.json (launchSiteRun).
 import test from 'node:test';
@@ -9,7 +9,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { RETRY_STAGES, SOLVE_STAGE, SURFACE_STAGES, applyPicksFile, cloneSurfaces, finaliserVerdict, isTimeout, mergeRetry, siteRunArgs, surfaceVerdict, timedOutBuilds } from '../lib/clone-surface.mjs';
+import { RETRY_STAGES, SURFACE_STAGES, applyPicksFile, cloneSurfaces, finaliserVerdict, isTimeout, mergeRetry, siteRunArgs, surfaceVerdict, timedOutBuilds } from '../lib/clone-surface.mjs';
 import { launchSiteRun, launchSolve, solveArgs } from '../lib/site-run-launch.mjs';
 import { main } from '../clone-surface.mjs';
 
@@ -59,11 +59,11 @@ test( 'MUST FAIL: a surface whose draft record matched with no intake skeleton s
 
 test( 'MUST FAIL: the one site-run command runs every stage, not strict (strict is for tests only), one job, with the template copies, and carries the allowances', () => {
 	const args = siteRunArgs( { client: 'acme', site: 'local-mediatest-acme', keys: [ 'header', 'footer' ], allowMissingPaint: [ 'sgs/gallery' ] } );
-	assert.deepEqual( args, [ 'acme', '--site', 'local-mediatest-acme', '--only', 'header,footer', '--stages', 'inventory,propose,fill,build,apply,walk', '--jobs', '1', '--allow-missing-paint', 'sgs/gallery' ] );
+	assert.deepEqual( args, [ 'acme', '--site', 'local-mediatest-acme', '--only', 'header,footer', '--stages', 'inventory,propose,fill,build,solve,apply,shop-look,walk', '--jobs', '1', '--allow-missing-paint', 'sgs/gallery' ] );
 	assert.ok( siteRunArgs( { client: 'acme', site: 'x', keys: [ 'home' ], strict: true } ).includes( '--strict' ), 'strict mode is still there for a test that asks for it' );
 	assert.ok( ! args.includes( '--no-copies' ), "a page's template copy is rebuilt with the page" );
 	const retry = siteRunArgs( { client: 'acme', site: 'x', keys: [ 'home' ], stages: RETRY_STAGES, strict: false } );
-	assert.deepEqual( retry, [ 'acme', '--site', 'x', '--only', 'home', '--stages', 'build,apply,walk', '--jobs', '1' ], 'negative control: the retry names the later stages only and is not strict' );
+	assert.deepEqual( retry, [ 'acme', '--site', 'x', '--only', 'home', '--stages', 'build,solve,apply,shop-look,walk', '--jobs', '1' ], 'negative control: the retry names the later stages only and is not strict' );
 } );
 
 test( 'MUST FAIL: only a timed-out build is retried', () => {
@@ -127,11 +127,11 @@ test( 'a clean run launches site-run once and reports one line per stage', async
 	const v = await cloneSurfaces( { client: 'acme', site: 's', keys: [ 'drawer' ], intake, surfaces, run, log: ( l ) => lines.push( l ) } );
 	assert.equal( v.ok, true );
 	assert.equal( calls.length, 1 );
-	assert.equal( lines.filter( ( l ) => /^ok {3}drawer (inventory|propose|fill|build|apply|walk) 3s$/.test( l ) ).length, 6 );
+	assert.equal( lines.filter( ( l ) => /^ok {3}drawer (inventory|propose|fill|build|solve|apply|shop-look|walk) 3s$/.test( l ) ).length, 8 );
 	assert.match( lines.at( -1 ), /^clone-surface acme on s: drawer - every stage ran and passed$/ );
 } );
 
-test( 'MUST FAIL: a build that timed out is retried once with build, apply and walk, and the retry decides the pass', async () => {
+test( 'MUST FAIL: a build that timed out is retried once from the build on, and the retry decides the pass', async () => {
 	const timedOut = clean( [ 'drawer' ] );
 	timedOut.drawer.build = { ok: false, seconds: 120, detail: 'exit 1: spawnSync ETIMEDOUT' };
 	delete timedOut.drawer.apply;
@@ -141,7 +141,7 @@ test( 'MUST FAIL: a build that timed out is retried once with build, apply and w
 	const lines = [];
 	const v = await cloneSurfaces( { client: 'acme', site: 's', keys: [ 'drawer' ], intake, surfaces, run, log: ( l ) => lines.push( l ) } );
 	assert.equal( calls.length, 2 );
-	assert.deepEqual( calls[ 1 ], [ 'acme', '--site', 's', '--only', 'drawer', '--stages', 'build,apply,walk', '--jobs', '1' ] );
+	assert.deepEqual( calls[ 1 ], [ 'acme', '--site', 's', '--only', 'drawer', '--stages', 'build,solve,apply,shop-look,walk', '--jobs', '1' ] );
 	assert.ok( lines.some( ( l ) => /^retry drawer - the build timed out/.test( l ) ) );
 	assert.equal( v.ok, true );
 	const again = fakeRun( [ { status: timedOut, runDir: 'runs/1' }, { status: { drawer: { build: { ok: false, seconds: 120, detail: 'exit 1: ETIMEDOUT' } } }, runDir: 'runs/2' } ] );
@@ -230,43 +230,37 @@ test( 'MUST FAIL: the prepare step runs before the site run and a failure of it 
 	assert.deepEqual( order, [ 'run' ] );
 } );
 
-test( 'MUST FAIL: Solve runs last on each surface whose six stages passed, and its exit code decides its stage', async () => {
-	const solved = [];
-	const lines = [];
-	const solve = async ( { key } ) => ( solved.push( key ), { code: 'footer' === key ? 1 : 0, tail: `solve ${ key }: 3 writes over 2 round(s)` } );
-	const out = await cloneSurfaces( { client: 'acme', site: 's', keys: [ 'header', 'footer' ], intake, surfaces: { header: { intakeSurface: 'ok' }, footer: { intakeSurface: 'ok' } }, run: async () => ( { status: clean( [ 'header', 'footer' ] ) } ), solve, log: ( l ) => lines.push( l ) } );
-	assert.deepEqual( solved, [ 'header', 'footer' ] );
-	assert.equal( out.ok, false, 'a failed Solve fails the pass' );
-	assert.match( lines.join( ' ' ), /ok {3}header solve \d+s - solve header: 3 writes over 2 round\(s\)/ );
-	assert.deepEqual( out.failed, [ 'footer solve: solve exited 1: solve footer: 3 writes over 2 round(s)' ] );
-	const calm = await cloneSurfaces( { client: 'acme', site: 's', keys: [ 'header' ], intake, surfaces: { header: { intakeSurface: 'ok' } }, run: async () => ( { status: clean( [ 'header' ] ) } ), solve: async () => ( { code: 0, tail: 'x' } ), log: () => {} } );
-	assert.equal( calm.ok, true );
-	assert.ok( SURFACE_STAGES.includes( 'walk' ) && ! SURFACE_STAGES.includes( SOLVE_STAGE ), 'solve is not one of the site run stages' );
-} );
-
-test( 'MUST FAIL: Solve is not run on a surface whose stage failed, is not applicable when the walk is, and --no-solve leaves it out and fails the clean pass', async () => {
-	const solved = [];
-	const solve = async ( { key } ) => ( solved.push( key ), { code: 0, tail: 'x' } );
-	const status = clean( [ 'header', 'footer', 'template-page' ] );
-	status.header.build = { ok: false, seconds: 1, detail: 'build failed' };
-	status[ 'template-page' ].walk = { ok: true, seconds: 0, skipped: 'walked with its pages', notApplicable: true };
-	const out = await cloneSurfaces( { client: 'acme', site: 's', keys: [ 'header', 'footer', 'template-page' ], intake, surfaces: { header: { intakeSurface: 'ok' }, footer: { intakeSurface: 'ok' }, 'template-page': { copy: { from: 'pages' } } }, run: async () => ( { status } ), retry: false, solve, log: () => {} } );
-	assert.deepEqual( solved, [ 'footer' ], 'only the surface whose stages passed and whose walk ran' );
-	assert.deepEqual( out.failed, [ 'header build: build failed' ] );
-	assert.deepEqual( out.skipped, [], 'the not applicable solve is neither a failure nor a stage that did not run' );
-	const skipped = await cloneSurfaces( { client: 'acme', site: 's', keys: [ 'header' ], intake, surfaces: { header: { intakeSurface: 'ok' } }, run: async () => ( { status: clean( [ 'header' ] ) } ), skipSolve: '--no-solve', log: () => {} } );
-	assert.equal( skipped.ok, false );
-	assert.deepEqual( skipped.skipped, [ 'header solve: --no-solve' ] );
+test( 'MUST FAIL: Solve and the shop look run inside the site run, before and after the applier, on the retry too; --no-solve leaves Solve out and fails the clean pass', async () => {
+	const timedOut = clean( [ 'drawer' ] );
+	timedOut.drawer.build = { ok: false, seconds: 120, detail: 'ETIMEDOUT' };
+	const stagesOf = ( calls ) => calls.map( ( a ) => a[ a.indexOf( '--stages' ) + 1 ] );
+	const go = ( fake, o = {} ) => cloneSurfaces( { client: 'acme', site: 's', keys: [ 'drawer' ], intake, surfaces, run: fake.run, log: () => {}, ...o } );
+	const full = fakeRun( [ { status: timedOut }, { status: clean( [ 'drawer' ] ) } ] );
+	assert.equal( ( await go( full ) ).ok, true );
+	assert.deepEqual( stagesOf( full.calls ), [ 'inventory,propose,fill,build,solve,apply,shop-look,walk', 'build,solve,apply,shop-look,walk' ] );
+	const left = clean( [ 'drawer' ] );
+	left.drawer.solve = { ok: true, skipped: 'not in --stages', seconds: 0 };
+	const without = fakeRun( [ { status: timedOut }, { status: left } ] );
+	delete timedOut.drawer.solve;
+	const v = await go( without, { skipSolve: true } );
+	assert.deepEqual( stagesOf( without.calls ), [ 'inventory,propose,fill,build,apply,shop-look,walk', 'build,apply,shop-look,walk' ] );
+	assert.equal( v.ok, false );
+	assert.deepEqual( v.skipped, [ 'drawer solve: not in --stages' ] );
+	const failed = clean( [ 'drawer' ] );
+	failed.drawer.solve = { ok: false, seconds: 9, detail: 'solve exited 1' };
+	assert.deepEqual( ( await go( fakeRun( [ { status: failed } ] ) ) ).failed, [ 'drawer solve: solve exited 1' ] );
+	assert.match( fs.readFileSync( path.join( ROUTE, 'clone-surface.mjs' ), 'utf8' ), /skipSolve: argv\.includes\( '--no-solve' \),/ );
 } );
 
 test( 'MUST FAIL: the launch of Solve names the client, site and surface, carries the allowance, keeps the log and returns its exit code and tail', async () => {
 	assert.deepEqual( solveArgs( { client: 'acme', site: 's', key: 'header', allowMissingPaint: [ 'sgs/a', 'sgs/b' ] } ), [ '--client', 'acme', '--site', 's', '--surface', 'header', '--allow-missing-paint', 'sgs/a,sgs/b' ] );
 	assert.deepEqual( solveArgs( { client: 'acme', site: 's', key: 'header' } ), [ '--client', 'acme', '--site', 's', '--surface', 'header' ], 'negative control: no allowance, no flag' );
 	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'solve-launch-' ) );
-	const r = await launchSolve( { repo, client: 'acme', site: 's', key: 'header', start: async ( args, logFile ) => ( fs.writeFileSync( logFile, 'a\nb\nsolve header: 1 writes' ), 3 ) } );
+	const log = path.join( repo, 'header.solve.log' );
+	const r = await launchSolve( { repo, client: 'acme', site: 's', key: 'header', logFile: log, start: async ( args, logFile ) => ( fs.writeFileSync( logFile, 'a\nb\nsolve header: 1 writes' ), 3 ) } );
 	assert.equal( r.code, 3 );
 	assert.match( r.tail, /a \| b \| solve header: 1 writes/ );
-	assert.equal( r.logFile, path.join( repo, 'sites', 'acme', 'build', 'qa', 'solve', 'header.stage.log' ) );
+	assert.equal( r.logFile, log );
 	fs.rmSync( repo, { recursive: true, force: true } );
 } );
 

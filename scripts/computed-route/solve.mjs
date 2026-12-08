@@ -7,6 +7,9 @@
 // reads every paired element's state looks on both pages after the last walk; --no-states skips it.
 // Reads only sites/<client>/build/surfaces.json for the surface. Writes the updated tree back to the surface's tree
 // file, and solve-report.md / solve-report.json (plus every round's walker report) to --out.
+// Solve rebuilds the post from that tree file, so it erases what the applier (apply.mjs) and the shop look (part-look.mjs) patched into the
+// post: site-run.mjs runs it before both. Exit 0: the post holds the tree file. Exit 2: refused before any build. Exit 1: any other
+// failure, a build that failed in a later round included.
 import fs from 'fs';
 import path from 'path';
 import { spawn, spawnSync } from 'child_process';
@@ -36,6 +39,7 @@ import { walkerLintFault } from './lib/walker-lint.mjs';
 import { hopCanvasSettable } from './lib/cite-emission.mjs';
 import { solveLoopBody } from './lib/solve-loop-body.mjs';
 import { solveLoop } from './lib/solve-loop.mjs';
+import { withBuildTurn } from './lib/build-turn.mjs';
 import { journalFile, readJournal, resumeFrom, writeJournal } from './lib/solve-journal.mjs';
 import { assertScratchRunPlace, assertUnprotected, readTargets, secretsPath, surfaceOnSite, targetOf } from './lib/site-targets.mjs';
 
@@ -562,9 +566,10 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		loopOut = await solveLoop( {
 			maxRounds,
 			blocked,
+			// One build at a time on the site: a site run Solves several surfaces at once (lib/build-turn.mjs).
 			build: () => {
 				assertQuiet( site.sshArgs );
-				return build( s, treeFile );
+				return withBuildTurn( { site: s.site, label: `solve-${ surface }`, log: console.log }, () => build( s, treeFile ) );
 			},
 			walk: async ( round ) => {
 				const rep = await walk( walker, path.join( outDir, `round-${ round }` ), s.walkStates, site.liveOrigin );
@@ -621,4 +626,8 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		console.log( confirmLiveLine( cl ) );
 	}
 	console.log( `solve ${ surface }: ${ allWrites.length } writes over ${ rounds } round(s); hardcode ${ classes.hardcode.length }, missing ${ classes.missing.length }, unresolved ${ classes.unresolved.length }, derived ${ classes.derived.length }, unmapped-state ${ unmappedState }, handover ${ handover.length }; wrong writes ${ wrong.length } (settings ${ settingRatio( wrong, allWrites ).wrong } of ${ settingRatio( wrong, allWrites ).total }). Report: ${ path.join( outDir, 'solve-report.md' ) }` );
+	if ( buildFailed ) {
+		console.error( `solve ${ surface }: the build failed in round ${ buildFailed.round }, so the post does not hold the tree file` );
+		process.exitCode = 1;
+	}
 }

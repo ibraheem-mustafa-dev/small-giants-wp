@@ -1,29 +1,27 @@
 // The surface command's logic (clone-surface.mjs): one or more surfaces of a client taken through every stage by site-run.mjs, with
 // nothing left to a hand step. A clone goes through by default (Spec 48 section 8), so the command is the whole pass test: it
-// succeeds only when each surface's inventory, propose, fill, build, apply and walk stages all ran and passed.
+// succeeds only when every stage of SURFACE_STAGES ran and passed for each surface, in site-run.mjs's own order (Solve after every build, before
+// the applier and the shop look: lib/site-run-solve.mjs).
 //   - finaliserVerdict: the finaliser picks. A skeleton row the writer is unsure of awaits an agent's pick (intake.mjs --finalise
 //     and --apply-picks); a surface with such rows fails the command, naming the next action, unless the run names the allowance
 //     `--allow-unpicked` (the rows then go through on the writer's proposal, listed).
 //   - siteRunArgs: the one site-run.mjs command line, not strict (strict is for tests only), one job, never `--no-copies`, so a page's template copy is rebuilt
 //     with the page and a recorded shell that names a colour the Fill no longer writes is replaced.
-//   - timedOutBuilds, mergeRetry: a build that timed out is retried once with `--stages build,apply,walk`, which builds the surface's
+//   - timedOutBuilds, mergeRetry: a build that timed out is retried once with RETRY_STAGES, which builds the surface's
 //     newest Fill (site-run.mjs::fillOutDir) and does not Fill again; the retry's records replace the failed ones.
-//   - solveStage: Solve run on each surface whose six stages passed (not applicable when its walk is), recorded as the `solve` stage.
 //   - surfaceVerdict: every stage of every surface that ran, one line each (`ok`, `skip`, `FAIL`), and whether the pass is clean: a
 //     failed stage or a stage that did not run (other than one recorded not applicable) fails it.
 //   - prepare: the site settings an account surface's draft needs (clone-surface.mjs::accountStep), set before the run so its walk sees them.
 //   - cloneSurfaces: the sequence, with the site-run launch injected (`run`), so tests run no site.
-// Solve (solve.mjs) is the last stage of each surface whose site-run stages passed (solveStage): site-run.mjs writes the tree it built where surfaces.json
-// names the surface's tree (lib/site-run-solve-tree.mjs), which is the file Solve reads and repairs.
 import fs from 'fs';
 import path from 'path';
 import { allowMissingPaintArgs } from './paint-gate.mjs';
 import { needsFinaliser } from './intake-run-finalise.mjs';
-import { stageLine, stageProblems, stageRecord } from '../site-run.mjs';
+import { stageLine, stageProblems } from '../site-run.mjs';
+import { SOLVE } from './site-run-solve.mjs';
 
-export const SURFACE_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'apply', 'walk' ];
-export const RETRY_STAGES = [ 'build', 'apply', 'walk' ];
-export const SOLVE_STAGE = 'solve';
+export const SURFACE_STAGES = [ 'inventory', 'propose', 'fill', 'build', SOLVE, 'apply', 'shop-look', 'walk' ];
+export const RETRY_STAGES = SURFACE_STAGES.slice( SURFACE_STAGES.indexOf( 'build' ) );
 const TIMEOUT = /time[ -]?out|timed out|ETIMEDOUT/i;
 
 // Whether a stage's failure detail says the stage timed out.
@@ -129,41 +127,10 @@ export function surfaceVerdict( { status, keys, runDir = null } ) {
 	return { ok: ! failed.length && ! skipped.length && ! missing.length, lines, failed, skipped, missing };
 }
 
-// Solve (solve.mjs) as the last stage of each surface whose site-run stages all passed: it repairs the tree the run built (lib/site-run-solve-tree.mjs
-// wrote it where surfaces.json names it), rebuilds and walks. `solve( { key } )` resolves { code, tail }; the stage passes on exit 0 (Solve's open rows are
-// its report's, not a failure). A surface whose walk was recorded not applicable has nothing to compare, so Solve is recorded not applicable too; a surface
-// with a failed or missing stage gets no record (the verdict already fails it). `skip` (a reason) records the stage as not run, which fails a clean pass. Returns the status with the solve records added.
-export async function solveStage( { status, keys, solve, skip = null, now = () => Date.now() } ) {
-	const out = JSON.parse( JSON.stringify( status ?? {} ) );
-	for ( const key of keys ) {
-		const stages = out[ key ];
-		const walk = stages?.walk;
-		if ( ! stages || ! SURFACE_STAGES.every( ( s ) => stages[ s ] && ( stages[ s ].ok ) ) || ! walk ) {
-			continue;
-		}
-		if ( walk.skipped ) {
-			stages[ SOLVE_STAGE ] = stageRecord( { ok: true, skipped: walk.notApplicable ? 'the walk is not applicable, so there is nothing to compare' : 'the walk did not run', na: Boolean( walk.notApplicable ) } );
-			continue;
-		}
-		if ( skip ) {
-			stages[ SOLVE_STAGE ] = stageRecord( { ok: true, skipped: skip } );
-			continue;
-		}
-		const t = now();
-		try {
-			const r = await solve( { key } );
-			stages[ SOLVE_STAGE ] = stageRecord( { ok: 0 === r.code, ms: now() - t, detail: 0 === r.code ? r.tail : `solve exited ${ r.code }: ${ r.tail }` } );
-		} catch ( e ) {
-			stages[ SOLVE_STAGE ] = stageRecord( { ok: false, ms: now() - t, detail: String( e.message ?? e ).slice( 0, 400 ) } );
-		}
-	}
-	return out;
-}
-
 // The whole command. `prepare( { keys } )` (optional) sets the site settings the draft needs before the run and resolves { ok, detail } or null;
-// a failure stops the command before the run. `solve( { key } )` (optional) runs Solve on a surface whose stages passed (solveStage); `skipSolve` (a reason) leaves it out and fails the clean pass. `run( args )` launches one site-run.mjs and resolves { status, runDir, error }, `status` being its status.json (null
+// a failure stops the command before the run. `skipSolve` leaves Solve out of the run, which records it as not run and so fails the clean pass. `run( args )` launches one site-run.mjs and resolves { status, runDir, error }, `status` being its status.json (null
 // when the run stopped before any stage, with `error` the reason). `noIntake` is the manifest's noIntake list for `keys`. Returns { ok, lines, failed, skipped, missing } and logs each line.
-export async function cloneSurfaces( { client, site, keys, intake, surfaces, run, noIntake = [], prepare = null, solve = null, skipSolve = null, allowMissingPaint = [], allowUnpicked = false, retry = true, jobs = 1, log = console.log } ) {
+export async function cloneSurfaces( { client, site, keys, intake, surfaces, run, noIntake = [], prepare = null, skipSolve = false, allowMissingPaint = [], allowUnpicked = false, retry = true, jobs = 1, log = console.log } ) {
 	const say = ( l ) => log( l );
 	const unknown = keys.filter( ( k ) => ! Object.hasOwn( surfaces, k ) );
 	if ( unknown.length ) {
@@ -181,7 +148,8 @@ export async function cloneSurfaces( { client, site, keys, intake, surfaces, run
 	if ( prepared && ! prepared.ok ) {
 		return { ok: false, lines: [], failed: [ `prepare: ${ prepared.detail }` ], skipped: [], missing: [] };
 	}
-	const first = await run( siteRunArgs( { client, site, keys, jobs, allowMissingPaint } ) );
+	const asked = ( stages ) => stages.filter( ( s ) => ! skipSolve || SOLVE !== s );
+	const first = await run( siteRunArgs( { client, site, keys, stages: asked( SURFACE_STAGES ), jobs, allowMissingPaint } ) );
 	if ( ! first.status ) {
 		say( `FAIL ${ keys.join( ', ' ) } run - site-run stopped before any stage: ${ first.error ?? 'no status.json was written' }` );
 		return { ok: false, lines: [], failed: [ `run: ${ first.error ?? 'no status.json' }` ], skipped: [], missing: [] };
@@ -190,14 +158,13 @@ export async function cloneSurfaces( { client, site, keys, intake, surfaces, run
 	let runDir = first.runDir;
 	const late = retry ? timedOutBuilds( status ) : [];
 	if ( late.length ) {
-		say( `retry ${ late.join( ', ' ) } - the build timed out; building the newest Fill again with --stages ${ RETRY_STAGES.join( ',' ) }` );
-		const again = await run( siteRunArgs( { client, site, keys: late, stages: RETRY_STAGES, strict: false, jobs, allowMissingPaint } ) );
+		say( `retry ${ late.join( ', ' ) } - the build timed out; building the newest Fill again with --stages ${ asked( RETRY_STAGES ).join( ',' ) }` );
+		const again = await run( siteRunArgs( { client, site, keys: late, stages: asked( RETRY_STAGES ), strict: false, jobs, allowMissingPaint } ) );
 		if ( again.status ) {
 			status = mergeRetry( status, again.status );
 			runDir = again.runDir ?? runDir;
 		}
 	}
-	( solve || skipSolve ) && ( status = await solveStage( { status, keys, solve, skip: skipSolve } ) );
 	const verdict = surfaceVerdict( { status, keys, runDir } );
 	verdict.lines.forEach( say );
 	say( verdict.ok

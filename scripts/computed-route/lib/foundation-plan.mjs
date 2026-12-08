@@ -32,8 +32,8 @@
 //                    offline (no site), with lib/setting-record.mjs::lookJobs workers (SGS_LOOK_JOBS overrides), with the shop stylesheet when the page map has a shop (lib/setting-record.mjs::runsShop); the builder
 //                    skips a look whose key has not moved; held when the snapshot, the block build, the fixtures and the builder are as last built.
 //   skeletons        intake.mjs --rerun-skeletons then --apply-review --go-through, only when this run read the draft or rebuilt the looks.
-//   surfaces         lib/clone-surface.mjs::cloneSurfaces on the header, footer and nav drawer (the basket drawer is the header's cart block), Solve included
-//                    when the ports carry `solve`; `--picks <file>` is applied first.
+//   surfaces         lib/clone-surface.mjs::cloneSurfaces on the header, footer and nav drawer (the basket drawer is the header's cart block), every stage
+//                    of a site run included (Solve and the shop look too); `--picks <file>` is applied first.
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -344,7 +344,7 @@ export function buildSteps( ctx ) {
 						throw Object.assign( new Error( picked.detail ), { next: 'fix the picks file (the shape intake.mjs --finalise names) and rerun with --picks' } );
 					}
 				}
-				const v = await cloneSurfaces( { client, site, keys, intake: readJson( p.intake ), surfaces: readJson( p.surfaces ), run: ports.launch, solve: ports.solve ? ( { key } ) => ports.solve( { key, allowMissingPaint: options.allowMissingPaint } ) : null, allowMissingPaint: options.allowMissingPaint, allowUnpicked: options.allowUnpicked, log } );
+				const v = await cloneSurfaces( { client, site, keys, intake: readJson( p.intake ), surfaces: readJson( p.surfaces ), run: ports.launch, allowMissingPaint: options.allowMissingPaint, allowUnpicked: options.allowUnpicked, log } );
 				if ( ! v.ok ) {
 					const picks = v.failed.some( ( l ) => / finalise: /.test( l ) );
 					throw Object.assign( new Error( [ ...v.failed.map( ( l ) => `failed: ${ l }` ), ...v.skipped.map( ( l ) => `not run: ${ l }` ), ...v.missing ].join( '; ' ).slice( 0, 600 ) ), {

@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "shows only at a WooCommerce endpoint`, true );",
-		"replace": "shows only at a WooCommerce endpoint` );",
+		"find": "note( key, 'walk', true, 0, null, none, true );",
+		"replace": "note( key, 'walk', true, 0, null, none );",
 		"why": "a template that shows only at an endpoint is a strict gap"
 	},
 	{

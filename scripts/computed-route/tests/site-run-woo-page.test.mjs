@@ -1,5 +1,5 @@
 // Proves that WooCommerce's own cart or checkout page (a page whose content WooCommerce keeps) ends after its inventory: its
-// propose, Fill, build, apply and walk are each recorded not applicable and none runs (site-run.mjs::surfaceStepper,
+// propose, Fill, build, Solve, apply and walk are each recorded not applicable and none runs (site-run.mjs::surfaceStepper,
 // site-run.mjs::endWooPage). Its layout is the template-<slug> surface, which proposes and checks itself, so a proposal of the
 // page itself is one nothing uses (restores e6fd03159's and be5e26ac5's rule: Mama's cart and checkout failed on it,
 // 2026-11-01). Negative control: an ordinary page runs every stage. Nothing runs a site.
@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { endWooPage, surfaceStepper } from '../site-run.mjs';
 
-const STAGES = [ 'inventory', 'propose', 'fill', 'build', 'apply', 'walk' ];
+const STAGES = [ 'inventory', 'propose', 'fill', 'build', 'solve', 'apply', 'walk' ];
 
 const harness = ( { stages = STAGES } = {} ) => {
 	const noted = [];
@@ -33,7 +33,7 @@ test( 'MUST FAIL: WooCommerce\'s own page ends after its inventory: every later 
 	const { noted, stepperFor } = harness();
 	const step = stepperFor( 'checkout', 'checkout' );
 	await endWooPage( step );
-	assert.deepEqual( noted.map( ( n ) => n.stage ), [ 'propose', 'fill', 'build', 'apply', 'walk' ] );
+	assert.deepEqual( noted.map( ( n ) => n.stage ), [ 'propose', 'fill', 'build', 'solve', 'apply', 'walk' ] );
 	assert.ok( noted.every( ( n ) => n.ok && n.na && /checkout page keeps WooCommerce's content/.test( n.skipped ) ) );
 } );
 

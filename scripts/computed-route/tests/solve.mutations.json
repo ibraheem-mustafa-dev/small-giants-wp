@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/solve-loop.mjs",
+		"find": "behind && ! buildFailed && await builds( 'last' );",
+		"replace": "",
+		"why": "a tree saved at the walk cap is never built"
+	},
+	{
+		"file": "lib/solve-loop.mjs",
+		"find": "\t\tsave();\n\t\tbehind = true;",
+		"replace": "\t\tsave();",
+		"why": "a saved tree is never known to be ahead of the post"
+	},
+	{
+		"file": "lib/solve-loop.mjs",
+		"find": "buildFailed = { round: at, err: b.err };",
+		"replace": "'number' === typeof at && ( buildFailed = { round: at, err: b.err } );",
+		"why": "a settling, final or last build that failed passes"
+	},
+	{
+		"file": "lib/solve-loop.mjs",
+		"find": "const b = await build( at );",
+		"replace": "const b = build( at );",
+		"why": "a build that takes its turn is read before it ends"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "\t\tprocess.exitCode = 1;\n\t}\n}",
+		"replace": "\t}\n}",
+		"why": "Solve exits 0 after a failed build"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "return withBuildTurn( { site: s.site,",
+		"replace": "return ( ( o, f ) => f() )( { site: s.site,",
+		"why": "Solve builds without the site's turn"
+	}
+]

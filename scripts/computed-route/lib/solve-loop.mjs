@@ -1,10 +1,11 @@
 // The build, walk and write rounds (R-47-9): at most maxRounds write rounds. Guard rounds (revert a named culprit, try
 // one suspect, restore an innocent one) are not write rounds; the walk cap leaves room for a few per write round.
 // maxRounds 0 is measure-only: one build and one walk, never a write. Every step is passed in: build() → { ok, err },
-// walk( round ) → report, guard( prev, report, lastWrites ) → changed writes, write( report, round ) → { writes, gaps }
+// or a promise of it, walk( round ) → report, guard( prev, report, lastWrites ) → changed writes, write( report, round ) → { writes, gaps }
 // (or a promise of it: the trial runs inside the write step),
 // save() persists the tree. pending() says a guard trial is still open when the walk cap is reached; settle( prev, report,
-// lastWrites ) then judges it on one more walk, so no trial ends unconfirmed. A failed build ends the loop. Returns
+// lastWrites ) then judges it on one more walk, so no trial ends unconfirmed. A failed build ends the loop. A tree saved after the
+// last build (a guard revert at the walk cap) is built once more, so a run with no failed build leaves the post holding the saved tree. Returns
 // { report, writes, gaps, rounds, lastWrote, buildFailed: { round, err } or null }; report is undefined when the first
 // build failed.
 //
@@ -26,17 +27,30 @@ export async function solveLoop( { maxRounds, build, walk, guard, write, save, s
 	let buildFailed = null;
 	let round = 0;
 	let unjudged = lastWrites;
+	// Whether the saved tree holds a change the post does not.
+	let behind = false;
 	const record = ( list, stopped = null ) => {
 		unjudged = list;
 		journal( list, { round, baseRound, ...( stopped ? { stopped } : {} ) } );
 	};
+	const builds = async ( at ) => {
+		const b = await build( at );
+		if ( b.ok ) {
+			behind = false;
+			return true;
+		}
+		console.error( `[FAIL] build in round ${ at }: ${ b.err.slice( -800 ) }` );
+		buildFailed = { round: at, err: b.err };
+		unjudged.length && record( unjudged, `the build failed in round ${ at }` );
+		return false;
+	};
+	const keep = () => {
+		save();
+		behind = true;
+	};
 	try {
 		for ( round = 1; round <= maxRounds * 4 + 1; round++ ) {
-			const b = build( round );
-			if ( ! b.ok ) {
-				console.error( `[FAIL] build in round ${ round }: ${ b.err.slice( -800 ) }` );
-				buildFailed = { round, err: b.err };
-				unjudged.length && record( unjudged, `the build failed in round ${ round }` );
+			if ( ! await builds( round ) ) {
 				break;
 			}
 			report = await walk( round );
@@ -48,7 +62,7 @@ export async function solveLoop( { maxRounds, build, walk, guard, write, save, s
 				changed.filter( ( w ) => w.restored ).forEach( ( w ) => delete gaps[ w.group ] );
 				log( `round ${ round }: guard reverted ${ changed.filter( ( w ) => w.reverted ).length }, trying ${ changed.filter( ( w ) => w.trial ).length }, restored ${ changed.filter( ( w ) => w.restored && ! w.trial ).length }` );
 				record( lastWrites );
-				save();
+				keep();
 				continue;
 			}
 			// This walk judged every write made before it.
@@ -70,9 +84,9 @@ export async function solveLoop( { maxRounds, build, walk, guard, write, save, s
 			prev = report;
 			baseRound = round;
 			record( r.writes );
-			save();
+			keep();
 		}
-		if ( settle && prev && pending() && build( 'settle' ).ok ) {
+		if ( settle && prev && pending() && await builds( 'settle' ) ) {
 			round = 'settle';
 			report = await walk( 'settle' );
 			const changed = settle( prev, report, lastWrites );
@@ -81,14 +95,15 @@ export async function solveLoop( { maxRounds, build, walk, guard, write, save, s
 			log( `settling walk: guard reverted ${ changed.filter( ( w ) => w.reverted ).length }, restored ${ changed.filter( ( w ) => w.restored ).length }` );
 			const restored = changed.some( ( w ) => w.restored );
 			record( restored ? lastWrites : [] );
-			save();
+			restored ? keep() : save();
 			// A restored setting is back in the tree but was absent from that walk: measure what the tree now holds.
-			if ( restored && build( 'final' ).ok ) {
+			if ( restored && await builds( 'final' ) ) {
 				round = 'final';
 				report = await walk( 'final' );
 				record( [] );
 			}
 		}
+		behind && ! buildFailed && await builds( 'last' );
 	} catch ( e ) {
 		unjudged.length && record( unjudged, `stopped in round ${ round }: ${ String( e?.message || e ).slice( 0, 300 ) }` );
 		throw e;

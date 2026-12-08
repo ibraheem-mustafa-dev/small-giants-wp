@@ -115,8 +115,8 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "await shopLookStage().catch(",
-		"replace": "await Promise.resolve().catch(",
+		"find": "shopLook: () => shopLookStage().catch(",
+		"replace": "shopLook: () => Promise.resolve().catch(",
 		"why": "the run never takes the stage"
 	},
 	{
