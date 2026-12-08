@@ -16,9 +16,8 @@
 // replay recorded when the records hold none) into a copy of the records, and rebuild every surface's inventory from what
 // intake saved, then propose from that copy (the mode for a landing that touches the draft reading: lib/intake*,
 // lib/skeleton-inventory*, intake*.mjs). A surface whose intake saved no inventory keeps its frozen one.
-// --jobs: processes proposing at once (default 2). With --slot-dir the whole sweep holds exactly one heavy slot (a normal one,
-// or the overflow slot after a long wait when the machine has room, lib/heavy-slot.mjs): one job never takes two slots (Bean,
-// 2026-11-25), so the other sessions' heavy runs are never starved. It refuses to start with
+// --jobs: processes proposing at once (default 2). With --slot-dir the whole sweep holds exactly one heavy slot
+// (lib/heavy-slot.mjs): one job never takes two slots (Bean, 2026-11-25), so the other sessions' heavy runs are never starved. It refuses to start with
 // the system temp folder on C: (lib/temp-guard.mjs).
 // --repo: the checkout under test (default this one): its code is run and its committed drafts are read. Each block's
 // default look is built from it (site_look.py, offline, into its scripts/computed-route/site-look) the first time a propose or

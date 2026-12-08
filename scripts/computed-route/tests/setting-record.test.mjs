@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
-import { loadRecord, partPaths, tierHolds, reachedAtOf, symbolicTiers, withNodeValues, runsShop, rowPaths, compounds, prepareLooks, siteLook, lookJobs, LOOK_JOBS } from '../lib/setting-record.mjs';
+import { loadRecord, partPaths, tierHolds, reachedAtOf, symbolicTiers, withNodeValues, runsShop, rowPaths, compounds, prepareLooks, siteLook, lookJobs, lookJobsFor, LOOK_JOBS } from '../lib/setting-record.mjs';
 import { calibrationForNode } from '../lib/paint-state.mjs';
 
 const BLOCK = 'sgs/demo';
@@ -337,15 +337,17 @@ test( 'MUST FAIL: the record names the block\'s content band, the slot its conte
 	assert.equal( loadRecord( BLOCK, CLIENT, { db: none, dir: lookDir( look ), build: false } ).contentBand, undefined, 'a max-width setting off the content slot names no band' );
 } );
 
-test( 'MUST FAIL: the look builder runs two workers by default, never one per core, and SGS_LOOK_JOBS overrides it', () => {
+test( 'MUST FAIL: the workers of the look builder follow the memory and cores of the machine, never one per core, and SGS_LOOK_JOBS overrides them', () => {
 	const calls = [];
 	const run = ( cmd, args ) => {
 		calls.push( args );
 		return { stdout: '' };
 	};
-	prepareLooks( [ 'sgs/a', 'sgs/b', 'sgs/c', 'sgs/d' ], 'mamas-munches-redesign', { dir: 'E:/sgs-tmp/look-jobs-test', build: true, run } );
+	prepareLooks( Array.from( { length: LOOK_JOBS + 2 }, ( _, n ) => `sgs/b${ n }` ), 'mamas-munches-redesign', { dir: 'E:/sgs-tmp/look-jobs-test', build: true, run } );
 	const args = calls[ 0 ];
-	assert.equal( args[ args.indexOf( '--jobs' ) + 1 ], '2' );
+	assert.equal( args[ args.indexOf( '--jobs' ) + 1 ], String( LOOK_JOBS ) );
+	const gb = 1024 ** 3;
+	assert.deepEqual( [ [ 8, 16 ], [ 32, 61.6 ], [ 32, 16 ], [ 8, 64 ], [ 64, 256 ] ].map( ( [ cores, mem ] ) => lookJobsFor( { cores, totalMem: mem * gb } ) ), [ 2, 6, 2, 2, 16 ] );
 	assert.equal( lookJobs( { SGS_LOOK_JOBS: '3' } ), 3 );
 	assert.equal( lookJobs( {} ), LOOK_JOBS );
 } );

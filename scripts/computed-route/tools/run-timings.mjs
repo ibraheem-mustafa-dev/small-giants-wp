@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SLOT_DIR, NORMAL_SLOTS, OVERFLOW_SLOT, isStale, machineLoad, readOwner } from '../lib/heavy-slot.mjs';
+import { SLOT_DIR, holders, machineLoad } from '../lib/heavy-slot.mjs';
 import { compareShared, summarise, timingsMarkdown } from '../lib/run-timings.mjs';
 
 const GB = 1024 ** 3;
@@ -41,7 +41,7 @@ async function sample( argv ) {
 	fs.mkdirSync( path.dirname( path.resolve( out ) ), { recursive: true } );
 	for ( ;; ) {
 		const load = await machineLoad( every * 1000 );
-		const slots = [ ...NORMAL_SLOTS, OVERFLOW_SLOT ].map( ( n ) => path.join( SLOT_DIR, n ) ).filter( ( p ) => fs.existsSync( p ) && ! isStale( p ) ).map( ( p ) => readOwner( p )?.label ).filter( Boolean );
+		const slots = holders( SLOT_DIR ).map( ( o ) => o.label );
 		fs.appendFileSync( out, `${ JSON.stringify( { at: Date.now(), cpuBusy: load.cpuBusy, freeMemGb: load.freeMem / GB, freeCGb: load.freeC / GB, slots } ) }\n` );
 	}
 }

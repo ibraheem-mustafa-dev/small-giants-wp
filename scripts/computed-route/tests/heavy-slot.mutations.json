@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/heavy-slot.mjs",
-		"find": "if ( place < free.length ) {",
-		"replace": "if ( free.length ) {",
+		"find": "if ( place > 0 ) {",
+		"replace": "if ( place > 99 ) {",
 		"why": "a later waiter takes the free slot ahead of an earlier one"
 	},
 	{
@@ -40,5 +40,35 @@
 		"find": "if ( now() - start > LOCK_WAIT_MS ) {",
 		"replace": "if ( now() - start > 500 ) {",
 		"why": "a slow live lock holder kills the waiting job"
+	},
+	{
+		"file": "lib/heavy-slot.mjs",
+		"find": "! running.length || hasRoom(",
+		"replace": "hasRoom(",
+		"why": "a lone run waits for room on a machine other programs keep busy"
+	},
+	{
+		"file": "lib/heavy-slot.mjs",
+		"find": "hasRoom( await load(), growingOf( running, now ) )",
+		"replace": "true",
+		"why": "a run starts beside others on a machine with no room"
+	},
+	{
+		"file": "lib/heavy-slot.mjs",
+		"find": "room.freeMemBytes + growing * GROWTH_BYTES",
+		"replace": "room.freeMemBytes",
+		"why": "runs started together all see the memory none of them has taken yet"
+	},
+	{
+		"file": "lib/heavy-slot.mjs",
+		"find": "{ ...readOwner( p ), ...owner, beat: Date.now() }",
+		"replace": "{ ...owner, beat: Date.now() }",
+		"why": "the heartbeat loses the start time, so a new run never counts as growing"
+	},
+	{
+		"file": "lib/heavy-slot.mjs",
+		"find": "Math.floor( cores / 4 )",
+		"replace": "2",
+		"why": "the number of slots ignores the machine's processors"
 	}
 ]

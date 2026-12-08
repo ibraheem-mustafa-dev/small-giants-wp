@@ -1,34 +1,38 @@
-// Heavy-run slots shared by every session and worker on this machine (plan 2026-11-25-land-fixes-and-editor-cleanup, Task 1).
-// A heavy run is a route sweep, the full test suite, a browser or Playwright run, render-check, site-run.mjs or a plugin
-// build. Two slots are always available; a third (overflow) slot is taken only after a long wait and only when the machine
-// has room (CPU, free memory and free space on C:), so a log jam clears without overloading the PC.
+// Heavy runs shared by every session and worker on this machine. A heavy run is a route sweep, the full test suite, a browser or
+// Playwright run, render-check, site-run.mjs or a plugin build. A run starts as soon as the machine has room for it and waits
+// only when it has none: how many fit at once comes from the machine's own cores and memory (slotCount), and beyond the first
+// run each one also needs processor, memory and space on C: to spare at that moment (hasRoom).
 //
-// A slot is a folder (created atomically with mkdir) holding owner.json: { label, pid, beat } for a slot held by a running
+// A slot is a folder (created atomically with mkdir) holding owner.json: { label, pid, since, beat } for a slot held by a running
 // process, which rewrites `beat` every minute (keepAlive); it is freed once that process is gone or its beat is five minutes
-// old, so a crashed run whose process id Windows hands to another program still lets go. { label, expires } is a slot taken by
+// old, so a crashed run whose process id Windows hands to another program still lets go. { label, since, expires } is a slot taken by
 // `heavy-slot.mjs acquire`, freed by `release` or when the lease runs out (a lease is never renewed). A slot folder with no
 // owner.json older than ten minutes is a lock left by a crashed run and is freed too. Freeing a stale slot happens under a
 // short exclusive reclaim lock, so two processes that both find it stale cannot both take it.
 //
-// Waiting is first come, first served across every session: `acquire` queues the job in the shared `.claude/queue.md`
-// (lib/heavy-queue.mjs) and takes a slot only in its turn.
+// Runs that have to wait start in the order they came, across every session: `acquire` queues the job in the shared
+// `.claude/queue.md` (lib/heavy-queue.mjs) and only the job at the top looks for room.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { QUEUE_FILE, queuePlace, leaveQueue } from './heavy-queue.mjs';
 
 export const SLOT_DIR = 'E:/sgs-tmp/general-cloning/heavy';
-export const NORMAL_SLOTS = [ 'slot-1', 'slot-2' ];
-export const OVERFLOW_SLOT = 'slot-3';
+const GB = 1024 ** 3;
+
+// How many heavy runs this machine takes at once: one for every four logical processors and every 8 GB of memory, whichever is fewer, and two at least.
+export const slotCount = ( { cores = os.availableParallelism(), totalMem = os.totalmem() } = {} ) => Math.max( 2, Math.min( Math.floor( cores / 4 ), Math.floor( totalMem / ( 8 * GB ) ) ) );
+export const SLOTS = Array.from( { length: slotCount() }, ( _, i ) => `slot-${ i + 1 }` );
 export const LEASE_MS = 90 * 60 * 1000;
-export const OVERFLOW_AFTER_MS = 10 * 60 * 1000;
 const ORPHAN_MS = 10 * 60 * 1000;
 export const BEAT_MS = 60 * 1000;
 export const BEAT_STALE_MS = 5 * 60 * 1000;
 const RECLAIM_LOCK_MS = 30 * 1000;
-// The room a third heavy run needs: CPU busy below this share, at least this much free memory and free space on C:.
-// Memory needs a wide margin: a run's look builder can grow by several GB after it starts.
-export const ROOM = { cpuBusy: 0.7, freeMemBytes: 8 * 1024 ** 3, freeCBytes: 10 * 1024 ** 3 };
+// The room a run needs beside others: the processor busy below this share, and this much memory and space on C: free.
+export const ROOM = { cpuBusy: 0.85, freeMemBytes: 8 * GB, freeCBytes: 10 * GB };
+// A run that has just started has not taken its memory yet, so for its first minutes it counts as still to take this much.
+export const GROWING_MS = 2 * 60 * 1000;
+export const GROWTH_BYTES = 4 * GB;
 
 const ownerFile = ( p ) => path.join( p, 'owner.json' );
 
@@ -106,12 +110,12 @@ function reclaim( p, now, alive ) {
 	}
 }
 
-// Rewrites `beat` in each slot's owner.json every BEAT_MS while the caller runs; returns a function that stops it.
+// Rewrites `beat` in each slot's owner.json every BEAT_MS while the caller runs (the rest of the record stays); returns a function that stops it.
 export function keepAlive( paths, owner, everyMs = BEAT_MS ) {
 	const beat = () => {
 		for ( const p of paths ) {
 			try {
-				fs.writeFileSync( ownerFile( p ), JSON.stringify( { ...owner, beat: Date.now() } ) );
+				fs.writeFileSync( ownerFile( p ), JSON.stringify( { ...readOwner( p ), ...owner, beat: Date.now() } ) );
 			} catch {
 				// slot already released
 			}
@@ -126,7 +130,7 @@ export function keepAlive( paths, owner, everyMs = BEAT_MS ) {
 // Frees every slot `label` holds in `dir`; returns how many.
 export function releaseLabel( dir, label ) {
 	let n = 0;
-	for ( const name of [ ...NORMAL_SLOTS, OVERFLOW_SLOT ] ) {
+	for ( const name of SLOTS ) {
 		const p = path.join( dir, name );
 		if ( readOwner( p )?.label === label ) {
 			fs.rmSync( p, { recursive: true, force: true } );
@@ -162,8 +166,9 @@ export async function machineLoad( sampleMs = 5000 ) {
 	return { cpuBusy: all > 0 ? 1 - ( b.idle - a.idle ) / all : 0, freeMem: os.freemem(), freeC };
 }
 
-export function hasRoom( load, room = ROOM ) {
-	return load.cpuBusy < room.cpuBusy && load.freeMem >= room.freeMemBytes && load.freeC >= room.freeCBytes;
+// Whether one more run fits beside the running ones; `growing`: how many of them started within GROWING_MS.
+export function hasRoom( load, growing = 0, room = ROOM ) {
+	return load.cpuBusy < room.cpuBusy && load.freeMem >= room.freeMemBytes + growing * GROWTH_BYTES && load.freeC >= room.freeCBytes;
 }
 
 // Whether slot `name` in `dir` can be taken now: no folder, or one whose owner is gone.
@@ -172,12 +177,18 @@ function slotFree( dir, name, now, alive ) {
 	return ! fs.existsSync( p ) || isStale( p, now, alive );
 }
 
-// Waits for a slot in its turn: the job joins the shared queue (`queueFile`: .claude/queue.md for the real slot folder, a
-// queue.md inside any other `dir`, so a test never touches the real one) and takes a normal slot only while its place is
-// below the number of free normal slots, so an earlier waiter always goes first; the overflow slot only from the top of the
-// queue, once `overflowAfterMs` has passed and the machine has room. Leaves the queue on return, on a throw and when the
-// process exits. Returns { path, overflow }. Throws after `maxWaitMs`.
-export async function acquire( { dir = SLOT_DIR, owner, pollMs = 15000, maxWaitMs = 4 * 60 * 60 * 1000, overflowAfterMs = OVERFLOW_AFTER_MS,
+// The live owners of the slots in `dir`.
+export function holders( dir, { slots = SLOTS, now = Date.now(), alive = pidAlive } = {} ) {
+	return slots.filter( ( n ) => ! slotFree( dir, n, now, alive ) ).map( ( n ) => readOwner( path.join( dir, n ) ) || { label: n } );
+}
+
+export const growingOf = ( owners, now = Date.now() ) => owners.filter( ( o ) => now - ( o.since || 0 ) < GROWING_MS ).length;
+
+// Takes a slot as soon as there is room. The job joins the shared queue (`queueFile`: .claude/queue.md for the real slot folder, a
+// queue.md inside any other `dir`, so a test never touches the real one) and only from its top takes a free slot: at once when no
+// other run holds one, otherwise when the machine has room (hasRoom). Leaves the queue on return, on a throw and when the
+// process exits. Returns { path }. Throws after `maxWaitMs`.
+export async function acquire( { dir = SLOT_DIR, owner, slots = SLOTS, pollMs = 5000, maxWaitMs = 4 * 60 * 60 * 1000,
 	wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) ), load = machineLoad, log = () => {}, queueFile = SLOT_DIR === dir ? QUEUE_FILE : path.join( dir, 'queue.md' ), alive = pidAlive, front = false } ) {
 	const start = Date.now();
 	const me = { label: String( owner.label ).replace( /\s+/g, '-' ), pid: owner.pid ?? process.pid };
@@ -193,44 +204,37 @@ export async function acquire( { dir = SLOT_DIR, owner, pollMs = 15000, maxWaitM
 	};
 	process.once( 'exit', leave );
 	try {
-		for ( let told = -1; ; ) {
+		for ( let told = ''; ; ) {
 			const now = Date.now();
+			const tell = ( m ) => {
+				m !== told && log( m );
+				told = m;
+			};
 			let place;
 			try {
 				place = queuePlace( { ...q, alive, now, front } );
 			} catch ( e ) {
 				// The queue could not be read this poll (its lock stayed taken): wait and try again rather than give up the turn.
 				log( e.message );
-				await wait( pollMs );
-				continue;
 			}
-			if ( place !== told ) {
-				place > 0 && log( `${ me.label } is number ${ place + 1 } in the queue (${ queueFile })` );
-				told = place;
-			}
-			const free = NORMAL_SLOTS.filter( ( n ) => slotFree( dir, n, now, alive ) );
-			if ( place < free.length ) {
-				for ( const name of free ) {
-					const p = tryTake( dir, name, owner, { now, alive } );
+			if ( undefined !== place ) {
+				const running = holders( dir, { slots, now, alive } );
+				const free = slots.filter( ( n ) => slotFree( dir, n, now, alive ) );
+				if ( place > 0 ) {
+					tell( `${ me.label } is number ${ place + 1 } in the queue (${ queueFile })` );
+				} else if ( ! free.length ) {
+					tell( `${ me.label } waits: all ${ slots.length } slots are taken (${ running.map( ( o ) => o.label ).join( ', ' ) })` );
+				} else if ( ! running.length || hasRoom( await load(), growingOf( running, now ) ) ) {
+					const p = free.reduce( ( got, name ) => got || tryTake( dir, name, { ...owner, since: Date.now() }, { alive } ), null );
 					if ( p ) {
-						return { path: p, overflow: false };
-					}
-				}
-			}
-			const waited = now - start;
-			if ( 0 === place && waited >= overflowAfterMs ) {
-				const l = await load();
-				if ( hasRoom( l ) ) {
-					const p = tryTake( dir, OVERFLOW_SLOT, owner, { now, alive } );
-					if ( p ) {
-						return { path: p, overflow: true };
+						return { path: p };
 					}
 				} else {
-					log( `overflow slot refused: CPU ${ Math.round( l.cpuBusy * 100 ) }% busy, ${ ( l.freeMem / 1024 ** 3 ).toFixed( 1 ) } GB memory free, ${ ( l.freeC / 1024 ** 3 ).toFixed( 1 ) } GB free on C:` );
+					tell( `${ me.label } waits: the machine has no room beside ${ running.map( ( o ) => o.label ).join( ', ' ) }` );
 				}
 			}
-			if ( waited >= maxWaitMs ) {
-				throw new Error( `no heavy slot in ${ dir } after ${ Math.round( waited / 60000 ) } minutes` );
+			if ( Date.now() - start >= maxWaitMs ) {
+				throw new Error( `no heavy slot in ${ dir } after ${ Math.round( ( Date.now() - start ) / 60000 ) } minutes` );
 			}
 			await wait( pollMs );
 		}

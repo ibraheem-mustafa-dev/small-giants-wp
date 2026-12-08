@@ -1,8 +1,7 @@
 // The shared first-come-first-served queue for heavy-run slots (Bean, 2026-11-26: "give order and allow for our parallel tracks
 // to make progress in sync so it's not a race"). It lives in the main checkout's `.claude/queue.md`, whichever worktree or
-// session runs the tool, so every session sees one list. lib/heavy-slot.mjs::acquire adds the job at the bottom, lets it take a
-// slot only while it is among the first as many waiting jobs as there are free slots, and removes it once it holds one (or gives
-// up). A waiting job whose process is gone is dropped by the next reader. Everything above the "Waiting" heading is Bean's text
+// session runs the tool, so every session sees one list. lib/heavy-slot.mjs::acquire adds the job at the bottom, lets only the
+// job at the top look for room and take a slot, and removes it once it holds one (or gives up). A waiting job whose process is gone is dropped by the next reader. Everything above the "Waiting" heading is Bean's text
 // and is kept as written; the list under it is written only by this module, under a short exclusive lock.
 import fs from 'node:fs';
 import path from 'node:path';

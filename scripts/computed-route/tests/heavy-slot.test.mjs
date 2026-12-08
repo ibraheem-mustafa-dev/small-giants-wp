@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { tryTake, isStale, releaseLabel, acquire, hasRoom, ROOM, readOwner } from '../lib/heavy-slot.mjs';
+import { GROWING_MS, GROWTH_BYTES, ROOM, acquire, growingOf, hasRoom, holders, isStale, keepAlive, readOwner, releaseLabel, slotCount, tryTake } from '../lib/heavy-slot.mjs';
 import { parseArgv, runCommand } from '../tools/heavy-slot.mjs';
 import { tempOnC, assertTempOffC } from '../lib/temp-guard.mjs';
 import { readQueue, queuePlace, withQueueLock } from '../lib/heavy-queue.mjs';
@@ -33,20 +33,50 @@ test( 'a leased slot is freed once its lease runs out, and release frees only th
 	assert.equal( fs.existsSync( path.join( dir, 'slot-2' ) ), true, 'another label\'s slot stays' );
 } );
 
-test( 'acquire takes the overflow slot only after the wait and only when the machine has room', async ( t ) => {
+const GB = 1024 ** 3;
+
+test( 'the number of slots follows the machine: cores, then memory, and never fewer than two', () => {
+	assert.deepEqual( [ [ 8, 16 ], [ 32, 61.6 ], [ 32, 256 ], [ 64, 16 ], [ 2, 4 ] ].map( ( [ cores, mem ] ) => slotCount( { cores, totalMem: mem * GB } ) ), [ 2, 7, 8, 2, 2 ] );
+} );
+
+test( 'MUST FAIL if a run waits while the machine has room: every free slot is taken at once, and with none free it waits for one', async ( t ) => {
 	const dir = tmp();
 	t.after( () => fs.rmSync( dir, { recursive: true, force: true } ) );
-	for ( const n of [ 'slot-1', 'slot-2' ] ) {
-		tryTake( dir, n, { label: 'x', pid: process.pid } );
-	}
+	const slots = [ 'slot-1', 'slot-2', 'slot-3' ];
+	const go = ( label, extra = {} ) => acquire( { dir, slots, owner: { label, pid: process.pid }, load: async () => ( { ...room, freeMem: 60 * GB } ), wait: async () => assert.fail( `${ label } waited` ), ...extra } );
+	assert.deepEqual( [ await go( 'a' ), await go( 'b' ), await go( 'c' ) ].map( ( g ) => path.basename( g.path ) ), slots );
+	assert.deepEqual( holders( dir, { slots } ).map( ( o ) => o.label ), [ 'a', 'b', 'c' ] );
+	const said = [];
+	const got = await go( 'd', { log: ( m ) => said.push( m ), wait: async () => fs.rmSync( path.join( dir, 'slot-2' ), { recursive: true, force: true } ) } );
+	assert.equal( path.basename( got.path ), 'slot-2' );
+	assert.match( said[ 0 ], /all 3 slots are taken \(a, b, c\)/ );
+} );
+
+test( 'MUST FAIL if a busy machine takes a second run, or if a lone run waits for room', async ( t ) => {
+	const dir = tmp();
+	t.after( () => fs.rmSync( dir, { recursive: true, force: true } ) );
+	const first = await acquire( { dir, owner: { label: 'lone', pid: process.pid }, load: async () => busy, wait: async () => assert.fail( 'a lone run never waits' ) } );
+	assert.equal( path.basename( first.path ), 'slot-1' );
 	let polls = 0;
-	const got = await acquire( { dir, owner: { label: 'me', pid: process.pid }, overflowAfterMs: 0, wait: async () => {
-		polls++;
-	}, load: async () => ( polls < 2 ? busy : room ) } );
-	assert.equal( got.overflow, true );
+	await acquire( { dir, owner: { label: 'beside', pid: process.pid }, load: async () => ( polls < 2 ? busy : { ...room, freeMem: 60 * GB } ), wait: async () => {
+		assert.ok( ++polls < 9, 'it starts once there is room' );
+	} } );
 	assert.equal( polls, 2, 'refused while the machine was busy' );
-	assert.equal( path.basename( got.path ), 'slot-3' );
-	await assert.rejects( acquire( { dir, owner: { label: 'late', pid: process.pid }, overflowAfterMs: 0, maxWaitMs: 0, wait: async () => {}, load: async () => room } ), /no heavy slot/ );
+	await assert.rejects( acquire( { dir, owner: { label: 'late', pid: process.pid }, maxWaitMs: 0, wait: async () => {}, load: async () => busy } ), /no heavy slot/ );
+} );
+
+test( 'MUST FAIL if a run that has just started counts as having taken its memory', ( t ) => {
+	const now = Date.now();
+	const growing = growingOf( [ { since: now - 1000 }, { since: now - GROWING_MS - 1 }, { label: 'no start recorded' } ], now );
+	assert.equal( growing, 1 );
+	const load = { ...room, freeMem: ROOM.freeMemBytes + GROWTH_BYTES - 1 };
+	assert.deepEqual( [ hasRoom( load, 0 ), hasRoom( load, 1 ) ], [ true, false ] );
+	const dir = tmp();
+	t.after( () => fs.rmSync( dir, { recursive: true, force: true } ) );
+	const p = tryTake( dir, 'slot-1', { label: 'x', pid: process.pid, since: now } );
+	keepAlive( [ p ], { label: 'x', pid: process.pid } )();
+	assert.equal( readOwner( p ).since, now, 'the heartbeat keeps the start time' );
+	assert.ok( readOwner( p ).beat >= now );
 } );
 
 test( 'MUST FAIL: the queue is first come, first served: a later waiter cannot take the free slot while an earlier one waits', async ( t ) => {
@@ -58,8 +88,8 @@ test( 'MUST FAIL: the queue is first come, first served: a later waiter cannot t
 	const alive = ( pid ) => pid === process.pid || 4242 === pid;
 	queuePlace( { file, lockDir: dir, me: { label: 'first', pid: 4242 }, alive } );
 	let polls = 0;
-	const got = await acquire( { dir, owner: { label: 'second', pid: process.pid }, alive, queueFile: file, overflowAfterMs: 1e9, load: async () => room, wait: async () => {
-		polls++;
+	const got = await acquire( { dir, owner: { label: 'second', pid: process.pid }, alive, queueFile: file, load: async () => ( { ...room, freeMem: 60 * GB } ), wait: async () => {
+		assert.ok( ++polls < 9, 'it starts once the earlier waiter has gone' );
 		assert.equal( fs.existsSync( path.join( dir, 'slot-2' ) ), false, 'the free slot is left for the earlier waiter' );
 		assert.deepEqual( readQueue( file ).entries.map( ( e ) => e.label ), [ 'first', 'second' ] );
 		const q = fs.readFileSync( file, 'utf8' ).split( /\r?\n/ ).filter( ( l ) => ! l.includes( 'first' ) ).join( '\n' );
@@ -71,16 +101,12 @@ test( 'MUST FAIL: the queue is first come, first served: a later waiter cannot t
 	assert.match( fs.readFileSync( file, 'utf8' ), /^A note about the queue./, 'the text above the list is kept' );
 } );
 
-test( 'MUST FAIL: with two free slots the second waiter starts at once; a waiter whose process is gone or whose beat is old is dropped', async ( t ) => {
+test( 'MUST FAIL: a waiter whose process is gone or whose beat is old is dropped, so it holds nobody up', ( t ) => {
 	const dir = tmp();
 	t.after( () => fs.rmSync( dir, { recursive: true, force: true } ) );
 	const file = path.join( dir, 'queue.md' );
 	const alive = ( pid ) => pid === process.pid || 4242 === pid;
 	queuePlace( { file, lockDir: dir, me: { label: 'first', pid: 4242 }, alive } );
-	const got = await acquire( { dir, owner: { label: 'second', pid: process.pid }, alive, queueFile: file, wait: async () => assert.fail( 'two free slots: no wait' ) } );
-	assert.ok( got.path );
-	assert.deepEqual( readQueue( file ).entries.map( ( e ) => e.label ), [ 'first' ] );
-	fs.rmSync( got.path, { recursive: true, force: true } );
 	queuePlace( { file, lockDir: dir, me: { label: 'gone', pid: 999999 }, alive: () => true } );
 	assert.equal( queuePlace( { file, lockDir: dir, me: { label: 'late', pid: process.pid }, alive } ), 1, 'the dead waiter is dropped; first stays ahead' );
 	const old = fs.readFileSync( file, 'utf8' ).replace( /beat (\d+)/, () => `beat ${ Date.now() - 10 * 60 * 1000 }` );
