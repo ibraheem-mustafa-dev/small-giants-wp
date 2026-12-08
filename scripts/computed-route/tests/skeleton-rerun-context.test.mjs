@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from '../lib/db.mjs';
-import { rerunSkeletons } from '../lib/skeleton-rerun.mjs';
+import { blocksOfRows, refreshIntakeSkeletons, rerunSkeletons } from '../lib/skeleton-rerun.mjs';
 import { loadFacts } from '../lib/skeleton-facts.mjs';
 import { intakeContext } from '../skeleton.mjs';
 
@@ -61,5 +61,17 @@ test( 'a breakpoints argument wins over the saved intake.json', () => {
 	const seen = [];
 	rerunSkeletons( { client: CLIENT, db, repo: f.repo, skeletons: f.skeletons, breakpoints: [ { thresholds: [ { value: 600 } ] } ], propose: spy( seen ) } );
 	assert.deepEqual( seen[ 0 ].thresholds, [ 600 ] );
+	f.done();
+} );
+
+test( 'MUST FAIL: the looks of every block the saved rows name, chosen or scored, are built in one batch before anything is proposed', () => {
+	const f = fixture();
+	const rows = [ { block: 'sgs/hero', candidates: [ { block: 'sgs/hero' }, { block: 'sgs/container' } ] }, { block: null, candidates: [] }, { block: 'sgs/text' } ];
+	// The surface is recorded as one the run failed to read, so nothing is proposed and only the batch is under test.
+	const skeletons = { 'site-footer': { ...f.skeletons[ 'site-footer' ], gap: 'not read', rows }, empty: { id: 'S-15', kind: 'page', name: 'Empty', gap: 'not read' } };
+	assert.deepEqual( blocksOfRows( skeletons ), [ 'sgs/hero', 'sgs/container', 'sgs/text' ] );
+	const calls = [];
+	refreshIntakeSkeletons( { intake: { skeletons: { 'site-footer': skeletons[ 'site-footer' ] } }, client: CLIENT, db, repo: f.repo, prepare: ( ...a ) => calls.push( a ) } );
+	assert.deepEqual( calls, [ [ [ 'sgs/hero', 'sgs/container', 'sgs/text' ], CLIENT, { repo: f.repo } ] ] );
 	f.done();
 } );

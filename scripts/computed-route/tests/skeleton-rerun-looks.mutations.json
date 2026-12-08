@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/skeleton-rerun.mjs",
+		"find": "prepare( blocksOfRows( intake.skeletons ), client, { repo } );",
+		"replace": "",
+		"why": "each look is built on its own, minutes a block"
+	},
+	{
+		"file": "lib/skeleton-rerun.mjs",
+		"find": "[ r.block, ...( r.candidates || [] ).map( ( c ) => c.block ) ]",
+		"replace": "[ r.block ]",
+		"why": "the looks of the scored blocks are left to be built one by one"
+	}
+]

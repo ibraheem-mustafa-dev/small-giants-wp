@@ -14,6 +14,7 @@ import { templateKey } from './fact-key.mjs';
 import { proposalContext, assertSkeletonPaints } from './skeleton-context.mjs';
 import { assertCurrent, sourcesOf } from './freshness.mjs';
 import { fingerprintsOf } from './identity.mjs';
+import { prepareLooks } from './setting-record.mjs';
 
 // The template keys (`<component>/<tpl>`) whose own animation loops a translate for ever, from intake.json's re-derived
 // motion inventory (`inventory.animations.records`, FR-48-25): the mechanism of a marquee track, read from the record, never
@@ -102,9 +103,14 @@ const entryOf = ( slug, was, r, inventory ) => ( {
 	inventory: summaryOf( inventory ), rows: rowsOf( slug, r.proposal, inventory ), counts: r.proposal.counts, problems: r.problems,
 } );
 
+// Every block the saved rows name, chosen or scored: the looks a proposal from the same inventories reads.
+export const blocksOfRows = ( skeletons ) => [ ...new Set( Object.values( skeletons ).flatMap( ( s ) => ( s.rows || [] ).flatMap( ( r ) => [ r.block, ...( r.candidates || [] ).map( ( c ) => c.block ) ] ) ).filter( Boolean ) ) ];
+
 // intake.json with its `skeletons` proposed again offline and collapsed as the intake run collapses them. A surface
-// whose inventory was not saved keeps its old entry and is listed in `missing`. Returns { intake, missing, before, after }.
-export function refreshIntakeSkeletons( { intake, client, db, repo = REPO, allowMissingPaint = [] } ) {
+// whose inventory was not saved keeps its old entry and is listed in `missing`. The looks the saved rows name are built first in one parallel batch (`prepare`, lib/setting-record.mjs::prepareLooks):
+// the proposal itself builds each missing look on its own, minutes a block. Returns { intake, missing, before, after }.
+export function refreshIntakeSkeletons( { intake, client, db, repo = REPO, allowMissingPaint = [], prepare = prepareLooks } ) {
+	prepare( blocksOfRows( intake.skeletons ), client, { repo } );
 	const run = rerunSkeletons( { client, db, repo, allowMissingPaint, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), breakpoints: intake.breakpoints || [], pageMap: intake.pageMap || [] } );
 	const entries = Object.keys( intake.skeletons ).filter( ( slug ) => ! run.absorbed[ slug ] ).map( ( slug ) => run.surfaces[ slug ]?.entry || { surface: slug, ...intake.skeletons[ slug ] } );
 	const c = collapseSkeletons( entries );
