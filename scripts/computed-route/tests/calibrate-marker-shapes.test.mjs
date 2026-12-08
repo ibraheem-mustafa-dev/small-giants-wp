@@ -69,8 +69,9 @@ test( 'MUST FAIL (card-grid justifyItems no choice markers): a per-device choice
 test( 'negative control: settings that already had markers keep exactly them', () => {
 	// A per-device {x, y} offset, a per-device length, a flat rotation and a colour: unchanged shapes.
 	assert.deepEqual( markers( 'sgs/nav-bar-menu', 'triggerDetachOffset' )[ 0 ]?.label, rowOf( 'sgs/nav-bar-menu', 'triggerDetachOffset' ) ? 'tiers-xy' : undefined );
+	// A per-device radius with no corner control is marked as corners and as one length per device: whichever its block reads lands.
 	const rad = markers( 'sgs/nav-drawer-menu', 'itemBadgeBorderRadius' );
-	assert.deepEqual( rad.map( ( m ) => m.label ), [ 'length' ] );
+	assert.deepEqual( rad.map( ( m ) => m.label ), [ 'corners-tiers', 'tiers-radius' ] );
 	const colour = markers( 'sgs/nav-drawer-menu', 'itemBadgeColour' );
 	assert.deepEqual( colour.map( ( m ) => m.label ), [ 'hex' ] );
 	// A per-device transform whose tiers hold lengths, not numbers, is not taken for a rotation.

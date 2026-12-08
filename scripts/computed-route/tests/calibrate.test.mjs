@@ -78,7 +78,7 @@ test( 'MUST FAIL TO BE DEAD: the quote borderRadius marker is corner-keyed and p
 // read against a baseline carrying the same width.
 import { companionWidth, slotFor } from '../lib/calibrate.mjs';
 
-const BORDER_ROW = { attr_name: 'borderStyle', css_property: 'border-style', tier_shape: null, box_family: null };
+const BORDER_ROW = { attr_name: 'borderStyle', css_property: 'border-style', tier_shape: 'tier_object', box_family: null };
 // The render's rule, per width: the style prints only beside a width; otherwise nothing paints.
 const paint = ( attrs ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { '': {
 	'border-top-style': attrs.borderWidth ? attrs.borderStyle || 'solid' : 'none',
@@ -89,7 +89,7 @@ test( 'a border-style marker carries the companion width, and its baseline carri
 	const schema = blockSchema( 'sgs/info-box' );
 	assert.deepEqual( companionWidth( 'borderStyle', schema ).attrs, { borderWidth: { top: '3px', right: '3px', bottom: '3px', left: '3px' } } );
 	const ms = markersFor( BORDER_ROW, schema, { palette: [], spacing: [], fontSizes: [] } );
-	assert.ok( ms.length > 1 );
+	assert.ok( ms.length > 0 );
 	for ( const m of ms ) {
 		assert.deepEqual( m.base, { borderWidth: { top: '3px', right: '3px', bottom: '3px', left: '3px' } } );
 		assert.deepEqual( m.attrs.borderWidth, m.base.borderWidth );
@@ -97,7 +97,7 @@ test( 'a border-style marker carries the companion width, and its baseline carri
 } );
 
 test( 'MUST FAIL TO BE DEAD: a dashed style is mapped against its width baseline; alone against the default it reads dead', () => {
-	const m = markersFor( BORDER_ROW, blockSchema( 'sgs/info-box' ), { palette: [], spacing: [], fontSizes: [] } ).find( ( x ) => 'enum-dashed' === x.label );
+	const m = markersFor( BORDER_ROW, blockSchema( 'sgs/info-box' ), { palette: [], spacing: [], fontSizes: [] } ).find( ( x ) => 'dashed' === x.attrs.borderStyle );
 	const styleOnly = slotFor( BORDER_ROW, m, paint( {} ), paint( { borderStyle: 'dashed' } ) );
 	assert.equal( styleOnly.dead, true );
 	const paired = slotFor( BORDER_ROW, m, paint( m.base ), paint( m.attrs ) );

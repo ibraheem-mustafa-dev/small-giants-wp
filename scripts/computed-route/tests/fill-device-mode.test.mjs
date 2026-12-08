@@ -90,7 +90,7 @@ test( 'MUST FAIL: the node\'s calibration view paints each width in the mode in 
 test( 'MUST FAIL: a round capsule on the phone over a pill above it is written to the trigger\'s shared radius for the phone\'s width, with no row left over', () => {
 	const r = ask( PHONE_ICON, 'border-radius', '999px' );
 	assert.equal( r.status, 'written' );
-	assert.deepEqual( r.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'triggerBorderRadius', '999px' ] ] );
+	assert.deepEqual( r.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'triggerBorderRadius', { mobile: '999px' } ] ] );
 	assert.deepEqual( Object.keys( r.included ).map( Number ), [ 375 ], 'the pill already paints 999px above the phone' );
 	assert.equal( r.modeGaps, undefined );
 } );
@@ -174,7 +174,7 @@ test( 'negative control: the same border style on a node drawn as a pill at ever
 	assert.equal( r.status, 'written' );
 	assert.deepEqual( r.writes.map( ( w ) => w.attr ), [ 'pillBorderStyle' ] );
 	assert.equal( r.modeGaps, undefined );
-	assert.equal( JSON.stringify( r.writes ), JSON.stringify( [ { attr: 'pillBorderStyle', value: 'dashed', merge: 'replace' } ] ) );
+	assert.equal( JSON.stringify( r.writes ), JSON.stringify( [ { attr: 'pillBorderStyle', value: { desktop: 'dashed' }, merge: 'deep' } ] ) );
 } );
 
 test( 'nodeCalFor: the view of a node is its per-width calibration, the block\'s own paint without a node, and a block with no fixture is judged as before', () => {
@@ -202,7 +202,7 @@ const ladderRun = ( node ) => {
 
 test( 'MUST FAIL: a ladder write of the pill\'s border style leaves the phone\'s widths as a row of their own, never answered by the pill\'s setting', () => {
 	const { r, node } = ladderRun( PHONE_ICON );
-	assert.equal( node.attributes.pillBorderStyle, 'solid' );
+	assert.deepEqual( node.attributes.pillBorderStyle, { desktop: 'solid' } );
 	assert.deepEqual( r.answered.map( ( a ) => a.widths ), [ [ 768, 1440 ] ] );
 	assert.equal( r.unmapped.length, 1 );
 	assert.deepEqual( r.unmapped[ 0 ].modeWidths, [ 375 ] );
@@ -212,7 +212,7 @@ test( 'MUST FAIL: a ladder write of the pill\'s border style leaves the phone\'s
 
 test( 'negative control: the same ladder write on a node drawn as a pill at every width answers every width and leaves no row', () => {
 	const { r, node } = ladderRun( PILL_ONLY );
-	assert.equal( node.attributes.pillBorderStyle, 'solid' );
+	assert.deepEqual( node.attributes.pillBorderStyle, { desktop: 'solid' } );
 	assert.deepEqual( r.answered.map( ( a ) => a.widths ), [ [ 375, 768, 1440 ] ] );
 	assert.deepEqual( r.unmapped, [] );
 } );

@@ -64,15 +64,16 @@ test( 'MUST FAIL: the grouping differs per tier', () => {
 } );
 
 test( 'MUST FAIL: a setting that holds one radius is never handed unequal corners', () => {
-	const label = ( siblings, prop = CORNERS[ 0 ] ) => radius( 'sgs/label', prop, widths( siblings[ prop ][ 375 ] ), siblings );
-	const unequal = label( corners( [ '8px', '4px', '8px', '4px' ] ) );
+	// The burger holds one length per device (sgs_emit_responsive_css) and ignores a corner object.
+	const burger = ( siblings, prop = CORNERS[ 0 ] ) => radius( 'sgs/nav-bar-menu', prop, widths( siblings[ prop ][ 375 ] ), siblings, cal( { burgerBorderRadius: setting( 'border-radius' ) } ) );
+	const unequal = burger( corners( [ '8px', '4px', '8px', '4px' ] ) );
 	assert.equal( unequal.gap, 'shape' );
 	assert.match( unequal.detail, /holds one value for every corner/ );
 	assert.equal( unequal.writes, undefined, 'nothing is written wrong' );
-	const equal = label( corners( [ '8px', '8px', '8px', '8px' ] ) );
-	assert.deepEqual( equal.writes, [ { attr: 'borderRadius', value: '8px', merge: 'replace' } ] );
+	const equal = burger( corners( [ '8px', '8px', '8px', '8px' ] ) );
+	assert.deepEqual( equal.writes, [ { attr: 'burgerBorderRadius', value: { mobile: '8px', tablet: '8px', desktop: '8px' }, merge: 'deep' } ] );
 	// Negative control: one unit apart is unequal.
-	assert.equal( label( corners( [ '8px', '8px', '8px', '9px' ] ) ).gap, 'shape' );
+	assert.equal( burger( corners( [ '8px', '8px', '8px', '9px' ] ) ).gap, 'shape' );
 } );
 
 test( 'MUST FAIL: a single border colour is written only when every painted side agrees; hover is judged the same way', () => {

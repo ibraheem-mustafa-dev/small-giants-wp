@@ -97,14 +97,14 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "if ( m.not && test( el, m.not ) ) {",
+		"find": "if ( m.not && [].concat( m.not ).some( ( n ) => test( el, n ) ) ) {",
 		"replace": "if ( false ) {",
 		"why": "the brand wordmark is also read as the card's tag"
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"not\": {",
-		"replace": "\"nope\": {",
+		"find": "\"not\": {\n\t\t\t\t\t\t\t\"position\": [\n",
+		"replace": "\"nope\": {\n\t\t\t\t\t\t\t\"position\": [\n",
 		"why": "the tag locator no longer excludes the brand wordmark"
 	}
 ]
