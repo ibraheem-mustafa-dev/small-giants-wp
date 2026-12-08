@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { STEP_IDS, buildSteps, commands } from '../lib/foundation-plan.mjs';
+import { STEP_IDS, buildSteps, commands, sha } from '../lib/foundation-plan.mjs';
 import { lookJobs } from '../lib/setting-record.mjs';
 import { readState, runFoundation, stateFile } from '../lib/foundation-run.mjs';
 
@@ -331,7 +331,7 @@ test( 'MUST FAIL: the step names --force accepts are the steps the plan builds, 
 	assert.deepEqual( buildSteps( { client: 'acme', site: SITE, repo: w.repo, targets, ports: w.ports, state: { steps: {} } } ).map( ( s ) => s.id ), STEP_IDS );
 } );
 
-test( 'MUST FAIL: a handoff that changed since the run reruns the handoff check, the intake (without --record, the replay file being there) and what reads them', async () => {
+test( 'MUST FAIL: a handoff that changed since the run reruns the handoff check, the intake and what reads them, and records the draft unless the recording of this version is there', async () => {
 	const w = world();
 	assert.equal( ( await w.go() ).ok, true );
 	write( path.join( w.repo, 'sites', 'acme', 'handoff', 'MANIFEST.json' ), JSON.stringify( { entry_drafts: [ 'Home.dc.html' ], files: [ { path: 'Home.dc.html', sha256: 'CHANGED' } ] } ) );
@@ -339,8 +339,14 @@ test( 'MUST FAIL: a handoff that changed since the run reruns the handoff check,
 	const r = await w.go();
 	assert.equal( r.ok, true, r.lines.join( '\n' ) );
 	assert.deepEqual( ids( w.execs ).slice( 0, 4 ), [ 'handoff-check', 'intake', 'apply-review', 'tokens' ] );
-	assert.equal( w.execs.find( ( e ) => 'intake' === e.id ).args.includes( '--record' ), false, 'the replay file is there, so it is not recorded again' );
+	assert.equal( w.execs.find( ( e ) => 'intake' === e.id ).args.includes( '--record' ), true, 'only the recording of another version is there, so this one is recorded' );
 	assert.equal( statusOf( r ).skeletons, 'ok', 'the draft was read again, so the skeletons are proposed again' );
+	const manifest = JSON.stringify( { entry_drafts: [ 'Home.dc.html' ], files: [ { path: 'Home.dc.html', sha256: 'AGAIN' } ] } );
+	write( path.join( w.repo, 'sites', 'acme', 'handoff', 'MANIFEST.json' ), manifest );
+	write( path.join( w.build, 'intake', 'replay', `${ sha( manifest ) }.har` ), '{}' );
+	w.execs.length = 0;
+	await w.go();
+	assert.equal( w.execs.find( ( e ) => 'intake' === e.id ).args.includes( '--record' ), false, 'negative control: the recording of this version is there, so it is not recorded again' );
 } );
 
 test( 'MUST FAIL: a copy whose blocks differ from the build is synced again, and a plugin build older than its sources is built again, though the state records say done', async () => {

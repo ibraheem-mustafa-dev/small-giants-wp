@@ -7,15 +7,21 @@
 	},
 	{
 		"file": "lib/foundation-plan.mjs",
-		"find": "commands.intake( { client, record: ! hasReplay() } )",
+		"find": "commands.intake( { client, record: ! replayCurrent() } )",
 		"replace": "commands.intake( { client, record: true } )",
 		"why": "the draft is recorded again though its replay file is there"
 	},
 	{
 		"file": "lib/foundation-plan.mjs",
-		"find": "commands.intake( { client, record: ! hasReplay() } )",
+		"find": "commands.intake( { client, record: ! replayCurrent() } )",
 		"replace": "commands.intake( { client, record: false } )",
 		"why": "the first run never records the draft"
+	},
+	{
+		"file": "lib/foundation-plan.mjs",
+		"find": "commands.intake( { client, record: ! replayCurrent() } )",
+		"replace": "commands.intake( { client, record: ! hasReplay() } )",
+		"why": "another version's recording stands in for this draft's, and intake stops with no replay file"
 	},
 	{
 		"file": "lib/foundation-plan.mjs",

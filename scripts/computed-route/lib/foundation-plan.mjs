@@ -108,6 +108,8 @@ export function buildSteps( ctx ) {
 	};
 	const hasDir = ( d ) => fs.existsSync( d ) && fs.readdirSync( d ).length > 0;
 	const hasReplay = () => fs.existsSync( p.replay ) && fs.readdirSync( p.replay ).some( ( f ) => f.endsWith( '.har' ) );
+	// The recording of the draft as it stands: intake replays the one named by MANIFEST.json's own hash (lib/intake-sandbox.mjs::replayPath), so another version's does not serve it.
+	const replayCurrent = () => fs.existsSync( path.join( p.replay, `${ fileSha( p.manifest ) }.har` ) );
 	const gitignoredPresent = () => fs.existsSync( p.facts ) && hasDir( p.inventories ) && hasReplay();
 	const heldBy = ( id, fp, reason ) => ( heldByState( state, id, fp ) ? reason : null );
 	const cmd = async ( id, [ command, args ], next ) => {
@@ -191,7 +193,7 @@ export function buildSteps( ctx ) {
 			holds: () => ( intakeCurrent( { intake: readJson( p.intake ), manifest: readJson( p.manifest ) } ) && gitignoredPresent() ? 'intake.json carries this handoff\'s file hashes and its gitignored files are here' : null ),
 			run: async () => {
 				ran.intake = true;
-				return cmd( 'intake', commands.intake( { client, record: ! hasReplay() } ), `read the stage log; intake takes one to two hours on a loaded machine, so rerun it alone: node ${ ROUTE }/intake.mjs ${ client } --record` );
+				return cmd( 'intake', commands.intake( { client, record: ! replayCurrent() } ), `read the stage log; intake takes one to two hours on a loaded machine, so rerun it alone: node ${ ROUTE }/intake.mjs ${ client } --record` );
 			},
 		},
 		{
