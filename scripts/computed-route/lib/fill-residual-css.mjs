@@ -14,7 +14,7 @@
 //   outside    not a style row (content, a motion record, a walker state), a timing longhand the motion pass owns, or a
 //              state look the block paints and the draft lacks.
 // Only `residual` rows reach the writer, which also refuses (and lists, each with its reason): a block with no Custom CSS
-// setting (framework DB); `display`, and a `position` that takes the element out of flow, with the offsets and transform
+// setting (framework DB); on a surface read open, what shows or hides it (lib/fill-open-machinery.mjs); `display`, and a `position` that takes the element out of flow, with the offsets and transform
 // that place it (the block's own markup decides its structure, and an absolute or sticky element is placed against an ancestor
 // the clone may not share; a fixed one is placed against the screen and is written, and an absolute block root is written where
 // its containing block is the nearest positioned ancestor block in the draft and in the clone, lib/fill-placement-host.mjs); a
@@ -28,6 +28,7 @@
 // a tier); a value the snapshot carries as a token is written as that token's reference (a palette colour, a font family, a
 // font size or spacing preset of the same px).
 import { ownedBySetting } from './fill-residual-owned.mjs';
+import { opensOrCloses } from './fill-open-machinery.mjs';
 import { isCssProperty, canonicalName, initialOf, isInherited } from './css-families.mjs';
 import { measuredHomes, paintAt } from './css-equivalence/effect.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
@@ -264,8 +265,10 @@ function sizedPart( { db, cal, rec, node, axis } ) {
 // The pass. Returns { writes, unmapped (the rows left), answered, notes, ledger, rules (one per written rule: node, block,
 // part, state, range, declarations, css, bytes, reason), refused ([ { node, block, slot, property, state, value, reason } ]),
 // gaps (one per written rule, the customCssGaps shape), backlog (one per distinct block, part, property and state: the
-// framework's gap rows), classes ({ residual, route, unneeded, outside } counts, and causes), bytes }.
-export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), cap = PAGE_CAP_BYTES, facts = null, rootComponent = null } ) {
+// framework's gap rows), classes ({ residual, route, unneeded, outside } counts, and causes), bytes }. opened: the surface was
+// read through its state opener (lib/fill-open.mjs::stateOpener), so its one top-level node's root is the element the state opens.
+export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), cap = PAGE_CAP_BYTES, facts = null, rootComponent = null, opened = false } ) {
+	const tops = nodes.filter( ( n ) => null === n.parent );
 	const out = { writes: [], unmapped: [], answered: [], notes: [], ledger: [], rules: [], refused: [], gaps: [], backlog: [], classes: { residual: 0, route: 0, unneeded: 0, outside: 0 }, causes: {}, bytes: 0 };
 	const byNode = new Map();
 	for ( const row of perNode( unmapped ) ) {
@@ -366,6 +369,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const sized = SIDE_AXIS[ prop ] && '' === target.slot && ! state ? sizedPart( { db, cal, rec, node, axis: SIDE_AXIS[ prop ] } ) : null;
 			if ( sized ) {
 				refuse( r, `${ prop }: ${ sized.attr } holds the draft's whole ${ 'w' === SIDE_AXIS[ prop ] ? 'width' : 'height' } on ${ sized.slot }, the root's box, so the root's own padding is already inside it` );
+				continue;
+			}
+			if ( opened && opensOrCloses( { cal, slot: target.slot, prop, state, root: '' === target.slot && 1 === tops.length && tops[ 0 ].index === rec.index } ) ) {
+				refuse( r, `${ prop }: the draft was read with this surface open, and the block decides whether it shows; a resting rule would keep it showing when closed` );
 				continue;
 			}
 			if ( 'display' === prop ) {

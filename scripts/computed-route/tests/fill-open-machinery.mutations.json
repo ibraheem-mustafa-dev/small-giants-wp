@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "if ( opened && opensOrCloses(",
+		"replace": "if ( opensOrCloses(",
+		"why": "a surface never read open would lose the values that show its parts"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "if ( opened && opensOrCloses(",
+		"replace": "if ( false && opensOrCloses(",
+		"why": "what the open read shows would be a resting rule"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "1 === tops.length && ",
+		"replace": "",
+		"why": "the first block of a modal's content would be taken for the opened element"
+	},
+	{
+		"file": "lib/fill-open-machinery.mjs",
+		"find": "if ( state || ! HIDES[ prop ] ) {",
+		"replace": "if ( ! HIDES[ prop ] ) {",
+		"why": "a hover look of the opened root would be refused"
+	},
+	{
+		"file": "lib/fill-open-machinery.mjs",
+		"find": "if ( state || ! HIDES[ prop ] ) {",
+		"replace": "if ( state ) {",
+		"why": "every leftover of the opened root would be refused"
+	},
+	{
+		"file": "lib/fill-open-machinery.mjs",
+		"find": "return root || WIDTHS.some(",
+		"replace": "return WIDTHS.some(",
+		"why": "a root whose block's look shows it would keep its open rule"
+	},
+	{
+		"file": "lib/fill-open-machinery.mjs",
+		"find": "return root || WIDTHS.some(",
+		"replace": "return root || ! WIDTHS.some(",
+		"why": "a part the block hides at rest would be shown and one it shows refused"
+	}
+]
