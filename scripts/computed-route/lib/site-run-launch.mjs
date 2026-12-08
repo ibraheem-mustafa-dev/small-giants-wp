@@ -1,4 +1,5 @@
-// Launches one site-run.mjs and reads back the status.json it wrote (the surface command and the foundation command both use it).
+// Launches one site-run.mjs and reads back the status.json it wrote (the surface command and the foundation command both use it), and one
+// solve.mjs for the site run's solve stage (launchSolve).
 // A run writes sites/<client>/build/qa/site-run/<stamp>/status.json after every stage; the run's folder is the one that was not there
 // before the launch, so the status is found without reading the run's output. `start( args )` starts the command and resolves its
 // exit code (injected in tests; the default is a child process in the route's folder with the output passed through).
@@ -35,13 +36,11 @@ export async function launchSiteRun( { repo = REPO, client, args, start = startS
 // The solve.mjs arguments for one surface (after the script path): `--allow-missing-paint` carries the run's named allowance.
 export const solveArgs = ( { client, site, key, allowMissingPaint = [] } ) => [ '--client', client, '--site', site, '--surface', key, ...( allowMissingPaint.length ? [ '--allow-missing-paint', allowMissingPaint.join( ',' ) ] : [] ) ];
 
-// Runs `node solve.mjs` for one surface from the repo root, its output kept in <build>/qa/solve/<surface>.stage.log, and resolves { code, tail, logFile } (the last
+// Runs `node solve.mjs` for one surface from the repo root, its output kept in `logFile`, and resolves { code, tail, logFile } (the last
 // four lines). The surface's draft is served for the length of the run and its address passed as SGS_DRAFT_URL (lib/solve-draft.mjs: the
 // walker config records the port of an earlier run's server). `start( args, logFile, repo, env )` is the process launch (injected in
 // tests; the default is a child process writing the log), `serve` the draft server.
-export async function launchSolve( { repo = REPO, client, site, key, allowMissingPaint = [], start = startSolve, serve = serveSurfaceDraft } ) {
-	const logFile = path.join( repo, 'sites', client, 'build', 'qa', 'solve', `${ key }.stage.log` );
-	fs.mkdirSync( path.dirname( logFile ), { recursive: true } );
+export async function launchSolve( { repo = REPO, client, site, key, logFile, allowMissingPaint = [], start = startSolve, serve = serveSurfaceDraft } ) {
 	// A draft that cannot be served (a port in use, a folder gone) is a failed Solve with its reason in the log, as a Solve that ran and failed is,
 	// so the stage reports it and the run goes on; it is never a rejection that loses the log.
 	let draft;

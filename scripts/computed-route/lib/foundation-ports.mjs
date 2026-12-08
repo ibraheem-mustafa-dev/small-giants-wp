@@ -2,7 +2,7 @@
 // the functions the plan and the preflight call, so a test supplies fakes and runs none of it.
 //   exec( id, command, args )   runs one command from the repo root, its output written to <logDir>/<id>.log, resolving { code, tail, logFile };
 //                               it first passes lib/site-contact.mjs::assertSiteContact, so SGS_NO_SITE and a protected target stop it before a process starts
-//   launch( args )              lib/site-run-launch.mjs::launchSiteRun for site-run.mjs; solve( { key } ) its launchSolve for solve.mjs (after the same site-contact guard)
+//   launch( args )              lib/site-run-launch.mjs::launchSiteRun for site-run.mjs
 //   freeBytes( dir )            free bytes on the drive holding `dir`
 //   wslAnswers( distro )        whether the WSL distribution runs a trivial command within the probe's time
 //   handoffWarnings( folder )   the handoff check's warnings for a handoff folder (shown by the preflight; never a failure)
@@ -20,7 +20,7 @@
 import fs from 'fs';
 import path from 'path';
 import { execFileSync, spawn } from 'child_process';
-import { launchSiteRun, launchSolve } from './site-run-launch.mjs';
+import { launchSiteRun } from './site-run-launch.mjs';
 import { assertSiteContact } from './site-contact.mjs';
 import { siteCredentials } from './media-upload.mjs';
 import { localBlockHash, md5, TEXT_FILE, lfText } from './deploy-hash.mjs';
@@ -154,10 +154,6 @@ export function realPorts( { repo, client, site, target, logDir, env = process.e
 			} );
 		} ),
 		launch: ( args ) => launchSiteRun( { repo, client, args } ),
-		solve: ( { key, allowMissingPaint = [] } ) => {
-			assertSiteContact( { site, target } );
-			return launchSolve( { repo, client, site, key, allowMissingPaint } );
-		},
 		freeBytes: ( dir ) => {
 			const s = fs.statfsSync( dir );
 			return s.bavail * s.bsize;
