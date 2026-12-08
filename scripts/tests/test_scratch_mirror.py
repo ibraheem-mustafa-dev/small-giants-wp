@@ -214,6 +214,12 @@ class ScratchMirror(unittest.TestCase):
         self.assertIn('reset-shop-pages) [ $# -eq 2 ] || die "usage: reset-shop-pages <local-mediatest-name>"; reset_shop_pages "$2" ;;', src)
         self.assertIn('guard_copy "$name" "$dir" "reset its shop pages"', src[src.index("reset_shop_pages() {"):src.index("list() {")])
 
+    def test_a_new_copys_uploads_folders_keep_their_group_so_one_made_by_root_is_writable_by_the_website(self):
+        body = Path(SCRIPT).read_text(encoding="utf-8")
+        owned = body.index('chown -R www-data:www-data "$dir"')
+        opened = body.index('find "$dir/wp-content/uploads" -type d -exec chmod 2775 {} +')
+        self.assertLess(owned, opened, "chown clears the kept group, so it runs first")
+
     def test_create_makes_the_password_and_the_registration_in_that_order_and_drop_removes_the_registration(self):
         src = Path(SCRIPT).read_text(encoding="utf-8")
         create = src[src.index("create() {"):src.index("drop() {")]

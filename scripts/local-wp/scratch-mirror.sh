@@ -149,6 +149,11 @@ EOF
   # A copy of a scratch copy keeps the mirror it came from (rsync brought its .scratch-source and any .scratch-target).
   [[ " $MIRRORS " == *" $src "* ]] && echo "$src" > "$dir/.scratch-source"
   chown -R www-data:www-data "$dir"
+  # WordPress gives a new uploads folder its parent's mode. With the group kept and writable, a folder made by a command run as root (the
+  # first one of a new month) is still one the website can write to; without it every later upload is refused.
+  if [ -d "$dir/wp-content/uploads" ]; then
+    find "$dir/wp-content/uploads" -type d -exec chmod 2775 {} +
+  fi
 
   flock 9
   echo "Listen $port" >> /etc/apache2/ports.conf
