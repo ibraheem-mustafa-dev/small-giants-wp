@@ -463,6 +463,29 @@ namespace SGS\Blocks\Tests {
 		}
 
 		/**
+		 * MUST FAIL if the placed button loses the look of the theme's raw-HTML button: the same icon before the label at the
+		 * same size, and the drawer stylesheet's minimum height (the button block's own 48px would beat the stylesheet's).
+		 */
+		public function test_button_keeps_the_theme_buttons_icon_and_height(): void {
+			$theme    = dirname( __DIR__, 4 ) . '/theme/sgs-theme/';
+			$template = (string) file_get_contents( $theme . 'templates/archive-product.html' );
+			$sheet    = (string) file_get_contents( $theme . 'assets/css/shop-filters-drawer.css' );
+			$attrs    = \SGS\Blocks\sgs_shop_migrate_button_attrs( $this->table()['copy'] );
+			$this->assertSame( 1, preg_match( '/<button[^>]*sgs-shop-filters__toggle.*?<\/button>/s', $template, $button ) );
+			$this->assertSame( 1, preg_match( '/<svg[^>]*\swidth="(\d+)"/s', $button[0], $size ) );
+			$this->assertSame( 1, preg_match( '/body\.is-enhanced \.sgs-shop-filters__toggle \{[^}]*min-height: ([^;]+);/', $sheet, $height ) );
+			$lines = static function ( string $svg ): array {
+				preg_match_all( '/<line x1="(\d+)" y1="(\d+)" x2="(\d+)" y2="(\d+)"/', $svg, $found, PREG_SET_ORDER );
+				return array_map( static fn( array $line ): array => array_slice( $line, 1 ), $found );
+			};
+			$this->assertCount( 3, $lines( $button[0] ) );
+			$this->assertSame( $lines( $button[0] ), $lines( (string) ( $attrs['iconSvg'] ?? '' ) ) );
+			$this->assertSame( 'before', $attrs['iconPosition'] ?? '' );
+			$this->assertSame( array( 'desktop' => (int) $size[1] ), $attrs['iconSize'] ?? null );
+			$this->assertSame( array( 'desktop' => $height[1] ), $attrs['minHeight'] ?? null );
+		}
+
+		/**
 		 * With no raw-HTML button the block goes just before the shop layout wrapper; a template that has one is left alone.
 		 */
 		public function test_button_inserted_before_the_layout_or_left_alone(): void {
