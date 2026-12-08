@@ -81,9 +81,8 @@ test( 'MUST FAIL: the chip row\'s parts are found and paired with the chips bloc
 	assert.ok( value( 'sgsChipCountBackground' ), 'the count pill\'s fill is written' );
 	assert.ok( value( 'sgsChipSelectedShadow' ), 'the pressed chip\'s shadow is written' );
 	assert.ok( value( 'sgsChipGap' ), 'the row\'s gap is written' );
-	// The chips' text settings hold a CSS length each (the block's PHP reads one length): the border's four equal sides as one width,
-	// the count's size in px, never a per-side object or a bare number.
-	assert.equal( value( 'sgsChipBorderWidth' ), '2px' );
+	// The border width setting holds a width per side (the border control's shape); the count's size is a CSS length, never a bare number.
+	assert.deepEqual( value( 'sgsChipBorderWidth' ), { top: '2px', right: '2px', bottom: '2px', left: '2px' } );
 	assert.equal( value( 'sgsChipCountFontSize' ), '12px' );
 	const modes = evaluateModes( { block: 'woocommerce/product-filter-chips', rules: MODES[ 'woocommerce/product-filter-chips' ].rules, rows, reads } );
 	assert.deepEqual( modes.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsChipCountPill', true ] ] );
@@ -124,7 +123,7 @@ test( 'MUST FAIL: the sort select is found and paired with the sorting block\'s 
 	// browser font is no look of the draft's (the page read's ua:font) and sgsSortFontFamily is not written.
 	assert.deepEqual( attrs, [ 'sgsSortBackground', 'sgsSortBorderColour', 'sgsSortBorderRadius', 'sgsSortBorderWidth', 'sgsSortFontWeight', 'sgsSortHeight' ] );
 	assert.equal( look.writes.find( ( w ) => 'sgsSortHeight' === w.attr ).value, '50px' );
-	assert.equal( look.writes.find( ( w ) => 'sgsSortBorderWidth' === w.attr ).value, '2px', 'a text setting takes the four equal sides as one width' );
+	assert.deepEqual( look.writes.find( ( w ) => 'sgsSortBorderWidth' === w.attr ).value, { top: '2px', right: '2px', bottom: '2px', left: '2px' }, 'the border width setting holds a width per side' );
 	assert.equal( look.settings.sgsSortFontFamily.status, 'not-written' );
 	assert.equal( look.settings.sgsSortHoverBackground.status, 'not-written' );
 	const only = await read( '<article><select><option>Size</option></select></article>', 'shopsort', [ 'sort-select' ] );
