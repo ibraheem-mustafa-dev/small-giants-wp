@@ -108,8 +108,15 @@ export function interactionStates( db ) {
 	return new Set( statesVocabulary( db ).rows.filter( ( r ) => INTERACTION_FAMILIES.includes( r.family ) ).map( ( r ) => r.state ) );
 }
 
-// A text colour and the ground it is read against, held together (holdDefaults).
-const PAIR = [ 'color', 'background-color' ];
+// The ground a text colour is read against, held with it (holdDefaults): the element's background colour, or its background
+// image where the draft rests on a gradient at every width it is drawn (the gradient paints over the colour, so a block that
+// changes its ground colour on a state changes the ground the gradient paints). A gradient clipped to the letters is the
+// text's own paint, never its ground.
+export function groundOf( rest ) {
+	const images = Object.values( rest[ 'background-image' ] || {} );
+	const clipped = Object.values( rest[ 'background-clip' ] || {} ).some( ( v ) => 'text' === String( v ).trim() );
+	return images.length && ! clipped && images.every( ( v ) => /gradient\(/.test( v ) ) ? 'background-image' : 'background-color';
+}
 
 const pathOf = ( effect ) => effect.slice( 0, effect.lastIndexOf( '|' ) );
 const propOf = ( effect ) => effect.slice( effect.lastIndexOf( '|' ) + 1 );
@@ -220,7 +227,7 @@ function holdSlots( cal, node, slot, prop, rest ) {
 // element's colour follows the colour (currentcolor), so it is held with it when no setting of its own resolves.
 // taken: Map attr → value of the node's state settings already written (by a declared look, or a hold from another
 // target): a declared look is never overwritten, and two targets holding one setting at different values is a gap.
-// A text colour and its ground (PAIR) are held together or not at all: holding one alone would put the draft's colour
+// A text colour and its ground (groundOf) are held together or not at all: holding one alone would put the draft's colour
 // beside the block's own hover colour, a pairing neither paints (a brand ground held under a glyph that still swaps to
 // the brand colour vanishes).
 export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads, drafts, held, interaction, taken = new Map() } ) {
@@ -234,13 +241,20 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 	const ctx = stateContext( reads, target.id );
 	const read = ( prop ) => READ_WIDTHS.some( ( w ) => reads.widths?.[ w ]?.[ target.id ]?.styles?.[ prop ] );
 	const declared = ( state, prop ) => [ ...drafts.values() ].some( ( d ) => d.state === state && ! d.pseudo && ( d.prop === prop || longhands( d.prop ).includes( prop ) ) );
+	const ground = groundOf( rest );
+	const pair = [ 'color', ground ];
 	const gapRow = ( prop, state, why ) => ( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] || {} ), reason: `default-state: ${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and nothing holds it (${ why })` } );
 	for ( const state of interaction ) {
 		const look = defaultStateLook( cal, state, rest, ctx.at );
 		const plan = [];
-		for ( const prop of [ ...new Set( Object.values( look ).flatMap( ( s ) => [ ...s ] ) ) ] ) {
+		for ( const changed of [ ...new Set( Object.values( look ).flatMap( ( s ) => [ ...s ] ) ) ] ) {
+			// A change of the ground colour is a change of the ground the draft paints, a gradient's included.
+			const prop = 'background-color' === changed ? ground : changed;
+			if ( plan.some( ( x ) => x.prop === prop ) ) {
+				continue;
+			}
 			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {} );
-			if ( declared( state, prop ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( prop ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
+			if ( declared( state, prop ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( changed ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
 				continue;
 			}
 			const from = follows( state, prop );
@@ -251,10 +265,10 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 			const gap = ! rest[ prop ] ? `the draft's resting ${ prop } was not read on this element` : stateGap( state, held );
 			plan.push( { prop, res: gap ? { status: 'gap', gap } : resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) } );
 		}
-		const pairBroken = PAIR.every( ( p ) => plan.some( ( x ) => x.prop === p ) ) && plan.some( ( x ) => PAIR.includes( x.prop ) && 'written' !== x.res.status );
+		const pairBroken = pair.every( ( p ) => plan.some( ( x ) => x.prop === p ) ) && plan.some( ( x ) => pair.includes( x.prop ) && 'written' !== x.res.status );
 		for ( const { prop, res } of plan ) {
-			if ( pairBroken && PAIR.includes( prop ) && 'written' === res.status ) {
-				out.unmapped.push( gapRow( prop, state, `it is held with ${ PAIR.find( ( p ) => p !== prop ) }, which cannot be` ) );
+			if ( pairBroken && pair.includes( prop ) && 'written' === res.status ) {
+				out.unmapped.push( gapRow( prop, state, `it is held with ${ pair.find( ( p ) => p !== prop ) }, which cannot be` ) );
 			} else if ( 'written' === res.status ) {
 				for ( const w of res.writes ) {
 					if ( taken.has( w.attr ) ) {
