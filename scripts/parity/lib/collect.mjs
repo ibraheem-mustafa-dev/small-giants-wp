@@ -124,12 +124,14 @@ export function resolveFinder( finder ) {
 // walker's, state-passes.mjs::readOpts): `others`, the finders of every other pair in the state on this side, which the
 // paint walk never enters; `textOthers`, those that read text properties, whose elements own their text (an outer pair
 // never reads an inner pair's label, paint.mjs::textCarrier; every other pair where absent); `paintPart`, read the paint properties from the
-// element that paints them (paint.mjs::paintElement).
+// element that paints them (paint.mjs::paintElement); `liveAt` ({ property: slot }, the live side of a generated pair), the
+// part of the block each property's setting paints on (paint.mjs::partElement): a container's padding is read on its inner
+// band. The text, layout and paint properties keep their own element, and a part the block does not print keeps the root's read.
 export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, pathSrc, paintSrc, pseudoProps = null, opts = null ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
 	// eslint-disable-next-line no-new-func
-	const { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape } = new Function( `${ paintSrc }; return { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape };` )();
+	const { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement } = new Function( `${ paintSrc }; return { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement };` )();
 	const el = resolve( finder );
 	if ( ! el ) {
 		return { missing: true };
@@ -306,9 +308,12 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 		}
 		return f;
 	};
+	const parts = Object.fromEntries( Object.entries( run ? {} : opts?.liveAt || {} )
+		.filter( ( [ p ] ) => props.includes( p ) && ! [ ...TEXT_PROPS, ...LAYOUT, ...PAINT ].includes( p ) )
+		.map( ( [ p, slot ] ) => [ p, partElement( el, slot, refPrefix ) ] ).filter( ( [ , e ] ) => e ) );
 	const styles = {};
 	for ( const p of run ? props.filter( ( x ) => ! finder.group && TEXT_PROPS.includes( x ) ) : props ) {
-		const src = TEXT_PROPS.includes( p ) ? ccs : ( LAYOUT.includes( p ) ? lcs : ( PAINT.includes( p ) ? pcs : cs ) );
+		const src = TEXT_PROPS.includes( p ) ? ccs : ( LAYOUT.includes( p ) ? lcs : ( PAINT.includes( p ) ? pcs : ( parts[ p ] ? getComputedStyle( parts[ p ] ) : cs ) ) );
 		if ( src && ! /^icon-/.test( p ) ) {
 			const v = src.getPropertyValue( p ).trim();
 			styles[ p ] = /color$/.test( p ) ? srgb( v ) : ( /gap$/.test( p ) && ( 'normal' === v || ! /(^|-)(flex|grid)$/.test( lcs.display ) ) ? '0px' : v );
@@ -412,7 +417,7 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	let trace;
 	if ( refPrefix ) {
 		// eslint-disable-next-line no-new-func
-		trace = new Function( `return (${ traceSrc });` )()( el, carrier, refPrefix, pathSrc, layoutEl, iconEl, finder.group ? null : decoratedElement( carrier || el ), paintEl );
+		trace = new Function( `return (${ traceSrc });` )()( el, carrier, refPrefix, pathSrc, layoutEl, iconEl, finder.group ? null : decoratedElement( carrier || el ), paintEl, parts );
 	}
 	// The words the element paints: innerText without visually hidden text (a screen-reader link name clipped to nothing,
 	// auto-collect.mjs::collectAuto's srOnly test). An element that paints no words is named by its aria-label, else

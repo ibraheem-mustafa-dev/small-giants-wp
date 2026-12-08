@@ -1,7 +1,7 @@
 // "Does it paint?" (Spec 48 route-accuracy R5, GAP-CHECKLIST 8): a layout difference is proven inert in the open live
 // page instead of judged by a rule. For each tested property whose draft and live values differ on a pair, the draft
 // value is set on the live element the walker read the property from (collect.mjs::collectPair: a layout property from
-// paint.mjs::layoutElement, any other from the pair element), with transitions off, and every box and every line of
+// paint.mjs::layoutElement, one the pair reads on a part, `liveAt`, from that part, any other from the pair element), with transitions off, and every box and every line of
 // text inside the pair and every sibling after it is read before and after, then the element is restored exactly.
 // compare.mjs::isAccepted accepts a row whose value moved nothing (inert), or moved the pair's own box while that box
 // matches the draft (breaks-box: writing it would move a matching box away); a value that moves only the pair's content
@@ -23,12 +23,13 @@ export function candidatesOf( draftSnap, liveSnap ) {
 // draft value would undo a box that may already match the draft, the two sides reaching one paint by different layout,
 // home's process step being a grid with an empty second row where the draft's flex has one) or `moves` (only what is
 // inside the pair or after it moved). finder: the pair's live finder; items: candidatesOf's list;
-// resolveSrc: collect.mjs::resolveFinder's source; paintSrc: paint.mjs::PAINT_SRC. Self-contained.
-export function neutraliseInPage( [ finder, items, resolveSrc, paintSrc ] ) {
+// resolveSrc: collect.mjs::resolveFinder's source; paintSrc: paint.mjs::PAINT_SRC; liveAt: the pair's { property: slot } and
+// prefix the config's refPrefix (paint.mjs::partElement). Self-contained.
+export function neutraliseInPage( [ finder, items, resolveSrc, paintSrc, liveAt = null, prefix = null ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
 	// eslint-disable-next-line no-new-func
-	const { layoutElement } = new Function( `${ paintSrc }; return { layoutElement };` )();
+	const { layoutElement, partElement } = new Function( `${ paintSrc }; return { layoutElement, partElement };` )();
 	const el = resolve( finder );
 	if ( ! el ) {
 		return {};
@@ -60,7 +61,7 @@ export function neutraliseInPage( [ finder, items, resolveSrc, paintSrc ] ) {
 	};
 	const result = {};
 	for ( const { prop, value } of items ) {
-		const target = LAYOUT.includes( prop ) ? layoutElement( el ) : el;
+		const target = LAYOUT.includes( prop ) ? layoutElement( el ) : ( ( liveAt?.[ prop ] && partElement( el, liveAt[ prop ], prefix ) ) || el );
 		// A gap or alignment on an element not laying out with flex or grid paints nothing by construction: no proof.
 		if ( LAYOUT.includes( prop ) && ! /(^|-)(flex|grid)$/.test( getComputedStyle( target ).display ) ) {
 			result[ prop ] = 'moves';
@@ -86,8 +87,8 @@ export function neutraliseInPage( [ finder, items, resolveSrc, paintSrc ] ) {
 
 // Every tested pair of one live state with its verdicts: { [pair name]: { [prop]: verdict } }. Pairs measured as a text run or a group (no one
 // element to set a value on) are skipped. page: the live page in that state; pairs: the state's pairs; draftSnap and
-// liveSnap: the two sides' collected snapshots by pair name.
-export async function neutralisePass( page, pairs, draftSnap, liveSnap, resolveSrc, paintSrc ) {
+// liveSnap: the two sides' collected snapshots by pair name; prefix: the config's refPrefix.
+export async function neutralisePass( page, pairs, draftSnap, liveSnap, resolveSrc, paintSrc, prefix = null ) {
 	const out = {};
 	for ( const p of pairs ) {
 		if ( p.live?.textRun || p.live?.group || 'function' === typeof p.live ) {
@@ -97,7 +98,7 @@ export async function neutralisePass( page, pairs, draftSnap, liveSnap, resolveS
 		if ( ! items.length ) {
 			continue;
 		}
-		const r = await page.evaluate( neutraliseInPage, [ p.live, items, resolveSrc, paintSrc ] ).catch( () => ( {} ) );
+		const r = await page.evaluate( neutraliseInPage, [ p.live, items, resolveSrc, paintSrc, p.liveAt || null, prefix ] ).catch( () => ( {} ) );
 		Object.keys( r ).length && ( out[ p.name ] = r );
 	}
 	return out;

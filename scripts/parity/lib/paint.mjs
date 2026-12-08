@@ -350,5 +350,20 @@ export function iconShape( el ) {
 	return { svg, shape };
 }
 
+// Self-contained. The element of a block (`el`, its root) a setting paints on: the first match of `slot` (a selector inside
+// the block, computed-route's recorded slot) that no nested block holds. `prefix` starts every block's ref class, so a
+// container's inner band is never the band of a container inside it. Null when the block prints no such element.
+export function partElement( el, slot, prefix ) {
+	const nested = ( e ) => {
+		for ( let a = e; a && a !== el; a = a.parentElement ) {
+			if ( prefix && [ ...a.classList ].some( ( c ) => c.startsWith( prefix ) ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	return [ ...el.querySelectorAll( `:scope ${ slot }` ) ].find( ( e ) => ! nested( e ) ) || null;
+}
+
 // The source collectPair and hoverStyles rebuild their paint helpers from.
-export const PAINT_SRC = [ paintElement, textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, lineRows, iconShape ].map( ( f ) => f.toString() ).join( ';\n' );
+export const PAINT_SRC = [ paintElement, textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, lineRows, iconShape, partElement ].map( ( f ) => f.toString() ).join( ';\n' );

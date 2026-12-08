@@ -6,6 +6,7 @@ import { configText } from './pairs.mjs';
 import { skeletonPairs, tplSelector } from './origin-pairs.mjs';
 import { refOf, REF_PREFIX } from './tree.mjs';
 import { openerSource, liveOpenerSource } from './fill-open.mjs';
+import { paintSlots } from './ledger-paint.mjs';
 import { stateDraftSource, stateLiveSource } from './walker-states.mjs';
 
 // The widths a generated config walks (the walker's standard run, Spec 48 §3.6 item 2).
@@ -24,6 +25,26 @@ export function walkerPairs( nodes, tree, inventory = null ) {
 	} );
 	go( tree );
 	return skeletonPairs( nodes, flat.map( ( n ) => refOf( n ) ), { inventory } ).pairs;
+}
+
+// The pairs with `liveAt`: the part of the block each property of a block-root pair is read on live, by the clone ledger's own
+// rule (lib/ledger-paint.mjs::paintSlots: the part the written setting paints, else the one part holding the block's default
+// look). A container's padding sits on its inner band, so read on the wrapper a written 12px is a false 0px row. writes: Fill's
+// write rows; calFor( block, node ): the node's setting record and look. A pair on a part of the block already measures that part.
+export function liveReads( pairs, { nodes, tree, writes, calFor } ) {
+	const flat = [];
+	const go = ( list ) => list.forEach( ( n ) => {
+		flat.push( n );
+		go( n.innerBlocks || [] );
+	} );
+	go( tree );
+	const byRef = new Map( nodes.map( ( n ) => [ refOf( flat[ n.index ] ), n ] ) );
+	return pairs.map( ( p ) => {
+		const n = p.slot ? null : byRef.get( p.ref );
+		const cal = n ? calFor( n.name, n ) : null;
+		const moves = cal ? paintSlots( { slot: '' }, writes.filter( ( w ) => w.node === p.ref ), cal, { paint: cal, targetSlots: new Set( [ '', ...n.targets.map( ( t ) => t.slot ) ] ) } ) : new Map();
+		return moves.size ? { ...p, liveAt: Object.fromEntries( [ ...moves ].map( ( [ prop, m ] ) => [ prop, m.slot ] ) ) } : p;
+	} );
 }
 
 // The CSS selector of a root's draft element: a selector draftRef as written, a tpl finder's own selector
@@ -132,12 +153,13 @@ function statesText( walk, roots ) {
 }
 
 // Both files' names and texts: { baseFile, baseText, fullFile, fullText }. The full file is what Solve and the walker run.
-export function walkerConfigs( { surface, nodes, tree, inventory = null, draftUrl, liveUrl, open, opener = null, divergences, state, walk = null, prime = null } ) {
+// writes and calFor: the run's write rows and setting records, for liveReads.
+export function walkerConfigs( { surface, nodes, tree, inventory = null, draftUrl, liveUrl, open, opener = null, divergences, state, walk = null, prime = null, writes = [], calFor = () => null } ) {
 	const baseFile = `${ surface }.fill-base.mjs`;
 	return {
 		baseFile,
 		baseText: baseConfigText( { surface, draftUrl, liveUrl, open, opener, divergences, state, walk, prime, roots: surfaceRoots( nodes, tree, inventory ) } ),
 		fullFile: `${ surface }.fill.mjs`,
-		fullText: configText( baseFile, surface, walkerPairs( nodes, tree, inventory ) ),
+		fullText: configText( baseFile, surface, liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor } ) ),
 	};
 }

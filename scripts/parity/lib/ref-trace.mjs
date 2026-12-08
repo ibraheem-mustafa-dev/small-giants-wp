@@ -41,8 +41,10 @@ export function elementPath( el, refEl ) {
 // is the element laying out the children (collectPair reads layout properties from it), so layout rows get its path;
 // `iconEl` is the pair's first painted svg, so icon size rows get its path; `decoEl` is the element whose underline
 // collectPair reads (paint.mjs::decoratedElement), so underline rows get its path; `paintEl` is the element painting the
-// ground, shape and border (paint.mjs::paintElement), so paint rows and its size rows (`paint-w`, `paint-h`) get its path.
-export function traceRef( el, carrier, prefix, pathSrc, layoutEl = null, iconEl = null, decoEl = null, paintEl = null ) {
+// ground, shape and border (paint.mjs::paintElement), so paint rows and its size rows (`paint-w`, `paint-h`) get its path;
+// `parts` ({ property: element }) are the parts collectPair read single properties on (opts.liveAt), so each such row gets its
+// part's path (`partPaths`).
+export function traceRef( el, carrier, prefix, pathSrc, layoutEl = null, iconEl = null, decoEl = null, paintEl = null, parts = {} ) {
 	// eslint-disable-next-line no-new-func
 	const path = new Function( `return (${ pathSrc });` )();
 	let refEl = null;
@@ -68,6 +70,7 @@ export function traceRef( el, carrier, prefix, pathSrc, layoutEl = null, iconEl 
 		iconPath: iconEl && r.contains( iconEl ) ? path( iconEl, r ) : null,
 		decoPath: decoEl && r.contains( decoEl ) ? path( decoEl, r ) : null,
 		paintPath: paintEl && r.contains( paintEl ) ? path( paintEl, r ) : null,
+		partPaths: Object.fromEntries( Object.entries( parts ).map( ( [ p, e ] ) => [ p, { path: path( e, r ), tag: tagOf( e ) } ] ) ),
 		tags: { path: tagOf( el ), textPath: tagOf( carrier ), layoutPath: tagOf( layoutEl ), iconPath: tagOf( iconEl ), decoPath: tagOf( decoEl ), paintPath: tagOf( paintEl ) },
 	} );
 	// The enclosing blocks, nearest first: a parent block's setting can paint an element of its child (a form's field
@@ -121,7 +124,8 @@ const pathKey = ( d, t ) => {
 	return 'path';
 };
 // A pseudo layer's row (d.pseudo) takes its element's path plus the pseudo: calibration keys the layer the same way.
-const pathFor = ( d, t ) => ( null == t[ pathKey( d, t ) ] ? t[ pathKey( d, t ) ] : t[ pathKey( d, t ) ] + ( d.pseudo || '' ) );
+const partOf = ( d, t ) => ( 'style' === d.kind && ! d.pseudo && t.partPaths && Object.hasOwn( t.partPaths, d.key ) ? t.partPaths[ d.key ] : null );
+const pathFor = ( d, t ) => partOf( d, t )?.path ?? ( null == t[ pathKey( d, t ) ] ? t[ pathKey( d, t ) ] : t[ pathKey( d, t ) ] + ( d.pseudo || '' ) );
 // The row kinds that name a block and an element: the style rows, and the tag, active and lines rows (sections 20, 23 and
 // 25) that say the same about one measured element. Hover and active rows read their text colour where the text paints.
 const STAMPED = [ 'style', 'hover', 'box', 'tag', 'active', 'lines' ];
@@ -137,7 +141,7 @@ export function stampRefs( diffs, trace ) {
 		d.block = trace.block;
 		d.path = pathFor( d, trace );
 		if ( trace.owners?.length ) {
-			d.owners = trace.owners.map( ( o ) => ( { ref: o.ref, block: o.block, path: pathFor( d, o ), ...( o.tags ? { tag: o.tags[ pathKey( d, o ) ] } : {} ) } ) );
+			d.owners = trace.owners.map( ( o ) => ( { ref: o.ref, block: o.block, path: pathFor( d, o ), ...( o.tags ? { tag: partOf( d, o )?.tag ?? o.tags[ pathKey( d, o ) ] } : {} ) } ) );
 		}
 	}
 	return diffs;

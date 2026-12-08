@@ -1802,7 +1802,7 @@ Measurement correctness, so the next census holds no artefact:
 - A page's parent follows the draft's own page routes (FR-48-30, Bean 2026-11-26), so Indus's flat routes give no section parent; a section's breadcrumb is a menu or content matter, not a page-map parent.
 - A stale Eye Care `page-my-account` template is deleted on the mirror before a re-clone push.
 
-Status: not built (2026-11-12: FR-48-65's table has no `unassessed` row).
+Status: partly built. Built: the walker reads each property of a block on the part its setting paints, named per pair by Fill (`scripts/computed-route/lib/fill-config.mjs::liveReads`, `scripts/parity/lib/collect.mjs::collectPair`; proof: `scripts/computed-route/tests/walker-live-part.test.mjs`). The other items are not built (FR-48-65's table has no `unassessed` row).
 
 ### FR-48-104 -- The default residue pass, and controllable line heights
 

@@ -270,7 +270,7 @@ async function walkSide( browser, side, width, draftStates = null ) {
 			}
 		}
 		// Layout rows proven inert on the live page in this state (GAP-CHECKLIST 8), before any scroll moves it.
-		const inert = 'live' === side && draftStates?.[ state.name ] ? await neutralisePass( page, pairs, draftStates[ state.name ].snap, snap, RESOLVE, PAINT_SRC ) : null;
+		const inert = 'live' === side && draftStates?.[ state.name ] ? await neutralisePass( page, pairs, draftStates[ state.name ].snap, snap, RESOLVE, PAINT_SRC, refPrefix ) : null;
 		// The page's own zero point for positions (the outermost <main>), so a pair's place on the page is compared
 		// without the header above it (ref-traced walks only: compare-state.mjs::flowOffsets). Read at the same scroll
 		// as the pair boxes above: a sticky header that shrinks on scroll moves <main> after any scroll pass.

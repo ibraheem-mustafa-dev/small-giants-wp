@@ -1,0 +1,16 @@
+[
+	{ "file": "../parity/lib/collect.mjs", "find": "( parts[ p ] ? getComputedStyle( parts[ p ] ) : cs )", "replace": "cs", "why": "the part is never read" },
+	{ "file": "../parity/lib/collect.mjs", "find": "props.includes( p ) && ! [ ...TEXT_PROPS", "replace": "! [ ...TEXT_PROPS", "why": "a property the pair does not read gets a part" },
+	{ "file": "../parity/lib/collect.mjs", "find": "! [ ...TEXT_PROPS, ...LAYOUT, ...PAINT ].includes( p )", "replace": "true", "why": "a ground read where it paints names another part" },
+	{ "file": "../parity/lib/collect.mjs", "find": "decoratedElement( carrier || el ), paintEl, parts );", "replace": "decoratedElement( carrier || el ), paintEl );", "why": "the row names the wrapper, not the part" },
+	{ "file": "../parity/lib/paint.mjs", "find": ".find( ( e ) => ! nested( e ) ) || null;", "replace": "[ 0 ] || null;", "why": "a nested container's band is read" },
+	{ "file": "../parity/lib/state-passes.mjs", "find": "'live' === side && p.liveAt", "replace": "p.liveAt", "why": "the draft read takes liveAt too" },
+	{ "file": "../parity/lib/state-passes.mjs", "find": "...( 'live' === side && p.liveAt ? { liveAt: p.liveAt } : {} )", "replace": "", "why": "liveAt never reaches the read" },
+	{ "file": "../parity/lib/ref-trace.mjs", "find": "{ tag: partOf( d, o )?.tag ?? o.tags[ pathKey( d, o ) ] }", "replace": "{}", "why": "an owner's row loses its tag" },
+	{ "file": "../parity/lib/ref-trace.mjs", "find": "const pathFor = ( d, t ) => partOf( d, t )?.path ?? (", "replace": "const pathFor = ( d, t ) => (", "why": "the row's path is the wrapper's" },
+	{ "file": "../parity/lib/neutralise.mjs", "find": "( ( liveAt?.[ prop ] && partElement( el, liveAt[ prop ], prefix ) ) || el )", "replace": "el", "why": "the inert check sets the value on the wrapper" },
+	{ "file": "lib/fill-config.mjs", "find": "const n = p.slot ? null : byRef.get( p.ref );", "replace": "const n = byRef.get( p.ref );", "why": "a part pair gets the root's parts" },
+	{ "file": "lib/fill-config.mjs", "find": "writes.filter( ( w ) => w.node === p.ref )", "replace": "writes", "why": "another block's write names a part" },
+	{ "file": "lib/fill-config.mjs", "find": "liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor } )", "replace": "walkerPairs( nodes, tree, inventory )", "why": "Fill's config names no part" },
+	{ "file": "lib/pairs.mjs", "find": "${ p.liveAt ? `, liveAt: ${ JSON.stringify( p.liveAt ) }` : '' }", "replace": "", "why": "the config text drops liveAt" }
+]
