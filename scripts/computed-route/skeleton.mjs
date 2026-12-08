@@ -36,7 +36,7 @@ import { isServedInventory, servedDecisions, servedMotion } from './lib/key-spac
 import { reviewHtml } from './lib/skeleton-review.mjs';
 import { openRunLedger } from './lib/run-ledger.mjs';
 import { skeletonRunRows } from './lib/run-ledger-skeleton.mjs';
-import { calKeysFor, calTagsFor, calSettingsFor, calPartsFor, statesOfRecord, thresholdsOf, assertSkeletonPaints } from './lib/skeleton-context.mjs';
+import { calKeysFor, calTagsFor, calSettingsFor, calPartsFor, statesOfRecord, thresholdsOf, saleOfFor, assertSkeletonPaints } from './lib/skeleton-context.mjs';
 import { allowMissingPaintArg } from './lib/paint-gate.mjs';
 import { assertCurrent, assertInventoryCurrent, inventorySources } from './lib/freshness.mjs';
 import { carriedIds } from './lib/skeleton-carried.mjs';
@@ -159,7 +159,7 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	// the surface's template, else its page row's.
 	const target = readSurface( repo, client, surface ).target || {};
 	const products = tileProducts( { catalogue, template: target.template ?? pageRows.find( ( row ) => null != target.postId && row.id === target.postId )?.template ?? null, commerce } );
-	const r = propose( { inventory, facts, formLinks, refs, draftLinks: draftLinksFor( { repo, client } ), surface: ctx.slug, surfaceKind: ctx.kind, surfaceName: ctx.name, commerce, products, built: ctx.built, carried: carriedIds( { repo, client, site, rootComponent: served ? ctx.rootComponent : null } ), motion: served ? servedMotion( ctx.motion, ctx.rootComponent ) : ctx.motion, clientDecisions, rootComponent: served ? ctx.rootComponent : null, picks: readPicks( p.picks ), calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: ctx.states, thresholds: ctx.thresholds, pageMap: ctx.pageMap, surfaceId: ctx.id, surfaceRoute: ctx.route, db } );
+	const r = propose( { inventory, facts, formLinks, refs, draftLinks: draftLinksFor( { repo, client } ), surface: ctx.slug, surfaceKind: ctx.kind, surfaceName: ctx.name, commerce, products, saleOf: saleOfFor( { repo, client, catalogue } ), built: ctx.built, carried: carriedIds( { repo, client, site, rootComponent: served ? ctx.rootComponent : null } ), motion: served ? servedMotion( ctx.motion, ctx.rootComponent ) : ctx.motion, clientDecisions, rootComponent: served ? ctx.rootComponent : null, picks: readPicks( p.picks ), calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: ctx.states, thresholds: ctx.thresholds, pageMap: ctx.pageMap, surfaceId: ctx.id, surfaceRoute: ctx.route, db } );
 	// A template's working pieces (the buy box, the bound title, the shop's sorting) replace the draft's imitation of them (data/template-pieces.json).
 	// Paint conservation is then checked again on the tree with the pieces in it, its lines replacing the proposal's; the paint
 	// inside a piece's replaced draft elements that no located part reads is the piece's missing features (lib/template-pieces-context.mjs::piecesPaint).

@@ -12,6 +12,8 @@ import { assertPaints, treeBlocks } from './paint-gate.mjs';
 import { formLinksFor } from './skeleton-form-link.mjs';
 import { detectReferences } from './references.mjs';
 import { draftLinksFor } from './draft-link.mjs';
+import { loadCatalogue } from './catalogue-read.mjs';
+import { flowSale } from './flow-product.mjs';
 
 const CACHE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'cache' );
 
@@ -58,9 +60,13 @@ export function siteOf( { repo, client, slug } ) {
 	return Object.values( surfaces ).find( ( s ) => s && s.intakeSurface === slug )?.site || null;
 }
 
+// The product a choice flow drawn by a component adds to the basket, with the questions that are its attributes
+// (lib/flow-product.mjs), from the client's catalogue.json.
+export const saleOfFor = ( { repo, client, catalogue = loadCatalogue( repo, client ) } ) => ( component ) => flowSale( { folder: path.join( repo, 'sites', client, 'handoff' ), component, catalogue } );
+
 // Everything proposeSkeleton takes beyond the inventory and the decisions, for one intake skeleton. `cache`: a folder of
 // fixture records (tests), else the setting record and the client's look.
 export function proposalContext( { repo, client, slug, id, breakpoints, cache = CACHE } ) {
 	const refs = detectReferences();
-	return { calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: statesOfRecord( { repo, client, id } ), thresholds: thresholdsOf( breakpoints ), formLinks: formLinksFor( { repo, client, refs } ), refs, draftLinks: draftLinksFor( { repo, client } ) };
+	return { calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: statesOfRecord( { repo, client, id } ), thresholds: thresholdsOf( breakpoints ), formLinks: formLinksFor( { repo, client, refs } ), refs, draftLinks: draftLinksFor( { repo, client } ), saleOf: saleOfFor( { repo, client } ) };
 }
