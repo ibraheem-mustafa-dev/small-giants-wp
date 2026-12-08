@@ -51,7 +51,8 @@ const unread = ( cal, slots ) => unreadOf( { db, block: 'sgs/container', cal, sl
 test( 'negative controls: a band that is another box, a block with no band and a root never read leave the settings of the band listed', () => {
 	const cal = calOf();
 	assert.ok( ! unread( cal, [ '' ] ).includes( 'alignContent' ), 'control: one box with the root' );
-	assert.ok( unread( calOf( { width: '600px' } ), [ '' ] ).includes( 'alignContent' ), 'a band narrower than the root' );
+	assert.ok( ! unread( calOf( { width: '600px' } ), [ '' ] ).includes( 'alignContent' ), 'control: a narrower band centred in the root is still the draft element (declaredOneBox)' );
+	assert.ok( unread( calOf( { 'margin-top': '24px' } ), [ '' ] ).includes( 'alignContent' ), 'a band set apart from the root by its own margin is another box' );
 	assert.ok( unread( { ...cal, contentBand: undefined }, [ '' ] ).includes( 'alignContent' ), 'no band named' );
 	assert.ok( unread( cal, [ ITEM ] ).includes( 'alignContent' ), 'the root was not read' );
 } );
