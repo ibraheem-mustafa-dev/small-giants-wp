@@ -42,6 +42,7 @@ export { stateDrafts, ancestorLook, motionHolds };
 import { MOTION_STATE_PROPS, stateHover } from './fill-state-motion.mjs';
 import { scriptGapReason, openSlots, openAsHover } from './fill-state-script.mjs';
 import { partStateSlots } from './fill-state-parts.mjs';
+import { partPresent } from './fill-part-present.mjs';
 import { createPatch, tokenRoute, pickValue, pressVariant, ownedBySetting, applyTokenLooks, conflictRow, ringLook, restShadow } from './fill-state-tokens.mjs';
 import { focusSharesHover, settleFocusRests } from './fill-state-focus.mjs';
 import { stateChoice, choiceConflict } from './fill-choice-state.mjs';
@@ -253,7 +254,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 			if ( plan.some( ( x ) => x.prop === prop ) ) {
 				continue;
 			}
-			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {} );
+			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {} ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) );
 			if ( declared( state, prop ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( changed ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
 				continue;
 			}

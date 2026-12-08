@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-part-present.mjs",
+		"find": "! accepted.has( other ) || ",
+		"replace": "",
+		"why": "a block the render draws internally is judged absent"
+	},
+	{
+		"file": "lib/fill-part-present.mjs",
+		"find": "|| holds( node, other )",
+		"replace": "",
+		"why": "a child the node holds is judged absent"
+	},
+	{
+		"file": "lib/fill-part-present.mjs",
+		"find": "(?=__|--|[^a-z0-9-]|$)",
+		"replace": "(?=[^a-z0-9-]|$)",
+		"why": "an element or modifier of a block is read as another block's name"
+	},
+	{
+		"file": "lib/fill-part-present.mjs",
+		"find": "c.name === name || holds( c, name )",
+		"replace": "c.name === name",
+		"why": "only the direct children are searched"
+	},
+	{
+		"file": "lib/fill-part-present.mjs",
+		"find": "other === block || ",
+		"replace": "",
+		"why": "a block's own root is judged as a child of itself"
+	}
+]
