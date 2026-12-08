@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/site-build-catalogue-axes.mjs",
-		"find": "const old = p.variations.length ? ( s.variationRows || [] ).filter(",
-		"replace": "const old = true ? ( s.variationRows || [] ).filter(",
+		"find": "const rows = p.variations.length ? s.variationRows || [] : [];",
+		"replace": "const rows = s.variationRows || [];",
 		"why": "a product the catalogue gives no variation is swept bare"
 	},
 	{
@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "lib/site-build-catalogue-axes.mjs",
-		"find": "`sets ${ c.priv.length } old variation(s) that miss a choice private, an order holds",
-		"replace": "`sets ${ c.priv.length } old variation(s) that miss a choice private, nobody holds",
+		"find": "`sets ${ c.priv.length } old variation(s) the catalogue does not have private, an order holds",
+		"replace": "`sets ${ c.priv.length } old variation(s) the catalogue does not have private, nobody holds",
 		"why": "the plan line does not say an order holds it"
 	},
 	{
@@ -139,8 +139,18 @@
 	},
 	{
 		"file": "lib/site-build-catalogue-axes.mjs",
-		"find": "( held[ taxOf( a.slug ) ] || [] ).map( decodeName ).includes( n )",
-		"replace": "( held[ taxOf( a.slug ) ] || [] ).includes( n )",
+		"find": "( held[ taxOf( a.slug ) ] || [] ).map( decodeName )",
+		"replace": "( held[ taxOf( a.slug ) ] || [] )",
 		"why": "a choice term WordPress stores escaped (&amp;) is planned as missing on every run"
-	}
+	},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "! price.has( r.sku ) || ", "replace": "", "why": "a variation the record does not have is old, though it gives every choice"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "|| Number( r.price ) !== price.get( r.sku )", "replace": "", "why": "a price that differs is planned"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "'' === r.price || ", "replace": "'' !== r.price && ", "why": "a variation with no price takes the record's"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "undefined !== r.price && 'private' !== r.status", "replace": "undefined !== r.price", "why": "a hidden variation is left"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "undefined !== r.price && ", "replace": "", "why": "a read without prices plans none"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "filter: filters.includes( tax )", "replace": "filter: false", "why": "a choice that is a catalogue filter stays a filter"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": ".filter( ( tax ) => ! p.attributes.some( ( a ) => taxOf( a.slug ) === tax ) )", "replace": ".filter( () => false )", "why": "a choice the record does not have goes"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "const cut = differ( 'got', 'want' );", "replace": "const cut = [];", "why": "a term the record does not have leaves the choice"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "if ( c && route && c.hidden.length ) {", "replace": "if ( false ) {", "why": "a hidden variation of the record is noted"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "axisChanges( p, s, filters )", "replace": "axisChanges( p, s )", "why": "the plan knows the catalogue's filters"}
 ]

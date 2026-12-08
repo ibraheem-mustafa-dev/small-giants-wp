@@ -6,8 +6,9 @@
 //     calibration product: `_sgs_cr_fixture`, `_sgs_fixture` or an `sgs-fixture-` SKU, never touched);
 //   - apply: creates what is missing and only fills what an existing product lacks (a product the catalogue did not make
 //     keeps its name, price and choices; its variations are made only when it has none; a product the route made, whose SKU is
-//     the catalogue's own `sgs-draft-*`, also gains a choice the catalogue added later, with its terms and variations, and its
-//     old variations that miss a choice are trashed, or set private when an order holds one, lib/site-build-catalogue-axes.mjs),
+//     the catalogue's own `sgs-draft-*`, is brought into line with its record: its choices and their terms, its price or its
+//     variations' prices, and each variation the record does not have trashed, or set private when an order holds it,
+//     lib/site-build-catalogue-axes.mjs),
 //     then reads the site again, which must plan nothing, and records each draft id's product id and permalink in catalogue.json's `sites.<site>`;
 //   - the product base the draft's manifest declares is set when the site's differs; a product's address is then the
 //     one the link resolver writes (lib/draft-link.mjs);
@@ -43,7 +44,7 @@ import { catalogueFile, loadCatalogue, productAddress } from './catalogue-read.m
 import { catalogueProblems } from './intake-catalogue-run.mjs';
 import { PHOTO_TO_COME, catalogueApplyPhp, catalogueStatePhp, productBaseFlushPhp } from './site-build-catalogue-php.mjs';
 import { stockFileName, stockKey } from './media-stock.mjs';
-import { attributeFacets, decodeName, facetLack, facetSay, planCategories, planFacets, tallyFacets } from './site-build-catalogue-facets.mjs';
+import { attributeFacets, decodeName, facetLack, facetSay, planCategories, planFacets, tallyFacets, writtenFacets } from './site-build-catalogue-facets.mjs';
 import { axisActs, axisChanges, axisLacks, axisNotes, routeMade } from './site-build-catalogue-axes.mjs';
 import { runToggle } from './site-build-catalogue-toggle.mjs';
 
@@ -90,8 +91,9 @@ function missing( p, s, state, catalogue ) {
 	// A found product of another type keeps its type (planCatalogue's note), so only a simple one takes the simple price: WooCommerce reads a
 	// variable product's own regular price as blank whatever is stored (WC_Product_Variable_Data_Store_CPT::read_product_data), so planning
 	// it there would plan it again on every read.
-	if ( 'simple' === p.type && 'simple' === s.type && '' === s.price ) {
-		out.push( `price ${ p.price }` );
+	// A product the route made takes the record's price; any other only where it has none.
+	if ( 'simple' === p.type && 'simple' === s.type && ( '' === s.price || ( routeMade( p, s ) && Number( s.price ) !== p.price ) ) ) {
+		out.push( `price ${ p.price }${ '' === s.price ? '' : ` (now ${ s.price })` }` );
 	}
 	const onPlaceholder = Boolean( s.image ) && s.image === ( state.images[ PHOTO_TO_COME ] || 0 );
 	if ( ! s.image ) {
@@ -159,9 +161,10 @@ export function planCatalogue( catalogue, state ) {
 	const want = catalogue.productBase || 'product';
 	const productBase = ( state.productBase || 'product' ) !== want ? { from: state.productBase || 'product', to: want } : null;
 	const actions = [];
+	const filters = writtenFacets( catalogue ).map( ( f ) => `pa_${ f.slug }` );
 	for ( const p of catalogueProducts( catalogue ) ) {
 		const s = state.products.find( ( x ) => x.draftId === p.draftId ) || { id: 0 };
-		const step = { draftId: p.draftId, product: p, image: keyOf( p.image ) || PHOTO_TO_COME, photoToCome: ! p.image, gallery: p.gallery.map( keyOf ), hold: heldDraft( p ) };
+		const step = { draftId: p.draftId, product: p, image: keyOf( p.image ) || PHOTO_TO_COME, photoToCome: ! p.image, gallery: p.gallery.map( keyOf ), hold: heldDraft( p ), filters };
 		const address = productAddress( catalogue, p );
 		if ( ! s.id ) {
 			const imgs = [ p.image, ...p.gallery ].filter( Boolean ).filter( ( i ) => ! state.images[ keyOf( i ) ] ).length;
@@ -174,9 +177,9 @@ export function planCatalogue( catalogue, state ) {
 			continue;
 		}
 		const route = routeMade( p, s );
-		const axes = axisChanges( p, s );
+		const axes = axisChanges( p, s, filters );
 		notes.push( ...axisNotes( p, s, axes, route ) );
-		// An old variation that misses a choice does not hold its SKU's place (the write skips it too).
+		// An old variation does not hold its SKU's place (the write skips it too).
 		const missed = route && axes ? new Set( [ ...axes.trash, ...axes.priv, ...axes.kept ].map( ( r ) => r.sku ) ) : null;
 		const lack = [ ...( route && axes ? axisLacks( axes ) : [] ), ...missing( p, missed ? { ...s, variations: s.variations.filter( ( k ) => ! missed.has( k ) ) } : s, state, catalogue ) ];
 		const acts = route && axes ? axisActs( axes ) : [];

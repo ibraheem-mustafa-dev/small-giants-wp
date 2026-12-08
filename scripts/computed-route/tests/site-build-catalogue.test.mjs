@@ -42,6 +42,15 @@ test( 'a found product lacking a price, an image, a variation or its draft id is
 	assert.match( plan.actions[ 1 ].say, /found by slug\) lacks price 12, image, its draft id$/ );
 } );
 
+test( 'MUST FAIL: a simple product the route made takes the record\'s price; one it did not make keeps its own', () => {
+	const { catalogue } = setup();
+	const box = catalogue.products.find( ( p ) => 'simple' === p.type );
+	const line = ( extra ) => planCatalogue( catalogue, site( [ found( box, extra ) ] ) ).actions.find( ( a ) => box.draftId === a.draftId );
+	assert.match( line( { price: '10' } ).say, /lacks price 12 \(now 10\)$/ );
+	assert.equal( line( { price: '12.00' } ).action, 'exists' );
+	assert.doesNotMatch( line( { price: '10', sku: 'OTHER', how: 'slug' } ).say, /price/ );
+} );
+
 test( 'MUST FAIL: a simple catalogue product found as another type keeps its type and is planned no simple price, so a fresh read after the apply plans 0', () => {
 	const { catalogue } = setup();
 	const box = catalogue.products.find( ( p ) => 'simple' === p.type );
@@ -95,7 +104,7 @@ test( 'the read PHP writes nothing; the apply PHP publishes last and writes the 
 	assert.match( write, /\$wc->set_status\( 'draft' \)/ );
 	assert.ok( write.indexOf( "'post_status' => 'publish'" ) > write.indexOf( 'WC_Product_Variable::sync' ) );
 	assert.match( write, /_sgs_unit_divisor/ );
-	assert.match( write, /_sgs_pack_size_axis/ );
+	assert.match( write, /update_post_meta\( \$id, '_sgs_pack_size_axis'/ );
 } );
 
 test( 'a dry run reads once and writes nothing; an apply that leaves work fails and still records what exists', () => {

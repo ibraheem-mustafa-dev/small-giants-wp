@@ -1,7 +1,7 @@
 [
 	{"file": "lib/site-build-catalogue.mjs", "find": "const ours = s.sku === p.sku;", "replace": "const ours = true;", "why": "a product found by slug with its own variations gets the catalogue's too"},
-	{"file": "lib/site-build-catalogue.mjs", "find": "if ( 'simple' === p.type && 'simple' === s.type && '' === s.price ) {", "replace": "if ( false ) {", "why": "a missing price is not completed"},
-	{"file": "lib/site-build-catalogue.mjs", "find": "if ( 'simple' === p.type && 'simple' === s.type && '' === s.price ) {", "replace": "if ( 'simple' === p.type && '' === s.price ) {", "why": "a simple price is planned on a found product of another type, which WooCommerce reads as blank on every read, so a fresh read never plans 0"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "if ( 'simple' === p.type && 'simple' === s.type && ( '' === s.price || ( routeMade( p, s ) && Number( s.price ) !== p.price ) ) ) {", "replace": "if ( false ) {", "why": "a missing price is not completed"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "if ( 'simple' === p.type && 'simple' === s.type && ( '' === s.price || ( routeMade( p, s ) && Number( s.price ) !== p.price ) ) ) {", "replace": "if ( 'simple' === p.type && ( '' === s.price || ( routeMade( p, s ) && Number( s.price ) !== p.price ) ) ) {", "why": "a simple price is planned on a found product of another type, which WooCommerce reads as blank on every read, so a fresh read never plans 0"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "if ( s.draftMeta !== p.draftId ) {", "replace": "if ( false ) {", "why": "an adopted product never gets its draft id"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "const lack = p.variations.filter( ( v ) => ! s.variations.includes( v.sku ) );", "replace": "const lack = [];", "why": "a missing variation is not made"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "if ( s.fixture ) {", "replace": "if ( false ) {", "why": "a fixture product is completed"},
@@ -49,7 +49,7 @@
 	{"file": "lib/site-build-catalogue.mjs", "find": "\t\tif ( terms && terms.some( ( v ) => '' === v ) ) {", "replace": "\t\tif ( false ) {", "why": "a term lacking its variesBy value is not completed"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "for ( const a of p.attributes.filter( ( x ) => x.variesBy ) ) {", "replace": "for ( const a of p.attributes ) {", "why": "an unmapped axis is demanded"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "\tif ( held.length ) {\n\t\tnotes.push(", "replace": "\tif ( false ) {\n\t\tnotes.push(", "why": "a held product is not noted"},
-	{"file": "lib/site-build-catalogue.mjs", "find": "gallery: p.gallery.map( keyOf ), hold: heldDraft( p ) };", "replace": "gallery: p.gallery.map( keyOf ), hold: false };", "why": "the write never learns a product is held"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "gallery: p.gallery.map( keyOf ), hold: heldDraft( p ), filters };", "replace": "gallery: p.gallery.map( keyOf ), hold: false, filters };", "why": "the write never learns a product is held"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "out[ img.url ] = stock ? { url: img.url, stem: stockFileName( stock, '' ) } : { url: img.url };", "replace": "out[ img.url ] = { url: img.url };", "why": "a stock photo is never found by the media upload's name"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "v.url ? { ...v } : { ...v, data:", "replace": "v.url ? { url: v.url } : { ...v, data:", "why": "a fetched stock photo loses its name"},
 	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( ! empty( $img['stem'] ) ) {", "replace": "if ( false ) {", "why": "the read and write never look a stock photo up by its file name"},
@@ -88,5 +88,7 @@
 	{"file": "lib/site-build-catalogue-facets.mjs", "find": "&& ! orders.some( shared ) ) {", "replace": ") {", "why": "review 3: categories tied at WooCommerce's 0 count as a deliberate order and are never placed"},
 	{"file": "lib/site-build-catalogue-php.mjs", "find": "'exclude' => $named ? array() : array( $default )", "replace": "'exclude' => array()", "why": "review 6: a default category named other than Uncategorized counts as the product's own"},
 	{"file": "lib/site-build-catalogue-facets.mjs", "find": "&& r.order !== r.place ) ) {", "replace": ") ) {", "why": "review 2.1: an order the route wrote reads as a person's, so a category added later is never placed"},
-	{"file": "lib/site-build-catalogue-php.mjs", "find": "$named = in_array( $default, array_map( $sgs_cat_id, (array) $names ), true );", "replace": "$named = false;", "why": "review 2.4: a catalogue category that is the site's default is planned on every run"}
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$named = in_array( $default, array_map( $sgs_cat_id, (array) $names ), true );", "replace": "$named = false;", "why": "review 2.4: a catalogue category that is the site's default is planned on every run"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "|| ( routeMade( p, s ) && Number( s.price ) !== p.price )", "replace": "", "why": "a route-made simple product's price is brought back to the record's"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "( routeMade( p, s ) && Number( s.price ) !== p.price )", "replace": "Number( s.price ) !== p.price", "why": "another author's price is left"}
 ]

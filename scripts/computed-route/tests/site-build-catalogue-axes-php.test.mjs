@@ -17,7 +17,7 @@ test( 'MUST FAIL: an existing route-made product gains the missing choice and it
 	const dry = run( repo, s.runPhp, false );
 	assert.equal( dry.code, 0 );
 	const line = dry.out.find( ( l ) => /^ {2}complete jar:/.test( l ) );
-	assert.match( line, / lacks the choice Grain \(Fine set\/Coarse set\), .*4 of 4 variations.*; trashes 2 old variation\(s\) that miss a choice \(sgs-draft-jar-6, sgs-draft-jar-12\)$/ );
+	assert.match( line, / lacks the choice Grain \(Fine set\/Coarse set\), .*4 of 4 variations.*; trashes 2 old variation\(s\) the catalogue does not have \(sgs-draft-jar-6, sgs-draft-jar-12\)$/ );
 	assert.equal( norm( s.state() ), norm( seed() ), 'a dry run writes nothing' );
 	const done = run( repo, s.runPhp, true );
 	assert.equal( done.code, 0, done.out.join( '\n' ) );
@@ -41,7 +41,7 @@ test( 'MUST FAIL: an old variation an order holds is set private and reported, n
 	const { repo } = setup();
 	const s = shop( seed( { orders: [ 51 ] } ) );
 	const dry = run( repo, s.runPhp, false );
-	assert.match( dry.out.find( ( l ) => /^ {2}complete jar:/.test( l ) ), /; trashes 1 old variation\(s\) that miss a choice \(sgs-draft-jar-12\); sets 1 old variation\(s\) that miss a choice private, an order holds it \(sgs-draft-jar-6\)$/ );
+	assert.match( dry.out.find( ( l ) => /^ {2}complete jar:/.test( l ) ), /; trashes 1 old variation\(s\) the catalogue does not have \(sgs-draft-jar-12\); sets 1 old variation\(s\) the catalogue does not have private, an order holds it \(sgs-draft-jar-6\)$/ );
 	const done = run( repo, s.runPhp, true );
 	assert.equal( done.code, 0, done.out.join( '\n' ) );
 	assert.ok( done.out.some( ( l ) => /done: jar: variation 51 \(sgs-draft-jar-6\) set private, an order holds it/.test( l ) ), 'the private one is reported' );
@@ -52,7 +52,7 @@ test( 'MUST FAIL: an old variation an order holds is set private and reported, n
 	// A later run leaves it private and plans nothing (a note says it stays).
 	const again = run( repo, s.runPhp, false );
 	assert.ok( again.out.some( ( l ) => /exists jar:/.test( l ) ) );
-	assert.ok( again.out.some( ( l ) => /note: jar: 1 old variation\(s\) that miss a choice stay private \(sgs-draft-jar-6\)/.test( l ) ) );
+	assert.ok( again.out.some( ( l ) => /note: jar: 1 old variation\(s\) the catalogue does not have stay private \(sgs-draft-jar-6\)/.test( l ) ) );
 	assert.equal( children( s.state() ).find( ( k ) => 51 === k.id ).status, 'private' );
 	// An apply over it again leaves the private variation as it is and reports nothing more.
 	const settled = s.state();
@@ -91,6 +91,105 @@ test( 'a product the route did not make is never changed this way: its choices, 
 	assert.deepEqual( Object.keys( st.posts[ 50 ].attrs ).filter( ( t ) => st.posts[ 50 ].attrs[ t ].variation ), [ 'pa_pack-size' ] );
 	assert.deepEqual( children( st ), children( before ) );
 	assert.ok( ! ( 'pa_grain' in st.posts[ 50 ].attrs ) );
+} );
+
+// The jar settled by the route, then changed on the site: its price, a pack of 24 (two variations, one ordered), a Wrap choice, and
+// Origin (a filter of the catalogue) made a choice.
+const drifted = ( repo, sku = null ) => {
+	const s0 = shop( seed() );
+	run( repo, s0.runPhp, true );
+	const st = s0.state();
+	const v = ( own, set ) => ( { type: 'variation', parent: 50, status: 'publish', name: '', slug: '', sku: own, price: '9', thumb: 0, gallery: [], attrs: {}, defaults: {}, vattrs: set, meta: {} } );
+	Object.assign( st.terms, Object.fromEntries( [ term( 90, 'pa_pack-size', '24', '24' ), term( 91, 'pa_wrap', 'Kraft', 'kraft' ) ] ) );
+	st.attrs.pa_wrap = { id: 40, name: 'Wrap' };
+	const jar = st.posts[ 50 ];
+	jar.attrs[ 'pa_pack-size' ].options.push( 90 );
+	jar.attrs.pa_wrap = { id: 40, name: 'pa_wrap', options: [ 91 ], position: 5, visible: true, variation: true };
+	jar.attrs.pa_origin.variation = true;
+	jar.defaults = { 'pa_pack-size': '24', pa_grain: 'coarse-set', pa_wrap: 'kraft' };
+	jar.meta._sgs_pack_size_axis = 'pa_wrap';
+	st.objterms[ 50 ] = { ...st.objterms[ 50 ], 'pa_pack-size': [ 10, 11, 90 ], pa_wrap: [ 91 ] };
+	st.posts[ 150 ] = v( 'sgs-draft-jar-24-fine-set', { 'pa_pack-size': '24', pa_grain: 'fine-set' } );
+	st.posts[ 151 ] = v( 'sgs-draft-jar-24-coarse-set', { 'pa_pack-size': '24', pa_grain: 'coarse-set' } );
+	st.orders = [ 151 ];
+	Object.values( st.posts ).find( ( p ) => 'sgs-draft-jar-12-fine-set' === p?.sku ).price = '1';
+	sku && ( jar.sku = sku );
+	return st;
+};
+const bySku = ( st, sku ) => Object.values( st.posts ).find( ( p ) => sku === p?.sku );
+
+test( 'MUST FAIL: a product the route made is brought back in line with its record: its price, its choices and their terms, and the variations the record does not have; a fresh read plans nothing', () => {
+	const { repo } = setup();
+	const s = shop( drifted( repo ) );
+	const dry = run( repo, s.runPhp, false ).out.find( ( l ) => /^ {2}complete jar:/.test( l ) );
+	assert.match( dry, / lacks price 7\.5 on sgs-draft-jar-12-fine-set \(now 1\), variesBy size on pa_pack-size; makes its choice pa_origin a filter only; takes off its choice pa_wrap; takes 24 off its Pack size choice; trashes 1 old .*24-fine-set\); sets 1 old .*24-coarse-set\)$/ );
+	const done = run( repo, s.runPhp, true );
+	assert.equal( done.code, 0, done.out.join( '\n' ) );
+	assert.ok( done.out.some( ( l ) => /a fresh read plans 0/.test( l ) ) );
+	const st = s.state();
+	const jar = st.posts[ 50 ];
+	assert.deepEqual( Object.keys( jar.attrs ).sort(), [ 'pa_grain', 'pa_origin', 'pa_pack-size' ] );
+	assert.deepEqual( [ jar.attrs.pa_origin.variation, jar.attrs[ 'pa_pack-size' ].options ], [ false, [ 10, 11 ] ] );
+	assert.deepEqual( jar.defaults, { 'pa_pack-size': '6', pa_grain: 'coarse-set' }, 'a first pick the record still has stays' );
+	assert.equal( bySku( st, 'sgs-draft-jar-12-fine-set' ).price, '7.5' );
+	assert.deepEqual( [ st.posts[ 150 ].status, st.posts[ 151 ].status ], [ 'trash', 'private' ] );
+	assert.deepEqual( children( st ).filter( ( k ) => 'publish' === k.status ).map( ( k ) => k.sku ).sort(), [ ...FOUR ].sort() );
+	assert.equal( jar.meta._sgs_pack_size_axis, 'pa_pack-size' );
+	for ( const said of [ /choice pa_wrap taken off/, /choice pa_origin is a filter only/, /1 term\(s\) the record does not have taken off choice pa_pack-size/, /variation sgs-draft-jar-12-fine-set price 7\.5/ ] ) {
+		assert.ok( done.out.some( ( l ) => said.test( l ) ), String( said ) );
+	}
+} );
+
+test( 'a product the route did not make keeps its own price, choices, terms and variations, whatever the record says', () => {
+	const { repo } = setup();
+	const s = shop( drifted( repo, 'SEEDED' ) );
+	const before = s.state();
+	const dry = run( repo, s.runPhp, false );
+	assert.doesNotMatch( dry.out.filter( ( l ) => /jar: product 50/.test( l ) && ! /note:/.test( l ) ).join(), /takes|trash|private|price|filter only/ );
+	run( repo, s.runPhp, true );
+	const st = s.state();
+	assert.deepEqual( st.posts[ 50 ].attrs, before.posts[ 50 ].attrs );
+	assert.deepEqual( children( st ), children( before ) );
+	assert.equal( bySku( st, 'sgs-draft-jar-12-fine-set' ).price, '1' );
+} );
+
+test( 'MUST FAIL: a simple product the route made takes the record\'s price on the site; another author\'s keeps its own; a variation a person hid keeps its price', () => {
+	const { repo, catalogue } = setup();
+	const { variations, attributes, ...rest } = catalogue.products[ 0 ];
+	const simple = { ...catalogue, products: [ { ...rest, type: 'simple', price: 12, attributes: [], variations: [] } ] };
+	const images = catalogueImages( repo, simple );
+	const after = ( sku ) => {
+		const s = shop( seed( { sku, variations: false, extra: { type: 'simple', price: '10', attrs: {} } } ) );
+		const plan = planCatalogue( simple, readCatalogueState( s.runPhp, simple, images ) );
+		s.runPhp( catalogueApplyPhp( plan.actions.map( ( a ) => ( { ...a, action: 'complete' } ) ), images, {}, null, simple ) );
+		return s.state().posts[ 50 ].price;
+	};
+	assert.equal( after( 'sgs-draft-jar' ), '12' );
+	assert.equal( after( 'SEEDED' ), '10' );
+	const st = drifted( repo );
+	bySku( st, 'sgs-draft-jar-12-fine-set' ).status = 'private';
+	st.posts[ 50 ].defaults[ 'pa_pack-size' ] = '12';
+	const s = shop( st );
+	assert.equal( run( repo, s.runPhp, true ).code, 0 );
+	assert.deepEqual( [ bySku( s.state(), 'sgs-draft-jar-12-fine-set' ).price, bySku( s.state(), 'sgs-draft-jar-12-fine-set' ).status ], [ '1', 'private' ] );
+	assert.equal( s.state().posts[ 50 ].defaults[ 'pa_pack-size' ], '12', 'a first pick the record still has stays when another term goes' );
+} );
+
+test( 'MUST FAIL: a pack size the record no longer has is taken off with the note the product keeps of it', () => {
+	const { repo, catalogue } = setup();
+	const jar = catalogue.products[ 0 ];
+	const loose = { ...catalogue, products: [ { ...jar, attributes: jar.attributes.filter( ( a ) => 'grain' === a.slug ), variations: [ { sku: 'sgs-draft-jar-fine-set', options: { grain: 'Fine set' }, price: 4 }, { sku: 'sgs-draft-jar-coarse-set', options: { grain: 'Coarse set' }, price: 4 } ] } ] };
+	const s0 = shop( seed() );
+	run( repo, s0.runPhp, true );
+	const s = shop( { ...s0.state(), orders: [] } );
+	s.state().posts[ 50 ].meta._sgs_pack_size_axis || assert.fail( 'the settled jar names its pack size' );
+	const images = catalogueImages( repo, loose );
+	const plan = planCatalogue( loose, readCatalogueState( s.runPhp, loose, images ) );
+	s.runPhp( catalogueApplyPhp( plan.actions, images, {}, null, loose ) );
+	const after = s.state();
+	assert.ok( ! ( 'pa_pack-size' in after.posts[ 50 ].attrs ) );
+	assert.equal( after.posts[ 50 ].meta._sgs_pack_size_axis, undefined );
+	assert.deepEqual( children( after ).filter( ( k ) => 'publish' === k.status ).map( ( k ) => k.sku ).sort(), [ 'sgs-draft-jar-coarse-set', 'sgs-draft-jar-fine-set' ] );
 } );
 
 test( 'a product whose choices and variations already match plans nothing and is not written', () => {
@@ -149,7 +248,9 @@ test( 'a product carrying the catalogue SKU without the route prefix is not the 
 	// The catalogue schema makes every SKU `sgs-draft-*`, so the product is planned and written without the schema's check.
 	const { repo, catalogue } = setup();
 	const plain = { ...catalogue, products: [ { ...catalogue.products[ 0 ], sku: 'plain-jar', variations: catalogue.products[ 0 ].variations.map( ( v ) => ( { ...v, sku: v.sku.replace( 'sgs-draft-', 'plain-' ) } ) ) } ] };
-	const s = shop( seed( { sku: 'plain-jar' } ) );
+	const st0 = seed( { sku: 'plain-jar' } );
+	st0.posts[ 53 ] = { ...structuredClone( st0.posts[ 51 ] ), sku: 'plain-jar-6-fine-set', price: '1' };
+	const s = shop( st0 );
 	const images = catalogueImages( repo, plain );
 	const plan = planCatalogue( plain, readCatalogueState( s.runPhp, plain, images ) );
 	assert.ok( plan.notes.some( ( n ) => /jar: product 50 \(SKU plain-jar\) was not made by the route/.test( n ) ) );
@@ -159,6 +260,7 @@ test( 'a product carrying the catalogue SKU without the route prefix is not the 
 	// Its old variations stay published (the write's older path may still make the variations it lacks, as for any product with the catalogue's SKU).
 	assert.deepEqual( children( after ).filter( ( k ) => [ 'plain-jar-6', 'plain-jar-12' ].includes( k.sku ) ).map( ( k ) => k.status ), [ 'publish', 'publish' ] );
 	assert.ok( children( after ).every( ( k ) => 'trash' !== k.status && 'private' !== k.status ) );
+	assert.equal( after.posts[ 53 ].price, '1', 'its price stays its own' );
 	assert.deepEqual( Object.keys( after.posts[ 50 ].attrs ).filter( ( t ) => after.posts[ 50 ].attrs[ t ].variation ), [ 'pa_pack-size' ] );
 	assert.deepEqual( readCatalogueState( s.runPhp, plain, images ).products[ 0 ].variationRows, [], 'the read gathers no variation rows of a product without the prefix' );
 } );
@@ -178,10 +280,13 @@ test( 'a catalogue variation whose SKU an order-held old variation keeps is repo
 
 test( 'the write is idempotent: run over a product it already settled, with a private old variation, it changes and reports nothing', () => {
 	const { repo, catalogue } = setup();
-	const s = shop( seed( { orders: [ 51 ] } ) );
-	run( repo, s.runPhp, true );
-	const settled = s.state();
+	const s0 = shop( seed( { orders: [ 51 ] } ) );
+	run( repo, s0.runPhp, true );
+	const settled = s0.state();
 	assert.equal( children( settled ).find( ( k ) => 51 === k.id ).status, 'private' );
+	// A first pick a person cleared stays cleared while the choices match.
+	settled.posts[ 50 ].defaults = {};
+	const s = shop( settled );
 	// The plan would make no step for it, so the write is handed one by hand.
 	const images = catalogueImages( repo, catalogue );
 	const step = planCatalogue( catalogue, readCatalogueState( s.runPhp, catalogue, images ) ).actions[ 0 ];

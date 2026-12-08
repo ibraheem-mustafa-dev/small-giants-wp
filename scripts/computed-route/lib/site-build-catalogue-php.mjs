@@ -4,9 +4,8 @@
 // seed that preceded this step (find a product by SKU, find-or-create a global attribute and register its taxonomy in
 // this process, find-or-create terms by name, variations keyed by their attribute values, sync the parent, publish last
 // so the product preflight gate sees the variations and image). A product the route made (its SKU is the catalogue's own,
-// `sgs-draft-*`) also gains a choice the catalogue added later and the terms of the choices it has, makes the variations it
-// lacks, and trashes each old variation that does not cover every choice, or sets it private when an order holds it
-// (lib/site-build-catalogue-axes.mjs). A product left with no image gets the photo-to-come
+// `sgs-draft-*`) is brought into line with its record: its choices and their terms, its prices and the variations it lacks,
+// each variation the record does not have trashed, or set private when an order holds it (lib/site-build-catalogue-axes.mjs). A product left with no image gets the photo-to-come
 // image (the catalogue image keyed PHOTO_TO_COME) and `_sgs_photo_to_come`, which goes once it shows another image.
 import { SKU_PREFIX } from './catalogue-read.mjs';
 import { categoryApplyPhp, categoryStatePhp, facetApplyPhp, facetStatePhp } from './site-build-catalogue-facets.mjs';
@@ -94,7 +93,7 @@ $sgs_variesby = function ( $value ) {
 // the `_sgs_variesby_value` of each of the product's terms, '' for none, as the preflight reads it), variations (SKUs),
 // permalink, facets (per facet slug, its term names), variationAttributes (the attribute taxonomies that are a choice),
 // attributeTerms (per attribute taxonomy, the product's term names) and, for a product with the route's SKU prefix,
-// variationRows (each variation: id, sku, status, options per attribute taxonomy as a term slug, ordered: an order holds it) }, every image's attachment id, whether the product card shows the
+// variationRows (each variation: id, sku, status, options per attribute taxonomy as a term slug, price: its regular price, ordered: an order holds it) }, every image's attachment id, whether the product card shows the
 // photo-to-come attachment as a photo (includes/product-card-no-photo.php::sgs_product_card_has_real_image; null when the
 // site lacks it or the attachment), every facet's attribute (lib/site-build-catalogue-facets.mjs) and the site's
 // WooCommerce facts (active, product base, the brand taxonomy, active plugins). `catalogue` gives the facets.
@@ -133,7 +132,7 @@ foreach ( $in as $p ) {
 				if ( ! $va ) { continue; }
 				$opts = array();
 				foreach ( $va->get_attributes() as $k => $val ) { $opts[ (string) $k ] = (string) $val; }
-				$rows[] = array( 'id' => (int) $vid, 'sku' => (string) $va->get_sku(), 'status' => (string) get_post_status( $vid ), 'options' => (object) $opts, 'ordered' => $sgs_ordered( $vid ) );
+				$rows[] = array( 'id' => (int) $vid, 'sku' => (string) $va->get_sku(), 'status' => (string) get_post_status( $vid ), 'options' => (object) $opts, 'price' => (string) $va->get_regular_price(), 'ordered' => $sgs_ordered( $vid ) );
 			}
 		}
 		// The default category (default_product_cat, whatever it is named) is no category of the product's own unless the catalogue names it.
@@ -255,7 +254,7 @@ foreach ( $steps as $s ) {
 		$wc->set_sku( $p['sku'] );
 		if ( null !== $p['shortDescription'] ) { $wc->set_short_description( $p['shortDescription'] ); }
 	}
-	if ( '' === (string) $wc->get_regular_price() && 'simple' === $p['type'] && $wc->is_type( 'simple' ) ) { $wc->set_regular_price( (string) $p['price'] ); }
+	if ( 'simple' === $p['type'] && $wc->is_type( 'simple' ) && ( '' === (string) $wc->get_regular_price() || ( $route && (float) $wc->get_regular_price() !== (float) $p['price'] ) ) ) { $wc->set_regular_price( (string) $p['price'] ); }
 	$taxes = array();
 	if ( ! $wc->get_attributes() && $p['attributes'] && $wc->is_type( $p['type'] ) ) {
 		$list = array();
@@ -283,8 +282,8 @@ foreach ( $steps as $s ) {
 		$wc->set_attributes( $list );
 		$wc->set_default_attributes( $defaults );
 	} elseif ( $route && $p['attributes'] && $wc->is_type( 'variable' ) ) {
-		// A product the route made gains each choice it lacks (a filter-only attribute of the slug becomes the choice and keeps its
-		// terms) and each term of a choice it has; a swatch already set is never replaced.
+		// A product the route made takes the record's choices (a filter-only attribute of the slug becomes the choice) with the record's
+		// terms; a choice the record does not have goes, or stays as a filter only; a swatch already set is never replaced.
 		$list = $wc->get_attributes();
 		$defaults = $wc->get_default_attributes();
 		$changed = false;
@@ -295,14 +294,23 @@ foreach ( $steps as $s ) {
 			$cur = isset( $list[ $tax ] ) ? $list[ $tax ] : null;
 			$ids = $cur ? array_map( 'intval', $cur->get_options() ) : array();
 			$grew = array();
+			$keep = array();
+			$first = '';
 			foreach ( $a['options'] as $o ) {
 				$t = $term( $o['term'], $tax );
 				if ( ! $t ) { continue; }
+				$keep[ (int) $t->term_id ] = $t->slug;
 				if ( ! in_array( (int) $t->term_id, $ids, true ) ) { $ids[] = (int) $t->term_id; $grew[] = $o['term']; }
 				if ( $o['swatch'] && '' === (string) get_term_meta( $t->term_id, '_sgs_swatch_color', true ) ) { update_term_meta( $t->term_id, '_sgs_swatch_color', sanitize_hex_color( $o['swatch'] ) ); }
-				if ( $a['default'] === $o['term'] && ! isset( $defaults[ $tax ] ) ) { $defaults[ $tax ] = $t->slug; }
+				if ( $a['default'] === $o['term'] ) { $first = $t->slug; }
 			}
-			if ( $cur && $cur->get_variation() && ! $grew ) { continue; }
+			$cut = array_values( array_diff( $ids, array_keys( $keep ) ) );
+			if ( $cur && $cur->get_variation() && ! $grew && ! $cut ) { continue; }
+			$ids = array_values( array_diff( $ids, $cut ) );
+			if ( ! in_array( (string) ( $defaults[ $tax ] ?? '' ), $keep, true ) ) {
+				unset( $defaults[ $tax ] );
+				if ( '' !== $first ) { $defaults[ $tax ] = $first; }
+			}
 			// A copy: WooCommerce writes only an attribute list that differs (!==) from the one it holds, so an attribute edited in
 			// place is never saved.
 			$attr = $cur ? clone $cur : new WC_Product_Attribute();
@@ -316,10 +324,23 @@ foreach ( $steps as $s ) {
 				$attr->set_visible( true );
 				$attr->set_variation( true );
 				$done[] = $p['draftId'] . ': choice ' . $tax . ' added';
-			} else {
+			} elseif ( $grew ) {
 				$done[] = $p['draftId'] . ': term(s) ' . implode( ', ', $grew ) . ' added to choice ' . $tax;
 			}
+			if ( $cut ) { $done[] = $p['draftId'] . ': ' . count( $cut ) . ' term(s) the record does not have taken off choice ' . $tax; }
 			$list[ $tax ] = $attr;
+			$changed = true;
+		}
+		$record = array_map( fn( $a ) => wc_attribute_taxonomy_name( $a['slug'] ), $p['attributes'] );
+		foreach ( $list as $tax => $cur ) {
+			if ( ! $cur->get_variation() || in_array( (string) $tax, $record, true ) ) { continue; }
+			unset( $list[ $tax ], $defaults[ $tax ] );
+			if ( in_array( (string) $tax, $s['filters'] ?? array(), true ) ) {
+				$list[ $tax ] = clone $cur;
+				$list[ $tax ]->set_variation( false );
+			}
+			if ( (string) $tax === (string) get_post_meta( $id, '_sgs_pack_size_axis', true ) ) { delete_post_meta( $id, '_sgs_pack_size_axis' ); }
+			$done[] = $p['draftId'] . ': choice ' . $tax . ( isset( $list[ $tax ] ) ? ' is a filter only' : ' taken off' );
 			$changed = true;
 		}
 		if ( $changed ) {
@@ -390,20 +411,22 @@ foreach ( $steps as $s ) {
 		$ids = array_values( array_filter( array_map( $image_id, $s['gallery'] ) ) );
 		if ( $ids ) { $wc->set_gallery_image_ids( $ids ); $wc->save(); }
 	}
-	// Whether a variation gives a value for every one of the catalogue's choices (null for a product that is not the route's).
+	// Whether a variation is one of the record's: its SKU, with a value for every choice (null for a product that is not the route's).
 	$covers = null;
 	if ( $route ) {
 		$axes = array();
 		foreach ( $p['attributes'] as $a ) { $axes[] = wc_attribute_taxonomy_name( $a['slug'] ); }
-		$covers = function ( $vid ) use ( $axes ) {
+		$skus = array_column( $p['variations'], 'sku' );
+		$covers = function ( $vid ) use ( $axes, $skus ) {
 			$va = wc_get_product( $vid );
+			if ( $va && ! in_array( (string) $va->get_sku(), $skus, true ) ) { return false; }
 			$set = $va ? $va->get_attributes() : array();
 			foreach ( $axes as $tax ) { if ( '' === (string) ( $set[ $tax ] ?? '' ) ) { return false; } }
 			return (bool) $va;
 		};
 	}
 	if ( $route && 'variable' === $p['type'] && $wc->is_type( 'variable' ) && $p['variations'] ) {
-		// An old variation that gives no value for one of the catalogue's choices is trashed; one an order holds is set private
+		// An old variation, one the record does not have, is trashed; one an order holds is set private
 		// (the order keeps its line) and reported; one already private stays.
 		$swept = false;
 		foreach ( $wc->get_children() as $vid ) {
@@ -415,7 +438,7 @@ foreach ( $steps as $s ) {
 				$done[] = $p['draftId'] . ': variation ' . $vid . ' (' . $old->get_sku() . ') set private, an order holds it';
 			} else {
 				$old->delete( false );
-				$done[] = $p['draftId'] . ': old variation ' . $vid . ' (' . $old->get_sku() . ') trashed, it misses a choice';
+				$done[] = $p['draftId'] . ': old variation ' . $vid . ' (' . $old->get_sku() . ') trashed, the record does not have it';
 			}
 			$swept = true;
 		}
@@ -426,13 +449,21 @@ foreach ( $steps as $s ) {
 	}
 	if ( ( $ours || ! $wc->get_children() ) && 'variable' === $p['type'] && $wc->is_type( 'variable' ) ) {
 		$have = array();
-		// A variation of the route's product that misses a choice does not hold its SKU's place.
+		// An old variation of the route's product does not hold its SKU's place.
 		foreach ( $wc->get_children() as $vid ) {
 			if ( $covers && ! $covers( $vid ) ) { continue; }
 			$have[ (string) get_post_meta( $vid, '_sku', true ) ] = $vid;
 		}
 		foreach ( $p['variations'] as $v ) {
-			if ( isset( $have[ $v['sku'] ] ) ) { continue; }
+			if ( isset( $have[ $v['sku'] ] ) ) {
+				$va = $route && 'private' !== get_post_status( $have[ $v['sku'] ] ) ? wc_get_product( $have[ $v['sku'] ] ) : null;
+				if ( $va && ( '' === (string) $va->get_regular_price() || (float) $va->get_regular_price() !== (float) $v['price'] ) ) {
+					$va->set_regular_price( (string) $v['price'] );
+					$va->save();
+					$done[] = $p['draftId'] . ': variation ' . $v['sku'] . ' price ' . $v['price'];
+				}
+				continue;
+			}
 			try {
 				$va = new WC_Product_Variation();
 				$va->set_parent_id( $id );

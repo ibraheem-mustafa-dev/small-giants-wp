@@ -37,19 +37,19 @@ test( 'MUST FAIL: a route-made product lacking a choice is completed with the ch
 	const plan = say( catalogue, found( jar ) );
 	assert.equal( plan.actions[ 0 ].action, 'complete' );
 	assert.deepEqual( plan.notes.filter( ( n ) => /not made by the route/.test( n ) ), [], 'a route-made product is never noted as made by another author' );
-	assert.match( plan.actions[ 0 ].say, /^complete jar: product 50 \(found by sku\) lacks the choice Grain \(Fine set\/Coarse set\), 4 of 4 variations; trashes 2 old variation\(s\) that miss a choice \(sgs-draft-jar-6, sgs-draft-jar-12\)$/ );
+	assert.match( plan.actions[ 0 ].say, /^complete jar: product 50 \(found by sku\) lacks the choice Grain \(Fine set\/Coarse set\), 4 of 4 variations; trashes 2 old variation\(s\) the catalogue does not have \(sgs-draft-jar-6, sgs-draft-jar-12\)$/ );
 } );
 
 test( 'MUST FAIL: an old variation an order holds is set private, not trashed; one already private is left and noted, and plans nothing', () => {
 	const { jar, catalogue } = setup();
 	const held = say( catalogue, found( jar, { variationRows: [ row( 51, 'sgs-draft-jar-6', { 'pa_pack-size': '6' }, { ordered: true } ), row( 52, 'sgs-draft-jar-12', { 'pa_pack-size': '12' } ) ] } ) );
-	assert.match( held.actions[ 0 ].say, /; trashes 1 old variation\(s\) that miss a choice \(sgs-draft-jar-12\); sets 1 old variation\(s\) that miss a choice private, an order holds it \(sgs-draft-jar-6\)$/ );
+	assert.match( held.actions[ 0 ].say, /; trashes 1 old variation\(s\) the catalogue does not have \(sgs-draft-jar-12\); sets 1 old variation\(s\) the catalogue does not have private, an order holds it \(sgs-draft-jar-6\)$/ );
 	// Everything the catalogue gives is there and the one old variation left is private: nothing to do, and a note.
 	const settled = whole( jar, { variations: [ 'sgs-draft-jar-6', ...jar.variations.map( ( v ) => v.sku ) ] } );
 	settled.variationRows.unshift( row( 51, 'sgs-draft-jar-6', { 'pa_pack-size': '6' }, { status: 'private', ordered: true } ) );
 	const plan = say( catalogue, settled );
 	assert.equal( plan.actions[ 0 ].action, 'exists' );
-	assert.ok( plan.notes.some( ( n ) => /jar: 1 old variation\(s\) that miss a choice stay private \(sgs-draft-jar-6\)/.test( n ) ) );
+	assert.ok( plan.notes.some( ( n ) => /jar: 1 old variation\(s\) the catalogue does not have stay private \(sgs-draft-jar-6\)/.test( n ) ) );
 	// A private variation no order holds is left too (a person hid it): it is never trashed.
 	const hidden = whole( jar, { variations: [ 'sgs-draft-jar-6', ...jar.variations.map( ( v ) => v.sku ) ] } );
 	hidden.variationRows.unshift( row( 51, 'sgs-draft-jar-6', { 'pa_pack-size': '6' }, { status: 'private' } ) );
@@ -77,7 +77,7 @@ test( 'a product another author made is never changed this way: its missing choi
 test( 'a product whose choices and variations match plans no axis step; a state without the attribute detail, or a catalogue product with no variation, plans none', () => {
 	const { jar, catalogue } = setup();
 	const done = whole( jar );
-	assert.deepEqual( axisChanges( jar, done ), { axes: [], terms: [], trash: [], priv: [], kept: [] } );
+	assert.deepEqual( axisChanges( jar, done ), { axes: [], terms: [], cut: [], gone: [], prices: [], hidden: [], trash: [], priv: [], kept: [] } );
 	assert.deepEqual( [ axisLacks( axisChanges( jar, done ) ), axisActs( axisChanges( jar, done ) ), axisNotes( jar, done, axisChanges( jar, done ), true ) ], [ [], [], [] ] );
 	const older = { ...found( jar ), variationAttributes: undefined };
 	assert.equal( axisChanges( jar, older ), null );
@@ -94,7 +94,35 @@ test( 'MUST FAIL: an old variation that misses a choice does not hold the place 
 		variations: [ 'sgs-draft-jar-6-fine-set', 'sgs-draft-jar-12' ],
 		variationRows: [ row( 51, 'sgs-draft-jar-6-fine-set', { 'pa_pack-size': '6' }, { status: 'private', ordered: true } ), row( 52, 'sgs-draft-jar-12', { 'pa_pack-size': '12' } ) ],
 	} ) );
-	assert.match( plan.actions[ 0 ].say, / 4 of 4 variations; trashes 1 old variation\(s\) that miss a choice \(sgs-draft-jar-12\)$/ );
+	assert.match( plan.actions[ 0 ].say, / 4 of 4 variations; trashes 1 old variation\(s\) the catalogue does not have \(sgs-draft-jar-12\)$/ );
+} );
+
+// The jar as its record says, each variation with the record's price.
+const priced = ( jar, edit = ( r ) => r, extra = {} ) => whole( jar, { variationRows: whole( jar ).variationRows.map( ( r, i ) => edit( { ...r, price: String( jar.variations[ i ].price ) }, i ) ), ...extra } );
+
+test( 'MUST FAIL: a variation whose price differs takes the record\'s price; the same price written another way, a private one and a read without prices plan nothing', () => {
+	const { jar, catalogue } = setup();
+	assert.match( say( catalogue, priced( jar, ( r, i ) => ( 1 === i ? { ...r, price: '3.5' } : 2 === i ? { ...r, price: '' } : r ) ) ).actions[ 0 ].say, / lacks price 4 on sgs-draft-jar-6-coarse-set \(now 3\.5\), price 7\.5 on sgs-draft-jar-12-fine-set \(now none\)$/ );
+	assert.equal( say( catalogue, priced( jar, ( r ) => ( { ...r, price: `${ Number( r.price ).toFixed( 2 ) }` } ) ) ).actions[ 0 ].action, 'exists' );
+	assert.equal( say( catalogue, whole( jar ) ).actions[ 0 ].action, 'exists' );
+	const hidden = say( catalogue, priced( jar, ( r, i ) => ( 0 === i ? { ...r, price: '1', status: 'private' } : r ) ) );
+	assert.equal( hidden.actions[ 0 ].action, 'exists', 'a variation a person hid is left' );
+	assert.ok( hidden.notes.some( ( n ) => /jar: 1 variation\(s\) the catalogue has are private on the site and stay so \(sgs-draft-jar-6-fine-set\)/.test( n ) ) );
+} );
+
+test( 'MUST FAIL: a choice the record does not have is taken off, or stays a filter only when the catalogue\'s filters hold it; a filter the record does not name stays', () => {
+	const { jar, catalogue } = setup();
+	const s = priced( jar, undefined, { attributes: [ 'pa_pack-size', 'pa_grain', 'pa_origin', 'pa_gone', 'pa_info' ], variationAttributes: [ 'pa_pack-size', 'pa_grain', 'pa_gone', 'pa_origin' ] } );
+	assert.match( say( catalogue, s ).actions[ 0 ].say, /^complete jar: product 50 \(found by sku\) takes off its choice pa_gone; makes its choice pa_origin a filter only$/ );
+	assert.doesNotMatch( say( catalogue, { ...s, sku: 'SEEDED' } ).actions[ 0 ].say, /pa_gone|filter only/ );
+} );
+
+test( 'MUST FAIL: a variation the record does not have, though it gives every choice, is trashed, or set private when an order holds it, and its term leaves the choice', () => {
+	const { jar, catalogue } = setup();
+	const gone = [ ...priced( jar ).variationRows, row( 70, 'sgs-draft-jar-24-fine-set', { 'pa_pack-size': '24', pa_grain: 'x' }, { price: '9' } ), row( 71, 'sgs-draft-jar-24-coarse-set', { 'pa_pack-size': '24', pa_grain: 'x' }, { price: '9', ordered: true } ) ];
+	const s = priced( jar, undefined, { variationRows: gone, variations: gone.map( ( r ) => r.sku ), attributeTerms: { 'pa_pack-size': [ '6', '12', '24' ], pa_grain: [ 'Fine set', 'Coarse set' ] } } );
+	assert.match( say( catalogue, s ).actions[ 0 ].say, /\(found by sku\) takes 24 off its Pack size choice; trashes 1 old variation\(s\) the catalogue does not have \(sgs-draft-jar-24-fine-set\); sets 1 old .* private, an order holds it \(sgs-draft-jar-24-coarse-set\)$/ );
+	assert.doesNotMatch( say( catalogue, { ...s, sku: 'SEEDED' } ).actions[ 0 ].say, /24|trash/ );
 } );
 
 // WordPress stores a term name holding `&` as `&amp;` (its name sanitiser escapes it), so the site's read of a product's terms gives

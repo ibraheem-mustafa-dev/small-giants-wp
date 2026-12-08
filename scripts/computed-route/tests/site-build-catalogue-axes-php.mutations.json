@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/site-build-catalogue-php.mjs",
-		"find": "if ( $cur && $cur->get_variation() && ! $grew ) { continue; }",
+		"find": "if ( $cur && $cur->get_variation() && ! $grew && ! $cut ) { continue; }",
 		"replace": "",
 		"why": "a settled choice is rewritten and reported each run"
 	},
@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/site-build-catalogue-php.mjs",
-		"find": "if ( $a['default'] === $o['term'] && ! isset( $defaults[ $tax ] ) ) { $defaults[ $tax ] = $t->slug; }",
+		"find": "if ( $a['default'] === $o['term'] ) { $first = $t->slug; }",
 		"replace": "",
 		"why": "the new choice has no default"
 	},
@@ -142,5 +142,21 @@
 		"find": "$a = isset( $attrs[ $tax ] ) ? clone $attrs[ $tax ] : new WC_Product_Attribute();",
 		"replace": "$a = isset( $attrs[ $tax ] ) ? $attrs[ $tax ] : new WC_Product_Attribute();",
 		"why": "an existing filter attribute is edited in place, which WooCommerce never saves (its new term is not listed on the product)"
-	}
+	},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "'price' => (string) $va->get_regular_price(), 'ordered'", "replace": "'ordered'", "why": "the read gives each variation's price"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "( $route && (float) $wc->get_regular_price() !== (float) $p['price'] )", "replace": "false", "why": "a simple product of the route's takes the record's price"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "( $route && (float) $wc->get_regular_price() !== (float) $p['price'] )", "replace": "(float) $wc->get_regular_price() !== (float) $p['price']", "why": "another author's price stays"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "&& ! $grew && ! $cut )", "replace": "&& ! $grew )", "why": "a term the record does not have leaves the choice"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$ids = array_values( array_diff( $ids, $cut ) );", "replace": "", "why": "the term is taken off"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( '' !== $first ) { $defaults[ $tax ] = $first; }", "replace": "", "why": "the record's first pick replaces one taken off"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( ! in_array( (string) ( $defaults[ $tax ] ?? '' ), $keep, true ) ) {", "replace": "if ( true ) {", "why": "a first pick the record still has stays"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( ! $cur->get_variation() || in_array( (string) $tax, $record, true ) ) { continue; }", "replace": "if ( in_array( (string) $tax, $record, true ) ) { continue; }", "why": "a filter stays"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "unset( $list[ $tax ], $defaults[ $tax ] );", "replace": "unset( $list[ $tax ] );", "why": "its first pick goes with it"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "in_array( (string) $tax, $s['filters'] ?? array(), true )", "replace": "false", "why": "a catalogue filter stays on the product"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$list[ $tax ]->set_variation( false );", "replace": "", "why": "it no longer makes variations"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( (string) $tax === (string) get_post_meta( $id, '_sgs_pack_size_axis', true ) ) { delete_post_meta( $id, '_sgs_pack_size_axis' ); }", "replace": "", "why": "the pack size never names a choice taken off"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( $va && ! in_array( (string) $va->get_sku(), $skus, true ) ) { return false; }", "replace": "", "why": "a variation the record does not have is swept"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$route && 'private' !== get_post_status( $have[ $v['sku'] ] ) ?", "replace": "$route ?", "why": "a hidden variation keeps its price"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$route && 'private' !== get_post_status( $have[ $v['sku'] ] ) ?", "replace": "'private' !== get_post_status( $have[ $v['sku'] ] ) ?", "why": "another author's variation keeps its price"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$va->set_regular_price( (string) $v['price'] );\n\t\t\t\t\t$va->save();", "replace": "", "why": "the price is written"}
 ]
