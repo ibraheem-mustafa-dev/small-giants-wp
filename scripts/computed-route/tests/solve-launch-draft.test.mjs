@@ -52,14 +52,14 @@ test( 'MUST FAIL: Solve is launched with the draft address in SGS_DRAFT_URL and 
 	const events = [];
 	const serve = async () => ( { url: 'http://127.0.0.1:61000/#/about', close: () => events.push( 'closed' ) } );
 	const start = async ( args, logFile, cwd, env ) => ( events.push( [ 'start', env.SGS_DRAFT_URL, cwd ] ), fs.writeFileSync( logFile, 'solve about: ok' ), 0 );
-	const r = await launchSolve( { repo, client: 'acme', site: 's', key: 'about', start, serve } );
+	const r = await launchSolve( { repo, client: 'acme', site: 's', key: 'about', logFile: path.join( repo, 'about.solve.log' ), start, serve } );
 	assert.equal( r.code, 0 );
 	assert.deepEqual( events, [ [ 'start', 'http://127.0.0.1:61000/#/about', repo ], 'closed' ] );
 	events.length = 0;
-	await assert.rejects( launchSolve( { repo, client: 'acme', site: 's', key: 'about', start: async () => { throw new Error( 'spawn failed' ); }, serve } ), /spawn failed/ );
+	await assert.rejects( launchSolve( { repo, client: 'acme', site: 's', key: 'about', logFile: path.join( repo, 'about.solve.log' ), start: async () => { throw new Error( 'spawn failed' ); }, serve } ), /spawn failed/ );
 	assert.deepEqual( events, [ 'closed' ] );
 	// negative control: a surface with no draft folder launches with no address and starts no server
-	const bare = await launchSolve( { repo, client: 'acme', site: 's', key: 'about', start: async ( a, l, c, env ) => ( events.push( env ), 0 ), serve: async () => null } );
+	const bare = await launchSolve( { repo, client: 'acme', site: 's', key: 'about', logFile: path.join( repo, 'about.solve.log' ), start: async ( a, l, c, env ) => ( events.push( env ), 0 ), serve: async () => null } );
 	assert.equal( bare.code, 0 );
 	assert.deepEqual( events.at( -1 ), {} );
 	fs.rmSync( repo, { recursive: true, force: true } );
@@ -86,12 +86,11 @@ test( 'MUST FAIL: Solve\'s build takes the secrets file from SGS_SECRETS_ROOT, a
 test( 'MUST FAIL: a draft that cannot be served resolves a non-zero code with the reason in the Solve log, and Solve never starts', async () => {
 	const repo = repoWith( ENTRY );
 	let started = false;
-	const r = await launchSolve( { repo, client: 'acme', site: 's', key: 'about', start: async () => ( started = true, 0 ), serve: async () => { throw new Error( 'port 61000 is in use' ); } } );
+	const r = await launchSolve( { repo, client: 'acme', site: 's', key: 'about', logFile: path.join( repo, 'about.solve.log' ), start: async () => ( started = true, 0 ), serve: async () => { throw new Error( 'port 61000 is in use' ); } } );
 	assert.notEqual( r.code, 0 );
 	assert.equal( started, false, 'Solve did not run against no draft' );
 	assert.match( r.tail, /could not serve the draft.*port 61000 is in use/ );
 	assert.match( fs.readFileSync( r.logFile, 'utf8' ), /port 61000 is in use/, 'the log the run points at holds the reason' );
-	assert.equal( r.logFile, path.join( repo, 'sites', 'acme', 'build', 'qa', 'solve', 'about.stage.log' ) );
 	fs.rmSync( repo, { recursive: true, force: true } );
 } );
 

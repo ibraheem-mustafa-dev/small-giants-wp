@@ -1,0 +1,170 @@
+[
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "const built = await kept( ready, build );",
+		"replace": "const built = await kept( await kept( ready, build ), apply );",
+		"why": "the applier writes before Solve, which erases it"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "finished = await kept( solved, apply );",
+		"replace": "finished = solved;",
+		"why": "nothing is applied after Solve"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "\tif ( asked ) {",
+		"replace": "\tif ( false ) {",
+		"why": "a surface is Solved and applied before the others are built"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "through( build, solve, apply )",
+		"replace": "through( build, solve )",
+		"why": "a run without Solve no longer applies"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "ctx = ctx && await fn( ctx );",
+		"replace": "ctx = await fn( ctx ?? { key: \"x\" } );",
+		"why": "a surface whose build stopped goes on"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "\tawait shopLook();\n\tawait pool( finished, walk );",
+		"replace": "\tawait pool( finished, walk );\n\tawait shopLook();",
+		"why": "the walks measure the page before its shop look"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "[ 'apply', 'shop-look' ].filter(",
+		"replace": "[ 'apply' ].filter(",
+		"why": "solve without shop-look is let through"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "stages.includes( SOLVE ) && missing.length",
+		"replace": "missing.length",
+		"why": "a list without solve is refused"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "return walkNone( { entry, address } ) ?? ( unnamed",
+		"replace": "return ( unnamed",
+		"why": "a surface the walk has no page for is Solved"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "! ( entry.walkerFull || entry.walker )",
+		"replace": "! entry.walkerFull",
+		"why": "a surface with only a base walker config is not Solved"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": ": ! entry.tree ? 'tree' : null",
+		"replace": ": null",
+		"why": "a surface with no tree is Solved"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "[ 1, 0, 2 ].map(",
+		"replace": "[ 0, 1, 2 ].map(",
+		"why": "the template copies are Solved before the shared parts they show"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "if ( ! fs.existsSync( file ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a surface with no built tree has no reason of its own"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "fresh && clearJournal( journal );",
+		"replace": "",
+		"why": "a new build is judged by an old crash journal"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "fresh && clearJournal( journal );",
+		"replace": "clearJournal( journal );",
+		"why": "a run without build drops the journal Solve resumes from"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "waits.ms += turnWaitIn(",
+		"replace": "turnWaitIn(",
+		"why": "the time Solve queued is not counted"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "\t\tawait record( file );\n\t\treturn said;",
+		"replace": "\t\treturn said;",
+		"why": "the records still name the tree from before Solve"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "fs.writeFileSync( file, before );",
+		"replace": "",
+		"why": "a failed Solve leaves its unjudged writes in the tree file"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "if ( REFUSED === r.code ) {",
+		"replace": "if ( false ) {",
+		"why": "a refused surface is rebuilt for nothing"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "\tclearJournal( journal );\n\ttry {",
+		"replace": "\ttry {",
+		"why": "the crash journal names writes the tree no longer holds"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "\t\tawait rebuild( file );",
+		"replace": "",
+		"why": "a failed Solve leaves the post at the round it stopped in"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "{ postLost: true }",
+		"replace": "{}",
+		"why": "a surface with no finished post goes on to apply"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "\tawait record( file );\n\tthrow",
+		"replace": "\tthrow",
+		"why": "the restored post keeps no record"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "chain.reduceRight(",
+		"replace": "chain.reduce(",
+		"why": "the shell is put round the content inside out"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "solveStagesProblem( stages ) ) {",
+		"replace": "false ) {",
+		"why": "the run accepts solve without the stages that follow it"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "( SOLVE !== stage || lostPosts.has( key ) )",
+		"replace": "true",
+		"why": "a failed Solve whose post was restored blocks the shop look"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "note( key, SOLVE, true, 0, null, none, true );",
+		"replace": "note( key, SOLVE, true, 0, null, none );",
+		"why": "a surface with nothing to compare counts as a stage that did not run"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "\t\t\trecordTemplate( slug, treeHash( tree ) );\n",
+		"replace": "",
+		"why": "a Solved template keeps the record of the tree before Solve"
+	}
+]

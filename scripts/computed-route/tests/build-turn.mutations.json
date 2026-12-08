@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/build-turn.mjs",
+		"find": "while ( ! ( turn = tryTake( dir, `.build-turn-${ site }`, { label, pid: process.pid } ) ) ) {",
+		"replace": "turn = path.join( dir, `.none-${ site }` );\n\twhile ( false ) {",
+		"why": "two processes build on one site at once"
+	},
+	{
+		"file": "lib/build-turn.mjs",
+		"find": "`.build-turn-${ site }`",
+		"replace": "'.build-turn'",
+		"why": "a build on one site holds up every other site"
+	},
+	{
+		"file": "lib/build-turn.mjs",
+		"find": "if ( now() - asked >= maxWaitMs ) {",
+		"replace": "if ( now() - asked >= maxWaitMs * 2 ) {\n\t\t\tthrow new Error( \"gave up\" );\n\t\t}\n\t\tif ( false ) {",
+		"why": "a turn that is never freed is given up without naming its site"
+	},
+	{
+		"file": "lib/build-turn.mjs",
+		"find": "waits && ( waits.ms += ms );",
+		"replace": "",
+		"why": "the wait is not added to the stage"
+	},
+	{
+		"file": "lib/build-turn.mjs",
+		"find": "log( `build turn: waited ${ ms }ms` );",
+		"replace": "log( `waited ${ ms }` );",
+		"why": "the logged wait is a line the stage cannot read"
+	},
+	{
+		"file": "lib/build-turn.mjs",
+		"find": "=> ms + Number( m[ 1 ] ), 0 )",
+		"replace": "=> Number( m[ 1 ] ) + 1, 0 )",
+		"why": "the waits of a log are not summed"
+	}
+]

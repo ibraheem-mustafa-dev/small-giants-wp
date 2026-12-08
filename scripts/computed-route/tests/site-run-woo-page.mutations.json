@@ -1,8 +1,8 @@
 [
 	{
 		"file": "site-run.mjs",
-		"find": "export const WOO_PAGE_STAGES = [ 'propose', 'fill', 'build', 'apply', 'walk' ];",
-		"replace": "export const WOO_PAGE_STAGES = [ 'fill', 'build', 'apply', 'walk' ];",
+		"find": "export const WOO_PAGE_STAGES = [ 'propose', 'fill', 'build', 'solve', 'apply', 'walk' ];",
+		"replace": "export const WOO_PAGE_STAGES = [ 'fill', 'build', 'solve', 'apply', 'walk' ];",
 		"why": "WooCommerce's own page is proposed again (e6fd03159's loss)"
 	},
 	{
@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "\t\t\tnote( key, stage, false, Date.now() - t, String( e.message || e ).slice( 0, 600 ), null, false, e.failureClass );\n\t\t\treturn false;",
-		"replace": "\t\t\tnote( key, stage, false, Date.now() - t, String( e.message || e ).slice( 0, 600 ), null, false, e.failureClass );\n\t\t\treturn true;",
+		"find": "\t\t\tnote( key, stage, false, now() - t, String( e.message || e ).slice( 0, 600 ), null, false, e.failureClass, timing() );\n\t\t\treturn false;",
+		"replace": "\t\t\tnote( key, stage, false, now() - t, String( e.message || e ).slice( 0, 600 ), null, false, e.failureClass, timing() );\n\t\t\treturn true;",
 		"why": "a failed stage no longer stops the surface"
 	}
 ]

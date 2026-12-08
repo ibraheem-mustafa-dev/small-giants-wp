@@ -39,12 +39,13 @@ test( 'MUST FAIL: the wait is added to the stage\'s and logged as the line the s
 	let free;
 	const held = withBuildTurn( { site: 'w', label: 'first', dir }, () => new Promise( ( done, fail ) => ( free = () => fail( new Error( 'exit 5' ) ) ) ) );
 	const second = withBuildTurn( opts, async () => 'built' );
-	const other = await withBuildTurn( { ...opts, site: 'elsewhere', waits: null, log: () => {} }, async () => 'built elsewhere' );
-	assert.equal( other, 'built elsewhere', 'negative control: another site is not held up' );
+	let away = 0;
+	const other = await withBuildTurn( { site: 'elsewhere', label: 'z', dir, maxWaitMs: 1000, now: () => away, wait: async ( ms ) => ( away += ms ) }, async () => 'built elsewhere' ).catch( ( e ) => e.message );
 	await pause( 20 );
 	free();
 	await assert.rejects( held, /exit 5/ );
 	assert.equal( await second, 'built' );
+	assert.equal( other, 'built elsewhere', 'negative control: another site is not held up' );
 	assert.ok( waits.ms >= 100 );
 	assert.equal( turnWaitIn( lines.join( '\n' ) ), waits.ms );
 	assert.equal( turnWaitIn( 'round 1: 3 writes' ), 0 );

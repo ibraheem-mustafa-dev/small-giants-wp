@@ -1,0 +1,80 @@
+[
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "waits && ( waits.ms += now() - asked );",
+		"replace": "",
+		"why": "the time spent queuing is not counted"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "tail = result.catch( () => {} );",
+		"replace": "tail = Promise.resolve();",
+		"why": "two tasks hold the lock at once"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "tail = result.catch( () => {} );",
+		"replace": "tail = result;",
+		"why": "a failed task stops every task behind it"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "endedAt: null, jobs",
+		"replace": "endedAt: iso(), jobs",
+		"why": "a run that is still going looks finished"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "\tsave();\n\treturn { end:",
+		"replace": "\treturn { end:",
+		"why": "run.json is written only at the end"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "\t\trecord.endedAt = iso();\n",
+		"replace": "",
+		"why": "a finished run has no end"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "\t\trecord?.end();",
+		"replace": "",
+		"why": "the record is never completed"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "\t} finally {\n\t\trecord?.end();\n\t}",
+		"replace": "\t} catch ( e ) {\n\t\tthrow e;\n\t}",
+		"why": "a run that throws leaves its record open"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "record?.end();",
+		"replace": "record.end();",
+		"why": "a refused run reports a missing record instead of its reason"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "cwd: repo, encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ] } ) ).trim() || null;\n\t} catch {\n\t\treturn null;",
+		"replace": "cwd: repo, encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ] } ) ).trim() || null;\n\t} catch ( e ) {\n\t\tthrow e;",
+		"why": "a folder git cannot read stops the run"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "{ started: t, waited: waits.ms }",
+		"replace": "{ started: t, waited: 0 }",
+		"why": "no stage says it waited"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "{ startedAt: new Date( started ).toISOString() }",
+		"replace": "{}",
+		"why": "no stage says when it started"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "{ waitedSeconds: Math.round( waited / 1000 ) }",
+		"replace": "{ waitedSeconds: waited }",
+		"why": "the wait is written in milliseconds"
+	}
+]

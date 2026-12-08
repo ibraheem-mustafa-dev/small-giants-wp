@@ -34,15 +34,15 @@ test( 'MUST FAIL: a failed stage fails the run even when it carries notApplicabl
 } );
 
 test( 'MUST FAIL: a --stages list names only stages; a misspelt one is listed', () => {
-	assert.deepEqual( unknownStages( [ 'inventory', 'propose', 'fill', 'build', 'apply', 'walk' ] ), [] );
-	assert.deepEqual( unknownStages( [ 'build', 'aply', 'solve' ] ), [ 'aply', 'solve' ] );
+	assert.deepEqual( unknownStages( [ 'inventory', 'propose', 'fill', 'build', 'solve', 'apply', 'walk' ] ), [] );
+	assert.deepEqual( unknownStages( [ 'build', 'aply', 'solv' ] ), [ 'aply', 'solv' ] );
 	assert.match( source, /if \( unknownStages\( stages \)\.length \) \{\n\t\tthrow new Error\( `--stages names/ );
 } );
 
 test( 'the not-applicable skips are the ones with nothing to do: WooCommerce\'s own page, a template copy or a surface with no post, a copy walked with its pages, a surface with no draft page', () => {
 	assert.match( source, /\(its layout is the template-<slug> surface\)`, true \);/ );
 	assert.match( source, /`\$\{ site \} is not a local mirror`, !! slug \|\| ! entry\.target\?\.postId \);/ );
-	assert.match( source, /shows only at a WooCommerce endpoint`, true \);/ );
+	assert.match( source, /note\( key, 'walk', true, 0, null, none, true \);/, 'lib/site-run-walk.mjs::walkNone' );
 	assert.match( source, /note\( key, 'run', true, 0, null, skip, !! entry\.noDraft \);/ );
 	assert.ok( ! /is not a local mirror`, true \)/.test( source ), 'negative control: a hosted target is a gap, not a not-applicable skip' );
 } );

@@ -12,7 +12,7 @@ const origin = ( tag ) => ( { tpl: 'Root/1#0', fingerprint: { tag } } );
 test( 'MUST FAIL: site-run.mjs runs the template rules on each copy\'s tree before the copy is written', () => {
 	assert.match( source, /applyTemplateRules/ );
 	assert.ok( source.indexOf( 'applyTemplateRules(' ) > source.indexOf( 'copies = copyTrees(' ), 'after the copy trees are made' );
-	assert.ok( source.indexOf( 'applyTemplateRules(' ) < source.indexOf( 'writeCopy( build, slug' ), 'before a copy is written' );
+	assert.ok( source.indexOf( 'applyTemplateRules(' ) < source.indexOf( 'writeCopy( build, slug, c.tree, c.shell );' ), 'before a copy is written' );
 } );
 
 test( 'MUST FAIL: a heading block the draft draws as an h1 takes level h1 on a template copy\'s tree', () => {

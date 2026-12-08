@@ -134,7 +134,7 @@ test( 'MUST FAIL: a new client\'s chain runs every step in order, builds the sit
 	assert.equal( w.launches.filter( ( a ) => 'inventory,propose' === a[ a.indexOf( '--stages' ) + 1 ] ).length, 0, 'no propose pass hunts for blocks to measure' );
 	const surfaces = w.launches.at( -1 );
 	assert.deepEqual( surfaces.slice( 0, 4 ), [ 'acme', '--site', SITE, '--only' ] );
-	assert.equal( surfaces[ surfaces.indexOf( '--stages' ) + 1 ], 'inventory,propose,fill,build,apply,walk' );
+	assert.equal( surfaces[ surfaces.indexOf( '--stages' ) + 1 ], 'inventory,propose,fill,build,solve,apply,shop-look,walk' );
 	assert.equal( surfaces.includes( '--strict' ), false, 'a clone run is not strict: strict is for tests only (Bean, S1)' );
 	assert.equal( fs.existsSync( path.join( w.repo, 'sites', 'acme', 'theme-snapshot.json' ) ), true, 'a client with no snapshot gets the extraction as its snapshot' );
 	assert.equal( 'committed', readState( w.file ).steps.tokens.to );
@@ -389,7 +389,7 @@ test( 'MUST FAIL: a surface with a skeleton row awaiting an agent pick fails the
 	const r = await w.go();
 	assert.equal( statusOf( r ).surfaces, 'fail' );
 	assert.match( r.lines.find( ( l ) => l.startsWith( 'FAIL surfaces' ) ), /header finalise: 1 skeleton row awaits an agent pick; next: run node scripts\/computed-route\/intake\.mjs --finalise acme.*--apply-picks acme.*--allow-unpicked/ );
-	assert.deepEqual( w.launches.filter( ( a ) => 'inventory,propose,fill,build,apply,walk' === a[ a.indexOf( '--stages' ) + 1 ] ), [], 'no surface run was started' );
+	assert.deepEqual( w.launches.filter( ( a ) => 'inventory,propose,fill,build,solve,apply,shop-look,walk' === a[ a.indexOf( '--stages' ) + 1 ] ), [], 'no surface run was started' );
 	const allowed = world( { pending: true } );
 	const r2 = await allowed.go( { options: { allowUnpicked: true } } );
 	assert.equal( statusOf( r2 ).surfaces, 'ok', r2.lines.join( '\n' ) );
@@ -401,7 +401,7 @@ test( 'MUST FAIL: a surface that fails a stage fails the surfaces step with the 
 	const launch = w.ports.launch;
 	w.ports.launch = async ( args ) => {
 		const r = await launch( args );
-		if ( 'inventory,propose,fill,build,apply,walk' === args[ args.indexOf( '--stages' ) + 1 ] ) {
+		if ( 'inventory,propose,fill,build,solve,apply,shop-look,walk' === args[ args.indexOf( '--stages' ) + 1 ] ) {
 			r.status.footer.fill = { ok: false, seconds: 3, detail: 'exit 1: opener failure' };
 		}
 		return r;
@@ -429,17 +429,6 @@ test( 'MUST FAIL: --picks writes the picks file and applies it before the surfac
 	assert.equal( statusOf( r3 ).surfaces, 'fail' );
 	assert.match( r3.lines.find( ( l ) => l.startsWith( 'FAIL surfaces' ) ), /is not a readable JSON picks file/ );
 	assert.deepEqual( bad.execs.filter( ( e ) => 'picks' === e.id ), [] );
-} );
-
-test( 'MUST FAIL: the surfaces step runs Solve on each surface when the ports carry it, with the allowance named on the command, and not otherwise', async () => {
-	const w = world( { allow: [ 'sgs/hero' ] } );
-	const solved = [];
-	w.setPort( 'solve', async ( { key, allowMissingPaint } ) => ( solved.push( [ key, allowMissingPaint ] ), { code: 0, tail: `solve ${ key }: 2 writes` } ) );
-	const r = await w.go( { options: { allowMissingPaint: [ 'sgs/hero' ] } } );
-	assert.equal( statusOf( r ).surfaces, 'ok', r.lines.join( ' | ' ) );
-	assert.deepEqual( solved.map( ( x ) => x[ 0 ] ).sort(), [ 'drawer-menu', 'footer', 'header' ] );
-	assert.deepEqual( solved[ 0 ][ 1 ], [ 'sgs/hero' ] );
-	assert.ok( r.lines.some( ( l ) => /^ok {3}header solve /.test( l ) ) );
 } );
 
 test( 'MUST FAIL: the fixtures step hides the test products on a shop client\'s fixture site and is not applicable on any other site or for a client with no shop', () => {

@@ -24,7 +24,7 @@ const TREE = [ { name: 'sgs/container', attributes: { className: 'cr-ref-a-0' },
 
 test( 'MUST FAIL: site-run.mjs keeps the built tree where surfaces.json names it, right after the build', () => {
 	assert.ok( source.indexOf( 'writeSolveTree( {' ) > source.indexOf( "builtTrees.set( key" ), 'after the build recorded the tree' );
-	assert.ok( source.indexOf( 'writeSolveTree( {' ) < source.indexOf( 'await applyStage( {' ), 'before the apply stage' );
+	assert.ok( source.indexOf( 'writeSolveTree( {' ) < source.indexOf( 'async function solveStage(' ), 'in the build stage, before Solve reads it' );
 } );
 
 test( 'MUST FAIL: a page surface\'s built tree is written to the path its entry names, for Solve to read', () => {

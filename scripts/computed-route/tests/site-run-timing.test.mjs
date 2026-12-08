@@ -45,6 +45,14 @@ test( 'MUST FAIL: two builds queuing on the lock: the second one\'s waitedSecond
 	assert.deepEqual( h.status.b.build, { ok: true, startedAt: '2026-01-02T03:04:05.000Z', seconds: 45, waitedSeconds: 40, detail: 'built' } );
 } );
 
+test( 'MUST FAIL: a task that pauses keeps the lock until it ends', async () => {
+	const exclusive = exclusiveQueue();
+	const events = [];
+	const task = ( name ) => () => ( events.push( `${ name } in` ), new Promise( ( r ) => setImmediate( r ) ).then( () => events.push( `${ name } out` ) ) );
+	await Promise.all( [ exclusive( task( 'a' ) ), exclusive( task( 'b' ) ) ] );
+	assert.deepEqual( events, [ 'a in', 'a out', 'b in', 'b out' ] );
+} );
+
 test( 'MUST FAIL: a stage that takes no lock waited 0; a skipped stage and a record with no start keep their shape', async () => {
 	const h = harness();
 	await h.stepper( 'a', null )( 'fill', async () => ( h.clock.t += 3000, 'x' ) );

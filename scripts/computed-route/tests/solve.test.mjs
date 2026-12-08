@@ -880,3 +880,33 @@ test( 'negative control: a run whose builds all pass reports no build failure', 
 	const { steps } = loopSteps();
 	assert.equal( ( await solveLoop( { maxRounds: 1, ...steps } ) ).buildFailed, null );
 } );
+
+// The site run reads exit 0 as "the post holds the tree file" (lib/site-run-solve.mjs::solveSurface).
+test( 'MUST FAIL: a guard revert saved at the walk cap is built, so the post holds the saved tree', async () => {
+	const { steps } = loopSteps();
+	const site = { tree: 0, post: null };
+	const out = await solveLoop( { maxRounds: 1, ...steps,
+		build: async () => ( site.post = site.tree, { ok: true } ),
+		save: () => site.tree++,
+		guard: () => [ { reverted: true, group: 'g' } ],
+	} );
+	assert.equal( site.post, site.tree );
+	assert.equal( out.buildFailed, null );
+} );
+
+test( 'MUST FAIL: a build that fails on the settling, the final or the last build is a failed build, never a passed run', async () => {
+	for ( const at of [ 'settle', 'final', 'last' ] ) {
+		const { steps } = loopSteps();
+		let pending = false;
+		const out = await solveLoop( { maxRounds: 1, ...steps,
+			build: ( round ) => ( at === round ? { ok: false, err: 'editor did not load' } : { ok: true } ),
+			guard: () => ( pending = 'last' !== at, [ { trial: true } ] ),
+			settle: () => ( pending = false, [ { restored: true } ] ),
+			pending: () => pending,
+		} );
+		assert.deepEqual( out.buildFailed, { round: at, err: 'editor did not load' } );
+	}
+	const src = fs.readFileSync( new URL( '../solve.mjs', import.meta.url ), 'utf8' );
+	assert.match( src, /if \( buildFailed \) \{\n[^\n]*\n\t\tprocess\.exitCode = 1;/ );
+	assert.match( src, /return withBuildTurn\( \{ site: s\.site, [^\n]* log: console\.log \}, \(\) => build\( s, treeFile \) \);/, 'each build takes the site\'s turn' );
+} );

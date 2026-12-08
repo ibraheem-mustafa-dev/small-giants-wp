@@ -258,13 +258,10 @@ test( 'a run that printed no totals read no block and passes nothing', () => {
 test( 'the stage is one of the run\'s stages, between apply and the walk, and the run takes it before any walk', () => {
 	const source = fs.readFileSync( fileURLToPath( new URL( '../site-run.mjs', import.meta.url ) ), 'utf8' );
 	const all = /const ALL_STAGES = \[([^\]]*)\]/.exec( source )[ 1 ].split( ',' ).map( ( s ) => s.trim().replace( /'/g, '' ) );
-	assert.deepEqual( all, [ 'inventory', 'propose', 'fill', 'build', 'apply', SHOP_LOOK, 'walk' ] );
+	assert.deepEqual( all, [ 'inventory', 'propose', 'fill', 'build', 'solve', 'apply', SHOP_LOOK, 'walk' ] );
 	assert.deepEqual( unknownStages( [ 'shop-look', 'walk' ] ), [] );
 	assert.deepEqual( unknownStages( [ 'shop-lok' ] ), [ 'shop-lok' ] );
-	const finish = source.indexOf( 'await pool( ready.sort(' );
-	const look = source.indexOf( 'await shopLookStage(' );
-	const walks = source.indexOf( 'await pool( walkable' );
-	assert.ok( finish > 0 && look > finish && walks > look, 'builds and applies, then the shop look, then the walks (the walk measures the finished look)' );
+	assert.match( source, /await runPasses\( \{[\s\S]*?shopLook: \(\) => shopLookStage\(\)[^\n]*\n\t+walk: walkStage,\n/, 'the passes take the shop look and the walks; their order is proved in site-run-solve.test.mjs' );
 	assert.match( source, /usage: site-run\.mjs[^\n]*shop-look/ );
 } );
 
@@ -281,6 +278,6 @@ test( 'the stage is wired to the run\'s own facts: --stages, part-look\'s write 
 	assert.match( source, /shopLookMayMark\( \{ outcome, markedBefore, kept \} \) && markPost\( \{ postId: owner\.target\?\.postId/, 'the post part-look patched is marked again only where it matched its marker before and part-look wrote' );
 	assert.match( source, /const shopSeed = shopSeedOf\( \{ given: flag\( '--shop-seed' \) \} \)/, 'the seed path is resolved once, and the check and the argument both use that path' );
 	assert.doesNotMatch( source, /fs\.existsSync\( seedFile \)/ );
-	assert.match( source, /await shopLookStage\(\)\.catch\( \( e \) => note\( 'run', SHOP_LOOK, false/, 'a failure of the stage is a failed record, and the walks still run' );
+	assert.match( source, /shopLookStage\(\)\.catch\( \( e \) => note\( 'run', SHOP_LOOK, false/, 'a failure of the stage is a failed record, and the walks still run' );
 	assert.match( source, /return ctx;\n\t\}/, 'a surface that passed its build and apply goes on to the walk' );
 } );
