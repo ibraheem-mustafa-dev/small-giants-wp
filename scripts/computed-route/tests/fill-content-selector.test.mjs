@@ -65,3 +65,20 @@ test( 'negative controls: a setting calibration found no presence change for, a 
 	const free = fill( { displayType: 'email' }, WITHOUT_PRESENCE );
 	assert.equal( free.tree[ 0 ].attributes.displayType, 'address', 'without the presence evidence the discovered display still answers, as before' );
 } );
+
+// The same block where a value swaps the default detail for another: an address row hides the phone row's link.
+const SWAP = { ...CAL, presence: { ...CAL.presence, 'displayType=address': { shows: [ '.sgs-business-info__label' ], hides: [ '.sgs-business-info__link' ] } } };
+
+test( 'MUST FAIL: a node the skeleton gave no displayType is held at the block default it shows, never turned into an address row by its display', () => {
+	const r = fill( {}, SWAP );
+	assert.equal( r.tree[ 0 ].attributes.displayType, undefined );
+	assert.ok( r.unmapped.some( ( u ) => 'display' === u.property ), 'the display the draft paints is a named row' );
+	assert.deepEqual( contentSelectors( { db, block: 'sgs/business-info', attributes: {}, calibration: SWAP } ), { displayType: 'phone' } );
+	assert.deepEqual( contentSelectors( { db, block: 'sgs/business-info', attributes: { displayType: 'email' }, calibration: SWAP } ), { displayType: 'email' }, 'its own value comes first' );
+} );
+
+test( 'negative control: on a node holding no value, an enum whose values only add parts (the social icons\' colour mode) stays a look', () => {
+	const calibration = { presence: { 'colourMode=brand-glyph': { shows: [ '.sgs-icon__glyph > svg > defs' ], hides: [] } } };
+	assert.deepEqual( contentSelectors( { db, block: 'sgs/social-icons', attributes: {}, calibration } ), {} );
+	assert.deepEqual( contentSelectors( { db, block: 'sgs/social-icons', attributes: { colourMode: 'theme' }, calibration } ), { colourMode: 'theme' }, 'control: held where the node holds it' );
+} );

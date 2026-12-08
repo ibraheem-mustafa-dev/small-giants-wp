@@ -5,6 +5,11 @@
 // an address row. A setting qualifies when the framework database gives it the `select-from-enum` role with no
 // `css_property` and calibration found its values change the parts present (`calibration.presence` holds `<attr>=<value>`
 // entries, lib/calibrate-content.mjs). Layout enums (`layout` role) and enums whose values change no part stay look settings.
+// A node holding no value shows the block's default, and is held at it where one of the setting's values hides parts the
+// default draws (another detail in place of the default one). An enum whose values only add parts (the social icons' colour
+// mode, which adds the brand mark's own paths) is a look on a node that holds no value.
+import { blockSchema } from './resolve.mjs';
+
 const BY_DB = new WeakMap();
 
 const rolesOf = ( db, block ) => {
@@ -16,12 +21,15 @@ const rolesOf = ( db, block ) => {
 	return byBlock.get( block );
 };
 
-// { attr: value } for each content selector the node holds a value for; empty without a database handle or calibration.
-// `attributes` is the node's own attribute object.
+// { attr: value } for each content selector of the node, at its own value or the block default it shows; empty without a
+// database handle or calibration. `attributes` is the node's own attribute object.
 export function contentSelectors( { db, block, attributes, calibration } ) {
 	if ( ! db?.prepare || ! block || ! calibration?.presence ) {
 		return {};
 	}
-	const presence = Object.keys( calibration.presence );
-	return Object.fromEntries( rolesOf( db, block ).filter( ( attr ) => undefined !== attributes?.[ attr ] && presence.some( ( k ) => k.startsWith( `${ attr }=` ) ) ).map( ( attr ) => [ attr, attributes[ attr ] ] ) );
+	const presence = Object.entries( calibration.presence );
+	const valuesOf = ( attr ) => presence.filter( ( [ k ] ) => k.startsWith( `${ attr }=` ) ).map( ( [ , p ] ) => p );
+	const swaps = ( attr ) => valuesOf( attr ).some( ( p ) => p?.hides?.length );
+	const shown = ( attr ) => attributes?.[ attr ] ?? ( swaps( attr ) ? blockSchema( block )?.[ attr ]?.default : undefined );
+	return Object.fromEntries( rolesOf( db, block ).filter( ( attr ) => valuesOf( attr ).length && undefined !== shown( attr ) ).map( ( attr ) => [ attr, shown( attr ) ] ) );
 }
