@@ -112,6 +112,10 @@ export function decisionsProblems( facts ) {
 	r.optionSet?.hideLabel && ! facts.attr( r.optionSet.block, r.optionSet.hideLabel.setting ) && problems.push( `rules.optionSet.hideLabel names ${ r.optionSet.hideLabel.setting }, which ${ r.optionSet.block } does not have` );
 	r.optionSet?.chipSlots && ! r.optionSet.chipSlots.part && problems.push( 'rules.optionSet.chipSlots must name the chip part' );
 	( r.slider?.blocks || [] ).forEach( ( b, i ) => widget( `rules.slider.blocks[${ i }]`, b.block, r.slider.settings ) );
+	// The slide's rating settings belong to a listed slider's child block.
+	const slideBlocks = ( r.slider?.blocks || [] ).map( ( b ) => facts.composition[ b.block ]?.accepts?.[ 0 ] ).filter( Boolean );
+	r.slider?.rating && [ 'show', 'stars' ].filter( ( k ) => ! slideBlocks.some( ( b ) => facts.attr( b, r.slider.rating[ k ] ) ) )
+		.forEach( ( k ) => problems.push( `rules.slider.rating.${ k } names ${ r.slider.rating[ k ] }, which no listed slider's slide block (${ slideBlocks.join( ', ' ) }) has` ) );
 	widget( 'rules.tabs', r.tabs?.block, r.tabs?.settings, [ 'label' ] );
 	// A block-owned part's trigger names settings its owning block has (the control that opens the part writes them).
 	for ( const [ k, x ] of Object.entries( r.blockOwnedPart?.byTemplate || {} ) ) {

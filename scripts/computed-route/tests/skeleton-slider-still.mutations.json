@@ -1,0 +1,98 @@
+[
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "for ( const holder of still ? m.els",
+		"replace": "for ( const holder of false ? m.els",
+		"why": "no still grid is read"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "! headed && ! shows( still.price )",
+		"replace": "! shows( still.price )",
+		"why": "a card headed by its name is a review"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "! headed && ! shows( still.price )( text ) && (",
+		"replace": "! headed && (",
+		"why": "a priced card is a review"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "( shows( still.rating )( text ) ||",
+		"replace": "( true ||",
+		"why": "any named card is a review"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "( shows( still.rating )( text ) ||",
+		"replace": "( false ||",
+		"why": "a rating says nothing"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "all.some( ( x ) => [ 'blockquote', 'q' ].includes( view.realTag( x ) ) )",
+		"replace": "false",
+		"why": "a quotation element says nothing"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "all.some( ( x ) => shows( still.quotation )( m.words( x ) ) )",
+		"replace": "false",
+		"why": "quotation marks say nothing"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "if ( ! slides.every( review ) ) {",
+		"replace": "if ( ! slides.some( review ) ) {",
+		"why": "one review makes every card one"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "r.length === m.blockKids( holder ).length",
+		"replace": "r.length > 1",
+		"why": "cards beside other content are the grid"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": ".map( ( a ) => [ a, false ] )",
+		"replace": ".map( ( a ) => [ a, true ] )",
+		"why": "a still grid is given controls"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "[ ...run( s ).matchAll( new RegExp( g.filled, 'gu' ) ) ].length",
+		"replace": "5",
+		"why": "every rating is five stars"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "( known ? slides : [] ).filter( run )",
+		"replace": "( known ? slides : [] ).filter( () => false )",
+		"why": "no rating is kept"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "m.words( x ).replace( /\\s+/g, '' )",
+		"replace": "m.words( x )",
+		"why": "stars set apart by spaces are not read"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": ", slideRatings: r.slideRatings }",
+		"replace": " }",
+		"why": "the verdict drops the ratings"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "{ ...r.slideRatings?.get( s.key ) }",
+		"replace": "{}",
+		"why": "the slide is built without its rating"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "r.slider?.rating && [ 'show', 'stars' ]",
+		"replace": "r.slider?.rating && [ 'show' ]",
+		"why": "a star setting no slide block has passes"
+	}
+]

@@ -1114,6 +1114,13 @@
 			"otherCapabilities": [ "carousel", "slider" ],
 			"classTrack": "a track the controls find by its class with a document query (document.querySelector('.rev-rail').scrollBy) is the slider track as a ref-bound one is",
 			"settings": { "arrows": "showArrows", "dots": "showDots", "autoplay": "autoplay", "speed": "autoplaySpeed", "visible": "slidesVisible" },
+			"still": {
+				"rating": "(?:[★☆⭐✩✭] ?){3,}|\\d(?:\\.\\d)?\\s*(?:out of|/)\\s*(?:5|10)(?!\\d)|\\b[1-5](?:\\.\\d)?[ -]stars?\\b",
+				"quotation": "^\\s*[“\"«][^”\"»]+[”\"»]\\s*$",
+				"price": "(?:£|\\$|€|¥|₹)\\s?\\d|\\d[\\d.,]*\\s?(?:€|zł|kr)(?![a-z])",
+				"reason": "cards that each hold a quote and the person who wrote it, show a rating or a quotation and no price, and that nothing moves are the testimonial slider with its arrows, dots and autoplay off (Bean: a review card in the client's own style is sgs/testimonial-slider)"
+			},
+			"rating": { "show": "showRating", "stars": "ratingStars", "run": "^[★☆⭐✩✭]{3,}$", "filled": "[★⭐✭]", "reason": "the stars a slide prints are its own block's rating, which that block leaves off until it is set" },
 			"slideSlots": { "quote": "quoteFontSize", "reviewerName": "nameFontWeight", "reviewerRole": "roleColour", "orgName": "orgColour" },
 			"currentItem": { "visible": 1, "reason": "a draft that shows one item at a time, picked by an index its controls and timer move (a current-item display, lib/fill-list-items.mjs::currentItems), is a slider showing one slide; Fill writes the slider's visible-slides setting (settings.visible) as 1, where the block's default shows several side by side" },
 			"taughtBy": {

@@ -10,6 +10,8 @@
 //   - a slider is a track (an element bound to a `ref`) holding two or more copies of one loop template, with controls
 //     whose click handlers scroll that ref (scrollTo, scrollBy, scrollIntoView, or a scrollLeft write, followed through the
 //     component's own methods), or write a state key the track's own style reads; a timer that does the same is autoplay.
+//     Review cards nothing moves (a still grid, or a row the visitor swipes) are the same block with its arrows, dots and
+//     autoplay off.
 //   - tabs are two or more sibling controls each writing one state key to its own value, with panels outside them that
 //     render under a condition comparing that key with a value; the panel a control shows is the one whose compared value
 //     is the value the control writes.
@@ -21,7 +23,7 @@ import { draftLogicOf, stateReads } from './skeleton-narrowing.mjs';
 import { isThisMember, isFn, subtree, resolveName, classMethod, keyName } from './intake-ast.mjs';
 import { propRefs, elementsOf, oneString } from './intake-ast-eval.mjs';
 import { rootData, holeField } from './fill-list-items.mjs';
-import { matchFields, keyRoles } from './fill-list-content.mjs';
+import { matchFields, keyRoles, fieldRoles } from './fill-list-content.mjs';
 import { mountBinding } from './mount-handler.mjs';
 import { isRing } from './skeleton-child-slots.mjs';
 
@@ -435,6 +437,38 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 		// `document.querySelector('.rev-rail').scrollBy(…)`, decisions rules.slider.classTrack).
 		const classesOf = ( t ) => String( t?.attrs?.class ?? '' ).split( /\s+/ ).filter( ( c ) => /^[A-Za-z_-][\w-]*$/.test( c ) );
 		const classTrack = !! R.slider.classTrack;
+		// The slides' item fields (the loop variable's paths their elements print), matched to each listed block's child
+		// settings by name and role (lib/fill-list-content.mjs::matchFields): a block fits when its listed roles are taken.
+		const slideFit = ( t, slides ) => {
+			const loop = loopOf( slides[ 0 ] );
+			// The template element that prints each item field (the first), so a slide's own copy of it can be found.
+			const fieldElement = new Map();
+			const fields = [ ...new Map( templates( t.component ).filter( ( x ) => ( x.membership?.scFor || [] ).some( ( f ) => f.key === loop.key ) )
+				.flatMap( ( x ) => ( x.holes || [] ).map( ( h ) => holeField( h, x.realTag || x.tag ) ).filter( ( f ) => f && f.head === loop.as ).map( ( f ) => ( fieldElement.has( f.name ) || fieldElement.set( f.name, x.key ), f ) ) ).map( ( f ) => [ f.name, { name: f.name, image: f.image } ] ) ).values() ];
+			const childKeys = ( child ) => facts.q( "SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND ( css_property IS NULL OR css_property = '' ) ORDER BY rowid", child ).map( ( r ) => ( { key: r.attr_name, type: r.attr_type, role: r.role } ) );
+			const fit = ( R.slider.blocks || [] ).find( ( b ) => {
+				const child = facts.composition[ b.block ]?.accepts?.[ 0 ];
+				const keys = child ? childKeys( child ) : [];
+				const { map } = matchFields( fields, keys );
+				const taken = Object.values( map ).map( ( k ) => keys.find( ( x ) => x.key === k ) ).filter( Boolean );
+				return child && ( b.roles || [] ).every( ( role ) => taken.some( ( k ) => keyRoles( k )[ 0 ] === role ) );
+			} ) ?? null;
+			// The slide block's content settings the loop's fields fill, each with the template element that prints it: what a slide's
+			// parts are read from (lib/skeleton-child-slots.mjs::slideSlots).
+			const slideChild = fit ? facts.composition[ fit.block ]?.accepts?.[ 0 ] : null;
+			const slideFields = slideChild ? Object.entries( matchFields( fields, childKeys( slideChild ) ).map ).filter( ( [ name ] ) => fieldElement.has( name ) ).map( ( [ name, key ] ) => ( { key, element: fieldElement.get( name ) } ) ) : [];
+			return { fields, fit, slideFields, fieldElement };
+		};
+		// The rating each slide prints as a run of stars, as its block's own settings (decisions rules.slider.rating): the filled
+		// stars are the score, whatever words stand beside them. A slide that prints no run, or a block with no such settings, has none.
+		const partsOf = ( x ) => [ x, ...m.kids( x ).flatMap( partsOf ) ];
+		const ratingsOf = ( fit, slides ) => {
+			const g = R.slider.rating;
+			const child = fit ? facts.composition[ fit.block ]?.accepts?.[ 0 ] : null;
+			const known = g && child && facts.attr( child, g.show ) && facts.attr( child, g.stars );
+			const run = ( s ) => partsOf( s ).map( ( x ) => m.words( x ).replace( /\s+/g, '' ) ).find( ( w ) => new RegExp( g.run, 'u' ).test( w ) );
+			return new Map( ( known ? slides : [] ).filter( run ).map( ( s ) => [ s.key, { [ g.show ]: true, [ g.stars ]: [ ...run( s ).matchAll( new RegExp( g.filled, 'gu' ) ) ].length } ] ) );
+		};
 		for ( const track of m.els.filter( ( e ) => ! m.isPart( e ) && ( bound( tplOf( e )?.attrs?.ref ) || ( classTrack && classesOf( tplOf( e ) ).length ) ) && ! at.has( e.key ) ) ) {
 			const t = tplOf( track );
 			const L = logic( t.component );
@@ -458,25 +492,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 			const drag = [ 'pointer', 'mouse', 'touch' ].some( ( k ) => events.has( `on${ k }down` ) || events.has( `on${ k }start` ) ) && [ 'pointer', 'mouse', 'touch' ].some( ( k ) => events.has( `on${ k }move` ) );
 			const dots = controls.filter( ( c ) => loopOf( c ) );
 			const arrows = controls.filter( ( c ) => ! loopOf( c ) );
-			// The slides' item fields (the loop variable's paths their elements print), matched to each listed block's child
-			// settings by name and role (lib/fill-list-content.mjs::matchFields): a block fits when its listed roles are taken.
-			const loop = loopOf( slides[ 0 ] );
-			// The template element that prints each item field (the first), so a slide's own copy of it can be found.
-			const fieldElement = new Map();
-			const fields = [ ...new Map( templates( t.component ).filter( ( x ) => ( x.membership?.scFor || [] ).some( ( f ) => f.key === loop.key ) )
-				.flatMap( ( x ) => ( x.holes || [] ).map( ( h ) => holeField( h, x.realTag || x.tag ) ).filter( ( f ) => f && f.head === loop.as ).map( ( f ) => ( fieldElement.has( f.name ) || fieldElement.set( f.name, x.key ), f ) ) ).map( ( f ) => [ f.name, { name: f.name, image: f.image } ] ) ).values() ];
-			const childKeys = ( child ) => facts.q( "SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND ( css_property IS NULL OR css_property = '' ) ORDER BY rowid", child ).map( ( r ) => ( { key: r.attr_name, type: r.attr_type, role: r.role } ) );
-			const fit = ( R.slider.blocks || [] ).find( ( b ) => {
-				const child = facts.composition[ b.block ]?.accepts?.[ 0 ];
-				const keys = child ? childKeys( child ) : [];
-				const { map } = matchFields( fields, keys );
-				const taken = Object.values( map ).map( ( k ) => keys.find( ( x ) => x.key === k ) ).filter( Boolean );
-				return child && ( b.roles || [] ).every( ( role ) => taken.some( ( k ) => keyRoles( k )[ 0 ] === role ) );
-			} ) ?? null;
-			// The slide block's content settings the loop's fields fill, each with the template element that prints it: what a slide's
-			// parts are read from (lib/skeleton-child-slots.mjs::slideSlots).
-			const slideChild = fit ? facts.composition[ fit.block ]?.accepts?.[ 0 ] : null;
-			const slideFields = slideChild ? Object.entries( matchFields( fields, childKeys( slideChild ) ).map ).filter( ( [ name ] ) => fieldElement.has( name ) ).map( ( [ name, key ] ) => ( { key, element: fieldElement.get( name ) } ) ) : [];
+			const { fields, fit, slideFields } = slideFit( t, slides );
 			// The controls and the wrappers that hold nothing but controls go into the slider, which draws its own arrows and dots.
 			const controlsOnly = ( x ) => controls.includes( x ) || ( ! m.words( x ) && m.blockKids( x ).length > 0 && m.blockKids( x ).every( controlsOnly ) );
 			const parts = new Set( controls.map( ( c ) => {
@@ -487,7 +503,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 				return top;
 			} ) );
 			const S = R.slider.settings || {};
-			const model = { kind: 'slider', track, slides, slideFields, controls, parts: [ ...parts ], arrows: arrows.length, dots: dots.length, timer, drag, fields: fields.map( ( f ) => f.name ), block: fit?.block ?? null };
+			const model = { kind: 'slider', track, slides, slideFields, slideRatings: ratingsOf( fit, slides ), controls, parts: [ ...parts ], arrows: arrows.length, dots: dots.length, timer, drag, fields: fields.map( ( f ) => f.name ), block: fit?.block ?? null };
 			if ( fit ) {
 				const has = ( a ) => a && facts.attr( fit.block, a );
 				const speed = timer && Number.isFinite( timer.delay ) ? timer.delay : undefined;
@@ -499,6 +515,32 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 				model.missing = `a slider of ${ slides.length } slides (item fields ${ model.fields.join( ', ' ) || 'none' }) that no listed slider block takes (${ ( R.slider.blocks || [] ).map( ( b ) => `${ b.block } needs ${ ( b.roles || [] ).join( ' and ' ) }` ).join( '; ' ) }); the blocks with capability ${ ( R.slider.otherCapabilities || [] ).join( ' or ' ) } (${ held.join( ', ' ) || 'none' }) hold no such slides, so the slides keep their proposal`;
 				out.problems.push( `${ track.key }: ${ model.missing }` );
 			}
+			out.sliders.push( model );
+		}
+		// The still form (decisions rules.slider.still): a holder of loop copies no control or timer moves, whose items fill a listed
+		// block's roles as a slider's do and whose every copy reads as a review: it shows a rating or a quotation, no price, and its
+		// author is no heading (a service or product card is headed by its name).
+		const still = R.slider.still;
+		const shows = ( p ) => ( text ) => new RegExp( p, 'iu' ).test( text );
+		for ( const holder of still ? m.els.filter( ( e ) => ! m.isPart( e ) && ! at.has( e.key ) && ! inNav( e ) && ! isControl( e ) ) : [] ) {
+			const t = tplOf( holder );
+			const slides = t && loopRuns( holder ).find( ( r ) => r.length === m.blockKids( holder ).length );
+			const { fields, fit, slideFields, fieldElement } = slides ? slideFit( t, slides ) : {};
+			if ( ! fit ) {
+				continue;
+			}
+			const review = ( slide ) => {
+				const all = partsOf( slide );
+				const text = all.flatMap( ( x ) => [ m.words( x ), view.attr( x, 'aria-label' ) ?? '' ] ).join( '\n' );
+				const headed = fields.some( ( f ) => 'author' === fieldRoles( f.name )[ 0 ] && all.some( ( x ) => tkOf( x ) === fieldElement.get( f.name ) && /^h[1-6]$/.test( view.realTag( x ) ) ) );
+				return ! headed && ! shows( still.price )( text ) && ( shows( still.rating )( text ) || all.some( ( x ) => [ 'blockquote', 'q' ].includes( view.realTag( x ) ) ) || all.some( ( x ) => shows( still.quotation )( m.words( x ) ) ) );
+			};
+			if ( ! slides.every( review ) ) {
+				continue;
+			}
+			const S = R.slider.settings || {};
+			const model = { kind: 'slider', still: true, track: holder, slides, slideFields, slideRatings: ratingsOf( fit, slides ), controls: [], parts: [], arrows: 0, dots: 0, timer: null, drag: false, fields: fields.map( ( f ) => f.name ), block: fit.block, attributes: Object.fromEntries( [ S.arrows, S.dots, S.autoplay ].filter( ( a ) => a && facts.attr( fit.block, a ) ).map( ( a ) => [ a, false ] ) ) };
+			at.set( holder.key, { rule: 'slider', model } );
 			out.sliders.push( model );
 		}
 	}
