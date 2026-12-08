@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/clone-surface.mjs",
-		"find": "'--jobs', String( jobs ),",
+		"find": "...( jobs ? [ '--jobs', String( jobs ) ] : [] ),",
 		"replace": "'--jobs', '3',",
 		"why": "the jobs flag is ignored"
 	},

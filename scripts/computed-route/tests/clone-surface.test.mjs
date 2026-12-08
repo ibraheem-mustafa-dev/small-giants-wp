@@ -57,13 +57,14 @@ test( 'MUST FAIL: a surface whose draft record matched with no intake skeleton s
 	assert.equal( ( await cloneSurfaces( { client: 'acme', site: 's', keys: [ 'template-page' ], intake, surfaces, noIntake: [ gap ], run: async () => ( { status: clean( [ 'template-page' ] ) } ), log: () => {} } ) ).ok, true, 'negative control: another surface\'s gap stops nothing' );
 } );
 
-test( 'MUST FAIL: the one site-run command runs every stage, not strict (strict is for tests only), one job, with the template copies, and carries the allowances', () => {
+test( 'MUST FAIL: the one site-run command runs every stage, not strict (strict is for tests only), as many surfaces at once as the machine has room for, with the template copies, and carries the allowances', () => {
 	const args = siteRunArgs( { client: 'acme', site: 'local-mediatest-acme', keys: [ 'header', 'footer' ], allowMissingPaint: [ 'sgs/gallery' ] } );
-	assert.deepEqual( args, [ 'acme', '--site', 'local-mediatest-acme', '--only', 'header,footer', '--stages', 'inventory,propose,fill,build,solve,apply,shop-look,walk', '--jobs', '1', '--allow-missing-paint', 'sgs/gallery' ] );
+	assert.deepEqual( args, [ 'acme', '--site', 'local-mediatest-acme', '--only', 'header,footer', '--stages', 'inventory,propose,fill,build,solve,apply,shop-look,walk', '--allow-missing-paint', 'sgs/gallery' ] );
 	assert.ok( siteRunArgs( { client: 'acme', site: 'x', keys: [ 'home' ], strict: true } ).includes( '--strict' ), 'strict mode is still there for a test that asks for it' );
+	assert.deepEqual( siteRunArgs( { client: 'acme', site: 'x', keys: [ 'home' ], jobs: 5 } ).slice( -2 ), [ '--jobs', '5' ], 'a number asked for is passed on' );
 	assert.ok( ! args.includes( '--no-copies' ), "a page's template copy is rebuilt with the page" );
 	const retry = siteRunArgs( { client: 'acme', site: 'x', keys: [ 'home' ], stages: RETRY_STAGES, strict: false } );
-	assert.deepEqual( retry, [ 'acme', '--site', 'x', '--only', 'home', '--stages', 'build,solve,apply,shop-look,walk', '--jobs', '1' ], 'negative control: the retry names the later stages only and is not strict' );
+	assert.deepEqual( retry, [ 'acme', '--site', 'x', '--only', 'home', '--stages', 'build,solve,apply,shop-look,walk' ], 'negative control: the retry names the later stages only and is not strict' );
 } );
 
 test( 'MUST FAIL: only a timed-out build is retried', () => {
@@ -141,7 +142,7 @@ test( 'MUST FAIL: a build that timed out is retried once from the build on, and 
 	const lines = [];
 	const v = await cloneSurfaces( { client: 'acme', site: 's', keys: [ 'drawer' ], intake, surfaces, run, log: ( l ) => lines.push( l ) } );
 	assert.equal( calls.length, 2 );
-	assert.deepEqual( calls[ 1 ], [ 'acme', '--site', 's', '--only', 'drawer', '--stages', 'build,solve,apply,shop-look,walk', '--jobs', '1' ] );
+	assert.deepEqual( calls[ 1 ], [ 'acme', '--site', 's', '--only', 'drawer', '--stages', 'build,solve,apply,shop-look,walk' ] );
 	assert.ok( lines.some( ( l ) => /^retry drawer - the build timed out/.test( l ) ) );
 	assert.equal( v.ok, true );
 	const again = fakeRun( [ { status: timedOut, runDir: 'runs/1' }, { status: { drawer: { build: { ok: false, seconds: 120, detail: 'exit 1: ETIMEDOUT' } } }, runDir: 'runs/2' } ] );

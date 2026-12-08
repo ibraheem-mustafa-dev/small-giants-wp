@@ -87,8 +87,8 @@ export async function applyPicksFile( { repo, client, file, exec } ) {
 // The arguments of the one site-run.mjs command for `keys` (after the script path). Every stage by default; the retry passes
 // RETRY_STAGES, because the stages left out are the earlier run's. Strict mode is for tests only (Spec 48 FR-48-113, section 3.4):
 // a look the route lists as unwritten never stops a clone, so `--strict` is added only when the caller asks for it.
-export function siteRunArgs( { client, site, keys, stages = SURFACE_STAGES, strict = false, jobs = 1, allowMissingPaint = [] } ) {
-	return [ client, '--site', site, '--only', keys.join( ',' ), '--stages', stages.join( ',' ), '--jobs', String( jobs ), ...( strict ? [ '--strict' ] : [] ), ...allowMissingPaintArgs( allowMissingPaint ) ];
+export function siteRunArgs( { client, site, keys, stages = SURFACE_STAGES, strict = false, jobs = null, allowMissingPaint = [] } ) {
+	return [ client, '--site', site, '--only', keys.join( ',' ), '--stages', stages.join( ',' ), ...( jobs ? [ '--jobs', String( jobs ) ] : [] ), ...( strict ? [ '--strict' ] : [] ), ...allowMissingPaintArgs( allowMissingPaint ) ];
 }
 
 // The surfaces whose build failed on a timeout, from a status object (site-run's status.json).
@@ -130,7 +130,7 @@ export function surfaceVerdict( { status, keys, runDir = null } ) {
 // The whole command. `prepare( { keys } )` (optional) sets the site settings the draft needs before the run and resolves { ok, detail } or null;
 // a failure stops the command before the run. `skipSolve` leaves Solve out of the run, which records it as not run and so fails the clean pass. `run( args )` launches one site-run.mjs and resolves { status, runDir, error }, `status` being its status.json (null
 // when the run stopped before any stage, with `error` the reason). `noIntake` is the manifest's noIntake list for `keys`. Returns { ok, lines, failed, skipped, missing } and logs each line.
-export async function cloneSurfaces( { client, site, keys, intake, surfaces, run, noIntake = [], prepare = null, skipSolve = false, allowMissingPaint = [], allowUnpicked = false, retry = true, jobs = 1, log = console.log } ) {
+export async function cloneSurfaces( { client, site, keys, intake, surfaces, run, noIntake = [], prepare = null, skipSolve = false, allowMissingPaint = [], allowUnpicked = false, retry = true, jobs = null, log = console.log } ) {
 	const say = ( l ) => log( l );
 	const unknown = keys.filter( ( k ) => ! Object.hasOwn( surfaces, k ) );
 	if ( unknown.length ) {

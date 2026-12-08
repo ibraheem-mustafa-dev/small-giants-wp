@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The surface command: one or more surfaces of a client cloned onto a site through every stage, passing only when every stage ran.
 //   node scripts/computed-route/clone-surface.mjs <client> --surface a,b --site <target>
-//        [--allow-missing-paint sgs/a,sgs/b] [--allow-unpicked] [--picks <file>] [--no-retry] [--no-solve] [--jobs 1]
+//        [--allow-missing-paint sgs/a,sgs/b] [--allow-unpicked] [--picks <file>] [--no-retry] [--no-solve] [--jobs N]
 // It checks each surface's finaliser picks (lib/clone-surface.mjs::finaliserVerdict; a surface whose draft record matched with no intake
 // skeleton, the manifest's noIntake, stops there instead of passing as a copy), runs site-run.mjs for the surfaces with every stage
 // (lib/clone-surface.mjs::SURFACE_STAGES, Solve and the shop look included), not strict (strict is for tests only), retries a build that timed out once from the build on, and prints
@@ -19,6 +19,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { applyPicksFile, cloneSurfaces } from './lib/clone-surface.mjs';
 import { launchSiteRun } from './lib/site-run-launch.mjs';
+import { jobsFlag } from './lib/worker-pool.mjs';
 import { allowMissingPaintArg } from './lib/paint-gate.mjs';
 import { assertUnprotected, readTargets, targetOf } from './lib/site-targets.mjs';
 import { buildManifest } from './lib/manifest-build.mjs';
@@ -31,7 +32,7 @@ import { openDb } from './lib/db.mjs';
 import { spawn } from 'child_process';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
-const USAGE = 'usage: clone-surface.mjs <client> --surface a,b --site <target> [--allow-missing-paint sgs/a,sgs/b] [--allow-unpicked] [--picks <file>] [--no-retry] [--no-solve] [--jobs 1]';
+const USAGE = 'usage: clone-surface.mjs <client> --surface a,b --site <target> [--allow-missing-paint sgs/a,sgs/b] [--allow-unpicked] [--picks <file>] [--no-retry] [--no-solve] [--jobs N]';
 
 // The manifest's noIntake rows for `keys` (lib/manifest-build.mjs::buildManifest, as manifest.mjs builds it without --apply): each
 // surface whose draft record intake holds no skeleton for, which lib/clone-surface.mjs::finaliserVerdict stops on.
@@ -102,7 +103,7 @@ export async function main( argv, { launch = launchSiteRun, repo = REPO, log = c
 		const intake = JSON.parse( fs.readFileSync( path.join( build, 'intake', 'intake.json' ), 'utf8' ) );
 		const verdict = await cloneSurfaces( {
 			client, site, keys, intake, surfaces, noIntake: gaps( { repo, client, site, keys, surfaces, intake, targets } ), prepare: ( { keys: asked } ) => account( { repo, client, keys: asked, runPhp: wpEvalRunner( targets[ site ], site, repo, { readOnly: false } ) } ), skipSolve: argv.includes( '--no-solve' ), allowMissingPaint: allowMissingPaintArg( argv ), allowUnpicked: argv.includes( '--allow-unpicked' ), retry: ! argv.includes( '--no-retry' ), log,
-			jobs: Number( flag( '--jobs' ) ?? 1 ),
+			jobs: jobsFlag( flag( '--jobs' ) ),
 			run: ( args ) => launch( { repo, client, args } ),
 		} );
 		return verdict.ok ? 0 : 1;

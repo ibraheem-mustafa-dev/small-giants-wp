@@ -1,0 +1,80 @@
+[
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "cores * 3 / 8",
+		"replace": "cores / 8",
+		"why": "a run on its own leaves most of the processor idle"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "Math.floor( freeMem / ( 2 * GB ) )",
+		"replace": "Infinity",
+		"why": "the memory free now is ignored"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "Math.max( MIN_WORKERS, Math.min(",
+		"replace": "Math.max( 1, Math.min(",
+		"why": "a small machine runs one at a time"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "/^local-/.test( String( site ) )",
+		"replace": "true",
+		"why": "a hosted site gets a burst of loads"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "! Number.isInteger( n ) || n < 1",
+		"replace": "! Number.isInteger( n )",
+		"why": "--jobs 0 runs nothing"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "running < ceiling && hasRoom( now )",
+		"replace": "running < ceiling",
+		"why": "a full machine is given more workers"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "running < ceiling && hasRoom( now )",
+		"replace": "hasRoom( now )",
+		"why": "the ceiling is ignored"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "short = now.freeMem < ROOM.freeMemBytes;",
+		"replace": "",
+		"why": "workers never end when memory runs short"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "! ( short && running > MIN_WORKERS )",
+		"replace": "! short",
+		"why": "every worker ends when memory runs short and items are left undone"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "null === jobs ? grow() : null",
+		"replace": "grow()",
+		"why": "--jobs is not exact"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "failed( item, e );",
+		"replace": "",
+		"why": "an item that throws is lost"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "jobs: asked, ceiling,",
+		"replace": "jobs: 3, ceiling,",
+		"why": "the site run is back on three"
+	},
+	{
+		"file": "tools/route-sweep.mjs",
+		"find": "flag( '--jobs' ) ?? workerCeiling()",
+		"replace": "flag( '--jobs' ) ?? 2",
+		"why": "the sweep is back on two"
+	}
+]

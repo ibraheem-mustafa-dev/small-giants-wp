@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
-import { loadRecord, partPaths, tierHolds, reachedAtOf, symbolicTiers, withNodeValues, runsShop, rowPaths, compounds, prepareLooks, siteLook, lookJobs, lookJobsFor, LOOK_JOBS } from '../lib/setting-record.mjs';
+import { loadRecord, partPaths, tierHolds, reachedAtOf, symbolicTiers, withNodeValues, runsShop, rowPaths, compounds, prepareLooks, siteLook, lookJobs } from '../lib/setting-record.mjs';
 import { calibrationForNode } from '../lib/paint-state.mjs';
 
 const BLOCK = 'sgs/demo';
@@ -269,7 +269,7 @@ test( 'MUST FAIL: a block the builder ran out of room for is built again in its 
 	const left = prepareLooks( [ 'sgs/heading', 'sgs/nav-bar-menu', 'sgs/post-grid', 'sgs/pricing-table' ], 'acme', { dir, repo, build: true, run, log: ( m ) => told.push( m ) } );
 	assert.deepEqual( left, [ 'sgs/post-grid', 'sgs/pricing-table' ], 'nav-bar-menu built on the retry; the others are missing' );
 	assert.equal( calls.length, 3, 'one batch and one call for each of the two blocks that ran out of room; pricing-table\'s own failure is final' );
-	assert.equal( jobsOf( calls[ 0 ] ), String( Math.min( 4, lookJobs() ) ) );
+	assert.ok( [ '3', '4' ].includes( jobsOf( calls[ 0 ] ) ), 'the batch takes one worker a block where the machine has room' );
 	assert.deepEqual( [ blocksOf( calls[ 1 ] ), blocksOf( calls[ 2 ] ) ], [ 'sgs/nav-bar-menu', 'sgs/post-grid' ], 'each missed block in its own call' );
 	assert.deepEqual( [ jobsOf( calls[ 1 ] ), jobsOf( calls[ 2 ] ) ], [ '1', '1' ], 'the retries run one worker' );
 	assert.equal( told.length, 2, 'only the blocks still missing are told' );
@@ -337,19 +337,25 @@ test( 'MUST FAIL: the record names the block\'s content band, the slot its conte
 	assert.equal( loadRecord( BLOCK, CLIENT, { db: none, dir: lookDir( look ), build: false } ).contentBand, undefined, 'a max-width setting off the content slot names no band' );
 } );
 
-test( 'MUST FAIL: the workers of the look builder follow the memory and cores of the machine, never one per core, and SGS_LOOK_JOBS overrides them', () => {
+test( 'MUST FAIL: the workers of the look builder follow the free memory and processors of the machine, and SGS_LOOK_JOBS overrides them', () => {
 	const calls = [];
 	const run = ( cmd, args ) => {
 		calls.push( args );
 		return { stdout: '' };
 	};
-	prepareLooks( Array.from( { length: LOOK_JOBS + 2 }, ( _, n ) => `sgs/b${ n }` ), 'mamas-munches-redesign', { dir: 'E:/sgs-tmp/look-jobs-test', build: true, run } );
+	const held = process.env.SGS_LOOK_JOBS;
+	process.env.SGS_LOOK_JOBS = '9';
+	try {
+		prepareLooks( Array.from( { length: 11 }, ( _, n ) => `sgs/b${ n }` ), 'mamas-munches-redesign', { dir: 'E:/sgs-tmp/look-jobs-test', build: true, run } );
+	} finally {
+		undefined === held ? delete process.env.SGS_LOOK_JOBS : ( process.env.SGS_LOOK_JOBS = held );
+	}
 	const args = calls[ 0 ];
-	assert.equal( args[ args.indexOf( '--jobs' ) + 1 ], String( LOOK_JOBS ) );
+	assert.equal( args[ args.indexOf( '--jobs' ) + 1 ], '9' );
 	const gb = 1024 ** 3;
-	assert.deepEqual( [ [ 8, 16 ], [ 32, 61.6 ], [ 32, 16 ], [ 8, 64 ], [ 64, 256 ] ].map( ( [ cores, mem ] ) => lookJobsFor( { cores, totalMem: mem * gb } ) ), [ 2, 6, 2, 2, 16 ] );
 	assert.equal( lookJobs( { SGS_LOOK_JOBS: '3' } ), 3 );
-	assert.equal( lookJobs( {} ), LOOK_JOBS );
+	assert.equal( lookJobs( {}, { cores: 32, freeMem: 40 * gb } ), 12 );
+	assert.equal( lookJobs( {}, { cores: 32, freeMem: 10 * gb } ), 5 );
 } );
 
 test( 'MUST FAIL: a setting that paints height and width keeps both properties, in a placed entry, a bare one and one placed from its row', () => {

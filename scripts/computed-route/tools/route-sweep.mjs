@@ -16,7 +16,7 @@
 // replay recorded when the records hold none) into a copy of the records, and rebuild every surface's inventory from what
 // intake saved, then propose from that copy (the mode for a landing that touches the draft reading: lib/intake*,
 // lib/skeleton-inventory*, intake*.mjs). A surface whose intake saved no inventory keeps its frozen one.
-// --jobs: processes proposing at once (default 2). With --slot-dir the whole sweep holds exactly one heavy slot
+// --jobs: processes proposing at once (default: what the machine has room for, lib/worker-pool.mjs::workerCeiling). With --slot-dir the whole sweep holds exactly one heavy slot
 // (lib/heavy-slot.mjs): one job never takes two slots (Bean, 2026-11-25), so the other sessions' heavy runs are never starved. It refuses to start with
 // the system temp folder on C: (lib/temp-guard.mjs).
 // --repo: the checkout under test (default this one): its code is run and its committed drafts are read. Each block's
@@ -26,6 +26,7 @@
 // (no lib/setting-record.mjs::lookBuildOn) has every block's look built first, as before. A block proposed with no look is
 // counted per surface and fails a comparison. Runs with SGS_NO_SITE=1 whatever the environment. Exit 0 pass, 1 a surface got worse or a stage failed, 2 usage.
 import { acquire, keepAlive, releasePath } from '../lib/heavy-slot.mjs';
+import { workerCeiling } from '../lib/worker-pool.mjs';
 import { assertTempOffC } from '../lib/temp-guard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,7 +49,7 @@ export function parseArgs( argv ) {
 	const o = {
 		freeze: argv.includes( '--freeze' ), records: flag( '--records' ), out: flag( '--out' ), baseline: flag( '--baseline' ), reread: argv.includes( '--reread' ), keepWork: argv.includes( '--keep-work' ),
 		fill: argv.includes( '--fill' ) ? ( flag( '--fill' ) && ! flag( '--fill' ).startsWith( '--' ) ? flag( '--fill' ) : 'default' ) : null,
-		jobs: Number( flag( '--jobs' ) ?? 2 ), only: flag( '--only' ) ? flag( '--only' ).split( ',' ) : null, repo: path.resolve( flag( '--repo' ) ?? path.join( ROUTE, '..', '..' ) ),
+		jobs: Number( flag( '--jobs' ) ?? workerCeiling() ), only: flag( '--only' ) ? flag( '--only' ).split( ',' ) : null, repo: path.resolve( flag( '--repo' ) ?? path.join( ROUTE, '..', '..' ) ),
 		slotDir: flag( '--slot-dir' ), heldOut: flag( '--held-out' ) ? [ ...HELD_OUT, ...flag( '--held-out' ).split( ',' ) ] : HELD_OUT, from: all( '--from' ),
 		worker: flag( '--worker' ), work: flag( '--work' ), items: flag( '--items' ) ? flag( '--items' ).split( ',' ) : [],
 	};

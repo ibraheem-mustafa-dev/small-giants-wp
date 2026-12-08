@@ -41,7 +41,7 @@ import { applyPicksFile, cloneSurfaces } from './clone-surface.mjs';
 import { distroOf, runPreflight } from './foundation-preflight.mjs';
 import { heldByState } from './foundation-run.mjs';
 import { intakeCurrent, layoutSurfaces, pageMapBuilt, snapshotDiff, tokenOutput, wslPath } from './foundation-parts.mjs';
-import { runsShop, LOOK_JOBS, lookJobs } from './setting-record.mjs';
+import { runsShop, lookJobs } from './setting-record.mjs';
 import { FIXTURE_SITES } from './shop-fixture-sites.mjs';
 import { fixtureDefs } from './shop-fixtures.mjs';
 import { mediaAssets } from './media-upload.mjs';
@@ -50,7 +50,6 @@ import { catalogueProducts } from './site-build-catalogue.mjs';
 export const STEP_IDS = [ 'preflight', 'handoff-check', 'intake-files', 'intake', 'apply-review', 'tokens', 'plugin-build', 'sync', 'snapshot-push', 'site-info', 'media', 'catalogue', 'site-build', 'manifest', 'fixtures', 'looks', 'skeletons', 'surfaces' ];
 const ROUTE = 'scripts/computed-route';
 // The site look builder's worker processes (each renders a block's instances offline).
-export { LOOK_JOBS };
 
 export const sha = ( data ) => crypto.createHash( 'sha256' ).update( data ).digest( 'hex' );
 const fileSha = ( file ) => ( fs.existsSync( file ) && fs.statSync( file ).isFile() ? sha( fs.readFileSync( file ) ) : null );

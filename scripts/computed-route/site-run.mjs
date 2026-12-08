@@ -19,7 +19,7 @@
 // A built header, footer or drawer (a page-map layout row) becomes its area's active layout, whatever the pointer named
 // before (lib/site-run-layout.mjs, FR-48-55); a run whose `--only` leaves it out changes no pointer.
 //   node scripts/computed-route/site-run.mjs <client> --site <target> [--only a,b]
-//        [--stages inventory,propose,fill,build,solve,apply,shop-look,walk[,verify]] [--jobs 3] [--widths 1440,768,375] [--live-base <url>] [--with-content]
+//        [--stages inventory,propose,fill,build,solve,apply,shop-look,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
 //        [--fresh-draft] [--no-copies] [--strict] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]
 // --site is the only site the run reads or writes (prepareSite): every surfaces.json entry moves onto it, its address is the live
 // address (--live-base overrides it), and a protected site, a site with other post ids than the surfaces' and a scratch copy
@@ -64,7 +64,8 @@
 // draft's files, the walker's code and the config's draft side: lib/site-run-walk.mjs); --fresh-draft walks the draft afresh.
 // Output: sites/<client>/build/qa/site-run/<stamp>/status.json (rewritten after every stage), run.json (lib/site-run-timing.mjs::openRunRecord:
 // what the run was asked to do, when it started and ended) and <surface>.<stage>.log.
-// Fill, Solve and walks run <jobs> at a time; builds run one at a time (they write the site's database).
+// Inventory, propose, Fill, Solve and walks run several surfaces at once: as many as the machine has room for (lib/worker-pool.mjs: three to start
+// with, then more, up to 12 on 32 logical processors; three on a hosted site), or exactly --jobs. Builds and applies run one at a time (they write the site's database).
 import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
@@ -113,6 +114,7 @@ import { SOLVE, runPasses, solveNone, solveStagesProblem, solveSurface, solveWav
 import { launchSolve } from './lib/site-run-launch.mjs';
 import { serveSurfaceDraft } from './lib/solve-draft.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
+import { workerPool, jobsFlag, siteCeiling, MIN_WORKERS } from './lib/worker-pool.mjs';
 import { commitOf, exclusiveQueue, recordedRun } from './lib/site-run-timing.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
@@ -417,7 +419,7 @@ async function siteRun( argv, openRecord ) {
 	const flag = ( n, d = null ) => ( argv.includes( n ) ? argv[ argv.indexOf( n ) + 1 ] : d );
 	const site = flag( '--site' );
 	if ( ! client || ! site ) {
-		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,solve,apply,shop-look,walk[,verify]] [--jobs 3] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]' );
+		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,solve,apply,shop-look,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]' );
 	}
 	const stages = ( flag( '--stages' ) || ALL_STAGES.join( ',' ) ).split( ',' );
 	if ( unknownStages( stages ).length ) {
@@ -427,7 +429,12 @@ async function siteRun( argv, openRecord ) {
 		throw new Error( solveStagesProblem( stages ) );
 	}
 	const only = flag( '--only' ) ? flag( '--only' ).split( ',' ) : null;
-	const jobs = Number( flag( '--jobs', '3' ) );
+	const asked = jobsFlag( flag( '--jobs' ) );
+	const ceiling = siteCeiling( site );
+	// What run.json records: the workers asked for, or the range the machine chooses from.
+	const jobs = asked ?? `${ MIN_WORKERS } to ${ ceiling }`;
+	// A block look missing from the prebuilt set is built inside a surface's own stage, beside the other surfaces: few workers each.
+	process.env.SGS_LOOK_JOBS ||= String( MIN_WORKERS );
 	const widths = flag( '--widths', '1440,768,375' );
 	const liveOverride = flag( '--live-base' );
 	const withContent = argv.includes( '--with-content' );
@@ -871,22 +878,11 @@ async function siteRun( argv, openRecord ) {
 		removeStaleTemplates( { runPhp, wp, rows, surfaces } );
 	}
 
-	const pool = async ( list, fn ) => {
-		const pending = [ ...list ];
-		const results = [];
-		await Promise.all( Array.from( { length: jobs }, async () => {
-			while ( pending.length ) {
-				const item = pending.shift();
-				const key = item?.key ?? item;
-				try {
-					results.push( await fn( item ) );
-				} catch ( e ) {
-					note( key, 'run', false, 0, String( e.message || e ).slice( 0, 400 ) );
-				}
-			}
-		} ) );
-		return results;
-	};
+	const pool = ( list, fn ) => workerPool( list, fn, {
+		jobs: asked, ceiling,
+		grew: ( n ) => console.log( `workers: ${ n } (the machine has room)` ),
+		failed: ( item, e ) => note( item?.key ?? item, 'run', false, 0, String( e.message || e ).slice( 0, 400 ) ),
+	} );
 	// The order confirmation is read at a real order: one test order (pending, so no email) for the run, deleted at its end.
 	const shown = {};
 	// The shop templates' live addresses and the checkout walk's basket product, asked of the live site once (read-only).

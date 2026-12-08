@@ -21,7 +21,7 @@
 //   recordKey           the site look's key (what the block's look was built from)
 //   paintMissing        why there is no site look, when there is none
 import fs from 'fs';
-import os from 'os';
+import { workerCeiling } from './worker-pool.mjs';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import zlib from 'zlib';
@@ -100,12 +100,8 @@ const checked = new Set();
 // block is then checked for this process, so siteLook does not ask the builder again. Nothing is built with SGS_NO_SITE
 // set, for a client with no theme snapshot, or for blocks already checked. Returns the blocks the builder could not build.
 // `run` stands in for spawnSync (tests).
-// The builder's worker processes per run: LOOK_JOBS (SGS_LOOK_JOBS overrides), one for every 10 GB of memory and every four logical
-// processors, whichever is fewer, and two at least. A worker renders whole pages and other sessions build looks at the same
-// time (three builds of eight workers once held 18 GB), so a run never takes one worker per core.
-export const lookJobsFor = ( { cores, totalMem } ) => Math.max( 2, Math.min( Math.floor( cores / 4 ), Math.floor( totalMem / ( 10 * 1024 ** 3 ) ) ) );
-export const LOOK_JOBS = lookJobsFor( { cores: os.availableParallelism(), totalMem: os.totalmem() } );
-export const lookJobs = ( env = process.env ) => Math.max( 1, Number( env.SGS_LOOK_JOBS ) || LOOK_JOBS );
+// The builder's worker processes per run: what the machine has room for (worker-pool.mjs::workerCeiling; a worker holds under 1 GB), or SGS_LOOK_JOBS.
+export const lookJobs = ( env = process.env, machine = undefined ) => Math.max( 1, Number( env.SGS_LOOK_JOBS ) || workerCeiling( machine ) );
 // A block the builder could not build keeps its reason for this process: it is never built again, and siteLook reports the reason.
 const failures = new Map();
 // What a builder that ran out of room prints for a block (a worker killed, memory, a render that did not finish, the bridge's
