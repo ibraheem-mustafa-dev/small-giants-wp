@@ -20,6 +20,7 @@ import { readSurfaces } from './site-build-labels.mjs';
 import { comingSoonAction, COMING_SOON_OPTION } from './site-build-store-visible.mjs';
 import { withFlowProduct } from './site-build-flow-product.mjs';
 import { ownParts } from './template-frame.mjs';
+import { holdsShopPanel } from './site-build-shop-blocks.mjs';
 import { shopBlockTree } from './site-build-shop-options.mjs';
 import { COMMERCE_ROLES } from './skeleton-commerce-region.mjs';
 import { commerceRefusal, commerceRoles, rowCommerceRole } from './skeleton-commerce-refusal.mjs';
@@ -333,8 +334,9 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 			pick = { row: null, tree: copyTree( { slug, chain: readShell( buildDir, 'page' ).chain } ), source: `the page copy's shell (${ rel( copyFile( buildDir, 'page' ) ) })` };
 		}
 		if ( pick ) {
-			// The shop options the draft decides land on the owner blocks of the shop template (FR-48-61), before the tree is hashed and built.
-			if ( 'archive-product' === slug ) {
+			// The shop options the draft decides land on the owner blocks of the shop template, and of any other shop template holding the
+			// filter column (FR-48-61), before the tree is hashed and built.
+			if ( 'archive-product' === slug || holdsShopPanel( slug, pick.tree ) ) {
 				const shop = shopBlockTree( { repo, client, tree: pick.tree, termSlug: shopSwitchTerm } );
 				pick = { ...pick, tree: shop.tree };
 				notes.push( ...shop.notes );

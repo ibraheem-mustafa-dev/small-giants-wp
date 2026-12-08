@@ -151,8 +151,8 @@
 	},
 	{
 		"file": "lib/site-build-plan.mjs",
-		"find": "if ( 'archive-product' === slug ) {\n\t\t\t\tconst shop",
-		"replace": "if ( false ) {\n\t\t\t\tconst shop",
+		"find": "if ( 'archive-product' === slug || holdsShopPanel( slug, pick.tree ) ) {",
+		"replace": "if ( false ) {",
 		"why": "the shop options are never placed on the template tree"
 	},
 	{
@@ -223,25 +223,25 @@
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' );",
-		"replace": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-filters' );",
+		"find": "const layout = findBlock( tree, 'sgs/container', SHOP_COPY.layout_class );",
+		"replace": "const layout = findBlock( tree, 'sgs/container', SHOP_COPY.panel_marker );",
 		"why": "the Filter button goes inside the layout, ahead of the column"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' );",
-		"replace": "const layout = findBlock( tree, 'sgs/container', 'sgs-shop-layout' ) || aside;",
+		"find": "const layout = findBlock( tree, 'sgs/container', SHOP_COPY.layout_class );",
+		"replace": "const layout = findBlock( tree, 'sgs/container', SHOP_COPY.layout_class ) || findBlock( tree, 'sgs/container', SHOP_COPY.panel_marker );",
 		"why": "a tree with no layout wrapper still gets a Filter button block, which the shop settings copy never places"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "if ( findBlock( tree, 'sgs/button', 'sgs-shop-filters__toggle' ) ) {\n\t\treturn { placed: false, notes: [] };",
-		"replace": "if ( false ) {\n\t\treturn { placed: false, notes: [] };",
+		"find": "if ( findBlock( tree, block, toggle ) ) {",
+		"replace": "if ( false ) {",
 		"why": "a tree that already holds the Filter button gets a second one"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "attributes: { label, className: 'sgs-shop-filters__toggle' }",
+		"find": "attributes: { label, className: sort ? `${ toggle } ${ toggle }--toolbar` : toggle }",
 		"replace": "attributes: { label }",
 		"why": "the Filter button has no class, so the kit options and the drawer script never find it"
 	},
@@ -262,5 +262,17 @@
 		"find": "const into = i ? { written: [], exists: [], left: [], unplaced: [] } : out;",
 		"replace": "const into = out;",
 		"why": "the placement is reported once per block instead of once"
+	},
+	{
+		"file": "lib/site-build-plan.mjs",
+		"find": "if ( 'archive-product' === slug || holdsShopPanel( slug, pick.tree ) ) {",
+		"replace": "if ( 'archive-product' === slug ) {",
+		"why": "another shop template holding the filter column gets no shop options"
+	},
+	{
+		"file": "lib/site-build-plan.mjs",
+		"find": "if ( 'archive-product' === slug || holdsShopPanel( slug, pick.tree ) ) {",
+		"replace": "if ( true ) {",
+		"why": "every template takes the shop options"
 	}
 ]

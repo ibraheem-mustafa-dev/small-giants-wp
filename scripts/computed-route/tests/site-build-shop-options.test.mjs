@@ -297,6 +297,10 @@ test( 'MUST FAIL: the shop template takes the on-off filter as an sgs/filter-swi
 	assert.deepEqual( plan.other, [], 'every decided option has a block, a site option or the switch place' );
 	assert.ok( ! plan.placed.written.some( ( w ) => 'sgs_shop_filter_boolean_position' === w.option ) );
 	assert.ok( plan.lines.some( ( l ) => l.startsWith( 'on-off filter -> sgs/filter-switch' ) ) && plan.lines.some( ( l ) => l.startsWith( 'filter button -> sgs/button' ) ) );
+	// The line names where the button landed: a toolbar button has the sort menu only where the tree holds one.
+	const landed = ( p ) => p.lines.find( ( l ) => l.startsWith( 'filter button' ) ).split( 'ahead of the ' )[ 1 ];
+	assert.equal( landed( plan ), 'shop layout' );
+	assert.equal( landed( planShopBlocks( ARTEFACTS(), [ { name: 'woocommerce/catalog-sorting', attributes: {}, innerBlocks: [] }, ...SHOP_LAYOUT() ], 'polarised' ) ), 'sort menu' );
 } );
 
 test( 'MUST FAIL: no switch is placed when the term is not on the site yet or the catalogue has no on-off facet; no filter button when the draft has none', () => {

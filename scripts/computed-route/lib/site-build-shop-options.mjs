@@ -5,11 +5,14 @@
 // writes it. Where a decided value lands:
 //   - On the owner block's attribute in the shop template (shop plan Task 4): the plugin's shop-settings/settings.json says which
 //     block and attribute each `sgs_shop_*` id became (lib/site-build-shop-blocks.mjs::placeShopSettings). The site build puts them
-//     on the archive-product tree before it hashes and builds that template (lib/site-build-plan.mjs, `shopBlockTree` below), so a
-//     changed value rebuilds the template and `--shop-options` only reports where each lands.
+//     on the archive-product tree, and on any other shop template holding the filter column (holdsShopPanel), before it hashes and
+//     builds that template (lib/site-build-plan.mjs, `shopBlockTree` below), so a changed value rebuilds the template and
+//     `--shop-options` only reports where each lands.
 //   - The filter column's width, the gap beside it and the sticky gap land on `sgs/container`'s own attributes (the container bridge,
-//     lib/site-build-shop-blocks.mjs::CONTAINER_BRIDGE); the on-off filter is an `sgs/filter-switch` block in the filter panel, its place
-//     the old setting's top or bottom (placeFilterSwitch); a draft filter button is an `sgs/button` carrying `sgs-shop-filters__toggle`
+//     lib/site-build-shop-blocks.mjs::CONTAINER_BRIDGE), the first two on the shop layout container around the filter column and the
+//     product list, placed first where the draft draws the column to the left of the list (lib/site-build-shop-layout.mjs);
+//     the on-off filter is an `sgs/filter-switch` block in the filter panel, its place the old setting's top or bottom
+//     (placeFilterSwitch); a draft filter button is an `sgs/button` carrying `sgs-shop-filters__toggle`
 //     (placeFilterToggle), which the Filter button's kit options then land on.
 //   - As a site option (SITE_OPTIONS, SGS > Shop settings), through update_option: the one write this step makes to a site.
 //   No shop theme mod is written any more: nothing reads one (the Customizer readers are gone).
@@ -37,7 +40,8 @@ import { sortOptionsOf } from './template-piece-shop-sort.mjs';
 import { productFieldsOf } from './template-pieces-context.mjs';
 import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
-import { placeFilterSwitch, placeFilterToggle, placeShopSettings } from './site-build-shop-blocks.mjs';
+import { findBlock, placeFilterSwitch, placeFilterToggle, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
+import { placeShopLayout } from './site-build-shop-layout.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const SHOP_OPTIONS = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'shop-options.json' ), 'utf8' ) ).options;
@@ -581,7 +585,8 @@ const holeless = ( s ) => squash( String( s ?? '' ).replace( /\{\{[^}]*\}\}/g, '
 
 // The shop options as the template's tree takes them: { tree, placed, lines, notes, other } from the artefacts and the template's tree.
 //   `termSlug`: the slug WooCommerce gave the on-off facet's term on the site ('' when the attribute or term is not made yet).
-//   tree: the options placed on the owner blocks, the on-off filter placed as an sgs/filter-switch block, the Filter button as an sgs/button.
+//   tree: the options placed on the owner blocks, the filter column and the product list in the shop layout container, the on-off filter placed as
+//   an sgs/filter-switch block, the Filter button as an sgs/button.
 //   placed: placeShopSettings' answer for the options with a block; lines: what each placed block says; notes: what was left or not placed;
 //   other: the decided options no block, site option or switch place takes (reported, never written).
 export function planShopBlocks( artefacts, tree, termSlug = '' ) {
@@ -602,9 +607,18 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 			notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
 		}
 	}
+	// The theme's shop layout draws the filter column to the left of the product list, so only a draft measured that way (it has a gap
+	// between the two, railGap) gets the layout container.
+	if ( ev.rail && decided.set.sgs_shop_layout_gap ) {
+		const r = placeShopLayout( work );
+		r.placed && lines.push( 'filter column and product list -> sgs/container with the shop layout class' );
+		notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
+	}
 	if ( ev.toggle ) {
-		const r = placeFilterToggle( work, holeless( ev.toggle.srcOwnText ) || 'Filter' );
-		r.placed && lines.push( 'filter button -> sgs/button with the class sgs-shop-filters__toggle, ahead of the shop layout' );
+		const r = placeFilterToggle( work, holeless( ev.toggle.srcOwnText ) || 'Filter', decided.set.sgs_shop_toggle_place?.value );
+		// A toolbar button with no sort menu to sit beside keeps its row ahead of the layout, so the line reads where it landed.
+		const { block, class: toggle } = SHOP_COPY.button;
+		r.placed && lines.push( `filter button -> sgs/button with the class sgs-shop-filters__toggle, ahead of the ${ findBlock( work, block, `${ toggle }--toolbar` ) ? 'sort menu' : 'shop layout' }` );
 		notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
 	}
 	const wanted = Object.fromEntries( Object.entries( decided.set ).filter( ( [ m ] ) => ! SITE_OPTIONS.includes( m ) && SWITCH_PLACE !== m ) );
