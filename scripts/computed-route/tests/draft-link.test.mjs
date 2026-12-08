@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { linkContext, resolveDraftLink, linkWrite } from '../lib/draft-link.mjs';
+import { linkContext, resolveDraftLink, linkWrite, elementFile, ownHandler } from '../lib/draft-link.mjs';
 import { openDb } from '../lib/db.mjs';
 import { loadFacts } from '../lib/skeleton-facts.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
@@ -200,4 +200,79 @@ test( 'the writer: a link list\'s items hold their pages\' addresses, a fragment
 	const items = ( r ) => r.skeleton.find( ( n ) => 'sgs/icon-list' === n.name )?.attributes.items.map( ( i ) => i.url ?? null );
 	assert.deepEqual( items( propose( list, FILES ) ), [ '/help/#delivery', '/cart/', '/' ] );
 	assert.deepEqual( items( propose( list, null ) ), [ null, null, null ] );
+} );
+
+// A single-file draft: the served inventory names the entry component's host `Root`, the routing intake read names the real
+// draft file, so a handler is matched under the entry draft's file (propose's `rootComponent`).
+const ENTRY = 'One File Shop';
+const fromEntry = ( line, handler, route, x = {} ) => ( { from: `${ ENTRY }.dc.html:${ line }:3 <a>`, call: `onClick="{{ ${ handler } }}"`, route, ...x } );
+const SINGLE = linkContext( {
+	rows: [ page( 'home', 'home', { template: 'front-page' } ), { route: 'shop', slug: 'shop', postType: 'shop', template: 'archive-product' }, page( 'lenses', 'prescription-lenses' ), page( 'signin', 'my-account' ) ],
+	routing: { adapter: 'state-page', links: [
+		fromEntry( 1, 'goShop', 'shop' ), fromEntry( 2, 'openAccount', 'account' ), fromEntry( 2, 'openAccount', 'signin' ), fromEntry( 4, 'pick', 'shop' ), fromEntry( 4, 'pick', 'lenses' ),
+		fromEntry( 6, 'goCheckout', 'lenses' ), fromEntry( 6, 'goCheckout', 'signin' ), fromEntry( 8, 'goGone', null ), fromEntry( 9, 'openBag', null, { control: true } ), fromEntry( 12, 'maybeShop', 'shop' ), fromEntry( 12, 'maybeShop', 'ghost' ),
+		fromEntry( 14, 'b.go', 'shop', { loop: '{{ brands }}' } ), fromEntry( 15, 'b.go', 'lenses', { loop: '{{ types }}' } ),
+	] },
+	routeSlug: { signin: 'my-account', account: 'my-account' },
+	proposed: [ { route: 'signin', slug: 'my-account', postType: 'page' } ],
+} );
+const proposeSingle = ( root, extra = {}, touch = ( x ) => x ) => proposeSkeleton( { inventory: touch( inventory( root ) ), facts: facts(), surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', db, factRecord: null, draftLinks: SINGLE, rootComponent: ENTRY, ...extra } );
+const click = ( tag, handler, words, kids = [], o = {} ) => E( tag, { words, snippet: `<${ tag } sc-camel-on-click="{{ ${ handler } }}" data-dc-tpl="9">${ words }</${ tag }>`, ...o }, kids );
+
+test( 'MUST FAIL: on a single-file draft a handler is matched under the entry draft\'s real file, so a go() link holds its page (negative control: no entry component leaves it empty)', () => {
+	const tree = section( [ goLink( 'goShop', 'Shop now' ) ] );
+	assert.equal( rowOf( proposeSingle( tree ), 'Shop now' ).attributes.url, '/shop/' );
+	assert.equal( rowOf( proposeSingle( tree, { rootComponent: null } ), 'Shop now' ).attributes.url, undefined, 'without the entry component the host "Root" matches no routed file' );
+	assert.equal( elementFile( { template: 'Root' }, ENTRY ), `${ ENTRY }.dc.html` );
+	assert.equal( elementFile( { template: 'Footer' }, ENTRY ), 'Footer.dc.html', 'another component keeps its own file' );
+} );
+
+test( 'MUST FAIL: a button with no href holds the page its handler reaches, and one that reaches none says so in a handover row', () => {
+	const r = proposeSingle( section( [ click( 'button', 'goShop', 'Browse the shop' ), click( 'button', 'goGone', 'Dead end' ), click( 'button', 'openBag', 'Bag' ), click( 'button', 'unknownHandler', 'Mystery' ) ] ) );
+	assert.equal( rowOf( r, 'Browse the shop' ).attributes.url, '/shop/' );
+	assert.equal( rowOf( r, 'Dead end' ).attributes.url, undefined );
+	assert.equal( handovers( r ).filter( ( h ) => 'behaviour' === h.owner && 'link' === h.kind && /goGone/.test( h.detail ) ).length, 1, 'the button that moves to no known page is a handover row' );
+	assert.equal( handovers( r ).filter( ( h ) => /openBag|unknownHandler/.test( h.detail ) ).length, 0, 'a control, or a handler the routing never read, is no link and writes no row (negative control)' );
+	assert.deepEqual( handoverProblems( handovers( r ), 'fixture' ), [] );
+} );
+
+test( 'MUST FAIL: routes that are all one page-map row reach that page; a handler that may go to two pages stays empty and names them', () => {
+	const r = proposeSingle( section( [ goLink( 'openAccount', 'Account' ), goLink( 'pick', 'Pick' ), goLink( 'goCheckout', 'Pay' ), goLink( 'maybeShop', 'Maybe' ) ] ) );
+	assert.equal( rowOf( r, 'Account' ).attributes.url, '/my-account/', 'the signed-out and signed-in views are one page' );
+	assert.equal( rowOf( r, 'Pick' ).attributes.url, undefined, 'shop or lenses: no single page' );
+	assert.equal( rowOf( r, 'Pay' ).attributes.url, undefined, 'a page behind a sign-in is not the account page (negative control)' );
+	assert.equal( rowOf( r, 'Maybe' ).attributes.url, undefined, 'a route no row holds among the routes leaves the link empty (negative control)' );
+	assert.ok( handovers( r ).some( ( h ) => /"lenses", "signin"/.test( h.detail ) ) );
+} );
+
+test( 'MUST FAIL: a card or a pill whose click goes to one page is linked as a whole, link or button; a card that only opens something is not', () => {
+	const words = () => [ E( 'span', { words: 'Aviator' } ), E( 'span', { words: 'Twelve frames' } ) ];
+	const at = ( r, tag ) => r.proposal.rows.find( ( x ) => tag === x.tag && ! x.words );
+	assert.equal( at( proposeSingle( section( [ click( 'a', 'goShop', '', words(), { attrs: { href: '#' } } ) ] ) ), 'a' ).attributes.sgsBlockLink, '/shop/' );
+	assert.equal( at( proposeSingle( section( [ click( 'button', 'goShop', '', words() ) ] ) ), 'button' ).attributes.sgsBlockLink, '/shop/' );
+	const opener = at( proposeSingle( section( [ click( 'button', 'openBag', '', words() ) ] ) ), 'button' );
+	assert.notEqual( opener.rule, 'wholeCardLink' );
+	assert.equal( opener.attributes?.sgsBlockLink, undefined );
+	const gone = handovers( proposeSingle( section( [ click( 'a', 'goGone', '', words(), { attrs: { href: '#' } } ) ] ) ) );
+	assert.ok( gone.some( ( h ) => /navigates by script goGone/.test( h.detail ) ), 'a card that moves to no known page says so' );
+} );
+
+test( 'MUST FAIL: a loop item\'s handler goes where its own list\'s items go, not where another list\'s go under the same name', () => {
+	const tree = section( [ goLink( 'b.go', 'Ray' ), goLink( 'b.go', 'Varifocal' ), goLink( 'b.go', 'Loose' ) ] );
+	const loops = ( inv ) => {
+		const put = ( words, list, as ) => ( inv.elements.find( ( e ) => words === e.words ).membership = [ { kind: 'sc-for', list: '{{ groups }}', as: 'g' }, { kind: 'sc-for', list, as } ] );
+		put( 'Ray', '{{ brands }}', 'b' );
+		put( 'Varifocal', '{{ types }}', 'b' );
+		put( 'Loose', '{{ brands }}', 'other' );
+		return inv;
+	};
+	const r = proposeSingle( tree, {}, loops );
+	const urls = [ 'Ray', 'Varifocal', 'Loose' ].map( ( w ) => rowOf( r, w )?.attributes?.url ?? r.skeleton.flatMap( ( n ) => [ n, ...n.innerBlocks ] ).flatMap( ( n ) => n.attributes?.items || [] ).find( ( i ) => w === i.text )?.url );
+	assert.deepEqual( urls, [ '/shop/', '/prescription-lenses/', undefined ] );
+} );
+
+test( 'a link reads the click handler on its own start tag, never one of an element inside it', () => {
+	assert.equal( ownHandler( { snippet: '<button title="a > b" sc-camel-on-click="{{ goShop }}"><i sc-camel-on-click="{{ inner }}"></i></button>' } ), '{{ goShop }}' );
+	assert.equal( ownHandler( { snippet: '<a href="#" sc-camel-on-click="{{ b.go }}" style="display:flex;padd' } ), '{{ b.go }}', 'a start tag cut short keeps the handler it shows' );
+	assert.equal( ownHandler( { snippet: '<div class="card"><button sc-camel-on-click="{{ goShop }}">Go</button></div>' } ), null );
 } );

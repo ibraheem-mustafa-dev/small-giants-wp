@@ -10,6 +10,8 @@ import {
 	loadDraft, attrOf, readBinding, bindingKey, evalStr, snippet, keyName, isThisMember, propName, isFn, resolveName,
 	subtree, classMethod, scanTags, fnBinding, enclosingFn,
 } from './intake-ast.mjs';
+import { ancestors, elementTree } from './intake-pagemap-surfaces.mjs';
+import { valuesOf } from './shop-parts-logic.mjs';
 
 const EXTERNAL = /^([a-z][a-z0-9+.-]*:|\/\/)/i;
 const tagId = ( d, t ) => `${ d.file }:${ t.line }:${ t.col } <${ t.name }${ attrOf( t, 'aria-label' ) ? ` aria-label="${ attrOf( t, 'aria-label' ) }"` : '' }>`;
@@ -256,6 +258,14 @@ function routesReached( idx, node, names, env = new Map(), depth = 0, seen = new
 	return out;
 }
 
+// The list of the innermost loop around a template element whose variable a binding starts with, as the draft writes it
+// (`{{ topBrands }}`), or null.
+function loopListOf( t, value ) {
+	const name = /^\s*\{\{\s*([\w$]+)\./.exec( value )?.[ 1 ];
+	const loop = name ? ancestors( t ).find( ( x ) => 'sc-for' === x.name && name === attrOf( x, 'as' ) ) : null;
+	return loop ? attrOf( loop, 'list' ) ?? null : null;
+}
+
 // Adapter 2: routes are the values the page setter (go(), or a method setting state.page from its parameter) is
 // called with; links are the template elements whose handlers reach it.
 const statePage = {
@@ -276,7 +286,7 @@ const statePage = {
 				r.values.forEach( ( v ) => routes.has( v ) || routes.set( v, `${ logicId( d, c ) } ${ snippet( d.idx, c, 60 ) }` ) );
 				r.unresolved.forEach( ( u ) => gaps.push( gap( 'route', `${ logicId( d, c ) } ${ snippet( d.idx, c, 80 ) }`, `go() argument ${ snippet( d.idx, u ) } is not a static string` ) ) );
 			}
-			for ( const t of d.tags ) {
+			for ( const t of elementTree( d ).nodes ) {
 				const handlers = t.attrs.filter( ( x ) => /^on[A-Z]/.test( x.name ) );
 				let reached = false;
 				for ( const a of handlers ) {
@@ -288,10 +298,14 @@ const statePage = {
 					}
 					const key = b?.expr && bindingKey( b.expr );
 					const vals = key ? d.idx.all.filter( ( n ) => /^Object(Property|Method)$/.test( n.type ) && keyName( n ) === key ) : [];
-					const r = vals.map( ( n ) => routesReached( d.idx, n.value || n, names ) );
+					// A loop item's handler (`{{ b.go }}` in `<sc-for list="{{ topBrands }}" as="b">`) is the one that list's items
+					// hold, never another list's under the same name.
+					const list = key ? loopListOf( t, a.value ) : null;
+					const own = list ? valuesOf( d.idx, a.value, list ) : null;
+					const r = vals.filter( ( n ) => ! own || own.includes( n.value || n ) ).map( ( n ) => routesReached( d.idx, n.value || n, names ) );
 					for ( const route of new Set( r.flatMap( ( x ) => x.values ) ) ) {
 						reached = true;
-						links.push( { from: tagId( d, t ), call: `${ a.name }="${ a.value }"`, route: routes.has( route ) ? route : null } );
+						links.push( { from: tagId( d, t ), call: `${ a.name }="${ a.value }"`, route: routes.has( route ) ? route : null, ...( list ? { loop: list } : {} ) } );
 					}
 					r.flatMap( ( x ) => x.unresolved ).forEach( ( u ) => gaps.push( gap( 'link', tagId( d, t ), `${ a.name }="${ a.value }" calls go() with ${ u }, not a static string` ) ) );
 				}

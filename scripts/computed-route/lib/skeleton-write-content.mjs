@@ -6,7 +6,7 @@
 import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
 import { LOGO_HANDOVER } from './skeleton-write-units.mjs';
-import { elementHandler, handlerOf, linkWrite } from './draft-link.mjs';
+import { handlerOf, linkWrite, nowhereRow, ownHandler } from './draft-link.mjs';
 import { makeClock, timeTextRanges } from './skeleton-clock.mjs';
 import fs from 'fs';
 import path from 'path';
@@ -328,6 +328,27 @@ export function makeContent( ctx ) {
 	function wrappedBody( block, e ) {
 		return !! facts.decisions.rules?.wrappedWords?.block && !! composition[ block ]?.wraps_block && !! m.words( e ) && ! m.blockKids( e ).length;
 	}
+	// The link setting of one element, into `a` and `handover`: its href, or for a control with none (`<button
+	// sc-camel-on-click="{{ goShop }}">`) the page its own click handler reaches, as a site address (lib/draft-link.mjs: a draft
+	// route is never written as it stands). A control whose handler moves no page (an opener, a toggle) is no link and says nothing.
+	function linkSettings( block, e, top, linkAttr, a, handover ) {
+		const href = e.attrs?.href;
+		const handler = handlerOf( ownHandler( e ) );
+		if ( ! href && ! handler ) {
+			return;
+		}
+		const r = siteLink( href || '', e );
+		if ( 'none' === r.kind ) {
+			const said = href ? `draft link is "#"${ handler ? ` and navigates by script ${ handler }` : '' }` : `draft button navigates by script ${ handler }`;
+			( href || r.navigates ) && handover.push( nowhereRow( r, said ) );
+		} else if ( ! top.linkSource ) {
+			const out = linkWrite( r, href || handler );
+			null !== out.value && ( a[ linkAttr ] = out.value );
+			out.handover && handover.push( out.handover );
+		}
+		e.attrs?.target && attrExists( block, 'linkTarget' ) && ( a.linkTarget = e.attrs.target );
+	}
+
 	// The content settings of one element's block. Returns { a (attributes), handover }.
 	function contentAttrs( block, e, top ) {
 		const a = {};
@@ -380,20 +401,7 @@ export function makeContent( ctx ) {
 		// setting is another part's (sgs/cart's `panelHeading`), which a wordless trigger says nothing about.
 		textAttr && ! t && ! m.blockKids( e ).length && 'leaf' === composition[ block ]?.composition_role && printsDefaultText( facts, block, textAttr ) && ( a[ textAttr ] = '' );
 		top.linkSource && ( a.linkSource = top.linkSource );
-		const href = e.attrs?.href;
-		if ( linkAttr && href ) {
-			// The draft's destination as a site address (lib/draft-link.mjs): a draft route is never written as it stands.
-			const r = siteLink( href, e );
-			if ( 'none' === r.kind ) {
-				const onClick = handlerOf( elementHandler( e ) );
-				handover.push( { owner: 'behaviour', kind: 'link', detail: `draft link is "#"${ onClick ? ` and navigates by script ${ onClick }` : '' }${ r.routes ? ` to one of ${ r.routes.map( ( x ) => `"${ x }"` ).join( ', ' ) } by the item it is clicked on` : '' }: destination not in the draft, url left empty` } );
-			} else if ( ! top.linkSource ) {
-				const out = linkWrite( r, href );
-				null !== out.value && ( a[ linkAttr ] = out.value );
-				out.handover && handover.push( out.handover );
-			}
-			e.attrs?.target && attrExists( block, 'linkTarget' ) && ( a.linkTarget = e.attrs.target );
-		}
+		linkAttr && linkSettings( block, e, top, linkAttr, a, handover );
 		return { a: { ...a, ...Object.fromEntries( Object.entries( top.attributes || {} ) ) }, handover };
 	}
 

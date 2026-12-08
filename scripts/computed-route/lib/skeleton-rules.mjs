@@ -27,7 +27,7 @@ import { numberedSteps } from './skeleton-numbered-steps.mjs';
 import { messagingLink } from './skeleton-messaging-link.mjs';
 import { handlerScrollsTop } from './skeleton-scroll-top.mjs';
 import { filterRail } from './skeleton-filter-rail.mjs';
-import { linkWrite, siteLinkResolver } from './draft-link.mjs';
+import { linkWrite, nowhereRow, siteLinkResolver } from './draft-link.mjs';
 import { choiceFlowModel } from './skeleton-choice-flow.mjs';
 import { blockPartSurfaces } from './skeleton-surface-role.mjs';
 import { handlerOpens, handlerCloses, opensOn } from './skeleton-handler-opens.mjs';
@@ -718,15 +718,19 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const v = ( rule, extra ) => ( R[ rule ] ? { rule, reason: R[ rule ].reason || rule, ...extra } : null );
 	// A link setting's value as a site address (lib/draft-link.mjs, through hooks.siteLink): { attributes, handover? }, the
 	// setting absent when the draft's destination resolves to no address.
+	const linkOf = ( e ) => ( hooks.siteLink || siteLinkResolver( null ) )( realHref( e ), e );
+	// Whether the draft element goes somewhere: a real href, or a click handler that moves the page.
+	const goesTo = ( e ) => !! realHref( e ) || 'none' !== linkOf( e ).kind || !! linkOf( e ).navigates;
 	const siteLinkOf = ( attr, e ) => {
-		const out = linkWrite( ( hooks.siteLink || siteLinkResolver( null ) )( realHref( e ), e ), realHref( e ) );
+		const r = linkOf( e );
+		const out = 'none' === r.kind && r.navigates ? { value: null, handover: nowhereRow( r, `draft ${ 'a' === e.tag ? 'link' : 'button' } navigates by script ${ handlerOf( e ) }` ) } : linkWrite( r, realHref( e ) ?? handlerOf( e ) );
 		return { attributes: null !== out.value ? { [ attr ]: out.value } : {}, ...( out.handover ? { handover: out.handover } : {} ) };
 	};
 	const linkAttrs = ( e, lk ) => {
 		if ( lk ) {
 			return { attributes: { sgsBlockLinkSource: lk.source } };
 		}
-		return realHref( e ) ? siteLinkOf( 'sgsBlockLink', e ) : { attributes: {} };
+		return goesTo( e ) ? siteLinkOf( 'sgsBlockLink', e ) : { attributes: {} };
 	};
 
 	// The rules in precedence order; the first verdict wins. Each takes x: { e, st (declared style), text (all its
@@ -903,8 +907,10 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const inner = desc( e );
 			const texts = textLeaves( e );
 			const lk = 'a' === e.tag ? linkKindOf( e ) : null;
+			// A button whose click handler goes to one page is a link to it.
+			const isLink = 'a' === e.tag || 'address' === linkOf( e ).kind;
 			if ( texts.length >= 2 || inner.some( ( k ) => HEADING.test( k.tag ) ) ) {
-				if ( 'a' !== e.tag ) {
+				if ( ! isLink ) {
 					return null;
 				}
 				// The draft draws the card as one link, so the card's box is the link; a call to action that ends it is the card's
@@ -920,7 +926,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// A link or button that paints a picture, itself or inside it, is a tile, never a pill: absorbing it would drop the
 			// picture. A link that paints the picture itself is a picture tile whose whole box is the link, and its one label is a
 			// badge laid on the picture, kept as a block of its own.
-			if ( 'a' === e.tag && paintsPicture( e ) ) {
+			if ( isLink && paintsPicture( e ) ) {
 				return v( 'wholeCardLink', { block: R.wholeCardLink?.block, ...linkAttrs( e, lk ) } );
 			}
 			if ( paintsPicture( e ) || inner.some( paintsPicture ) ) {
@@ -928,7 +934,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			}
 			// The button holds the draft's destination (a draft route as its site address, an in-page `#fragment` as it stands): the
 			// pill's glyph is absorbed, so the writer never reads the link from the element itself.
-			const link = lk ? { attributes: { linkSource: lk.source } } : realHref( e ) ? siteLinkOf( facts.firstAttrByRole( R.pillButton?.block, 'link-href' ) || 'url', e ) : { attributes: {} };
+			const link = lk ? { attributes: { linkSource: lk.source } } : goesTo( e ) ? siteLinkOf( facts.firstAttrByRole( R.pillButton?.block, 'link-href' ) || 'url', e ) : { attributes: {} };
 			return v( 'pillButton', { block: R.pillButton?.block, absorb: true, attributes: { label: text, ...link.attributes, ...( lk && wordsAreValue( e, lk.kind ) ? { labelFromSiteInfo: true } : {} ) }, ...( link.handover ? { handover: link.handover } : {} ), ...wordBound( lk ) } );
 		},
 		// A lone text link to a Site Info address (a phone number, an email address, a maps host) is a button whose link
@@ -990,7 +996,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// A card whose address is a script value keeps it on the button (rules.cardAction.boundLink).
 			const keep = R.cardAction?.boundLink && scriptHref( card );
 			const lk = keep ? linkKindOf( card ) : null;
-			const link = ! keep ? { attributes: {} } : lk ? { attributes: { linkSource: lk.source } } : realHref( card ) ? siteLinkOf( 'url', card ) : { attributes: {} };
+			const link = ! keep ? { attributes: {} } : lk ? { attributes: { linkSource: lk.source } } : goesTo( card ) ? siteLinkOf( 'url', card ) : { attributes: {} };
 			// A typed arrow after the words is the button's icon (rules.cardAction.typedArrows), the arrow leaf's own look read at the
 			// icon part once the leaf is absorbed (lib/skeleton-part-pairing.mjs).
 			const arrow = m.blockKids( e ).map( typedArrowOf ).find( Boolean );

@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/intake-routing.mjs",
+		"find": "vals.filter( ( n ) => ! own || own.includes( n.value || n ) ).map(",
+		"replace": "vals.map(",
+		"why": "a loop item's handler reaches the pages of every list that uses its name"
+	},
+	{
+		"file": "lib/intake-routing.mjs",
+		"find": "...( list ? { loop: list } : {} ) } );",
+		"replace": "} );",
+		"why": "the link does not name its list"
+	},
+	{
+		"file": "lib/intake-routing.mjs",
+		"find": "'sc-for' === x.name && name === attrOf( x, 'as' )",
+		"replace": "'sc-for' === x.name && false",
+		"why": "no loop is found around an element"
+	}
+]

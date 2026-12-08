@@ -5,7 +5,8 @@
 //   - `address`: the row's root-relative address (`/`, `/about/our-story/`, `/shop/`, a post's `/<slug>/`), the draft's
 //     `#fragment` kept (`Home.dc.html#build` gives `/#build`) and its query dropped (`dropped` names it);
 //   - `external` (a scheme or `//` link), `site` (already root-relative) and `anchor` (an in-page `#part`): the href as it is;
-//   - `none`: a bare `#` or empty href whose click handler reaches no single page (url left empty, as before);
+//   - `none`: a bare `#` or empty href whose click handler reaches no single page (url left empty, as before); `routes` names
+//     the pages it reaches and `navigates` marks a handler the routing read as a click that moves, not a control;
 //   - a product link (the page map's `product` row) whose `?id=` is a product of the client's draft catalogue
 //     (sites/<client>/build/catalogue.json, FR-48-92, not dropped in the review): that product's address
 //     (`/<product base>/<slug>/`, the slug the site build gives it); a query key that names one of its choices with one
@@ -23,6 +24,7 @@ import { permalinkOf } from './fill-route.mjs';
 import { PERMALINKS } from './site-build-plan.mjs';
 import { proposePageMap } from './intake-pagemap.mjs';
 import { loadCatalogue, productAddress, slugify } from './catalogue-read.mjs';
+import { SERVED_ROOT } from './key-space.mjs';
 
 const EXTERNAL = /^([a-z][a-z0-9+.-]*:|\/\/)/i;
 const FILE = /^(.+?\.dc\.html):\d+/;
@@ -31,16 +33,30 @@ const isFront = ( row ) => 'front-page' === row.template;
 // The `{{ x }}` expression of a click handler value, or null.
 export const handlerOf = ( value ) => /^\s*\{\{\s*([^}\s]+)\s*\}\}\s*$/.exec( String( value ?? '' ) )?.[ 1 ] ?? null;
 
-// The click handler an inventory element's own markup carries (`sc-camel-on-click="{{ goHelp }}"`), or null.
+// The first click handler in an inventory element's markup (`sc-camel-on-click="{{ goHelp }}"`), or null: its own, or for a
+// wrapper that has none the first control's inside it.
 export const elementHandler = ( e ) => /sc-camel-on-click="(\{\{[^"]*\}\})"/.exec( e?.snippet || '' )?.[ 1 ] ?? null;
 
-// The draft file an inventory element's template lives in.
-export const elementFile = ( e ) => ( e?.template ? `${ e.template }.dc.html` : '' );
+// The click handler on the element's own start tag, or null (a long tag's snippet can end inside it).
+export const ownHandler = ( e ) => elementHandler( { snippet: /^\s*<(?:"[^"]*"|[^">])*/.exec( e?.snippet || '' )?.[ 0 ] } );
+
+// The draft list whose loop the element's click handler reads (`{{ b.go }}` inside `<sc-for list="{{ topBrands }}" as="b">`):
+// the innermost loop around the element (the inventory's membership) whose variable the handler starts with, or null.
+export const handlerLoop = ( e, handler ) => ( e?.membership || [] ).filter( ( x ) => 'sc-for' === x.kind && x.as && x.as === handlerOf( handler )?.split( '.' )[ 0 ] ).at( -1 )?.list ?? null;
+
+// The draft file an inventory element's template lives in. A served inventory names the entry draft's host `Root`
+// (lib/key-space.mjs::SERVED_ROOT), and intake's routing names that draft by its file: the entry component's (`rootComponent`).
+export const elementFile = ( e, rootComponent = null ) => {
+	const host = rootComponent && SERVED_ROOT === e?.template ? rootComponent : e?.template;
+	return host ? `${ host }.dc.html` : '';
+};
 
 // The resolver context from its parts: `rows` the page map, `routing` intake's { adapter, links } (FR-48-26), `routeSlug`
 // { route: slug } the page map's matching and `proposed` the proposed rows it names slugs from. A route the confirmed map
 // holds is its row; a route the proposal folded into another row (routeSlug names that row's slug) is the confirmed row of
-// the same route, else of the same slug. `goRoutes` maps `<file>\0<handler>` to the routes the handler reaches.
+// the same route, else of the same slug. `goRoutes` maps `<file>\0<handler>` to the routes the handler reaches, `loopRoutes`
+// `<file>\0<handler>\0<list>` to those a loop's handler reaches for that list's items, and `moves` holds the `goRoutes` keys
+// of the handlers that move the page (not the routing's in-page controls).
 // `catalogue` is the client's draft catalogue (null: none), whose products a product link resolves to. `menuItems` are the
 // menus the draft code holds (lib/intake-pagemap.mjs::proposePageMap's `menuItems`: the draft's own link text and hrefs behind
 // each menu entry a row carries).
@@ -55,15 +71,20 @@ export function linkContext( { rows = [], routing = null, routeSlug = {}, propos
 		row && routeRow.set( route, row );
 	}
 	const goRoutes = new Map();
+	const loopRoutes = new Map();
+	const moves = new Set();
 	for ( const l of routing?.links || [] ) {
 		const file = FILE.exec( l.from || '' )?.[ 1 ];
 		const h = handlerOf( /onClick="([^"]*)"/.exec( l.call || '' )?.[ 1 ] );
 		if ( file && h ) {
 			const k = `${ file }\u0000${ h }`;
 			goRoutes.set( k, new Set( [ ...( goRoutes.get( k ) || [] ), l.route ?? null ] ) );
+			const inLoop = `${ k }\u0000${ l.loop }`;
+			l.loop && loopRoutes.set( inLoop, new Set( [ ...( loopRoutes.get( inLoop ) || [] ), l.route ?? null ] ) );
+			! l.control && moves.add( k );
 		}
 	}
-	return { adapter: routing?.adapter ?? null, rows, routeRow, goRoutes, catalogue, menuItems };
+	return { adapter: routing?.adapter ?? null, rows, routeRow, goRoutes, loopRoutes, moves, catalogue, menuItems };
 }
 
 // A catalogue product link: { address, query (the query left to drop) } or null when the catalogue has no such product.
@@ -123,16 +144,19 @@ function toRow( route, ctx, { query = new URLSearchParams(), fragment = '' } = {
 }
 
 // One draft href (and, for `#` or an empty href, the element's click handler) resolved. o: { file (the draft file the link
-// sits in), handler (its `{{ x }}` click handler) }. `ctx` null resolves with no page map: every draft route is unresolved.
-export function resolveDraftLink( href, ctx, { file = '', handler = null } = {} ) {
+// sits in), handler (its `{{ x }}` click handler), loop (the list that handler's loop runs over, handlerLoop) }. `ctx` null resolves with no page map: every draft route is unresolved.
+export function resolveDraftLink( href, ctx, { file = '', handler = null, loop = null } = {} ) {
 	const h = String( href ?? '' ).trim();
 	if ( ! h || '#' === h ) {
-		const routes = [ ...( ctx?.goRoutes.get( `${ file }\u0000${ handlerOf( handler ) }` ) || [] ) ];
-		if ( 1 === routes.length && null !== routes[ 0 ] ) {
-			return toRow( routes[ 0 ], ctx );
-		}
+		const k = `${ file }\u0000${ handlerOf( handler ) }`;
+		const routes = [ ...( ( loop && ctx?.loopRoutes?.get( `${ k }\u0000${ loop }` ) ) || ctx?.goRoutes.get( k ) || [] ) ];
 		const named = routes.filter( ( x ) => null !== x );
-		return { kind: 'none', ...( named.length ? { routes: named } : {} ) };
+		// One route, or several routes that are all one page-map row (the signed-out and signed-in views of the account page).
+		const reached = new Set( routes.map( ( x ) => ctx.routeRow.get( x ) ?? null ) );
+		if ( named.length && ( 1 === routes.length || ( 1 === reached.size && ! reached.has( null ) ) ) ) {
+			return toRow( named[ 0 ], ctx );
+		}
+		return { kind: 'none', ...( named.length ? { routes: named } : {} ), ...( ctx?.moves?.has( k ) ? { navigates: true } : {} ) };
 	}
 	if ( EXTERNAL.test( h ) ) {
 		return { kind: 'external', value: h };
@@ -193,8 +217,16 @@ export function draftLinksFor( { repo, client, routing = null, proposedRows = nu
 }
 
 // The resolver a skeleton writer calls for one element's link: ( href, e ) -> resolveDraftLink's answer, reading the file the
-// element's template lives in and its own click handler. `ctx` null resolves with no page map.
-export const siteLinkResolver = ( ctx ) => ( href, e ) => resolveDraftLink( href, ctx, { file: elementFile( e ), handler: elementHandler( e ) } );
+// element's template lives in (`rootComponent`: the entry draft's component, whose host a served inventory names `Root`) and
+// its own click handler. `ctx` null resolves with no page map.
+export const siteLinkResolver = ( ctx, rootComponent = null ) => ( href, e ) => {
+	const handler = ownHandler( e );
+	return resolveDraftLink( href, ctx, { file: elementFile( e, rootComponent ), handler, loop: handlerLoop( e, handler ) } );
+};
+
+// The handover row of a link the draft makes by script that reaches no single page (`kind: 'none'`): `said` is what the draft
+// element is, `r.routes` the pages its handler reaches.
+export const nowhereRow = ( r, said ) => ( { owner: 'behaviour', kind: 'link', detail: `${ said }${ r.routes ? ` to one of ${ r.routes.map( ( x ) => `"${ x }"` ).join( ', ' ) } by the item it is clicked on` : '' }: destination not in the draft, url left empty` } );
 
 // What a writer puts in a link setting for one resolution: { value (null writes nothing), handover (a skeleton handover row
 // { owner, kind: 'link', detail }, or null) }. `href` is the draft's own value, named in the row.

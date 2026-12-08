@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { ADAPTERS, loadExport, pickAdapter, readRouting, embeddedManifest } from '../lib/intake-routing.mjs';
@@ -128,4 +129,23 @@ test( 'real exports: each picks its adapter; every link resolves or is a gap row
 	assert.ok( accounted( c ) );
 	const manifest = embeddedManifest( fs.readFileSync( path.join( real( 'eye-care-ward-end' ), 'Eye Care Birmingham.dc.html' ), 'utf8' ) );
 	assert.ok( manifest.manifest && ! manifest.gaps.length );
+} );
+
+test( 'MUST FAIL: a loop item\'s handler is read from the list its loop runs over, and the link names that list', () => {
+	const folder = fs.mkdtempSync( path.join( os.tmpdir(), 'routing-loop-' ) );
+	const draft = `<x-dc><sc-for list="{{ brands }}" as="b"><a href="#" onClick="{{ b.go }}">{{ b.name }}</a></sc-for><sc-for list="{{ types }}" as="b"><a href="#" onClick="{{ b.go }}">{{ b.name }}</a></sc-for><a href="#" onClick="{{ goHome }}">Home</a></x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+	state = { page: 'home' };
+	go( page ) { this.setState( { page } ); }
+	renderVals() {
+		const brands = [ 'Ray', 'Gucci' ].map( ( n ) => ( { name: n, go: () => this.go( 'shop' ) } ) );
+		return { brands, types: [ { name: 'Varifocal', go: () => this.go( 'lenses' ) } ], goHome: () => this.go( 'home' ) };
+	}
+}
+</script>`;
+	fs.writeFileSync( path.join( folder, 'One File Shop.dc.html' ), draft );
+	const links = readRouting( { folder } ).links.map( ( l ) => [ l.call, l.route, l.loop ?? null ] );
+	fs.rmSync( folder, { recursive: true, force: true } );
+	assert.deepEqual( links, [ [ 'onClick="{{ b.go }}"', 'shop', '{{ brands }}' ], [ 'onClick="{{ b.go }}"', 'lenses', '{{ types }}' ], [ 'onClick="{{ goHome }}"', 'home', null ] ] );
 } );

@@ -13,20 +13,20 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "\t\t\tif ( 'a' === e.tag && paintsPicture( e ) ) {\n\t\t\t\treturn v( 'wholeCardLink', { block: R.wholeCardLink?.block, ...linkAttrs( e, lk ) } );\n\t\t\t}\n",
+		"find": "\t\t\tif ( isLink && paintsPicture( e ) ) {\n\t\t\t\treturn v( 'wholeCardLink', { block: R.wholeCardLink?.block, ...linkAttrs( e, lk ) } );\n\t\t\t}\n",
 		"replace": "",
 		"why": "a link painting its own picture loses its link (or is a pill again)"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "if ( 'a' === e.tag && paintsPicture( e ) ) {",
+		"find": "if ( isLink && paintsPicture( e ) ) {",
 		"replace": "if ( paintsPicture( e ) ) {",
 		"why": "a button painting its own picture is a whole-card link"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "if ( 'a' === e.tag && paintsPicture( e ) ) {",
-		"replace": "if ( 'a' === e.tag ) {",
+		"find": "if ( isLink && paintsPicture( e ) ) {",
+		"replace": "if ( isLink ) {",
 		"why": "a plain link with one label is a whole-card link, never a pill"
 	},
 	{

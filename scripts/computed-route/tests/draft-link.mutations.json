@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "const siteLink = siteLinkResolver( draftLinks );",
-		"replace": "const siteLink = siteLinkResolver( null );",
+		"find": "const siteLink = siteLinkResolver( draftLinks, rootComponent );",
+		"replace": "const siteLink = siteLinkResolver( null, rootComponent );",
 		"why": "the writer ignores the client's draft-link context"
 	},
 	{
@@ -67,14 +67,14 @@
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "if ( 1 === routes.length && null !== routes[ 0 ] ) {",
+		"find": "if ( named.length && ( 1 === routes.length || ( 1 === reached.size && ! reached.has( null ) ) ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a go() link to one page resolves to nothing"
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "if ( 1 === routes.length && null !== routes[ 0 ] ) {",
-		"replace": "if ( null != routes[ 0 ] ) {",
+		"find": "if ( named.length && ( 1 === routes.length || ( 1 === reached.size && ! reached.has( null ) ) ) ) {",
+		"replace": "if ( named.length ) {",
 		"why": "a per-item handler reaching two pages takes the first"
 	},
 	{
@@ -109,8 +109,8 @@
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "export const elementFile = ( e ) => ( e?.template ? `${ e.template }.dc.html` : '' );",
-		"replace": "export const elementFile = ( e ) => '';",
+		"find": "return host ? `${ host }.dc.html` : '';",
+		"replace": "return '';",
 		"why": "an element's click handler is matched in no draft file"
 	},
 	{
@@ -124,5 +124,107 @@
 		"find": "if ( slash && '' === key ) {",
 		"replace": "if ( false ) {",
 		"why": "the hash home route #/ resolves to nothing"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "siteLinkResolver( draftLinks, rootComponent );",
+		"replace": "siteLinkResolver( draftLinks );",
+		"why": "the writer does not say which file the served host Root is"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "const host = rootComponent && SERVED_ROOT === e?.template ? rootComponent : e?.template;",
+		"replace": "const host = rootComponent || e?.template;",
+		"why": "every component's links are matched under the entry draft's file"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "( 1 === reached.size && ! reached.has( null ) )",
+		"replace": "false",
+		"why": "two routes of one page resolve to nothing"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "( 1 === reached.size && ! reached.has( null ) )",
+		"replace": "1 === new Set( [ ...reached ].filter( Boolean ) ).size",
+		"why": "a route no row holds among the routes is ignored"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "! l.control && moves.add( k );",
+		"replace": "moves.add( k );",
+		"why": "an in-page control is read as a click that moves the page"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "? { navigates: true } : {} ) };",
+		"replace": "? {} : {} ) };",
+		"why": "a handler that moves the page is never marked, so its handover row is lost"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "( loop && ctx?.loopRoutes?.get( `${ k }\\u0000${ loop }` ) ) || ",
+		"replace": "",
+		"why": "a loop item's handler is read from every list that uses its name"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "x.as && x.as === handlerOf( handler )?.split( '.' )[ 0 ]",
+		"replace": "x.as",
+		"why": "a handler is read from a loop whose variable it does not use"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "elementHandler( { snippet: /^\\s*<(?:\"[^\"]*\"|[^\">])*/.exec( e?.snippet || '' )?.[ 0 ] } )",
+		"replace": "elementHandler( e )",
+		"why": "a wrapper takes the link of a control inside it"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "( href || r.navigates ) && handover.push(",
+		"replace": "handover.push(",
+		"why": "a control's button writes a handover row"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "( href || r.navigates ) && handover.push(",
+		"replace": "href && handover.push(",
+		"why": "a button that reaches no single page says nothing"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "if ( ! href && ! handler ) {",
+		"replace": "if ( ! href ) {",
+		"why": "a button with no href is never read as a link"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const goesTo = ( e ) => !! realHref( e ) || 'none' !== linkOf( e ).kind || !! linkOf( e ).navigates;",
+		"replace": "const goesTo = ( e ) => !! realHref( e );",
+		"why": "a card linked by script has no link"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const goesTo = ( e ) => !! realHref( e ) || 'none' !== linkOf( e ).kind || !! linkOf( e ).navigates;",
+		"replace": "const goesTo = ( e ) => !! realHref( e ) || 'none' !== linkOf( e ).kind;",
+		"why": "a card that moves to no known page says nothing"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const isLink = 'a' === e.tag || 'address' === linkOf( e ).kind;",
+		"replace": "const isLink = 'a' === e.tag;",
+		"why": "a button card that goes to a page is not linked"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const isLink = 'a' === e.tag || 'address' === linkOf( e ).kind;",
+		"replace": "const isLink = true;",
+		"why": "a button card that opens something is a link"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "/^\\s*<(?:\"[^\"]*\"|[^\">])*/",
+		"replace": "/^\\s*<(?:\"[^\"]*\"|[^\">])*>/",
+		"why": "a start tag longer than the kept snippet has no handler"
 	}
 ]
