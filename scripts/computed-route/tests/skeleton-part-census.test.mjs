@@ -38,7 +38,7 @@ test( 'a loop\'s copies are one element, and a block with no look counts nothing
 	const copies = el( 'Root/1#0', 'div', [ 0, 1, 2 ].map( ( i ) => el( `Root/5#${ i }`, 'p', [], 'A note' ) ) );
 	assert.equal( census( copies, {} ).unpaired.find( ( u ) => '.x__foot' === u.part ).elements.length, 1 );
 	const rooted = { elements: { '': at( 'div', { width: '400px' } ), '.x__inner': at( 'div', { width: '400px' } ), '.x__inner > .x__a': at( 'span' ) }, settings: { i: { slot: '.x__inner', property: 'gap' } } };
-	assert.deepEqual( partCensus( { host: host(), kids: ( e ) => e.kids, calibration: rooted } ), { paired: 0, absent: 0, unpaired: [] }, 'the box drawn as the block's root is read at the node's own element' );
+	assert.deepEqual( partCensus( { host: host(), kids: ( e ) => e.kids, calibration: rooted } ), { paired: 0, absent: 0, unpaired: [] }, 'the box drawn as the root is read at the element of the node itself' );
 	assert.deepEqual( partCensus( { host: host(), kids: ( e ) => e.kids, calibration: null } ), { paired: 0, absent: 0, unpaired: [] } );
 	assert.deepEqual( surfacePairing( [ { node: 'n', block: 'b', census: { paired: 2, absent: 1, unpaired: [ { part: 'p', elements: [ 'e' ] } ] } }, { node: 'm', block: 'c', census: { paired: 1, absent: 0, unpaired: [] } } ] ), { paired: 3, absent: 1, unpaired: [ { node: 'n', block: 'b', part: 'p', elements: [ 'e' ] } ] } );
 } );
