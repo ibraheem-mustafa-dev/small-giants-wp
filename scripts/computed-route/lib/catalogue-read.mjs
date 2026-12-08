@@ -60,9 +60,8 @@ export function productBase( exp ) {
 	return 'product';
 }
 
-// The draft file of the page map's live product row (a page file, or the file holding a hash route), or null.
-function productFile( exp, rows ) {
-	const row = rows.find( ( r ) => 'product' === r.postType && 'live' === r.collection );
+// The draft file of a page-map row (a page file, or the file holding a hash route), or null.
+export function draftFileOf( exp, row ) {
 	if ( ! row ) {
 		return null;
 	}
@@ -248,7 +247,7 @@ export function readCatalogue( { repo, client, rows } ) {
 		out.gaps.push( { draftId: '*', kind: 'no-records', detail: 'the page map has a live product row but the draft code looks up no list of named, priced records by id; no product is read' } );
 		return { catalogue: out, notes };
 	}
-	const file = productFile( ctx.exp, rows );
+	const file = draftFileOf( ctx.exp, rows.find( ( r ) => 'product' === r.postType && 'live' === r.collection ) );
 	const shopRow = rows.find( ( r ) => 'shop' === r.postType );
 	const shopFile = shopRow && ctx.exp.drafts.some( ( d ) => d.file === shopRow.route ) ? shopRow.route : file;
 	out.source = { files: [ ...new Set( lists.map( ( l ) => l.src.file ) ) ].sort(), productPage: file, idKey: lists[ 0 ].key };

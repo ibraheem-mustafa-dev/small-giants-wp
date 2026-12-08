@@ -1,0 +1,10 @@
+[
+	{ "file": "lib/intake-missing.mjs", "find": "...sortMissing( { folder, pageMap } ), ", "replace": "", "why": "the list holds the sort orders" },
+	{ "file": "lib/shop-sort-missing.mjs", "find": "'shop' === r.postType", "replace": "true", "why": "only the shop's sort" },
+	{ "file": "lib/shop-sort-missing.mjs", "find": " && /\\{\\{/.test( n.attrs.value ?? '' )", "replace": "", "why": "a select bound to nothing sorts nothing" },
+	{ "file": "lib/shop-sort-missing.mjs", "find": ".filter( isShops )", "replace": "", "why": "another page's sort is not the shop's" },
+	{ "file": "lib/shop-sort-missing.mjs", "find": "draft.file === row.route || ", "replace": "", "why": "the shop's own file needs no price order" },
+	{ "file": "lib/shop-sort-missing.mjs", "find": ".filter( ( o ) => ! o.order )", "replace": "", "why": "an order WooCommerce offers is not missing" },
+	{ "file": "lib/shop-sort-missing.mjs", "find": "tpl: nodes[ i ].tpl", "replace": "tpl: 'x'", "why": "the row names its option" },
+	{ "file": "lib/shop-sort-missing.mjs", "find": "productFieldsOf( folder )", "replace": "{}", "why": "the price order is known by the product's price field" }
+]

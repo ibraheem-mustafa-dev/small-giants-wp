@@ -258,7 +258,7 @@ export const STAGES = [
 			gaps.push( gap( 'usage-check', m.draftId, `${ m.id }: the running page used it and the file read did not find it` ) );
 		} );
 		try {
-			const m = proposeMissingFeatures( { skeletonRows: ctx.skeletonRows || [], census: { rows: ctx.censusFull.rows, sources: ctx.censusFull.sources }, facts: fw.facts ?? null, coverage, usage, pageMap: ctx.pageMap ?? [] } );
+			const m = proposeMissingFeatures( { skeletonRows: ctx.skeletonRows || [], census: { rows: ctx.censusFull.rows, sources: ctx.censusFull.sources }, facts: fw.facts ?? null, coverage, usage, pageMap: ctx.pageMap ?? [], folder: job.folder } );
 			const c = collapseMissing( m.rows );
 			return { missingFeatures: c.rows, held: m.held.length, collapse: { missing: [ c.before, c.after ] }, gaps, note: `${ c.before } missing, ${ c.after } after collapsing, ${ m.held.length } held by SGS; usage read ${ file.usage.size } capabilities from the files, ${ missed.length } more only at runtime${ ctx.censusFull.runtime ? '' : ' (no runtime pass: unchecked)' }` };
 		} finally {

@@ -17,7 +17,8 @@
 // guarded sort is the listing's own order (`find.orders.default`), one ordering by the product's price field upwards or
 // downwards is `find.orders.priceAsc` or `priceDesc`, one ordering by the saving downwards or by the brand as text upwards is
 // the theme's own order (sgs_biggest_saving, sgs_brand_az: sortOptionsOf), which the site build's shop step turns on and puts
-// in the theme's sort menu with the draft's words (lib/site-build-shop-options.mjs), and any other option is a missing-features note.
+// in the theme's sort menu with the draft's words (lib/site-build-shop-options.mjs), and any other option is a note here and a
+// row of intake's missing-features list (lib/shop-sort-missing.mjs).
 //
 // The count (`find.count`): the one element outside the listing, not a control, whose own hole the logic builds from the
 // length of the list the listing's loop walks (`list.length + ' treats'` beside `<sc-for list="{{ list }}">`). A count of

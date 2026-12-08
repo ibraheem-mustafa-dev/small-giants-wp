@@ -20,6 +20,7 @@
 //      an ID the map does not hold at all says so; an ID only the running page showed says the file read missed it.
 //   4. Pick builders (builderMissing): a group of pick lists the page map keeps on its page because every choice shows at
 //      once, so no choice flow holds it.
+//   5. Sort orders (lib/shop-sort-missing.mjs): an order the draft's shop sorts by that neither WooCommerce nor the theme offers.
 import { loadRegistry } from './intake-registry.mjs';
 import { walkAst } from './intake-census-logic.mjs';
 import { buildModel, codeTarget } from './intake-census-map.mjs';
@@ -28,6 +29,7 @@ import { statusOf } from './clone-coverage.mjs';
 import { headMissing } from './intake-head.mjs';
 import { builderLine } from './intake-pagemap-steps.mjs';
 import { isWooRow } from './intake-pagemap-owners.mjs';
+import { sortMissing } from './shop-sort-missing.mjs';
 import { PROPS as FILL_PROPS, TIE_PROPS } from './fill-read.mjs';
 import { CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
 
@@ -260,11 +262,11 @@ export function builderMissing( pageMap = [] ) {
 
 // The missing-features proposal: { rows: [ { rowId, draftId, construct, line, mainFlow, why } ], held }. Rule 3 and
 // the head items the route does not clone (lib/intake-head.mjs::headMissing) run only when `coverage` is passed (the
-// intake stage passes the committed map). Row IDs are unique (a repeat gets `~2`, `~3`).
-export function proposeMissingFeatures( { skeletonRows = [], census = { rows: [], sources: [] }, facts = null, registry, coverage = null, usage = null, pageMap = [] } ) {
+// intake stage passes the committed map); rule 5 when `folder` (the handoff folder) is. Row IDs are unique (a repeat gets `~2`, `~3`).
+export function proposeMissingFeatures( { skeletonRows = [], census = { rows: [], sources: [] }, facts = null, registry, coverage = null, usage = null, pageMap = [], folder = null } ) {
 	const c = censusMissing( census, { facts, ...( registry ? { registry } : {} ) } );
 	const cov = coverage ? [ ...coverageMissing( { skeletonRows, census, coverage, usage } ), ...headMissing( census ) ] : [];
-	return { rows: uniqueRowIds( [ ...skeletonMissing( skeletonRows ), ...builderMissing( pageMap ), ...c.rows, ...cov ] ), held: c.held };
+	return { rows: uniqueRowIds( [ ...skeletonMissing( skeletonRows ), ...builderMissing( pageMap ), ...sortMissing( { folder, pageMap } ), ...c.rows, ...cov ] ), held: c.held };
 }
 
 // Missing-features rows with unique row IDs: a repeat gets `~2`, `~3` (a row already suffixed keeps its ID).
