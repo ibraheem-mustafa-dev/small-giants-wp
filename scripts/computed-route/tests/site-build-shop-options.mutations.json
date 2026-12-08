@@ -151,8 +151,8 @@
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "\tif ( ev.toggle ) {\n\t\tconst r = placeFilterToggle(",
-		"replace": "\tif ( true ) {\n\t\tconst r = placeFilterToggle(",
+		"find": "\tif ( ev.toggle ) {\n\t\tconst place",
+		"replace": "\tif ( true ) {\n\t\tconst place",
 		"why": "a Filter button is placed for a draft that has none"
 	},
 	{

@@ -1,0 +1,158 @@
+[
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const sort = 'toolbar' === place ? findBlock( tree, 'woocommerce/catalog-sorting' ) : null;",
+		"replace": "const sort = null;",
+		"why": "a toolbar Filter button sits below the sort menu, where the theme has already printed its own"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "const sort = 'toolbar' === place ? findBlock( tree, 'woocommerce/catalog-sorting' ) : null;",
+		"replace": "const sort = findBlock( tree, 'woocommerce/catalog-sorting' );",
+		"why": "a Filter button on its own row moves to the sort menu"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "className: sort ? `${ toggle } ${ toggle }--toolbar` : toggle",
+		"replace": "className: toggle",
+		"why": "a toolbar Filter button has no toolbar class"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "return shop && Boolean(",
+		"replace": "return Boolean(",
+		"why": "a template that is none of the shop's counts as one"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "return shop && Boolean( findBlock( tree, 'sgs/container', SHOP_COPY.panel_marker ) );",
+		"replace": "return shop;",
+		"why": "a shop template with no filter column counts as holding it"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "slug.startsWith( t.slice( 0, -1 ) )",
+		"replace": "slug === t",
+		"why": "a prefix of the shop's templates matches nothing"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "className: SHOP_COPY.layout_class, contentWidth: { desktop: 'full' } }",
+		"replace": "className: SHOP_COPY.layout_class }",
+		"why": "the layout container prints a content band, so the theme's two columns put the column and the list in the first"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "className: SHOP_COPY.layout_class, contentWidth",
+		"replace": "contentWidth",
+		"why": "the layout container has no layout class"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "if ( ! rail || findBlock( tree, CONTAINER, SHOP_COPY.layout_class ) ) {",
+		"replace": "if ( ! rail ) {",
+		"why": "a tree holding the layout gets a second one"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "if ( depth < 0 || ! b[ depth ] ) {",
+		"replace": "if ( false ) {",
+		"why": "a list inside the column is not refused"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "if ( holder && CONTAINER !== holder.name ) {",
+		"replace": "if ( false ) {",
+		"why": "a layout is placed inside a block that is no container"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "if ( list[ at + 1 ] !== b[ depth ] ) {",
+		"replace": "if ( false ) {",
+		"why": "whatever follows the column is taken for the list"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "if ( ! listing ) {\n\t\treturn no( 'the shop template tree has no",
+		"replace": "if ( ! listing ) {\n\t\treturn no( '",
+		"why": "a tree with no product list does not say so"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "const alone = 2 === list.length;",
+		"replace": "const alone = true;",
+		"why": "a heading beside the two loses the wrapper's gap"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "holder.attributes = alone ? own : { ...own, layout: 'stack' };",
+		"replace": "holder.attributes = own;",
+		"why": "a wrapper holding more than the two has no layout of its own"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "holder.attributes = alone ? own : { ...own, layout: 'stack' };",
+		"replace": "",
+		"why": "the draft's wrapper keeps its grid around the layout"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "'gridTemplateColumns' !== name || carried( own[ name ] )",
+		"replace": "true",
+		"why": "a fluid column width is handed to the bridge, which cannot carry it"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "(?:px|r?em|%)(?:\\s|$)",
+		"replace": "(?:px|rem)(?:\\s|$)",
+		"why": "a percentage column width is dropped"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": ".filter( ( r ) => 'inner' === r.css_element )",
+		"replace": ".filter( () => true )",
+		"why": "the wrapper's padding and width move to the layout"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "[ 'layout', ...attrsFor",
+		"replace": "[ ...attrsFor",
+		"why": "the wrapper's layout kind stays behind"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "\tholdCardPaint( layout );\n",
+		"replace": "",
+		"why": "the theme's shop card rule overrides each card's ground and corners"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "${ corners( held.desktop ) || own.corners }",
+		"replace": "${ own.corners }",
+		"why": "a card's own corners are lost to the default"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "[ 'tablet', 1024 ], [ 'mobile', 768 ]",
+		"replace": "[ 'tablet', 1024 ]",
+		"why": "a card's phone corners are lost"
+	},
+	{
+		"file": "lib/site-build-shop-layout.mjs",
+		"find": "css.replace( /\\/\\*[\\s\\S]*?\\*\\//g, '' )",
+		"replace": "css",
+		"why": "a value inside a comment is read as the card's own"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "if ( ev.rail && decided.set.sgs_shop_layout_gap ) {",
+		"replace": "if ( false ) {",
+		"why": "the site build places no layout container"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "if ( ev.rail && decided.set.sgs_shop_layout_gap ) {",
+		"replace": "if ( ev.rail ) {",
+		"why": "a column drawn above or to the right of the list gets the theme's left column"
+	}
+]

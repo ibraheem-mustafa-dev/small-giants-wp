@@ -378,7 +378,19 @@ test( 'MUST FAIL: the site build\'s plan builds the archive-product template wit
 	assert.ok( plan.notes.some( ( n ) => /^shop options: sgs_shop_columns: woocommerce\/product-template holds sgsShopGridColumns\.desktop 5 in the template, the draft's 3/.test( n ) ) );
 } );
 
-test( 'the plan applies the shop options to the archive-product copy only', () => {
-	const src = fs.readFileSync( path.join( HERE, '..', 'lib', 'site-build-plan.mjs' ), 'utf8' );
-	assert.match( src, /if \( 'archive-product' === slug \) \{\s*const shop = shopBlockTree\( \{ repo, client, tree: pick\.tree, termSlug: shopSwitchTerm \} \);\s*pick = \{ \.\.\.pick, tree: shop\.tree \};/ );
+test( 'MUST FAIL: the plan applies the shop options to the archive-product copy and to another shop template holding the filter column, to no other', () => {
+	const panel = () => [ node( 'sgs/container', { className: 'sgs-shop-filters' }, [ node( 'woocommerce/product-filters' ) ] ), ...SHOP_TREE() ];
+	const columns = ( slug, tree ) => {
+		const files = { ...SHOP_FILES( SHOP_TREE() ), [ `sites/c/build/trees/template/${ slug }.json` ]: tree };
+		files[ 'sites/c/build/surfaces.json' ] = { ...files[ 'sites/c/build/surfaces.json' ], other: { target: { template: slug } } };
+		const plan = planBuild( { rows: [ row, { ...row, route: 'other', slug: 'other', title: 'Other', template: slug } ], state: state(), repo: repoWith( files ), client: 'c' } );
+		const a = plan.actions.find( ( x ) => 'template' === x.type && slug === x.template );
+		assert.ok( a, `the plan builds ${ slug }` );
+		return attrsOf( a.tree, 'woocommerce/product-template' ).sgsShopGridColumns;
+	};
+	assert.deepEqual( columns( 'product-search-results', panel() ), { desktop: 3, tablet: 3, mobile: 3 } );
+	assert.equal( columns( 'product-search-results', SHOP_TREE() ), undefined );
+	assert.equal( columns( 'page', panel() ), undefined );
+	// The on-off filter's term, read from the site, reaches the step.
+	assert.match( fs.readFileSync( path.join( HERE, '..', 'lib', 'site-build-plan.mjs' ), 'utf8' ), /shopBlockTree\( \{ repo, client, tree: pick\.tree, termSlug: shopSwitchTerm \} \)/ );
 } );

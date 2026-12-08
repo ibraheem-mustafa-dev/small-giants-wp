@@ -43,8 +43,9 @@ const attr = ( e, name ) => String( e.attrs?.[ name ] ?? new RegExp( `^<[^>]*\\s
 // filter reads it); an on-off switch is the theme's toggle, never placed.
 export const placeableFacets = ( facets ) => ( facets || [] ).filter( ( f ) => 'boolean' !== f.kind );
 
-// The draft's own button that opens and closes the rail's drawer: the theme's filter drawer builds its own trigger
-// (archive-product.html's `.sgs-shop-filters__toggle`), so a second one built from the draft would show two. It is the shown
+// The draft's own button that opens and closes the rail's drawer: the shop template has one Filter button, placed by the site build
+// (lib/site-build-shop-blocks.mjs::placeFilterToggle, with this button's words) or, where it places none, drawn by the theme's drawer
+// script, so a second one built from the draft would show two. It is the shown
 // button or link outside the rail whose click handler is also the handler of an element inside the rail (the drawer's close
 // control and its "show results" button run the same handler that opens it), found by the handler, never by its words.
 // `inventory`: the served inventory (its `revealed` elements hold the rail's drawer view); `railKey`: the placed rail's element;
@@ -99,7 +100,7 @@ export function railToggle( { inventory, railKey, source = null } ) {
 }
 
 // What the placed rail does to the tree and the proposal (see the header). The draft's filter button (railToggle) is left out of the
-// skeleton, since the theme's own trigger stays: its row becomes a removal naming the rail's rule and its node leaves the tree. The
+// skeleton, since the shop template has its own (railToggle): its row becomes a removal naming the rail's rule and its node leaves the tree. The
 // rail's draft element and the button's are the filter's run (railRun). Returns { skeleton, proposal: { rows, counts, filterRail }, run }
 // with the inputs unchanged; the same tree, an empty proposal part and a null run when the proposal placed no rail or no button.
 export function railPass( { inventory, proposal, skeleton, source = null } ) {
