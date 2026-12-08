@@ -1,0 +1,152 @@
+[
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "[ ...left ].forEach( ( f ) => open.has( f ) && take( f, f ) );",
+		"replace": "",
+		"why": "a field does not take the part of its own name first"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "1 === holding.length && take( holding[ 0 ], name );",
+		"replace": "holding.length && take( holding[ 0 ], name );",
+		"why": "two fields holding a part's word give it to the first"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "1 === holding.length && take( holding[ 0 ], name );",
+		"replace": "",
+		"why": "a priceLabel is no price"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "Object.entries( map ).forEach( ( [ f, name ] ) => take( f, name ) );",
+		"replace": "",
+		"why": "no field goes to a part by role"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "[ ...left ].filter( plain ).map(",
+		"replace": "[ ...left ].map(",
+		"why": "a saveLabel is the title"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "plain( n ) && alone( n )",
+		"replace": "alone( n )",
+		"why": "a total's label is the name"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "plain( n ) && alone( n )",
+		"replace": "plain( n )",
+		"why": "the first of two parts of one role takes the field"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "byName.size && plain( f ) && fields",
+		"replace": "byName.size && fields",
+		"why": "a field naming no content is kept from every part"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "byName.size && plain( f ) && fields",
+		"replace": "plain( f ) && fields",
+		"why": "content is reserved beside no content part"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "const name = p.setting ?? p.name;",
+		"replace": "const name = p.name;",
+		"why": "a setting's part goes by the markup's name"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "1 === says.length && out.parts",
+		"replace": "says.length && out.parts",
+		"why": "the first of two elements saying the value takes the part"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "'string' === typeof attributes[ x.setting ] && fold( attributes[ x.setting ] )",
+		"replace": "'string' === typeof attributes[ x.setting ]",
+		"why": "an empty setting pairs with an element with no words"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "fold( e.words ) === fold( attributes[ p.setting ] )",
+		"replace": "e.words === attributes[ p.setting ]",
+		"why": "curly quotes hide a value"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "if ( 1 !== holes.length ) {",
+		"replace": "if ( ! holes.length ) {",
+		"why": "two fields run together print the first"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "chain.length ?? 0 ) > 1 &&",
+		"replace": "chain.length ?? 0 ) > 0 &&",
+		"why": "a page's own value is an item field"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "own?.length ? own : unheld.has( idOf( e ) )",
+		"replace": "unheld.has( idOf( e ) )",
+		"why": "the printed part is not the element's"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "unheld.has( idOf( e ) ) && 'control' !== kindOf.get( e ) ? [] : baseSets",
+		"replace": "baseSets",
+		"why": "a headline is the part left over"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "baseSets.get( e ).filter( ( g ) => ! shown.has( g ) )",
+		"replace": "baseSets.get( e )",
+		"why": "another element may take a printed part"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! cands.length && printing.has( idOf( e ) ) && ( cands = baseSets.get( e ) );",
+		"replace": "",
+		"why": "a printed part in another box is lost"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": ".filter( ( [ , e ] ) => 'button' !== e.tag && ! soleWords( e ) )",
+		"replace": ".filter( ( [ , e ] ) => ! soleWords( e ) )",
+		"why": "a button is the title inside it"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": ".filter( ( [ , e ] ) => 'button' !== e.tag && ! soleWords( e ) )",
+		"replace": ".filter( ( [ , e ] ) => 'button' !== e.tag )",
+		"why": "a row's only words are another row's part"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "'a' === e.tag && wordsOf( e ) && (",
+		"replace": "wordsOf( e ) && (",
+		"why": "a button is a link in a run of words"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "( wordsOf( parent.get( e ) ) || 1 === kids( parent.get( e ) ).length );",
+		"replace": "true;",
+		"why": "a link beside other elements is one in a run of words"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "&& ! ( model.parts.get( g.head ).prose && ! inProse( e ) )",
+		"replace": "",
+		"why": "a photo's link is a link in a run of words"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "own.length && ( cands = own );\n\t\t\t\t}",
+		"replace": "}",
+		"why": "the host's own box is any box of the block"
+	}
+]

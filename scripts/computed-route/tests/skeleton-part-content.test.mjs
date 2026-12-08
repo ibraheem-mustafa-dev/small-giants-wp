@@ -1,0 +1,125 @@
+// Parts told apart by the content each shows (lib/skeleton-part-content.mjs, used by lib/skeleton-part-pairing.mjs): a draft element
+// that prints a part's content is that part, content the block has no part for is no other part, and a part is never guessed from
+// what is left over. The shapes are a block's parts and a draft's elements cut down to what decides.
+// Run: node tools/run-tests.mjs tests/skeleton-part-content.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fold, partName, printedField, contentParts } from '../lib/skeleton-part-content.mjs';
+import { pairAbsorbed } from '../lib/skeleton-part-pairing.mjs';
+
+const at = ( tag, extra = {} ) => ( { 1440: { _tag: tag, _position: 'static', width: 'auto', display: 'block', 'background-color': 'rgba(0, 0, 0, 0)', 'border-top-width': '0px', ...extra } } );
+const slots = ( paths ) => Object.fromEntries( paths.map( ( p, i ) => [ `s${ i }`, { slot: p, property: 'color' } ] ) );
+const el = ( key, tag, kids = [], x = {} ) => ( { key, tag, kids, field: x.field ?? null, visible: { 1440: true }, box: { 1440: { w: x.w ?? 100, h: 40 } }, position: { 1440: x.position ?? 'static' }, words: x.words ?? '', attrs: {} } );
+const all = ( e ) => e.kids.flatMap( ( k ) => [ k, ...all( k ) ] );
+const cal = ( elements, text = {} ) => ( { elements, text, settings: slots( Object.keys( elements ).filter( Boolean ) ) } );
+const pair = ( host, calibration, attributes = {} ) => pairAbsorbed( { host, absorbed: all( host ).map( ( element ) => ( { element, looks: null } ) ), kids: ( e ) => e.kids, calibration, finder: ( e ) => ( { tpl: e.key } ), fieldOf: ( e ) => e.field, attributes } );
+const read = ( r ) => Object.fromEntries( Object.entries( r.slots ).map( ( [ p, f ] ) => [ p, f.tpl ] ) );
+
+// A review card: a quote, its author and its date, three words parts in a row that nothing but their content tells apart.
+const REVIEW = cal( { '': at( 'div', { width: '400px' } ), '.x__text': at( 'p' ), '.x__author': at( 'span' ), '.x__date': at( 'span' ) } );
+
+test( 'MUST FAIL: a card\'s words parts pair by the field each element prints, whatever order the draft draws them in', () => {
+	const host = el( 'Root/1#0', 'div', [
+		el( 'Root/2#0', 'span', [], { words: 'Anonymous M.', field: 'who' } ),
+		el( 'Root/3#0', 'span', [], { words: '2 years ago', field: 'date' } ),
+		el( 'Root/4#0', 'p', [], { words: 'Had a lovely experience', field: 'text' } ),
+	], { w: 400 } );
+	assert.deepEqual( read( pair( host, REVIEW ) ), { '.x__author': 'Root/2#0', '.x__date': 'Root/3#0', '.x__text': 'Root/4#0' } );
+} );
+
+test( 'negative control: with no field to read, elements several parts fit are left unpaired, never guessed', () => {
+	const host = el( 'Root/1#0', 'div', [ el( 'Root/2#0', 'span', [], { words: 'Anonymous M.' } ), el( 'Root/3#0', 'span', [], { words: '2 years ago' } ) ], { w: 400 } );
+	const r = pair( host, REVIEW );
+	assert.deepEqual( read( r ), {} );
+	assert.equal( r.ambiguous.length, 2 );
+} );
+
+test( 'MUST FAIL: content the block has no part for (a review\'s headline) is none of the parts left over', () => {
+	const two = cal( { '': at( 'div', { width: '400px' } ), '.x__text': at( 'p' ), '.x__rating': at( 'span' ) } );
+	const host = el( 'Root/1#0', 'div', [ el( 'Root/2#0', 'h3', [], { words: 'Great service', field: 'title' } ), el( 'Root/3#0', 'p', [], { words: 'Had a lovely experience', field: 'text' } ) ], { w: 400 } );
+	assert.deepEqual( read( pair( host, two ) ), { '.x__text': 'Root/3#0' } );
+	const roleless = el( 'Root/1#0', 'div', [ el( 'Root/2#0', 'span', [], { words: 'Five out of five', field: 'd' } ), el( 'Root/3#0', 'p', [], { words: 'Had a lovely experience', field: 'text' } ) ], { w: 400 } );
+	assert.deepEqual( read( pair( roleless, two ) ), { '.x__text': 'Root/3#0', '.x__rating': 'Root/2#0' }, 'negative control: a field that names no content leaves its element free' );
+} );
+
+test( 'MUST FAIL: the printed part is kept where the draft puts it in another box', () => {
+	const c = cal( { '': at( 'div', { width: '400px' } ), '.x__head': at( 'div' ), '.x__head > .x__author': at( 'span' ), '.x__head > .x__rating': at( 'span' ), '.x__body': at( 'div' ), '.x__body > .x__text': at( 'p' ), '.x__body > .x__date': at( 'span' ) } );
+	const host = el( 'Root/1#0', 'div', [
+		el( 'Root/2#0', 'div', [ el( 'Root/3#0', 'p', [], { words: 'Had a lovely experience', field: 'text' } ), el( 'Root/6#0', 'span', [], { words: '2 years ago', field: 'date' } ), el( 'Root/4#0', 'span', [], { words: 'Anonymous M.', field: 'who' } ) ], { w: 200 } ),
+		el( 'Root/5#0', 'p', [], { words: 'other' } ),
+	], { w: 400 } );
+	const got = read( pair( host, c ) );
+	assert.equal( got[ '.x__head > .x__author' ], 'Root/4#0' );
+	assert.equal( got[ '.x__body' ], 'Root/2#0', 'the wrapper is the part that holds most of what it holds' );
+} );
+
+test( 'MUST FAIL: a button whose words are the block\'s title is the header control, not the title inside it', () => {
+	const c = cal( { '': at( 'div', { width: '400px' } ), '.x__header': at( 'button' ), '.x__header > .x__title': at( 'span' ) }, { title: { path: '.x__header > .x__title' } } );
+	const host = el( 'Root/1#0', 'div', [ el( 'Root/2#0', 'button', [], { words: 'When will it arrive?' } ), el( 'Root/3#0', 'p', [], { words: 'Soon' } ) ], { w: 400 } );
+	assert.equal( read( pair( host, c, { title: 'When will it arrive?' } ) )[ '.x__header' ], 'Root/2#0' );
+} );
+
+test( 'MUST FAIL: the only words of a row\'s link are the words its part draws, though the block names another row\'s words as the draft does', () => {
+	const row = ( k ) => `.x__bar > .x__item:nth-of-type(${ k })`;
+	const c = cal( { '': at( 'nav', { width: '900px' } ), '.x__bar': at( 'ul', { width: '500px' } ), [ row( 1 ) ]: at( 'li' ), [ `${ row( 1 ) } > .x__link` ]: at( 'a' ), [ `${ row( 1 ) } > .x__link > .x__link-text` ]: at( 'span' ), [ `${ row( 1 ) } > .x__mega` ]: at( 'div' ), [ `${ row( 1 ) } > .x__mega > .x__link` ]: at( 'button', { display: 'none' } ), [ `${ row( 1 ) } > .x__mega > .x__link > .x__label` ]: at( 'span' ) } );
+	const host = el( 'Root/1#0', 'nav', [ 0, 1 ].map( ( i ) => el( `Root/2#${ i }`, 'a', [ el( `Root/3#${ i }`, 'span', [], { words: [ 'Home', 'About' ][ i ], field: 'label' } ) ] ) ), { w: 900 } );
+	assert.equal( read( pair( host, c ) )[ `${ row( 1 ) } > .x__link > .x__link-text` ], 'Root/3#0' );
+} );
+
+test( 'MUST FAIL: a link in a run of words is only such a link, never a photo\'s link or a button', () => {
+	const c = cal( { '': at( 'div', { width: '400px' } ), '.x__description': at( 'div' ), '.x__description > a': at( 'a', { display: 'inline' } ) } );
+	const photo = el( 'Root/2#0', 'a', [ el( 'Root/3#0', 'img' ) ] );
+	assert.deepEqual( read( pair( el( 'Root/1#0', 'div', [ photo, el( 'Root/4#0', 'p', [], { words: 'x1' } ) ], { w: 400 } ), c ) )[ '.x__description > a' ], undefined, 'a photo\'s link' );
+	assert.deepEqual( read( pair( el( 'Root/1#0', 'div', [ el( 'Root/5#0', 'button', [], { words: 'Add to basket' } ), el( 'Root/4#0', 'p', [], { words: 'x1' } ) ], { w: 400 } ), c ) )[ '.x__description > a' ], undefined, 'a button' );
+	assert.deepEqual( read( pair( el( 'Root/1#0', 'div', [ el( 'Root/5#0', 'a', [], { words: '+2' } ), el( 'Root/4#0', 'p', [], { words: 'x1' } ) ], { w: 400 } ), c ) )[ '.x__description > a' ], undefined, 'a link beside other elements' );
+	assert.deepEqual( read( pair( el( 'Root/1#0', 'div', [ el( 'Root/7#0', 'div', [ el( 'Root/5#0', 'button', [], { words: 'Add to basket' } ) ], { w: 100 } ), el( 'Root/4#0', 'p', [], { words: 'x1' } ) ], { w: 400 } ), c ) )[ '.x__description > a' ], undefined, 'a button alone in its box' );
+	const prose = el( 'Root/1#0', 'div', [ el( 'Root/4#0', 'p', [ el( 'Root/5#0', 'a', [], { words: 'see sizes' } ) ], { words: 'Gift-boxed,' } ) ], { w: 400 } );
+	assert.equal( read( pair( prose, c ) )[ '.x__description > a' ], 'Root/5#0', 'negative control: a link in a paragraph' );
+} );
+
+test( 'MUST FAIL: with nothing inside it placed, the host\'s own box is one of the block\'s own boxes', () => {
+	const c = cal( { '': at( 'div', { width: '400px' } ), '.x__body': at( 'div' ), '.x__body > .x__a': at( 'div' ), '.x__body > .x__a > .x__one': at( 'span' ), '.x__body > .x__a > .x__two': at( 'span' ), '.x__body > .x__b': at( 'span' ) } );
+	const host = el( 'Root/1#0', 'div', [ el( 'Root/6#0', 'img' ), el( 'Root/2#0', 'div', [ el( 'Root/3#0', 'span', [], { words: 'one two' } ), el( 'Root/4#0', 'span', [], { words: 'three four' } ) ], { w: 200 } ) ], { w: 400 } );
+	assert.equal( read( pair( host, c ) )[ '.x__body' ], 'Root/2#0' );
+} );
+
+const names = ( parts, els, attributes = {} ) => {
+	const r = contentParts( { parts: parts.map( ( p ) => ( 'string' === typeof p ? { id: p, name: p } : p ) ), els: els.map( ( e ) => ( 'string' === typeof e ? { id: e, field: e, words: e } : e ) ), attributes } );
+	return { parts: Object.fromEntries( [ ...r.parts ].map( ( [ e, p ] ) => [ e, [ ...p ].sort() ] ) ), reserved: [ ...r.reserved ].sort() };
+};
+
+test( 'MUST FAIL: a field goes to the part of its own name, then to the one part whose words it holds, then to the one part of its role', () => {
+	assert.deepEqual( names( [ 'author', 'name' ], [ 'name' ] ).parts, { name: [ 'name' ] } );
+	assert.deepEqual( names( [ 'price' ], [ 'priceWas', 'price' ] ).parts, { price: [ 'price' ] }, 'its own name before a name that holds it' );
+	assert.deepEqual( names( [ 'price', 'title' ], [ 'priceLabel', 'name' ] ).parts, { priceLabel: [ 'price' ], name: [ 'title' ] } );
+	assert.deepEqual( names( [ 'price' ], [ 'priceLabel', 'priceWas' ] ).parts, {}, 'two fields holding a part\'s word give it to neither' );
+	assert.deepEqual( names( [ 'title', 'tag' ], [ 'saveLabel', 'name' ] ).parts, { name: [ 'title' ] }, 'a saving\'s label is the saving, never the title' );
+	assert.deepEqual( names( [ 'label', 'heading' ], [ 'name' ] ).parts, {}, 'two parts of one role are no one\'s by role' );
+	assert.deepEqual( names( [ 'total-label', 'meta' ], [ 'name' ] ).parts, {}, 'a total\'s label is not a label' );
+} );
+
+test( 'MUST FAIL: a part printed by a text setting goes by the setting\'s name, else by the value the skeleton wrote into it', () => {
+	assert.deepEqual( names( [ { id: 'p1', name: 'line', setting: 'quote' } ], [ 'text' ] ).parts, { text: [ 'p1' ] } );
+	const says = ( words ) => [ { id: 'e1', field: null, words: words[ 0 ] }, { id: 'e2', field: null, words: words[ 1 ] } ];
+	const part = [ { id: 'p1', name: 'line', setting: 'badge' } ];
+	assert.deepEqual( names( part, says( [ 'Baker’s  pick', 'New' ] ), { badge: 'Baker\'s pick' } ).parts, { e1: [ 'p1' ] } );
+	assert.deepEqual( names( part, says( [ 'New', 'New' ] ), { badge: 'New' } ).parts, {}, 'two elements saying it leave it unpaired' );
+	assert.deepEqual( names( part, says( [ '', 'New' ] ), { badge: '' } ).parts, {}, 'an empty setting says nothing' );
+} );
+
+test( 'MUST FAIL: only a field that names content is kept from the other parts, and only beside parts that show content', () => {
+	assert.deepEqual( names( [ 'quote' ], [ 'quote', 'title', 'd', 'saveLabel' ] ).reserved, [ 'title' ] );
+	assert.deepEqual( names( [], [ 'title' ] ).reserved, [] );
+	assert.deepEqual( names( [ { id: 'a', name: 'title' }, { id: 'b', name: 'title' } ], [ 'title' ] ).parts, { title: [ 'a', 'b' ] }, 'a part drawn in two places is left for structure to choose' );
+} );
+
+test( 'partName, printedField and fold read what the block and the draft name', () => {
+	assert.deepEqual( [ '.sgs-x__list > .sgs-x__review-date:nth-of-type(n)', '.sgs-x__description > a', '.sgs-x__badge::after', '' ].map( partName ), [ 'review-date', null, null, null ] );
+	const hole = ( p ) => ( { where: 'text', path: p } );
+	assert.equal( printedField( { tag: 'span', holes: [ hole( 'r.who' ) ] }, 'Root/5#0' ), 'who' );
+	assert.equal( printedField( { tag: 'span', holes: [ hole( 'r.who' ), hole( 'r.date' ) ] }, 'Root/5#0' ), null, 'two fields run together are neither' );
+	assert.equal( printedField( { tag: 'span', holes: [ hole( 'name' ) ] }, 'Root>Card@4#0/5#0' ), 'name', 'a component\'s prop' );
+	assert.equal( printedField( { tag: 'span', holes: [ hole( 'name' ) ] }, 'Root/5#0' ), null, 'a page\'s own value is no item field' );
+	assert.equal( printedField( null, 'Root/5#0' ), null );
+	assert.equal( fold( ' “Baker’s”\n pick – now ' ), '"Baker\'s" pick - now' );
+} );

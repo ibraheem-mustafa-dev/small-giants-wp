@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": " && ! ( typed( g ) && wrapsWords( e ) ) ) ];",
-		"replace": " ) ];",
+		"find": " && ! ( typed( g ) && wrapsWords( e ) )",
+		"replace": "",
 		"why": "a wrapper round words in two types is paired to a part whose settings carry typography"
 	},
 	{

@@ -40,6 +40,7 @@
 import { copylessKey } from './fact-key.mjs';
 import { looksOfEntry } from './skeleton-paint-conservation.mjs';
 import { paintedProps } from './css-families.mjs';
+import { contentParts, partName } from './skeleton-part-content.mjs';
 
 const NTH = /:nth-of-type\((\d+)\)/g;
 const PSEUDO = /::(before|after)$/;
@@ -85,6 +86,8 @@ const neverShown = ( byWidth ) => {
 	const reads = Object.values( byWidth || {} ).filter( ( v ) => v && 'object' === typeof v && 'display' in v );
 	return reads.length > 0 && reads.every( ( v ) => 'none' === v.display );
 };
+// Whether a part is a link in a run of words (an `a` drawn inline at every width it was read at), which only such a link fills.
+const proseLink = ( tag, byWidth ) => 'a' === tag && ( ( reads ) => reads.length > 0 && reads.every( ( v ) => 'inline' === v.display ) )( Object.values( byWidth || {} ).filter( ( v ) => v && 'object' === typeof v && 'display' in v ) );
 const atWidth = ( byWidth ) => byWidth?.[ WIDTH ] ?? Object.values( byWidth || {} ).find( ( v ) => v && v._tag ) ?? Object.values( byWidth || {} )[ 0 ] ?? {};
 
 // A short run of characters with no letter or digit, or one character: drawn as a glyph, never read as words.
@@ -118,7 +121,7 @@ export function partModel( elements = {}, textPaths = [], recorded = {} ) {
 		const width = px( v.width );
 		parts.set( t, {
 			template: t, tag: String( v._tag ?? '' ).toLowerCase(), pseudo, oof, level: levelOf( path ), parent: '' === t ? null : parentOf( t ), width,
-			hidden: oof && null !== width && width <= 1.5, none: neverShown( byWidth ),
+			hidden: oof && null !== width && width <= 1.5, none: neverShown( byWidth ), prose: proseLink( String( v._tag ?? '' ).toLowerCase(), byWidth ),
 			words: seen.get( t )?.words ?? null, box: seen.get( t )?.box?.[ WIDTH ] ?? null,
 			painted: ! NO_PAINT.test( String( v[ 'background-color' ] ?? '' ).trim() ) || ( px( v[ 'border-top-width' ] ) ?? 0 ) > 0,
 		} );
@@ -350,7 +353,7 @@ export function draftKind( e, kids ) {
 // switch that draws one element's look on another part, so an element paired with the target part whose own settings paint none
 // of its looks is read at the look element's calibrated slots when those settings paint them, and the switch is returned for the
 // node to hold.
-function pairCore( { host, absorbed = [], kids, isNode = () => false, calibration = {}, finder, taken = {}, summaryRows = false, switches = [] } ) {
+function pairCore( { host, absorbed = [], kids, isNode = () => false, calibration = {}, finder, taken = {}, summaryRows = false, switches = [], fieldOf = () => null, attributes = {} } ) {
 	const out = { slots: {}, paired: [], ambiguous: [], unpainted: [], pseudo: [], flat: [], switches: [], siblings: [], unmatched: [] };
 	const elements = calibration?.elements || {};
 	if ( ! host || ! absorbed.length || ! Object.keys( elements ).length ) {
@@ -488,6 +491,8 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	const typeParts = typedSlots( calibration.settings );
 	const typed = ( g ) => g.members.some( ( t ) => typeParts.has( t ) );
 	const wordsOf = ( e ) => ALNUM.test( String( e.words ?? '' ) );
+	// A link in a run of words: a link with words, in an element with words of its own or as its only child.
+	const inProse = ( e ) => 'a' === e.tag && wordsOf( e ) && ( wordsOf( parent.get( e ) ) || 1 === kids( parent.get( e ) ).length );
 	const typeAt = ( d, w ) => TYPE_READ.map( ( p ) => d.resolved?.[ w ]?.[ p ] ?? '' ).join( '|' );
 	const wrapsWords = ( e ) => {
 		if ( 'box' !== kindOf.get( e ) || wordsOf( e ) ) {
@@ -499,8 +504,42 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		return tops.length > 1 && widths.some( ( w ) => tops.every( ( d ) => d.resolved?.[ w ] ) && new Set( tops.map( ( d ) => typeAt( d, w ) ) ).size > 1 );
 	};
 	const baseSets = new Map( order.map( ( e ) => {
-		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) ) ];
+		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) && ! ( model.parts.get( g.head ).prose && ! inProse( e ) ) ) ];
 	} ) );
+	// What each element prints decides first (lib/skeleton-part-content.mjs): the parts that can show a piece of content are the words
+	// parts and the boxes that hold nothing but a link of their own words (a quote and the link inside it), at the element's repetition
+	// level; an element that prints a part's content is that part, no other element is, and an element printing content the block has no
+	// part for is no words part at all. A button is the control, whatever its words say, and the only words
+	// of a link or button are the words its part draws, whatever the block names them (a menu row's `link-text` and `label`). A loop's
+	// copies print the same fields, so one template element stands for them.
+	const textAt = new Map( Object.entries( calibration.text || {} ).filter( ( [ , x ] ) => x?.path ).map( ( [ name, x ] ) => [ templateOf( x.path ), name ] ) );
+	const showsWords = ( g ) => ! g.pseudo && ( [ 'words', 'mark' ].includes( g.kind ) || ( 'box' === g.kind && g.inside.size > 0 && [ ...g.inside ].every( ( h ) => 'a' === model.parts.get( h )?.tag || model.groups.get( h )?.pseudo ) ) );
+	const soleWords = ( e ) => {
+		let c = parent.get( e );
+		while ( c && c !== host && 'control' !== kindOf.get( c ) ) {
+			c = parent.get( c );
+		}
+		return !! c && c !== host && wordsOf( e ) && [ c, ...order.filter( ( d ) => isAbove( c, d ) ) ].every( ( d ) => d === e || ! wordsOf( d ) );
+	};
+	const printing = new Map();
+	const unheld = new Set();
+	for ( const level of new Set( order.map( ( e ) => chain.get( e ).length ) ) ) {
+		const at = groups.filter( ( g ) => g.level === level && showsWords( g ) );
+		const firsts = new Map();
+		order.filter( ( e ) => chain.get( e ).length === level && ! rootChain.has( e ) ).forEach( ( e ) => firsts.has( copylessKey( e.key ) ?? e.key ) || firsts.set( copylessKey( e.key ) ?? e.key, e ) );
+		const said = contentParts( {
+			parts: at.flatMap( ( g ) => g.members.map( ( t ) => ( { id: g.head, name: partName( t ), setting: textAt.get( t ) } ) ) ),
+			els: [ ...firsts ].filter( ( [ , e ] ) => 'button' !== e.tag && ! soleWords( e ) ).map( ( [ id, e ] ) => ( { id, field: fieldOf( e ), words: e.words } ) ), attributes,
+		} );
+		said.parts.forEach( ( heads, id ) => printing.set( id, at.filter( ( g ) => heads.has( g.head ) ) ) );
+		said.reserved.forEach( ( id ) => unheld.add( id ) );
+	}
+	const idOf = ( e ) => copylessKey( e.key ) ?? e.key;
+	const shown = new Set( [ ...printing.values() ].flat() );
+	for ( const e of order ) {
+		const own = printing.get( idOf( e ) )?.filter( ( g ) => ! flowsOf( e ).every( Boolean ) || g.oof );
+		baseSets.set( e, own?.length ? own : unheld.has( idOf( e ) ) && 'control' !== kindOf.get( e ) ? [] : baseSets.get( e ).filter( ( g ) => ! shown.has( g ) ) );
+	}
 	const below = new Map( order.map( ( e ) => [ e, order.filter( ( d ) => isAbove( e, d ) ) ] ) );
 	let flatNow = new Map();
 	let prev = baseSets;
@@ -523,6 +562,8 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 			const fromHeld = ! up && !! heldPart( e );
 			up = up ?? heldPart( e );
 			let cands = baseSets.get( e ).filter( ( g ) => ! up || up.inside.has( g.head ) );
+			// The part an element prints the content of is its part wherever the draft's boxes put it.
+			! cands.length && printing.has( idOf( e ) ) && ( cands = baseSets.get( e ) );
 			const own = takenAll.get( JSON.stringify( finder( e ) ) );
 			const ownKept = own ? cands.filter( ( g ) => own.has( g ) ) : [];
 			ownKept.length && ( cands = ownKept );
@@ -543,6 +584,11 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 				if ( most > 0 ) {
 					cands = cands.filter( ( g ) => placed( g ) === most );
 					cands.length > 1 && ( ( tight ) => ( cands = cands.filter( ( g ) => g.inside.size === tight ) ) )( Math.min( ...cands.map( ( g ) => g.inside.size ) ) );
+				}
+				// Nothing inside it placed: a wrapper that is one of the host's own boxes is one of the block's own boxes (a part of its root).
+				if ( 0 === most && ( host === parent.get( e ) || rootChain.has( parent.get( e ) ) ) ) {
+					const own = cands.filter( ( g ) => model.groups.get( g.parentHead )?.root );
+					own.length && ( cands = own );
 				}
 				// What a round settled stays settled, except that it may grow outward to a part round it (its contents' parts move as they are
 				// paired, and a wrapper must not flip back and forth).

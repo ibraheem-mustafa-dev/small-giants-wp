@@ -43,6 +43,7 @@ import { conservationRows, nodesByRef, paintProblems, unreadList, STRICT_DEFAULT
 import { absorbedSlots } from './skeleton-conserve-slots.mjs';
 import { listUnclaimed } from './skeleton-widgets.mjs';
 import { pairAbsorbed, pairingNotes, unpairedRecords, isSummaryRow, drawsSummaryPart } from './skeleton-part-pairing.mjs';
+import { printedField } from './skeleton-part-content.mjs';
 import { switchesFor, switchAttributes } from './skeleton-part-switch.mjs';
 import { hostParts } from './skeleton-part-reads.mjs';
 import { copylessKey } from './fact-key.mjs';
@@ -617,6 +618,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// node, the card as their host.
 	const unread = conservationRows( { inventory, proposal: { rows }, skeleton, view, calibration } ).rows.filter( ( x ) => 'host-unread' === x.class && x.host );
 	const refNodes = nodesByRef( skeleton );
+	// The field each draft element prints, which tells a block's words parts apart (lib/skeleton-part-content.mjs).
+	const fieldOf = ( e ) => printedField( view.entry( e )?.template, e.key );
 	const pairProblems = [];
 	for ( const hostKey of new Set( unread.map( ( x ) => x.host ) ) ) {
 		const node = refNodes.get( rowOf[ hostKey ]?.cardAt ?? hostKey );
@@ -630,7 +633,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// Where no slot walk lands, the general pairing (lib/skeleton-part-pairing.mjs) decides which measured part each left
 		// element is, and reads it at that part's slots; an element with several fitting parts is a problem naming them.
 		const left = new Set( made.unmatched.map( ( u ) => u.key ) );
-		const pairing = left.size ? pairAbsorbed( { host, absorbed: absorbed.filter( ( a ) => left.has( a.element.key ) ), kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: calParts( node.name ), finder, taken: { ...node.draftSlots, ...made.slots }, switches: switchesFor( node.name ) } ) : null;
+		const pairing = left.size ? pairAbsorbed( { host, absorbed: absorbed.filter( ( a ) => left.has( a.element.key ) ), kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: calParts( node.name ), finder, taken: { ...node.draftSlots, ...made.slots }, switches: switchesFor( node.name ), fieldOf, attributes: node.attributes } ) : null;
 		const slots = { ...made.slots, ...pairing?.slots };
 		// A part switch a pairing used (a circle round each trailing icon is the caret's box) is a setting the node holds.
 		const switched = switchAttributes( pairing );
@@ -677,7 +680,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		if ( ! extras.length && ! toggles.length ) {
 			continue;
 		}
-		const pair = ( list, taken, summaryRows = false ) => list.length ? pairAbsorbed( { host, absorbed: list, kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: cal, finder, taken, summaryRows } ) : { slots: {}, ambiguous: [] };
+		const pair = ( list, taken, summaryRows = false ) => list.length ? pairAbsorbed( { host, absorbed: list, kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: cal, finder, taken, summaryRows, fieldOf, attributes: node.attributes } ) : { slots: {}, ambiguous: [] };
 		const first = pair( extras, node.draftSlots || {} );
 		const second = pair( toggles, { ...node.draftSlots, ...first.slots }, true );
 		const pairing = { slots: { ...first.slots, ...second.slots }, ambiguous: first.ambiguous };
