@@ -20,6 +20,8 @@
 SHOP_COPY_FAILED=()
 SHOP_COPY_COMMAND_REL="wp-content/plugins/sgs-blocks/includes/class-sgs-shop-settings-migrate-command.php"
 
+# The two plain reads (the theme mod count, the administrator's login) load no plugin or theme: another plugin may print its own line
+# on any call (a cache plugin's "Purged all caches"), which would be read as the answer.
 # Run wp as the site's own user (templates it writes keep the files' owner) or as root (the database dump and its restore).
 shop_wp() { sudo -u www-data wp --path="$1" "${@:2}"; }
 shop_wp_root() { wp --allow-root --path="$1" "${@:2}"; }
@@ -44,7 +46,7 @@ shop_copy_site() {
     echo "shop settings copy: $site: skipped (the synced plugin has no copy command)"
     return 0
   fi
-  if ! count="$(shop_wp "$dir" eval 'echo count( array_filter( array_keys( (array) get_theme_mods() ), static function ( $k ) { return 0 === strpos( (string) $k, "sgs_shop_" ); } ) );' 2>&1)" \
+  if ! count="$(shop_wp "$dir" eval --skip-plugins --skip-themes 'echo count( array_filter( array_keys( (array) get_theme_mods() ), static function ( $k ) { return 0 === strpos( (string) $k, "sgs_shop_" ); } ) );' 2>&1)" \
      || ! [[ "$count" =~ ^[0-9]+$ ]]; then
     shop_copy_loud "$site" "$dir" "could not read the saved shop settings: ${count:-no output}"
     return 1
@@ -59,7 +61,7 @@ shop_copy_site() {
     return 1
   fi
   echo "shop settings copy: $site: database saved to $dump"
-  admin="$(shop_wp "$dir" user list --role=administrator --field=user_login 2>/dev/null | sed -n 1p)"
+  admin="$(shop_wp "$dir" user list --skip-plugins --skip-themes --role=administrator --field=user_login 2>/dev/null | sed -n 1p)"
   if [ -z "$admin" ]; then
     shop_copy_loud "$site" "$dir" "no administrator login exists on this mirror, so the copy cannot run"
     return 1

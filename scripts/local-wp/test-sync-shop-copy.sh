@@ -10,11 +10,13 @@ fail=0
 check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: got [$2], want [$3]"; fail=1; fi; }
 
 # The stubbed server: MODS = how many shop theme mods, LOG = every call, REFUSE = a refused id the dry run prints,
-# LEFT = what the dry run after the copy reports, COPY_RC = the copy's exit status, ADMIN = the administrator login.
-LOG="$ROOT/log"; MODS=1; REFUSE=""; LEFT="0 theme mod(s) to delete, 0 refused, 0 template(s) to write."; COPY_RC=0; ADMIN=boss; DUMP_RC=0
+# LEFT = what the dry run after the copy reports, COPY_RC = the copy's exit status, ADMIN = the administrator login,
+# NOISE = what another active plugin prints first (a cache plugin's "Purged" line) on every call that loads the plugins.
+LOG="$ROOT/log"; MODS=1; REFUSE=""; LEFT="0 theme mod(s) to delete, 0 refused, 0 template(s) to write."; COPY_RC=0; ADMIN=boss; DUMP_RC=0; NOISE=""
 shop_wp() {
   local dir="$1"; shift
   echo "wp $*" >> "$LOG"
+  [ -n "$NOISE" ] && [[ " $* " != *" --skip-plugins "* ]] && echo "$NOISE"
   case "$*" in
     eval*) echo "$MODS" ;;
     "user list"*) if [ -n "$ADMIN" ]; then echo "$ADMIN"; echo second; fi ;;
@@ -26,7 +28,7 @@ shop_wp() {
   esac
 }
 shop_wp_root() { local dir="$1"; shift; echo "root $*" >> "$LOG"; case "$*" in "db export"*) return "$DUMP_RC" ;; esac; }
-reset() { : > "$LOG"; MODS=1; REFUSE=""; LEFT="0 theme mod(s) to delete, 0 refused, 0 template(s) to write."; COPY_RC=0; ADMIN=boss; DUMP_RC=0; rm -f "$ROOT/copied"; }
+reset() { : > "$LOG"; MODS=1; REFUSE=""; LEFT="0 theme mod(s) to delete, 0 refused, 0 template(s) to write."; COPY_RC=0; ADMIN=boss; DUMP_RC=0; NOISE=""; rm -f "$ROOT/copied"; }
 site() { local d="$ROOT/$1"; mkdir -p "$d/$(dirname "$SHOP_COPY_COMMAND_REL")"; [ "${2:-yes}" = yes ] && touch "$d/$SHOP_COPY_COMMAND_REL"; echo "$d"; }
 run() { OUT="$(shop_copy_site "$@" 2>&1)"; RC=$?; }
 
@@ -52,6 +54,10 @@ reset; DUMP_RC=1; D="$(site nodump)"; run nodump "$D"
 check "a failed dump stops before the dry run" "$RC|$(grep -c 'dry-run' "$LOG")" "1|0"
 reset; ADMIN=""; D="$(site noadmin)"; run noadmin "$D"
 check "no administrator login stops before the copy" "$RC|$(grep -c -- '--user=' "$LOG")" "1|0"
+reset; NOISE="Success: Purged all caches successfully."; MODS=0; D="$(site noisynone)"; run noisynone "$D"
+check "another plugin's printed line never hides that there is nothing to move" "$RC|$(echo "$OUT" | grep -c 'nothing to move')" "0|1"
+reset; NOISE="Success: Purged all caches successfully."; D="$(site noisy)"; run noisy "$D"
+check "another plugin's printed line is never taken for the administrator's login" "$RC|$(grep -- '--user=' "$LOG")" "0|wp sgs shop-settings-migrate --user=boss"
 
 # One failing site must not stop the others: sync-build.sh records it and exits non-zero at the end.
 reset; REFUSE=sgs_shop_x; DA="$(site a)"; REFUSE=""; DB="$(site b)"
