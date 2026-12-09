@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/fill-parent-item.mjs",
-		"find": "&& 0 !== parseFloat( shrinkAt( w ) ?? '1' ) );",
-		"replace": ");",
+		"find": "&& 0 !== parseFloat( shrinkAt( w ) ?? '1' ) && inRow( w ) );",
+		"replace": "&& inRow( w ) );",
 		"why": "an item the draft keeps from shrinking is written as the content size, over fixed sizing"
 	},
 	{
@@ -88,5 +88,23 @@
 		"find": "const modes = { ...held, ...Object.fromEntries(",
 		"replace": "const modes = { ...Object.fromEntries(",
 		"why": "a held tier is dropped"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "&& 0 !== parseFloat( shrinkAt( w ) ?? '1' ) && inRow( w ) );",
+		"replace": "&& 0 !== parseFloat( shrinkAt( w ) ?? '1' ) );",
+		"why": "a column's or a block parent's growth is written as the content size"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "&& /^row/.test( s.styles?.[ 'flex-direction' ] ?? 'row' );",
+		"replace": ";",
+		"why": "a column parent's growth is written as a width"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "return !! s && ! s.missing && /(^|-)flex$/.test(",
+		"replace": "return !! s && ! s.missing && ! /(^|-)flex$/.test( 'x' ) && /./.test(",
+		"why": "a parent laying out no flex items counts as a row"
 	}
 ]

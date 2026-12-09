@@ -71,7 +71,14 @@ export function itemGrowth( { row, nodes, flat, refOf, reads, db, calFor, out } 
 	const node = flat[ rec.index ];
 	const given = rowValues( row, reads, target );
 	const shrinkAt = ( w ) => reads.widths?.[ w ]?.[ target.id ]?.styles?.[ 'flex-shrink' ];
-	const kept = Object.keys( given ).map( Number ).filter( ( w ) => TIER_OF[ w ] && 0 === parseFloat( given[ w ] ) && 0 !== parseFloat( shrinkAt( w ) ?? '1' ) );
+	// The content size is a width: only a flex row's growth is a width (in a column it is the item's height, and the content
+	// size would narrow an item the column stretches). The row is the parent node's layout element as the draft read it.
+	const up = ( nodes[ rec.parent ]?.targets || [] ).find( ( t ) => '' === t.slot );
+	const inRow = ( w ) => {
+		const s = up ? reads.widths?.[ w ]?.[ up.id ] : null;
+		return !! s && ! s.missing && /(^|-)flex$/.test( s.layoutDisplay || s.styles?.display || '' ) && /^row/.test( s.styles?.[ 'flex-direction' ] ?? 'row' );
+	};
+	const kept = Object.keys( given ).map( Number ).filter( ( w ) => TIER_OF[ w ] && 0 === parseFloat( given[ w ] ) && 0 !== parseFloat( shrinkAt( w ) ?? '1' ) && inRow( w ) );
 	const grown = kept.filter( ( w ) => parseFloat( nodeItemPaint( nodes, calFor, rec, 'flex-grow', w ) ) > 0 );
 	if ( ! grown.length ) {
 		return null;

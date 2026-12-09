@@ -102,10 +102,10 @@ test( 'a parent that grows nothing leaves the child\'s flex-grow 0 settled as it
 } );
 
 // itemGrowth over one hand-made row.
-function world( { parent = 'sgs/site-footer-row', block = 'sgs/container', slot = '', shrink = '1', held = undefined } = {} ) {
+function world( { parent = 'sgs/site-footer-row', block = 'sgs/container', slot = '', shrink = '1', held = undefined, row = { layoutDisplay: 'flex', styles: { display: 'flex', 'flex-direction': 'row' } } } = {} ) {
 	const flat = [ { name: parent, attributes: {}, ref: 'p' }, { name: block, attributes: held ? { sgsChildSizing: held } : {}, ref: 'c' } ];
 	const nodes = [ { index: 0, name: parent, parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, name: block, parent: 0, targets: [ { id: '1:', slot } ] } ];
-	const reads = { widths: Object.fromEntries( THREE.map( ( w ) => [ w, { '1:': { styles: { 'flex-grow': '0', 'flex-shrink': shrink } } } ] ) ) };
+	const reads = { widths: Object.fromEntries( THREE.map( ( w ) => [ w, { '0:': row, '1:': { styles: { 'flex-grow': '0', 'flex-shrink': shrink } } } ] ) ) };
 	return { flat, nodes, reads, refOf: ( n ) => n.ref };
 }
 const grow = ( w, o = {} ) => {
@@ -132,10 +132,13 @@ test( 'itemGrowth writes the content size where the parent grows the item, and o
 	assert.deepEqual( w3.flat[ 1 ].attributes.sgsChildSizing, { desktop: 'fixed', mobile: 'fit', tablet: 'fit' } );
 } );
 
-test( 'itemGrowth leaves the row: no parent growth, a part, an item the draft keeps from shrinking; it raises over a held size or a block with no content size (negative controls)', () => {
+test( 'itemGrowth leaves the row: no parent growth, a part, an item the draft keeps from shrinking, a column or no flex parent; it raises over a held size or a block with no content size (negative controls)', () => {
 	assert.equal( grow( world(), { calFor: looks( rowLook( '0' ) ) } ).res, null );
 	assert.equal( grow( world( { slot: '.x' } ), { slot: '.x' } ).res, null );
 	assert.equal( grow( world( { shrink: '0' } ) ).res, null, 'fixed sizing holds an item kept from shrinking' );
+	assert.equal( grow( world( { row: { layoutDisplay: 'flex', styles: { display: 'flex', 'flex-direction': 'column' } } } ) ).res, null, 'in a column the growth is a height' );
+	assert.equal( grow( world( { row: { layoutDisplay: 'block', styles: { display: 'block' } } } ) ).res, null, 'a parent laying out no flex items' );
+	assert.equal( grow( world( { row: null } ) ).res, null, 'a parent the draft did not read' );
 	assert.match( grow( world( { held: { desktop: 'fixed' } } ) ).res.raise, /already holds/ );
 	assert.deepEqual( grow( world( { held: { desktop: 'fit' } } ) ).res, { answered: THREE }, 'a held content size is kept' );
 	assert.match( grow( world( { block: 'sgs/site-footer-row' } ) ).res.raise, /no content-size child sizing/ );
