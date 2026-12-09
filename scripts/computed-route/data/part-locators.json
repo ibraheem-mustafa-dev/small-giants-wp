@@ -719,8 +719,7 @@
 					}
 				},
 				"summary": {
-					"sameAs": "summary",
-					"stackGapBefore": true
+					"sameAs": "summary"
 				},
 				"summary-heading": {
 					"from": "summary",

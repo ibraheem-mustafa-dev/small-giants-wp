@@ -1,5 +1,0 @@
-[
-	{"file": "lib/fill-part-look-page.mjs", "find": "\t\treturn p && prev && box( el ).top >= box( prev ).bottom - 1 ? columnGap( p ) : '';", "replace": "\t\treturn p && prev ? columnGap( p ) : '';", "why": "a card beside the column (a wide screen's second grid column) reads the grid's gap as space above it"},
-	{"file": "lib/fill-part-look-page.mjs", "find": "\t\treturn p && prev && box( el ).top >= box( prev ).bottom - 1 ? columnGap( p ) : '';", "replace": "\t\treturn p && prev && box( el ).top > box( prev ).bottom + 30 ? columnGap( p ) : '';", "why": "a card one gap below the column is not read as under it"},
-	{"file": "data/part-locators.json", "find": "\"sameAs\": \"summary\",\n\t\t\t\t\t\"stackGapBefore\": true", "replace": "\"sameAs\": \"summary\"", "why": "the summary part never reads the gap above it"}
-]
