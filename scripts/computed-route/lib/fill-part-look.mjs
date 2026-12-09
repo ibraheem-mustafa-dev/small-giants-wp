@@ -58,7 +58,8 @@ const VIEWPORT_CAP = /^(\d+(\.\d+)?vw|100%)$/;
 // is read), or null when the draft states none. Also stated:
 //   - a column's width as a flex basis, or as its track of a two-track grid whose declared columns hold a fraction (`1.35fr 1fr`,
 //     measured in the page as `track:width` at each width where the grid has two columns);
-//   - a min-height as a declared height (a button drawn `height:66px` is at least that tall);
+//   - a min-height as a declared height (a button drawn `height:66px` is at least that tall), and a min-width as a declared width
+//     (a tick box drawn `width:18px` is at least that wide, so a block's own larger minimum never widens it);
 //   - a max-width capped by the viewport as the declared width (`width:440px;max-width:100vw`); a width of the whole viewport is 100%.
 export function statedSize( property, s ) {
 	const own = s( `decl:${ property }` );
@@ -71,8 +72,9 @@ export function statedSize( property, s ) {
 		}
 		return s( 'track:width' ) ? { text: s( 'track:width' ), own: false } : null;
 	}
-	if ( 'min-height' === property ) {
-		return s( 'decl:height' ) ? { text: s( 'decl:height' ), own: false } : null;
+	if ( 'min-height' === property || 'min-width' === property ) {
+		const size = s( 'min-height' === property ? 'decl:height' : 'decl:width' );
+		return size ? { text: size, own: false } : null;
 	}
 	if ( 'max-width' === property && own ) {
 		const width = s( 'decl:width' );

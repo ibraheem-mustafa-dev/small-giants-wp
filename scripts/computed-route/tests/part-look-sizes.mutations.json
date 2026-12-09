@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "\t\treturn s( 'decl:height' ) ? { text: s( 'decl:height' ), own: false } : null;",
+		"find": "\t\treturn size ? { text: size, own: false } : null;",
 		"replace": "\t\treturn null;",
 		"why": "a min-height setting never takes the declared height"
 	},
@@ -103,8 +103,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( 'margin-bottom' === property && isZero( v ) &&",
-		"replace": "if ( 'margin-bottom' === property &&",
+		"find": "if ( 'margin-bottom' === property && isZero( v ) && px( s( 'stack:gap' ) ) ) {",
+		"replace": "if ( 'margin-bottom' === property && px( s( 'stack:gap' ) ) ) {",
 		"why": "a card's own margin is replaced by the stack gap"
 	},
 	{
@@ -157,14 +157,14 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( 'margin' === property && isZero( box.bottom ) &&",
-		"replace": "if ( 'margin' === property &&",
+		"find": "if ( 'margin' === property && isZero( box.bottom ) && px( s( 'stack:gap' ) ) ) {",
+		"replace": "if ( 'margin' === property && px( s( 'stack:gap' ) ) ) {",
 		"why": "a copy's own bottom margin is replaced by the stack gap"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( 'margin' === property && isZero( box.bottom ) && px(",
-		"replace": "if ( isZero( box.bottom ) && px(",
+		"find": "if ( 'margin' === property && isZero( box.bottom ) && px( s( 'stack:gap' ) ) ) {",
+		"replace": "if ( isZero( box.bottom ) && px( s( 'stack:gap' ) ) ) {",
 		"why": "a padding takes the stack gap"
 	},
 	{
@@ -326,5 +326,17 @@
 	{"file": "lib/fill-part-look.mjs", "find": " && ( ! only || only.includes( name ) ) )", "replace": " )", "why": "a pass limited to other settings takes the refuted one off all the same"},
 	{"file": "lib/fill-part-look.mjs", "find": "export const REFUTED = [ 'notColumn' ];", "replace": "export const REFUTED = [];", "why": "a width an earlier pass wrote on the card stays"},
 	{"file": "lib/fill-part-look.mjs", "find": " && undefined !== held?.[ name ] &&", "replace": " &&", "why": "a setting the block does not hold is unset all the same"},
-	{"file": "lib/fill-part-look-page.mjs", "find": "\t\treturn column && parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';", "replace": "\t\treturn parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';", "why": "a row's gap is read as space above or below its children"}
+	{"file": "lib/fill-part-look-page.mjs", "find": "\t\treturn column && parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';", "replace": "\t\treturn parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';", "why": "a row's gap is read as space above or below its children"},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'min-height' === property || 'min-width' === property ) {",
+		"replace": "if ( 'min-height' === property ) {",
+		"why": "a min-width setting no longer takes the declared width, so WooCommerce's 20px minimum widens an 18px tick box"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'min-height' === property ? 'decl:height' : 'decl:width'",
+		"replace": "'decl:height'",
+		"why": "a min-width setting reads the declared height"
+	}
 ]

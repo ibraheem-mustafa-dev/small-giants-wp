@@ -1,5 +1,5 @@
 // Part-look's stated sizes (shop investigation F-15, lib/fill-part-look.mjs::statedSize): a min-height setting takes the draft's declared
-// height (a pay button drawn `height:66px`), a max-width setting whose draft max-width is a viewport cap takes the declared width
+// height (a pay button drawn `height:66px`), a min-width setting its declared width (a tick box drawn `width:18px`, EC-204), a max-width setting whose draft max-width is a viewport cap takes the declared width
 // (`width:440px;max-width:100vw`, 100% where the width is the whole viewport), a width setting takes the element's track of a two-track
 // grid whose declared columns hold a fraction (`1.35fr 1fr`, measured in the page) only where its part is the live grid's column (the
 // sidebar, never the summary card paired with the same draft element: lib/fill-part-look.mjs::holdsColumn), and a button's browser padding (1px 6px) the draft
@@ -31,6 +31,24 @@ test( 'negative control: a declared min-height wins over the height, and a heigh
 	assert.equal( writeOf( em, 'aButtonMinHeight' ), undefined );
 	const none = run( [ row( 'aButtonMinHeight', 'min-height', 'button' ) ], { button: all( { height: '66px' } ) } );
 	assert.equal( none.settings.aButtonMinHeight.code, 'undeclared' );
+} );
+
+test( 'MUST FAIL: a min-width setting takes the width the draft declares when it declares no min-width (a tick box drawn 18px wide)', () => {
+	const out = run( [ row( 'aTickMinWidth', 'min-width', 'tick' ) ], { tick: all( { width: '18px', 'min-width': 'auto', 'decl:width': '18px' } ) } );
+	assert.deepEqual( writeOf( out, 'aTickMinWidth' ).value, { desktop: '18px' } );
+} );
+
+test( 'negative control: a declared min-width wins over the width, and a width of 100%, in another unit or undeclared is no min-width', () => {
+	const own = run( [ row( 'aTickMinWidth', 'min-width', 'tick' ) ], { tick: all( { width: '18px', 'min-width': '16px', 'decl:min-width': '16px', 'decl:width': '18px' } ) } );
+	assert.deepEqual( writeOf( own, 'aTickMinWidth' ).value, { desktop: '16px' } );
+	for ( const declared of [ '100%', '2em' ] ) {
+		const out = run( [ row( 'aTickMinWidth', 'min-width', 'tick' ) ], { tick: all( { width: '300px', 'decl:width': declared } ) } );
+		assert.equal( writeOf( out, 'aTickMinWidth' ), undefined, declared );
+	}
+	const none = run( [ row( 'aTickMinWidth', 'min-width', 'tick' ) ], { tick: all( { width: '18px' } ) } );
+	assert.equal( none.settings.aTickMinWidth.code, 'undeclared' );
+	const height = run( [ row( 'aTickMinWidth', 'min-width', 'tick' ) ], { tick: all( { width: '18px', 'decl:height': '18px' } ) } );
+	assert.equal( writeOf( height, 'aTickMinWidth' ), undefined, 'a declared height is no width' );
 } );
 
 test( 'MUST FAIL: a max-width setting whose draft max-width is a viewport cap takes the declared width, and 100% where the width is the whole viewport', () => {
