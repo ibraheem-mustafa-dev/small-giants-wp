@@ -12,7 +12,7 @@ import { props, nameOf, words, blob, triggerOf, NUMBER, number, durationOf, easi
 const px = ( n ) => `${ n }px`;
 
 // The template element a record names (its first `template_tpl_id`) from ctx.template: { key, element } or null.
-function templateOfRecord( r, ctx ) {
+export function templateOfRecord( r, ctx ) {
 	const tpl = [ r.element?.template_tpl_id ].flat()[ 0 ];
 	if ( null === tpl || undefined === tpl || ! r.element?.dc || ! ctx.template?.elements ) {
 		return null;
@@ -464,15 +464,16 @@ export function movesSideways( q ) {
 	return x.nodes.length ? negativeExpr( x.nodes[ 0 ] ) : /^-\s*\S/.test( x.text );
 }
 
-// The touch strip a pinned stage gives way to: inside the same `<section>` as the stage, outside the stage, a template
-// element the draft declares as a horizontal scroll track (overflow-x auto or scroll, with x scroll snapping). Read from the
-// fact record's declared styles.
-function touchStripBeside( stage, ctx ) {
-	const elements = ctx.template.elements;
+// The touch strips a pinned stage gives way to: inside the same `<section>` as the stage, outside the stage, the template
+// elements the draft declares as a horizontal scroll track (overflow-x auto or scroll, with x scroll snapping). Read from the
+// fact record's declared styles; their template keys, [] when none.
+export function touchStripsBeside( stage, ctx ) {
+	const elements = ctx.template?.elements || {};
 	const section = [ stage, ...( elements[ stage ]?.parentChain || [] ) ].find( ( k ) => /^section$/i.test( String( elements[ k ]?.realTag ?? elements[ k ]?.tag ?? '' ) ) );
-	return !! section && Object.entries( elements ).some( ( [ k, e ] ) => k !== stage && ( e.parentChain || [] ).includes( section ) && ! ( e.parentChain || [] ).includes( stage )
-		&& /^(?:auto|scroll)$/.test( String( staticStyle( e, 'overflow-x' ) ?? '' ).trim() ) && /^(?:x|both)\b/.test( String( staticStyle( e, 'scroll-snap-type' ) ?? '' ).trim() ) );
+	return section ? Object.entries( elements ).filter( ( [ k, e ] ) => k !== stage && ( e.parentChain || [] ).includes( section ) && ! ( e.parentChain || [] ).includes( stage )
+		&& /^(?:auto|scroll)$/.test( String( staticStyle( e, 'overflow-x' ) ?? '' ).trim() ) && /^(?:x|both)\b/.test( String( staticStyle( e, 'scroll-snap-type' ) ?? '' ).trim() ) ).map( ( [ k ] ) => k ) : [];
 }
+const touchStripBeside = ( stage, ctx ) => touchStripsBeside( stage, ctx ).length > 0;
 
 // The section a scroll write holds in place: the nearest ancestor of its element positioned `sticky` (the stage that stays
 // while its taller parent scrolls past), as its template key, or null.
@@ -537,7 +538,11 @@ export function pinnedTimelineOf( r, ctx = {} ) {
 	const text = get( 'textcontent' );
 	if ( 'js-text-write' === r.mechanism && text ) {
 		const padded = [ r.source?.code, text.formula ].map( codeTree ).some( ( t ) => callsOf( t, 'padStart' ).length > 0 );
-		return { blocks: { 'sgs/timeline': [ { attr: 'panelCounter', value: true }, { attr: 'panelCounterFormat', value: padded ? 'padded-index-of-total' : 'index-of-total' } ] }, notes: [ 'the counter reads the pin\'s progress' ] };
+		// Placed, as the bar is (below), on the block that holds the pinned track's element: the draft can print the counter in a
+		// row outside the track.
+		const blocks = { 'sgs/timeline': [ { attr: 'panelCounter', value: true }, { attr: 'panelCounterFormat', value: padded ? 'padded-index-of-total' : 'index-of-total' } ] };
+		const tracks = pinnedTrackKeys( r, ctx );
+		return { blocks, ...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ), notes: [ 'the counter reads the pin\'s progress' ] };
 	}
 	const move = get( 'transform', 'translate' );
 	if ( move && movesSideways( move ) ) {

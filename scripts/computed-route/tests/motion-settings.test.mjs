@@ -154,6 +154,16 @@ test( 'MUST FAIL: the pinned timeline\'s progress bar is the timeline\'s own bar
 	assert.deepEqual( Object.keys( recogniseBehaviour( BAR, { records: [ TRACK, LIFT, BAR ], template: PIN_TEMPLATE } ).placements ), [ 'Site/10' ], 'the setting goes to the track\'s block only' );
 } );
 
+test( 'MUST FAIL: the pinned timeline\'s counter printed in a row outside the track is the timeline\'s own counter setting, never a row on that row\'s container', () => {
+	const ROW_COUNT = { ...COUNT, element: { dc: 'Site', template_tpl_id: '11', selector: '[data-count]' } };
+	const { attrs, out } = run( [ [ 'sgs/container', '12' ], [ 'sgs/timeline', '10' ] ], [ TRACK, ROW_COUNT ], { template: PIN_TEMPLATE } );
+	assert.deepEqual( reasons( out ), [], 'the counter is no unmapped row on the container' );
+	assert.equal( attrs( 1 ).panelCounter, true, 'the timeline draws the counter' );
+	assert.equal( attrs( 1 ).panelCounterFormat, 'padded-index-of-total' );
+	assert.deepEqual( attrs( 0 ), {}, 'the row the counter sits in takes nothing' );
+	assert.deepEqual( Object.keys( recogniseBehaviour( ROW_COUNT, { records: [ TRACK, ROW_COUNT ], template: PIN_TEMPLATE } ).placements ), [ 'Site/10' ] );
+} );
+
 test( 'MUST FAIL: a bar the pin fills that the timeline cannot draw (a vertical bar) is a named row, never a pin effect on its block; a pinned-style record outside a pin is not the timeline', () => {
 	const UPRIGHT = { ...BAR, properties: [ { property: 'transform', from: 'scaleY(0)', to: 'scaleY(1)', formula: 'scaleY(p)' } ] };
 	const { attrs, out } = run( [ [ 'sgs/container', '11' ], [ 'sgs/timeline', '10' ] ], [ TRACK, UPRIGHT ], { template: PIN_TEMPLATE } );

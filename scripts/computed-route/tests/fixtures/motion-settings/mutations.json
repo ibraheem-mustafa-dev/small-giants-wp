@@ -238,5 +238,11 @@
 		"find": "\tif ( bar && pin ) {\n",
 		"replace": "\tif ( false ) {\n",
 		"why": "a pin bar no settings recogniser took would be written as a scroll-progress effect on its block"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "return { blocks, ...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ), notes: [ 'the counter",
+		"replace": "return { blocks, notes: [ 'the counter",
+		"why": "the counter printed outside the track lands on the row's container, not on the timeline"
 	}
 ]
