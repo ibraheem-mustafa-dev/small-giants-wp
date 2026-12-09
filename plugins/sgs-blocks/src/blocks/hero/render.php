@@ -382,7 +382,33 @@ if ( $is_split ) {
 		$band = sgs_css_length_value( $cw_raw );
 	}
 	if ( '' !== $band ) {
-		$responsive_css .= '.' . $uid . '{padding-inline:max(var(--wp--style--root--padding-right,24px),calc((100% - ' . $band . ') / 2))}';
+		// The band's floor is the block's own side padding at each device (a device that sets none takes the wider one's),
+		// else the page gutter: a split hero with a content width and side padding shows max(padding, centring), never one
+		// of the two. The wrapper prints the rest of the padding box (top, bottom) on the same element; the sides are
+		// printed here only, since the wrapper's rule comes later in the page and would replace the band.
+		$sgs_hero_pad_tiers = sgs_responsive_normalise_object( $attributes['padding'] ?? null, true );
+		$sgs_hero_centre    = 'calc((100% - ' . $band . ') / 2)';
+		$sgs_hero_floor     = array(
+			'left'  => 'var(--wp--style--root--padding-left,24px)',
+			'right' => 'var(--wp--style--root--padding-right,24px)',
+		);
+		$sgs_hero_prev      = null;
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $sgs_hero_device ) {
+			$sgs_hero_box = is_array( $sgs_hero_pad_tiers[ $sgs_hero_device ] ?? null ) ? $sgs_hero_pad_tiers[ $sgs_hero_device ] : array();
+			foreach ( array( 'left', 'right' ) as $sgs_hero_side ) {
+				$sgs_hero_own = sgs_css_length_value( $sgs_hero_box[ $sgs_hero_side ] ?? '' );
+				if ( '' !== $sgs_hero_own ) {
+					$sgs_hero_floor[ $sgs_hero_side ] = $sgs_hero_own;
+				}
+			}
+			$sgs_hero_rule = 'padding-left:max(' . $sgs_hero_floor['left'] . ',' . $sgs_hero_centre . ');padding-right:max(' . $sgs_hero_floor['right'] . ',' . $sgs_hero_centre . ')';
+			if ( $sgs_hero_rule !== $sgs_hero_prev ) {
+				$sgs_hero_scoped = '.' . $uid . '{' . $sgs_hero_rule . '}';
+				$responsive_css .= 'desktop' === $sgs_hero_device ? $sgs_hero_scoped : SGS_Breakpoints::media( $sgs_hero_device ) . '{' . $sgs_hero_scoped . '}';
+				$sgs_hero_prev   = $sgs_hero_rule;
+			}
+		}
+		$sgs_hero_band_sides = true;
 	}
 }
 
@@ -808,6 +834,15 @@ $hero_inner_html = $content_html . $media_html . $section_layers_html;
 // minHeight is a tier object: nulling the one attribute nulls all three tiers.
 $hero_helper_attrs              = $attributes;
 $hero_helper_attrs['minHeight'] = null;
+// A split hero's content band printed its side padding with the band above: the wrapper prints only the other sides.
+if ( ! empty( $sgs_hero_band_sides ) && is_array( $attributes['padding'] ?? null ) ) {
+	$hero_helper_attrs['padding'] = array_map(
+		static function ( $box ) {
+			return is_array( $box ) ? array_diff_key( $box, array_flip( array( 'left', 'right' ) ) ) : $box;
+		},
+		$attributes['padding']
+	);
+}
 
 $hero_helper_opts = array(
 	'tag'           => isset( $attributes['tagName'] ) ? sanitize_key( $attributes['tagName'] ) : 'section',
