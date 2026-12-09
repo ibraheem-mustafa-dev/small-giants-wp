@@ -462,11 +462,14 @@ test( 'MUST FAIL: a layout setting measured only on a content band the default l
 	const r = loadRecord( BLOCK, CLIENT, { db: fixtureDb( rows, { attrs } ), dir: lookDir(), build: false } );
 	assert.deepEqual( [ r.settings.justifyContent?.slots, r.settings.justifyContent?.bandless ], [ [ '' ], true ], 'a wrapper element row: the root' );
 	assert.deepEqual( r.settings.flexWrap?.slots, [ '' ], 'a row naming no element is the root too' );
-	assert.deepEqual( Object.keys( r.unplaced ).sort(), [ 'contentWidth', 'labelGap', 'mixed', 'padding' ], 'the band\'s width and padding, a setting of another element and one also measured off the band stay unplaced' );
+	// MUST FAIL without the band's padding moving: a split hero's draft side and top padding had no setting and went to Custom CSS (IN-057).
+	assert.deepEqual( [ r.settings.padding?.slots, r.settings.padding?.bandless ], [ [ '' ], true ], 'the band\'s padding: the root, where the wrapper prints it when no band renders' );
+	assert.deepEqual( Object.keys( r.unplaced ).sort(), [ 'contentWidth', 'labelGap', 'mixed' ], 'the band\'s width, a setting of another element and one also measured off the band stay unplaced' );
 	// Negative control: a look that draws the band keeps every placement on it, and nothing is marked bandless.
 	const drawn = { ...LOOK, elements: { ...LOOK.elements, '.sgs-demo__inner': at( { _tag: 'div', display: 'block' } ) }, pathClasses: { ...LOOK.pathClasses, '.sgs-demo__inner': [ 'sgs-demo__inner' ] } };
 	const d = loadRecord( BLOCK, CLIENT, { db: fixtureDb( rows, { attrs } ), dir: lookDir( drawn ), build: false } );
 	assert.deepEqual( [ d.settings.justifyContent.slots, d.settings.justifyContent.bandless ], [ [ '.sgs-demo__inner' ], undefined ] );
+	assert.deepEqual( [ d.settings.padding?.slots, d.settings.padding?.bandless ], [ [ '.sgs-demo__inner' ], undefined ], 'a drawn band keeps its own padding' );
 	// A block with no band setting: nothing moves.
 	const noBand = loadRecord( BLOCK, CLIENT, { db: fixtureDb( rows, { attrs: attrs.slice( 1 ) } ), dir: lookDir(), build: false } );
 	assert.equal( noBand.settings.justifyContent, undefined );

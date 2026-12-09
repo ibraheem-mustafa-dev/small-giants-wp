@@ -682,10 +682,15 @@ function bandPartsOf( db, block, rows ) {
 // renders one only once a content width or band padding is set), whose block_attributes row names a property on the block's own
 // element (no element, or `wrapper`): the container wrapper paints a block's layout on the band when a band renders and on the
 // root when none does (class-sgs-container-wrapper.php::render, `$grid_on_inner`), so in the default look it paints the root.
-// Its entry is the record's own rows read at the root. A setting the band itself is made of (its width and padding, which name
-// the band's element) stays unplaced. Null for any other setting; a look that draws the band places these settings there first.
+// Its entry is the record's own rows read at the root. The band's padding moves too: the wrapper prints `padding` on the root of
+// a block that draws no band (a split hero, `wrap_inner` false), and on a band the padding itself switches on otherwise, which
+// with no content width fills the root edge to edge, so the draft's root padding is that setting's either way. The band's
+// width (a cap on an element the root is not) stays unplaced. Null for any other setting; a look that draws the band places
+// these settings there first.
+const BAND_SPACING = /^padding(-|$)/;
 function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals, bandParts ) {
-	if ( ! bandParts.size || ! row?.css_property || ( row.css_element && 'wrapper' !== row.css_element ) || ! rows.every( ( r ) => bandParts.has( r.part ) ) ) {
+	const own = ! row?.css_element || 'wrapper' === row.css_element || BAND_SPACING.test( row?.css_property ?? '' );
+	if ( ! bandParts.size || ! row?.css_property || ! own || ! rows.every( ( r ) => bandParts.has( r.part ) ) ) {
 		return null;
 	}
 	const e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) ), row, look, facts, elementsOf, rivals );
