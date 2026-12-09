@@ -56,7 +56,7 @@ test( 'MUST FAIL: adoption keys a behaviour under its nearest target ancestor on
 
 // A page-scroll progress bar (tpl 12) inside a section container (tpl 10, a target) of a template two surfaces share.
 const BAR = { id: 'B-1', mechanism: 'js-style-write', status: 'active', element: { dc: 'Page', template_tpl_id: '12', selector: '[data-bar]' }, trigger: { type: 'scroll-position', detail: 'scroll listener on window' }, properties: [ { property: 'transform', from: null, to: null, formula: "'scaleX(' + ( window.scrollY / document.body.scrollHeight ) + ')'" } ], source: { code: "bar.style.transform = 'scaleX(' + ( window.scrollY / document.body.scrollHeight ) + ')'" } };
-const pageTemplate = { elements: { 'Page/12': { parent: 'Page/11' }, 'Page/11': { parent: 'Page/10' }, 'Page/10': { parent: null } } };
+const pageTemplate = { elements: { 'Page/12': { parent: 'Page/11', parentChain: [ 'Page/11', 'Page/10' ] }, 'Page/11': { parent: 'Page/10', parentChain: [ 'Page/10' ] }, 'Page/10': { parent: null, parentChain: [] } } };
 const barRun = ( keys ) => {
 	const flat = [ { name: 'sgs/container', attributes: {}, ref: 'c0' } ];
 	const out = motionWrites( { nodes: [ { index: 0, name: 'sgs/container', targets: [ { id: '0:root', slot: '', finder: { tpl: 'Page/10#0' } } ] } ], flat, refOf: ( x ) => x.ref, records: [ BAR ], mdb, schema, rawSnapshot: { settings: { custom: {} } }, template: pageTemplate, inventory: keys ? { elements: keys.map( ( key ) => ( { key } ) ) } : null } );
@@ -65,13 +65,15 @@ const barRun = ( keys ) => {
 };
 
 test( 'MUST FAIL: a bar the surface does not draw puts no scroll-progress on the container that would hold it on another page', () => {
-	const { effects } = barRun( [ 'Page/10#0', 'Page/11#0' ] );
+	const { effects, out } = barRun( [ 'Page/10#0', 'Page/11#0' ] );
 	assert.deepEqual( effects, [], 'the container keeps its own width as the page scrolls' );
+	assert.ok( ! out.unmapped.some( ( u ) => 'B-1' === u.value ), 'the bar belongs to another page, so it raises no row here' );
 } );
 
 test( 'negative control: the same bar drawn on the surface is adopted by its container, as before', () => {
-	const { effects } = barRun( [ 'Page/10#0', 'Page/11#0', 'Page/12#0' ] );
+	const { effects, out } = barRun( [ 'Page/10#0', 'Page/11#0', 'Page/12#0' ] );
 	assert.deepEqual( effects, [ 'scroll-progress' ] );
+	assert.ok( ! out.unmapped.some( ( u ) => 'B-1' === u.value ) );
 } );
 
 test( 'MUST FAIL: a surface with no inventory adopts nothing, and each behaviour it would have adopted is a row', () => {
@@ -84,6 +86,11 @@ test( 'MUST FAIL: a surface with no inventory adopts nothing, and each behaviour
 test( 'MUST FAIL: the label magnet is adopted only where the surface draws the label', () => {
 	const { flat } = run( ( block, attr ) => 'sgs/nav-bar-menu' === block && /^itemMagnet/.test( attr ), { elements: [ { key: 'Site/45#0' }, { key: 'Site/47#0' } ] } );
 	assert.equal( flat[ 0 ].attributes.itemMagnetEnabled, undefined );
+} );
+
+test( 'negative control: an element the surface draws but no block holds is still a row at the target above it', () => {
+	const out = motionWrites( { nodes: [ { index: 0, name: 'sgs/container', targets: [ { id: '0:root', slot: '', finder: { tpl: 'Page/10#0' } } ] } ], flat: [ { name: 'sgs/container', attributes: {}, ref: 'c0' } ], refOf: ( x ) => x.ref, records: [ { ...BAR, id: 'B-2', mechanism: 'js-style-write', trigger: { type: 'press' }, properties: [ { property: 'outline', from: null, to: '1px' } ] } ], mdb, schema, rawSnapshot: { settings: { custom: {} } }, template: pageTemplate, inventory: { elements: [ 'Page/10#0', 'Page/11#0', 'Page/12#0' ].map( ( key ) => ( { key } ) ) } } );
+	assert.ok( out.unmapped.some( ( u ) => 'B-2' === u.value && 'c0' === u.node ), 'a drawn, dropped element is never silent' );
 } );
 
 test( 'drawnKeys reads the instance keys of the inventory as template keys, and null without an inventory', () => {

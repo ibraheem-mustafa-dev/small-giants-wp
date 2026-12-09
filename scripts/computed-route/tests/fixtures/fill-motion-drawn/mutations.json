@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "\tadoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn: drawnKeys( inventory, rootComponent ), refused } );\n",
+		"find": "\tadoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn, refused } );\n",
 		"replace": "",
 		"why": "a behaviour on an element the block draws would never reach the block"
 	},
@@ -58,5 +58,17 @@
 		"find": "logoOwned: fs.existsSync( path.join( buildDir, LOGO_PARTS ) ), inventory } );",
 		"replace": "logoOwned: fs.existsSync( path.join( buildDir, LOGO_PARTS ) ) } );",
 		"why": "the motion pass would get no inventory and adopt nothing"
+	},
+	{
+		"file": "lib/fill-motion-account.mjs",
+		"find": "\t\t\tif ( drawn && ! drawn.has( own ) ) {",
+		"replace": "\t\t\tif ( false ) {",
+		"why": "a behaviour drawn on another page would be raised as this page's unplaced record"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "idx, template, drawn } );",
+		"replace": "idx, template } );",
+		"why": "the accounting would not know what the surface draws"
 	}
 ]

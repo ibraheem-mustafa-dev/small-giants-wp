@@ -49,8 +49,9 @@ export function accountedAt( { usedAt, written, out } ) {
 
 // Where a record sits on the surface: `homeOf( record )` is { n (the skeleton node), slot } or null for a record whose element
 // is not a target. nodes: skeletonNodes(); keyOf( finder ): the inventory key of a target's element; idx:
-// lib/fill-behaviour.mjs::behaviourIndex.
-export function makeHomeOf( { records, nodes, keyOf, idx, template = null } ) {
+// lib/fill-behaviour.mjs::behaviourIndex; drawn: the template keys the surface's skeleton inventory holds
+// (lib/fill-motion.mjs::drawnKeys), null when there is none.
+export function makeHomeOf( { records, nodes, keyOf, idx, template = null, drawn = null } ) {
 	const homes = new Map();
 	for ( const n of nodes ) {
 		for ( const t of n.targets ) {
@@ -77,10 +78,16 @@ export function makeHomeOf( { records, nodes, keyOf, idx, template = null } ) {
 		const f = scriptFile( r );
 		f && ! fileHome.has( f ) && homeOf( r ) && fileHome.set( f, homeOf( r ) );
 	}
-	// The nearest target above the record's element in the draft's template: an element this surface dropped or absorbed.
+	// The nearest target above the record's element in the draft's template: an element this surface dropped or absorbed. An
+	// element the surface's inventory does not hold is drawn on another page (a branch of a shared template this page does not
+	// take), so it has no home here.
 	const within = ( r ) => {
 		for ( const tpl of r.element?.dc ? tplIds( r ) : [] ) {
-			const above = template?.elements?.[ templateKey( { dc: r.element.dc, tpl } ) ]?.parentChain ?? [];
+			const own = templateKey( { dc: r.element.dc, tpl } );
+			if ( drawn && ! drawn.has( own ) ) {
+				continue;
+			}
+			const above = template?.elements?.[ own ]?.parentChain ?? [];
 			const key = above.find( ( k ) => homes.has( k ) );
 			if ( key ) {
 				return homes.get( key );

@@ -322,7 +322,8 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 	const targetKeys = new Set( nodes.flatMap( ( n ) => [ ...n.targets.map( ( t ) => elementKey( t.finder, rootComponent ) ), elementKey( n.node?.loopCell, rootComponent ) ] ).filter( Boolean ) );
 	rehomeParts( split.parts, { targetKeys, template } );
 	const refused = [];
-	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn: drawnKeys( inventory, rootComponent ), refused } );
+	const drawn = drawnKeys( inventory, rootComponent );
+	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn, refused } );
 	refused.forEach( ( x ) => x.records.forEach( ( r ) => out.unmapped.push( { node: '', block: '', slot: '', property: 'motion', value: r.id, reason: `${ r.id } acts on ${ x.key }, which no block of this surface draws as its own element; the block at ${ x.at } would hold it, but no skeleton inventory says the surface draws ${ x.key }, so it is not adopted` } ) ) );
 	// A list entrance with a per-item delay is the stagger of the block holding the items, so the items do not also take it.
 	const staggers = staggerPlans( { records, template, nodes, keyOf: ( finder ) => elementKey( finder, rootComponent ) } );
@@ -509,7 +510,7 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 		b.notes.forEach( ( text ) => out.notes.push( { node: 'site', block: '', slot: '', text: `${ r.id }: ${ text }` } ) );
 	}
 	// A record on this surface that nothing above wrote, reported or noted is named, never left silent.
-	const homeOf = makeHomeOf( { records: all, nodes, keyOf: ( finder ) => elementKey( finder, rootComponent ), idx, template } );
+	const homeOf = makeHomeOf( { records: all, nodes, keyOf: ( finder ) => elementKey( finder, rootComponent ), idx, template, drawn } );
 	out.unmapped.push( ...silentRows( { records: all, accounted: new Set( [ ...accountedIds( { used, written, out } ), ...styleSourceIds( { written, records: all } ) ] ), accountedAt: accountedAt( { usedAt, written, out } ), expected, refOf: ( n ) => refOf( flat[ n.index ] ), homeOf } ) );
 	out.handover.push( ...readingProgressHandover( { found: idx.found, homeOf } ) );
 	deferred.forEach( ( write ) => write() );
