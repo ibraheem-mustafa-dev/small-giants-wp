@@ -121,8 +121,8 @@
  },
  {
   "file": "lib/state-live.mjs",
-  "find": "of groupWidths( group, widths, cfg.notApplicable )",
-  "replace": "of groupWidths( group, widths )",
+  "find": "=> groupWidths( group, widths, cfg.notApplicable )",
+  "replace": "=> groupWidths( group, widths )",
   "why": "the state check is not told"
  },
  {

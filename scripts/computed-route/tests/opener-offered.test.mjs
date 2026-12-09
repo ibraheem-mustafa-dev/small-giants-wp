@@ -110,6 +110,6 @@ test( 'MUST FAIL: the opener names its root, and Fill reads the controls before 
 test( 'MUST FAIL: the state check reads no state at a width not applicable, and such a run walked no state', () => {
 	assert.deepEqual( groupWidths( { state: null }, [ 375, 768, 1440 ], { 375: 'why' } ), [ 768, 1440 ] );
 	assert.deepEqual( groupWidths( { state: { widths: [ 375, 1440 ] } }, [ 375, 768, 1440 ], { 375: 'why' } ), [ 1440 ] );
-	assert.match( fs.readFileSync( new URL( '../lib/state-live.mjs', import.meta.url ), 'utf8' ), /of groupWidths\( group, widths, cfg\.notApplicable \)/ );
+	assert.match( fs.readFileSync( new URL( '../lib/state-live.mjs', import.meta.url ), 'utf8' ), /=> groupWidths\( group, widths, cfg\.notApplicable \)/ );
 	assert.deepEqual( [ ...walkedStates( { runs: [ { state: 'help', notApplicable: 'why' } ] } ) ], [] );
 } );

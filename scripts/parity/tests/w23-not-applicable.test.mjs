@@ -16,9 +16,10 @@ let dir;
 let server;
 let report;
 let said;
+const opened = new Set(); // the widths the page was opened at
 before( async () => {
 	dir = fs.mkdtempSync( path.join( os.tmpdir(), 'w23-' ) );
-	server = http.createServer( ( q, s ) => s.setHeader( 'content-type', 'text/html' ).end( '<!doctype html><html><body><main><h1>Now</h1><a href="/x">Go</a></main></body></html>' ) );
+	server = http.createServer( ( q, s ) => ( opened.add( q.url.split( '/at-' )[ 1 ] ), s ).setHeader( 'content-type', 'text/html' ).end( '<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body><main><h1>Now</h1><a href="/x">Go</a></main><script>fetch( "/at-" + innerWidth )</script></body></html>' ) );
 	await new Promise( ( r ) => server.listen( 0, r ) );
 	const url = `http://127.0.0.1:${ server.address().port }/`;
 	const live = url.replace( '127.0.0.1', 'localhost' );
@@ -38,6 +39,7 @@ test( 'MUST FAIL: a width not applicable is one run with its reason and no pair;
 	assert.ok( at( 800 ).length && at( 800 )[ 0 ].pairs.title && ! at( 800 )[ 0 ].notApplicable );
 	assert.ok( at( 800 ).at( -1 ).pairs[ '(links)' ].diffs.some( ( d ) => 'table "Gone"' === d.key ), 'a promised link no page shows is put on a run that was read' );
 	assert.match( said, /w23 375px: not applicable: no control there/ );
+	assert.deepEqual( [ opened.has( '800' ), opened.has( '375' ) ], [ true, false ], 'neither side is opened at that width' );
 	const md = fs.readFileSync( path.join( dir, 'out', 'report.md' ), 'utf8' );
 	assert.match( md, /## open @ 375 {2}\(null\)\n\nNot applicable: no control there\./ );
 } );
