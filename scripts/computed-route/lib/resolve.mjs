@@ -474,7 +474,7 @@ export function shownThrough( { block, slot, lp, same, calibration }, attr, p2 )
 		const d = schema[ name ]?.default;
 		return d && 'object' === typeof d ? d.desktop : d;
 	};
-	const others = Object.entries( calibration?.settings || {} ).filter( ( [ other, s ] ) => other !== attr && s?.property === p2
+	const others = Object.entries( calibration?.settings || {} ).filter( ( [ other, s ] ) => other !== attr && paintedProps( s ).includes( p2 )
 		&& ( s.slots || [ s.slot ] ).map( lp ).includes( lp( slot ) ) && 'string' === typeof defaultOf( other ) && '' !== defaultOf( other ) );
 	const entry = calibration?.discovered?.[ attr ]?.[ p2 ];
 	if ( ! others.length || ! ( entry?.slots || [] ).map( lp ).includes( lp( slot ) ) ) {
