@@ -11,7 +11,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { CONTAINER_BRIDGE, SHOP_ROWS, SHOP_SETTINGS, findBlock, placeFilterSwitch, placeFilterToggle, placeShopSettings, slotOf } from '../lib/site-build-shop-blocks.mjs';
-import { SHOP_OPTIONS, SITE_OPTIONS, shopBlockTree } from '../lib/site-build-shop-options.mjs';
+import { SHOP_OPTIONS, SITE_OPTIONS, shopBlockTree, shopCopyTree } from '../lib/site-build-shop-options.mjs';
 import { planBuild } from '../lib/site-build-plan.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -393,4 +393,29 @@ test( 'MUST FAIL: the plan applies the shop options to the archive-product copy 
 	assert.equal( columns( 'page', panel() ), undefined );
 	// The on-off filter's term, read from the site, reaches the step.
 	assert.match( fs.readFileSync( path.join( HERE, '..', 'lib', 'site-build-plan.mjs' ), 'utf8' ), /shopBlockTree\( \{ repo, client, tree: pick\.tree, termSlug: shopSwitchTerm \} \)/ );
+} );
+
+// A site run makes its own template copies between the passes and builds them; without the shop options on the copy, a run that rebuilt the
+// shop template dropped the count's words, the drawer's width and the grid per device (EC-080, EC-094, EC-095).
+test( 'MUST FAIL: shopCopyTree puts the shop options on the shop copy of a site run, reading the drawer width from that copy and not the older one on disk', () => {
+	const fresh = () => [ { name: 'sgs/container', attributes: { className: 'sgs-shop-filters' }, ownAlternativeBelow: { setting: 'sgs_shop_filter_drawer_breakpoint', scope: 'theme-mod', value: 1060 }, innerBlocks: [ node( 'woocommerce/product-filters' ) ] }, ...SHOP_TREE() ];
+	// The copy on disk is an earlier Fill's, with no drawer mark.
+	const repo = repoWith( SHOP_FILES( SHOP_TREE() ) );
+	let asked = 0;
+	const got = shopCopyTree( { repo, client: 'c', slug: 'archive-product', tree: fresh(), termOf: () => ( asked++, '' ) } );
+	assert.deepEqual( attrsOf( got.tree, 'woocommerce/product-template' ).sgsShopGridColumns, { desktop: 3, tablet: 3, mobile: 3 } );
+	assert.equal( attrsOf( got.tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint, '1024', 'the drawer width comes from the copy being built' );
+	assert.equal( asked, 1 );
+	// Another shop template holding the filter column takes them too; a template without it, and the page template, keep their trees and never ask the site.
+	assert.ok( attrsOf( shopCopyTree( { repo, client: 'c', slug: 'product-search-results', tree: fresh() } ).tree, 'woocommerce/product-template' ).sgsShopGridColumns );
+	for ( const [ slug, tree ] of [ [ 'product-search-results', SHOP_TREE() ], [ 'page', fresh() ] ] ) {
+		assert.deepEqual( shopCopyTree( { repo, client: 'c', slug, tree, termOf: () => ( asked++, '' ) } ), { tree, notes: [] } );
+	}
+	assert.equal( asked, 1 );
+	// A client with no shop surface keeps the copy as it is.
+	assert.deepEqual( shopCopyTree( { repo: repoWith( {} ), client: 'c', slug: 'archive-product', tree: fresh() } ), { tree: fresh(), notes: [] } );
+	// The site run places them on every copy it makes, before it writes and builds it.
+	const run = fs.readFileSync( path.join( HERE, '..', 'site-run.mjs' ), 'utf8' );
+	assert.match( run, /const shop = shopCopyTree\( \{ repo: REPO, client, slug, tree: c\.tree, termOf: shopTerm \} \);\n\t+c\.tree = shop\.tree;/ );
+	assert.ok( run.indexOf( 'c.tree = shop.tree;' ) < run.indexOf( 'writeCopy( build, slug, c.tree, c.shell );' ) );
 } );

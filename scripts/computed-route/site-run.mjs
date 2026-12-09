@@ -107,6 +107,7 @@ import { buildRank } from './lib/site-run-order.mjs';
 import { builtTreeHash } from './lib/site-run-tree-mark.mjs';
 import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
 import { flowSurfaceRows, openerControlsOf, runOpenerLabels } from './lib/site-build-flow-opener-label.mjs';
+import { shopCopyTree, switchTermSlug } from './lib/site-build-shop-options.mjs';
 import { placePictures } from './lib/choice-flow-pictures.mjs';
 import { readMap, siteCredentials, uploadMedia } from './lib/media-upload.mjs';
 import { mapEntries } from './lib/fill-media.mjs';
@@ -986,11 +987,19 @@ async function siteRun( argv, openRecord ) {
 		// Between the passes: every template copy's tree, from this run's Filled trees and the shells recorded before.
 		const filled = Object.fromEntries( ready.filter( ( c ) => c.filled ).map( ( c ) => [ c.key, c.filled ] ) );
 		copies = copyTrees( { surfaces, keys, filled, buildDir: build } );
+		// The slug of the on-off filter's term on the site, read once and only for a shop copy (lib/site-build-shop-options.mjs::switchTermSlug).
+		let term;
+		const shopTerm = () => ( term ??= switchTermSlug( { repo: REPO, client, runPhp } ) );
 		// A template copy has no post for the apply stage, so the rules that read only the draft element (the heading level) run on its tree here.
 		const origins = Object.assign( {}, ...fs.readdirSync( build ).filter( ( f ) => f.endsWith( '.origin.json' ) ).map( ( f ) => readJson( path.join( build, f ) ) ) );
 		for ( const [ slug, c ] of Object.entries( copies ) ) {
 			const applied = applyTemplateRules( { tree: c.tree, origins } );
 			applied.writes.length && console.log( `copy ${ slug }: ${ applied.writes.length } apply rule write${ 1 === applied.writes.length ? '' : 's' } (${ [ ...new Set( applied.writes.map( ( w ) => w.attr ) ) ].join( ', ' ) })` );
+			// The shop options the draft decides go on the shop template's blocks, as the site build places them on its own copy: a copy this
+			// run builds would otherwise replace the template without them (lib/site-build-shop-options.mjs::shopCopyTree).
+			const shop = shopCopyTree( { repo: REPO, client, slug, tree: c.tree, termOf: shopTerm } );
+			c.tree = shop.tree;
+			shop.notes.forEach( ( n ) => console.log( `copy ${ slug }: ${ n }` ) );
 			// A run that neither Fills nor builds keeps the copies on disk: they hold what Solve wrote, which the Fill does not.
 			if ( ! [ 'fill', 'build' ].some( ( s ) => stages.includes( s ) ) ) {
 				continue;

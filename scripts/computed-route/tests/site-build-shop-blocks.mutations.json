@@ -274,5 +274,35 @@
 		"find": "if ( 'archive-product' === slug || holdsShopPanel( slug, pick.tree ) ) {",
 		"replace": "if ( true ) {",
 		"why": "every template takes the shop options"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "artefacts: { ...artefacts, tree } } )",
+		"replace": "artefacts } )",
+		"why": "the drawer width is read from the older copy on disk, not the one being built"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "const artefacts = 'archive-product' === slug || holdsShopPanel( slug, tree ) ? readShopArtefacts( { repo, client } ) : null;",
+		"replace": "const artefacts = 'archive-product' === slug ? readShopArtefacts( { repo, client } ) : null;",
+		"why": "another shop template holding the filter column gets no options"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "const artefacts = 'archive-product' === slug || holdsShopPanel( slug, tree ) ? readShopArtefacts( { repo, client } ) : null;",
+		"replace": "const artefacts = readShopArtefacts( { repo, client } );",
+		"why": "every template copy takes the shop options"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "\t\t\tc.tree = shop.tree;\n",
+		"replace": "",
+		"why": "the site run builds its copy without the options"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "return artefacts ? shopBlockTree(",
+		"replace": "return true ? shopBlockTree(",
+		"why": "a client with no shop surface has its copy placed on"
 	}
 ]

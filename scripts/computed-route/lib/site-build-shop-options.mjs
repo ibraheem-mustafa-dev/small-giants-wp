@@ -40,7 +40,7 @@ import { sortOptionsOf } from './template-piece-shop-sort.mjs';
 import { productFieldsOf } from './template-pieces-context.mjs';
 import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
-import { findBlock, placeFilterSwitch, placeFilterToggle, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
+import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -635,6 +635,16 @@ export function shopBlockTree( { repo, client, tree, termSlug = '', artefacts = 
 	}
 	const plan = planShopBlocks( artefacts, tree, termSlug );
 	return { tree: plan.tree, notes: plan.notes };
+}
+
+// The shop options placed on a template copy a site run makes (site-run.mjs, between the passes), as the site build places them on its
+// own copy (lib/site-build-plan.mjs): on the shop template and on any other shop template holding the filter column. The decisions read
+// the copy being placed on (its ownAlternativeBelow marks come from this run's Fill), never the copy an earlier run left on disk.
+// `termOf` gives the on-off filter's term slug (switchTermSlug), asked only for a copy that takes the options. { tree, notes }; any other
+// template, or a client with no shop surface, keeps its tree as it is.
+export function shopCopyTree( { repo, client, slug, tree, termOf = () => '' } ) {
+	const artefacts = 'archive-product' === slug || holdsShopPanel( slug, tree ) ? readShopArtefacts( { repo, client } ) : null;
+	return artefacts ? shopBlockTree( { repo, client, tree, termSlug: termOf(), artefacts: { ...artefacts, tree } } ) : { tree, notes: [] };
 }
 
 // The slug WooCommerce gave the on-off facet's term on the site ('' when there is no such facet, or the term is not made yet).
