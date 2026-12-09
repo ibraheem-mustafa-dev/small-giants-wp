@@ -134,6 +134,23 @@ final class CommerceLookWalletDeliveryTotalsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/@media\(max-width:[\d.]+px\)\{[^{]*is-active input\[type\][^{]*\{padding-right:12px;padding-left:12px;\}/', $css, 'the active side padding has a phone value' );
 	}
 
+	public function test_a_select_under_a_floating_label_keeps_the_label_room(): void {
+		$css    = $this->css( self::ATTRS, 'checkout' );
+		$select = '.sgs-x .wc-blocks-components-select__select';
+		// MUST FAIL with the whole padding on the select: its label always floats (a select always shows a value), so a top
+		// padding of 10px or 0 drew the value under the label (Country/Region over United Kingdom).
+		$body = $this->bodies( $css, $select );
+		$this->assertStringContainsString( 'padding-left:14px', $body );
+		$this->assertStringContainsString( 'padding-right:14px', $body );
+		$this->assertStringNotContainsString( 'padding-top', $body, 'the select keeps the WooCommerce room above its value' );
+		$this->assertStringContainsString( 'padding-left:14px', $this->bodies( $css, $select . ':focus' ), 'WooCommerce re-pads a focused select' );
+		$this->assertStringNotContainsString( 'wc-blocks-components-select__select,', $css, 'the select is left out of the whole padding of the controls' );
+		// Negative control: with the label above, the select is an ordinary field and takes the whole padding.
+		$above = $this->css( self::ATTRS + array( 'sgsFieldLabelPosition' => 'above' ), 'checkout' );
+		$this->assertMatchesRegularExpression( '/wc-blocks-components-select__select[^{]*\{padding-top:10px;/', $above );
+		$this->assertStringNotContainsString( $select . ':focus{', $above );
+	}
+
 	public function test_a_block_with_none_of_them_prints_none_of_it_and_the_cart_has_no_checkout_parts(): void {
 		$none = $this->css( array( 'sgsStepTitleFontSize' => 24 ), 'checkout' );
 		foreach ( array( 'continue-rule', 'shipping-method', 'sgs-delivery-card', 'sgs-checkout-item-brand', 'order-summary-item__description', 'order-summary-totals-block', 'is-active' ) as $needle ) {

@@ -25,12 +25,13 @@ require_once dirname( __DIR__, 2 ) . '/forms/field-own-style.php';
  *
  * @param string $block 'cart' or 'checkout'.
  * @param string $root  Scope selector.
- * @param string $tail  Text appended to each selector (a pseudo-class).
+ * @param string   $tail   Text appended to each selector (a pseudo-class).
+ * @param string[] $except Control rows left out.
  * @return string
  */
-function sgs_commerce_look_field_controls( string $block, string $root, string $tail = '' ): string {
+function sgs_commerce_look_field_controls( string $block, string $root, string $tail = '', array $except = array() ): string {
 	$parts = array();
-	foreach ( array( 'field_text', 'field_select', 'field_textarea' ) as $row ) {
+	foreach ( array_diff( array( 'field_text', 'field_select', 'field_textarea' ), $except ) as $row ) {
 		$one = sgs_commerce_look_selector( $row, $block, $root, $tail );
 		if ( '' !== $one ) {
 			$parts[] = $one;
@@ -81,8 +82,12 @@ function sgs_commerce_look_fields_css( array $attrs, string $block, string $root
 	if ( array() !== $extra ) {
 		$css .= $controls . '{' . implode( ';', $extra ) . ';}';
 	}
-	$css .= sgs_emit_responsive_css(
-		$controls,
+	// A select's label always floats over it (it always shows a value), so with the label floating the select takes only the
+	// padding's sides (sgs_commerce_look_active_padding_css) and keeps WooCommerce's room above its value for the label.
+	$floating = 'above' !== ( $attrs['sgsFieldLabelPosition'] ?? '' );
+	$padded   = $floating ? sgs_commerce_look_field_controls( $block, $root, '', array( 'field_select' ) ) : $controls;
+	$css     .= sgs_emit_responsive_css(
+		$padded,
 		array(
 			array(
 				'value'        => $attrs['sgsFieldPadding'] ?? null,
@@ -186,10 +191,12 @@ function sgs_commerce_look_select_above_css( string $block, string $root ): stri
 }
 
 /**
- * The side padding of a field that is focused or holds text. WooCommerce re-pads such a field (more above it, to make room
- * for the floated label, and 9px at each side) with a rule that outranks the field's own padding, so the left and right
- * values of the padding setting are printed again on that state; the top and bottom stay WooCommerce's, which keep the label
- * clear of the text.
+ * The side padding of a field whose label floats over it: a text field that is focused or holds text, and, while the label
+ * floats (the label position is not `above`), every select, which always shows a value under its label. WooCommerce pads such
+ * a field more above (room for the floated label) and 9px at each side, with a rule that outranks the field's own padding, so
+ * the left and right values of the padding setting are printed on that state; the top and bottom stay WooCommerce's, which
+ * keep the label clear of the text. A select given the whole padding drew its value under its label (Country/Region over
+ * United Kingdom on a 0 14px padding).
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
@@ -214,6 +221,9 @@ function sgs_commerce_look_active_padding_css( array $attrs, string $block, stri
 	}
 	$css = '';
 	$selectors = array( sgs_commerce_look_selector( 'field_text_active', $block, $root, '' ), sgs_commerce_look_selector( 'field_text_active', $block, $root, ':focus' ) );
+	if ( 'above' !== ( $attrs['sgsFieldLabelPosition'] ?? '' ) ) {
+		array_push( $selectors, sgs_commerce_look_selector( 'field_select', $block, $root ), sgs_commerce_look_selector( 'field_select', $block, $root, ':focus' ) );
+	}
 	foreach ( $selectors as $selector ) {
 		if ( '' !== $selector ) {
 			$css .= sgs_emit_responsive_css( $selector, array( array( 'value' => $sides, 'css' => 'padding', 'box' => true, 'unit_default' => 'px' ) ) );
