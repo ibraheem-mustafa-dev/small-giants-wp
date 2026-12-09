@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": ", leading: !! rowOf[ hostKey ]?.wordsOwn } );",
-		"replace": " } );",
+		"find": ", leading: !! rowOf[ hostKey ]?.wordsOwn, wordsSlots:",
+		"replace": ", wordsSlots:",
 		"why": "the propose step never tells the slot path the label draws its dot"
 	},
 	{
