@@ -183,14 +183,31 @@ export function tiersOf( perWidth, prop ) {
 }
 
 // The calibration form a declared fluid value takes (Spec 48 FR-48-1, row 8): 'clamp' for clamp(), 'min' or 'max' for
-// those functions, 'vw' for a plain viewport length; null for anything else (a fixed length, a keyword, absent).
+// those functions, 'vw' for a plain viewport length, 'calc' for a calc() with a viewport length among its terms (a
+// full-bleed `calc(50% - 50vw)`: its pixels at one width are that width's result, never the rule); null for anything
+// else (a fixed length, a calc() of fixed lengths, a keyword, absent).
 export function fluidForm( declared ) {
 	const s = String( declared ?? '' ).trim();
 	const fn = s.match( /^(clamp|min|max)\(/i );
 	if ( fn ) {
 		return fn[ 1 ].toLowerCase();
 	}
+	if ( /^calc\(/i.test( s ) ) {
+		return VIEWPORT_TERM.test( s ) ? 'calc' : null;
+	}
 	return /^-?(\d+(\.\d+)?|\.\d+)vw$/i.test( s ) ? 'vw' : null;
+}
+
+// A viewport-percentage length (CSS Values 4: vw, vh, vi, vb, vmin, vmax, each with its small, large and dynamic forms).
+const VIEWPORT_TERM = /(?:\d|\.)(?:[sld]?(?:vw|vh|vi|vb|vmin|vmax))\b/i;
+
+// Whether a setting with no recorded `calc` form holds a declared viewport calc() whole: a box of CSS length strings,
+// which the shared box printer passes side by side through helpers-css-safety.php::sgs_css_length_value, the sanitiser
+// that keeps calc() (helpers-box.php::sgs_box_object_longhand_list). A box whose record paints bare numbers
+// (`leaves: 'number'`) holds px counts, never an expression; any other setting needs its recorded form, since its own
+// printer may read an unknown string as a preset slug.
+export function viewportCalcHeld( form, box, def, entry ) {
+	return 'calc' === form && !! box && 'number' !== entry?.leaves && holdsString( def );
 }
 
 const sameMeasured = ( prop, a, b ) => {
@@ -944,7 +961,7 @@ function resolveUnowned( input, ctx ) {
 	// list is written per tier from 375, 768 and 1440, and the row is instrument debt (R-48-4).
 	const declaredRaw = input.declared && 'object' === typeof input.declared ? input.declared[ 1440 ] ?? input.declared[ 1920 ] : input.declared;
 	const form = fluidForm( declaredRaw );
-	const fluid = form ? { declared: String( declaredRaw ).trim(), form, accepted: !! forms?.includes( form ) } : null;
+	const fluid = form ? { declared: String( declaredRaw ).trim(), form, accepted: !! forms?.includes( form ) || viewportCalcHeld( form, isBoxRow( row, ctx.calibration.settings[ row.attr_name ] ), schema[ attr ], ctx.calibration.settings[ row.attr_name ] ) } : null;
 	if ( fluid?.accepted && undefined !== tiers.desktop ) {
 		tiers = { desktop: tiers.desktop };
 	}

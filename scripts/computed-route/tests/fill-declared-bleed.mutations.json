@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/resolve.mjs",
+		"find": "\t\treturn VIEWPORT_TERM.test( s ) ? 'calc' : null;",
+		"replace": "\t\treturn null;",
+		"why": "a full-bleed calc() would be no fluid form, so its 1440 pixels would be written"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "\t\treturn VIEWPORT_TERM.test( s ) ? 'calc' : null;",
+		"replace": "\t\treturn 'calc';",
+		"why": "a calc() of fixed lengths would be taken for a viewport rule"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "const VIEWPORT_TERM = /(?:\\d|\\.)(?:[sld]?(?:vw|vh|vi|vb|vmin|vmax))\\b/i;",
+		"replace": "const VIEWPORT_TERM = /vw/i;",
+		"why": "a vh term would not be read as viewport, and a unit merely spelled with vw would be"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "accepted: !! forms?.includes( form ) || viewportCalcHeld(",
+		"replace": "accepted: !! forms?.includes( form ) && viewportCalcHeld(",
+		"why": "a box with no recorded calc form would keep the pixels"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return 'calc' === form && !! box && 'number' !== entry?.leaves && holdsString( def );",
+		"replace": "return 'calc' === form && 'number' !== entry?.leaves && holdsString( def );",
+		"why": "a string setting whose printer may read the rule as a slug would be given it"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return 'calc' === form && !! box && 'number' !== entry?.leaves && holdsString( def );",
+		"replace": "return 'calc' === form && !! box && holdsString( def );",
+		"why": "a box painted with bare numbers would be given an expression"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return 'calc' === form && !! box && 'number' !== entry?.leaves && holdsString( def );",
+		"replace": "return !! box && 'number' !== entry?.leaves && holdsString( def );",
+		"why": "the box rule would accept a clamp() the record never proved"
+	}
+]
