@@ -55,3 +55,16 @@ test( 'negative control: no width written, no switch; a node already holding wid
 	assert.equal( carriedFor( { fixtures: null }, 'sgs/button', 'customWidth', {} ), null, 'no fixtures read, nothing carried' );
 	assert.equal( carriedFor( { fixtures: FIXTURES }, 'sgs/social-icons', 'childIconLabelPosition', {} ), null, 'a precondition the fixture does not list under carries is calibration scaffolding, not a switch Fill writes' );
 } );
+
+// The nav menus' caret turn paints its custom curve only when submenuCaretTurnEasing is "custom"
+// (includes/helpers-motion-easing.php::sgs_motion_easing_css; any other value falls back to `ease`). Real case: the Indus
+// header, 2026-12-09: Fill wrote submenuCaretTurnEasingCustom cubic-bezier(0.16, 0.84, 0.32, 1) alone, so the caret turned
+// with `ease`.
+test( 'MUST FAIL: a caret turn\'s custom curve carries its easing switch on both nav menus', () => {
+	for ( const block of [ 'sgs/nav-bar-menu', 'sgs/nav-drawer-menu' ] ) {
+		assert.equal( carriedFor( { fixtures: FIXTURES }, block, 'submenuCaretTurnEasingCustom', {} )?.submenuCaretTurnEasing, 'custom', block );
+		// Negative controls: a switch the node already holds is left alone, and the turn's duration carries nothing.
+		assert.equal( carriedFor( { fixtures: FIXTURES }, block, 'submenuCaretTurnEasingCustom', { submenuCaretTurnEasing: 'custom' } )?.submenuCaretTurnEasing, undefined, block );
+		assert.equal( carriedFor( { fixtures: FIXTURES }, block, 'submenuCaretTurnDuration', {} ), null, block );
+	}
+} );
