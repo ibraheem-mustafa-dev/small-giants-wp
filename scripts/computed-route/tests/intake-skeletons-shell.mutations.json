@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/intake-skeletons.mjs",
-		"find": "|| 'header' !== byId.get( r.parent )?.kind ||",
-		"replace": "||",
+		"find": "if ( ! headerOpens( r, recs ) || ! isCondition(",
+		"replace": "if ( ! isCondition(",
 		"why": "a menu no header opens is re-rooted"
 	},
 	{

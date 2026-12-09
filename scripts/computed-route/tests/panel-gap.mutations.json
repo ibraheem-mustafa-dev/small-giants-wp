@@ -1,0 +1,15 @@
+[
+	{"file": "lib/header-opens.mjs", "find": "return 'header' === records.find(", "replace": "return !! records.find(", "why": "a menu any record holds is taken as opened by the header"},
+	{"file": "lib/header-opens.mjs", "find": "export const OPENED_KINDS = [ 'menu', 'panel' ];", "replace": "export const OPENED_KINDS = [ 'menu', 'panel', 'modal' ];", "why": "a modal the header holds is rooted and offset as a panel"},
+	{"file": "lib/apply-panel-gap.mjs", "find": "const width = Math.max(", "replace": "const width = Math.min(", "why": "the gap is measured at a width the menu does not open its panels at"},
+	{"file": "lib/apply-panel-gap.mjs", "find": "const bottom = headerRoot.box[ width ].y + headerRoot.box[ width ].h;", "replace": "const bottom = headerRoot.box[ width ].y;", "why": "the gap is measured from the header's top"},
+	{"file": "lib/apply-panel-gap.mjs", "find": "if ( gaps.some( ( g ) => null === g.gap ) ) {", "replace": "if ( false ) {", "why": "a panel with no box is ignored rather than stopping the gap"},
+	{"file": "lib/apply-panel-gap.mjs", "find": "return 1 === distinct.length ?", "replace": "return distinct.length ?", "why": "panels at different distances give the first one's gap"},
+	{"file": "lib/apply-panel-gap.mjs", "find": "if ( gap.conflict ) {", "replace": "if ( false ) {", "why": "a conflict is written as a gap"},
+	{"file": "lib/apply-panel-gap.mjs", "find": "if ( ! declaredAttr( block, ATTR, db ) ) {", "replace": "if ( false ) {", "why": "an attribute the block does not declare is written"},
+	{"file": "lib/apply-panel-gap.mjs", "find": "const value = 0 === gap.px ? '' : `${ gap.px }px`;", "replace": "const value = `${ gap.px }px`;", "why": "no gap saves 0px instead of clearing the offset"},
+	{"file": "lib/fill-panel-gap.mjs", "find": "const hit = opened && PROP === row.property && ! row.state && '' === ( row.slot ?? '' ) ?", "replace": "const hit = opened && PROP === row.property && '' === ( row.slot ?? '' ) ?", "why": "a state's margin is settled as the gap"},
+	{"file": "lib/fill-panel-gap.mjs", "find": "const hit = opened && PROP === row.property && ! row.state && '' === ( row.slot ?? '' ) ?", "replace": "const hit = opened && PROP === row.property && ! row.state ?", "why": "a part's margin is settled as the gap"},
+	{"file": "lib/fill-panel-gap.mjs", "find": "const hit = opened && PROP === row.property &&", "replace": "const hit = PROP === row.property &&", "why": "a surface the header does not open loses its margin"},
+	{"file": "lib/fill-panel-gap.mjs", "find": "if ( ! hit || ! ( null === hit.rec.parent || undefined === hit.rec.parent ) ) {", "replace": "if ( ! hit ) {", "why": "a child's margin is settled as the gap"}
+]

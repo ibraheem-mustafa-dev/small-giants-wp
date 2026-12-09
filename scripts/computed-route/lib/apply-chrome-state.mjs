@@ -9,6 +9,7 @@ import { numberHover } from './apply-chrome-number.mjs';
 import { iconHoverColour } from './apply-chrome-iconcolour.mjs';
 import { closeIconSize } from './apply-chrome-closeicon.mjs';
 import { menuIntent } from './apply-intent.mjs';
+import { menuPanelGap } from './apply-panel-gap.mjs';
 import { constantLength, relativeLength } from './apply-lengths.mjs';
 
 const TIER = { [ TIER_WIDTHS[ 0 ] ]: 'desktop', [ TIER_WIDTHS[ 1 ] ]: 'tablet', [ TIER_WIDTHS[ 2 ] ]: 'mobile' };
@@ -339,5 +340,5 @@ export function stateRule( ctx ) {
 		return drawerRow( ctx );
 	}
 	const own = cursorField( ctx );
-	return [ ...own, ...( { 'sgs/business-info': openStatus, 'sgs/site-header-row': headerRow, 'sgs/nav-bar-menu': ( c ) => [ ...burger( c ), ...menuIntent( c ) ], 'sgs/process-steps': processSteps, 'sgs/timeline': ( c ) => [ ...timelineRail( c ), ...timelineDate( c ) ], 'sgs/whatsapp-cta': whatsapp, 'sgs/nav-drawer': closeIconSize, 'sgs/icon': iconHoverColour }[ ctx.block ]?.( ctx ) ?? [] ) ];
+	return [ ...own, ...( { 'sgs/business-info': openStatus, 'sgs/site-header-row': headerRow, 'sgs/nav-bar-menu': ( c ) => [ ...burger( c ), ...menuIntent( c ), ...menuPanelGap( c ) ], 'sgs/process-steps': processSteps, 'sgs/timeline': ( c ) => [ ...timelineRail( c ), ...timelineDate( c ) ], 'sgs/whatsapp-cta': whatsapp, 'sgs/nav-drawer': closeIconSize, 'sgs/icon': iconHoverColour }[ ctx.block ]?.( ctx ) ?? [] ) ];
 }

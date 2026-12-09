@@ -40,6 +40,7 @@ import { fingerprintsOf } from './identity.mjs';
 import { carriedIds } from './skeleton-carried.mjs';
 import { siteOf, calKeysFor, assertSkeletonPaints } from './skeleton-context.mjs';
 import { recordForIntakeRun } from './skeleton-record.mjs';
+import { headerOpens } from './header-opens.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const SURFACE_KINDS = [ 'header', 'footer', 'drawer', 'menu', 'form', 'modal', 'global', 'page' ];
@@ -107,7 +108,6 @@ export function surfaceRoots( { folder, census, records = null } ) {
 	// the first id's subtree, when every template child of that box is a condition. That box is the panel's shell, which
 	// paints it around whichever content is chosen (its width cap, ground, border, radius, shadow and the gap above it); the
 	// condition's own output is only the shell's content (Spec 48 FR-48-57). Any other record keeps its last id.
-	const byId = new Map( recs.map( ( x ) => [ x.id, x ] ) );
 	const kids = new Map();
 	for ( const e of elements.values() ) {
 		const key = `${ e.component }:${ e.detail?.parent }`;
@@ -116,7 +116,7 @@ export function surfaceRoots( { folder, census, records = null } ) {
 	const isCondition = ( e ) => /^sc-(if|else)$/.test( e?.detail?.tag ?? '' );
 	const shellOf = ( r, tpls ) => {
 		const at = ( t ) => elements.get( `${ r.dc }:${ t }` );
-		if ( ! [ 'menu', 'panel' ].includes( r.kind ) || 'header' !== byId.get( r.parent )?.kind || ! isCondition( at( tpls.at( -1 ) ) ) ) {
+		if ( ! headerOpens( r, recs ) || ! isCondition( at( tpls.at( -1 ) ) ) ) {
 			return tpls;
 		}
 		const chain = [];

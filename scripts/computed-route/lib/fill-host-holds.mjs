@@ -1,0 +1,172 @@
+// A look a child block's own settings cannot hold that the block holding it can (Spec 48 FR-48-8: the finished site decides
+// which block's setting carries a value the draft shows). Two rules, both for a `no-setting` row on a child block's root,
+// each answered through Fill's own resolver on the host (lib/fill-regap.mjs::reresolve), so a value is formatted, snapped
+// and type-checked as any other write:
+//   childRoot   the host's look renders a block of the child's kind at one of its parts (the child block's root class
+//               `wp-block-<namespace>-<name>` on that element, lib/fill-parent-item.mjs::childBlocks), so a host setting
+//               painting that part paints the child's root: a mega panel's `asideWidth` sizes the `sgs/mega-aside` it holds,
+//               its `groupPadding` pads the `sgs/mega-group`. Written once when every child of that kind the host holds asks
+//               the same value at every width; a size only where the draft declares it as a plain length (a content-made
+//               size is the dimension pass's, lib/fill-dimensions.mjs).
+//   soleChild   the child is the host's only child and fills the host's content box at every width, and the host's own
+//               element paints none of the look (its initial value): the host's root setting paints the same box, so it
+//               holds the child's background and padding (a mega panel's `panelBgGradient` and `panelPadding` for the grid
+//               that fills it). The padding moves only where nothing the child paints would then sit inside it: no
+//               background of the child's own left behind and no border. An inherited property never moves (the host's
+//               own value is not initial, and its other descendants would take it).
+// Both run before the width ladder, so a value they answer never becomes a scoped rule.
+import { childBlocks } from './fill-parent-item.mjs';
+import { rowTarget, rowValues, rectAt, reresolve, commit, perNode, regroup, answer } from './fill-regap.mjs';
+import { sameCanonical } from './css-equivalence/values.mjs';
+import { parseColour } from './normalise.mjs';
+import { initialOf, isInherited } from './css-families.mjs';
+import { PX_TOL, exactPaint } from './css-equivalence/tolerance.mjs';
+
+const SIZE = /^(min-|max-)?(width|height)$/;
+const PADDING = /^padding-(top|right|bottom|left)$/;
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const px = ( v ) => {
+	const m = /^(-?\d*\.?\d+)px$/.exec( String( v ?? '' ).trim() );
+	return m ? Number( m[ 1 ] ) : null;
+};
+const rootOf = ( rec ) => rec?.targets?.find( ( t ) => '' === ( t.slot ?? '' ) ) ?? null;
+const styleAt = ( reads, target, w, prop ) => reads.widths?.[ w ]?.[ target.id ]?.styles?.[ prop ];
+const noSetting = ( row ) => /^no-setting\b/.test( row.reason ?? '' ) && ! row.state && '' === ( row.slot ?? '' );
+// The row's per-width values at the widths the draft read the element (a surface read open is read only where it opens).
+const readValues = ( row, reads, target ) => Object.fromEntries( Object.entries( rowValues( row, reads, target ) ).filter( ( [ w ] ) => reads.widths?.[ w ]?.[ target.id ] && ! reads.widths[ w ][ target.id ].missing ) );
+
+// The draft's value of `prop` on each child of `kind` the host holds, per width: [ { width: value } ].
+const asksOf = ( nodes, reads, host, kind, prop, widths ) => nodes.filter( ( n ) => n.parent === host.index && n.name === kind ).map( ( n ) => {
+	const t = rootOf( n );
+	return Object.fromEntries( widths.map( ( w ) => [ w, t ? styleAt( reads, t, w, prop ) : undefined ] ) );
+} );
+
+// One host write for a row: the resolver's result on the host at `slot`, committed. Returns { answered } or null.
+function hostWrite( { row, rec, host, flat, slot, prop, draft, ctx, out, resolver, how, note } ) {
+	const hostTarget = rootOf( host );
+	if ( ! hostTarget ) {
+		return null;
+	}
+	const node = flat[ host.index ];
+	const res = reresolve( { rec: host, node, target: hostTarget, fallback: rootOf( rec ), slot, prop, draft, ctx, resolver } );
+	if ( 'equal' === res.status ) {
+		out.notes.push( `${ row.node } ${ rec.name } ${ prop }: ${ host.name } already paints it (${ how })` );
+		return { answered: Object.keys( draft ).map( Number ) };
+	}
+	if ( 'written' !== res.status || ! res.writes?.length ) {
+		return null;
+	}
+	commit( out, { rec: host, node, row: { ...row, node: out.refOf( node ), slot }, prop, res: { ...res, included: draft }, how, note } );
+	return { answered: Object.keys( draft ).map( Number ) };
+}
+
+// childRoot for one row, or null.
+export function childRoot( { row, nodes, flat, reads, calFor, ctx, out, resolver } ) {
+	const hit = noSetting( row ) ? rowTarget( { nodes, flat, refOf: out.refOf }, row ) : null;
+	const host = hit ? nodes[ hit.rec.parent ] : null;
+	if ( ! host ) {
+		return null;
+	}
+	const { rec, target } = hit;
+	const prop = row.property;
+	const homes = childBlocks( calFor( host.name, host ), host.name ).filter( ( c ) => c.block === rec.name ).map( ( c ) => c.path );
+	if ( 1 !== homes.length ) {
+		return null;
+	}
+	const draft = readValues( row, reads, target );
+	const widths = Object.keys( draft ).map( Number );
+	if ( ! widths.length ) {
+		return null;
+	}
+	if ( SIZE.test( prop ) && ! widths.every( ( w ) => null !== px( reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ) ) ) {
+		return null;
+	}
+	const asks = asksOf( nodes, reads, host, rec.name, prop, widths );
+	if ( ! asks.every( ( a ) => widths.every( ( w ) => undefined !== a[ w ] && sameCanonical( prop, a[ w ], draft[ w ] ) ) ) ) {
+		return null;
+	}
+	return hostWrite( { row, rec, host, flat, slot: homes[ 0 ], prop, draft, ctx, out, resolver, how: 'host-child-root', note: `${ host.name } paints every ${ rec.name } it holds at ${ homes[ 0 ] }, so its setting holds the child's ${ prop }` } );
+}
+
+// Whether the child fills the host's content box at every width: the same size as the host's box less its border and padding.
+function fills( reads, hostTarget, target, widths ) {
+	return widths.every( ( w ) => {
+		const h = rectAt( reads, hostTarget, w );
+		const c = rectAt( reads, target, w );
+		if ( ! h || ! c ) {
+			return false;
+		}
+		const side = ( kind, s ) => px( styleAt( reads, hostTarget, w, 'padding' === kind ? `padding-${ s }` : `border-${ s }-width` ) ) ?? 0;
+		const across = h.w - [ 'left', 'right' ].reduce( ( n, s ) => n + side( 'padding', s ) + side( 'border', s ), 0 );
+		const down = h.h - [ 'top', 'bottom' ].reduce( ( n, s ) => n + side( 'padding', s ) + side( 'border', s ), 0 );
+		return Math.abs( c.w - across ) <= PX_TOL && Math.abs( c.h - down ) <= PX_TOL;
+	} );
+}
+
+// Whether a computed value paints nothing: a zero length, a colour with no alpha, or the property's initial value.
+export const paintsNothing = ( prop, v ) => {
+	if ( undefined === v || null === v ) {
+		return false;
+	}
+	const s = String( v ).trim();
+	return 0 === px( s ) || 0 === parseColour( s )?.a || 'transparent' === s || ( undefined !== initialOf( prop ) && exactPaint( prop, s, initialOf( prop ) ) );
+};
+
+// Whether the host's own element paints `prop` at none of `widths`.
+const hostPaintsNone = ( reads, hostTarget, prop, widths ) => widths.every( ( w ) => paintsNothing( prop, styleAt( reads, hostTarget, w, prop ) ) );
+
+// soleChild for one node's rows: the rows it answers, each with its result. `rows` are the node's no-setting root rows.
+export function soleChild( { rows, nodes, flat, reads, ctx, out, resolver } ) {
+	const hit = rowTarget( { nodes, flat, refOf: out.refOf }, rows[ 0 ] );
+	const host = hit ? nodes[ hit.rec.parent ] : null;
+	const hostTarget = rootOf( host );
+	if ( ! hostTarget || 1 !== nodes.filter( ( n ) => n.parent === host.index ).length ) {
+		return [];
+	}
+	const { rec, target } = hit;
+	const asked = rows.map( ( row ) => ( { row, prop: row.property, draft: readValues( row, reads, target ) } ) ).filter( ( a ) => Object.keys( a.draft ).length );
+	const widths = [ ...new Set( asked.flatMap( ( a ) => Object.keys( a.draft ).map( Number ) ) ) ];
+	if ( ! widths.length || ! fills( reads, hostTarget, target, widths ) ) {
+		return [];
+	}
+	const movable = asked.filter( ( a ) => ! PADDING.test( a.prop ) && ! isInherited( a.prop ) && hostPaintsNone( reads, hostTarget, a.prop, Object.keys( a.draft ).map( Number ) ) );
+	const moved = [];
+	for ( const a of movable ) {
+		const r = hostWrite( { row: a.row, rec, host, flat, slot: '', prop: a.prop, draft: a.draft, ctx, out, resolver, how: 'host-sole-child', note: `${ rec.name } is the only child of ${ host.name } and fills its box, so ${ host.name } holds its ${ a.prop }` } );
+		r && moved.push( { row: a.row, result: r } );
+	}
+	// The padding moves only where the child then paints nothing inside it: no background left on the child and no border.
+	const movedProps = new Set( moved.map( ( m ) => m.row.property ) );
+	const bare = widths.every( ( w ) => [ 'background-color', 'background-image' ].every( ( p ) => movedProps.has( p ) || paintsNothing( p, styleAt( reads, target, w, p ) ?? initialOf( p ) ) )
+		&& SIDES.every( ( s ) => 0 === ( px( styleAt( reads, target, w, `border-${ s }-width` ) ) ?? 0 ) ) );
+	if ( bare ) {
+		for ( const a of asked.filter( ( x ) => PADDING.test( x.prop ) && hostPaintsNone( reads, hostTarget, x.prop, Object.keys( x.draft ).map( Number ) ) ) ) {
+			const r = hostWrite( { row: a.row, rec, host, flat, slot: '', prop: a.prop, draft: a.draft, ctx, out, resolver, how: 'host-sole-child', note: `${ rec.name } is the only child of ${ host.name }, fills its box and paints nothing inside its padding, so ${ host.name } holds the padding` } );
+			r && moved.push( { row: a.row, result: r } );
+		}
+	}
+	return moved;
+}
+
+// The pass: every no-setting row on a child block's root, childRoot first, then soleChild over each node's remaining rows.
+export function hostHoldsWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, resolver } ) {
+	const out = { writes: [], unmapped: [], answered: [], notes: [], refOf };
+	const ctx = { reads, db, calFor, snapshot };
+	const left = [];
+	for ( const row of perNode( unmapped ) ) {
+		const r = childRoot( { row, nodes, flat, reads, calFor, ctx, out, resolver } );
+		r ? out.answered.push( answer( row, r.answered ) ) : left.push( row );
+	}
+	const byNode = new Map();
+	left.filter( noSetting ).forEach( ( row ) => byNode.set( row.node, [ ...( byNode.get( row.node ) || [] ), row ] ) );
+	const done = new Set();
+	for ( const rows of byNode.values() ) {
+		for ( const m of soleChild( { rows, nodes, flat, reads, ctx, out, resolver } ) ) {
+			out.answered.push( answer( m.row, m.result.answered ) );
+			done.add( m.row );
+		}
+	}
+	out.unmapped = regroup( left.filter( ( row ) => ! done.has( row ) ) );
+	delete out.refOf;
+	return out;
+}

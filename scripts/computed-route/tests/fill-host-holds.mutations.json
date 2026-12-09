@@ -1,0 +1,18 @@
+[
+	{ "file": "lib/fill-host-holds.mjs", "find": ".filter( ( c ) => c.block === rec.name ).map( ( c ) => c.path );", "replace": ".map( ( c ) => c.path );", "why": "every child block the host renders is taken as the row's home" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "if ( SIZE.test( prop ) && ! widths.every(", "replace": "if ( false && ! widths.every(", "why": "a size the draft does not declare is written on the host" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "if ( ! asks.every( ( a ) =>", "replace": "if ( false && asks.every( ( a ) =>", "why": "children of one kind asking different values still get one host write" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "&& ! row.state && '' === ( row.slot ?? '' );", "replace": "&& '' === ( row.slot ?? '' );", "why": "a state row is moved to the host's base setting" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "if ( 'written' !== res.status || ! res.writes?.length ) {", "replace": "if ( false ) {", "why": "a host the resolver cannot write still answers the row" },
+	{ "file": "lib/fill-host-holds.mjs", "find": ".filter( ( [ w ] ) => reads.widths?.[ w ]?.[ target.id ] && ! reads.widths[ w ][ target.id ].missing )", "replace": "", "why": "a value is written at widths the draft never read the element" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "return Math.abs( c.w - across ) <= PX_TOL &&", "replace": "return true &&", "why": "a child narrower than the host's content box is taken as filling it" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "if ( ! hostTarget || 1 !== nodes.filter( ( n ) => n.parent === host.index ).length ) {", "replace": "if ( ! hostTarget ) {", "why": "a child with a sibling gives the host its look" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "! PADDING.test( a.prop ) && ! isInherited( a.prop ) &&", "replace": "! PADDING.test( a.prop ) &&", "why": "an inherited property moves to the host and reaches its other descendants" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "! PADDING.test( a.prop ) && ! isInherited( a.prop ) && hostPaintsNone( reads, hostTarget, a.prop, Object.keys( a.draft ).map( Number ) ) );", "replace": "! PADDING.test( a.prop ) && ! isInherited( a.prop ) );", "why": "the host's own paint is overwritten by the child's" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "].every( ( p ) => movedProps.has( p ) ||", "replace": "].every( ( p ) =>", "why": "a moved background still counts as left on the child, so the padding never moves" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "&& SIDES.every( ( s ) => 0 ===", "replace": "|| SIDES.every( ( s ) => 0 ===", "why": "a bordered child's padding moves outside its border" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "asked.filter( ( x ) => PADDING.test( x.prop ) && hostPaintsNone( reads, hostTarget, x.prop, Object.keys( x.draft ).map( Number ) ) )", "replace": "asked.filter( ( x ) => PADDING.test( x.prop ) )", "why": "the child's padding overwrites the host's own" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "return 0 === px( s ) || 0 === parseColour( s )?.a ||", "replace": "return 0 === parseColour( s )?.a ||", "why": "a zero length read as 0px is taken as painting something" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "|| 0 === parseColour( s )?.a || 'transparent' === s ||", "replace": "|| 'transparent' === s ||", "why": "a colour with no alpha is taken as painting something" },
+	{ "file": "lib/fill-host-holds.mjs", "find": "if ( undefined === v || null === v ) {\n\t\treturn false;", "replace": "if ( undefined === v || null === v ) {\n\t\treturn true;", "why": "a host property never read is taken as painting nothing" }
+]

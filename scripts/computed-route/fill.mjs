@@ -41,6 +41,9 @@ import { imageRecords } from './lib/fill-media.mjs';
 import { logoSizeWrites } from './lib/fill-logo-size.mjs';
 import { widthLadderWrites } from './lib/fill-width-ladder.mjs';
 import { residualCssWrites, PASS as PASS_RESIDUAL } from './lib/fill-residual-css.mjs';
+import { hostHoldsWrites } from './lib/fill-host-holds.mjs';
+import { panelGapSettled } from './lib/fill-panel-gap.mjs';
+import { headerOpens } from './lib/header-opens.mjs';
 import { stepRungWrites } from './lib/fill-step-rungs.mjs';
 import { dimensionWrites } from './lib/fill-dimensions.mjs';
 import { heightFloorWrites } from './lib/fill-height-floor.mjs';
@@ -235,7 +238,8 @@ export async function fillSurface( o ) {
 		const intakeData = fs.existsSync( intakeFile ) ? JSON.parse( fs.readFileSync( intakeFile, 'utf8' ) ) : null;
 		const skeletonRecord = intakeData?.skeletons?.[ entry.intakeSurface ] ?? null;
 		const handoffFile = path.join( repo, 'sites', o.client, 'handoff', 'surfaces.json' );
-		const handoffRecord = skeletonRecord && fs.existsSync( handoffFile ) ? ( JSON.parse( fs.readFileSync( handoffFile, 'utf8' ) ).records || [] ).find( ( r ) => r.id === skeletonRecord.id ) : null;
+		const handoffRecords = skeletonRecord && fs.existsSync( handoffFile ) ? JSON.parse( fs.readFileSync( handoffFile, 'utf8' ) ).records || [] : [];
+		const handoffRecord = handoffRecords.find( ( r ) => r.id === skeletonRecord.id ) ?? null;
 		// The state keys each component writes from the width: the only keys a state's comparison bounds, for the opener and the walker alike.
 		const widthKeys = widthStateKeys( intakeData?.breakpoints );
 		intakeData && ! intakeData.breakpoints?.length && log( 'note: intake.json holds no breakpoints, so no state key bounds a width (re-run intake if the draft has breakpoints)' );
@@ -323,6 +327,17 @@ export async function fillSurface( o ) {
 		// A per-width difference no single setting holds, then a block's built-in size against the draft's (lib/fill-width-ladder.mjs, lib/fill-dimensions.mjs); their divergence-ledger entries are added to the client's ledger.
 		// The passes that ask the resolver again judge each node against its own per-width view (lib/fill-resolve.mjs::nodeCalFor), as the main pass does.
 		const nodeCal = nodeCalFor( { raw: calFor, flatOf: () => flat, fixtures, draft: { nodes, reads } } );
+		// A panel the header opens leaves its offset below the header to the header's menu (lib/fill-panel-gap.mjs).
+		const gap = panelGapSettled( { unmapped: result.unmapped, nodes, flat, refOf, opened: headerOpens( handoffRecord, handoffRecords ) } );
+		result.settled.push( ...passSettled( result.unmapped, gap.unmapped, 'panel-gap', gap.answered ) );
+		result.unmapped = gap.unmapped;
+		result.notes.push( ...gap.notes );
+		// A look a child block's own settings cannot hold that the block holding it can (lib/fill-host-holds.mjs).
+		const holds = hostHoldsWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, calFor: nodeCal, snapshot } );
+		result.writes.push( ...holds.writes );
+		result.settled.push( ...passSettled( result.unmapped, holds.unmapped, 'host-holds', holds.answered ) );
+		result.unmapped = holds.unmapped;
+		result.notes.push( ...holds.notes );
 		const ladder = widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: loadLedger( ledgerFile ), facts, rootComponent: intakeParts.rootComponent } );
 		addEntries( ledgerFile, ladder.ledger );
 		const dims = dimensionWrites( { nodes, flat, refOf, reads, db, unmapped: ladder.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: loadLedger( ledgerFile ) } );

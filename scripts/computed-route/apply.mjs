@@ -35,6 +35,7 @@ import { writeAndCheck } from './lib/apply-write.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
 import { applyOptions } from './apply-options.mjs';
 import { loadDraftSource } from './lib/apply-intent.mjs';
+import { loadPanelGap } from './lib/apply-panel-gap.mjs';
 import { extrasOf, motionClose, motionNear, motionOf } from './lib/apply-hover.mjs';
 import { numeric } from './lib/apply-motion-default.mjs';
 import { CLOSED_CLOCK, readSurface } from './lib/apply-read.mjs';
@@ -357,7 +358,7 @@ async function main() {
 	// Every block saved on the surfaces this run works on has this site's default paint, or is named in --allow-missing-paint
 	// (printed), or the run stops here, before any read or write (lib/paint-gate.mjs).
 	assertPaints( { blocks: surfaces.flatMap( ( s ) => Object.values( blocks[ s.postId ]?.blocks ?? {} ).map( ( b ) => b?.block ) ).filter( Boolean ), calFor, client, what: `apply ${ client }`, allow: allowMissingPaintArg( process.argv ) } );
-	const clientData = { ...loadClientData( REPO, client ), draftSource: loadDraftSource( REPO, client ) };
+	const clientData = { ...loadClientData( REPO, client ), draftSource: loadDraftSource( REPO, client ), panelGap: loadPanelGap( REPO, client ) };
 	// The fact record's template: the settings behaviours read their element from it (lib/motion-behaviour-settings.mjs). facts.json
 	// is gitignored, so without it the committed cut build/intake/effect-template.json is read (lib/intake-review.mjs::factTemplate);
 	// with neither the run says so once before it decides anything (lib/apply-motion-behaviours.mjs::templateNotice).
