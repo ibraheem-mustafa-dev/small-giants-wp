@@ -1,0 +1,6 @@
+[
+	{"file": "lib/skeleton-rules.mjs", "find": "v( 'marqueeFrame', { action: 'unwrap', rootOf: kidsB[ 0 ].key } )", "replace": "v( 'marqueeFrame', { action: 'unwrap' } )", "why": "the strip would read its root at the moving track and the frame would be a band wrapper of the section (IN-061 to IN-063)"},
+	{"file": "lib/skeleton-classify.mjs", "find": "...( r.rootOf ? { rootOf: r.rootOf } : {} ), ", "replace": "", "why": "the classifier would drop the frame's block, so the strip keeps the track as its root"},
+	{"file": "lib/skeleton-propose.mjs", "find": "r.overlay || r.rootOf || bandWrapper( e );", "replace": "r.overlay || bandWrapper( e );", "why": "the frame would also be recorded as a band wrapper of the section around it"},
+	{"file": "lib/skeleton-propose.mjs", "find": "framed && Object.assign( framed, { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );", "replace": "", "why": "the strip would keep the track as its draft element"}
+]

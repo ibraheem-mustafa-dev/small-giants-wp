@@ -221,8 +221,12 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		if ( 'unwrap' === r.action ) {
 			const row = record( e, r );
 			hostSlot( e, r );
-			r.overlay || bandWrapper( e );
+			// A frame that is the root box of the block built from its one child (`rootOf`: a marquee's clipping frame) is that
+			// block's draft element, never a band wrapper of the block around it.
+			r.overlay || r.rootOf || bandWrapper( e );
 			const built = buildChildren( e, parentBlock );
+			const framed = r.rootOf ? ( built || [] ).find( ( n ) => n?.draftRef && JSON.stringify( n.draftRef ) === JSON.stringify( finder( m.byKey[ r.rootOf ] ) ) ) : null;
+			framed && Object.assign( framed, { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );
 			const link = wrapperLinkSlot( { rule: R[ r.rule ], e, built, calSettings, finder, expected: [].concat( r.conserve || [] ).filter( ( x ) => 'link-slot' === x?.kind ) } );
 			link.notes.length && row && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...link.notes ] );
 			return built;

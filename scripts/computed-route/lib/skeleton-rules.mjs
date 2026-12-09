@@ -1878,8 +1878,10 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			verdict && order.problems.length && ( verdict.reason = `${ verdict.reason }; ${ order.problems.join( '; ' ) }` );
 			return verdict;
 		},
-		// The frame that only clips or fades a marquee track goes: the strip draws its own overflow and edge fade.
-		( { e, kidsB } ) => ( ! m.words( e ) && 1 === kidsB.length && loops( kidsB[ 0 ] ) && desc( kidsB[ 0 ] ).some( isMedia ) ? v( 'marqueeFrame', { action: 'unwrap' } ) : null ),
+		// The frame that only clips or fades a marquee track goes as a wrapper: the strip draws its own overflow and edge fade, so
+		// the frame is the strip's own root box (its width, spacing, clip and fade) and the moving track is the strip's track part
+		// (`rootOf`: lib/skeleton-propose.mjs reads the block built from the track at the frame).
+		( { e, kidsB } ) => ( ! m.words( e ) && 1 === kidsB.length && loops( kidsB[ 0 ] ) && desc( kidsB[ 0 ] ).some( isMedia ) ? v( 'marqueeFrame', { action: 'unwrap', rootOf: kidsB[ 0 ].key } ) : null ),
 		// A wrapper whose only styles align or space its content (text-align, padding, margin) is proposed for dissolving, and
 		// goes only where nothing it paints is lost: its alignment goes (the nodes inside read centred text themselves), while
 		// padding is a look ruleFor's unwrap guard keeps unless a reader or its parent (absorbFor) takes it. Anything that paints

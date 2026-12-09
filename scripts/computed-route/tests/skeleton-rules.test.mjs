@@ -459,6 +459,24 @@ test( 'marqueeFrame: the frame that clips and fades a logo marquee goes; MUST FA
 	assert.notEqual( run( tree, { motion, facts: facts( 'marqueeFrame' ) } ).proposal.rows[ 1 ].action, 'unwrap' );
 } );
 
+test( 'marqueeFrame: the frame is the strip\'s own root box (its draft element), never a band wrapper of the section; MUST FAIL without rootOf', () => {
+	const tree = section( [ E( 'div', { style: 'margin-top:22px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)' }, [ E( 'div', { style: 'display:flex;gap:14px;padding:10px 0 16px' }, [ E( 'a', { attrs: { href: '/a' } }, [ E( 'image-slot' ) ] ), E( 'a', { attrs: { href: '/b' } }, [ E( 'image-slot' ) ] ) ] ) ] ) ] );
+	// The section has a calibrated band, so a wrapper of the section it dissolves would be recorded as its band evidence.
+	const band = () => ( { contentWidth: { slot: '.sgs-container__inner', slots: [ '.sgs-container__inner' ], property: 'max-width' } } );
+	const r = run( tree, { motion: new Set( [ 'Root/3' ] ), calSettings: band } );
+	const frame = r.proposal.rows[ 1 ];
+	const track = r.proposal.rows[ 2 ];
+	assert.equal( frame.rule, 'marqueeFrame' );
+	const strip = r.skeleton[ 0 ].innerBlocks[ 0 ];
+	assert.equal( strip.name, 'sgs/brand-strip' );
+	assert.equal( strip.draftRef?.tpl, frame.key, 'the strip reads its root at the frame' );
+	assert.notEqual( strip.draftRef?.tpl, track.key, 'the strip root is not the moving track' );
+	assert.ok( ! ( r.skeleton[ 0 ].draftBandWrappers || [] ).some( ( f ) => f.tpl === strip.draftRef.tpl ), 'the frame is no band wrapper of the section' );
+	const plain = run( section( [ E( 'div', { style: 'text-align:center' }, [ E( 'h2', { words: 'Our brands' } ), E( 'p', { words: 'Trusted names' } ) ] ) ] ), { calSettings: band } );
+	assert.equal( plain.proposal.rows[ 1 ].rule, 'alignWrapper' );
+	assert.deepEqual( plain.skeleton[ 0 ].draftBandWrappers, [ { tpl: plain.proposal.rows[ 1 ].key } ], 'negative control: any other wrapper of a banded section it unwraps is still its band evidence' );
+} );
+
 test( 'alignWrapper: a wrapper that only aligns or pads its content goes; one that paints stays; MUST FAIL without the rule', () => {
 	const tree = section( [ E( 'div', { style: 'text-align:center' }, [ E( 'h2', { words: 'Our Brands' } ), E( 'p', { words: 'Trusted names' } ) ] ), E( 'div', { style: 'text-align:center;background:#0A7EA8' }, [ E( 'h2', { words: 'Band' } ) ] ) ] );
 	const r = run( tree );
