@@ -45,7 +45,7 @@ export function holeField( hole, tag, labelled = false ) {
 // item's name only where nothing else in the item names it.
 export function placeholderField( hole, tag ) {
 	const parts = 'string' === typeof hole?.path ? hole.path.split( '.' ) : [];
-	if ( 'attr:placeholder' !== hole?.where || ! IMAGE_TAGS.has( tag ) || true !== hole.whole || parts.length < 2 || parts.some( ( p ) => ! /^[A-Za-z_$][\w$]*$/.test( p ) ) ) {
+	if ( 'attr:placeholder' !== hole?.where || ! IMAGE_TAGS.has( tag ) || true !== hole.whole || 2 > parts.length || parts.some( ( p ) => ! /^[A-Za-z_$][\w$]*$/.test( p ) ) ) {
 		return null;
 	}
 	return { head: parts[ 0 ], name: parts.slice( 1 ).join( '.' ), image: false, text: false, attr: 'placeholder', placeholder: true };
