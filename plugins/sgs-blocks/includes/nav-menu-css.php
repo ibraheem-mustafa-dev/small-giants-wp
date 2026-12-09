@@ -258,7 +258,13 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	 * `::before` fill branch already checks — see `$item_radius_shorthand` use
 	 * below.
 	 */
-	$item_radius_shorthand = sgs_corner_object_longhands( $attributes['itemBorderRadius'] ?? null );
+	// One corner box, or one per device: the desktop corners go in the base rule, a smaller device's own corners in its query.
+	$item_radius_tiers      = sgs_border_radius_tiers( array( 'borderRadius' => $attributes['itemBorderRadius'] ?? null ) );
+	$item_radius_shorthand  = sgs_corner_object_longhands( $item_radius_tiers['base'] );
+	$item_radius_tier_decls = array(
+		'tablet' => sgs_corner_object_longhand_list( $item_radius_tiers['tablet'] ),
+		'mobile' => sgs_corner_object_longhand_list( $item_radius_tiers['mobile'] ),
+	);
 
 	/*
 	 * ── ITEM TEXT — three states (FR-41-3 / FR-41-23). ───────────────────────
@@ -548,6 +554,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		if ( null !== $item_radius_shorthand && '' !== $item_radius_shorthand ) {
 			$css .= $link_sel . '{' . $item_radius_shorthand . ';}';
 		}
+		$css .= sgs_emit_tier_decls( $link_sel, $item_radius_tier_decls );
 		/*
 		 * `itemColour`'s `color:` and `itemBg`'s `background-color:` must not
 		 * paint the SAME selector ($link_sel) — a same-selector text/background
@@ -672,6 +679,9 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		};
 		$css .= $sgs_nm_split_link . '::before{border-start-end-radius:0;border-end-end-radius:0;}';
 		$css .= $sgs_nm_split_toggle . '{isolation:isolate;' . ( null !== $item_radius_shorthand && '' !== $item_radius_shorthand ? $item_radius_shorthand . ';' : '' ) . 'border-start-start-radius:0;border-end-start-radius:0;}';
+		foreach ( array_filter( $item_radius_tier_decls ) as $tier => $decls ) {
+			$css .= sgs_emit_tier_decls( $sgs_nm_split_toggle, array( $tier => array_merge( $decls, array( 'border-start-start-radius:0', 'border-end-start-radius:0' ) ) ) );
+		}
 		$css .= $sgs_nm_split_toggle . '::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;' . $item_bg_normal_decl . ';}';
 		$sgs_nm_split_current = ':is(:has(> .' . $bem_root . '__link[aria-current="page"]), :has(' . $sgs_nm_submenu_has_current . '), [data-sgs-nav-has-current])';
 		if ( '' !== $item_bg_current_decl ) {

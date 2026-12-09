@@ -79,7 +79,9 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		$t_sub_bg    = (string) ( $treatments['submenuLinkBgHoverTreatment'] ?? 'swap' );
 		// Read once: it gates the panel's own border and the drawer's `border:0`
 		// SUPPRESSION on the same value.
-		$sgs_nm_submenu_border_box = is_array( $attributes['submenuBorderWidth'] ?? null ) ? $attributes['submenuBorderWidth'] : array();
+		// One box, or one per device (the border panel's tablet and mobile values): the desktop box is the panel's own width.
+		$sgs_nm_submenu_width_boxes = sgs_border_width_boxes( $attributes['submenuBorderWidth'] ?? null );
+		$sgs_nm_submenu_border_box  = $sgs_nm_submenu_width_boxes['desktop'] ?? array();
 
 		// 4f. Bar ↔ burger collapse-point switch. A LEGITIMATE non-device-tier
 		// breakpoint (the visual bar/burger swap) — deliberately NOT part of the
@@ -488,7 +490,18 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		$sgs_nm_submenu_border_style  = $attributes['submenuBorderStyle'] ?? '';
 		$sgs_nm_submenu_border_style  = is_array( $sgs_nm_submenu_border_style ) ? sgs_border_style_values( $sgs_nm_submenu_border_style ) : array( 'desktop' => sgs_css_keyword_sanitise( $sgs_nm_submenu_border_style ) );
 		$sgs_nm_submenu_border_w      = $sgs_nm_submenu_border_box ? sgs_box_object_shorthand( $sgs_nm_submenu_border_box ) : null;
-		$sgs_nm_submenu_radius_props  = sgs_corner_object_property_list( $attributes['submenuBorderRadius'] ?? null, '--sgs-nm-submenu-radius-' );
+		$sgs_nm_submenu_radius_tiers  = sgs_border_radius_tiers( array( 'borderRadius' => $attributes['submenuBorderRadius'] ?? null ) );
+		$sgs_nm_submenu_radius_props  = sgs_corner_object_property_list( $sgs_nm_submenu_radius_tiers['base'], '--sgs-nm-submenu-radius-' );
+		// A smaller device's own width (its unset sides from the wider device) and its own corners, each in its query.
+		$sgs_nm_submenu_tier_vars = array();
+		foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+			$tier_box                          = sgs_border_width_box_for_tier( $sgs_nm_submenu_width_boxes, $tier );
+			$tier_width                        = null !== $tier_box ? (string) sgs_box_object_shorthand( $tier_box ) : '';
+			$sgs_nm_submenu_tier_vars[ $tier ] = array_merge(
+				'' !== $tier_width ? array( '--sgs-nm-submenu-border-width:' . $tier_width ) : array(),
+				sgs_corner_object_property_list( $sgs_nm_submenu_radius_tiers[ $tier ], '--sgs-nm-submenu-radius-' )
+			);
+		}
 		$sgs_nm_submenu_shadow        = sgs_shadow_value_composed(
 			(string) ( $attributes['submenuShadow'] ?? '' ),
 			(string) ( $attributes['submenuShadowColour'] ?? '' )
@@ -516,6 +529,7 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 			$css .= $uid_sel . '{' . $sgs_nm_panel_vars . '}';
 		}
 		$css .= sgs_emit_tier_decls( $uid_sel, array_diff_key( sgs_tier_property_decls( array( '--sgs-nm-submenu-border-style' => $sgs_nm_submenu_border_style ) ), array( 'desktop' => 1 ) ) );
+		$css .= sgs_emit_tier_decls( $uid_sel, $sgs_nm_submenu_tier_vars );
 
 		/*
 		 * The panel's padding is 0 and `overflow:hidden` clips the list to the

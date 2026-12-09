@@ -61,11 +61,20 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		 * includes/nav-menu-separators.php, called at the end of this function), so it
 		 * never competes with this family for the same edge.
 		 *
-		 * Width is BASE-ONLY by the control's own design: there is no per-device
-		 * border width.
+		 * Width is one box, or a box per device once the border panel's tablet or
+		 * mobile value is edited: the desktop box prints in the base rule and each
+		 * smaller device's box (its unset sides taken from the wider device) in its
+		 * own query.
 		 */
-		$item_border_box   = is_array( $attributes['itemBorderWidth'] ?? null ) ? $attributes['itemBorderWidth'] : array();
+		$item_width_boxes  = sgs_border_width_boxes( $attributes['itemBorderWidth'] ?? null );
+		$item_border_box   = $item_width_boxes['desktop'] ?? array();
 		$item_border_width = $item_border_box ? sgs_box_object_shorthand( $item_border_box ) : null;
+		$item_tier_widths  = array();
+		foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+			$tier_box                  = sgs_border_width_box_for_tier( $item_width_boxes, $tier );
+			$item_tier_widths[ $tier ] = null !== $tier_box ? (string) sgs_box_object_shorthand( $tier_box ) : '';
+		}
+		$item_bottom_edges = sgs_nav_item_bottom_edges( $attributes );
 		$item_border_style = sgs_border_value_tiers( $attributes['itemBorderStyle'] ?? null );
 		/*
 		 * `itemBorderScope` 'label' (sgs/nav-bar-menu only; the drawer menu declares no
@@ -79,21 +88,35 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		 */
 		$label_scope = 'label' === (string) ( $attributes['itemBorderScope'] ?? 'item' );
 		if ( $label_scope ) {
-			$label_edge = isset( $item_border_box['bottom'] ) ? sgs_css_length_value( (string) $item_border_box['bottom'] ) : '';
+			// A device with no bottom width of its own draws the band 0 wide: the band exists where any device draws it.
+			$label_edge = '' !== $item_bottom_edges['desktop'] ? $item_bottom_edges['desktop'] : ( array_filter( $item_bottom_edges ) ? '0' : '' );
 			if ( '' !== $label_edge && 'sweep' !== $t_border ) {
 				$css .= $link_sel . '{position:relative;}';
 				$label_style = array_map( static fn( $value ) => is_array( $value ) ? ( $value['bottom'] ?? null ) : $value, $item_border_style );
 				$css        .= $link_sel . '::after{' . sgs_nav_label_band_geometry() . 'border-bottom:' . $label_edge . ' ' . sgs_border_style_keyword( $label_style['desktop'] ) . ' currentColor;border-bottom-color:inherit;pointer-events:none;}';
+				foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+					if ( '' !== $item_bottom_edges[ $tier ] ) {
+						$css .= sgs_emit_tier_decls( $link_sel . '::after', array( $tier => array( 'border-bottom-width:' . $item_bottom_edges[ $tier ] ) ) );
+					}
+				}
 				foreach ( array_filter( array_diff_key( $label_style, array( 'desktop' => 1 ) ) ) as $tier => $style ) {
 					$css .= sgs_emit_tier_decls( $link_sel . '::after', array( $tier => array( 'border-bottom-style:' . sgs_border_style_keyword( $style ) ) ) );
 				}
 				$css .= $link_sel . ':has(+ .' . $bem_root . '__subtoggle)::after{inset-inline-end:0;}';
 			}
-		} elseif ( null !== $item_border_width && '' !== $item_border_width ) {
+		} elseif ( ( null !== $item_border_width && '' !== $item_border_width ) || array_filter( $item_tier_widths ) ) {
 			// A width with no style paints nothing at all, so `solid` is the shape
 			// the control's own storage implies rather than a design default — an
 			// operator who wants no border clears the WIDTH (or picks style `none`).
-			$css .= $link_sel . '{border-width:' . $item_border_width . ';' . implode( ';', sgs_border_style_decls( $item_border_style['desktop'], true ) ) . ';}';
+			// A border that starts on a smaller device takes the desktop style there.
+			$styled = null !== $item_border_width && '' !== $item_border_width;
+			if ( $styled ) {
+				$css .= $link_sel . '{border-width:' . $item_border_width . ';' . implode( ';', sgs_border_style_decls( $item_border_style['desktop'], true ) ) . ';}';
+			}
+			foreach ( array_filter( $item_tier_widths ) as $tier => $tier_width ) {
+				$css   .= sgs_emit_tier_decls( $link_sel, array( $tier => array_merge( array( 'border-width:' . $tier_width ), $styled ? array() : sgs_border_style_decls( $item_border_style['desktop'], true ) ) ) );
+				$styled = true;
+			}
 			foreach ( array_filter( array_diff_key( $item_border_style, array( 'desktop' => 1 ) ) ) as $tier => $style ) {
 				$css .= sgs_emit_tier_decls( $link_sel, array( $tier => sgs_border_style_decls( $style, false ) ) );
 			}
@@ -136,7 +159,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		$css .= sgs_border_states_css( $link_sel, $attributes, $item_border_map );
 
 		if ( 'sweep' === $t_border ) {
-			$sweep_edge   = isset( $item_border_box['bottom'] ) ? sgs_css_length_value( (string) $item_border_box['bottom'] ) : '';
+			$sweep_edge   = '' !== $item_bottom_edges['desktop'] ? $item_bottom_edges['desktop'] : ( array_filter( $item_bottom_edges ) ? '0px' : '' );
 			// The band is the bottom edge, so it takes that side's colours.
 			$sweep_hovers  = sgs_border_colour_first( $attributes['itemBorderColourHover'] ?? null, 'bottom' );
 			$sweep_normals = sgs_border_colour_first( $attributes['itemBorderColour'] ?? null, 'bottom' );
@@ -198,6 +221,12 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 					. 'background-image:' . $sweep['gradient'] . ';'
 					. 'background-size:' . $sweep['background_size'] . ';background-position:' . $sweep['rest_position'] . ';background-repeat:no-repeat;'
 					. 'transition:background-position var(--wp--custom--duration--medium, 300ms) var(--wp--custom--easing--ease, ease);pointer-events:none;}';
+				// A smaller device's own bottom width resizes the band (and, on the link's own edge, moves it onto that border).
+				foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+					if ( '' !== $item_bottom_edges[ $tier ] ) {
+						$css .= sgs_emit_tier_decls( $link_sel . '::after', array( $tier => array_merge( array( 'height:' . $item_bottom_edges[ $tier ] ), $label_scope ? array() : array( 'bottom:calc(-1 * ' . $item_bottom_edges[ $tier ] . ')' ) ) ) );
+					}
+				}
 				foreach ( array( 'tablet', 'mobile' ) as $tier ) {
 					if ( '' === $sweep_normals[ $tier ] . $sweep_hovers[ $tier ] ) {
 						continue;
@@ -221,6 +250,36 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		$css .= sgs_nav_menu_separators_css( $attributes, $uid_sel, $bem_root );
 
 		return $css;
+	}
+}
+
+if ( ! function_exists( 'sgs_nav_item_bottom_edges' ) ) {
+	/**
+	 * The bottom border width of a menu item on each device, for the label band and the sweep band that stand in for it.
+	 *
+	 * `itemBorderWidth` is one box or a box per device. Desktop is its own bottom side; a smaller device has a value only where it
+	 * changes the bottom width it inherits (its unset sides take the wider device's), so the bands print nothing extra for a device
+	 * that changes nothing.
+	 *
+	 * @param array<string,mixed> $attributes Block attributes.
+	 * @return array{desktop:string,tablet:string,mobile:string} A CSS length per device, '' where the device sets no new bottom width.
+	 */
+	function sgs_nav_item_bottom_edges( array $attributes ): array {
+		$boxes = sgs_border_width_boxes( $attributes['itemBorderWidth'] ?? null );
+		$out   = array();
+		$above = '';
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+			if ( 'desktop' === $tier ) {
+				$box  = is_array( $boxes['desktop'] ) ? $boxes['desktop'] : array();
+				$edge = isset( $box['bottom'] ) ? sgs_css_length_value( (string) $box['bottom'] ) : '';
+			} else {
+				$box  = sgs_border_width_box_for_tier( $boxes, $tier );
+				$edge = (string) ( $box['bottom'] ?? '' );
+			}
+			$out[ $tier ] = $edge !== $above ? $edge : '';
+			$above        = '' !== $edge ? $edge : $above;
+		}
+		return $out;
 	}
 }
 

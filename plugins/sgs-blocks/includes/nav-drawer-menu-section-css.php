@@ -96,20 +96,29 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_section_box_css' ) ) {
 	 */
 	function sgs_nav_drawer_menu_section_box_css( array $attributes, string $uid_sel ): string {
 		$decls  = '';
-		$radius = sgs_corner_object_longhands( $attributes['submenuBorderRadius'] ?? null );
+		// One corner box, or one per device: a smaller device's own corners print in its query.
+		$tiers  = sgs_border_radius_tiers( array( 'borderRadius' => $attributes['submenuBorderRadius'] ?? null ) );
+		$radius = sgs_corner_object_longhands( $tiers['base'] );
 		if ( null !== $radius && '' !== $radius ) {
 			$decls .= $radius . ';';
 		}
 		$shadow_shape  = (string) ( $attributes['submenuShadow'] ?? '' );
 		$shadow_colour = (string) ( $attributes['submenuShadowColour'] ?? '' );
 		$decls        .= implode( ';', sgs_shadow_box_decls( $shadow_shape, $shadow_colour ) );
-		if ( '' === $decls ) {
+		$sel           = '.sgs-nav-drawer ' . $uid_sel . ' .sgs-nav-drawer-menu__submenu';
+		$tier_css      = sgs_emit_tier_decls(
+			$sel,
+			array(
+				'tablet' => sgs_corner_object_longhand_list( $tiers['tablet'] ),
+				'mobile' => sgs_corner_object_longhand_list( $tiers['mobile'] ),
+			)
+		);
+		if ( '' === $decls && '' === $tier_css ) {
 			return '';
 		}
-		$sel = '.sgs-nav-drawer ' . $uid_sel . ' .sgs-nav-drawer-menu__submenu';
 		// The drawer is an overlay (`supports.sgs.shadowLift` false), so this returns ''
 		// unless that declaration changes; the wiring keeps the section on the shared lift rule.
-		return $sel . '{' . $decls . '}'
+		return ( '' !== $decls ? $sel . '{' . $decls . '}' : '' ) . $tier_css
 			. sgs_shadow_hover_rules( $sel, $shadow_shape, $shadow_colour, $attributes, 'sgs/nav-drawer-menu' );
 	}
 }

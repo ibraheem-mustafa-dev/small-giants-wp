@@ -47,6 +47,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/nav-menu-item-border-featured-css.php';
+
 if ( ! function_exists( 'sgs_nav_item_hover_scope_border_css' ) ) {
 	/**
 	 * Border-channel override for `itemHoverScope: 'with-submenu'`.
@@ -82,9 +84,7 @@ if ( ! function_exists( 'sgs_nav_item_hover_scope_border_css' ) ) {
 		}
 
 		// 'sweep' — freeze the ::after band's background-position at rest.
-		$item_border_box = is_array( $attributes['itemBorderWidth'] ?? null ) ? $attributes['itemBorderWidth'] : array();
-		$sweep_edge      = isset( $item_border_box['bottom'] ) ? sgs_css_length_value( (string) $item_border_box['bottom'] ) : '';
-		if ( '' === $sweep_edge || ! array_filter( sgs_border_colour_first( $attributes['itemBorderColourHover'] ?? null, 'bottom' ) ) ) {
+		if ( ! array_filter( sgs_nav_item_bottom_edges( $attributes ) ) || ! array_filter( sgs_border_colour_first( $attributes['itemBorderColourHover'] ?? null, 'bottom' ) ) ) {
 			return '';
 		}
 		$sweep_angle = isset( $attributes['sweepAngle'] ) ? (float) $attributes['sweepAngle'] : 90.0;
