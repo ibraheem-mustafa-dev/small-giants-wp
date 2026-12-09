@@ -10,7 +10,7 @@
  * names a spot on whatever page it sits on, not a page, so it never marks
  * the current page: its resolved pathname always equals the current one.
  *
- * @package SGS\Blocks
+ * @package
  */
 
 /**
@@ -42,4 +42,24 @@ export function panelLinkIsCurrent( anchor, current ) {
 	}
 	const path = normalisePath( anchor.pathname );
 	return path !== '' && path === current;
+}
+
+/**
+ * True when a top-level item of the menu is itself the current page: the page
+ * is that item's, so no other item's panel marks it as an ancestor (a Help
+ * panel linking to the lenses page leaves Help at rest there, where the
+ * Lenses item is current). Checked across the document, as a menu drawn in
+ * two halves is two blocks.
+ *
+ * @param {string} current  The normalised current pathname.
+ * @param {string} selector The menu's top-level links that carry `data-sgs-nav-path`.
+ * @return {boolean} Whether a top-level item names the current page.
+ */
+export function topItemIsCurrent( current, selector ) {
+	return Array.from( document.querySelectorAll( selector ) ).some(
+		( link ) => {
+			const path = normalisePath( link.dataset.sgsNavPath || '' );
+			return path !== '' && path === current;
+		}
+	);
 }

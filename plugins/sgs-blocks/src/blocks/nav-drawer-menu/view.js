@@ -26,13 +26,14 @@
  * A 4th responsibility: reset the two opt-in motion effects on a
  * back/forward-cache RESTORE (`pageshow` with `event.persisted === true`).
  *
- * @package SGS\Blocks
+ * @package
  */
 
 import { DRAWER_PHASE_EVENT } from '../../shared/nav-interactivity/drawer-lifecycle';
 import {
 	normalisePath,
 	panelLinkIsCurrent,
+	topItemIsCurrent,
 } from '../../shared/nav-interactivity/current-page';
 
 /**
@@ -57,15 +58,22 @@ function markCurrentPage( root ) {
 	// `data-sgs-nav-path`. When one of them points at the current page, the
 	// item's accordion row takes `data-sgs-nav-has-current`, which the
 	// ancestor-current rule in includes/nav-menu-css.php reads.
+	// A page that is itself a top-level item is that item's, never another item's panel's.
+	const ownItem = topItemIsCurrent(
+		current,
+		'.sgs-nav-drawer-menu__link[data-sgs-nav-path]'
+	);
 	root.querySelectorAll( '.sgs-nav-drawer-menu__mega-body' ).forEach(
 		( body ) => {
 			const row = body.closest( '.sgs-nav-drawer-menu__accordion-row' );
 			if ( ! row ) {
 				return;
 			}
-			const hasCurrent = Array.from(
-				body.querySelectorAll( 'a[href]' )
-			).some( ( anchor ) => panelLinkIsCurrent( anchor, current ) );
+			const hasCurrent =
+				! ownItem &&
+				Array.from( body.querySelectorAll( 'a[href]' ) ).some(
+					( anchor ) => panelLinkIsCurrent( anchor, current )
+				);
 			row.toggleAttribute( 'data-sgs-nav-has-current', hasCurrent );
 		}
 	);

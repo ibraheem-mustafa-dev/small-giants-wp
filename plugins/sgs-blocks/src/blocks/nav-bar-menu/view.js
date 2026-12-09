@@ -37,7 +37,7 @@
  * effect (`initDrillDown`) belongs to the separate `sgs/nav-drawer-menu`
  * block; this block never emits `data-sgs-nav-submenu-model`.
  *
- * @package SGS\Blocks
+ * @package
  */
 
 // eslint-disable-next-line import/no-unresolved -- a webpack external: the script module `@sgs/nav-store` (one copy per page).
@@ -46,6 +46,7 @@ import '../../shared/nav-interactivity/mega-disclosure';
 import {
 	normalisePath,
 	panelLinkIsCurrent,
+	topItemIsCurrent,
 } from '../../shared/nav-interactivity/current-page';
 import { initNavIndicator } from '../../shared/effects/nav-indicator';
 import { initLabelMagnet } from '../../shared/effects/label-magnet';
@@ -78,10 +79,17 @@ function markCurrentPage( root ) {
 	// The item root takes the same `data-sgs-nav-has-current` flag
 	// mega-disclosure.js sets for a reparented panel, and the ancestor rule in
 	// includes/nav-menu-css.php paints the top-level link from it.
+	// A page that is itself a top-level item is that item's, never another item's panel's.
+	const ownItem = topItemIsCurrent(
+		current,
+		'.sgs-nav-bar-menu__link[data-sgs-nav-path]'
+	);
 	root.querySelectorAll( '.sgs-nav-bar-menu__mega' ).forEach( ( mega ) => {
-		const hasCurrent = Array.from(
-			mega.querySelectorAll( '[data-sgs-mega-panel] a[href]' )
-		).some( ( anchor ) => panelLinkIsCurrent( anchor, current ) );
+		const hasCurrent =
+			! ownItem &&
+			Array.from(
+				mega.querySelectorAll( '[data-sgs-mega-panel] a[href]' )
+			).some( ( anchor ) => panelLinkIsCurrent( anchor, current ) );
 		mega.toggleAttribute( 'data-sgs-nav-has-current', hasCurrent );
 	} );
 }
