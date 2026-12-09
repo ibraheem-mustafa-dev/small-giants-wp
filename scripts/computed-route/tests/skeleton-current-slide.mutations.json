@@ -79,8 +79,8 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "'draftSlotReveals', 'itemTemplate',",
-		"replace": "'draftSlotReveals',",
+		"find": "'draftBreakpointSnap', 'itemTemplate',",
+		"replace": "'draftBreakpointSnap',",
 		"why": "the template key leaks into the built tree"
 	}
 ]

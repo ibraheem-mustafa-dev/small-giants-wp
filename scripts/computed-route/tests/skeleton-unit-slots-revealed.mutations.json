@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "'draftFingerprint', 'draftSlotReveals', 'itemTemplate',",
-		"replace": "'draftFingerprint', 'itemTemplate',",
+		"find": "'draftFingerprint', 'draftSlotReveals', 'draftBreakpointSnap',",
+		"replace": "'draftFingerprint', 'draftBreakpointSnap',",
 		"why": "the slot reveals are stripped from the tree written to the site"
 	},
 	{
