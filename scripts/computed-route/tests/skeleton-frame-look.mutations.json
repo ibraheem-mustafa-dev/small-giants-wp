@@ -1,0 +1,206 @@
+[
+	{
+		"file": "lib/skeleton-openers.mjs",
+		"find": "...( Object.keys( decided ).length ? { decided } : {} ), ",
+		"replace": "",
+		"why": "the frame node drops the look"
+	},
+	{
+		"file": "lib/skeleton-openers.mjs",
+		"find": "...( Object.keys( decided ).length ? { decided } : {} ), ",
+		"replace": "...( Object.assign( a, decided ), {} ), ",
+		"why": "the look is written as skeleton attributes"
+	},
+	{
+		"file": "lib/skeleton-openers.mjs",
+		"find": "settings, has, defaultOf } );\n\t\tframeHome",
+		"replace": "settings, has } );\n\t\tframeHome",
+		"why": "the defaults never reach the frame"
+	},
+	{
+		"file": "lib/skeleton-openers.mjs",
+		"find": "return JSON.parse( raw );",
+		"replace": "return raw;",
+		"why": "a default is not parsed"
+	},
+	{
+		"file": "lib/skeleton-openers.mjs",
+		"find": "factRecord, full, has, defaultOf",
+		"replace": "factRecord, has, defaultOf",
+		"why": "full screen is not told to the look"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "attr && has( F.block, attr ) && null",
+		"replace": "attr && null",
+		"why": "a setting the block lacks is written"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": " && JSON.stringify( value ) !== JSON.stringify( defaultOf( F.block, attr ) )",
+		"replace": "",
+		"why": "a value equal to the default is written"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "colourHex( v )?.toLowerCase() ?? v",
+		"replace": "v",
+		"why": "a colour keeps the draft's notation"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "parts.backdrop && ! full",
+		"replace": "parts.backdrop",
+		"why": "a full-screen frame writes its scrim"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "Object.assign( out, node.attributes );",
+		"replace": "",
+		"why": "no scrim"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "facts: one, scrimBlocks: new Set( [ F.block ] ), defaultOf,",
+		"replace": "facts: one, scrimBlocks: new Set( [ F.block ] ), defaultOf: () => undefined,",
+		"why": "the scrim ignores defaults"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "parseFloat( dialog[ `border-${ s }-width` ] ) > 0 && ",
+		"replace": "",
+		"why": "a 0px side is a line"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "! /^(?:none|hidden|initial)$/.test( dialog[ `border-${ s }-style` ] ?? 'none' )",
+		"replace": "true",
+		"why": "a none side is a line"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "colour( dialog[ `border-${ lined }-color` ] )",
+		"replace": "colour( dialog[ 'border-top-color' ] )",
+		"why": "the first side's colour is the border's"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "} else if ( lined ) {",
+		"replace": "} else {",
+		"why": "a border with no line is written"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "full && scrim && ! of",
+		"replace": "false && scrim && ! of",
+		"why": "a full-screen frame has no background"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "full && scrim && ! of",
+		"replace": "scrim && ! of",
+		"why": "a framed dialog takes its backdrop's colour"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "! of( F.parts.dialog ).some( ( l ) => l.attr === L.background ) && ",
+		"replace": "",
+		"why": "the backdrop beats the panel's own background"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "[ dialog[ 'max-width' ], dialog.width ]",
+		"replace": "[ dialog.width ]",
+		"why": "width before max-width"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "[ dialog[ 'max-width' ], dialog.width ]",
+		"replace": "[ dialog[ 'max-width' ] ]",
+		"why": "only max-width"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": ".find( ( v ) => LENGTH.test( v ?? '' ) )",
+		"replace": ".find( Boolean )",
+		"why": "a share of the screen is a width"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "! full && width",
+		"replace": "width",
+		"why": "a full-screen frame has a width"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "full ? null : shadowParts",
+		"replace": "shadowParts",
+		"why": "a full-screen frame has a shadow"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "shadow && ! shadow.inset && ",
+		"replace": "shadow && ",
+		"why": "an inset shadow is a drop shadow"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "...( shadow.spread ? [ shadow.spread ] : [] )",
+		"replace": "",
+		"why": "the spread is lost"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "0 === n ? '0' : ",
+		"replace": "",
+		"why": "zero keeps a unit"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "put( L.shadowColour, shadow.colour );",
+		"replace": "",
+		"why": "the shadow's colour is lost"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "of( F.parts.close ).forEach( ( l ) => put( l.attr, colour( l.value ) ) );",
+		"replace": "",
+		"why": "the close colours are lost"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "( close?.style?.holes || [] ).some( ( h ) => /^style:background/.test( h ) ) || ",
+		"replace": "",
+		"why": "a code-filled close is read as bare"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": " || of( F.parts.close ).some( ( l ) => l.attr === L.disc )",
+		"replace": "",
+		"why": "a filled close is read as bare"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "words && ! /[\\p{L}\\p{N}]/u.test( words )",
+		"replace": "words",
+		"why": "a word is a glyph"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "words && ! /[",
+		"replace": "! /[",
+		"why": "a drawn close is a glyph"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": ": { [ L.disc ]: 'transparent' }",
+		"replace": ": {}",
+		"why": "a drawn close keeps the disc"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": ", \"glyph\": { \"closeStyle\": \"glyph\" }",
+		"replace": "",
+		"why": "no glyph rule"
+	}
+]

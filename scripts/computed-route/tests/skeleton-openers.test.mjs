@@ -67,13 +67,17 @@ test( 'MUST FAIL: the draft\'s frame is read part by part: root, backdrop, panel
 	], 'a transparent close background paints nothing' );
 } );
 
-test( 'MUST FAIL: the frame node carries structure only: anchor, no trigger, backdrop close, full screen for an opaque backdrop, the linked flow', () => {
+test( 'MUST FAIL: the attributes of the frame node carry structure only: anchor, no trigger, backdrop close, full screen for an opaque backdrop, the linked flow', () => {
 	const [ modal, flow ] = targets();
 	const m = frameNode( { target: modal, S, flowBlock: R.choiceFlow.block, parts: frameParts( { factRecord: FACTS, surfaceId: 'S-25', folder: FOLDER, opening: modal.writes } ), factRecord: FACTS, settings, has } );
-	assert.deepEqual( m.node, { name: 'sgs/modal', attributes: { anchor: MODAL, triggerStyle: 'none', closeOnOverlay: true }, innerBlocks: [], handover: [ { owner: 'behaviour', kind: 'link', detail: 'sgs/modal modalRef: the id of the modal-size-guide post (the frame names its post by id only)' } ] } );
-	assert.match( m.notes[ 0 ], /scrimColour rgba\(20, 20, 20, 0\.5\) \(backdrop, Shop\/11\)/ );
+	const { decided: modalLook, ...modalNode } = m.node;
+	assert.equal( modalLook.modalBackground, '#faf8f5', 'the look travels as decided settings (tests/skeleton-frame-look.test.mjs)' );
+	assert.deepEqual( modalNode, { name: 'sgs/modal', attributes: { anchor: MODAL, triggerStyle: 'none', closeOnOverlay: true }, innerBlocks: [], handover: [ { owner: 'behaviour', kind: 'link', detail: 'sgs/modal modalRef: the id of the modal-size-guide post (the frame names its post by id only)' } ] } );
+	assert.match( m.notes[ 0 ], /backdrop, panel and close look \(Shop\/11, Shop\/12, Shop\/15\): scrimColour #141414/ );
 	const f = frameNode( { target: flow, S, flowBlock: R.choiceFlow.block, parts: frameParts( { factRecord: FACTS, surfaceId: 'S-27', folder: FOLDER, opening: flow.writes } ), factRecord: FACTS, settings, has } );
-	assert.deepEqual( f.node, { name: 'sgs/modal', attributes: { anchor: FLOW, triggerStyle: 'none', size: 'fullscreen' }, innerBlocks: [ { name: 'sgs/choice-flow', attributes: { flowIsLinked: true, flowId: FLOW }, innerBlocks: [] } ] } );
+	const { decided: flowLook, ...flowNode } = f.node;
+	assert.equal( flowLook.modalBackground, '#faf8f5' );
+	assert.deepEqual( flowNode, { name: 'sgs/modal', attributes: { anchor: FLOW, triggerStyle: 'none', size: 'fullscreen' }, innerBlocks: [ { name: 'sgs/choice-flow', attributes: { flowIsLinked: true, flowId: FLOW }, innerBlocks: [] } ] } );
 } );
 
 test( 'MUST FAIL: the frame goes full screen for any opaque backdrop colour, whatever its notation, and for no translucent or unknown one', () => {
@@ -116,7 +120,7 @@ test( 'MUST FAIL: the footer hosts a frame every page opens; a page hosts only w
 // c00f466ea (lost in the 2026-11-02 rewind) kept a modal frame root's overlay placement read open (fixed, inset 0, z-index)
 // off the closed sgs/modal wrapper, where it was an invisible full-screen sheet taking every click. Today the frame node is
 // built from the page map and carries no draft element, so Fill measures nothing for it and no writer can put that placement
-// there; this pins that, so a later change that measures the frame (to write its look) meets c00f466ea's rule first.
+// there: its look is decided settings read from the fact record (lib/skeleton-frame-look.mjs). A later change that measures the frame meets c00f466ea's rule here first.
 test( 'the frame node is never measured: it carries no draft element, so Fill writes no resting style on the closed wrapper', () => {
 	const tree = [ { name: 'sgs/container', attributes: {}, innerBlocks: [] } ];
 	const rows = PAGE_MAP();

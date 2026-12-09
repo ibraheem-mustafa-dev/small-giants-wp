@@ -9,8 +9,8 @@
 // box (the buy box draws that flow's frame).
 // The frame's look is the draft's own: the target surface's backdrop, panel and close control (frameParts) are read for the
 // frame's backdrop, dialog and close settings (frameLook: each setting found by framework-DB query on `css_element`,
-// `css_property` and the resting state, its value the draft's declared value). The skeleton carries no style value, so the
-// look travels as a note on the surface's root row for Fill; a backdrop that closes the surface on click sets
+// `css_property` and the resting state, its value the draft's declared value) and are the frame node's `decided` settings, which
+// Fill writes as they stand (lib/skeleton-frame-look.mjs); a backdrop that closes the surface on click sets
 // `closeOnOverlay`, and an opaque backdrop makes the frame full screen.
 // Only the dialog's inner content is the modal post: modalPostTree drops the backdrop, unwraps the panel and drops the close
 // control from the modal surface's own tree.
@@ -23,6 +23,7 @@ import { openingWrites, openingComponents, opensTarget, ownWrites, fnWrites } fr
 import { OPENABLE } from './intake-pagemap-openers.mjs';
 import { colourHex } from './tokens.mjs';
 import { rowRefusal } from './site-build-flow-scope.mjs';
+import { frameDecided } from './skeleton-frame-look.mjs';
 
 const { slottedContainers } = createRequire( import.meta.url )( '../../lib/surface-tree-shape.js' );
 
@@ -147,26 +148,29 @@ export function frameLook( { S, parts, factRecord, settings = () => [] } ) {
 // resolve (var(), a gradient) is not taken for opaque.
 const opaque = ( value ) => /^#[0-9A-F]{6}$/.test( colourHex( value ) ?? '' );
 
-// The frame node for a target: { node, look, notes }. The skeleton carries no style value, so the node holds the frame's
-// structure only: its anchor, no trigger, closing on a backdrop click when the draft's backdrop closes the surface, full screen
-// when the draft's backdrop is opaque, and a flow's linked flow; `look` is the draft's look for Fill (frameLook). A modal's
+// The frame node for a target: { node, look, notes }. The skeleton's attributes carry no style value, so they hold the frame's
+// structure: its anchor, no trigger, closing on a backdrop click when the draft's backdrop closes the surface, full screen
+// when the draft's backdrop is opaque, and a flow's linked flow; the draft's look (frameLook) is the node's `decided` settings. A modal's
 // frame names its post by id (`modalRef`): the target row's post id where the page map holds one, else a handover row names
-// the post. S: rules.surfaceOpener; flowBlock: rules.choiceFlow.block; parts: frameParts' answer; has( block, attr ).
-export function frameNode( { target, S, flowBlock, parts, factRecord, settings = () => [], has = () => true } ) {
+// the post. S: rules.surfaceOpener; flowBlock: rules.choiceFlow.block; parts: frameParts' answer; has( block, attr );
+// defaultOf( block, attr ): the setting's default, parsed.
+export function frameNode( { target, S, flowBlock, parts, factRecord, settings = () => [], has = () => true, defaultOf = () => undefined } ) {
 	const F = S.frame;
 	const a = { [ F.anchor ]: target.slug, ...F.attributes };
 	const look = frameLook( { S, parts, factRecord, settings } );
 	parts.closesOnBackdrop && has( F.block, F.closeOnOverlay ) && ( a[ F.closeOnOverlay ] = true );
 	const scrim = look.find( ( l ) => l.attr === F.scrim )?.value || '';
-	opaque( scrim ) && Object.entries( F.fullscreen ).every( ( [ k ] ) => has( F.block, k ) ) && Object.assign( a, F.fullscreen );
+	const full = opaque( scrim ) && Object.keys( F.fullscreen ).every( ( k ) => has( F.block, k ) );
+	full && Object.assign( a, F.fullscreen );
 	const flow = 'flow' === target.kind ? [ { name: flowBlock, attributes: { [ S.flow.linked ]: true, [ S.flow.id ]: target.slug }, innerBlocks: [] } ] : [];
-	const node = { name: F.block, attributes: a, innerBlocks: flow };
+	const decided = frameDecided( { S, parts, look, factRecord, full, has, defaultOf } );
+	const node = { name: F.block, attributes: a, ...( Object.keys( decided ).length ? { decided } : {} ), innerBlocks: flow };
 	if ( 'modal' === target.kind && target.postId ) {
 		a[ F.ref ] = target.postId;
 	} else if ( 'modal' === target.kind ) {
 		node.handover = [ { owner: 'behaviour', kind: 'link', detail: `${ F.block } ${ F.ref }: the id of the ${ target.slug } post (the frame names its post by id only)` } ];
 	}
-	const notes = look.length ? [ `the ${ target.slug } frame's draft look, for Fill to write: ${ look.map( ( l ) => `${ l.attr } ${ l.value } (${ l.part }, ${ l.element })` ).join( '; ' ) }` ] : [];
+	const notes = node.decided ? [ `the ${ target.slug } frame takes the draft's backdrop, panel and close look (${ [ parts.backdrop, parts.panel, parts.close ].filter( Boolean ).join( ', ' ) }): ${ Object.entries( decided ).map( ( [ k, v ] ) => `${ k } ${ 'string' === typeof v ? v : JSON.stringify( v ) }` ).join( '; ' ) }` ] : [];
 	return { node, look, notes };
 }
 
@@ -210,8 +214,8 @@ export function frameHome( tree ) {
 // Places the frames of the targets a surface's opener buttons link to and keeps a modal surface's post to its dialog's inner
 // content (the skeleton proposer's last pass). A row hosts the frame of each target frameHosts gives it, in frameHome. tree: the surface's
 // skeleton (changed in place); targets: openerTargets; row: the surface's page-map row; pageMap; R: the skeleton rules;
-// factRecord; folder; settings( part ); has( block, attr ); keyOf( node ). Returns { placed, notes }.
-export function surfaceFrames( { tree, targets, row, pageMap = [], R, factRecord, folder, settings = () => [], has = () => true, keyOf = () => null } ) {
+// factRecord; folder; settings( part ); has( block, attr ); defaultOf( block, attr ); keyOf( node ). Returns { placed, notes }.
+export function surfaceFrames( { tree, targets, row, pageMap = [], R, factRecord, folder, settings = () => [], has = () => true, defaultOf = () => undefined, keyOf = () => null } ) {
 	const S = R.surfaceOpener;
 	const out = { placed: [], notes: [] };
 	if ( ! S ) {
@@ -229,7 +233,7 @@ export function surfaceFrames( { tree, targets, row, pageMap = [], R, factRecord
 			continue;
 		}
 		const parts = frameParts( { factRecord, surfaceId: t.recordId, folder, opening: t.writes } );
-		const made = frameNode( { target: t, S, flowBlock: R.choiceFlow?.block, parts, factRecord, settings, has } );
+		const made = frameNode( { target: t, S, flowBlock: R.choiceFlow?.block, parts, factRecord, settings, has, defaultOf } );
 		frameHome( tree ).push( made.node );
 		out.placed.push( t.slug );
 		out.notes.push( ...made.notes );
@@ -290,3 +294,13 @@ export function openerListItems( tree, controls, item ) {
 	walk( tree );
 	return linked;
 }
+
+// The default of a block's setting as the framework database holds it, parsed; undefined when the block has no such setting.
+export const settingDefault = ( facts ) => ( block, attr ) => {
+	const raw = facts.attr?.( block, attr )?.default_value;
+	try {
+		return JSON.parse( raw );
+	} catch {
+		return raw ?? undefined;
+	}
+};
