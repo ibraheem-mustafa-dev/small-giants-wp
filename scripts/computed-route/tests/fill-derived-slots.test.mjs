@@ -1,0 +1,195 @@
+// Derived slot finders (lib/fill-derived-slots.mjs): a calibrated part no draftSlots finder names is read at the draft element
+// the block's markup places it at, found by structure inside the node's draft element.
+// Run: node scripts/computed-route/tools/run-tests.mjs tests/fill-derived-slots.test.mjs
+import assert from 'node:assert/strict';
+import test, { after, before } from 'node:test';
+import { loadChromium } from '../lib/fill-read.mjs';
+import { resolveFinder } from '../../parity/lib/collect.mjs';
+import { scopeFinder, scopeSelector, SCOPE_ATTR } from '../lib/fill-skeleton.mjs';
+import { childHost, deriveSlotTargets, dropSharedReads, graphicSlot, repeatedSlot, wrapperSlot } from '../lib/fill-derived-slots.mjs';
+
+const set = ( slot, property ) => ( { slot, property } );
+// An icon block as its setting record calibrates it: a painted shape, a glyph box sized by iconSize, the svg inside it.
+const ICON = {
+	settings: { backgroundColour: set( '.sgs-icon__shape', 'background-color' ), iconSize: set( '.sgs-icon__shape > .sgs-icon__glyph', 'width' ), iconFill: set( '.sgs-icon__shape > .sgs-icon__glyph > svg', 'fill' ), labelGap: set( '.sgs-icon__link', 'gap' ), ring: set( '.sgs-icon__shape::before', 'border-color' ), glow: set( '.sgs-icon__shape > .sgs-icon__glyph > svg::after', 'color' ) },
+	elements: { '': {}, '.sgs-icon__link': {}, '.sgs-icon__shape': {}, '.sgs-icon__shape::before': {}, '.sgs-icon__shape > .sgs-icon__glyph': {}, '.sgs-icon__shape > .sgs-icon__glyph > svg': {}, '.sgs-icon__shape > .sgs-icon__glyph > svg > path:nth-of-type(1)': {} },
+};
+const NAV = {
+	settings: { caretSize: set( '.bar > .item:nth-of-type(2) > .root > .toggle > .caret > svg', 'width' ), caretOpacity: set( '.bar > .item:nth-of-type(2) > .root > .toggle > .caret', 'opacity' ), linkColour: set( '.bar > .item:nth-of-type(1) > .link', 'color' ) },
+	elements: { '': {}, '.bar > .item:nth-of-type(2) > .root > .toggle > .caret': {}, '.bar > .item:nth-of-type(2) > .root > .toggle > .caret > svg': {}, '.bar > .item:nth-of-type(1) > .link': {} },
+};
+const node = ( index, name, finder, children = [], extra = [] ) => ( { index, name, children, targets: [ { id: `${ index }:`, index, slot: '', finder, scoped: false }, ...extra ] } );
+
+test( 'a drawing, and a wrapper that only sizes its one drawing, are graphic slots; a painted wrapper and a pseudo-element are not', () => {
+	assert.equal( graphicSlot( ICON, '.sgs-icon__shape > .sgs-icon__glyph > svg' ), true );
+	assert.equal( graphicSlot( ICON, '.sgs-icon__shape > .sgs-icon__glyph' ), true );
+	assert.equal( graphicSlot( ICON, '.sgs-icon__shape' ), false, 'the shape paints a fill' );
+	assert.equal( graphicSlot( ICON, '.sgs-icon__link' ), false );
+	const two = { settings: { size: set( '.w', 'width' ) }, elements: { '': {}, '.w': {}, '.w > svg': {}, '.w > span': {} } };
+	assert.equal( graphicSlot( two, '.w' ), false, 'a wrapper holding more than its drawing is not the drawing' );
+	assert.equal( repeatedSlot( '.bar > .item:nth-of-type(2) > .caret > svg' ), true );
+	assert.equal( wrapperSlot( NAV, '.bar > .item:nth-of-type(2) > .root > .toggle > .caret' ), true, 'the caret box round its svg' );
+	assert.equal( wrapperSlot( ICON, '.sgs-icon__shape > .sgs-icon__glyph' ), false, 'a sizing wrapper is a graphic slot' );
+	assert.equal( wrapperSlot( ICON, '.sgs-icon__shape' ), false, 'a box round a sizing wrapper is not a wrapper of the drawing' );
+	assert.equal( wrapperSlot( two, '.w' ), false );
+	assert.equal( repeatedSlot( '.bar > path:nth-of-type(2)' ), false, 'an :nth-of-type on the last step is the element itself, not a repeated item' );
+} );
+
+test( 'MUST FAIL before derived slots: each unread graphic slot gets a target scoped to the node; a slot a finder reads and a pseudo-element get none', () => {
+	const nodes = [ node( 0, 'sgs/icon', { tpl: 'Root/659#0' }, [], [ { id: '0:.sgs-icon__shape > .sgs-icon__glyph > svg', index: 0, slot: '.sgs-icon__shape > .sgs-icon__glyph > svg', finder: 'svg', scoped: true } ] ) ];
+	const { derived } = deriveSlotTargets( { nodes, calFor: () => ICON } );
+	assert.deepEqual( derived.map( ( d ) => [ d.slot, d.kind ] ), [ [ '.sgs-icon__shape > .sgs-icon__glyph', 'graphic' ] ] );
+	assert.equal( nodes[ 0 ].targets.length, 3 );
+	assert.equal( nodes[ 0 ].targets[ 2 ].scoped, true );
+	// Negative control: a node with no draft element of its own, or no calibration, gets nothing.
+	const bare = [ { index: 0, name: 'sgs/icon', children: [], targets: [] } ];
+	assert.deepEqual( deriveSlotTargets( { nodes: bare, calFor: () => ICON } ).derived, [] );
+	assert.deepEqual( deriveSlotTargets( { nodes: [ node( 0, 'x', { tpl: 'Root/1#0' } ) ], calFor: () => { throw new Error( 'no record' ); } } ).derived, [] );
+} );
+
+// The content band: the nearest draft element holding every child node's element, inside the node's own.
+const at = ( w, h ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( x ) => [ x, { width: w, height: h, 'padding-top': '40px', 'padding-left': '40px' } ] ) );
+const BAND = { settings: { padding: set( '.sgs-container__inner', 'padding-top' ) }, elements: { '': at( '1440px', '400px' ), '.sgs-container__inner': at( '1200px', '300px' ) }, contentBand: '.sgs-container__inner' };
+const inv = ( pairs ) => ( { byKey: Object.fromEntries( pairs.map( ( [ key, parentKey ] ) => [ key, { key, parentKey } ] ) ) } );
+test( 'the content band is the draft element holding every child, inside the node\'s own; none when the children sit in the root or one child is the holder', () => {
+	const m = inv( [ [ 'Root/1#0', null ], [ 'Root/2#0', 'Root/1#0' ], [ 'Root/3#0', 'Root/2#0' ], [ 'Root/4#0', 'Root/3#0' ], [ 'Root/4#1', 'Root/3#0' ] ] );
+	const tree = () => [ node( 0, 'sgs/container', { tpl: 'Root/2#0' }, [ 1, 2 ] ), node( 1, 'sgs/label', { tpl: 'Root/4#0' } ), node( 2, 'sgs/label', { tpl: 'Root/4#1' } ) ];
+	const nodes = tree();
+	const { derived } = deriveSlotTargets( { nodes, calFor: ( b ) => ( 'sgs/container' === b ? BAND : null ), m } );
+	assert.deepEqual( derived, [ { index: 0, block: 'sgs/container', slot: '.sgs-container__inner', kind: 'band' } ] );
+	assert.deepEqual( nodes[ 0 ].targets.at( -1 ).finder, { tpl: 'Root/3#0' } );
+	const flat = inv( [ [ 'Root/1#0', null ], [ 'Root/2#0', 'Root/1#0' ], [ 'Root/4#0', 'Root/2#0' ], [ 'Root/4#1', 'Root/2#0' ] ] );
+	assert.deepEqual( deriveSlotTargets( { nodes: tree(), calFor: ( b ) => ( 'sgs/container' === b ? BAND : null ), m: flat } ).derived, [], 'children directly in the root: the root is the band' );
+	const one = [ node( 0, 'sgs/container', { tpl: 'Root/2#0' }, [ 1 ] ), node( 1, 'sgs/label', { tpl: 'Root/3#0' } ) ];
+	assert.deepEqual( deriveSlotTargets( { nodes: one, calFor: ( b ) => ( 'sgs/container' === b ? BAND : null ), m } ).derived, [], 'a child\'s own element is never the band' );
+	const out = [ node( 0, 'sgs/container', { tpl: 'Root/2#0' }, [ 1 ] ), node( 1, 'sgs/label', { tpl: 'Root/9#0' } ) ];
+	assert.deepEqual( deriveSlotTargets( { nodes: out, calFor: ( b ) => ( 'sgs/container' === b ? BAND : null ), m: inv( [ [ 'Root/1#0', null ], [ 'Root/2#0', 'Root/1#0' ], [ 'Root/9#0', 'Root/1#0' ] ] ) } ).derived, [], 'a holder outside the node\'s element is not its band' );
+	const same = { ...BAND, elements: { '': at( '1200px', '300px' ), '.sgs-container__inner': at( '1200px', '300px' ) } };
+	assert.deepEqual( deriveSlotTargets( { nodes: tree(), calFor: ( b ) => ( 'sgs/container' === b ? same : null ), m } ).derived, [], 'a band the look holds as the root\'s box is read with the root' );
+	const outside = [ node( 0, 'sgs/container', { tpl: 'Root/2#0' }, [ 1, 2 ] ), node( 1, 'sgs/label', { tpl: 'Root/9#0' } ), node( 2, 'sgs/label', { tpl: 'Root/9#1' } ) ];
+	assert.deepEqual( deriveSlotTargets( { nodes: outside, calFor: ( b ) => ( 'sgs/container' === b ? BAND : null ), m: inv( [ [ 'Root/1#0', null ], [ 'Root/2#0', 'Root/1#0' ], [ 'Root/9#0', 'Root/1#0' ], [ 'Root/9#1', 'Root/1#0' ] ] ) } ).derived, [], 'children drawn outside the node element hold no band of it' );
+	const part = [ node( 0, 'sgs/container', { tpl: 'Root/2#0' }, [ 1, 2, 3 ] ), node( 1, 'sgs/label', { tpl: 'Root/4#0' } ), node( 2, 'sgs/label', { tpl: 'Root/4#1' } ), node( 3, 'sgs/label', 'div.a' ) ];
+	assert.deepEqual( deriveSlotTargets( { nodes: part, calFor: ( b ) => ( 'sgs/container' === b ? BAND : null ), m } ).derived, [], 'a band is never placed from some of the children' );
+	const loose = [ node( 0, 'sgs/container', { tpl: 'Root/2#0' }, [ 1 ] ), node( 1, 'sgs/label', 'div.a' ) ];
+	const r = deriveSlotTargets( { nodes: loose, calFor: ( b ) => ( 'sgs/container' === b ? BAND : null ), m } );
+	assert.deepEqual( r.derived, [] );
+	assert.match( r.notes[ 0 ], /names no exact draft element/ );
+} );
+
+// A drawer whose children render in its body: no band setting, so the host is found in the look where another block's root starts.
+const BLOCKS = new Set( [ 'sgs/drawer', 'sgs/container', 'sgs/button' ] );
+const isBlock = ( s ) => BLOCKS.has( s );
+const DRAWER = {
+	settings: { bg: set( '', 'background-color' ), edge: set( '', 'border-color' ), pad: set( '.sgs-drawer__body', 'padding' ), align: set( '.sgs-drawer__body', 'align-items' ), tint: set( '.sgs-drawer__body', 'background-color' ) },
+	elements: { '': at( '375px', '800px' ), '.sgs-drawer__chrome': at( '375px', '60px' ), '.sgs-drawer__chrome > .sgs-media-el': {}, '.sgs-drawer__body': at( '375px', '700px' ), '.sgs-drawer__body > .sgs-container:nth-of-type(1)': {}, '.sgs-drawer__body > .sgs-container:nth-of-type(1) > .sgs-container__inner > .sgs-button': {}, '.sgs-drawer__body::before': {} },
+};
+test( 'the child host is the own element before another block\'s root; none when the children sit in the root or in two places', () => {
+	assert.equal( childHost( DRAWER, 'sgs/drawer', isBlock ), '.sgs-drawer__body' );
+	assert.equal( childHost( DRAWER, 'sgs/drawer', () => false ), null, 'with no block known, no host' );
+	assert.equal( childHost( { elements: { '': {}, '.sgs-container:nth-of-type(1)': {} } }, 'sgs/drawer', isBlock ), null, 'children in the root' );
+	assert.equal( childHost( { elements: { '.a > .sgs-button': {}, '.b > .sgs-container': {} } }, 'sgs/drawer', isBlock ), null, 'two hosts' );
+	assert.equal( childHost( { elements: { '.a > .sgs-drawer.x': {}, '.a > .sgs-container::before': {} } }, 'sgs/drawer', isBlock ), null, 'its own root class and a pseudo-element name no host' );
+	assert.equal( childHost( { elements: { '.a > .sgs-container.is-x': {} } }, 'sgs/drawer', isBlock ), '.a', 'a root step with a second class' );
+	assert.equal( childHost( { elements: { '.a > .sgs-button__label': {} } }, 'sgs/drawer', isBlock ), null, 'an inner element of another block is not its root' );
+} );
+
+test( 'MUST FAIL before child hosts: children directly in the node\'s element read the host there, without the root\'s properties; children in a wrapper read the wrapper', () => {
+	const tree = () => [ node( 0, 'sgs/drawer', { tpl: 'Root/2#0' }, [ 1, 2 ] ), node( 1, 'sgs/container', { tpl: 'Root/4#0' } ), node( 2, 'sgs/container', { tpl: 'Root/4#1' } ) ];
+	const flat = inv( [ [ 'Root/1#0', null ], [ 'Root/2#0', 'Root/1#0' ], [ 'Root/4#0', 'Root/2#0' ], [ 'Root/4#1', 'Root/2#0' ] ] );
+	const nodes = tree();
+	const { derived } = deriveSlotTargets( { nodes, calFor: ( b ) => ( 'sgs/drawer' === b ? DRAWER : null ), m: flat, isBlock } );
+	assert.deepEqual( derived, [ { index: 0, block: 'sgs/drawer', slot: '.sgs-drawer__body', kind: 'host' } ] );
+	const t = nodes[ 0 ].targets.at( -1 );
+	assert.deepEqual( t.finder, { tpl: 'Root/2#0' } );
+	assert.deepEqual( [ ...t.drop ].sort(), [ 'background-color', 'border-bottom-color', 'border-left-color', 'border-right-color', 'border-top-color' ] );
+	const wrapped = inv( [ [ 'Root/1#0', null ], [ 'Root/2#0', 'Root/1#0' ], [ 'Root/3#0', 'Root/2#0' ], [ 'Root/4#0', 'Root/3#0' ], [ 'Root/4#1', 'Root/3#0' ] ] );
+	const w = tree();
+	assert.equal( deriveSlotTargets( { nodes: w, calFor: ( b ) => ( 'sgs/drawer' === b ? DRAWER : null ), m: wrapped, isBlock } ).derived.length, 1 );
+	assert.deepEqual( w[ 0 ].targets.at( -1 ).finder, { tpl: 'Root/3#0' } );
+	assert.equal( w[ 0 ].targets.at( -1 ).drop, undefined, 'a host of its own reads every property' );
+	// Negative controls: a band block keeps the band rule (children in the root read nothing), and a read host is left alone.
+	const band = tree();
+	assert.deepEqual( deriveSlotTargets( { nodes: band, calFor: ( b ) => ( 'sgs/drawer' === b ? { ...DRAWER, contentBand: '.sgs-drawer__body' } : null ), m: flat, isBlock } ).derived, [] );
+	const read = tree();
+	read[ 0 ].targets.push( { id: '0:.sgs-drawer__body', index: 0, slot: '.sgs-drawer__body', finder: 'div.b', scoped: true } );
+	assert.deepEqual( deriveSlotTargets( { nodes: read, calFor: ( b ) => ( 'sgs/drawer' === b ? DRAWER : null ), m: flat, isBlock } ).derived, [] );
+	const out = [ node( 0, 'sgs/drawer', { tpl: 'Root/2#0' }, [ 1 ] ), node( 1, 'sgs/container', { tpl: 'Root/9#0' } ) ];
+	assert.deepEqual( deriveSlotTargets( { nodes: out, calFor: ( b ) => ( 'sgs/drawer' === b ? DRAWER : null ), m: inv( [ [ 'Root/1#0', null ], [ 'Root/2#0', 'Root/1#0' ], [ 'Root/9#0', 'Root/1#0' ] ] ), isBlock } ).derived, [], 'children outside the node element' );
+	const loose = [ node( 0, 'sgs/drawer', { tpl: 'Root/2#0' }, [ 1 ] ), node( 1, 'sgs/container', 'div.a' ) ];
+	assert.match( deriveSlotTargets( { nodes: loose, calFor: ( b ) => ( 'sgs/drawer' === b ? DRAWER : null ), m: flat, isBlock } ).notes[ 0 ], /its child host is not derived/ );
+} );
+
+test( 'a one-box host read loses the dropped properties at every width and in its state looks; other targets keep theirs', () => {
+	const nodes = [ { index: 0, targets: [ { id: '0:', slot: '' }, { id: '0:.b', slot: '.b', drop: [ 'background-color' ] } ] } ];
+	const look = () => ( { 'background-color': 'red', 'padding-top': '0px' } );
+	const reads = { widths: { 375: { '0:': { styles: look() }, '0:.b': { styles: look() } }, 1440: { '0:.b': { styles: look() } } }, declared: { 375: { '0:.b': look() } }, states: { 375: { looks: { '0:.b': [ { declared: look(), rendered: look() } ], '0:': [ { declared: look(), rendered: null } ] } } } };
+	assert.deepEqual( dropSharedReads( reads, nodes ), [ "0:.b read at the node's own element without 1 root property" ] );
+	assert.deepEqual( reads.widths[ 375 ][ '0:.b' ].styles, { 'padding-top': '0px' } );
+	assert.deepEqual( reads.widths[ 1440 ][ '0:.b' ].styles, { 'padding-top': '0px' } );
+	assert.deepEqual( reads.declared[ 375 ][ '0:.b' ], { 'padding-top': '0px' } );
+	assert.deepEqual( reads.states[ 375 ].looks[ '0:.b' ][ 0 ], { declared: { 'padding-top': '0px' }, rendered: { 'padding-top': '0px' } } );
+	assert.deepEqual( reads.widths[ 375 ][ '0:' ].styles, look(), 'the root keeps its read' );
+	assert.deepEqual( reads.states[ 375 ].looks[ '0:' ][ 0 ].declared, look() );
+	assert.deepEqual( dropSharedReads( { widths: {} }, [ { targets: [ { id: 'x', drop: [] } ] } ] ), [], 'an empty drop is no one-box read' );
+	nodes[ 0 ].targets[ 1 ].drop = [ 'a', 'b' ];
+	assert.match( dropSharedReads( { widths: {} }, nodes )[ 0 ], /without 2 root properties/ );
+} );
+
+test( 'a caret box a finder already reads gets no derived target', () => {
+	const slot = '.bar > .item:nth-of-type(2) > .root > .toggle > .caret';
+	const nodes = [ node( 0, 'sgs/nav', { tpl: 'Root/1#0' }, [], [ { id: `0:${ slot }`, index: 0, slot, finder: 'span.c', scoped: true } ] ) ];
+	assert.deepEqual( deriveSlotTargets( { nodes, calFor: () => NAV } ).derived.map( ( d ) => d.kind ), [ 'graphic' ] );
+	const bare = [ node( 0, 'sgs/nav', { tpl: 'Root/1#0' } ) ];
+	assert.deepEqual( deriveSlotTargets( { nodes: bare, calFor: () => NAV } ).derived.map( ( d ) => d.kind ).sort(), [ 'graphic', 'wrapper' ] );
+} );
+
+let browser;
+let page;
+before( async () => {
+	const { chromium } = await loadChromium();
+	browser = await chromium.launch();
+	page = await browser.newPage();
+} );
+after( () => browser?.close() );
+
+// Resolves a derived target as the read does: the node's element carries the scope mark and every node's element its owner.
+const resolveIn = async ( html, owner, finder ) => {
+	await page.setContent( html );
+	return page.evaluate( ( [ src, f, own, attr ] ) => {
+		document.querySelectorAll( '[data-owner]' ).forEach( ( e ) => e.setAttribute( 'data-fill-owner', e.getAttribute( 'data-owner' ) ) );
+		document.querySelector( `[data-owner="${ own }"]` ).setAttribute( attr, own );
+		// eslint-disable-next-line no-new-func
+		const resolve = new Function( `return (${ src })` )();
+		return resolve( f )?.getAttribute( 'data-id' ) ?? null;
+	}, [ resolveFinder.toString(), scopeFinder( finder, scopeSelector( owner ) ), String( owner ), SCOPE_ATTR ] );
+};
+const finderOf = ( cal, slot, index = 3 ) => {
+	const nodes = [ node( index, 'b', { tpl: 'Root/1#0' } ) ];
+	deriveSlotTargets( { nodes, calFor: () => cal } );
+	return nodes[ 0 ].targets.find( ( t ) => t.slot === slot ).finder;
+};
+
+test( 'MUST FAIL before derived slots: the glyph is the one drawing in the node\'s draft element, never one inside another node\'s element', async () => {
+	const f = finderOf( ICON, '.sgs-icon__shape > .sgs-icon__glyph' );
+	assert.equal( await resolveIn( '<span data-owner="3"><svg data-id="g" width="22" height="22"><path d="M0 0h1"/></svg></span>', 3, f ), 'g' );
+	assert.equal( await resolveIn( '<span data-owner="3"><svg data-id="a" width="9" height="9"></svg><svg data-id="b" width="9" height="9"></svg></span>', 3, f ), null, 'two drawings of a part that is not repeated: none' );
+	assert.equal( await resolveIn( '<div data-owner="3"><svg data-id="g" width="22" height="22"></svg><span data-owner="4"><svg data-id="c" width="9" height="9"></svg></span></div>', 3, f ), 'g', 'the child node\'s drawing is its own' );
+	assert.equal( await resolveIn( '<div data-owner="3"><span data-owner="4"><svg data-owner="3" data-id="s" width="9" height="9"></svg></span></div>', 3, f ), null, 'a stamp on the drawing itself does not make the child node drawing this node one' );
+	assert.equal( await resolveIn( '<div data-owner="3"><svg data-id="h" style="display:none"></svg><img data-id="i" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="5" height="5"></div>', 3, f ), 'i', 'a hidden drawing is not drawn' );
+} );
+
+test( 'a part inside a repeated item reads the first drawing when every drawing is a copy of one template element', async () => {
+	const f = finderOf( NAV, '.bar > .item:nth-of-type(2) > .root > .toggle > .caret > svg' );
+	const items = ( a, b ) => `<nav data-owner="3"><a data-dc-tpl="47">Home</a><a data-dc-tpl="47">Shop<span data-dc-tpl="${ a }"><svg data-id="c1" width="11" height="11"></svg></span></a><a data-dc-tpl="47">Trade<span data-dc-tpl="${ b }"><svg data-id="c2" width="11" height="11"></svg></span></a></nav>`;
+	assert.equal( await resolveIn( items( 52, 52 ), 3, f ), 'c1' );
+	assert.equal( await resolveIn( items( 52, 53 ), 3, f ), null, 'drawings of two templates: no one part' );
+	assert.equal( await resolveIn( items( 52, 52 ), 3, finderOf( ICON, '.sgs-icon__shape > .sgs-icon__glyph' ) ), null, 'a part not in a repeated item takes no copy' );
+} );
+
+test( 'MUST FAIL before wrapper slots: the caret box is the drawing\'s parent holding it alone, inside the node\'s element', async () => {
+	const f = finderOf( NAV, '.bar > .item:nth-of-type(2) > .root > .toggle > .caret' );
+	const items = ( inner ) => `<nav data-owner="3"><a data-dc-tpl="47">Shop${ inner }</a><a data-dc-tpl="47">Trade${ inner.replace( 'data-id="w"', 'data-id="w2"' ) }</a></nav>`;
+	assert.equal( await resolveIn( items( '<span data-dc-tpl="52" data-id="w" style="opacity:.6"><svg width="11" height="11"></svg></span>' ), 3, f ), 'w' );
+	assert.equal( await resolveIn( items( '<span data-dc-tpl="52" data-id="w"><svg width="11" height="11"></svg><i>x</i></span>' ), 3, f ), null, 'a parent holding more than the drawing is not its box' );
+	assert.equal( await resolveIn( '<nav data-owner="3" data-id="n"><svg width="11" height="11"></svg></nav>', 3, f ), null, 'the node\'s own element is never the box' );
+} );

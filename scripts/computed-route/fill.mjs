@@ -49,6 +49,7 @@ import { dimensionWrites } from './lib/fill-dimensions.mjs';
 import { heightFloorWrites } from './lib/fill-height-floor.mjs';
 import { gridTrackWrites, confirmable } from './lib/fill-grid-tracks.mjs';
 import { inventoryModel } from './lib/skeleton-model.mjs';
+import { deriveSlotTargets, dropSharedReads } from './lib/fill-derived-slots.mjs';
 import { partMarginWrites } from './lib/fill-part-margin.mjs';
 import { layerRotationWrites } from './lib/fill-layer-rotation.mjs';
 import { restRotateWrites } from './lib/fill-rest-rotate.mjs';
@@ -254,6 +255,11 @@ export async function fillSurface( o ) {
 		// from it) and the place of each slot's draft element (a part drawn outside its block's).
 		const invFile = o.skeleton.replace( /\.skeleton\.json$/, '.inventory.json' );
 		const inventory = invFile !== o.skeleton && fs.existsSync( invFile ) ? JSON.parse( fs.readFileSync( invFile, 'utf8' ) ) : null;
+		// The parts no draftSlots finder names, found by the block's own markup inside the node's draft element (a drawing, the
+		// content band, the element its children render in: lib/fill-derived-slots.mjs).
+		const knownBlock = db?.prepare( 'SELECT 1 AS found FROM blocks WHERE slug = ?' );
+		const derivedSlots = deriveSlotTargets( { nodes, calFor, m: inventory ? inventoryModel( inventory ) : null, isBlock: ( slug ) => !! knownBlock?.get( slug ) } );
+		derivedSlots.derived.length && log( `derived ${ derivedSlots.derived.length } part slot(s) no finder named: ${ derivedSlots.derived.map( ( d ) => `${ d.block } #${ d.index } ${ d.slot } (${ d.kind })` ).join( '; ' ) }` );
 		const reads = await readDraft( { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, log } );
 		// FR-48-69: a state declaration the draft never paints (intake.json `draftDefects`) is built from the code value, as a code look.
 		maskHiddenVariants( reads, nodes, facts, intakeParts.rootComponent );
@@ -263,6 +269,8 @@ export async function fillSurface( o ) {
 		sumAbsorbedPadding( reads, nodes ).forEach( ( line ) => log( `absorbed wrapper: ${ line }` ) );
 		// The layers a block took in as its overlay are one stack at the overlay's slot, the top layer first.
 		stackOverlayLayers( reads, nodes ).forEach( ( line ) => log( `overlay stack: ${ line }` ) );
+		// A child host read at the node's own element leaves the root's properties to the root's read.
+		dropSharedReads( reads, nodes ).forEach( ( line ) => log( `one box: ${ line }` ) );
 		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent } );
 		const ledgerFile = path.join( buildDir, 'qa', 'divergences.json' );
 		// The fixtures the site look drew each block from (the plain block, lib/setting-record.mjs::recordFixtures).
@@ -402,7 +410,7 @@ export async function fillSurface( o ) {
 		const shop = shopPartWrites( { record: shopRecord, nodes, flat, refOf, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), writes: result.writes } );
 		result.writes.push( ...shop.writes );
 		result.unmapped.push( ...shop.unmapped );
-		result.notes.push( ...shop.notes, ...shopTargets.notes );
+		result.notes.push( ...shop.notes, ...shopTargets.notes, ...derivedSlots.notes );
 		// RF7: the part-look mode rules of the shop blocks this tree holds (what a card or the buy box draws: a wishlist heart, a brand
 		// overlay, a saving badge, the button's words; the header's basket drawer; the account page and its signed-in views), and the
 		// looks of a block with no calibration file (the shop's filter chips and sort select), from part-look's own offline read of the

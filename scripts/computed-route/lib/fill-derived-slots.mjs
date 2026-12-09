@@ -1,0 +1,210 @@
+// Derived slot finders (Spec 48 FR-48-6): a calibrated part of a block that no draftSlots finder names is read at the draft
+// element the block's own markup places it at, found by structure inside the node's draft element, never by a name or a hand
+// list. The parts the shop look derives the same way are lib/part-look-derive.mjs's. Two kinds, each from the block's setting
+// record (its calibrated element paths) and the draft:
+//   graphic  a slot whose element is a drawing or a picture (its path ends in `svg` or `img`), or a wrapper that only sizes one
+//            (every setting calibrated there paints a size, and its only element child is such a slot): the one drawing the
+//            node's draft element holds outside every other node's element. A slot inside a repeated item of the block (a step
+//            with :nth-of-type before its last) is the first of the draft's drawings when they are all copies of one template
+//            element (the caret every submenu item draws).
+//   wrapper  a painted slot whose only element child is a drawing (the caret's turning, half-faded box round its svg): the
+//            drawing's parent in the draft, when that parent holds the drawing alone inside the node's element.
+//   band     the block's content band (`cal.contentBand`, the element its children sit in) where the look does not hold it as
+//            the root's box: the nearest draft element holding every child node's element, when it lies inside the node's own.
+//   host     for a block with no band setting, the element of its own markup its children render in (in the look, the last
+//            own element before another block's root): the nearest draft element holding every child node's element when it lies
+//            inside the node's own; when the children sit directly in the node's own element (the draft draws root and host
+//            as one box), that element, its read dropping every property a root setting paints, so each is written once.
+// A slot some finder already reads is left alone, and each derived target is listed with its kind for the report.
+import { LOOSE } from './resolve.mjs';
+import { calSameBox } from './fill-same-box.mjs';
+import { finderKind } from './fill-skeleton.mjs';
+import { longhandsOf } from './css-families.mjs';
+
+export const GRAPHIC_TAGS = [ 'svg', 'img' ];
+const STEP = ' > ';
+const steps = ( p ) => ( '' === p ? [] : String( p ).split( STEP ) );
+const tagOf = ( step ) => /^([a-z][a-z0-9-]*)/.exec( step ?? '' )?.[ 1 ] ?? null;
+const SIZE = /^(width|height|min-width|min-height|max-width|max-height)$/;
+
+// The block's element paths a setting is calibrated at (no pseudo-element, which no draft element is).
+function slotsOf( cal ) {
+	const out = new Set();
+	for ( const s of Object.values( cal?.settings || {} ) ) {
+		for ( const p of s.slots?.length ? s.slots : [ s.slot ?? '' ] ) {
+			'' !== p && ! String( p ).includes( '::' ) && out.add( p );
+		}
+	}
+	return [ ...out ];
+}
+
+// The element paths of the look directly under a path.
+const childPaths = ( cal, p ) => Object.keys( cal?.elements || {} ).filter( ( k ) => ! k.includes( '::' ) && k.startsWith( `${ p }${ STEP }` ) && steps( k ).length === steps( p ).length + 1 );
+
+// Whether a slot is the block's drawing, or a wrapper that only sizes its one drawing.
+export function graphicSlot( cal, p ) {
+	if ( GRAPHIC_TAGS.includes( tagOf( steps( p ).at( -1 ) ) ) ) {
+		return true;
+	}
+	const props = Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( p ) ) ).map( ( s ) => s.property );
+	const kids = childPaths( cal, p );
+	return props.length > 0 && props.every( ( x ) => SIZE.test( x ) ) && 1 === kids.length && graphicSlot( cal, kids[ 0 ] );
+}
+
+// Whether a slot sits inside a repeated item of the block (an :nth-of-type step before its last).
+export const repeatedSlot = ( p ) => steps( p ).slice( 0, -1 ).some( ( s ) => /:nth-of-type\(/.test( s ) );
+
+// In-page (a `js` finder, run with the node's draft element as `root`): the drawing a graphic slot reads. `owner` is the node's
+// index: a drawing inside another node's element (stamped data-fill-owner by the read) is that node's. `repeated`: the first
+// drawing when every drawing is a copy of one template element (the nearest data-dc-tpl at or above it), else only a lone one.
+export function graphicIn( root, owner, repeated ) {
+	const shown = ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility;
+	// The element above the drawing that a read stamped: a stamp on the drawing itself may be this very finder's.
+	const ownerOf = ( e ) => e.parentElement?.closest( '[data-fill-owner]' )?.getAttribute( 'data-fill-owner' );
+	const all = [ ...root.querySelectorAll( 'svg, img' ) ].filter( ( e ) => shown( e ) && ! e.parentElement?.closest( 'svg' ) && String( owner ) === ownerOf( e ) );
+	if ( 1 === all.length ) {
+		return all[ 0 ];
+	}
+	if ( ! repeated || ! all.length ) {
+		return null;
+	}
+	const tplOf = ( e ) => e.closest( '[data-dc-tpl]' )?.getAttribute( 'data-dc-tpl' ) ?? null;
+	const first = tplOf( all[ 0 ] );
+	return null !== first && all.every( ( e ) => tplOf( e ) === first ) ? all[ 0 ] : null;
+}
+
+// Whether a slot is a painted box round one drawing (not a graphic slot itself: its settings paint more than a size).
+export function wrapperSlot( cal, p ) {
+	const kids = childPaths( cal, p );
+	return ! graphicSlot( cal, p ) && 1 === kids.length && GRAPHIC_TAGS.includes( tagOf( steps( kids[ 0 ] ).at( -1 ) ) );
+}
+
+// In-page: the element a wrapper slot reads, the parent of the drawing `find` (graphicIn) picks when it holds that drawing
+// alone and lies inside the node's element.
+export function wrapperIn( root, owner, repeated, find ) {
+	const d = find( root, owner, repeated );
+	const p = d?.parentElement;
+	return p && p !== root && root.contains( p ) && 1 === p.children.length ? p : null;
+}
+
+// The `js` finder for a wrapper slot of node `owner`.
+export const wrapperFinder = ( owner, repeated ) => ( { js: `( root ) => ( ${ wrapperIn.toString() } )( root, ${ JSON.stringify( String( owner ) ) }, ${ !! repeated }, ${ graphicIn.toString() } )` } );
+
+// The `js` finder for a graphic slot of node `owner`.
+export const graphicFinder = ( owner, repeated ) => ( { js: `( root ) => ( ${ graphicIn.toString() } )( root, ${ JSON.stringify( String( owner ) ) }, ${ !! repeated } )` } );
+
+// The nearest inventory element holding every key (null when none, or a key the inventory lacks).
+function holderOf( m, keys ) {
+	const chain = ( k ) => {
+		const out = [];
+		for ( let e = m.byKey[ k ]; e; e = m.byKey[ e.parentKey ] ) {
+			out.push( e.key );
+		}
+		return out;
+	};
+	const chains = keys.map( chain );
+	if ( ! chains.length || chains.some( ( c ) => ! c.length ) ) {
+		return null;
+	}
+	return chains[ 0 ].find( ( k ) => chains.every( ( c ) => c.includes( k ) ) ) ?? null;
+}
+
+// The element of a block's own markup its children render in: in the look, the own path just before a step that is another
+// block's root (`.sgs-<name>` for a block `sgs/<name>` isBlock knows). null when the children render in the root, in more than
+// one place, or the look draws none.
+export function childHost( cal, block, isBlock ) {
+	const other = ( step ) => {
+		const name = /^\.sgs-([a-z0-9-]+)(?=[.:[]|$)/.exec( step ?? '' )?.[ 1 ];
+		return !! name && `sgs/${ name }` !== block && !! isBlock( `sgs/${ name }` );
+	};
+	const hosts = new Set();
+	for ( const k of Object.keys( cal?.elements || {} ) ) {
+		const s = steps( k );
+		const at = k.includes( '::' ) || k.startsWith( '@' ) ? -1 : s.findIndex( other );
+		at >= 0 && hosts.add( s.slice( 0, at ).join( STEP ) );
+	}
+	return 1 === hosts.size ? [ ...hosts ][ 0 ] || null : null;
+}
+
+// The longhands a block's settings paint at its root.
+const rootProps = ( cal ) => [ ...new Set( Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).includes( '' ) ).flatMap( ( s ) => longhandsOf( s.property ) ) ) ];
+
+// Drops, in place, from each derived host read at the node's own element (a target's `drop`) the properties the root's read
+// writes: its styles and declarations at every width and its state looks. Returns a line per target.
+export function dropSharedReads( reads, nodes ) {
+	const lines = [];
+	for ( const t of nodes.flatMap( ( n ) => n.targets ) ) {
+		if ( ! t.drop?.length ) {
+			continue;
+		}
+		const strip = ( o ) => o && t.drop.forEach( ( p ) => delete o[ p ] );
+		for ( const w of Object.keys( reads?.widths || {} ) ) {
+			strip( reads.widths[ w ]?.[ t.id ]?.styles );
+			strip( reads.declared?.[ w ]?.[ t.id ] );
+		}
+		for ( const w of Object.keys( reads?.states || {} ) ) {
+			( reads.states[ w ]?.looks?.[ t.id ] || [] ).forEach( ( l ) => {
+				strip( l.declared );
+				strip( l.rendered );
+			} );
+		}
+		lines.push( `${ t.id } read at the node's own element without ${ t.drop.length } root propert${ 1 === t.drop.length ? 'y' : 'ies' }` );
+	}
+	return lines;
+}
+
+// Adds each node's derived targets (lib/fill-skeleton.mjs::skeletonNodes shape) and returns what was derived and what was not:
+// { derived: [ { index, block, slot, kind } ], notes: [ text ] }. nodes: skeletonNodes; calFor: ( block ) => calibration;
+// m: the surface's inventory model (lib/skeleton-model.mjs::inventoryModel), or null (no band or host is derived); isBlock:
+// ( slug ) => whether a block of that name exists (the framework DB's blocks table).
+export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => false } ) {
+	const derived = [];
+	const notes = [];
+	for ( const n of nodes ) {
+		const root = n.targets.find( ( t ) => '' === t.slot );
+		if ( ! root ) {
+			continue;
+		}
+		let cal = null;
+		try {
+			cal = calFor( n.name );
+		} catch ( e ) {
+			cal = null;
+		}
+		if ( ! cal ) {
+			continue;
+		}
+		const taken = new Set( n.targets.map( ( t ) => LOOSE( t.slot ) ) );
+		const add = ( slot, finder, kind, drop = null ) => {
+			n.targets.push( { id: `${ n.index }:${ slot }`, index: n.index, slot, finder, scoped: true, state: null, derived: kind, ...( drop ? { drop } : {} ) } );
+			taken.add( LOOSE( slot ) );
+			derived.push( { index: n.index, block: n.name, slot, kind } );
+		};
+		for ( const slot of slotsOf( cal ) ) {
+			if ( ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) ) {
+				add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic' );
+			} else if ( ! taken.has( LOOSE( slot ) ) && wrapperSlot( cal, slot ) ) {
+				add( slot, wrapperFinder( n.index, repeatedSlot( slot ) ), 'wrapper' );
+			}
+		}
+		const host = cal.contentBand ? null : childHost( cal, n.name, isBlock );
+		const band = cal.contentBand || host;
+		if ( ! band || taken.has( LOOSE( band ) ) || calSameBox( cal, '', band ) || ! m ) {
+			continue;
+		}
+		const kind = host ? 'host' : 'band';
+		const own = 'tpl' === finderKind( root.finder ) ? root.finder.tpl : null;
+		const kids = n.children.map( ( i ) => nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder ).filter( ( f ) => f && 'tpl' === finderKind( f ) ).map( ( f ) => f.tpl );
+		if ( ! own || ! kids.length || kids.length !== n.children.length ) {
+			kids.length !== n.children.length && own && notes.push( `${ n.name } #${ n.index }: its ${ host ? 'child host' : 'content band' } is not derived, since a child node names no exact draft element` );
+			continue;
+		}
+		const holder = holderOf( m, kids );
+		if ( holder && holder !== own && ! kids.includes( holder ) && holderOf( m, [ holder, own ] ) === own ) {
+			add( band, { tpl: holder }, kind );
+		} else if ( host && holder === own ) {
+			add( band, { tpl: own }, kind, rootProps( cal ) );
+		}
+	}
+	return { derived, notes };
+}
