@@ -800,9 +800,6 @@
 			{
 				"pickerStyle": "outlined",
 				"pickerSwatchStyle": "tile"
-			},
-			{
-				"buyboxLayout": "configurator"
 			}
 		],
 		"inner": [
