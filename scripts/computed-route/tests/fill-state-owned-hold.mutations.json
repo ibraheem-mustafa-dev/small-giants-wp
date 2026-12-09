@@ -1,0 +1,3 @@
+[
+	{"file": "lib/fill-state.mjs", "find": "if ( 'gap' === res.status && ! gap && decidedByOwner( args ) ) {", "replace": "if ( false ) {", "why": "an owned hover colour is a gap that drops the ground held with it"}
+]

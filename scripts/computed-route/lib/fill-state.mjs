@@ -22,7 +22,7 @@
 // change no setting holds is a named `default-state` gap.
 
 import { setAttr, refOf, walk } from './tree.mjs';
-import { resolveProperty, knownPaths, notPainted, canon, PX_TOL, INHERITED } from './fill-prop.mjs';
+import { resolveProperty, knownPaths, notPainted, canon, PX_TOL, INHERITED, OWNED } from './fill-prop.mjs';
 import { initialOf, paintedProps } from './css-families.mjs';
 import { sameValue } from '../../parity/lib/compare.mjs';
 import { LOOSE } from './resolve.mjs';
@@ -224,6 +224,17 @@ function holdSlots( cal, node, slot, prop, rest ) {
 	return [ ...new Set( [ slot, ...alternateSlots( cal, prop, rest ), ...carried ] ) ];
 }
 
+// Whether the resolver's only answer for a property is a setting the node's content writer decided (lib/fill-prop.mjs::OWNED):
+// the same question with nothing owned writes only owned settings.
+function decidedByOwner( args ) {
+	const owned = OWNED.get( args.node );
+	if ( ! owned ) {
+		return false;
+	}
+	const free = resolveProperty( { ...args, owned: {} } );
+	return 'written' === free.status && free.writes.length > 0 && free.writes.every( ( w ) => Object.hasOwn( owned, w.attr ) );
+}
+
 // Holds the block's own interaction looks the draft does not have on one target (see the header). Returns { writes,
 // unmapped, held }; a property the draft's state declares is the state pass's, and a property whose resting value is the
 // element's colour follows the colour (currentcolor), so it is held with it when no setting of its own resolves.
@@ -275,7 +286,15 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 			// button's words turn light with the button), not at its own resting value, which the draft never shows there.
 			const above = ancestorLook( reads, rec, target, state, prop );
 			const inherited = above && [ ...stateDrafts( reads, above.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && d.prop === prop )?.perWidth;
-			plan.push( { prop, res: gap ? { status: 'gap', gap } : resolveProperty( { node, block: rec.name, prop, draft: inherited ?? rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) } );
+			const args = { node, block: rec.name, prop, draft: inherited ?? rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) };
+			const res = gap ? { status: 'gap', gap } : resolveProperty( args );
+			// A value only the settings a content writer decided could paint (a brand glyph's hover colour, lib/fill-brand-glyph.mjs)
+			// is held by that decision: it is no gap, and it does not drop the ground held with it.
+			if ( 'gap' === res.status && ! gap && decidedByOwner( args ) ) {
+				out.held.push( { node: ref, slot: target.slot, prop, state, reason: `default-state: ${ prop } on ${ state } is held by the setting a content writer decided from the draft` } );
+				continue;
+			}
+			plan.push( { prop, res } );
 		}
 		// A state setting the node holds also paints other properties of its element (the record's `effects`: an icon's hover ground,
 		// which its border takes on hover while no border colour of its own is set). Those follow the written value, which no default
