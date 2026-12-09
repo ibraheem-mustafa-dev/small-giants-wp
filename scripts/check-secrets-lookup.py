@@ -63,6 +63,7 @@ EXEMPT: Dict[Tuple[str, str], str] = {
     ("plugins/sgs-blocks/scripts/lib/site_secrets.py", "key"): "conventional_secrets: the one Python fallback for a name with no entry",
     ("scripts/local-wp/scratch-mirror.sh", "path"): "writes and reads the login file of a scratch copy and of its committed mirror, whose entries name <name>.env",
     ("scripts/local-wp/scratch-mirror.sh", "key"): "writes both key spellings of a scratch copy's name into its own login file",
+    ("scripts/computed-route/lib/intake-siteinfo-shape.mjs", "key"): "addressParts upper-cases a postcode to compare two spellings of one address; no secrets lookup",
 }
 
 
