@@ -1,10 +1,12 @@
 #!/usr/bin/env python
-"""PreToolUse(Bash) — every project commit gate in ONE process.
+"""PreToolUse(Bash|PowerShell) — every project command gate in ONE process.
 
 Each hook used to be its own Python start-up (~135 ms) on EVERY Bash call. This
-runner is the only registered entry: it exits at once unless the command is a
-`git commit`, then runs each gate's own `main()` in-process against the same
-payload. The first gate that denies wins; stderr warnings pass through.
+runner is the only registered entry. On every Bash or PowerShell command it
+runs process-kill-guard.py (stop a process only by its own id); then it exits at
+once unless the command is a Bash `git commit`, and runs each commit gate's own
+`main()` in-process against the same payload. The first gate that denies wins;
+stderr warnings pass through.
 
 The gates stay separate files with their own `--self-test`s:
   - git-path-scope-guard.py   — a commit must be path-scoped (shared worktree)
@@ -57,9 +59,15 @@ def run(raw):
         data = json.loads(raw) if raw.strip() else {}
     except Exception:
         return ""
-    if data.get("tool_name") != "Bash":
+    if data.get("tool_name") not in ("Bash", "PowerShell"):
         return ""
     cmd = (data.get("tool_input") or {}).get("command", "")
+    # Every command: a process may be stopped only by its own id (process-kill-guard.py).
+    kill = _run_gate(_load("process-kill-guard.py"), raw)
+    if '"deny"' in kill:
+        return kill
+    if data.get("tool_name") != "Bash":
+        return ""
     scope = _load("git-path-scope-guard.py")
     if not isinstance(cmd, str) or not scope._GIT_COMMIT.search(cmd):
         return ""
@@ -88,6 +96,10 @@ def _self_test():
         ("unscoped `git -C` commit is denied", payload('git -C . commit -m "x"'), True),
         ("path-scoped commit with nothing staged passes", payload('git commit -m "x" -- nothing.txt'), False),
         ("non-Bash tool is ignored", json.dumps({"tool_name": "Edit", "tool_input": {}}), False),
+        ("a kill by command line is denied", payload("pkill -f serve-draft.mjs"), True),
+        ("a PowerShell kill by query is denied", json.dumps({"tool_name": "PowerShell", "tool_input": {"command": "Get-Process node | Stop-Process"}}), True),
+        ("a kill by id passes", payload("kill 4242"), False),
+        ("a PowerShell commit runs no commit gate", json.dumps({"tool_name": "PowerShell", "tool_input": {"command": 'git co' + 'mmit -m "x"'}}), False),
     ]
     failed = 0
     for name, raw, want_deny in cases:
