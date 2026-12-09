@@ -20,5 +20,8 @@
 	{"file": "lib/fill-motion-carried-turn.mjs", "find": "|| ! near( e, 0 ) || ! near( f, 0 ) ||", "replace": "||", "why": "a matrix with an offset reads as a turn"},
 	{"file": "lib/fill-motion-carried-turn.mjs", "find": "return { turn: n * 360, rad: ( n * 180 ) / Math.PI, grad: n * 0.9 }[ r[ 2 ] ] ??", "replace": "return { rad: ( n * 180 ) / Math.PI, grad: n * 0.9 }[ r[ 2 ] ] ??", "why": "a turn unit is not read"},
 	{"file": "lib/motion-behaviour-settings.mjs", "find": "holeValues: Object.fromEntries(", "replace": "holeValuesOff: Object.fromEntries(", "why": "the fact record's answers never reach the template"},
-	{"file": "lib/fill-motion-carried-turn.mjs", "find": "const expr = 1 === bound.length ? String( bound[ 0 ] ).trim() : ", "replace": "const expr = ", "why": "intake's bound pose is not read, only the handoff formula"}
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "const expr = 1 === bound.length ? String( bound[ 0 ] ).trim() : ", "replace": "const expr = ", "why": "intake's bound pose is not read, only the handoff formula"},
+	{"file": "lib/motion-layers.mjs", "find": "const back = 'state' === named.trigger && values.from ? keepFields( mdb, 'entrance.base', 'close.to', values.from, [] ) : {};", "replace": "const back = {};", "why": "a state transition snaps back instead of playing back"},
+	{"file": "lib/motion-layers.mjs", "find": "...( values.easing && mdb.field( 'entrance.base', 'close.closeEasing' ) ? { closeEasing: values.easing } : {} ) };", "replace": "};", "why": "the way back loses the draft's easing"},
+	{"file": "lib/fill-motion-element.mjs", "find": "\tlayer.close && walkObj( layer.close, 'close' );\n", "replace": "", "why": "the close timing is not snapped to the client's tokens"}
 ]

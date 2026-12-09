@@ -48,6 +48,7 @@ test( 'MUST FAIL: a round ring\'s state turn is the turning icon\'s expanded ent
 	assert.equal( base.values.from?.rotate ?? 0, 0 );
 	assert.equal( base.values.duration, 'token:duration.medium', '300ms is the client\'s medium duration' );
 	assert.equal( base.values.easing, SPRING );
+	assert.deepEqual( base.close, { to: { rotate: 0 }, closeDuration: 'token:duration.medium', closeEasing: SPRING }, 'the transition plays back to rest on the same timing when the item closes' );
 	assert.equal( validateMotionWrite( motion, schema ).valid, true );
 	assert.equal( out.unmapped.filter( ( u ) => 'TR-025' === u.value ).length, 0 );
 	assert.ok( out.notes.some( ( n ) => /36px circle, so the turn is the turn of what it holds, the turning-icon part, on the state its aria-expanded names/.test( n.text ) ) );

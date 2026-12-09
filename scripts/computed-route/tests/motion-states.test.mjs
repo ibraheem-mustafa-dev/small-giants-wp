@@ -163,7 +163,7 @@ test( 'MUST FAIL: a transition on a published state is a state layer holding its
 	assert.deepEqual( at( flat, 'burger' ).entrance.base, { trigger: 'state', state: 'menu-open', values: { duration: 'token:duration.fast', easing: 'token:easing.default' }, preset: 'state-burger-morph' } );
 	const turn = rec( 'TR-2', { mechanism: 'css-transition', element: { dc: 'Site', template_tpl_id: '13' }, trigger: { type: 'state', detail: 'toggle', state_keys: [ 'expanded' ] }, properties: [ { property: 'transform', from: 'rotate(0deg)', to: 'rotate(45deg)' } ], duration_ms: 350 } );
 	const icon = run( [ node( 0, 'sgs/accordion', '10', { '.sgs-accordion__turning-icon': { tpl: 'Site/13#0' } } ) ], [ turn ] );
-	assert.deepEqual( at( icon.flat, 'turning-icon' ).entrance.base, { trigger: 'state', state: 'expanded', values: { from: { rotate: 0 }, to: { rotate: 45 }, duration: 'token:duration.medium', easing: 'token:easing.default' }, preset: 'state-icon-turn' } );
+	assert.deepEqual( at( icon.flat, 'turning-icon' ).entrance.base, { trigger: 'state', state: 'expanded', values: { from: { rotate: 0 }, to: { rotate: 45 }, duration: 'token:duration.medium', easing: 'token:easing.default' }, close: { to: { rotate: 0 }, closeDuration: 'token:duration.medium', closeEasing: 'token:easing.default' }, preset: 'state-icon-turn' }, 'the transition plays back to rest on its own timing when the state is left' );
 	const opening = run( [ node( 0, 'sgs/nav-bar-menu', '10', { [ PANEL ]: { tpl: 'Site/12#0' } } ) ], [ burger ] );
 	assert.equal( opening.out.writes.length, 0 );
 	assert.match( opening.out.unmapped[ 0 ].reason, /state transition/, 'a transition on an open part is a timing for the block\'s own setting' );

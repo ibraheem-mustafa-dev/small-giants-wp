@@ -33,6 +33,7 @@ export function snapLayer( layer, fieldOf, ctx, prefer ) {
 		}
 	};
 	walkObj( layer.values, 'values' );
+	layer.close && walkObj( layer.close, 'close' );
 	for ( const dev of Object.values( layer.devices || {} ) ) {
 		walkObj( dev, 'values' );
 	}
