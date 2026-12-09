@@ -15,6 +15,7 @@ import { proposalContext, assertSkeletonPaints } from './skeleton-context.mjs';
 import { assertCurrent, sourcesOf } from './freshness.mjs';
 import { fingerprintsOf } from './identity.mjs';
 import { prepareLooks } from './setting-record.mjs';
+import { withSiteIds } from './intake-pagemap-regen.mjs';
 
 // The template keys (`<component>/<tpl>`) whose own animation loops a translate for ever, from intake.json's re-derived
 // motion inventory (`inventory.animations.records`, FR-48-25): the mechanism of a marquee track, read from the record, never
@@ -33,10 +34,10 @@ const savedBreakpoints = ( repo, client ) => {
 	const file = path.join( repo, 'sites', client, 'build', 'intake', 'intake.json' );
 	return fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ).breakpoints || [] : [];
 };
-// The page map in the client's saved intake.json: which surface is a choice flow or a block-owned part (lib/skeleton-surface-role.mjs).
+// The page map in the client's saved intake.json, with the ids the site build wrote (lib/intake-pagemap-regen.mjs::withSiteIds): which surface is a choice flow or a block-owned part (lib/skeleton-surface-role.mjs).
 const savedPageMap = ( repo, client ) => {
 	const file = path.join( repo, 'sites', client, 'build', 'intake', 'intake.json' );
-	return fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ).pageMap || [] : [];
+	return fs.existsSync( file ) ? withSiteIds( { repo, client, rows: JSON.parse( fs.readFileSync( file, 'utf8' ) ).pageMap || [] } ) : [];
 };
 
 // o: { client, db, repo?, skeletons (intake.json's `skeletons`: { <slug>: { id, kind, name } }), motion? (loopingKeys), picks? ({ surface: { key:
@@ -109,9 +110,9 @@ export const blocksOfRows = ( skeletons ) => [ ...new Set( Object.values( skelet
 // intake.json with its `skeletons` proposed again offline and collapsed as the intake run collapses them. A surface
 // whose inventory was not saved keeps its old entry and is listed in `missing`. The looks the saved rows name are built first in one parallel batch (`prepare`, lib/setting-record.mjs::prepareLooks):
 // the proposal itself builds each missing look on its own, minutes a block. Returns { intake, missing, before, after }.
-export function refreshIntakeSkeletons( { intake, client, db, repo = REPO, allowMissingPaint = [], prepare = prepareLooks } ) {
+export function refreshIntakeSkeletons( { intake, client, db, repo = REPO, allowMissingPaint = [], prepare = prepareLooks, propose = undefined } ) {
 	prepare( blocksOfRows( intake.skeletons ), client, { repo } );
-	const run = rerunSkeletons( { client, db, repo, allowMissingPaint, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), breakpoints: intake.breakpoints || [], pageMap: intake.pageMap || [] } );
+	const run = rerunSkeletons( { client, db, repo, allowMissingPaint, propose, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), breakpoints: intake.breakpoints || [], pageMap: withSiteIds( { repo, client, rows: intake.pageMap || [] } ) } );
 	const entries = Object.keys( intake.skeletons ).filter( ( slug ) => ! run.absorbed[ slug ] ).map( ( slug ) => run.surfaces[ slug ]?.entry || { surface: slug, ...intake.skeletons[ slug ] } );
 	const c = collapseSkeletons( entries );
 	return { intake: { ...intake, skeletons: c.skeletons }, missing: run.missing, before: c.before, after: c.after };

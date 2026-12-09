@@ -12,7 +12,8 @@ import { fileURLToPath } from 'url';
 import { proposePageMap, pageMapProblems } from './intake-pagemap.mjs';
 import { safeRowId, renderReview, factTemplate } from './intake-review.mjs';
 import { carryOver, withUnappliedMarks } from './intake-review-carry.mjs';
-import { rowKey } from './site-build-map.mjs';
+import { readIdsSite, rowKey, rowsForSite } from './site-build-map.mjs';
+import { readTargets } from './site-targets.mjs';
 import { loadAjv, schemaProblems } from './handoff.mjs';
 import { builderMissing, uniqueRowIds } from './intake-missing.mjs';
 import { STAGES } from './intake-run-stages.mjs';
@@ -74,6 +75,15 @@ export const carryIds = ( rows, current ) => {
 	const ids = new Map( current.map( ( r ) => [ rowKey( r ), r.id ] ) );
 	return rows.map( ( r ) => ( { ...r, id: ids.get( rowKey( r ) ) ?? null } ) );
 };
+
+// The intake record's page-map rows with the WordPress ids the site build wrote to the client's page-map.json, so a skeleton
+// can name a post by id (a modal frame's `modalRef`, lib/skeleton-openers.mjs). `site`: the site the skeleton is for; ids written for
+// another site are left out (lib/site-build-map.mjs::rowsForSite). A row with no built post keeps no id.
+export function withSiteIds( { repo, client, rows, site = null, targets = undefined } ) {
+	const file = path.join( repo, 'sites', client, 'build', 'page-map.json' );
+	const built = fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [];
+	return carryIds( rows, site ? rowsForSite( built, readIdsSite( file ), site, targets ?? readTargets() ) : built );
+}
 
 // What changed between two maps, by row key: [ 'added <key>', 'removed <key>', '<key>: <field> <before> -> <after>' ].
 export function mapChanges( before, after ) {

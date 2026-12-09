@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/intake-pagemap-regen.mjs",
+		"find": "return carryIds( rows, site ? rowsForSite( built, readIdsSite( file ), site, targets ?? readTargets() ) : built );",
+		"replace": "return carryIds( rows, built );",
+		"why": "ids of another site are kept"
+	},
+	{
+		"file": "lib/intake-pagemap-regen.mjs",
+		"find": "const built = fs.existsSync( file ) ?",
+		"replace": "const built = false ?",
+		"why": "the built ids are not read"
+	},
+	{
+		"file": "lib/intake-pagemap-regen.mjs",
+		"find": "const built = fs.existsSync( file ) ?",
+		"replace": "const built = true ?",
+		"why": "a missing map is read"
+	},
+	{
+		"file": "lib/intake-pagemap-regen.mjs",
+		"find": "site, targets ?? readTargets() )",
+		"replace": "site, {} )",
+		"why": "a mirror shares no ids"
+	},
+	{
+		"file": "skeleton.mjs",
+		"find": "pageMap: withSiteIds( { repo, client, rows: intake.pageMap || [], site } ),",
+		"replace": "pageMap: intake.pageMap || [],",
+		"why": "intake's own page map holds no ids"
+	},
+	{
+		"file": "skeleton.mjs",
+		"find": "intakeContext( { client, surface, repo, site } )",
+		"replace": "intakeContext( { client, surface, repo } )",
+		"why": "the run's site is not passed"
+	},
+	{
+		"file": "lib/skeleton-rerun.mjs",
+		"find": "withSiteIds( { repo, client, rows: JSON.parse( fs.readFileSync( file, 'utf8' ) ).pageMap || [] } )",
+		"replace": "JSON.parse( fs.readFileSync( file, 'utf8' ) ).pageMap || []",
+		"why": "the saved page map holds no ids"
+	},
+	{
+		"file": "lib/skeleton-rerun.mjs",
+		"find": "pageMap: withSiteIds( { repo, client, rows: intake.pageMap || [] } )",
+		"replace": "pageMap: intake.pageMap || []",
+		"why": "a refreshed intake's page map holds no ids"
+	}
+]

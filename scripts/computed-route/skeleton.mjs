@@ -43,6 +43,7 @@ import { carriedIds } from './lib/skeleton-carried.mjs';
 import { formLinksFor } from './lib/skeleton-form-link.mjs';
 import { draftLinksFor } from './lib/draft-link.mjs';
 import { detectReferences } from './lib/references.mjs';
+import { withSiteIds } from './lib/intake-pagemap-regen.mjs';
 import { savedInventoryOf } from './lib/skeleton-saved-inventory.mjs';
 import { skeletonDir, readDecisions, readPicks, recordDecision, recordSiteName, finaliseRequest, applyPicks } from './lib/skeleton-finalise.mjs';
 import { commerceOf, regionRun } from './lib/skeleton-commerce-region.mjs';
@@ -90,7 +91,7 @@ export function inventoryStrips( { client, surface, repo = REPO } ) {
 // The intake context of a surface, as lib/skeleton-rerun.mjs::rerunSkeletons passes it: the intake skeleton the manifest
 // entry names in `intakeSurface` (its slug, id, kind, name and root component), the client's built post for it and the
 // intake motion inventory's looping templates. Throws when the entry has no usable link.
-export function intakeContext( { client, surface, repo = REPO } ) {
+export function intakeContext( { client, surface, repo = REPO, site = null } ) {
 	const slug = readSurface( repo, client, surface ).intakeSurface;
 	if ( ! slug ) {
 		throw new Error( `sites/${ client }/build/surfaces.json "${ surface }" has no intakeSurface: the slug of its intake.json skeletons entry (node scripts/computed-route/manifest.mjs ${ client } --site <site> --only ${ surface } --apply sets it)` );
@@ -105,13 +106,13 @@ export function intakeContext( { client, surface, repo = REPO } ) {
 	// The handoff record of the same id carries the states (with the sc-if templates each shows); the draft's width thresholds are intake's.
 	const states = statesOfRecord( { repo, client, id: entry.id } );
 	const thresholds = thresholdsOf( intake.breakpoints );
-	return { slug, id: entry.id ?? null, route: entry.route ?? null, pageMap: intake.pageMap || [], kind: entry.kind, name: entry.name, built: built[ entry.id ] || built[ slug ] || null, rootComponent: entry.inventory?.checks?.rootName || null, motion: loopingKeys( intake.inventory?.animations ), states, thresholds };
+	return { slug, id: entry.id ?? null, route: entry.route ?? null, pageMap: withSiteIds( { repo, client, rows: intake.pageMap || [], site } ), kind: entry.kind, name: entry.name, built: built[ entry.id ] || built[ slug ] || null, rootComponent: entry.inventory?.checks?.rootName || null, motion: loopingKeys( intake.inventory?.animations ), states, thresholds };
 }
 
 // The intake context and the saved client decisions of a surface as propose and review read them: decisions under the intake
 // slug, and for a served inventory their root-host keys in the served space.
-export function surfaceDecisions( { client, surface, repo = REPO, inventory, file } ) {
-	const ctx = intakeContext( { client, surface, repo } );
+export function surfaceDecisions( { client, surface, repo = REPO, inventory, file, site = null } ) {
+	const ctx = intakeContext( { client, surface, repo, site } );
 	const saved = readDecisions( file );
 	const served = isServedInventory( inventory );
 	const clientDecisions = served ? { ...saved, surfaces: { ...saved.surfaces, [ ctx.slug ]: servedDecisions( saved.surfaces?.[ ctx.slug ], ctx.rootComponent ) } } : saved;
@@ -141,7 +142,8 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	const p = skeletonPaths( { client, surface, repo } );
 	const inventory = JSON.parse( fs.readFileSync( p.inventory, 'utf8' ) );
 	assertInventoryCurrent( inventory, { repo, client, surface } );
-	const { ctx, saved, served, clientDecisions } = surfaceDecisions( { client, surface, repo, inventory, file: p.decisions } );
+	const site = runSite ?? readSurface( repo, client, surface ).site;
+	const { ctx, saved, served, clientDecisions } = surfaceDecisions( { client, surface, repo, inventory, file: p.decisions, site } );
 	const facts = loadFacts( { db, client, repo, siteName: siteName || saved.siteName || null } );
 	const bad = decisionsProblems( facts );
 	if ( bad.length ) {
@@ -154,7 +156,6 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	const pageRows = readJson( path.join( repo, 'sites', client, 'build', 'page-map.json' ), [] );
 	const catalogue = loadCatalogue( repo, client );
 	const commerce = commerceOf( readSurface( repo, client, surface ), pageRows, catalogue );
-	const site = runSite ?? readSurface( repo, client, surface ).site;
 	// The catalogue products a page that is not a WooCommerce page binds its product tiles to (lib/skeleton-product-tile.mjs):
 	// the surface's template, else its page row's.
 	const target = readSurface( repo, client, surface ).target || {};
