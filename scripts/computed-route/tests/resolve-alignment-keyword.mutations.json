@@ -5,5 +5,8 @@
 	{ "file": "lib/css-equivalence/keywords.mjs", "find": "'wrap-reverse' === String( axis ).trim()", "replace": "false", "why": "wrap-reverse is ignored" },
 	{ "file": "lib/css-equivalence/keywords.mjs", "find": "const axis = CROSS.includes( prop ) ? ctx[ 'flex-wrap' ] : ctx[ 'flex-direction' ];", "replace": "const axis = ctx[ 'flex-direction' ] ?? ctx[ 'flex-wrap' ];", "why": "the cross axis reads flex-direction" },
 	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( /(?:^|-)grid$/.test( display ) ) {\n\t\treturn side;", "replace": "if ( /(?:^|-)grid$/.test( display ) ) {\n\t\treturn v;", "why": "a grid no longer agrees" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( ! /(?:^|-)flex$/.test( display ) ) {\n\t\treturn v;", "replace": "if ( false ) {\n\t\treturn v;", "why": "a block box is treated as flex" }
+	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( ! /(?:^|-)flex$/.test( display ) ) {\n\t\treturn v;", "replace": "if ( false ) {\n\t\treturn v;", "why": "a block box is treated as flex" },
+	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( 'align-items' === prop && 'normal' === v && /(?:^|-)flex$/.test( display ) ) {", "replace": "if ( false ) {", "why": "a flex column's normal is no stretch" },
+	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( 'align-items' === prop && 'normal' === v && /(?:^|-)flex$/.test( display ) ) {", "replace": "if ( 'normal' === v && /(?:^|-)flex$/.test( display ) ) {", "why": "every alignment property's normal is stretch" },
+	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( 'align-items' === prop && 'normal' === v && /(?:^|-)flex$/.test( display ) ) {", "replace": "if ( 'align-items' === prop && 'normal' === v ) {", "why": "a grid or block box's normal is stretch" }
 ]

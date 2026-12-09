@@ -66,3 +66,25 @@ test( 'alignmentCanon reversals: a reversed axis keeps the flex-* keyword, an un
 	assert.equal( alignmentCanon( 'justify-content', 'flex-start', flex( { direction: 'rtl' } ) ), 'start' );
 	assert.equal( alignmentCanon( 'justify-content', 'flex-start', flex( { direction: 'rtl', 'flex-direction': 'row-reverse' } ) ), 'flex-start' );
 } );
+
+// A flex column's align-items: normal stretches its items: the drawer body's `drawerAlign` takes `stretch`, so its strips and
+// buttons span the drawer as the draft's do (recheck IN-011, IN-012: the Indus drawer's call-to-action strip and button).
+const BODY = '.sgs-nav-drawer__body';
+const drawerCal = { settings: { drawerAlign: { slot: BODY, slots: [ BODY ], property: 'align-items' } } };
+const askBody = ( value, siblings ) => resolve( { block: 'sgs/nav-drawer', slot: BODY, prop: 'align-items', perWidth: every( value ), siblings }, { db, snapshot: null, calibration: drawerCal } );
+
+test( "MUST FAIL: a flex column's align-items normal is the drawer body's stretch", () => {
+	const r = askBody( 'normal', column );
+	assert.equal( r.gap, undefined, r.detail );
+	assert.deepEqual( r.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'drawerAlign', 'stretch' ] ] );
+	assert.equal( alignmentCanon( 'align-items', 'normal', { display: 'inline-flex' } ), 'stretch' );
+} );
+
+test( "negative control: normal on a grid, a block box or an unread context, and another property's normal, stay normal", () => {
+	assert.equal( askBody( 'normal', { ...column, display: every( 'grid' ) } ).gap, 'shape' );
+	assert.equal( askBody( 'normal', { ...column, display: every( 'block' ) } ).gap, 'shape' );
+	assert.equal( askBody( 'normal', {} ).gap, 'shape' );
+	assert.equal( alignmentCanon( 'justify-content', 'normal', { display: 'flex' } ), 'normal' );
+	assert.equal( alignmentCanon( 'align-content', 'normal', { display: 'flex' } ), 'normal' );
+	assert.equal( alignmentCanon( 'align-items', 'center', { display: 'flex' } ), 'center' );
+} );

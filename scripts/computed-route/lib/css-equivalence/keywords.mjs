@@ -5,7 +5,7 @@
 // main-axis value (justify-content) only under a `*-reverse` flex-direction, which swaps main-start and main-end; where the
 // context that decides it is unread, the two stay different. `text-align` start and end are the line's start and end edge
 // in the element's inline direction (CSS Text 3 §6.1): left and right where `direction` is ltr, the reverse where it is
-// rtl, and themselves where the direction is unread. ctx: { display, 'flex-wrap', 'flex-direction', direction } of the
+// rtl, and themselves where the direction is unread. A flex container's `align-items: normal` is `stretch`. ctx: { display, 'flex-wrap', 'flex-direction', direction } of the
 // element the value is declared on, each a computed value.
 const CROSS = [ 'align-items', 'align-content' ];
 const MAIN = [ 'justify-content' ];
@@ -20,11 +20,16 @@ export function alignmentCanon( prop, value, ctx = {} ) {
 		const edges = { ltr: { start: 'left', end: 'right' }, rtl: { start: 'right', end: 'left' } }[ dir ];
 		return edges?.[ v ] ?? v;
 	}
+	const display = String( ctx.display ?? '' ).trim();
+	// A flex container's `align-items: normal` lays its items out as `stretch` (CSS Box Alignment 3 §6.3); a grid's `normal`
+	// stays itself, as its replaced items and items with an aspect ratio start instead.
+	if ( 'align-items' === prop && 'normal' === v && /(?:^|-)flex$/.test( display ) ) {
+		return 'stretch';
+	}
 	const side = FLEX_SIDE[ v ];
 	if ( ! side || ! [ ...CROSS, ...MAIN ].includes( prop ) ) {
 		return v;
 	}
-	const display = String( ctx.display ?? '' ).trim();
 	if ( /(?:^|-)grid$/.test( display ) ) {
 		return side;
 	}
