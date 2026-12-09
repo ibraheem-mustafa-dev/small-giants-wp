@@ -55,7 +55,7 @@ test( 'MUST FAIL: Mama\'s product skeleton gets one buy box, a bound title and d
 	assert.deepEqual( box.draftRef, { tpl: 'Root/15#0' } );
 	assert.deepEqual( box.attributes, { stackBelow: 'mobile', extrasBeforeCount: 4, extrasBeforeCartCount: 1 } );
 	assert.deepEqual( box.innerBlocks.map( ( c ) => refKey( c ) ).slice( 0, 5 ), [ 'Root/26#0', 'Root/27#0', 'Root/28#0', 'Root/30#0', 'Root/93#0' ] );
-	assert.deepEqual( box.innerBlocks[ 4 ], { name: 'sgs/gift-order', attributes: { basketLabel: 'Send it as a gift', basketHelp: 'Add a note. We’ll leave the prices off.', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200 }, innerBlocks: [], draftRef: { tpl: 'Root/93#0' } } );
+	assert.deepEqual( box.innerBlocks[ 4 ], { name: 'sgs/gift-order', attributes: { basketLabel: 'Send it as a gift', basketHelp: 'Add a note. We’ll leave the prices off.', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200, basketFields: 'note' }, innerBlocks: [], draftRef: { tpl: 'Root/93#0' } } );
 	assert.ok( box.innerBlocks.slice( 5 ).map( ( c ) => refKey( c ) ).includes( 'Root/109#0' ) );
 	assert.equal( countBlocks( got.tree, 'sgs/hero' ), 0 );
 	// Every node outside the buy box and the gallery is kept, in order.
