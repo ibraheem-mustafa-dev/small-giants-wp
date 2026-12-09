@@ -68,13 +68,16 @@ test( 'a priced whole-number choice is a pack size; with a second choice every c
 	assert.equal( jar.price, 4 );
 } );
 
-test( 'a multi-choice, a switch with its price factor and gated choice, and an amount picked as the price are gap rows; the quantity is none', () => {
+test( 'a multi-choice is a pick group; a switch with its price factor and gated choice, and an amount picked as the price are gap rows; the quantity is none', () => {
 	const { catalogue } = read( 'shared', SHARED_ROWS );
 	const kinds = catalogue.gaps.filter( ( g ) => '*' !== g.draftId ).map( ( g ) => `${ g.draftId }:${ g.kind }` );
-	assert.deepEqual( kinds, [ 'jar:multi-choice', 'jar:switch', 'voucher:open-amount', 'voucher:no-variesby' ] );
+	assert.deepEqual( kinds, [ 'jar:switch', 'voucher:open-amount', 'voucher:no-variesby' ] );
 	const sw = catalogue.gaps.find( ( g ) => 'switch' === g.kind );
 	assert.match( sw.detail, /"gift".*multiplies the price by 0\.8.*"every" \(1, 2\)/ );
-	assert.match( catalogue.gaps.find( ( g ) => 'multi-choice' === g.kind ).detail, /Nuts, Seeds, Comb/ );
+	// The toppings handler adds and takes off with no cap: every option may be picked, none past them.
+	const [ tops ] = byId( catalogue, 'jar' ).picks;
+	assert.deepEqual( [ tops.key, tops.options.map( ( o ) => o.term ), tops.least, tops.most, tops.overflow, tops.startWith, tops.share ], [ 'tops', [ 'Nuts', 'Seeds', 'Comb' ], 1, 3, 'refuse', 'Nuts', 'none' ] );
+	assert.equal( byId( catalogue, 'jar' ).attributes.some( ( a ) => 'tops' === a.key ), false );
 	const voucher = byId( catalogue, 'voucher' );
 	assert.deepEqual( [ voucher.type, voucher.attributes[ 0 ].packSize, voucher.variations.map( ( v ) => v.price ) ], [ 'variable', false, [ 10, 20 ] ] );
 	assert.equal( byId( catalogue, 'box' ).attributes.length, 0 );

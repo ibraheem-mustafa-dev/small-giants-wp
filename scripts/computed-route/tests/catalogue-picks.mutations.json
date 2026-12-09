@@ -1,0 +1,14 @@
+[
+	{ "file": "lib/catalogue-read.mjs", "find": "} else if ( 'multi' === c.kind && ! gatedText && c.options.length >= 2 ) {\n\t\t\tmultis.push( c );", "replace": "} else if ( false ) {\n\t\t\tmultis.push( c );", "why": "the multi-choice stays a gap row (the state before the pick group)" },
+	{ "file": "lib/catalogue-read.mjs", "find": "...( picks.length ? { picks } : {} ),", "replace": "", "why": "the pick group never reaches the record" },
+	{ "file": "lib/catalogue-read.mjs", "find": "const packKey = attributes.find( ( a ) => a.packSize )?.key ?? null;", "replace": "const packKey = null;", "why": "the pack is never known, so nothing is shared" },
+	{ "file": "lib/catalogue-read.mjs", "find": "slug: slugify( human( label ) || choice.key )", "replace": "slug: slugify( choice.key )", "why": "the slug ignores the name the draft shows" },
+	{ "file": "lib/catalogue-read.mjs", "find": "startWith: start ? start.term : null", "replace": "startWith: null", "why": "the first pick is lost" },
+	{ "file": "lib/catalogue-picks.mjs", "find": "stateKey( ctx, src, n.left ) === packKey && countsPicks( ctx, src, n.right, key )", "replace": "stateKey( ctx, src, n.left ) === packKey", "why": "a pack divided by a fixed number counts as shared" },
+	{ "file": "lib/catalogue-picks.mjs", "find": "if ( most < MOST_MIN ) {", "replace": "if ( false ) {", "why": "a one-pick handler becomes a group" },
+	{ "file": "lib/catalogue-picks.mjs", "find": "overflow: rule.overflow ?? 'refuse'", "replace": "overflow: 'refuse'", "why": "the oldest pick is never replaced" },
+	{ "file": "lib/catalogue-picks.mjs", "find": "const least = Math.max( 1, Math.min( most, rule.least ?? 1 ) );", "replace": "const least = 2;", "why": "the least the handler keeps is ignored" },
+	{ "file": "lib/catalogue-picks.mjs", "find": "const start = choice.options.find( ( o ) => o.value === first ) ?? null;", "replace": "const start = choice.options[ 1 ] ?? null;", "why": "the first pick is not the state's first value" },
+	{ "file": "lib/choice-flow-limit.mjs", "find": "\t\t\t\t\tmost = N;\n\t\t\t\t\toverflow = 'replace';", "replace": "\t\t\t\t\tmost = N;\n\t\t\t\t\toverflow = 'refuse';", "why": "a dropped oldest pick reads as a refusal" },
+	{ "file": "lib/catalogue-options.mjs", "find": "name: name || helped?.name || null", "replace": "name: name || null", "why": "the list's binding, which names its heading, is lost" }
+]

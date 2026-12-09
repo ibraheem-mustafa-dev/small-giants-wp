@@ -120,6 +120,26 @@
             }
           }
         },
+        "picks": {
+          "type": "array",
+          "description": "Pick groups (Spec 27 FR-27-PS1): a choice the shopper picks several options of, written as an attribute that creates no variations with its flags in the product's _sgs_attribute_flags (lib/catalogue-picks.mjs).",
+          "items": {
+            "type": "object",
+            "required": ["key", "label", "slug", "options", "least", "most", "overflow", "startWith", "share"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "type": "string", "description": "The draft state key the picks are kept in." },
+              "label": { "type": "string" },
+              "slug": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The global attribute slug, without pa_." },
+              "options": { "type": "array", "minItems": 2, "items": { "type": "object", "required": ["value", "term", "swatch"], "additionalProperties": false, "properties": { "value": { "type": ["string", "number", "boolean"] }, "term": { "type": "string", "minLength": 1 }, "swatch": { "type": ["string", "null"], "pattern": "^#[0-9a-fA-F]{3,8}$" } } } },
+              "least": { "type": "integer", "minimum": 1 },
+              "most": { "type": "integer", "minimum": 2, "maximum": 12 },
+              "overflow": { "enum": ["refuse", "replace"] },
+              "startWith": { "type": ["string", "null"], "description": "The term picked when the page opens, or null." },
+              "share": { "enum": ["none", "equal", "counts"] }
+            }
+          }
+        },
         "variations": {
           "type": "array",
           "items": {

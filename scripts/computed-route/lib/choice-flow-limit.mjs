@@ -6,6 +6,7 @@
 //          oldest dropped past N (`if ( a.length > 3 ) a.shift()`); a list the handler adds to and takes from with no such test
 //          takes every option;
 //   least  a pick taken off only above K (`if ( a.length > 2 ) a = a.filter( … )`).
+// What a pick past the most does is read from the same test: the oldest dropped is `replace`, a refused or guarded add `refuse`.
 // A handler that writes a single value takes one answer.
 import { classMethod, isFn, isThisMember, keyName, propName, resolveName, subtree } from './intake-ast.mjs';
 import { written } from './catalogue-options.mjs';
@@ -39,16 +40,17 @@ function handlersOf( d, binding, handler ) {
 // The tests joined by `&&` in a condition.
 const joined = ( n ) => ( 'LogicalExpression' === n.type && '&&' === n.operator ? [ ...joined( n.left ), ...joined( n.right ) ] : [ n ] );
 
-// { answersMin?, answersMax? } the question's handler enforces, or null. d: the component's draft logic
-// (lib/skeleton-narrowing.mjs::draftLogicOf); binding: the render value the loop draws; handler: the item's handler property;
-// count: how many options the question has. Only counts the block holds are returned: a most of 2 to 12 and a least of 2 to
-// the most.
-export function answerLimits( d, { binding, handler, count } ) {
-	let min = null;
-	let max = null;
+// The pick rule handler functions enforce on the list they write through `setState`: { least, most, overflow, several }.
+// `least` and `most` are the counts the tests above give (null when none does), `overflow` what a pick past the most does
+// (`replace`: the oldest pick is dropped; `refuse`: the pick is not taken; null when no test caps the list) and `several`
+// whether the functions both add to the list and take from it. Shared by a choice-flow question (answerLimits) and a
+// product's pick group (lib/catalogue-picks.mjs).
+export function pickRule( idx, fns ) {
+	let least = null;
+	let most = null;
+	let overflow = null;
 	let several = false;
-	for ( const fn of d ? handlersOf( d, binding, handler ) : [] ) {
-		const { idx } = d;
+	for ( const fn of idx ? fns : [] ) {
 		const writes = calls( idx, fn ).filter( ( c ) => 'setState' === propName( c.callee ) ).flatMap( ( c ) => ( 'ObjectExpression' === written( c )?.type ? written( c ).properties : [] ) ).filter( ( p ) => 'ObjectProperty' === p.type );
 		const lists = new Set( writes.flatMap( ( p ) => [ keyName( p ), 'Identifier' === p.value.type ? p.value.name : null ] ).filter( Boolean ) );
 		const isLength = ( n ) => 'length' === propName( n ) && lists.has( 'Identifier' === n.object.type ? n.object.name : propName( n.object ) );
@@ -58,13 +60,26 @@ export function answerLimits( d, { binding, handler, count } ) {
 				const N = right.value;
 				const refused = returns( idx, t.consequent ) || ( ! adds( idx, t.consequent ) && adds( idx, t.alternate ) );
 				if ( '>' === operator && takesOff( idx, t.consequent ) ) {
-					min = N;
-				} else if ( ( '>' === operator && drops( idx, t.consequent ) ) || ( '>=' === operator && refused ) || ( '<' === operator && adds( idx, t.consequent ) ) ) {
-					max = N;
+					least = N;
+				} else if ( '>' === operator && drops( idx, t.consequent ) ) {
+					most = N;
+					overflow = 'replace';
+				} else if ( ( '>=' === operator && refused ) || ( '<' === operator && adds( idx, t.consequent ) ) ) {
+					most = N;
+					overflow = 'refuse';
 				}
 			}
 		}
 	}
+	return { least, most, overflow, several };
+}
+
+// { answersMin?, answersMax? } the question's handler enforces, or null. d: the component's draft logic
+// (lib/skeleton-narrowing.mjs::draftLogicOf); binding: the render value the loop draws; handler: the item's handler property;
+// count: how many options the question has. Only counts the block holds are returned: a most of 2 to 12 and a least of 2 to
+// the most.
+export function answerLimits( d, { binding, handler, count } ) {
+	const { least: min, most: max, several } = pickRule( d?.idx, d ? handlersOf( d, binding, handler ) : [] );
 	const most = Math.min( max ?? ( several ? count : 1 ), BLOCK_MOST );
 	if ( ! ( most >= 2 ) ) {
 		return null;

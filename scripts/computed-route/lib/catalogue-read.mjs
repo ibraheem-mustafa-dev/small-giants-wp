@@ -11,9 +11,12 @@
 //   - each attribute's `variesBy` is the Google ProductGroup axis it is (VARIESBY_WORDS: a pack size is `size`, else a
 //     word of its label or state key), null when none fits; a variable product none of whose attributes has one is a
 //     `no-variesby` gap row, because SGS's product preflight keeps such a product a draft;
-//   - a multi-choice, a switch (and the choices it gates), a choice whose options cannot be read, an amount the shopper
-//     picks as the price itself, more than one priced choice, too many variations and every filter field with no
-//     WooCommerce home are gap rows (`kind`, `detail`), never silent drops;
+//   - a multi-choice (the shopper picks several options of one list) is a pick group (`picks`: an attribute that creates
+//     no variations, with the Pick a set flags its handler enforces, lib/catalogue-picks.mjs; Spec 27 FR-27-PS1);
+//   - a multi-choice the buy box cannot hold (fewer than two options, shown only after another choice, one pick at a time),
+//     a switch (and the choices it gates), a choice whose options cannot be read, an amount the shopper picks as the price
+//     itself, more than one priced choice, too many variations and every filter field with no WooCommerce home are gap
+//     rows (`kind`, `detail`), never silent drops;
 //   - an attribute is named by what the draft shows for the choice (lib/catalogue-labels.mjs: the code's label, else the heading
 //     above its options), its slug staying the short one its list's binding or state key gives; a pack size is "Pack size", and a choice the
 //     draft names nowhere is named from its key with a note;
@@ -31,6 +34,7 @@ import { omittedChoices } from './catalogue-omitted.mjs';
 import { cardFacts } from './catalogue-card-facts.mjs';
 import { choiceLabel } from './catalogue-labels.mjs';
 import { readFacets, settleFacets } from './catalogue-facets.mjs';
+import { pickGroupOf } from './catalogue-picks.mjs';
 
 export const MAX_VARIATIONS = 100;
 export const SKU_PREFIX = 'sgs-draft-';
@@ -153,11 +157,12 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 		if ( lines.length ) {
 			gap( 'basket-line', `no single basket line in the draft code builds this product (${ found.problem }); it is made with no choices` );
 		}
-		return { attributes: [], gaps, unnamed: [] };
+		return { attributes: [], picks: [], gaps, unnamed: [] };
 	}
 	const keys = lineKeys( ctx, found.line ).map( ( k ) => keyOptions( ctx, found.line.src, k ) );
 	const list2 = ( c ) => c.options.map( ( o ) => o.label ?? o.value ).join( ', ' );
 	const choices = [];
+	const multis = [];
 	for ( const c of keys ) {
 		if ( c.gatedBy ) {
 			continue;
@@ -169,8 +174,10 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 		const gatedText = gated.length ? `; when on, the shopper also picks ${ gated.map( ( g ) => `"${ g.key }" (${ list2( g ) || 'options unread' })` ).join( ' and ' ) }` : '';
 		if ( 'switch' === c.kind ) {
 			gap( 'switch', `choice "${ c.key }" is an on/off switch${ c.factor ? ` that multiplies the price by ${ c.factor }` : '' }${ gatedText }: WooCommerce core holds no recurring or price-changing switch (a recurring order needs WooCommerce Subscriptions or an equivalent plugin); recorded, not built` );
+		} else if ( 'multi' === c.kind && ! gatedText && c.options.length >= 2 ) {
+			multis.push( c );
 		} else if ( 'multi' === c.kind ) {
-			gap( 'multi-choice', `choice "${ c.key }" lets the shopper pick several of ${ list2( c ) || 'options the code does not list' }${ gatedText }: a WooCommerce variation holds one value per attribute, so it needs a product add-ons field; recorded, not built` );
+			gap( 'multi-choice', `choice "${ c.key }" lets the shopper pick several of ${ list2( c ) || 'options the code does not list' }${ gatedText }: ${ gatedText ? 'a pick group that appears only after another choice' : 'a pick group of fewer than two options' } is not one the buy box's Pick a set mode holds; recorded, not built` );
 		} else if ( 'choice' === c.kind ) {
 			choices.push( { ...c, shown: choiceLabel( found.line.src, { key: c.key, binding: c.name } ) } );
 			if ( gatedText ) {
@@ -198,7 +205,28 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 	if ( attributes.length && ! attributes.some( ( a ) => a.variesBy ) ) {
 		gap( 'no-variesby', `no choice (${ attributes.map( ( a ) => `"${ a.key }"` ).join( ', ' ) }) is one of Google's variesBy axes (${ VARIESBY_VALUES.join( ', ' ) }), and SGS's product preflight publishes a variable product only when one of its variation terms maps to one (no_variesby); the product is made and kept a draft` );
 	}
-	return { attributes, gaps, unnamed: attributes.filter( ( a ) => ! a.packSize && choices.some( ( c ) => c.key === a.key && null === c.shown ) ) };
+	const packKey = attributes.find( ( a ) => a.packSize )?.key ?? null;
+	const picks = [];
+	for ( const c of multis ) {
+		const rule = pickGroupOf( ctx, found.line.src, c, packKey );
+		if ( rule.problem ) {
+			gap( 'multi-choice', `choice "${ c.key }" lets the shopper pick several of ${ list2( c ) }, but ${ rule.problem }; recorded, not built` );
+			continue;
+		}
+		rule.notes.forEach( ( n ) => gap( 'pick-group', `choice "${ c.key }": ${ n }` ) );
+		picks.push( pickAttributeOf( { ...c, shown: choiceLabel( found.line.src, { key: c.key, binding: c.name } ) }, rule ) );
+	}
+	return { attributes, picks: picks.filter( ( g ) => ! attributes.some( ( a ) => a.slug === g.slug ) ), gaps, unnamed: attributes.filter( ( a ) => ! a.packSize && choices.some( ( c ) => c.key === a.key && null === c.shown ) ) };
+}
+
+// One pick group from a multi-choice and its rule (lib/catalogue-picks.mjs): an attribute that creates no variations, named
+// by what the draft shows for it, its slug the singular of that name (else of its key): { key, label, slug, options: [ { value,
+// term, swatch } ], least, most, overflow, startWith (a term, or null), share }.
+function pickAttributeOf( choice, rule ) {
+	const label = choice.shown || human( choice.name ) || human( choice.key ) || choice.key;
+	const options = choice.options.map( ( o ) => ( { value: o.value, term: String( o.label ?? o.value ), swatch: o.swatch || null } ) );
+	const start = options.find( ( o ) => o.value === rule.startWith );
+	return { key: choice.key, label, slug: slugify( human( label ) || choice.key ), options, least: rule.least, most: rule.most, overflow: rule.overflow, startWith: start ? start.term : null, share: rule.share };
 }
 
 // The gap row for a choice the basket line omits (lib/catalogue-omitted.mjs) that `n` products got as an axis, with the
@@ -281,7 +309,7 @@ export function readCatalogue( { repo, client, rows } ) {
 		const first = out.products.length;
 		for ( const r of list.records ) {
 			const draftId = String( r[ list.key ] );
-			const { attributes, gaps, unnamed } = choicesOf( ctx, lines, list, r, draftId, omitted );
+			const { attributes, picks, gaps, unnamed } = choicesOf( ctx, lines, list, r, draftId, omitted );
 			unnamed.map( ( a ) => `choice "${ a.key }": neither the code nor the draft's template names it, so its attribute is named "${ a.label }" from its key` ).filter( ( n ) => ! notes.includes( n ) ).forEach( ( n ) => notes.push( n ) );
 			out.gaps.push( ...gaps );
 			const sku = skuOf( draftId );
@@ -297,6 +325,7 @@ export function readCatalogue( { repo, client, rows } ) {
 				brand: brandField ? r[ brandField ] : null,
 				facets: facetRead.termsOf( r ),
 				attributes: attributes.map( ( { priced, ...a } ) => a ),
+				...( picks.length ? { picks } : {} ),
 				variations,
 				menuOrder: out.products.length,
 				...( Object.keys( card.valuesOf( r ) ).length ? { card: card.valuesOf( r ) } : {} ),
