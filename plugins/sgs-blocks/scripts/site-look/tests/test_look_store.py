@@ -19,7 +19,7 @@ SNAP = SL.REPO / 'sites' / 'mamas-munches-redesign' / 'theme-snapshot.json'
 
 
 def doc_for(short: str, **extra) -> dict:
-    return {'block': f'sgs/{short}', 'format': SL.FORMAT, 'elements': {'': {'375': {'color': 'red'}}}, **extra}
+    return {'block': f'sgs/{short}', 'format': SL.FORMAT, 'elements': {'': {'375': {'color': 'red'}}}, 'outside': {}, **extra}
 
 
 def look_text(short: str, key: str, **extra) -> str:
@@ -200,19 +200,12 @@ SENTINELS = {
     'the cascade reader the look ranks rules with': 'plugins/sgs-blocks/scripts/block-source-scan/reference.py',
     'the CSS reader': 'plugins/sgs-blocks/scripts/block-source-scan/css_read.py',
     'the selector evaluator': 'plugins/sgs-blocks/scripts/block-source-scan/selector_eval.py',
-    'the framework database reader': 'plugins/sgs-blocks/scripts/lib/framework_db.py',
     'a module loaded by path': 'plugins/sgs-blocks/scripts/behavioural-analyser/extract-signatures.py',
     'the record modules': 'plugins/sgs-blocks/scripts/setting-record/computed.py',
     'the stylesheet rewriter': 'plugins/sgs-blocks/scripts/setting-record/shipped-css.js',
     'the shadow rewriter': 'plugins/sgs-blocks/scripts/shadow-lift/transform.js',
     'the hover rewriter': 'plugins/sgs-blocks/scripts/hover-guard/transform.js',
     'the overlay script': 'theme/sgs-theme/assets/js/sgs-overlay-scroll.js',
-    'the route bridge': 'scripts/computed-route/tools/site-look-bridge.mjs',
-    'a planner the bridge imports': 'scripts/computed-route/lib/calibrate-instances.mjs',
-    'a resolver two imports down': 'scripts/computed-route/lib/resolve.mjs',
-    'a parity reader the planners import': 'scripts/parity/lib/ref-trace.mjs',
-    'a data file the route reads': 'scripts/computed-route/data/shared-state-elements.json',
-    'a data file the route reads beside the plugin': 'plugins/sgs-blocks/scripts/data/gradient-paint-keys.json',
 }
 
 
@@ -237,31 +230,12 @@ def test_a_change_to_it_moves_the_key(what, rel, monkeypatch):
     assert SL.look_key('icon', SNAP, False) == base
 
 
-def test_the_framework_database_is_in_the_key(tmp_path, monkeypatch):
-    a, b = tmp_path / 'a.db', tmp_path / 'b.db'
-    a.write_bytes(b'one')
-    b.write_bytes(b'two')
-    keys = []
-    for f in (a, b):
-        monkeypatch.setenv('SGS_FRAMEWORK_DB', str(f))
-        SL.reach_hash.cache_clear()
-        keys.append(SL.look_key('icon', SNAP, False))
-    monkeypatch.undo()
-    SL.reach_hash.cache_clear()
-    assert keys[0] != keys[1]
-
-
 def test_look_key_follows_reach_hash(monkeypatch):
     """A mutation that drops reach_hash() from look_key fails here."""
     monkeypatch.setattr(SL, 'reach_hash', lambda: 'one')
     one = SL.look_key('icon', SNAP, False)
     monkeypatch.setattr(SL, 'reach_hash', lambda: 'two')
     assert SL.look_key('icon', SNAP, False) != one
-
-
-def test_a_sass_source_is_a_stylesheet_input():
-    scss = [f for f in SL.sheet_inputs('icon') if f.suffix == '.scss']
-    assert scss and all(f.is_file() for f in scss)
 
 
 def test_every_repo_module_the_builder_loads_is_hashed():
@@ -292,7 +266,6 @@ def test_two_checkouts_differing_only_in_line_endings_share_a_key(tmp_path):
     a.write_bytes(b'.x {\r\n  color: red;\r\n}\r\n')
     b.write_bytes(b'.x {\n  color: red;\n}\n')
     assert SL.file_md5(a) == SL.file_md5(b)
-    assert SL.file_md5(a, text=False) != SL.file_md5(b, text=False)
     b.write_bytes(b'.x {\n  color: blue;\n}\n')
     assert SL.file_md5(a) != SL.file_md5(b)
 
@@ -300,26 +273,7 @@ def test_two_checkouts_differing_only_in_line_endings_share_a_key(tmp_path):
 def fresh(monkeypatch):
     SL.reach_hash.cache_clear()
     SL.tool_versions.cache_clear()
-    SL.db_md5.cache_clear()
     return SL.look_key('icon', SNAP, False)
-
-
-def test_a_reseed_still_in_the_write_ahead_log_moves_the_key(tmp_path, monkeypatch):
-    db = tmp_path / 'f.db'
-    db.write_bytes(b'db')
-    monkeypatch.setenv('SGS_FRAMEWORK_DB', str(db))
-    try:
-        base = fresh(monkeypatch)
-        (tmp_path / 'f.db-wal').write_bytes(b'')
-        assert fresh(monkeypatch) == base, 'an empty log is no change'
-        (tmp_path / 'f.db-wal').write_bytes(b'reseed')
-        with_wal = fresh(monkeypatch)
-        assert with_wal != base
-        (tmp_path / 'f.db-wal').write_bytes(b'reseed two')
-        assert fresh(monkeypatch) != with_wal
-    finally:
-        monkeypatch.undo()
-        fresh(monkeypatch)
 
 
 @pytest.mark.parametrize('tool', ['php', 'node', 'sass'])

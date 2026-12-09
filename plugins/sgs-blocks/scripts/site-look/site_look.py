@@ -54,13 +54,15 @@ REPO = PLUGIN.parents[1]
 SETREC = PLUGIN / 'scripts' / 'setting-record'
 sys.path.insert(0, str(SETREC))
 
-import check as CK  # noqa: E402
 import computed as CP  # noqa: E402
+import instances as I  # noqa: E402
+import look_inputs as LI  # noqa: E402
 import proof as PF  # noqa: E402
 import render as RN  # noqa: E402
 import stamp as ST  # noqa: E402
 import theme as TH  # noqa: E402
 from bs4 import Tag  # noqa: E402
+from look_inputs import file_md5  # noqa: E402
 
 FORMAT = 1
 # SITE_LOOK_MUTATE=<mechanism> switches one mechanism off, so its must-fail test can be seen failing (tests/test_site_look.py)
@@ -492,12 +494,12 @@ SECTION_MARK = '<!--sgs-site-look-block-->'
 SECTION_ROOT_ATTR = 'data-sgs-site-look-section'
 
 
-def section_shell(rn, short: str):
+def section_shell(outside):
     """(before, after, css): an sgs/container rendered around a marker, the section a block sits in on a page (calibration
     drew every block inside one). The container prints its children from its inner blocks, so the block is handed to it as
-    one. None when the container does not render."""
+    one. What the render read in other blocks goes to `outside`. Raises when the container does not print the block."""
     # its own renderer: a block's fixture can hand the runner options (a render file, stand-ins) meant for that block only
-    res = RN.Renderer(PLUGIN, {}, FIXTURES_DIR, 'container').render('sgs/container', RN.with_defaults(PLUGIN, 'container', {}), SECTION_MARK,
+    res = LI.LookRenderer(PLUGIN, {}, FIXTURES_DIR, LI.SECTION, outside).render('sgs/container', RN.with_defaults(PLUGIN, 'container', {}), SECTION_MARK,
                     [{'name': 'core/html', 'attributes': {}, 'html': SECTION_MARK}])
     html = res.get('html', '') if res.get('ok') else ''
     if SECTION_MARK not in html:
@@ -586,6 +588,17 @@ def _inside(el, anc) -> bool:
 # ---------------------------------------------------------------- one block
 
 
+def look_plan(short: str, fixtures: dict) -> dict:
+    """The renders of a block's default look: each variant and each paint state of its fixture, {'fixture', 'instances'}. The
+    fixture's `attributes` alone, as a new node renders the block, never the `checkAttributes` the record check adds to test
+    a part's settings (a shown label or a background image would be a part the draft's element lacks). Planned with no
+    settings: the check's plan (instances.py::plan) searches every block's code for the values a setting takes, and the
+    look reads its settings from the route's plan instead (bridge_plan)."""
+    fixture = fixtures.get(f'sgs/{short}') or {'attributes': {}, 'variants': [{}]}
+    fixture = I.check_fixture(fixture) if 'plain-fixture' in MUTATE else {k: v for k, v in fixture.items() if k != 'checkAttributes'}
+    return I.plan_block({'name': f'sgs/{short}', 'attributes': {}}, fixture, places={}, shapes={}, extensions={}, plugin=PLUGIN)
+
+
 def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, shared=None) -> dict:
     """The block's look under the snapshot. `parts` (default ALL_PARTS) names what is read here: CLIENT_PARTS reads all but
     the value forms and the content facts, which come from `shared` (shared_facts, assembled by with_forms and
@@ -595,26 +608,26 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
     snapshot = json.loads(snapshot_file.read_text(encoding='utf-8'))
     props = load_props()
     fixtures = json.loads(FIXTURES.read_text(encoding='utf-8'))
-    # the block as a new node renders it: the fixture's `attributes` alone, never the `checkAttributes` the record check
-    # adds to test a part's settings (a shown label or a background image would be a part the draft's element lacks)
-    pl = CK.load_plan(short, PLUGIN, fixtures, None, plain='plain-fixture' not in MUTATE)
-    fixture = pl['fixture'] or {}
-    rn = RN.Renderer(PLUGIN, fixture, FIXTURES_DIR, short)
+    pl = look_plan(short, fixtures)
+    fixture = pl['fixture']
+    outside = LI.Outside(PLUGIN)
+    rn = LI.LookRenderer(PLUGIN, fixture, FIXTURES_DIR, short, outside)
     content, inner = rn.render_inner(fixture.get('inner'))
     if not fixture.get('inner') and fixture.get('content'):
         content = fixture['content']
-    children = sorted(set(re.findall(r'"name": "sgs/([a-z0-9-]+)"', json.dumps(fixture.get('inner') or []))))
-    insts = [i for i in pl['instances'] if i['isDefault'] or i.get('paintState')]
+    children = LI.children_of(fixture)
+    insts = pl['instances']
     bridge = bridge_plan(f'sgs/{short}', snapshot_file)
     marked = bridge.get('discover', []) + bridge.get('content', []) + bridge.get('forms', []) + bridge.get('states', []) + bridge.get('enums', [])
     jobs = {i['key']: RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in insts}
     jobs.update({f'b:{i["key"]}': RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in marked})
     results = rn.render_many(f'sgs/{short}', jobs, content, inner)
-    section = None if fixture.get('parents') or 'section' in MUTATE else section_shell(rn, short)
+    section = section_shell(outside) if LI.in_section(fixture) and 'section' not in MUTATE else None
     shown = {k: framed(r, section) for k, r in results.items()}
     run = {'plugin': PLUGIN, 'children': children + (['container'] if section else []), 'results': shown, 'jobs': dict(jobs),
            'plan': pl, 'renderer': rn, 'theme_css': site_css(snapshot, woocommerce), 'layout': site_layout(snapshot)}
     pages = PF.Pages(short, run)
+    LI.check_sheets(PLUGIN, short, fixture, run['proofSheetFiles'])
     errors = {k: (r.get('error') or '')[:300] for k, r in results.items() if not r.get('ok')}
     reader = Reader(pages, results, props)
     elements, classes, attrs = {}, {}, {}
@@ -635,7 +648,7 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
     facts = setting_facts(bridge, reader, parts)
     record = record_facts(short, facts_view(bridge, parts), reader, elements, classes)
     if 'client' not in parts:
-        return shared_doc(short, record, facts, reader, errors, elements)
+        return {**shared_doc(short, record, facts, reader, errors, elements), 'outside': outside.files()}
     # the pages the conditional parts are found on: this reading's, and the shared reading's (forms and content pages)
     pages_read = reader.seen_pages if shared is None else {**shared['pages'], **reader.seen_pages}
     if shared is not None:
@@ -645,7 +658,8 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
     return {'block': f'sgs/{short}', 'format': FORMAT, 'codeHash': rn.hash, 'elements': resting(elements, props),
             'pathClasses': classes, 'pathAttrs': {k: v for k, v in attrs.items() if v}, **({'settingFacts': record} if record else {}),
             **({'paintStates': paint_states} if paint_states else {}), **({'conditionalParts': conditional} if conditional else {}), **({'undrawnParts': undrawn} if undrawn else {}), **facts,
-            **({'renderErrors': errors} if errors else {}), 'themeLoaded': pages.theme}
+            **({'renderErrors': errors} if errors else {}), 'themeLoaded': pages.theme,
+            'outside': LI.merged(outside.files(), (shared or {}).get('outside') or {})}
 
 
 # ---------------------------------------------------------------- per-setting facts
@@ -668,8 +682,41 @@ THEME_OVERLAY_JS = REPO / TH.THEME_REL / 'assets' / 'js' / 'sgs-overlay-scroll.j
 LINK_ATTRS = ('href', 'src', 'target', 'action', 'formaction', 'data-href', 'data-url')  # lib/calibrate-content.mjs::LINK_ATTRS
 
 
+PLANS: dict = {}  # (block, md5 of the snapshot) -> the plan's text, as the bridge printed it
+
+
+def plan_text(block: str, snapshot_file: Path) -> str:
+    """The route's plan of the renders a block's per-setting facts are read from (tools/site-look-bridge.mjs plan), worked out
+    once a process. It is all a look takes from the framework database and the route's code, so the look's key holds this
+    text in their place, and the look is built from the very text its key holds."""
+    key = (block, file_md5(snapshot_file))
+    if key not in PLANS:
+        PLANS[key] = run_plan(block, snapshot_file)
+    return PLANS[key]
+
+
 def bridge_plan(block: str, snapshot_file: Path) -> dict:
-    """The route's plan of the renders a block's per-setting facts are read from (tools/site-look-bridge.mjs plan)."""
+    """plan_text as data; a plan that is an error raises."""
+    out = json.loads(plan_text(block, snapshot_file))
+    if out.get('error'):
+        raise RuntimeError(out['error'])
+    return out
+
+
+def read_plans(blocks: list, snapshots: list) -> None:
+    """Puts the plans of many blocks under each snapshot in PLANS, from one Node process (bridge `plans`). One it does not
+    give is read alone when asked for (run_plan), which names its fault."""
+    import subprocess
+    p = subprocess.run(['node', str(BRIDGE), 'plans'], input=json.dumps({'blocks': blocks, 'snapshots': [str(s) for s in snapshots]}),
+                       capture_output=True, text=True, encoding='utf-8', cwd=str(ROUTE))
+    if p.returncode:
+        return
+    for snapshot, plans in json.loads(p.stdout).items():
+        PLANS.update({(block, file_md5(snapshot)): text for block, text in plans.items()})
+
+
+def run_plan(block: str, snapshot_file: Path) -> str:
+    """One block's plan, as a Node process of its own prints it."""
     import subprocess
     p = subprocess.run(['node', str(BRIDGE), 'plan', block, str(snapshot_file)], capture_output=True, text=True, encoding='utf-8', cwd=str(ROUTE))
     if p.returncode:
@@ -678,10 +725,7 @@ def bridge_plan(block: str, snapshot_file: Path) -> dict:
             # MemoryError, named on the FAILED line the route reads, so prepareLooks builds the block again alone
             raise MemoryError(f'site-look-bridge plan {block}: Node ran out of memory (exit {p.returncode}): {oom}')
         raise RuntimeError(f'site-look-bridge plan {block}: {p.stderr[-600:]}')
-    out = json.loads(p.stdout)
-    if out.get('error'):
-        raise RuntimeError(out['error'])
-    return out
+    return p.stdout
 
 
 # What Node prints when V8 cannot get memory: "FATAL ERROR: ... Allocation failed - JavaScript heap out of memory" followed
@@ -930,8 +974,10 @@ HELD = {'hover': ('hover',), 'focus': ('focus', 'focus-visible'), 'focus-visible
 
 
 def record_of(short: str):
+    """The entries of a block's setting record, all a look reads of it (a record stamped again keeps its entries); None when
+    the block has no record."""
     f = RECORDS / f'{short}.json'
-    return json.loads(f.read_text(encoding='utf-8')) if f.is_file() else None
+    return {'entries': json.loads(f.read_text(encoding='utf-8')).get('entries', [])} if f.is_file() else None
 
 
 def part_paths(part: str, elements: dict, classes: dict) -> list:
@@ -1217,7 +1263,8 @@ def setting_facts(bridge: dict, reader: Reader, parts=None) -> dict:
 
 
 def look_key(short: str, snapshot_file: Path, woocommerce: bool) -> str:
-    return _key(short, woocommerce, file_md5(snapshot_file))
+    """One hash of what the block's look for a client is built from (_key), the snapshot and the plan read under it included."""
+    return _key(short, woocommerce, file_md5(snapshot_file), plan_text(f'sgs/{short}', snapshot_file))
 
 
 def shared_key(short: str, woocommerce: bool) -> str:
@@ -1226,29 +1273,29 @@ def shared_key(short: str, woocommerce: bool) -> str:
     return _key(short, woocommerce, 'shared-facts')
 
 
-def _key(short: str, woocommerce: bool, client: str) -> str:
-    fixtures = json.loads(FIXTURES.read_text(encoding='utf-8'))
-    fixture = (fixtures.get(f'sgs/{short}') or {})
-    rn_hash = RN.code_hash(PLUGIN, RN.fixture_files(fixture, FIXTURES_DIR), None)
-    theme_files = sorted((REPO / TH.THEME_REL).rglob('*.css')) + [REPO / TH.THEME_REL / 'theme.json', REPO / TH.THEME_REL / 'functions.php']
-    h = hashlib.sha256()
-    rec = RECORDS / f'{short}.json'
+def _key(short: str, woocommerce: bool, client: str, plan: str = '') -> str:
+    """The hash of everything known before a build that the block's look can depend on (README, "When a look is built again").
+    What its renders read in other blocks' folders is known only from a build and kept in the look (look_inputs.py). The plan
+    under the theme's own theme.json is in every key: the shared facts a client's look takes in are read from it."""
+    fixture = json.loads(FIXTURES.read_text(encoding='utf-8')).get(f'sgs/{short}') or {}
+    theme = REPO / TH.THEME_REL
     # the fixture entry as written: a look is drawn from it, so an edit to it alone builds the look again
-    entry = '' if 'fixture-key' in MUTATE else hashlib.md5(json.dumps(fixture, sort_keys=True).encode()).hexdigest()
-    for part in (builder_hash(), rn_hash, entry, client, str(woocommerce), ','.join(sorted(MUTATE)),
-                 file_md5(rec) if rec.is_file() else 'no-record',
-                 *(file_md5(f) for f in sheet_inputs(short) + theme_files if f.is_file()),
-                 reach_hash()):
-        h.update(part.encode())
+    entry = '' if 'fixture-key' in MUTATE else json.dumps(fixture, sort_keys=True)
+    h = hashlib.sha256()
+    for part in (own_builder_hash(), reach_hash(), ','.join(sorted(MUTATE)), client, str(woocommerce), entry,
+                 ','.join(file_md5(f) for f in RN.fixture_files(fixture, FIXTURES_DIR)),
+                 json.dumps(record_of(short), sort_keys=True),
+                 LI.files_hash(LI.block_files(PLUGIN, short, fixture), PLUGIN), LI.shared_hash(PLUGIN),
+                 LI.files_hash([*sorted(theme.rglob('*.css')), theme / 'theme.json', theme / 'functions.php'], REPO),
+                 plan, plan_text(f'sgs/{short}', neutral_snapshot())):
+        h.update(hashlib.md5(part.encode('utf-8', 'surrogatepass')).digest())
     return h.hexdigest()[:20]
 
 
-def sheet_inputs(short: str) -> list:
-    """Every stylesheet a block's page can read: the plugin's front-end CSS (the record reader picks the block's own and its
-    parents' from these) and the Sass sources a block with no compiled sheet is read from (setting-record/diff.py::compiled_scss)."""
-    return (sorted(f for f in (PLUGIN / 'src').rglob('*.css') if 'editor' not in f.name)
-            + sorted(f for f in (PLUGIN / 'src').rglob('*.scss') if 'editor' not in f.name)
-            + sorted((PLUGIN / 'assets' / 'css').glob('*.css')))
+@functools.lru_cache(maxsize=1)
+def own_builder_hash() -> str:
+    """builder_hash() of the code this process runs, taken once."""
+    return builder_hash()
 
 
 # ---------------------------------------------------------------- everything else a look is built from
@@ -1262,8 +1309,6 @@ PY_DATA = (SETREC / 'included-files.php', SETREC / 'shipped-css.js', SETREC / 'r
            SCRIPTS / 'block-source-scan' / 'reference-faults.json')
 # the build rewrites a shipped block stylesheet with these (setting-record/diff.py::shipped_css)
 SHIPPED_DIRS = tuple(SCRIPTS / d for d in ('shadow-lift', 'hover-guard', 'shadow-fallback'))
-JS_IMPORT = re.compile(r"""(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"](\.[^'"]+)['"]""")
-JS_URL = re.compile(r"""new URL\(\s*['"](\.[^'"]+)['"]\s*,\s*import\.meta\.url""")
 
 
 def py_modules() -> list:
@@ -1293,59 +1338,15 @@ def py_modules() -> list:
     return sorted(seen)
 
 
-def js_modules(entry: Path) -> list:
-    """The route files the bridge runs: `entry` and every relative `import`, `require` and `new URL(..., import.meta.url)` it
-    reaches, transitively (the route's planners and readers, scripts/parity/lib, the data files they read)."""
-    seen, stack = set(), [entry.resolve()]
-    while stack:
-        f = stack.pop()
-        if f in seen or not f.is_file():
-            continue
-        seen.add(f)
-        if f.suffix in ('.mjs', '.js', '.cjs'):
-            text = f.read_text(encoding='utf-8', errors='replace')
-            stack += [(f.parent / m).resolve() for m in [*JS_IMPORT.findall(text), *JS_URL.findall(text)]]
-    return sorted(seen)
-
-
 @functools.lru_cache(maxsize=1)
 def reach_files() -> tuple:
     """The files, besides the block's own code, fixture, stylesheets and the snapshot, that a look is built from: the Python
-    modules of the builder, the route code and data its bridge runs, the build's stylesheet rewriters, and the overlay script."""
-    files = [*py_modules(), *PY_DATA, *js_modules(BRIDGE), THEME_OVERLAY_JS]
+    modules of the builder, the build's stylesheet rewriters, and the overlay script. The route code its bridge runs is not
+    among them: the key holds the plan that code gives (plan_text)."""
+    files = [*py_modules(), *PY_DATA, THEME_OVERLAY_JS]
     for d in SHIPPED_DIRS:
         files += sorted(f for f in d.glob('*.js') if 'test' not in f.name)
     return tuple(sorted({f.resolve() for f in files}))
-
-
-def framework_db() -> Path:
-    """The database the bridge's plan reads: $SGS_FRAMEWORK_DB, else the shared one (scripts/lib/framework_db.py)."""
-    sys.path.insert(0, str(SCRIPTS / 'lib'))
-    try:
-        from framework_db import framework_db_path
-    finally:
-        sys.path.remove(str(SCRIPTS / 'lib'))
-    return Path(framework_db_path())
-
-
-def file_md5(f, text: bool = True) -> str:
-    """The md5 of a file ('missing' when it cannot be read). A text file is hashed with its line endings as LF, so two
-    checkouts that differ only in CRLF or LF (git's autocrlf) share a key; the framework database is read whole, as bytes."""
-    try:
-        if not text:
-            h = hashlib.md5()
-            with open(f, 'rb') as fh:
-                for chunk in iter(lambda: fh.read(1 << 20), b''):
-                    h.update(chunk)
-            return h.hexdigest()
-        return hashlib.md5(Path(f).read_bytes().replace(bytes((13, 10)), b'\n')).hexdigest()
-    except OSError:
-        return 'missing'
-
-
-@functools.lru_cache(maxsize=8)
-def db_md5(path: str) -> str:
-    return file_md5(path, text=False)
 
 
 def tool_out(cmd: list) -> str:
@@ -1370,23 +1371,13 @@ def tool_versions() -> str:
                       f'sass:{tool_out(sass) if sass else "absent"}', f'SGS_SASS:{_os.environ.get("SGS_SASS", "")}'])
 
 
-def framework_db_md5() -> str:
-    """The database's content as a reader sees it: the file and, when SQLite's write-ahead log holds a reseed not yet
-    checkpointed into it, that log too."""
-    db = str(framework_db())
-    wal = Path(db + '-wal')
-    log = db_md5(str(wal)) if wal.is_file() and wal.stat().st_size > 0 else 'no-wal'
-    return db_md5(db) + log
-
-
 @functools.lru_cache(maxsize=1)
 def reach_hash() -> str:
-    """The hash of reach_files(), the framework database and the tool versions, worked out once a process."""
+    """The hash of reach_files() and the tool versions, worked out once a process."""
     h = hashlib.sha256()
     for f in reach_files():
         h.update(f.name.encode())
         h.update(file_md5(f).encode())
-    h.update(framework_db_md5().encode())
     h.update(tool_versions().encode())
     return h.hexdigest()[:16]
 
@@ -1431,7 +1422,8 @@ def read_held(f: Path):
 
 
 def read_look(f: Path, short: str, key: str):
-    """The text of a look file when it parses and is this block's look under `key`; None for a missing, partial or other file."""
+    """The text of a look file when it parses, is this block's look under `key` and what its renders read in other blocks is
+    unchanged (look_inputs.py::outside_current); None for a missing, partial, other or outdated file."""
     try:
         text = read_held(f)
         doc = json.loads(text) if text is not None else None
@@ -1440,7 +1432,7 @@ def read_look(f: Path, short: str, key: str):
     if doc is None:
         return None
     ok = isinstance(doc, dict) and doc.get('key') == key and doc.get('block') == f'sgs/{short}' and isinstance(doc.get('elements'), dict)
-    return text if ok else None
+    return text if ok and LI.outside_current(doc, PLUGIN) else None
 
 
 def atomic_write(f: Path, text: str) -> None:
@@ -1580,7 +1572,8 @@ def custom_css_reaches(snapshot: dict, classes) -> bool:
 
 
 def read_shared(f: Path, short: str, key: str):
-    """The text of a shared-facts file when it parses and holds this block's facts under `key`; None otherwise."""
+    """The text of a shared-facts file when it parses, holds this block's facts under `key` and what their renders read in
+    other blocks is unchanged; None otherwise."""
     try:
         text = read_held(f)
         doc = json.loads(text) if text is not None else None
@@ -1591,7 +1584,7 @@ def read_shared(f: Path, short: str, key: str):
     ok = (isinstance(doc, dict) and doc.get('key') == key and doc.get('block') == f'sgs/{short}' and doc.get('format') == SHARED_FORMAT
           and isinstance(doc.get('forms'), dict) and isinstance(doc.get('content'), dict) and isinstance(doc.get('classes'), list)
           and isinstance(doc.get('pages'), dict))
-    return text if ok else None
+    return text if ok and LI.outside_current(doc, PLUGIN) else None
 
 
 def shared_facts(short: str, woocommerce: bool, out_root: Path) -> dict:
@@ -1609,6 +1602,8 @@ def shared_facts(short: str, woocommerce: bool, out_root: Path) -> dict:
     if text is not None:
         return json.loads(text)
     doc = build_block(short, neutral_snapshot(), woocommerce, parts=SHARED_PARTS)
+    if not unchanged(key, lambda: shared_key(short, woocommerce)):
+        return doc  # for the look being built, which write_block then keeps under no key either
     doc['key'] = key
     text = json.dumps(doc, indent=1)
     atomic_write(local, text)
@@ -1634,17 +1629,20 @@ def build_look(short: str, snapshot_file: Path, woocommerce: bool, out_root: Pat
     return build_block(short, snapshot_file, woocommerce, parts=CLIENT_PARTS, shared=shared)
 
 
-def write_block(args_tuple) -> tuple:
-    short, snapshot_file, woocommerce, out_dir, site, *rest = args_tuple
-    per_client = bool(rest and rest[0])
+def unchanged(key: str, again) -> bool:
+    """Whether a build's inputs are still those of `key`, worked out again (`again`) from the files as they are now. A file
+    edited while a build ran may have been read before or after the edit, so what was built belongs to neither key."""
+    LI.forget()
+    return 'mid-build' in MUTATE or again() == key
+
+
+def kept_look(short: str, snapshot_file: Path, woocommerce: bool, out_dir: str, site: str) -> tuple:
+    """(key, how): the block's key as the files are now, and 'current' when the checkout's own file holds that look,
+    'current (store)' when the store does (it is copied to the checkout), None when the look must be built."""
     out = Path(out_dir) / f'{short}.json'
     key = look_key(short, snapshot_file, woocommerce)
-    if out.is_file():
-        try:
-            if json.loads(read_held(out) or '{}').get('key') == key:
-                return short, 'current'
-        except (ValueError, AttributeError):
-            pass
+    if read_look(out, short, key) is not None:
+        return key, 'current'
     store = look_store()
     if store is not None and 'store' not in MUTATE:
         kept = store_file(store, site, short, key)
@@ -1655,17 +1653,50 @@ def write_block(args_tuple) -> tuple:
             except OSError:
                 pass
             atomic_write(out, text)
-            return short, 'current (store)'
+            return key, 'current (store)'
+    return key, None
+
+
+def write_block(args_tuple) -> tuple:
+    """One block's look made current: (block, 'current', 'current (store)' or 'built'). A job is (block, snapshot, whether the
+    site runs a shop, the site's folder, the site[, --per-client-facts[, the block's plans, as PLANS holds them]])."""
+    short, snapshot_file, woocommerce, out_dir, site, *rest = args_tuple
+    per_client = bool(rest and rest[0])
+    PLANS.update(rest[1] if len(rest) > 1 else {})
+    LI.forget()
+    key, how = kept_look(short, snapshot_file, woocommerce, out_dir, site)
+    if how:
+        return short, how
     doc = build_look(short, snapshot_file, woocommerce, Path(out_dir).parent, per_client)
-    doc.update(site=site, key=key, snapshot=hashlib.md5(snapshot_file.read_bytes()).hexdigest())
+    whole = unchanged(key, lambda: look_key(short, snapshot_file, woocommerce))
+    doc.update(site=site, key=key if whole else f'changed while it was built: {key}', snapshot=hashlib.md5(snapshot_file.read_bytes()).hexdigest())
     text = json.dumps(doc, indent=1)
-    atomic_write(out, text)
-    if store is not None:
+    atomic_write(Path(out_dir) / f'{short}.json', text)
+    store = look_store()
+    if store is not None and whole:
         try:
             store_look(store, site, short, key, text)
         except OSError:
             pass  # the store is a convenience: a full or unwritable folder never fails a build
     return short, 'built'
+
+
+def still_due(jobs: list) -> list:
+    """The jobs whose look must be built, each with its plans; a kept one is printed as write_block reports it. One process
+    checks them all, so the files every look shares are hashed once. A job that cannot be checked is left to write_block,
+    which names the fault."""
+    read_plans([f'sgs/{j[0]}' for j in jobs], [jobs[0][1], neutral_snapshot()])
+    due = []
+    for j in jobs:
+        try:
+            how = kept_look(*j[:5])[1]
+        except Exception:  # noqa: BLE001
+            how = None
+        if how:
+            print(f'{j[0]}: {how}', flush=True)
+        else:
+            due.append((*j, {k: v for k, v in PLANS.items() if k[0] == f'sgs/{j[0]}'}))
+    return due
 
 
 def all_blocks() -> list:
@@ -1692,6 +1723,7 @@ def main(argv=None) -> int:
         ap.error('name --blocks or --all')
     snap = a.snapshot.resolve()
     jobs = [(b, snap, a.woocommerce, str(a.out / a.site), a.site, a.per_client_facts) for b in blocks]
+    jobs = still_due(jobs)
     failed = 0
     if a.jobs > 1 and len(jobs) > 1:
         # one block's failure is reported and the rest still build, as in the one-at-a-time path below

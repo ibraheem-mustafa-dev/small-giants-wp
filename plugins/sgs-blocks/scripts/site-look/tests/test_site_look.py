@@ -329,7 +329,9 @@ def test_the_link_list_draws_the_link_part_the_route_reads_its_underline_at(tmp_
     import sqlite3
     decisions = json.loads((SL.REPO / 'scripts' / 'computed-route' / 'data' / 'skeleton-decisions.json').read_text(encoding='utf-8'))
     settings = decisions['structural']['linkList']['itemSlots']
-    db = sqlite3.connect(f'file:{SL.framework_db()}?mode=ro', uri=True)
+    sys.path.insert(0, str(SL.SCRIPTS / 'lib'))
+    from framework_db import framework_db_path
+    db = sqlite3.connect(f'file:{Path(framework_db_path()).as_posix()}?mode=ro', uri=True)
     block = db.execute("SELECT core_block_slug FROM html_tag_to_core_block WHERE html_tag = 'ul'").fetchone()[0]
     short = block.split('/', 1)[1]
     look = build(tmp_path, short)
@@ -338,11 +340,15 @@ def test_the_link_list_draws_the_link_part_the_route_reads_its_underline_at(tmp_
     assert not unplaced, f'{block}: the look draws no element the record places {unplaced} on at rest'
 
 
-def test_look_key_follows_the_route_plan_of_per_value_renders():
-    """The route decides which per-value instances a look reads (tools/site-look-bridge.mjs, lib/enum-read-plan.mjs), so both are
-    among the files a look's key hashes; a look built before a change to either would keep the earlier choice of settings."""
-    names = {f.name for f in SL.reach_files()}
-    assert {'site-look-bridge.mjs', 'enum-read-plan.mjs'} <= names
+def test_look_key_follows_the_route_plan_of_per_value_renders(monkeypatch):
+    """The route decides which per-value instances a look reads (tools/site-look-bridge.mjs, lib/enum-read-plan.mjs), so the
+    plan is in the look's key: a look built before a change to it would keep the earlier choice of settings."""
+    plan = json.loads(SL.plan_text('sgs/icon', SNAPSHOT))
+    before = SL.look_key('icon', SNAPSHOT, True)
+    assert plan['enums']
+    real, fewer = SL.plan_text, json.dumps({**plan, 'enums': plan['enums'][1:]})
+    monkeypatch.setattr(SL, 'plan_text', lambda block, snap: fewer if snap == SNAPSHOT else real(block, snap))
+    assert SL.look_key('icon', SNAPSHOT, True) != before
 
 
 class _SpyReader:

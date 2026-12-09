@@ -11,9 +11,25 @@ python site_look.py ... --check-parts      the completeness check: every part of
 python -m pytest tests                     each mechanism has a test that fails with SITE_LOOK_MUTATE=<mechanism>
 ```
 
-A block's file is rebuilt only when its key changes: the code of this builder and the setting-record modules it reads (`builder_hash`, through `stamp.py::code_hash`, so a comment or docstring edit rebuilds nothing), the block's render code (the record renderer's code hash), the block's fixture entry as written, the snapshot, every plugin and theme stylesheet, and the switches in force. A warm build takes seconds a block; a cold one renders through the record's runner (renders cached under `SGS_SETTING_RECORD_CACHE`).
+## When a look is built again
 
-The key also holds `reach_hash()`: every Python module the builder imports (found by reading the `import` statements and the `.py` names it loads, `py_modules`), the route files its bridge runs and the data they read (`js_modules` follows `import`, `require` and `new URL(..., import.meta.url)` from `scripts/computed-route/tools/site-look-bridge.mjs`), the build's stylesheet rewriters (`setting-record/shipped-css.js`, `shadow-lift`, `hover-guard`, `shadow-fallback`), the theme's overlay script, and the framework database (`$SGS_FRAMEWORK_DB`, else the shared one). A new import is picked up on its own; `tests/test_look_store.py` fails if a module the builder loads is left out.
+A look is built again only when something it can depend on changes. Most of that is known before a build and hashed into the look's key (`site_look.py::look_key`, `look_inputs.py`):
+
+| What the key holds | So this edit builds again |
+|---|---|
+| The folders of the blocks the look draws (`look_inputs.py::blocks_drawn`): its own, the children, parents and paint states of its fixture, and `sgs/container`, the section every block without fixture parents is drawn in. Scripts and notes are left out, as no render reads them | a block's `render.php` or `block.json`: that block's look and every look that draws it |
+| The stylesheets the builder loads (`sheet_sources`): those of the blocks drawn and of the blocks its children belong in (block.json `parent`, `ancestor`). A block that is not on the page loads no stylesheet there, whatever classes its rules name | a block's `style.css`: the same looks, and those whose children belong in that block |
+| What every render shares (`shared_hash`): `includes/`, `src/shared`, `src/blocks/extensions`, `assets/`, `schemas/`, `templates/`, the offline runner, every file that registers a `render_block` filter, which blocks exist, and the stylesheets of `src/shared` and `assets/css` | a shared include or stylesheet: every look |
+| The theme's stylesheets, `theme.json` and `functions.php`, and the client's snapshot | every look (the snapshot: that client's) |
+| The block's fixture entry and stand-in files, and the entries of its setting record (not its stamp) | that block's look |
+| The route's plan of renders (`plan_text`), under the client's snapshot and under the theme's own. It is all a look takes from the framework database and the route's code, so it stands in the key for both, and the look is built from the very text its key holds | a reseed or a route edit: the blocks whose plan it changes |
+| The builder (`builder_hash`, `reach_hash`): its Python modules, found by reading their `import` statements and the `.py` names they load (`py_modules`), the build's stylesheet rewriters, the theme's overlay script, the PHP, Node and Sass versions, and the switches in force | every look |
+
+The rest is known only from a build. A render can read a file in a block folder outside those above (a block type its PHP looks up, a block its content renders); the record renderer reports each with the md5 PHP took of it, the look keeps them as `outside`, and a kept look is taken only while each still has that content (`outside_current`). A failed render reports no file, so a look with one is taken only while no block folder changes.
+
+Two guards keep a look from being wrongly taken as current: the build stops when it loads a stylesheet the key leaves out (`check_sheets`), and a look whose inputs changed while it was built is kept under no key and stays out of the store (`site_look.py::unchanged`). Switches: `look-scope`, `look-outside`, `mid-build`.
+
+One process checks every block asked for (`still_due`), with all the plans read in one Node process, and only the looks that are due go to the workers. A cold look renders through the record's runner (renders cached under `SGS_SETTING_RECORD_CACHE`).
 
 ## The shared look store
 
@@ -23,7 +39,7 @@ The key also holds `reach_hash()`: every Python module the builder imports (foun
 | `SGS_LOOK_STORE=<folder>` | the same, in that folder |
 | `SGS_LOOK_STORE=` (empty) | no store: every look is built in the checkout, as before |
 
-`write_block` looks in the checkout's own file first (`current`), then in the store (`current (store)`: the file is copied to the checkout, no build), then builds and writes the store copy by a temp name and a rename, so two processes building one key at once leave one whole file. A store file that does not parse, or names another block or key, is ignored and replaced. A look whose text names the checkout's folder (a PHP error message can) is not stored. A block's store files unused for 14 days are removed when its next look is stored. The route needs no change: `lib/setting-record.mjs::prepareLooks` and `siteLook` start the builder with the caller's environment, and `current (store)` counts as done.
+`kept_look` looks in the checkout's own file first (`current`), then in the store (`current (store)`: the file is copied to the checkout, no build); otherwise `write_block` builds and writes the store copy by a temp name and a rename, so two processes building one key at once leave one whole file. A store file that does not parse, names another block or key, or whose `outside` files have changed, is ignored and replaced. A look whose text names the checkout's folder (a PHP error message can) is not stored. A block's store files unused for 14 days are removed when its next look is stored. The route needs no change: `lib/setting-record.mjs::prepareLooks` and `siteLook` start the builder with the caller's environment, and `current (store)` counts as done.
 
 ## Facts every client shares
 
@@ -58,6 +74,7 @@ The keys `scripts/computed-route/lib/cache.mjs::loadCalibration` hands the route
 | `pathClasses[path]`, `pathAttrs[path]` | Each element's classes, and the attributes it carries that a rule of the site's CSS tests (`site_look.py::tested_attrs`: the names in the stylesheets' attribute selectors, read with every declaration block emptied so a value such as a named grid line is never one, `class` and `style` aside; an element with none is left out): the item the fixture saves open carries `{open: ''}`, the current link `{aria-current: 'page'}`. The route's accordion pairing reads which fixture child is open from it (`scripts/computed-route/lib/skeleton-child-slots.mjs::unitSlots`). Switch: `path-attrs` |
 | `paintStates[name]` | `{when, elements}` for each paint state of the record's fixture |
 | `conditionalParts[path]` | `{tag, classes, parent, siblings, firstJob, setting}` for each element path a page the look reads (every marker page that gives `discovered`, `text`, `link` and `presence`) draws and the default look lacks: a part a setting switches on. `parent` and `siblings` are paths; `firstJob` is the first page (in job order) that draws it and `setting` the setting that page changes. The route offers these to a draft element only after the default parts fit nothing (`scripts/computed-route/lib/skeleton-part-pairing.mjs::pairAbsorbed`). Switch: `conditional-parts` |
+| `outside[file]` | The md5 of each file the look's renders read in a block folder its key does not hold ("When a look is built again") |
 | `undrawnParts[part]` | The settings of each of the block's own parts (`sgs-<block>__<part>`) the record places that no render the look read draws. `--check-parts` fails one that is not in `unreachable-parts.json` (`{ "sgs/<block>": { "<part class>": "why no offline render draws it" } }`), and one listed that a render now draws |
 | `discovered[setting][property]` | `{slots, values: {value: {width: computed}}}`: what each value of a setting whose values are not CSS keywords paints |
 | `text`, `link`, `presence` | Where a text or link setting lands, and which parts a value shows or hides |

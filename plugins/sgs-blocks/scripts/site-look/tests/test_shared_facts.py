@@ -87,7 +87,7 @@ def test_shared_key_leaves_out_the_snapshot_only(tmp_path, monkeypatch):
 
 def test_shared_file_is_taken_only_for_its_block_and_key(tmp_path):
     f = tmp_path / 'heading.json'
-    doc = {'block': 'sgs/heading', 'format': SL.SHARED_FORMAT, 'key': 'k1', 'forms': {}, 'content': {}, 'classes': [], 'pages': {}}
+    doc = {'block': 'sgs/heading', 'format': SL.SHARED_FORMAT, 'key': 'k1', 'forms': {}, 'content': {}, 'classes': [], 'pages': {}, 'outside': {}}
     f.write_text(json.dumps(doc), encoding='utf-8')
     assert SL.read_shared(f, 'heading', 'k1') is not None
     assert SL.read_shared(f, 'heading', 'k2') is None
@@ -102,7 +102,7 @@ def test_a_client_look_is_assembled_from_the_shared_file(tmp_path, monkeypatch):
     """The client's own reading is asked for without the forms and content facts, which come from the shared file; a
     client whose custom CSS reaches the shared pages, or --per-client-facts, reads everything itself."""
     calls = []
-    monkeypatch.setattr(SL, 'build_block', lambda short, snap_file, wc, parts=None, shared=None: calls.append((parts, shared)) or {'forms': {}, 'content': {}, 'classes': ['sgs-heading'], 'pages': {}, 'block': f'sgs/{short}', 'format': SL.SHARED_FORMAT})
+    monkeypatch.setattr(SL, 'build_block', lambda short, snap_file, wc, parts=None, shared=None: calls.append((parts, shared)) or {'forms': {}, 'content': {}, 'classes': ['sgs-heading'], 'pages': {}, 'outside': {}, 'block': f'sgs/{short}', 'format': SL.SHARED_FORMAT})
     monkeypatch.setattr(SL, 'shared_key', lambda short, wc: 'K')
     monkeypatch.setenv('SGS_LOOK_STORE', '')
     plain = tmp_path / 'plain.json'
@@ -143,7 +143,7 @@ sys.path.insert(0, sys.argv[1])
 import site_look as SL
 from pathlib import Path
 store, local, mode = Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
-doc = {'block': 'sgs/heading', 'format': SL.SHARED_FORMAT, 'key': 'K', 'forms': {}, 'content': {'text': {'x': 'y' * 4000000}}, 'classes': [], 'pages': {}}
+doc = {'block': 'sgs/heading', 'format': SL.SHARED_FORMAT, 'key': 'K', 'forms': {}, 'content': {'text': {'x': 'y' * 4000000}}, 'classes': [], 'pages': {}, 'outside': {}}
 text = json.dumps(doc, indent=1)
 seen = set()
 for _ in range(40):

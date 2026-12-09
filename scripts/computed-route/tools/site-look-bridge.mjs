@@ -7,12 +7,14 @@
 // instances through the setting record's runner and reads them with its cascade reader).
 //
 //   node tools/site-look-bridge.mjs plan <block> <snapshot.json>   -> JSON { discover, content, forms, states, enums } on stdout
+//   node tools/site-look-bridge.mjs plans < asked.json              -> JSON { snapshot file: { block: the text `plan` prints } }
 //   node tools/site-look-bridge.mjs fold < readings.json            -> JSON { discovered, text?, presence?, link? }
 //
 // plan: the instances to render, each { key, attrs, variant, isDefault?, isBase?, baseKey?, discover?, content? }, the
 // fixture taken from the setting record's fixtures.json (the fixtures the site look and Fill both read). The
 // media object is the runner's stand-in image (setting-record/render.py::PLACEHOLDERS), named by placeholder so the
-// runner fills it. fold: { discover: [ { discover, def, read } ], content: [ { content, contentDef, contentRead } ] }, a
+// runner fills it. plans: many blocks under many snapshots in one process, asked for as { blocks, snapshots }; a block whose
+// plan cannot be made is left out (asked for alone, `plan` names the fault). fold: { discover: [ { discover, def, read } ], content: [ { content, contentDef, contentRead } ] }, a
 // read being { width: { path: reading } } as calibration's page readers returned it.
 import fs from 'fs';
 import path from 'path';
@@ -88,6 +90,25 @@ export function foldReadings( { discover = [], content = [] } ) {
 	return { discovered, ...collectContent( content ) };
 }
 
+// The plans of many blocks under many snapshots, each as the text `plan` prints.
+function plansFor( { blocks, snapshots } ) {
+	const db = openDb();
+	const fixtures = JSON.parse( fs.readFileSync( RECORD_FIXTURES, 'utf8' ) );
+	const out = {};
+	for ( const file of snapshots ) {
+		const snapshot = loadSnapshot( file );
+		out[ file ] = {};
+		for ( const block of blocks ) {
+			try {
+				out[ file ][ block ] = JSON.stringify( planFor( block, { db, fixtures, snapshot } ) );
+			} catch {
+				// left out: the builder asks for it alone and reports why it fails
+			}
+		}
+	}
+	return out;
+}
+
 function main( argv ) {
 	const [ cmd, block, snapshotFile ] = argv;
 	if ( 'plan' === cmd ) {
@@ -97,11 +118,15 @@ function main( argv ) {
 		process.stdout.write( JSON.stringify( planFor( block, { db, fixtures, snapshot } ) ) );
 		return 0;
 	}
+	if ( 'plans' === cmd ) {
+		process.stdout.write( JSON.stringify( plansFor( JSON.parse( fs.readFileSync( 0, 'utf8' ) ) ) ) );
+		return 0;
+	}
 	if ( 'fold' === cmd ) {
 		process.stdout.write( JSON.stringify( foldReadings( JSON.parse( fs.readFileSync( 0, 'utf8' ) ) ) ) );
 		return 0;
 	}
-	process.stderr.write( 'usage: site-look-bridge.mjs plan <block> <snapshot.json> | fold < readings.json\n' );
+	process.stderr.write( 'usage: site-look-bridge.mjs plan <block> <snapshot.json> | plans < asked.json | fold < readings.json\n' );
 	return 2;
 }
 
