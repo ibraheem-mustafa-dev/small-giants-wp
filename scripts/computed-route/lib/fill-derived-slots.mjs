@@ -2,8 +2,9 @@
 // element the block's own markup places it at, found by structure inside the node's draft element, never by a name or a hand
 // list. The parts the shop look derives the same way are lib/part-look-derive.mjs's. Two kinds, each from the block's setting
 // record (its calibrated element paths) and the draft:
-//   graphic  a slot whose element is a drawing or a picture (its path ends in `svg` or `img`), or a wrapper that only sizes one
-//            (every setting calibrated there paints a size, and its only element child is such a slot): the one drawing the
+//   graphic  a slot whose element is a drawing or a picture (its path ends in `svg` or `img`, or the look records that tag
+//            for it), or a wrapper that only sizes one (every setting calibrated there paints a size, and its only element
+//            child is such a slot): the one drawing the
 //            node's draft element holds outside every other node's element. A slot inside a repeated item of the block (a step
 //            with :nth-of-type before its last) is the first of the draft's drawings when they are all copies of one template
 //            element (the caret every submenu item draws).
@@ -25,6 +26,9 @@ export const GRAPHIC_TAGS = [ 'svg', 'img' ];
 const STEP = ' > ';
 const steps = ( p ) => ( '' === p ? [] : String( p ).split( STEP ) );
 const tagOf = ( step ) => /^([a-z][a-z0-9-]*)/.exec( step ?? '' )?.[ 1 ] ?? null;
+// The tag of the element at a path: the path's last step names it, else the look records it (`_tag`, the same at every
+// width), so a drawing the markup marks by a class alone (`.sgs-whatsapp-cta__icon`, an svg) is still a drawing.
+const elementTag = ( cal, p ) => tagOf( steps( p ).at( -1 ) ) ?? Object.values( cal?.elements?.[ p ] || {} ).find( ( v ) => v?._tag )?._tag?.toLowerCase() ?? null;
 const SIZE = /^(width|height|min-width|min-height|max-width|max-height)$/;
 
 // The block's element paths a setting is calibrated at (no pseudo-element, which no draft element is).
@@ -43,7 +47,7 @@ const childPaths = ( cal, p ) => Object.keys( cal?.elements || {} ).filter( ( k 
 
 // Whether a slot is the block's drawing, or a wrapper that only sizes its one drawing.
 export function graphicSlot( cal, p ) {
-	if ( GRAPHIC_TAGS.includes( tagOf( steps( p ).at( -1 ) ) ) ) {
+	if ( GRAPHIC_TAGS.includes( elementTag( cal, p ) ) ) {
 		return true;
 	}
 	const props = Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( p ) ) ).flatMap( paintedProps );
@@ -76,7 +80,7 @@ export function graphicIn( root, owner, repeated ) {
 // Whether a slot is a painted box round one drawing (not a graphic slot itself: its settings paint more than a size).
 export function wrapperSlot( cal, p ) {
 	const kids = childPaths( cal, p );
-	return ! graphicSlot( cal, p ) && 1 === kids.length && GRAPHIC_TAGS.includes( tagOf( steps( kids[ 0 ] ).at( -1 ) ) );
+	return ! graphicSlot( cal, p ) && 1 === kids.length && GRAPHIC_TAGS.includes( elementTag( cal, kids[ 0 ] ) );
 }
 
 // In-page: the element a wrapper slot reads, the parent of the drawing `find` (graphicIn) picks when it holds that drawing

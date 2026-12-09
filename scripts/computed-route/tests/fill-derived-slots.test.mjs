@@ -47,6 +47,23 @@ test( 'MUST FAIL before derived slots: each unread graphic slot gets a target sc
 	assert.deepEqual( deriveSlotTargets( { nodes: [ node( 0, 'x', { tpl: 'Root/1#0' } ) ], calFor: () => { throw new Error( 'no record' ); } } ).derived, [] );
 } );
 
+// A button block whose glyph is an svg the markup marks by a class alone: the look records its tag (`_tag`), not the path.
+const tagged = ( tag ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { _tag: tag, width: '28px' } ] ) );
+const CTA = {
+	settings: { iconSize: set( '.sgs-cta__icon', 'width' ), labelColour: set( '.sgs-cta__icon', 'color' ), badgeFill: set( '.sgs-cta__badge', 'background-color' ), ringOpacity: set( '.sgs-cta__ring', 'opacity' ) },
+	elements: { '': tagged( 'a' ), '.sgs-cta__icon': tagged( 'svg' ), '.sgs-cta__icon > path': tagged( 'path' ), '.sgs-cta__badge': tagged( 'span' ), '.sgs-cta__badge > .sgs-cta__glyph': tagged( 'SVG' ), '.sgs-cta__ring': tagged( 'span' ), '.sgs-cta__ring > .sgs-cta__dot': tagged( 'span' ) },
+};
+test( 'MUST FAIL before recorded tags: a drawing the path names by a class alone is a graphic slot by its recorded tag, and a box round it a wrapper', () => {
+	assert.equal( graphicSlot( CTA, '.sgs-cta__icon' ), true, 'the look records the icon as an svg' );
+	assert.equal( wrapperSlot( CTA, '.sgs-cta__badge' ), true, 'the badge holds one svg, recorded upper-case' );
+	// Negative controls: a box round a span is neither, and a path the look never drew has no tag.
+	assert.equal( graphicSlot( CTA, '.sgs-cta__ring' ), false );
+	assert.equal( wrapperSlot( CTA, '.sgs-cta__ring' ), false );
+	assert.equal( graphicSlot( CTA, '.sgs-cta__missing' ), false );
+	const nodes = [ node( 0, 'sgs/cta', { tpl: 'Root/728#0' } ) ];
+	assert.deepEqual( deriveSlotTargets( { nodes, calFor: () => CTA } ).derived.map( ( d ) => [ d.slot, d.kind ] ), [ [ '.sgs-cta__icon', 'graphic' ], [ '.sgs-cta__badge', 'wrapper' ] ] );
+} );
+
 // The content band: the nearest draft element holding every child node's element, inside the node's own.
 const at = ( w, h ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( x ) => [ x, { width: w, height: h, 'padding-top': '40px', 'padding-left': '40px' } ] ) );
 const BAND = { settings: { padding: set( '.sgs-container__inner', 'padding-top' ) }, elements: { '': at( '1440px', '400px' ), '.sgs-container__inner': at( '1200px', '300px' ) }, contentBand: '.sgs-container__inner' };
