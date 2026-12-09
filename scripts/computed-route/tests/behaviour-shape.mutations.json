@@ -163,8 +163,8 @@
 	},
 	{
 		"file": "lib/motion-behaviour-settings.mjs",
-		"find": "&& /^(?:x|both)\\b/.test( String( staticStyle( e, 'scroll-snap-type' ) ?? '' ).trim() ) );",
-		"replace": ");",
+		"find": "&& /^(?:x|both)\\b/.test( String( staticStyle( e, 'scroll-snap-type' ) ?? '' ).trim() ) ).map(",
+		"replace": ").map(",
 		"why": "a track that does not snap is the touch strip"
 	},
 	{

@@ -217,8 +217,8 @@
 	},
 	{
 		"file": "lib/motion-behaviour-settings.mjs",
-		"find": "...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ),",
-		"replace": "",
+		"find": "return { blocks, ...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ), notes: [ 'a bar fills",
+		"replace": "return { blocks, notes: [ 'a bar fills",
 		"why": "a bar drawn in a row outside the track would never reach the timeline"
 	},
 	{
