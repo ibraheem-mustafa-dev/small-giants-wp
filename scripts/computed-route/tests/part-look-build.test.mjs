@@ -122,6 +122,18 @@ test( 'a part shown only on a narrower device is written for those devices alone
 	assert.deepEqual( writeOf( out, 'aSize' ).value, { tablet: '48px' } );
 } );
 
+test( 'a position is read as in or out of the flow: a count lifted onto its corner on a phone writes the phone value beside the desktop one', () => {
+	const r = row( 'pillBadgePosition', 'position', 'badge', { attr_type: 'object', tier_shape: 'tier_object', is_responsive: 1 } );
+	const out = run( [ r ], { badge: sameAt( ( w ) => ( { position: 375 === w ? 'absolute' : 'relative' } ) ) } );
+	assert.deepEqual( writeOf( out, 'pillBadgePosition' ).value, { desktop: 'static', mobile: 'absolute' } );
+	assert.equal( primitive( 'position', { position: 'fixed' } ), 'absolute' );
+	assert.equal( primitive( 'position', { position: 'sticky' } ), 'static', 'a sticky part keeps its place: in the flow' );
+	assert.equal( primitive( 'position', { position: '' } ), null );
+	// Negative control: a count in the flow at every width writes the desktop default alone.
+	assert.deepEqual( writeOf( run( [ r ], { badge: sameAt( { position: 'relative' } ) } ), 'pillBadgePosition' ).value, { desktop: 'static' } );
+	assert.ok( READ_PROPS.includes( 'position' ) );
+} );
+
 test( 'a value on a setting with a recorded fault is flagged written, known not to paint', () => {
 	const out = run( [ row( 'aColour', 'color', 'name' ) ], { name: sameAt( {} ) }, { faultOf: ( a ) => ( 'aColour' === a ? 'prints nothing here' : null ) } );
 	assert.equal( writeOf( out, 'aColour' ).knownFault, 'prints nothing here' );

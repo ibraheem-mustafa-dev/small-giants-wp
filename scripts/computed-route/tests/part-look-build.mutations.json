@@ -1,0 +1,7 @@
+[
+	{ "file": "lib/fill-part-look.mjs", "find": "'align-self', 'justify-content', 'position',\n", "replace": "'align-self', 'justify-content',\n", "why": "the draft's position is never read" },
+	{ "file": "lib/fill-part-look.mjs", "find": "'flex-grow': 'keyword', position: 'keyword',", "replace": "'flex-grow': 'keyword',", "why": "a position setting is no look the route writes" },
+	{ "file": "lib/fill-part-look.mjs", "find": "\t\t\t\tv = FLOW[ v ] ?? v;", "replace": "\t\t\t\tv = v;", "why": "a count nudged in place (relative) reads as another look than one left in place" },
+	{ "file": "lib/fill-part-look.mjs", "find": "fixed: 'absolute' };", "replace": "fixed: 'fixed' };", "why": "a fixed part is not read as out of the flow" },
+	{ "file": "lib/fill-part-look.mjs", "find": "relative: 'static', sticky: 'static',", "replace": "relative: 'static', sticky: 'sticky',", "why": "a sticky part is read as out of the flow's static" }
+]

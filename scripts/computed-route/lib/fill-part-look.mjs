@@ -30,7 +30,7 @@ const CORNERS = [ [ 'topLeft', 'top-left' ], [ 'topRight', 'top-right' ], [ 'bot
 // The computed properties the finder reads from each located element.
 export const READ_PROPS = [
 	'color', 'background-color', 'box-shadow', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-decoration-line', 'text-align',
-	'width', 'height', 'min-width', 'min-height', 'max-width', 'row-gap', 'column-gap', 'display', 'flex-direction', 'flex-grow', 'align-items', 'align-self', 'justify-content',
+	'width', 'height', 'min-width', 'min-height', 'max-width', 'row-gap', 'column-gap', 'display', 'flex-direction', 'flex-grow', 'align-items', 'align-self', 'justify-content', 'position',
 	...SIDES.flatMap( ( s ) => [ `margin-${ s }`, `padding-${ s }`, `border-${ s }-width`, `border-${ s }-style`, `border-${ s }-color` ] ),
 	...CORNERS.map( ( [ , c ] ) => `border-${ c }-radius` ),
 ];
@@ -40,7 +40,7 @@ export const READ_PROPS = [
 const FAMILY = {
 	color: 'colour', 'background-color': 'colour', 'border-color': 'colour',
 	'font-weight': 'keyword', 'font-style': 'keyword', 'text-transform': 'keyword', 'text-decoration': 'keyword', 'text-align': 'keyword', 'border-style': 'keyword', 'font-family': 'font',
-	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-grow': 'keyword',
+	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-grow': 'keyword', position: 'keyword',
 	'font-size': 'number', 'line-height': 'number', 'letter-spacing': 'number',
 	width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'padding-top': 'length',
 	margin: 'box', padding: 'box', 'border-width': 'box', 'padding-inline': 'inline',
@@ -84,6 +84,10 @@ const BORDER_SIDE = { border: 'top', 'border-top': 'top', 'border-bottom': 'bott
 
 // A value that paints nothing (the CSS initial of a look): never written.
 const INITIAL = { 'font-style': 'normal', 'text-transform': 'none', 'text-decoration': 'none', 'text-align': 'left', 'box-shadow': 'none' };
+// A position is read as whether the part takes room in its parent's flow: static, relative and sticky keep its place (`static`),
+// absolute and fixed lift it out (`absolute`), so a count nudged in place reads the same as one left in place. `static` is a
+// value, not a look that paints nothing: a count in the flow on a desktop and on the corner on a phone writes both devices.
+const FLOW = { static: 'static', relative: 'static', sticky: 'static', absolute: 'absolute', fixed: 'absolute' };
 
 const px = ( v ) => {
 	const l = parseLength( v );
@@ -117,6 +121,9 @@ export function primitive( property, styles, row = {}, keep = false ) {
 			let v = s( property );
 			if ( 'text-align' === property ) {
 				v = { start: 'left', end: 'right' }[ v ] || v;
+			}
+			if ( 'position' === property ) {
+				v = FLOW[ v ] ?? v;
 			}
 			if ( keep ) {
 				return '' === v ? undefined : v;
