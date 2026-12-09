@@ -1,26 +1,38 @@
 [
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "const alts = own && Array.isArray( skeletonNode.widthAlternatives ) ? skeletonNode.widthAlternatives : [];",
-		"replace": "const alts = [];",
-		"why": "a node's width alternatives are ignored, so the timeline is hidden with its own element"
+		"find": "const reach = at ? unite( alternativeWidths( n ), alternativesBelow( n ) ) : [];",
+		"replace": "const reach = [];",
+		"why": "no width alternative widens a gate, so the timeline and its wrappers stay hidden where the strip is drawn"
 	},
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "&& ! grew( c ) ) ) {",
-		"replace": ") ) {",
-		"why": "a child inside the wrapper never widens it, even when its gate grew"
+		"find": "const reach = at ? unite( alternativeWidths( n ), alternativesBelow( n ) ) : [];",
+		"replace": "const reach = at ? alternativeWidths( n ) : [];",
+		"why": "only the block drawing the alternatives is widened, not the wrappers holding it"
 	},
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "return !! base && intersect( now?.shown ?? [ [ 0, Infinity ] ], complement( base.shown ) ).length > 0;",
-		"replace": "return false;",
-		"why": "no node is read as grown"
+		"find": "below.set( n.index, ( kids.get( n.index ) || [] ).reduce( ( at, c ) => unite( unite( at, alternativeWidths( c ) ), alternativesBelow( c ) ), [] ) );",
+		"replace": "below.set( n.index, ( kids.get( n.index ) || [] ).reduce( ( at, c ) => unite( at, alternativeWidths( c ) ), [] ) );",
+		"why": "a wrapper two levels above the timeline is not widened"
 	},
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "( at, a ) => unite( at, shownAt(",
-		"replace": "( at, a ) => intersect( at, shownAt(",
-		"why": "the alternative's widths are intersected, not added"
+		"find": "?.shown : null ) ?? tierRanges( a.shown || [] ) ), [] );",
+		"replace": "?.shown : null ) ?? [] ), [] );",
+		"why": "an alternative with no sc-if of its own counts as drawn nowhere"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": " && ! unite( alternativeWidths( k ), alternativesBelow( k ) ).length )",
+		"replace": " )",
+		"why": "the path to the timeline keeps the widened wrapper's old gate"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "if ( reach.length && JSON.stringify( unite( at.shown, reach ) ) !== JSON.stringify( at.shown ) ) {",
+		"replace": "if ( reach.length && false ) {",
+		"why": "the reach is computed but never applied"
 	}
 ]

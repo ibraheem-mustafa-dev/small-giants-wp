@@ -250,13 +250,6 @@ export function shownOfNode( skeletonNode, facts, rootComponent = null ) {
 		const free = complement( taken );
 		return { shown: own ? intersect( own.shown, free ) : free, via: [ `a width variant is shown at ${ skeletonNode.widthVariants.map( ( v ) => v.shown.join( ' and ' ) ).join( ', ' ) }px` ] };
 	}
-	// A node that draws the draft's width alternatives itself (`widthAlternatives`: a header row's compact bar, a pinned
-	// timeline's touch strip) is shown wherever its own element or one of them is.
-	const alts = own && Array.isArray( skeletonNode.widthAlternatives ) ? skeletonNode.widthAlternatives : [];
-	if ( alts.length ) {
-		const shown = alts.reduce( ( at, a ) => unite( at, shownAt( facts, tplKey( { tpl: a.key }, rootComponent ) )?.shown ?? tierRanges( a.shown || [] ) ), own.shown );
-		return { shown, via: [ ...own.via, `its width alternatives ${ alts.map( ( a ) => a.key ).join( ', ' ) } are drawn at ${ alts.map( ( a ) => ( a.shown || [] ).join( ' and ' ) ).join( ', ' ) }px` ] };
-	}
 	return own;
 }
 
@@ -354,12 +347,16 @@ export function placedChildWidening( nodes, facts, rootComponent = null, reads =
 	};
 	const memo = new Map();
 	const kept = new Map();
-	// Whether a node is shown wider than its own element: its width alternatives (shownOfNode) or a block widening it.
-	const elementOnly = ( n ) => ( facts ? shownAt( facts, keyOf( n ) ) : null );
-	const grew = ( n ) => {
-		const base = elementOnly( n );
-		const now = effective( n );
-		return !! base && intersect( now?.shown ?? [ [ 0, Infinity ] ], complement( base.shown ) ).length > 0;
+	// The widths the blocks under a node draw their width alternatives at (a node's `widthAlternatives`: the pinned timeline's
+	// swipe strip): such a block cannot show inside a hidden wrapper, so every node holding it is shown there too.
+	const below = new Map();
+	const alternativeWidths = ( n ) => ( n.node.widthAlternatives || [] ).reduce( ( at, a ) => unite( at, ( facts ? shownAt( facts, tplKey( { tpl: a.key }, rootComponent ) )?.shown : null ) ?? tierRanges( a.shown || [] ) ), [] );
+	const descendants = ( n ) => ( kids.get( n.index ) || [] ).flatMap( ( c ) => [ c, ...descendants( c ) ] );
+	const alternativesBelow = ( n ) => {
+		if ( ! below.has( n.index ) ) {
+			below.set( n.index, ( kids.get( n.index ) || [] ).reduce( ( at, c ) => unite( unite( at, alternativeWidths( c ) ), alternativesBelow( c ) ), [] ) );
+		}
+		return below.get( n.index );
 	};
 	const effective = ( n ) => {
 		if ( memo.has( n.index ) ) {
@@ -371,9 +368,7 @@ export function placedChildWidening( nodes, facts, rootComponent = null, reads =
 		const placed = [];
 		for ( const c of at && key ? kids.get( n.index ) || [] : [] ) {
 			const ck = keyOf( c );
-			// A child inside the node's own element is narrower, unless its own gate grew past its element's (it draws a width
-			// alternative drawn outside, or holds a placed block): then it widens the node like a placed child.
-			if ( ! ck || ck === key || ( ( facts.elements?.[ ck ]?.template?.parentChain || [] ).includes( key ) && ! grew( c ) ) ) {
+			if ( ! ck || ck === key || ( facts.elements?.[ ck ]?.template?.parentChain || [] ).includes( key ) ) {
 				continue;
 			}
 			placed.push( c );
@@ -383,9 +378,13 @@ export function placedChildWidening( nodes, facts, rootComponent = null, reads =
 				at = { shown, via: [ ...at.via, `widened to hold ${ c.name } (${ ck }), shown ${ cat ? cat.via.join( ' and ' ) : 'at every width' }` ] };
 			}
 		}
+		const reach = at ? unite( alternativeWidths( n ), alternativesBelow( n ) ) : [];
+		if ( reach.length && JSON.stringify( unite( at.shown, reach ) ) !== JSON.stringify( at.shown ) ) {
+			at = { shown: unite( at.shown, reach ), via: [ ...at.via, `widened to show the width alternatives it or a block below it draws (${ [ n, ...descendants( n ) ].flatMap( ( x ) => ( x.node.widthAlternatives || [] ).map( ( w ) => `${ w.key } at ${ ( w.shown || [] ).join( ' and ' ) }px` ) ).join( ', ' ) })` ] };
+		}
 		at && at.shown.length === 1 && 0 === at.shown[ 0 ][ 0 ] && Infinity === at.shown[ 0 ][ 1 ] && ( at = null );
 		if ( at !== own ) {
-			for ( const c of ( kids.get( n.index ) || [] ).filter( ( k ) => ! placed.includes( k ) && ! shownOfNode( k.node, facts, rootComponent ) && ! shownByRead( k, reads ) ) ) {
+			for ( const c of ( kids.get( n.index ) || [] ).filter( ( k ) => ! placed.includes( k ) && ! shownOfNode( k.node, facts, rootComponent ) && ! shownByRead( k, reads ) && ! unite( alternativeWidths( k ), alternativesBelow( k ) ).length ) ) {
 				kept.set( c.index, { shown: own.shown, via: [ ...own.via, `the gate of ${ n.name }, which was widened to hold a placed block` ] } );
 			}
 		}
