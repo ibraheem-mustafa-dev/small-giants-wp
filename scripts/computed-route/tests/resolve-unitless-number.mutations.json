@@ -1,0 +1,5 @@
+[
+	{"file": "lib/resolve.mjs", "find": "if ( bare && '' === bare.unit && [].concat( def?.type || [] ).includes( 'number' ) ) {", "replace": "if ( false ) {", "why": "a unitless opacity is refused as a shape"},
+	{"file": "lib/resolve.mjs", "find": "if ( bare && '' === bare.unit && [].concat( def?.type || [] ).includes( 'number' ) ) {", "replace": "if ( bare && [].concat( def?.type || [] ).includes( 'number' ) ) {", "why": "a number with a unit is written as a bare number"},
+	{"file": "lib/resolve.mjs", "find": "return { value: bare.n };", "replace": "return { value: String( bare.n ) };", "why": "a number setting takes a string"}
+]

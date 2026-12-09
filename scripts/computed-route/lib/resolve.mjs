@@ -299,6 +299,11 @@ function formatValue( { prop, raw, def, unit, fontPx, forms, prefer, snapshot, l
 		return keyword;
 	}
 	const px = toPx( raw, fontPx );
+	// A unitless number (an opacity, a z-index, a flex factor) is that number in a setting typed number.
+	const bare = parseLength( raw );
+	if ( bare && '' === bare.unit && [].concat( def?.type || [] ).includes( 'number' ) ) {
+		return { value: bare.n };
+	}
 	if ( null === px ) {
 		// Keywords (none, normal, a font stack) are written as measured when the setting takes a string.
 		if ( [].concat( def?.type || [] ).includes( 'string' ) && 'line-height' !== prop ) {
