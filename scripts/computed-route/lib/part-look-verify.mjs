@@ -347,10 +347,13 @@ export async function readLiveSurface( { base, pagePath, selectors, props, produ
 				}
 				await page.goto( `${ base }${ pagePath }`, { waitUntil: 'load', timeout: 60000 } );
 				await page.waitForLoadState( 'networkidle', { timeout: 30000 } ).catch( () => {} );
-				await page.waitForSelector( '.wc-block-components-product-name, .sgs-cart__item', { state: 'attached', timeout: 20000 } ).catch( () => {} );
 				await page.evaluate( () => document.fonts && document.fonts.ready ).catch( () => {} );
 				if ( openDrawer ) {
 					await openBasketDrawer( page );
+				}
+				// The basket's lines come from the store's own request, in the panel once it is open. A read with no basket has none to wait for.
+				if ( product ) {
+					await page.waitForSelector( '.wc-block-components-product-name, .sgs-cart__item', { state: 'attached', timeout: 20000 } ).catch( () => {} );
 				}
 				await page.waitForTimeout( 1500 );
 				const found = await page.evaluate( readLiveInPage, { selectors, props } );

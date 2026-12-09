@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/part-look-address.mjs",
+		"find": "if ( 'header' === surface ) {",
+		"replace": "if ( false ) {",
+		"why": "the header is read on its own post or the basket page, where no panel opens"
+	},
+	{
+		"file": "lib/part-look-address.mjs",
+		"find": "if ( false === loc.basket && 'product' === loc.pageRole ) {",
+		"replace": "if ( false ) {",
+		"why": "the product surface is read on a post, not a real product"
+	},
+	{
+		"file": "lib/part-look-address.mjs",
+		"find": "row?.slug && 'shop' === row.postType ?",
+		"replace": "false ?",
+		"why": "a shop archive is opened by its id, which redirects"
+	},
+	{
+		"file": "lib/part-look-address.mjs",
+		"find": "loc.template ? rows.find( ( r ) => r.template === loc.template ) : null",
+		"replace": "rows.find( ( r ) => r.template === loc.template )",
+		"why": "a surface with no template takes the first row that has none"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "'--write', '--derive',",
+		"replace": "'--write',",
+		"why": "a one-file draft with no part-look.json entry is refused in a site run"
+	},
+	{
+		"file": "part-look.mjs",
+		"find": "derive: argv.includes( '--derive' ), ",
+		"replace": "",
+		"why": "the flag is accepted and does nothing"
+	},
+	{
+		"file": "lib/part-look-verify.mjs",
+		"find": "\t\t\t\tif ( product ) {\n\t\t\t\t\tawait page.waitForSelector(",
+		"replace": "\t\t\t\tif ( true ) {\n\t\t\t\t\tawait page.waitForSelector(",
+		"why": "a page with no basket waits 20 seconds a width for basket lines"
+	},
+	{
+		"file": "data/part-live-selectors.json",
+		"find": "\"results-count\": \".wp",
+		"replace": "\"other\": \".wp",
+		"why": "the results count cannot be read on the live page"
+	},
+	{
+		"file": "data/part-live-selectors.json",
+		"find": "\"sort-select\": \".wp",
+		"replace": "\"other\": \".wp",
+		"why": "the sort select cannot be read on the live page"
+	}
+]

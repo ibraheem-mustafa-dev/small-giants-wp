@@ -116,9 +116,9 @@ test( 'verify goes with the write only where its inputs are present, and the rea
 test( 'the command line writes, verifies only when planned, and passes the login to a signed-in surface alone', () => {
 	const run = { client: 'acme', site: 'local-mediatest-acme', out: 'o/alpha', seed: 'seed-out.json', login: 'u:p' };
 	const alpha = shopLookArgs( { ...run, item: { surface: 'alpha', verify: true, signedIn: false } } );
-	assert.deepEqual( alpha, [ 'scripts/computed-route/part-look.mjs', '--client', 'acme', '--surface', 'alpha', '--site', 'local-mediatest-acme', '--write', '--verify', '--seed', 'seed-out.json', '--out', 'o/alpha' ] );
+	assert.deepEqual( alpha, [ 'scripts/computed-route/part-look.mjs', '--client', 'acme', '--surface', 'alpha', '--site', 'local-mediatest-acme', '--write', '--derive', '--verify', '--seed', 'seed-out.json', '--out', 'o/alpha' ] );
 	const beta = shopLookArgs( { ...run, item: { surface: 'beta', verify: true, signedIn: true } } );
-	assert.deepEqual( beta.slice( 8, 13 ), [ '--verify', '--seed', 'seed-out.json', '--login', 'u:p' ] );
+	assert.deepEqual( beta.slice( 9, 14 ), [ '--verify', '--seed', 'seed-out.json', '--login', 'u:p' ] );
 	const bare = shopLookArgs( { ...run, item: { surface: 'gamma', verify: false, signedIn: false } } );
 	assert.equal( bare.includes( '--verify' ), false );
 	assert.equal( bare.includes( '--seed' ), false );

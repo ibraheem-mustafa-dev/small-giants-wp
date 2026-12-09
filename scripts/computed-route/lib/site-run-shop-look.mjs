@@ -63,11 +63,12 @@ export function shopLookPlan( { locators, surfaces, rows, keys, only = null, ask
 	return { none: null, items };
 }
 
-// The part-look.mjs command line (after `node`) of one planned surface: it writes the settings, and with `item.verify` reads the
+// The part-look.mjs command line (after `node`) of one planned surface: it opens the draft by the client's part-look.json or, where that names
+// nothing, by what intake read (--derive), writes the settings, and with `item.verify` reads the
 // copy's own page afterwards. `out` is the report folder; the login goes only to a signed-in surface.
 export function shopLookArgs( { client, item, site, out, seed = null, login = null } ) {
 	return [
-		'scripts/computed-route/part-look.mjs', '--client', client, '--surface', item.surface, '--site', site, '--write',
+		'scripts/computed-route/part-look.mjs', '--client', client, '--surface', item.surface, '--site', site, '--write', '--derive',
 		...( item.verify ? [ '--verify', '--seed', seed, ...( item.signedIn && login ? [ '--login', login ] : [] ) ] : [] ),
 		'--out', out,
 	];

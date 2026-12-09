@@ -37,6 +37,18 @@
 			"box": ".product-card",
 			"wishlist": ".sgs-product-card__wishlist"
 		},
+		"woocommerce/product-filter-chips": {
+			"chip-list": ".wc-block-product-filter-chips__items",
+			"chip": ".wc-block-product-filter-chips__item:not([aria-checked=\"true\"])",
+			"chip-selected": ".wc-block-product-filter-chips__item[aria-checked=\"true\"]",
+			"chip-count": ".wc-block-product-filter-chips__count"
+		},
+		"woocommerce/product-results-count": {
+			"results-count": ".wp-block-woocommerce-product-results-count .woocommerce-result-count"
+		},
+		"woocommerce/catalog-sorting": {
+			"sort-select": ".wp-block-woocommerce-catalog-sorting select.orderby"
+		},
 		"sgs/account": {
 			"ordersRows": ".sgs-account__orders-list .sgs-account__order",
 			"order-number": ".sgs-account__orders-list .sgs-account__order-number",

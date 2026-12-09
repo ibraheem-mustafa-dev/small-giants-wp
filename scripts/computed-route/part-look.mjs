@@ -21,6 +21,8 @@
 //              --strict exits 1 when any verified surface is not a full match (by default the verdict is printed and the run passes).
 //              A surface whose draft located parts and whose live read compared none of them fails: the report is written, each reason is
 //              printed as VERIFY FAILED and the exit code is 1. A header read whose basket panel stays shut throws (exit 2).
+//   --derive   opens a surface the client's part-look.json does not describe from the draft's own facts (the route intake read, the documented
+//              states of its overlays). A site run always passes it; the client's own entry still wins.
 // A locator group's `mustLocate` part (the basket drawer's panel) the draft read does not locate refuses the surface (REFUSED, exit 1):
 // every other part is read from it, so the read would pair nothing.
 //   my-account-in  the account's signed-in views (orders, an order's page, addresses, details): the draft is signed in on its own
@@ -28,7 +30,7 @@
 //              (the seeded customer) on every view its menu links to and the seed's order page.
 // A client may name a surface's opening steps in sites/<client>/build/part-look.json: { surfaces: { <surface>: { file, route, init } } }.
 // A one-file draft (its pages are its logic's own state) opens each page surface only by the route named there (my-account-in by
-// my-account's, its sign-in route): a surface with none is refused (REFUSED, exit 1), never read from the draft's first page. A
+// my-account's, its sign-in route), or with --derive by the route intake read: a surface with none is refused (REFUSED, exit 1), never read from the draft's first page. A
 // locator's linksTo also takes an element whose click handler goes to that role's page (the draft's routing links).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,6 +39,7 @@ import { openDb } from './lib/db.mjs';
 import { buildLook, lookRowsOf, tableSelector } from './lib/fill-part-look.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
+import { livePathOf } from './lib/part-look-address.mjs';
 import { draftProductSlugs } from './lib/template-live-address.mjs';
 import { draftLinksFor } from './lib/draft-link.mjs';
 import { signInFilesOf } from './lib/skeleton-commerce-region.mjs';
@@ -359,23 +362,9 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		const base0 = verifies || shots ? ( site ? siteUrl( targetOf( site, readTargets() ), REPO ) : null ) : null;
 		const openerDrawn = Object.entries( group.parts ).some( ( [ name, p ] ) => [].concat( p.match?.shopPart ?? [] ).includes( OPENER_PART ) && located( name ) );
 		let productPath = null;
-		const pagePathOf = () => {
-			if ( loc.signedIn ) {
-				return `/?page_id=${ result.postId }`;
-			}
-			if ( loc.basket === false && 'product' === loc.pageRole ) {
-				// A real product the template shows, and one linked to a flow where the draft draws the flow's opener: never the
-				// seed's fixture product or the shop page, which show no buy box parts the draft drew.
-				productPath ??= liveProductPath( { site, productSlugs: draftProductSlugs( [ draftRouteOf( entry ) ] ), flowLinked: openerDrawn } );
-				return productPath;
-			}
-			const row = rows.find( ( r ) => r.template === loc.template );
-			// A shop archive is read at its own address: its page id redirects to a product on a WooCommerce site.
-			if ( row?.slug && 'shop' === row.postType ) {
-				return `/${ row.slug }/`;
-			}
-			return row?.id ? `/?page_id=${ row.id }` : ( 'header' === surface ? `/?page_id=${ manifest.cart?.target?.postId }` : `/?page_id=${ result.postId }` );
-		};
+		// A real product the template shows, and one linked to a flow where the draft draws the flow's opener.
+		const productPathOf = () => ( productPath ??= liveProductPath( { site, productSlugs: draftProductSlugs( [ draftRouteOf( entry ) ] ), flowLinked: openerDrawn } ) );
+		const pagePathOf = () => livePathOf( { surface, loc, rows, postId: result.postId, productPath: productPathOf } );
 		// The signed-in views: the seeded customer signs in (--login) and the seed names the order whose page is read.
 		const signedIn = loc.signedIn && ( verify || shots ) && base0 ? { login, orderView: seed ? signedInSeedOf( fs.readFileSync( seed, 'utf8' ) ).orderView : null } : null;
 		if ( loc.signedIn && verify && ! login ) {
@@ -470,13 +459,13 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	try {
 		const client = flag( '--client' );
 		if ( ! client ) {
-			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|my-account|header|product|shop|shop-chips|shop-sort|shop-count|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--write [--only <attr,attr>] [--dry-run]] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--out <dir>] [--headed]' );
+			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|my-account|header|product|shop|shop-chips|shop-sort|shop-count|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--write [--only <attr,attr>] [--dry-run]] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
 		}
 		const surface = flag( '--surface' );
 		if ( surface && ! SURFACES.includes( surface ) ) {
 			throw new Error( `--surface must be one of ${ SURFACES.join( ', ' ) }` );
 		}
-		const r = await runPartLook( { client, surfaces: surface ? [ surface ] : SURFACES, site: flag( '--site' ), compare: argv.includes( '--compare' ), write: argv.includes( '--write' ), verify: argv.includes( '--verify' ), shots: ! argv.includes( '--no-shots' ), seed: flag( '--seed' ), login: loginOf( flag( '--login' ) ), only: flag( '--only' ) ? flag( '--only' ).split( ',' ) : null, dryRun: argv.includes( '--dry-run' ), out: flag( '--out' ), headed: argv.includes( '--headed' ) } );
+		const r = await runPartLook( { client, surfaces: surface ? [ surface ] : SURFACES, site: flag( '--site' ), compare: argv.includes( '--compare' ), write: argv.includes( '--write' ), verify: argv.includes( '--verify' ), shots: ! argv.includes( '--no-shots' ), seed: flag( '--seed' ), login: loginOf( flag( '--login' ) ), only: flag( '--only' ) ? flag( '--only' ).split( ',' ) : null, dryRun: argv.includes( '--dry-run' ), out: flag( '--out' ), derive: argv.includes( '--derive' ), headed: argv.includes( '--headed' ) } );
 		for ( const [ block, t ] of Object.entries( r.totals ) ) {
 			console.log( `${ block }: ${ t.written } values to write (${ t.knownFaultWrites } known not to paint), table rows paired ${ t.tableRowsPaired}/${ t.tableRowsPresent }, parts paired ${ t.partsPaired }/${ t.partsWithSettings }, ${ t.unpaired } unpaired, ${ t.noLocator } no locator, ${ t.noSetting } no setting${ t.compare ? `; compare: equal ${ t.compare.equal }, differs ${ t.compare.differs }, hand-set only ${ t.compare.handSetOnly }, route only ${ t.compare.routeOnly }` : '' }` );
 		}
