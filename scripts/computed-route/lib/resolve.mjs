@@ -474,7 +474,7 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 		&& ( s?.slots || [ s?.slot ] ).map( lp ).includes( lp( slot ) )
 		&& Object.values( s?.enumReads || {} ).some( ( reads ) => reads?.[ p2 ] && fits( reads[ p2 ], pw ) ) ) || shownThrough( { block, slot, lp, same, calibration }, attr, p2 ) );
 	// Whether a value reshapes the layout the draft draws at width w, through what it records on an element's display,
-	// flex-direction or grid tracks (LAYOUT_EFFECTS), so its fit on the row is no answer (Indus's mega panels, 2026-12-09: the panel style
+	// flex-direction or grid tracks (LAYOUT_EFFECTS), so its fit on the row is no answer (a client's mega panels, 2026-12-09: the panel style
 	// `minimal` paints the band's flex-wrap nowrap and also turns its row into a column; `cards` paints it by making the band a
 	// grid, where flex-wrap paints nothing). On each element of the node where the value records a mode and the draft was read:
 	//   - it places the element's children on another axis than the draft (lib/resolve.mjs::childAxis), its unrecorded mode
