@@ -1014,7 +1014,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				return null;
 			}
 			const split = R.splitMenu && 'header' === surface.kind ? surface.splitMenu : null;
-			return v( 'navigation', { block: R.navigation.bySurface[ surface.kind ], absorb: true, ...( split ? { split: { after: split.after, readAt: e.key }, decided: { splitSide: sidesOf( split ).nav } } : {} ) } );
+			const block = R.navigation.bySurface[ surface.kind ];
+			const toggle = R.navigation.parentRowToggle?.block === block && disclosureRows( e ) ? R.navigation.parentRowToggle.attributes : null;
+			return v( 'navigation', { block, absorb: true, ...( toggle ? { attributes: { ...toggle } } : {} ), ...( split ? { split: { after: split.after, readAt: e.key }, decided: { splitSide: sidesOf( split ).nav } } : {} ) } );
 		},
 		( { e, st } ) => {
 			if ( m.isIconLink( e ) ) {
@@ -1196,6 +1198,14 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const handlerKeys = ( e ) => ( [ 'a', 'button' ].includes( e.tag ) && facts.repo && facts.client
 		? handlerOpens( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: view.entry( e )?.template.component, handler: handlerOf( e ) } )
 		: new Set() );
+	// Whether a navigation's item rows are disclosure buttons (rules.navigation.parentRowToggle): a button inside it that the
+	// draft marks with aria-expanded and that holds words (a letter or digit in it or below it), with no link inside it. A row
+	// whose words are a link beside a glyph-only disclosure button is no such row.
+	const disclosureRows = ( nav ) => {
+		const below = ( e ) => m.kids( e ).flatMap( ( c ) => [ c, ...below( c ) ] );
+		return below( nav ).some( ( b ) => 'button' === b.tag && null != view.attr( b, 'aria-expanded' )
+			&& [ b, ...below( b ) ].some( ( x ) => /[\p{L}\p{N}]/u.test( m.words( x ) || '' ) ) && ! below( b ).some( ( x ) => 'a' === x.tag ) );
+	};
 	// A glyph-only button (no letter or digit in its words) on a drawer surface whose click handler writes a closing value to a
 	// key one of the record's drawer surfaces opens on, or toggles that key (the button is drawn only while the drawer is open, so
 	// its toggle shuts it): the drawer block's own close button (rules.drawerClose).

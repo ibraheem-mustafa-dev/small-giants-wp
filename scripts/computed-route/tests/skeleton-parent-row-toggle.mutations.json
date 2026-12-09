@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const toggle = R.navigation.parentRowToggle?.block === block && disclosureRows( e ) ? R.navigation.parentRowToggle.attributes : null;",
+		"replace": "const toggle = null;",
+		"why": "the rule never applies: tapping a parent's words in the drawer follows its link while the draft opens the section"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const toggle = R.navigation.parentRowToggle?.block === block && disclosureRows( e ) ? R.navigation.parentRowToggle.attributes : null;",
+		"replace": "const toggle = disclosureRows( e ) ? R.navigation.parentRowToggle?.attributes : null;",
+		"why": "the rule applies to any block's navigation, the header's menu bar included, which has no such setting"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const toggle = R.navigation.parentRowToggle?.block === block && disclosureRows( e ) ? R.navigation.parentRowToggle.attributes : null;",
+		"replace": "const toggle = R.navigation.parentRowToggle?.block === block ? R.navigation.parentRowToggle.attributes : null;",
+		"why": "every drawer navigation toggles, so a linked row's words stop following their link"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return below( nav ).some( ( b ) => 'button' === b.tag && null != view.attr( b, 'aria-expanded' )",
+		"replace": "return below( nav ).some( ( b ) => 'button' === b.tag",
+		"why": "any worded button is read as a disclosure row"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "&& [ b, ...below( b ) ].some( ( x ) => /[\\p{L}\\p{N}]/u.test( m.words( x ) || '' ) ) && ! below( b ).some( ( x ) => 'a' === x.tag ) );",
+		"replace": "&& ! below( b ).some( ( x ) => 'a' === x.tag ) );",
+		"why": "a glyph-only disclosure beside a linked label is read as the row's button"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "[ b, ...below( b ) ].some( ( x ) => /[\\p{L}\\p{N}]/u.test( m.words( x ) || '' ) )",
+		"replace": "below( b ).some( ( x ) => /[\\p{L}\\p{N}]/u.test( m.words( x ) || '' ) )",
+		"why": "words written straight in the button, not in a child, are not read"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const below = ( e ) => m.kids( e ).flatMap( ( c ) => [ c, ...below( c ) ] );",
+		"replace": "const below = ( e ) => m.kids( e );",
+		"why": "only the navigation's direct children are searched, so rows wrapped in a list are missed"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "filter( ( [ a, val ] ) => ! facts.enumOf?.( r.navigation.parentRowToggle.block, a )?.includes( val ) )",
+		"replace": "filter( () => false )",
+		"why": "a toggle value the drawer menu does not have passes the decisions check"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"attributes\": { \"parentRowAction\": \"toggle\" },",
+		"replace": "\"attributes\": {},",
+		"why": "the shipped rule sets nothing"
+	}
+]

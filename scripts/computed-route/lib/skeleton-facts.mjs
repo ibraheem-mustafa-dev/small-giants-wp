@@ -178,6 +178,8 @@ export function decisionsProblems( facts ) {
 		problems.push( `rules.marquee.textItems must name an items setting and settings ${ r.marquee.logoBlock } has` );
 	}
 	// The labelled-logo display names settings of the logo block, each at a value the setting has.
+	Object.entries( r.navigation?.parentRowToggle?.attributes || {} ).filter( ( [ a, val ] ) => ! facts.enumOf?.( r.navigation.parentRowToggle.block, a )?.includes( val ) )
+		.forEach( ( [ a, val ] ) => problems.push( `rules.navigation.parentRowToggle.attributes ${ a } ${ val } must be a setting of ${ r.navigation.parentRowToggle.block } and one of its values` ) );
 	Object.entries( r.marquee?.labelledLogos?.attributes || {} ).filter( ( [ a, val ] ) => ! facts.enumOf?.( r.marquee.logoBlock, a )?.includes( val ) )
 		.forEach( ( [ a, val ] ) => problems.push( `rules.marquee.labelledLogos.attributes ${ a } ${ val } must be a setting of ${ r.marquee.logoBlock } and one of its values` ) );
 	// The name tile's setting is a setting of the logo block (the tile look read at the first tile is checked with every `itemSlots`).

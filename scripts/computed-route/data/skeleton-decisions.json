@@ -572,6 +572,12 @@
 			"collapseAttribute": {
 				"sgs/nav-bar-menu": "collapsePoint"
 			},
+			"parentRowToggle": {
+				"block": "sgs/nav-drawer-menu",
+				"attributes": { "parentRowAction": "toggle" },
+				"scope": "a drawer's navigation whose item rows are disclosure buttons: a button the draft marks with aria-expanded that holds the item's words, with no link inside it",
+				"reason": "the draft's parent row opens its section when its words are tapped, so the drawer menu makes the whole row the section's button; a row whose words are a link and whose disclosure is a separate glyph button keeps following the link (2026-12-09)"
+			},
 			"briefOnlyEntry": {
 				"id": "coming-soon-entry",
 				"patterns": [
