@@ -327,7 +327,7 @@ export function tplChain( elements, key ) {
 	return out.length ? out : [ /\/(\d+)#\d+$/.exec( String( key ) )?.[ 1 ] ].filter( Boolean );
 }
 
-// The custom element a record's selector starts from (`<indus-logo> → inlined SVG → …`): the record is that component's own
+// The custom element a record's selector starts from (`<brand-logo> → inlined SVG → …`): the record is that component's own
 // code, so it plays on every instance of the element, recorded or not. A plain tag (`<div>`) names no component.
 export const hostOf = ( r ) => /^<([a-z][a-z0-9]*-[a-z0-9-]*)>/.exec( String( r.element?.selector ?? '' ).trim() )?.[ 1 ] ?? null;
 
