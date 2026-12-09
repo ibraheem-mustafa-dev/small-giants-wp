@@ -14,11 +14,15 @@ const tiers = ( paint ) => Object.fromEntries( THREE.map( ( w ) => [ w, { ...pai
 const ASIDE = { display: 'flex', 'flex-direction': 'column', 'align-items': 'normal', 'justify-content': 'normal', color: 'rgb(20, 20, 20)' };
 const setting = ( property ) => ( { slot: '', slots: [ '' ], reaches: [], property, state: null, forms: [], transform: null, reachedAt: THREE, effects: [], tiers: [ [] ] } );
 
-function run( { draft = {}, kids = 1, look = {} } = {} ) {
+function run( { draft = {}, kids = 1, look = {}, measured = [] } = {} ) {
 	const skel = [ { name: 'sgs/mega-aside', draftRef: '.a', attributes: {}, innerBlocks: Array.from( { length: kids }, ( _, i ) => ( { name: 'sgs/text', draftRef: `.t${ i }`, attributes: {} } ) ) } ];
 	const styles = { ...ASIDE, 'flex-direction': 'row', 'align-items': 'flex-end', ...draft };
 	const snap = ( s, rect ) => ( { rect, styles: s, layoutDisplay: s.display, layoutChildren: kids, inFlow: true } );
 	const widths = Object.fromEntries( THREE.map( ( w ) => [ w, Object.fromEntries( [ [ '0:', snap( styles, { x: 0, y: 0, w: 300, h: 200 } ) ], ...Array.from( { length: kids }, ( _, i ) => [ `${ i + 1 }:`, snap( { display: 'block', color: 'rgb(20, 20, 20)' }, { x: 0, y: 150 - i * 20, w: 200, h: 20 } ) ] ) ] ) ] ) );
+	// A width the state measured boxes at but read no styles at (an open state's 1024 and 1920).
+	for ( const w of measured ) {
+		widths[ w ] = Object.fromEntries( Object.entries( widths[ 1440 ] ).map( ( [ id, r ] ) => [ id, { ...r, styles: {} } ] ) );
+	}
 	const cal = { 'sgs/mega-aside': { block: 'sgs/mega-aside', elements: { '': tiers( { ...ASIDE, ...look } ) }, settings: { asideJustify: setting( 'justify-content' ) } }, 'sgs/text': { block: 'sgs/text', elements: { '': tiers( { display: 'block', color: 'rgb(20, 20, 20)' } ) }, settings: {} } };
 	const tree = cleanTree( skel );
 	addRefs( tree, 'fx' );
@@ -32,6 +36,12 @@ test( 'MUST FAIL: a one-item row with its item at the cross end is the column wi
 	assert.deepEqual( Object.values( r.aside.asideJustify || {} ), [ 'flex-end' ] );
 	assert.equal( r.rows( 'align-items' ).length, 0 );
 	assert.equal( r.rows( 'flex-direction' ).length, 0, 'the direction is no Custom CSS row any more' );
+} );
+
+test( 'MUST FAIL: a width the state measured but read no styles at does not stop the pass', () => {
+	const r = run( { measured: [ 1024, 1920 ] } );
+	assert.deepEqual( Object.values( r.aside.asideJustify || {} ), [ 'flex-end' ] );
+	assert.equal( r.rows( 'align-items' ).length, 0 );
 } );
 
 test( 'negative controls: two items in flow, a row already spread along its main axis, and a block that is no column stay raised', () => {

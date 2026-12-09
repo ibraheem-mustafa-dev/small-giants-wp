@@ -25,7 +25,8 @@ export function soleAxis( st, rec, ref, cal ) {
 	if ( i < 0 ) {
 		return [];
 	}
-	const widths = Object.keys( st.reads.widths || {} ).map( Number ).filter( ( w ) => st.reads.widths[ w ]?.[ root.id ] && ! st.reads.widths[ w ][ root.id ].missing );
+	// The widths whose styles the draft read: a state can measure its boxes at more widths (1024, 1920) than it reads styles at.
+	const widths = Object.keys( st.reads.widths || {} ).map( Number ).filter( ( w ) => st.reads.widths[ w ]?.[ root.id ] && ! st.reads.widths[ w ][ root.id ].missing && undefined !== st.reads.widths[ w ][ root.id ].styles?.[ 'align-items' ] );
 	const draw = ( w ) => st.reads.widths[ w ][ root.id ].styles || {};
 	const fits = ( w ) => FLEX.test( draw( w ).display ?? '' ) && 'row' === draw( w )[ 'flex-direction' ] && START.test( draw( w )[ 'justify-content' ] ?? 'normal' ) &&
 		( visibleChildren( { nodes: st.nodes, reads: st.reads }, rec, w ) ?? 0 ) <= 1 &&

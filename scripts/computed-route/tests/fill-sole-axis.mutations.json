@@ -34,5 +34,11 @@
 		"find": "\t\tconst k = at( p );\n\t\tif ( k >= 0 ) {",
 		"replace": "\t\tconst k = at( p );\n\t\tif ( false ) {",
 		"why": "the rows stay raised after the write"
+	},
+	{
+		"file": "lib/fill-sole-axis.mjs",
+		"find": " && undefined !== st.reads.widths[ w ][ root.id ].styles?.[ 'align-items' ] );",
+		"replace": " );",
+		"why": "a width the state measured but read no styles at stops the pass"
 	}
 ]
