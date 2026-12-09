@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-regap.mjs",
+		"find": "...offsetsOf( ctx, target ), ...sizesOf( ctx, target ) }, fluid: null",
+		"replace": "...offsetsOf( ctx, target ) }, fluid: null",
+		"why": "the re-asked resolver is blind to the element's read sizes again"
+	},
+	{
+		"file": "lib/fill-regap.mjs",
+		"find": "Object.fromEntries( [ 'width', 'height' ].map( ( p ) => [ p, Object.fromEntries( WIDTHS",
+		"replace": "Object.fromEntries( [ 'width' ].map( ( p ) => [ p, Object.fromEntries( WIDTHS",
+		"why": "the height is not handed over"
+	},
+	{
+		"file": "lib/fill-regap.mjs",
+		"find": "?.styles?.[ p ] ] ).filter( ( [ , v ] ) => v ) ) ] ).filter( ( [ , v ] ) => Object.keys( v ).length ) );\n\n// Runs the resolver",
+		"replace": "?.styles?.[ p ] ] ).filter( ( [ , v ] ) => v ) ) ] ).map( ( [ p, v ] ) => [ p, Object.keys( v ).length ? v : { 1440: '0px' } ] ) );\n\n// Runs the resolver",
+		"why": "an unread size is handed over as a size"
+	}
+]
