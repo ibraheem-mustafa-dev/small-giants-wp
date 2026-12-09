@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/resolve.mjs",
+		"find": "tied.length > 1 ? inMode( tied,",
+		"replace": "false ? inMode( tied,",
+		"why": "the tie between an icon's and a pill's setting stays"
+	},
+	{
+		"file": "lib/resolve-mode-part.mjs",
+		"find": "! r.css_element || held.has( r.css_element )",
+		"replace": "held.has( r.css_element )",
+		"why": "a setting named for no way of drawing is dropped"
+	},
+	{
+		"file": "lib/resolve-mode-part.mjs",
+		"find": "return drawn.length ? drawn : rows;",
+		"replace": "return drawn;",
+		"why": "a choice holding neither way leaves no setting"
+	},
+	{
+		"file": "lib/resolve-mode-part.mjs",
+		"find": "undefined === v || null === v",
+		"replace": "null === v",
+		"why": "an unset choice is not read as its default"
+	},
+	{
+		"file": "lib/resolve-mode-part.mjs",
+		"find": "parts.every( ( p ) => c.values.includes( p ) )",
+		"replace": "parts.some( ( p ) => c.values.includes( p ) )",
+		"why": "a choice that lists one of the parts drops the other"
+	}
+]

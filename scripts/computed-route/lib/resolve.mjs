@@ -19,6 +19,7 @@ import { holdsValue, mapTiers, pinEdges } from './resolve-enum.mjs';
 import { inForceAt } from './fill-device-mode.mjs';
 import { variantHeld } from './setting-variant.mjs';
 import { coversSlot } from './resolve-layer.mjs';
+import { inMode } from './resolve-mode-part.mjs';
 import { deepMerge } from './deep-merge.mjs';
 export { valueBlind };
 import { sameAlignment } from './css-equivalence/keywords.mjs';
@@ -739,6 +740,8 @@ function resolveUnowned( input, ctx ) {
 		const holding = tied.filter( ( r ) => holdsValue( r, blockSchema( block )?.[ r.attr_name ], ctx.calibration.settings?.[ r.attr_name ], prop, perWidth ) );
 		tied = holding.length ? holding : tied;
 	}
+	// A tied setting of a way of drawing the node does not use paints nothing on it (lib/resolve-mode-part.mjs).
+	tied = tied.length > 1 ? inMode( tied, { db: ctx.db, block, current: input.current } ) : tied;
 	let { flat, others, bases } = split( tied );
 	// A tie the other rules leave goes, as the last resort, to the settings whose other paint on the element the draft does
 	// not contradict (lib/resolve-side-effects.mjs).
