@@ -1,0 +1,104 @@
+[
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "result = pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ?? ",
+		"replace": "result = ",
+		"why": "a used-value width row of the drawer is never sent to the pinned panel rule"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "if ( 'fixed' !== clean( declared?.position ) || ! ZERO.test( clean( declared?.top ) ) ) {",
+		"replace": "if ( ! ZERO.test( clean( declared?.top ) ) ) {",
+		"why": "a box that is not fixed counts as a pinned panel"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "if ( 'fixed' !== clean( declared?.position ) || ! ZERO.test( clean( declared?.top ) ) ) {",
+		"replace": "if ( 'fixed' !== clean( declared?.position ) ) {",
+		"why": "a box hanging below a header or not pinned to the top counts as a side panel"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "if ( ! ZERO.test( clean( declared.bottom ) ) && ! FULL_HEIGHT.test( clean( declared.height ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a box that does not reach the bottom edge counts as a side panel"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "const SIDES = { left: 'side-start', right: 'side-end' };",
+		"replace": "const SIDES = { left: 'side-start', right: 'side-start' };",
+		"why": "a panel pinned to the right edge is anchored at the start"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "Object.keys( at ).length !== read.length || 1 !== sides.size",
+		"replace": "0 === Object.keys( at ).length",
+		"why": "a panel pinned at some widths only is written for all of them"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "'desktop' === TIER_OF[ w ] || byWidth[ w ] !== held",
+		"replace": "true",
+		"why": "every tier is written even where it repeats the wider tier"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "'tier_object' === size.tier_shape && ",
+		"replace": "",
+		"why": "a block whose panel size is not per device takes the write"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "[ 'side-start', 'side-end' ].every( ( s ) => String( anchor.enum_values ?? '' ).includes( `\"${ s }\"` ) )",
+		"replace": "true",
+		"why": "a block whose anchor offers no side panel takes the write"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "if ( held.length ) {",
+		"replace": "if ( false ) {",
+		"why": "the draft's pin overwrites an anchor the node already holds"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "( target !== root && JSON.stringify( target.finder ) !== JSON.stringify( root.finder ) ) || ",
+		"replace": "",
+		"why": "a row on another element of the node is answered by the root's write"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "if ( ! hit || row.state || 'width' !== row.property ) {",
+		"replace": "if ( ! hit || 'width' !== row.property ) {",
+		"why": "a state row is answered by the panel's write"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "if ( 2 === zero.length || ( 1 === zero.length && FULL_WIDTH.test( width ) ) ) {",
+		"replace": "if ( 1 === zero.length && FULL_WIDTH.test( width ) ) {",
+		"why": "a box pinned to both sides is taken for a side panel (or for no panel)"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "if ( 2 === zero.length || ( 1 === zero.length && FULL_WIDTH.test( width ) ) ) {",
+		"replace": "if ( 2 === zero.length ) {",
+		"why": "a full-width box pinned to one side is written as a side panel"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "return 1 === zero.length && '' !== width ? { side: SIDES[ zero[ 0 ] ], width } : null;",
+		"replace": "return 1 === zero.length ? { side: SIDES[ zero[ 0 ] ], width } : null;",
+		"why": "a box with no declared width counts as a side panel"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": "return 1 === zero.length && '' !== width ? { side: SIDES[ zero[ 0 ] ], width } : null;",
+		"replace": "return zero.length > 0 ? { side: SIDES[ zero[ 0 ] ], width } : null;",
+		"why": "a box pinned to no side, or with no declared width, counts as a side panel"
+	},
+	{
+		"file": "lib/fill-drawer-geometry.mjs",
+		"find": ".map( ( p ) => p.side ).filter( ( x ) => FULL_SCREEN !== x ) );",
+		"replace": ".map( ( p ) => p.side ) );",
+		"why": "a width where the panel covers the screen counts as a second side"
+	}
+]

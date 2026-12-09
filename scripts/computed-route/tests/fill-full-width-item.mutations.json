@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-dimensions.mjs",
-		"find": "result = fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );",
-		"replace": "result = null;",
+		"find": "?? fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );",
+		"replace": "?? null;",
 		"why": "a used-value width row is never sent to the full-width rule"
 	},
 	{

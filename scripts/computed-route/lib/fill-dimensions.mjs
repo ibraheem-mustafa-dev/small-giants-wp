@@ -47,6 +47,7 @@ import { inlineBox, INLINE_LEVEL } from './fill-inline-box.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { nextId } from './ledger.mjs';
 import { itemGrowth, fullWidthItem } from './fill-parent-item.mjs';
+import { pinnedPanel } from './fill-drawer-geometry.mjs';
 
 const LOGICAL = { 'block-size': 'height', 'inline-size': 'width', 'min-block-size': 'min-height', 'min-inline-size': 'min-width', 'max-block-size': 'max-height', 'max-inline-size': 'max-width' };
 // The size family: physical name -> { kind: exact | min | max, axis: h | w }.
@@ -170,6 +171,8 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 	const ctx = { reads, db, calFor, snapshot };
 	// The boxes lib/fill-centred-line.mjs judged, one answer per box for all of its rows.
 	const centred = new Map();
+	// The nodes lib/fill-drawer-geometry.mjs judged, one answer per node for all of its width rows.
+	const panels = new Map();
 	for ( const row of perNode( unmapped ) ) {
 		let result = null;
 		// One line centred in its box by flex or grid (lib/fill-centred-line.mjs) answers the box's layout rows first; where it
@@ -190,8 +193,9 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 			// A flex item the draft keeps at its content size where the parent block grows every child (lib/fill-parent-item.mjs).
 			result = /^no-setting\b/.test( row.reason ?? '' ) && ! row.state && '' === ( row.slot ?? '' ) ? itemGrowth( { row, nodes, flat, refOf, reads, db, calFor, out } ) : null;
 		} else if ( 'width' === row.property && /^used-value\b/.test( row.reason ?? '' ) && ! row.state ) {
-			// A full-width item the clone's parent lays out in a flex row (lib/fill-parent-item.mjs::fullWidthItem).
-			result = fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );
+			// A panel the draft pins to one screen edge with a declared width, for a block that places edge panels by its own settings
+			// (lib/fill-drawer-geometry.mjs), else a full-width item the clone's parent lays out in a flex row (lib/fill-parent-item.mjs::fullWidthItem).
+			result = pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ?? fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );
 		} else {
 			const size = sizeOf( row.property ?? '' );
 			const gapRow = ONLY_GAPS.test( row.reason ?? '' ) || ( 'exact' === size?.kind && /^not-plain\b/.test( row.reason ?? '' ) );
