@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "const target = st.nodes[ i ].targets.find( ( t ) => '' !== t.slot && t.state && json( t.finder ) === json( root.finder ) );",
+		"replace": "const target = st.nodes[ i ].targets.find( ( t ) => '' !== t.slot && json( t.finder ) === json( root.finder ) );",
+		"why": "a part read at rest counts as the open look, so a resting look is replaced by the siblings'"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "const own = st.out.writes.filter( ( w ) => w.node === ref && '' === ( w.slot ?? '' ) && props.has( w.prop ) );",
+		"replace": "const own = st.out.writes.filter( ( w ) => w.node === ref && '' === ( w.slot ?? '' ) );",
+		"why": "every setting of the open copy is replaced, not only the look the block above holds"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "return !! t?.finder && json( t.finder ) !== json( root.finder ) && tplOf( t.finder ) === tplOf( root.finder );",
+		"replace": "return !! t?.finder && json( t.finder ) !== json( root.finder );",
+		"why": "any sibling block counts as a copy"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "const t = r !== rec && r.name === rec.name ? r.targets.find( ( x ) => '' === x.slot ) : null;",
+		"replace": "const t = r !== rec ? r.targets.find( ( x ) => '' === x.slot ) : null;",
+		"why": "a sibling of another block counts as a copy"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "if ( values.some( ( v ) => json( v ) !== json( values[ 0 ] ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "siblings disagreeing still overwrite the copy with the first one's value"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "const tplOf = ( f ) => String( f?.tpl ?? f ?? '' ).replace( /#\\d+$/, '' );",
+		"replace": "const tplOf = ( f ) => String( f ?? '' ).replace( /#\\d+$/, '' );",
+		"why": "a finder object never matches its copies"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "\t\t\t\tdelete node.attributes[ attr ];",
+		"replace": "",
+		"why": "siblings that never set the setting leave the open copy's open look"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "\t\t\t\tst.out.writes.splice( st.out.writes.indexOf( w ), 1 );",
+		"replace": "",
+		"why": "the open read stays a write row beside the resting one"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "if ( json( rest ) !== json( before ?? undefined ) && undefined !== rest ) {",
+		"replace": "if ( false ) {",
+		"why": "the resting value is set with no write row, so the report hides it"
+	}
+]

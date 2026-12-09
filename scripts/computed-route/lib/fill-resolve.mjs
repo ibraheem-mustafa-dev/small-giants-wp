@@ -31,6 +31,7 @@ import { completePaint } from './css-families.mjs';
 import { makeSettle } from './fill-held.mjs';
 import { partWideWrites } from './fill-ancestor.mjs';
 import { childHeld } from './fill-child-held.mjs';
+import { openCopyRest } from './fill-open-copy.mjs';
 import { calibrationForNode } from './paint-state.mjs';
 
 const PSEUDO_LAYERS = [ '::before', '::after' ];
@@ -322,6 +323,8 @@ export function fillTree( opts ) {
 	listLostSpacing( st );
 	// A host block's setting that paints the same part on every instance of a child block is written once (FR-48-14b).
 	partWideWrites( st, opts.partWide );
+	// A copy the draft shows open at rest takes its sibling copies' resting look where a block above holds the open look (lib/fill-open-copy.mjs).
+	openCopyRest( st );
 	// A parent's row at an element a block inside it reads itself is that block's (lib/fill-child-held.mjs).
 	childHeld( st );
 	const settleHeld = ( result ) => {
