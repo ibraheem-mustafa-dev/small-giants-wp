@@ -5,7 +5,9 @@
 // pick overrides the scoring (Bean's recorded choice is the top evidence).
 import { brandOwnsAddress } from './brand-registry.mjs';
 import { specHit } from './skeleton-facts.mjs';
-import { declared, makeRules } from './skeleton-rules.mjs';
+import { declared, makeRules, weightOf, lengthPx } from './skeleton-rules.mjs';
+import { everyWidth, pxOf } from './element-facts.mjs';
+import { paintsBox } from './skeleton-paint-conservation.mjs';
 import { headedRunOf } from './skeleton-panel-rules.mjs';
 import { makeInlineFlow } from './skeleton-inline-flow.mjs';
 
@@ -186,6 +188,34 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 	// a wordless child, a child that is no phrasing content and one that leaves the line.
 	const wordBoundary = ( e ) => ( /^h[1-6]$/.test( e.tag ) ? headingPiece : ( k ) => ! flow.worded( k ) || flow.piece( k ) || ! [ k, ...descOf( k ) ].every( ( x ) => ( decisions.structural?.inlineHeading?.phrasingTags || [] ).includes( x.tag ) ) );
 
+	// Whether words with no tag-map block are running text (decisions structural.bodyText): inside the generic wrapper, no font
+	// family declared on them or on any element between them and the surface root (the inherited face), a weight under
+	// belowWeight, no capitals or tracking (rules.label.minTrackingEm), at most maxSizePx at every width they render (the
+	// browser's resolved values; an element read before they were recorded is judged by what it declares), and no fill,
+	// border or shadow.
+	const BT = decisions.structural?.bodyText;
+	const minTrack = decisions.rules?.label?.minTrackingEm ?? 0.06;
+	const styleOf = ( s ) => ( { ...( view?.has?.( s ) ? view.declared( s ) : {} ), ...declared( s ) } );
+	const bodyText = ( e, parentBlock ) => {
+		if ( ! BT || ! parentBlock || ! facts.wrapperShells.includes( parentBlock ) ) {
+			return false;
+		}
+		for ( let s = e; s && s.depth > 0; s = m.byKey[ s.parentKey ] ) {
+			if ( styleOf( s )[ 'font-family' ] ) {
+				return false;
+			}
+		}
+		const st = styleOf( e );
+		const plain = ( weight, transform, tracking, size ) => ( weight ?? 400 ) < BT.belowWeight && 'uppercase' !== transform && tracking < minTrack && null != size && size <= BT.maxSizePx;
+		// Tracking in em: a computed px value over the computed size; a declared em value as written.
+		const trackEm = ( v, size ) => ( /em$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) || 0 : ( pxOf( v ) ?? 0 ) / ( size || 16 ) );
+		if ( ! everyWidth( e, ( r ) => plain( weightOf( r[ 'font-weight' ] ), r[ 'text-transform' ], trackEm( r[ 'letter-spacing' ], pxOf( r[ 'font-size' ] ) ), pxOf( r[ 'font-size' ] ) ), () => plain( weightOf( st[ 'font-weight' ] ), st[ 'text-transform' ], trackEm( st[ 'letter-spacing' ], lengthPx( st[ 'font-size' ] ) ), lengthPx( st[ 'font-size' ] ) ) ) ) {
+			return false;
+		}
+		const looks = paintsBox( e, { declared: st, parent: m.byKey[ e.parentKey ] ?? null, children: m.kids( e ).length, uaPadding: m.uaPadding } );
+		return ! [ 'background', 'border', 'shadow' ].some( ( l ) => looks[ l ] );
+	};
+
 	// The candidates for one element. ctx: { parentBlock, typedBrand (the element is part of a typed brand name) }.
 	function classify( e, parentBlock = null, ctx = {} ) {
 		const C = {};
@@ -239,7 +269,15 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 			const nameText = `${ e.attrs?.srcBasename || '' } ${ e.attrs?.alt || '' } ${ e.attrs?.class || '' }`;
 			const named = !! specHit( decisions.logoImage, nameText );
 			const altIsName = !! facts.siteName && facts.siteName.toLowerCase() === ( e.attrs?.alt || '' ).trim().toLowerCase();
-			facts.logoBlocks.forEach( ( b ) => {
+			// The logo block draws the site's logo, so it is a candidate only when a fact names the picture as the brand mark: its
+			// file name, alt text or class (decisions logoImage), the site name as its alt text, or a link to the home page round it
+			// (rules.homeLink). With none the picture is the draft's own content, which the media block shows.
+			const host = m.byKey[ e.parentKey ];
+			const homeLinked = 'a' === host?.tag && !! specHit( decisions.rules?.homeLink, host.attrs?.href || '' );
+			const logoFact = named || altIsName || homeLinked;
+			const media = tagMap.img?.core_block_slug;
+			! logoFact && media && 'leaf' === composition[ media ]?.composition_role && add( C, media, 'db', W.capability, `block_composition: ${ media } is a leaf; no logo fact names the picture (a logo file name, alt or class, the site name as alt, a home link round it), so no logo block draws it` );
+			logoFact && facts.logoBlocks.forEach( ( b ) => {
 				add( C, b, 'db', W.logo * 0.7, `block_capabilities: ${ b } lists "logo"; block_composition: leaf` );
 				named && add( C, b, 'pattern', W.pattern, `logo image: ${ e.attrs?.srcBasename || '' } / alt "${ e.attrs?.alt || '' }" (${ decisions.logoImage.reason })` );
 				altIsName && add( C, b, 'pattern', W.siteInfo, `the image's alt text is the site name "${ facts.siteName }"` );
@@ -287,6 +325,9 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 			for ( const row of facts.rowBlocks.filter( ( r ) => same && r.child === same ) ) {
 				add( C, row.slug, 'db', W.composition, `block_composition: ${ row.slug } is a content-block accepting exactly ["${ same }"]; all ${ bk.length } children propose ${ same }` );
 				add( C, row.slug, 'structure', W.structure, `a row of ${ bk.length } ${ same }` );
+				// The row block is the generic wrapper made for exactly these children, so the wrapper reading is the weaker one.
+				const shell = composition[ row.slug ]?.wraps_block;
+				facts.wrapperShells.includes( shell ) && add( C, row.slug, 'db', W.structure, `block_composition: ${ row.slug } wraps ${ shell } and accepts exactly ["${ same }"]: the ${ shell } made for a row of ${ same }` );
 				const brandHits = bk.flatMap( ( k ) => brandFor( k ).slice( 0, 1 ).map( ( h ) => h.brand.slug ) ).filter( ( s ) => capsOf( row.slug ).includes( s ) );
 				brandHits.length && add( C, row.slug, 'capability', W.capability, `block_capabilities: ${ row.slug } lists ${ brandHits.join( ', ' ) }` );
 			}
@@ -329,6 +370,10 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		}
 		if ( words && textBlock && ! own ) {
 			add( C, textBlock, 'db', W.tag * 0.5, `html_tag_to_core_block: p -> ${ textBlock }: the generic block for words in a ${ e.tag }` );
+			if ( 1 === Object.keys( C ).length && bodyText( e, parentBlock ) ) {
+				add( C, textBlock, 'db', W.capability, `block_composition: ${ parentBlock } is a wrapper-shell, so the words are its content; ${ textBlock } is a leaf (block_capabilities: text, body)` );
+				add( C, textBlock, 'structure', W.structure, `set as running text at every width: ${ decisions.structural.bodyText.reason }` );
+			}
 		}
 		return { ...finish( C ), stale };
 	}
