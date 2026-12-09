@@ -147,11 +147,13 @@ if ( ! function_exists( 'sgs_choice_flow_back_css' ) ) {
 				unset( $kit[ 'back' . $base ] );
 			}
 		}
+		// One corner box is the desktop radius, as `{ desktop: box }` is: it prints in the base rule, and the kit prints the rest.
 		$radius = $attributes['backBorderRadius'] ?? null;
 		if ( is_array( $radius ) ) {
-			$legacy['backBorderRadius'] = is_array( $radius['desktop'] ?? null ) ? $radius['desktop'] : array();
-			unset( $radius['desktop'] );
-			$kit['backBorderRadius'] = $radius;
+			$tiered                     = array() !== array_intersect( array( 'desktop', 'tablet', 'mobile' ), array_keys( $radius ) );
+			$desktop                    = $tiered ? ( $radius['desktop'] ?? null ) : $radius;
+			$legacy['backBorderRadius'] = is_array( $desktop ) ? $desktop : array();
+			$kit['backBorderRadius']    = $tiered ? array_diff_key( $radius, array( 'desktop' => 1 ) ) : array();
 		}
 		return sgs_button_element_style_css( $legacy, 'back', "{$root_sel} .sgs-choice-flow__nav-back" ) . sgs_button_kit_css( $kit, 'back', $selector, $opts );
 	}
