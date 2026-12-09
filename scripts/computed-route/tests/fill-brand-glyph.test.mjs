@@ -135,6 +135,24 @@ test( 'MUST FAIL: an outline whose paint only equals the link colour at rest kee
 	assert.equal( at( true ).row.owned.childIconColourHover, undefined );
 } );
 
+test( 'MUST FAIL: a white glyph on the brand\'s own ground is the default brand look and writes nothing; on another ground it is theme', () => {
+	const schemas = { row: { colourMode: {}, childIconColour: {}, childIconColourHover: {} }, icon: { colourMode: {}, iconColour: {}, iconColourHover: {} } };
+	const bound = ( slug ) => ( { brandName: slug, metadata: { bindings: { linkUrl: { source: 'sgs/site-info', args: { key: `socials.${ slug }` } } } } } );
+	const white = ( ground ) => ( { svg: { markup: '<svg fill="#FFFFFF"><path d="M1 1"/></svg>', followsColour: false }, styles: { color: 'rgb(255, 255, 255)', ...ground } } );
+	const row = ( slug, ground ) => brandGlyphRow( { icons: [ { index: 1, attributes: bound( slug ), snap: white( ground ) } ], schemas } );
+	const none = { row: { writes: [], owned: {} }, icons: new Map() };
+	for ( const [ slug, ground ] of [ [ 'facebook', { 'background-color': 'rgb(24, 119, 242)', 'background-image': 'none' } ], [ 'instagram', { 'background-color': 'rgba(0, 0, 0, 0)', 'background-image': 'radial-gradient(circle at 30% 107%, rgb(253, 244, 151) 0%, rgb(40, 90, 235) 90%)' } ] ] ) {
+		const d = row( slug, ground );
+		assert.deepEqual( [ d.row, [ ...d.icons ] ], [ none.row, [] ], `${ slug }: white on its brand ground is left at the default` );
+	}
+	const dark = row( 'facebook', { 'background-color': 'rgb(34, 34, 34)', 'background-image': 'none' } );
+	assert.deepEqual( dark.row.writes, [ { attr: 'colourMode', value: 'theme' } ], 'white on a dark ground that is not the brand\'s is a theme icon' );
+	assert.equal( dark.icons.get( 1 ).owned.iconColour, '#FFFFFF' );
+	// Negative control: a brand ground with a one-colour glyph that is not white is still read by its glyph.
+	const ink = brandGlyphRow( { icons: [ { index: 1, attributes: bound( 'facebook' ), snap: { svg: { markup: OUTLINE( '#141414' ), followsColour: false }, styles: { 'background-color': 'rgb(24, 119, 242)' } } } ], schemas } );
+	assert.deepEqual( ink.row.writes, [ { attr: 'colourMode', value: 'theme' } ] );
+} );
+
 test( 'negative control: a row whose links draw no glyph Fill can see is left to the styling reads', () => {
 	const { tree } = run( () => ( { linkColour: 'rgb(37, 211, 102)', link: {} } ) );
 	assert.equal( tree[ 0 ].attributes.colourMode, undefined );

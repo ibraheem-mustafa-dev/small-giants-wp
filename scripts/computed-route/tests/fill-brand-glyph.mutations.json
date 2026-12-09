@@ -8,5 +8,8 @@
 	{"file": "lib/fill-brand-glyph.mjs", "find": "if ( ! colours.size && ! gradient && ! current ) {", "replace": "if ( false ) {", "why": "a drawing naming no paint is not the SVG default black"},
 	{"file": "lib/fill-brand-glyph.mjs", "find": "if ( oneMode ) {", "replace": "if ( false ) {", "why": "a mode every icon shares is not written on the row"},
 	{"file": "lib/fill-brand-glyph.mjs", "find": "own( 'iconColour', colourOf( l.colour ) );", "replace": "own( 'iconColour', colourOf( l.colour ), false );", "why": "a theme icon's own colour is not written"},
-	{"file": "lib/fill-resolve.mjs", "find": "hasRow( skeletonNode ) && brandGlyphs( st, rec, ref );", "replace": "false && brandGlyphs( st, rec, ref );", "why": "Fill never decides a row's glyph look"}
+	{"file": "lib/fill-resolve.mjs", "find": "hasRow( skeletonNode ) && brandGlyphs( st, rec, ref );", "replace": "false && brandGlyphs( st, rec, ref );", "why": "Fill never decides a row's glyph look"},
+	{"file": "lib/fill-brand-glyph.mjs", "find": "if ( sameColour( c, '#FFFFFF' ) && brandGround( brand, ground ) ) {", "replace": "if ( false ) {", "why": "a white glyph on the brand's own ground is rewritten as a theme icon"},
+	{"file": "lib/fill-brand-glyph.mjs", "find": "if ( sameColour( c, '#FFFFFF' ) && brandGround( brand, ground ) ) {", "replace": "if ( sameColour( c, '#FFFFFF' ) ) {", "why": "a white glyph on any ground is left at the default"},
+	{"file": "lib/fill-brand-glyph.mjs", "find": "/gradient\\(/i.test( ground?.[ 'background-image' ] ?? '' ) || ", "replace": "false || ", "why": "a gradient ground is not the brand's own"}
 ]

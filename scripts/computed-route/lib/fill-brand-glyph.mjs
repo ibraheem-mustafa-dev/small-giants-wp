@@ -5,8 +5,10 @@
 //     shape's own ground and border);
 //   - the glyph is drawn in one colour that is the registry brand's own colour (lib/brand-registry.mjs, within the route's
 //     colour tolerance): `brand-glyph` too;
-//   - the glyph is drawn in one other colour (an ink outline, a deep green WhatsApp mark): `theme` (no brand colour) and that
-//     colour as the icon's own colour.
+//   - the glyph is drawn in white on the brand's own ground (the brand's colour, or a gradient): that is the default brand look
+//     (a white glyph on the brand's ground), so the icon is left at the default and nothing is written;
+//   - the glyph is drawn in one other colour (an ink outline, a deep green WhatsApp mark, a white mark on a dark ground):
+//     `theme` (no brand colour) and that colour as the icon's own colour.
 // The glyph is the one inline SVG the draft's icon link holds (its painted values and whether they follow the text colour,
 // lib/fill-read-collect.mjs `svg`) or the one image it holds (`img.src`, an SVG file of the draft's folder read for its fill, stroke and gradient stop colours). A glyph
 // that does not take the link's text colour (an image, or an SVG painted in fixed colours) shows none of the link's `color`, at
@@ -121,8 +123,13 @@ const sameColour = ( a, b ) => {
 	return !! x && !! y && deltaE( x, y ) <= COLOUR_DE;
 };
 
-// The colour mode a brand's glyph look asks for: { mode: 'brand-glyph' | 'theme', colour (hex, theme only), why }.
-export function glyphMode( brand, glyph ) {
+// Whether a link's ground is the brand's own: a gradient, or a colour within the route's tolerance of the brand's colour.
+// ground: the link's computed `background-color` and `background-image`.
+const brandGround = ( brand, ground ) => /gradient\(/i.test( ground?.[ 'background-image' ] ?? '' ) || ( !! brand.colour && !! ground?.[ 'background-color' ] && ( parseColour( ground[ 'background-color' ] )?.a ?? 0 ) > 0 && sameColour( ground[ 'background-color' ], brand.colour ) );
+
+// The colour mode a brand's glyph look asks for: { mode: 'brand-glyph' | 'theme' | 'default', colour (hex, theme only), why };
+// 'default' is the white glyph on the brand's own ground that an icon draws with no colour mode set.
+export function glyphMode( brand, glyph, ground = null ) {
 	const p = glyph.paints;
 	if ( ! p ) {
 		return { mode: 'brand-glyph', colour: null, why: `the draft draws the ${ brand.slug } mark as ${ glyph.why }, in its own colours` };
@@ -133,6 +140,9 @@ export function glyphMode( brand, glyph ) {
 	const [ c ] = p.colours;
 	if ( brand.colour && sameColour( c, brand.colour ) ) {
 		return { mode: 'brand-glyph', colour: null, why: `the draft draws the ${ brand.slug } mark as ${ glyph.why } in the brand's own colour ${ c }` };
+	}
+	if ( sameColour( c, '#FFFFFF' ) && brandGround( brand, ground ) ) {
+		return { mode: 'default', colour: null, why: `the draft draws the ${ brand.slug } mark as ${ glyph.why } in white on the brand's own ground` };
 	}
 	return { mode: 'theme', colour: c, why: `the draft draws the ${ brand.slug } mark as ${ glyph.why } in ${ c }, not the brand's colour` };
 }
@@ -154,7 +164,8 @@ export function brandGlyphRow( { icons, schemas, snapshot = null, draftFolder = 
 	const looks = icons.map( ( icon ) => {
 		const brand = boundBrand( icon.attributes );
 		const glyph = brand ? readGlyph( icon.snap, { draftFolder, origin, readFile } ) : null;
-		return brand && glyph ? { icon, brand, glyph, ...glyphMode( brand, glyph ) } : null;
+		const look = brand && glyph ? glyphMode( brand, glyph, icon.snap?.styles ) : null;
+		return look && 'default' !== look.mode ? { icon, brand, glyph, ...look } : null;
 	} );
 	const seen = looks.filter( Boolean );
 	if ( ! seen.length ) {
