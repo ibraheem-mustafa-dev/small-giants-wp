@@ -95,7 +95,13 @@ export function scrollThreshold( r ) {
 // The fact record's template as the recognisers read it (`ctx.template`): each template element's `template` entry, and
 // the looks and threshold of the draft's scrolled state (scrolledLooksOf, scrolledThresholdOf); null with no fact record.
 // lib/fill-behaviour.mjs re-exports it; the apply stage and the intake review read it from here.
-export const templateOf = ( facts ) => ( facts ? { elements: Object.fromEntries( Object.entries( facts.elements || {} ).map( ( [ key, e ] ) => [ key, e.template || {} ] ) ), scrolled: scrolledLooksOf( facts ), scrolledAt: scrolledThresholdOf( facts ) } : null );
+// `holeValues`: each element's answers per hole and width (the fact record's `logic.holes`), for elements that bind any.
+export const templateOf = ( facts ) => ( facts ? {
+	elements: Object.fromEntries( Object.entries( facts.elements || {} ).map( ( [ key, e ] ) => [ key, e.template || {} ] ) ),
+	holeValues: Object.fromEntries( Object.entries( facts.elements || {} ).filter( ( [ , e ] ) => e.logic?.holes ).map( ( [ key, e ] ) => [ key, e.logic.holes ] ) ),
+	scrolled: scrolledLooksOf( facts ),
+	scrolledAt: scrolledThresholdOf( facts ),
+} : null );
 
 // The template fields the recognisers read (this file, lib/motion-behaviours.mjs, lib/motion-tilt.mjs): an element's tag, its
 // parents, its component and helmet place, its attributes and words, the places of its holes and its declared styles.

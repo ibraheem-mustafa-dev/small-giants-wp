@@ -29,6 +29,7 @@ import { effectCssItems } from './effect-css-equivalent.mjs';
 import { LOGO_INLINE } from './apply-chrome-logo.mjs';
 import { svgIdsOf } from './svg-parts-from-records.mjs';
 import { splitPartRecords, writePartMotion, rehomeParts } from './fill-motion-parts.mjs';
+import { carriedTurn } from './fill-motion-carried-turn.mjs';
 
 export { elementMotion, elementEffects, renderRefutes } from './fill-motion-element.mjs';
 
@@ -415,10 +416,23 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			if ( ! own.length && ! sampled[ t.id ]?.[ 1440 ] && ! loops[ t.id ] && ! lists.length && ! Object.keys( paintTiming ).length ) {
 				continue;
 			}
-			const target = targetName( n, t, targets, home );
+			let target = targetName( n, t, targets, home );
+			// A turn of an element no declared part is goes to the part holding what it holds, where turning the element's own
+			// box shows nothing (lib/fill-motion-carried-turn.mjs); its other records stay rows below.
+			const carried = target ? [] : own.map( ( r ) => ( { r, c: carriedTurn( r, { key, slot: t.slot, targets, cal, template, reads, targetId: t.id, rows: stateVocab || stateRows() } ) } ) );
+			const turns = carried.filter( ( x ) => x.c?.target );
+			if ( turns.length && turns.every( ( x ) => x.c.target === turns[ 0 ].c.target ) ) {
+				const rest = own.filter( ( r ) => ! turns.some( ( x ) => x.r === r ) );
+				out.unmapped.push( ...rest.map( ( r ) => ( { ...where, property: 'motion', value: r.id, reason: `no declared part of ${ n.name } is this element (${ t.slot })` } ) ) );
+				out.notes.push( ...turns.map( ( x ) => ( { ...where, text: x.c.note } ) ) );
+				own = turns.map( ( x ) => x.c.record );
+				target = turns[ 0 ].c.target;
+			}
 			if ( ! target ) {
+				const turnWhy = new Map( carried.filter( ( x ) => x.c?.refused ).map( ( x ) => [ x.r, x.c.refused ] ) );
 				const reason = targets.length ? `no declared part of ${ n.name } is this element (${ t.slot })` : `${ n.name } has no motion support`;
-				out.unmapped.push( ...own.map( ( r ) => ( { ...where, property: 'motion', value: r.id, reason: 'skip' === classify( r, cls ).kind ? `${ reason }; the record is also skipped: ${ classify( r, cls ).reason }` : reason } ) ) );
+				const why = ( r ) => ( turnWhy.has( r ) ? `${ reason }, and its turn does not pass to a part: ${ turnWhy.get( r ) }` : reason );
+				out.unmapped.push( ...own.map( ( r ) => ( { ...where, property: 'motion', value: r.id, reason: 'skip' === classify( r, cls ).kind ? `${ why( r ) }; the record is also skipped: ${ classify( r, cls ).reason }` : why( r ) } ) ) );
 				const shown = Object.values( loops[ t.id ] || {} ).some( ( l ) => l.loops?.length || l.marquee || l.smil?.length );
 				if ( shown && ! own.length ) {
 					out.unmapped.push( { ...where, property: 'motion', value: t.id, reason: `the render shows motion (an endless animation, a marquee or an SVG animation) on this element, whose block has no motion support to write it to (${ reason })` } );

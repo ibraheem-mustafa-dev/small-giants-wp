@@ -1,0 +1,23 @@
+[
+	{"file": "lib/fill-motion.mjs", "find": "if ( turns.length && turns.every( ( x ) => x.c.target === turns[ 0 ].c.target ) ) {", "replace": "if ( false ) {", "why": "the carried turn is never taken"},
+	{"file": "lib/fill-motion.mjs", "find": "const why = ( r ) => ( turnWhy.has( r ) ? `${ reason }, and its turn does not pass to a part: ${ turnWhy.get( r ) }` : reason );", "replace": "const why = ( r ) => reason;", "why": "a refused turn's reason is lost"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "\treturn { from: pose( by[ 0 ][ at ] ), to: pose( by[ 0 ][ 1 - at ] ) };", "replace": "\treturn { from: pose( by[ 0 ][ 1 ] ), to: pose( by[ 0 ][ 0 ] ) };", "why": "the rest pose is taken by answer order, not the resting read"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( at < 0 ) {", "replace": "if ( false ) {", "why": "a resting read that is neither answer is not refused"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( by.some( ( a ) => ! a || 2 !== a.length ) ||", "replace": "if ( by.some( ( a ) => ! a ) ||", "why": "three answers are accepted"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "\tif ( ! box.unseen ) {", "replace": "\tif ( false ) {", "why": "a turn that shows on the box is carried"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "\tif ( ! /^(?:none|initial)$/.test( shadow ) ) {", "replace": "\tif ( false ) {", "why": "a shadow does not stop the carry"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "return /%$/.test( r ) ? Number.parseFloat( r ) >= 50 : ( px( r ) ?? 0 ) >= w / 2;", "replace": "return true;", "why": "any corner counts as round"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( null === w || w !== h ) {", "replace": "if ( null === w ) {", "why": "an oval counts as a circle"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( ! border && ! fill && /^(?:none|initial)$/.test( shadow ) ) {", "replace": "if ( false ) {", "why": "an unpainted box is not unseen"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "return 'part' === t.kind && m && inside.has( m[ 1 ] );", "replace": "return 'part' === t.kind && m;", "why": "any modifier part is taken, wherever it sits"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "return 1 === hits.length ? hits[ 0 ].target : null;", "replace": "return hits[ 0 ]?.target ?? null;", "why": "two candidate parts pick the first"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "c.length > 1 && [ ...own ].every( ( k ) => parent.has( k ) ) && ", "replace": "", "why": "an element anywhere counts as inside the slot"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "x.name && attrs.has( x.name ) && itemOf( x.h.path ) === item", "replace": "x.name && attrs.has( x.name )", "why": "another item's binding names the state"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "x.name && attrs.has( x.name ) && itemOf", "replace": "x.name && itemOf", "why": "an attribute the vocabulary does not list names a state"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "state_keys: [ ...( record.trigger.state_keys || [] ), ...states ]", "replace": "state_keys: [ ...( record.trigger.state_keys || [] ) ]", "why": "the bound state does not reach the trigger"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( null === from || null === to || from === to ) {", "replace": "if ( false ) {", "why": "a slide is carried as a turn"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "return Math.round( ( Math.atan2( b, a ) * 180 ) / Math.PI * 1000 ) / 1000;", "replace": "return 0;", "why": "a turned matrix reads as no turn"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "|| ! near( e, 0 ) || ! near( f, 0 ) ||", "replace": "||", "why": "a matrix with an offset reads as a turn"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "return { turn: n * 360, rad: ( n * 180 ) / Math.PI, grad: n * 0.9 }[ r[ 2 ] ] ??", "replace": "return { rad: ( n * 180 ) / Math.PI, grad: n * 0.9 }[ r[ 2 ] ] ??", "why": "a turn unit is not read"},
+	{"file": "lib/motion-behaviour-settings.mjs", "find": "holeValues: Object.fromEntries(", "replace": "holeValuesOff: Object.fromEntries(", "why": "the fact record's answers never reach the template"}
+]
