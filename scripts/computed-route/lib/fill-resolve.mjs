@@ -19,6 +19,7 @@ import { unreadOf } from './fill-unread.mjs';
 import { fillBand } from './fill-band.mjs';
 import { fillVisibleCount } from './fill-visible-count.mjs';
 import { placeCapped } from './fill-capped-place.mjs';
+import { lookValues } from './fill-look-values.mjs';
 import { absentByDefault, withoutOmittedAbsences } from './fill-fixture.mjs';
 import { hasRow } from './fill-skeleton.mjs';
 import { liftRow } from './fill-row-lift.mjs';
@@ -222,9 +223,11 @@ function withFamilies( cal ) {
 // filled tree's flat node list, read when the view is asked for (a node's attributes change as Fill writes them); `fixtures`
 // is the setting record's fixtures (lib/setting-record.mjs::recordFixtures; null reads every rest paint as the block's default). Without `rec` the block's own paint.
 // Fill's own passes and every later pass that asks the resolver again (the width ladder, the size pass) take their
-// calibration through this, so a node is never judged at one width against the paint of another width's mode.
-export function nodeCalFor( { raw, flatOf, fixtures = null } ) {
-	return ( block, rec = null ) => withFamilies( calibrationForNode( raw( block ), rec ? flatOf()[ rec.index ] : null, { fixture: fixtures?.[ block ] ?? null, schema: blockSchema( block ) } ) );
+// calibration through this, so a node is never judged at one width against the paint of another width's mode. `draft`
+// ({ nodes, reads }) leaves out the look-switching values the node's draft rules out (lib/fill-look-values.mjs::lookValues).
+export function nodeCalFor( { raw, flatOf, fixtures = null, draft = null } ) {
+	const looks = draft ? lookValues( draft ) : ( cal ) => cal;
+	return ( block, rec = null ) => looks( withFamilies( calibrationForNode( raw( block ), rec ? flatOf()[ rec.index ] : null, { fixture: fixtures?.[ block ] ?? null, schema: blockSchema( block ) } ) ), rec );
 }
 
 // Fills the tree in place. tree: the cleaned skeleton (refs added, draft keys removed), nodes: skeletonNodes of the
@@ -237,7 +240,7 @@ export function nodeCalFor( { raw, flatOf, fixtures = null } ) {
 // every row of result.unmapped whose value the element already renders (lib/fill-held.mjs) into result.alreadyHeld, for the
 // caller to run once all its writers have added their rows and writes.
 export function fillTree( opts ) {
-	const st = makeState( { ledger: [], ledgerStates: [], origin: '', fixtures: null, ...opts, calFor: nodeCalFor( { raw: opts.calFor, flatOf: () => st.flat, fixtures: opts.fixtures } ), snaps: [] } );
+	const st = makeState( { ledger: [], ledgerStates: [], origin: '', fixtures: null, ...opts, calFor: nodeCalFor( { raw: opts.calFor, flatOf: () => st.flat, fixtures: opts.fixtures, draft: { nodes: opts.nodes, reads: opts.reads } } ), snaps: [] } );
 	const settle = makeSettle( st );
 	// A node Fill reads: it has targets, a calibration and a visible draftRef element (each refusal is reported once).
 	const readable = new Set();

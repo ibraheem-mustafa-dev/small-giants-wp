@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "draft: { nodes: opts.nodes, reads: opts.reads }",
+		"replace": "draft: null",
+		"why": "Fill judges every value as before: four tiles become two rows of cards"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "return 'none' !== mine && 'none' !== drawn && gridTracks( mine ).length !== gridTracks( drawn ).length;",
+		"replace": "return false;",
+		"why": "a column count the value fixes is not compared"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "return parseFloat( mine ) > 0 && 0 === parseFloat( snap.styles[ prop ] );",
+		"replace": "return false;",
+		"why": "a border the value draws is not compared"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "! held( slot, p ) && ",
+		"replace": "",
+		"why": "a border another setting can take off rules the value out"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "name !== attr && ! s.state && ",
+		"replace": "name !== attr && ",
+		"why": "a hover setting counts as painting the resting border"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "drawn.length > 0 && drawn.every",
+		"replace": "drawn.every",
+		"why": "an element the draft was not read at rules the value out"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "drawn.every( ( s ) => differs",
+		"replace": "drawn.some( ( s ) => differs",
+		"why": "one group without the border rules the value out"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "filter( ( [ p, e ] ) => ! e.state && (",
+		"replace": "filter( ( [ p, e ] ) => (",
+		"why": "a border drawn on hover rules the value out"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "filter( ( [ v ] ) => ! gone.includes( v ) )",
+		"replace": "filter( () => false )",
+		"why": "every value of the setting is left out"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "if ( ! byNode.has( rec.index ) ) {",
+		"replace": "if ( true ) {",
+		"why": "each call builds another view, so what is kept per record is lost"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "Object.keys( out ).length ? { ...cal",
+		"replace": "true ? { ...cal",
+		"why": "a record with nothing ruled out is copied"
+	}
+]
