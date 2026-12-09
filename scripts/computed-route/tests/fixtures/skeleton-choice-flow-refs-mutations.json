@@ -79,8 +79,8 @@
  },
  {
   "file": "lib/skeleton-choice-flow-refs.mjs",
-  "find": "\treturn { logo, eyebrow, back: pieces.back ?? null, actions, note, noteCopy };",
-  "replace": "\treturn { logo, eyebrow, back: null, actions, note, noteCopy };",
+  "find": "\treturn { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy };",
+  "replace": "\treturn { logo, eyebrow, back: null, actions, stage: aside, note, noteCopy };",
   "why": "the Back button is not read"
  },
  {
@@ -130,5 +130,23 @@
   "find": "real( k ) && ! inAside.has( k ) && k !== note && words( k ) === copy.words",
   "replace": "real( k ) && k !== note && words( k ) === copy.words",
   "why": "the summary's own note is read as its copy"
+ },
+ {
+  "file": "lib/skeleton-choice-flow-refs.mjs",
+  "find": "actions, stage: aside, note, noteCopy };",
+  "replace": "actions, stage: null, note, noteCopy };",
+  "why": "the flow's summary panel is never read"
+ },
+ {
+  "file": "data/skeleton-decisions.json",
+  "find": "\"actions\": \"flexWrap\", \"stage\": \"stageColour\", ",
+  "replace": "\"actions\": \"flexWrap\", ",
+  "why": "no setting reads the summary panel"
+ },
+ {
+  "file": "lib/skeleton-choice-flow-refs.mjs",
+  "find": "const logo = inHead.find( ( k ) => 'img' === rec( k ).realTag ) ?? null;",
+  "replace": "const logo = null;",
+  "why": "the header logo is never read"
  }
 ]

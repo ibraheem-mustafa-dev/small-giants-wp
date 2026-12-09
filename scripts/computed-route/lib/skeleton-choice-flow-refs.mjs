@@ -3,8 +3,8 @@
 // calibrated slot), so every node the flow makes from a rendered draft element carries that element, as the regular writer's
 // nodes do (lib/skeleton-propose.mjs::base):
 //   flow root   its container; its own pieces are its draftSlots: the header's logo and eyebrow, the Back button, the box
-//               holding Continue and Add to bag, the summary's stage note and its copy where the summary collapses, and the
-//               first question's help toggle.
+//               holding Continue and Add to bag, the summary panel (the draft's aside: its ground is the stage's colour), the
+//               summary's stage note and its copy where the summary collapses, and the first question's help toggle.
 //   step        the element the draft draws for the step itself: a panel's element, a result part's root. A question's step
 //               has none of its own (the draft draws the step and its question as one element, which the question takes).
 //   question    its container; its heading, intro, first option's description and badge are its draftSlots.
@@ -18,7 +18,7 @@ const flat = ( s ) => String( s ?? '' ).replace( /\s+/g, '' );
 
 // The record keys of the flow's own pieces. x: the model's reading context (lib/skeleton-choice-flow.mjs); o: { pieces (the
 // controls by role: close, skip, add, next, back), head (the bar holding Close), aside, note (the stage note's element),
-// copies (the model's copies: the note's words shown again) }. Returns { logo, eyebrow, back, actions, note, noteCopy }.
+// copies (the model's copies: the note's words shown again) }. Returns { logo, eyebrow, back, actions, stage, note, noteCopy }.
 export function flowPieces( x, { pieces = {}, head = null, aside = null, note = null, copies = [] } ) {
 	const { t, rec, real, literal, rootKey } = x;
 	const within = ( k ) => ( k ? new Set( [ k, ...t.desc( k ) ] ) : new Set() );
@@ -41,7 +41,7 @@ export function flowPieces( x, { pieces = {}, head = null, aside = null, note = 
 	const copy = note ? copies.find( ( c ) => c.words ) : null;
 	const matches = copy ? t.desc( rootKey ).filter( ( k ) => real( k ) && ! inAside.has( k ) && k !== note && words( k ) === copy.words ) : [];
 	const noteCopy = matches.find( ( k ) => ! matches.some( ( o ) => o !== k && t.desc( o ).includes( k ) ) ) ?? null;
-	return { logo, eyebrow, back: pieces.back ?? null, actions, note, noteCopy };
+	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy };
 }
 
 // The draftSlots of one node from its pieces. roles: { <role>: record key | null }; map: { <role>: <setting> } (rules.choiceFlow.slots

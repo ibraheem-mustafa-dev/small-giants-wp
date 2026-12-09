@@ -244,6 +244,21 @@
 					"motion": false,
 					"_note": "The footer row (Back and the step's action); its border is its top rule. Scoped CSS from includes/choice-flow-bands.php."
 				},
+				"stage-panel": {
+					"selector": ".sgs-choice-flow__summary-toggle",
+					"label": "Stage",
+					"layer": "CONTENT",
+					"order": 4,
+					"clusters": [
+						"fill"
+					],
+					"attrMap": {
+						"css:background-color": "stageColour",
+						"css:background-image": "stageColourGradient"
+					},
+					"motion": false,
+					"_note": "FR-43-24: the showcase stage, the summary panel beside the steps. stageColour also fills each option's picture band and the chosen option card (choice-flow-question/style.css) through --sgs-choice-flow-stage, set by render.php; style.css paints the stage only in the showcase layout."
+				},
 				"summary-box": {
 					"selector": ".sgs-choice-flow__summary-body",
 					"label": "Summary box",

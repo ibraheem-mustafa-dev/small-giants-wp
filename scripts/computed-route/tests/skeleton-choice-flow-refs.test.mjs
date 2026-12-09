@@ -27,7 +27,7 @@ const DRAWN = [
 const SLOT = ( s ) => ( { slot: s, slots: [ s ] } );
 const INPUT = '.sgs-form__inner > .sgs-form-field:nth-of-type(2) > .sgs-form-field__input';
 const CAL = {
-	'sgs/choice-flow': { headerLogoHeight: SLOT( '.logo' ), headerEyebrowColour: SLOT( '.eyebrow' ), backColourBackground: SLOT( '.back' ), flexWrap: SLOT( '.actions' ), summaryNoteColour: SLOT( '.note' ), stageNoteBorderColour: SLOT( '.copy' ), infoToggleColour: SLOT( '.help' ) },
+	'sgs/choice-flow': { headerLogoHeight: SLOT( '.logo' ), headerEyebrowColour: SLOT( '.eyebrow' ), backColourBackground: SLOT( '.back' ), flexWrap: SLOT( '.actions' ), stageColour: SLOT( '.stage' ), summaryNoteColour: SLOT( '.note' ), stageNoteBorderColour: SLOT( '.copy' ), infoToggleColour: SLOT( '.help' ) },
 	'sgs/choice-flow-question': { questionFontWeight: SLOT( '.title' ), introWidth: SLOT( '.intro' ), optionDescriptionFontSize: SLOT( '.desc' ) },
 	'sgs/form': Object.fromEntries( attrsFor( db, 'sgs/form' ).filter( ( r ) => 'field-input' === r.css_element ).map( ( r ) => [ r.attr_name, SLOT( INPUT ) ] ) ),
 };
@@ -39,7 +39,7 @@ test( 'MUST FAIL: the flow root reads its own pieces and each question its headi
 	assert.deepEqual( problems, [] );
 	const [ flow ] = skeleton;
 	assert.deepEqual( flow.draftRef, tpl( 1 ) );
-	assert.deepEqual( flow.draftSlots, { '.logo': tpl( 3 ), '.eyebrow': tpl( 52 ), '.back': tpl( 55 ), '.actions': tpl( 41 ), '.note': tpl( 7 ), '.copy': tpl( 56 ), '.help': tpl( 53 ) } );
+	assert.deepEqual( flow.draftSlots, { '.logo': tpl( 3 ), '.eyebrow': tpl( 52 ), '.back': tpl( 55 ), '.actions': tpl( 41 ), '.stage': tpl( 5 ), '.note': tpl( 7 ), '.copy': tpl( 56 ), '.help': tpl( 53 ) } );
 	assert.deepEqual( proposal.rows.find( ( r ) => 'Root/1#0' === r.key ).slots, flow.draftSlots, 'the root row lists the slots the node carries' );
 	const [ s1, s2, s3, s4 ] = flow.innerBlocks;
 	assert.deepEqual( s1.innerBlocks[ 0 ].draftSlots, { '.title': tpl( 14 ), '.intro': tpl( 15 ), '.desc': tpl( 22 ) } );
@@ -66,9 +66,25 @@ test( 'MUST FAIL: a piece whose setting the calibration lacks gets no slot and a
 	// Control: FLOW as drawn shows only the first question, so the later steps, their fields and results read nothing.
 	const plain = run( FLOW, { calSettings: ( b ) => CAL[ b ] || {}, calKeys } ).skeleton[ 0 ];
 	assert.deepEqual( plain.innerBlocks.slice( 1 ).flatMap( ( s ) => [ s, ...s.innerBlocks ] ).filter( ( n ) => undefined !== n.draftRef ), [] );
-	assert.deepEqual( Object.keys( plain.draftSlots ), [ '.logo', '.note' ], 'no eyebrow, Back, Continue box or help toggle in FLOW' );
+	assert.deepEqual( Object.keys( plain.draftSlots ), [ '.logo', '.stage', '.note' ], 'no eyebrow, Back, Continue box or help toggle in FLOW' );
 	// Control: with no calibration at all no slot is given, and the containers still read.
 	const bare = run( DRAWN ).skeleton[ 0 ];
 	assert.equal( bare.draftSlots, undefined );
 	assert.deepEqual( bare.innerBlocks[ 0 ].innerBlocks[ 0 ].draftRef, tpl( 12 ) );
+} );
+
+// MUST FAIL without the `stage` piece (lib/skeleton-choice-flow-refs.mjs::flowPieces, rules.choiceFlow.slots.flow.stage): the
+// lens flow's summary panel kept the block's transparent ground because no finder named the draft's aside, so stageColour was
+// never read (EC-LF-07).
+test( 'MUST FAIL: the flow root reads its summary panel, the draft aside, at the slot of the stage colour', () => {
+	const flow = run( DRAWN, { calSettings: ( b ) => CAL[ b ] || {}, calKeys } ).skeleton[ 0 ];
+	assert.deepEqual( flow.draftSlots[ '.stage' ], tpl( 5 ) );
+	// Control: a flow whose summary is not an aside has no panel to read.
+	const noAside = run( DRAWN.map( ( x ) => ( 5 === x.n ? { ...x, tag: 'div', realTag: 'div' } : x ) ), { calSettings: ( b ) => CAL[ b ] || {}, calKeys } ).skeleton[ 0 ];
+	assert.equal( noAside.draftSlots?.[ '.stage' ], undefined );
+	// Control: a calibration with no slot for stageColour names the panel in a note instead.
+	const cal = { ...CAL, 'sgs/choice-flow': { ...CAL[ 'sgs/choice-flow' ], stageColour: undefined } };
+	const r = run( DRAWN, { calSettings: ( b ) => cal[ b ] || {}, calKeys } );
+	assert.equal( r.skeleton[ 0 ].draftSlots[ '.stage' ], undefined );
+	assert.ok( r.proposal.rows.find( ( x ) => 'Root/1#0' === x.key ).slotNotes.some( ( n ) => /no slot for stageColour.*stage \(Root\/5#0\)/.test( n ) ) );
 } );
