@@ -1,0 +1,50 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\"rel\": \"label\",\n\t\t\t\t\t\"placeholder\": true\n",
+		"replace": "\t\t\t\t\t\"rel\": \"label\"\n",
+		"why": "a field with placeholder words and no label has no label part"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "} else if ( loc.placeholder && 'label' === loc.rel && norm( el.getAttribute( 'placeholder' ) ) && shown( el ) && ! out.includes( el ) ) {",
+		"replace": "} else if ( loc.placeholder && 'label' === loc.rel && shown( el ) && ! out.includes( el ) ) {",
+		"why": "a field with no placeholder stands for its label"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );",
+		"replace": "const s = styleOf( el );",
+		"why": "the stand-in reads the field's typed-text look, not its placeholder's"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ),",
+		"replace": "text: textOf( el ).slice( 0, 300 ),",
+		"why": "the stand-in's words are the field's empty text"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "\t\t\t\tif ( rel && ! out.includes( rel ) && 'BODY' !== rel.tagName && shown( rel ) ) {\n\t\t\t\t\tout.push( rel );\n\t\t\t\t} else if ( loc.placeholder",
+		"replace": "\t\t\t\tif ( false ) {\n\t\t\t\t\tout.push( rel );\n\t\t\t\t} else if ( loc.placeholder",
+		"why": "the placeholder wins over a shown label"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\t\"lacks\": {\n\t\t\t\t\t\t\t\"control\": true\n\t\t\t\t\t\t}\n\t\t\t\t\t},\n\t\t\t\t\t\"rel\": {\n\t\t\t\t\t\t\"childIndex\": 1,\n\t\t\t\t\t\t\"deepest\": true\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\t\"summary-edit\"",
+		"replace": "\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\"div\"\n\t\t\t\t\t\t]\n\t\t\t\t\t},\n\t\t\t\t\t\"rel\": {\n\t\t\t\t\t\t\"childIndex\": 1,\n\t\t\t\t\t\t\"deepest\": true\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\t\"summary-edit\"",
+		"why": "the bag heading's Edit link is read as the delivery value"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\t\"childText\": [\n\t\t\t\t\t\t\t\"words\",\n\t\t\t\t\t\t\t\"words\"\n\t\t\t\t\t\t],",
+		"replace": "\t\t\t\t\t\t\"childText\": [\n\t\t\t\t\t\t\t\"words\",\n\t\t\t\t\t\t\t\"any\"\n\t\t\t\t\t\t],",
+		"why": "an amount is read as the bold free value"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\"rel\": {\n\t\t\t\t\t\t\"childIndex\": 1,\n\t\t\t\t\t\t\"deepest\": true\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\t\"summary-edit\"",
+		"replace": "\t\t\t\t\t\"rel\": {\n\t\t\t\t\t\t\"childIndex\": 0,\n\t\t\t\t\t\t\"deepest\": true\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\t\"summary-edit\"",
+		"why": "the row's label is read as its value"
+	}
+]

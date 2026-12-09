@@ -15,6 +15,8 @@
 //             above a box that stands alone under the basket's lines, which a setting paints as its top margin); every other part reads ''
 //   pick      'all' (default), 'first', 'last', 'allButLast' or { index } (counted after any perRoot grouping)
 //   self      search the anchor's own elements instead of their descendants (with a rel: a field's label)
+//   placeholder  with rel 'label': a field that shows no label but holds placeholder words stands for its label, read as its
+//             ::placeholder (the words a floating label shows inside an empty field); a shown label always wins
 //   perRoot   apply smallest and pick to each search root's matches on their own (one result per basket line, say)
 //   any       a list of locators: the first that finds something answers
 //   rel       what to return for each match: 'self' (default), 'label', 'wrapper', 'parent', { childIndex, deepest },
@@ -84,6 +86,8 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		}
 		return cache.get( el );
 	};
+	// Fields read through their placeholder (a locator's `placeholder`): their look is the placeholder's, their words its text.
+	const standIns = new Set();
 	const box = ( el ) => el.getBoundingClientRect();
 	const shown = ( el ) => {
 		const r = box( el );
@@ -650,6 +654,10 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 				const rel = related( el, loc.rel );
 				if ( rel && ! out.includes( rel ) && 'BODY' !== rel.tagName && shown( rel ) ) {
 					out.push( rel );
+				} else if ( loc.placeholder && 'label' === loc.rel && norm( el.getAttribute( 'placeholder' ) ) && shown( el ) && ! out.includes( el ) ) {
+					// A field the draft draws with words inside it and no label shown: the placeholder stands for the label.
+					standIns.add( el );
+					out.push( el );
 				}
 			}
 			done = out.length >= ( loc.minCount || 1 ) ? out : [];
@@ -910,9 +918,10 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		}
 		const els = locate( loc, `p:${ name }` );
 		out[ name ] = els.map( ( el ) => {
-			const s = styleOf( el );
+			const stand = standIns.has( el );
+			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: textOf( el ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ) } };
+			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ) } };
 		} );
 	}
 	return out;
