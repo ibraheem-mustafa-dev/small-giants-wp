@@ -254,7 +254,7 @@ export function unpaintedBorder( report, g ) {
 	return { gap: 'not-painted', detail: `the draft has no ${ m[ 1 ] } border (${ measured.map( ( w ) => `${ widths[ w ] } ${ styles[ w ] || '' }`.trim() + '@' + w ).join( ', ' ) }): its ${ g.prop } is currentColor and paints nothing` };
 }
 
-export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null } ) {
+export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null, heldBy = {} } ) {
 	const { groups, stateConflict, content } = writableGroups( report, stateMap, refused );
 	const writes = [];
 	const gaps = {};
@@ -268,6 +268,13 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 	for ( const g of groups ) {
 		if ( blocked.has( g.key ) ) {
 			gaps[ g.key ] = blocked.get( g.key );
+			continue;
+		}
+		// A property Fill left to a block above on this block's root (the walker config pair's `held`, lib/fill-config.mjs::
+		// liveReads): writing it here would draw it twice (the answer's padding inside the accordion's answer padding).
+		const holder = '' === ( g.path ?? '' ) && ! g.state ? heldBy[ g.pair ]?.[ g.prop ] : null;
+		if ( holder ) {
+			gaps[ g.key ] = { gap: 'parent-held', detail: holder };
 			continue;
 		}
 		const node = nodeByRef( tree, g.ref );
@@ -526,7 +533,9 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	// FR-48-14: the fact record and origin map the ancestor hop's loop-body check reads (lib/solve-loop-body.mjs).
 	const { loopBody, note: loopNote } = solveLoopBody( { repo: REPO, client, surface, draftIndex: s.draftIndex } );
 	console.log( `solve ${ surface }: ${ loopNote }` );
-	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody };
+	// The properties Fill left to a block above, per walker pair (lib/fill-config.mjs::liveReads `held`).
+	const heldBy = Object.fromEntries( ( ( await import( pathToFileURL( walker ).href ) ).default.pairs || [] ).filter( ( p ) => p.held ).map( ( p ) => [ p.name, p.held ] ) );
+	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy };
 	const added = addRefs( tree, surface );
 	writeTree( treeFile, tree );
 	const refused = refusalsFor( loadReasons(), client, surface );
