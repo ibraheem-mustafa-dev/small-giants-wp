@@ -153,12 +153,15 @@ $buybox_layout = (string) ( $attributes['buyboxLayout'] ?? 'standard' );
 if ( ! in_array( $buybox_layout, array( 'standard', 'guided', 'configurator' ), true ) ) {
 	$buybox_layout = 'standard';
 }
-$buybox_is_guided       = ( 'guided' === $buybox_layout );
-$buybox_is_configurator = ( 'configurator' === $buybox_layout );
-$buybox_cfg_state       = array();
-$buybox_cfg_form_id     = '';
-$buybox_cfg_heading_n   = 0;
-$buybox_cfg_side_picker = '';
+$buybox_is_guided        = ( 'guided' === $buybox_layout );
+$buybox_is_configurator  = ( 'configurator' === $buybox_layout );
+$buybox_cfg_state        = array();
+$buybox_cfg_form_id      = '';
+$buybox_cfg_heading_n    = 0;
+$buybox_cfg_side_picker  = '';
+$buybox_cfg_default_keys = array();
+$buybox_cfg_order        = array();
+$buybox_cfg_axis_html    = array();
 if ( $buybox_is_configurator ) {
 	// The "Pick a set" mode: pick-several groups, preview and summary (configurator.php). Loaded only in this mode.
 	require_once dirname( __DIR__, 3 ) . '/includes/configurator-picks/functions.php';
@@ -1406,6 +1409,17 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 				ob_start();
 			}
 			echo sgs_buybox_configurator_open( $buybox_cfg_state, $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside.
+			// The draw order of every group (pickGroupOrder): the shown variation pickers, then the pick groups, unless the
+			// setting reorders them, when the pickers are held back and printed in that order with the groups.
+			foreach ( $manifest['axes'] as $axis ) {
+				$buybox_cfg_axis_key = (string) ( $axis['taxonomy'] ?? '' );
+				if ( count( $axis['terms'] ?? array() ) >= 2 || in_array( $buybox_cfg_axis_key, $buybox_always_show_axes, true ) ) {
+					$buybox_cfg_default_keys[] = $buybox_cfg_axis_key;
+				}
+			}
+			$buybox_cfg_default_keys = array_merge( $buybox_cfg_default_keys, array_map( 'strval', array_keys( $buybox_cfg_state['groups'] ) ) );
+			$buybox_cfg_order        = sgs_buybox_configurator_group_order( $buybox_cfg_default_keys, $attributes );
+			$buybox_cfg_order        = $buybox_cfg_order !== $buybox_cfg_default_keys ? $buybox_cfg_order : array();
 		}
 		foreach ( $manifest['axes'] as $axis ) {
 			$terms                = $axis['terms'] ?? array();
@@ -1422,7 +1436,8 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 			// Pick a set: the group heading settings (text, auto number, hint) rename this axis's label.
 			if ( $buybox_is_configurator ) {
 				++$buybox_cfg_heading_n;
-				$axis = sgs_buybox_configurator_axis_heading( $axis, $attributes, $buybox_cfg_heading_n );
+				$buybox_cfg_place = array() !== $buybox_cfg_order && in_array( $buybox_axis_taxonomy, $buybox_cfg_order, true ) ? (int) array_search( $buybox_axis_taxonomy, $buybox_cfg_order, true ) + 1 : $buybox_cfg_heading_n;
+				$axis             = sgs_buybox_configurator_axis_heading( $axis, $attributes, $buybox_cfg_place );
 			}
 
 			$buybox_axis_has_swatch = sgs_buybox_axis_has_swatch( $buybox_axis_taxonomy, $terms );
@@ -1575,12 +1590,14 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 			);
 			if ( $buybox_is_configurator && '' !== (string) ( $attributes['pickSideAxis'] ?? '' ) && $buybox_axis_taxonomy === $attributes['pickSideAxis'] ) {
 				$buybox_cfg_side_picker .= $buybox_picker_html; // Printed under the preview picture by sgs_buybox_configurator_close().
+			} elseif ( array() !== $buybox_cfg_order ) {
+				$buybox_cfg_axis_html[ $buybox_axis_taxonomy ] = $buybox_picker_html; // Printed in the draw order by sgs_buybox_configurator_close().
 			} else {
 				echo $buybox_picker_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_block() returns fully-rendered, escaped block markup.
 			}
 		}
 		if ( $buybox_is_configurator ) {
-			echo sgs_buybox_configurator_close( $buybox_cfg_state, $attributes, $buybox_cfg_form_id, $uid, $buybox_cfg_heading_n, $buybox_cfg_side_picker ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside.
+			echo sgs_buybox_configurator_close( $buybox_cfg_state, $attributes, $buybox_cfg_form_id, $uid, $buybox_cfg_heading_n, $buybox_cfg_side_picker, $buybox_cfg_order, $buybox_cfg_axis_html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside.
 		}
 	endif;
 	?>

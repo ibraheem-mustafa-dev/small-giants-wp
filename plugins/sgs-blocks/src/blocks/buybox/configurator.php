@@ -427,20 +427,33 @@ if ( ! function_exists( 'sgs_buybox_configurator_close' ) ) {
 	 * @param string              $uid        Block uid.
 	 * @param int                 $heading_offset Groups numbered before these (the variation pickers), for the auto number.
 	 * @param string              $side_picker The rendered picker of the `pickSideAxis` attribute ('' when none), printed under the preview.
+	 * @param string[]            $order       Every group's key in draw order when `pickGroupOrder` changes it (sgs_buybox_configurator_group_order()), else empty.
+	 * @param array<string,string> $axis_html  The rendered variation pickers by attribute key, held back for that order; empty when render.php printed them.
 	 * @return string Escaped markup.
 	 */
-	function sgs_buybox_configurator_close( array $state, array $attributes, string $form_id, string $uid, int $heading_offset = 0, string $side_picker = '' ): string {
+	function sgs_buybox_configurator_close( array $state, array $attributes, string $form_id, string $uid, int $heading_offset = 0, string $side_picker = '', array $order = array(), array $axis_html = array() ): string {
 		$styles    = sgs_buybox_configurator_styles();
 		$by_key    = is_array( $attributes['groupStyles'] ?? null ) ? $attributes['groupStyles'] : array();
 		$fallback  = sanitize_key( (string) ( $attributes['pickerStyle'] ?? '' ) );
 		$pack_max  = array() !== $state['pack']['units'] ? max( $state['pack']['units'] ) : 0;
 		$out       = '';
 		$position  = $heading_offset;
+		$groups    = array();
 		foreach ( $state['groups'] as $key => $group ) {
 			++$position;
-			$style = sanitize_key( (string) ( $by_key[ $key ] ?? '' ) );
-			$style = in_array( $style, $styles, true ) ? $style : ( in_array( $fallback, $styles, true ) ? $fallback : 'outlined' );
-			$out  .= sgs_buybox_configurator_group_html( $group, $style, $form_id, $uid, $pack_max, sgs_buybox_configurator_heading_parts( $attributes, (string) $key, (string) $group['label'], $position ) );
+			// A group's auto number is its place in the draw order.
+			$place          = array() !== $order && in_array( (string) $key, $order, true ) ? (int) array_search( (string) $key, $order, true ) + 1 : $position;
+			$style          = sanitize_key( (string) ( $by_key[ $key ] ?? '' ) );
+			$style          = in_array( $style, $styles, true ) ? $style : ( in_array( $fallback, $styles, true ) ? $fallback : 'outlined' );
+			$groups[ $key ] = sgs_buybox_configurator_group_html( $group, $style, $form_id, $uid, $pack_max, sgs_buybox_configurator_heading_parts( $attributes, (string) $key, (string) $group['label'], $place ) );
+		}
+		if ( array() === $order ) {
+			$out .= implode( '', $groups );
+		} else {
+			// The variation pickers and the pick groups interleaved in the draw order (pickGroupOrder); the side picker is printed below.
+			foreach ( $order as $key ) {
+				$out .= $axis_html[ $key ] ?? ( $groups[ $key ] ?? '' );
+			}
 		}
 		$out .= '</div>'; // End .sgs-buybox-pick__groups.
 

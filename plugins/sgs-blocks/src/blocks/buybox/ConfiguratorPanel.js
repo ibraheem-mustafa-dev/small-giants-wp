@@ -272,6 +272,7 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							pickHideGallery: false,
 							pickHidePreview: false,
 							pickSideAxis: '',
+							pickGroupOrder: [],
 							pickSideButton: false,
 							showPriceRow: true,
 						} )
@@ -479,6 +480,40 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							}
 							help={ __(
 								'Moves this variation attribute (for example the pack size) from the main column to the column under the preview picture.',
+								'sgs-blocks'
+							) }
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+						/>
+					</Item>
+					<Item
+						label={ __( 'Group order', 'sgs-blocks' ) }
+						name="pickGroupOrder"
+						fallback={ [] }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<TextControl
+							label={ __( 'Group order', 'sgs-blocks' ) }
+							value={ ( attributes.pickGroupOrder || [] ).join(
+								', '
+							) }
+							onChange={ ( val ) =>
+								setAttributes( {
+									pickGroupOrder: val
+										.split( ',' )
+										.map( ( s ) => s.trim() )
+										.filter( Boolean ),
+								} )
+							}
+							placeholder={ ( state.list
+								? state.list.groups
+								: []
+							)
+								.map( ( group ) => group.key )
+								.join( ', ' ) }
+							help={ __(
+								'The attribute keys of the groups in the order they show, comma-separated (the pack size after the flavours, say). Groups left out follow in their usual order. Empty keeps the variation attributes first, then the pick groups.',
 								'sgs-blocks'
 							) }
 							__nextHasNoMarginBottom

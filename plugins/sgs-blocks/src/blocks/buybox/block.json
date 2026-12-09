@@ -3871,6 +3871,14 @@
 			"default": false,
 			"description": "Pick a set only: hide the preview picture (image and flavour dots). The summary line and per-unit line then sit under the pick groups at full width. Off by default."
 		},
+		"pickGroupOrder": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"default": [],
+			"description": "Pick a set only: the order the groups are drawn in, by attribute key (for example pa_base, pa_flavour, pa_pack-size). Groups not named follow in the default order. Empty = the product's variation attributes, then its pick groups."
+		},
 		"pickSideAxis": {
 			"type": "string",
 			"default": "",

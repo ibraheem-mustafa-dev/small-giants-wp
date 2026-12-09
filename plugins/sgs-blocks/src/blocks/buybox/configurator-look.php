@@ -41,6 +41,28 @@ if ( ! function_exists( 'sgs_buybox_configurator_heading_parts' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_buybox_configurator_group_order' ) ) {
+	/**
+	 * The order the Pick a set groups are drawn in: the groups `pickGroupOrder` names, in its order, then every other group in
+	 * the default order (the product's variation attributes, then its pick groups). A name that is no group is skipped, so an
+	 * empty or stale setting keeps the default order.
+	 *
+	 * @param string[]            $keys       Every group's attribute key in the default order (for example pa_base, pa_flavour).
+	 * @param array<string,mixed> $attributes Block attributes.
+	 * @return string[] The same keys in draw order.
+	 */
+	function sgs_buybox_configurator_group_order( array $keys, array $attributes ): array {
+		$named = array();
+		foreach ( (array) ( $attributes['pickGroupOrder'] ?? array() ) as $key ) {
+			$key = is_string( $key ) ? sanitize_key( $key ) : '';
+			if ( in_array( $key, $keys, true ) && ! in_array( $key, $named, true ) ) {
+				$named[] = $key;
+			}
+		}
+		return array_merge( $named, array_values( array_diff( $keys, $named ) ) );
+	}
+}
+
 if ( ! function_exists( 'sgs_buybox_configurator_hint_counts' ) ) {
 	/**
 	 * Whether a group's hint text carries a live count: any of `{picked}` (how many are picked now), `{max}` (the most
