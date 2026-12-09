@@ -322,5 +322,9 @@
 		"find": "const SLIDERS = new Set( [ 'RangeControl', 'NumberControl' ] );",
 		"replace": "const SLIDERS = new Set( [ 'RangeControl' ] );",
 		"why": "a number field's size is written with its unit"
-	}
+	},
+	{"file": "lib/fill-part-look.mjs", "find": " && ( ! only || only.includes( name ) ) )", "replace": " )", "why": "a pass limited to other settings takes the refuted one off all the same"},
+	{"file": "lib/fill-part-look.mjs", "find": "export const REFUTED = [ 'notColumn' ];", "replace": "export const REFUTED = [];", "why": "a width an earlier pass wrote on the card stays"},
+	{"file": "lib/fill-part-look.mjs", "find": " && undefined !== held?.[ name ] &&", "replace": " &&", "why": "a setting the block does not hold is unset all the same"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "\t\treturn column && parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';", "replace": "\t\treturn parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';", "why": "a row's gap is read as space above or below its children"}
 ]

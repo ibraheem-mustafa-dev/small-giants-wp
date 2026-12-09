@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from './lib/db.mjs';
-import { buildLook, lookRowsOf, tableSelector } from './lib/fill-part-look.mjs';
+import { buildLook, lookRowsOf, refutedHeld, tableSelector } from './lib/fill-part-look.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { instancePlan, patchOpsFor } from './lib/part-look-instances.mjs';
@@ -424,9 +424,12 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			const picked = build.writes.filter( ( w ) => ! only || only.includes( w.attr ) || only.includes( w.companionOf ) );
 			const { saved, plan } = planOf();
 			const top = ( attr ) => attr.split( '.' )[ 0 ];
-			const perBlock = ( saved.count ? saved.all : [ {} ] ).map( ( attrs, i ) => ( { set: mergeKeyWrites( picked.filter( ( w ) => plan.takes( top( w.attr ), i ) ), attrs ), unset: [] } ) );
+			// A setting the draft proves the block must not hold (lib/fill-part-look.mjs::refutedHeld) is taken off where a block holds it.
+			const perBlock = ( saved.count ? saved.all : [ {} ] ).map( ( attrs, i ) => ( { set: mergeKeyWrites( picked.filter( ( w ) => plan.takes( top( w.attr ), i ) ), attrs ), unset: refutedHeld( build.settings, attrs, only ) } ) );
 			const ops = patchOpsFor( { block: loc.block, blocks: saved.all, perBlock } );
 			const count = new Set( perBlock.flatMap( ( p ) => Object.keys( p.set ) ) ).size;
+			result.unset = [ ...new Set( perBlock.flatMap( ( p ) => p.unset ) ) ];
+			result.unset.length && notes.push( `${ surface }: ${ result.unset.join( ', ' ) } taken off: the draft proves the block must not hold ${ 1 === result.unset.length ? 'it' : 'them' } (a value an earlier pass wrote)` );
 			result.written = { site, count, output: ops.length ? patchBlock( { site, postId: result.postId, block: loc.block, ops, file: path.join( outDir, `patch-${ surface }.json` ), dryRun } ) : 'nothing to write on this surface' };
 		}
 		if ( verifies ) {

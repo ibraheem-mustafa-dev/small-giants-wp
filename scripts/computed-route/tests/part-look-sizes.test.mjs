@@ -242,3 +242,22 @@ test( 'negative control: a height,width setting whose two sizes differ at any wi
 	const kindless = run( [ row( 'aMotion', 'transition,transition-duration', 'box' ) ], { box: all( {} ) } );
 	assert.equal( kindless.settings.aMotion.reason, 'transition,transition-duration is not a look the route reads' );
 } );
+
+// A width an earlier pass wrote on the summary card (before the column rule) is taken off: a pass only ever set, so Mama's basket kept
+// a 480px summary inside its 428px card and the totals spilled past the card's edge at 1440 and 375 (lib/fill-part-look.mjs::refutedHeld).
+test( 'MUST FAIL: a width the draft proves the card must not hold is taken off where the block holds it, and only there', async () => {
+	const { refutedHeld } = await import( '../lib/fill-part-look.mjs' );
+	const { patchOpsFor } = await import( '../lib/part-look-instances.mjs' );
+	const out = run( columnRows, GRID_READS(), { liveSelectors: LIVE } );
+	const held = { sgsSummaryWidth: { desktop: '480px' }, sgsSidebarWidth: { desktop: '480px' } };
+	assert.deepEqual( refutedHeld( out.settings, held ), [ 'sgsSummaryWidth' ] );
+	assert.deepEqual( patchOpsFor( { block: 'woocommerce/cart', blocks: [ held ], perBlock: [ { set: {}, unset: refutedHeld( out.settings, held ) } ] } ), [ { match: '*', block: 'woocommerce/cart', unset: [ 'sgsSummaryWidth' ] } ] );
+	// Negative controls: a block not holding it has nothing to take off; a card stating its own width keeps it; a setting not written
+	// for another reason (no locator, an unpaired part) is left as it is.
+	assert.deepEqual( refutedHeld( out.settings, { sgsSidebarWidth: { desktop: '480px' } } ), [] );
+	assert.deepEqual( refutedHeld( out.settings, held, [ 'sgsSidebarWidth' ] ), [], 'a pass limited to other settings leaves it' );
+	assert.deepEqual( refutedHeld( out.settings, held, [ 'sgsSummaryWidth' ] ), [ 'sgsSummaryWidth' ] );
+	const own = { 1440: { width: '400px', 'decl:width': '400px', 'track:width': '477px' }, 768: { width: '400px', 'decl:width': '400px' }, 375: { width: '343px', 'decl:width': '343px' } };
+	assert.deepEqual( refutedHeld( run( columnRows, { ...GRID_READS(), summary: keyed( 'body:0>main:0>aside:1', at( own ) ) }, { liveSelectors: LIVE } ).settings, held ), [] );
+	assert.deepEqual( refutedHeld( { sgsSummaryWidth: { status: 'not-written', code: 'noLocator' }, sgsBarGap: { status: 'not-written', code: 'unpaired' } }, { sgsSummaryWidth: 1, sgsBarGap: 1 } ), [] );
+} );

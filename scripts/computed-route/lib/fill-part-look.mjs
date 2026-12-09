@@ -507,6 +507,16 @@ export function holdsColumn( part, reads, liveSelectors = {} ) {
 //   ({ part: the selector that finds the part on the live page }, lib/part-look-verify.mjs::liveSelectorsFor: which part is a grid's
 //   column, holdsColumn).
 // Returns { writes, settings, unpaired, noLocator, noSetting, conflicts, unsupported, widthVaries, counts }.
+// The settings a block holds that the draft proves it must not (the status codes of buildLook's `settings` in REFUTED): a value an
+// earlier pass wrote before the route learned better stays on the page otherwise, since a pass only ever sets. `held` is one block's
+// saved attributes, `only` the settings a pass is limited to (null for all); returns the setting names to unset. `notColumn`: the draft gives the part its width only as a grid column the
+// live part is not, so a width held on it overrides the column's and spills out of it (Mama's basket summary held 480px from a
+// pass before that rule, in a 428px card).
+export const REFUTED = [ 'notColumn' ];
+export function refutedHeld( settings = {}, held = {}, only = null ) {
+	return Object.entries( settings ).filter( ( [ name, st ] ) => REFUTED.includes( st?.code ) && undefined !== held?.[ name ] && ( ! only || only.includes( name ) ) ).map( ( [ name ] ) => name );
+}
+
 export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null, liveSelectors = {} } ) {
 	const out = { block, writes: [], settings: {}, unpaired: [], noLocator: [], noSetting: [], conflicts: [], minority: [], gaps: [], unsupported: {}, widthVaries: [], atInitial: [], log: [] };
 	const nameSet = names instanceof Set ? names : new Set( names );
