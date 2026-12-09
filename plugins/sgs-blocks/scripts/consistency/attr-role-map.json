@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14812,
+    "row_count": 14816,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -2747,6 +2747,7 @@
     "sgs/buybox::pickBadgeTextColour": "color",
     "sgs/buybox::pickGroupHeadings": null,
     "sgs/buybox::pickGroupNumbers": "boolean-visibility",
+    "sgs/buybox::pickGroupOrder": "layout",
     "sgs/buybox::pickHideGallery": "boolean-visibility",
     "sgs/buybox::pickHidePreview": "boolean-visibility",
     "sgs/buybox::pickOptionGap": "layout",
@@ -6316,6 +6317,7 @@
     "sgs/gallery::transitionDuration": "motion",
     "sgs/gallery::transitionEasing": "motion",
     "sgs/gallery::visibleItems": "styling",
+    "sgs/gift-order::basketFields": "enum-mode",
     "sgs/gift-order::basketHelp": null,
     "sgs/gift-order::basketLabel": null,
     "sgs/gift-order::characterCountText": "text-content",
@@ -13613,6 +13615,7 @@
     "woocommerce/cart::sgsRadioOptionFlatShadow": "visual",
     "woocommerce/cart::sgsRadioOptionFlatShadowColour": "visual",
     "woocommerce/cart::sgsRadioOptionLayoutWidth": "layout",
+    "woocommerce/cart::sgsRowGap": "layout",
     "woocommerce/cart::sgsShippingDescriptionFontFamily": "typography",
     "woocommerce/cart::sgsShippingDescriptionFontSize": "typography",
     "woocommerce/cart::sgsShippingDescriptionFontSizeMobile": "typography",
@@ -14411,6 +14414,7 @@
     "woocommerce/checkout::sgsRadioOptionFlatShadow": "visual",
     "woocommerce/checkout::sgsRadioOptionFlatShadowColour": "visual",
     "woocommerce/checkout::sgsRadioOptionLayoutWidth": "layout",
+    "woocommerce/checkout::sgsRowGap": "layout",
     "woocommerce/checkout::sgsShippingDescriptionFontFamily": "typography",
     "woocommerce/checkout::sgsShippingDescriptionFontSize": "typography",
     "woocommerce/checkout::sgsShippingDescriptionFontSizeMobile": "typography",

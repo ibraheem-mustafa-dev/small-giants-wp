@@ -23911,6 +23911,14 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "featuredRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "featured"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "flexWrap",
       "fields": {
         "css_property": "flex-wrap",
@@ -23992,6 +24000,23 @@
         "role": "color",
         "css_element": "item-open",
         "css_state": "open"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "itemBorderColourCurrent",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "itemBorderScope",
+      "fields": {
+        "css_property": "height"
       }
     },
     {
@@ -25027,6 +25052,14 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "featuredRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "featured"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "itemBadgeColour",
       "fields": {
         "css_property": "background-color",
@@ -25097,6 +25130,16 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "badge"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "itemBorderColourCurrent",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item",
+        "css_state": "current"
       }
     },
     {
@@ -26887,16 +26930,6 @@
       "fields": {
         "css_property": "writing-mode",
         "css_element": "badge"
-      }
-    },
-    {
-      "slug": "sgs/post-grid",
-      "attr": "borderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "card",
-        "css_state": "hover"
       }
     },
     {
@@ -38981,7 +39014,8 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "item"
+        "css_element": "item",
+        "css_state": "open"
       }
     },
     {
@@ -43017,6 +43051,14 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "pillBadgePosition",
+      "fields": {
+        "css_property": "position",
+        "css_element": "badge"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "pillBgColourHoverGradient",
       "fields": {
         "css_property": "background-image",
@@ -43369,6 +43411,25 @@
         "css_property": "background-image",
         "css_layer": "CONTENT",
         "css_element": "progress-fill"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stageColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "stage-panel"
+      }
+    },
+    {
+      "slug": "sgs/choice-flow",
+      "attr": "stageColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_layer": "CONTENT",
+        "css_element": "stage-panel"
       }
     },
     {
@@ -50036,16 +50097,6 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
-      "attr": "itemBorderColourCurrent",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item",
-        "css_state": "current"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
       "attr": "itemBorderColourHover",
       "fields": {
         "css_property": "border-color",
@@ -51182,16 +51233,6 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
-      "attr": "itemBorderColourCurrent",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item",
-        "css_state": "current"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
       "attr": "itemBorderColourHover",
       "fields": {
         "css_property": "border-color",
@@ -52237,6 +52278,16 @@
         "css_property": "border-color-gradient",
         "css_layer": "OUTER",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "card",
+        "css_state": "hover"
       }
     },
     {
