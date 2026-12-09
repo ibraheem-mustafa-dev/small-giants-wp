@@ -15,7 +15,7 @@ import { fileURLToPath } from 'url';
 import { openDb } from '../lib/db.mjs';
 import { loadFacts, decisionsProblems } from '../lib/skeleton-facts.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
-import { handlerOpens, handlerCloses, opensOn } from '../lib/skeleton-handler-opens.mjs';
+import { handlerOpens, handlerCloses, handlerToggles, opensOn } from '../lib/skeleton-handler-opens.mjs';
 import { blockPartSurfaces } from '../lib/skeleton-surface-role.mjs';
 import { narrowedLists } from '../lib/skeleton-narrowing.mjs';
 
@@ -254,7 +254,7 @@ const DRAWER = ( close = {} ) => [
 ];
 function runDrawer( o = {} ) {
 	const list = DRAWER( o.close );
-	const draft = draftRepo( LOGIC( `${ VALS }, closeMenu: () => this.setState( { menu: false } ), noop: () => this.setState( { seen: true } )` ) );
+	const draft = draftRepo( LOGIC( `${ VALS }, closeMenu: () => this.setState( { menu: false } ), noop: () => this.setState( { seen: true } ), toggleSeen: () => this.setState( ( s ) => ( { seen: ! s.seen } ) ), flip: () => this.setState( ( s ) => ( { menu: ! s.seen } ) )` ) );
 	const elements = Object.fromEntries( list.map( ( [ n, p, tag, , x ] ) => [ `Root/${ n }`, rec( n, p, tag, x, chainOf( list, n ) ) ] ) );
 	const factRecord = { schema: '1', client: 'fixture-client', elements, surfaces: SURFACES(), sources: { files: { 'Root.dc.html': draft.hash } } };
 	const inventory = { checks: {}, source: 'fixture', root: 'aside', generated: 'fixture', elements: list.map( ( [ n, p, tag, words, x ] ) => el( n, p, tag, words, x ) ) };
@@ -264,6 +264,16 @@ function runDrawer( o = {} ) {
 test( 'MUST FAIL: a drawer\'s glyph-only button whose handler closes the drawer is the drawer block\'s own close part, absorbed into the drawer root', () => {
 	const row = rowOf( runDrawer(), 'Root/33#0' );
 	assert.deepEqual( [ row.action, row.rule, row.into ], [ 'absorbed', 'drawerClose', 'Root/30#0' ] );
+} );
+
+test( "MUST FAIL: a drawer's glyph-only button whose handler toggles the key the drawer opens on is the drawer's close part", () => {
+	const row = rowOf( runDrawer( { close: { click: 'toggleMenu' } } ), 'Root/33#0' );
+	assert.deepEqual( [ row.action, row.rule, row.into ], [ 'absorbed', 'drawerClose', 'Root/30#0' ] );
+} );
+
+test( 'NEGATIVE: a toggle of a key no drawer opens on, and a key written as the negation of another key, close nothing', () => {
+	assert.notEqual( rowOf( runDrawer( { close: { click: 'toggleSeen' } } ), 'Root/33#0' ).rule, 'drawerClose' );
+	assert.notEqual( rowOf( runDrawer( { close: { click: 'flip' } } ), 'Root/33#0' ).rule, 'drawerClose' );
 } );
 
 test( 'NEGATIVE: a worded link that also shuts the drawer, a button whose handler opens nothing it closes, a header\'s close and the rule removed keep the control as its own block', () => {
@@ -283,6 +293,15 @@ test( 'handlerCloses reads the keys a handler writes with a falsy literal, never
 	assert.deepEqual( at( 'openBag' ), [], 'an opening value closes nothing' );
 	assert.deepEqual( at( 'clear' ), [ 'a', 'b', 'c', 'd' ] );
 	assert.deepEqual( at( 'missing' ), [] );
+} );
+
+test( 'handlerToggles reads the keys a handler writes as their own negation, never names', () => {
+	const { repo, hash } = draftRepo( LOGIC( `${ VALS }, kinds: () => this.setState( ( s ) => ( { a: ! s.a, b: ! s.c, d: typeof s.d, e: s.e } ) ), both: () => this.setState( ( st ) => ( { menu: ! st.menu, bag: false } ) )` ) );
+	const at = ( handler ) => [ ...handlerToggles( { folder: path.join( repo, 'sites', 'fixture-client', 'handoff' ), record: { sources: { files: { 'Root.dc.html': hash } } }, component: 'Root', handler } ) ].sort();
+	assert.deepEqual( at( 'toggleMenu' ), [ 'menu' ] );
+	assert.deepEqual( at( 'kinds' ), [ 'a' ], 'another key negated, another operator and a plain copy are no toggle' );
+	assert.deepEqual( at( 'both' ), [ 'menu' ] );
+	assert.deepEqual( at( 'closeBag' ), [] );
 } );
 
 test( 'MUST FAIL: the basket control that is the cart block is read at the cart’s trigger part (its padding, radius and pill border); with no calibrated trigger, or the rule’s selfPart removed, no slot', () => {

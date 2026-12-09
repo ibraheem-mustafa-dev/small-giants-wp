@@ -31,7 +31,7 @@ import { linkWrite, nowhereRow, siteLinkResolver } from './draft-link.mjs';
 import { choiceFlowModel } from './skeleton-choice-flow.mjs';
 import { blockEffects } from './choice-flow-options.mjs';
 import { blockPartSurfaces } from './skeleton-surface-role.mjs';
-import { handlerOpens, handlerCloses, opensOn } from './skeleton-handler-opens.mjs';
+import { handlerOpens, handlerCloses, handlerToggles, opensOn } from './skeleton-handler-opens.mjs';
 import { makeFieldGroups } from './skeleton-field-groups.mjs';
 import { widgetModel } from './skeleton-widgets.mjs';
 import { makeClock } from './skeleton-clock.mjs';
@@ -215,6 +215,14 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return !! R.decorationLayer?.fillBar && !! p && ! [ 'absolute', 'fixed' ].includes( st.position ) && ! m.kids( e ).length && 1 === m.kids( p ).length && OWN_HEIGHT.test( String( declared( p, tokens ).height ?? '' ).trim() ) && '100%' === String( st.height ?? '' ).trim() && /^\d+(?:\.\d+)?%$/.test( String( st.width ?? '' ).trim() ) && paints;
 	};
 	// An element that paints a picture: an <img>, or one whose own style paints a url() as its background (a tile photo, a role="img" div).
+	// Whether a picture (an svg, a part of its parent, or an image) inside a link covers at least rules.mapPicture.minCover of
+	// the link's box at 1440.
+	const fillsLink = ( a ) => {
+		const box = a.box?.[ 1440 ];
+		const area = ( b ) => ( b ? b.w * b.h : 0 );
+		const inside = ( e ) => m.kids( e ).flatMap( ( k ) => [ k, ...inside( k ) ] );
+		return area( box ) > 0 && inside( a ).some( ( k ) => [ 'svg', 'img' ].includes( k.tag ) && area( k.box?.[ 1440 ] ) >= area( box ) * R.mapPicture.minCover );
+	};
 	const paintsPicture = ( k ) => 'img' === k.tag || /background(?:-image)?\s*:[^;]*url\(/i.test( String( k.attrs?.style ?? '' ) );
 	// A mount's host (the element the runtime stamps for a `dc-import`) or a mounted component's root (the host's child)
 	// that is layout-neutral: no words, one child, no declared style beyond R.mountWrapper.properties, and at every read
@@ -880,6 +888,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			return kidsB.length && ! own ? v( 'backToTop', { block: R.backToTop?.wholeBlock, attributes: { sgsBlockLinkSource: 'top' } } ) : v( 'backToTop', { block: R.backToTop?.lone, attributes: { linkSource: 'top', label: own || text } } );
 		},
 		( { e } ) => ( 'iframe' === e.tag && specHit( R.mapEmbed, srcOf( e ) ) ? v( 'mapEmbed', { block: R.mapEmbed?.block, attributes: { displayType: 'map' }, absorb: true, handover: { owner: 'site-info', kind: 'presence', detail: R.mapEmbed.handover } } ) : null ),
+		// A link to a map service whose box a drawn picture fills (a sketch of the streets standing in for the map) is the map
+		// display too (rules.mapPicture); a worded link to the same place stays a directions button.
+		( { e } ) => ( R.mapPicture && 'a' === e.tag && specHit( R.mapEmbed, e.attrs?.href || '' ) && fillsLink( e ) ? v( 'mapPicture', { block: R.mapEmbed?.block, attributes: { displayType: 'map' }, reason: R.mapPicture.reason, handover: { owner: 'site-info', kind: 'presence', detail: R.mapEmbed.handover } } ) : null ),
 		// A live open or closed line; a second line beside the first is part of the same display.
 		( { e, text } ) => {
 			if ( ! openLine( e ) || desc( e ).length > 2 ) {
@@ -929,12 +940,15 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				return null;
 			}
 			const inner = desc( e );
-			const texts = textLeaves( e );
 			const lk = 'a' === e.tag ? linkKindOf( e ) : null;
 			// A button whose click handler goes to one page is a link to it.
 			const isLink = 'a' === e.tag || 'address' === linkOf( e ).kind;
 			// Words of its own with inline runs among them (`Shop <strong>now</strong> <em>today</em>`) are one label, however many runs.
 			const oneLabel = !! m.words( e ) && kidsB.every( ( k ) => hooks.runOfParent?.( k ) );
+			// Its own words beside a child holding letters of its own (a line under a small label) are a piece of text too; beside a
+			// count or a typed glyph (stars) they are the label.
+			const leaves = textLeaves( e );
+			const texts = m.words( e ) && ! oneLabel && leaves.some( ( k ) => /\p{L}/u.test( m.words( k ) ) ) ? [ e, ...leaves ] : leaves;
 			if ( ! oneLabel && ( texts.length >= 2 || inner.some( ( k ) => HEADING.test( k.tag ) ) ) ) {
 				if ( ! isLink ) {
 					return null;
@@ -1183,13 +1197,15 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		? handlerOpens( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: view.entry( e )?.template.component, handler: handlerOf( e ) } )
 		: new Set() );
 	// A glyph-only button (no letter or digit in its words) on a drawer surface whose click handler writes a closing value to a
-	// key one of the record's drawer surfaces opens on: the drawer block's own close button (rules.drawerClose).
+	// key one of the record's drawer surfaces opens on, or toggles that key (the button is drawn only while the drawer is open, so
+	// its toggle shuts it): the drawer block's own close button (rules.drawerClose).
 	const closesDrawer = ( e ) => {
 		const h = 'button' === e.tag && facts.repo && facts.client ? handlerOf( e ) : null;
 		if ( ! h || /[\p{L}\p{N}]/u.test( m.words( e ) || '' ) ) {
 			return false;
 		}
-		const keys = handlerCloses( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: view.entry( e )?.template.component, handler: h } );
+		const at = { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: view.entry( e )?.template.component, handler: h };
+		const keys = new Set( [ ...handlerCloses( at ), ...handlerToggles( at ) ] );
 		return Object.values( view.surfaces ).some( ( s ) => 'drawer' === s.kind && opensOn( s, keys ) );
 	};
 	// A button or link that opens a drawer surface: its click handler writes a state key one of the drawer's surfaces.json

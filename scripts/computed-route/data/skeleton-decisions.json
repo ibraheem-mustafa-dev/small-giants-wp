@@ -511,6 +511,10 @@
 			"handover": "map source: the Google Business Profile listing when Site Info has one (preferred), else the address",
 			"block": "sgs/business-info"
 		},
+		"mapPicture": {
+			"minCover": 0.8,
+			"reason": "a link to a map service (rules.mapEmbed patterns) whose box a drawn picture fills, at least minCover of it at 1440, stands for the map: it is sgs/business-info's map display, the live map of the business's address the owner builds there; the drawing, its street names and its caption are absorbed"
+		},
 		"openStatus": {
 			"reason": "a live open or closed line (text the draft's code computes from the clock against the opening hours it holds, lib/skeleton-clock.mjs) is sgs/business-info's open-status display, computed in the visitor's browser from the Site Info hours",
 			"block": "sgs/business-info"
@@ -535,7 +539,7 @@
 			"part": "close",
 			"taughtBy": { "client": "mamas-munches-redesign", "key": "SiteHeader/59", "runtime_sha256": "8fe7df74405f3c55f49b7249c74ea1397e65d07dea2b1bd3b4a489bec2e28cbe" },
 			"clients": [ "mamas-munches-redesign" ],
-			"scope": "a button with no letter or digit in its words, on a drawer surface, whose click handler writes a closing value (a falsy literal) to a state key one of the record's drawer surfaces holds at true when open",
+			"scope": "a button with no letter or digit in its words, on a drawer surface, whose click handler writes a closing value (a falsy literal) to a state key one of the record's drawer surfaces holds at true when open, or toggles that key (writes its own negation): the button shows only while the drawer is open, so the toggle shuts it",
 			"reason": "the drawer block draws its own close button, so the draft's close button is the drawer's close part: absorbed into the drawer root, its look read at the close part's calibrated slot (lib/skeleton-part-slots.mjs::partSlots); a worded button or link that also shuts the drawer (a menu link) stays its own block"
 		},
 		"pillButton": {

@@ -38,6 +38,27 @@ function closing( d, node ) {
 	return out;
 }
 
+// The state keys the setState calls inside `node` write as the negation of their own value (`{ menu: ! s.menu }`): a toggle.
+function toggling( d, node ) {
+	const out = new Set();
+	for ( const n of subtree( d.idx, node ) ) {
+		if ( 'CallExpression' !== n.type || ! isThisMember( n.callee, 'setState' ) ) {
+			continue;
+		}
+		const arg = n.arguments[ 0 ];
+		const obj = 'ObjectExpression' === arg?.type ? arg : isFn( arg ) && 'ObjectExpression' === arg.body?.type ? arg.body : null;
+		( obj?.properties || [] ).filter( ( p ) => 'ObjectProperty' === p.type && ! p.computed && keyName( p ) && '!' === p.value?.operator && 'MemberExpression' === p.value.argument?.type && ! p.value.argument.computed && keyName( p ) === p.value.argument.property?.name ).forEach( ( p ) => out.add( keyName( p ) ) );
+	}
+	return out;
+}
+
+// The state keys a component's renderVals handler `handler` toggles. o: { folder, record, component, handler }.
+export function handlerToggles( { folder, record, component, handler } ) {
+	const d = draftLogicOf( { folder, record, component } );
+	const value = d?.values.get( handler );
+	return value ? toggling( d, value ) : new Set();
+}
+
 // The state keys a component's renderVals handler `handler` writes with a closing value: the handler that shuts a surface
 // open on one of them. o: { folder, record, component, handler }.
 export function handlerCloses( { folder, record, component, handler } ) {

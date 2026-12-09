@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/skeleton-rules.mjs", "find": "? [ e, ...leaves ] : leaves;", "replace": "? leaves : leaves;", "why": "a link's own words beside a worded child are absorbed into one button label" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "&& ! oneLabel && leaves.some( ( k ) => /\\p{L}/u.test( m.words( k ) ) ) ?", "replace": "&& ! oneLabel && leaves.length ?", "why": "a count or a typed glyph beside the words makes a card" }
+]

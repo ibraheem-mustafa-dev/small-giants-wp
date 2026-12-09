@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "&& specHit( R.mapEmbed, e.attrs?.href || '' ) && fillsLink( e ) ?",
+		"replace": "&& fillsLink( e ) ?",
+		"why": "a picture link to any host is a map"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "&& area( k.box?.[ 1440 ] ) >= area( box ) * R.mapPicture.minCover );",
+		"replace": ");",
+		"why": "a pin icon in a maps link makes it a map"
+	}
+]

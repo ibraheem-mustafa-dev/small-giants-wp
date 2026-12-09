@@ -208,6 +208,26 @@ test( 'pillButton and wholeCardLink: a label and an icon is one button reading S
 	assert.notEqual( row( run( section( [ pill, card ] ), { facts: facts( 'wholeCardLink' ) } ), ( x ) => 'a' === x.tag && x.words === '' && x.order > 3 )?.rule, 'wholeCardLink' );
 } );
 
+test( 'MUST FAIL: a link whose own words sit under a worded child of their own (a small label above a line) is a linked card holding both; beside a count it is a button', () => {
+	const card = E( 'a', { words: 'Reviews & hours', attrs: { href: 'https://example.com/reviews' } }, [ E( 'span', { words: 'Google', display: 'block' } ) ] );
+	const c = row( run( section( [ card ] ) ), ( x ) => 'a' === x.tag );
+	assert.deepEqual( [ c.block, c.rule ], [ 'sgs/container', 'wholeCardLink' ] );
+	const bag = E( 'a', { words: 'Bag', attrs: { href: '/basket/' } }, [ E( 'span', { words: '3', display: 'block' } ) ] );
+	assert.deepEqual( [ row( run( section( [ bag ] ) ), ( x ) => 'a' === x.tag ).rule ], [ 'pillButton' ], 'negative control: a count beside the words is a badge' );
+} );
+
+test( 'MUST FAIL: a link to a map service filled by a drawn picture is the business map display, its drawing and caption absorbed', () => {
+	const LINK = { x: 760, y: 150, w: 450, h: 340 };
+	const map = ( href, pic = LINK ) => section( [ E( 'a', { attrs: { href }, box: LINK }, [ E( 'svg', { box: pic }, [ E( 'text', { words: 'High Street', box: { x: 780, y: 360, w: 110, h: 15 } } ) ] ), E( 'span', { words: '12 High St, LS1 4AB', box: { x: 780, y: 450, w: 200, h: 20 } } ) ] ) ] );
+	const r = run( map( 'https://maps.google.com/?q=12+High+St' ) );
+	const a = row( r, ( x ) => 'a' === x.tag );
+	assert.deepEqual( [ a.block, a.rule, a.attributes.displayType ], [ 'sgs/business-info', 'mapPicture', 'map' ] );
+	assert.equal( byWords( r, '12 High St, LS1 4AB' ).action, 'absorbed' );
+	assert.notEqual( row( run( map( 'https://example.com/where' ) ), ( x ) => 'a' === x.tag ).rule, 'mapPicture', 'negative control: another host' );
+	assert.notEqual( row( run( map( 'https://maps.google.com/?q=x', { x: 770, y: 160, w: 20, h: 20 } ) ), ( x ) => 'a' === x.tag ).rule, 'mapPicture', 'negative control: a pin icon in a maps link' );
+	assert.notEqual( row( run( map( 'https://maps.google.com/?q=x' ), { facts: facts( 'mapPicture' ) } ), ( x ) => 'a' === x.tag ).rule, 'mapPicture', 'the rule removed' );
+} );
+
 test( 'siteInfoLink: a lone link to a maps host is a button linked to directions; MUST FAIL without the rule', () => {
 	const tree = section( [ E( 'a', { words: 'Get directions', attrs: { href: 'https://maps.google.com/?q=B11' } } ) ] );
 	const r = byWords( run( tree ), 'Get directions' );
