@@ -3478,17 +3478,35 @@
 			}
 		},
 		"shopchips": {
-			"_comment": "A row of three or more pressable chips (buttons carrying aria-pressed, one pressed): the row is chip-list, a chip not pressed is chip, the pressed one chip-selected, and a count drawn inside a chip is chip-count. Parts are keyed by the css_element of the chips block's rows. chip-all is the first chip of the row when it is pressed on load (the unfiltered choice, proved by its count being larger than every other chip's: chip-all-count against chip-other-count); `probe: press` presses a chip that is not pressed on the open page (lib/part-look-press.mjs) and reads whether the pressed chip is released (one at a time: chip-single) or kept (chip-multiple).",
+			"_comment": "A row of three or more pressable chips (buttons carrying aria-pressed, one pressed; or, where the draft marks no chip pressed, three or more pills (buttons with a fill of their own and corners rounded to at least 40% of their height) that the shop parts record locates as the filter's options, found from the draft's logic): the row is chip-list, a chip not pressed is chip, the pressed one chip-selected, and a count drawn inside a chip is chip-count. Parts are keyed by the css_element of the chips block's rows. chip-all is the first chip of the row when it is pressed on load (the unfiltered choice, proved by its count being larger than every other chip's: chip-all-count against chip-other-count); `probe: press` presses a chip that is not pressed on the open page (lib/part-look-press.mjs) and reads whether the pressed chip is released (one at a time: chip-single) or kept (chip-multiple).",
 			"anchors": {
 				"chipRow": {
 					"from": "page",
 					"match": {
-						"hasAll": [
+						"anyOf": [
 							{
-								"tag": [
-									"button"
-								],
-								"ariaOn": true
+								"hasAll": [
+									{
+										"tag": [
+											"button"
+										],
+										"ariaOn": true
+									}
+								]
+							},
+							{
+								"hasMany": {
+									"match": {
+										"tag": [
+											"button"
+										],
+										"repeats": true,
+										"text": "words",
+										"pill": true,
+										"shopPart": "filter-options"
+									},
+									"atLeast": 3
+								}
 							}
 						],
 						"hasMany": {

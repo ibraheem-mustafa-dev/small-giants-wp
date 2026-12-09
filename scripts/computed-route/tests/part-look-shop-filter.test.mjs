@@ -211,3 +211,28 @@ test( 'negative controls: a number that is not the card count, a page with no ca
 	assert.deepEqual( ( ( await read( COUNTED( '3 treats' ).replace( '<section>', '<section><button>All <span>3</span></button>' ), 'shopcount', [ 'results-count' ] ) )[ 'results-count' ] || [] ).map( ( i ) => i.text ), [ '3 treats' ] );
 	assert.equal( await none( `<section><div style="display:flex">${ CARDS( 1 ).replace( '<h3>', '<span>1 left</span><h3>' ) }</div></section>` ), 0 );
 } );
+
+// A draft whose filter chips carry no aria state (Eye Care's rail: a pressed chip is only painted darker): the row is found from the
+// draft's logic, the shop parts record locating its buttons as the filter's options, and the chips are pills (EC-085, EC-086).
+const FILTER_ROWS = ( pill = true ) => `<div data-sc-name="Root"><div style="display:flex;border:1px solid rgb(230, 225, 218)">${ [ 'All', 'Women', 'Men' ].map( ( w ) => `<button data-dc-tpl="288" style="flex:1;border:0;min-height:42px;font-size:13px;background:${ 'All' === w ? 'rgb(20, 20, 20)' : 'transparent' }">${ w }</button>` ).join( '' ) }</div><div style="display:flex;flex-wrap:wrap;gap:8px">${ [ 'Pilot', 'Wayfarer', 'Square', 'Round' ].map( ( w ) => `<button data-dc-tpl="298" style="border:1px solid rgb(230, 225, 218);background:rgb(255, 255, 255);border-radius:${ pill ? '999px' : '0' };padding:0 14px;min-height:38px;font-size:13px">${ w }</button>` ).join( '' ) }</div></div>`;
+const readWith = async ( html, shopParts ) => {
+	await page.setContent( `<!doctype html><body><main>${ html }</main></body>` );
+	return page.evaluate( findPartsInPage, { spec: { ...LOC.groups.shopchips, shopParts, rootName: 'Eye Care' }, names: [ 'chip-list', 'chip', 'chip-selected' ], props: READ_PROPS, pages: {} } );
+};
+const OPTIONS = { 'filter-options': [ { dc: 'Eye Care', tpl: '288' }, { dc: 'Eye Care', tpl: '298' } ] };
+
+test( 'MUST FAIL: a row of filter-option pills with no aria state is the chip row; its chip is the first pill, and none is taken as pressed', async () => {
+	const got = await readWith( FILTER_ROWS(), OPTIONS );
+	assert.equal( ( got[ 'chip-list' ] || [] ).length, 1 );
+	assert.equal( got.chip[ 0 ].text, 'Pilot' );
+	assert.equal( got.chip[ 0 ].styles[ 'min-height' ], '38px' );
+	assert.equal( ( got[ 'chip-selected' ] || [] ).length, 0 );
+	const rows = rowsOf( 'woocommerce/product-filter-chips' );
+	const look = buildLook( { block: 'woocommerce/product-filter-chips', rows, names: rows.map( ( r ) => r.attr_name ), locators: LOC.groups.shopchips, reads: { chip: wide( got.chip ), 'chip-list': wide( got[ 'chip-list' ] ) } } );
+	assert.equal( look.writes.find( ( w ) => 'sgsChipMinHeight' === w.attr )?.value, '38px' );
+} );
+
+test( 'negative controls: the same pills the shop parts record does not locate, and filter-option buttons that are not pills, are no chip row', async () => {
+	assert.equal( ( ( await readWith( FILTER_ROWS(), {} ) )[ 'chip-list' ] || [] ).length, 0 );
+	assert.equal( ( ( await readWith( FILTER_ROWS( false ), OPTIONS ) )[ 'chip-list' ] || [] ).length, 0 );
+} );
