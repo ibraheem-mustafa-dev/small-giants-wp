@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
-		"find": "\n\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"scrollEffect\"",
-		"replace": "\n\t\t\t{\n\t\t\t\t\"orientation\": \"vertical\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"scrollEffect\"",
+		"find": "\n\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\",\n\t\t\t\t\"scrollEffect\"",
+		"replace": "\n\t\t\t{\n\t\t\t\t\"orientation\": \"vertical\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\",\n\t\t\t\t\"scrollEffect\"",
 		"why": "the timeline is never measured horizontal, so the ring and cards never print"
 	},
 	{
