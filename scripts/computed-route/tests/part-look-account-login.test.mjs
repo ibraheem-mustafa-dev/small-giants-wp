@@ -1,0 +1,78 @@
+// The account sign-in form's keep-me line and lost-password link (EC-187, EC-188). A derived locator took the form's field labels for the
+// keep-me line, and the lost-password link (drawn beside the tick box in the draft, after the button in WooCommerce) had no draft element
+// at all, so neither was read and the link stayed under the Sign in button. The hand locators `loginRememberText` (the label holding a
+// tick box) and `loginLink` (the one plain link or button with words in a form holding a password field) read them, and
+// `loginLinkPlacement` takes `remember-row` where the draft draws the link at the right of the keep-me line on its row (the finished site's
+// setting), `beside-button` where it sits at the right of the Sign in button. Tests marked MUST FAIL fail without the change they name.
+// Run: SGS_NO_SITE=1 node --test tests/part-look-account-login.test.mjs (from scripts/computed-route)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test, { after, before } from 'node:test';
+import { findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
+import { evaluateModes } from '../lib/part-look-modes.mjs';
+import { loadChromium } from '../lib/fill-read.mjs';
+
+const LOCATORS = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.account;
+const MODES = JSON.parse( fs.readFileSync( new URL( '../data/part-look-modes.json', import.meta.url ), 'utf8' ) ).blocks[ 'sgs/account' ];
+const PAGE = ( row ) => `<!doctype html><body style="margin:0;font:16px sans-serif">
+<header><button type="button">Bag</button><a href="#">Help</a></header>
+<main><form id="in" style="display:flex;flex-direction:column;gap:14px;width:409px;padding:20px">
+	<h2 style="margin:0">Sign in</h2>
+	<label style="display:flex;flex-direction:column;gap:6px;font-size:13px">Email<input type="email" style="height:48px"></label>
+	<label style="display:flex;flex-direction:column;gap:6px;font-size:13px">Password<input type="password" style="height:48px"></label>
+	${ row }
+</form>
+<form id="up" style="display:flex;flex-direction:column;gap:14px;width:409px;padding:20px">
+	<label style="display:flex;flex-direction:column;gap:6px;font-size:13px">First name<input type="text" style="height:48px"></label>
+	<label style="display:flex;flex-direction:column;gap:6px;font-size:13px">Password<input type="password" style="height:48px"></label>
+	<button type="submit">Create account</button>
+</form></main></body>`;
+const BESIDE = '<div style="display:flex;gap:12px;justify-content:space-between"><label style="display:flex;gap:10px;font-size:14px"><input type="checkbox">Keep me signed in</label><button type="button">Forgotten your password?</button></div><button type="submit" style="height:52px">Sign in</button>';
+const BELOW = '<label style="display:flex;gap:10px;font-size:14px"><input type="checkbox">Keep me signed in</label><button type="submit" style="height:52px">Sign in</button><button type="button">Forgotten your password?</button>';
+const BESIDE_BUTTON = '<label style="display:flex;gap:10px"><input type="checkbox">Keep me signed in</label><div style="display:flex;gap:16px;align-items:center"><button type="submit" style="height:52px">Sign in</button><a href="#">Forgotten your password?</a></div>';
+const PARTS = { ...LOCATORS.parts, authForm: { from: 'page', match: { tag: [ 'form' ] } } };
+
+let browser;
+let page;
+before( async () => {
+	const { chromium } = await loadChromium();
+	browser = await chromium.launch( { headless: true } );
+	page = await ( await browser.newContext( { viewport: { width: 1440, height: 900 } } ) ).newPage();
+} );
+after( async () => {
+	await browser?.close();
+} );
+
+async function read( row ) {
+	await page.setContent( PAGE( row ) );
+	return page.evaluate( findPartsInPage, { spec: { anchors: LOCATORS.anchors, parts: PARTS }, names: [ 'loginRememberText', 'loginLink', 'authForm', 'loginButton' ], props: READ_PROPS, pages: {} } );
+}
+const placement = ( reads ) => {
+	const at = Object.fromEntries( Object.entries( reads ).map( ( [ k, v ] ) => [ k, { 1440: v } ] ) );
+	return evaluateModes( { block: 'sgs/account', rules: MODES.rules, rows: [ { attr_name: 'loginLinkPlacement' } ], reads: at } ).writes.filter( ( w ) => 'loginLinkPlacement' === w.attr ).map( ( w ) => w.value );
+};
+
+test( 'MUST FAIL: the keep-me line is the label holding a tick box, and the lost-password link the plain link in a form with a password field', async () => {
+	const r = await read( BESIDE );
+	assert.deepEqual( r.loginRememberText.map( ( l ) => l.text ), [ 'Keep me signed in' ] );
+	assert.deepEqual( r.loginLink.map( ( l ) => l.text ), [ 'Forgotten your password?' ] );
+} );
+
+test( 'negative control: a header button, a submit button and a field label are neither the link nor the keep-me line', async () => {
+	const r = await read( BELOW );
+	assert.equal( r.loginLink.length, 1 );
+	assert.ok( ! r.loginLink.some( ( l ) => /Bag|Help|Sign in|Create/.test( l.text ) ) );
+	assert.ok( ! r.loginRememberText.some( ( l ) => /Email|Password|First/.test( l.text ) ) );
+} );
+
+test( 'MUST FAIL: the link at the right of the keep-me line on its row is the remember-row placement', async () => {
+	assert.deepEqual( placement( await read( BESIDE ) ), [ 'remember-row' ] );
+} );
+
+test( 'negative control: a link under the keep-me line, or under the button, is no placement the block offers', async () => {
+	assert.deepEqual( placement( await read( BELOW ) ), [] );
+} );
+
+test( 'MUST FAIL: the link at the right of the Sign in button is the beside-button placement', async () => {
+	assert.deepEqual( placement( await read( BESIDE_BUTTON ) ), [ 'beside-button' ] );
+} );

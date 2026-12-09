@@ -408,6 +408,34 @@
 					}
 				},
 				{
+					"setting": "loginLinkPlacement",
+					"from": {
+						"placed": {
+							"part": "loginLink",
+							"of": [
+								"loginRememberText"
+							],
+							"within": "authForm",
+							"right": "remember-row"
+						}
+					},
+					"whenFound": "loginLink"
+				},
+				{
+					"setting": "loginLinkPlacement",
+					"from": {
+						"placed": {
+							"part": "loginLink",
+							"of": [
+								"loginButton"
+							],
+							"within": "authForm",
+							"right": "beside-button"
+						}
+					},
+					"whenFound": "loginLink"
+				},
+				{
 					"setting": "ordersRowList",
 					"value": true,
 					"whenFound": "ordersRows"

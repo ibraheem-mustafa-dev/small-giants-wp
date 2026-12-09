@@ -1517,6 +1517,58 @@
 					"pick": {
 						"index": 1
 					}
+				},
+				"loginRememberText": {
+					"_comment": "The sign-in form's keep-me-signed-in line: the label holding a tick box (a derived locator took the field labels for it, EC-187).",
+					"from": "page",
+					"match": {
+						"tag": [
+							"label"
+						],
+						"has": {
+							"tag": [
+								"input"
+							],
+							"inputType": [
+								"checkbox"
+							]
+						},
+						"scope": "page"
+					},
+					"smallest": true,
+					"pick": "first"
+				},
+				"loginLink": {
+					"_comment": "The sign-in form's lost-password link: the one link or plain button with words in a form that holds a password field, which is no submit button and no tab (the draft orders it before or after its tick box, so no sibling order is read, EC-188).",
+					"from": "page",
+					"match": {
+						"tag": [
+							"a",
+							"button"
+						],
+						"text": "words",
+						"not": [
+							{
+								"type": [
+									"submit"
+								]
+							},
+							{
+								"role": [
+									"tab"
+								]
+							}
+						],
+						"inside": {
+							"has": {
+								"inputType": [
+									"password"
+								]
+							}
+						},
+						"scope": "page"
+					},
+					"pick": "first"
 				}
 			}
 		},

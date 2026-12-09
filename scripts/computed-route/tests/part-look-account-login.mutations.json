@@ -1,0 +1,38 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\t\"has\": {\n\t\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\t\"input\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"inputType\": [\n\t\t\t\t\t\t\t\t\"checkbox\"\n\t\t\t\t\t\t\t]\n\t\t\t\t\t\t},\n\t\t\t\t\t\t\"scope\": \"page\"\n\t\t\t\t\t},\n\t\t\t\t\t\"smallest\": true,",
+		"replace": "\t\t\t\t\t\t\"has\": {\n\t\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\t\"input\"\n\t\t\t\t\t\t\t]\n\t\t\t\t\t\t},\n\t\t\t\t\t\t\"scope\": \"page\"\n\t\t\t\t\t},\n\t\t\t\t\t\"smallest\": true,",
+		"why": "the keep-me line is any label holding an input, so a field label is read for it"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\t\t\t\t\"password\"\n\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t},\n\t\t\t\t\t\t\"scope\": \"page\"\n\t\t\t\t\t},\n\t\t\t\t\t\"pick\": \"first\"",
+		"replace": "\t\t\t\t\t\t\t\t\t\"password\"\n\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t},\n\t\t\t\t\t\t\"scope\": \"any\"\n\t\t\t\t\t},\n\t\t\t\t\t\"pick\": \"first\"",
+		"why": "the lost-password link is found in the header too, so the header's first button is read for it"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\"type\": [\n\t\t\t\t\t\t\t\t\t\"submit\"\n\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\"role\": [\n\t\t\t\t\t\t\t\t\t\"tab\"",
+		"replace": "\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\"type\": [\n\t\t\t\t\t\t\t\t\t\"reset\"\n\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\"role\": [\n\t\t\t\t\t\t\t\t\t\"tab\"",
+		"why": "the Sign in submit button is read for the lost-password link"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"right\": \"remember-row\"",
+		"replace": "\"right\": \"beside-button\"",
+		"why": "a link at the right of the keep-me line is placed beside the button"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\t\t\t\t\t\t\t\"of\": [\n\t\t\t\t\t\t\t\t\"loginButton\"\n\t\t\t\t\t\t\t],",
+		"replace": "\t\t\t\t\t\t\t\"of\": [\n\t\t\t\t\t\t\t\t\"loginRememberText\"\n\t\t\t\t\t\t\t],",
+		"why": "the beside-button placement is read against the keep-me line"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( undefined === value ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notPlaced' };",
+		"replace": "if ( false ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notPlaced' };",
+		"why": "a link under the line writes an undefined placement"
+	}
+]

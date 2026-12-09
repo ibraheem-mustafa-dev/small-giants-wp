@@ -43,7 +43,8 @@
 //                           width that disagrees with another, write nothing
 //   from.placed             { part, of: [parts], within, right, below }: where each copy of `part` sits against the first of `of` that is
 //                           drawn, inside the same `within` box (the line): at the right of it on its own row is `right`, beneath it is
-//                           `below`; a copy whose line draws none of `of` is no evidence; anything else writes nothing
+//                           `below` (a rule giving no `below` value writes nothing for it); a copy whose line draws none of `of` is no
+//                           evidence; anything else writes nothing
 //   from.tiers              a part the draft draws at some widths and not at others (a description shown on desktop and tablet, hidden on a
 //                           phone): the per-device { desktop, tablet, mobile } of 'on' and 'off', each tier written only where it differs
 //                           from the tier above (the first always), each width read with the rule's neighbours found at that width; every
@@ -459,6 +460,11 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				continue;
 			}
 			value = 'right' === kinds[ 0 ] ? right : below;
+			// A side the rule gives no value for (a link under the line when only its place at the right is a setting) writes nothing.
+			if ( undefined === value ) {
+				out.settings[ rule.setting ] = { code: 'notPlaced' };
+				continue;
+			}
 			evidence = `the draft's ${ part } sits ${ 'right' === kinds[ 0 ] ? 'at the right of' : 'beneath' } its line's ${ refPart } on every line (${ kinds.length } read)`;
 		} else if ( rule.from?.tiers ) {
 			const tiers = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
