@@ -4,7 +4,7 @@
 // that path from the live block root (parity/lib/ref-trace.mjs::elementPath steps) with a draft element found inside the
 // node's own. Draft elements of the inventory no target reads are listed as unpaired, each with its proposal row.
 // Pure functions: no browser, no site, no file reads.
-import { skeletonNodes, scopeFinder, scopeSelector, BAND_WRAPPER_SLOT, LINK_ROOT_SLOT } from './fill-skeleton.mjs';
+import { skeletonNodes, scopeFinder, scopeSelector, BAND_WRAPPER_SLOT, LINK_ROOT_SLOT, SPACE_AFTER_SLOT } from './fill-skeleton.mjs';
 
 const tplOf = ( f ) => ( f && 'object' === typeof f && 'string' === typeof f.tpl ? f.tpl : null );
 
@@ -24,9 +24,9 @@ export function ledgerTargets( skeleton, surface ) {
 			continue;
 		}
 		for ( const t of rec.targets ) {
-			// A dissolved band wrapper and the link a root is read through (folded into the root's read, lib/fill-link-root.mjs) are
-			// no live element of their own.
-			if ( String( t.slot ).startsWith( BAND_WRAPPER_SLOT ) || LINK_ROOT_SLOT === t.slot ) {
+			// A dissolved wrapper read only as evidence (the band's width, the space after a block) and the link a root is read through
+			// (folded into the root's read, lib/fill-link-root.mjs) have no live element of their own to pair.
+			if ( String( t.slot ).startsWith( BAND_WRAPPER_SLOT ) || LINK_ROOT_SLOT === t.slot || SPACE_AFTER_SLOT === t.slot ) {
 				continue;
 			}
 			const draftFinder = t.scoped ? scopeFinder( t.finder, scopeSelector( rec.index ) ) : t.finder;

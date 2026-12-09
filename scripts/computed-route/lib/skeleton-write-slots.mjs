@@ -221,6 +221,26 @@ export function makeSlotRows( ctx ) {
 		}
 		host.node.draftBandWrappers = [ ...( host.node.draftBandWrappers || [] ), finder( e ) ];
 	}
+	// An element a rule unwraps right after a sibling the skeleton built as a block: the space the draft puts between that block
+	// and the wrapper (the wrapper's own top margin, such as a hero's grid set below its breadcrumbs) is the block's space after it.
+	// The block names the wrapper (`draftSpaceAfter`) and Fill reads that space as its bottom margin (lib/fill-space-after.mjs).
+	// Only a wrapper whose code sets a top margin (its own style or a rule the fact record holds) is named: one without leaves the
+	// space to the gaps and margins Fill already reads.
+	const topMargin = ( e ) => {
+		const st = { ...( view?.declared?.( e ) || {} ), ...styleOf( e.attrs?.style ) };
+		const v = st[ 'margin-top' ] ?? st[ 'margin-block-start' ] ?? String( st[ 'margin-block' ] ?? st.margin ?? '' ).trim().split( /\s+/ )[ 0 ];
+		return ! /^(?:|0|0px|0%|0r?em|auto|initial|inherit|unset|normal|none)$/.test( String( v ?? '' ).trim() );
+	};
+	function spaceAfter( e ) {
+		if ( ! topMargin( e ) ) {
+			return;
+		}
+		const parent = m.byKey[ e.parentKey ];
+		const kids = parent ? m.blockKids( parent ) : [];
+		const prev = kids[ kids.indexOf( e ) - 1 ];
+		const node = prev ? ctx.nodeOfKey[ prev.key ] : null;
+		node?.draftRef && ( node.draftSpaceAfter = finder( e ) );
+	}
 	// What the destination of an unwrap reads of the wrapper's look (the skeleton rules' paint conservation,
 	// lib/skeleton-rules.mjs::ruleFor): { all } when the wrapper becomes its host's draft element at the free calibrated slot of the
 	// verdict's host setting (hostSlot) or is the frame a part slot of the host reads (rules.heroInner.frame), { band } when a
@@ -257,5 +277,5 @@ export function makeSlotRows( ctx ) {
 		const looks = linkSlotLooks( { slot: at, settings, paint: ctx.calParts?.( s.block )?.elements ?? null, declared: { ...styleOf( e.attrs?.style ), ...declared }, widths: renderedWidths( e ) } );
 		return { node: kids[ 0 ].key, slot: '' === at ? LINK_ROOT_SLOT : at, looks };
 	}
-	return { buildHeaderRows, buildFooterRows, hostSlot, bandWrapper, unwrapReads, absorbInto, overlayInto };
+	return { buildHeaderRows, buildFooterRows, hostSlot, bandWrapper, spaceAfter, unwrapReads, absorbInto, overlayInto };
 }

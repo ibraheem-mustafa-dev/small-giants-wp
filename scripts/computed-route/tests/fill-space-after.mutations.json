@@ -1,0 +1,17 @@
+[
+	{"file": "lib/fill-space-after.mjs", "find": "\t\t\t\town.styles[ 'margin-bottom' ] = `${ gap }px`;\n", "replace": "", "why": "the wrapper's top margin would be read and dropped, so the breadcrumbs keep no space after them (IN-095, IN-109)"},
+	{"file": "lib/fill-space-after.mjs", "find": "declared && ( declared[ 'margin-bottom' ] = `${ gap }px` );", "replace": "", "why": "the code-first read would still say the block declares no bottom margin"},
+	{"file": "lib/fill-space-after.mjs", "find": "|| px( wrapper.styles?.[ 'margin-top' ] ) <= PX_TOL ) {", "replace": ") {", "why": "a width the wrapper adds no top margin at would take a parent's gap as the block's margin"},
+	{"file": "lib/fill-space-after.mjs", "find": "return gap > px( own.styles?.[ 'margin-bottom' ] ) + PX_TOL ? gap : null;", "replace": "return gap;", "why": "a block whose own margin already gives the space would be folded and lose its sweep"},
+	{"file": "lib/fill-space-after.mjs", "find": "if ( ! drawn( own ) || ! drawn( wrapper ) ||", "replace": "if ( ! own || ! wrapper ||", "why": "a box not read or out of the flow would be measured"},
+	{"file": "lib/fill-space-after.mjs", "find": "\t\trec.targets = rec.targets.filter( ( t ) => SPACE_AFTER_SLOT !== t.slot );\n", "replace": "", "why": "the wrapper target would reach the resolver as an unmapped element"},
+	{"file": "lib/fill-space-after.mjs", "find": "\t\t\tdelete reads.widths[ w ]?.[ id ];\n", "replace": "", "why": "the wrapper's reads would stay"},
+	{"file": "lib/fill-space-after.mjs", "find": "folded.length && reads.sweep?.[ rootId ] && delete reads.sweep[ rootId ][ 'margin-bottom' ];", "replace": "", "why": "the block's old bottom-margin sweep would contradict the folded reads"},
+	{"file": "lib/fill-space-after.mjs", "find": "folded.length && reads.sweep?.[ rootId ] &&", "replace": "reads.sweep?.[ rootId ] &&", "why": "a block with nothing folded would lose its own sweep"},
+	{"file": "lib/fill-skeleton.mjs", "find": "\t\t\tnode.draftSpaceAfter && rec.targets.push(", "replace": "\t\t\tfalse && rec.targets.push(", "why": "the wrapper after a block would never be read"},
+	{"file": "lib/fill-skeleton.mjs", "find": "finder: node.draftSpaceAfter, scoped: true,", "replace": "finder: node.draftSpaceAfter, scoped: false,", "why": "the wrapper would be marked as the block's own scope"},
+	{"file": "lib/fill-skeleton.mjs", "find": "'draftBandWrappers', 'draftSpaceAfter', 'draftFormBody',", "replace": "'draftBandWrappers', 'draftFormBody',", "why": "the key would be written into the block tree"},
+	{"file": "lib/fill-skeleton.mjs", "find": "if ( undefined !== node.draftSpaceAfter && ( undefined === node.draftRef || finderProblem( node.draftSpaceAfter ) ) ) {", "replace": "if ( false ) {", "why": "a space-after finder on a node with no draftRef would pass"},
+	{"file": "lib/ledger-pairs.mjs", "find": " || SPACE_AFTER_SLOT === t.slot ) {", "replace": " ) {", "why": "the ledger would pair a live element at a slot that is no selector"},
+	{"file": "lib/skeleton-paint-conservation.mjs", "find": "'loopCell', 'draftSpaceAfter' ].includes( k )", "replace": "'loopCell' ].includes( k )", "why": "paint conservation would count the wrapper's paint as read"}
+]

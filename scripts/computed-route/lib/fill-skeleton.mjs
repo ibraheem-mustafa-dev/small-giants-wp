@@ -38,6 +38,9 @@ export const OVERLAY_LAYER_SLOT = '>overlay-layer:';
 // The slot name of the link a block's root is read through (`draftLinkRoot`, lib/fill-link-root.mjs): the dissolved link round
 // a logo that sizes it, outside the node's own element, read as a target of its own and folded into the root's read.
 export { LINK_ROOT_SLOT };
+// The slot name of the dissolved wrapper right after a block (`draftSpaceAfter`): read as a target of its own, its distance below
+// the block folded into the block's bottom margin before anything is resolved (lib/fill-space-after.mjs).
+export const SPACE_AFTER_SLOT = '>space-after';
 
 // The attribute Fill puts on a node's draft element while its slots resolve (scopeSelector names it).
 export const SCOPE_ATTR = 'data-fill-scope';
@@ -158,6 +161,9 @@ export function skeletonNodes( tree ) {
 			// element page-wide, never scoped into the root, lib/fill-read.mjs::jobsFor), then read as the root for its looks
 			// (lib/fill-link-root.mjs).
 			node.draftLinkRoot?.ref && rec.targets.push( { id: `${ index }:${ LINK_ROOT_SLOT }`, index, slot: LINK_ROOT_SLOT, finder: node.draftLinkRoot.ref, scoped: true, state: null } );
+			// The dissolved wrapper right after the block (`draftSpaceAfter`): read only for the space between the two
+			// (lib/fill-space-after.mjs). Its tpl finder names the element page-wide and marks no scope.
+			node.draftSpaceAfter && rec.targets.push( { id: `${ index }:${ SPACE_AFTER_SLOT }`, index, slot: SPACE_AFTER_SLOT, finder: node.draftSpaceAfter, scoped: true, state: null } );
 		}
 		go( node.innerBlocks || [], index );
 	} );
@@ -286,6 +292,9 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftEdgeBorder && ( undefined === node.draftRef || ! [ 'top', 'right', 'bottom', 'left' ].includes( node.draftEdgeBorder?.side ) || ! ( node.draftEdgeBorder.px > 0 ) || ! Array.isArray( node.draftEdgeBorder.inset ) || ! node.draftEdgeBorder.inset.length || node.draftEdgeBorder.inset.some( ( f ) => 'tpl' !== finderKind( f ) ) ) ) {
 			problems.push( `${ label } draftEdgeBorder must be { side: top, right, bottom or left, px: a width above 0, inset: [ exact tpl finder, ... ] } on a node with a draftRef` );
 		}
+		if ( undefined !== node.draftSpaceAfter && ( undefined === node.draftRef || finderProblem( node.draftSpaceAfter ) ) ) {
+			problems.push( `${ label } draftSpaceAfter must be one finder on a node with a draftRef` );
+		}
 		// `draftAbsorbed`: the slots whose draft element is a wrapper the block absorbed (lib/skeleton-absorb-wrapper.mjs), nested
 		// inside the draftRef element, whose padding Fill sums with the root's (lib/fill-absorbed.mjs).
 		if ( undefined !== node.draftAbsorbed && ( ! Array.isArray( node.draftAbsorbed ) || node.draftAbsorbed.some( ( s ) => ! node.draftSlots?.[ s ] ) ) ) {
@@ -332,7 +341,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftFormBody', 'draftAbsorbed', 'draftOverlay', 'draftLinkRoot', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftSpaceAfter', 'draftFormBody', 'draftAbsorbed', 'draftOverlay', 'draftLinkRoot', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 
 // The origin map of a skeleton: for every node whose draftRef is a tpl finder, { [cr-ref]: { tpl, fingerprint, slots } }
 // (slots: the slot path to the tpl key of each tpl slot finder). `refs[i]` is the cr-ref of node i (tree.mjs::refOf).

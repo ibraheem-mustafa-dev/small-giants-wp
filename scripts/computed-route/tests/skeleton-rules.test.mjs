@@ -477,6 +477,32 @@ test( 'marqueeFrame: the frame is the strip\'s own root box (its draft element),
 	assert.deepEqual( plain.skeleton[ 0 ].draftBandWrappers, [ { tpl: plain.proposal.rows[ 1 ].key } ], 'negative control: any other wrapper of a banded section it unwraps is still its band evidence' );
 } );
 
+test( "spaceAfter: a wrapper the skeleton dissolves whose code sets a top margin is named on the block before it, so Fill reads that space as the block's bottom margin; MUST FAIL without spaceAfter", () => {
+	// A hero's breadcrumbs, then the grid that holds its words, set 40px below them by the grid's own top margin.
+	const hero = ( gridStyle ) => E( 'main', {}, [ E( 'section', {}, [ E( 'div', {}, [
+		E( 'p', { words: 'Home / About', y: 0 } ),
+		E( 'div', { display: 'grid', style: gridStyle, y: 60 }, [ E( 'div', {}, [ E( 'h1', { words: 'About us', y: 60 } ), E( 'p', { words: 'Family run since 1962.', y: 100 } ) ] ) ] ),
+	] ) ] ), E( 'section', {}, [ E( 'h2', { words: 'More' } ) ] ) ] );
+	const r = run( hero( 'display:grid;margin-top:40px' ) );
+	const all = ( l ) => l.flatMap( ( n ) => [ n, ...all( n.innerBlocks || [] ) ] );
+	const nodes = all( r.skeleton );
+	const crumbs = nodes.find( ( n ) => n.draftRef?.tpl === byWords( r, 'Home / About' ).key );
+	assert.ok( crumbs, 'the breadcrumb line is a block' );
+	const wrapperKey = 'Root/5#0';
+	assert.equal( r.proposal.rows.find( ( x ) => x.key === wrapperKey )?.action, 'unwrap', 'the grid wrapper is dissolved' );
+	assert.deepEqual( crumbs.draftSpaceAfter, { tpl: wrapperKey }, 'the block before the wrapper names it' );
+	assert.deepEqual( skeletonProblems( r.skeleton ), [], 'the key is a valid draft key' );
+	assert.equal( nodes.filter( ( n ) => n.draftSpaceAfter ).length, 1, 'no other block names a space after it' );
+	const plain = all( run( hero( 'display:grid' ) ).skeleton );
+	assert.ok( plain.every( ( n ) => ! n.draftSpaceAfter ), 'negative control: a wrapper with no top margin names nothing' );
+	const zero = all( run( hero( 'display:grid;margin-top:0px' ) ).skeleton );
+	assert.ok( zero.every( ( n ) => ! n.draftSpaceAfter ), 'negative control: a zero top margin names nothing' );
+	const marquee = section( [ E( 'h2', { words: 'Our brands' } ), E( 'div', { style: 'margin-top:22px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)' }, [ E( 'div', { style: 'display:flex;gap:14px' }, [ E( 'a', { attrs: { href: '/a' } }, [ E( 'image-slot' ) ] ), E( 'a', { attrs: { href: '/b' } }, [ E( 'image-slot' ) ] ) ] ) ] ) ] );
+	const m = run( marquee, { motion: new Set( [ 'Root/4' ] ) } );
+	assert.equal( m.proposal.rows[ 2 ].rule, 'marqueeFrame' );
+	assert.ok( all( m.skeleton ).every( ( n ) => ! n.draftSpaceAfter ), "negative control: a frame that is the next block's own root keeps its margin on that block" );
+} );
+
 test( 'alignWrapper: a wrapper that only aligns or pads its content goes; one that paints stays; MUST FAIL without the rule', () => {
 	const tree = section( [ E( 'div', { style: 'text-align:center' }, [ E( 'h2', { words: 'Our Brands' } ), E( 'p', { words: 'Trusted names' } ) ] ), E( 'div', { style: 'text-align:center;background:#0A7EA8' }, [ E( 'h2', { words: 'Band' } ) ] ) ] );
 	const r = run( tree );

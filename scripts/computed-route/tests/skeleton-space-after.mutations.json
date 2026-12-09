@@ -1,0 +1,7 @@
+[
+	{"file": "lib/skeleton-write-slots.mjs", "find": "\t\tnode?.draftRef && ( node.draftSpaceAfter = finder( e ) );", "replace": "", "why": "the skeleton would name no wrapper after the breadcrumbs"},
+	{"file": "lib/skeleton-write-slots.mjs", "find": "\t\tif ( ! topMargin( e ) ) {\n\t\t\treturn;\n\t\t}\n", "replace": "", "why": "a wrapper with no top margin would be named too"},
+	{"file": "lib/skeleton-write-slots.mjs", "find": "return ! /^(?:|0|0px|0%|0r?em|auto|initial|inherit|unset|normal|none)$/.test( String( v ?? '' ).trim() );", "replace": "return '' !== String( v ?? '' ).trim();", "why": "a zero top margin would be named"},
+	{"file": "lib/skeleton-propose.mjs", "find": "\t\t\tr.overlay || r.rootOf || spaceAfter( e );", "replace": "\t\t\tr.overlay || spaceAfter( e );", "why": "a marquee frame that is the strip's own root would also be the space after the heading"},
+	{"file": "lib/skeleton-propose.mjs", "find": "\t\t\tr.overlay || r.rootOf || spaceAfter( e );", "replace": "", "why": "no unwrapped wrapper would be named"}
+]

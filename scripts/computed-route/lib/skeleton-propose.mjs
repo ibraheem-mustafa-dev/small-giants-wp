@@ -191,7 +191,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	Object.assign( w, makeUnits( ctx ) );
 	Object.assign( w, makeContent( ctx ) );
 	Object.assign( w, makeSlotRows( ctx ) );
-	const { record, removeSubtree, absorbSubtree, absorbWidthKids, takeVariants, unitsOf, buildBrand, buildIcons, buildList, contentAttrs, carriedAttrs, wrappedBody, timeTextAttrs, buildHeaderRows, buildFooterRows, hostSlot, bandWrapper } = w;
+	const { record, removeSubtree, absorbSubtree, absorbWidthKids, takeVariants, unitsOf, buildBrand, buildIcons, buildList, contentAttrs, carriedAttrs, wrappedBody, timeTextAttrs, buildHeaderRows, buildFooterRows, hostSlot, bandWrapper, spaceAfter } = w;
 	Object.assign( w, { buildNode, buildChildren } );
 
 	function buildNode( e, parentBlock ) {
@@ -224,6 +224,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			// A frame that is the root box of the block built from its one child (`rootOf`: a marquee's clipping frame) is that
 			// block's draft element, never a band wrapper of the block around it.
 			r.overlay || r.rootOf || bandWrapper( e );
+			r.overlay || r.rootOf || spaceAfter( e );
 			const built = buildChildren( e, parentBlock );
 			const framed = r.rootOf ? ( built || [] ).find( ( n ) => n?.draftRef && JSON.stringify( n.draftRef ) === JSON.stringify( finder( m.byKey[ r.rootOf ] ) ) ) : null;
 			framed && Object.assign( framed, { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );
