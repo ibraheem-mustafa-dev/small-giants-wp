@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"firstSibling\": true",
-		"replace": "\"firstSibling\": false",
+		"find": "\"ariaOn\": true,\n\t\t\t\t\t\t\"firstSibling\": true",
+		"replace": "\"ariaOn\": true,\n\t\t\t\t\t\t\"firstSibling\": false",
 		"why": "the All chip is looked for among chips that are not first"
 	},
 	{
