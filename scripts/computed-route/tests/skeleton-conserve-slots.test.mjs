@@ -85,3 +85,39 @@ test( 'a slot step that names an element type lands only on that tag, and a glyp
 	const chipHost = el( 'Root/1#0', 'div', [ el( 'Root/2#0', 'div', [ chip, chipB ] ) ] );
 	assert.ok( absorbedSlots( { host: chipHost, node: {}, absorbed: [ { element: chip, looks: [ 'background' ] } ], kids, finder, settings: SETTINGS, block: 'b', checked: 'c' } ).slots[ '.options > .option:nth-of-type(1)' ] );
 } );
+
+test( 'MUST FAIL: a slot the block prints its words at never lands on an element holding no words (a back-to-top button\'s circle is its icon, not its label)', () => {
+	// `<button>Back to top <span style="width:40px;height:40px;border-radius:50%;border:1.5px solid"></span></button>`: the button's
+	// words are its own text, so its only element child is the circle, which both lone-step slots reach. Before this the label
+	// slot read the circle and Fill wrote its 40px width onto the label, which wrapped one word per line (IN-044, IN-039).
+	const circle = { ...el( 'Root/727#0', 'span' ), allText: '', words: '' };
+	const button = { ...el( 'Root/726#0', 'button', [ circle ] ), words: 'Back to top' };
+	const settings = { iconBorder: { slot: '.sgs-button__icon', property: 'border-color', state: null }, labelBorder: { slot: '.sgs-button__label', property: 'border-color', state: null } };
+	const absorbed = [ { element: circle, looks: [ 'border', 'radius', 'width' ] } ];
+	const wordsSlots = new Set( [ '.sgs-button__label' ] );
+	const made = absorbedSlots( { host: button, node: {}, absorbed, kids, finder, settings, block: 'sgs/button', checked: 'c', wordsSlots } );
+	assert.deepEqual( made.slots, { '.sgs-button__icon': { tpl: 'Root/727#0' } } );
+	// The label first in the calibration's order: the circle still goes to the icon only.
+	const flipped = absorbedSlots( { host: button, node: {}, absorbed, kids, finder, settings: { labelBorder: settings.labelBorder, iconBorder: settings.iconBorder }, block: 'sgs/button', checked: 'c', wordsSlots } );
+	assert.deepEqual( flipped.slots, { '.sgs-button__icon': { tpl: 'Root/727#0' } } );
+	// Negative controls: an element holding words (a number counts) still lands on the words slot, and with no words slots named
+	// the walk is as before.
+	for ( const text of [ 'Back to top', '24' ] ) {
+		const label = { ...el( 'Root/9#0', 'span' ), allText: text };
+		const worded = absorbedSlots( { host: el( 'Root/8#0', 'button', [ label ] ), node: {}, absorbed: [ { element: label, looks: [ 'border' ] } ], kids, finder, settings: { labelBorder: settings.labelBorder }, block: 'sgs/button', checked: 'c', wordsSlots } );
+		assert.deepEqual( worded.slots, { '.sgs-button__label': { tpl: 'Root/9#0' } }, text );
+	}
+	assert.deepEqual( Object.keys( absorbedSlots( { host: button, node: {}, absorbed, kids, finder, settings, block: 'sgs/button', checked: 'c' } ).slots ), [ '.sgs-button__icon', '.sgs-button__label' ] );
+} );
+
+test( 'MUST FAIL: the proposal names a back-to-top button\'s words slot from its site look, so its circle is read at the icon only', async () => {
+	const { N, run, find } = await import( './fixtures/skeleton-widgets/build.mjs' );
+	const settings = { iconBorder: { slot: '.sgs-button__icon', slots: [ '.sgs-button__icon' ], property: 'border-color' }, labelBorder: { slot: '.sgs-button__label', slots: [ '.sgs-button__label' ], property: 'border-color' } };
+	const page = N( 'section', {}, [ N( 'p', { words: 'Copyright' } ), N( 'button', { words: 'Back to top', style: 'display:inline-flex;align-items:center;gap:10px', box: [ 128, 40 ] }, [ N( 'span', { style: 'width:40px;height:40px;border-radius:50%;border:1.5px solid #fff', box: [ 40, 40 ] } ) ] ) ] );
+	const go = ( text ) => find( run( page, 'class Component {}', { calSettings: ( b ) => ( 'sgs/button' === b ? settings : {} ), calParts: ( b ) => ( 'sgs/button' === b ? { elements: {}, parts: {}, settings, text } : null ) } ).skeleton, ( x ) => 'sgs/button' === x.name )[ 0 ];
+	const node = go( { label: { path: '.sgs-button__label' } } );
+	assert.equal( node?.attributes?.label, 'Back to top' );
+	assert.deepEqual( Object.keys( node.draftSlots || {} ), [ '.sgs-button__icon' ] );
+	// Negative control: a site look naming no words part leaves the walk as it was.
+	assert.deepEqual( Object.keys( go( {} ).draftSlots || {} ).sort(), [ '.sgs-button__icon', '.sgs-button__label' ] );
+} );

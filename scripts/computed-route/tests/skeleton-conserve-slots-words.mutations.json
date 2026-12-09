@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/skeleton-conserve-slots.mjs",
+		"find": "if ( a && ! worded && ! wordless &&",
+		"replace": "if ( a && ! worded &&",
+		"why": "a words slot lands on a wordless element (the back-to-top label reads the circle)"
+	},
+	{
+		"file": "lib/skeleton-conserve-slots.mjs",
+		"find": "const WORD = /[\\p{L}\\p{N}]/u;",
+		"replace": "const WORD = /\\p{L}/u;",
+		"why": "an element printing only a number is taken as holding no words"
+	},
+	{
+		"file": "lib/skeleton-conserve-slots.mjs",
+		"find": "const wordless = !! a && wordsSlots.has( slot ) &&",
+		"replace": "const wordless = !! a &&",
+		"why": "every slot refuses a wordless element, so the icon loses the circle"
+	},
+	{
+		"file": "lib/skeleton-conserve-slots.mjs",
+		"find": "String( a.element.allText ?? a.element.words ?? '' )",
+		"replace": "String( '' )",
+		"why": "an element's words are never read"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "wordsSlots: new Set( Object.values( calParts( node.name )?.text || {} ).map( ( t ) => t?.path ).filter( ( p ) => 'string' === typeof p && '' !== p ) ) } );",
+		"replace": "} );",
+		"why": "the proposal never names the block's words slots"
+	}
+]

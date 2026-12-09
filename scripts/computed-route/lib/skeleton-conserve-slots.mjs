@@ -82,11 +82,15 @@ export function walkSlot( slot, from, kids ) {
 // no button icon; an arrow "→" may be).
 export const glyphHolders = ( settings = {} ) => new Set( Object.values( settings || {} ).map( ( s ) => /^(.+) > svg$/i.exec( String( s?.slot ?? '' ) )?.[ 1 ] ).filter( Boolean ) );
 const LETTER = /\p{L}/u;
+const WORD = /[\p{L}\p{N}]/u;
 
 // One host node's absorbed painted elements. host: the block's own draft element; node: its skeleton node; absorbed:
 // [ { element, looks: [ look ] } ]; settings, tags: the block's calibration settings and slot tags; checked: where the
 // settings were read (the setting record). Returns { slots: { slot: finder }, records: Map( key -> record ), unmatched: [ { key, looks, parts } ] }.
-export function absorbedSlots( { host, node, absorbed = [], kids, finder, settings = {}, tags = {}, block, checked, leading = false } ) {
+// wordsSlots: the slots the block prints its own words at (the site look's `text` paths: a button's label), which a draft
+// element holding no words is never (a lone step of the walk lands on the host's only element child, though the host's words
+// beside it are the label: `<button>Back to top <span class="circle"></span></button>`).
+export function absorbedSlots( { host, node, absorbed = [], kids, finder, settings = {}, tags = {}, block, checked, leading = false, wordsSlots = new Set() } ) {
 	const out = { slots: {}, records: new Map(), unmatched: [] };
 	const parts = partLooks( settings, tags );
 	const glyphs = glyphHolders( settings );
@@ -96,7 +100,8 @@ export function absorbedSlots( { host, node, absorbed = [], kids, finder, settin
 		const hit = node.draftSlots?.[ slot ] || out.slots[ slot ] ? null : walkSlot( slot, host, kids );
 		const a = hit ? byKey.get( hit.key ) : null;
 		const worded = !! a && glyphs.has( slot ) && LETTER.test( String( a.element.words ?? '' ) );
-		if ( a && ! worded && ( ! tags[ slot ] || String( tags[ slot ] ).toLowerCase() === a.element.tag ) && a.looks.some( ( l ) => looks.has( l ) ) ) {
+		const wordless = !! a && wordsSlots.has( slot ) && ! WORD.test( String( a.element.allText ?? a.element.words ?? '' ) );
+		if ( a && ! worded && ! wordless && ( ! tags[ slot ] || String( tags[ slot ] ).toLowerCase() === a.element.tag ) && a.looks.some( ( l ) => looks.has( l ) ) ) {
 			out.slots[ slot ] = finder( a.element );
 			placed.add( a.element.key );
 		}
