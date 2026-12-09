@@ -67,7 +67,7 @@ test( 'brandGlyphRow: one mode for every icon goes on the row; mixed modes go on
 	const mixed = brandGlyphRow( { icons: [ { index: 1, attributes: bound( 'instagram' ), snap: img( 'assets/instagram.svg' ) }, { index: 2, attributes: bound( 'whatsapp' ), snap: img( 'assets/whatsapp-deep.svg' ) } ], schemas, draftFolder: FOLDER, readFile } );
 	assert.deepEqual( mixed.row.writes, [] );
 	assert.deepEqual( mixed.icons.get( 1 ).writes, [ { attr: 'colourMode', value: 'brand-glyph' } ] );
-	assert.deepEqual( mixed.icons.get( 2 ).writes, [ { attr: 'colourMode', value: 'theme' }, { attr: 'iconColour', value: '#1B7F43' } ] );
+	assert.deepEqual( mixed.icons.get( 2 ).writes, [ { attr: 'colourMode', value: 'theme' }, { attr: 'iconColour', value: '#1B7F43' }, { attr: 'iconColourHover', value: '#1B7F43' } ] );
 	// Negative control: an icon not bound to Site Info is no brand row icon, and nothing is decided.
 	const free = brandGlyphRow( { icons: [ { index: 1, attributes: { brandName: 'instagram' }, snap: img( 'assets/instagram.svg' ) } ], schemas, draftFolder: FOLDER, readFile } );
 	assert.deepEqual( [ free.row.writes, free.icons.size ], [ [], 0 ] );
@@ -121,13 +121,15 @@ test( 'MUST FAIL: a drawer of one-colour ink outlines takes theme with the ink a
 	const { tree } = run( () => ( { linkColour: 'rgb(20, 20, 20)', link: { svg: { markup: OUTLINE( '#141414' ), followsColour: false } } } ) );
 	assert.equal( tree[ 0 ].attributes.colourMode, 'theme' );
 	assert.deepEqual( tree[ 0 ].innerBlocks.map( ( c ) => c.attributes.iconColour ), [ '#141414', '#141414', '#141414' ] );
+	assert.deepEqual( tree[ 0 ].innerBlocks.map( ( c ) => c.attributes.iconColourHover ), [ '#141414', '#141414', '#141414' ], 'the fixed ink does not change on hover' );
 } );
 
-test( 'MUST FAIL: an outline whose paint only equals the link colour at rest keeps no hover colour; one that follows it does', () => {
+test( 'MUST FAIL: an outline whose paint only equals the link colour at rest keeps its ink on hover; one that follows it is left to the hover read', () => {
+	// A theme icon with a ground turns an unset hover glyph the surface colour (blocks/icon/style.css), so the fixed ink is held.
 	const schemas = { row: { colourMode: {}, childIconColourHover: {} }, icon: { colourMode: {}, iconColour: {}, iconColourHover: {} } };
 	const bound = { brandName: 'instagram', metadata: { bindings: { linkUrl: { source: 'sgs/site-info', args: { key: 'socials.instagram' } } } } };
 	const at = ( followsColour ) => brandGlyphRow( { icons: [ { index: 1, attributes: bound, snap: { svg: { markup: OUTLINE( '#141414' ), followsColour }, styles: { color: 'rgb(20, 20, 20)' } } } ], schemas } );
-	assert.equal( at( false ).icons.get( 1 ).owned.iconColourHover, '' );
+	assert.equal( at( false ).icons.get( 1 ).owned.iconColourHover, '#141414' );
 	assert.equal( at( false ).row.owned.childIconColourHover, '' );
 	assert.equal( at( true ).icons.get( 1 ).owned.iconColourHover, undefined );
 	assert.equal( at( true ).row.owned.childIconColourHover, undefined );

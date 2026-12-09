@@ -10,8 +10,8 @@
 // The glyph is the one inline SVG the draft's icon link holds (its painted values and whether they follow the text colour,
 // lib/fill-read-collect.mjs `svg`) or the one image it holds (`img.src`, an SVG file of the draft's folder read for its fill, stroke and gradient stop colours). A glyph
 // that does not take the link's text colour (an image, or an SVG painted in fixed colours) shows none of the link's `color`, at
-// rest or on hover: the icon's colour and hover colour are owned empty (lib/fill-prop.mjs::OWNED), so no styling answer writes
-// the link's text colour over the brand's paint. The mode goes on the row when every icon of it takes the same one, as the
+// rest or on hover: its colour and hover colour are owned (lib/fill-prop.mjs::OWNED), so no styling answer writes the link's
+// text colour over the brand's paint: empty in brand-glyph mode, and the glyph's colour at rest and on hover in theme mode. The mode goes on the row when every icon of it takes the same one, as the
 // row's colourMode, else on each icon. The glyph's size is read by the row lift at the glyph element (lib/fill-skeleton.mjs
 // ROW_GLYPH_SLOT names the link's svg or img).
 import fs from 'node:fs';
@@ -141,7 +141,6 @@ export function glyphMode( brand, glyph ) {
 const boundBrand = ( attributes = {} ) => ( attributes.brandName && Object.values( attributes.metadata?.bindings || {} ).some( ( b ) => 'sgs/site-info' === b?.source ) ? brandBySlug( String( attributes.brandName ) ) : null );
 
 const ICON_COLOURS = [ 'iconColour', 'iconColourGradient' ];
-const ICON_HOVER = [ 'iconColourHover', 'iconColourHoverGradient' ];
 const ROW_COLOURS = [ 'childIconColour', 'childIconColourGradient' ];
 const ROW_HOVER = [ 'childIconColourHover', 'childIconColourHoverGradient' ];
 
@@ -182,11 +181,16 @@ export function brandGlyphRow( { icons, schemas, snapshot = null, draftFolder = 
 		} else {
 			ICON_COLOURS.forEach( ( a ) => own( a, '' ) );
 		}
+		// A glyph that does not take the link's text colour keeps its resting colour on hover. A theme-mode icon with a ground
+		// turns an unset hover glyph the surface colour (blocks/icon/style.css, the has-bg hover rule), so its hover colour is
+		// the resting one; a brand-glyph icon keeps its brand glyph through the ring rule (blocks/icon/render.php), so it
+		// holds none.
 		if ( ! l.glyph.takesLinkColour ) {
-			ICON_HOVER.forEach( ( a ) => own( a, '' ) );
+			own( 'iconColourHover', 'theme' === l.mode ? colourOf( l.colour ) : '' );
+			own( 'iconColourHoverGradient', '' );
 		}
 		out.icons.set( l.icon.index, mine );
-		out.notes.push( `${ l.why }: colourMode ${ l.mode }${ oneMode ? ' on the row' : '' }${ 'theme' === l.mode ? `, iconColour ${ colourOf( l.colour ) }` : '' }${ l.glyph.takesLinkColour ? '' : '; the glyph does not take the link\'s text colour, so neither the icon\'s nor its hover colour is written from it' }` );
+		out.notes.push( `${ l.why }: colourMode ${ l.mode }${ oneMode ? ' on the row' : '' }${ 'theme' === l.mode ? `, iconColour ${ colourOf( l.colour ) }` : '' }${ l.glyph.takesLinkColour ? '' : '; the glyph does not take the link\'s text colour, so its hover colour is its resting one' }` );
 	}
 	// Each icon holds its own glyph colour, so the row's group colours stay unset; where no glyph takes the link's colour, the
 	// row's hover colours too.

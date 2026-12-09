@@ -1,7 +1,8 @@
 [
 	{"file": "lib/fill-brand-glyph.mjs", "find": "if ( p.gradient || p.colours.length > 1 ) {", "replace": "if ( false ) {", "why": "a full-colour or gradient mark is judged by one colour"},
 	{"file": "lib/fill-brand-glyph.mjs", "find": "if ( brand.colour && sameColour( c, brand.colour ) ) {", "replace": "if ( false ) {", "why": "a mark in the brand's own colour takes theme"},
-	{"file": "lib/fill-brand-glyph.mjs", "find": "if ( ! l.glyph.takesLinkColour ) {\n\t\t\tICON_HOVER", "replace": "if ( false ) {\n\t\t\tICON_HOVER", "why": "the link's hover colour is written over a glyph that does not take it"},
+	{"file": "lib/fill-brand-glyph.mjs", "find": "own( 'iconColourHover', 'theme' === l.mode ? colourOf( l.colour ) : '' );", "replace": "own( 'iconColourHover', '' );", "why": "a theme glyph that does not take the link colour is left to turn the surface colour on hover"},
+	{"file": "lib/fill-brand-glyph.mjs", "find": "if ( ! l.glyph.takesLinkColour ) {\n\t\t\town( 'iconColourHover'", "replace": "if ( false ) {\n\t\t\town( 'iconColourHover'", "why": "the link's hover colour is written over a glyph that does not take it"},
 	{"file": "lib/fill-brand-glyph.mjs", "find": "ICON_COLOURS.forEach( ( a ) => own( a, '' ) );", "replace": "ICON_COLOURS.forEach( ( a ) => a );", "why": "the link's text colour is written as a brand-glyph icon's colour"},
 	{"file": "lib/fill-brand-glyph.mjs", "find": "takesLinkColour: 'boolean' === typeof snap.svg.followsColour ? snap.svg.followsColour : paints.current", "replace": "takesLinkColour: paints.current", "why": "the read's currentColor substitution is taken for a glyph that follows the link colour"},
 	{"file": "lib/fill-brand-glyph.mjs", "find": "if ( ! colours.size && ! gradient && ! current ) {", "replace": "if ( false ) {", "why": "a drawing naming no paint is not the SVG default black"},
