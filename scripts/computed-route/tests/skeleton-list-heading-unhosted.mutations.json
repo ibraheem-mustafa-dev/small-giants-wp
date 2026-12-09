@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/skeleton-write-units.mjs", "find": "at && ( ctx.nodeOfKey[ at.key ] ||= node );", "replace": "", "why": "no list is found by its heading's part pairing" },
+	{ "file": "lib/skeleton-write-units.mjs", "find": "const at = host ?? first;", "replace": "const at = host;", "why": "a list with no host (its column keeps other content) is not found" },
+	{ "file": "lib/skeleton-write-units.mjs", "find": "const at = host ?? first;", "replace": "const at = host ? null : first;", "why": "a list whose column is its host is not found" }
+]

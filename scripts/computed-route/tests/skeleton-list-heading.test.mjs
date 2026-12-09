@@ -31,7 +31,9 @@ const page = ( { head = 'Shop', tag = 'div', links = [ 'Sunglasses', 'Brands', '
 	...after,
 	el( 'Root/30#0', 'Root/1#0', 'div', 'Visit us in store', { depth: 1 } ),
 ];
-const run = ( elements, surfaceKind = 'footer' ) => proposeSkeleton( { inventory: inv( elements ), facts: facts(), surface: 'test', surfaceKind, db } );
+const run = ( elements, surfaceKind = 'footer', more = {} ) => proposeSkeleton( { inventory: inv( elements ), facts: facts(), surface: 'test', surfaceKind, db, ...more } );
+// A calibration of the list block that reaches its heading part (the shape lib/skeleton-context.mjs::calSettingsFor reads).
+const HEADING_CAL = { calSettings: ( slug ) => ( 'sgs/icon-list' === slug ? { headingFontSize: { slot: '.sgs-icon-list__heading', slots: [ '.sgs-icon-list__heading' ], property: 'font-size', state: null, reachedAt: [ 375, 768, 1440 ], reaches: [ '.sgs-icon-list__heading' ] } } : {} ) };
 const all = ( tree, name, out = [] ) => {
 	for ( const n of tree ) {
 		n.name === name && out.push( n );
@@ -69,6 +71,23 @@ test( 'MUST FAIL: other content in the column stays beside the list, which still
 	const [ list ] = all( skeleton, 'sgs/icon-list' );
 	assert.equal( list.attributes.heading, 'Shop' );
 	assert.equal( all( skeleton, 'sgs/heading' ).length, 0 );
+} );
+
+// The column keeps its other content, so the list has no host and stands at its first link: the absorbed heading is still the
+// draft element of the list's heading slot (lib/skeleton-write-units.mjs::buildList registers the node at that link). Before,
+// only a list whose column was its host paired its heading, so Fill read no heading look for Eye Care's Shop column (EC-034).
+test( 'MUST FAIL: a list beside other content in its column still pairs its heading slot to the absorbed heading', () => {
+	const { skeleton } = run( page( { after: [ el( 'Root/12#0', 'Root/3#0', 'span', 'Mon to Sat 9 to 5', { depth: 3 } ) ] } ), 'footer', HEADING_CAL );
+	const [ list ] = all( skeleton, 'sgs/icon-list' );
+	assert.equal( list.draftRef.tpl, 'Root/5#0', 'the list stands at its first link' );
+	const heading = Object.entries( list.draftSlots || {} ).filter( ( [ , ref ] ) => 'Root/4#0' === ref?.tpl );
+	assert.equal( heading.length, 1, JSON.stringify( list.draftSlots ) );
+	assert.match( heading[ 0 ][ 0 ], /heading/ );
+} );
+
+test( 'negative control: a list whose column is its host pairs its heading slot the same way', () => {
+	const [ list ] = all( run( page(), 'footer', HEADING_CAL ).skeleton, 'sgs/icon-list' );
+	assert.equal( Object.values( list.draftSlots || {} ).filter( ( ref ) => 'Root/4#0' === ref?.tpl ).length, 1, JSON.stringify( list.draftSlots ) );
 } );
 
 test( 'negative control: a page body keeps a heading block above its list', () => {

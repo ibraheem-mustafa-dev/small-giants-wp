@@ -324,6 +324,11 @@ export function makeUnits( ctx ) {
 		const first = els.find( ( l ) => ! removedBy( l ) );
 		const node = base( host ?? first, slug, { ...( rows ? markerAttrs( slug, rows ) : ( enumOf( slug, 'markerType' ) || [] ).includes( 'none' ) ? { markerType: 'none' } : {} ), items } );
 		handover.length && ( node.handover = handover );
+		// The node is its draft element's (the host, else the first link), so a part pairing into it (the absorbed heading below)
+		// finds the node: lib/skeleton-propose.mjs::buildNode returns a hosted list before it registers a node, and a unit list
+		// never passes through it.
+		const at = host ?? first;
+		at && ( ctx.nodeOfKey[ at.key ] ||= node );
 		// The heading above the links is the list's own heading: its words and level are settings of the list, and the heading
 		// element is absorbed into the list, whose heading part Fill reads its look at (lib/skeleton-part-pairing.mjs).
 		if ( heading ) {
