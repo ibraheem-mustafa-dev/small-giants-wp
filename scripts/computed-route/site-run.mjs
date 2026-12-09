@@ -93,7 +93,7 @@ import { pairingWatch } from './lib/skeleton-part-census.mjs';
 import { allowMissingPaintArg, allowMissingPaintArgs } from './lib/paint-gate.mjs';
 import { routeHash, withRoute } from './lib/fill-open.mjs';
 import { isStatePage, stateRouteHash } from './lib/state-route.mjs';
-import { savedInventoryOf, servedInventoryOf } from './lib/skeleton-saved-inventory.mjs';
+import { savedInventoryOf, servedInventoryOf, staleInventoryReason, gitChangesSince } from './lib/skeleton-saved-inventory.mjs';
 import { openRunSession, readEnv } from './lib/wp-run-session.mjs';
 import { isContentOnlySurface, isUnwalkedWooPage, wooContentRole } from './lib/site-build-plan.mjs';
 import { walkChecked } from './lib/site-check-openers.mjs';
@@ -626,6 +626,11 @@ async function siteRun( argv, openRecord ) {
 		}
 		if ( ! await step( 'inventory', async () => {
 			if ( fromSaved ) {
+				// A saved inventory read before the inventory reader last changed is read again by intake, never cloned from.
+				const stale = fs.existsSync( saved ) ? staleInventoryReason( { inventory: readJson( saved ), label: entry.intakeSurface, changesSince: ( from, files ) => gitChangesSince( REPO, from, files ) } ) : null;
+				if ( stale ) {
+					throw new Error( `${ stale } (node scripts/computed-route/intake.mjs ${ client } --surfaces ${ entry.intakeSurface })` );
+				}
 				const entryDraft = ( intake.inventory?.animations?.drafts || [] ).find( ( d ) => d.file === path.basename( entry.draftIndex ) ) || intake.inventory?.animations?.drafts?.[ 0 ];
 				const inv = stateOnly ? servedInventoryOf( readJson( saved ), entryDraft?.dc ?? null ) : savedInventoryOf( { repo: REPO, client, surface: key, surfaces, intake } );
 				fs.mkdirSync( path.dirname( p.inventory ), { recursive: true } );

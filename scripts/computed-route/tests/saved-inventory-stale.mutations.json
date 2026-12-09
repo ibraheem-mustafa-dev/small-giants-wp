@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/skeleton-saved-inventory.mjs",
+		"find": "\treturn changes.length ? `intake's",
+		"replace": "\treturn false ? `intake's",
+		"why": "an inventory read before a writer changed would be cloned from"
+	},
+	{
+		"file": "lib/skeleton-saved-inventory.mjs",
+		"find": "\tif ( ! from ) {",
+		"replace": "\tif ( false ) {",
+		"why": "an inventory with no route commit would be taken as current"
+	},
+	{
+		"file": "lib/skeleton-saved-inventory.mjs",
+		"find": "changes = changesSince( from, INVENTORY_WRITERS );",
+		"replace": "changes = changesSince( from, INVENTORY_WRITERS.slice( 1 ) );",
+		"why": "a change to intake's root choice (the mega shell) would not count"
+	},
+	{
+		"file": "lib/skeleton-saved-inventory.mjs",
+		"find": "} catch ( e ) {\n\t\treturn `intake's saved inventory",
+		"replace": "} catch ( e ) {\n\t\treturn null;\n\t\treturn `intake's saved inventory",
+		"why": "an inventory this history cannot compare would be taken as current"
+	},
+	{
+		"file": "lib/skeleton-saved-inventory.mjs",
+		"find": "`${ from }..HEAD`",
+		"replace": "`${ from }`",
+		"why": "the whole history up to the inventory's commit would be read in place of what came after it"
+	}
+]
