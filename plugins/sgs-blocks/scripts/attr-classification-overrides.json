@@ -7684,6 +7684,40 @@
 			"_reason": "2026-11-21: a preset choice of a built-in button on the kit (a style preset that seeds many properties at once), pinned with no css_property as sgs/button::inheritStyle is, and named by its kit part. Left to the classifier it reads includes/helpers-button-preset.php and takes the preset's colour properties, which makes the NAME cta2Style a colour name to check-custom-colour-survives, which then flags sgs/pricing-table's own ctaStyle read through sanitize_key."
 		},
 		{
+			"slug": "sgs/nav-bar-menu",
+			"attr": "submenuCaretOpacity",
+			"fields": {
+				"css_property": "opacity"
+			},
+			"_reason": "2026-12-09: includes/nav-menu-caret-css.php::sgs_nav_menu_caret_css writes opacity on the block's __caret from submenuCaretOpacity, for the bar and drawer menus alike (the setting record measures it there). The classifier reads the property but refuses the row as ambiguous: the caret's selector is built from the function's $bem_root argument, so no css_element tells it apart from itemOpacity and submenuOpacity on the same (opacity, rest) slot. With no css_property the computed route never offers it for a draft caret's opacity."
+		},
+		{
+			"slug": "sgs/nav-bar-menu",
+			"attr": "submenuCaretOpacityHover",
+			"fields": {
+				"css_property": "opacity",
+				"css_state": "hover"
+			},
+			"_reason": "2026-12-09: the hover twin of submenuCaretOpacity, written by the same function under the submenu root's :hover and keyboard-focus selectors; refused as ambiguous by the classifier for the same reason (the caret's selector comes from $bem_root)."
+		},
+		{
+			"slug": "sgs/nav-drawer-menu",
+			"attr": "submenuCaretOpacity",
+			"fields": {
+				"css_property": "opacity"
+			},
+			"_reason": "2026-12-09: includes/nav-menu-caret-css.php::sgs_nav_menu_caret_css writes opacity on the block's __caret from submenuCaretOpacity, for the bar and drawer menus alike (the setting record measures it there). The classifier reads the property but refuses the row as ambiguous: the caret's selector is built from the function's $bem_root argument, so no css_element tells it apart from itemOpacity and submenuOpacity on the same (opacity, rest) slot. With no css_property the computed route never offers it for a draft caret's opacity."
+		},
+		{
+			"slug": "sgs/nav-drawer-menu",
+			"attr": "submenuCaretOpacityHover",
+			"fields": {
+				"css_property": "opacity",
+				"css_state": "hover"
+			},
+			"_reason": "2026-12-09: the hover twin of submenuCaretOpacity, written by the same function under the submenu root's :hover and keyboard-focus selectors; refused as ambiguous by the classifier for the same reason (the caret's selector comes from $bem_root)."
+		},
+		{
 			"slug": "sgs/nav-drawer-menu",
 			"attr": "submenuCaretSize",
 			"fields": {
