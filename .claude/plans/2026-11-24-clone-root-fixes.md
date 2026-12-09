@@ -216,7 +216,7 @@ Every "never built / half built / partly built" verdict was checked against the 
     - **S15:** the broken "built" requirements are recorded as broken here and in the ledger. The spec is left while the fixes land.
   - **Parked:** the "any of" form condition (Spec 04) is a task in `.claude/plans/2026-09-26-form-choiceflow-pipeline-and-analytics.md`.
 - **Requirements marked built that the 2026-11-24 proof showed broken (fixed by this plan; the spec Status lines stay until the fixes land):** Spec 48 §3.2 and FR-48-3 (the setting record), FR-48-6 rule Links (single-file draft links), FR-48A-13 (the structured breakpoint reader), FR-48-113 (the foundation command's end-to-end run), FR-48-55 (page map, ids, labels), FR-48-81 (hover holds), FR-48-94 (apply stops on rows the block can hold), §3.6 item 20 (state isolation in the walker).
-- **The 5% breakpoint snap stays for a threshold no block setting holds** (Spec 48 FR-48-50, Spec 32 FR-32-13: 1060 snaps to 1024). Bean ruled on 2026-12-09 that a block's own breakpoint setting takes the draft's exact width and is tried first.
+- **The 5% breakpoint snap stays for a threshold no block setting holds** (Spec 48 FR-48-50, Spec 32 FR-32-13: 1060 snaps to 1024). Bean ruled on 2026-12-09 that a block's own breakpoint setting takes the draft's exact width and is tried first (built; Spec 48 FR-48-50 Status).
 - **Blog posts:** an empty post body under the `single` template (Spec 48 FR-48-56, FR-48-96). Not reopened.
 - **Footer column headings (Bean 2026-11-25):** keep the heading in the list block's own part; fix the pairing.
 - **Visibility by screen width** follows FR-48-50 universally: the block's own breakpoint setting at the draft's exact width, else tier flags within 5% of a tier, else scoped Custom CSS.
