@@ -4,7 +4,7 @@
 // Pure function; no process list is read. Mutation list: tests/fixtures/tree-busy-commands/mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { busyCommands } from '../lib/tree.mjs';
+import { busyCommands, busyProcesses, reseedTarget } from '../lib/tree.mjs';
 
 test( 'MUST FAIL: a script argument naming a seed step is no reseed; the deploy and reseed scripts are', () => {
 	const lines = [
@@ -35,4 +35,41 @@ test( 'negative control: other Python scripts and empty input are quiet', () => 
 	assert.deepEqual( busyCommands( String.raw`python C:\repo\scripts\check-md-wrap.py --check` + '\npython -m http.server' ), [] );
 	assert.deepEqual( busyCommands( '' ), [] );
 	assert.deepEqual( busyCommands( String.raw`python C:\repo\scripts\reseed_notes.py` ), [], 'a script whose name only contains seed is not a reseed' );
+} );
+
+// busyProcesses: a reseed holds a run back only when it writes the database the run reads. On 2026-12-09 a builder's
+// `sgs-update-v2.py --db <its copy>` and the seeder it started stopped every Solve on the machine though neither touched
+// the shared database (MUST FAIL). A seeder names no database itself: its parent's --db, or an SGS_FRAMEWORK_DB
+// assignment on an ancestor's line, decides; with none it writes the shared one.
+const SHARED = String.raw`C:\Users\x\.claude\skills\sgs-wp-engine\sgs-framework.db`;
+const COPY = 'E:/sgs-tmp/tmp-ec-lens/fw.db';
+const update = { pid: 10, ppid: 1, cmd: String.raw`C:\Python313\python.exe plugins/sgs-blocks/scripts/sgs-update-v2.py --db ${ COPY }` };
+const seeder = { pid: 11, ppid: 10, cmd: String.raw`C:\Python313\python.exe E:\sgs-tmp\wt-ec-lens\plugins\sgs-blocks\scripts\seed-component-adoption.py --apply` };
+
+test( 'MUST FAIL: a reseed of another database copy, and the seeder it starts, hold nothing', () => {
+	assert.deepEqual( busyProcesses( [ update, seeder ], SHARED, SHARED ), [], 'MUST FAIL: the copy reseed stops a run on the shared database' );
+	assert.equal( reseedTarget( seeder, new Map( [ [ 10, update ], [ 11, seeder ] ] ), SHARED ), COPY );
+} );
+
+test( 'a reseed of the database this run reads holds it, named or by default', () => {
+	assert.equal( busyProcesses( [ update, seeder ], String.raw`e:\sgs-tmp\tmp-ec-lens\FW.db`, SHARED ).length, 2, 'the same copy, other slashes and case' );
+	const lone = { pid: 20, ppid: 5, cmd: 'python C:/repo/plugins/sgs-blocks/scripts/seed-component-adoption.py --apply' };
+	const npm = { pid: 5, ppid: 1, cmd: 'node npm-cli.js run build' };
+	assert.deepEqual( busyProcesses( [ npm, lone ], SHARED, SHARED ), [ lone.cmd ], 'no database named anywhere: the shared one' );
+	assert.deepEqual( busyProcesses( [ npm, lone ], COPY, SHARED ), [], 'a run on its own copy is not held by a shared reseed' );
+	const shared = { pid: 30, ppid: 1, cmd: `python sgs-update-v2.py --db="${ SHARED }" --stage 1` };
+	assert.equal( busyProcesses( [ shared ], SHARED, SHARED ).length, 1, 'a quoted --db= naming the shared database' );
+} );
+
+test( 'an ancestor that sets SGS_FRAMEWORK_DB decides a seeder\'s database; a deploy always holds', () => {
+	const bash = { pid: 40, ppid: 1, cmd: `bash -c "SGS_FRAMEWORK_DB=${ COPY } npm run build"` };
+	const npm = { pid: 41, ppid: 40, cmd: 'node npm-cli.js run build' };
+	const seed = { pid: 42, ppid: 41, cmd: 'python seed-component-adoption.py --apply' };
+	assert.deepEqual( busyProcesses( [ bash, npm, seed ], SHARED, SHARED ), [] );
+	const ps = { pid: 50, ppid: 1, cmd: `powershell -Command "$env:SGS_FRAMEWORK_DB='${ COPY }'; npm run build"` };
+	assert.deepEqual( busyProcesses( [ ps, { ...seed, pid: 51, ppid: 50 } ], SHARED, SHARED ), [] );
+	const deploy = { pid: 60, ppid: 1, cmd: `python plugins/sgs-blocks/scripts/build-deploy.py --target sandybrown --db ${ COPY }` };
+	assert.equal( busyProcesses( [ deploy ], SHARED, SHARED ).length, 1, 'a deploy holds whatever database it names' );
+	const loop = { pid: 70, ppid: 71, cmd: 'python seed_reference_data.py' };
+	assert.equal( busyProcesses( [ loop, { pid: 71, ppid: 70, cmd: 'x' } ], SHARED, SHARED ).length, 1, 'a parent loop ends' );
 } );

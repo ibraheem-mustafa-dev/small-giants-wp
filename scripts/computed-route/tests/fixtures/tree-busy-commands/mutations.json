@@ -46,5 +46,53 @@
   "find": "if ( 'build-deploy.py' === name && /\\s--gate-only(?=\\s|$)/.test( l ) && ! /\\s--editor-check(?=[\\s=]|$)/.test( l ) ) {",
   "replace": "if ( 'build-deploy.py' === name && /--gate-only/.test( l ) && ! /\\s--editor-check(?=[\\s=]|$)/.test( l ) ) {",
   "why": "the words inside another argument's value count as the flag"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "&& ( 'build-deploy.py' === scriptOf( p.cmd.trim() ) || samePath( reseedTarget( p, byPid, sharedDb ), ownDb ) ) )",
+  "replace": ")",
+  "why": "every reseed holds every run again, whichever database it writes"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "|| samePath( reseedTarget( p, byPid, sharedDb ), ownDb ) ) )",
+  "replace": "|| ! samePath( reseedTarget( p, byPid, sharedDb ), ownDb ) ) )",
+  "why": "the database comparison is reversed"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "&& ( 'build-deploy.py' === scriptOf( p.cmd.trim() ) || ",
+  "replace": "&& ( ",
+  "why": "a deploy that names another database no longer holds"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "for ( let p = proc; p && ! seen.has( p.pid ); p = byPid.get( p.ppid ) ) {",
+  "replace": "for ( let p = proc; p && ! seen.has( p.pid ); p = null ) {",
+  "why": "a seeder's parent's --db is not read"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "return sharedDb;\n}",
+  "replace": "return 'unnamed';\n}",
+  "why": "a reseed naming no database is taken as some other copy"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "const DB_NAMED = /(?:\\s--db(?:\\s+|=)|SGS_FRAMEWORK_DB\\s*=\\s*)(\"[^\"]+\"|'[^']+'|[^\\s\"';&|]+)/i;",
+  "replace": "const DB_NAMED = /(?:\\s--db(?:\\s+|=))(\"[^\"]+\"|'[^']+'|[^\\s\"';&|]+)/i;",
+  "why": "an ancestor's SGS_FRAMEWORK_DB assignment is not read"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "return m[ 1 ].replace( /^[\"']|[\"']$/g, '' );",
+  "replace": "return m[ 1 ];",
+  "why": "a quoted database path keeps its quotes"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "const n = ( p ) => path.resolve( String( p ) ).replace( /\\\\/g, '/' ).toLowerCase();",
+  "replace": "const n = ( p ) => String( p );",
+  "why": "the same database written with other slashes or case is another"
  }
 ]

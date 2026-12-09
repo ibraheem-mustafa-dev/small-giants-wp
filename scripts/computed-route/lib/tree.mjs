@@ -5,6 +5,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { assertSiteContact } from './site-contact.mjs';
 import { deepMerge } from './deep-merge.mjs';
+import { frameworkDbPath, sharedFrameworkDbPath } from './framework-db.mjs';
 
 export const REF_PREFIX = 'cr-ref-';
 
@@ -145,10 +146,11 @@ export function assertWritable( target, manifests ) {
 // arguments (render-check.py's `--seed-step`) is no reseed. A `build-deploy.py --gate-only` run is not a deploy: it builds
 // and gates in its own worktree and stops, uploading nothing and contacting no target, so it holds nothing here unless it
 // also carries `--editor-check`, which overwrites a local mirror's plugin and theme.
+const PYTHON_SCRIPT = /^"?[^"\s]*python[^"\s]*"?\s+"?([^"\s]+)/i;
+const scriptOf = ( l ) => String( PYTHON_SCRIPT.exec( l )?.[ 1 ] || '' ).split( /[\\/]/ ).pop().toLowerCase();
 export function busyCommands( lines ) {
-	const script = /^"?[^"\s]*python[^"\s]*"?\s+"?([^"\s]+)/i;
 	return String( lines || '' ).split( /\r?\n/ ).map( ( l ) => l.trim() ).filter( ( l ) => {
-		const name = String( script.exec( l )?.[ 1 ] || '' ).split( /[\\/]/ ).pop().toLowerCase();
+		const name = scriptOf( l );
 		if ( 'build-deploy.py' === name && /\s--gate-only(?=\s|$)/.test( l ) && ! /\s--editor-check(?=[\s=]|$)/.test( l ) ) {
 			return false;
 		}
@@ -156,8 +158,53 @@ export function busyCommands( lines ) {
 	} );
 }
 
+// The database a reseed process writes: the `--db` value or `SGS_FRAMEWORK_DB=` assignment on its own command line or on
+// the nearest ancestor's that names one, else the shared database. `sgs-update-v2.py --db <copy>` hands the copy to the
+// seeders it starts through $SGS_FRAMEWORK_DB, which no process list shows, so a seeder is judged by its parent's line.
+// procs: { pid, ppid, cmd }; byPid maps pid to proc.
+const DB_NAMED = /(?:\s--db(?:\s+|=)|SGS_FRAMEWORK_DB\s*=\s*)("[^"]+"|'[^']+'|[^\s"';&|]+)/i;
+export function reseedTarget( proc, byPid, sharedDb ) {
+	const seen = new Set();
+	for ( let p = proc; p && ! seen.has( p.pid ); p = byPid.get( p.ppid ) ) {
+		seen.add( p.pid );
+		const m = DB_NAMED.exec( p.cmd || '' );
+		if ( m ) {
+			return m[ 1 ].replace( /^["']|["']$/g, '' );
+		}
+	}
+	return sharedDb;
+}
+
+// Case and slashes ignored, so a false "same" only ever holds a run back.
+const samePath = ( a, b ) => {
+	const n = ( p ) => path.resolve( String( p ) ).replace( /\\/g, '/' ).toLowerCase();
+	return n( a ) === n( b );
+};
+
+// R-47-11: the command lines among `procs` ({ pid, ppid, cmd }) that can change what this process reads: every deploy
+// busyCommands names, and a reseed whose database (reseedTarget) is ownDb. A reseed of another database copy (a builder
+// proving a fix on its own copy) changes nothing this process reads, so it holds nothing.
+export function busyProcesses( procs, ownDb, sharedDb ) {
+	const byPid = new Map( procs.map( ( p ) => [ p.pid, p ] ) );
+	return procs.filter( ( p ) => busyCommands( p.cmd ).length
+		&& ( 'build-deploy.py' === scriptOf( p.cmd.trim() ) || samePath( reseedTarget( p, byPid, sharedDb ), ownDb ) ) )
+		.map( ( p ) => p.cmd.trim() );
+}
+
+// Every process on this machine as { pid, ppid, cmd }.
+function localProcesses() {
+	if ( 'win32' === process.platform ) {
+		// Full path: a Git Bash parent leaves PowerShell off PATH.
+		const out = execFileSync( path.join( process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' ), [ '-NoProfile', '-Command', 'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress' ], { encoding: 'utf8', timeout: 60000, maxBuffer: 64 * 1024 * 1024 } );
+		return [].concat( JSON.parse( out || '[]' ) ).map( ( r ) => ( { pid: r.ProcessId, ppid: r.ParentProcessId, cmd: r.CommandLine || '' } ) );
+	}
+	return execFileSync( 'ps', [ '-eo', 'pid=,ppid=,args=' ], { encoding: 'utf8' } ).split( /\r?\n/ ).map( ( l ) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec( l ) ).filter( Boolean )
+		.map( ( m ) => ( { pid: Number( m[ 1 ] ), ppid: Number( m[ 2 ] ), cmd: m[ 3 ] } ) );
+}
+
 // R-47-11: no deploy or reseed running on the host. build-deploy.py keeps no lock file, so this reads the host's
-// process list for its tar/rsync/wp steps and the local one for a running build-deploy.py or framework reseed.
+// process list for its tar/rsync/wp steps and the local one for a running build-deploy.py or a reseed of this process's
+// framework database (busyProcesses).
 export function assertQuiet( sshArgs = [ '-i', path.join( process.env.HOME || process.env.USERPROFILE, '.ssh', 'id_ed25519' ), '-p', '65002', '-o', 'ConnectTimeout=20', 'u945238940@141.136.39.73' ], run = execFileSync ) {
 	// sshArgs null: a local mirror, no remote host to check.
 	null !== sshArgs && assertSiteContact( { readOnly: true } );
@@ -165,10 +212,7 @@ export function assertQuiet( sshArgs = [ '-i', path.join( process.env.HOME || pr
 	if ( remote ) {
 		throw new Error( `R-47-11: the host is busy (a deploy is unpacking):\n${ remote }` );
 	}
-	const local = busyCommands( process.platform === 'win32'
-		// Full path: a Git Bash parent leaves PowerShell off PATH.
-		? execFileSync( path.join( process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' ), [ '-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'python' } | ForEach-Object { $_.CommandLine }" ], { encoding: 'utf8', timeout: 60000 } )
-		: execFileSync( 'sh', [ '-c', "ps -eo args | grep -i python | grep -v grep || true" ], { encoding: 'utf8' } ) ).join( '\n' );
+	const local = busyProcesses( localProcesses(), frameworkDbPath(), sharedFrameworkDbPath() ).join( '\n' );
 	if ( local ) {
 		throw new Error( `R-47-11: a deploy or reseed is running on this machine:\n${ local }` );
 	}

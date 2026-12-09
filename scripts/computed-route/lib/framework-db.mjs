@@ -5,3 +5,4 @@ const require = createRequire( import.meta.url );
 const twin = require( '../../../plugins/sgs-blocks/scripts/lib/framework-db.js' );
 
 export const frameworkDbPath = twin.frameworkDbPath;
+export const sharedFrameworkDbPath = twin.sharedFrameworkDbPath;
