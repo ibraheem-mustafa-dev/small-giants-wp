@@ -43,23 +43,14 @@
 // eslint-disable-next-line import/no-unresolved -- a webpack external: the script module `@sgs/nav-store` (one copy per page).
 import '@sgs/nav-store';
 import '../../shared/nav-interactivity/mega-disclosure';
+import {
+	normalisePath,
+	panelLinkIsCurrent,
+} from '../../shared/nav-interactivity/current-page';
 import { initNavIndicator } from '../../shared/effects/nav-indicator';
 import { initLabelMagnet } from '../../shared/effects/label-magnet';
 import initPanelMotionState from './panel-motion-state';
 import initBurgerMotionState from './burger-motion-state';
-
-/**
- * Normalise a path the same way render.php's items do: no trailing slash,
- * '' for the root, so a comparison against `location.pathname` is exact.
- *
- * @param {string} pathname A URL pathname.
- * @return {string} Normalised path.
- */
-function normalisePath( pathname ) {
-	return pathname.endsWith( '/' ) && pathname !== '/'
-		? pathname.replace( /\/$/, '' )
-		: pathname;
-}
 
 /**
  * Mark the current-page link (if any) inside one `.sgs-nav-bar-menu` bar.
@@ -90,13 +81,7 @@ function markCurrentPage( root ) {
 	root.querySelectorAll( '.sgs-nav-bar-menu__mega' ).forEach( ( mega ) => {
 		const hasCurrent = Array.from(
 			mega.querySelectorAll( '[data-sgs-mega-panel] a[href]' )
-		).some( ( anchor ) => {
-			if ( anchor.origin !== window.location.origin ) {
-				return false;
-			}
-			const path = normalisePath( anchor.pathname );
-			return path !== '' && path === current;
-		} );
+		).some( ( anchor ) => panelLinkIsCurrent( anchor, current ) );
 		mega.toggleAttribute( 'data-sgs-nav-has-current', hasCurrent );
 	} );
 }

@@ -30,19 +30,10 @@
  */
 
 import { DRAWER_PHASE_EVENT } from '../../shared/nav-interactivity/drawer-lifecycle';
-
-/**
- * Normalise a path the same way render.php's items do: no trailing slash,
- * '' for the root, so a comparison against `location.pathname` is exact.
- *
- * @param {string} pathname A URL pathname.
- * @return {string} Normalised path.
- */
-function normalisePath( pathname ) {
-	return pathname.endsWith( '/' ) && pathname !== '/'
-		? pathname.replace( /\/$/, '' )
-		: pathname;
-}
+import {
+	normalisePath,
+	panelLinkIsCurrent,
+} from '../../shared/nav-interactivity/current-page';
 
 /**
  * Mark the current-page link (if any) inside one `.sgs-nav-drawer-menu` list.
@@ -74,13 +65,7 @@ function markCurrentPage( root ) {
 			}
 			const hasCurrent = Array.from(
 				body.querySelectorAll( 'a[href]' )
-			).some( ( anchor ) => {
-				if ( anchor.origin !== window.location.origin ) {
-					return false;
-				}
-				const path = normalisePath( anchor.pathname );
-				return path !== '' && path === current;
-			} );
+			).some( ( anchor ) => panelLinkIsCurrent( anchor, current ) );
 			row.toggleAttribute( 'data-sgs-nav-has-current', hasCurrent );
 		}
 	);
