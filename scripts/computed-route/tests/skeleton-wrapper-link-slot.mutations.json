@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/skeleton-wrapper-link-slot.mjs",
-		"find": "} else if ( ! [ calibrated?.slot, ...( calibrated?.slots || [] ) ].includes( entry.slot ) ) {",
+		"find": "} else if ( null === at ) {",
 		"replace": "} else if ( false ) {",
 		"why": "a slot the calibration never measured is written"
 	},
@@ -42,10 +42,10 @@
 		"why": "the unwrap guard ignores the link slot, so a link that sizes its logo stays a container"
 	},
 	{
-		"file": "lib/skeleton-write-slots.mjs",
-		"find": "if ( ! calibrated || ! [ calibrated.slot, ...( calibrated.slots || [] ) ].includes( s.slot ) ) {",
-		"replace": "if ( ! s ) {",
-		"why": "a sized link is dissolved though no calibrated link slot reads its width"
+		"file": "lib/skeleton-wrapper-link-slot.mjs",
+		"find": "slots.includes( slot ) ? slot : slots.includes( '' ) ? '' : null;",
+		"replace": "true ? slot : slots.includes( '' ) ? '' : null;",
+		"why": "a link part the calibration never measured is read, so the root reads nothing"
 	},
 	{
 		"file": "lib/skeleton-write-slots.mjs",
@@ -79,7 +79,7 @@
 	},
 	{
 		"file": "lib/skeleton-wrapper-link-slot.mjs",
-		"find": "expected.filter( ( x ) => x?.slot === entry.slot ).forEach(",
+		"find": "expected.filter( ( x ) => x?.slot === entry.slot || LINK_ROOT_SLOT === x?.slot ).forEach(",
 		"replace": "[].forEach(",
 		"why": "a dissolved link no logo took is silent"
 	},
@@ -109,8 +109,56 @@
 	},
 	{
 		"file": "lib/skeleton-write-slots.mjs",
-		"find": "const looks = linkSlotLooks( { slot: s.slot, settings, paint: ctx.calParts?.( s.block )?.elements ?? null,",
-		"replace": "const looks = linkSlotLooks( { slot: s.slot, settings, paint: null,",
+		"find": "const looks = linkSlotLooks( { slot: at, settings, paint: ctx.calParts?.( s.block )?.elements ?? null,",
+		"replace": "const looks = linkSlotLooks( { slot: at, settings, paint: null,",
 		"why": "the guard never reads the part's default paint"
+	},
+	{
+		"file": "lib/skeleton-wrapper-link-slot.mjs",
+		"find": "slots.includes( slot ) ? slot : slots.includes( '' ) ? '' : null;",
+		"replace": "slots.includes( slot ) ? slot : null;",
+		"why": "a size the record paints on the root is read by nothing (the cause of IN-025)"
+	},
+	{
+		"file": "lib/skeleton-wrapper-link-slot.mjs",
+		"find": "slots.includes( slot ) ? slot : slots.includes( '' ) ? '' : null;",
+		"replace": "slots.includes( '' ) ? '' : slots.includes( slot ) ? slot : null;",
+		"why": "the root is preferred over a calibrated link part"
+	},
+	{
+		"file": "lib/skeleton-wrapper-link-slot.mjs",
+		"find": "return ! calibrated ? null :",
+		"replace": "return ! calibrated ? '' :",
+		"why": "an uncalibrated setting is read at the root"
+	},
+	{
+		"file": "lib/skeleton-wrapper-link-slot.mjs",
+		"find": "} else if ( rootLooks.length ) {",
+		"replace": "} else {",
+		"why": "a link with no look for the root still gets a draftLinkRoot"
+	},
+	{
+		"file": "lib/skeleton-wrapper-link-slot.mjs",
+		"find": "const rootLooks = expected.filter( ( x ) => LINK_ROOT_SLOT === x?.slot )",
+		"replace": "const rootLooks = expected.filter( ( x ) => true )",
+		"why": "a record for the link part counts as a root read"
+	},
+	{
+		"file": "lib/skeleton-write-slots.mjs",
+		"find": "return { node: kids[ 0 ].key, slot: '' === at ? LINK_ROOT_SLOT : at, looks };",
+		"replace": "return { node: kids[ 0 ].key, slot: at, looks };",
+		"why": "the root record names an empty slot, which the paint check refuses"
+	},
+	{
+		"file": "lib/skeleton-paint-conservation.mjs",
+		"find": "( node?.draftLinkRoot?.looks || [] ).length > 0 && named.every( ( l ) => node.draftLinkRoot.looks.includes( l ) )",
+		"replace": "!! node?.draftLinkRoot",
+		"why": "a root that does not read every look passes the paint check"
+	},
+	{
+		"file": "lib/skeleton-paint-conservation.mjs",
+		"find": "( node?.draftLinkRoot?.looks || [] ).length > 0 && named.every( ( l ) => node.draftLinkRoot.looks.includes( l ) )",
+		"replace": "true",
+		"why": "a node with no draftLinkRoot passes the paint check"
 	}
 ]

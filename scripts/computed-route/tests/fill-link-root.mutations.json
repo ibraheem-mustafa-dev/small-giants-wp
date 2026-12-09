@@ -1,0 +1,98 @@
+[
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "const ours = ( p ) => looks.includes( lookOfProperty( p ) );",
+		"replace": "const ours = ( p ) => true;",
+		"why": "every property of the link replaces the root's, its colour included"
+	},
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "Object.keys( root ).filter( ours ).forEach( ( p ) => delete root[ p ] );\n\t\t\t\tObject.keys( link )",
+		"replace": "Object.keys( link )",
+		"why": "a root property of the looks the link does not read stays beside the link's"
+	},
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "const own = Object.entries( declared[ rootId ] || {} ).filter( ( [ p ] ) => ! ours( p ) );",
+		"replace": "const own = Object.entries( declared[ rootId ] || {} );",
+		"why": "the image's declared 100% stays the root's declared width"
+	},
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "const taken = Object.entries( declared[ linkId ] || {} ).filter( ( [ p ] ) => ours( p ) );",
+		"replace": "const taken = [];",
+		"why": "the link's declared size never reaches the root"
+	},
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "Object.keys( series ).filter( ours ).forEach( ( p ) => ( root[ p ] = series[ p ] ) );",
+		"replace": "",
+		"why": "the 16px sweep keeps the image's width"
+	},
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "if ( series && at.length ) {",
+		"replace": "if ( series ) {",
+		"why": "a link read at no width still replaces the root's sweep"
+	},
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "rec.targets = rec.targets.filter( ( t ) => t.id !== linkId );",
+		"replace": "",
+		"why": "the link's target stays for later passes to resolve"
+	},
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "\t\t\tdelete reads.widths[ w ]?.[ linkId ];\n",
+		"replace": "\n",
+		"why": "the link's reads stay"
+	},
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "if ( ! Array.isArray( looks ) || ! looks.length || ! rec.targets.some( ( t ) => t.id === linkId ) ||",
+		"replace": "if ( ! Array.isArray( looks ) ||",
+		"why": "a node whose link is no target is folded"
+	},
+	{
+		"file": "lib/fill-link-root.mjs",
+		"find": "if ( link && root ) {",
+		"replace": "if ( root ) {",
+		"why": "a width the link is not drawn at wipes the root's own size"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "node.draftLinkRoot?.ref && rec.targets.push(",
+		"replace": "false && rec.targets.push(",
+		"why": "the link is never read"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "'tpl' !== finderKind( node.draftLinkRoot?.ref ) ||",
+		"replace": "",
+		"why": "a selector finder, which jobsFor would not resolve outside the root, passes"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "! node.draftLinkRoot.looks.length ||",
+		"replace": "",
+		"why": "a link root with no looks passes"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "|| ! node.draftLinkRoot.looks.every( isStr ) ) ) {",
+		"replace": ") ) {",
+		"why": "an empty look name passes"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "if ( undefined !== node.draftLinkRoot && ( undefined === node.draftRef ||",
+		"replace": "if ( undefined !== node.draftLinkRoot && (",
+		"why": "a link root on a node with no draftRef passes"
+	},
+	{
+		"file": "lib/ledger-pairs.mjs",
+		"find": " || LINK_ROOT_SLOT === t.slot ) {",
+		"replace": " ) {",
+		"why": "the ledger pairs the link with a live slot that does not exist"
+	}
+]

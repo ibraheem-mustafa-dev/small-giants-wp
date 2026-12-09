@@ -69,6 +69,7 @@ import { surfaceKey } from './lib/manifest-build.mjs';
 import { pictureBoxReads } from './lib/fill-picture-box.mjs';
 import { sumAbsorbedPadding } from './lib/fill-absorbed.mjs';
 import { stackOverlayLayers } from './lib/fill-overlay-stack.mjs';
+import { foldLinkRoot } from './lib/fill-link-root.mjs';
 import { addDefectLooks } from './lib/fill-state-defect.mjs';
 import { draftDefectsFile, writeDraftDefects } from './lib/draft-defects-file.mjs';
 import { presetWrites, dropPresetMotion } from './lib/fill-preset.mjs';
@@ -271,6 +272,8 @@ export async function fillSurface( o ) {
 		sumAbsorbedPadding( reads, nodes ).forEach( ( line ) => log( `absorbed wrapper: ${ line }` ) );
 		// The layers a block took in as its overlay are one stack at the overlay's slot, the top layer first.
 		stackOverlayLayers( reads, nodes ).forEach( ( line ) => log( `overlay stack: ${ line }` ) );
+		// A link round a block that sizes it (a logo's link) is the root's box: the root reads its size and side margins there.
+		foldLinkRoot( reads, nodes ).forEach( ( line ) => log( `link root: ${ line }` ) );
 		// A child host read at the node's own element leaves the root's properties to the root's read.
 		dropSharedReads( reads, nodes ).forEach( ( line ) => log( `one box: ${ line }` ) );
 		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent } );

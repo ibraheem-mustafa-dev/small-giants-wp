@@ -4,7 +4,7 @@
 // The draft sizes the logo by its link (`<a style="width:240px; max-width:100%">` round an image of `width:100%`); with the link
 // dissolved and no slot, Fill read the image's `100%` (which no setting holds) and the logo filled its column.
 // The slot path is one of the setting's own calibrated slots, never a path the calibration did not measure.
-import { lookOfProperty, looksOfEntry } from './skeleton-paint-conservation.mjs';
+import { lookOfProperty, looksOfEntry, LINK_ROOT_SLOT } from './skeleton-paint-conservation.mjs';
 
 const low = ( v ) => String( v ?? '' ).trim().toLowerCase();
 // The one longhand a shorthand declared as a lone keyword sets (`text-decoration: none` draws no line), so such a shorthand is
@@ -36,27 +36,42 @@ export function linkSlotLooks( { slot, settings = {}, paint = null, declared = {
 	return [ ...looks ];
 }
 
+// Where a dissolved link round a block is read for the rule's setting (`calibrated`: the block's calibration of that setting):
+// at the block's link part `slot` when the setting is calibrated there, else at the block's root ('') when it is calibrated
+// there only (the record paints the logo's width on its root: the link that sizes the logo is the logo's own box, which the
+// root draws), else null. A link read at the root is the node's `draftLinkRoot` ({ ref: its finder, looks: the looks the root
+// reads of it }), which Fill reads in place of the root's own element for those looks (lib/fill-link-root.mjs).
+export function linkSlotOf( calibrated, slot ) {
+	const slots = [ calibrated?.slot, ...( calibrated?.slots || [] ) ];
+	return ! calibrated ? null : slots.includes( slot ) ? slot : slots.includes( '' ) ? '' : null;
+}
+
 // rule: the unwrapping rule's decisions ({ linkSlots: [ { block, setting, slot } ] }); e: the unwrapped element; built: the nodes
 // the unwrapped element's children became; calSettings( block ): the block's calibrated settings; finder( e ): the walker finder;
 // expected: the verdict's `link-slot` records (lib/skeleton-rules.mjs::ruleFor's unwrap guard dissolved the element on the
 // prediction that a block of `rules.<rule>.linkSlots` built under it takes it at `slot`).
-// Gives the one node of a listed block its `draftSlots` entry (and the row's) and returns { notes }: a note says when the
+// Gives the one node of a listed block its `draftSlots` entry at the link part, or its `draftLinkRoot` when the setting is
+// calibrated at the root only and the guard recorded looks read there (a link with no look of its own to give is no read), and
+// returns { notes }: a note says when the
 // prediction failed, so the looks the guard took as read there are read by nothing (the conservation check fails the record).
 export function wrapperLinkSlot( { rule, e, built, calSettings, finder, expected = [] } ) {
 	const out = { notes: [] };
 	for ( const entry of rule?.linkSlots || [] ) {
 		const nodes = ( built || [] ).filter( ( n ) => n?.name === entry.block );
 		if ( ! nodes.length ) {
-			expected.filter( ( x ) => x?.slot === entry.slot ).forEach( ( x ) => out.notes.push( `the link was dissolved for the ${ entry.block } link slot, but its children built no ${ entry.block } block: its ${ [].concat( x.looks || [] ).join( ', ' ) } is read by nothing` ) );
+			expected.filter( ( x ) => x?.slot === entry.slot || LINK_ROOT_SLOT === x?.slot ).forEach( ( x ) => out.notes.push( `the link was dissolved for the ${ entry.block } link slot, but its children built no ${ entry.block } block: its ${ [].concat( x.looks || [] ).join( ', ' ) } is read by nothing` ) );
 			continue;
 		}
-		const calibrated = calSettings( entry.block )?.[ entry.setting ];
+		const at = linkSlotOf( calSettings( entry.block )?.[ entry.setting ], entry.slot );
+		const rootLooks = expected.filter( ( x ) => LINK_ROOT_SLOT === x?.slot ).flatMap( ( x ) => [].concat( x.looks || [] ) );
 		if ( 1 !== nodes.length ) {
 			out.notes.push( `the link holds ${ nodes.length } ${ entry.block } blocks, so its look is read for none of them` );
-		} else if ( ! [ calibrated?.slot, ...( calibrated?.slots || [] ) ].includes( entry.slot ) ) {
-			out.notes.push( `the calibration has no ${ entry.slot } slot for ${ entry.setting }, so the unwrapped link's look is not read` );
-		} else {
+		} else if ( null === at ) {
+			out.notes.push( `the calibration has no ${ entry.slot } slot and no root for ${ entry.setting }, so the unwrapped link's look is not read` );
+		} else if ( '' !== at ) {
 			nodes[ 0 ].draftSlots = { ...nodes[ 0 ].draftSlots, [ entry.slot ]: finder( e ) };
+		} else if ( rootLooks.length ) {
+			nodes[ 0 ].draftLinkRoot = { ref: finder( e ), looks: [ ...new Set( rootLooks ) ] };
 		}
 	}
 	return out;

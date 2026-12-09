@@ -8,8 +8,8 @@ import { specHit } from './skeleton-facts.mjs';
 import { bandSetting } from './fill-band.mjs';
 import { absorbSlot, onlyContent } from './skeleton-absorb-wrapper.mjs';
 import { overlayOf } from './skeleton-overlay-layer.mjs';
-import { linkSlotLooks } from './skeleton-wrapper-link-slot.mjs';
-import { styleOf } from './skeleton-paint-conservation.mjs';
+import { linkSlotLooks, linkSlotOf } from './skeleton-wrapper-link-slot.mjs';
+import { styleOf, LINK_ROOT_SLOT } from './skeleton-paint-conservation.mjs';
 import { renderedWidths } from './element-facts.mjs';
 import { besideStrips, insideStrips, mergeWidthAlternatives, slotPlan } from './skeleton-header-slots.mjs';
 import { buildFooterRows as footerRowsOf, sideBySide } from './skeleton-footer-slots.mjs';
@@ -231,7 +231,8 @@ export function makeSlotRows( ctx ) {
 		return { all: framed || ( !! slot && ! host.node.draftSlots?.[ slot ] ), band, sizing: linkSizing( e, r, parentBlock, declared ) };
 	}
 	// The part of the one block a dissolved wrapper holds that reads the wrapper (rules.<rule>.linkSlots,
-	// lib/skeleton-wrapper-link-slot.mjs: a link round one logo is the logo's link part): { node: the block's element key, slot,
+	// lib/skeleton-wrapper-link-slot.mjs: a link round one logo is the logo's link part, or its root when the setting is
+	// calibrated at the root only, linkSlotOf): { node: the block's element key, slot (LINK_ROOT_SLOT for the root),
 	// looks: the looks the part reads (linkSlotLooks) }, or null. The block is classified as the build classifies it (under
 	// `parentBlock`), and a lone child the build dissolves too (a bare span round the logo) hands on its own lone child, since
 	// the logo's node is then built straight under the link. wrapperLinkSlot checks the prediction once the children are built.
@@ -244,12 +245,12 @@ export function makeSlotRows( ctx ) {
 		const top = 1 === kids.length ? cls.classify( kids[ 0 ], parentBlock ) : null;
 		const s =top && ! top.action ? entries.find( ( x ) => top.candidates?.[ 0 ]?.block === x.block ) : null;
 		const settings = s ? calSettings( s.block ) || {} : {};
-		const calibrated = s ? settings[ s.setting ] : null;
-		if ( ! calibrated || ! [ calibrated.slot, ...( calibrated.slots || [] ) ].includes( s.slot ) ) {
+		const at = s ? linkSlotOf( settings[ s.setting ], s.slot ) : null;
+		if ( null === at ) {
 			return null;
 		}
-		const looks = linkSlotLooks( { slot: s.slot, settings, paint: ctx.calParts?.( s.block )?.elements ?? null, declared: { ...styleOf( e.attrs?.style ), ...declared }, widths: renderedWidths( e ) } );
-		return { node: kids[ 0 ].key, slot: s.slot, looks };
+		const looks = linkSlotLooks( { slot: at, settings, paint: ctx.calParts?.( s.block )?.elements ?? null, declared: { ...styleOf( e.attrs?.style ), ...declared }, widths: renderedWidths( e ) } );
+		return { node: kids[ 0 ].key, slot: '' === at ? LINK_ROOT_SLOT : at, looks };
 	}
 	return { buildHeaderRows, buildFooterRows, hostSlot, bandWrapper, unwrapReads, absorbInto, overlayInto };
 }

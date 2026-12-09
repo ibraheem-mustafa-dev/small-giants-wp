@@ -7,7 +7,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decisionsProblems } from '../lib/skeleton-facts.mjs';
-import { wrapperLinkSlot } from '../lib/skeleton-wrapper-link-slot.mjs';
+import { wrapperLinkSlot, linkSlotOf } from '../lib/skeleton-wrapper-link-slot.mjs';
+import { LINK_ROOT_SLOT, checkRecords } from '../lib/skeleton-paint-conservation.mjs';
 import { facts, N, run, find, REPO } from './fixtures/skeleton-widgets/build.mjs';
 
 const LINK = '.sgs-responsive-logo__link';
@@ -141,12 +142,25 @@ test( 'wrapperLinkSlot: other blocks built under the link are untouched, and an 
 	wrapperLinkSlot( { rule: { linkSlots: [ { block: logoBlock, setting: 'width', slot: LINK } ] }, e: {}, built: [ other, logo ], calSettings: () => CAL, finder: () => 'F' } );
 	assert.equal( other.draftSlots, undefined );
 	assert.deepEqual( logo.draftSlots, { [ LINK ]: 'F' } );
-	// Called directly with a calibration that never reached the link part, the writer gives no slot and says why (the guard
-	// refuses such an unwrap first, so a proposal never gets here).
+	// Called directly with a calibration that reached neither the link part nor the root, the writer gives no slot and says why
+	// (the guard refuses such an unwrap first, so a proposal never gets here).
 	const unmeasured = { name: logoBlock };
-	const said = wrapperLinkSlot( { rule: { linkSlots: [ { block: logoBlock, setting: 'width', slot: LINK } ] }, e: {}, built: [ unmeasured ], calSettings: () => ( { width: { slot: '', slots: [ '' ], property: 'width' } } ), finder: () => 'F' } );
+	const said = wrapperLinkSlot( { rule: { linkSlots: [ { block: logoBlock, setting: 'width', slot: LINK } ] }, e: {}, built: [ unmeasured ], calSettings: () => ( { width: { slot: '.sgs-responsive-logo__picture', property: 'width' } } ), finder: () => 'F' } );
 	assert.equal( unmeasured.draftSlots, undefined );
-	assert.match( said.notes[ 0 ], /the calibration has no \.sgs-responsive-logo__link slot for width/ );
+	assert.equal( unmeasured.draftLinkRoot, undefined );
+	assert.match( said.notes[ 0 ], /the calibration has no \.sgs-responsive-logo__link slot and no root for width/ );
+	// Calibrated at the root only, the link is read there when the guard recorded looks for it, and is no read when it gave none
+	// (a header link that declares no size of its own): no key and no note.
+	const rootOnly = () => ( { width: { slot: '', slots: [ '' ], property: 'width' } } );
+	const quiet = { name: logoBlock };
+	assert.deepEqual( wrapperLinkSlot( { rule: { linkSlots: [ { block: logoBlock, setting: 'width', slot: LINK } ] }, e: {}, built: [ quiet ], calSettings: rootOnly, finder: () => 'F', expected: [ { kind: 'link-slot', node: 'Root/3#0', slot: LINK, looks: [ 'width' ] } ] } ).notes, [] );
+	assert.equal( quiet.draftLinkRoot, undefined, 'a record for the link part is no read at the root' );
+	assert.equal( quiet.draftSlots, undefined );
+	const sized = { name: logoBlock };
+	const expected = [ { kind: 'link-slot', node: 'Root/3#0', slot: LINK_ROOT_SLOT, looks: [ 'width', 'margin-auto' ] } ];
+	assert.deepEqual( wrapperLinkSlot( { rule: { linkSlots: [ { block: logoBlock, setting: 'width', slot: LINK } ] }, e: {}, built: [ sized ], calSettings: rootOnly, finder: () => 'F', expected } ).notes, [] );
+	assert.deepEqual( sized.draftLinkRoot, { ref: 'F', looks: [ 'width', 'margin-auto' ] } );
+	assert.equal( sized.draftSlots, undefined );
 	const none = { name: logoBlock };
 	assert.deepEqual( wrapperLinkSlot( { rule: undefined, e: {}, built: [ none ], calSettings: () => CAL, finder: () => 'F' } ), { notes: [] } );
 	assert.equal( none.draftSlots, undefined );
@@ -161,4 +175,55 @@ test( 'MUST FAIL: the rule names a setting of the logo block and a slot path', (
 	assert.deepEqual( bad( [ { block: logoBlock, setting: 'width', slot: LINK } ] ), [] );
 	assert.equal( bad( [ { block: logoBlock, setting: 'noSuchSetting', slot: LINK } ] ).length, 1 );
 	assert.equal( bad( [ { block: logoBlock, setting: 'width', slot: 'link' } ] ).length, 1 );
+} );
+
+// The calibration the setting record holds today (2026-12-09): the logo's width, ceiling and margin are all painted on its
+// root, `width: var( --logo-width, 100% )`, so no part between the root and the picture takes the link's size.
+const ROOT_CAL = { width: { slot: '', slots: [ '' ], property: 'width' }, maxWidth: { slot: '', slots: [ '' ], property: 'max-width' }, margin: { slot: '', slots: [ '' ], property: 'margin' } };
+const rootCal = { calSettings: ( b ) => ( b === logoBlock ? ROOT_CAL : {} ) };
+
+test( 'MUST FAIL: a link that sizes its logo is read at the logo\'s root when the record paints the size there', () => {
+	// The footer's brand column: a link of 240px, capped at its column and centred, round a logo of width 100%, beside the
+	// column's paragraph. Before this the link was dissolved with its size read by nothing and the logo filled its column.
+	const { link, logo } = outcome( 'display:block;width:240px;max-width:100%;margin:0 auto', rootCal );
+	assert.equal( link.action, 'unwrap' );
+	// A ceiling of 100% caps nothing, so it is no look of the link's (lib/skeleton-paint-conservation.mjs::paintsBox).
+	assert.deepEqual( logo.draftLinkRoot, { ref: { tpl: 'Root/2#0' }, looks: [ 'width', 'margin-auto' ] } );
+	assert.equal( logo.draftSlots, undefined, 'the root is the draftRef: no part slot is named' );
+	assert.deepEqual( link.conserve, [ { kind: 'link-slot', node: 'Root/3#0', slot: LINK_ROOT_SLOT, looks: [ 'width', 'margin-auto' ] } ] );
+	// The record is one the paint check verifies against the node's draftLinkRoot.
+	const nodes = new Map( [ [ 'Root/3#0', logo ] ] );
+	assert.deepEqual( checkRecords( link.conserve, { looks: [ 'width', 'margin-auto' ], nodes } ).bad, [] );
+	// A ceiling that caps is read there too.
+	assert.deepEqual( outcome( 'width:240px;max-width:320px', rootCal ).logo.draftLinkRoot.looks, [ 'width', 'max-width' ] );
+} );
+
+test( 'negative controls: the root reads only the looks the link gives it, and never a box the link paints', () => {
+	// A width alone: only the width goes to the root.
+	assert.deepEqual( outcome( 'width:240px', rootCal ).logo.draftLinkRoot, { ref: { tpl: 'Root/2#0' }, looks: [ 'width' ] } );
+	// A pill round the logo is paint the root's size settings do not read: the link stays a node and the logo reads no link.
+	const pill = outcome( 'width:240px;background:#fff;padding:8px 10px;border-radius:14px', { calSettings: ( b ) => ( b === logoBlock ? { width: ROOT_CAL.width } : {} ) } );
+	assert.equal( pill.link.action, null );
+	assert.equal( pill.logo.draftLinkRoot, undefined );
+	// A link part calibrated for the width still takes the link there (the part is preferred), so the root reads nothing of it.
+	const both = outcome( 'width:240px' );
+	assert.deepEqual( both.logo.draftSlots, { [ LINK ]: { tpl: 'Root/2#0' } } );
+	assert.equal( both.logo.draftLinkRoot, undefined );
+	// A link round two logos is kept as their container and reads into neither root.
+	const r = run( page( 2 ), 'class Component {}', rootCal );
+	assert.ok( find( r.skeleton, ( x ) => x.name === logoBlock ).every( ( n ) => undefined === n.draftLinkRoot ) );
+} );
+
+test( 'linkSlotOf: the link part when calibrated there, else the root, else none; the paint check refuses a root that does not read the looks', () => {
+	assert.equal( linkSlotOf( { slot: '', slots: [ '', LINK ] }, LINK ), LINK );
+	assert.equal( linkSlotOf( { slot: '', slots: [ '' ] }, LINK ), '' );
+	assert.equal( linkSlotOf( { slot: '' }, LINK ), '' );
+	assert.equal( linkSlotOf( { slot: '.sgs-responsive-logo__picture' }, LINK ), null );
+	assert.equal( linkSlotOf( undefined, LINK ), null );
+	const rec = [ { kind: 'link-slot', node: 'K', slot: LINK_ROOT_SLOT, looks: [ 'width', 'margin-auto' ] } ];
+	const check = ( node ) => checkRecords( rec, { looks: [ 'width', 'margin-auto' ], nodes: new Map( node ? [ [ 'K', node ] ] : [] ) } ).bad;
+	assert.deepEqual( check( { draftLinkRoot: { ref: { tpl: 'L' }, looks: [ 'width', 'margin-auto' ] } } ), [] );
+	assert.equal( check( { draftLinkRoot: { ref: { tpl: 'L' }, looks: [ 'width' ] } } ).length, 1, 'a root that does not read the margin' );
+	assert.equal( check( { draftSlots: { [ LINK_ROOT_SLOT ]: { tpl: 'L' } } } ).length, 1, 'no draftLinkRoot' );
+	assert.equal( check( null ).length, 1, 'no node' );
 } );

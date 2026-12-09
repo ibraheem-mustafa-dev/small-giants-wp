@@ -183,6 +183,9 @@ export const loopOf = ( key ) => String( key ).replace( /#\d+$/, '' );
 // The looks a band wrapper finder reads: Fill reads a dissolved wrapper's box only, as evidence of the content band's width
 // (lib/fill-band.mjs), so its cap and centring are conserved and its paint is not.
 export const BAND_LOOKS = [ 'width', 'max-width', 'margin-auto' ];
+// The slot a `link-slot` record names when the block reads the dissolved link at its root (the node's `draftLinkRoot`,
+// lib/skeleton-wrapper-link-slot.mjs::linkSlotOf), and the slot name of that link's target in Fill (lib/fill-link-root.mjs).
+export const LINK_ROOT_SLOT = '>link-root';
 const BAND_KEY = 'draftBandWrappers';
 
 // The draft elements a skeleton tree names, by what the finder reads: Map( key -> 'full' | 'band' ). Every `{ tpl }` finder
@@ -343,7 +346,7 @@ export const INHERITED_LOOKS = [ 'text-centre' ];
 //                 draftSlots names a finder at `slot`.
 //   link-slot     the block at `node` draws the dissolved element as its own part at `slot`, which reads `looks` (a logo's
 //                 link part: lib/skeleton-wrapper-link-slot.mjs). Verified when that node is in the skeleton and its
-//                 draftSlots names a finder at `slot`.
+//                 draftSlots names a finder at `slot`; at the root (`slot` LINK_ROOT_SLOT), when its draftLinkRoot reads every one of `looks`.
 //   overlay       the block at `node` took the element in as its overlay (lib/skeleton-overlay-layer.mjs): the element is one of
 //                 the layers of that node's `draftOverlay` at `slot`, whose `setting` carries `looks` (with `settings`, the
 //                 overlay's others). Verified when that node is in the skeleton and its draftOverlay at `slot` lists `layer`.
@@ -454,7 +457,7 @@ export function checkRecords( records, { looks, nodes, below = false, calibratio
 			out.bad.push( bandWhy );
 			continue;
 		}
-		const ok = 'setting' === rec.kind ? !! node && ( undefined !== node.attributes?.[ rec.setting ] || undefined !== node.decided?.[ rec.setting ] ) : 'absorbed' === rec.kind || 'link-slot' === rec.kind ? !! node?.draftSlots?.[ rec.slot ] : 'overlay' === rec.kind ? rec.slot === node?.draftOverlay?.slot && !! node.draftSlots?.[ rec.slot ] && ( node.draftOverlay.layers || [] ).some( ( f ) => rec.layer === f?.tpl ) : 'format' === rec.kind ? !! node && Object.values( node.attributes || {} ).some( ( v ) => 'string' === typeof v && v.includes( `<${ rec.format }>` ) ) : 'inherited' === rec.kind ? below && named.every( ( l ) => INHERITED_LOOKS.includes( l ) ) : 'host-band' === rec.kind ? !! node && named.every( ( l ) => BAND_LOOKS.includes( l ) ) : !! node && named.every( ( l ) => 'layout' === l );
+		const ok = 'setting' === rec.kind ? !! node && ( undefined !== node.attributes?.[ rec.setting ] || undefined !== node.decided?.[ rec.setting ] ) : 'link-slot' === rec.kind && LINK_ROOT_SLOT === rec.slot ? ( node?.draftLinkRoot?.looks || [] ).length > 0 && named.every( ( l ) => node.draftLinkRoot.looks.includes( l ) ) : 'absorbed' === rec.kind || 'link-slot' === rec.kind ? !! node?.draftSlots?.[ rec.slot ] : 'overlay' === rec.kind ? rec.slot === node?.draftOverlay?.slot && !! node.draftSlots?.[ rec.slot ] && ( node.draftOverlay.layers || [] ).some( ( f ) => rec.layer === f?.tpl ) : 'format' === rec.kind ? !! node && Object.values( node.attributes || {} ).some( ( v ) => 'string' === typeof v && v.includes( `<${ rec.format }>` ) ) : 'inherited' === rec.kind ? below && named.every( ( l ) => INHERITED_LOOKS.includes( l ) ) : 'host-band' === rec.kind ? !! node && named.every( ( l ) => BAND_LOOKS.includes( l ) ) : !! node && named.every( ( l ) => 'layout' === l );
 		ok ? out.delivered.push( ...named ) : out.bad.push( `${ rec.kind } ${ rec.node ?? '' } ${ rec.setting ?? '' } cannot be verified` );
 	}
 	return out;

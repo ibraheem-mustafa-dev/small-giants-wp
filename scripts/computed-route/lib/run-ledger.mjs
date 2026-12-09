@@ -88,13 +88,13 @@ export function findRunLedger( records, surface, stamp = null ) {
 // property is recorded only where it differs from its initial value; the inherited text properties always).
 export const paintedProperties = ( element ) => [ ...new Set( Object.values( element?.resolved || {} ).filter( ( v ) => v && 'object' === typeof v ).flatMap( Object.keys ) ) ].sort();
 
-// The draft elements a skeleton or proposal names: every node's draftRef, draftSlots, band wrappers and overlay layers, and
+// The draft elements a skeleton or proposal names: every node's draftRef, draftSlots, band wrappers, overlay layers and link root, and
 // every proposal row's key.
 export function namedElements( skeleton, proposal ) {
 	const out = new Set( ( proposal?.rows || [] ).map( ( r ) => r.key ) );
 	const tpl = ( f ) => ( 'string' === typeof f?.tpl ? f.tpl : null );
 	const walk = ( list ) => ( list || [] ).forEach( ( n ) => {
-		[ n.draftRef, ...Object.values( n.draftSlots || {} ), ...( Array.isArray( n.draftBandWrappers ) ? n.draftBandWrappers : [] ), ...( n.draftOverlay?.layers || [] ) ].map( tpl ).filter( Boolean ).forEach( ( k ) => out.add( k ) );
+		[ n.draftRef, ...Object.values( n.draftSlots || {} ), ...( Array.isArray( n.draftBandWrappers ) ? n.draftBandWrappers : [] ), ...( n.draftOverlay?.layers || [] ), n.draftLinkRoot?.ref ].map( tpl ).filter( Boolean ).forEach( ( k ) => out.add( k ) );
 		walk( n.innerBlocks );
 	} );
 	walk( Array.isArray( skeleton ) ? skeleton : [ skeleton ] );

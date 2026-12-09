@@ -73,8 +73,8 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "'draftOverlay', 'draftPieceParts', 'draftFingerprint'",
-		"replace": "'draftOverlay', 'draftFingerprint'",
+		"find": "'draftLinkRoot', 'draftPieceParts', 'draftFingerprint'",
+		"replace": "'draftLinkRoot', 'draftFingerprint'",
 		"why": "the built tree carries the draft key"
 	},
 	{
