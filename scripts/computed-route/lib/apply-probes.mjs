@@ -86,7 +86,19 @@ function fieldsOf( [ finder, resolveSrc, restProps, labelProps, selector, textHo
 	};
 	return [ ...root.querySelectorAll( selector ) ].map( ( field ) => {
 		const label = textHolder( ( field.id && root.querySelector( `label[for="${ CSS.escape( field.id ) }"]` ) ) || field.closest( 'label' ) || field.parentElement?.querySelector( 'label' ), field );
-		return { field: read( field, restProps ), label: label ? readLabel( label, labelProps ) : null, type: field.type || field.tagName.toLowerCase(), layout: layoutOf( field ), honeypot: Boolean( field.closest( '.sgs-form__honeypot' ) ), name: field.name || field.id || '', shown: field.getClientRects().length > 0, laterStep: Boolean( field.closest( '.sgs-form-step--hidden' ) ) && ! field.closest( '.sgs-form-field--hidden' ) };
+		// The label's words as a visitor reads them, spaces collapsed and case folded: what pairs a draft field with its live field
+		// where their names differ. They are the label's own text, else (a label whose words sit in a child, `<label><span>Name</span>
+		// <span>*</span></label>`) the own text of its child with the most letters and digits, a required marker never.
+		const ownText = ( el ) => [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( ' ' ).replace( /\(\s*required\s*\)/gi, '' );
+		const letters = ( el ) => ( ownText( el ).match( /[\p{L}\p{N}]/gu ) || [] ).length;
+		let wordsAt = label && letters( label ) ? label : null;
+		for ( const el of label && ! wordsAt ? label.querySelectorAll( '*' ) : [] ) {
+			if ( ! el.contains( field ) && ! el.closest( 'button, select, datalist, textarea' ) && letters( el ) > ( wordsAt ? letters( wordsAt ) : 0 ) ) {
+				wordsAt = el;
+			}
+		}
+		const words = wordsAt ? ownText( wordsAt ).replace( /\s+/g, ' ' ).trim().toLowerCase() : '';
+		return { field: read( field, restProps ), label: label ? readLabel( label, labelProps ) : null, labelText: words, type: field.type || field.tagName.toLowerCase(), layout: layoutOf( field ), honeypot: Boolean( field.closest( '.sgs-form__honeypot' ) ), name: field.name || field.id || '', shown: field.getClientRects().length > 0, laterStep: Boolean( field.closest( '.sgs-form-step--hidden' ) ) && ! field.closest( '.sgs-form-field--hidden' ) };
 	} );
 }
 

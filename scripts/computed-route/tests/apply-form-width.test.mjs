@@ -145,3 +145,36 @@ test( 'MUST FAIL: the live probe gives a field in a hidden wizard step its own c
 		await browser.close();
 	}
 } );
+
+// Indus's trade application: the draft's fields are named by id (`ta-tradingName`), the live ones by slug (`trading-name`), and the
+// live form shows a field the draft hides by a condition the clone does not hold (Companies House number), so neither names nor
+// positions pair; the label words do.
+test( 'MUST FAIL: fields whose names differ pair by their label words, and a live field no draft label names pairs with nothing', () => {
+	const d = [ field( 'ta-tradingName', cell( 388, 2 ), { labelText: 'trading name' } ), field( 'ta-vat', cell( 388, 2 ), { labelText: 'vat number' } ) ];
+	const l = [ inForm( 'trading-name', 'cr-ref-a', { labelText: 'trading name' } ), inForm( 'companyno', 'cr-ref-c', { labelText: 'companies house number' } ), inForm( 'vat-number', 'cr-ref-b', { labelText: 'vat number' } ) ];
+	assert.deepEqual( pairedFields( d, l ).pairs.map( ( [ x, y ] ) => [ x.name, y.name ] ), [ [ 'ta-tradingName', 'trading-name' ], [ 'ta-vat', 'vat-number' ] ] );
+	assert.deepEqual( formItems( d, l ).map( ( i ) => [ i.ref, i.status ] ), [ [ 'cr-ref-a', 'op' ], [ 'cr-ref-b', 'equal' ] ] );
+} );
+
+test( 'negative controls: a label two live fields share, a draft field with no label, or two draft fields of one label fall back to position', () => {
+	const d = [ field( 'ta-a', cell( 388, 2 ), { labelText: 'postcode' } ), field( 'ta-b', cell( 388, 2 ), { labelText: 'city' } ) ];
+	const twice = [ inForm( 'p1', 'cr-ref-a', { labelText: 'postcode' } ), inForm( 'p2', 'cr-ref-b', { labelText: 'postcode' } ), inForm( 'c', 'cr-ref-c', { labelText: 'city' } ) ];
+	assert.deepEqual( pairedFields( d, twice ).pairs, [] );
+	const unlabelled = [ d[ 0 ], { ...d[ 1 ], labelText: '' } ];
+	const l2 = [ inForm( 'x', 'cr-ref-c', { labelText: 'city' } ), inForm( 'y', 'cr-ref-a', { labelText: 'postcode' } ) ];
+	assert.deepEqual( pairedFields( unlabelled, l2 ).pairs.map( ( [ , y ] ) => y.name ), [ 'x', 'y' ], 'by position' );
+	const same = [ d[ 0 ], { ...d[ 1 ], labelText: 'postcode' } ];
+	assert.deepEqual( pairedFields( same, l2 ).pairs.map( ( [ , y ] ) => y.name ), [ 'x', 'y' ], 'by position' );
+} );
+
+test( 'MUST FAIL: the form probe reads a label words, its required marker left out, from the child holding them where the label holds none', async () => {
+	const browser = await ( await loadChromium() ).chromium.launch();
+	try {
+		const page = await browser.newPage();
+		await page.setContent( `<form id="f"><div><label for="a">Trading  Name <span>*</span></label><input id="a" name="a"></div><div><input name="b"></div><div><label for="c"><span>Optional</span><span>Home postcode</span><span>*</span><button type="button">Show the full list of postcodes</button></label><input id="c" name="c"></div><div><label for="d">Email (required)</label><input id="d" name="d"></div></form>` );
+		const got = ( await probeRead( page, { keys: [ 'f' ], finderOf: () => '#f', resolveSrc: resolveFinder.toString(), tpls: {}, blocks: { f: 'sgs/form' }, side: 'live' } ) ).f.fields;
+		assert.deepEqual( got.map( ( x ) => x.labelText ), [ 'trading name', '', 'home postcode', 'email' ] );
+	} finally {
+		await browser.close();
+	}
+} );

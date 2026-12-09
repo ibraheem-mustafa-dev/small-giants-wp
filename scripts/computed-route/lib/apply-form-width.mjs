@@ -3,7 +3,7 @@
 // `.sgs-form-field--auto`). Where the live field sits in the form's own six tracks, a draft field one half of its row wide takes
 // `half` and one third `third` (form/style.css spans 3 or 2 of the six), and a draft field spread over its whole row takes `full`;
 // a field any other share of its row wide is a no-setting row. A field the draft spreads over a nested grid's row keeps its width. Fields pair by `name` where both sides name
-// every field, else by position (lib/apply-probes.mjs: each field's `layout`, `name`, `shown` and `laterStep`): a conditional field
+// every field, else by their label words where each draft label names one live field, else by position (lib/apply-probes.mjs: each field's `layout`, `name`, `shown` and `laterStep`): a conditional field
 // either form hides at rest takes no place in the pairing, and a wizard's later-step live fields, hidden at rest, do.
 import { attrRow } from './db.mjs';
 
@@ -26,6 +26,15 @@ export function pairedFields( d, l ) {
 	const named = ds.length > 0 && ds.every( ( f ) => f.name && all.some( ( x ) => x.name === f.name ) );
 	if ( named ) {
 		return { drafts: ds, lives: ds.map( ( f ) => all.find( ( x ) => x.name === f.name ) ), pairs: ds.map( ( f ) => [ f, all.find( ( x ) => x.name === f.name ) ] ) };
+	}
+	// Names that differ (a draft's `ta-tradingName` against the live `trading-name`) pair by label words where every draft field's
+	// label is its own and names exactly one live field; a live field no draft label names (one the draft hides by a condition the
+	// live form does not hold) then pairs with nothing.
+	const words = ( f ) => f.labelText || '';
+	const once = ( list, w ) => list.filter( ( x ) => words( x ) === w ).length === 1;
+	if ( ds.length > 0 && ds.every( ( f ) => words( f ) && once( ds, words( f ) ) && once( all, words( f ) ) ) ) {
+		const lives = ds.map( ( f ) => all.find( ( x ) => words( x ) === words( f ) ) );
+		return { drafts: ds, lives, pairs: ds.map( ( f, i ) => [ f, lives[ i ] ] ) };
 	}
 	const ls = all.filter( ( f ) => false !== f.shown || f.laterStep );
 	return { drafts: ds, lives: ls, pairs: ds.length === ls.length ? ds.map( ( f, i ) => [ f, ls[ i ] ] ) : [] };

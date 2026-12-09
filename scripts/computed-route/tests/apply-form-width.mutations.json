@@ -106,5 +106,65 @@
 		"find": "const gridOf = ( el ) => el && ( 'grid' === getComputedStyle( el ).display || el.matches( FORM_GRID ) );",
 		"replace": "const gridOf = ( el ) => el && 'grid' === getComputedStyle( el ).display;",
 		"why": "a field in a wizard step hidden at rest would have no cell of its own"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "if ( ds.length > 0 && ds.every( ( f ) => words( f ) && once( ds, words( f ) ) && once( all, words( f ) ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "fields whose names differ would not pair by label"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "if ( ds.length > 0 && ds.every( ( f ) => words( f ) && once( ds, words( f ) ) && once( all, words( f ) ) ) ) {",
+		"replace": "if ( ds.length > 0 && ds.every( ( f ) => words( f ) && once( ds, words( f ) ) ) ) {",
+		"why": "a label two live fields share would pair with the first"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "if ( ds.length > 0 && ds.every( ( f ) => words( f ) && once( ds, words( f ) ) && once( all, words( f ) ) ) ) {",
+		"replace": "if ( ds.length > 0 && ds.every( ( f ) => words( f ) && once( all, words( f ) ) ) ) {",
+		"why": "two draft fields of one label would pair with one live field"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "if ( ds.length > 0 && ds.every( ( f ) => words( f ) && once( ds, words( f ) ) && once( all, words( f ) ) ) ) {",
+		"replace": "if ( ds.length > 0 && ds.some( ( f ) => words( f ) && once( ds, words( f ) ) && once( all, words( f ) ) ) ) {",
+		"why": "a draft field with no label would still take the label pairing"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "const words = wordsAt ? ownText( wordsAt ).replace( /\\s+/g, ' ' ).trim().toLowerCase() : '';",
+		"replace": "const words = wordsAt ? ownText( wordsAt ).trim() : '';",
+		"why": "label words would keep their case and doubled spaces"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "let wordsAt = label && letters( label ) ? label : null;",
+		"replace": "let wordsAt = label;",
+		"why": "a label whose words sit in a child would read as no words"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "let wordsAt = label && letters( label ) ? label : null;",
+		"replace": "let wordsAt = label ? label.querySelector( '*' ) ?? label : null;",
+		"why": "the label's own words would give way to its first child"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "&& letters( el ) > ( wordsAt ? letters( wordsAt ) : 0 ) ) {",
+		"replace": "&& letters( el ) > 0 && ! wordsAt ) {",
+		"why": "the first child with letters would win over the one holding the most"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "n.textContent ).join( ' ' ).replace( /\\(\\s*required\\s*\\)/gi, '' );",
+		"replace": "n.textContent ).join( ' ' );",
+		"why": "a screen-reader (required) would join the label words"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": " && ! el.closest( 'button, select, datalist, textarea' )",
+		"replace": "",
+		"why": "a button's words inside a label would be read as the label's words"
 	}
 ]
