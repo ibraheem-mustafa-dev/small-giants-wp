@@ -1,5 +1,9 @@
 [
  {"file":"lib/fill-resolve-element.mjs","find":"\t\t\t\tres.writes = [];\n\t\t\t}","replace":"\t\t\t}","why":"the part's value is still written on the reaching setting"},
- {"file":"lib/fill-resolve-element.mjs","find":"const reachOnly = ! layer && target.scoped && INHERITED.includes( prop ) ?","replace":"const reachOnly = false ?","why":"no guard at all"},
- {"file":"lib/fill-resolve-element.mjs","find":"return c && ! ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( target.slot ) );","replace":"return !! c;","why":"a setting calibrated on the part itself is refused too"}
+ {"file":"lib/fill-resolve-element.mjs","find":"const reached = ! layer && target.scoped && INHERITED.includes( prop ) ?","replace":"const reached = false ?","why":"no guard at all"},
+ {"file":"lib/fill-resolve-element.mjs","find":"return c && ! ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( target.slot ) );","replace":"return !! c;","why":"a setting calibrated on the part itself is refused too"},
+ {"file":"lib/fill-resolve-element.mjs","find":"const reachOnly = reached.filter( ( w ) => ! words.has( w.attr ) );","replace":"const reachOnly = reached;","why":"the label holding the words is refused too"},
+ {"file":"lib/fill-resolve-element.mjs","find":"const rank = ( o ) => ( o.words ? 2 : o.direct ? 1 : 0 );","replace":"const rank = ( o ) => ( o.direct ? 1 : 0 );","why":"the link's read of its first words keeps the setting over the label's"},
+ {"file":"lib/fill-resolve-element.mjs","find":"ownerKeeps( st, rec, ref, target, prop, w, res.slot, words.has( w.attr ) )","replace":"ownerKeeps( st, rec, ref, target, prop, w, res.slot )","why":"the words are not passed to the owner check"},
+ {"file":"lib/fill-resolve-element.mjs","find":"const why = rank( keep ) === rank( drop ) ? 'the first value' : keep.words ?","replace":"const why = rank( keep ) === rank( drop ) ? 'the first value' : false ?","why":"the conflict row names the wrong reason"}
 ]

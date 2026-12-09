@@ -50,3 +50,63 @@ test( 'negative control: the part\'s own setting is written from it, and the roo
 	assert.ok( tree[ 0 ].attributes.headerColour, 'an inherited value whose setting is calibrated on the part itself is written' );
 	assert.ok( tree[ 0 ].attributes.fontSize, 'fontSize read on the root, its own slot' );
 } );
+
+// The exception (lib/fill-text-home.mjs::wordsReach): a menu row's link holds no words of its own, only its number (which has
+// a size setting of its own) and its label; the draft reads the link at its first words, the number's 14px, and the label at
+// 24px. The label's size is the link's setting's: the link shows its own value nowhere. Real case: the Indus drawer rows.
+const LINK = '.sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(1) > .sgs-nav-drawer-menu__link';
+const NUM = `${ LINK } > .sgs-nav-drawer-menu__ornament`;
+const LABEL = `${ LINK } > .sgs-nav-drawer-menu__link-text`;
+const MENU = {
+	block: 'sgs/nav-drawer-menu',
+	elements: { '': paint( { 'font-size': '16px' } ), [ LINK ]: paint( { 'font-size': '16px' } ), [ NUM ]: paint( { 'font-size': '16px' } ), [ LABEL ]: paint( { 'font-size': '16px' } ) },
+	settings: { itemFontSize: at( [ LINK ], 'font-size', [ LINK, NUM, LABEL ] ), itemOrnamentSize: at( [ NUM ], 'font-size' ) },
+	discovered: {},
+};
+const worded = ( styles, words ) => ( { ...snap( styles ), words, textLines: 1 } );
+
+function runMenu( { label = worded( { 'font-size': '24px' }, 'Home' ), cal = MENU } = {} ) {
+	const skeleton = [ { name: 'sgs/nav-drawer-menu', draftRef: 'menu', draftSlots: { [ LINK ]: 'link', [ NUM ]: 'num', [ LABEL ]: 'label' }, attributes: {}, innerBlocks: [] } ];
+	const nodes = skeletonNodes( skeleton );
+	const tree = cleanTree( skeleton );
+	addRefs( tree, 'ro' );
+	const widths = Object.fromEntries( [ 375, 768, 1024, 1440, 1920 ].map( ( w ) => [ w, {
+		'0:': snap( { 'font-size': '16px' } ),
+		[ `0:${ LINK }` ]: snap( { 'font-size': '14px' } ),
+		[ `0:${ NUM }` ]: worded( { 'font-size': '14px' }, '01' ),
+		[ `0:${ LABEL }` ]: label,
+	} ] ) );
+	const reads = { widths, declared: Object.fromEntries( Object.keys( widths ).map( ( w ) => [ w, {} ] ) ), sweep: {}, origin: 'http://127.0.0.1:1' };
+	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: () => cal, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	return { tree, out };
+}
+const px = ( v ) => JSON.stringify( v ?? null ).match( /\d+(?:\.\d+)?/g )?.map( Number ) ?? [];
+
+test( 'MUST FAIL: the label holding a link\'s words sets the link\'s text size, over the link\'s read of its first words', () => {
+	const { tree, out } = runMenu();
+	assert.ok( px( tree[ 0 ].attributes.itemFontSize ).length && px( tree[ 0 ].attributes.itemFontSize ).every( ( n ) => 24 === n ), `itemFontSize ${ JSON.stringify( tree[ 0 ].attributes.itemFontSize ) }` );
+	assert.ok( px( tree[ 0 ].attributes.itemOrnamentSize ).every( ( n ) => 14 === n ), 'the number keeps its own size' );
+	assert.equal( out.unmapped.some( ( u ) => /^reach-only/.test( u.reason ) ), false );
+	assert.match( out.unmapped.find( ( u ) => /^conflict: itemFontSize/.test( u.reason ) )?.reason ?? '', /keeps the value of the words it shows/ );
+} );
+
+test( 'negative controls: a label with no words of its own, another unowned text styled otherwise, or a root setting stays reach-only', () => {
+	const bare = runMenu( { label: snap( { 'font-size': '24px' } ) } );
+	assert.ok( px( bare.tree[ 0 ].attributes.itemFontSize ).every( ( n ) => 14 === n ), 'no words in the label: the link keeps its read' );
+	assert.match( bare.out.unmapped.find( ( u ) => LABEL === u.slot && 'font-size' === u.property )?.reason ?? '', /^reach-only: itemFontSize/ );
+	const unowned = { ...MENU, settings: { itemFontSize: MENU.settings.itemFontSize } };
+	assert.match( runMenu( { cal: unowned } ).out.unmapped.find( ( u ) => LABEL === u.slot && 'font-size' === u.property )?.reason ?? '', /^reach-only/, 'the number at 14px has no setting of its own: the 24px would reach it' );
+	const rooted = { ...MENU, settings: { ...MENU.settings, itemFontSize: at( [ '' ], 'font-size', [ '', LINK, NUM, LABEL ] ) } };
+	assert.match( runMenu( { cal: rooted } ).out.unmapped.find( ( u ) => LABEL === u.slot && 'font-size' === u.property )?.reason ?? '', /^reach-only/, 'a root setting reaches the text of the blocks inside it' );
+} );
+
+test( 'negative control: the header holding its words is still refused on the accordion\'s root typography', () => {
+	const skeleton = [ { name: 'sgs/accordion', draftRef: 'acc', draftSlots: { [ HEADER ]: 'head' }, attributes: {}, innerBlocks: [] } ];
+	const nodes = skeletonNodes( skeleton );
+	const tree = cleanTree( skeleton );
+	addRefs( tree, 'ro' );
+	const widths = Object.fromEntries( [ 375, 768, 1024, 1440, 1920 ].map( ( w ) => [ w, { '0:': snap( { 'font-size': '16px' } ), [ `0:${ HEADER }` ]: { ...snap( { 'font-size': '13.333px' } ), words: 'Do you deliver?', textLines: 1 } } ] ) );
+	const reads = { widths, declared: Object.fromEntries( Object.keys( widths ).map( ( w ) => [ w, {} ] ) ), sweep: {}, origin: 'http://127.0.0.1:1' };
+	fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: () => CAL, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	assert.equal( tree[ 0 ].attributes.fontSize, undefined );
+} );

@@ -7,6 +7,14 @@
 //   the property is a text property at rest, read on the root; at every width read the draft element has no words directly inside it
 //   (`textLines`, lib/fill-read-collect.mjs), or a part of this node reads those same words; and the node holds a setting painting that property on a part below the root that this
 //   node reads.
+//
+// wordsReach( { cal, attr, prop, target, targets, readAt, widths } )   whether a text property read on a part a setting only
+//   reaches (an inherited value) is that setting's to hold: the part holds words of its own at every width it is read, the
+//   setting sits on a part (a root setting also reaches the words of the blocks inside the root) and reaches it (calibration's
+//   `reaches`), and every other element of the node holding words that the setting reaches
+//   either has a setting of its own for the property or shows the same value in the draft. The draft's words decide the look;
+//   the element the setting sits on, around the words with none of its own (a menu row's link around its number and its
+//   label), shows its own value nowhere.
 import { candidates } from './db.mjs';
 import { LOOSE } from './resolve.mjs';
 import { INHERITED } from './calibrate-props.mjs';
@@ -29,4 +37,21 @@ export function textHome( { db, rec, node, reads, target, cal, prop, state = nul
 		return c && isSet( node.attributes?.[ r.attr_name ] ) && ( c.slots || [ c.slot ] ).some( ( p ) => p && parts.has( LOOSE( p ) ) );
 	} );
 	return home?.attr_name ?? null;
+}
+
+export function wordsReach( { cal, attr, prop, target, targets, readAt, widths } ) {
+	const c = cal?.settings?.[ attr ];
+	const reach = new Set( ( c?.reaches ?? [] ).map( LOOSE ) );
+	const reads = ( t ) => widths.map( ( w ) => readAt( t.id, w ) ).filter( ( s ) => s && ! s.missing );
+	const here = reads( target );
+	// A setting on the block's root reaches the words of the blocks inside it too, which no read of this node covers.
+	if ( ! c || ( c.slots || [ c.slot ] ).includes( '' ) || ! reach.has( LOOSE( target.slot ) ) || ! here.length || ! here.every( ( s ) => s.textLines ) ) {
+		return false;
+	}
+	const owned = ( slot ) => Object.values( cal.settings ).some( ( o ) => o !== c && prop === o.property && ! o.state && ( o.slots || [ o.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) );
+	const same = ( t ) => widths.every( ( w ) => {
+		const [ a, b ] = [ readAt( t.id, w ), readAt( target.id, w ) ];
+		return ! a || a.missing || ! b || b.missing || a.styles?.[ prop ] === b.styles?.[ prop ];
+	} );
+	return targets.filter( ( t ) => t !== target && reach.has( LOOSE( t.slot ) ) && reads( t ).some( ( s ) => s.textLines ) && ! owned( t.slot ) ).every( same );
 }

@@ -17,6 +17,7 @@ import { elementContext } from './fill-held.mjs';
 import { exactPaint } from './css-equivalence/tolerance.mjs';
 import { fillLayerBox } from './fill-layer-box.mjs';
 import { tokenWrites } from './fill-token-ref.mjs';
+import { wordsReach } from './fill-text-home.mjs';
 import { normalKeywords } from './fill-normal-keywords.mjs';
 import { gutterBaseline } from './fill-gutter.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
@@ -127,11 +128,11 @@ const owners = ( st, rec ) => {
 export const ownerOf = ( node, attr ) => OWNERS.get( node )?.get( attr );
 
 // Records the element that wrote a setting; a write that left the value as it was keeps the earlier writer.
-export function recordOwner( st, rec, target, prop, attr, direct ) {
+export function recordOwner( st, rec, target, prop, attr, direct, words = false ) {
 	const value = st.flat[ rec.index ].attributes?.[ attr ];
 	const prior = owners( st, rec ).get( attr );
 	if ( ! prior || json( prior.value ) !== json( value ) ) {
-		owners( st, rec ).set( attr, { from: target.slot, prop, direct, value } );
+		owners( st, rec ).set( attr, { from: target.slot, prop, direct, words, value } );
 	}
 }
 
@@ -148,18 +149,21 @@ export function clashes( a, b, at = '' ) {
 // Whether a write goes ahead over what another element of the node already wrote to the same setting (a property read
 // on the root carried to the setting on an inner element, lib/fill-resolve-state.mjs::alternateSlots, beside that
 // element's own reading). Where the two values differ, the element the setting sits on wins over one carried from
-// another element, and between two of the same kind the first stays. The value not kept is a conflict row naming both:
-// one setting is never overwritten silently.
-export function ownerKeeps( st, rec, ref, target, prop, w, settingSlot ) {
+// another element, and the part holding the words a text setting shows (words: lib/fill-text-home.mjs::wordsReach) wins over
+// both; between two of the same kind the first stays. The value not kept is a conflict row naming both: one setting is never
+// overwritten silently.
+export function ownerKeeps( st, rec, ref, target, prop, w, settingSlot, words = false ) {
 	const prior = owners( st, rec ).get( w.attr );
 	const at = prior && prior.from !== target.slot ? clashes( prior.value, w.value ) : [];
 	if ( ! at.length ) {
 		return true;
 	}
-	const here = { from: target.slot, prop, direct: target.slot === settingSlot, value: w.value };
-	const [ keep, drop ] = here.direct && ! prior.direct ? [ here, prior ] : [ prior, here ];
+	const here = { from: target.slot, prop, direct: target.slot === settingSlot, words, value: w.value };
+	const rank = ( o ) => ( o.words ? 2 : o.direct ? 1 : 0 );
+	const [ keep, drop ] = rank( here ) > rank( prior ) ? [ here, prior ] : [ prior, here ];
 	const where = ( o ) => `${ o.prop } ${ json( o.value ) } read on ${ '' === o.from ? 'the root' : o.from }`;
-	unmapped( st, rec, ref, { slot: drop.from, property: drop.prop, value: json( drop.value ), reason: `conflict: ${ w.attr } (one setting, two elements): ${ where( drop ) } differs from ${ where( keep ) } at ${ at.join( ', ' ) }; the setting keeps ${ keep.direct && ! drop.direct ? 'the value of the element it sits on' : 'the first value' }` } );
+	const why = rank( keep ) === rank( drop ) ? 'the first value' : keep.words ? 'the value of the words it shows' : 'the value of the element it sits on';
+	unmapped( st, rec, ref, { slot: drop.from, property: drop.prop, value: json( drop.value ), reason: `conflict: ${ w.attr } (one setting, two elements): ${ where( drop ) } differs from ${ where( keep ) } at ${ at.join( ', ' ) }; the setting keeps ${ why }` } );
 	return keep === here;
 }
 
@@ -436,11 +440,14 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			// An inherited value read on one of the block's parts (a draftSlots element) is never written on a setting calibration
 			// shows only reaching that part from another element (the block's root typography): the setting would carry the
 			// part's value to every text of the block the draft styles otherwise (an accordion header's button font size onto
-			// its answers). The row names the setting.
-			const reachOnly = ! layer && target.scoped && INHERITED.includes( prop ) ? res.writes.filter( ( w ) => {
+			// its answers). The row names the setting. The exception is the part holding the words the setting shows, when no
+			// other text it reaches is styled otherwise (lib/fill-text-home.mjs::wordsReach: a menu row's label inside its link).
+			const reached = ! layer && target.scoped && INHERITED.includes( prop ) ? res.writes.filter( ( w ) => {
 				const c = cal?.settings?.[ w.attr ];
 				return c && ! ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( target.slot ) );
 			} ) : [];
+			const words = new Set( reached.filter( ( w ) => wordsReach( { cal, attr: w.attr, prop, target, targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], widths: READ_WIDTHS } ) ).map( ( w ) => w.attr ) );
+			const reachOnly = reached.filter( ( w ) => ! words.has( w.attr ) );
 			if ( reachOnly.length ) {
 				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `reach-only: ${ reachOnly.map( ( w ) => w.attr ).join( ', ' ) } is calibrated on another element of ${ rec.name } and only reaches "${ target.slot }"; a part's inherited value is never written on the whole block` } );
 				res.writes = [];
@@ -468,9 +475,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 					gapProp[ prop ] = { attrs, draft };
 				}
 				// A draft value written with a token the site's snapshot carries is written as that token's reference (Spec 32 FR-32-29).
-				res.writes = tokenWrites( st, target, prop, draft, res.writes, fontPx ).filter( ( w ) => ownerKeeps( st, rec, ref, target, prop, w, res.slot ) );
+				res.writes = tokenWrites( st, target, prop, draft, res.writes, fontPx ).filter( ( w ) => ownerKeeps( st, rec, ref, target, prop, w, res.slot, words.has( w.attr ) ) );
 				apply( st, rec, ref, target, prop, { ...res, readSlot: slot, answers: answeredWidths( prop, draft, res ) }, res.slot );
-				res.writes.forEach( ( w ) => recordOwner( st, rec, target, prop, w.attr, target.slot === res.slot ) );
+				res.writes.forEach( ( w ) => recordOwner( st, rec, target, prop, w.attr, target.slot === res.slot, words.has( w.attr ) ) );
 			}
 			if ( res.fluid ) {
 				st.out.fluid.push( { node: ref, slot, prop, clamp: res.fluid.clamp, written: res.fluid.accepted ? 'clamp' : 'per-tier', reason: res.fluid.declared ? 'the code declares it as one value and calibration lists its form among the forms the setting takes: held as that one value' : res.fluid.accepted ? 'every sample lies on one line and calibration lists clamp among the setting\'s forms' : `${ attrs.join( ', ' ) } accepts no clamp() (calibration forms): per-tier values from 375, 768 and 1440` } );

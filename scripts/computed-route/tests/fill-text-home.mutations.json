@@ -28,5 +28,59 @@
 		"find": "return c && isSet( node.attributes?.[ r.attr_name ] ) &&",
 		"replace": "return c &&",
 		"why": "a setting the node does not hold is taken as the home"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "( c.slots || [ c.slot ] ).includes( '' ) || ",
+		"replace": "",
+		"why": "a root setting takes a part's words"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "! reach.has( LOOSE( target.slot ) ) || ! here.length",
+		"replace": "! here.length",
+		"why": "a part the setting does not reach is written on it"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "! here.length || ! here.every( ( s ) => s.textLines )",
+		"replace": "! here.length",
+		"why": "a part with no words of its own counts as the words"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "o !== c && prop === o.property && ! o.state &&",
+		"replace": "prop === o.property &&",
+		"why": "a hover setting or the setting itself counts as another text's own"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "prop === o.property && ! o.state && ( o.slots",
+		"replace": "! o.state && ( o.slots",
+		"why": "a setting of another property counts as the text's own"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "return ! a || a.missing || ! b || b.missing || a.styles?.[ prop ] === b.styles?.[ prop ];",
+		"replace": "return ! a || a.missing || ! b || b.missing;",
+		"why": "other unowned words styled otherwise are ignored"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "reach.has( LOOSE( t.slot ) ) && reads( t ).some( ( s ) => s.textLines ) && ! owned( t.slot )",
+		"replace": "reach.has( LOOSE( t.slot ) ) && ! owned( t.slot )",
+		"why": "another element with no words of its own counts as text"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "&& ! owned( t.slot ) ).every( same );",
+		"replace": ").every( same );",
+		"why": "a number with its own setting blocks the label"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "if ( ! c || ( c.slots",
+		"replace": "if ( ( c.slots",
+		"why": "an uncalibrated setting throws"
 	}
 ]
