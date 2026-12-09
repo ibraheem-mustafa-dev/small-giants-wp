@@ -232,6 +232,53 @@ export function makePanelRules( { m, view, scope, R, facts, surface = {}, declar
 		return { decided: Object.fromEntries( settings.map( ( setting ) => [ setting, setting === band.padding ? pad : cap ] ) ), note };
 	};
 
+	// The widths of an unwrapped grid row's columns, as the panel lays them out itself (R.megaPanelRow.tracks): its columns
+	// style is a row whose groups share the space evenly beside an aside of the panel's own width, so a group in a track of another size
+	// takes the fixed child sizing at that track's width, and the aside's track is the panel's aside width. A track is a length,
+	// or a fraction written as that share of the row less its gaps and lengths, so it holds at every panel width. The last group in
+	// a fractional track keeps the even share: it takes what the others leave, and rounding never wraps the row. Only the desktop
+	// is written: the panel stacks its columns on narrower devices. { host: the panel's decided settings, of: Map child key ->
+	// its decided settings }, or null: no grid row, a track of another kind (an auto-fit repeat gives even columns), tracks that are
+	// not one per column, a column that paints itself (the panel's cards style may be the one that draws it), or even groups and
+	// no aside (the panel's own layout already).
+	let tracks;
+	const rowTracks = ( wrapped ) => {
+		const cfg = R.megaPanelRow?.tracks;
+		if ( undefined !== tracks ) {
+			return tracks;
+		}
+		tracks = null;
+		if ( ! cfg || ! wrapped || wrapped.column || 'grid' !== layoutOf( wrapped.row ) ) {
+			return tracks;
+		}
+		const style = view.declared( wrapped.row );
+		const kids = m.blockKids( wrapped.row );
+		const sizes = gridTracks( style[ 'grid-template-columns' ] ).map( ( t ) => ( fixedTrack( t ) ? { length: t } : { share: Number( /^(?:minmax\(\s*0(?:px)?\s*,\s*)?([\d.]+)fr\s*\)?$/.exec( t )?.[ 1 ] ) } ) );
+		const cols = kids.map( ( k, i ) => ( { key: k.key, hit: rowChild( k, wrapped.row ), paints: view.ownPaint( k ), ...sizes[ i ] } ) );
+		const isAside = ( c ) => R.megaAside?.block === c.hit?.block;
+		if ( sizes.length !== kids.length || cols.some( ( c ) => ! c.hit || ( ! c.length && ! ( c.share > 0 ) ) || ( c.paints && ! isAside( c ) ) ) ) {
+			return tracks;
+		}
+		const asides = cols.filter( isAside );
+		const groups = cols.filter( ( c ) => ! isAside( c ) );
+		const even = groups.every( ( c ) => c.share && c.share === groups[ 0 ].share );
+		const rest = groups.filter( ( c ) => c.share ).at( -1 );
+		if ( ! rest || asides.length > 1 || ( even && ! asides.length ) || groups.some( ( c ) => ! facts.attr( c.hit.block, cfg.sizing ) || ! facts.attr( c.hit.block, cfg.width ) ) ) {
+			return tracks;
+		}
+		const gap = style[ 'column-gap' ] ?? '';
+		const shares = cols.reduce( ( sum, c ) => sum + ( c.share || 0 ), 0 );
+		const free = [ '100%', ...( UNSET.has( gap ) || 'normal' === gap || 0 === parseFloat( gap ) ? [] : [ `${ cols.length - 1 } * ${ gap }` ] ), ...cols.filter( ( c ) => c.length ).map( ( c ) => c.length ) ].join( ' - ' );
+		const widthOf = ( c ) => c.length ?? `calc((${ free }) * ${ Number( ( c.share / shares ).toFixed( 4 ) ) })`;
+		// Even groups beside an aside share what it leaves, as the panel lays them out.
+		const sized = even ? [] : groups.filter( ( c ) => c !== rest );
+		tracks = {
+			host: { ...cfg.layout, ...( asides.length ? { [ cfg.aside ]: widthOf( asides[ 0 ] ) } : {} ) },
+			of: new Map( sized.map( ( c ) => [ c.key, { [ cfg.sizing ]: { desktop: 'fixed' }, [ cfg.width ]: { desktop: widthOf( c ) } } ] ) ),
+		};
+		return tracks;
+	};
+
 	// The verdict for an element of a header disclosure panel, or null. A direct child of the panel's root that lays its own
 	// grid out and carries its own padding or paint is a container, not the shell. A wrapper above the panel's row is unwrapped
 	// (`megaPanelRow`). A child of the row is read by rowChild; a loop's repeated item (a card with its own paint) is the card
@@ -256,10 +303,13 @@ export function makePanelRules( { m, view, scope, R, facts, surface = {}, declar
 			const conserve = rowPaint.length ? rowPaint : first === e ? bandOf( e ).map( ( setting ) => ( { kind: 'setting', node: root.key, setting, looks: setting === R.megaPanelRow.band.padding ? [ 'padding' ] : [ 'max-width', 'margin-auto' ] } ) ) : [];
 			const band = first === e && ! rowPaint.length ? bandOf( e ) : [];
 			const read = band.length ? bandDecided( e, band ) : null;
-			return { rule: 'megaPanelRow', action: 'unwrap', hostLays: root.key, ...( conserve.length ? { conserve } : {} ), ...( read ? { decided: read.decided } : {} ), ...( read?.note ? { decidedNote: read.note } : {} ) };
+			const host = wrapped.row === e ? rowTracks( wrapped )?.host : null;
+			return { rule: 'megaPanelRow', action: 'unwrap', hostLays: root.key, ...( conserve.length ? { conserve } : {} ), ...( read || host ? { decided: { ...read?.decided, ...host } } : {} ), ...( read?.note ? { decidedNote: read.note } : {} ) };
 		}
 		const row = wrapped ? wrapped.row : root;
-		return m.byKey[ e.parentKey ] === row ? rowChild( e, row ) : null;
+		const hit = m.byKey[ e.parentKey ] === row ? rowChild( e, row ) : null;
+		const decided = hit ? rowTracks( wrapped )?.of.get( e.key ) : null;
+		return decided ? { ...hit, decided } : hit;
 	};
 
 	// The drawer's top row: its first child that sits in the flow (not absolutely or fixed positioned).

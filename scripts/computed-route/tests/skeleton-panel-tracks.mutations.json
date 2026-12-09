@@ -1,0 +1,86 @@
+[
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "if ( ! cfg || ! wrapped || wrapped.column ||",
+		"replace": "if ( true ||",
+		"why": "no track is read"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "sizes.length !== kids.length || cols.some",
+		"replace": "cols.some",
+		"why": "a grid that leaves a track empty is read as full"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "( ! c.length && ! ( c.share > 0 ) ) || ",
+		"replace": "",
+		"why": "a track of another kind is read"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": " || ( c.paints && ! isAside( c ) ) )",
+		"replace": " )",
+		"why": "painted columns lose the cards style"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "( even && ! asides.length ) ||",
+		"replace": "",
+		"why": "even groups alone are sized"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "const sized = even ? [] : groups.filter",
+		"replace": "const sized = groups.filter",
+		"why": "even groups beside an aside are sized"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "groups.filter( ( c ) => c !== rest )",
+		"replace": "groups",
+		"why": "no group takes the rest, so rounding can wrap the row"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "...cols.filter( ( c ) => c.length ).map( ( c ) => c.length ) ]",
+		"replace": "]",
+		"why": "a length track is not taken from the free space"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "0 === parseFloat( gap ) ? [] : [ `${ cols.length - 1 } * ${ gap }` ]",
+		"replace": "0 === parseFloat( gap ) ? [] : []",
+		"why": "the gaps are not taken from the free space"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "...( asides.length ? { [ cfg.aside ]: widthOf( asides[ 0 ] ) } : {} )",
+		"replace": "",
+		"why": "the aside keeps the block's own width"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "host: { ...cfg.layout,",
+		"replace": "host: {",
+		"why": "a grid display may still pick the cards style, where no width applies"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "return decided ? { ...hit, decided } : hit;",
+		"replace": "return hit;",
+		"why": "the groups' widths never reach their nodes"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "{ ...read?.decided, ...host }",
+		"replace": "{ ...read?.decided }",
+		"why": "the panel never gets its aside width"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "[ panelBlock, 'aside', tr.aside ], ",
+		"replace": "",
+		"why": "an aside setting the panel lacks passes"
+	}
+]

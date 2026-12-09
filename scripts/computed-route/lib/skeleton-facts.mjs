@@ -112,6 +112,11 @@ export function decisionsProblems( facts ) {
 	r.optionSet?.hideLabel && ! facts.attr( r.optionSet.block, r.optionSet.hideLabel.setting ) && problems.push( `rules.optionSet.hideLabel names ${ r.optionSet.hideLabel.setting }, which ${ r.optionSet.block } does not have` );
 	r.optionSet?.chipSlots && ! r.optionSet.chipSlots.part && problems.push( 'rules.optionSet.chipSlots must name the chip part' );
 	( r.slider?.blocks || [] ).forEach( ( b, i ) => widget( `rules.slider.blocks[${ i }]`, b.block, r.slider.settings ) );
+	// An unwrapped panel row's column widths: the group's sizing settings, the panel's aside width and its layout choice.
+	const tr = r.megaPanelRow?.tracks;
+	const panelBlock = tr && r.megaGroup?.block ? facts.composition[ r.megaGroup.block ] && Object.keys( facts.composition ).find( ( b ) => facts.composition[ b ]?.accepts?.includes( r.megaGroup.block ) ) : null;
+	tr && [ [ r.megaGroup?.block, 'sizing', tr.sizing ], [ r.megaGroup?.block, 'width', tr.width ], ...( panelBlock ? [ [ panelBlock, 'aside', tr.aside ], ...Object.keys( tr.layout || {} ).map( ( a ) => [ panelBlock, 'layout', a ] ) ] : [] ) ]
+		.filter( ( [ b, , attr ] ) => ! facts.attr( b, attr ) ).forEach( ( [ b, k, attr ] ) => problems.push( `rules.megaPanelRow.tracks.${ k } names ${ attr }, which ${ b } does not have` ) );
 	// The slide's rating settings belong to a listed slider's child block.
 	const slideBlocks = ( r.slider?.blocks || [] ).map( ( b ) => facts.composition[ b.block ]?.accepts?.[ 0 ] ).filter( Boolean );
 	r.slider?.rating && [ 'show', 'stars' ].filter( ( k ) => ! slideBlocks.some( ( b ) => facts.attr( b, r.slider.rating[ k ] ) ) )

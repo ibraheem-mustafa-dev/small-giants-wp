@@ -628,14 +628,15 @@ test( 'megaPanelRow: the cap\'s width and padding are recorded as the panel\'s o
 } );
 
 test( 'MUST FAIL: the cap wrapper\'s width and padding reach the panel node as decided settings per device, and a cap that declares neither adds none', () => {
-	const r = behindRun( behind() );
+	const capRun = ( o ) => behindRun( behind( o ), { facts: facts( 'megaPanelRow.tracks' ) } );
+	const r = capRun();
 	const panel = r.skeleton[ 0 ];
 	assert.equal( panel.name, 'sgs/mega-panel' );
 	assert.deepEqual( panel.decided, { maxWidth: { desktop: '1440px' }, panelPadding: { desktop: { top: '36px', right: '52px', bottom: '40px', left: '52px' } } } );
 	assert.equal( panel.attributes?.maxWidth, undefined, 'a style value never sits among the skeleton\'s attributes (R-47-10)' );
-	const capOnly = behindRun( behind( { cap: 'max-width:1100px;margin-left:auto;margin-right:auto' } ) ).skeleton[ 0 ];
+	const capOnly = capRun( { cap: 'max-width:1100px;margin-left:auto;margin-right:auto' } ).skeleton[ 0 ];
 	assert.deepEqual( capOnly.decided, { maxWidth: { desktop: '1100px' } }, 'no padding declared: no padding setting' );
-	const bare = behindRun( behind( { cap: 'display:block' } ) ).skeleton[ 0 ];
+	const bare = capRun( { cap: 'display:block' } ).skeleton[ 0 ];
 	assert.equal( bare.decided, undefined, 'a wrapper declaring neither a cap nor padding decides nothing' );
 } );
 
@@ -946,4 +947,47 @@ test( 'MUST FAIL megaGroup.headedRun: under a heading, two or more text links ar
 	assert.notEqual( firstColumn( bare ).rule, 'megaGroup', 'the heading must sit above the run' );
 	const single = N( 'div', { style: 'flex-grow:1' }, [ N( 'p', { words: 'Heading' } ), links( [ [ 'One', '/one' ] ] ) ] );
 	assert.notEqual( firstColumn( single ).rule, 'megaGroup', 'one link is no run' );
+} );
+
+// A panel's grid row with the given tracks: link columns, and a ratio-sized painted box where `aside` is its place.
+const trackRow = ( tracks, n, { aside = -1, gap = 'row-gap:44px;column-gap:44px', paint = '', ...o } = {} ) => behindRun( behind( { inner: [ N( 'div', { style: `display:grid;grid-template-columns:${ tracks };${ gap }` }, Array.from( { length: n }, ( _, i ) => ( i === aside
+	? N( 'div', { style: 'aspect-ratio:4 / 3;box-shadow:0 1px 2px #000' }, [ N( 'p', { words: 'Feature' } ) ] )
+	: N( 'div', { style: paint }, [ N( 'p', { words: `Column ${ i }` } ), N( 'div', {}, [ N( 'a', { words: `One ${ i }`, attrs: { href: `/a${ i }` } } ), N( 'a', { words: `Two ${ i }`, attrs: { href: `/b${ i }` } } ) ] ) ] ) ) ) ) ] } ), o );
+const sized = ( r ) => r.skeleton[ 0 ].innerBlocks.map( ( k ) => k.decided?.sgsChildWidth?.desktop ?? null );
+const asideOf = ( r ) => [ r.skeleton[ 0 ].decided?.style ?? null, r.skeleton[ 0 ].decided?.asideWidth ?? null ];
+
+test( 'MUST FAIL megaPanelRow.tracks: an unwrapped grid\'s unequal tracks are the widths of the panel\'s columns: each group\'s child sizing, the aside\'s width, the last group taking the rest', () => {
+	const r = trackRow( 'minmax(0px, 1.1fr) minmax(0px, 1fr) minmax(0px, 1.2fr)', 3, { aside: 2 } );
+	assert.deepEqual( r.skeleton[ 0 ].innerBlocks.map( ( k ) => k.name ), [ 'sgs/mega-group', 'sgs/mega-group', 'sgs/mega-aside' ] );
+	assert.deepEqual( r.skeleton[ 0 ].innerBlocks[ 0 ].decided, { sgsChildSizing: { desktop: 'fixed' }, sgsChildWidth: { desktop: 'calc((100% - 2 * 44px) * 0.3333)' } } );
+	assert.deepEqual( sized( r ).slice( 1 ), [ null, null ], 'the last group takes what is left, and the panel sizes its aside' );
+	assert.deepEqual( asideOf( r ), [ 'columns', 'calc((100% - 2 * 44px) * 0.3636)' ] );
+	assert.equal( r.skeleton[ 0 ].decided.maxWidth.desktop, '1440px', 'beside the width the cap gives' );
+	const off = trackRow( 'minmax(0px, 1.1fr) minmax(0px, 1fr) minmax(0px, 1.2fr)', 3, { aside: 2, facts: facts( 'megaPanelRow.tracks' ) } );
+	assert.deepEqual( [ sized( off ), asideOf( off ) ], [ [ null, null, null ], [ null, null ] ], 'without the entry the panel keeps its even share' );
+	const wrong = facts();
+	wrong.decisions.rules.megaPanelRow.tracks.aside = 'nope';
+	assert.ok( decisionsProblems( wrong ).some( ( p ) => /rules\.megaPanelRow\.tracks\.aside names nope/.test( p ) ), 'a setting the panel lacks is refused' );
+} );
+
+test( 'megaPanelRow.tracks: a length track is that length and leaves the rest of the row to the fractions; even groups beside an aside share what it leaves; no gap adds none', () => {
+	const fixed = trackRow( '2fr 1fr 300px', 3, { aside: 2 } );
+	assert.deepEqual( sized( fixed ), [ 'calc((100% - 2 * 44px - 300px) * 0.6667)', null, null ] );
+	assert.deepEqual( asideOf( fixed ), [ 'columns', '300px' ] );
+	const even = trackRow( '1fr 1fr 300px', 3, { aside: 2 } );
+	assert.deepEqual( [ sized( even ), asideOf( even ) ], [ [ null, null, null ], [ 'columns', '300px' ] ] );
+	assert.deepEqual( sized( trackRow( '2fr 1fr', 2, { gap: 'row-gap:0px' } ) ), [ 'calc((100%) * 0.6667)', null ] );
+} );
+
+test( 'NEGATIVE megaPanelRow.tracks: even groups with no aside, an auto-fit repeat, a track of another kind, fewer tracks than columns and columns that paint themselves keep the panel\'s own sizing', () => {
+	const none = ( r, why ) => {
+		assert.ok( r.skeleton[ 0 ].innerBlocks.length >= 2, why );
+		assert.deepEqual( [ sized( r ).filter( Boolean ), asideOf( r ) ], [ [], [ null, null ] ], why );
+	};
+	none( trackRow( '1fr 1fr 1fr', 3 ), 'even groups are the panel\'s own layout' );
+	none( trackRow( 'repeat(auto-fit, minmax(200px, 1fr))', 3 ), 'an auto-fit repeat gives even columns' );
+	none( trackRow( '2fr 1fr minmax(120px, 20%)', 3, { aside: 2 } ), 'a size neither a length nor a fraction' );
+	none( trackRow( '2fr 1fr', 3, { aside: 1 } ), 'a grid that wraps' );
+	none( trackRow( '2fr 1fr 1fr', 2 ), 'a grid that leaves a track empty' );
+	none( trackRow( '2fr 1fr', 2, { paint: 'background-color:rgb(9, 9, 9)' } ), 'painted columns may be the cards style' );
 } );
