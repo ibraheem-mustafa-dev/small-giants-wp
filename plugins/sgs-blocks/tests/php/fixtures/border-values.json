@@ -177,11 +177,18 @@
 			"top"
 		]
 	},
+	"desktop": [
+		"sgs/account menuSidebarBorderWidth"
+	],
 	"unproven": [
 		"sgs/account signedOutCardBorderColour",
 		"sgs/account signedOutCardBorderColourHover",
+		"sgs/account signedOutCardBorderRadius",
 		"sgs/account signedOutCardBorderStyle",
+		"sgs/account signedOutCardBorderWidth",
+		"sgs/buybox flowOpenerBorderRadius",
 		"sgs/buybox flowOpenerBorderStyle",
+		"sgs/buybox flowOpenerBorderWidth",
 		"sgs/buybox flowOpenerColourBorder",
 		"sgs/buybox flowOpenerColourBorderHover",
 		"sgs/buybox mainBorderColourGradient",
@@ -199,6 +206,8 @@
 		"sgs/buybox previewBorderColourHover",
 		"sgs/buybox previewBorderColourHoverGradient",
 		"sgs/buybox previewBorderStyle",
+		"sgs/buybox previewBorderWidth",
+		"sgs/buybox previewRadius",
 		"sgs/buybox thumbBorderColourGradient",
 		"sgs/buybox thumbBorderColourHoverGradient",
 		"sgs/mega-panel drawerCardBorderColour",
@@ -211,7 +220,12 @@
 		"sgs/mega-panel drawerShellRadius",
 		"sgs/mega-panel drawerTileBorderColour",
 		"sgs/mega-panel drawerTileBorderColourHover",
+		"sgs/nav-bar-menu burgerBar1BorderRadius",
+		"sgs/nav-bar-menu burgerBar2BorderRadius",
+		"sgs/nav-bar-menu burgerBar3BorderRadius",
+		"sgs/nav-bar-menu burgerBorderRadius",
 		"sgs/nav-drawer-menu featuredRadius",
+		"sgs/nav-drawer-menu itemBorderRadius",
 		"sgs/post-grid borderColourHoverGradient",
 		"sgs/product-card pickerPillBorderColour",
 		"sgs/product-card pickerPillBorderColourHover",
@@ -221,6 +235,9 @@
 		"sgs/product-card thumbBorderColourGradient",
 		"sgs/product-card thumbBorderColourHover",
 		"sgs/product-card thumbBorderColourHoverGradient",
-		"sgs/product-card thumbBorderStyle"
+		"sgs/product-card thumbBorderStyle",
+		"sgs/product-card thumbBorderWidth",
+		"sgs/product-card thumbRadius",
+		"sgs/team-member photoRadius"
 	]
 }

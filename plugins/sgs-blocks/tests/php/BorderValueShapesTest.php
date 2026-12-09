@@ -10,7 +10,8 @@
  *
  * A setting whose single value paints nothing here proves nothing: fixtures/border-values.json lists it under `unproven`, and
  * one that is not listed there fails. The same file's `looks` holds the choices (a layout, a style preset) that bring out the
- * parts the block's fixture does not draw, and `sides` the sides of a setting that draws fewer than four.
+ * parts the block's fixture does not draw, `sides` the sides of a setting that draws fewer than four, and `desktop` the settings
+ * whose control saves a desktop value only (the part exists only on desktop), which are not rendered per device.
  *
  * SGS_BORDER_DUMP=<file> writes every single-value render to a file, and SGS_BORDER_PLUGIN=<plugins/sgs-blocks of another
  * checkout> renders that checkout instead: two dumps compare what two versions print for a single value.
@@ -190,7 +191,7 @@ final class BorderValueShapesTest extends TestCase {
 	/**
 	 * What fixtures/border-values.json holds.
 	 *
-	 * @return array{looks: array<string, array<int, array<string, mixed>>>, sides: array<string, string[]>, unproven: string[]}
+	 * @return array{looks: array<string, array<int, array<string, mixed>>>, sides: array<string, string[]>, desktop: string[], unproven: string[]}
 	 */
 	private static function listed(): array {
 		return json_decode( (string) file_get_contents( self::HELD ), true, 512, JSON_THROW_ON_ERROR );
@@ -228,7 +229,8 @@ final class BorderValueShapesTest extends TestCase {
 
 	/**
 	 * What a render printed, for comparison: the CSS and the markup, instance ids and the time of the render (a countdown's
-	 * numbers) masked. A block that hands its attributes to a script prints them in its markup, so a `{"desktop": "x"}` there reads as `"x"`.
+	 * numbers) masked. A block that hands its attributes to a script prints them in its markup, so a `{"desktop": "x"}` there reads as `"x"`,
+	 * and a `{"desktop": {box}}` as `{box}`.
 	 *
 	 * @param array<string, mixed> $render Render result.
 	 */
@@ -237,7 +239,7 @@ final class BorderValueShapesTest extends TestCase {
 			return 'FAILED ' . $render['error'];
 		}
 		$markup = preg_replace(
-			array( '#<style\b[^>]*>.*?</style>#s', '/\bdatetime="[^"]*"/', '/>\s*\d+\s*</', '/\{("|&quot;)desktop\1:(\1[^{}]*?\1)\}/' ),
+			array( '#<style\b[^>]*>.*?</style>#s', '/\bdatetime="[^"]*"/', '/>\s*\d+\s*</', '/\{("|&quot;)desktop\1:(\1[^{}]*?\1|\{[^{}]*\})\}/' ),
 			array( '', 'datetime=""', '>N<', '$2' ),
 			$render['html']
 		);
@@ -346,6 +348,7 @@ final class BorderValueShapesTest extends TestCase {
 			$blocks = array_intersect_key( $blocks, array_flip( explode( ',', (string) getenv( 'SGS_BORDER_ONLY' ) ) ) );
 		}
 		$drawn    = self::listed()['sides'];
+		$desktop  = self::listed()['desktop'];
 		$found    = self::painting_attributes( $blocks );
 		$unproven = array();
 		$groups   = array();
@@ -361,7 +364,7 @@ final class BorderValueShapesTest extends TestCase {
 				$groups[ $at ][ $attr ] = $n;
 				$jobs[ "$at|single" ]   = array( $name, $found[ $name ][ $attr ] );
 				foreach ( array( 'desktop', 'tiers', 'box' ) as $shape ) {
-					if ( 'style' !== $settings[ $attr ] || 'desktop' === $shape ) {
+					if ( ( 'style' !== $settings[ $attr ] || 'desktop' === $shape ) && ! ( 'tiers' === $shape && in_array( "$name $attr", $desktop, true ) ) ) {
 						$jobs[ "$at|$shape" ]           = $jobs[ "$at|$shape" ] ?? array( $name, $found[ $name ][ $attr ] );
 						$jobs[ "$at|$shape" ][1][ $attr ] = self::shaped( $shape, $settings[ $attr ], $n );
 					}
@@ -376,11 +379,14 @@ final class BorderValueShapesTest extends TestCase {
 				$bad = false;
 				foreach ( $attrs as $attr => $n ) {
 					$kind = $blocks[ $name ][ $attr ];
+					if ( 'tiers' === $shape && in_array( "$name $attr", $desktop, true ) ) {
+						continue;
+					}
 					$bad  = $bad || ( ( 'style' !== $kind || 'desktop' === $shape ) && self::faults_of( $shape, $kind, $n, $done[ "$at|$shape" ], self::printed( $done[ "$at|single" ] ), $drawn[ "$name $attr" ] ?? array() ) );
 				}
 				foreach ( $attrs as $attr => $n ) {
 					$kind = $blocks[ $name ][ $attr ];
-					if ( $bad || ( 'style' === $kind && 'desktop' !== $shape ) ) {
+					if ( ( $bad || ( 'style' === $kind && 'desktop' !== $shape ) ) && ! ( 'tiers' === $shape && in_array( "$name $attr", $desktop, true ) ) ) {
 						$alone[ "$at|$shape|$attr" ] = array( $name, array_merge( $found[ $name ][ $attr ], array( $attr => self::shaped( $shape, $kind, $n ) ) ) );
 					}
 				}
