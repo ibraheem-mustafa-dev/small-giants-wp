@@ -635,17 +635,39 @@ if ( ! function_exists( 'sgs_button_kit_css' ) ) {
 		$css        = $shared['preset_css'];
 		$slug       = $own_preset ? '' : sgs_button_preset_resolve( isset( $attrs[ $prefix . 'Style' ] ) && is_string( $attrs[ $prefix . 'Style' ] ) ? $attrs[ $prefix . 'Style' ] : '' );
 		$style      = sgs_border_style_keyword( $attrs[ $prefix . 'BorderStyle' ] ?? '' );
-		$widths     = array();
-		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
-			$box      = $attrs[ $prefix . 'BorderWidth' ] ?? null;
-			$widths[] = is_array( $box ) && is_scalar( $box[ $side ] ?? null ) ? sgs_css_length_value( $box[ $side ] ) : '';
+		// The width is one box or a box per device (the border panel saves `{desktop, tablet, mobile}` once a smaller device
+		// is edited): each device's host border follows that device's box, and a smaller device prints only a change.
+		$boxes      = sgs_border_width_boxes( $attrs[ $prefix . 'BorderWidth' ] ?? null );
+		$hosts      = array();
+		$above      = '';
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+			$box = sgs_border_width_box_for_tier( $boxes, $tier );
+			if ( null === $box ) {
+				continue;
+			}
+			$widths = array();
+			foreach ( sgs_border_sides() as $side ) {
+				$widths[] = $box[ $side ] ?? '';
+			}
+			$host = array() !== array_filter( $widths ) ? sgs_button_focus_host_border( $widths, $style, $slug, '1px' ) : '';
+			if ( 'desktop' === $tier ) {
+				$hosts[ $tier ] = $host;
+			} elseif ( $host !== $above ) {
+				$hosts[ $tier ] = '' !== $host ? $host : '0px';
+			}
+			$above = $host;
 		}
-		$host       = array() !== array_filter( $widths ) ? sgs_button_focus_host_border( $widths, $style, $slug, '1px' ) : '';
+		$host = $hosts['desktop'] ?? '';
 		if ( '' !== $host ) {
 			$css .= $selector . '{--sgs-focus-host-border:' . $host . ';}';
 		} elseif ( '' !== $slug && in_array( $style, array( 'none', 'hidden' ), true ) ) {
 			// The preset's rule anchors the ring to its border width; this button draws none.
 			$css .= $selector . '{--sgs-focus-host-border:0px;}';
+		}
+		foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+			if ( isset( $hosts[ $tier ] ) ) {
+				$css .= sgs_emit_tier_decls( $selector, array( $tier => array( '--sgs-focus-host-border:' . $hosts[ $tier ] ) ) );
+			}
 		}
 
 		// 2. Look: colour, gradient, border style and width, and width type.
