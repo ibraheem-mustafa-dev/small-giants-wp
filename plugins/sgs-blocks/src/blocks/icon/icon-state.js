@@ -14,7 +14,11 @@ import {
 	brandPaint,
 	brandPaintHold,
 } from '../../utils/brand-registry';
-import { borderBoxPreview, resolveBorderStyle } from '../../utils/border-style';
+import {
+	borderBoxPreview,
+	borderWidthBoxForTier,
+	resolveBorderStyle,
+} from '../../utils/border-style';
 import {
 	borderFirstValue,
 	borderGradientForTier,
@@ -332,10 +336,15 @@ export function iconGroupContext( context ) {
 			: [],
 		shape: SHAPE_SLUGS.includes( shape ) ? shape : '',
 		showBg: !! context[ 'sgs/socialIconsShowBackground' ],
-		border: !! borderBoxPreview(
-			context[ 'sgs/socialIconsBorderWidth' ],
-			context[ 'sgs/socialIconsBorderStyle' ]
-		).borderWidth,
+		// One box, or one per device: the row gives a border when any device draws one.
+		border: [ 'desktop', 'tablet', 'mobile' ].some(
+			( t ) =>
+				!! borderBoxPreview(
+					context[ 'sgs/socialIconsBorderWidth' ],
+					context[ 'sgs/socialIconsBorderStyle' ],
+					t
+				).borderWidth
+		),
 		borderWidth:
 			borderWidth &&
 			'object' === typeof borderWidth &&
@@ -500,15 +509,18 @@ export function outlineCanvas( attributes, group, tier, presetSlugs = [] ) {
 		'none' !== resolveBorderStyle( attributes.borderStyle ) &&
 		group?.border
 	) {
-		const stroke = outlineStroke(
-			group.borderWidth,
-			group.borderStyle,
-			presetSlugs
-		);
-		if ( stroke.width ) {
-			widths.desktop = stroke.width;
-			result.dash = stroke.dash;
-		}
+		// The row's width is one box or one per device (a narrower device's unset sides from the wider one).
+		[ 'desktop', 'tablet', 'mobile' ].forEach( ( t ) => {
+			const stroke = outlineStroke(
+				borderWidthBoxForTier( group.borderWidth, t ),
+				group.borderStyle,
+				presetSlugs
+			);
+			if ( stroke.width ) {
+				widths[ t ] = stroke.width;
+				result.dash = stroke.dash;
+			}
+		} );
 	}
 	// The narrower device's width wins where it is set, as the page's max-width media rules do.
 	let width = widths.desktop;

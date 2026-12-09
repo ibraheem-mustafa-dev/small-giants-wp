@@ -207,10 +207,14 @@ if ( $is_outline ) {
 	$outline_dash = $stroke['dash'];
 	$has_border   = array() !== $outline_w;
 	if ( ! $has_border && ! $stroke['none'] && $group['border'] ) {
-		$group_stroke = sgs_icon_outline_stroke( $group['border_width'], $group['border_style'] );
-		if ( '' !== $group_stroke['width'] ) {
-			$outline_w['desktop'] = $group_stroke['width'];
-			$outline_dash         = $group_stroke['dash'];
+		// The row's width is one box or one per device (a smaller device's unset sides from the wider one).
+		$group_boxes = sgs_border_width_boxes( $group['border_width'] );
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+			$group_stroke = sgs_icon_outline_stroke( 'desktop' === $tier ? $group_boxes['desktop'] : sgs_border_width_box_for_tier( $group_boxes, $tier ), $group['border_style'] );
+			if ( '' !== $group_stroke['width'] ) {
+				$outline_w[ $tier ] = $group_stroke['width'];
+				$outline_dash       = $group_stroke['dash'];
+			}
 		}
 	}
 	$group_border = ! $has_border && array() !== $outline_w;

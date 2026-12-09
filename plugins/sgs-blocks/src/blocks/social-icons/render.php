@@ -140,7 +140,10 @@ $root_decls = array_merge(
 );
 
 // ── Group border (width and style; icons with their own border keep theirs) ───
-$root_decls = array_merge( $root_decls, sgs_icon_group_border_decls( $attributes['childIconBorderWidth'] ?? array(), $attributes['childIconBorderStyle'] ?? '' ) );
+$group_border         = sgs_icon_group_border_decls( $attributes['childIconBorderWidth'] ?? array(), $attributes['childIconBorderStyle'] ?? '' );
+$root_decls           = array_merge( $root_decls, $group_border['desktop'] );
+$tier_decls['tablet'] = array_merge( $tier_decls['tablet'], $group_border['tablet'] );
+$tier_decls['mobile'] = array_merge( $tier_decls['mobile'], $group_border['mobile'] );
 
 // ── Alignment along the row (logical, so a right-to-left site flips) ─────────
 $align = (string) ( $attributes['rowAlign'] ?? 'start' );

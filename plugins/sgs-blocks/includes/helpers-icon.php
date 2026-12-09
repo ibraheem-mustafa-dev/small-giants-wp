@@ -228,7 +228,7 @@ if ( ! function_exists( 'sgs_icon_group_context' ) ) {
 			'hidden'         => $hidden,
 			'shape'          => in_array( $shape, sgs_icon_shape_slugs(), true ) ? $shape : '',
 			'show_bg'        => ! empty( $context['sgs/socialIconsShowBackground'] ),
-			'border'         => array() !== sgs_icon_group_border_decls( $width, $context['sgs/socialIconsBorderStyle'] ?? '' ),
+			'border'         => array() !== array_filter( sgs_icon_group_border_decls( $width, $context['sgs/socialIconsBorderStyle'] ?? '' ) ),
 			'border_width'   => $width,
 			'border_style'   => is_array( $context['sgs/socialIconsBorderStyle'] ?? null ) ? sgs_border_style_keyword( $context['sgs/socialIconsBorderStyle'] ) : (string) ( $context['sgs/socialIconsBorderStyle'] ?? '' ),
 			'show_label'     => ! empty( $context['sgs/socialIconsShowLabel'] ),
@@ -241,20 +241,42 @@ if ( ! function_exists( 'sgs_icon_group_context' ) ) {
 if ( ! function_exists( 'sgs_icon_group_border_decls' ) ) {
 	/**
 	 * The group border a `sgs/social-icons` row gives its icons, as the custom properties icon/style.css reads
-	 * (`--sgs-si-border-width`, `--sgs-si-border-style`), or none. A width with no chosen style paints solid; no width,
+	 * (`--sgs-si-border-width`, `--sgs-si-border-style`), per device. A width with no chosen style paints solid; no width,
 	 * or the style `none`, paints nothing. Editor twin: `sgsBorderPreview()` (border-preview.js) in social-icons/edit.js.
 	 *
-	 * @param mixed $width_box Stored `{top,right,bottom,left}` widths.
+	 * The width is one box or a box per device: the desktop box prints with the desktop style, and a smaller device's box
+	 * (its unset sides from the wider device) prints its width. A border that starts on a smaller device prints the desktop
+	 * style there too, unless that device has a style of its own (the row prints a smaller device's own style itself).
+	 *
+	 * @param mixed $width_raw Stored widths: a `{top,right,bottom,left}` box, or a `{desktop,tablet,mobile}` object of boxes.
 	 * @param mixed $style     Stored border style: a keyword, a box of sides, or either per device.
-	 * @return string[] The desktop declarations; the row prints a smaller device's style itself.
+	 * @return array{desktop:string[],tablet:string[],mobile:string[]} Declarations per device; all empty for no border.
 	 */
-	function sgs_icon_group_border_decls( $width_box, $style ): array {
-		$width = sgs_box_object_shorthand( is_array( $width_box ) ? $width_box : array() );
-		if ( null === $width || sgs_border_style_is_none( $style ) ) {
-			return array();
+	function sgs_icon_group_border_decls( $width_raw, $style ): array {
+		$out = array(
+			'desktop' => array(),
+			'tablet'  => array(),
+			'mobile'  => array(),
+		);
+		if ( sgs_border_style_is_none( $style ) ) {
+			return $out;
 		}
-		$desktop = sgs_border_style_values( $style )['desktop'];
-		return array( '--sgs-si-border-width:' . $width, '--sgs-si-border-style:' . ( '' !== $desktop ? $desktop : 'solid' ) );
+		$boxes  = sgs_border_width_boxes( $width_raw );
+		$styles = sgs_border_style_values( $style );
+		$styled = false;
+		foreach ( array_keys( $out ) as $tier ) {
+			$box   = 'desktop' === $tier ? ( $boxes['desktop'] ?? array() ) : sgs_border_width_box_for_tier( $boxes, $tier );
+			$width = is_array( $box ) ? sgs_box_object_shorthand( $box ) : null;
+			if ( null === $width ) {
+				continue;
+			}
+			$out[ $tier ][] = '--sgs-si-border-width:' . $width;
+			if ( ! $styled && ( 'desktop' === $tier || '' === $styles[ $tier ] ) ) {
+				$out[ $tier ][] = '--sgs-si-border-style:' . ( '' !== $styles['desktop'] ? $styles['desktop'] : 'solid' );
+			}
+			$styled = true;
+		}
+		return $out;
 	}
 }
 
@@ -370,7 +392,7 @@ if ( ! function_exists( 'sgs_icon_outline_stroke' ) ) {
 	 * declarations a box border prints (sgs_border_box_decls()) read through sgs_icon_outline_from_border(), so a group
 	 * border and an icon's own border follow one rule. Editor twin: `outlineStroke()` (src/blocks/icon/icon-state.js).
 	 *
-	 * @param mixed $width_box Stored `{top,right,bottom,left}` widths.
+	 * @param mixed $width_box Stored `{top,right,bottom,left}` widths (one device's box).
 	 * @param mixed $style     Stored border style.
 	 * @return array{width:string,dash:string} `dash` is 'solid', 'dashed' or 'dotted'; `width` '' for no stroke.
 	 */
