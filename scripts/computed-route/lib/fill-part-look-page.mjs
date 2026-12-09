@@ -716,11 +716,14 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		}
 		return columnGap( p );
 	};
-	// The gap a column or grid puts above an element that follows a sibling in it (the basket's gift box under its order lines): the
-	// parent's row gap. '' for the first element of its parent, or a parent laying its children out in a row.
+	// The gap a column or grid puts above an element that follows a sibling in it (the basket's gift box under its order lines, the
+	// summary card under the basket's column once the grid stacks): the parent's row gap, where the element starts below its earlier
+	// sibling. '' for the first element of its parent, a parent laying its children out in a row, or an element standing
+	// beside that sibling (a grid's second column at a wide screen, where the gap between them is a column gap).
 	const gapBefore = ( el ) => {
 		const p = el.parentElement;
-		return p && el.previousElementSibling ? columnGap( p ) : '';
+		const prev = el.previousElementSibling;
+		return p && prev && box( el ).top >= box( prev ).bottom - 1 ? columnGap( p ) : '';
 	};
 	// Where a choice tile's words start, from its padding box's left edge, when its first child is a mark drawn in flow (a radio, or a
 	// box of at most 32px with no words) followed by words: '' otherwise. A tick box is no such mark: WooCommerce draws its own in flow.
