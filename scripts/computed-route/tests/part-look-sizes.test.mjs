@@ -1,13 +1,14 @@
 // Part-look's stated sizes (shop investigation F-15, lib/fill-part-look.mjs::statedSize): a min-height setting takes the draft's declared
 // height (a pay button drawn `height:66px`), a max-width setting whose draft max-width is a viewport cap takes the declared width
 // (`width:440px;max-width:100vw`, 100% where the width is the whole viewport), a width setting takes the element's track of a two-track
-// grid whose declared columns hold a fraction (`1.35fr 1fr`, measured in the page), and a button's browser padding (1px 6px) the draft
+// grid whose declared columns hold a fraction (`1.35fr 1fr`, measured in the page) only where its part is the live grid's column (the
+// sidebar, never the summary card paired with the same draft element: lib/fill-part-look.mjs::holdsColumn), and a button's browser padding (1px 6px) the draft
 // never states is not written. Planted rows and readings, and one planted page for the in-page reads: no site, no draft.
 // Run: SGS_NO_SITE=1 node --test tests/part-look-sizes.test.mjs (from scripts/computed-route)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test, { after, before } from 'node:test';
-import { READ_PROPS, buildLook, findPartsInPage } from '../lib/fill-part-look.mjs';
+import { READ_PROPS, buildLook, findPartsInPage, holdsColumn, widthOnlyFromTrack } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
 const BASE = Object.fromEntries( READ_PROPS.map( ( p ) => [ p, /-width$|^margin|^padding|radius$|-gap$/.test( p ) ? '0px' : '' ] ) );
@@ -15,7 +16,7 @@ const el = ( styles = {} ) => ( { key: 'k', tag: 'div', text: 'x', styles: { ...
 const at = ( byWidth ) => Object.fromEntries( Object.entries( byWidth ).map( ( [ w, styles ] ) => [ w, [ el( styles ) ] ] ) );
 const all = ( styles ) => at( { 1440: styles, 768: styles, 375: styles } );
 const row = ( attr, property, part, extra = {} ) => ( { attr_name: attr, attr_type: 'object', css_property: property, css_element: part, css_state: null, css_tier: null, is_responsive: 1, tier_shape: 'tier_object', enum_values: null, default_value: null, ...extra } );
-const run = ( rows, reads ) => buildLook( { block: 'woocommerce/checkout', rows, names: rows.map( ( r ) => r.attr_name ), locators: { anchors: {}, parts: Object.fromEntries( rows.map( ( r ) => [ r.css_element, { from: 'page', match: {} } ] ) ) }, reads } );
+const run = ( rows, reads, extra = {} ) => buildLook( { block: 'woocommerce/checkout', rows, names: rows.map( ( r ) => r.attr_name ), locators: { anchors: {}, parts: Object.fromEntries( rows.map( ( r ) => [ r.css_element, { from: 'page', match: {} } ] ) ) }, reads, ...extra } );
 const writeOf = ( out, attr ) => out.writes.find( ( w ) => w.attr === attr );
 
 test( 'MUST FAIL: a min-height setting takes the height the draft declares when it declares no min-height', () => {
@@ -45,9 +46,43 @@ test( 'negative control: a max-width in pixels is read as it is, and a viewport 
 	assert.equal( writeOf( capped, 'panelMaxWidth' ), undefined );
 } );
 
+// The draft's grid (`main`) and its side column (`main>aside`), located as the parts `layout`, `sidebar` and `summary` (one draft
+// element, two parts); on the live page the sidebar is the layout's direct child and the summary is a card inside it.
+const keyed = ( key, byWidth ) => Object.fromEntries( Object.entries( byWidth ).map( ( [ w, list ] ) => [ w, list.map( ( i ) => ( { ...i, key } ) ) ] ) );
+const SIDE = { 1440: { width: '477px', 'track:width': '477px' }, 768: { width: '700px', 'track:width': '' }, 375: { width: '343px', 'track:width': '' } };
+const GRID_READS = () => ( { layout: keyed( 'body:0>main:0', all( {} ) ), sidebar: keyed( 'body:0>main:0>aside:1', at( SIDE ) ), summary: keyed( 'body:0>main:0>aside:1', at( SIDE ) ) } );
+const LIVE = { layout: '.layout', sidebar: '.layout.is-large > .sidebar', summary: '.sidebar .summary-block' };
+const columnRows = [ row( 'sgsSidebarWidth', 'width', 'sidebar' ), row( 'sgsSummaryWidth', 'width', 'summary' ) ];
+
 test( 'MUST FAIL: a width setting takes the element\'s track of a two-track fraction grid where the grid has two columns', () => {
-	const out = run( [ row( 'sgsSidebarWidth', 'width', 'sidebar' ) ], { sidebar: at( { 1440: { width: '477px', 'track:width': '477px' }, 768: { width: '700px', 'track:width': '' }, 375: { width: '343px', 'track:width': '' } } ) } );
+	const out = run( columnRows, GRID_READS(), { liveSelectors: LIVE } );
 	assert.deepEqual( writeOf( out, 'sgsSidebarWidth' ).value, { desktop: '477px' } );
+} );
+
+test( 'MUST FAIL: a grid track\'s width goes only to the part that is the live grid\'s column, never to a card the same draft element pairs with', () => {
+	const out = run( columnRows, GRID_READS(), { liveSelectors: LIVE } );
+	assert.equal( writeOf( out, 'sgsSummaryWidth' ), undefined, 'the summary card fills the column; 477px on it cascades to the stacked phone layout' );
+	assert.equal( out.settings.sgsSummaryWidth.code, 'notColumn' );
+} );
+
+test( 'negative control: a card that states its own width keeps it, and a part is no column without a child selector of the grid\'s live element', () => {
+	const own = { 1440: { width: '400px', 'decl:width': '400px', 'track:width': '477px' }, 768: { width: '400px', 'decl:width': '400px' }, 375: { width: '343px', 'decl:width': '343px' } };
+	const reads = { ...GRID_READS(), summary: keyed( 'body:0>main:0>aside:1', at( own ) ) };
+	assert.deepEqual( writeOf( run( columnRows, reads, { liveSelectors: LIVE } ), 'sgsSummaryWidth' ).value, { desktop: '400px', mobile: '343px' } );
+	const descendant = run( columnRows, GRID_READS(), { liveSelectors: { ...LIVE, sidebar: '.layout.is-large .sidebar' } } );
+	assert.equal( writeOf( descendant, 'sgsSidebarWidth' ), undefined, 'a descendant selector does not name the grid\'s column' );
+	const lookalike = run( columnRows, GRID_READS(), { liveSelectors: { ...LIVE, sidebar: '.layout-x > .sidebar' } } );
+	assert.equal( writeOf( lookalike, 'sgsSidebarWidth' ), undefined, 'a class that only starts with the grid\'s class is another element' );
+	assert.equal( writeOf( run( columnRows, GRID_READS() ), 'sgsSidebarWidth' ), undefined, 'with no live selectors no part is known to be the column' );
+} );
+
+test( 'MUST FAIL: the column is the child of the part located at the draft element\'s parent, not of any part', () => {
+	assert.equal( holdsColumn( 'sidebar', GRID_READS(), LIVE ), true );
+	assert.equal( holdsColumn( 'sidebar', { ...GRID_READS(), layout: keyed( 'body:0>section:1', all( {} ) ) }, LIVE ), false, 'the layout part is not this element\'s grid' );
+	assert.equal( holdsColumn( 'sidebar', GRID_READS(), { ...LIVE, sidebar: '.layout.is-large > .sidebar, .other' } ), true, 'one selector of a list naming the child is enough' );
+	assert.equal( holdsColumn( 'sidebar', GRID_READS(), { layout: '.block .layout', sidebar: '.block .layout.is-large > .sidebar' } ), true, 'the parent side is compared by its last compound' );
+	assert.equal( widthOnlyFromTrack( { 1440: [ el( { 'track:width': '477px', 'decl:flex-basis': '40%' } ) ] } ), false, 'a flex basis of its own is the part\'s own width' );
+	assert.equal( widthOnlyFromTrack( { 1440: [ el( { 'track:width': '477px' } ) ], 375: [ el( {} ) ] } ), true );
 } );
 
 test( 'negative control: a width with no declaration and no track stays the layout\'s', () => {
@@ -106,7 +141,7 @@ test( 'MUST FAIL: equal fractions, a fixed track beside a fluid one and the larg
 test( 'MUST FAIL: a height of 100% is no min-height the draft states, and 100% passes through only to a max-width setting', () => {
 	const tall = run( [ row( 'aButtonMinHeight', 'min-height', 'button' ) ], { button: all( { height: '66px', 'decl:height': '100%' } ) } );
 	assert.equal( writeOf( tall, 'aButtonMinHeight' ), undefined );
-	const wide = run( [ row( 'aWidth', 'width', 'box' ) ], { box: all( { width: '440px', 'track:width': '100%' } ) } );
+	const wide = run( [ row( 'aWidth', 'width', 'box' ) ], { grid: keyed( 'g:0', all( {} ) ), box: keyed( 'g:0>b:0', all( { width: '440px', 'track:width': '100%' } ) ) }, { liveSelectors: { grid: '.g', box: '.g > .b' } } );
 	assert.equal( writeOf( wide, 'aWidth' ), undefined );
 } );
 

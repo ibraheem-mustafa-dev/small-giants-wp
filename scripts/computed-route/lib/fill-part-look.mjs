@@ -455,13 +455,42 @@ export function readsCurrent( locators, part ) {
 // finds the current element itself (readsCurrent), read from that element as the hover reader reads a hovered one.
 export const lookRowsOf = ( rows, locators ) => rows.filter( ( r ) => r.css_element && r.css_property && ( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) ) ) );
 
+// Whether every located instance of a part gets its width only from its grid column (statedSize's track: no width and no flex basis
+// of its own, and a track at some width).
+export function widthOnlyFromTrack( instances ) {
+	const all = WIDTHS.flatMap( ( w ) => instances?.[ w ] || [] );
+	return all.some( ( i ) => i.styles?.[ 'track:width' ] ) && all.every( ( i ) => ! i.styles?.[ 'decl:width' ] && ! i.styles?.[ 'decl:flex-basis' ] );
+}
+
+// The last compound selector of each selector in a list (`.a .b.is-x > .c` gives `.c`, and `.a .b.is-x` for its parent side).
+const lastCompound = ( sel ) => String( sel ).trim().split( /\s+/ ).pop();
+// Whether a compound selector is `base` itself or `base` narrowed by more classes, states or attributes (`.layout.is-large`).
+const narrows = ( compound, base ) => !! base && compound.startsWith( base ) && /^([.:[#]|$)/.test( compound.slice( base.length ) );
+
+// Whether a part's live element is the column of the grid the draft draws it in. The draft's grid is the element its parent part is
+// located at (the part whose draft element is this part's draft element's parent); the part is that grid's column on the live page
+// when its live selector names it as a direct child (`A > B`) of that part's live element. A column width the draft gives only as a
+// grid track belongs there: another part paired with the same draft element (a card inside the column) fills the column, so the
+// track width is not its own, and on a part painted at every width it would also hold where the grid stacks.
+export function holdsColumn( part, reads, liveSelectors = {} ) {
+	const keysOf = ( p ) => WIDTHS.flatMap( ( w ) => ( reads?.[ p ]?.[ w ] || [] ).map( ( i ) => i.key ) ).filter( ( k ) => 'string' === typeof k && k.includes( '>' ) );
+	const parents = new Set( keysOf( part ).map( ( k ) => k.slice( 0, k.lastIndexOf( '>' ) ) ) );
+	const grids = Object.keys( reads || {} ).filter( ( g ) => g !== part && liveSelectors[ g ] && keysOf( g ).some( ( k ) => parents.has( k ) ) );
+	return String( liveSelectors[ part ] || '' ).split( ',' ).some( ( one ) => {
+		const child = /^(.*\S)\s*>\s*[^\s>]+$/.exec( one.trim() );
+		return !! child && grids.some( ( g ) => String( liveSelectors[ g ] ).split( ',' ).some( ( gs ) => narrows( lastCompound( child[ 1 ] ), lastCompound( gs ) ) ) );
+	} );
+}
+
 // Pairs the draft with the settings. Inputs:
 //   block, rows (the block's settings: attr_name, attr_type, css_property, css_element, css_state, css_tier, is_responsive,
 //   tier_shape, enum_values), names (every attribute name of the block, for companions), locators ({ anchors, parts }),
 //   reads ({ part: { width: [ instance ] } }), snapshot, selectorOf( part ) (the look table's selector or null),
-//   faultOf( attr ) (a known-fault reason or null), partRows (the look table's parts present on this block).
+//   faultOf( attr ) (a known-fault reason or null), partRows (the look table's parts present on this block), liveSelectors
+//   ({ part: the selector that finds the part on the live page }, lib/part-look-verify.mjs::liveSelectorsFor: which part is a grid's
+//   column, holdsColumn).
 // Returns { writes, settings, unpaired, noLocator, noSetting, conflicts, unsupported, widthVaries, counts }.
-export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null } ) {
+export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null, liveSelectors = {} } ) {
 	const out = { block, writes: [], settings: {}, unpaired: [], noLocator: [], noSetting: [], conflicts: [], minority: [], gaps: [], unsupported: {}, widthVaries: [], atInitial: [], log: [] };
 	const nameSet = names instanceof Set ? names : new Set( names );
 	const look = lookRowsOf( rows, locators );
@@ -523,6 +552,10 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			if ( ! fam || 'boolean' === row.attr_type ) {
 				out.unsupported[ row.css_property ] = ( out.unsupported[ row.css_property ] || 0 ) + 1;
 				mark( row, 'not-written', `${ row.css_property } is not a look the route reads`, { code: 'unsupported' } );
+				continue;
+			}
+			if ( 'width' === row.css_property && widthOnlyFromTrack( instances ) && ! holdsColumn( part, reads, liveSelectors ) ) {
+				mark( row, 'not-written', 'the draft gives this element its width only as a grid column, and on the live page this part is not that column (the column\'s own setting holds the width; the part fills it)', { code: 'notColumn' } );
 				continue;
 			}
 			const { perWidth, conflicts, minority } = readPart( row.css_property, instances, row, !! force?.has( row.attr_name ), policy );

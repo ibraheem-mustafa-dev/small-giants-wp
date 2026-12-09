@@ -303,10 +303,13 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			// surface's whole read empty: a refusal, never a quiet report of unpaired parts.
 			refusals.push( ...unlocatedParts( group, reads ).map( ( part ) => `${ surface }: the draft's ${ part } was not located at any width, so no part read from it is paired and none of its settings is decided` ) );
 		}
+		// Where each part is on the live page: which part is a grid's column (lib/fill-part-look.mjs::holdsColumn).
+		const short = loc.block.split( '/' )[ 1 ];
+		const live = liveSelectorsFor( { parts: Object.keys( group.parts ), blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
 		const build = buildLook( {
 			block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot,
 			selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ),
-			faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null,
+			faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors,
 		} );
 		// A built-in button's preset and hover look (lib/fill-builtin-button.mjs): the declared buttons of the block.
 		const builtinResult = applyBuiltinButtons( { block: loc.block, build, rows: blockRowsOf, names, db, reads, presets: buttonPresets, snapshot, buttons: builtin } );
@@ -396,23 +399,22 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			result.written = { site, count, output: ops.length ? patchBlock( { site, postId: result.postId, block: loc.block, ops, file: path.join( outDir, `patch-${ surface }.json` ), dryRun } ) : 'nothing to write on this surface' };
 		}
 		if ( verifies ) {
-			const short = loc.block.split( '/' )[ 1 ];
-			const live = liveSelectorsFor( { parts: partNames, blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
+			const verifyLive = liveSelectorsFor( { parts: partNames, blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
 			const base = siteUrl( targetOf( site, readTargets() ), REPO );
 			const product = seed && false !== loc.basket && ! loc.signedIn ? seedOf( fs.readFileSync( seed, 'utf8' ) ) : null;
 			let n = 0;
 			let verifyPlan = null;
 			result.verify = await verifySurface( {
-				buildInputs: { block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ), faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null },
+				buildInputs: { block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ), faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors },
 				built: build,
-				readLive: () => ( loc.signedIn ? readLiveSignedIn( { base, pagePath: pagePathOf(), login: signedIn.login, orderView: signedIn.orderView, selectors: live.selectors, props: READ_PROPS, headed } ) : readLiveSurface( { base, pagePath: pagePathOf(), selectors: live.selectors, props: READ_PROPS, product, openDrawer: 'header' === surface, headed } ) ),
+				readLive: () => ( loc.signedIn ? readLiveSignedIn( { base, pagePath: pagePathOf(), login: signedIn.login, orderView: signedIn.orderView, selectors: verifyLive.selectors, props: READ_PROPS, headed } ) : readLiveSurface( { base, pagePath: pagePathOf(), selectors: verifyLive.selectors, props: READ_PROPS, product, openDrawer: 'header' === surface, headed } ) ),
 				// One read before the first write: a setting the blocks held differently is put back as each held it.
 				patch: async ( { set, unset } ) => {
 					const { saved, plan } = ( verifyPlan ??= planOf() );
 					return patchBlock( { site, postId: result.postId, block: loc.block, ops: patchOpsFor( { block: loc.block, blocks: saved.all, perBlock: plan.split( set, unset ) } ), file: path.join( outDir, `patch-verify-${ surface }-${ ++n }.json` ) } );
 				},
 				readSaved: async () => ( verifyPlan ??= planOf() ).plan.view.attrs,
-				selectorsNone: live.none, selectors: live.selectors, log,
+				selectorsNone: verifyLive.none, selectors: verifyLive.selectors, log,
 			} );
 			failures.push( ...result.verify.failures.map( ( f ) => `${ surface }: ${ f }` ) );
 			if ( shots && loc.signedIn ) {

@@ -172,5 +172,53 @@
 		"find": "\"sameAs\": \"steps\",\n\t\t\t\t\t\"stackGap\": true",
 		"replace": "\"sameAs\": \"steps\"",
 		"why": "the checkout steps do not opt in"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'width' === row.css_property && widthOnlyFromTrack( instances ) && ! holdsColumn( part, reads, liveSelectors ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a grid track's width is written to every part paired with the column's draft element"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "&& /^([.:[#]|$)/.test( compound.slice( base.length ) );",
+		"replace": ";",
+		"why": "a class that only starts with the grid's class counts as the grid"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "liveSelectors[ g ] && keysOf( g ).some( ( k ) => parents.has( k ) ) );",
+		"replace": "liveSelectors[ g ] );",
+		"why": "any part is taken as the element's grid"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return String( liveSelectors[ part ] || '' ).split( ',' ).some(",
+		"replace": "return [ String( liveSelectors[ part ] || '' ) ].some(",
+		"why": "a selector list is read as one selector"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "all.every( ( i ) => ! i.styles?.[ 'decl:width' ] && ! i.styles?.[ 'decl:flex-basis' ] );",
+		"replace": "all.every( ( i ) => ! i.styles?.[ 'decl:width' ] );",
+		"why": "a flex basis of the part's own is taken for a track width"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return all.some( ( i ) => i.styles?.[ 'track:width' ] ) && all.every(",
+		"replace": "return all.every(",
+		"why": "a part with no track is treated as one sized by its column"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "( gs ) => narrows( lastCompound( child[ 1 ] ), lastCompound( gs ) ) )",
+		"replace": "( gs ) => narrows( child[ 1 ], lastCompound( gs ) ) )",
+		"why": "the parent side is compared whole, not by its last compound"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "( gs ) => narrows( lastCompound( child[ 1 ] ), lastCompound( gs ) ) )",
+		"replace": "( gs ) => narrows( lastCompound( child[ 1 ] ), gs ) )",
+		"why": "the grid's own selector is compared whole"
 	}
 ]
