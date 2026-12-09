@@ -20,7 +20,9 @@ const slot = ( n ) => `.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-t
 const nodes = [ { index: 0, name: 'sgs/nav-bar-menu', targets: [ { id: '0:a', slot: slot( 3 ), finder: { tpl: 'Site/47#0' } }, { id: '0:b', slot: slot( 7 ), finder: { tpl: 'Site/47#1' } } ] } ];
 const run = ( hasAttr, records = [ LABEL_MAGNET, LABEL_RESET ] ) => {
 	const flat = [ { name: 'sgs/nav-bar-menu', attributes: {}, ref: 'r0' } ];
-	return motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records, mdb, schema, rawSnapshot: { settings: { custom: {} } }, template, hasAttr } );
+	// The surface draws the labels (its skeleton inventory holds them), so their behaviours are adopted by the nav.
+	const inventory = { elements: [ 'Site/45#0', 'Site/47#0', 'Site/47#1', 'Site/48#0', 'Site/48#1' ].map( ( key ) => ( { key } ) ) };
+	return motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records, mdb, schema, rawSnapshot: { settings: { custom: {} } }, template, hasAttr, inventory } );
 };
 const navMagnet = ( block, attr ) => 'sgs/nav-bar-menu' === block && /^itemMagnet/.test( attr );
 const notesOf = ( out, id ) => out.notes.filter( ( n ) => String( n.text ).startsWith( `${ id }: ` ) );

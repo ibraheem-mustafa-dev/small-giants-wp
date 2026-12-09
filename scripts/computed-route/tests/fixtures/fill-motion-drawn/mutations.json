@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "\tadoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ) } );\n",
+		"find": "\tadoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn: drawnKeys( inventory, rootComponent ), refused } );\n",
 		"replace": "",
 		"why": "a behaviour on an element the block draws would never reach the block"
 	},
@@ -28,5 +28,35 @@
 		"find": "if ( blockLevel.length ) {",
 		"replace": "if ( false ) {",
 		"why": "a block-level behaviour would be refused as an undeclared part"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "if ( targetKeys.has( key ) || ( drawn && ! drawn.has( key ) ) ) {",
+		"replace": "if ( targetKeys.has( key ) ) {",
+		"why": "a behaviour of an element another page draws would land on a container of this page (IN-100)"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "if ( moved.length && ! drawn ) {",
+		"replace": "if ( false ) {",
+		"why": "a surface with no inventory would adopt every behaviour unchecked"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "\trefused.forEach( ( x ) => x.records.forEach(",
+		"replace": "\t[].forEach( ( x ) => x.records.forEach(",
+		"why": "a refused behaviour would be dropped silently"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "return inventory ? new Set( ( inventory.elements || [] ).map( ( e ) => templateKeyOf( e.key, rootComponent ) ).filter( Boolean ) ) : null;",
+		"replace": "return inventory ? new Set( ( inventory.elements || [] ).map( ( e ) => e.key ).filter( Boolean ) ) : null;",
+		"why": "instance keys would never match template keys, so nothing would be adopted"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "logoOwned: fs.existsSync( path.join( buildDir, LOGO_PARTS ) ), inventory } );",
+		"replace": "logoOwned: fs.existsSync( path.join( buildDir, LOGO_PARTS ) ) } );",
+		"why": "the motion pass would get no inventory and adopt nothing"
 	}
 ]

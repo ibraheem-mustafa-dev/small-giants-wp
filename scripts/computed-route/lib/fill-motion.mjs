@@ -114,13 +114,24 @@ export function recordsByElement( records ) {
 	return out;
 }
 
+// The template keys of the elements a surface's skeleton inventory holds (the draft drawn on that surface), keyed as targets
+// are (lib/fill-motion.mjs::elementKey); null when no inventory is given.
+export function drawnKeys( inventory, rootComponent = null ) {
+	return inventory ? new Set( ( inventory.elements || [] ).map( ( e ) => templateKeyOf( e.key, rootComponent ) ).filter( Boolean ) ) : null;
+}
+
 // A recognised behaviour whose element has no target of its own (an element a block draws, such as a nav item's label inside
 // the nav block) is keyed under its nearest template ancestor that is a target, so the block that draws the element writes
-// it. `targetKeys`: the element keys of every target; `template`: lib/fill-behaviour.mjs::templateOf; `isBehaviour( r )`.
-export function adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour } ) {
+// it. Only an element the draft draws on this surface is adopted: a shared template keeps elements other pages draw (a
+// timeline's progress bar inside a branch only About takes), and their behaviour on a container of this page would act on
+// that container. `targetKeys`: the element keys of every target; `template`: lib/fill-behaviour.mjs::templateOf;
+// `isBehaviour( r )`; `drawn`: the template keys of the elements the surface's skeleton inventory holds. With no inventory
+// (`drawn` null) nothing is adopted: each behaviour that would have been is returned in `refused` ({ key, at, records }), for
+// the caller to raise as a row.
+export function adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour, drawn, refused = [] } ) {
 	const parentOf = ( key ) => template?.elements?.[ key ]?.parent ?? null;
 	for ( const [ key, list ] of [ ...byElement ] ) {
-		if ( targetKeys.has( key ) ) {
+		if ( targetKeys.has( key ) || ( drawn && ! drawn.has( key ) ) ) {
 			continue;
 		}
 		let up = parentOf( key );
@@ -128,7 +139,9 @@ export function adoptDrawnBehaviours( byElement, { targetKeys, template, isBehav
 			up = parentOf( up );
 		}
 		const moved = up ? list.filter( isBehaviour ) : [];
-		if ( moved.length ) {
+		if ( moved.length && ! drawn ) {
+			refused.push( { key, at: up, records: moved } );
+		} else if ( moved.length ) {
 			byElement.set( up, [ ...( byElement.get( up ) || [] ), ...moved.filter( ( r ) => ! ( byElement.get( up ) || [] ).includes( r ) ) ] );
 		}
 	}
@@ -281,8 +294,9 @@ export function sameTriggerResolved( records ) {
 // mdb: lib/motion-db.mjs::motionDb; schema: the motion schema; rawSnapshot: the client's theme snapshot; rootComponent:
 // the entry draft's component (lib/fill-motion.mjs::elementKey); loops: sampleMotion()'s loops by target id; offers:
 // lib/motion-effects.mjs::loadEffectOffers; stateVocab: the `states` table rows that give the words meaning "open"
-// (default: the framework DB's). Returns { writes, unmapped, notes } in the shapes fill-resolve.mjs uses.
-export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), logoOwned = false } ) {
+// (default: the framework DB's); inventory: the surface's skeleton inventory, whose elements are the ones a behaviour may be
+// adopted from (adoptDrawnBehaviours). Returns { writes, unmapped, notes } in the shapes fill-resolve.mjs uses.
+export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), logoOwned = false, inventory = null } ) {
 	const out = { writes: [], unmapped: [], notes: [], site: [], handover: [] };
 	// The settings Fill measured from the draft's render (`fillWrites`: Fill's writes so far), which a settings behaviour keeps
 	// (lib/fill-behaviour.mjs::applySettings): the slider's visible-card count (lib/fill-visible-count.mjs).
@@ -307,7 +321,9 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 	const idx = behaviourIndex( { records, template, css: draftCss, positions: reads ? positionsByTemplate( { reads, nodes, rootComponent } ) : undefined } );
 	const targetKeys = new Set( nodes.flatMap( ( n ) => [ ...n.targets.map( ( t ) => elementKey( t.finder, rootComponent ) ), elementKey( n.node?.loopCell, rootComponent ) ] ).filter( Boolean ) );
 	rehomeParts( split.parts, { targetKeys, template } );
-	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ) } );
+	const refused = [];
+	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn: drawnKeys( inventory, rootComponent ), refused } );
+	refused.forEach( ( x ) => x.records.forEach( ( r ) => out.unmapped.push( { node: '', block: '', slot: '', property: 'motion', value: r.id, reason: `${ r.id } acts on ${ x.key }, which no block of this surface draws as its own element; the block at ${ x.at } would hold it, but no skeleton inventory says the surface draws ${ x.key }, so it is not adopted` } ) ) );
 	// A list entrance with a per-item delay is the stagger of the block holding the items, so the items do not also take it.
 	const staggers = staggerPlans( { records, template, nodes, keyOf: ( finder ) => elementKey( finder, rootComponent ) } );
 	for ( const p of staggers.filter( ( x ) => x.stagger ) ) {
