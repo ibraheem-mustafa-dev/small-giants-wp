@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const shell = inside.find( ground );",
+		"replace": "const shell = null;",
+		"why": "the shell's ground, corners, padding and shadow are never read"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "g.image ? add( 'drawerBgGradient', g.image, `${ shell.key } ground` ) : add( 'drawerBg', hex( g.colour ), `${ shell.key } ground` );",
+		"replace": "add( 'drawerBg', hex( g.colour ), `${ shell.key } ground` );",
+		"why": "a gradient ground is dropped"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const num = leaves.find( ( e ) => /^\\d+$/.test( String( e.words ).trim() ) );",
+		"replace": "const num = null;",
+		"why": "the row number is read as the label"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const [ label, desc ] = leaves.filter( ( e ) => e !== num );",
+		"replace": "const [ desc, label ] = leaves.filter( ( e ) => e !== num );",
+		"why": "the label and the line under it are swapped"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const c = declared( x.attrs?.style, 'color' );\n\t\tif ( c ) {",
+		"replace": "const c = declared( e.attrs?.style, 'color' );\n\t\tif ( c ) {",
+		"why": "an inherited colour is not followed up the draft's elements"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const last = worded( below( card ) ).filter( ( e ) => ! linked( e ) ).at( -1 );",
+		"replace": "const last = worded( below( card ) ).at( -1 );",
+		"why": "a call to action's words are read as the card description"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const order = nodes.filter( ( n ) => 'sgs/mega-panel' === n.b && n.lo === panel.lo ).indexOf( panel );",
+		"replace": "const order = 0;",
+		"why": "every panel reads the first panel's copy"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const tile = at( tileNode )?.[ 0 ];",
+		"replace": "const tile = null;",
+		"why": "the logo tile border is never read"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( ctx.target.slot || 'sgs/mega-panel' !== ctx.block ) {",
+		"replace": "if ( ctx.target.slot ) {",
+		"why": "the rule runs for blocks other than the mega panel"
+	},
+	{
+		"file": "lib/apply-family-chrome.mjs",
+		"find": "return [ logoRule, hoverRule, drawerLookRule, iconRule,",
+		"replace": "return [ logoRule, hoverRule, iconRule,",
+		"why": "the chrome family never runs the rule"
+	}
+]

@@ -20,7 +20,7 @@ export function ownPanel( nodes, surface ) {
 const inside = ( nodes, panel ) => nodes.slice( panel.index + 1, panel.last + 1 );
 
 // A shadow written as one shape and one colour, or null when it is a list, inset or has two colours; none is an empty shape.
-const shadowParts = ( value ) => {
+export const shadowParts = ( value ) => {
 	const v = String( value ?? '' ).trim();
 	if ( ! v || 'none' === v ) {
 		return { shape: '', colour: '' };
