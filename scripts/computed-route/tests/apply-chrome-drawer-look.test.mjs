@@ -1,6 +1,7 @@
 // The drawer copy of a mega panel takes the draft drawer panel's look through the panel's drawer-only settings
 // (lib/apply-chrome-drawer-look.mjs): the shell's ground, corners, padding and shadow; a link row's number, label and line colours
-// and sizes; the feature card's ground and description colour; a logo tile's border colour. The n-th mega-panel node of the
+// and sizes; the feature card's ground, description colour and place; a logo tile's border colour; and the drawer menu's
+// sub-list ground and mega body padding from the boxes between the row and the shell. The n-th mega-panel node of the
 // drawer skeleton is the n-th copy of its draft element. Synthetic skeleton and inventory in the readers' shapes. Tests marked
 // MUST FAIL fail before the rule; each carries its negative control. Mutation list: tests/apply-chrome-drawer-look.mutations.json.
 import assert from 'node:assert/strict';
@@ -17,11 +18,16 @@ const skeleton = [ { id: 'drawer', nodes: flatten( [ { b: 'sgs/nav-drawer', t: '
 	panel( 'brands', [ { b: 'sgs/gallery', t: '169', c: [ { t: '171' } ] }, { b: 'sgs/mega-aside', t: '173' } ] ),
 ] } ] ) } ];
 const SHELL = { 'background-image': 'linear-gradient(135deg, rgb(235, 221, 120) 0%, rgb(216, 202, 80) 100%)', 'border-top-left-radius': '22px', 'padding-top': '14px', 'padding-right': '14px', 'padding-bottom': '14px', 'padding-left': '14px', 'box-shadow': 'rgba(0, 0, 0, 0.6) 0px 24px 40px -28px', 'font-size': '19px' };
-const el = ( key, parentKey, tag, o = {} ) => ( { key, parentKey, tag, words: o.words ?? '', attrs: { style: o.style ?? '' }, resolved: { 375: { 'font-size': o.size ?? '19px', ...( o.r ?? {} ) } } } );
+const el = ( key, parentKey, tag, o = {} ) => ( { key, parentKey, tag, words: o.words ?? '', attrs: { style: o.style ?? '' }, membership: o.m ?? [], resolved: { 375: { 'font-size': o.size ?? '19px', ...( o.r ?? {} ) } } } );
+const LOOP = [ { kind: 'sc-if', value: '{{ open }}', tpl: '107' }, { kind: 'sc-for', list: '{{ items }}', as: 'item', tpl: '123' } ];
+const IN_PANEL = [ ...LOOP, { kind: 'sc-if', value: '{{ item.hasPanel }}', tpl: '132' } ];
 const inventory = [
 	el( 'Root/108#0', null, 'aside' ),
-	el( 'Root/134#0', 'Root/108#0', 'div' ),
-	el( 'Root/137#0', 'Root/134#0', 'div', { r: SHELL, style: 'color: rgb(44, 62, 80);' } ),
+	el( 'Root/124#1', 'Root/108#0', 'div', { m: LOOP } ),
+	el( 'Root/133#0', 'Root/124#1', 'div', { m: IN_PANEL, r: { 'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px' } } ),
+	el( 'Root/134#0', 'Root/133#0', 'div', { m: IN_PANEL, r: { 'background-color': 'rgba(0, 0, 0, 0)' } } ),
+	el( 'Root/135#0', 'Root/134#0', 'div', { m: IN_PANEL, r: { 'padding-top': '2px', 'padding-right': '0px', 'padding-bottom': '20px', 'padding-left': '0px' } } ),
+	el( 'Root/137#0', 'Root/135#0', 'div', { m: IN_PANEL, r: SHELL, style: 'color: rgb(44, 62, 80);' } ),
 	el( 'Root/139#0', 'Root/137#0', 'a', { r: { 'background-color': 'rgb(44, 62, 80)' }, style: 'color: rgb(255, 255, 255);' } ),
 	el( 'Root/142#0', 'Root/139#0', 'span', { words: 'Since 1962', style: 'color: rgb(44, 62, 80);' } ),
 	el( 'Root/145#0', 'Root/139#0', 'div', { words: 'Six decades' } ),
@@ -50,7 +56,7 @@ test( 'MUST FAIL: a links panel takes the draft drawer shell, link rows and feat
 	assert.deepEqual( writes( 'about' ), {
 		drawerBgGradient: SHELL[ 'background-image' ], drawerShellRadius: '22px', drawerShellPadding: { top: '14px', right: '14px', bottom: '14px', left: '14px' }, drawerShellShadow: '0px 24px 40px -28px', drawerShellShadowColour: 'rgba(0, 0, 0, 0.6)',
 		drawerLinkNumColour: '#075E80', drawerLinkNumSize: '14px', drawerLinkLabelColour: '#2C3E50', drawerLinkLabelSize: '17.5px', drawerLinkDescColour: '#3A4553', drawerLinkDescSize: '15px',
-		drawerCardBg: '#2C3E50', drawerCardDescColour: '#DCE4EA',
+		drawerCardBg: '#2C3E50', drawerCardDescColour: '#DCE4EA', drawerAsideOrder: 'first',
 	} );
 } );
 
@@ -63,6 +69,7 @@ test( 'MUST FAIL: the n-th panel reads the n-th copy: a cards panel its own shel
 	assert.equal( b.drawerTileBorderColour, '#FFFFFFBF' );
 	assert.equal( b.drawerCardBg, '#0A7EA8' );
 	assert.equal( b.drawerCardDescColour, '#E3EFF4', 'the call to action\'s words are not the description' );
+	assert.equal( 'drawerAsideOrder' in b, false, 'a card after the gallery and no link group keeps its place' );
 } );
 
 test( 'NEGATIVE: saved values are equal, another block, a slot, an unknown panel or no draft copy write nothing', () => {
@@ -91,4 +98,48 @@ test( 'MUST FAIL: in one chrome pass the row arrow hover keeps the label colour 
 	assert.deepEqual( arrow.writes.find( ( w ) => 'drawerLinkTrailingColourHover' === w.attr )?.value, '#2C3E50' );
 	assert.equal( run( { drawerLinkLabelColour: '#111111' } ).find( ( i ) => 'drawerLinkLabelColour' === i.prop )?.writes[ 0 ].value, '#2C3E50', 'the draft label colour replaces a different saved one' );
 	assert.equal( run( { drawerLinkLabelColour: '#111111' } ).find( ( i ) => 'drawerLinkTrailingColourHover' === i.prop ).writes.find( ( w ) => 'drawerLinkTrailingColourHover' === w.attr ).value, '#2C3E50', 'and the arrow keeps the colour being written, not the stale one' );
+} );
+
+test( 'NEGATIVE: a feature card drawn after the link group keeps the post\'s order', () => {
+	const card = ( e ) => /^Root\/(?:139|142|145|146)#0$/.test( e.key );
+	const rest = inventory.filter( ( e ) => ! card( e ) );
+	const cut = rest.findIndex( ( e ) => 'Root/155#0' === e.key ) + 1;
+	const groupFirst = [ ...rest.slice( 0, cut ), ...inventory.filter( card ), ...rest.slice( cut ) ];
+	assert.ok( groupFirst.findIndex( ( e ) => 'Root/149#0' === e.key ) < groupFirst.findIndex( ( e ) => 'Root/139#0' === e.key ) );
+	assert.equal( 'drawerAsideOrder' in writes( 'about', { inventory: groupFirst } ), false );
+	assert.equal( writes( 'about', { inventory: groupFirst } ).drawerCardBg, '#2C3E50', 'the card is still read' );
+} );
+
+// The drawer menu's sub-list and mega body: the boxes between the draft's looped row and the panel shell.
+const menu = ( o = {} ) => ( { ...ctx( 'about', o ), block: 'sgs/nav-drawer-menu', target: { tpl: 'Root/122#0' }, surface: { name: 'drawer-site-menu' } } );
+const menuWrites = ( o ) => Object.fromEntries( drawerLookRule( menu( o ) ).filter( ( i ) => 'op' === i.status ).map( ( i ) => [ i.writes[ 0 ].attr, i.writes[ 0 ].value ] ) );
+const ZERO = { top: '0px', right: '0px', bottom: '0px', left: '0px' };
+const swap = ( key, r ) => inventory.map( ( e ) => ( key === e.key ? { ...e, resolved: { 375: { ...e.resolved[ 375 ], ...r } } } : e ) );
+
+test( 'MUST FAIL: the drawer menu\'s sub-list takes the row-to-shell boxes\' ground and the mega body their padding summed', () => {
+	assert.deepEqual( menuWrites(), { submenuBg: 'transparent', submenuPadding: { desktop: ZERO }, megaBodyPadding: { desktop: { top: '2px', right: '0px', bottom: '20px', left: '0px' } } } );
+	const w = menuWrites( { inventory: swap( 'Root/133#0', { 'padding-top': '4px', 'padding-left': '6px' } ) } );
+	assert.deepEqual( w.megaBodyPadding, { desktop: { top: '6px', right: '0px', bottom: '20px', left: '6px' } }, 'every box between row and shell adds its padding' );
+} );
+
+test( 'NEGATIVE: a painted box gives its colour, a gradient or a non-px side writes nothing for it, no looped row or shell writes nothing', () => {
+	assert.equal( menuWrites( { inventory: swap( 'Root/133#0', { 'background-color': 'rgb(10, 126, 168)' } ) } ).submenuBg, '#0A7EA8', 'a box above the panel copy paints the sub-list' );
+	const grad = menuWrites( { inventory: swap( 'Root/134#0', { 'background-image': 'linear-gradient(red, blue)' } ) } );
+	assert.equal( 'submenuBg' in grad, false );
+	assert.deepEqual( grad.submenuPadding, { desktop: ZERO } );
+	const em = menuWrites( { inventory: swap( 'Root/135#0', { 'padding-top': '1em' } ) } );
+	assert.equal( 'megaBodyPadding' in em || 'submenuPadding' in em, false );
+	assert.equal( em.submenuBg, 'transparent' );
+	assert.deepEqual( menuWrites( { inventory: inventory.map( ( e ) => ( { ...e, membership: [] } ) ) } ), {}, 'no row repeated by a loop' );
+	assert.deepEqual( menuWrites( { inventory: inventory.filter( ( e ) => ! /^Root\/(?:137|158|167)#0$/.test( e.key ) ) } ), {}, 'no shell' );
+	assert.deepEqual( drawerLookRule( { ...menu(), target: { tpl: 'x', slot: 'item' } } ), [] );
+	assert.deepEqual( drawerLookRule( menu( { inventory: inventory.filter( ( e ) => ! e.key.startsWith( 'Root/134#0' ) ) } ) ), [] );
+	const done = drawerLookRule( menu( { saved: menuWrites() } ) );
+	assert.ok( done.length && done.every( ( i ) => 'equal' === i.status ) );
+	assert.equal( drawerLookRule( menu() ).some( ( i ) => /^drawer/.test( i.prop ) ), false, 'the menu takes no panel look' );
+} );
+
+test( 'the chrome family runs the body rule for the drawer menu', () => {
+	const items = chrome.decide( { ...menu(), draft: {}, live: {}, aux: {}, recordsIndex: recordIndex( [], 'D' ), target: { tpl: 'Root/122#0', key: 'k', ref: 'k', owns: [] }, all: { blocks: {} } } );
+	assert.equal( items.find( ( i ) => 'megaBodyPadding' === i.prop )?.status, 'op' );
 } );

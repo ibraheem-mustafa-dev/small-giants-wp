@@ -70,5 +70,89 @@
 		"find": "saved: { ...ctx.saved, ...pending }",
 		"replace": "saved: { ...pending, ...ctx.saved }",
 		"why": "a stale saved label colour wins over the one this pass writes"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "firstAt( 'sgs/mega-aside' ) >= 0 && firstAt( 'sgs/mega-group' ) > firstAt( 'sgs/mega-aside' ) && add(",
+		"replace": "firstAt( 'sgs/mega-aside' ) >= 0 && add(",
+		"why": "a card drawn after the link groups is lifted too"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "firstAt( 'sgs/mega-aside' ) >= 0 && firstAt( 'sgs/mega-group' )",
+		"replace": "false && firstAt( 'sgs/mega-group' )",
+		"why": "the card's place is never read"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( ! x || ! chain.length ) {",
+		"replace": "if ( ! chain.length ) {",
+		"why": "a panel no looped row holds still writes the body"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "for ( ; x && ! looped( x ); x = byKey.get( x.parentKey ) ) {",
+		"replace": "for ( ; x && looped( x ); x = byKey.get( x.parentKey ) ) {",
+		"why": "the chain stops at the panel instead of the row"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const paint = chain.map( ground ).find( Boolean );",
+		"replace": "const paint = null;",
+		"why": "a painted box's ground is dropped"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( ! paint?.image ) {",
+		"replace": "if ( true ) {",
+		"why": "a gradient box writes a flat sub-list ground"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "reduce( ( t, n ) => ( null == t || null == n ? null : t + n ), 0 )",
+		"replace": "reduce( ( t, n ) => ( null == t || null == n ? 0 : t + n ), 0 )",
+		"why": "a side in another unit is summed as nothing"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "reduce( ( t, n ) => ( null == t || null == n ? null : t + n ), 0 )",
+		"replace": "reduce( ( t, n ) => ( null == t || null == n ? null : n ), 0 )",
+		"why": "only the last box's padding counts"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( sums.every( ( n ) => null != n ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a non-px side writes a broken padding"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "[ s, '0px' ] ) ) }, `${ what }: the body carries the padding` ] );",
+		"replace": "[ s, '6px' ] ) ) }, `${ what }: the body carries the padding` ] );",
+		"why": "the sub-list keeps its own padding"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const shell = below( panelCopy ).find( ground );\n\tconst looped",
+		"replace": "const shell = below( panelCopy )[ 0 ];\n\tconst looped",
+		"why": "the shell is not the first painted box"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( ! ctx.target.slot && 'sgs/nav-drawer-menu' === ctx.block ) {",
+		"replace": "if ( 'sgs/nav-drawer-menu' === ctx.block ) {",
+		"why": "a drawer menu slot takes the body"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "\t\treturn drawerBodyRule( ctx );\n",
+		"replace": "\t\treturn [];\n",
+		"why": "the drawer menu's body is never written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const panel = nodes?.find( ( n ) => 'sgs/mega-panel' === n.b );",
+		"replace": "const panel = nodes?.find( ( n ) => 'sgs/nav-drawer' === n.b );",
+		"why": "the body is read from the drawer, not a panel copy"
 	}
 ]

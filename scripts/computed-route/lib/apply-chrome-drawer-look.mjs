@@ -4,6 +4,7 @@
 // rule reads them from the draft's drawer panel as the drawer surface's inventory rendered it, and writes the ones the draft
 // paints. The panel is found as apply-chrome-aside finds its feature card: the n-th mega-panel node of the drawer skeleton is the
 // n-th copy of its draft element, and its own nodes (a link group, a feature card, a gallery) name their elements inside that copy.
+// For the drawer menu itself the rule writes the ground and space between an accordion row and its panel (drawerBody).
 import { colourValue } from './apply-probe-items.mjs';
 import { settle } from './apply-chrome-records.mjs';
 import { ownPanel, shadowParts } from './apply-chrome-aside.mjs';
@@ -97,6 +98,10 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 		const last = worded( below( card ) ).filter( ( e ) => ! linked( e ) ).at( -1 );
 		last && add( 'drawerCardDescColour', hex( inkOf( last, byKey ) ), `${ last.key } description` );
 	}
+	// The feature card's place: the draft drawing it before the panel's first link group lifts it above the groups (the drawer
+	// copy keeps the panel post's own order unless told).
+	const firstAt = ( block ) => inside.indexOf( at( own( block ) )?.[ 0 ] );
+	firstAt( 'sgs/mega-aside' ) >= 0 && firstAt( 'sgs/mega-group' ) > firstAt( 'sgs/mega-aside' ) && add( 'drawerAsideOrder', 'first', 'the feature card before the link groups' );
 	// A logo tile of the panel's gallery: its border colour.
 	const gallery = own( 'sgs/gallery' );
 	const tileNode = gallery && nodes.slice( gallery.index + 1, gallery.last + 1 ).find( ( n ) => null != n.lo );
@@ -106,7 +111,57 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 	return out;
 }
 
+const px = ( v ) => ( /^-?\d*\.?\d+px$/.test( String( v ?? '' ) ) ? parseFloat( v ) : null );
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+
+// The ground and space between a drawer row and its panel's shell. The draft's accordion row (the nearest ancestor of the panel
+// copy repeated by the menu's loop) holds the panel through boxes of its own (an opening grid, a clip, a padded body) before the
+// shell paints; the drawer menu draws that stretch as its sub-list (`__submenu`) and the mega item's body (`__mega-body`), which
+// paint the menu's sub-list ground and default padding unless told. The sub-list takes the chain's ground (none paints one:
+// transparent) and no padding, and the body the chain's padding summed side by side, so the shell sits where the draft's does.
+export function drawerBody( { panelCopy, tree } ) {
+	const { byKey, below } = tree;
+	const shell = below( panelCopy ).find( ground );
+	const looped = ( e ) => 'sc-for' === ( e.membership ?? [] ).at( -1 )?.kind;
+	const chain = [];
+	let x = shell && byKey.get( shell.parentKey );
+	for ( ; x && ! looped( x ); x = byKey.get( x.parentKey ) ) {
+		chain.push( x );
+	}
+	if ( ! x || ! chain.length ) {
+		return [];
+	}
+	const paint = chain.map( ground ).find( Boolean );
+	// A side summed in px; a side some box pads in another unit has no sum.
+	const sums = SIDES.map( ( s ) => chain.map( ( e ) => px( e.resolved?.[ AT ]?.[ `padding-${ s }` ] ?? '0px' ) ).reduce( ( t, n ) => ( null == t || null == n ? null : t + n ), 0 ) );
+	const what = `${ chain.at( -1 ).key } to ${ chain[ 0 ].key }, between the row ${ x.key } and the shell ${ shell.key }`;
+	const out = [];
+	if ( ! paint?.image ) {
+		out.push( [ 'submenuBg', paint ? paint.colour : 'transparent', `${ what }: ${ paint ? 'ground' : 'no ground' }` ] );
+	}
+	if ( sums.every( ( n ) => null != n ) ) {
+		out.push( [ 'submenuPadding', { desktop: Object.fromEntries( SIDES.map( ( s ) => [ s, '0px' ] ) ) }, `${ what }: the body carries the padding` ] );
+		out.push( [ 'megaBodyPadding', { desktop: Object.fromEntries( SIDES.map( ( s, i ) => [ s, `${ sums[ i ] }px` ] ) ) }, `${ what }: padding` ] );
+	}
+	return out;
+}
+
+// The drawer menu's sub-list and mega body, read from the drawer skeleton's first panel copy (every row's panel is one template).
+function drawerBodyRule( ctx ) {
+	const nodes = ctx.skeleton?.find( ( s ) => s.nodes.some( ( n ) => 'sgs/nav-drawer' === n.b ) )?.nodes;
+	const panel = nodes?.find( ( n ) => 'sgs/mega-panel' === n.b );
+	const tree = panel && treeOf( ctx.clientData?.inventory ?? [] );
+	const panelCopy = tree?.byKey.get( `Root/${ panel.lo }#0` );
+	if ( ! panelCopy ) {
+		return [];
+	}
+	return drawerBody( { panelCopy, tree } ).map( ( [ attr, value, what ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer row paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value: 'submenuBg' === attr ? ( colourValue( value, ctx.snapshot ) ?? value ) : value } ] } ) );
+}
+
 export function drawerLookRule( ctx ) {
+	if ( ! ctx.target.slot && 'sgs/nav-drawer-menu' === ctx.block ) {
+		return drawerBodyRule( ctx );
+	}
 	if ( ctx.target.slot || 'sgs/mega-panel' !== ctx.block ) {
 		return [];
 	}
