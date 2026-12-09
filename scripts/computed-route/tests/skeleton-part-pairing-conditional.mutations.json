@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "if ( underSummary.size && ! rowLoops.size && ! nestedMenu ) {",
-		"replace": "if ( false ) {",
+		"find": "kinds.has( opens( y ) ) && ",
+		"replace": "",
 		"why": "a draft menu with no summary row is still offered the link inside the submenu row wrapper, so the link fits two parts"
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "if ( underSummary.size && ! rowLoops.size && ! nestedMenu ) {",
-		"replace": "if ( underSummary.size && ! rowLoops.size ) {",
+		"find": "LIST_TAGS.has( d.tag ) || ( ! visible( d )",
+		"replace": "( ! visible( d )",
 		"why": "a draft menu with nested submenu rows and a CSS-only caret loses the submenu row twin"
 	},
 	{

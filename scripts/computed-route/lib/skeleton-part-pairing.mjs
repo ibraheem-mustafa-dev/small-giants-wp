@@ -113,10 +113,13 @@ export function partModel( elements = {}, textPaths = [], recorded = {} ) {
 			continue;
 		}
 		const t = templateOf( path );
+		const v = atWidth( byWidth );
+		// A repeated part some item draws as a link or button is one, whatever tag its first item has (a menu item with no address).
 		if ( parts.has( t ) ) {
+			const tag = String( v._tag ?? '' ).toLowerCase();
+			CONTROL_TAGS.has( tag ) && ! CONTROL_TAGS.has( parts.get( t ).tag ) && ( parts.get( t ).tag = tag );
 			continue;
 		}
-		const v = atWidth( byWidth );
 		const oof = [ 'absolute', 'fixed' ].includes( v._position );
 		const width = px( v.width );
 		parts.set( t, {
@@ -172,6 +175,29 @@ export function partModel( elements = {}, textPaths = [], recorded = {} ) {
 		g.inside = new Set( [ ...parts.keys() ].filter( ( t ) => ! g.members.includes( t ) && g.members.some( ( m ) => ( '' === m ? '' !== t : t.startsWith( `${ m } > ` ) || t.startsWith( `${ m }::` ) ) ) ).map( ( t ) => headOf.get( t ) ) );
 	}
 	return { parts, groups, headOf, rootBox: parts.get( '' )?.box ?? null };
+}
+
+// The repeated items of a look that differ in kind: an item that opens something (below it a disclosure, or a part the look
+// never displays that holds parts: a submenu, a mega panel) and a plain one. elements: the look's default paint. Returns
+// { copies( path ): { opens: [ k ], plain: [ k ] } for the loop the path's first `:nth-of-type` step counts, or null where its
+// items are all of one kind; of( template ): the Set of kinds (true: opens) of the items that draw the part, or null }. A part the
+// default paint lacks is drawn where the nearest part round it is.
+export function itemKinds( elements = {} ) {
+	const FIRST = /^(.*?):nth-of-type\((\d+)\)/;
+	const paths = Object.keys( elements );
+	const opening = ( item ) => paths.some( ( p ) => p.startsWith( `${ item } > ` ) && ( [ 'details', 'summary' ].includes( String( atWidth( elements[ p ] )._tag ?? '' ).toLowerCase() ) || ( neverShown( elements[ p ] ) && paths.some( ( q ) => q.startsWith( `${ p } > ` ) ) ) ) );
+	const loops = new Map();
+	for ( const [ item, loop, k ] of paths.map( ( p ) => FIRST.exec( p ) ).filter( Boolean ) ) {
+		const c = loops.get( loop ) ?? loops.set( loop, { opens: [], plain: [] } ).get( loop );
+		[ ...c.opens, ...c.plain ].includes( Number( k ) ) || c[ opening( item ) ? 'opens' : 'plain' ].push( Number( k ) );
+	}
+	const copies = ( path ) => ( ( c ) => ( c?.opens.length && c.plain.length ? c : null ) )( loops.get( FIRST.exec( path )?.[ 1 ] ) );
+	const drawn = new Map();
+	for ( const p of paths.filter( copies ) ) {
+		( drawn.get( templateOf( p ) ) ?? drawn.set( templateOf( p ), new Set() ).get( templateOf( p ) ) ).add( copies( p ).opens.includes( Number( FIRST.exec( p )[ 2 ] ) ) );
+	}
+	const of = ( t ) => drawn.get( t ) ?? ( t ? of( parentOf( t ) ) : null );
+	return { copies, of };
 }
 
 // What kind of words a text is: a number, a price, other words, or null for none.
@@ -353,7 +379,7 @@ export function draftKind( e, kids ) {
 // switch that draws one element's look on another part, so an element paired with the target part whose own settings paint none
 // of its looks is read at the look element's calibrated slots when those settings paint them, and the switch is returned for the
 // node to hold.
-function pairCore( { host, absorbed = [], kids, isNode = () => false, calibration = {}, finder, taken = {}, summaryRows = false, switches = [], fieldOf = () => null, attributes = {} } ) {
+function pairCore( { host, absorbed = [], kids, isNode = () => false, calibration = {}, finder, taken = {}, summaryRows = false, switches = [], fieldOf = () => null, attributes = {}, drawn = calibration?.elements, onePerLoop = false } ) {
 	const out = { slots: {}, paired: [], ambiguous: [], unpainted: [], pseudo: [], flat: [], switches: [], siblings: [], unmatched: [] };
 	const elements = calibration?.elements || {};
 	if ( ! host || ! absorbed.length || ! Object.keys( elements ).length ) {
@@ -367,25 +393,6 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	const calibrated = ( g ) => g.members.some( ( t ) => slotted.has( t ) );
 	// The block's disclosure summary parts: a control part that is a `summary` element, drawn out of flow or not.
 	const summaries = groups.filter( ( g ) => 'control' === g.kind && 'summary' === model.parts.get( g.head )?.tag );
-	// The parts a row draws only when it opens a submenu: a part that has a twin with a wrapper step taken out (the item's link
-	// sits in the item for a plain row and inside the wrapper round its summary for a row with a submenu), where the wrapper is the
-	// part that holds a disclosure summary part.
-	const pathSteps = ( t ) => String( t ).split( ' > ' );
-	const wrapperSteps = ( big, small ) => {
-		const taken = [];
-		let i = 0;
-		big.forEach( ( x, j ) => ( i < small.length && x === small[ i ] ? i++ : taken.push( j ) ) );
-		return i === small.length ? taken : [];
-	};
-	const holdsSummary = ( h ) => !! h && ! h.root && summaries.some( ( sm ) => h.inside.has( sm.head ) );
-	const underSummary = new Set( ! summaries.length ? [] : groups.filter( ( g ) => {
-		const big = pathSteps( g.head );
-		return groups.some( ( g2 ) => {
-			const small = pathSteps( g2.head );
-			return g2 !== g && g2.level === g.level && g2.kind === g.kind && small.length < big.length && small[ small.length - 1 ] === big[ big.length - 1 ]
-				&& wrapperSteps( big, small ).some( ( j ) => j < big.length - 1 && holdsSummary( model.groups.get( model.headOf.get( big.slice( 0, j + 1 ).join( ' > ' ) ) ) ) );
-		} );
-	} ).map( ( g ) => g.head ) );
 	// The host's subtree in document order, stopping at the elements other nodes read.
 	const parent = new Map();
 	const order = [];
@@ -402,16 +409,6 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	// A menu's rows are one repeated element whose copies differ in what they hold (a row with no submenu has no caret), so a
 	// copy that is a summary row makes every copy of its loop a toggle: the summary slots are read at the copy of their position.
 	const rowLoops = new Set( summaries.length ? order.filter( ( e ) => 'control' === kindOf.get( e ) && isSummaryRow( e, ( x ) => kids( x ).filter( ( k ) => ! isNode( k ) ) ) ).map( ( e ) => copylessKey( e.key ) ) : [] );
-	// Whether the draft's menu holds any nested menu structure: a list inside a list item, an element in a hidden panel, a disclosure.
-	const inListItem = ( e ) => {
-		for ( let x = parent.get( e ); x && x !== host; x = parent.get( x ) ) {
-			if ( 'li' === x.tag ) {
-				return true;
-			}
-		}
-		return false;
-	};
-	const nestedMenu = order.some( ( e ) => ! visible( e ) || 'details' === e.tag || ( LIST_TAGS.has( e.tag ) && inListItem( e ) ) );
 	const toggles = new Set( ! summaryRows ? [] : order.filter( ( e ) => 'control' === kindOf.get( e ) && rowLoops.has( copylessKey( e.key ) ) ) );
 	// The items of one list are one repeated element though the draft writes each out.
 	const sameRepeat = ( a, b ) => a === b || copylessKey( a.key ) === copylessKey( b.key ) || ( 'li' === a.tag && 'li' === b.tag ) || ( 'control' === kindOf.get( a ) && 'control' === kindOf.get( b ) && a.tag === b.tag && ( a.attrs?.class ?? '' ) === ( b.attrs?.class ?? '' ) && ( Math.abs( ( boxOf( a ).w ?? -9 ) - ( boxOf( b ).w ?? 9 ) ) <= 2 || Math.abs( ( boxOf( a ).h ?? -9 ) - ( boxOf( b ).h ?? 9 ) ) <= 2 ) );
@@ -432,6 +429,48 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		}
 		return false;
 	};
+	// A look whose items differ in kind (itemKinds) pairs them by kind, never by place: a draft item opens something when it holds a
+	// toggle, a disclosure, a list or an element hidden at every width that holds elements; its elements are the parts such an item draws.
+	const kindsAt = itemKinds( drawn || {} );
+	const ownKids = ( x ) => kids( x ).filter( ( k ) => ! isNode( k ) );
+	const opensAt = new Map();
+	const opens = ( y ) => opensAt.get( y ) ?? opensAt.set( y, [ y, ...order.filter( ( d ) => isAbove( y, d ) ) ].some( ( d ) => isSummaryRow( d, ownKids ) || 'details' === d.tag || ( d !== y && ( LIST_TAGS.has( d.tag ) || ( ! visible( d ) && visible( y ) && ownKids( d ).length > 0 ) ) ) ) ).get( y );
+	// What an item opens: the parts inside a disclosure beside its summary, and those the look never displays. An element the draft hides at
+	// every width in such an item is one of them, never the row's own link or label.
+	const inPanel = ( g ) => g.never || ( [ ...model.parts.values() ].some( ( p ) => 'details' === p.tag && g.head.startsWith( `${ p.template } > ` ) ) && ! summaries.some( ( sm ) => sm === g || sm.inside.has( g.head ) ) );
+	const suits = ( e, g ) => ( ( kinds, y ) => ! kinds || ! y || ( kinds.has( opens( y ) ) && ( visible( e ) || ! visible( y ) || inPanel( g ) ) ) )( kindsAt.of( g.head ), chain.get( e )[ 0 ] );
+	// The numbers of a slot's repeated steps as the draft counts its items: the block's k-th item of a kind is the draft's k-th of
+	// that kind (0, which no item has, where the draft has fewer).
+	const countsOf = ( e, slot ) => {
+		const ks = [ ...slot.matchAll( NTH ) ].map( ( x ) => Number( x[ 1 ] ) );
+		const c = kindsAt.copies( slot );
+		const y = chain.get( e )[ 0 ];
+		if ( ! c || ! y ) {
+			return ks;
+		}
+		const kind = c.opens.includes( ks[ 0 ] );
+		const nth = repGroup( y ).filter( ( x ) => opens( x ) === kind )[ c[ kind ? 'opens' : 'plain' ].indexOf( ks[ 0 ] ) ];
+		return [ nth && kindsAt.of( templateOf( slot ) )?.has( kind ) ? repGroup( y ).indexOf( nth ) + 1 : 0, ...ks.slice( 1 ) ];
+	};
+	// One element stands for its copies of one kind (`onePerLoop`: a menu's links, a list's items): the representative's slots are
+	// the loop's, and a copy a slot already names leaves the copies of its kind read.
+	const kindKey = ( e ) => `${ copylessKey( e.key ) ?? e.key }|${ chain.get( e )?.[ 0 ] ? opens( chain.get( e )[ 0 ] ) : '' }`;
+	if ( onePerLoop ) {
+		const named = new Set( Object.values( taken || {} ).map( ( f ) => JSON.stringify( f ) ) );
+		const read = new Set( absorbed.filter( ( a ) => named.has( JSON.stringify( finder( a.element ) ) ) ).map( ( a ) => kindKey( a.element ) ) );
+		absorbed = absorbed.filter( ( a ) => ! read.has( kindKey( a.element ) ) && read.add( kindKey( a.element ) ) );
+	}
+	// The caret of a toggle and the wordless box round it: the summary part draws them, wherever the draft's button holds them. The same
+	// element in a plain item is the icon that item's link draws.
+	const caretBox = ( e ) => {
+		let c = parent.get( e );
+		while ( c && c !== host && 'control' !== kindOf.get( c ) ) {
+			c = parent.get( c );
+		}
+		const held = [ e, ...order.filter( ( d ) => isAbove( e, d ) ) ];
+		return !! c && c !== host && isSummaryRow( c, ownKids ) && held.some( ( d ) => isCaret( d, ownKids ) ) && ! held.some( ( d ) => ALNUM.test( String( d.words ?? '' ) ) );
+	};
+	const carets = new Set( summaries.length ? order.filter( caretBox ).map( ( e ) => copylessKey( e.key ) ?? e.key ) : [] );
 	// What a box holds, by structure: the icon (a glyph or picture inside it) and words, as a draft element's subtree and a measured
 	// part's inside tell. A box that holds only the icon is the part that holds only the block's icon (the badge a glyph sits in), and
 	// a box that holds words and no icon is never that part, however alike their paint.
@@ -509,7 +548,7 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	// A row of typed symbols (a rating's five stars) is a glyph, or a words part that prints them.
 	const typedRow = ( e ) => 'glyph' === kindOf.get( e ) && [ ...String( e.words ?? '' ).trim() ].length > 1;
 	const baseSets = new Map( order.map( ( e ) => {
-		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && ! ( g.pseudo && wordsOf( e ) ) && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === g.kind && typedRow( e ) ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) && ! ( model.parts.get( g.head ).prose && ! inProse( e ) ) ) ];
+		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && suits( e, g ) && ! ( g.pseudo && wordsOf( e ) ) && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === g.kind && typedRow( e ) ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) && ! ( model.parts.get( g.head ).prose && ! inProse( e ) ) ) ];
 	} ) );
 	// What each element prints decides first (lib/skeleton-part-content.mjs): the parts that can show a piece of content are the words
 	// parts and the boxes that hold nothing but a link of their own words (a quote and the link inside it), at the element's repetition
@@ -528,8 +567,12 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	};
 	const soleWords = ( e ) => {
 		const c = inControl( e );
-		return !! c && wordsOf( e ) && [ c, ...order.filter( ( d ) => isAbove( c, d ) ) ].every( ( d ) => d === e || ! wordsOf( d ) );
+		return !! c && wordsOf( e ) && [ c, ...order.filter( ( d ) => isAbove( c, d ) ) ].every( ( d ) => d === e || ! wordsOf( d ) || 'number' === wordsClass( d.words ) ) && 'number' !== wordsClass( e.words );
 	};
+	// A row's number typed beside its label ("01 Home") is the part that counts the rows: a words part with nothing in it but a
+	// `::before` layer, which prints the count. The label beside such a number is never that part.
+	const counters = new Set( groups.filter( ( g ) => 'words' === g.kind && ! g.words && ! textAt.has( g.head ) && g.inside.size > 0 && [ ...g.inside ].every( ( h ) => h.endsWith( '::before' ) ) ) );
+	const rowNumber = ( e ) => 'number' === wordsClass( e.words ) && !! inControl( e ) && [ ...counters ].some( ( g ) => g.level === chain.get( e ).length ) && order.some( ( d ) => isAbove( inControl( e ), d ) && soleWords( d ) );
 	const printing = new Map();
 	const unheld = new Set();
 	for ( const level of new Set( order.map( ( e ) => chain.get( e ).length ) ) ) {
@@ -538,7 +581,7 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		order.filter( ( e ) => chain.get( e ).length === level && ! rootChain.has( e ) ).forEach( ( e ) => firsts.has( copylessKey( e.key ) ?? e.key ) || firsts.set( copylessKey( e.key ) ?? e.key, e ) );
 		const said = contentParts( {
 			parts: at.flatMap( ( g ) => g.members.map( ( t ) => ( { id: g.head, name: partName( t ), setting: textAt.get( t ) } ) ) ),
-			els: [ ...firsts ].filter( ( [ , e ] ) => 'button' !== e.tag && ! soleWords( e ) ).map( ( [ id, e ] ) => ( { id, field: fieldOf( e ), words: e.words } ) ), attributes,
+			els: [ ...firsts ].filter( ( [ , e ] ) => 'button' !== e.tag && ! soleWords( e ) && ! rowNumber( e ) ).map( ( [ id, e ] ) => ( { id, field: fieldOf( e ), words: e.words } ) ), attributes,
 		} );
 		said.parts.forEach( ( heads, id ) => printing.set( id, at.filter( ( g ) => heads.has( g.head ) ) ) );
 		said.reserved.forEach( ( id ) => unheld.add( id ) );
@@ -546,6 +589,8 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	const idOf = ( e ) => copylessKey( e.key ) ?? e.key;
 	const shown = new Set( [ ...printing.values() ].flat() );
 	for ( const e of order ) {
+		const numbered = rowNumber( e );
+		( numbered || ( soleWords( e ) && order.some( ( d ) => isAbove( inControl( e ), d ) && rowNumber( d ) ) ) ) && baseSets.set( e, numbered ? groups.filter( ( g ) => counters.has( g ) && g.level === chain.get( e ).length && suits( e, g ) ) : baseSets.get( e ).filter( ( g ) => ! counters.has( g ) ) );
 		const own = printing.get( idOf( e ) )?.filter( ( g ) => ! flowsOf( e ).every( Boolean ) || g.oof );
 		baseSets.set( e, own?.length ? own : unheld.has( idOf( e ) ) && 'control' !== kindOf.get( e ) ? [] : baseSets.get( e ).filter( ( g ) => ! shown.has( g ) ) );
 	}
@@ -582,6 +627,9 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 			const fromHeld = ! up && !! heldPart( e );
 			up = up ?? heldPart( e );
 			let cands = inLostButton( e ) ? [] : baseSets.get( e ).filter( ( g ) => ! up || up.inside.has( g.head ) );
+			if ( carets.has( idOf( e ) ) ) {
+				cands = caretBox( e ) ? baseSets.get( e ).filter( ( g ) => summaries.some( ( sm ) => sm.inside.has( g.head ) ) && ( ! up || up.inside.has( g.head ) || ! summaries.some( ( sm ) => sm.inside.has( up.head ) ) ) ) : cands.filter( iconOnly );
+			}
 			// The part an element prints the content of is its part wherever the draft's boxes put it.
 			! cands.length && printing.has( idOf( e ) ) && ( cands = baseSets.get( e ) );
 			const own = takenAll.get( JSON.stringify( finder( e ) ) );
@@ -643,14 +691,7 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 			if ( row.length ) {
 				cands = row;
 			} else {
-				// No element of the draft's menu is a summary row and the draft has no nested menu structure at all (a caret drawn in CSS,
-				// a background image or a pseudo-element is no element, so a submenu row may be there without one), so it draws no row that
-				// opens a submenu, and the parts only such a row draws cannot be what its elements are. A part the block never displays is
-				// not one the draft's elements are either.
-				if ( underSummary.size && ! rowLoops.size && ! nestedMenu ) {
-					const kept = cands.filter( ( g ) => ! underSummary.has( g.head ) );
-					kept.length && ( cands = kept );
-				}
+				// A part the block never displays is not one the draft's elements are.
 				const shownParts = cands.filter( ( g ) => ! g.never || calibrated( g ) );
 				shownParts.length && ( cands = shownParts );
 				// A disclosure summary part is a menu row that opens a submenu: a control with no caret and no words beside one
@@ -772,7 +813,7 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		const placed = [];
 		const mine = ( x ) => x === e || copylessKey( x.key ) === copylessKey( e.key );
 		for ( const slot of slotKeys ) {
-			const at = instanceOf( e, [ ...slot.matchAll( NTH ) ].map( ( x ) => Number( x[ 1 ] ) ), { chain: chain.get( e ), parent, kids, host, repGroup } );
+			const at = instanceOf( e, countsOf( e, slot ), { chain: chain.get( e ), parent, kids, host, repGroup } );
 			// A loop's other items are read at the element in the same place only when it is the same sort of element (a badge's copy
 			// is another badge, not the arrow beside another row's label; a row's words are its words whether or not a caret follows).
 			if ( at && ( at === e || sameSort( at, e ) ) && ! held.has( slot ) ) {
@@ -872,7 +913,7 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		// look for the group and that read stands for this element. A slot that does lie at its position and that another finder
 		// holds is no such case: the element stays unpaired, and says so.
 		const group = repGroup( e ).filter( ( x ) => x !== e );
-		const lands = [ ...slotLooks.keys() ].some( ( sl ) => instanceOf( e, [ ...sl.matchAll( NTH ) ].map( ( x ) => Number( x[ 1 ] ) ), { chain: chain.get( e ), parent, kids, host, repGroup } ) === e );
+		const lands = [ ...slotLooks.keys() ].some( ( sl ) => instanceOf( e, countsOf( e, sl ), { chain: chain.get( e ), parent, kids, host, repGroup } ) === e );
 		const readSlot = lands ? undefined : [ ...slotLooks.keys() ].sort().find( ( sl ) => ( ( r ) => r && group.includes( r ) && sameSort( r, e ) && r.tag === e.tag )( placedAt.get( sl ) ) );
 		const freeSlots = lands || readSlot ? [] : [ ...slotLooks.keys() ].sort().filter( ( sl ) => ! held.has( sl ) );
 		if ( readSlot ) {
@@ -911,7 +952,7 @@ export function pairAbsorbed( args ) {
 	}
 	const merged = { ...args.calibration.elements };
 	Object.keys( cond ).forEach( ( k ) => k in merged || ( merged[ k ] = cond[ k ] ) );
-	const second = pairCore( { ...args, absorbed: args.absorbed.filter( ( a ) => retry.has( a.element.key ) ), calibration: { ...args.calibration, elements: merged } } );
+	const second = pairCore( { ...args, absorbed: args.absorbed.filter( ( a ) => retry.has( a.element.key ) ), calibration: { ...args.calibration, elements: merged }, drawn: args.calibration.elements } );
 	const free = ( x ) => ! x.slots || x.slots.every( ( sl ) => ! ( sl in first.slots ) );
 	const out = { ...first };
 	const got = new Set();

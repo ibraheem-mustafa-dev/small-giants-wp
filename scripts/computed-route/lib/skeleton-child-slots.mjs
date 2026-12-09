@@ -28,8 +28,12 @@ export function childSlots( { cfg, items, m, finder, settings = {}, states = [] 
 	const isCurrent = ( it ) => marks.size > 0 && withinTree( m, it ).some( ( x ) => scIfIds( x ).some( ( id ) => marks.has( id ) ) );
 	const resting = items.find( ( it ) => ! isCurrent( it ) );
 	const current = items.find( isCurrent );
-	rest && ( resting ? out.slots[ rest ] = finder( resting ) : out.notes.push( 'every draft child is marked current, so no resting child' ) );
-	cur && ( current ? out.slots[ cur ] = finder( current ) : out.notes.push( `no draft child is rendered by a "${ stateWord }" sc-if, so no current child slot` ) );
+	// The slot is the child's link, so a child that only wraps its link or button is read there.
+	const CONTROL = [ 'a', 'button', 'summary' ];
+	const shown = ( x ) => ! x.visible || Object.values( x.visible ).some( Boolean );
+	const linkOf = ( it ) => ( ( held ) => ( CONTROL.includes( it.tag ) || 1 !== held.length ? it : held[ 0 ] ) )( withinTree( m, it ).filter( ( x ) => CONTROL.includes( x.tag ) && shown( x ) ) );
+	rest && ( resting ? out.slots[ rest ] = finder( linkOf( resting ) ) : out.notes.push( 'every draft child is marked current, so no resting child' ) );
+	cur && ( current ? out.slots[ cur ] = finder( linkOf( current ) ) : out.notes.push( `no draft child is rendered by a "${ stateWord }" sc-if, so no current child slot` ) );
 	// The glyph a child draws beside its label (a navigation item's caret): the calibration setting measured on it (`glyph`,
 	// the setting that sizes it) is read from the draft's own glyph element, the first child that holds one.
 	const glyphPath = cfg.glyph ? slotOf( cfg.glyph ) : null;

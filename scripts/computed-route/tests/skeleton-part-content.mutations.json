@@ -115,14 +115,14 @@
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": ".filter( ( [ , e ] ) => 'button' !== e.tag && ! soleWords( e ) )",
-		"replace": ".filter( ( [ , e ] ) => ! soleWords( e ) )",
+		"find": "'button' !== e.tag && ! soleWords( e ) && ! rowNumber( e )",
+		"replace": "! soleWords( e ) && ! rowNumber( e )",
 		"why": "a button is the title inside it"
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": ".filter( ( [ , e ] ) => 'button' !== e.tag && ! soleWords( e ) )",
-		"replace": ".filter( ( [ , e ] ) => 'button' !== e.tag )",
+		"find": "'button' !== e.tag && ! soleWords( e ) && ! rowNumber( e )",
+		"replace": "'button' !== e.tag && ! rowNumber( e )",
 		"why": "a row's only words are another row's part"
 	},
 	{

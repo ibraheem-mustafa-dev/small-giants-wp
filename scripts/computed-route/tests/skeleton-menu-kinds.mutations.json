@@ -1,0 +1,134 @@
+[
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "'details', 'summary' ].includes",
+		"replace": "'x' ].includes",
+		"why": "a disclosure opens nothing"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "( neverShown( elements[ p ] ) && paths.some( ( q ) => q.startsWith( `${ p } > ` ) ) )",
+		"replace": "false",
+		"why": "a panel never displayed opens nothing"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "neverShown( elements[ p ] ) && paths.some( ( q ) => q.startsWith( `${ p } > ` ) )",
+		"replace": "neverShown( elements[ p ] )",
+		"why": "a hidden dot is a panel"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "c?.opens.length && c.plain.length ? c : null",
+		"replace": "c ?? null",
+		"why": "a look of one kind is paired by kind"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "?? ( t ? of( parentOf( t ) ) : null )",
+		"replace": "?? null",
+		"why": "a part only a setting draws belongs to no kind"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "( visible( e ) || ! visible( y ) || inPanel( g ) )",
+		"replace": "true",
+		"why": "a link in a hidden panel claims the row's link"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "if ( ! c || ! y ) {",
+		"replace": "if ( true ) {",
+		"why": "items are read by place"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "isSummaryRow( d, ownKids ) || 'details' === d.tag",
+		"replace": "'details' === d.tag",
+		"why": "a caret opens nothing"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "( ! visible( d ) && visible( y ) && ownKids( d ).length > 0 )",
+		"replace": "false",
+		"why": "a hidden panel opens nothing"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "if ( carets.has( idOf( e ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a ring round the caret is a badge"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": ": cands.filter( iconOnly );\n",
+		"replace": ": cands;\n",
+		"why": "a plain item's ring is a badge"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "const numbered = rowNumber( e );",
+		"replace": "const numbered = false;",
+		"why": "a row's number is no count"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "[ ...g.inside ].every( ( h ) => h.endsWith( '::before' ) )",
+		"replace": "true",
+		"why": "any words part counts the rows"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "g.inside.size > 0 && [ ...g.inside ].every( ( h ) => h.endsWith( '::before' ) )",
+		"replace": "[ ...g.inside ].every( ( h ) => h.endsWith( '::before' ) )",
+		"why": "a part with no counting layer is the count"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "|| 'number' === wordsClass( d.words ) ) &&",
+		"replace": ") &&",
+		"why": "a number beside it makes a label content the block lacks"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "CONTROL_TAGS.has( tag ) && ! CONTROL_TAGS.has( parts.get( t ).tag ) &&",
+		"replace": "false &&",
+		"why": "a link whose first item has no address is a box"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "&& ! CONTROL_TAGS.has( parts.get( t ).tag ) && ( parts.get( t ).tag = tag )",
+		"replace": "|| ( parts.get( t ).tag = tag )",
+		"why": "a later item with no address makes the link a box"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "if ( onePerLoop ) {",
+		"replace": "if ( false ) {",
+		"why": "every copy is read, the ones a slot names again"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "? opens( chain.get( e )[ 0 ] ) : '' }`;",
+		"replace": "? '' : '' }`;",
+		"why": "a plain item read leaves the opening items unread"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "CONTROL.includes( it.tag ) || 1 !== held.length ? it",
+		"replace": "true ? it",
+		"why": "a wrapper is read for its button"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "CONTROL.includes( it.tag ) || 1 !== held.length",
+		"replace": "CONTROL.includes( it.tag ) || ! held.length",
+		"why": "a wrapper of two controls is read at the first"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "CONTROL.includes( x.tag ) && shown( x )",
+		"replace": "CONTROL.includes( x.tag )",
+		"why": "a hidden panel's links are the item's own"
+	}
+]

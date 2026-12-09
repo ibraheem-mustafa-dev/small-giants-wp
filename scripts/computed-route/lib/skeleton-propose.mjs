@@ -664,24 +664,21 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	for ( const [ hostKey, keys ] of partsOf ) {
 		const node = refNodes.get( rowOf[ hostKey ]?.cardAt ?? hostKey );
 		const host = m.byKey[ rowOf[ hostKey ]?.cardAt ?? hostKey ];
-		const held = new Set( Object.values( node?.draftSlots || {} ).map( ( f ) => JSON.stringify( f ) ) );
-		// One element stands for its copies (a menu's links, a list's items): the representative's slots are the loop's, and a
-		// copy a slot already names leaves the whole loop read.
 		const copies = new Map();
 		for ( const e of db && node && host ? [ ...keys ].map( ( k ) => m.byKey[ k ] ).filter( ( x ) => x && ! refNodes.has( x.key ) ) : [] ) {
 			copies.get( copylessKey( e.key ) )?.push( e ) ?? copies.set( copylessKey( e.key ), [ e ] );
 		}
 		const kidsOf = ( x ) => m.kids( x ).filter( ( k ) => 'svg' === k.tag || ! m.isPart( k ) );
 		const cal = calParts( node.name );
-		const extras = [ ...copies.values() ].filter( ( list ) => ! list.some( ( e ) => held.has( JSON.stringify( finder( e ) ) ) ) ).map( ( list ) => ( { element: list[ 0 ], looks: null } ) );
+		const extras = [ ...copies.values() ].flat().map( ( element ) => ( { element, looks: null } ) );
 		// A row that is a toggle (words and a caret) is also the block's disclosure summary row: it is read at that part's slots
 		// after the ordinary pairing has given it the item's link, since the summary row's own settings (the gap between its label
 		// and its caret) are calibrated there only.
-		const toggles = drawsSummaryPart( cal ) ? [ ...copies.values() ].filter( ( list ) => list.some( ( e ) => isSummaryRow( e, kidsOf ) ) ).map( ( list ) => ( { element: list[ 0 ], looks: null } ) ) : [];
+		const toggles = drawsSummaryPart( cal ) ? [ ...copies.values() ].map( ( list ) => list.find( ( e ) => isSummaryRow( e, kidsOf ) ) ).filter( Boolean ).map( ( element ) => ( { element, looks: null } ) ) : [];
 		if ( ! extras.length && ! toggles.length ) {
 			continue;
 		}
-		const pair = ( list, taken, summaryRows = false ) => list.length ? pairAbsorbed( { host, absorbed: list, kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: cal, finder, taken, summaryRows, fieldOf, attributes: node.attributes } ) : { slots: {}, ambiguous: [] };
+		const pair = ( list, taken, summaryRows = false ) => list.length ? pairAbsorbed( { host, absorbed: list, kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: cal, finder, taken, summaryRows, onePerLoop: ! summaryRows, fieldOf, attributes: node.attributes } ) : { slots: {}, ambiguous: [] };
 		const first = pair( extras, node.draftSlots || {} );
 		const second = pair( toggles, { ...node.draftSlots, ...first.slots }, true );
 		const pairing = { slots: { ...first.slots, ...second.slots }, ambiguous: first.ambiguous };
