@@ -64,21 +64,31 @@ test( 'MUST FAIL: a node whose document holds only an entrance keeps it and gain
 	assert.deepEqual( hover, { translateY: -4, duration: 350, restRotate: 2 }, 'a hover the motion pass wrote keeps its values' );
 } );
 
-test( 'the pivot: an edge, the centre or a custom point, the element\'s own turn taken out of its outline; a pivot that moves or is not read is refused', () => {
-	assert.deepEqual( pivotOf( W3( '0px 16.5px' ), W3( outline( 315.5, 33, -2 ) ), -2 ), { restOrigin: 'left' } );
-	assert.deepEqual( pivotOf( W3( '315.5px 16.5px' ), W3( outline( 315.5, 33, 3 ) ), 3 ), { restOrigin: 'right' } );
-	assert.deepEqual( pivotOf( W3( '100px 0px' ), W3( outline( 200, 80, 1 ) ), 1 ), { restOrigin: 'top' } );
-	assert.deepEqual( pivotOf( W3( '100px 80px' ), W3( outline( 200, 80, 1 ) ), 1 ), { restOrigin: 'bottom' } );
-	assert.deepEqual( pivotOf( W3( '100px 40px' ), W3( outline( 200, 80, 1 ) ), 1 ), { restOrigin: 'centre' } );
-	assert.deepEqual( pivotOf( W3( '50px 20px' ), W3( outline( 200, 80, -1 ) ), -1 ), { restOrigin: 'custom', restOriginCustom: '25% 25%' } );
-	assert.match( pivotOf( { 375: '0px 16.5px', 1440: '241px 16.5px' }, W3( outline( 482, 33, -2 ) ), -2 ).why, /moves between widths/ );
+test( 'the pivot: an edge, the centre or a custom point, the element\'s own turn taken out of its outline; a tier whose pivot differs takes its own; a pivot not read is refused', () => {
+	const one = ( f ) => ( { pivot: f, devices: {} } );
+	assert.deepEqual( pivotOf( W3( '0px 16.5px' ), W3( outline( 315.5, 33, -2 ) ), -2 ), one( { restOrigin: 'left' } ) );
+	assert.deepEqual( pivotOf( W3( '315.5px 16.5px' ), W3( outline( 315.5, 33, 3 ) ), 3 ), one( { restOrigin: 'right' } ) );
+	assert.deepEqual( pivotOf( W3( '100px 0px' ), W3( outline( 200, 80, 1 ) ), 1 ), one( { restOrigin: 'top' } ) );
+	assert.deepEqual( pivotOf( W3( '100px 80px' ), W3( outline( 200, 80, 1 ) ), 1 ), one( { restOrigin: 'bottom' } ) );
+	assert.deepEqual( pivotOf( W3( '100px 40px' ), W3( outline( 200, 80, 1 ) ), 1 ), one( { restOrigin: 'centre' } ) );
+	assert.deepEqual( pivotOf( W3( '50px 20px' ), W3( outline( 200, 80, -1 ) ), -1 ), one( { restOrigin: 'custom', restOriginCustom: '25% 25%' } ) );
+	// A greeting that pivots 0.5em from its top: one line on desktop (half its height), two lines below (a quarter).
+	const greeting = pivotOf( { 375: '0px 13px', 768: '0px 14px', 1440: '0px 16px' }, { 375: outline( 315, 52, -2 ), 768: outline( 320, 56, -2 ), 1440: outline( 560, 32, -2 ) }, -2 );
+	assert.deepEqual( greeting, { pivot: { restOrigin: 'left' }, devices: { tablet: { restOrigin: 'custom', restOriginCustom: '0% 25%' } } }, 'the tablet tier changes it and the phone inherits' );
+	const phone = pivotOf( { 375: '0px 13px', 768: '0px 16px', 1440: '0px 16px' }, { 375: outline( 315, 52, -2 ), 768: outline( 320, 32, -2 ), 1440: outline( 560, 32, -2 ) }, -2 );
+	assert.deepEqual( phone.devices, { mobile: { restOrigin: 'custom', restOriginCustom: '0% 25%' } }, 'only the phone tier changes it' );
 	assert.match( pivotOf( W3( '0px 16.5px' ), { 375: outline( 315.5, 33, -2 ) }, -2 ).why, /box at 768 is not read/ );
 	assert.match( pivotOf( W3( '0px 16.5px' ), W3( outline( 40, 40, 45 ) ), 45 ).why, /hides the element's own box/ );
 	const moved = run( { rows: [ row( turn( -2 ) ), pivotRow( JSON.stringify( { 375: '0px 16.5px', 768: '0px 16.5px', 1440: '241px 16.5px' } ) ) ], inventory: label() } );
-	assert.equal( moved.doc.elements.root.hover.state.values.restRotate, -2, 'the turn is still written' );
-	assert.equal( moved.doc.elements.root.hover.state.values.restOrigin, undefined, 'without a pivot' );
-	assert.equal( moved.out.unmapped.length, 2, 'and the pivot row stays raised' );
-	assert.match( moved.out.notes.join( ' ' ), /written without its pivot/ );
+	const state = moved.doc.elements.root.hover.state;
+	assert.deepEqual( [ state.values.restRotate, state.values.restOrigin, state.values.restOriginCustom ], [ -2, 'centre', undefined ], 'the widest width\'s pivot is the base' );
+	assert.deepEqual( state.devices, { tablet: { restOrigin: 'left' } }, 'and a narrower tier\'s own is its override' );
+	assert.equal( moved.out.unmapped.length, 1, 'the pivot row is answered' );
+	const unread = run( { rows: [ row( turn( -2 ) ), pivotRow( '0px 16.5px' ) ] } );
+	assert.equal( unread.doc.elements.root.hover.state.values.restRotate, -2, 'the turn is written' );
+	assert.equal( unread.doc.elements.root.hover.state.values.restOrigin, undefined, 'without a pivot whose box is not read' );
+	assert.equal( unread.out.unmapped.length, 2, 'and the pivot row stays raised' );
+	assert.match( unread.out.notes.join( ' ' ), /written without its pivot/ );
 } );
 
 // A gallery whose six tiles the draft turns -2, 1.5, -1, 2, -1.5, 1 at rest: Fill reads the first copy, the inventory every copy.

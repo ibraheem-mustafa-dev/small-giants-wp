@@ -7,8 +7,8 @@
 // hover state where none exists, checked against the motion schema before it is set; lib/fill-motion-settle.mjs::motionSettled then
 // settles the row (restPoseGives). The pivot goes with it: the element's resting `transform-origin` row (the computed origin, in px of
 // the element's own box) is written as `restOrigin` (the centre, an edge) or `restOriginCustom` (two percentages), the box read from
-// the skeleton inventory's outline of the element with its own turn taken out (an ancestor's turn is not taken out), one origin for
-// every width; that row is answered here.
+// the skeleton inventory's outline of the element with its own turn taken out (an ancestor's turn is not taken out), a tier whose
+// pivot differs from the tier above it taking its own as the hover state's per-device override; that row is answered here.
 // Left raised, with a note naming why: a turn that differs between widths, a state that already holds another rest rotation, a state
 // with a 3D rest turn or a perspective (restPoseGives does not judge those), a part the block declares no motion target for
 // (`rest-turn-no-motion-target`), a part that is the root's own draft element (the root's turn holds it), and a turn the draft writes
@@ -103,9 +103,13 @@ const throughVariable = ( reads, t ) => WIDTHS.some( ( w ) => [ reads?.declaredW
 const COPY_STEP = /:nth-(?:of-type|child)\(\d+\)\s*$/;
 const tplOf = ( finder ) => ( finder && 'object' === typeof finder ? finder.tpl ?? null : null );
 
-// The restOrigin fields of a resting transform-origin, or { why }. origins: { width: computed origin ("Xpx Ypx") }; boxes: { width:
-// the element's outline { w, h } }; deg: the element's own turn, taken out of each outline. A keyword within a point of a percent.
+// The restOrigin fields of a resting transform-origin: { pivot: the widest width's fields, devices: { tablet?, mobile? } (a tier's
+// own fields where its width's pivot differs from the tier above it, as the hover state's per-device overrides) } or { why }.
+// origins: { width: computed origin ("Xpx Ypx") }; boxes: { width: the element's outline { w, h } }; deg: the element's own turn,
+// taken out of each outline. A keyword within a point of a percent; pivots within a point of each other are the same.
 const KEYWORDS = [ [ 'left', 0, 50 ], [ 'right', 100, 50 ], [ 'top', 50, 0 ], [ 'bottom', 50, 100 ], [ 'centre', 50, 50 ] ];
+// The read width of each device tier, widest first.
+const TIERS = [ [ 1440, null ], [ 768, 'tablet' ], [ 375, 'mobile' ] ];
 export function pivotOf( origins, boxes, deg ) {
 	const rad = ( Math.abs( deg ) * Math.PI ) / 180;
 	const [ c, s ] = [ Math.cos( rad ), Math.sin( rad ) ];
@@ -113,7 +117,7 @@ export function pivotOf( origins, boxes, deg ) {
 	if ( det <= 0.1 ) {
 		return { why: `a turn of ${ deg }deg hides the element's own box in its outline` };
 	}
-	const per = [];
+	const per = {};
 	for ( const [ w, raw ] of Object.entries( origins ) ) {
 		const box = boxes?.[ w ];
 		const [ x, y ] = String( raw ).trim().split( /\s+/ ).map( ( v ) => ( /^-?[\d.]+px$/.test( v ) ? parseFloat( v ) : NaN ) );
@@ -122,29 +126,42 @@ export function pivotOf( origins, boxes, deg ) {
 		}
 		const ow = ( ( box.w * c ) - ( box.h * s ) ) / det;
 		const oh = ( ( box.h * c ) - ( box.w * s ) ) / det;
-		per.push( [ ( x / ow ) * 100, ( y / oh ) * 100 ] );
+		per[ w ] = [ ( x / ow ) * 100, ( y / oh ) * 100 ];
 	}
-	if ( ! per.length ) {
+	const read = TIERS.filter( ( [ w ] ) => per[ w ] );
+	if ( ! read.length ) {
 		return { why: 'its pivot is not read' };
 	}
-	if ( per.some( ( p ) => Math.abs( p[ 0 ] - per[ 0 ][ 0 ] ) > 1 || Math.abs( p[ 1 ] - per[ 0 ][ 1 ] ) > 1 ) ) {
-		return { why: `its pivot moves between widths (${ per.map( ( p ) => p.map( ( n ) => `${ n.toFixed( 1 ) }%` ).join( ' ' ) ).join( ', ' ) }), and one pivot is written for every width` };
-	}
-	const [ px, py ] = per[ 0 ];
-	const word = KEYWORDS.find( ( [ , kx, ky ] ) => Math.abs( px - kx ) <= 1 && Math.abs( py - ky ) <= 1 );
 	const pct = ( n ) => `${ Math.round( n * 10 ) / 10 }%`;
-	return word ? { restOrigin: word[ 0 ] } : { restOrigin: 'custom', restOriginCustom: `${ pct( px ) } ${ pct( py ) }` };
+	const fields = ( [ px, py ] ) => {
+		const word = KEYWORDS.find( ( [ , kx, ky ] ) => Math.abs( px - kx ) <= 1 && Math.abs( py - ky ) <= 1 );
+		return word ? { restOrigin: word[ 0 ] } : { restOrigin: 'custom', restOriginCustom: `${ pct( px ) } ${ pct( py ) }` };
+	};
+	const near = ( a, b ) => Math.abs( a[ 0 ] - b[ 0 ] ) <= 1 && Math.abs( a[ 1 ] - b[ 1 ] ) <= 1;
+	let above = per[ read[ 0 ][ 0 ] ];
+	const devices = {};
+	for ( const [ w, tier ] of read.slice( 1 ) ) {
+		if ( ! near( per[ w ], above ) ) {
+			devices[ tier ] = fields( per[ w ] );
+		}
+		above = per[ w ];
+	}
+	return { pivot: fields( per[ read[ 0 ][ 0 ] ] ), devices };
 }
 
 // Sets `rest` (and the pivot's fields) as the target's hover state rest pose in a copy of the node's document, checked against the
 // motion schema. True when written.
-function writeRest( { out, node, rec, ref, row = null, slot, target, held, rest, pivot = {}, schema, note } ) {
+function writeRest( { out, node, rec, ref, row = null, slot, target, held, rest, pivot = {}, devices = {}, schema, note } ) {
 	const doc = structuredClone( held );
 	doc.elements ??= {};
 	const el = ( doc.elements[ target ] ??= {} );
 	const hover = ( el.hover ??= {} );
 	const state = ( hover.state ??= {} );
 	state.values = { ...( state.values || {} ), restRotate: rest, ...pivot };
+	for ( const [ tier, own ] of Object.entries( devices ) ) {
+		state.devices ??= {};
+		state.devices[ tier ] = { ...( state.devices[ tier ] || {} ), ...own };
+	}
 	const verdict = validateMotionWrite( doc, schema );
 	if ( ! verdict.valid ) {
 		out.notes.push( `${ ref }: the rest turn ${ [ rest ].flat().join( ', ' ) }deg is not written: sgsMotion refused: ${ verdictProblems( verdict ).join( '; ' ) }` );
@@ -173,7 +190,7 @@ const flatOnly = ( values ) => ! ( [ values.restRotateX, values.restRotateY ].so
 const loopCard = ( rec ) => !! ( rec.node?.itemTemplate || rec.node?.eachRecord );
 const sameRow = ( a, b ) => a.node === b.node && ( a.slot ?? '' ) === ( b.slot ?? '' ) && a.property === b.property && String( a.value ) === String( b.value ) && ( a.state ?? null ) === ( b.state ?? null );
 
-// The pivot of a turned element: { pivot, answered } from its resting transform-origin row, {} where it has none, or { why }.
+// The pivot of a turned element: { pivot, devices, answered } from its resting transform-origin row, {} where it has none, or { why }.
 function pivotFor( { rows, row, hit, reads, inventory, deg, mdb } ) {
 	const origin = rows.find( ( r ) => 'transform-origin' === r.property && r.node === row.node && ( r.slot ?? '' ) === ( row.slot ?? '' ) && ! r.state );
 	if ( ! origin || ( mdb.field && ! mdb.field( 'hover.state', 'values.restOrigin' ) ) ) {
@@ -182,7 +199,7 @@ function pivotFor( { rows, row, hit, reads, inventory, deg, mdb } ) {
 	const values = rowValues( origin, reads, hit.target );
 	const el = ( inventory?.elements || [] ).find( ( e ) => e.key === tplOf( hit.target.finder ) );
 	const got = pivotOf( values, el?.box, deg );
-	return got.why ? { why: got.why } : { pivot: got, answered: answer( origin, Object.keys( values ) ) };
+	return got.why ? { why: got.why } : { ...got, answered: answer( origin, Object.keys( values ) ) };
 }
 
 // opts: { unmapped (the rows raised so far), nodes, flat, refOf, mdb, reads, schema (the motion schema), inventory (the skeleton
@@ -255,7 +272,7 @@ export function restRotateWrites( { unmapped, nodes, flat, refOf, mdb, reads, sc
 		const pin = pivotFor( { rows: all, row, hit, reads, inventory, deg: given[ 0 ], mdb } );
 		pin.why && out.notes.push( `${ said }: the turn is written without its pivot: ${ pin.why }, so the transform-origin row stays raised` );
 		const what = Array.isArray( rest ) ? `the draft turns the copies of this part ${ rest.join( ', ' ) }deg at rest, repeating by place (read by the skeleton inventory at each shown copy)` : `the draft turns this element ${ rest }deg at rest`;
-		const wrote = writeRest( { out, ...home, rec: hit.rec, ref: row.node, row, slot, rest, pivot: pin.pivot, schema, note: `${ what }${ pin.pivot ? `, pivoting at ${ pin.pivot.restOriginCustom ?? pin.pivot.restOrigin }` : '' }: its hover state's rest pose` } );
+		const wrote = writeRest( { out, ...home, rec: hit.rec, ref: row.node, row, slot, rest, pivot: pin.pivot, devices: pin.devices, schema, note: `${ what }${ pin.pivot ? `, pivoting at ${ [ pin.pivot, ...Object.values( pin.devices ) ].map( ( f ) => f.restOriginCustom ?? f.restOrigin ).join( ', then ' ) }` : '' }: its hover state's rest pose` } );
 		wrote && pin.answered && out.answered.push( { ...pin.answered, settledDetail: 'lib/fill-rest-rotate.mjs wrote the pivot as the hover state\'s restOrigin' } );
 	}
 	for ( const rec of nodes.filter( loopCard ) ) {

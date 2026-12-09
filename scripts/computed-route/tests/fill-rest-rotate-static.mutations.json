@@ -16,10 +16,13 @@
 	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tconst ow = ( ( box.w * c ) - ( box.h * s ) ) / det;", "replace": "\t\tconst ow = box.w;", "why": "the outline is read as the box, its turn not taken out (width)"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tconst oh = ( ( box.h * c ) - ( box.w * s ) ) / det;", "replace": "\t\tconst oh = box.h;", "why": "the outline is read as the box, its turn not taken out (height)"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "Math.abs( px - kx ) <= 1 && Math.abs( py - ky ) <= 1", "replace": "px === kx && py === ky", "why": "a keyword pivot read with rounding is written as a custom point"},
-	{"file": "lib/fill-rest-rotate.mjs", "find": "\tif ( per.some( ( p ) => Math.abs( p[ 0 ] - per[ 0 ][ 0 ] ) > 1 || Math.abs( p[ 1 ] - per[ 0 ][ 1 ] ) > 1 ) ) {", "replace": "\tif ( false ) {", "why": "a pivot that moves between widths takes one width's"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "\tif ( det <= 0.1 ) {", "replace": "\tif ( false ) {", "why": "a turn near 45deg reads a box from an outline that cannot give it"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "\tif ( out.answered.length ) {", "replace": "\tif ( false ) {", "why": "the pivot row stays raised after it is written"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tif ( list[ 0 ] !== given[ 0 ] ) {", "replace": "\t\tif ( false ) {", "why": "copies whose first turn is not the row's are written"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tif ( ! box || ! ( box.w > 0 ) || ! ( box.h > 0 ) || ! Number.isFinite( x ) || ! Number.isFinite( y ) ) {", "replace": "\t\tif ( ! Number.isFinite( x ) || ! Number.isFinite( y ) ) {", "why": "a pivot is written against a box not read"},
-	{"file": "lib/fill-motion-settle.mjs", "find": "const HOLDS_MOTION = new Set( [ 'motion', 'rest-rotate' ] );", "replace": "const HOLDS_MOTION = new Set( [ 'motion' ] );", "why": "a rest turn written on a node the motion pass did not write is never settled"}
+	{"file": "lib/fill-motion-settle.mjs", "find": "const HOLDS_MOTION = new Set( [ 'motion', 'rest-rotate' ] );", "replace": "const HOLDS_MOTION = new Set( [ 'motion' ] );", "why": "a rest turn written on a node the motion pass did not write is never settled"},
+	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tif ( ! near( per[ w ], above ) ) {", "replace": "\t\tif ( false ) {", "why": "a tier whose pivot differs takes the widest width's"},
+	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tabove = per[ w ];", "replace": "", "why": "a phone tier is compared with the desktop pivot, not the tablet's it inherits"},
+	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tstate.devices[ tier ] = { ...( state.devices[ tier ] || {} ), ...own };", "replace": "", "why": "a tier's own pivot is not written"},
+	{"file": "lib/fill-rest-rotate.mjs", "find": "const near = ( a, b ) => Math.abs( a[ 0 ] - b[ 0 ] ) <= 1 && Math.abs( a[ 1 ] - b[ 1 ] ) <= 1;", "replace": "const near = ( a, b ) => a[ 0 ] === b[ 0 ] && a[ 1 ] === b[ 1 ];", "why": "a pivot read with rounding at another width is written as an override"}
 ]
