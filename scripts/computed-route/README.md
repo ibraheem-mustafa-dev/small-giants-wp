@@ -3486,7 +3486,7 @@ FR-48-57: the words of a multi-step form's own buttons. The draft's Next and Bac
 - `shownRanges`: The ranges [ lo, hi ) of widths from 0 at which a condition shows its content, merged.
 - `intersect`: The overlap of two lists of ranges.
 - `complement`: The complement of a list of ranges within [ 0, Infinity ).
-- `snapThreshold`: FR-48-50 step 1: the tier a threshold snaps to, with its distance in px, or null (no tier within 5% of the tier, or the threshold is the tier). The nearest tier wins.
+- `snapThreshold`: FR-48-50 step 2 (the code comments still say step 1; the order in the spec changed 2026-12-09): the tier a threshold snaps to, with its distance in px, or null (no tier within 5% of the tier, or the threshold is the tier). The nearest tier wins.
 - `shownAt`: The widths a template element is shown at, from the width conditions of its enclosing sc-ifs: { shown, via } or null when no enclosing sc-if is gated by width.
 - `hiddenRanges`: The snapped hidden ranges of a shown list: { hidden: [ [ lo, hi ] ], snaps: [ { draft, tier, distance } ] }.
 - `mediaRule`: The scoped @media rule hiding a range (width in whole px; the rule `&` is the instance, includes/custom-css.php).
