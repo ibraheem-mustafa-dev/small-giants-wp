@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "if ( state !== setting.state || ! writtenNow.has( attr ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a held hover ground's side effect on the border is never held"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "|| declared( state, prop ) || ! rest[ prop ] || paintedByWritten ||",
+		"replace": "|| false || ! rest[ prop ] || paintedByWritten ||",
+		"why": "a border colour the draft's hover declares is held again at its resting value"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "|| ! rest[ prop ] || paintedByWritten ||",
+		"replace": "|| false || paintedByWritten ||",
+		"why": "a side the draft draws no border on is held"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "|| paintedByWritten ||",
+		"replace": "|| false ||",
+		"why": "a border colour a look already wrote is overwritten or raised as a gap"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || rest[ prop ][ w ] === stateLook( setting.property, w ) )",
+		"replace": "READ_WIDTHS.every( ( w ) => false || rest[ prop ][ w ] === stateLook( setting.property, w ) )",
+		"why": "a width the border is not drawn at counts as a difference"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "rest[ prop ][ w ] === stateLook( setting.property, w ) ) ) {",
+		"replace": "false ) ) {",
+		"why": "a border that already shows the held ground's colour is held again"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "if ( ! calSameBox( cal, target.slot, at ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an effect on a smaller box than the element read is held on the element"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "( setting.effects || [] ).flatMap( ( e ) => longhands( propOf( e ) ).map( ( p ) => [ e, p ] ) )",
+		"replace": "( setting.effects || [] ).map( ( e ) => [ e, propOf( e ) ] )",
+		"why": "a side effect the record names as the border-color shorthand is never held at its longhands"
+	}
+]

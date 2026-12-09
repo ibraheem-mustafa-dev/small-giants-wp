@@ -43,6 +43,7 @@ import { MOTION_STATE_PROPS, stateHover } from './fill-state-motion.mjs';
 import { scriptGapReason, openSlots, openAsHover } from './fill-state-script.mjs';
 import { partStateSlots } from './fill-state-parts.mjs';
 import { partPresent } from './fill-part-present.mjs';
+import { calSameBox } from './fill-same-box.mjs';
 import { createPatch, tokenRoute, pickValue, pressVariant, ownedBySetting, applyTokenLooks, conflictRow, ringLook, restShadow } from './fill-state-tokens.mjs';
 import { focusSharesHover, settleFocusRests } from './fill-state-focus.mjs';
 import { stateChoice, choiceConflict } from './fill-choice-state.mjs';
@@ -275,6 +276,31 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 			const above = ancestorLook( reads, rec, target, state, prop );
 			const inherited = above && [ ...stateDrafts( reads, above.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && d.prop === prop )?.perWidth;
 			plan.push( { prop, res: gap ? { status: 'gap', gap } : resolveProperty( { node, block: rec.name, prop, draft: inherited ?? rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) } );
+		}
+		// A state setting the node holds also paints other properties of its element (the record's `effects`: an icon's hover ground,
+		// which its border takes on hover while no border colour of its own is set). Those follow the written value, which no default
+		// look measured (calibration reads the block with none written), so each is held at the draft's resting value like a change the
+		// block makes by itself, unless the draft's state declares it, a written state setting paints it, or it already shows what the
+		// written setting gives it in the draft.
+		const writtenNow = new Set( [ ...taken.keys(), ...plan.flatMap( ( x ) => ( 'written' === x.res.status ? x.res.writes.map( ( w ) => w.attr ) : [] ) ) ] );
+		const stateLook = ( prop, w ) => ( [ ...drafts.values() ].find( ( d ) => d.state === state && ! d.pseudo && d.prop === prop )?.perWidth ?? rest[ prop ] ?? {} )[ w ];
+		for ( const [ attr, setting ] of Object.entries( cal.settings || {} ) ) {
+			if ( state !== setting.state || ! writtenNow.has( attr ) ) {
+				continue;
+			}
+			for ( const [ effect, prop ] of ( setting.effects || [] ).flatMap( ( e ) => longhands( propOf( e ) ).map( ( p ) => [ e, p ] ) ) ) {
+				const paintedByWritten = Object.entries( cal.settings ).some( ( [ a, o ] ) => o.state === state && writtenNow.has( a ) && longhands( paintedProps( o ).join( ',' ) ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( x ) => LOOSE( x ) === LOOSE( pathOf( effect ) ) ) );
+				if ( plan.some( ( x ) => x.prop === prop ) || declared( state, prop ) || ! rest[ prop ] || paintedByWritten || READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || rest[ prop ][ w ] === stateLook( setting.property, w ) ) ) {
+					continue;
+				}
+				// The effect lands on the element or on a part of it the same box (a bordered root whose border the icon's shape paints).
+				const at = pathOf( effect );
+				if ( ! calSameBox( cal, target.slot, at ) ) {
+					continue;
+				}
+				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ] ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
+				plan.push( { prop, res: resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) } );
+			}
 		}
 		const pairBroken = pair.every( ( p ) => plan.some( ( x ) => x.prop === p ) ) && plan.some( ( x ) => pair.includes( x.prop ) && 'written' !== x.res.status );
 		for ( const { prop, res } of plan ) {
