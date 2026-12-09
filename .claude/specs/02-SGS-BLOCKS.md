@@ -1,13 +1,14 @@
 ---
 doc_type: spec
 spec_id: 2
-spec_version: "1.39"
+spec_version: "1.40"
 project: small-giants-wp
 title: SGS Blocks — Custom Gutenberg Block Library
 status: active
 last_verified: 2026-11-21
 authors: Bean + Claude
 status_history:
+  - 2026-12-09: v1.40, a trust bar badge in the icon-circle or icon-bare style can show no icon (the item's Show icon toggle stores `icon` `none`): its words alone, with no icon, circle or tick.
   - 2026-12-05: v1.39, every border setting takes the width's shape, per side and per device, with a Hover colour, a hover gradient and nine styles, and a one-side gradient border paints that side only (FR-2-52).
   - 2026-12-04: v1.38, a timeline's date hover follows the whole block or the date itself, and the year ring takes a hover ground (FR-2-51).
   - 2026-12-04: v1.37, the reviews header buttons also move on keyboard focus when no lift is set (FR-2-49).
@@ -347,7 +348,9 @@ CTAs use the `sgs/multi-button` composition slot (see Button architecture above)
 
 ### Trust Bar (`sgs/trust-bar`)
 
-**Status: ACTIVE.** The badge/trust-signal strip. `sgs/trust-bar` is **typed-only**: it has NO `sourceMode` attribute (check: `git grep -c sourceMode -- plugins/sgs-blocks/src/blocks/trust-bar/block.json` finds nothing). It carries the certification-badge use-cases (`badgeStyle` variants: icon-circle / text-only / image-badge + auto-scroll marquee); counter use-cases belong to `sgs/counter`. The live WC configurator modes (`wc-product`/`sgs-cpt`) belong to `sgs/product-card`, not this block.
+**Status: ACTIVE.** The badge/trust-signal strip. `sgs/trust-bar` is **typed-only**: it has NO `sourceMode` attribute (check: `git grep -c sourceMode -- plugins/sgs-blocks/src/blocks/trust-bar/block.json` finds nothing). It carries the certification-badge use-cases (`badgeStyle` variants: icon-circle / icon-bare / text-only / image-badge + auto-scroll marquee); counter use-cases belong to `sgs/counter`. The live WC configurator modes (`wc-product`/`sgs-cpt`) belong to `sgs/product-card`, not this block.
+
+Badge icon (icon-circle and icon-bare): an item draws its Lucide `icon`, else its `iconSvg`, else a tick; an item whose `icon` is `none` (the item's Show icon toggle off) draws its words alone, with no icon element, circle or tick, so a row of plain claims has no box and no height floor (the text-only style's pill keeps both: a fill, a border and a 36px minimum, 44px on phones). Opt-in: no saved item uses `none` until a client or the cloning route writes it (`src/blocks/trust-bar/render.php`, `tests/php/TrustBarRenderTest.php::test_an_item_whose_icon_is_none_draws_its_words_alone`).
 
 Ticker (2026-11-26; the 2026-11-24 render-time default never reached a server and is retired): the ticker is one stored value, the root's marquee effect layer (`sgsMotion.elements.root.effects[effect=marquee]`), which the Overflow control and the Effects panel both edit (`src/blocks/trust-bar/overflow-choice.js`). With no layer, the Overflow control offers Ticker, Wrap and Hide extras and shows Wrap (or Hide extras when `overflowMode` is `drop`): nothing scrolls without a layer. Ticker adds the overflow-only layer in `includes/motion/data/trust-bar-default-ticker.json` (40 px/s, hover rate 0, touch pause `hold`, `belowBreakpoint` `overflow`), so the bar scrolls exactly when its badges do not fit one line and keeps its own layout while they do; Wrap and Hide extras remove an overflow layer and store `overflowMode` `wrap` or `drop`. A layer limited to tablet or mobile keeps its range: the control offers Wrap and Hide extras for the widths outside it. An `overflow` layer with `overflowMode` `drop` (Eye Care's header part 199) renders as the overflow ticker: Hide extras applies only outside a tablet or mobile range. A layer at every width (`always`, or no range) hides the control; the Effects panel owns it. A newly inserted bar starts with the overflow layer stored (`includes/motion/data/inserter-default-motion.json`, the inserter default layer). The editor canvas previews the stored layer only. A saved bar with no layer gains the overflow ticker through `wp eval-file wp-content/plugins/sgs-blocks/scripts/migrate-trust-bar-ticker.php` (dry run by default, `apply ~/trust-bar-undo-<site>.json` with an undo file that must be new and outside the site folder, `undo` of the same file; FP-14: no render fallback), a fix that applies everywhere (Bean: the trust bar scrolls as a ticker when its items do not fit). Real client bars already store their layer (eye-care-test header part 199, Mama's live 154, 176 and 178), so on a deployed site it changes only bars with no layer, each only where its badges do not fit one line; the dry run lists them per site. It skips probe pages (title starting "[probe]") and the marquee probe's negative control (class `m515-control`, canary page 5305; an exclude entry that matches nothing is a warning) unless run with `include-excluded`; `undo` skips a post that already holds its old content and refuses a post edited since the sweep wrote it. Tests: `tests/js/trust-bar-overflow-choice.test.js`, `tests/php/TrustBarTickerMigrationTest.php`, `tests/php/run-shipped-block-defaults-standalone.php`.
 

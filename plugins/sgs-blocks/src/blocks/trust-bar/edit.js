@@ -272,24 +272,38 @@ function IconCircleItemEditor( { item, onChange, onRemove } ) {
 				border: '1px solid transparent',
 			} }
 		>
-			<IconPicker
-				label={ __( 'Icon', 'sgs-blocks' ) }
-				value={ { source: 'lucide', name: item.icon || 'check' } }
-				onChange={ ( { name } ) => update( 'icon', name ) }
-				sources={ [ 'lucide' ] }
-			/>
-			{ /* render.php draws iconSvg when the Lucide slug is empty (and sanitises it through the SVG allowlist). */ }
-			<TextareaControl
-				label={ __( 'Custom SVG (optional)', 'sgs-blocks' ) }
+			<ToggleControl
+				label={ __( 'Show icon', 'sgs-blocks' ) }
 				help={ __(
-					'Paste SVG markup. Drawn only when no library icon is set; scripts and inline styles are removed.',
+					'Off: the badge is its words alone, with no icon or circle.',
 					'sgs-blocks'
 				) }
-				value={ item.iconSvg || '' }
-				onChange={ ( val ) => update( 'iconSvg', val ) }
-				rows={ 3 }
+				checked={ 'none' !== item.icon }
+				onChange={ ( val ) => update( 'icon', val ? 'check' : 'none' ) }
 				__nextHasNoMarginBottom
 			/>
+			{ 'none' !== item.icon && (
+				<IconPicker
+					label={ __( 'Icon', 'sgs-blocks' ) }
+					value={ { source: 'lucide', name: item.icon || 'check' } }
+					onChange={ ( { name } ) => update( 'icon', name ) }
+					sources={ [ 'lucide' ] }
+				/>
+			) }
+			{ /* render.php draws iconSvg when the Lucide slug is empty (and sanitises it through the SVG allowlist). */ }
+			{ 'none' !== item.icon && (
+				<TextareaControl
+					label={ __( 'Custom SVG (optional)', 'sgs-blocks' ) }
+					help={ __(
+						'Paste SVG markup. Drawn only when no library icon is set; scripts and inline styles are removed.',
+						'sgs-blocks'
+					) }
+					value={ item.iconSvg || '' }
+					onChange={ ( val ) => update( 'iconSvg', val ) }
+					rows={ 3 }
+					__nextHasNoMarginBottom
+				/>
+			) }
 			<TextControl
 				label={ __( 'Label', 'sgs-blocks' ) }
 				value={ item.label || '' }
@@ -899,17 +913,19 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								className={ badgeClass }
 								style={ itemPreviewStyle }
 							>
-								<EditorIconBare
-									size={ iconBareSize }
-									{ ...badgeIcon( item ) }
-									gradient={ iconColourGradient }
-									filled={ item.fillStyle === 'filled' }
-									fillColour={
-										item.fillColour
-											? colourVar( item.fillColour )
-											: undefined
-									}
-								/>
+								{ 'none' !== item.icon && (
+									<EditorIconBare
+										size={ iconBareSize }
+										{ ...badgeIcon( item ) }
+										gradient={ iconColourGradient }
+										filled={ item.fillStyle === 'filled' }
+										fillColour={
+											item.fillColour
+												? colourVar( item.fillColour )
+												: undefined
+										}
+									/>
+								) }
 								<span
 									className="sgs-trust-bar__label"
 									style={ {
@@ -938,17 +954,19 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								className={ badgeClass }
 								style={ itemPreviewStyle }
 							>
-								<EditorIconCircle
-									size={ iconCircleSize }
-									circleBg={ circleBgValue }
-									iconColour={ iconColourValue }
-									iconGradient={ iconColourGradient }
-									{ ...badgeIcon( item ) }
-									border={ circleBorderPreview }
-									boxShadow={ circleShadowValue }
-									filled={ item.fillStyle === 'filled' }
-									fillColour={ item.fillColour }
-								/>
+								{ 'none' !== item.icon && (
+									<EditorIconCircle
+										size={ iconCircleSize }
+										circleBg={ circleBgValue }
+										iconColour={ iconColourValue }
+										iconGradient={ iconColourGradient }
+										{ ...badgeIcon( item ) }
+										border={ circleBorderPreview }
+										boxShadow={ circleShadowValue }
+										filled={ item.fillStyle === 'filled' }
+										fillColour={ item.fillColour }
+									/>
+								) }
 								<span
 									className="sgs-trust-bar__label"
 									style={ {

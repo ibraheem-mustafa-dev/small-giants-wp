@@ -358,4 +358,42 @@ final class TrustBarRenderTest extends TestCase {
 
 		$this->assertStringContainsString( 'grid-template-columns:repeat(4, minmax(max-content, 1fr));', $out['css'], 'a bar that stores a template keeps it' );
 	}
+
+	/**
+	 * An item whose icon is `none` is its words alone in either icon style: no icon element, no circle and no tick,
+	 * while an item with no icon set keeps the tick and its siblings keep their icons (MUST FAIL without the none branch).
+	 */
+	public function test_an_item_whose_icon_is_none_draws_its_words_alone(): void {
+		foreach ( array( 'icon-bare' => 'sgs-trust-bar__icon', 'icon-circle' => 'sgs-trust-bar__circle' ) as $style => $icon_class ) {
+			$out = $this->render(
+				array(
+					'badgeStyle'         => $style,
+					'textBadgeSeparator' => '·',
+					'items'              => array(
+						array(
+							'icon'  => 'none',
+							'label' => 'Baked fresh',
+						),
+						array(
+							'icon'  => 'none',
+							'label' => 'Free delivery',
+						),
+						array( 'label' => 'No icon set' ),
+						array(
+							'icon'  => 'truck',
+							'label' => 'Tracked',
+						),
+					),
+				)
+			);
+			preg_match_all( '#<div class="sgs-trust-bar__badge"[^>]*>(.*?)</div>#s', $out['html'], $m );
+			$this->assertCount( 4, $m[1], $style . ': every item is a badge' );
+			$this->assertSame( '<span class="sgs-trust-bar__label">Baked fresh</span>', $m[1][0], $style . ': a none item is its label alone' );
+			$this->assertStringNotContainsString( $icon_class, $m[1][1], $style . ': no icon element on a none item' );
+			$this->assertStringNotContainsString( '<svg', $m[1][1], $style . ': no tick on a none item' );
+			$this->assertStringContainsString( $icon_class, $m[1][2], $style . ': an item with no icon set keeps the tick' );
+			$this->assertStringContainsString( $icon_class, $m[1][3], $style . ': a library icon still draws' );
+			$this->assertSame( 4, substr_count( $out['html'], 'sgs-trust-bar__separator' ), $style . ': the separator prints after every item' );
+		}
+	}
 }

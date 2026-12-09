@@ -259,6 +259,19 @@
       ],
       "reason": "Same case as this block's textColour entry, covered by the SAME Bean ruling of 2026-08-21, which settles the pattern across EVERY parent mounting sgs/text: the parent-level attr is the root-scoped INHERITABLE cascade default for whatever the client nests, and the child's own control overrides it for one instance. The outline colour is written by sgs_typography_css_rule() on the block root selector (-webkit-text-stroke-color is an inherited property), exactly as textColour is. It surfaced when the shared TypographyControls gained showTextStroke (Spec 32 FR-32-23): the name textStrokeColour begins with the role word \"text\" and ends in Colour, so the heuristic matches it; nothing became more duplicated. KEEP BOTH.",
       "disposition": "by-design"
+    },
+    {
+      "check": "same-file-duplicate",
+      "block": "sgs/trust-bar",
+      "attr": "icon",
+      "severity": "same-file:controlled",
+      "keeper": "BOTH: the Show icon toggle turns a badge's icon off (icon none), the icon picker chooses which icon",
+      "sources": [
+        "<ToggleControl> Show icon",
+        "<IconPicker> Icon"
+      ],
+      "reason": "Two different jobs on one item field: the toggle switches the badge between its words alone (icon none, no icon or circle) and an icon, and the picker, shown only while the toggle is on, chooses the icon. They never fight: the picker is not rendered while the icon is none, and turning the toggle on writes the default tick the picker then changes.",
+      "disposition": "by-design"
     }
   ],
   "_meta": {

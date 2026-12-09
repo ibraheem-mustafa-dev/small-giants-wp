@@ -629,7 +629,18 @@ foreach ( $items as $tb_item_index => $item ) {
 	);
 	$item_attrs      = '';
 
-	if ( 'icon-circle' === $badge_style || 'icon-bare' === $badge_style ) {
+	if ( ( 'icon-circle' === $badge_style || 'icon-bare' === $badge_style ) && 'none' === sanitize_key( (string) ( $item['icon'] ?? '' ) ) ) {
+		// An item whose icon is `none` ("Show icon" off) is its words alone: no icon and no circle, so a row of plain claims
+		// draws no box and no height floor (the text-only style's pill draws both).
+		$items_html .= sprintf(
+			'<div class="sgs-trust-bar__badge"%s><span class="sgs-trust-bar__label">%s</span>%s</div>',
+			$item_attrs,
+			esc_html( $item_label ),
+			$tb_cell_separator
+		);
+		$items_html .= $tb_separator_html;
+
+	} elseif ( 'icon-circle' === $badge_style || 'icon-bare' === $badge_style ) {
 		// Determine which SVG to render inside the circle (icon-bare: on its own, no circle).
 		// IconPicker stores the raw Lucide slug directly into item['icon'].
 		// Priority: Lucide slug > raw_svg fallback from the cloning icon resolver.

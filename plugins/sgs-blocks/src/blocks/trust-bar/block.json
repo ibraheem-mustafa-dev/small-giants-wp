@@ -476,7 +476,8 @@
 				"properties": {
 					"icon": {
 						"type": "string",
-						"role": "icon-slug"
+						"role": "icon-slug",
+						"description": "A Lucide icon name; none draws the badge's words alone, with no icon or circle (icon-circle and icon-bare styles)."
 					},
 					"iconSvg": {
 						"type": "string",
