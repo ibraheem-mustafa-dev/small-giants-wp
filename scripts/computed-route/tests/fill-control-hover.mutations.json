@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "draft: inherited ?? rest[ prop ],",
+		"replace": "draft: rest[ prop ],",
+		"why": "a button's words stay dark on its dark hover ground"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "if ( inside ) {",
+		"replace": "if ( false ) {",
+		"why": "the trigger's hover is painted on the root too"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "( c.slots || [ c.slot ] ).some( at ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] )",
+		"replace": "( c.slots || [ c.slot ] ).some( at )",
+		"why": "a setting the block does not hold counts as painting"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "if ( ! same && ! ( isInherited( r.row.property ) && within( reads, t, r.target ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "any inner part's setting drops the root's own look"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "if ( ! same && ! ( isInherited( r.row.property ) && within( reads, t, r.target ) ) ) {",
+		"replace": "if ( ! same && ! within( reads, t, r.target ) ) {",
+		"why": "a look that is not inherited is held by a part inside the root"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "if ( ! same && ! ( isInherited( r.row.property ) && within( reads, t, r.target ) ) ) {",
+		"replace": "if ( ! same ) {",
+		"why": "words inside the trigger never hold the root's colour"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "&& ( same || holds( node.attributes[ attr ] ) ) );",
+		"replace": ");",
+		"why": "a part inside holding another colour drops the root's rule"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "[ v, `var(--wp--preset--color--${ v })` ].includes(",
+		"replace": "[ v ].includes(",
+		"why": "a palette slug never holds its colour"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "return cv && cx ? toHex( cv ) === toHex( cx ) :",
+		"replace": "return cv && cx ? false :",
+		"why": "a colour in another spelling is not the same colour"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "const drawn = ( r ) => r && r.w > 0 && r.h > 0;",
+		"replace": "const drawn = ( r ) => !! r;",
+		"why": "a part hidden at one width reads as outside the trigger there"
+	}
+]

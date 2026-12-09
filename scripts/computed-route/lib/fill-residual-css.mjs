@@ -29,7 +29,7 @@
 // font size or spacing preset of the same px).
 import { ownedBySetting } from './fill-residual-owned.mjs';
 import { opensOrCloses } from './fill-open-machinery.mjs';
-import { isCssProperty, canonicalName, initialOf, isInherited } from './css-families.mjs';
+import { isCssProperty, canonicalName, initialOf, isInherited, longhandsOf, paintedProps } from './css-families.mjs';
 import { measuredHomes, paintAt } from './css-equivalence/effect.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { candidates } from './db.mjs';
@@ -41,7 +41,7 @@ import { setAttr } from './tree.mjs';
 import { copyClassSlot } from './fill-loop-copy.mjs';
 import { loopKeyOf } from './loop-body.mjs';
 import { placementHost } from './fill-placement-host.mjs';
-import { snapColour, snapFontFamily, snapLength, toPx } from './normalise.mjs';
+import { parseColour, snapColour, snapFontFamily, snapLength, toHex, toPx } from './normalise.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 export const PASS = 'residual-css';
@@ -245,6 +245,49 @@ const depth = ( slot ) => ( slot ? String( slot ).trim().split( /\s*>\s*|\s+/ ).
 // How many of the block's own settings (not the shared extensions every block carries on its root) paint a part.
 const paintedOn = ( cal, db, block, slot ) => Object.entries( cal?.settings || {} ).filter( ( [ a, c ] ) => ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) && 'sgs-ext' !== db?.prepare( 'SELECT source FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, a )?.source ).length;
 
+// Whether target a's box lies inside target b's box at every width both are drawn at (at least one; a part hidden at a width, a pill's
+// words on a phone, reads an empty box there).
+function within( reads, a, b ) {
+	const drawn = ( r ) => r && r.w > 0 && r.h > 0;
+	const both = WIDTHS.filter( ( w ) => drawn( reads.widths?.[ w ]?.[ a.id ]?.rect ) && drawn( reads.widths?.[ w ]?.[ b.id ]?.rect ) );
+	return both.length > 0 && both.every( ( w ) => {
+		const x = reads.widths[ w ][ a.id ].rect;
+		const y = reads.widths[ w ][ b.id ].rect;
+		return x.x >= y.x - PX_TOL && x.y >= y.y - PX_TOL && x.x + x.w <= y.x + y.w + PX_TOL && x.y + x.h <= y.y + y.h + PX_TOL;
+	} );
+}
+
+// The setting holding a row's state look on a part inside the row's own part, or null: { attr, slot }. The part reads the same
+// draft element, or (for an inherited property: the words' colour) an element inside it whose setting holds the row's value at
+// every width. A block whose root wraps the control the draft draws (a basket's trigger) reads the control's hover on the root
+// too; the control's own settings paint it, and a rule on the root would paint everything else the root holds (an open basket
+// drawer's words).
+function heldInside( { cal, rec, node, reads, r, snapshot } ) {
+	if ( ! r.row.state ) {
+		return null;
+	}
+	const values = Object.values( statedValues( r.row ) );
+	// A value the setting holds as a palette slug, a colour in another spelling, or the same text.
+	const sameAs = ( v, x ) => {
+		const [ cv, cx ] = [ parseColour( v ), parseColour( x ) ];
+		return cv && cx ? toHex( cv ) === toHex( cx ) : [ v, `var(--wp--preset--color--${ v })` ].includes( tokenised( r.row.property, x, snapshot ).value );
+	};
+	const holds = ( v ) => 'string' === typeof v && values.length > 0 && values.every( ( x ) => sameAs( v, x ) );
+	const inner = rec.targets.filter( ( t ) => t.id !== r.target.id && depth( t.slot ) > depth( r.target.slot ) );
+	for ( const t of inner ) {
+		const same = sameElement( reads, t, r.target );
+		if ( ! same && ! ( isInherited( r.row.property ) && within( reads, t, r.target ) ) ) {
+			continue;
+		}
+		const at = ( p ) => LOOSE( String( p ?? '' ).split( '::' )[ 0 ] ) === LOOSE( t.slot );
+		const hit = Object.entries( cal?.settings || {} ).find( ( [ attr, c ] ) => c.state === r.row.state && paintedProps( c ).some( ( p ) => p === r.row.property || longhandsOf( p ).includes( r.row.property ) ) && ( c.slots || [ c.slot ] ).some( at ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) && ( same || holds( node.attributes[ attr ] ) ) );
+		if ( hit ) {
+			return { attr: hit[ 0 ], slot: t.slot, same };
+		}
+	}
+	return null;
+}
+
 const rangeText = ( [ lo, hi ] ) => ( Infinity === hi ? ( 0 === lo ? 'every width' : `${ lo }px and up` ) : `${ lo }-${ hi - 1 }px` );
 
 // The padding sides of an element's border box, by the axis they take size from.
@@ -304,6 +347,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		const kept = [];
 		const twins = [];
 		for ( const r of rows ) {
+			const inside = heldInside( { cal, rec, node, reads, r, snapshot } );
+			if ( inside ) {
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inside.attr } paints it on ${ inside.slot }, which ${ inside.same ? 'reads the same draft element' : 'sits inside it and holds the same value' }` } );
+				continue;
+			}
 			const twin = kept.find( ( k ) => k.row.property === r.row.property && ( k.row.state ?? null ) === ( r.row.state ?? null ) && k.target.id !== r.target.id && sameElement( reads, k.target, r.target ) );
 			if ( ! twin ) {
 				kept.push( r );
