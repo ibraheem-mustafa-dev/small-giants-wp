@@ -43,7 +43,7 @@ if ( ! is_array( $table ) || empty( $table['cases'] ) ) {
 function sgs_scope_case_failures( array $table, callable $scoper, bool $report ): int {
 	$failed = 0;
 	foreach ( $table['cases'] as $row ) {
-		$got = $scoper( $row['css'], $table['scope'], $table['hosts'] ?? array() );
+		$got = $scoper( $row['css'], $row['scope'] ?? $table['scope'], $table['hosts'] ?? array() );
 		if ( $got['css'] !== $row['out'] || $got['refused'] !== $row['refused'] ) {
 			++$failed;
 			if ( $report ) {

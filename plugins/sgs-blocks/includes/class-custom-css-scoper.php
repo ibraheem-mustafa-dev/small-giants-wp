@@ -9,6 +9,9 @@
  *  - `&selector` (or the CSS-nesting `&`) becomes the doubled scope class `.uid.uid` (0,2,0, FR-32-13 rule 3).
  *  - A selector that does not name the block is made a descendant of it (`.uid.uid h2`).
  *  - A declaration outside any rule applies to the block itself.
+ *  - A rule whose subject is the block's own box (`&`, `&:hover`, `&::before`, a declaration outside any rule) is kept
+ *    off a panel the block's scope class was carried to (`<scope>:where(:not(.sgs-cc-<key>))`, `own_box`), so a drawer
+ *    or mega panel moved to `<body>` takes the rules for its contents, never the size or look of the block it left.
  *  - `@media`, `@supports`, `@container` and `@layer` blocks are walked and their rules scoped the same way.
  *  - `@keyframes <name>` is kept, at the top level or inside a walked block, renamed `<name>-<token>` where the
  *    token is the scope's first class (`.sgs-c-1a2b.sgs-c-1a2b` gives `sparkle-sgs-c-1a2b`), so two blocks'
@@ -390,7 +393,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Custom_Css_Scoper' ) ) {
 				} elseif ( self::has_off_site_url( $joined ) ) {
 					$refused[] = 'off-site url: declarations on the block';
 				} elseif ( '' !== $joined ) {
-					$out = $scope . '{' . self::rename_animations( $joined, $renames ) . '}' . $out;
+					$out = self::own_box( $scope ) . '{' . self::rename_animations( $joined, $renames ) . '}' . $out;
 				}
 			}
 
@@ -672,12 +675,84 @@ if ( ! class_exists( __NAMESPACE__ . '\\Custom_Css_Scoper' ) ) {
 				}
 				$selector = self::replace_outside_strings( $selector, '&selector', '&' );
 				if ( false !== self::find_outside_strings( $selector, '&' ) ) {
-					$scoped[] = self::replace_outside_strings( $selector, '&', $scope );
+					$subject  = self::subject_start( $selector );
+					$scoped[] = self::replace_outside_strings( substr( $selector, 0, $subject ), '&', $scope ) . self::scope_subject( substr( $selector, $subject ), $scope );
 				} else {
 					$scoped[] = $scope . ' ' . $selector;
 				}
 			}
 			return implode( ',', $scoped );
+		}
+
+		/**
+		 * The block's own box as a rule's subject: the scope, kept off an element the scope was carried to.
+		 *
+		 * `src/shared/nav-interactivity/custom-css-scope.js::carryCustomCssScope` copies a block's scope class
+		 * (`sgs-c-<key>`) onto a drawer or mega panel it moves to `<body>`, with the marker `sgs-cc-<key>`, so the
+		 * block's rules for its contents keep reaching them. A rule whose subject is the block's own box (`&`, `&:hover`,
+		 * `&::before`, a declaration outside any rule) is about that box, not the panel, so it is scoped
+		 * `<scope>:where(:not(.sgs-cc-<key>))`: no added specificity, and nothing changes where nothing was carried.
+		 * A scope that is not an `sgs-c-` class is never carried and stays as it is.
+		 *
+		 * @param string $scope The instance selector.
+		 * @return string
+		 */
+		private static function own_box( string $scope ): string {
+			$token = self::scope_token( $scope );
+			return 0 === strpos( $token, 'sgs-c-' ) ? $scope . ':where(:not(.sgs-cc-' . substr( $token, 6 ) . '))' : $scope;
+		}
+
+		/**
+		 * Scope a selector's subject compound: the block's own box when it is `&` with only pseudo-classes or
+		 * pseudo-elements after it (`own_box`), else every `&` becomes the scope.
+		 *
+		 * @param string $compound The last compound selector.
+		 * @param string $scope    The instance selector.
+		 * @return string
+		 */
+		private static function scope_subject( string $compound, string $scope ): string {
+			if ( '&' === substr( $compound, 0, 1 ) ) {
+				$rest = substr( $compound, 1 );
+				$bare = (string) preg_replace( '/\((?:[^()]|(?R))*\)/', '', $rest );
+				if ( ! preg_match( '/[.#\[&]/', $bare ) ) {
+					return self::own_box( $scope ) . self::replace_outside_strings( $rest, '&', $scope );
+				}
+			}
+			return self::replace_outside_strings( $compound, '&', $scope );
+		}
+
+		/**
+		 * Where a selector's subject (its last compound) starts: just after its last combinator outside brackets and strings.
+		 *
+		 * @param string $selector A squashed selector.
+		 * @return int
+		 */
+		private static function subject_start( string $selector ): int {
+			$start = 0;
+			$depth = 0;
+			$quote = '';
+			$len   = strlen( $selector );
+			for ( $i = 0; $i < $len; $i++ ) {
+				$c = $selector[ $i ];
+				if ( '' !== $quote ) {
+					if ( '\\' === $c ) {
+						++$i;
+					} elseif ( $c === $quote ) {
+						$quote = '';
+					}
+					continue;
+				}
+				if ( '"' === $c || "'" === $c ) {
+					$quote = $c;
+				} elseif ( '(' === $c || '[' === $c ) {
+					++$depth;
+				} elseif ( ( ')' === $c || ']' === $c ) && $depth > 0 ) {
+					--$depth;
+				} elseif ( 0 === $depth && false !== strpos( ' >+~', $c ) ) {
+					$start = $i + 1;
+				}
+			}
+			return $start;
 		}
 
 		/**

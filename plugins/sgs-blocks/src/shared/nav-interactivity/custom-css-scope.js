@@ -11,6 +11,16 @@
  * its contents matching; a rule aimed at the moved element itself is written
  * `&.sgs-cart__panel`.
  *
+ * Beside each carried `sgs-c-<key>` the element gets the marker `sgs-cc-<key>`. The
+ * scoper writes a rule whose subject is the block's own box (`& { height: 48px }`,
+ * `&:hover`, a declaration outside any rule) as `<scope>:where(:not(.sgs-cc-<key>))`
+ * (`includes/class-custom-css-scoper.php::own_box`), so the moved panel never takes
+ * the size or look of the block it left: a basket button's 48px height stays on the
+ * button, not on its drawer. A block whose own root is the moved element (the nav
+ * drawer's dialog) holds its scope class itself, gets no marker for it, and keeps
+ * its own rules. The marker prefix does not match `SCOPE_CLASS`, so a later carry
+ * copies scope classes only.
+ *
  * The motion system scopes its per-instance rules the same way, under the
  * block's `sgs-m-<hex>` class (`.sgs-m-x .sgs-cart__panel-checkout`), so that
  * class travels too: a hover or entrance set on a part inside the moved panel
@@ -19,11 +29,15 @@
 
 const SCOPE_CLASS = /^(?:sgs-c-[a-z0-9-]+|sgs-m-[0-9a-f]+)$/;
 
+/** The marker a carried Custom CSS scope class leaves beside it (`sgs-c-<key>` gives `sgs-cc-<key>`). */
+const carriedMarker = ( cls ) =>
+	cls.startsWith( 'sgs-c-' ) ? `sgs-cc-${ cls.slice( 6 ) }` : null;
+
 /**
  * Add the Custom CSS scope classes of `el`'s ancestors to `el`. Call before the move.
  *
  * @param {HTMLElement} el Element about to be moved out of its block.
- * @return {string[]} The classes added (pass to `dropCustomCssScope` when moving it back).
+ * @return {string[]} The classes added, markers included (pass to `dropCustomCssScope` when moving it back).
  */
 export function carryCustomCssScope( el ) {
 	const added = [];
@@ -36,6 +50,11 @@ export function carryCustomCssScope( el ) {
 			if ( SCOPE_CLASS.test( cls ) && ! el.classList.contains( cls ) ) {
 				el.classList.add( cls );
 				added.push( cls );
+				const marker = carriedMarker( cls );
+				if ( marker && ! el.classList.contains( marker ) ) {
+					el.classList.add( marker );
+					added.push( marker );
+				}
 			}
 		}
 	}

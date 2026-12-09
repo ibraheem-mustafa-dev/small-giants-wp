@@ -583,12 +583,106 @@ function scopeSelectorList( selectors, scope ) {
 		}
 		selector = replaceOutsideStrings( selector, '&selector', '&' );
 		if ( hasOutsideStrings( selector, '&' ) ) {
-			scoped.push( replaceOutsideStrings( selector, '&', scope ) );
+			const subject = subjectStart( selector );
+			scoped.push(
+				replaceOutsideStrings(
+					selector.slice( 0, subject ),
+					'&',
+					scope
+				) + scopeSubject( selector.slice( subject ), scope )
+			);
 		} else {
 			scoped.push( `${ scope } ${ selector }` );
 		}
 	}
 	return scoped.join( ',' );
+}
+
+/**
+ * The block's own box as a rule's subject, kept off an element its scope class was carried to
+ * (`src/shared/nav-interactivity/custom-css-scope.js::carryCustomCssScope` adds `sgs-cc-<key>` beside the carried
+ * `sgs-c-<key>`). A scope that is not an `sgs-c-` class stays as it is.
+ *
+ * @param {string} scope Instance selector.
+ * @return {string} The subject selector.
+ */
+function ownBox( scope ) {
+	const token = scopeToken( scope );
+	return token.startsWith( 'sgs-c-' )
+		? `${ scope }:where(:not(.sgs-cc-${ token.slice( 6 ) }))`
+		: scope;
+}
+
+/**
+ * Strip balanced parenthesised groups (a pseudo-class's arguments).
+ *
+ * @param {string} text Text.
+ * @return {string} Text without its bracketed groups.
+ */
+function withoutGroups( text ) {
+	let out = '';
+	let depth = 0;
+	for ( const c of text ) {
+		if ( '(' === c ) {
+			depth++;
+		} else if ( ')' === c && depth > 0 ) {
+			depth--;
+		} else if ( 0 === depth ) {
+			out += c;
+		}
+	}
+	return out;
+}
+
+/**
+ * Scope a selector's subject compound: the block's own box when it is `&` with only pseudo-classes or
+ * pseudo-elements after it (`ownBox`), else every `&` becomes the scope.
+ *
+ * @param {string} compound The last compound selector.
+ * @param {string} scope    Instance selector.
+ * @return {string} The scoped compound.
+ */
+function scopeSubject( compound, scope ) {
+	if ( compound.startsWith( '&' ) ) {
+		const rest = compound.slice( 1 );
+		if ( ! /[.#[&]/.test( withoutGroups( rest ) ) ) {
+			return ownBox( scope ) + replaceOutsideStrings( rest, '&', scope );
+		}
+	}
+	return replaceOutsideStrings( compound, '&', scope );
+}
+
+/**
+ * Where a selector's subject (its last compound) starts: just after its last combinator outside brackets and strings.
+ *
+ * @param {string} selector A squashed selector.
+ * @return {number} The index.
+ */
+function subjectStart( selector ) {
+	let start = 0;
+	let depth = 0;
+	let quote = '';
+	for ( let i = 0; i < selector.length; i++ ) {
+		const c = selector[ i ];
+		if ( quote ) {
+			if ( '\\' === c ) {
+				i++;
+			} else if ( c === quote ) {
+				quote = '';
+			}
+			continue;
+		}
+		if ( '"' === c || "'" === c ) {
+			quote = c;
+		} else if ( '(' === c || '[' === c ) {
+			depth++;
+		} else if ( ( ')' === c || ']' === c ) && depth > 0 ) {
+			depth--;
+		} else if ( 0 === depth && ' >+~'.includes( c ) ) {
+			start = i + 1;
+		}
+	}
+	return start;
 }
 
 /**
@@ -747,7 +841,7 @@ function parseBlock(
 		} else if ( hasOffSiteUrl( joined ) ) {
 			refused.push( 'off-site url: declarations on the block' );
 		} else if ( joined ) {
-			out = `${ scope }{${ renameAnimations(
+			out = `${ ownBox( scope ) }{${ renameAnimations(
 				joined,
 				renames
 			) }}${ out }`;
