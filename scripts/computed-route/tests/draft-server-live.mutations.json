@@ -1,0 +1,11 @@
+[
+	{"file": "lib/draft.mjs", "find": "alive: () => null === child.exitCode && null === child.signalCode,", "replace": "alive: () => true,", "why": "a stopped child reads as alive, so its dead address is handed to the stage"},
+	{"file": "lib/draft.mjs", "find": "exit: () => child.exitCode ?? child.signalCode,", "replace": "exit: () => null,", "why": "the note never says how the server ended"},
+	{"file": "lib/draft.mjs", "find": "if ( false !== server.alive?.() ) {", "replace": "if ( true ) {", "why": "the pool keeps a dead server instead of starting a new one"},
+	{"file": "lib/draft.mjs", "find": "if ( held.get( id ) === had ) {", "replace": "if ( true ) {", "why": "two stages noticing one dead server each start a replacement and each note it"},
+	{"file": "lib/draft.mjs", "find": "log( `the draft server for ${ id } at ${ server.url } had stopped (exit ${ server.exit?.() }), noticed at ${ new Date().toISOString() }; a new one serves it` );", "replace": "", "why": "a dead server is replaced silently"},
+	{"file": "lib/draft.mjs", "find": "log( `the draft server for ${ id } at ${ server.url } had stopped", "replace": "log( `the draft server had stopped", "why": "the note does not say which server stopped"},
+	{"file": "lib/draft.mjs", "find": "res.writeHead( 301, { Location: encodeURI( hit.redirect ) } ).end();", "replace": "res.writeHead( 301, { Location: hit.redirect } ).end();", "why": "a folder named outside Latin-1 is a header Node refuses, not a redirect"},
+	{"file": "lib/draft.mjs", "find": "\ttry {\n\t\trespond( root, index, req, res );\n\t} catch {\n\t\tres.headersSent ? res.destroy() : res.writeHead( 500 ).end();\n\t}\n", "replace": "\trespond( root, index, req, res );\n", "why": "one request that throws ends the process serving every other request"},
+	{"file": "lib/draft.mjs", "find": "res.headersSent ? res.destroy() : res.writeHead( 500 ).end();", "replace": "res.writeHead( 500 ).end();", "why": "a response already started is written a second head instead of being cut off"}
+]

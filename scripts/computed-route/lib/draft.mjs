@@ -90,7 +90,8 @@ function respond( root, index, req, res ) {
 		return;
 	}
 	if ( hit.redirect ) {
-		res.writeHead( 301, { Location: hit.redirect } ).end();
+		// Encoded, so a folder name outside Latin-1 is a valid header rather than a throw.
+		res.writeHead( 301, { Location: encodeURI( hit.redirect ) } ).end();
 		return;
 	}
 	const size = fs.statSync( hit.file ).size;
@@ -108,6 +109,16 @@ function respond( root, index, req, res ) {
 	}
 	fs.createReadStream( hit.file, { start, end } ).on( 'error', () => res.destroy() ).pipe( res );
 }
+
+// The server's request listener: respond() guarded, so one request that throws (a file gone between its lookup and its read, a header
+// Node refuses) is answered 500, or cut off when its answer had started, and never ends the process serving every other request.
+export const requestHandler = ( root, index ) => ( req, res ) => {
+	try {
+		respond( root, index, req, res );
+	} catch {
+		res.headersSent ? res.destroy() : res.writeHead( 500 ).end();
+	}
+};
 
 // Why a draft folder serves no page at its root, or null when it does: the root serves index.html, or `index` when one
 // is named. A root with no page answers 404, so a reader that opens it matches nothing; the reason names the folder's
@@ -140,7 +151,7 @@ export async function serveDraft( folder, { index = null, host = '127.0.0.1', po
 	if ( ! root ) {
 		throw new Error( `${ folder } is not a directory` );
 	}
-	const server = http.createServer( ( req, res ) => respond( root, index, req, res ) );
+	const server = http.createServer( requestHandler( root, index ) );
 	await new Promise( ( done, fail ) => server.once( 'error', fail ).listen( port, host, done ) );
 	const bound = server.address().port;
 	let closing = null;
@@ -154,26 +165,53 @@ export async function serveDraft( folder, { index = null, host = '127.0.0.1', po
 	return { url: `http://${ host }:${ bound }/`, port: bound, close };
 }
 
-// serveDraft in a child process (tools/serve-draft.mjs), with the same { url, port, close }: a server in the caller's process
-// answers only while that process's thread is free, and site-run.mjs proposes a surface synchronously (skeleton.mjs::proposeSurface,
+// serveDraft in a child process (tools/serve-draft.mjs), with the same { url, port, close } and the child's state: `pid`, `alive()`
+// (false once the child exited, whatever stopped it), `exit()` (its exit code or signal, null while it runs) and `exited` (resolves
+// with that code or signal). A server in the caller's process answers only while that process's thread is free, and site-run.mjs proposes a surface synchronously (skeleton.mjs::proposeSurface,
 // minutes on a large page) while other surfaces' Fills load the draft from it. On 2026-11-28 five of a Mama's run's Fills timed out
 // on page.goto that way: the stalled request was the draft page itself, and one Fill run alone passed. close() ends the child and
 // resolves once it exited; the child also stops when this process ends, because its stdin closes.
 export function serveDraftApart( folder, { index = null, script = SERVE_SCRIPT } = {} ) {
 	return new Promise( ( resolve, reject ) => {
 		const child = spawn( process.execPath, [ script, folder, ...( index ? [ index ] : [] ) ], { stdio: [ 'pipe', 'pipe', 'pipe' ] } );
-		const exited = new Promise( ( done ) => child.once( 'exit', done ) );
+		const exited = new Promise( ( done ) => child.once( 'exit', ( code, signal ) => done( code ?? signal ) ) );
 		let out = '';
 		let err = '';
 		child.stderr.on( 'data', ( d ) => ( err += d ) );
 		child.stdout.on( 'data', ( d ) => {
 			out += d;
 			const url = out.match( /^serving (http:\/\/\S+\/)\r?$/m )?.[ 1 ];
-			url && resolve( { url, port: Number( new URL( url ).port ), close: () => {
-				child.stdin.end();
-				return exited.then( () => undefined );
-			} } );
+			url && resolve( { url, port: Number( new URL( url ).port ), pid: child.pid, exited,
+				alive: () => null === child.exitCode && null === child.signalCode,
+				exit: () => child.exitCode ?? child.signalCode,
+				close: () => {
+					child.stdin.end();
+					return exited.then( () => undefined );
+				} } );
 		} );
 		exited.then( ( code ) => reject( new Error( `the draft server for ${ folder } stopped (exit ${ code }) before it served: ${ err.match( /^\w*Error: .*$/m )?.[ 0 ] || err.trim().split( /\r?\n/ ).pop() || 'no message' }` ) ) );
 	} );
+}
+
+// One draft server per id (a run's draft folder and index), each asked for when a stage that reads the draft starts, so no stage relies on
+// a process started hours before. `live( id, ...args )` gives it; `start( id, ...args )` starts one (serveDraftApart); a server whose child has exited is replaced, and `log( line )`
+// says once which server stopped and when that was noticed. A start that failed keeps its rejection: the draft cannot be served, and
+// starting it again would fail again. Callers noticing the same dead server together share one replacement. close() ends every server.
+export function draftServerPool( { start, log } ) {
+	const held = new Map();
+	const live = async ( id, ...args ) => {
+		held.has( id ) || held.set( id, start( id, ...args ) );
+		const had = held.get( id );
+		const server = await had;
+		if ( false !== server.alive?.() ) {
+			return server;
+		}
+		if ( held.get( id ) === had ) {
+			held.set( id, start( id, ...args ) );
+			log( `the draft server for ${ id } at ${ server.url } had stopped (exit ${ server.exit?.() }), noticed at ${ new Date().toISOString() }; a new one serves it` );
+		}
+		return held.get( id );
+	};
+	const close = () => Promise.all( [ ...held.values() ].map( ( p ) => p.then( ( s ) => s.close(), () => undefined ) ) );
+	return { live, close };
 }
