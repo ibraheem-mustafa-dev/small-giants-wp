@@ -37,6 +37,7 @@ const {
 	megaPanelWidth,
 	placePanel,
 	itemAlignedLeft,
+	contentWidthOf,
 } = await import(
 	'file:///' + P + '/src/shared/nav-interactivity/panel-bounds.js'
 );
@@ -440,6 +441,26 @@ check(
 		'[neg control] ignoring contentWidth is REJECTED (would land at 160, not 410)',
 		centreMegaLeft( { width: 1120, bounds: pill1440, gutter: GUTTER } ) !== 410
 	);
+}
+
+/* ── The panel's content width at its layout size ────────────────────────── */
+{
+	// MUST FAIL without the child's own scale: a panel block whose entrance starts at scale 0.96 reports a 595.2px box on the
+	// open frame; its layout width is 620, and a width locked at 595.2 keeps the panel 25px short of its max width for good.
+	check(
+		'a child mid-entrance (scale 0.96) is measured at its layout width (620, not 595.2)',
+		Math.abs( contentWidthOf( [ { width: 595.2, scale: 0.96 } ], 1120 ) - 620 ) < 0.01
+	);
+	check(
+		'the wrap scale and the child scale both come off (0.99 x 0.96)',
+		Math.abs( contentWidthOf( [ { width: 1080 * 0.99 * 0.96, scale: 0.96 } ], 1120, 0.99 ) - 1080 ) < 0.01
+	);
+	// Negative controls: an unscaled child, the widest child, a skipped tag, nothing laid out.
+	check( 'an unscaled child keeps its own width', 620 === contentWidthOf( [ { width: 620, scale: 1 } ], 1120 ) );
+	check( 'the widest child wins', 900 === contentWidthOf( [ { width: 300, scale: 1 }, { width: 900, scale: 1 } ], 1120 ) );
+	check( 'a skipped child (style, script, template) is not content', 300 === contentWidthOf( [ { width: 300, scale: 1 }, { width: 900, scale: 1, skip: true } ], 1120 ) );
+	check( 'a wrap with nothing laid out keeps its own width', 1120 === contentWidthOf( [ { width: 0, scale: 1 } ], 1120 ) );
+	check( 'a missing or zero scale counts as 1', 620 === contentWidthOf( [ { width: 620, scale: 0 } ], 1120 ) );
 }
 
 console.log(

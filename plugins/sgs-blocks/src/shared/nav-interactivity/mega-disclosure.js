@@ -45,6 +45,7 @@ import { store, getContext, getElement } from '@wordpress/interactivity';
 import {
 	boundsFromHeaderRect,
 	viewportBounds,
+	contentWidthOf,
 	placePanel,
 	PANEL_ALIGNS,
 } from './panel-bounds';
@@ -311,24 +312,13 @@ function panelBounds( root ) {
 const CONTENT_SKIP_TAGS = new Set( [ 'STYLE', 'SCRIPT', 'TEMPLATE' ] );
 
 /**
- * A mega panel's own content width — the widest ELEMENT child of the wrap
- * (`[data-sgs-mega-panel]`), skipping `<style>`, `<script>` and `<template>`.
- * The wrap holds whatever the mega-menu post renders, and the first child is
- * not guaranteed to be the actual panel content (`sgs/mega-panel` or similar),
- * so every qualifying child is measured and the widest wins. Falls back to
- * the wrap's own measured width when it has no qualifying children.
- *
- * @param {HTMLElement} panel     The `[data-sgs-mega-panel]` wrap.
- * @param {number}      wrapWidth The wrap's own measured width (fallback).
- * @return {number} The measured content width.
- */
-/**
- * The panel's live `scale` (an entrance such as fade-lift starts it at 0.99).
+ * An element's live `scale` (an entrance such as fade-lift starts the wrap at
+ * 0.99, and a panel block's own entrance can start it at 0.96).
  * getBoundingClientRect() reports the scaled box, so a width measured on the
- * first frame of the entrance would be locked in 1% short; dividing by this
- * gives the layout width the panel settles at.
+ * first frame of the entrance would be locked in short; dividing by this gives
+ * the layout width the element settles at.
  *
- * @param {HTMLElement} el The panel wrap.
+ * @param {HTMLElement} el The element.
  * @return {number} The current scale, 1 when none.
  */
 function liveScale( el ) {
@@ -336,21 +326,31 @@ function liveScale( el ) {
 	return Number.isFinite( value ) && value > 0 ? value : 1;
 }
 
+/**
+ * A mega panel's own content width — the widest ELEMENT child of the wrap
+ * (`[data-sgs-mega-panel]`), skipping `<style>`, `<script>` and `<template>`,
+ * at its layout size (panel-bounds.js::contentWidthOf takes the wrap's scale
+ * and each child's own off its box). The wrap holds whatever the mega-menu
+ * post renders, and the first child is not guaranteed to be the actual panel
+ * content (`sgs/mega-panel` or similar), so every qualifying child is measured
+ * and the widest wins. Falls back to the wrap's own measured width when it has
+ * no qualifying children.
+ *
+ * @param {HTMLElement} panel     The `[data-sgs-mega-panel]` wrap.
+ * @param {number}      wrapWidth The wrap's own measured width (fallback).
+ * @param {number}      scale     The wrap's live scale.
+ * @return {number} The measured content width.
+ */
 function measurePanelContentWidth( panel, wrapWidth, scale = 1 ) {
-	let widest = 0;
-	let found = false;
-	for ( const child of panel.children ) {
-		if ( CONTENT_SKIP_TAGS.has( child.tagName ) ) {
-			continue;
-		}
-		found = true;
-		widest = Math.max(
-			widest,
-			child.getBoundingClientRect().width / scale
-		);
-	}
-	// Nothing laid out yet (0px) is not a width: keep the wrap's own.
-	return found && widest > 0 ? widest : wrapWidth;
+	return contentWidthOf(
+		Array.from( panel.children ).map( ( child ) => ( {
+			skip: CONTENT_SKIP_TAGS.has( child.tagName ),
+			width: child.getBoundingClientRect().width,
+			scale: liveScale( child ),
+		} ) ),
+		wrapWidth,
+		scale
+	);
 }
 
 const WRAP_FILL_PROPS = [

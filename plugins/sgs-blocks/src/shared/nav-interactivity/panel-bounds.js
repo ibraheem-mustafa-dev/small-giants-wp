@@ -135,6 +135,30 @@ export function megaPanelWidth( bounds ) {
 }
 
 /**
+ * A mega panel's own content width: the widest qualifying child of the wrap at its layout size. A child's box as
+ * getBoundingClientRect() reports it is scaled by the wrap's live `scale` and by the child's own (a panel block's
+ * entrance can start it at 0.96), so both come off; a width measured on the entrance's first frame would otherwise
+ * be locked in short. Nothing laid out (0px) is not a width: the wrap keeps its own.
+ *
+ * @param {Array<{width: number, scale: number, skip?: boolean}>} children  Each child's reported box width, its own
+ *                                                                          live scale, and whether it is not content.
+ * @param {number}                                                wrapWidth The wrap's own width (fallback).
+ * @param {number}                                                wrapScale The wrap's live scale.
+ * @return {number} The content width in px.
+ */
+export function contentWidthOf( children, wrapWidth, wrapScale = 1 ) {
+	const unit = ( s ) => ( Number.isFinite( s ) && s > 0 ? s : 1 );
+	const widest = children
+		.filter( ( c ) => ! c.skip )
+		.reduce(
+			( max, c ) =>
+				Math.max( max, c.width / unit( wrapScale ) / unit( c.scale ) ),
+			0
+		);
+	return widest > 0 ? widest : wrapWidth;
+}
+
+/**
  * The panel placements shared by both kinds (Spec 36 FR-36-4 "Panel placement").
  * `start`, `center` and `end` line up with the menu item; `page-centred` centres
  * in the box; `full-width` takes the box's whole width.

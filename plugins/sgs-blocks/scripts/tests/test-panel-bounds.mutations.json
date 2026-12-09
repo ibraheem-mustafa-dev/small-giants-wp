@@ -1,0 +1,38 @@
+[
+	{
+		"file": "src/shared/nav-interactivity/panel-bounds.js",
+		"find": "c.width / unit( wrapScale ) / unit( c.scale )",
+		"replace": "c.width / unit( wrapScale )",
+		"why": "the child's own entrance scale stays on its box, so a panel measured mid-entrance is locked short"
+	},
+	{
+		"file": "src/shared/nav-interactivity/panel-bounds.js",
+		"find": "c.width / unit( wrapScale ) / unit( c.scale )",
+		"replace": "c.width / unit( c.scale )",
+		"why": "the wrap's scale stays on every child's box"
+	},
+	{
+		"file": "src/shared/nav-interactivity/panel-bounds.js",
+		"find": ".filter( ( c ) => ! c.skip )",
+		"replace": ".filter( () => true )",
+		"why": "a style, script or template child counts as content"
+	},
+	{
+		"file": "src/shared/nav-interactivity/panel-bounds.js",
+		"find": "return widest > 0 ? widest : wrapWidth;",
+		"replace": "return widest;",
+		"why": "a wrap with nothing laid out takes 0 as its width"
+	},
+	{
+		"file": "src/shared/nav-interactivity/panel-bounds.js",
+		"find": "Number.isFinite( s ) && s > 0 ? s : 1",
+		"replace": "Number.isFinite( s ) ? s : 1",
+		"why": "a zero scale divides the width by zero"
+	},
+	{
+		"file": "src/shared/nav-interactivity/panel-bounds.js",
+		"find": "Math.max( max, c.width / unit( wrapScale ) / unit( c.scale ) )",
+		"replace": "Math.min( max || Infinity, c.width / unit( wrapScale ) / unit( c.scale ) )",
+		"why": "the narrowest child wins"
+	}
+]
