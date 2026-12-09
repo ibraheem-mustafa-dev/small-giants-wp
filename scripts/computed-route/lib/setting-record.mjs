@@ -639,6 +639,27 @@ export function loadRecord( block, client, opts = {} ) {
 	return loaded.get( key );
 }
 
+// The parts the block's content band is measured on: the rows of its max-width setting on the DB's `content` slot. Empty when
+// the block has none.
+function bandPartsOf( db, block, rows ) {
+	const band = new Set( db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND css_property = 'max-width' AND canonical_slot = 'content' AND css_state IS NULL" ).all( block ).map( ( r ) => r.attr_name ) );
+	return new Set( rows.filter( ( r ) => band.has( r.setting ) && ! r.state ).map( ( r ) => r.part ) );
+}
+
+// A setting measured only on the content band that the default look does not place (the look draws no band: the plain block
+// renders one only once a content width or band padding is set), whose block_attributes row names a property on the block's own
+// element (no element, or `wrapper`): the container wrapper paints a block's layout on the band when a band renders and on the
+// root when none does (class-sgs-container-wrapper.php::render, `$grid_on_inner`), so in the default look it paints the root.
+// Its entry is the record's own rows read at the root. A setting the band itself is made of (its width and padding, which name
+// the band's element) stays unplaced. Null for any other setting; a look that draws the band places these settings there first.
+function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals, bandParts ) {
+	if ( ! bandParts.size || ! row?.css_property || ( row.css_element && 'wrapper' !== row.css_element ) || ! rows.every( ( r ) => bandParts.has( r.part ) ) ) {
+		return null;
+	}
+	const e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) ), row, look, facts, elementsOf, rivals );
+	return e ? { ...e, bandless: true } : null;
+}
+
 function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REPO, build, elementsOf = blockElements, wrappersOf = blockWrapperElements } = {} ) {
 	const handle = db || ( dbMemo ||= openDb() );
 	const rec = recordRows( handle, block );
@@ -665,9 +686,10 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	// setting, a sibling the fixture lacks): kept with why, so a reader can say the record holds it.
 	const unplaced = {};
 	const rivals = handle.prepare( 'SELECT css_property, css_element FROM block_attributes WHERE block_slug = ? AND css_element IS NOT NULL' ).all( block );
+	const bandParts = bandPartsOf( handle, block, rec.rows );
 	for ( const [ name, rows ] of usable ) {
 		const row = attrRow( handle, block, name );
-		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals ) : bareEntry( rows, row );
+		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts ) : bareEntry( rows, row );
 		if ( e ) {
 			settings[ name ] = e;
 		} else {

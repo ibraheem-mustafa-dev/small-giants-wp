@@ -425,3 +425,36 @@ test( 'MUST FAIL: a size setting is not placed on a part another element owns fo
 	const alone = loadRecord( BLOCK, CLIENT, { db: fixtureDb( rows.slice( 0, 2 ), { attrs: attrs.slice( 0, 1 ) } ), dir: lookDir( look ), build: false, elementsOf: () => ( {} ) } );
 	assert.deepEqual( alone.settings.glyphSize.slots, [ '.sgs-demo__shape', '.sgs-demo__shape > .sgs-demo__glyph' ] );
 } );
+
+test( 'MUST FAIL: a layout setting measured only on a content band the default look does not draw paints the root there; the band\'s own settings stay unplaced', () => {
+	// The container wrapper puts a block's layout on its band when one renders and on the root when none does: the record was
+	// measured with a band, the plain block draws none (LOOK has no `.sgs-demo__inner`).
+	const band = { attr: 'contentWidth', property: 'max-width', element: 'content-band', slot: 'content' };
+	const rows = [
+		{ setting: 'contentWidth', part: 'sgs-demo__inner', props: [ 'max-width' ] },
+		{ setting: 'justifyContent', part: 'sgs-demo__inner', props: [ 'justify-content' ] },
+		{ setting: 'flexWrap', part: 'sgs-demo__inner', props: [ 'flex-wrap' ] },
+		{ setting: 'padding', part: 'sgs-demo__inner', props: [ 'padding' ] },
+		{ setting: 'labelGap', part: 'sgs-demo__inner', props: [ 'gap' ] },
+		{ setting: 'mixed', part: 'sgs-demo__inner', props: [ 'align-content' ] },
+		{ setting: 'mixed', part: 'sgs-demo__ghost', props: [ 'align-content' ] },
+	];
+	const attrs = [ band,
+		{ attr: 'justifyContent', property: 'justify-content', element: 'wrapper' },
+		{ attr: 'flexWrap', property: 'flex-wrap' },
+		{ attr: 'padding', property: 'padding', element: 'content-band' },
+		{ attr: 'labelGap', property: 'gap', element: 'label' },
+		{ attr: 'mixed', property: 'align-content', element: 'wrapper' },
+	];
+	const r = loadRecord( BLOCK, CLIENT, { db: fixtureDb( rows, { attrs } ), dir: lookDir(), build: false } );
+	assert.deepEqual( [ r.settings.justifyContent?.slots, r.settings.justifyContent?.bandless ], [ [ '' ], true ], 'a wrapper element row: the root' );
+	assert.deepEqual( r.settings.flexWrap?.slots, [ '' ], 'a row naming no element is the root too' );
+	assert.deepEqual( Object.keys( r.unplaced ).sort(), [ 'contentWidth', 'labelGap', 'mixed', 'padding' ], 'the band\'s width and padding, a setting of another element and one also measured off the band stay unplaced' );
+	// Negative control: a look that draws the band keeps every placement on it, and nothing is marked bandless.
+	const drawn = { ...LOOK, elements: { ...LOOK.elements, '.sgs-demo__inner': at( { _tag: 'div', display: 'block' } ) }, pathClasses: { ...LOOK.pathClasses, '.sgs-demo__inner': [ 'sgs-demo__inner' ] } };
+	const d = loadRecord( BLOCK, CLIENT, { db: fixtureDb( rows, { attrs } ), dir: lookDir( drawn ), build: false } );
+	assert.deepEqual( [ d.settings.justifyContent.slots, d.settings.justifyContent.bandless ], [ [ '.sgs-demo__inner' ], undefined ] );
+	// A block with no band setting: nothing moves.
+	const noBand = loadRecord( BLOCK, CLIENT, { db: fixtureDb( rows, { attrs: attrs.slice( 1 ) } ), dir: lookDir(), build: false } );
+	assert.equal( noBand.settings.justifyContent, undefined );
+} );

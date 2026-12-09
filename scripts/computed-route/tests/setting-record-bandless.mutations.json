@@ -1,0 +1,7 @@
+[
+	{"file": "lib/setting-record.mjs", "find": "rivals ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts ) : bareEntry( rows, row );", "replace": "rivals ) : bareEntry( rows, row );", "why": "a layout setting measured on a band the look does not draw would stay unplaced, so Fill finds no justify or align setting on the root"},
+	{"file": "lib/setting-record.mjs", "find": "! row?.css_property || ( row.css_element && 'wrapper' !== row.css_element ) || ! rows", "replace": "! row?.css_property || ! rows", "why": "the band's own padding, or another element's setting, would be placed on the root"},
+	{"file": "lib/setting-record.mjs", "find": "|| ! rows.every( ( r ) => bandParts.has( r.part ) ) ) {", "replace": ") {", "why": "a setting also measured off the band would be moved to the root"},
+	{"file": "lib/setting-record.mjs", "find": "\treturn e ? { ...e, bandless: true } : null;", "replace": "\treturn e;", "why": "the entry would not say it was read at the root for want of a band"},
+	{"file": "lib/setting-record.mjs", "find": "\t\treturn null;\n\t}\n\tconst e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) )", "replace": "\t\treturn null;\n\t}\n\tconst e = settingEntry( block, name, rows", "why": "the record's rows would still be read at the band, so nothing is placed"}
+]
