@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/media/own-part.mjs",
+		"find": "if ( 1 !== parts.size ) {",
+		"replace": "if ( 0 === parts.size ) {",
+		"why": "settings naming two parts still pick one"
+	},
+	{
+		"file": "lib/media/own-part.mjs",
+		"find": "return [ w, s && ! s.missing ? s.media || [] : [] ];",
+		"replace": "return [ w, s?.media || [] ];",
+		"why": "a part not drawn at a width still gives its media"
+	},
+	{
+		"file": "lib/media/own-part.mjs",
+		"find": "const content = slots.filter( ( s ) => 'content' === s.context && s.prefix );",
+		"replace": "const content = slots.filter( ( s ) => 'content' === s.context );",
+		"why": "a media slot with no prefix names a part"
+	},
+	{
+		"file": "lib/media/own-part.mjs",
+		"find": "name.startsWith( prefix ) && name !== source &&",
+		"replace": "",
+		"why": "every setting names the media's part"
+	}
+]

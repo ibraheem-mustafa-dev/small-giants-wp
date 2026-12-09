@@ -11,6 +11,7 @@ import { mediaDecisions, mediaAt, captionOf, factImage, pictureSlotOf, pictureSe
 import { loadLaterWrites } from './media/load-later.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 import { withoutHeldIcons } from './media/held-icon.mjs';
+import { ownPartMedia } from './media/own-part.mjs';
 import { mapDecisions } from './fill-map.mjs';
 import { iconDecisions } from './fill-icon.mjs';
 import { listMarkerDecisions } from './fill-list-marker.mjs';
@@ -180,6 +181,10 @@ function fillContent( st, rec, ref, cal ) {
 	// A drawing the node's icon setting holds is no picture of the block (lib/media/held-icon.mjs).
 	const held = [ ...Object.values( node.attributes || {} ), ...icon.writes.map( ( w ) => w.value ) ];
 	const reads = Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, withoutHeldIcons( mediaAt( Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] ] ) ) ), held ).map( ( entry ) => ( rootId ? withSizing( { entry, snap: st.reads.widths[ w ]?.[ rootId ], declared: st.reads.declared?.[ w ]?.[ rootId ], parentSnap: parentId ? st.reads.widths[ w ]?.[ parentId ] : null, parentDeclared: parentId ? st.reads.declared?.[ w ]?.[ parentId ] : null } ) : entry ) ) ] ) );
+	// Where the node's element shows several pictures at a width, the block's one media setting drawn in a part of its own (a flow's
+	// header logo beside its help note's icon) takes only that part's media (lib/media/own-part.mjs).
+	const ownPart = Object.values( reads ).some( ( list ) => list.length > 1 ) && ownPartMedia( { slots: blockMediaSlots( rec.name ), settings: cal?.settings || {}, targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], widths: CONTENT_WIDTHS } );
+	ownPart && Object.keys( reads ).forEach( ( w ) => ( reads[ w ] = withoutHeldIcons( ownPart.reads[ w ] || [], held ) ) );
 	const imageSlot = Object.entries( atDesktop ).find( ( [ , s ] ) => s && ! s.missing && s.img )?.[ 0 ] ?? '';
 	const imageTarget = rec.targets.find( ( t ) => t.slot === imageSlot && t.finder?.tpl ) ?? rec.targets.find( ( t ) => t.finder?.tpl );
 	const media = mediaDecisions( { slots: blockMediaSlots( rec.name ), attributes: node.attributes || {}, reads, caption: captionOf( atDesktop ), media: { ...st.media, origin: st.origin }, fact: factImage( st.facts, imageTarget?.finder.tpl, st.rootComponent ) } );
