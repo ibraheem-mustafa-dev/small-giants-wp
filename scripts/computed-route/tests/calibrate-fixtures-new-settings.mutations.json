@@ -7,8 +7,20 @@
 	},
 	{
 		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
-		"find": "\n\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\"\n\t\t\t}\n\t\t",
-		"replace": "      {\n        \"orientation\": \"vertical\"\n      }",
+		"find": "\n\t\t\t{\n\t\t\t\t\"orientation\": \"horizontal\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"scrollEffect\"",
+		"replace": "\n\t\t\t{\n\t\t\t\t\"orientation\": \"vertical\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"scrollEffect\"",
 		"why": "the timeline is never measured horizontal, so the ring and cards never print"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
+		"find": "\t\t\t\t\"panelHint\": \"Scroll to explore\"\n\t\t\t}\n\t\t],",
+		"replace": "\t\t\t\t\"panelHint\": \"Scroll to explore\",\n\t\t\t\t\"scrollEffect\": \"none\"\n\t\t\t}\n\t\t],",
+		"why": "the pinned variant draws no header row"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
+		"find": "\"familyPreconditions\": {\n\t\t\t\"panel\": {",
+		"replace": "\"familyPreconditionsOff\": {\n\t\t\t\"panel\": {",
+		"why": "the panel, counter and hint settings are tested with no header row, so the record places none"
 	}
 ]

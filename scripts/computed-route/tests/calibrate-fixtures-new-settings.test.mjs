@@ -1,7 +1,7 @@
 // The calibration fixtures put the block into the states the new block settings paint in (data: the setting record's fixtures.json):
 // the brand strip's name tile (`brandTextTile` with `brandDisplay` text) and the timeline's horizontal orientation, where the
 // year ring and the entry cards print. Without these variants calibration measures neither the tile nor the ring, and Fill
-// has no slot to read them at (2026-11-19). Pure: reads the fixtures file and the framework database only.
+// has no slot to read them at (2026-11-19). The pinned timeline's header row likewise (below). Pure: reads the fixtures file and the framework database only.
 // Mutation list: tests/calibrate-fixtures-new-settings.mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,5 +28,17 @@ test( 'MUST FAIL: the brand strip has a name-tile variant and the timeline a hor
 test( 'negative control: the default variant of each block stays the first, so the default paint is unchanged', () => {
 	assert.deepEqual( fixtures[ 'sgs/brand-strip' ].variants[ 0 ], {} );
 	assert.deepEqual( fixtures[ 'sgs/timeline' ].variants[ 0 ], {} );
-	assert.equal( fixtures[ 'sgs/timeline' ].variants.length, 3, 'the existing connector variant is kept' );
+	assert.ok( fixtures[ 'sgs/timeline' ].variants.some( ( v ) => true === v.connectorProgressFill ), 'the existing connector variant is kept' );
+} );
+
+// The pinned timeline draws its header row (counter, progress bar, hint) only under scrollEffect pinned-horizontal: the look
+// draws those parts from a variant, and the record places the panel, counter and hint settings through the family
+// preconditions, so Fill has a slot to read the draft's bar, counter and hint at (2026-12-09).
+test( 'MUST FAIL: the timeline has a pinned variant drawing its header row, and family preconditions switching it on for the panel, counter and hint settings', () => {
+	const pinned = fixtures[ 'sgs/timeline' ].variants.find( ( v ) => 'pinned-horizontal' === v.scrollEffect );
+	assert.ok( pinned && true === pinned.panelCounter && true === pinned.panelProgressBar && pinned.panelHint, 'the variant draws the counter, the bar and the hint' );
+	const fam = fixtures[ 'sgs/timeline' ].familyPreconditions || {};
+	assert.deepEqual( Object.keys( fam ).sort(), [ 'counter', 'hint', 'panel' ] );
+	Object.values( fam ).forEach( ( pre ) => assert.equal( pre.scrollEffect, 'pinned-horizontal' ) );
+	[ ...Object.keys( pinned ), ...Object.values( fam ).flatMap( Object.keys ) ].forEach( ( a ) => assert.ok( has( 'sgs/timeline', a ), `sgs/timeline has ${ a }` ) );
 } );

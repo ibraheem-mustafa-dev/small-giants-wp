@@ -4765,14 +4765,40 @@
 			},
 			{
 				"orientation": "horizontal"
+			},
+			{
+				"orientation": "horizontal",
+				"scrollEffect": "pinned-horizontal",
+				"panelCounter": true,
+				"panelProgressBar": true,
+				"panelHint": "Scroll to explore"
 			}
 		],
+		"familyPreconditions": {
+			"panel": {
+				"orientation": "horizontal",
+				"scrollEffect": "pinned-horizontal",
+				"panelCounter": true,
+				"panelProgressBar": true,
+				"panelHint": "Scroll to explore"
+			},
+			"counter": {
+				"orientation": "horizontal",
+				"scrollEffect": "pinned-horizontal",
+				"panelCounter": true
+			},
+			"hint": {
+				"orientation": "horizontal",
+				"scrollEffect": "pinned-horizontal",
+				"panelHint": "Scroll to explore"
+			}
+		},
 		"harness": {
 			"attachments": {
 				"21": "https://example.test/t.jpg"
 			}
 		},
-		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
+		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json. The last variant and familyPreconditions are the pinned form (horizontal, scrollEffect pinned-horizontal, counter, bar and hint on): horizontal-panel.php prints the header row (counter, panel-row, panel-track, panel-fill, panel-hint) only there, so without them the site look draws none of it and the record places none of the panel, counter and hint settings (2026-12-09)."
 	},
 	"sgs/trust-bar": {
 		"attributes": {
