@@ -14,6 +14,7 @@ import { readLogicStates } from './fill-logic-state.mjs';
 import { timingCheck } from './fill-timing.mjs';
 import { READ_WIDTHS, loadChromium } from './fill-read.mjs';
 import { stateMap } from './state-map.mjs';
+import { mapPool, poolSize } from './intake-pool.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -108,47 +109,46 @@ export function wantedProps( draftRead, pairs ) {
 	return Object.fromEntries( pairs.map( ( p ) => [ p.live, [ ...new Set( ( draftRead.looks?.[ p.draft ] || [] ).flatMap( ( l ) => Object.keys( l.declared ) ) ) ] ] ) );
 }
 
+// One walker state at one width, on pages of its own: { draft, live }, each what readSide returns. The draft is read first,
+// because its looks say which properties the live page is read for.
+async function readUnit( { browser, cfg, rows, logicRows, log, group, width } ) {
+	const { pairs, state } = group;
+	const side = async ( open, jobs, want ) => {
+		const page = await open( browser, cfg, width, state );
+		try {
+			return await readSide( page, jobs, rows, want, log, logicRows );
+		} finally {
+			await page.close();
+		}
+	};
+	const draft = await side( openDraft, pairs.map( ( p ) => ( { id: p.draft, finder: p.draftFinder } ) ), null );
+	const live = await side( openLive, pairs.map( ( p ) => ( { id: p.live, finder: p.liveFinder } ) ), wantedProps( draft.states, pairs ) );
+	log( `state check ${ group.name ?? 'rest' } ${ width }px: ${ Object.keys( draft.states.looks ).length } draft and ${ Object.keys( live.states.looks ).length } live elements with a state look` );
+	return { draft, live };
+}
+
 // The state check over a surface's walker config: { rows, summary, pairs } where rows are lib/state-check.mjs's rows
 // carrying each pair's name and the walker state it was read in (`walkerState`, null at rest). Each walker state the
 // pairs name is opened on both sides as the pairing command opens it (lib/pairs-page.mjs::openDraft, ::openLive) and
-// its pairs are read there. browser: a launched Chromium; cfg: the walker config (draft, live, pairs, states); rows: the
+// its pairs are read there; the reads run side by side in the browser-unit pool (lib/intake-pool.mjs) and are compared in
+// config order. browser: a launched Chromium; cfg: the walker config (draft, live, pairs, states); rows: the
 // state vocabulary (lib/db.mjs::statesVocabulary); logicRows: the state map's set-state rows (default cfg.logicRows).
 export async function liveStateCheck( { browser, cfg, rows, widths = READ_WIDTHS, logicRows = cfg.logicRows || null, log = () => {} } ) {
+	const groups = stateGroups( cfg );
+	const units = groups.flatMap( ( group ) => groupWidths( group, widths ).map( ( width ) => ( { group, width } ) ) );
+	const reads = await mapPool( units, poolSize(), ( unit ) => readUnit( { browser, cfg, rows, logicRows, log, ...unit } ) );
 	const checked = [];
 	const draftReads = [];
-	for ( const group of stateGroups( cfg ) ) {
+	for ( const group of groups ) {
 		const { pairs } = group;
-		const draftJobs = pairs.map( ( p ) => ( { id: p.draft, finder: p.draftFinder } ) );
-		const liveJobs = pairs.map( ( p ) => ( { id: p.live, finder: p.liveFinder } ) );
-		const draft = {};
-		const live = {};
-		const timing = { draft: {}, live: {} };
-		const liveRest = {};
-		for ( const width of groupWidths( group, widths ) ) {
-			const d = await openDraft( browser, cfg, width, group.state );
-			try {
-				const side = await readSide( d, draftJobs, rows, null, log, logicRows );
-				draft[ width ] = side.states;
-				timing.draft[ width ] = { rest: side.rest, states: side.states };
-			} finally {
-				await d.close();
-			}
-			const l = await openLive( browser, cfg, width, group.state );
-			try {
-				const side = await readSide( l, liveJobs, rows, wantedProps( draft[ width ], pairs ), log, logicRows );
-				live[ width ] = side.states;
-				timing.live[ width ] = { rest: side.rest, states: side.states };
-				liveRest[ width ] = side.rendered;
-			} finally {
-				await l.close();
-			}
-			log( `state check ${ group.name ?? 'rest' } ${ width }px: ${ Object.keys( draft[ width ].looks ).length } draft and ${ Object.keys( live[ width ].looks ).length } live elements with a state look` );
-		}
+		const byWidth = ( pick ) => Object.fromEntries( units.flatMap( ( u, i ) => ( u.group === group ? [ [ u.width, pick( reads[ i ] ) ] ] : [] ) ) );
+		const timed = ( side ) => ( { rest: side.rest, states: side.states } );
+		const draft = byWidth( ( r ) => r.draft.states );
 		const names = Object.fromEntries( pairs.map( ( p ) => [ p.draft, p.name ] ) );
 		const idPairs = pairs.map( ( p ) => ( { draft: p.draft, live: p.live } ) );
-		const states = checkStates( { draft, live, liveRest, pairs: idPairs } );
+		const states = checkStates( { draft, live: byWidth( ( r ) => r.live.states ), liveRest: byWidth( ( r ) => r.live.rendered ), pairs: idPairs } );
 		// A timing row reads as a state row: its state is the direction it times, its prop the timing property.
-		const timings = timingCheck( { ...timing, pairs: idPairs } ).map( ( r ) => ( { ...r, state: `timing ${ r.state ?? 'rest' } (${ r.direction })`, liveState: true, confirmed: true } ) );
+		const timings = timingCheck( { draft: byWidth( ( r ) => timed( r.draft ) ), live: byWidth( ( r ) => timed( r.live ) ), pairs: idPairs } ).map( ( r ) => ( { ...r, state: `timing ${ r.state ?? 'rest' } (${ r.direction })`, liveState: true, confirmed: true } ) );
 		checked.push( ...[ ...states, ...timings ].map( ( r ) => ( { pair: names[ r.draft ], walkerState: group.name, ...r } ) ) );
 		draftReads.push( draft );
 	}

@@ -53,6 +53,7 @@ import { withAutoScroll, collectAutoOn, markClipped, liftedExclusions, SPACER_AT
 import closeOnExit from '../lib/close-browser-on-exit.js';
 import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendUnmatchedReport } from './lib/ref-trace.mjs';
 import { loadDivergences } from './lib/divergences.mjs';
+import { widthLanes } from './lib/width-lanes.mjs';
 import { openDevtools, settleAnimations, triggerArmed, declaredValues, DECLARED_PROPS } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
 import { primeLive } from './lib/prime.mjs';
@@ -364,14 +365,17 @@ const cacheKey = ( width ) => draftCacheKey( { config: cfg.name, width, states: 
 // The folder holds only this walk's files (lib/captures.mjs, GAP-CHECKLIST.md section 41): the walker's own shots, reports
 // and dumps from an earlier run go first, except the draft shots of the cached draft walks this run reuses.
 clearCaptures( outDir, cachedShots( widths.map( ( w ) => cached[ cacheKey( w ) ] ) ) );
-for ( const width of widths ) {
+// Both sides of every width, in width order (lib/width-lanes.mjs says when the widths are walked side by side).
+const walked = await widthLanes( widths, origins.live, async ( width ) => {
 	const draft = cached[ cacheKey( width ) ] || await walkSide( browser, 'draft', width );
 	if ( draftCache ) {
 		storeEntry( cached, cacheKey( width ), draft );
 		fs.mkdirSync( path.dirname( draftCache ), { recursive: true } );
 		fs.writeFileSync( draftCache, JSON.stringify( cached ) );
 	}
-	const live = await walkSide( browser, 'live', width, draft.states );
+	return { width, draft, live: await walkSide( browser, 'live', width, draft.states ) };
+} );
+for ( const { width, draft, live } of walked ) {
 	results.errors[ width ] = { draft: draft.errors, live: live.errors };
 	// What each pair moves in any state at this width, on either side (lib/state-changes.mjs), for the transition rows. A
 	// partial run (`--states`) walks only some states, so what the others move is unknown: no map.

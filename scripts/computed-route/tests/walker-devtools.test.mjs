@@ -40,6 +40,31 @@ test( 'negative control: the floor alone reads the entrance mid-way', async () =
 	await page.close();
 } );
 
+test( 'MUST FAIL: with `end` a slow transition, and the one its end sets off, are read at their end without being played', async () => {
+	const page = await pageWith( '<style>.a, .b { opacity: 1; transition: opacity 2s 1s } .on { opacity: 0.5 }</style><p class="a fade">A</p><p class="b">B</p>' );
+	await page.evaluate( () => {
+		document.querySelector( '.a' ).addEventListener( 'transitionend', () => document.querySelector( '.b' ).classList.add( 'on' ) );
+		getComputedStyle( document.querySelector( '.a' ) ).opacity;
+		document.querySelector( '.a' ).classList.add( 'on' );
+	} );
+	const r = await settleAnimations( page, { floor: 30, cap: 2500, end: true } );
+	assert.equal( r.settled, true );
+	assert.deepEqual( await page.evaluate( () => [ '.a', '.b' ].map( ( s ) => getComputedStyle( document.querySelector( s ) ).opacity ) ), [ '0.5', '0.5' ] );
+	await page.close();
+} );
+
+test( 'MUST FAIL: with `end` a script animation is played, never ended: its finish handler may move the page', async () => {
+	const page = await pageWith( '<p class="fade">A</p>' );
+	await page.evaluate( () => {
+		window.moved = 0;
+		document.querySelector( '.fade' ).animate( [ { opacity: 0 }, { opacity: 1 } ], 60000 ).onfinish = () => window.moved++;
+	} );
+	const r = await settleAnimations( page, { floor: 30, cap: 300, end: true } );
+	assert.equal( r.settled, false );
+	assert.equal( await page.evaluate( () => window.moved ), 0 );
+	await page.close();
+} );
+
 const HOVER = `<style>
 	.card .title { color: rgb(0, 0, 0) } .card:hover .title { color: rgb(200, 0, 0) }
 	.btn { display: inline-block; transition: transform 0.3s } .btn:hover { transform: translateY(-3px) }

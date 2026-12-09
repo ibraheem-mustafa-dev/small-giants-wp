@@ -1,0 +1,6 @@
+[
+	{ "file": "../parity/lib/width-lanes.mjs", "find": "if ( ! LOCAL.test( liveOrigin ) ) {", "replace": "if ( true ) {", "why": "every site is walked one width at a time" },
+	{ "file": "../parity/lib/width-lanes.mjs", "find": "if ( ! LOCAL.test( liveOrigin ) ) {", "replace": "if ( false ) {", "why": "a hosted site gets a burst of loads" },
+	{ "file": "../parity/lib/width-lanes.mjs", "find": "(:\\d+)?$/;", "replace": "/;", "why": "a hosted name that starts with localhost counts as local" },
+	{ "file": "../parity/lib/width-lanes.mjs", "find": "const ended = await Promise.allSettled( widths.map( walk ) );", "replace": "const ended = ( await Promise.all( widths.map( walk ) ) ).map( ( value ) => ( { value } ) );", "why": "a failure leaves the other widths running" }
+]

@@ -207,3 +207,22 @@ test( 'MUST FAIL: a page whose state entry throws is closed before the error lea
 	assert.equal( opened.length, 2 );
 	assert.deepEqual( opened.map( ( p ) => p.isClosed() ), [ true, true ] );
 } );
+
+test( 'MUST FAIL: the reads of several states and widths run side by side, and their rows come out in config order', async () => {
+	let open = 0;
+	let most = 0;
+	const counted = { newPage: async ( o ) => {
+		const p = await browser.newPage( o );
+		most = Math.max( most, ++open );
+		p.once( 'close', () => open-- );
+		return p;
+	} };
+	const cfg = PANEL_CFG( panelPage( '.pl { color: rgb(0, 0, 0) }' ) );
+	cfg.states.push( { name: 'panel-again', draft: click, live: click } );
+	cfg.pairs[ 0 ].states.push( 'panel-again' );
+	const check = await liveStateCheck( { browser: counted, cfg, rows: VOCAB, widths: [ 375, 1440 ] } );
+	assert.ok( most >= 3, `${ most } page(s) open at once` );
+	const hover = check.rows.filter( ( r ) => 'hover' === r.state && 'color' === r.prop ).map( ( r ) => `${ r.walkerState } ${ r.width }` );
+	assert.deepEqual( hover, [ 'panel-open 375', 'panel-open 1440', 'panel-again 375', 'panel-again 1440' ] );
+	assert.equal( open, 0, 'every page is closed' );
+} );
