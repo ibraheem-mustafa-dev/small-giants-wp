@@ -4,7 +4,9 @@
  * ::sgs_commerce_look_step_title_hug_css, ::sgs_commerce_look_radio_checked_css, and the `step_connector`, `option_radio`
  * and `step_title` rows of selectors.json): the line WooCommerce draws down the left of numbered steps (`sgsStepConnector`,
  * `sgsStepConnectorColour`), the radio circle's size, border and chosen fill (`sgsRadioIndicator*`), and the step title's
- * fill and padding so it can sit on the step box's border (`sgsStepTitleBackground`, `sgsStepTitlePadding`). Every one is
+ * fill and padding so it can sit on the step box's border (`sgsStepTitleBackground`, `sgsStepTitlePadding`), and where the
+ * step number sits, whether it ends in a dot and its colour (::sgs_commerce_look_step_number_css, `numbered_step_title`,
+ * `sgsStepNumberPlacement`, `sgsStepNumberHideDot`, `sgsStepNumberColour`). Every one is
  * unset by default and prints nothing then.
  *
  * Run with: php vendor/phpunit/phpunit/phpunit tests/php/CommerceLookCheckoutMarksTest.php
@@ -153,6 +155,39 @@ final class CommerceLookCheckoutMarksTest extends TestCase {
 		$this->assertStringNotContainsString( 'fit-content', $css );
 	}
 
+	public function test_an_inline_number_sits_in_the_title_row_at_every_width(): void {
+		$title = self::R3 . ' ' . self::FORM . ' ' . self::TITLE;
+		$css   = $this->added( array( 'sgsStepNumberPlacement' => 'inline' ) );
+		$this->assertStringContainsString( $title . '{display:flex;align-items:center;}', $css, 'the title becomes the row the gap spaces' );
+		$this->assertStringContainsString( $title . '::before{position:static;left:auto;right:auto;top:auto;transform:none;}', $css, 'the number leaves its hanging place' );
+		$this->assertStringNotContainsString( 'content:', $css, 'the dot stays unless it is hidden' );
+	}
+
+	public function test_a_hidden_dot_draws_the_bare_number_wherever_it_sits(): void {
+		$number = self::R3 . ' ' . self::FORM . ' ' . self::TITLE . '::before';
+		$css    = $this->added( array( 'sgsStepNumberHideDot' => true ) );
+		$this->assertSame( $number . '{content:counter(checkout-step);content:counter(checkout-step)/"";}', $css, 'only the number, at WooCommerce\'s placement' );
+		$both = $this->added( array( 'sgsStepNumberPlacement' => 'inline', 'sgsStepNumberHideDot' => true ) );
+		$this->assertStringContainsString( 'position:static', $both );
+		$this->assertStringContainsString( 'content:counter(checkout-step);', $both );
+	}
+
+	public function test_the_step_number_prints_only_for_its_values_and_only_on_the_checkout(): void {
+		foreach ( array( 'beside', '', 'sideways', true, 1, null ) as $value ) {
+			$this->assertSame( '', $this->added( array( 'sgsStepNumberPlacement' => $value ) ), 'the placement ' . var_export( $value, true ) . ' prints nothing' );
+		}
+		foreach ( array( false, 'true', 1, null ) as $value ) {
+			$this->assertSame( '', $this->added( array( 'sgsStepNumberHideDot' => $value ) ), 'the dot switch ' . var_export( $value, true ) . ' prints nothing' );
+		}
+		$this->assertStringNotContainsString( 'counter(checkout-step)', $this->css( array( 'sgsStepNumberPlacement' => 'inline', 'sgsStepNumberHideDot' => true ), 'cart' ), 'the Cart has no numbered steps' );
+		$this->assertStringNotContainsString( 'checkout-step__title', $this->css( array( 'sgsStepNumberPlacement' => 'inline' ), 'cart' ) );
+	}
+
+	public function test_the_step_number_colour_paints_the_number(): void {
+		$css = $this->added( array( 'sgsStepNumberColour' => '#6f6152' ) );
+		$this->assertStringContainsString( '.wc-block-components-checkout-step--with-step-number .wc-block-components-checkout-step__title::before{color:#6f6152', $css );
+	}
+
 	public function test_the_settings_rows_and_registrations_are_declared(): void {
 		$table = json_decode( (string) file_get_contents( $this->root() . 'includes/woocommerce/commerce-look/selectors.json' ), true )['rows'];
 		$this->assertArrayHasKey( 'step_connector', $table );
@@ -165,11 +200,11 @@ final class CommerceLookCheckoutMarksTest extends TestCase {
 		$this->assertContains( 'fill', $table['step_title']['columns'] );
 		$this->assertContains( 'padding', $table['step_title']['columns'] );
 		$registered = file_get_contents( $this->root() . 'includes/extension-attributes.generated.php' );
-		foreach ( array( 'sgsStepConnector' => 'string', 'sgsStepConnectorColour' => 'string', 'sgsRadioIndicatorCheckedFill' => 'string', 'sgsRadioIndicatorBorder' => 'object', 'sgsRadioIndicatorWidth' => 'object', 'sgsRadioIndicatorHeight' => 'object', 'sgsStepTitleBackground' => 'string', 'sgsStepTitlePadding' => 'object' ) as $name => $type ) {
+		foreach ( array( 'sgsStepConnector' => 'string', 'sgsStepConnectorColour' => 'string', 'sgsRadioIndicatorCheckedFill' => 'string', 'sgsRadioIndicatorBorder' => 'object', 'sgsRadioIndicatorWidth' => 'object', 'sgsRadioIndicatorHeight' => 'object', 'sgsStepTitleBackground' => 'string', 'sgsStepTitlePadding' => 'object', 'sgsStepNumberPlacement' => 'string', 'sgsStepNumberHideDot' => 'boolean', 'sgsStepNumberColour' => 'string' ) as $name => $type ) {
 			$this->assertStringContainsString( "'$name' => array( 'type' => '$type' )", $registered, "$name is registered on the server" );
 		}
 		$scope = file_get_contents( $this->root() . 'includes/extension-attributes-scope.generated.php' );
-		foreach ( array( 'sgsStepConnector', 'sgsStepConnectorColour', 'sgsRadioIndicatorCheckedFill', 'sgsStepTitleBackground' ) as $name ) {
+		foreach ( array( 'sgsStepConnector', 'sgsStepConnectorColour', 'sgsRadioIndicatorCheckedFill', 'sgsStepTitleBackground', 'sgsStepNumberPlacement', 'sgsStepNumberHideDot', 'sgsStepNumberColour' ) as $name ) {
 			$this->assertStringContainsString( "'$name'", $scope );
 		}
 	}

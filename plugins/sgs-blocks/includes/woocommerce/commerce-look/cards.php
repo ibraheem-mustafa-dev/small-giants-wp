@@ -199,6 +199,7 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 	return $css . sgs_commerce_look_option_dot_css( $attrs, $block, $root )
 		. sgs_commerce_look_radio_checked_css( $attrs, $block, $root )
 		. sgs_commerce_look_step_connector_css( $attrs, $block, $root )
+		. sgs_commerce_look_step_number_css( $attrs, $block, $root )
 		. sgs_commerce_look_step_title_hug_css( $attrs, $block, $root );
 }
 
@@ -270,6 +271,35 @@ function sgs_commerce_look_step_connector_css( array $attrs, string $block, stri
 	$css    = 'hidden' === ( $attrs['sgsStepConnector'] ?? '' ) ? $line . '{display:none;}' : '';
 	$colour = sgs_colour_value( (string) ( $attrs['sgsStepConnectorColour'] ?? '' ) );
 	return $css . ( '' === $colour ? '' : $line . '{border-left-color:' . $colour . ';}' );
+}
+
+/**
+ * Where a numbered step's number sits and whether it ends in a dot (`sgsStepNumberPlacement`, `sgsStepNumberHideDot`).
+ * WooCommerce draws the number as the `::before` of the step title: on a wide block it hangs 24px left of the step, inside
+ * the 36px the step's own left padding leaves for it (a step padding of 0 pushes it outside the column), and under
+ * `.is-mobile`, `.is-small` and its 519px container query it sits in the title row, before the words. `inline` keeps it in
+ * the title row at every width: the title becomes a centred flex row, so the step title gap (`sgsStepTitleGap`) is the space
+ * between the number and the words. `sgsStepNumberHideDot` true draws the bare number ("1", not "1."). The rules repeat the
+ * scope class three times so they out-rank WooCommerce's small-screen rule (four classes). Unset, an unknown value or
+ * false prints nothing (WooCommerce's own placement and dot).
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' unless one of the two settings is set and the block is the checkout.
+ */
+function sgs_commerce_look_step_number_css( array $attrs, string $block, string $root ): string {
+	$inline = 'inline' === ( $attrs['sgsStepNumberPlacement'] ?? '' );
+	$bare   = true === ( $attrs['sgsStepNumberHideDot'] ?? false );
+	$title  = sgs_commerce_look_selector( 'numbered_step_title', $block, $root );
+	if ( '' === $title || ( ! $inline && ! $bare ) ) {
+		return '';
+	}
+	$number = sgs_commerce_look_selector( 'numbered_step_title', $block, $root, '::before' );
+	$css    = $inline ? $title . '{display:flex;align-items:center;}' . $number . '{position:static;left:auto;right:auto;top:auto;transform:none;}' : '';
+	// The second declaration gives the number an empty spoken alternative, as WooCommerce's own does; a browser without the
+	// alternative syntax keeps the first.
+	return $css . ( $bare ? $number . '{content:counter(checkout-step);content:counter(checkout-step)/"";}' : '' );
 }
 
 /**

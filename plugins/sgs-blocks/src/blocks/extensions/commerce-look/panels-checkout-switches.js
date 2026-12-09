@@ -1,9 +1,10 @@
 /**
  * Controls of the commerce look's Checkout marks that no table row draws: whether the option cards draw WooCommerce's
  * selector dot, whether the order summary sits before or after the Place order button once WooCommerce stacks the checkout
- * into one column, the line WooCommerce draws down the left of numbered steps (shown or hidden, and its colour), and the
- * chosen fill of the option radio circle. All are unset by default (WooCommerce's own look). The circle's size and border
- * and the step title's fill and padding are table settings, drawn by table-panels.js.
+ * into one column, the line WooCommerce draws down the left of numbered steps (shown or hidden, and its colour), where each
+ * step number sits and whether it ends in a dot, and the chosen fill of the option radio circle. All are unset by default
+ * (WooCommerce's own look). The circle's size and border, the step title's fill and padding and the step number's colour
+ * are table settings, drawn by table-panels.js.
  *
  * @package SGS\Blocks
  */
@@ -16,13 +17,19 @@ const SUMMARY_PLACEMENTS = [
 	{ value: 'after', label: __( 'After the Place order button', 'sgs-blocks' ) },
 ];
 
+const NUMBER_PLACEMENTS = [
+	{ value: '', label: __( 'Beside the step on wide screens (WooCommerce default)', 'sgs-blocks' ) },
+	{ value: 'inline', label: __( 'Before the step title at every width', 'sgs-blocks' ) },
+];
+
 const CONNECTOR_STATES = [
 	{ value: '', label: __( 'Shown (WooCommerce default)', 'sgs-blocks' ) },
 	{ value: 'hidden', label: __( 'Hidden', 'sgs-blocks' ) },
 ];
 
 /**
- * The line WooCommerce draws down the left of numbered checkout steps: shown or hidden, and its colour.
+ * The line WooCommerce draws down the left of numbered checkout steps (shown or hidden, and its colour), and where each step
+ * number sits and whether it ends in a dot.
  *
  * @param {Object} props Block attributes and setter.
  * @return {JSX.Element} The controls.
@@ -44,6 +51,22 @@ export function StepConnectorControls( { attributes, setAttributes } ) {
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 				name="sgsStepConnectorColour"
+			/>
+			<SelectControl
+				label={ __( 'Step number position', 'sgs-blocks' ) }
+				help={ __( 'WooCommerce hangs each step number to the left of its step on wide screens and puts it before the title on small ones. Before the title keeps it there at every width, spaced from the words by the step title gap.', 'sgs-blocks' ) }
+				value={ 'inline' === attributes.sgsStepNumberPlacement ? 'inline' : '' }
+				options={ NUMBER_PLACEMENTS }
+				onChange={ ( val ) => setAttributes( { sgsStepNumberPlacement: val || undefined } ) }
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
+			<ToggleControl
+				label={ __( 'Hide the dot after each step number', 'sgs-blocks' ) }
+				help={ __( 'Shows the number alone, without the dot WooCommerce adds after it.', 'sgs-blocks' ) }
+				checked={ true === attributes.sgsStepNumberHideDot }
+				onChange={ ( val ) => setAttributes( { sgsStepNumberHideDot: val || undefined } ) }
+				__nextHasNoMarginBottom
 			/>
 		</>
 	);

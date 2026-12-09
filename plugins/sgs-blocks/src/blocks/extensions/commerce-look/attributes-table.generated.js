@@ -156,6 +156,7 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsStepNumberTextTransform: { type: 'string' },
 	sgsStepNumberTextDecoration: { type: 'string' },
 	sgsStepNumberTextAlign: { type: 'string' },
+	sgsStepNumberColour: { type: 'string' },
 	sgsPlaceOrderTextWidth: { type: 'object' },
 	sgsPlaceOrderLabelWidth: { type: 'object' },
 	sgsShippingOptionControlGap: { type: 'object' },

@@ -1311,7 +1311,8 @@
 			"checkout": ".wc-block-components-checkout-step--with-step-number .wc-block-components-checkout-step__title::before",
 			"label": "Step number",
 			"columns": [
-				"text"
+				"text",
+				"colour"
 			],
 			"wc_version": "11.2.1",
 			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
@@ -2026,6 +2027,15 @@
 			"needs": {
 				"basket": "filled",
 				"action": "optional"
+			}
+		},
+		"numbered_step_title": {
+			"checkout": ".wc-block-checkout__form--with-step-numbers .wc-block-components-checkout-step--with-step-number .wc-block-components-checkout-step__title",
+			"root_repeat": 3,
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page with step numbers on (showFormStepNumbers); any width (the title of a numbered step, whose ::before WooCommerce draws as the number: beside the step, 24px left of it, on wide blocks, and in the title row under .is-mobile, .is-small and its 519px container query)",
+			"needs": {
+				"basket": "filled"
 			}
 		},
 		"option_radio_mark": {

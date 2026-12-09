@@ -301,6 +301,8 @@ export const COMMERCE_LOOK_ATTRIBUTES = {
 	sgsSummaryPlacement: { type: 'string' },
 	sgsStepConnector: { type: 'string' },
 	sgsStepConnectorColour: { type: 'string' },
+	sgsStepNumberPlacement: { type: 'string' },
+	sgsStepNumberHideDot: { type: 'boolean' },
 	sgsRadioIndicatorCheckedFill: { type: 'string' },
 	sgsOptionGap: { type: 'object' },
 	sgsCouponPadding: { type: 'object' },
