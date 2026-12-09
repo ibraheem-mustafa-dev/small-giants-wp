@@ -25,13 +25,13 @@
 	},
 	{
 		"file": "lib/fill-state.mjs",
-		"find": "READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || rest[ prop ][ w ] === stateLook( setting.property, w ) )",
-		"replace": "READ_WIDTHS.every( ( w ) => false || rest[ prop ][ w ] === stateLook( setting.property, w ) )",
+		"find": "READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || paintedProps( setting ).some( ( p ) => rest[ prop ][ w ] === stateLook( p, w ) ) )",
+		"replace": "READ_WIDTHS.every( ( w ) => false || paintedProps( setting ).some( ( p ) => rest[ prop ][ w ] === stateLook( p, w ) ) )",
 		"why": "a width the border is not drawn at counts as a difference"
 	},
 	{
 		"file": "lib/fill-state.mjs",
-		"find": "rest[ prop ][ w ] === stateLook( setting.property, w ) ) ) {",
+		"find": "paintedProps( setting ).some( ( p ) => rest[ prop ][ w ] === stateLook( p, w ) ) ) ) {",
 		"replace": "false ) ) {",
 		"why": "a border that already shows the held ground's colour is held again"
 	},

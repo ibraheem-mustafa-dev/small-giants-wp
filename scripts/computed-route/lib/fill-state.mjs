@@ -290,7 +290,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 			}
 			for ( const [ effect, prop ] of ( setting.effects || [] ).flatMap( ( e ) => longhands( propOf( e ) ).map( ( p ) => [ e, p ] ) ) ) {
 				const paintedByWritten = Object.entries( cal.settings ).some( ( [ a, o ] ) => o.state === state && writtenNow.has( a ) && longhands( paintedProps( o ).join( ',' ) ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( x ) => LOOSE( x ) === LOOSE( pathOf( effect ) ) ) );
-				if ( plan.some( ( x ) => x.prop === prop ) || declared( state, prop ) || ! rest[ prop ] || paintedByWritten || READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || rest[ prop ][ w ] === stateLook( setting.property, w ) ) ) {
+				if ( plan.some( ( x ) => x.prop === prop ) || declared( state, prop ) || ! rest[ prop ] || paintedByWritten || READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || paintedProps( setting ).some( ( p ) => rest[ prop ][ w ] === stateLook( p, w ) ) ) ) {
 					continue;
 				}
 				// The effect lands on the element or on a part of it the same box (a bordered root whose border the icon's shape paints).
