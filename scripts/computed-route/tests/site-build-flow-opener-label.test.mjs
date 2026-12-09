@@ -4,7 +4,7 @@
 // nothing. Tests marked MUST FAIL fail on code that writes a guess, writes without reading back or writes a flow the site lacks.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { labelsPlan, planLabels, runOpenerLabels, labelApplyPhp, labelStatePhp, LABEL_ATTR, NOTE_FIELD } from '../lib/site-build-flow-opener-label.mjs';
+import { flowSurfaceRows, labelsPlan, planLabels, runOpenerLabels, labelApplyPhp, labelStatePhp, LABEL_ATTR, NOTE_FIELD } from '../lib/site-build-flow-opener-label.mjs';
 
 const FLOW = 'choice-flow-add-prescription-lenses';
 const product = ( slug, over = {} ) => ( { slug, postType: 'product', collection: 'live', opensFlow: FLOW, opens: [ { kind: 'flow', slug: FLOW, buyBox: true } ], ...over } );
@@ -184,3 +184,24 @@ test( 'negative control: a failed words step stops before the note is touched', 
 	assert.equal( calls.length, 1, 'only the words read ran' );
 } );
 
+
+test( 'MUST FAIL: a site run asks only the flow surface it built and the product rows that open that flow', () => {
+	const other = { slug: 'choice-flow-gift-wrap', postType: 'sgs_choice_flow', collection: 'static' };
+	const rows = [ product( 'product' ), product( 'gift', { opensFlow: other.slug } ), flowRow, other, { slug: 'about', postType: 'page' } ];
+	const mine = flowSurfaceRows( rows, `flow-${ FLOW }` );
+	assert.deepEqual( mine, [ rows[ 0 ], flowRow ] );
+	const reads = [];
+	const runPhp = ( php ) => {
+		reads.push( php );
+		return /wp_update_post/.test( php ) ? JSON.stringify( { set: 1, wrong: [] } ) : JSON.stringify( { [ FLOW ]: { id: 7, label: '' } } );
+	};
+	const code = runOpenerLabels( { rows: mine, controlsOf: () => said( 'Add my prescription' ), runPhp, apply: true, log: () => {}, error: () => {} } );
+	assert.equal( code, 0 );
+	assert.equal( reads.filter( ( php ) => /wp_update_post/.test( php ) ).length, 1 );
+	assert.ok( ! reads.some( ( php ) => php.includes( Buffer.from( JSON.stringify( [ other.slug ] ) ).toString( 'base64' ) ) ) );
+} );
+
+test( 'negative control: a surface that is no flow of the map asks nothing', () => {
+	assert.deepEqual( flowSurfaceRows( [ product( 'product' ), flowRow ], 'home' ), [] );
+	assert.deepEqual( flowSurfaceRows( [ product( 'product' ) ], `flow-${ FLOW }` ), [] );
+} );

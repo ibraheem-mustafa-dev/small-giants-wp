@@ -33,6 +33,14 @@ export function openerControlsOf( { repo, client } ) {
 	};
 }
 
+// The page map rows one flow surface's opener words come from: the flow rows of surface `key` and the product rows that open one of
+// them. A site run writes the opener words after it builds the flow (site-run.mjs), because the build rewrites the flow post and the
+// product surface's inventory the openers are read from is the one this run refreshed, not the one the site build saw before it.
+export function flowSurfaceRows( rows, key ) {
+	const flows = new Set( rows.filter( ( r ) => 'sgs_choice_flow' === r.postType && surfaceKey( r ) === key ).map( ( r ) => r.slug ) );
+	return rows.filter( ( r ) => ( 'sgs_choice_flow' === r.postType && flows.has( r.slug ) ) || ( 'product' === r.postType && flows.has( r.opensFlow ) ) );
+}
+
 // The words each flow's opener should hold, from the page map's rows: { flows: [ { slug, label, rows } ], notes }. `controlsOf( row )` is
 // the control finder ({ openers: [ { label } ], why }). A flow whose rows say different words, or a row whose opener says several, gets
 // no label (`label: null`) and a note naming the wordings.

@@ -105,6 +105,7 @@ import { TOP_N, writeRanking } from './lib/site-run-rank.mjs';
 import { buildRank } from './lib/site-run-order.mjs';
 import { builtTreeHash } from './lib/site-run-tree-mark.mjs';
 import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
+import { flowSurfaceRows, openerControlsOf, runOpenerLabels } from './lib/site-build-flow-opener-label.mjs';
 import { placePictures } from './lib/choice-flow-pictures.mjs';
 import { readMap, siteCredentials, uploadMedia } from './lib/media-upload.mjs';
 import { mapEntries } from './lib/fill-media.mjs';
@@ -724,6 +725,11 @@ async function siteRun( argv, openRecord ) {
 			// Its questions name groups of the site's add-on price list, which go in with it (lib/site-build-addon-prices.mjs).
 			if ( flowTree && 0 !== runAddonPrices( { repo: REPO, client, rows: rows.filter( ( r ) => 'sgs_choice_flow' === r.postType && surfaceKey( r ) === key ), runPhp, apply: true, log: ( l ) => console.log( `${ key } ${ l }` ) } ) ) {
 				throw new Error( 'the add-on prices of the flow were not written' );
+			}
+			// The buy boxes that open it show its opener words and note, written after its build rewrote the post
+			// (lib/site-build-flow-opener-label.mjs::flowSurfaceRows).
+			if ( flowTree && 0 !== runOpenerLabels( { rows: flowSurfaceRows( rows, key ), controlsOf: openerControlsOf( { repo: REPO, client } ), runPhp, apply: true, log: ( l ) => console.log( `${ key } ${ l }` ), error: ( l ) => console.error( `${ key } ${ l }` ) } ) ) {
+				throw new Error( 'the opener words of the flow were not written' );
 			}
 			// A built header, footer or drawer becomes the site's active one (lib/site-run-layout.mjs).
 			const pointed = slug ? null : pointAfterBuild( { entry, rows, wp } );
