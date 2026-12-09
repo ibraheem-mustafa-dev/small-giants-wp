@@ -33,10 +33,10 @@ export function motionDb( db ) {
 		targets.get( r.block_slug ).push( { target: r.target, cssElement: r.css_element, kind: r.kind, isWrapper: !! r.is_wrapper, label: r.label ?? '', support: parse( r.motion_support, null ) } );
 	}
 	const fields = new Map();
-	for ( const r of db.prepare( 'SELECT layer, field_path, field_type, per_device, unit FROM motion_fields' ).all() ) {
+	for ( const r of db.prepare( 'SELECT layer, field_path, field_type, per_device, unit, enum_json FROM motion_fields' ).all() ) {
 		const key = fieldKey( r.layer, r.field_path );
 		if ( key ) {
-			fields.set( `${ r.layer }|${ key.effect || '' }|${ key.path }`, { fieldType: r.field_type, perDevice: !! r.per_device, unit: r.unit } );
+			fields.set( `${ r.layer }|${ key.effect || '' }|${ key.path }`, { fieldType: r.field_type, perDevice: !! r.per_device, unit: r.unit, choices: parse( r.enum_json, null ) } );
 		}
 	}
 	const presets = db.prepare( 'SELECT slug, panel, effect, trigger, kind, values_json FROM motion_presets ORDER BY slug' ).all()
@@ -51,7 +51,7 @@ export function motionDb( db ) {
 		statesOf: ( block ) => [ ...new Set( ( targets.get( block ) || [] ).flatMap( ( t ) => ( Array.isArray( t.support?.states ) ? t.support.states : [] ) ) ) ],
 		opensOf: ( block ) => [ ...new Set( ( targets.get( block ) || [] ).flatMap( ( t ) => ( Array.isArray( t.support?.opens ) ? t.support.opens : [] ) ) ) ],
 		// The field a layer takes at `path` ('values.from.translateX'; a keyframe field as 'values.keyframes.opacity'),
-		// or null when the layer has no such field.
+		// { fieldType, perDevice, unit, choices (a choice field's values, else null) }, or null when the layer has no such field.
 		field: ( layer, path, effect = null ) => fields.get( `${ layer }|${ effect || '' }|${ path }` ) || null,
 		presets: ( panel ) => presets.filter( ( p ) => p.panel === panel ),
 		effect: ( slug ) => effects.get( slug ) || null,

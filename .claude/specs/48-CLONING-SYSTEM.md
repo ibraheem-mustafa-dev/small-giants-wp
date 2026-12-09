@@ -1916,7 +1916,7 @@ Status: not built (the extractor's role proposal is `plugins/sgs-blocks/scripts/
 - Eye Care's trust bar ticks on tablet as well as mobile, though the draft runs it only below 768 (a client decision).
 - Mama's gift finder is a shop page with filters, never a choice flow, and its old empty gift-finder flow is deleted from the page map.
 
-Status: not built (the walk priming and the mappings are route work; the tablet decision is applied by hand).
+Status: partly built. The trust bar's tablet ticker is built (2026-12-09): a marquee the draft runs only at narrow widths whose moving content is wider than the screen is written with `belowBreakpoint: overflow` (`scripts/computed-route/lib/motion-loops.mjs::limitedBelow`), so it ticks wherever its claims do not fit, tablet included (`tests/motion-effects.test.mjs`). The walk priming and the mappings are not built (route work).
 
 ### FR-48-113 -- One command builds a foundation, one clones a surface
 

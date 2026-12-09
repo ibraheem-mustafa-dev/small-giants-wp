@@ -30,6 +30,7 @@ const FIELDS = enumerateFields( schema ).filter( ( f ) => 'effects' === f.layer 
 	css_property: f.cssProperty,
 	state: f.state,
 	per_device: f.perDevice ? 1 : 0,
+	enum_json: f.enum ? JSON.stringify( f.enum ) : null,
 } ) );
 const fx = ( effect, triggers, channels, panels ) => ( { effect, tier: 'vanilla', plugin_set: 'none', reduced_motion: 'off', editor_story: 'static', triggers, owned_properties: JSON.stringify( { channels, properties: [], slots: [] } ), panels: JSON.stringify( panels ) } );
 const DB = fixtureDb( {
@@ -78,9 +79,16 @@ test( 'MUST FAIL: a loop the render shows running only below a width is built fr
 	const phone = elementEffects( [ TICKER ], { mdb, loops: { 1440: still( { width: 1440, height: 20 } ), 768: still( { width: 768, height: 20 } ), 375: cssLoop( 'ticker', { width: 2000, height: 20 } ) } } );
 	assert.deepEqual( phone.unmapped, [] );
 	assert.equal( phone.effects[ 0 ].effect, 'marquee' );
-	assert.deepEqual( phone.effects[ 0 ].values, { speed: 33.3, direction: 'left', belowBreakpoint: 'mobile' }, 'the speed is the 375 track\'s half over 30s' );
+	assert.deepEqual( phone.effects[ 0 ].values, { speed: 33.3, direction: 'left', belowBreakpoint: 'overflow' }, 'the speed is the 375 track\'s half over 30s; the 2000px track is wider than the screen, so it runs wherever it does not fit' );
+	// Negative controls: content that fits the width it runs at keeps the width range; so does an effect whose range offers no overflow choice.
+	const fits = elementEffects( [ TICKER ], { mdb, loops: { 1440: still( { width: 1440, height: 20 } ), 768: still( { width: 768, height: 20 } ), 375: cssLoop( 'ticker', { width: 360, height: 20 } ) } } );
+	assert.equal( fits.effects[ 0 ].values.belowBreakpoint, 'mobile' );
+	const noOverflow = { ...mdb, field: ( l, path, effect ) => ( 'values.belowBreakpoint' === path ? { ...mdb.field( l, path, effect ), choices: [ 'always', 'tablet', 'mobile' ] } : mdb.field( l, path, effect ) ) };
+	assert.equal( elementEffects( [ TICKER ], { mdb: noOverflow, loops: { 1440: still( { width: 1440, height: 20 } ), 768: still( { width: 768, height: 20 } ), 375: cssLoop( 'ticker', { width: 2000, height: 20 } ) } } ).effects[ 0 ].values.belowBreakpoint, 'mobile' );
 	const tablet = elementEffects( [ TICKER ], { mdb, loops: { 1440: still( { width: 1440, height: 20 } ), 768: cssLoop( 'ticker', { width: 3000, height: 20 } ), 375: cssLoop( 'ticker', { width: 2000, height: 20 } ) } } );
-	assert.deepEqual( tablet.effects[ 0 ].values, { speed: 50, direction: 'left', belowBreakpoint: 'tablet' } );
+	assert.deepEqual( tablet.effects[ 0 ].values, { speed: 50, direction: 'left', belowBreakpoint: 'overflow' } );
+	const tabletFits = elementEffects( [ TICKER ], { mdb, loops: { 1440: still( { width: 1440, height: 20 } ), 768: cssLoop( 'ticker', { width: 700, height: 20 } ), 375: cssLoop( 'ticker', { width: 2000, height: 20 } ) } } );
+	assert.equal( tabletFits.effects[ 0 ].values.belowBreakpoint, 'tablet', 'the range is judged at the widest width it runs at' );
 	assert.deepEqual( tablet.effects[ 0 ].devices, { mobile: { speed: 33.3 } } );
 	// Negative controls: running at 1440 is every width (no range); running nowhere is still refused.
 	const wide = elementEffects( [ TICKER ], { mdb, loops: { 1440: cssLoop( 'ticker', { width: 2000, height: 20 } ), 768: cssLoop( 'ticker', { width: 2000, height: 20 } ), 375: cssLoop( 'ticker', { width: 2000, height: 20 } ) } } );
@@ -180,7 +188,7 @@ test( 'MUST FAIL: a run-time loop the render shows only on narrower screens is m
 	const out = elementEffects( [], { mdb, loops, runtimeLoops: [ CODE_STRIP ] } );
 	assert.deepEqual( out.unmapped, [] );
 	assert.equal( out.effects[ 0 ]?.effect, 'marquee', JSON.stringify( out ) );
-	assert.equal( out.effects[ 0 ].values.belowBreakpoint, 'tablet', 'the draft moves the strip at 768 and below only' );
+	assert.equal( out.effects[ 0 ].values.belowBreakpoint, 'overflow', 'the draft moves the strip at 768 and below only, where it is wider than the screen' );
 	assert.match( out.notes.join( ' ' ), /matched at 768px/ );
 	// Negative controls: no code record explains the loop, so nothing is written; a loop running at 1440 takes no range;
 	// a loop running nowhere writes nothing.
@@ -204,7 +212,7 @@ test( 'MUST FAIL: a CSS animation set through a template value is the loop the r
 	assert.equal( classify( loop ).kind, 'effect' );
 	assert.deepEqual( loop.properties, [ { property: 'animation-name', from: null, to: 'marquee' } ] );
 	const out = elementEffects( [ loop ], { mdb, loops: PHONE_ONLY } );
-	assert.deepEqual( out.effects[ 0 ]?.values, { speed: 33.3, direction: 'left', belowBreakpoint: 'mobile' }, JSON.stringify( out ) );
+	assert.deepEqual( out.effects[ 0 ]?.values, { speed: 33.3, direction: 'left', belowBreakpoint: 'overflow' }, JSON.stringify( out ) );
 	// Negative controls: a literal animation name, a value the render never shows running, two different animations, a
 	// record holding keyframes of its own and a script animation are each left as they are.
 	const literal = { ...HOLE, source: { code: 'animation:tickerAnim 2s' } };
@@ -241,7 +249,7 @@ test( 'MUST FAIL: the writer stores a template-value ticker as the marquee of it
 	const layers = flat[ 0 ].attributes.sgsMotion?.elements?.root?.effects || [];
 	assert.equal( layers.length, 1, JSON.stringify( out.unmapped ) );
 	assert.equal( layers[ 0 ].effect, 'marquee' );
-	assert.equal( layers[ 0 ].values.belowBreakpoint, 'mobile' );
+	assert.equal( layers[ 0 ].values.belowBreakpoint, 'overflow' );
 	assert.equal( out.unmapped.filter( ( u ) => 'K-01' === u.value ).length, 0, 'the record is written, not reported as a refuted entrance' );
 	// Negative control: the element's own stylesheet loop is that record's, so the template-value entrance is not rewritten.
 	const flat2 = nodes.map( ( n ) => ( { name: n.name, attributes: {}, ref: `r${ n.index }` } ) );

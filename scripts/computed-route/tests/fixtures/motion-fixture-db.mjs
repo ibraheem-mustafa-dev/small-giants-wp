@@ -24,6 +24,7 @@ export function motionFixtureDb( blocks = { 'sgs/container': [] } ) {
 		css_property: f.cssProperty,
 		state: f.state,
 		per_device: f.perDevice ? 1 : 0,
+		enum_json: f.enum ? JSON.stringify( f.enum ) : null,
 	} ) );
 	const fx = Object.entries( schema[ 'x-sgs-effects' ] ).map( ( [ effect, meta ] ) => ( {
 		effect, tier: 'vanilla', plugin_set: 'none', reduced_motion: 'off', editor_story: 'static',

@@ -2404,7 +2404,7 @@ Findings: `.claude/reports/2026-10-06-session-c2/CANVAS-SETTABLE-CONFIRMATION.md
 ### `lib/motion-loops.mjs`
 - `COVERAGE_WRITES`: the coverage IDs whose register entry names this module as its writer, listed one per line and sorted; `coverageProblems` refuses a declared ID whose entry names another module and an entry naming this module that is not listed.
 - `loopEffect(record, measuredByWidth, { mdb, anchor })` (values read at `anchor`, default 1440, the narrower widths overriding them), `chooseEffect(loop, narrow, { mdb })` → `{ effect, values, devices, trigger, notes }` or `{ unmapped }`; `LOOP_BUILDERS`: marquee, ambient-float, svg-loop, ken-burns.
-- `limitedBelow(effect, anchor, { mdb })` → the effect held to the widths at and below `anchor` through its own range field (`belowBreakpoint`: tablet for 768, mobile for 375), or `{ unmapped }` (a Spec 38 gap) when the effect has none; `lib/fill-motion-element.mjs::elementEffects` uses it for a loop the render shows running only below 1440.
+- `limitedBelow(effect, anchor, { mdb, box })` → the effect held to the widths at and below `anchor` through its own range field (`belowBreakpoint`: tablet for 768, mobile for 375), or `{ unmapped }` (a Spec 38 gap) when the effect has none; where the measured moving box (`box`, the loop's own else the element's) is wider than `anchor` and the field offers `overflow`, it is `overflow` instead (the loop moves because its content does not fit, and the clone keeps every item at every width, so it runs wherever the content overflows: the Eye Care trust bar at 768). `lib/fill-motion-element.mjs::elementEffects` uses it for a loop the render shows running only below 1440.
 - `loopCheck(record, measuredByWidth)` → one line per width where the measured loop differs from the code's duration or keyframes, `[]` when every width agrees.
 - `resolvedLoop(record, measured)` (values from the code, else the measured animation; random values refused), `measuredLoopOf(record, measured)`, `loopFamilies(loop)`, `runtimeLoopsFor(candidates, measured)`; `smilLoop(animate, box)`, `marqueeTag(attrs)`.
 
@@ -2422,7 +2422,7 @@ Findings: `.claude/reports/2026-10-06-session-c2/CANVAS-SETTABLE-CONFIRMATION.md
 - `shadowParts(value)` → `{ inset, x, y, blur, spread, colour }` of a single box-shadow, or null (its colour is turned to hex by `lib/tokens.mjs::colourHex`).
 
 ### `lib/motion-db.mjs`
-- `motionDb(db)` → `{ targetsOf(block), statesOf(block), opensOf(block), field(layer, path, effect), presets(panel), effect(slug), effects() }`; `statesOf`/`opensOf` read `motion_targets.motion_support` (the named motion states a block publishes, the parts it opens). `fieldKey(layer, fieldPath)`.
+- `motionDb(db)` → `{ targetsOf(block), statesOf(block), opensOf(block), field(layer, path, effect) (`{ fieldType, perDevice, unit, choices }`, `choices` a choice field's `enum_json` values), presets(panel), effect(slug), effects() }`; `statesOf`/`opensOf` read `motion_targets.motion_support` (the named motion states a block publishes, the parts it opens). `fieldKey(layer, fieldPath)`.
 
 ### `lib/motion-tokens.mjs`
 - `COVERAGE_WRITES`: the coverage IDs whose register entry names this module as its writer, listed one per line and sorted; `coverageProblems` refuses a declared ID whose entry names another module and an entry naming this module that is not listed.

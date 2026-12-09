@@ -330,16 +330,27 @@ export function loopEffect( record, measuredByWidth, { mdb, anchor = 1440 } ) {
 }
 
 // The effect field that limits an effect to the widths below a breakpoint, and its value for the widest sampled width a
-// loop runs at (768: tablet and below, 375: mobile only).
+// loop runs at (768: tablet and below, 375: mobile only). OVERFLOW is the field's choice that runs the effect wherever its
+// content does not fit its box, at any width (src/shared/effects/fx-marquee.js measures the un-duplicated set).
 const BELOW = { path: 'values.belowBreakpoint', 768: 'tablet', 375: 'mobile' };
+const OVERFLOW = 'overflow';
 
 // An effect for a loop the render shows running only at `anchor` and narrower: limited to those widths through the
 // effect's own range field, or { unmapped } when the effect has none (written as it is, it would run at every width).
-export function limitedBelow( e, anchor, { mdb } ) {
-	if ( ! mdb.field( 'effects', BELOW.path, e.effect ) ) {
+// `box` is the moving element's measured box at `anchor`. A loop whose moving content is wider than the width it runs at
+// moves because the content does not fit there, so where the field offers OVERFLOW it runs wherever the content overflows:
+// the clone keeps every item at every width, and a width where the draft's code drops items to fit (a static row) would
+// otherwise overflow with nothing moving. A loop whose content fits, or whose box is unknown, keeps the width range.
+export function limitedBelow( e, anchor, { mdb, box = null } ) {
+	const field = mdb.field( 'effects', BELOW.path, e.effect );
+	if ( ! field ) {
 		return { unmapped: `the render shows this loop running only at ${ anchor }px and below, and ${ e.effect } has no width range to hold it to those widths: a Spec 38 gap` };
 	}
-	return { ...e, values: { ...e.values, [ BELOW.path.split( '.' ).pop() ]: BELOW[ anchor ] }, notes: [ ...e.notes, `the render shows this loop running at ${ anchor }px and below only, so it is limited to ${ BELOW[ anchor ] } widths` ] };
+	const key = BELOW.path.split( '.' ).pop();
+	if ( Array.isArray( field.choices ) && field.choices.includes( OVERFLOW ) && Number( box?.width ) > anchor ) {
+		return { ...e, values: { ...e.values, [ key ]: OVERFLOW }, notes: [ ...e.notes, `the render shows this loop running at ${ anchor }px and below only, where its content (${ Math.round( box.width ) }px) is wider than the screen, so it runs wherever the content does not fit` ] };
+	}
+	return { ...e, values: { ...e.values, [ key ]: BELOW[ anchor ] }, notes: [ ...e.notes, `the render shows this loop running at ${ anchor }px and below only, so it is limited to ${ BELOW[ anchor ] } widths` ] };
 }
 
 // The render check of a loop the code states in full: the endless animation measured on the element at each width

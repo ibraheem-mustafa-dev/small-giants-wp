@@ -242,7 +242,7 @@ export function elementEffects( records, { mdb, loops = null, runtimeLoops = [],
 		}
 		const anchor = wide && runs.length && ! runs.includes( 1440 ) ? runs[ 0 ] : 1440;
 		const built = loopEffect( r, loops, { mdb, anchor } );
-		const e = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb } );
+		const e = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box } );
 		const boxed = e.unmapped && 1440 === anchor && isLoopRecord( r ) ? loopKeyframesCss( r, loopName( r ) ) : null;
 		if ( boxed?.css ) {
 			out.css.push( { record: r, css: boxed.css } );

@@ -1,4 +1,9 @@
 [
 	{ "file": "lib/motion-loops.mjs", "find": "box: m?.box || measured?.box || null,", "replace": "box: measured?.box || null,", "why": "a code-built track's travel would be measured against its strip" },
-	{ "file": "lib/motion-loops.mjs", "find": "box: m?.box || measured?.box || null,", "replace": "box: m?.box || null,", "why": "a loop with no box of its own would lose the target's box" }
+	{ "file": "lib/motion-loops.mjs", "find": "box: m?.box || measured?.box || null,", "replace": "box: m?.box || null,", "why": "a loop with no box of its own would lose the target's box" },
+	{ "file": "lib/motion-loops.mjs", "find": "if ( Array.isArray( field.choices ) && field.choices.includes( OVERFLOW ) && Number( box?.width ) > anchor ) {", "replace": "if ( false ) {", "why": "a narrow-only loop whose content is wider than the screen keeps the width range" },
+	{ "file": "lib/motion-loops.mjs", "find": "field.choices.includes( OVERFLOW ) && Number( box?.width ) > anchor", "replace": "Number( box?.width ) > anchor", "why": "an effect whose range offers no overflow choice is written with it" },
+	{ "file": "lib/motion-loops.mjs", "find": "&& Number( box?.width ) > anchor ) {", "replace": ") {", "why": "content that fits the width it runs at is written as overflow" },
+	{ "file": "lib/fill-motion-element.mjs", "find": "limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box } )", "replace": "limitedBelow( built, anchor, { mdb } )", "why": "the measured box never reaches the range rule" },
+	{ "file": "lib/motion-db.mjs", "find": "choices: parse( r.enum_json, null )", "replace": "choices: null", "why": "the field's choices are never read from the DB" }
 ]
