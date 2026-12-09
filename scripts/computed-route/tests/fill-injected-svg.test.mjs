@@ -38,9 +38,12 @@ const HERO = { key: 'Site/321#0', parentKey: 'Site/316#0', tag: 'div', box: BOX(
 const SECTION = { key: 'Site/316#0', parentKey: null, tag: 'section', box: BOX( 1440, 720 ) };
 const LOGO = { key: 'Site/43#0', parentKey: null, tag: 'brand-mark', injected: { 375: at( 'assets/logo.svg' ), 768: at( 'assets/logo.svg' ), 1440: at( 'assets/logo.svg' ) } };
 const node = ( index, name, tpl ) => ( { index, name, targets: [ { id: `${ index }:`, slot: '', finder: { tpl } } ] } );
-const run = ( nodes, elements, logoOwned = false ) => {
+// The draft's record of a part of the logo's SVG, on the element around the logo (`nearest`).
+const partRecord = ( nearest, selector = 'inlined SVG → #il<N>_snow' ) => ( { id: 'L-04', element: { nearest_tpl_id: nearest, selector }, trigger: { type: 'scroll-into-view' } } );
+const OWNED = [ partRecord( [ '40', '43' ] ) ];
+const run = ( nodes, elements, records = [] ) => {
 	const flat = nodes.map( ( n ) => ( { name: n.name, attributes: {}, ref: `r${ n.index }` } ) );
-	const out = injectedSvgWrites( { nodes, flat, refOf: ( x ) => x.ref, inventory: { elements }, db: DB, draftFolder: FOLDER, logoOwned } );
+	const out = injectedSvgWrites( { nodes, flat, refOf: ( x ) => x.ref, inventory: { elements }, db: DB, draftFolder: FOLDER, records } );
 	return { out, flat };
 };
 
@@ -72,14 +75,18 @@ test( 'MUST FAIL: only a switch that prints the SVG inline is turned on; the SVG
 	assert.deepEqual( drawer.flat[ 0 ].attributes, { chromeLogoInlineSvg: true }, 'the drawer\'s logo switch, not its background text shadow' );
 } );
 
-test( 'MUST FAIL: with build/logo-svgparts.json the logo\'s inline switch is the apply stage\'s, so Fill leaves it with a note', () => {
+test( 'MUST FAIL: where the draft records animate parts of the logo SVG, the logo inline switch belongs to the apply stage, so Fill leaves it with a note', () => {
 	for ( const block of [ 'sgs/responsive-logo', 'sgs/nav-drawer' ] ) {
-		const { out, flat } = run( [ node( 0, block, 'Site/43#0' ) ], [ LOGO ], true );
+		const { out, flat } = run( [ node( 0, block, 'Site/43#0' ) ], [ LOGO ], OWNED );
 		assert.deepEqual( flat[ 0 ].attributes, {}, block );
-		assert.match( out.notes[ 0 ], /left to the apply stage, which writes it with the logo's parts from build\/logo-svgparts\.json/ );
+		assert.match( out.notes[ 0 ], /left to the apply stage, which writes it with the logo's parts read from L-04/ );
 	}
-	const section = run( [ node( 0, 'sgs/container', 'Site/316#0' ) ], [ SECTION, HERO ], true );
-	assert.ok( section.flat[ 0 ].attributes.bgSvgContent, 'a section\'s SVG background is still Fill\'s' );
+	const section = run( [ node( 0, 'sgs/container', 'Site/316#0' ) ], [ SECTION, HERO ], OWNED );
+	assert.ok( section.flat[ 0 ].attributes.bgSvgContent, 'the SVG background of a section is still written by Fill' );
+	// Negative controls: a part record on another element, or a record that is no SVG part, leaves the switch Fill's.
+	for ( const records of [ [ partRecord( [ '77' ] ) ], [ partRecord( [ '43' ], '.mark' ) ] ] ) {
+		assert.deepEqual( run( [ node( 0, 'sgs/responsive-logo', 'Site/43#0' ) ], [ LOGO ], records ).flat[ 0 ].attributes, { inlineSvg: true } );
+	}
 } );
 
 test( 'MUST FAIL: an SVG injected into a small part deep inside a block is a named row, never the block\'s background', () => {

@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/apply-motion-rules.mjs",
-		"find": "const { parts, trigger, refused } = svgPartsFromRecords( named, markup, namedEasings() );",
+		"find": "const { parts, trigger, refused } = svgPartsFromRecords( named, markup, svgPartsVocabulary() );",
 		"replace": "const { parts, trigger, refused } = { parts: [], trigger: null, refused: [] };",
 		"why": "the hero would get no part animation from the draft (the 9 December navy background)"
 	},

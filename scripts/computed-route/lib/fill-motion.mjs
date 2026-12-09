@@ -27,6 +27,7 @@ import { normaliseReveals } from './motion-reveal.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { effectCssItems } from './effect-css-equivalent.mjs';
 import { LOGO_INLINE } from './apply-chrome-logo.mjs';
+import { svgIdsOf } from './svg-parts-from-records.mjs';
 import { splitPartRecords, writePartMotion, rehomeParts } from './fill-motion-parts.mjs';
 
 export { elementMotion, elementEffects, renderRefutes } from './fill-motion-element.mjs';
@@ -296,7 +297,7 @@ export function sameTriggerResolved( records ) {
 // lib/motion-effects.mjs::loadEffectOffers; stateVocab: the `states` table rows that give the words meaning "open"
 // (default: the framework DB's); inventory: the surface's skeleton inventory, whose elements are the ones a behaviour may be
 // adopted from (adoptDrawnBehaviours). Returns { writes, unmapped, notes } in the shapes fill-resolve.mjs uses.
-export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), logoOwned = false, inventory = null } ) {
+export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null } ) {
 	const out = { writes: [], unmapped: [], notes: [], site: [], handover: [] };
 	// The settings Fill measured from the draft's render (`fillWrites`: Fill's writes so far), which a settings behaviour keeps
 	// (lib/fill-behaviour.mjs::applySettings): the slider's visible-card count (lib/fill-visible-count.mjs).
@@ -486,11 +487,12 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 		at = null;
 		// Effect rows Bean marked custom-css (Spec 48 FR-48-17): the hover rule goes in the box that holds the loop's rule. The
 		// whole inventory (`all`) is read: the loop a hover speeds up is often a part record of injected content. A logo whose
-		// parts the apply stage animates from build/logo-svgparts.json (`logoOwned`) takes its hover rate there
+		// hover records are an inlined SVG's part records takes its hover rate with the parts the apply stage reads from them
 		// (lib/apply-chrome-logo.mjs::logoRule, svgParts), so Fill writes no second hover rule on it.
 		const hover = effectCssItems( { marked: cssEffects, records: all, items: boxes } );
-		if ( hover.items.length && logoOwned && LOGO_INLINE[ n.name ] ) {
-			out.notes.push( ...hover.used.map( ( id ) => ( { node: ref, block: n.name, slot: '', text: `${ id }: the logo's hover rate is written by the apply stage with its parts (build/logo-svgparts.json, lib/apply-chrome-logo.mjs::logoRule)` } ) ) );
+		const svgPart = ( id ) => svgIdsOf( all.find( ( r ) => r.id === id ) ?? {} ).length > 0;
+		if ( hover.items.length && LOGO_INLINE[ n.name ] && hover.used.every( svgPart ) ) {
+			out.notes.push( ...hover.used.map( ( id ) => ( { node: ref, block: n.name, slot: '', text: `${ id }: the logo's hover rate is written by the apply stage with the parts read from the draft's records (lib/apply-chrome-logo.mjs::logoRule)` } ) ) );
 			used.push( ...hover.used );
 		} else if ( hover.items.length ) {
 			boxes.push( ...hover.items );

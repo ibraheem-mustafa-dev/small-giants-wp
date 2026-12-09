@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/fill-injected-svg.mjs",
-		"find": "if ( inline && logoOwned && LOGO_INLINE[ n.name ] === inline ) {",
-		"replace": "if ( false ) {",
+		"find": "const parts = inline && LOGO_INLINE[ n.name ] === inline ? svgRecordsAround( records, elements, e.key ) : [];",
+		"replace": "const parts = [];",
 		"why": "Fill writes the logo switch the apply stage owns"
 	},
 	{

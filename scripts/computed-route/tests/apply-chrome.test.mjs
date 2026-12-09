@@ -1,5 +1,6 @@
 // The chrome family and the skeleton pairing. Run: node --test tests/apply-chrome.test.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 import { chrome } from '../lib/apply-family-chrome.mjs';
 import { idsOf, flatten, skeletonTargets, positionMatch, overlap, panelIds } from '../lib/apply-skeleton.mjs';
@@ -55,22 +56,54 @@ test( 'position match needs 0.6 overlap, the same block and a shared word', () =
 	assert.ok( ! positionMatch( { draft: { box, text: '' }, live: { box, text: '', block: 'sgs/b' }, block: 'sgs/a' } ) );
 } );
 
-test( 'chrome logo: the client data goes to the block, the drawer takes the chromeLogo names; no data is no-setting', () => {
-	const data = { inlineSvg: true, svgParts: [ { target: 'x' } ], svgPartsTrigger: 'visible', svgPartsHoverCooldown: 1400 };
-	const [ op ] = chrome.decide( ctx( { block: 'sgs/responsive-logo', clientData: { logo: data } } ) );
+// The logo's part animation is read from the draft's records of its inlined SVG (Indus round 8's hand-written
+// build/logo-svgparts.json is gone): the fixture holds the logo's ten records and the animated ids of its SVG.
+const LOGO = JSON.parse( fs.readFileSync( new URL( './fixtures/svg-parts-from-records/logo.json', import.meta.url ), 'utf8' ) );
+const logoData = {
+	inventories: {
+		header: [ { key: 'Root/40#0', tpl: 40, parentKey: null }, { key: 'Root/43#0', tpl: 43, parentKey: 'Root/40#0', injected: { 1440: { source: 'assets/logo.svg' } } } ],
+		drawer: [ { key: 'Root/108#0', tpl: 108, parentKey: null } ],
+	},
+	injectedSvgs: { 'assets/hero.svg': '<svg><rect id="background"/></svg>', 'assets/logo.svg': LOGO.markup },
+};
+const logoCtx = ( o ) => ctx( { block: 'sgs/responsive-logo', surface: { name: 'header' }, records: LOGO.records, clientData: logoData, ...o, target: { tpl: 'Root/43#0', ...o?.target } } );
+
+test( 'MUST FAIL: chrome logo: the parts the draft records play go to the block, and the drawer takes the chromeLogo names', () => {
+	const [ op, ...rest ] = chrome.decide( logoCtx() ).filter( ( r ) => 'svgParts' === r.prop );
 	assert.equal( op.status, 'op' );
-	assert.deepEqual( op.writes.map( ( w ) => w.attr ).sort(), [ 'inlineSvg', 'svgParts', 'svgPartsHoverCooldown', 'svgPartsTrigger' ] );
-	const [ d ] = chrome.decide( ctx( { block: 'sgs/nav-drawer', clientData: { logo: data } } ) );
+	assert.deepEqual( rest, [] );
+	const by = Object.fromEntries( op.writes.map( ( w ) => [ w.attr, w.value ] ) );
+	assert.deepEqual( [ by.inlineSvg, by.svgPartsTrigger, by.svgPartsHoverCooldown, by.svgParts.map( ( p ) => p.target ) ], [ true, 'visible', 1400, [ 'sunrays_spin', 'sunrays_expand', 'Mountain Block', 'snow', 'darkpath', 'logo_text' ] ] );
+	assert.match( op.why, /assets\/logo\.svg: L-01, L-02/ );
+	// The drawer draws no injected SVG of its own: the first injected file holding the records' ids is its logo's.
+	const [ d ] = chrome.decide( logoCtx( { block: 'sgs/nav-drawer', surface: { name: 'drawer' }, target: { tpl: 'Root/108#0' } } ) ).filter( ( r ) => 'svgParts' === r.prop );
 	assert.ok( d.writes.some( ( w ) => 'chromeLogoSvgPartsTrigger' === w.attr && 'every-visible' === w.value ) );
-	assert.equal( chrome.decide( ctx( { block: 'sgs/responsive-logo', saved: data, clientData: { logo: data } } ) )[ 0 ].status, 'equal' );
-	assert.equal( chrome.decide( ctx( { block: 'sgs/responsive-logo' } ) )[ 0 ].status, 'no-setting' );
+	assert.deepEqual( d.writes.find( ( w ) => 'chromeLogoSvgParts' === w.attr ).value, by.svgParts );
+	// The file injected under the logo is its own, even when another file holding the same ids sorts first.
+	const twin = { ...logoData, injectedSvgs: { 'assets/a-copy.svg': LOGO.markup, ...logoData.injectedSvgs } };
+	assert.match( chrome.decide( logoCtx( { clientData: twin } ) ).find( ( r ) => 'svgParts' === r.prop ).why, /assets\/logo\.svg: L-01/ );
+	const saved = Object.fromEntries( op.writes.map( ( w ) => [ w.attr, w.value ] ) );
+	assert.equal( chrome.decide( logoCtx( { saved } ) ).find( ( r ) => 'svgParts' === r.prop ).status, 'equal' );
+} );
+
+test( 'negative controls: chrome logo: no record around the logo, no SVG holding the ids, and a record no part plays are rows', () => {
+	const rows = ( o ) => chrome.decide( logoCtx( o ) ).filter( ( r ) => 'svgParts' === r.prop );
+	assert.match( rows( { records: [] } )[ 0 ].why, /no animation record of an inlined SVG's parts on Root\/43#0/ );
+	assert.match( rows( { target: { tpl: 'Root/77#0' } } )[ 0 ].why, /no animation record/ );
+	assert.match( rows( { clientData: { ...logoData, injectedSvgs: { 'assets/hero.svg': '<svg/>' } } } )[ 0 ].why, /no SVG the draft injects holds the ids/ );
+	const thrice = { ...LOGO.records[ 3 ], id: 'L-99', iterations: 3 };
+	const withBad = rows( { records: [ ...LOGO.records, thrice ] } );
+	assert.equal( withBad[ 0 ].status, 'op' );
+	assert.match( withBad[ 1 ].why, /L-99 on snow: it plays 3 times/ );
+	const hero = { ...LOGO.records[ 3 ], id: 'A-30', element: { nearest_tpl_id: '40', selector: 'inlined SVG → [id="background"]' }, trigger: { type: 'mount' } };
+	assert.deepEqual( rows( { records: [ ...LOGO.records, hero ] } ).map( ( r ) => r.status ), [ 'op' ], 'a record of another SVG under the same element is not one of the logo records' );
 } );
 
 test( 'chrome logo: a draft logo that is a picture (an img at every width) has no parts to animate, so no svgParts row, MUST FAIL before', () => {
 	const img = at( { tag: 'img' } );
 	const logoRows = ( o ) => chrome.decide( ctx( { block: 'sgs/responsive-logo', ...o } ) ).filter( ( r ) => 'svgParts' === r.prop );
 	assert.deepEqual( logoRows( { draft: img } ), [] );
-	assert.deepEqual( logoRows( { draft: img, clientData: { logo: { svgParts: [ { target: 'x' } ] } } } ), [] );
+	assert.deepEqual( logoRows( { draft: img, records: LOGO.records, clientData: logoData, surface: { name: 'header' }, target: { tpl: 'Root/43#0' } } ), [] );
 	// Negative controls: an inline svg, a custom element drawing one, and a logo drawn as an img only at some widths keep the row.
 	assert.equal( logoRows( { draft: at( { tag: 'svg' } ) } )[ 0 ].status, 'no-setting' );
 	assert.equal( logoRows( { draft: at( { tag: 'brand-logo' } ) } )[ 0 ].status, 'no-setting' );

@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/svg-parts-from-records.mjs",
-		"find": "( r.stagger.base_ms ?? 0 ) + i * r.stagger.ms",
-		"replace": "( r.stagger.base_ms ?? 0 )",
+		"find": "return t.eachChild ? { delay: base, stagger: step } : { delay: base + i * step, stagger: null };",
+		"replace": "return t.eachChild ? { delay: base, stagger: step } : { delay: base, stagger: null };",
 		"why": "the gold path's glow and highlight would start with the path, not 120ms and 240ms after it"
 	},
 	{
@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/svg-parts-from-records.mjs",
-		"find": "const away = [ [ 'opacity', 1 ], [ 'translate', '0,0' ], [ 'rotate', 0 ] ].filter(",
+		"find": "const away = [ [ 'opacity', 1 ], [ 'translate', '0,0' ], [ 'rotate', 0 ], [ 'clip-path', NO_CLIP ] ].filter(",
 		"replace": "const away = [].filter(",
 		"why": "a record ending half faded would be written as a full fade in"
 	},
@@ -70,5 +70,83 @@
 		"find": "if ( 1 !== Number( r.iterations ?? 1 ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a record playing three times would be written as one entrance"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "i < 0 ? parts.push( { target: t.id, ...( t.eachChild ? { eachChild: true } : {} ), ...fields } ) : ( parts[ i ] = { ...parts[ i ], ...fields } );",
+		"replace": "i < 0 && parts.push( { target: t.id, ...fields } );",
+		"why": "a hover would start a second part instead of joining the element's entrance"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "const wait = /last (\\d+)\\s*ms/i.exec( r.trigger?.detail ?? '' );",
+		"replace": "const wait = null;",
+		"why": "the hover cooldown the draft waits between replays would be lost"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "return all.includes( id ) ? id : all.find( ( a ) => a.replace( /\\s+/g, '_' ) === id ) ?? id;",
+		"replace": "return id;",
+		"why": "the draft script's scoped Mountain_Block would be written as an id the SVG lacks"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "return t.eachChild ? { delay: base, stagger: step } : { delay: base + i * step, stagger: null };",
+		"replace": "return { delay: base + i * step, stagger: null };",
+		"why": "each letter of the wordmark would lose its stagger"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "const m = /^(?:\\[id=\"([^\"]+)\"\\]|#(?:[A-Za-z]*<N>_)?([^\\s>]+))(\\s*>\\s*\\*)?$/.exec( t.trim() );",
+		"replace": "const m = /^(?:\\[id=\"([^\"]+)\"\\])(\\s*>\\s*\\*)?$/.exec( t.trim() );",
+		"why": "a draft script's scoped id would name no element"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "part.fromClip = wipe;",
+		"replace": "",
+		"why": "the road's clip wipe would be lost"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "const wipe = Object.keys( vocab.clips ).find( ( k ) => vocab.clips[ k ] === start[ 'clip-path' ] );",
+		"replace": "const wipe = 'up';",
+		"why": "an unknown clip would be guessed as a wipe up"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "const bob = 3 === frames.length && 0.5 === frames[ 1 ].offset && [ 0, 2 ].every( ( j ) => props.every( ( p ) => at( j )[ p ] === REST[ p ] ) );",
+		"replace": "const bob = true;",
+		"why": "a hover that is no bob out and back would be written as one"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "if ( 0 !== delay || ! Number.isFinite( r.duration_ms ) || ! timing ) {",
+		"replace": "if ( ! Number.isFinite( r.duration_ms ) || ! timing ) {",
+		"why": "a late hover would be written as one starting at once"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "null !== stagger && ( fields.hoverStagger = stagger );",
+		"replace": "",
+		"why": "the letters' hover bob would lose its stagger"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "const bad = made.find( ( m ) => m.refused ) ?? made.find( ( m ) => m.rate && ! parts.some( ( p ) => keyOf( p ) === keyOf( { target: m.t.id, eachChild: m.t.eachChild } ) && p.loopRotate ) );",
+		"replace": "const bad = made.find( ( m ) => m.refused );",
+		"why": "a spin-up with no loop to speed up would be written"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "const trigger = looped( r ) ? null : TRIGGERS[ r.trigger?.type ];",
+		"replace": "const trigger = TRIGGERS[ r.trigger?.type ];",
+		"why": "the endless spin, started on its own trigger, would be refused"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "fields.hoverEasing = timing.easing;",
+		"replace": "",
+		"why": "the hover bob would lose its curve"
 	}
 ]

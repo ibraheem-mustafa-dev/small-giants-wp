@@ -22,5 +22,53 @@
 		"find": "if ( read.length && read.every( ( f ) => 'img' === f.tag ) ) {",
 		"replace": "if ( read.length && read.every( ( f ) => 'svg' !== f.tag ) ) {",
 		"why": "a custom element drawing the logo would be taken for a picture"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "const own = ( elements || [] ).filter( ( e ) => under( e ) ).map( sourceOf ).find( ( s ) => s && injected?.[ s ] );",
+		"replace": "const own = null;",
+		"why": "the logo would read another injected file instead of its own"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "const mine = around.filter( ( r ) => holds( svg.markup, r ) );",
+		"replace": "const mine = around;",
+		"why": "another SVG's record under the same element would be read as the logo's"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "value: drawer ? 'every-visible' : trigger",
+		"replace": "value: trigger",
+		"why": "the drawer's logo would not replay on each open"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "...( null !== hoverCooldown ? [ { attr: name.svgPartsHoverCooldown, value: hoverCooldown } ] : [] ),",
+		"replace": "",
+		"why": "the hover cooldown would not be written"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "const rows = refused.map( ( x ) => ( { status: 'no-setting', prop: 'svgParts', why: x.why } ) );",
+		"replace": "const rows = [];",
+		"why": "a record no part plays would vanish without a row"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "const around = svgRecordsAround( records, elements, target.tpl );",
+		"replace": "const around = records;",
+		"why": "records on other elements would be the logo's"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "const name = drawer ? DRAWER : OWN;",
+		"replace": "const name = OWN;",
+		"why": "the drawer would get the logo block's names, which it does not have"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "for ( let e = byKey.get( key ); e; e = byKey.get( e.parentKey ) ) {",
+		"replace": "for ( let e = byKey.get( key ); e; e = null ) {",
+		"why": "a record on the element around the logo would not be found"
 	}
 ]

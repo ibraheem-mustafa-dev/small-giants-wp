@@ -10,7 +10,7 @@ import { draftId, recordsFor } from './apply-records.mjs';
 import { recordsOf } from './apply-motion-calls.mjs';
 import { settle } from './apply-chrome-records.mjs';
 import { animatedBackground, inlineBackground } from './apply-svg-file.mjs';
-import { svgPartsFromRecords } from './svg-parts-from-records.mjs';
+import { nearestOf, svgIdsOf, svgPartsFromRecords, svgPartsVocabulary } from './svg-parts-from-records.mjs';
 
 const EASING_SRC = new URL( '../../../plugins/sgs-blocks/includes/helpers-motion-easing.php', import.meta.url );
 const norm = ( s ) => String( s ?? '' ).replace( /\s+/g, '' ).replace( /(^|[(,])0?\./g, '$10.' ).toLowerCase();
@@ -34,7 +34,6 @@ export function easingName( { db, block, attr, css, named = namedEasings() } ) {
 const defaultsOf = ( db, block, attrs ) => Object.fromEntries( attrs.map( ( a ) => [ a, JSON.parse( attrRow( db, block, a )?.default_value ?? 'null' ) ] ) );
 
 const ids = ( svg ) => new Set( [ ...String( svg ).matchAll( /\sid="([^"]+)"/g ) ].map( ( m ) => m[ 1 ] ) );
-const svgIdOf = ( r ) => /inlined SVG\s*\S+\s*\[id="([^"]+)"\]/.exec( r.element?.selector ?? '' )?.[ 1 ] ?? null;
 
 // The template ids a target stands for: its own, those its skeleton node owns and those it reaches, and those of the draft elements
 // whose animate calls land inside it (an inlined SVG's parts run their calls under the template element that holds the SVG).
@@ -48,7 +47,7 @@ export const idsOfTarget = ( target, animate ) => new Set( [
 // The draft's records of inlined SVG elements inside a target (their ids are SVG ids, not template ids).
 export const svgRecordsOf = ( target, records, animate ) => {
 	const own = idsOfTarget( target, animate );
-	return ( records || [] ).filter( ( r ) => svgIdOf( r ) && own.has( String( r.element?.nearest_tpl_id ) ) );
+	return ( records || [] ).filter( ( r ) => svgIdsOf( r ).length && nearestOf( r ).some( ( id ) => own.has( id ) ) );
 };
 
 export function heroSvgParts( { target, block, saved, records, animate, readSvg } ) {
@@ -68,7 +67,7 @@ export function heroSvgParts( { target, block, saved, records, animate, readSvg 
 	if ( ! markup ) {
 		return [ { status: 'no-setting', prop: 'backgroundSvgParts', why: `${ target.tpl } draws an inline SVG part animation (${ named[ 0 ].id } to ${ named[ named.length - 1 ].id }) and the hero's Background Source holds no inline SVG to animate` } ];
 	}
-	const { parts, trigger, refused } = svgPartsFromRecords( named, markup, namedEasings() );
+	const { parts, trigger, refused } = svgPartsFromRecords( named, markup, svgPartsVocabulary() );
 	const rows = refused.map( ( x ) => ( { status: 'no-setting', prop: 'backgroundSvgParts', why: x.why } ) );
 	if ( ! parts.length ) {
 		return rows;

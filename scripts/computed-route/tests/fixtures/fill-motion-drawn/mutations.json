@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "fill.mjs",
-		"find": "logoOwned: fs.existsSync( path.join( buildDir, LOGO_PARTS ) ), inventory } );",
-		"replace": "logoOwned: fs.existsSync( path.join( buildDir, LOGO_PARTS ) ) } );",
+		"find": "cssEffects: customCssEffectIds( intakeData ), inventory } );",
+		"replace": "cssEffects: customCssEffectIds( intakeData ) } );",
 		"why": "the motion pass would get no inventory and adopt nothing"
 	},
 	{

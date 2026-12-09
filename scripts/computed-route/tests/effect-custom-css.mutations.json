@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "if ( hover.items.length && logoOwned && LOGO_INLINE[ n.name ] ) {",
+		"find": "if ( hover.items.length && LOGO_INLINE[ n.name ] && hover.used.every( svgPart ) ) {",
 		"replace": "if ( false ) {",
 		"why": "Fill writes a second hover rule on a logo the apply stage animates"
 	}

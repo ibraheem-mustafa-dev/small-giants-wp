@@ -7,8 +7,9 @@
 //     narrower width that injects another file is a named row (the setting holds one SVG for every width);
 //   - else the block's inline-SVG switch (a boolean named `inlineSvg` or ending `InlineSvg`: the logo's `inlineSvg`, the
 //     drawer's `chromeLogoInlineSvg`) is turned on, so the file the block already carries is printed inline and its parts
-//     can move. The logo's switch has one owner: when the client has build/logo-svgparts.json the apply stage writes it
-//     with the parts (lib/apply-chrome-logo.mjs::logoRule), and Fill leaves it, with a note;
+//     can move. The logo's switch has one owner: where the draft's records animate parts of an inlined SVG on the element
+//     or an element around it, the apply stage writes it with the parts (lib/apply-chrome-logo.mjs::logoRule), and Fill
+//     leaves it, with a note;
 //   - else the content is a named row.
 import fs from 'fs';
 import path from 'path';
@@ -16,6 +17,7 @@ import { injectedAt } from './element-facts.mjs';
 import { setAttr } from './tree.mjs';
 import { servedKey } from './key-space.mjs';
 import { LOGO_INLINE } from './apply-chrome-logo.mjs';
+import { svgRecordsAround } from './svg-parts-from-records.mjs';
 
 const WIDTHS = [ 1440, 768, 375 ];
 
@@ -44,9 +46,10 @@ export function svgMarkup( text ) {
 
 // Writes the injected SVG of every inventory element that holds one. nodes, flat, refOf as Fill's; inventory the surface's
 // skeleton inventory; db the framework DB; draftFolder the handoff folder the sources are relative to; rootComponent the
-// entry draft's component (an intake-space key and a served one name the same element); logoOwned: the client has
-// build/logo-svgparts.json, so the apply stage owns the logo's inline switch. Returns { writes, unmapped, notes }.
-export function injectedSvgWrites( { nodes, flat, refOf, inventory, db, draftFolder, rootComponent = null, logoOwned = false } ) {
+// entry draft's component (an intake-space key and a served one name the same element); records the draft's animation
+// records: where they animate parts of the SVG on the element or an element around it, the apply stage owns the logo's
+// inline switch. Returns { writes, unmapped, notes }.
+export function injectedSvgWrites( { nodes, flat, refOf, inventory, db, draftFolder, rootComponent = null, records = [] } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	const elements = inventory?.elements || [];
 	const key = ( k ) => servedKey( k, rootComponent );
@@ -93,8 +96,9 @@ export function injectedSvgWrites( { nodes, flat, refOf, inventory, db, draftFol
 			out.notes.push( `${ where.node } ${ n.name }: ${ content } is the SVG the draft's code puts into ${ e.key } (${ source })` );
 			continue;
 		}
-		if ( inline && logoOwned && LOGO_INLINE[ n.name ] === inline ) {
-			out.notes.push( `${ where.node } ${ n.name }: ${ inline } is left to the apply stage, which writes it with the logo's parts from build/logo-svgparts.json (lib/apply-chrome-logo.mjs::logoRule)` );
+		const parts = inline && LOGO_INLINE[ n.name ] === inline ? svgRecordsAround( records, elements, e.key ) : [];
+		if ( parts.length ) {
+			out.notes.push( `${ where.node } ${ n.name }: ${ inline } is left to the apply stage, which writes it with the logo's parts read from ${ parts.map( ( r ) => r.id ).join( ', ' ) } (lib/apply-chrome-logo.mjs::logoRule)` );
 			continue;
 		}
 		if ( inline ) {

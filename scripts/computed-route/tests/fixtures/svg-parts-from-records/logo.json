@@ -1,0 +1,344 @@
+{
+	"source": "the logo records (L-01 to L-10) of the 2026-11 Indus Foods draft handoff/animations.json, trimmed to the fields the reader uses; markup: the animated ids of assets/logo-horizontal-anim.svg (the draft script scopes \"Mountain Block\" as Mountain_Block)",
+	"records": [
+		{
+			"id": "L-01",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_sunrays_spin"
+			},
+			"trigger": {
+				"type": "loop",
+				"detail": "Starts as soon as the SVG is inlined"
+			},
+			"properties": [
+				{
+					"property": "rotate",
+					"from": "0deg",
+					"to": "360deg"
+				}
+			],
+			"duration_ms": 60000,
+			"delay_ms": 0,
+			"stagger": null,
+			"easing": "linear",
+			"iterations": "infinite"
+		},
+		{
+			"id": "L-02",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_sunrays_expand"
+			},
+			"trigger": {
+				"type": "scroll-into-view",
+				"detail": "IntersectionObserver (default options) on the <indus-logo> element; first intersection only, then disconnects"
+			},
+			"properties": [
+				{
+					"property": "scale",
+					"from": "0",
+					"to": "1"
+				},
+				{
+					"property": "opacity",
+					"from": 0,
+					"to": 1
+				}
+			],
+			"duration_ms": 1200,
+			"delay_ms": 150,
+			"stagger": null,
+			"easing": "cubic-bezier(.34,1.56,.64,1)",
+			"iterations": 1
+		},
+		{
+			"id": "L-03",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_Mountain_Block"
+			},
+			"trigger": {
+				"type": "scroll-into-view",
+				"detail": "IntersectionObserver (default options) on the <indus-logo> element; first intersection only, then disconnects"
+			},
+			"properties": [
+				{
+					"property": "translate",
+					"from": "0 120px",
+					"to": "0 0"
+				},
+				{
+					"property": "opacity",
+					"from": 0,
+					"to": 1
+				}
+			],
+			"duration_ms": 1000,
+			"delay_ms": 0,
+			"stagger": null,
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "L-04",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_snow"
+			},
+			"trigger": {
+				"type": "scroll-into-view",
+				"detail": "IntersectionObserver (default options) on the <indus-logo> element; first intersection only, then disconnects"
+			},
+			"properties": [
+				{
+					"property": "opacity",
+					"from": 0,
+					"to": 1
+				}
+			],
+			"duration_ms": 700,
+			"delay_ms": 650,
+			"stagger": null,
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "L-05",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_darkpath"
+			},
+			"trigger": {
+				"type": "scroll-into-view",
+				"detail": "IntersectionObserver (default options) on the <indus-logo> element; first intersection only, then disconnects"
+			},
+			"properties": [
+				{
+					"property": "clip-path",
+					"from": "inset(100% 0 0 0)",
+					"to": "inset(0 0 0 0)"
+				}
+			],
+			"duration_ms": 900,
+			"delay_ms": 500,
+			"stagger": null,
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "L-06",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_logo_text > *"
+			},
+			"trigger": {
+				"type": "scroll-into-view",
+				"detail": "IntersectionObserver (default options) on the <indus-logo> element; first intersection only, then disconnects"
+			},
+			"properties": [
+				{
+					"property": "opacity",
+					"from": 0,
+					"to": 1
+				},
+				{
+					"property": "translate",
+					"from": "0 60px",
+					"to": "0 0"
+				}
+			],
+			"duration_ms": 650,
+			"delay_ms": "420 + i*45",
+			"stagger": {
+				"ms": 45,
+				"base_ms": 420,
+				"cap_ms": null,
+				"basis": "child index of logo_text"
+			},
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "L-07",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_sunrays_expand"
+			},
+			"trigger": {
+				"type": "hover",
+				"detail": "mouseenter on <indus-logo>; ignored if a hover replay ran in the last 1400ms"
+			},
+			"properties": [
+				{
+					"property": "scale",
+					"from": "1",
+					"to": "1",
+					"keyframes": [
+						{
+							"scale": "1"
+						},
+						{
+							"scale": "1.12"
+						},
+						{
+							"scale": "1"
+						}
+					]
+				}
+			],
+			"duration_ms": 900,
+			"delay_ms": 0,
+			"stagger": null,
+			"easing": "cubic-bezier(.34,1.56,.64,1)",
+			"iterations": 1
+		},
+		{
+			"id": "L-08",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_Mountain_Block"
+			},
+			"trigger": {
+				"type": "hover",
+				"detail": "mouseenter on <indus-logo>; ignored if a hover replay ran in the last 1400ms"
+			},
+			"properties": [
+				{
+					"property": "translate",
+					"from": "0 0",
+					"to": "0 0",
+					"keyframes": [
+						{
+							"translate": "0 0"
+						},
+						{
+							"translate": "0 -24px"
+						},
+						{
+							"translate": "0 0"
+						}
+					]
+				}
+			],
+			"duration_ms": 700,
+			"delay_ms": 0,
+			"stagger": null,
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "L-09",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_logo_text > *"
+			},
+			"trigger": {
+				"type": "hover",
+				"detail": "mouseenter on <indus-logo>; ignored if a hover replay ran in the last 1400ms"
+			},
+			"properties": [
+				{
+					"property": "translate",
+					"from": "0 0",
+					"to": "0 0",
+					"keyframes": [
+						{
+							"translate": "0 0"
+						},
+						{
+							"translate": "0 -40px"
+						},
+						{
+							"translate": "0 0"
+						}
+					]
+				}
+			],
+			"duration_ms": 520,
+			"delay_ms": "i*28",
+			"stagger": {
+				"ms": 28,
+				"base_ms": 0,
+				"cap_ms": null,
+				"basis": "child index of logo_text"
+			},
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "L-10",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": [
+					"40",
+					"108",
+					"632"
+				],
+				"selector": "<indus-logo> → inlined SVG → #il<N>_sunrays_spin"
+			},
+			"trigger": {
+				"type": "hover",
+				"detail": "mouseenter on <indus-logo>; ignored if a hover replay ran in the last 1400ms"
+			},
+			"properties": [
+				{
+					"property": "playbackRate (of L-01)",
+					"from": 1,
+					"to": 14
+				}
+			],
+			"duration_ms": 900,
+			"delay_ms": 0,
+			"stagger": null,
+			"easing": "linear",
+			"iterations": 1
+		}
+	],
+	"markup": "<svg><g id=\"sunrays_expand\"/><g id=\"sunrays_spin\"/><g id=\"Mountain Block\"/><path id=\"darkpath\"/><g id=\"snow\"/><g id=\"logo_text\"/></svg>"
+}
