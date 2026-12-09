@@ -452,7 +452,7 @@ export function inapplicableAt( { prop, draft, siblings = {}, state = null, pain
 }
 
 function resolveOne( ctx ) {
-	const { node, owned: given = OWNED.get( node ) ?? null, block, prop, draft: stated, baseline, slots, calibration, db, snapshot, log, fontPx = {}, siblings = {}, initials = {}, fluid = null, state = null, paintState = null, declared = {}, declaredFluid = null, contextAt = () => ( {} ), drawnAt = null, rest } = ctx;
+	const { node, owned: given = OWNED.get( node ) ?? null, block, prop, draft: stated, baseline, slots, calibration, db, snapshot, log, fontPx = {}, siblings = {}, initials = {}, fluid = null, state = null, paintState = null, declared = {}, declaredFluid = null, contextAt = () => ( {} ), drawnAt = null, rootPart = null, rest } = ctx;
 	// The skeleton's content selectors (Site Info's displayType) stay as written: a look never changes which parts a block renders.
 	const selectors = contentSelectors( { db, block, attributes: node.attributes, calibration } );
 	const owned = Object.keys( selectors ).length ? { ...selectors, ...( given || {} ) } : given;
@@ -471,7 +471,12 @@ function resolveOne( ctx ) {
 		draft = Object.fromEntries( Object.entries( draft ).filter( ( [ w ] ) => ! gone.some( ( g ) => String( g.width ) === w ) ) );
 	}
 	let firstGap = null;
+	// The parts a root read is asked of once it is equal at the root (below): no other slot is tried after it.
+	let parts = null;
 	for ( const slot of slots ) {
+		if ( parts && ! parts.includes( slot ) ) {
+			continue;
+		}
 		// The baseline's own context is calibration's where the baseline is the calibrated default paint.
 		const baselineContext = ( w ) => ( undefined !== baseline( slot, w ) && baseline( slot, w ) === defaultPaint( calibration, slot, w, prop ) ? calibratedContext( calibration, slot, w ) : null );
 		const included = tiersDiffering( prop, draft, ( w ) => baseline( slot, w ), ( w ) => defaultPaint( calibration, slot, w, prop ), contextOf, baselineContext );
@@ -479,8 +484,20 @@ function resolveOne( ctx ) {
 			// An inherited property that equals the draft on this element still reaches the elements below it, and a part of the block
 			// that paints its own value of it (an icon shape's colour) breaks that inheritance: the draft's value is then asked of
 			// the next slot, and only where no slot differs is the property equal.
-			if ( INHERITED.includes( prop ) && slots.slice( slots.indexOf( slot ) + 1 ).some( ( next ) => Object.keys( tiersDiffering( prop, draft, ( w ) => baseline( next, w ), ( w ) => defaultPaint( calibration, next, w, prop ), contextOf, () => null ) ).length ) ) {
+			const differs = ( next ) => Object.keys( tiersDiffering( prop, draft, ( w ) => baseline( next, w ), ( w ) => defaultPaint( calibration, next, w, prop ), contextOf, () => null ) ).length > 0;
+			if ( INHERITED.includes( prop ) && slots.slice( slots.indexOf( slot ) + 1 ).some( differs ) ) {
 				continue;
+			}
+			// A root read that is a part of the block at once (lib/fill-part-pairing.mjs::rootPartFor: the draft's icon disc is the
+			// icon's root and its shape) shows its value on that part, so the part's own default is what it is compared with: equal
+			// on the root (a border colour the root never draws) is asked of the part, and of no other slot.
+			const rootParts = rootPart && '' === LOOSE( slot ) && ! parts ? slots.slice( slots.indexOf( slot ) + 1 ).filter( ( next ) => rootPart( next ) ) : [];
+			if ( rootParts.length ) {
+				parts = rootParts;
+				if ( rootParts.some( differs ) ) {
+					continue;
+				}
+				return { status: 'equal', slot: rootParts[ 0 ] };
 			}
 			return { status: 'equal', slot };
 		}

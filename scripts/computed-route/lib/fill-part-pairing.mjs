@@ -196,7 +196,7 @@ export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home,
 	}
 	const rows = attrsFor( db, block ).filter( ( r ) => ! r.css_state );
 	const slotOf = ( name ) => ( 'string' === typeof cal?.settings?.[ name ]?.slot ? LOOSE( cal.settings[ name ].slot ) : null );
-	const paints = ( r ) => !! r.css_property && ( r.css_property.split( ',' ).map( ( p ) => p.trim() ).includes( prop ) || longhands( r.css_property ).includes( prop ) );
+	const paints = ( r ) => rowPaints( r, prop );
 	const onRoot = ( r ) => ( null === slotOf( r.attr_name ) ? ! r.css_element || 'wrapper' === r.css_element : '' === slotOf( r.attr_name ) );
 	if ( rows.some( ( r ) => r.attr_name !== attr && paints( r ) && onRoot( r ) ) ) {
 		return false;
@@ -219,6 +219,19 @@ export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home,
 		return steps.some( ( _, i ) => part.every( ( step, j ) => steps[ i + j ] === step ) );
 	};
 	return measured.length > 0 && measured.every( ( s ) => inPart( s ) || measured.some( ( d ) => d.startsWith( `${ s } > ` ) && inPart( d ) ) );
+}
+
+// Whether a framework DB row's css_property covers `prop` (as listed, or as one of its longhands).
+const rowPaints = ( r, prop ) => !! r.css_property && ( r.css_property.split( ',' ).map( ( p ) => p.trim() ).includes( prop ) || longhands( r.css_property ).includes( prop ) );
+
+// Whether the draft element read at the block's root is the part at `home` for `prop`: a resting setting calibrated at `home`
+// paints `prop` and the root read pairs with it (rootIsPart). The resolver asks it before it judges a root read equal to the
+// root's own default (lib/fill-prop.mjs::resolveProperty, `rootPart`): the clone shows the value on the part, so the part's
+// default is the one the draft's value is compared with (an icon disc's ring colour against the shape's ring, not the root's
+// unpainted border colour).
+export function rootPartFor( { db, block, cal, prop, value, home, targets = [] } ) {
+	const at = LOOSE( home ?? '' );
+	return attrsFor( db, block ).some( ( r ) => ! r.css_state && rowPaints( r, prop ) && 'string' === typeof cal?.settings?.[ r.attr_name ]?.slot && LOOSE( cal.settings[ r.attr_name ].slot ) === at && rootIsPart( { db, block, cal, attr: r.attr_name, readSlot: '', prop, value, home: at, targets } ) );
 }
 
 // Whether a setting's effects show its root pseudo-element layer `home` drawn over the root's whole box: a measured width and

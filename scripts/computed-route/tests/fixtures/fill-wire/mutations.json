@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "...normalDeclared }, contextAt, drawnAt };",
-		"replace": "...normalDeclared }, drawnAt };",
+		"find": "...normalDeclared }, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };",
+		"replace": "...normalDeclared }, drawnAt, ...( rootPart ? { rootPart } : {} ) };",
 		"why": "fillElement passes no context to resolveProperty"
 	},
 	{
