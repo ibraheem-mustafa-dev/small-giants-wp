@@ -180,6 +180,10 @@ export function primitive( property, styles, row = {}, keep = false ) {
 			if ( SIDES.some( ( n ) => null === box[ n ] ) ) {
 				return undefined;
 			}
+			// The space below a copy that its stack draws with a gap (checkout steps 40px apart) is the copy's bottom margin.
+			if ( 'margin' === property && isZero( box.bottom ) && px( s( 'stack:gap' ) ) ) {
+				box.bottom = px( s( 'stack:gap' ) );
+			}
 			// A choice tile that draws its mark in flow (a dot, then the words): WooCommerce draws its own mark inside the left padding,
 			// so the tile's left padding is where the draft's words start.
 			if ( 'padding' === property && px( s( 'mark:text-left' ) ) ) {

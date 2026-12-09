@@ -495,7 +495,8 @@
 					"rel": "wrapper"
 				},
 				"field-in-step": {
-					"sameAs": "field-wrap"
+					"sameAs": "field-wrap",
+					"stackGap": true
 				},
 				"checkbox-input": {
 					"from": "page",
@@ -550,7 +551,8 @@
 					]
 				},
 				"step": {
-					"sameAs": "steps"
+					"sameAs": "steps",
+					"stackGap": true
 				},
 				"step-title": {
 					"sameAs": "legends"

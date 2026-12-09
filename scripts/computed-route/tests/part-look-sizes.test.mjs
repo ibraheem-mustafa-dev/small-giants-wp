@@ -111,10 +111,11 @@ test( 'MUST FAIL: a height of 100% is no min-height the draft states, and 100% p
 } );
 
 // F-21: the space between cards a stack draws with its gap (Mama's basket lines: a flex column with `gap:16px`) is the space below each
-// copy, which the cart's sgsItemGap paints as margin-bottom. Only a part whose locator opts in (`stackGap`, the line items) reads it.
-async function readStack( parent, cards = 2, own = '', optIn = true ) {
-	const card = `<article style="height:40px;${ own }"><span>a</span><b>b</b></article>`;
-	await page.setContent( `<!doctype html><body style="margin:0"><div style="${ parent }">${ card.repeat( cards ) }<p>after</p></div></body>` );
+// copy, which the cart's sgsItemGap paints as margin-bottom. Only a part whose locator opts in (`stackGap`: the line items, the checkout
+// steps and the fields in a step) reads it.
+async function readStack( parent, cards = 2, own = '', optIn = true, shapes = null ) {
+	const card = ( inner = '<span>a</span><b>b</b>' ) => `<article style="height:40px;${ own }">${ inner }</article>`;
+	await page.setContent( `<!doctype html><body style="margin:0"><div style="${ parent }">${ shapes ? shapes.map( card ).join( '' ) : card().repeat( cards ) }<p>after</p></div></body>` );
 	return page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { card: { from: 'page', match: { tag: [ 'article' ] }, ...( optIn ? { stackGap: true } : {} ) } } }, names: [ 'card' ], props: READ_PROPS, pages: {} } );
 }
 
@@ -126,7 +127,7 @@ test( 'MUST FAIL: a part whose locator does not opt in reads no stack gap, so it
 	// The line items opt in (data/part-locators.json, wc line-item); no other part does.
 	const L = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) );
 	const opted = Object.entries( L.groups ).flatMap( ( [ g, grp ] ) => Object.entries( grp.parts ).filter( ( [ , p ] ) => p.stackGap ).map( ( [ k ] ) => `${ g }.${ k }` ) );
-	assert.deepEqual( opted, [ 'wc.line-item' ] );
+	assert.deepEqual( opted.sort(), [ 'wc.field-in-step', 'wc.line-item', 'wc.step' ] );
 } );
 
 test( 'MUST FAIL: a copy in a column stack reads the stack\'s gap, and a margin-bottom setting takes it as the space below the copy', async () => {
@@ -138,10 +139,21 @@ test( 'MUST FAIL: a copy in a column stack reads the stack\'s gap, and a margin-
 	assert.equal( writeOf( out, 'itemGap' ).value, '16px' );
 } );
 
+test( 'MUST FAIL: copies of a part that differ in shape (checkout steps holding different fields) and fields two to a row read the gap, and a box margin takes it below', async () => {
+	const steps = await readStack( 'display:flex;flex-direction:column;gap:40px', 0, '', true, [ '<h2>a</h2><input>', '<h2>b</h2><button>x</button><p>y</p>' ] );
+	assert.deepEqual( steps.card.map( ( c ) => c.styles[ 'stack:gap' ] ), [ '40px', '40px' ] );
+	assert.equal( ( await readStack( 'display:grid;grid-template-columns:1fr 1fr;gap:8px', 4 ) ).card[ 0 ].styles[ 'stack:gap' ], '8px' );
+	const out = run( [ row( 'stepMargin', 'margin', 'card' ) ], { card: all( { 'stack:gap': '40px' } ) } );
+	assert.deepEqual( writeOf( out, 'stepMargin' ).value, { desktop: { top: '0px', right: '0px', bottom: '40px', left: '0px' } } );
+} );
+
 test( 'negative control: a row of copies, a lone copy and a copy with its own margin take no stack gap', async () => {
 	assert.equal( ( await readStack( 'display:flex;gap:16px' ) ).card[ 0 ].styles[ 'stack:gap' ], '' );
 	assert.equal( ( await readStack( 'display:flex;flex-direction:column;gap:16px', 1 ) ).card[ 0 ].styles[ 'stack:gap' ], '' );
-	assert.equal( ( await readStack( 'display:grid;grid-template-columns:1fr 1fr;row-gap:12px' ) ).card[ 0 ].styles[ 'stack:gap' ], '' );
 	const own = run( [ row( 'itemGap', 'margin-bottom', 'card', { attr_type: 'string', is_responsive: 0, tier_shape: null } ) ], { card: all( { 'stack:gap': '16px', 'margin-bottom': '8px' } ) } );
 	assert.equal( writeOf( own, 'itemGap' ).value, '8px' );
+	const box = run( [ row( 'stepMargin', 'margin', 'card' ) ], { card: all( { 'stack:gap': '40px', 'margin-bottom': '12px' } ) } );
+	assert.deepEqual( writeOf( box, 'stepMargin' ).value, { desktop: { top: '0px', right: '0px', bottom: '12px', left: '0px' } } );
+	const padding = run( [ row( 'stepPadding', 'padding', 'card' ) ], { card: all( { 'stack:gap': '40px' } ) } );
+	assert.deepEqual( writeOf( padding, 'stepPadding' ).value, { desktop: { top: '0px', right: '0px', bottom: '0px', left: '0px' } } );
 } );

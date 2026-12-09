@@ -9,8 +9,8 @@
 //   match     the matcher an element must satisfy (keys below, all ANDed)
 //   smallest  keep only matches that hold no other match
 //   largest   keep only matches that no other match holds
-//   stackGap  (a part) read the gap of the column stack its repeated copies sit in, as `stack:gap` (the space between line cards a
-//             setting paints as each card's margin-bottom); every other part reads ''
+//   stackGap  (a part) read the row gap of the stack or grid its copies sit in, as `stack:gap` (the space between line cards or checkout
+//             steps a setting paints as each copy's bottom margin); every other part reads ''
 //   pick      'all' (default), 'first', 'last', 'allButLast' or { index } (counted after any perRoot grouping)
 //   self      search the anchor's own elements instead of their descendants (with a rel: a field's label)
 //   perRoot   apply smallest and pick to each search root's matches on their own (one result per basket line, say)
@@ -627,15 +627,16 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 		const own = Math.abs( parseFloat( tracks[ side ] ) - box( el ).width ) < 1 ? tracks[ side ] : null;
 		return own ? `${ Math.round( parseFloat( own ) * 10 ) / 10 }px` : '';
 	};
-	// The gap a stack puts between its copies: the parent's row gap, when the parent lays its children out in a column (a flex column, or
-	// a grid of one column) and a sibling repeats this element's shape (every copy reads it, the last one too). '' otherwise.
-	const stackGap = ( el ) => {
+	// The gap a stack puts between its copies: the parent's row gap, when the parent lays its children out in a column (a flex column) or
+	// a grid (its rows are that gap apart) and a sibling repeats this element's shape or is another copy of the part (every copy reads
+	// it, the last one too). '' otherwise.
+	const stackGap = ( el, copies ) => {
 		const p = el.parentElement;
-		if ( ! p || ! repeats( el ) ) {
+		if ( ! p || ! ( repeats( el ) || copies.some( ( c ) => c !== el && c.parentElement === p ) ) ) {
 			return '';
 		}
 		const ps = styleOf( p );
-		const column = ( /flex/.test( ps.display ) && /^column/.test( ps.flexDirection ) ) || ( /grid/.test( ps.display ) && 1 === ps.gridTemplateColumns.split( /\s+/ ).filter( Boolean ).length );
+		const column = ( /flex/.test( ps.display ) && /^column/.test( ps.flexDirection ) ) || /grid/.test( ps.display );
 		return column && parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';
 	};
 	// Where a choice tile's words start, from its padding box's left edge, when its first child is a mark drawn in flow (a radio, or a
@@ -688,7 +689,7 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 		out[ name ] = els.map( ( el ) => {
 			const s = styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: textOf( el ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el ) : '', 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ) } };
+			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: textOf( el ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ) } };
 		} );
 	}
 	return out;

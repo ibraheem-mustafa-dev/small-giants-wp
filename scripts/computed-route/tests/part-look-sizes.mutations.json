@@ -109,7 +109,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "if ( ! p || ! repeats( el ) ) {",
+		"find": "if ( ! p || ! ( repeats( el ) || copies.some( ( c ) => c !== el && c.parentElement === p ) ) ) {",
 		"replace": "if ( ! p ) {",
 		"why": "a lone copy reads the stack gap"
 	},
@@ -121,20 +121,14 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "&& 1 === ps.gridTemplateColumns.split( /\\s+/ ).filter( Boolean ).length )",
-		"replace": ")",
-		"why": "a grid of two columns reads its row gap"
-	},
-	{
-		"file": "lib/fill-part-look-page.mjs",
-		"find": "'stack:gap': loc.stackGap ? stackGap( el ) : '', 'mark:text-left'",
+		"find": "'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'mark:text-left'",
 		"replace": "'mark:text-left'",
 		"why": "the read carries no stack gap"
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'stack:gap': loc.stackGap ? stackGap( el ) : '',",
-		"replace": "'stack:gap': stackGap( el ),",
+		"find": "'stack:gap': loc.stackGap ? stackGap( el, els ) : '',",
+		"replace": "'stack:gap': stackGap( el, els ),",
 		"why": "every part reads the stack gap (FP-9)"
 	},
 	{
@@ -142,5 +136,41 @@
 		"find": "\"sameAs\": \"lines\",\n\t\t\t\t\t\"stackGap\": true",
 		"replace": "\"sameAs\": \"lines\"",
 		"why": "the line items do not opt in to the stack gap"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "|| copies.some( ( c ) => c !== el && c.parentElement === p )",
+		"replace": "",
+		"why": "steps of different shapes read no gap"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "|| /grid/.test( ps.display );",
+		"replace": "|| ( /grid/.test( ps.display ) && 1 === ps.gridTemplateColumns.split( /\\s+/ ).filter( Boolean ).length );",
+		"why": "fields two to a row read no gap"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'margin' === property && isZero( box.bottom ) && px( s( 'stack:gap' ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a box margin never takes the stack gap"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'margin' === property && isZero( box.bottom ) &&",
+		"replace": "if ( 'margin' === property &&",
+		"why": "a copy's own bottom margin is replaced by the stack gap"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'margin' === property && isZero( box.bottom ) && px(",
+		"replace": "if ( isZero( box.bottom ) && px(",
+		"why": "a padding takes the stack gap"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"sameAs\": \"steps\",\n\t\t\t\t\t\"stackGap\": true",
+		"replace": "\"sameAs\": \"steps\"",
+		"why": "the checkout steps do not opt in"
 	}
 ]
