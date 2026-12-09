@@ -1,0 +1,140 @@
+[
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "( 'li' === a.tag && 'li' === b.tag ) || ",
+		"replace": "",
+		"why": "written-out list items are no repeated part"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! ( g.pseudo && wordsOf( e ) ) && ",
+		"replace": "",
+		"why": "a typed number is a drawn layer"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "( 'words' === g.kind && typedRow( e ) ) || ",
+		"replace": "",
+		"why": "typed stars are no words part"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "inLostButton( e ) ? [] : ",
+		"replace": "",
+		"why": "a wishlist heart is the card's tag"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! takenAt.has( JSON.stringify( finder( x ) ) ) && ( 'glyph'",
+		"replace": "( 'glyph'",
+		"why": "a button the slot walk read loses its words"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "'glyph' === kindOf.get( e ) ? 1 !== result.get( x )?.length : ! result.get( x )?.length",
+		"replace": "! result.get( x )?.length",
+		"why": "the icon of a button several parts fit is one's"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "\t\t\t\tcands = kept;\n",
+		"replace": "",
+		"why": "a wrapper of names is the avatar"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "cands.length && ! kept.length && ! wordsOf( e ) && flatNow.set(",
+		"replace": "false && flatNow.set(",
+		"why": "a wrapper the block draws flat is not recorded as flat"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "held.has( 'picture' ) && ! held.has( 'words' ) &&",
+		"replace": "false &&",
+		"why": "a logo's holder is the avatar"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "round.length && ( cands = round );",
+		"replace": "",
+		"why": "the outer box takes the inner box's part"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "holder && shownKids.length > 1 ?",
+		"replace": "holder ?",
+		"why": "a lone box grows outward"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "kept.length && ( cands = kept );\n\t\t\t}\n\t\t\tconst row",
+		"replace": "}\n\t\t\tconst row",
+		"why": "a rating row may be the title's row"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "drawn.length && ( cands = drawn );",
+		"replace": "",
+		"why": "sample content is a candidate"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "calibrated( g ) || g.head.split( ' > ' ).pop().includes( '.' )",
+		"replace": "g.head.split( ' > ' ).pop().includes( '.' )",
+		"why": "a bare tag with a setting is dropped"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "alike.length && ( cands = alike );",
+		"replace": "",
+		"why": "a box's mix of kinds says nothing"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "new Set( list ).size > 1 ? [ ...list ].sort()",
+		"replace": "list.length > 1 ? [ ...list ].sort()",
+		"why": "two words tell which box they are in"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "list.forEach( ( e, i ) => result.set( e, [ parts[ i ] ] ) );",
+		"replace": "",
+		"why": "order decides nothing"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! c.includes( SHARED ) && ! inControl( e ) &&",
+		"replace": "! c.includes( SHARED ) &&",
+		"why": "a label is the ornament before it"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "parts.length === list.length && list.length === new Set",
+		"replace": "list.length === new Set",
+		"why": "fewer elements than parts take the first"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "list.length === new Set( list.map( idOf ) ).size && ",
+		"replace": "",
+		"why": "two copies of one element are two parts"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "&& 1 === new Set( parts.map( ( g ) => g.parentHead ) ).size",
+		"replace": "",
+		"why": "parts of different boxes pair by order"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "if ( 1 === proved.length ) {",
+		"replace": "if ( false ) {",
+		"why": "two boxes claiming a part both lose it"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "p.shown.length && ! p.shown.every( ( q ) => q.prose ) ?",
+		"replace": "p.shown.length ?",
+		"why": "a description with a link in it is a box"
+	}
+]

@@ -141,7 +141,7 @@ export function partModel( elements = {}, textPaths = [], recorded = {} ) {
 			: CONTROL_TAGS.has( p.tag ) || p.kids.some( ( q ) => 'input' === q.tag ) ? 'control'
 				: PICTURE_TAGS.has( p.tag ) ? 'picture'
 					: GLYPH_TAGS.has( p.tag ) ? 'glyph'
-						: p.shown.length ? 'box'
+						: p.shown.length && ! p.shown.every( ( q ) => q.prose ) ? 'box'
 							: p.words && ALNUM.test( p.words ) ? ( glyphy( p.words ) ? 'glyph' : 'words' )
 							: ! texts.has( p.template ) && p.painted ? 'mark' : 'words';
 	}
@@ -413,7 +413,8 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	};
 	const nestedMenu = order.some( ( e ) => ! visible( e ) || 'details' === e.tag || ( LIST_TAGS.has( e.tag ) && inListItem( e ) ) );
 	const toggles = new Set( ! summaryRows ? [] : order.filter( ( e ) => 'control' === kindOf.get( e ) && rowLoops.has( copylessKey( e.key ) ) ) );
-	const sameRepeat = ( a, b ) => a === b || copylessKey( a.key ) === copylessKey( b.key ) || ( 'control' === kindOf.get( a ) && 'control' === kindOf.get( b ) && a.tag === b.tag && ( a.attrs?.class ?? '' ) === ( b.attrs?.class ?? '' ) && ( Math.abs( ( boxOf( a ).w ?? -9 ) - ( boxOf( b ).w ?? 9 ) ) <= 2 || Math.abs( ( boxOf( a ).h ?? -9 ) - ( boxOf( b ).h ?? 9 ) ) <= 2 ) );
+	// The items of one list are one repeated element though the draft writes each out.
+	const sameRepeat = ( a, b ) => a === b || copylessKey( a.key ) === copylessKey( b.key ) || ( 'li' === a.tag && 'li' === b.tag ) || ( 'control' === kindOf.get( a ) && 'control' === kindOf.get( b ) && a.tag === b.tag && ( a.attrs?.class ?? '' ) === ( b.attrs?.class ?? '' ) && ( Math.abs( ( boxOf( a ).w ?? -9 ) - ( boxOf( b ).w ?? 9 ) ) <= 2 || Math.abs( ( boxOf( a ).h ?? -9 ) - ( boxOf( b ).h ?? 9 ) ) <= 2 ) );
 	const repGroup = ( e, within = parent.get( e ) ) => kids( within ).filter( ( k ) => visible( k ) && ( kindOf.has( k ) || ! isNode( k ) ) && sameRepeat( e, k ) );
 	const chainOf = ( e ) => {
 		const out2 = [];
@@ -435,6 +436,8 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	// part's inside tell. A box that holds only the icon is the part that holds only the block's icon (the badge a glyph sits in), and
 	// a box that holds words and no icon is never that part, however alike their paint.
 	const holdsOf = ( kinds ) => ( { icon: kinds.some( ( k ) => [ 'glyph', 'picture' ].includes( k ) ), words: kinds.includes( 'words' ) } );
+	// The kinds of a box's own children in no order; null where they are all of one kind, which says nothing of which box it is.
+	const shapeOf = ( list ) => ( new Set( list ).size > 1 ? [ ...list ].sort().join( ' ' ) : null );
 	const draftHolds = ( e ) => holdsOf( order.filter( ( d ) => isAbove( e, d ) ).map( ( d ) => kindOf.get( d ) ) );
 	const iconOnly = ( g ) => ( ( h ) => h.icon && ! h.words )( holdsOf( [ ...g.inside ].map( ( h ) => model.groups.get( h )?.kind ) ) );
 	// The part a draft element already holds a slot of (the trigger the slot walk gave the host itself): what lies inside
@@ -503,8 +506,10 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		const widths = [ ...new Set( tops.flatMap( ( d ) => Object.keys( d.resolved || {} ) ) ) ];
 		return tops.length > 1 && widths.some( ( w ) => tops.every( ( d ) => d.resolved?.[ w ] ) && new Set( tops.map( ( d ) => typeAt( d, w ) ) ).size > 1 );
 	};
+	// A row of typed symbols (a rating's five stars) is a glyph, or a words part that prints them.
+	const typedRow = ( e ) => 'glyph' === kindOf.get( e ) && [ ...String( e.words ?? '' ).trim() ].length > 1;
 	const baseSets = new Map( order.map( ( e ) => {
-		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) && ! ( model.parts.get( g.head ).prose && ! inProse( e ) ) ) ];
+		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && ! ( g.pseudo && wordsOf( e ) ) && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === g.kind && typedRow( e ) ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) && ! ( model.parts.get( g.head ).prose && ! inProse( e ) ) ) ];
 	} ) );
 	// What each element prints decides first (lib/skeleton-part-content.mjs): the parts that can show a piece of content are the words
 	// parts and the boxes that hold nothing but a link of their own words (a quote and the link inside it), at the element's repetition
@@ -514,12 +519,16 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	// copies print the same fields, so one template element stands for them.
 	const textAt = new Map( Object.entries( calibration.text || {} ).filter( ( [ , x ] ) => x?.path ).map( ( [ name, x ] ) => [ templateOf( x.path ), name ] ) );
 	const showsWords = ( g ) => ! g.pseudo && ( [ 'words', 'mark' ].includes( g.kind ) || ( 'box' === g.kind && g.inside.size > 0 && [ ...g.inside ].every( ( h ) => 'a' === model.parts.get( h )?.tag || model.groups.get( h )?.pseudo ) ) );
-	const soleWords = ( e ) => {
+	const inControl = ( e ) => {
 		let c = parent.get( e );
 		while ( c && c !== host && 'control' !== kindOf.get( c ) ) {
 			c = parent.get( c );
 		}
-		return !! c && c !== host && wordsOf( e ) && [ c, ...order.filter( ( d ) => isAbove( c, d ) ) ].every( ( d ) => d === e || ! wordsOf( d ) );
+		return c && c !== host ? c : null;
+	};
+	const soleWords = ( e ) => {
+		const c = inControl( e );
+		return !! c && wordsOf( e ) && [ c, ...order.filter( ( d ) => isAbove( c, d ) ) ].every( ( d ) => d === e || ! wordsOf( d ) );
 	};
 	const printing = new Map();
 	const unheld = new Set();
@@ -540,6 +549,8 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		const own = printing.get( idOf( e ) )?.filter( ( g ) => ! flowsOf( e ).every( Boolean ) || g.oof );
 		baseSets.set( e, own?.length ? own : unheld.has( idOf( e ) ) && 'control' !== kindOf.get( e ) ? [] : baseSets.get( e ).filter( ( g ) => ! shown.has( g ) ) );
 	}
+	// Whether a stands in every repeated item e stands in (the chain of one begins with the other's).
+	const sameItem = ( a, e ) => chain.get( e ).every( ( x, i ) => ! chain.get( a )[ i ] || chain.get( a )[ i ] === x );
 	const below = new Map( order.map( ( e ) => [ e, order.filter( ( d ) => isAbove( e, d ) ) ] ) );
 	let flatNow = new Map();
 	let prev = baseSets;
@@ -549,6 +560,15 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	for ( let round = 0; round < 6; round++ ) {
 		result = new Map();
 		flatNow = new Map();
+		// What a button holds is drawn by that button's part: a button no part fits leaves its contents none, and a
+		// button several fit leaves its icon none (a card's wishlist heart, a slider's arrow).
+		const inLostButton = ( e ) => {
+			let x = parent.get( e );
+			while ( x && x !== host && 'button' !== x.tag ) {
+				x = parent.get( x );
+			}
+			return !! x && x !== host && ! takenAt.has( JSON.stringify( finder( x ) ) ) && ( 'glyph' === kindOf.get( e ) ? 1 !== result.get( x )?.length : ! result.get( x )?.length );
+		};
 		for ( const e of order ) {
 			const kind = kindOf.get( e );
 			const flows = flowsOf( e );
@@ -561,7 +581,7 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 			}
 			const fromHeld = ! up && !! heldPart( e );
 			up = up ?? heldPart( e );
-			let cands = baseSets.get( e ).filter( ( g ) => ! up || up.inside.has( g.head ) );
+			let cands = inLostButton( e ) ? [] : baseSets.get( e ).filter( ( g ) => ! up || up.inside.has( g.head ) );
 			// The part an element prints the content of is its part wherever the draft's boxes put it.
 			! cands.length && printing.has( idOf( e ) ) && ( cands = baseSets.get( e ) );
 			const own = takenAll.get( JSON.stringify( finder( e ) ) );
@@ -574,6 +594,16 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 				const kept = held.length && held.every( ( k ) => 'mark' === k ) ? cands.filter( ( g ) => ( ( shown ) => shown.length === held.length && shown.every( ( q ) => 'mark' === q.kind ) )( model.parts.get( g.head )?.shown ?? [] ) ) : [];
 				kept.length && ( cands = kept );
 			}
+			// A wrapper whose placed contents all lie outside a part is not that part (a box inside it that also fits the part says nothing).
+			if ( 'box' === kind ) {
+				const inner = below.get( e ).filter( ( d ) => 1 === prev.get( d ).length ).map( ( d ) => prev.get( d )[ 0 ].head );
+				const kept = inner.length ? cands.filter( ( g ) => inner.some( ( h ) => h === g.head || g.inside.has( h ) ) ) : cands;
+				cands.length && ! kept.length && ! wordsOf( e ) && flatNow.set( e, 'what it holds is drawn by parts of the block that no part fitting it holds: the block draws it flat' );
+				cands = kept;
+				// A box round a picture and no words is no part that draws only words.
+				const held = new Set( below.get( e ).map( ( d ) => kindOf.get( d ) ) );
+				held.has( 'picture' ) && ! held.has( 'words' ) && ( cands = cands.filter( ( g ) => ! g.inside.size || [ ...g.inside ].some( ( h ) => ! [ 'words', 'mark' ].includes( model.groups.get( h )?.kind ) ) ) );
+			}
 			// A wrapper holds the parts its contents belong to.
 			if ( 'box' === kind && cands.length > 1 && ! fromHeld ) {
 				// The contents already placed in a part (one part only) decide: the wrapper is the part holding most of them, and of the parts
@@ -583,6 +613,11 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 				const most = Math.max( ...cands.map( placed ) );
 				if ( most > 0 ) {
 					cands = cands.filter( ( g ) => placed( g ) === most );
+					// A wrapper that holds more than the box round all its placed contents is a part round that box's part.
+					const shownKids = kids( e ).filter( ( k ) => visible( k ) && ! isNode( k ) );
+					const holder = shownKids.find( ( k ) => 'box' === kindOf.get( k ) && below.get( e ).every( ( d ) => 1 !== prev.get( d ).length || isAbove( k, d ) || k === d ) );
+					const round = holder && shownKids.length > 1 ? cands.filter( ( g ) => cands.some( ( x ) => g.inside.has( x.head ) ) ) : [];
+					round.length && ( cands = round );
 					cands.length > 1 && ( ( tight ) => ( cands = cands.filter( ( g ) => g.inside.size === tight ) ) )( Math.min( ...cands.map( ( g ) => g.inside.size ) ) );
 				}
 				// Nothing inside it placed: a wrapper that is one of the host's own boxes is one of the block's own boxes (a part of its root).
@@ -597,6 +632,12 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 				const settled = ( prior ?? cands ).filter( ( g ) => cands.includes( g ) );
 				settled.length && ! grows && ( cands = settled );
 				cands.length < before && wrapKept.set( e, cands );
+			}
+			// A wrapper is no part that holds the part of an element standing outside it.
+			if ( 'box' === kind && cands.length > 1 && ! below.get( e ).some( ( d ) => 1 === prev.get( d ).length && cands.some( ( g ) => g.inside.has( prev.get( d )[ 0 ].head ) ) ) ) {
+				const outside = order.filter( ( d ) => d !== e && ! isAbove( e, d ) && ! isAbove( d, e ) && 1 === prev.get( d ).length && sameItem( d, e ) ).map( ( d ) => prev.get( d )[ 0 ].head );
+				const kept = cands.filter( ( g ) => ! outside.some( ( h ) => g.inside.has( h ) ) );
+				kept.length && ( cands = kept );
 			}
 			const row = toggles.has( e ) ? cands.filter( ( g ) => summaries.includes( g ) ) : [];
 			if ( row.length ) {
@@ -654,8 +695,31 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 				// candidate for the words and the place to choose, and loses only to a displayed part when they cannot.
 				const displayed = cands.length > 1 ? cands.filter( ( g ) => ! g.never ) : [];
 				displayed.length && ( cands = displayed );
+				// A part that is a bare tag no setting paints is sample content the look was drawn with, not a part of the block's own.
+				const drawn = cands.length > 1 ? cands.filter( ( g ) => calibrated( g ) || g.head.split( ' > ' ).pop().includes( '.' ) ) : [];
+				drawn.length && ( cands = drawn );
+				// Of several boxes, the one whose own children are the kinds the wrapper's are (a label above a row) is it.
+				if ( 'box' === kind && cands.length > 1 ) {
+					const shape = shapeOf( [ ...new Map( kids( e ).filter( ( k ) => visible( k ) && ! isNode( k ) ).map( ( k ) => [ idOf( k ), kindOf.get( k ) ] ) ).values() ] );
+					const alike = shape ? cands.filter( ( g ) => shape === shapeOf( model.parts.get( g.head ).shown.map( ( q ) => q.kind ) ) ) : [];
+					alike.length && ( cands = alike );
+				}
 			}
 			result.set( e, banned.has( e ) ? [ banned.get( e ), SHARED ] : cands );
+		}
+		// Elements of one item that the same parts fit, as many as the parts, none a copy of another or inside it, are those parts in the order both
+		// sides are drawn in, where one box of the block holds the parts side by side (a look lists a block's parts in markup order). Inside a
+		// link or button the order says nothing: an ornament or a badge leads its label on one side and trails it on the other.
+		const ties = new Map();
+		for ( const e of order ) {
+			const c = result.get( e );
+			c.length > 1 && ! c.includes( SHARED ) && ! inControl( e ) && ( ( id ) => ( ties.get( id ) ?? ties.set( id, [] ).get( id ) ).push( e ) )( [ ...c.map( ( g ) => g.head ), ...chain.get( e ).filter( ( x ) => x !== e ).map( ( x ) => x.key ) ].join( '|' ) );
+		}
+		for ( const list of ties.values() ) {
+			const parts = [ ...result.get( list[ 0 ] ) ].sort( ( a, b ) => groups.indexOf( a ) - groups.indexOf( b ) );
+			if ( parts.length === list.length && list.length === new Set( list.map( idOf ) ).size && ! list.some( ( a ) => list.some( ( b ) => isAbove( a, b ) ) ) && 1 === new Set( parts.map( ( g ) => g.parentHead ) ).size ) {
+				list.forEach( ( e, i ) => result.set( e, [ parts[ i ] ] ) );
+			}
 		}
 		let changed = false;
 		// One part in one item is one draft element: two elements of one item claiming it are both left unpaired (an element inside
@@ -668,7 +732,14 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 				( claims.get( id ) ?? claims.set( id, [] ).get( id ) ).push( e );
 			}
 		}
+		// Of several boxes claiming one part, the one that holds an element paired inside that part is it, and the others are not.
+		const proves = ( e ) => below.get( e ).some( ( d ) => 1 === result.get( d ).length && result.get( e )[ 0 ].inside.has( result.get( d )[ 0 ].head ) );
 		for ( const list of claims.values() ) {
+			const proved = list.length > 1 && list.every( ( e ) => 'box' === kindOf.get( e ) && ! banned.has( e ) ) ? list.filter( proves ) : [];
+			if ( 1 === proved.length ) {
+				list.filter( ( e ) => e !== proved[ 0 ] ).forEach( ( e ) => ( baseSets.set( e, baseSets.get( e ).filter( ( g ) => g !== result.get( e )[ 0 ] ) ), changed = true ) );
+				continue;
+			}
 			list.length > 1 && list.forEach( ( e ) => banned.has( e ) || ( banned.set( e, result.get( e )[ 0 ] ), changed = true ) );
 		}
 		changed = changed || [ ...result ].some( ( [ e, c ] ) => c.length !== prev.get( e ).length || c.some( ( g, i ) => g !== prev.get( e )[ i ] ) );

@@ -73,8 +73,8 @@
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) )",
-		"replace": "FITS[ kindOf.get( e ) ].includes( g.kind )",
+		"find": " || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) )",
+		"replace": "",
 		"why": "a painted part with no words recorded is never offered to a filled pill"
 	},
 	{
