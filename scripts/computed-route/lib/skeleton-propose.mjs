@@ -15,6 +15,7 @@ import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
 import { shownAt } from './fill-width-gate.mjs';
 import { collapsePoint, childSlots, unitSlots, slideSlots } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
+import { pinnedTracks, panelRowFor, trackReads } from './skeleton-pinned-track.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
 import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots } from './skeleton-part-slots.mjs';
@@ -133,8 +134,9 @@ const count = ( list ) => list.reduce( ( a, n ) => a + 1 + count( n.innerBlocks 
 // null resolves every draft route to no address), pageMap (the page-map rows: which surface is a choice flow or a block-owned
 // part, lib/skeleton-surface-role.mjs), surfaceId (the surface's surfaces.json id; the record's matching surface when omitted),
 // surfaceRoute (its surfaces.json route: the page whose page-map row may hold it as a part) and saleOf (component ->
-// lib/flow-product.mjs::flowSale's answer for the choice flow it draws) }.
-export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null, surfaceName = null, commerce = null, products = null, builders = null, built = null, motion = new Set(), clientDecisions = {}, carried = null, picks = {}, calKeys = () => [], calTags = () => ( {} ), calSettings = () => ( {} ), calParts = () => null, states = [], thresholds = [], db = null, factRecord: given = undefined, openers = undefined, rootComponent = null, formLinks = [], refs = detectReferences(), draftLinks = null, pageMap = [], surfaceId = null, surfaceRoute = null, saleOf = null, strictPaint = STRICT_DEFAULT } ) {
+// lib/flow-product.mjs::flowSale's answer for the choice flow it draws) and animations (the intake motion inventory,
+// `inventory.animations`, whose records name a pinned track's pieces: lib/skeleton-pinned-track.mjs) }.
+export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null, surfaceName = null, commerce = null, products = null, builders = null, built = null, motion = new Set(), clientDecisions = {}, carried = null, picks = {}, calKeys = () => [], calTags = () => ( {} ), calSettings = () => ( {} ), calParts = () => null, states = [], thresholds = [], db = null, factRecord: given = undefined, openers = undefined, rootComponent = null, formLinks = [], refs = detectReferences(), draftLinks = null, pageMap = [], surfaceId = null, surfaceRoute = null, saleOf = null, strictPaint = STRICT_DEFAULT, animations = null } ) {
 	const m = inventoryModel( inventory );
 	const { composition } = facts;
 	const overrides = ( e, words ) => overrideFor( e, { clientDecisions, picks, facts, surface, words } );
@@ -155,6 +157,17 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	const R = facts.decisions.rules || {};
 	const rows = [];
 	const finder = ( e ) => m.tplFinder( e );
+	// The pinned sideways tracks the draft's scroll writer moves, and the header row beside each that the track's block draws
+	// (lib/skeleton-pinned-track.mjs, `rules.pinnedPanelRow`): a row the client decided itself, or whose track is another
+	// block, stays as it is. Keyed by the row's and by the track's element.
+	const tplOf = ( x ) => view.entry( x )?.template?.key ?? null;
+	const pins = R.pinnedPanelRow ? pinnedTracks( { records: animations?.records || [], factRecord, rule: R.pinnedPanelRow } ) : [];
+	const panelRows = new Map();
+	pins.some( ( p ) => p.row ) && m.els.forEach( ( x ) => {
+		const panel = panelRowFor( { e: x, plans: pins, m, tplOf } );
+		panel && 'client decision' !== overrides( x, m.words( x ) )?.source && cls.classify( panel.track, null ).candidates[ 0 ]?.block === R.pinnedPanelRow.block && panelRows.set( x.key, panel );
+	} );
+	const panelOfTrack = new Map( [ ...panelRows.values() ].map( ( p ) => [ p.track.key, p ] ) );
 	// The top of the tree an element sits in: the surface root, or the root of a header strip read beside it (parentKey null).
 	const rootOf = ( e ) => {
 		let t = e;
@@ -181,6 +194,14 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	Object.assign( w, { buildNode, buildChildren } );
 
 	function buildNode( e, parentBlock ) {
+		// The header row of a pinned track (its counter, bar and hint) is drawn by the track's block (rules.pinnedPanelRow).
+		const panel = panelRows.get( e.key );
+		if ( panel ) {
+			const why = R.pinnedPanelRow.reason;
+			record( e, { action: 'absorbed', reason: `drawn by ${ R.pinnedPanelRow.block }: ${ why }`, source: 'rule pinnedPanelRow', rule: 'pinnedPanelRow', confidence: 1, candidates: [], into: panel.track.key } );
+			absorbSubtree( e, { block: R.pinnedPanelRow.block, key: panel.track.key }, why, 'pinnedPanelRow' );
+			return null;
+		}
 		// A bare wrapper whose children are exactly one list: the list block is that wrapper (unless the client decided it, or
 		// a rule makes the wrapper one block that takes its children in, such as a drawer's navigation).
 		const r = cls.classify( e, parentBlock );
@@ -338,6 +359,17 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const fieldRead = itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: e.key, inventory, factRecord, rootComponent, calibrated: calSettings( block ), finder, byKey: m.byKey } );
 		Object.assign( slots, fieldRead.slots );
 		fieldRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...fieldRead.notes ] );
+		// A pinned track's block reads its header row's pieces at its own parts, takes the hint's words, and draws the touch strip
+		// the draft swaps in on narrow screens as its width alternative (lib/skeleton-pinned-track.mjs).
+		const pin = block === R.pinnedPanelRow?.block ? pins.find( ( p ) => p.track === tplOf( e ) ) : null;
+		if ( pin ) {
+			const strips = pin.strips.map( ( k ) => m.els.filter( ( x ) => tplOf( x ) === k ) ).filter( ( list ) => 1 === list.length ).map( ( [ x ] ) => x );
+			const pinRead = trackReads( { rule: R.pinnedPanelRow, db, block, e, panel: panelOfTrack.get( e.key ) ?? null, strips, m, finder, calibrated: calSettings( block ) } );
+			Object.assign( slots, pinRead.slots );
+			Object.assign( a, pinRead.attributes );
+			pinRead.widthAlternatives.length && ( node.widthAlternatives = pinRead.widthAlternatives );
+			pinRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...pinRead.notes ] );
+		}
 		// A rule whose block is the draft control itself and draws that control as one of its own parts (`rules.<rule>.selfPart`:
 		// the cart a header's basket button is, whose trigger the button is) reads the control at that part's slot.
 		const self = R[ r.rule ]?.selfPart && db && ! r.action ? partSlots( { db, block, cal: { settings: calSettings( block ) }, part: R[ r.rule ].selfPart, opener: e, m, finder, named: r.triggerParts ? Object.entries( R[ r.rule ].selfPartRoles || {} ).map( ( [ role, part ] ) => ( { part, element: m.byKey[ [].concat( r.triggerParts[ role ] ?? [] )[ 0 ] ] ?? null } ) ) : [] } ) : null;

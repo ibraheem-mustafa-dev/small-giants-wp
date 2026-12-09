@@ -40,14 +40,14 @@ const savedPageMap = ( repo, client ) => {
 	return fs.existsSync( file ) ? withSiteIds( { repo, client, rows: JSON.parse( fs.readFileSync( file, 'utf8' ) ).pageMap || [] } ) : [];
 };
 
-// o: { client, db, repo?, skeletons (intake.json's `skeletons`: { <slug>: { id, kind, name } }), motion? (loopingKeys), picks? ({ surface: { key:
+// o: { client, db, repo?, skeletons (intake.json's `skeletons`: { <slug>: { id, kind, name } }), motion? (loopingKeys), animations? (the intake motion inventory, `inventory.animations`: lib/skeleton-pinned-track.mjs reads its records), picks? ({ surface: { key:
 // decision } }), useBuilt? (false proposes even a surface the client built, to measure the rules on it), breakpoints? (intake.json's
 // `breakpoints`; the saved file's by default), pageMap? (intake.json's `pageMap`; the saved file's by default), propose? (the proposer; proposeSkeleton by default), cache? (the calibration cache folder; the route's own by default), allowMissingPaint? (blocks that may go without default paint, --allow-missing-paint) }. Each surface is proposed with the context `skeleton.mjs propose` passes
 // (lib/skeleton-context.mjs::proposalContext): its handoff states, the thresholds, and the calibration keys and settings.
 // A surface whose proposed skeleton uses a block with no default look for the client stops the run (lib/skeleton-context.mjs::assertSkeletonPaints).
 // Returns { surfaces: { <slug>: { kind, name, built, rows, counts, problems, skeleton } }, missing: [slug], absorbed: { <slug>: { into (the header surface's slug), root (the strip's root key) } } }; throws when
 // the decisions data is not sound (lib/skeleton-facts.mjs::decisionsProblems), as the intake run refuses it.
-export function rerunSkeletons( { client, db, repo = REPO, skeletons, motion = new Set(), picks = {}, useBuilt = true, breakpoints = savedBreakpoints( repo, client ), pageMap = savedPageMap( repo, client ), propose = proposeSkeleton, cache = undefined, allowMissingPaint = [] } ) {
+export function rerunSkeletons( { client, db, repo = REPO, skeletons, motion = new Set(), animations = null, picks = {}, useBuilt = true, breakpoints = savedBreakpoints( repo, client ), pageMap = savedPageMap( repo, client ), propose = proposeSkeleton, cache = undefined, allowMissingPaint = [] } ) {
 	const dir = path.join( repo, 'sites', client, 'build', 'intake', 'inventories' );
 	const builtFile = path.join( repo, 'sites', client, 'build', 'skeleton', 'built-surfaces.json' );
 	const built = useBuilt && fs.existsSync( builtFile ) ? JSON.parse( fs.readFileSync( builtFile, 'utf8' ) ).surfaces || {} : {};
@@ -86,7 +86,7 @@ export function rerunSkeletons( { client, db, repo = REPO, skeletons, motion = n
 		}
 		const b = built[ s.id ] || built[ s.slug ] || null;
 		const ctx = proposalContext( { repo, client, slug: s.slug, id: s.id, breakpoints, cache } );
-		const r = propose( { inventory, facts, surface: s.slug, surfaceKind: s.kind, surfaceName: s.name, built: b, motion, clientDecisions, picks: picks[ s.slug ] || {}, ...ctx, db, pageMap, surfaceId: s.id, surfaceRoute: s.route } );
+		const r = propose( { inventory, facts, surface: s.slug, surfaceKind: s.kind, surfaceName: s.name, built: b, motion, animations, clientDecisions, picks: picks[ s.slug ] || {}, ...ctx, db, pageMap, surfaceId: s.id, surfaceRoute: s.route } );
 		assertSkeletonPaints( { skeleton: r.skeleton, client, what: `skeleton ${ s.slug }`, cache, allow: allowMissingPaint } );
 		r.proposal.stripRoots?.forEach( ( k ) => absorbedKeys.set( k, s.slug ) );
 		out[ s.slug ] = { kind: s.kind, name: s.name, built: b, rows: r.proposal.rows, counts: r.proposal.counts, problems: r.problems, skeleton: r.skeleton, entry: entryOf( s.slug, skeletons[ s.slug ], r, inventory ), fingerprints: fingerprintsOf( inventory ) };
@@ -112,7 +112,7 @@ export const blocksOfRows = ( skeletons ) => [ ...new Set( Object.values( skelet
 // the proposal itself builds each missing look on its own, minutes a block. Returns { intake, missing, before, after }.
 export function refreshIntakeSkeletons( { intake, client, db, repo = REPO, allowMissingPaint = [], prepare = prepareLooks, propose = undefined } ) {
 	prepare( blocksOfRows( intake.skeletons ), client, { repo } );
-	const run = rerunSkeletons( { client, db, repo, allowMissingPaint, propose, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), breakpoints: intake.breakpoints || [], pageMap: withSiteIds( { repo, client, rows: intake.pageMap || [] } ) } );
+	const run = rerunSkeletons( { client, db, repo, allowMissingPaint, propose, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), animations: intake.inventory?.animations ?? null, breakpoints: intake.breakpoints || [], pageMap: withSiteIds( { repo, client, rows: intake.pageMap || [] } ) } );
 	const entries = Object.keys( intake.skeletons ).filter( ( slug ) => ! run.absorbed[ slug ] ).map( ( slug ) => run.surfaces[ slug ]?.entry || { surface: slug, ...intake.skeletons[ slug ] } );
 	const c = collapseSkeletons( entries );
 	return { intake: { ...intake, skeletons: c.skeletons }, missing: run.missing, before: c.before, after: c.after };

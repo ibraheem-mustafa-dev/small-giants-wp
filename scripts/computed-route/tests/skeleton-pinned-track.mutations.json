@@ -1,0 +1,116 @@
+[
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "return [ ...by.values() ].filter( ( p ) => p.track )",
+		"replace": "return [ ...by.values() ].filter( ( p ) => false )",
+		"why": "no pinned track is found"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "p[ role ] = undefined === p[ role ] || p[ role ] === key ? key : null;",
+		"replace": "p[ role ] = null;",
+		"why": "no piece is named by its role"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "const barTrack = up && up !== p.section && 1 === kids( up ).length ? up : null;",
+		"replace": "const barTrack = null;",
+		"why": "the bar's track is never the fill's parent, so the track part is not read"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "const ok = !! row && row !== p.section && chain( row ).includes( p.section ) && row !== p.track && ! chain( p.track ).includes( row );",
+		"replace": "const ok = false;",
+		"why": "no header row is found"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "if ( rest.length > 1 || rest.length !== wordy.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a row holding more than its pieces is absorbed as well"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "pieces.hint = wordy[ 0 ] ?? null;",
+		"replace": "pieces.hint = null;",
+		"why": "the hint is never found"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "paths.forEach( ( p ) => ( out.slots[ p ] = finder( el ) ) );",
+		"replace": "",
+		"why": "no piece is read at its part"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "! paths.length && out.notes.push(",
+		"replace": "false && out.notes.push(",
+		"why": "a part with no calibrated slot is not noted"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "words && rule.hint && ( out.attributes[ rule.hint ] = words );",
+		"replace": "",
+		"why": "the hint's words are not written"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "shown.length && shown.every( ( w ) => ! own.has( w ) ) && finder( s )?.tpl",
+		"replace": "shown.length && finder( s )?.tpl",
+		"why": "a strip drawn where the track is too is an alternative as well"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "panel && 'client decision' !== overrides( x, m.words( x ) )?.source && cls.classify",
+		"replace": "panel && cls.classify",
+		"why": "a row the client decided is absorbed as well"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "cls.classify( panel.track, null ).candidates[ 0 ]?.block === R.pinnedPanelRow.block && panelRows.set",
+		"replace": "panelRows.set",
+		"why": "a row beside a track built as another block is absorbed as well"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "absorbSubtree( e, { block: R.pinnedPanelRow.block, key: panel.track.key }, why, 'pinnedPanelRow' );",
+		"replace": "",
+		"why": "the row's pieces are built as their own blocks"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "Object.assign( a, pinRead.attributes );",
+		"replace": "",
+		"why": "the track's block does not take the hint's words"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "pinRead.widthAlternatives.length && ( node.widthAlternatives = pinRead.widthAlternatives );",
+		"replace": "",
+		"why": "the strip is not written as the block's width alternative"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "! Object.values( pp.roles || {} ).includes( 'track' ) && problems.push(",
+		"replace": "false && problems.push(",
+		"why": "a rule naming no track role is valid"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "pp.hint && ! facts.attr( pp.block, pp.hint ) && problems.push(",
+		"replace": "false && problems.push(",
+		"why": "a rule naming a hint setting the block lacks is valid"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "Object.values( pp.parts || {} ).filter( ( c ) => ! facts.q(",
+		"replace": "[].filter( ( c ) => ! facts.q(",
+		"why": "a rule naming parts the block lacks is valid"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "Object.keys( pp.roles || {} ).filter( ( a ) => ! facts.attr( pp.block, a ) )",
+		"replace": "[].filter( ( a ) => ! facts.attr( pp.block, a ) )",
+		"why": "a rule naming settings the block lacks is valid"
+	}
+]

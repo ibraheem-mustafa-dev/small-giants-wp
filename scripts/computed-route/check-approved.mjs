@@ -70,7 +70,7 @@ function main() {
 	assertCurrent( intake, path.join( REPO, 'sites', client, 'handoff' ), { label: `sites/${ client }/build/intake/intake.json` } );
 	const approved = JSON.parse( fs.readFileSync( path.join( dir, 'approved-decisions.json' ), 'utf8' ) );
 	const db = openDb();
-	const run = rerunSkeletons( { client, db, repo: REPO, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), useBuilt: ! flags.includes( '--no-built' ), allowMissingPaint: allowMissingPaintArg( flags ) } );
+	const run = rerunSkeletons( { client, db, repo: REPO, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), animations: intake.inventory?.animations ?? null, useBuilt: ! flags.includes( '--no-built' ), allowMissingPaint: allowMissingPaintArg( flags ) } );
 	db.close();
 
 	const rows = {};

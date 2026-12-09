@@ -169,6 +169,15 @@ export function decisionsProblems( facts ) {
 		known( x.block, `rules.homeLink.linkSlots[${ i }]` );
 		( ! facts.attr( x.block, x.setting ) || ! /^\.\S/.test( x.slot || '' ) ) && problems.push( `rules.homeLink.linkSlots[${ i }] must name a setting ${ x.block } has and a slot path of its element` );
 	} );
+	// A pinned track's header row names a block, settings it has for each role and the hint, and css_elements it has for each piece.
+	const pp = r.pinnedPanelRow;
+	if ( pp ) {
+		known( pp.block, 'rules.pinnedPanelRow' );
+		Object.keys( pp.roles || {} ).filter( ( a ) => ! facts.attr( pp.block, a ) ).forEach( ( a ) => problems.push( `rules.pinnedPanelRow.roles must name settings ${ pp.block } has (${ a })` ) );
+		! Object.values( pp.roles || {} ).includes( 'track' ) && problems.push( 'rules.pinnedPanelRow.roles must name the setting that is the track' );
+		pp.hint && ! facts.attr( pp.block, pp.hint ) && problems.push( `rules.pinnedPanelRow.hint must name a setting ${ pp.block } has (${ pp.hint })` );
+		Object.values( pp.parts || {} ).filter( ( c ) => ! facts.q( 'SELECT 1 AS x FROM block_attributes WHERE block_slug = ? AND css_element = ? LIMIT 1', pp.block, c ).length ).forEach( ( c ) => problems.push( `rules.pinnedPanelRow.parts must name css_elements ${ pp.block } has (${ c })` ) );
+	}
 	// An item-field slot names a block with the item key it reads and css_elements the block's settings sit on.
 	( r.itemFieldSlots?.blocks || [] ).forEach( ( x, i ) => {
 		known( x.block, `rules.itemFieldSlots.blocks[${ i }]` );

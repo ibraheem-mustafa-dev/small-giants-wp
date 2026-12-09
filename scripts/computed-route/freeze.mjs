@@ -86,7 +86,7 @@ async function proposeClient( client, useBuilt, repo = REPO, allowMissingPaint =
 	const intake = JSON.parse( fs.readFileSync( file, 'utf8' ) );
 	const db = openDb();
 	try {
-		return proposalsOf( rerunSkeletons( { client, db, repo, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), useBuilt, allowMissingPaint } ).surfaces );
+		return proposalsOf( rerunSkeletons( { client, db, repo, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), animations: intake.inventory?.animations ?? null, useBuilt, allowMissingPaint } ).surfaces );
 	} finally {
 		db.close();
 	}
