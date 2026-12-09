@@ -91,6 +91,7 @@ import { walkChecked } from './lib/site-check-openers.mjs';
 import { failureClass, failureCounts } from './lib/failure-class.mjs';
 import { walkArgs, walkNone } from './lib/site-run-walk.mjs';
 import { openerRow, openersUnrecorded } from './lib/site-run-opener-row.mjs';
+import { pageMapKeys } from './lib/manifest-build.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
 import { buildThenMarkPost, contentMarked, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
@@ -235,6 +236,14 @@ export function runKeys( surfaces, only, { copies = true } = {} ) {
 	[ ...keys ].forEach( ( k ) => surfaces[ k ].shell && add( `template-${ surfaces[ k ].shell }` ) );
 	keys.includes( 'template-page' ) && Object.keys( surfaces ).filter( ( k ) => 'page' === surfaces[ k ].copy?.from ).forEach( add );
 	return keys;
+}
+
+// The keys whose surface the page map still has, and the `gone` ones. manifest.mjs keeps an entry whose row the page map dropped (a pick builder
+// read as a choice flow once, now part of its page): no page of the clone holds it, and its post id is the one it had when it was last written,
+// on whichever site that was, so it is neither built nor compared.
+export function keysInMap( keys, rows ) {
+	const inMap = pageMapKeys( rows );
+	return { keys: keys.filter( ( k ) => inMap.has( k ) ), gone: keys.filter( ( k ) => ! inMap.has( k ) ) };
 }
 
 // The copy trees from the pass's Filled trees (`filled`: surface key -> tree): { slug: { tree, shell } } for every
@@ -459,7 +468,7 @@ async function siteRun( argv, openRecord ) {
 	// --allow-missing-paint <blocks> (lib/paint-gate.mjs): passed to propose, fill, solve and apply, each of which prints the blocks it used without default paint.
 	const allowMissingPaint = allowMissingPaintArg( argv );
 	allowMissingPaint.length && console.log( `site-run: --allow-missing-paint ${ allowMissingPaint.join( ',' ) }: a stage whose tree uses one of these without default paint prints it in its log, and Fill's report lists it` );
-	const keys = runKeys( surfaces, only, { copies: withCopies } );
+	const { keys, gone } = keysInMap( runKeys( surfaces, only, { copies: withCopies } ), rows );
 	// A page map older than the reader that builds it runs the stages that read it on missing openers and flows: stop, naming the regenerating command.
 	const staleMap = stages.some( ( s ) => PAGE_MAP_STAGES.includes( s ) ) ? pageMapStaleProblem( { repo: REPO, client } ) : '';
 	if ( staleMap ) {
@@ -489,6 +498,7 @@ async function siteRun( argv, openRecord ) {
 		save();
 		console.log( stageLine( key, stage, record ) );
 	};
+	gone.forEach( ( k ) => note( k, 'run', true, 0, null, 'the page map has no row for it, so no page of the clone holds it: its surfaces.json entry is left from an earlier page map and can be deleted', true ) );
 	// A marker the run could not write (lib/site-build-apply.mjs::markPost, ::markTree) is a line in the run's output, never a failed stage.
 	const markerNote = ( key ) => ( said ) => console.log( `${ key } note: ${ said }` );
 	// One draft server per draft file, serving that file as its index (a page-file draft has one file per page; a hash or

@@ -6,5 +6,8 @@
 	{ "file": "site-run.mjs", "find": "const postSlug = entry.fromPost ?? ( entry.contentOnly ? key : null );", "replace": "const postSlug = entry.fromPost ?? null;", "why": "a content-only post is not read at its own row" },
 	{ "file": "site-run.mjs", "find": "const named = entry.draftRoute && ! postSlug ?", "replace": "const named = false ?", "why": "a form's live address is not the page carrying its draftRoute" },
 	{ "file": "site-run.mjs", "find": "( 'home' !== own.route ? at( own.route ) : '' )", "replace": "at( own.route )", "why": "the home page gets a hash" },
-	{ "file": "site-run.mjs", "find": "const skip = entry.noDraft ?? (", "replace": "const skip = (", "why": "a WooCommerce page the draft has no page for is read and fails instead of being skipped" }
+	{ "file": "site-run.mjs", "find": "const skip = entry.noDraft ?? (", "replace": "const skip = (", "why": "a WooCommerce page the draft has no page for is read and fails instead of being skipped" },
+  {"file": "site-run.mjs", "find": "keys: keys.filter( ( k ) => inMap.has( k ) )", "replace": "keys", "why": "an entry the page map dropped is run on the home page"},
+  {"file": "site-run.mjs", "find": "gone.forEach( ( k ) => note( k, 'run', true,", "replace": "gone.forEach( ( k ) => void ( k, 'run', true,", "why": "a dropped entry is left out without a word"},
+  {"file": "lib/manifest-build.mjs", "find": "...copies.map( ( c ) => c.key ) ] );\n\n// The fields", "replace": "] );\n\n// The fields", "why": "the template copies are read as dropped entries"}
 ]

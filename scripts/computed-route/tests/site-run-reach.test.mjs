@@ -2,7 +2,8 @@
 // when its rule breaks.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { surfaceReach } from '../site-run.mjs';
+import fs from 'node:fs';
+import { keysInMap, surfaceReach } from '../site-run.mjs';
 
 const row = ( o ) => ( { parent: null, template: null, postType: 'page', ...o } );
 const ROWS = [
@@ -55,4 +56,15 @@ test( 'MUST FAIL: a surface the manifest marks noDraft (a WooCommerce page with 
 	const r = surfaceReach( { key: 'cart', entry: { noDraft: why }, skel: null, rows: [ row( { slug: 'cart', route: null, template: 'cart' } ) ] } );
 	assert.equal( r.skip, why );
 	assert.equal( surfaceReach( { key: 'cart', entry: {}, skel: null, rows: [ row( { slug: 'cart', route: null, template: 'cart' } ) ] } ).skip, null, 'negative control: without the mark it is read' );
+} );
+
+// On 9 December 2026 a choice flow the page map had dropped was still in surfaces.json, with the post id of another site: the run
+// compared it with the home page, where 217 of 217 pairs were live-missing.
+test( 'MUST FAIL WITHOUT THE RULE: an entry the page map no longer has a row for is not run, and the run says so', () => {
+	const rows = [ row( { slug: 'about', route: 'about' } ), row( { slug: 'choice-flow-lenses', postType: 'sgs_choice_flow' } ) ];
+	const r = keysInMap( [ 'about', 'flow-choice-flow-lenses', 'flow-choice-flow-dropped', 'template-404' ], rows );
+	assert.deepEqual( r, { keys: [ 'about', 'flow-choice-flow-lenses', 'template-404' ], gone: [ 'flow-choice-flow-dropped' ] } );
+	const src = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
+	assert.match( src, /const \{ keys, gone \} = keysInMap\( runKeys\( surfaces, only, \{ copies: withCopies \} \), rows \);/ );
+	assert.match( src, /gone\.forEach\( \( k \) => note\( k, 'run', true, 0, null, 'the page map has no row for it[^']*', true \) \);/ );
 } );

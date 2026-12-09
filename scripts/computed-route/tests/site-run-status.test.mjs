@@ -101,7 +101,7 @@ test( 'MUST FAIL: the command records not-run stages, returns the exit code, nam
 	assert.match( source, /main\( process\.argv\.slice\( 2 \) \)\.then\( \( code \) => \{\n\t\tprocess\.exitCode = code;/ );
 	assert.match( source, /if \( missingInputs\.length \) \{\n\t\tthrow new Error\( missingInputs\.join\( '\\n' \) \);\n\t\}\n\tconst dir = path\.join/ );
 	assert.match( source, /if \( ! recorded && ! withCopies \) \{\n\t\t\t\treturn note\( key, 'build', false, 0, `--no-copies: no \$\{ entry\.shell \} shell is recorded/ );
-	assert.match( source, /const keys = runKeys\( surfaces, only, \{ copies: withCopies \} \);/ );
+	assert.match( source, /= keysInMap\( runKeys\( surfaces, only, \{ copies: withCopies \} \), rows \);/ );
 	assert.ok( ! /--skip-stages/.test( source ), 'the header names no flag main never reads' );
 	assert.match( source, /\[--no-copies\] \[--strict\]/ );
 } );

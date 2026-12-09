@@ -157,8 +157,8 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "const keys = runKeys( surfaces, only, { copies: withCopies } );",
-		"replace": "const keys = runKeys( surfaces, only );",
+		"find": "const { keys, gone } = keysInMap( runKeys( surfaces, only, { copies: withCopies } ), rows );",
+		"replace": "const { keys, gone } = keysInMap( runKeys( surfaces, only ), rows );",
 		"why": "--no-copies is not passed on"
 	}
 ]

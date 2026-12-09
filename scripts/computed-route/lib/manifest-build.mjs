@@ -252,6 +252,9 @@ export function templateSurfaces( rows ) {
 	return out;
 }
 
+// The surface keys a page map gives: each row's own, and each template copy's.
+export const pageMapKeys = ( rows, copies = templateSurfaces( rows ) ) => new Set( [ ...rows.flatMap( ( r ) => { try { return [ surfaceKey( r ) ]; } catch { return []; } } ), ...copies.map( ( c ) => c.key ) ] );
+
 // The fields of a generated entry that say where the surface lives: the site, its credentials and the post or template it builds.
 // They follow this run's page map and --site, never a kept entry's, so an entry kept from another copy of the site (its post
 // ids belong to that copy) points at this site's posts once the manifest is applied.
@@ -288,7 +291,7 @@ export function buildManifest( { client, site, rows, records, intake = null, fac
 		}
 	}
 	const shellOf = new Map( copies.filter( ( c ) => 'pages' === c.copy.from ).flatMap( ( c ) => c.copy.surfaces.map( ( k ) => [ k, c.slug ] ) ) );
-	const mapKeys = new Set( [ ...rows.flatMap( ( r ) => { try { return [ surfaceKey( r ) ]; } catch { return []; } } ), ...copies.map( ( c ) => c.key ) ] );
+	const mapKeys = pageMapKeys( rows, copies );
 	out.stale = Object.keys( existing ).filter( ( k ) => ! mapKeys.has( k ) );
 	// A template copy is a surface of its own beside the rows: a page-map row giving its key is a clash.
 	const claim = ( key, what ) => {
