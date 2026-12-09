@@ -298,6 +298,15 @@ function compoundHolds( text, path, look ) {
 	return [ ...functionals( text, 'is' ), ...functionals( text, 'where' ) ].every( ( alts ) => alts.some( ( a ) => false !== one( a ) ) );
 }
 
+// A rule whose subject names a modifier of the part (`.sgs-breadcrumbs__item--current`, the current crumb) paints only the
+// part's elements that carry the modifier: of the part's paths, those whose element carries every such modifier class, when
+// the look draws one; else the part's paths, as before (a modifier the default look draws on no element).
+function modifierPaths( own, part, subject, look ) {
+	const mods = ownClasses( subject ).filter( ( k ) => k.startsWith( `${ part }--` ) );
+	const carry = mods.length ? own.filter( ( p ) => mods.every( ( k ) => ( look?.pathClasses?.[ p ] || [] ).includes( k ) ) ) : [];
+	return carry.length ? carry : own;
+}
+
 // The look's paths a record row paints. The record names the nearest part the rule reaches; its selector says whether the
 // rule's subject is that part or an element below it (a container's grid item padding: `.sgs-container--grid >
 // .sgs-container__inner > :not(…)`, the inner's children; a text indent: `.sgs-x :is(p, .wp-block-sgs-text) + :is(…)`,
@@ -316,7 +325,10 @@ export function rowPaths( row, look, block ) {
 	// The root is named by its own class, its wp-block class or one of its modifiers (`.sgs-container--grid`).
 	const names = ( c ) => ( 'ROOT' === part ? ownClasses( c.text ).some( ( k ) => k === `sgs-${ short }` || k === `wp-block-sgs-${ short }` || k.startsWith( `sgs-${ short }--` ) ) : ownClasses( c.text ).includes( part ) );
 	const at = comps.map( names ).lastIndexOf( true );
-	if ( at < 0 || at === comps.length - 1 ) {
+	if ( at < 0 ) {
+		return modifierPaths( own, part, comps.at( -1 ).text, look );
+	}
+	if ( at === comps.length - 1 ) {
 		return own;
 	}
 	const rest = comps.slice( at + 1 );

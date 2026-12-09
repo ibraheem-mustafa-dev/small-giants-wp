@@ -13,7 +13,7 @@ import { inventoryModel } from './skeleton-model.mjs';
 import { listArrangement } from './skeleton-arrangement.mjs';
 import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
 import { shownAt } from './fill-width-gate.mjs';
-import { collapsePoint, childSlots, unitSlots, slideSlots } from './skeleton-child-slots.mjs';
+import { collapsePoint, childSlots, unitSlots, slideSlots, trailSlots } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads } from './skeleton-pinned-track.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
@@ -421,10 +421,19 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		Object.keys( slotReveals ).length && ( node.draftSlotReveals = slotReveals );
 		if ( drawn ) {
 			// The calibrated child slots of a block that draws its children (a nav's resting and current item link).
-			const cfg = ( R.drawsChildren?.blocks || [] ).find( ( d ) => d.block === block )?.childSlots;
+			const listed = ( R.drawsChildren?.blocks || [] ).find( ( d ) => d.block === block );
+			const cfg = listed?.childSlots;
 			const cs = childSlots( { cfg, items: m.blockKids( e ), m, finder, settings: cfg ? calSettings( block ) : {}, states } );
 			Object.keys( cs.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...cs.slots }, row.slots = { ...row.slots, ...cs.slots } );
-			const notes = [ ...cs.notes, ...( collapse?.note ? [ collapse.note ] : [] ) ];
+			// A block that draws a trail of links (a breadcrumb) reads its crumb, separator and current parts at the draft's own
+			// pieces, and the trail's words where its settings hold them (rules.drawsChildren `trail`).
+			const address = ( x ) => ( ( r ) => ( 'address' === r.kind ? r.value : null ) )( siteLink( x?.attrs?.href ?? '', x ) );
+			// The page the trail is on: the surface's own route, read as the draft's links are (a site path counts).
+			const here = listed?.trail && surfaceRoute ? ( ( r ) => ( [ 'address', 'site' ].includes( r.kind ) ? r.value : null ) )( siteLink( surfaceRoute, { ...e, attrs: { href: surfaceRoute } } ) ) : null;
+			const ts = trailSlots( { cfg: listed?.trail, host: e, m, finder, settings: listed?.trail ? calSettings( block ) : {}, address, here } );
+			Object.keys( ts.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...ts.slots }, row.slots = { ...row.slots, ...ts.slots } );
+			Object.assign( node.attributes, ts.attributes );
+			const notes = [ ...cs.notes, ...ts.notes, ...( collapse?.note ? [ collapse.note ] : [] ) ];
 			notes.length && ( row.slotNotes = notes );
 			absorbSubtree( e, { block, key: e.key, wordBound: top.wordBound }, drawn, r.rule || 'drawsChildren', node, parentBlock );
 			// A phrasing child the rich text holds in the format its style draws (a struck-through price) is read by that format.

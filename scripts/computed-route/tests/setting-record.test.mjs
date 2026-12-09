@@ -471,3 +471,23 @@ test( 'MUST FAIL: a layout setting measured only on a content band the default l
 	const noBand = loadRecord( BLOCK, CLIENT, { db: fixtureDb( rows, { attrs: attrs.slice( 1 ) } ), dir: lookDir(), build: false } );
 	assert.equal( noBand.settings.justifyContent, undefined );
 } );
+
+// A rule whose subject names a modifier of its part paints only the part's elements that carry it (lib/setting-record.mjs::
+// modifierPaths): a breadcrumb's current-crumb colour (`.sgs-breadcrumbs__item--current`) is on the last item, never the first.
+const ITEM1 = '.sgs-demo__list > .sgs-demo__item:nth-of-type(1)';
+const ITEM2 = '.sgs-demo__list > .sgs-demo__item:nth-of-type(2)';
+const ITEMS = {
+	elements: { '': at( { _tag: 'nav' } ), '.sgs-demo__list': at( { _tag: 'ol' } ), [ ITEM1 ]: at( { _tag: 'li' } ), [ ITEM2 ]: at( { _tag: 'li' } ) },
+	pathClasses: { '': [ 'sgs-demo' ], '.sgs-demo__list': [ 'sgs-demo__list' ], [ ITEM1 ]: [ 'sgs-demo__item' ], [ ITEM2 ]: [ 'sgs-demo__item', 'sgs-demo__item--current' ] },
+};
+test( 'MUST FAIL: a rule naming the part\'s modifier paints the part\'s elements that carry it', () => {
+	const at2 = ( selector ) => rowPaths( { part: 'sgs-demo__item', selector }, ITEMS, BLOCK );
+	assert.deepEqual( at2( '.sgs-demo__item--current' ), [ ITEM2 ] );
+	assert.deepEqual( at2( '.sgs-demo .sgs-demo__item--current' ), [ ITEM2 ], 'a descendant subject' );
+	assert.deepEqual( at2( '.sgs-demo__item--open' ), [ ITEM1, ITEM2 ], 'negative control: a modifier no element carries keeps every item' );
+	assert.deepEqual( at2( '.sgs-other--current' ), [ ITEM1, ITEM2 ], 'negative control: another part\'s modifier is no filter' );
+	assert.deepEqual( at2( '.sgs-demo__item--current.is-open' ), [ ITEM2 ], 'a class beside the modifier that is no modifier of the part is no filter' );
+	const db = fixtureDb( [ { setting: 'currentColour', part: 'sgs-demo__item', props: [ 'color' ] } ] );
+	db.prepare( 'UPDATE setting_placements SET selector = ? WHERE setting = ?' ).run( '.sgs-demo__item--current', 'currentColour' );
+	assert.deepEqual( loadRecord( BLOCK, CLIENT, { db, dir: lookDir( ITEMS ), build: false } ).settings.currentColour.slots, [ ITEM2 ] );
+} );

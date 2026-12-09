@@ -47,6 +47,76 @@ export function childSlots( { cfg, items, m, finder, settings = {}, states = [] 
 	return out;
 }
 
+// A trail of links (a breadcrumb trail): the draft element's pieces in reading order, each a link, a separator or the plain
+// words that end it. A piece is an element with no children (an svg counts whole) that the draft shows; a separator is a piece
+// whose words hold no letter or digit (a typed `/`, `>` or `›`) or an svg, set between two crumbs; a crumb is any other piece
+// with words, a link when it is an `a` or sits in one; the last crumb is the current one when it is no link. Null when the
+// pieces are no trail: no link, no separator between two crumbs, or the last crumb a link (a row of links, not a trail).
+export function trailOf( host, m ) {
+	const shown = ( x ) => ! x.visible || Object.values( x.visible ).some( Boolean );
+	const pieces = [];
+	const walk = ( e, inLink ) => m.kids( e ).filter( shown ).forEach( ( k ) => {
+		const link = inLink || 'a' === k.tag;
+		if ( 'svg' === k.tag || ! m.kids( k ).length ) {
+			pieces.push( { el: inLink && 'a' !== k.tag ? inLink : k, link, words: String( k.words ?? '' ).trim(), svg: 'svg' === k.tag } );
+			return;
+		}
+		walk( k, inLink || ( 'a' === k.tag ? k : null ) );
+	} );
+	walk( host, null );
+	const glyph = ( p ) => p.svg || ( '' !== p.words && ! /[\p{L}\p{N}]/u.test( p.words ) );
+	const crumbs = pieces.filter( ( p ) => ! glyph( p ) && '' !== p.words );
+	const links = crumbs.filter( ( p ) => p.link );
+	const last = crumbs.at( -1 );
+	const between = pieces.filter( ( p, i ) => glyph( p ) && pieces.slice( 0, i ).some( ( q ) => crumbs.includes( q ) ) && pieces.slice( i + 1 ).some( ( q ) => crumbs.includes( q ) ) );
+	if ( ! links.length || ! between.length || ! last || last.link ) {
+		return null;
+	}
+	return { links: links.map( ( p ) => p.el ), separators: between.map( ( p ) => p.el ), current: last.el, glyph: between.find( ( p ) => ! p.svg )?.words ?? null };
+}
+
+// draftSlots and settings for a block that draws a trail of links (rules.drawsChildren `trail`: { link, separator, current }
+// the settings measured on a crumb's link, the separator and the current crumb; homeLabel, middleLabel, middleUrl, glyph the
+// settings that hold the first crumb's words, the one crumb between it and the current one, and the separator's text). Each
+// part is read at the draft's own piece (lib/skeleton-child-slots.mjs::trailOf): a crumb's link at the first link, the
+// separator at the first separator, the current crumb at the plain words that end the trail. The first link is the home crumb
+// when it goes to the site's front page (`address( link )` '/'); one link after it is the middle crumb, unless it goes to the
+// page the trail is on (`here`, the page's own address: the draft repeats the current page as a link, and the block's current
+// crumb already names it). Returns { slots, attributes, notes }.
+export function trailSlots( { cfg, host, m, finder, settings = {}, address = () => null, here = null } ) {
+	const out = { slots: {}, attributes: {}, notes: [] };
+	if ( ! cfg ) {
+		return out;
+	}
+	const t = trailOf( host, m );
+	if ( ! t ) {
+		out.notes.push( 'the draft element is no trail of links (no link, no separator between two crumbs, or a link ends it), so no crumb part is read' );
+		return out;
+	}
+	const place = ( name, el, what ) => {
+		const slot = settings[ name ]?.slot;
+		slot ? out.slots[ slot ] = finder( el ) : out.notes.push( `the setting record places no ${ name }, so the ${ what } is not read` );
+	};
+	place( cfg.link, t.links[ 0 ], 'crumb link' );
+	place( cfg.separator, t.separators[ 0 ], 'separator' );
+	place( cfg.current, t.current, 'current crumb' );
+	const home = '/' === address( t.links[ 0 ] );
+	const after = t.links.slice( home ? 1 : 0 );
+	const bare = ( v ) => String( v ?? '' ).replace( /^\/+|\/+$/g, '' );
+	const middle = after.filter( ( x ) => null == here || bare( address( x ) ) !== bare( here ) );
+	after.length > middle.length && out.notes.push( 'a crumb links to the page the trail is on, so it is not written as the middle crumb' );
+	home && cfg.homeLabel && ( out.attributes[ cfg.homeLabel ] = String( t.links[ 0 ].words ?? '' ).trim() );
+	if ( 1 === middle.length && cfg.middleLabel ) {
+		out.attributes[ cfg.middleLabel ] = String( middle[ 0 ].words ?? '' ).trim();
+		const url = address( middle[ 0 ] );
+		url && cfg.middleUrl && ( out.attributes[ cfg.middleUrl ] = url );
+	} else if ( middle.length > 1 ) {
+		out.notes.push( `the trail has ${ middle.length } crumbs between home and the current one; the block draws one, so they are not written` );
+	}
+	t.glyph && cfg.glyph && ( out.attributes[ cfg.glyph ] = t.glyph );
+	return out;
+}
+
 // The first step of a calibrated path (the fixture child it sits under), and the path's other steps.
 const stepsOf = ( p ) => String( p ?? '' ).split( /\s*>\s*/ ).filter( Boolean );
 

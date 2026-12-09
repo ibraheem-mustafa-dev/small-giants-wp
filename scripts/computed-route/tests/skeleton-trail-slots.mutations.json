@@ -1,0 +1,92 @@
+[
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "const glyph = ( p ) => p.svg || ( '' !== p.words && ! /[\\p{L}\\p{N}]/u.test( p.words ) );",
+		"replace": "const glyph = ( p ) => p.svg;",
+		"why": "a typed separator is taken as a crumb"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "if ( ! links.length || ! between.length || ! last || last.link ) {",
+		"replace": "if ( ! links.length || ! last ) {",
+		"why": "a row of links, or crumbs with no separator, is taken as a trail"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "if ( ! links.length || ! between.length || ! last || last.link ) {",
+		"replace": "if ( ! between.length || ! last || last.link ) {",
+		"why": "words with no link between them are taken as a trail"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "if ( 'svg' === k.tag || ! m.kids( k ).length ) {",
+		"replace": "if ( ! m.kids( k ).length ) {",
+		"why": "an svg separator's inner paths are read as pieces"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "pieces.push( { el: inLink && 'a' !== k.tag ? inLink : k,",
+		"replace": "pieces.push( { el: k,",
+		"why": "a link's inner words are read in place of the link"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "place( cfg.current, t.current, 'current crumb' );",
+		"replace": "",
+		"why": "the current crumb is not read"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "place( cfg.separator, t.separators[ 0 ], 'separator' );",
+		"replace": "place( cfg.separator, t.links[ 0 ], 'separator' );",
+		"why": "the separator is read at a link"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "const home = '/' === address( t.links[ 0 ] );",
+		"replace": "const home = true;",
+		"why": "a first link that leaves the home page is taken as home"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "if ( 1 === middle.length && cfg.middleLabel ) {",
+		"replace": "if ( middle.length && cfg.middleLabel ) {",
+		"why": "one of several middle crumbs is written as the only one"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "t.glyph && cfg.glyph && ( out.attributes[ cfg.glyph ] = t.glyph );",
+		"replace": "",
+		"why": "the separator's text is not written"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "slot ? out.slots[ slot ] = finder( el ) : out.notes.push(",
+		"replace": "slot ? out.slots[ slot ] = finder( el ) : out.slots[ name ] = finder( el ) || out.notes.push(",
+		"why": "a setting the record does not place is read at its name"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "Object.keys( ts.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...ts.slots }, row.slots = { ...row.slots, ...ts.slots } );",
+		"replace": "",
+		"why": "the propose step drops the trail's part slots"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"block\": \"sgs/breadcrumbs\",",
+		"replace": "\"block\": \"sgs/breadcrumbs-off\",",
+		"why": "the breadcrumb is not listed as drawing its children"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "const middle = after.filter( ( x ) => null == here || bare( address( x ) ) !== bare( here ) );",
+		"replace": "const middle = after;",
+		"why": "a crumb to the page itself is written as the middle crumb"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "bare( address( x ) ) !== bare( here )",
+		"replace": "address( x ) !== here",
+		"why": "a page path written without its slashes is taken as another page"
+	}
+]

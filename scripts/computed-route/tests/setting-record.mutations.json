@@ -16,7 +16,7 @@
 	{"file": "lib/setting-record.mjs", "find": "\treturn Array.isArray( rows ) && rows.some( ( r ) => [ 'shop', 'product' ].includes( r?.postType ) );", "replace": "\treturn Array.isArray( rows ) && rows.length > 0;", "why": "every client with a page map is read as running a shop"},
 	{"file": "lib/setting-record.mjs", "find": "\treturn Array.isArray( rows ) && rows.some( ( r ) => [ 'shop', 'product' ].includes( r?.postType ) );", "replace": "\treturn Array.isArray( rows ) && rows.some( ( r ) => 'shop' === r?.postType );", "why": "a client selling products with no shop page is read as running none"},
 	{"file": "lib/setting-record.mjs", "find": "\tconst pathsOf = ( r ) => rowPaths( r, look, block );", "replace": "\tconst pathsOf = ( r ) => partPaths( r.part, look );", "why": "a rule's subject below its part is read as the part"},
-	{"file": "lib/setting-record.mjs", "find": "\tif ( at < 0 || at === comps.length - 1 ) {\n\t\treturn own;", "replace": "\tif ( at < 0 || at <= comps.length - 1 ) {\n\t\treturn own;", "why": "every selector keeps the part as the subject"},
+	{"file": "lib/setting-record.mjs", "find": "\tif ( at === comps.length - 1 ) {\n\t\treturn own;", "replace": "\tif ( at <= comps.length - 1 ) {\n\t\treturn own;", "why": "every selector keeps the part as the subject"},
 	{"file": "lib/setting-record.mjs", "find": "\t\treturn '+' === comb ? prev.at( -1 ) === q : prev.includes( q );", "replace": "\t\treturn prev.includes( q );", "why": "the next-sibling combinator reads as any later sibling"},
 	{"file": "lib/setting-record.mjs", "find": "\tif ( functionals( text, 'not' ).flat().some( ( a ) => true === one( a ) ) ) {", "replace": "\tif ( false ) {", "why": "a :not() excludes nothing"},
 	{"file": "lib/setting-record.mjs", "find": "\t\tif ( '>' === comb ) {\n\t\t\treturn parentOf( p ) === q;", "replace": "\t\tif ( '>' === comb ) {\n\t\t\treturn below( q, p );", "why": "a child combinator reads as a descendant"},
@@ -41,5 +41,8 @@
 	{"file": "lib/setting-record.mjs", "find": "onElement.length && ( slots = onElement );", "replace": "void onElement;", "why": "an icon's size would be placed on the shape it also reaches, so the glyph size and the shape size write over each other"},
 	{"file": "lib/setting-record.mjs", "find": "slots.filter( ( p ) => ! owned.has( p ) );", "replace": "slots;", "why": "an icon's glyph size would also be placed on the shape that owns a size of its own"},
 	{"file": "lib/setting-record.mjs", "find": "const slots = drawn.length || ! look || ! row?.css_element ? drawn : conditionalPaths( block, row.css_element, look, elementsOf );", "replace": "const slots = drawn;", "why": "a setting on a conditional part stays unplaced"},
-	{"file": "lib/setting-record.mjs", "find": "filter( ( [ , c ] ) => ( c?.classes || [] ).includes( cls ) )", "replace": "filter( () => true )", "why": "every conditional part takes the setting, whatever its class"}
+	{"file": "lib/setting-record.mjs", "find": "filter( ( [ , c ] ) => ( c?.classes || [] ).includes( cls ) )", "replace": "filter( () => true )", "why": "every conditional part takes the setting, whatever its class"},
+	{"file": "lib/setting-record.mjs", "find": "return modifierPaths( own, part, comps.at( -1 ).text, look );", "replace": "return own;", "why": "a rule naming the part's modifier paints every element of the part"},
+	{"file": "lib/setting-record.mjs", "find": "const mods = ownClasses( subject ).filter( ( k ) => k.startsWith( `${ part }--` ) );", "replace": "const mods = ownClasses( subject );", "why": "another part's modifier filters the part's elements"},
+	{"file": "lib/setting-record.mjs", "find": "return carry.length ? carry : own;", "replace": "return carry;", "why": "a modifier no element carries places nothing"}
 ]
