@@ -84,8 +84,15 @@ final class CommerceLookNewSettingsTest extends TestCase {
 
 	public function test_stack_below_a_width(): void {
 		$css = $this->css( array( 'sgsStackBelow' => '1024px' ), 'cart' );
-		$this->assertStringContainsString( '@media (width < 1024px){.sgs-x.sgs-x .wc-block-components-sidebar-layout{flex-direction:column;}', $css );
-		$this->assertStringContainsString( '.sgs-x.sgs-x .wc-block-components-sidebar-layout.is-large > .wc-block-components-sidebar{width:100%;max-width:none;flex:0 0 auto;padding-left:0;padding-right:0;}}', $css );
+		$this->assertStringContainsString( '@media (width < 1024px){.sgs-x.sgs-x.sgs-x .wc-block-components-sidebar-layout{flex-direction:column;}', $css );
+		// MUST FAIL with the columns keyed on is-large: WooCommerce's script calls a 700px-wide block is-medium while its
+		// container query still sizes the form 65%, so the stacked form kept 455px of 700 (EC-210/212).
+		$this->assertStringContainsString( '.sgs-x.sgs-x.sgs-x .wc-block-components-sidebar-layout > .wc-block-components-main,.sgs-x.sgs-x.sgs-x .wc-block-components-sidebar-layout > .wc-block-components-sidebar{width:100%;max-width:none;flex:0 0 auto;padding-left:0;padding-right:0;}}', $css );
+		$this->assertStringNotContainsString( 'is-large', $css, 'the stacking rule holds whatever width class WooCommerce gives the layout' );
+		// It still out-ranks the column gap's form-column rule (scope plus is-large: four classes) when both are set.
+		$both = $this->css( array( 'sgsStackBelow' => '1024px', 'sgsColumnGap' => array( 'desktop' => '40px' ) ), 'checkout' );
+		$this->assertStringContainsString( '.sgs-x.sgs-x.sgs-x .wc-block-components-sidebar-layout > .wc-block-components-main', $both );
+		$this->assertStringContainsString( '.sgs-x .wc-block-components-sidebar-layout.is-large > .wc-block-components-main', $both );
 		// Negative controls: a percentage or junk is no media width.
 		$this->assertSame( '', $this->css( array( 'sgsStackBelow' => '50%' ), 'cart' ) );
 		$this->assertSame( '', $this->css( array( 'sgsStackBelow' => '1024px){body{display:none' ), 'cart' ) );

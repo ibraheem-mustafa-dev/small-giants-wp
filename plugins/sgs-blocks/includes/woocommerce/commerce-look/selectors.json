@@ -1011,6 +1011,24 @@
 				"viewport": "wide"
 			}
 		},
+		"main_any": {
+			"cart": ".wc-block-components-sidebar-layout > .wc-block-components-main",
+			"checkout": ".wc-block-components-sidebar-layout > .wc-block-components-main",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width (the form column, whatever width class WooCommerce gives the layout: its script calls a 700px-wide block is-medium while its stylesheet's container query still sizes the column 65% there, so a rule that must hold at every width cannot lean on is-large)",
+			"needs": {
+				"basket": "filled"
+			}
+		},
+		"sidebar_any": {
+			"cart": ".wc-block-components-sidebar-layout > .wc-block-components-sidebar",
+			"checkout": ".wc-block-components-sidebar-layout > .wc-block-components-sidebar",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width (the summary column, whatever width class WooCommerce gives the layout; see main_any)",
+			"needs": {
+				"basket": "filled"
+			}
+		},
 		"main_wide": {
 			"cart": ".wc-block-components-sidebar-layout.is-large > .wc-block-components-main",
 			"checkout": ".wc-block-components-sidebar-layout.is-large > .wc-block-components-main",

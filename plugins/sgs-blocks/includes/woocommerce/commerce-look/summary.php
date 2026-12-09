@@ -174,8 +174,11 @@ function sgs_commerce_look_summary_placement_css( array $attrs, string $block, s
 /**
  * The stacking width (`sgsStackBelow`, a CSS length). WooCommerce puts the summary beside the form whenever the block is
  * at least 700px wide; below the set viewport width the block stacks them as WooCommerce's own narrow layout does
- * (one column, both parts full width with no side padding), under the scope class twice so it out-ranks the summary
- * column width and the column gap's form-column rules. Unset prints nothing.
+ * (one column, both parts full width with no side padding). The columns are matched whatever width class WooCommerce
+ * gives the layout (rows `main_any`, `sidebar_any`): its script calls a block exactly 700px wide `is-medium` while its
+ * stylesheet's container query still sizes the form 65% there, so a rule keyed on `is-large` left that width squeezed.
+ * The scope class leads three times so the rule out-ranks the summary column width and the column gap's form-column
+ * rules (scope plus `is-large`). Unset prints nothing.
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
@@ -187,9 +190,9 @@ function sgs_commerce_look_stack_below_css( array $attrs, string $block, string 
 	if ( '' === $below || 1 !== preg_match( '/^\d+(\.\d+)?(px|em|rem)$/', $below ) ) {
 		return '';
 	}
-	$double = $root . $root;
-	$layout = sgs_commerce_look_selector( 'layout', $block, $double );
-	$parts  = implode( ',', array_filter( array( sgs_commerce_look_selector( 'main_wide', $block, $double ), sgs_commerce_look_selector( 'sidebar_wide', $block, $double ) ) ) );
+	$scope  = $root . $root . $root;
+	$layout = sgs_commerce_look_selector( 'layout', $block, $scope );
+	$parts  = implode( ',', array_filter( array( sgs_commerce_look_selector( 'main_any', $block, $scope ), sgs_commerce_look_selector( 'sidebar_any', $block, $scope ) ) ) );
 	if ( '' === $layout || '' === $parts ) {
 		return '';
 	}
