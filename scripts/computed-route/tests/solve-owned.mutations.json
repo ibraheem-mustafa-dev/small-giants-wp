@@ -1,0 +1,32 @@
+[
+	{
+		"file": "solve.mjs",
+		"find": "siblings, ...( owned[ ref ] ? { owned: owned[ ref ] } : {} ) }",
+		"replace": "siblings }",
+		"why": "Solve is not told what the skeleton decided"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "const attempt = ( on, onPath, anyIndex, tag = null, ref = g.ref ) => {",
+		"replace": "const attempt = ( on, onPath, anyIndex, tag = null, ref = 'cr-ref-f-9' ) => {",
+		"why": "the decided settings are looked up on the wrong block"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "...( Object.keys( slots ).length ? { slots } : {} ), ...decided };",
+		"replace": "...( Object.keys( slots ).length ? { slots } : {} ) };",
+		"why": "the origin map drops the decided settings"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "const decided = n.node.decided && Object.keys( n.node.decided ).length ?",
+		"replace": "const decided = true ?",
+		"why": "a node that decided nothing carries an empty decision"
+	},
+	{
+		"file": "lib/solve-loop-body.mjs",
+		"find": ".filter( ( [ , o ] ) => o?.decided && 'object' === typeof o.decided )",
+		"replace": "",
+		"why": "a ref with no decision is listed"
+	}
+]

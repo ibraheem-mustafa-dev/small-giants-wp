@@ -340,7 +340,9 @@ export function originMap( nodes, refs ) {
 			continue;
 		}
 		const slots = Object.fromEntries( Object.entries( n.node.draftSlots || {} ).filter( ( [ , sf ] ) => 'tpl' === finderKind( sf ) ).map( ( [ k, sf ] ) => [ k, sf.tpl ] ) );
-		out[ refs[ n.index ] ] = { tpl: f.tpl, fingerprint: n.node.draftFingerprint || null, ...( Object.keys( slots ).length ? { slots } : {} ) };
+		// The settings the skeleton decided from the draft (`decided`): Solve never writes over them (solve.mjs::writeRound `owned`).
+		const decided = n.node.decided && Object.keys( n.node.decided ).length ? { decided: structuredClone( n.node.decided ) } : {};
+		out[ refs[ n.index ] ] = { tpl: f.tpl, fingerprint: n.node.draftFingerprint || null, ...( Object.keys( slots ).length ? { slots } : {} ), ...decided };
 	}
 	return out;
 }

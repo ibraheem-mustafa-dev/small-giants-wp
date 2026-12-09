@@ -17,6 +17,13 @@ export function rootComponentOf( intake, draftIndex = null ) {
 	return ( drafts.find( ( d ) => draftIndex && d.file === path.basename( draftIndex ) ) || drafts[ 0 ] )?.dc ?? null;
 }
 
+// The settings the skeleton decided for each cr-ref ({ ref: { setting: value } }), from the surface's origin map (`decided`,
+// lib/fill-skeleton.mjs::originMap): a styling answer never writes over them (lib/resolve.mjs::resolve `owned`). {} with no map.
+export function decidedByRef( { repo, client, surface } ) {
+	const origin = readJson( path.join( repo, 'sites', client, 'build', `${ surface }.origin.json` ) ) || {};
+	return Object.fromEntries( Object.entries( origin ).filter( ( [ , o ] ) => o?.decided && 'object' === typeof o.decided ).map( ( [ ref, o ] ) => [ ref, o.decided ] ) );
+}
+
 // { loopBody, note }: loopBody is the hop's ctx.loopBody callback, or null with `note` naming the missing input. repo: the
 // checkout; client, surface: the run's; draftIndex: surfaces.json's `draftIndex` for the surface; readFacts( client ): the
 // fact record (loadFacts, which refuses an invalid or stale record).

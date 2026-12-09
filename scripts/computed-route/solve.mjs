@@ -37,7 +37,7 @@ import { surfaceStateCheck } from './lib/state-live.mjs';
 import { loadReasons, refusalsFor } from './lib/state-map-io.mjs';
 import { walkerLintFault } from './lib/walker-lint.mjs';
 import { hopCanvasSettable } from './lib/cite-emission.mjs';
-import { solveLoopBody } from './lib/solve-loop-body.mjs';
+import { solveLoopBody, decidedByRef } from './lib/solve-loop-body.mjs';
 import { solveLoop } from './lib/solve-loop.mjs';
 import { nothingCompared, uncomparedWidths } from './lib/solve-compared.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
@@ -254,7 +254,7 @@ export function unpaintedBorder( report, g ) {
 	return { gap: 'not-painted', detail: `the draft has no ${ m[ 1 ] } border (${ measured.map( ( w ) => `${ widths[ w ] } ${ styles[ w ] || '' }`.trim() + '@' + w ).join( ', ' ) }): its ${ g.prop } is currentColor and paints nothing` };
 }
 
-export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null, heldBy = {} } ) {
+export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null, heldBy = {}, owned = {} } ) {
 	const { groups, stateConflict, content } = writableGroups( report, stateMap, refused );
 	const writes = [];
 	const gaps = {};
@@ -310,13 +310,14 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 		const siblings = Object.fromEntries( groups.filter( ( o ) => o.ref === g.ref && o.path === g.path && ! o.state && o.prop !== g.prop ).map( ( o ) => [ o.prop, draftValues( report, o.pair, o.prop, false, o.walkerStates, o.pseudo ).perWidth ] ) );
 		// Resolves the group on one block: its own (exact paths), or an enclosing one (anyIndex: paths without their
 		// :nth-of-type steps, since calibration's fixture places the child elsewhere).
-		const attempt = ( on, onPath, anyIndex, tag = null ) => {
+		// A setting the skeleton decided for the block (`owned`, by ref) is never written over: resolve returns an `owned` gap.
+		const attempt = ( on, onPath, anyIndex, tag = null, ref = g.ref ) => {
 			const cal = calFor( on.name );
 			const loose = ( p ) => ( anyIndex ? String( p ).replace( /:nth-of-type\(\d+\)/g, '' ) : p );
 			if ( cal && ! knownPaths( cal ).map( loose ).includes( loose( onPath ) ) ) {
 				return { gap: 'unmapped-element', detail: `${ on.name } path "${ onPath }" is not a calibrated element` };
 			}
-			return ( on === node && entranceStart( g, node, perWidth, groupRects( report, g ) ) ) || resolve( { block: on.name, slot: onPath, anyIndex, tag, prop: cssProp( g.prop ), state: g.state, perWidth, fontPx, current: on.attributes || {}, siblings }, { db, snapshot, calibration: cal, log } );
+			return ( on === node && entranceStart( g, node, perWidth, groupRects( report, g ) ) ) || resolve( { block: on.name, slot: onPath, anyIndex, tag, prop: cssProp( g.prop ), state: g.state, perWidth, fontPx, current: on.attributes || {}, siblings, ...( owned[ ref ] ? { owned: owned[ ref ] } : {} ) }, { db, snapshot, calibration: cal, log } );
 		};
 		let r = attempt( node, g.path, false );
 		let target = { node, ref: g.ref, path: g.path };
@@ -327,7 +328,7 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 			if ( ! on || 'linked' === referenceOf( on, refs )?.kind ) {
 				continue;
 			}
-			const r2 = attempt( on, o.path, true, o.tag || null );
+			const r2 = attempt( on, o.path, true, o.tag || null, o.ref );
 			if ( ! r2.gap ) {
 				r = r2;
 				target = { node: on, ref: o.ref, path: o.path };
@@ -535,7 +536,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	console.log( `solve ${ surface }: ${ loopNote }` );
 	// The properties Fill left to a block above, per walker pair (lib/fill-config.mjs::liveReads `held`).
 	const heldBy = Object.fromEntries( ( ( await import( pathToFileURL( walker ).href ) ).default.pairs || [] ).filter( ( p ) => p.held ).map( ( p ) => [ p.name, p.held ] ) );
-	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy };
+	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy, owned: decidedByRef( { repo: REPO, client, surface } ) };
 	const added = addRefs( tree, surface );
 	writeTree( treeFile, tree );
 	const refused = refusalsFor( loadReasons(), client, surface );

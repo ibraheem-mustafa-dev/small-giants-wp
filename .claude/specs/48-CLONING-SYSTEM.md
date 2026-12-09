@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 48
-spec_version: "0.6.11"
+spec_version: "0.6.12"
 title: "Cloning system: Claude Design handoff to a working SGS site"
 project: small-giants-wp
 created: 2026-10-11
@@ -9,6 +9,7 @@ last_verified: 2026-11-19
 status: active
 status_history:
   - "2026-12-09: v0.6.8, a Site Info brand icon's colour mode comes from how the draft paints its glyph, and the walk reports every live icon glyph under 3:1 against its ground (FR-48-114)."
+  - "2026-12-09: v0.6.12, Solve never writes over a setting the skeleton decided from the draft (FR-47-3 step 3)."
   - "2026-12-09: v0.6.11, the hours table takes the draft's condensed layout, day names and closed row, and an open-status line set apart from the pill is its own display (IN-020, IN-021)."
   - "2026-12-09: v0.6.10, a part that prints the block's words is never read at an element holding no words (the back-to-top label, IN-044)."
   - "2026-12-09: v0.6.9, a link round a logo that sizes it is read at the logo's root when the setting record paints the size there (the footer logo takes its 240px, IN-025)."
@@ -179,6 +180,7 @@ Input: a surface from `surfaces.json`. After a code-first Fill (§3.4), Solve is
    - A row on a linked placeholder is never written (gap `linked`): it belongs to the referenced post's surface.
    - A `presence` row (an element on one side only) resolves through a setting whose calibrated `presence` shows or hides that element, or a variant value that does; a `text` row through a `content` setting whose calibrated `text` path is that element; a link-coverage row (§3.6 item 4) through a setting whose calibrated `link` is that element. One resolver (R-47-3). The walker stamps no `ref`, `path` or `block` on a content row (`scripts/parity/lib/ref-trace.mjs::stampRefs` covers style, hover, box, tag, active and lines only), so the node comes from the pair's live trace (`lib/solve-rows.mjs::contentTarget`). A presence row for an element missing from the live page, and a `link-missing` row, are unwritable until FR-48-12 lands.
    - Rows of other kinds are reported, never written.
+   - A setting the skeleton decided from the draft (a node's `decided`: an edge strip's border, a fill bar's corner, a mega panel's width cap) is never written over: Fill writes the decided values into the surface's origin map (`lib/fill-skeleton.mjs::originMap` `decided`), Solve reads them by `cr-ref` (`lib/solve-loop-body.mjs::decidedByRef`) and gives them to the resolver as `owned`, so a row that would change one is an `owned` gap (`lib/resolve.mjs::resolve`), on the row's block and on an enclosing block alike (`solve.mjs::writeRound`). Status: built 2026-12-09 (the footer's decided top border was taken away by Solve as a border the draft's footer element does not paint).
    - A row a divergence-ledger entry covers targets the entry's decided value, not the draft's, at that width and at every width the entry covers (`lib/solve-rows.mjs::draftValues` reads the row's `decided`, §3.5).
    - `width` rows are written only as the draft declares the width (a plain length or percentage at every width no ledger entry holds, read from the draft's declared values, §3.6 item 11); otherwise they are reported as a `used-value` gap: a computed width is the box's used size, and writing it would freeze a fluid layout (`solve.mjs::USED_VALUES`, `lib/solve-rows.mjs::usedValueTarget`).
    - A row on a `::before` or `::after` layer (`pseudo`) resolves on its element's path plus the layer, the key calibration gives the layer.
