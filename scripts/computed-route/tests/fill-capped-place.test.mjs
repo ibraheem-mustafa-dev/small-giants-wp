@@ -16,12 +16,14 @@ const setting = ( property, extra = {} ) => ( { slot: '', slots: [ '' ], reaches
 const calOf = ( block, effects ) => ( { block, elements: { '': tiers( DEFAULT ) }, settings: { maxWidth: setting( 'max-width', { effects } ), margin: setting( 'margin' ) } } );
 
 // A parent holding one capped box. margins( w ) -> { left, right, declared }; parent: the draft parent's display.
-function run( margins, { block = 'sgs/text', parent = 'block', effects = [ '|margin' ], drop = [] } = {} ) {
+// parentAt: where the parent node's element is drawn ({ y, h }), when it is not the box holding the capped element (a closed
+// accordion copy whose answer reads the open copy's element).
+function run( margins, { block = 'sgs/text', parent = 'block', effects = [ '|margin' ], drop = [], parentAt = { y: 0, h: 400 }, inFlow } = {} ) {
 	const skel = [ { name: 'sgs/container', draftRef: '.p', attributes: {}, innerBlocks: [ { name: block, draftRef: '.b', attributes: {} } ] } ];
 	const snap = ( styles, rect ) => ( { rect, styles: { ...DEFAULT, ...styles }, layoutDisplay: styles.display ?? 'block', layoutChildren: 1 } );
 	const widths = Object.fromEntries( THREE.map( ( w ) => {
 		const m = margins( w );
-		return [ w, { '0:': snap( { display: parent }, { x: 0, y: 0, w, h: 400 } ), '1:': snap( { 'max-width': '300px', 'margin-left': m.left, 'margin-right': m.right }, { x: parseFloat( m.left ), y: 0, w: 300, h: 100 } ) } ];
+		return [ w, { '0:': snap( { display: parent }, { x: 0, ...parentAt, w } ), '1:': { ...snap( { 'max-width': '300px', 'margin-left': m.left, 'margin-right': m.right }, { x: parseFloat( m.left ), y: 0, w: 300, h: 100 } ), ...( undefined === inFlow ? {} : { inFlow } ) } } ];
 	} ) );
 	const declared = Object.fromEntries( THREE.map( ( w ) => [ w, { '1:': { 'max-width': '300px', ...( margins( w ).declared || {} ) } } ] ) );
 	const cal = { 'sgs/container': calOf( 'sgs/container', [ '|margin' ] ), [ block ]: calOf( block, effects ) };
@@ -78,4 +80,18 @@ test( 'placeAt and placeSetting: what the draft shows and the setting that holds
 	assert.deepEqual( placeSetting( db, 'sgs/text' ), { attr: 'maxWidthAlign', words: { left: 'left', centre: 'centre', right: 'right' } } );
 	assert.equal( placeSetting( db, 'sgs/container' ), null );
 	assert.equal( placeSetting( db, 'sgs/accordion' ), null, 'a position setting of an inner part never places the root' );
+} );
+
+test( "MUST FAIL: a capped box read from another copy's element, outside its parent node's, is placed from its own margins", () => {
+	// A closed accordion item draws only its header (a flex row), and its answer reads the open item's answer, below it.
+	const closed = run( flush, { parent: 'flex', parentAt: { y: 600, h: 60 } } );
+	assert.deepEqual( closed.box.maxWidthAlign, { desktop: 'left' }, "the closed copy's answer opens at the start edge, as the open one" );
+	for ( const parentAt of [ { y: -200, h: 60 }, { x: 2000, y: 0, h: 400 }, { x: -3000, y: 0, h: 400 } ] ) {
+		assert.deepEqual( run( flush, { parent: 'flex', parentAt } ).box.maxWidthAlign, { desktop: 'left' }, `apart on any side: ${ JSON.stringify( parentAt ) }` );
+	}
+	// Negative controls: a flex parent sharing area with the box still places it, as it does an out-of-flow box or with no size.
+	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 50, h: 10 } } ).box, false, 'a parent sharing area holds the box' );
+	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 100, h: 60 } } ).box, true, "a parent that only touches the box's edge shares no area" );
+	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 600, h: 60 }, inFlow: false } ).box, false, 'a box out of flow may sit outside its parent, which still lays it out' );
+	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 600, h: 0 } } ).box, false, 'a parent with no size is never apart' );
 } );

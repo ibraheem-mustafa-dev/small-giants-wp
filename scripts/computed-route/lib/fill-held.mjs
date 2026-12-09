@@ -41,10 +41,14 @@ export const RESOLVER_GAP = /^(?:no-setting|shape):/;
 
 const same = ( prop, a, b, ctx = {} ) => undefined !== a && undefined !== b && sameValue( prop, canon( prop, a, ctx ), canon( prop, b, ctx ), TOL );
 
+// Two drawn boxes ({ x, y, w, h }) that share no area. A box with no size, or no box, is never apart.
+const apart = ( a, b ) => !! a && !! b && a.w > 0 && a.h > 0 && b.w > 0 && b.h > 0 && ( a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y );
+
 // The draft element's context at a width for canon() ({ parentDisplay, position, direction }, each where the read has it).
 // The parent of a node's root element is the element laying out the parent node's children (its read layoutDisplay, else
-// its display); the parent of an inner element is the element one step up its slot path (the root for a first step), where
-// the node has a target there. An unread parent leaves parentDisplay undefined, so canon() stays undecided.
+// its display), unless the node's element lies in flow wholly outside it; the parent of an inner element is the element one
+// step up its slot path (the root for a first step), where the node has a target there. An unread parent leaves
+// parentDisplay undefined, so canon() stays undecided.
 export function elementContext( st, rec, target, w ) {
 	const own = st.reads.widths?.[ w ]?.[ target.id ];
 	const readAt = ( id ) => {
@@ -55,7 +59,11 @@ export function elementContext( st, rec, target, w ) {
 	if ( '' === target.slot ) {
 		const up = null === rec.parent ? null : ( st.nodes[ rec.parent ]?.targets || [] ).find( ( t ) => '' === t.slot );
 		const s = up ? readAt( up.id ) : null;
-		parentDisplay = s ? s.layoutDisplay || s.styles?.display : undefined;
+		// An element in flow lies inside its parent's box. One wholly outside the parent node's element is not laid out by it:
+		// the node reads another copy's element (a closed accordion item's answer reads the open item's, the only one the draft
+		// draws), so the parent node's display says nothing about it and stays undecided.
+		const outside = !! s && false !== own?.inFlow && apart( own?.rect, s.rect );
+		parentDisplay = s && ! outside ? s.layoutDisplay || s.styles?.display : undefined;
 	} else {
 		const steps = target.slot.split( /\s*>\s*/ );
 		const upSlot = steps.slice( 0, -1 ).join( ' > ' );

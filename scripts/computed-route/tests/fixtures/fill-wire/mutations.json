@@ -13,14 +13,14 @@
 	},
 	{
 		"file": "lib/fill-held.mjs",
-		"find": "parentDisplay = s ? s.layoutDisplay || s.styles?.display : undefined;",
+		"find": "parentDisplay = s && ! outside ? s.layoutDisplay || s.styles?.display : undefined;",
 		"replace": "parentDisplay = undefined;",
 		"why": "a root element's parent display is never read"
 	},
 	{
 		"file": "lib/fill-held.mjs",
-		"find": "parentDisplay = s ? s.layoutDisplay || s.styles?.display : undefined;",
-		"replace": "parentDisplay = s ? s.styles?.display : undefined;",
+		"find": "parentDisplay = s && ! outside ? s.layoutDisplay || s.styles?.display : undefined;",
+		"replace": "parentDisplay = s && ! outside ? s.styles?.display : undefined;",
 		"why": "the parent's own display, not the element laying out its children"
 	},
 	{

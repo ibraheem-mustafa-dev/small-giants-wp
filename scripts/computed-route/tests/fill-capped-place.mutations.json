@@ -88,5 +88,53 @@
 		"find": "\t\tst.out.settled = ( st.out.settled || [] ).filter(",
 		"replace": "\t\t( st.out.settled || [] ).filter(",
 		"why": "the margins stay settled as equal beside the write"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "const outside = !! s && false !== own?.inFlow && apart( own?.rect, s.rect );",
+		"replace": "const outside = false;",
+		"why": "a node reading an element outside its parent node's takes that parent's display, so a closed copy's capped answer stays centred"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "const outside = !! s && false !== own?.inFlow && apart( own?.rect, s.rect );",
+		"replace": "const outside = !! s && apart( own?.rect, s.rect );",
+		"why": "an out-of-flow box outside its parent loses the parent that lays it out"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "a.w > 0 && a.h > 0 && b.w > 0 && b.h > 0 && ",
+		"replace": "",
+		"why": "a box with no size counts as apart"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "a.x + a.w <= b.x || ",
+		"replace": "",
+		"why": "a parent to the right is never apart"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "b.x + b.w <= a.x || ",
+		"replace": "",
+		"why": "a parent to the left is never apart"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "a.y + a.h <= b.y || ",
+		"replace": "",
+		"why": "a parent below is never apart"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": " || b.y + b.h <= a.y );",
+		"replace": " );",
+		"why": "a parent above is never apart"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "a.y + a.h <= b.y",
+		"replace": "a.y + a.h < b.y",
+		"why": "boxes touching along an edge share area"
 	}
 ]
