@@ -594,6 +594,15 @@ function elementPaths( block, element, look, elementsOf = blockElements, wrapper
 	return cls ? partPaths( cls, look ) : ! sel && wrappersOf( block ).has( element ) && look?.elements?.[ '' ] ? [ '' ] : [];
 }
 
+// The paths of a block element the default look does not draw but a page that sets another setting does (the look's
+// `conditionalParts`: a testimonial's quote mark, drawn once quoteMarkGlyph holds a glyph): every conditional path whose element
+// carries the element's class. A setting placed there paints once its partner draws the element, as a draft that draws it shows.
+function conditionalPaths( block, element, look, elementsOf = blockElements ) {
+	const sel = elementsOf( block )[ element ];
+	const cls = sel ? ( String( sel ).match( /\.([A-Za-z0-9_-]+)(?![\s\S]*\.[A-Za-z0-9_-])/ ) || [] )[ 1 ] : null;
+	return cls ? Object.entries( look?.conditionalParts || {} ).filter( ( [ , c ] ) => ( c?.classes || [] ).includes( cls ) ).map( ( [ p ] ) => p ).sort( byDepth ) : [];
+}
+
 // A test's record for one block (writeRecordFixture): the whole object the loader returns, written for one client
 // (`<dir>/<client>/<block>.record.json`, read only for that client) or for any (`<dir>/<block>.record.json`), as JSON or
 // gzip-compressed JSON (`.record.json.gz`: the checked-in records tools/record-fixtures.mjs writes). Only a folder a test
@@ -713,7 +722,8 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	for ( const name of rec.testedNoPaint ) {
 		const row = attrRow( handle, block, name );
 		const props = longhands( row?.css_property || '' );
-		const slots = look && row?.css_element ? elementPaths( block, row.css_element, look, elementsOf, wrappersOf ) : [];
+		const drawn = look && row?.css_element ? elementPaths( block, row.css_element, look, elementsOf, wrappersOf ) : [];
+		const slots = drawn.length || ! look || ! row?.css_element ? drawn : conditionalPaths( block, row.css_element, look, elementsOf );
 		if ( props.length && slots.length && ! settings[ name ] ) {
 			// The record tries a column setting with track lists (instances.py `tiers-template`); one that none of them painted holds a
 			// number of columns, which its render casts to a whole number (a track list reads 0 there).

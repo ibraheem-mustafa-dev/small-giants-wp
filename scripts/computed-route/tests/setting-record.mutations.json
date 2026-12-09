@@ -39,5 +39,7 @@
 	{"file": "lib/setting-record.mjs", "find": "( p ) => [ physicalSize( p ), ...longhands( physicalSize( p ) ) ] ) ) ];", "replace": "( p ) => [ p, ...longhands( p ) ] ) ) ];", "why": "a size setting's width and height would match none of the rows that paint inline-size and block-size, and fall to the first row of the block (the tap-target minimum)"},
 	{"file": "lib/setting-record.mjs", "find": "property: splitProperty( physicalSize( prop ) ).short,", "replace": "property: splitProperty( prop ).short,", "why": "the entry would name block-size where the draft states height, so no draft size row finds the setting"},
 	{"file": "lib/setting-record.mjs", "find": "onElement.length && ( slots = onElement );", "replace": "void onElement;", "why": "an icon's size would be placed on the shape it also reaches, so the glyph size and the shape size write over each other"},
-	{"file": "lib/setting-record.mjs", "find": "slots.filter( ( p ) => ! owned.has( p ) );", "replace": "slots;", "why": "an icon's glyph size would also be placed on the shape that owns a size of its own"}
+	{"file": "lib/setting-record.mjs", "find": "slots.filter( ( p ) => ! owned.has( p ) );", "replace": "slots;", "why": "an icon's glyph size would also be placed on the shape that owns a size of its own"},
+	{"file": "lib/setting-record.mjs", "find": "const slots = drawn.length || ! look || ! row?.css_element ? drawn : conditionalPaths( block, row.css_element, look, elementsOf );", "replace": "const slots = drawn;", "why": "a setting on a conditional part stays unplaced"},
+	{"file": "lib/setting-record.mjs", "find": "filter( ( [ , c ] ) => ( c?.classes || [] ).includes( cls ) )", "replace": "filter( () => true )", "why": "every conditional part takes the setting, whatever its class"}
 ]

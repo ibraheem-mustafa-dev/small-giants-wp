@@ -102,6 +102,19 @@ test( 'MUST FAIL: a setting that paints only beside its partner is placed from i
 	assert.equal( r.settings.drawerBorder, undefined );
 } );
 
+test( 'MUST FAIL BEFORE: a setting whose element only a partner setting draws is placed at the look’s conditional part carrying its class', () => {
+	const db = fixtureDb( [ { setting: 'colour', part: 'ROOT', props: [ 'color' ] } ], {
+		testedNoPaint: [ 'drawerBorder', 'badgeSize' ],
+		attrs: [ { attr: 'drawerBorder', property: 'border-color', element: 'drawer' }, { attr: 'badgeSize', property: 'font-size', element: 'badge' } ],
+	} );
+	const look = { ...LOOK, conditionalParts: { '.sgs-demo__drawer': { tag: 'div', classes: [ 'sgs-demo__drawer' ], parent: '', setting: 'drawerOn' } } };
+	const r = loadRecord( BLOCK, CLIENT, { db, dir: lookDir( look ), build: false, elementsOf: () => ( { drawer: '.sgs-demo__drawer', badge: '.sgs-demo__badge' } ) } );
+	assert.deepEqual( r.settings.drawerBorder?.slots, [ '.sgs-demo__drawer' ], 'drawn once drawerOn is set, as the look’s conditional parts record' );
+	assert.equal( r.unplaced.drawerBorder, undefined );
+	assert.equal( r.settings.badgeSize, undefined, 'negative control: an element no look draws, conditionally or not, stays unplaced' );
+	assert.match( r.unplaced.badgeSize, /not drawn in the default look/ );
+} );
+
 test( 'MUST FAIL: a record part names every element carrying its class, a tag inside one, and a pseudo-element its setting draws', () => {
 	assert.deepEqual( partPaths( 'ROOT', LOOK ), [ '' ] );
 	assert.deepEqual( partPaths( 'sgs-demo__text', LOOK ), [ '.sgs-demo__label' ], 'a class the path step does not show' );
