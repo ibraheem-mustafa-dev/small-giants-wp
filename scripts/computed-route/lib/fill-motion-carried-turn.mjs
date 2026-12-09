@@ -7,7 +7,8 @@
 //   - the part: a declared motion part whose element, less its BEM modifier, is the element calibration measured settings
 //     at directly inside the slot's element (`__icons > __icon-open` for `__icon-open--rotates`); exactly one such part;
 //   - the record: a state transition of `transform` alone that turns and does nothing else;
-//   - its poses: literal from and to values, else the template value the draft binds (`state-bound: rotate({{ f.rot }})`)
+//   - its poses: literal from and to values, else the template value the draft binds (`from: 'rotate({{ f.rot }})'`, or a
+//     formula `state-bound: rotate({{ f.rot }})`)
 //     with each answer the fact record holds for that hole across the loop: the answer the target's own resting read
 //     shows is the from pose and the one other answer the to pose, the same at every width;
 //   - its state: the draft element or an ancestor carries an attribute the state vocabulary names (`aria-expanded`), bound
@@ -106,13 +107,16 @@ const answers = ( holes, id, w ) => {
 // The record's from and to poses as transform texts: { from, to } or { refused }. Literal poses stand; a state-bound
 // template value takes the hole's answers, the target's resting read naming which is the rest.
 export function turnPoses( p, { element, holeValues, rest } ) {
-	if ( null !== ( p.from ?? null ) && null !== ( p.to ?? null ) ) {
+	const BOUND = /\{\{[^}]*\}\}/;
+	const bound = [ p.from, p.to ].filter( ( v ) => BOUND.test( String( v ?? '' ) ) );
+	if ( null !== ( p.from ?? null ) && null !== ( p.to ?? null ) && ! bound.length ) {
 		return { from: String( p.from ), to: String( p.to ) };
 	}
-	const expr = /^state-bound:\s*(.*?)(?:\s*\(resolved in .*\))?$/.exec( String( p.formula ?? '' ).trim() )?.[ 1 ] ?? null;
+	// The bound value: the one pose that holds it (intake's re-derived record, `from: 'rotate({{ f.rot }})'`), else the formula.
+	const expr = 1 === bound.length ? String( bound[ 0 ] ).trim() : /^state-bound:\s*(.*?)(?:\s*\(resolved in .*\))?$/.exec( String( p.formula ?? '' ).trim() )?.[ 1 ] ?? null;
 	const hole = ( element?.holes || [] ).find( ( h ) => `style:${ p.property }` === h.where );
 	if ( ! expr || ! hole || 1 !== ( expr.match( /\{\{[^}]*\}\}/g ) || [] ).length ) {
-		return { refused: `the turn's poses are neither literal nor one template value the draft binds (${ p.formula ?? 'no formula' })` };
+		return { refused: `the turn's poses are neither literal nor one template value the draft binds (${ expr ?? p.formula ?? 'no formula' })` };
 	}
 	const by = WIDTHS.map( ( w ) => answers( holeValues, hole.id, w ) );
 	if ( by.some( ( a ) => ! a || 2 !== a.length ) || by.some( ( a ) => a.join( '|' ) !== by[ 0 ].join( '|' ) ) ) {

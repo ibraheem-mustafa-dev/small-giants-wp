@@ -29,7 +29,7 @@ const template = ( { style = RING_STYLE, rot = [ '45deg', '0deg' ], expanded = '
 	},
 	holeValues: { 'Draft/247': { 'style:transform#0': answers( rot ) } },
 } );
-const TURN = { id: 'TR-025', mechanism: 'css-transition', status: 'active', element: { dc: 'Draft', template_tpl_id: '247' }, trigger: { type: 'state', detail: 'inline value bound to a {{ }} hole; changes when renderVals() output changes', state_keys: [ 'faq' ] }, properties: [ { property: 'transform', from: null, to: null, formula: 'state-bound: rotate({{ f.rot }}) (resolved in renderVals())', duration_ms: 300, delay_ms: 0, easing: SPRING } ], duration_ms: 300, delay_ms: 0, easing: SPRING };
+const TURN = { id: 'TR-025', mechanism: 'css-transition', status: 'active', element: { dc: 'Draft', template_tpl_id: '247' }, trigger: { type: 'state', detail: 'state-bound inline value ({{ }})' }, properties: [ { property: 'transform', from: 'rotate({{ f.rot }})', to: null } ], duration_ms: 300, delay_ms: 0, easing: SPRING };
 const NODES = [ { index: 0, name: 'sgs/accordion', targets: [ { id: '0:ring', slot: RING, finder: { tpl: 'Root/247#1' } } ] } ];
 const reads = ( rest = 'rotate(0deg)' ) => ( { declared: { 1440: { '0:ring': { transform: rest } } }, widths: { 1440: { '0:ring': { styles: {} } } } } );
 const raw = { settings: { custom: { duration: { medium: '300ms' } } } };
@@ -94,6 +94,9 @@ test( 'MUST FAIL: the helpers read turns, round boxes, poses and the carried par
 	const p = TURN.properties[ 0 ];
 	const el = template().elements[ 'Draft/247' ];
 	assert.deepEqual( turnPoses( p, { element: el, holeValues: template().holeValues[ 'Draft/247' ], rest: 'none' } ), { from: 'rotate(0deg)', to: 'rotate(45deg)' } );
+	const handoffShape = { property: 'transform', from: null, to: null, formula: 'state-bound: rotate({{ f.rot }}) (resolved in renderVals())' };
+	assert.deepEqual( turnPoses( handoffShape, { element: el, holeValues: template().holeValues[ 'Draft/247' ], rest: 'none' } ), { from: 'rotate(0deg)', to: 'rotate(45deg)' }, 'the formula shape of the handoff record' );
+	assert.ok( turnPoses( { ...handoffShape, formula: null }, { element: el, holeValues: template().holeValues[ 'Draft/247' ], rest: 'none' } ).refused );
 	assert.deepEqual( turnPoses( { ...p, from: 'rotate(0deg)', to: 'rotate(180deg)' }, { element: el } ), { from: 'rotate(0deg)', to: 'rotate(180deg)' } );
 	const targets = [ { target: 'turning-icon', cssElement: '.sgs-accordion-item__icon-open--rotates', kind: 'part' }, { target: 'answer', cssElement: '.sgs-accordion-item__content', kind: 'part' } ];
 	assert.equal( carriedPart( RING, targets, CAL ), 'turning-icon' );
