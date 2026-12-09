@@ -63,9 +63,14 @@ test( 'MUST FAIL: the canary homepage, a motion fixture or an unlisted post is r
 } );
 
 // The local process list is stubbed (a reseed or deploy another session runs here would fail the run); ssh stays real.
+// `list` is one command line, served as lib/tree.mjs::localProcesses reads this platform's list (PowerShell's JSON, or ps).
 function withLocalList( list, fn ) {
 	const real = childProcess.execFileSync;
-	childProcess.execFileSync = ( cmd, ...rest ) => ( /ssh(\.exe)?$/i.test( cmd ) ? real( cmd, ...rest ) : list );
+	const served = 'win32' === process.platform
+		? JSON.stringify( list ? [ { ProcessId: 2, ParentProcessId: 1, CommandLine: list } ] : [] )
+		: ( list ? `    2     1 ${ list }
+` : '' );
+	childProcess.execFileSync = ( cmd, ...rest ) => ( /ssh(\.exe)?$/i.test( cmd ) ? real( cmd, ...rest ) : served );
 	syncBuiltinESMExports();
 	try {
 		return fn();

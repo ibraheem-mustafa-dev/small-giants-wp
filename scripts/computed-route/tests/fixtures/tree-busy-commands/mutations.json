@@ -19,8 +19,8 @@
  },
  {
   "file": "lib/tree.mjs",
-  "find": "const name = String( script.exec( l )?.[ 1 ] || '' ).split( /[\\\\/]/ ).pop().toLowerCase();",
-  "replace": "const name = String( script.exec( l )?.[ 1 ] || '' ).toLowerCase();",
+  "find": "const scriptOf = ( l ) => String( PYTHON_SCRIPT.exec( l )?.[ 1 ] || '' ).split( /[\\\\/]/ ).pop().toLowerCase();",
+  "replace": "const scriptOf = ( l ) => String( PYTHON_SCRIPT.exec( l )?.[ 1 ] || '' ).toLowerCase();",
   "why": "the script's folder is read as its name"
  },
  {
