@@ -50,7 +50,8 @@ import { partCensus, surfacePairing } from './skeleton-part-census.mjs';
 import { switchesFor, switchAttributes } from './skeleton-part-switch.mjs';
 import { hostParts } from './skeleton-part-reads.mjs';
 import { copylessKey } from './fact-key.mjs';
-import { modeSettingsOf } from './db.mjs';
+import { ariaStates, stateCopySlots } from './skeleton-state-copies.mjs';
+import { modeSettingsOf, statesVocabulary } from './db.mjs';
 import { escText, wordChildren } from './skeleton-inline-flow.mjs';
 
 // A carried or decided value as text: an id as itself, a Source object as its JSON.
@@ -762,6 +763,11 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const said = pairingNotes( { ambiguous: pairing.ambiguous.filter( ( a ) => a.candidates.length > 1 ) }, node.name ).notes;
 		said.size && rowOf[ hostKey ] && ( rowOf[ hostKey ].slotNotes = [ ...( rowOf[ hostKey ].slotNotes || [] ), ...said.values() ] );
 	}
+	// A loop's copies the draft shows in a state at rest (a picked pill): the resting slot reads a copy in no state and the
+	// state's own slot the copy in it (lib/skeleton-state-copies.mjs).
+	const stateCopies = db ? stateCopySlots( { nodes: [ ...refNodes ].map( ( [ key, node ] ) => ( { key, node } ) ), m, finder, settings: calSettings, matchers: ariaStates( statesVocabulary( db ).rows ) } ) : { changed: [], notes: [] };
+	stateCopies.changed.forEach( ( c ) => rowOf[ c.key ] && ( rowOf[ c.key ].slots = { ...rowOf[ c.key ].slots, ...refNodes.get( c.key ).draftSlots } ) );
+	stateCopies.notes.forEach( ( n ) => rowOf[ n.key ] && ( rowOf[ n.key ].slotNotes = [ ...( rowOf[ n.key ].slotNotes || [] ), n.note ] ) );
 	const unclaimedLines = listUnclaimed( { unclaimed: widgets?.unclaimed ?? [], rows, byKey: m.byKey, drawsDisclosure: ( key ) => { const node = refNodes.get( key ); return !! node && drawsSummaryPart( calParts( node.name ) ); } } );
 	const refusedLayers = dropRefusedLayers( skeleton );
 	// A problem both checks find (skeletonProblems and lintSkeleton each check a node's handover) is listed once.

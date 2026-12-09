@@ -1,0 +1,12 @@
+[
+	{"file": "lib/skeleton-state-copies.mjs", "find": "return t ? { attr: t[ 1 ], value: t[ 2 ] ?? null, state: r.state } : null;", "replace": "return t ? { attr: t[ 1 ], value: null, state: r.state } : null;", "why": "aria-pressed=\"false\" counts as picked"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "null === x.value ? 'false' !== String( aria[ x.attr ] )", "replace": "null === x.value ? true", "why": "aria-current=\"false\" counts as current"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "return rows.filter( ( r ) => 'aria' === r.kind ).map(", "replace": "return rows.map(", "why": "a pseudo-class token is read as an attribute"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "for ( let x = c; x; x = x.parentKey ? m.byKey[ x.parentKey ] : null ) {", "replace": "for ( let x = c; x; x = null ) {", "why": "a part inside the control never takes its copy's state"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( ! inState.length || ! rest || 1 !== words.length ) {", "replace": "if ( ! inState.length || 1 !== words.length ) {", "why": "every copy picked re-points the resting read to nothing"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( ! inState.length || ! rest || 1 !== words.length ) {", "replace": "if ( ! inState.length || ! rest ) {", "why": "copies in two states are read as one"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "\t\t\tnode.draftSlots[ slot ] = finder( rest );\n", "replace": "\n", "why": "the picked copy stays the resting read"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "filter( ( s ) => s?.state === state &&", "replace": "filter( ( s ) => s?.state &&", "why": "a hover setting's slot takes the picked read"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "node.draftSlotStates = { ...node.draftSlotStates, [ at ]: state };", "replace": "", "why": "the picked read is not marked with its state"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( ! node?.draftSlots || ( node.draftSlotStates && Object.keys( node.draftSlotStates ).length ) ) {", "replace": "if ( ! node?.draftSlots ) {", "why": "a node another rule gave state slots is rewritten"}
+]

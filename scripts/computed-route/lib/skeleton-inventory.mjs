@@ -290,6 +290,9 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 			const v = cs.getPropertyValue( n );
 			v !== cs.color && ( resolved[ n ] = v );
 		}
+		// The element's ARIA attributes the list above does not keep (a picked pill's aria-pressed), as `aria`: the state a copy
+		// of a repeated control is drawn in at rest (lib/skeleton-state-copies.mjs reads it through the states vocabulary).
+		const aria = Object.fromEntries( [ ...e.attributes ].filter( ( a ) => a.name.startsWith( 'aria-' ) && ! attrNames.includes( a.name ) ).map( ( a ) => [ a.name, a.value ] ) );
 		const data = notDraftData ? Object.fromEntries( [ ...e.attributes ].filter( ( a ) => a.name.startsWith( 'data-' ) && ! new RegExp( notDraftData ).test( a.name ) ).map( ( a ) => [ a.name.slice( 5 ), a.value ] ) ) : {};
 		const r = e.getBoundingClientRect();
 		const box = e.getClientRects().length ? { x: +( r.left + scrollX ).toFixed( 1 ), y: +( r.top + scrollY ).toFixed( 1 ), w: +r.width.toFixed( 1 ), h: +r.height.toFixed( 1 ) } : null;
@@ -298,7 +301,7 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 			// The resting transform where the element has one (a card the draft tilts per copy, lib/fill-rest-rotate.mjs reads each
 			// copy's turn); summarise keeps it per width ({ <width>: matrix }), absent where it is none at every width.
 			...( 'none' !== cs.transform ? { transform: cs.transform } : {} ),
-			...( items ? { codeItems: items } : {} ), ...( svgMarkup && 'svg' === e.localName ? { svg: svgMarkup( e ) } : {} ), srcLine: lineOf( window.__dcAnnotatedTemplate( tname ) || '', n ), membership, srcTag, srcOwnText: srcOwn, snippet, resolved, ...( Object.keys( data ).length ? { data } : {} ), box, visible: !! box && box.w > 0 && box.h > 0 && e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ), display: getComputedStyle( e ).display, position: getComputedStyle( e ).position, flexDirection: getComputedStyle( e ).flexDirection,
+			...( items ? { codeItems: items } : {} ), ...( svgMarkup && 'svg' === e.localName ? { svg: svgMarkup( e ) } : {} ), srcLine: lineOf( window.__dcAnnotatedTemplate( tname ) || '', n ), membership, srcTag, srcOwnText: srcOwn, snippet, resolved, ...( Object.keys( data ).length ? { data } : {} ), ...( Object.keys( aria ).length ? { aria } : {} ), box, visible: !! box && box.w > 0 && box.h > 0 && e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ), display: getComputedStyle( e ).display, position: getComputedStyle( e ).position, flexDirection: getComputedStyle( e ).flexDirection,
 		} );
 	} );
 	scrollTo( scrollWas[ 0 ], scrollWas[ 1 ] );

@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/skeleton-inventory.mjs",
-		"find": "...( Object.keys( data ).length ? { data } : {} ), box,",
-		"replace": "data, box,",
+		"find": "...( Object.keys( data ).length ? { data } : {} ), ...( Object.keys( aria ).length ? { aria } : {} ), box,",
+		"replace": "data, ...( Object.keys( aria ).length ? { aria } : {} ), box,",
 		"why": "an element with no mark carries an empty data field"
 	},
 	{
