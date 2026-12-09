@@ -188,7 +188,9 @@
 
 /* WooCommerce's blocktheme stylesheet gives every label on a shop page a bottom margin (`.woocommerce-page label`, 0,1,1). */
 .sgs-gift-order--product .sgs-gift-order__switch,
-.sgs-gift-order--product .sgs-gift-order__label {
+.sgs-gift-order--product .sgs-gift-order__label,
+.sgs-gift-order--basket .sgs-gift-order__switch,
+.sgs-gift-order--basket .sgs-gift-order__label {
 	margin: 0;
 }
 
