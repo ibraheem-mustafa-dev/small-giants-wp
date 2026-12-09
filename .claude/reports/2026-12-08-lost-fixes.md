@@ -11,6 +11,55 @@ Each commit lost in the November rewind was judged by what it made the pipeline 
 
 "Back" means every behaviour was shown to work and most were proved by breaking the code. "Unsettled" means the tests pass but were never shown to fail when the code is broken.
 
+## Rebuilt (2026-12-09)
+
+36 are rebuilt and nine needed nothing (the seven "back" ones, and the two "unsettled" ones, which breaking the code proved are present; `3e47a6c8f` gained a guard test). Nine are not rebuilt or only partly. Every rebuild has a test and a mutation list. Their effect on a page shows in the second full run: the first one runs without them, as the "before".
+
+| Lost commit | Rebuilt by |
+|---|---|
+| `bdb4ea893`, `90bfa232d` | `80c22d838`, `9a6b77bf9` |
+| `7ac971b40` | `917450c61` |
+| `1d21de08a` | `facc93ab5` |
+| `7cea805dd` | `6572bd578` |
+| `6e19ca963`, `1421f7f46` | `5acd65334` |
+| `2c8f25b08`, `a4cca33b3` | `fe5dff6d9`, `8f0807aeb` |
+| `4d7f98389` | `a47411455` |
+| `5b74d432b` | `d699ef505` |
+| `e5f42dc67`, `8efbe2e21` | `cba9b1ab6` |
+| `7dfd81e53` | `bf9773086` |
+| `acbfe4ba9` | `ee7e5b1ae` |
+| `463bd4d9a` | `d92137a8c` |
+| `ca6cc7ca5`, `23a3b93cb`, `62d4707f5` | `8d9bfcca9` |
+| `ef8f40450` | `f23fcfe60` |
+| `3c48baf32` | `f46a2c169` |
+| `d2bcd2a91` | `325b9adb6` |
+| `a98de66c4` | `984edd55f` |
+| `f71f13c5a`, `93e249081` | `635bda8b4` |
+| `466c10c2f`, `e5ceffd3e`, `493387998` | `cded62719` |
+| `a93968812` (its missing half) | `34c23951c` |
+| `f6cd849bf` | `68f87eac9` |
+| `6c5212c8b` | `fc0d7f3f4` |
+| `c4b90b047` | `04178c1e2` |
+| `47d532c6f` | `595fe5094` |
+| `d2a13e52a` | `ae19b8d42` |
+| `cb33ac9b1` | `4104092b3` |
+| `a979a54c9` (the mount pin only) | `d69f841c9` |
+
+Not rebuilt:
+- `11916528c`, `f218f75fa`, `6a873a97c`: none of the three drafts needs them.
+- `91031aba3`, `e18e0017f`: left for later.
+- `62280968f`, `e1f255960` (keeping Bean's past block choices): Bean's decision, brought with the first run's results.
+- `c27672c52`: the rest follows once every client's inventories are read again.
+- `09cb66795`: the product card's `name` in `overrideElements` (`fixtures.json`), and text and link reads planned under later variants with `site_look.py::fold` and `collectContent` both keeping the earliest. Both change the plugin's look builder.
+
+Left by the rebuilds:
+- The walker reading each property on the part its setting paints (`fc0d7f3f4`) has not run end to end.
+- The header blur (EC-023) is not written: `surfaceBlur` and `surfaceSaturate` have no `css_property` in the framework DB on any of the nine blocks that hold them (`sgs/site-header` among them). Both paint `backdrop-filter`; `lib/resolve.mjs::formatValue` already converts the blur.
+- No test covers `fillTree` calling `listLostSpacing`, or `fill.mjs` passing `opened`.
+- A list item with a click handler and no address gets no link: `lib/fill-list-content.mjs` should resolve it through `resolveDraftLink`.
+- Four checks need a shop on a scratch copy: a product whose record changed, a checkout walk with a variation left at any value, a choice flow linked to its product, and a sort order WooCommerce lacks.
+- Shop page cards read no parts (the catalogue region takes them), Eye Care's lens flow lost its body slot, and the Indus header's submenu and mega links still tie.
+
 ## Missing
 
 | Commit | What it did | Evidence | Rebuild in | Size | Needs first | Requirement | Register items |
