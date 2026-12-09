@@ -1,31 +1,40 @@
-// The resting turn of an element whose hover layer the motion pass wrote (Spec 48 FR-48-78; Spec 38A hover state `restRotate`).
-// A draft that tilts each copy of a card by a template value (`transform: rotate({{ rot }})`, its hover `rotate(0deg) ...`) gives
-// the hover record a resting transform the code cannot state, so lib/motion-layers.mjs::hoverLayer writes the hover pose with no
-// rest pose, and the render's resting `transform` row is raised with no setting. The element's rest pose is what the render shows
-// at rest: where the written hover state of that target holds no rest rotation and the row is a pure turn, the same at every width
-// it is read, the turn is written as the state's `restRotate`, and lib/fill-motion-settle.mjs::motionSettled then settles the row
-// (restPoseGives). The turn goes into the sgsMotion document the node holds when this pass runs (a later writer, such as the reveal
-// mark's entrance, may have replaced the motion pass's own), checked against the motion schema before it is set.
-// Left as they are: a turn of 0, a matrix that is more than a turn, a turn that differs between widths, a state that already holds a
-// rest rotation, and a state with a 3D rest turn or a perspective (restPoseGives does not judge those, so a note says why the row
-// stays raised).
-// A node standing for every item of a loop (`itemTemplate`, `eachRecord`: the shop's product template, the related products) is
-// read at its first copy only, so that copy's turn is never given to every item; its first copy may also be unturned, with no row
-// raised. Such a node is judged on its own: its copies are the elements the skeleton inventory shows at 1440 in the card's own list
-// (ownCopies: the same template element, differing from the card only in the innermost copy index that varies, so an outer repeat's
-// other copies are another list, as the framework restarts its cycle per list), in document order, each copy's turn the rotation
-// of its resting `transform` (lib/skeleton-inventory.mjs, per width) with any translate left out (a copy caught mid-entrance). The
-// shortest list of angles that, repeated, gives them in order (repeatingList, at most the motion schema's angleList maxItems) is
-// written as the hover state's `restRotate` angle list, which the framework cycles by the item's place
-// (includes/motion/class-sgs-motion-rotation.php::nth_rules), one angle where every copy turns alike. A raised transform row (the
-// first copy, which Fill read) must be the list's first angle, and motionSettled settles it by that angle; the other copies' turns
-// are the inventory's read. Copies all unturned write nothing. A copy turned differently at another width it is shown at, copies
-// that follow no list the schema allows, a copy drawn with more than a turn, and an inventory that records no copy's transform
-// (read before the field existed) write nothing, and a note says why.
+// The resting turn of an element (Spec 48 FR-48-78; Spec 38A hover state `restRotate` and `restOrigin`). No block has a setting for a
+// still `transform: rotate(...)`, so the resolver raises the render's resting `transform` row with no setting; the motion layer holds
+// that turn for any block as its hover state's rest pose (the rest fields are painted at rest whatever the hover does). Where the row
+// is a pure turn, the same at every width it is read, on the block's root or on a part the block declares a motion target for, the
+// turn is written as that target's hover state `restRotate` in the sgsMotion document the node holds when this pass runs (a later
+// writer, such as the reveal mark's entrance, may have replaced the motion pass's own), creating the document, the target and its
+// hover state where none exists, checked against the motion schema before it is set; lib/fill-motion-settle.mjs::motionSettled then
+// settles the row (restPoseGives). The pivot goes with it: the element's resting `transform-origin` row (the computed origin, in px of
+// the element's own box) is written as `restOrigin` (the centre, an edge) or `restOriginCustom` (two percentages), the box read from
+// the skeleton inventory's outline of the element with its own turn taken out (an ancestor's turn is not taken out), one origin for
+// every width; that row is answered here.
+// Left raised, with a note naming why: a turn that differs between widths, a state that already holds another rest rotation, a state
+// with a 3D rest turn or a perspective (restPoseGives does not judge those), a part the block declares no motion target for
+// (`rest-turn-no-motion-target`), a part that is the root's own draft element (the root's turn holds it), and a turn the draft writes
+// through a custom property (`transform: var(--tt, rotate(-90deg))`, which the parent's hover sets: `rest-turn-hover-driven`, read with
+// the hover-variable read). A matrix that is more than a turn (a pixel offset, a scale, a skew) and a turn of 0 are not this pass's.
+// Each row left raised with a note is listed in `noted`. A pure resting turn refused as `no-setting` that is still raised once
+// motionSettled has run, on a part that has a motion target, not written through a custom property and not noted here, is unplaced
+// (restTurnsUnplaced, `rest-turn-unplaced`), which stops Fill.
+// A repeated part (a slot whose last step names one copy, `.sgs-gallery__item:nth-of-type(1)`) and a node standing for every item of
+// a loop (`itemTemplate`, `eachRecord`: the shop's product template, the related products) are read at their first copy only, so that
+// copy's turn is never given to every copy; a loop card's first copy may also be unturned, with no row raised. Their copies are the
+// elements the skeleton inventory shows at 1440 in the copy's own list (ownCopies: the same template element, differing from the copy
+// only in the innermost copy index that varies, so an outer repeat's other copies are another list, as the framework restarts its
+// cycle per list), in document order, each copy's turn the rotation of its resting `transform` (lib/skeleton-inventory.mjs, per width)
+// with any translate left out (a copy caught mid-entrance). The shortest list of angles that, repeated, gives them in order
+// (repeatingList, at most the motion schema's angleList maxItems) is written as the target's `restRotate` angle list, which the
+// framework cycles by the item's place (includes/motion/class-sgs-motion-rotation.php::nth_rules), one angle where every copy turns
+// alike. A raised transform row (the first copy, which Fill read) must be the list's first angle, and motionSettled settles it by that
+// angle; the other copies' turns are the inventory's read. Copies all unturned write nothing. A copy turned differently at another
+// width it is shown at, copies that follow no list the schema allows, a copy drawn with more than a turn, and an inventory that records
+// no copy's transform (read before the field existed) write nothing, and a note says why.
 import { rotationOf } from './layer-box.mjs';
 import { copylessKey, parseInstanceKey } from './fact-key.mjs';
 import { targetName } from './fill-motion.mjs';
-import { rowTarget, rowValues, perNode } from './fill-regap.mjs';
+import { WIDTHS, rowTarget, rowValues, perNode, regroup, answer } from './fill-regap.mjs';
+import { restPoseGives } from './fill-motion-settle.mjs';
 import { setAttr } from './tree.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 
@@ -87,89 +96,229 @@ export function copyTurns( inventory, ref ) {
 	return odd ? { why: `the turn of a copy (${ odd.key }) differs between widths, and one list is written for every width` } : { angles };
 }
 
-// Sets `rest` as the restRotate of the target's hover state in a copy of the node's document, checked against the motion schema.
-function writeRest( { out, node, rec, ref, target, held, rest, schema, note } ) {
+// The widths a draft element's `transform` is written through a custom property at (declaredWritten holds a declaration written
+// with var() as written; declared holds it as written where the variable has no value).
+const throughVariable = ( reads, t ) => WIDTHS.some( ( w ) => [ reads?.declaredWritten, reads?.declared ].some( ( d ) => /var\(\s*--/.test( String( d?.[ w ]?.[ t.id ]?.transform ?? '' ) ) ) );
+// A slot whose last step names one copy of a repeated part.
+const COPY_STEP = /:nth-(?:of-type|child)\(\d+\)\s*$/;
+const tplOf = ( finder ) => ( finder && 'object' === typeof finder ? finder.tpl ?? null : null );
+
+// The restOrigin fields of a resting transform-origin, or { why }. origins: { width: computed origin ("Xpx Ypx") }; boxes: { width:
+// the element's outline { w, h } }; deg: the element's own turn, taken out of each outline. A keyword within a point of a percent.
+const KEYWORDS = [ [ 'left', 0, 50 ], [ 'right', 100, 50 ], [ 'top', 50, 0 ], [ 'bottom', 50, 100 ], [ 'centre', 50, 50 ] ];
+export function pivotOf( origins, boxes, deg ) {
+	const rad = ( Math.abs( deg ) * Math.PI ) / 180;
+	const [ c, s ] = [ Math.cos( rad ), Math.sin( rad ) ];
+	const det = ( c * c ) - ( s * s );
+	if ( det <= 0.1 ) {
+		return { why: `a turn of ${ deg }deg hides the element's own box in its outline` };
+	}
+	const per = [];
+	for ( const [ w, raw ] of Object.entries( origins ) ) {
+		const box = boxes?.[ w ];
+		const [ x, y ] = String( raw ).trim().split( /\s+/ ).map( ( v ) => ( /^-?[\d.]+px$/.test( v ) ? parseFloat( v ) : NaN ) );
+		if ( ! box || ! ( box.w > 0 ) || ! ( box.h > 0 ) || ! Number.isFinite( x ) || ! Number.isFinite( y ) ) {
+			return { why: `its pivot (${ raw } at ${ w }) or its box at ${ w } is not read` };
+		}
+		const ow = ( ( box.w * c ) - ( box.h * s ) ) / det;
+		const oh = ( ( box.h * c ) - ( box.w * s ) ) / det;
+		per.push( [ ( x / ow ) * 100, ( y / oh ) * 100 ] );
+	}
+	if ( ! per.length ) {
+		return { why: 'its pivot is not read' };
+	}
+	if ( per.some( ( p ) => Math.abs( p[ 0 ] - per[ 0 ][ 0 ] ) > 1 || Math.abs( p[ 1 ] - per[ 0 ][ 1 ] ) > 1 ) ) {
+		return { why: `its pivot moves between widths (${ per.map( ( p ) => p.map( ( n ) => `${ n.toFixed( 1 ) }%` ).join( ' ' ) ).join( ', ' ) }), and one pivot is written for every width` };
+	}
+	const [ px, py ] = per[ 0 ];
+	const word = KEYWORDS.find( ( [ , kx, ky ] ) => Math.abs( px - kx ) <= 1 && Math.abs( py - ky ) <= 1 );
+	const pct = ( n ) => `${ Math.round( n * 10 ) / 10 }%`;
+	return word ? { restOrigin: word[ 0 ] } : { restOrigin: 'custom', restOriginCustom: `${ pct( px ) } ${ pct( py ) }` };
+}
+
+// Sets `rest` (and the pivot's fields) as the target's hover state rest pose in a copy of the node's document, checked against the
+// motion schema. True when written.
+function writeRest( { out, node, rec, ref, row = null, slot, target, held, rest, pivot = {}, schema, note } ) {
 	const doc = structuredClone( held );
-	doc.elements[ target ].hover.state.values.restRotate = rest;
+	doc.elements ??= {};
+	const el = ( doc.elements[ target ] ??= {} );
+	const hover = ( el.hover ??= {} );
+	const state = ( hover.state ??= {} );
+	state.values = { ...( state.values || {} ), restRotate: rest, ...pivot };
 	const verdict = validateMotionWrite( doc, schema );
 	if ( ! verdict.valid ) {
 		out.notes.push( `${ ref }: the rest turn ${ [ rest ].flat().join( ', ' ) }deg is not written: sgsMotion refused: ${ verdictProblems( verdict ).join( '; ' ) }` );
-		return;
+		row && out.noted.push( row );
+		return false;
 	}
 	const { before, after } = setAttr( node, { attr: 'sgsMotion', value: doc } );
-	out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'transform', attr: 'sgsMotion', before, after, widths: [], how: 'rest-rotate', note } );
-	out.turned.push( { node: ref, target, restRotate: rest } );
+	out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: slot ?? '', prop: 'transform', attr: 'sgsMotion', before, after, widths: [], how: 'rest-rotate', note } );
+	out.turned.push( { node: ref, target, restRotate: rest, ...pivot } );
+	return true;
 }
 
-// The hover state a rest turn may go into, at the node's target, in the document the node holds: { node, held, target, values },
-// or null where the motion pass wrote the node no hover layer there or the state already holds a rest turn.
-function restHome( { rec, t, flat, writes, ref, mdb } ) {
-	const moved = writes.some( ( w ) => w.node === ref && 'motion' === w.how && 'sgsMotion' === w.attr );
-	const node = moved ? flat[ rec.index ] : null;
-	const held = node?.attributes?.sgsMotion;
-	const target = held && t ? targetName( rec, t, mdb.targetsOf( rec.name ) ) : null;
-	const values = target ? held.elements?.[ target ]?.hover?.state?.values : null;
-	return values && undefined === values.restRotate ? { node, held, target, values } : null;
+// The hover state a rest turn goes into, at the node's target, in the document the node holds (a new document where it holds none):
+// { node, held, target, values }, or null where the block declares no motion target for the part.
+function restHome( { rec, t, flat, mdb } ) {
+	const node = flat[ rec.index ];
+	const target = node && t ? targetName( rec, t, mdb.targetsOf( rec.name ) ) : null;
+	if ( ! target ) {
+		return null;
+	}
+	const own = node.attributes?.sgsMotion;
+	const held = own && 'object' === typeof own && ! Array.isArray( own ) ? own : { v: 1, elements: {} };
+	return { node, held, target, values: held.elements?.[ target ]?.hover?.state?.values ?? {} };
 }
 const flatOnly = ( values ) => ! ( [ values.restRotateX, values.restRotateY ].some( ( v ) => undefined !== v && 0 !== Number( v ) ) || values.perspectiveOn );
 const loopCard = ( rec ) => !! ( rec.node?.itemTemplate || rec.node?.eachRecord );
+const sameRow = ( a, b ) => a.node === b.node && ( a.slot ?? '' ) === ( b.slot ?? '' ) && a.property === b.property && String( a.value ) === String( b.value ) && ( a.state ?? null ) === ( b.state ?? null );
 
-// opts: { unmapped (the rows raised so far), writes (the motion pass's writes), nodes, flat, refOf, mdb, reads, schema (the motion
-// schema), inventory (the skeleton inventory, for a loop card's copies) }. Returns { writes (one `rest-rotate` write per node
-// turned), notes, turned: [ { node, target, restRotate } ] }; the rows themselves are settled by motionSettled.
-export function restRotateWrites( { unmapped, writes, nodes, flat, refOf, mdb, reads, schema, inventory = null } ) {
-	const out = { writes: [], notes: [], turned: [] };
+// The pivot of a turned element: { pivot, answered } from its resting transform-origin row, {} where it has none, or { why }.
+function pivotFor( { rows, row, hit, reads, inventory, deg, mdb } ) {
+	const origin = rows.find( ( r ) => 'transform-origin' === r.property && r.node === row.node && ( r.slot ?? '' ) === ( row.slot ?? '' ) && ! r.state );
+	if ( ! origin || ( mdb.field && ! mdb.field( 'hover.state', 'values.restOrigin' ) ) ) {
+		return {};
+	}
+	const values = rowValues( origin, reads, hit.target );
+	const el = ( inventory?.elements || [] ).find( ( e ) => e.key === tplOf( hit.target.finder ) );
+	const got = pivotOf( values, el?.box, deg );
+	return got.why ? { why: got.why } : { pivot: got, answered: answer( origin, Object.keys( values ) ) };
+}
+
+// opts: { unmapped (the rows raised so far), nodes, flat, refOf, mdb, reads, schema (the motion schema), inventory (the skeleton
+// inventory: a repeated part's and a loop card's copies, an element's box) }. Returns { writes (one `rest-rotate` write per target
+// turned), notes, turned: [ { node, target, restRotate } ], unmapped (the rows left: the pivot rows written are answered),
+// answered, noted (the rows left raised with a note) }; the transform rows themselves are settled by motionSettled.
+export function restRotateWrites( { unmapped, nodes, flat, refOf, mdb, reads, schema, inventory = null } ) {
+	const out = { writes: [], notes: [], turned: [], unmapped, answered: [], noted: [] };
+	const hold = ( row, text ) => {
+		out.notes.push( text );
+		row && out.noted.push( row );
+	};
 	if ( mdb.field && ! mdb.field( 'hover.state', 'values.restRotate' ) ) {
 		return out;
 	}
-	const rows = perNode( unmapped ).filter( ( row ) => 'transform' === row.property && '' === ( row.slot ?? '' ) && ! row.state );
+	const all = perNode( unmapped );
+	const rows = all.filter( ( row ) => 'transform' === row.property && ! row.state );
+	const max = maxAngles( schema );
 	for ( const row of rows ) {
 		const hit = rowTarget( { nodes, flat, refOf }, row );
-		if ( ! hit || loopCard( hit.rec ) ) {
+		const slot = row.slot ?? '';
+		if ( ! hit || ( ! slot && loopCard( hit.rec ) ) ) {
 			continue;
 		}
-		const home = restHome( { rec: hit.rec, t: hit.target, flat, writes, ref: row.node, mdb } );
-		const given = home ? Object.values( rowValues( row, reads, hit.target ) ).map( rotationOf ) : [];
-		if ( ! given.length || given.some( ( d ) => null === d ) || new Set( given ).size > 1 || 0 === given[ 0 ] ) {
+		const given = Object.values( rowValues( row, reads, hit.target ) ).map( rotationOf );
+		if ( ! given.length || given.some( ( d ) => null === d ) || given.every( ( d ) => 0 === d ) ) {
+			continue;
+		}
+		const said = `${ row.node }${ slot ? ` (${ slot })` : '' }: the draft turns this element ${ [ ...new Set( given ) ].join( ', ' ) }deg at rest`;
+		if ( throughVariable( reads, hit.target ) ) {
+			hold( row, `${ said } through a custom property its parent's hover sets (rest-turn-hover-driven): the hover-variable read holds it, and the transform row stays raised` );
+			continue;
+		}
+		const root = hit.rec.targets.find( ( x ) => '' === ( x.slot ?? '' ) );
+		if ( slot && root && tplOf( root.finder ) && tplOf( root.finder ) === tplOf( hit.target.finder ) ) {
+			hold( row, `${ said }, and it is the block's own draft element: the root's rest turn holds it, and the part's transform row stays raised` );
+			continue;
+		}
+		const home = restHome( { rec: hit.rec, t: hit.target, flat, mdb } );
+		if ( ! home ) {
+			hold( row, `${ said }, and ${ hit.rec.name } declares no motion target for this part (rest-turn-no-motion-target), so the transform row stays raised` );
+			continue;
+		}
+		if ( new Set( given ).size > 1 ) {
+			hold( row, `${ said }: the turn differs between widths, and one rest turn is written for every width, so the transform row stays raised` );
+			continue;
+		}
+		if ( undefined !== home.values.restRotate ) {
+			restPoseGives( row.value, home.values ) || hold( row, `${ said }, and its hover state already holds the rest turn ${ [ home.values.restRotate ].flat().join( ', ' ) }deg, which is kept` );
 			continue;
 		}
 		if ( ! flatOnly( home.values ) ) {
-			out.notes.push( `${ row.node }: the draft turns this element ${ given[ 0 ] }deg at rest, and its hover state holds a 3D rest turn or a perspective, which a flat rest turn would not combine with; the transform row stays raised` );
+			hold( row, `${ row.node }: the draft turns this element ${ given[ 0 ] }deg at rest, and its hover state holds a 3D rest turn or a perspective, which a flat rest turn would not combine with; the transform row stays raised` );
 			continue;
 		}
-		writeRest( { out, ...home, rec: hit.rec, ref: row.node, rest: given[ 0 ], schema, note: `the draft turns this element ${ given[ 0 ] }deg at rest: its hover state's rest pose` } );
+		let rest = given[ 0 ];
+		if ( COPY_STEP.test( slot ) ) {
+			const copies = copyTurns( inventory, tplOf( hit.target.finder ) );
+			const list = copies.angles ? repeatingList( copies.angles, max ) : null;
+			if ( ! list ) {
+				hold( row, `${ said }, at the first copy of a repeated part; ${ copies.why ?? `its copies' turns (${ copies.angles.join( ', ' ) }) follow no list of up to ${ max } angles` }, so no rest turn is written` );
+				continue;
+			}
+			if ( list[ 0 ] !== given[ 0 ] ) {
+				hold( row, `${ said }, at the first copy of a repeated part, which is not the ${ list[ 0 ] }deg the inventory read there, so no rest turn is written` );
+				continue;
+			}
+			rest = 1 === list.length ? list[ 0 ] : list;
+		}
+		const pin = pivotFor( { rows: all, row, hit, reads, inventory, deg: given[ 0 ], mdb } );
+		pin.why && out.notes.push( `${ said }: the turn is written without its pivot: ${ pin.why }, so the transform-origin row stays raised` );
+		const what = Array.isArray( rest ) ? `the draft turns the copies of this part ${ rest.join( ', ' ) }deg at rest, repeating by place (read by the skeleton inventory at each shown copy)` : `the draft turns this element ${ rest }deg at rest`;
+		const wrote = writeRest( { out, ...home, rec: hit.rec, ref: row.node, row, slot, rest, pivot: pin.pivot, schema, note: `${ what }${ pin.pivot ? `, pivoting at ${ pin.pivot.restOriginCustom ?? pin.pivot.restOrigin }` : '' }: its hover state's rest pose` } );
+		wrote && pin.answered && out.answered.push( { ...pin.answered, settledDetail: 'lib/fill-rest-rotate.mjs wrote the pivot as the hover state\'s restOrigin' } );
 	}
 	for ( const rec of nodes.filter( loopCard ) ) {
 		const ref = refOf( flat[ rec.index ] );
 		const t = rec.targets.find( ( x ) => '' === ( x.slot ?? '' ) );
-		const home = t ? restHome( { rec, t, flat, writes, ref, mdb } ) : null;
+		const home = t ? restHome( { rec, t, flat, mdb } ) : null;
+		// The row raised at the first copy, when there is one: its turn must be the list's first angle.
+		const row = rows.find( ( x ) => x.node === ref && '' === ( x.slot ?? '' ) );
 		if ( ! home ) {
 			continue;
 		}
-		// The row raised at the first copy, when there is one: its turn must be the list's first angle.
-		const row = rows.find( ( x ) => x.node === ref );
+		if ( undefined !== home.values.restRotate ) {
+			row && ! restPoseGives( row.value, home.values ) && hold( row, `${ ref }: the draft turns the first copy of this card at rest, and its hover state already holds the rest turn ${ [ home.values.restRotate ].flat().join( ', ' ) }deg, which is kept` );
+			continue;
+		}
 		const given = row ? Object.values( rowValues( row, reads, t ) ).map( rotationOf ) : [];
 		const copies = copyTurns( inventory, rec.node?.draftRef?.tpl );
 		if ( ( ! copies.angles && ! row ) || copies.angles?.every( ( a ) => 0 === a ) ) {
+			copies.angles && row && hold( row, `${ ref }: the inventory reads every copy of this card unturned at rest, unlike the transform row read at its first copy, so no rest turn is written` );
 			continue;
 		}
 		const said = `${ ref }: the draft turns the copies of this card at rest, and it stands for every item of the loop`;
-		const max = maxAngles( schema );
 		const list = copies.angles ? repeatingList( copies.angles, max ) : null;
 		if ( ! list ) {
-			out.notes.push( `${ said }; ${ copies.why ?? `its copies' turns (${ copies.angles.join( ', ' ) }) follow no list of up to ${ max } angles` }, so no rest turn is written` );
+			hold( row, `${ said }; ${ copies.why ?? `its copies' turns (${ copies.angles.join( ', ' ) }) follow no list of up to ${ max } angles` }, so no rest turn is written` );
 			continue;
 		}
 		if ( given.length && ( new Set( given ).size > 1 || given[ 0 ] !== list[ 0 ] ) ) {
-			out.notes.push( `${ said }; the turn read at its first copy (${ given.join( ', ' ) }deg) is not the ${ list[ 0 ] }deg the inventory read there, so no rest turn is written` );
+			hold( row, `${ said }; the turn read at its first copy (${ given.join( ', ' ) }deg) is not the ${ list[ 0 ] }deg the inventory read there, so no rest turn is written` );
 			continue;
 		}
 		if ( ! flatOnly( home.values ) ) {
-			out.notes.push( `${ said }; its hover state holds a 3D rest turn or a perspective, which a flat rest turn would not combine with` );
+			hold( row, `${ said }; its hover state holds a 3D rest turn or a perspective, which a flat rest turn would not combine with` );
 			continue;
 		}
 		const rest = 1 === list.length ? list[ 0 ] : list;
-		writeRest( { out, ...home, rec, ref, rest, schema, note: Array.isArray( rest ) ? `the draft turns the copies of this card ${ rest.join( ', ' ) }deg at rest, repeating by place (read by the skeleton inventory at each shown copy): its hover state's rest pose` : `the draft turns every copy of this card ${ rest }deg at rest (read by the skeleton inventory): its hover state's rest pose` } );
+		writeRest( { out, ...home, rec, ref, row, slot: '', rest, schema, note: Array.isArray( rest ) ? `the draft turns the copies of this card ${ rest.join( ', ' ) }deg at rest, repeating by place (read by the skeleton inventory at each shown copy): its hover state's rest pose` : `the draft turns every copy of this card ${ rest }deg at rest (read by the skeleton inventory): its hover state's rest pose` } );
+	}
+	if ( out.answered.length ) {
+		out.unmapped = regroup( all.filter( ( r ) => ! out.answered.some( ( a ) => sameRow( r, a ) ) ) );
 	}
 	return out;
 }
+
+// The pure resting turns refused as `no-setting` that are still raised once motionSettled has run, on the block's root or a part the
+// block declares a motion target for, whose draft element does not take its transform from a custom property, that is not the
+// root's own draft element and that restRotateWrites left with no note (`noted`): each { node, slot, value }. Fill stops on any
+// (`rest-turn-unplaced`).
+export function restTurnsUnplaced( { unmapped, noted = [], nodes, flat, refOf, mdb, reads } ) {
+	return perNode( unmapped ).filter( ( row ) => {
+		if ( 'transform' !== row.property || row.state || ! /^no-setting/.test( String( row.reason ?? '' ) ) || noted.some( ( n ) => sameRow( n, row ) ) ) {
+			return false;
+		}
+		const hit = rowTarget( { nodes, flat, refOf }, row );
+		const given = hit ? Object.values( rowValues( row, reads, hit.target ) ).map( rotationOf ) : [];
+		if ( ! given.length || given.some( ( d ) => null === d ) || given.every( ( d ) => 0 === d ) || throughVariable( reads, hit.target ) ) {
+			return false;
+		}
+		const root = hit.rec.targets.find( ( x ) => '' === ( x.slot ?? '' ) );
+		const ownRoot = ( row.slot ?? '' ) && root && tplOf( root.finder ) && tplOf( root.finder ) === tplOf( hit.target.finder );
+		return ! ownRoot && !! targetName( hit.rec, hit.target, mdb.targetsOf( hit.rec.name ) );
+	} ).map( ( c ) => ( { node: c.node, slot: c.slot ?? '', value: c.value } ) );
+}
+
+// The message Fill stops with when a resting turn is unplaced.
+export const unplacedMessage = ( surface, rows ) => `rest-turn-unplaced: fill ${ surface }: ${ rows.length } resting turn${ 1 === rows.length ? '' : 's' } the draft gives found no rest pose (lib/fill-rest-rotate.mjs): ${ rows.map( ( r ) => `${ r.node }${ r.slot ? ` (${ r.slot })` : '' } ${ r.value }` ).join( '; ' ) }`;

@@ -19,12 +19,13 @@ import { READ_WIDTHS } from './fill-read.mjs';
 import { timingDuplicates } from './fill-timing.mjs';
 import { PX_TOL, READ_EPSILON } from './css-equivalence/tolerance.mjs';
 
-// The sgsMotion document a node the motion pass wrote holds now: a later writer (a reveal mark's entrance, the rest turn) may have
-// replaced the motion pass's own, and a later pass may have cleared it (null). The motion write's own document is read only where
-// the node or its attributes are missing (a node the motion pass wrote always has them). Null where the motion pass wrote the node
-// no document.
+// The sgsMotion document a node the motion pass or the rest-turn pass (lib/fill-rest-rotate.mjs) wrote holds now: a later writer (a
+// reveal mark's entrance, the rest turn) may have replaced the first one's, and a later pass may have cleared it (null). The write's
+// own document is read only where the node or its attributes are missing (a node either pass wrote always has them). Null where
+// neither pass wrote the node a document.
+const HOLDS_MOTION = new Set( [ 'motion', 'rest-rotate' ] );
 export function heldMotion( { writes, ref, node } ) {
-	const wrote = writes.find( ( w ) => w.node === ref && 'motion' === w.how && 'sgsMotion' === w.attr );
+	const wrote = writes.find( ( w ) => w.node === ref && HOLDS_MOTION.has( w.how ) && 'sgsMotion' === w.attr );
 	if ( ! wrote ) {
 		return null;
 	}

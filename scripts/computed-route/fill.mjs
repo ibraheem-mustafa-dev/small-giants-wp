@@ -52,7 +52,7 @@ import { inventoryModel } from './lib/skeleton-model.mjs';
 import { deriveSlotTargets, dropSharedReads } from './lib/fill-derived-slots.mjs';
 import { partMarginWrites } from './lib/fill-part-margin.mjs';
 import { layerRotationWrites } from './lib/fill-layer-rotation.mjs';
-import { restRotateWrites } from './lib/fill-rest-rotate.mjs';
+import { restRotateWrites, restTurnsUnplaced, unplacedMessage } from './lib/fill-rest-rotate.mjs';
 import { stickyHeaderWrites } from './lib/fill-header-sticky.mjs';
 import { megaAlignWrites } from './lib/fill-mega-align.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
@@ -460,15 +460,19 @@ export async function fillSurface( o ) {
 		const megaAlign = megaAlignWrites( { nodes, flat, refOf, reads, facts, rootComponent: intakeParts.rootComponent, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
 		result.writes.push( ...megaAlign.writes );
 		result.notes.push( ...megaAlign.notes );
-		// The render's resting turn of an element whose written hover state has no rest pose (a tilt the draft sets by a template
-		// value) is that state's restRotate, a loop card's the list its copies' turns repeat (lib/fill-rest-rotate.mjs); motionSettled
-		// below settles its transform row.
-		const tilted = restRotateWrites( { unmapped: result.unmapped, writes: motion.writes, nodes, flat, refOf, mdb: motionDb( db ), reads, schema: loadMotionSchema(), inventory } );
+		// The render's resting turn of an element (a still tilt, a tilt the draft sets by a template value) is its motion target's
+		// hover state restRotate, with the pivot as restOrigin, a repeated part's or a loop card's the list its copies' turns repeat
+		// (lib/fill-rest-rotate.mjs); motionSettled below settles its transform row.
+		const tilted = restRotateWrites( { unmapped: result.unmapped, nodes, flat, refOf, mdb: motionDb( db ), reads, schema: loadMotionSchema(), inventory } );
 		result.writes.push( ...tilted.writes );
 		result.notes.push( ...tilted.notes );
+		result.settled.push( ...passSettled( result.unmapped, tilted.unmapped, 'motion', tilted.answered ) );
+		result.unmapped = tilted.unmapped;
 		// The resting timing and rest-length rows a motion part's written hover state holds (lib/fill-motion-settle.mjs).
-		const moved = motionSettled( { unmapped: result.unmapped, writes: motion.writes, nodes, flat, refOf, mdb: motionDb( db ), db, calFor, reads, rawSnapshot } );
+		const moved = motionSettled( { unmapped: result.unmapped, writes: [ ...motion.writes, ...tilted.writes ], nodes, flat, refOf, mdb: motionDb( db ), db, calFor, reads, rawSnapshot } );
 		result.settled.push( ...passSettled( result.unmapped, moved.unmapped, 'motion', moved.answered ) );
+		// A pure resting turn a motion target could hold that is still raised with no reason given stops Fill once its outputs are written.
+		const unplaced = restTurnsUnplaced( { unmapped: moved.unmapped, noted: tilted.noted, nodes, flat, refOf, mdb: motionDb( db ), reads } );
 		// A layer's turn the hover state's resting pose does not hold is written as the layer's rotation (lib/fill-layer-rotation.mjs).
 		const turned = layerRotationWrites( { nodes, flat, refOf, reads, db, unmapped: moved.unmapped, motionWrites: motion.writes } );
 		result.writes.push( ...turned.writes );
@@ -558,6 +562,9 @@ export async function fillSurface( o ) {
 		put( cfg.fullFile, cfg.fullText );
 		// The run ledger (--run-ledger, lib/run-ledger.mjs): what Fill did with each draft look, appended after every output above.
 		o.runLedger && openRunLedger( o.runLedger ).append( fillRunRows( { surface: o.surface, run: path.basename( outDir ), nodes, flat, refOf, reads, report: report.json, inventory, stateLedger: states.ledger } ) );
+		if ( unplaced.length ) {
+			throw new Error( unplacedMessage( o.surface, unplaced ) );
+		}
 		return { ...report.json, outDir, tree };
 	} finally {
 		await served?.close();

@@ -44,13 +44,17 @@ test( 'MUST FAIL: the render\'s resting turn of a hover-layered card is the hove
 	assert.equal( run( { value: turn( 1.2 ) } ).values.restRotate, 1.2, 'each card takes its own turn' );
 } );
 
-test( 'negative controls: no turn, more than a turn, a turn that differs by width, a part, a hover row, a held rest pose and a loop template stay as they are', () => {
-	for ( const o of [ { value: 'none' }, { value: turn( 2, -45, 0 ) }, { value: JSON.stringify( { 375: turn( 1 ), 1440: turn( -1 ) } ) }, { slot: '.sgs-product-card__body' }, { state: 'hover' } ] ) {
+test( 'negative controls: no turn, more than a turn, a hover row, a turn that differs by width, a held rest pose and a loop template stay as they are', () => {
+	for ( const o of [ { value: 'none' }, { value: turn( 2, -45, 0 ) }, { state: 'hover' } ] ) {
 		const r = run( o );
 		assert.equal( r.values.restRotate, undefined, JSON.stringify( o ) );
 		assert.equal( r.out.turned.length, 0 );
 		assert.deepEqual( r.out.notes, [], 'nothing was tried, so nothing is refused' );
 	}
+	const split = run( { value: JSON.stringify( { 375: turn( 1 ), 1440: turn( -1 ) } ) } );
+	assert.equal( split.values.restRotate, undefined, 'a turn that differs by width is not written' );
+	assert.match( split.out.notes.join( ' ' ), /differs between widths/ );
+	assert.equal( split.out.noted.length, 1, 'and the row is named as left raised' );
 	assert.equal( run( { held: { restRotate: 3 } } ).values.restRotate, 3, 'a rest pose the motion pass wrote is kept' );
 	for ( const draft of [ { itemTemplate: true }, { eachRecord: true } ] ) {
 		const r = run( { node: draft } );
@@ -58,6 +62,13 @@ test( 'negative controls: no turn, more than a turn, a turn that differs by widt
 		assert.match( r.out.notes[ 0 ], /holds no resting transform of its copies/ );
 		assert.equal( r.settled.unmapped.length, 1, 'the row stays raised' );
 	}
+} );
+
+test( 'MUST FAIL: a part the block declares a motion target for takes its own turn at that target, the root untouched', () => {
+	const r = run( { slot: '.sgs-product-card__body' } );
+	assert.equal( r.values.restRotate, undefined, 'the root is not turned' );
+	assert.equal( r.doc.elements.body.hover.state.values.restRotate, -1 );
+	assert.equal( r.settled.unmapped.length, 0, 'the row of the part is settled by its rest pose' );
 } );
 
 test( 'MUST FAIL: a card with a hover lift and a reveal mark keeps both, and the rest turn is in the document the node holds', () => {
