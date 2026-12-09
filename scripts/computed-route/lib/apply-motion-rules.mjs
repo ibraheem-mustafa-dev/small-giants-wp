@@ -1,7 +1,7 @@
 // Motion rules that write block settings beside the sgsMotion document (the motion family calls them):
-//   - the hero's inline SVG part animation (`backgroundSvgParts`, `backgroundSvgPartsTrigger`): the client's `build/hero-svg-parts.json` holds the
-//     per-id values the draft's setHeroSvgEl script plays; they go on the hero that holds the SVG (the Background Source's inline SVG markup) the records
-//     name. A client without the file, or a hero whose SVG lacks a named id, gets a no-setting row.
+//   - the hero's inline SVG part animation (`backgroundSvgParts`, `backgroundSvgPartsTrigger`): the draft's records of the SVG's elements,
+//     read as parts by lib/svg-parts-from-records.mjs, go on the hero that holds the SVG (the Background Source's inline SVG markup) the
+//     records name. A record no part expresses, and a hero whose SVG lacks a named id, get a no-setting row.
 //   - the testimonial slider's change animation (`changeTransition`, `changeDistance`, `changeDuration`, `changeEasing`): the
 //     state record that plays when the slide changes (opacity and translateX in).
 import fs from 'node:fs';
@@ -10,6 +10,7 @@ import { draftId, recordsFor } from './apply-records.mjs';
 import { recordsOf } from './apply-motion-calls.mjs';
 import { settle } from './apply-chrome-records.mjs';
 import { animatedBackground, inlineBackground } from './apply-svg-file.mjs';
+import { svgPartsFromRecords } from './svg-parts-from-records.mjs';
 
 const EASING_SRC = new URL( '../../../plugins/sgs-blocks/includes/helpers-motion-easing.php', import.meta.url );
 const norm = ( s ) => String( s ?? '' ).replace( /\s+/g, '' ).replace( /(^|[(,])0?\./g, '$10.' ).toLowerCase();
@@ -50,7 +51,7 @@ export const svgRecordsOf = ( target, records, animate ) => {
 	return ( records || [] ).filter( ( r ) => svgIdOf( r ) && own.has( String( r.element?.nearest_tpl_id ) ) );
 };
 
-export function heroSvgParts( { target, block, saved, records, clientData, animate, readSvg } ) {
+export function heroSvgParts( { target, block, saved, records, animate, readSvg } ) {
 	if ( 'sgs/hero' !== block ) {
 		return [];
 	}
@@ -67,23 +68,24 @@ export function heroSvgParts( { target, block, saved, records, clientData, anima
 	if ( ! markup ) {
 		return [ { status: 'no-setting', prop: 'backgroundSvgParts', why: `${ target.tpl } draws an inline SVG part animation (${ named[ 0 ].id } to ${ named[ named.length - 1 ].id }) and the hero's Background Source holds no inline SVG to animate` } ];
 	}
-	const data = clientData?.hero;
-	if ( ! data?.backgroundSvgParts?.length ) {
-		return [ { status: 'no-setting', prop: 'backgroundSvgParts', why: `${ target.tpl } draws an inline SVG part animation (${ named.map( ( r ) => r.id ).join( ', ' ) }) and the client has no build/hero-svg-parts.json` } ];
+	const { parts, trigger, refused } = svgPartsFromRecords( named, markup, namedEasings() );
+	const rows = refused.map( ( x ) => ( { status: 'no-setting', prop: 'backgroundSvgParts', why: x.why } ) );
+	if ( ! parts.length ) {
+		return rows;
 	}
 	const have = ids( markup );
-	const wanted = data.backgroundSvgParts.flatMap( ( p ) => [ p.target, p.copyShapeFrom ] ).filter( Boolean );
+	const wanted = parts.flatMap( ( p ) => [ p.target, p.copyShapeFrom ] ).filter( Boolean );
 	const missing = [ ...new Set( wanted ) ].filter( ( id ) => ! have.has( id ) );
 	if ( missing.length ) {
-		return [ { status: 'no-setting', prop: 'backgroundSvgParts', why: `the hero's saved SVG has no element with id ${ missing.join( ', ' ) }, which hero-svg-parts.json animates` } ];
+		return [ ...rows, { status: 'no-setting', prop: 'backgroundSvgParts', why: `the hero's saved SVG has no element with id ${ missing.join( ', ' ) }, which the draft's records animate` } ];
 	}
 	return [ settle( {
 		prop: 'backgroundSvgParts',
-		why: `${ target.tpl } plays ${ data.backgroundSvgParts.length } SVG part animations (${ named[ 0 ].id } to ${ named[ named.length - 1 ].id })`,
+		why: `${ target.tpl } plays ${ parts.length } SVG part animations (${ named[ 0 ].id } to ${ named[ named.length - 1 ].id })`,
 		saved,
-		writes: [ { attr: 'backgroundSvgParts', value: data.backgroundSvgParts }, ...( data.backgroundSvgPartsTrigger ? [ { attr: 'backgroundSvgPartsTrigger', value: data.backgroundSvgPartsTrigger } ] : [] ) ],
+		writes: [ { attr: 'backgroundSvgParts', value: parts }, { attr: 'backgroundSvgPartsTrigger', value: trigger } ],
 		record: named[ 0 ].id,
-	} ) ];
+	} ), ...rows ];
 }
 
 export function changeAnimation( { target, block, saved, recordsIndex, db } ) {

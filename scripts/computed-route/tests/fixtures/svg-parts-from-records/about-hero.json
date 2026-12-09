@@ -1,0 +1,215 @@
+{
+	"source": "the About hero records (A-24 to A-30) of the 2026-11 Indus Foods draft handoff/animations.json, trimmed to the fields the reader uses; markup: the ids and shapes of about-hero-desktop.svg",
+	"records": [
+		{
+			"id": "A-24",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": "321",
+				"selector": "inlined SVG → [id=\"sunrays_spin\"]"
+			},
+			"trigger": {
+				"type": "mount"
+			},
+			"properties": [
+				{
+					"property": "rotate",
+					"from": "0deg",
+					"to": "360deg"
+				}
+			],
+			"duration_ms": 40000,
+			"delay_ms": 0,
+			"stagger": null,
+			"easing": "linear",
+			"iterations": "infinite"
+		},
+		{
+			"id": "A-25",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": "321",
+				"selector": "inlined SVG → [id=\"Mountain Block\"]"
+			},
+			"trigger": {
+				"type": "mount"
+			},
+			"properties": [
+				{
+					"property": "translate",
+					"from": "0 140px",
+					"to": "0 0"
+				},
+				{
+					"property": "opacity",
+					"from": 0,
+					"to": 1
+				}
+			],
+			"duration_ms": 1100,
+			"delay_ms": 0,
+			"stagger": null,
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "A-26",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": "321",
+				"selector": "inlined SVG → [id=\"snow\"]"
+			},
+			"trigger": {
+				"type": "mount"
+			},
+			"properties": [
+				{
+					"property": "opacity",
+					"from": 0,
+					"to": 1
+				}
+			],
+			"duration_ms": 700,
+			"delay_ms": 700,
+			"stagger": null,
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "A-27",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": "321",
+				"selector": "inlined SVG → [id=\"sunrays_expand\"]"
+			},
+			"trigger": {
+				"type": "mount"
+			},
+			"properties": [
+				{
+					"property": "scale",
+					"from": "0",
+					"to": "4.2",
+					"keyframes": [
+						{
+							"scale": "0",
+							"opacity": 0,
+							"offset": 0
+						},
+						{
+							"scale": "1",
+							"opacity": 1,
+							"offset": 0.35
+						},
+						{
+							"scale": "1",
+							"offset": 0.55
+						},
+						{
+							"scale": "4.2",
+							"opacity": 1,
+							"offset": 1
+						}
+					]
+				},
+				{
+					"property": "opacity",
+					"from": 0,
+					"to": 1
+				}
+			],
+			"duration_ms": 4200,
+			"delay_ms": 200,
+			"stagger": null,
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "A-28",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": "321",
+				"selector": "inlined SVG → [id=\"path5\"], [id=\"goldpath_glow\"], [id=\"goldpath_highlight\"]"
+			},
+			"trigger": {
+				"type": "mount"
+			},
+			"properties": [
+				{
+					"property": "stroke-dashoffset",
+					"from": 1,
+					"to": 0
+				}
+			],
+			"duration_ms": 1600,
+			"delay_ms": "1100 + i*120",
+			"stagger": {
+				"ms": 120,
+				"base_ms": 1100,
+				"cap_ms": null,
+				"basis": "order path5, goldpath_glow, goldpath_highlight"
+			},
+			"easing": "cubic-bezier(.65,0,.35,1)",
+			"iterations": 1
+		},
+		{
+			"id": "A-29",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": "321",
+				"selector": "inlined SVG → [id=\"darkpath\"]"
+			},
+			"trigger": {
+				"type": "mount"
+			},
+			"properties": [
+				{
+					"property": "fill",
+					"from": "#2c3e50",
+					"to": "#FFFFFF"
+				}
+			],
+			"duration_ms": 900,
+			"delay_ms": 2400,
+			"stagger": null,
+			"easing": "cubic-bezier(.16,.84,.32,1)",
+			"iterations": 1
+		},
+		{
+			"id": "A-30",
+			"element": {
+				"template_tpl_id": null,
+				"nearest_tpl_id": "321",
+				"selector": "inlined SVG → [id=\"background\"]"
+			},
+			"trigger": {
+				"type": "mount"
+			},
+			"properties": [
+				{
+					"property": "fill",
+					"from": "#2b3f59",
+					"to": "#E7D768",
+					"keyframes": [
+						{
+							"fill": "#2b3f59"
+						},
+						{
+							"fill": "#2b3f59",
+							"offset": 0.5
+						},
+						{
+							"fill": "#E7D768"
+						}
+					]
+				}
+			],
+			"duration_ms": 4400,
+			"delay_ms": 0,
+			"stagger": null,
+			"easing": "cubic-bezier(.65,0,.35,1)",
+			"iterations": 1
+		}
+	],
+	"markup": "<svg><rect id=\"background\"/><g id=\"sunrays_spin\"/><g id=\"sunrays_expand\"/><g id=\"Mountain Block\"/><g id=\"snow\"/><path id=\"darkpath\" d=\"M0 0\"/><path id=\"path5\" d=\"M0 0\"/><path id=\"goldpath_glow\" d=\"\"/><path id=\"goldpath_highlight\" d=\"\"/></svg>"
+}

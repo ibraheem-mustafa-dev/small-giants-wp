@@ -16,25 +16,35 @@ const target = { ref: 'cr-ref-x-1', key: 'cr-ref-x-1', tpl: 'Root/9#0', owns: []
 const rec = ( id, tpl, trigger, properties, o = {} ) => ( { id, element: { dc: 'D', template_tpl_id: String( tpl ) }, trigger: { type: trigger }, properties, ...o } );
 
 // ---- hero SVG parts
-const svgRec = ( id, part, nearest = '9' ) => ( { id, element: { dc: 'D', template_tpl_id: null, nearest_tpl_id: nearest, selector: `inlined SVG → [id="${ part }"]` }, trigger: { type: 'mount' } } );
-const PARTS = [ { target: 'snow', fromOpacity: 0 }, { target: 'goldpath', copyShapeFrom: 'path5', draw: true } ];
-const FULL_SVG = '<svg><g id="snow"/><path id="path5"/><path id="goldpath"/></svg>';
+const fade = { properties: [ { property: 'opacity', from: 0, to: 1 } ], duration_ms: 700, delay_ms: 700, easing: 'ease', iterations: 1 };
+const svgRec = ( id, part, nearest = '9', o = fade ) => ( { id, element: { dc: 'D', template_tpl_id: null, nearest_tpl_id: nearest, selector: `inlined SVG → [id="${ part }"]` }, trigger: { type: 'mount' }, ...o } );
+const PARTS = [ { target: 'snow', fromOpacity: 0, duration: 700, delay: 700, easing: 'ease' } ];
+const FULL_SVG = '<svg><g id="snow"/><path id="path5" d="M0 0"/><path id="goldpath" d=""/></svg>';
 const svgSource = ( markup ) => ( { desktop: { kind: 'svg', markup } } );
 const imgSource = ( url, extra = {} ) => ( { desktop: { kind: 'image', id: 1, url }, ...extra } );
-const hero = ( o ) => ( { target, block: 'sgs/hero', saved: { backgroundSource: svgSource( FULL_SVG ) }, records: [ svgRec( 'A-24', 'snow' ) ], clientData: { hero: { backgroundSvgPartsTrigger: 'load', backgroundSvgParts: PARTS } }, ...o } );
+const hero = ( o ) => ( { target, block: 'sgs/hero', saved: { backgroundSource: svgSource( FULL_SVG ) }, records: [ svgRec( 'A-24', 'snow' ) ], ...o } );
 
-test( 'hero svg parts: the client data lands on the hero that holds the SVG', () => {
+test( 'hero svg parts: the parts the draft records play land on the hero that holds the SVG', () => {
 	const [ item ] = heroSvgParts( hero() );
 	assert.equal( item.status, 'op' );
-	assert.deepEqual( item.writes.map( ( w ) => w.attr ), [ 'backgroundSvgParts', 'backgroundSvgPartsTrigger' ] );
+	assert.deepEqual( item.writes, [ { attr: 'backgroundSvgParts', value: PARTS }, { attr: 'backgroundSvgPartsTrigger', value: 'load' } ] );
 	assert.equal( item.record, 'A-24' );
 } );
 
-test( 'hero svg parts: a missing id, a missing file or no SVG is a no-setting row; another block or another hero writes nothing', () => {
-	const lacking = heroSvgParts( hero( { saved: { backgroundSource: svgSource( '<svg><g id="snow"/><path id="path5"/></svg>' ) } } ) )[ 0 ];
+test( 'hero svg parts: a record no part expresses is a no-setting row beside the parts that are written', () => {
+	const bounce = svgRec( 'A-25', 'path5', '9', { ...fade, iterations: 3 } );
+	const items = heroSvgParts( hero( { records: [ svgRec( 'A-24', 'snow' ), bounce ] } ) );
+	assert.equal( items[ 0 ].status, 'op' );
+	assert.deepEqual( items[ 0 ].writes[ 0 ].value, PARTS );
+	assert.equal( items[ 1 ].status, 'no-setting' );
+	assert.match( items[ 1 ].why, /A-25 on path5: it plays 3 times/ );
+	assert.deepEqual( heroSvgParts( hero( { records: [ bounce ] } ) ).map( ( i ) => i.status ), [ 'no-setting' ] );
+} );
+
+test( 'hero svg parts: a missing id or no SVG is a no-setting row; another block or another hero writes nothing', () => {
+	const lacking = heroSvgParts( hero( { saved: { backgroundSource: svgSource( '<svg><path id="path5" d="M0 0"/></svg>' ) } } ) )[ 0 ];
 	assert.equal( lacking.status, 'no-setting' );
-	assert.match( lacking.why, /no element with id goldpath/ );
-	assert.equal( heroSvgParts( hero( { clientData: {} } ) )[ 0 ].status, 'no-setting' );
+	assert.match( lacking.why, /no element with id snow, which the draft's records animate/ );
 	assert.match( heroSvgParts( hero( { saved: {} } ) )[ 0 ].why, /holds no inline SVG/ );
 	assert.deepEqual( heroSvgParts( hero( { block: 'sgs/container' } ) ), [] );
 	assert.deepEqual( heroSvgParts( hero( { records: [ svgRec( 'A-24', 'snow', '77' ) ] } ) ), [] );

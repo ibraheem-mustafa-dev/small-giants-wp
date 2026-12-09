@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "undefined !== end.fill && end.fill !== start.fill && ( part.toFill = end.fill );",
+		"replace": "",
+		"why": "the background would never reach gold: no end fill"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "( startsAtRest || middle.length > 1 ) && ( part.holdUntil = middle[ middle.length - 1 ].offset );",
+		"replace": "",
+		"why": "the background's hold at navy to half way and the sun's hold at its own size would be lost"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "startsAtRest || ( part.settleAt = middle[ 0 ].offset );",
+		"replace": "part.settleAt = middle[ 0 ].offset;",
+		"why": "a part starting at its own look would gain a settle stage the draft does not play"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "( r.stagger.base_ms ?? 0 ) + i * r.stagger.ms",
+		"replace": "( r.stagger.base_ms ?? 0 )",
+		"why": "the gold path's glow and highlight would start with the path, not 120ms and 240ms after it"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "parts.push( tag && /^<path\\b/.test( tag ) && ! hasShape( tag ) && source && source !== part.target ? { ...part, copyShapeFrom: source } : part );",
+		"replace": "parts.push( part );",
+		"why": "the glow and highlight paths have no shape of their own and would draw nothing"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "const away = [ [ 'opacity', 1 ], [ 'translate', '0,0' ], [ 'rotate', 0 ] ].filter(",
+		"replace": "const away = [].filter(",
+		"why": "a record ending half faded would be written as a full fade in"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "const off = middle.filter( ( m ) => props.some( ( p ) => m.look[ p ] !== rest[ p ] ) );",
+		"replace": "const off = [];",
+		"why": "a mid-way keyframe would be written as a settle stage"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "return before === after ? before : undefined;",
+		"replace": "return before;",
+		"why": "a keyframe that leaves a property between two different values would read as its earlier value"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "frames[ i ].offset = frames[ i - 1 ].offset + ( frames[ next ].offset - frames[ i - 1 ].offset ) / ( next - i + 1 );",
+		"replace": "frames[ i ].offset = 0.5;",
+		"why": "unset keyframe offsets would not be spaced evenly as WAAPI spaces them"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "if ( triggers.size > 1 ) {",
+		"replace": "if ( false ) {",
+		"why": "records starting on load and on view would share one trigger silently"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "const name = Object.keys( named ).find( ( n ) => norm( named[ n ] ) === norm( css ) );",
+		"replace": "const name = null;",
+		"why": "the draft's house curve would be written as a custom curve, not by its name"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "if ( 1 !== Number( r.iterations ?? 1 ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a record playing three times would be written as one entrance"
+	}
+]

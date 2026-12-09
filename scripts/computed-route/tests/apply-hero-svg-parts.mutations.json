@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/apply-motion-rules.mjs",
+		"find": "const { parts, trigger, refused } = svgPartsFromRecords( named, markup, namedEasings() );",
+		"replace": "const { parts, trigger, refused } = { parts: [], trigger: null, refused: [] };",
+		"why": "the hero would get no part animation from the draft (the 9 December navy background)"
+	},
+	{
+		"file": "lib/apply-motion-rules.mjs",
+		"find": "const rows = refused.map( ( x ) => ( { status: 'no-setting', prop: 'backgroundSvgParts', why: x.why } ) );",
+		"replace": "const rows = [];",
+		"why": "a record no part plays would disappear without a row"
+	}
+]
