@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/skeleton-form-link.mjs", "find": "\t\tif ( mapKeys && ! mapKeys.has( key ) ) {\n\t\t\tcontinue;\n\t\t}\n", "replace": "", "why": "a manifest entry the page map dropped is linked from its page" },
+	{ "file": "lib/skeleton-form-link.mjs", "find": "mapKeys: rows ? pageMapKeys( rows ) : null } );", "replace": "mapKeys: null } );", "why": "the page map is never read" },
+	{ "file": "lib/skeleton-form-link.mjs", "find": "\t\tif ( mapKeys && ! mapKeys.has( key ) ) {", "replace": "\t\tif ( mapKeys && mapKeys.has( key ) ) {", "why": "only the entries the page map dropped are linked" },
+	{ "file": "lib/skeleton-form-link.mjs", "find": "\t\tif ( mapKeys && ! mapKeys.has( key ) ) {", "replace": "\t\tif ( ! mapKeys?.has( key ) ) {", "why": "with no page map named, nothing is linked" }
+]

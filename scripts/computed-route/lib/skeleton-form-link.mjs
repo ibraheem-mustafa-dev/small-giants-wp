@@ -10,22 +10,30 @@
 import fs from 'fs';
 import path from 'path';
 import { formElement } from './skeleton-form-element.mjs';
+import { pageMapKeys } from './manifest-build.mjs';
 
 // The linked forms of a client's manifest (sites/<client>/build/surfaces.json and the intake record it names): none when the
-// client has no manifest or no intake record yet.
+// client has no manifest or no intake record yet. Only the entries the page map (build/page-map.json) still holds are linked.
 export function formLinksFor( { repo, client, refs } ) {
 	const read = ( ...parts ) => {
 		const file = path.join( repo, 'sites', client, 'build', ...parts );
 		return fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null;
 	};
-	return formLinksOf( { surfaces: read( 'surfaces.json' ), intake: read( 'intake', 'intake.json' ), refs } );
+	const rows = read( 'page-map.json' );
+	return formLinksOf( { surfaces: read( 'surfaces.json' ), intake: read( 'intake', 'intake.json' ), refs, mapKeys: rows ? pageMapKeys( rows ) : null } );
 }
 
 // The linked forms a manifest provides: [ { recordId, slug, block } ] from the surfaces.json entries whose `provides` names
 // `<block>:<slug>` for a linked reference block, the record id being the id of the intake skeleton the entry names.
-export function formLinksOf( { surfaces, intake, refs } ) {
+// mapKeys: the surface keys the page map holds (lib/manifest-build.mjs::pageMapKeys), or null to take every entry. manifest.mjs
+// keeps an entry whose row the page map dropped (a pick builder once read as a choice flow, now part of its page); the site run
+// neither builds nor compares it (site-run.mjs::keysInMap), so a page linking it would show the block's "not available" notice.
+export function formLinksOf( { surfaces, intake, refs, mapKeys = null } ) {
 	const out = [];
-	for ( const entry of Object.values( surfaces || {} ) ) {
+	for ( const [ key, entry ] of Object.entries( surfaces || {} ) ) {
+		if ( mapKeys && ! mapKeys.has( key ) ) {
+			continue;
+		}
 		const recordId = entry.intakeSurface ? intake?.skeletons?.[ entry.intakeSurface ]?.id : null;
 		for ( const p of entry.provides || [] ) {
 			const at = p.indexOf( ':' );

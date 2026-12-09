@@ -76,6 +76,33 @@ test( 'formLinksOf takes the form entries a manifest provides, by the record id 
 	assert.deepEqual( formLinksOf( { surfaces, intake, refs: REFS } ), LINKS );
 } );
 
+// The 9 December Mama's clone: the page map no longer holds the build-your-box choice flow (a pick builder stays on its page),
+// but surfaces.json kept its entry, so the home page linked a flow the site run never builds and showed its "not available"
+// notice. A page links only the saved forms and flows the page map holds.
+test( 'MUST FAIL: a manifest entry whose row the page map dropped is never linked from a page; the rows the map holds still are', async () => {
+	const fs = await import( 'node:fs' );
+	const os = await import( 'node:os' );
+	const path = await import( 'node:path' );
+	const { formLinksFor } = await import( '../lib/skeleton-form-link.mjs' );
+	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'cr-form-link-map-' ) );
+	const build = path.join( repo, 'sites', 'acme', 'build' );
+	fs.mkdirSync( path.join( build, 'intake' ), { recursive: true } );
+	const surfaces = {
+		'form-enquiry': { intakeSurface: 'contact-enquiry', provides: [ 'sgs/form:enquiry' ] },
+		'flow-choice-flow-build': { intakeSurface: 'build-your-box', provides: [ 'sgs/choice-flow:choice-flow-build' ] },
+	};
+	fs.writeFileSync( path.join( build, 'surfaces.json' ), JSON.stringify( surfaces ) );
+	fs.writeFileSync( path.join( build, 'intake', 'intake.json' ), JSON.stringify( { skeletons: { 'contact-enquiry': { id: 'S-2' }, 'build-your-box': { id: 'S-8' } } } ) );
+	const refs = { ...REFS, 'sgs/choice-flow': { kind: 'linked', flag: 'flowIsLinked', key: 'flowId' } };
+	const write = ( rows ) => fs.writeFileSync( path.join( build, 'page-map.json' ), JSON.stringify( rows ) );
+	write( [ { postType: 'page', slug: 'home', id: 2 }, { postType: 'sgs_form', slug: 'enquiry', id: 7 } ] );
+	assert.deepEqual( formLinksFor( { repo, client: 'acme', refs } ), [ { recordId: 'S-2', slug: 'enquiry', block: 'sgs/form' } ], 'the flow the page map dropped is not linked' );
+	write( [ { postType: 'page', slug: 'home', id: 2 }, { postType: 'sgs_form', slug: 'enquiry', id: 7 }, { postType: 'sgs_choice_flow', slug: 'choice-flow-build', id: 9 } ] );
+	assert.deepEqual( formLinksFor( { repo, client: 'acme', refs } ).map( ( l ) => l.slug ), [ 'enquiry', 'choice-flow-build' ], 'negative control: a flow the page map holds is linked' );
+	assert.deepEqual( formLinksOf( { surfaces, intake: { skeletons: { 'contact-enquiry': { id: 'S-2' }, 'build-your-box': { id: 'S-8' } } }, refs } ).map( ( l ) => l.slug ), [ 'enquiry', 'choice-flow-build' ], 'negative control: with no page map named, every entry is taken' );
+	fs.rmSync( repo, { recursive: true, force: true } );
+} );
+
 test( 'the form root on a page is the draft element under the innermost root of the form record that sits on that page', () => {
 	const view = recordView( RECORD(), { rootComponent: 'Site' } );
 	const scope = surfaceContext( view, { kind: 'page', name: 'Contact us' } );
