@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { loadRecord, sidesOf } from '../lib/setting-record.mjs';
+import { loadRecord, sidesOf, numberLeavesOf } from '../lib/setting-record.mjs';
 import { resolve, isBoxRow } from '../lib/resolve.mjs';
 import { candidates, openDb } from '../lib/db.mjs';
 import { axisOf } from '../lib/css-families.mjs';
@@ -107,4 +107,20 @@ test( 'MUST FAIL: a size beside a unit setting left empty is written in px; a li
 	assert.equal( size.writes?.[ 0 ]?.attr, 'itemFontSize' );
 	assert.equal( size.writes[ 0 ].value.desktop, 13.5 );
 	assert.ok( ! size.writes.some( ( w ) => 'itemFontSizeUnit' === w.attr && '' === w.value ) );
+} );
+
+test( 'MUST FAIL: a size the record painted only with a bare number per device is written as the px count', () => {
+	const vals = ( v ) => [ { setting_values: JSON.stringify( v ) } ];
+	assert.equal( numberLeavesOf( vals( [ { desktop: 37, tablet: 23, mobile: 7 } ] ) ), true );
+	assert.equal( numberLeavesOf( vals( [ { desktop: '37px', tablet: '23px' } ] ) ), false, 'a length per device is no number' );
+	assert.equal( numberLeavesOf( vals( [ { desktop: 37 }, { desktop: '37px' } ] ) ), false, 'a setting that also painted with a length keeps the length' );
+	assert.equal( numberLeavesOf( [] ), false );
+	const r = load( demoDb( { rows: [ { setting: 'ringSize', part: 'ROOT', props: [ 'width', 'height' ], values: [ { desktop: 37, tablet: 23, mobile: 7 } ] } ], attrs: [ { attr: 'ringSize', property: 'height,width', element: 'wrapper', shape: 'tier_object' } ] } ) );
+	assert.equal( r.settings.ringSize.leaves, 'number' );
+	// The accordion's ring: its record (data/setting-records/accordion.json) proves bare numbers, and its block.json types the
+	// setting as an object, so only the record says each device holds a number.
+	const S = '.sgs-container:nth-of-type(2) > .sgs-accordion-item__header > .sgs-accordion-item__icons';
+	const ring = ( extra ) => ask( 'sgs/accordion', S, 'width', paint( '36px' ), { iconCircleSize: setting( S, 'width', { properties: [ 'height', 'width' ], ...extra } ) }, { '': paint( {} ), [ S ]: paint( { width: '24px' } ) } );
+	assert.equal( ring( { leaves: 'number' } ).writes?.[ 0 ]?.value?.desktop, 36 );
+	assert.equal( ring( {} ).writes?.[ 0 ]?.value?.desktop, '36px', 'negative control: without the record numbers the length is written as text' );
 } );

@@ -70,5 +70,35 @@
 		"find": "[ 'padding-block', 'padding-inline' ].find(",
 		"replace": "[ 'padding-block', 'padding-inline', 'margin-block', 'margin-inline' ].find(",
 		"why": "margins reach their axis too"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "...( numberLeavesOf( main ) ? { leaves: 'number' } : {} ),",
+		"replace": "",
+		"why": "a ring size is written as '36px', which the render refuses, so the ring falls back to its default"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "return leaves.length > 0 && leaves.every( ( x ) => 'number' === typeof x && Number.isFinite( x ) );",
+		"replace": "return leaves.some( ( x ) => 'number' === typeof x && Number.isFinite( x ) );",
+		"why": "a setting painted with a length too is written as a bare number"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "return leaves.length > 0 && leaves.every(",
+		"replace": "return leaves.every(",
+		"why": "a setting with no painted value counts as a number setting"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "Object.keys( v ).every( ( k ) => DEVICES.includes( k ) ) ? Object.values( v ) : [ v ]",
+		"replace": "false ? Object.values( v ) : [ v ]",
+		"why": "a per-device number object is never seen as numbers"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "'number' === ctx.calibration.settings?.[ row.attr_name ]?.leaves ? { type: 'number' } : tierEnumDef( schema[ attr ], row )",
+		"replace": "tierEnumDef( schema[ attr ], row )",
+		"why": "the record's number leaves are ignored and the length is written as text"
 	}
 ]

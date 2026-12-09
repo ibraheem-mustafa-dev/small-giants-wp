@@ -912,7 +912,8 @@ function resolveUnowned( input, ctx ) {
 	};
 	const out = {};
 	for ( const [ t, raw ] of Object.entries( tiers ) ) {
-		const def = 'flat_sibling' === row.tier_shape ? schema[ attr + ( 'desktop' === t ? '' : t[ 0 ].toUpperCase() + t.slice( 1 ) ) ] : tierEnumDef( schema[ attr ], row );
+		// A setting the record painted only with a bare number per device holds the px count (lib/setting-record.mjs::numberLeavesOf).
+		const def = 'flat_sibling' === row.tier_shape ? schema[ attr + ( 'desktop' === t ? '' : t[ 0 ].toUpperCase() + t.slice( 1 ) ) ] : 'number' === ctx.calibration.settings?.[ row.attr_name ]?.leaves ? { type: 'number' } : tierEnumDef( schema[ attr ], row );
 		const f = fmtTier( t, raw, def );
 		if ( f.error ) {
 			return { gap: 'shape', detail: f.error };

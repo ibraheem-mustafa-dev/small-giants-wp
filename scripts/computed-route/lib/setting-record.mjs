@@ -493,6 +493,16 @@ export function sidesOf( rows ) {
 	return [ ...( values.some( isBox ) ? [ 'flat' ] : [] ), ...( values.some( ( v ) => !! v && 'object' === typeof v && isBox( v.desktop ) ) ? [ 'device' ] : [] ) ];
 }
 
+// Whether a setting painted only with a bare number per device ({ desktop: 37, tablet: 23 }): a px size its render prints with
+// `px` and refuses as text (accordion-item/render.php's ring size reads each tier with is_numeric), so a length is written as
+// its px count. False when any value it painted with holds a length or any other leaf.
+const DEVICES = [ 'desktop', 'tablet', 'mobile' ];
+export function numberLeavesOf( rows ) {
+	const values = rows.flatMap( ( r ) => [].concat( json( r.setting_values, [] ) ) );
+	const leaves = values.flatMap( ( v ) => ( !! v && 'object' === typeof v && ! Array.isArray( v ) && Object.keys( v ).length && Object.keys( v ).every( ( k ) => DEVICES.includes( k ) ) ? Object.values( v ) : [ v ] ) );
+	return leaves.length > 0 && leaves.every( ( x ) => 'number' === typeof x && Number.isFinite( x ) );
+}
+
 // One setting's entry from its usable rows: the rows on its own property (the block_attributes row's, else the first
 // row's) give its slots and widths; its other rows are its effects.
 function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [] ) {
@@ -537,6 +547,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		...( main.some( ( r ) => r.symbolic ) ? { symbolic: main.filter( ( r ) => r.symbolic ).map( ( r ) => ( { tiers: r.tiers, ...r.symbolic } ) ) } : {} ),
 		...( main.every( ( r ) => r.unproved ) ? { accepted: true } : {} ),
 		...( sidesOf( main ).length ? { sides: sidesOf( main ) } : {} ),
+		...( numberLeavesOf( main ) ? { leaves: 'number' } : {} ),
 		...( variantOnlyOf( main, row?.css_element, compounds ) ? { variantOnly: row.css_element } : {} ),
 		...( facts?.look ? { look: facts.look } : {} ),
 		...enumReadsOf( facts ),
