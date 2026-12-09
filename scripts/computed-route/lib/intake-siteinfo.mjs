@@ -5,7 +5,8 @@
 // address), the drafts' <title>s (the site title and tagline, titleCandidates) and the print of
 // `sync-business-info.py --draft` (run as a command, never with --push; R-47-1). Every
 // candidate is shape-validated (lib/intake-siteinfo-shape.mjs); one review row per key and normalised value, so two
-// values for one key are two rows, never a silent pick. handoverFor/provisionDryRun feed the confirmed set to
+// values for one key are two rows, never a silent pick; two spellings of one value (a weekday cut short, an address with a
+// word shortened or a place name left out) are one row. handoverFor/provisionDryRun feed the confirmed set to
 // `provision-site-info-from-draft.py` without --apply. A failing command or unreadable draft is a gap row (R-48-3).
 import { spawnSync } from 'child_process';
 import path from 'path';
@@ -13,7 +14,7 @@ import { fileURLToPath } from 'url';
 import { attrOf, evalStr, keyName, resolveName, snippet } from './intake-ast.mjs';
 import { loadExport, readRouting } from './intake-routing.mjs';
 import { brandRegistry } from './brand-registry.mjs';
-import { DAYS, POSTCODE, validate, socialKey, brandByLabel, locator, textRuns, parseHoursText } from './intake-siteinfo-shape.mjs';
+import { DAYS, POSTCODE, samePlace, validate, socialKey, brandByLabel, locator, textRuns, parseHoursText } from './intake-siteinfo-shape.mjs';
 import { readHead } from './intake-head.mjs';
 
 export const COVERAGE_WRITES = [
@@ -267,9 +268,18 @@ export function proposeSiteInfo( { folder, routing = null, census = null, syncPr
 	return { ...group( cands ), gaps };
 }
 
-// One row per key and normalised value (refused values per key and raw value); sources merged.
-function group( cands ) {
+// The one spelling of a key: a weekday cut short (`hours.mon`, as sync-business-info.py prints it) is its full name.
+const keyOf = ( key ) => {
+	const day = /^hours\.([a-z]{3,})$/i.exec( key )?.[ 1 ].toLowerCase();
+	const full = day ? DAYS.find( ( d ) => d.startsWith( day ) ) : null;
+	return full ? `hours.${ full }` : key;
+};
+
+// One row per key and normalised value (refused values per key and raw value); sources merged. Two spellings of one address
+// (lib/intake-siteinfo-shape.mjs::samePlace) are one row, the fuller, with the others in `variants`.
+export function group( found ) {
 	const groups = new Map();
+	const cands = found.map( ( c ) => ( { ...c, key: keyOf( c.key ) } ) );
 	for ( const c of cands ) {
 		const v = validate( c.key, c.raw );
 		const id = `${ c.key }\u0001${ v.valid ? v.normalised : `!${ JSON.stringify( c.raw ) }` }`;
@@ -281,6 +291,16 @@ function group( cands ) {
 			g.sources.push( { source: c.source, draftId: c.draftId, location: c.location } );
 		}
 		groups.set( id, g );
+	}
+	const length = ( g ) => g.normalised.split( /\s+/ ).length;
+	const addresses = [ ...groups ].filter( ( [ , g ] ) => 'address' === g.key && g.valid ).sort( ( [ , a ], [ , b ] ) => length( b ) - length( a ) );
+	for ( const [ i, [ id, g ] ] of addresses.entries() ) {
+		const fuller = addresses.slice( 0, i ).map( ( [ , x ] ) => x ).find( ( x ) => samePlace( x.normalised, g.normalised ) );
+		if ( fuller ) {
+			fuller.sources.push( ...g.sources );
+			fuller.variants = [ ...( fuller.variants || [] ), g.value ];
+			groups.delete( id );
+		}
 	}
 	const out = { rows: [], refused: [] };
 	for ( const list of [ 'rows', 'refused' ] ) {

@@ -1,0 +1,33 @@
+{
+	"reason": "the words a UK postal address shortens, so two spellings of one address are known as one (lib/intake-siteinfo-shape.mjs::placeOf). `words` are written out anywhere after the street's first word; `last` only as its last word. A word missing here leaves the two spellings as two rows, which stops rather than guesses: add it.",
+	"words": {
+		"st": "street",
+		"rd": "road",
+		"ave": "avenue",
+		"av": "avenue",
+		"ln": "lane",
+		"dr": "drive",
+		"ct": "court",
+		"pl": "place",
+		"sq": "square",
+		"cres": "crescent",
+		"cl": "close",
+		"gdns": "gardens",
+		"gro": "grove",
+		"ter": "terrace",
+		"terr": "terrace",
+		"hwy": "highway",
+		"pde": "parade",
+		"bldgs": "buildings"
+	},
+	"last": {
+		"n": "north",
+		"s": "south",
+		"e": "east",
+		"w": "west",
+		"ne": "north east",
+		"nw": "north west",
+		"se": "south east",
+		"sw": "south west"
+	}
+}

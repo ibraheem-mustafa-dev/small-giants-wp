@@ -1,0 +1,12 @@
+[
+	{ "file": "lib/intake-siteinfo.mjs", "find": "const cands = found.map( ( c ) => ( { ...c, key: keyOf( c.key ) } ) );", "replace": "const cands = found;", "why": "hours.mon and hours.monday stay two rows" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "length( b ) - length( a )", "replace": "length( a ) - length( b )", "why": "the shorter address is kept" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "if ( fuller ) {", "replace": "if ( false ) {", "why": "two spellings of one address stay two rows" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "fuller.sources.push( ...g.sources );", "replace": "", "why": "the other spelling's source is lost" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "fuller.variants = [ ...( fuller.variants || [] ), g.value ];", "replace": "fuller.variants = [ g.value ];", "why": "only the last spelling is listed" },
+	{ "file": "lib/intake-siteinfo-shape.mjs", "find": "x.postcode === y.postcode && ", "replace": "", "why": "another postcode joins" },
+	{ "file": "lib/intake-siteinfo-shape.mjs", "find": "x.number === y.number && ", "replace": "", "why": "another house number joins" },
+	{ "file": "lib/intake-siteinfo-shape.mjs", "find": " && x.street === y.street", "replace": "", "why": "another street joins" },
+	{ "file": "lib/intake-siteinfo-shape.mjs", "find": "( i ? ABBREVIATIONS", "replace": "( true ? ABBREVIATIONS", "why": "St Johns is read as Street Johns" },
+	{ "file": "lib/intake-siteinfo-shape.mjs", "find": "( i === words.length - 1 ? ABBREVIATIONS.last[ w ] : null )", "replace": "ABBREVIATIONS.last[ w ]", "why": "a compass letter is written out anywhere" }
+]

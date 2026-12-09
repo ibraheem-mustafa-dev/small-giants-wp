@@ -4,9 +4,11 @@
 // https scheme on a brand-registry host, a UK postcode in a postal address, and opening hours that expand to per-day
 // keys. A value holding `{{ }}`, a placeholder host or a `#` link is refused with its reason. No Python is imported
 // (R-47-1); the provisioning script re-validates whatever reaches it.
+import fs from 'fs';
 import { brandRegistry, brandDomains, brandOwnsAddress } from './brand-registry.mjs';
 import { attrOf, decodeEntities } from './intake-ast.mjs';
 
+const ABBREVIATIONS = JSON.parse( fs.readFileSync( new URL( '../data/address-abbreviations.json', import.meta.url ), 'utf8' ) );
 export const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
 // Hosts that stand for no real business: the reserved example domains and the reserved test and local names.
 const PLACEHOLDER_HOST = /(^|\.)(example\.(com|org|net)|test|localhost|invalid)$/i;
@@ -122,6 +124,28 @@ export function addressShape( raw ) {
 	const v = String( raw ).replace( /[–—]/g, '-' ).replace( /\s+/g, ' ' ).replace( /\s*,\s*/g, ', ' ).replace( /[,\s]+$/, '' ).trim();
 	const pc = POSTCODE.exec( v );
 	return pc ? good( v.replace( pc[ 0 ], pc[ 0 ].toUpperCase() ) ) : bad( 'address holds no UK postcode', v );
+}
+
+// The building an address names: { postcode, number, street }, or null when it does not open with a house number or holds no
+// postcode. The street is the words after the number up to the first comma or the postcode, each shortened word written out
+// (data/address-abbreviations.json): never the first, which is the street's name ("St Johns"), and a compass letter only as the last.
+export function placeOf( address ) {
+	const v = addressShape( address ).normalised;
+	const pc = POSTCODE.exec( v )?.[ 0 ];
+	const m = pc ? /^(\d+[a-z]?(?:\s*-\s*\d+[a-z]?)?),?\s+([^,]+)/i.exec( v.slice( 0, v.indexOf( pc ) ) ) : null;
+	if ( ! m ) {
+		return null;
+	}
+	const words = m[ 2 ].toLowerCase().replace( /[.']/g, '' ).trim().split( /\s+/ );
+	const street = words.map( ( w, i ) => ( i ? ABBREVIATIONS.words[ w ] ?? ( i === words.length - 1 ? ABBREVIATIONS.last[ w ] : null ) ?? w : w ) ).join( ' ' );
+	return { postcode: pc.toUpperCase().replace( /\s/g, '' ), number: m[ 1 ].toLowerCase().replace( /\s/g, '' ), street };
+}
+
+// Whether two addresses are two spellings of one: the same postcode, house number and street. Place names after the street are
+// not compared.
+export function samePlace( a, b ) {
+	const [ x, y ] = [ placeOf( a ), placeOf( b ) ];
+	return !! x && !! y && x.postcode === y.postcode && x.number === y.number && x.street === y.street;
 }
 
 const hm = ( m ) => `${ String( Math.floor( m / 60 ) ).padStart( 2, '0' ) }:${ String( m % 60 ).padStart( 2, '0' ) }`;

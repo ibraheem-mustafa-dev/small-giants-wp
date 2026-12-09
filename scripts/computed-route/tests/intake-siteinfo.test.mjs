@@ -9,7 +9,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { proposeSiteInfo, handoverFor, handoverTargets, provisionDryRun, parseSyncPrint, linkCandidate, titleCandidates } from '../lib/intake-siteinfo.mjs';
+import { proposeSiteInfo, group, handoverFor, handoverTargets, provisionDryRun, parseSyncPrint, linkCandidate, titleCandidates } from '../lib/intake-siteinfo.mjs';
 import { emailShape, phoneShape, socialKey, validate, parseHoursText } from '../lib/intake-siteinfo-shape.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -68,6 +68,35 @@ test( 'MUST FAIL: a `{{ }}` value and a `#/` social link are refused with their 
 test( 'MUST FAIL: two values for one key are two candidate rows, never a silent pick', () => {
 	const phones = fixture.rows.filter( ( r ) => 'phone' === r.key );
 	assert.deepEqual( phones.map( ( r ) => [ r.rowId, r.normalised ] ), [ [ 'siteinfo:phone#1', '01214960000' ], [ 'siteinfo:phone#2', '01214960999' ] ] );
+} );
+
+// Two spellings of one value are one row (made-up values).
+const addressRows = ( ...raws ) => group( raws.map( ( raw, i ) => ( { key: 'address', raw, source: `s${ i }`, draftId: `d${ i }` } ) ) ).rows;
+const HIGH = '12 High St, Leeds LS1 4AB';
+
+test( 'MUST FAIL: a weekday cut short and its full name are one row when the hours agree, two when they differ', () => {
+	const hours = ( short ) => group( [ { key: 'hours.monday', raw: '09:00-17:00', source: 'a', draftId: '1' }, { key: 'hours.mon', raw: short, source: 'b', draftId: '2' } ] ).rows;
+	const one = hours( '9.00-17.00' );
+	assert.deepEqual( one.map( ( r ) => [ r.rowId, r.normalised, r.sources.length ] ), [ [ 'siteinfo:hours.monday', '09:00–17:00', 2 ] ] );
+	assert.deepEqual( hours( '10.00-17.00' ).map( ( r ) => r.rowId ), [ 'siteinfo:hours.monday#1', 'siteinfo:hours.monday#2' ] );
+} );
+
+test( 'MUST FAIL: two spellings of one address are one row, the fuller, with the other in variants, whichever comes first', () => {
+	for ( const pair of [ [ HIGH, '12 High St, LS1 4AB' ], [ '12 High St, LS1 4AB', HIGH ] ] ) {
+		const rows = addressRows( ...pair );
+		assert.deepEqual( rows.map( ( r ) => [ r.rowId, r.value, r.variants, r.sources.length ] ), [ [ 'siteinfo:address', HIGH, [ '12 High St, LS1 4AB' ], 2 ] ] );
+	}
+	assert.equal( addressRows( '12 High St N, LS1 4AB', '12 High Street North, Smalltown LS1 4AB' ).length, 1, 'shortened words and an extra place name' );
+	assert.equal( addressRows( '12-14 High St, LS1 4AB', '12–14 High Street, LS1 4AB' ).length, 1, 'either dash in a house range' );
+	assert.equal( addressRows( HIGH, '12 High St, LS1 4AB', '12 High Street, LS1 4AB' )[ 0 ].variants.length, 2 );
+} );
+
+test( 'negative control: another number, postcode or street, a word the table lacks and an address with no house number stay two rows', () => {
+	for ( const other of [ '14 High St, Leeds LS1 4AB', '12 High St, Leeds LS2 4AB', '12 High Rd, LS1 4AB', '12 High Strt, LS1 4AB', 'High St, Leeds LS1 4AB' ] ) {
+		assert.deepEqual( addressRows( HIGH, other ).map( ( r ) => r.rowId ), [ 'siteinfo:address#1', 'siteinfo:address#2' ], other );
+	}
+	assert.equal( addressRows( '3 St Johns Rd, LS1 4AB', '3 Street Johns Rd, LS1 4AB' ).length, 2, 'the first street word is its name' );
+	assert.equal( addressRows( '3 Mill E Lane, LS1 4AB', '3 Mill East Lane, LS1 4AB' ).length, 2, 'a compass letter is a word only at the end' );
 } );
 
 test( 'MUST FAIL: is_email() shape, the TLD rule and the registry hosts', () => {
