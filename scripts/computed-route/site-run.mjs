@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Phase 2 site run (Spec 48, plan 2026-10-23-cloning-tool-completion, Phase 2 step 4 and 5): every surface of one client
 // through inventory, skeleton propose, Fill, the build's dry run, the build, Solve, the applier, the shop look and the parity walk, with one status
-// line per surface. A failed surface is logged and the run goes on. The draft folder is served once, from a process of its own
-// (lib/draft.mjs::serveDraftApart), and surfaces are proposed on a thread of their own (lib/propose-apart.mjs), so neither stalls another surface's browser read; each page surface opens at
+// line per surface. A failed surface is logged and the run goes on. Each draft file is served from a process of its own
+// (lib/draft.mjs::serveDraftApart), asked for as each stage that reads it starts and replaced if it has stopped (::draftServerPool), and surfaces are proposed on a thread of their own (lib/propose-apart.mjs), so neither stalls another surface's browser read; each page surface opens at
 // its hash route.
 // A surface's inventory root and opener come from its intake skeleton record: a surface that exists only while a draft state
 // holds (record `root.viaState`) takes the inventory intake saved with that state open
@@ -71,7 +71,7 @@ import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
-import { assertDraftPage, serveDraftApart } from './lib/draft.mjs';
+import { assertDraftPage, draftServerPool, serveDraftApart } from './lib/draft.mjs';
 import { inventorySources } from './lib/freshness.mjs';
 import { readInventory } from './lib/skeleton-inventory.mjs';
 import { handoffRecords } from './lib/skeleton-reveal.mjs';
@@ -123,7 +123,7 @@ import { pageMapStaleProblem, PAGE_MAP_STAGES } from './lib/page-map-fresh.mjs';
 import { SHOP_LOOK, shopLookArgs, shopLookMayMark, shopLookOutcome, shopLookPlan, shopSeedOf } from './lib/site-run-shop-look.mjs';
 import { SOLVE, runPasses, solveNone, solveStagesProblem, solveSurface, solveWaves, wholeTree } from './lib/site-run-solve.mjs';
 import { launchSolve } from './lib/site-run-launch.mjs';
-import { serveSurfaceDraft } from './lib/solve-draft.mjs';
+import { rebaseDraftUrl, serveSurfaceDraft } from './lib/solve-draft.mjs';
 import { turnWaitIn, withBuildTurn } from './lib/build-turn.mjs';
 import { writeInPlace } from './lib/apply-hold.mjs';
 import { workerPool, jobsFlag, siteCeiling, MIN_WORKERS } from './lib/worker-pool.mjs';
@@ -511,8 +511,15 @@ async function siteRun( argv, openRecord ) {
 	// A marker the run could not write (lib/site-build-apply.mjs::markPost, ::markTree) is a line in the run's output, never a failed stage.
 	const markerNote = ( key ) => ( said ) => console.log( `${ key } note: ${ said }` );
 	// One draft server per draft file, serving that file as its index (a page-file draft has one file per page; a hash or
-	// state-page draft names one entry file for every surface).
-	const servers = new Map();
+	// state-page draft names one entry file for every surface). Each stage that reads the draft asks for it as it starts
+	// (serverFor), and a server whose process has stopped since is replaced, with a line in the output and in draft-servers.log.
+	const servers = draftServerPool( {
+		start: ( id, entry ) => serveDraftApart( assertDraftPage( path.join( REPO, entry.draftDir ), entry.draftIndex ), { index: entry.draftIndex } ),
+		log: ( line ) => {
+			console.log( `run note: ${ line }` );
+			fs.appendFileSync( path.join( dir, 'draft-servers.log' ), `${ line }\n` );
+		},
+	} );
 	// Proposals run one at a time on a thread of their own: one that builds missing looks waits minutes for the builder, and on this thread
 	// it would stop every other surface's browser read until it timed out (lib/propose-apart.mjs).
 	const proposer = proposeApart();
@@ -524,11 +531,9 @@ async function siteRun( argv, openRecord ) {
 		const left = await proposer.looks( { blocks: named, client, jobs: looksAtOnce } );
 		note( 'run', 'looks', true, Date.now() - t, `${ named.length - left.length } of ${ named.length } default looks ready (${ looksAtOnce } at once)${ left.length ? `; not built: ${ left.join( ', ' ) }, each surface using one says so` : '' }` );
 	};
-	const serverFor = ( entry ) => {
-		const id = `${ entry.draftDir }|${ entry.draftIndex }`;
-		servers.has( id ) || servers.set( id, serveDraftApart( assertDraftPage( path.join( REPO, entry.draftDir ), entry.draftIndex ), { index: entry.draftIndex } ) );
-		return servers.get( id );
-	};
+	const serverFor = ( entry ) => servers.live( `${ entry.draftDir }|${ entry.draftIndex }`, entry );
+	// A draft address recorded earlier in the run (pass 1's draftUrl, Fill's walkUrl), on the surface's live server as a stage starts.
+	const liveDraftUrl = async ( entry, url ) => rebaseDraftUrl( url, new URL( ( await serverFor( entry ) ).url ).origin );
 	const certs = process.env.NODE_EXTRA_CA_CERTS || 'C:\\Users\\Bean\\AppData\\Roaming\\Python\\Python313\\site-packages\\certifi\\cacert.pem';
 
 	const stepper = surfaceStepper( { stages, note } );
@@ -554,6 +559,7 @@ async function siteRun( argv, openRecord ) {
 			note( key, 'run', true, 0, null, skip, !! entry.noDraft );
 			return null;
 		}
+		// Pass 1's address of the draft; each stage that reads it moves it onto the live server as it starts (liveDraftUrl).
 		const draftUrl = `${ ( await serverFor( entry ) ).url }${ hash }`;
 		// WooCommerce's own cart and checkout pages keep WooCommerce's content (lib/site-build-plan.mjs::keepsWooContent): they
 		// end after their inventory (endWooPage), never proposed, Filled or built over; a template copy read at one of them is.
@@ -595,7 +601,7 @@ async function siteRun( argv, openRecord ) {
 				return `${ inv.elements.length } elements (intake's inventory${ stateOnly ? ' with the state open' : '' }, in the served key space)`;
 			}
 			// A page's closed states (an accordion's answer, a form's later step) are read too (lib/skeleton-reveal.mjs).
-			const inv = { ...inventorySources( REPO, client ), ...await readInventory( { url: draftUrl, root, shotsDir: p.shots, strips: inventoryStrips( { client, surface: key } ), reveal: 'page' === kind ? { records: handoffRecords( { repo: REPO, client } ) } : null, branches: 'page' === kind ? inventoryBranches( { repo: REPO, client, surface: key } ) : null } ) };
+			const inv = { ...inventorySources( REPO, client ), ...await readInventory( { url: await liveDraftUrl( entry, draftUrl ), root, shotsDir: p.shots, strips: inventoryStrips( { client, surface: key } ), reveal: 'page' === kind ? { records: handoffRecords( { repo: REPO, client } ) } : null, branches: 'page' === kind ? inventoryBranches( { repo: REPO, client, surface: key } ) : null } ) };
 			fs.mkdirSync( path.dirname( p.inventory ), { recursive: true } );
 			fs.writeFileSync( p.inventory, `${ JSON.stringify( inv, null, 2 ) }
 ` );
@@ -628,15 +634,16 @@ async function siteRun( argv, openRecord ) {
 		}
 		let walkUrl = draftUrl;
 		if ( ! await step( 'fill', async () => {
+			const fillUrl = await liveDraftUrl( entry, draftUrl );
 			const tail = await exec( 'fill', 'node', [ 'scripts/computed-route/fill.mjs', '--client', client, '--surface', key,
-				'--skeleton', path.relative( REPO, p.skeleton ), '--draft-url', draftUrl, '--live-url', liveUrl, ...( livePrime ? [ '--live-prime', JSON.stringify( livePrime ) ] : [] ), '--site', site, '--allow-external', '--out', path.relative( REPO, out ), '--run-ledger', ledger.file, ...allowMissingPaintArgs( allowMissingPaint ) ] );
+				'--skeleton', path.relative( REPO, p.skeleton ), '--draft-url', fillUrl, '--live-url', liveUrl, ...( livePrime ? [ '--live-prime', JSON.stringify( livePrime ) ] : [] ), '--site', site, '--allow-external', '--out', path.relative( REPO, out ), '--run-ledger', ledger.file, ...allowMissingPaintArgs( allowMissingPaint ) ] );
 			// A state that never rendered is an opener failure, not a Fill that happened to run.
 			const opened = path.join( out, 'opener.json' );
 			const o = fs.existsSync( opened ) ? readJson( opened ) : null;
 			if ( o && ! o.widthsOpen.length ) {
 				throw new Error( `opener failure: ${ o.refused.map( ( r ) => r.reason ).join( '; ' ).slice( 0, 400 ) }` );
 			}
-			walkUrl = o?.route ? withRoute( draftUrl, o.route, intake.routing ?? null ) : draftUrl;
+			walkUrl = o?.route ? withRoute( fillUrl, o.route, intake.routing ?? null ) : fillUrl;
 			return o ? `${ tail } (state "${ o.state }" open at ${ o.widthsOpen.join( ', ' ) }px)` : tail;
 		} ) ) {
 			return;
@@ -821,7 +828,7 @@ async function siteRun( argv, openRecord ) {
 		}
 		const parity = path.join( build, 'qa', 'parity' );
 		// A walk whose live element is absent fails instead of passing (lib/site-check-openers.mjs::walkAbsent).
-		await step( 'walk', async () => walkChecked( path.join( parity, 'out', key, 'report.json' ), await exec( 'walk', 'node', walkArgs( { build, key, parity, walkerFull: entry.walkerFull, draftDir: path.join( REPO, entry.draftDir ), widths, headless: headlessFlag(), fresh: freshDraft } ), { SGS_DRAFT_URL: ctx.walkUrl, SGS_LIVE_ORIGIN: new URL( base ).origin, NODE_EXTRA_CA_CERTS: certs } ).catch( ( e ) => {
+		await step( 'walk', async () => walkChecked( path.join( parity, 'out', key, 'report.json' ), await exec( 'walk', 'node', walkArgs( { build, key, parity, walkerFull: entry.walkerFull, draftDir: path.join( REPO, entry.draftDir ), widths, headless: headlessFlag(), fresh: freshDraft } ), { SGS_DRAFT_URL: await liveDraftUrl( entry, ctx.walkUrl ), SGS_LIVE_ORIGIN: new URL( base ).origin, NODE_EXTRA_CA_CERTS: certs } ).catch( ( e ) => {
 			// The walker exits 1 for open differences; the report is what counts.
 			if ( fs.existsSync( path.join( parity, 'out', key, 'report.json' ) ) ) {
 				return `report written (${ String( e.message ).slice( 0, 200 ) })`;
@@ -999,7 +1006,7 @@ async function siteRun( argv, openRecord ) {
 		} );
 	} finally {
 		Object.hasOwn( shown, 'order-confirmation' ) && console.log( `test orders deleted: ${ String( runPhp( deleteTestOrdersPhp() ) ).trim().split( /\r?\n/ ).pop() }` );
-		await Promise.all( [ ...servers.values() ].map( async ( x ) => ( await x ).close() ) );
+		await servers.close();
 		await proposer.close();
 	}
 	// PF11: the run ends by ranking every page's open walker rows (lib/site-run-rank.mjs), then the gate chain turns the ranked top rows into gaps.json and the framework backlog merges the F rows.
