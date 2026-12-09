@@ -42,7 +42,7 @@ const FAMILY = {
 	'font-weight': 'keyword', 'font-style': 'keyword', 'text-transform': 'keyword', 'text-decoration': 'keyword', 'text-align': 'keyword', 'border-style': 'keyword', 'font-family': 'font',
 	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-grow': 'keyword', position: 'keyword',
 	'font-size': 'number', 'line-height': 'number', 'letter-spacing': 'number',
-	width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'padding-top': 'length',
+	width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'row-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'padding-top': 'length',
 	margin: 'box', padding: 'box', 'border-width': 'box', 'padding-inline': 'inline',
 	'border-radius': 'radius',
 	border: 'border', 'border-top': 'border', 'border-bottom': 'border', 'border-top-style': 'border',
@@ -174,6 +174,13 @@ export function primitive( property, styles, row = {}, keep = false ) {
 			if ( 'gap' === property ) {
 				const flex = /flex|grid/.test( s( 'display' ) );
 				v = flex ? px( s( 'column' === s( 'flex-direction' ) ? 'row-gap' : 'column-gap' ) ) : null;
+			} else if ( 'row-gap' === property ) {
+				// A row gap is the look only where the element draws more than one row (`rows:gap`): on one row it paints nothing, so
+				// the width states none (undefined), and a setting is written only for the widths that stack (tiersFor).
+				if ( ! s( 'rows:gap' ) ) {
+					return undefined;
+				}
+				v = px( s( 'rows:gap' ) );
 			} else {
 				v = px( s( property ) );
 			}
@@ -452,6 +459,9 @@ function tiersFor( row, perWidth ) {
 // the computed value the setting cannot take.
 export function unreadWhy( property, styles ) {
 	const s = ( p ) => clean( styles?.[ p ] );
+	if ( 'row-gap' === property && ! s( 'rows:gap' ) ) {
+		return 'the draft draws the children of this element on one row at every width, so its row gap paints nothing';
+	}
 	if ( SIZES.has( property ) ) {
 		return `the draft states ${ property } as ${ statedSize( property, s )?.text || s( property ) || 'nothing' } at 1440, not a length in px the setting takes`;
 	}

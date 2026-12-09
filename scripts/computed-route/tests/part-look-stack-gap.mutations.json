@@ -1,0 +1,10 @@
+[
+	{"file": "lib/fill-part-look-page.mjs", "find": "return kids.some( ( b ) => kids.some( ( a ) => a !== b && b.top >= a.bottom - 1 ) ) ? s.rowGap : '';", "replace": "return s.rowGap;", "why": "a row gap is read where the children share one row (the wide basket's column gap read again as a row gap)"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "return kids.some( ( b ) => kids.some( ( a ) => a !== b && b.top >= a.bottom - 1 ) ) ? s.rowGap : '';", "replace": "return kids.some( ( b ) => kids.some( ( a ) => a !== b && b.top > a.bottom + 30 ) ) ? s.rowGap : '';", "why": "a card one gap below the column is not taken as a second row"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "\t\tif ( ! /flex|grid/.test( s.display ) ) {\n\t\t\treturn '';\n\t\t}\n\t\tconst kids", "replace": "\t\tif ( /flex|grid/.test( s.display ) ) {\n\t\t\treturn '';\n\t\t}\n\t\tconst kids", "why": "a flex or grid element reads no row gap"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "'rows:gap': rowsGap( el ), ", "replace": "", "why": "the finder never reads the stacked row gap"},
+	{"file": "lib/fill-part-look.mjs", "find": "'column-gap': 'length', 'row-gap': 'length',", "replace": "'column-gap': 'length',", "why": "a row gap setting is never written"},
+	{"file": "lib/fill-part-look.mjs", "find": "\t\t\t\tif ( ! s( 'rows:gap' ) ) {\n\t\t\t\t\treturn undefined;\n\t\t\t\t}\n\t\t\t\tv = px( s( 'rows:gap' ) );", "replace": "\t\t\t\tv = px( s( 'row-gap' ) );", "why": "the row gap is read whatever the rows, so a wide screen writes the column gap as a desktop row gap"},
+	{"file": "lib/fill-part-look.mjs", "find": "\t\t\t\tif ( ! s( 'rows:gap' ) ) {\n\t\t\t\t\treturn undefined;\n\t\t\t\t}", "replace": "\t\t\t\tif ( ! s( 'rows:gap' ) ) {\n\t\t\t\t\treturn null;\n\t\t\t\t}", "why": "one row reads as an initial value, so the stacking widths are never written"},
+	{"file": "lib/fill-part-look.mjs", "find": "\tif ( 'row-gap' === property && ! s( 'rows:gap' ) ) {", "replace": "\tif ( false ) {", "why": "the one-row reason is lost"}
+]
