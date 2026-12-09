@@ -682,6 +682,16 @@ export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), 
 			}
 		}
 	}
+	// A menu item whose click handler the routing reader followed to the page setter (a helper such as `shopWith( 'Sunglasses' )`
+	// that calls `go( 'shop' )`) also targets the routes it reaches, after its own targets (a menu's top-level items).
+	for ( const m of menus ) {
+		const file = m.draftId.split( ':' )[ 0 ];
+		for ( const it of m.items ) {
+			const a = ANCHOR.get( it );
+			const more = a ? links.filter( ( l ) => l.route && tagKey( l.from ) === `${ file }:${ a.line }:${ a.col }` ).map( ( l ) => l.route ) : [];
+			it.targets = [ ...new Set( [ ...it.targets, ...more ] ) ];
+		}
+	}
 	// `pageOfTag( draftId )`: the page holding the element a `file:line:col` id names (a logic id: its file when a route).
 	const pageOfTag = ( id ) => pageAt.get( tagKey( id ) )?.() ?? ( routeKeys.has( id.split( ':' )[ 0 ] ) ? id.split( ':' )[ 0 ] : null );
 	return { surfaces: surfaces.map( ( { node, ...s } ) => s ), menus, formComponents, accountPages, pageOfTag };

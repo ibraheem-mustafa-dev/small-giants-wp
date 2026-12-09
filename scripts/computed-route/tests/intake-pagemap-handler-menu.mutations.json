@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "it.targets = [ ...new Set( [ ...it.targets, ...more ] ) ];", "replace": "", "why": "an item whose helper reaches a page keeps no address" },
+	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "const more = a ? links.filter( ( l ) => l.route && ", "replace": "const more = a ? links.filter( ( l ) => ", "why": "a control link with no route is a target" }
+]
