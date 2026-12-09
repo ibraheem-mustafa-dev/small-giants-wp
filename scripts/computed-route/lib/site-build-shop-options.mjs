@@ -530,6 +530,19 @@ export const READERS = {
 		const orders = groups.map( ( g ) => ev.index.order( g.key ) );
 		return at > Math.max( ...orders ) ? yes( 'bottom', `the on-off row ${ rows[ 0 ].key } follows every placed group` ) : at < Math.min( ...orders ) ? yes( 'top', `the on-off row ${ rows[ 0 ].key } comes before every placed group` ) : no( 'the on-off row sits between the rail\'s groups' );
 	},
+	listSize: ( ev ) => {
+		if ( ! ev.rail ) {
+			return no( 'the draft has no filter rail' );
+		}
+		// The rows of the rail's tickable lists: the words of a catalogue term (or a brand) outside any button, as the chips are buttons.
+		const names = new Set( [ ...( ev.catalogue?.facets || [] ).flatMap( ( f ) => ( f.terms || [] ).map( ( t ) => t.name ) ), ...( ev.catalogue?.products || [] ).map( ( p ) => p.brand ) ].filter( Boolean ).map( ( n ) => squash( n ).toLowerCase() ) );
+		const rows = ev.index.elements.filter( ( e ) => shownAt( e, WIDE ) && ev.index.chain( e.key ).includes( ev.rail.key ) && names.has( squash( e.words ).toLowerCase() ) && ! ev.index.chain( e.key ).some( ( k ) => 'button' === ev.index.byKey.get( k )?.tag ) );
+		const sizes = [ ...new Set( rows.map( ( e ) => px( e.resolved?.[ WIDE ]?.[ 'font-size' ] ) ) ) ];
+		if ( ! rows.length ) {
+			return no( 'the rail shows no list rows (a catalogue term\'s words outside a button) at the widest width' );
+		}
+		return 1 === sizes.length && null !== sizes[ 0 ] ? yes( sizes[ 0 ], `the rail's ${ rows.length } list rows read ${ sizes[ 0 ] }px at ${ WIDE }` ) : no( `the rail's list rows read different sizes (${ sizes.join( ', ' ) }) or none in px` );
+	},
 	sortSize: ( ev ) => {
 		const s = sortOf( ev );
 		const size = px( styleOf( s?.select, 'font-size' ) );

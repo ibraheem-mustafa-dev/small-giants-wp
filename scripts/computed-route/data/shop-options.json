@@ -48,7 +48,7 @@
 		{ "option": "sgs_shop_active_prefix", "read": null, "why": "the chosen filters show only once a filter is picked, which the inventory does not read" },
 		{ "option": "sgs_shop_price_look", "read": null, "why": "the theme's thin price slider hard-codes its track and handle (a missing feature)" },
 		{ "option": "sgs_shop_filter_option_size", "read": null, "why": "the filter chips' text size is part of the chip look F-6 writes on the chips block" },
-		{ "option": "sgs_shop_filter_list_size", "read": null, "why": "the checkbox list's looks are read from the rail's revealed rows, which the step does not read yet" },
+		{ "option": "sgs_shop_filter_list_size", "read": "listSize", "evidence": "the text size of the rail's tickable list rows (a catalogue term's or brand's words outside any button) at the widest width, every row agreeing, in px" },
 		{ "option": "sgs_shop_filter_list_row", "read": null, "why": "the checkbox list's looks are read from the rail's revealed rows, which the step does not read yet" },
 		{ "option": "sgs_shop_filter_list_weight", "read": null, "why": "the checkbox list's looks are read from the rail's revealed rows, which the step does not read yet" },
 		{ "option": "sgs_shop_filter_list_hover", "read": null, "why": "a hover look the step does not read" },

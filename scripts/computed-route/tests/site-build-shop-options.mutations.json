@@ -250,5 +250,35 @@
 		"find": "return ! m || ( undefined !== m[ 4 ] && 0 === Number( m[ 4 ] ) ) ? null :",
 		"replace": "return ! m ? null :",
 		"why": "a see-through ground is read as black, so the button with no ground is not outlined"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "&& ! ev.index.chain( e.key ).some( ( k ) => 'button' === ev.index.byKey.get( k )?.tag ) );\n\t\tconst sizes",
+		"replace": "&& true );\n\t\tconst sizes",
+		"why": "a chip inside a button is read as a list row"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "return 1 === sizes.length && null !== sizes[ 0 ] ?",
+		"replace": "return sizes.length && null !== sizes[ 0 ] ?",
+		"why": "rows of different sizes decide the first"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "names.has( squash( e.words ).toLowerCase() )",
+		"replace": "squash( e.words )",
+		"why": "any words in the rail are a list row"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "px( e.resolved?.[ WIDE ]?.[ 'font-size' ] )",
+		"replace": "px( e.resolved?.[ PHONE ]?.[ 'font-size' ] )",
+		"why": "the size is read at the phone width"
+	},
+	{
+		"file": "data/shop-options.json",
+		"find": "\"read\": \"listSize\"",
+		"replace": "\"read\": null",
+		"why": "the option is never read"
 	}
 ]

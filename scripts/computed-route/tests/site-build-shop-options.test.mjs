@@ -341,3 +341,26 @@ test( 'negative controls: a filled button, a button with an icon, a thick or par
 	assert.equal( withToggle( LOOK( { 'border-left-color': 'rgb(200, 0, 0)' } ) ), undefined );
 	assert.equal( values( decideShopOptions( ARTEFACTS() ) ).sgs_shop_toggle_look, undefined );
 } );
+
+// The filter list's text size (EC-087): the rail's tickable rows (a catalogue term's or a brand's words outside any button) read the size
+// the draft draws them at the widest width, every row agreeing; the chips (buttons) and the group labels are not rows.
+const ROW = ( tpl, words, size, parent = 10 ) => ( { ...el( tpl, parent, 'span', words, { visible: railShown } ), resolved: { 375: null, 768: null, 1440: { 'font-size': size } } } );
+const withRows = ( rows, extra = [] ) => {
+	const inv = INVENTORY();
+	inv.elements.push( ...rows, ...extra );
+	return decideShopOptions( ARTEFACTS( { inventory: inv, catalogue: { facets: [ { slug: 'size', terms: [ { name: 'Medium' } ] } ], products: [ { brand: 'Gucci' }, { brand: 'Prada' } ] } } ) );
+};
+
+test( 'MUST FAIL: the rail\'s list rows set the filter list text size at the size the draft draws them', () => {
+	const d = withRows( [ ROW( 30, 'Gucci', '14.5px' ), ROW( 31, 'Prada', '14.5px' ) ], [ el( 32, 10, 'button', '', { visible: railShown } ), ROW( 33, 'Medium', '13px', 32 ) ] );
+	assert.equal( values( d ).sgs_shop_filter_list_size, 14.5, 'the chip inside a button is no row' );
+	assert.match( d.set.sgs_shop_filter_list_size.evidence, /2 list rows read 14.5px/ );
+} );
+
+test( 'negative controls: rows of different sizes, no rows and no rail decide no list size', () => {
+	assert.equal( values( withRows( [ ROW( 30, 'Gucci', '14.5px' ), ROW( 31, 'Prada', '16px' ) ] ) ).sgs_shop_filter_list_size, undefined );
+	assert.equal( values( withRows( [ ROW( 30, 'Zzz', '14.5px' ) ] ) ).sgs_shop_filter_list_size, undefined );
+	assert.equal( values( withRows( [ ROW( 30, 'Gucci', 'normal' ) ] ) ).sgs_shop_filter_list_size, undefined );
+	const noRail = ARTEFACTS( { proposal: { ...PROPOSAL(), filterRail: null } } );
+	assert.equal( values( decideShopOptions( noRail ) ).sgs_shop_filter_list_size, undefined );
+} );
