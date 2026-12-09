@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/db.mjs",
-		"find": "const wanted = reachedBy( prop );",
-		"replace": "const wanted = [ prop ];",
+		"find": "const wanted = [ ...reachedBy( prop ), axisOf( prop ) ].filter( Boolean );",
+		"replace": "const wanted = [ prop, axisOf( prop ) ].filter( Boolean );",
 		"why": "a longhand would not reach its shorthand's setting"
 	}
 ]
