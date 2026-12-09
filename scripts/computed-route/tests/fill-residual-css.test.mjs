@@ -163,6 +163,26 @@ test( 'MUST FAIL WITHOUT THE SAME-ELEMENT RULE: two parts reading one draft elem
 	assert.equal( r.unmapped.length, 0 );
 } );
 
+test( 'MUST FAIL: two draft elements that share a box each keep their own value (a logo host sized by its height, the drawing at 100% of it)', () => {
+	// Indus header 2026-12-09: the logo's host and its svg are one 280x63 box; the host states the height, the svg 100%. Written
+	// once on the inner part, the host's height was lost and the clone's svg drew at its own 3741x848.
+	const place = ( w, a, b ) => W.forEach( ( x ) => {
+		w.reads.widths[ x ][ '0:' ].el = a;
+		w.reads.widths[ x ][ '0:.f__input' ].el = b;
+	} );
+	const two = world( { same: true } );
+	place( two, '0.1.0', '0.1.0.0' );
+	const r = run( two, [ row( { property: 'height', value: '63px', slot: '' } ), row( { property: 'height', value: '100%' } ) ] );
+	assert.equal( css( two ), '& { height: 63px; } & .f__input { height: 100%; }' );
+	assert.ok( ! r.notes.some( ( n ) => /read one draft element/.test( n ) ), 'neither row is settled as the other\'s' );
+	// Negative control: the same element read for both parts is still one element, written once on the inner part.
+	const one = world( { same: true } );
+	place( one, '0.1.0', '0.1.0' );
+	const r1 = run( one, [ row( { property: 'height', value: '63px', slot: '' } ), row( { property: 'height', value: '63px' } ) ] );
+	assert.equal( css( one ), '& .f__input { height: 63px; }' );
+	assert.ok( r1.notes.some( ( n ) => /read one draft element/.test( n ) ) );
+} );
+
 test( 'MUST FAIL WITHOUT THE REFUSALS: display, an out-of-flow position with its offsets, a layout property read at one width, a container property on a different layout, a block with no Custom CSS', () => {
 	const w = world( { styles: { display: 'grid' } } );
 	const r = run( w, [

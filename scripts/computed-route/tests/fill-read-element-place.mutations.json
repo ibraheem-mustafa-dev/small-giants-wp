@@ -1,0 +1,4 @@
+[
+	{"file": "lib/fill-read-collect.mjs", "find": "\t\tsnap.el = place.join( '.' );\n", "replace": "", "why": "a read records no element, so two elements sharing a box are one again"},
+	{"file": "lib/fill-read-collect.mjs", "find": "place.unshift( [ ...e.parentElement.children ].indexOf( e ) );", "replace": "place.unshift( 0 );", "why": "every element at one depth records one place"}
+]

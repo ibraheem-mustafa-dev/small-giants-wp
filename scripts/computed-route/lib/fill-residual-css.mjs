@@ -22,8 +22,9 @@
 // class; a part path naming one copy of a repeated element (a part of a `sc-for` loop the draft draws alike in every copy is
 // written on its class instead, lib/fill-loop-copy.mjs::copyClassSlot); a value or element path that is not safe CSS; and
 // anything past the page's byte cap.
-// Two parts of one block that read one draft element (the same box at every read width) take a property once, on the inner
-// part (then on the one more of the block's own settings paint); the other row is settled as written there.
+// Two parts of one block that read one draft element (the same box at every read width, and the same element where the read
+// records it) take a property once, on the inner part (then on the one more of the block's own settings paint); the other
+// row is settled as written there.
 // Values per width follow the width ladder's ranges (lib/fill-width-ladder.mjs::widthSpans: the sweep's threshold, snapped to
 // a tier); a value the snapshot carries as a token is written as that token's reference (a palette colour, a font family, a
 // font size or spacing preset of the same px).
@@ -240,6 +241,17 @@ function sameElement( reads, a, b ) {
 	} );
 }
 
+// Whether two targets read one draft element for the same-element rule: the same box, and, where the read records which element
+// it read (`el`, lib/fill-read-collect.mjs::collectMany), that element at every width. Two draft elements can share a box (a
+// logo's host sized by its own height and the svg inside it at 100% of that): each holds its own value, so neither row is the
+// other's.
+function oneElement( reads, a, b ) {
+	return sameElement( reads, a, b ) && WIDTHS.every( ( w ) => {
+		const [ x, y ] = [ reads.widths?.[ w ]?.[ a.id ]?.el, reads.widths?.[ w ]?.[ b.id ]?.el ];
+		return undefined === x || undefined === y || x === y;
+	} );
+}
+
 // How deep a part sits in the block (the root is 0): of two parts that are one box, the inner one is the element that paints
 // (the outer one wraps it), so its font, padding and paint are the draft element's.
 const depth = ( slot ) => ( slot ? String( slot ).trim().split( /\s*>\s*|\s+/ ).length : 0 );
@@ -358,7 +370,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inside.attr } paints it on ${ inside.slot }, which ${ inside.same ? 'reads the same draft element' : 'sits inside it and holds the same value' }` } );
 				continue;
 			}
-			const twin = kept.find( ( k ) => k.row.property === r.row.property && ( k.row.state ?? null ) === ( r.row.state ?? null ) && k.target.id !== r.target.id && sameElement( reads, k.target, r.target ) );
+			const twin = kept.find( ( k ) => k.row.property === r.row.property && ( k.row.state ?? null ) === ( r.row.state ?? null ) && k.target.id !== r.target.id && oneElement( reads, k.target, r.target ) );
 			if ( ! twin ) {
 				kept.push( r );
 				continue;

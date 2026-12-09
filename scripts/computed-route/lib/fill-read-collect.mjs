@@ -52,6 +52,13 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 		}
 		const r = el.getBoundingClientRect();
 		snap.rect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };
+		// Which element was read: its place in the document (each ancestor's child index), the same in every read of one page,
+		// so two parts that share a box can still be told apart as two draft elements (lib/fill-residual-css.mjs::oneElement).
+		const place = [];
+		for ( let e = el; e?.parentElement; e = e.parentElement ) {
+			place.unshift( [ ...e.parentElement.children ].indexOf( e ) );
+		}
+		snap.el = place.join( '.' );
 		snap.position = getComputedStyle( el ).position;
 		snap.inFlow = ! [ 'absolute', 'fixed' ].includes( snap.position );
 		// What a visitor can see of the element across the page: its opacity with every ancestor's multiplied in, its visibility,

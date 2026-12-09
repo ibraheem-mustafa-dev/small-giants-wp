@@ -1,5 +1,8 @@
 [
 	{"file": "lib/fill-residual-css.mjs", "find": "const { cls, cause } = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db } );", "replace": "const { cls, cause } = classifyRow( row, { calFor, db } );", "why": "every row is judged against the block's merged look again, so a part the node never prints pairs the row away"},
 	{"file": "lib/fill-residual-css.mjs", "find": "calFor( block, at?.rec ?? null )", "replace": "calFor( block, null )", "why": "the row's node is found but never handed to the look"},
-	{"file": "lib/fill-residual-css.mjs", "find": "if ( LAYOUT.test( prop ) && ! drawn.every( ( w ) => widths.includes( w ) ) ) {", "replace": "if ( LAYOUT.test( prop ) && widths.length < drawn.length ) {", "why": "a layout value is compared by count with the drawn widths, not by which widths"}
+	{"file": "lib/fill-residual-css.mjs", "find": "if ( LAYOUT.test( prop ) && ! drawn.every( ( w ) => widths.includes( w ) ) ) {", "replace": "if ( LAYOUT.test( prop ) && widths.length < drawn.length ) {", "why": "a layout value is compared by count with the drawn widths, not by which widths"},
+	{"file": "lib/fill-residual-css.mjs", "find": "k.target.id !== r.target.id && oneElement( reads, k.target, r.target ) );", "replace": "k.target.id !== r.target.id && sameElement( reads, k.target, r.target ) );", "why": "two draft elements sharing a box are one again: the host's height is written once, on the drawing, at 100%"},
+	{"file": "lib/fill-residual-css.mjs", "find": "return undefined === x || undefined === y || x === y;", "replace": "return true;", "why": "the element each read records is never compared"},
+	{"file": "lib/fill-residual-css.mjs", "find": "return undefined === x || undefined === y || x === y;", "replace": "return undefined === x || undefined === y;", "why": "two reads that record elements never share one, so one element read for two parts is written twice"}
 ]
