@@ -242,7 +242,7 @@ test( 'MUST FAIL: pressable buttons choosing one of two are a question whose rev
 test( 'MUST FAIL: words outside the steps are ordinary blocks beside the flow in its post, before or after it by document order', () => {
 	const { skeleton, proposal } = canvasRun( CANVAS );
 	assert.deepEqual( skeleton.map( ( n ) => n.name ), [ 'sgs/container', 'sgs/choice-flow' ], 'the heading group sits before the flow' );
-	assert.deepEqual( names( [ skeleton[ 0 ] ] ), [ 'sgs/container', 'sgs/text', 'sgs/heading', 'sgs/text' ] );
+	assert.deepEqual( names( [ skeleton[ 0 ] ] ), [ 'sgs/container', 'sgs/label', 'sgs/heading', 'sgs/text' ], 'the line before the heading is its kicker (rules.label.beforeHeading)' );
 	assert.equal( skeleton[ 1 ].attributes.title, undefined, 'a heading with words around it is no flow title' );
 	assert.deepEqual( gapKeys( proposal ), [] );
 	for ( const k of [ 'Root/4#0', 'Root/5#0', 'Root/6#0', 'Root/7#0' ] ) {

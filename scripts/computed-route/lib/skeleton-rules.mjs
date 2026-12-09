@@ -720,7 +720,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const kickerOf = ( e ) => {
 		const K = R.label?.beforeHeading;
 		const words = m.words( e );
-		if ( ! K || ! /\p{L}/u.test( words ) || words.split( ' ' ).length > ( K.maxWords ?? 10 ) ) {
+		if ( ! K?.maxWords || ! /\p{L}/u.test( words ) || words.split( ' ' ).length > K.maxWords || hooks.openItem?.( e ) ) {
 			return false;
 		}
 		const sibs = m.blockKids( m.byKey[ e.parentKey ] || { key: null } );
@@ -736,7 +736,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		if ( ! R.figureText || ! /\d/.test( words ) || /\p{L}/u.test( words ) || kidsB.length || HEADING.test( e.tag ) || 'a' === e.tag || 'label' === e.tag || interactive( e ) ) {
 			return false;
 		}
-		if ( ( own && own !== facts.tagMap.p?.core_block_slug ) || ( parentBlock && ! facts.wrapperShells.includes( parentBlock ) ) || hooks.siteInfoKinds( e ).size ) {
+		if ( ( own && own !== facts.tagMap.p?.core_block_slug ) || ( parentBlock && ! facts.wrapperShells.includes( parentBlock ) ) || hooks.siteInfoKinds( e ).size || hooks.openItem?.( e ) ) {
 			return false;
 		}
 		const looks = paintsBox( e, { declared: st, parent: m.byKey[ e.parentKey ] ?? null, children: m.kids( e ).length, uaPadding: m.uaPadding } );

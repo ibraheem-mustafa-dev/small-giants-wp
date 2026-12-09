@@ -6,6 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { brandRegistry } from './brand-registry.mjs';
 import { UNIT_PARTS } from './skeleton-child-slots.mjs';
+import { openItems } from './handoff-open-items.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '../../..' );
@@ -58,6 +59,9 @@ export function loadFacts( { db, client, repo = REPO, siteName = null, decisions
 		rowBlocks: blocksOfRole( 'content-block' ).filter( ( r ) => 1 === r.accepts?.length ).map( ( r ) => ( { slug: r.block_slug, child: r.accepts[ 0 ] } ) ),
 		logoBlocks: blocksWithCap( 'logo' ).filter( ( b ) => 'leaf' === composition[ b ]?.composition_role ),
 		displayTypes: enumOf( 'sgs/business-info', 'displayType' ) || [],
+		// The handoff README's open items (lib/handoff-open-items.mjs, decisions structural.handoffOpenItems): the notes that
+		// name draft words as unfinished, placeholder or waiting on the client.
+		openItems: openItems( path.join( repo, 'sites', String( client ), 'handoff' ), decisions.structural?.handoffOpenItems ),
 		listSlug, listItem,
 		mapEntry: ( ph ) => placeholderMap[ ph ] || placeholderMap[ ph.replace( /\{\{ ?| ?\}\}/g, ( s ) => ( s.includes( '{' ) ? '{{ ' : ' }}' ) ) ] || null,
 	};

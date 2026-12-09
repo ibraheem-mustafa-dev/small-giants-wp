@@ -8,6 +8,7 @@ import { specHit } from './skeleton-facts.mjs';
 import { declared, makeRules, weightOf, lengthPx } from './skeleton-rules.mjs';
 import { everyWidth, pxOf } from './element-facts.mjs';
 import { paintsBox } from './skeleton-paint-conservation.mjs';
+import { openItemOf } from './handoff-open-items.mjs';
 import { headedRunOf } from './skeleton-panel-rules.mjs';
 import { makeInlineFlow } from './skeleton-inline-flow.mjs';
 
@@ -165,7 +166,10 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		return !! IH && !! m.words( m.byKey[ k.parentKey ] ?? {} ) && flow.worded( k ) && ! flow.piece( k ) && own.every( ( x ) => IH.phrasingTags.includes( x.tag ) && ! [ 'br', 'img' ].includes( x.tag ) && ! declared( x )[ 'font-size' ] );
 	};
 
-	const rules = makeRules( { m, facts, surface, motion, view, scope, hooks: { runOfParent, settingText, siteInfoKinds, isColumnLabel, blockOfKey, formLinkOf, siteLink, unwrapReads, absorbInto, overlayInto, topBlock: ( k ) => classify( k, null ).candidates[ 0 ]?.block, brandOf: ( k ) => brandFor( k )[ 0 ]?.brand?.slug ?? null } } );
+	// The handoff open item that names an element's words (lib/handoff-open-items.mjs), or null: such words are a note, so
+	// no plain-words rule settles them as site copy.
+	const openItem = ( e ) => ( facts.openItems?.length ? openItemOf( m.words( e ), facts.openItems, decisions.structural.handoffOpenItems ) : null );
+	const rules = makeRules( { m, facts, surface, motion, view, scope, hooks: { openItem, runOfParent, settingText, siteInfoKinds, isColumnLabel, blockOfKey, formLinkOf, siteLink, unwrapReads, absorbInto, overlayInto, topBlock: ( k ) => classify( k, null ).candidates[ 0 ]?.block, brandOf: ( k ) => brandFor( k )[ 0 ]?.brand?.slug ?? null } } );
 	// A rule verdict in the classifier's result shape (lib/skeleton-rules.mjs).
 	const fromRule = ( r ) => {
 		const base = { rule: r.rule, source: `rule ${ r.rule }`, reason: r.reason, confidence: 1, ...( r.handover ? { handover: r.handover } : {} ), ...( r.decided ? { decided: r.decided } : {} ), ...( r.decidedNote ? { decidedNote: r.decidedNote } : {} ), ...( r.separator ? { separator: r.separator } : {} ), ...( r.cite ? { cite: r.cite } : {} ), ...( r.handovers ? { handovers: r.handovers } : {} ), ...( r.inner ? { inner: r.inner, item: r.item, card: r.card } : {} ), ...( r.closedInner ? { closedInner: r.closedInner } : {} ), ...( r.units ? { units: r.units } : {} ), ...( r.slides ? { slides: r.slides, slideFields: r.slideFields, slideRatings: r.slideRatings } : {} ), ...( r.codeItem ? { codeItem: r.codeItem } : {} ), ...( r.iconMode ? { iconMode: r.iconMode } : {} ), ...( r.firstItem ? { firstItem: r.firstItem } : {} ), ...( r.chips ? { chips: r.chips } : {} ), ...( r.glyphNote ? { glyphNote: r.glyphNote } : {} ), ...( r.triggerParts ? { triggerParts: r.triggerParts } : {} ), ...( r.mediaFrame ? { mediaFrame: r.mediaFrame } : {} ), ...( r.conserve ? { conserve: r.conserve } : {} ), ...( r.split ? { split: r.split } : {} ), ...( r.wordsOwn ? { wordsOwn: true } : {} ), ...( r.drawsWords ? { drawsWords: true } : {} ), ...( r.ownAlternativeBelow ? { ownAlternativeBelow: r.ownAlternativeBelow } : {} ), ...( r.siteOptions ? { siteOptions: r.siteOptions } : {} ), ...( r.missingFeature ? { missingFeature: r.missingFeature } : {} ) };
@@ -194,10 +198,10 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 	// browser's resolved values; an element read before they were recorded is judged by what it declares), and no fill,
 	// border or shadow.
 	const BT = decisions.structural?.bodyText;
-	const minTrack = decisions.rules?.label?.minTrackingEm ?? 0.06;
+	const minTrack = decisions.rules?.label?.minTrackingEm;
 	const styleOf = ( s ) => ( { ...( view?.has?.( s ) ? view.declared( s ) : {} ), ...declared( s ) } );
 	const bodyText = ( e, parentBlock ) => {
-		if ( ! BT || ! parentBlock || ! facts.wrapperShells.includes( parentBlock ) ) {
+		if ( ! BT || null == BT.belowWeight || null == BT.maxSizePx || null == minTrack || ! parentBlock || ! facts.wrapperShells.includes( parentBlock ) || openItem( e ) ) {
 			return false;
 		}
 		for ( let s = e; s && s.depth > 0; s = m.byKey[ s.parentKey ] ) {
@@ -370,6 +374,8 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		}
 		if ( words && textBlock && ! own ) {
 			add( C, textBlock, 'db', W.tag * 0.5, `html_tag_to_core_block: p -> ${ textBlock }: the generic block for words in a ${ e.tag }` );
+			const item = openItem( e );
+			item && add( C, textBlock, 'handoff', 0, `handoff README.md line ${ item.line } lists "${ item.text }" as an open item (unfinished, placeholder or waiting on the client): held back from the running-text, figure and kicker rules` );
 			if ( 1 === Object.keys( C ).length && bodyText( e, parentBlock ) ) {
 				add( C, textBlock, 'db', W.capability, `block_composition: ${ parentBlock } is a wrapper-shell, so the words are its content; ${ textBlock } is a leaf (block_capabilities: text, body)` );
 				add( C, textBlock, 'structure', W.structure, `set as running text at every width: ${ decisions.structural.bodyText.reason }` );

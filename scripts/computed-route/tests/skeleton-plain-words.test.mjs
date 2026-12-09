@@ -2,10 +2,14 @@
 // most and always answered the same way (Spec 48 §3.4): a short line directly before a heading is its kicker
 // (rules.label.beforeHeading), a figure in no painted box is text (rules.figureText), words set as running text inside the
 // generic wrapper are text (structural.bodyText), a row block made for exactly its children outranks the generic wrapper,
-// and a picture no logo fact names is the media block. Each case MUST FAIL without its criterion; each negative control is
-// an element whose facts do not decide, which stays low confidence for the finaliser or keeps its other block.
+// and a picture no logo fact names is the media block. Words the handoff README's open items name (a designer's note) are held
+// back from the first three, and a limit missing from the decisions data switches its reading off. Each case MUST FAIL
+// without its criterion; each negative control is an element whose facts do not decide, which stays low confidence for the
+// finaliser or keeps its other block.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { openDb } from '../lib/db.mjs';
@@ -40,7 +44,7 @@ function inventory( root ) {
 	walk( root, null, 0 );
 	return { checks: {}, source: 'fixture', root: root.tag, generated: 'fixture', elements };
 }
-const run = ( root ) => proposeSkeleton( { inventory: inventory( root ), facts: facts(), surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', built: null, motion: new Set(), db } );
+const run = ( root, f = facts() ) => proposeSkeleton( { inventory: inventory( root ), facts: f, surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', built: null, motion: new Set(), db } );
 const byWords = ( r, w ) => r.proposal.rows.find( ( x ) => x.words === w );
 const byTag = ( r, tag ) => r.proposal.rows.filter( ( x ) => x.tag === tag );
 const section = ( kids ) => E( 'section', { display: 'block' }, kids );
@@ -133,4 +137,59 @@ test( 'img: a picture no logo fact names is the media block with no logo candida
 	assert.equal( named.block, 'sgs/responsive-logo', 'negative control: a file named as a logo keeps the logo block' );
 	const home = r.proposal.rows.find( ( x ) => 'img' === x.tag && x.key !== photo.key && x.key !== named.key );
 	assert.ok( ( home?.candidates || [] ).some( ( c ) => 'sgs/responsive-logo' === c.block ) || 'sgs/responsive-logo' === home?.block, 'negative control: a picture in the home link keeps the logo candidate' );
+} );
+
+// A client folder holding only a handoff README, so loadFacts reads its open items; every other fact comes from the repo.
+const README = [
+	'# Fixture handoff', '', '## Overview', 'A bakery shop.', '',
+	'## Open items',
+	'- Client to supply: delivery prices/timings confirmation, allergen list per flavour.',
+	'- Replace "coming soon to you" and confirm the count "1,200".', '',
+	'## Files',
+	'Royal timings appear on the delivery page.',
+].join( '\n' );
+function withOpenItems() {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'open-items-' ) );
+	fs.mkdirSync( path.join( dir, 'sites', 'fixture-client', 'handoff' ), { recursive: true } );
+	fs.writeFileSync( path.join( dir, 'sites', 'fixture-client', 'handoff', 'README.md' ), README );
+	const items = loadFacts( { db, client: 'fixture-client', repo: dir } ).openItems;
+	fs.rmSync( dir, { recursive: true, force: true } );
+	return { ...facts(), openItems: items };
+}
+
+test( 'handoff open items: words the README\'s open items name are held back from the running-text, figure and kicker rules; MUST FAIL without the reader or the hold-back', () => {
+	const f = withOpenItems();
+	assert.ok( f.openItems.length > 0, 'loadFacts reads the open items of the client handoff' );
+	const r = run( section( [
+		box( [
+			E( 'div', { words: 'Prices and timings to be confirmed by Zainab.', style: 'font-size:13px', resolved: type( '13px' ) } ),
+			E( 'div', { words: 'Royal timings appear daily', style: 'font-size:13px', resolved: type( '13px' ) } ),
+			E( 'span', { words: '1,200', resolved: type( '15px' ) } ),
+			E( 'span', { words: '£21.50', resolved: type( '15px' ) } ),
+		] ),
+		box( [ E( 'div', { words: 'coming soon to you', resolved: type( '28px' ) } ), E( 'h2', { words: 'Gifts for new mums' } ) ] ),
+		box( [ E( 'div', { words: 'our story', resolved: type( '28px' ) } ), E( 'h2', { words: 'Baked at home' } ) ] ),
+	] ), f );
+	const note = byWords( r, 'Prices and timings to be confirmed by Zainab.' );
+	assert.ok( note.confidence < LOW, `a clause of an open item names the note, so it reaches the finaliser (${ note.confidence })` );
+	assert.ok( note.candidates.some( ( c ) => c.evidence?.some( ( ev ) => /open item/.test( ev.text ?? ev ) ) ), 'the finaliser sees why it was held back' );
+	assert.notEqual( byWords( r, '1,200' ).rule, 'figureText', 'a figure the open items quote is held back from the figure rule' );
+	assert.notEqual( byWords( r, 'coming soon to you' ).block, 'sgs/label', 'a line the open items quote is held back from the kicker rule' );
+	assert.ok( byWords( r, 'Royal timings appear daily' ).confidence >= LOW, 'negative control: words that match only a line outside the open items section (and one stem inside it) stay running text' );
+	assert.equal( byWords( r, '£21.50' ).rule, 'figureText', 'negative control: a figure no open item names' );
+	assert.equal( byWords( r, 'our story' ).block, 'sgs/label', 'negative control: a kicker no open item names' );
+	const plain = run( section( [ box( [ E( 'div', { words: 'Prices and timings to be confirmed by Zainab.', style: 'font-size:13px', resolved: type( '13px' ) } ) ] ) ] ) );
+	assert.ok( byWords( plain, 'Prices and timings to be confirmed by Zainab.' ).confidence >= LOW, 'negative control: with no handoff notes the same words are running text' );
+} );
+
+test( 'a limit missing from the decisions data switches its reading off: no kicker without beforeHeading.maxWords, no running text without bodyText.maxSizePx', () => {
+	const f = facts();
+	delete f.decisions.rules.label.beforeHeading.maxWords;
+	delete f.decisions.structural.bodyText.maxSizePx;
+	const r = run( section( [
+		box( [ E( 'div', { words: 'our story', resolved: type( '28px' ) } ), E( 'h2', { words: 'Baked at home' } ) ] ),
+		box( [ E( 'span', { words: 'Skip, swap or cancel any time', resolved: type( '13px' ) } ) ] ),
+	] ), f );
+	assert.notEqual( byWords( r, 'our story' ).block, 'sgs/label' );
+	assert.ok( byWords( r, 'Skip, swap or cancel any time' ).confidence < LOW );
 } );

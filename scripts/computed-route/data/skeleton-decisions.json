@@ -22,6 +22,13 @@
 			"pieces": "a worded child is part of the text only when its computed display is one of flowDisplays at every width it shows at, it is no painted pill (a border, or a fill with padding) and no click control (a button, or a handler that reaches no one page): otherwise the element is a wrapper, its own words are text children in the draft's order and the child is its own block (lib/skeleton-inline-flow.mjs). In a heading only a pill or a control beside one run of words splits off, and the words stay the heading at its level",
 			"reason": "an element whose own words sit beside inline phrasing children (a bold lead-in, a link inside a sentence, a price above a smaller note) is one text block holding every word in order as rich text: bold and italic children keep their format, a link its resolved address, a child in its own type or on its own line keeps its words and is a handover row naming what the rich text loses (structural.inlineHeading.ownTypeProps and boxDisplays). Built as a wrapper it held only the children and lost its own words. Only an element of words is claimed (no tag-map block, or the paragraph's: a link or button is the button block's, a quote the quote's); an element with no words of its own loses nothing as a wrapper"
 		},
+		"handoffOpenItems": {
+			"heading": "Open items",
+			"stemLength": 5,
+			"minSharedStems": 2,
+			"minQuoteChars": 4,
+			"reason": "the handoff README's section of this heading (the handoff template's record of what is unfinished, placeholder or waiting on the client, .claude/claude-design-handoff/handoff-schema/README.template.md) names draft words that are a designer's note, not site copy: an element whose words hold a phrase an item quotes (at least minQuoteChars letters or digits), or share at least minSharedStems word stems (the first stemLength letters of each word at least that long) with one clause of an item, is held back from rules.label.beforeHeading, rules.figureText and structural.bodyText, so it reaches the finaliser, which removes a note or keeps real copy (lib/handoff-open-items.mjs)"
+		},
 		"bodyText": {
 			"maxSizePx": 17,
 			"belowWeight": 600,
