@@ -1,0 +1,92 @@
+[
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "const placed = placeCapped( st, rec, ref, cal );",
+		"replace": "const placed = [];",
+		"why": "Fill never judges the place of a capped box again, so it stays centred"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "const perDevice = [].concat( blockSchema( rec.name )?.[ own.attr ]?.type || [] ).includes( 'object' );",
+		"replace": "const perDevice = false;",
+		"why": "one value for every device"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": " || /(?:flex|grid)$/.test( String( parentDisplay ?? '' ) ) )",
+		"replace": " )",
+		"why": "a flex or grid parent's item is moved off the parent's own alignment"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "( left.auto && right.auto ) || ",
+		"replace": "",
+		"why": "a cap that does not bind at a width reads as left there"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "|| ( left.px > TOL && Math.abs( left.px - right.px ) <= TOL )",
+		"replace": "",
+		"why": "equal undeclared margins are no longer centred"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "\tif ( left.auto ) {\n\t\treturn 'right';\n\t}\n",
+		"replace": "",
+		"why": "a box pushed to the end is not read"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": " && ( c.effects || [] ).some( ( e ) => /^\\|margin(?:-inline)?$/.test( String( e ) ) )",
+		"replace": "",
+		"why": "a cap that centres nothing is answered too"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": " || mine.some( ( w ) => SIDES.includes( w.prop ) )",
+		"replace": "",
+		"why": "a node whose own margins were written is judged again"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "AND css_element IN ('wrapper', 'root') ",
+		"replace": "",
+		"why": "an inner part's position setting places the root"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "\t\t\tif ( p.place !== shown ) {",
+		"replace": "\t\t\tif ( true ) {",
+		"why": "every tier is written though it shows the wider one"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "\t\t\t\tshown = p.place;",
+		"replace": "",
+		"why": "a narrower tier that goes back to centred is not written"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "off.filter( ( p ) => 'left' === p.place || 'margin-right' === prop )",
+		"replace": "off",
+		"why": "a box at the end loses the automatic margin that pushes it there"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "baseline: () => 'auto'",
+		"replace": "baseline: () => '0px'",
+		"why": "the side margins are judged against the uncapped look again"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "\t\t\tunmapped( st, rec, ref, {",
+		"replace": "\t\t\tfalse && unmapped( st, rec, ref, {",
+		"why": "a box no setting places is dropped without a row"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "\t\tst.out.settled = ( st.out.settled || [] ).filter(",
+		"replace": "\t\t( st.out.settled || [] ).filter(",
+		"why": "the margins stay settled as equal beside the write"
+	}
+]
