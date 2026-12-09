@@ -75,6 +75,8 @@ import { presetWrites, dropPresetMotion } from './lib/fill-preset.mjs';
 import { mountVersions, versionDefaults } from './lib/fill-mount-version.mjs';
 import { formWrites, attrDef } from './lib/fill-form.mjs';
 import { formInsetWrites } from './lib/fill-form-inset.mjs';
+import { heldBandWrites } from './lib/fill-held-band.mjs';
+import { bandSetting } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
 import { listContentWrites, logicReader, applyChildren, markItemChildren } from './lib/fill-list-content.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
@@ -397,6 +399,10 @@ export async function fillSurface( o ) {
 		const inset = formInsetWrites( { nodes, flat, refOf, has: ( b, a ) => !! attrDef( db, b, a ) } );
 		result.writes.push( ...inset.writes );
 		result.notes.push( ...inset.notes );
+		// A width wrapper holding only some of a block's children gives its band and side padding to those children (lib/fill-held-band.mjs).
+		const heldBand = heldBandWrites( { nodes, flat, refOf, inventory, bandOf: ( rec ) => bandSetting( db, rec.name, calFor( rec.name ) ), calOf: ( rec ) => calFor( rec.name ), defaultOf: ( b, a ) => blockSchema( b )?.[ a ]?.default } );
+		result.writes.push( ...heldBand.writes );
+		result.notes.push( ...heldBand.notes );
 		// FR-48-82: a block holding a list (an array setting, or one kind of child block) takes the items the draft draws,
 		// read from the surface's skeleton inventory and the draft's logic (lib/fill-list-content.mjs, `idxFor` above).
 		const listed = listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor, db, schemaOf: blockSchema, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site, origin: reads.origin }, pages: fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? JSON.parse( fs.readFileSync( path.join( buildDir, 'page-map.json' ), 'utf8' ) ) : null, rootComponent: intakeParts.rootComponent, snapshot, linkOf: elementAddress( draftLinksFor( { repo, client: o.client } ), intakeParts.rootComponent ), picturesOf: ( id ) => [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ id ]?.pictures ).find( Boolean ) ?? null } );

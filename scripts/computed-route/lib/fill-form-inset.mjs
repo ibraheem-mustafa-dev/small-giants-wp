@@ -36,7 +36,7 @@ export function sideAt( padding, tier, side ) {
 
 // The tier object of four px sides per tier, a tier written only where it differs from the tier above it (a child left with
 // no padding holds explicit zeros, so the write is a value the report can carry).
-function tierObject( sidesByTier ) {
+export function tierObject( sidesByTier ) {
 	const out = {};
 	let above = null;
 	for ( const t of TIERS ) {

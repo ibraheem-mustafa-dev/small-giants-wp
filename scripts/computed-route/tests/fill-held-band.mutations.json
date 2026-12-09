@@ -1,0 +1,98 @@
+[
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "if ( ! held.length || held.length === kids.length ) {",
+		"replace": "if ( ! held.length ) {",
+		"why": "a wrapper holding every child would hand its width to the rows for nothing and strip the footer's own"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": " && ! isFloating( byKey.get( tplOf( r.node.draftRef ) ) ) );",
+		"replace": " );",
+		"why": "a positioned layer outside the wrapper would count as a child it does not hold"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "if ( k === anc ) {",
+		"replace": "if ( k === anc && byKey.get( key )?.parentKey !== anc ) {",
+		"why": "no child would be held, so the footer would keep the band that caps its bottom strip"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "hostSides[ t ] = { top: before ? 0 : w.top, right: 0, bottom: after ? 0 : w.bottom, left: 0 };",
+		"replace": "hostSides[ t ] = { top: w.top, right: 0, bottom: after ? 0 : w.bottom, left: 0 };",
+		"why": "a child before the wrapper would sit below the wrapper's top padding"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "hostSides[ t ] = { top: before ? 0 : w.top, right: 0, bottom: after ? 0 : w.bottom, left: 0 };",
+		"replace": "hostSides[ t ] = { top: before ? 0 : w.top, right: 0, bottom: w.bottom, left: 0 };",
+		"why": "the wrapper's bottom padding would sit below the strip after it"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "hostSides[ t ] = { top: before ? 0 : w.top, right: 0, bottom: after ? 0 : w.bottom, left: 0 };",
+		"replace": "hostSides[ t ] = { top: before ? 0 : w.top, right: w.right, bottom: after ? 0 : w.bottom, left: w.left };",
+		"why": "the strip outside the wrapper would stay inset"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "right: c.right + w.right,",
+		"replace": "right: c.right,",
+		"why": "the held rows would lose the wrapper's side padding and run to the page edge"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "top: c.top + ( before && r === held[ 0 ] ? w.top : 0 ),",
+		"replace": "top: c.top,",
+		"why": "the wrapper's top padding would be lost when a child stands before it"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "bottom: c.bottom + ( after && r === held[ held.length - 1 ] ? w.bottom : 0 ),",
+		"replace": "bottom: c.bottom,",
+		"why": "the wrapper's bottom padding would be lost when a child stands after it"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "held.forEach( ( r ) => write( r, childOf.get( r ).band.attr, structuredClone( bandValue ) ) );",
+		"replace": "",
+		"why": "the held rows would run to the full width"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "write( host, band.attr, undefined === hostDefault ? undefined : structuredClone( hostDefault ) );",
+		"replace": "",
+		"why": "the footer would keep capping the bottom strip"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "if ( ( host.node.draftAbsorbed || [] ).includes( slotKey ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a band summing the footer's own padding would be handed out as the wrapper's"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "if ( last - first + 1 !== held.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a child between two held rows would lose the wrapper's padding between them"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "const lacking = held.find( ( r ) => ! childOf.get( r )?.pad );",
+		"replace": "const lacking = null;",
+		"why": "a child that cannot hold the padding would be written a setting it lacks"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "return undefined !== v && ! same( v, defaultOf( r.name, childOf.get( r ).band.attr ) );",
+		"replace": "return false;",
+		"why": "a row's own narrower band would be overwritten by the wrapper's"
+	},
+	{
+		"file": "lib/fill-held-band.mjs",
+		"find": "if ( [ w, ...cs.values() ].some( ( o ) => Object.values( o ).includes( null ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a padding not in px would be summed as 0"
+	}
+]
