@@ -151,8 +151,8 @@ export function fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out
 	if ( clash.length ) {
 		return { raise: `${ SIZING } already holds ${ JSON.stringify( held ) }, so the full width at ${ clash.join( ', ' ) } is not written over it` };
 	}
-	const modes = { ...held, ...Object.fromEntries( full.map( ( w ) => [ TIER_OF[ w ], FILL_SIZE ] ) ) };
-	commit( out, { rec, node, row, prop: 'width', res: { writes: [ { attr: SIZING, value: modes } ], included: Object.fromEntries( full.map( ( w ) => [ w, '100%' ] ) ) }, how: 'dimension', note: `the draft declares width 100% at ${ full.join( ', ' ) } and ${ nodes[ rec.parent ].name } lays its children out in a flex row, where an item sizes to its content, so the child sizing fills the row` } );
+	const filled = { ...held, ...Object.fromEntries( full.map( ( w ) => [ TIER_OF[ w ], FILL_SIZE ] ) ) };
+	commit( out, { rec, node, row, prop: 'width', res: { writes: [ { attr: SIZING, value: filled } ], included: Object.fromEntries( full.map( ( w ) => [ w, '100%' ] ) ) }, how: 'dimension', note: `the draft declares width 100% at ${ full.join( ', ' ) } and ${ nodes[ rec.parent ].name } lays its children out in a flex row, where an item sizes to its content, so the child sizing fills the row` } );
 	out.notes.push( `${ row.node } ${ rec.name } width: filling child sizing at ${ full.map( ( w ) => TIER_OF[ w ] ).join( ', ' ) }` );
 	return { answered: full };
 }

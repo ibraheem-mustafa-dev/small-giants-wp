@@ -19,13 +19,13 @@
 	},
 	{
 		"file": "lib/fill-motion-element.mjs",
-		"find": "const e = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb } );",
+		"find": "const e = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box } );",
 		"replace": "const e = built;",
 		"why": "a narrow-only loop would be written for every width"
 	},
 	{
 		"file": "lib/motion-loops.mjs",
-		"find": "if ( ! mdb.field( 'effects', BELOW.path, e.effect ) ) {",
+		"find": "if ( ! field ) {",
 		"replace": "if ( false ) {",
 		"why": "an effect with no width range would be given one it cannot hold"
 	},
