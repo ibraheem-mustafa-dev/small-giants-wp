@@ -12,6 +12,8 @@
 //                           (`label:above`: the label's words sit above its field)
 //   from.catalogueTerm      { part, pick }: the part's words name one term of the catalogue's attributes (`terms`: { taxonomy, slug, name }); `pick`
 //                           is the key written (`taxonomy` or `slug`); two terms with those words, or none, is a gap
+//   from.hoverScale         { part }: every copy of the part has a draft hover that scales it (`hovers`: hoverScalesOf( intake records )),
+//                           all by the same factor: the factor as a percent (1.25 is 125); a copy with no such hover writes nothing
 //   from.text               the part's own words (all instances must agree), from.look the part's computed value of a property
 //   from.differs            parts whose words differ from one copy to the next (a per-product badge, note or button), or that
 //                           some cards draw and others do not (`from.cards`: the part every card has once): `value` is written
@@ -132,7 +134,24 @@ export const labelOf = ( text ) => String( text ).replace( AMOUNT, '' ).replace(
 // facet's slug and the term's slug from its name): [ { taxonomy, slug, name } ]. evaluateModes' `terms`.
 export const attributeTerms = ( catalogue ) => ( catalogue?.facets || [] ).flatMap( ( f ) => ( f.terms || [] ).map( ( t ) => ( { taxonomy: `pa_${ f.slug }`, slug: slugify( t.name ), name: String( t.name ) } ) ) );
 
-export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null } ) {
+// The grow a draft element has on hover: its css-transition records that move `transform` to `scale(n)` on hover, as a map
+// `<component>|<template number>` -> n (a record naming several template elements counts for each). evaluateModes' `hovers`.
+export function hoverScalesOf( records ) {
+	const out = new Map();
+	for ( const r of records || [] ) {
+		if ( 'css-transition' !== r.mechanism || 'hover' !== r.trigger?.type ) {
+			continue;
+		}
+		const to = ( r.properties || [] ).find( ( p ) => 'transform' === p.property )?.to;
+		const scale = /^scale\(\s*(\d*\.?\d+)\s*\)$/.exec( String( to ?? '' ) )?.[ 1 ];
+		for ( const tpl of [ r.element?.template_tpl_id ].flat().filter( ( v ) => null !== v && undefined !== v ) ) {
+			scale && out.set( `${ r.element.dc }|${ tpl }`, Number( scale ) );
+		}
+	}
+	return out;
+}
+
+export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	for ( const rule of rules || [] ) {
@@ -248,6 +267,19 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			value = hits[ 0 ][ pick ];
 			evidence = `the draft's ${ part } says ${ JSON.stringify( words[ 0 ] ) }, the catalogue's term ${ hits[ 0 ].taxonomy }/${ hits[ 0 ].slug }`;
+		} else if ( rule.from?.hoverScale ) {
+			// How far the part grows when pointed at: every copy's draft hover scales it by the same factor, written as a percent.
+			const scales = instances( reads, rule.from.hoverScale.part ).map( ( i ) => hovers?.get( `${ i.host }|${ i.tpl }` ) ?? null );
+			if ( ! scales.length || scales.some( ( v ) => null === v ) ) {
+				out.settings[ rule.setting ] = { code: 'noHover' };
+				continue;
+			}
+			if ( scales.some( ( v ) => v !== scales[ 0 ] ) ) {
+				gap( 'the copies of the part grow by different amounts and the block holds one value for all of them', `${ rule.from.hoverScale.part }: ${ JSON.stringify( [ ...new Set( scales ) ] ) }` );
+				continue;
+			}
+			value = Math.round( scales[ 0 ] * 100 );
+			evidence = `the draft's ${ rule.from.hoverScale.part } scales by ${ scales[ 0 ] } when pointed at`;
 		} else if ( rule.from?.hasAmount ) {
 			value = instances( reads, rule.from.hasAmount ).every( ( i ) => /[£$€]\s?\d|\d\s?[£$€]/.test( i.text ) );
 			evidence = `the draft's ${ rule.from.hasAmount } ${ value ? 'carries' : 'carries no' } amount`;

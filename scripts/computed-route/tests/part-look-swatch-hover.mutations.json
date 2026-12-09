@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "value = Math.round( scales[ 0 ] * 100 );",
+		"replace": "value = scales[ 0 ];",
+		"why": "the grow is written as the factor, not a percent"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "scales.some( ( v ) => v !== scales[ 0 ] )",
+		"replace": "false",
+		"why": "copies that grow differently write the first's"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( ! scales.length || scales.some( ( v ) => null === v ) ) {",
+		"replace": "if ( ! scales.length ) {",
+		"why": "a copy with no hover is ignored"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "'hover' !== r.trigger?.type",
+		"replace": "false",
+		"why": "a record that is not a hover is read"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "'css-transition' !== r.mechanism || ",
+		"replace": "",
+		"why": "an animation record is read as a hover"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "hovers?.get( `${ i.host }|${ i.tpl }` )",
+		"replace": "hovers?.get( `${ i.tpl }` )",
+		"why": "the component is ignored"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "'transform' === p.property )?.to;",
+		"replace": "'filter' === p.property )?.to;",
+		"why": "the wrong property is read"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"hoverScale\": {",
+		"replace": "\"hoverScaleGone\": {",
+		"why": "the card never writes the grow"
+	}
+]

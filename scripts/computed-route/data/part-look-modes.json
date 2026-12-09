@@ -218,6 +218,16 @@
 					"note": "the term whose name the tag's words are; with the taxonomy, which products carry the tag"
 				},
 				{
+					"setting": "swatchHoverGrow",
+					"from": {
+						"hoverScale": {
+							"part": "swatch"
+						}
+					},
+					"whenFound": "swatch",
+					"note": "how far a colour dot grows when pointed at, in percent (125 is a quarter larger): the draft's own hover on its dots"
+				},
+				{
 					"setting": "showAttributeTag",
 					"value": false,
 					"whenAbsent": "attributeTag",
