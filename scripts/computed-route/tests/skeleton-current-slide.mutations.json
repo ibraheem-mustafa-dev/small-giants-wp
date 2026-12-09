@@ -79,8 +79,8 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "'draftBreakpointSnap', 'itemTemplate',",
-		"replace": "'draftBreakpointSnap',",
+		"find": "'draftSlotReveals', 'itemTemplate',",
+		"replace": "'draftSlotReveals',",
 		"why": "the template key leaks into the built tree"
 	},
 	{"file": "lib/skeleton-propose.mjs", "find": "absorbDecidedRemovals( { e, card, block, slideBlock: lone, rowOf, kids: ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ) } );", "replace": "", "why": "the decided removals inside a current-item slider stay removed"},

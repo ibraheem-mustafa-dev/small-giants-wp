@@ -3,16 +3,17 @@
 // sc-if's width condition (lib/read-logic-conditions.mjs::widthConditions, `elements[key].logic.width`) and each element's
 // enclosing sc-ifs (`template.membership.scIf`). For a skeleton node whose draft element sits inside gated sc-ifs:
 //   1. the widths the content is hidden at are the complement of the intersection of the gates' shown widths;
-//   2. a boundary at or within 5% of a tier (768, 1024) snaps to the tier, with a `breakpoint-snap` ledger entry (distance in px);
-//   3. a block that draws its own alternative below a threshold holds a numeric breakpoint setting (the framework DB: the nav's
+//   2. a block that draws its own alternative below a threshold holds a numeric breakpoint setting (the framework DB: the nav's
 //      collapsePoint draws its burger under it); when the hidden range is [0, threshold) that setting is written with the
-//      threshold (or left when the node holds it already) and no hiding flag, which would hide the alternative too. A node
-//      the skeleton marks `ownAlternativeBelow` ({ setting, scope: 'theme-mod' }: the filter rail, whose alternative is the
-//      theme's own drawer, opened from the rail's element itself, with its threshold in the filter panel block's setting) is step 3 as well: no
-//      hiding flag, the draft's own threshold (px, snapped to a tier within 5% as in step 2, with its ledger entry) written
-//      as `ownAlternativeBelow.value` on the node for the site build to write to the named shop setting, and the node pinned
-//      at the desktop tier only;
-//   4. otherwise a hidden range whose boundaries are all tiers writes the conditional-visibility flags (sgsHideOnMobile,
+//      draft's exact threshold (FR-48-50 step 1: no snap, no ledger entry; or left when the node holds it already) and no hiding
+//      flag, which would hide the alternative too. A node the skeleton marks `ownAlternativeBelow` ({ setting, scope: 'theme-mod' }:
+//      the filter rail, whose alternative is the theme's own drawer, opened from the rail's element itself, with its threshold in
+//      the filter panel block's setting) is no flag either: the draft's own threshold is written as `ownAlternativeBelow.value` on
+//      the node for the site build to write to the named shop setting, and the node is pinned at the desktop tier only. That
+//      setting is a choice between the two device tiers, not a width, so the threshold is snapped as in step 3, with its ledger entry;
+//   3. a block with no such setting: a boundary at or within 5% of a tier (768, 1024) snaps to the tier, with a `breakpoint-snap`
+//      ledger entry (distance in px; FR-48-50 step 2);
+//   4. a hidden range whose boundaries are all tiers writes the conditional-visibility flags (sgsHideOnMobile,
 //      sgsHideOnTablet, sgsHideOnDesktop; the block must hold them, by the framework DB);
 //   5. otherwise a bounded `@media` rule in the block's Additional CSS (`sgsCustomCss`, scoped to the instance by
 //      includes/custom-css.php), with the scope key `sgsCustomCssId` and the label `sgsCustomCssNote` naming the rule.
@@ -94,7 +95,7 @@ export function complement( ranges ) {
 	return out;
 }
 
-// FR-48-50 step 1: the tier a threshold snaps to, with its distance in px, or null (no tier within 5% of the tier, or the
+// FR-48-50 step 2: the tier a threshold snaps to, for a block with no breakpoint setting of its own, with its distance in px, or null (no tier within 5% of the tier, or the
 // threshold is the tier). The nearest tier wins.
 export function snapThreshold( t ) {
 	const near = TIERS.map( ( tier ) => ( { tier, distance: Math.abs( t - tier ) } ) ).sort( ( a, b ) => a.distance - b.distance )[ 0 ];
@@ -224,7 +225,7 @@ export function draftThresholds( buildDir ) {
 	return fs.existsSync( file ) ? thresholdsOf( JSON.parse( fs.readFileSync( file, 'utf8' ) ).breakpoints ) : [];
 }
 
-// A divergence-ledger entry for one snap (FR-48-50 step 1), numbered after the entries already in the ledger.
+// A divergence-ledger entry for one snap (FR-48-50 step 2), numbered after the entries already in the ledger.
 export function snapEntry( { scope, ref, snap, entries, date } ) {
 	const reason = `the draft's width threshold ${ snap.draft }px snapped to the ${ snap.tier }px tier (distance ${ snap.distance }px, within 5% of the tier)`;
 	if ( entries.some( ( e ) => e.node === ref && 'breakpoint' === e.property && e.reason === reason ) ) {
@@ -406,7 +407,7 @@ export function placedChildWidening( nodes, facts, rootComponent = null, reads =
 // lib/fill-resolve.mjs uses; `ledger` holds the new snap entries.
 export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads = null, entries = [], rootComponent = null, date = new Date().toISOString().slice( 0, 10 ), collapse = collapseAttributes(), writes: made = [], thresholds = [] } ) {
 	const out = { writes: [], unmapped: [], notes: [], ledger: [] };
-	if ( ! facts && ! reads && ! nodes.some( ( n ) => n.node.widthShown || n.node.widthVariants || n.node.draftBreakpointSnap ) ) {
+	if ( ! facts && ! reads && ! nodes.some( ( n ) => n.node.widthShown || n.node.widthVariants ) ) {
 		return out;
 	}
 	const gate = placedChildWidening( nodes, facts, rootComponent, reads );
@@ -416,9 +417,6 @@ export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads =
 		const node = flat[ n.index ];
 		const mark = n.node.ownAlternativeBelow ?? node.ownAlternativeBelow;
 		const ref = refOf( node );
-		// A collapse point the skeleton moved to a tier (lib/skeleton-child-slots.mjs::collapsePoint) is a snap like any other.
-		const moved = n.node.draftBreakpointSnap ? snapEntry( { scope, ref, snap: n.node.draftBreakpointSnap, entries: [ ...entries, ...out.ledger ], date } ) : null;
-		moved && out.ledger.push( moved );
 		// The alternative (a drawer) is no sticky column: a marked node is pinned at the desktop tier only, gated or not.
 		const pin = mark ? desktopOnlyPin( node.attributes?.pinEdge ) : null;
 		if ( pin ) {
@@ -443,8 +441,8 @@ export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads =
 			continue;
 		}
 		// A node the skeleton marks as drawing its own alternative below a theme option's threshold (the filter rail) is never
-		// hidden by a flag: the draft's own threshold goes on the node, snapped to a tier within 5% (FR-48-50 step 1) with its
-		// ledger entry, like every other threshold (Bean 2026-12-04).
+		// hidden by a flag: the draft's own threshold goes on the node. The shop setting it reaches is a choice of two device tiers,
+		// not a width, so the threshold is snapped to a tier within 5% (FR-48-50 step 2) with its ledger entry (Bean 2026-12-04).
 		if ( mark ) {
 			const raw = complement( at.shown );
 			const below = 1 === raw.length && 0 === raw[ 0 ][ 0 ] && Infinity > raw[ 0 ][ 1 ] ? raw[ 0 ][ 1 ] : null;
@@ -471,18 +469,28 @@ export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads =
 			out.notes.push( `${ ref } ${ n.name }: ${ via } is its own alternative below ${ mark.setting }${ value ? ` = ${ value }px (${ how })` : '' }; no hiding flag is written` );
 			continue;
 		}
+		// A block that draws its own alternative below a threshold (the nav's burger under collapsePoint) takes the draft's exact
+		// threshold as that setting, never a tier (FR-48-50 step 1); a hiding flag would hide the alternative with it.
+		const own = ownBreakpoint( db, n.name, collapse );
+		const exact = complement( at.shown );
+		if ( own && 1 === exact.length && 0 === exact[ 0 ][ 0 ] && Infinity > exact[ 0 ][ 1 ] ) {
+			const t = exact[ 0 ][ 1 ];
+			const held = node.attributes?.[ own ];
+			// A boundary that is a tier is what a read at the tier widths gives (a width variant, the draft's drawn-at-some-widths read),
+			// which only says the width lies between two read widths: it never replaces the exact width the skeleton took from the
+			// draft's own conditions.
+			if ( Number.isFinite( held ) && held !== t && TIERS.includes( t ) ) {
+				out.notes.push( `${ ref } ${ n.name }: ${ via } reaches the ${ t }px tier only; its own setting ${ own } = ${ held } from the draft's conditions stays` );
+				continue;
+			}
+			held === t || put( own, t, `width gate (${ via }): the block's own breakpoint` );
+			out.notes.push( `${ ref } ${ n.name }: ${ via } is its own setting ${ own } = ${ t }; no hiding flag is written` );
+			continue;
+		}
+		// No setting of its own: the threshold snaps to a tier within 5% (FR-48-50 step 2), each snap with its ledger entry.
 		for ( const s of snaps ) {
 			const e = snapEntry( { scope, ref, snap: s, entries: [ ...entries, ...out.ledger ], date } );
 			e && out.ledger.push( e );
-		}
-		// A block that draws its own alternative below a threshold (the nav's burger under collapsePoint) takes the threshold as
-		// that setting; a hiding flag would hide the alternative with it.
-		const own = ownBreakpoint( db, n.name, collapse );
-		if ( own && 1 === hidden.length && 0 === hidden[ 0 ][ 0 ] && Infinity > hidden[ 0 ][ 1 ] ) {
-			const t = hidden[ 0 ][ 1 ];
-			node.attributes?.[ own ] === t || put( own, t, `width gate (${ via }): the block's own breakpoint` );
-			out.notes.push( `${ ref } ${ n.name }: ${ via } is its own setting ${ own } = ${ t }; no hiding flag is written` );
-			continue;
 		}
 		const tiers = tiersOf( hidden );
 		if ( tiers && tiers.length && tiers.every( ( t ) => holdsAttr( db, n.name, HIDE_ATTR[ t ] ) ) ) {

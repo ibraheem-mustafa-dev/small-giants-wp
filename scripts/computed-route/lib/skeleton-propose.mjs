@@ -397,8 +397,6 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// below sgs_shop_filter_drawer_breakpoint): a node field, never a block attribute. The width gate (lib/fill-width-gate.mjs)
 		// writes no hide flag on it, and the site build writes the draft's breakpoint (`value`) to the option.
 		r.ownAlternativeBelow && ( node.ownAlternativeBelow = { ...r.ownAlternativeBelow } );
-		// A collapse point moved to a tier: Fill, which knows the node's ref, writes its `breakpoint-snap` ledger entry (lib/fill-width-gate.mjs).
-		collapse?.snap && ( node.draftBreakpointSnap = collapse.snap );
 		// A product tile (rules.productTile) is always one tile of a loop of them (lib/skeleton-product-tile.mjs), placed as its own
 		// card: `loopItem` lets Fill give it the card rules part-look reads on this page's loop (lib/fill-part-look-modes.mjs::loopCard),
 		// so its pickers, badge, price note and button words follow the draft's cards. A draft key, never in the built tree.

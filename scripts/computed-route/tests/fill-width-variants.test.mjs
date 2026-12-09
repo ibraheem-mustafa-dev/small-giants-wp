@@ -25,6 +25,10 @@ test( 'MUST FAIL WITHOUT THE VARIANT GATE: a 375-only variant and its default ar
 	assert.ok( r.writes.every( ( w ) => 'width-gate' === w.how ) );
 } );
 
+test( 'MUST FAIL WITHOUT THE DEFAULT-ONLY GATE: a default instance whose variant is no node of the surface is still hidden on the variant\'s tier, with no fact record', () => {
+	assert.deepEqual( flags( run( [ { n: 14, extra: { widthVariants: [ { key: 'Page/18#0', shown: [ 375 ] } ] } } ] ) ), [ [ 'sgsHideOnMobile' ] ] );
+} );
+
 test( 'MUST FAIL WITHOUT THREE VARIANTS: three instances are each hidden on the other two tiers', () => {
 	const v = [ { key: 'Page/18#0', shown: [ 375 ] }, { key: 'Page/19#0', shown: [ 768 ] } ];
 	const r = run( [ { n: 14, extra: { widthVariants: v } }, { n: 18, extra: { widthShown: [ 375 ] } }, { n: 19, extra: { widthShown: [ 768 ] } } ] );

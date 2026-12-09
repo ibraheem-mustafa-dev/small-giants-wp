@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "n.node.widthShown || n.node.widthVariants || n.node.draftBreakpointSnap ) ) {",
-		"replace": "n.node.widthShown || n.node.draftBreakpointSnap ) ) {",
+		"find": "n.node.widthShown || n.node.widthVariants ) ) {",
+		"replace": "n.node.widthShown ) ) {",
 		"why": "variants would be ignored without a fact record"
 	},
 	{

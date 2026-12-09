@@ -1,7 +1,6 @@
 // What a block that draws the draft's children itself still needs from them (Spec 48 FR-48-6): the draft elements its
 // recorded child slots are read on, and the width its navigation collapses at. Both are read from the draft's code
 // (the handoff record's states and the inventory's sc-if membership), never from a name.
-import { snapThreshold } from './fill-width-gate.mjs';
 
 const wordsOf = ( s ) => String( s ?? '' ).toLowerCase().split( /[^a-z0-9]+/ ).filter( Boolean );
 const scIfIds = ( e ) => ( e.membership || [] ).filter( ( x ) => 'sc-if' === x.kind ).map( ( x ) => String( x.tpl ) );
@@ -185,8 +184,8 @@ const isGlyph = ( x ) => {
 // conditions of the links themselves (`links`: the nav's children, or the one link a menu's far half stands at; `shownAt`: an
 // element -> the ranges of widths the draft shows it at, or null when no width condition gates it): every link is shown from N
 // up, and whatever else the nav holds (the draft's own menu button) is shown only below N. A link shown at every width leaves
-// the navigation with no collapse point. N within 5% of a tier is the tier. Returns { value, snap: { draft, tier, distance }
-// when it was snapped } or { note }.
+// the navigation with no collapse point. The block holds the width in its own breakpoint setting (`collapseAttribute`), so N is
+// written as it is, never moved to a tier (FR-48-50 step 1). Returns { value } or { note }.
 export function collapsePoint( { e, states = [], thresholds = [], links = [], shownAt = () => null } ) {
 	const ids = new Set( scIfIds( e ) );
 	const found = new Set();
@@ -201,9 +200,7 @@ export function collapsePoint( { e, states = [], thresholds = [], links = [], sh
 	if ( 1 !== found.size ) {
 		return { note: `${ found.size } width thresholds show this navigation, so no collapse point` };
 	}
-	const draft = [ ...found ][ 0 ];
-	const snap = snapThreshold( draft );
-	return snap ? { value: snap.tier, snap: { draft, tier: snap.tier, distance: snap.distance } } : { value: draft };
+	return { value: [ ...found ][ 0 ] };
 }
 
 // The one width N the ranges agree on: at least one is [ N, ∞ ) and every other is that range or ends by N. Null otherwise.

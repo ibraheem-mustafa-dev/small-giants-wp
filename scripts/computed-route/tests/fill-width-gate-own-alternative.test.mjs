@@ -1,7 +1,8 @@
 // A node the skeleton marks `ownAlternativeBelow` (the filter rail: the theme's own drawer opens from the rail's element, below
 // a threshold held in a theme option) is never hidden by a width-gate flag, takes the draft's own threshold snapped to a tier
-// within 5% (FR-48-50 step 1, with its `breakpoint-snap` ledger entry; Bean 2026-12-04) or else as it is, and is pinned at the
-// desktop tier only (lib/fill-width-gate.mjs, FR-48-50 step 3).
+// within 5% (FR-48-50 step 2, with its `breakpoint-snap` ledger entry; Bean 2026-12-04) or else as it is, and is pinned at the
+// desktop tier only (lib/fill-width-gate.mjs). The snap stays because the shop setting this threshold reaches
+// (`sgsShopDrawerBreakpoint`) is a choice between two device tiers, not a width (plugins/sgs-blocks/includes/woocommerce/shop-settings/settings.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { widthGateWrites, desktopOnlyPin } from '../lib/fill-width-gate.mjs';

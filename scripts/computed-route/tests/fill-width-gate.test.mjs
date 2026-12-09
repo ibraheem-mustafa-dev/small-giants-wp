@@ -1,7 +1,8 @@
 // Width-gated content (lib/fill-width-gate.mjs, Spec 48 FR-48-50): a draft element inside an sc-if on viewport width is hidden
 // at the widths its condition does not hold, through the conditional-visibility settings when the boundaries are tiers (a
-// threshold within 5% of 768 or 1024 snaps, with a `breakpoint-snap` ledger entry), through the block's own breakpoint setting
-// when it holds one, else through a bounded, scoped, labelled @media rule in Additional CSS. Run against the real framework DB.
+// threshold within 5% of 768 or 1024 snaps, with a `breakpoint-snap` ledger entry, on a block with no breakpoint setting of
+// its own), through the block's own breakpoint setting at the draft's exact width when it holds one (FR-48-50 step 1: no snap,
+// no ledger entry), else through a bounded, scoped, labelled @media rule in Additional CSS. Run against the real framework DB.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { widthGateWrites, snapThreshold, shownRanges, hiddenRanges, mediaRule } from '../lib/fill-width-gate.mjs';
@@ -55,7 +56,7 @@ test( 'MUST FAIL WITHOUT THE WRITER: a mobile-only branch and a not-mobile branc
 	assert.ok( r.writes.every( ( w ) => 'width-gate' === w.how ) );
 } );
 
-test( 'MUST FAIL WITHOUT THE SNAP: a 1060 threshold writes the 1024 tier and one breakpoint-snap ledger entry of distance 36', () => {
+test( 'MUST FAIL WITHOUT THE SNAP: a 1060 threshold on a block with no breakpoint setting writes the 1024 tier and one breakpoint-snap ledger entry of distance 36', () => {
 	const facts = factsOf( gate( 'Page/53', { w: '>=', n: 1060 }, 'w >= 1060' ), leaf( 'Page/54', [ 'Page/53' ] ) );
 	const r = run( [ { name: 'sgs/button', n: 54 } ], facts, [ { id: 'D-4', scope: 'header', node: 'x', property: 'p' } ] );
 	assert.deepEqual( r.flat[ 0 ].attributes, { sgsHideOnMobile: true, sgsHideOnTablet: true } );
@@ -67,7 +68,9 @@ test( 'MUST FAIL WITHOUT THE SNAP: a 1060 threshold writes the 1024 tier and one
 	assert.equal( run( [ { name: 'sgs/button', n: 54 } ], facts, r.ledger ).ledger.length, 0, 'a re-run adds no second entry' );
 } );
 
-test( 'MUST FAIL WITHOUT THE CSS PATH: an off-tier threshold (1260) on a block with no breakpoint setting is a scoped, labelled @media rule', () => {
+test( 'MUST FAIL WITHOUT THE CSS PATH: an off-tier threshold (1200, 1260) on a block with no breakpoint setting is a scoped, labelled @media rule', () => {
+	const at1200 = attrsOf( run( [ { name: 'sgs/button', n: 54 } ], factsOf( gate( 'Page/53', { w: '>=', n: 1200 }, 'w >= 1200' ), leaf( 'Page/54', [ 'Page/53' ] ) ) ) );
+	assert.equal( at1200.sgsCustomCss, '@media (max-width: 1199px) { & { display: none; } }' );
 	const facts = factsOf( gate( 'Page/53', { w: '>=', n: 1260 }, 'w >= 1260' ), leaf( 'Page/54', [ 'Page/53' ] ) );
 	const r = run( [ { name: 'sgs/button', n: 54 } ], facts );
 	const a = attrsOf( r );
@@ -83,6 +86,36 @@ test( 'MUST FAIL WITHOUT THE OWN SETTING: a block holding a breakpoint setting g
 	const facts = factsOf( gate( 'Page/53', { w: '>=', n: 1260 }, 'w >= 1260' ), leaf( 'Page/54', [ 'Page/53' ] ) );
 	const r = run( [ { name: 'sgs/nav-bar-menu', n: 54 } ], facts );
 	assert.deepEqual( r.flat[ 0 ].attributes, { collapsePoint: 1260 } );
+} );
+
+test( 'MUST FAIL WITHOUT THE EXACT WIDTH: a nav with its own breakpoint setting takes 1060 as it is, with no snap, no ledger entry and no hiding flag', () => {
+	const facts = factsOf( gate( 'Page/53', { w: '>=', n: 1060 }, 'w >= 1060' ), leaf( 'Page/54', [ 'Page/53' ] ) );
+	const r = run( [ { name: 'sgs/nav-bar-menu', n: 54 } ], facts, [ { id: 'D-4', scope: 'header', node: 'x', property: 'p' } ] );
+	assert.deepEqual( r.flat[ 0 ].attributes, { collapsePoint: 1060 } );
+	assert.deepEqual( r.ledger, [], 'nothing snapped, so nothing is recorded' );
+	assert.equal( r.writes.some( ( w ) => /^sgsHideOn/.test( w.attr ) ), false );
+	// negative control: the same 1060 on a block with no such setting still snaps and is recorded
+	const plain = run( [ { name: 'sgs/button', n: 54 } ], facts );
+	assert.equal( plain.ledger.length, 1 );
+	assert.deepEqual( plain.ledger[ 0 ].snap, { draft: 1060, tier: 1024, distance: 36 } );
+	// negative control: a nav shown only between two widths is no [0, t) range, so its setting is not written and the tiers rule
+	const band = factsOf( gate( 'Page/57', { all: [ { w: '>=', n: 768 }, { w: '<', n: 1060 } ] }, 'band' ), leaf( 'Page/58', [ 'Page/57' ] ) );
+	const b = run( [ { name: 'sgs/nav-bar-menu', n: 58 } ], band );
+	assert.equal( b.flat[ 0 ].attributes.collapsePoint, undefined );
+	assert.equal( b.ledger.length, 1, 'the 1060 edge of a band snaps to the tier like any other threshold' );
+} );
+
+test( 'MUST FAIL WITHOUT THE HELD-WIDTH GUARD: a tier-edged gate does not replace the exact collapse width the skeleton took from the draft; an off-tier gate still does', () => {
+	const at = ( held, n ) => {
+		const facts = factsOf( gate( 'Page/53', { w: '>=', n }, `w >= ${ n }` ), leaf( 'Page/54', [ 'Page/53' ] ) );
+		const { flat, nodes } = skeleton( [ { name: 'sgs/nav-bar-menu', n: 54 } ] );
+		flat[ 0 ].attributes.collapsePoint = held;
+		const r = widthGateWrites( { nodes, flat, refOf: ( x ) => x.ref, facts, db, scope: 'header', entries: [], date: '2026-12-09' } );
+		return { value: flat[ 0 ].attributes.collapsePoint, notes: r.notes.join( ' ' ) };
+	};
+	assert.equal( at( 1060, 1024 ).value, 1060 );
+	assert.match( at( 1060, 1024 ).notes, /stays/ );
+	assert.equal( at( 1024, 1260 ).value, 1260, 'negative control: a boundary off every tier is the draft\'s own and is written' );
 } );
 
 test( 'a child gated like its parent is not written again; one gated further is', () => {

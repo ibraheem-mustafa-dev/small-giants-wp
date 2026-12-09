@@ -1,11 +1,10 @@
 // The width a header's menu collapses at (Spec 48 FR-48-50, lib/skeleton-child-slots.mjs::collapsePoint) where the draft's width
 // conditions sit inside the nav: its links shown from a width up and its own menu button below it. The far half of a menu drawn
-// in two halves takes the width its links are shown at. A width within 5% of a tier is the tier, and Fill records the move in
-// the divergence ledger (lib/fill-width-gate.mjs::widthGateWrites). Made-up headers in the readers' shapes.
+// in two halves takes the width its links are shown at. The block holds the width in its own breakpoint setting, so the draft's
+// exact width is written, never a tier, and no `breakpoint-snap` ledger entry is made (FR-48-50 step 1; Bean 2026-12-09).
+// Made-up headers in the readers' shapes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'fs';
-import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { openDb } from '../lib/db.mjs';
@@ -14,7 +13,6 @@ import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
 import { collapsePoint } from '../lib/skeleton-child-slots.mjs';
 import { cleanTree, skeletonNodes } from '../lib/fill-skeleton.mjs';
 import { widthGateWrites } from '../lib/fill-width-gate.mjs';
-import { addEntries, load } from '../lib/ledger.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const db = openDb();
@@ -23,13 +21,14 @@ const BELOW = ( n ) => [ [ 0, n ] ];
 // collapsePoint over a nav whose children are shown at `ranges` (null: at every width).
 const point = ( ranges, o = {} ) => collapsePoint( { e: { membership: [] }, links: ranges, shownAt: ( r ) => r, ...o } );
 
-test( 'MUST FAIL: links shown from 1060 up beside a menu button shown below it collapse at the 1024 tier, 36px away', () => {
-	assert.deepEqual( point( [ BELOW( 1060 ), UP( 1060 ), UP( 1060 ) ] ), { value: 1024, snap: { draft: 1060, tier: 1024, distance: 36 } } );
+test( 'MUST FAIL: links shown from 1060 up beside a menu button shown below it collapse at 1060, not at the 1024 tier 36px away', () => {
+	assert.deepEqual( point( [ BELOW( 1060 ), UP( 1060 ), UP( 1060 ) ] ), { value: 1060 } );
 } );
 
-test( 'a width off every tier stands as the draft has it, and a tier is no snap', () => {
+test( 'negative control: a width off every tier and a width that is a tier stand as the draft has them', () => {
 	assert.deepEqual( point( [ BELOW( 1200 ), UP( 1200 ) ] ), { value: 1200 } );
 	assert.deepEqual( point( [ UP( 1024 ) ] ), { value: 1024 } );
+	assert.deepEqual( point( [ UP( 740 ) ] ), { value: 740 }, 'a width within 5% of the 768 tier is not moved either' );
 } );
 
 test( 'negative: no collapse point where a link is shown at every width, links start at two widths, something stays past the width, or nothing is shown from a width up', () => {
@@ -59,30 +58,18 @@ function header( n ) {
 	return { skeleton: r.skeleton, navs: flat( r.skeleton ).filter( ( x ) => 'sgs/nav-bar-menu' === x.name ), flat };
 }
 
-test( 'MUST FAIL: both halves of the menu collapse at the tier', () => {
+test( 'MUST FAIL: both halves of the menu collapse at the draft\'s 1060, and the skeleton marks no move', () => {
 	const { navs } = header( 1060 );
-	assert.deepEqual( navs.map( ( x ) => x.attributes.collapsePoint ), [ 1024, 1024 ] );
+	assert.deepEqual( navs.map( ( x ) => [ x.attributes.collapsePoint, x.draftBreakpointSnap ] ), [ [ 1060, undefined ], [ 1060, undefined ] ] );
 	assert.deepEqual( header( 1200 ).navs.map( ( x ) => [ x.attributes.collapsePoint, x.draftBreakpointSnap ] ), [ [ 1200, undefined ], [ 1200, undefined ] ] );
 } );
 
-test( 'MUST FAIL: the move to the tier reaches the divergence ledger once for each half, and the built tree carries no mark', () => {
+test( 'MUST FAIL: Fill writes no breakpoint-snap ledger entry for the 1060 collapse point, and the built tree keeps 1060', () => {
 	const { skeleton, flat } = header( 1060 );
 	const tree = cleanTree( skeleton );
 	const built = flat( tree );
 	const nodes = skeletonNodes( skeleton );
-	const file = path.join( fs.mkdtempSync( path.join( os.tmpdir(), 'collapse-' ) ), 'divergences.json' );
-	fs.writeFileSync( file, '[]' );
-	const write = () => addEntries( file, widthGateWrites( { nodes, flat: built, refOf: ( x ) => `ref-${ built.indexOf( x ) }`, facts: null, db, scope: 'header', entries: load( file ), date: '2026-12-09' } ).ledger );
-	write();
-	const snaps = load( file ).filter( ( x ) => 'breakpoint-snap' === x.expected.rule );
-	assert.deepEqual( snaps.map( ( x ) => [ x.node, x.snap ] ), built.flatMap( ( x, i ) => ( 'sgs/nav-bar-menu' === x.name ? [ [ `ref-${ i }`, { draft: 1060, tier: 1024, distance: 36 } ] ] : [] ) ) );
-	assert.equal( snaps.length, 2 );
-	assert.deepEqual( write(), [], 'a second run adds nothing' );
-	assert.ok( built.every( ( x ) => ! ( 'draftBreakpointSnap' in x ) ) );
-} );
-
-test( 'MUST FAIL: a surface Fill has no facts or reads for still records the move', () => {
-	const node = { name: 'sgs/nav-bar-menu', attributes: { collapsePoint: 1024 }, innerBlocks: [] };
-	const nodes = [ { index: 0, name: node.name, parent: null, node: { draftBreakpointSnap: { draft: 1060, tier: 1024, distance: 36 } }, children: [], targets: [] } ];
-	assert.equal( widthGateWrites( { nodes, flat: [ node ], refOf: () => 'r0', facts: null, db, scope: 'header', entries: [] } ).ledger.length, 1 );
+	const r = widthGateWrites( { nodes, flat: built, refOf: ( x ) => `ref-${ built.indexOf( x ) }`, facts: null, db, scope: 'header', entries: [], date: '2026-12-09' } );
+	assert.deepEqual( r.ledger, [] );
+	assert.deepEqual( built.filter( ( x ) => 'sgs/nav-bar-menu' === x.name ).map( ( x ) => x.attributes.collapsePoint ), [ 1060, 1060 ] );
 } );
