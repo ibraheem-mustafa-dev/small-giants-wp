@@ -108,26 +108,16 @@ function sgs_commerce_look_fields_css( array $attrs, string $block, string $root
 			),
 		)
 	);
-	$decls  = $border['base'];
-	$edge   = '';
-	foreach ( $border['base'] as $decl ) {
-		if ( 0 === strpos( $decl, 'border-color:' ) ) {
-			$edge = substr( $decl, strlen( 'border-color:' ) );
-		}
-	}
-	if ( '' !== $edge ) {
-		// The resting colour, kept on the block root and on the controls for the focus state.
-		$css .= $root . '{--sgs-field-edge-colour:' . $edge . ';}';
-		array_unshift( $decls, '--sgs-field-edge-colour:' . $edge );
-	}
-	if ( array() !== $decls ) {
-		$css .= $controls . '{' . implode( ';', $decls ) . ';}';
-	}
-	$css .= sgs_emit_tier_decls(
+	// The resting colour, kept on the block root and on the controls for the focus state, where the border prints one.
+	$prints = preg_grep( '/^border-(?:(?:top|right|bottom|left)-)?color:/', array_merge( $border['base'], $border['tablet'], $border['mobile'] ) );
+	$edge   = \SGS\Blocks\Forms\field_edge_colour( $prints ? $attrs : array(), 'sgsField' );
+	$css   .= sgs_emit_tier_decls( $root, $edge );
+	$css   .= sgs_emit_tier_decls(
 		$controls,
 		array(
-			'tablet' => $border['tablet'],
-			'mobile' => $border['mobile'],
+			'desktop' => array_merge( $edge['desktop'], $border['base'] ),
+			'tablet'  => array_merge( $edge['tablet'], $border['tablet'] ),
+			'mobile'  => array_merge( $edge['mobile'], $border['mobile'] ),
 		)
 	);
 	$css .= implode( '', $border['rules'] );

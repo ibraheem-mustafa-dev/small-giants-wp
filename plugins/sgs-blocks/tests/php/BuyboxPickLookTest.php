@@ -81,6 +81,19 @@ final class BuyboxPickLookTest extends TestCase {
 		$this->assertStringNotContainsString( 'style="', preg_replace( '/<style.*?<\/style>/s', '', $html ) );
 	}
 
+	public function test_the_flavour_pills_take_a_border_colour_per_device_and_per_side(): void {
+		$html = self::html(
+			array(
+				'pickerPillBorderColour'      => array( 'desktop' => '#111111', 'tablet' => '#222222', 'mobile' => '#333333' ),
+				'pickerPillBorderColourHover' => array( 'top' => '#444444', 'bottom' => '#555555' ),
+			)
+		);
+		$this->assertStringContainsString( '--sgs-pick-border:#111111', $html );
+		$this->assertMatchesRegularExpression( '/@media\s*\(max-width:1023[^{]*\{[^{}]*\{[^}]*--sgs-pick-border:#222222/', $html );
+		$this->assertMatchesRegularExpression( '/@media\s*\(max-width:767[^{]*\{[^{}]*\{[^}]*--sgs-pick-border:#333333/', $html );
+		$this->assertStringContainsString( '--sgs-pick-border-hover:#444444 currentColor #555555 currentColor', $html );
+	}
+
 	public function test_group_headings_take_text_number_and_hint_and_keep_the_limit_for_screen_readers(): void {
 		$html = self::html(
 			array(

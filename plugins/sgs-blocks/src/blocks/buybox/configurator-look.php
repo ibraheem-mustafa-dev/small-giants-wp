@@ -267,14 +267,13 @@ if ( ! function_exists( 'sgs_buybox_configurator_extra_css' ) ) {
 		if ( '' !== $fill ) {
 			$vars[] = '--sgs-pick-bg:' . $fill;
 		}
-		$border = sgs_colour_value( (string) ( $attributes['pickerPillBorderColour'] ?? '' ) );
-		if ( '' !== $border ) {
-			$vars[] = '--sgs-pick-border:' . $border;
-		}
-		$border_hover = sgs_colour_value( (string) ( $attributes['pickerPillBorderColourHover'] ?? '' ) );
-		if ( '' !== $border_hover ) {
-			$vars[] = '--sgs-pick-border-hover:' . $border_hover;
-		}
+		$border = sgs_tier_property_decls(
+			array(
+				'--sgs-pick-border'       => sgs_border_colour_values( $attributes['pickerPillBorderColour'] ?? null ),
+				'--sgs-pick-border-hover' => sgs_border_colour_values( $attributes['pickerPillBorderColourHover'] ?? null ),
+			)
+		);
+		$vars   = array_merge( $vars, $border['desktop'] );
 		$weight = (string) ( $attributes['pickerPillFontWeight'] ?? '' );
 		if ( preg_match( '/^[1-9]00$/', $weight ) ) {
 			$vars[] = '--sgs-pick-weight:' . $weight;
@@ -285,6 +284,10 @@ if ( ! function_exists( 'sgs_buybox_configurator_extra_css' ) ) {
 		}
 		if ( $vars ) {
 			$css[] = $root_sel . '{' . implode( ';', $vars ) . ';}';
+		}
+		$border_smaller = sgs_emit_tier_decls( $root_sel, array_diff_key( $border, array( 'desktop' => 1 ) ) );
+		if ( '' !== $border_smaller ) {
+			$css[] = $border_smaller;
 		}
 		// Hover first, so the selected rule (same specificity) keeps its own shift on a hovered selected option.
 		$hover_x = sgs_css_length_value( (string) ( $attributes['pickerPillHoverOffsetX'] ?? '' ) );

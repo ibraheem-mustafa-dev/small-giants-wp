@@ -15,7 +15,7 @@ This section is **GENERATED** by `plugins/sgs-blocks/scripts/generate-helper-cat
 
 Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, grouped by file, with the one-line purpose from its own docblock (or the adjacent `//` comment when it has no docblock). **UNDOCUMENTED** means neither exists in source — that is a real gap in the code, not a gap in this catalogue; add a docblock rather than inferring a purpose here. **Prints** is what calling the helper can put on the page (tags, ARIA roles, ARIA attributes), read by the identification-facts extractor (`scripts/lib/block_identity_facts.py`) from the helper and every repo function it calls.
 
-#### `includes/helpers-border-style.php` — 17 function(s)
+#### `includes/helpers-border-style.php` — 19 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -26,6 +26,8 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_border_style_none_tiers` | `function sgs_border_style_none_tiers( array $style_tiers ): array` | Per device: whether the border style is `none` on every side. | no markup |
 | `sgs_border_style_is_none` | `function sgs_border_style_is_none( $raw ): bool` | Whether a stored style is the explicit `none`: every side is `none` on every device. | no markup |
 | `sgs_border_tier_selector` | `function sgs_border_tier_selector( string $selector ): string` | Raise a selector's specificity by one class, so a rule for a smaller device beats the caller's own rule for the same state whichever of the… | no markup |
+| `sgs_border_width_boxes` | `function sgs_border_width_boxes( $raw ): array` | A width setting as one `{top,right,bottom,left}` box per device; a device stored as one length has it on every side. | no markup |
+| `sgs_border_width_box_for_tier` | `function sgs_border_width_box_for_tier( array $boxes, string $tier ): ?array` | One device's width box, with every side that device leaves out taken from the nearest wider device. | no markup |
 | `sgs_border_width_decl` | `function sgs_border_width_decl( $width_box ): string` | The `border-width` declaration for a 4-side width box, or '' when no side has a width. | no markup |
 | `sgs_border_style_decls` | `function sgs_border_style_decls( $value, bool $fill ): array` | The style declarations for one tier's value: a string is the `border-style` shorthand, a box is one longhand per side. | no markup |
 | `sgs_border_colour_decls` | `function sgs_border_colour_decls( $value ): array` | The border-colour declarations for one tier's value: a string is the `border-color` shorthand, a box is one longhand per side. | no markup |
@@ -36,6 +38,17 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_border_ring_tiers_css` | `function sgs_border_ring_tiers_css( string $selector, array $paints, array $hovers, array $widths, array…` | The gradient ring of one selector across the three devices: the desktop ring as sgs_border_gradient_css() prints it, then, for each smaller… | no markup |
 | `sgs_border_attrs_without_box` | `function sgs_border_attrs_without_box( array $attributes, string $prefix ): array` | The attributes without one prefix's border width, style and corner radius. | no markup |
 | `sgs_border_element_decls` | `function sgs_border_element_decls( array $attributes, string $prefix, string $selector, array $options =…` | Every border declaration one element needs: width, style, colour (flat or gradient, resting and hover) and corner radius at three tiers. | no markup |
+
+#### `includes/helpers-border-values.php` — 6 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_border_side_values` | `function sgs_border_side_values( $raw, callable $clean, string $unset ): array` | A border colour or style setting as the shorthand value each device sets. | no markup |
+| `sgs_border_colour_values` | `function sgs_border_colour_values( $raw, string $unset = 'currentColor' ): array` | A border colour setting as the `border-color` value each device sets (sgs_border_side_values()). | no markup |
+| `sgs_border_style_values` | `function sgs_border_style_values( $raw ): array` | A border style setting as the `border-style` value each device sets (sgs_border_side_values()); a side with no style is solid. | no markup |
+| `sgs_border_colour_first` | `function sgs_border_colour_first( $raw, string $side = '' ): array` | A border colour setting as one colour per device, for paint that takes a single colour (an SVG stroke, a `color-mix()`). | no markup |
+| `sgs_border_radius_values` | `function sgs_border_radius_values( $raw, string $unset = '0' ): array` | A corner radius setting as the `border-radius` value each device sets. | no markup |
+| `sgs_tier_property_decls` | `function sgs_tier_property_decls( array $properties ): array` | Values per device as the declaration lists sgs_emit_tier_decls() prints. | no markup |
 
 #### `includes/helpers-box.php` — 13 function(s)
 
@@ -254,7 +267,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_colour_hex_for_contrast` | `function sgs_colour_hex_for_contrast( string $value ): string` | Resolve a colour attribute as the editor stores it — a palette slug OR any CSS colour the client picked — to a 6-digit hex for contrast… | no markup |
 | `sgs_split_top_level_commas` | `function sgs_split_top_level_commas( string $value ): array` | Split a comma-separated CSS argument list on TOP-LEVEL commas only — i.e. commas that are not nested inside a function call's parentheses.… | no markup |
 
-#### `includes/helpers-colour-variants.php` — 9 function(s)
+#### `includes/helpers-colour-variants.php` — 10 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -263,6 +276,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_text_decls` | `function sgs_text_decls( array $attributes, array $map ): array` | Build the TEXT DECLARATIONS for a block, per state. | no markup |
 | `sgs_text_states_css` | `function sgs_text_states_css( string $selector, array $attributes, array $map ): string` | Convenience wrapper for a block that DOES own its own rule for this text-colour row alone — the sgs_fill_states_css() sibling for text.… | no markup |
 | `sgs_border_states_css` | `function sgs_border_states_css( string $selector, array $attributes, array $map ): string` | Emit the BORDER-colour CSS for a block, both states, at one selector. | no markup |
+| `sgs_border_states_flat_css` | `function sgs_border_states_flat_css( string $selector, $base, $hover, $current, array $map ): string` | The flat border colours of sgs_border_states_css(): resting, Current and hover, per device. | no markup |
 | `sgs_overlay_decls_for` | `function sgs_overlay_decls_for( array $attributes, array $map ): array` | Build the OVERLAY DECLARATIONS for a block, per state. | no markup |
 | `sgs_shadow_attr` | `function sgs_shadow_attr( string $base, string $part = 'base' ): string` | Derive ONE of a shadow family's attribute names from its base name. | no markup |
 | `sgs_shadow_attr_map` | `function sgs_shadow_attr_map( string $base, bool $with_hover_shape = false, bool $with_hover_colour = false…` | The full attribute-name map for a shadow family, ready for sgs_shadow_decls(). | no markup |
@@ -1179,7 +1193,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**113 files, 599 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**114 files, 608 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 

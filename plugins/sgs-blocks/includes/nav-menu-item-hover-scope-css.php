@@ -17,7 +17,7 @@
  * to items WITHOUT a submenu/mega (`.{bem}__item` lacking `--has-submenu`/
  * `--mega`), that pins the border back to its OWN resting value on hover —
  * using the SAME resolution `sgs_border_states_css()` itself uses
- * (`sgs_resolve_text_colour_or_gradient()` + `sgs_colour_value()` fallback),
+ * (`sgs_border_colour_values()`, per device and per side),
  * never a guess, and `currentColor` when no resting colour is set (the exact
  * CSS specified initial value for `border-color`, so a reset to "no rule at
  * all" and a reset to `currentColor` are visually identical). The override
@@ -72,21 +72,19 @@ if ( ! function_exists( 'sgs_nav_item_hover_scope_border_css' ) ) {
 		$no_submenu_link = $uid_sel . ' .' . $bem_root . '__item:not(.' . $bem_root . '__item--has-submenu):not(.' . $bem_root . '__item--mega) .' . $bem_root . '__link';
 
 		if ( 'swap' === $t_border ) {
-			$normal_flat  = (string) ( $attributes['itemBorderColour'] ?? '' );
-			$normal_paint = sgs_resolve_text_colour_or_gradient( $normal_flat, '' );
-			if ( '' !== $normal_paint && $normal_paint === $normal_flat ) {
-				$normal_paint = sgs_colour_value( $normal_paint );
+			$resting            = sgs_border_colour_values( $attributes['itemBorderColour'] ?? null );
+			$resting['desktop'] = '' !== $resting['desktop'] ? $resting['desktop'] : 'currentColor';
+			foreach ( array_filter( $resting ) as $tier => $colour ) {
+				$rule = sgs_hover_state_rules( $no_submenu_link, 'border-color:' . $colour, ':focus-within' );
+				$css .= 'desktop' === $tier ? $rule : SGS_Breakpoints::media( $tier ) . '{' . $rule . '}';
 			}
-			$reset_colour = '' !== $normal_paint ? $normal_paint : 'currentColor';
-			$css         .= sgs_hover_state_rules( $no_submenu_link, 'border-color:' . $reset_colour, ':focus-within' );
 			return $css;
 		}
 
 		// 'sweep' — freeze the ::after band's background-position at rest.
 		$item_border_box = is_array( $attributes['itemBorderWidth'] ?? null ) ? $attributes['itemBorderWidth'] : array();
 		$sweep_edge      = isset( $item_border_box['bottom'] ) ? sgs_css_length_value( (string) $item_border_box['bottom'] ) : '';
-		$sweep_hover     = sgs_colour_value( (string) ( $attributes['itemBorderColourHover'] ?? '' ) );
-		if ( '' === $sweep_edge || '' === $sweep_hover ) {
+		if ( '' === $sweep_edge || ! array_filter( sgs_border_colour_first( $attributes['itemBorderColourHover'] ?? null, 'bottom' ) ) ) {
 			return '';
 		}
 		$sweep_angle = isset( $attributes['sweepAngle'] ) ? (float) $attributes['sweepAngle'] : 90.0;

@@ -446,7 +446,7 @@ if ( '' !== $colour_bg_gradient_value ) {
 	$inline_styles[] = '--sgs-btn-bg-image:' . $colour_bg_gradient_value;
 }
 if ( $colour_border ) {
-	$inline_styles[] = '--sgs-btn-border:' . sgs_colour_value( $colour_border );
+	$inline_styles[] = '--sgs-btn-border:' . $colour_border;
 }
 if ( $colour_text_hover ) {
 	$inline_styles[] = '--sgs-btn-color-hover:' . sgs_colour_value( $colour_text_hover );
@@ -459,7 +459,7 @@ if ( '' !== $colour_bg_hover_gradient_value ) {
 	$inline_styles[] = '--sgs-btn-bg-hover-image:' . $colour_bg_hover_gradient_value;
 }
 if ( $colour_border_hover ) {
-	$inline_styles[] = '--sgs-btn-border-hover:' . sgs_colour_value( $colour_border_hover );
+	$inline_styles[] = '--sgs-btn-border-hover:' . $colour_border_hover;
 }
 
 // Non-responsive base declarations (border-width/style, font weight/style,

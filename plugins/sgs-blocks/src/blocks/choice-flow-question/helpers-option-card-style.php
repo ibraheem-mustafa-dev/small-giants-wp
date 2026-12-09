@@ -102,6 +102,7 @@ if ( ! function_exists( 'sgs_choice_flow_question_option_card_css' ) ) {
 		if ( array() !== $rest_border['base'] ) {
 			$css .= $rest . '{' . implode( ';', $rest_border['base'] ) . ';}';
 		}
+		$css .= sgs_emit_tier_decls( $rest, array_intersect_key( $rest_border, array_flip( array( 'tablet', 'mobile' ) ) ) );
 		$css .= implode( '', $rest_border['rules'] );
 		if ( array() !== $rest_border['hover'] ) {
 			$css .= sgs_hover_state_rules( $rest, implode( ';', $rest_border['hover'] ) );

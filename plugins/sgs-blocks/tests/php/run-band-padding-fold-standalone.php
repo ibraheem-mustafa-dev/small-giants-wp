@@ -300,6 +300,20 @@ $out = Sgs_Band_Padding_Folder::fold_margin(
 );
 same( array( 'bottom' => '28px' ), $out['attrs']['margin']['desktop'], 'band margin, border style none: no border holds it, it joins margin' );
 
+foreach ( array(
+	'per device' => array( 'desktop' => 'none' ),
+	'per side'   => array( 'top' => 'none', 'right' => 'none', 'bottom' => 'none', 'left' => 'none' ),
+) as $shape => $none ) {
+	$out = Sgs_Band_Padding_Folder::fold_margin(
+		array(
+			'borderWidth'       => array( 'bottom' => '1px' ),
+			'borderStyle'       => $none,
+			'contentBandMargin' => array( 'desktop' => array( 'bottom' => '28px' ) ),
+		)
+	);
+	same( array( 'bottom' => '28px' ), $out['attrs']['margin']['desktop'] ?? null, "band margin, border style none held {$shape}: it joins margin" );
+}
+
 // Held in by a minimum height (the outer element is then a flex box): every side joins padding.
 $out = Sgs_Band_Padding_Folder::fold_margin(
 	array(

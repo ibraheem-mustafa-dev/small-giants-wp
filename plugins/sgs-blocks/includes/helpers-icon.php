@@ -230,7 +230,7 @@ if ( ! function_exists( 'sgs_icon_group_context' ) ) {
 			'show_bg'        => ! empty( $context['sgs/socialIconsShowBackground'] ),
 			'border'         => array() !== sgs_icon_group_border_decls( $width, $context['sgs/socialIconsBorderStyle'] ?? '' ),
 			'border_width'   => $width,
-			'border_style'   => is_string( $context['sgs/socialIconsBorderStyle'] ?? null ) ? $context['sgs/socialIconsBorderStyle'] : '',
+			'border_style'   => is_array( $context['sgs/socialIconsBorderStyle'] ?? null ) ? sgs_border_style_keyword( $context['sgs/socialIconsBorderStyle'] ) : (string) ( $context['sgs/socialIconsBorderStyle'] ?? '' ),
 			'show_label'     => ! empty( $context['sgs/socialIconsShowLabel'] ),
 			'label_position' => in_array( $label_pos, array( 'end', 'start', 'below', 'above' ), true ) ? $label_pos : '',
 			'brand_hover'    => 'hold' === $hover ? 'hold' : 'swap',
@@ -245,16 +245,16 @@ if ( ! function_exists( 'sgs_icon_group_border_decls' ) ) {
 	 * or the style `none`, paints nothing. Editor twin: `sgsBorderPreview()` (border-preview.js) in social-icons/edit.js.
 	 *
 	 * @param mixed $width_box Stored `{top,right,bottom,left}` widths.
-	 * @param mixed $style     Stored border style.
-	 * @return string[] Declarations.
+	 * @param mixed $style     Stored border style: a keyword, a box of sides, or either per device.
+	 * @return string[] The desktop declarations; the row prints a smaller device's style itself.
 	 */
 	function sgs_icon_group_border_decls( $width_box, $style ): array {
 		$width = sgs_box_object_shorthand( is_array( $width_box ) ? $width_box : array() );
-		$style = sgs_border_style_keyword( $style );
-		if ( null === $width || 'none' === $style ) {
+		if ( null === $width || sgs_border_style_is_none( $style ) ) {
 			return array();
 		}
-		return array( '--sgs-si-border-width:' . $width, '--sgs-si-border-style:' . $style );
+		$desktop = sgs_border_style_values( $style )['desktop'];
+		return array( '--sgs-si-border-width:' . $width, '--sgs-si-border-style:' . ( '' !== $desktop ? $desktop : 'solid' ) );
 	}
 }
 

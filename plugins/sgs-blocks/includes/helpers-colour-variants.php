@@ -28,6 +28,8 @@
 
 declare( strict_types = 1 );
 
+require_once __DIR__ . '/helpers-border-style.php'; // sgs_border_states_css() reads border colours with its readers.
+
 /**
  * Build the FILL (background) DECLARATIONS for a block, per state.
  *
@@ -331,6 +333,9 @@ function sgs_text_states_css( string $selector, array $attributes, array $map ):
  *                           `border-<edge>-color` longhands for the unsuppressed
  *                           edges only (top/right/bottom/left order); when every edge
  *                           is suppressed, no non-resting rule is emitted at all.
+ *                           Every colour may be a string, a `{top,right,bottom,left}`
+ *                           box or a `{desktop,tablet,mobile}` object of either, and
+ *                           every gradient a string or a device object of strings.
  * @return string CSS, or '' when nothing is set.
  */
 function sgs_border_states_css( string $selector, array $attributes, array $map ): string {
@@ -338,59 +343,12 @@ function sgs_border_states_css( string $selector, array $attributes, array $map 
 		return '';
 	}
 
-	$read = static function ( ?string $key ) use ( $attributes ): string {
-		if ( ! $key ) {
-			return '';
-		}
-		return isset( $attributes[ $key ] ) ? (string) $attributes[ $key ] : '';
+	$stored = static fn( string $part ) => empty( $map[ $part ] ) ? null : ( $attributes[ $map[ $part ] ] ?? null );
+	// A setting that holds one value for every side and device, as that value ('' when unset); null when it varies.
+	$single = static function ( $raw ): ?string {
+		$tiers = sgs_border_value_tiers( $raw );
+		return is_array( $tiers['desktop'] ) || null !== $tiers['tablet'] || null !== $tiers['mobile'] ? null : (string) $tiers['desktop'];
 	};
-
-	// ⚠ `sgs_resolve_text_colour_or_gradient()` returns the FLAT value VERBATIM
-	// when no gradient is set -- its docblock says so, because its other callers
-	// (`sgs_text_colour_decl()`) resolve tokens themselves. This helper does not:
-	// it feeds the value straight into `background:` inside the masked ::before
-	// ring, where a palette SLUG is invalid CSS the browser silently drops --
-	// and the ring also sets `border-color:transparent`, so the border vanishes
-	// entirely. `borderColour:
-	// "primary"` would emit `background:primary` and paint nothing; a raw hex
-	// works, so the failure only shows with a palette token.
-	//
-	// So: when the resolver fell through to the flat value, run it through
-	// `sgs_colour_value()` (slug -> var(--wp--preset--color--…), raw colour
-	// passes through unchanged). A gradient is already a paintable value and is
-	// left untouched.
-	$normal_flat  = $read( $map['base'] );
-	$normal_paint = sgs_resolve_text_colour_or_gradient(
-		$normal_flat,
-		$read( $map['gradient'] ?? null )
-	);
-	if ( '' !== $normal_paint && $normal_paint === $normal_flat ) {
-		$normal_paint = sgs_colour_value( $normal_paint );
-	}
-
-	$hover_flat  = $read( $map['hover'] ?? null );
-	$hover_paint = sgs_resolve_text_colour_or_gradient(
-		$hover_flat,
-		$read( $map['hover_gradient'] ?? null )
-	);
-	if ( '' !== $hover_paint && $hover_paint === $hover_flat ) {
-		$hover_paint = sgs_colour_value( $hover_paint );
-	}
-
-	// Current state (Spec 36 §14 FR-41-3(c)) — FLAT-PATH ONLY, resolved here so the
-	// early-return below already accounts for it. There is no 'current_gradient'
-	// key: the ring primitive that a border gradient requires takes exactly two
-	// paints, so Current is gradient-exempt at the ring level (see the fork
-	// below) and this value is simply never consulted on that path.
-	$current_flat  = $read( $map['current'] ?? null );
-	$current_paint = sgs_resolve_text_colour_or_gradient( $current_flat, '' );
-	if ( '' !== $current_paint && $current_paint === $current_flat ) {
-		$current_paint = sgs_colour_value( $current_paint );
-	}
-
-	if ( '' === $normal_paint && '' === $hover_paint && '' === $current_paint ) {
-		return '';
-	}
 
 	// ── FLAT COLOUR vs GRADIENT ────────────────────────────────────────────
 	// A gradient CANNOT be a `border-color` value in CSS, so painting one needs
@@ -406,69 +364,8 @@ function sgs_border_states_css( string $selector, array $attributes, array $map 
 	// `border-color` directly, which is also cheaper — no pseudo-element, no
 	// position:relative, no background-clip — and leaves `border-color`
 	// readable by anything that inspects it.
-	$has_gradient = ( '' !== $read( $map['gradient'] ?? null ) )
-		|| ( '' !== $read( $map['hover_gradient'] ?? null ) );
-
-	if ( ! $has_gradient ) {
-		// suppress_edges (Spec 36 §14 FR-41-8, v0.4.7) — FLAT-PATH ONLY, box-object
-		// shaped exactly like every other 4-side attr in the tree. Absent
-		// key/edge behaves as false. Governs ONLY the non-resting rules below;
-		// the resting rule above keeps its shorthand unconditionally.
-		$suppress_map = ( ! empty( $map['suppress_edges'] ) && is_array( $map['suppress_edges'] ) ) ? $map['suppress_edges'] : array();
-		$box_edges    = array( 'top', 'right', 'bottom', 'left' );
-		$active_edges = array();
-		foreach ( $box_edges as $edge ) {
-			if ( empty( $suppress_map[ $edge ] ) ) {
-				$active_edges[] = $edge;
-			}
-		}
-		$any_suppressed = count( $active_edges ) < count( $box_edges );
-
-		// Builds the NON-RESTING declaration string for one resolved paint —
-		// the flat `border-color:X;` shorthand when nothing is suppressed
-		// (identical to the behaviour without suppress_edges), the unsuppressed
-		// edges' `border-<edge>-color:X;` longhands when some are, or '' when
-		// every edge is suppressed (no rule at all, not an empty one).
-		$non_resting_decl = static function ( string $paint ) use ( $any_suppressed, $active_edges ): string {
-			if ( ! $active_edges ) {
-				return '';
-			}
-			if ( ! $any_suppressed ) {
-				return 'border-color:' . $paint . ';';
-			}
-			$decls = '';
-			foreach ( $active_edges as $edge ) {
-				$decls .= 'border-' . $edge . '-color:' . $paint . ';';
-			}
-			return $decls;
-		};
-
-		$css = '';
-		if ( '' !== $normal_paint ) {
-			$css .= $selector . '{border-color:' . $normal_paint . ';}';
-		}
-		// Current is emitted BEFORE the hover pair (Spec 36 §14 FR-41-3, binding
-		// rule 3) and is never guarded — it is not pointer-dependent.
-		if ( '' !== $current_paint ) {
-			$current_decl = $non_resting_decl( $current_paint );
-			if ( '' !== $current_decl ) {
-				// The Current marker is `aria-current="page"` unless the caller names
-				// the other value an element legitimately carries (`true`, a selected
-				// item in a set); anything else falls back to `page`.
-				$current_marker = ( isset( $map['current_aria'] ) && 'true' === $map['current_aria'] ) ? 'true' : 'page';
-				$css           .= $selector . '[aria-current="' . $current_marker . '"]{' . $current_decl . '}';
-			}
-		}
-		if ( '' !== $hover_paint && $hover_paint !== $normal_paint ) {
-			$hover_decl = $non_resting_decl( $hover_paint );
-			if ( '' !== $hover_decl ) {
-				// :focus-within paired with :hover so keyboard users reach the
-				// same state as mouse users — the same reasoning
-				// sgs_border_gradient_css() applies.
-				$css .= sgs_hover_state_rules( $selector, $hover_decl, ':focus-within' );
-			}
-		}
-		return $css;
+	if ( '' === $single( $stored( 'gradient' ) ) && '' === $single( $stored( 'hover_gradient' ) ) ) {
+		return sgs_border_states_flat_css( $selector, $stored( 'base' ), $stored( 'hover' ), $stored( 'current' ), $map );
 	}
 
 	// Current is gradient-exempt at the ring level: sgs_border_gradient_css()
@@ -480,13 +377,127 @@ function sgs_border_states_css( string $selector, array $attributes, array $map 
 	// reason: the masked ::before ring paints one uniform ring, with no
 	// per-edge concept to suppress — a per-edge request on this path is
 	// unexpressible, not merely unimplemented (Spec 36 §14 FR-41-8, v0.4.7).
+	$width = ! empty( $map['width'] ) ? (string) $map['width'] : '2px';
+	$parts = array();
+	foreach ( array( 'base', 'gradient', 'hover', 'hover_gradient' ) as $part ) {
+		$parts[ $part ] = $single( $stored( $part ) );
+	}
 
-	return sgs_border_gradient_css(
-		$selector,
-		$normal_paint,
-		'' !== $hover_paint ? $hover_paint : null,
-		! empty( $map['width'] ) ? (string) $map['width'] : '2px'
-	);
+	// A paint that differs by device or side is the shared assembler's: it prints the ring per device, and the flat colour on
+	// a device that has no gradient.
+	if ( in_array( null, $parts, true ) ) {
+		$names  = array_filter( array_intersect_key( $map, $parts ) );
+		$border = sgs_border_element_decls(
+			array_intersect_key( $attributes, array_flip( $names ) ), // The colours alone: the width and style are the caller's.
+			'',
+			$selector,
+			array(
+				'colour'     => $names,
+				'ring_width' => $width,
+				'radius'     => false,
+			)
+		);
+		return sgs_emit_tier_decls(
+			$selector,
+			array(
+				'desktop' => $border['base'],
+				'tablet'  => $border['tablet'],
+				'mobile'  => $border['mobile'],
+			)
+		) . implode( '', $border['rules'] ) . sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), ':focus-within' );
+	}
+
+	// ⚠ `sgs_resolve_text_colour_or_gradient()` returns the FLAT value VERBATIM
+	// when no gradient is set -- its docblock says so, because its other callers
+	// (`sgs_text_colour_decl()`) resolve tokens themselves. This helper does not:
+	// it feeds the value straight into `background:` inside the masked ::before
+	// ring, where a palette SLUG is invalid CSS the browser silently drops --
+	// and the ring also sets `border-color:transparent`, so the border vanishes
+	// entirely. `borderColour: "primary"` would emit `background:primary` and
+	// paint nothing; a raw hex works, so the failure only shows with a palette token.
+	//
+	// So: when the resolver fell through to the flat value, run it through
+	// `sgs_colour_value()` (slug -> var(--wp--preset--color--…), raw colour
+	// passes through unchanged). A gradient is already a paintable value and is
+	// left untouched.
+	$paint = static function ( string $flat, string $gradient ): string {
+		$resolved = sgs_resolve_text_colour_or_gradient( $flat, $gradient );
+		return '' !== $resolved && $resolved === $flat ? sgs_colour_value( $resolved ) : $resolved;
+	};
+	$hover = $paint( $parts['hover'], $parts['hover_gradient'] );
+
+	return sgs_border_gradient_css( $selector, $paint( $parts['base'], $parts['gradient'] ), '' !== $hover ? $hover : null, $width );
+}
+
+/**
+ * The flat border colours of sgs_border_states_css(): resting, Current and hover, per device.
+ *
+ * Each colour is a string (every side, every device), a `{top,right,bottom,left}` box or a `{desktop,tablet,mobile}` object of
+ * either. A device that sets nothing inherits the one above.
+ *
+ * @param string $selector The block's own scoped selector.
+ * @param mixed  $base     Stored resting colour.
+ * @param mixed  $hover    Stored hover colour.
+ * @param mixed  $current  Stored Current colour.
+ * @param array  $map      sgs_border_states_css()'s map: 'current_aria' and 'suppress_edges' are read.
+ * @return string CSS, or '' when nothing is set.
+ */
+function sgs_border_states_flat_css( string $selector, $base, $hover, $current, array $map ): string {
+	// suppress_edges (Spec 36 §14 FR-41-8, v0.4.7): the edges the non-resting
+	// rules leave alone. Absent key/edge behaves as false. With every edge
+	// suppressed a non-resting rule is not emitted at all; with some, it emits
+	// the unsuppressed edges' longhands; with none, the plain shorthand.
+	$suppressed  = array_keys( array_filter( ! empty( $map['suppress_edges'] ) && is_array( $map['suppress_edges'] ) ? $map['suppress_edges'] : array() ) );
+	$suppressed  = array_intersect( sgs_border_sides(), $suppressed );
+	$resting     = static fn( $value ): string => implode( '', array_map( static fn( string $d ): string => $d . ';', sgs_border_colour_decls( $value ) ) );
+	$non_resting = static function ( $value ) use ( $suppressed, $resting ): string {
+		if ( null === $value || ! $suppressed ) {
+			return $resting( $value );
+		}
+		$sides = is_array( $value ) ? $value : array_fill_keys( sgs_border_sides(), $value );
+		return $resting( array_diff_key( $sides, array_flip( $suppressed ) ) );
+	};
+
+	// The Current marker is `aria-current="page"` unless the caller names
+	// the other value an element legitimately carries (`true`, a selected
+	// item in a set); anything else falls back to `page`.
+	$current_sel = $selector . '[aria-current="' . ( 'true' === ( $map['current_aria'] ?? '' ) ? 'true' : 'page' ) . '"]';
+	$base        = sgs_border_value_tiers( $base );
+	$hover       = sgs_border_value_tiers( $hover );
+	$current     = sgs_border_value_tiers( $current );
+	// A hover colour equal to the resting one prints nothing, unless a smaller device moves the resting colour away from it.
+	if ( $hover['desktop'] === $base['desktop'] && null === $base['tablet'] && null === $base['mobile'] ) {
+		$hover['desktop'] = null;
+	}
+
+	$css        = '';
+	$hover_decl = '';
+	foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+		$rules     = '';
+		$base_decl = $resting( $base[ $tier ] );
+		if ( '' !== $base_decl ) {
+			$rules .= $selector . '{' . $base_decl . '}';
+		}
+		// Current is emitted BEFORE the hover pair (Spec 36 §14 FR-41-3, binding
+		// rule 3) and is never guarded — it is not pointer-dependent. A device that
+		// sets its own Current prints the hover pair again after it, for the same order.
+		$current_decl = $non_resting( $current[ $tier ] );
+		if ( '' !== $current_decl ) {
+			$rules .= $current_sel . '{' . $current_decl . '}';
+		}
+		$own_hover   = $non_resting( $hover[ $tier ] );
+		$hover_decl .= $own_hover;
+		if ( '' !== $own_hover || '' !== $current_decl ) {
+			// :focus-within paired with :hover so keyboard users reach the
+			// same state as mouse users — the same reasoning
+			// sgs_border_gradient_css() applies.
+			$rules .= sgs_hover_state_rules( $selector, $hover_decl, ':focus-within' );
+		}
+		if ( '' !== $rules ) {
+			$css .= 'desktop' === $tier ? $rules : SGS_Breakpoints::media( $tier ) . '{' . $rules . '}';
+		}
+	}
+	return $css;
 }
 
 /**

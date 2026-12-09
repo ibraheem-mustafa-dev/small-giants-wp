@@ -174,7 +174,7 @@ if ( ! function_exists( 'sgs_brand_strip_tile_border_attrs' ) ) {
 			'tileBorderColourHover'         => 'itemBorderColourHover',
 			'tileBorderColourHoverGradient' => 'itemBorderColourHoverGradient',
 		) as $own => $legacy ) {
-			if ( '' === (string) ( $attributes[ $own ] ?? '' ) && is_string( $attributes[ $legacy ] ?? null ) ) {
+			if ( ! array_filter( sgs_border_value_tiers( $attributes[ $own ] ?? null ) ) && isset( $attributes[ $legacy ] ) ) {
 				$out[ $own ] = $attributes[ $legacy ];
 			}
 		}

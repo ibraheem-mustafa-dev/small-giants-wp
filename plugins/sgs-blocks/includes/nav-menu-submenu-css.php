@@ -485,7 +485,8 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		 * untouched panel writes no property at all, and a corner left unset keeps the
 		 * chained token fallback in `$sgs_nm_radius_read`.
 		 */
-		$sgs_nm_submenu_border_style  = sgs_css_keyword_sanitise( $attributes['submenuBorderStyle'] ?? '' );
+		$sgs_nm_submenu_border_style  = $attributes['submenuBorderStyle'] ?? '';
+		$sgs_nm_submenu_border_style  = is_array( $sgs_nm_submenu_border_style ) ? sgs_border_style_values( $sgs_nm_submenu_border_style ) : array( 'desktop' => sgs_css_keyword_sanitise( $sgs_nm_submenu_border_style ) );
 		$sgs_nm_submenu_border_w      = $sgs_nm_submenu_border_box ? sgs_box_object_shorthand( $sgs_nm_submenu_border_box ) : null;
 		$sgs_nm_submenu_radius_props  = sgs_corner_object_property_list( $attributes['submenuBorderRadius'] ?? null, '--sgs-nm-submenu-radius-' );
 		$sgs_nm_submenu_shadow        = sgs_shadow_value_composed(
@@ -502,8 +503,8 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		if ( null !== $sgs_nm_submenu_border_w && '' !== $sgs_nm_submenu_border_w ) {
 			$sgs_nm_panel_vars .= '--sgs-nm-submenu-border-width:' . $sgs_nm_submenu_border_w . ';';
 		}
-		if ( '' !== $sgs_nm_submenu_border_style ) {
-			$sgs_nm_panel_vars .= '--sgs-nm-submenu-border-style:' . $sgs_nm_submenu_border_style . ';';
+		if ( '' !== $sgs_nm_submenu_border_style['desktop'] ) {
+			$sgs_nm_panel_vars .= '--sgs-nm-submenu-border-style:' . $sgs_nm_submenu_border_style['desktop'] . ';';
 		}
 		if ( $sgs_nm_submenu_radius_props ) {
 			$sgs_nm_panel_vars .= implode( ';', $sgs_nm_submenu_radius_props ) . ';';
@@ -514,6 +515,7 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		if ( '' !== $sgs_nm_panel_vars ) {
 			$css .= $uid_sel . '{' . $sgs_nm_panel_vars . '}';
 		}
+		$css .= sgs_emit_tier_decls( $uid_sel, array_diff_key( sgs_tier_property_decls( array( '--sgs-nm-submenu-border-style' => $sgs_nm_submenu_border_style ) ), array( 'desktop' => 1 ) ) );
 
 		/*
 		 * The panel's padding is 0 and `overflow:hidden` clips the list to the

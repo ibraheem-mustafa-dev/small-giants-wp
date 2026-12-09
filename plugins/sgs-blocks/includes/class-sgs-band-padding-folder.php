@@ -22,6 +22,8 @@ namespace SGS\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers-border-style.php';
+
 /**
  * Pure fold plus the text patcher. Used by `wp sgs band-padding-migrate`.
  */
@@ -169,7 +171,7 @@ final class Sgs_Band_Padding_Folder {
 		$padding = self::tiers_of( $attrs['padding'] ?? null );
 		$margin  = self::tiers_of( $attrs['margin'] ?? null );
 		$border  = self::tiers_of( $attrs['borderWidth'] ?? null );
-		$styled  = 'none' !== ( $attrs['borderStyle'] ?? 'solid' );
+		$styled  = ! sgs_border_style_is_none( $attrs['borderStyle'] ?? 'solid' );
 		$tall    = self::has_length( $attrs['minHeight'] ?? null );
 		foreach ( self::TIERS as $index => $tier ) {
 			foreach ( self::SIDES as $side ) {

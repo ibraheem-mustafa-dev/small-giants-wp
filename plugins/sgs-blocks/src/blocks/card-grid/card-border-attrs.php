@@ -26,7 +26,7 @@ if ( ! function_exists( 'sgs_card_grid_card_border_attrs' ) ) {
 			'cardBorderColourHover'         => 'borderColourHover',
 			'cardBorderColourHoverGradient' => 'borderColourHoverGradient',
 		) as $own => $legacy ) {
-			if ( '' === (string) ( $attributes[ $own ] ?? '' ) ) {
+			if ( ! array_filter( sgs_border_value_tiers( $attributes[ $own ] ?? null ) ) ) {
 				$out[ $own ] = $attributes[ $legacy ] ?? '';
 			}
 		}

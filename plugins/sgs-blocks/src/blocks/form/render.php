@@ -504,18 +504,16 @@ if ( $sgs_field_border['mobile'] ) {
 $sgs_field_css .= implode( '', $sgs_field_border['rules'] );
 $sgs_field_css .= sgs_hover_state_rules( $sgs_field_sel, implode( ';', $sgs_field_border['hover'] ), ':focus-visible' );
 
-$sgs_field_vars   = array();
 $sgs_field_edge   = \SGS\Blocks\Forms\field_edge_colour( $attributes );
+$sgs_field_vars   = $sgs_field_edge['desktop'];
 $sgs_field_holder = sgs_colour_value( (string) ( $attributes['fieldPlaceholderColour'] ?? '' ) );
-if ( '' !== $sgs_field_edge ) {
-	$sgs_field_vars[] = '--sgs-field-edge-colour:' . $sgs_field_edge;
-}
 if ( '' !== $sgs_field_holder ) {
 	$sgs_field_vars[] = '--sgs-field-placeholder-colour:' . $sgs_field_holder;
 }
 if ( ! empty( $sgs_field_vars ) ) {
 	$sgs_field_css .= '.' . $sgs_form_uid . '{' . implode( ';', $sgs_field_vars ) . ';}';
 }
+$sgs_field_css .= sgs_emit_tier_decls( '.' . $sgs_form_uid, array_diff_key( $sgs_field_edge, array( 'desktop' => 1 ) ) );
 
 // A field height the client set is the height, even under 44px (ruling 11). A stored
 // value is a bare number (px) or one CSS length ('52px', '3.25rem').
@@ -790,16 +788,18 @@ $sgs_form_print_border = static function ( array $decls, string $selector, strin
 };
 
 // Divider above the buttons row, through the shared assembler. The width is one length (the line along the top edge, as saved
-// before the box shape) or a box / one box per device; the assembler reads {prefix}BorderWidth and {prefix}BorderStyle, so the
+// before the box shape), a box, or either per device; the assembler reads {prefix}BorderWidth and {prefix}BorderStyle, so the
 // divider's `actionsBorderTop*` values are handed to it under the prefix's own names. The resolved top width, style and colour are
 // also custom properties, so the sticky row's "off" reset (below) restores the divider instead of clearing it.
 $sgs_actions_sel = '.' . $sgs_form_uid . ' .sgs-form__actions';
 $sgs_actions_raw = $attributes['actionsBorderTopWidth'] ?? null;
-if ( is_array( $sgs_actions_raw ) ) {
-	$sgs_actions_box = $sgs_actions_raw;
-} else {
-	$sgs_actions_len = $sgs_form_length( $sgs_actions_raw );
-	$sgs_actions_box = '' !== $sgs_actions_len ? array( 'top' => $sgs_actions_len ) : array();
+$sgs_actions_top_line = static function ( $value ) use ( $sgs_form_length ): array {
+	$length = is_array( $value ) ? '' : $sgs_form_length( $value );
+	return is_array( $value ) ? $value : ( '' !== $length ? array( 'top' => $length ) : array() );
+};
+$sgs_actions_box      = $sgs_actions_top_line( $sgs_actions_raw );
+foreach ( array_intersect_key( $sgs_actions_box, array_flip( array( 'desktop', 'tablet', 'mobile' ) ) ) as $sgs_tier => $sgs_tier_value ) {
+	$sgs_actions_box[ $sgs_tier ] = $sgs_actions_top_line( $sgs_tier_value );
 }
 if ( array() !== $sgs_actions_box ) {
 	$sgs_actions_top = sgs_border_element_decls(
@@ -941,29 +941,15 @@ if ( array() !== $sgs_sticky_raw ) {
 		$sgs_sticky_on[ $sgs_tier ] = $sgs_sticky_prev;
 	}
 	$sgs_sticky_bg     = sgs_colour_value( (string) ( $attributes['actionsStickyBackground'] ?? '' ) );
-	// The sticky row's top line is 1px solid in the colour the assembler resolves for it (actionsSticky: the colour and its Hover).
-	$sgs_sticky_line   = sgs_border_element_decls(
-		$attributes,
-		'actionsSticky',
-		'.' . $sgs_form_uid . ' .sgs-form__actions',
-		array(
-			'colour' => array(
-				'base'  => 'actionsStickyBorderColour',
-				'hover' => 'actionsStickyBorderColourHover',
-			),
-			'radius' => false,
-		)
-	);
-	$sgs_sticky_colour = static function ( array $decls ): string {
-		foreach ( $decls as $decl ) {
-			if ( str_starts_with( (string) $decl, 'border-color:' ) ) {
-				return substr( (string) $decl, strlen( 'border-color:' ) );
-			}
-		}
-		return '';
-	};
-	$sgs_sticky_border       = $sgs_sticky_colour( $sgs_sticky_line['base'] );
-	$sgs_sticky_border_hover = $sgs_sticky_colour( $sgs_sticky_line['hover'] );
+	// The sticky row's top line is 1px solid in the top side's colour; a device that sets none keeps the wider device's.
+	$sgs_sticky_border       = sgs_border_colour_first( $attributes['actionsStickyBorderColour'] ?? null, 'top' );
+	$sgs_sticky_border_hover = sgs_border_colour_first( $attributes['actionsStickyBorderColourHover'] ?? null, 'top' );
+	$sgs_wider = 'desktop';
+	foreach ( array( 'tablet', 'mobile' ) as $sgs_tier ) {
+		$sgs_sticky_border[ $sgs_tier ] = '' !== $sgs_sticky_border[ $sgs_tier ] ? $sgs_sticky_border[ $sgs_tier ] : $sgs_sticky_border[ $sgs_wider ];
+		$sgs_wider                      = $sgs_tier;
+	}
+	$sgs_sticky_has_hover = (bool) array_filter( $sgs_sticky_border_hover );
 	$sgs_sticky_bleed  = sgs_css_single_length_value( (string) ( $attributes['actionsStickyBleed'] ?? '' ) );
 	$sgs_sticky_shadow = sgs_shadow_decls( $attributes, array( 'base' => 'actionsStickyShadow', 'colour' => 'actionsStickyShadowColour' ), $block->name ?? '' );
 	$sgs_sticky_pad    = is_array( $attributes['actionsStickyPadding'] ?? null ) ? $attributes['actionsStickyPadding'] : array();
@@ -978,11 +964,12 @@ if ( array() !== $sgs_sticky_raw ) {
 		return $box ? (string) sgs_box_object_longhands( $box, 'padding' ) : '';
 	};
 	$sgs_sticky_sel = '.' . $sgs_form_uid . ' .sgs-form__actions';
-	$sgs_sticky_on_decls = static function ( string $tier ) use ( $sgs_sticky_bg, $sgs_sticky_border, $sgs_sticky_border_hover, $sgs_sticky_bleed, $sgs_sticky_shadow, $sgs_sticky_box ): string {
+	$sgs_sticky_on_decls = static function ( string $tier ) use ( $sgs_sticky_bg, $sgs_sticky_border, $sgs_sticky_has_hover, $sgs_sticky_bleed, $sgs_sticky_shadow, $sgs_sticky_box ): string {
 		$d  = 'position:sticky;bottom:0;z-index:5;';
 		$d .= 'background-color:' . ( '' !== $sgs_sticky_bg ? $sgs_sticky_bg : 'transparent' ) . ';';
 		// With a Hover colour the line reads a custom property, which the hover rule below changes.
-		$d .= '' !== $sgs_sticky_border ? 'border-top:1px solid ' . ( '' !== $sgs_sticky_border_hover ? 'var(--sgs-form-sticky-line,' . $sgs_sticky_border . ')' : $sgs_sticky_border ) . ';' : '';
+		$line = $sgs_sticky_border[ $tier ];
+		$d   .= '' !== $line ? 'border-top:1px solid ' . ( $sgs_sticky_has_hover ? 'var(--sgs-form-sticky-line,' . $line . ')' : $line ) . ';' : '';
 		$d .= '' !== $sgs_sticky_bleed ? 'margin-inline:calc(-1 * ' . $sgs_sticky_bleed . ');' : '';
 		$d .= $sgs_sticky_shadow['normal'] ? implode( ';', $sgs_sticky_shadow['normal'] ) . ';' : '';
 		$box = $sgs_sticky_box( $tier );
@@ -1011,8 +998,9 @@ if ( array() !== $sgs_sticky_raw ) {
 	// Keep a focused field clear of the pinned row.
 	if ( in_array( true, $sgs_sticky_on, true ) ) {
 		// The line's Hover colour: the row is not focusable, so this is the pointer hover alone.
-		if ( '' !== $sgs_sticky_border && '' !== $sgs_sticky_border_hover ) {
-			$sgs_field_css .= sgs_hover_state_rules( $sgs_sticky_sel, '--sgs-form-sticky-line:' . $sgs_sticky_border_hover, ':focus-visible' );
+		foreach ( array_filter( array_filter( $sgs_sticky_border ) ? $sgs_sticky_border_hover : array() ) as $sgs_tier => $sgs_line ) {
+			$sgs_rule       = sgs_hover_state_rules( $sgs_sticky_sel, '--sgs-form-sticky-line:' . $sgs_line, ':focus-visible' );
+			$sgs_field_css .= 'desktop' === $sgs_tier ? $sgs_rule : SGS_Breakpoints::media( $sgs_tier ) . '{' . $sgs_rule . '}';
 		}
 		$sgs_field_css .= '.' . $sgs_form_uid . '{scroll-padding-bottom:6rem;}';
 	}

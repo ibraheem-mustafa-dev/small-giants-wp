@@ -131,7 +131,8 @@
 	font-weight: var(--sgs-pick-weight, inherit);
 	color: var(--wp--preset--color--text);
 	background: var(--sgs-pick-bg, var(--wp--preset--color--surface));
-	border: 2px solid var(--sgs-pick-border, color-mix(in srgb, var(--wp--preset--color--text) 35%, transparent));
+	border: 2px solid;
+	border-color: var(--sgs-pick-border, color-mix(in srgb, var(--wp--preset--color--text) 35%, transparent));
 	border-radius: var(--wp--custom--border-radius--medium, 0.75rem);
 	transition: background-color var(--wp--custom--duration--quick, 150ms) var(--wp--custom--easing--ease, ease), border-color var(--wp--custom--duration--quick, 150ms) var(--wp--custom--easing--ease, ease);
 }

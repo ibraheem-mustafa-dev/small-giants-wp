@@ -87,8 +87,9 @@ $headings_on = ! isset( $attributes['headings'] ) || (bool) $attributes['heading
 // until an operator sets one); see block.json's `group` element note.
 // Each is a palette slug or any CSS colour, painted through sgs_colour_value().
 $accent_bg_slug     = isset( $attributes['iconBackground'] ) ? trim( (string) $attributes['iconBackground'] ) : 'accent';
-$accent_border_slug = isset( $attributes['groupBorderColourHover'] ) ? trim( (string) $attributes['groupBorderColourHover'] ) : 'accent';
-$accent_border_gradient = sgs_css_gradient_value( $attributes['groupBorderColourGradientHover'] ?? '' );
+$accent_border_raw  = $attributes['groupBorderColourHover'] ?? 'accent';
+$accent_border_raw  = is_string( $accent_border_raw ) ? trim( $accent_border_raw ) : $accent_border_raw;
+$accent_border_gradient = sgs_border_gradient_tiers( $attributes['groupBorderColourGradientHover'] ?? null );
 // iconColour (flat/gradient sibling pattern): a colour value (slug, raw hex/var()
 // or a full CSS gradient function string when iconColourGradient is set).
 // $icon_colour_effective/$icon_colour_decl are resolved once here and consumed
@@ -103,9 +104,8 @@ $icon_colour_decl         = sgs_text_colour_decl( $icon_colour_effective );
 // its existing --sgs-mm-panel-border-derived border, unchanged). Resolved
 // to a concrete colour only when set, never defaulted to 'accent' — an
 // unset resting attr must render NOTHING, not a silently-applied accent.
-$group_border_resting_raw      = isset( $attributes['groupBorderColour'] ) ? (string) $attributes['groupBorderColour'] : '';
-$group_border_resting_value    = '' !== $group_border_resting_raw ? sgs_colour_value( $group_border_resting_raw ) : '';
-$group_border_resting_gradient = sgs_css_gradient_value( $attributes['groupBorderColourGradient'] ?? '' );
+$group_border_resting_values   = sgs_border_colour_values( $attributes['groupBorderColour'] ?? null, 'var(--sgs-mm-panel-border)' );
+$group_border_resting_gradient = sgs_border_gradient_tiers( $attributes['groupBorderColourGradient'] ?? null );
 $accent_image_slug  = isset( $attributes['accentBackgroundImage'] ) ? trim( (string) $attributes['accentBackgroundImage'] ) : 'accent';
 // accentBackgroundImageGradient:
 // a gradient sibling for accentBackgroundImage. accentBackgroundImage feeds
@@ -160,7 +160,7 @@ $icon_bg_hover_gradient = sgs_css_gradient_value( $attributes['iconBackgroundGra
 // draws a hairline: each side with no width of its own falls back to 1px, the radius to 20px, and the style to 'solid'
 // (the assembler's own rule), so an instance that never set these renders a `border:1px solid var(--sgs-mm-panel-border)`
 // ring. A width stored per device keeps its tablet and mobile boxes as they are (includes/mega-panel-border-attrs.php).
-$border_colour_raw = sgs_mega_panel_border_colour_string( $attributes );
+$border_colour_tiers = sgs_mega_panel_border_colour_tiers( $attributes );
 $attributes        = sgs_mega_panel_border_attrs( $attributes );
 $aside_width       = function_exists( 'sgs_css_length_value' ) ? sgs_css_length_value( $attributes['asideWidth'] ?? '340px' ) : '340px';
 $aside_separator   = is_array( $attributes['asideSeparator'] ?? null ) ? $attributes['asideSeparator'] : array( 'style' => 'line' );
@@ -233,7 +233,7 @@ $css = '';
 // ---------------------------------------------------------------------------
 
 $accent_bg_value     = sgs_colour_value( $accent_bg_slug );
-$accent_border_value = sgs_colour_value( $accent_border_slug );
+$accent_border_values = sgs_border_colour_values( $accent_border_raw, 'var(--sgs-mm-panel-border)' );
 $accent_image_value  = sgs_colour_value( $accent_image_slug );
 
 // panelBg: attr value (token slug or raw colour) resolves via sgs_colour_value;
@@ -256,8 +256,8 @@ if ( '' !== $panel_bg_alpha ) {
 // 12% of the text colour is effectively INVISIBLE against a light panel
 // (below the perceptual floor), so the default is 22% — a readable hairline
 // weight; an operator `borderColour` still overrides.
-$panel_border_value = '' !== $border_colour_raw
-	? sgs_colour_value( $border_colour_raw )
+$panel_border_value = '' !== $border_colour_tiers['desktop']
+	? $border_colour_tiers['desktop']
 	: 'color-mix(in srgb, var(--wp--preset--color--text, #1A202C) 22%, transparent)';
 
 // The "soft" role is always DERIVED from the resolved accent-background
@@ -286,7 +286,7 @@ if ( '' !== $panel_bg_raw ) {
 $css .= $root_sel . '{'
 	. '--sgs-mm-text:' . $text_value . ';'
 	. '--sgs-mm-muted:var(--wp--preset--color--text-muted, #606D80);'
-	. '--sgs-mm-accent-border:' . $accent_border_value . ';'
+	. '--sgs-mm-accent-border:' . $accent_border_values['desktop'] . ';'
 	. '--sgs-mm-accent-bg:' . $accent_bg_value . ';'
 	. '--sgs-mm-accent-image:' . $accent_image_value . ';'
 	. '--sgs-mm-soft:' . $soft_value . ';'
@@ -323,9 +323,24 @@ $css .= $root_sel . '{'
 // it (below, and the mirrored rule in style.css for the editor canvas)
 // resolves to the existing --sgs-mm-panel-border value when absent, i.e.
 // behaviour-neutral by construction.
-if ( '' !== $group_border_resting_value ) {
-	$css .= $root_sel . '{--sgs-mm-group-border-resting:' . $group_border_resting_value . ';}';
+if ( '' !== $group_border_resting_values['desktop'] ) {
+	$css .= $root_sel . '{--sgs-mm-group-border-resting:' . $group_border_resting_values['desktop'] . ';}';
 }
+
+// What tablet and mobile change of the three border colours above.
+$css .= sgs_emit_tier_decls(
+	$root_sel,
+	array_diff_key(
+		sgs_tier_property_decls(
+			array(
+				'--sgs-mm-accent-border'        => $accent_border_values,
+				'--sgs-mm-panel-border'         => $border_colour_tiers,
+				'--sgs-mm-group-border-resting' => $group_border_resting_values,
+			)
+		),
+		array( 'desktop' => 1 )
+	)
+);
 
 // Dark scheme cascade. None of the 4 split accent attributes are
 // redeclared in the dark props — the picked accent colours are reused
@@ -537,9 +552,7 @@ $css .= $style_crd . $rel_icon . '{width:36px;height:36px;border-radius:10px;bac
 // to the resting (non-hover) `.sgs-mega-group` tile, independent of the
 // hover pair's own accent-border-gradient rule below. Non-empty wins over
 // the resting groupBorderColour on this SAME resting selector.
-if ( '' !== $group_border_resting_gradient ) {
-	$css .= sgs_border_gradient_css( $style_crd . $rel_group, $group_border_resting_gradient, null, '1px' );
-}
+$css .= sgs_border_ring_tiers_css( $style_crd . $rel_group, $group_border_resting_gradient, array(), array( 'desktop' => '1px' ), array() );
 
 // -- card hover-lift. Scoped to THIS style's `.sgs-mega-group`
 // tile only — `sgs/card-grid` (used by media-cards/brands) owns a
@@ -649,28 +662,14 @@ if ( '' !== $icon_colour_hover_decl ) {
 // to ONLY the hover/keyboard-focus state (accent-border-color is exclusively a
 // hover/keyboard-focus paint on this `cards`-style tile; the resting border has
 // its own pair above).
-if ( '' !== $accent_border_gradient ) {
-	// Touch-safe: sgs_border_gradient_css() has no hover-only mode (it bails
-	// when $normal_paint is empty), so a hover-scoped selector is baked in as
-	// its own "normal_paint" call — this must therefore carry its own guard
-	// rather than relying on the helper's $hover_paint branch. The touch class
-	// is prefixed onto the selector per sgs_hover_media_wrap()'s documented
-	// pattern for opaque-rule callers. Keyboard focus stays outside the guard.
-	$css .= sgs_hover_media_wrap(
-		sgs_border_gradient_css(
-			SGS_HOVER_NOT_TOUCH . ' ' . $style_crd . $rel_group . ':hover',
-			$accent_border_gradient,
-			null,
-			'1px'
-		)
-	);
-	$css .= sgs_border_gradient_css(
-		$style_crd . $rel_group . ':has(:focus-visible)',
-		$accent_border_gradient,
-		null,
-		'1px'
-	);
-}
+//
+// Touch-safe: the ring has no hover-only mode (it needs a resting paint), so a
+// hover-scoped selector is passed as its own resting call, which must therefore
+// carry its own guard. The touch class is prefixed onto the selector per
+// sgs_hover_media_wrap()'s documented pattern for opaque-rule callers. Keyboard
+// focus stays outside the guard.
+$css .= sgs_border_ring_tiers_css( SGS_HOVER_NOT_TOUCH . ' ' . $style_crd . $rel_group . ':hover', $accent_border_gradient, array(), array( 'desktop' => '1px' ), array(), 'sgs_hover_media_wrap' );
+$css .= sgs_border_ring_tiers_css( $style_crd . $rel_group . ':has(:focus-visible)', $accent_border_gradient, array(), array( 'desktop' => '1px' ), array() );
 
 // -- minimal -------------------------------------------------------------
 $css .= $style_min . $rel_content . '{display:flex;flex-direction:column;gap:2px;}';
@@ -797,6 +796,11 @@ if ( 'line' === $sep_style_val ) {
 	// 24px), so a client's aside padding is honoured rather than beaten by a
 	// higher-specificity `padding-left` from here.
 	$css           .= $aside_sel . '{border-left:' . $sep_width_val . ' solid ' . $sep_colour_val . ';}';
+	// The tint mixes one colour, so a group border with a colour per side gives the aside its first.
+	$accent_border_one = sgs_border_colour_first( $accent_border_raw );
+	if ( $accent_border_one !== $accent_border_values ) {
+		$css .= sgs_emit_tier_decls( $aside_sel, sgs_tier_property_decls( array( '--sgs-mm-accent-border' => $accent_border_one ) ) );
+	}
 }
 
 /*

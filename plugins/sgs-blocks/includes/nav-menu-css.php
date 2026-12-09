@@ -743,12 +743,16 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	// ⛔ Gated on the BORDER'S OWN hover colour, not $item_colour_hover — an
 	// item with a border-only hover (no text hover colour at all) must still
 	// reach this branch, or the rescue rule never computes for it.
-	if ( 'swap' === $t_border ) {
-		$item_border_hover_colour = sgs_colour_value( (string) ( $attributes['itemBorderColourHover'] ?? '' ) );
-		if ( '' !== $item_border_hover_colour ) {
-			$item_hover_decls['border'] = 'border-color:' . $item_border_hover_colour;
-		}
+	// Per device: the desktop colour joins the declarations below, and a smaller
+	// device's own prints on the same selectors inside its query.
+	$item_border_hover = array_map(
+		static fn( $value ): string => implode( ';', sgs_border_colour_decls( $value ) ),
+		sgs_border_value_tiers( 'swap' === $t_border ? ( $attributes['itemBorderColourHover'] ?? null ) : null )
+	);
+	if ( '' !== $item_border_hover['desktop'] ) {
+		$item_hover_decls['border'] = $item_border_hover['desktop'];
 	}
+	$item_border_hover = array_filter( array_diff_key( $item_border_hover, array( 'desktop' => 1 ) ) );
 
 	// Only emit FR-41-13 rules if there are hover declarations to paint.
 	//
@@ -757,7 +761,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	// (FR-41-23's item-background mechanism) and stays separate. All three
 	// keys are read, so a border-only hover (`itemBorderColourHover` set with no
 	// text hover colour) still emits.
-	if ( ! empty( $item_hover_decls ) ) {
+	if ( ! empty( $item_hover_decls ) || $item_border_hover ) {
 		$link_decls = array_filter(
 			array( $item_hover_decls['text'] ?? '', $item_hover_decls['border'] ?? '' )
 		);
@@ -824,6 +828,12 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		}
 		if ( '' !== $bg_decl_str ) {
 			$css .= $drawer_keyboard_sel . '::before{' . $bg_decl_str . ';}';
+		}
+
+		foreach ( $item_border_hover as $tier => $decl ) {
+			$css .= SGS_Breakpoints::media( $tier ) . '{'
+				. sgs_hover_guarded_rule( $bar_mouse_sel . ',' . $bar_mouse_caret_sel . ',' . $drawer_mouse_sel, $decl )
+				. $bar_keyboard_sel . ',' . $bar_keyboard_caret_sel . ',' . $drawer_keyboard_sel . '{' . $decl . ';}}';
 		}
 	}
 

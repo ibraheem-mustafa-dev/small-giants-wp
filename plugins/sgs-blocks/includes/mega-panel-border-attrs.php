@@ -22,7 +22,7 @@ if ( ! function_exists( 'sgs_mega_panel_border_attrs' ) ) {
 	function sgs_mega_panel_border_attrs( array $attributes ): array {
 		$width   = is_array( $attributes['borderWidth'] ?? null ) ? $attributes['borderWidth'] : array();
 		$tiered  = isset( $width['desktop'] ) || isset( $width['tablet'] ) || isset( $width['mobile'] );
-		$desktop = $tiered ? ( is_array( $width['desktop'] ?? null ) ? $width['desktop'] : array() ) : $width;
+		$desktop = sgs_border_width_boxes( $width )['desktop'] ?? array();
 		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
 			$own              = is_scalar( $desktop[ $side ] ?? null ) ? sgs_css_length_value( $desktop[ $side ] ) : '';
 			$desktop[ $side ] = '' !== $own ? $own : '1px';
@@ -35,15 +35,18 @@ if ( ! function_exists( 'sgs_mega_panel_border_attrs' ) ) {
 		return $attributes;
 	}
 }
-if ( ! function_exists( 'sgs_mega_panel_border_colour_string' ) ) {
+if ( ! function_exists( 'sgs_mega_panel_border_colour_tiers' ) ) {
 	/**
-	 * The border colour as the `--sgs-mm-panel-border` custom property reads it: a plain colour string. A colour per side
-	 * or per device is painted by the border assembler and leaves the property to its default.
+	 * The border colour as the `--sgs-mm-panel-border` custom property reads it: one colour per device. A device with a
+	 * colour per side is painted by the border assembler and leaves the property to the wider device's, then its default.
 	 *
 	 * @param array $attributes Block attributes.
-	 * @return string The colour, or ''.
+	 * @return array{desktop:string,tablet:string,mobile:string} A CSS colour per device, '' where it sets no single one.
 	 */
-	function sgs_mega_panel_border_colour_string( array $attributes ): string {
-		return is_string( $attributes['borderColour'] ?? null ) ? $attributes['borderColour'] : '';
+	function sgs_mega_panel_border_colour_tiers( array $attributes ): array {
+		return array_map(
+			static fn( $value ): string => is_string( $value ) ? sgs_colour_value( $value ) : '',
+			sgs_border_value_tiers( $attributes['borderColour'] ?? null )
+		);
 	}
 }

@@ -86,12 +86,22 @@ $group_colours = array(
 	'childIconLabelColour'       => '--sgs-si-label-colour',
 	'childIconLabelColourHover'  => '--sgs-si-label-colour-hover',
 );
+$group_values = array(); // Per property, the value each device sets: one colour, or one per side of the border.
+$stroke_values = array(); // The same for an outline shape, whose stroke takes one colour.
 foreach ( $group_colours as $attr => $property ) {
-	$value = sgs_colour_value( is_string( $attributes[ $attr ] ?? null ) ? $attributes[ $attr ] : '' );
-	if ( '' !== $value ) {
-		$root_decls[] = $property . ':' . $value;
+	$value                     = sgs_border_colour_values( $attributes[ $attr ] ?? null, 'var(--wp--preset--color--primary)' );
+	$group_values[ $property ] = $value;
+	$stroke                    = sgs_border_colour_first( $attributes[ $attr ] ?? null );
+	if ( $stroke !== $value ) {
+		$stroke_values[ $property ] = $stroke;
 	}
 }
+$group_values['--sgs-si-border-style'] = array_merge( sgs_border_style_values( $attributes['childIconBorderStyle'] ?? null ), array( 'desktop' => '' ) ); // Desktop goes with the width, below.
+
+$group_decls          = sgs_tier_property_decls( $group_values );
+$root_decls           = array_merge( $root_decls, $group_decls['desktop'] );
+$tier_decls['tablet'] = array_merge( $tier_decls['tablet'], $group_decls['tablet'] );
+$tier_decls['mobile'] = array_merge( $tier_decls['mobile'], $group_decls['mobile'] );
 
 // Background: flat and gradient, resting and hover (--sgs-si-bg[-hover][-gradient], read by icon/style.css). A hover
 // colour with no hover gradient clears a resting gradient on hover, so the hover colour shows.
@@ -150,6 +160,7 @@ $scoped_css = array();
 if ( $root_decls ) {
 	$scoped_css[] = $root_sel . '{' . implode( ';', $root_decls ) . ';}';
 }
+$scoped_css[] = sgs_emit_tier_decls( $root_sel . ' .sgs-icon--outline', sgs_tier_property_decls( $stroke_values ) );
 
 // ── Group glyph gradient: outline glyphs of icons with no colour of their own (a filled brand mark keeps its paint) ─
 $glyph_sel  = ' .sgs-icon:not(.sgs-icon--own-colour):not(.sgs-icon--mark) .sgs-icon__svg svg';

@@ -20,6 +20,7 @@ namespace SGS\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/helpers-border-style.php';
 require_once dirname( __DIR__ ) . '/helpers-global-settings.php';
 
 add_filter( 'render_block_data', __NAMESPACE__ . '\sgs_stripe_appearance_record' );
@@ -184,8 +185,14 @@ function sgs_stripe_appearance_from_attrs( array $attrs ): array {
 
 	$input   = array();
 	$border  = sgs_stripe_px( sgs_stripe_desktop_value( $attrs['sgsFieldBorderWidth'] ?? null, 'top' ) );
-	$colour  = sgs_stripe_resolve_colour( $attrs['sgsFieldBorderColour'] ?? '' );
-	$style   = (string) ( $attrs['sgsFieldBorderStyle'] ?? 'solid' );
+	// Stripe's frame takes one border, so a colour or style per side or per device gives its desktop top side.
+	$edge    = static function ( $raw ): string {
+		$desktop = sgs_border_value_tiers( $raw )['desktop'];
+		return (string) ( is_array( $desktop ) ? ( $desktop['top'] ?? '' ) : $desktop );
+	};
+	$colour  = sgs_stripe_resolve_colour( $edge( $attrs['sgsFieldBorderColour'] ?? '' ) );
+	$style   = $attrs['sgsFieldBorderStyle'] ?? 'solid';
+	$style   = is_array( $style ) ? sgs_border_style_keyword( $edge( $style ) ) : (string) $style;
 	if ( null !== $border && '' !== $colour && in_array( $style, array( 'solid', 'dashed', 'dotted' ), true ) ) {
 		$input['border'] = $border . 'px ' . $style . ' ' . $colour;
 	}

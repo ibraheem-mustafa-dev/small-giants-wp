@@ -405,7 +405,7 @@ if ( ! function_exists( 'sgs_buybox_extras_scoped_css' ) ) {
 		// A resting colour alone outranks style.css's selected rule (the same specificity, emitted later), so the
 		// selected thumbnail keeps the stylesheet's primary-token border unless the client chose a Current colour.
 		$thumb_colour_attrs = $attributes;
-		if ( '' !== (string) ( $attributes['thumbBorderColour'] ?? '' ) && '' === (string) ( $attributes['galleryThumbBorderColourCurrent'] ?? '' ) ) {
+		if ( array_filter( sgs_border_value_tiers( $attributes['thumbBorderColour'] ?? null ) ) && '' === (string) ( $attributes['galleryThumbBorderColourCurrent'] ?? '' ) ) {
 			$thumb_colour_attrs['galleryThumbBorderColourCurrent'] = 'primary';
 		}
 		$thumb_colour_css = sgs_border_states_css(

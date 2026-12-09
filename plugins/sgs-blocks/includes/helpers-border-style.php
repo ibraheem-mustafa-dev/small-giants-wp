@@ -31,6 +31,7 @@ require_once __DIR__ . '/helpers-hover-state.php';
 require_once __DIR__ . '/helpers-typography.php';
 require_once __DIR__ . '/helpers-box.php';
 require_once __DIR__ . '/helpers-responsive.php';
+require_once __DIR__ . '/helpers-border-values.php';
 require_once __DIR__ . '/class-sgs-breakpoints.php';
 
 if ( ! function_exists( 'sgs_border_style_allowed' ) ) {
@@ -194,6 +195,28 @@ if ( ! function_exists( 'sgs_border_tier_selector' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_border_width_boxes' ) ) {
+	/**
+	 * A width setting as one `{top,right,bottom,left}` box per device; a device stored as one length has it on every side.
+	 *
+	 * @param mixed $raw The stored width: a length, a box, or a `{desktop,tablet,mobile}` object of either.
+	 * @return array{desktop: array<string,mixed>|null, tablet: array<string,mixed>|null, mobile: array<string,mixed>|null} null where a device sets none.
+	 */
+	function sgs_border_width_boxes( $raw ): array {
+		$tiered = is_array( $raw ) && ( isset( $raw['desktop'] ) || isset( $raw['tablet'] ) || isset( $raw['mobile'] ) );
+		$out    = array();
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+			$value = $tiered ? ( $raw[ $tier ] ?? null ) : ( 'desktop' === $tier ? $raw : null );
+			if ( is_string( $value ) || is_int( $value ) || is_float( $value ) ) {
+				$length = sgs_css_length_value( $value );
+				$value  = '' !== $length ? array_fill_keys( sgs_border_sides(), $length ) : null;
+			}
+			$out[ $tier ] = is_array( $value ) ? $value : null;
+		}
+		return $out;
+	}
+}
+
 if ( ! function_exists( 'sgs_border_width_box_for_tier' ) ) {
 	/**
 	 * One device's width box, with every side that device leaves out taken from the nearest wider device.
@@ -312,30 +335,6 @@ if ( ! function_exists( 'sgs_border_colour_decls' ) ) {
 	}
 }
 
-if ( ! function_exists( 'sgs_border_colour_values' ) ) {
-	/**
-	 * A border colour setting as the `border-color` value each device sets, for a stylesheet that reads it from a custom property.
-	 *
-	 * The setting has the border control's shape (sgs_border_value_tiers()). A box is the four-side value; a side it leaves out
-	 * takes the wider device's, then `$unset`.
-	 *
-	 * @param mixed  $raw   The stored colour: a string, a box, or a `{desktop,tablet,mobile}` object of either.
-	 * @param string $unset The CSS colour of a side no device sets.
-	 * @return array{desktop:string,tablet:string,mobile:string} A `border-color` value per device, '' where the device sets none.
-	 */
-	function sgs_border_colour_values( $raw, string $unset = 'currentColor' ): array {
-		$out   = array();
-		$sides = array_fill_keys( sgs_border_sides(), $unset );
-		foreach ( sgs_border_value_tiers( $raw ) as $tier => $value ) {
-			$set   = array_filter( array_map( 'sgs_colour_value', is_array( $value ) ? $value : array_fill_keys( sgs_border_sides(), (string) $value ) ), 'strlen' );
-			$sides = array_merge( $sides, $set );
-
-			$out[ $tier ] = ! $set ? '' : ( 1 === count( array_unique( $sides ) ) ? reset( $sides ) : implode( ' ', $sides ) );
-		}
-		return $out;
-	}
-}
-
 if ( ! function_exists( 'sgs_border_box_decls' ) ) {
 	/**
 	 * Build the border-style + border-width declarations for a 4-side width
@@ -370,7 +369,7 @@ if ( ! function_exists( 'sgs_border_edge_width' ) ) {
 	 * instead, so a ring the colour of the border still shows. A width stored per device counts every device's sides;
 	 * `''` when no side has a width or the style is `none`.
 	 *
-	 * @param mixed $width_raw Stored width: a `{top,right,bottom,left}` box, or a `{desktop,tablet,mobile}` object of boxes.
+	 * @param mixed $width_raw Stored width: a `{top,right,bottom,left}` box, or a `{desktop,tablet,mobile}` object of boxes or lengths.
 	 * @param mixed $style_raw Stored border style.
 	 * @return string A length, `max(...)` of the distinct lengths, or `''`.
 	 */
@@ -378,10 +377,8 @@ if ( ! function_exists( 'sgs_border_edge_width' ) ) {
 		if ( ! is_array( $width_raw ) || sgs_border_style_is_none( $style_raw ) ) {
 			return '';
 		}
-		$is_tiered = isset( $width_raw['desktop'] ) || isset( $width_raw['tablet'] ) || isset( $width_raw['mobile'] );
-		$boxes     = $is_tiered ? array_values( array_filter( array( $width_raw['desktop'] ?? null, $width_raw['tablet'] ?? null, $width_raw['mobile'] ?? null ), 'is_array' ) ) : array( $width_raw );
-		$lengths   = array();
-		foreach ( $boxes as $box ) {
+		$lengths = array();
+		foreach ( array_filter( sgs_border_width_boxes( $width_raw ) ) as $box ) {
 			foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
 				$value = is_scalar( $box[ $side ] ?? null ) ? sgs_css_length_value( $box[ $side ] ) : '';
 				if ( '' !== $value && 1 !== preg_match( '/^0+(?:\.0+)?(?:[a-z%]+)?$/', $value ) ) {
@@ -581,7 +578,7 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 	 * DECLARATIONS rather than rules, because a border shares its element's
 	 * rule with padding, shadow, max-width and the rest; the caller places them.
 	 *
-	 * Shape of each setting (plan 2026-12-04, "Target shape"): width, style, colour and hover colour take a box
+	 * Shape of each setting (plan 2026-12-04, "Target shape"; a width may also be one length, for every device or for one): width, style, colour and hover colour take a box
 	 * `{top,right,bottom,left}` (desktop) or a tier object `{desktop,tablet,mobile}` of boxes; style, colour and hover
 	 * colour also take a plain string, which means every side and every device and prints exactly what it printed before
 	 * boxes existed; gradient and hover gradient take a string or a tier object of strings (one paint per device). A tier
@@ -669,12 +666,7 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 		$tiers  = array_keys( $bucket );
 
 		$hover_colour = '';
-		$width_raw    = $attributes[ sgs_typography_attr( $prefix, 'BorderWidth' ) ] ?? null;
-		// An older save holds the width as one length: it is every side.
-		if ( is_string( $width_raw ) || is_int( $width_raw ) || is_float( $width_raw ) ) {
-			$width_one = sgs_css_length_value( $width_raw );
-			$width_raw = '' !== $width_one ? array_fill_keys( sgs_border_sides(), $width_one ) : null;
-		}
+		$width_boxes  = sgs_border_width_boxes( $attributes[ sgs_typography_attr( $prefix, 'BorderWidth' ) ] ?? null );
 		$style_raw    = $attributes[ sgs_typography_attr( $prefix, 'BorderStyle' ) ] ?? '';
 		$style_kw     = sgs_border_style_keyword( $style_raw );
 		$is_none      = sgs_border_style_is_none( $style_raw );
@@ -684,13 +676,6 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 			'paint'     => '',
 		);
 
-		// A width box, or a tier object holding one box per device.
-		$is_tiered   = is_array( $width_raw ) && ( isset( $width_raw['desktop'] ) || isset( $width_raw['tablet'] ) || isset( $width_raw['mobile'] ) );
-		$width_boxes = array(
-			'desktop' => $is_tiered ? ( $width_raw['desktop'] ?? null ) : $width_raw,
-			'tablet'  => $is_tiered ? ( $width_raw['tablet'] ?? null ) : null,
-			'mobile'  => $is_tiered ? ( $width_raw['mobile'] ?? null ) : null,
-		);
 		// A side a narrower device leaves out takes the nearest wider device's width (the editor does the same).
 		$width_merged = array();
 		$width_decl   = array();
@@ -737,7 +722,7 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 			}
 		}
 		$facts['has_width'] = $has_width && ! $is_none;
-		$facts['edge']      = $is_none ? '' : sgs_border_edge_width( $width_raw, $style_raw );
+		$facts['edge']      = $is_none ? '' : sgs_border_edge_width( $width_boxes, $style_raw );
 		$facts['has_ring']  = false;
 		$facts_box          = is_array( $width_boxes['desktop'] ) ? $width_boxes['desktop'] : array();
 		if ( is_scalar( $facts_box['top'] ?? null ) ) {

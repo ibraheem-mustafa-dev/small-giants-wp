@@ -410,9 +410,12 @@ if ( $hover_bg ) {
 // border at rest, only a 2px TOP accent border, so it must keep setting
 // `border-top-color` on its own — that is a real property difference, not
 // just a fallback difference, so it cannot collapse with the other three.
-if ( $hover_border ) {
-	$responsive_css .= sgs_emit_state_colour_css( $post_grid_card_sel . ':not(.sgs-post-grid__card--minimal)', array(), array( 'border-color:' . $hover_border ) );
-	$responsive_css .= sgs_emit_state_colour_css( $post_grid_card_sel . '.sgs-post-grid__card--minimal', array(), array( 'border-top-color:' . $hover_border ) );
+// Each device's own colour or box of sides prints in that device's query; the minimal card takes the top side's.
+foreach ( $hover_border as $hover_border_tier => $hover_border_value ) {
+	$hover_border_top = sgs_colour_value( (string) ( is_array( $hover_border_value ) ? ( $hover_border_value['top'] ?? '' ) : $hover_border_value ) );
+	$hover_border_css = sgs_emit_state_colour_css( $post_grid_card_sel . ':not(.sgs-post-grid__card--minimal)', array(), sgs_border_colour_decls( $hover_border_value ) )
+		. sgs_emit_state_colour_css( $post_grid_card_sel . '.sgs-post-grid__card--minimal', array(), '' !== $hover_border_top ? array( 'border-top-color:' . $hover_border_top ) : array() );
+	$responsive_css  .= '' === $hover_border_css || 'desktop' === $hover_border_tier ? $hover_border_css : SGS_Breakpoints::media( $hover_border_tier ) . '{' . $hover_border_css . '}';
 }
 
 // Text: NOT routed through sgs_emit_state_colour_css() — that helper's fixed

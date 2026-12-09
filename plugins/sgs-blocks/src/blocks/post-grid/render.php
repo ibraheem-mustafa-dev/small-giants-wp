@@ -121,7 +121,7 @@ if ( $hover_shadow ) {
 // `.sgs-post-grid__card`. Bean-locked: no hardcoded fallback colour — unset
 // stays unset.
 $hover_bg     = ! empty( $attributes['backgroundColourHover'] ) ? sgs_colour_value( $attributes['backgroundColourHover'] ) : '';
-$hover_border = ! empty( $attributes['borderColourHover'] ) ? sgs_colour_value( $attributes['borderColourHover'] ) : '';
+$hover_border = sgs_border_value_tiers( $attributes['borderColourHover'] ?? null );
 // textColourHover is NOT pre-resolved with sgs_colour_value() here — the raw
 // value must reach sgs_resolve_text_colour_or_gradient() below un-mangled, so
 // that helper can tell a flat slug/colour apart from a gradient function

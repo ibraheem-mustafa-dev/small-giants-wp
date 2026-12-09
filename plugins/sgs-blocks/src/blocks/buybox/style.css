@@ -1461,7 +1461,8 @@ body {
 	width: 100%;
 	max-width: 100%;
 	padding: 0.75rem 1rem;
-	border: 1px solid var(--sgs-field-edge-colour, var(--wp--preset--color--border, #ccc));
+	border: 1px solid;
+	border-color: var(--sgs-field-edge-colour, var(--wp--preset--color--border, #ccc));
 	border-radius: var(--wp--custom--border-radius--small, 4px);
 	background-color: var(--wp--preset--color--surface, #fff);
 	font: inherit;

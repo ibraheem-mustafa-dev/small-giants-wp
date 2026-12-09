@@ -613,6 +613,35 @@ final class CommerceLookBorderPartsTest extends TestCase {
 	}
 
 	/**
+	 * A field's border colour per device and per side prints on the controls.
+	 */
+	public function test_a_field_border_colour_prints_per_device_and_per_side(): void {
+		$got = $this->look(
+			array(
+				'device' => array(
+					'checkout',
+					array(
+						'sgsFieldBorderWidth'  => self::box( '2px' ),
+						'sgsFieldBorderColour' => array( 'desktop' => '#111111', 'tablet' => '#222222', 'mobile' => '#333333' ),
+					),
+				),
+				'side'   => array(
+					'checkout',
+					array(
+						'sgsFieldBorderWidth'  => self::box( '2px' ),
+						'sgsFieldBorderColour' => array( 'top' => '#444444', 'bottom' => '#555555' ),
+					),
+				),
+			)
+		);
+		$this->assertContains( 'border-color:#111111', $got['device'] );
+		$this->assertContains( '@media(max-width:1023.98px) border-color:#222222', $got['device'] );
+		$this->assertContains( '@media(max-width:767.98px) border-color:#333333', $got['device'] );
+		$this->assertContains( 'border-top-color:#444444', $got['side'] );
+		$this->assertContains( 'border-bottom-color:#555555', $got['side'] );
+	}
+
+	/**
 	 * Every table row with a corner radius column paints it (a third such row needs its own branch in table.php).
 	 */
 	public function test_every_table_row_with_a_radius_column_prints_its_corners(): void {

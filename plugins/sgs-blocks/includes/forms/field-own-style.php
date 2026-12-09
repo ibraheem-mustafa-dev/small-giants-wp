@@ -104,11 +104,8 @@ function field_own_style_css( array $attributes, string $uid, string $field_sele
 		$css .= sgs_hover_state_rules( $field_sel, implode( ';', $border['hover'] ), ':focus-visible' );
 	}
 
-	$vars = array();
-	$edge = $paint_colour ? '' : field_edge_colour( $attributes );
-	if ( '' !== $edge ) {
-		$vars[] = '--sgs-field-edge-colour:' . $edge;
-	}
+	$edge = field_edge_colour( $paint_colour ? array() : $attributes );
+	$vars = $edge['desktop'];
 	$icon_size = sgs_css_single_length_value( (string) ( $attributes['leadingIconSize'] ?? '' ) );
 	if ( '' !== $icon_size ) {
 		$vars[] = '--sgs-field-icon-size:' . $icon_size;
@@ -116,6 +113,7 @@ function field_own_style_css( array $attributes, string $uid, string $field_sele
 	if ( array() !== $vars ) {
 		$css .= '.' . $uid . '{' . implode( ';', $vars ) . ';}';
 	}
+	$css .= sgs_emit_tier_decls( '.' . $uid, array_diff_key( $edge, array( 'desktop' => 1 ) ) );
 	$icon_colour = sgs_colour_value( (string) ( $attributes['leadingIconColour'] ?? '' ) );
 	if ( '' !== $icon_colour ) {
 		$css .= '.' . $uid . ' .sgs-form-field__leading-icon{color:' . $icon_colour . ';}';

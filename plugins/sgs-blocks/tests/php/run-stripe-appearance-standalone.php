@@ -97,5 +97,20 @@ ok( 'x' === SGS\Blocks\sgs_stripe_appearance_element_options( 'x' ), 'options th
 SGS\Blocks\sgs_stripe_appearance_record( array( 'blockName' => 'woocommerce/checkout', 'attrs' => array( 'sgsStripeMatchFields' => false ) ) );
 ok( array( 'appearance' => array( 'theme' => 'stripe' ) ) === SGS\Blocks\sgs_stripe_appearance_element_options( array( 'appearance' => array( 'theme' => 'stripe' ) ) ), 'with the setting off the second plugin keeps its own appearance' );
 
+// A border colour or style per device or per side: Stripe's frame takes one border, the desktop top side's.
+foreach ( array(
+	'per device' => array( array( 'desktop' => '#111111', 'mobile' => '#333333' ), array( 'desktop' => 'dashed', 'mobile' => 'dotted' ) ),
+	'per side'   => array( array( 'top' => '#111111', 'bottom' => '#555555' ), array( 'top' => 'dashed', 'bottom' => 'ridge' ) ),
+) as $shape => list( $edge_colour, $edge_style ) ) {
+	SGS\Blocks\sgs_stripe_appearance_record(
+		array(
+			'blockName' => 'woocommerce/checkout',
+			'attrs'     => array_merge( $attrs, array( 'sgsFieldBorderColour' => $edge_colour, 'sgsFieldBorderStyle' => $edge_style ) ),
+		)
+	);
+	$edge_rules = SGS\Blocks\sgs_stripe_appearance_params( array() )['blocksAppearance']['rules']['.Input'] ?? array();
+	ok( '1px dashed #111111' === ( $edge_rules['border'] ?? '' ), ".Input takes the desktop top side of a border held {$shape}" );
+}
+
 echo $failures ? "\n{$failures} failed\n" : "\nall passed\n";
 exit( $failures ? 1 : 0 );

@@ -66,7 +66,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		 */
 		$item_border_box   = is_array( $attributes['itemBorderWidth'] ?? null ) ? $attributes['itemBorderWidth'] : array();
 		$item_border_width = $item_border_box ? sgs_box_object_shorthand( $item_border_box ) : null;
-		$item_border_style = sgs_border_style_keyword( $attributes['itemBorderStyle'] ?? '' );
+		$item_border_style = sgs_border_value_tiers( $attributes['itemBorderStyle'] ?? null );
 		/*
 		 * `itemBorderScope` 'label' (sgs/nav-bar-menu only; the drawer menu declares no
 		 * such attribute, so it always reads 'item'): the bottom edge is drawn as a flat
@@ -82,15 +82,21 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 			$label_edge = isset( $item_border_box['bottom'] ) ? sgs_css_length_value( (string) $item_border_box['bottom'] ) : '';
 			if ( '' !== $label_edge && 'sweep' !== $t_border ) {
 				$css .= $link_sel . '{position:relative;}';
-				$css .= $link_sel . '::after{' . sgs_nav_label_band_geometry() . 'border-bottom:' . $label_edge . ' ' . $item_border_style . ' currentColor;border-bottom-color:inherit;pointer-events:none;}';
+				$label_style = array_map( static fn( $value ) => is_array( $value ) ? ( $value['bottom'] ?? null ) : $value, $item_border_style );
+				$css        .= $link_sel . '::after{' . sgs_nav_label_band_geometry() . 'border-bottom:' . $label_edge . ' ' . sgs_border_style_keyword( $label_style['desktop'] ) . ' currentColor;border-bottom-color:inherit;pointer-events:none;}';
+				foreach ( array_filter( array_diff_key( $label_style, array( 'desktop' => 1 ) ) ) as $tier => $style ) {
+					$css .= sgs_emit_tier_decls( $link_sel . '::after', array( $tier => array( 'border-bottom-style:' . sgs_border_style_keyword( $style ) ) ) );
+				}
 				$css .= $link_sel . ':has(+ .' . $bem_root . '__subtoggle)::after{inset-inline-end:0;}';
 			}
 		} elseif ( null !== $item_border_width && '' !== $item_border_width ) {
 			// A width with no style paints nothing at all, so `solid` is the shape
 			// the control's own storage implies rather than a design default — an
 			// operator who wants no border clears the WIDTH (or picks style `none`).
-			$css .= $link_sel . '{border-width:' . $item_border_width . ';border-style:'
-				. $item_border_style . ';}';
+			$css .= $link_sel . '{border-width:' . $item_border_width . ';' . implode( ';', sgs_border_style_decls( $item_border_style['desktop'], true ) ) . ';}';
+			foreach ( array_filter( array_diff_key( $item_border_style, array( 'desktop' => 1 ) ) ) as $tier => $style ) {
+				$css .= sgs_emit_tier_decls( $link_sel, array( $tier => sgs_border_style_decls( $style, false ) ) );
+			}
 		}
 		/*
 		 * A border style with no width is deliberately NOT emitted on its own:
@@ -131,11 +137,11 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 
 		if ( 'sweep' === $t_border ) {
 			$sweep_edge   = isset( $item_border_box['bottom'] ) ? sgs_css_length_value( (string) $item_border_box['bottom'] ) : '';
-			$sweep_hover  = sgs_colour_value( (string) ( $attributes['itemBorderColourHover'] ?? '' ) );
-			$sweep_normal = sgs_colour_value( (string) ( $attributes['itemBorderColour'] ?? '' ) );
-			if ( '' === $sweep_normal ) {
-				$sweep_normal = 'currentColor';
-			}
+			// The band is the bottom edge, so it takes that side's colours.
+			$sweep_hovers  = sgs_border_colour_first( $attributes['itemBorderColourHover'] ?? null, 'bottom' );
+			$sweep_normals = sgs_border_colour_first( $attributes['itemBorderColour'] ?? null, 'bottom' );
+			$sweep_normal  = '' !== $sweep_normals['desktop'] ? $sweep_normals['desktop'] : 'currentColor';
+			$sweep_hover   = $sweep_hovers['desktop'];
 			/*
 			 * ⚠ A sweep with no bottom border width emits NOTHING — there is no line
 			 * to sweep. Same for a sweep with no Hover colour: Sweep reuses the row's
@@ -144,7 +150,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 			 * to. ⛔ No colour is invented here — that would be a hardcoded render
 			 * default the operator could not clear.
 			 */
-			if ( '' !== $sweep_edge && '' !== $sweep_hover ) {
+			if ( '' !== $sweep_edge && array_filter( $sweep_hovers ) ) {
 				/*
 				 * `bottom:0` on an absolutely-positioned child resolves against the
 				 * containing block's PADDING box while a real border-bottom paints on
@@ -182,7 +188,8 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 				if ( ! isset( $attributes['sweepAngle'] ) && 'right-to-left' === (string) ( $attributes['borderHoverAnimationDirection'] ?? 'left-to-right' ) ) {
 					$sweep_angle = 270.0;
 				}
-				$sweep = sgs_directional_sweep_css( $sweep_angle, $sweep_normal, $sweep_hover );
+				// A device with no Hover colour travels to the resting colour: no visible change.
+				$sweep = sgs_directional_sweep_css( $sweep_angle, $sweep_normal, '' !== $sweep_hover ? $sweep_hover : $sweep_normal );
 
 				$sweep_geometry = $label_scope
 					? sgs_nav_label_band_geometry()
@@ -191,6 +198,15 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 					. 'background-image:' . $sweep['gradient'] . ';'
 					. 'background-size:' . $sweep['background_size'] . ';background-position:' . $sweep['rest_position'] . ';background-repeat:no-repeat;'
 					. 'transition:background-position var(--wp--custom--duration--medium, 300ms) var(--wp--custom--easing--ease, ease);pointer-events:none;}';
+				foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+					if ( '' === $sweep_normals[ $tier ] . $sweep_hovers[ $tier ] ) {
+						continue;
+					}
+					$sweep_normal = '' !== $sweep_normals[ $tier ] ? $sweep_normals[ $tier ] : $sweep_normal;
+					$sweep_hover  = '' !== $sweep_hovers[ $tier ] ? $sweep_hovers[ $tier ] : $sweep_hover;
+					$sweep_tier   = sgs_directional_sweep_css( $sweep_angle, $sweep_normal, '' !== $sweep_hover ? $sweep_hover : $sweep_normal );
+					$css         .= sgs_emit_tier_decls( $link_sel . '::after', array( $tier => array( 'background-image:' . $sweep_tier['gradient'] ) ) );
+				}
 				if ( $label_scope ) {
 					$css .= $link_sel . ':has(+ .' . $bem_root . '__subtoggle)::after{inset-inline-end:0;}';
 				}
@@ -278,9 +294,18 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 		$featured_bg_gradient = sgs_css_gradient_value( $attributes['featuredBgGradient'] ?? '' );
 		$featured_bg_active   = ( '' !== $featured_bg_paint ) || ( '' !== $featured_bg_gradient );
 
-		$featured_radius       = isset( $attributes['featuredRadius'] ) ? (float) $attributes['featuredRadius'] : 8;
-		$featured_radius_hover = isset( $attributes['featuredRadiusHover'] ) && null !== $attributes['featuredRadiusHover']
-			? (float) $attributes['featuredRadiusHover']
+		// One number is a pixel radius; an object is a radius per corner, per device or both.
+		$featured_radius_of    = static fn( $raw, string $unset ): array => is_array( $raw )
+			? sgs_border_radius_values( $raw, $unset )
+			: array(
+				'desktop' => (float) $raw . 'px',
+				'tablet'  => '',
+				'mobile'  => '',
+			);
+		$featured_radius       = $featured_radius_of( $attributes['featuredRadius'] ?? 8, '8px' );
+		$featured_radius['desktop'] = '' !== $featured_radius['desktop'] ? $featured_radius['desktop'] : '8px';
+		$featured_radius_hover = isset( $attributes['featuredRadiusHover'] )
+			? $featured_radius_of( $attributes['featuredRadiusHover'], str_contains( $featured_radius['desktop'], ' ' ) ? '8px' : $featured_radius['desktop'] )
 			: $featured_radius;
 		$featured_weight       = isset( $attributes['featuredFontWeight'] ) ? (int) $attributes['featuredFontWeight'] : 600;
 		$featured_weight_hover = isset( $attributes['featuredFontWeightHover'] ) && null !== $attributes['featuredFontWeightHover']
@@ -310,7 +335,8 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 			$css .= $featured_sel . '{' . $featured_bg_decl
 				. ( '' !== $featured_fg ? ';color:' . esc_attr( $featured_fg ) : '' )
 				. ';font-weight:' . esc_attr( (string) $featured_weight )
-				. ';border-radius:' . esc_attr( (string) $featured_radius ) . 'px;}';
+				. ';border-radius:' . esc_attr( $featured_radius['desktop'] ) . ';}';
+			$css .= sgs_emit_tier_decls( $featured_sel, array_diff_key( sgs_tier_property_decls( array( 'border-radius' => $featured_radius ) ), array( 'desktop' => 1 ) ) );
 		} else {
 			$featured_colour_decl = sgs_text_colour_decl( $featured_colour_effective );
 			if ( '' !== $featured_colour_decl ) {
@@ -335,7 +361,7 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 			// PILL form — carry the WCAG-resolved foreground computed above, verbatim.
 			$sgs_nm_featured_vars .= '--sgs-nm-featured-bg:' . $featured_bg_paint . ';'
 				. '--sgs-nm-featured-colour:' . $featured_fg . ';'
-				. '--sgs-nm-featured-radius:' . (float) $featured_radius . 'px;';
+				. '--sgs-nm-featured-radius:' . $featured_radius['desktop'] . ';';
 		} elseif ( '' !== $featured_colour ) {
 			// LABEL form — no background was chosen, so the submenu row stays
 			// transparent rather than inventing a pill the bar itself does not have.
@@ -355,6 +381,9 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 				. '--sgs-nm-featured-bg:transparent;';
 		}
 		$css .= $uid_sel . '{' . $sgs_nm_featured_vars . '}';
+		if ( '' !== $featured_bg_paint ) {
+			$css .= sgs_emit_tier_decls( $uid_sel, array_diff_key( sgs_tier_property_decls( array( '--sgs-nm-featured-radius' => $featured_radius ) ), array( 'desktop' => 1 ) ) );
+		}
 
 		/*
 		 * 4d-ii. Featured HOVER state. The featured item is the one nav item an
@@ -399,7 +428,10 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 		// Featured pill SHAPE on hover — emitted only when it differs from the resting
 		// shape, so an unset hover control adds no rule at all rather than a no-op one.
 		if ( $featured_radius_hover !== $featured_radius ) {
-			$css .= sgs_hover_state_rules( $featured_sel, 'border-radius:' . esc_attr( (string) $featured_radius_hover ) . 'px;transition:border-radius ' . $transition_fast, ':focus-visible' );
+			foreach ( array_filter( $featured_radius_hover, 'strlen' ) as $tier => $radius ) {
+				$rule = sgs_hover_state_rules( $featured_sel, 'border-radius:' . esc_attr( $radius ) . ';transition:border-radius ' . $transition_fast, ':focus-visible' );
+				$css .= 'desktop' === $tier ? $rule : SGS_Breakpoints::media( $tier ) . '{' . $rule . '}';
+			}
 		}
 		if ( $featured_weight_hover !== $featured_weight ) {
 			$css .= sgs_hover_state_rules( $featured_sel, 'font-weight:' . esc_attr( (string) $featured_weight_hover ), ':focus-visible' );

@@ -122,14 +122,15 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 	/**
 	 * The band's border through the shared assembler: base declarations and the `facts` (has_width). The one call in this file.
 	 *
-	 * @param array $attributes Accordion attributes.
+	 * @param array  $attributes Accordion attributes.
+	 * @param string $selector   The bar's selector, for the rules the assembler prints whole.
 	 * @return array The assembler's result.
 	 */
-	function sgs_accordion_filter_band_border( array $attributes ): array {
+	function sgs_accordion_filter_band_border( array $attributes, string $selector = '.sgs-accordion__filter' ): array {
 		return sgs_border_element_decls(
 			$attributes,
 			'filterBand',
-			'.sgs-accordion__filter',
+			$selector,
 			array(
 				'colour'         => array(
 					'base'  => 'filterBandBorderColour',
@@ -338,8 +339,9 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 		$background = sgs_colour_value( (string) ( $attributes['filterBandBackground'] ?? '' ) );
 
 		// The width, style and colour come out of the shared border assembler; an unset width prints nothing, and an unset colour with a width paints the current text colour.
-		$border = sgs_accordion_filter_band_border( $attributes );
-		$line   = '';
+		$band_sel = $root_sel . ' ' . $bar;
+		$border   = sgs_accordion_filter_band_border( $attributes, $band_sel );
+		$line     = '';
 		foreach ( $border['base'] as $decl ) {
 			if ( ! $full ) {
 				$lists[ $bar ][] = $decl;
@@ -357,10 +359,9 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 			}
 			$lists[ $bar ][] = $decl;
 		}
-		// The hover colour, and the tablet and mobile widths and colours (a full-width band keeps its desktop line only: the
-		// border-image below carries the one bottom line).
-		$band_sel = $root_sel . ' ' . $bar;
-		$extra    = '';
+		// The hover colour, and the tablet and mobile widths and colours (a full-width band keeps its desktop line: the
+		// border-image below carries the one bottom line, in each device's bottom colour).
+		$extra = '';
 		if ( ! $full ) {
 			$extra .= sgs_emit_tier_decls(
 				$band_sel,
@@ -373,19 +374,33 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 		if ( $border['hover'] ) {
 			$extra .= sgs_hover_state_rules( $band_sel, implode( ';', $border['hover'] ), ':focus-within' );
 		}
+		// The tablet and mobile hover colours.
+		$extra .= implode( '', preg_grep( '/^@media/', $border['rules'] ) );
 		if ( ! $full ) {
 			return $extra;
 		}
 
 		$css = $root_sel . ' ' . $bar . '{position:relative;isolation:isolate;}';
 		if ( '' !== $line ) {
-			$paint = 'currentColor';
-			foreach ( $border['base'] as $decl ) {
-				if ( 0 === strpos( $decl, 'border-color:' ) ) {
-					$paint = substr( $decl, strlen( 'border-color:' ) );
+			// The bottom side's colour among a device's border declarations, as the image's declaration.
+			$image = static function ( array $decls, string $paint = '' ) use ( $line ): array {
+				foreach ( $decls as $decl ) {
+					if ( preg_match( '/^border-(?:bottom-)?color:(.+)$/', $decl, $found ) ) {
+						$paint = $found[1];
+					}
 				}
-			}
-			$lists[ $bar ][] = 'border-image:linear-gradient(' . $paint . ',' . $paint . ') 0 0 1 0/0 0 ' . $line . ' 0/0 100vmax';
+				return '' === $paint ? array() : array( 'border-image:linear-gradient(' . $paint . ',' . $paint . ') 0 0 1 0/0 0 ' . $line . ' 0/0 100vmax' );
+			};
+
+			$lists[ $bar ] = array_merge( $lists[ $bar ], $image( $border['base'], 'currentColor' ) );
+
+			$extra .= sgs_emit_tier_decls(
+				$band_sel,
+				array(
+					'tablet' => $image( $border['tablet'] ),
+					'mobile' => $image( $border['mobile'] ),
+				)
+			);
 		}
 		if ( '' !== $background ) {
 			// sgs-shadow-fallback: a decorative fill spread behind the bar; in forced-colours mode the band is plain and the bar stays readable.

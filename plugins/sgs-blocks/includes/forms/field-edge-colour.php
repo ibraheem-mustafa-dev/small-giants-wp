@@ -16,12 +16,18 @@ namespace SGS\Blocks\Forms;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The field's resting border colour as a CSS colour value, or ''.
+ * The field's resting border colour as the custom property's declarations per device.
+ *
+ * The property holds a `border-color` value: one colour, or one per side (a side with none keeps the stylesheets' own colour).
  *
  * @param array<string, mixed> $attributes Block attributes.
+ * @param string               $prefix     The setting's prefix: `{prefix}BorderColour`.
+ * @return array{desktop:string[],tablet:string[],mobile:string[]} What sgs_emit_tier_decls() prints; a device that sets no colour has none.
  */
-function field_edge_colour( array $attributes ): string {
-	return sgs_colour_value( (string) ( $attributes['fieldBorderColour'] ?? '' ) );
+function field_edge_colour( array $attributes, string $prefix = 'field' ): array {
+	return sgs_tier_property_decls(
+		array( '--sgs-field-edge-colour' => sgs_border_colour_values( $attributes[ $prefix . 'BorderColour' ] ?? null, 'var(--wp--preset--color--border, #ccc)' ) )
+	);
 }
 
 /**

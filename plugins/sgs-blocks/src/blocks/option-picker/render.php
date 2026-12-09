@@ -132,7 +132,7 @@ $pill_text_colour_hover = $attributes['pillTextColourHover'] ?? '';
 
 // The pill's border colours travel as custom properties too: one colour, four sides, or either per device.
 $pill_border_vals     = sgs_border_colour_values( $attributes['pillBorderColour'] ?? null );
-$pill_border_gradient = sgs_css_gradient_value( $attributes['pillBorderColourGradient'] ?? '' );
+$pill_border_gradient = sgs_border_gradient_tiers( $attributes['pillBorderColourGradient'] ?? null );
 $pill_sel_bg_colour   = $attributes['pillSelectedBgColour'] ?? '';
 $pill_sel_text_colour = $attributes['pillSelectedTextColour'] ?? '';
 $pill_sel_border_col  = $attributes['pillSelectedBorderColour'] ?? '';
@@ -145,7 +145,7 @@ $pill_radius_eff      = sgs_op_pill_radius_effective( $attributes['pillBorderRad
 $pill_radius_vals     = sgs_op_pill_radius_values( $pill_radius_eff );
 $pill_sel_radius_vals = sgs_op_pill_radius_values( sgs_op_pill_radius_effective( $attributes['pillSelectedBorderRadius'] ?? null, $pill_radius_eff ) );
 $pill_border_hover_vals = sgs_border_colour_values( $attributes['pillBorderColourHover'] ?? null );
-$pill_border_hover_gradient = sgs_css_gradient_value( $attributes['pillBorderColourHoverGradient'] ?? '' );
+$pill_border_hover_gradient = sgs_border_gradient_tiers( $attributes['pillBorderColourHoverGradient'] ?? null );
 
 // Root wrapper (box+width only, content-kind — matches the mirrored
 // SGS_Container_Wrapper 'content' capability set). This block renders
@@ -483,8 +483,9 @@ if ( $root_decls ) {
 // reproduced verbatim so specificity matches the flat-colour rule it
 // overrides (both rooted at $root_sel, which out-specifies the variant
 // class prefix style.css itself uses). ---
-if ( '' !== $pill_border_gradient ) {
-	$scoped_css[] = sgs_border_gradient_css( "{$root_sel} .sgs-option-picker__pill", $pill_border_gradient, '' !== $pill_border_hover_gradient ? $pill_border_hover_gradient : null, '2px' );
+$pill_ring_css = sgs_border_ring_tiers_css( "{$root_sel} .sgs-option-picker__pill", $pill_border_gradient, $pill_border_hover_gradient, array( 'desktop' => '2px' ), array() );
+if ( '' !== $pill_ring_css ) {
+	$scoped_css[] = $pill_ring_css;
 }
 if ( '' !== $pill_sel_border_gradient ) {
 	$scoped_css[] = sgs_border_gradient_css(

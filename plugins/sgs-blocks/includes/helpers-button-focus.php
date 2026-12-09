@@ -91,8 +91,7 @@ if ( ! function_exists( 'sgs_button_focus_signature_refused' ) ) {
 	 * @return bool
 	 */
 	function sgs_button_focus_signature_refused( array $attributes ): bool {
-		$gradient = isset( $attributes['borderColourGradient'] ) ? sgs_css_gradient_value( (string) $attributes['borderColourGradient'] ) : '';
-		return '' !== $gradient || '' !== sgs_button_focus_before_owner( $attributes );
+		return array_filter( sgs_border_gradient_tiers( $attributes['borderColourGradient'] ?? null ) ) || '' !== sgs_button_focus_before_owner( $attributes );
 	}
 }
 

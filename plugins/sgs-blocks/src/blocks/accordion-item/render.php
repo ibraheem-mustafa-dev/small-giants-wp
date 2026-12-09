@@ -597,6 +597,7 @@ if ( $sgs_ai_header_radius['base'] || $sgs_ai_header_radius['tablet'] || $sgs_ai
 $sgs_ai_ring_bg          = sgs_colour_value( (string) ( $block->context['sgs/accordionIconCircleBackground'] ?? '' ) );
 $sgs_ai_ring_bg_open     = sgs_colour_value( (string) ( $block->context['sgs/accordionIconCircleBackgroundOpen'] ?? '' ) );
 $sgs_ai_ring_border_open = sgs_colour_value( (string) ( $block->context['sgs/accordionIconCircleBorderColourOpen'] ?? '' ) );
+$sgs_ai_ring_sel         = $root_sel . ' > .sgs-accordion-item__header .sgs-accordion-item__icons';
 $sgs_ai_ring_border      = sgs_border_element_decls(
 	array(
 		'iconCircleBorderWidth'  => $block->context['sgs/accordionIconCircleBorderWidth'] ?? array(),
@@ -604,7 +605,7 @@ $sgs_ai_ring_border      = sgs_border_element_decls(
 		'iconCircleBorderColourHover' => $block->context['sgs/accordionIconCircleBorderColourHover'] ?? '',
 	),
 	'iconCircle',
-	$root_sel,
+	$sgs_ai_ring_sel,
 	array(
 		'radius' => false,
 		'colour' => array(
@@ -621,8 +622,7 @@ foreach ( $sgs_ai_var_tiers as $sgs_ai_tier => $sgs_ai_media ) {
 		$sgs_ai_ring_sizes[ $sgs_ai_tier ] = (float) $sgs_ai_ring_px;
 	}
 }
-if ( $sgs_ai_ring_sizes || $sgs_ai_ring_border['base'] || $sgs_ai_ring_border['hover'] || '' !== $sgs_ai_ring_bg || '' !== $sgs_ai_ring_bg_open || '' !== $sgs_ai_ring_border_open ) {
-	$sgs_ai_ring_sel   = $root_sel . ' > .sgs-accordion-item__header .sgs-accordion-item__icons';
+if ( $sgs_ai_ring_sizes || array_filter( $sgs_ai_ring_border ) || '' !== $sgs_ai_ring_bg || '' !== $sgs_ai_ring_bg_open || '' !== $sgs_ai_ring_border_open ) {
 	$sgs_ai_ring_decls = array( 'box-sizing:border-box', 'border-radius:50%', 'display:grid', 'place-items:center' );
 	if ( '' !== $sgs_ai_ring_bg ) {
 		$sgs_ai_ring_decls[] = 'background-color:' . $sgs_ai_ring_bg;
@@ -640,6 +640,7 @@ if ( $sgs_ai_ring_sizes || $sgs_ai_ring_border['base'] || $sgs_ai_ring_border['h
 	if ( $sgs_ai_ring_border['hover'] ) {
 		$responsive_css .= sgs_hover_state_rules( $sgs_ai_ring_sel, implode( ';', $sgs_ai_ring_border['hover'] ), ':focus-within' );
 	}
+	$responsive_css        .= sgs_emit_tier_decls( $sgs_ai_ring_sel, array_intersect_key( $sgs_ai_ring_border, array_flip( array( 'tablet', 'mobile' ) ) ) ) . implode( '', $sgs_ai_ring_border['rules'] );
 	$sgs_ai_ring_open_decls = array();
 	if ( '' !== $sgs_ai_ring_border_open ) {
 		$sgs_ai_ring_open_decls[] = 'border-color:' . $sgs_ai_ring_border_open;
