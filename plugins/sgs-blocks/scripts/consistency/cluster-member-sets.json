@@ -457,6 +457,13 @@
 					]
 				},
 				{
+					"key": "css:padding-block",
+					"label": "Padding (top and bottom, one value)",
+					"suffixes": [
+						"PaddingBlock"
+					]
+				},
+				{
 					"key": "css:margin",
 					"label": "Margin",
 					"suffixes": [

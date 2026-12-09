@@ -20998,7 +20998,7 @@
       "slug": "sgs/icon-list",
       "attr": "itemPaddingBlock",
       "fields": {
-        "css_property": "padding",
+        "css_property": "padding-block",
         "css_element": "item"
       }
     },

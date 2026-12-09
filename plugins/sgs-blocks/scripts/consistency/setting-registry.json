@@ -2440,6 +2440,35 @@
 			"notes": "This is the archetypal Part F 'no BoxControl, one linked number' failure, repeated 6 times under different names. Fix is universal: one BoxControl per box_family, not a padding-specific special case (dimension 4)."
 		},
 		{
+			"setting_key": "css:padding-block",
+			"category": "css-property",
+			"label": "Padding — top and bottom (one value)",
+			"optimal_control": {
+				"component": "UnitControl inside ResponsiveControl",
+				"props": {
+					"units": [
+						"px",
+						"rem",
+						"em"
+					],
+					"isResetValueOnUnitChange": true
+				},
+				"preset_layer": null,
+				"units": "px/rem/em",
+				"responsive_device_tier": true,
+				"multi_value": "none",
+				"dropdown_completeness": "n/a",
+				"alpha_clearable": "n/a",
+				"reset_disclosure": "clearing the value restores the block's own padding"
+			},
+			"shared_component": "UnitControl",
+			"spec_ref": "Part B + design-spine dimension 4 (MULTI-VALUE)",
+			"current_state": "1 attr (sgs/icon-list itemPaddingBlock), rendered as one padding-block length on the item row",
+			"divergence": null,
+			"divergence_severity": "none",
+			"notes": "A setting that paints one length on both block-axis sides (padding-block) is not a four-side box: it is its own property, as css:margin-top and css:margin-bottom are for single sides."
+		},
+		{
 			"setting_key": "css:padding-bottom",
 			"category": "css-property",
 			"label": "Padding — bottom",
