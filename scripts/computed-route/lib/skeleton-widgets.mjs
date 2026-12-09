@@ -222,9 +222,10 @@ export function listUnclaimed( { unclaimed, rows, byKey, drawsDisclosure } ) {
 
 // o: { m (lib/skeleton-model.mjs), view (lib/skeleton-record.mjs::recordView), facts, R (decisions rules), surface,
 // declared (an element's declared style), topBlock (the block an element's plain scoring proposes), narrows (whether a
-// control's choice narrows a rendered list, rule optionSetFilter) }. Returns { of( e ) -> { rule, model, ... } | null,
+// control's choice narrows a rendered list, rule optionSetFilter), runOfParent (whether a child is a run of its parent's own words,
+// lib/skeleton-classify.mjs), settingText (an element's words as a setting holds them, lib/skeleton-write-content.mjs) }. Returns { of( e ) -> { rule, model, ... } | null,
 // accordions, sliders, tabs, problems, notes, closedPanel, itemWords, toggleIcon }.
-export function widgetModel( { m, view, facts, R, surface = {}, declared = () => ( {} ), topBlock = () => null, narrows = () => false } ) {
+export function widgetModel( { m, view, facts, R, surface = {}, declared = () => ( {} ), topBlock = () => null, narrows = () => false, runOfParent = () => false, settingText = () => null } ) {
 	const out = { accordions: [], sliders: [], tabs: [], problems: [], notes: [], unclaimed: [] };
 	const at = new Map();
 	const none = { ...out, of: () => null, closedPanel: () => ( { inner: [], handover: [] } ), itemWords: () => ( { attributes: {}, handover: [] } ), toggleIcon: () => ( { attributes: {}, notes: [] } ) };
@@ -306,8 +307,13 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 		}
 		return Number( n[ 1 ] ) * ( 'px' === n[ 2 ] ? 1 : 16 );
 	};
-	// The words a control shows: each element's own words that hold a letter or a digit, unless hidden from assistive technology.
-	const controlTexts = ( c ) => [ c, ...desc( c ) ].filter( ( k ) => letters( m.words( k ) ) && 'true' !== String( view.attr( k, 'aria-hidden' ) ?? '' ) );
+	// Whether an element's words belong to a text above it in the control (`<b>Is</b> it vegan?`).
+	const inText = ( k, c ) => k !== c && ( runOfParent( k ) || inText( m.byKey[ k.parentKey ] ?? c, c ) );
+	// The texts a control shows: each element with words of its own that hold a letter or a digit, unless hidden from assistive
+	// technology; an inline run of a text is that text.
+	const controlTexts = ( c ) => [ c, ...desc( c ) ].filter( ( k ) => letters( m.words( k ) ) && 'true' !== String( view.attr( k, 'aria-hidden' ) ?? '' ) && ! inText( k, c ) );
+	// A text of a control as the setting `attr` of `block` holds it: its own words with its inline runs among them.
+	const textOf = ( k, block, attr ) => ( m.blockKids( k ).some( ( x ) => runOfParent( x ) ) ? settingText( k, { block, attr }, ( x ) => ! runOfParent( x ) ) : null ) ?? { html: m.words( k ), handover: [] };
 	// A control's title (its largest declared text, else its last) and its other texts, the first of them its category.
 	const wordParts = ( c ) => {
 		const texts = controlTexts( c );
@@ -526,7 +532,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 				.map( ( t ) => ( { t, c: ( t.membership?.scIf || [] ).find( ( c ) => t.parent === c.key && L.readsOf( L.valueOf( t, bound( c.value ) ) ).has( key ) ) } ) ).filter( ( x ) => x.c )
 				.map( ( x ) => ( { ...x, value: L.comparedValue( L.valueOf( x.t, bound( x.c.value ) ), key ) } ) );
 			const rendered = panels.map( ( x ) => ( { ...x, el: m.els.find( ( e ) => tkOf( e ) === x.t.key && ! m.isPart( e ) ) } ) ).filter( ( x ) => x.el );
-			const tabs = controls.map( ( c, i ) => ( { control: c, value: valueOf( c, i ), label: m.words( c ) || controlTexts( c ).map( m.words ).join( ' ' ) } ) );
+			const tabs = controls.map( ( c, i ) => ( { control: c, value: valueOf( c, i ), label: m.words( c ) ? textOf( c, facts.composition[ R.tabs.block ]?.accepts?.[ 0 ], R.tabs.settings?.label ).html : controlTexts( c ).map( m.words ).join( ' ' ) } ) );
 			if ( 1 !== rendered.length || tabs.some( ( x ) => undefined === x.value ) || ! tabs.some( ( x ) => x.value === rendered[ 0 ].value ) ) {
 				continue;
 			}
@@ -603,12 +609,19 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 		if ( ! title || ! S.title ) {
 			return { attributes: {}, handover: [] };
 		}
-		const attributes = { [ S.title ]: m.words( title ) };
+		const item = facts.composition[ R.accordion.block ]?.accepts?.[ 0 ] ?? null;
+		const handover = [];
+		const write = ( k, attr ) => {
+			const said = textOf( k, item, attr );
+			handover.push( ...said.handover );
+			return said.html;
+		};
+		const attributes = { [ S.title ]: write( title, S.title ) };
 		if ( rest.length && S.category ) {
-			attributes[ S.category ] = m.words( rest[ 0 ] );
+			attributes[ S.category ] = write( rest[ 0 ], S.category );
 			S.categoryShown && ( attributes[ S.categoryShown ] = true );
 		}
-		return { attributes, handover: rest.slice( S.category ? 1 : 0 ).map( ( x ) => ( { owner: 'content-page', kind: 'text', detail: `the item's control also shows "${ m.words( x ) }", which the item has no setting for` } ) ) };
+		return { attributes, handover: [ ...handover, ...rest.slice( S.category ? 1 : 0 ).map( ( x ) => ( { owner: 'content-page', kind: 'text', detail: `the item's control also shows "${ m.words( x ) }", which the item has no setting for` } ) ) ] };
 	};
 
 	// The accordion's toggle icon from what its units' controls draw (rules.accordion.toggle): the glyph typed in a closed

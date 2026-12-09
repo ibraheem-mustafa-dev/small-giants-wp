@@ -42,19 +42,20 @@ const HEADING = /^h[1-6]$/;
 // heading's words are the heading block, which draws its own type: it reads the heading, and the wrapper, which would read the
 // same element, reads none. Pieces that flow in the words' line sit in one wrapping row, as a line of text does, a word space
 // apart where the draft has one.
-// o: { ctx (the writer's context), e, node (the wrapper's node), row (its proposal row), block, textOf( block ) (its words' setting) }
-export function wordChildren( { ctx, e, node, row, block, textOf } ) {
+// o: { ctx (the writer's context), e, node (the wrapper's node), row (its proposal row), block, textOf( block ) (its words' setting), cite (the key of a
+// quote's cite, its attribution: no piece among the words; the quote's body text then reads the quote's element, as rules.wrappedWords' does) }
+export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } ) {
 	const { m, facts, cls, R, view, w, base } = ctx;
 	const own = facts.tagMap[ e.tag ]?.core_block_slug;
 	const heading = HEADING.test( e.tag ) && cls.headingSplits( e ) ? facts.replacedBy?.[ own ] ?? own : null;
 	const held = heading ?? R.wrappedWords?.block;
 	const text = held ? textOf( held ) : null;
-	const runs = text && ! m.widthKids( e ).length ? w.wordRuns( e, cls.wordBoundary( e ) ) : null;
+	const runs = text && ! m.widthKids( e ).length ? w.wordRuns( e, ( k ) => k.key === cite || cls.wordBoundary( e )( k ) ) : null;
 	if ( ! runs?.some( ( x ) => x.html ) ) {
 		return null;
 	}
 	const declared = ( x ) => view?.declared?.( x ) ?? {};
-	const pieces = runs.filter( ( x ) => x.key ).map( ( x ) => m.byKey[ x.key ] );
+	const pieces = runs.filter( ( x ) => x.key && x.key !== cite ).map( ( x ) => m.byKey[ x.key ] );
 	// An item of a flex or grid element computes to a box, so a draft's own row is never replaced.
 	const inRow = pieces.length > 0 && pieces.every( ( k ) => cls.inLine( k ) );
 	if ( heading ) {
@@ -93,7 +94,7 @@ export function wordChildren( { ctx, e, node, row, block, textOf } ) {
 		}
 		flush();
 		const attributes = { [ text ]: run.html, ...w.timeTextAttrs( held, e, run.html ) };
-		out.push( { ...( heading ? base( e, held, attributes ) : { name: held, attributes, innerBlocks: [] } ), ...( run.handover.length ? { handover: run.handover } : {} ) } );
+		out.push( { ...( heading || cite ? base( e, held, attributes ) : { name: held, attributes, innerBlocks: [] } ), ...( run.filled.length + run.handover.length ? { handover: [ ...run.filled, ...run.handover ] } : {} ) } );
 		run.kids.filter( ( k ) => ! m.isPart( k ) ).forEach( ( k ) => {
 			ctx.w.record( k, { action: 'absorbed', reason: `drawn by ${ held }: ${ why }`, confidence: 1, candidates: [], rule: 'drawsChildren', into: e.key } );
 			ctx.w.absorbSubtree( k, { block: held, key: e.key }, why, 'drawsChildren' );

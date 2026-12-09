@@ -1,0 +1,266 @@
+[
+	{
+		"file": "lib/inline-text.mjs",
+		"find": "return from.filter( ( f ) => f !== test.left.value );",
+		"replace": "return from;",
+		"why": "a filtered list is the whole list"
+	},
+	{
+		"file": "lib/inline-text.mjs",
+		"find": "throw new Error( `rich-text-formats.js",
+		"replace": "return new Error( `rich-text-formats.js",
+		"why": "an unknown list shape is guessed"
+	},
+	{
+		"file": "lib/inline-text.mjs",
+		"find": "[ 'strong', 'b' ]",
+		"replace": "[ 'strong' ]",
+		"why": "b is no bold tag"
+	},
+	{
+		"file": "lib/inline-text.mjs",
+		"find": ": `${ block }:${ attr }` ) ?? [];",
+		"replace": ": '' ) ?? [];",
+		"why": "no setting has a record"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "const BOLD = 700;",
+		"replace": "const BOLD = 600;",
+		"why": "600 draws as bold"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "? BOLD : /^(?:normal",
+		"replace": "? 400 : /^(?:normal",
+		"why": "the bold keyword has no weight"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": " && boldAt( kid ) && ! boldAt( m.byKey[ kid.parentKey ] )",
+		"replace": " && boldAt( kid )",
+		"why": "bold among bold words is written again"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "? boldAt( kid ) || ! ownValue( d[ 'font-weight' ] ) :",
+		"replace": "? true :",
+		"why": "a light bold tag is still bold"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": " || ( styled && /^(?:italic|oblique)/i.test( String( d[ 'font-style' ] ?? '' ) ) )",
+		"replace": "",
+		"why": "a slanted style is dropped"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": " && ! ( bold && 'font-weight' === p )",
+		"replace": "",
+		"why": "the bold it wrote is also handed over"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "\t\t\tif ( whole.has( kid ) ) {\n\t\t\t\treturn inner;\n\t\t\t}\n",
+		"replace": "",
+		"why": "a whole text's format is markup"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "\t\t\tif ( whole.has( k ) ) {\n\t\t\t\tvisit( m.kids( k ) );\n\t\t\t\treturn;\n\t\t\t}\n",
+		"replace": "",
+		"why": "a whole text's look is handed over"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "chains.every( ( c ) => c.some(",
+		"replace": "chains.some( ( c ) => c.some(",
+		"why": "one run of many is the whole text"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "chains.flat().filter( ( k ) => 'a' !== k.tag && ",
+		"replace": "chains.flat().filter( ( k ) => ",
+		"why": "a whole-text link loses its address"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "JSON.stringify( [ formatOfTag( k.tag ) ?? k.tag, k.attrs?.href ?? '', declared( k ) ] )",
+		"replace": "JSON.stringify( [ formatOfTag( k.tag ) ?? k.tag ] )",
+		"why": "two looks are one"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "const kept = wants.filter( ( f ) => allowed.includes( f ) );",
+		"replace": "const kept = wants;",
+		"why": "a format the setting does not hold is written"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "wants.filter( ( f ) => ! allowed.includes( f ) ).forEach(",
+		"replace": "[].forEach(",
+		"why": "a format the setting does not hold is dropped silently"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "( IH.lookTags || [] ).includes( kid.tag ) &&",
+		"replace": "false &&",
+		"why": "a look tag is dropped silently"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "ctx.cls?.pill?.( k ) ?",
+		"replace": "false ?",
+		"why": "a painted badge is dropped silently"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": " && ! ( inRow && rowItem( k ) )",
+		"replace": "",
+		"why": "an item of a control's row is a line of its own"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "settingFormats( REPO, to.block, to.attr ).length ? html : plain( html )",
+		"replace": "html",
+		"why": "a plain setting takes markup"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "handover: runs.flatMap( ( r ) => r.handover )",
+		"replace": "handover: []",
+		"why": "the losses of a setting are dropped"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "wordRuns( e, skip, { ...to",
+		"replace": "wordRuns( e, () => false, { ...to",
+		"why": "a child with a setting of its own is joined in"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": " && formatsOf( k ).length ) && new Set(",
+		"replace": " ) && new Set(",
+		"why": "runs in a plain look are one text"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": ".replace( /#\\d+$/, '' ) ) ).size === kids.length",
+		"replace": ") ).size === kids.length",
+		"why": "a loop's copies are one text"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "( words || oneLook( e ) )",
+		"replace": "words",
+		"why": "runs of one look are two texts"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": " && ! declared( x )[ 'font-size' ]",
+		"replace": "",
+		"why": "a piece in its own size is a run of the words"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "flow.worded( k ) && ! flow.piece( k ) && own",
+		"replace": "flow.worded( k ) && own",
+		"why": "a piece on its own line is a run of the words"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "!! m.words( m.byKey[ k.parentKey ] ?? {} ) && ",
+		"replace": "",
+		"why": "a run beside no words is a run of them"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const oneLabel = !! m.words( e ) &&",
+		"replace": "const oneLabel = false &&",
+		"why": "a label with two runs is a card"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "label: same ? said.html : text,",
+		"replace": "label: text,",
+		"why": "the label's words are read out of order"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "...( same ? said.handover : [] )",
+		"replace": "",
+		"why": "the label's losses are dropped"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": " && ! inText( k, c ) );",
+		"replace": " );",
+		"why": "a run of a title is a text of its own"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "( m.blockKids( k ).some( ( x ) => runOfParent( x ) ) ?",
+		"replace": "( false ?",
+		"why": "a title loses its runs"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "const said = worded ? ctx",
+		"replace": "const said = false ? ctx",
+		"why": "a list link loses its child's words"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "/[\\p{L}\\p{N}]/u.test( String( k.allText ?? m.words( k ) ) )",
+		"replace": "true",
+		"why": "a typed marker is the link's words"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "\t\t\thandover.push( ...said.handover );\n",
+		"replace": "",
+		"why": "a list link's losses are dropped"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( Q && 'cite' === e.tag && citeOf( parent ) === e ) {",
+		"replace": "if ( false ) {",
+		"why": "a cite is a text of its own"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "1 === cites.length ?",
+		"replace": "cites.length ?",
+		"why": "one of two cites is the attribution"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "'blockquote' === q?.tag && 1",
+		"replace": "1",
+		"why": "a cite anywhere is an attribution"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "[ Q.setting ]: said?.html ?? escText( all( cite ) )",
+		"replace": "[ Q.setting ]: escText( all( cite ) )",
+		"why": "the attribution loses its link"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "k.key === cite || cls.wordBoundary",
+		"replace": "cls.wordBoundary",
+		"why": "an inline cite is part of the body"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "x.key && x.key !== cite ).map(",
+		"replace": "x.key ).map(",
+		"why": "the cite is a piece of the line"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "heading || cite ? base(",
+		"replace": "heading ? base(",
+		"why": "the body reads nothing"
+	}
+]

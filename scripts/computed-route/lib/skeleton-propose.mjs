@@ -148,7 +148,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// The page map's role for the surface: a choice flow, a part another row's block draws, or a part another row holds
 	// (lib/skeleton-surface-role.mjs).
 	const role = surfaceRole( { pageMap, id: surfaceId ?? scope?.id ?? null, kind: surfaceKind, name: surfaceName, route: surfaceRoute, m, view, postType: facts.decisions.rules?.choiceFlow?.postType } );
-	const cls = makeClassifier( { m, facts, overrides, surface: { slug: surface, kind: surfaceKind, name: surfaceName, commerce, products, saleOf, role, pageMap, formLinks, megaOpeners: megaOpenerMenus( draftLinks?.menuItems ), splitMenu: splitMenuOf( draftLinks?.menuItems ) }, motion, view, scope, formLinkOf, siteLink, blockOfKey: ( k ) => rowOf[ k ]?.block ?? null, unwrapReads: ( e, r, at ) => w.unwrapReads( e, r, at ), absorbInto: ( e, looks ) => w.absorbInto( e, looks ), wordRuns: ( e, boundary ) => w.wordRuns( e, boundary ), overlayInto: ( e ) => w.overlayInto( e ) } );
+	const cls = makeClassifier( { m, facts, overrides, surface: { slug: surface, kind: surfaceKind, name: surfaceName, commerce, products, saleOf, role, pageMap, formLinks, megaOpeners: megaOpenerMenus( draftLinks?.menuItems ), splitMenu: splitMenuOf( draftLinks?.menuItems ) }, motion, view, scope, formLinkOf, siteLink, blockOfKey: ( k ) => rowOf[ k ]?.block ?? null, unwrapReads: ( e, r, at ) => w.unwrapReads( e, r, at ), absorbInto: ( e, looks ) => w.absorbInto( e, looks ), wordRuns: ( e, boundary ) => w.wordRuns( e, boundary ), settingText: ( ...a ) => w.settingText( ...a ), oneLook: ( e ) => w.oneLook( e ), overlayInto: ( e ) => w.overlayInto( e ) } );
 	const R = facts.decisions.rules || {};
 	const rows = [];
 	const finder = ( e ) => m.tplFinder( e );
@@ -423,8 +423,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			return node;
 		}
 		hosts.push( { block, node, row, e } );
-		// A plain wrapper's own words are text children in the draft's order among its blocks (lib/skeleton-inline-flow.mjs::wordChildren).
-		const inOrder = facts.wrapperShells.includes( block ) && m.words( e ) && e !== m.root ? wordChildren( { ctx, e, node, row, block, textOf: ( b ) => skeletonSettings( facts, b ).text } ) : null;
+		// The own words of a plain wrapper, or of a quote with a cite (rules.quoteCite), are text children in the draft's order among
+		// its blocks (lib/skeleton-inline-flow.mjs::wordChildren).
+		const holdsWords = facts.wrapperShells.includes( block ) || !! r.cite;
+		const inOrder = holdsWords && m.words( e ) && e !== m.root ? wordChildren( { ctx, e, node, row, block, cite: r.cite, textOf: ( b ) => skeletonSettings( facts, b ).text } ) : null;
 		node.innerBlocks = inOrder ?? ( e !== m.root ? buildChildren( e, block ) : R.headerSlots && block === R.headerSlots.block ? buildHeaderRows( e, block ) : R.footerSlots && block === R.footerSlots.block ? buildFooterRows( e, block ) : buildChildren( e, block ) );
 		// The element's own words in a block that holds its body as inner blocks (rules.wrappedWords): one body child holding them,
 		// read at the same draft element (a review's text inside sgs/quote, which would otherwise print its placeholder body).
@@ -438,7 +440,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// block) with no draft element of its own (the wrapper reads the element's look), set before the first child when the
 		// snippet opens with the words and after the last child otherwise. Where no text block can hold them, the proposal names
 		// the element in its problems.
-		if ( ! inOrder && facts.wrapperShells.includes( block ) && m.words( e ) ) {
+		if ( ! inOrder && holdsWords && m.words( e ) ) {
 			const text = R.wrappedWords?.block ? skeletonSettings( facts, R.wrappedWords.block ).text : null;
 			if ( text ) {
 				const own = m.ownWords( e ).split( '<br>' ).map( escText ).join( '<br>' );

@@ -94,7 +94,7 @@ export function build( list, { ids = {}, statics = null } = {} ) {
 			const pc = rp ? ( rp.rendered?.includes( c ) ? c : 0 ) : null;
 			const words = x.text ? x.text[ c ] ?? '' : x.words || '';
 			inv.push( { key: `Root/${ x.n }#${ c }`, parentKey: rp ? `Root/${ rp.n }#${ pc }` : null, depth: depth( x ), tag: x.tag, template: 'Root', tpl: x.n, attrs: { ...( x.attrs || {} ) }, words, allText: words, membership: [], srcTag: x.tag, srcOwnText: words, snippet: `<${ x.tag } data-dc-tpl="${ x.n }">${ words }</${ x.tag }>`,
-				box: { 375: { x: 0, y: x.n * 10, w: 300, h: 20 }, 768: { x: 0, y: x.n * 10, w: 300, h: 20 }, 1440: { x: 0, y: x.n * 10, w: 300, h: 20 } }, visible: { 375: true, 768: true, 1440: true }, display: 'block', flexDirection: 'row', screenshots: {} } );
+				box: { 375: { x: 0, y: x.n * 10, w: 300, h: 20 }, 768: { x: 0, y: x.n * 10, w: 300, h: 20 }, 1440: { x: 0, y: x.n * 10, w: 300, h: 20 } }, visible: { 375: true, 768: true, 1440: true }, display: 'span' === x.tag ? 'inline' : 'block', flexDirection: 'row', screenshots: {} } );
 		} );
 	}
 	const surfaces = Object.fromEntries( Object.entries( ids ).map( ( [ id, s ] ) => [ id, { id, kind: s.kind, name: s.name, dc: 'Root', parent: null, roots: [ key( s.root ) ], parts: [], states: [] } ] ) );

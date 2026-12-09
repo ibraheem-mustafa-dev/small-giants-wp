@@ -35,7 +35,7 @@ test( 'MUST FAIL: each sign alone is a piece: a block line (from the style or th
 	one( 'display:block', {}, /\(its own block line\)/ );
 	one( '', { span: { display: 'block' } }, /\(its own block line\)/ );
 	one( 'font-size:14px', {}, /\(font-size 14px\)/ );
-	one( 'font-weight:700', {}, /\(font-weight 700\)/ );
+	one( 'font-weight:600', {}, /\(font-weight 600\)/ );
 	one( 'color:#b4552d', {}, /\(color #b4552d\)/ );
 	one( 'position:absolute', { span: { display: 'block' } }, /\(its own block line\)/ );
 } );

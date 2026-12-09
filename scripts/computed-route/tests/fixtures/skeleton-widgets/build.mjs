@@ -29,7 +29,7 @@ export const N = ( tag, o = {}, kids = [] ) => ( { tag, o, kids } );
 // An element's declared inline style, and its computed display as a browser gives it: `o.display`, else the declared display, else
 // block for an absolutely or fixed positioned element, inline for a phrasing tag, block for any other.
 const decl = ( node ) => Object.fromEntries( String( ( 'function' === typeof node.o.style ? node.o.style( 0 ) : node.o.style ) || '' ).split( ';' ).map( ( x ) => x.split( ':' ).map( ( y ) => y.trim() ) ).filter( ( [ k, v ] ) => k && v ) );
-const INLINE = new Set( [ 'a', 'b', 'em', 'i', 'img', 'small', 'span', 'strong', 'sub', 'sup' ] );
+const INLINE = new Set( [ 'a', 'b', 'code', 'del', 'em', 'i', 'img', 's', 'small', 'span', 'strong', 'sub', 'sup' ] );
 function displayOf( node ) {
 	const d = decl( node );
 	if ( node.o.display || d.display ) {

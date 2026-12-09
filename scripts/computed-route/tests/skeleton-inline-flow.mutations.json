@@ -223,14 +223,14 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "const inOrder = facts.wrapperShells.includes( block )",
-		"replace": "const inOrder = false && facts.wrapperShells.includes( block )",
+		"find": "const inOrder = holdsWords",
+		"replace": "const inOrder = false && holdsWords",
 		"why": "own words are never read in order"
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "if ( ! inOrder && facts.wrapperShells",
-		"replace": "if ( facts.wrapperShells",
+		"find": "if ( ! inOrder && holdsWords",
+		"replace": "if ( holdsWords",
 		"why": "the words are written twice"
 	},
 	{

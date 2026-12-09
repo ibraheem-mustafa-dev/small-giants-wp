@@ -271,6 +271,13 @@ export function makeUnits( ctx ) {
 		format && ( out[ S.number.attr_name ] = format );
 		return out;
 	}
+	// A list link's words: its own with its child's in the draft's order; a child holding no letter or digit is a typed marker, which
+	// the list draws. Where the source cannot be read in order, the rendered words of the whole link.
+	const itemText = ( l ) => {
+		const worded = m.blockKids( l ).some( ( k ) => /[\p{L}\p{N}]/u.test( String( k.allText ?? m.words( k ) ) ) );
+		const said = worded ? ctx.w.settingText( l, { block: facts.listSlug, attr: `items.${ facts.listItem.text }` } ) : null;
+		return said ? { text: said.html, handover: said.handover } : { text: ( ! worded && m.words( l ) ) || String( l.allText ?? m.words( l ) ).replace( /\s+/g, ' ' ).trim(), handover: [] };
+	};
 	// host: the bare wrapper the list block is (rule listWrapper), whose own box (its grid columns, its gaps) the list's own
 	// settings read; the first link stays the draft element of the link part's settings. Without a host the first link is both.
 	function buildList( els, host = null, rows = null, heading = null ) {
@@ -298,7 +305,9 @@ export function makeUnits( ctx ) {
 				handover.push( { owner: 'behaviour', kind: 'link', detail: `draft link "${ m.words( l ) }" is "#": its destination is not in the draft, url left empty` } );
 			}
 			out.handover && handover.push( out.handover );
-			return { [ li.text ]: m.words( l ) || String( l.allText ?? '' ).replace( /\s+/g, ' ' ).trim(), ...( null !== out.value ? { [ li.url ]: out.value } : {} ) };
+			const said = itemText( l );
+			handover.push( ...said.handover );
+			return { [ li.text ]: said.text, ...( null !== out.value ? { [ li.url ]: out.value } : {} ) };
 		} );
 		const C = {};
 		const ev = ( b, kind, w, text ) => ( C[ b ] ||= { block: b, evidence: [] } ).evidence.push( { kind, w, text } );

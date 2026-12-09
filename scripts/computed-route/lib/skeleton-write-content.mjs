@@ -7,6 +7,8 @@ import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
 import { LOGO_HANDOVER } from './skeleton-write-units.mjs';
 import { escText } from './skeleton-inline-flow.mjs';
+import { FORMAT_TAG, formatOfTag, settingFormats } from './inline-text.mjs';
+import { REPO } from './skeleton-facts.mjs';
 import { handlerOf, linkWrite, nowhereRow, ownHandler } from './draft-link.mjs';
 import { makeClock, timeTextRanges } from './skeleton-clock.mjs';
 import fs from 'fs';
@@ -194,12 +196,48 @@ export function makeContent( ctx ) {
 	const ownValue = ( v ) => null != v && ! /^(?:inherit|unset|currentcolor)$/i.test( v );
 	// What the handover rows call the element: a heading, or the text an element of words is (structural.inlineText).
 	const noun = ( e ) => ( /^h[1-6]$/.test( e.tag ) ? 'heading' : 'text' );
-	// The rich-text format a phrasing child keeps (the body formats every SGS text and heading offers: bold, italic,
-	// strikethrough, link); any other phrasing child is its words alone.
-	const FORMAT = { b: 'strong', strong: 'strong', i: 'em', em: 'em', s: 's', del: 's' };
-	// The format a phrasing child's declared style draws where its tag names none (never a link's, whose address it keeps): a
-	// line through its words is strikethrough.
-	const styleFormat = ( kid ) => ( 'a' !== kid.tag && /\bline-through\b/i.test( String( declared( kid )[ 'text-decoration-line' ] ?? declared( kid )[ 'text-decoration' ] ?? '' ) ) ? 's' : null );
+	// The lightest weight that draws as bold (CSS Fonts: `bold` is 700).
+	const BOLD = 700;
+	const weight = ( v ) => ( /^bold(?:er)?$/i.test( String( v ).trim() ) ? BOLD : /^(?:normal|lighter)$/i.test( String( v ).trim() ) ? 400 : parseFloat( v ) );
+	// Whether an element's words are bold: the nearest weight declared on it or above, where a bold tag or a heading is bold by itself.
+	const boldAt = ( k ) => {
+		for ( let p = k; p; p = m.byKey[ p.parentKey ] ) {
+			const w = declared( p )[ 'font-weight' ];
+			if ( ownValue( w ) && ! Number.isNaN( weight( w ) ) ) {
+				return weight( w ) >= BOLD;
+			}
+			if ( 'core/bold' === formatOfTag( p.tag ) || /^h[1-6]$/.test( p.tag ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	// The formats a phrasing child draws, innermost first: those of its tag, and (never on a link, whose own type is a piece's) a
+	// line through its words, a slant, and bold words among words that are not. A bold tag set to a lighter weight draws no bold.
+	const formatsOf = ( kid ) => {
+		const d = declared( kid );
+		const tag = formatOfTag( kid.tag );
+		const bold = 'core/bold' === tag ? boldAt( kid ) || ! ownValue( d[ 'font-weight' ] ) : ownValue( d[ 'font-weight' ] ) && boldAt( kid ) && ! boldAt( m.byKey[ kid.parentKey ] );
+		const styled = 'a' !== kid.tag;
+		return [
+			...( 'core/strikethrough' === tag || ( styled && /\bline-through\b/i.test( String( d[ 'text-decoration-line' ] ?? d[ 'text-decoration' ] ?? '' ) ) ) ? [ 'core/strikethrough' ] : [] ),
+			...( 'core/italic' === tag || ( styled && /^(?:italic|oblique)/i.test( String( d[ 'font-style' ] ?? '' ) ) ) ? [ 'core/italic' ] : [] ),
+			...( styled && bold ? [ 'core/bold' ] : [] ),
+		];
+	};
+	// The inline elements that hold every word of `e` between them: one round them all, or several of one look (one tag, address and
+	// declared style). Their formatting is the block's own typography, which Fill reads from the element painting the words, so it
+	// is neither markup nor a handover row (Bean, 2026-10-30). A link round every word stays a link: no text block links itself.
+	const wholeOf = ( e ) => {
+		const look = ( k ) => JSON.stringify( [ formatOfTag( k.tag ) ?? k.tag, k.attrs?.href ?? '', declared( k ) ] );
+		const chains = [];
+		const walk = ( x, chain ) => {
+			m.words( x ) && chains.push( chain );
+			m.kids( x ).filter( ( k ) => m.shownAt( k ).length ).forEach( ( k ) => walk( k, [ ...chain, k ] ) );
+		};
+		walk( e, [] );
+		return new Set( chains.flat().filter( ( k ) => 'a' !== k.tag && chains.every( ( c ) => c.some( ( x ) => look( x ) === look( k ) ) ) ) );
+	};
 	const insideControl = ( k ) => {
 		for ( let p = m.byKey[ k.parentKey ]; p; p = m.byKey[ p.parentKey ] ) {
 			if ( 'a' === p.tag || 'button' === p.tag ) {
@@ -208,12 +246,20 @@ export function makeContent( ctx ) {
 		}
 		return false;
 	};
-	const pieceRows = ( e, IH, words, kids = m.kids( e ) ) => {
+	// `inRow`: the words are a control's one line (a label, a list link), where an item of its flex row is on no line of its own.
+	const rowItem = ( k ) => /^(?:inline-)?(?:flex|grid)$/.test( m.byKey[ k.parentKey ]?.display ?? '' );
+	const pieceRows = ( e, IH, words, kids = m.kids( e ), inRow = false ) => {
 		const out = [];
+		const whole = wholeOf( e );
 		const visit = ( list ) => list.forEach( ( k ) => {
 			const text = String( k.allText ?? m.words( k ) ).replace( /\s+/g, ' ' ).trim();
-			const own = ( IH.ownTypeProps || [] ).filter( ( p ) => ownValue( declared( k )[ p ] ) && declared( k )[ p ] !== declared( e )[ p ] ).map( ( p ) => `${ p } ${ declared( k )[ p ] }` );
-			const lost = [ ...( ( IH.boxDisplays || [] ).includes( k.display ) ? [ `its own ${ k.display } line` ] : [] ), ...own ];
+			if ( whole.has( k ) ) {
+				visit( m.kids( k ) );
+				return;
+			}
+			const bold = formatsOf( k ).includes( 'core/bold' );
+			const own = ( IH.ownTypeProps || [] ).filter( ( p ) => ownValue( declared( k )[ p ] ) && declared( k )[ p ] !== declared( e )[ p ] && ! ( bold && 'font-weight' === p ) ).map( ( p ) => `${ p } ${ declared( k )[ p ] }` );
+			const lost = [ ...( ( IH.boxDisplays || [] ).includes( k.display ) && ! ( inRow && rowItem( k ) ) ? [ `its own ${ k.display } line` ] : [] ), ...( ctx.cls?.pill?.( k ) ? [ 'its own painted box' ] : [] ), ...own ];
 			if ( text && lost.length ) {
 				out.push( { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds "${ text }" as a piece of its own (${ lost.join( ', ' ) }), which the ${ noun( e ) }'s rich text cannot carry: split it into its own block or restyle it` } );
 				return;
@@ -227,9 +273,13 @@ export function makeContent( ctx ) {
 	const bare = ( x ) => x.replace( /\s/g, '' );
 	// The writer of one element's rich text: `render( x, parts, kids )` is the markup of a run of x's parts (null when they cannot
 	// be read in order); `handover` is what it could not write, `filled` the words the draft's code fills and `formats` the
-	// formats it wrote from a style.
-	function inlineWriter( e, words ) {
+	// formats it wrote from a style. `to` ({ block, attr }) is the setting the words go to: a format it does not hold
+	// (lib/inline-text.mjs) and a tag whose look no format draws keep their words and are named by `lostRow`.
+	function inlineWriter( e, words, to ) {
 		const IH = facts.decisions.structural?.inlineHeading || {};
+		const allowed = settingFormats( REPO, to.block, to.attr );
+		const whole = wholeOf( e );
+		const lost = [];
 		const handover = [];
 		const filled = [];
 		// The phrasing children written in a format their style draws: [ { key, format } ] (the row records it, kind `format`).
@@ -237,6 +287,10 @@ export function makeContent( ctx ) {
 		const photoOf = ( img ) => {
 			const hit = carried?.logo( img, view ) ?? null;
 			if ( hit?.id && hit.url ) {
+				if ( ! allowed.includes( 'sgs/inline-photo' ) ) {
+					lost.push( `the inline photo ${ img.attrs?.srcBasename || img.attrs?.src || '' }` );
+					return '';
+				}
 				return `<img class="${ esc( IH.photoClass ) } wp-image-${ hit.id }" src="${ esc( hit.url ) }" alt="${ esc( img.attrs?.alt || '' ) }"/>`;
 			}
 			handover.push( { owner: 'content-page', kind: 'presence', detail: `the inline photo ${ img.attrs?.srcBasename || img.attrs?.src || '' } in the ${ noun( e ) } "${ words }": ${ hit?.reason || 'no media map is read for this run' }; insert it with the Inline photo format` } );
@@ -280,7 +334,7 @@ export function makeContent( ctx ) {
 					if ( null === inner ) {
 						return null;
 					}
-					const marked = IH.highlightClass && m.words( kid ) && m.kids( kid ).length && m.kids( kid ).every( ( k ) => wordless( k ) && positioned( k ) );
+					const marked = allowed.includes( 'sgs/highlight' ) && IH.highlightClass && m.words( kid ) && m.kids( kid ).length && m.kids( kid ).every( ( k ) => wordless( k ) && positioned( k ) );
 					const piece = format( kid, marked ? `<span class="${ esc( IH.highlightClass ) }">${ inner }</span>` : inner );
 					out = apart( kid, x ) ? join( out, piece ) : out + piece;
 					gap = apart( kid, x );
@@ -291,11 +345,16 @@ export function makeContent( ctx ) {
 		// A bold, italic or struck child keeps its format; a link child its site address (lib/draft-link.mjs), unless it sits
 		// inside a link or button already (a link in a link is invalid) or its address does not resolve (a handover row).
 		function format( kid, inner ) {
-			const tag = FORMAT[ kid.tag ] ?? styleFormat( kid );
-			if ( tag ) {
-				FORMAT[ kid.tag ] || formats.push( { key: kid.key, format: tag } );
-				return `<${ tag }>${ inner }</${ tag }>`;
+			if ( whole.has( kid ) ) {
+				return inner;
 			}
+			const said = plain( inner );
+			( IH.lookTags || [] ).includes( kid.tag ) && lost.push( `the <${ kid.tag }> "${ said }"` );
+			const wants = formatsOf( kid );
+			wants.filter( ( f ) => ! allowed.includes( f ) ).forEach( ( f ) => lost.push( `the ${ f.replace( 'core/', '' ) } "${ said }"` ) );
+			const kept = wants.filter( ( f ) => allowed.includes( f ) );
+			kept.includes( 'core/strikethrough' ) && ! formatOfTag( kid.tag ) && formats.push( { key: kid.key, format: FORMAT_TAG[ 'core/strikethrough' ] } );
+			inner = kept.reduce( ( x, f ) => `<${ FORMAT_TAG[ f ] }>${ x }</${ FORMAT_TAG[ f ] }>`, inner );
 			const href = ( 'a' === kid.tag ? kid.attrs?.href : null ) ?? '';
 			if ( ! siteLink || insideControl( kid ) || ( ! href && ! handlerOf( ownHandler( kid ) ) ) ) {
 				return inner;
@@ -303,16 +362,23 @@ export function makeContent( ctx ) {
 			const r = siteLink( href, kid );
 			const out = 'none' === r.kind ? { value: null, handover: { owner: 'behaviour', kind: 'link', detail: `the link "${ m.words( kid ) }" in the ${ noun( e ) } "${ words }": draft link "${ href }" has no destination in the draft; its words are kept without a link` } } : linkWrite( r, href );
 			out.handover && handover.push( out.handover );
+			if ( null !== out.value && ! allowed.includes( 'core/link' ) ) {
+				lost.push( `the link "${ said }" (${ out.value })` );
+				return inner;
+			}
 			return null === out.value ? inner : `<a href="${ esc( out.value ) }">${ inner }</a>`;
 		}
-		return { render, renderAll, handover, filled, formats };
+		const lostRow = () => ( lost.length ? [ { owner: 'content-page', kind: 'text', detail: `${ to.block } ${ to.attr } holds ${ allowed.length ? `only ${ allowed.map( ( f ) => f.replace( /^\w+\//, '' ) ).join( ', ' ) }` : 'plain words only' }, so ${ lost.join( ', ' ) } in "${ words }" keep${ 1 === lost.length ? 's' : '' } only the words` } ] : [] );
+		return { render, renderAll, handover, filled, formats, lostRow };
 	}
 	// The row of a text holding words the draft's code fills.
 	const filledRow = ( e, words, filled ) => ( { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds words the draft's code fills (${ filled.join( ', ' ) }): its rendered words are written` } );
 	// An element's own words as runs in document order, between the children that are blocks of their own (`boundary( kid )`):
 	// [ { html, kids, handover, formats } | { key } ], or null when the draft's source cannot be read in order or does not say the
 	// element's words. A run takes the inline children among its words; a glyph or a child never shown sits in neither.
-	function wordRuns( e, boundary ) {
+	// `to`: the setting the runs go to (the text block's own, rules.wrappedWords).
+	const bodyText = () => ( ( block ) => ( { block, attr: block ? skeletonSettings( facts, block ).text : null } ) )( facts.decisions.rules?.wrappedWords?.block );
+	function wordRuns( e, boundary, to = bodyText() ) {
 		const outer = sourceOf( e );
 		const parts = outer ? topLevel( outer ) : [];
 		const kids = m.kids( e );
@@ -341,28 +407,46 @@ export function makeContent( ctx ) {
 		}
 		let own = '';
 		for ( const r of out.filter( ( x ) => x.parts ) ) {
-			const made = inlineWriter( e, m.words( e ) );
+			const made = inlineWriter( e, m.words( e ), to );
 			const html = made.render( e, r.parts, r.kids, parts );
 			if ( null === html ) {
 				return null;
 			}
 			own += made.filled.length ? m.words( e ) : decodeEntities( r.parts.map( ( q ) => q.text ?? '' ).join( ' ' ) );
 			const text = html.replace( /\s+/g, ' ' ).replace( /^(?:\s|<br>)+|(?:\s|<br>)+$/g, '' );
-			Object.assign( r, { html: text, spaced: /^\s|\s$/.test( html ), handover: [ ...( made.filled.length && r.kids.length ? [ filledRow( e, plain( text ), made.filled ) ] : [] ), ...pieceRows( e, facts.decisions.structural?.inlineHeading || {}, plain( text ), r.kids ), ...made.handover ], formats: made.formats } );
+			Object.assign( r, { html: text, spaced: /^\s|\s$/.test( html ), filled: made.filled.length && r.kids.length ? [ filledRow( e, plain( text ), made.filled ) ] : [], handover: [ ...pieceRows( e, facts.decisions.structural?.inlineHeading || {}, plain( text ), r.kids, !! to.inRow ), ...made.handover, ...made.lostRow() ], formats: made.formats } );
 		}
 		return bare( own ) === bare( m.words( e ) ) ? out.filter( ( x ) => x.key || x.html ).map( ( { parts: _, ...x } ) => x ) : null;
 	}
-	function inlineContent( e ) {
+	// An element's words as the setting `to` ({ block, attr }) holds them, its inline children among them in the draft's order and
+	// in the formats the setting takes; a child `skip` names (a marker glyph, a text with a setting of its own) is left out. Returns
+	// { html, handover }, or null when the draft's source cannot be read in order.
+	function settingText( e, to, skip = () => false ) {
+		const runs = wordRuns( e, skip, { ...to, inRow: true } )?.filter( ( r ) => r.html );
+		if ( ! runs?.length ) {
+			return null;
+		}
+		const html = runs.map( ( r ) => r.html ).join( ' ' );
+		return { html: settingFormats( REPO, to.block, to.attr ).length ? html : plain( html ), handover: runs.flatMap( ( r ) => r.handover ) };
+	}
+	// Several runs of one bold, italic or struck look that hold every word of an element with none of its own: one text in that
+	// look. The copies of one draft loop are a list of things, never one text.
+	function oneLook( e ) {
+		const kids = m.blockKids( e );
+		const whole = kids.length > 1 && ! m.words( e ) ? wholeOf( e ) : null;
+		return !! whole && kids.every( ( k ) => whole.has( k ) && formatsOf( k ).length ) && new Set( kids.map( ( k ) => k.key.replace( /#\d+$/, '' ) ) ).size === kids.length;
+	}
+	function inlineContent( e, to ) {
 		const IH = facts.decisions.structural?.inlineHeading || {};
 		const words = String( e.allText ?? m.words( e ) ).replace( /\s+/g, ' ' ).trim();
-		const { renderAll, handover, filled, formats } = inlineWriter( e, words );
+		const { renderAll, handover, filled, formats, lostRow } = inlineWriter( e, words, to );
 		const outer = sourceOf( e );
 		const html = outer ? renderAll( e, outer ) : null;
 		// The rendered text is kept to ALL_TEXT_CAP characters: a longer element's source matches it as far as it goes.
 		const capped = words.length >= ALL_TEXT_CAP;
 		if ( null !== html && ( capped ? bare( plain( html ) ).startsWith( bare( words ) ) : bare( plain( html ) ) === bare( words ) ) ) {
 			filled.length && handover.unshift( filledRow( e, words, filled ) );
-			return { html: html.replace( /\s+/g, ' ' ).trim(), handover: [ ...pieceRows( e, IH, plain( html ) ), ...handover ], formats };
+			return { html: html.replace( /\s+/g, ' ' ).trim(), handover: [ ...pieceRows( e, IH, plain( html ) ), ...handover, ...lostRow() ], formats };
 		}
 		const imgs = [];
 		const walk = ( x ) => m.kids( x ).forEach( ( k ) => ( 'img' === k.tag ? imgs.push( k ) : walk( k ) ) );
@@ -408,7 +492,7 @@ export function makeContent( ctx ) {
 		const t = m.words( e );
 		if ( top.inline && m.kids( e ).length ) {
 			const { text: textAttr } = skeletonSettings( facts, block );
-			const r = inlineContent( e );
+			const r = inlineContent( e, { block, attr: textAttr } );
 			textAttr && ( a[ textAttr ] = r.html );
 			textAttr && Object.assign( a, timeTextAttrs( block, e, r.html ) );
 			return { a: { ...a, ...( top.attributes || {} ) }, handover: r.handover, formats: r.formats ?? [] };
@@ -554,5 +638,5 @@ export function makeContent( ctx ) {
 		}
 		return out;
 	}
-	return { contentAttrs, carriedAttrs, wrappedBody, timeTextAttrs, wordRuns };
+	return { contentAttrs, carriedAttrs, wrappedBody, timeTextAttrs, wordRuns, settingText, oneLook };
 }

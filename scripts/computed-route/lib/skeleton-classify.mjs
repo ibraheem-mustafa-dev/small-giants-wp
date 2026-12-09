@@ -5,7 +5,7 @@
 // pick overrides the scoring (Bean's recorded choice is the top evidence).
 import { brandOwnsAddress } from './brand-registry.mjs';
 import { specHit } from './skeleton-facts.mjs';
-import { makeRules } from './skeleton-rules.mjs';
+import { declared, makeRules } from './skeleton-rules.mjs';
 import { headedRunOf } from './skeleton-panel-rules.mjs';
 import { makeInlineFlow } from './skeleton-inline-flow.mjs';
 
@@ -69,7 +69,7 @@ export function overrideFor( e, { clientDecisions = {}, picks = {}, facts, surfa
 	return hit ? { block: hit.block || null, remove: 'remove' === hit.action, attributes: hit.attributes, reason: hit.reason, source: `standing decision ${ hit.id }` } : null;
 }
 
-export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey = () => null, motion = new Set(), view = undefined, scope = null, formLinkOf = () => null, siteLink = undefined, unwrapReads = undefined, absorbInto = undefined, overlayInto = undefined, wordRuns = () => null } ) {
+export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey = () => null, motion = new Set(), view = undefined, scope = null, formLinkOf = () => null, siteLink = undefined, unwrapReads = undefined, absorbInto = undefined, overlayInto = undefined, wordRuns = () => null, settingText = () => null, oneLook = () => false } ) {
 	const { composition, capsOf, tagMap, decisions } = facts;
 	const minLinks = decisions.structural?.linkList?.minLinks ?? 2;
 	const textBlock = tagMap.p?.core_block_slug || null;
@@ -149,10 +149,24 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		return leafOf( e ) && ( ( firstHeads( e, sibs ) || ( panel && headedRun.titlesRun( e ) ) ) && ( ! panel || wins( e, sibs ) ) );
 	};
 
-	const rules = makeRules( { m, facts, surface, motion, view, scope, hooks: { siteInfoKinds, isColumnLabel, blockOfKey, formLinkOf, siteLink, unwrapReads, absorbInto, overlayInto, topBlock: ( k ) => classify( k, null ).candidates[ 0 ]?.block, brandOf: ( k ) => brandFor( k )[ 0 ]?.brand?.slug ?? null } } );
+	// Every element under an element, parts included (a br, an svg's own elements).
+	const descOf = ( e ) => m.kids( e ).flatMap( ( k ) => [ k, ...descOf( k ) ] );
+	// Whether every element under a heading is inline phrasing content (decisions structural.inlineHeading.phrasingTags).
+	const inlineOnly = ( e, IH ) => descOf( e ).every( ( k ) => ( IH.phrasingTags || [] ).includes( k.tag ) );
+	// Which of them are pieces of their own beside the text (lib/skeleton-inline-flow.mjs).
+	const flow = makeInlineFlow( { m, view, siteLink, flowDisplays: decisions.structural?.inlineText?.flowDisplays ?? [] } );
+	// Whether a child is a run of its parent's own words: inline phrasing content beside them, no line break or picture in it, no
+	// piece of its own and no text size of its own.
+	const runOfParent = ( k ) => {
+		const IH = decisions.structural?.inlineHeading;
+		const own = [ k, ...descOf( k ) ];
+		return !! IH && !! m.words( m.byKey[ k.parentKey ] ?? {} ) && flow.worded( k ) && ! flow.piece( k ) && own.every( ( x ) => IH.phrasingTags.includes( x.tag ) && ! [ 'br', 'img' ].includes( x.tag ) && ! declared( x )[ 'font-size' ] );
+	};
+
+	const rules = makeRules( { m, facts, surface, motion, view, scope, hooks: { runOfParent, settingText, siteInfoKinds, isColumnLabel, blockOfKey, formLinkOf, siteLink, unwrapReads, absorbInto, overlayInto, topBlock: ( k ) => classify( k, null ).candidates[ 0 ]?.block, brandOf: ( k ) => brandFor( k )[ 0 ]?.brand?.slug ?? null } } );
 	// A rule verdict in the classifier's result shape (lib/skeleton-rules.mjs).
 	const fromRule = ( r ) => {
-		const base = { rule: r.rule, source: `rule ${ r.rule }`, reason: r.reason, confidence: 1, ...( r.handover ? { handover: r.handover } : {} ), ...( r.decided ? { decided: r.decided } : {} ), ...( r.decidedNote ? { decidedNote: r.decidedNote } : {} ), ...( r.separator ? { separator: r.separator } : {} ), ...( r.handovers ? { handovers: r.handovers } : {} ), ...( r.inner ? { inner: r.inner, item: r.item, card: r.card } : {} ), ...( r.closedInner ? { closedInner: r.closedInner } : {} ), ...( r.units ? { units: r.units } : {} ), ...( r.slides ? { slides: r.slides, slideFields: r.slideFields } : {} ), ...( r.codeItem ? { codeItem: r.codeItem } : {} ), ...( r.iconMode ? { iconMode: r.iconMode } : {} ), ...( r.firstItem ? { firstItem: r.firstItem } : {} ), ...( r.chips ? { chips: r.chips } : {} ), ...( r.glyphNote ? { glyphNote: r.glyphNote } : {} ), ...( r.triggerParts ? { triggerParts: r.triggerParts } : {} ), ...( r.mediaFrame ? { mediaFrame: r.mediaFrame } : {} ), ...( r.conserve ? { conserve: r.conserve } : {} ), ...( r.split ? { split: r.split } : {} ), ...( r.wordsOwn ? { wordsOwn: true } : {} ), ...( r.drawsWords ? { drawsWords: true } : {} ), ...( r.ownAlternativeBelow ? { ownAlternativeBelow: r.ownAlternativeBelow } : {} ) };
+		const base = { rule: r.rule, source: `rule ${ r.rule }`, reason: r.reason, confidence: 1, ...( r.handover ? { handover: r.handover } : {} ), ...( r.decided ? { decided: r.decided } : {} ), ...( r.decidedNote ? { decidedNote: r.decidedNote } : {} ), ...( r.separator ? { separator: r.separator } : {} ), ...( r.cite ? { cite: r.cite } : {} ), ...( r.handovers ? { handovers: r.handovers } : {} ), ...( r.inner ? { inner: r.inner, item: r.item, card: r.card } : {} ), ...( r.closedInner ? { closedInner: r.closedInner } : {} ), ...( r.units ? { units: r.units } : {} ), ...( r.slides ? { slides: r.slides, slideFields: r.slideFields } : {} ), ...( r.codeItem ? { codeItem: r.codeItem } : {} ), ...( r.iconMode ? { iconMode: r.iconMode } : {} ), ...( r.firstItem ? { firstItem: r.firstItem } : {} ), ...( r.chips ? { chips: r.chips } : {} ), ...( r.glyphNote ? { glyphNote: r.glyphNote } : {} ), ...( r.triggerParts ? { triggerParts: r.triggerParts } : {} ), ...( r.mediaFrame ? { mediaFrame: r.mediaFrame } : {} ), ...( r.conserve ? { conserve: r.conserve } : {} ), ...( r.split ? { split: r.split } : {} ), ...( r.wordsOwn ? { wordsOwn: true } : {} ), ...( r.drawsWords ? { drawsWords: true } : {} ), ...( r.ownAlternativeBelow ? { ownAlternativeBelow: r.ownAlternativeBelow } : {} ) };
 		if ( r.action ) {
 			return { ...base, action: r.action, ...( r.into ? { into: r.into } : {} ), ...( r.hostSetting ? { hostSetting: r.hostSetting } : {} ), ...( r.absorbedBy ? { absorbedBy: r.absorbedBy } : {} ), ...( r.overlay ? { overlay: r.overlay } : {} ), candidates: [] };
 		}
@@ -161,12 +175,6 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		return { ...finish( C ), ...base, absorb: !! r.absorb };
 	};
 
-	// Every element under an element, parts included (a br, an svg's own elements).
-	const descOf = ( e ) => m.kids( e ).flatMap( ( k ) => [ k, ...descOf( k ) ] );
-	// Whether every element under a heading is inline phrasing content (decisions structural.inlineHeading.phrasingTags).
-	const inlineOnly = ( e, IH ) => descOf( e ).every( ( k ) => ( IH.phrasingTags || [] ).includes( k.tag ) );
-	// Which of them are pieces of their own beside the text (lib/skeleton-inline-flow.mjs).
-	const flow = makeInlineFlow( { m, view, siteLink, flowDisplays: decisions.structural?.inlineText?.flowDisplays ?? [] } );
 	// A heading whose own words are one run beside a painted pill or a click control: the words are the heading and the piece a
 	// block beside it. Words on both sides of the piece stay one heading (two headings would split its sentence).
 	const headingPiece = ( k ) => flow.piece( k, ( x ) => flow.pill( x ) || flow.control( x ) );
@@ -265,7 +273,7 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		// never one whose children carry all the words (a wrapper of phrasing children with no words of its own stays a wrapper).
 		const IT = decisions.structural?.inlineText;
 		const tagOwn = tagMap[ e.tag ]?.core_block_slug;
-		if ( IH && IT && textBlock && bk.length && words && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {
+		if ( IH && IT && textBlock && bk.length && ( words || oneLook( e ) ) && ( ! tagOwn || tagOwn === textBlock ) && inlineOnly( e, IH ) && ! m.blockKids( e ).some( ( k ) => flow.piece( k ) ) ) {
 			add( C, textBlock, 'db', W.tag, `html_tag_to_core_block: p -> ${ textBlock }: the element's own words and its inline children are one text`, { inline: true } );
 			add( C, textBlock, 'structure', W.structure, `own words beside inline phrasing content (${ [ ...new Set( descOf( e ).map( ( k ) => k.tag ) ) ].join( ', ' ) }): ${ IT.reason }` );
 			return { ...finish( C ), stale };
@@ -325,5 +333,5 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		return { ...finish( C ), stale };
 	}
 
-	return { classify: ( ...a ) => sgsOnly( classify( ...a ), facts.replacedBy, facts.decisions.rules?.coreExceptions || [] ), brandFor, siteInfoKinds, isColumnLabel, briefOnly, wordBoundary, headingSplits, inLine: flow.inLine, drawsChildren: rules.drawsChildren, iconRun: rules.iconRun, siteInfoBrand: rules.siteInfoBrand, commerceRegion: rules.commerceRegion, filterRail: rules.filterRail, productTiles: rules.productTiles, reviewPlatforms: rules.reviewPlatforms, pictureTileGrids: rules.pictureTileGrids, choiceFlow: rules.choiceFlow, widgets: rules.widgets, accordionRun: rules.accordionRun };
+	return { classify: ( ...a ) => sgsOnly( classify( ...a ), facts.replacedBy, facts.decisions.rules?.coreExceptions || [] ), brandFor, siteInfoKinds, isColumnLabel, briefOnly, wordBoundary, headingSplits, inLine: flow.inLine, pill: flow.pill, drawsChildren: rules.drawsChildren, iconRun: rules.iconRun, siteInfoBrand: rules.siteInfoBrand, commerceRegion: rules.commerceRegion, filterRail: rules.filterRail, productTiles: rules.productTiles, reviewPlatforms: rules.reviewPlatforms, pictureTileGrids: rules.pictureTileGrids, choiceFlow: rules.choiceFlow, widgets: rules.widgets, accordionRun: rules.accordionRun };
 }

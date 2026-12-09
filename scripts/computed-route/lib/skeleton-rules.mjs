@@ -44,6 +44,7 @@ import { menuOfOpener } from './skeleton-mega-opener.mjs';
 import { splitLinkOf, sidesOf } from './skeleton-split-menu.mjs';
 import { openerTargets, controlWrites, openedBy, openerAttributes } from './skeleton-openers.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { escText } from './skeleton-inline-flow.mjs';
 
 // Whether words are the Site Info value of a kind itself (a typed phone number or email address), so a label showing
 // them reads Site Info too.
@@ -362,6 +363,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const disclosure = ( e ) => null != view.attr( e, 'aria-expanded' ) || null != view.attr( e, 'aria-pressed' ) || /toggle|prev|next|open|close|expand|collapse/i.test( handlerOf( e ) );
 	// Words that are only a number (a count, an index "01"): never a label or a title.
 	const numberOnly = ( e ) => /^\d+$/.test( m.words( e ).trim() );
+	// A text setting's letters with no markup, space or order, to compare two readings of the same words.
+	const bareWords = ( html ) => [ ...String( html ).replace( /<\/?[a-z][^>]*>/gi, '' ).replace( /\s+/g, '' ) ].sort().join( '' );
 	const textLeaves = ( e ) => desc( e ).filter( ( k ) => m.words( k ) && ! m.blockKids( k ).length );
 	const logoish = ( k ) => k.tag.endsWith( '-logo' ) || facts.logoBlocks.includes( hooks.topBlock( k ) );
 	// The element a child stands for once the build dissolves it, and each lone child below it that it dissolves too (a div that
@@ -898,6 +901,21 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const first = m.els.find( ( x ) => x.parentKey === e.parentKey && m.els.indexOf( x ) < order && isRow( x ) );
 			return first ? v( 'hoursRows', { action: 'absorbed', into: first.key } ) : v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', hoursLayout: 'rows' }, absorb: true } );
 		},
+		// A blockquote with one cite is the quote block, and the cite its attribution (rules.quoteCite).
+		( { e } ) => {
+			const Q = R.quoteCite;
+			const citeOf = ( q ) => ( ( cites ) => ( 'blockquote' === q?.tag && 1 === cites.length ? cites[ 0 ] : null ) )( q ? m.blockKids( q ).filter( ( k ) => 'cite' === k.tag ) : [] );
+			const parent = m.byKey[ e.parentKey ];
+			if ( Q && 'cite' === e.tag && citeOf( parent ) === e ) {
+				return v( 'quoteCite', { action: 'absorbed', into: parent.key } );
+			}
+			const cite = Q ? citeOf( e ) : null;
+			if ( ! cite ) {
+				return null;
+			}
+			const said = hooks.settingText?.( cite, { block: Q.block, attr: Q.setting } ) ?? null;
+			return v( 'quoteCite', { block: Q.block, cite: cite.key, attributes: { [ Q.setting ]: said?.html ?? escText( all( cite ) ) }, ...( said?.handover.length ? { handover: said.handover[ 0 ], handovers: said.handover } : {} ) } );
+		},
 		// A link or button that is one action: a pill (a label and an icon) is one button; a card (two or more pieces of
 		// text, or a heading) is a container whose whole box is the link.
 		( { e, text, kidsB } ) => {
@@ -909,7 +927,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const lk = 'a' === e.tag ? linkKindOf( e ) : null;
 			// A button whose click handler goes to one page is a link to it.
 			const isLink = 'a' === e.tag || 'address' === linkOf( e ).kind;
-			if ( texts.length >= 2 || inner.some( ( k ) => HEADING.test( k.tag ) ) ) {
+			// Words of its own with inline runs among them (`Shop <strong>now</strong> <em>today</em>`) are one label, however many runs.
+			const oneLabel = !! m.words( e ) && kidsB.every( ( k ) => hooks.runOfParent?.( k ) );
+			if ( ! oneLabel && ( texts.length >= 2 || inner.some( ( k ) => HEADING.test( k.tag ) ) ) ) {
 				if ( ! isLink ) {
 					return null;
 				}
@@ -920,7 +940,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				return v( 'wholeCardLink', { block: R.wholeCardLink?.block, ...( R.cardAction?.boundLink && scriptHref( e ) && ( ( a ) => !! a && !! actionOf( a ) )( cardAction( e ) ) ? { attributes: {} } : linkAttrs( e, lk ) ) } );
 			}
 			// One action with one label (and a glyph): a pill. A toggle or a slider arrow is not; nor is a link with no words.
-			if ( 1 !== texts.length || disclosure( e ) ) {
+			if ( ( 1 !== texts.length && ! oneLabel ) || disclosure( e ) ) {
 				return null;
 			}
 			// A link or button that paints a picture, itself or inside it, is a tile, never a pill: absorbing it would drop the
@@ -935,7 +955,12 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// The button holds the draft's destination (a draft route as its site address, an in-page `#fragment` as it stands): the
 			// pill's glyph is absorbed, so the writer never reads the link from the element itself.
 			const link = lk ? { attributes: { linkSource: lk.source } } : goesTo( e ) ? siteLinkOf( facts.firstAttrByRole( R.pillButton?.block, 'link-href' ) || 'url', e ) : { attributes: {} };
-			return v( 'pillButton', { block: R.pillButton?.block, absorb: true, attributes: { label: text, ...link.attributes, ...( lk && wordsAreValue( e, lk.kind ) ? { labelFromSiteInfo: true } : {} ) }, ...( link.handover ? { handover: link.handover } : {} ), ...wordBound( lk ) } );
+			// The label is its words in the source's order, in the formats its setting holds; those it does not hold are named.
+			const bound = !! lk && wordsAreValue( e, lk.kind );
+			const said = bound ? null : hooks.settingText?.( e, { block: R.pillButton?.block, attr: 'label' } ) ?? null;
+			const same = !! said && bareWords( said.html ) === bareWords( escText( text ) );
+			const handovers = [ ...( link.handover ? [ link.handover ] : [] ), ...( same ? said.handover : [] ) ];
+			return v( 'pillButton', { block: R.pillButton?.block, absorb: true, attributes: { label: same ? said.html : text, ...link.attributes, ...( bound ? { labelFromSiteInfo: true } : {} ) }, ...( handovers.length ? { handover: handovers[ 0 ], handovers } : {} ), ...wordBound( lk ) } );
 		},
 		// A lone text link to a Site Info address (a phone number, an email address, a maps host) is a button whose link
 		// reads Site Info; credit and copyright lines stay business details.
@@ -1248,7 +1273,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// The surface's accordions, sliders and tabs, recognised by what the draft's code does (lib/skeleton-widgets.mjs), read
 	// once on first use.
 	let widgetsRead = null;
-	const widgets = () => ( widgetsRead ||= widgetModel( { m, view, facts, R, surface, declared: ( e ) => declared( e, tokens ), topBlock: hooks.topBlock, narrows: ( c ) => !! R.optionSetFilter && narrowsList( c ) } ) );
+	const widgets = () => ( widgetsRead ||= widgetModel( { m, view, facts, R, surface, declared: ( e ) => declared( e, tokens ), topBlock: hooks.topBlock, runOfParent: hooks.runOfParent, settingText: hooks.settingText, narrows: ( c ) => !! R.optionSetFilter && narrowsList( c ) } ) );
 	// The verdict an accordion, slider or tabs part takes, or null. A handoff record that agrees is named in the reason.
 	const widgetVerdict = ( e ) => {
 		const hit = R.accordion || R.slider || R.tabs ? widgets().of( e ) : null;
