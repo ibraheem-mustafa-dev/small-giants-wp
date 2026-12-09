@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "result = fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );",
+		"replace": "result = null;",
+		"why": "a used-value width row is never sent to the full-width rule"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "'100%' === String( reads.declared?.[ w ]?.[ target.id ]?.width ?? '' ).trim() && ",
+		"replace": "",
+		"why": "any declared width fills the row"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "/(^|-)flex$/.test( s.display || '' ) && /^row/.test( s[ 'flex-direction' ] ?? 'row' )",
+		"replace": "/(^|-)flex$/.test( s.display || '' )",
+		"why": "a column parent counts as a row"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "return s ? /(^|-)flex$/.test( s.display || '' )",
+		"replace": "return s ? true || /(^|-)flex$/.test( s.display || '' )",
+		"why": "a block-flow parent counts as a row"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "( undefined === written || '' === written || /^row/.test( String( written ) ) )",
+		"replace": "true",
+		"why": "the parent node's written column direction is ignored"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "const clash = full.filter( ( w ) => ! [ undefined, '', null, FILL_SIZE ].includes( held[ TIER_OF[ w ] ] ) );",
+		"replace": "const clash = [];",
+		"why": "a held child sizing is written over"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "const at = String( 1920 === w ? 1440 : w );",
+		"replace": "const at = String( w );",
+		"why": "1920 finds no look"
+	}
+]

@@ -29,7 +29,8 @@
 //   3. An interactive element's written height or width is never below 24px (WCAG 2.2 AA target size, 2.5.8): a smaller draft
 //      value is written as 24px with a `touch-target` divergence-ledger entry.
 //   4. A flex item the draft keeps from shrinking is held by the block's fixed child sizing (fixedSizing); one it keeps from
-//      growing where the parent block grows every child is held at its content size (lib/fill-parent-item.mjs::itemGrowth).
+//      growing where the parent block grows every child is held at its content size (lib/fill-parent-item.mjs::itemGrowth); one it
+//      declares `width: 100%` where the parent block rows its children fills the row (lib/fill-parent-item.mjs::fullWidthItem).
 // Every size is formatted and checked by the generic resolver (lib/fill-prop.mjs::resolveProperty), so a value is written
 // as the setting's own shape. A row naming several nodes (`nodes`) is judged and written on each. Returns { writes, unmapped
 // (the rows left), answered (lib/fill-regap.mjs::answer: each row written or settled, with the read widths it answers),
@@ -45,7 +46,7 @@ import { paintedProps } from './css-families.mjs';
 import { inlineBox, INLINE_LEVEL } from './fill-inline-box.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { nextId } from './ledger.mjs';
-import { itemGrowth } from './fill-parent-item.mjs';
+import { itemGrowth, fullWidthItem } from './fill-parent-item.mjs';
 
 const LOGICAL = { 'block-size': 'height', 'inline-size': 'width', 'min-block-size': 'min-height', 'min-inline-size': 'min-width', 'max-block-size': 'max-height', 'max-inline-size': 'max-width' };
 // The size family: physical name -> { kind: exact | min | max, axis: h | w }.
@@ -188,6 +189,9 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 		} else if ( 'flex-grow' === row.property ) {
 			// A flex item the draft keeps at its content size where the parent block grows every child (lib/fill-parent-item.mjs).
 			result = /^no-setting\b/.test( row.reason ?? '' ) && ! row.state && '' === ( row.slot ?? '' ) ? itemGrowth( { row, nodes, flat, refOf, reads, db, calFor, out } ) : null;
+		} else if ( 'width' === row.property && /^used-value\b/.test( row.reason ?? '' ) && ! row.state ) {
+			// A full-width item the clone's parent lays out in a flex row (lib/fill-parent-item.mjs::fullWidthItem).
+			result = fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );
 		} else {
 			const size = sizeOf( row.property ?? '' );
 			const gapRow = ONLY_GAPS.test( row.reason ?? '' ) || ( 'exact' === size?.kind && /^not-plain\b/.test( row.reason ?? '' ) );

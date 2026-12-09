@@ -12,7 +12,7 @@
 import { propertiesApplyingTo } from './css-families.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { defaultPaint } from './fill-prop.mjs';
-import { TIER_OF, rowTarget, rowValues, commit } from './fill-regap.mjs';
+import { WIDTHS, TIER_OF, rowTarget, rowValues, commit } from './fill-regap.mjs';
 import { attrRow } from './db.mjs';
 
 // The longhands that apply to a flex item only (mdn-data's `flexItemsAndInFlowPseudos`): flex-grow, flex-shrink, flex-basis.
@@ -97,4 +97,62 @@ export function itemGrowth( { row, nodes, flat, refOf, reads, db, calFor, out } 
 	commit( out, { rec, node, row, prop: 'flex-grow', res: { writes: [ { attr: SIZING, value: modes } ], included }, how: 'dimension', note: `the draft keeps the flex item at its content size (flex-grow 0 at ${ grown.join( ', ' ) }) where ${ nodes[ rec.parent ].name } grows every child (flex-grow ${ grown.map( ( w ) => nodeItemPaint( nodes, calFor, rec, 'flex-grow', w ) ).join( ' / ' ) }), so the child sizing holds it at its content size` } );
 	out.notes.push( `${ row.node } ${ rec.name } flex-grow: content-size child sizing at ${ grown.map( ( w ) => TIER_OF[ w ] ).join( ', ' ) }` );
 	return { answered: grown };
+}
+
+// The child sizing value that takes the space left over in a flex row (includes/child-sizing.php::
+// child_sizing_flex_declarations: `flex: 1 1 0%; min-width: 0`).
+export const FILL_SIZE = 'fill';
+
+// Whether the parent block lays a child block out in a flex row at a width, from its own look: the element holding the
+// look's child blocks is a flex box whose direction is a row, and the parent node writes no other direction. null where
+// the look holds no child block or the child blocks' holders disagree.
+export function parentRowsChildren( calFor, parentNode, w ) {
+	const cal = parentNode ? calFor( parentNode.name ) : null;
+	const kids = cal ? childBlocks( cal, parentNode.name ) : [];
+	if ( ! kids.length ) {
+		return null;
+	}
+	const at = String( 1920 === w ? 1440 : w );
+	const rows = [ ...new Set( kids.map( ( { path } ) => {
+		const holder = path.split( ' > ' ).slice( 0, -1 ).join( ' > ' );
+		const s = cal.elements[ holder ]?.[ at ];
+		return s ? /(^|-)flex$/.test( s.display || '' ) && /^row/.test( s[ 'flex-direction' ] ?? 'row' ) : null;
+	} ) ) ];
+	if ( 1 !== rows.length || null === rows[ 0 ] ) {
+		return null;
+	}
+	const own = parentNode.attributes?.flexDirection;
+	const written = own && 'object' === typeof own ? ( own[ TIER_OF[ w ] ] ?? own.desktop ) : own;
+	return rows[ 0 ] && ( undefined === written || '' === written || /^row/.test( String( written ) ) );
+}
+
+// A block root the draft declares `width: 100%` (it spans its parent's content box) where the clone's parent block lays its
+// children out in a flex row: a flex item sizes to its content there, so the bar shrinks and centres. The child sizing
+// setting fills the row at those widths (FILL_SIZE). A width row Fill refused as the box's used size (`used-value`), on the
+// root, in no state. Returns { answered }, { raise }, or null (not this rule's row).
+export function fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } ) {
+	const hit = rowTarget( { nodes, flat, refOf }, row );
+	if ( ! hit || '' !== hit.target.slot || null === hit.rec.parent || undefined === hit.rec.parent ) {
+		return null;
+	}
+	const { rec, target } = hit;
+	const node = flat[ rec.index ];
+	const parent = flat[ nodes[ rec.parent ]?.index ];
+	const full = WIDTHS.filter( ( w ) => '100%' === String( reads.declared?.[ w ]?.[ target.id ]?.width ?? '' ).trim() && parentRowsChildren( calFor, parent && { name: nodes[ rec.parent ].name, attributes: parent.attributes }, w ) );
+	if ( ! full.length ) {
+		return null;
+	}
+	const sizing = attrRow( db, rec.name, SIZING );
+	if ( ! sizing || ! String( sizing.enum_values ?? '' ).includes( `"${ FILL_SIZE }"` ) ) {
+		return { raise: `${ rec.name } has no filling child sizing (${ SIZING } '${ FILL_SIZE }') to span the row of ${ nodes[ rec.parent ].name }; a framework setting is needed` };
+	}
+	const held = node.attributes?.[ SIZING ] && 'object' === typeof node.attributes[ SIZING ] ? node.attributes[ SIZING ] : {};
+	const clash = full.filter( ( w ) => ! [ undefined, '', null, FILL_SIZE ].includes( held[ TIER_OF[ w ] ] ) );
+	if ( clash.length ) {
+		return { raise: `${ SIZING } already holds ${ JSON.stringify( held ) }, so the full width at ${ clash.join( ', ' ) } is not written over it` };
+	}
+	const modes = { ...held, ...Object.fromEntries( full.map( ( w ) => [ TIER_OF[ w ], FILL_SIZE ] ) ) };
+	commit( out, { rec, node, row, prop: 'width', res: { writes: [ { attr: SIZING, value: modes } ], included: Object.fromEntries( full.map( ( w ) => [ w, '100%' ] ) ) }, how: 'dimension', note: `the draft declares width 100% at ${ full.join( ', ' ) } and ${ nodes[ rec.parent ].name } lays its children out in a flex row, where an item sizes to its content, so the child sizing fills the row` } );
+	out.notes.push( `${ row.node } ${ rec.name } width: filling child sizing at ${ full.map( ( w ) => TIER_OF[ w ] ).join( ', ' ) }` );
+	return { answered: full };
 }
