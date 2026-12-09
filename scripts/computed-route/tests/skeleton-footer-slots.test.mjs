@@ -13,7 +13,8 @@ import { loadFacts, decisionsProblems } from '../lib/skeleton-facts.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
 import { skeletonProblems } from '../lib/fill-skeleton.mjs';
 import { lintSkeleton } from '../lint.mjs';
-import { footerPlan, sideBySide } from '../lib/skeleton-footer-slots.mjs';
+import { footerPlan, sideBySide, rootAnchored } from '../lib/skeleton-footer-slots.mjs';
+import { anchorFor } from '../lib/layer-box.mjs';
 
 const require = createRequire( import.meta.url );
 const shape = require( '../../lib/surface-tree-shape.js' );
@@ -24,6 +25,8 @@ const facts = () => loadFacts( { db, client: 'eye-care-ward-end', repo: REPO, si
 const num = ( key ) => Number( /\/(\d+)#/.exec( key )[ 1 ] );
 const place = ( x, y, w, h ) => { const b = { x, y, w, h }; return { 375: b, 768: b, 1440: b }; };
 const FIXED = { 375: 'fixed', 768: 'fixed', 1440: 'fixed' };
+const ABS = { 375: 'absolute', 768: 'absolute', 1440: 'absolute' };
+const REL = { 375: 'relative', 768: 'relative', 1440: 'relative' };
 const el = ( key, parentKey, tag, words = '', x = {} ) => ( { key, parentKey, depth: x.depth ?? 1, tag, template: 'Root', tpl: num( key ), attrs: x.attrs || {}, words, allText: words, membership: [], srcTag: tag, srcOwnText: words, snippet: `<${ tag } data-dc-tpl="${ num( key ) }">${ words }</${ tag }>`, box: x.box || place( 0, 100, 400, 100 ), visible: { 375: true, 768: true, 1440: true }, display: x.display || 'block', flexDirection: 'row', screenshots: {}, ...( x.position ? { position: x.position } : {} ), ...( x.strip ? { strip: x.strip } : {} ) } );
 
 // A link group: a column div (n) holding a heading (n+1) and a link (n+2), drawn at the given box.
@@ -241,4 +244,68 @@ test( 'with the rule\'s slot attribute removed, the footer is built as before an
 	assert.ok( r.problems.some( ( p ) => p.startsWith( 'Root/30#0' ) && /no row: rules\.footerSlots names no slot attribute/.test( p ) ), JSON.stringify( r.problems ) );
 	assert.ok( rows( r ).every( ( n ) => undefined === n.attributes?.rowSlot ) );
 	assert.ok( flat( r.skeleton ).some( ( n ) => 'Root/2#0' === n.draftRef?.tpl ), 'the content is still built' );
+} );
+
+// A footer root the draft positions (position: relative), and bare layers inside it: a 5px gradient bar along its top edge and a
+// glow disc off its top-right corner, both absolute against the root.
+const posRoot = () => el( 'Root/1#0', null, 'footer', '', { depth: 0, box: place( 0, 100, 400, 300 ), position: REL } );
+const layer = ( n, parent, style, x = {} ) => el( `Root/${ n }#0`, parent, 'span', '', { depth: x.depth ?? 1, attrs: { 'aria-hidden': 'true', style }, position: x.position ?? ABS, box: x.box ?? place( 0, 100, 400, 5 ) } );
+const BAR = 'position: absolute; left: 0px; right: 0px; top: 0px; height: 5px; background: linear-gradient(90deg, rgb(216, 202, 80) 0%, rgb(10, 126, 168) 100%);';
+const GLOW = 'position: absolute; right: -180px; top: -180px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(46, 173, 226, 0.16), rgba(46, 173, 226, 0) 70%); pointer-events: none;';
+const onRoot = ( r ) => r.skeleton[ 0 ].innerBlocks.filter( ( n ) => 'sgs/site-footer-row' !== n.name );
+
+test( 'MUST FAIL: a decorative layer the footer root positions stays on the root after the three rows, drawn against the whole footer, not in the bottom row', () => {
+	const r = run( inv( [ posRoot(), layer( 60, 'Root/1#0', BAR ), layer( 61, 'Root/1#0', GLOW, { box: place( 220, -80, 520, 520 ) } ), ...grid(), ...strip( 20, 300, 'Legal' ) ] ) );
+	assert.deepEqual( rows( r ).map( ( n ) => n.name ), [ 'sgs/site-footer-row', 'sgs/site-footer-row', 'sgs/site-footer-row', 'sgs/decorative-image', 'sgs/decorative-image' ], 'the rows, then the layers in document order' );
+	assert.deepEqual( onRoot( r ).map( ( n ) => n.draftRef?.tpl ), [ 'Root/60#0', 'Root/61#0' ] );
+	assert.deepEqual( [ slotOf( r, 'Root/60#0' ), slotOf( r, 'Root/61#0' ) ], [ null, null ], 'no row holds a layer' );
+	assert.equal( rows( r )[ 2 ].draftRef?.tpl, 'Root/20#0', 'the bottom row is the strip alone' );
+	assert.deepEqual( rows( r )[ 2 ].innerBlocks.map( ( n ) => n.draftRef?.tpl ).filter( ( t ) => /Root\/6[01]#/.test( t ) ), [] );
+	assert.deepEqual( r.problems, [] );
+	shaped( r );
+	assert.deepEqual( skeletonProblems( r.skeleton ), [] );
+	assert.deepEqual( lintSkeleton( r.skeleton, db ), [] );
+	assert.equal( anchorFor( r.skeleton[ 0 ].name ), 'section', 'Fill anchors a layer on the footer to the whole footer (anchorTo section), which the footer lifts to its root' );
+	assert.equal( anchorFor( 'sgs/site-footer-row' ), null, 'a layer inside a row is placed against its row' );
+} );
+
+test( 'a fixed layer, a layer under an unpositioned root and a floating control the footer does not accept stay in the bottom row (the root rule does not fire)', () => {
+	const fixed = run( inv( [ posRoot(), layer( 60, 'Root/1#0', BAR.replace( 'absolute', 'fixed' ), { position: FIXED } ), ...grid() ] ) );
+	assert.deepEqual( [ slotOf( fixed, 'Root/60#0' ), onRoot( fixed ).length ], [ 'bottom', 0 ], 'a fixed layer paints against the screen' );
+	const unpositioned = run( inv( [ root(), layer( 60, 'Root/1#0', BAR ), ...grid() ] ) );
+	assert.deepEqual( [ slotOf( unpositioned, 'Root/60#0' ), onRoot( unpositioned ).length ], [ 'bottom', 0 ], 'an unpositioned root is not the layer\'s containing block' );
+	const control = run( inv( [ posRoot(), el( 'Root/60#0', 'Root/1#0', 'a', 'Back to top', { attrs: { href: '#top' }, position: ABS, box: place( 340, 340, 40, 40 ) } ), ...grid() ] ) );
+	assert.deepEqual( [ slotOf( control, 'Root/60#0' ), onRoot( control ).length ], [ 'bottom', 0 ], 'a control is no block the footer takes beside its rows' );
+	shaped( fixed );
+	shaped( control );
+} );
+
+test( 'MUST FAIL: rootAnchored: absolute at every drawn width, never fixed, with the root positioned and every element between static', () => {
+	const r = posRoot();
+	const mid = ( pos ) => el( 'Root/70#0', 'Root/1#0', 'div', '', { position: pos } );
+	const deep = layer( 71, 'Root/70#0', BAR, { depth: 2 } );
+	const byKey = ( ...els ) => new Map( els.map( ( x ) => [ x.key, x ] ) );
+	const direct = layer( 60, 'Root/1#0', BAR );
+	assert.equal( rootAnchored( direct, r, { byKey: byKey( r, direct ) } ), true, 'a child of the root' );
+	assert.equal( rootAnchored( deep, r, { byKey: byKey( r, mid( { 375: 'static', 768: 'static', 1440: 'static' } ), deep ) } ), true, 'through a static element' );
+	assert.equal( rootAnchored( deep, r, { byKey: byKey( r, mid( REL ), deep ) } ), false, 'a positioned element between is its containing block' );
+	assert.equal( rootAnchored( deep, r, { byKey: byKey( r, mid( { 375: 'static', 768: 'relative', 1440: 'static' } ), deep ) } ), false, 'at one width is enough' );
+	const unpos = { ...r, position: { 375: 'relative', 768: 'static', 1440: 'relative' } };
+	assert.equal( rootAnchored( direct, unpos, { byKey: byKey( unpos, direct ) } ), false, 'the root must be positioned at every width the layer is drawn' );
+	const once = { ...direct, position: { 375: 'static', 768: 'absolute', 1440: 'absolute' } };
+	assert.equal( rootAnchored( once, r, { byKey: byKey( r, once ) } ), false, 'absolute at only some widths' );
+	const hidden = { ...once, visible: { 375: false, 768: true, 1440: true } };
+	assert.equal( rootAnchored( hidden, r, { byKey: byKey( r, hidden ) } ), true, 'a width the layer is not drawn at does not count' );
+	assert.equal( rootAnchored( direct, r, { byKey: byKey( r, direct ), declared: () => 'fixed' } ), false, 'declared fixed' );
+	const stray = layer( 62, 'Root/99#0', BAR );
+	assert.equal( rootAnchored( stray, r, { byKey: byKey( r, stray ) } ), false, 'an element outside the root' );
+	assert.equal( rootAnchored( direct, null, { byKey: byKey( r, direct ) } ), false, 'no root' );
+} );
+
+test( 'MUST FAIL: the surface shape check takes a block the root\'s allowedBlocks names beside its rows and refuses any other', () => {
+	const rowsOf = ( extra ) => [ { name: 'sgs/site-footer', innerBlocks: [ ...[ 'top', 'columns', 'bottom' ].map( ( s ) => ( { name: 'sgs/site-footer-row', attributes: { rowSlot: s }, innerBlocks: [] } ) ), extra ] } ];
+	assert.deepEqual( shape.besideBlocks( 'sgs/site-footer' ), [ 'sgs/decorative-image' ] );
+	assert.deepEqual( shape.slottedRootProblems( rowsOf( { name: 'sgs/decorative-image', attributes: {}, innerBlocks: [] } ) ), [] );
+	assert.ok( shape.slottedRootProblems( rowsOf( { name: 'sgs/text', attributes: {}, innerBlocks: [] } ) ).some( ( p ) => /holds row 4 \(sgs\/text\), but its only rows are sgs\/site-footer-row/.test( p ) ) );
+	assert.deepEqual( shape.besideBlocks( 'sgs/site-header' ).includes( 'sgs/decorative-image' ), false, 'the header takes no layer' );
 } );

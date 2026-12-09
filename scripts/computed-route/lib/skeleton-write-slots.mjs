@@ -127,7 +127,7 @@ export function makeSlotRows( ctx ) {
 		}
 		record( x, { action: 'unwrap', rule: 'footerSlots', source: 'rule footerSlots', reason: "a wrapper of the footer's stacked bands: its bands are the footer's rows", confidence: 1, candidates: [] } );
 	}
-	const buildFooterRows = ( e, block ) => footerRowsOf( e, block, { R, m, inventory, contentAttrs, base, record, hosts, buildChildren: w.buildChildren, buildNode: w.buildNode, slotProblems, declared: declaredPosition, setStripRoots: ( keys ) => ( ctx.stripRoots = keys ), unwrap: ( x ) => unwrapThrough( x, block ) } );
+	const buildFooterRows = ( e, block ) => footerRowsOf( e, block, { R, m, inventory, contentAttrs, base, record, hosts, buildChildren: w.buildChildren, buildNode: w.buildNode, slotProblems, declared: declaredPosition, classify: ( x ) => cls.classify( x, block ), accepts: facts.composition?.[ block ]?.accepts || [], setStripRoots: ( keys ) => ( ctx.stripRoots = keys ), unwrap: ( x ) => unwrapThrough( x, block ) } );
 
 	// An element a rule unwraps whose rule names a hostSetting (widthWrapper: the block sets its own width), or whose verdict
 	// names one (heroInner: the hero's content column), is the draft element of that setting's calibrated slot on the block it

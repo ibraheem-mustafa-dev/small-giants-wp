@@ -178,5 +178,95 @@
 		"find": "|| facts.attr( r.footerSlots.rowBlock, a ).css_property ).forEach",
 		"replace": ").forEach",
 		"why": "a style setting in stackedRow would be accepted, so the skeleton would carry a style value"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "const onRoot = plan.floating.filter( ( x ) => {",
+		"replace": "const onRoot = [].filter( ( x ) => {",
+		"why": "a layer the root positions would go in the bottom row (IN-015)"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "return c.accepts.includes( b ) && rootAnchored( x, e, { byKey, declared: c.declared } );",
+		"replace": "return rootAnchored( x, e, { byKey, declared: c.declared } );",
+		"why": "a floating control the footer does not accept would leave the bottom row"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "return c.accepts.includes( b ) && rootAnchored( x, e, { byKey, declared: c.declared } );",
+		"replace": "return c.accepts.includes( b );",
+		"why": "a fixed layer, or one under an unpositioned root, would stay on the root"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "...onRoot.flatMap( ( x ) => c.buildNode( x, block ) ).filter( Boolean ),",
+		"replace": "",
+		"why": "the layers kept off the rows would be lost"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "if ( ! root || ! at.length || 'fixed' === String( declared( k ) ?? '' ).trim() || ! at.every( ( w ) => 'absolute' === pos( k, w ) ) ) {",
+		"replace": "if ( ! root || ! at.length || ! at.every( ( w ) => 'absolute' === pos( k, w ) ) ) {",
+		"why": "a layer declared fixed would count as the root's"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "! at.every( ( w ) => 'absolute' === pos( k, w ) ) ) {",
+		"replace": "! at.some( ( w ) => 'absolute' === pos( k, w ) ) ) {",
+		"why": "a layer absolute at only some widths would count as the root's"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "const at = widthsOf( k ).filter( ( w ) => drawnAt( k, w ) );",
+		"replace": "const at = widthsOf( k );",
+		"why": "a width the layer is not drawn at would count"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "return !! p && at.every( ( w ) => 'static' !== pos( root, w ) && between.every( ( x ) => 'static' === pos( x, w ) ) );",
+		"replace": "return !! p && at.every( ( w ) => between.every( ( x ) => 'static' === pos( x, w ) ) );",
+		"why": "an unpositioned root would be the containing block"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "return !! p && at.every( ( w ) => 'static' !== pos( root, w ) && between.every( ( x ) => 'static' === pos( x, w ) ) );",
+		"replace": "return !! p && at.every( ( w ) => 'static' !== pos( root, w ) );",
+		"why": "a positioned element between would not be the containing block"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "return !! p && at.every(",
+		"replace": "return at.every(",
+		"why": "an element outside the root would count as the root's"
+	},
+	{
+		"file": "lib/skeleton-footer-slots.mjs",
+		"find": "\tconst pos = ( x, w ) => String( x?.position?.[ w ] ?? 'static' ).trim();",
+		"replace": "\tconst pos = ( x, w ) => String( x?.position?.[ w ] ?? 'relative' ).trim();",
+		"why": "a missing computed position would not be CSS's initial static"
+	},
+	{
+		"file": "../lib/surface-tree-shape.js",
+		"find": "const got = ( Array.isArray( root.innerBlocks ) ? root.innerBlocks : [] ).filter( ( b ) => ! ( b && beside.includes( b.name ) ) );",
+		"replace": "const got = Array.isArray( root.innerBlocks ) ? root.innerBlocks : [];",
+		"why": "the shape check would refuse the footer's layers"
+	},
+	{
+		"file": "../lib/surface-tree-shape.js",
+		"find": "out.push( ...rowProblems( root, rows, besideBlocks( expected, opts.blocksDir ) ) );",
+		"replace": "out.push( ...rowProblems( root, rows, [] ) );",
+		"why": "the shape check would not read the root's allowedBlocks"
+	},
+	{
+		"file": "../lib/surface-tree-shape.js",
+		"find": ".filter( ( b ) => b !== rows[ 0 ].name );",
+		"replace": ";",
+		"why": "the row block would be listed beside itself"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"sectionAnchorBlocks\": [ \"sgs/hero\", \"sgs/site-footer\" ],",
+		"replace": "\"sectionAnchorBlocks\": [ \"sgs/hero\" ],",
+		"why": "a layer on the footer would not be anchored to the whole footer"
 	}
 ]

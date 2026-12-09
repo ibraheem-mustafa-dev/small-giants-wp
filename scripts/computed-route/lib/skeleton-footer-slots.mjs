@@ -2,7 +2,8 @@
 // `top`, `columns` and `bottom` (plugins/sgs-blocks/src/blocks/site-footer/edit.js::TEMPLATE). The columns row is the
 // footer's grid of link groups; an in-flow direct child of the footer root stacked wholly above it is the top row's content
 // and one stacked wholly below it is the bottom row's; a floating element (declared or computed fixed or absolute: a chat
-// button, a back-to-top control, a global modal surface) paints the same from any row, so it goes in the bottom row.
+// button, a back-to-top control, a global modal surface) paints the same from any row, so it goes in the bottom row, except a
+// layer the root itself positions (rootAnchored) whose block the footer accepts beside its rows, which stays on the root.
 // Signals are universal: position, rendering, box geometry, and what an element holds (links, headings, lists). Never a
 // surface name, a class, a client name or a pixel value. The pure part is `footerPlan`; the proposal part is
 // `buildFooterRows`, which takes the writer's closure helpers so that skeleton-propose.mjs stays small.
@@ -16,6 +17,25 @@ const widest = ( el ) => widthsOf( el ).filter( ( w ) => drawnAt( el, w ) ).sort
 
 // An element that is out of the flow: declared fixed or absolute, or computed so at a width it renders at.
 export const isFloating = ( k, declared = () => null ) => isOut( declared( k ) ) || widthsOf( k ).some( ( w ) => drawnAt( k, w ) && isOut( k.position?.[ w ] ) );
+
+// An element the footer root itself positions: absolute (never fixed) at every width it is drawn, declared and computed, and
+// its containing block is the root, which is positioned at each of those widths with every element between the two static.
+// Such an element is drawn against the whole footer, so it belongs to the root, not to a row (a row would become its
+// containing block). `byKey` maps an element key to its element; a missing computed position is CSS's initial `static`.
+export function rootAnchored( k, root, { byKey, declared = () => null } ) {
+	const at = widthsOf( k ).filter( ( w ) => drawnAt( k, w ) );
+	const pos = ( x, w ) => String( x?.position?.[ w ] ?? 'static' ).trim();
+	if ( ! root || ! at.length || 'fixed' === String( declared( k ) ?? '' ).trim() || ! at.every( ( w ) => 'absolute' === pos( k, w ) ) ) {
+		return false;
+	}
+	const between = [];
+	let p = byKey.get( k.parentKey );
+	while ( p && p.key !== root.key ) {
+		between.push( p );
+		p = byKey.get( p.parentKey );
+	}
+	return !! p && at.every( ( w ) => 'static' !== pos( root, w ) && between.every( ( x ) => 'static' === pos( x, w ) ) );
+}
 
 // The elements of a list that sit side by side with another of the list at desktop: separate columns of one row (their
 // horizontal extents do not overlap and their vertical extents do).
@@ -77,8 +97,9 @@ export function footerPlan( kids, { subtree, kidsOf, declared = () => null } ) {
 }
 
 // The proposal part. c: { R, m, inventory, contentAttrs, base, record, hosts, buildChildren, buildNode, slotProblems,
-// setStripRoots, declared, unwrap }; unwrap( x ) records an element the plan read through as unwrapped (as the writer
-// unwraps any wrapper, so a width wrapper still gives its host its width slot). Returns the three row nodes for the footer root `e`, or the ordinary children when the rule
+// setStripRoots, declared, classify, accepts, unwrap }; classify( x ) is the writer's verdict for x under the footer block and
+// accepts the blocks the footer block takes as children; unwrap( x ) records an element the plan read through as unwrapped (as the writer
+// unwraps any wrapper, so a width wrapper still gives its host its width slot). Returns the three row nodes for the footer root `e` followed by the layers that stay on it, or the ordinary children when the rule
 // names no slot attribute (each element that would have had a row is a problem).
 export function buildFooterRows( e, block, c ) {
 	const F = c.R.footerSlots;
@@ -147,10 +168,21 @@ export function buildFooterRows( e, block, c ) {
 		row.attributes[ F.slotAttribute ] = slot;
 		return row;
 	};
-	const floats = [ ...plan.floating, ...beside ];
+	// A floating element the root itself positions (rootAnchored) whose block the footer block accepts beside its rows (a
+	// decorative layer: block_composition.accepts_allowed_blocks) stays on the root after the rows, drawn against the whole
+	// footer as the draft draws it; any other floating element (fixed, or placed against an element inside the footer, or a
+	// block the footer does not accept) paints the same from any row and goes in the bottom row.
+	const onRoot = plan.floating.filter( ( x ) => {
+		const b = c.classify( x ).candidates?.[ 0 ]?.block;
+		return c.accepts.includes( b ) && rootAnchored( x, e, { byKey, declared: c.declared } );
+	} );
+	const floats = [ ...plan.floating.filter( ( x ) => ! onRoot.includes( x ) ), ...beside ];
 	return [
-		plan.top.length ? rowOf( 'top', plan.top ) : rowNode( 'top', [] ),
-		plan.columns.length ? rowOf( 'columns', plan.columns ) : rowNode( 'columns', [] ),
-		plan.bottom.length || floats.length ? rowOf( 'bottom', plan.bottom, floats ) : rowNode( 'bottom', [] ),
-	].map( stackRow );
+		...[
+			plan.top.length ? rowOf( 'top', plan.top ) : rowNode( 'top', [] ),
+			plan.columns.length ? rowOf( 'columns', plan.columns ) : rowNode( 'columns', [] ),
+			plan.bottom.length || floats.length ? rowOf( 'bottom', plan.bottom, floats ) : rowNode( 'bottom', [] ),
+		].map( stackRow ),
+		...onRoot.flatMap( ( x ) => c.buildNode( x, block ) ).filter( Boolean ),
+	];
 }

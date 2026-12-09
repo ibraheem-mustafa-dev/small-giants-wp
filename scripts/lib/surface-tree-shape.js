@@ -4,7 +4,8 @@
  *
  * Pure, browser-free check that a header or footer block tree has the shape SGS's template-locked posts demand:
  * exactly one root block (`sgs/site-header` / `sgs/site-footer`) that holds its template's row blocks, each with its
- * `rowSlot`, in the template's order (Spec 37 FR-37-46).
+ * `rowSlot`, in the template's order (Spec 37 FR-37-46), and beside them only a block its `block.json` `allowedBlocks` names
+ * (the footer's decorative layers, Spec 37 FR-37-57).
  *
  * The rows come from each container's own `src/blocks/<block>/edit.js::TEMPLATE`, read by parsing (FP-1: no hand-written
  * slot list). A container counts as slotted when its TEMPLATE is one row block type repeated, every entry carrying a
@@ -123,10 +124,28 @@ function slottedContainers( blocksDir = DEFAULT_BLOCKS_DIR ) {
 
 const label = ( b, i ) => `row ${ i + 1 } (${ b && b.name })`;
 
-// The problems of one root block against its template rows.
-function rowProblems( root, rows ) {
+/**
+ * The blocks a slotted container takes beside its rows: its `block.json` `allowedBlocks` other than the row block (the
+ * footer's decorative layers), or [] when it names none.
+ * @param {string} name The container's block name.
+ * @param {string} blocksDir `plugins/sgs-blocks/src/blocks` (or a fixture of the same shape).
+ */
+function besideBlocks( name, blocksDir = DEFAULT_BLOCKS_DIR ) {
+	const rows = slottedContainers( blocksDir ).get( name );
+	for ( const dir of rows ? fs.readdirSync( blocksDir ) : [] ) {
+		const meta = path.join( blocksDir, dir, 'block.json' );
+		const json = fs.existsSync( meta ) ? JSON.parse( fs.readFileSync( meta, 'utf8' ) ) : null;
+		if ( json && name === json.name ) {
+			return ( Array.isArray( json.allowedBlocks ) ? json.allowedBlocks : [] ).filter( ( b ) => b !== rows[ 0 ].name );
+		}
+	}
+	return [];
+}
+
+// The problems of one root block against its template rows; a block in `beside` (besideBlocks) may sit among them.
+function rowProblems( root, rows, beside = [] ) {
 	const out = [];
-	const got = Array.isArray( root.innerBlocks ) ? root.innerBlocks : [];
+	const got = ( Array.isArray( root.innerBlocks ) ? root.innerBlocks : [] ).filter( ( b ) => ! ( b && beside.includes( b.name ) ) );
 	const rowName = rows[ 0 ].name;
 	const want = rows.map( ( r ) => r.rowSlot );
 	const slotOf = ( b ) => ( b && b.attributes && 'string' === typeof b.attributes.rowSlot && b.attributes.rowSlot ? b.attributes.rowSlot : null );
@@ -173,7 +192,7 @@ function surfaceTreeProblems( tree, expected, opts = {} ) {
 	}
 	const rows = slottedContainers( opts.blocksDir ).get( expected );
 	if ( root && rows ) {
-		out.push( ...rowProblems( root, rows ) );
+		out.push( ...rowProblems( root, rows, besideBlocks( expected, opts.blocksDir ) ) );
 	}
 	return out;
 }
@@ -221,4 +240,4 @@ function lockedTemplateProblems( tree, settings, opts = {} ) {
 	return surfaceTreeProblems( tree, template[ 0 ][ 0 ], opts );
 }
 
-module.exports = { slottedContainers, surfaceTreeProblems, slottedRootProblems, lockedTemplateProblems, rowsOfSource };
+module.exports = { slottedContainers, besideBlocks, surfaceTreeProblems, slottedRootProblems, lockedTemplateProblems, rowsOfSource };
