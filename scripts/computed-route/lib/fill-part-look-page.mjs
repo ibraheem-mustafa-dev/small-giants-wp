@@ -738,8 +738,8 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 	// the parts with no locator. Each target takes the first locator, in this grammar, that finds exactly its shown elements from a
 	// part already found: inside a found part's elements (by role, kind of text and own text, then looser; its order among them
 	// and how many each holds), holding two or more of them (holderOf all, then each), or beside them (the nearest earlier or later sibling of the
-	// kind). The nearest found part is tried first, and a derived
-	// part is a found part in the next round. Returns { derived: { part: locator }, why: { part: reason } }.
+	// kind), or, when a found part's elements are exactly its own, the same as that part. The nearest found part is tried first;
+	// every locator that finds exactly the part is kept, strictest first (`any`), and a derived part is a found part in the next round. Returns { derived: { part: locator }, why: { part: reason } }.
 	function deriveHere( { selectors, seeds, targets, rounds = 3 } ) {
 		const truth = ( name ) => {
 			try {
@@ -757,7 +757,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		const signatures = ( e ) => {
 			const tag = e.tagName.toLowerCase();
 			const base = { role: [ roleOf( e ) ] };
-			const list = [ ...( GRAPHIC.has( tag ) ? [ { tag: [ tag ] } ] : [] ), { ...base, text: kindOf( e ), ownText: ownText( e ) }, { ...base, text: kindOf( e ) }, base ];
+			// Last, the kind of text and own words with no role: the draft may draw a list item or a link of the block as a plain box.
+			const loose = '' === base.role[ 0 ] ? [] : [ { text: kindOf( e ), ownText: ownText( e ) } ];
+			const list = [ ...( GRAPHIC.has( tag ) ? [ { tag: [ tag ] } ] : [] ), { ...base, text: kindOf( e ), ownText: ownText( e ) }, { ...base, text: kindOf( e ) }, base, ...loose ];
 			return 'input' === tag ? list.map( ( m ) => ( { ...m, inputType: [ ( e.getAttribute( 'type' ) || '' ).toLowerCase() ] } ) ) : list;
 		};
 		const depth = ( e, a ) => {
@@ -785,8 +787,10 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 					const d = Math.min( ...els.flatMap( ( r ) => [ depth( want[ 0 ], r ), depth( r, want[ 0 ] ), r.parentElement === want[ 0 ].parentElement ? 1 : Infinity ] ).filter( ( x ) => x > 0 ) );
 					return { L, els, d };
 				} ).filter( ( x ) => x.d < Infinity ).sort( ( a, b ) => a.d - b.d );
-				const tries = [];
-				for ( const { L, els } of near ) {
+				// A part whose elements are exactly a found part's is that part under another name: it reads wherever that part reads.
+				const twin = [ ...found ].find( ( L ) => same( locate( spec.parts[ L ], `p:${ L }` ), want ) );
+				const tries = twin ? [ { sameAs: twin } ] : [];
+				for ( const { L, els } of twin ? [] : near ) {
 					if ( want.every( ( e ) => els.some( ( r ) => r !== e && r.contains( e ) ) ) ) {
 						for ( const m of signatures( want[ 0 ] ) ) {
 							const per = els.map( ( r ) => descendants( r ).filter( ( el ) => shown( el ) && test( el, m ) ) );
@@ -814,7 +818,10 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 						}
 					}
 				}
-				const hit = tries.find( ( c, i ) => same( locate( c, `d:${ t }:${ round }:${ i }` ), want ) );
+				// Every locator that finds exactly the part here is kept, strictest first: the draft draws the part in its own markup, so
+				// it reads at the first of them that finds anything there.
+				const hits = tries.filter( ( c, i ) => same( locate( c, `d:${ t }:${ round }:${ i }` ), want ) );
+				const hit = 1 < hits.length ? { any: hits } : hits[ 0 ];
 				if ( hit ) {
 					derived[ t ] = hit;
 					spec.parts[ t ] = hit;

@@ -50,15 +50,23 @@ export async function deriveAcross( page, { selectors, seeds, targets, widths = 
 		for ( const [ t, l ] of Object.entries( r.derived ) ) {
 			derived[ t ] = { ...l, ...tag };
 		}
-		for ( const [ t, reason ] of Object.entries( r.why ) ) {
-			why[ t ] = ! why[ t ] || NOT_DRAWN === why[ t ] ? reason : why[ t ];
-		}
+		why = keepReasons( why, r.why );
 	}
 	Object.keys( derived ).forEach( ( t ) => delete why[ t ] );
 	return { derived, why };
 }
 
 const NOT_DRAWN = 'the block draws no shown element of the part on this page';
+
+// The reasons a part was not derived, merged over widths or views: a later reason replaces one only when the earlier says the part
+// was not drawn there, so a part drawn on one view and not on the next keeps the reason the view that draws it gave.
+export function keepReasons( why, next ) {
+	const out = { ...why };
+	for ( const [ t, reason ] of Object.entries( next ) ) {
+		out[ t ] = ! out[ t ] || NOT_DRAWN === out[ t ] ? reason : out[ t ];
+	}
+	return out;
+}
 
 // Derives on the live page at each of `widths` (DERIVE_WIDTHS). `open` stands in for openLivePage (tests).
 export async function deriveOnLive( { base, pagePath, product = null, openDrawer = false, selectors, seeds, targets, widths = DERIVE_WIDTHS, headed = false, open = openLivePage, chromium: given = null } ) {
@@ -104,8 +112,8 @@ export async function deriveOnLiveSignedIn( { base, pagePath, login, orderView =
 			await page.evaluate( () => document.fonts && document.fonts.ready ).catch( () => {} );
 			await page.waitForTimeout( 900 );
 			const r = await deriveAcross( page, { selectors, seeds, targets: left, widths, derived, tag: p === orderView ? { view: 'detail' } : {} } );
-			// A reason from a later view replaces an earlier one only for a part still not derived.
-			why = { ...why, ...r.why };
+			// A part not drawn on a later view keeps the reason a view that draws it gave.
+			why = keepReasons( why, r.why );
 		}
 	} finally {
 		await browser.close();

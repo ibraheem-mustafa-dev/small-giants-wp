@@ -5,7 +5,10 @@ import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
 import { findPartsInPage } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { deriveAcross, deriveInputs, liveSpec, withDerived } from '../lib/part-look-derive.mjs';
+import { deriveAcross, deriveInputs, keepReasons, liveSpec, withDerived } from '../lib/part-look-derive.mjs';
+
+// The strictest locator a derived part keeps (a part several locators find exactly keeps them all, `any`, strictest first).
+const first = ( l ) => ( l?.any ? l.any[ 0 ] : l );
 
 // The block as the clone renders it: its own classes name every part.
 const LIVE = `<!doctype html><body><main><div class="acc"><div class="col">
@@ -58,11 +61,11 @@ test( 'MUST FAIL before derived locators: the form, its rows, its heading and th
 	const { seeds, targets } = deriveInputs( { handParts: HAND, partNames: [ 'fieldInput', ...TARGETS ], selectors: SELECTORS } );
 	assert.deepEqual( seeds, [ 'fieldInput', 'fieldLabel', 'loginButton' ] );
 	const { derived, why } = await deriveOn( LIVE, seeds, targets );
-	assert.deepEqual( derived.authForm, { holderOf: { part: 'fieldInput', of: 'all', holds: 2 } } );
-	assert.deepEqual( derived.loginRow, { holderOf: { part: 'fieldInput', of: 'each' } } );
-	assert.equal( derived.authHeading.besidePart.part, 'authForm' );
-	assert.equal( derived.authHeading.besidePart.side, -1 );
-	assert.ok( derived.loginLink, why.loginLink );
+	assert.deepEqual( first( derived.authForm ), { holderOf: { part: 'fieldInput', of: 'all', holds: 2 } } );
+	assert.deepEqual( first( derived.loginRow ), { holderOf: { part: 'fieldInput', of: 'each' } } );
+	assert.equal( first( derived.authHeading ).besidePart.part, 'authForm' );
+	assert.equal( first( derived.authHeading ).besidePart.side, -1 );
+	assert.ok( first( derived.loginLink ), why.loginLink );
 	const got = await readDraft( withDerived( { anchors: {}, parts: HAND }, derived ).parts, TARGETS );
 	assert.deepEqual( got.authForm.map( ( i ) => i.tag ), [ 'div' ] );
 	assert.match( got.authForm[ 0 ].text, /^Email/ );
@@ -73,11 +76,11 @@ test( 'MUST FAIL before derived locators: the form, its rows, its heading and th
 
 test( 'a part the draft draws more of its kind than the block does is not read by position (expect), and a part the block does not draw is not derived', async () => {
 	const { derived, why } = await deriveOn( LIVE, [ 'fieldInput', 'fieldLabel', 'loginButton' ], TARGETS );
-	assert.ok( derived.loginRememberText, why.loginRememberText );
-	assert.ok( undefined !== derived.loginRememberText.expect || derived.loginRememberText.besidePart || derived.loginRememberText.holderOf );
+	assert.ok( first( derived.loginRememberText ), why.loginRememberText );
+	assert.ok( undefined !== first( derived.loginRememberText ).expect || first( derived.loginRememberText ).besidePart || first( derived.loginRememberText ).holderOf );
 	const got = await readDraft( withDerived( { anchors: {}, parts: HAND }, derived ).parts, [ 'loginRememberText' ] );
 	assert.notDeepEqual( got.loginRememberText.map( ( i ) => i.text ), [ 'Email' ], 'never the first plain words of the form' );
-	assert.equal( derived.menuLink, undefined );
+	assert.equal( first( derived.menuLink ), undefined );
 	assert.match( why.menuLink, /draws no shown element/ );
 } );
 
@@ -136,16 +139,16 @@ test( 'the finder keeps only shown elements of the block\'s markup, never takes 
 test( 'a part is told by its role, kind of text and own words before its role alone, and a list of links stands on its role whatever the count', async () => {
 	const live = '<body><div class="card"><span class="note">Hi</span><div></div><a class="l" href="#">a</a><a class="l" href="#">b</a></div><div class="card"><span class="note">Yo</span><div></div><a class="l" href="#">c</a></div></body>';
 	const { derived } = await deriveOn( live, [ 'card' ], [ 'note', 'links' ], { card: '.card', note: '.note', links: '.l' } );
-	assert.deepEqual( derived.note, { fromPart: 'card', match: { role: [ '' ], text: 'words', ownText: true }, perRoot: true, expect: 1 } );
-	assert.deepEqual( derived.links, { fromPart: 'card', match: { role: [ 'link' ], text: 'words', ownText: true }, perRoot: true } );
+	assert.deepEqual( first( derived.note ), { fromPart: 'card', match: { role: [ '' ], text: 'words', ownText: true }, perRoot: true, expect: 1 } );
+	assert.deepEqual( first( derived.links ), { fromPart: 'card', match: { role: [ 'link' ], text: 'words', ownText: true }, perRoot: true } );
 	const plain = '<body><div class="card"><b class="w">x</b><b class="w">y</b></div><div class="card"><b class="w">z</b></div></body>';
 	const boxes = await deriveOn( plain, [ 'card' ], [ 'words' ], { card: '.card', words: '.w' } );
-	assert.equal( boxes.derived.words, undefined, 'plain boxes whose found parts hold different numbers are not taken by kind' );
+	assert.equal( first( boxes.derived.words ), undefined, 'plain boxes whose found parts hold different numbers are not taken by kind' );
 } );
 
 test( 'a part found from a part derived in the same pass is derived in the next round, and a near part that finds no exact locator says so', async () => {
 	const { derived, why } = await deriveOn( LIVE, [ 'fieldInput', 'fieldLabel', 'loginButton' ], [ 'loginLink', 'lostPasswordRow', 'pw' ], { ...SELECTORS, pw: '.pw, .rem' } );
-	assert.equal( derived.loginLink?.fromPart, 'lostPasswordRow' );
+	assert.equal( first( derived.loginLink )?.fromPart, 'lostPasswordRow' );
 	assert.match( why.pw, /no locator from a found part finds exactly/ );
 	const inputs = deriveInputs( { handParts: { a: {}, z: {} }, partNames: [ 'b' ], selectors: { a: '.a', b: '.b' } } );
 	assert.deepEqual( inputs.seeds, [ 'a' ], 'a hand part the block names no element of is no seed' );
@@ -164,7 +167,7 @@ test( 'MUST FAIL before deriving at each width: a part the block draws only on a
 	assert.equal( wide.derived.iconGlyph, undefined, 'at 1440 the icon is not drawn' );
 	assert.match( wide.why.iconGlyph, /draws no shown element/ );
 	const { derived, why } = await deriveAcross( page, { selectors, seeds: [ 'trigger' ], targets: [ 'iconGlyph' ] } );
-	assert.ok( derived.iconGlyph, 'derived at 375' );
+	assert.ok( first( derived.iconGlyph ), 'derived at 375' );
 	assert.deepEqual( why, {} );
 	assert.equal( page.viewportSize().width, 375 );
 	await page.setContent( DRAFT_PILL );
@@ -196,8 +199,54 @@ test( 'a part derived at a wider width is a found part at a narrower one', async
 	// The phone glyph is reachable only from the button, and the button is derived at 1440 from the first box.
 	await page.setContent( PHONE_ICON( '<div class="box"><button class="tr">Bag<span class="ic"><svg width="18" height="18"></svg></span></button><svg width="9" height="9"></svg></div><div class="box"><svg width="9" height="9"></svg></div>' ) );
 	const { derived, why } = await deriveAcross( page, { selectors: { box: '.box', trigger: '.tr', iconGlyph: '.ic svg' }, seeds: [ 'box' ], targets: [ 'trigger', 'iconGlyph' ] } );
-	assert.equal( derived.trigger?.fromPart, 'box' );
-	assert.deepEqual( derived.iconGlyph, { fromPart: 'trigger', match: { tag: [ 'svg' ] }, perRoot: true } );
+	assert.equal( first( derived.trigger )?.fromPart, 'box' );
+	assert.deepEqual( first( derived.iconGlyph ), { fromPart: 'trigger', match: { tag: [ 'svg' ] }, perRoot: true } );
 	assert.deepEqual( why, {} );
 	await page.setViewportSize( { width: 1440, height: 900 } );
+} );
+
+test( 'MUST FAIL before keeping reasons over views: a part drawn on one view and not on a later one keeps the reason of the view that draws it', () => {
+	const NOT = 'the block draws no shown element of the part on this page';
+	const miss = 'no locator from a found part finds exactly its elements';
+	assert.deepEqual( keepReasons( { row: miss, a: NOT }, { row: NOT, a: miss, b: NOT } ), { row: miss, a: miss, b: NOT } );
+	assert.deepEqual( keepReasons( { row: miss }, { row: 'no found part holds it or sits inside it' } ), { row: miss }, 'a first real reason stands' );
+	const was = { row: NOT };
+	keepReasons( was, { row: miss } );
+	assert.deepEqual( was, { row: NOT }, 'the earlier reasons are not changed in place' );
+} );
+
+const readOn = async ( html, parts, names ) => {
+	await page.setContent( html );
+	return page.evaluate( findPartsInPage, { spec: { anchors: {}, parts }, names, props: [], pages: {} } );
+};
+
+test( 'MUST FAIL before twins: a part whose elements are exactly a found part\'s reads as that part, on the draft too', async () => {
+	const live = '<body><main><ul class="rows"><li class="row">A</li><li class="row">B</li></ul></main></body>';
+	const { derived } = await deriveOn( live, [ 'ordersRows' ], [ 'orderListRow' ], { ordersRows: '.row', orderListRow: '.row' } );
+	assert.deepEqual( derived.orderListRow, { sameAs: 'ordersRows' } );
+	// The draft draws its rows as plain boxes the block's markup would never find, and the hand locator finds them.
+	const parts = withDerived( { anchors: {}, parts: { ordersRows: { from: 'page', match: { tag: [ 'div' ], repeats: true } } } }, derived ).parts;
+	const got = await readOn( '<body><main><section><div>A</div><div>B</div></section></main></body>', parts, [ 'orderListRow' ] );
+	assert.deepEqual( got.orderListRow.map( ( i ) => i.text ), [ 'A', 'B' ] );
+	// Negative control: a part holding only some of a found part's elements is no twin.
+	const one = await deriveOn( '<body><main><ul><li class="row a">A</li><li class="row">B</li></ul></main></body>', [ 'ordersRows' ], [ 'firstRow' ], { ordersRows: '.row', firstRow: '.a' } );
+	assert.ok( one.derived.firstRow, 'a part sharing one element with a found part is still derived its own way' );
+	assert.equal( one.derived.firstRow.sameAs, undefined );
+	// A twin is read only as its twin, never also by a looser locator that happens to find it on the block.
+	const card = await deriveOn( '<body><main><div class="card"><h2 class="t">Hi</h2><p>x</p></div></main></body>', [ 'card', 'title' ], [ 'heading' ], { card: '.card', title: '.t', heading: '.t' } );
+	assert.deepEqual( card.derived.heading, { sameAs: 'title' } );
+} );
+
+test( 'MUST FAIL before keeping every exact locator: the draft reads the part at the first locator that finds it there', async () => {
+	// On the block the note is a list item; the draft draws it as a plain paragraph, which the role locator never finds.
+	const live = '<body><main><div class="card"><ul><li class="note">Due Friday</li></ul><a href="#">Track</a></div></main></body>';
+	const { derived } = await deriveOn( live, [ 'card' ], [ 'note' ], { card: '.card', note: '.note' } );
+	assert.ok( derived.note?.any?.length > 1, JSON.stringify( derived.note ) );
+	assert.deepEqual( derived.note.any[ 0 ].match.role, [ 'listitem' ], 'the strictest locator comes first' );
+	const roleOnly = derived.note.any.findIndex( ( c ) => c.match?.role && undefined === c.match.text );
+	const free = derived.note.any.findIndex( ( c ) => c.match && ! c.match.role );
+	assert.ok( roleOnly >= 0 && free > roleOnly, 'the role-free locator is the loosest, after the role alone' );
+	const draft = '<body><main><div class="c"><p>Due Friday</p><a href="#">Track</a></div></main></body>';
+	const got = await readOn( draft, withDerived( { anchors: {}, parts: { card: { from: 'page', match: { tag: [ 'div' ] }, largest: true } } }, derived ).parts, [ 'note' ] );
+	assert.deepEqual( got.note?.map( ( i ) => i.text ), [ 'Due Friday' ] );
 } );
