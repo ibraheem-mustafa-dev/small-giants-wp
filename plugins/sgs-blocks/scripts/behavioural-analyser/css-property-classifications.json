@@ -21686,6 +21686,14 @@
     },
     {
       "slug": "sgs/label",
+      "attr": "lineThickness",
+      "fields": {
+        "css_property": "height",
+        "css_element": "line"
+      }
+    },
+    {
+      "slug": "sgs/label",
       "attr": "linkUnderline",
       "fields": {
         "css_property": "text-decoration-link",
@@ -48559,9 +48567,16 @@
       "slug": "sgs/label",
       "attr": "dotGap",
       "fields": {
-        "css_property": "gap",
-        "css_layer": "GRID",
-        "css_element": "wrapper"
+        "css_property": "margin",
+        "css_element": "dot"
+      }
+    },
+    {
+      "slug": "sgs/label",
+      "attr": "lineLength",
+      "fields": {
+        "css_property": "width",
+        "css_element": "line"
       }
     },
     {

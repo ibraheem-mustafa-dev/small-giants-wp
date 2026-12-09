@@ -662,20 +662,28 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// included; the declared height for an element read before the values were recorded).
 	const thin = ( e, st ) => everyWidth( e, ( r ) => ( pxOf( r.height ) ?? 99 ) <= ( R.readingProgress?.maxHeightPx ?? 6 ), () => ( px( st.height ) ?? 99 ) <= ( R.readingProgress?.maxHeightPx ?? 6 ) );
 	const markerShape = ( e ) => isMarker( e, m, R.dotMarker, view );
-	// A dot that leads a line of words: the element's only child, a marker (rules.dotMarker) as wide as it is tall at every width
-	// it renders, painting a fill of its own, written before the element's words in the draft's code (its markup opens the
-	// element's content). The words are the element's own.
-	const leadingDot = ( e ) => {
+	// The mark that leads a line of words, or null: the element's only child, a marker (rules.dotMarker) painting a fill of its
+	// own, written before the element's words in the draft's code (its markup opens the element's content); the words are the
+	// element's own. 'dot' when the marker is as wide as it is tall at every width it renders, 'line' when it is wider than it is
+	// tall at every one (a short bar: rules.dotMarker bounds its height and width).
+	const leadingMarkOf = ( e ) => {
 		const kids = m.kids( e );
 		const k = kids[ 0 ];
 		if ( 1 !== kids.length || ! m.words( e ) || ! markerShape( k ) ) {
-			return false;
+			return null;
 		}
 		const both = Object.keys( k.visible || {} ).filter( ( w ) => k.visible[ w ] && e.visible?.[ w ] && k.box?.[ w ] && e.box?.[ w ] );
 		const fill = Object.entries( declared( k, tokens ) ).some( ( [ p, val ] ) => FILL.test( p ) && ! /^(?:none|transparent|rgba\(0,\s*0,\s*0,\s*0\))$/.test( String( val ).trim() ) );
 		const first = /^\s*</.test( String( e.snippet ?? '' ).replace( /^<[^>]*>/, '' ) );
-		return fill && first && both.length > 0 && both.every( ( w ) => Math.abs( k.box[ w ].w - k.box[ w ].h ) <= PX_TOL );
+		if ( ! fill || ! first || ! both.length ) {
+			return null;
+		}
+		if ( both.every( ( w ) => Math.abs( k.box[ w ].w - k.box[ w ].h ) <= PX_TOL ) ) {
+			return 'dot';
+		}
+		return both.every( ( w ) => k.box[ w ].w - k.box[ w ].h > PX_TOL ) ? 'line' : null;
 	};
+	const leadingDot = ( e ) => 'dot' === leadingMarkOf( e );
 	// A line of words led by a dot, on one line at every width it renders (shorter than two lines of its type). Rows of a dot and
 	// words stacked or set in a grid's columns are one list (Bean, 2026-10-19): the list writer takes them before any rule
 	// (lib/skeleton-write-units.mjs), so a dot line the rules see stands alone.
@@ -1098,9 +1106,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const minTrack = R.label?.minTrackingEm ?? 0.06;
 			const caps = everyWidth( e, ( r ) => 'uppercase' === r[ 'text-transform' ] || ( pxOf( r[ 'font-size' ] ) ? ( pxOf( r[ 'letter-spacing' ] ) ?? 0 ) / pxOf( r[ 'font-size' ] ) : 0 ) >= minTrack, () => 'uppercase' === st[ 'text-transform' ] || ( em( st[ 'letter-spacing' ] ) ?? 0 ) >= minTrack );
 			const pill = everyWidth( e, ( r ) => CORNERS.every( ( c ) => ( pxOf( r[ c ] ) ?? 0 ) >= 99 ) && SIDES.some( ( c ) => ( pxOf( r[ c ] ) ?? 0 ) > 0 ), () => ( px( st[ 'border-radius' ] ) ?? 0 ) >= 99 && !! st.padding );
-			// A label whose words a dot leads draws that dot as its own (the dot setting on): the absorbed dot is read at the label's
-			// dot layer (lib/skeleton-conserve-slots.mjs::absorbedSlots).
-			const dotted = R.label?.leadingDot && leadingDot( e ) ? { attributes: structuredClone( R.label.leadingDot.attributes ), wordsOwn: true } : {};
+			// A label whose words a dot or a short bar leads draws that mark as its own (the dot setting on, a bar as the line marker:
+			// rules.label.leadingDot, leadingLine): the absorbed mark is read at the label's marker layer
+			// (lib/skeleton-conserve-slots.mjs::absorbedSlots).
+			const leads = { dot: R.label?.leadingDot, line: R.label?.leadingLine }[ leadingMarkOf( e ) ];
+			const dotted = leads ? { attributes: structuredClone( leads.attributes ), wordsOwn: true } : {};
 			const label = ( caps || pill || line || kicker ) && ! hooks.isColumnLabel( e ) && v( 'label', { block: R.label?.block, ...dotted, ...( kicker && ! ( caps || pill || line ) ? { reason: R.label.beforeHeading.reason } : {} ) } );
 			if ( label ) {
 				return label;

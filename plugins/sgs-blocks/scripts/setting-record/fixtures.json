@@ -698,7 +698,9 @@
 	"sgs/breadcrumbs": {
 		"attributes": {
 			"showCurrentCrumb": true,
-			"showArchiveCrumb": false
+			"showArchiveCrumb": false,
+			"middleCrumbLabel": "Section",
+			"middleCrumbUrl": "/section/"
 		},
 		"checkAttributes": {
 			"showHome": true,
@@ -2029,12 +2031,14 @@
 				{
 					"label": "One",
 					"icon": "star",
-					"iconSource": "lucide"
+					"iconSource": "lucide",
+					"description": "The first choice"
 				},
 				{
 					"label": "Two",
 					"icon": "heart",
-					"iconSource": "lucide"
+					"iconSource": "lucide",
+					"description": "The second choice"
 				}
 			]
 		},
@@ -2598,6 +2602,17 @@
 			"lineRadius": {
 				"dot": true,
 				"markerShape": "line"
+			},
+			"lineLength": {
+				"dot": true,
+				"markerShape": "line"
+			},
+			"lineThickness": {
+				"dot": true,
+				"markerShape": "line"
+			},
+			"markerShape": {
+				"dot": true
 			}
 		},
 		"familyPreconditions": {

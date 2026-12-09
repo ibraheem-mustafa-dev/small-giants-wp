@@ -83,7 +83,6 @@
 						"css:border-style": "borderStyle",
 						"css:border-color": "borderColour",
 						"css:border-color-gradient": "borderColourGradient",
-						"css:gap": "dotGap",
 						"css:-webkit-text-stroke-width": "textStrokeWidth",
 						"css:-webkit-text-stroke-color": "textStrokeColour",
 						"css:font-variant-numeric": "fontVariantNumeric",
@@ -103,7 +102,7 @@
 							}
 						}
 					},
-					"_note": "Single-semantic-element block — the <span> root IS the wrapper (render.php:63, block-level element by contract). `padding` support is declared `false` (spacing.padding=false) — padding is instead the SGS custom object attr `padding` (pill-gated, base + paddingTablet/paddingMobile tiers), not native. No __experimentalBorder support — border-radius is the scalar `borderRadius` attr, and the border is `borderWidth`, `borderStyle`, `borderColour` and `borderColourGradient`, edited with SgsBorderControl. With an end shape (`endShapeLeft`, `endShapeRight`, `endDepth`) the root keeps its border widths with a transparent colour, and the fill and the real border are painted together on the cut `::after` layer, so the cut removes the border along it (includes/helpers-end-shape.php). No box-shadow, no width/height/aspect-ratio attrs — honest gaps (`css:gap` is dotGap, the leading dot's space to the text); label is a small text chip with no image surface beyond `background-color`, which now lives on its own `background` element below (2026-08-22, text/background pseudo-element split) rather than sharing this element — `css:color`'s `background-clip:text` gradient mode would otherwise overwrite/clip a background painted on the SAME node."
+					"_note": "Single-semantic-element block — the <span> root IS the wrapper (render.php:63, block-level element by contract). `padding` support is declared `false` (spacing.padding=false) — padding is instead the SGS custom object attr `padding` (pill-gated, base + paddingTablet/paddingMobile tiers), not native. No __experimentalBorder support — border-radius is the scalar `borderRadius` attr, and the border is `borderWidth`, `borderStyle`, `borderColour` and `borderColourGradient`, edited with SgsBorderControl. With an end shape (`endShapeLeft`, `endShapeRight`, `endDepth`) the root keeps its border widths with a transparent colour, and the fill and the real border are painted together on the cut `::after` layer, so the cut removes the border along it (includes/helpers-end-shape.php). No box-shadow, no width/height/aspect-ratio attrs — honest gaps (dotGap, the leading dot's space to the text, is the dot element's margin-inline-end, declared as its margin: it paints only that side); label is a small text chip with no image surface beyond `background-color`, which now lives on its own `background` element below (2026-08-22, text/background pseudo-element split) rather than sharing this element — `css:color`'s `background-clip:text` gradient mode would otherwise overwrite/clip a background painted on the SAME node."
 				},
 				"background": {
 					"motion": false,
@@ -134,9 +133,24 @@
 						"css:width": "dotSize",
 						"css:height": "dotSize",
 						"css:border-radius": "lineRadius",
-						"css:mask-image": "markerIcon"
+						"css:mask-image": "markerIcon",
+						"css:margin": "dotGap"
 					},
-					"_note": "The opt-in leading dot (`dot`), painted as a decorative `::before` on the label root (render.php): an empty `content`, so the label text stays the accessible text. dotGap (on the label element) is its margin-inline-end to the text."
+					"_note": "The opt-in leading dot (`dot`), painted as a decorative `::before` on the label root (render.php): an empty `content`, so the label text stays the accessible text. dotGap is its margin-inline-end to the text (declared as its margin: it paints only that side)."
+				},
+				"line": {
+					"motion": false,
+					"label": "Line",
+					"order": 4,
+					"clusters": [
+						"layout"
+					],
+					"isWrapper": false,
+					"attrMap": {
+						"css:width": "lineLength",
+						"css:height": "lineThickness"
+					},
+					"_note": "The leading dot drawn as a line (`markerShape` line): the same `::before` as the dot element, sized by lineLength and lineThickness instead of dotSize (render.php). Its colour, gradient and corners are the dot element's settings."
 				}
 			}
 		}

@@ -2,6 +2,8 @@
 // from what the node already shows, written through the resolver; spacing ownership decided per tier from rendered
 // gaps; presence, words and links from calibration; what no setting can hold listed as UNMAPPED, and what lives outside
 // the tree as handover.
+import { leadingGap } from './fill-leading-gap.mjs';
+import { LEADING_LAYER } from './skeleton-conserve-slots.mjs';
 import { blockSchema, LOOSE } from './resolve.mjs';
 import { setAttr, refOf } from './tree.mjs';
 import { knownPaths, OWNED } from './fill-prop.mjs';
@@ -318,7 +320,9 @@ export function fillTree( opts ) {
 			continue;
 		}
 		for ( const target of rec.targets ) {
-			const snaps = snapsOf( st, target.id );
+			// The mark read at the block's leading layer takes the host's flex gap as its space to the words (lib/fill-leading-gap.mjs).
+			const host = LEADING_LAYER === target.slot ? rec.targets.find( ( t ) => '' === t.slot ) : null;
+			const snaps = host ? leadingGap( snapsOf( st, target.id ), snapsOf( st, host.id ) ) : snapsOf( st, target.id );
 			if ( ! Object.keys( snaps ).length ) {
 				continue;
 			}

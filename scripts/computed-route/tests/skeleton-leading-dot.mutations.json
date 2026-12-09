@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "return fill && first && both.length > 0",
-		"replace": "return fill && both.length > 0",
+		"find": "const first = /^\\s*</.test(",
+		"replace": "const first = true || /^\\s*</.test(",
 		"why": "a dot after the words is taken as leading them"
 	},
 	{
@@ -43,14 +43,14 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "{ attributes: structuredClone( R.label.leadingDot.attributes ), wordsOwn: true }",
+		"find": "{ attributes: structuredClone( leads.attributes ), wordsOwn: true }",
 		"replace": "{ wordsOwn: true }",
 		"why": "the label absorbs its dot but never draws it"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "{ attributes: structuredClone( R.label.leadingDot.attributes ), wordsOwn: true }",
-		"replace": "{ attributes: structuredClone( R.label.leadingDot.attributes ) }",
+		"find": "{ attributes: structuredClone( leads.attributes ), wordsOwn: true }",
+		"replace": "{ attributes: structuredClone( leads.attributes ) }",
 		"why": "the label loses its own words to the dot it draws"
 	},
 	{
@@ -108,5 +108,14 @@
 		"why": "the lint lets the leading layer name the node's own element"
 	},
 	{"file": "lib/fill-skeleton.mjs", "find": "delete node.draftSlots[ slot ];", "replace": "void slot;", "why": "a refused pseudo slot stays on the proposed skeleton and stops the surface's Fill"},
-	{"file": "lib/fill-skeleton.mjs", "find": "if ( refusedLayer( slot, finder, node.draftRef, node.draftLayers ) ) {\n\t\t\t\tdelete", "replace": "if ( true ) {\n\t\t\t\tdelete", "why": "every slot is taken off, not only a refused pseudo layer"}
+	{"file": "lib/fill-skeleton.mjs", "find": "if ( refusedLayer( slot, finder, node.draftRef, node.draftLayers ) ) {\n\t\t\t\tdelete", "replace": "if ( true ) {\n\t\t\t\tdelete", "why": "every slot is taken off, not only a refused pseudo layer"},
+	{"file": "lib/skeleton-rules.mjs", "find": "return both.every( ( w ) => k.box[ w ].w - k.box[ w ].h > PX_TOL ) ? 'line' : null;", "replace": "return 'line';", "why": "an upright bar is taken as a line marker"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const leads = { dot: R.label?.leadingDot, line: R.label?.leadingLine }[ leadingMarkOf( e ) ];", "replace": "const leads = { dot: R.label?.leadingDot }[ leadingMarkOf( e ) ];", "why": "a bar-led kicker draws no line marker"},
+	{"file": "lib/skeleton-rules.mjs", "find": "if ( ! fill || ! first || ! both.length ) {", "replace": "if ( ! fill || ! both.length ) {", "why": "a bar after the words is taken as leading them"},
+	{"file": "data/skeleton-decisions.json", "find": "\"attributes\": { \"dot\": true, \"markerShape\": \"line\" },", "replace": "\"attributes\": { \"dot\": true },", "why": "the bar is drawn as a round dot"},
+	{"file": "lib/fill-leading-gap.mjs", "find": "return [ w, row && gap && Number( gap[ 1 ] ) > 0 && 0 === own ?", "replace": "return [ w, gap && Number( gap[ 1 ] ) > 0 && 0 === own ?", "why": "a column host's gap is taken as the mark's margin"},
+	{"file": "lib/fill-leading-gap.mjs", "find": "return [ w, row && gap && Number( gap[ 1 ] ) > 0 && 0 === own ?", "replace": "return [ w, row && gap && Number( gap[ 1 ] ) > 0 ?", "why": "a mark's own margin is overwritten"},
+	{"file": "lib/fill-leading-gap.mjs", "find": "const row = /flex$/.test( display ) && ! /column/.test( String( h?.styles?.[ 'flex-direction' ] ?? '' ) );", "replace": "const row = ! /column/.test( String( h?.styles?.[ 'flex-direction' ] ?? '' ) );", "why": "a block host's gap is taken as the mark's margin"},
+	{"file": "lib/fill-leading-gap.mjs", "find": "const display = String( h?.layoutDisplay || h?.styles?.display || '' );", "replace": "const display = String( h?.styles?.display || '' );", "why": "the laid-out display is ignored"},
+	{"file": "lib/fill-resolve.mjs", "find": "const snaps = host ? leadingGap( snapsOf( st, target.id ), snapsOf( st, host.id ) ) : snapsOf( st, target.id );", "replace": "const snaps = snapsOf( st, target.id );", "why": "Fill never gives the mark the host's gap"}
 ]

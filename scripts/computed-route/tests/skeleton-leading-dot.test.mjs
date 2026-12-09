@@ -23,6 +23,7 @@ import { fillTree } from '../lib/fill-resolve.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { loadCalibration } from '../lib/cache.mjs';
 import { FIXTURE_RECORDS } from '../tools/record-fixtures.mjs';
+import { leadingGap } from '../lib/fill-leading-gap.mjs';
 
 const test = nodeTest;
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
@@ -160,4 +161,71 @@ nodeTest( 'MUST FAIL: Fill reads the dot element at the leading layer into the l
 	const a = tree[ 0 ].attributes;
 	assert.match( String( a.dotColour ), /^(?:#1b7f43|rgb\(27, 127, 67\))$/i, JSON.stringify( a ) );
 	assert.equal( a.dotSize, '8px', JSON.stringify( a ) );
+} );
+
+// A short bar that leads a kicker's words is the label's own marker drawn as a line (rules.label.leadingLine). An Indus page's
+// kicker draws <div style="display:flex;gap:12px;text-transform:uppercase"><span style="width:28px;height:2px;background:#D8CA50"></span>Our heritage</div>:
+// the bar was absorbed into the label but no setting read it (the record never drew the line marker, the label rule took only a
+// round dot), so the clone's kickers had no dash.
+const KICKER = 'Our heritage';
+const bar = ( w = 28, h = 2, x = 0 ) => E( 'span', { style: `width:${ w }px;height:${ h }px;background:#D8CA50;display:inline-block`, box: { x, y: 9, w, h } } );
+const kicker = ( o = {} ) => E( 'div', { words: KICKER, wordsFirst: o.wordsFirst, style: 'display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#0A7EA8', resolved: { 'font-size': '13px', height: '20px', 'text-transform': 'uppercase', 'letter-spacing': '1.82px' }, box: { x: 0, y: 0, w: 580, h: 20 } }, [ o.bar ?? bar() ] );
+
+test( 'MUST FAIL: a kicker led by a short bar is a label with its line marker on, its words kept, and the bar read at its leading layer', () => {
+	const r = run( section( [ kicker() ] ) );
+	const l = row( r, KICKER );
+	assert.deepEqual( [ l.block, l.rule ], [ 'sgs/label', 'label' ] );
+	const node = nodeOf( r, l.key );
+	assert.deepEqual( [ node.attributes.dot, node.attributes.markerShape, node.attributes.text ], [ true, 'line', KICKER ] );
+	const b = r.proposal.rows.find( ( x ) => x.into === l.key );
+	assert.deepEqual( node.draftSlots?.[ LEADING_LAYER ], { tpl: b.key }, 'the bar is read at the label\'s leading layer' );
+} );
+
+test( 'negative controls: a bar taller than wide, a bar after the words and a round dot draw no line marker', () => {
+	const upright = nodeOf( run( section( [ kicker( { bar: bar( 2, 12 ) } ) ] ) ), 'Root/2#0' );
+	assert.notEqual( upright?.attributes?.markerShape, 'line', 'an upright bar is no line marker' );
+	const after = run( section( [ kicker( { bar: bar( 28, 2, 552 ), wordsFirst: true } ) ] ) );
+	assert.equal( nodeOf( after, 'Root/2#0' )?.attributes?.markerShape, undefined, 'a bar after the words leads nothing' );
+	const round = run( section( [ line() ] ) );
+	assert.equal( nodeOf( round, row( round, WORDS ).key ).attributes.markerShape, undefined, 'a round dot keeps the dot shape' );
+} );
+
+// Fill on the Indus label record (tests/fixtures/records/indus-foods/label.record.json.gz): the bar read at the leading layer
+// writes the line's length and thickness, never the dot's size; a round dot still writes the dot's size and no line.
+const INDUS = loadCalibration( FIXTURE_RECORDS, 'sgs/label', 'indus-foods' );
+const fillMark = ( attributes, mark, rect ) => {
+	const sk = [ { name: 'sgs/label', draftRef: '.line', draftSlots: { [ LEADING_LAYER ]: '.dot' }, attributes: { text: KICKER, ...attributes }, innerBlocks: [] } ];
+	const nodes = skeletonNodes( sk );
+	const el = ( styles, box ) => ( { styles, pseudo: {}, rect: box, inFlow: true, words: '', href: null } );
+	const TEXT = { display: 'flex', color: 'rgb(10, 126, 168)', 'font-size': '13px', 'line-height': '20px', 'column-gap': '12px', 'row-gap': '12px' };
+	const widths = Object.fromEntries( [ 375, 768, 1440, 1024, 1920 ].map( ( w ) => [ w, { '0:': el( TEXT, { x: 0, y: 0, w: 300, h: 20 } ), [ `0:${ LEADING_LAYER }` ]: el( mark, rect ) } ] ) );
+	const tree = cleanTree( sk );
+	addRefs( tree, 'fx' );
+	const declared = Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { [ `0:${ LEADING_LAYER }` ]: { width: mark.width, height: mark.height, background: mark[ 'background-color' ] } } ] ) );
+	fillTree( { tree, nodes, reads: { widths, declared, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: { settings: { custom: {} } }, calFor: ( b ) => ( 'sgs/label' === b ? INDUS : null ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	return tree[ 0 ].attributes;
+};
+const corners = ( v ) => Object.fromEntries( [ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => [ `border-${ c }-radius`, v ] ) );
+nodeTest( 'MUST FAIL: Fill reads a bar at the leading layer into the line\'s length and thickness, and a dot into the dot\'s size', { skip: ! INDUS && 'no Indus label record fixture' }, () => {
+	const line = fillMark( { dot: true, markerShape: 'line' }, { display: 'inline-block', 'background-color': 'rgb(216, 202, 80)', width: '28px', height: '2px', ...corners( '0px' ) }, { x: 0, y: 9, w: 28, h: 2 } );
+	assert.deepEqual( [ line.lineLength, line.lineThickness, line.dotSize ], [ '28px', '2px', undefined ], JSON.stringify( line ) );
+	assert.equal( line.dotGap, '12px', 'the host flex gap is the mark space to the words' );
+	assert.match( String( line.dotColour ), /^(?:#d8ca50|rgb\(216, 202, 80\))$/i );
+	const dot = fillMark( { dot: true }, { display: 'block', 'background-color': 'rgb(27, 127, 67)', width: '8px', height: '8px', ...corners( '50%' ) }, { x: 0, y: 6, w: 8, h: 8 } );
+	assert.deepEqual( [ dot.dotSize, dot.lineLength, dot.lineThickness ], [ '8px', undefined, undefined ], JSON.stringify( dot ) );
+} );
+
+// The host's flex gap is the leading mark's right margin (lib/fill-leading-gap.mjs).
+const read = ( styles, layoutDisplay ) => ( { styles, ...( layoutDisplay ? { layoutDisplay } : {} ) } );
+test( 'MUST FAIL: a row host column gap becomes the mark right margin; a column, no gap or a margin of its own keep the read', () => {
+	const mark = { 375: read( { width: '28px', 'margin-right': '0px' } ), 1440: read( { width: '28px', 'margin-right': '0px' } ) };
+	const host = { 375: read( { display: 'flex', 'column-gap': '12px' } ), 1440: read( { display: 'block', 'column-gap': '12px' }, 'inline-flex' ) };
+	const out = leadingGap( mark, host );
+	assert.deepEqual( [ out[ 375 ].styles[ 'margin-right' ], out[ 1440 ].styles[ 'margin-right' ] ], [ '12px', '12px' ], 'the laid-out display counts' );
+	assert.equal( out[ 375 ].styles.width, '28px', 'the mark keeps its other reads' );
+	assert.equal( leadingGap( mark, { 375: read( { display: 'flex', 'flex-direction': 'column', 'column-gap': '12px' } ) } )[ 375 ].styles[ 'margin-right' ], '0px', 'negative control: a column host' );
+	assert.equal( leadingGap( mark, { 375: read( { display: 'flex', 'column-gap': 'normal' } ) } )[ 375 ].styles[ 'margin-right' ], '0px', 'negative control: no gap' );
+	assert.equal( leadingGap( mark, { 375: read( { display: 'block', 'column-gap': '12px' } ) } )[ 375 ].styles[ 'margin-right' ], '0px', 'negative control: a host that lays out no row' );
+	assert.equal( leadingGap( { 375: read( { 'margin-right': '6px' } ) }, host )[ 375 ].styles[ 'margin-right' ], '6px', 'negative control: a mark with its own margin' );
+	assert.deepEqual( leadingGap( mark, {} ), mark, 'negative control: no host read' );
 } );
