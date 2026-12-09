@@ -272,6 +272,7 @@ export const COMMERCE_LOOK_ATTRIBUTES = {
 	sgsTotalDivider: { type: 'object' },
 	sgsSidebarWidth: { type: 'object' },
 	sgsColumnGap: { type: 'object' },
+	sgsRowGap: { type: 'object' },
 	sgsStackBelow: { type: 'string' },
 	sgsButtonFontSize: { type: 'number' },
 	sgsButtonFontSizeUnit: { type: 'string' },

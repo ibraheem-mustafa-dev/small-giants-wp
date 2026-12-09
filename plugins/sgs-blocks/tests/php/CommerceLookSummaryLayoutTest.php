@@ -213,6 +213,29 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 		}
 	}
 
+	public function test_the_stacked_gap_prints_a_row_gap_on_the_layout_per_device_and_nothing_unset(): void {
+		foreach ( array( 'cart', 'checkout' ) as $block ) {
+			$css = $this->css(
+				array(
+					'sgsRowGap' => array(
+						'tablet' => '24px',
+						'mobile' => '20px',
+					),
+				),
+				$block
+			);
+			$this->assertMatchesRegularExpression( '/@media\(max-width:[\d.]+px\)\{\.sgs-x \.wc-block-components-sidebar-layout\{row-gap:24px;\}\}/', $css, "{$block}: tablet row gap on the layout" );
+			$this->assertMatchesRegularExpression( '/@media\(max-width:[\d.]+px\)\{\.sgs-x \.wc-block-components-sidebar-layout\{row-gap:20px;\}\}/', $css, "{$block}: mobile row gap on the layout" );
+			$this->assertDoesNotMatchRegularExpression( '/(^|\})\.sgs-x \.wc-block-components-sidebar-layout\{row-gap/', $css, "{$block}: no desktop row gap when only narrower devices set one" );
+			$this->assertStringNotContainsString( 'components-main', $css, "{$block}: a row gap changes no column width" );
+			$this->assertStringNotContainsString( 'column-gap', $css, "{$block}: a row gap prints no column gap" );
+			$this->assertStringContainsString( '.sgs-x .wc-block-components-sidebar-layout{row-gap:16px;}', $this->css( array( 'sgsRowGap' => array( 'desktop' => '16px' ) ), $block ), "{$block}: a desktop row gap" );
+			foreach ( array( array(), array( 'sgsColumnGap' => array( 'desktop' => '40px' ) ) ) as $attrs ) {
+				$this->assertStringNotContainsString( 'row-gap', $this->css( $attrs, $block ), "{$block}: no row gap without its setting" );
+			}
+		}
+	}
+
 	public function test_settings_that_are_unset_or_saved_on_a_mirror_print_what_they_printed_before_the_main_column_rule(): void {
 		// md5 of the output for each attribute set (cart, checkout) with the touch-hover contract (FR-38A-17: a .sgs-pressed twin on every hover rule). Removing the touch twins gives the output of main at b61afd542, captured before the main column rule existed.
 		$pins = array(

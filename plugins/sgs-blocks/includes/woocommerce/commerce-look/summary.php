@@ -51,7 +51,8 @@ function sgs_commerce_look_summary_css( array $attrs, string $block, string $roo
 /**
  * The column layout. WooCommerce gives the sidebar a fixed 360px beside the form (the form takes the rest) once the
  * block is wide, and stacks the two on narrow blocks; the sidebar width therefore applies only to the wide layout,
- * so the stacked layout keeps WooCommerce's full-width sidebar at every device. The gap sits on the layout.
+ * so the stacked layout keeps WooCommerce's full-width sidebar at every device. Both gaps sit on the layout: the column gap
+ * between the columns side by side, the row gap (`sgsRowGap`) between them stacked.
  *
  * WooCommerce sizes the two columns 65% and 35% of the layout, so a gap added beside them would push the row past
  * 100% and wrap the sidebar under the form. In every device a gap is set, the form column therefore drops its 65%
@@ -61,7 +62,7 @@ function sgs_commerce_look_summary_css( array $attrs, string $block, string $roo
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
  * @param string               $root  Scope selector.
- * @return string CSS text; '' when neither setting is set.
+ * @return string CSS text; '' when no layout setting is set.
  */
 function sgs_commerce_look_layout_css( array $attrs, string $block, string $root ): string {
 	$css     = '';
@@ -76,6 +77,12 @@ function sgs_commerce_look_layout_css( array $attrs, string $block, string $root
 	$layout = sgs_commerce_look_selector( 'layout', $block, $root );
 	$css   .= sgs_commerce_look_stack_below_css( $attrs, $block, $root );
 	$css   .= sgs_commerce_look_summary_placement_css( $attrs, $block, $root );
+	// The gap between the form and the summary once they stack: WooCommerce's narrow layout wraps the two onto separate lines and
+	// the stacking width (`sgsStackBelow`) lays them out in a column, so the row gap is drawn only then; side by side they share one
+	// line and it draws nothing.
+	if ( '' !== $layout && ! empty( $attrs['sgsRowGap'] ) ) {
+		$css .= sgs_emit_responsive_css( $layout, array( array( 'value' => $attrs['sgsRowGap'], 'css' => 'row-gap', 'unit_default' => 'px' ) ) );
+	}
 	if ( '' !== $layout && ! empty( $attrs['sgsColumnGap'] ) ) {
 		$css .= sgs_emit_responsive_css( $layout, array( array( 'value' => $attrs['sgsColumnGap'], 'css' => 'column-gap', 'unit_default' => 'px' ) ) );
 		// The form column's fill follows the gap's own devices (a value the writer would refuse prints no fill either).

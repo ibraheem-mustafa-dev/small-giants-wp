@@ -254,6 +254,14 @@ export function ColumnsPanel( { attributes, setAttributes } ) {
 				units={ LENGTH_UNITS }
 				onChange={ ( next ) => setAttributes( { sgsColumnGap: next } ) }
 			/>
+			<ResponsiveLengthControl
+				scale="spacing"
+				label={ __( 'Gap when the columns stack', 'sgs-blocks' ) }
+				help={ __( 'The space between the form and the summary once they sit one above the other. Leave empty for none.', 'sgs-blocks' ) }
+				value={ attributes.sgsRowGap }
+				units={ LENGTH_UNITS }
+				onChange={ ( next ) => setAttributes( { sgsRowGap: next } ) }
+			/>
 			<SgsLengthControl
 				label={ __( 'Stack the columns below this screen width', 'sgs-blocks' ) }
 				help={ __( 'One column under this width, as WooCommerce does on narrow screens. Empty keeps the WooCommerce switch.', 'sgs-blocks' ) }

@@ -584,6 +584,7 @@
 				"sgsTotalDivider": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border-top-style", "css_element": "total-row" },
 				"sgsSidebarWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "width", "css_element": "sidebar" },
 				"sgsColumnGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "column-gap", "css_element": "layout" },
+				"sgsRowGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "row-gap", "css_element": "layout" },
 				"sgsStackBelow": { "type": "string", "role": "layout" },
 				"sgsButtonFontSize": { "type": "number", "role": "typography", "css_property": "font-size", "css_element": "primary-button" },
 				"sgsButtonFontSizeUnit": { "type": "string", "role": "typography" },

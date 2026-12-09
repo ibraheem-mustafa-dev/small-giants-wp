@@ -506,6 +506,7 @@ return array(
 	'sgsRadioOptionFlatShadow' => array( 'type' => 'string' ),
 	'sgsRadioOptionFlatShadowColour' => array( 'type' => 'string' ),
 	'sgsRadioOptionLayoutWidth' => array( 'type' => 'object' ),
+	'sgsRowGap' => array( 'type' => 'object' ),
 	'sgsSameTermAs' => array( 'type' => 'string' ),
 	'sgsShippingDescriptionFontFamily' => array( 'type' => 'string' ),
 	'sgsShippingDescriptionFontSize' => array( 'type' => 'number' ),
