@@ -63,6 +63,9 @@ const logoData = {
 	inventories: {
 		header: [ { key: 'Root/40#0', tpl: 40, parentKey: null }, { key: 'Root/43#0', tpl: 43, parentKey: 'Root/40#0', injected: { 1440: { source: 'assets/logo.svg' } } } ],
 		drawer: [ { key: 'Root/108#0', tpl: 108, parentKey: null } ],
+		// The footer's logo is an instance of the same component no record names: Root/684#0 is the <indus-logo> itself.
+		footer: [ { key: 'Root/683#0', tpl: 683, parentKey: null, tag: 'a' }, { key: 'Root/684#0', tpl: 684, parentKey: 'Root/683#0', tag: 'indus-logo' } ],
+		other: [ { key: 'Root/700#0', tpl: 700, parentKey: null, tag: 'div' } ],
 	},
 	injectedSvgs: { 'assets/hero.svg': '<svg><rect id="background"/></svg>', 'assets/logo.svg': LOGO.markup },
 };
@@ -84,6 +87,18 @@ test( 'MUST FAIL: chrome logo: the parts the draft records play go to the block,
 	assert.match( chrome.decide( logoCtx( { clientData: twin } ) ).find( ( r ) => 'svgParts' === r.prop ).why, /assets\/logo\.svg: L-01/ );
 	const saved = Object.fromEntries( op.writes.map( ( w ) => [ w.attr, w.value ] ) );
 	assert.equal( chrome.decide( logoCtx( { saved } ) ).find( ( r ) => 'svgParts' === r.prop ).status, 'equal' );
+} );
+
+test( 'MUST FAIL: chrome logo: an instance of the recorded component no record names (the footer logo) takes the component records', () => {
+	const at = ( o ) => chrome.decide( logoCtx( o ) ).filter( ( r ) => 'svgParts' === r.prop );
+	const [ foot ] = at( { surface: { name: 'footer' }, target: { tpl: 'Root/683#0' } } );
+	assert.equal( foot.status, 'op' );
+	assert.equal( foot.writes.find( ( w ) => 'svgParts' === w.attr ).value.length, 6 );
+	// A plain element is no instance, and a record whose selector starts at a plain tag names no component.
+	assert.match( at( { surface: { name: 'other' }, target: { tpl: 'Root/700#0' } } )[ 0 ].why, /no animation record/ );
+	const plain = LOGO.records.map( ( r ) => ( { ...r, element: { ...r.element, selector: r.element.selector.replace( '<indus-logo>', '<div>' ) } } ) );
+	const otherData = { ...logoData, inventories: { ...logoData.inventories, footer: [ { key: 'Root/684#0', tpl: 684, parentKey: null, tag: 'div' } ] } };
+	assert.match( at( { records: plain, clientData: otherData, surface: { name: 'footer' }, target: { tpl: 'Root/684#0' } } )[ 0 ].why, /no animation record/ );
 } );
 
 test( 'negative controls: chrome logo: no record around the logo, no SVG holding the ids, and a record no part plays are rows', () => {

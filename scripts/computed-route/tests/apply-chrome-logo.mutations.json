@@ -70,5 +70,23 @@
 		"find": "for ( let e = byKey.get( key ); e; e = byKey.get( e.parentKey ) ) {",
 		"replace": "for ( let e = byKey.get( key ); e; e = null ) {",
 		"why": "a record on the element around the logo would not be found"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "|| tags.has( hostOf( r ) ) ) );",
+		"replace": ") );",
+		"why": "the footer's instance of the logo component would get no part animation"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "/^<([a-z][a-z0-9]*-[a-z0-9-]*)>/",
+		"replace": "/^<([a-z][a-z0-9-]*)>/",
+		"why": "a record starting at a plain tag would apply to every element of that tag"
+	},
+	{
+		"file": "lib/svg-parts-from-records.mjs",
+		"find": "( kids.get( e.key ) ?? [] ).forEach( visit );",
+		"replace": "",
+		"why": "a logo block whose own element wraps the component would not find it"
 	}
 ]

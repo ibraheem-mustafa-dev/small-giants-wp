@@ -327,8 +327,30 @@ export function tplChain( elements, key ) {
 	return out.length ? out : [ /\/(\d+)#\d+$/.exec( String( key ) )?.[ 1 ] ].filter( Boolean );
 }
 
-// The records of an inlined SVG's parts drawn on the element `key` or inside an element around it.
+// The custom element a record's selector starts from (`<indus-logo> → inlined SVG → …`): the record is that component's own
+// code, so it plays on every instance of the element, recorded or not. A plain tag (`<div>`) names no component.
+export const hostOf = ( r ) => /^<([a-z][a-z0-9]*-[a-z0-9-]*)>/.exec( String( r.element?.selector ?? '' ).trim() )?.[ 1 ] ?? null;
+
+// The tags of the inventory element `key` and of every element inside it.
+function tagsWithin( elements, key ) {
+	const kids = new Map();
+	for ( const e of elements || [] ) {
+		kids.set( e.parentKey, [ ...( kids.get( e.parentKey ) ?? [] ), e ] );
+	}
+	const tags = new Set();
+	const visit = ( e ) => {
+		e.tag && tags.add( String( e.tag ).toLowerCase() );
+		( kids.get( e.key ) ?? [] ).forEach( visit );
+	};
+	const self = ( elements || [] ).find( ( e ) => e.key === key );
+	self && visit( self );
+	return tags;
+}
+
+// The records of an inlined SVG's parts drawn on the element `key` or inside an element around it, and those of a component
+// (a custom element) the element is or holds.
 export const svgRecordsAround = ( records, elements, key ) => {
 	const chain = new Set( tplChain( elements, key ) );
-	return ( records || [] ).filter( ( r ) => svgIdsOf( r ).length && nearestOf( r ).some( ( id ) => chain.has( id ) ) );
+	const tags = tagsWithin( elements, key );
+	return ( records || [] ).filter( ( r ) => svgIdsOf( r ).length && ( nearestOf( r ).some( ( id ) => chain.has( id ) ) || tags.has( hostOf( r ) ) ) );
 };
