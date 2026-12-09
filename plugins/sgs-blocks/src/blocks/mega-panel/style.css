@@ -423,7 +423,7 @@
 	flex: 0 0 var( --sgs-mm-aside-w, 340px );
 	width: var( --sgs-mm-aside-w, 340px );
 }
-.wp-block-sgs-mega-panel .sgs-mega-aside img {
+.wp-block-sgs-mega-panel .sgs-mega-aside img:not( :where( .sgs-decorative-image, .sgs-decorative-image img ) ) {
 	max-height: 170px;
 	/* This rule's specificity (0,3,0) is BEATEN by render.php's scoped
 	   `$aside_sel` rule (0,4,0:

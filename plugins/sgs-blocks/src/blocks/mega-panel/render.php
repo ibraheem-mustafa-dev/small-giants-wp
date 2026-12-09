@@ -718,11 +718,13 @@ $css .= $aside_sel . '{flex:0 0 ' . ( '' !== $aside_width ? $aside_width : '340p
 // border-radius are fixed panel constants; object-fit is a genuine client control
 // (Spec 49 §10.4: a small fixed thumbnail keeps its own attributes), cover unless the client sets a Fit per device.
 // The aside's img is rendered by a CHILD block (sgs/mega-aside, parent-paints-child), so the rule is scoped to
-// this panel's own root and matches the img inside it.
+// this panel's own root and matches the img inside it. A picture layer (sgs/decorative-image) sizes and rounds itself and
+// fills the aside behind its text, so the cap leaves it out (`:where()` adds no specificity).
+$aside_img = $aside_sel . ' img:not(:where(.sgs-decorative-image, .sgs-decorative-image img))';
 require_once dirname( __DIR__, 3 ) . '/includes/media/fixed-thumb-fit.php';
-$css .= $aside_sel . ' img{max-height:170px;object-fit:cover;width:100%;border-radius:12px;}';
-$css .= sgs_fixed_thumb_fit_css( $attributes, 'sgs/mega-panel', $aside_sel . ' img' );
-$css .= $aside_sel . ' img{max-height:170px;object-fit:var(--sgs-media-object-fit,cover);width:100%;border-radius:12px;}';
+$css .= $aside_img . '{max-height:170px;object-fit:cover;width:100%;border-radius:12px;}';
+$css .= sgs_fixed_thumb_fit_css( $attributes, 'sgs/mega-panel', $aside_img );
+$css .= $aside_img . '{max-height:170px;object-fit:var(--sgs-media-object-fit,cover);width:100%;border-radius:12px;}';
 
 /*
  * Group-heading EYEBROW (columns style: group heading shown as an eyebrow —
