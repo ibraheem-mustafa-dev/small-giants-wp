@@ -1,0 +1,11 @@
+[
+	{ "file": "lib/fill-resolve-state.mjs", "find": "if ( shared.some( ( w ) => String( prior[ w ] ) !== String( draft[ w ] ) ) ) {", "replace": "if ( shared.length < Object.keys( draft ).length ) {", "why": "two gaps that agree where both paint are a conflict, the old whole-draft comparison" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "if ( shared.some( ( w ) => String( prior[ w ] ) !== String( draft[ w ] ) ) ) {", "replace": "if ( false ) {", "why": "two gaps that differ where both paint are never a conflict" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "const union = { ...prior, ...draft };", "replace": "const union = { ...draft };", "why": "the setting holds only the later gap's widths" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "shared.length === Object.keys( prior ).length ? 'write' : 'union'", "replace": "'write'", "why": "two gaps each stating a width the other does not are written from the later one alone" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "const verdict = shared.length === Object.keys( draft ).length ? 'held'", "replace": "const verdict = false ? 'held'", "why": "a gap the earlier one already holds is written again" },
+	{ "file": "lib/fill-resolve-element.mjs", "find": "if ( 'union' === agree?.verdict ) {", "replace": "if ( false ) {", "why": "the union is never re-resolved" },
+	{ "file": "lib/fill-resolve-element.mjs", "find": "'written' === both.status && json( both.writes.map( ( w ) => w.attr ) ) === json( attrs ) ? ( res = both, draft = agree.draft ) : ( agree.verdict = 'conflict' );", "replace": "agree.verdict = 'conflict';", "why": "the union is resolved and then refused" },
+	{ "file": "lib/fill-resolve-element.mjs", "find": "if ( 'conflict' === agree?.verdict ) {", "replace": "if ( prior ) {", "why": "every second gap is a conflict" },
+	{"file": "lib/fill-resolve-element.mjs", "find": "settled( st, rec, ref, { slot: res.slot ?? slot, readSlot: slot, property: prop,", "replace": "settled( st, rec, ref, { slot, property: prop,", "why": "a gap the other gap already holds is named on the element it was read on, not the one its setting paints"}
+]

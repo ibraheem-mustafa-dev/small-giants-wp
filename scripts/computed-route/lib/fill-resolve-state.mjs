@@ -17,6 +17,25 @@ import { elementContext } from './fill-held.mjs';
 import { ITEM_PROPS, nodeItemPaint } from './fill-parent-item.mjs';
 
 export const GAP_PROPS = [ 'row-gap', 'column-gap' ];
+
+// Whether a gap read can go on the one gap setting an earlier gap of the same element was written to (a grid's row and column
+// gaps share `gap`). Each draft is { width: value } at the widths that gap paints (a column gap paints nothing where the grid
+// has one track). They agree when they hold the same value at every width both paint; the setting then holds every width
+// either reads (`draft`). verdict: `conflict` (they differ at a width both paint), `held` (the earlier one already states every
+// width this one does), `write` (this one states every width the earlier one does, so writing it alone holds both) or `union`
+// (each states a width the other does not: the setting is written from the union). `prior` null: nothing was written yet.
+export function gapAgreement( prior, draft ) {
+	if ( ! prior ) {
+		return { verdict: 'write', draft: { ...draft } };
+	}
+	const shared = Object.keys( draft ).filter( ( w ) => undefined !== prior[ w ] );
+	if ( shared.some( ( w ) => String( prior[ w ] ) !== String( draft[ w ] ) ) ) {
+		return { verdict: 'conflict', draft: { ...prior } };
+	}
+	const union = { ...prior, ...draft };
+	const verdict = shared.length === Object.keys( draft ).length ? 'held' : shared.length === Object.keys( prior ).length ? 'write' : 'union';
+	return { verdict, draft: union };
+}
 export const slugClass = ( name ) => `sgs-${ name.replace( /^sgs\//, '' ) }`;
 export const json = ( v ) => JSON.stringify( v );
 

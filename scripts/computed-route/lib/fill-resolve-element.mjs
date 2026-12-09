@@ -23,7 +23,7 @@ import { sweepResult } from './fill-underline-sweep.mjs';
 import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
 import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
-import { GAP_PROPS, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
+import { GAP_PROPS, gapAgreement, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
 const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.writes.length > 0 && res.writes.every( ( w ) => {
@@ -376,7 +376,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		// accordion's open shadow); otherwise (no setting of the state, or one that only reaches the path, such as the open
 		// header colour at a category line inside the header) the resting settings do (its open fill, the line's colour).
 		const inState = target.state && ! layer ? resolveProperty( { ...input, state: target.state } ) : null;
-		const res = writesOwnSlot( inState, cal, target.slot ) ? inState : resolveProperty( input );
+		let res = writesOwnSlot( inState, cal, target.slot ) ? inState : resolveProperty( input );
 		// A width where the property applies to no box the element is paints nothing there (lib/fill-prop.mjs::inapplicableAt): each
 		// is a settled row naming why, and the equal row below covers only the widths the property applies at.
 		const inapplicable = res.inapplicable ?? [];
@@ -439,11 +439,21 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			if ( ! res.writes.length ) {
 				continue;
 			}
-			// One gap setting holds both a row and a column gap: a second prop writing it with another value is a conflict.
+			// One gap setting holds both a row and a column gap (lib/fill-resolve-state.mjs::gapAgreement): a second prop writing it
+			// is a conflict only where both paint a width with different values (a column gap paints nothing where the grid has one
+			// track); otherwise the setting holds every width either reads, re-resolved from the union when each states a width the other does not.
 			const attrs = res.writes.map( ( w ) => w.attr );
 			const prior = GAP_PROPS.includes( prop ) ? Object.entries( gapProp ).find( ( [ , a ] ) => a.attrs.some( ( x ) => attrs.includes( x ) ) ) : null;
-			if ( prior && valueText( prior[ 1 ].draft ) !== valueText( draft ) ) {
+			const agree = prior ? gapAgreement( prior[ 1 ].draft, draft ) : null;
+			if ( 'union' === agree?.verdict ) {
+				const both = resolveProperty( { ...input, draft: agree.draft } );
+				'written' === both.status && json( both.writes.map( ( w ) => w.attr ) ) === json( attrs ) ? ( res = both, draft = agree.draft ) : ( agree.verdict = 'conflict' );
+			}
+			if ( 'conflict' === agree?.verdict ) {
 				unmapped( st, rec, ref, { slot, property: prop, value: valueText( draft ), reason: `conflict: ${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] } ${ valueText( prior[ 1 ].draft ) } (one setting, two gaps)` } );
+			} else if ( 'held' === agree?.verdict ) {
+				// Named like the write it stands for: on the element the setting paints, with the element it was read on.
+				settled( st, rec, ref, { slot: res.slot ?? slot, readSlot: slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'already-set', attr: attrs.join( ', ' ), detail: `${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] }'s value at every width ${ prop } paints (one setting, two gaps)` } );
 			} else {
 				if ( GAP_PROPS.includes( prop ) ) {
 					gapProp[ prop ] = { attrs, draft };
