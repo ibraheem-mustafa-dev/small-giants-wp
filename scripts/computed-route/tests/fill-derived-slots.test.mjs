@@ -187,10 +187,9 @@ test( 'MUST FAIL before holder slots: the part that lays out the read tiles is r
 	const shared = tilesNode( [ 'Root/13#0', 'Root/13#1' ] );
 	deriveSlotTargets( { nodes: shared, calFor: () => ( { ...TILES, settings: { ...TILES.settings, rootGap: set( '', 'row-gap' ) } } ), m: own } );
 	assert.deepEqual( [ ...shared[ 0 ].targets[ 0 ].drop ].sort(), [ 'column-gap', 'grid-template-columns' ] );
-	// One read tile: its parent holds it.
+	// One read tile says nothing of what lays it out: no holder.
 	const lone = tilesNode( [ 'Root/13#0' ] );
-	deriveSlotTargets( { nodes: lone, calFor: () => TILES, m: inner } );
-	assert.deepEqual( lone[ 0 ].targets.find( ( x ) => '.g > .c' === x.slot ).finder, { tpl: 'Root/12#0' } );
+	assert.deepEqual( deriveSlotTargets( { nodes: lone, calFor: () => TILES, m: inner } ).derived, [] );
 } );
 
 test( 'negative controls: no holder outside the node\'s element, for a slot a finder reads, the look\'s root box, a stated or loose read, or with no inventory', () => {
@@ -212,9 +211,7 @@ test( 'negative controls: no holder outside the node\'s element, for a slot a fi
 	assert.deepEqual( deriveSlotTargets( { nodes: tilesNode( [ 'Root/13#0', 'Root/13#1' ] ), calFor: () => TILES } ).derived, [], 'no inventory' );
 	const nested = inv( [ [ 'Root/10#0', null ], [ 'Root/11#0', 'Root/10#0' ], [ 'Root/13#0', 'Root/11#0' ], [ 'Root/13#1', 'Root/13#0' ] ] );
 	assert.deepEqual( deriveSlotTargets( { nodes: tilesNode( [ 'Root/13#0', 'Root/13#1' ] ), calFor: () => TILES, m: nested } ).derived, [], 'a read part holding the other is no holder' );
-	const self = tilesNode( [ 'Root/11#0' ] );
-	assert.deepEqual( deriveSlotTargets( { nodes: self, calFor: () => TILES, m: own } ).derived.filter( ( d ) => 'holder' === d.kind ).map( ( d ) => d.slot ), [], 'a lone child read at the node\'s own element has no holder inside it' );
-	assert.deepEqual( holderSlots( TILES, tilesNode( [ 'Root/13#0', 'Root/13#1' ] )[ 0 ].targets ), [ { slot: '.g > .c', kids: [ 'Root/13#0', 'Root/13#1' ] }, { slot: '.g > .c > .t:nth-of-type(1)', kids: [ 'Root/14#0' ] } ] );
+	assert.deepEqual( holderSlots( TILES, tilesNode( [ 'Root/13#0', 'Root/13#1' ] )[ 0 ].targets ), [ { slot: '.g > .c', kids: [ 'Root/13#0', 'Root/13#1' ] } ], 'a tile holding one read label is no holder' );
 } );
 
 let browser;

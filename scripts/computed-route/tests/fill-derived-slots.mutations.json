@@ -277,12 +277,6 @@
 	},
 	{
 		"file": "lib/fill-derived-slots.mjs",
-		"find": "const holder = kids.length > 1 ? holderOf( m, kids ) : m.byKey[ kids[ 0 ] ]?.parentKey ?? null;",
-		"replace": "const holder = holderOf( m, kids );",
-		"why": "a lone read part is its own holder"
-	},
-	{
-		"file": "lib/fill-derived-slots.mjs",
 		"find": "if ( ! holder || kids.includes( holder ) || ( holder !== own && holderOf( m, [ holder, own ] ) !== own ) ) {",
 		"replace": "if ( ! holder || kids.includes( holder ) ) {",
 		"why": "a holder outside the node element is read"
@@ -322,5 +316,11 @@
 		"find": "lines.push( '' === ( t.slot ?? '' ) ?",
 		"replace": "lines.push( false ?",
 		"why": "the root read is described as a host read"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "kids.length > 1 && out.push( { slot: p, kids } );",
+		"replace": "kids.length && out.push( { slot: p, kids } );",
+		"why": "one read part makes its parent a holder"
 	}
 ]

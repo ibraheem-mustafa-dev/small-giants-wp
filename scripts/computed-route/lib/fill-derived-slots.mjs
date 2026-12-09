@@ -17,8 +17,8 @@
 //            inside the node's own; when the children sit directly in the node's own element (the draft draws root and host
 //            as one box), that element, its read dropping every property a root setting paints, so each is written once.
 //   holder   a part of the block's own markup that lays out other parts a finder reads (the grid a field's tiles sit in): a
-//            calibrated slot with a direct child slot read at an exact draft element, read at the nearest draft element holding
-//            every such element (the parent of a lone one) when it lies inside the node's own. Where that is the node's own
+//            calibrated slot with two or more direct child slots read at exact draft elements, read at the nearest draft element
+//            holding them all when it lies inside the node's own (one read part says nothing of what lays it out). Where that is the node's own
 //            element (the draft draws root and holder as one box), the holder's read drops what a root setting paints and the
 //            root's read drops what only the holder's settings paint, so each property is written once, by its own part.
 // A slot some finder already reads is left alone, and each derived target is listed with its kind for the report.
@@ -139,14 +139,14 @@ export function childHost( cal, block, isBlock ) {
 const slotProps = ( cal, slot = '' ) => [ ...new Set( Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( slot ) ) ).flatMap( ( s ) => paintedProps( s ).flatMap( ( x ) => longhandsOf( x ) ) ) ) ];
 const rootProps = ( cal ) => slotProps( cal, '' );
 
-// The holder slots of a node: [ { slot, kids } ] for each calibrated slot that has a direct child slot read at an exact draft
-// element (`kids`: those elements' keys). targets: the node's targets (lib/fill-skeleton.mjs::skeletonNodes).
+// The holder slots of a node: [ { slot, kids } ] for each calibrated slot that has two or more direct child slots read at
+// exact draft elements (`kids`: those elements' keys). targets: the node's targets (lib/fill-skeleton.mjs::skeletonNodes).
 export function holderSlots( cal, targets ) {
 	const read = ( targets || [] ).filter( ( t ) => '' !== ( t.slot ?? '' ) && ! t.state && 'tpl' === finderKind( t.finder ) );
 	const out = [];
 	for ( const p of slotsOf( cal ) ) {
 		const kids = read.filter( ( t ) => LOOSE( t.slot ).startsWith( `${ LOOSE( p ) }${ STEP }` ) && steps( t.slot ).length === steps( p ).length + 1 ).map( ( t ) => t.finder.tpl );
-		kids.length && out.push( { slot: p, kids } );
+		kids.length > 1 && out.push( { slot: p, kids } );
 	}
 	return out;
 }
@@ -235,7 +235,7 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			if ( taken.has( LOOSE( slot ) ) || calSameBox( cal, '', slot ) ) {
 				continue;
 			}
-			const holder = kids.length > 1 ? holderOf( m, kids ) : m.byKey[ kids[ 0 ] ]?.parentKey ?? null;
+			const holder = holderOf( m, kids );
 			if ( ! holder || kids.includes( holder ) || ( holder !== own && holderOf( m, [ holder, own ] ) !== own ) ) {
 				continue;
 			}
