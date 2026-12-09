@@ -28,6 +28,7 @@
 // a tier); a value the snapshot carries as a token is written as that token's reference (a palette colour, a font family, a
 // font size or spacing preset of the same px).
 import { ownedBySetting } from './fill-residual-owned.mjs';
+import { textHome } from './fill-text-home.mjs';
 import { opensOrCloses } from './fill-open-machinery.mjs';
 import { isCssProperty, canonicalName, initialOf, isInherited, longhandsOf, paintedProps } from './css-families.mjs';
 import { measuredHomes, paintAt } from './css-equivalence/effect.mjs';
@@ -326,6 +327,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		const hit = 'residual' === cls ? at : null;
 		if ( ! hit ) {
 			out.unmapped.push( row );
+			continue;
+		}
+		const words = textHome( { db, rec: hit.rec, node: flat[ hit.rec.index ], reads, target: hit.target, cal: calFor( hit.rec.name, hit.rec ), prop: canonicalName( row.property ), state: row.state ?? null } );
+		if ( words ) {
+			out.answered.push( { ...answer( row, Object.keys( statedValues( row ) ).map( Number ) ), settledDetail: `the block's words sit in its parts, where ${ words } holds it (lib/fill-text-home.mjs); no rule on the root` } );
 			continue;
 		}
 		byNode.has( hit.rec.index ) || byNode.set( hit.rec.index, { rec: hit.rec, rows: [] } );

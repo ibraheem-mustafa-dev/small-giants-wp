@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "if ( state || '' !== ( target?.slot ?? '' ) || ! INHERITED.includes( prop ) ) {",
+		"replace": "if ( false ) {",
+		"why": "any element, state or property is sent to the parts"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "const onPart = ( w ) => ! w[ target.id ].textLines || below.some(",
+		"replace": "const onPart = ( w ) => true || below.some(",
+		"why": "the root's own words are ignored"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "|| below.some( ( t ) => w[ t.id ] && ! w[ t.id ].missing && w[ t.id ].words === w[ target.id ].words );",
+		"replace": "|| false;",
+		"why": "words a part reads too are the root's"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "if ( ! at.length || ! at.every( onPart ) ) {",
+		"replace": "if ( ! at.every( onPart ) ) {",
+		"why": "nothing read still settles"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "return c && isSet( node.attributes?.[ r.attr_name ] ) &&",
+		"replace": "return c &&",
+		"why": "a setting the node does not hold is taken as the home"
+	}
+]
