@@ -1,0 +1,14 @@
+[
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "if ( ! to && ! owner( g.key ) ) {", "replace": "if ( ! to ) {", "why": "a group the draft dropped goes" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "key.startsWith( `${ f.slug }-` ) && /^\\d+$/.test( key.slice( f.slug.length + 1 ) )", "replace": "key.startsWith( f.slug )", "why": "only the flow's own numbered groups are its" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "if ( same( g, to ) ) {", "replace": "if ( false ) {", "why": "an unchanged group is left alone" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "price( a.options[ i ].price ) === price( o.price )", "replace": "a.options[ i ].price === o.price", "why": "10 and \"10\" are one price" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "short: g.options.find( ( x ) => x.key === o.key )?.short ?? ''", "replace": "short: ''", "why": "the short cart words stay" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "\t\tlist.push( g );", "replace": "", "why": "a new group is added" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "\tif ( ! apply ) {\n\t\tlog( `${ plan.say.length } group(s) to write", "replace": "\tif ( false ) {\n\t\tlog( `${ plan.say.length } group(s) to write", "why": "a dry run writes nothing" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "\tif ( left.length ) {", "replace": "\tif ( false ) {", "why": "a list that reads back otherwise fails" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "String( text ).trim().split( /\\r?\\n/ ).pop()", "replace": "String( text )", "why": "the reply is the last line" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "const plan = flows.length ?", "replace": "const plan = true ?", "why": "a flow with no proposal reads nothing" },
+	{ "file": "site-build.mjs", "find": "\tif ( ! templatesOnly && ! onlyRows && 0 !== runAddonPrices( { repo, client, rows, runPhp, apply: true } ) ) {", "replace": "\tif ( false ) {", "why": "a whole build writes the prices" },
+	{ "file": "site-run.mjs", "find": "if ( flowTree && 0 !== runAddonPrices(", "replace": "if ( flowTree && 0 !== ( () => 0 )(", "why": "the site run writes the flow's prices" }
+]

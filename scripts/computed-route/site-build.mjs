@@ -8,6 +8,7 @@
 //   node site-build.mjs <client> --site <site> --account-registration [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --menus [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --shop-options [--apply] [--repo <root>]
+//   node site-build.mjs <client> --site <site> --addon-prices [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --checkout-content [--apply] [--repo <root>]
 //   node site-build.mjs <client> --checkout-content --content <saved checkout page markup> [--repo <root>]
 // Without --apply it prints the plan and the before-and-after table of every option it would change, and writes
@@ -34,6 +35,8 @@
 // theme mod the shop draft decides (the count's words, the sort menu, the filter panel and drawer, the rail's drawer width from
 // the filled tree's ownAlternativeBelow mark), planned against the site's values, written with --apply and read back; every option
 // it cannot decide is printed with the reason. A whole build runs the same step after its phases.
+// --addon-prices runs only the add-on price groups the client's choice flows name (lib/site-build-addon-prices.mjs): each flow's proposal
+// holds the prices its draft prints, written to the site's price list and read back with --apply. A whole build runs the same step.
 // --checkout-content runs only the checkout page's own words, steps and extra blocks (lib/site-build-checkout-content.mjs): what the
 // checkout draft draws (step titles and numbers, the place-order button's words, the summary's words, notes, the gift step, the
 // pay-later line, no order note) written onto the checkout page's WooCommerce block tree, and WooCommerce's account-at-checkout and
@@ -63,6 +66,7 @@ import { runStoreVisible } from './lib/site-build-store-visible.mjs';
 import { runAccountRegistration } from './lib/site-build-account-registration.mjs';
 import { runMenus, supersededItems } from './lib/site-build-menus-step.mjs';
 import { menuLinksOf } from './lib/site-build-menu-links.mjs';
+import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
 import { runShopOptions, switchTermSlug } from './lib/site-build-shop-options.mjs';
 import { runCheckoutContent } from './lib/site-build-checkout-content.mjs';
 
@@ -81,6 +85,7 @@ if ( ! client || ( ! site && ! promote && ! contentFile ) ) {
 	console.error( '       node site-build.mjs <client> --site <site> --account-registration [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --menus [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --shop-options [--apply] [--repo <root>]' );
+	console.error( '       node site-build.mjs <client> --site <site> --addon-prices [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --checkout-content [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --checkout-content --content <saved checkout page markup> [--repo <root>]' );
 	process.exit( 2 );
@@ -148,6 +153,14 @@ if ( args.includes( '--account-registration' ) ) {
 if ( args.includes( '--shop-options' ) ) {
 	try {
 		process.exit( runShopOptions( { repo, client, runPhp: wpEvalRunner( target, site, repo, { readOnly: ! apply } ), apply } ) );
+	} catch ( e ) {
+		console.error( `FAILED: ${ e.message }` );
+		process.exit( 1 );
+	}
+}
+if ( args.includes( '--addon-prices' ) ) {
+	try {
+		process.exit( runAddonPrices( { repo, client, rows: readPageMap( mapFile ), runPhp: wpEvalRunner( target, site, repo, { readOnly: ! apply } ), apply } ) );
 	} catch ( e ) {
 		console.error( `FAILED: ${ e.message }` );
 		process.exit( 1 );
@@ -281,6 +294,10 @@ try {
 	// The product flow links last, once the posts phase has made the flow posts they name.
 	if ( ! templatesOnly && ! onlyRows && 0 !== ( runFlowLinks( { rows, runPhp, apply: true } ) || runOpenerLabels( { rows, controlsOf: openerControlsOf( { repo, client } ), runPhp, apply: true } ) ) ) {
 		throw new Error( 'the product flow links or the opener labels did not complete' );
+	}
+	// The add-on price groups the flow posts' questions name (lib/site-build-addon-prices.mjs).
+	if ( ! templatesOnly && ! onlyRows && 0 !== runAddonPrices( { repo, client, rows, runPhp, apply: true } ) ) {
+		throw new Error( 'the add-on prices did not complete' );
 	}
 	// The account page's registration switch, once the page map's account row is built (lib/site-build-account-registration.mjs).
 	if ( ! templatesOnly && ! onlyRows && 0 !== runAccountRegistration( { rows, repo, client, runPhp, apply: true } ) ) {
