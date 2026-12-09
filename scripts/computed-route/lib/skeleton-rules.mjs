@@ -36,6 +36,7 @@ import { handlerOpens, handlerCloses, handlerToggles, opensOn } from './skeleton
 import { makeFieldGroups } from './skeleton-field-groups.mjs';
 import { widgetModel } from './skeleton-widgets.mjs';
 import { makeClock } from './skeleton-clock.mjs';
+import { hoursLayoutOf } from './skeleton-hours-layout.mjs';
 import { keptSvg, lucideNearest, statedSvgSize } from './fill-icon.mjs';
 import { draftTokenLookup, handoffOf, resolvedOrRaw } from './draft-tokens.mjs';
 import { heroSplitOrder, heroMediaAlignment } from './skeleton-hero-order.mjs';
@@ -295,6 +296,25 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		}
 		const worded = desc( x ).filter( ( y ) => m.words( y ) );
 		return ! m.words( x ) && worded.length > 0 && worded.every( ( y ) => clock( y )?.openStatus );
+	};
+	const openStatusLine = ( x ) => openLine( x ) && desc( x ).length <= 2;
+	// The first open-status line before `x` within the same block (up to two levels up, as a sibling or a cousin), or null.
+	const firstOpenLine = ( x ) => {
+		const scope = m.byKey[ m.byKey[ x.parentKey ]?.parentKey ] || m.byKey[ x.parentKey ];
+		const order = m.els.indexOf( x );
+		return scope ? desc( scope ).find( ( y ) => m.els.indexOf( y ) < order && openStatusLine( y ) ) ?? null : null;
+	};
+	// Whether an element printing words stands between `a` (and everything inside it) and `b` in the draft's order, other than an
+	// element holding `b`.
+	const wordsBetween = ( a, b ) => {
+		const inside = new Set( [ a, ...desc( a ) ].map( ( y ) => y.key ) );
+		const holders = new Set();
+		for ( let k = b.parentKey; k; k = m.byKey[ k ]?.parentKey ) {
+			holders.add( k );
+		}
+		const from = m.els.indexOf( a );
+		const to = m.els.indexOf( b );
+		return m.els.slice( from + 1, to ).some( ( y ) => ! inside.has( y.key ) && ! holders.has( y.key ) && !! m.words( y ) );
 	};
 	const handlerOf = ( e ) => /sc-camel-on-click="\{\{\s*([^}\s]+)\s*\}\}"/.exec( e.snippet || '' )?.[ 1 ] || '';
 	// The form element of a form surface's root, found once (lib/skeleton-form-element.mjs).
@@ -928,16 +948,19 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// A link to a map service whose box a drawn picture fills (a sketch of the streets standing in for the map) is the map
 		// display too (rules.mapPicture); a worded link to the same place stays a directions button.
 		( { e } ) => ( R.mapPicture && 'a' === e.tag && specHit( R.mapEmbed, e.attrs?.href || '' ) && fillsLink( e ) ? v( 'mapPicture', { block: R.mapEmbed?.block, attributes: { displayType: 'map' }, reason: R.mapPicture.reason, handover: { owner: 'site-info', kind: 'presence', detail: R.mapEmbed.handover } } ) : null ),
-		// A live open or closed line; a second line beside the first is part of the same display.
-		( { e, text } ) => {
-			if ( ! openLine( e ) || desc( e ).length > 2 ) {
+		// A live open or closed line; a second line beside the first is part of the same display. A second line the draft sets
+		// apart from the first (other words between them: the hours table) is a display of its own that prints the line alone,
+		// and the first then prints its pill alone.
+		( { e } ) => {
+			if ( ! openStatusLine( e ) ) {
 				return null;
 			}
-			// An earlier open-status line within the same block (up to two levels up, as a sibling or a cousin) holds it.
-			const scope = m.byKey[ m.byKey[ e.parentKey ]?.parentKey ] || m.byKey[ e.parentKey ];
-			const order = m.els.indexOf( e );
-			const first = scope ? desc( scope ).find( ( x ) => m.els.indexOf( x ) < order && openLine( x ) && desc( x ).length <= 2 ) : null;
-			return first ? v( 'openStatus', { action: 'absorbed', into: first.key } ) : v( 'openStatus', { block: R.openStatus?.block, attributes: { displayType: 'open-status' }, absorb: true } );
+			const first = firstOpenLine( e );
+			if ( first && ! wordsBetween( first, e ) ) {
+				return v( 'openStatus', { action: 'absorbed', into: first.key } );
+			}
+			const apart = first ? { openStatusShowPill: false } : m.els.some( ( x ) => m.els.indexOf( x ) > m.els.indexOf( e ) && openStatusLine( x ) && firstOpenLine( x ) === e && wordsBetween( e, x ) ) ? { openStatusShowLine: false } : {};
+			return v( 'openStatus', { block: R.openStatus?.block, attributes: { displayType: 'open-status', ...apart }, absorb: true } );
 		},
 		// An hours row: a few pieces of text (a day, its times) and nothing nested, reading as a day and a clock time. The
 		// block draws the whole week from Site Info, so the first row of a run of sibling hours rows is the block and every
@@ -953,7 +976,15 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			}
 			const order = m.els.indexOf( e );
 			const first = m.els.find( ( x ) => x.parentKey === e.parentKey && m.els.indexOf( x ) < order && isRow( x ) );
-			return first ? v( 'hoursRows', { action: 'absorbed', into: first.key } ) : v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', hoursLayout: 'rows' }, absorb: true } );
+			if ( first ) {
+				return v( 'hoursRows', { action: 'absorbed', into: first.key } );
+			}
+			// The layout is the draft's: a day cell naming several days groups the week (lib/skeleton-hours-layout.mjs).
+			const rows = m.els.filter( ( x ) => x.parentKey === e.parentKey && m.els.indexOf( x ) >= order && isRow( x ) ).map( ( x ) => {
+				const [ day, ...rest ] = m.blockKids( x );
+				return { day: all( day ), time: rest.map( all ).join( ' ' ) };
+			} );
+			return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...hoursLayoutOf( rows ) }, absorb: true } );
 		},
 		// A blockquote with one cite is the quote block, and the cite its attribution (rules.quoteCite).
 		( { e } ) => {

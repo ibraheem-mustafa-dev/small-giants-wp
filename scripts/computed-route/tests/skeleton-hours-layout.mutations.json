@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "if ( ! words.some( ( w ) => w.length >= 2 ) ) {",
+		"replace": "if ( false ) {",
+		"why": "one day a row is condensed"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "if ( ! words.some( ( w ) => w.length >= 2 ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a day range keeps the rows layout (the cause of IN-021)"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "words.flat().every( ( w ) => w.whole )",
+		"replace": "words.flat().some( ( w ) => w.whole )",
+		"why": "one whole day name makes every name long"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "? 'long' : 'short'",
+		"replace": "? 'short' : 'short'",
+		"why": "day names are never long"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "const CLOSED = /^\\s*closed\\s*$/i;",
+		"replace": "const CLOSED = /closed/i;",
+		"why": "a time that only mentions closing is a closed day"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "hoursClosedLabel: String( closed.time ).trim()",
+		"replace": "hoursClosedLabel: 'Closed'",
+		"why": "the closed label is not the draft's words"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "return closed ? { ...out, hoursShowClosed: true",
+		"replace": "return false ? { ...out, hoursShowClosed: true",
+		"why": "a closed row is never shown"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "whole: DAYS.includes( w )",
+		"replace": "whole: w.length > 3",
+		"why": "a long abbreviation (tues) counts as a whole name"
+	}
+]

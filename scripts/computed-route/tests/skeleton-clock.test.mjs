@@ -206,3 +206,41 @@ test( 'a container holding words the clock picks beside a text and a picture pas
 	assert.ok( child, 'the words are a text child of the container' );
 	assert.deepEqual( [ child.attributes.sgsTimeText, child.attributes.sgsTimeTextZone ], [ [ { start: 0, end: 12, text: 'subah' }, { start: 12, end: 24, text: 'shaam' } ], 'Asia/Karachi' ] );
 } );
+
+// Indus's whole hours card: the pill in the card's header, the hours table, then the line under the table.
+const CARD = ( rows = [ [ 'Monday – Thursday', '9:30am – 5pm' ], [ 'Friday', '9:30am – 12pm, 2:30 – 5pm' ], [ 'Saturday', '10am – 3pm' ], [ 'Sunday', 'Closed' ] ] ) => [
+	[ 670, null, 'div', '', { allText: 'Opening hours Open now Closes at 5pm today' } ],
+	[ 671, 670, 'div', '', { display: 'flex', allText: 'Opening hours Open now' } ],
+	[ 672, 671, 'span', 'Opening hours' ],
+	[ 673, 671, 'span', 'Open now', { display: 'inline-flex', hole: 'hoursNow.label' } ],
+	[ 674, 673, 'span', '' ],
+	[ 675, 670, 'div', '', { allText: rows.flat().join( ' ' ) } ],
+	...rows.flatMap( ( [ day, time ], i ) => [ [ 676 + i * 3, 675, 'div', '', { display: 'flex', allText: `${ day } ${ time }` } ], [ 677 + i * 3, 676 + i * 3, 'span', day ], [ 678 + i * 3, 676 + i * 3, 'span', time ] ] ),
+	[ 690, 670, 'span', 'Closes at 5pm today', { hole: 'hoursNow.sub' } ],
+];
+
+test( 'MUST FAIL: an open-status line the hours table sets apart from the pill is a display of its own printing the line alone, and the pill prints itself alone (IN-020)', () => {
+	const r = propose( REPO, INDUS, CARD() );
+	assert.deepEqual( rowOf( r, 673, INDUS ).attributes, { displayType: 'open-status', openStatusShowLine: false } );
+	assert.deepEqual( [ rowOf( r, 690, INDUS ).block, rowOf( r, 690, INDUS ).action ], [ 'sgs/business-info', null ] );
+	assert.deepEqual( rowOf( r, 690, INDUS ).attributes, { displayType: 'open-status', openStatusShowPill: false } );
+	// Negative control: the line straight after the pill's header (no words between) still joins the pill's display.
+	const near = propose( REPO, INDUS, PILL( 'Open now', 'Closes at 5pm today' ) );
+	assert.deepEqual( rowOf( near, 673, INDUS ).attributes, { displayType: 'open-status' } );
+	assert.equal( rowOf( near, 680, INDUS ).into, rowOf( near, 673, INDUS ).key );
+	// A line inside a wrapper with words of its own ("Today") straight after the pill still joins it: its holder is no words between.
+	const held = propose( REPO, INDUS, [ ...PILL( 'Open now', 'Closes at 5pm today' ).slice( 0, 5 ), [ 679, 670, 'div', 'Today', { allText: 'Today Closes at 5pm today' } ], [ 680, 679, 'span', 'Closes at 5pm today', { hole: 'hoursNow.sub' } ] ] );
+	assert.equal( rowOf( held, 680, INDUS ).into, rowOf( held, 673, INDUS ).key );
+	// An open line elsewhere that is no line of this pill (its own block's first) leaves the pill's line on.
+	const other = propose( REPO, INDUS, [ ...PILL( 'Open now', 'Closes at 5pm today' ), [ 691, 670, 'p', 'Visit us' ], [ 692, 670, 'div', '', { allText: 'Closed Shop' } ], [ 693, 692, 'div', '', { allText: 'Closed Shop' } ], [ 694, 693, 'span', 'Closed', { hole: 'hoursNow.label' } ], [ 695, 693, 'span', 'Shop' ] ] );
+	assert.deepEqual( rowOf( other, 673, INDUS ).attributes, { displayType: 'open-status' } );
+	assert.deepEqual( rowOf( other, 694, INDUS ).attributes, { displayType: 'open-status' } );
+} );
+
+test( 'MUST FAIL: hours rows whose day cell names a range are the condensed table, with the draft\'s day names and its closed row (IN-021)', () => {
+	const hours = ( rows ) => propose( REPO, INDUS, CARD( rows ) ).proposal.rows.find( ( x ) => 'hours' === x.attributes?.displayType )?.attributes;
+	assert.deepEqual( hours(), { displayType: 'hours', hoursLayout: 'condensed', hoursDayNames: 'long', hoursShowClosed: true, hoursClosedLabel: 'Closed' } );
+	assert.deepEqual( hours( [ [ 'Mon–Fri', '9am – 5pm' ], [ 'Sat', '10am – 2pm' ] ] ), { displayType: 'hours', hoursLayout: 'condensed', hoursDayNames: 'short' } );
+	// Negative control: one day a row stays the rows layout, closed row or not.
+	assert.deepEqual( hours( [ [ 'Monday', '9am – 5pm' ], [ 'Tuesday', '9am – 5pm' ], [ 'Sunday', 'Closed' ] ] ), { displayType: 'hours', hoursLayout: 'rows' } );
+} );

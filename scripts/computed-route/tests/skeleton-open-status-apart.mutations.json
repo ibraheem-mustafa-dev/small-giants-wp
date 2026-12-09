@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( first && ! wordsBetween( first, e ) ) {",
+		"replace": "if ( first ) {",
+		"why": "a line set apart from the pill joins it (the cause of IN-020)"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( first && ! wordsBetween( first, e ) ) {",
+		"replace": "if ( first && ! true ) {",
+		"why": "a line beside the pill is a display of its own"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const apart = first ? { openStatusShowPill: false }",
+		"replace": "const apart = first ? {}",
+		"why": "the apart line prints the pill too"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "&& wordsBetween( e, x ) ) ? { openStatusShowLine: false } : {};",
+		"replace": ") ? { openStatusShowLine: false } : {};",
+		"why": "a pill whose line sits beside it stops printing the line"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "&& firstOpenLine( x ) === e && wordsBetween( e, x ) )",
+		"replace": "&& wordsBetween( e, x ) )",
+		"why": "any later open line hides the pill's line"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return m.els.slice( from + 1, to ).some( ( y ) => ! inside.has( y.key ) && ! holders.has( y.key ) && !! m.words( y ) );",
+		"replace": "return m.els.slice( from + 1, to ).some( ( y ) => ! inside.has( y.key ) && !! m.words( y ) );",
+		"why": "an element holding the line counts as words between"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return m.els.slice( from + 1, to ).some( ( y ) => ! inside.has( y.key ) && ! holders.has( y.key ) && !! m.words( y ) );",
+		"replace": "return m.els.slice( from + 1, to ).some( ( y ) => ! holders.has( y.key ) && !! m.words( y ) );",
+		"why": "the pill's own words count as words between"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...hoursLayoutOf( rows ) }, absorb: true } );",
+		"replace": "return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', hoursLayout: 'rows' }, absorb: true } );",
+		"why": "the rule never reads the draft layout"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return { day: all( day ), time: rest.map( all ).join( ' ' ) };",
+		"replace": "return { day: all( x ), time: '' };",
+		"why": "the whole row is read as the day cell"
+	}
+]
