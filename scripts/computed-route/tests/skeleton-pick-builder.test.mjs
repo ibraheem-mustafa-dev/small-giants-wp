@@ -79,6 +79,8 @@ test( 'MUST FAIL: a builder whose loops show every choice of a product with a pi
 	const a = boxes[ 0 ].attributes;
 	assert.equal( a.buyboxLayout, 'configurator' );
 	assert.equal( boxes[ 0 ].loopItem, undefined, 'a buy box is no product tile of a loop' );
+	assert.equal( boxes[ 0 ].draftRef, undefined, 'the buy box stands at one piece, which never has its shape: it reads no look there' );
+	assert.deepEqual( boxes[ 0 ].draftSlots ?? {}, {} );
 	assert.equal( a.buyboxProductId, 357, 'the buy box shows the product the site build made' );
 	assert.equal( a.pickHideGallery, true, 'a builder with no picture hides the gallery' );
 	assert.equal( a.addToCartLabel, 'Add to basket' );

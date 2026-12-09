@@ -244,8 +244,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		splitAt && splitAt !== e && Object.assign( node, { draftRef: finder( splitAt ), draftFingerprint: m.fingerprint( splitAt ) } );
 		// A linked form reads nothing from the draft: the saved form's own surface holds its look (Spec 48 §2). Nor does a
 		// commerce region's WooCommerce piece, which draws the region from WooCommerce; the product card inside the shop's
-		// collection is read at the draft's first card, whose look it takes.
-		if ( 'formLink' === r.rule || 'commerceRegion' === r.rule ) {
+		// collection is read at the draft's first card, whose look it takes. Nor does a block whose rule says the draft element it
+		// stands at never has its shape (`readsNoDraft`: a pick builder's buy box stands at one piece of the builder), whose look is
+		// the site's own.
+		if ( 'formLink' === r.rule || 'commerceRegion' === r.rule || R[ r.rule ]?.readsNoDraft ) {
 			delete node.draftRef;
 			delete node.draftFingerprint;
 		}
