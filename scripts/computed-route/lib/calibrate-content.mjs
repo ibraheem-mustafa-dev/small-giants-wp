@@ -6,6 +6,7 @@
 import { WIDTHS, CAL_PREFIX, EDITOR_TIMEOUT_MS } from './calibrate-props.mjs';
 import { preconditionsFor, variantAttributes } from './calibrate-instances.mjs';
 import { elementPath } from '../../parity/lib/ref-trace.mjs';
+import { linkShape } from './link-shape.mjs';
 
 // The marker a text setting prints: letters and digits only, so esc_html, esc_attr, sanitize_text_field and wp_kses
 // all leave it unchanged, wp_trim_words cannot split it (it carries no space), and percent-encoding is a no-op. It is
@@ -91,17 +92,18 @@ export function contentMarkerFor( row, kind, schema = {} ) {
 	if ( ! t.includes( 'string' ) ) {
 		return null;
 	}
+	const shape = linkShape( name, def );
 	// A target setting holds a browsing context, never a URL: it is flipped to the other context.
-	if ( /target$/i.test( name ) || [ '_self', '_blank' ].includes( def ) ) {
+	if ( 'target' === shape ) {
 		const value = '_blank' === def ? '_self' : '_blank';
 		return { label: 'link-target', attrs: { [ name ]: value }, needle: value };
 	}
-	if ( /phone|tel|whatsapp/i.test( name ) ) {
+	if ( 'phone' === shape ) {
 		return { label: 'link-phone', attrs: { [ name ]: MARKER_PHONE }, needle: MARKER_PHONE };
 	}
 	// A setting holding a whole URL takes a valid one; a setting holding a part of one (a message, a taxonomy slug)
 	// takes the bare needle, which no URL validator rejects and no escaping changes.
-	const whole = /(^|[a-z])url$|href/i.test( name );
+	const whole = 'address' === shape;
 	return { label: whole ? 'link-url' : 'link-part', attrs: { [ name ]: whole ? MARKER_URL : MARKER_SLUG }, needle: MARKER_SLUG };
 }
 

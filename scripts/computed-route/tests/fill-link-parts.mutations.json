@@ -1,0 +1,9 @@
+[
+	{ "file": "lib/fill-presence.mjs", "find": "\t\tconst value = heldPart( attr, hit[ 1 ], linkSettings( calibration ).filter( ( o ) => o !== attr && same( link[ o ].path, def.path ) ) );", "replace": "\t\tconst value = hit[ 1 ];", "why": "every link setting takes the whole address (the fault)" },
+	{ "file": "lib/fill-presence.mjs", "find": "\tif ( ! shared.some( ( o ) => [ 'address', 'phone' ].includes( linkShape( o ) ) ) && 'phone' !== shape ) {", "replace": "\tif ( 'phone' !== shape && 'part' !== shape ) {", "why": "a lone setting with a part-like name loses its query" },
+	{ "file": "lib/fill-presence.mjs", "find": "\t\treturn 'phone' === shape ? String( address ).replace( /[?#].*$/, '' ) : address;", "replace": "\t\treturn address;", "why": "the number keeps the prefilled text in its address" },
+	{ "file": "lib/fill-presence.mjs", "find": "\treturn values.length > 1 ? null : values[ 0 ] ?? '';", "replace": "\treturn values[ 0 ] ?? '';", "why": "the first of several query values is taken as the part" },
+	{ "file": "lib/fill-presence.mjs", "find": "\treturn values.length > 1 ? null : values[ 0 ] ?? '';", "replace": "\treturn values.length > 1 ? null : values[ 0 ] ?? null;", "why": "a draft with no prefilled text leaves the block's default message" },
+	{ "file": "lib/fill-presence.mjs", "find": "o !== attr && same( link[ o ].path, def.path )", "replace": "o !== attr", "why": "a setting on another link counts as building this one" },
+	{ "file": "lib/link-shape.mjs", "find": "\tif ( /phone|tel|whatsapp/i.test( name ) ) {\n\t\treturn 'phone';", "replace": "\tif ( false ) {\n\t\treturn 'phone';", "why": "a number is read as a part" }
+]

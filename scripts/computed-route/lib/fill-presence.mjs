@@ -8,6 +8,7 @@
 // function returns { writes: [{ attr, value, merge }], unmapped: [{ property, value, slot, reason }], notes }.
 import { LOOSE } from './resolve.mjs';
 import { hashRoutePermalink } from './fill-route.mjs';
+import { linkShape } from './link-shape.mjs';
 
 export const COVERAGE_WRITES = [
 	'block-setting:boolean-visibility:boolean',
@@ -191,6 +192,28 @@ const siteInfoKey = ( attributes, attr ) => {
 // also yields a `handover` row { attr, slot, siteInfoKey, address } so the clone reports the address for Site Info.
 // draftLink( href ): the draft-page resolver (lib/draft-link.mjs::resolveDraftLink over the page map), which gives a link to
 // another page of the draft (`Contact.dc.html`, or a route name) its site address; a page the map does not hold writes nothing.
+// What one link setting takes of the draft's address. A setting that is the only one reaching its link element holds the whole
+// address, whatever its name. Where several do, the block builds the address from them (lib/link-shape.mjs::linkShape): a number
+// takes the address without its query and fragment, where no number lives; a part of the address (a prefilled message) takes
+// the draft's one query value, '' when the draft's address has none (the block then prints none, not its default), and null
+// when it has several, as which one is its part is not known. `shared`: the other link settings reaching the same element.
+export function heldPart( attr, address, shared = [] ) {
+	const shape = linkShape( attr );
+	if ( ! shared.some( ( o ) => [ 'address', 'phone' ].includes( linkShape( o ) ) ) && 'phone' !== shape ) {
+		return address;
+	}
+	if ( 'part' !== shape ) {
+		return 'phone' === shape ? String( address ).replace( /[?#].*$/, '' ) : address;
+	}
+	let values = [];
+	try {
+		values = [ ...new URL( address, 'http://draft.invalid' ).searchParams.values() ];
+	} catch {
+		values = [];
+	}
+	return values.length > 1 ? null : values[ 0 ] ?? '';
+}
+
 export function linkDecisions( { calibration, attributes = {}, slots = {}, origin = '', pages = null, draftLink = null } ) {
 	const out = { ...empty(), handover: [] };
 	const link = calibration?.link;
@@ -221,9 +244,14 @@ export function linkDecisions( { calibration, attributes = {}, slots = {}, origi
 		if ( siteInfoKey( attributes, attr ) ) {
 			out.handover.push( { attr, slot: hit[ 0 ], siteInfoKey: siteInfoKey( attributes, attr ), address: hit[ 1 ] } );
 		}
+		const value = heldPart( attr, hit[ 1 ], linkSettings( calibration ).filter( ( o ) => o !== attr && same( link[ o ].path, def.path ) ) );
+		if ( null === value ) {
+			out.notes.push( `${ attr } holds a part of the address and the draft's "${ hit[ 1 ] }" carries several query values, so which is its part is not known; left as it is` );
+			continue;
+		}
 		if ( unset( attributes[ attr ] ) ) {
-			out.writes.push( { attr, value: hit[ 1 ], merge: 'replace' } );
-		} else if ( String( attributes[ attr ] ) !== hit[ 1 ] ) {
+			out.writes.push( { attr, value, merge: 'replace' } );
+		} else if ( String( attributes[ attr ] ) !== value ) {
 			out.notes.push( `${ attr } holds "${ attributes[ attr ] }"; the draft links to "${ hit[ 1 ] }"` );
 		}
 	}
