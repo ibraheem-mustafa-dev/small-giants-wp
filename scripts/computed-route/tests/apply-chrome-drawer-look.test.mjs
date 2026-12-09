@@ -78,3 +78,17 @@ test( 'the chrome family runs the rule for a mega panel', () => {
 	const items = chrome.decide( { ...ctx( 'about' ), draft: {}, live: {}, aux: {}, recordsIndex: recordIndex( [], 'D' ), target: { tpl: 'Root/85#0', key: 'k', ref: 'k', owns: [] }, all: { blocks: {} } } );
 	assert.equal( items.find( ( i ) => 'drawerShellRadius' === i.prop )?.status, 'op' );
 } );
+
+// The row arrow's hover colour keeps the row's label colour: in the same chrome pass the hover rule reads the label colour the
+// drawer-look rule is writing, not only the value saved before the pass.
+const hoverRec = ( id, tpl, descr, props ) => ( { id, mechanism: 'css-transition', status: 'active', element: { dc: 'D', template_tpl_id: String( tpl ), description: descr }, trigger: { type: 'hover', detail: ':hover rule (style-hover)' }, properties: props } );
+const ROW_HOVERS = [ hoverRec( 'TR-033', 149, 'span {{ link.label }}', [ { property: 'transform', from: null, to: 'translateX(4px)' } ] ), hoverRec( 'TR-034', 156, 'span {{ arrowIcon }}', [ { property: 'opacity', from: 'var(--la,.4)', to: '1' } ] ) ];
+
+test( 'MUST FAIL: in one chrome pass the row arrow hover keeps the label colour the drawer-look rule writes', () => {
+	const run = ( saved ) => chrome.decide( { ...ctx( 'about', { saved } ), draft: {}, live: {}, aux: {}, recordsIndex: recordIndex( ROW_HOVERS, 'D' ), target: { tpl: 'Root/85#0', key: 'k', ref: 'k', owns: [] }, all: { blocks: {} } } );
+	const arrow = run( {} ).find( ( i ) => 'drawerLinkTrailingColourHover' === i.prop );
+	assert.equal( arrow?.status, 'op' );
+	assert.deepEqual( arrow.writes.find( ( w ) => 'drawerLinkTrailingColourHover' === w.attr )?.value, '#2C3E50' );
+	assert.equal( run( { drawerLinkLabelColour: '#111111' } ).find( ( i ) => 'drawerLinkLabelColour' === i.prop )?.writes[ 0 ].value, '#2C3E50', 'the draft label colour replaces a different saved one' );
+	assert.equal( run( { drawerLinkLabelColour: '#111111' } ).find( ( i ) => 'drawerLinkTrailingColourHover' === i.prop ).writes.find( ( w ) => 'drawerLinkTrailingColourHover' === w.attr ).value, '#2C3E50', 'and the arrow keeps the colour being written, not the stale one' );
+} );

@@ -27,6 +27,11 @@ export const chrome = {
 		return { 'sgs/nav-bar-menu': burgerBars, 'sgs/process-steps': connectorLine, 'sgs/timeline': connectorLine, 'sgs/business-info': pulseDot }[ ctx.block ]?.( ctx ) ?? [];
 	},
 	decide( ctx ) {
-		return [ logoRule, hoverRule, drawerLookRule, iconRule, stateRule, groundRule, itemCardHover, arrowHover, headingLevel ].flatMap( ( rule ) => rule( ctx ) );
+		// The drawer look runs first and the rules after it read its writes as saved: the row arrow's hover colour keeps the label
+		// colour this pass writes, not the one saved before it.
+		const look = drawerLookRule( ctx );
+		const pending = Object.fromEntries( look.filter( ( i ) => 'op' === i.status ).flatMap( ( i ) => i.writes ).filter( ( w ) => ! w.unset ).map( ( w ) => [ w.attr, w.value ] ) );
+		const after = Object.keys( pending ).length ? { ...ctx, saved: { ...ctx.saved, ...pending } } : ctx;
+		return [ ...look, ...[ logoRule, hoverRule, iconRule, stateRule, groundRule, itemCardHover, arrowHover, headingLevel ].flatMap( ( rule ) => rule( after ) ) ];
 	},
 };

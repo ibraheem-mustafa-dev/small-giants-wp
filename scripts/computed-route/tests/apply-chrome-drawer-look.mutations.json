@@ -55,8 +55,20 @@
 	},
 	{
 		"file": "lib/apply-family-chrome.mjs",
-		"find": "return [ logoRule, hoverRule, drawerLookRule, iconRule,",
-		"replace": "return [ logoRule, hoverRule, iconRule,",
-		"why": "the chrome family never runs the rule"
+		"find": "const look = drawerLookRule( ctx );",
+		"replace": "const look = [];",
+		"why": "the chrome family never runs the drawer-look rule"
+	},
+	{
+		"file": "lib/apply-family-chrome.mjs",
+		"find": "const after = Object.keys( pending ).length ? { ...ctx, saved: { ...ctx.saved, ...pending } } : ctx;",
+		"replace": "const after = ctx;",
+		"why": "the hover rule reads only the label colour saved before the pass, so the row arrow's hover colour waits for a second apply pass"
+	},
+	{
+		"file": "lib/apply-family-chrome.mjs",
+		"find": "saved: { ...ctx.saved, ...pending }",
+		"replace": "saved: { ...pending, ...ctx.saved }",
+		"why": "a stale saved label colour wins over the one this pass writes"
 	}
 ]
