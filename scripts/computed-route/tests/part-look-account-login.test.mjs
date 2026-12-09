@@ -123,3 +123,14 @@ test( 'MUST FAIL: the forms are the form elements holding a password field, with
 	const r = await page.evaluate( findPartsInPage, { spec: { anchors: LOCATORS.anchors, parts: PARTS }, names: [ 'authForm' ], props: READ_PROPS, pages: {} } );
 	assert.deepEqual( r.authForm.map( ( f ) => [ f.tag, f.styles[ 'row-gap' ] ] ), [ [ 'form', '14px' ], [ 'form', '14px' ] ] );
 } );
+
+const rowGap = ( written ) => evaluateModes( { block: 'sgs/account', rules: MODES.rules, rows: [ { attr_name: 'loginFormRowGap' } ], reads: {}, written: new Set( written ) } ).writes.filter( ( w ) => 'loginFormRowGap' === w.attr ).map( ( w ) => w.value );
+
+test( 'MUST FAIL: where the rows\' gap is written as the space below each row, the sign-in form\'s own row gap is 0, so the gap is drawn once and not twice (EC-189)', () => {
+	assert.deepEqual( rowGap( [ 'loginRowMarginBottom' ] ), [ { desktop: '0px' } ] );
+} );
+
+test( 'negative control: with no row margin written, the form\'s row gap is left alone', () => {
+	assert.deepEqual( rowGap( [ 'authFormRowGap' ] ), [] );
+	assert.deepEqual( rowGap( [] ), [] );
+} );

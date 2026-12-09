@@ -64,5 +64,17 @@
 		"find": "so the form's row gap read as 12px on a phone only, not the draft's 14px (EC-189).\",\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\"form\"",
 		"replace": "so the form's row gap read as 12px on a phone only, not the draft's 14px (EC-189).\",\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\"div\"",
 		"why": "the forms are read as the first box holding a password field that is no form"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"whenWritten\": [ \"loginRowMarginBottom\" ],",
+		"replace": "\"whenWritten\": [ \"authFormRowGap\" ],",
+		"why": "the form's row gap is zeroed when the form's own gap is written, not when the rows' margin is"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\t\t\t\t\t\t\"desktop\": \"0px\"\n\t\t\t\t\t},\n\t\t\t\t\t\"whenWritten\": [ \"loginRowMarginBottom\" ],",
+		"replace": "\t\t\t\t\t\t\"desktop\": \"14px\"\n\t\t\t\t\t},\n\t\t\t\t\t\"whenWritten\": [ \"loginRowMarginBottom\" ],",
+		"why": "the form keeps a row gap beside the rows' margin, so the gap is drawn twice"
 	}
 ]
