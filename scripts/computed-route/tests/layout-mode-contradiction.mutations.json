@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/resolve.mjs", "find": " && ! rowWidths.some( ( w ) => contradicts( value, w ) ) ) {", "replace": " ) {", "why": "a value whose layout mode the draft contradicts would still answer (the mega panel's minimal style for a flex row)" },
+	{ "file": "lib/resolve.mjs", "find": "siblings[ p2 ]?.[ w ] ?? initials[ p2 ]?.[ w ] : drawnAt", "replace": "siblings[ p2 ]?.[ w ] : drawnAt", "why": "the draft's unstated initial direction would not count as drawn" },
+	{ "file": "lib/resolve.mjs", "find": "const modes = Object.fromEntries( Object.entries( props ).filter( ( [ p2 ] ) => LAYOUT_EFFECTS.includes( p2 ) ) );", "replace": "const modes = props;", "why": "an effect that switches no mode would exclude a value" },
+	{ "file": "lib/resolve.mjs", "find": "const contradicts = contradictsOf( modes, ( p2, w, got ) => heldBySetting( attr, p2, { [ w ]: got } ) );", "replace": "const contradicts = contradictsOf( modes );", "why": "a mode another setting of the element paints at the draft's value would still exclude the value" },
+	{ "file": "lib/resolve.mjs", "find": " && ! ( lp( s ) === lp( slot ) && held( p2, w, got ) );", "replace": " && ! held( p2, w, got );", "why": "a setting of the row's element would hold a mode read on another element" },
+	{ "file": "lib/resolve.mjs", "find": "const got = p2 === prop && lp( s ) === lp( slot ) ? undefined : drawn( s, p2, w );", "replace": "const got = drawn( s, p2, w );", "why": "the row's own property would be checked against itself" }
+]

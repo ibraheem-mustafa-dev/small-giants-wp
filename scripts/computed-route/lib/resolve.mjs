@@ -2,7 +2,7 @@
 // sits on, a CSS property, a state and the measured draft value at each width, it returns the setting writes in the
 // block's storage shape, or a gap with its reason. Candidates come from the framework database (source 'sgs' only);
 // calibration decides which candidate paints that slot (R-47-6); values snap to the site's tokens (R-47-7).
-import { mayAnswer } from './discovered-layout.mjs';
+import { LAYOUT_EFFECTS, mayAnswer } from './discovered-layout.mjs';
 import { nearestHome } from './resolve-nearest.mjs';
 import { sideEffectFree, backgroundBehindBox } from './resolve-side-effects.mjs';
 import fs from 'fs';
@@ -391,17 +391,19 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 	// The desktop tier is read at 1440 alone (FR-48-74): 1920 never stands in for it.
 	const at = ( pw, w ) => pw[ w ];
 	const same = ( a, b ) => String( a ).replace( /\s+/g, '' ) === String( b ).replace( /\s+/g, '' );
-	// What the draft draws for `p2` at width w on the element at calibrated path `s`: the row's own element from `siblings`,
-	// another element the node's draft was read at from `drawnAt( s, p2, w )` (undefined where the draft has no such element).
-	const drawn = ( s, p2, w ) => ( lp( s ) === lp( slot ) ? siblings[ p2 ]?.[ w ] : drawnAt?.( s, p2, w ) );
-	// Whether a per-device value's recorded keyword effects (a mode's signature: overflow-x auto, grid-auto-flow column; never a
-	// length, a number, a colour or a list, which depend on the box and the content) contradict the draft at width w on an
-	// element the draft was read at, the row's own property on its own element aside (lib/resolve.mjs::tierWrite).
-	const contradictsOf = ( props ) => ( value, w ) => Object.entries( props ).some( ( [ p2, e ] ) => {
+	// What the draft draws for `p2` at width w on the element at calibrated path `s`: the row's own element from `siblings`, or
+	// from `initials` where the draft leaves it at its initial value (a flex box's row direction is still drawn), another
+	// element the node's draft was read at from `drawnAt( s, p2, w )` (undefined where the draft has no such element).
+	const drawn = ( s, p2, w ) => ( lp( s ) === lp( slot ) ? siblings[ p2 ]?.[ w ] ?? initials[ p2 ]?.[ w ] : drawnAt?.( s, p2, w ) );
+	// Whether a value's recorded keyword effects (a mode's signature: overflow-x auto, grid-auto-flow column, display grid,
+	// flex-direction column; never a length, a number, a colour or a list, which depend on the box and the content) contradict
+	// the draft at width w on an element the draft was read at, the row's own property on its own element aside. `held( p2, w,
+	// got )` names a property another setting of the row's element paints at the draft's value whichever value this one takes.
+	const contradictsOf = ( props, held = () => false ) => ( value, w ) => Object.entries( props ).some( ( [ p2, e ] ) => {
 		const mine = e?.state ? undefined : e?.values?.[ value ]?.[ w ];
 		return undefined !== mine && KEYWORD.test( String( mine ) ) && ( e.slots || [] ).some( ( s ) => {
 			const got = p2 === prop && lp( s ) === lp( slot ) ? undefined : drawn( s, p2, w );
-			return undefined !== got && null !== got && KEYWORD.test( String( got ) ) && ! same( got, mine );
+			return undefined !== got && null !== got && KEYWORD.test( String( got ) ) && ! same( got, mine ) && ! ( lp( s ) === lp( slot ) && held( p2, w, got ) );
 		} );
 	} );
 	// base: the element's default paint of the property, what the value paints where it recorded nothing.
@@ -446,7 +448,13 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 			if ( ! mayAnswer( props, value, prop ) ) {
 				continue;
 			}
-			if ( rowWidths.some( ( w ) => undefined !== values[ w ] ) && fits( values, perWidth, baseOf( prop ) ) ) {
+			// A value is no answer where the layout mode it switches on (its recorded display, flex-direction or grid tracks,
+			// lib/discovered-layout.mjs::LAYOUT_EFFECTS) differs from the mode the draft draws on an element it was read at: a panel
+			// style that paints the draft's flex-wrap but also turns the row into a grid or a column (Indus's mega panels,
+			// 2026-12-09) reshapes the whole box. Its other effects stay evidence for the tie rules below.
+			const modes = Object.fromEntries( Object.entries( props ).filter( ( [ p2 ] ) => LAYOUT_EFFECTS.includes( p2 ) ) );
+			const contradicts = contradictsOf( modes, ( p2, w, got ) => heldBySetting( attr, p2, { [ w ]: got } ) );
+			if ( rowWidths.some( ( w ) => undefined !== values[ w ] ) && fits( values, perWidth, baseOf( prop ) ) && ! rowWidths.some( ( w ) => contradicts( value, w ) ) ) {
 				const matched = Object.entries( siblings ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! heldBySetting( attr, p2, atRow( pw ) ) && fits( props[ p2 ].values[ value ] || {}, atRow( pw ), baseOf( p2 ) ) ).map( ( [ p2 ] ) => p2 );
 				const own = matched.filter( ( p2 ) => ( props[ p2 ].slots || [] ).map( lp ).includes( lp( slot ) ) ).length;
 				const score = [ own, matched.length - own ];
