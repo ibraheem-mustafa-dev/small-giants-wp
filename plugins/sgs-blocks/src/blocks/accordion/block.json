@@ -275,7 +275,11 @@
                 "css:background-color": "itemBackgroundOpen",
                 "css:box-shadow": "itemShadowOpen",
                 "css:box-shadow-color": "itemShadowOpenColour"
-              }
+              },
+              "noBaseByDesign": [
+                "css:background-color"
+              ],
+              "_noBaseByDesignNote": "css:background-color (itemBackgroundOpen) has its resting twin on the child block: each sgs/accordion-item paints its own resting ground through its backgroundColour setting, so the accordion offers only the open ground for every item."
             }
           },
           "_note": "Each item's title + body content is rendered by the child `sgs/accordion-item` block, which owns its own typography controls — this element documents that ownership, mirroring sgs/quote's quote-body."
