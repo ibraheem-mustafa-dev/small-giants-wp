@@ -69,6 +69,11 @@
 	],
 	"render_path": [
 		{
+			"block": "form",
+			"prefix": "actionsSticky",
+			"reason": "The setting colours one line: the 1px solid top edge of the pinned buttons row, which exists only on the devices where the row is pinned. There is no width, style or other side to assemble, and a colour per side is the top side's (sgs_border_colour_first()). The line is a border-top shorthand inside the pinned rule, with the Hover colour read through --sgs-form-sticky-line so the unpinned reset still restores the divider. Reader: src/blocks/form/render.php."
+		},
+		{
 			"block": "multi-button",
 			"prefix": "childBtn",
 			"reason": "The group's default child border is a custom property chain read by the child buttons, var(--sgs-btn-border, var(--sgs-mb-btn-border-default, transparent)). A literal assembler border-color on `.group .sgs-btn` (0,2,0) would override a child's own colour, and on a :where() selector it would never show, because button/style.css always sets border-color on the child. Painting it through the assembler means rewriting the button default ladder that the Customizer presets (class-button-presets-customiser.php) and woocommerce.css also feed. Readers: src/blocks/multi-button/render.php, src/blocks/button/style.css, includes/class-button-presets-customiser.php."

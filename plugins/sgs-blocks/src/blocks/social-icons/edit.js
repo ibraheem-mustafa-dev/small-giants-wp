@@ -42,6 +42,7 @@ import {
 	tierBoxLonghands,
 	usePreviewTier,
 	resolveTier,
+	sgsBorderPreview,
 	flattenPresetSetting,
 	patchTier,
 	isCssGradient,
@@ -56,7 +57,7 @@ import { iconLengthValue } from '../icon/icon-state';
 import IconSizeControl, { ICON_SIZE_HELP } from '../icon/icon-size-control';
 import { ShapeToggle } from '../icon/shape-options';
 import { shapeUsesWidthOnly } from '../../utils/icon-shapes';
-import { borderBoxPreview } from '../../utils/border-style';
+import { resolveBorderStyle } from '../../utils/border-style';
 import { borderPropertyList } from '../../utils/border-sides';
 import { templateFromSiteInfo, checklistRows, toggleLink } from './links';
 import { SocialIconLabelsPanel, rowLabelPreviewCss } from './labels';
@@ -179,14 +180,21 @@ export function rowCanvasStyle( attributes, tier, palette, presetSlugs ) {
 	) {
 		style[ '--sgs-si-bg-hover-gradient' ] = 'none';
 	}
-	const border = borderBoxPreview(
-		childIconBorderWidth,
-		childIconBorderStyle,
-		tier
+	const border = sgsBorderPreview(
+		{ widthValues: childIconBorderWidth, styleValue: childIconBorderStyle },
+		tier,
+		palette
 	);
 	if ( border.borderWidth ) {
+		// The icons read one property for the style, so a style per side is a list of four.
 		style[ '--sgs-si-border-width' ] = border.borderWidth;
-		style[ '--sgs-si-border-style' ] = border.borderStyle;
+		style[ '--sgs-si-border-style' ] =
+			borderPropertyList(
+				childIconBorderStyle,
+				tier,
+				resolveBorderStyle,
+				'solid'
+			) || 'solid';
 	}
 	if ( 'nowrap' === flexWrap || 'wrap' === flexWrap ) {
 		style.flexWrap = flexWrap;

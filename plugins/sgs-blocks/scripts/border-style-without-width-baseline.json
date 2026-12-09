@@ -14,12 +14,12 @@
   ],
   "entries": [
     {
-      "key": "plugins/sgs-blocks/includes/helpers-border-style.php:284",
-      "reason": "sgs_border_style_decls() is called only where a width prints beside it: sgs_border_element_decls() for a tier that has a width (the `'' !== $width_decl[ $tier ] || $reprint` branch, or a later tier with an inherited width, `'' !== $eff_width_decl`), and sgs_border_box_decls() only when its width declaration is not empty and the style is not none; gating inside the helper would repeat that test."
+      "key": "plugins/sgs-blocks/includes/helpers-border-style.php:307",
+      "reason": "sgs_border_style_decls() is called only where a width prints beside it: sgs_border_element_decls() for a tier that has a width (the `'' !== $width_decl[ $tier ] || $reprint` branch, or a later tier with an inherited width, `'' !== $eff_width_decl`), sgs_border_box_decls() only when its width declaration is not empty and the style is not none, and the menu item border in nav-menu-item-border-featured-css.php only inside its `'' !== $item_border_width` branch; gating inside the helper would repeat that test."
     },
     {
-      "key": "plugins/sgs-blocks/includes/helpers-border-style.php:288",
-      "reason": "sgs_border_style_decls() is called only where a width prints beside it: sgs_border_element_decls() for a tier that has a width (the `'' !== $width_decl[ $tier ] || $reprint` branch, or a later tier with an inherited width, `'' !== $eff_width_decl`), and sgs_border_box_decls() only when its width declaration is not empty and the style is not none; gating inside the helper would repeat that test."
+      "key": "plugins/sgs-blocks/includes/helpers-border-style.php:311",
+      "reason": "sgs_border_style_decls() is called only where a width prints beside it: sgs_border_element_decls() for a tier that has a width (the `'' !== $width_decl[ $tier ] || $reprint` branch, or a later tier with an inherited width, `'' !== $eff_width_decl`), sgs_border_box_decls() only when its width declaration is not empty and the style is not none, and the menu item border in nav-menu-item-border-featured-css.php only inside its `'' !== $item_border_width` branch; gating inside the helper would repeat that test."
     }
   ]
 }
