@@ -6,8 +6,11 @@
 //             the container's own text (else the text just before it): a heading (else the first text) is the question, a
 //             text before it the eyebrow or the flow's step count ("Question 1 of 3"), the text after it the intro. Each
 //             option is one loop item: the first recorded text of its button is the label, a text that is not a price the
-//             description, a recorded text under a condition outside the button its help text. A value is read only when
-//             the loop recorded one distinct value per item; otherwise the field is left out and a note says why.
+//             description, a recorded text under a condition outside the button its help text. Where the loop recorded one
+//             distinct value per item those are the options' values; where two options share one, each option's own is read in
+//             the draft's code (lib/choice-flow-items.mjs); a value neither gives is left out and a note says why. What an
+//             option's click does, its price, badge, preselection, summary words and picture effect are read the same way
+//             (lib/choice-flow-options.mjs).
 //             A question whose loop draws an attribute of the product the flow adds to the basket (lib/flow-product.mjs) is that
 //             attribute's step (`productAttribute`, Spec 43 FR-43-10): its options are the product's terms, priced by the product.
 //             A plain question takes as many answers as its click handler lets the shopper hold (lib/choice-flow-limit.mjs).
@@ -29,12 +32,16 @@ import { draftLogicOf } from './skeleton-narrowing.mjs';
 import { logicReadings } from './skeleton-widgets.mjs';
 import { slugify } from './catalogue-read.mjs';
 import { answerLimits } from './choice-flow-limit.mjs';
+import { chosenField, lineWords, wordsByField } from './choice-flow-items.mjs';
+import { filterKey, optionReader, priceGroupOf, stepField } from './choice-flow-options.mjs';
+import { optionPictures, pictureFile } from './choice-flow-pictures.mjs';
 
 const HEADING = /^h[1-6]$/;
 const FIELD_TAGS = new Set( [ 'input', 'select', 'textarea', 'sc-raw-select' ] );
 const BOUND = /\{\{/;
 const LINK_SOURCES = new Set( [ 'phone', 'email', 'whatsapp' ] );
 const NOTE_ICONS = new Set( [ 'whatsapp', 'phone', 'email' ] );
+const bindingOf = ( v ) => /^\{\{\s*([^}\s]+)\s*\}\}$/.exec( v ?? '' )?.[ 1 ] ?? null;
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const slug = ( s ) => squash( s ).toLowerCase().replace( /[^a-z0-9]+/g, '-' ).replace( /^-+|-+$/g, '' );
 
@@ -54,14 +61,17 @@ function recordTree( els, rootKey ) {
 
 // o: { view (lib/skeleton-record.mjs::recordView), rootKey (the flow root's record key), R (rules.choiceFlow), formControl
 // (rules.formControl), brands (lib/brand-registry.mjs), surfaceKind, parts (the surface's surfaces.json parts, from
-// surfaceContext), folder (the handoff folder, for the logic of the flow's and a mounted component), sale (lib/flow-product.mjs::flowSale's answer for the flow's component) }. Returns { attributes (the root's settings), steps [{ key, label, question?, fields [{ block, label, key }],
+// surfaceContext), folder (the handoff folder, for the logic of the flow's and a mounted component), sale (lib/flow-product.mjs::flowSale's answer for the flow's component),
+// slug (the flow's page-map slug: its price groups are named after it), effects (lib/choice-flow-options.mjs::stageEffects) }. Returns { attributes (the root's settings), steps [{ key, label, question?, fields [{ block, label, key }],
 // result?, parts? (the record keys of the question's own pieces: heading, intro, description, badge, toggle), wrapper? (the
 // record key of the step's own element: a panel's), resultAt? (the record key a result part's result is drawn from) }], covered (record key -> what draws it), copies
 // [{ words, reason }], pieces (lib/skeleton-choice-flow-refs.mjs::flowPieces: the record keys of the flow's own pieces),
-// handovers, notes, missing [{ key, why }] (what an attribute's step cannot draw: a missing feature on the question's row) }.
-export function choiceFlowModel( { view, rootKey, R, formControl = null, brands = [], surfaceKind = null, parts = [], folder = null, sale = null } ) {
+// handovers, notes, missing [{ key, why }] (what a question cannot draw: a missing feature on the question's row), prices (the question price groups for the site's
+// add-on price list: [{ key, label, options: [{ key, label, price }] }]), pictures (each option picture drawn in code:
+// [{ step, option, file, svg }], placed by lib/choice-flow-pictures.mjs::placePictures) }.
+export function choiceFlowModel( { view, rootKey, R, formControl = null, brands = [], surfaceKind = null, parts = [], folder = null, sale = null, slug: flowSlug = 'flow', effects = new Map() } ) {
 	const els = view.elements || {};
-	const out = { attributes: {}, steps: [], covered: new Map(), copies: [], handovers: [], notes: [], missing: [] };
+	const out = { attributes: {}, steps: [], covered: new Map(), copies: [], handovers: [], notes: [], missing: [], prices: [], pictures: [] };
 	if ( ! rootKey || ! els[ rootKey ] ) {
 		out.notes.push( 'the flow root has no fact record entry: its questions cannot be read' );
 		return out;
@@ -86,7 +96,7 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 		const at = a[ 1440 ] ?? Object.values( a )[ 0 ];
 		return at && ! at.err ? { v: ( at.v || [] ).filter( ( x ) => [ 'string', 'number' ].includes( x.t ) ).map( ( x ) => squash( x.v ) ), n: at.n, loop: !! at.loop, more: at.more ?? 0 } : null;
 	};
-	const textHoles = ( list ) => list.flatMap( ( k ) => rec( k ).holes.filter( ( h ) => 'text' === h.where ).map( ( h ) => ( { k, vals: values( k, h ) } ) ) );
+	const textHoles = ( list ) => list.flatMap( ( k ) => rec( k ).holes.filter( ( h ) => 'text' === h.where ).map( ( h ) => ( { k, path: h.path, vals: values( k, h ) } ) ) );
 	const firstValue = ( k ) => textHoles( [ k, ...t.desc( k ) ] ).map( ( x ) => x.vals?.v[ 0 ] ).find( Boolean ) || '';
 	const cover = ( k, why ) => [ k, ...t.desc( k ) ].forEach( ( x ) => out.covered.has( x ) || out.covered.set( x, why ) );
 	const all = t.desc( rootKey );
@@ -149,12 +159,31 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 		which && ! pieces[ which ] && ( pieces[ which ] = k );
 	}
 	const aside = all.find( ( k ) => ! inQuestion.has( k ) && 'aside' === rec( k ).realTag ) || null;
+	// The summary's running lines: the loop in the aside printing two fields per line.
+	const lines = aside ? t.desc( aside ).find( ( d ) => 'sc-for' === rec( d ).realTag && 2 === textHoles( t.desc( d ) ).length ) ?? null : null;
+	const lineFields = lines ? textHoles( t.desc( lines ) ).map( ( h ) => String( h.path ).slice( rec( lines ).attrs.as.length + 1 ) ) : null;
+	// The value that decides the aside picture's filter.
+	const filterPath = aside ? t.desc( aside ).flatMap( ( k ) => rec( k ).holes ).find( ( h ) => 'style:filter' === h.where )?.path ?? null : null;
+	// The condition a question sits in, below the flow root: the binding it shows on.
+	const conditionOf = ( k ) => {
+		for ( let p = t.parent( k ); p && p !== rootKey; p = t.parent( p ) ) {
+			if ( 'sc-if' === rec( p ).realTag ) {
+				return bindingOf( rec( p ).attrs?.value );
+			}
+		}
+		return null;
+	};
+	const shows = stepField( logic(), questions.map( ( q ) => conditionOf( q.box ) ) );
+	const early = [];
 	const resultAction = pieces.add ? 'add-to-bag' : 'recommend';
 	const addAttrs = {};
 	if ( pieces.add ) {
 		const own = words( pieces.add );
 		own && ! BOUND.test( own ) && ( addAttrs.addToBasketLabel = own );
 		textHoles( [ pieces.add, ...t.desc( pieces.add ) ] ).some( ( x ) => x.vals?.v.some( price ) ) && ( addAttrs.buttonShowsTotal = true );
+		// The block draws Buy now beside Add to bag unless told not to: only a flow whose draft has that button keeps it.
+		const buy = all.find( ( k ) => ! inQuestion.has( k ) && control( k ) && ( specHit( R.buyNow, words( k ) ) || specHit( R.buyNow, handler( k ) ) ) );
+		Object.assign( addAttrs, buy ? ( words( buy ) ? { buyNowLabel: words( buy ) } : {} ) : { showBuyNow: false } );
 	}
 
 	// The steps: each question, then the steps its panels open; a choice between pressable buttons is a question where its
@@ -188,6 +217,14 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 			}
 			return false;
 		};
+		// The loop item's field a badge shows on: its nearest condition's binding.
+		const badgeTest = ( k ) => {
+			let p = t.parent( k );
+			while ( 'sc-if' !== rec( p ).realTag ) {
+				p = t.parent( p );
+			}
+			return bindingOf( rec( p ).attrs?.value );
+		};
 		const holes = textHoles( t.desc( q.loop.k ) );
 		const own = holes.filter( ( x ) => inButton.has( x.k ) && ! conditional( x.k ) );
 		const aligned = ( x ) => !! x?.vals?.loop && x.vals.v.length === q.loop.count;
@@ -196,6 +233,9 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 		const description = own.find( ( x ) => x !== label && x !== cost && ! x.vals?.v.some( price ) );
 		const help = holes.find( ( x ) => ! inButton.has( x.k ) && conditional( x.k ) );
 		const name = `question ${ qi + 1 } "${ stripped || q.box }"`;
+		const reader = optionReader( { d: logic(), loop: q.loop, handler: handler( q.loop.button ), R } );
+		// Each option's value of a text: as recorded, else as the draft's code holds it ('' on an option without it).
+		const each = ( x ) => ( aligned( x ) ? x.vals.v : x ? reader.read( x.path )?.map( squash ) ?? null : null );
 		const attr = sale?.steps.find( ( s ) => s.binding === q.loop.list )?.attribute ?? null;
 		if ( attr ) {
 			const paired = ( x ) => aligned( x ) && x.vals.v.length === attr.options.length;
@@ -209,14 +249,17 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 			} ) );
 			const second = own.filter( ( x ) => x !== label && x !== cost && x.vals?.v.some( price ) ).map( ( x ) => `each option shows a second price (${ x.vals.v.join( ', ' ) }), and a question on a product's attribute draws only the product's price` );
 			second.length && out.missing.push( { key: q.box, why: `${ name } (sgs/choice-flow-question, ${ question.productAttribute }): ${ second.join( '; ' ) }` } );
-		} else if ( aligned( label ) ) {
-			question.options = label.vals.v.map( ( l, i ) => ( {
-				label: l, value: slug( l ),
-				...( aligned( description ) ? { description: description.vals.v[ i ] } : {} ),
-				...( aligned( help ) ? { helpText: help.vals.v[ i ] } : {} ),
+		} else if ( each( label ) ) {
+			// An option's value is the answer its click writes, as the draft names it; else its label's slug.
+			const answer = ( i ) => reader.picks[ i ]?.value;
+			question.options = each( label ).map( ( l, i ) => ( {
+				label: l, value: 'string' === typeof answer( i ) && slug( answer( i ) ) === answer( i ) ? answer( i ) : slug( l ),
+				...( each( description )?.[ i ] ? { description: each( description )[ i ] } : {} ),
+				...( each( help )?.[ i ] ? { helpText: each( help )[ i ] } : {} ),
 			} ) );
-			description && ! aligned( description ) && out.notes.push( `${ name }: the option descriptions repeat a value, so they cannot be paired with their options` );
-			help && ! aligned( help ) && out.notes.push( `${ name }: the option help texts repeat a value, so they cannot be paired with their options` );
+			description && ! each( description ) && out.notes.push( `${ name }: the option descriptions repeat a value and the draft's code does not give each one, so they cannot be paired with their options` );
+			help && ! each( help ) && out.notes.push( `${ name }: the option help texts repeat a value and the draft's code does not give each one, so they cannot be paired with their options` );
+			optionExtras( question );
 		} else {
 			question.options = [];
 			out.notes.push( `${ name }: the loop ${ q.loop.k } recorded ${ label?.vals?.more ? `only ${ label.vals.v.length } of its ${ q.loop.count } labels` : 'no distinct label per option' }, so its options are not listed: add them in the editor` );
@@ -226,24 +269,58 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 		}
 		if ( ! attr && cost?.vals?.v.length ) {
 			cost.vals.v.some( ( v ) => specHit( R.pricePrefixFrom, v ) ) && ( question.pricePrefix = 'from' );
-			out.handovers.push( { owner: 'product-data', kind: 'text', detail: `${ name}: the option prices (${ cost.vals.v.join( ', ' ) }) come from the add-on price list (FR-43-17): name the question's price group and enter the prices there` } );
+			// A flow that sells one product of its own prices its options on that product, never as extras.
+			const words = sale ? null : each( cost );
+			const group = words && question.options.length ? priceGroupOf( R, { key: `${ flowSlug }-${ qi + 1 }`, label: stripped, options: question.options, words, picks: reader.picks } ) : null;
+			group && ( question.priceGroup = group.key, out.prices.push( group ) );
+			! group && out.handovers.push( { owner: 'product-data', kind: 'text', detail: `${ name}: the option prices (${ cost.vals.v.join( ', ' ) }) come from the add-on price list (FR-43-17): name the question's price group and enter the prices there` } );
 		}
-		t.desc( q.loop.button ).some( ( k ) => [ 'img', 'svg' ].includes( rec( k ).realTag ) ) && out.handovers.push( { owner: 'content-page', kind: 'presence', detail: `${ name }: each option shows a picture: choose each option's image (FR-43-15)` } );
+		// Each option's picture, drawn by the draft's code per option, is written as a file (lib/choice-flow-pictures.mjs).
+		const drawn = attr ? { band: null, svgs: [] } : optionPictures( { t, rec, button: q.loop.button, as: q.loop.as, read: reader.read } );
+		drawn.svgs.length === question.options.length && drawn.svgs.forEach( ( svg, i ) => out.pictures.push( { step: out.steps.length, option: i, svg, file: pictureFile( { flow: flowSlug, question: qi + 1, option: i + 1, svg } ) } ) );
+		drawn.svgs.length && drawn.band && 'svg' !== rec( drawn.band ).realTag && ! t.desc( drawn.band ).some( ( k ) => 'svg' === rec( k ).realTag ) && ( question.optionMediaSize = { desktop: 100, tablet: 100, mobile: 100 } );
+		! drawn.svgs.length && t.desc( q.loop.button ).some( ( k ) => [ 'img', 'svg' ].includes( rec( k ).realTag ) ) && out.handovers.push( { owner: 'content-page', kind: 'presence', detail: `${ name }: each option shows a picture (${ drawn.why }): choose each option's image (FR-43-15)` } );
 		const badges = t.desc( q.loop.button ).filter( ( k ) => conditional( k ) && ( literal( k ) || textHoles( [ k ] ).length ) );
 		const badgeWords = [ ...new Set( badges.map( ( k ) => literal( k ) || firstValue( k ) ).filter( Boolean ) ) ];
-		const unheld = badgeWords.filter( ( w ) => ! attr?.options.some( ( o ) => o.badge === w ) );
+		! attr && question.options.length && badges.forEach( ( k ) => {
+			const on = reader.read( badgeTest( k ) );
+			on && question.options.forEach( ( o, i ) => on[ i ] && ( o.badge ??= literal( k ) || each( textHoles( [ k ] )[ 0 ] )?.[ i ] ) );
+		} );
+		const unheld = badgeWords.filter( ( w ) => ! question.options.some( ( o ) => o.badge === w ) );
 		unheld.length && out.handovers.push( { owner: 'content-page', kind: 'text', detail: `${ name }: the badge "${ unheld.join( ', ' ) }" shows on some options: set it on those options` } );
 		cover( q.box, `${ name }, sgs/choice-flow-question` );
 		q.lead.forEach( ( s ) => cover( s, `${ name }'s words, sgs/choice-flow-question` ) );
 		// The question's own pieces where the draft draws them: its heading, the intro after it, the first option's description
 		// and badge, and the control beside the option button that binds the item (its help toggle).
 		const toggle = t.desc( q.loop.k ).find( ( k ) => ! inButton.has( k ) && control( k ) && handler( k ).startsWith( `${ q.loop.as }.` ) ) ?? null;
-		const parts = { heading: heading ?? null, intro: q.texts[ at + 1 ] ?? null, description: description?.k ?? null, badge: badges[ 0 ] ?? null, toggle };
-		const step = { key: q.box, label: stripped, question, fields: [], parts };
+		const drawing = drawn.svgs.length ? t.desc( q.loop.button ).find( ( k ) => 'svg' === rec( k ).realTag ) ?? null : null;
+		const parts = { heading: heading ?? null, intro: q.texts[ at + 1 ] ?? null, description: description?.k ?? null, badge: badges[ 0 ] ?? null, toggle, band: drawing ? drawn.band : null, drawing };
+		const step = { key: q.box, label: stripped, question, fields: [], parts, showsAt: shows?.at[ qi ] };
 		out.steps.push( step );
 
+		// What the options do, beyond their words: the one that adds the product at once, the answer the flow starts with, the
+		// summary's words for each answer and the effect a pick has on the summary's picture.
+		function optionExtras( to ) {
+			const d = logic();
+			reader.picks.forEach( ( p, i ) => {
+				p.isDefault && ( to.options[ i ].isDefault = true );
+				p.adds && ( to.options[ i ].addToBagNow = true, early.push( to.options[ i ] ) );
+			} );
+			const said = lineFields && reader.answer ? lineWords( d, { fields: lineFields, key: reader.answer.key, values: reader.picks.map( ( p ) => p.value ) } ) : null;
+			said?.label && ( to.summaryLabel = said.label );
+			said?.words.forEach( ( w, i ) => w && w !== to.options[ i ].label && ( to.options[ i ].summaryText = w ) );
+			const field = d && filterPath ? chosenField( d, filterPath, q.loop.list ) : null;
+			const filters = field ? reader.read( `${ q.loop.as }.${ field }` ) : null;
+			const unknown = ( filters || [] ).filter( ( f, i ) => {
+				const effect = f ? effects.get( filterKey( f ) ) : null;
+				effect && ( to.options[ i ].stageEffect = effect );
+				return f && ! effect;
+			} );
+			unknown.length && out.missing.push( { key: q.box, why: `${ name } (sgs/choice-flow-question): a pick changes the summary picture's filter to ${ unknown.join( ', ' ) }, which is none of the block's picture effects` } );
+		}
+
 		// The steps the panels open underneath, paired with the options in order.
-		const made = q.panels.map( ( p, pi ) => panelStep( p, stripped, `${ name }, the step its option ${ pi + 1 } opens underneath` ) );
+		const made = q.panels.map( ( p, pi ) => ( { ...panelStep( p, stripped, `${ name }, the step its option ${ pi + 1 } opens underneath` ), showsAt: step.showsAt } ) );
 		if ( made.length ) {
 			question.showNextStepInline = true;
 			if ( made.length === question.options.length ) {
@@ -327,6 +404,11 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 	if ( pieces.add && ! out.steps.some( ( s ) => s.result ) ) {
 		out.steps.push( { key: pieces.add, label: '', fields: [], result: { heading: '', action: 'add-to-bag', ...addAttrs } } );
 	}
+	// An option that adds the product at once ends at an add-to-bag step of its own, after every other step.
+	if ( early.length ) {
+		early.forEach( ( o ) => ( o.nextStepId = String( out.steps.length ) ) );
+		out.steps.push( { key: null, label: '', fields: [], result: { heading: '', action: 'add-to-bag', ...addAttrs } } );
+	}
 	// An option that goes past a revealed step needs a step there.
 	past.filter( ( p ) => Number( p.o.nextStepId ) >= out.steps.length ).forEach( ( p ) => {
 		delete p.o.nextStepId;
@@ -338,7 +420,18 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 	// The flow's own settings.
 	const A = out.attributes;
 	A.flowLayout = ( R.showcaseKinds || [] ).includes( surfaceKind ) ? 'showcase' : 'compact';
+	// A draft whose questions sit in a scrolling box keeps its pictures' size and scrolls; the block's own default shrinks them.
+	const scrolls = ( k ) => rec( k ).style.static.some( ( [ p, v ] ) => 'overflow-y' === p && /^(?:auto|scroll)$/.test( v ) );
+	const above = ( k ) => ( k && k !== rootKey ? [ k, ...above( t.parent( k ) ) ] : [] );
+	const scroller = 'showcase' === A.flowLayout && boxes.length ? above( boxes[ 0 ] ).find( scrolls ) ?? null : null;
+	scroller && ( A.fitToScreen = false );
+	// The footer bar stays in view while the step scrolls when it sits outside the box that scrolls.
+	const footer = pieces.next ?? pieces.add;
+	scroller && footer && ! above( footer ).includes( scroller ) && ( A.stickyFooter = true );
 	counts.length && ( A.stepCountLabel = counts[ 0 ] );
+	// Picking an option moves the flow on when every question before the last writes the field that says which question shows; a
+	// Continue button beside that is for a shopper who came back (`pick`).
+	shows && questions.slice( 0, -1 ).every( ( q ) => optionReader( { d: logic(), loop: q.loop, handler: handler( q.loop.button ), R } ).moves( shows.key ) ) && ( A.advanceMode = pieces.next ? 'pick' : 'tap' );
 	// The bar a control sits in (the root's child holding it, when that child holds no question or summary) is the flow's own.
 	const bar = ( k ) => {
 		let b = k;
@@ -389,10 +482,15 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 	out.canvas = canvas.canvas;
 	out.pieces = flowPieces( x, { pieces, head: pieces.close ? bar( pieces.close ) : null, aside, note: out.noteKey ?? null, copies: out.copies } );
 	delete out.noteKey;
+	// The header line names each step by the words the draft keeps for it, not by its question.
+	const named = shows && out.pieces.eyebrow ? textHoles( [ out.pieces.eyebrow ] ).map( ( h ) => wordsByField( logic(), h.path, shows.key ) ).find( Boolean ) : null;
+	named && out.steps.forEach( ( s ) => named[ s.showsAt ] && ( s.label = named[ s.showsAt ] ) );
+	out.prices.forEach( ( g ) => ( g.label = out.steps.find( ( s ) => s.question?.priceGroup === g.key ).label || g.label ) );
 
 	// The summary's running lines (its base row and the placeholder row before the first choice) and its help note.
 	function summaryOf( k ) {
-		const lines = t.desc( k ).find( ( d ) => 'sc-for' === rec( d ).realTag && 2 === textHoles( t.desc( d ) ).length );
+		// Its title: the words written above the lines ('' when the draft has none: the block's default would print one).
+		A.pricePanelTitle = lines ? literal( t.desc( k ).find( ( d ) => t.num( d ) < t.num( lines ) && real( d ) && literal( d ) ) ?? k ) : '';
 		const [ key, value ] = lines ? textHoles( t.desc( lines ) ) : [];
 		if ( key?.vals?.loop && 2 === key.vals.v.length && value?.vals?.loop && 2 === value.vals.v.length && ! price( value.vals.v[ 1 ] ) ) {
 			Object.assign( A, { summaryBaseLabel: key.vals.v[ 0 ], summaryPendingLabel: key.vals.v[ 1 ], summaryPendingText: value.vals.v[ 1 ] } );

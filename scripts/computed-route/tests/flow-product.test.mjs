@@ -129,7 +129,7 @@ test( 'NEGATIVE: a flow that sells no product keeps the draft\'s options and the
 	const [ packs ] = questions( plain.skeleton );
 	assert.deepEqual( packs.options.map( ( o ) => o.label ), [ '6', '12' ] );
 	assert.equal( packs.productAttribute, undefined );
-	assert.ok( plain.skeleton[ 0 ].handover.some( ( h ) => /How many.*£4\.00, £7\.50.*add-on price list/.test( h.detail ) ) );
+	assert.deepEqual( plain.proposal.choiceFlow.prices.map( ( g ) => [ g.key, g.options.map( ( o ) => o.price ) ] ), [ [ packs.priceGroup, [ '4.00', '7.50' ] ] ], 'its prices are a group of the add-on price list' );
 	assert.ok( ! plain.proposal.rows.some( ( r ) => r.missingFeature ) );
 	const bare = run( SOLD, sale( { options: PACKS.options.map( ( o ) => ( { ...o, badge: null } ) ) } ) );
 	assert.ok( bare.skeleton[ 0 ].handover.some( ( h ) => /badge "Popular"/.test( h.detail ) ) );

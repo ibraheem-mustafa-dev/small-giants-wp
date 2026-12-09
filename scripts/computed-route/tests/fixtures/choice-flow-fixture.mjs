@@ -17,7 +17,7 @@ export const facts = ( edit = null ) => {
 	return f;
 };
 
-// A template element: n, tag, parent n, { words, attrs, text: [values] (a text hole), loop: { list n, as } (inside that loop),
+// A template element: n, tag, parent n, { words, attrs, text: [values] (a text hole; `path` names the value it prints, else `v`), style: [[property, value]] (static declarations), filter (the value its `filter` style prints), paint (the value its `background` style prints), bind: { attribute: value it prints }, w: { width: rendered width } (else 300), loop: { list n, as } (inside that loop),
 // items (an sc-for with that many items; `binds` names the render value its list reads, else `xs`), click (handler), pressed (an aria-pressed state bound to `is<n>`, recorded true or
 // false), rendered: [copies] (inventory copies; none = not rendered) }.
 export const E = ( n, tag, parent, o = {} ) => ( { n, tag, parent, ...o } );
@@ -55,9 +55,19 @@ export function build( list, { ids = {}, statics = null } = {} ) {
 			attrs.onClick = `{{ ${ x.click } }}`;
 		}
 		if ( x.text ) {
-			holes.push( { id: 'text#0', where: 'text', expr: 'v', path: 'v', whole: false } );
+			holes.push( { id: 'text#0', where: 'text', expr: x.path || 'v', path: x.path || 'v', whole: false } );
 			const loop = loopOf( x );
 			logic[ 'text#0' ] = { 1440: { v: x.text.map( ( v ) => ( { t: 'string', v } ) ), n: loop ? loop.items : 1, loop: !! loop } };
+		}
+		Object.entries( x.bind || {} ).forEach( ( [ name, expr ], i ) => {
+			attrs[ name ] = `{{ ${ expr } }}`;
+			holes.push( { id: `attr:${ name }#${ 3 + i }`, where: `attr:${ name }`, expr, path: expr, whole: true } );
+		} );
+		if ( x.paint ) {
+			holes.push( { id: 'style:background#9', where: 'style:background', expr: x.paint, path: x.paint, whole: true } );
+		}
+		if ( x.filter ) {
+			holes.push( { id: 'style:filter#2', where: 'style:filter', expr: x.filter, path: x.filter, whole: true } );
 		}
 		if ( undefined !== x.pressed ) {
 			const expr = `is${ x.n }`;
@@ -74,7 +84,7 @@ export function build( list, { ids = {}, statics = null } = {} ) {
 		}
 		const loop = loopOf( x );
 		elements[ key( x.n ) ] = {
-			template: { key: key( x.n ), component: 'Root', n: String( x.n ), tag: x.tag, realTag: x.tag, attrs, style: { static: [], holes: [] }, pseudo: {}, holes, parent: x.parent ? key( x.parent ) : null, realParent: realParent( x ) ? key( realParent( x ).n ) : null, parentChain: chain( x ),
+			template: { key: key( x.n ), component: 'Root', n: String( x.n ), tag: x.tag, realTag: x.tag, attrs, style: { static: x.style || [], holes: [] }, pseudo: {}, holes, parent: x.parent ? key( x.parent ) : null, realParent: realParent( x ) ? key( realParent( x ).n ) : null, parentChain: chain( x ),
 				membership: { scIf: [], scFor: loop ? [ { key: key( loop.n ), list: '{{ xs }}', as: loop.as } ] : [], dcImport: [] }, words: x.text ? '{{ v }}' : x.words || '', events: x.click ? [ { name: 'onClick', expr: x.click } ] : [], srcLine: x.n },
 			logic: { holes: logic }, surfaces: [], instances: [], fingerprint: {},
 		};
@@ -94,7 +104,7 @@ export function build( list, { ids = {}, statics = null } = {} ) {
 			const pc = rp ? ( rp.rendered?.includes( c ) ? c : 0 ) : null;
 			const words = x.text ? x.text[ c ] ?? '' : x.words || '';
 			inv.push( { key: `Root/${ x.n }#${ c }`, parentKey: rp ? `Root/${ rp.n }#${ pc }` : null, depth: depth( x ), tag: x.tag, template: 'Root', tpl: x.n, attrs: { ...( x.attrs || {} ) }, words, allText: words, membership: [], srcTag: x.tag, srcOwnText: words, snippet: `<${ x.tag } data-dc-tpl="${ x.n }">${ words }</${ x.tag }>`,
-				box: { 375: { x: 0, y: x.n * 10, w: 300, h: 20 }, 768: { x: 0, y: x.n * 10, w: 300, h: 20 }, 1440: { x: 0, y: x.n * 10, w: 300, h: 20 } }, visible: { 375: true, 768: true, 1440: true }, display: 'span' === x.tag ? 'inline' : 'block', flexDirection: 'row', screenshots: {} } );
+				box: { 375: { x: 0, y: x.n * 10, w: x.w?.[ 375 ] ?? 300, h: 20 }, 768: { x: 0, y: x.n * 10, w: x.w?.[ 768 ] ?? 300, h: 20 }, 1440: { x: 0, y: x.n * 10, w: x.w?.[ 1440 ] ?? 300, h: 20 } }, visible: { 375: true, 768: true, 1440: true }, display: 'span' === x.tag ? 'inline' : 'block', flexDirection: 'row', screenshots: {} } );
 		} );
 	}
 	const surfaces = Object.fromEntries( Object.entries( ids ).map( ( [ id, s ] ) => [ id, { id, kind: s.kind, name: s.name, dc: 'Root', parent: null, roots: [ key( s.root ) ], parts: [], states: [] } ] ) );
@@ -175,3 +185,5 @@ export const run = ( list, o = {} ) => {
 	return proposeSkeleton( { inventory: b.inventory, facts: f, ...( o.saleOf ? { saleOf: o.saleOf } : {} ), surface: 'flow', surfaceKind: o.kind || 'modal', surfaceName: 'Flow', db, factRecord: b.record, openers: {}, pageMap: o.pageMap ?? [ FLOW_ROW ], surfaceId: 'S-09', ...( o.calSettings ? { calSettings: o.calSettings } : {} ), ...( o.calKeys ? { calKeys: o.calKeys } : {} ) } );
 };
 export const names = ( tree ) => ( JSON.stringify( tree ).match( /"name":"[^"]+"/g ) || [] ).map( ( x ) => x.slice( 8, -1 ) );
+// The skeleton writer's rules as the repo holds them.
+export const loadDecisions = () => JSON.parse( fs.readFileSync( path.join( REPO, 'scripts/computed-route/data/skeleton-decisions.json' ), 'utf8' ) );

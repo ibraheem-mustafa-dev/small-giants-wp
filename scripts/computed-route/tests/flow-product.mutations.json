@@ -15,7 +15,7 @@
 	{ "file": "lib/skeleton-choice-flow.mjs", "find": "if ( ! attr && cost?.vals?.v.length ) {", "replace": "if ( cost?.vals?.v.length ) {", "why": "the product's own prices need no price list" },
 	{ "file": "lib/skeleton-choice-flow.mjs", "find": "if ( ! attr && ! cost?.vals?.v.length ) {", "replace": "if ( ! attr ) {", "why": "a priced question takes one answer" },
 	{ "file": "lib/skeleton-choice-flow.mjs", "find": "if ( ! attr && ! cost?.vals?.v.length ) {", "replace": "if ( ! cost?.vals?.v.length ) {", "why": "an attribute's step takes one answer" },
-	{ "file": "lib/skeleton-choice-flow.mjs", "find": "badgeWords.filter( ( w ) => ! attr?.options.some( ( o ) => o.badge === w ) )", "replace": "badgeWords.filter( () => ! attr )", "why": "a badge the product does not hold stays a hand-over" },
+	{ "file": "lib/skeleton-choice-flow.mjs", "find": "badgeWords.filter( ( w ) => ! question.options.some( ( o ) => o.badge === w ) )", "replace": "badgeWords.filter( () => ! attr )", "why": "a badge the product does not hold stays a hand-over" },
 	{ "file": "lib/skeleton-choice-flow.mjs", "find": "second.length && out.missing.push(", "replace": "false && out.missing.push(", "why": "a second price is a missing feature" },
 	{ "file": "lib/skeleton-choice-flow.mjs", "find": "sale?.steps.length && sale.unasked.length &&", "replace": "false &&", "why": "a choice the flow never asks is noted" },
 	{ "file": "lib/skeleton-propose.mjs", "find": "?.template.key === x.key ) ?? rootRow;", "replace": "?.template.key === null ) ?? rootRow;", "why": "the missing feature sits on its question's row" },

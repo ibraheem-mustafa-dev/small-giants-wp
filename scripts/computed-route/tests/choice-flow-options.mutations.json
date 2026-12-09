@@ -1,0 +1,230 @@
+[
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "specHit( R.priceZero, words )",
+		"replace": "false",
+		"why": "an included option costs 0"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "1 === found.length ? found[ 0 ]",
+		"replace": "found.length ? found[ 0 ]",
+		"why": "two amounts are no one price"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": ".replace( /[.,](?=\\d{3}(?!\\d))/g, '' )",
+		"replace": "",
+		"why": "thousands are grouped"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": ".replace( ',', '.' )",
+		"replace": "",
+		"why": "a comma is the decimal point"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "found.length === loop.count ? found : []",
+		"replace": "[]",
+		"why": "the options are read in the draft's code"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "! values.includes( UNREAD ) ? values : null",
+		"replace": "values.length ? values : null",
+		"why": "an unread value is never an option's"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "adds[ i ] ) : [];\n\tconst writeOf",
+		"replace": "true ) : [];\n\tconst writeOf",
+		"why": "an option that adds to the bag writes no answer"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "staying.length ? adds : adds.map( () => false )",
+		"replace": "adds",
+		"why": "a question whose every option adds has no early exit"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "null !== value && value === start",
+		"replace": "null !== value",
+		"why": "only the answer the flow starts with is preselected"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "new Set( values ).size === values.length",
+		"replace": "true",
+		"why": "the answer differs on each option"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "staying.every( ( c ) => !! writeOf( c, key ) )",
+		"replace": "true",
+		"why": "a question whose pick writes no step waits"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": ".filter( ( r ) => ! r.skip )",
+		"replace": "",
+		"why": "the early exit is no entry of the list"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "rows.every( ( r ) => null !== r.price )",
+		"replace": "true",
+		"why": "a group holds amounts alone"
+	},
+	{
+		"file": "lib/choice-flow-options.mjs",
+		"find": "pc ? Number( n ) / 100 : Number( n )",
+		"replace": "Number( n )",
+		"why": "a percentage is the same number"
+	},
+	{
+		"file": "lib/choice-flow-items.mjs",
+		"find": "null === truth ) {\n\t\t\tcontinue;",
+		"replace": "true ) {\n\t\t\tcontinue;",
+		"why": "only the branch the option takes counts"
+	},
+	{
+		"file": "lib/choice-flow-items.mjs",
+		"find": "left && dead.push( [ left.start, left.end ] );",
+		"replace": "",
+		"why": "the branch not taken is left out"
+	},
+	{
+		"file": "lib/choice-flow-items.mjs",
+		"find": "refs.length ? valueAt( d.idx, refs[ 0 ].node, refs[ 0 ].env ) : null",
+		"replace": "refs.length ? valueAt( d.idx, refs[ 0 ].node, refs[ 0 ].env ) : UNREAD",
+		"why": "a field the item lacks is null"
+	},
+	{
+		"file": "lib/choice-flow-items.mjs",
+		"find": "for ( const at of [ 0, 1 ] ) {\n\t\tfor ( const line",
+		"replace": "for ( const at of [ 0 ] ) {\n\t\tfor ( const line",
+		"why": "a line with a fixed name"
+	},
+	{
+		"file": "lib/choice-flow-items.mjs",
+		"find": "read.some( ( r ) => r.by && null !== r.words )",
+		"replace": "read.some( ( r ) => null !== r.words )",
+		"why": "only a line that reads the answer names it"
+	},
+	{
+		"file": "lib/choice-flow-items.mjs",
+		"find": "held( c.callee.object ) === source",
+		"replace": "true",
+		"why": "the effect is read from the question whose list the picture follows"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "! group && out.handovers.push(",
+		"replace": "out.handovers.push(",
+		"why": "no hand-over beside a named group"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "const words = sale ? null : each( cost );",
+		"replace": "const words = each( cost );",
+		"why": "a flow that sells its own product prices no extras"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "on[ i ] && ( o.badge ??=",
+		"replace": "( o.badge ??=",
+		"why": "the badge is on the options that show it"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "p.isDefault && ( to.options[ i ].isDefault = true );",
+		"replace": "",
+		"why": "the first answer is preselected"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "p.adds && ( to.options[ i ].addToBagNow = true, early.push( to.options[ i ] ) );",
+		"replace": "",
+		"why": "the early exit"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "said?.label && ( to.summaryLabel = said.label );",
+		"replace": "",
+		"why": "the fixed name of a summary line"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "w && w !== to.options[ i ].label && ( to.options[ i ].summaryText = w )",
+		"replace": "0",
+		"why": "the summary's words per answer"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "unknown.length && out.missing.push(",
+		"replace": "0 && out.missing.push(",
+		"why": "a filter the block has no effect for"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "( A.advanceMode = pieces.next ? 'pick' : 'tap' )",
+		"replace": "( A.advanceMode = 'pick' )",
+		"why": "no Continue button is tap"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "named[ s.showsAt ] && ( s.label = named[ s.showsAt ] )",
+		"replace": "0",
+		"why": "the header's step names"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "above( boxes[ 0 ] ).find( scrolls ) ?? null",
+		"replace": "above( boxes[ 0 ] )[ 0 ] ?? null",
+		"why": "only a draft that scrolls turns the fit off"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "lines ? literal( t.desc( k ).find( ( d ) => t.num( d ) < t.num( lines ) && real( d ) && literal( d ) ) ?? k ) : ''",
+		"replace": "''",
+		"why": "a summary with a title keeps it"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": ": { showBuyNow: false } );",
+		"replace": ": {} );",
+		"why": "no Buy now the draft does not draw"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "( words( buy ) ? { buyNowLabel: words( buy ) } : {} )",
+		"replace": "{}",
+		"why": "the draft's own Buy now words"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "( g.label = out.steps.find( ( s ) => s.question?.priceGroup === g.key ).label || g.label )",
+		"replace": "g",
+		"why": "a group is named as its step"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "aligned( x ) ? x.vals.v : x ?",
+		"replace": "x?.vals ? x.vals.v : x ?",
+		"why": "values two options share are read per option"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "'string' === typeof answer( i ) && slug( answer( i ) ) === answer( i ) ? answer( i ) : slug( l )",
+		"replace": "slug( l )",
+		"why": "an option's value is the answer its click writes"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "scroller && footer && ! above( footer ).includes( scroller ) && ( A.stickyFooter = true );",
+		"replace": "",
+		"why": "a footer outside the scrolling box stays in view"
+	}
+]

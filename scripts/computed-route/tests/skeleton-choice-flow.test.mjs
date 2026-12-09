@@ -21,17 +21,19 @@ test( 'MUST FAIL: a choice-flow surface is sgs/choice-flow with one step per que
 		[ 'sgs/form-step', 'How to send it', [ 'sgs/form-field-file', 'sgs/choice-flow-result' ] ],
 	] );
 	const q1 = flow.innerBlocks[ 0 ].innerBlocks[ 0 ];
-	assert.deepEqual( q1.attributes, { question: 'Pick a size', intro: 'Sizes run small.', options: [ { label: 'Small', value: 'small', description: 'Snug fit', helpText: 'Small help' }, { label: 'Large', value: 'large', description: 'Roomy fit', helpText: 'Large help' } ] } );
+	assert.deepEqual( q1.attributes, { question: 'Pick a size', intro: 'Sizes run small.', options: [ { label: 'Small', value: 'small', description: 'Snug fit', helpText: 'Small help' }, { label: 'Large', value: 'large', description: 'Roomy fit', helpText: 'Large help' } ], priceGroup: 'choice-flow-pick-1' } );
 	assert.deepEqual( q1.draftRef, { tpl: 'Root/12#0' }, 'the rendered question reads the draft at its container' );
 	const q2 = flow.innerBlocks[ 1 ].innerBlocks[ 0 ];
 	assert.equal( q2.draftRef, undefined, 'a step the page never showed has no draftRef' );
 	assert.deepEqual( q2.attributes, { question: 'How to send it', eyebrow: 'Almost done', options: [ { label: 'Later', value: 'later', nextStepId: '2' }, { label: 'Upload', value: 'upload', nextStepId: '3' } ], showNextStepInline: true } );
-	assert.deepEqual( flow.innerBlocks[ 2 ].innerBlocks[ 0 ].attributes, { heading: 'We will remind you.', body: 'Nothing is charged twice.', action: 'add-to-bag', addToBasketLabel: 'Add to bag', buttonShowsTotal: true } );
+	assert.deepEqual( flow.innerBlocks[ 2 ].innerBlocks[ 0 ].attributes, { heading: 'We will remind you.', body: 'Nothing is charged twice.', action: 'add-to-bag', addToBasketLabel: 'Add to bag', buttonShowsTotal: true, showBuyNow: false } );
 	assert.deepEqual( flow.innerBlocks[ 3 ].innerBlocks[ 0 ].attributes, { label: 'Drop it here' } );
-	assert.deepEqual( flow.innerBlocks[ 3 ].innerBlocks[ 1 ].attributes, { heading: '', action: 'add-to-bag', addToBasketLabel: 'Add to bag', buttonShowsTotal: true }, 'a field panel\'s words label its field, never head its result' );
+	assert.deepEqual( flow.innerBlocks[ 3 ].innerBlocks[ 1 ].attributes, { heading: '', action: 'add-to-bag', addToBasketLabel: 'Add to bag', buttonShowsTotal: true, showBuyNow: false }, 'a field panel\'s words label its field, never head its result' );
 	assert.ok( ! names( skeleton ).includes( 'sgs/form' ), 'the form passes never wrap the flow\'s fields, even with a form schema in the logic' );
-	assert.deepEqual( flow.attributes, { flowLayout: 'showcase', stepCountLabel: 'Question', showHeader: true, closeStyle: 'text', closeLabel: 'Close', skipLabel: 'Skip it', skipPrompt: 'Frame only?', skipAddsToBag: true, showPricePanel: true, summaryPosition: 'start', stageNote: 'Need a hand?', stageNoteLink: { url: 'https://example.com/help', text: 'Message us any time.', source: 'url' } } );
-	assert.ok( flow.handover.some( ( h ) => 'product-data' === h.owner && h.detail.includes( '+£5' ) ), 'the option prices are handed to the add-on price list' );
+	assert.deepEqual( flow.attributes, { flowLayout: 'showcase', stepCountLabel: 'Question', showHeader: true, closeStyle: 'text', closeLabel: 'Close', skipLabel: 'Skip it', skipPrompt: 'Frame only?', skipAddsToBag: true, showPricePanel: true, summaryPosition: 'start', pricePanelTitle: '', stageNote: 'Need a hand?', stageNoteLink: { url: 'https://example.com/help', text: 'Message us any time.', source: 'url' } } );
+	assert.ok( ! flow.handover.some( ( h ) => 'product-data' === h.owner ), 'the question names its price group: no price is left to enter by hand' );
+	const odd = run( FLOW.map( ( x ) => ( 21 === x.n ? { ...x, text: [ '+£5', '2 for £9' ] } : x ) ) ).skeleton[ 0 ];
+	assert.ok( odd.handover.some( ( h ) => 'product-data' === h.owner && h.detail.includes( '2 for £9' ) ), 'prices that are not one amount each are handed to the add-on price list' );
 	assert.ok( flow.handover.some( ( h ) => 'site-info' === h.owner && h.detail.includes( 'headerLogo' ) ), 'the header logo is handed over' );
 	// Negative control: with no page-map row the surface is never a choice flow.
 	assert.ok( ! names( run( FLOW, { pageMap: [] } ).skeleton ).some( ( n ) => n.startsWith( 'sgs/choice-flow' ) ) );
@@ -52,7 +54,7 @@ test( 'MUST FAIL: the flow\'s rows: covered pieces name what draws them, a contr
 	assert.match( row( 'Root/45#0' ).reason, /flow footer/, 'the add-to-bag button sits in the footer bar the flow draws' );
 	// A loop of buttons whose handler does not bind the item is no question: its buttons are gap rows.
 	assert.deepEqual( proposal.rows.filter( ( r ) => 'unresolved' === r.action ).map( ( r ) => r.key ), [ 'Root/51#0', 'Root/51#1' ] );
-	assert.deepEqual( proposal.choiceFlow, { steps: 4, questions: 2, results: 2, notes: [] } );
+	assert.deepEqual( proposal.choiceFlow, { steps: 4, questions: 2, results: 2, prices: [ { key: 'choice-flow-pick-1', label: 'Pick a size', options: [ { key: 'small', label: 'Small', price: '5' }, { key: 'large', label: 'Large', price: '0' } ] } ], pictures: [], notes: [] } );
 } );
 
 test( 'MUST FAIL: the choice-flow rule wins over the form rule on a surface of kind form; without the row it stays sgs/form', () => {
@@ -105,7 +107,7 @@ test( 'MUST FAIL: a condition before the options is question text, a price-first
 	const { skeleton, proposal } = run( edge, { kind: 'form' } );
 	const [ flow ] = skeleton;
 	assert.equal( flow.innerBlocks.length, 2, 'a condition before the options opens no step' );
-	assert.deepEqual( flow.innerBlocks[ 0 ].innerBlocks[ 0 ].attributes, { question: 'Pick one', intro: 'Most pick the first.', options: [ { label: 'Small', value: 'small' }, { label: 'Large', value: 'large' } ] } );
+	assert.deepEqual( flow.innerBlocks[ 0 ].innerBlocks[ 0 ].attributes, { question: 'Pick one', intro: 'Most pick the first.', options: [ { label: 'Small', value: 'small' }, { label: 'Large', value: 'large' } ], priceGroup: 'choice-flow-pick-1' } );
 	assert.equal( flow.attributes.skipLabel, undefined, 'a button holding a skip mention in its text is no skip link' );
 	assert.doesNotMatch( proposal.rows.find( ( r ) => 'Root/11#0' === r.key ).reason, /question/, 'a wordless sibling never leads a question' );
 	assert.match( proposal.choiceFlow.notes.join( ' ' ), /question 2 \(Root\/12\) has no words/ );

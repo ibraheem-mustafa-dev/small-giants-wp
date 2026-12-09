@@ -92,7 +92,7 @@ import { walkChecked } from './lib/site-check-openers.mjs';
 import { failureClass, failureCounts } from './lib/failure-class.mjs';
 import { walkArgs, walkNone } from './lib/site-run-walk.mjs';
 import { openerRow, openersUnrecorded } from './lib/site-run-opener-row.mjs';
-import { pageMapKeys } from './lib/manifest-build.mjs';
+import { pageMapKeys, surfaceKey } from './lib/manifest-build.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
 import { buildThenMarkPost, contentMarked, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
@@ -104,6 +104,11 @@ import { writeSolveTree } from './lib/site-run-solve-tree.mjs';
 import { TOP_N, writeRanking } from './lib/site-run-rank.mjs';
 import { buildRank } from './lib/site-run-order.mjs';
 import { builtTreeHash } from './lib/site-run-tree-mark.mjs';
+import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
+import { placePictures } from './lib/choice-flow-pictures.mjs';
+import { readMap, siteCredentials, uploadMedia } from './lib/media-upload.mjs';
+import { mapEntries } from './lib/fill-media.mjs';
+import { itemSource } from './lib/media/write.mjs';
 import { flowProductIdsFor } from './lib/site-build-flow-product.mjs';
 import { assertScratchRunPlace, assertUnprotected, readTargets, secretsPath, siteUrl, surfacesOnSite, targetOf } from './lib/site-targets.mjs';
 import { WHOLE_TREE, commonChain, contentUnder, copyFile, copyTree, readShell, splitShell, writeCopy } from './lib/template-copies.mjs';
@@ -603,7 +608,21 @@ async function siteRun( argv, openRecord ) {
 		}
 		if ( ! await step( 'propose', async ( waits ) => {
 			const r = await pairing.propose( key, p.proposal, () => proposer.propose( { client, surface: key, allowMissingPaint, site, runLedger: ledger.file }, waits ) );
-			return proposeDetail( r, { strict } );
+			const detail = proposeDetail( r, { strict } );
+			// A choice flow's option pictures drawn in code are uploaded and named in its skeleton before Fill (lib/choice-flow-pictures.mjs).
+			if ( ! fs.existsSync( p.proposal ) || ! readJson( p.proposal ).choiceFlow?.pictures?.length ) {
+				return detail;
+			}
+			const mapFile = path.join( build, 'media-map.json' );
+			const placed = await placePictures( { repo: REPO, client, site, proposalFile: p.proposal, skeletonFile: p.skeleton, mapEntries, itemSource, upload: async () => {
+				const done = await uploadMedia( { repo: REPO, client, site, map: readMap( mapFile ), creds: siteCredentials( REPO, site ), apply: true } );
+				fs.writeFileSync( mapFile, `${ JSON.stringify( done.map, null, '\t' ) }\n` );
+				return done.map;
+			} } );
+			if ( placed.missing.length ) {
+				throw new Error( `option pictures not in the media map after the upload: ${ placed.missing.join( ', ' ) }` );
+			}
+			return `${ detail }; ${ placed.placed } option picture(s) placed`;
 		} ) ) {
 			return;
 		}
@@ -695,6 +714,10 @@ async function siteRun( argv, openRecord ) {
 			// A choice flow's built tree is kept for the site build (lib/site-run-flow-tree.mjs::writeFlowTree).
 			const flowTree = writeFlowTree( { buildDir: build, entry, tree: readJson( path.join( REPO, tree ) ) } );
 			flowTree && console.log( `${ key } flow tree: ${ path.relative( REPO, flowTree ) }` );
+			// Its questions name groups of the site's add-on price list, which go in with it (lib/site-build-addon-prices.mjs).
+			if ( flowTree && 0 !== runAddonPrices( { repo: REPO, client, rows: rows.filter( ( r ) => 'sgs_choice_flow' === r.postType && surfaceKey( r ) === key ), runPhp, apply: true, log: ( l ) => console.log( `${ key } ${ l }` ) } ) ) {
+				throw new Error( 'the add-on prices of the flow were not written' );
+			}
 			// A built header, footer or drawer becomes the site's active one (lib/site-run-layout.mjs).
 			const pointed = slug ? null : pointAfterBuild( { entry, rows, wp } );
 			pointed && console.log( `${ key } ${ pointed }` );

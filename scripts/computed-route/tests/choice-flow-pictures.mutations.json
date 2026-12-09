@@ -1,0 +1,128 @@
+[
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "const unread = fields.filter( ( f ) => ! values[ f ] );",
+		"replace": "const unread = [];",
+		"why": "a drawing whose value is not read is no file"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "svgs.length && svgs.every( Boolean ) ? { band, svgs }",
+		"replace": "svgs.length ? { band, svgs }",
+		"why": "every option's drawing is written or none"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "( read( path ) || [] ).map( ( v ) => ( null === v ? null : swatchSvg( v ) ) )",
+		"replace": "( read( path ) || [] ).map( () => swatchSvg( '#000' ) )",
+		"why": "each option's own paint"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "if ( COLOUR.test( v ) ) {",
+		"replace": "if ( false ) {",
+		"why": "one colour fills the band"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "stops.slice( 1, -1 ).some( ( s ) => ! s[ 2 ] )",
+		"replace": "false",
+		"why": "a middle stop needs its place"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "Number( turn[ 1 ] ) * Math.PI / 180",
+		"replace": "Number( turn[ 1 ] )",
+		"why": "the gradient's angle"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "s[ 2 ] ?? ( 0 === i ? 0 : 100 )",
+		"replace": "s[ 2 ] ?? 0",
+		"why": "the last stop ends the line"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "if ( ! fs.existsSync( file ) || p.svg !== fs.readFileSync( file, 'utf8' ) ) {",
+		"replace": "if ( true ) {",
+		"why": "an unchanged file is not written again"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "if ( ! pictures.length ) {\n\t\treturn { placed: 0, missing: [] };",
+		"replace": "if ( false ) {\n\t\treturn { placed: 0, missing: [] };",
+		"why": "no pictures, no upload"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "option.source = itemSource( hits[ 0 ] );",
+		"replace": "",
+		"why": "the option names its picture"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "if ( ! hits.length || ! option ) {",
+		"replace": "if ( ! option ) {",
+		"why": "a picture the upload missed is reported"
+	},
+	{
+		"file": "lib/choice-flow-pictures.mjs",
+		"find": "/^(?:aria-|data-|class$|role$|on)/i.test( name )",
+		"replace": "false",
+		"why": "the drawing drops the page's own attributes"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "drawn.svgs.length === question.options.length && drawn.svgs.forEach(",
+		"replace": "drawn.svgs.forEach(",
+		"why": "one picture per option"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "&& ( question.optionMediaSize = { desktop: 100, tablet: 100, mobile: 100 } );",
+		"replace": "&& 0;",
+		"why": "a painted band is the whole picture"
+	},
+	{
+		"file": "lib/skeleton-choice-flow.mjs",
+		"find": "! drawn.svgs.length && t.desc( q.loop.button )",
+		"replace": "t.desc( q.loop.button )",
+		"why": "no hand-over beside a written picture"
+	},
+	{
+		"file": "lib/skeleton-choice-flow-tree.mjs",
+		"find": "Math.round( drawing.box[ w ].w / band.box[ w ].w * 1000 ) / 10",
+		"replace": "100",
+		"why": "the drawing's width in its band"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "made.attributes && Object.assign( flowNode.attributes, made.attributes );",
+		"replace": "",
+		"why": "the flow takes the picture size"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "if ( ! fs.existsSync( p.proposal ) || ! readJson( p.proposal ).choiceFlow?.pictures?.length ) {",
+		"replace": "if ( true ) {",
+		"why": "the site run places the pictures"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "paints.forEach( ( k ) => delete n.attributes[ k ] );",
+		"replace": "",
+		"why": "a flow setting that paints CSS leaves the skeleton's attributes (R-47-10)"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "( n.innerBlocks || [] ).forEach( decideFlow );",
+		"replace": "",
+		"why": "every node of the flow, a question too, carries its painting settings in decided"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "paints.length && ( n.decided = { ...n.decided, ...Object.fromEntries( paints.map( ( k ) => [ k, n.attributes[ k ] ] ) ) } );",
+		"replace": "",
+		"why": "Fill writes the decided size"
+	}
+]

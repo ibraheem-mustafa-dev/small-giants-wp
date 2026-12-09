@@ -62,7 +62,7 @@ export function canvasSiblings( { model, m, view, rows, rowOf, build } ) {
 
 // o: { model, R (rules.choiceFlow), m, view, finder (the element's draftRef), calSettings (block -> its calibration settings),
 // inputSlot (field block -> the slot of its input part, or null: lib/skeleton-form-slots.mjs::fieldInputSlot) }. Returns
-// { nodes (the flow node's inner blocks), slots (the flow root's draftSlots), notes }.
+// { nodes (the flow node's inner blocks), slots (the flow root's draftSlots), notes, attributes? (the root's optionMediaSize) }.
 export function flowNodes( { model, R, m, view, finder, calSettings = () => ( {} ), inputSlot = () => null } ) {
 	const rendered = renderedByKey( m, view );
 	const at = ( k ) => ( null == k ? undefined : rendered.get( k ) );
@@ -92,10 +92,20 @@ export function flowNodes( { model, R, m, view, finder, calSettings = () => ( {}
 		const inner = [ ...s.fields.map( field ), ...( question ? [ question ] : [] ), ...( result ? [ result ] : [] ) ];
 		return read( { name: R.step, attributes: { label: s.label }, innerBlocks: inner }, at( s.wrapper ) );
 	} );
+	// The size of a drawn option picture: its drawing's width in its band's at each width, read where a question rendered.
+	const shown = model.steps.find( ( s ) => at( s.parts?.band ) && at( s.parts?.drawing ) );
+	const size = shown ? mediaSize( at( shown.parts.drawing ), at( shown.parts.band ) ) : null;
 	// The flow root's own pieces; the help toggle is the first rendered question's.
 	const help = model.steps.find( ( s ) => at( s.parts?.toggle ) )?.parts.toggle ?? null;
 	const slots = partsOf( R.block, { ...( model.pieces || {} ), help }, R.slots?.flow );
-	return { nodes, slots, notes };
+	return { nodes, slots, notes, ...( size ? { attributes: { optionMediaSize: size } } : {} ) };
+}
+
+// { desktop, tablet, mobile }: a drawing's width as a percentage of its band's, at each width both show; null when one is not shown.
+const TIERS = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
+function mediaSize( drawing, band ) {
+	const out = Object.fromEntries( Object.entries( TIERS ).map( ( [ w, tier ] ) => [ tier, band.box?.[ w ]?.w > 0 && drawing.box?.[ w ]?.w > 0 && false !== band.visible?.[ w ] ? Math.round( drawing.box[ w ].w / band.box[ w ].w * 1000 ) / 10 : null ] ) );
+	return Object.values( out ).every( ( v ) => null !== v ) ? out : null;
 }
 
 // Settles the rows absorbed into the flow root (rule choiceFlow). o: { model, R, rows, root (the root element), block, m, view }.

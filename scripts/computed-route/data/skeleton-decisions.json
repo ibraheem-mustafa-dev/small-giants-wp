@@ -1078,6 +1078,8 @@
 			"stepNumber": { "patterns": [ "^\\d+\\s*[·.:)\\-]\\s*" ] },
 			"price": { "patterns": [ "(?:£|\\$|€|¥|₹)\\s?\\d", "\\d[\\d.,]*\\s?(?:€|zł|kr)(?![a-z])", "^(?:included|free)$" ], "flags": "i" },
 			"pricePrefixFrom": { "patterns": [ "^from\\b" ], "flags": "i" },
+			"priceZero": { "patterns": [ "^(?:included|free)$" ], "flags": "i" },
+			"buyNow": { "patterns": [ "\\bbuy\\b.*\\bnow\\b", "^buyNow", "\\bexpress\\b" ], "flags": "i" },
 			"close": { "patterns": [ "close", "dismiss" ], "flags": "i" },
 			"skip": { "patterns": [ "\\bskip\\b" ], "flags": "i" },
 			"addToBag": { "handlers": { "patterns": [ "^add(?:[A-Z]\\w*)?$" ] }, "words": { "patterns": [ "\\badd\\b.*\\b(?:bag|basket|cart)\\b" ], "flags": "i" } },

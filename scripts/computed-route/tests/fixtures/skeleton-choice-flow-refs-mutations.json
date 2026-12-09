@@ -91,8 +91,8 @@
  },
  {
   "file": "lib/skeleton-choice-flow.mjs",
-  "find": "\t\tconst parts = { heading: heading ?? null, intro: q.texts[ at + 1 ] ?? null, description: description?.k ?? null, badge: badges[ 0 ] ?? null, toggle };",
-  "replace": "\t\tconst parts = { heading: heading ?? null, intro: q.texts[ at ] ?? null, description: description?.k ?? null, badge: badges[ 0 ] ?? null, toggle };",
+  "find": "\t\tconst parts = { heading: heading ?? null, intro: q.texts[ at + 1 ] ?? null, description: description?.k ?? null, badge: badges[ 0 ] ?? null, toggle, band: drawing ? drawn.band : null, drawing };",
+  "replace": "\t\tconst parts = { heading: heading ?? null, intro: q.texts[ at ] ?? null, description: description?.k ?? null, badge: badges[ 0 ] ?? null, toggle, band: drawing ? drawn.band : null, drawing };",
   "why": "the heading is read as the intro"
  },
  {

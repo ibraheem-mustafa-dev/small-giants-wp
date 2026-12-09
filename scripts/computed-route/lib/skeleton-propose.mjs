@@ -505,6 +505,16 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// (lib/skeleton-choice-flow-refs.mjs).
 		const made = flowNodes( { model: cls.choiceFlow, R: R.choiceFlow, m, view, finder, calSettings, inputSlot: ( block ) => fieldInputSlot( { db, rules: R.formControl, block, calSettings, calKeys } ) } );
 		flowNode.innerBlocks = made.nodes;
+		made.attributes && Object.assign( flowNode.attributes, made.attributes );
+		// A setting the flow's model decided that the database says paints CSS (a painted band's picture size) travels in the
+		// node's decided, which Fill writes: a skeleton's attributes hold none (lint.mjs::lintSkeleton).
+		const decideFlow = ( n ) => {
+			const paints = Object.keys( n.attributes || {} ).filter( ( k ) => facts.attr( n.name, k )?.css_property );
+			paints.length && ( n.decided = { ...n.decided, ...Object.fromEntries( paints.map( ( k ) => [ k, n.attributes[ k ] ] ) ) } );
+			paints.forEach( ( k ) => delete n.attributes[ k ] );
+			( n.innerBlocks || [] ).forEach( decideFlow );
+		};
+		made.nodes.forEach( decideFlow );
 		if ( Object.keys( made.slots ).length ) {
 			flowNode.draftSlots = { ...flowNode.draftSlots, ...made.slots };
 			rowOf[ m.root.key ] && ( rowOf[ m.root.key ].slots = { ...rowOf[ m.root.key ].slots, ...made.slots } );
@@ -702,7 +712,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		generated: new Date().toISOString(), inventory: inventory.generated, source: inventory.source, surface, siteName: facts.siteName, surfaceParts: scope?.surfaceParts ?? [], stripRoots: ctx.stripRoots, recordDisagreements: view.disagreements, recordUntranslated: view.untranslated,
 		confidenceFormula: 'min(1, top.score) * top.score / (top.score + second.score); a score is the sum of the evidence weights', weights: W, ...( built ? { builtPost: built } : {} ),
 		...( role ? { surfaceRole: { role: role.role, row: role.row.slug, ...( role.part ? { part: role.part.label } : {} ) } } : {} ),
-		...( flowNode ? { choiceFlow: { steps: cls.choiceFlow.steps.length, questions: cls.choiceFlow.steps.filter( ( s ) => s.question ).length, results: cls.choiceFlow.steps.filter( ( s ) => s.result ).length, notes: cls.choiceFlow.notes } } : {} ),
+		...( flowNode ? { choiceFlow: { steps: cls.choiceFlow.steps.length, questions: cls.choiceFlow.steps.filter( ( s ) => s.question ).length, results: cls.choiceFlow.steps.filter( ( s ) => s.result ).length, prices: cls.choiceFlow.prices, pictures: cls.choiceFlow.pictures, notes: cls.choiceFlow.notes } } : {} ),
 		...( cls.commerceRegion ? { commerceRegion: cls.commerceRegion.note ? { note: cls.commerceRegion.note } : { key: cls.commerceRegion.key, role: cls.commerceRegion.role, block: cls.commerceRegion.block } } : {} ),
 		...( cls.filterRail ? { filterRail: cls.filterRail.note ? { note: cls.filterRail.note } : { key: cls.filterRail.key, groups: cls.filterRail.groups, notes: cls.filterRail.notes, attributeIds: ctx.railIds || {} } } : {} ),
 		...( cls.productTiles?.tiles.size || cls.productTiles?.notes.length ? { productTiles: { tiles: Object.fromEntries( [ ...cls.productTiles.tiles ].map( ( [ k, p ] ) => [ k, p.draftId ] ) ), notes: cls.productTiles.notes } } : {} ),
