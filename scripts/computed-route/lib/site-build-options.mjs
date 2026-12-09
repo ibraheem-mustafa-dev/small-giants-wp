@@ -11,9 +11,8 @@
 // input (`skeletonSiteOptions`): a draft element that is a site setting rather than a block (a fixed back-to-top control, a
 // reading progress bar: the Customiser's `sgs_floating_ui_*` options, each its own scalar option) is a row of the client's
 // intake.json carrying `siteOptions`, on any intake surface whether or not a build surface proposes it, and each of those
-// options is planned as one scalar `site-option` action. The reader and the writer are built and tested, but no proposer emits
-// `siteOptions` on a row yet (the skeleton rules that would, such as the reading progress bar, remove the element and name the setting only in
-// a handover row: lib/fill-motion-account.mjs::readingProgressHandover), so today the rows carry none and this input plans nothing.
+// options is planned as one scalar `site-option` action. The skeleton rules that set them are lib/skeleton-fixed-controls.mjs's: the
+// back-to-top control's switch, corner and colours, and the progress bar's switch (apply-options.mjs reads and writes its look).
 import fs from 'fs';
 import path from 'path';
 

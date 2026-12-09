@@ -45,6 +45,7 @@ import { splitLinkOf, sidesOf } from './skeleton-split-menu.mjs';
 import { openerTargets, controlWrites, openedBy, openerAttributes } from './skeleton-openers.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { escText } from './skeleton-inline-flow.mjs';
+import { backToTopOptions, fixedThroughout, missingFixedFeature, timedPopup } from './skeleton-fixed-controls.mjs';
 
 // Whether words are the Site Info value of a kind itself (a typed phone number or email address), so a label showing
 // them reads Site Info too.
@@ -754,8 +755,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			return hit ? v( 'surfaceRoot', { block: hit.block, reason: hit.reason } ) : null;
 		},
 		// A full-width bar a few pixels tall, fixed to the viewport, drawing only a fill: the Floating UI reading progress
-		// setting.
-		( { e, st } ) => ( bare( e ) && ! hasSvg( e ) && 'fixed' === st.position && thin( e, st ) && /^100(?:%|vw)$/.test( st.width || '' ) ? v( 'readingProgress', { action: 'remove', handover: { owner: 'behaviour', kind: 'behaviour', detail: R.readingProgress?.handover || 'reading progress bar' } } ) : null ),
+		// setting, switched on here; its colour and height are read from the draft's page by apply-options.mjs.
+		( { e, st } ) => ( bare( e ) && ! hasSvg( e ) && 'fixed' === st.position && thin( e, st ) && /^100(?:%|vw)$/.test( st.width || '' ) ? v( 'readingProgress', { action: 'remove', handover: { owner: 'behaviour', kind: 'behaviour', detail: R.readingProgress?.handover || 'reading progress bar' }, ...( R.readingProgress?.options ? { siteOptions: { [ R.readingProgress.options.enabled ]: true } } : {} ) } ) : null ),
+		// A cookie consent banner, or a bar pinned across the bottom of the screen: no block holds it, so it is a missing feature.
+		( { e, text } ) => {
+			const miss = e === m.root ? null : missingFixedFeature( { e, st: declared( e, tokens ), text, R, m, commerce: surface.commerce } );
+			return miss ? v( miss.rule, { action: 'remove', missingFeature: miss.missingFeature } ) : null;
+		},
 		// A picture drawn as a background: an empty role="img" element painting a url() is a media block (its alt is the element's label).
 		( { e } ) => ( R.backgroundPicture && bare( e ) && ! hasSvg( e ) && 'img' === e.attrs?.role && paintsPicture( e ) ? v( 'backgroundPicture', { block: R.backgroundPicture.block } ) : null ),
 		// A layer that holds nothing: a ring, glow, bar or blob is a decorative image at its own position, size, radius and fill
@@ -858,15 +864,14 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		},
 		// A back-to-top control is a link whose source is 'top': known by its words, its handler's name or what its handler does
 		// (it scrolls the page to its top and writes no state, lib/skeleton-scroll-top.mjs). Fixed to the viewport at every width
-		// it shows, it is the Floating UI panel's back to top, a site option that draws its own button: a handover, no block.
+		// it shows, it is the Floating UI panel's back to top, a site option that draws its own button: its options, no block.
 		( { e, text, kidsB } ) => {
 			const control = [ 'a', 'button' ].includes( e.tag ) || !! handlerOf( e );
 			if ( ! control || ! R.backToTop || ! ( specHit( R.backToTop, `${ text } ${ e.attrs?.[ 'aria-label' ] || '' }` ) || specHit( R.backToTop.handlers, handlerOf( e ) ) || scrollsTop( e ) ) ) {
 				return null;
 			}
-			const at = Object.entries( e.visible || {} ).filter( ( [ , on ] ) => on ).map( ( [ w ] ) => w );
-			if ( R.backToTop.floating && at.length && at.every( ( w ) => 'fixed' === e.position?.[ w ] ) ) {
-				return v( 'backToTop', { action: 'remove', reason: R.backToTop.floating.reason, handover: { owner: 'behaviour', kind: 'behaviour', detail: R.backToTop.floating.handover } } );
+			if ( R.backToTop.floating && fixedThroughout( e ) ) {
+				return v( 'backToTop', { action: 'remove', reason: R.backToTop.floating.reason, ...( R.backToTop.floating.options ? { siteOptions: backToTopOptions( { e, st: declared( e, tokens ), options: R.backToTop.floating.options } ) } : {} ), handover: { owner: 'behaviour', kind: 'behaviour', detail: R.backToTop.floating.handover } } );
 			}
 			// Words of the control's own beside a glyph (`<button>Back to top <span>↑</span></button>`) are a button's label: a
 			// container keeps only its child blocks, so those words would be lost; the button's glyph part takes the glyph.
@@ -1869,5 +1874,5 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return null;
 	};
 
-	return { ruleFor, drawsChildren, declared, widgets: () => ( R.accordion || R.slider || R.tabs ? widgets() : null ), accordionRun: ( md ) => ( { attributes: accordionSettings( md ), notes: widgets().toggleIcon( md ).notes, units: { units: md.units, open: md.open } } ), iconRun: panel.iconRun, siteInfoBrand: panel.siteInfoBrand, commerceRegion: region, filterRail: rail, productTiles: tiles, reviewPlatforms: reviews, pictureTileGrids: pictureGrids, choiceFlow: flow };
+	return { ruleFor, timedPopup: () => timedPopup( { kind: surface.kind, openedBy: scope?.openedBy, R } ), drawsChildren, declared, widgets: () => ( R.accordion || R.slider || R.tabs ? widgets() : null ), accordionRun: ( md ) => ( { attributes: accordionSettings( md ), notes: widgets().toggleIcon( md ).notes, units: { units: md.units, open: md.open } } ), iconRun: panel.iconRun, siteInfoBrand: panel.siteInfoBrand, commerceRegion: region, filterRail: rail, productTiles: tiles, reviewPlatforms: reviews, pictureTileGrids: pictureGrids, choiceFlow: flow };
 }

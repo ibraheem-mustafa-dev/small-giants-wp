@@ -587,6 +587,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	for ( const sl of widgets?.sliders ?? [] ) {
 		sl.missing && rowOf[ sl.track.key ] && ( rowOf[ sl.track.key ].missingFeature = sl.missing );
 	}
+	// A popup that opens by itself is a missing feature of its surface, whose root keeps the modal it is.
+	const timed = cls.timedPopup();
+	timed && rowOf[ m.root.key ] && ( rowOf[ m.root.key ].missingFeature = timed );
 	// A surface the client already built as a post: that post's block tree is the skeleton, so every row is settled by it.
 	rows.forEach( ( x ) => {
 		const top = rootOf( m.byKey[ x.key ] );

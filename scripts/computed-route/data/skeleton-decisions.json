@@ -356,7 +356,23 @@
 		"readingProgress": {
 			"maxHeightPx": 6,
 			"reason": "a full-width bar a few pixels tall, fixed to the viewport, is the Floating UI reading progress setting, not a block",
-			"handover": "Floating UI reading progress bar: its height and its colour or gradient (shared gradient picker) are site settings"
+			"handover": "Floating UI reading progress bar: its height and its colour or gradient (shared gradient picker) are site settings",
+			"options": { "enabled": "sgs_floating_ui_reading_progress_enabled" }
+		},
+		"cookieConsent": {
+			"patterns": [ "\\b(?:use|uses|accept|allow|reject|manage|necessary|essential)\\b[^.]{0,40}\\bcookies?\\b", "\\bcookies?\\b[^.]{0,40}\\b(?:consent|preferences|settings)\\b" ],
+			"flags": "i",
+			"reason": "a cookie consent banner: no SGS block or site option asks for consent"
+		},
+		"persistentBar": {
+			"minShare": 0.98,
+			"maxHeightPx": 140,
+			"reason": "a bar pinned across the bottom of the screen with a link or a button in it: the Floating UI's persistent bar is not built (Spec 18 section 1.1), and the notice banner pins a line of text only"
+		},
+		"timedPopup": {
+			"patterns": [ "\\bafter\\s+(?:a\\s+(?:short\\s+)?delay|\\d+(?:\\.\\d+)?\\s*(?:ms|s|secs?|seconds?|minutes?))\\b", "\\bexit[- ]intent\\b", "\\bon a (?:timer|delay)\\b" ],
+			"flags": "i",
+			"reason": "a popup that opens by itself: sgs/modal opens from a control or an address, and has no delay or exit-intent setting"
 		},
 		"decorationLayer": {
 			"block": "sgs/decorative-image",
@@ -479,7 +495,8 @@
 			"reason": "a back-to-top control is a link whose source is 'top' (the shared link source): a container whose whole box is the link when it holds a label and an icon, a button when it is words alone; a control is one by its words, its handler's name, or what its handler does (it scrolls the page to its top and writes no state: lib/skeleton-scroll-top.mjs, 2026-11-21)",
 			"floating": {
 				"reason": "a back-to-top control fixed to the viewport at every width it shows is the Floating UI panel's back to top, a site option that draws its own button, so the control places no block (2026-11-21)",
-				"handover": "Floating UI back to top: switch it on in the site options (sgs_floating_ui_back_to_top_enabled), with its corner (sgs_floating_ui_back_to_top_position) and its colours (sgs_floating_ui_back_to_top_bg_colour, sgs_floating_ui_back_to_top_icon_colour)"
+				"handover": "Floating UI back to top: switch it on in the site options (sgs_floating_ui_back_to_top_enabled), with its corner (sgs_floating_ui_back_to_top_position) and its colours (sgs_floating_ui_back_to_top_bg_colour, sgs_floating_ui_back_to_top_icon_colour)",
+				"options": { "enabled": "sgs_floating_ui_back_to_top_enabled", "position": "sgs_floating_ui_back_to_top_position", "background": "sgs_floating_ui_back_to_top_bg_colour", "icon": "sgs_floating_ui_back_to_top_icon_colour" }
 			}
 		},
 		"mapEmbed": {

@@ -1,0 +1,128 @@
+[
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "renderedWidths( e ).every( ( w ) => 'fixed' === e.position?.[ w ] )",
+		"replace": "renderedWidths( e ).some( ( w ) => 'fixed' === e.position?.[ w ] )",
+		"why": "fixed at one width is fixed"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "c && 1 === c.a ? toHex( c ) : null",
+		"replace": "c ? toHex( c ) : null",
+		"why": "a see-through colour is written"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "box.x + box.w / 2 < widest / 2 ? 'left' : 'right'",
+		"replace": "'right'",
+		"why": "every control sits on the right"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "...( background ? { [ options.background ]: background } : {} ),",
+		"replace": "",
+		"why": "the background is dropped"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "...( icon ? { [ options.icon ]: icon } : {} ),",
+		"replace": "",
+		"why": "the glyph colour is dropped"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "if ( ! fixedThroughout( e ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an element in the flow is a fixed feature"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "R.cookieConsent && specHit(",
+		"replace": "false && specHit(",
+		"why": "no consent banner is told"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "e.box?.[ w ]?.w >= bar.minShare * w &&",
+		"replace": "",
+		"why": "a corner box is a bar"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": " && e.box[ w ].h <= bar.maxHeightPx",
+		"replace": "",
+		"why": "a tall panel is a bar"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "0 === Number.parseFloat( st.bottom )",
+		"replace": "!! st.bottom",
+		"why": "a lifted bar is at the edge"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": " && ! st.top;",
+		"replace": ";",
+		"why": "an overlay is a bar"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "&& holds( e ) ?",
+		"replace": "?",
+		"why": "a bar with nothing to press is listed"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "bar && ! commerce &&",
+		"replace": "bar &&",
+		"why": "the product block's own bar is listed"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "'modal' === kind && R.timedPopup",
+		"replace": "R.timedPopup",
+		"why": "a drawer is a timed popup"
+	},
+	{
+		"file": "lib/skeleton-fixed-controls.mjs",
+		"find": "openedBy && specHit( R.timedPopup, openedBy )",
+		"replace": "openedBy",
+		"why": "every modal opens by itself"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "{ siteOptions: { [ R.readingProgress.options.enabled ]: true } }",
+		"replace": "{}",
+		"why": "the progress bar stays switched off"
+	},
+	{
+		"file": "lib/skeleton-write-record.mjs",
+		"find": "...( r.siteOptions ? { siteOptions: r.siteOptions } : {} ), ",
+		"replace": "",
+		"why": "the row loses its options"
+	},
+	{
+		"file": "lib/skeleton-write-record.mjs",
+		"find": ", ...( r.missingFeature ? { missingFeature: r.missingFeature } : {} ),",
+		"replace": ",",
+		"why": "the row loses its missing feature"
+	},
+	{
+		"file": "lib/intake-skeletons.mjs",
+		"find": "...( r.siteOptions ? { siteOptions: r.siteOptions } : {} ),",
+		"replace": "",
+		"why": "the intake record loses the options"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "timed && rowOf[ m.root.key ] &&",
+		"replace": "false &&",
+		"why": "the timed popup is never listed"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "'mapEmbed', 'cookieConsent', 'timedPopup' ]",
+		"replace": "'mapEmbed' ]",
+		"why": "a broken pattern passes"
+	}
+]
