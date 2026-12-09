@@ -309,3 +309,45 @@ def test_must_fail_border_style_without_an_enum_also_tries_none():
     held = I.values_for(row, dict(d, default='none'), schema, {})
     assert [m['attrs']['borderStyle'] for m in held].count('none') == 0
 
+
+
+# ---------------------------------------------------------------- per-device boxes a child unpacks from block context
+def test_must_fail_a_box_relayed_to_a_child_is_proved_per_device(tmp_path):
+    """A provider's padding box that only its child's render unpacks per tier (`$v = $block->context['k']` handed to
+    sgs_responsive_normalise_object) is a per-device box: its instance is one box per device, never one flat box."""
+    blocks = tmp_path / 'src' / 'blocks'
+    (blocks / 'demo').mkdir(parents=True)
+    (blocks / 'demo-item').mkdir()
+    attrs = {'innerPadding': {'type': 'object', 'default': {}}}
+    (blocks / 'demo' / 'block.json').write_text(json.dumps({'name': 'sgs/demo', 'attributes': attrs, 'providesContext': {'sgs/demoInnerPadding': 'innerPadding'}}), encoding='utf-8')
+    (blocks / 'demo' / 'render.php').write_text('<?php echo "<div></div>";', encoding='utf-8')
+    (blocks / 'demo-item' / 'render.php').write_text("<?php\n$pad = $block->context['sgs/demoInnerPadding'] ?? array();\n$tiers = sgs_responsive_normalise_object( $pad, true );\n", encoding='utf-8')
+    (tmp_path / 'includes').mkdir()
+    assert I.context_tier_attrs(blocks / 'demo') == {'innerPadding'}
+    assert I.tier_shapes(attrs, blocks / 'demo', tmp_path)['innerPadding'] == 'tier_object'
+    # Negative control: a child that reads the key without unpacking it per tier is no evidence.
+    (blocks / 'demo-item' / 'render.php').write_text("<?php\n$pad = $block->context['sgs/demoInnerPadding'] ?? array();\necho esc_attr( $pad );\n", encoding='utf-8')
+    I._context_tier_keys.cache_clear()
+    assert I.context_tier_attrs(blocks / 'demo') == set()
+    assert I.tier_shapes(attrs, blocks / 'demo', tmp_path)['innerPadding'] != 'tier_object'
+
+
+def test_the_accordion_relays_its_padding_boxes_per_device():
+    I._context_tier_keys.cache_clear()
+    relayed = I.context_tier_attrs(PLUGIN / 'src' / 'blocks' / 'accordion')
+    assert {'headerPadding', 'contentPadding'} <= relayed
+
+
+def test_must_fail_a_px_size_per_device_is_also_tried_as_bare_numbers():
+    # Breaks if a per-device size described "in px" were tried only as CSS lengths: the accordion's ring size render reads
+    # each tier with is_numeric and prints nothing for "37px", so the record would hold no placement for it.
+    row = {'attr': 'iconCircleSize', 'vprop': 'width', 'props': ['width', 'height'], 'shape': 'tier_object', 'box_family': False}
+    d = {'type': 'object', 'default': {}, 'description': 'Ring around the toggle icon: its diameter in px, per device {desktop,tablet,mobile}.'}
+    got = I.values_for(row, d, {'iconCircleSize': d}, {})
+    leaves = [v for m in got for v in (m['attrs'].get('iconCircleSize') or {}).values()]
+    assert any(isinstance(v, (int, float)) for v in leaves), 'a bare number per device is tried'
+    assert any(isinstance(v, str) and v.endswith('px') for v in leaves), 'the CSS length is still tried'
+    # Negative control: a size described as a CSS length is tried as lengths only.
+    d2 = {**d, 'description': 'Ring diameter as a CSS length per device {desktop,tablet,mobile}.'}
+    got2 = I.values_for(row, d2, {'iconCircleSize': d2}, {})
+    assert not any(isinstance(v, (int, float)) for m in got2 for v in (m['attrs'].get('iconCircleSize') or {}).values())

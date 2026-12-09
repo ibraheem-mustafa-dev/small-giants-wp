@@ -257,12 +257,40 @@ def _import_shape_lib():
     return object_attr_shape
 
 
+@lru_cache(maxsize=None)
+def _context_tier_keys(blocks_dir: str) -> frozenset:
+    """Every block-context key a block's PHP under `blocks_dir` unpacks per tier (object_attr_shape.py::
+    context_tier_keys_from_php: `$v = $block->context['key']` handed to sgs_responsive_normalise_object)."""
+    oas = _import_shape_lib()
+    keys = set()
+    for p in sorted(Path(blocks_dir).glob('*/*.php')):
+        keys |= oas.context_tier_keys_from_php(p)
+    return frozenset(keys)
+
+
+def context_tier_attrs(block_dir: Path | None) -> set:
+    """The attributes a block hands its children through block.json `providesContext` that a child's render unpacks per
+    tier (the accordion's headerPadding, read by accordion-item/render.php as sgs/accordionHeaderPadding). The provider's
+    own PHP never names them, so its own files are no evidence; the seeder counts them the same way
+    (sgs-update-v2.py::_context_tier_attrs_by_provider)."""
+    if block_dir is None or not (Path(block_dir) / 'block.json').is_file():
+        return set()
+    try:
+        provided = json.loads((Path(block_dir) / 'block.json').read_text(encoding='utf-8')).get('providesContext') or {}
+    except (OSError, json.JSONDecodeError):
+        return set()
+    keys = _context_tier_keys(str(Path(block_dir).parent))
+    return {a for k, a in provided.items() if k in keys}
+
+
 def tier_shapes(attrs: dict, block_dir: Path | None, plugin: Path | None) -> dict:
     """attr -> 'tier_object' | 'box_only' | 'flat_sibling' | None, by scripts/lib/object_attr_shape.py (the seeder's own
-    classifier), with the render evidence read from the block's PHP files and the shared container wrapper."""
+    classifier), with the render evidence read from the block's PHP files, the attributes it relays to a child that
+    unpacks them per tier (context_tier_attrs) and the shared container wrapper."""
     oas = _import_shape_lib()
     render = set()
     if block_dir is not None and Path(block_dir).is_dir():
+        render |= context_tier_attrs(block_dir)
         for p in sorted(Path(block_dir).glob('*.php')):
             render |= oas.tier_object_attrs_from_php(p)
         # The shared helpers that write this block's CSS (helpers-cart-panel-css.php writes the cart's per-device
@@ -878,7 +906,13 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
             prop = 'length-by-name'
         if LENGTH.search(prop) or prop == 'line-height':
             lift = 100 if FLOORED.search(prop) or FLOORED_ATTR.search(name) else 0
-            return [{'label': 'tiers', 'attrs': with_unit(set_({t: length_in(n + lift) for t, n in TIER_PX.items()}))}]
+            lengths = [{'label': 'tiers', 'attrs': with_unit(set_({t: length_in(n + lift) for t, n in TIER_PX.items()}))}]
+            # A per-device size its description gives in px (not a CSS length) may be a bare number its render prints with
+            # `px` and refuses as text (accordion-item/render.php's ring size reads is_numeric): both forms are tried, and
+            # the record keeps the one that paints.
+            if re.search(r'\bin px\b|\bpx per\b|\bpx\b.*\bper (device|tier|breakpoint)', desc) and not re.search(r'CSS length', desc):
+                lengths.append({'label': 'tiers-px', 'attrs': set_({t: n + lift for t, n in TIER_PX.items()})})
+            return lengths
         if prop in ('color', 'background-color') or prop.endswith('-color'):
             return [{'label': 'tiers-colour', 'attrs': set_({'desktop': MARKER_HEX, 'tablet': MARKER_ALT_HEX, 'mobile': OVERLAY_REST_HEX})}]
         distinct = []

@@ -266,13 +266,13 @@
           "order": 6,
           "clusters": ["fill", "layout"],
           "attrMap": {
-            "css:background-color": "itemBackgroundOpen",
             "css:box-shadow": "itemShadow",
             "css:box-shadow-color": "itemShadowColour"
           },
           "states": {
             "open": {
               "attrMap": {
+                "css:background-color": "itemBackgroundOpen",
                 "css:box-shadow": "itemShadowOpen",
                 "css:box-shadow-color": "itemShadowOpenColour"
               }
