@@ -145,6 +145,8 @@ foreach ( $in as $p ) {
 			'variationAttributes' => $vattrs, 'attributeTerms' => (object) $aterms, 'variationRows' => $rows );
 		$row['facets'] = $sgs_product_facets( $id );
 		$row['menuOrder'] = (int) get_post_field( 'menu_order', $id );
+		// The product's pick-group flags as the plugin reads them (Spec 27 FR-27-PS1); null when the site's plugin has no Pick a set rules.
+		$row['pickFlags'] = class_exists( 'SGS\\Blocks\\Configurator_Groups' ) ? (object) \\SGS\\Blocks\\Configurator_Groups::flags_for_product( $id ) : null;
 		$row['card'] = (object) array( 'badge' => (string) get_post_meta( $id, '_sgs_card_badge', true ), 'note' => (string) get_post_meta( $id, '_sgs_card_price_note', true ), 'label' => (string) get_post_meta( $id, '_sgs_card_cta_label', true ), 'action' => (string) get_post_meta( $id, '_sgs_card_cta_action', true ) );
 	}
 	$out[] = $row;
@@ -245,6 +247,7 @@ foreach ( $steps as $s ) {
 	$ours = ! $id || (string) get_post_meta( $id, '_sku', true ) === $p['sku'];
 	// The route's own product: it exists and carries the catalogue's own SKU, which has the route's prefix.
 	$route = $id && $ours && 0 === strpos( $p['sku'], '${ SKU_PREFIX }' );
+	$sgs_new = ! $id;
 	$wc = $id ? wc_get_product( $id ) : ( 'variable' === $p['type'] ? new WC_Product_Variable() : new WC_Product_Simple() );
 	if ( ! $id ) {
 		$wc->set_name( $p['name'] );
@@ -385,6 +388,62 @@ foreach ( $steps as $s ) {
 				update_term_meta( $tid, '_sgs_variesby_value', $sgs_variesby( $a['variesBy'] ) );
 				$done[] = $p['draftId'] . ': variesBy ' . $a['variesBy'] . ' on ' . $tax . ' term ' . $tid;
 			}
+		}
+	}
+	// The product's pick groups (Spec 27 FR-27-PS1), on a product the route made or makes now: each an attribute that creates no
+	// variations, holding the record's terms (a swatch and the draft's order only where a term has none), and its flags written
+	// through the plugin's own sanitiser under Configurator_Groups::FLAGS_META; a group the record does not name keeps its flags.
+	if ( ( $route || $sgs_new ) && ! empty( $p['picks'] ) ) {
+		$sgs_pw = wc_get_product( $id );
+		$sgs_list = $sgs_pw->get_attributes();
+		$sgs_want = array();
+		$sgs_grew = false;
+		foreach ( $p['picks'] as $g ) {
+			$tax = $attribute( $g['label'], $g['slug'] );
+			if ( ! $tax ) { $issues[] = $p['draftId'] . ': pick group ' . $g['slug'] . ' not created'; continue; }
+			$ids = array();
+			$start = '';
+			foreach ( $g['options'] as $i => $o ) {
+				$t = $term( $o['term'], $tax );
+				if ( ! $t ) { continue; }
+				$ids[] = (int) $t->term_id;
+				if ( $o['swatch'] && '' === (string) get_term_meta( $t->term_id, '_sgs_swatch_color', true ) ) { update_term_meta( $t->term_id, '_sgs_swatch_color', sanitize_hex_color( $o['swatch'] ) ); }
+				if ( '' === (string) get_term_meta( $t->term_id, 'order', true ) ) { update_term_meta( $t->term_id, 'order', (int) $i ); }
+				if ( $g['startWith'] === $o['term'] ) { $start = $t->slug; }
+			}
+			$cur = isset( $sgs_list[ $tax ] ) ? $sgs_list[ $tax ] : null;
+			$have = $cur ? array_map( 'intval', $cur->get_options() ) : array();
+			if ( ! $cur || $cur->get_variation() || array_diff( $ids, $have ) ) {
+				// A copy: WooCommerce writes only an attribute list that differs from the one it holds.
+				$pick = $cur ? clone $cur : new WC_Product_Attribute();
+				if ( ! $cur ) {
+					$pick->set_id( wc_attribute_taxonomy_id_by_name( $tax ) );
+					$pick->set_name( $tax );
+					$pick->set_position( count( $sgs_list ) );
+				}
+				$pick->set_options( array_values( array_unique( array_merge( $have, $ids ) ) ) );
+				$pick->set_visible( true );
+				$pick->set_variation( false );
+				$sgs_list[ $tax ] = $pick;
+				$sgs_grew = true;
+				$done[] = $p['draftId'] . ': pick group ' . $tax . ( $cur ? ' takes the record\\'s terms' : ' added' );
+			}
+			$sgs_want[ $tax ] = array( 'multi' => true, 'least' => (int) $g['least'], 'most' => (int) $g['most'], 'overflow' => $g['overflow'], 'startWith' => $start, 'share' => $g['share'] );
+		}
+		if ( $sgs_grew ) {
+			$sgs_pw->set_attributes( $sgs_list );
+			$sgs_pw->save();
+		}
+		if ( $sgs_want && function_exists( 'SGS\\Blocks\\sgs_picks_sanitise_flags' ) && class_exists( 'SGS\\Blocks\\Configurator_Groups' ) ) {
+			$sgs_key = \\SGS\\Blocks\\Configurator_Groups::FLAGS_META;
+			$sgs_had = \\SGS\\Blocks\\sgs_picks_sanitise_flags( get_post_meta( $id, $sgs_key, true ) );
+			$sgs_flags = \\SGS\\Blocks\\sgs_picks_sanitise_flags( array_merge( $sgs_had, $sgs_want ) );
+			if ( $sgs_flags !== $sgs_had ) {
+				update_post_meta( $id, $sgs_key, $sgs_flags );
+				$done[] = $p['draftId'] . ': Pick a set flags of ' . implode( ', ', array_keys( $sgs_want ) );
+			}
+		} elseif ( $sgs_want ) {
+			$issues[] = $p['draftId'] . ': the site\\'s sgs-blocks has no Pick a set rules, so the flags of ' . implode( ', ', array_keys( $sgs_want ) ) . ' are not written';
 		}
 	}
 	// An image the product has (one whose file exists) stays, unless it is the photo-to-come image and the draft gives one; a

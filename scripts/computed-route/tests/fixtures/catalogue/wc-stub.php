@@ -268,3 +268,10 @@ class SgsStubDb {
 	}
 }
 $wpdb = new SgsStubDb();
+// The sgs-blocks plugin's own Pick a set rules and group reader (Spec 27 FR-27-PS1), which the catalogue step writes and reads a
+// product's pick-group flags through.
+// As sanitize_title_with_dashes: lower case, spaces to dashes, only letters, digits, underscores and dashes kept.
+function sanitize_title( $s ) { return trim( preg_replace( '/-+/', '-', preg_replace( '/[^a-z0-9_-]/', '', preg_replace( '/\s+/', '-', strtolower( trim( (string) $s ) ) ) ) ), '-' ); }
+function sanitize_key( $s ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $s ) ); }
+require_once __DIR__ . '/../../../../../plugins/sgs-blocks/includes/configurator-picks/functions.php';
+require_once __DIR__ . '/../../../../../plugins/sgs-blocks/includes/configurator-picks/class-configurator-groups.php';

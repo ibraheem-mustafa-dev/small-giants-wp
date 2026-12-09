@@ -33,6 +33,9 @@
 //     uploaded twice), `_sgs_photo_to_come` on each product carrying it, and `photoToCome` in catalogue.json's
 //     `sites.<site>` record; an image the product already has (its file exists) is never replaced by it, a draft image replaces it, and
 //     the marker is cleared once the product shows another image. The product card shows it as the product's photo;
+//   - a product's pick groups (`picks`, Spec 27 FR-27-PS1) are attributes that create no variations, with the record's terms
+//     (swatches and the draft's order where a term has none) and their flags in `_sgs_attribute_flags` through the plugin's own
+//     sanitiser, on a product the route made (lib/site-build-catalogue-picks.mjs); another author's product keeps its own;
 //   - a product the route made takes the draft's place in the shop as its menu_order (`menuOrder`) and the card's per-product
 //     words the draft holds (`card`: `_sgs_card_badge`, `_sgs_card_price_note`, `_sgs_card_cta_label`, `_sgs_card_cta_action`)
 //     where it has none; a value it holds is never replaced, and a product the route only adopted gets neither.
@@ -46,6 +49,7 @@ import { PHOTO_TO_COME, catalogueApplyPhp, catalogueStatePhp, productBaseFlushPh
 import { stockFileName, stockKey } from './media-stock.mjs';
 import { attributeFacets, decodeName, facetLack, facetSay, planCategories, planFacets, tallyFacets, writtenFacets } from './site-build-catalogue-facets.mjs';
 import { axisActs, axisChanges, axisLacks, axisNotes, routeMade } from './site-build-catalogue-axes.mjs';
+import { pickLacks, pickNotes } from './site-build-catalogue-picks.mjs';
 import { runToggle } from './site-build-catalogue-toggle.mjs';
 
 export { PHOTO_TO_COME };
@@ -179,9 +183,10 @@ export function planCatalogue( catalogue, state ) {
 		const route = routeMade( p, s );
 		const axes = axisChanges( p, s, filters );
 		notes.push( ...axisNotes( p, s, axes, route ) );
+		notes.push( ...pickNotes( p, s, route ) );
 		// An old variation does not hold its SKU's place (the write skips it too).
 		const missed = route && axes ? new Set( [ ...axes.trash, ...axes.priv, ...axes.kept ].map( ( r ) => r.sku ) ) : null;
-		const lack = [ ...( route && axes ? axisLacks( axes ) : [] ), ...missing( p, missed ? { ...s, variations: s.variations.filter( ( k ) => ! missed.has( k ) ) } : s, state, catalogue ) ];
+		const lack = [ ...( route && axes ? axisLacks( axes ) : [] ), ...( route ? pickLacks( p, s ) : [] ), ...missing( p, missed ? { ...s, variations: s.variations.filter( ( k ) => ! missed.has( k ) ) } : s, state, catalogue ) ];
 		const acts = route && axes ? axisActs( axes ) : [];
 		if ( s.type !== p.type ) {
 			notes.push( `${ p.draftId }: product ${ s.id } (found by ${ s.how }) is ${ s.type }, the catalogue's is ${ p.type }; its type is left` );

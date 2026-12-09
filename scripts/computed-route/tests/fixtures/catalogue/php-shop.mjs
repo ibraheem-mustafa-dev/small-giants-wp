@@ -14,11 +14,13 @@ import { repoWith } from './repo.mjs';
 export const STUB = fileURLToPath( new URL( './wc-stub.php', import.meta.url ) ).split( path.sep ).join( '/' );
 export const ROWS = [ { route: 'Shop.dc.html', slug: 'shop', postType: 'shop', collection: 'live' }, { route: 'Item.dc.html', slug: 'product', postType: 'product', collection: 'live', template: 'single-product' } ];
 
-// The honey jar (a route-made variable product): Pack size and Grain, four variations. Only the jar is the catalogue here.
-export const setup = () => {
+// The honey jar (a route-made variable product): Pack size and Grain, four variations. Only the jar is the catalogue here; its
+// toppings pick group (Spec 27 FR-27-PS1) only with `picks` (tests/site-build-catalogue-picks-php.test.mjs).
+export const setup = ( { picks = false } = {} ) => {
 	const repo = repoWith( 'shared' );
 	const { catalogue } = readCatalogue( { repo, client: 'demo', rows: ROWS } );
-	const jar = { ...catalogue, products: [ catalogue.products[ 0 ] ], gaps: [] };
+	const { picks: tops, ...bare } = catalogue.products[ 0 ];
+	const jar = { ...catalogue, products: [ picks ? { ...bare, picks: tops } : bare ], gaps: [] };
 	fs.mkdirSync( path.join( repo, 'sites', 'demo', 'build' ), { recursive: true } );
 	fs.writeFileSync( path.join( repo, 'sites', 'demo', 'build', 'catalogue.json' ), `${ JSON.stringify( jar, null, 2 ) }\n` );
 	return { repo, catalogue: jar };

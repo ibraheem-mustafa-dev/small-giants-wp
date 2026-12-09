@@ -1,0 +1,16 @@
+[
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "if ( ( $route || $sgs_new ) && ! empty( $p['picks'] ) ) {", "replace": "if ( false ) {", "why": "the pick group is never written (the state before the write)" },
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "if ( ( $route || $sgs_new ) && ! empty( $p['picks'] ) ) {", "replace": "if ( ! empty( $p['picks'] ) ) {", "why": "another author's product is written" },
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "$pick->set_variation( false );", "replace": "$pick->set_variation( true );", "why": "the pick group creates variations" },
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "if ( '' === (string) get_term_meta( $t->term_id, 'order', true ) ) { update_term_meta( $t->term_id, 'order', (int) $i ); }", "replace": "", "why": "the terms lose the draft's order" },
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "$sgs_flags = \\\\SGS\\\\Blocks\\\\sgs_picks_sanitise_flags( array_merge( $sgs_had, $sgs_want ) );", "replace": "$sgs_flags = \\\\SGS\\\\Blocks\\\\sgs_picks_sanitise_flags( $sgs_want );", "why": "a group the record does not name loses its flags" },
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "if ( $sgs_flags !== $sgs_had ) {", "replace": "if ( false ) {", "why": "the flags are never written" },
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "if ( $g['startWith'] === $o['term'] ) { $start = $t->slug; }", "replace": "", "why": "the first pick is lost" },
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "$row['pickFlags'] = class_exists(", "replace": "$row['pickFlagsX'] = class_exists(", "why": "the read gathers no flags, so the plan never asks for them" },
+	{ "file": "lib/site-build-catalogue.mjs", "find": "...( route ? pickLacks( p, s ) : [] ),", "replace": "", "why": "the plan never asks for the pick group" },
+	{ "file": "lib/site-build-catalogue.mjs", "find": "notes.push( ...pickNotes( p, s, route ) );", "replace": "", "why": "another author's product is left in silence" },
+	{ "file": "lib/site-build-catalogue-picks.mjs", "find": "const has = ( s.attributes || [] ).includes( tax ) && ! ( s.variationAttributes || [] ).includes( tax );", "replace": "const has = ( s.attributes || [] ).includes( tax );", "why": "a variation attribute of the slug counts as the group" },
+	{ "file": "lib/site-build-catalogue-picks.mjs", "find": "if ( null !== s.pickFlags && ! same( flagsOf( g ), s.pickFlags?.[ tax ] ) ) {", "replace": "if ( ! same( flagsOf( g ), s.pickFlags?.[ tax ] ) ) {", "why": "a site with no Pick a set rules is asked for flags forever" },
+	{ "file": "lib/site-build-catalogue-picks.mjs", "find": "for ( const g of s && 'pickFlags' in s ? p.picks || [] : [] ) {", "replace": "for ( const g of p.picks || [] ) {", "why": "a read from before pick groups plans them" },
+	{ "file": "lib/site-build-catalogue-picks.mjs", "find": "return null === s.pickFlags ? [", "replace": "return false ? [", "why": "a site with no Pick a set rules is left in silence" }
+]
