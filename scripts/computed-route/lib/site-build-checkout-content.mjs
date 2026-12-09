@@ -79,13 +79,13 @@ export const safeLink = ( url ) => ( 'string' === typeof url && /^(https?:\/\/|m
 // Text for saved HTML, inside an element or an attribute: `&` (an entity already written stays), `<`, `>`, `"` and `'` escaped.
 export const escHtml = ( s ) => String( s ).replace( /&(?!amp;|lt;|gt;|quot;|#39;)/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' ).replace( /"/g, '&quot;' ).replace( /'/g, '&#39;' );
 
-// The checkout surface's artefacts for a client: { key, entry, inventory, source, file } (inventory or source null when its file
-// is absent), or null when no surfaces.json entry builds the checkout template.
-export function readCheckoutArtefacts( { repo, client } ) {
+// The artefacts of the surface building WooCommerce's `template` (checkout, cart) for a client: { key, entry, inventory, source,
+// file } (inventory or source null when its file is absent), or null when no surfaces.json entry builds that template.
+export function readWooArtefacts( { repo, client, template } ) {
 	const build = path.join( repo, 'sites', client, 'build' );
 	const json = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : null );
 	const surfaces = json( path.join( build, 'surfaces.json' ) ) || {};
-	const key = Object.keys( surfaces ).find( ( k ) => 'checkout' === surfaces[ k ]?.target?.template );
+	const key = Object.keys( surfaces ).find( ( k ) => template === surfaces[ k ]?.target?.template );
 	if ( ! key ) {
 		return null;
 	}
@@ -99,6 +99,9 @@ export function readCheckoutArtefacts( { repo, client } ) {
 		file: entry.draftIndex || '',
 	};
 }
+
+// The checkout surface's artefacts (readWooArtefacts).
+export const readCheckoutArtefacts = ( { repo, client } ) => readWooArtefacts( { repo, client, template: 'checkout' } );
 
 // The draft's template elements, each with its own words (its text runs joined), parent and children.
 function templateElements( source ) {
@@ -431,17 +434,18 @@ const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 // The plan applied to the page's markup: { content, changes: [ text ], notes: [ text ] }. A setting the block holds with
 // another value is kept and noted; a class is added beside the block's own; a block already there is not placed again.
 // Removing and moving WooCommerce's blocks happen on the step's first run on the page only (`firstRun`, the page carrying no
-// CHECKOUT_MARKER): on a later run a block the client put back or moved is kept and noted.
-export function applyCheckoutPlan( text, plan, { firstRun = true } = {} ) {
+// CHECKOUT_MARKER): on a later run a block the client put back or moved is kept and noted. `root` is the WooCommerce block every
+// named block is looked for in (the Checkout block; the basket step, lib/site-build-cart-content.mjs, gives the Cart block).
+export function applyCheckoutPlan( text, plan, { firstRun = true, root = WC.checkout } = {} ) {
 	const tree = parseContent( text );
 	const changes = [];
 	const notes = [];
-	const checkout = blocksOf( tree ).find( ( x ) => x.block.name === WC.checkout )?.block;
+	const checkout = blocksOf( tree ).find( ( x ) => x.block.name === root )?.block;
 	if ( ! checkout ) {
-		notes.push( 'the checkout page holds no woocommerce/checkout block, so its words are not written' );
+		notes.push( `the page holds no ${ root } block, so nothing is written into it` );
 		return { content: text, changes, notes, missing: true };
 	}
-	const blockOf = ( name ) => ( name === WC.checkout ? checkout : findBlock( checkout, name )?.block ?? null );
+	const blockOf = ( name ) => ( name === root ? checkout : findBlock( checkout, name )?.block ?? null );
 	const write = ( b, key, value ) => {
 		b.attrs[ key ] = value;
 		b.changed = true;
@@ -533,7 +537,7 @@ export function applyCheckoutPlan( text, plan, { firstRun = true } = {} ) {
 // The page's block tree as indented lines of block names and the settings this step writes (for the dry run and the offline print).
 export function outlineContent( text ) {
 	const lines = [];
-	const shown = [ 'title', 'placeOrderButtonLabel', 'priceSeparator', 'className', 'text', 'linkLabel', 'linkUrl', 'showFormStepNumbers', 'sgsCheckoutStrings', 'sgsSummaryEditLinkLabel', 'sgsItemShowBrand', 'stepTitle', 'optionMeLabel', 'optionMeText', 'optionGiftLabel', 'optionGiftText', 'recipientLabel', 'messageLabel', 'messagePlaceholder', 'giftOnlyLine', 'recipientLimit', 'messageLimit' ];
+	const shown = [ 'title', 'basketLabel', 'basketHelp', 'placeOrderButtonLabel', 'priceSeparator', 'className', 'text', 'linkLabel', 'linkUrl', 'showFormStepNumbers', 'sgsCheckoutStrings', 'sgsSummaryEditLinkLabel', 'sgsItemShowBrand', 'stepTitle', 'optionMeLabel', 'optionMeText', 'optionGiftLabel', 'optionGiftText', 'recipientLabel', 'messageLabel', 'messagePlaceholder', 'giftOnlyLine', 'recipientLimit', 'messageLimit' ];
 	const go = ( node, depth ) => node.inner.forEach( ( x ) => {
 		if ( 'string' === typeof x ) {
 			return;
@@ -564,12 +568,14 @@ export function checkoutPlanFor( { repo, client } ) {
 	return { draft, plan: planCheckoutContent( draft ) };
 }
 
-const PAGE = "(int) get_option( 'woocommerce_checkout_page_id' )";
 // The checkout page's record that this step has written it (the SHA-256 of the markup it wrote), as the site build records
 // `_sgs_site_build_content`. Its absence is the first run; scripts/local-wp/reset-shop-pages.php deletes it with the page's content.
 export const CHECKOUT_MARKER = '_sgs_checkout_content';
-const readPhp = () => `$id = ${ PAGE }; $p = $id ? get_post( $id ) : null; echo wp_json_encode( array( 'id' => $id, 'content' => $p ? base64_encode( $p->post_content ) : null, 'marker' => $id ? (string) get_post_meta( $id, '${ CHECKOUT_MARKER }', true ) : '', 'options' => array( '${ SIGNUP_OPTION }' => (string) get_option( '${ SIGNUP_OPTION }' ), '${ REMINDER_OPTION }' => (string) get_option( '${ REMINDER_OPTION }' ) ) ) );`;
-const writePhp = ( id, content, options, write ) => `kses_remove_filters(); $r = ${ write ? `wp_update_post( wp_slash( array( 'ID' => ${ Number( id ) }, 'post_content' => base64_decode( '${ Buffer.from( content, 'utf8' ).toString( 'base64' ) }' ) ) ), true )` : Number( id ) }; is_wp_error( $r ) || update_post_meta( ${ Number( id ) }, '${ CHECKOUT_MARKER }', '${ crypto.createHash( 'sha256' ).update( content ).digest( 'hex' ) }' ); ${ options.map( ( o ) => `update_option( '${ o.name }', '${ o.value }' );` ).join( ' ' ) } echo wp_json_encode( array( 'ok' => ! is_wp_error( $r ), 'error' => is_wp_error( $r ) ? $r->get_error_message() : '' ) );`;
+// One of WooCommerce's own pages as a step reads and writes it: `option` names the page, `marker` the post meta recording the step's
+// write (null: none), `options` the site options read with it.
+export const CHECKOUT_PAGE = { option: 'woocommerce_checkout_page_id', marker: CHECKOUT_MARKER, options: [ SIGNUP_OPTION, REMINDER_OPTION ] };
+const readPhp = ( { option, marker, options = [] } ) => `$id = (int) get_option( '${ option }' ); $p = $id ? get_post( $id ) : null; echo wp_json_encode( array( 'id' => $id, 'content' => $p ? base64_encode( $p->post_content ) : null, 'marker' => ${ marker ? `$id ? (string) get_post_meta( $id, '${ marker }', true ) : ''` : "''" }, 'options' => array( ${ options.map( ( o ) => `'${ o }' => (string) get_option( '${ o }' )` ).join( ', ' ) } ) ) );`;
+const writePhp = ( id, content, options, write, marker ) => `kses_remove_filters(); $r = ${ write ? `wp_update_post( wp_slash( array( 'ID' => ${ Number( id ) }, 'post_content' => base64_decode( '${ Buffer.from( content, 'utf8' ).toString( 'base64' ) }' ) ) ), true )` : Number( id ) }; ${ marker ? `is_wp_error( $r ) || update_post_meta( ${ Number( id ) }, '${ marker }', '${ crypto.createHash( 'sha256' ).update( content ).digest( 'hex' ) }' ); ` : '' }${ options.map( ( o ) => `update_option( '${ o.name }', '${ o.value }' );` ).join( ' ' ) } echo wp_json_encode( array( 'ok' => ! is_wp_error( $r ), 'error' => is_wp_error( $r ) ? $r->get_error_message() : '' ) );`;
 const json = ( text, what ) => {
 	const s = String( text );
 	const start = s.indexOf( '{' );
@@ -579,12 +585,22 @@ const json = ( text, what ) => {
 	return JSON.parse( s.slice( start ) );
 };
 
-// The checkout page and options as the site holds them: { id, content (null: no page), marker (CHECKOUT_MARKER, '' before the
-// step's first run), options }.
-export function readCheckoutPage( runPhp ) {
-	const r = json( runPhp( readPhp() ), 'checkout page read' );
+// A WooCommerce page (`page`: CHECKOUT_PAGE's shape) and its options as the site holds them: { id, content (null: no page),
+// marker (the page's marker meta, '' before the step's first run or when the page has none), options }.
+export function readWooPage( runPhp, page, what = 'checkout page' ) {
+	const r = json( runPhp( readPhp( page ) ), `${ what } read` );
 	return { id: r.id, content: null === r.content ? null : Buffer.from( r.content, 'base64' ).toString( 'utf8' ), marker: String( r.marker ?? '' ), options: r.options || {} };
 }
+
+// Saves `content` on page `id` (`write` false: the content is left as it is) with the page's `marker` (null: none) and the site
+// options [ { name, value } ]: { ok, error }.
+export function writeWooPage( runPhp, { id, content, options = [], write = true, marker = null }, what = 'checkout page' ) {
+	return json( runPhp( writePhp( id, content, options, write, marker ) ), `${ what } write` );
+}
+
+// The checkout page and options as the site holds them: { id, content (null: no page), marker (CHECKOUT_MARKER, '' before the
+// step's first run), options }.
+export const readCheckoutPage = ( runPhp ) => readWooPage( runPhp, CHECKOUT_PAGE );
 
 // Runs the step: prints the plan, and with `apply` writes the page, the options and the page's CHECKOUT_MARKER and reads them back.
 // The options are turned on at the step's first run on the page only: later a value the site holds that is not `yes` (the client
@@ -629,7 +645,7 @@ export function runCheckoutContent( { repo, client, runPhp = null, apply = false
 		log( `checkout content: ${ result.changes.length } page change(s) and ${ options.length } option(s) on page ${ site.id }${ firstRun ? ', its first run' : '' } (dry run: re-run with --apply)` );
 		return 0;
 	}
-	const w = json( runPhp( writePhp( site.id, result.content, options, result.changes.length > 0 ) ), 'checkout page write' );
+	const w = writeWooPage( runPhp, { id: site.id, content: result.content, options, write: result.changes.length > 0, marker: CHECKOUT_MARKER } );
 	if ( ! w.ok ) {
 		error( `FAILED: the checkout page ${ site.id } was not saved: ${ w.error }` );
 		return 1;

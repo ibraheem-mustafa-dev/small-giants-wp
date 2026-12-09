@@ -27,7 +27,7 @@ const handler = ( el ) => bare( el?.attrs?.onChange ?? el?.attrs?.onchange ?? el
 const squash = ( t ) => String( t ).replace( /\s+/g, ' ' ).trim();
 
 // Every element of a parsed template below `node`, depth-first.
-function* below( node ) {
+export function* below( node ) {
 	for ( const c of node.children || [] ) {
 		if ( c.tag ) {
 			yield c;
@@ -35,7 +35,7 @@ function* below( node ) {
 		}
 	}
 }
-const ancestors = ( el ) => {
+export const ancestors = ( el ) => {
 	const out = [];
 	for ( let n = el.parent; n; n = n.parent ) {
 		out.push( n );
@@ -74,6 +74,28 @@ export function cutTo( L, expr ) {
 		}
 	}
 	return null;
+}
+
+// The words of a basket switch and the note box it shows, each written to the block setting `settings` names (the gift piece's
+// `find.settings` in data/template-pieces.json): `label` the first words of the tick's label (`tick`, a parsed template element),
+// `help` the rest, `placeholder` the note box's (`area`) placeholder, `limit` the length its change handler cuts the note to (read
+// on the draft's logic `L`). Returns { attributes, notes }: a label that shows a value keeps the block's own words, with a note.
+export function switchWords( { tick, area, L, settings = {} } ) {
+	const s = settings || {};
+	const attributes = {};
+	const notes = [];
+	const label = ancestors( tick ).find( ( a ) => 'label' === a.tag );
+	const texts = label ? [ ...below( label ) ].flatMap( ( el ) => ( el.children || [] ).filter( ( c ) => ! c.tag && squash( c.text ) ).map( ( c ) => squash( c.text ) ) ) : [];
+	if ( texts.some( ( t ) => /\{\{/.test( t ) ) ) {
+		notes.push( "the tick's label shows a value, so its words are left to the block's own" );
+	} else if ( texts.length ) {
+		s.label && ( attributes[ s.label ] = texts[ 0 ] );
+		s.help && texts.length > 1 && ( attributes[ s.help ] = texts.slice( 1 ).join( ' ' ) );
+	}
+	s.placeholder && area.attrs.placeholder && ( attributes[ s.placeholder ] = area.attrs.placeholder );
+	const limit = s.limit && L ? cutTo( L, handler( area ) ) : null;
+	null !== limit && ( attributes[ s.limit ] = limit );
+	return { attributes, notes };
 }
 
 export function place( ctx, piece ) {
@@ -117,20 +139,9 @@ export function place( ctx, piece ) {
 		return note( gifts.length ? `${ gifts.length } tick boxes each send a note with the item (${ gifts.map( ( g ) => g.tick.key ).join( ', ' ) })` : `no tick box in the buy box (${ ticks.map( ( t ) => t.key ).join( ', ' ) }) sends a note with the item being added, so none is a gift choice` );
 	}
 	const { tick, area } = gifts[ 0 ];
-	const s = piece.find.settings || {};
-	const attributes = {};
-	const label = ancestors( elOf( tick ) ).find( ( a ) => 'label' === a.tag );
-	const texts = label ? [ ...below( label ) ].flatMap( ( el ) => ( el.children || [] ).filter( ( c ) => ! c.tag && squash( c.text ) ).map( ( c ) => squash( c.text ) ) ) : [];
-	const notes = [];
-	if ( texts.some( ( t ) => /\{\{/.test( t ) ) ) {
-		notes.push( `${ key }: piece "${ piece.id }": the tick's label shows a value, so its words are left to the block's own` );
-	} else if ( texts.length ) {
-		s.label && ( attributes[ s.label ] = texts[ 0 ] );
-		s.help && texts.length > 1 && ( attributes[ s.help ] = texts.slice( 1 ).join( ' ' ) );
-	}
-	s.placeholder && area.attrs.placeholder && ( attributes[ s.placeholder ] = area.attrs.placeholder );
-	const limit = s.limit ? cutTo( L, handler( area ) ) : null;
-	null !== limit && ( attributes[ s.limit ] = limit );
+	const words = switchWords( { tick: elOf( tick ), area, L, settings: piece.find.settings } );
+	const attributes = words.attributes;
+	const notes = words.notes.map( ( n ) => `${ key }: piece "${ piece.id }": ${ n }` );
 	// The gift's own element: the tick's widest ancestor in the buy box that holds no add control.
 	let holder = tick.key;
 	for ( let up = index.byKey.get( holder )?.parentKey; index.byKey.has( up ) && inRun( up ) && ! addEls.some( ( a ) => index.within( a.key, up ) ); up = index.byKey.get( up ).parentKey ) {

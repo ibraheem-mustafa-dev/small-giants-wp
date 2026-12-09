@@ -1,0 +1,20 @@
+[
+	{"file": "lib/site-build-cart-content.mjs", "find": "if ( box && box.parent && ! [ ...below( box ) ].some( ( c ) => 'sc-for' === c.tag ) ) {", "replace": "if ( box ) {", "why": "a tick and a note box far apart (their shared element holds the order lines) pair as a switch"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "ancestors( el ).some( ( a ) => 'sc-if' === a.tag && bare( a.attrs?.value ) === value )", "replace": "ancestors( el ).some( ( a ) => 'sc-if' === a.tag )", "why": "a note box shown by any condition makes the tick a gift switch"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "'input' === e.tag && shownAnywhere( e ) )", "replace": "'input' === e.tag )", "why": "a tick box shown nowhere (a closed panel's) counts"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "\tif ( 1 !== switches.length ) {", "replace": "\tif ( ! switches.length ) {", "why": "of two switches the first is placed"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "\t\tif ( sibs.slice( 0, at ).some( holdsLoop ) ) {\n\t\t\treturn 'after';", "replace": "\t\tif ( sibs.slice( 0, at ).some( holdsLoop ) ) {\n\t\t\treturn 'before';", "why": "a box drawn after the order lines goes before WooCommerce's line items"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "\t\tif ( sibs.slice( at + 1 ).some( holdsLoop ) ) {\n\t\t\treturn 'before';", "replace": "\t\tif ( sibs.slice( at + 1 ).some( holdsLoop ) ) {\n\t\t\treturn 'after';", "why": "a box drawn above the order lines goes after WooCommerce's line items"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "before: 'before' === draft.gift.side", "replace": "before: false", "why": "the side the draft draws the box on is ignored"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "parent: CART.items, anchor: CART.lines,", "replace": "parent: CART.items, anchor: null,", "why": "the gift goes last in the items column, below WooCommerce's suggestions"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "\tdraft.gift && inserts.push(", "replace": "\tfalse && inserts.push(", "why": "the basket gets no gift block (the fault)"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "\tif ( back.content !== result.content ) {", "replace": "\tif ( false ) {", "why": "a write the site did not keep passes the read-back"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "\tif ( ! apply ) {", "replace": "\tif ( false ) {", "why": "a dry run writes the page"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "\t\t\treturn { ...( piece.find?.settings || {} ) };", "replace": "\t\t\treturn {};", "why": "the switch's words go to no setting"},
+	{"file": "lib/site-build-cart-content.mjs", "find": "export const CART_PAGE = { option: 'woocommerce_cart_page_id',", "replace": "export const CART_PAGE = { option: 'woocommerce_checkout_page_id',", "why": "the step reads and writes the checkout page"},
+	{"file": "lib/template-piece-gift.mjs", "find": "\t\ts.help && texts.length > 1 && ( attributes[ s.help ] = texts.slice( 1 ).join( ' ' ) );", "replace": "", "why": "the switch's help line is not read"},
+	{"file": "lib/template-piece-gift.mjs", "find": "\tif ( texts.some( ( t ) => /\\{\\{/.test( t ) ) ) {", "replace": "\tif ( false ) {", "why": "a label showing a value is written as the block's words"},
+	{"file": "lib/site-build-checkout-content.mjs", "find": "\tconst checkout = blocksOf( tree ).find( ( x ) => x.block.name === root )?.block;", "replace": "\tconst checkout = blocksOf( tree ).find( ( x ) => x.block.name === WC.checkout )?.block;", "why": "the basket plan looks for the Checkout block and writes nothing"},
+	{"file": "lib/site-build-checkout-content.mjs", "find": "${ marker ? `is_wp_error( $r ) || update_post_meta(", "replace": "${ true ? `is_wp_error( $r ) || update_post_meta(", "why": "a page with no marker gets one named null"},
+	{"file": "site-build.mjs", "find": "\tif ( ! templatesOnly && ! onlyRows && 0 !== runCartContent( { repo, client, runPhp, apply: true } ) ) {", "replace": "\tif ( false && 0 !== runCartContent( { repo, client, runPhp, apply: true } ) ) {", "why": "a whole build never writes the basket content"}
+]
