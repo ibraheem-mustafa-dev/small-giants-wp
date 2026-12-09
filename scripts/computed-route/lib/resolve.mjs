@@ -912,8 +912,10 @@ function resolveUnowned( input, ctx ) {
 			writes.push( { attr: name, value: v, merge: 'replace' } );
 		}
 	} else if ( 'tier_object' === row.tier_shape ) {
-		const sized = isSizeBox( schema[ attr ] ) && /^(width|height)$/.test( short );
-		writes.push( { attr, value: Object.fromEntries( Object.entries( out ).map( ( [ t, v ] ) => [ t, sized ? { [ short ]: v } : boxed( v, t ) ] ) ), merge: 'deep' } );
+		// A size box keys each tier by the dimension: a setting printed as width and height (sgs/icon shapeSize) or as
+		// min-width and min-height (sgs/cart triggerSize, a floor) holds the property's dimension under `width` or `height`.
+		const dimension = isSizeBox( schema[ attr ] ) ? /^(?:min-)?(width|height)$/.exec( short )?.[ 1 ] : null;
+		writes.push( { attr, value: Object.fromEntries( Object.entries( out ).map( ( [ t, v ] ) => [ t, dimension ? { [ dimension ]: v } : boxed( v, t ) ] ) ), merge: 'deep' } );
 	} else {
 		const vals = [ ...new Set( Object.values( out ).map( ( v ) => JSON.stringify( v ) ) ) ];
 		if ( 1 !== vals.length || undefined === vals[ 0 ] ) {

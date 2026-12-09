@@ -48,6 +48,29 @@ test( 'MUST FAIL: Fill writes a per-device {width, height} size in that shape', 
 	assert.deepEqual( r.writes, [ { attr: 'shapeSize', value: { desktop: { width: '40px' }, tablet: { width: '40px' }, mobile: { width: '40px' } }, merge: 'deep' } ] );
 } );
 
+// sgs/cart triggerSize is a {width, height} box printed as min-width and min-height (cart/render-scoped-css.php reads
+// `triggerSize[tier]['width']` and `['height']` and ignores a plain length): Eye Care's 38px-tall bag pill was written as
+// { desktop: '38px' } and then overwritten by the 44px floor, so the pill drew the 44px floor at every width.
+test( 'MUST FAIL: Fill writes a floor of a per-device {width, height} size under its dimension', () => {
+	const db = openDb();
+	const TRIGGER = '.sgs-cart__trigger';
+	const calibrated = ( property ) => ( { settings: { triggerSize: { slot: TRIGGER, slots: [ TRIGGER ], property, forms: [] } } } );
+	const at = ( prop, px ) => resolve( { block: 'sgs/cart', slot: TRIGGER, prop, perWidth: { 375: px, 768: px, 1440: px }, current: {} }, { db, calibration: calibrated( prop ), snapshot: SNAP, log: [] } );
+	const h = at( 'min-height', '38px' );
+	assert.equal( h.gap, undefined, h.detail );
+	assert.deepEqual( h.writes, [ { attr: 'triggerSize', value: { desktop: { height: '38px' }, tablet: { height: '38px' }, mobile: { height: '38px' } }, merge: 'deep' } ] );
+	const w = at( 'min-width', '44px' );
+	assert.equal( w.gap, undefined, w.detail );
+	assert.deepEqual( w.writes[ 0 ].value.desktop, { width: '44px' } );
+} );
+
+test( 'negative control: a per-device length that is no size box keeps its plain value for a floor', () => {
+	const db = openDb();
+	const calibration = { settings: { minHeight: { slot: ROOT, slots: [ ROOT ], property: 'min-height', forms: [] } } };
+	const r = resolve( { block: 'sgs/container', slot: ROOT, prop: 'min-height', perWidth: { 375: '300px', 768: '300px', 1440: '300px' }, current: {} }, { db, calibration, snapshot: SNAP, log: [] } );
+	assert.deepEqual( r.writes, [ { attr: 'minHeight', value: { desktop: '300px', tablet: '300px', mobile: '300px' }, merge: 'deep' } ] );
+} );
+
 test( 'MUST FAIL: a transition time repeated for every transitioned property is one time', () => {
 	// The Eye Care footer link transitions two properties for 0.25s each: computed "0.25s, 0.25s".
 	const calibration = { settings: { itemMotionDuration: { slot: SHAPE, slots: [ SHAPE ], property: 'transition-duration', forms: [] } } };

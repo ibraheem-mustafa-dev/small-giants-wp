@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/resolve.mjs", "find": "/^(?:min-)?(width|height)$/.exec( short )?.[ 1 ]", "replace": "/^(width|height)$/.exec( short )?.[ 1 ]", "why": "a floor (min-width, min-height) of a size box is written as a plain length the block ignores" },
+	{ "file": "lib/resolve.mjs", "find": "const dimension = isSizeBox( schema[ attr ] ) ? ", "replace": "const dimension = true ? ", "why": "a per-device length that is no size box is keyed by dimension" },
+	{ "file": "lib/resolve.mjs", "find": "[ t, dimension ? { [ dimension ]: v } : boxed( v, t ) ]", "replace": "[ t, boxed( v, t ) ]", "why": "a size box is written as a plain length" },
+	{ "file": "lib/resolve.mjs", "find": "/^(?:min-)?(width|height)$/.exec( short )?.[ 1 ]", "replace": "/^(?:min-)?(width|height)$/.exec( short )?.[ 0 ]", "why": "the floor is keyed by its property name, not its dimension" }
+]
