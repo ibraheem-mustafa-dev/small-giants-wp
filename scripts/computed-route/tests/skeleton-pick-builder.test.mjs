@@ -134,3 +134,43 @@ test( 'negative: a WooCommerce page, a shop template and a product with no pick 
 	assert.equal( builderProducts( { catalogue: { ...CATALOGUE, dropped: [ 'box' ] } } ).length, 0, 'a dropped product is never made' );
 	assert.equal( all( run( builder(), { builders: null } ).skeleton, 'sgs/buybox' ).length, 0 );
 } );
+
+// The builder with the pack tiles moved to the front (the box's own order: the product's attributes, then its pick groups).
+const packFirst = () => {
+	const els = builder();
+	const pack = els.filter( ( e ) => /^Root\/(17|18|20|21|22|23)#/.test( e.key ) );
+	return [ ...els.filter( ( e ) => /^Root\/[1-5]#/.test( e.key ) ), ...pack, ...els.filter( ( e ) => ! pack.includes( e ) && ! /^Root\/[1-5]#/.test( e.key ) ) ];
+};
+const boxOf = ( elements ) => all( run( elements ).skeleton, 'sgs/buybox' )[ 0 ].attributes;
+
+test( 'MUST FAIL: a builder drawing its groups in another order than the box\'s own writes the draft\'s order', () => {
+	assert.deepEqual( boxOf( builder() ).pickGroupOrder, [ 'pa_base', 'pa_flavour', 'pa_pack-size' ] );
+} );
+
+test( 'negative: a builder in the box\'s own order writes no group order', () => {
+	assert.equal( boxOf( packFirst() ).pickGroupOrder, undefined );
+} );
+
+test( 'MUST FAIL: a builder whose only amounts are inside its controls hides the box\'s price row and ladder', () => {
+	const a = boxOf( builder() );
+	assert.equal( a.showPriceRow, false );
+	assert.equal( a.showLadder, false );
+	// A purchase option whose button prints its own amount (a one-off box at £9.00) is a control, not a price row.
+	const option = [ ...builder(), el( 'Root/30#0', 'Root/17#0', 'button', '', { depth: 3, click: 'pickOnce' } ), el( 'Root/31#0', 'Root/30#0', 'span', '£9.00', { depth: 4, bound: true } ) ];
+	assert.equal( boxOf( option ).showPriceRow, false );
+} );
+
+test( 'negative: an amount alone outside every control is a price row the box keeps; a loop of such amounts is a ladder', () => {
+	const row = [ ...builder(), el( 'Root/26#0', 'Root/17#0', 'p', '£9.00', { depth: 3, bound: true } ) ];
+	const a = boxOf( row );
+	assert.equal( a.showPriceRow, undefined, 'the draft draws a price row' );
+	assert.equal( a.showLadder, false, 'a lone amount is no ladder' );
+	const ladder = [ ...builder(), el( 'Root/27#0', 'Root/17#0', 'div', '', { depth: 3 } ), ...[ '£5.00', '£9.00' ].map( ( w, i ) => el( `Root/29#${ i }`, 'Root/27#0', 'span', w, { depth: 4, loop: 28, bound: true } ) ) ];
+	const b = boxOf( ladder );
+	assert.equal( b.showLadder, undefined, 'the draft draws a price ladder' );
+	assert.equal( b.showPriceRow, false, 'amounts in a loop are no price row' );
+	const worded = [ ...builder(), el( 'Root/26#0', 'Root/17#0', 'p', 'Free delivery over £35', { depth: 3 } ) ];
+	assert.equal( boxOf( worded ).showPriceRow, false, 'an amount inside a sentence is no price' );
+	const tile = builder().map( ( e ) => ( 'Root/20#0' === e.key || 'Root/20#1' === e.key ? { ...e, tag: 'div', snippet: `<div data-dc-tpl="20">` } : e ) );
+	assert.equal( boxOf( tile ).showLadder, false, 'a group\'s loop showing amounts is its tiles, no ladder' );
+} );

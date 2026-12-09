@@ -18,8 +18,13 @@
 //     no piece itself keeps its own blocks (the builder's heading and lead). With none, the region is the buy box; else the
 //     first piece is, and the other pieces are absorbed into it.
 // A piece's literal words (outside its loop) are its group's heading and hint (rules.pickBuilder.headings); the add control's
-// literal words are the button's label; a builder that shows no picture hides the buy box's gallery. Pure: the inventory
-// model and the catalogue in, the verdicts out.
+// literal words are the button's label; a builder that shows no picture hides the buy box's gallery. The groups' draft order
+// is the buy box's group order (rules.pickBuilder.order) where it differs from the box's own (the product's attributes, then
+// its pick groups). A builder draws a price row when an element of the region whose words are an amount alone lies outside
+// every loop and every control (a pack tile's price and the add button's total are inside controls), and a price ladder when
+// such an amount repeats in a loop that shows no group; without one the box hides its own (rules.pickBuilder.noPriceRow,
+// noLadder), the same test part-look's `loose-price` applies to a product page. Pure: the inventory model and the catalogue
+// in, the verdicts out.
 import { specHit } from './skeleton-facts.mjs';
 import { SHOP_TEMPLATES, loopOf } from './skeleton-product-tile.mjs';
 import { MEDIA_SELF_TAGS } from './skeleton-part-slots.mjs';
@@ -29,6 +34,10 @@ const norm = ( s ) => String( s ?? '' ).normalize( 'NFKC' ).replace( /\s+/g, ' '
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
 // An amount of money in words (`£19.35`, `19.35 €`).
 const AMOUNT = /[£$€]\s?\d|\d\s?[£$€]/;
+// Words that are an amount alone (lib/fill-part-look-page.mjs's `currency` text).
+const MONEY = /^[-−+]?\s?(?:[£$€]\s?\d[\d.,]*|\d[\d.,]*\s?[£$€])$/;
+// The tags a shopper acts on: an element inside one is part of a control.
+const CONTROL_TAGS = new Set( [ 'button', 'a', 'label', 'select', 'summary', 'input' ] );
 // An element's own words as the draft writes them, not a value the logic prints.
 const literal = ( e ) => ( norm( e.words ) && ! /\{\{/.test( e.srcOwnText ?? '' ) ? String( e.words ).replace( /\s+/g, ' ' ).trim() : '' );
 // The click handler on the element's own tag, never one of its children's (a snippet cut short inside the tag is all tag).
@@ -147,6 +156,19 @@ export function pickBuilders( { m, products, rule, add } ) {
 			return words.length ? [ [ `${ rule.taxonomyPrefix }${ x.group.slug }`, { text: words[ 0 ], hint: words[ 1 ] ?? '' } ] ] : [];
 		} ) );
 		rule.headings && Object.keys( headings ).length && ( attributes[ rule.headings ] = headings );
+		// The groups in the draft's order, written only where the box's own order (the product's attributes, then its pick
+		// groups) differs.
+		const key = ( g ) => `${ rule.taxonomyPrefix }${ g.slug }`;
+		const drawn = pieces.filter( ( x ) => x.group ).sort( ( a, b ) => order.get( a.at.key ) - order.get( b.at.key ) ).map( ( x ) => key( x.group ) );
+		rule.order && drawn.join( '|' ) !== p.groups.map( key ).filter( ( k ) => drawn.includes( k ) ).join( '|' ) && ( attributes[ rule.order ] = drawn );
+		// The amounts the builder shows outside every control: a lone one is a price row, one repeated in a loop that shows no
+		// group a price ladder.
+		const upTo = ( e ) => chain( e ).slice( 0, chain( e ).indexOf( region ) + 1 );
+		const inControl = ( e ) => upTo( e ).some( ( x ) => CONTROL_TAGS.has( x.tag ) || ownHandler( x ) );
+		const prices = [ region, ...below( region ) ].filter( ( x ) => shown( x ) && MONEY.test( String( x.words ?? '' ).replace( /\s+/g, ' ' ).trim() ) && ! inControl( x ) );
+		const groupLoops = new Set( shownGroups.map( ( f ) => f.hits[ 0 ].loop ) );
+		rule.noPriceRow && ! prices.some( ( x ) => ! loopOf( x ) ) && Object.assign( attributes, rule.noPriceRow );
+		rule.noLadder && ! prices.some( ( x ) => loopOf( x ) && ! groupLoops.has( loopOf( x ) ) ) && Object.assign( attributes, rule.noLadder );
 		anchors.set( anchor.key, { draftId: p.draftId, name: p.name, attributes, reason: `its loops show every choice of the catalogue product ${ p.draftId } "${ p.name }" (${ p.groups.map( ( g ) => g.label || g.slug ).join( ', ' ) }) and ${ adder.key } adds it to the basket` } );
 		anchor !== region && ordered.filter( ( b ) => b !== anchor ).forEach( ( b ) => absorbed.set( b.key, anchor.key ) );
 	}
