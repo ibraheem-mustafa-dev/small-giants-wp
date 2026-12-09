@@ -762,6 +762,14 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 				list.forEach( ( e, i ) => result.set( e, [ parts[ i ] ] ) );
 			}
 		}
+		// A loop's copies are one element: a later copy is the part the first copy of its kind is, where that part fits it too, whatever its
+		// own words or place say.
+		const firstOf = new Map();
+		for ( const e of order ) {
+			const f = firstOf.get( kindKey( e ) ) ?? firstOf.set( kindKey( e ), e ).get( kindKey( e ) );
+			const c = result.get( f );
+			f !== e && 1 === c.length && baseSets.get( e ).includes( c[ 0 ] ) && result.set( e, c );
+		}
 		let changed = false;
 		// One part in one item is one draft element: two elements of one item claiming it are both left unpaired (an element inside
 		// the one that holds it is already drawn flat, by the enclosing element's part).

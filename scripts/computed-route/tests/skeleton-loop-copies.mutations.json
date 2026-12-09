@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "f !== e && 1 === c.length && baseSets",
+		"replace": "false && baseSets",
+		"why": "a later card's words read the whole loop at another part"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "f !== e && 1 === c.length && baseSets",
+		"replace": "f !== e && baseSets",
+		"why": "a first card that fits several parts unsettles the card that names one"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "1 === c.length && baseSets.get( e ).includes( c[ 0 ] ) && result.set( e, c );",
+		"replace": "1 === c.length && result.set( e, c );",
+		"why": "a picture is the words part the first card holds"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "baseSets.get( e ).includes( c[ 0 ] ) && result.set( e, c );",
+		"replace": "baseSets.get( e ).includes( c[ 0 ] ) && ! banned.has( e ) && result.set( e, c );",
+		"why": "a line only a later card holds leaves both unpaired"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "firstOf.get( kindKey( e ) ) ?? firstOf.set( kindKey( e ), e ).get( kindKey( e ) )",
+		"replace": "firstOf.get( idOf( e ) ) ?? firstOf.set( idOf( e ), e ).get( idOf( e ) )",
+		"why": "a card that opens follows a plain one"
+	}
+]
