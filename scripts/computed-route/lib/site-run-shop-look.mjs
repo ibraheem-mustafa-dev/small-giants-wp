@@ -23,6 +23,7 @@ const ownerOf = ( surface, loc ) => loc?.entryOf || surface;
 // stage; `refusal`: why part-look --write would refuse this site (a mirror, a protected site, SGS_NO_SITE), or null; `seed`: { file, why }
 // (part-look's --seed file, or why there is none); `login`: the seeded customer for the signed-in views or null; `blocked( owner )`: why
 // the owner surface's earlier stage failed this run, or null.
+// An owner the manifest marks `noDraft` (one of WooCommerce's own pages the draft has no page for) has no look to copy or check.
 // Returns { none, items }. `none` is { reason, na } when the stage has nothing to run (recorded once, under `run`); each item is
 // { surface, owner, action: 'run' | 'skip', reason?, na?, signedIn, verify, why }: `verify` is whether --verify goes with the write and
 // `why` the reason it does not.
@@ -48,7 +49,9 @@ export function shopLookPlan( { locators, surfaces, rows, keys, only = null, ask
 		const signedIn = Boolean( loc.signedIn );
 		const failed = blocked( owner );
 		const base = { surface, owner, signedIn };
-		if ( failed ) {
+		if ( surfaces[ owner ].noDraft ) {
+			items.push( { ...base, action: 'skip', na: true, reason: String( surfaces[ owner ].noDraft ), verify: false, why: null } );
+		} else if ( failed ) {
 			items.push( { ...base, action: 'skip', na: false, reason: `its ${ owner } surface failed this run (${ failed }), so there is no finished post to write the look into`, verify: false, why: null } );
 		} else if ( refusal ) {
 			items.push( { ...base, action: 'skip', na: false, reason: refusal, verify: false, why: null } );

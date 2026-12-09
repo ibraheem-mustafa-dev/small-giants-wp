@@ -431,3 +431,21 @@ test( 'negative control: the class check refuses a class the account and card co
 	assert.equal( printsClass( PRODUCT_CARD_SOURCES, 'sgs-product-card__priceNote' ), false );
 	assert.equal( printsClass( PRODUCT_CARD_SOURCES, 'sgs-option-picker__pill' ), true );
 } );
+
+test( 'MUST FAIL WITHOUT THE RULE: a declared selector that only qualifies the block is read on the root of the block, never on the whole page', () => {
+	const elements = { frame: { selector: ':not(:has(nav.x))' }, view: { selector: ':has(form.y) .sgs-other__header' }, headings: { selector: ':where(h1,h2)' }, plain: { selector: '.sgs-other__plain' } };
+	const r = liveSelectorsFor( { parts: Object.keys( elements ), blockKey: null, table: TABLE, map: LIVE_MAP, elements, short: 'other', block: 'sgs/other' } );
+	assert.deepEqual( r.selectors, {
+		frame: '.wp-block-sgs-other:not(:has(nav.x))',
+		view: '.wp-block-sgs-other:has(form.y) .sgs-other__header',
+		headings: ':where(h1,h2)',
+		plain: '.sgs-other__plain',
+	} );
+} );
+
+test( 'MUST FAIL WITHOUT THE RULE: no part of the account block is read by a selector that can match the root of the page', () => {
+	const elements = blockElementsOf( REPO, 'account' );
+	const r = liveSelectorsFor( { parts: Object.keys( elements ), blockKey: null, table: TABLE, map: LIVE_MAP, elements, short: 'account', block: 'sgs/account' } );
+	assert.equal( r.selectors.signedOutFrame, '.wp-block-sgs-account:not(:has(nav.woocommerce-MyAccount-navigation))' );
+	assert.deepEqual( Object.entries( r.selectors ).filter( ( [ , sel ] ) => /^:(not|has)\(/.test( sel ) ), [] );
+} );

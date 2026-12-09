@@ -250,5 +250,23 @@
 		"find": "const shopSeed = shopSeedOf( { given: flag( '--shop-seed' ) } );",
 		"replace": "const shopSeed = flag( '--shop-seed' ) && fs.existsSync( flag( '--shop-seed' ) ) ? { file: flag( '--shop-seed' ), why: null } : { file: null, why: 'no --shop-seed was given' };",
 		"why": "the seed is checked and passed on as typed, against the caller's folder"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( surfaces[ owner ].noDraft ) {",
+		"replace": "if ( false ) {",
+		"why": "a page the draft does not have is run and fails its verify with nothing compared"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "action: 'skip', na: true, reason: String( surfaces[ owner ].noDraft )",
+		"replace": "action: 'skip', na: false, reason: String( surfaces[ owner ].noDraft )",
+		"why": "a page the draft does not have counts as a gap"
+	},
+	{
+		"file": "lib/site-run-shop-look.mjs",
+		"find": "if ( surfaces[ owner ].noDraft ) {",
+		"replace": "if ( surfaces[ surface ]?.noDraft ) {",
+		"why": "a part-look surface that reads another surface's page runs though that page has no draft"
 	}
 ]

@@ -67,6 +67,19 @@ test( 'a part-look surface whose owner surfaces.json lacks is named not applicab
 	assert.deepEqual( names( some ), [ 'alpha:run', 'beta:run' ] );
 } );
 
+test( 'MUST FAIL WITHOUT THE RULE: a part-look surface whose owner has no draft page is not applicable with the reason the manifest gives, and its neighbours still run', () => {
+	const why = "no draft page: WooCommerce's own cart page keeps its block";
+	const p = plan( { surfaces: { ...SURFACES, alpha: { noDraft: why } } } );
+	assert.deepEqual( names( p ), [ 'alpha:skip', 'beta:skip', 'gamma:run', 'delta:run' ], 'beta reads the page of alpha, so it has none either' );
+	for ( const i of p.items.slice( 0, 2 ) ) {
+		assert.equal( i.na, true );
+		assert.equal( i.verify, false );
+		assert.equal( i.reason, why );
+	}
+	const refused = plan( { surfaces: { ...SURFACES, alpha: { noDraft: why } }, refusal: 'not a scratch copy' } );
+	assert.deepEqual( refused.items.map( ( i ) => i.na ), [ true, true, false, false ], 'a refused site does not turn it into a gap' );
+} );
+
 test( 'a site part-look --write refuses is recorded as the reason, on every surface, never as passed and never as not applicable', () => {
 	const p = plan( { refusal: '--write is refused: local-mamas is not a scratch copy (local-mediatest-<name>)' } );
 	assert.deepEqual( names( p ), [ 'alpha:skip', 'beta:skip', 'gamma:skip', 'delta:skip' ] );

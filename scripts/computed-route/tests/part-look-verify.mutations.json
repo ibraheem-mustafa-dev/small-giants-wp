@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/part-look-verify.mjs",
-		"find": "if ( declared ) {\n\t\t\t\tselectors[ part ] = declared;",
+		"find": "if ( declared ) {\n\t\t\t\tselectors[ part ] = ON_ROOT.test( declared ) && short ? `.wp-block-sgs-${ short }${ declared }` : declared;",
 		"replace": "if ( true ) {\n\t\t\t\tselectors[ part ] = declared || `.sgs-${ short }__${ part }`;",
 		"why": "an element with no selector is read through a class made up from its name"
 	},
@@ -88,5 +88,23 @@
 		"find": ",\n\t\t\t\"wishlist\": \".sgs-product-card__wishlist\"",
 		"replace": "",
 		"why": "the product card's wishlist heart, which declares no block.json selector so that its base transition stays, is no longer named by the route data"
+	},
+	{
+		"file": "lib/part-look-verify.mjs",
+		"find": "ON_ROOT.test( declared ) && short ?",
+		"replace": "false ?",
+		"why": "a selector that only qualifies the block is read over the whole page and matches its html element"
+	},
+	{
+		"file": "lib/part-look-verify.mjs",
+		"find": "const ON_ROOT = /^:(?:has|not)\\(/;",
+		"replace": "const ON_ROOT = /^:/;",
+		"why": "a selector for elements inside the block (:where(h1,h2)) is put on its root"
+	},
+	{
+		"file": "lib/part-look-verify.mjs",
+		"find": "const ON_ROOT = /^:(?:has|not)\\(/;",
+		"replace": "const ON_ROOT = /^:not\\(/;",
+		"why": "a :has( selector is read over the whole page"
 	}
 ]

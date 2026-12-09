@@ -12,6 +12,10 @@ import { loadChromium } from './fill-read.mjs';
 import { COVERS, LOOKS, WIDTHS, buildLook, lookRowsOf, primitive, readPart, samePrimitive } from './fill-part-look.mjs';
 import { sameSetting } from './part-look-compare.mjs';
 
+// A declared selector that opens with :has( or :not( says which state of the block the part belongs to (`:not(:has(nav))` is the signed-out
+// account), so it holds on the block's root; read as it stands it would match the page's own html element and almost everything in it.
+const ON_ROOT = /^:(?:has|not)\(/;
+
 // A part's live selector. WooCommerce blocks: the look table's selector for the part's row (the part named for the row's id, or the
 // row `map.parts` names for a part older than the table). The block's own parts: `supports.sgs.elements[part].selector`; an element with no
 // selector has none (no class is made up from its name) and is listed in `none` with the reason. A part `map.blocks[block]` names takes that
@@ -41,7 +45,7 @@ export function liveSelectorsFor( { parts, blockKey, table, map, elements, short
 			// part freeDeliveryTrack), so an element that declares no selector is not read, and says so.
 			const declared = 'string' === typeof elements[ part ].selector ? elements[ part ].selector.trim() : '';
 			if ( declared ) {
-				selectors[ part ] = declared;
+				selectors[ part ] = ON_ROOT.test( declared ) && short ? `.wp-block-sgs-${ short }${ declared }` : declared;
 			} else {
 				none[ part ] = `the block's block.json element of this part declares no selector${ short ? ` (and data/part-live-selectors.json names none for ${ block ?? `sgs/${ short }` })` : '' }`;
 			}
