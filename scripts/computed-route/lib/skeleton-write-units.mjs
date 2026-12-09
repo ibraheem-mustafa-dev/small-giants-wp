@@ -5,7 +5,7 @@
 // The factory takes the writer's shared context (`ctx`) after the row book (lib/skeleton-write-record.mjs) is in `ctx.w`.
 import { brandOwnsAddress } from './brand-registry.mjs';
 import { linkWrite } from './draft-link.mjs';
-import { isMarker, declared } from './skeleton-rules.mjs';
+import { isMarker } from './skeleton-rules.mjs';
 import { finish, W } from './skeleton-classify.mjs';
 import { itemSlots, drawnSvgParts } from './skeleton-part-slots.mjs';
 import { markerPart, markerSlotAt, itemSlotAt, markerSettingsFrom, ordinal, glyph } from './fill-list-marker.mjs';
@@ -19,10 +19,6 @@ export function makeUnits( ctx ) {
 	const { record, absorbSubtree } = w;
 	const { capsOf, enumOf } = facts;
 	const minLinks = facts.decisions.structural?.linkList?.minLinks ?? 2;
-	// The properties a list block's items cannot hold one value each of (structural.linkList.apartBy): links that declare different
-	// values of one (a third link painted its own colour) are not one list, as the list would paint every item alike.
-	const apartBy = facts.decisions.structural?.linkList?.apartBy ?? [];
-	const sameLook = ( links ) => apartBy.every( ( p ) => 1 === new Set( links.map( ( l ) => String( declared( l )[ p ] ?? '' ).replace( /\s+/g, '' ).toLowerCase() ) ).size );
 	// ---- units: which siblings are one block ----
 	const removedBy = ( e ) => cls.briefOnly( e ) || overrides( e, m.words( e ) )?.remove;
 	const typedBrandRun = ( list, i ) => {
@@ -60,7 +56,7 @@ export function makeUnits( ctx ) {
 		}
 		const links = span.filter( ( k ) => ! removedBy( k ) );
 		const gridList = 'grid' === parent?.display && span.length === list.length;
-		return links.length >= minLinks && ( m.stacked( links ) || gridList ) && sameLook( links ) && ! removedBy( span[ 0 ] ) ? span : [];
+		return links.length >= minLinks && ( m.stacked( links ) || gridList ) && ! removedBy( span[ 0 ] ) ? span : [];
 	};
 	// ---- rows of text that are one list: each row one piece of text with at most one leading marker ----
 	const under = ( x, top ) => {
