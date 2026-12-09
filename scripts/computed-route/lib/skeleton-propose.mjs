@@ -648,7 +648,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// Where no slot walk lands, the general pairing (lib/skeleton-part-pairing.mjs) decides which measured part each left
 		// element is, and reads it at that part's slots; an element with several fitting parts is a problem naming them.
 		const left = new Set( made.unmatched.map( ( u ) => u.key ) );
-		const pairing = left.size ? pairAbsorbed( { host, absorbed: absorbed.filter( ( a ) => left.has( a.element.key ) ), kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: calParts( node.name ), finder, taken: { ...node.draftSlots, ...made.slots }, switches: switchesFor( node.name ), fieldOf, attributes: node.attributes } ) : null;
+		const pairing = left.size ? pairAbsorbed( { host, absorbed: absorbed.filter( ( a ) => left.has( a.element.key ) ), kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: calParts( node.name ), finder, taken: { ...node.draftSlots, ...made.slots }, switches: switchesFor( node.name ), fieldOf, attributes: { ...node.decided, ...node.attributes } } ) : null;
 		const slots = { ...made.slots, ...pairing?.slots };
 		// A part switch a pairing used (a circle round each trailing icon is the caret's box) is a setting the node holds.
 		const switched = switchAttributes( pairing );
@@ -692,7 +692,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		if ( ! extras.length && ! toggles.length ) {
 			continue;
 		}
-		const pair = ( list, taken, summaryRows = false ) => list.length ? pairAbsorbed( { host, absorbed: list, kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: cal, finder, taken, summaryRows, onePerLoop: ! summaryRows, fieldOf, attributes: node.attributes } ) : { slots: {}, ambiguous: [] };
+		const pair = ( list, taken, summaryRows = false ) => list.length ? pairAbsorbed( { host, absorbed: list, kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: cal, finder, taken, summaryRows, onePerLoop: ! summaryRows, fieldOf, attributes: { ...node.decided, ...node.attributes } } ) : { slots: {}, ambiguous: [] };
 		const first = pair( extras, node.draftSlots || {} );
 		const second = pair( toggles, { ...node.draftSlots, ...first.slots }, true );
 		const pairing = { slots: { ...first.slots, ...second.slots }, ambiguous: first.ambiguous };

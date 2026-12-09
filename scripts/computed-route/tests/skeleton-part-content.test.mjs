@@ -123,3 +123,35 @@ test( 'partName, printedField and fold read what the block and the draft name', 
 	assert.equal( printedField( null, 'Root/5#0' ), null );
 	assert.equal( fold( ' “Baker’s”\n pick – now ' ), '"Baker\'s" pick - now' );
 } );
+
+// Numbered steps: each a number, a title and a description, where a step's only sentence is a words element that the kind, place and
+// paint of the title and the description both fit. The skeleton wrote the steps as a list setting's items (`steps: [ { number, title } ]`,
+// lib/skeleton-numbered-steps.mjs), so the element whose words are an item's title is the title part (Eye Care's lenses page, where
+// the steps' sentences were paired with no part and the fourth was left a problem).
+const stepParts = ( k ) => ( { [ `.x__step:nth-of-type(${ k })` ]: at( 'li' ), [ `.x__step:nth-of-type(${ k }) > .x__number` ]: at( 'span', { 'background-color': 'rgb(0, 0, 0)' } ), [ `.x__step:nth-of-type(${ k }) > .x__title` ]: at( 'h3' ), [ `.x__step:nth-of-type(${ k }) > .x__description` ]: at( 'p' ) } );
+const STEPS = cal( { '': at( 'ol', { width: '400px' } ), ...stepParts( 1 ), ...stepParts( 2 ) } );
+const FIRST = 'Choose a frame and add your prescription.';
+const SECOND = 'Pick your lenses.';
+const li = ( n, number, sentence ) => el( `Root/${ n }#0`, 'li', [ el( `Root/${ n + 1 }#0`, 'span', [], { words: number } ), el( `Root/${ n + 2 }#0`, 'span', [], { words: sentence } ) ], { w: 300 } );
+const steps = () => el( 'Root/1#0', 'ol', [ li( 2, '1', FIRST ), li( 5, '2', SECOND ) ], { w: 400 } );
+
+test( 'MUST FAIL: the element whose words are a list setting item\'s title is the title part', () => {
+	const got = read( pair( steps(), STEPS, { steps: [ { number: '1', title: FIRST }, { number: '2', title: SECOND } ] } ) );
+	assert.equal( got[ '.x__step:nth-of-type(1) > .x__title' ], 'Root/4#0' );
+	assert.equal( got[ '.x__step:nth-of-type(2) > .x__title' ], 'Root/7#0' );
+} );
+
+test( 'MUST FAIL: the same sentence written as an item\'s description is the description part', () => {
+	const got = read( pair( steps(), STEPS, { steps: [ { number: '1', title: 'One', description: FIRST }, { number: '2', title: 'Two', description: SECOND } ] } ) );
+	assert.equal( got[ '.x__step:nth-of-type(1) > .x__description' ], 'Root/4#0' );
+} );
+
+test( 'negative control: with no item field holding the sentence, title and description both fit and it is left unpaired', () => {
+	const r = pair( steps(), STEPS, { steps: [ { number: '1', title: 'Something else' } ] } );
+	assert.equal( Object.values( read( r ) ).includes( 'Root/4#0' ), false );
+	assert.ok( r.ambiguous.some( ( a ) => 'Root/4#0' === a.key ) );
+} );
+
+test( 'negative control: an item field no part is named for (a step\'s icon) pairs nothing', () => {
+	assert.equal( Object.values( read( pair( steps(), STEPS, { steps: [ { icon: FIRST } ] } ) ) ).includes( 'Root/4#0' ), false );
+} );

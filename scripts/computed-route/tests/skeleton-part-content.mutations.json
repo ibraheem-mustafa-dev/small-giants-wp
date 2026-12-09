@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/skeleton-part-content.mjs",
-		"find": "1 === says.length && out.parts",
-		"replace": "says.length && out.parts",
+		"find": "1 === says.length && out.parts.set( says[ 0 ].id, byName.get( p.setting ) );",
+		"replace": "says.length && out.parts.set( says[ 0 ].id, byName.get( p.setting ) );",
 		"why": "the first of two elements saying the value takes the part"
 	},
 	{
@@ -148,5 +148,23 @@
 		"find": "own.length && ( cands = own );\n\t\t\t\t}",
 		"replace": "}",
 		"why": "the host's own box is any box of the block"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "const items = Object.values( attributes ).filter( Array.isArray ).flat()",
+		"replace": "const items = [].flat()",
+		"why": "a list setting's items never name the part an element prints"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "if ( ! open.has( field ) || 'string' !== typeof value || ! fold( value ) ) {",
+		"replace": "if ( 'string' !== typeof value || ! fold( value ) ) {",
+		"why": "an item field no part is named for pairs an element"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "\t\t\t1 === says.length && out.parts.set( says[ 0 ].id, byName.get( field ) );",
+		"replace": "\t\t\t1 === says.length && out.parts.set( says[ 0 ].id, byName.get( 'title' ) );",
+		"why": "every item field pairs the title part"
 	}
 ]

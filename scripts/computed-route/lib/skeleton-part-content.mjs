@@ -10,7 +10,8 @@
 //   - the one part whose every word the field's name holds, when no other field does (`priceLabel` is the price);
 //   - the one part with the role the field plays (lib/fill-list-content.mjs::matchFields with primaryOnly, the matcher Fill writes a
 //     list's items with); several parts of one role (a step's label, a label) are no one's by role, and a name with a word that is no role's takes none (`saveLabel` is the saving).
-// With no field, an element whose words are the value the skeleton wrote into a text setting is that setting's part. Nothing here
+// With no field, an element whose words are the value the skeleton wrote into a text setting is that setting's part, and one whose
+// words are an item field of a list setting the skeleton wrote (a step's `title`) is the part of that field's name. Nothing here
 // names a block, a part or a client.
 import { matchFields, fieldRoles, keyRole, wordsOf } from './fill-list-content.mjs';
 import { holeField } from './fill-list-items.mjs';
@@ -72,6 +73,18 @@ export function contentParts( { parts = [], els = [], attributes = {} } ) {
 	for ( const p of parts.filter( ( x ) => x.setting && open.has( x.setting ) && 'string' === typeof attributes[ x.setting ] && fold( attributes[ x.setting ] ) ) ) {
 		const says = els.filter( ( e ) => ! e.field && ! out.parts.has( e.id ) && fold( e.words ) === fold( attributes[ p.setting ] ) );
 		1 === says.length && out.parts.set( says[ 0 ].id, byName.get( p.setting ) );
+	}
+	// A list setting's items (`steps: [ { number, title, description } ]`): each item field that names a part prints that part, so the
+	// one element whose words are a field's value is that part (a step's only sentence the skeleton wrote as its title is the title).
+	const items = Object.values( attributes ).filter( Array.isArray ).flat().filter( ( it ) => it && 'object' === typeof it );
+	for ( const it of items ) {
+		for ( const [ field, value ] of Object.entries( it ) ) {
+			if ( ! open.has( field ) || 'string' !== typeof value || ! fold( value ) ) {
+				continue;
+			}
+			const says = els.filter( ( e ) => ! e.field && ! out.parts.has( e.id ) && fold( e.words ) === fold( value ) );
+			1 === says.length && out.parts.set( says[ 0 ].id, byName.get( field ) );
+		}
 	}
 	return out;
 }
