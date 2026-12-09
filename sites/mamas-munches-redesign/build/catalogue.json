@@ -95,21 +95,24 @@
               "term": "8",
               "price": 9.5,
               "swatch": null,
-              "badge": null
+              "badge": null,
+              "note": "£1.19 each"
             },
             {
               "value": 20,
               "term": "20",
               "price": 21.5,
               "swatch": null,
-              "badge": "Most popular"
+              "badge": "Most popular",
+              "note": "£1.08 each"
             },
             {
               "value": 40,
               "term": "40",
               "price": 38,
               "swatch": null,
-              "badge": "Best value"
+              "badge": "Best value",
+              "note": "£0.95 each"
             }
           ],
           "default": "20"
