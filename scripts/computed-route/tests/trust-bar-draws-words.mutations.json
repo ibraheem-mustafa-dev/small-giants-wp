@@ -1,0 +1,3 @@
+[
+	{"file": "lib/skeleton-rules.mjs", "find": "...plain }, absorb: true, drawsWords: true,", "replace": "...plain }, absorb: true,", "why": "the strip's words would be built again as a body text block that takes the walker's pair from the trust bar"}
+]

@@ -1543,7 +1543,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const mode = { ...iconStyle, ...boxedStyle };
 			const marks = [ ...new Set( read.map( ( x ) => x.marks || '' ) ) ];
 			const glyph = I.marksNote && 1 === marks.length && '' !== marks[ 0 ] ? { glyphNote: `${ I.marksNote }: the draft draws "${ marks[ 0 ] }" beside every item's words` } : {};
-			return v( 'marqueeCodeItems', { block: R.marqueeCodeItems.block, attributes: { [ I.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ), ...mode, ...Object.fromEntries( ( I.clear || [] ).map( ( a ) => [ a, '' ] ) ), ...plain }, absorb: true, ...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ), ...( Object.keys( mode ).length ? { iconMode: mode } : {} ), ...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...glyph } );
+			return v( 'marqueeCodeItems', { block: R.marqueeCodeItems.block, attributes: { [ I.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ), ...mode, ...Object.fromEntries( ( I.clear || [] ).map( ( a ) => [ a, '' ] ) ), ...plain }, absorb: true, drawsWords: true, ...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ), ...( Object.keys( mode ).length ? { iconMode: mode } : {} ), ...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...glyph } );
 		},
 		( { e, kidsB } ) => {
 			if ( ! loops( e ) || ! kidsB.length ) {

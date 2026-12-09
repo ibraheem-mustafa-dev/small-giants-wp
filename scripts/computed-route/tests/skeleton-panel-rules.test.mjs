@@ -356,6 +356,19 @@ test( 'MUST FAIL: a code-built marquee whose rendered items the inventory read g
 	assert.ok( ! JSON.stringify( row ).includes( 'add each item to the trust bar' ), 'no handover when the items were read' );
 } );
 
+// The trust bar draws the strip's words as its items, so no body text block holds them again: a dynamic block prints no inner
+// blocks, and a body child sharing the strip's draft element took the walker's pair (the bar itself went unpaired, its draft
+// element compared with a text block the page never renders).
+test( 'MUST FAIL: a code-built marquee whose items were read builds no body text block for the words its items draw', () => {
+	const strip = ( codeItems ) => N( 'section', {}, [ N( 'div', { style: 'overflow-x:hidden', hole: 'trustBar', words: 'Baked fresh Handmade', codeItems } ) ] );
+	const motion = new Set( [ 'Root/2' ] );
+	const r = run( strip( [ { text: 'Baked fresh', svg: null }, { text: 'Handmade', svg: null } ] ), { motion } );
+	const node = JSON.parse( JSON.stringify( r.skeleton ) )[ 0 ].innerBlocks[ 0 ];
+	assert.equal( node.name, 'sgs/trust-bar' );
+	assert.deepEqual( node.innerBlocks, [], 'the items draw the words: no sgs/text inside the bar' );
+	assert.ok( ! /the words are its body/.test( rows( r )[ 1 ].rowNote || '' ) );
+} );
+
 test( 'a code-built marquee with fewer than two items read keeps the handover, and the items rule never writes without its decisions entry', () => {
 	const strip = ( codeItems ) => N( 'section', {}, [ N( 'div', { style: 'overflow-x:hidden', hole: 'trustBar', words: 'One', codeItems } ) ] );
 	const motion = new Set( [ 'Root/2' ] );
