@@ -13,6 +13,9 @@
 //             steps a setting paints as each copy's bottom margin); every other part reads ''
 //   stackGapBefore  (a part) read the row gap of the column or grid it sits in below an earlier sibling, as `stack:gap-before` (the space
 //             above a box that stands alone under the basket's lines, which a setting paints as its top margin); every other part reads ''
+//   heldSpace (a part) sits on the live block inside another part that draws the space below it (a checkout step heading inside its
+//             heading box, which WooCommerce gives a 16px bottom margin): the part's own bottom margin reads 0 (`space:held`), and the
+//             holder's locator takes the draft element's margin, so the space is written once
 //   pick      'all' (default), 'first', 'last', 'allButLast' or { index } (counted after any perRoot grouping)
 //   self      search the anchor's own elements instead of their descendants (with a rel: a field's label)
 //   placeholder  with rel 'label': a field that shows no label but holds placeholder words stands for its label, read as its
@@ -921,7 +924,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ) } };
+			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '' } };
 		} );
 	}
 	return out;

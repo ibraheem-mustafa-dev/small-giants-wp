@@ -177,10 +177,10 @@ test( 'MUST FAIL: a part whose locator does not opt in reads no stack gap, so it
 	assert.deepEqual( found.card.map( ( c ) => c.styles[ 'stack:gap' ] ), [ '', '' ] );
 	const out = run( [ row( 'headingSpaceBelow', 'margin-bottom', 'card', { attr_type: 'string', is_responsive: 0, tier_shape: null } ) ], { card: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, found.card ] ) ) } );
 	assert.equal( writeOf( out, 'headingSpaceBelow' ).value, '0px' );
-	// The line items opt in (data/part-locators.json, wc line-item); no other part does.
+	// The line items, the checkout steps (both the step and the spaced step rows) and the fields in a step opt in (data/part-locators.json); no other part does.
 	const L = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) );
 	const opted = Object.entries( L.groups ).flatMap( ( [ g, grp ] ) => Object.entries( grp.parts ).filter( ( [ , p ] ) => p.stackGap ).map( ( [ k ] ) => `${ g }.${ k }` ) );
-	assert.deepEqual( opted.sort(), [ 'wc.field-in-step', 'wc.line-item', 'wc.step' ] );
+	assert.deepEqual( opted.sort(), [ 'wc.field-in-step', 'wc.line-item', 'wc.step', 'wc.step-spaced' ] );
 } );
 
 test( 'MUST FAIL: a copy in a column stack reads the stack\'s gap, and a margin-bottom setting takes it as the space below the copy', async () => {

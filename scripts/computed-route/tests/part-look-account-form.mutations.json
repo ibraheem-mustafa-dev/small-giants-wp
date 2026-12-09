@@ -1,5 +1,5 @@
 [
-	{"file": "lib/fill-part-look.mjs", "find": "gap: 'length', 'row-gap': 'length', 'column-gap': 'length',", "replace": "gap: 'length', 'column-gap': 'length',", "why": "the form's row gap is not a look the route reads"},
+	{"file": "lib/fill-part-look.mjs", "find": "gap: 'length', 'column-gap': 'length', 'row-gap': 'length',", "replace": "gap: 'length', 'column-gap': 'length',", "why": "the form's row gap is not a look the route reads"},
 	{"file": "lib/fill-part-look.mjs", "find": "if ( 'margin-bottom' === property && isZero( v ) && px( s( 'label:gap' ) ) ) {", "replace": "if ( false ) {", "why": "a label holding its field writes its own 0 margin as the gap"},
 	{"file": "lib/fill-part-look.mjs", "find": "if ( 'margin-bottom' === property && isZero( v ) && px( s( 'label:gap' ) ) ) {", "replace": "if ( 'margin-bottom' === property && px( s( 'label:gap' ) ) ) {", "why": "the inner gap overrides a margin the draft states"},
 	{"file": "lib/fill-part-look-page.mjs", "find": "\t\tif ( 'true' !== labelAbove( el ) ) {\n\t\t\treturn '';\n\t\t}\n\t\tconst field = el.querySelector(", "replace": "\t\tconst field = el.querySelector(", "why": "words beside the field read as a gap above it"},

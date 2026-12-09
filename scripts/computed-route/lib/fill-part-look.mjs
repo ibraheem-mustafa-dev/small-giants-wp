@@ -195,6 +195,10 @@ export function primitive( property, styles, row = {}, keep = false ) {
 			if ( 'margin-bottom' === property && isZero( v ) && px( s( 'label:gap' ) ) ) {
 				v = px( s( 'label:gap' ) );
 			}
+			// A part whose live holder draws the space below it (heldSpace) has none of its own.
+			if ( 'margin-bottom' === property && null !== v && 'true' === s( 'space:held' ) ) {
+				v = 0;
+			}
 			return null === v || ( isZero( v ) && /^(min-|max-)/.test( property ) ) ? null : v;
 		}
 		case 'box': {
@@ -219,6 +223,11 @@ export function primitive( property, styles, row = {}, keep = false ) {
 			// so the tile's left padding is where the draft's words start.
 			if ( 'padding' === property && px( s( 'mark:text-left' ) ) ) {
 				box.left = px( s( 'mark:text-left' ) );
+			}
+			// A part whose live holder draws the space below it (heldSpace, a checkout step heading in its heading box) has none of
+			// its own: the holder's margin setting takes the draft's.
+			if ( 'margin' === property && 'true' === s( 'space:held' ) ) {
+				box.bottom = 0;
 			}
 			// A padding the draft never states that equals a button's own browser padding is the browser's, not the draft's look.
 			const undeclared = 'padding' === property && SIDES.every( ( n ) => ! s( `decl:padding-${ n }` ) );

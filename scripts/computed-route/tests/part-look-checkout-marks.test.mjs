@@ -174,3 +174,60 @@ test( 'the step number settings are the Checkout only, and a setting the databas
 	const gap = evaluateModes( { block: BLOCK, rules: rule( 'sgsStepNumberPlacement' ), rows: [], reads: {} } );
 	assert.equal( gap.writes.length, 0 );
 } );
+
+// The space between steps (MM-134, EC-214): the spaced step row (every step but the delivery choice) paints its margin over the step
+// row's, so where the draft's steps sit in a column stack with a gap, the spaced step takes that gap as its space below, as the step does.
+const STACKED = ( form ) => MAMAS.replace( '<form style="width:700px">', form ).replaceAll( '<fieldset style="border:2px solid #3A2A22">', '<fieldset style="margin:0;border:2px solid #3A2A22">' )
+	.replace( '</form>', '<fieldset style="margin:0;border:2px solid #3A2A22"><legend style="font-size:22px;padding:0 8px;background:#FCEBBE">3 · Payment</legend><input type="text" autocomplete="cc-number"></fieldset></form>' );
+
+test( 'MUST FAIL: steps stacked 22px apart in a column write that gap on both the step and the spaced step, not the fieldset own 0', async () => {
+	const r = await read( STACKED( '<form style="width:700px;display:flex;flex-direction:column;gap:22px">' ) );
+	assert.equal( r[ 'step-spaced' ].length, 2, 'the details and payment fieldsets; the delivery fieldset holds the option cards' );
+	const rows = [ row( 'sgsStepMargin', 'object', 'margin', 'step' ), row( 'sgsStepSpacedMargin', 'object', 'margin', 'step-spaced' ) ];
+	const out = look( r, rows );
+	assert.deepEqual( valueOf( out, 'sgsStepSpacedMargin' ), { desktop: { top: '0px', right: '0px', bottom: '22px', left: '0px' } } );
+	assert.deepEqual( valueOf( out, 'sgsStepMargin' ), valueOf( out, 'sgsStepSpacedMargin' ) );
+} );
+
+test( 'negative control: steps with no gap between them, or side by side, write the fieldset own margin', async () => {
+	for ( const form of [ '<form style="width:700px;display:flex;flex-direction:column">', '<form style="width:1400px;display:flex;gap:22px">' ] ) {
+		const r = await read( STACKED( form ) );
+		assert.equal( r[ 'step-spaced' ].length, 2, form );
+		const out = look( r, [ row( 'sgsStepSpacedMargin', 'object', 'margin', 'step-spaced' ) ] );
+		assert.equal( valueOf( out, 'sgsStepSpacedMargin' )?.desktop?.bottom, '0px', form );
+	}
+} );
+
+// The space under a step heading (EC-214): WooCommerce's step heading sits in a heading box with its own bottom margin, so the draft
+// heading's space below goes to the box (sgsStepHeadingContainerMargin) and the heading itself keeps none (heldSpace), not both.
+const HEADED = ( margin ) => PAGE( SECTION() ).replace( '<h2 style="display:flex;gap:12px">', `<h2 style="display:flex;gap:12px;margin:${ margin }">` ).replace( '<h2>', `<h2 style="margin:${ margin }">` );
+const HEADING_ROWS = [ row( 'sgsStepHeadingMargin', 'object', 'margin', 'step-heading' ), row( 'sgsStepHeadingContainerMargin', 'object', 'margin', 'step-heading-container' ) ];
+
+test( 'MUST FAIL: a step heading 16px above its first field writes the 16px once, on the heading box, and none on the heading', async () => {
+	const r = await read( HEADED( '0 0 16px' ) );
+	assert.equal( r[ 'step-heading-container' ].length, r[ 'step-heading' ].length );
+	const out = look( r, HEADING_ROWS );
+	assert.deepEqual( valueOf( out, 'sgsStepHeadingContainerMargin' ), { desktop: { top: '0px', right: '0px', bottom: '16px', left: '0px' } } );
+	assert.deepEqual( valueOf( out, 'sgsStepHeadingMargin' ), { desktop: { top: '0px', right: '0px', bottom: '0px', left: '0px' } } );
+} );
+
+test( 'negative control: the heading keeps its other sides, a heading with no space below writes 0 on the box, and a part without the flag keeps its bottom margin', async () => {
+	const sides = look( await read( HEADED( '8px 4px 24px 2px' ) ), HEADING_ROWS );
+	assert.deepEqual( valueOf( sides, 'sgsStepHeadingMargin' ), { desktop: { top: '8px', right: '4px', bottom: '0px', left: '2px' } } );
+	assert.equal( valueOf( sides, 'sgsStepHeadingContainerMargin' ).desktop.bottom, '24px' );
+	assert.equal( valueOf( look( await read( HEADED( '0' ) ), HEADING_ROWS ), 'sgsStepHeadingContainerMargin' ).desktop.bottom, '0px' );
+	const plain = buildLook( { block: BLOCK, rows: [ row( 'aMargin', 'object', 'margin', 'x' ) ], names: [ 'aMargin' ], locators: { anchors: {}, parts: { x: { from: 'page', match: {} } } }, reads: { x: everywhere( [ { key: 'k', tag: 'h2', text: 'x', styles: { ...Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].map( ( n ) => [ `margin-${ n }`, n === 'bottom' ? '16px' : '0px' ] ) ), 'space:held': '' } } ] ) } } );
+	assert.equal( valueOf( plain, 'aMargin' ).desktop.bottom, '16px' );
+} );
+
+test( 'MUST FAIL: a held part writes no space below through a margin-bottom setting either', () => {
+	const held = ( flag ) => buildLook( { block: BLOCK, rows: [ row( 'aBelow', 'object', 'margin-bottom', 'x' ) ], names: [ 'aBelow' ], locators: { anchors: {}, parts: { x: { from: 'page', match: {} } } }, reads: { x: everywhere( [ { key: 'k', tag: 'h2', text: 'x', styles: { 'margin-bottom': '16px', 'space:held': flag } } ] ) } } );
+	assert.deepEqual( valueOf( held( 'true' ), 'aBelow' ), { desktop: '0px' } );
+	assert.deepEqual( valueOf( held( '' ), 'aBelow' ), { desktop: '16px' } );
+} );
+
+test( 'negative control: a held part keeps the bottom of its padding', () => {
+	const styles = { ...Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].map( ( n ) => [ `padding-${ n }`, n === 'bottom' ? '10px' : '0px' ] ) ), 'decl:padding-bottom': '10px', 'space:held': 'true' };
+	const out = buildLook( { block: BLOCK, rows: [ row( 'aPad', 'object', 'padding', 'x' ) ], names: [ 'aPad' ], locators: { anchors: {}, parts: { x: { from: 'page', match: {} } } }, reads: { x: everywhere( [ { key: 'k', tag: 'h2', text: 'x', styles } ] ) } } );
+	assert.equal( valueOf( out, 'aPad' ).desktop.bottom, '10px' );
+} );

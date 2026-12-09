@@ -100,5 +100,47 @@
 		"find": "\"label\": \"Step number\",\n\t\t\t\"columns\": [\n\t\t\t\t\"text\",\n\t\t\t\t\"colour\"\n",
 		"replace": "\"label\": \"Step number\",\n\t\t\t\"columns\": [\n\t\t\t\t\"text\"\n",
 		"why": "the step number has no colour setting, so the draft number's colour is never written"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"lacksAnchor\": \"radioCards\"\n\t\t\t\t\t},\n\t\t\t\t\t\"stackGap\": true\n",
+		"replace": "\"lacksAnchor\": \"radioCards\"\n\t\t\t\t\t}\n",
+		"why": "the spaced step does not opt in to the stack gap, so its fieldset own 0 margin overrides the step gap (MM-134)"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"sameAs\": \"legends\",\n\t\t\t\t\t\"heldSpace\": true\n",
+		"replace": "\"sameAs\": \"legends\"\n",
+		"why": "the step heading keeps its own bottom margin, so the space under it is written twice (EC-214)"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"step-heading-container\": {\n\t\t\t\t\t\"sameAs\": \"legends\"\n\t\t\t\t},",
+		"replace": "\"step-heading-container-x\": {\n\t\t\t\t\t\"sameAs\": \"legends\"\n\t\t\t\t},",
+		"why": "the heading box has no locator, so the draft heading space never reaches it"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "'space:held': loc.heldSpace ? 'true' : ''",
+		"replace": "'space:held': ''",
+		"why": "the page reader never marks a held part"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'margin' === property && 'true' === s( 'space:held' ) ) {\n\t\t\t\tbox.bottom = 0;",
+		"replace": "if ( 'margin' === property && 'true' === s( 'space:held' ) ) {\n\t\t\t\tbox.bottom = box.bottom;",
+		"why": "a held part keeps its box bottom margin"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'margin' === property && 'true' === s( 'space:held' ) ) {",
+		"replace": "if ( 'true' === s( 'space:held' ) ) {",
+		"why": "a held part loses the bottom of its padding too"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'margin-bottom' === property && null !== v && 'true' === s( 'space:held' ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a held part keeps its margin-bottom"
 	}
 ]

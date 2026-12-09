@@ -568,6 +568,10 @@
 					"sameAs": "legends"
 				},
 				"step-heading": {
+					"sameAs": "legends",
+					"heldSpace": true
+				},
+				"step-heading-container": {
 					"sameAs": "legends"
 				},
 				"payment-method": {
@@ -1269,7 +1273,8 @@
 							]
 						},
 						"lacksAnchor": "radioCards"
-					}
+					},
+					"stackGap": true
 				},
 				"line-item-description": {
 					"from": "lines",
