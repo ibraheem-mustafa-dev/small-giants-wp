@@ -1,0 +1,5 @@
+[
+	{"file": "lib/skeleton-part-pairing.mjs", "find": " && ( ! within || within.some( ( w ) => w.inside.has( g.head ) ) ) );", "replace": " );", "why": "an element inside a button several parts fit pairs with a part outside all of them (the state before the fix)"},
+	{"file": "lib/skeleton-part-pairing.mjs", "find": "within = within ?? ( 'button' === x.tag && held?.length > 1", "replace": "within = within ?? ( held?.length > 1", "why": "any wrapper several parts fit bounds what it holds before its contents settle it"},
+	{"file": "lib/skeleton-part-pairing.mjs", "find": "if ( 1 === held?.length ) {\n\t\t\t\t\tup = held[ 0 ];", "replace": "if ( false ) {\n\t\t\t\t\tup = held[ 0 ];", "why": "a holder paired with one part bounds nothing"}
+]

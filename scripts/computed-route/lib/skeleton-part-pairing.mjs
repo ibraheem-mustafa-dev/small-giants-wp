@@ -617,16 +617,23 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		for ( const e of order ) {
 			const kind = kindOf.get( e );
 			const flows = flowsOf( e );
+			// An element lies inside the part of the element holding it: the nearest holder paired with one part, and, as a button's
+			// part draws what the button holds, inside one of the parts a nearer button may still be (a chip's colour dot lies inside the
+			// option or the focus ring its button may be, never in a part outside both). A wrapper that is no button bounds nothing until
+			// it is settled: its contents are what settle it.
 			let up = null;
+			let within = null;
 			for ( let x = parent.get( e ); x && x !== host; x = parent.get( x ) ) {
-				if ( 1 === result.get( x )?.length ) {
-					up = result.get( x )[ 0 ];
+				const held = result.get( x );
+				if ( 1 === held?.length ) {
+					up = held[ 0 ];
 					break;
 				}
+				within = within ?? ( 'button' === x.tag && held?.length > 1 ? held : null );
 			}
 			const fromHeld = ! up && !! heldPart( e );
 			up = up ?? heldPart( e );
-			let cands = inLostButton( e ) ? [] : baseSets.get( e ).filter( ( g ) => ! up || up.inside.has( g.head ) );
+			let cands = inLostButton( e ) ? [] : baseSets.get( e ).filter( ( g ) => ( ! up || up.inside.has( g.head ) ) && ( ! within || within.some( ( w ) => w.inside.has( g.head ) ) ) );
 			if ( carets.has( idOf( e ) ) ) {
 				cands = caretBox( e ) ? baseSets.get( e ).filter( ( g ) => summaries.some( ( sm ) => sm.inside.has( g.head ) ) && ( ! up || up.inside.has( g.head ) || ! summaries.some( ( sm ) => sm.inside.has( up.head ) ) ) ) : cands.filter( iconOnly );
 			}
