@@ -29,11 +29,16 @@
 	"manifest-build.test.mjs": {
 		"manifest.mjs": "reads a temporary client's handoff, page map and the framework DB and writes surfaces.json there; its import closure has no wp-cli, REST, session or browser call"
 	},
+	"run-framework-db.test.mjs": {
+		"site-run.mjs": "the spawned site-run.mjs is a stand-in the test writes to a temporary folder: it imports lib/run-framework-db.mjs and lib/db.mjs only, with HOME and TEMP on temporary folders, so it copies a fixture database and reads it; it contacts no site and runs no route step"
+	},
 	"sweep.test.mjs": {
 		"sweep.mjs": "reads and rewrites framework files named by the test; its import closure is three modules with no wp-cli, REST, session or browser call"
 	},
 	"wp-build-page-inserter-defaults.test.mjs": {
-		"wp-build-page.js": { "live": "a live test on the canary (REST and a page build), skipped when the secrets file is absent or SGS_NO_SITE is set" }
+		"wp-build-page.js": {
+			"live": "a live test on the canary (REST and a page build), skipped when the secrets file is absent or SGS_NO_SITE is set"
+		}
 	},
 	"wp-build-page-surface-shape.test.mjs": {
 		"wp-build-page.js": "the two-root footer tree is refused (exit 4) before any step reaches a site, and its env file names 127.0.0.1:1; the kill switch sits before the first browser step, so a missing refusal ends at SGS_NO_SITE instead of a login"
