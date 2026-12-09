@@ -23,6 +23,7 @@ import { resolveRef } from './handoff.mjs';
 import { permalinkOf } from './fill-route.mjs';
 import { PERMALINKS } from './site-build-plan.mjs';
 import { proposePageMap } from './intake-pagemap.mjs';
+import { readRouting } from './intake-routing.mjs';
 import { loadCatalogue, productAddress, slugify } from './catalogue-read.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
 
@@ -197,9 +198,10 @@ const memo = new Map();
 
 // The resolver context of one client, read once per process: the confirmed page map (sites/<client>/build/page-map.json,
 // else `proposedRows`, the page map the caller's own intake run just proposed, else intake.json's), the routing the caller
-// holds (else intake.json's), the page map's route-to-row matching, proposed again from the handoff folder (offline and
-// static, as the intake run proposes it), and the draft catalogue (catalogue.json, FR-48-92). Null when the client has no
-// page map.
+// holds (else read from the handoff folder by the current reader, lib/intake-routing.mjs::readRouting, never intake.json's
+// recorded routing, which can be older than the reader), the page map's route-to-row matching, proposed again from the
+// handoff folder over that same routing (offline and static, as the intake run proposes it), and the draft catalogue
+// (catalogue.json, FR-48-92). Null when the client has no page map.
 export function draftLinksFor( { repo, client, routing = null, proposedRows = null } ) {
 	const key = `${ repo }\u0000${ client }`;
 	const given = routing || proposedRows;
@@ -210,8 +212,9 @@ export function draftLinksFor( { repo, client, routing = null, proposedRows = nu
 	const intake = readJson( path.join( build, 'intake', 'intake.json' ) );
 	const map = readJson( path.join( build, 'page-map.json' ) ) || proposedRows || intake?.pageMap || null;
 	const folder = path.join( repo, 'sites', client, 'handoff' );
-	const proposal = Array.isArray( map ) && fs.existsSync( folder ) ? proposePageMap( { folder } ) : { rows: [], routeSlug: {}, menuItems: [] };
-	const ctx = Array.isArray( map ) ? linkContext( { rows: map, routing: routing || intake?.routing || null, routeSlug: proposal.routeSlug, proposed: proposal.rows, catalogue: loadCatalogue( repo, client ), menuItems: proposal.menuItems } ) : null;
+	const drafted = Array.isArray( map ) && fs.existsSync( folder ) ? routing || readRouting( { folder } ) : routing;
+	const proposal = Array.isArray( map ) && fs.existsSync( folder ) ? proposePageMap( { folder, routing: drafted } ) : { rows: [], routeSlug: {}, menuItems: [] };
+	const ctx = Array.isArray( map ) ? linkContext( { rows: map, routing: drafted || null, routeSlug: proposal.routeSlug, proposed: proposal.rows, catalogue: loadCatalogue( repo, client ), menuItems: proposal.menuItems } ) : null;
 	! given && memo.set( key, ctx );
 	return ctx;
 }

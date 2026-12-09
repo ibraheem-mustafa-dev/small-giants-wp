@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { linkContext, resolveDraftLink, linkWrite, elementFile, ownHandler } from '../lib/draft-link.mjs';
+import { linkContext, resolveDraftLink, linkWrite, elementFile, ownHandler, draftLinksFor } from '../lib/draft-link.mjs';
 import { openDb } from '../lib/db.mjs';
 import { loadFacts } from '../lib/skeleton-facts.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
@@ -275,4 +275,17 @@ test( 'a link reads the click handler on its own start tag, never one of an elem
 	assert.equal( ownHandler( { snippet: '<button title="a > b" sc-camel-on-click="{{ goShop }}"><i sc-camel-on-click="{{ inner }}"></i></button>' } ), '{{ goShop }}' );
 	assert.equal( ownHandler( { snippet: '<a href="#" sc-camel-on-click="{{ b.go }}" style="display:flex;padd' } ), '{{ b.go }}', 'a start tag cut short keeps the handler it shows' );
 	assert.equal( ownHandler( { snippet: '<div class="card"><button sc-camel-on-click="{{ goShop }}">Go</button></div>' } ), null );
+} );
+
+// A client whose intake.json recorded its routing before the reader learned per-list loop links (Eye Care's record of 9
+// December): `b.go` in two lists was pooled to both pages. The resolver reads the routing from the draft itself.
+test( 'MUST FAIL: draftLinksFor reads the routing from the draft with the reader of today, not the older record in intake.json, so a loop item goes where its own list goes', () => {
+	const repo = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), 'fixtures', 'draft-link-routing' );
+	const ctx = draftLinksFor( { repo, client: 'c' } );
+	const at = ( handler, loop ) => resolveDraftLink( '#', ctx, { file: 'One.dc.html', handler, loop } );
+	assert.deepEqual( [ at( '{{ b.go }}', '{{ brands }}' ).value, at( '{{ b.go }}', '{{ types }}' ).value ], [ '/shop/', '/prescription-lenses/' ] );
+	assert.equal( at( '{{ goHome }}', null ).value, '/', 'a plain handler keeps its page (negative control)' );
+	assert.equal( at( '{{ b.go }}', null ).kind, 'none', 'with no list named the pooled handler still reaches two pages (negative control)' );
+	const given = draftLinksFor( { repo, client: 'c', routing: { adapter: 'state-page', routes: [ 'home', 'shop', 'lenses' ].map( ( key ) => ( { key, source: 'One.dc.html' } ) ), links: [ { from: 'One.dc.html:6:3 <a>', call: 'onClick="{{ goHome }}"', route: 'shop' } ], gaps: [] } } );
+	assert.equal( resolveDraftLink( '#', given, { file: 'One.dc.html', handler: '{{ goHome }}' } ).value, '/shop/', 'the routing a caller holds (an intake run) is the one used' );
 } );

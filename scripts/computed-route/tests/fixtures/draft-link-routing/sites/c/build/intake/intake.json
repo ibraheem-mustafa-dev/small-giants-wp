@@ -1,0 +1,13 @@
+{
+ "routing": {
+  "adapter": "state-page",
+  "routes": [ { "key": "home", "source": "One.dc.html state.page default" }, { "key": "shop", "source": "One.dc.html" }, { "key": "lenses", "source": "One.dc.html" } ],
+  "links": [
+   { "from": "One.dc.html:6:3 <a>", "call": "onClick=\"{{ goHome }}\"", "route": "home" },
+   { "from": "One.dc.html:7:38 <a>", "call": "onClick=\"{{ b.go }}\"", "route": "shop" },
+   { "from": "One.dc.html:7:38 <a>", "call": "onClick=\"{{ b.go }}\"", "route": "lenses" },
+   { "from": "One.dc.html:8:37 <a>", "call": "onClick=\"{{ b.go }}\"", "route": "shop" },
+   { "from": "One.dc.html:8:37 <a>", "call": "onClick=\"{{ b.go }}\"", "route": "lenses" }
+  ]
+ }
+}

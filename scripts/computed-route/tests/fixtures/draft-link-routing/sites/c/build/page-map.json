@@ -1,0 +1,5 @@
+[
+  { "route": "home", "slug": "home", "title": "Home", "parent": null, "template": "front-page", "menus": [], "postType": "page", "collection": "static", "flags": [] },
+  { "route": "shop", "slug": "shop", "title": "Shop", "parent": null, "template": "archive-product", "menus": [], "postType": "shop", "collection": "live", "flags": [] },
+  { "route": "lenses", "slug": "prescription-lenses", "title": "Lenses", "parent": null, "template": "page", "menus": [], "postType": "page", "collection": "static", "flags": [] }
+]

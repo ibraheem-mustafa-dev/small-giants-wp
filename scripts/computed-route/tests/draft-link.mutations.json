@@ -226,5 +226,17 @@
 		"find": "/^\\s*<(?:\"[^\"]*\"|[^\">])*/",
 		"replace": "/^\\s*<(?:\"[^\"]*\"|[^\">])*>/",
 		"why": "a start tag longer than the kept snippet has no handler"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "routing || readRouting( { folder } ) : routing;",
+		"replace": "routing || intake?.routing : routing;",
+		"why": "the resolver reads intake.json's recorded routing again, which can be older than the reader (Eye Care's loop links pooled to two pages)"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "routing: drafted || null, routeSlug",
+		"replace": "routing: routing || null, routeSlug",
+		"why": "the drafted routing is read but not handed to the resolver"
 	}
 ]

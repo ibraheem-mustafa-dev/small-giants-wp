@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<x-dc>
+<script type="application/json" data-sgs-manifest>{ "pages": [ { "slug": "home" }, { "slug": "shop" }, { "slug": "lenses" } ] }</script>
+<div>
+  <a href="#" onClick="{{ goHome }}">Home</a>
+  <sc-for list="{{ brands }}" as="b"><a href="#" onClick="{{ b.go }}">{{ b.name }}</a></sc-for>
+  <sc-for list="{{ types }}" as="b"><a href="#" onClick="{{ b.go }}">{{ b.name }}</a></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'home' };
+  go(page, extra) { this.setState(Object.assign({ page }, extra || {})); }
+  renderVals() {
+    const nav = page => e => { e.preventDefault(); this.go(page); };
+    return {
+      goHome: nav('home'),
+      brands: [ 'Ray', 'Gucci' ].map(name => ({ name, go: e => { e.preventDefault(); this.go('shop', { brand: name }); } })),
+      types: [ 'Single', 'Varifocal' ].map(name => ({ name, go: e => { e.preventDefault(); this.go('lenses'); } })),
+    };
+  }
+}
+</script>
+</body></html>
