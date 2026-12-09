@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "return !! mine && !! ref && 'right' === placeOf( ref.box, mine.box );",
+		"replace": "return !! mine && !! ref;",
+		"why": "a summary under the steps counts as beside them"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "if ( ! await besideAt( hi ) || await besideAt( lo ) ) {",
+		"replace": "if ( ! await besideAt( hi ) ) {",
+		"why": "a page that always draws them side by side gets a width"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "( await besideAt( mid ) ) ? ( hi = mid ) : ( lo = mid );",
+		"replace": "( await besideAt( mid ) ) ? ( lo = mid ) : ( hi = mid );",
+		"why": "the search narrows the wrong way"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "while ( hi - lo > 1 ) {",
+		"replace": "while ( hi - lo > 64 ) {",
+		"why": "the search stops short of the switch"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "value = `${ width }px`;",
+		"replace": "value = width;",
+		"why": "the width is written without its unit"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( ! width ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notStacked' };",
+		"replace": "if ( false ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notStacked' };",
+		"why": "no stacking width is written as a length"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"stackBelow\": {\n\t\t\t\t\t\t\t\"part\": \"summary\",",
+		"replace": "\"stackAbove\": {\n\t\t\t\t\t\t\t\"part\": \"summary\",",
+		"why": "the checkout has no stacking rule"
+	}
+]

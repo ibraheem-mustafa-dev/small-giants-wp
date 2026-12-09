@@ -44,6 +44,9 @@
 //                           phone): the per-device { desktop, tablet, mobile } of 'on' and 'off', each tier written only where it differs
 //                           from the tier above (the first always), each width read with the rule's neighbours found at that width; every
 //                           width alike writes nothing (the plain show switch says it)
+//   from.stackBelow         { part, of }: the narrowest viewport width at which the draft draws `part` beside `of`, read by resizing the
+//                           draft (lib/part-look-run.mjs::stackWidth), written as a px length (the checkout's stacking width); a draft
+//                           that never draws them side by side, or always does, writes nothing
 //   whenLargest             { part, over }: the number the first copy of `part` holds is larger than every number the copies of `over` hold
 //                           (the "all" chip's count against the other chips'); no number on either side writes nothing
 //   value                   the literal to write when the condition holds
@@ -122,7 +125,7 @@ export function placeOf( a, b ) {
 // The label of a button without the amount it carries ("Add to basket · £21.50" is "Add to basket").
 export const labelOf = ( text ) => String( text ).replace( AMOUNT, '' ).replace( /[\s·•|–-]+$/, '' ).trim();
 
-export function evaluateModes( { block, rules, rows, reads, others = null, written = null } ) {
+export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	for ( const rule of rules || [] ) {
@@ -417,6 +420,15 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			value = {};
 			states.forEach( ( st, i ) => ( 0 === i || st !== states[ i - 1 ] ) && ( value[ tiers[ i ][ 0 ] ] = st ) );
 			evidence = `the draft draws ${ rule.from.tiers } ${ tiers.map( ( [ name ], i ) => `${ states[ i ] } at ${ name }` ).join( ', ' ) }`;
+		} else if ( rule.from?.stackBelow ) {
+			const { part, of } = rule.from.stackBelow;
+			const width = stacks?.[ `${ part }|${ of }` ];
+			if ( ! width ) {
+				out.settings[ rule.setting ] = { code: 'notStacked' };
+				continue;
+			}
+			value = `${ width }px`;
+			evidence = `the draft draws its ${ part } beside its ${ of } from ${ width }px and beneath it below that`;
 		} else if ( rule.from?.pricePrefix ) {
 			const texts = instances( reads, rule.from.pricePrefix ).map( ( i ) => String( i.text || '' ) );
 			value = texts.some( ( t ) => PREFIXED.test( t ) );

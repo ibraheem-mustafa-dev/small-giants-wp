@@ -240,6 +240,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		const noDraft = entry.noDraft ? String( entry.noDraft ) : null;
 		log( `${ surface }: ${ noDraft ? `no draft page (${ noDraft })` : `reading ${ mainFile }${ also.length ? ` and ${ also.join( ', ' ) }` : '' }` }` );
 		let reads = {};
+		let stackBelow = {};
 		let signedTabs = null;
 		const guarded = guardRead( { derive, surface, refusals } );
 		if ( noDraft ) {
@@ -292,11 +293,11 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 					cfg = { ...cfg, ...way, ...( chosen.init ? { init: chosen.init } : {} ), ...( emptied ? { empty: emptied.empty } : {} ) };
 				}
 			}
-			const got = await guarded( () => readParts( { draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( group.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.clicks ? cfg : null, hover: builtin.map( ( b ) => b.part ), headed, log } ) );
+			const got = await guarded( () => readParts( { draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( group.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.clicks ? cfg : null, hover: builtin.map( ( b ) => b.part ), stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => ( r.from?.stackBelow ? [ r.from.stackBelow ] : [] ) ), headed, log } ) );
 			if ( ! got ) {
 				continue;
 			}
-			( { reads } = got );
+			( { reads, stackBelow } = got );
 			// A part every other part of the group is read from (the basket drawer's panel) that the draft read did not locate makes the
 			// surface's whole read empty: a refusal, never a quiet report of unpaired parts.
 			refusals.push( ...unlocatedParts( group, reads ).map( ( part ) => `${ surface }: the draft's ${ part } was not located at any width, so no part read from it is paired and none of its settings is decided` ) );
@@ -311,7 +312,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		notes.push( ...builtinResult.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		readsOf[ surface ] = reads;
-		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, written: new Set( build.writes.map( ( w ) => w.attr ) ) } );
+		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ) } );
 		// The account menu: which view each of the draft's tabs opens (lib/part-look-account-views.mjs).
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {

@@ -15,6 +15,7 @@ import { productAddressPhp, readLiveFacts } from './template-live-address.mjs';
 import { assertSiteContact } from './site-contact.mjs';
 import { readHover } from './part-look-hover.mjs';
 import { readPress } from './part-look-press.mjs';
+import { placeOf } from './part-look-modes.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -106,6 +107,27 @@ export function emptyPins( spec, reads, width ) {
 // located at no width.
 export const unlocatedParts = ( group, reads ) => ( group?.mustLocate || [] ).filter( ( part ) => ! Object.values( reads?.[ part ] || {} ).some( ( l ) => l?.length ) );
 
+// The narrowest viewport width at which the draft draws `part` beside `of` (the order summary at the right of the checkout steps), so
+// below it the draft stacks them: a width in (lo, hi], or null where the two are not side by side at `hi` or are side by side at `lo`.
+// The open page is resized and read again (the draft lays itself out again on resize); the widths between are taken as one switch.
+export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at( -1 ), hi = WIDTHS[ 0 ], settle = 350 } ) {
+	const besideAt = async ( width ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.waitForTimeout( settle );
+		const found = await page.evaluate( findPartsInPage, { spec, names: [ part, of ], props: [], pages } );
+		const [ mine, ref ] = [ part, of ].map( ( n ) => ( found[ n ] || [] ).find( ( i ) => i.box?.w > 0 && i.box?.h > 0 ) );
+		return !! mine && !! ref && 'right' === placeOf( ref.box, mine.box );
+	};
+	if ( ! await besideAt( hi ) || await besideAt( lo ) ) {
+		return null;
+	}
+	while ( hi - lo > 1 ) {
+		const mid = Math.floor( ( lo + hi ) / 2 );
+		( await besideAt( mid ) ) ? ( hi = mid ) : ( lo = mid );
+	}
+	return hi;
+}
+
 // Reads every part of a locator group from a served draft at each width: { part: { width: [ { key, tag, text, box, styles } ] } }.
 // `files` are tried in order; a part no earlier file located is taken from a later one (the sign-in page's fields for the account).
 // `hover` names the parts whose instances are also hovered (lib/part-look-hover.mjs: each gains `hover`).
@@ -114,12 +136,15 @@ export const unlocatedParts = ( group, reads ) => ( group?.mustLocate || [] ).fi
 // read a second time at each width with that script in place of `init`, taking only the parts the first read did not locate (the
 // basket drawer's empty state). Each anchor the group's `emptyPins` names ({ anchor: part }) is pinned in that read to the element the
 // first read located for that part at the same width (its template stamp), so the second read takes the same drawer.
-export async function readParts( { draftDir, files, spec, names, pages, config = null, hover = [], headed = false, log = () => {} } ) {
+// `stacks` lists { part, of } pairs whose stacking width the surface's mode rules read (stackWidth on the first file): the result's
+// `stackBelow` maps `part|of` to that width or null.
+export async function readParts( { draftDir, files, spec, names, pages, config = null, hover = [], stacks = [], headed = false, log = () => {} } ) {
 	const { chromium } = await loadChromium();
 	const served = await serveDraft( draftDir, { index: files[ 0 ] } );
 	const browser = await chromium.launch( { headless: ! headed, args: [ '--hide-scrollbars' ] } );
 	const reads = {};
 	const filled = {};
+	const stackBelow = {};
 	try {
 		for ( const file of files ) {
 			const url = `${ served.url }${ encodeURIComponent( file ) }`;
@@ -140,6 +165,17 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 				} finally {
 					await ctx.close();
 				}
+			}
+		}
+		if ( stacks.length ) {
+			const { ctx, page } = await openPage( browser, { url: `${ served.url }${ encodeURIComponent( files[ 0 ] ) }`, width: WIDTHS[ 0 ], config } );
+			try {
+				for ( const { part, of } of stacks ) {
+					stackBelow[ `${ part }|${ of }` ] = await stackWidth( { page, spec, pages, part, of } );
+					log( `${ part } beside ${ of } from ${ stackBelow[ `${ part }|${ of }` ] ?? 'no' } px` );
+				}
+			} finally {
+				await ctx.close();
 			}
 		}
 		if ( config?.empty ) {
@@ -165,7 +201,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 		await browser.close();
 		await served.close();
 	}
-	return { reads, filled };
+	return { reads, filled, stackBelow };
 }
 
 const WSL_SITE = /^local-[a-z0-9-]+$/;
