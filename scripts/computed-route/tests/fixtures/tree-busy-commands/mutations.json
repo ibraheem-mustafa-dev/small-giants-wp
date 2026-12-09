@@ -106,5 +106,17 @@
   "find": "const n = ( p ) => path.resolve( String( p ) ).replace( /\\\\/g, '/' ).toLowerCase();",
   "replace": "const n = ( p ) => String( p );",
   "why": "the same database written with other slashes or case is another"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "const json = String( out || '' ).trim().replace( /[\\u0000-\\u001f]/g, ( c ) => `\\\\u${ c.charCodeAt( 0 ).toString( 16 ).padStart( 4, '0' ) }` );",
+  "replace": "const json = String( out || '' ).trim();",
+  "why": "a raw control character in a command line stops the list parsing"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "return [].concat( JSON.parse( json || '[]' ) )",
+  "replace": "return ( JSON.parse( json || '[]' ) )",
+  "why": "a lone process row is not made a list"
  }
 ]

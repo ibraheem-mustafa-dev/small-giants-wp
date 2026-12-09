@@ -195,12 +195,19 @@ export function busyProcesses( procs, ownDb, sharedDb ) {
 		.map( ( p ) => p.cmd.trim() );
 }
 
+// Windows PowerShell's `ConvertTo-Json -Compress` output of Win32_Process rows as { pid, ppid, cmd }. It leaves some
+// control characters in a command line raw (a \x1a in another session's script stopped a Solve on 2026-12-09), which
+// JSON.parse refuses, so every control character is escaped first; compressed output has none outside its strings.
+export function parseWinProcesses( out ) {
+	const json = String( out || '' ).trim().replace( /[\u0000-\u001f]/g, ( c ) => `\\u${ c.charCodeAt( 0 ).toString( 16 ).padStart( 4, '0' ) }` );
+	return [].concat( JSON.parse( json || '[]' ) ).map( ( r ) => ( { pid: r.ProcessId, ppid: r.ParentProcessId, cmd: r.CommandLine || '' } ) );
+}
+
 // Every process on this machine as { pid, ppid, cmd }.
 function localProcesses() {
 	if ( 'win32' === process.platform ) {
 		// Full path: a Git Bash parent leaves PowerShell off PATH.
-		const out = execFileSync( path.join( process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' ), [ '-NoProfile', '-Command', 'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress' ], { encoding: 'utf8', timeout: 60000, maxBuffer: 64 * 1024 * 1024 } );
-		return [].concat( JSON.parse( out || '[]' ) ).map( ( r ) => ( { pid: r.ProcessId, ppid: r.ParentProcessId, cmd: r.CommandLine || '' } ) );
+		return parseWinProcesses( execFileSync( path.join( process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' ), [ '-NoProfile', '-Command', 'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress' ], { encoding: 'utf8', timeout: 60000, maxBuffer: 64 * 1024 * 1024 } ) );
 	}
 	return execFileSync( 'ps', [ '-eo', 'pid=,ppid=,args=' ], { encoding: 'utf8' } ).split( /\r?\n/ ).map( ( l ) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec( l ) ).filter( Boolean )
 		.map( ( m ) => ( { pid: Number( m[ 1 ] ), ppid: Number( m[ 2 ] ), cmd: m[ 3 ] } ) );

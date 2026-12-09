@@ -4,7 +4,7 @@
 // Pure function; no process list is read. Mutation list: tests/fixtures/tree-busy-commands/mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { busyCommands, busyProcesses, reseedTarget } from '../lib/tree.mjs';
+import { busyCommands, busyProcesses, reseedTarget, parseWinProcesses } from '../lib/tree.mjs';
 
 test( 'MUST FAIL: a script argument naming a seed step is no reseed; the deploy and reseed scripts are', () => {
 	const lines = [
@@ -78,4 +78,19 @@ test( 'a shell-wide SGS_FRAMEWORK_DB on an ancestor decides a seeder\'s database
 	assert.equal( busyProcesses( [ deploy ], SHARED, SHARED ).length, 1, 'a deploy holds whatever database it names' );
 	const loop = { pid: 70, ppid: 71, cmd: 'python seed_reference_data.py' };
 	assert.equal( busyProcesses( [ loop, { pid: 71, ppid: 70, cmd: 'x' } ], SHARED, SHARED ).length, 1, 'a parent loop ends' );
+} );
+
+// parseWinProcesses: Windows PowerShell's JSON leaves a raw control character in a command line (a \x1a seen live on
+// 2026-12-09), which JSON.parse refuses; the check then crashed Solve instead of reading the list (MUST FAIL).
+test( 'MUST FAIL: a raw control character in a command line still parses, and the reseed beside it is still seen', () => {
+	const out = '[{"ProcessId":7,"ParentProcessId":1,"CommandLine":"bash -c \\"x \u001a y\ttab\\""},'
+		+ '{"ProcessId":8,"ParentProcessId":1,"CommandLine":"python sgs-update-v2.py --stage 1"},'
+		+ '{"ProcessId":4,"ParentProcessId":0,"CommandLine":null}]\r\n';
+	const procs = parseWinProcesses( out );
+	assert.equal( procs.length, 3, 'MUST FAIL: the list does not parse' );
+	assert.equal( procs[ 0 ].cmd, 'bash -c "x \u001a y\ttab"', 'the command line keeps its characters' );
+	assert.equal( procs[ 2 ].cmd, '' );
+	assert.deepEqual( busyProcesses( procs, SHARED, SHARED ), [ 'python sgs-update-v2.py --stage 1' ] );
+	assert.deepEqual( parseWinProcesses( '' ), [] );
+	assert.equal( parseWinProcesses( '{"ProcessId":9,"ParentProcessId":1,"CommandLine":"one"}' ).length, 1, 'a lone process is one row' );
 } );
