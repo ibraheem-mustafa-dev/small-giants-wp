@@ -220,3 +220,26 @@ test( 'negative controls: an unstruck amount note stays the price note, and a ca
 	// A struck word that is no amount ("was") is no RRP.
 	assert.deepEqual( ( await read( frame( { save: '' } ).replace( '<span>£139.00</span>', '<span>£139.00</span><span style="text-decoration:line-through">was</span>' ), names ) ).rrp, [] );
 } );
+
+// A product with no photo shows words in its place, and the card's content box carries the card's padding (EC-100, EC-106): both are
+// found by where they sit, and the words become the card's noImageLabel.
+test( 'MUST FAIL: a no-photo card\'s words in the photo are its noImageLabel, written as the card\'s words; the box holding the title and the price row is the body', async () => {
+	await page.setContent( `<!doctype html><body style="margin:0"><main style="display:flex;gap:20px">${ frame( { photo: false } ) + frame() }</main></body>` );
+	const got = await page.evaluate( findPartsInPage, { spec: LOCATORS, names: [ 'noImageLabel', 'body', 'brand' ], props: READ_PROPS, pages: {} } );
+	assert.deepEqual( ( got.noImageLabel || [] ).map( ( i ) => i.text ), [ 'Photo to come' ] );
+	assert.deepEqual( ( got.brand || [] ).map( ( i ) => i.text ), [ 'Ray-Ban', 'Ray-Ban' ], 'the brand wordmark stays the brand' );
+	assert.equal( ( got.body || [] ).length, 2, 'one body a card' );
+	assert.equal( got.body[ 0 ].styles[ 'padding-top' ], '16px' );
+	const r = evaluateModes( { block: 'sgs/product-card', rules: MODES, rows: [ ...ROWS, { attr_name: 'noImageLabel' } ], reads: readsOf( { noImageLabel: got.noImageLabel.map( ( i ) => i.text ) } ) } );
+	assert.equal( written( r ).noImageLabel, 'Photo to come' );
+} );
+
+test( 'negative controls: a card with a photo has no noImageLabel and writes none; the brand wordmark and the saving badge over the photo are not it; a bakery card\'s body is its content box', async () => {
+	const got = await read( frame(), [ 'noImageLabel', 'body' ] );
+	assert.deepEqual( got.noImageLabel, [] );
+	assert.equal( got.body.length, 1 );
+	assert.equal( written( evaluateModes( { block: 'sgs/product-card', rules: MODES, rows: [ ...ROWS, { attr_name: 'noImageLabel' } ], reads: {} } ) ).noImageLabel, undefined );
+	const bakeryBody = await read( bakery(), [ 'body' ] );
+	assert.equal( bakeryBody.body.length, 1 );
+	assert.match( bakeryBody.body[ 0 ], /Zookies/ );
+} );

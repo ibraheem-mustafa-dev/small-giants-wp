@@ -34,7 +34,8 @@
 // square, repeats (a sibling shares its tag and the tags of its children), minChildren, childText (the kinds of text of the
 // direct children, in order: 'words', 'currency', 'count', 'none', 'any'), maxChildren, type (the type attribute of a
 // button or input), has, hasAll, hasMany ({ match, atLeast }), lacks, inside, notInside, inAnchor, notInAnchor,
-// parentOfAnchor, holdsAnchor (an anchor's elements: the match is inside, outside, the parent of, or holds one),
+// parentOfAnchor, holdsAnchor (an anchor's elements: the match is inside, outside, the parent of, or holds one; holdsAnchor may name
+// several anchors, and the match holds one element of each),
 // followsAnchor (the match comes after an anchor's element in the same row or parent), lacksAnchor (holds none of an anchor's elements),
 // labelFor (an anchor name: the element's `for` names one of that anchor's elements by id: a label beside its field),
 // ariaExpanded (has an aria-expanded attribute: a disclosure's button), ariaOn (aria-pressed, aria-checked or aria-selected is true),
@@ -431,7 +432,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		if ( m.parentOfAnchor && ! anchorEls( m.parentOfAnchor ).some( ( a ) => a.parentElement === el ) ) {
 			return false;
 		}
-		if ( m.holdsAnchor && ! anchorEls( m.holdsAnchor ).some( ( a ) => el !== a && el.contains( a ) ) ) {
+		if ( m.holdsAnchor && ! [].concat( m.holdsAnchor ).every( ( name ) => anchorEls( name ).some( ( a ) => el !== a && el.contains( a ) ) ) ) {
 			return false;
 		}
 		if ( m.labelFor && ! ( el.getAttribute( 'for' ) && anchorEls( m.labelFor ).some( ( a ) => a.id === el.getAttribute( 'for' ) ) ) ) {

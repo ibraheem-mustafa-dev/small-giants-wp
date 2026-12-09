@@ -206,6 +206,14 @@
 					]
 				},
 				{
+					"setting": "noImageLabel",
+					"from": {
+						"text": "noImageLabel"
+					},
+					"whenFound": "noImageLabel",
+					"note": "the words a product with no photo shows in its place (includes/product-card-no-photo.php); without them the no-photo box shows only its icon"
+				},
+				{
 					"setting": "showDescriptionTier",
 					"from": {
 						"tiers": "desc"

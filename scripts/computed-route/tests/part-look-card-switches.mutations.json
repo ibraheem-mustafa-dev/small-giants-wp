@@ -142,5 +142,29 @@
 		"find": "\"setting\": \"rrpMetaKey\",\n\t\t\t\t\t\"value\": \"_sgs_rrp\",\n\t\t\t\t\t\"whenFound\": \"rrp\",",
 		"replace": "\"setting\": \"rrpMetaKeyGone\",\n\t\t\t\t\t\"value\": \"_sgs_rrp\",\n\t\t\t\t\t\"whenFound\": \"rrp\",",
 		"why": "the card never writes rrpMetaKey (EC-072, EC-099, EC-103)"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"control\": false,\n\t\t\t\t\t\t\"boxed\": false,",
+		"replace": "\"control\": false,\n\t\t\t\t\t\t\"boxed\": true,",
+		"why": "the brand is looked for among boxes, so a wordmark on a scrim is no brand"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "[].concat( m.holdsAnchor ).every(",
+		"replace": "[].concat( m.holdsAnchor ).slice( 0, 1 ).every(",
+		"why": "holdsAnchor reads only its first anchor, so the body is the title's row"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"control\": false,\n\t\t\t\t\t\t\"notInside\": {\n\t\t\t\t\t\t\t\"position\": [\n\t\t\t\t\t\t\t\t\"absolute\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"overAnchor\": \"photo\"\n\t\t\t\t\t\t}",
+		"replace": "\"control\": false",
+		"why": "the brand wordmark's words are read as the no-photo words"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"text\": \"noImageLabel\"",
+		"replace": "\"text\": \"brand\"",
+		"why": "the no-photo words are taken from another part"
 	}
 ]

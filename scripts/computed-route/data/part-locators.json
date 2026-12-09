@@ -2926,6 +2926,45 @@
 					},
 					"perRoot": true,
 					"pick": "first"
+				},
+				"body": {
+					"_comment": "The card's content box under the photo: the smallest element of the card holding both the title and the price row and not the photo (the block's body part, where cardPadding paints).",
+					"from": "cards",
+					"match": {
+						"holdsAnchor": [
+							"title",
+							"priceRow"
+						],
+						"lacksAnchor": "photo"
+					},
+					"smallest": true,
+					"perRoot": true,
+					"pick": "first"
+				},
+				"noImageLabel": {
+					"_comment": "The words a product with no photo shows in the photo's place: words of their own inside the picture link, in the flow, with no box of their own and no amount, and not inside a smaller label laid over the photo (the brand wordmark or a badge); the panel holding them covers the photo.",
+					"from": "cards",
+					"match": {
+						"ownText": true,
+						"text": "words",
+						"inAnchor": "photo",
+						"position": [
+							"static",
+							"relative"
+						],
+						"boxed": false,
+						"hasAmount": false,
+						"hasPercent": false,
+						"control": false,
+						"notInside": {
+							"position": [
+								"absolute"
+							],
+							"overAnchor": "photo"
+						}
+					},
+					"perRoot": true,
+					"pick": "first"
 				}
 			}
 		},
