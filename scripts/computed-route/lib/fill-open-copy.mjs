@@ -42,15 +42,18 @@ export function openCopyRest( st ) {
 		if ( ! copies.length ) {
 			continue;
 		}
-		// A property of the open look no setting of the unit holds (its shadow: an UNMAPPED row that would become Custom CSS) is
-		// left to the block above where no copy reports one: the copies draw it at the block's default.
-		const crefs = new Set( copies.map( ( c ) => refOf( st.flat[ c.index ] ) ) );
+		// A property of the open look no setting of the unit holds (its shadow: an UNMAPPED row that would become Custom CSS
+		// drawing the open look at rest) is left to the block above where every copy reports the same resting value for it, or
+		// none reports it: the copies' rows stand for the unit's resting look.
+		const crefs = copies.map( ( c ) => refOf( st.flat[ c.index ] ) );
 		for ( const u of st.out.unmapped.filter( ( x ) => x.node === ref && '' === ( x.slot ?? '' ) && props.has( x.property ) ) ) {
-			if ( st.out.unmapped.some( ( x ) => crefs.has( x.node ) && '' === ( x.slot ?? '' ) && x.property === u.property ) ) {
+			const theirs = crefs.map( ( c ) => st.out.unmapped.find( ( x ) => x.node === c && '' === ( x.slot ?? '' ) && x.property === u.property ) );
+			const reported = theirs.filter( Boolean );
+			if ( reported.length && ( reported.length < theirs.length || reported.some( ( x ) => json( x.value ) !== json( reported[ 0 ].value ) ) ) ) {
 				continue;
 			}
 			st.out.unmapped.splice( st.out.unmapped.indexOf( u ), 1 );
-			( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: '', property: u.property, value: u.value, widths: u.widths, reason: 'parent-held', detail: `${ hold.up.name } ${ hold.ref } reads this draft element in its ${ hold.target.state } state on its part "${ hold.target.slot }" and holds that look (${ [ ...new Set( held.filter( ( h ) => h.prop === u.property ).map( ( h ) => h.attr ) ) ].join( ', ' ) }); no sibling copy reports it at rest (${ String( u.reason ).split( ':' )[ 0 ] })` } );
+			( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: '', property: u.property, value: u.value, widths: u.widths, reason: 'parent-held', detail: `${ hold.up.name } ${ hold.ref } reads this draft element in its ${ hold.target.state } state on its part "${ hold.target.slot }" and holds that look (${ [ ...new Set( held.filter( ( h ) => h.prop === u.property ).map( ( h ) => h.attr ) ) ].join( ', ' ) }); ${ reported.length ? `its sibling copies report ${ reported[ 0 ].value } at rest` : 'no sibling copy reports it at rest' } (${ String( u.reason ).split( ':' )[ 0 ] })` } );
 			changed++;
 		}
 		const node = st.flat[ rec.index ];

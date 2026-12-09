@@ -103,10 +103,22 @@ test( 'MUST FAIL: the open copy\'s unmapped open-look row is settled parent-held
 	assert.match( held.detail, /itemBackgroundOpen/ );
 } );
 
-test( 'negative control: a copy reporting the same property at rest keeps the open copy\'s row', () => {
+test( 'the open copy\'s row is settled when every copy reports one resting value', () => {
 	const st = withShadow( true );
+	st.out.unmapped.push( { node: ref( 3 ), block: 'sgs/accordion-item', slot: '', property: 'box-shadow', value: '0px 0px 0px 0px', reason: 'no-setting' } );
 	openCopyRest( st );
-	assert.equal( st.out.unmapped.filter( ( u ) => u.node === ref( 1 ) ).length, 1 );
+	assert.equal( st.out.unmapped.filter( ( u ) => u.node === ref( 1 ) ).length, 0 );
+	assert.match( st.out.settled.find( ( s ) => s.node === ref( 1 ) && 'box-shadow' === s.property ).detail, /copies report 0px 0px 0px 0px/ );
+} );
+
+test( 'negative control: copies disagreeing, or only some reporting, keep the open copy\'s row', () => {
+	const some = withShadow( true );
+	openCopyRest( some );
+	assert.equal( some.out.unmapped.filter( ( u ) => u.node === ref( 1 ) ).length, 1, 'one copy of two reports it' );
+	const differ = withShadow( true );
+	differ.out.unmapped.push( { node: ref( 3 ), block: 'sgs/accordion-item', slot: '', property: 'box-shadow', value: '2px 2px 0px 0px', reason: 'no-setting' } );
+	openCopyRest( differ );
+	assert.equal( differ.out.unmapped.filter( ( u ) => u.node === ref( 1 ) ).length, 1, 'the copies disagree' );
 } );
 
 test( 'negative control: an unmapped row of a property the block above does not hold stays', () => {

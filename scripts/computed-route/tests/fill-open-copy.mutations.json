@@ -61,14 +61,26 @@
 	},
 	{
 		"file": "lib/fill-open-copy.mjs",
-		"find": "if ( st.out.unmapped.some( ( x ) => crefs.has( x.node ) && '' === ( x.slot ?? '' ) && x.property === u.property ) ) {",
-		"replace": "if ( false ) {",
-		"why": "a row the closed copies also report is dropped from the open copy"
-	},
-	{
-		"file": "lib/fill-open-copy.mjs",
 		"find": "for ( const u of st.out.unmapped.filter( ( x ) => x.node === ref && '' === ( x.slot ?? '' ) && props.has( x.property ) ) ) {",
 		"replace": "for ( const u of st.out.unmapped.filter( ( x ) => x.node === ref && '' === ( x.slot ?? '' ) ) ) {",
 		"why": "every unmapped row of the open copy is dropped, not only the held look"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "if ( reported.length && ( reported.length < theirs.length || reported.some( ( x ) => json( x.value ) !== json( reported[ 0 ].value ) ) ) ) {",
+		"replace": "if ( reported.length && reported.some( ( x ) => json( x.value ) !== json( reported[ 0 ].value ) ) ) {",
+		"why": "a row only some copies report is dropped from the open copy"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "if ( reported.length && ( reported.length < theirs.length || reported.some( ( x ) => json( x.value ) !== json( reported[ 0 ].value ) ) ) ) {",
+		"replace": "if ( reported.length && reported.length < theirs.length ) {",
+		"why": "copies disagreeing on the resting value still drop the open copy's row"
+	},
+	{
+		"file": "lib/fill-open-copy.mjs",
+		"find": "if ( reported.length && ( reported.length < theirs.length || reported.some( ( x ) => json( x.value ) !== json( reported[ 0 ].value ) ) ) ) {",
+		"replace": "if ( reported.length ) {",
+		"why": "a row every copy reports alike is kept, so the open shadow is drawn at rest"
 	}
 ]
