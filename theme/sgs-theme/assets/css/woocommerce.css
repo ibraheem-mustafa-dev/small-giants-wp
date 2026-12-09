@@ -191,11 +191,19 @@ h2.wc-block-mini-cart__title {
  * VERIFIED: .wp-block-woocommerce-empty-cart-block (line 353)
  */
 
-/* Cart page — constrain width, mobile-safe horizontal overflow */
+/* Cart page — constrain width, mobile-safe horizontal overflow. Every sideways clip on the Cart and Checkout blocks
+   is `clip`, never `hidden` (hidden makes the block a scroll container and turns the other axis to `auto`), and takes
+   its edge from two variables the Cart and Checkout look prints on the block root when a card or button it paints
+   has an outset shadow (includes/woocommerce/commerce-look/summary.php::sgs_commerce_look_clip_css):
+   --sgs-commerce-clip-margin, how far past the edge the shadow reaches, and --sgs-commerce-clip-y: clip. Browsers
+   apply overflow-clip-margin only when both axes clip, so the vertical axis clips too, at the same margin; unset,
+   the block clips sideways at its edge and never vertically. */
 .wp-block-woocommerce-cart {
 	width: 100%;
 	max-width: 100%;
-	overflow-x: hidden;
+	overflow-x: clip;
+	overflow-y: var(--sgs-commerce-clip-y, visible);
+	overflow-clip-margin: var(--sgs-commerce-clip-margin, 0px);
 }
 
 /* Ensure cart totals / order summary are readable */
@@ -246,7 +254,9 @@ h2.wc-block-mini-cart__title {
 	.wp-block-woocommerce-cart,
 	.wp-block-woocommerce-cart-items-block,
 	.wp-block-woocommerce-cart-line-items-block {
-		overflow-x: hidden;
+		overflow-x: clip;
+		overflow-y: var(--sgs-commerce-clip-y, visible);
+		overflow-clip-margin: var(--sgs-commerce-clip-margin, 0px);
 		max-width: 100%;
 	}
 
@@ -272,11 +282,13 @@ h2.wc-block-mini-cart__title {
 
 /* Checkout page — mobile overflow safety. `clip`, not `hidden`: hidden makes this block a scroll
    container, so WooCommerce's sticky order-summary sidebar never sticks; clip crops the overflow
-   without creating one. */
+   without creating one. The clip edge follows the Cart and Checkout look's shadow reach (see the Cart page rule). */
 .wp-block-woocommerce-checkout {
 	width: 100%;
 	max-width: 100%;
 	overflow-x: clip;
+	overflow-y: var(--sgs-commerce-clip-y, visible);
+	overflow-clip-margin: var(--sgs-commerce-clip-margin, 0px);
 }
 
 /* Checkout order summary: WooCommerce sticks the sidebar at top:24px, which slides it under the
@@ -374,7 +386,9 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
 @media (max-width: 767.98px) {
 	.wp-block-woocommerce-checkout,
 	.wp-block-woocommerce-checkout-fields-block {
-		overflow-x: hidden;
+		overflow-x: clip;
+		overflow-y: var(--sgs-commerce-clip-y, visible);
+		overflow-clip-margin: var(--sgs-commerce-clip-margin, 0px);
 		max-width: 100%;
 	}
 }

@@ -57,6 +57,7 @@ function sgs_commerce_look_css( array $attrs, string $block, string $scope ): st
 		. sgs_commerce_look_summary_css( $set, $block, $root )
 		. sgs_commerce_look_payment_coupon_css( $set, $block, $root )
 		. sgs_commerce_look_layout_css( $set, $block, $root )
+		. sgs_commerce_look_clip_css( $set, $root )
 		. sgs_commerce_look_table_css( $set, $block, $root )
 		. sgs_commerce_look_button_css( $set, $block, $root );
 }

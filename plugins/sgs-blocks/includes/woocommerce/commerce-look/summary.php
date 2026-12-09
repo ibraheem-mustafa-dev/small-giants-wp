@@ -10,6 +10,8 @@ namespace SGS\Blocks;
 defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__, 2 ) . '/helpers-tiered-border.php';
+require_once dirname( __DIR__, 2 ) . '/helpers-shadow-layers.php';
+require_once dirname( __DIR__, 2 ) . '/helpers-shadow-bleed.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/selectors.php';
 
@@ -102,6 +104,38 @@ function sgs_commerce_look_layout_css( array $attrs, string $block, string $root
 		}
 	}
 	return $css;
+}
+
+/**
+ * The clip edge of the block. The theme clips the Cart and Checkout blocks (and the item list and the checkout form inside
+ * them on narrow screens) sideways so nothing widens the page, at the block's own edge: a card or button the look gives an
+ * outset shadow that sits flush with that edge (the order summary card in the side column, a full-width card on a phone)
+ * had its shadow cut. When any shadow the look sets reaches past its element, the block root takes
+ * `--sgs-commerce-clip-margin` (the furthest reach, on any side, of every shadow setting: each attribute named
+ * `sgs…Shadow` with its `…Colour`, measured by sgs_bleed_shadow_reach) and
+ * `--sgs-commerce-clip-y: clip`, which the theme's clip rules read (browsers apply overflow-clip-margin only when both axes
+ * clip). A shadow preset or a length the reader cannot measure adds nothing; no shadow prints nothing.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' when no set shadow reaches past its element.
+ */
+function sgs_commerce_look_clip_css( array $attrs, string $root ): string {
+	$reach = 0.0;
+	foreach ( $attrs as $name => $shape ) {
+		if ( ! is_string( $shape ) || 1 !== preg_match( '/^sgs[A-Za-z]*Shadow$/', (string) $name ) ) {
+			continue;
+		}
+		$colour = $attrs[ $name . 'Colour' ] ?? '';
+		$sides  = sgs_bleed_shadow_reach( sgs_shadow_layers( $shape, is_string( $colour ) ? $colour : '' ) );
+		if ( null !== $sides ) {
+			$reach = max( $reach, ...$sides );
+		}
+	}
+	if ( $reach <= 0 ) {
+		return '';
+	}
+	return $root . '{--sgs-commerce-clip-y:clip;--sgs-commerce-clip-margin:' . round( $reach, 2 ) . 'px;}';
 }
 
 /**
