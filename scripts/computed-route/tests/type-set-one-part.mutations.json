@@ -1,0 +1,20 @@
+[
+	{
+		"file": "../../plugins/sgs-blocks/scripts/attr-classification-overrides.json",
+		"find": "\"attr\": \"labelFontSize\", \"fields\": {\"css_element\": \"fieldLabel\"}",
+		"replace": "\"attr\": \"labelFontSizeX\", \"fields\": {\"css_element\": \"fieldLabel\"}",
+		"why": "the labels' size is left on the form wrapper"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/attr-classification-overrides.json",
+		"find": "\"attr\": \"labelLineHeight\", \"fields\": {\"css_element\": \"fieldLabel\"}",
+		"replace": "\"attr\": \"labelLineHeight\", \"fields\": {\"css_element\": \"wc\"}",
+		"why": "the labels' line height is placed on the form wrapper"
+	},
+	{
+		"file": "tests/type-set-one-part.test.mjs",
+		"find": "const suffix = SUFFIXES.find( ( s ) => o.attr?.endsWith( s ) );",
+		"replace": "const suffix = SUFFIXES.filter( ( s ) => 'FontSize' !== s ).find( ( s ) => o.attr?.endsWith( s ) );",
+		"why": "a size is no member of its type set"
+	}
+]
