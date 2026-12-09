@@ -351,9 +351,32 @@ class IntakeInput(unittest.TestCase):
         rows = mod.plan(entries, {})
         self.assertEqual([r["action"] for r in rows], ["WRITE", "WRITE"])
 
-    def test_hours_are_written_in_their_normalised_form(self):
-        entries, _ = self.read([si_row("h1", "hours.monday", "9.30-17.30", "09:30–17:30")], [mark("h1", "accept")])
-        self.assertEqual([e["address"] for e in entries], ["09:30–17:30"])
+    def test_hours_are_written_as_the_draft_spells_them(self):
+        # MUST FAIL on a build that writes the normalised form: Site Info holds "9.30–17.30", the draft's own spelling.
+        entries, _ = self.read([si_row("h1", "hours.monday", "9.30–17.30", "09:30–17:30")], [mark("h1", "accept")])
+        self.assertEqual([e["address"] for e in entries], ["9.30–17.30"])
+
+    def test_hours_with_no_spelling_are_written_normalised(self):
+        # Negative control: a row whose value is its normalised form (minute pairs from the draft's code) stays so.
+        entries, _ = self.read([si_row("h1", "hours.monday", "09:30–17:30"), si_row("h2", "hours.sunday", "closed")],
+                               [mark("h1", "accept"), mark("h2", "accept")])
+        self.assertEqual([e["address"] for e in entries], ["09:30–17:30", "closed"])
+
+    def test_a_day_held_twice_writes_the_draft_spelling_once(self):
+        # MUST FAIL on a build that writes each row's own value: hours.monday (read from the template, normalised) and
+        # hours.mon (the sync print, as spelled) are one day, and the stale record that holds both must not conflict.
+        rows = [si_row("a", "hours.monday", "09:30–17:30"), si_row("b", "hours.mon", "9.30–17.30", "09:30–17:30"),
+                si_row("c", "hours.tuesday", "09:30–17:30")]
+        entries, _ = self.read(rows, [mark("a", "accept"), mark("b", "accept"), mark("c", "accept")])
+        self.assertEqual([(e["key"], e["address"]) for e in entries],
+                         [("opening_hours.mon", "9.30–17.30"), ("opening_hours.mon", "9.30–17.30"), ("opening_hours.tue", "09:30–17:30")])
+        planned = mod.plan(entries, {})
+        self.assertEqual([(r["key"], r["action"], r["address"]) for r in planned],
+                         [("opening_hours.mon", "WRITE", "9.30–17.30"), ("opening_hours.tue", "WRITE", "09:30–17:30")])
+
+    def test_an_edited_hours_value_is_written_as_edited(self):
+        entries, _ = self.read([si_row("h1", "hours.monday", "9.30–17.30", "09:30–17:30")], [mark("h1", "edit:9am to 5.30pm")])
+        self.assertEqual([e["address"] for e in entries], ["9am to 5.30pm"])
 
     def test_missing_site_info_section_raises(self):
         p = Path(tempfile.mkdtemp()) / "intake.json"

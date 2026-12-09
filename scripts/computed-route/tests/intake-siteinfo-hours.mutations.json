@@ -1,0 +1,10 @@
+[
+	{ "file": "lib/intake-siteinfo-shape.mjs", "find": "const at = m.index + m[ 0 ].search( /\\d/ );", "replace": "const at = m.index;", "why": "the day name is part of the written times" },
+	{ "file": "lib/intake-siteinfo-shape.mjs", "find": "out[ d ] = out[ d ] ? `${ out[ d ] }, ${ written }` : written", "replace": "out[ d ] = written", "why": "a day's second range replaces its first" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "add( `hours.${ day }`, written,", "replace": "add( `hours.${ day }`, parseHoursText( hoursText )[ day ],", "why": "the template label's hours reach the row as minute pairs, with no spelling" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "if ( Array.isArray( g.value ) && 'string' === typeof c.raw ) {", "replace": "if ( false ) {", "why": "the minute pairs read first keep the row's value" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "\t\treturn edited;\n\t}\n\tconst spelled", "replace": "\t\treturn check.normalised;\n\t}\n\tconst spelled", "why": "an edit mark's words are replaced by the normalised form" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": " && x !== row.normalised )", "replace": " )", "why": "the row's own normalised value counts as a spelling" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "return spelled ?? ( 'string' === typeof row.value ? row.value : check.normalised );", "replace": "return check.normalised;", "why": "hours are written normalised again" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "keyOf( x.key ) === keyOf( row.key ) && ", "replace": "", "why": "another day's spelling is taken" }
+]

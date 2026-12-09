@@ -9,8 +9,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { proposeSiteInfo, group, handoverFor, handoverTargets, provisionDryRun, parseSyncPrint, linkCandidate, titleCandidates } from '../lib/intake-siteinfo.mjs';
-import { emailShape, phoneShape, socialKey, validate, parseHoursText } from '../lib/intake-siteinfo-shape.mjs';
+import { proposeSiteInfo, group, handoverFor, hoursValue, handoverTargets, provisionDryRun, parseSyncPrint, linkCandidate, titleCandidates } from '../lib/intake-siteinfo.mjs';
+import { emailShape, phoneShape, socialKey, validate, parseHoursText, hoursWritten } from '../lib/intake-siteinfo-shape.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const FIX = path.join( HERE, 'fixtures', 'intake-siteinfo' );
@@ -135,7 +135,7 @@ test( 'MUST FAIL: handoverFor keeps the provisioning keys and maps hours to open
 		{ owner: 'site-info', key: 'email', address: 'info@acme-bakery.co.uk', ref: 'siteinfo:email' },
 		{ owner: 'site-info', key: 'socials.instagram', address: 'https://www.instagram.com/acmebakery', ref: 'siteinfo:socials.instagram' },
 		{ owner: 'site-info', key: 'address', address: '12 Market Street, Birmingham B1 1AA', ref: 'siteinfo:address' },
-		{ owner: 'site-info', key: 'opening_hours.mon', address: '09:00–17:30', ref: 'siteinfo:hours.monday' },
+		{ owner: 'site-info', key: 'opening_hours.mon', address: '9.00-17.30', ref: 'siteinfo:hours.monday' },
 	] );
 	assert.deepEqual( notApplied, [] );
 	assert.equal( handoverTargets( 'hours.mon-fri' ), null, 'only an exact day name maps' );
@@ -206,4 +206,48 @@ test( 'MUST FAIL: a confirmed site title goes to blogname and a tagline to Site 
 		{ owner: 'site-info', key: 'tagline', address: 'Handmade lactation cookies', ref: 'siteinfo:tagline' },
 		{ owner: 'wp-option', key: 'blogdescription', address: 'Handmade lactation cookies', ref: 'siteinfo:tagline' },
 	] );
+} );
+
+// Site Info holds the times as the draft spells them; the normalised form ("09:30–17:30") is only how two readings of the same
+// hours are told equal, and what a row holds when the draft gives no spelling (a minute-pair getter).
+const HOURS = proposeSiteInfo( { folder: path.join( FIX, 'export-hours' ), syncPrint: { 'Site.dc.html': '' }, routing: { links: [] } } );
+
+test( 'MUST FAIL: hoursWritten gives each day its times as the draft spells them', () => {
+	assert.deepEqual( hoursWritten( 'Mon–Sat 9.30–17.30' ), { monday: '9.30–17.30', tuesday: '9.30–17.30', wednesday: '9.30–17.30', thursday: '9.30–17.30', friday: '9.30–17.30', saturday: '9.30–17.30' } );
+	assert.deepEqual( hoursWritten( 'Mon-Fri 9:30am - 5pm, Sat 10-3' ), { monday: '9:30am - 5pm', tuesday: '9:30am - 5pm', wednesday: '9:30am - 5pm', thursday: '9:30am - 5pm', friday: '9:30am - 5pm', saturday: '10-3' } );
+	assert.deepEqual( hoursWritten( 'Fri 9.30–12, Fri 2–5' ), { friday: '9.30–12, 2–5' } );
+	assert.equal( hoursWritten( 'Collections by arrangement' ), null );
+	assert.deepEqual( Object.keys( hoursWritten( 'Mon–Sat 9.30–17.30' ) ), Object.keys( parseHoursText( 'Mon–Sat 9.30–17.30' ) ), 'the same days as parseHoursText' );
+} );
+
+test( 'MUST FAIL: hours printed as text keep the draft spelling in the row and reach Site Info in it, the normalised form kept to compare', () => {
+	assert.deepEqual( HOURS.gaps, [] );
+	const mon = row( 'siteinfo:hours.monday', HOURS );
+	assert.equal( mon.value, '9.30–17.30' );
+	assert.equal( mon.normalised, '09:30–17:30' );
+	assert.equal( row( 'siteinfo:hours.sunday', HOURS ).value, '10am-2pm' );
+	const { entries } = handoverFor( [ mon, row( 'siteinfo:hours.sunday', HOURS ) ] );
+	assert.deepEqual( entries.map( ( e ) => [ e.key, e.address ] ), [ [ 'opening_hours.mon', '9.30–17.30' ], [ 'opening_hours.sun', '10am-2pm' ] ] );
+} );
+
+test( 'negative control: hours the draft holds only as minute pairs stay in the normalised form', () => {
+	const bare = proposeSiteInfo( { folder: EXPORT, syncPrint: { 'Site.dc.html': '' } } );
+	assert.equal( row( 'siteinfo:hours.monday', bare ).value, '09:00–17:30' );
+	assert.equal( handoverFor( [ row( 'siteinfo:hours.monday', bare ) ] ).entries[ 0 ].address, '09:00–17:30' );
+	assert.equal( group( [ { key: 'hours.monday', raw: [ [ 540, 1050 ] ], source: 'a', draftId: '1' } ] ).rows[ 0 ].value, '09:00–17:30' );
+} );
+
+test( 'MUST FAIL: a spelling the draft prints joins the row of the same hours read from its code and replaces the minute pairs', () => {
+	const rows = ( order ) => group( order.map( ( raw, i ) => ( { key: 'hours.monday', raw, source: `s${ i }`, draftId: `d${ i }` } ) ) ).rows;
+	for ( const order of [ [ [ [ 570, 1050 ] ], '9.30–17.30' ], [ '9.30–17.30', [ [ 570, 1050 ] ] ] ] ) {
+		assert.deepEqual( rows( order ).map( ( r ) => [ r.value, r.normalised, r.sources.length ] ), [ [ '9.30–17.30', '09:30–17:30', 2 ] ] );
+	}
+} );
+
+test( 'MUST FAIL: a record that holds one day twice (hours.monday and hours.mon, written before the fold) writes the draft spelling once, and an edit mark its own words', () => {
+	const rec = ( key, value ) => ( { rowId: `siteinfo:${ key }`, key, value, normalised: '09:30–17:30', valid: true } );
+	assert.deepEqual( handoverFor( [ rec( 'hours.monday', '09:30–17:30' ), rec( 'hours.monday', '9.30–17.30' ) ] ).entries, [], 'two confirmed values for one key is still a conflict' );
+	assert.equal( hoursValue( { normalised: '09:30–17:30' }, rec( 'hours.monday', '09:30–17:30' ), [ rec( 'hours.monday', '09:30–17:30' ), rec( 'hours.mon', '9.30–17.30' ) ] ), '9.30–17.30' );
+	assert.equal( hoursValue( { normalised: '09:30–17:30' }, rec( 'hours.monday', '09:30–17:30' ), [ rec( 'hours.monday', '09:30–17:30' ), rec( 'hours.tuesday', '9.30–17.30' ) ] ), '09:30–17:30', 'another day\'s spelling is not borrowed' );
+	assert.equal( handoverFor( [ { ...rec( 'hours.monday', '9.30–17.30' ), mark: 'edit:9am-5.30pm' } ] ).entries[ 0 ].address, '9am-5.30pm' );
 } );

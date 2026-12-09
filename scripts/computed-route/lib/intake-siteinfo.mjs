@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url';
 import { attrOf, evalStr, keyName, resolveName, snippet } from './intake-ast.mjs';
 import { loadExport, readRouting } from './intake-routing.mjs';
 import { brandRegistry } from './brand-registry.mjs';
-import { DAYS, POSTCODE, samePlace, validate, socialKey, brandByLabel, locator, textRuns, parseHoursText } from './intake-siteinfo-shape.mjs';
+import { DAYS, POSTCODE, samePlace, validate, socialKey, brandByLabel, locator, textRuns, parseHoursText, hoursWritten } from './intake-siteinfo-shape.mjs';
 import { readHead } from './intake-head.mjs';
 
 export const COVERAGE_WRITES = [
@@ -148,9 +148,11 @@ function templateCandidates( d, loc, add ) {
 		for ( let k = i + 2; key && ! m[ 2 ] && runs[ k ]?.joined; k++ ) {
 			value = `${ value.replace( /,$/, '' ) }, ${ runs[ k ].text }`;
 		}
-		const days = 'hours' === key && value && ! value.includes( '{{' ) ? parseHoursText( value ) : null;
+		const hoursText = 'hours' === key && value && ! value.includes( '{{' ) ? value : null;
+		const days = hoursText && parseHoursText( hoursText ) ? hoursWritten( hoursText ) : null;
 		if ( days ) {
-			Object.entries( days ).forEach( ( [ day, ranges ] ) => add( `hours.${ day }`, ranges, `template label "${ m[ 1 ] }"`, loc.tag( d, r.tag ) ) );
+			// Each day's times as the draft spells them ("9.30–17.30"), which Site Info then holds.
+			Object.entries( days ).forEach( ( [ day, written ] ) => add( `hours.${ day }`, written, `template label "${ m[ 1 ] }"`, loc.tag( d, r.tag ) ) );
 		} else if ( key && value ) {
 			add( key, value, `template label "${ m[ 1 ] }"`, loc.tag( d, r.tag ) );
 		} else if ( POSTCODE.test( r.text ) && ! r.text.includes( '{{' ) && ! ( key && m[ 2 ] ) ) {
@@ -284,6 +286,10 @@ export function group( found ) {
 		const v = validate( c.key, c.raw );
 		const id = `${ c.key }\u0001${ v.valid ? v.normalised : `!${ JSON.stringify( c.raw ) }` }`;
 		const g = groups.get( id ) || { key: c.key, value: c.raw, normalised: v.normalised, sources: [], valid: v.valid, reason: v.reason };
+		// Hours read from the draft's code are minute pairs with no spelling; times the draft prints as text keep its spelling.
+		if ( Array.isArray( g.value ) && 'string' === typeof c.raw ) {
+			g.value = c.raw;
+		}
 		if ( 'phone' === c.key && /\s/.test( c.raw ) && ! /\s/.test( g.value ) ) {
 			g.value = c.raw;
 		}
@@ -336,6 +342,17 @@ export function handoverTargets( key ) {
 	return provisionKeys().includes( key ) ? [ { owner: 'site-info', key } ] : null;
 }
 
+// The value Site Info holds for an hours row: the draft's spelling of its times ("9.30–17.30"), else the normalised form
+// ("09:30–17:30"). A row that is a spelling of the same hours as another (a weekday cut short, `hours.mon`, beside `hours.monday`)
+// takes the one spelling that is not the normalised form, so a run that reads the same hours twice still writes one value.
+export function hoursValue( check, row, rows, edited = null ) {
+	if ( null !== edited ) {
+		return edited;
+	}
+	const spelled = [ row, ...rows.filter( ( x ) => keyOf( x.key ) === keyOf( row.key ) && x.normalised === row.normalised ) ].map( ( x ) => x.value ).find( ( x ) => 'string' === typeof x && x !== row.normalised );
+	return spelled ?? ( 'string' === typeof row.value ? row.value : check.normalised );
+}
+
 // The handover entries for the confirmed rows ({ owner, key, address, ref }, owner `site-info` or `wp-option`) and the
 // rows not applied, each with its reason. A row's `mark` (Appendix C) is honoured: `drop` is not applied,
 // `edit:<value>` replaces it.
@@ -356,7 +373,7 @@ export function handoverFor( confirmedRows ) {
 			notApplied.push( { rowId: r.rowId, key: r.key, reason } );
 			continue;
 		}
-		const value = r.key.startsWith( 'hours.' ) ? check.normalised : edited ?? ( 'email' === r.key ? r.normalised : r.value );
+		const value = r.key.startsWith( 'hours.' ) ? hoursValue( check, r, live, edited ) : edited ?? ( 'email' === r.key ? r.normalised : r.value );
 		const address = 'phone' === r.key ? String( value ).replace( /^tel:/i, '' ) : value;
 		targets.forEach( ( t ) => entries.push( { ...t, address, ref: r.rowId } ) );
 	}

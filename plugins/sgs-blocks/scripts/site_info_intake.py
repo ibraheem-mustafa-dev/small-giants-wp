@@ -4,7 +4,9 @@ site_info_intake.py: the confirmed Site Info proposal from intake as provision-s
 Intake (scripts/computed-route/lib/intake-siteinfo.mjs) writes `siteInfo.rows[]` ({ rowId, key, value, normalised })
 into intake.json, and Bean's review marks sit in `review[]` ({ rowId, rowType: 'site-info', mark }). A row reaches
 the handover only through its mark:
-  - `accept`          the row's value (an email's or a day's hours in their normalised form, as intake's handoverFor() does);
+  - `accept`          the row's value (an email in its normalised form; a day's hours as the draft spells its times,
+                      "9.30–17.30", and in the normalised form, "09:30–17:30", only when the draft gives no spelling,
+                      as intake's handoverFor() does);
   - `edit:<value>`    the edited value replaces the row's;
   - `drop`            not applied;
   - missing or empty  refused: an unreviewed row is never written;
@@ -59,11 +61,20 @@ def _value_for(row: dict, mark: str) -> tuple[str | None, str]:
         return None, f"unknown review mark {mark!r}"
     if row.get("valid") is False:
         return None, f"intake refused it: {row.get('reason') or 'failed shape validation'}"
-    tidy = row.get("key") == "email" or str(row.get("key")).startswith("hours.")
-    value = row.get("normalised") if tidy else row.get("value")
+    value = row.get("normalised") if row.get("key") == "email" else row.get("value")
+    if str(row.get("key")).startswith("hours.") and not (isinstance(value, str) and value.strip()):
+        value = row.get("normalised")
     if not isinstance(value, str) or not value.strip():
         return None, "row holds no text value"
     return value, ""
+
+
+def _spelling(row: dict) -> str | None:
+    """The draft's own spelling of an hours row's times, or None when the row only holds the normalised form."""
+    value = row.get("value")
+    if isinstance(value, str) and value.strip() and value != row.get("normalised"):
+        return value
+    return None
 
 
 def read_intake(path: Path) -> tuple[list[dict], list[dict]]:
@@ -96,6 +107,12 @@ def read_intake(path: Path) -> tuple[list[dict], list[dict]]:
         if value is None:
             refused.append({"rowId": row_id, "key": key, "reason": reason})
             continue
+        if mark.strip() == "accept" and str(row["key"]).startswith("hours.") and _spelling(row) is None:
+            # Two rows for one day (`hours.monday` and `hours.mon`) that read the same hours: the draft's spelling wins over the
+            # normalised form, so a run that reads the hours twice writes one value.
+            same = [s for r in site_info["rows"] if isinstance(r, dict) and r is not row and site_info_key(str(r.get("key"))) == key
+                    and r.get("normalised") == row.get("normalised") for s in [_spelling(r)] if s]
+            value = same[0] if same else value
         entries += entries_for(row["key"], value, row_id, str(path))
     return entries, refused
 

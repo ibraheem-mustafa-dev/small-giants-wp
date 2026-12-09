@@ -170,14 +170,11 @@ const toMin = ( h, m, ap, apEnd ) => {
 	return hh * 60 + Number( m || 0 );
 };
 
-// Hours text ("Mon-Fri 9:30am-5pm, Sat 10-3"): { day: ranges } for every day it names, or null when it names none.
-// `day` pins a value with no day names to that day ("9.30-17.30" printed for opening_hours.monday).
-export function parseHoursText( text, day = null ) {
+// The ranges one hours text names, each with the days it covers (a span, a single day, or the pinned `day` when the text names
+// none), its range in minutes from midnight and its time part as the draft wrote it ("9.30–17.30").
+function scanHours( text, day ) {
 	const t = String( text ).toLowerCase().replace( /[–—]/g, '-' );
-	if ( day && /^\s*closed\s*$/.test( t ) ) {
-		return { [ day ]: [] };
-	}
-	const out = {};
+	const found = [];
 	const span = String.raw`(sun|mon|tue|wed|thu|fri|sat)[a-z]*`;
 	const re = new RegExp( `(?:${ span }(?:\\s*(?:-|to)\\s*${ span })?\\s*:?\\s*)?${ TIME }\\s*(?:-|to)\\s*${ TIME }`, 'g' );
 	for ( const m of t.matchAll( re ) ) {
@@ -191,8 +188,31 @@ export function parseHoursText( text, day = null ) {
 		if ( ! m[ 5 ] && m[ 8 ] && range[ 0 ] >= range[ 1 ] ) {
 			range[ 0 ] -= 720;
 		}
-		days.forEach( ( d ) => ( out[ d ] = [ ...( out[ d ] || [] ), range ] ) );
+		// A day name holds no digit, so the time part starts at the match's first digit; the text is as long as its lowercase.
+		const at = m.index + m[ 0 ].search( /\d/ );
+		found.push( { days, range, written: String( text ).slice( at, m.index + m[ 0 ].length ).trim() } );
 	}
+	return found;
+}
+
+// Hours text ("Mon-Fri 9:30am-5pm, Sat 10-3"): { day: ranges } for every day it names, or null when it names none.
+// `day` pins a value with no day names to that day ("9.30-17.30" printed for opening_hours.monday).
+export function parseHoursText( text, day = null ) {
+	const t = String( text ).toLowerCase();
+	if ( day && /^\s*closed\s*$/.test( t ) ) {
+		return { [ day ]: [] };
+	}
+	const out = {};
+	scanHours( text, day ).forEach( ( { days, range } ) => days.forEach( ( d ) => ( out[ d ] = [ ...( out[ d ] || [] ), range ] ) ) );
+	return Object.keys( out ).length ? out : null;
+}
+
+// The same days as parseHoursText, each with its times as the draft spells them: "Mon–Sat 9.30–17.30" is every day Monday to
+// Saturday "9.30–17.30", two ranges on one day "9.30–12, 2–5". The spelling is the draft's (Site Info's value is free text,
+// and the open-status display reads a dot or a colon, am or pm, a 24 hour clock alike), so the site prints the draft's own.
+export function hoursWritten( text ) {
+	const out = {};
+	scanHours( text, null ).forEach( ( { days, written } ) => days.forEach( ( d ) => ( out[ d ] = out[ d ] ? `${ out[ d ] }, ${ written }` : written ) ) );
 	return Object.keys( out ).length ? out : null;
 }
 

@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<x-dc>
+<main>
+  <div><div>Hours</div>Mon–Sat 9.30–17.30<br>Collections by arrangement</div>
+  <div><div>Opening hours</div>Sun 10am-2pm</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'home' };
+  get pages() { return { home: {} }; }
+  renderVals() { return {}; }
+}
+</script>
+</body></html>
