@@ -174,7 +174,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	const fontPx = Object.fromEntries( Object.entries( snaps ).map( ( [ w, s ] ) => [ w, parseFloat( s.styles?.[ 'font-size' ] ) ] ).filter( ( [ , v ] ) => v ) );
 	// A value that paints nothing at a width (lib/fill-prop.mjs::notPainted: a gap on a box laying out no flex or grid items,
 	// an outline or border side with no width, a decoration with no line, a 0s transition) is left out there and recorded
-	// as a settled row with its reason (notPaintedWhy), never dropped silently.
+	// as a settled row with its reason (notPaintedWhy), never dropped silently. A value left to the block's own layout because it
+	// is the initial value nothing declares is kept in `initials`: it writes nothing, but it still tells two layout settings' values
+	// apart when nothing else does (lib/resolve.mjs::resolveDiscovered).
+	const initials = {};
 	const allDrafts = Object.fromEntries( ( layer ? ids : [ ...new Set( [ ...ids, ...CONTEXT_PROPS, ...TIE_PROPS ] ) ] ).map( ( p ) => [ p, Object.fromEntries( Object.entries( draftOf( snaps, ( s ) => valueAt( s, p ) ) ).filter( ( [ w ] ) => {
 		if ( layer ) {
 			return true;
@@ -183,6 +186,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		const item = '' === target.slot ? nodeItemPaint( st.nodes, st.calFor, rec, p, Number( w ) ) : undefined;
 		if ( undeclaredInitial( p, valueAt( snaps[ w ], p ), st.reads.declared?.[ w ]?.[ target.id ] ?? null, item ?? defaultPaint( cal, target.slot, Number( w ), p ) ) ) {
 			settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ p } is its initial value, nothing in the draft's code declares it and the block's own default look paints the same, so the block's own layout stands` } );
+			( initials[ p ] ??= {} )[ w ] = valueAt( snaps[ w ], p );
 			return false;
 		}
 		if ( ! notPainted( p, snaps[ w ].styles || {}, snaps[ w ] ) ) {
@@ -357,7 +361,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			const s = t ? st.reads.widths?.[ w ]?.[ t.id ] : null;
 			return s && ! s.missing ? s.styles?.[ p ] : undefined;
 		};
-		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: allDrafts, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft ), declared: layer ? {} : { ...agreedDeclared( st, target, prop, draft, fontPx ), ...normalDeclared }, contextAt, drawnAt };
+		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft ), declared: layer ? {} : { ...agreedDeclared( st, target, prop, draft, fontPx ), ...normalDeclared }, contextAt, drawnAt };
 		// A path the block's fixture renders in a state at rest (target.state: the open unit's, lib/skeleton-child-slots.mjs::
 		// unitSlots) is resolved in that state first, so a setting of the state painting that path itself takes the read (an
 		// accordion's open shadow); otherwise (no setting of the state, or one that only reaches the path, such as the open

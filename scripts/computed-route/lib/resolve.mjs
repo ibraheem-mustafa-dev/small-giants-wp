@@ -381,7 +381,7 @@ export function defaultPaint( calibration, slot, prop, same = ( a, b ) => a === 
 // never prove an open or hover value. `owned` ({ attr: value }) names the settings a content writer decided from the draft
 // (an icon's source from its mark, lib/fill-icon.mjs): no other value of them is ever an answer, so a look the draft's own
 // element paints (an SVG's display) is never held by turning the icon into a source that draws no SVG.
-export function resolveDiscovered( { slot, prop, perWidth, siblings = {}, anyIndex = false, state = null, owned = null, drawnAt = null }, calibration ) {
+export function resolveDiscovered( { block = null, slot, prop, perWidth, siblings = {}, initials = {}, anyIndex = false, state = null, owned = null, drawnAt = null }, calibration ) {
 	const lp = ( p ) => ( anyIndex ? LOOSE( p ) : String( p ?? '' ) );
 	// The desktop tier is read at 1440 alone (FR-48-74): 1920 never stands in for it.
 	const at = ( pw, w ) => pw[ w ];
@@ -410,9 +410,12 @@ export function resolveDiscovered( { slot, prop, perWidth, siblings = {}, anyInd
 	// A sibling property another setting of the block was measured painting at the draft's value on the row's element (its
 	// enumReads: sgs/trust-bar's flexWrap nowrap on the root) is written by that setting whichever value this one takes, so
 	// it is no evidence for or against a value.
-	const heldBySetting = ( attr, p2, pw ) => Object.keys( pw ).length > 0 && Object.entries( calibration?.settings || {} ).some( ( [ other, s ] ) => other !== attr
+	// A property a value of this setting records at exactly another setting's default on the same element (a flex layout's
+	// `flex-wrap: wrap`, the wrap setting's block.json default) is that setting showing through, which it writes differently
+	// when the draft asks: no evidence for or against any value (lib/resolve.mjs::shownThrough).
+	const heldBySetting = ( attr, p2, pw ) => Object.keys( pw ).length > 0 && ( Object.entries( calibration?.settings || {} ).some( ( [ other, s ] ) => other !== attr
 		&& ( s?.slots || [ s?.slot ] ).map( lp ).includes( lp( slot ) )
-		&& Object.values( s?.enumReads || {} ).some( ( reads ) => reads?.[ p2 ] && fits( reads[ p2 ], pw ) ) );
+		&& Object.values( s?.enumReads || {} ).some( ( reads ) => reads?.[ p2 ] && fits( reads[ p2 ], pw ) ) ) || shownThrough( { block, slot, lp, same, calibration }, attr, p2 ) );
 	const options = [];
 	for ( const [ attr, props ] of Object.entries( calibration?.discovered || {} ) ) {
 		const d = props[ prop ];
@@ -451,11 +454,54 @@ export function resolveDiscovered( { slot, prop, perWidth, siblings = {}, anyInd
 	}
 	const bestOwn = Math.max( ...options.map( ( o ) => o.score[ 0 ] ) );
 	const best = Math.max( ...options.filter( ( o ) => o.score[ 0 ] === bestOwn ).map( ( o ) => o.score[ 1 ] ) );
-	const top = options.filter( ( o ) => o.score[ 0 ] === bestOwn && o.score[ 1 ] === best );
+	let top = options.filter( ( o ) => o.score[ 0 ] === bestOwn && o.score[ 1 ] === best );
+	if ( top.length > 1 ) {
+		top = initialTie( top, { slot, lp, rowWidths, siblings, initials, block, baseOf, same, calibration } );
+	}
 	if ( top.length > 1 ) {
 		return { gap: 'ambiguous', detail: `${ top.map( ( o ) => `${ o.attr }=${ o.value || '(none)' }` ).join( ', ' ) } all give ${ prop } on "${ slot }"` };
 	}
 	return { writes: [ { attr: top[ 0 ].attr, value: top[ 0 ].value, merge: 'replace' } ] };
+}
+
+// Whether a value of discovered setting `attr` records `p2` on the row's element at exactly what another setting placed on that
+// element paints by default (its block.json default; a per-device default's desktop tier): that is the other setting showing
+// through, which it can write differently, so `p2` says nothing about `attr` (a flex layout's `flex-wrap: wrap` is the wrap
+// setting's default). Values are compared as written: a setting whose values are not CSS keywords never matches.
+export function shownThrough( { block, slot, lp, same, calibration }, attr, p2 ) {
+	const schema = block ? blockSchema( block ) || {} : {};
+	const defaultOf = ( name ) => {
+		const d = schema[ name ]?.default;
+		return d && 'object' === typeof d ? d.desktop : d;
+	};
+	const others = Object.entries( calibration?.settings || {} ).filter( ( [ other, s ] ) => other !== attr && s?.property === p2
+		&& ( s.slots || [ s.slot ] ).map( lp ).includes( lp( slot ) ) && 'string' === typeof defaultOf( other ) && '' !== defaultOf( other ) );
+	const entry = calibration?.discovered?.[ attr ]?.[ p2 ];
+	if ( ! others.length || ! ( entry?.slots || [] ).map( lp ).includes( lp( slot ) ) ) {
+		return false;
+	}
+	return Object.values( entry.values || {} ).some( ( rec ) => Object.keys( rec || {} ).length > 0 && others.some( ( [ other ] ) => Object.values( rec ).every( ( v ) => same( v, defaultOf( other ) ) ) ) );
+}
+
+// The last tie rule of resolveDiscovered: the draft's whole read of the row's element decides, the values it holds at their
+// initial value with nothing declaring them (`initials`, which Fill otherwise leaves to the block's own layout) included, since
+// an explicit initial value that tells two settings' values apart is evidence (a flex row's `flex-direction: row` against a
+// stack's recorded column). A property another setting shows through on (shownThrough) is no evidence. The values matching the
+// draft on the most remaining properties stay tied; all of `top` when none tells them apart.
+function initialTie( top, { slot, lp, rowWidths, siblings, initials, block, baseOf, same, calibration } ) {
+	const read = { ...initials, ...siblings };
+	const onSlot = ( e ) => ( e?.slots || [] ).map( lp ).includes( lp( slot ) );
+	const props = [ ...new Set( top.flatMap( ( o ) => Object.keys( calibration.discovered[ o.attr ] || {} ).filter( ( p2 ) => onSlot( calibration.discovered[ o.attr ][ p2 ] ) && read[ p2 ] ) ) ) ];
+	const evidence = props.filter( ( p2 ) => ! top.some( ( o ) => shownThrough( { block, slot, lp, same, calibration }, o.attr, p2 ) ) );
+	const fitsAt = ( o, p2 ) => {
+		const rec = calibration.discovered[ o.attr ]?.[ p2 ]?.values?.[ o.value ] || {};
+		const base = baseOf( p2 );
+		const ws = rowWidths.filter( ( w ) => undefined !== read[ p2 ][ w ] );
+		return ws.every( ( w ) => undefined !== ( rec[ w ] ?? base[ w ] ) && same( rec[ w ] ?? base[ w ], read[ p2 ][ w ] ) );
+	};
+	const scored = top.map( ( o ) => ( { o, n: evidence.filter( ( p2 ) => fitsAt( o, p2 ) ).length } ) );
+	const most = Math.max( ...scored.map( ( s ) => s.n ) );
+	return scored.filter( ( s ) => s.n === most ).map( ( s ) => s.o );
 }
 
 // What a discovered setting's value changes on an element (calibration.discovered): { prop: { width: value } } for every
