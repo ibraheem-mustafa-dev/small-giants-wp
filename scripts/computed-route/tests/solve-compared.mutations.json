@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/solve-compared.mjs",
+		"find": "return c.compared ? null :",
+		"replace": "return true ? null :",
+		"why": "a Solve that compared nothing passes"
+	},
+	{
+		"file": "lib/solve-compared.mjs",
+		"find": "pair?.draft?.missing ? 'draft' :",
+		"replace": "false ? 'draft' :",
+		"why": "an element missing on the draft counts as compared"
+	},
+	{
+		"file": "lib/solve-compared.mjs",
+		"find": "pair?.live?.missing ? 'live' :",
+		"replace": "false ? 'live' :",
+		"why": "an element missing on the live page counts as compared"
+	},
+	{
+		"file": "lib/solve-compared.mjs",
+		"find": "if ( name.startsWith( '(' ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the walker's own state row counts as a compared pair"
+	},
+	{
+		"file": "lib/solve-compared.mjs",
+		"find": "return bare.length ?",
+		"replace": "return false ?",
+		"why": "a width nothing was compared at is never named"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "const empty = nothingCompared( report );",
+		"replace": "const empty = null;",
+		"why": "solve.mjs never asks whether it compared anything"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "${ uncomparedWidths( report ) }",
+		"replace": "",
+		"why": "the summary leaves out a width nothing was compared at"
+	}
+]

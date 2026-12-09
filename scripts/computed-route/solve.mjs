@@ -39,6 +39,7 @@ import { walkerLintFault } from './lib/walker-lint.mjs';
 import { hopCanvasSettable } from './lib/cite-emission.mjs';
 import { solveLoopBody } from './lib/solve-loop-body.mjs';
 import { solveLoop } from './lib/solve-loop.mjs';
+import { nothingCompared, uncomparedWidths } from './lib/solve-compared.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
 import { journalFile, readJournal, resumeFrom, writeJournal } from './lib/solve-journal.mjs';
 import { assertScratchRunPlace, assertUnprotected, readTargets, secretsPath, surfaceOnSite, targetOf } from './lib/site-targets.mjs';
@@ -625,9 +626,14 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		const cl = writeConfirmLive( outDir, path.resolve( flag( '--fill-report' ) ), report, { stateMap: s.states, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site: s.site } } );
 		console.log( confirmLiveLine( cl ) );
 	}
-	console.log( `solve ${ surface }: ${ allWrites.length } writes over ${ rounds } round(s); hardcode ${ classes.hardcode.length }, missing ${ classes.missing.length }, unresolved ${ classes.unresolved.length }, derived ${ classes.derived.length }, unmapped-state ${ unmappedState }, handover ${ handover.length }; wrong writes ${ wrong.length } (settings ${ settingRatio( wrong, allWrites ).wrong } of ${ settingRatio( wrong, allWrites ).total }). Report: ${ path.join( outDir, 'solve-report.md' ) }` );
+	console.log( `solve ${ surface }: ${ allWrites.length } writes over ${ rounds } round(s); hardcode ${ classes.hardcode.length }, missing ${ classes.missing.length }, unresolved ${ classes.unresolved.length }, derived ${ classes.derived.length }, unmapped-state ${ unmappedState }, handover ${ handover.length }; wrong writes ${ wrong.length } (settings ${ settingRatio( wrong, allWrites ).wrong } of ${ settingRatio( wrong, allWrites ).total })${ uncomparedWidths( report ) }. Report: ${ path.join( outDir, 'solve-report.md' ) }` );
 	if ( buildFailed ) {
 		console.error( `solve ${ surface }: the build failed in round ${ buildFailed.round }, so the post does not hold the tree file` );
+		process.exitCode = 1;
+	}
+	const empty = nothingCompared( report );
+	if ( empty ) {
+		console.error( `solve ${ surface }: ${ empty }` );
 		process.exitCode = 1;
 	}
 }

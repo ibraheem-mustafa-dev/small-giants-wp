@@ -47,6 +47,16 @@ test( 'MUST FAIL: the surface draft is served from the manifest\'s folder and it
 	fs.rmSync( repo, { recursive: true, force: true } );
 } );
 
+test( 'MUST FAIL: the route is read from the base config when the surface\'s full config only imports it', async () => {
+	const repo = repoWith( { ...ENTRY, walkerFull: 'qa/parity/about.fill.mjs' } );
+	fs.writeFileSync( path.join( repo, 'sites', 'acme', 'build', 'qa', 'parity', 'about.fill.mjs' ), "import base from './about.fill-base.mjs';\nexport default { ...base };\n" );
+	const serve = async () => ( { url: 'http://127.0.0.1:61000/', close: () => {} } );
+	assert.equal( ( await serveSurfaceDraft( { repo, client: 'acme', key: 'about', assertPage: ( f ) => f, serve } ) ).url, 'http://127.0.0.1:61000/#/about' );
+	fs.writeFileSync( path.join( repo, 'sites', 'acme', 'build', 'qa', 'parity', 'about.fill.mjs' ), configText.replace( '#/about', '#/own' ) );
+	assert.equal( ( await serveSurfaceDraft( { repo, client: 'acme', key: 'about', assertPage: ( f ) => f, serve } ) ).url, 'http://127.0.0.1:61000/#/own', 'a full config that records its own address keeps it' );
+	fs.rmSync( repo, { recursive: true, force: true } );
+} );
+
 test( 'MUST FAIL: Solve is launched with the draft address in SGS_DRAFT_URL and the draft server is closed after it, even when the launch throws', async () => {
 	const repo = repoWith( ENTRY );
 	const events = [];

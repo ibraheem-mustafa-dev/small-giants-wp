@@ -30,9 +30,9 @@ export async function serveSurfaceDraft( { repo, client, key, serve = serveDraft
 	if ( ! entry?.draftDir ) {
 		return null;
 	}
-	const walker = entry.walkerFull || entry.walker;
-	const walkerFile = walker ? path.join( build, walker ) : null;
-	const recorded = walkerFile && fs.existsSync( walkerFile ) ? recordedDraftUrl( fs.readFileSync( walkerFile, 'utf8' ) ) : null;
+	// The full config (`<surface>.fill.mjs`) imports the base one, which is where Fill writes the address: the first that records one.
+	const files = [ entry.walkerFull, entry.walker ].filter( Boolean ).map( ( f ) => path.join( build, f ) ).filter( ( f ) => fs.existsSync( f ) );
+	const recorded = files.map( ( f ) => recordedDraftUrl( fs.readFileSync( f, 'utf8' ) ) ).find( Boolean ) ?? null;
 	const server = await serve( assertPage( path.join( repo, entry.draftDir ), entry.draftIndex ?? null ), { index: entry.draftIndex ?? null } );
 	// A server whose address cannot be read is closed before the error goes on: nobody holds its close.
 	try {
