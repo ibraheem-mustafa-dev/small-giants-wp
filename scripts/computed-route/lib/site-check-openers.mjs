@@ -10,6 +10,7 @@
 //   measured nothing, and fails (`walkUnmeasured`).
 import fs from 'fs';
 import { OPENABLE } from './intake-pagemap-openers.mjs';
+import { notApplicableWidths } from './solve-compared.mjs';
 
 // In-page: the in-page anchors the page's links and modal-open controls point at, the anchors of the frames it holds, and
 // `present`, the linked anchors some element of the page carries as its id or name, as written or percent-decoded (where the browser scrolls a link to).
@@ -64,10 +65,10 @@ export function refusedRuns( report ) {
 // Why a walker report (scripts/parity/draft-live-walk.mjs report.json) fails, or null. Only pairs the draft shows in the run
 // count (a state the draft does not show at that width is no absence): a run fails when the surface's first such pair, its
 // root, is missing on the live side; a missing child is a parity row of the report. A refused run holds only its `(state)`
-// row, so it has no root to find missing (refusedRuns names it).
+// row, so it has no root to find missing (refusedRuns names it); a width not applicable holds no pair at all.
 export function walkAbsent( report ) {
 	for ( const run of report?.runs || [] ) {
-		if ( run.refused ) {
+		if ( run.refused || run.notApplicable ) {
 			continue;
 		}
 		const root = Object.entries( run.pairs || {} ).find( ( [ name, p ] ) => ! /^\(/.test( name ) && p?.draft && ! p.draft.missing );
@@ -82,7 +83,10 @@ export function walkAbsent( report ) {
 // rest on either side), so no root was found missing or present and the surface was never compared. Runs with nothing to trigger
 // are settled runs, not refused ones, and a report with no runs is left to the walk step's own error.
 export function walkUnmeasured( report ) {
-	const runs = report?.runs || [];
+	const runs = ( report?.runs || [] ).filter( ( run ) => ! run.notApplicable );
+	if ( report?.runs?.length && ! runs.length ) {
+		return `the surface was never compared${ notApplicableWidths( report ) }`.slice( 0, 500 );
+	}
 	return runs.length && runs.every( ( run ) => run.refused ) ? `the walker refused all ${ runs.length } run${ 1 === runs.length ? '' : 's' } and measured nothing, so the surface was never compared: ${ refusedRuns( report ).join( '; ' ) }`.slice( 0, 500 ) : null;
 }
 
@@ -100,5 +104,6 @@ export function walkChecked( reportFile, said ) {
 		throw Object.assign( new Error( `walk failed: ${ unmeasured }` ), { failureClass: 'not-at-rest' } );
 	}
 	const refused = refusedRuns( report );
-	return refused.length ? `${ said }; ${ refused.length } state run${ 1 === refused.length ? '' : 's' } not measured, left as open rows: ${ refused.join( '; ' ) }`.slice( 0, 600 ) : said;
+	const there = `${ said }${ notApplicableWidths( report ) }`;
+	return refused.length ? `${ there }; ${ refused.length } state run${ 1 === refused.length ? '' : 's' } not measured, left as open rows: ${ refused.join( '; ' ) }`.slice( 0, 900 ) : there;
 }

@@ -20,6 +20,7 @@ import { currentAttrJobs, readCurrentAttr } from './fill-current-attr.mjs';
 import { collectMany } from './fill-read-collect.mjs';
 import { standInJobs } from './region-stand-in.mjs';
 import { openState } from './fill-open.mjs';
+import { controlsInPage } from './opener-offered.mjs';
 import { fireScrollReveals } from './scroll-reveals.mjs';
 import { showBranches } from './fill-data-branches.mjs';
 import { setDraftState, snapshotDraftState, restoreDraftState, draftStateChanged } from './intake-state.mjs';
@@ -210,11 +211,12 @@ async function openPage( browser, devices, { url, open, opener = null, width, or
 	// A section the draft's script holds hidden until it scrolls into view is read after its reveal ran (lib/scroll-reveals.mjs).
 	await fireScrollReveals( page );
 	// The runtime has mounted its components by now: a state is set on a live instance, never before it exists.
+	const controls = opener?.state ? await page.evaluate( controlsInPage, { component: opener.component, root: opener.root ?? null } ) : null;
 	const opened = opener?.state ? await openState( page, opener, width ) : null;
 	opened && await settleAnimations( page, { floor: 300 } );
 	// The data branches the surface's inventory read show for this read too (lib/fill-data-branches.mjs).
 	await showBranches( page, branches ) && await settleAnimations( page, { floor: 300 } );
-	return { ctx, page, h, opened };
+	return { ctx, page, h, opened, controls };
 }
 
 // What every read of the draft returns:
@@ -232,7 +234,8 @@ async function openPage( browser, devices, { url, open, opener = null, width, or
 //                         `scIf` rows) it also holds the looks behind each set-state sc-if (lib/fill-logic-state.mjs::readLogicStates)
 //                         in the same shape, and `logicGaps`; with `currentGroups` (lib/fill-current-item.mjs::currentItemGroups) it holds
 //                         the current-item looks of a repeated list too.
-//   opener                { widths: { [width]: openState's verdict } } when `opener` (lib/fill-open.mjs::stateOpener) is given: the draft
+//   opener                { widths: { [width]: openState's verdict }, controls: { [width]: the controls the page at rest shows before the
+//                         state is set, lib/opener-offered.mjs::controlsInPage } } when `opener` (lib/fill-open.mjs::stateOpener) is given: the draft
 //                         is read with its state open, at the widths where the state's surface renders; a width it does not render at
 //                         is not read (every target missing there) and a state that rendered nowhere leaves every read missing.
 //   failures              [{ id, owner (the node index), width, read: 'declared', reason }] each declared read that threw,
@@ -248,7 +251,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 	// The read also stamps each stand-in block's element as its own (lib/region-stand-in.mjs), reading nothing there.
 	const stamped = [ ...jobs, ...standInJobs( nodes ) ];
 	const browser = await chromium.launch( { headless, args: [ '--hide-scrollbars' ] } );
-	const result = { origin, widths: {}, declared: {}, declaredWritten: {}, sweep: {}, states: {}, failures: [], ...( opener ? { opener: { widths: {} } } : {} ) };
+	const result = { origin, widths: {}, declared: {}, declaredWritten: {}, sweep: {}, states: {}, failures: [], ...( opener ? { opener: { widths: {}, controls: {} } } : {} ) };
 	const aborted = new Set();
 	const emptyWidths = [];
 	const flexItems = {};
@@ -257,9 +260,10 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			const full = READ_WIDTHS.includes( width );
 			// A state with no usable key is refused before any page opens (lib/fill-open.mjs::stateOpener's `refused`).
 			const refusedAll = opener && ! opener.state;
-			const { ctx, page, opened } = refusedAll ? { ctx: null, page: null, opened: { reached: 0, rendered: 0, expected: 0, ok: false, reason: 'no usable state key' } } : await openPage( browser, devices, { url, open, opener, width, origin, external, mirror, aborted, branches } );
+			const { ctx, page, opened, controls } = refusedAll ? { ctx: null, page: null, opened: { reached: 0, rendered: 0, expected: 0, ok: false, reason: 'no usable state key' } } : await openPage( browser, devices, { url, open, opener, width, origin, external, mirror, aborted, branches } );
 			if ( opener ) {
 				result.opener.widths[ width ] = opened;
+				controls && ( result.opener.controls[ width ] = controls );
 				if ( ! opened.ok ) {
 					result.widths[ width ] = Object.fromEntries( jobs.map( ( j ) => [ j.id, { missing: true } ] ) );
 					full && ( result.declared[ width ] = {} );

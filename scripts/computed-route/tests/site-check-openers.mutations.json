@@ -5,5 +5,8 @@
 	{"file": "lib/site-check-openers.mjs", "find": "runs.length && runs.every( ( run ) => run.refused )", "replace": "false && runs.every( ( run ) => run.refused )", "why": "a walk that refused every run passes as if it measured something"},
 	{"file": "lib/site-check-openers.mjs", "find": "runs.length && runs.every( ( run ) => run.refused )", "replace": "runs.length && runs.some( ( run ) => run.refused )", "why": "one refused run beside measured ones fails the walk"},
 	{"file": "lib/site-check-openers.mjs", "find": "if ( unmeasured ) {\n\t\tthrow", "replace": "if ( false ) {\n\t\tthrow", "why": "walkChecked never fails an all-refused walk"},
-	{"file": "lib/site-check-openers.mjs", "find": "{ failureClass: 'not-at-rest' }", "replace": "{}", "why": "the all-refused failure is classed not-at-rest"}
+	{"file": "lib/site-check-openers.mjs", "find": "{ failureClass: 'not-at-rest' }", "replace": "{}", "why": "the all-refused failure is classed not-at-rest"},
+  {"file": "lib/site-check-openers.mjs", "find": "if ( report?.runs?.length && ! runs.length ) {", "replace": "if ( false ) {", "why": "a walk with no applicable width passes"},
+  {"file": "lib/site-check-openers.mjs", "find": ".filter( ( run ) => ! run.notApplicable );", "replace": ";", "why": "a refused walk beside a width not applicable passes as measured"},
+  {"file": "lib/site-check-openers.mjs", "find": "const there = `${ said }${ notApplicableWidths( report ) }`;", "replace": "const there = said;", "why": "the walk's answer does not say a width was not applicable"}
 ]

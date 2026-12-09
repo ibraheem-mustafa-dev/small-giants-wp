@@ -1,0 +1,5 @@
+[
+ {"file": "draft-live-walk.mjs", "find": "if ( cfg.notApplicable?.[ width ] ) {", "replace": "if ( false ) {", "why": "a width no visitor can open the surface at is walked with the state forced"},
+ {"file": "draft-live-walk.mjs", "find": "const measured = results.runs.filter( ( r ) => ! r.notApplicable );", "replace": "const measured = results.runs;", "why": "a link row is put on a run that read nothing"},
+ {"file": "lib/report.mjs", "find": "r.notApplicable ? `Not applicable: ${ r.notApplicable }.` : 'No differences.'", "replace": "'No differences.'", "why": "a width never compared reads as one with no differences"}
+]

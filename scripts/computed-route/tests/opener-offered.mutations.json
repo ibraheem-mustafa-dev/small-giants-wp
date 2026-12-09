@@ -1,0 +1,134 @@
+[
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "places.some( ( at ) => ! at.length )",
+  "replace": "false",
+  "why": "a control inside a closed drawer does not keep the width"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "if ( reached || starts.some( opens ) ) {",
+  "replace": "if ( reached ) {",
+  "why": "a component that opens the surface itself does not keep the width"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "if ( reached || starts.some( opens ) ) {",
+  "replace": "if ( starts.some( opens ) ) {",
+  "why": "another component that opens the surface does not keep the width"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "[ opener.dc, '' ].includes( dcLogicName( n ) )",
+  "replace": "true",
+  "why": "any other component keeps every width"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "widths.filter( ( w ) => ! offered.includes( w ) )",
+  "replace": "[]",
+  "why": "a width no visitor can open the surface at is compared"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "[ want, UNKNOWN ].includes( v )",
+  "replace": "want === v",
+  "why": "a toggle, whose value the code does not give, opens nothing"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "( '*' === at || path.startsWith( `${ at }.` ) )",
+  "replace": "( path.startsWith( `${ at }.` ) )",
+  "why": "a write of an unread key opens nothing"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "return set.length ? set : all;",
+  "replace": "return all;",
+  "why": "a control that empties another key is taken for an opener"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": ".filter( ( x ) => ! held.has( x.split( /[.=]/ )[ 0 ] ) )",
+  "replace": "",
+  "why": "a width key is taken for an opening write"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": " && e.getClientRects().length && 'visible' === getComputedStyle( e ).visibility",
+  "replace": "",
+  "why": "a hidden control counts as shown"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "component === e.parentElement?.closest( '.sc-host' )?.dataset.scName && ",
+  "replace": "",
+  "why": "another component's element with the same id counts as the control"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "! ( root && e.closest( `[data-dc-tpl=\"${ root }\"]` ) )",
+  "replace": "true",
+  "why": "a control inside the surface is taken for its opener"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "fnWrites( d.idx, fn, handlerEnv( fn ), { loose: true } )",
+  "replace": "fnWrites( d.idx, fn, new Map(), { loose: true } )",
+  "why": "a method sharing a handler's name is read as writing any key"
+ },
+ {
+  "file": "lib/intake-pagemap-flow-openers.mjs",
+  "find": "if ( ctx.loose && [ 'ConditionalExpression', 'LogicalExpression' ].includes( node.type ) ) {",
+  "replace": "if ( false ) {",
+  "why": "the sides of a condition are not read"
+ },
+ {
+  "file": "lib/intake-pagemap-flow-openers.mjs",
+  "find": "loose && 'Identifier' === b.node.type && b.env?.get( b.node.name ) ? given( b.env.get( b.node.name ) ) : b.node.start",
+  "replace": "b.node.start",
+  "why": "two calls handing different values on share one answer"
+ },
+ {
+  "file": "lib/fill-open.mjs",
+  "find": "root: skeleton.root.tpl ?? null,",
+  "replace": "root: null,",
+  "why": "the controls inside the surface are not told apart"
+ },
+ {
+  "file": "lib/fill-config.mjs",
+  "find": "Object.keys( notApplicable || {} ).length ?",
+  "replace": "false ?",
+  "why": "the walker config names no width not applicable"
+ },
+ {
+  "file": "lib/fill-read.mjs",
+  "find": "controls && ( result.opener.controls[ width ] = controls );",
+  "replace": "",
+  "why": "Fill keeps no control read"
+ },
+ {
+  "file": "fill.mjs",
+  "find": "opener: walkOpener, notApplicable: notOffered,",
+  "replace": "opener: walkOpener,",
+  "why": "Fill does not hand the widths to the config"
+ },
+ {
+  "file": "lib/state-live.mjs",
+  "find": "! notApplicable?.[ w ] && ",
+  "replace": "",
+  "why": "the state check opens the surface where it does not apply"
+ },
+ {
+  "file": "lib/state-live.mjs",
+  "find": "of groupWidths( group, widths, cfg.notApplicable )",
+  "replace": "of groupWidths( group, widths )",
+  "why": "the state check is not told"
+ },
+ {
+  "file": "lib/draft-branches.mjs",
+  "find": " && ! r.notApplicable",
+  "replace": "",
+  "why": "a run that walked nothing counts as a walked state"
+ }
+]

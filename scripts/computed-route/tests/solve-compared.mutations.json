@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/solve-compared.mjs",
-		"find": "return bare.length ?",
-		"replace": "return false ?",
+		"find": "${ bare.length ?",
+		"replace": "${ false ?",
 		"why": "a width nothing was compared at is never named"
 	},
 	{
@@ -40,5 +40,8 @@
 		"find": "${ uncomparedWidths( report ) }",
 		"replace": "",
 		"why": "the summary leaves out a width nothing was compared at"
-	}
+	},
+  {"file": "lib/solve-compared.mjs", "find": ".filter( ( r ) => ! r.notApplicable ) ) {", "replace": ".filter( () => true ) ) {", "why": "a width not applicable is counted as one nothing was compared at"},
+  {"file": "lib/solve-compared.mjs", "find": "|| 'the walk has no run' }${ notApplicableWidths( report ) }`;", "replace": "|| 'the walk has no run' }`;", "why": "a Solve that compared nothing does not say which widths never applied"},
+  {"file": "lib/solve-compared.mjs", "find": ".join( ', ' ) }` : '' }${ notApplicableWidths( report ) }`;", "replace": ".join( ', ' ) }` : '' }`;", "why": "a Solve's summary says nothing of a width not applicable"}
 ]

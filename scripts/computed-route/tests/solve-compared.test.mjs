@@ -34,3 +34,10 @@ test( 'MUST FAIL WITHOUT THE RULE: solve.mjs judges its final walk, ends with th
 	assert.match( src, /uncomparedWidths\( report \)/ );
 	assert.match( src, /const empty = nothingCompared\( report \);\s+if \( empty \) \{\s+console\.error\( `solve \$\{ surface \}: \$\{ empty \}` \);\s+process\.exitCode = 1;\s+\}\s+\}\s*$/ );
 } );
+
+test( 'MUST FAIL WITHOUT THE RULE: a width no visitor to the draft can open the surface at is named not applicable, never left out', () => {
+	const na = ( width ) => ( { state: 's', width, pairs: {}, notApplicable: 'the draft shows no control there' } );
+	assert.equal( uncomparedWidths( { runs: [ na( 375 ), run( 768, NO_LIVE ), run( 1440, BOTH ) ] } ), '; nothing compared at 768px (1 missing on the live page); not applicable at 375px (the draft shows no control there)' );
+	assert.deepEqual( comparedPairs( { runs: [ na( 375 ) ] } ).widths, {} );
+	assert.equal( nothingCompared( { runs: [ na( 375 ), run( 1440, NO_LIVE ) ] } ), 'it compared nothing, so it proves nothing: 1440px: 1 missing on the live page; not applicable at 375px (the draft shows no control there)' );
+} );

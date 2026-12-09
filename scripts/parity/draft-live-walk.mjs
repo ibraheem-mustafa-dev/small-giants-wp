@@ -367,6 +367,9 @@ const cacheKey = ( width ) => draftCacheKey( { config: cfg.name, width, states: 
 clearCaptures( outDir, cachedShots( widths.map( ( w ) => cached[ cacheKey( w ) ] ) ) );
 // Both sides of every width, in width order (lib/width-lanes.mjs says when the widths are walked side by side).
 const walked = await widthLanes( widths, origins.live, async ( width ) => {
+	if ( cfg.notApplicable?.[ width ] ) {
+		return { width };
+	}
 	const draft = cached[ cacheKey( width ) ] || await walkSide( browser, 'draft', width );
 	if ( draftCache ) {
 		storeEntry( cached, cacheKey( width ), draft );
@@ -376,6 +379,12 @@ const walked = await widthLanes( widths, origins.live, async ( width ) => {
 	return { width, draft, live: await walkSide( browser, 'live', width, draft.states ) };
 } );
 for ( const { width, draft, live } of walked ) {
+	// A width the config says no visitor to the draft can open the surface at is one run naming the reason, with no pair.
+	if ( cfg.notApplicable?.[ width ] ) {
+		results.runs.push( { state: cfg.states[ 0 ].name, width, shot: null, pairs: {}, notApplicable: cfg.notApplicable[ width ] } );
+		console.log( `${ cfg.name } ${ width }px: not applicable: ${ cfg.notApplicable[ width ] }` );
+		continue;
+	}
 	results.errors[ width ] = { draft: draft.errors, live: live.errors };
 	// What each pair moves in any state at this width, on either side (lib/state-changes.mjs), for the transition rows. A
 	// partial run (`--states`) walks only some states, so what the others move is unknown: no map.
@@ -399,9 +408,10 @@ for ( const { width, draft, live } of walked ) {
 	}
 }
 await browser.close();
-const unseen = false === cfg.links || lean || ! results.runs.length ? [] : unseenLabels( cfg, allLiveLinks, origins ).filter( ( r ) => ! linksSeen.has( r.key ) );
+const measured = results.runs.filter( ( r ) => ! r.notApplicable );
+const unseen = false === cfg.links || lean || ! measured.length ? [] : unseenLabels( cfg, allLiveLinks, origins ).filter( ( r ) => ! linksSeen.has( r.key ) );
 if ( unseen.length ) {
-	const last = results.runs.at( -1 );
+	const last = measured.at( -1 );
 	last.pairs[ '(links)' ] ??= { diffs: [] };
 	last.pairs[ '(links)' ].diffs.push( ...unseen.map( ( r ) => ( { ...r, accepted: isAccepted( accept, { pair: '(links)', state: last.state, width: last.width, boxMatches: true }, r )?.reason || null } ) ) );
 }

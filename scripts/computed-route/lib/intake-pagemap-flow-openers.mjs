@@ -54,10 +54,24 @@ function fnsOf( idx, name ) {
 // The literal writes a value makes at `at` (its path), added to `out` as 'path=value': an object's properties path by
 // path, a spread or Object.assign's objects at the same path, an identifier through its binding (a parameter bound by
 // the call, else its const declaration). Anything else (a state read, a computed value) writes nothing.
+// With `ctx.loose` the answer is every write the value COULD make: both sides of a condition (`s.mega === k ? null : k`), and
+// '<path>=?' (UNKNOWN) where a value is not read, the path '*' where the key is not. A spread of a state read keeps what the
+// state holds and writes nothing.
+export const UNKNOWN = '?';
 function valueWrites( ctx, node, at, out, depth = 0 ) {
-	if ( ! node || depth > MAX_DEPTH ) {
+	if ( ! node ) {
 		return out;
 	}
+	const unread = () => ctx.loose && ( at.length || EVENT !== node ) && out.add( `${ at.join( '.' ) || '*' }=${ UNKNOWN }` );
+	if ( depth > MAX_DEPTH ) {
+		unread();
+		return out;
+	}
+	if ( ctx.loose && [ 'ConditionalExpression', 'LogicalExpression' ].includes( node.type ) ) {
+		( 'ConditionalExpression' === node.type ? [ node.consequent, node.alternate ] : [ node.left, node.right ] ).forEach( ( v ) => valueWrites( ctx, v, at, out, depth ) );
+		return out;
+	}
+	const kept = ( v ) => ctx.loose && 'MemberExpression' === v?.type;
 	const lit = literal( node );
 	if ( null !== lit ) {
 		at.length && out.add( `${ at.join( '.' ) }=${ lit }` );
@@ -66,15 +80,17 @@ function valueWrites( ctx, node, at, out, depth = 0 ) {
 	if ( 'ObjectExpression' === node.type ) {
 		for ( const p of node.properties ) {
 			if ( 'SpreadElement' === p.type ) {
-				valueWrites( ctx, p.argument, at, out, depth + 1 );
+				kept( p.argument ) || valueWrites( ctx, p.argument, at, out, depth + 1 );
 			} else if ( 'ObjectProperty' === p.type && null !== keyName( p ) ) {
 				valueWrites( ctx, p.value, [ ...at, keyName( p ) ], out, depth );
+			} else {
+				unread();
 			}
 		}
 		return out;
 	}
 	if ( 'CallExpression' === node.type && 'assign' === propName( node.callee ) && 'Object' === node.callee.object?.name ) {
-		node.arguments.forEach( ( a ) => valueWrites( ctx, a, at, out, depth + 1 ) );
+		node.arguments.forEach( ( a ) => kept( a ) || valueWrites( ctx, a, at, out, depth + 1 ) );
 		return out;
 	}
 	if ( 'Identifier' === node.type ) {
@@ -84,11 +100,15 @@ function valueWrites( ctx, node, at, out, depth = 0 ) {
 		}
 		const decl = ctx.idx && resolveName( ctx.idx, node );
 		if ( 'var' === decl?.kind && ! decl.key ) {
-			valueWrites( ctx, decl.init, at, out, depth + 1 );
+			return valueWrites( ctx, decl.init, at, out, depth + 1 );
 		}
 	}
+	unread();
 	return out;
 }
+
+// The literal writes one parsed value makes, with no logic to resolve a name in.
+export const literalWrites = ( node ) => [ ...valueWrites( { idx: null, env: new Map() }, node, [], new Set() ) ];
 
 // The object an updater function returns (`s => ({ … })` or a block whose return gives one).
 const returned = ( fn ) => ( 'BlockStatement' === fn.body.type ? fn.body.body.filter( ( s ) => 'ReturnStatement' === s.type ).map( ( s ) => s.argument ) : [ fn.body ] );
@@ -110,19 +130,27 @@ function calleesOf( idx, call ) {
 // object), and each call to another of the logic's functions with its parameters bound to the call's arguments. Kept
 // per parsed logic by function and bound argument nodes, so a call graph that fans out (a method name many objects
 // give) is read once per call shape, and a function reached again while it is being read adds nothing more.
-const MEMO = new WeakMap();
-export function fnWrites( idx, fn, env = new Map() ) {
-	if ( ! MEMO.has( idx ) ) {
-		MEMO.set( idx, new Map() );
+// `loose` reads every write it could make (valueWrites); a parameter the call leaves out is then undefined, not unread.
+const MEMO = { strict: new WeakMap(), loose: new WeakMap() };
+const LEFT_OUT = { type: 'NullLiteral', start: -1 };
+// What the page hands an element's handler: the event first (its fields are unread values; it holds no state key), nothing after it.
+const EVENT = { type: 'Event', start: -2 };
+export const handlerEnv = ( fn ) => new Map( fn.params.filter( ( p ) => p.name ).map( ( p ) => [ p.name, { node: p === fn.params[ 0 ] ? EVENT : LEFT_OUT, env: new Map() } ] ) );
+export function fnWrites( idx, fn, env = new Map(), { loose = false } = {} ) {
+	const kept = MEMO[ loose ? 'loose' : 'strict' ];
+	if ( ! kept.has( idx ) ) {
+		kept.set( idx, new Map() );
 	}
-	const memo = MEMO.get( idx );
-	const key = `${ fn.start }:${ [ ...env.values() ].map( ( b ) => b.node.start ).join( ',' ) }`;
+	const memo = kept.get( idx );
+	// A loose read follows an argument handed on (`open( k )` calling `openMega( k )`) to the value the outer call gave it.
+	const given = ( b ) => ( loose && 'Identifier' === b.node.type && b.env?.get( b.node.name ) ? given( b.env.get( b.node.name ) ) : b.node.start );
+	const key = `${ fn.start }:${ [ ...env.values() ].map( given ).join( ',' ) }`;
 	if ( memo.has( key ) ) {
 		return memo.get( key );
 	}
 	const out = new Set();
 	memo.set( key, out );
-	const ctx = { idx, env };
+	const ctx = { idx, env, loose };
 	for ( const call of subtree( idx, fn.body ).filter( ( n ) => 'CallExpression' === n.type ) ) {
 		if ( 'setState' === propName( call.callee ) ) {
 			const arg = call.arguments[ 0 ];
@@ -132,13 +160,13 @@ export function fnWrites( idx, fn, env = new Map() ) {
 				continue;
 			}
 			const made = other ? new Set() : out;
-			( isFn( arg ) ? returned( arg ) : [ arg ] ).forEach( ( v ) => valueWrites( ctx, v, [], made ) );
+			( isFn( arg ) ? loose && 'BlockStatement' === arg.body.type ? subtree( idx, arg.body ).filter( ( n ) => 'ReturnStatement' === n.type ).map( ( n ) => n.argument ) : returned( arg ) : [ arg ] ).forEach( ( v ) => valueWrites( ctx, v, [], made ) );
 			other && made.forEach( ( w ) => out.add( `${ other }${ SCOPE }${ w }` ) );
 			continue;
 		}
 		for ( const target of calleesOf( idx, call ).filter( ( f ) => f !== fn ) ) {
-			const bound = new Map( target.params.map( ( p, i ) => [ p.name, { node: call.arguments[ i ], env } ] ).filter( ( [ k, v ] ) => k && v.node ) );
-			fnWrites( idx, target, bound ).forEach( ( w ) => out.add( w ) );
+			const bound = new Map( target.params.map( ( p, i ) => [ p.name, { node: call.arguments[ i ] ?? ( loose ? LEFT_OUT : undefined ), env } ] ).filter( ( [ k, v ] ) => k && v.node ) );
+			fnWrites( idx, target, bound, { loose } ).forEach( ( w ) => out.add( w ) );
 		}
 	}
 	return out;
@@ -158,7 +186,7 @@ export function openingWrites( record ) {
 		const out = new Set();
 		for ( const c of stateCalls( st ) ) {
 			try {
-				parseExpression( `[${ c.args }]` ).elements.forEach( ( a ) => valueWrites( { idx: null, env: new Map() }, a, [], out ) );
+				parseExpression( `[${ c.args }]` ).elements.forEach( ( a ) => literalWrites( a ).forEach( ( w ) => out.add( w ) ) );
 			} catch {
 				// An argument list the parser cannot read writes nothing.
 			}
@@ -184,7 +212,7 @@ export function openingComponents( record ) {
 const SCOPE = '\u0000';
 // The component a `dcLogic(<name>)` lookup names: a string, or a template literal with no `${}` hole; '' for any other
 // argument (a variable, a hole: the component is unknown); null when `obj` is no dcLogic lookup.
-function dcLogicName( obj ) {
+export function dcLogicName( obj ) {
 	if ( 'CallExpression' !== obj?.type || 'Identifier' !== obj.callee?.type || 'dcLogic' !== obj.callee.name ) {
 		return null;
 	}

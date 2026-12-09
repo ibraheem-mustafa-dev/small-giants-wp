@@ -36,7 +36,7 @@ export function writeReport( outDir, cfg, results ) {
 		if ( rows.length ) {
 			lines.push( '| id | pair | kind | key | draft | live | status |', '|---|---|---|---|---|---|---|', ...rows, '' );
 		} else {
-			lines.push( 'No differences.', '' );
+			lines.push( r.notApplicable ? `Not applicable: ${ r.notApplicable }.` : 'No differences.', '' );
 		}
 	}
 	lines.splice( 5, 0, `**${ open } open, ${ accepted } accepted** across ${ results.runs.length } state x width runs.`, '' );

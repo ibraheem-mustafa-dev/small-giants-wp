@@ -187,8 +187,8 @@
   },
   {
     "file": "lib/state-live.mjs",
-    "find": "widths.filter( ( w ) => ! group.state?.widths || group.state.widths.includes( w ) )",
-    "replace": "widths",
+    "find": "( ! group.state?.widths || group.state.widths.includes( w ) )",
+    "replace": "true",
     "why": "a width-scoped state is read at its widths only"
   },
   {

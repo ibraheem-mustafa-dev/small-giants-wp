@@ -68,7 +68,7 @@ export function readUrlOf( { url, opener, record, routing } ) {
 // component, which the runtime hosts as `Root` (every other component keeps its own name); widthKeys: the state keys each
 // component writes from the width (lib/state-reach.mjs::widthStateKeys over intake.json `breakpoints`), the only keys a
 // state's comparison bounds.
-// Returns { id, component (the runtime's host name), dc (the record's component, the facts key), route, ways, state,
+// Returns { id, root (the root's template id), component (the runtime's host name), dc (the record's component, the facts key), route, ways, state,
 // keys, calls, dropped, expect, refused: [ { state, reason } ] }. `ways` lists every way to open the surface in the order
 // they are tried: [{ via ('state' | 'reach'), state, keys | calls, dropped, expect, bounds }] (candidate states named
 // open first, each state's two ways in lib/state-openers.mjs::plainState's order); `state`, `keys`, `calls`, `dropped`
@@ -82,7 +82,7 @@ export function stateOpener( { entry, skeleton, record, facts, rootComponent = n
 	if ( ! skeleton?.root || ! ( skeleton.root.viaState || shut ) ) {
 		return null;
 	}
-	const base = { id: skeleton.id ?? null, component: record && record.dc === rootComponent ? ROOT_HOST : record?.dc ?? null, dc: record?.dc ?? null, route: record?.route ?? null, state: null, keys: {}, dropped: [], expect: [], refused: [] };
+	const base = { id: skeleton.id ?? null, root: skeleton.root.tpl ?? null, component: record && record.dc === rootComponent ? ROOT_HOST : record?.dc ?? null, dc: record?.dc ?? null, route: record?.route ?? null, state: null, keys: {}, dropped: [], expect: [], refused: [] };
 	if ( ! record ) {
 		return { ...base, refused: [ { state: null, reason: `no handoff record ${ skeleton.id } in surfaces.json, so no state is known` } ] };
 	}
@@ -207,7 +207,9 @@ function waySource( opener ) {
 // ancestors with an id that a control outside it names: in aria-controls (a nav drawer's <dialog> and the header burger, a
 // mega panel and its trigger), in data-sgs-modal-open or as a `#<id>` link (an sgs/modal frame, whose wrapper's id is its
 // anchor: the route's opener buttons and the buy box's linked-flow button). The shown control is clicked, else the first
-// one (its own handler runs though the control is hidden at this width); a surface already open (a dialog's open, a frame
+// one (its own handler runs though the control is hidden at this width). A control that is also a link to another page (a
+// mega menu's parent link, plugins/sgs-blocks/src/shared/nav-interactivity/mega-disclosure.js::linkTriggerKeydown) follows
+// its address when a mouse clicks it, so it is opened as a keyboard visitor opens it, with Down Arrow. A surface already open (a dialog's open, a frame
 // holding an open dialog, a control already expanded) is left as it is. Returns { clicked, id, why } (why: null when clicked).
 export function openOwner( root ) {
 	const el = document.querySelector( root );
@@ -222,7 +224,14 @@ export function openOwner( root ) {
 		if ( a.open || a.querySelector( 'dialog[open]' ) || controls.some( ( b ) => 'true' === b.getAttribute( 'aria-expanded' ) ) ) {
 			return { clicked: false, id: a.id, why: `#${ a.id } is open already` };
 		}
-		( controls.find( ( b ) => b.getClientRects().length ) || controls[ 0 ] ).click();
+		const control = controls.find( ( b ) => b.getClientRects().length ) || controls[ 0 ];
+		const href = control.getAttribute( 'href' );
+		if ( href && ! href.startsWith( '#' ) ) {
+			// Down Arrow on the link opens its panel; a press nothing handles opens nothing, and the link is never followed.
+			const handled = ! control.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'ArrowDown', code: 'ArrowDown', bubbles: true, cancelable: true } ) );
+			return { clicked: handled, id: a.id, why: handled ? null : `the control of #${ a.id } is a link to ${ href } that Down Arrow does not open, and a click would leave the page` };
+		}
+		control.click();
 		return { clicked: true, id: a.id, why: null };
 	}
 	return { clicked: false, id: null, why: `nothing on the page controls ${ root } or an element around it` };

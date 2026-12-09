@@ -51,3 +51,18 @@ test( 'openOwner: a control naming another id does not open it; a frame whose di
 	const open = run( [ {}, { id: 'frame-1', openDialog: true } ], [ control( { href: '#frame-1' } ) ] );
 	assert.deepEqual( open, { clicked: false, id: 'frame-1', why: '#frame-1 is open already' } );
 } );
+
+// On 9 December 2026 a mega menu whose parent link is its own trigger was clicked: the page left for the link's address and every pair was live-missing.
+test( 'MUST FAIL WITHOUT THE LINK RULE: a control that is a link to another page is opened with Down Arrow and never followed', () => {
+	globalThis.KeyboardEvent = class { constructor( type, o ) { Object.assign( this, o, { type } ); } };
+	const link = ( handles ) => ( { ...control( { 'aria-controls': 'panel-1', href: 'http://site.test/lenses/' } ), dispatchEvent( e ) { this.sent = e; return ! handles; } } );
+	const opens = link( true );
+	assert.deepEqual( run( [ {}, { id: 'panel-1' } ], [ opens ] ), { clicked: true, id: 'panel-1', why: null } );
+	assert.equal( opens.clicked, undefined, 'a click would leave the page' );
+	assert.deepEqual( [ opens.sent.type, opens.sent.key, opens.sent.bubbles, opens.sent.cancelable ], [ 'keydown', 'ArrowDown', true, true ] );
+	const plain = link( false );
+	const r = run( [ {}, { id: 'panel-1' } ], [ plain ] );
+	assert.equal( r.clicked, false );
+	assert.match( r.why, /^the control of #panel-1 is a link to http:\/\/site\.test\/lenses\/ that Down Arrow does not open/ );
+	assert.equal( plain.clicked, undefined );
+} );

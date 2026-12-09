@@ -50,8 +50,8 @@ export function stateGroups( cfg ) {
 }
 
 // The widths a state group is read at: every read width, less those a state scoped to some widths (`widths` on the
-// state, as the walker reads it) is not run at.
-export const groupWidths = ( group, widths ) => widths.filter( ( w ) => ! group.state?.widths || group.state.widths.includes( w ) );
+// state, as the walker reads it) is not run at, and less the config's `notApplicable` widths.
+export const groupWidths = ( group, widths, notApplicable = null ) => widths.filter( ( w ) => ! notApplicable?.[ w ] && ( ! group.state?.widths || group.state.widths.includes( w ) ) );
 
 // The pairs the state check does not follow, each with the reason: { name, state (null at rest), why }.
 export function stateSkips( cfg ) {
@@ -135,7 +135,7 @@ async function readUnit( { browser, cfg, rows, logicRows, log, group, width } ) 
 // state vocabulary (lib/db.mjs::statesVocabulary); logicRows: the state map's set-state rows (default cfg.logicRows).
 export async function liveStateCheck( { browser, cfg, rows, widths = READ_WIDTHS, logicRows = cfg.logicRows || null, log = () => {} } ) {
 	const groups = stateGroups( cfg );
-	const units = groups.flatMap( ( group ) => groupWidths( group, widths ).map( ( width ) => ( { group, width } ) ) );
+	const units = groups.flatMap( ( group ) => groupWidths( group, widths, cfg.notApplicable ).map( ( width ) => ( { group, width } ) ) );
 	const reads = await mapPool( units, poolSize(), ( unit ) => readUnit( { browser, cfg, rows, logicRows, log, ...unit } ) );
 	const checked = [];
 	const draftReads = [];

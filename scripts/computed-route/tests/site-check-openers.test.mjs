@@ -144,3 +144,19 @@ test( 'MUST FAIL: the walk step fails on an absent live element and passes its a
 	assert.ok( siteCheck.includes( 'loaded.filter( ( x ) => x.openers ).forEach( ( x ) => items.push( ...deadOpeners( rows, { key: x.key, url: x.finalUrl, ...x.openers } ) ) );' ) );
 	assert.ok( siteCheck.includes( 'const openers = failed ? null : await sweep.page.evaluate( openersInPage ).catch( () => null );' ) );
 } );
+
+test( 'MUST FAIL: a width not applicable is no absence and is said in the walk\'s answer; a root missing where the draft can open it still fails', () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'walk-na-' ) );
+	const file = path.join( dir, 'report.json' );
+	const na = { state: 'help', width: 375, pairs: {}, notApplicable: 'the draft shows no control there' };
+	const at = ( width, live ) => ( { state: 'help', width, pairs: { root: { draft: { w: 1 }, live } } } );
+	const answer = ( runs ) => {
+		fs.writeFileSync( file, JSON.stringify( { runs } ) );
+		return walkChecked( file, 'report written' );
+	};
+	assert.equal( answer( [ at( 1440, { w: 1 } ), na ] ), 'report written; not applicable at 375px (the draft shows no control there)' );
+	assert.throws( () => answer( [ at( 1440, { w: 1 } ), at( 768, { missing: true } ), na ] ), /no element for the surface's root \(root\) in run "help" at 768/ );
+	assert.throws( () => answer( [ na ] ), /walk failed: the surface was never compared; not applicable at 375px/ );
+	assert.throws( () => answer( [ { state: 'help', width: 1440, pairs: {}, refused: { live: 'moving' } }, na ] ), /the walker refused all 1 run and/ );
+	fs.rmSync( dir, { recursive: true, force: true } );
+} );
