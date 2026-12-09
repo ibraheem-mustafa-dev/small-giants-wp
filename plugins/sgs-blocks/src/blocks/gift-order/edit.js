@@ -7,7 +7,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
-import { PanelBody, TextControl } from '@wordpress/components';
+import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import GiftOrder from '../../commerce-blocks/gift/component';
 import LookPanels from './LookPanels';
@@ -118,6 +118,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			<InspectorControls group="settings">
 				<PanelBody initialOpen title={ __( 'Basket switch', 'sgs-blocks' ) }>
 					<TextRows fields={ BASKET_FIELDS } { ...rows } />
+					<SelectControl
+						label={ __( 'Once ticked, ask for', 'sgs-blocks' ) }
+						value={ attributes.basketFields || '' }
+						options={ [
+							{
+								value: '',
+								label: __(
+									'The recipient name and a note',
+									'sgs-blocks'
+								),
+							},
+							{
+								value: 'note',
+								label: __( 'A note only', 'sgs-blocks' ),
+							},
+						] }
+						help={ __(
+							'With a note only, the note box shows no label of its own (screen readers still read it). Leave the character count text empty to show no count.',
+							'sgs-blocks'
+						) }
+						onChange={ ( value ) =>
+							setAttributes( { basketFields: value } )
+						}
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Checkout step', 'sgs-blocks' ) }

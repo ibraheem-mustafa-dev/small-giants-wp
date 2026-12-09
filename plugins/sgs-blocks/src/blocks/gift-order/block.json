@@ -277,6 +277,12 @@
 			"type": "string",
 			"default": ""
 		},
+		"basketFields": {
+			"type": "string",
+			"enum": [ "", "note" ],
+			"default": "",
+			"description": "What the basket switch shows once ticked: unset asks for the recipient's name and a note, each under its own label; note shows only the note box, its label read by screen readers only (as on a product page)."
+		},
 		"stepTitle": {
 			"type": "string",
 			"default": "Who is it for?"

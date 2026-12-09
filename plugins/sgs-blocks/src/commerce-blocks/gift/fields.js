@@ -1,20 +1,23 @@
 /**
- * Gift order: the recipient name and note fields, shared by both placements.
+ * Gift order: the recipient name and note fields, shared by every placement.
  *
  * @package
  */
 import { sprintf } from '@wordpress/i18n';
 
 /**
- * A live character count that is announced politely.
+ * A live character count that is announced politely; nothing when the block's count text is empty.
  *
  * @param {Object} props
  * @param {string} props.format Block text with %1$d (used), %2$d (maximum) and %3$d (left).
  * @param {number} props.used   Characters used.
  * @param {number} props.max    Characters allowed.
- * @return {JSX.Element} Counter.
+ * @return {JSX.Element|null} Counter.
  */
 function Counter( { format, used, max } ) {
+	if ( ! format ) {
+		return null;
+	}
 	return (
 		<span className="sgs-gift-order__count" aria-live="polite">
 			{ sprintf( format, used, max, Math.max( 0, max - used ) ) }
@@ -24,7 +27,8 @@ function Counter( { format, used, max } ) {
 
 /**
  * @param {Object}   props
- * @param {boolean}  props.product      Product-page layout: no recipient name, and the note label is hidden from sight.
+ * @param {boolean}  props.noteOnly     The note alone: no recipient name, and the note label is hidden from sight (a product
+ *                                      page, or a basket switch whose basketFields is "note").
  * @param {string}   props.idBase       Unique id prefix.
  * @param {Object}   props.config       Block attributes (all visible words).
  * @param {Object}   props.gift         Current value.
@@ -35,7 +39,7 @@ function Counter( { format, used, max } ) {
  * @return {JSX.Element} Fields.
  */
 export default function Fields( {
-	product = false,
+	noteOnly = false,
 	idBase,
 	config,
 	gift,
@@ -46,7 +50,7 @@ export default function Fields( {
 } ) {
 	return (
 		<div className="sgs-gift-order__fields">
-			{ product ? null : (
+			{ noteOnly ? null : (
 				<div className="sgs-gift-order__field">
 					<label
 						className="sgs-gift-order__label"
@@ -77,7 +81,7 @@ export default function Fields( {
 				<label
 					className={
 						'sgs-gift-order__label' +
-						( product ? ' sgs-gift-order__label--hidden' : '' )
+						( noteOnly ? ' sgs-gift-order__label--hidden' : '' )
 					}
 					htmlFor={ idBase + '-message' }
 				>

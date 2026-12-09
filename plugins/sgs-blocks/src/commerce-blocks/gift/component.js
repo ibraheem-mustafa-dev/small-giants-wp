@@ -3,7 +3,8 @@
  *
  * On a product page (editor preview; the front end is drawn by view.js) it is the same switch with only the note under it.
  * In the basket (inside the cart items area) it is a "This is a gift" switch
- * with the recipient name and note under it. In the checkout it is its own step:
+ * with the recipient name and note under it, or only the note (its label read by
+ * screen readers only) when the block's basketFields is "note". In the checkout it is its own step:
  * two choice tiles that form a radio group and stack when the column is narrow,
  * then the name and note, then a line that shows only for a gift. The placement
  * is read from where WooCommerce mounts the block, so the same registration
@@ -70,7 +71,10 @@ export default function GiftOrder( { config, settings, forcePlacement } ) {
 
 	const fields = (
 		<Fields
-			product={ placement === 'product' }
+			noteOnly={
+				placement === 'product' ||
+				( placement === 'basket' && copy.basketFields === 'note' )
+			}
 			idBase={ idBase }
 			config={ copy }
 			gift={ gift }

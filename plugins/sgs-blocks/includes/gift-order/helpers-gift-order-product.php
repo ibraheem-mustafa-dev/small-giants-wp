@@ -89,7 +89,10 @@ if ( ! function_exists( 'sgs_gift_order_product_html' ) ) {
 		$html .= '<div class="sgs-gift-order__field">';
 		$html .= '<label class="sgs-gift-order__label sgs-gift-order__label--hidden" for="' . esc_attr( $id . '-message' ) . '">' . esc_html( (string) $config['messageLabel'] ) . '</label>';
 		$html .= '<textarea id="' . esc_attr( $id . '-message' ) . '" class="sgs-gift-order__textarea" rows="3" maxlength="' . esc_attr( (string) $limit ) . '" placeholder="' . esc_attr( (string) $config['messagePlaceholder'] ) . '">' . esc_textarea( $message ) . '</textarea>';
-		$html .= '<span class="sgs-gift-order__count" aria-live="polite">' . esc_html( sgs_gift_order_count_text( (string) $config['characterCountText'], mb_strlen( $message ), $limit ) ) . '</span>';
+		// An empty count text draws no count line (view.js updates the line only where one is printed).
+		if ( '' !== (string) $config['characterCountText'] ) {
+			$html .= '<span class="sgs-gift-order__count" aria-live="polite">' . esc_html( sgs_gift_order_count_text( (string) $config['characterCountText'], mb_strlen( $message ), $limit ) ) . '</span>';
+		}
 		$html .= '</div></div>';
 		$html .= '<p class="sgs-gift-order__error" role="alert" hidden></p>';
 		$html .= '</div>';

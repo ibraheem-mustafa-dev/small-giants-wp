@@ -28,6 +28,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/gift-order/helpers-gift-order-lo
 $sgs_gift_config = array(
 	'basketLabel'        => $attributes['basketLabel'] ?? '',
 	'basketHelp'         => $attributes['basketHelp'] ?? '',
+	'basketFields'       => 'note' === ( $attributes['basketFields'] ?? '' ) ? 'note' : '',
 	'stepTitle'          => $attributes['stepTitle'] ?? '',
 	'optionMeLabel'      => $attributes['optionMeLabel'] ?? '',
 	'optionMeText'       => $attributes['optionMeText'] ?? '',
