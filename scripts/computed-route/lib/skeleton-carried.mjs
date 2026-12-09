@@ -7,7 +7,8 @@
 // surface, recorded by name in `sites/<client>/build/menu-map.json` ({ sites: { <site>: { menus: { <name>: <id> } } } }). A shop
 // filter's `attributeId` (lib/skeleton-filter-rail.mjs) is the global attribute the catalogue step made for the facet on the
 // site, recorded by facet slug in `sites/<client>/build/catalogue.json` (`sites.<site>.attributes`, Spec 48 FR-48-92): the
-// site's own record, else the record of the test site a mirror copies.
+// site's own record, else the record of a site it is a scratch copy of, else that of the test site a mirror copies
+// (lib/site-targets.mjs::recordSites).
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -16,6 +17,7 @@ import { boundMenu } from './site-build-map.mjs';
 import { templateKey } from './fact-key.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
 import { recordSite } from './cache.mjs';
+import { readTargets, recordSites } from './site-targets.mjs';
 
 const IMAGE = /\.(svg|png|jpe?g|gif|webp|avif)$/i;
 const sha = ( file ) => crypto.createHash( 'sha256' ).update( fs.readFileSync( file ) ).digest( 'hex' );
@@ -80,19 +82,21 @@ export function mediaEntry( { map, site, repo, folder, file } ) {
 
 // What the skeleton carries for one client and site: { logo( e, view ) -> { id, asset, url } | { reason } | null, menu( kind, index, own ) -> id | null,
 // items( kind, index, own ) -> { label: identifier }, attribute( slug ) -> { id } | { reason } | null, product( draftId ) -> { id } |
-// { reason } | null (null when no site is named) }.
-export function carriedIds( { repo, client, site, rootComponent = null } ) {
+// { reason } | null (null when no site is named) }. `targets`: readTargets()'s object (a test passes its own).
+export function carriedIds( { repo, client, site, rootComponent = null, targets = null } ) {
 	const build = path.join( repo, 'sites', client, 'build' );
 	const folder = path.join( repo, 'sites', client, 'handoff' );
 	const map = readJson( path.join( build, 'media-map.json' ) );
 	// The site build records the menus it made under the site it ran on (lib/site-build-map.mjs::writeMenuMap), so a mirror's
-	// own record wins, menu by menu, over the record of the test site it mirrors (the same two places the catalogue is read from).
+	// own record wins, menu by menu, over the record of a site it is a scratch copy of and of the test site it mirrors (the same
+	// places, nearest first, the catalogue is read from: lib/site-targets.mjs::recordSites).
+	const where = site ? recordSites( site, targets || readTargets() ) : [];
 	const menuSites = readJson( path.join( build, 'menu-map.json' ) )?.sites || {};
-	const menuRecords = ( site ? [ ...new Set( [ recordSite( site ), site ] ) ] : [] ).map( ( x ) => menuSites[ x ] || {} );
+	const menuRecords = [ ...where ].reverse().map( ( x ) => menuSites[ x ] || {} );
 	const menus = Object.assign( {}, ...menuRecords.map( ( r ) => r.menus || {} ) );
 	const items = Object.assign( {}, ...menuRecords.map( ( r ) => r.items || {} ) );
 	const sites = readJson( path.join( build, 'catalogue.json' ) )?.sites || {};
-	const records = site ? [ ...new Set( [ site, recordSite( site ) ] ) ].map( ( x ) => sites[ x ]?.attributes ).filter( Boolean ) : [];
+	const records = where.map( ( x ) => sites[ x ]?.attributes ).filter( Boolean );
 	let maps = null;
 	return {
 		// Whether a site is named, so the menus record was read for it: a run with no site (what route-sweep compares) holds no
@@ -119,19 +123,17 @@ export function carriedIds( { repo, client, site, rootComponent = null } ) {
 				return null;
 			}
 			const id = records.map( ( r ) => r[ slug ] ).find( ( x ) => Number.isInteger( x ) && x > 0 );
-			const where = [ ...new Set( [ site, recordSite( site ) ] ) ].join( ' or ' );
-			return id ? { id } : { reason: records.length ? `catalogue.json records no attribute for ${ slug } on ${ where }` : `catalogue.json records no attributes for ${ where } (run site-build.mjs --catalogue --apply on it)` };
+			return id ? { id } : { reason: records.length ? `catalogue.json records no attribute for ${ slug } on ${ where.join( ' or ' ) }` : `catalogue.json records no attributes for ${ where.join( ' or ' ) } (run site-build.mjs --catalogue --apply on it)` };
 		},
 		// The product the catalogue step made for a draft product id (catalogue.json `sites.<site>.products.<draftId>.id`), the
-		// site's own record, else the record of the test site a mirror copies.
+		// site's own record, else the record of a site it is a scratch copy of, else that of the test site a mirror copies.
 		product: ( draftId ) => {
 			if ( ! site ) {
 				return null;
 			}
-			const made = [ ...new Set( [ site, recordSite( site ) ] ) ].map( ( x ) => sites[ x ]?.products ).filter( Boolean );
+			const made = where.map( ( x ) => sites[ x ]?.products ).filter( Boolean );
 			const id = made.map( ( r ) => r[ draftId ]?.id ).find( ( x ) => Number.isInteger( x ) && x > 0 );
-			const where = [ ...new Set( [ site, recordSite( site ) ] ) ].join( ' or ' );
-			return id ? { id } : { reason: made.length ? `catalogue.json records no product for draft product ${ draftId } on ${ where }` : `catalogue.json records no products for ${ where } (run site-build.mjs --catalogue --apply on it)` };
+			return id ? { id } : { reason: made.length ? `catalogue.json records no product for draft product ${ draftId } on ${ where.join( ' or ' ) }` : `catalogue.json records no products for ${ where.join( ' or ' ) } (run site-build.mjs --catalogue --apply on it)` };
 		},
 	};
 }

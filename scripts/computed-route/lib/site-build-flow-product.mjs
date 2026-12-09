@@ -5,11 +5,13 @@
 // `.unshift(…)`) whose argument holds a string literal equal to a draft catalogue id name the product. Exactly one such
 // product is the flow's; none (a flow that prices whatever product page opens it, as a lens configurator does) or two leave
 // the setting unset with a note. The id is the one catalogue.json records for the site (`sites.<site>.products.<draft id>.id`,
-// written by `site-build.mjs --catalogue`).
+// written by `site-build.mjs --catalogue`), the site's own record first, then that of a site it is a scratch copy of and of
+// the test site a mirror copies (lib/site-targets.mjs::recordSites).
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadDraft, propName, subtree } from './intake-ast.mjs';
+import { readTargets, recordSites } from './site-targets.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const SETTING = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'surface-openers.json' ), 'utf8' ) ).flowLinks.productSetting;
@@ -38,8 +40,8 @@ export function basketIdsOf( folder, component, ids ) {
 }
 
 // { ids: { <flow row slug>: <product id> }, notes }. rows: the page map's rows; folder: the handoff folder; catalogue:
-// catalogue.json (or null); site: the site the build is aimed at.
-export function flowProductIds( { rows, folder, catalogue, site } ) {
+// catalogue.json (or null); site: the site the build is aimed at; targets: readTargets()'s object (a test passes its own).
+export function flowProductIds( { rows, folder, catalogue, site, targets = null } ) {
 	const ids = {};
 	const notes = [];
 	const records = new Map( ( fs.existsSync( path.join( folder, 'surfaces.json' ) ) ? JSON.parse( fs.readFileSync( path.join( folder, 'surfaces.json' ), 'utf8' ) ).records : [] ).map( ( r ) => [ r.id, r ] ) );
@@ -51,7 +53,7 @@ export function flowProductIds( { rows, folder, catalogue, site } ) {
 			notes.push( `flow ${ row.slug }: its draft's basket calls name ${ named.length ? `${ named.length } catalogue products (${ named.join( ', ' ) })` : 'no catalogue product' }, so ${ SETTING } stays unset (the flow prices the product page that opens it)` );
 			continue;
 		}
-		const id = catalogue.sites?.[ site ]?.products?.[ named[ 0 ] ]?.id;
+		const id = recordSites( site, targets ||= readTargets() ).map( ( x ) => catalogue.sites?.[ x ]?.products?.[ named[ 0 ] ]?.id ).find( Number.isInteger );
 		if ( ! Number.isInteger( id ) ) {
 			notes.push( `flow ${ row.slug }: it adds the catalogue product "${ named[ 0 ] }", which catalogue.json records on no product of ${ site }; run site-build.mjs --catalogue --apply first` );
 			continue;

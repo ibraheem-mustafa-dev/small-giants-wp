@@ -52,6 +52,18 @@ export function targetOf( site, targets ) {
 // The site whose post ids `site` holds: the test site a mirror (or a scratch copy of one) is a database copy of, else itself.
 export const idsRoot = ( site, targets ) => targets[ site ]?.mirrorOf || site;
 
+// Every site whose per-site records (catalogue.json `sites`, menu-map.json `sites`) hold ids that are valid on `site`, nearest
+// first: the site itself, then each site it is a scratch copy of (`scratchOf`, a database copy holding its source's posts and
+// ids, following a chain of copies; a loop stops at the first name met twice), then the test site a mirror among them copies
+// (`mirrorOf`). A scratch copy of a mirror so reads what the site build recorded on that mirror before the copy was made.
+export function recordSites( site, targets ) {
+	const chain = [];
+	for ( let at = site; at && ! chain.includes( at ); at = Object.hasOwn( targets, at ) ? targets[ at ].scratchOf : null ) {
+		chain.push( at );
+	}
+	return [ ...new Set( [ ...chain, ...chain.map( ( s ) => Object.hasOwn( targets, s ) && targets[ s ].mirrorOf ).filter( Boolean ) ] ) ];
+}
+
 // Whether two sites hold the same post ids (a mirror and its test site, two copies of one mirror).
 export const sharesIds = ( a, b, targets ) => idsRoot( a, targets ) === idsRoot( b, targets );
 
