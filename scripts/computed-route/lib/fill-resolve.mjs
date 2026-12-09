@@ -19,6 +19,7 @@ import { unreadOf } from './fill-unread.mjs';
 import { fillBand } from './fill-band.mjs';
 import { fillVisibleCount } from './fill-visible-count.mjs';
 import { placeCapped } from './fill-capped-place.mjs';
+import { soleAxis } from './fill-sole-axis.mjs';
 import { lookValues } from './fill-look-values.mjs';
 import { absentByDefault, withoutOmittedAbsences } from './fill-fixture.mjs';
 import { hasRow } from './fill-skeleton.mjs';
@@ -306,6 +307,8 @@ export function fillTree( opts ) {
 		const counted = fillVisibleCount( st, rec, ref, cal );
 		// A width cap that centres the box is answered with the place the draft gives it (lib/fill-capped-place.mjs).
 		const placed = placeCapped( st, rec, ref, cal );
+		// A one-item flex row the block draws as a column (lib/fill-sole-axis.mjs).
+		placed.push( ...soleAxis( st, rec, ref, cal ) );
 		// The content band no finder reads: its width from the draft's render (lib/fill-band.mjs).
 		const band = fillBand( st, rec, ref, cal );
 		// What this node's calibration knows and nothing read or judged, so no setting is skipped silently.
