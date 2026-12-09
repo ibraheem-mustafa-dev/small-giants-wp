@@ -193,6 +193,10 @@ export function primitive( property, styles, row = {}, keep = false ) {
 			if ( 'margin' === property && isZero( box.bottom ) && px( s( 'stack:gap' ) ) ) {
 				box.bottom = px( s( 'stack:gap' ) );
 			}
+			// The space a column draws above a box under an earlier sibling (the gift box 16px under the basket's lines) is its top margin.
+			if ( 'margin' === property && isZero( box.top ) && px( s( 'stack:gap-before' ) ) ) {
+				box.top = px( s( 'stack:gap-before' ) );
+			}
 			// A choice tile that draws its mark in flow (a dot, then the words): WooCommerce draws its own mark inside the left padding,
 			// so the tile's left padding is where the draft's words start.
 			if ( 'padding' === property && px( s( 'mark:text-left' ) ) ) {

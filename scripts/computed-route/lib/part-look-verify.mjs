@@ -363,7 +363,10 @@ export async function openLivePage( page, { base, pagePath, product = null, open
 
 // Reads the live page at each width: { reads: { part: { width: [ instance ] } }, shown: { part: count at 1440 } }. The page is opened
 // as a visitor with the seed's product in the basket; `chromium` is the browser launcher (tests pass a fake); `openDrawer` opens the header's basket panel first (`openBasketDrawer`: the read fails if it stays shut).
-export async function readLiveSurface( { base, pagePath, selectors, props, product = null, openDrawer = false, headed = false, chromium: given = null } ) {
+// `tick` is the live selector of a tick box whose parts show only once it is ticked (a `tick` probe's group, data/part-locators.json):
+// the first shown one is ticked before the read, as the draft read ticks it (lib/part-look-tick.mjs); one the page does not show is left,
+// and the parts it would show are reported as showing no element.
+export async function readLiveSurface( { base, pagePath, selectors, props, product = null, openDrawer = false, tick = null, headed = false, chromium: given = null } ) {
 	const chromium = given ?? ( await loadChromium() ).chromium;
 	const browser = await chromium.launch( { headless: ! headed, args: [ '--hide-scrollbars' ] } );
 	const reads = {};
@@ -373,6 +376,10 @@ export async function readLiveSurface( { base, pagePath, selectors, props, produ
 			const ctx = await browser.newContext( { viewport: { width, height: 900 }, reducedMotion: 'reduce' } );
 			try {
 				const page = await openLivePage( await ctx.newPage(), { base, pagePath, product, openDrawer } );
+				if ( tick ) {
+					await page.locator( tick ).locator( 'visible=true' ).first().check( { timeout: 5000 } ).catch( () => {} );
+					await page.waitForTimeout( 500 );
+				}
 				const found = await page.evaluate( readLiveInPage, { selectors, props } );
 				for ( const [ part, r ] of Object.entries( found ) ) {
 					if ( r.instances.length ) {

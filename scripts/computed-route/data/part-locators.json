@@ -11,6 +11,14 @@
 			"block": "woocommerce/checkout",
 			"pageRole": "checkout"
 		},
+		"cart-gift": {
+			"_comment": "The basket's gift switch (MM-129): the sgs/gift-order block the site build places in the basket page's Cart block where the basket draft draws a tick box that shows a note box (lib/site-build-cart-content.mjs), its look read from the draft's basket page. It is placed only where the draft draws the switch (`placedWhereDrawn`), so a basket page without the block is read but never written or verified.",
+			"group": "gift",
+			"block": "sgs/gift-order",
+			"pageRole": "cart",
+			"entryOf": "cart",
+			"placedWhereDrawn": "the site build's cart content step places it only where the basket draft draws a gift switch"
+		},
 		"my-account": {
 			"group": "account",
 			"block": "sgs/account",
@@ -3754,6 +3762,70 @@
 						"childIndex": 1,
 						"deepest": true
 					}
+				}
+			}
+		},
+		"gift": {
+			"_comment": "The basket's gift switch: the first tick box of the page (outside the header, footer and any fixed panel), the row holding it (switch: its height and alignment; the tick colour is an accent-color, which part-look does not read), the widest element around it holding no other control (panel: the box's fill, border, corners and padding, and the column's gap above it as its top margin), the row's second piece of words (help), and the note box the draft shows only once the switch is ticked (field and note: its fill, border, corners, padding, height and type). `probe: tick` ticks the tick box located as the `probePart` part after the first read and reads the page again, and each part the first read did not locate takes the second read (lib/part-look-tick.mjs).",
+			"probe": "tick",
+			"probePart": "switchTick",
+			"anchors": {
+				"tick": {
+					"from": "page",
+					"match": {
+						"inputType": [
+							"checkbox"
+						],
+						"scope": "page"
+					},
+					"pick": "first"
+				},
+				"row": {
+					"from": "tick",
+					"self": true,
+					"rel": "parent"
+				},
+				"box": {
+					"from": "tick",
+					"self": true,
+					"rel": "wrapper"
+				}
+			},
+			"parts": {
+				"switchTick": {
+					"sameAs": "tick"
+				},
+				"panel": {
+					"sameAs": "box",
+					"stackGapBefore": true
+				},
+				"switch": {
+					"sameAs": "row"
+				},
+				"help": {
+					"from": "row",
+					"match": {
+						"ownText": true,
+						"text": "words",
+						"control": false
+					},
+					"pick": {
+						"index": 1
+					}
+				},
+				"field": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"textarea"
+						],
+						"scope": "page",
+						"afterAnchor": "tick"
+					},
+					"pick": "first"
+				},
+				"note": {
+					"sameAs": "field"
 				}
 			}
 		}

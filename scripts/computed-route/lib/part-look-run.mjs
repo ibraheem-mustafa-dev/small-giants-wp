@@ -15,6 +15,7 @@ import { productAddressPhp, readLiveFacts } from './template-live-address.mjs';
 import { assertSiteContact } from './site-contact.mjs';
 import { readHover } from './part-look-hover.mjs';
 import { readPress } from './part-look-press.mjs';
+import { readTick } from './part-look-tick.mjs';
 import { placeOf } from './part-look-modes.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -131,7 +132,8 @@ export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at(
 // Reads every part of a locator group from a served draft at each width: { part: { width: [ { key, tag, text, box, styles } ] } }.
 // `files` are tried in order; a part no earlier file located is taken from a later one (the sign-in page's fields for the account).
 // `hover` names the parts whose instances are also hovered (lib/part-look-hover.mjs: each gains `hover`).
-// A spec with `probe: press` also presses a chip that is not pressed (lib/part-look-press.mjs): the read gains `chip-single` or `chip-multiple`.
+// A spec with `probe: press` also presses a chip that is not pressed (lib/part-look-press.mjs): the read gains `chip-single` or `chip-multiple`;
+// one with `probe: tick` ticks its `probePart` and reads the parts it shows only ticked (lib/part-look-tick.mjs).
 // A surface whose config names an `empty` script (the client's part-look.json: the script that empties the basket, run like `init`) is
 // read a second time at each width with that script in place of `init`, taking only the parts the first read did not locate (the
 // basket drawer's empty state). Each anchor the group's `emptyPins` names ({ anchor: part }) is pinned in that read to the element the
@@ -154,6 +156,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages } );
 					hover.length && await readHover( { page, found, parts: hover, log } );
 					spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );
+					'tick' === spec.probe && await readTick( { page, found, spec, names, props: READ_PROPS, pages, log } );
 					for ( const [ part, list ] of Object.entries( found ) ) {
 						if ( ! list.length || ( filled[ part ] && filled[ part ] !== file ) ) {
 							continue;

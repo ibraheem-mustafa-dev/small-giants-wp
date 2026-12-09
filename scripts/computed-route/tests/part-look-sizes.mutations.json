@@ -121,8 +121,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'mark:text-left'",
-		"replace": "'mark:text-left'",
+		"find": "'stack:gap': loc.stackGap ? stackGap( el, els ) : '', ",
+		"replace": "",
 		"why": "the read carries no stack gap"
 	},
 	{

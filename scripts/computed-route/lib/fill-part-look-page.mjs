@@ -11,6 +11,8 @@
 //   largest   keep only matches that no other match holds
 //   stackGap  (a part) read the row gap of the stack or grid its copies sit in, as `stack:gap` (the space between line cards or checkout
 //             steps a setting paints as each copy's bottom margin); every other part reads ''
+//   stackGapBefore  (a part) read the row gap of the column or grid it sits in below an earlier sibling, as `stack:gap-before` (the space
+//             above a box that stands alone under the basket's lines, which a setting paints as its top margin); every other part reads ''
 //   pick      'all' (default), 'first', 'last', 'allButLast' or { index } (counted after any perRoot grouping)
 //   self      search the anchor's own elements instead of their descendants (with a rel: a field's label)
 //   perRoot   apply smallest and pick to each search root's matches on their own (one result per basket line, say)
@@ -687,14 +689,24 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 	// The gap a stack puts between its copies: the parent's row gap, when the parent lays its children out in a column (a flex column) or
 	// a grid (its rows are that gap apart) and a sibling repeats this element's shape or is another copy of the part (every copy reads
 	// it, the last one too). '' otherwise.
+	// The row gap of a parent that lays its children out in a column (a flex column) or a grid; '' for any other parent.
+	const columnGap = ( p ) => {
+		const ps = styleOf( p );
+		const column = ( /flex/.test( ps.display ) && /^column/.test( ps.flexDirection ) ) || /grid/.test( ps.display );
+		return column && parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';
+	};
 	const stackGap = ( el, copies ) => {
 		const p = el.parentElement;
 		if ( ! p || ! ( repeats( el ) || copies.some( ( c ) => c !== el && c.parentElement === p ) ) ) {
 			return '';
 		}
-		const ps = styleOf( p );
-		const column = ( /flex/.test( ps.display ) && /^column/.test( ps.flexDirection ) ) || /grid/.test( ps.display );
-		return column && parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';
+		return columnGap( p );
+	};
+	// The gap a column or grid puts above an element that follows a sibling in it (the basket's gift box under its order lines): the
+	// parent's row gap. '' for the first element of its parent, or a parent laying its children out in a row.
+	const gapBefore = ( el ) => {
+		const p = el.parentElement;
+		return p && el.previousElementSibling ? columnGap( p ) : '';
 	};
 	// Where a choice tile's words start, from its padding box's left edge, when its first child is a mark drawn in flow (a radio, or a
 	// box of at most 32px with no words) followed by words: '' otherwise. A tick box is no such mark: WooCommerce draws its own in flow.
@@ -855,7 +867,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		out[ name ] = els.map( ( el ) => {
 			const s = styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: textOf( el ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ) } };
+			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: textOf( el ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ) } };
 		} );
 	}
 	return out;

@@ -2,7 +2,7 @@
 // Reads a client's shop look from its draft and says which settings of the Cart, Checkout, `sgs/account` and `sgs/cart` blocks it
 // would write (template-rework Task 4, Spec 48 FR-48-87).
 //
-//   node scripts/computed-route/part-look.mjs --client <slug> [--surface cart|checkout|my-account|header|product|shop|shop-chips|shop-sort|shop-count|my-account-in|confirmation] [--site <scratch copy>]
+//   node scripts/computed-route/part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|my-account-in|confirmation] [--site <scratch copy>]
 //                                             [--compare] [--write [--only <attr,attr>] [--dry-run]] [--out <dir>] [--headed]
 //
 // It serves the client's draft itself, opens each surface at 1440, 768 and 375, locates each part of the block by the structure
@@ -60,7 +60,7 @@ import { readLiveSignedIn, readSignedInParts, shootLiveSignedIn, signedInSeedOf 
 import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pinsOf, probeOpenings, visitorAtEveryWidth, visitorOpening } from './lib/part-look-opening.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-const SURFACES = [ 'cart', 'checkout', 'my-account', 'header', 'product', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'my-account-in', 'confirmation' ];
+const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'my-account', 'header', 'product', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'my-account-in', 'confirmation' ];
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 const SELECTOR_TABLE = path.join( REPO, 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
 
@@ -237,7 +237,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			controls.why && notes.push( `${ surface }: the flow opener is not located: ${ controls.why }` );
 		}
 		const builtin = declaredButtons( loc.block );
-		let spec = { anchors: group.anchors, parts: group.parts, shopParts, routeHandlers, rootName: String( mainFile ).replace( /\.dc\.html$/, '' ), ...( group.emptyPins ? { emptyPins: group.emptyPins } : {} ), ...( group.probe ? { probe: group.probe } : {} ) };
+		let spec = { anchors: group.anchors, parts: group.parts, shopParts, routeHandlers, rootName: String( mainFile ).replace( /\.dc\.html$/, '' ), ...( group.emptyPins ? { emptyPins: group.emptyPins } : {} ), ...( group.probe ? { probe: group.probe } : {} ), ...( group.probePart ? { probePart: group.probePart } : {} ) };
 		const also = ( loc.alsoRead || [] ).map( ( role ) => pages[ role ] ).filter( Boolean );
 		const { rows: blockRowsOf, names } = blockRows( loc.block, db );
 		const blockKey = [ 'woocommerce/cart', 'woocommerce/checkout' ].includes( loc.block ) ? loc.block.split( '/' )[ 1 ] : null;
@@ -380,6 +380,13 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			const saved = readSavedBlock( { site, postId: result.postId, block: loc.block } );
 			return { saved, plan: instancePlan( { blocks: saved.all, spec, owners: group.owners, writes: build.writes, rows: blockRowsOf } ) };
 		};
+		// A block the site build places only where the draft draws its part (data/part-locators.json `placedWhereDrawn`: the basket's
+		// gift switch, lib/site-build-cart-content.mjs) is read, and never compared, written or verified on a post that does not hold it.
+		if ( loc.placedWhereDrawn && site && ( compare || write || verify ) && ! readSavedBlock( { site, postId: result.postId, block: loc.block } ).count ) {
+			notes.push( `${ surface }: post ${ result.postId } holds no ${ loc.block } (${ loc.placedWhereDrawn }), so nothing is compared, written or verified` );
+			results[ surface ] = result;
+			continue;
+		}
 		if ( compare || write ) {
 			const { saved, plan } = planOf();
 			if ( saved.count > 1 ) {
@@ -431,7 +438,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			result.verify = await verifySurface( {
 				buildInputs: { block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ), faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors },
 				built: build,
-				readLive: () => ( loc.signedIn ? readLiveSignedIn( { base, pagePath: pagePathOf(), login: signedIn.login, orderView: signedIn.orderView, selectors: verifyLive.selectors, props: READ_PROPS, headed } ) : readLiveSurface( { base, pagePath: pagePathOf(), selectors: verifyLive.selectors, props: READ_PROPS, product, openDrawer: 'header' === surface, headed } ) ),
+				readLive: () => ( loc.signedIn ? readLiveSignedIn( { base, pagePath: pagePathOf(), login: signedIn.login, orderView: signedIn.orderView, selectors: verifyLive.selectors, props: READ_PROPS, headed } ) : readLiveSurface( { base, pagePath: pagePathOf(), selectors: verifyLive.selectors, props: READ_PROPS, product, openDrawer: 'header' === surface, tick: 'tick' === group.probe ? liveMap?.blocks?.[ loc.block ]?.[ group.probePart ] ?? null : null, headed } ) ),
 				// One read before the first write: a setting the blocks held differently is put back as each held it.
 				patch: async ( { set, unset } ) => {
 					const { saved, plan } = ( verifyPlan ??= planOf() );
@@ -504,7 +511,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	try {
 		const client = flag( '--client' );
 		if ( ! client ) {
-			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|my-account|header|product|shop|shop-chips|shop-sort|shop-count|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--write [--only <attr,attr>] [--dry-run]] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
+			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--write [--only <attr,attr>] [--dry-run]] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
 		}
 		const surface = flag( '--surface' );
 		if ( surface && ! SURFACES.includes( surface ) ) {
