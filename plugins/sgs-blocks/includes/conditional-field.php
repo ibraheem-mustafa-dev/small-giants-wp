@@ -59,12 +59,15 @@ function inject_form_answer_condition( string $block_content, array $attrs ): st
 	if ( array() === $data ) {
 		return $block_content;
 	}
-	$tags = new \WP_HTML_Tag_Processor( $block_content );
+	// The root element, past any `<style>` / `<script>` the block prints before it (sgs/heading prints its scoped
+	// `<style>` first): an attribute set on that tag would go when the CSS lift strips it (sgs_lift_block_css).
+	$offset = sgs_fx_root_offset( $block_content );
+	$tags   = new \WP_HTML_Tag_Processor( substr( $block_content, $offset ) );
 	if ( ! $tags->next_tag() ) {
 		return $block_content;
 	}
 	foreach ( $data as $key => $value ) {
 		$tags->set_attribute( $key, $value );
 	}
-	return $tags->get_updated_html();
+	return substr( $block_content, 0, $offset ) . $tags->get_updated_html();
 }
