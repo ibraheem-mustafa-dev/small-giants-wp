@@ -784,7 +784,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_resolve_row_shrink_hide_target` | `function sgs_resolve_row_shrink_hide_target( $block, $raw_target )` | Validate the stored shrink-hide target against this row's actual children. | no markup |
 | `sgs_row_shrink_settings_css` | `function sgs_row_shrink_settings_css( $root_sel, array $attributes, array $moves )` | The row's own scroll-animation settings, printed only for the behaviours the row has. | no markup |
 
-#### `includes/helpers-scoped-instance-vars.php` — 5 function(s)
+#### `includes/helpers-scoped-instance-vars.php` — 6 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -792,6 +792,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_scope_class_for_root` | `function sgs_scope_class_for_root( string $root_tag_html, string $prefix, ?callable $rules_for_scope = null…` | Find an existing SGS uid-pattern class (`sgs-<slug>-<8hex>`, the pattern every migrated render.php already emits as its scoping selector… | no markup |
 | `sgs_append_scoped_var_style` | `function sgs_append_scoped_var_style( string $block_content, string $scope_class, array $declarations )…` | Append a scoped `<style>` rule declaring CSS custom properties on the given scope class, to a block's rendered HTML. No-op when there are… | tags style |
 | `sgs_extract_root_opening_tag` | `function sgs_extract_root_opening_tag( string $root_and_beyond ): string` | Extract just the root element's OPENING tag from a block-content substring that starts at the real root (i.e. past any leading… | no markup |
+| `sgs_split_leading_style_script` | `function sgs_split_leading_style_script( string $block_content ): ?array` | Split a block's HTML into the `<style>`/`<script>` elements it prepends and the real root element after them. | no markup |
 | `sgs_inject_scoped_rules` | `function sgs_inject_scoped_rules( string $block_content, string $marker, callable $css_for ): string` | Add a marker class and a scope class to a block's root element and append the scoped rules as the block's own `<style>` tag (never a… | tags style |
 
 #### `includes/helpers-scrim.php` — 7 function(s)
@@ -1193,7 +1194,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**114 files, 608 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**114 files, 609 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
