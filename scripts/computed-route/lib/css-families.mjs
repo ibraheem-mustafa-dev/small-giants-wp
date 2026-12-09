@@ -167,6 +167,13 @@ export function reachedBy( prop, opts = {} ) {
 	return [ ...new Set( [ prop, physicalOf( prop, opts.dir ), ...( fam && 'mixed' !== fam.kind ? [ fam.short ] : [] ), ...( VALUE_PRIMARY[ prop ] ? [ VALUE_PRIMARY[ prop ] ] : [] ) ] ) ];
 }
 
+// The axis shorthand a padding side belongs to (`padding-top` → `padding-block`), or null: a setting stored under it holds one
+// length for the two sides it paints. Padding only: a margin pair's settings hold a place (centred) or a bleed, not two margins.
+export function axisOf( prop, opts = {} ) {
+	const own = physicalOf( prop, opts.dir );
+	return [ 'padding-block', 'padding-inline' ].find( ( a ) => expand( a, opts.dir ).includes( own ) ) ?? null;
+}
+
 // The properties a setting's entry (the record's or a calibration's) paints: `properties` for a setting that paints several
 // (`height,width`), else its one `property`.
 export const paintedProps = ( entry ) => ( entry?.properties?.length ? entry.properties : entry?.property ? [ entry.property ] : [] );

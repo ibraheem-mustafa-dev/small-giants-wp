@@ -21,7 +21,8 @@
 // Which blocks and settings take part comes from the framework DB and the block's calibration, never from a list.
 // A row naming several nodes (`nodes`) is judged and written on each. Returns { writes, unmapped (the rows left), answered
 // (lib/fill-regap.mjs::answer: each row written or settled, with the read widths it answers), notes, ledger }.
-import { ONE_VALUE_EVERY_WIDTH, LOOSE, ownElementSetting, blockSchema } from './resolve.mjs';
+import { textHome } from './fill-text-home.mjs';
+import { ONE_VALUE_EVERY_WIDTH, LOOSE, isBoxRow, ownElementSetting, blockSchema } from './resolve.mjs';
 import { pinEdges } from './resolve-enum.mjs';
 import { siblings, candidates, attrsFor } from './db.mjs';
 import { setAttr } from './tree.mjs';
@@ -336,7 +337,8 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 		}
 		// A box setting (padding, margin: one object of sides per device) is written through the resolver, which puts the
 		// side's value into each device's box; a bare value per device would replace the box, so it is never written here.
-		if ( r.box_family ) {
+		const box = isBoxRow( r, cal.settings?.[ r.attr_name ] );
+		if ( box ) {
 			const draft = Object.fromEntries( widths.filter( ( w ) => undefined !== tiers[ TIER_OF[ w ] ] ).map( ( w ) => [ w, values[ w ] ] ) );
 			const res = ask( draft );
 			if ( 'written' === res.status ) {
@@ -346,7 +348,7 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 		const writes = 'flat_sibling' === r.tier_shape
 			? Object.entries( tiers ).map( ( [ t, value ] ) => ( { attr: siblings( db, rec.name, r.attr_name ).find( ( s ) => s.css_tier === t )?.attr_name, value, merge: 'replace' } ) )
 			: [ { attr: r.attr_name, value: tiers, merge: 'deep' } ];
-		if ( ! r.box_family && writes.every( ( w ) => w.attr ) && writes.every( ( w ) => holdsValue( db, rec.name, w.attr, w.value ) ) ) {
+		if ( ! box && writes.every( ( w ) => w.attr ) && writes.every( ( w ) => holdsValue( db, rec.name, w.attr, w.value ) ) ) {
 			return took( { writes, included: Object.fromEntries( widths.map( ( w ) => [ w, true ] ) ) }, 'width-ladder', `${ r.attr_name } holds a value per device, so the draft's ${ widths.map( ( w ) => `${ values[ w ] } at ${ w }` ).join( ', ' ) } is written there` );
 		}
 	}
@@ -374,6 +376,12 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	const resting = restingHeld( { widths, prop, state, raw: raw[ widest ], base: ( w ) => defaultPaint( cal, slot, w, prop ), hasSetting: hasOwn || candidates( db, rec.name, prop, state ).length > 0 } );
 	const held = resting ? ask( Object.fromEntries( widths.map( ( w ) => [ w, raw[ widest ] ] ) ) ) : null;
 	const holds = held && 'written' === held.status;
+	// A text property of a root whose words its parts print is held by the part's setting (lib/fill-text-home.mjs).
+	const words = textHome( { db, rec, node, reads, target, cal, prop, state } );
+	if ( words ) {
+		out.notes.push( `${ row.node } ${ rec.name } ${ prop }: the block's words sit in its parts, where ${ words } holds it; no rule on the root` );
+		return widths;
+	}
 	// A part of a loop the draft draws alike in every copy is styled on every copy's class, not on the first copy's position
 	// (lib/fill-loop-copy.mjs::copyClassSlot).
 	const cssSlot = copyClassSlot( { slot, target: home, prop, state, rec, cal, db, facts, rootComponent } );

@@ -2,7 +2,7 @@
 // every write; the route never seeds, migrates or writes it.
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { reachedBy, storedKeys } from './css-families.mjs';
+import { axisOf, reachedBy, storedKeys } from './css-families.mjs';
 
 import { frameworkDbPath } from './framework-db.mjs';
 
@@ -101,9 +101,10 @@ export function enumSettings( db, block ) {
 // `anim:duration` is reached by asking for `animation-duration` and `grid-template-columns:count` is reached only by
 // its exact stored string — never by `grid-template-columns`, whose value it cannot hold. A longhand also reaches the
 // setting of its shorthand family (`border-top-left-radius` reaches a `border-radius` setting, `overflow-x` an `overflow`
-// one) and a logical spelling the physical one (lib/css-families.mjs::reachedBy), in any of the block's stored spellings.
+// one) and a logical spelling the physical one (lib/css-families.mjs::reachedBy), in any of the block's stored spellings; a
+// padding side also reaches the setting of its axis (`padding-top` a `padding-block` one, lib/css-families.mjs::axisOf).
 export function candidates( db, block, prop, state = null ) {
-	const wanted = reachedBy( prop );
+	const wanted = [ ...reachedBy( prop ), axisOf( prop ) ].filter( Boolean );
 	return attrsFor( db, block ).filter( ( r ) => listedProperties( r.css_property ).some( ( stored ) => storedKeys( stored ).some( ( k ) => wanted.includes( k ) ) ) &&
 		( r.css_state || null ) === ( state || null ) );
 }

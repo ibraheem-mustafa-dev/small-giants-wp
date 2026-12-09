@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 import { candidates, siblings, isPseudoProperty, listedProperties } from './db.mjs';
 import { parseLength, toPx, pxTo, snapColour, snapFontFamily, ratioSetting, tracksSetting, trackCount, declaredTracks, equalFlexTracks, round } from './normalise.mjs';
 import { applyClamp } from './fill-values.mjs';
-import { familyOf, settingKey, foldParts, unfoldValue, physicalOf, storedKeys, reachedBy, canonicalName, paintedProps } from './css-families.mjs';
+import { familyOf, axisOf, expand, settingKey, foldParts, unfoldValue, physicalOf, storedKeys, reachedBy, canonicalName, paintedProps } from './css-families.mjs';
 import { declaredTiers, declaredUnit, declaredLength, resolveWeightKeyword, sizeKeyword, sizePercent, keywordForm, sizeShape, isSizeProperty, holdsString, holdsCount } from './resolve-declared.mjs';
 import { consult } from './css-equivalence/index.mjs';
 import { valueBlind } from './css-equivalence/effect.mjs';
@@ -484,6 +484,10 @@ export function radiusCorners( raw ) {
 	return Object.fromEntries( CORNERS.map( ( k, i ) => [ k, [ a, b, c, d ][ i ] ] ) );
 }
 
+// Whether a setting holds a box of sides: its block_attributes row says so, or the setting record painted a side-keyed value with
+// it in the row's own shape, flat or per device (`sides`, lib/setting-record.mjs::sidesOf).
+export const isBoxRow = ( row, entry ) => !! row.box_family || 'box_only' === row.tier_shape || !! entry?.sides?.includes( 'tier_object' === row.tier_shape ? 'device' : 'flat' );
+
 // A longhand that reached its setting through the shorthand family (a corner reaching `border-radius`, a side reaching a
 // single-colour `border-color`, an `overflow-x` reaching `overflow`) is one part of the shape the setting holds, so its value
 // is folded with the element's other parts (`siblings`: { longhand: { width: value } }, a part the draft did not state coming
@@ -491,11 +495,15 @@ export function radiusCorners( raw ) {
 // setting that holds one value takes it only when every stated part is equal and is otherwise raised, never written wrong.
 // A part that reached an edge box (padding, margin, border width) writes its own side and is left alone.
 // Returns { tiers } or { gap: 'shape', detail }.
-function foldFamily( { prop, perWidth, siblings = {}, row, attr, tiers } ) {
-	const fam = familyOf( prop );
+function foldFamily( { prop, perWidth, siblings = {}, row, entry, attr, tiers } ) {
+	const sides4 = familyOf( prop );
+	// A setting of one axis (`padding-block`) holds one value for the two sides it paints.
+	const axis = axisOf( prop );
+	const ofAxis = axis && listedProperties( row.css_property ).includes( axis );
+	const fam = ofAxis ? { ...sides4, members: expand( axis ) } : sides4;
 	const own = physicalOf( prop );
 	const exact = listedProperties( row.css_property ).some( ( stored ) => storedKeys( stored ).some( ( k ) => k === prop || k === own ) );
-	const isBox = !! row.box_family || 'box_only' === row.tier_shape;
+	const isBox = isBoxRow( row, entry );
 	// The row and column gap pair is judged by Fill's spacing ownership (the parent's gap follows the rendered gaps between
 	// children, lib/fill-resolve-element.mjs), whose per-tier value is the prop's own, so it is not folded from the raw reads.
 	const owned = 'axis' === fam?.kind && /^(row|column)$/.test( fam.part );
@@ -513,7 +521,7 @@ function foldFamily( { prop, perWidth, siblings = {}, row, attr, tiers } ) {
 		const parts = Object.fromEntries( fam.members.map( ( m ) => [ m, m === own ? value : siblings[ m ]?.[ w ] ?? whole?.[ m ] ] ) );
 		// The draft's border width beside each style side at this width (a side with no stated width is judged by its style).
 		const widths = 'border-style' === fam.short ? Object.fromEntries( fam.members.map( ( m ) => [ m, parseFloat( siblings[ m.replace( /-style$/, '-width' ) ]?.[ w ] ) ] ) ) : {};
-		const fold = foldParts( fam.short, parts );
+		const fold = ofAxis ? { equal: 1 === new Set( fam.members.map( ( m ) => String( parts[ m ] ?? '' ).trim() ) ).size } : foldParts( fam.short, parts );
 		if ( shape ) {
 			if ( fold.missing.length || Object.values( parts ).some( ( v ) => /\s/.test( String( v ).trim() ) ) ) {
 				return { gap: 'shape', detail: fold.missing.length ? `${ attr } needs all ${ fam.members.length } corners and the draft states ${ fam.members.length - fold.missing.length } at ${ w }` : `${ attr } cannot hold an elliptical corner (${ Object.values( parts ).join( ', ' ) } at ${ w })` };
@@ -784,7 +792,9 @@ function resolveUnowned( input, ctx ) {
 		}
 	}
 	const unitAttr = schema[ `${ attr }Unit` ] ? `${ attr }Unit` : null;
-	const unit = unitAttr ? ( current[ unitAttr ] ?? schema[ unitAttr ].default ?? 'px' ) : undefined;
+	// A unit setting left empty prints px, except beside a line height, where it is the plain multiplier.
+	const unitHeld = unitAttr ? ( current[ unitAttr ] ?? schema[ unitAttr ].default ?? 'px' ) : undefined;
+	const unit = '' === unitHeld && 'line-height' !== short ? 'px' : unitHeld;
 	const forms = ctx.calibration.settings[ row.attr_name ]?.forms;
 	// A declared fluid value (input.declared: the draft code's value for prop, a string or { width: value }, read at
 	// 1440) is written whole where calibration lists its form among the setting's forms (FR-48-1, row 8); the per-tier
@@ -812,7 +822,7 @@ function resolveUnowned( input, ctx ) {
 	} ) );
 	const fmt = ( t, raw, def ) => formatValue( { prop: short, raw, def, unit, fontPx: tierPx( t ), forms, prefer: typeof current[ attr ] === 'string' ? current[ attr ] : null,
 		snapshot: ctx.snapshot, log: ctx.log || [], where: `${ block } ${ slot } ${ prop }@${ t }`, layout: layoutAt( t ) } );
-	const folded = foldFamily( { prop, perWidth, siblings: input.siblings, row, attr, tiers } );
+	const folded = foldFamily( { prop, perWidth, siblings: input.siblings, row, entry: ctx.calibration.settings?.[ row.attr_name ], attr, tiers } );
 	if ( folded.gap ) {
 		return folded;
 	}
@@ -826,7 +836,7 @@ function resolveUnowned( input, ctx ) {
 	if ( 'border-radius' === short && ( row.box_family || 'box_only' === row.tier_shape || MEDIA_ATOM_RADIUS( schema[ attr ] ) ) ) {
 		return done( radiusWrite( attr, tiers, schema[ attr ] ) );
 	}
-	const isBox = !! row.box_family || 'box_only' === row.tier_shape;
+	const isBox = isBoxRow( row, ctx.calibration.settings?.[ row.attr_name ] );
 	// FR-48-36: a tier whose declared and rendered values agree (input.declaredForm) is written with the declared value
 	// in the setting's own form; a unit setting switches to the declared unit when every written tier states it
 	// (lib/resolve-declared.mjs). A declared form the setting cannot hold is formatted as the rendered value is (the two

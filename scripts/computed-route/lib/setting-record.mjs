@@ -4,7 +4,7 @@
 // record does not describe come from the site look (plugins/sgs-blocks/scripts/site-look/site_look.py), built offline
 // from the block's code and the client's theme snapshot. The object it returns has the keys the route read from
 // calibration (lib/cache.mjs::loadCalibration), so every reader keeps working:
-//   settings[setting]   { slot, slots, property, state, reachedAt, effects, reaches?, overriddenBy?, forms, look?,
+//   settings[setting]   { slot, slots, property, state, reachedAt, effects, reaches?, overriddenBy?, forms, look?, sides?,
 //                         tiers, symbolic?, accepted?, fromAttributes? }: placements the route may act on, which are
 //                         proved entries or unproved ones Bean's certainty rule accepted (`accepted`); an unproved entry
 //                         that is not accepted never enters `settings` and is listed in `untestedStates` with its cause
@@ -28,7 +28,7 @@ import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import { openDb, attrRow } from './db.mjs';
 import { longhands } from './calibrate.mjs';
-import { splitProperty, blockElements } from './resolve.mjs';
+import { splitProperty, blockElements, blockWrapperElements } from './resolve.mjs';
 import { INHERITED } from './calibrate-props.mjs';
 import { bandSetting } from './fill-band.mjs';
 import { variantOnlyOf } from './setting-variant.mjs';
@@ -482,6 +482,15 @@ const PHYSICAL_SIZE = { 'inline-size': 'width', 'block-size': 'height', 'min-inl
 const physicalSize = ( p ) => PHYSICAL_SIZE[ p ] ?? p;
 const SIZE_PROPS = [ 'width', 'height', 'min-width', 'min-height', 'max-width', 'max-height' ];
 
+// The shapes a setting painted a box of sides in, from its rows' test values: 'flat' ({ top, right, bottom, left }), 'device' (one
+// such box per device), both or neither.
+const BOX_SIDES = [ 'top', 'right', 'bottom', 'left' ];
+export function sidesOf( rows ) {
+	const isBox = ( v ) => !! v && 'object' === typeof v && BOX_SIDES.every( ( s ) => s in v );
+	const values = rows.flatMap( ( r ) => [].concat( json( r.setting_values, [] ) ) );
+	return [ ...( values.some( isBox ) ? [ 'flat' ] : [] ), ...( values.some( ( v ) => !! v && 'object' === typeof v && isBox( v.desktop ) ) ? [ 'device' ] : [] ) ];
+}
+
 // One setting's entry from its usable rows: the rows on its own property (the block_attributes row's, else the first
 // row's) give its slots and widths; its other rows are its effects.
 function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [] ) {
@@ -525,6 +534,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		tiers: main.map( ( r ) => r.tiers ),
 		...( main.some( ( r ) => r.symbolic ) ? { symbolic: main.filter( ( r ) => r.symbolic ).map( ( r ) => ( { tiers: r.tiers, ...r.symbolic } ) ) } : {} ),
 		...( main.every( ( r ) => r.unproved ) ? { accepted: true } : {} ),
+		...( sidesOf( main ).length ? { sides: sidesOf( main ) } : {} ),
 		...( variantOnlyOf( main, row?.css_element, compounds ) ? { variantOnly: row.css_element } : {} ),
 		...( facts?.look ? { look: facts.look } : {} ),
 		...enumReadsOf( facts ),
@@ -563,11 +573,12 @@ function bareEntry( rows, row ) {
 	return { slot: null, slots: [], property: splitProperty( prop ).short, ...manyProperties( row?.css_property ? longhands( row.css_property ) : rows.flatMap( ( r ) => r.props ), prop ), state: row?.css_state || rows[ 0 ].state || null, forms: [], transform: null, reachedAt: WIDTHS.filter( ( w ) => reached.has( w ) ), effects: [], tiers: rows.map( ( r ) => r.tiers ) };
 }
 
-// The path of a block.json element (supports.sgs.elements) in the site look: its selector's last class, else the root.
-function elementPaths( block, element, look, elementsOf = blockElements ) {
+// The path of a block.json element (supports.sgs.elements) in the site look: its selector's last class; an element with no
+// selector that the manifest marks `isWrapper` is the root itself.
+function elementPaths( block, element, look, elementsOf = blockElements, wrappersOf = blockWrapperElements ) {
 	const sel = elementsOf( block )[ element ];
 	const cls = sel ? ( String( sel ).match( /\.([A-Za-z0-9_-]+)(?![\s\S]*\.[A-Za-z0-9_-])/ ) || [] )[ 1 ] : null;
-	return cls ? partPaths( cls, look ) : [];
+	return cls ? partPaths( cls, look ) : ! sel && wrappersOf( block ).has( element ) && look?.elements?.[ '' ] ? [ '' ] : [];
 }
 
 // A test's record for one block (writeRecordFixture): the whole object the loader returns, written for one client
@@ -615,7 +626,7 @@ const loaded = new Map();
 // process for each block, client and folder (a reader asks for a block's record many times while it fills one surface).
 export function loadRecord( block, client, opts = {} ) {
 	const key = `${ block }|${ client }|${ opts.dir || SITE_LOOK_DIR }`;
-	const custom = opts.db || opts.repo || opts.elementsOf;
+	const custom = opts.db || opts.repo || opts.elementsOf || opts.wrappersOf;
 	if ( custom || ! loaded.has( key ) ) {
 		const r = readRecord( block, client, opts );
 		if ( custom ) {
@@ -626,7 +637,7 @@ export function loadRecord( block, client, opts = {} ) {
 	return loaded.get( key );
 }
 
-function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REPO, build, elementsOf = blockElements } = {} ) {
+function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REPO, build, elementsOf = blockElements, wrappersOf = blockWrapperElements } = {} ) {
 	const handle = db || ( dbMemo ||= openDb() );
 	const rec = recordRows( handle, block );
 	if ( ! rec.hasRecord ) {
@@ -667,9 +678,12 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	for ( const name of rec.testedNoPaint ) {
 		const row = attrRow( handle, block, name );
 		const props = longhands( row?.css_property || '' );
-		const slots = look && row?.css_element ? elementPaths( block, row.css_element, look, elementsOf ) : [];
+		const slots = look && row?.css_element ? elementPaths( block, row.css_element, look, elementsOf, wrappersOf ) : [];
 		if ( props.length && slots.length && ! settings[ name ] ) {
-			settings[ name ] = { slot: slots[ 0 ], slots, property: splitProperty( props[ 0 ] ).short, ...manyProperties( props, props[ 0 ] ), state: row.css_state || null, forms: facts[ name ]?.forms || [], transform: null, reachedAt: [ ...WIDTHS ], effects: [], tiers: [ [] ], fromAttributes: true, ...enumReadsOf( facts[ name ] ) };
+			// The record tries a column setting with track lists (instances.py `tiers-template`); one that none of them painted holds a
+			// number of columns, which its render casts to a whole number (a track list reads 0 there).
+			const counts = 1 === props.length && 'grid-template-columns' === props[ 0 ] && 'tier_object' === row.tier_shape;
+			settings[ name ] = { slot: slots[ 0 ], slots, property: splitProperty( props[ 0 ] ).short, ...manyProperties( props, props[ 0 ] ), state: row.css_state || null, forms: facts[ name ]?.forms || ( counts ? [ 'count' ] : [] ), transform: null, reachedAt: [ ...WIDTHS ], effects: [], tiers: [ [] ], fromAttributes: true, ...enumReadsOf( facts[ name ] ) };
 		} else if ( ! props.length ) {
 			dead.push( name );
 		} else if ( ! settings[ name ] && look ) {

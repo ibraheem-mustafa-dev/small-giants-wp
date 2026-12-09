@@ -1,0 +1,110 @@
+// What shape a setting holds, read from the setting record and the block's code rather than a database column that has not
+// caught up (Spec 48 FR-48-6): a column setting the record found painting nothing with a track list holds a count, on the root
+// its manifest marks `isWrapper` (sgs/icon-list `listColumns`); a setting the record painted with a box of sides is a box
+// (sgs/card-grid `margin`, whose box_family is empty); a setting of one padding axis takes one value for its two sides
+// (`padding-block`); and a size beside an empty unit setting is held in px (sgs/nav-bar-menu `itemFontSize`).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { loadRecord, sidesOf } from '../lib/setting-record.mjs';
+import { resolve, isBoxRow } from '../lib/resolve.mjs';
+import { candidates, openDb } from '../lib/db.mjs';
+import { axisOf } from '../lib/css-families.mjs';
+
+const BLOCK = 'sgs/demo';
+const CLIENT = 'demo-client';
+const at = ( v ) => ( { 375: v, 768: v, 1440: v } );
+const THREE = [ 375, 768, 1440 ];
+
+function demoDb( { rows = [], testedNoPaint = [], attrs = [] } ) {
+	const db = new DatabaseSync( ':memory:' );
+	db.exec( `CREATE TABLE setting_placements ( block_slug TEXT, setting TEXT, part TEXT, props TEXT, state TEXT, tiers TEXT, kind TEXT, unproved TEXT, accepted TEXT, selector TEXT, setting_values TEXT, symbolic TEXT );
+		CREATE TABLE setting_record_blocks ( block_slug TEXT, tested_no_paint TEXT, replaces_block TEXT, unvalued TEXT );
+		CREATE TABLE block_attributes ( block_slug TEXT, attr_name TEXT, attr_type TEXT, default_value TEXT, enum_values TEXT, is_responsive INT, css_property TEXT, css_element TEXT, css_state TEXT, css_tier TEXT, tier_shape TEXT, box_family TEXT, source TEXT, role TEXT, canonical_slot TEXT );` );
+	const put = db.prepare( 'INSERT INTO setting_placements VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )' );
+	rows.forEach( ( r ) => put.run( BLOCK, r.setting, r.part, JSON.stringify( r.props ), '', '[]', 'value', null, null, '', JSON.stringify( r.values ), null ) );
+	db.prepare( 'INSERT INTO setting_record_blocks VALUES ( ?, ?, ?, ? )' ).run( BLOCK, JSON.stringify( testedNoPaint ), '[]', '[]' );
+	const attr = db.prepare( 'INSERT INTO block_attributes ( block_slug, attr_name, attr_type, css_property, css_element, tier_shape, source ) VALUES ( ?, ?, ?, ?, ?, ?, ? )' );
+	attrs.forEach( ( a ) => attr.run( BLOCK, a.attr, a.type || 'object', a.property, a.element, a.shape ?? null, 'sgs' ) );
+	return db;
+}
+
+function lookDir() {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'cr-record-shapes-' ) );
+	fs.mkdirSync( path.join( dir, CLIENT ), { recursive: true } );
+	const look = { key: 'k1', elements: { '': at( { _tag: 'ul', display: 'block' } ), '.sgs-demo__item': at( { _tag: 'li', display: 'list-item' } ) }, pathClasses: { '': [ 'sgs-demo' ], '.sgs-demo__item': [ 'sgs-demo__item' ] } };
+	fs.writeFileSync( path.join( dir, CLIENT, 'demo.json' ), JSON.stringify( look ) );
+	return dir;
+}
+
+const columns = ( extra = {} ) => demoDb( { testedNoPaint: [ 'listColumns' ], attrs: [ { attr: 'listColumns', property: 'grid-template-columns', element: 'wrapper', shape: 'tier_object', ...extra } ] } );
+const load = ( db, wrappers = [ 'wrapper' ] ) => loadRecord( BLOCK, CLIENT, { db, dir: lookDir(), build: false, elementsOf: () => ( {} ), wrappersOf: () => new Set( wrappers ) } );
+
+test( 'MUST FAIL: a column setting no track list painted is placed on the root its manifest marks isWrapper, holding a count', () => {
+	const r = load( columns() );
+	assert.equal( r.settings.listColumns?.slot, '' );
+	assert.deepEqual( r.settings.listColumns.forms, [ 'count' ] );
+	assert.equal( r.unplaced.listColumns, undefined );
+} );
+
+test( 'negative controls: an element the manifest does not mark as the root stays unplaced, and another property or a flat setting is no count', () => {
+	assert.match( load( columns(), [] ).unplaced.listColumns, /not drawn in the default look/ );
+	assert.deepEqual( load( demoDb( { testedNoPaint: [ 'listGap' ], attrs: [ { attr: 'listGap', property: 'gap', element: 'wrapper', shape: 'tier_object' } ] } ) ).settings.listGap.forms, [] );
+	assert.deepEqual( load( columns( { shape: null } ) ).settings.listColumns.forms, [] );
+} );
+
+test( 'MUST FAIL: a setting the record painted with a box of sides is a box in the shape it was painted, flat or per device', () => {
+	const values = ( v ) => [ { setting: 'margin', part: 'ROOT', props: [ 'margin' ], values: v } ];
+	const box = { top: '1px', right: '2px', bottom: '3px', left: '4px' };
+	assert.deepEqual( sidesOf( [ { setting_values: JSON.stringify( [ { desktop: box, tablet: box } ] ) } ] ), [ 'device' ] );
+	assert.deepEqual( sidesOf( [ { setting_values: JSON.stringify( [ box ] ) } ] ), [ 'flat' ] );
+	assert.deepEqual( sidesOf( [ { setting_values: JSON.stringify( [ '37px', { desktop: '4px' }, { top: '1px' } ] ) } ] ), [], 'a length, a length per device and a partial box are no box' );
+	const r = load( demoDb( { rows: values( [ { desktop: box } ] ), attrs: [ { attr: 'margin', property: 'margin', element: 'wrapper', shape: 'tier_object' } ] } ) );
+	assert.deepEqual( r.settings.margin.sides, [ 'device' ] );
+	assert.equal( isBoxRow( { tier_shape: 'tier_object' }, r.settings.margin ), true );
+	assert.equal( isBoxRow( { tier_shape: null }, r.settings.margin ), false, 'a flat setting is a box only when a flat box painted' );
+	assert.equal( isBoxRow( { tier_shape: 'tier_object' }, {} ), false );
+	assert.equal( isBoxRow( { box_family: 'margin' }, {} ), true );
+} );
+
+const db = openDb();
+const row = ( block, attr ) => db.prepare( 'SELECT box_family, tier_shape, css_property FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr );
+const setting = ( slot, property, extra = {} ) => ( { slot, slots: [ slot ], property, state: null, forms: [], transform: null, reachedAt: THREE, effects: [], tiers: [ [] ], ...extra } );
+const paint = ( p ) => Object.fromEntries( THREE.map( ( w ) => [ w, p ] ) );
+const ask = ( block, slot, prop, perWidth, settings, elements, siblings = {} ) => resolve( { block, slot, prop, perWidth, siblings }, { db, calibration: { block, settings, elements }, current: {}, log: [] } );
+
+test( 'MUST FAIL: a margin the record paints as a box per device is written into each device\'s box, though its database row names no box', () => {
+	assert.equal( row( 'sgs/card-grid', 'margin' ).box_family, null, 'the fact this test stands on: the database row names no box' );
+	const r = ask( 'sgs/card-grid', '', 'margin-top', { 375: '20px', 768: '20px', 1440: '20px' }, { margin: setting( '', 'margin', { sides: [ 'device' ] } ) }, { '': paint( { 'margin-top': '0px' } ) } );
+	assert.deepEqual( r.writes?.[ 0 ]?.value?.desktop, { top: '20px' } );
+	const plain = ask( 'sgs/card-grid', '', 'margin-top', { 375: '20px', 768: '20px', 1440: '20px' }, { margin: setting( '', 'margin' ) }, { '': paint( { 'margin-top': '0px' } ) } );
+	assert.notDeepEqual( plain.writes?.[ 0 ]?.value?.desktop, { top: '20px' }, 'negative control: without the record\'s box the side is not written as a box' );
+} );
+
+test( 'MUST FAIL: a padding side reaches the setting of its axis, which holds one value where the two sides agree', () => {
+	assert.equal( axisOf( 'padding-top' ), 'padding-block' );
+	assert.equal( axisOf( 'padding-left' ), 'padding-inline' );
+	assert.equal( axisOf( 'margin-top' ), null, 'a margin pair holds a place, not two margins' );
+	assert.equal( axisOf( 'gap' ), null );
+	assert.equal( row( 'sgs/mega-panel', 'drawerLinkPaddingY' ).css_property, 'padding-block' );
+	assert.ok( candidates( db, 'sgs/mega-panel', 'padding-top' ).some( ( r ) => 'drawerLinkPaddingY' === r.attr_name ) );
+	assert.ok( ! candidates( db, 'sgs/mega-panel', 'padding-left' ).some( ( r ) => 'drawerLinkPaddingY' === r.attr_name ), 'the other axis does not reach it' );
+	const S = '.sgs-mega-panel__drawer-links';
+	const settings = { drawerLinkPaddingY: setting( S, 'padding' ) };
+	const elements = { '': paint( {} ), [ S ]: paint( { 'padding-top': '0px', 'padding-bottom': '0px' } ) };
+	const agree = ask( 'sgs/mega-panel', S, 'padding-top', paint( '7px' ), settings, elements, { 'padding-bottom': paint( '7px' ), 'padding-left': paint( '0px' ), 'padding-right': paint( '0px' ) } );
+	assert.deepEqual( agree.writes?.map( ( w ) => [ w.attr, w.value ] ), [ [ 'drawerLinkPaddingY', '7px' ] ] );
+	const differ = ask( 'sgs/mega-panel', S, 'padding-top', paint( '7px' ), settings, elements, { 'padding-bottom': paint( '9px' ), 'padding-left': paint( '0px' ), 'padding-right': paint( '0px' ) } );
+	assert.equal( differ.gap, 'shape', 'two different sides are refused, never written as one' );
+} );
+
+test( 'MUST FAIL: a size beside a unit setting left empty is written in px; a line height beside one stays a multiplier', () => {
+	const S = '.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item > .sgs-nav-bar-menu__link';
+	const size = ask( 'sgs/nav-bar-menu', S, 'font-size', paint( '13.5px' ), { itemFontSize: setting( S, 'font-size' ) }, { '': paint( {} ), [ S ]: paint( { 'font-size': '16px' } ) } );
+	assert.equal( size.writes?.[ 0 ]?.attr, 'itemFontSize' );
+	assert.equal( size.writes[ 0 ].value.desktop, 13.5 );
+	assert.ok( ! size.writes.some( ( w ) => 'itemFontSizeUnit' === w.attr && '' === w.value ) );
+} );

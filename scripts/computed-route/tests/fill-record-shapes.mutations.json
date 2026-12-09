@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "! sel && wrappersOf( block ).has( element ) && look?.elements?.[ '' ] ? [ '' ] : []",
+		"replace": "[]",
+		"why": "an element marked isWrapper is not the root"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const counts = 1 === props.length && 'grid-template-columns' === props[ 0 ] && 'tier_object' === row.tier_shape;",
+		"replace": "const counts = false;",
+		"why": "a column setting no track list painted is not read as a count"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "&& 'tier_object' === row.tier_shape;",
+		"replace": "&& true;",
+		"why": "a flat column setting counts too"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "...( sidesOf( main ).length ? { sides: sidesOf( main ) } : {} ),",
+		"replace": "",
+		"why": "the record's box values are not passed on"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const isBox = ( v ) => !! v && 'object' === typeof v && BOX_SIDES.every( ( s ) => s in v );",
+		"replace": "const isBox = ( v ) => !! v && 'object' === typeof v && BOX_SIDES.some( ( s ) => s in v );",
+		"why": "a partial box counts as a box"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "|| !! entry?.sides?.includes( 'tier_object' === row.tier_shape ? 'device' : 'flat' );",
+		"replace": "|| !! entry?.sides?.length;",
+		"why": "a box painted in one shape counts for the other"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "|| !! entry?.sides?.includes( 'tier_object' === row.tier_shape ? 'device' : 'flat' );",
+		"replace": ";",
+		"why": "the record's boxes are ignored"
+	},
+	{
+		"file": "lib/db.mjs",
+		"find": "const wanted = [ ...reachedBy( prop ), axisOf( prop ) ].filter( Boolean );",
+		"replace": "const wanted = reachedBy( prop );",
+		"why": "a padding side does not reach its axis setting"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "const ofAxis = axis && listedProperties( row.css_property ).includes( axis );",
+		"replace": "const ofAxis = false;",
+		"why": "an axis setting is folded over four sides"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "const fold = ofAxis ? { equal: 1 === new Set( fam.members.map( ( m ) => String( parts[ m ] ?? '' ).trim() ) ).size } : foldParts( fam.short, parts );",
+		"replace": "const fold = ofAxis ? { equal: true } : foldParts( fam.short, parts );",
+		"why": "two different sides are written as one"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "const unit = '' === unitHeld && 'line-height' !== short ? 'px' : unitHeld;",
+		"replace": "const unit = unitHeld;",
+		"why": "an empty unit refuses a px size"
+	},
+	{
+		"file": "lib/css-families.mjs",
+		"find": "[ 'padding-block', 'padding-inline' ].find(",
+		"replace": "[ 'padding-block', 'padding-inline', 'margin-block', 'margin-inline' ].find(",
+		"why": "margins reach their axis too"
+	}
+]
