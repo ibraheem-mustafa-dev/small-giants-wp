@@ -61,13 +61,19 @@ test( 'a reseed of the database this run reads holds it, named or by default', (
 	assert.equal( busyProcesses( [ shared ], SHARED, SHARED ).length, 1, 'a quoted --db= naming the shared database' );
 } );
 
-test( 'an ancestor that sets SGS_FRAMEWORK_DB decides a seeder\'s database; a deploy always holds', () => {
-	const bash = { pid: 40, ppid: 1, cmd: `bash -c "SGS_FRAMEWORK_DB=${ COPY } npm run build"` };
+test( 'a shell-wide SGS_FRAMEWORK_DB on an ancestor decides a seeder\'s database; a shell\'s other words do not', () => {
+	const bash = { pid: 40, ppid: 1, cmd: `bash -c "export SGS_FRAMEWORK_DB=${ COPY } && npm run build"` };
 	const npm = { pid: 41, ppid: 40, cmd: 'node npm-cli.js run build' };
 	const seed = { pid: 42, ppid: 41, cmd: 'python seed-component-adoption.py --apply' };
 	assert.deepEqual( busyProcesses( [ bash, npm, seed ], SHARED, SHARED ), [] );
 	const ps = { pid: 50, ppid: 1, cmd: `powershell -Command "$env:SGS_FRAMEWORK_DB='${ COPY }'; npm run build"` };
 	assert.deepEqual( busyProcesses( [ ps, { ...seed, pid: 51, ppid: 50 } ], SHARED, SHARED ), [] );
+	// MUST FAIL: seen live on 2026-12-09, a shell whose script ran one reseed with --db <copy> and then another without it.
+	const script = { pid: 80, ppid: 1, cmd: `bash -c "python sgs-update-v2.py --db ${ COPY } & sleep 4; python sgs-update-v2.py --stage 1 &"` };
+	const second = { pid: 81, ppid: 80, cmd: String.raw`C:\Python313\python.exe sgs-update-v2.py --stage 1` };
+	assert.deepEqual( busyProcesses( [ script, second ], SHARED, SHARED ), [ second.cmd ], 'MUST FAIL: another command\'s --db in the shell script frees the shared reseed' );
+	const prefix = { pid: 90, ppid: 1, cmd: `bash -c "SGS_FRAMEWORK_DB=${ COPY } npm test; npm run build"` };
+	assert.equal( busyProcesses( [ prefix, { ...seed, pid: 91, ppid: 90 } ], SHARED, SHARED ).length, 1, 'a one-command prefix may cover another command: it holds' );
 	const deploy = { pid: 60, ppid: 1, cmd: `python plugins/sgs-blocks/scripts/build-deploy.py --target sandybrown --db ${ COPY }` };
 	assert.equal( busyProcesses( [ deploy ], SHARED, SHARED ).length, 1, 'a deploy holds whatever database it names' );
 	const loop = { pid: 70, ppid: 71, cmd: 'python seed_reference_data.py' };

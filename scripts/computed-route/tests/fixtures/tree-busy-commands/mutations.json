@@ -79,9 +79,21 @@
  },
  {
   "file": "lib/tree.mjs",
-  "find": "const DB_NAMED = /(?:\\s--db(?:\\s+|=)|SGS_FRAMEWORK_DB\\s*=\\s*)(\"[^\"]+\"|'[^']+'|[^\\s\"';&|]+)/i;",
-  "replace": "const DB_NAMED = /(?:\\s--db(?:\\s+|=))(\"[^\"]+\"|'[^']+'|[^\\s\"';&|]+)/i;",
-  "why": "an ancestor's SGS_FRAMEWORK_DB assignment is not read"
+  "find": "const DB_ENV = /(?:\\bexport\\s+|\\$env:)SGS_FRAMEWORK_DB\\s*=\\s*(\"[^\"]+\"|'[^']+'|[^\\s\"';&|]+)/i;",
+  "replace": "const DB_ENV = /SGS_FRAMEWORK_DB\\s*=\\s*(\"[^\"]+\"|'[^']+'|[^\\s\"';&|]+)/i;",
+  "why": "a one-command SGS_FRAMEWORK_DB prefix in a shell frees a reseed it does not cover"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "const m = ( busyCommands( p.cmd ).length ? DB_FLAG.exec( p.cmd ) : null ) || DB_ENV.exec( p.cmd || '' );",
+  "replace": "const m = ( busyCommands( p.cmd ).length ? DB_FLAG.exec( p.cmd ) : null ) || null && DB_ENV.exec( p.cmd || '' );",
+  "why": "an ancestor shell's shell-wide SGS_FRAMEWORK_DB is not read"
+ },
+ {
+  "file": "lib/tree.mjs",
+  "find": "const m = ( busyCommands( p.cmd ).length ? DB_FLAG.exec( p.cmd ) : null ) || DB_ENV.exec( p.cmd || '' );",
+  "replace": "const m = DB_FLAG.exec( p.cmd ) || DB_ENV.exec( p.cmd || '' );",
+  "why": "a --db anywhere in an ancestor shell's script frees a reseed (the live false free)"
  },
  {
   "file": "lib/tree.mjs",

@@ -158,16 +158,20 @@ export function busyCommands( lines ) {
 	} );
 }
 
-// The database a reseed process writes: the `--db` value or `SGS_FRAMEWORK_DB=` assignment on its own command line or on
-// the nearest ancestor's that names one, else the shared database. `sgs-update-v2.py --db <copy>` hands the copy to the
-// seeders it starts through $SGS_FRAMEWORK_DB, which no process list shows, so a seeder is judged by its parent's line.
-// procs: { pid, ppid, cmd }; byPid maps pid to proc.
-const DB_NAMED = /(?:\s--db(?:\s+|=)|SGS_FRAMEWORK_DB\s*=\s*)("[^"]+"|'[^']+'|[^\s"';&|]+)/i;
+// The database a reseed process writes, read from the nearest of itself and its ancestors that names one, else the shared
+// database. `sgs-update-v2.py --db <copy>` hands the copy to the seeders it starts through $SGS_FRAMEWORK_DB, which no
+// process list shows, so a seeder is judged by its parent's line. Only a reseed process's own `--db` counts: a shell's
+// command line is a whole script, and a `--db` there may belong to another command in it. A shell counts only for a
+// shell-wide setting (`export SGS_FRAMEWORK_DB=`, PowerShell's `$env:SGS_FRAMEWORK_DB =`), which every later command
+// inherits; a one-command prefix (`SGS_FRAMEWORK_DB=x npm run build`) may cover another command, so it is not read and the
+// reseed counts as writing the shared database. procs: { pid, ppid, cmd }; byPid maps pid to proc.
+const DB_FLAG = /\s--db(?:\s+|=)("[^"]+"|'[^']+'|[^\s"';&|]+)/i;
+const DB_ENV = /(?:\bexport\s+|\$env:)SGS_FRAMEWORK_DB\s*=\s*("[^"]+"|'[^']+'|[^\s"';&|]+)/i;
 export function reseedTarget( proc, byPid, sharedDb ) {
 	const seen = new Set();
 	for ( let p = proc; p && ! seen.has( p.pid ); p = byPid.get( p.ppid ) ) {
 		seen.add( p.pid );
-		const m = DB_NAMED.exec( p.cmd || '' );
+		const m = ( busyCommands( p.cmd ).length ? DB_FLAG.exec( p.cmd ) : null ) || DB_ENV.exec( p.cmd || '' );
 		if ( m ) {
 			return m[ 1 ].replace( /^["']|["']$/g, '' );
 		}
