@@ -6,7 +6,7 @@ import test, { after, before } from 'node:test';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { scopeFinder, scopeSelector, SCOPE_ATTR } from '../lib/fill-skeleton.mjs';
-import { childHost, deriveSlotTargets, dropSharedReads, graphicSlot, repeatedSlot, wrapperSlot } from '../lib/fill-derived-slots.mjs';
+import { childHost, deriveSlotTargets, dropSharedReads, graphicSlot, holderSlots, repeatedSlot, wrapperSlot } from '../lib/fill-derived-slots.mjs';
 
 const set = ( slot, property ) => ( { slot, property } );
 // An icon block as its setting record calibrates it: a painted shape, a glyph box sized by iconSize, the svg inside it.
@@ -158,6 +158,63 @@ test( 'a caret box a finder already reads gets no derived target', () => {
 	assert.deepEqual( deriveSlotTargets( { nodes, calFor: () => NAV } ).derived.map( ( d ) => d.kind ), [ 'graphic' ] );
 	const bare = [ node( 0, 'sgs/nav', { tpl: 'Root/1#0' } ) ];
 	assert.deepEqual( deriveSlotTargets( { nodes: bare, calFor: () => NAV } ).derived.map( ( d ) => d.kind ).sort(), [ 'graphic', 'wrapper' ] );
+} );
+
+// A tiles field as its setting record calibrates it: a group holding a grid container that holds the tiles, each with a label.
+const TILES = {
+	settings: { margin: set( '', 'margin' ), colour: set( '', 'color' ), gap: set( '.g > .c', 'gap' ), columns: set( '.g > .c', 'grid-template-columns' ), groupPad: set( '.g', 'padding' ), tilePad: set( '.g > .c > .t:nth-of-type(1)', 'padding' ), labelSize: set( '.g > .c > .t:nth-of-type(1) > .l', 'font-size' ) },
+	elements: { '': {}, '.g': {}, '.g > .c': {}, '.g > .c > .t:nth-of-type(1)': {}, '.g > .c > .t:nth-of-type(2)': {}, '.g > .c > .t:nth-of-type(1) > .l': {} },
+};
+const tile = ( index, slot, key ) => ( { id: `${ index }:${ slot }`, index, slot, finder: { tpl: key }, scoped: true } );
+const tilesNode = ( keys ) => [ node( 0, 'sgs/tiles', { tpl: 'Root/11#0' }, [], keys.map( ( k, i ) => tile( 0, `.g > .c > .t:nth-of-type(${ i + 1 })`, k ) ).concat( [ tile( 0, '.g > .c > .t:nth-of-type(1) > .l', 'Root/14#0' ) ] ) ) ];
+test( 'MUST FAIL before holder slots: the part that lays out the read tiles is read at the draft element holding them; at the node\'s own element the two reads split the properties', () => {
+	const own = inv( [ [ 'Root/10#0', null ], [ 'Root/11#0', 'Root/10#0' ], [ 'Root/13#0', 'Root/11#0' ], [ 'Root/13#1', 'Root/11#0' ], [ 'Root/14#0', 'Root/13#0' ] ] );
+	const nodes = tilesNode( [ 'Root/13#0', 'Root/13#1' ] );
+	const { derived } = deriveSlotTargets( { nodes, calFor: () => TILES, m: own } );
+	assert.deepEqual( derived, [ { index: 0, block: 'sgs/tiles', slot: '.g > .c', kind: 'holder' } ], 'the grid container, never the group above it' );
+	const t = nodes[ 0 ].targets.find( ( x ) => '.g > .c' === x.slot );
+	assert.deepEqual( t.finder, { tpl: 'Root/11#0' } );
+	assert.ok( t.drop.includes( 'color' ) && t.drop.includes( 'margin-top' ) && ! t.drop.includes( 'column-gap' ), 'the holder read drops what a root setting paints' );
+	assert.deepEqual( [ ...nodes[ 0 ].targets[ 0 ].drop ].sort(), [ 'column-gap', 'grid-template-columns', 'row-gap' ], 'the root read drops what only the holder paints' );
+	assert.match( dropSharedReads( { widths: {} }, nodes ).find( ( l ) => l.startsWith( '0: ' ) ), /the root read without 3 properties a holder part reads/ );
+	// A grid inside the node's element is read there, every property kept, and the root keeps its own.
+	const inner = inv( [ [ 'Root/10#0', null ], [ 'Root/11#0', 'Root/10#0' ], [ 'Root/12#0', 'Root/11#0' ], [ 'Root/13#0', 'Root/12#0' ], [ 'Root/13#1', 'Root/12#0' ] ] );
+	const wrapped = tilesNode( [ 'Root/13#0', 'Root/13#1' ] );
+	deriveSlotTargets( { nodes: wrapped, calFor: () => TILES, m: inner } );
+	const w = wrapped[ 0 ].targets.find( ( x ) => '.g > .c' === x.slot );
+	assert.deepEqual( [ w.finder, w.drop, wrapped[ 0 ].targets[ 0 ].drop ], [ { tpl: 'Root/12#0' }, undefined, undefined ] );
+	// A root setting painting a property the holder paints too keeps it in the root's read.
+	const shared = tilesNode( [ 'Root/13#0', 'Root/13#1' ] );
+	deriveSlotTargets( { nodes: shared, calFor: () => ( { ...TILES, settings: { ...TILES.settings, rootGap: set( '', 'row-gap' ) } } ), m: own } );
+	assert.deepEqual( [ ...shared[ 0 ].targets[ 0 ].drop ].sort(), [ 'column-gap', 'grid-template-columns' ] );
+	// One read tile: its parent holds it.
+	const lone = tilesNode( [ 'Root/13#0' ] );
+	deriveSlotTargets( { nodes: lone, calFor: () => TILES, m: inner } );
+	assert.deepEqual( lone[ 0 ].targets.find( ( x ) => '.g > .c' === x.slot ).finder, { tpl: 'Root/12#0' } );
+} );
+
+test( 'negative controls: no holder outside the node\'s element, for a slot a finder reads, the look\'s root box, a stated or loose read, or with no inventory', () => {
+	const outside = inv( [ [ 'Root/10#0', null ], [ 'Root/11#0', 'Root/10#0' ], [ 'Root/13#0', 'Root/10#0' ], [ 'Root/13#1', 'Root/10#0' ] ] );
+	assert.deepEqual( deriveSlotTargets( { nodes: tilesNode( [ 'Root/13#0', 'Root/13#1' ] ), calFor: () => TILES, m: outside } ).derived, [], 'tiles drawn outside the node' );
+	const own = inv( [ [ 'Root/10#0', null ], [ 'Root/11#0', 'Root/10#0' ], [ 'Root/13#0', 'Root/11#0' ], [ 'Root/13#1', 'Root/11#0' ] ] );
+	const read = tilesNode( [ 'Root/13#0', 'Root/13#1' ] );
+	read[ 0 ].targets.push( tile( 0, '.g > .c', 'Root/12#0' ) );
+	assert.deepEqual( deriveSlotTargets( { nodes: read, calFor: () => TILES, m: own } ).derived, [], 'a holder a finder reads' );
+	const box = Object.fromEntries( [ 375, 768, 1440 ].map( ( x ) => [ x, { width: '900px', height: '200px', 'padding-top': '0px', 'padding-left': '0px' } ] ) );
+	const same = { ...TILES, elements: { ...TILES.elements, '': box, '.g > .c': box } };
+	assert.deepEqual( deriveSlotTargets( { nodes: tilesNode( [ 'Root/13#0', 'Root/13#1' ] ), calFor: () => same, m: own } ).derived, [], 'the look draws the holder as the root\'s box' );
+	const stated = tilesNode( [ 'Root/13#0', 'Root/13#1' ] );
+	stated[ 0 ].targets.forEach( ( t ) => '' !== t.slot && ( t.state = 'open' ) );
+	assert.deepEqual( deriveSlotTargets( { nodes: stated, calFor: () => TILES, m: own } ).derived, [], 'reads in a state place nothing' );
+	const loose = tilesNode( [ 'Root/13#0', 'Root/13#1' ] );
+	loose[ 0 ].targets.forEach( ( t ) => '' !== t.slot && ( t.finder = 'button.t' ) );
+	assert.deepEqual( deriveSlotTargets( { nodes: loose, calFor: () => TILES, m: own } ).derived, [], 'a selector read names no exact element' );
+	assert.deepEqual( deriveSlotTargets( { nodes: tilesNode( [ 'Root/13#0', 'Root/13#1' ] ), calFor: () => TILES } ).derived, [], 'no inventory' );
+	const nested = inv( [ [ 'Root/10#0', null ], [ 'Root/11#0', 'Root/10#0' ], [ 'Root/13#0', 'Root/11#0' ], [ 'Root/13#1', 'Root/13#0' ] ] );
+	assert.deepEqual( deriveSlotTargets( { nodes: tilesNode( [ 'Root/13#0', 'Root/13#1' ] ), calFor: () => TILES, m: nested } ).derived, [], 'a read part holding the other is no holder' );
+	const self = tilesNode( [ 'Root/11#0' ] );
+	assert.deepEqual( deriveSlotTargets( { nodes: self, calFor: () => TILES, m: own } ).derived.filter( ( d ) => 'holder' === d.kind ).map( ( d ) => d.slot ), [], 'a lone child read at the node\'s own element has no holder inside it' );
+	assert.deepEqual( holderSlots( TILES, tilesNode( [ 'Root/13#0', 'Root/13#1' ] )[ 0 ].targets ), [ { slot: '.g > .c', kids: [ 'Root/13#0', 'Root/13#1' ] }, { slot: '.g > .c > .t:nth-of-type(1)', kids: [ 'Root/14#0' ] } ] );
 } );
 
 let browser;

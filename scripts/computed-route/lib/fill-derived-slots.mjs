@@ -16,6 +16,11 @@
 //            own element before another block's root): the nearest draft element holding every child node's element when it lies
 //            inside the node's own; when the children sit directly in the node's own element (the draft draws root and host
 //            as one box), that element, its read dropping every property a root setting paints, so each is written once.
+//   holder   a part of the block's own markup that lays out other parts a finder reads (the grid a field's tiles sit in): a
+//            calibrated slot with a direct child slot read at an exact draft element, read at the nearest draft element holding
+//            every such element (the parent of a lone one) when it lies inside the node's own. Where that is the node's own
+//            element (the draft draws root and holder as one box), the holder's read drops what a root setting paints and the
+//            root's read drops what only the holder's settings paint, so each property is written once, by its own part.
 // A slot some finder already reads is left alone, and each derived target is listed with its kind for the report.
 import { LOOSE } from './resolve.mjs';
 import { calSameBox } from './fill-same-box.mjs';
@@ -130,11 +135,25 @@ export function childHost( cal, block, isBlock ) {
 	return 1 === hosts.size ? [ ...hosts ][ 0 ] || null : null;
 }
 
-// The longhands a block's settings paint at its root.
-const rootProps = ( cal ) => [ ...new Set( Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).includes( '' ) ).flatMap( ( s ) => paintedProps( s ).flatMap( ( x ) => longhandsOf( x ) ) ) ) ];
+// The longhands a block's settings paint at a slot (the root by default).
+const slotProps = ( cal, slot = '' ) => [ ...new Set( Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( slot ) ) ).flatMap( ( s ) => paintedProps( s ).flatMap( ( x ) => longhandsOf( x ) ) ) ) ];
+const rootProps = ( cal ) => slotProps( cal, '' );
 
-// Drops, in place, from each derived host read at the node's own element (a target's `drop`) the properties the root's read
-// writes: its styles and declarations at every width and its state looks. Returns a line per target.
+// The holder slots of a node: [ { slot, kids } ] for each calibrated slot that has a direct child slot read at an exact draft
+// element (`kids`: those elements' keys). targets: the node's targets (lib/fill-skeleton.mjs::skeletonNodes).
+export function holderSlots( cal, targets ) {
+	const read = ( targets || [] ).filter( ( t ) => '' !== ( t.slot ?? '' ) && ! t.state && 'tpl' === finderKind( t.finder ) );
+	const out = [];
+	for ( const p of slotsOf( cal ) ) {
+		const kids = read.filter( ( t ) => LOOSE( t.slot ).startsWith( `${ LOOSE( p ) }${ STEP }` ) && steps( t.slot ).length === steps( p ).length + 1 ).map( ( t ) => t.finder.tpl );
+		kids.length && out.push( { slot: p, kids } );
+	}
+	return out;
+}
+
+// Drops, in place, from each target read at the node's own element beside the root (a target's `drop`) the properties the
+// other read writes: from a derived host or holder those a root setting paints, from the root those only a holder's settings
+// paint. Its styles and declarations at every width and its state looks. Returns a line per target.
 export function dropSharedReads( reads, nodes ) {
 	const lines = [];
 	for ( const t of nodes.flatMap( ( n ) => n.targets ) ) {
@@ -152,7 +171,8 @@ export function dropSharedReads( reads, nodes ) {
 				strip( l.rendered );
 			} );
 		}
-		lines.push( `${ t.id } read at the node's own element without ${ t.drop.length } root propert${ 1 === t.drop.length ? 'y' : 'ies' }` );
+		const n = `${ t.drop.length } propert${ 1 === t.drop.length ? 'y' : 'ies' }`;
+		lines.push( '' === ( t.slot ?? '' ) ? `${ t.id } the root read without ${ n } a holder part reads at the same element` : `${ t.id } read at the node's own element without ${ t.drop.length } root propert${ 1 === t.drop.length ? 'y' : 'ies' }` );
 	}
 	return lines;
 }
@@ -191,23 +211,42 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 				add( slot, wrapperFinder( n.index, repeatedSlot( slot ) ), 'wrapper' );
 			}
 		}
+		const own = 'tpl' === finderKind( root.finder ) ? root.finder.tpl : null;
 		const host = cal.contentBand ? null : childHost( cal, n.name, isBlock );
 		const band = cal.contentBand || host;
-		if ( ! band || taken.has( LOOSE( band ) ) || calSameBox( cal, '', band ) || ! m ) {
+		if ( band && ! taken.has( LOOSE( band ) ) && ! calSameBox( cal, '', band ) && m ) {
+			const kind = host ? 'host' : 'band';
+			const kids = n.children.map( ( i ) => nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder ).filter( ( f ) => f && 'tpl' === finderKind( f ) ).map( ( f ) => f.tpl );
+			if ( ! own || ! kids.length || kids.length !== n.children.length ) {
+				kids.length !== n.children.length && own && notes.push( `${ n.name } #${ n.index }: its ${ host ? 'child host' : 'content band' } is not derived, since a child node names no exact draft element` );
+			} else {
+				const holder = holderOf( m, kids );
+				if ( holder && holder !== own && ! kids.includes( holder ) && holderOf( m, [ holder, own ] ) === own ) {
+					add( band, { tpl: holder }, kind );
+				} else if ( host && holder === own ) {
+					add( band, { tpl: own }, kind, rootProps( cal ) );
+				}
+			}
+		}
+		if ( ! own || ! m ) {
 			continue;
 		}
-		const kind = host ? 'host' : 'band';
-		const own = 'tpl' === finderKind( root.finder ) ? root.finder.tpl : null;
-		const kids = n.children.map( ( i ) => nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder ).filter( ( f ) => f && 'tpl' === finderKind( f ) ).map( ( f ) => f.tpl );
-		if ( ! own || ! kids.length || kids.length !== n.children.length ) {
-			kids.length !== n.children.length && own && notes.push( `${ n.name } #${ n.index }: its ${ host ? 'child host' : 'content band' } is not derived, since a child node names no exact draft element` );
-			continue;
-		}
-		const holder = holderOf( m, kids );
-		if ( holder && holder !== own && ! kids.includes( holder ) && holderOf( m, [ holder, own ] ) === own ) {
-			add( band, { tpl: holder }, kind );
-		} else if ( host && holder === own ) {
-			add( band, { tpl: own }, kind, rootProps( cal ) );
+		for ( const { slot, kids } of holderSlots( cal, n.targets ) ) {
+			if ( taken.has( LOOSE( slot ) ) || calSameBox( cal, '', slot ) ) {
+				continue;
+			}
+			const holder = kids.length > 1 ? holderOf( m, kids ) : m.byKey[ kids[ 0 ] ]?.parentKey ?? null;
+			if ( ! holder || kids.includes( holder ) || ( holder !== own && holderOf( m, [ holder, own ] ) !== own ) ) {
+				continue;
+			}
+			if ( holder !== own ) {
+				add( slot, { tpl: holder }, 'holder' );
+				continue;
+			}
+			const rootOwn = rootProps( cal );
+			add( slot, { tpl: own }, 'holder', rootOwn );
+			const onlyHolder = slotProps( cal, slot ).filter( ( p ) => ! rootOwn.includes( p ) );
+			onlyHolder.length && ( root.drop = [ ...new Set( [ ...( root.drop || [] ), ...onlyHolder ] ) ] );
 		}
 	}
 	return { derived, notes };
