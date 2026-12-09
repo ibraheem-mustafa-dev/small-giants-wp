@@ -193,7 +193,29 @@
 					"setting": "showAttributeTag",
 					"value": true,
 					"whenFound": "attributeTag",
-					"note": "the small tag beside the title; it prints only for a product holding the chosen attribute term or tag (attributeTagTaxonomy, attributeTagTerm), which the route does not choose"
+					"note": "the small tag beside the title; it prints only for a product holding the chosen attribute term or tag (attributeTagTaxonomy, attributeTagTerm), which the route chooses from the catalogue's terms by the tag's words"
+				},
+				{
+					"setting": "attributeTagTaxonomy",
+					"from": {
+						"catalogueTerm": {
+							"part": "attributeTag",
+							"pick": "taxonomy"
+						}
+					},
+					"whenFound": "attributeTag",
+					"note": "the attribute the tag's words are a term of (the catalogue step makes each facet a pa_ attribute); the tag prints on a product holding that term"
+				},
+				{
+					"setting": "attributeTagTerm",
+					"from": {
+						"catalogueTerm": {
+							"part": "attributeTag",
+							"pick": "slug"
+						}
+					},
+					"whenFound": "attributeTag",
+					"note": "the term whose name the tag's words are; with the taxonomy, which products carry the tag"
 				},
 				{
 					"setting": "showAttributeTag",

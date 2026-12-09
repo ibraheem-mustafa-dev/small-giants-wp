@@ -175,11 +175,13 @@ test( 'every card switch the route decides has a rule and a locator, and no rule
 	}
 	for ( const part of [ 'brand', 'savingBadge', 'wishlist', 'swatch', 'attributeTag' ] ) {
 		assert.ok( LOCATORS.parts[ part ], `${ part } has a locator` );
-		const rules = MODES.filter( ( r ) => r.whenFound === part || r.whenAbsent === part );
+		const rules = MODES.filter( ( r ) => ( r.whenFound === part || r.whenAbsent === part ) && 'boolean' === typeof r.value );
 		assert.deepEqual( rules.map( ( r ) => r.value ).sort(), [ false, true ], `${ part } switches on where found and off where absent` );
 		assert.deepEqual( rules.find( ( r ) => false === r.value ).neighbours, [ 'wrapper', 'title', 'price' ], `${ part } is switched off only with the card's other parts located` );
 	}
-	assert.ok( ! MODES.some( ( r ) => [ 'brandName', 'savingLabel', 'attributeTagTerm', 'attributeTagTaxonomy' ].includes( r.setting ) ), 'the brand\'s words, the badge\'s words and the tag\'s term are the catalogue\'s, not the route\'s' );
+	assert.ok( ! MODES.some( ( r ) => [ 'brandName', 'savingLabel' ].includes( r.setting ) ), 'the brand\'s words and the badge\'s words are the catalogue\'s, not the route\'s' );
+	// The tag's term is the catalogue's too: the route names it only from the catalogue's own terms (tests/part-look-attribute-tag-term.test.mjs).
+	assert.ok( MODES.filter( ( r ) => [ 'attributeTagTerm', 'attributeTagTaxonomy' ].includes( r.setting ) ).every( ( r ) => r.from?.catalogueTerm ), 'the tag\'s term is read from the catalogue\'s terms only' );
 	// The locators name no class, selector or word (a comment is no locator).
 	const bare = JSON.stringify( [ 'brand', 'savingBadge', 'wishlist', 'swatch', 'attributeTag' ].map( ( p ) => LOCATORS.parts[ p ] ), ( k, v ) => ( '_comment' === k ? undefined : v ) );
 	assert.doesNotMatch( bare, /"(?:class|selector)"|\.sgs-|polaris|heart|brand-/i );

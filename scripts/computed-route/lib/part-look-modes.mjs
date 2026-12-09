@@ -10,6 +10,8 @@
 //                           (it starts where `of` ends); either undrawn, or any other place, writes nothing
 //   whenStyle               { part, style, equals }: every copy of the part the draft draws reads `equals` for that page reading
 //                           (`label:above`: the label's words sit above its field)
+//   from.catalogueTerm      { part, pick }: the part's words name one term of the catalogue's attributes (`terms`: { taxonomy, slug, name }); `pick`
+//                           is the key written (`taxonomy` or `slug`); two terms with those words, or none, is a gap
 //   from.text               the part's own words (all instances must agree), from.look the part's computed value of a property
 //   from.differs            parts whose words differ from one copy to the next (a per-product badge, note or button), or that
 //                           some cards draw and others do not (`from.cards`: the part every card has once): `value` is written
@@ -55,6 +57,7 @@
 // A rule whose setting the framework database does not hold for the block, whose instances disagree, or whose evidence is missing
 // is a gap row with the draft's evidence, never a guess. Pure: reads and database rows in, writes and gaps out.
 import { WIDTHS, primitive } from './fill-part-look.mjs';
+import { slugify } from './catalogue-read.mjs';
 import { parseColour } from './normalise.mjs';
 
 const AMOUNT = /\s*[·•|–-]?\s*[£$€]\s?\d[\d.,]*|\s*\d[\d.,]*\s?[£$€]/;
@@ -125,7 +128,11 @@ export function placeOf( a, b ) {
 // The label of a button without the amount it carries ("Add to basket · £21.50" is "Add to basket").
 export const labelOf = ( text ) => String( text ).replace( AMOUNT, '' ).replace( /[\s·•|–-]+$/, '' ).trim();
 
-export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null } ) {
+// The terms of a catalogue's attribute facets as WooCommerce holds them (lib/site-build-catalogue-php.mjs makes the taxonomy `pa_` + the
+// facet's slug and the term's slug from its name): [ { taxonomy, slug, name } ]. evaluateModes' `terms`.
+export const attributeTerms = ( catalogue ) => ( catalogue?.facets || [] ).flatMap( ( f ) => ( f.terms || [] ).map( ( t ) => ( { taxonomy: `pa_${ f.slug }`, slug: slugify( t.name ), name: String( t.name ) } ) ) );
+
+export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	for ( const rule of rules || [] ) {
@@ -226,6 +233,21 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				gap( 'the draft part has no words to write', evidence );
 				continue;
 			}
+		} else if ( rule.from?.catalogueTerm ) {
+			// A part's words that name one term of the catalogue's attributes: the setting takes that term's taxonomy or its slug.
+			const { part, pick } = rule.from.catalogueTerm;
+			const words = [ ...new Set( instances( reads, part ).map( ( i ) => bareOf( i.text ).toLowerCase() ).filter( Boolean ) ) ];
+			if ( 1 !== words.length ) {
+				gap( 'the instances of the part say different things, or no words, and the block names one term for all of them', `${ part }: ${ JSON.stringify( words ) }` );
+				continue;
+			}
+			const hits = ( terms || [] ).filter( ( t ) => bareOf( t.name ).toLowerCase() === words[ 0 ] );
+			if ( 1 !== hits.length ) {
+				gap( hits.length ? 'two or more catalogue terms carry the part\'s words, so none is chosen' : 'no catalogue attribute term carries the part\'s words', `${ part } ${ JSON.stringify( words[ 0 ] ) }: ${ JSON.stringify( hits.map( ( t ) => `${ t.taxonomy }/${ t.slug }` ) ) }` );
+				continue;
+			}
+			value = hits[ 0 ][ pick ];
+			evidence = `the draft's ${ part } says ${ JSON.stringify( words[ 0 ] ) }, the catalogue's term ${ hits[ 0 ].taxonomy }/${ hits[ 0 ].slug }`;
 		} else if ( rule.from?.hasAmount ) {
 			value = instances( reads, rule.from.hasAmount ).every( ( i ) => /[£$€]\s?\d|\d\s?[£$€]/.test( i.text ) );
 			evidence = `the draft's ${ rule.from.hasAmount } ${ value ? 'carries' : 'carries no' } amount`;

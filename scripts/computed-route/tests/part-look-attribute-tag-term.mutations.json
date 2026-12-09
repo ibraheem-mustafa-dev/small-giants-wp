@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "value = hits[ 0 ][ pick ];",
+		"replace": "value = hits[ 0 ].slug;",
+		"why": "the taxonomy setting takes the term's slug"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( 1 !== hits.length ) {",
+		"replace": "if ( 0 === hits.length ) {",
+		"why": "two terms with the tag's words choose the first"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "bareOf( t.name ).toLowerCase() === words[ 0 ]",
+		"replace": "bareOf( t.name ) === words[ 0 ]",
+		"why": "terms are matched with their case"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( 1 !== words.length ) {\n\t\t\t\tgap( 'the instances of the part say different things, or no words",
+		"replace": "if ( 0 === words.length ) {\n\t\t\t\tgap( 'the instances of the part say different things, or no words",
+		"why": "copies with different words choose the first's term"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "taxonomy: `pa_${ f.slug }`",
+		"replace": "taxonomy: `${ f.slug }`",
+		"why": "the taxonomy loses its pa_ prefix"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "slug: slugify( t.name )",
+		"replace": "slug: String( t.name )",
+		"why": "the term's slug is its name"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"pick\": \"slug\"",
+		"replace": "\"pick\": \"taxonomy\"",
+		"why": "the term setting is given the taxonomy"
+	}
+]
