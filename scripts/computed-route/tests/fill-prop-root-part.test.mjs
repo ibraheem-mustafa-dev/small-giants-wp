@@ -82,3 +82,29 @@ test( 'MUST FAIL: Fill writes the disc ring colour on the shape', () => {
 	fillTree( { tree, nodes: skeletonNodes( skel ), reads: { widths, declared: {}, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot, calFor: ( b ) => ( 'sgs/icon' === b ? iconCal : null ), ledger: [], ledgerStates: [], rawSnapshot: null } );
 	assert.ok( tree[ 0 ].attributes.borderColour, JSON.stringify( tree[ 0 ].attributes ) );
 } );
+
+test( 'MUST FAIL: a clear ground on the root equals a background layer the block draws only once its setting is set (MM-128)', () => {
+	// Mama's basket 2026-12-09: the heading's draft root has no ground; its background layer (::after) has no default paint, so the
+	// transparent read was written as backgroundColour #00000000, and Solve then repainted it with the count pill's yellow.
+	const LAYER = '::after';
+	const bg = { slot: LAYER, slots: [ LAYER ], reaches: [], property: 'background-color', state: null, forms: [ 'hex' ], transform: null, reachedAt: [ 375, 768, 1440 ], effects: [], variants: [ 0 ] };
+	const heading = ( elements ) => ( draft ) => resolveProperty( { node: { attributes: {} }, block: 'sgs/heading', prop: 'background-color', draft, baseline: ( slot ) => ( '' === slot ? 'rgba(0, 0, 0, 0)' : undefined ), slots: [ '', LAYER ], calibration: { elements, settings: { backgroundColour: bg } }, db, snapshot, log: [], rootPart: ( s ) => LAYER === s } );
+	const ROOT_PAINT = Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { 'background-color': 'rgba(0, 0, 0, 0)' } ] ) );
+	const undrawn = heading( { '': ROOT_PAINT } );
+	const CLEAR = { 1440: 'rgba(0, 0, 0, 0)', 768: 'rgba(0, 0, 0, 0)', 375: 'rgba(0, 0, 0, 0)' };
+	assert.equal( undrawn( CLEAR ).status, 'equal' );
+	// Negative controls: a painted ground is still written on the layer; a layer the block draws by default keeps its own paint.
+	const painted = undrawn( { 1440: YELLOW, 768: YELLOW, 375: YELLOW } );
+	assert.equal( painted.status, 'written' );
+	assert.equal( painted.writes[ 0 ].attr, 'backgroundColour' );
+	const drawn = heading( { '': ROOT_PAINT, [ LAYER ]: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { 'background-color': YELLOW } ] ) ) } );
+	assert.equal( drawn( CLEAR ).status, 'written' );
+	// A root whose own default already shows the draft's colour is equal at the root; the undrawn layer still needs it written.
+	const YELLOW_ROOT = Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { 'background-color': YELLOW } ] ) );
+	const tinted = resolveProperty( { node: { attributes: {} }, block: 'sgs/heading', prop: 'background-color', draft: { 1440: YELLOW, 768: YELLOW, 375: YELLOW }, baseline: ( slot ) => ( '' === slot ? YELLOW : undefined ), slots: [ '', LAYER ], calibration: { elements: { '': YELLOW_ROOT }, settings: { backgroundColour: bg } }, db, snapshot, log: [], rootPart: ( s ) => LAYER === s } );
+	assert.equal( tinted.status, 'written' );
+	// A real element of the block that calibration did not measure is no undrawn layer: its unmeasured paint is not taken as none.
+	const PART = '.sgs-heading__band';
+	const part = resolveProperty( { node: { attributes: {} }, block: 'sgs/heading', prop: 'background-color', draft: CLEAR, baseline: ( slot ) => ( '' === slot ? 'rgba(0, 0, 0, 0)' : undefined ), slots: [ '', PART ], calibration: { elements: { '': ROOT_PAINT }, settings: { backgroundColour: { ...bg, slot: PART, slots: [ PART ] } } }, db, snapshot, log: [], rootPart: ( s ) => PART === s } );
+	assert.equal( part.status, 'written' );
+} );

@@ -1,10 +1,14 @@
 [
-	{ "file": "lib/fill-prop.mjs", "find": "if ( rootParts.some( differs ) ) {", "replace": "if ( false ) {", "why": "a ring colour equal on the root is judged equal without asking the shape the root read pairs with" },
+	{ "file": "lib/fill-prop.mjs", "find": "if ( rootParts.some( partDiffers ) ) {", "replace": "if ( false ) {", "why": "a ring colour equal on the root is judged equal without asking the shape the root read pairs with" },
 	{ "file": "lib/fill-prop.mjs", "find": "return { status: 'equal', slot: rootParts[ 0 ] };", "replace": "return { status: 'equal', slot };", "why": "an equal root part is reported at the root, not at the part the clone shows it on" },
 	{ "file": "lib/fill-prop.mjs", "find": "const rootParts = rootPart && '' === LOOSE( slot ) && ! parts ?", "replace": "const rootParts = rootPart && ! parts ?", "why": "a read of an inner element is taken for the root and asked of the part" },
 	{ "file": "lib/fill-prop.mjs", "find": "if ( parts && ! parts.includes( slot ) ) {", "replace": "if ( false ) {", "why": "another element's setting for the property is tried after the root read was found to be the part" },
 	{ "file": "lib/fill-part-pairing.mjs", "find": "! r.css_state && rowPaints( r, prop ) && 'string'", "replace": "! r.css_state && true && 'string'", "why": "a part setting that does not paint the property makes the root read that part's" },
 	{ "file": "lib/fill-part-pairing.mjs", "find": "LOOSE( cal.settings[ r.attr_name ].slot ) === at && rootIsPart(", "replace": "true && rootIsPart(", "why": "a setting calibrated at another element answers for the part" },
 	{ "file": "lib/fill-part-pairing.mjs", "find": "readSlot: '', prop, value, home: at, targets } ) );", "replace": "readSlot: '', prop, value, home: at, targets: [] } ) );", "why": "a draft that owns an element at the part is still read for it from the root" },
-	{ "file": "lib/fill-resolve-element.mjs", "find": "const rootPart = ! layer && '' === target.slot ?", "replace": "const rootPart = false ?", "why": "fill never hands the resolver the root's parts" }
+	{ "file": "lib/fill-resolve-element.mjs", "find": "const rootPart = ! layer && '' === target.slot ?", "replace": "const rootPart = false ?", "why": "fill never hands the resolver the root's parts" },
+	{"file": "lib/fill-prop.mjs", "find": "const partDiffers = ( next ) => ( undrawn( next ) ?", "replace": "const partDiffers = ( next ) => ( false ?", "why": "a clear ground on the root is compared with an undrawn background layer's unmeasured paint and written as a transparent colour a child's ground later repaints (MM-128)"},
+	{"file": "lib/fill-prop.mjs", "find": "const undrawn = ( next ) => String( next ).trim().startsWith( '::' ) && ", "replace": "const undrawn = ( next ) => ", "why": "a part the block draws by default is compared with the initial value instead of its own paint"},
+	{"file": "lib/fill-prop.mjs", "find": "&& ! Object.keys( calibration?.elements || {} ).some( ( k ) => LOOSE( k ) === LOOSE( next ) );", "replace": ";", "why": "a layer calibration measured drawn is compared with the initial value instead of its measured paint"},
+	{"file": "lib/fill-prop.mjs", "find": "( parseColour( v ) ? 0 === parseColour( v ).a :", "replace": "( parseColour( v ) ? true :", "why": "a painted colour on the root is taken for no paint and the layer's ground is never written"}
 ]

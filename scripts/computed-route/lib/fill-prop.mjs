@@ -10,6 +10,7 @@ import { paintedAt, TIER_OF } from './fill-held.mjs';
 import { initialOf, longhandsOf, propertiesApplyingTo } from './css-families.mjs';
 import { appliesIn, contextAt as inertContextAt } from './css-equivalence/inert.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
+import { parseColour } from './normalise.mjs';
 import { modeGroups } from './fill-device-mode.mjs';
 
 // The clone-coverage IDs this module writes (lib/clone-coverage.mjs::declaredWrites holds each entry's write to it):
@@ -492,9 +493,16 @@ function resolveOne( ctx ) {
 			// icon's root and its shape) shows its value on that part, so the part's own default is what it is compared with: equal
 			// on the root (a border colour the root never draws) is asked of the part, and of no other slot.
 			const rootParts = rootPart && '' === LOOSE( slot ) && ! parts ? slots.slice( slots.indexOf( slot ) + 1 ).filter( ( next ) => rootPart( next ) ) : [];
+			// A root pseudo-element layer the block's default paint never draws (calibration holds no paint for it: the framework's
+			// background layer is printed only once its setting is set) paints nothing there, so it is compared with the property's
+			// initial value (a colour of no alpha is the computed `transparent`): a clear ground on the draft root is equal to it, and
+			// nothing is written for a child to repaint later.
+			const undrawn = ( next ) => String( next ).trim().startsWith( '::' ) && ! Object.keys( calibration?.elements || {} ).some( ( k ) => LOOSE( k ) === LOOSE( next ) );
+			const paintsNothing = ( v ) => ( parseColour( v ) ? 0 === parseColour( v ).a : exactPaint( prop, v, initialOf( prop ) ) );
+			const partDiffers = ( next ) => ( undrawn( next ) ? Object.values( draft ).some( ( v ) => ! paintsNothing( v ) ) : differs( next ) );
 			if ( rootParts.length ) {
 				parts = rootParts;
-				if ( rootParts.some( differs ) ) {
+				if ( rootParts.some( partDiffers ) ) {
 					continue;
 				}
 				return { status: 'equal', slot: rootParts[ 0 ] };
