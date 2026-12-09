@@ -53,7 +53,7 @@ test( 'MUST FAIL: Mama\'s basket gets its gift switch: one sgs/gift-order in the
 	assert.equal( gifts[ 0 ].parent, CART.items, 'inside the Cart block\'s items column, as the hand-built shop holds it' );
 	const items = childrenOf( tree, CART.items );
 	assert.equal( items[ items.indexOf( CART.lines ) + 1 ], GIFT, 'directly after the line items: the draft draws the box after its order lines loop' );
-	assert.deepEqual( gifts[ 0 ].attrs, { basketLabel: 'This is a gift', basketHelp: 'Add a note. The prices stay off the packing slip.', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200 } );
+	assert.deepEqual( gifts[ 0 ].attrs, { basketLabel: 'This is a gift', basketHelp: 'Add a note. The prices stay off the packing slip.', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200, basketFields: 'note', characterCountText: '' } );
 	assert.deepEqual( r.notes, [] );
 } );
 
@@ -71,7 +71,7 @@ test( 'every block the step does not touch is written back byte for byte, and a 
 } );
 
 test( 'the switch\'s words come from the gift piece\'s own settings table', () => {
-	assert.deepEqual( giftSettings(), { label: 'basketLabel', help: 'basketHelp', placeholder: 'messagePlaceholder', limit: 'messageLimit' } );
+	assert.deepEqual( giftSettings(), { label: 'basketLabel', help: 'basketHelp', placeholder: 'messagePlaceholder', limit: 'messageLimit', fields: 'basketFields', count: 'characterCountText' } );
 	assert.deepEqual( giftSettings( { templates: { a: { pieces: [ { kind: 'gift', block: GIFT, find: { settings: { label: 'x' } } } ] } } } ), { label: 'x' } );
 	assert.deepEqual( giftSettings( { templates: {} } ), {} );
 } );
@@ -113,6 +113,24 @@ test( 'negative controls: a basket with no gift switch, or a tick box that is no
 	assert.equal( two.gift, null );
 	assert.match( two.gaps[ 0 ], /^2 tick boxes each show a note box/ );
 	assert.deepEqual( planCartContent( two ).inserts, [] );
+} );
+
+test( 'MUST FAIL: the ticked switch asks for what the draft shows: a note alone with no words drops the name and the count line; a name field or a counter line keeps them', () => {
+	const only = planted( column( lines + giftBox() ) ).gift.attrs;
+	assert.equal( only.basketFields, 'note', 'the note box is the only field the condition shows' );
+	assert.equal( only.characterCountText, '', 'the condition shows no words, so no count line' );
+	// A name field beside the note: the block's own name and note.
+	const named = planted( column( lines + giftBox( { area: '<input type="text" value="{{ gift.to }}"><textarea value="{{ gift.message }}" placeholder="Your note"></textarea>' } ) ) ).gift.attrs;
+	assert.equal( named.basketFields, undefined );
+	// A select is a field too; a tick box inside the condition is a choice, not a field.
+	assert.equal( planted( column( lines + giftBox( { area: '<select><option>A</option></select><textarea value="{{ gift.message }}"></textarea>' } ) ) ).gift.attrs.basketFields, undefined );
+	assert.equal( planted( column( lines + giftBox( { area: '<input type="checkbox"><textarea value="{{ gift.message }}"></textarea>' } ) ) ).gift.attrs.basketFields, 'note' );
+	// A counter line under the note (words that show a value count too): the block keeps its count text.
+	const counted = planted( column( lines + giftBox( { area: '<textarea value="{{ gift.message }}"></textarea><div>{{ left }} characters left</div>' } ) ) ).gift.attrs;
+	assert.equal( counted.characterCountText, undefined );
+	assert.equal( counted.basketFields, 'note' );
+	// A visible label above the note is words: the count text is kept.
+	assert.equal( planted( column( lines + giftBox( { area: '<label>Your note</label><textarea value="{{ gift.message }}"></textarea>' } ) ) ).gift.attrs.characterCountText, undefined );
 } );
 
 test( 'a label that shows a value keeps the block\'s own words, and the gap says so', () => {

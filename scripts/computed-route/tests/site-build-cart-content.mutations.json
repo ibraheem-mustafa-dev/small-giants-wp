@@ -16,5 +16,14 @@
 	{"file": "lib/template-piece-gift.mjs", "find": "\tif ( texts.some( ( t ) => /\\{\\{/.test( t ) ) ) {", "replace": "\tif ( false ) {", "why": "a label showing a value is written as the block's words"},
 	{"file": "lib/site-build-checkout-content.mjs", "find": "\tconst checkout = blocksOf( tree ).find( ( x ) => x.block.name === root )?.block;", "replace": "\tconst checkout = blocksOf( tree ).find( ( x ) => x.block.name === WC.checkout )?.block;", "why": "the basket plan looks for the Checkout block and writes nothing"},
 	{"file": "lib/site-build-checkout-content.mjs", "find": "${ marker ? `is_wp_error( $r ) || update_post_meta(", "replace": "${ true ? `is_wp_error( $r ) || update_post_meta(", "why": "a page with no marker gets one named null"},
-	{"file": "site-build.mjs", "find": "\tif ( ! templatesOnly && ! onlyRows && 0 !== runCartContent( { repo, client, runPhp, apply: true } ) ) {", "replace": "\tif ( false && 0 !== runCartContent( { repo, client, runPhp, apply: true } ) ) {", "why": "a whole build never writes the basket content"}
+	{"file": "site-build.mjs", "find": "\tif ( ! templatesOnly && ! onlyRows && 0 !== runCartContent( { repo, client, runPhp, apply: true } ) ) {", "replace": "\tif ( false && 0 !== runCartContent( { repo, client, runPhp, apply: true } ) ) {", "why": "a whole build never writes the basket content"},
+	{"file": "lib/template-piece-gift.mjs", "find": "shown && s.fields && ! shown.fields.length && ( attributes[ s.fields ] = 'note' );", "replace": "", "why": "a note shown alone keeps the recipient name the draft never asks for"},
+	{"file": "lib/template-piece-gift.mjs", "find": "shown && s.count && ! shown.words && ( attributes[ s.count ] = '' );", "replace": "", "why": "a note shown with no words keeps a count line the draft never draws"},
+	{"file": "lib/template-piece-gift.mjs", "find": "shown && s.count && ! shown.words &&", "replace": "shown && s.count &&", "why": "a counter line under the note is dropped all the same"},
+	{"file": "lib/template-piece-gift.mjs", "find": "shown && s.fields && ! shown.fields.length &&", "replace": "shown && s.fields &&", "why": "a name field beside the note is dropped all the same"},
+	{"file": "lib/template-piece-gift.mjs", "find": "[ 'textarea', 'select' ].includes( el.tag )", "replace": "'textarea' === el.tag", "why": "a select beside the note is not counted as a field"},
+	{"file": "lib/template-piece-gift.mjs", "find": "/^(checkbox|radio|hidden|submit|button|reset|image)$/i", "replace": "/^(hidden|submit|button|reset|image)$/i", "why": "a tick box inside the condition counts as a field"},
+	{"file": "lib/template-piece-gift.mjs", "find": "el !== area && ", "replace": "", "why": "the note box counts as a field beside itself"},
+	{"file": "lib/template-piece-gift.mjs", "find": "'textarea' !== el.tag && ( el.children", "replace": "'label' !== el.tag && ( el.children", "why": "a visible label above the note is not counted as words"},
+	{"file": "data/template-pieces.json", "find": ", \"fields\": \"basketFields\", \"count\": \"characterCountText\"", "replace": "", "why": "the gift piece names no setting for the fields and the count"}
 ]

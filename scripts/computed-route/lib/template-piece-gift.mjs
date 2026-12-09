@@ -76,10 +76,25 @@ export function cutTo( L, expr ) {
 	return null;
 }
 
+// What the ticked switch shows besides the note box (`area`): the condition that shows it (its nearest `sc-if`) holds `fields`, the
+// other form fields (a text input, a select or another textarea; a tick box or radio is a choice, not a field), and `words`, whether
+// any words show there (a label, a counter line such as "{{ left }} characters left").
+export function shownWithNote( area ) {
+	const shows = ancestors( area ).find( ( a ) => 'sc-if' === a.tag );
+	if ( ! shows ) {
+		return null;
+	}
+	const fields = [ ...below( shows ) ].filter( ( el ) => el !== area && ( [ 'textarea', 'select' ].includes( el.tag ) || ( 'input' === el.tag && ! /^(checkbox|radio|hidden|submit|button|reset|image)$/i.test( String( el.attrs?.type || 'text' ) ) ) ) );
+	const words = [ ...below( shows ) ].some( ( el ) => 'textarea' !== el.tag && ( el.children || [] ).some( ( c ) => ! c.tag && squash( c.text ) ) );
+	return { fields, words };
+}
+
 // The words of a basket switch and the note box it shows, each written to the block setting `settings` names (the gift piece's
 // `find.settings` in data/template-pieces.json): `label` the first words of the tick's label (`tick`, a parsed template element),
 // `help` the rest, `placeholder` the note box's (`area`) placeholder, `limit` the length its change handler cuts the note to (read
-// on the draft's logic `L`). Returns { attributes, notes }: a label that shows a value keeps the block's own words, with a note.
+// on the draft's logic `L`). What the ticked switch shows (shownWithNote) sets two more: `fields` takes 'note' where the note box is
+// the only field it shows (no recipient name), and `count` takes '' where it shows no words at all (no counter line). Returns
+// { attributes, notes }: a label that shows a value keeps the block's own words, with a note.
 export function switchWords( { tick, area, L, settings = {} } ) {
 	const s = settings || {};
 	const attributes = {};
@@ -95,6 +110,9 @@ export function switchWords( { tick, area, L, settings = {} } ) {
 	s.placeholder && area.attrs.placeholder && ( attributes[ s.placeholder ] = area.attrs.placeholder );
 	const limit = s.limit && L ? cutTo( L, handler( area ) ) : null;
 	null !== limit && ( attributes[ s.limit ] = limit );
+	const shown = shownWithNote( area );
+	shown && s.fields && ! shown.fields.length && ( attributes[ s.fields ] = 'note' );
+	shown && s.count && ! shown.words && ( attributes[ s.count ] = '' );
 	return { attributes, notes };
 }
 
