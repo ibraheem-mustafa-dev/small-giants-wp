@@ -1,0 +1,226 @@
+{
+	"looks": {
+		"sgs/accordion": [
+			{
+				"filterEnabled": true
+			}
+		],
+		"sgs/account": [
+			{
+				"ordersEmptyState": true
+			},
+			{
+				"signedOutView": "card"
+			}
+		],
+		"sgs/brand-strip": [
+			{
+				"logos": [
+					{
+						"name": "Brand",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": "{{image}}",
+								"url": "{{image.url}}"
+							}
+						}
+					}
+				]
+			}
+		],
+		"sgs/buybox": [
+			{
+				"galleryStickerText": "New"
+			}
+		],
+		"sgs/card-grid": [
+			{
+				"variant": "card",
+				"items": [
+					{
+						"title": "Card",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": "{{image}}",
+								"url": "{{image.url}}"
+							}
+						}
+					}
+				]
+			}
+		],
+		"sgs/choice-flow-question": [
+			{
+				"options": [
+					{
+						"label": "One",
+						"value": "one",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": "{{image}}",
+								"url": "{{image.url}}"
+							}
+						}
+					}
+				]
+			}
+		],
+		"sgs/container": [
+			{
+				"scrollSideways": {
+					"desktop": "on"
+				},
+				"scrollArrows": true,
+				"scrollDots": true
+			}
+		],
+		"sgs/form-field-checkbox": [
+			{
+				"optionPresentation": "card"
+			}
+		],
+		"sgs/hero": [
+			{
+				"variant": "split",
+				"backgroundSource": null,
+				"splitSource": {
+					"desktop": {
+						"kind": "image",
+						"id": "{{image}}",
+						"url": "{{image.url}}"
+					}
+				}
+			}
+		],
+		"sgs/option-picker": [
+			{
+				"optionItems": [
+					{
+						"key": "small",
+						"label": "Small",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": "{{image}}",
+								"url": "{{image.url}}"
+							}
+						}
+					}
+				]
+			}
+		],
+		"sgs/post-grid": [
+			{
+				"layout": "carousel"
+			}
+		],
+		"sgs/product-card": [
+			{
+				"sourceMode": "typed",
+				"productId": 0,
+				"imageSource": {
+					"desktop": {
+						"kind": "image",
+						"id": "{{image}}",
+						"url": "{{image.url}}"
+					}
+				}
+			}
+		],
+		"sgs/timeline": [
+			{
+				"entries": [
+					{
+						"date": "2018-01-01",
+						"title": "Founded",
+						"description": "Text",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": "{{image}}",
+								"url": "{{image.url}}"
+							}
+						}
+					}
+				]
+			}
+		],
+		"sgs/trust-bar": [
+			{
+				"badgeStyle": "text-only"
+			},
+			{
+				"badgeStyle": "image-badge",
+				"items": [
+					{
+						"label": "Badge",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": "{{image}}",
+								"url": "{{image.url}}"
+							}
+						}
+					}
+				]
+			}
+		]
+	},
+	"sides": {
+		"sgs/form actionsStickyBorderColour": [
+			"top"
+		],
+		"sgs/form actionsStickyBorderColourHover": [
+			"top"
+		]
+	},
+	"unproven": [
+		"sgs/account signedOutCardBorderColour",
+		"sgs/account signedOutCardBorderColourHover",
+		"sgs/account signedOutCardBorderStyle",
+		"sgs/buybox flowOpenerBorderStyle",
+		"sgs/buybox flowOpenerColourBorder",
+		"sgs/buybox flowOpenerColourBorderHover",
+		"sgs/buybox mainBorderColourGradient",
+		"sgs/buybox mainBorderColourHoverGradient",
+		"sgs/buybox pickOptionRadius",
+		"sgs/buybox pickPricedRadius",
+		"sgs/buybox pickerBoxBorderColour",
+		"sgs/buybox pickerBoxBorderColourHover",
+		"sgs/buybox pickerBoxBorderWidth",
+		"sgs/buybox pickerBoxRadius",
+		"sgs/buybox pickerPillBorderColour",
+		"sgs/buybox pickerPillBorderColourHover",
+		"sgs/buybox previewBorderColour",
+		"sgs/buybox previewBorderColourGradient",
+		"sgs/buybox previewBorderColourHover",
+		"sgs/buybox previewBorderColourHoverGradient",
+		"sgs/buybox previewBorderStyle",
+		"sgs/buybox thumbBorderColourGradient",
+		"sgs/buybox thumbBorderColourHoverGradient",
+		"sgs/mega-panel drawerCardBorderColour",
+		"sgs/mega-panel drawerCardBorderColourGradient",
+		"sgs/mega-panel drawerCardBorderColourHover",
+		"sgs/mega-panel drawerCardBorderColourHoverGradient",
+		"sgs/mega-panel drawerCardRadius",
+		"sgs/mega-panel drawerCardTagRadius",
+		"sgs/mega-panel drawerLinkRadius",
+		"sgs/mega-panel drawerShellRadius",
+		"sgs/mega-panel drawerTileBorderColour",
+		"sgs/mega-panel drawerTileBorderColourHover",
+		"sgs/nav-drawer-menu featuredRadius",
+		"sgs/post-grid borderColourHoverGradient",
+		"sgs/product-card pickerPillBorderColour",
+		"sgs/product-card pickerPillBorderColourHover",
+		"sgs/product-card pickerPillBorderRadius",
+		"sgs/product-card pickerPillSelectedBorderRadius",
+		"sgs/product-card thumbBorderColour",
+		"sgs/product-card thumbBorderColourGradient",
+		"sgs/product-card thumbBorderColourHover",
+		"sgs/product-card thumbBorderColourHoverGradient",
+		"sgs/product-card thumbBorderStyle"
+	]
+}
