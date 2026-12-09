@@ -78,7 +78,10 @@ class BlockSource:
         gap names why a list the source declares could not be read; both None when the source declares none.
 
         A per-breakpoint object setting (``is_tier_object``) takes the values its source states for ONE tier: the control's
-        options or the allow-list for the same attribute, with its desktop default added when that is a string."""
+        options or the allow-list for the same attribute, with its desktop default added when that is a string.
+
+        A setting a free entry field also writes (``free_entry``) holds whatever is typed there, so the editor's option list
+        is shortcuts, not its values: only a PHP allow-list closes it."""
         if is_tier_object(attr_def):
             desktop = (attr_def.get("default") or {}).get("desktop")
             attr_def = {**attr_def, "type": "string", "default": desktop if isinstance(desktop, str) else None}
@@ -91,6 +94,9 @@ class BlockSource:
         files: list[str] = []
         for found in (js, php):
             if not found:
+                continue
+            if found is js and found.get("free"):
+                files += found.get("files", [])
                 continue
             files += found.get("files", [])
             if "gap" in found:
@@ -106,6 +112,10 @@ class BlockSource:
         if gaps or (js and "gap" in js):
             return None, "; ".join(gaps) or "unreadable", sorted(set(files))
         return None, None, []
+
+    def free_entry(self, folder: str, attr: str) -> bool:
+        """Whether a free entry field in the block's editor writes the setting beside its option list."""
+        return bool((self.js.get(folder, {}).get(attr) or {}).get("free"))
 
     def item_fields(self, folder: str, attr: str, attr_def: dict) -> list[str]:
         """The item keys of an array setting that declares no ``items.properties``: the default value's item shape first, then
@@ -143,6 +153,10 @@ def _self_test() -> int:
             "align": {"type": "object", "default": {}},
             "inline": {"type": "object", "default": {}},
             "record": {"type": "object", "default": {"x": 1}},
+            "ratio": {"type": "object", "default": {}},
+            "fmt": {"type": "string", "default": ""},
+            "closed": {"type": "string", "default": "a"},
+            "note": {"type": "string", "default": ""},
         }}), encoding="utf-8")
         (demo / "edit.js").write_text(
             "import { SelectControl, ToggleGroupControl, ToggleGroupControlOption } from '@wordpress/components';\n"
@@ -157,10 +171,15 @@ def _self_test() -> int:
             "    <TierSelectControl value={ align } options={ SHAPES } />\n"
             "    <ResponsiveOverride value={ inline }>{ ( { ownValue } ) => <SelectControl value={ ownValue } options={ SHAPES } /> }</ResponsiveOverride>\n"
             "    <SelectControl value={ record } options={ SHAPES } />\n"
+            "    <ResponsiveOverride value={ ratio }>{ ( { ownValue, tier } ) => 'desktop' === tier ? <><SelectControl value={ ownValue } options={ SHAPES } /><TextControl value={ ownValue } /></> : <TextControl value={ ownValue } /> }</ResponsiveOverride>\n"
+            "    <SelectControl value={ fmt } options={ SHAPES } /><TextControl value={ fmt } />\n"
+            "    <SelectControl value={ closed } options={ SHAPES } /><TextControl value={ closed } />\n"
+            "    <TextControl value={ note } />\n"
             "  </> );\n}\n", encoding="utf-8")
         (demo / "render.php").write_text(
             "<?php\n$tone = $attributes['tone'] ?? 'x';\n$tone = in_array( $tone, array( 'y', 'z' ), true ) ? $tone : 'x';\n"
-            "foreach ( $attributes['rows'] as $row ) { echo $row['title'], $row['image']; }\n", encoding="utf-8")
+            "foreach ( $attributes['rows'] as $row ) { echo $row['title'], $row['image']; }\n"
+            "$closed = $attributes['closed'] ?? 'a';\n$closed = in_array( $closed, array( 'a', 'b' ), true ) ? $closed : 'a';\n", encoding="utf-8")
         src = BlockSource.read(plugin)
         defs = json.loads((demo / "block.json").read_text(encoding="utf-8"))["attributes"]
         check("select options constant is read as code", src.choices("demo", "shape", defs["shape"])[0] == ["round", "square"])
@@ -173,6 +192,12 @@ def _self_test() -> int:
         check("a per-breakpoint component's options are the choices of one tier", src.choices("demo", "align", defs["align"])[0] == ["round", "square"])
         check("a ResponsiveOverride render-prop control reads the tier's choices", src.choices("demo", "inline", defs["inline"])[0] == ["round", "square"])
         check("negative control: an object that is not a tier object takes no choices", src.choices("demo", "record", defs["record"]) == (None, None, []))
+        # MUST FAIL without the free-entry read: the presets were stored as the setting's closed list.
+        check("a per-breakpoint list with a free text field beside it takes no list", src.choices("demo", "ratio", defs["ratio"])[0] is None and src.free_entry("demo", "ratio"))
+        check("a select with a free text field on the same setting takes no list", src.choices("demo", "fmt", defs["fmt"])[:2] == (None, None) and src.free_entry("demo", "fmt"))
+        check("a PHP allow-list closes a setting a free field writes to its own values", src.choices("demo", "closed", defs["closed"])[0] == ["a", "b"])
+        check("negative control: a setting written only by a free field is no list setting", not src.free_entry("demo", "note") and src.choices("demo", "note", defs["note"]) == (None, None, []))
+        check("negative control: a plain select keeps its list", not src.free_entry("demo", "shape"))
         check("item fields: default shape then keys render.php reads", src.item_fields("demo", "rows", defs["rows"]) == ["title", "date", "image"])
         edited = (demo / "edit.js").read_text(encoding="utf-8").replace("value: 'square'", "value: 'oval'")
         (demo / "edit.js").write_text(edited, encoding="utf-8")

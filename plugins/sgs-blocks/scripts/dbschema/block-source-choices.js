@@ -16,6 +16,11 @@
  * A list that is built at run time (a call, a computed value) is a `gap` with its reason, never a guess; `LIST.filter( … )` of a
  * readable list lists that list's values, since a filter only hides options. An attribute
  * with several controls takes the union of their lists; one unreadable control makes the whole attribute a gap.
+ *
+ * An attribute that a free entry field also writes (a TextControl, UnitControl or InputControl whose `value` reads it, or reads
+ * `ownValue` inside the same ResponsiveOverride) holds whatever is typed there: its option list is a set of shortcuts, not its
+ * allowed values. It prints `{ "free": true, "listed": [ ... ], "files": [ ... ] }` (the sgs/hero column ratio: presets and a
+ * "Custom..." text field that stores any track list). An attribute written only by a free field prints nothing.
  */
 
 const fs = require( 'fs' );
@@ -35,6 +40,8 @@ const CONTROLS = new Set( [ 'SelectControl', 'RadioControl', 'ToggleGroupControl
 const TIER_COMPONENTS = new Set( [ 'TierSelectControl', 'TextAlignTierControl' ] );
 const TIER_DEFAULT_OPTIONS = { TextAlignTierControl: 'SGS_TEXT_ALIGN_OPTIONS' };
 const OPTION_ELEMENTS = new Set( [ 'ToggleGroupControlOption', 'ToggleGroupControlOptionIcon' ] );
+// The fields that store whatever is typed into them.
+const FREE_ENTRY = new Set( [ 'TextControl', 'TextareaControl', 'UnitControl', 'InputControl', '__experimentalUnitControl', '__experimentalInputControl' ] );
 const PARSE_OPTIONS = { sourceType: 'module', plugins: [ 'jsx', 'classProperties', 'objectRestSpread', 'optionalChaining', 'nullishCoalescingOperator' ], errorRecovery: false };
 const MAX_DEPTH = 12;
 
@@ -449,6 +456,8 @@ function controlsReading( fn, file, local, depth, out ) {
 					out.push( { gap: e.message, file } );
 				}
 			}
+		} else if ( n.type === 'JSXElement' && FREE_ENTRY.has( jsxName( n ) ) && jsxProp( n, 'value' ) && mentions( propExpression( jsxProp( n, 'value' ) ), local ) ) {
+			out.push( { free: true, file } );
 		} else if ( isComponentElement( n ) && depth < 4 ) {
 			for ( const a of n.openingElement.attributes ) {
 				const expr = a.type === 'JSXAttribute' ? propExpression( a ) : null;
@@ -467,7 +476,7 @@ function controlsOf( file, attributes, found ) {
 	}
 	const slotOf = ( attr ) => {
 		if ( ! found.has( attr ) ) {
-			found.set( attr, { values: [], files: new Set(), gap: null } );
+			found.set( attr, { values: [], files: new Set(), gap: null, free: false } );
 		}
 		return found.get( attr );
 	};
@@ -490,6 +499,15 @@ function controlsOf( file, attributes, found ) {
 					slot.gap = slot.gap || e.message;
 				}
 			}
+		} else if ( FREE_ENTRY.has( jsxName( n ) ) ) {
+			// A free entry field that writes the attribute: the attribute holds any value typed there.
+			const valueProp = jsxProp( n, 'value' );
+			const attr = valueProp ? attributeOf( propExpression( valueProp ), attributes ) : null;
+			if ( attr ) {
+				const slot = slotOf( attr );
+				slot.free = true;
+				slot.files.add( path.basename( file ) );
+			}
 		} else if ( jsxName( n ) === 'TypographyControls' ) {
 			for ( const attr of typographyAlignAttrs( n, file ) ) {
 				if ( attributes.has( attr ) ) {
@@ -511,7 +529,12 @@ function controlsOf( file, attributes, found ) {
 			const attr = valueProp ? attributeOf( propExpression( valueProp ), attributes ) : null;
 			if ( attr ) {
 				walkNodes( n, ( m ) => {
-					const own = m.type === 'JSXElement' && CONTROLS.has( jsxName( m ) ) && jsxProp( m, 'value' ) && mentions( propExpression( jsxProp( m, 'value' ) ), 'ownValue' );
+					const readsOwn = m.type === 'JSXElement' && jsxProp( m, 'value' ) && mentions( propExpression( jsxProp( m, 'value' ) ), 'ownValue' );
+					if ( readsOwn && FREE_ENTRY.has( jsxName( m ) ) ) {
+						slotOf( attr ).free = true;
+						slotOf( attr ).files.add( path.basename( file ) );
+					}
+					const own = readsOwn && CONTROLS.has( jsxName( m ) );
 					if ( own ) {
 						const slot = slotOf( attr );
 						slot.files.add( path.basename( file ) );
@@ -537,7 +560,11 @@ function controlsOf( file, attributes, found ) {
 				for ( const r of reads ) {
 					const slot = slotOf( attr );
 					slot.files.add( path.basename( r.file ) );
-					r.gap ? ( slot.gap = slot.gap || r.gap ) : slot.values.push( ...r.values );
+					if ( r.free ) {
+						slot.free = true;
+					} else {
+						r.gap ? ( slot.gap = slot.gap || r.gap ) : slot.values.push( ...r.values );
+					}
 				}
 			}
 		}
@@ -600,12 +627,18 @@ function main() {
 			result[ name ] = {};
 			for ( const [ attr, slot ] of [ ...found ].sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ) ) {
 				const files = [ ...slot.files ].sort();
-				if ( slot.gap ) {
+				const listed = slot.values.filter( ( v, i, all ) => all.indexOf( v ) === i );
+				if ( slot.free ) {
+					// Written by a free field too: no list of allowed values. One written only by a free field is not a list setting.
+					if ( listed.length || slot.gap ) {
+						result[ name ][ attr ] = { free: true, listed, files };
+					}
+				} else if ( slot.gap ) {
 					result[ name ][ attr ] = { gap: slot.gap, files };
 				} else if ( ! slot.values.length ) {
 					result[ name ][ attr ] = { gap: 'the control lists no values', files };
 				} else {
-					result[ name ][ attr ] = { values: slot.values.filter( ( v, i, all ) => all.indexOf( v ) === i ), files };
+					result[ name ][ attr ] = { values: listed, files };
 				}
 			}
 		}

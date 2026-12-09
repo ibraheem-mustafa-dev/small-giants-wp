@@ -3707,6 +3707,9 @@ def _with_source_declarations(attrs: dict, folder: str, slug: str, source: "Bloc
                 definition = {**definition, "enum": values}
             elif gap:
                 gaps.append((slug, name, "enum", gap))
+            elif source.free_entry(folder, name):
+                # Not a gap: the setting takes any value, so its select control's missing list is not reported below.
+                gaps.append((slug, name, "free-entry", "a free entry field writes it beside its option list, so the list is shortcuts, not its values"))
         out[name] = definition
     return out
 
@@ -3728,7 +3731,8 @@ def _write_source_gaps(c: "sqlite3.Cursor", gaps: list) -> None:
 
 
 def _record_unlisted_choice_gaps(conn: sqlite3.Connection) -> None:
-    """A select or toggle setting that still has no allowed values after the source read is a named gap row."""
+    """A select or toggle setting that still has no allowed values after the source read is a named gap row, unless the source
+    read found a free entry field writing it (its `free-entry` row: it takes any value)."""
     conn.execute(
         """INSERT OR IGNORE INTO block_source_gaps (block_slug, attr_name, kind, reason)
            SELECT block_slug, attr_name, 'enum',
@@ -3736,7 +3740,10 @@ def _record_unlisted_choice_gaps(conn: sqlite3.Connection) -> None:
                        ELSE 'the setting is a ' || attr_type || ', not a list of string choices' END
            FROM block_attributes
            WHERE source = 'sgs' AND enum_values IS NULL
-             AND inspector_control_type IN ('SelectControl', 'ToggleGroupControl', 'RadioControl')"""
+             AND inspector_control_type IN ('SelectControl', 'ToggleGroupControl', 'RadioControl')
+             AND NOT EXISTS (SELECT 1 FROM block_source_gaps f
+                             WHERE f.block_slug = block_attributes.block_slug AND f.attr_name = block_attributes.attr_name
+                               AND f.kind = 'free-entry')"""
     )
 
 
