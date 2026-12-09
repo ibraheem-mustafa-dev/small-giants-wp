@@ -770,6 +770,22 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		range.selectNodeContents( text );
 		return String( range.getBoundingClientRect().bottom <= box( field ).top + 1 );
 	};
+	// The space between a label's words and the field it holds, when the words sit above the field ('' for a label that holds no
+	// field, a label beside its field, or no space): the field's top less the words' bottom, in px.
+	const labelGap = ( el ) => {
+		if ( 'true' !== labelAbove( el ) ) {
+			return '';
+		}
+		const field = el.querySelector( 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea' );
+		const text = field && ( [ ...el.childNodes ].find( ( n ) => 3 === n.nodeType && norm( n.textContent ) ) || [ ...el.querySelectorAll( '*' ) ].find( ( c ) => c !== field && ! c.contains( field ) && ownText( c ) ) );
+		if ( ! text ) {
+			return '';
+		}
+		const range = document.createRange();
+		range.selectNodeContents( text );
+		const gap = Math.round( ( box( field ).top - range.getBoundingClientRect().bottom ) * 10 ) / 10;
+		return gap > 0 ? `${ gap }px` : '';
+	};
 	const pathOf = ( el ) => {
 		const parts = [];
 		for ( let e = el; e && e !== document.body; e = e.parentElement ) {
@@ -896,7 +912,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		out[ name ] = els.map( ( el ) => {
 			const s = styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: textOf( el ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ) } };
+			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: textOf( el ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ) } };
 		} );
 	}
 	return out;

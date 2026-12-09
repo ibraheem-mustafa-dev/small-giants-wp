@@ -188,6 +188,11 @@ export function primitive( property, styles, row = {}, keep = false ) {
 			if ( 'margin-bottom' === property && isZero( v ) && px( s( 'stack:gap' ) ) ) {
 				v = px( s( 'stack:gap' ) );
 			}
+			// A label that holds its field draws the space between its words and the field inside itself (a column gap): that
+			// space is the label's gap, which a label above its field holds as its bottom margin.
+			if ( 'margin-bottom' === property && isZero( v ) && px( s( 'label:gap' ) ) ) {
+				v = px( s( 'label:gap' ) );
+			}
 			return null === v || ( isZero( v ) && /^(min-|max-)/.test( property ) ) ? null : v;
 		}
 		case 'box': {
@@ -199,6 +204,10 @@ export function primitive( property, styles, row = {}, keep = false ) {
 			// The space below a copy that its stack draws with a gap (checkout steps 40px apart) is the copy's bottom margin.
 			if ( 'margin' === property && isZero( box.bottom ) && px( s( 'stack:gap' ) ) ) {
 				box.bottom = px( s( 'stack:gap' ) );
+			}
+			// A label holding its field below its words: the space between them is the label's bottom margin (see 'length').
+			if ( 'margin' === property && isZero( box.bottom ) && px( s( 'label:gap' ) ) ) {
+				box.bottom = px( s( 'label:gap' ) );
 			}
 			// The space a column draws above a box under an earlier sibling (the gift box 16px under the basket's lines) is its top margin.
 			if ( 'margin' === property && isZero( box.top ) && px( s( 'stack:gap-before' ) ) ) {

@@ -1,0 +1,85 @@
+// The account sign-in form's spacing (EC-184 to 186): a label that holds its field draws the space between its words and the field
+// inside itself, which the label gap holds as the label's bottom margin (`label:gap`, lib/fill-part-look-page.mjs::labelGap); the
+// form's rows sit apart by its row gap (`row-gap`, a length lib/fill-part-look.mjs reads); and the account's labels go above their
+// fields where every label the draft draws sits above its field (data/part-look-modes.json sgs/account labelPosition). Tests marked
+// MUST FAIL fail without the change they name.
+// Run: SGS_NO_SITE=1 node --test tests/part-look-account-form.test.mjs (from scripts/computed-route)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test, { after, before } from 'node:test';
+import { buildLook, findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
+import { evaluateModes } from '../lib/part-look-modes.mjs';
+import { loadChromium } from '../lib/fill-read.mjs';
+
+const MODES = JSON.parse( fs.readFileSync( new URL( '../data/part-look-modes.json', import.meta.url ), 'utf8' ) );
+const FORM = ( label = 'display:flex;flex-direction:column;gap:6px', form = 'display:flex;flex-direction:column;gap:14px' ) => `<!doctype html><body style="margin:0;font:16px sans-serif">
+<form style="${ form };padding:40px 44px;width:400px">
+	<h2 style="margin:0 0 4px">Sign in</h2>
+	<label style="${ label };font-size:13px">Email<input type="email" style="height:48px;margin:0"></label>
+	<label style="${ label };font-size:13px">Password<input type="password" style="height:48px;margin:0"></label>
+	<label style="display:flex;gap:10px"><input type="checkbox">Keep me signed in</label>
+	<label for="x" style="font-size:13px">Apart</label><input id="x" type="text" style="margin-top:20px">
+</form></body>`;
+const PARTS = { labels: { from: 'page', match: { tag: [ 'label' ] } }, form: { from: 'page', match: { tag: [ 'form' ] } } };
+const ROW = ( attr, prop, part ) => ( { attr_name: attr, attr_type: 'object', css_property: prop, css_element: part, css_state: null, css_tier: null, is_responsive: 1, tier_shape: 'tier_object', enum_values: null, default_value: null } );
+
+let browser;
+let page;
+before( async () => {
+	const { chromium } = await loadChromium();
+	browser = await chromium.launch( { headless: true } );
+	page = await ( await browser.newContext( { viewport: { width: 1440, height: 900 } } ) ).newPage();
+} );
+after( async () => {
+	await browser?.close();
+} );
+
+async function read( html ) {
+	await page.setContent( html );
+	return page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: PARTS }, names: Object.keys( PARTS ), props: READ_PROPS, pages: {} } );
+}
+const look = ( rows, reads ) => buildLook( { block: 'sgs/account', rows, names: rows.map( ( r ) => r.attr_name ), locators: { anchors: {}, parts: Object.fromEntries( Object.keys( reads ).map( ( p ) => [ p, { from: 'page', match: {} } ] ) ) }, reads } );
+const atAll = ( list ) => Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, list ] ) );
+
+test( 'MUST FAIL: a label holding its field below its words reads the space between them; the label gap takes it', async () => {
+	const r = await read( FORM() );
+	const gaps = r.labels.map( ( l ) => l.styles[ 'label:gap' ] );
+	assert.equal( gaps[ 0 ], '6px' );
+	assert.equal( gaps[ 1 ], '6px' );
+	const out = look( [ ROW( 'labelGap', 'margin-bottom', 'fieldLabel' ) ], { fieldLabel: atAll( r.labels.slice( 0, 2 ) ) } );
+	assert.deepEqual( out.writes.find( ( w ) => 'labelGap' === w.attr ).value, { desktop: '6px' } );
+} );
+
+test( 'negative control: a tick label, a label beside its field and a label that holds no field read no gap; a stated margin wins', async () => {
+	const r = await read( FORM() );
+	assert.equal( r.labels[ 2 ].styles[ 'label:gap' ], '', 'a tick box label holds no text field' );
+	assert.equal( r.labels[ 3 ].styles[ 'label:gap' ], '', 'a label that names its field with for= holds none, so its own margin is its gap' );
+	assert.equal( ( await read( FORM( 'display:flex;gap:6px' ) ) ).labels[ 0 ].styles[ 'label:gap' ], '', 'words beside the field are no gap above it' );
+	assert.equal( ( await read( FORM( 'display:flex;flex-direction:column;gap:0' ) ) ).labels[ 0 ].styles[ 'label:gap' ], '', 'a field right under the words has no gap' );
+	await page.setContent( '<!doctype html><body><div style="display:flex;flex-direction:column;gap:6px">Name<input type="text"></div></body>' );
+	const box = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { box: { from: 'page', match: { tag: [ 'div' ] } } } }, names: [ 'box' ], props: READ_PROPS, pages: {} } );
+	assert.equal( box.box[ 0 ].styles[ 'label:gap' ], '', 'words above a field in a box that is no label are no label gap' );
+	const margin = await read( FORM( 'display:flex;flex-direction:column;gap:6px;margin-bottom:9px' ) );
+	const out = look( [ ROW( 'labelGap', 'margin-bottom', 'fieldLabel' ) ], { fieldLabel: atAll( margin.labels.slice( 0, 2 ) ) } );
+	assert.deepEqual( out.writes.find( ( w ) => 'labelGap' === w.attr ).value, { desktop: '9px' } );
+} );
+
+test( 'MUST FAIL: the form\'s row gap is a look the route reads and writes', async () => {
+	const r = await read( FORM() );
+	const out = look( [ ROW( 'loginFormRowGap', 'row-gap', 'loginRow' ) ], { loginRow: atAll( r.form ) } );
+	assert.deepEqual( out.writes.find( ( w ) => 'loginFormRowGap' === w.attr )?.value, { desktop: '14px' } );
+	// Negative control: a form drawn as a plain block has no row gap to write.
+	const block = await read( FORM( undefined, 'display:block' ) );
+	assert.equal( look( [ ROW( 'loginFormRowGap', 'row-gap', 'loginRow' ) ], { loginRow: atAll( block.form ) } ).writes.find( ( w ) => 'loginFormRowGap' === w.attr ), undefined );
+} );
+
+test( 'MUST FAIL: the account\'s labels go above their fields where every label the draft draws sits above its field', () => {
+	const rules = MODES.blocks[ 'sgs/account' ].rules;
+	const rows = [ { attr_name: 'labelPosition' }, { attr_name: 'hideUnofferedTabs' } ];
+	const at = ( vals ) => ( { fieldLabel: { 1440: vals.map( ( v ) => ( { styles: { 'label:above': v } } ) ) } } );
+	const label = ( reads ) => evaluateModes( { block: 'sgs/account', rules, rows, reads } ).writes.filter( ( w ) => 'labelPosition' === w.attr ).map( ( w ) => w.value );
+	assert.deepEqual( label( at( [ 'true', 'true' ] ) ), [ 'above' ] );
+	// Negative controls: one label beside its field, or a draft with no labels, leaves WooCommerce's placement.
+	assert.deepEqual( label( at( [ 'true', 'false' ] ) ), [] );
+	assert.deepEqual( label( {} ), [] );
+} );
