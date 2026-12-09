@@ -22,6 +22,7 @@ import { gutterBaseline } from './fill-gutter.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
 import { BOX_LOOK, parentDrawsBox, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
 import { notInForce } from './fill-device-mode.mjs';
+import { nodeItemPaint } from './fill-parent-item.mjs';
 import { GAP_PROPS, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
@@ -178,7 +179,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		if ( layer ) {
 			return true;
 		}
-		if ( undeclaredInitial( p, valueAt( snaps[ w ], p ), st.reads.declared?.[ w ]?.[ target.id ] ?? null, defaultPaint( cal, target.slot, Number( w ), p ) ) ) {
+		// A root's flex-item value is judged against what its parent block paints on every child (lib/fill-parent-item.mjs).
+		const item = '' === target.slot ? nodeItemPaint( st.nodes, st.calFor, rec, p, Number( w ) ) : undefined;
+		if ( undeclaredInitial( p, valueAt( snaps[ w ], p ), st.reads.declared?.[ w ]?.[ target.id ] ?? null, item ?? defaultPaint( cal, target.slot, Number( w ), p ) ) ) {
 			settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ p } is its initial value, nothing in the draft's code declares it and the block's own default look paints the same, so the block's own layout stands` } );
 			return false;
 		}

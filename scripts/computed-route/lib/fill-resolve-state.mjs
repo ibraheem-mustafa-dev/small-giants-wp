@@ -14,6 +14,7 @@ import { unstyledBaseline } from './fill-fixture.mjs';
 import { match as ledgerMatch } from './ledger.mjs';
 import { contextDiffs, heldPainters, measuredContext } from './equal-context.mjs';
 import { elementContext } from './fill-held.mjs';
+import { ITEM_PROPS, nodeItemPaint } from './fill-parent-item.mjs';
 
 export const GAP_PROPS = [ 'row-gap', 'column-gap' ];
 export const slugClass = ( name ) => `sgs-${ name.replace( /^sgs\//, '' ) }`;
@@ -201,10 +202,11 @@ export function baselineFn( st, rec, cal, prop, ownFontPx = () => undefined ) {
 }
 
 // The names a baseline's source takes: the block's own stylesheet paint, the theme's style for the element, the node's own
-// element (for a part), the parent's shown value, the painting setting's flex default, the calibration fixture's unstyled
+// element (for a part), the parent's shown value, the painting setting's flex default, what the parent block paints on every
+// child's root as a flex item (lib/fill-parent-item.mjs), the calibration fixture's unstyled
 // value, the calibrated default paint, the page gutter (lib/fill-gutter.mjs::gutterBaseline's substitute), and what a setting
 // the node holds paints there as calibration read it (contextBaseline).
-export const BASELINE_SOURCES = [ 'block-own', 'theme', 'own-element', 'parent', 'flex-default', 'fixture-unstyled', 'calibrated-default', 'page-gutter', 'held-setting' ];
+export const BASELINE_SOURCES = [ 'block-own', 'theme', 'own-element', 'parent', 'flex-default', 'parent-item', 'fixture-unstyled', 'calibrated-default', 'page-gutter', 'held-setting' ];
 
 // The display the clone shows on each element of a node, recorded as Fill resolves `display` (it is the first property an
 // element resolves, lib/fill-read.mjs::PROPS): `shownAt( width )` where the caller knows it (the draft's value where it was
@@ -283,6 +285,11 @@ export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefine
 		const flexDefault = FLEX_ONLY.includes( prop ) ? flexLayoutDefault( st, rec, cal, prop, slot, w ) : undefined;
 		if ( undefined !== flexDefault ) {
 			return { value: flexDefault, source: 'flex-default' };
+		}
+		// A root's flex-item value is compared with what its parent block paints on every child (lib/fill-parent-item.mjs).
+		const item = '' === slot && ITEM_PROPS.includes( prop ) ? nodeItemPaint( st.nodes, st.calFor, rec, prop, w ) : undefined;
+		if ( undefined !== item ) {
+			return { value: item, source: 'parent-item' };
 		}
 		// A property the calibration fixture switched on (lib/fill-fixture.mjs) is compared with its unstyled value; the calibrated
 		// default stands only in the context it was measured in (contextBaseline).

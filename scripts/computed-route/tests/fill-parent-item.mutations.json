@@ -1,0 +1,92 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "item ?? defaultPaint( cal, target.slot, Number( w ), p )",
+		"replace": "defaultPaint( cal, target.slot, Number( w ), p )",
+		"why": "the child's unstated flex-grow 0 is judged against its own look alone and settled as not painted"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "\t\tif ( undefined !== item ) {\n\t\t\treturn { value: item, source: 'parent-item' };",
+		"replace": "\t\tif ( false ) {\n\t\t\treturn { value: item, source: 'parent-item' };",
+		"why": "the root's flex-item value is compared with its own look, so the draft's 0 reads equal"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "? itemGrowth( { row, nodes, flat, refOf, reads, db, calFor, out } ) : null;",
+		"replace": "? null : null;",
+		"why": "the flex-grow row is never written as the content size"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": ".filter( ( c ) => c !== own )",
+		"replace": "",
+		"why": "the parent's own root counts as a child block"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "return found.filter( ( f ) => ! found.some( ( o ) => o !== f && f.path.startsWith( `${ o.path } > ` ) ) );",
+		"replace": "return found;",
+		"why": "a child block's own inner blocks count as the parent's children"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "( sameCanonical( prop, inside, alone ) ? undefined : inside )",
+		"replace": "inside",
+		"why": "a value the child block paints by itself is claimed as the parent's"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "return values.length === painted.length && values.every( ( v ) => sameCanonical( prop, v, values[ 0 ] ) ) ? values[ 0 ] : undefined;",
+		"replace": "return values[ 0 ];",
+		"why": "children painted differently give the first one's value"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "?.[ String( 1920 === w ? 1440 : w ) ]?.[ prop ];",
+		"replace": "?.[ String( w ) ]?.[ prop ];",
+		"why": "1920 is not read as 1440"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "if ( ! ITEM_PROPS.includes( prop ) || ! parentBlock ) {",
+		"replace": "if ( ! parentBlock ) {",
+		"why": "any property is claimed from the parent's child"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "if ( ! hit || '' !== hit.target.slot ) {",
+		"replace": "if ( ! hit ) {",
+		"why": "a part's flex-grow row is written as the root's sizing"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "&& 0 !== parseFloat( shrinkAt( w ) ?? '1' ) );",
+		"replace": ");",
+		"why": "an item the draft keeps from shrinking is written as the content size, over fixed sizing"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "const grown = kept.filter( ( w ) => parseFloat( nodeItemPaint( nodes, calFor, rec, 'flex-grow', w ) ) > 0 );",
+		"replace": "const grown = kept;",
+		"why": "the content size is written where the parent grows nothing"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "if ( ! sizing || ! String( sizing.enum_values ?? '' ).includes( `\"${ CONTENT_SIZE }\"` ) ) {",
+		"replace": "if ( ! sizing ) {",
+		"why": "a block with no content-size value is not refused"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "const clash = grown.filter( ( w ) => ! [ undefined, '', null, CONTENT_SIZE ].includes( held[ TIER_OF[ w ] ] ) );",
+		"replace": "const clash = [];",
+		"why": "a held fixed size is written over"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "const modes = { ...held, ...Object.fromEntries(",
+		"replace": "const modes = { ...Object.fromEntries(",
+		"why": "a held tier is dropped"
+	}
+]

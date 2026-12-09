@@ -9,6 +9,8 @@
 //                         proved entries or unproved ones Bean's certainty rule accepted (`accepted`); an unproved entry
 //                         that is not accepted never enters `settings` and is listed in `untestedStates` with its cause
 //   discovered, text, link, presence, elements, paintStates  from the site look
+//   pathClasses         { path: [class] } the classes of each element the look drew (a child block's root carries its
+//                       `wp-block-*` class, lib/fill-parent-item.mjs::childBlocks)
 //   conditionalParts    { path: { tag, classes, parent, siblings, firstJob, setting } } the parts that pages setting a setting draw
 //                       and the default look lacks (a reader offers them only after the default parts fail:
 //                       lib/skeleton-part-pairing.mjs::pairAbsorbed)
@@ -706,6 +708,7 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 		...( look?.presence ? { presence: choosablePresence( look.presence, rec.replacesBlock ) } : {} ),
 		elements: look?.elements || {},
 		...( look?.pathAttrs ? { pathAttrs: look.pathAttrs } : {} ),
+		...( look?.pathClasses ? { pathClasses: look.pathClasses } : {} ),
 		...( look?.conditionalParts ? { conditionalParts: look.conditionalParts } : {} ),
 		...( look?.paintStates ? { paintStates: look.paintStates } : {} ),
 		dead: dead.sort(),
