@@ -39,6 +39,18 @@ export function holeField( hole, tag, labelled = false ) {
 	return { head: parts[ 0 ], name: parts.slice( 1 ).join( '.' ), image, text: 'text' === hole.where, attr: /^attr:(.+)$/.exec( hole.where )?.[ 1 ] ?? null };
 }
 
+// The item field an image placeholder's `placeholder` attribute prints, or null: { head, name, image: false, text: false,
+// attr: 'placeholder', placeholder: true } for an image placeholder whose placeholder is the whole of one field's value
+// (`placeholder="{{ logo.name }}"`; words around the hole make the attribute no field's value). loopItems uses it as the
+// item's name only where nothing else in the item names it.
+export function placeholderField( hole, tag ) {
+	const parts = 'string' === typeof hole?.path ? hole.path.split( '.' ) : [];
+	if ( 'attr:placeholder' !== hole?.where || ! IMAGE_TAGS.has( tag ) || true !== hole.whole || parts.length < 2 || parts.some( ( p ) => ! /^[A-Za-z_$][\w$]*$/.test( p ) ) ) {
+		return null;
+	}
+	return { head: parts[ 0 ], name: parts.slice( 1 ).join( '.' ), image: false, text: false, attr: 'placeholder', placeholder: true };
+}
+
 // The item colour one template hole sets, or null: { head, name, image: false, text: false, attr: null, style } for a hole that
 // is the whole value of an element's `background`, `background-color` or `color` and whose path has a head and a field (the
 // loop variable's own value: `background:{{ st.bg }}`). A hole inside a longer value (a gradient's stop, a shadow) names no colour
@@ -136,7 +148,11 @@ function loopOf( { inventory, facts, rootKey, rootComponent = null } ) {
 		return ( t?.holes || [] ).map( ( h ) => holeField( h, t.realTag || t.tag, ! String( e.words ?? '' ).trim() ) ).filter( ( f ) => f && f.head === loop.as );
 	};
 	const styleHoles = ( e ) => ( factOf( facts, e.key, rootComponent )?.holes || [] ).map( holeStyleField ).filter( ( f ) => f && f.head === loop.as );
-	return { loop, copies, within, holes, styleHoles, byKey };
+	const placeholderHoles = ( e ) => {
+		const t = factOf( facts, e.key, rootComponent );
+		return ( t?.holes || [] ).map( ( h ) => placeholderField( h, t.realTag || t.tag ) ).filter( ( f ) => f && f.head === loop.as );
+	};
+	return { loop, copies, within, holes, styleHoles, placeholderHoles, byKey };
 }
 
 // The draft element of the loop's first copy that prints each item field by itself: { [field]: inventory element }, a field
@@ -194,6 +210,18 @@ export function loopItems( o ) {
 			for ( const f of l.styleHoles( e ) ) {
 				fields.set( f.name, { name: f.name, image: false, style: f.style } );
 				item[ f.name ] ??= styleValue( e.attrs?.style, f.style );
+			}
+		}
+		// An image placeholder's words name the item only where nothing else in the copy does: no element of it shows words
+		// and no field it prints is a name (an aria-label or alt). Where the copy is named, its own name stays.
+		const parts = within( copy );
+		const named = parts.some( ( e ) => String( e.words ?? '' ).trim() || l.holes( e ).some( ( f ) => [ 'aria-label', 'alt' ].includes( f.attr ) ) );
+		for ( const f of named ? [] : parts.flatMap( ( e ) => l.placeholderHoles( e ).map( ( x ) => [ x, e ] ) ) ) {
+			const [ x, e ] = f;
+			const value = String( e.attrs?.placeholder ?? '' ).trim();
+			if ( value && null == item[ x.name ] ) {
+				fields.set( x.name, fields.get( x.name ) ?? { name: x.name, image: false, text: false } );
+				item[ x.name ] = value;
 			}
 		}
 		return item;

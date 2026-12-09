@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const named = parts.some( ( e ) => String( e.words ?? '' ).trim() || l.holes( e ).some( ( f ) => [ 'aria-label', 'alt' ].includes( f.attr ) ) );",
+		"replace": "const named = false;",
+		"why": "a placeholder names a tile already named by its label, alt or words"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const named = parts.some( ( e ) => String( e.words ?? '' ).trim() || l.holes( e ).some( ( f ) => [ 'aria-label', 'alt' ].includes( f.attr ) ) );",
+		"replace": "const named = parts.some( ( e ) => String( e.words ?? '' ).trim() );",
+		"why": "an aria-label or alt name is overridden by the placeholder"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const named = parts.some( ( e ) => String( e.words ?? '' ).trim() || l.holes( e ).some( ( f ) => [ 'aria-label', 'alt' ].includes( f.attr ) ) );",
+		"replace": "const named = parts.some( ( e ) => l.holes( e ).some( ( f ) => [ 'aria-label', 'alt' ].includes( f.attr ) ) );",
+		"why": "words in the tile are overridden by the placeholder"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "for ( const f of named ? [] : parts.flatMap(",
+		"replace": "for ( const f of [] && parts.flatMap(",
+		"why": "the placeholder is never read, so a tile holding only a picture placeholder stays unnamed"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "if ( value && null == item[ x.name ] ) {",
+		"replace": "if ( null == item[ x.name ] ) {",
+		"why": "an unread placeholder writes an empty name"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "'attr:placeholder' !== hole?.where || ! IMAGE_TAGS.has( tag ) || true !== hole.whole ||",
+		"replace": "'attr:placeholder' !== hole?.where || ! IMAGE_TAGS.has( tag ) ||",
+		"why": "a placeholder with words around its hole is read as the field's value"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "'attr:placeholder' !== hole?.where || ! IMAGE_TAGS.has( tag ) || true !== hole.whole ||",
+		"replace": "'attr:placeholder' !== hole?.where || true !== hole.whole ||",
+		"why": "a form field's placeholder hint is read as an item name"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const value = String( e.attrs?.placeholder ?? '' ).trim();",
+		"replace": "const value = String( e.attrs?.[ 'aria-label' ] ?? '' ).trim();",
+		"why": "the value is read from the wrong attribute"
+	}
+]

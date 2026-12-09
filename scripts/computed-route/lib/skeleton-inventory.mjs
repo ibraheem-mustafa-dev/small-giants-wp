@@ -237,6 +237,11 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 				attrs[ a ] = v;
 			}
 		}
+		// A custom element's placeholder: the draft's image placeholder names the picture it stands for (a form field's
+		// placeholder is its hint, read by the form readers from the draft, so it is not recorded here).
+		if ( e.tagName.includes( '-' ) && e.getAttribute( 'placeholder' ) ) {
+			attrs.placeholder = e.getAttribute( 'placeholder' );
+		}
 		if ( 'IMG' === e.tagName ) {
 			const s = e.currentSrc || e.getAttribute( 'src' ) || '';
 			attrs.srcBasename = s.startsWith( 'data:' ) ? `data:${ s.slice( 5, 30 ) }...` : s.split( '?' )[ 0 ].split( '/' ).pop();
