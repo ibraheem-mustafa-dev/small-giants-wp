@@ -24,7 +24,8 @@
 // anything past the page's byte cap.
 // Two parts of one block that read one draft element (the same box at every read width, and the same element where the read
 // records it) take a property once, on the inner part (then on the one more of the block's own settings paint); the other
-// row is settled as written there.
+// row is settled as written there. A resting paint, box or type row on the outer part is settled whatever became of the inner
+// part's row (a setting, its default paint, or a rule here): the inner part is the element that paints.
 // Values per width follow the width ladder's ranges (lib/fill-width-ladder.mjs::widthSpans: the sweep's threshold, snapped to
 // a tier); a value the snapshot carries as a token is written as that token's reference (a palette colour, a font family, a
 // font size or spacing preset of the same px).
@@ -255,6 +256,13 @@ function oneElement( reads, a, b ) {
 // How deep a part sits in the block (the root is 0): of two parts that are one box, the inner one is the element that paints
 // (the outer one wraps it), so its font, padding and paint are the draft element's.
 const depth = ( slot ) => ( slot ? String( slot ).trim().split( /\s*>\s*|\s+/ ).length : 0 );
+// Whether part `inner` sits inside part `outer` in the block's markup (every part sits inside the root): its path continues the
+// outer one's. Two paths to one element under different wrappers (an icon's glyph with and without its link) are alternatives,
+// not one inside the other.
+const nests = ( outer, inner ) => {
+	const [ o, i ] = [ String( outer ?? '' ).trim(), String( inner ?? '' ).trim() ];
+	return '' !== i && ( '' === o || ( i.length > o.length && i.startsWith( o ) && /^\s*>?\s/.test( i.slice( o.length ) ) ) );
+};
 // How many of the block's own settings (not the shared extensions every block carries on its root) paint a part.
 const paintedOn = ( cal, db, block, slot ) => Object.entries( cal?.settings || {} ).filter( ( [ a, c ] ) => ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) && 'sgs-ext' !== db?.prepare( 'SELECT source FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, a )?.source ).length;
 
@@ -368,6 +376,16 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const inside = heldInside( { cal, rec, node, reads, r, snapshot } );
 			if ( inside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inside.attr } paints it on ${ inside.slot }, which ${ inside.same ? 'reads the same draft element' : 'sits inside it and holds the same value' }` } );
+				continue;
+			}
+			// A resting paint, box or type row on a part an inner part of the block reads as the same draft element: the inner part is
+			// the element that paints, and its own row for the property (written to a setting, held as its default paint, or kept
+			// here) holds it. Written on the outer part too, it draws a second box round the inner one (a form field's root round its
+			// input). What sizes or places the element (LAYOUT) stays with the twin rule below.
+			const inner = ! r.row.state && ! LAYOUT.test( canonicalName( r.row.property ) ) ? rec.targets.find( ( t ) => t.id !== r.target.id && nests( r.target.slot, t.slot ) && oneElement( reads, t, r.target ) ) : null;
+			if ( inner ) {
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inner.slot } reads the same draft element and paints it; its own row holds ${ r.row.property } there` } );
+				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ r.target.slot || 'the root' } and ${ inner.slot } read one draft element; held on ${ inner.slot }, the inner of the two, not written on ${ r.target.slot || 'the root' }` );
 				continue;
 			}
 			const twin = kept.find( ( k ) => k.row.property === r.row.property && ( k.row.state ?? null ) === ( r.row.state ?? null ) && k.target.id !== r.target.id && oneElement( reads, k.target, r.target ) );

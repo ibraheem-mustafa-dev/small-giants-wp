@@ -163,6 +163,34 @@ test( 'MUST FAIL WITHOUT THE SAME-ELEMENT RULE: two parts reading one draft elem
 	assert.equal( r.unmapped.length, 0 );
 } );
 
+test( 'MUST FAIL WITHOUT THE INNER-PAINT RULE: a root reading the same draft element as its input part draws no second box, whatever became of the input row', () => {
+	// Mama's gifts, help and contact forms 2026-12-09 (MM-083, MM-084, MM-097): the field's root and its input read one draft input;
+	// the input's border and ground went to its own settings, and the root's rows became a second bordered box round label and input.
+	const w = world( { same: true } );
+	W.forEach( ( x ) => ( w.reads.widths[ x ][ '0:' ].rect.h = 62 ) );
+	const r = run( w, [ row( { property: 'border-top-width', value: '2px', slot: '' } ), row( { property: 'border-top-style', value: 'solid', slot: '' } ), row( { property: 'background-color', value: 'rgb(58, 42, 34)', slot: '' } ), row( { property: 'box-shadow', value: 'rgb(58, 42, 34) 4px 4px 0px 0px', slot: '' } ), row( { property: 'width', value: '300px', slot: '' } ) ] );
+	assert.equal( css( w ), '& { width: 300px; }', 'only what sizes the element stays on the root' );
+	assert.equal( r.answered.filter( ( a ) => /reads the same draft element and paints it/.test( a.settledDetail ) ).length, 4, JSON.stringify( r.answered.map( ( a ) => a.settledDetail ) ) );
+	assert.ok( r.notes.some( ( n ) => /border-top-width: the root and \.f__input read one draft element; held on \.f__input/.test( n ) ) );
+	// Negative controls: a root that is its own draft element keeps its box; a hover row is left to the state rule.
+	const own = world();
+	run( own, [ row( { property: 'border-top-width', value: '2px', slot: '' } ) ] );
+	assert.equal( css( own ), '& { border-top-width: 2px; }' );
+	const hov = world( { same: true } );
+	W.forEach( ( x ) => ( hov.reads.widths[ x ][ '0:' ].rect.h = 62 ) );
+	run( hov, [ row( { property: 'border-top-width', value: '3px', slot: '', state: 'hover' } ) ] );
+	assert.match( css( hov ), /hover/ );
+	// Negative control: two paths to one element under different wrappers (the glyph with and without the icon's link) are
+	// alternatives; the one the block prints without the link keeps its row.
+	const alt = world( { same: true } );
+	alt.nodes[ 0 ].targets = [ { id: '0:.f__glyph', index: 0, slot: '.f__glyph', finder: 'a' }, { id: '0:.f__link > .f__glyph', index: 0, slot: '.f__link > .f__glyph', finder: 'b' } ];
+	W.forEach( ( x ) => {
+		alt.reads.widths[ x ] = { '0:.f__glyph': { ...alt.reads.widths[ x ][ '0:.f__input' ] }, '0:.f__link > .f__glyph': { ...alt.reads.widths[ x ][ '0:.f__input' ] } };
+	} );
+	run( alt, [ row( { property: 'border-top-width', value: '2px', slot: '.f__glyph' } ) ] );
+	assert.equal( css( alt ), '& .f__glyph { border-top-width: 2px; }' );
+} );
+
 test( 'MUST FAIL: two draft elements that share a box each keep their own value (a logo host sized by its height, the drawing at 100% of it)', () => {
 	// Indus header 2026-12-09: the logo's host and its svg are one 280x63 box; the host states the height, the svg 100%. Written
 	// once on the inner part, the host's height was lost and the clone's svg drew at its own 3741x848.
