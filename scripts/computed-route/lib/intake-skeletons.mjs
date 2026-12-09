@@ -102,6 +102,32 @@ export function surfaceRoots( { folder, census, records = null } ) {
 		const holder = null != up ? elements.get( `${ r.dc }:${ up }` ) : null;
 		return holder && ! [ 'helmet', 'body', 'html', 'main' ].includes( holder.detail?.tag ) ? [ ...tpls.slice( 0, -1 ), String( up ) ] : tpls;
 	};
+	// A menu or panel the header opens, named by several template ids whose last is a condition choosing the panel's content
+	// (sc-if or sc-else: a mega menu's `isSimple`), is the box holding that condition: its nearest rendered ancestor inside
+	// the first id's subtree, when every template child of that box is a condition. That box is the panel's shell, which
+	// paints it around whichever content is chosen (its width cap, ground, border, radius, shadow and the gap above it); the
+	// condition's own output is only the shell's content (Spec 48 FR-48-57). Any other record keeps its last id.
+	const byId = new Map( recs.map( ( x ) => [ x.id, x ] ) );
+	const kids = new Map();
+	for ( const e of elements.values() ) {
+		const key = `${ e.component }:${ e.detail?.parent }`;
+		null != e.detail?.parent && kids.set( key, [ ...( kids.get( key ) || [] ), e ] );
+	}
+	const isCondition = ( e ) => /^sc-(if|else)$/.test( e?.detail?.tag ?? '' );
+	const shellOf = ( r, tpls ) => {
+		const at = ( t ) => elements.get( `${ r.dc }:${ t }` );
+		if ( ! [ 'menu', 'panel' ].includes( r.kind ) || 'header' !== byId.get( r.parent )?.kind || ! isCondition( at( tpls.at( -1 ) ) ) ) {
+			return tpls;
+		}
+		const chain = [];
+		let up = at( tpls.at( -1 ) ).detail.parent;
+		for ( ; null != up && String( up ) !== String( tpls[ 0 ] ); up = at( up )?.detail?.parent ) {
+			chain.push( String( up ) );
+		}
+		const shell = String( up ) === String( tpls[ 0 ] ) ? chain.find( ( t ) => ! at( t )?.detail?.tag?.startsWith( 'sc-' ) ) : null;
+		const held = shell ? kids.get( `${ r.dc }:${ shell }` ) || [] : [];
+		return shell && held.length && held.every( isCondition ) ? [ ...tpls, shell ] : tpls;
+	};
 	for ( const r of recs ) {
 		const named = tplsOf( r );
 		const where = `${ r.id ?? '?' } ${ r.kind } "${ r.name }"`;
@@ -118,7 +144,7 @@ export function surfaceRoots( { folder, census, records = null } ) {
 			gaps.push( gap( 'surface-root', `${ r.dc }:${ missing[ 0 ] }`, `${ where } names template id(s) ${ missing.join( ', ' ) }, which the census does not hold` ) );
 			continue;
 		}
-		const tpls = rootOf( r, named );
+		const tpls = shellOf( r, rootOf( r, named ) );
 		// A result record that is a page of its own (its own page_key, no parent: the order confirmation) is read like a page.
 		const kind = 'result' === r.kind && null != r.page_key && null == r.parent ? 'page' : r.kind;
 		if ( ! SURFACE_KINDS.includes( kind ) ) {

@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/intake-skeletons.mjs",
+		"find": "const tpls = shellOf( r, rootOf( r, named ) );",
+		"replace": "const tpls = rootOf( r, named );",
+		"why": "the mega menu roots at its content condition and the shell is never read"
+	},
+	{
+		"file": "lib/intake-skeletons.mjs",
+		"find": "return shell && held.length && held.every( isCondition ) ? [ ...tpls, shell ] : tpls;",
+		"replace": "return shell ? [ ...tpls, shell ] : tpls;",
+		"why": "a box that renders a child of its own is taken as the shell"
+	},
+	{
+		"file": "lib/intake-skeletons.mjs",
+		"find": "|| 'header' !== byId.get( r.parent )?.kind ||",
+		"replace": "||",
+		"why": "a menu no header opens is re-rooted"
+	},
+	{
+		"file": "lib/intake-skeletons.mjs",
+		"find": "|| ! isCondition( at( tpls.at( -1 ) ) ) ) {",
+		"replace": ") {",
+		"why": "a last id that renders is re-rooted above itself"
+	},
+	{
+		"file": "lib/intake-skeletons.mjs",
+		"find": "const shell = String( up ) === String( tpls[ 0 ] ) ? chain.find(",
+		"replace": "const shell = true ? chain.find(",
+		"why": "a condition outside the first id's subtree is re-rooted"
+	},
+	{
+		"file": "lib/intake-skeletons.mjs",
+		"find": "chain.find( ( t ) => ! at( t )?.detail?.tag?.startsWith( 'sc-' ) )",
+		"replace": "chain[ 0 ]",
+		"why": "a condition between the first id and the content is taken as the shell"
+	}
+]
