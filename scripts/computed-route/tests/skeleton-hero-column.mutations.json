@@ -52,5 +52,11 @@
 		"find": "null !== capPx && /\\bauto\\b/.test(",
 		"replace": "null !== capPx && /\\bnever\\b/.test(",
 		"why": "a capped wrapper that is not centred is taken for the hero's band"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "holdsContent && R.heroInner?.contentSetting ? {",
+		"replace": "holdsContent && ! Object.values( e.position || {} ).includes( 'absolute' ) && R.heroInner?.contentSetting ? {",
+		"why": "a content column placed out of flow is not the hero's content"
 	}
 ]

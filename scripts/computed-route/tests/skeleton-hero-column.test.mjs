@@ -61,6 +61,16 @@ test( 'negative control: the column holding the heading and every worded element
 	assert.deepEqual( heroOf( caption ).draftSlots?.[ CONTENT ], { tpl: 'Root/4#0' }, 'words inside the hero\'s media (a placeholder\'s caption) belong to the media, not the content' );
 } );
 
+// A hero that lays its words over a picture layer places the words absolutely too: where the words sit decides, not the flow.
+test( 'MUST FAIL: a content column the draft places out of flow, beside the picture layer behind it, is the content column', () => {
+	const placed = inventory( [ [ 3, 2, 'div', '', 'position:absolute;inset:0' ], [ 4, 3, 'img' ], [ 5, 2, 'div', '', `position:absolute;left:0;right:0;bottom:0;${ COL }` ], [ 6, 5, 'h1', 'Say hello' ], [ 7, 5, 'p', 'Questions about an order?' ] ] );
+	for ( const e of placed.elements.filter( ( x ) => /^position:absolute/.test( x.attrs.style ?? '' ) ) ) {
+		e.position = { 375: 'absolute', 768: 'absolute', 1440: 'absolute' };
+	}
+	const r = proposeSkeleton( { inventory: placed, facts, surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', db, calSettings } );
+	assert.deepEqual( heroOf( r ).draftSlots?.[ CONTENT ], { tpl: 'Root/5#0' } );
+} );
+
 // The wrapper that holds the hero's two columns, with a width cap and centring (Indus's home hero: max-width 1120px, margin 0 auto,
 // a two-track grid), is the row the hero lays out itself. Its look went unread (the hero has no calibrated content-band setting),
 // so the paint guard (822b6b400) kept it as a container: the hero's words then sat in a two-track grid with the picture gone, and
