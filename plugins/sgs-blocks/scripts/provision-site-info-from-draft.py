@@ -28,7 +28,8 @@ Rules (the dry run prints every decision):
   - a placeholder address is skipped with its reason (example.com/.org/.net hosts, path
     segments such as yourpage or username, "#", empty, a bare social host, a scheme other
     than http(s) for a social link, tel: for a phone, mailto: for an email);
-  - two entries for one key (or option) with different addresses are both skipped (conflicting addresses);
+  - two entries for one key (or option) with different addresses are both skipped (conflicting addresses), and an
+    --apply run writes the rest, names the key and its values and exits 1;
   - a WordPress option value is validated as text: no control characters, not empty, at most 300 characters,
     no URL, mail or script scheme.
 
@@ -79,6 +80,7 @@ SCRIPTS = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPTS.parents[2]
 DEFAULT_BACKUP_ROOT = REPO_ROOT / ".claude" / "backups"
 WP_USER = "Claude"
+CONFLICT = "conflicting addresses"
 
 # Sgs_Site_Info_Binding::EDITOR_KEYS (the contact and social keys a draft can show), plus the text and link keys
 # intake proposes or Bean confirms (Sgs_Site_Info::build_sanitisers): copyright, tagline, per-day hours and maps_url.
@@ -318,7 +320,7 @@ def plan(entries: list[dict], current: dict, wp_current: dict | None = None) -> 
                 valid.setdefault(value, []).append((address, refs))
         if len(valid) > 1:
             for value, group in valid.items():
-                rows += [row(a, r, "SKIP", "conflicting addresses", value) for a, r in group]
+                rows += [row(a, r, "SKIP", CONFLICT, value) for a, r in group]
         elif valid:
             value, group = next(iter(valid.items()))
             refs = [ref for _, rs in group for ref in rs]
@@ -328,6 +330,15 @@ def plan(entries: list[dict], current: dict, wp_current: dict | None = None) -> 
             else:
                 rows.append(row(group[0][0], refs, "WRITE", "", value))
     return rows
+
+
+def conflict_problem(rows: list[dict]) -> str:
+    """What to settle when a key was left empty because its confirmed values differ, or an empty string."""
+    keys: dict[str, list[str]] = {}
+    for r in rows:
+        if r["reason"] == CONFLICT:
+            keys.setdefault(_label(r), []).append(f"{r['address']!r} ({', '.join(r['refs'])})")
+    return "\n".join(f"{key} is not written, its confirmed values differ: {'; '.join(values)}. Mark all but one `drop` in the review." for key, values in keys.items())
 
 
 def _clip(text: str, width: int = 48) -> str:
@@ -672,9 +683,9 @@ def main() -> int:
     except ApplyError as error:
         print(f"FAILED: {error}", file=sys.stderr)
         return 1
+    problem = conflict_problem(rows)
     if not report["backup"] and not report["wp_backup"]:
         print("Nothing to write.")
-        return 0
     if report["backup"]:
         print(f"backup: {report['backup']} (md5 {report['backup_md5']})")
         print(f"option md5 after write: {report['new_md5']}")
@@ -688,6 +699,9 @@ def main() -> int:
             print(f"  option {key} = {value}")
         for key, value in report["wp_sanitised"].items():
             print(f"  note: sanitize_option() changed {key} to {value!r}")
+    if problem:
+        print(f"FAILED: {problem}", file=sys.stderr)
+        return 1
     return 0
 
 

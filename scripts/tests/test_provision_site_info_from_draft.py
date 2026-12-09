@@ -6,11 +6,14 @@ Pure functions only: the placeholder filter, the never-overwrite rule, the confl
 the handover reader and the table. The SSH calls are replaced by fakes (a FakeSite).
 Run: python -m pytest scripts/tests/test_provision_site_info_from_draft.py
 """
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "plugins/sgs-blocks/scripts/provision-site-info-from-draft.py"
@@ -125,6 +128,33 @@ class Planning(unittest.TestCase):
                          entry("socials.facebook", "https://facebook.com/b", "n2")], {})
         self.assertEqual(len(rows), 2)
         self.assertTrue(all(r["action"] == "SKIP" and "conflicting addresses" in r["reason"] for r in rows))
+
+    def test_a_conflict_is_a_problem_naming_the_key_its_values_and_rows(self):
+        rows = mod.plan([entry("phone", "0121 729 8233", "n1"), entry("phone", "0121 729 8234", "n2"), entry("email", "a@b.co.uk", "n3")], {})
+        problem = mod.conflict_problem(rows)
+        for part in ("phone is not written", "0121 729 8233", "n1", "0121 729 8234", "n2"):
+            self.assertIn(part, problem)
+        self.assertNotIn("email", problem)
+
+    def test_a_key_already_set_or_refused_is_no_conflict(self):
+        pair = [entry("phone", "0121 729 8233", "n1"), entry("phone", "0121 729 8234", "n2")]
+        self.assertEqual(mod.conflict_problem(mod.plan(pair, {"phone": "0121 000 1111"})), "")
+        self.assertEqual(mod.conflict_problem(mod.plan([entry("socials.facebook", "#", "n1")], {})), "")
+
+    def test_an_apply_run_with_a_conflict_writes_the_rest_and_exits_1(self):
+        def run(rows):
+            path = intake_file(rows, [mark(r["rowId"], "accept") for r in rows])
+            argv = ["x", "--site", "fake", "--intake", str(path), "--apply", "--backup-root", tempfile.mkdtemp()]
+            site, err = FakeSite({}), io.StringIO()
+            with mock.patch.object(mod, "Site", lambda name: site), mock.patch("sys.argv", argv), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                return mod.main(), site, err.getvalue()
+        email = si_row("e", "email", "a@acme.co.uk")
+        code, site, err = run([si_row("p1", "phone", "0121 729 8233"), si_row("p2", "phone", "0121 729 8234"), email])
+        self.assertEqual(code, 1)
+        self.assertIn("phone is not written", err)
+        self.assertEqual(site.option, {"email": "a@acme.co.uk"})
+        self.assertEqual(run([si_row("p1", "phone", "0121 729 8233"), email])[0], 0)
+        self.assertEqual(run([si_row("p1", "phone", "0121 729 8233"), si_row("p2", "phone", "0121 729 8234")])[0], 1, "a conflict alone, nothing to write")
 
     def test_identical_duplicates_collapse_to_one_write(self):
         rows = mod.plan([entry("phone", "tel:0121 729 8233", "n1"), entry("phone", "tel:0121 729 8233", "n2")], {})
@@ -320,6 +350,10 @@ class IntakeInput(unittest.TestCase):
         self.assertEqual([e["key"] for e in entries], ["opening_hours.mon", "opening_hours.sun"])
         rows = mod.plan(entries, {})
         self.assertEqual([r["action"] for r in rows], ["WRITE", "WRITE"])
+
+    def test_hours_are_written_in_their_normalised_form(self):
+        entries, _ = self.read([si_row("h1", "hours.monday", "9.30-17.30", "09:30–17:30")], [mark("h1", "accept")])
+        self.assertEqual([e["address"] for e in entries], ["09:30–17:30"])
 
     def test_missing_site_info_section_raises(self):
         p = Path(tempfile.mkdtemp()) / "intake.json"

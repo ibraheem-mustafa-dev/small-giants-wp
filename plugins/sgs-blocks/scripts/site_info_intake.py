@@ -4,7 +4,7 @@ site_info_intake.py: the confirmed Site Info proposal from intake as provision-s
 Intake (scripts/computed-route/lib/intake-siteinfo.mjs) writes `siteInfo.rows[]` ({ rowId, key, value, normalised })
 into intake.json, and Bean's review marks sit in `review[]` ({ rowId, rowType: 'site-info', mark }). A row reaches
 the handover only through its mark:
-  - `accept`          the row's value (the email's normalised form, as intake's handoverFor() does);
+  - `accept`          the row's value (an email's or a day's hours in their normalised form, as intake's handoverFor() does);
   - `edit:<value>`    the edited value replaces the row's;
   - `drop`            not applied;
   - missing or empty  refused: an unreviewed row is never written;
@@ -59,7 +59,8 @@ def _value_for(row: dict, mark: str) -> tuple[str | None, str]:
         return None, f"unknown review mark {mark!r}"
     if row.get("valid") is False:
         return None, f"intake refused it: {row.get('reason') or 'failed shape validation'}"
-    value = row.get("normalised") if row.get("key") == "email" else row.get("value")
+    tidy = row.get("key") == "email" or str(row.get("key")).startswith("hours.")
+    value = row.get("normalised") if tidy else row.get("value")
     if not isinstance(value, str) or not value.strip():
         return None, "row holds no text value"
     return value, ""
