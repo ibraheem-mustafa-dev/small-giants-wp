@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "const alts = own && Array.isArray( skeletonNode.widthAlternatives ) ? skeletonNode.widthAlternatives : [];",
+		"replace": "const alts = [];",
+		"why": "a node's width alternatives are ignored, so the timeline is hidden with its own element"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "&& ! grew( c ) ) ) {",
+		"replace": ") ) {",
+		"why": "a child inside the wrapper never widens it, even when its gate grew"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "return !! base && intersect( now?.shown ?? [ [ 0, Infinity ] ], complement( base.shown ) ).length > 0;",
+		"replace": "return false;",
+		"why": "no node is read as grown"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "( at, a ) => unite( at, shownAt(",
+		"replace": "( at, a ) => intersect( at, shownAt(",
+		"why": "the alternative's widths are intersected, not added"
+	}
+]

@@ -250,6 +250,13 @@ export function shownOfNode( skeletonNode, facts, rootComponent = null ) {
 		const free = complement( taken );
 		return { shown: own ? intersect( own.shown, free ) : free, via: [ `a width variant is shown at ${ skeletonNode.widthVariants.map( ( v ) => v.shown.join( ' and ' ) ).join( ', ' ) }px` ] };
 	}
+	// A node that draws the draft's width alternatives itself (`widthAlternatives`: a header row's compact bar, a pinned
+	// timeline's touch strip) is shown wherever its own element or one of them is.
+	const alts = own && Array.isArray( skeletonNode.widthAlternatives ) ? skeletonNode.widthAlternatives : [];
+	if ( alts.length ) {
+		const shown = alts.reduce( ( at, a ) => unite( at, shownAt( facts, tplKey( { tpl: a.key }, rootComponent ) )?.shown ?? tierRanges( a.shown || [] ) ), own.shown );
+		return { shown, via: [ ...own.via, `its width alternatives ${ alts.map( ( a ) => a.key ).join( ', ' ) } are drawn at ${ alts.map( ( a ) => ( a.shown || [] ).join( ' and ' ) ).join( ', ' ) }px` ] };
+	}
 	return own;
 }
 
@@ -347,6 +354,13 @@ export function placedChildWidening( nodes, facts, rootComponent = null, reads =
 	};
 	const memo = new Map();
 	const kept = new Map();
+	// Whether a node is shown wider than its own element: its width alternatives (shownOfNode) or a block widening it.
+	const elementOnly = ( n ) => ( facts ? shownAt( facts, keyOf( n ) ) : null );
+	const grew = ( n ) => {
+		const base = elementOnly( n );
+		const now = effective( n );
+		return !! base && intersect( now?.shown ?? [ [ 0, Infinity ] ], complement( base.shown ) ).length > 0;
+	};
 	const effective = ( n ) => {
 		if ( memo.has( n.index ) ) {
 			return memo.get( n.index );
@@ -357,7 +371,9 @@ export function placedChildWidening( nodes, facts, rootComponent = null, reads =
 		const placed = [];
 		for ( const c of at && key ? kids.get( n.index ) || [] : [] ) {
 			const ck = keyOf( c );
-			if ( ! ck || ck === key || ( facts.elements?.[ ck ]?.template?.parentChain || [] ).includes( key ) ) {
+			// A child inside the node's own element is narrower, unless its own gate grew past its element's (it draws a width
+			// alternative drawn outside, or holds a placed block): then it widens the node like a placed child.
+			if ( ! ck || ck === key || ( ( facts.elements?.[ ck ]?.template?.parentChain || [] ).includes( key ) && ! grew( c ) ) ) {
 				continue;
 			}
 			placed.push( c );
