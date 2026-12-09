@@ -42,9 +42,20 @@ test( 'MUST FAIL: a thread that ends fails the proposals waiting on it instead o
 	assert.equal( ( await answered( p.propose( { surface: 'b' } ) ) ).problems[ 0 ], 'b' );
 } );
 
+test( 'MUST FAIL: the run\'s looks asked first are built before the first proposal, on the same thread, and the blocks left are answered', async ( t ) => {
+	const p = proposeApart( { from } );
+	t.after( () => p.close() );
+	const [ left, a ] = await Promise.all( [ p.looks( { blocks: [ 'sgs/a', 'sgs/b' ], client: 'acme', jobs: 9 } ), p.propose( { surface: 'a' } ) ] );
+	assert.deepEqual( left, [ 'sgs/b' ] );
+	assert.equal( a.problems.at( -1 ), 'acme 2 9' );
+} );
+
 test( 'MUST FAIL: the site run proposes through the thread and closes it', () => {
 	const src = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
 	assert.doesNotMatch( src, /proposeSurface/ );
 	assert.match( src, /await proposer\.propose\( \{ client, surface: key, allowMissingPaint, site, runLedger: ledger\.file \}, waits \)/ );
 	assert.match( src, /await proposer\.close\(\);/ );
+	// The batch is asked for before the surfaces start, with the machine's own number of builders (read before the run lowers its children's).
+	assert.ok( src.indexOf( '? looks().catch(' ) > 0 && src.indexOf( '? looks().catch(' ) < src.indexOf( 'await pool( keys, prepare )' ) );
+	assert.ok( src.indexOf( 'const looksAtOnce = lookJobs();' ) > 0 && src.indexOf( 'const looksAtOnce = lookJobs();' ) < src.indexOf( 'process.env.SGS_LOOK_JOBS ||=' ) );
 } );

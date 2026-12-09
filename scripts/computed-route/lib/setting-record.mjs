@@ -99,7 +99,7 @@ const checked = new Set();
 // run reads them one by one: a cold look takes minutes to render, and siteLook alone builds one block at a time. Each
 // block is then checked for this process, so siteLook does not ask the builder again. Nothing is built with SGS_NO_SITE
 // set, for a client with no theme snapshot, or for blocks already checked. Returns the blocks the builder could not build.
-// `run` stands in for spawnSync (tests).
+// `run` stands in for spawnSync (tests); `jobs` is how many are built at once.
 // The builder's worker processes per run: what the machine has room for (worker-pool.mjs::workerCeiling; a worker holds under 1 GB), or SGS_LOOK_JOBS.
 export const lookJobs = ( env = process.env, machine = undefined ) => Math.max( 1, Number( env.SGS_LOOK_JOBS ) || workerCeiling( machine ) );
 // A block the builder could not build keeps its reason for this process: it is never built again, and siteLook reports the reason.
@@ -108,7 +108,7 @@ const failures = new Map();
 // Node refused memory: V8's `allocation failure`, 2026-11-26 on a loaded machine), or prints nothing: only these are worth a
 // second try; a missing fixture or module fails the same way again.
 const RESOURCE_FAILURE = /BrokenProcessPool|MemoryError|TimeoutExpired|terminated abruptly|allocation failure|heap out of memory|printed nothing for it/;
-export function prepareLooks( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO, build = lookBuildOn(), run = lookRunner, log = () => {} } = {} ) {
+export function prepareLooks( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO, build = lookBuildOn(), run = lookRunner, log = () => {}, jobs = lookJobs() } = {} ) {
 	const snapshot = path.join( repo, 'sites', String( client ), 'theme-snapshot.json' );
 	const keyOf = ( b ) => `${ dir }|${ client }|${ b }`;
 	const sgs = [ ...new Set( blocks ) ].filter( ( b ) => /^sgs\//.test( b ) && ! checked.has( keyOf( b ) ) );
@@ -129,7 +129,7 @@ export function prepareLooks( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO
 		return list.filter( ( b ) => ! done( b ) ).map( ( b ) => [ b, why( b ) ] );
 	};
 	// A block the builder ran out of room for is built once more on its own with one worker, each block in its own call.
-	const missed = due.length ? attempt( due, Math.max( 1, Math.min( due.length, lookJobs() ) ) ).map( ( [ b, why ] ) => ( RESOURCE_FAILURE.test( why ) ? attempt( [ b ], 1 )[ 0 ] ?? null : [ b, why ] ) ).filter( Boolean ) : [];
+	const missed = due.length ? attempt( due, Math.max( 1, Math.min( due.length, jobs ) ) ).map( ( [ b, why ] ) => ( RESOURCE_FAILURE.test( why ) ? attempt( [ b ], 1 )[ 0 ] ?? null : [ b, why ] ) ).filter( Boolean ) : [];
 	missed.forEach( ( [ b, why ] ) => {
 		failures.set( keyOf( b ), `no default look of ${ b } for ${ client } (${ why })` );
 		log( `look builder: ${ failures.get( keyOf( b ) ) }` );

@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "Math.min( due.length, lookJobs() )",
-		"replace": "Math.min( due.length, 8 )",
+		"find": "jobs = lookJobs() } = {}",
+		"replace": "jobs = 3 } = {}",
 		"why": "the look builder ignores the worker count it is given"
 	}
 ]

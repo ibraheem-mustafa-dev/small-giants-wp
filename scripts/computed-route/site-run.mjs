@@ -78,6 +78,8 @@ import { inventoryBranches } from './lib/skeleton-data-branches.mjs';
 import { permalinkOf } from './lib/fill-route.mjs';
 import { skeletonPaths, inventoryStrips } from './skeleton.mjs';
 import { proposeApart } from './lib/propose-apart.mjs';
+import { blocksOfRows } from './lib/skeleton-rerun.mjs';
+import { lookJobs } from './lib/setting-record.mjs';
 import { allowMissingPaintArg, allowMissingPaintArgs } from './lib/paint-gate.mjs';
 import { routeHash, withRoute } from './lib/fill-open.mjs';
 import { isStatePage, stateRouteHash } from './lib/state-route.mjs';
@@ -435,6 +437,7 @@ async function siteRun( argv, openRecord ) {
 	// What run.json records: the workers asked for, or the range the machine chooses from.
 	const jobs = asked ?? `${ MIN_WORKERS } to ${ ceiling }`;
 	// A block look missing from the prebuilt set is built inside a surface's own stage, beside the other surfaces: few workers each.
+	const looksAtOnce = lookJobs();
 	process.env.SGS_LOOK_JOBS ||= String( MIN_WORKERS );
 	const widths = flag( '--widths', '1440,768,375' );
 	const liveOverride = flag( '--live-base' );
@@ -491,6 +494,14 @@ async function siteRun( argv, openRecord ) {
 	// Proposals run one at a time on a thread of their own: one that builds missing looks waits minutes for the builder, and on this thread
 	// it would stop every other surface's browser read until it timed out (lib/propose-apart.mjs).
 	const proposer = proposeApart();
+	// The looks the run's proposals and Fills read are built first, in one batch beside the inventories, with the proposals queued behind it: a
+	// change to the plugin's, the theme's or the builder's code makes every look out of date, and a proposal builds each on its own.
+	const looks = async () => {
+		const t = Date.now();
+		const named = blocksOfRows( Object.fromEntries( Object.entries( intake.skeletons || {} ).filter( ( [ slug ] ) => keys.some( ( k ) => slug === surfaces[ k ]?.intakeSurface ) ) ) );
+		const left = await proposer.looks( { blocks: named, client, jobs: looksAtOnce } );
+		note( 'run', 'looks', true, Date.now() - t, `${ named.length - left.length } of ${ named.length } default looks ready (${ looksAtOnce } at once)${ left.length ? `; not built: ${ left.join( ', ' ) }, each surface using one says so` : '' }` );
+	};
 	const serverFor = ( entry ) => {
 		const id = `${ entry.draftDir }|${ entry.draftIndex }`;
 		servers.has( id ) || servers.set( id, serveDraftApart( assertDraftPage( path.join( REPO, entry.draftDir ), entry.draftIndex ), { index: entry.draftIndex } ) );
@@ -909,7 +920,9 @@ async function siteRun( argv, openRecord ) {
 		console.log( reply.error ? `test order: none (${ reply.error }); the order confirmation is not read` : `test order ${ reply.id }: ${ shown[ 'order-confirmation' ] }` );
 	}
 	try {
+		const looked = stages.some( ( s ) => [ 'propose', 'fill' ].includes( s ) ) ? looks().catch( ( e ) => note( 'run', 'looks', false, 0, String( e.message || e ).slice( 0, 400 ) ) ) : null;
 		const ready = ( await pool( keys, prepare ) ).filter( Boolean );
+		await looked;
 		// Between the passes: every template copy's tree, from this run's Filled trees and the shells recorded before.
 		const filled = Object.fromEntries( ready.filter( ( c ) => c.filled ).map( ( c ) => [ c.key, c.filled ] ) );
 		copies = copyTrees( { surfaces, keys, filled, buildDir: build } );

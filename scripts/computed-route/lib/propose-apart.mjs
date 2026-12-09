@@ -7,7 +7,8 @@ import { Worker } from 'node:worker_threads';
 const WORKER = new URL( './propose-worker.mjs', import.meta.url );
 const SKELETON = new URL( '../skeleton.mjs', import.meta.url ).href;
 
-// { propose( args, waits ) -> { proposal: { counts }, problems }, close() }. `args` are skeleton.mjs::proposeSurface's, with
+// { looks( { blocks, client, jobs } ) -> the blocks the builder could not build, propose( args, waits ) -> { proposal: { counts }, problems }, close() }.
+// `looks` builds every look the run will read in one batch of `jobs` at once; asked first, the proposals queue behind it. `args` are skeleton.mjs::proposeSurface's, with
 // `runLedger` the run ledger's file. `waits.ms` (a stage's, site-run.mjs::surfaceStepper) gets the time spent queuing for the
 // thread. The thread starts with the first proposal; one that ends early fails every proposal still waiting on it, and the next
 // proposal starts another. `from`: the module whose proposeSurface runs (tests).
@@ -39,12 +40,14 @@ export function proposeApart( { from = SKELETON } = {} ) {
 		own.on( 'exit', ( code ) => fail( `the proposal thread stopped (exit ${ code })` ) );
 		return own;
 	};
+	const ask = ( job, waits = null ) => new Promise( ( resolve, reject ) => {
+		worker ||= start();
+		waiting.set( ++last, { worker, waits, asked: Date.now(), resolve, reject } );
+		worker.postMessage( { id: last, ...job } );
+	} );
 	return {
-		propose: ( args, waits = null ) => new Promise( ( resolve, reject ) => {
-			worker ||= start();
-			waiting.set( ++last, { worker, waits, asked: Date.now(), resolve, reject } );
-			worker.postMessage( { id: last, args } );
-		} ),
+		looks: ( looks ) => ask( { looks } ),
+		propose: ( args, waits ) => ask( { args }, waits ),
 		close: async () => {
 			await worker?.terminate();
 		},

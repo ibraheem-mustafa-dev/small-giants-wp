@@ -4,5 +4,7 @@
 	{ "file": "lib/propose-apart.mjs", "find": "worker = own === worker ? null : worker;", "replace": "", "why": "no new thread is started after one ends" },
 	{ "file": "lib/propose-apart.mjs", "find": "Object.assign( new Error( m.error.message ), m.error.failureClass ? { failureClass: m.error.failureClass } : {} )", "replace": "new Error( m.error.message )", "why": "the failure's class is lost" },
 	{ "file": "lib/propose-worker.mjs", "find": "runLedger: openRunLedger( args.runLedger )", "replace": "runLedger: openRunLedger( null )", "why": "the proposal's drops are never recorded in the run ledger" },
-	{ "file": "site-run.mjs", "find": "await proposer.close();", "replace": "", "why": "the run never ends: the thread stays up" }
+	{ "file": "site-run.mjs", "find": "await proposer.close();", "replace": "", "why": "the run never ends: the thread stays up" },
+	{"file": "lib/propose-worker.mjs", "find": "{ jobs: looks.jobs }", "replace": "{}", "why": "the batch builds few looks at once"},
+	{"file": "site-run.mjs", "find": "const looksAtOnce = lookJobs();", "replace": "const looksAtOnce = MIN_WORKERS;", "why": "the batch runs with the few workers a surface's own build takes"}
 ]
