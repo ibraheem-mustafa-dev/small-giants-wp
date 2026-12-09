@@ -30,7 +30,7 @@ export function childBlocks( parentCal, parentBlock ) {
 	const classes = parentCal?.pathClasses || {};
 	const own = `wp-block-${ String( parentBlock ).replace( '/', '-' ) }`;
 	const found = Object.keys( parentCal?.elements || {} ).filter( ( p ) => '' !== p && ! p.includes( '::' ) ).flatMap( ( path ) => {
-		const m = ( classes[ path ] || [] ).map( ( c ) => BLOCK_CLASS.exec( c ) ).find( Boolean );
+		const m = ( classes[ path ] || [] ).filter( ( c ) => c !== own ).map( ( c ) => BLOCK_CLASS.exec( c ) ).find( Boolean );
 		return m ? [ { path, block: `${ m[ 1 ] }/${ m[ 2 ] }` } ] : [];
 	} );
 	return found.filter( ( f ) => ! found.some( ( o ) => o !== f && f.path.startsWith( `${ o.path } > ` ) ) );
