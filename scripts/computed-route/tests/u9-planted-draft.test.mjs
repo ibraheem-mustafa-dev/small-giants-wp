@@ -196,8 +196,8 @@ test( 'MUST FAIL WITHOUT THE WRITER: a conditional field is written with its fie
 	assert.match( c.delAddr.reason, /any of Credit account, Direct debit/ );
 	const { attrs, out } = run();
 	const a = attrs( 'sgs/form-field-text', 2 );
-	assert.equal( a.conditionalField, 'structure' );
-	assert.equal( a.conditionalValue, 'Limited company' );
+	assert.equal( a.conditionalField, undefined, 'no field of the form is structure, so a condition on it would hide the field for good' );
+	assert.ok( out.unmapped.some( ( u ) => 'conditional field' === u.property && /structure, which no field of this form is/.test( u.reason ) ) );
 	const b = attrs( 'sgs/form-field-text', 3 );
 	assert.equal( b.conditionalField, undefined );
 	assert.ok( out.out?.unmapped || out.unmapped.some( ( u ) => 'conditional field' === u.property && /Credit account/.test( u.reason ) ) );

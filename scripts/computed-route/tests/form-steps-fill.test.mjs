@@ -31,6 +31,7 @@ test( 'MUST FAIL: a field node built from the schema gets the schema field\'s se
 		node( 'sgs/form-field-select', { label: 'When', fieldName: 'when' }, 'when' ),
 		node( 'sgs/form-field-tiles', { label: 'Ranges', fieldName: 'cats' }, 'cats' ),
 		node( 'sgs/form-field-text', { label: 'Town', fieldName: 'city' }, 'city' ),
+		node( 'sgs/form-field-select', { label: 'Structure', fieldName: 'structure' }, 'st' ),
 		node( 'sgs/form-field-text', { label: 'Company number', fieldName: 'companyNo' }, 'co' ),
 		node( 'sgs/form-field-checkbox', { fieldName: 'same', options: [ { value: 'Deliver here', label: 'Deliver here' } ] }, 'same' ),
 	];
@@ -39,8 +40,8 @@ test( 'MUST FAIL: a field node built from the schema gets the schema field\'s se
 	assert.deepEqual( written( out, 'cats' ), { tiles: [ { label: 'Rice', value: 'Rice' }, { label: 'Flour', value: 'Flour' } ], multiSelect: true } );
 	assert.deepEqual( written( out, 'city' ), { autocomplete: 'address-level2' } );
 	assert.deepEqual( written( out, 'co' ), { placeholder: '8 digits', msgInvalid: 'Company numbers are 8 characters', conditionalField: 'structure', conditionalValue: 'LLP' }, 'the operator is the block default, so it is not written' );
-	assert.deepEqual( written( out, 'same' ), {}, 'its option is the skeleton\'s, and a ticked start it cannot hold is a named row' );
-	assert.ok( out.unmapped.some( ( u ) => 'same' === u.node && /holds no setting for a ticked start/.test( u.reason ) ), JSON.stringify( out.unmapped ) );
+	assert.deepEqual( written( out, 'same' ), { options: [ { value: 'Deliver here', label: 'Deliver here', checked: true } ] }, 'its one option is the skeleton\'s, ticked as the schema starts it' );
+	assert.ok( ! out.unmapped.some( ( u ) => 'same' === u.node ), JSON.stringify( out.unmapped ) );
 	assert.deepEqual( out.unmapped.filter( ( u ) => 'form read-back' === u.property ), [], 'every write reads back against the schema' );
 } );
 

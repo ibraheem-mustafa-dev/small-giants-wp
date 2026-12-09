@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-form.mjs",
-		"find": "if ( el.checked ) {\n\t\tput( 'defaultChecked', true, 'checked', 'a ticked start' );",
-		"replace": "if ( el.checked ) {\n\t\tvoid 0;",
+		"find": "if ( el.checked || true === f.dflt ) {",
+		"replace": "if ( true === f.dflt ) {",
 		"why": "a ticked draft box does not write defaultChecked"
 	},
 	{

@@ -1,0 +1,92 @@
+[
+	{
+		"file": "lib/fill-form-schema.mjs",
+		"find": "tests[ name ] = 1 === values.length ? { field: t[ 2 ], op: 'equals', value: values[ 0 ] } : part ? { field: t[ 2 ], op: 'contains', value: part } :",
+		"replace": "tests[ name ] = 1 === values.length ? { field: t[ 2 ], op: 'equals', value: values[ 0 ] } :",
+		"why": "an either-or list would stay a reason, so the Companies House number would always show"
+	},
+	{
+		"file": "lib/fill-form-schema.mjs",
+		"find": "const part = values.length > 1 && values.every( ( v ) => options.includes( v ) ) ? separatingPart( values, others ) : null;",
+		"replace": "const part = values.length > 1 ? separatingPart( values, others ) : null;",
+		"why": "a list naming a value the field does not offer would be read as a contains test"
+	},
+	{
+		"file": "lib/fill-form-schema.mjs",
+		"find": "if ( '' !== part.trim() && shown.every( ( s ) => s.includes( part ) ) && ! others.some( ( o ) => o.includes( part ) ) ) {",
+		"replace": "if ( shown.every( ( s ) => s.includes( part ) ) && ! others.some( ( o ) => o.includes( part ) ) ) {",
+		"why": "a lone shared space would be taken as the words that tell the options apart"
+	},
+	{
+		"file": "lib/fill-form-schema.mjs",
+		"find": "if ( '' !== part.trim() && shown.every( ( s ) => s.includes( part ) ) && ! others.some( ( o ) => o.includes( part ) ) ) {",
+		"replace": "if ( '' !== part.trim() && shown.every( ( s ) => s.includes( part ) ) ) {",
+		"why": "words another option also holds would show the field for that option too"
+	},
+	{
+		"file": "lib/fill-form-schema.mjs",
+		"find": "for ( let len = base.length; len > 0; len-- ) {",
+		"replace": "for ( let len = 1; len <= base.length; len++ ) {",
+		"why": "the shortest separating run would be taken, not the longest"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "return watched ? { ...c, field: submissionName( watched.attributes?.fieldName || c.field ) } : { field: c.field, reason: `on ${ c.field }, which no field of this form is` };",
+		"replace": "return { ...c, field: watched?.attributes?.fieldName || c.field };",
+		"why": "a condition would name the draft's camel case, and one on a field the form lacks would hide its field for good"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "export const submissionName = ( name ) => String( name ).toLowerCase().replace( /[^a-z0-9_-]/g, '' );",
+		"replace": "export const submissionName = ( name ) => String( name );",
+		"why": "the condition would not name the field as it submits"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "watched && ! node.attributes?.fieldName && has( rec.name, 'fieldName' ) && apply( out, node, ref, rec, { attr: 'fieldName', value: hit.field.name, merge: 'replace' } );",
+		"replace": "",
+		"why": "a rendered field another waits on would submit under its label's slug, and the condition would name nothing"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "watched && ! node.attributes?.fieldName && has( rec.name, 'fieldName' ) && apply(",
+		"replace": "watched && has( rec.name, 'fieldName' ) && apply(",
+		"why": "a fieldName the node holds would be overwritten"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "const watched = hit && Object.values( conditions ).some( ( c ) => c.field === hit.field.name );",
+		"replace": "const watched = !! hit;",
+		"why": "every field would be renamed, not only those a condition waits on"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "hit && ! form.standsFor.has( hit.field.name ) && form.standsFor.set( hit.field.name, node );",
+		"replace": "",
+		"why": "no condition would find the field it waits on"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "} else if ( ! isFormFieldBlock( rec.name ) && formOwner( rec ) && 'sgs/form' !== rec.name && schema ) {",
+		"replace": "} else if ( ! isFormFieldBlock( rec.name ) && 'sgs/form' !== rec.name && schema ) {",
+		"why": "a block with the same words outside the form would wait on a form answer"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "const entries = words ? steps.flatMap( ( s ) => s.fields ).filter( ( f ) => f?.name && conditions[ f.name ] && ! form.standsFor.has( f.name ) && squash( f.label ) === words ) : [];",
+		"replace": "const entries = words ? steps.flatMap( ( s ) => s.fields ).filter( ( f ) => f?.name && conditions[ f.name ] && squash( f.label ) === words ) : [];",
+		"why": "a heading sharing its words with a field would be two entries and take no condition"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "def && ! same( value, undefined === node.attributes?.[ attr ] ? def.default : node.attributes[ attr ] ) && apply( out, node, ref, rec, { attr, value, merge: 'replace' } );",
+		"replace": "def && apply( out, node, ref, rec, { attr, value, merge: 'replace' } );",
+		"why": "the rule's default value would be written"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "! attrDef( db, block, 'defaultChecked' ) && one && blockSchema( block )?.options?.items?.properties?.checked ? put( 'options', [ { ...one, checked: true } ], 'checked', 'a ticked start' ) :",
+		"replace": "",
+		"why": "a one-option tick the draft starts ticked would start unticked, so the fields waiting on it would show at rest"
+	}
+]

@@ -29,6 +29,7 @@ import { detectReferences, referenceOf } from './references.mjs';
 import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules } from './fill-form-buttons.mjs';
 import { successWrites, requiredFromCopy } from './fill-form-behaviour.mjs';
+import { blockSchema } from './resolve.mjs';
 
 export const COVERAGE_WRITES = [
 	'aria-role:checkbox',
@@ -147,10 +148,11 @@ export function formFieldWrites( { db, block, attributes = {}, el, field = null,
 	} else if ( set( el.value ) && 'file' !== el.type && 'checkbox' !== el.type && 'radio' !== el.type ) {
 		put( 'defaultValue', el.value, 'value' );
 	}
-	if ( el.checked ) {
-		put( 'defaultChecked', true, 'checked', 'a ticked start' );
-	} else if ( true === f.dflt ) {
-		put( 'defaultChecked', true, 'checked', 'a ticked start' );
+	// A ticked start is the block's defaultChecked, else, for a tick of one option whose options each hold their own `checked`
+	// (sgs/form-field-checkbox), that option ticked.
+	if ( el.checked || true === f.dflt ) {
+		const one = Array.isArray( attributes.options ) && 1 === attributes.options.length ? attributes.options[ 0 ] : null;
+		! attrDef( db, block, 'defaultChecked' ) && one && blockSchema( block )?.options?.items?.properties?.checked ? put( 'options', [ { ...one, checked: true } ], 'checked', 'a ticked start' ) : put( 'defaultChecked', true, 'checked', 'a ticked start' );
 	}
 	if ( set( el.accept ) ) {
 		put( 'allowedTypes', String( el.accept ).split( ',' ).map( ( t ) => t.trim() ).filter( Boolean ), 'accept' );
@@ -291,7 +293,8 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			forms.set( key, {
 				schema,
 				src,
-				conditions: schema ? conditionsFromSource( src[ schema.component ] ) : {},
+				conditions: schema ? conditionsFromSource( src[ schema.component ], schema ) : {},
+				standsFor: new Map(),
 				copies: Object.fromEntries( Object.entries( src ).map( ( [ c, text ] ) => [ c, requiredCopyOf( text ) ] ) ),
 				params: new Set( [ ...fromLinks, ...( folder ? prefillParams( { folder, record: facts, component: own } ) : [] ) ] ),
 				steps: schema ? schema.steps : [],
@@ -301,6 +304,26 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		}
 		return forms.get( key );
 	};
+	// The control a field node stands for and the schema field it is: the draft control the page rendered, else (a field the page
+	// never rendered, a later step's built from the schema by lib/skeleton-form-steps.mjs) the schema field its `fieldName` names,
+	// read as a control (schemaControl).
+	const fieldOf = ( rec, node, schema ) => {
+		const target = rec.targets.find( ( t ) => '' === t.slot );
+		const el = target ? reads.widths?.[ 1440 ]?.[ target.id ]?.form : null;
+		const built = isFormFieldBlock( rec.name ) && ! el ? schemaFieldByName( schema, node.attributes?.fieldName ) : null;
+		const control = el || ( built ? schemaControl( db, rec.name, built.field ) : null );
+		const hit = isFormFieldBlock( rec.name ) && control ? built || ( el.chips ? schemaChipsOf( schema, el.chips ) : schemaFieldOf( schema, el ) ) : null;
+		return { target, el, built, control, hit };
+	};
+	// The field node each schema field is, per form, so a condition names the field it waits on as the built form names it.
+	nodes.forEach( ( rec ) => {
+		const node = flat[ rec.index ];
+		if ( isFormFieldBlock( rec.name ) && ! linked.has( node ) ) {
+			const form = formOf( rec );
+			const { hit } = fieldOf( rec, node, form.schema );
+			hit && ! form.standsFor.has( hit.field.name ) && form.standsFor.set( hit.field.name, node );
+		}
+	} );
 	for ( const rec of nodes ) {
 		const node = flat[ rec.index ];
 		if ( linked.has( node ) ) {
@@ -309,10 +332,9 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			continue;
 		}
 		const ref = refOf( node );
-		const target = rec.targets.find( ( t ) => '' === t.slot );
 		const form = formOf( rec );
 		const { schema, conditions, copies, params, steps, review } = form;
-		const el = target ? reads.widths?.[ 1440 ]?.[ target.id ]?.form : null;
+		const { target, el, built, control, hit } = fieldOf( rec, node, schema );
 		const take = ( r ) => {
 			r.writes.forEach( ( w ) => apply( out, node, ref, rec, w ) );
 			out.unmapped.push( ...r.unmapped.map( ( u ) => ( { node: ref, block: rec.name, ...u } ) ) );
@@ -320,14 +342,12 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		};
 		// The form's sent message and a field's required flag from the draft's validation (lib/fill-form-behaviour.mjs).
 		'sgs/form' === rec.name && folder && take( successWrites( { node: { ...node, draftRef: node.draftRef || { tpl: target?.finder?.tpl } }, block: rec.name, factRecord: facts, component, folder, has } ) );
-		// A field the page never rendered (a later step's, built from the schema by lib/skeleton-form-steps.mjs) is the schema
-		// field its `fieldName` names, and the control it stands for is read from that field (schemaControl).
-		const built = isFormFieldBlock( rec.name ) && ! el ? schemaFieldByName( schema, node.attributes?.fieldName ) : null;
-		const control = el || ( built ? schemaControl( db, rec.name, built.field ) : null );
 		if ( isFormFieldBlock( rec.name ) && control ) {
-			const hit = built || ( el.chips ? schemaChipsOf( schema, el.chips ) : schemaFieldOf( schema, el ) );
+			// A field another field's condition waits on submits under the draft's name for it, so the condition can name it.
+			const watched = hit && Object.values( conditions ).some( ( c ) => c.field === hit.field.name );
+			watched && ! node.attributes?.fieldName && has( rec.name, 'fieldName' ) && apply( out, node, ref, rec, { attr: 'fieldName', value: hit.field.name, merge: 'replace' } );
 			const copy = copyFor( copies[ componentOf( target, Object.keys( copies ) ) || schema?.component ], [ control.name, control.id, hit?.field?.name ], hit?.field || null );
-			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, el: control, field: hit, params, condition: hit ? conditions[ hit.field.name ] || null : null, copy } );
+			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy } );
 			take( made );
 			take( requiredFromCopy( { block: rec.name, attributes: node.attributes || {}, copy, has } ) );
 			// The read-back: every value written must be the draft fact it came from; a disagreement is a named problem in the report.
@@ -346,9 +366,43 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			apply( out, node, ref, rec, { attr: 'intro', value: review.intro, merge: 'replace' } );
 			const edit = Object.values( facts?.elements || {} ).find( ( e ) => 'button' === e.template?.tag && e.template.membership?.scFor?.length && /^edit/i.test( e.template.words || '' ) && String( e.template.key ).startsWith( `${ schema.component }/` ) );
 			edit && edit.template.words !== 'Edit' && apply( out, node, ref, rec, { attr: 'editLabel', value: edit.template.words, merge: 'replace' } );
+		} else if ( ! isFormFieldBlock( rec.name ) && formOwner( rec ) && 'sgs/form' !== rec.name && schema ) {
+			// A block between the fields that the draft shows only while another field has a value (a heading over the delivery
+			// fields) is the schema entry with its words that no field node is, and waits on the same condition through the form
+			// answer rule every block holds (sgsConditionForm*, includes/conditional-field.php).
+			const words = squash( TEXT_ATTRS.map( ( a ) => node.attributes?.[ a ] ).find( ( v ) => 'string' === typeof v && v.trim() ) );
+			const entries = words ? steps.flatMap( ( s ) => s.fields ).filter( ( f ) => f?.name && conditions[ f.name ] && ! form.standsFor.has( f.name ) && squash( f.label ) === words ) : [];
+			const c = 1 === entries.length ? namedCondition( form, conditions[ entries[ 0 ].name ] ) : null;
+			if ( c?.reason ) {
+				out.unmapped.push( { node: ref, block: rec.name, property: 'conditional field', value: JSON.stringify( c.field ), slot: '', reason: `${ rec.name } waits on one field, operator and value, and the draft's test is ${ c.reason }` } );
+			} else if ( c && has( rec.name, 'sgsConditionFormField' ) ) {
+				for ( const [ attr, value ] of [ [ 'sgsConditionFormField', c.field ], [ 'sgsConditionFormOperator', c.op ], [ 'sgsConditionFormValue', c.value ] ] ) {
+					const def = attrDef( db, rec.name, attr );
+					def && ! same( value, undefined === node.attributes?.[ attr ] ? def.default : node.attributes[ attr ] ) && apply( out, node, ref, rec, { attr, value, merge: 'replace' } );
+				}
+			}
 		}
 	}
 	return out;
+}
+
+const TEXT_ATTRS = [ 'text', 'content', 'label' ];
+const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
+
+// The name a field submits under, as the plugin cleans its fieldName (includes/forms/field-render-helpers.php::
+// field_explicit_name, sanitize_key): lower case, letters, digits, `_` and `-` only. The form's runtime matches a condition to
+// the control of that name, and the plugin cleans the condition's field name the same way.
+export const submissionName = ( name ) => String( name ).toLowerCase().replace( /[^a-z0-9_-]/g, '' );
+
+// A condition of the draft as the built form says it: the field it waits on named as that field submits (its node's
+// `fieldName`, else the draft's name, which formWrites writes on it), or a reason when no field node of the form is the field
+// it waits on (a condition naming no control would hide its field for good). A reason or no condition comes back as it is.
+export function namedCondition( form, c ) {
+	if ( ! c || c.reason ) {
+		return c || null;
+	}
+	const watched = form.standsFor.get( c.field );
+	return watched ? { ...c, field: submissionName( watched.attributes?.fieldName || c.field ) } : { field: c.field, reason: `on ${ c.field }, which no field of this form is` };
 }
 
 // The scripts of the draft's components that hold a form schema or required-field copy: { component: text } read from

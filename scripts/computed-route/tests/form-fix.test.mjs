@@ -72,17 +72,17 @@ test( 'MUST FAIL: through Fill\'s own arguments, a form imported from its own dr
 	const facts = { ...FACTS, logic: { statics: { ...FACTS.logic.statics, Site: { entries: [] } } }, sources: { files } };
 	const stepNode = ( ref ) => ( { name: 'sgs/form-step', attributes: {}, innerBlocks: [], ref } );
 	const fieldNode = ( ref, fieldName ) => ( { name: 'sgs/form-field-text', attributes: { fieldName }, innerBlocks: [], ref } );
-	// One form at `tpl` holding a built step that holds a built field: neither built node has a target.
+	// One form at `tpl` holding a built step that holds a built field and the field it waits on: no built node has a target.
 	const one = ( tpl, at = 0, tag = '' ) => ( {
-		flat: [ { ...form(), ref: `form${ tag }` }, stepNode( `s${ tag }` ), fieldNode( `f${ tag }`, 'ContactField' ) ],
-		nodes: [ { index: at, name: 'sgs/form', parent: null, targets: [ { id: `${ at }:`, slot: '', finder: { tpl } } ] }, { index: at + 1, name: 'sgs/form-step', parent: at, targets: [] }, { index: at + 2, name: 'sgs/form-field-text', parent: at + 1, targets: [] } ],
+		flat: [ { ...form(), ref: `form${ tag }` }, stepNode( `s${ tag }` ), fieldNode( `f${ tag }`, 'ContactField' ), fieldNode( `w${ tag }`, 'BusinessField' ) ],
+		nodes: [ { index: at, name: 'sgs/form', parent: null, targets: [ { id: `${ at }:`, slot: '', finder: { tpl } } ] }, { index: at + 1, name: 'sgs/form-step', parent: at, targets: [] }, { index: at + 2, name: 'sgs/form-field-text', parent: at + 1, targets: [] }, { index: at + 3, name: 'sgs/form-field-text', parent: at + 1, targets: [] } ],
 	} );
 	// fill.mjs passes `component: intakeParts.rootComponent`, the served page's component (Site), and the draft folder; no sources.
 	const fill = ( { flat, nodes } ) => formWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts, flags: FLAGS, db, component: 'Site', folder: dir } ).writes.map( ( w ) => [ w.node, w.attr, w.after ] );
-	assert.deepEqual( fill( one( 'Root>Trade@466#0/6#0' ) ), [ [ 'form', 'savedProgress', true ], [ 's', 'label', 'Business' ], [ 'f', 'conditionalField', 'BusinessField' ], [ 'f', 'conditionalOperator', 'equals' ], [ 'f', 'conditionalValue', 'ltd' ] ], 'the imported Trade form: Trade\'s schema and its script\'s condition' );
+	assert.deepEqual( fill( one( 'Root>Trade@466#0/6#0' ) ), [ [ 'form', 'savedProgress', true ], [ 's', 'label', 'Business' ], [ 'f', 'conditionalField', 'businessfield' ], [ 'f', 'conditionalOperator', 'equals' ], [ 'f', 'conditionalValue', 'ltd' ] ], 'the imported Trade form: Trade\'s schema and its script\'s condition' );
 	assert.deepEqual( fill( one( 'Root/6#0' ) ), [], 'negative control: the page\'s inline form takes the page\'s schema, which it has none of' );
 	// Two forms of different components on one page each take their own schema and count their own steps.
-	const [ a, b ] = [ one( 'Root>Trade@466#0/6#0', 0, 'A' ), one( 'Root>Careers@470#0/6#0', 3, 'B' ) ];
+	const [ a, b ] = [ one( 'Root>Trade@466#0/6#0', 0, 'A' ), one( 'Root>Careers@470#0/6#0', 4, 'B' ) ];
 	const both = fill( { flat: [ ...a.flat, ...b.flat ], nodes: [ ...a.nodes, ...b.nodes ] } ).filter( ( [ , attr ] ) => 'label' === attr );
 	assert.deepEqual( both, [ [ 'sA', 'label', 'Business' ], [ 'sB', 'label', 'Role' ] ] );
 	// A linked Trade embed on the page is its saved form's: the page's inline form after it keeps the page's schema (none).

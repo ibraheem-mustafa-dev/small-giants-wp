@@ -2,8 +2,9 @@
 // A draft that builds its form from a schema (a getter or field of its logic holding steps, each with fields) is read from the
 // fact record's statics (lib/read-logic-statics.mjs): `formSchemaOf` returns the steps and the field of a rendered control.
 // A field shown only while another field has a value is a conditional field: `conditionsFromSource` reads the draft's own
-// `const <name> = <test on v.<field>>` lines and each field's `show: <name>`, and a test the form block cannot say with one
-// field, operator and value (an either-or list) comes back as a reason, never a guess.
+// `const <name> = <test on v.<field>>` lines and each field's `show: <name>` (an either-or list is the `contains` test on the
+// words only its listed options hold), and a test the form block cannot say with one field, operator and value comes back as
+// a reason, never a guess.
 
 const isStep = ( s ) => !! s && 'object' === typeof s && Array.isArray( s.fields ) && 'string' === typeof s.label;
 const isSchema = ( v ) => Array.isArray( v ) && v.length > 0 && v.every( isStep ) && v.some( ( s ) => s.fields.some( ( f ) => f && 'string' === typeof f.name ) );
@@ -59,18 +60,40 @@ export function schemaChipsOf( schema, chips ) {
 	return null;
 }
 
+// The words a `contains` test finds in every one of `shown` and in none of `others`: the longest run of characters of the
+// shortest shown value that every shown value holds and no other value holds (the first such run where several are as long),
+// or null when no run tells them apart. The form's runtime compares case for case (blocks/form/view.js::evaluateCondition).
+export function separatingPart( shown, others ) {
+	const base = [ ...shown ].sort( ( a, b ) => a.length - b.length )[ 0 ] || '';
+	for ( let len = base.length; len > 0; len-- ) {
+		for ( let at = 0; at + len <= base.length; at++ ) {
+			const part = base.slice( at, at + len );
+			if ( '' !== part.trim() && shown.every( ( s ) => s.includes( part ) ) && ! others.some( ( o ) => o.includes( part ) ) ) {
+				return part;
+			}
+		}
+	}
+	return null;
+}
+
 // The conditions in a component's script: { <field name>: { field, op, value } | { reason } }. The script's tests are read as
 // `const x = ['a', 'b'].includes(v.f)` (an either-or list), `const x = v.f === 'a'` (equals) and `const x = v.f === false`
 // (an unticked box); a field's `show: x` (or `show: !x`) names the test it waits on. One value is a condition the form blocks
-// hold (`conditionalField`, `conditionalOperator`, `conditionalValue`); a list is not.
-export function conditionsFromSource( src ) {
+// hold (`conditionalField`, `conditionalOperator`, `conditionalValue`). A list is one too where the schema (formSchemaOf's
+// result) gives the watched field's options: the `contains` test on the words every listed option holds and no other option
+// holds (separatingPart: `Limited company` and `LLP` out of five structures share `L`); a list no such words tell apart, or
+// naming a value the field does not offer, is a reason.
+export function conditionsFromSource( src, schema = null ) {
 	const tests = {};
 	for ( const m of String( src || '' ).matchAll( /\bconst\s+(\w+)\s*=\s*([^;\n]+);/g ) ) {
 		const [ , name, expr ] = m;
 		let t;
 		if ( ( t = /\[([^\]]+)\]\.includes\(\s*v\.(\w+)\s*\)/.exec( expr ) ) ) {
 			const values = [ ...t[ 1 ].matchAll( /(['"])(.*?)\1/g ) ].map( ( x ) => x[ 2 ] );
-			tests[ name ] = 1 === values.length ? { field: t[ 2 ], op: 'equals', value: values[ 0 ] } : { field: t[ 2 ], reason: `shown for any of ${ values.join( ', ' ) }; a form field holds one value to wait for` };
+			const options = ( schemaFieldByName( schema, t[ 2 ] )?.field?.options || [] ).map( String );
+			const others = options.filter( ( o ) => ! values.includes( o ) );
+			const part = values.length > 1 && values.every( ( v ) => options.includes( v ) ) ? separatingPart( values, others ) : null;
+			tests[ name ] = 1 === values.length ? { field: t[ 2 ], op: 'equals', value: values[ 0 ] } : part ? { field: t[ 2 ], op: 'contains', value: part } : { field: t[ 2 ], reason: `shown for any of ${ values.join( ', ' ) }; a form field holds one value to wait for, and no words are in each of those and in none of its other options` };
 		} else if ( ( t = /\bv\.(\w+)\s*===\s*(['"])(.*?)\2/.exec( expr ) ) ) {
 			tests[ name ] = { field: t[ 1 ], op: 'equals', value: t[ 3 ] };
 		} else if ( ( t = /\bv\.(\w+)\s*===\s*false/.exec( expr ) ) ) {

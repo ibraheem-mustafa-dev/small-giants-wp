@@ -112,7 +112,8 @@ const kindOf = ( f, rules ) => blockOf( f, rules )?.kind ?? 'field';
 // The node a schema field becomes when the page never rendered it: { node } or { node: null, note } for a type the rules name
 // no block for. A field block holds the field's label (a tick with no label holds its words as the consent text, or as its
 // one option's label), required mark, help text and `fieldName`, each where the block holds that setting (has( block, attr ));
-// a content block (a heading between fields) holds the label as its text, and a condition it waits on is a note.
+// a content block (a heading between fields) holds the label as its text, and Fill writes a condition it waits on through
+// the form answer rule (lib/fill-form.mjs::formWrites); a block holding no such rule gets a note instead.
 export function schemaFieldNode( f, { rules = {}, has = () => true } ) {
 	const hit = blockOf( f, rules );
 	if ( ! hit ) {
@@ -126,7 +127,7 @@ export function schemaFieldNode( f, { rules = {}, has = () => true } ) {
 	};
 	if ( 'content' === kind ) {
 		TEXT_ATTRS.some( ( attr ) => f.label && put( attr, String( f.label ) ) );
-		return { node: { name: block, attributes: a, innerBlocks: [] }, note: false === f.show ? `the draft shows "${ f.label }" only while another field has a value; ${ block } holds no condition, so it always shows` : null };
+		return { node: { name: block, attributes: a, innerBlocks: [] }, note: false === f.show && ! has( block, 'sgsConditionFormField' ) ? `the draft shows "${ f.label }" only while another field has a value; ${ block } holds no condition, so it always shows` : null };
 	}
 	f.label ? put( 'label', String( f.label ) ) : f.text && ( put( 'consentText', String( f.text ) ) || put( 'options', [ { value: String( f.text ), label: String( f.text ) } ] ) );
 	true === f.req && put( 'required', true );

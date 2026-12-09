@@ -112,11 +112,11 @@ test( 'MUST FAIL: every step holds its schema fields in schema order, the render
 	assert.ok( ! all( two.innerBlocks ).some( ( n ) => n.draftRef && /^sgs\/form-field-/.test( n.name ) ), 'a built field reads no draft element' );
 } );
 
-test( 'a schema field whose type no rule names is a note, never a guessed block; a heading the draft shows only on a condition is a note', () => {
+test( 'a schema field whose type no rule names is a note, never a guessed block; a heading the draft shows only on a condition leaves the condition to Fill', () => {
 	const { steps, notes } = run();
 	assert.ok( ! all( steps[ 1 ].innerBlocks ).some( ( n ) => 'stars' === n.attributes.fieldName ) );
 	assert.ok( notes.some( ( x ) => /^How you order: .*"stars" is a rating field/.test( x ) ), notes.join( '\n' ) );
-	assert.ok( notes.some( ( x ) => /"Credit details" only while another field has a value; sgs\/heading holds no condition/.test( x ) ), notes.join( '\n' ) );
+	assert.ok( ! notes.some( ( x ) => /"Credit details"/.test( x ) ), `sgs/heading holds the form answer rule, so Fill writes its condition (lib/fill-form.mjs::formWrites): ${ notes.join( '\n' ) }` );
 	const plain = SCHEMA();
 	plain[ 1 ].fields = plain[ 1 ].fields.filter( ( f ) => ! [ 'stars', 'extraHead' ].includes( f.name ) );
 	assert.deepEqual( run( tree(), { record: RECORD( plain ) } ).notes, [], 'NEGATIVE: a schema every rule covers leaves no note' );
