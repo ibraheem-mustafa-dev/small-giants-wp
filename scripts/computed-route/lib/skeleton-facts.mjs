@@ -147,8 +147,12 @@ export function decisionsProblems( facts ) {
 		problems.push( `rules.marqueeCodeItems.items must name an items setting and cleared settings ${ r.marqueeCodeItems.block } has` );
 	}
 	// The values the code-built items' styles write are values of their settings in the framework database.
-	[ [ 'plain', ci?.plain ], [ 'icons', ci?.icons ], [ 'boxedIcons', ci?.boxedIcons ] ].filter( ( [ , x ] ) => x ).forEach( ( [ k, x ] ) => ! facts.enumOf?.( r.marqueeCodeItems.block, x.setting )?.includes( x.value )
+	[ [ 'plain', ci?.plain ], [ 'bareWords', ci?.bareWords ], [ 'icons', ci?.icons ], [ 'boxedIcons', ci?.boxedIcons ] ].filter( ( [ , x ] ) => x ).forEach( ( [ k, x ] ) => ! facts.enumOf?.( r.marqueeCodeItems.block, x.setting )?.includes( x.value )
 		&& problems.push( `rules.marqueeCodeItems.items.${ k } must name one of the values ${ r.marqueeCodeItems.block } has for ${ x.setting } (${ x.value })` ) );
+	// The word-only bare items' style is a value of the header strip bar's style setting.
+	const hs = r.headerStripBar?.style;
+	hs?.bareWords && ! facts.enumOf?.( r.headerStripBar.block, hs.setting )?.includes( hs.bareWords.value )
+		&& problems.push( `rules.headerStripBar.style.bareWords must name one of the values ${ r.headerStripBar.block } has for ${ hs.setting } (${ hs.bareWords.value })` );
 	// A list arrangement names a setting its block has, and one of that setting's values.
 	( r.listArrangement?.blocks || [] ).forEach( ( x, i ) => {
 		known( x.block, `rules.listArrangement.blocks[${ i }]` );

@@ -1,0 +1,8 @@
+[
+	{"file": "lib/skeleton-rules.mjs", "find": "const bare = words && I.bareWords && read.every( ( x ) => ! x.box ) ? I.bareWords : null;", "replace": "const bare = null;", "why": "unboxed word-only claims would keep the pill's box and height floor"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const bare = words && I.bareWords && read.every( ( x ) => ! x.box ) ? I.bareWords : null;", "replace": "const bare = words && I.bareWords && read.some( ( x ) => ! x.box ) ? I.bareWords : null;", "why": "claims that disagree on their box would be drawn bare"},
+	{"file": "lib/skeleton-rules.mjs", "find": "( bare || ( I.plain && read.every( ( x ) => x.box ) ) )", "replace": "( bare || I.plain )", "why": "claims that disagree on their box would be drawn as pills"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const noIcon = bare?.noIcon ? { [ bare.noIcon.field ]: bare.noIcon.value } : {};\n\t\t\t// Items that all hold an icon", "replace": "const noIcon = {};\n\t\t\t// Items that all hold an icon", "why": "the bare items would draw the block's tick beside every claim"},
+	{"file": "lib/skeleton-rules.mjs", "find": "[ I.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ),", "replace": "[ I.setting ]: items,", "why": "the bare items would draw the block's tick beside every claim"},
+	{"file": "lib/skeleton-facts.mjs", "find": "[ 'bareWords', ci?.bareWords ], ", "replace": "", "why": "a bare words style the block lacks would pass the decisions check"}
+]

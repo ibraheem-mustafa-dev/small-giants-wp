@@ -1,6 +1,6 @@
 [
-	{ "file": "lib/skeleton-rules.mjs", "find": "const plain = I.plain && read.every( ( x ) => ! x.svg ) ? { [ I.plain.setting ]: I.plain.value } : {};", "replace": "const plain = {};", "why": "word-only items would keep the block's default icon circle" },
-	{ "file": "lib/skeleton-rules.mjs", "find": "const plain = I.plain && read.every( ( x ) => ! x.svg ) ?", "replace": "const plain = I.plain ?", "why": "items that draw an icon would lose it to the word-only style" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "const plain = words && ( bare || ( I.plain && read.every( ( x ) => x.box ) ) ) ? { [ ( bare || I.plain ).setting ]: ( bare || I.plain ).value } : {};", "replace": "const plain = {};", "why": "word-only items would keep the block's default icon circle" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "const words = read.every( ( x ) => ! x.svg );", "replace": "const words = true;", "why": "items that draw an icon would lose it to the word-only style" },
 	{ "file": "lib/skeleton-rules.mjs", "find": "...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...glyph } );", "replace": "...glyph } );", "why": "the first item's element would never be read for the items' look" },
 	{ "file": "lib/skeleton-rules.mjs", "find": "const glyph = I.marksNote && 1 === marks.length && '' !== marks[ 0 ] ?", "replace": "const glyph = I.marksNote && marks.length ?", "why": "differing glyphs or none would be named as one separator" },
 	{ "file": "lib/skeleton-classify.mjs", "find": "...( r.codeItem ? { codeItem: r.codeItem } : {} ), ", "replace": "", "why": "the item path would not reach the proposer" },

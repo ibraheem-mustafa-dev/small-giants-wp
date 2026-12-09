@@ -458,7 +458,38 @@ test( 'negative control: icons that state no size, two sizes, or a size in anoth
 	assert.deepEqual( rows( em )[ 0 ].innerBlocks[ 0 ].decided, { badgeStyle: 'icon-bare' } );
 	// Word-only labels have no icon to size.
 	const plain = run( inv( [ ...header(), ...stripBar( { icons: false } ) ], [ near( 'Root/10#0', 'before' ) ] ) );
-	assert.deepEqual( rows( plain )[ 0 ].innerBlocks[ 0 ].decided, { badgeStyle: 'text-only' } );
+	assert.deepEqual( rows( plain )[ 0 ].innerBlocks[ 0 ].decided, { badgeStyle: 'icon-bare' } );
+} );
+
+// The fact record's declarations of the strip's labels (lib/skeleton-record.mjs::recordView): `paint` is each label's static style.
+const labelRecord = ( paint ) => ( { surfaces: {}, elements: Object.fromEntries( CLAIMS.map( ( c, i ) => [ `Root/${ 20 + i }`, { template: { realParent: 'Root/11', realTag: 'span', attrs: {}, style: { static: paint( i ), holes: [] }, holes: [], membership: { scFor: [] } }, logic: { holes: {} } } ] ) ) } );
+const runWith = ( record ) => proposeSkeleton( { inventory: inv( [ ...header(), ...stripBar( { icons: false, sep: true } ) ], [ near( 'Root/10#0', 'before' ) ] ), facts: facts(), surface: 'header', surfaceKind: 'header', surfaceName: 'Header', db, factRecord: record } );
+
+// Word-only claims the draft draws with no box of their own are bare items with no icon: the pill style keeps a box and a
+// height floor no setting removes (Bean, 2026-12-04). Claims that each draw a box (a fill, or a border round them) are pills.
+test( 'MUST FAIL: word-only header strip labels with no box are bare items with no icon, keeping the separator; labels that each draw a box are pills', () => {
+	const bare = rows( runWith( labelRecord( () => [ [ 'font-weight', '700' ] ] ) ) )[ 0 ].innerBlocks[ 0 ];
+	assert.deepEqual( [ bare.attributes.badgeStyle, bare.decided ], [ 'icon-bare', { badgeStyle: 'icon-bare' } ] );
+	assert.deepEqual( bare.attributes.items, CLAIMS.map( ( label ) => ( { label, icon: 'none' } ) ), 'each item draws its words alone' );
+	assert.equal( bare.attributes.textBadgeSeparator, '·', 'the bare words keep the glyph between them' );
+	const pill = rows( runWith( labelRecord( () => [ [ 'background-color', '#fff' ], [ 'border-top-width', '1px' ], [ 'border-top-style', 'solid' ] ] ) ) )[ 0 ].innerBlocks[ 0 ];
+	assert.deepEqual( [ pill.attributes.badgeStyle, pill.decided ], [ 'text-only', { badgeStyle: 'text-only' } ], 'negative control: a filled label is a pill' );
+	assert.ok( pill.attributes.items.every( ( x ) => undefined === x.icon ), 'a pill item carries no icon setting' );
+	assert.equal( pill.attributes.textBadgeSeparator, '·' );
+	const ringed = rows( runWith( labelRecord( () => [ 'top', 'right', 'bottom', 'left' ].flatMap( ( side ) => [ [ `border-${ side }-width`, '1px' ], [ `border-${ side }-style`, 'solid' ] ] ) ) ) )[ 0 ].innerBlocks[ 0 ];
+	assert.equal( ringed.attributes.badgeStyle, 'text-only', 'a label with a border round it is a pill' );
+	const mixed = rows( runWith( labelRecord( ( i ) => ( i ? [] : [ [ 'background-color', '#fff' ] ] ) ) ) )[ 0 ].innerBlocks[ 0 ];
+	assert.deepEqual( [ mixed.attributes.badgeStyle, mixed.decided ], [ undefined, undefined ], 'labels that disagree choose no style' );
+	assert.ok( mixed.attributes.items.every( ( x ) => undefined === x.icon ) );
+	const off = facts();
+	off.decisions = structuredClone( off.decisions );
+	delete off.decisions.rules.headerStripBar.style.bareWords;
+	const without = rows( proposeSkeleton( { inventory: inv( [ ...header(), ...stripBar( { icons: false } ) ], [ near( 'Root/10#0', 'before' ) ] ), facts: off, surface: 'header', surfaceKind: 'header', surfaceName: 'Header', db } ) )[ 0 ].innerBlocks[ 0 ];
+	assert.equal( without.attributes.badgeStyle, undefined, 'without the entry no bare style is chosen' );
+	const bad = facts();
+	bad.decisions = structuredClone( bad.decisions );
+	bad.decisions.rules.headerStripBar.style.bareWords.value = 'no-such-style';
+	assert.ok( decisionsProblems( bad ).some( ( p ) => /headerStripBar\.style\.bareWords must name/.test( p ) ) );
 } );
 
 test( 'MUST FAIL: the copy of the run a header strip draws only on a phone is absorbed by the trust bar, never built beside it', () => {
@@ -484,7 +515,7 @@ test( 'MUST FAIL: the glyph a word-only strip repeats between its labels is the 
 test( 'a header strip of plain labels is a word-only trust bar; links, a page section and the main bar are not this rule', () => {
 	const plain = run( inv( [ ...header(), ...stripBar( { icons: false, sep: true } ) ], [ near( 'Root/10#0', 'before' ) ] ) );
 	const bar = rows( plain )[ 0 ].innerBlocks[ 0 ];
-	assert.deepEqual( [ bar.name, bar.attributes.badgeStyle ], [ 'sgs/trust-bar', 'text-only' ] );
+	assert.deepEqual( [ bar.name, bar.attributes.badgeStyle ], [ 'sgs/trust-bar', 'icon-bare' ] );
 	assert.ok( bar.attributes.items.every( ( x ) => ! x.iconSvg ) );
 	assert.deepEqual( bar.attributes.items.map( ( x ) => x.label ), CLAIMS, 'a glyph between labels is their separator, never an item' );
 	// Links in the strip are links, not trust claims.

@@ -1,0 +1,10 @@
+[
+	{"file": "lib/skeleton-rules.mjs", "find": "const bare = S.style?.bareWords && 0 === boxes ? S.style.bareWords : null;", "replace": "const bare = null;", "why": "unboxed word-only labels would keep the pill's box and height floor"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const bare = S.style?.bareWords && 0 === boxes ? S.style.bareWords : null;", "replace": "const bare = S.style?.bareWords && boxes < shown.length ? S.style.bareWords : null;", "why": "labels that disagree on their box would be drawn bare"},
+	{"file": "lib/skeleton-rules.mjs", "find": "0 === icons && boxes === shown.length ? S.style.plain : null );", "replace": "0 === icons && boxes > 0 ? S.style.plain : null );", "why": "labels that disagree on their box would be drawn as pills"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const boxes = 0 === icons ? shown.filter( ( k ) => view.ownPaint( k ) ).length : -1;", "replace": "const boxes = 0 === icons ? 0 : -1;", "why": "a label that draws a box would be drawn bare"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const noIcon = bare?.noIcon ? { [ bare.noIcon.field ]: bare.noIcon.value } : {};\n\t\t\t// The icons are drawn", "replace": "const noIcon = {};\n\t\t\t// The icons are drawn", "why": "the bare items would draw the block's tick beside every label"},
+	{"file": "lib/skeleton-rules.mjs", "find": "attributes: { [ S.items.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ), ...( style", "replace": "attributes: { [ S.items.setting ]: items, ...( style", "why": "the bare items would draw the block's tick beside every label"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const separator = S.separator && 0 === icons && style && glyphs.length", "replace": "const separator = S.separator && style === S.style?.plain && glyphs.length", "why": "bare words would lose the glyph the draft draws between them"},
+	{"file": "lib/skeleton-facts.mjs", "find": "\ths?.bareWords && ! facts.enumOf?.( r.headerStripBar.block, hs.setting )?.includes( hs.bareWords.value )", "replace": "\tfalse", "why": "a bare words style the block lacks would pass the decisions check"}
+]

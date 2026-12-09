@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "const style = S.style && ( icons === items.length ? S.style.icons : 0 === icons ? S.style.plain : null );",
-		"replace": "const style = S.style && ( icons === items.length ? S.style.plain : 0 === icons ? S.style.icons : null );",
+		"find": "const style = S.style && ( icons === items.length ? S.style.icons : bare ? bare.value : 0 === icons && boxes === shown.length ? S.style.plain : null );",
+		"replace": "const style = S.style && ( icons === items.length ? S.style.plain : bare ? bare.value : 0 === icons && boxes === shown.length ? S.style.icons : null );",
 		"why": "icons would be drawn word-only and plain labels as bare icons"
 	},
 	{

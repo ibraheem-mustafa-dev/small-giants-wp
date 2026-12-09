@@ -1,0 +1,7 @@
+[
+	{"file": "lib/skeleton-inventory.mjs", "find": "\t\treturn filled || [ 'Top', 'Right', 'Bottom', 'Left' ].filter( ( side ) => parseFloat( cs[ `border${ side }Width` ] ) > 0 && 'none' !== cs[ `border${ side }Style` ] ).length >= 2;", "replace": "\t\treturn filled;", "why": "a claim with a border round it would not be read as a box"},
+	{"file": "lib/skeleton-inventory.mjs", "find": "\t\treturn filled || [ 'Top', 'Right', 'Bottom', 'Left' ].filter( ( side ) => parseFloat( cs[ `border${ side }Width` ] ) > 0 && 'none' !== cs[ `border${ side }Style` ] ).length >= 2;", "replace": "\t\treturn [ 'Top', 'Right', 'Bottom', 'Left' ].filter( ( side ) => parseFloat( cs[ `border${ side }Width` ] ) > 0 && 'none' !== cs[ `border${ side }Style` ] ).length >= 2;", "why": "a filled claim would not be read as a box"},
+	{"file": "lib/skeleton-inventory.mjs", "find": "'none' !== cs[ `border${ side }Style` ] ).length >= 2;\n\t};\n\tconst marksOf", "replace": "'none' !== cs[ `border${ side }Style` ] ).length >= 1;\n\t};\n\tconst marksOf", "why": "a rule on one side would be read as a box"},
+	{"file": "lib/skeleton-inventory.mjs", "find": "boxed: boxedOf( k ), box: boxOf( k ), marks:", "replace": "boxed: boxedOf( k ), box: false, marks:", "why": "no claim would ever draw a box"},
+	{"file": "lib/skeleton-inventory.mjs", "find": "\t\tconst cs = getComputedStyle( k );\n\t\tconst filled", "replace": "\t\tconst cs = getComputedStyle( k.firstElementChild || k );\n\t\tconst filled", "why": "the box would be read on a child of the item, not the item itself"}
+]

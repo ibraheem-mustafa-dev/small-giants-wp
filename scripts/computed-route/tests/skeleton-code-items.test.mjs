@@ -18,6 +18,9 @@ const PAGE = `<body>
 <div id="paintedItem"><div style="display:grid">${ WORDS.map( ( w ) => `<span style="display:inline-flex;gap:12px;background:#FFE4C9"><span style="display:inline-flex">${ ICON }</span>${ w }</span>` ).join( '' ) }</div></div>
 <div id="marquee"><div data-marquee style="display:inline-flex">${ glyphRun( 3 ) }${ glyphRun( 3 ) }</div></div>
 <div id="row"><div style="display:grid;grid-template-columns:repeat(3,1fr)">${ iconRow }</div></div>
+<div id="pills"><div>${ WORDS.map( ( w ) => `<span style="padding:6px 12px;background:#FFE4C9">${ w }</span>` ).join( '' ) }</div></div>
+<div id="ringed"><div>${ WORDS.map( ( w ) => `<span style="border:1px solid #3A2A22">${ w }</span>` ).join( '' ) }</div></div>
+<div id="ruled"><div>${ WORDS.map( ( w ) => `<span style="border-bottom:1px solid #3A2A22;padding-right:28px">${ w }</span>` ).join( '' ) }</div></div>
 <div id="stamped"><span data-dc-tpl="9">One</span><span>Two</span></div>
 <div id="one"><div><span>Only</span><span></span></div></div>
 <div id="even"><div>${ glyphRun( 3 ) }<span>one-handed snacking<span>✦</span></span></div></div>
@@ -57,6 +60,18 @@ test( 'MUST FAIL: an item whose svg sits in a box the draft paints (a fill, a gr
 	assert.deepEqual( r.bordered.map( ( x ) => x.boxed ), [ true, true, true ], 'a border round the icon' );
 	assert.deepEqual( r.imaged.map( ( x ) => x.boxed ), [ true, true, true ], 'a background image round the icon' );
 	assert.deepEqual( r.paintedItem.map( ( x ) => x.boxed ), [ false, false, false ], 'the painted item itself is not the icon box' );
+} );
+
+// A claim draws a box when its own element paints one: a background, or a border on two or more sides. Padding alone, or a
+// rule on one side, paints no box (the trust bar then draws its words bare: lib/skeleton-rules.mjs, rules.marqueeCodeItems).
+test( 'MUST FAIL: an item whose own element paints a background or a border round it draws a box; bare words, a one-side rule and padding alone do not', async () => {
+	const r = await read( [ 'marquee', 'pills', 'ringed', 'ruled', 'paintedItem', 'filled' ] );
+	assert.deepEqual( r.marquee.map( ( x ) => x.box ), [ false, false, false ], 'words with a glyph and a gap draw no box' );
+	assert.deepEqual( r.pills.map( ( x ) => x.box ), [ true, true, true ], 'a filled item is a box' );
+	assert.deepEqual( r.ringed.map( ( x ) => x.box ), [ true, true, true ], 'a border round the item is a box' );
+	assert.deepEqual( r.ruled.map( ( x ) => x.box ), [ false, false, false ], 'a rule under the words and padding beside them are no box' );
+	assert.deepEqual( r.paintedItem.map( ( x ) => x.box ), [ true, true, true ], 'the painted item is its own box' );
+	assert.deepEqual( r.filled.map( ( x ) => x.box ), [ false, false, false ], 'a box round the icon alone is not the item’s' );
 } );
 
 test( 'no items for an element holding a stamped element, one with a single item, and a run that is not doubled stays whole', async () => {

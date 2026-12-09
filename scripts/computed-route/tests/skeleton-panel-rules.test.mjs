@@ -368,14 +368,14 @@ test( 'a code-built marquee with fewer than two items read keeps the handover, a
 	assert.ok( decisionsProblems( f ).some( ( p ) => /rules\.marqueeCodeItems\.items must name/.test( p ) ) );
 } );
 
-test( 'MUST FAIL: a code-built marquee reads its items’ look at the first item’s element (the item and label slots), takes the word-only style when no item has an icon, and names a separator glyph no setting holds', () => {
+test( 'MUST FAIL: a code-built marquee reads its items’ look at the first item’s element (the item and label slots), takes a word-only style when no item has an icon, and names a separator glyph no setting holds', () => {
 	const strip = ( codeItems ) => N( 'section', {}, [ N( 'div', { style: 'overflow-x:hidden', hole: 'trustBar', words: 'Baked fresh Handmade', codeItems } ) ] );
 	const motion = new Set( [ 'Root/2' ] );
 	const CAL = { itemGap: { slot: '.sgs-trust-bar__badge:nth-of-type(1)' }, labelFontSize: { slot: '.sgs-trust-bar__badge:nth-of-type(1) > .sgs-trust-bar__label' } };
 	const items = [ { text: 'Baked fresh', svg: null, marks: '✦', at: [ 0, 0 ] }, { text: 'Handmade', svg: null, marks: '✦', at: [ 0, 1 ] } ];
 	const r = run( strip( items ), { motion, calSettings: () => CAL } );
 	const node = JSON.parse( JSON.stringify( r.skeleton ) )[ 0 ].innerBlocks[ 0 ];
-	assert.equal( node.attributes.badgeStyle, 'text-only', 'no item draws an icon' );
+	assert.equal( node.attributes.badgeStyle, 'icon-bare', 'no item draws an icon or a box: the bare style' );
 	assert.deepEqual( Object.keys( node.draftSlots || {} ).sort(), Object.values( CAL ).map( ( c ) => c.slot ).sort() );
 	const f = node.draftSlots[ CAL.itemGap.slot ];
 	assert.match( f.js, /\[ 0, 0 \]/, 'the finder walks the first item’s child-index path' );
@@ -588,10 +588,36 @@ test( 'MUST FAIL: a code-built marquee whose items hold no icon marks its word-o
 	const motion = new Set( [ 'Root/2' ] );
 	const STAR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" stroke="currentColor" fill="none"></path></svg>';
 	const node = ( items ) => JSON.parse( JSON.stringify( run( strip( items ), { motion } ).skeleton ) )[ 0 ].innerBlocks[ 0 ];
-	const plain = node( [ { text: 'Baked fresh', svg: null }, { text: 'Handmade', svg: null } ] );
+	const plain = node( [ { text: 'Baked fresh', svg: null, box: true }, { text: 'Handmade', svg: null, box: true } ] );
 	assert.deepEqual( plain.decided, { badgeStyle: 'text-only' }, 'Fill may not swap the style the rule chose' );
+	const bare = node( [ { text: 'Baked fresh', svg: null }, { text: 'Handmade', svg: null } ] );
+	assert.deepEqual( bare.decided, { badgeStyle: 'icon-bare' }, 'the bare words style is decided too' );
 	const iconed = node( [ { text: 'Baked fresh', svg: STAR }, { text: 'Handmade', svg: null } ] );
 	assert.equal( iconed.decided, undefined, 'negative control: no style was chosen, so none is protected' );
+} );
+
+// Word-only claims the draft draws with no box of their own (no background, no border round them) are bare items with no icon:
+// the pill style keeps a box and a height floor no setting removes (Bean, 2026-12-04). Claims that each draw a box are pills.
+test( 'MUST FAIL: code-built word-only items with no box of their own are bare items with no icon; items that each draw a box are pills', () => {
+	const strip = ( codeItems ) => N( 'section', {}, [ N( 'div', { style: 'overflow-x:hidden', hole: 'trustBar', words: 'Baked fresh Handmade', codeItems } ) ] );
+	const motion = new Set( [ 'Root/2' ] );
+	const node = ( items ) => JSON.parse( JSON.stringify( run( strip( items ), { motion } ).skeleton ) )[ 0 ].innerBlocks[ 0 ];
+	const bare = node( [ { text: 'Baked fresh', svg: null, box: false }, { text: 'Handmade', svg: null, box: false } ] );
+	assert.equal( bare.attributes.badgeStyle, 'icon-bare' );
+	assert.deepEqual( bare.attributes.items, [ { label: 'Baked fresh', icon: 'none' }, { label: 'Handmade', icon: 'none' } ], 'each item draws no icon' );
+	const pills = node( [ { text: 'Baked fresh', svg: null, box: true }, { text: 'Handmade', svg: null, box: true } ] );
+	assert.equal( pills.attributes.badgeStyle, 'text-only', 'negative control: claims that each draw a box are pills' );
+	assert.ok( pills.attributes.items.every( ( x ) => undefined === x.icon ), 'a pill item carries no icon setting' );
+	const mixed = node( [ { text: 'Baked fresh', svg: null, box: true }, { text: 'Handmade', svg: null, box: false } ] );
+	assert.equal( mixed.attributes.badgeStyle, undefined, 'claims that disagree choose no style' );
+	assert.ok( mixed.attributes.items.every( ( x ) => undefined === x.icon ) );
+	const off = facts();
+	delete off.decisions.rules.marqueeCodeItems.items.bareWords;
+	const without = JSON.parse( JSON.stringify( run( strip( [ { text: 'Baked fresh', svg: null }, { text: 'Handmade', svg: null } ] ), { motion, facts: off } ).skeleton ) )[ 0 ].innerBlocks[ 0 ];
+	assert.equal( without.attributes.badgeStyle, undefined, 'without the entry no bare style is chosen' );
+	const bad = facts();
+	bad.decisions.rules.marqueeCodeItems.items.bareWords = { ...bad.decisions.rules.marqueeCodeItems.items.bareWords, value: 'no-such-style' };
+	assert.ok( decisionsProblems( bad ).some( ( p ) => /items\.bareWords must name one of the values/.test( p ) ), 'a style the block lacks is a decisions problem' );
 } );
 
 // A panel whose columns sit inside plain wrappers (a width cap, then the row that lays the columns out): the root paints, the

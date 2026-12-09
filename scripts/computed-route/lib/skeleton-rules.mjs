@@ -1514,7 +1514,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			}
 			// The items the inventory read from the rendered strip (lib/skeleton-inventory.mjs, `codeItems`) are the block's items,
 			// each its words and its icon as the icon writer keeps it; with none read, the items are handed over. Items with no
-			// icon take the block's word-only style (`items.plain`), and the first item's element is where Fill reads the
+			// icon take a word-only style (`items.plain` or `items.bareWords`, below), and the first item's element is where Fill reads the
 			// items' look (`codeItem`, its child-index path from the strip: lib/skeleton-propose.mjs gives it the draftSlots of
 			// `items.slots`). A glyph drawn beside every item's words (a separator) has no setting: the row names it (`glyphNote`).
 			const I = R.marqueeCodeItems.items;
@@ -1526,7 +1526,12 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			if ( ! items ) {
 				return v( 'marqueeCodeItems', { block: R.marqueeCodeItems.block, attributes: {}, absorb: true, handover: { owner: 'content-page', kind: 'presence', detail: R.marqueeCodeItems.handover } } );
 			}
-			const plain = I.plain && read.every( ( x ) => ! x.svg ) ? { [ I.plain.setting ]: I.plain.value } : {};
+			// Word-only items take the pill style when every item draws a box of its own (`items.plain`), and the bare style with no
+			// icon on any item when none does (`items.bareWords`: the pill's box and height floor are no setting's to remove).
+			const words = read.every( ( x ) => ! x.svg );
+			const bare = words && I.bareWords && read.every( ( x ) => ! x.box ) ? I.bareWords : null;
+			const plain = words && ( bare || ( I.plain && read.every( ( x ) => x.box ) ) ) ? { [ ( bare || I.plain ).setting ]: ( bare || I.plain ).value } : {};
+			const noIcon = bare?.noIcon ? { [ bare.noIcon.field ]: bare.noIcon.value } : {};
 			// Items that all hold an icon with no painted box round it draw the bare-icon style (the SVG is the item's whole icon): the style is chosen here, from
 			// the draft and before any part is paired, so the icon's settings are read at the part that style draws (`iconMode`,
 			// lib/skeleton-propose.mjs). It is the proposal's value, not a decided one: Fill may still change it.
@@ -1538,7 +1543,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const mode = { ...iconStyle, ...boxedStyle };
 			const marks = [ ...new Set( read.map( ( x ) => x.marks || '' ) ) ];
 			const glyph = I.marksNote && 1 === marks.length && '' !== marks[ 0 ] ? { glyphNote: `${ I.marksNote }: the draft draws "${ marks[ 0 ] }" beside every item's words` } : {};
-			return v( 'marqueeCodeItems', { block: R.marqueeCodeItems.block, attributes: { [ I.setting ]: items, ...mode, ...Object.fromEntries( ( I.clear || [] ).map( ( a ) => [ a, '' ] ) ), ...plain }, absorb: true, ...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ), ...( Object.keys( mode ).length ? { iconMode: mode } : {} ), ...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...glyph } );
+			return v( 'marqueeCodeItems', { block: R.marqueeCodeItems.block, attributes: { [ I.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ), ...mode, ...Object.fromEntries( ( I.clear || [] ).map( ( a ) => [ a, '' ] ) ), ...plain }, absorb: true, ...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ), ...( Object.keys( mode ).length ? { iconMode: mode } : {} ), ...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...glyph } );
 		},
 		( { e, kidsB } ) => {
 			if ( ! loops( e ) || ! kidsB.length ) {
@@ -1592,7 +1597,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// A run of labels side by side in a header's strip row is one trust bar (rules.headerStripBar): each label an item, the
 		// glyph drawn beside its words the item's icon (the inventory's rendered SVG, lib/skeleton-inventory.mjs::svgMarkupOf), a
 		// glyph with no letter between labels their separator. The items take the bare-icon style when every label draws an
-		// icon and the word-only style when none does (`decided`), and the first label is where Fill reads the items' look.
+		// icon and a word-only style when none does (`decided`), and the first label is where Fill reads the items' look.
 		( { e, kidsB, parentBlock } ) => {
 			const S = R.headerStripBar;
 			if ( ! S || ! R.headerSlots?.rowBlock || parentBlock !== R.headerSlots.rowBlock || m.words( e ) || [ 'a', 'button' ].includes( e.tag ) || ! inHeaderStrip( e ) ) {
@@ -1611,7 +1616,12 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				return { [ S.items.text ]: all( k ), ...( svg ? { [ S.items.svg ]: svg } : {} ) };
 			} );
 			const icons = items.filter( ( x ) => x[ S.items.svg ] ).length;
-			const style = S.style && ( icons === items.length ? S.style.icons : 0 === icons ? S.style.plain : null );
+			// Word-only labels take the pill style when every label draws a box of its own (a background or a border on two or more
+			// sides: the record's ownPaint), and bare items with no icon when none does (`style.bareWords`).
+			const boxes = 0 === icons ? shown.filter( ( k ) => view.ownPaint( k ) ).length : -1;
+			const bare = S.style?.bareWords && 0 === boxes ? S.style.bareWords : null;
+			const style = S.style && ( icons === items.length ? S.style.icons : bare ? bare.value : 0 === icons && boxes === shown.length ? S.style.plain : null );
+			const noIcon = bare?.noIcon ? { [ bare.noIcon.field ]: bare.noIcon.value } : {};
 			// The icons are drawn at the size their SVGs state on the root (the block sizes the icon, so the kept markup carries
 			// none): one size every label states is the bare icon's size, a setting that paints a width and a height, so decided.
 			const sizes = new Set( shown.map( ( k ) => statedSvgSize( markupOf( k ) ) ) );
@@ -1621,8 +1631,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// prints it after each item (S.separator.setting), and the first one is the draft element of its separator part, where
 			// Fill reads the glyph's colour.
 			const glyphs = kidsB.filter( ( k ) => ! lettered( k ) && all( k ).trim() );
-			const separator = S.separator && style === S.style?.plain && glyphs.length && glyphs.every( ( k ) => all( k ).trim() === all( glyphs[ 0 ] ).trim() ) ? glyphs[ 0 ] : null;
-			return v( 'headerStripBar', { block: S.block, absorb: true, attributes: { [ S.items.setting ]: items, ...( style ? { [ S.style.setting ]: style } : {} ), ...( separator ? { [ S.separator.setting ]: all( separator ).trim() } : {} ) }, ...( decided ? { decided } : {} ), ...( separator ? { separator: separator.key } : {} ), firstItem: labels[ 0 ].key } );
+			const separator = S.separator && 0 === icons && style && glyphs.length && glyphs.every( ( k ) => all( k ).trim() === all( glyphs[ 0 ] ).trim() ) ? glyphs[ 0 ] : null;
+			return v( 'headerStripBar', { block: S.block, absorb: true, attributes: { [ S.items.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ), ...( style ? { [ S.style.setting ]: style } : {} ), ...( separator ? { [ S.separator.setting ]: all( separator ).trim() } : {} ) }, ...( decided ? { decided } : {} ), ...( separator ? { separator: separator.key } : {} ), firstItem: labels[ 0 ].key } );
 		},
 		// A lone label with a glyph before its words in a header (rules.headerStripBar.loneLabel) is a trust bar of one item: the
 		// glyph is the item's icon (the rendered SVG) and the words its label, so the glyph is drawn and no longer unread. The
