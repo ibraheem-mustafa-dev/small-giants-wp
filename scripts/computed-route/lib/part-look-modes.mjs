@@ -44,7 +44,10 @@
 //   from.placed             { part, of: [parts], within, right, below }: where each copy of `part` sits against the first of `of` that is
 //                           drawn, inside the same `within` box (the line): at the right of it on its own row is `right`, beneath it is
 //                           `below` (a rule giving no `below` value writes nothing for it); a copy whose line draws none of `of` is no
-//                           evidence; anything else writes nothing
+//                           evidence; anything else writes nothing. `widest: true` reads only the widest width that draws the part (a
+//                           link the draft sets at the right of a line at a desktop width and lets wrap beneath it on a phone is the right
+//                           place: the narrow wrap is the block's to draw), where every width is read otherwise and one that disagrees
+//                           is a gap
 //   from.tiers              a part the draft draws at some widths and not at others (a description shown on desktop and tablet, hidden on a
 //                           phone): the per-device { desktop, tablet, mobile } of 'on' and 'off', each tier written only where it differs
 //                           from the tier above (the first always), each width read with the rule's neighbours found at that width; every
@@ -432,10 +435,10 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			[ [ , value ] ] = kinds;
 			evidence = `the draft's ${ a } and ${ b } sit ${ value === row ? 'side by side' : 'one below the other' } at ${ kinds.map( ( [ w ] ) => w ).join( ', ' ) }`;
 		} else if ( rule.from?.placed ) {
-			const { part, of, within, right, below } = rule.from.placed;
+			const { part, of, within, right, below, widest } = rule.from.placed;
 			const lines = ( p ) => WIDTHS.map( ( w ) => [ w, ( reads[ p ]?.[ w ] || [] ).filter( drawn ) ] ).filter( ( [ , l ] ) => l.length );
 			const refPart = [].concat( of ).find( ( p ) => lines( p ).length );
-			const own = lines( part );
+			const own = widest ? lines( part ).slice( 0, 1 ) : lines( part );
 			if ( ! refPart || ! own.length || ! lines( within ).length ) {
 				out.settings[ rule.setting ] = { code: 'notDrawn' };
 				continue;

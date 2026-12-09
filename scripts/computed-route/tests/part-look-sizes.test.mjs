@@ -165,7 +165,7 @@ test( 'MUST FAIL: a height of 100% is no min-height the draft states, and 100% p
 
 // F-21: the space between cards a stack draws with its gap (Mama's basket lines: a flex column with `gap:16px`) is the space below each
 // copy, which the cart's sgsItemGap paints as margin-bottom. Only a part whose locator opts in (`stackGap`: the line items, the checkout
-// steps and the fields in a step) reads it.
+// steps, the fields in a step and the account form rows) reads it.
 async function readStack( parent, cards = 2, own = '', optIn = true, shapes = null ) {
 	const card = ( inner = '<span>a</span><b>b</b>' ) => `<article style="height:40px;${ own }">${ inner }</article>`;
 	await page.setContent( `<!doctype html><body style="margin:0"><div style="${ parent }">${ shapes ? shapes.map( card ).join( '' ) : card().repeat( cards ) }<p>after</p></div></body>` );
@@ -177,10 +177,10 @@ test( 'MUST FAIL: a part whose locator does not opt in reads no stack gap, so it
 	assert.deepEqual( found.card.map( ( c ) => c.styles[ 'stack:gap' ] ), [ '', '' ] );
 	const out = run( [ row( 'headingSpaceBelow', 'margin-bottom', 'card', { attr_type: 'string', is_responsive: 0, tier_shape: null } ) ], { card: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, found.card ] ) ) } );
 	assert.equal( writeOf( out, 'headingSpaceBelow' ).value, '0px' );
-	// The line items, the checkout steps (both the step and the spaced step rows) and the fields in a step opt in (data/part-locators.json); no other part does.
+	// The line items, the checkout steps (both the step and the spaced step rows) the fields in a step and the account form rows opt in (data/part-locators.json); no other part does.
 	const L = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) );
 	const opted = Object.entries( L.groups ).flatMap( ( [ g, grp ] ) => Object.entries( grp.parts ).filter( ( [ , p ] ) => p.stackGap ).map( ( [ k ] ) => `${ g }.${ k }` ) );
-	assert.deepEqual( opted.sort(), [ 'wc.field-in-step', 'wc.line-item', 'wc.step', 'wc.step-spaced' ] );
+	assert.deepEqual( opted.sort(), [ 'account.signInRows', 'wc.field-in-step', 'wc.line-item', 'wc.step', 'wc.step-spaced' ] );
 } );
 
 test( 'MUST FAIL: a copy in a column stack reads the stack\'s gap, and a margin-bottom setting takes it as the space below the copy', async () => {

@@ -34,5 +34,35 @@
 		"find": "if ( undefined === value ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notPlaced' };",
 		"replace": "if ( false ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notPlaced' };",
 		"why": "a link under the line writes an undefined placement"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\"rel\": \"wrapper\",\n\t\t\t\t\t\"stackGap\": true\n\t\t\t\t},\n\t\t\t\t\"loginRememberText\"",
+		"replace": "\t\t\t\t\t\"rel\": \"wrapper\"\n\t\t\t\t},\n\t\t\t\t\"loginRememberText\"",
+		"why": "the sign-in rows read no stack gap, so loginRowMarginBottom keeps 0"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\"from\": \"fields\",\n\t\t\t\t\t\"self\": true,\n\t\t\t\t\t\"match\": {},\n\t\t\t\t\t\"rel\": \"wrapper\",\n\t\t\t\t\t\"stackGap\": true\n\t\t\t\t},\n\t\t\t\t\"loginRememberText\"",
+		"replace": "\t\t\t\t\t\"from\": \"fields\",\n\t\t\t\t\t\"self\": true,\n\t\t\t\t\t\"match\": {},\n\t\t\t\t\t\"stackGap\": true\n\t\t\t\t},\n\t\t\t\t\"loginRememberText\"",
+		"why": "the rows are the inputs themselves, not their wrappers"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\t\t\t\t\t\t\t\"widest\": true,\n\t\t\t\t\t\t\t\"right\": \"remember-row\"",
+		"replace": "\t\t\t\t\t\t\t\"right\": \"remember-row\"",
+		"why": "every width is read, so a link wrapped beneath the line on a phone makes the placement a gap"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "const own = widest ? lines( part ).slice( 0, 1 ) : lines( part );",
+		"replace": "const own = widest ? lines( part ).slice( -1 ) : lines( part );",
+		"why": "the narrowest width is read instead of the widest"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "so the form's row gap read as 12px on a phone only, not the draft's 14px (EC-189).\",\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\"form\"",
+		"replace": "so the form's row gap read as 12px on a phone only, not the draft's 14px (EC-189).\",\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\"div\"",
+		"why": "the forms are read as the first box holding a password field that is no form"
 	}
 ]

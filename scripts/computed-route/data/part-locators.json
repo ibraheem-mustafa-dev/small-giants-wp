@@ -1518,6 +1518,32 @@
 						"index": 1
 					}
 				},
+				"authForm": {
+					"_comment": "The sign-in and register forms: each form element that holds a password field. Derived from the markup it was the keep-me row's box (the first block of words beside the heading), so the form's row gap read as 12px on a phone only, not the draft's 14px (EC-189).",
+					"from": "page",
+					"match": {
+						"tag": [
+							"form"
+						],
+						"has": {
+							"tag": [
+								"input"
+							],
+							"inputType": [
+								"password"
+							]
+						},
+						"scope": "page"
+					}
+				},
+				"signInRows": {
+					"_comment": "The rows of the sign-in and register forms (each field's wrapper): the space the draft's form puts between them is the gap its column draws, which the block paints as each row's margin-bottom (loginRowMarginBottom; the form's own row-gap paints nothing on the block layout sign-in form, EC-187).",
+					"from": "fields",
+					"self": true,
+					"match": {},
+					"rel": "wrapper",
+					"stackGap": true
+				},
 				"loginRememberText": {
 					"_comment": "The sign-in form's keep-me-signed-in line: the label holding a tick box (a derived locator took the field labels for it, EC-187).",
 					"from": "page",

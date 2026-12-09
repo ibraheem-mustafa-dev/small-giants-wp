@@ -30,7 +30,7 @@ const PAGE = ( row ) => `<!doctype html><body style="margin:0;font:16px sans-ser
 const BESIDE = '<div style="display:flex;gap:12px;justify-content:space-between"><label style="display:flex;gap:10px;font-size:14px"><input type="checkbox">Keep me signed in</label><button type="button">Forgotten your password?</button></div><button type="submit" style="height:52px">Sign in</button>';
 const BELOW = '<label style="display:flex;gap:10px;font-size:14px"><input type="checkbox">Keep me signed in</label><button type="submit" style="height:52px">Sign in</button><button type="button">Forgotten your password?</button>';
 const BESIDE_BUTTON = '<label style="display:flex;gap:10px"><input type="checkbox">Keep me signed in</label><div style="display:flex;gap:16px;align-items:center"><button type="submit" style="height:52px">Sign in</button><a href="#">Forgotten your password?</a></div>';
-const PARTS = { ...LOCATORS.parts, authForm: { from: 'page', match: { tag: [ 'form' ] } } };
+const PARTS = LOCATORS.parts;
 
 let browser;
 let page;
@@ -75,4 +75,51 @@ test( 'negative control: a link under the keep-me line, or under the button, is 
 
 test( 'MUST FAIL: the link at the right of the Sign in button is the beside-button placement', async () => {
 	assert.deepEqual( placement( await read( BESIDE_BUTTON ) ), [ 'beside-button' ] );
+} );
+
+async function readRows( formStyle ) {
+	await page.setContent( `<!doctype html><body style="margin:0"><form style="${ formStyle }"><h2>Sign in</h2><label>Email<input type="email"></label><label>Password<input type="password"></label><button type="submit">Sign in</button></form></body>` );
+	return page.evaluate( findPartsInPage, { spec: { anchors: LOCATORS.anchors, parts: LOCATORS.parts }, names: [ 'signInRows' ], props: READ_PROPS, pages: {} } );
+}
+
+test( 'MUST FAIL: the sign-in form rows read the gap of the column that holds them, which loginRowMarginBottom paints as the space below each row (EC-187)', async () => {
+	const r = await readRows( 'display:flex;flex-direction:column;gap:14px' );
+	assert.deepEqual( r.signInRows.map( ( c ) => c.styles[ 'stack:gap' ] ), [ '14px', '14px' ] );
+	assert.deepEqual( ( await readRows( 'display:grid;row-gap:10px' ) ).signInRows.map( ( c ) => c.styles[ 'stack:gap' ] ), [ '10px', '10px' ] );
+} );
+
+test( 'negative control: rows in a form that draws no gap (block layout, margins) read no stack gap', async () => {
+	const r = await readRows( 'display:block' );
+	assert.equal( r.signInRows.length, 2 );
+	assert.deepEqual( r.signInRows.map( ( c ) => c.styles[ 'stack:gap' ] ), [ '', '' ] );
+} );
+
+// The draft sets the link at the right of the keep-me line at 1440 and 768 and lets it wrap beneath on a phone (the row is too narrow for both).
+const placementAcross = ( wide, narrow ) => {
+	const at = Object.fromEntries( Object.keys( wide ).map( ( k ) => [ k, { 1440: wide[ k ], 768: wide[ k ], 375: narrow[ k ] } ] ) );
+	return evaluateModes( { block: 'sgs/account', rules: MODES.rules, rows: [ { attr_name: 'loginLinkPlacement' } ], reads: at } );
+};
+
+test( 'MUST FAIL: a link the draft wraps beneath the keep-me line on a phone is still the remember-row placement the desktop row sets', async () => {
+	const out = placementAcross( await read( BESIDE ), await read( BELOW ) );
+	assert.deepEqual( out.writes.filter( ( w ) => 'loginLinkPlacement' === w.attr ).map( ( w ) => w.value ), [ 'remember-row' ] );
+	assert.deepEqual( ( out.gaps ?? [] ).filter( ( g ) => 'loginLinkPlacement' === g.setting ), [] );
+} );
+
+test( 'negative control: a rule that does not read only the widest width still reports a link that sits differently at another width', () => {
+	const rules = JSON.parse( JSON.stringify( MODES.rules ) ).map( ( r ) => ( r.from?.placed ? { ...r, from: { placed: { ...r.from.placed, widest: false } } } : r ) );
+	const mk = ( x ) => ( { key: 'a', text: 'x', tag: 'div', box: x, styles: {} } );
+	const form = { key: 'f', text: 'f', tag: 'form', box: { x: 0, y: 0, w: 400, h: 100 }, styles: {} };
+	const line = ( key, box ) => ( { ...mk( box ), key } );
+	const wide = { authForm: [ form ], loginRememberText: [ line( 'f>a', { x: 0, y: 10, w: 140, h: 40 } ) ], loginLink: [ line( 'f>b', { x: 300, y: 10, w: 100, h: 20 } ) ] };
+	const narrow = { authForm: [ form ], loginRememberText: [ line( 'f>a', { x: 0, y: 10, w: 140, h: 40 } ) ], loginLink: [ line( 'f>b', { x: 0, y: 60, w: 100, h: 20 } ) ] };
+	const at = Object.fromEntries( Object.keys( wide ).map( ( k ) => [ k, { 1440: wide[ k ], 768: wide[ k ], 375: narrow[ k ] } ] ) );
+	const out = evaluateModes( { block: 'sgs/account', rules, rows: [ { attr_name: 'loginLinkPlacement' } ], reads: at } );
+	assert.deepEqual( out.writes.filter( ( w ) => 'loginLinkPlacement' === w.attr ), [] );
+} );
+
+test( 'MUST FAIL: the forms are the form elements holding a password field, with the gap their column draws, not the keep-me row inside one (EC-189)', async () => {
+	await page.setContent( PAGE( BESIDE ) );
+	const r = await page.evaluate( findPartsInPage, { spec: { anchors: LOCATORS.anchors, parts: PARTS }, names: [ 'authForm' ], props: READ_PROPS, pages: {} } );
+	assert.deepEqual( r.authForm.map( ( f ) => [ f.tag, f.styles[ 'row-gap' ] ] ), [ [ 'form', '14px' ], [ 'form', '14px' ] ] );
 } );

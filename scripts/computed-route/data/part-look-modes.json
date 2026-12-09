@@ -416,6 +416,7 @@
 								"loginRememberText"
 							],
 							"within": "authForm",
+							"widest": true,
 							"right": "remember-row"
 						}
 					},
@@ -430,6 +431,7 @@
 								"loginButton"
 							],
 							"within": "authForm",
+							"widest": true,
 							"right": "beside-button"
 						}
 					},
