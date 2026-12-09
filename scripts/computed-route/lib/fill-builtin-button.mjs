@@ -7,6 +7,8 @@
 //     allows (lib/fill-preset.mjs::matchPreset, the same rule a `sgs/button` follows), `<prefix>Style` is written as that variant
 //     and the look writes the preset already gives are dropped. A variant that differs in any value it holds matches nothing, so a
 //     dark outlined draft button never takes a preset drawn for a dark page;
+//   - the clear ground: when no preset matches, a draft button with no fill writes its background as `transparent`, resting and hovered
+//     (an unset background is the block's own fill, so a dark label would sit on a dark button);
 //   - the hover look: when no preset matches, the draft's hovered colours go to the part's hover rows (css_state `hover`), the ones equal to the resting colour too;
 //   - the content alignment: `<prefix>ContentAlign` from the button's computed justify-content (a label at one end and a price or note at
 //     the other is space-between), per device, nothing where it is the block's own centre (the draft's `normal` or `center`);
@@ -191,7 +193,7 @@ export function presetReads( instances, id ) {
 // button's dark text), so a draft that keeps its text colour on hover still has to say so (measured on a flow opener: the hovered
 // background alone left its cream text dark).
 function hoverWrite( { row, instance, snapshot, names, log } ) {
-	const value = primitive( row.css_property, instance.hover, row );
+	const value = primitive( row.css_property, instance.hover, row, 'background-color' === row.css_property );
 	if ( undefined === value || null === value ) {
 		return { skip: 'the hovered look paints no value' };
 	}
@@ -273,7 +275,14 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 			out.notes.push( `${ label }: its resting and hover looks equal the ${ matched.variant } preset, so ${ choice.attr } is ${ matched.variant } and ${ gone.size } look write${ 1 === gone.size ? '' : 's' } the preset gives are not written` );
 			continue;
 		}
-		// No preset: the hovered colours go to the part's hover rows (the resting look is part-look's own write).
+		// No preset: a resting background part-look left unwritten because the draft draws none, at every width and on every copy.
+		const clear = WIDTHS.flatMap( ( w ) => instances[ w ] || [] ).every( ( i ) => 'transparent' === primitive( 'background-color', i.styles, {}, true ) );
+		for ( const row of clear ? rows.filter( ( r ) => r.css_element === part && ! r.css_state && 'background-color' === r.css_property ) : [] ) {
+			const draft = Object.fromEntries( WIDTHS.filter( ( w ) => instances[ w ]?.length ).map( ( w ) => [ w, 'transparent' ] ) );
+			build.writes.push( { attr: row.attr_name, value: 'transparent', part, property: 'background-color', draft, defaultNotRead: true } );
+			build.settings[ row.attr_name ] = { status: 'written', reason: null, part, code: 'clear' };
+		}
+		// The hovered colours go to the part's hover rows (the rest of the resting look is part-look's own write).
 		const first = ( instances[ 1440 ] || [] )[ 0 ];
 		if ( ! first?.hover ) {
 			out.notes.push( `${ label }: the draft's hovered look was not read at 1440, so no hover colour is written` );

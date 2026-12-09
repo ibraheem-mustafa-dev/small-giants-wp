@@ -262,5 +262,23 @@
 		"find": "contentAlignWrite( { attr: `${ prefix }ContentAlign`, part, instances, own: ownAlign } )",
 		"replace": "contentAlignWrite( { attr: `${ prefix }ContentAlign`, part, instances } )",
 		"why": "the modes' price switch never reaches the alignment"
+	},
+	{
+		"file": "lib/fill-builtin-button.mjs",
+		"find": "of clear ? rows.filter(",
+		"replace": "of false ? rows.filter(",
+		"why": "a clear draft button leaves its ground to the block's own fill"
+	},
+	{
+		"file": "lib/fill-builtin-button.mjs",
+		"find": "instance.hover, row, 'background-color' === row.css_property );",
+		"replace": "instance.hover, row );",
+		"why": "a button clear under the mouse takes the block's own hover fill"
+	},
+	{
+		"file": "lib/fill-builtin-button.mjs",
+		"find": "instances[ w ] || [] ).every( ( i ) => 'transparent'",
+		"replace": "instances[ w ] || [] ).some( ( i ) => 'transparent'",
+		"why": "a button filled at one width is written clear at all"
 	}
 ]

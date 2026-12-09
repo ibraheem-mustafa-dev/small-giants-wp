@@ -114,6 +114,27 @@ test( 'MUST FAIL: Eye Care\'s outline preset (cream text for dark pages) does no
 	assert.match( out.notes.join( '\n' ), /no site preset equals the draft's button/ );
 } );
 
+const CLEAR = { color: 'rgb(20, 20, 20)', 'background-color': 'rgba(0, 0, 0, 0)' };
+test( 'MUST FAIL: a draft button with no fill writes a transparent ground, so its dark words never sit on the dark button of the block itself', () => {
+	const { value, attrs } = run( { reads: readsOf( styles( CLEAR ), hovered() ) } );
+	assert.equal( value( 'flowOpenerColourBackground' ), 'transparent' );
+	assert.equal( value( 'flowOpenerColourText' ).toLowerCase(), '#141414' );
+	assert.equal( value( 'flowOpenerColourBackgroundHover' ).toLowerCase(), '#2a2a2a', 'a fill the hover draws is written as it is' );
+	assert.equal( attrs.filter( ( a ) => 'flowOpenerColourBackground' === a ).length, 1 );
+} );
+
+test( 'MUST FAIL: a button that stays clear under the mouse writes a transparent hover ground too', () => {
+	assert.equal( run( { reads: readsOf( styles( CLEAR ), hovered( CLEAR ) ) } ).value( 'flowOpenerColourBackgroundHover' ), 'transparent' );
+} );
+
+test( 'a filled button, a button filled at one width and a matched preset write no transparent ground (negative control)', () => {
+	assert.equal( run().value( 'flowOpenerColourBackground' ).toLowerCase(), '#141414' );
+	const mixed = readsOf( styles( CLEAR ), hovered() );
+	mixed[ PART ][ 375 ] = readsOf()[ PART ][ 375 ];
+	assert.notEqual( run( { reads: mixed } ).value( 'flowOpenerColourBackground' ), 'transparent' );
+	assert.ok( ! run( { presets: { ink: INK } } ).attrs.includes( 'flowOpenerColourBackground' ) || run( { presets: { ink: INK } } ).value( 'flowOpenerColourBackground' ) !== 'transparent' );
+} );
+
 test( 'a preset that differs from the draft in one hover value is not matched (negative control)', () => {
 	const { out, attrs } = run( { presets: { ink: { ...INK, 'hover-background': '#333333' } } } );
 	assert.ok( ! attrs.includes( 'flowOpenerStyle' ) );
