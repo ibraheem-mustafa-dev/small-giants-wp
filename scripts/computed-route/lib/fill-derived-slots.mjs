@@ -19,7 +19,7 @@
 import { LOOSE } from './resolve.mjs';
 import { calSameBox } from './fill-same-box.mjs';
 import { finderKind } from './fill-skeleton.mjs';
-import { longhandsOf } from './css-families.mjs';
+import { longhandsOf, paintedProps } from './css-families.mjs';
 
 export const GRAPHIC_TAGS = [ 'svg', 'img' ];
 const STEP = ' > ';
@@ -46,7 +46,7 @@ export function graphicSlot( cal, p ) {
 	if ( GRAPHIC_TAGS.includes( tagOf( steps( p ).at( -1 ) ) ) ) {
 		return true;
 	}
-	const props = Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( p ) ) ).map( ( s ) => s.property );
+	const props = Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( p ) ) ).flatMap( paintedProps );
 	const kids = childPaths( cal, p );
 	return props.length > 0 && props.every( ( x ) => SIZE.test( x ) ) && 1 === kids.length && graphicSlot( cal, kids[ 0 ] );
 }
@@ -127,7 +127,7 @@ export function childHost( cal, block, isBlock ) {
 }
 
 // The longhands a block's settings paint at its root.
-const rootProps = ( cal ) => [ ...new Set( Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).includes( '' ) ).flatMap( ( s ) => longhandsOf( s.property ) ) ) ];
+const rootProps = ( cal ) => [ ...new Set( Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).includes( '' ) ).flatMap( ( s ) => paintedProps( s ).flatMap( ( x ) => longhandsOf( x ) ) ) ) ];
 
 // Drops, in place, from each derived host read at the node's own element (a target's `drop`) the properties the root's read
 // writes: its styles and declarations at every width and its state looks. Returns a line per target.
