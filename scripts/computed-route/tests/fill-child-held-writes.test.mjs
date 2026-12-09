@@ -1,0 +1,74 @@
+// A parent's write of a preset at an element a block inside it reads as its own root, where that block wrote the property
+// itself, is undone (lib/fill-child-held.mjs::childHeldWrites). Real case, Mama's Contact and Home FAQ 2026-12-09: the
+// accordion wrote accordionStyle card for the closed row's ground, which each item already wrote as its backgroundColour, and
+// the card preset added an 8px gap between the items and its own shadow. Each case has a negative control.
+// Run: node tools/run-tests.mjs tests/fill-child-held-writes.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { childHeldWrites } from '../lib/fill-child-held.mjs';
+
+const ref = ( i ) => `cr-ref-ch-${ i }`;
+const ROW = '.row:nth-of-type(2)';
+const EFFECTS = [ `${ ROW }|box-shadow`, `${ ROW }|margin`, `${ ROW }|background-color` ];
+// Node 0 the accordion (part ROW read at the item's element), node 1 the item.
+function state( { childWrites = true, effects = EFFECTS, finder = 'T#1', extra = null } = {} ) {
+	const nodes = [ { index: 0, name: 'sgs/accordion', parent: null, children: [ 1 ], targets: [ { id: '0:', slot: '', finder: 'L' }, { id: `0:${ ROW }`, slot: ROW, finder: 'T#1' } ] }, { index: 1, name: 'sgs/accordion-item', parent: 0, children: [], targets: [ { id: '1:', slot: '', finder } ] } ];
+	const flat = [ { attributes: { className: ref( 0 ), accordionStyle: 'card' } }, { attributes: { className: ref( 1 ), backgroundColour: 'paper' } } ];
+	const writes = [ { node: ref( 0 ), index: 0, block: 'sgs/accordion', slot: ROW, prop: 'background-color', attr: 'accordionStyle', before: null, after: 'card', widths: [ 1440 ] } ];
+	extra && writes.push( extra );
+	childWrites && writes.push( { node: ref( 1 ), index: 1, block: 'sgs/accordion-item', slot: '', prop: 'background-color', attr: 'backgroundColour', before: null, after: 'paper', widths: [ 1440 ] } );
+	return { st: { nodes, flat, out: { writes, unmapped: [], settled: [] } }, effectsOf: () => effects };
+}
+
+test( 'MUST FAIL: the preset written for a property the item writes itself is undone and settled child-held', () => {
+	const { st, effectsOf } = state();
+	assert.equal( childHeldWrites( st, effectsOf ), 1 );
+	assert.equal( 'accordionStyle' in st.flat[ 0 ].attributes, false );
+	assert.equal( st.out.writes.some( ( w ) => 'accordionStyle' === w.attr ), false );
+	const row = st.out.settled.find( ( s ) => 'background-color' === s.property );
+	assert.equal( row.reason, 'child-held' );
+	assert.match( row.detail, /sgs\/accordion-item/ );
+	assert.equal( st.flat[ 1 ].attributes.backgroundColour, 'paper', 'the item keeps its own write' );
+} );
+
+test( 'negative control: a setting that paints nothing else stays', () => {
+	const { st, effectsOf } = state( { effects: [ `${ ROW }|background-color` ] } );
+	assert.equal( childHeldWrites( st, effectsOf ), 0 );
+	assert.equal( st.flat[ 0 ].attributes.accordionStyle, 'card' );
+} );
+
+test( 'negative control: an item that did not write the property leaves the preset', () => {
+	const { st, effectsOf } = state( { childWrites: false } );
+	assert.equal( childHeldWrites( st, effectsOf ), 0 );
+	assert.equal( st.flat[ 0 ].attributes.accordionStyle, 'card' );
+} );
+
+test( 'negative control: an item reading another element leaves the preset', () => {
+	const { st, effectsOf } = state( { finder: 'T#2' } );
+	assert.equal( childHeldWrites( st, effectsOf ), 0 );
+} );
+
+test( 'negative control: a write of the same setting at an element no item holds keeps the preset', () => {
+	const { st, effectsOf } = state( { extra: { node: ref( 0 ), index: 0, block: 'sgs/accordion', slot: '', prop: 'margin-top', attr: 'accordionStyle', before: null, after: 'card', widths: [ 1440 ] } } );
+	assert.equal( childHeldWrites( st, effectsOf ), 0 );
+	assert.equal( st.flat[ 0 ].attributes.accordionStyle, 'card' );
+} );
+
+test( 'negative control: an item write in another state is no match', () => {
+	const { st, effectsOf } = state( { childWrites: false } );
+	st.out.writes.push( { node: ref( 1 ), index: 1, block: 'sgs/accordion-item', slot: '', prop: 'background-color', attr: 'backgroundColourHover', before: null, after: 'paper', state: 'hover', widths: [ 1440 ] } );
+	assert.equal( childHeldWrites( st, effectsOf ), 0 );
+} );
+
+test( 'a setting with a value before Fill goes back to it', () => {
+	const { st, effectsOf } = state();
+	st.out.writes[ 0 ].before = 'flush';
+	childHeldWrites( st, effectsOf );
+	assert.equal( st.flat[ 0 ].attributes.accordionStyle, 'flush' );
+} );
+
+test( 'negative control: an item write of another property is no match', () => {
+	const { st, effectsOf } = state( { childWrites: false } );
+	st.out.writes.push( { node: ref( 1 ), index: 1, block: 'sgs/accordion-item', slot: '', prop: 'color', attr: 'textColour', before: null, after: 'cocoa', widths: [ 1440 ] } );
+	assert.equal( childHeldWrites( st, effectsOf ), 0 );
+} );

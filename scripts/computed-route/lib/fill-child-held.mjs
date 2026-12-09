@@ -44,3 +44,45 @@ export function childHeld( st ) {
 	}
 	return moved;
 }
+
+// A parent's write at such an element of a setting that paints more than the property read (a preset: an accordion's
+// `accordionStyle: card`, written for the closed row's ground, also draws a shadow and an 8px gap between the rows) where the
+// block inside it wrote that property on its own root: the inner block's write gives the draft's value without the rest, so
+// the parent's write is undone (the setting back to its value before Fill's first write of it) and settled `child-held`.
+// Undone only when every write of that setting by the parent is such a write. `effectsOf( rec, attr )` is the calibration's
+// list of the other paint the setting changes ("<path>|<property>"). Returns the number of settings undone.
+export function childHeldWrites( st, effectsOf ) {
+	let undone = 0;
+	for ( const rec of st.nodes ) {
+		const inner = below( st, rec.index ).filter( ( r ) => r.targets.some( ( t ) => '' === t.slot ) );
+		const ref = refOf( st.flat[ rec.index ] );
+		const mine = st.out.writes.filter( ( w ) => w.node === ref );
+		const heldBy = ( w ) => {
+			const t = rec.targets.find( ( x ) => '' !== x.slot && x.slot === ( w.readSlot ?? w.slot ) );
+			const child = t && inner.find( ( r ) => json( r.targets.find( ( x ) => '' === x.slot ).finder ) === json( t.finder ) );
+			const cref = child ? refOf( st.flat[ child.index ] ) : null;
+			return child && st.out.writes.some( ( x ) => x.node === cref && '' === ( x.slot ?? '' ) && x.prop === w.prop && ! x.state === ! w.state ) ? child : null;
+		};
+		for ( const attr of [ ...new Set( mine.map( ( w ) => w.attr ) ) ] ) {
+			const rows = mine.filter( ( w ) => w.attr === attr );
+			const others = ( effectsOf( rec, attr ) || [] ).map( String ).filter( ( e ) => ! rows.some( ( w ) => e.endsWith( `|${ w.prop }` ) ) );
+			const held = rows.map( heldBy );
+			if ( ! others.length || held.some( ( c ) => ! c ) ) {
+				continue;
+			}
+			const node = st.flat[ rec.index ];
+			const before = rows[ 0 ].before;
+			if ( null === before || undefined === before ) {
+				delete node.attributes[ attr ];
+			} else {
+				node.attributes[ attr ] = structuredClone( before );
+			}
+			rows.forEach( ( w, i ) => {
+				st.out.writes.splice( st.out.writes.indexOf( w ), 1 );
+				( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: w.slot, property: w.prop, value: json( w.after ), widths: w.widths, reason: 'child-held', detail: `${ held[ i ].name } ${ refOf( st.flat[ held[ i ].index ] ) } writes this draft element's ${ w.prop } on its own root, and ${ attr } paints more besides (${ others.slice( 0, 4 ).join( ', ' ) }${ others.length > 4 ? ', ...' : '' })` } );
+			} );
+			undone++;
+		}
+	}
+	return undone;
+}

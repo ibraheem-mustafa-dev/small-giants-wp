@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "if ( ! others.length || held.some( ( c ) => ! c ) ) {",
+		"replace": "if ( held.some( ( c ) => ! c ) ) {",
+		"why": "a setting painting only the read property is undone too"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "if ( ! others.length || held.some( ( c ) => ! c ) ) {",
+		"replace": "if ( ! others.length || held.every( ( c ) => ! c ) ) {",
+		"why": "a preset also written at an element no item holds is undone"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "x.node === cref && '' === ( x.slot ?? '' ) && x.prop === w.prop && ! x.state === ! w.state",
+		"replace": "x.node === cref && '' === ( x.slot ?? '' ) && x.prop === w.prop",
+		"why": "an item's hover write counts as holding the resting look"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "x.node === cref && '' === ( x.slot ?? '' ) && x.prop === w.prop && ! x.state === ! w.state",
+		"replace": "x.node === cref && '' === ( x.slot ?? '' ) && ! x.state === ! w.state",
+		"why": "any write of the item counts, whatever property"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "const child = t && inner.find( ( r ) => json( r.targets.find( ( x ) => '' === x.slot ).finder ) === json( t.finder ) );",
+		"replace": "const child = t && inner[ 0 ];",
+		"why": "an item reading another element holds the preset's property"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "const before = rows[ 0 ].before;\n\t\t\tif ( null === before || undefined === before ) {\n\t\t\t\tdelete node.attributes[ attr ];\n\t\t\t} else {\n\t\t\t\tnode.attributes[ attr ] = structuredClone( before );\n\t\t\t}",
+		"replace": "const before = rows[ 0 ].before;",
+		"why": "the preset stays on the block while its write row is dropped"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "\t\t\t\tnode.attributes[ attr ] = structuredClone( before );\n\t\t\t}\n\t\t\trows.forEach",
+		"replace": "\t\t\t\tdelete node.attributes[ attr ];\n\t\t\t}\n\t\t\trows.forEach",
+		"why": "a value the setting held before Fill is lost"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "\t\t\t\tst.out.writes.splice( st.out.writes.indexOf( w ), 1 );\n\t\t\t\t( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: w.slot,",
+		"replace": "\t\t\t\t( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: w.slot,",
+		"why": "the undone write stays in the report as written"
+	}
+]

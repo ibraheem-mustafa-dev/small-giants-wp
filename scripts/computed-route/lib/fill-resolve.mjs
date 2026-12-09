@@ -30,7 +30,7 @@ import { fillElement, unmapped } from './fill-resolve-element.mjs';
 import { completePaint } from './css-families.mjs';
 import { makeSettle } from './fill-held.mjs';
 import { partWideWrites } from './fill-ancestor.mjs';
-import { childHeld } from './fill-child-held.mjs';
+import { childHeld, childHeldWrites } from './fill-child-held.mjs';
 import { openCopyRest } from './fill-open-copy.mjs';
 import { calibrationForNode } from './paint-state.mjs';
 
@@ -325,6 +325,8 @@ export function fillTree( opts ) {
 	partWideWrites( st, opts.partWide );
 	// A copy the draft shows open at rest takes its sibling copies' resting look where a block above holds the open look (lib/fill-open-copy.mjs).
 	openCopyRest( st );
+	// A parent's preset written for an element a block inside it writes itself is undone (lib/fill-child-held.mjs::childHeldWrites).
+	childHeldWrites( st, ( rec, attr ) => st.calFor( rec.name, rec )?.settings?.[ attr ]?.effects );
 	// A parent's row at an element a block inside it reads itself is that block's (lib/fill-child-held.mjs).
 	childHeld( st );
 	const settleHeld = ( result ) => {
