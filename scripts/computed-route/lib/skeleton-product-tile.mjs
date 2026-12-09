@@ -23,7 +23,7 @@ export const SHOP_TEMPLATES = [ 'archive-product', 'single-product', 'product-se
 const norm = ( s ) => String( s ?? '' ).normalize( 'NFKC' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
 // The loop an element is an item of: its innermost sc-for, keyed by component (a tpl id is numbered per component).
-const loopOf = ( e ) => ( e.membership || [] ).filter( ( x ) => 'sc-for' === x.kind ).map( ( x ) => templateKey( { dc: e.template, tpl: x.tpl } ) ).at( -1 ) ?? null;
+export const loopOf = ( e ) => ( e.membership || [] ).filter( ( x ) => 'sc-for' === x.kind ).map( ( x ) => templateKey( { dc: e.template, tpl: x.tpl } ) ).at( -1 ) ?? null;
 
 // The catalogue products a surface's tiles may bind to: the kept products (a product dropped in the intake review was
 // never made), or null on a surface where no tile is a card (a WooCommerce surface, or no catalogue).

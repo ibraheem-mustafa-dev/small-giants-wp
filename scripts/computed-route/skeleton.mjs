@@ -50,6 +50,7 @@ import { pairingLine, savedPairing } from './lib/skeleton-part-census.mjs';
 import { commerceOf, regionRun } from './lib/skeleton-commerce-region.mjs';
 import { loadCatalogue } from './lib/catalogue-read.mjs';
 import { tileProducts } from './lib/skeleton-product-tile.mjs';
+import { builderProducts } from './lib/skeleton-pick-builder.mjs';
 import { piecesPass } from './lib/template-pieces-context.mjs';
 import { railPass } from './lib/skeleton-filter-rail.mjs';
 
@@ -160,8 +161,11 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	// The catalogue products a page that is not a WooCommerce page binds its product tiles to (lib/skeleton-product-tile.mjs):
 	// the surface's template, else its page row's.
 	const target = readSurface( repo, client, surface ).target || {};
-	const products = tileProducts( { catalogue, template: target.template ?? pageRows.find( ( row ) => null != target.postId && row.id === target.postId )?.template ?? null, commerce } );
-	const r = propose( { inventory, facts, formLinks, refs, draftLinks: draftLinksFor( { repo, client } ), surface: ctx.slug, surfaceKind: ctx.kind, surfaceName: ctx.name, commerce, products, saleOf: saleOfFor( { repo, client, catalogue } ), built: ctx.built, carried: carriedIds( { repo, client, site, rootComponent: served ? ctx.rootComponent : null } ), motion: served ? servedMotion( ctx.motion, ctx.rootComponent ) : ctx.motion, clientDecisions, rootComponent: served ? ctx.rootComponent : null, picks: readPicks( p.picks ), calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: ctx.states, thresholds: ctx.thresholds, pageMap: ctx.pageMap, surfaceId: ctx.id, surfaceRoute: ctx.route, db } );
+	const template = target.template ?? pageRows.find( ( row ) => null != target.postId && row.id === target.postId )?.template ?? null;
+	const products = tileProducts( { catalogue, template, commerce } );
+	// The catalogue products with a pick group a page's inline pick builder becomes the buy box of (lib/skeleton-pick-builder.mjs).
+	const builders = builderProducts( { catalogue, template, commerce } );
+	const r = propose( { inventory, facts, formLinks, refs, draftLinks: draftLinksFor( { repo, client } ), surface: ctx.slug, surfaceKind: ctx.kind, surfaceName: ctx.name, commerce, products, builders, saleOf: saleOfFor( { repo, client, catalogue } ), built: ctx.built, carried: carriedIds( { repo, client, site, rootComponent: served ? ctx.rootComponent : null } ), motion: served ? servedMotion( ctx.motion, ctx.rootComponent ) : ctx.motion, clientDecisions, rootComponent: served ? ctx.rootComponent : null, picks: readPicks( p.picks ), calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: ctx.states, thresholds: ctx.thresholds, pageMap: ctx.pageMap, surfaceId: ctx.id, surfaceRoute: ctx.route, db } );
 	// A template's working pieces (the buy box, the bound title, the shop's sorting) replace the draft's imitation of them (data/template-pieces.json).
 	// Paint conservation is then checked again on the tree with the pieces in it, its lines replacing the proposal's; the paint
 	// inside a piece's replaced draft elements that no located part reads is the piece's missing features (lib/template-pieces-context.mjs::piecesPaint).

@@ -201,6 +201,16 @@
 			"listingReason": "the element whose children are all a loop's product tiles lays the cards out, so it is the layout container, as the hand-built reference shop's home page holds its best sellers in an sgs/container grid; never a block that accepts only product cards because of that (the wishlist panel draws the visitor's saved products, not these)",
 			"reason": "a tile of a priced loop on a page that is not a WooCommerce page, whose words name one product of the draft catalogue (its name, with its brand when the catalogue gives one), is the site's own product card bound to that product, the card the shop's collection draws, as the hand-built reference shop's home page has its best sellers (each an sgs/product-card in wc-product mode with its productId); found by structure and by the catalogue (lib/skeleton-product-tile.mjs), never by a draft's words; a loop any tile of which names no single product stays the draft's own blocks, because a card with no product prints nothing (2026-11-21)"
 		},
+		"pickBuilder": {
+			"block": "sgs/buybox",
+			"attributes": { "buyboxLayout": "configurator" },
+			"productAttribute": "buyboxProductId",
+			"noPicture": { "pickHideGallery": true },
+			"label": "addToCartLabel",
+			"headings": "pickGroupHeadings",
+			"taxonomyPrefix": "pa_",
+			"reason": "a part of a page that is not a WooCommerce page whose loops show every choice of one catalogue product with a pick group (a choice the shopper picks several of to fill a pack), beside the control that adds to the basket, is that product's buy box in Pick a set mode, bound to the product the site build made for it, whose attributes and flags the catalogue step writes through the plugin (Spec 27 FR-27-PS1, Spec 48 FR-48-105); found by structure and by the catalogue (lib/skeleton-pick-builder.mjs), never by a draft's words; the draft's pieces are absorbed, because the buy box draws the groups, pack tiles, summary and add button, and the builder's heading and lead outside every piece keep their own blocks (2026-12-09)"
+		},
 		"pictureTileGrid": {
 			"block": "sgs/card-grid",
 			"reason": "a loop of titled picture tiles, each one link or control, whose parent holds only the tiles, is one card grid whose cards are the tiles (the hand-built reference shop's home page has its shape tiles as an sgs/card-grid in its overlay style, each card its picture, title and link); found by structure (lib/skeleton-picture-tiles.mjs), never by a draft's words: no price (a priced tile is a product card, rules.productTile), at most maxTileWords words a tile (a review or a description is no title), at least pictureShare of the tiles painting a picture; the style is overlay when the picture sits out of flow under the title and the default card style when it sits beside it; the block draws the cards, so the tiles' elements are absorbed and Fill writes the draft's loop into the items (2026-11-21)",

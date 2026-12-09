@@ -21,6 +21,7 @@ import { positioned, clash } from './skeleton-absorb-wrapper.mjs';
 import { makePanelRules } from './skeleton-panel-rules.mjs';
 import { commerceRegion, ownerBlockOf } from './skeleton-commerce-region.mjs';
 import { productTiles } from './skeleton-product-tile.mjs';
+import { pickBuilders } from './skeleton-pick-builder.mjs';
 import { reviewPlatformRegions } from './skeleton-review-platform.mjs';
 import { pictureTileGrids, textTileGrids } from './skeleton-picture-tiles.mjs';
 import { numberedSteps } from './skeleton-numbered-steps.mjs';
@@ -1296,6 +1297,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// The review sections that name a review platform (lib/skeleton-review-platform.mjs), each that platform's review block.
 	const reviews = R.reviewPlatform ? reviewPlatformRegions( { m, rule: R.reviewPlatform } ) : { regions: new Map(), notes: [] };
 	const tiles = R.productTile ? productTiles( { m, products: surface.products, money: R.commerceRegion?.money } ) : { tiles: new Map(), listings: new Set(), notes: [] };
+	// The inline pick builders of a page that is not the shop (lib/skeleton-pick-builder.mjs), each its product's buy box.
+	const builders = R.pickBuilder ? pickBuilders( { m, products: surface.builders, rule: R.pickBuilder, add: R.choiceFlow?.addToBag } ) : { anchors: new Map(), absorbed: new Map(), notes: [] };
 	// The grids of titled picture tiles, each one link or control (lib/skeleton-picture-tiles.mjs), each a card grid.
 	// The parents whose children are numbered steps (rules.numberedSteps, lib/skeleton-numbered-steps.mjs).
 	const stepRuns = R.numberedSteps ? numberedSteps( { m, rule: R.numberedSteps, headingLevels: facts.enumOf?.( R.numberedSteps.block, R.numberedSteps.settings.level ) || [] } ) : new Map();
@@ -1456,6 +1459,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const hit = reviews.regions.get( e.key );
 			return hit ? v( 'reviewPlatform', { block: hit.block, absorb: true, attributes: hit.attributes, reason: `${ R.reviewPlatform.reason }; ${ hit.reason }`, ...( hit.handover ? { handover: hit.handover } : {} ) } ) : null;
 		},
+		// An inline pick builder is its product's buy box in Pick a set mode (rules.pickBuilder), bound to that product: the buy box
+		// draws the builder's groups, pack tiles, summary and add button, so its pieces are absorbed into it.
+		( { e } ) => {
+			const hit = builders.anchors.get( e.key );
+			return hit ? v( 'pickBuilder', { block: R.pickBuilder.block, absorb: true, attributes: hit.attributes, product: hit.draftId, productAttribute: R.pickBuilder.productAttribute, reason: `${ R.pickBuilder.reason }; ${ hit.reason }` } ) : null;
+		},
+		( { e } ) => ( builders.absorbed.has( e.key ) ? v( 'pickBuilder', { action: 'absorbed', into: builders.absorbed.get( e.key ), reason: `drawn by the buy box at ${ builders.absorbed.get( e.key ) } (rule pickBuilder)` } ) : null ),
 		( { e } ) => ( tiles.listings.has( e.key ) && R.productTile.listing ? v( 'productTile', { block: R.productTile.listing, reason: R.productTile.listingReason } ) : null ),
 		( { e } ) => {
 			const t = tiles.tiles.get( e.key );
@@ -1929,5 +1939,5 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return null;
 	};
 
-	return { ruleFor, timedPopup: () => timedPopup( { kind: surface.kind, openedBy: scope?.openedBy, R } ), drawsChildren, declared, widgets: () => ( R.accordion || R.slider || R.tabs ? widgets() : null ), accordionRun: ( md ) => ( { attributes: accordionSettings( md ), notes: widgets().toggleIcon( md ).notes, units: { units: md.units, open: md.open } } ), iconRun: panel.iconRun, siteInfoBrand: panel.siteInfoBrand, commerceRegion: region, filterRail: rail, productTiles: tiles, reviewPlatforms: reviews, pictureTileGrids: pictureGrids, choiceFlow: flow };
+	return { ruleFor, timedPopup: () => timedPopup( { kind: surface.kind, openedBy: scope?.openedBy, R } ), drawsChildren, declared, widgets: () => ( R.accordion || R.slider || R.tabs ? widgets() : null ), accordionRun: ( md ) => ( { attributes: accordionSettings( md ), notes: widgets().toggleIcon( md ).notes, units: { units: md.units, open: md.open } } ), iconRun: panel.iconRun, siteInfoBrand: panel.siteInfoBrand, commerceRegion: region, filterRail: rail, productTiles: tiles, pickBuilders: builders, reviewPlatforms: reviews, pictureTileGrids: pictureGrids, choiceFlow: flow };
 }

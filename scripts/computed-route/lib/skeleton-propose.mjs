@@ -134,7 +134,7 @@ const count = ( list ) => list.reduce( ( a, n ) => a + 1 + count( n.innerBlocks 
 // part, lib/skeleton-surface-role.mjs), surfaceId (the surface's surfaces.json id; the record's matching surface when omitted),
 // surfaceRoute (its surfaces.json route: the page whose page-map row may hold it as a part) and saleOf (component ->
 // lib/flow-product.mjs::flowSale's answer for the choice flow it draws) }.
-export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null, surfaceName = null, commerce = null, products = null, built = null, motion = new Set(), clientDecisions = {}, carried = null, picks = {}, calKeys = () => [], calTags = () => ( {} ), calSettings = () => ( {} ), calParts = () => null, states = [], thresholds = [], db = null, factRecord: given = undefined, openers = undefined, rootComponent = null, formLinks = [], refs = detectReferences(), draftLinks = null, pageMap = [], surfaceId = null, surfaceRoute = null, saleOf = null, strictPaint = STRICT_DEFAULT } ) {
+export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null, surfaceName = null, commerce = null, products = null, builders = null, built = null, motion = new Set(), clientDecisions = {}, carried = null, picks = {}, calKeys = () => [], calTags = () => ( {} ), calSettings = () => ( {} ), calParts = () => null, states = [], thresholds = [], db = null, factRecord: given = undefined, openers = undefined, rootComponent = null, formLinks = [], refs = detectReferences(), draftLinks = null, pageMap = [], surfaceId = null, surfaceRoute = null, saleOf = null, strictPaint = STRICT_DEFAULT } ) {
 	const m = inventoryModel( inventory );
 	const { composition } = facts;
 	const overrides = ( e, words ) => overrideFor( e, { clientDecisions, picks, facts, surface, words } );
@@ -151,7 +151,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// The page map's role for the surface: a choice flow, a part another row's block draws, or a part another row holds
 	// (lib/skeleton-surface-role.mjs).
 	const role = surfaceRole( { pageMap, id: surfaceId ?? scope?.id ?? null, kind: surfaceKind, name: surfaceName, route: surfaceRoute, m, view, postType: facts.decisions.rules?.choiceFlow?.postType } );
-	const cls = makeClassifier( { m, facts, overrides, surface: { slug: surface, kind: surfaceKind, name: surfaceName, commerce, products, saleOf, role, pageMap, formLinks, megaOpeners: megaOpenerMenus( draftLinks?.menuItems ), splitMenu: splitMenuOf( draftLinks?.menuItems ) }, motion, view, scope, formLinkOf, siteLink, blockOfKey: ( k ) => rowOf[ k ]?.block ?? null, unwrapReads: ( e, r, at ) => w.unwrapReads( e, r, at ), absorbInto: ( e, looks ) => w.absorbInto( e, looks ), wordRuns: ( e, boundary ) => w.wordRuns( e, boundary ), settingText: ( ...a ) => w.settingText( ...a ), oneLook: ( e ) => w.oneLook( e ), overlayInto: ( e ) => w.overlayInto( e ) } );
+	const cls = makeClassifier( { m, facts, overrides, surface: { slug: surface, kind: surfaceKind, name: surfaceName, commerce, products, builders, saleOf, role, pageMap, formLinks, megaOpeners: megaOpenerMenus( draftLinks?.menuItems ), splitMenu: splitMenuOf( draftLinks?.menuItems ) }, motion, view, scope, formLinkOf, siteLink, blockOfKey: ( k ) => rowOf[ k ]?.block ?? null, unwrapReads: ( e, r, at ) => w.unwrapReads( e, r, at ), absorbInto: ( e, looks ) => w.absorbInto( e, looks ), wordRuns: ( e, boundary ) => w.wordRuns( e, boundary ), settingText: ( ...a ) => w.settingText( ...a ), oneLook: ( e ) => w.oneLook( e ), overlayInto: ( e ) => w.overlayInto( e ) } );
 	const R = facts.decisions.rules || {};
 	const rows = [];
 	const finder = ( e ) => m.tplFinder( e );
@@ -370,7 +370,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// A product tile (rules.productTile) is always one tile of a loop of them (lib/skeleton-product-tile.mjs), placed as its own
 		// card: `loopItem` lets Fill give it the card rules part-look reads on this page's loop (lib/fill-part-look-modes.mjs::loopCard),
 		// so its pickers, badge, price note and button words follow the draft's cards. A draft key, never in the built tree.
-		top.product && ( node.loopItem = true );
+		'productTile' === r.rule && top.product && ( node.loopItem = true );
 		// It reads its look at the card the tile mounts (lib/skeleton-product-tile.mjs: `card`), the box drawing the card's border,
 		// radius, shadow and tilt; the tile is the loop's cell, which only places the card in the row. A tile with no mounted card reads at itself.
 		// Its row names that card (`cardAt`), so the card's absorbed elements are paired as parts of the card read there, and the node
@@ -721,6 +721,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		...( cls.filterRail ? { filterRail: cls.filterRail.note ? { note: cls.filterRail.note } : { key: cls.filterRail.key, groups: cls.filterRail.groups, notes: cls.filterRail.notes, attributeIds: ctx.railIds || {} } } : {} ),
 		...( cls.productTiles?.tiles.size || cls.productTiles?.notes.length ? { productTiles: { tiles: Object.fromEntries( [ ...cls.productTiles.tiles ].map( ( [ k, p ] ) => [ k, p.draftId ] ) ), notes: cls.productTiles.notes } } : {} ),
 		...( cls.pictureTileGrids?.grids.size || cls.pictureTileGrids?.notes.length ? { pictureTileGrids: { grids: Object.fromEntries( [ ...cls.pictureTileGrids.grids ].map( ( [ k, x ] ) => [ k, x.tiles.length ] ) ), notes: cls.pictureTileGrids.notes } } : {} ),
+		...( cls.pickBuilders?.anchors.size || cls.pickBuilders?.notes.length ? { pickBuilders: { anchors: Object.fromEntries( [ ...cls.pickBuilders.anchors ].map( ( [ k, x ] ) => [ k, x.draftId ] ) ), notes: cls.pickBuilders.notes } } : {} ),
 		...( cls.reviewPlatforms?.regions.size || cls.reviewPlatforms?.notes.length ? { reviewPlatforms: { regions: Object.fromEntries( [ ...cls.reviewPlatforms.regions ].map( ( [ k, x ] ) => [ k, x.platform ] ) ), notes: cls.reviewPlatforms.notes } } : {} ),
 		counts: { inventoryElements: m.els.length, parts: m.els.filter( m.isPart ).length, rows: rows.length, skeletonNodes: count( skeleton ), expandedNodes: count( expandSiteInfoRows( skeleton ) ), low: rows.filter( ( r ) => r.low && ! r.action ).length, removed: rows.filter( ( r ) => [ 'remove', 'absorbed', 'unwrap' ].includes( r.action ) ).length, unresolved: rows.filter( ( r ) => 'unresolved' === r.action ).length, byRule: rows.reduce( ( o, r ) => ( r.rule ? { ...o, [ r.rule ]: ( o[ r.rule ] || 0 ) + 1 } : o ), {} ) },
 		widthAlternatives, problems, paintUnread, partPairing, rows,

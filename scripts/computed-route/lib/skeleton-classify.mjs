@@ -171,7 +171,7 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 			return { ...base, action: r.action, ...( r.into ? { into: r.into } : {} ), ...( r.hostSetting ? { hostSetting: r.hostSetting } : {} ), ...( r.absorbedBy ? { absorbedBy: r.absorbedBy } : {} ), ...( r.overlay ? { overlay: r.overlay } : {} ), candidates: [] };
 		}
 		const C = {};
-		add( C, r.block, 'rule', W.rule, `rule ${ r.rule }: ${ r.reason }`, { attributes: r.attributes, ...( r.wordBound ? { wordBound: r.wordBound } : {} ), ...( r.menu ? { menu: r.menu } : {} ), ...( r.product ? { product: r.product } : {} ), ...( r.product && r.card ? { card: r.card } : {} ), ...( r.split ? { split: r.split } : {} ) } );
+		add( C, r.block, 'rule', W.rule, `rule ${ r.rule }: ${ r.reason }`, { attributes: r.attributes, ...( r.wordBound ? { wordBound: r.wordBound } : {} ), ...( r.menu ? { menu: r.menu } : {} ), ...( r.product ? { product: r.product } : {} ), ...( r.productAttribute ? { productAttribute: r.productAttribute } : {} ), ...( r.product && r.card ? { card: r.card } : {} ), ...( r.split ? { split: r.split } : {} ) } );
 		return { ...finish( C ), ...base, absorb: !! r.absorb };
 	};
 
@@ -333,5 +333,5 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		return { ...finish( C ), stale };
 	}
 
-	return { classify: ( ...a ) => sgsOnly( classify( ...a ), facts.replacedBy, facts.decisions.rules?.coreExceptions || [] ), brandFor, siteInfoKinds, isColumnLabel, briefOnly, wordBoundary, headingSplits, inLine: flow.inLine, pill: flow.pill, timedPopup: rules.timedPopup, drawsChildren: rules.drawsChildren, iconRun: rules.iconRun, siteInfoBrand: rules.siteInfoBrand, commerceRegion: rules.commerceRegion, filterRail: rules.filterRail, productTiles: rules.productTiles, reviewPlatforms: rules.reviewPlatforms, pictureTileGrids: rules.pictureTileGrids, choiceFlow: rules.choiceFlow, widgets: rules.widgets, accordionRun: rules.accordionRun };
+	return { classify: ( ...a ) => sgsOnly( classify( ...a ), facts.replacedBy, facts.decisions.rules?.coreExceptions || [] ), brandFor, siteInfoKinds, isColumnLabel, briefOnly, wordBoundary, headingSplits, inLine: flow.inLine, pill: flow.pill, timedPopup: rules.timedPopup, drawsChildren: rules.drawsChildren, iconRun: rules.iconRun, siteInfoBrand: rules.siteInfoBrand, commerceRegion: rules.commerceRegion, filterRail: rules.filterRail, productTiles: rules.productTiles, pickBuilders: rules.pickBuilders, reviewPlatforms: rules.reviewPlatforms, pictureTileGrids: rules.pictureTileGrids, choiceFlow: rules.choiceFlow, widgets: rules.widgets, accordionRun: rules.accordionRun };
 }
