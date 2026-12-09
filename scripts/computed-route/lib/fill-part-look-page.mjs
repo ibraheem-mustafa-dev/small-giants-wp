@@ -18,6 +18,15 @@
 //   rel       what to return for each match: 'self' (default), 'label', 'wrapper', 'parent', { childIndex, deepest },
 //             { child: matcher, deepest }, { ancestor: matcher }, { sibling: -1 or 1, deepest }, or a list of these applied in turn
 //   minCount  fewer matches than this and the part is not found
+//   fromPart  like from, a part's elements (a part found from another part: a derived locator, lib/part-look-derive.mjs)
+//   expect    each search root must hold exactly this many matches (before pick), else that root gives none: a derived locator's
+//             order holds only where the draft draws as many of the kind as the block does
+//   holderOf  { part, of: 'all' | 'each', holds }: the smallest element strictly holding every element of the part ('all', only
+//             where the part has `holds` elements when given), or for each of them the largest element holding it and no other
+//             ('each': a field's row)
+//   besidePart { part, side: -1 | 1 } with match: for each of the part's elements, its nearest earlier (-1) or later (1) sibling
+//             that satisfies match (a form's heading just before it)
+//   css       elements matching a CSS selector (the block's own markup on a live page; never used on a draft)
 // Matcher keys: tag, inputType ('' is an input with no type), role, autocomplete (tokens, or true for any real token),
 // position (the element's own computed position), paint ('image'), text ('currency', 'count', 'words', 'none'), ownText,
 // square, repeats (a sibling shares its tag and the tags of its children), minChildren, childText (the kinds of text of the
@@ -54,7 +63,7 @@
 // `spec.pins` maps an anchor to { tpl, host }: the anchor is the shown element the draft stamps with that template number in that
 // component (a second read of the same page in another state takes the drawer the first read found). Each located element is
 // returned with its own { tpl, host } stamp.
-export function findPartsInPage( { spec, names, props, pages } ) {
+export function findPartsInPage( { spec, names, props, pages, derive = null } ) {
 	const AMOUNT = /[£$€]\s?\d|\d\s?[£$€]/;
 	// A date on its own or in a line ("12 October 2026", "Sat 7 Nov", "Nov 7", "07/11/2026", "2026-11-07"): a day beside a month, or
 	// a numeric date.
@@ -521,6 +530,30 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 		return null;
 	}
 
+	// The elements holding a part's elements (a locator's holderOf): `all` the smallest element strictly holding every one of them,
+	// `each` for each the largest element holding it and none of the others (none where its parent already holds another).
+	function holdersOf( els, of ) {
+		if ( ! els.length ) {
+			return [];
+		}
+		if ( 'all' === of ) {
+			let a = els[ 0 ].parentElement;
+			while ( a && a !== document.body && ! els.every( ( e ) => a.contains( e ) ) ) {
+				a = a.parentElement;
+			}
+			return a && a !== document.body ? [ a ] : [];
+		}
+		const out = [];
+		for ( const e of els ) {
+			let a = e;
+			while ( a.parentElement && a.parentElement !== document.body && ! els.some( ( o ) => o !== e && a.parentElement.contains( o ) ) ) {
+				a = a.parentElement;
+			}
+			a !== e && shown( a ) && ! out.includes( a ) && out.push( a );
+		}
+		return out;
+	}
+
 	function pickFrom( hits, loc ) {
 		let out = hits;
 		if ( loc.smallest ) {
@@ -545,8 +578,28 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 		if ( memo.has( key ) ) {
 			return memo.get( key );
 		}
+		// A locator that reaches itself through fromPart or holderOf finds nothing rather than looping.
+		memo.set( key, [] );
 		let done;
-		if ( loc.sameAs ) {
+		if ( loc.css ) {
+			try {
+				done = [ ...document.querySelectorAll( loc.css ) ].filter( shown );
+			} catch ( e ) {
+				done = [];
+			}
+		} else if ( loc.holderOf ) {
+			const held = locate( spec.parts[ loc.holderOf.part ] || {}, `p:${ loc.holderOf.part }` );
+			done = undefined === loc.holderOf.holds || held.length === loc.holderOf.holds ? holdersOf( held, loc.holderOf.of ) : [];
+		} else if ( loc.besidePart ) {
+			done = [];
+			for ( const e of locate( spec.parts[ loc.besidePart.part ] || {}, `p:${ loc.besidePart.part }` ) ) {
+				let x = loc.besidePart.side < 0 ? e.previousElementSibling : e.nextElementSibling;
+				while ( x && ! ( shown( x ) && test( x, loc.match ) ) ) {
+					x = loc.besidePart.side < 0 ? x.previousElementSibling : x.nextElementSibling;
+				}
+				x && ! done.includes( x ) && done.push( x );
+			}
+		} else if ( loc.sameAs ) {
 			done = spec.anchors[ loc.sameAs ] ? anchorEls( loc.sameAs ) : locate( spec.parts[ loc.sameAs ], `p:${ loc.sameAs }` );
 		} else if ( loc.any ) {
 			done = [];
@@ -557,14 +610,15 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 				}
 			}
 		} else {
-			const from = loc.from && 'page' !== loc.from ? anchorEls( loc.from ) : [ document.body ];
-			const scope = loc.match?.scope || ( 'page' === ( loc.from || 'page' ) ? 'page' : 'any' );
-			const grouped = from.map( ( root ) => ( loc.self ? [ root ] : descendants( root ) ).filter( ( el ) => {
+			const from = loc.fromPart ? locate( spec.parts[ loc.fromPart ] || {}, `p:${ loc.fromPart }` ) : loc.from && 'page' !== loc.from ? anchorEls( loc.from ) : [ document.body ];
+			const scope = loc.match?.scope || ( ! loc.fromPart && 'page' === ( loc.from || 'page' ) ? 'page' : 'any' );
+			const matched = from.map( ( root ) => ( loc.self ? [ root ] : descendants( root ) ).filter( ( el ) => {
 				if ( [ 'SCRIPT', 'STYLE', 'LINK', 'TEMPLATE', 'NOSCRIPT' ].includes( el.tagName ) || 'x-dc' === el.tagName.toLowerCase() || ! shown( el ) ) {
 					return false;
 				}
 				return ( 'any' === scope || scopeOf( el ) === scope ) && test( el, loc.match );
 			} ) );
+			const grouped = undefined === loc.expect ? matched : matched.map( ( g ) => ( g.length === loc.expect ? g : [] ) );
 			let hits = [];
 			if ( loc.perRoot ) {
 				hits = grouped.flatMap( ( g ) => pickFrom( g, loc ) );
@@ -679,6 +733,108 @@ export function findPartsInPage( { spec, names, props, pages } ) {
 		}
 		return parts.join( '>' );
 	};
+	// Derived locators (lib/part-look-derive.mjs), run on a live page of the block: `derive.selectors` names each part's elements by
+	// the block's own markup (a CSS selector), `seeds` the parts whose locators the caller gave (as `css` locators here), `targets`
+	// the parts with no locator. Each target takes the first locator, in this grammar, that finds exactly its shown elements from a
+	// part already found: inside a found part's elements (by role, kind of text and own text, then looser; its order among them
+	// and how many each holds), holding two or more of them (holderOf all, then each), or beside them (the nearest earlier or later sibling of the
+	// kind). The nearest found part is tried first, and a derived
+	// part is a found part in the next round. Returns { derived: { part: locator }, why: { part: reason } }.
+	function deriveHere( { selectors, seeds, targets, rounds = 3 } ) {
+		const truth = ( name ) => {
+			try {
+				return [ ...document.querySelectorAll( selectors[ name ] ) ].filter( shown );
+			} catch ( e ) {
+				return [];
+			}
+		};
+		const found = new Set( seeds.filter( ( n ) => spec.parts[ n ] && locate( spec.parts[ n ], `p:${ n }` ).length ) );
+		const derived = {};
+		const why = {};
+		const same = ( a, b ) => a.length === b.length && a.every( ( x ) => b.includes( x ) );
+		// A drawing or a picture is told by its tag first: the wrappers a block puts round its icon are no part of the glyph.
+		const GRAPHIC = new Set( [ 'svg', 'img', 'picture', 'canvas', 'video' ] );
+		const signatures = ( e ) => {
+			const tag = e.tagName.toLowerCase();
+			const base = { role: [ roleOf( e ) ] };
+			const list = [ ...( GRAPHIC.has( tag ) ? [ { tag: [ tag ] } ] : [] ), { ...base, text: kindOf( e ), ownText: ownText( e ) }, { ...base, text: kindOf( e ) }, base ];
+			return 'input' === tag ? list.map( ( m ) => ( { ...m, inputType: [ ( e.getAttribute( 'type' ) || '' ).toLowerCase() ] } ) ) : list;
+		};
+		const depth = ( e, a ) => {
+			let d = 0;
+			for ( let x = e; x; x = x.parentElement, d++ ) {
+				if ( x === a ) {
+					return d;
+				}
+			}
+			return Infinity;
+		};
+		for ( let round = 0; round < rounds; round++ ) {
+			let grew = false;
+			for ( const t of targets ) {
+				if ( derived[ t ] || found.has( t ) ) {
+					continue;
+				}
+				const want = truth( t );
+				if ( ! want.length ) {
+					why[ t ] = 'the block draws no shown element of the part on this page';
+					continue;
+				}
+				const near = [ ...found ].map( ( L ) => {
+					const els = locate( spec.parts[ L ], `p:${ L }` );
+					const d = Math.min( ...els.flatMap( ( r ) => [ depth( want[ 0 ], r ), depth( r, want[ 0 ] ), r.parentElement === want[ 0 ].parentElement ? 1 : Infinity ] ).filter( ( x ) => x > 0 ) );
+					return { L, els, d };
+				} ).filter( ( x ) => x.d < Infinity ).sort( ( a, b ) => a.d - b.d );
+				const tries = [];
+				for ( const { L, els } of near ) {
+					if ( want.every( ( e ) => els.some( ( r ) => r !== e && r.contains( e ) ) ) ) {
+						for ( const m of signatures( want[ 0 ] ) ) {
+							const per = els.map( ( r ) => descendants( r ).filter( ( el ) => shown( el ) && test( el, m ) ) );
+							// One count when every found part holds as many of the kind: only then is a count or a position kept.
+							const counts = [ ...new Set( per.map( ( g ) => g.length ).filter( Boolean ) ) ];
+							const one = 1 === counts.length;
+							const at = per.map( ( g ) => g.flatMap( ( el, i ) => ( want.includes( el ) ? [ i ] : [] ) ) );
+							// Every element of the kind is the part: a list of links or buttons stands on its role, a plain box on its count.
+							// A kind with no role (a plain box) stands on its count; a role or a tag stands on itself.
+							const plain = !! m.role && '' === m.role[ 0 ];
+							if ( counts.length && per.every( ( g, i ) => at[ i ].length === g.length ) && ( ! plain || one ) ) {
+								tries.push( { fromPart: L, match: m, perRoot: true, ...( plain ? { expect: counts[ 0 ] } : {} ) } );
+							}
+							const index = at.find( ( a ) => a.length );
+							if ( one && index && 1 === index.length ) {
+								tries.push( { fromPart: L, match: m, perRoot: true, expect: counts[ 0 ], pick: { index: index[ 0 ] } } );
+							}
+						}
+					}
+					// A holder stands on two or more elements it holds: the parent of a single element is where it happens to sit, not a part.
+					els.length > 1 && tries.push( { holderOf: { part: L, of: 'all', holds: els.length } }, { holderOf: { part: L, of: 'each' } } );
+					for ( const side of [ -1, 1 ] ) {
+						if ( want.every( ( e ) => els.some( ( r ) => r.parentElement === e.parentElement && ( side < 0 ? r.compareDocumentPosition( e ) & Node.DOCUMENT_POSITION_PRECEDING : r.compareDocumentPosition( e ) & Node.DOCUMENT_POSITION_FOLLOWING ) ) ) ) {
+							signatures( want[ 0 ] ).forEach( ( m ) => tries.push( { besidePart: { part: L, side }, match: m } ) );
+						}
+					}
+				}
+				const hit = tries.find( ( c, i ) => same( locate( c, `d:${ t }:${ round }:${ i }` ), want ) );
+				if ( hit ) {
+					derived[ t ] = hit;
+					spec.parts[ t ] = hit;
+					memo.set( `p:${ t }`, want );
+					found.add( t );
+					delete why[ t ];
+					grew = true;
+				} else {
+					why[ t ] = near.length ? 'no locator from a found part finds exactly its elements' : 'no found part holds it or sits inside it';
+				}
+			}
+			if ( ! grew ) {
+				break;
+			}
+		}
+		return { derived, why };
+	}
+	if ( derive ) {
+		return deriveHere( derive );
+	}
 	const out = {};
 	for ( const name of names ) {
 		const loc = spec.parts[ name ];

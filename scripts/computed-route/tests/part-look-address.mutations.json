@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/part-look-verify.mjs",
-		"find": "\t\t\t\tif ( product ) {\n\t\t\t\t\tawait page.waitForSelector(",
-		"replace": "\t\t\t\tif ( true ) {\n\t\t\t\t\tawait page.waitForSelector(",
+		"find": "\tif ( product ) {\n\t\tawait page.waitForSelector(",
+		"replace": "\tif ( true ) {\n\t\tawait page.waitForSelector(",
 		"why": "a page with no basket waits 20 seconds a width for basket lines"
 	},
 	{

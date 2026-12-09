@@ -41,6 +41,7 @@ import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { instancePlan, patchOpsFor } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
+import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, withDerived } from './lib/part-look-derive.mjs';
 import { draftProductSlugs } from './lib/template-live-address.mjs';
 import { draftLinksFor } from './lib/draft-link.mjs';
 import { signInFilesOf } from './lib/skeleton-commerce-region.mjs';
@@ -233,7 +234,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			controls.why && notes.push( `${ surface }: the flow opener is not located: ${ controls.why }` );
 		}
 		const builtin = declaredButtons( loc.block );
-		const spec = { anchors: group.anchors, parts: group.parts, shopParts, routeHandlers, rootName: String( mainFile ).replace( /\.dc\.html$/, '' ), ...( group.emptyPins ? { emptyPins: group.emptyPins } : {} ), ...( group.probe ? { probe: group.probe } : {} ) };
+		let spec = { anchors: group.anchors, parts: group.parts, shopParts, routeHandlers, rootName: String( mainFile ).replace( /\.dc\.html$/, '' ), ...( group.emptyPins ? { emptyPins: group.emptyPins } : {} ), ...( group.probe ? { probe: group.probe } : {} ) };
 		const also = ( loc.alsoRead || [] ).map( ( role ) => pages[ role ] ).filter( Boolean );
 		const { rows: blockRowsOf, names } = blockRows( loc.block, db );
 		const blockKey = [ 'woocommerce/cart', 'woocommerce/checkout' ].includes( loc.block ) ? loc.block.split( '/' )[ 1 ] : null;
@@ -244,6 +245,26 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		let stackBelow = {};
 		let signedTabs = null;
 		const guarded = guardRead( { derive, surface, refusals } );
+		// A part with settings and no hand locator is derived from the block's own markup on the copy (lib/part-look-derive.mjs): the
+		// surface's live page, opened as verify opens it, at 1440 (the signed-in views as the seeded customer, given --login and --seed).
+		// A page only a real order opens is not.
+		let derivedParts = null;
+		if ( site && ! noDraft && false !== loc.verify && ( ! loc.signedIn || ( login && seed ) ) ) {
+			const short = loc.block.split( '/' )[ 1 ];
+			const { selectors } = liveSelectorsFor( { parts: lookRowsOf( blockRowsOf, spec ).map( ( r ) => r.css_element ), blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
+			const { seeds, targets } = deriveInputs( { handParts: group.parts, partNames: lookRowsOf( blockRowsOf, spec ).map( ( r ) => r.css_element ), selectors } );
+			const postId = loc.template ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null );
+			const pagePath = livePathOf( { surface, loc, rows, postId, productPath: () => liveProductPath( { site, productSlugs: draftProductSlugs( [ draftRouteOf( entry ) ] ), flowLinked: opensFlow } ) } );
+			const product = seed && false !== loc.basket ? seedOf( fs.readFileSync( seed, 'utf8' ) ) : null;
+			const base = siteUrl( targetOf( site, readTargets() ), REPO );
+			derivedParts = await guarded( () => ( loc.signedIn
+				? deriveOnLiveSignedIn( { base, pagePath, login, orderView: signedInSeedOf( fs.readFileSync( seed, 'utf8' ) ).orderView, selectors, seeds, targets, headed } )
+				: deriveOnLive( { base, pagePath, product: loc.signedIn ? null : product, openDrawer: 'header' === surface, selectors, seeds, targets, headed } ) ) );
+			if ( derivedParts ) {
+				spec = withDerived( spec, derivedParts.derived );
+				log( `${ surface }: ${ Object.keys( derivedParts.derived ).length } of ${ targets.length } parts with no locator derived from the block's markup on ${ site }` );
+			}
+		}
 		if ( noDraft ) {
 			reads = {};
 		} else if ( loc.signedIn && ! pages.signin && ! logicRouteOf( cfg.route ) ) {
@@ -251,7 +272,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		} else if ( loc.signedIn ) {
 			// A one-file draft signs in on its own sign-in route (the entry's route) and lands where its sign-in takes the visitor.
 			const signinRoute = pages.signin ? null : logicRouteOf( cfg.route );
-			const signed = await guarded( () => readSignedInParts( { draftDir: path.resolve( repo, entry.draftDir ), mainFile, signinFile: pages.signin ?? null, signinRoute, spec, parts: group.parts, pages, headed, log } ) );
+			const signed = await guarded( () => readSignedInParts( { draftDir: path.resolve( repo, entry.draftDir ), mainFile, signinFile: pages.signin ?? null, signinRoute, spec, parts: spec.parts, pages, headed, log } ) );
 			if ( ! signed ) {
 				continue;
 			}
@@ -294,7 +315,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 					cfg = { ...cfg, ...way, ...( chosen.init ? { init: chosen.init } : {} ), ...( emptied ? { empty: emptied.empty } : {} ) };
 				}
 			}
-			const got = await guarded( () => readParts( { draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( group.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.clicks ? cfg : null, hover: builtin.map( ( b ) => b.part ), stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => ( r.from?.stackBelow ? [ r.from.stackBelow ] : [] ) ), headed, log } ) );
+			const got = await guarded( () => readParts( { draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.clicks ? cfg : null, hover: builtin.map( ( b ) => b.part ), stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => ( r.from?.stackBelow ? [ r.from.stackBelow ] : [] ) ), headed, log } ) );
 			if ( ! got ) {
 				continue;
 			}
@@ -348,7 +369,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		const result = {
 			surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			build, ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box } ) ) ] ) ) ] ) ),
+			build, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).

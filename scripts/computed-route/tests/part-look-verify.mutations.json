@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/part-look-verify.mjs",
-		"find": "if ( openDrawer ) {\n\t\t\t\t\tawait openBasketDrawer( page );",
-		"replace": "if ( openDrawer ) {\n\t\t\t\t\tawait page.locator( '.sgs-cart__trigger' ).first().click( { timeout: 5000 } ).catch( () => {} );",
+		"find": "if ( openDrawer ) {\n\t\tawait openBasketDrawer( page );",
+		"replace": "if ( openDrawer ) {\n\t\tawait page.locator( '.sgs-cart__trigger' ).first().click( { timeout: 5000 } ).catch( () => {} );",
 		"why": "the header read goes back to clicking the first trigger and ignoring a failure"
 	},
 	{

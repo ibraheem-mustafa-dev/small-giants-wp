@@ -322,6 +322,34 @@ export async function openBasketDrawer( page ) {
 	}
 }
 
+// Opens the live page as a visitor, with the seed's product in the basket when `product` is given, and the header's basket panel
+// open when `openDrawer` is (`openBasketDrawer`: it throws if the panel stays shut). Returns the page.
+export async function openLivePage( page, { base, pagePath, product = null, openDrawer = false } ) {
+	await page.goto( `${ base }/`, { waitUntil: 'load', timeout: 60000 } );
+	if ( product ) {
+		const added = await page.evaluate( async ( { where, fields } ) => {
+			const r = await fetch( where, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams( fields ) } );
+			const cart = await ( await fetch( '/wp-json/wc/store/v1/cart', { credentials: 'same-origin' } ) ).json();
+			return { status: r.status, items: cart.items_count };
+		}, { where: product.path, fields: product.addFields } );
+		if ( ! added.items ) {
+			throw new Error( `the seed's product did not reach the basket on ${ base } (status ${ added.status })` );
+		}
+	}
+	await page.goto( `${ base }${ pagePath }`, { waitUntil: 'load', timeout: 60000 } );
+	await page.waitForLoadState( 'networkidle', { timeout: 30000 } ).catch( () => {} );
+	await page.evaluate( () => document.fonts && document.fonts.ready ).catch( () => {} );
+	if ( openDrawer ) {
+		await openBasketDrawer( page );
+	}
+	// The basket's lines come from the store's own request, in the panel once it is open. A read with no basket has none to wait for.
+	if ( product ) {
+		await page.waitForSelector( '.wc-block-components-product-name, .sgs-cart__item', { state: 'attached', timeout: 20000 } ).catch( () => {} );
+	}
+	await page.waitForTimeout( 1500 );
+	return page;
+}
+
 // Reads the live page at each width: { reads: { part: { width: [ instance ] } }, shown: { part: count at 1440 } }. The page is opened
 // as a visitor with the seed's product in the basket; `chromium` is the browser launcher (tests pass a fake); `openDrawer` opens the header's basket panel first (`openBasketDrawer`: the read fails if it stays shut).
 export async function readLiveSurface( { base, pagePath, selectors, props, product = null, openDrawer = false, headed = false, chromium: given = null } ) {
@@ -333,29 +361,7 @@ export async function readLiveSurface( { base, pagePath, selectors, props, produ
 		for ( const width of WIDTHS ) {
 			const ctx = await browser.newContext( { viewport: { width, height: 900 }, reducedMotion: 'reduce' } );
 			try {
-				const page = await ctx.newPage();
-				await page.goto( `${ base }/`, { waitUntil: 'load', timeout: 60000 } );
-				if ( product ) {
-					const added = await page.evaluate( async ( { where, fields } ) => {
-						const r = await fetch( where, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams( fields ) } );
-						const cart = await ( await fetch( '/wp-json/wc/store/v1/cart', { credentials: 'same-origin' } ) ).json();
-						return { status: r.status, items: cart.items_count };
-					}, { where: product.path, fields: product.addFields } );
-					if ( ! added.items ) {
-						throw new Error( `the seed's product did not reach the basket on ${ base } (status ${ added.status })` );
-					}
-				}
-				await page.goto( `${ base }${ pagePath }`, { waitUntil: 'load', timeout: 60000 } );
-				await page.waitForLoadState( 'networkidle', { timeout: 30000 } ).catch( () => {} );
-				await page.evaluate( () => document.fonts && document.fonts.ready ).catch( () => {} );
-				if ( openDrawer ) {
-					await openBasketDrawer( page );
-				}
-				// The basket's lines come from the store's own request, in the panel once it is open. A read with no basket has none to wait for.
-				if ( product ) {
-					await page.waitForSelector( '.wc-block-components-product-name, .sgs-cart__item', { state: 'attached', timeout: 20000 } ).catch( () => {} );
-				}
-				await page.waitForTimeout( 1500 );
+				const page = await openLivePage( await ctx.newPage(), { base, pagePath, product, openDrawer } );
 				const found = await page.evaluate( readLiveInPage, { selectors, props } );
 				for ( const [ part, r ] of Object.entries( found ) ) {
 					if ( r.instances.length ) {
