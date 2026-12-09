@@ -55,7 +55,7 @@
 	},
 	{
 		"file": "lib/skeleton-context.mjs",
-		"find": ", ...( cal.conditionalParts ? { conditionalParts: cal.conditionalParts } : {} ) } : null;",
+		"find": ", ...( cal.conditionalParts ? { conditionalParts: cal.conditionalParts } : {} ), ...( cal.presence ? { presence: cal.presence } : {} ) } : null;",
 		"replace": " } : null;",
 		"why": "calPartsFor drops the look's conditional parts"
 	},
