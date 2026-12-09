@@ -21,7 +21,7 @@ function templateOfRecord( r, ctx ) {
 	return ctx.template.elements[ key ] ? { key, element: ctx.template.elements[ key ] } : null;
 }
 
-const staticStyle = ( e, name ) => ( e?.style?.static || [] ).find( ( [ n ] ) => n === name )?.[ 1 ] ?? null;
+export const staticStyle = ( e, name ) => ( e?.style?.static || [] ).find( ( [ n ] ) => n === name )?.[ 1 ] ?? null;
 
 // A header the draft pins: `position: sticky` or `fixed` on its own template element.
 function stickyOf( r, ctx ) {
@@ -29,7 +29,7 @@ function stickyOf( r, ctx ) {
 	return /^(?:sticky|fixed)$/.test( String( staticStyle( t?.element, 'position' ) ?? '' ).trim() );
 }
 
-const PINS = /^(?:sticky|fixed)$/;
+export const PINS = /^(?:sticky|fixed)$/;
 
 // The header block and its sticky setting, which headerScrollOf and lib/fill-header-sticky.mjs write.
 export const STICKY_HEADER = { block: 'sgs/site-header', attr: 'headerSticky' };

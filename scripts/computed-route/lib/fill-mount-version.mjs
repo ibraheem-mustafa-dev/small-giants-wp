@@ -32,16 +32,17 @@ export function versionDefaults( folder ) {
 	return out;
 }
 
-// The mount a target's draft element sits in: { component, host (the mount's fact record) }, or null.
-function mountOf( finder, facts, rootComponent ) {
+// The mount a target's draft element sits in: { component, key (the mount's template key), host (its template record) }, or null.
+export function mountOf( finder, facts, rootComponent ) {
 	const p = parseInstanceKey( finder?.tpl );
 	const m = p ? HOST.exec( p.chain[ p.chain.length - 1 ] ) : null;
 	if ( ! m ) {
 		return null;
 	}
 	const outer = 2 === p.chain.length ? rootComponent : p.chain[ p.chain.length - 2 ].replace( /(?:@\d+)?#\d+$/, '' );
-	const host = outer ? facts.elements?.[ templateKey( { dc: outer, tpl: m[ 2 ] } ) ]?.template : null;
-	return host && 'dc-import' === host.tag && host.own?.name === m[ 1 ] ? { component: m[ 1 ], host } : null;
+	const key = outer ? templateKey( { dc: outer, tpl: m[ 2 ] } ) : null;
+	const host = key ? facts?.elements?.[ key ]?.template : null;
+	return host && 'dc-import' === host.tag && host.own?.name === m[ 1 ] ? { component: m[ 1 ], key, host } : null;
 }
 
 // The mount version of every skeleton node whose root target is the control of a versioned component mount:

@@ -419,8 +419,8 @@ export async function fillSurface( o ) {
 		result.writes.push( ...revealed.writes );
 		result.unmapped.push( ...revealed.unmapped );
 		result.notes.push( ...revealed.notes );
-		// A header the draft pins by its own CSS is sticky per tier (lib/fill-header-sticky.mjs).
-		const sticky = stickyHeaderWrites( { nodes, flat, refOf, reads, writes: result.writes } );
+		// A header the draft pins by its own CSS, or by the element that mounts it on the page, is sticky per tier (lib/fill-header-sticky.mjs).
+		const sticky = stickyHeaderWrites( { nodes, flat, refOf, reads, writes: result.writes, facts, rootComponent: intakeParts.rootComponent } );
 		result.writes.push( ...sticky.writes );
 		result.notes.push( ...sticky.notes );
 		// The render's resting turn of an element whose written hover state has no rest pose (a tilt the draft sets by a template

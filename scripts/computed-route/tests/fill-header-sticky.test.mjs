@@ -43,3 +43,48 @@ test( 'negative controls: a header in the flow at every width writes nothing; an
 	const unread = setup( {} );
 	assert.equal( stickyHeaderWrites( unread ).writes.length, 0, 'a header never read writes nothing' );
 } );
+
+// A header drawn as its own component and read through its mount on the page (`Root>Bar@7#0/13#0`): the mount's style pins it.
+const mounted = ( own, host = {}, { name = 'Bar', holes = {} } = {} ) => {
+	const s = setup( own );
+	s.nodes[ 0 ].targets[ 0 ].finder = { tpl: 'Root>Bar@7#0/13#0' };
+	const bound = Object.keys( holes ).length > 0;
+	const facts = { elements: {
+		'Front/7': {
+			template: { tag: 'dc-import', own: { name }, style: { static: Object.entries( host ) }, holes: bound ? [ { id: 'style:top#0', where: 'style:top' }, { id: 'style:position#1', where: 'style:position' } ] : [] },
+			logic: { holes: { 'style:top#0': {}, 'style:position#1': Object.fromEntries( Object.entries( holes ).map( ( [ w, v ] ) => [ w, { v: [ { t: 'string', v } ], n: 1, loop: false } ] ) ) } },
+		},
+		'Other/7': { template: { tag: 'dc-import', own: { name: 'Bar' }, style: { static: [ [ 'position', 'fixed' ] ] }, holes: [] } },
+	} };
+	return { ...s, facts, rootComponent: 'Front' };
+};
+const flow = { 375: 'static', 768: 'static', 1440: 'static' };
+
+test( 'MUST FAIL: a header in the flow of its own component, pinned by the element that mounts it on the page, is sticky', () => {
+	const s = mounted( flow, { position: 'sticky', top: '-32px' } );
+	const out = stickyHeaderWrites( s );
+	assert.deepEqual( s.node.attributes.headerSticky, { desktop: 'on' } );
+	assert.equal( out.writes[ 0 ].how, 'header-sticky' );
+	assert.match( out.notes[ 0 ], /pinned by its mount Front\/7 at 375, 768, 1440/ );
+} );
+
+test( 'MUST FAIL: a mount whose position the draft binds to its code pins the header only at the widths the binding pins', () => {
+	const s = mounted( flow, {}, { holes: { 375: 'static', 768: 'static', 1440: 'sticky' } } );
+	const out = stickyHeaderWrites( s );
+	assert.match( out.notes[ 0 ], /at 1440[)] computes/ );
+	assert.doesNotMatch( out.notes[ 0 ], /375, 768, 1440/ );
+	assert.deepEqual( s.node.attributes.headerSticky, { desktop: 'on', tablet: 'off', mobile: 'off' } );
+} );
+
+test( 'a header that pins itself at a width stays pinned there when its mount is in the flow', () => {
+	const s = mounted( { 375: 'static', 768: 'static', 1440: 'fixed' }, { position: 'relative' } );
+	stickyHeaderWrites( s );
+	assert.deepEqual( s.node.attributes.headerSticky, { desktop: 'on', tablet: 'off', mobile: 'off' } );
+} );
+
+test( 'negative controls: an unpinned mount, a mount with no position, the mount of another component and a header never read write nothing', () => {
+	for ( const s of [ mounted( flow, { position: 'relative' } ), mounted( flow, { top: '0px' } ), mounted( flow, { position: 'sticky' }, { name: 'Promo' } ), mounted( {}, { position: 'sticky' } ) ] ) {
+		assert.equal( stickyHeaderWrites( s ).writes.length, 0 );
+		assert.equal( s.node.attributes.headerSticky, undefined );
+	}
+} );
