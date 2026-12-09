@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "const aboveHolds = layer ? new Map() : ancestorPartHolds( st, rec, target );",
+		"replace": "const aboveHolds = new Map();",
+		"why": "the inner block writes the padding its ancestor's part already holds, the answer text sits twice as far in"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "if ( aboveHolds.has( prop ) && allDrafts[ prop ]",
+		"replace": "if ( ! aboveHolds.has( prop ) && aboveHolds.size && allDrafts[ prop ]",
+		"why": "the inner block leaves every other property to the ancestor and keeps the doubled padding"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "if ( '' !== target?.slot || ! target.finder ) {\n\t\treturn out;",
+		"replace": "if ( ! target.finder ) {\n\t\treturn out;",
+		"why": "a part of the node read at the same element counts as its root"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "for ( let i = rec.parent; null !== i && undefined !== i; i = st.nodes[ i ].parent ) {\n\t\tconst up = st.nodes[ i ];\n\t\tconst ref = refOf( st.flat[ i ] );",
+		"replace": "for ( let i = rec.parent; null !== i && undefined !== i; i = null ) {\n\t\tconst up = st.nodes[ i ];\n\t\tconst ref = refOf( st.flat[ i ] );",
+		"why": "only the direct parent is asked, so a grandparent's part (the accordion's answer padding round an item's text) is missed"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "'' !== x.slot && json( x.finder ) === json( target.finder )",
+		"replace": "'' !== x.slot",
+		"why": "any part of an ancestor holds the node's padding, wherever it reads"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "x.node === ref && ( x.readSlot ?? x.slot ) === t.slot",
+		"replace": "( x.readSlot ?? x.slot ) === t.slot",
+		"why": "another node's write at the same slot name counts"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "x.node === ref && ( x.readSlot ?? x.slot ) === t.slot",
+		"replace": "x.node === ref && x.slot === t.slot",
+		"why": "a value read at the part and written on a setting sitting elsewhere is missed"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "const SUMS = /^padding(?:-(?:top|right|bottom|left))?$/;",
+		"replace": "const SUMS = /^(?:padding|background)/;",
+		"why": "the background (drawn once whatever the nesting) is taken from the inner block too"
+	}
+]

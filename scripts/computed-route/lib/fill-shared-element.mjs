@@ -4,12 +4,15 @@
 // border, padding, clip-path and shadow twice, so the clone drew two nested boxes (a tag drawn double, its padding doubled).
 //   - parentDrawsBox: the node's root element is the one its parent's root reads, and the parent is a node Fill reads.
 //   - BOX_LOOK: the properties that make the box look (background, border and its radii, padding, clip-path, box-shadow).
+//   - ancestorPartHolds: a block above the node already wrote the element's padding on one of its parts read at the node's own
+//     root element (an accordion's answer padding round the answer's text), so the node's root leaves that padding alone.
 //   - rootTwinProps: a part of the block paired to the node's own draft element reads only what the part's settings paint;
 //     rootDefersTo: the root leaves that part the properties only the part's settings paint.
 // Never a block name, a slot name or a pixel value.
 import { snapsOf } from './fill-resolve-state.mjs';
 import { LOOSE } from './resolve.mjs';
 import { paintedProps, longhandsOf } from './css-families.mjs';
+import { refOf } from './tree.mjs';
 
 export const BOX_LOOK = /^(?:background(?:-(?:color|image|clip|origin|position|repeat|size))?|border(?:-(?:top|right|bottom|left)(?:-(?:left|right))?)?(?:-(?:width|style|color|radius))?|padding(?:-(?:top|right|bottom|left))?|clip-path|box-shadow)$/;
 
@@ -27,6 +30,30 @@ export function parentDrawsBox( st, rec, target ) {
 		return false;
 	}
 	return !! st.calFor( parent.name, parent ) && Object.keys( snapsOf( st, up.id ) ).length > 0;
+}
+
+// The padding sides that add up when two nested boxes both paint them.
+const SUMS = /^padding(?:-(?:top|right|bottom|left))?$/;
+
+// The padding a block above the node already wrote on one of its parts that reads the node's own root element (the same
+// finder): the part is a box round the node, so the node writing the same padding on its root would put the text twice as
+// far in. Ancestors are filled before the blocks inside them, so their writes are there to ask. Returns Map( property ->
+// { block, ref, slot, attr } ), empty for a part of the node or where no block above holds the element's padding.
+export function ancestorPartHolds( st, rec, target ) {
+	const out = new Map();
+	if ( '' !== target?.slot || ! target.finder ) {
+		return out;
+	}
+	for ( let i = rec.parent; null !== i && undefined !== i; i = st.nodes[ i ].parent ) {
+		const up = st.nodes[ i ];
+		const ref = refOf( st.flat[ i ] );
+		for ( const t of up.targets.filter( ( x ) => '' !== x.slot && json( x.finder ) === json( target.finder ) ) ) {
+			for ( const w of st.out.writes.filter( ( x ) => x.node === ref && ( x.readSlot ?? x.slot ) === t.slot && SUMS.test( String( x.prop ?? '' ) ) ) ) {
+				out.has( w.prop ) || out.set( w.prop, { block: up.name, ref, slot: t.slot, attr: w.attr } );
+			}
+		}
+	}
+	return out;
 }
 
 // A part of a block the skeleton paired to the node's own draft element that holds the block's other read parts: the draft

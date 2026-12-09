@@ -20,7 +20,7 @@ import { tokenWrites } from './fill-token-ref.mjs';
 import { normalKeywords } from './fill-normal-keywords.mjs';
 import { gutterBaseline } from './fill-gutter.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
-import { BOX_LOOK, parentDrawsBox, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
+import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
 import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
 import { GAP_PROPS, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
@@ -210,6 +210,8 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	const boxed = layer ? new Set() : fillLayerBox( { st, rec, ref, target, snaps, apply } );
 	// A block reading the element its parent reads leaves the box look to the parent (lib/fill-shared-element.mjs).
 	const parentBox = ! layer && parentDrawsBox( st, rec, target );
+	// The padding a block above already wrote on its part round this element (lib/fill-shared-element.mjs::ancestorPartHolds).
+	const aboveHolds = layer ? new Map() : ancestorPartHolds( st, rec, target );
 	// A part read at the node's own draft element reads only what the part's settings paint (lib/fill-shared-element.mjs::rootTwinProps).
 	const twin = layer ? null : rootTwinProps( cal, rec, target );
 	const defers = layer ? null : rootDefersTo( cal, rec, target );
@@ -249,6 +251,11 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		}
 		if ( twin && ! twin.has( prop ) && allDrafts[ prop ] && Object.keys( allDrafts[ prop ] ).length ) {
 			settled( st, rec, ref, { slot, property: prop, value: valueText( allDrafts[ prop ] ), widths: Object.keys( allDrafts[ prop ] ).map( Number ), reason: 'root-held', detail: `this draft element is the block's root too, and no setting of ${ target.slot } paints ${ prop }: the root target reads it once` } );
+			continue;
+		}
+		if ( aboveHolds.has( prop ) && allDrafts[ prop ] && Object.keys( allDrafts[ prop ] ).length ) {
+			const by = aboveHolds.get( prop );
+			settled( st, rec, ref, { slot, property: prop, value: valueText( allDrafts[ prop ] ), widths: Object.keys( allDrafts[ prop ] ).map( Number ), reason: 'parent-held', detail: `${ by.block } ${ by.ref } wrote this draft element's ${ prop } on its part "${ by.slot }" (${ by.attr }), a box round this block, so writing it here too would double it` } );
 			continue;
 		}
 		if ( parentBox && BOX_LOOK.test( prop ) && allDrafts[ prop ] && Object.keys( allDrafts[ prop ] ).length ) {
