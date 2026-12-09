@@ -18,6 +18,7 @@ import { setAttr } from './tree.mjs';
 import { sideAt, tierObject } from './fill-form-inset.mjs';
 import { isFloating } from './skeleton-footer-slots.mjs';
 import { LOOSE } from './resolve.mjs';
+import { paintedProps } from './css-families.mjs';
 
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -26,7 +27,7 @@ const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
 // The setting of a calibration that paints padding at `slot`, or null.
 export function paddingSetting( cal, slot ) {
-	const hit = Object.entries( cal?.settings || {} ).find( ( [ , s ] ) => 'padding' === s?.property && LOOSE( s.slot ) === LOOSE( slot ) );
+	const hit = Object.entries( cal?.settings || {} ).find( ( [ , s ] ) => paintedProps( s ).includes( 'padding' ) && LOOSE( s.slot ) === LOOSE( slot ) );
 	return hit ? hit[ 0 ] : null;
 }
 
