@@ -22,5 +22,8 @@
 	{"file":"lib/skeleton-rules.mjs", "find":"product: hit.draftId, productAttribute: R.pickBuilder.productAttribute,", "replace":"product: hit.draftId,", "why":"the buy box carries the product in its own setting"},
 	{"file":"lib/skeleton-classify.mjs", "find":"...( r.productAttribute ? { productAttribute: r.productAttribute } : {} ), ", "replace":"", "why":"the verdict's product setting reaches the candidate"},
 	{"file":"lib/skeleton-write-content.mjs", "find":"const productAttr = top?.productAttribute ?? 'productId';", "replace":"const productAttr = 'productId';", "why":"the carried id lands in the verdict's setting"},
-	{"file":"lib/skeleton-propose.mjs", "find":"'productTile' === r.rule && top.product && ( node.loopItem = true );", "replace":"top.product && ( node.loopItem = true );", "why":"a buy box is no product tile's loop item"}
+	{"file":"lib/skeleton-propose.mjs", "find":"'productTile' === r.rule && top.product && ( node.loopItem = true );", "replace":"top.product && ( node.loopItem = true );", "why":"a buy box is no product tile's loop item"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "rule.showPrice && AMOUNT.test( [ adder, ...below( adder ) ].map( ( x ) => x.words ?? '' ).join( ' ' ) ) && ( attributes[ rule.showPrice ] = true );", "replace": "", "why": "the button's amount is never shown"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "rule.showPrice && AMOUNT.test( [ adder, ...below( adder ) ].map( ( x ) => x.words ?? '' ).join( ' ' ) ) && ( attributes[ rule.showPrice ] = true );", "replace": "rule.showPrice && AMOUNT.test( inside.map( ( x ) => x.words ?? '' ).join( ' ' ) ) && ( attributes[ rule.showPrice ] = true );", "why": "any amount in the builder (a pack tile's price) shows the price on the button"},
+	{"file": "data/skeleton-decisions.json", "find": "\"showPrice\": \"addToCartShowPrice\",", "replace": "", "why": "the rule names no setting for the button's amount"}
 ]

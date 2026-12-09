@@ -107,6 +107,13 @@ test( 'words the logic prints on the add control are no label', () => {
 	assert.equal( all( run( els ).skeleton, 'sgs/buybox' )[ 0 ].attributes.addToCartLabel, undefined );
 } );
 
+test( 'an add control whose shown words carry the total shows the price on the buy box\'s button; one with no amount does not', () => {
+	const els = builder().map( ( e ) => ( 'Root/23#0' === e.key ? { ...e, words: 'Subscribe · £19.35', srcOwnText: '{{ addLabel }}' } : e ) );
+	const a = all( run( els ).skeleton, 'sgs/buybox' )[ 0 ].attributes;
+	assert.deepEqual( [ a.addToCartShowPrice, a.addToCartLabel ], [ true, undefined ], 'printed words show the amount and are no label' );
+	assert.equal( all( run( builder() ).skeleton, 'sgs/buybox' )[ 0 ].attributes.addToCartShowPrice, undefined, 'the pack tiles\' prices are not the button\'s' );
+} );
+
 test( 'negative: a loop that leaves out a term, or no add control, keeps the draft\'s blocks and says why', () => {
 	const short = run( builder( { drop: 'Fig' } ) );
 	assert.equal( all( short.skeleton, 'sgs/buybox' ).length, 0 );

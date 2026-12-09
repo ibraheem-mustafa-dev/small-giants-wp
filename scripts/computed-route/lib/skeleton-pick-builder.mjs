@@ -27,6 +27,8 @@ import { handlerNamed } from './skeleton-picture-tiles.mjs';
 
 const norm = ( s ) => String( s ?? '' ).normalize( 'NFKC' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
+// An amount of money in words (`£19.35`, `19.35 €`).
+const AMOUNT = /[£$€]\s?\d|\d\s?[£$€]/;
 // An element's own words as the draft writes them, not a value the logic prints.
 const literal = ( e ) => ( norm( e.words ) && ! /\{\{/.test( e.srcOwnText ?? '' ) ? String( e.words ).replace( /\s+/g, ' ' ).trim() : '' );
 // The click handler on the element's own tag, never one of its children's (a snippet cut short inside the tag is all tag).
@@ -136,6 +138,8 @@ export function pickBuilders( { m, products, rule, add } ) {
 		inside.some( ( x ) => MEDIA_SELF_TAGS.has( x.tag ) ) || Object.assign( attributes, rule.noPicture || {} );
 		const label = literal( adder ) || below( adder ).map( literal ).filter( Boolean ).join( ' ' );
 		label && rule.label && ( attributes[ rule.label ] = label );
+		// A button whose shown words carry an amount (the logic prints the total into it) shows the price on the buy box's button.
+		rule.showPrice && AMOUNT.test( [ adder, ...below( adder ) ].map( ( x ) => x.words ?? '' ).join( ' ' ) ) && ( attributes[ rule.showPrice ] = true );
 		// Each group's heading and hint: the literal words of its piece outside its loop, in the draft's order.
 		const headings = Object.fromEntries( pieces.filter( ( x ) => x.group ).flatMap( ( x ) => {
 			const loopEls = new Set( x.items.flatMap( ( it ) => [ it, ...below( it ) ] ) );

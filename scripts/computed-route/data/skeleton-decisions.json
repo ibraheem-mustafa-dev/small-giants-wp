@@ -207,6 +207,7 @@
 			"productAttribute": "buyboxProductId",
 			"noPicture": { "pickHideGallery": true },
 			"label": "addToCartLabel",
+			"showPrice": "addToCartShowPrice",
 			"headings": "pickGroupHeadings",
 			"taxonomyPrefix": "pa_",
 			"reason": "a part of a page that is not a WooCommerce page whose loops show every choice of one catalogue product with a pick group (a choice the shopper picks several of to fill a pack), beside the control that adds to the basket, is that product's buy box in Pick a set mode, bound to the product the site build made for it, whose attributes and flags the catalogue step writes through the plugin (Spec 27 FR-27-PS1, Spec 48 FR-48-105); found by structure and by the catalogue (lib/skeleton-pick-builder.mjs), never by a draft's words; the draft's pieces are absorbed, because the buy box draws the groups, pack tiles, summary and add button, and the builder's heading and lead outside every piece keep their own blocks (2026-12-09)"
