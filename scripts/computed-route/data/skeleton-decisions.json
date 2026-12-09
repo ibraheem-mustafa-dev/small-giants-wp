@@ -22,6 +22,11 @@
 			"pieces": "a worded child is part of the text only when its computed display is one of flowDisplays at every width it shows at, it is no painted pill (a border, or a fill with padding) and no click control (a button, or a handler that reaches no one page): otherwise the element is a wrapper, its own words are text children in the draft's order and the child is its own block (lib/skeleton-inline-flow.mjs). In a heading only a pill or a control beside one run of words splits off, and the words stay the heading at its level",
 			"reason": "an element whose own words sit beside inline phrasing children (a bold lead-in, a link inside a sentence, a price above a smaller note) is one text block holding every word in order as rich text: bold and italic children keep their format, a link its resolved address, a child in its own type or on its own line keeps its words and is a handover row naming what the rich text loses (structural.inlineHeading.ownTypeProps and boxDisplays). Built as a wrapper it held only the children and lost its own words. Only an element of words is claimed (no tag-map block, or the paragraph's: a link or button is the button block's, a quote the quote's); an element with no words of its own loses nothing as a wrapper"
 		},
+		"bodyText": {
+			"maxSizePx": 17,
+			"belowWeight": 600,
+			"reason": "words with no tag-map block (a span, div or b) inside the generic wrapper (block_composition: wrapper-shell), set as running text at every width they render (no font family declared on them or on any element between them and the surface root, a weight under belowWeight, no capitals or tracking from rules.label.minTrackingEm, a size at most maxSizePx, which is rules.cardHeading.minSizePx, the size a card title starts at) and in no painted box, are the text block (sgs/text): nothing in their facts reads as a heading or a label. Words in a face of their own, bold, larger or painted stay with the finaliser, which weighs heading, label and text"
+		},
 		"linkList": {
 			"minLinks": 2,
 			"arrangement": "stacked",
@@ -633,8 +638,16 @@
 				"attributes": { "dot": true },
 				"reason": "a dot that leads a label's words (its only child, a round marker with a fill of its own at the start of its content) is the label's own dot, so the dot setting is on and the dot's look is read at the label's dot layer; a line of words led by such a dot, on one line and alone among its siblings, is a label whatever its length or case (stacked rows of a dot and words stay one list, Bean 2026-10-19)"
 			},
-			"reason": "a short run of words set in capitals, wide tracking or a pill is a kicker, eyebrow or pill, and a single line led by a dot is a status label: sgs/label; never a control the visitor operates (a button, a click handler, a pressed or expanded state) and never a bare number",
+			"beforeHeading": {
+				"maxWords": 10,
+				"reason": "a short run of words (at most maxWords, holding a letter) placed directly before a heading element among its own siblings introduces that heading: it is the heading's kicker or eyebrow (block_capabilities: sgs/label lists kicker and eyebrow), whatever its case, face or size; found by the sibling order alone (2026-12-09, from the finaliser's answers: every such line was a label)"
+			},
+			"reason": "a short run of words set in capitals, wide tracking or a pill is a kicker, eyebrow or pill, a short line directly before a heading is that heading's kicker (beforeHeading), and a single line led by a dot is a status label: sgs/label; never a control the visitor operates (a button, a click handler, a pressed or expanded state) and never a bare number",
 			"block": "sgs/label"
+		},
+		"figureText": {
+			"block": "sgs/text",
+			"reason": "an element whose words are a figure (a price, a count, a measurement: at least one digit and no letter) in no painted box (no fill, border or shadow), inside the generic wrapper (block_composition: wrapper-shell) or at the root, is plain text (sgs/text): never a heading or a label (rules.label never takes a bare number), and a figure in a painted box (a round number badge) stays with the finaliser; a heading element keeps its tag's block, a link or control its own, and a Site Info value (a phone number) its Site Info block (2026-12-09, from the finaliser's answers)"
 		},
 		"clientBuiltSurface": {
 			"reason": "a surface the client already built as a post (a header, drawer or mega menu) follows that post's block tree"

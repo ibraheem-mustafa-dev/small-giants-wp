@@ -758,7 +758,7 @@ test( 'cardHeading: a card\'s bold, larger first text (after its number) is a he
 	const flat = E( 'div', {}, [ E( 'div', { words: 'Same size line', style: 'font-weight:700;font-size:16px' } ), E( 'div', { words: 'Its neighbour', style: 'font-size:16px' } ) ] );
 	const r = run( section( [ grid, flat ] ) );
 	assert.deepEqual( settled( byWords( r, 'Food Service 0' ) ), { block: 'sgs/heading', action: null, rule: 'cardHeading' } );
-	assert.equal( byWords( r, '01' ).rule, null );
+	assert.notEqual( byWords( r, '01' ).rule, 'cardHeading', 'the number before the title is no title (it is plain text by rules.figureText)' );
 	assert.notEqual( byWords( r, 'Same size line' ).rule, 'cardHeading' );
 	const quote = E( 'div', {}, [ E( 'span', { words: '“', style: 'font-weight:800;font-size:60px' } ), E( 'p', { words: 'Reliable every week.', style: 'font-size:18px' } ) ] );
 	assert.notEqual( byWords( run( section( [ quote ] ) ), '“' ).rule, 'cardHeading' );

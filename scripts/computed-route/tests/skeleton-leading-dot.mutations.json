@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "const label = ( caps || pill || line ) && ! hooks.isColumnLabel( e )",
-		"replace": "const label = ( caps || pill ) && ! hooks.isColumnLabel( e )",
+		"find": "const label = ( caps || pill || line || kicker ) && ! hooks.isColumnLabel( e )",
+		"replace": "const label = ( caps || pill || kicker ) && ! hooks.isColumnLabel( e )",
 		"why": "a line led by a dot is no label: it stays a text that drops its dot"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "( ! line && m.words( e ).split( ' ' ).length > ( R.label?.maxWords ?? 4 ) )",
-		"replace": "( m.words( e ).split( ' ' ).length > ( R.label?.maxWords ?? 4 ) )",
+		"find": "( ! line && ! kicker && m.words( e ).split( ' ' ).length > ( R.label?.maxWords ?? 4 ) )",
+		"replace": "( ! kicker && m.words( e ).split( ' ' ).length > ( R.label?.maxWords ?? 4 ) )",
 		"why": "a dot line longer than a kicker is refused by the kicker's word cap"
 	},
 	{

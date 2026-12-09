@@ -115,7 +115,7 @@ export function isMarker( e, m, D, view = recordView( null ) ) {
 	return !! p && ( !! m.words( p ) || m.blockKids( p ).some( ( k ) => k !== e && String( k.allText ?? m.words( k ) ).trim() ) );
 }
 // A length in px, with rem and em read against a 16px root (the draft's declared lengths); null for anything else.
-function lengthPx( v ) {
+export function lengthPx( v ) {
 	const n = /^(-?[\d.]+)(px|rem|em)$/.exec( String( v ?? '' ).trim() );
 	if ( ! n ) {
 		return null;
@@ -124,7 +124,7 @@ function lengthPx( v ) {
 }
 // A font weight as a number: keywords as CSS maps them (normal 400, bold and bolder 700, lighter 300).
 const WEIGHT_WORDS = { normal: 400, bold: 700, bolder: 700, lighter: 300 };
-function weightOf( v ) {
+export function weightOf( v ) {
 	const t = String( v ?? '' ).trim().toLowerCase();
 	return WEIGHT_WORDS[ t ] ?? ( Number( t ) || null );
 }
@@ -715,6 +715,34 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		} );
 	};
 
+	// A short line of words directly before a heading element among its own siblings is that heading's kicker
+	// (rules.label.beforeHeading): at most maxWords words, holding a letter (a step number before its title is no kicker).
+	const kickerOf = ( e ) => {
+		const K = R.label?.beforeHeading;
+		const words = m.words( e );
+		if ( ! K || ! /\p{L}/u.test( words ) || words.split( ' ' ).length > ( K.maxWords ?? 10 ) ) {
+			return false;
+		}
+		const sibs = m.blockKids( m.byKey[ e.parentKey ] || { key: null } );
+		const at = sibs.indexOf( e );
+		return at >= 0 && HEADING.test( sibs[ at + 1 ]?.tag ?? '' );
+	};
+	// Words that are a figure (at least one digit, no letter), a leaf whose tag maps to the text block or to none, in no
+	// painted box, under the generic wrapper or at the root, that no Site Info kind claims: plain text (rules.figureText).
+	const PAINT = [ 'background', 'border', 'shadow' ];
+	const figureText = ( { e, st, kidsB, parentBlock } ) => {
+		const words = m.words( e );
+		const own = facts.tagMap[ e.tag ]?.core_block_slug;
+		if ( ! R.figureText || ! /\d/.test( words ) || /\p{L}/u.test( words ) || kidsB.length || HEADING.test( e.tag ) || 'a' === e.tag || 'label' === e.tag || interactive( e ) ) {
+			return false;
+		}
+		if ( ( own && own !== facts.tagMap.p?.core_block_slug ) || ( parentBlock && ! facts.wrapperShells.includes( parentBlock ) ) || hooks.siteInfoKinds( e ).size ) {
+			return false;
+		}
+		const looks = paintsBox( e, { declared: st, parent: m.byKey[ e.parentKey ] ?? null, children: m.kids( e ).length, uaPadding: m.uaPadding } );
+		return ! PAINT.some( ( l ) => looks[ l ] );
+	};
+
 	// The link source a Site Info kind becomes on a link (tel: is phone, a maps host is directions), or null.
 	const linkKindOf = ( e ) => {
 		const kinds = [ ...hooks.siteInfoKinds( e ) ].map( ( [ k ] ) => k );
@@ -1051,12 +1079,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			return v( 'cardAction', { block: R.cardAction?.block, ...link, attributes: { label: m.words( e ).trim(), ...( arrow ? { ...arrow } : {} ), ...( keep ? {} : R.cardAction?.cue ?? {} ), ...link.attributes } } );
 		},
 		// A short run of words: the first in a header or footer row's column heads it; set in capitals, wide tracking or a
-		// pill it is a kicker. A control the visitor operates and a bare number are neither.
+		// pill it is a kicker, and so is a short line directly before a heading. A control the visitor operates and a bare number are neither.
 		( { e, st, kidsB } ) => {
 			// Its only children may be bare decorations (a marker dot), which the label, a leaf, absorbs. A line led by a dot
 			// (dotLine) is a label whatever its length or case: the dot is the label's own (rules.label.leadingDot).
 			const line = !! R.label?.leadingDot && dotLine( e );
-			if ( kidsB.some( ( k ) => ! bare( k ) ) || ! m.words( e ) || HEADING.test( e.tag ) || 'a' === e.tag || interactive( e ) || numberOnly( e ) || ( ! line && m.words( e ).split( ' ' ).length > ( R.label?.maxWords ?? 4 ) ) ) {
+			const kicker = kickerOf( e );
+			if ( kidsB.some( ( k ) => ! bare( k ) ) || ! m.words( e ) || HEADING.test( e.tag ) || 'a' === e.tag || interactive( e ) || numberOnly( e ) || ( ! line && ! kicker && m.words( e ).split( ' ' ).length > ( R.label?.maxWords ?? 4 ) ) ) {
 				return null;
 			}
 			const heading = headsRowColumn( e ) && v( 'columnHeading', { block: R.columnHeading?.block } );
@@ -1072,7 +1101,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// A label whose words a dot leads draws that dot as its own (the dot setting on): the absorbed dot is read at the label's
 			// dot layer (lib/skeleton-conserve-slots.mjs::absorbedSlots).
 			const dotted = R.label?.leadingDot && leadingDot( e ) ? { attributes: structuredClone( R.label.leadingDot.attributes ), wordsOwn: true } : {};
-			const label = ( caps || pill || line ) && ! hooks.isColumnLabel( e ) && v( 'label', { block: R.label?.block, ...dotted } );
+			const label = ( caps || pill || line || kicker ) && ! hooks.isColumnLabel( e ) && v( 'label', { block: R.label?.block, ...dotted, ...( kicker && ! ( caps || pill || line ) ? { reason: R.label.beforeHeading.reason } : {} ) } );
 			if ( label ) {
 				return label;
 			}
@@ -1080,6 +1109,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		},
 		// The bold, larger first text of a card (not a link) titles it.
 		( { e, st } ) => ( headsCard( e, st ) ? v( 'cardHeading', { block: R.cardHeading?.block } ) : null ),
+		// A figure (a digit and no letter) in no painted box is plain text (rules.figureText).
+		( x ) => ( figureText( x ) ? v( 'figureText', { block: R.figureText?.block } ) : null ),
 	];
 
 	// Whether an ancestor in the element's template parent chain is a form element (a `<form>`, its real tag).
