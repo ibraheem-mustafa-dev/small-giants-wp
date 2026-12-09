@@ -2290,7 +2290,16 @@
 			],
 			"filledShows": [
 				"item"
-			]
+			],
+			"_ownersComment": "Of several basket blocks in one post (a header's pill button for desktop and its icon button for smaller screens, both opening the one drawer), a setting read from a part rooted at an owner anchor goes only to the blocks that draw that anchor: the block holds the value at some device (lib/part-look-instances.mjs). Every other setting is the one drawer's and goes to every block.",
+			"owners": {
+				"trigger": {
+					"triggerStyle": "pill"
+				},
+				"iconTrigger": {
+					"triggerStyle": "icon"
+				}
+			}
 		},
 		"buybox": {
 			"anchors": {

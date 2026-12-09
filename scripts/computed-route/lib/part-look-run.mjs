@@ -220,11 +220,11 @@ export function readSavedBlock( { site, postId, block } ) {
 	return blockAttrsIn( r.stdout, block );
 }
 
-// The first `<!-- wp:<block> {json} -->` of a post's content: { attrs, count } (count: how many of the block the post holds).
+// Every `<!-- wp:<block> {json} -->` of a post's content, in order: { attrs (the first block's), count, all (each block's) }.
 export function blockAttrsIn( content, block ) {
-	const re = new RegExp( `<!-- wp:${ block.replace( '/', '\\/' ) } (\\{.*?\\}) ?\\/?-->`, 'gs' );
-	const all = [ ...content.matchAll( re ) ];
-	return { attrs: all.length ? JSON.parse( all[ 0 ][ 1 ] ) : {}, count: all.length };
+	const re = new RegExp( `<!-- wp:${ block.replace( '/', '\\/' ) }(?: (\\{.*?\\}))? ?\\/?-->`, 'gs' );
+	const all = [ ...content.matchAll( re ) ].map( ( m ) => ( m[ 1 ] ? JSON.parse( m[ 1 ] ) : {} ) );
+	return { attrs: all[ 0 ] ?? {}, count: all.length, all };
 }
 
 // The hand-written Custom CSS a block's saved settings hold: attribute count, rule count (one per `{`) and bytes.
@@ -242,11 +242,12 @@ export function assertMayWrite( site, targets = readTargets() ) {
 	assertSiteContact( { site, targets } );
 }
 
-// Writes settings to one block of a post on a scratch copy through scripts/local-wp/patch-block-attrs.py (it backs the post up
-// first). `set` is { attr: value }; `unset` a list of attribute names.
-export function patchBlock( { site, postId, block, set = {}, unset = [], file, dryRun = false } ) {
+// Writes settings to a post's block on a scratch copy through scripts/local-wp/patch-block-attrs.py (it backs the post up first).
+// `set` is { attr: value } and `unset` a list of attribute names for the post's one block of the type; `ops`
+// (lib/part-look-instances.mjs patchOpsFor) addresses each of several.
+export function patchBlock( { site, postId, block, set = {}, unset = [], ops = null, file, dryRun = false } ) {
 	assertMayWrite( site );
-	const ops = [ { match: '*', block, ...( Object.keys( set ).length ? { set } : {} ), ...( unset.length ? { unset } : {} ) } ];
+	ops ??= [ { match: '*', block, ...( Object.keys( set ).length ? { set } : {} ), ...( unset.length ? { unset } : {} ) } ];
 	fs.mkdirSync( path.dirname( file ), { recursive: true } );
 	fs.writeFileSync( file, JSON.stringify( ops, null, '\t' ) );
 	const args = [ path.join( REPO, 'scripts', 'local-wp', 'patch-block-attrs.py' ), '--site', site, '--post', String( postId ), '--patch', file, ...( dryRun ? [ '--dry-run' ] : [] ) ];

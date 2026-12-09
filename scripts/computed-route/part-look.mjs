@@ -39,6 +39,7 @@ import { openDb } from './lib/db.mjs';
 import { buildLook, lookRowsOf, tableSelector } from './lib/fill-part-look.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
+import { instancePlan, patchOpsFor } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
 import { draftProductSlugs } from './lib/template-live-address.mjs';
 import { draftLinksFor } from './lib/draft-link.mjs';
@@ -346,14 +347,22 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
 			build, ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box } ) ) ] ) ) ] ) ),
 		};
-		if ( compare || write ) {
+		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
+		// draws (lib/part-look-instances.mjs).
+		const planOf = () => {
 			const saved = readSavedBlock( { site, postId: result.postId, block: loc.block } );
+			return { saved, plan: instancePlan( { blocks: saved.all, spec, owners: group.owners, writes: build.writes, rows: blockRowsOf } ) };
+		};
+		if ( compare || write ) {
+			const { saved, plan } = planOf();
 			if ( saved.count > 1 ) {
-				notes.push( `${ surface }: post ${ result.postId } holds ${ saved.count } ${ loc.block } blocks; the first was read` );
+				notes.push( `${ surface }: post ${ result.postId } holds ${ saved.count } ${ loc.block } blocks; each takes the settings of the parts it draws` );
+				const unplaced = plan.unplaced( build.writes.map( ( w ) => w.attr ) );
+				unplaced.length && notes.push( `${ surface }: no ${ loc.block } block draws the part of ${ unplaced.join( ', ' ) }, so they are not written` );
 			}
 			result.customCss = customCssOf( saved.attrs );
 			if ( compare ) {
-				result.compare = compareSettings( { writes: build.writes, settings: build.settings, saved: saved.attrs, lookAttrs: lookRows.map( ( r ) => r.attr_name ), site: snapshot } );
+				result.compare = compareSettings( { writes: build.writes, settings: build.settings, saved: plan.view.attrs, lookAttrs: lookRows.map( ( r ) => r.attr_name ), site: snapshot } );
 			}
 		}
 		// A surface whose page needs what a run cannot open (the order confirmation shows only at a real order's address) is read,
@@ -379,8 +388,12 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		}
 		if ( write ) {
 			const picked = build.writes.filter( ( w ) => ! only || only.includes( w.attr ) || only.includes( w.companionOf ) );
-			const set = mergeKeyWrites( picked, picked.some( ( w ) => w.attr.includes( '.' ) ) ? readSavedBlock( { site, postId: result.postId, block: loc.block } ).attrs : {} );
-			result.written = { site, count: Object.keys( set ).length, output: Object.keys( set ).length ? patchBlock( { site, postId: result.postId, block: loc.block, set, file: path.join( outDir, `patch-${ surface }.json` ), dryRun } ) : 'nothing to write on this surface' };
+			const { saved, plan } = planOf();
+			const top = ( attr ) => attr.split( '.' )[ 0 ];
+			const perBlock = ( saved.count ? saved.all : [ {} ] ).map( ( attrs, i ) => ( { set: mergeKeyWrites( picked.filter( ( w ) => plan.takes( top( w.attr ), i ) ), attrs ), unset: [] } ) );
+			const ops = patchOpsFor( { block: loc.block, blocks: saved.all, perBlock } );
+			const count = new Set( perBlock.flatMap( ( p ) => Object.keys( p.set ) ) ).size;
+			result.written = { site, count, output: ops.length ? patchBlock( { site, postId: result.postId, block: loc.block, ops, file: path.join( outDir, `patch-${ surface }.json` ), dryRun } ) : 'nothing to write on this surface' };
 		}
 		if ( verifies ) {
 			const short = loc.block.split( '/' )[ 1 ];
@@ -388,12 +401,17 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			const base = siteUrl( targetOf( site, readTargets() ), REPO );
 			const product = seed && false !== loc.basket && ! loc.signedIn ? seedOf( fs.readFileSync( seed, 'utf8' ) ) : null;
 			let n = 0;
+			let verifyPlan = null;
 			result.verify = await verifySurface( {
 				buildInputs: { block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ), faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null },
 				built: build,
 				readLive: () => ( loc.signedIn ? readLiveSignedIn( { base, pagePath: pagePathOf(), login: signedIn.login, orderView: signedIn.orderView, selectors: live.selectors, props: READ_PROPS, headed } ) : readLiveSurface( { base, pagePath: pagePathOf(), selectors: live.selectors, props: READ_PROPS, product, openDrawer: 'header' === surface, headed } ) ),
-				patch: async ( { set, unset } ) => patchBlock( { site, postId: result.postId, block: loc.block, set, unset, file: path.join( outDir, `patch-verify-${ surface }-${ ++n }.json` ) } ),
-				readSaved: async () => readSavedBlock( { site, postId: result.postId, block: loc.block } ).attrs,
+				// One read before the first write: a setting the blocks held differently is put back as each held it.
+				patch: async ( { set, unset } ) => {
+					const { saved, plan } = ( verifyPlan ??= planOf() );
+					return patchBlock( { site, postId: result.postId, block: loc.block, ops: patchOpsFor( { block: loc.block, blocks: saved.all, perBlock: plan.split( set, unset ) } ), file: path.join( outDir, `patch-verify-${ surface }-${ ++n }.json` ) } );
+				},
+				readSaved: async () => ( verifyPlan ??= planOf() ).plan.view.attrs,
 				selectorsNone: live.none, selectors: live.selectors, log,
 			} );
 			failures.push( ...result.verify.failures.map( ( f ) => `${ surface }: ${ f }` ) );

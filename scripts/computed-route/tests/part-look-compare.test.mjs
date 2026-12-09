@@ -80,7 +80,7 @@ test( 'a block\'s saved attributes are read from its comment, and its Custom CSS
 	assert.equal( attrs.sgsItemGap, '16px' );
 	assert.equal( count, 1 );
 	assert.deepEqual( customCssOf( attrs ), { attributes: 1, rules: 2, bytes: 12 } );
-	assert.deepEqual( blockAttrsIn( content, 'sgs/cart' ), { attrs: {}, count: 0 } );
+	assert.deepEqual( blockAttrsIn( content, 'sgs/cart' ), { attrs: {}, count: 0, all: [] } );
 } );
 
 test( 'negative control: the write path refuses every site that is not a scratch copy', () => {
