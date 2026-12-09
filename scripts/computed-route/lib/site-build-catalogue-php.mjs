@@ -147,6 +147,13 @@ foreach ( $in as $p ) {
 		$row['menuOrder'] = (int) get_post_field( 'menu_order', $id );
 		// The product's pick-group flags as the plugin reads them (Spec 27 FR-27-PS1); null when the site's plugin has no Pick a set rules.
 		$row['pickFlags'] = class_exists( 'SGS\\Blocks\\Configurator_Groups' ) ? (object) \\SGS\\Blocks\\Configurator_Groups::flags_for_product( $id ) : null;
+		// The pack tiles' words (Spec 27 FR-27-PS1): each term of the product's pack axis by name, with its badge and each-line.
+		$sgs_pax = (string) get_post_meta( $id, '_sgs_pack_size_axis', true );
+		$sgs_tiles = array();
+		foreach ( '' !== $sgs_pax && taxonomy_exists( $sgs_pax ) ? wc_get_product_terms( $id, $sgs_pax, array( 'fields' => 'ids' ) ) : array() as $tid ) {
+			$sgs_tiles[ (string) get_term( $tid, $sgs_pax )->name ] = array( 'badge' => (string) get_term_meta( $tid, '_sgs_term_badge', true ), 'description' => (string) get_term_meta( $tid, '_sgs_term_description', true ) );
+		}
+		$row['packTerms'] = (object) $sgs_tiles;
 		$row['card'] = (object) array( 'badge' => (string) get_post_meta( $id, '_sgs_card_badge', true ), 'note' => (string) get_post_meta( $id, '_sgs_card_price_note', true ), 'label' => (string) get_post_meta( $id, '_sgs_card_cta_label', true ), 'action' => (string) get_post_meta( $id, '_sgs_card_cta_action', true ) );
 	}
 	$out[] = $row;
@@ -377,6 +384,23 @@ foreach ( $steps as $s ) {
 	if ( $p['brand'] && taxonomy_exists( 'product_brand' ) && ! wp_get_object_terms( $id, 'product_brand', array( 'fields' => 'ids' ) ) ) { wp_set_object_terms( $id, array( $p['brand'] ), 'product_brand' ); }
 	foreach ( $p['attributes'] as $a ) {
 		if ( $a['packSize'] && isset( $taxes[ $a['slug'] ] ) ) { update_post_meta( $id, '_sgs_pack_size_axis', $taxes[ $a['slug'] ] ); }
+	}
+	// The pack tiles' words (Spec 27 FR-27-PS1), wherever this step wrote the product's choices: each term of its pack axis takes the
+	// record's badge (_sgs_term_badge) and line under the price (_sgs_term_description), each only where the term has none (a term
+	// is shared by every product of the axis). The record carries both on pack options only (lib/catalogue-read.mjs). A tile's
+	// pieces are the term's name, which the plugin reads when _sgs_pack_units is empty.
+	foreach ( $p['attributes'] as $a ) {
+		if ( ! isset( $taxes[ $a['slug'] ] ) ) { continue; }
+		foreach ( $a['options'] as $o ) {
+			$t = get_term_by( 'name', $o['term'], $taxes[ $a['slug'] ] );
+			$sgs_words = array( '_sgs_term_badge' => (string) ( $o['badge'] ?? '' ), '_sgs_term_description' => (string) ( $o['note'] ?? '' ) );
+			foreach ( $t ? $sgs_words : array() as $k => $v ) {
+				if ( '' !== $v && '' === (string) get_term_meta( $t->term_id, $k, true ) ) {
+					update_term_meta( $t->term_id, $k, sanitize_text_field( $v ) );
+					$done[] = $p['draftId'] . ': ' . $k . ' ' . $v . ' on pack term ' . $o['term'];
+				}
+			}
+		}
 	}
 	// Each attribute's Google variesBy axis on its terms that have none (a value already set is never replaced), so the
 	// product preflight's no_variesby check passes when the product publishes.

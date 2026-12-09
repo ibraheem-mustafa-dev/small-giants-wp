@@ -51,3 +51,22 @@ export function pickNotes( p, s, route ) {
 	}
 	return null === s.pickFlags ? [ `${ p.draftId }: the site's sgs-blocks has no Pick a set rules (SGS\\Blocks\\sgs_picks_sanitise_flags), so the flags of its pick groups are not written` ] : [];
 }
+
+// The words a pack tile prints from its term, read from the record's pack attribute: { badge, description }, each only where the
+// record has one.
+const tileWords = ( o ) => Object.fromEntries( [ [ 'badge', o.badge || '' ], [ 'description', o.note || '' ] ].filter( ( [ , v ] ) => v ) );
+
+// What a found product's pack tiles lack of the record (Spec 27 FR-27-PS1): [ text ], one per term missing a word the record has.
+// A term already holding a word keeps it (the write fills only an empty one), and a read from before the step gathered the tiles
+// (no `packTerms` key) compares nothing.
+export function packTileLacks( p, s ) {
+	const pack = ( p.attributes || [] ).find( ( a ) => a.packSize );
+	if ( ! pack || ! s || ! ( 'packTerms' in s ) ) {
+		return [];
+	}
+	const held = Object.fromEntries( Object.entries( s.packTerms || {} ).map( ( [ k, v ] ) => [ decodeName( k ), v ] ) );
+	return pack.options.flatMap( ( o ) => {
+		const want = Object.entries( tileWords( o ) ).filter( ( [ k ] ) => ! held[ o.term ]?.[ k ] );
+		return want.length ? [ `the ${ want.map( ( [ k, v ] ) => `${ k } ${ v }` ).join( ', ' ) } of its ${ o.term } pack tile` ] : [];
+	} );
+}

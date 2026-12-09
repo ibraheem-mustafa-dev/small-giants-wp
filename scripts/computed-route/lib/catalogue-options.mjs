@@ -10,7 +10,8 @@
 //     computed `[key]` property of a local helper is followed to each call of the helper), each element giving one
 //     option: its value (what the setter writes), label (the element's `name`, else the value), price (a field a
 //     currency formatter in the callback is handed, or the value itself when the callback formats it as money),
-//     swatch (a `#rgb` field) and badge (another short text field).
+//     swatch (a `#rgb` field), badge (another short text field) and note (a field of an amount with words after it, a pack's
+//     `£1.19 each`).
 // A key the setters write only literals to is a switch (`sub: true` / `sub: false`); its price effect is a test on it
 // whose arms are `x * n` and `x`. A key whose first value is an array is a multi-choice; a key counted up and down
 // (`qty: S.qty + 1`) is the quantity, which WooCommerce holds itself; any other key's options are unread.
@@ -22,6 +23,8 @@ import { initialStateObject } from './intake-state-objects.mjs';
 const ADD = new Set( [ 'add', 'push', 'unshift' ] );
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const CURRENCY = /^[£$€¥₹]/;
+// An amount with words after it (`£1.19 each`): a line the option prints under its price.
+const AMOUNT_WORDS = /^[£$€¥₹]\s?\d[\d.,]*\s+\S/;
 const callee = ( c ) => ( 'MemberExpression' === c?.callee?.type && ! c.callee.computed ? c.callee.property.name : null );
 const parentOf = ( src, n ) => src.idx.parent.get( n );
 const inside = ( src, node ) => src.idx.all.filter( ( n ) => n.start >= node.start && n.end <= node.end );
@@ -170,7 +173,7 @@ export function bindingName( src, node ) {
 	return 'VariableDeclarator' === up?.type && 'Identifier' === up.id.type ? up.id.name : null;
 }
 
-// One option list element read: { value, label, price, swatch, badge }.
+// One option list element read: { value, label, price, swatch, badge, note }.
 function optionOf( ctx, src, cb, el, i, valueNode ) {
 	const bind = new Map( [ [ cb, [ el, i ] ] ] );
 	const value = valueOf( ctx, src, valueNode, bind );
@@ -193,7 +196,8 @@ function optionOf( ctx, src, cb, el, i, valueNode ) {
 	const swatch = Object.values( fields ).find( ( v ) => 'string' === typeof v && HEX.test( v ) ) || null;
 	const label = 'string' === typeof fields.name ? fields.name : UNREAD === value ? null : String( value );
 	const badge = Object.entries( fields ).find( ( [ k, v ] ) => 'string' === typeof v && v && 'name' !== k && ! HEX.test( v ) && ! CURRENCY.test( v ) && v !== label && v.length <= 30 && Object.keys( fields ).length > 2 && k !== 'id' )?.[ 1 ] || null;
-	return { value, label, price, swatch, badge, valueIsPrice: price === el && 'number' === typeof el };
+	const note = Object.values( fields ).find( ( v ) => 'string' === typeof v && AMOUNT_WORDS.test( v ) ) || null;
+	return { value, label, price, swatch, badge, note, valueIsPrice: price === el && 'number' === typeof el };
 }
 
 // The lists a setter's enclosing `.map` walks, with the callback: [{ cb, arrays, name }], following a computed key

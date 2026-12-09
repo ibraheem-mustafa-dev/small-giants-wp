@@ -1,0 +1,13 @@
+[
+	{"file": "lib/catalogue-options.mjs", "find": "const note = Object.values( fields ).find( ( v ) => 'string' === typeof v && AMOUNT_WORDS.test( v ) ) || null;", "replace": "const note = null;", "why": "the pack option's line is never read"},
+	{"file": "lib/catalogue-options.mjs", "find": "const AMOUNT_WORDS = /^[£$€¥₹]\\s?\\d[\\d.,]*\\s+\\S/;", "replace": "const AMOUNT_WORDS = /^[£$€¥₹]/;", "why": "a bare price (was £5) reads as the line"},
+	{"file": "lib/catalogue-read.mjs", "find": "...( pack && o.note ? { note: o.note } : {} )", "replace": "...( o.note ? { note: o.note } : {} )", "why": "a choice that is no pack carries a line"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$row['packTerms'] = (object) $sgs_tiles;", "replace": "", "why": "the read gathers no tiles, so the plan never asks for their words"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( ! isset( $taxes[ $a['slug'] ] ) ) { continue; }\n\t\tforeach ( $a['options'] as $o ) {\n\t\t\t$t = get_term_by(", "replace": "$taxes[ $a['slug'] ] = wc_attribute_taxonomy_name( $a['slug'] );\n\t\tforeach ( $a['options'] as $o ) {\n\t\t\t$t = get_term_by(", "why": "a product whose choices the step did not write (another author's) has its pack terms written"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( ! isset( $taxes[ $a['slug'] ] ) ) { continue; }\n\t\tforeach ( $a['options'] as $o ) {\n\t\t\t$t = get_term_by(", "replace": "continue;\n\t\tforeach ( $a['options'] as $o ) {\n\t\t\t$t = get_term_by(", "why": "the tile words are never written (the state before the write)"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( '' !== $v && '' === (string) get_term_meta( $t->term_id, $k, true ) ) {", "replace": "if ( '' !== $v ) {", "why": "a term's own badge is replaced"},
+	{"file": "lib/site-build-catalogue-picks.mjs", "find": "const want = Object.entries( tileWords( o ) ).filter( ( [ k ] ) => ! held[ o.term ]?.[ k ] );", "replace": "const want = Object.entries( tileWords( o ) );", "why": "a settled tile is planned forever"},
+	{"file": "lib/site-build-catalogue-picks.mjs", "find": "if ( ! pack || ! s || ! ( 'packTerms' in s ) ) {", "replace": "if ( ! pack || ! s ) {", "why": "a read from before the tiles plans them"},
+	{"file": "lib/site-build-catalogue-picks.mjs", "find": "[ 'badge', o.badge || '' ], ", "replace": "", "why": "the badge is never planned"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "...( route ? [ ...pickLacks( p, s ), ...packTileLacks( p, s ) ] : [] ),", "replace": "...( route ? pickLacks( p, s ) : [] ),", "why": "the plan never asks for the tile words"}
+]

@@ -15,9 +15,10 @@ export const STUB = fileURLToPath( new URL( './wc-stub.php', import.meta.url ) )
 export const ROWS = [ { route: 'Shop.dc.html', slug: 'shop', postType: 'shop', collection: 'live' }, { route: 'Item.dc.html', slug: 'product', postType: 'product', collection: 'live', template: 'single-product' } ];
 
 // The honey jar (a route-made variable product): Pack size and Grain, four variations. Only the jar is the catalogue here; its
-// toppings pick group (Spec 27 FR-27-PS1) only with `picks` (tests/site-build-catalogue-picks-php.test.mjs).
-export const setup = ( { picks = false } = {} ) => {
-	const repo = repoWith( 'shared' );
+// toppings pick group (Spec 27 FR-27-PS1) only with `picks` (tests/site-build-catalogue-picks-php.test.mjs). `edit( handoffDir )`
+// may change the draft before it is read.
+export const setup = ( { picks = false, edit = null } = {} ) => {
+	const repo = repoWith( 'shared', edit );
 	const { catalogue } = readCatalogue( { repo, client: 'demo', rows: ROWS } );
 	const { picks: tops, ...bare } = catalogue.products[ 0 ];
 	const jar = { ...catalogue, products: [ picks ? { ...bare, picks: tops } : bare ], gaps: [] };

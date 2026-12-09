@@ -7,7 +7,7 @@
 	{ "file": "lib/site-build-catalogue-php.mjs", "find": "if ( $sgs_flags !== $sgs_had ) {", "replace": "if ( false ) {", "why": "the flags are never written" },
 	{ "file": "lib/site-build-catalogue-php.mjs", "find": "if ( $g['startWith'] === $o['term'] ) { $start = $t->slug; }", "replace": "", "why": "the first pick is lost" },
 	{ "file": "lib/site-build-catalogue-php.mjs", "find": "$row['pickFlags'] = class_exists(", "replace": "$row['pickFlagsX'] = class_exists(", "why": "the read gathers no flags, so the plan never asks for them" },
-	{ "file": "lib/site-build-catalogue.mjs", "find": "...( route ? pickLacks( p, s ) : [] ),", "replace": "", "why": "the plan never asks for the pick group" },
+	{ "file": "lib/site-build-catalogue.mjs", "find": "...( route ? [ ...pickLacks( p, s ), ...packTileLacks( p, s ) ] : [] ),", "replace": "...( route ? packTileLacks( p, s ) : [] ),", "why": "the plan never asks for the pick group" },
 	{ "file": "lib/site-build-catalogue.mjs", "find": "notes.push( ...pickNotes( p, s, route ) );", "replace": "", "why": "another author's product is left in silence" },
 	{ "file": "lib/site-build-catalogue-picks.mjs", "find": "const has = ( s.attributes || [] ).includes( tax ) && ! ( s.variationAttributes || [] ).includes( tax );", "replace": "const has = ( s.attributes || [] ).includes( tax );", "why": "a variation attribute of the slug counts as the group" },
 	{ "file": "lib/site-build-catalogue-picks.mjs", "find": "if ( null !== s.pickFlags && ! same( flagsOf( g ), s.pickFlags?.[ tax ] ) ) {", "replace": "if ( ! same( flagsOf( g ), s.pickFlags?.[ tax ] ) ) {", "why": "a site with no Pick a set rules is asked for flags forever" },

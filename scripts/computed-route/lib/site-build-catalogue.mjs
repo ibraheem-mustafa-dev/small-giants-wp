@@ -49,7 +49,7 @@ import { PHOTO_TO_COME, catalogueApplyPhp, catalogueStatePhp, productBaseFlushPh
 import { stockFileName, stockKey } from './media-stock.mjs';
 import { attributeFacets, decodeName, facetLack, facetSay, planCategories, planFacets, tallyFacets, writtenFacets } from './site-build-catalogue-facets.mjs';
 import { axisActs, axisChanges, axisLacks, axisNotes, routeMade } from './site-build-catalogue-axes.mjs';
-import { pickLacks, pickNotes } from './site-build-catalogue-picks.mjs';
+import { packTileLacks, pickLacks, pickNotes } from './site-build-catalogue-picks.mjs';
 import { runToggle } from './site-build-catalogue-toggle.mjs';
 
 export { PHOTO_TO_COME };
@@ -186,7 +186,7 @@ export function planCatalogue( catalogue, state ) {
 		notes.push( ...pickNotes( p, s, route ) );
 		// An old variation does not hold its SKU's place (the write skips it too).
 		const missed = route && axes ? new Set( [ ...axes.trash, ...axes.priv, ...axes.kept ].map( ( r ) => r.sku ) ) : null;
-		const lack = [ ...( route && axes ? axisLacks( axes ) : [] ), ...( route ? pickLacks( p, s ) : [] ), ...missing( p, missed ? { ...s, variations: s.variations.filter( ( k ) => ! missed.has( k ) ) } : s, state, catalogue ) ];
+		const lack = [ ...( route && axes ? axisLacks( axes ) : [] ), ...( route ? [ ...pickLacks( p, s ), ...packTileLacks( p, s ) ] : [] ), ...missing( p, missed ? { ...s, variations: s.variations.filter( ( k ) => ! missed.has( k ) ) } : s, state, catalogue ) ];
 		const acts = route && axes ? axisActs( axes ) : [];
 		if ( s.type !== p.type ) {
 			notes.push( `${ p.draftId }: product ${ s.id } (found by ${ s.how }) is ${ s.type }, the catalogue's is ${ p.type }; its type is left` );

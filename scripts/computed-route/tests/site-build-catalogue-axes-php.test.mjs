@@ -122,7 +122,7 @@ test( 'MUST FAIL: a product the route made is brought back in line with its reco
 	const { repo } = setup();
 	const s = shop( drifted( repo ) );
 	const dry = run( repo, s.runPhp, false ).out.find( ( l ) => /^ {2}complete jar:/.test( l ) );
-	assert.match( dry, / lacks price 7\.5 on sgs-draft-jar-12-fine-set \(now 1\), variesBy size on pa_pack-size; makes its choice pa_origin a filter only; takes off its choice pa_wrap; takes 24 off its Pack size choice; trashes 1 old .*24-fine-set\); sets 1 old .*24-coarse-set\)$/ );
+	assert.match( dry, / lacks price 7\.5 on sgs-draft-jar-12-fine-set \(now 1\), the badge Popular of its 12 pack tile, variesBy size on pa_pack-size; makes its choice pa_origin a filter only; takes off its choice pa_wrap; takes 24 off its Pack size choice; trashes 1 old .*24-fine-set\); sets 1 old .*24-coarse-set\)$/ );
 	const done = run( repo, s.runPhp, true );
 	assert.equal( done.code, 0, done.out.join( '\n' ) );
 	assert.ok( done.out.some( ( l ) => /a fresh read plans 0/.test( l ) ) );

@@ -134,7 +134,7 @@ function attributeOf( choice ) {
 	const label = ! pack && choice.shown ? choice.shown : short;
 	return {
 		key: choice.key, label, slug: pack ? PACK_SLUG : slugify( short ), packSize: pack, variesBy: variesByOf( short, choice.key, pack ) ?? variesByOf( label, '', pack ), priced,
-		options: choice.options.map( ( o ) => ( { value: o.value, term: String( o.label ?? o.value ), price: priced ? o.price : null, swatch: o.swatch || null, badge: pack ? o.badge || null : null } ) ),
+		options: choice.options.map( ( o ) => ( { value: o.value, term: String( o.label ?? o.value ), price: priced ? o.price : null, swatch: o.swatch || null, badge: pack ? o.badge || null : null, ...( pack && o.note ? { note: o.note } : {} ) } ) ),
 		default: choice.options.some( ( o ) => o.value === choice.first ) ? String( choice.options.find( ( o ) => o.value === choice.first ).label ?? choice.first ) : null,
 	};
 }

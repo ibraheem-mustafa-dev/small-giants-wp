@@ -112,7 +112,8 @@
                     "term": { "type": "string", "minLength": 1 },
                     "price": { "type": ["number", "null"] },
                     "swatch": { "type": ["string", "null"], "pattern": "^#[0-9a-fA-F]{3,8}$" },
-                    "badge": { "type": ["string", "null"] }
+                    "badge": { "type": ["string", "null"] },
+                    "note": { "type": "string", "minLength": 1, "description": "A pack option's line under its price (an amount with words after it, `£1.19 each`), written as the pack term's _sgs_term_description" }
                   }
                 }
               },
