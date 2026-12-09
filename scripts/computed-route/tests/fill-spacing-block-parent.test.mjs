@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fillTree } from '../lib/fill-resolve.mjs';
 import { spacingOwnership } from '../lib/fill-spacing.mjs';
-import { assertSpacingKept } from '../lib/fill-resolve-state.mjs';
+import { listLostSpacing } from '../lib/fill-resolve-state.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
@@ -84,17 +84,29 @@ test( 'negative control: the other axis, and a parent that can paint its gap, ke
 const after = ( settled, decision = {} ) => ( {
 	calFor: () => ( { settings: { gap: { slot: '.part' } } } ),
 	nodes: [ { name: 'sgs/x', targets: [ { slot: '', id: '0:' }, { slot: '.part', id: '0:.part' } ] } ],
-	out: { spacing: [ { node: 'n', index: 0, width: 1440, decisions: [ { prop: 'row-gap', owner: 'parent', value: '28px', ...decision } ] } ], settled: [ { node: 'n', slot: '.part', property: 'row-gap', widths: [ 1440 ], reason: 'not-painted', detail: 'why', ...settled } ] },
+	out: { unmapped: [], spacing: [ { node: 'n', index: 0, width: 1440, decisions: [ { prop: 'row-gap', owner: 'parent', value: '28px', ...decision } ] } ], settled: [ { node: 'n', slot: '.part', property: 'row-gap', widths: [ 1440 ], reason: 'not-painted', detail: 'why', ...settled } ] },
 } );
 
-test( 'MUST FAIL: a gap taken from the children and then dropped on its holder stops the run', () => {
-	assert.throws( () => assertSpacingKept( after( {} ) ), /spacing-lost: n "\.part" row-gap 28px at 1440px/ );
+const listed = ( st ) => {
+	listLostSpacing( st );
+	return st.out.unmapped;
+};
+
+test( 'a gap taken from the children and then dropped on its holder is listed, and the run goes on', () => {
+	assert.deepEqual( listed( after( {} ) ), [ { node: 'n', block: 'sgs/x', slot: '.part', property: 'row-gap', value: '28px', widths: [ 1440 ], reason: "spacing-lost: taken from the children's margins and then dropped on the element that holds the gap (why)" } ] );
 } );
 
-test( 'negative control: a dropped gap on another element, width, property or reason, or one the children own, stops nothing', () => {
+test( 'one lost gap is one row with every width it is lost at; another value is another row', () => {
+	const st = after( { widths: [ 375, 768, 1440 ] } );
+	const at = ( width, value ) => ( { node: 'n', index: 0, width, decisions: [ { prop: 'row-gap', owner: 'parent', value } ] } );
+	st.out.spacing = [ at( 375, '16px' ), at( 768, '28px' ), at( 1440, '28px' ) ];
+	assert.deepEqual( listed( st ).map( ( r ) => [ r.value, r.widths ] ), [ [ '16px', [ 375 ] ], [ '28px', [ 768, 1440 ] ] ] );
+} );
+
+test( 'negative control: a dropped gap on another element, width, property or reason, or one the children own, lists nothing', () => {
 	for ( const s of [ { slot: '.media' }, { slot: '' }, { widths: [ 375 ] }, { property: 'column-gap' }, { reason: 'already-set' }, { node: 'm' } ] ) {
-		assert.doesNotThrow( () => assertSpacingKept( after( s ) ), JSON.stringify( s ) );
+		assert.deepEqual( listed( after( s ) ), [], JSON.stringify( s ) );
 	}
-	assert.doesNotThrow( () => assertSpacingKept( after( {}, { owner: 'children', value: '0px' } ) ) );
-	assert.doesNotThrow( () => assertSpacingKept( after( {}, { value: '0px' } ) ), 'a 0px gap holds no space' );
+	assert.deepEqual( listed( after( {}, { owner: 'children', value: '0px' } ) ), [] );
+	assert.deepEqual( listed( after( {}, { value: '0px' } ) ), [], 'a 0px gap holds no space' );
 } );

@@ -403,17 +403,25 @@ export function planSpacing( st, rec ) {
 	}
 }
 
-// Refuses a run whose space landed nowhere: a gap planSpacing gave the parent (so the children's margins were zeroed) that the
-// gap holder's own resolution then settled as painting nothing at that width. A `not-painted` gap on another element of the
-// same node (a hero's media layer) is that element's own and says nothing about the decided gap.
-export function assertSpacingKept( st ) {
+// Lists every space that landed nowhere: a gap planSpacing gave the parent (so the children's margins were zeroed) that the
+// gap holder's own resolution then settled as painting nothing at that width. One unmapped row per node, element, property and
+// value, with the widths it is lost at. A `not-painted` gap on another element of the same node (a hero's media layer) is that
+// element's own and says nothing about the decided gap.
+export function listLostSpacing( st ) {
+	const rows = new Map();
 	for ( const s of st.out.spacing ) {
-		const slot = gapTarget( st, st.nodes[ s.index ] )?.slot;
+		const rec = st.nodes[ s.index ];
+		const slot = gapTarget( st, rec )?.slot;
 		for ( const d of s.decisions.filter( ( x ) => 'parent' === x.owner && '0px' !== x.value ) ) {
 			const lost = st.out.settled.find( ( r ) => r.node === s.node && r.slot === slot && r.property === d.prop && 'not-painted' === r.reason && ( r.widths || [] ).includes( s.width ) );
-			if ( lost ) {
-				throw new Error( `spacing-lost: ${ s.node } "${ slot }" ${ d.prop } ${ d.value } at ${ s.width }px was taken from the children's margins and then dropped (${ lost.detail })` );
+			if ( ! lost ) {
+				continue;
 			}
+			const key = json( [ s.node, slot, d.prop, d.value ] );
+			const row = rows.get( key ) ?? { node: s.node, block: rec.name, slot, property: d.prop, value: d.value, widths: [], reason: `spacing-lost: taken from the children's margins and then dropped on the element that holds the gap (${ lost.detail })` };
+			row.widths.push( s.width );
+			rows.set( key, row );
 		}
 	}
+	st.out.unmapped.push( ...rows.values() );
 }

@@ -27,12 +27,30 @@
 		"file": "lib/fill-resolve-state.mjs",
 		"find": "r.slot === slot && r.property === d.prop",
 		"replace": "r.property === d.prop",
-		"why": "a dropped gap on another element of the node would stop the run"
+		"why": "a dropped gap on another element of the node would be listed as lost"
 	},
 	{
 		"file": "lib/fill-resolve-state.mjs",
 		"find": "'parent' === x.owner && '0px' !== x.value",
 		"replace": "'parent' === x.owner",
-		"why": "a 0px gap would stop the run"
+		"why": "a 0px gap would be listed as lost"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "json( [ s.node, slot, d.prop, d.value ] )",
+		"replace": "json( [ s.node, slot, d.prop ] )",
+		"why": "two different lost gaps would be listed as one"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "row.widths.push( s.width );",
+		"replace": "row.widths = [ s.width ];",
+		"why": "only the last width of a lost gap would be listed"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "st.out.unmapped.push( ...rows.values() );",
+		"replace": "",
+		"why": "a lost gap would be listed nowhere"
 	}
 ]
