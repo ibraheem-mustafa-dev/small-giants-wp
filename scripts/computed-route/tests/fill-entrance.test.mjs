@@ -8,7 +8,8 @@ import os from 'os';
 import path from 'path';
 import { serveDraft } from '../lib/draft.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { sampleEntrances, sampleMotion, shapeEntrance, translationOf, scaleOf, rotateOf, STEP_MS, JITTER_MS } from '../lib/fill-entrance.mjs';
+import { sampleEntrances, sampleMotion, shapeEntrance, translationOf, scaleOf, rotateOf, STEP_MS, JITTER_MS, openPlaying } from '../lib/fill-entrance.mjs';
+import { openState, ROOT_HOST } from '../lib/fill-open.mjs';
 
 const pose = ( opacity, transform = 'none', translate = 'none' ) => ( { opacity, transform, translate, scale: 'none', rotate: 'none' } );
 const RISE = pose( 0, 'matrix(1, 0, 0, 1, 0, 18)' );
@@ -227,6 +228,26 @@ test( 'rotateOf reads the matrix angle and the rotate property and adds them; sh
 	assert.equal( rotateOf( pose( 1 ) ), 0 );
 	assert.equal( shapeEntrance( { seenAt: 100, first: RISE, firstChange: RISE, start: 300, end: 900, loop: false, easing: 'ease-out' } ).easing, 'ease-out' );
 	assert.equal( shapeEntrance( { seenAt: 100, first: RISE, firstChange: RISE, start: 300, end: 900, loop: false } ).easing, null );
+} );
+
+// A page that answers the opener's in-page calls and lists every in-page function it was asked to run.
+const recordingPage = () => {
+	const ran = [];
+	return { ran, waitForTimeout: async () => {}, viewportSize: () => ( { width: 1440 } ), evaluate: async ( fn ) => {
+		ran.push( fn.name );
+		return 'logicState' === fn.name || 'renderedTpls' === fn.name ? 1 : 0;
+	} };
+};
+const OPENER = { component: ROOT_HOST, state: 'open', keys: { active: 1 }, expect: [ '63' ], route: '*' };
+
+test( "MUST FAIL: the probe's opener lets the state's transitions play, while a read's opener ends them", async () => {
+	const probe = recordingPage();
+	assert.equal( ( await openPlaying( probe, OPENER, 1440 ) ).ok, true );
+	assert.ok( probe.ran.includes( 'unfinishedAnimations' ), "the probe's opener waits for the motion" );
+	assert.ok( ! probe.ran.includes( 'endTransitions' ), 'and ends no transition the probe is sampling' );
+	const read = recordingPage();
+	assert.equal( ( await openState( read, OPENER, 1440 ) ).ok, true );
+	assert.ok( read.ran.includes( 'endTransitions' ), "negative control: a read's opener ends the transitions" );
 } );
 
 const GATED_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>body { margin: 0; } @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } } .panel { animation: rise 600ms ease-out both; height: 40px; }</style></head><body><div id="host"></div>

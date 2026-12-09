@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { resolveFinder, hoverStyles } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
-import { openDevtools, settleAnimations, triggerArmed, armedEntrances, scrollArmedIntoView, forcedHover, declaredValues, cascadeWinner } from '../../parity/lib/devtools.mjs';
+import { openDevtools, settleAnimations, waitForMotion, triggerArmed, armedEntrances, scrollArmedIntoView, forcedHover, declaredValues, cascadeWinner } from '../../parity/lib/devtools.mjs';
 
 const { chromium } = await import( 'playwright' );
 const RESOLVE = resolveFinder.toString();
@@ -40,29 +40,63 @@ test( 'negative control: the floor alone reads the entrance mid-way', async () =
 	await page.close();
 } );
 
-test( 'MUST FAIL: with `end` a slow transition, and the one its end sets off, are read at their end without being played', async () => {
-	const page = await pageWith( '<style>.a, .b { opacity: 1; transition: opacity 2s 1s } .on { opacity: 0.5 }</style><p class="a fade">A</p><p class="b">B</p>' );
-	await page.evaluate( () => {
-		document.querySelector( '.a' ).addEventListener( 'transitionend', () => document.querySelector( '.b' ).classList.add( 'on' ) );
-		getComputedStyle( document.querySelector( '.a' ) ).opacity;
-		document.querySelector( '.a' ).classList.add( 'on' );
-	} );
-	const r = await settleAnimations( page, { floor: 30, cap: 2500, end: true } );
+const CHAINED = '<style>.a, .b { opacity: 1; transition: opacity 2s 1s } .on { opacity: 0.5 }</style><p class="a fade">A</p><p class="b">B</p>';
+const startChain = ( page ) => page.evaluate( () => {
+	document.querySelector( '.a' ).addEventListener( 'transitionend', () => document.querySelector( '.b' ).classList.add( 'on' ) );
+	getComputedStyle( document.querySelector( '.a' ) ).opacity;
+	document.querySelector( '.a' ).classList.add( 'on' );
+} );
+const chainOpacity = ( page ) => page.evaluate( () => [ '.a', '.b' ].map( ( s ) => getComputedStyle( document.querySelector( s ) ).opacity ) );
+
+test( 'MUST FAIL: the settle reads a slow transition, and the one its end sets off, at their end without playing them', async () => {
+	const page = await pageWith( CHAINED );
+	await startChain( page );
+	const r = await settleAnimations( page, { floor: 30, cap: 2500 } );
 	assert.equal( r.settled, true );
-	assert.deepEqual( await page.evaluate( () => [ '.a', '.b' ].map( ( s ) => getComputedStyle( document.querySelector( s ) ).opacity ) ), [ '0.5', '0.5' ] );
+	assert.ok( r.waited < 1000, `ended in ${ r.waited }ms, not played (3s each)` );
+	assert.deepEqual( await chainOpacity( page ), [ '0.5', '0.5' ] );
 	await page.close();
 } );
 
-test( 'MUST FAIL: with `end` a script animation is played, never ended: its finish handler may move the page', async () => {
+test( 'MUST FAIL: the settle plays a script animation, never ends it: its finish handler may move the page', async () => {
 	const page = await pageWith( '<p class="fade">A</p>' );
 	await page.evaluate( () => {
 		window.moved = 0;
 		document.querySelector( '.fade' ).animate( [ { opacity: 0 }, { opacity: 1 } ], 60000 ).onfinish = () => window.moved++;
 	} );
-	const r = await settleAnimations( page, { floor: 30, cap: 300, end: true } );
+	const r = await settleAnimations( page, { floor: 30, cap: 300 } );
 	assert.equal( r.settled, false );
 	assert.equal( await page.evaluate( () => window.moved ), 0 );
 	await page.close();
+} );
+
+test( 'MUST FAIL: waitForMotion lets a transition play, ending none, for a probe sampling it', async () => {
+	const page = await pageWith( CHAINED );
+	await startChain( page );
+	const r = await waitForMotion( page, { floor: 30, cap: 1500 } );
+	assert.equal( r.settled, false, 'the transition is still playing at the cap' );
+	const [ a, b ] = await chainOpacity( page );
+	assert.notEqual( a, '0.5', 'the first transition is still on its way: nothing was ended' );
+	assert.equal( b, '1', 'and the one its end sets off has not started' );
+	await page.close();
+} );
+
+// The wait that plays transitions out serves only a read that samples motion as it plays; every other read ends them.
+test( 'MUST FAIL: waitForMotion is called only by the entrance probe', () => {
+	const scripts = path.resolve( import.meta.dirname, '../..' );
+	const callers = [];
+	const walk = ( dir ) => {
+		for ( const e of fs.readdirSync( dir, { withFileTypes: true } ) ) {
+			const f = path.join( dir, e.name );
+			if ( e.isDirectory() ) {
+				'node_modules' !== e.name && 'tests' !== e.name && walk( f );
+			} else if ( /\.(mjs|js)$/.test( e.name ) && /\bwaitForMotion\(/.test( fs.readFileSync( f, 'utf8' ) ) ) {
+				callers.push( path.relative( scripts, f ).split( path.sep ).join( '/' ) );
+			}
+		}
+	};
+	walk( scripts );
+	assert.deepEqual( callers.sort(), [ 'computed-route/lib/fill-entrance.mjs', 'parity/lib/devtools.mjs' ] );
 } );
 
 const HOVER = `<style>

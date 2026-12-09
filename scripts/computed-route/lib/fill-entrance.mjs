@@ -6,7 +6,7 @@
 // compare the pose, scroll down the page a step at a time, treat a block still moving at the end as a loop.
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { makeHelpers } from '../../parity/lib/helpers.mjs';
-import { settleAnimations } from '../../parity/lib/devtools.mjs';
+import { waitForMotion } from '../../parity/lib/devtools.mjs';
 import { loadChromium, routeDraft } from './fill-read.mjs';
 import { openState } from './fill-open.mjs';
 
@@ -147,6 +147,10 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 	} );
 }
 
+// Sets the surface's state for the probe (lib/fill-open.mjs::openState), letting the motion the state starts play: the probe
+// is sampling it, and an ended transition would read as a jump to the end pose.
+export const openPlaying = ( page, opener, width ) => openState( page, opener, width, { settle: ( p ) => waitForMotion( p, { floor: 400, cap: 3000 } ) } );
+
 // The page sweep: the first scroll after 1.5s, then 0.7 of the viewport every 700ms, ending 2.5s after the last scroll.
 export const SWEEP = { afterMs: 1500, everyMs: 700, step: 0.7, settleMs: 2500 };
 
@@ -157,7 +161,7 @@ export const SWEEP = { afterMs: 1500, everyMs: 700, step: 0.7, settleMs: 2500 };
 // and the page's state is set through `openWith` once the page has loaded, as the read does, so the entrances sampled are
 // those of the open surface. A state that did not open (the opener's verdict says `ok: false`) samples nothing, never the
 // closed page's motion; the verdict goes to `onOpen` so the caller can raise a row. Returns { id: raw probe result }.
-export async function sampleEntrances( { url, jobs, open = null, opener = null, openWith = openState, onOpen = null, width = 1440, windowMs = 4500, sweep = SWEEP, headless = true, external = false, mirror = {} } ) {
+export async function sampleEntrances( { url, jobs, open = null, opener = null, openWith = openPlaying, onOpen = null, width = 1440, windowMs = 4500, sweep = SWEEP, headless = true, external = false, mirror = {} } ) {
 	const { chromium } = await loadChromium();
 	const origin = new URL( url ).origin;
 	const browser = await chromium.launch( { headless, args: [ '--hide-scrollbars' ] } );
@@ -175,7 +179,6 @@ export async function sampleEntrances( { url, jobs, open = null, opener = null, 
 		const verdict = opener?.state ? await openWith( page, opener, width ) : null;
 		verdict && onOpen?.( verdict );
 		const raw = await page.evaluate( () => window.__fillProbe );
-		await settleAnimations( page, { floor: 0 } );
 		return false === verdict?.ok ? {} : raw;
 	} finally {
 		await browser.close();

@@ -1,5 +1,8 @@
 [
 	{ "file": "../parity/lib/devtools.mjs", "find": "list.forEach( ( a ) => a.finish() );", "replace": "", "why": "transitions are played out" },
 	{ "file": "../parity/lib/devtools.mjs", "find": "a instanceof CSSTransition && ", "replace": "", "why": "a script animation is ended, and its finish handler moves the page" },
-	{ "file": "../parity/lib/devtools.mjs", "find": "if ( end && await page.evaluate( endTransitions ).catch( () => 0 ) && Date.now() - start < cap ) {\n\t\t\tcontinue;", "replace": "if ( end && await page.evaluate( endTransitions ).catch( () => 0 ) && Date.now() - start < cap ) {\n\t\t\treturn { settled: true, waited: 0, pending: 0 };", "why": "a transition the ended one sets off is read mid-way" }
+	{ "file": "../parity/lib/devtools.mjs", "find": "if ( await page.evaluate( endTransitions ).catch( () => 0 ) && Date.now() - start < cap ) {\n\t\t\tcontinue;", "replace": "if ( await page.evaluate( endTransitions ).catch( () => 0 ) && Date.now() - start < cap ) {\n\t\t\treturn { settled: true, waited: 0, pending: 0 };", "why": "a transition the ended one sets off is read mid-way" },
+	{ "file": "../parity/lib/devtools.mjs", "find": "if ( await page.evaluate( endTransitions ).catch( () => 0 ) && Date.now() - start < cap ) {", "replace": "if ( false ) {", "why": "the settle waits for transitions to play out again" },
+	{ "file": "../parity/lib/devtools.mjs", "find": "\tfor ( ;; ) {\n\t\tconst pending = await page.evaluate( unfinishedAnimations, null ).catch( () => 0 );", "replace": "\tfor ( ;; ) {\n\t\tawait page.evaluate( endTransitions );\n\t\tconst pending = await page.evaluate( unfinishedAnimations, null ).catch( () => 0 );", "why": "waitForMotion ends the transitions a probe is sampling" },
+	{ "file": "lib/fill-read.mjs", "find": "await settleAnimations( page, { floor: 900 } );", "replace": "await waitForMotion( page, { floor: 900 } );", "why": "a read of an end state waits for transitions to play out" }
 ]

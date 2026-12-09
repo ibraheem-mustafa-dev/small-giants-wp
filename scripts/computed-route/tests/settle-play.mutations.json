@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/fill-entrance.mjs", "find": "openState( page, opener, width, { settle: ( p ) => waitForMotion( p, { floor: 400, cap: 3000 } ) } )", "replace": "openState( page, opener, width )", "why": "the probe's opener ends the transitions it samples" },
+	{ "file": "lib/fill-open.mjs", "find": "settle = ( p ) => settleAnimations( p, { floor: 400, cap: 3000 } )", "replace": "settle = async () => {}", "why": "a read's opener leaves the state's transitions playing" }
+]

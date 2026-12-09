@@ -34,16 +34,32 @@ export function endTransitions() {
 	return list.length ? new Promise( ( done ) => requestAnimationFrame( () => requestAnimationFrame( () => done( list.length ) ) ) ) : 0;
 }
 
-// Waits `floor` ms (scripts that start an animation late), then until no finite animation is left, up to `cap` ms. With
-// `end`, transitions are ended rather than waited for (endTransitions), those an ended one sets off included.
-// Returns { settled, waited, pending }.
-export async function settleAnimations( page, { floor = 300, cap = 6000, step = 50, end = false } = {} ) {
+// Waits `floor` ms (scripts that start an animation late), then takes every CSS transition to its end (endTransitions),
+// those an ended one sets off included, and waits until no finite animation is left, up to `cap` ms: a read sees the page's
+// end state without a transition being played out. Returns { settled, waited, pending }.
+export async function settleAnimations( page, { floor = 300, cap = 6000, step = 50 } = {} ) {
 	const start = Date.now();
 	await page.waitForTimeout( floor );
 	for ( ;; ) {
-		if ( end && await page.evaluate( endTransitions ).catch( () => 0 ) && Date.now() - start < cap ) {
+		if ( await page.evaluate( endTransitions ).catch( () => 0 ) && Date.now() - start < cap ) {
 			continue;
 		}
+		const pending = await page.evaluate( unfinishedAnimations, null ).catch( () => 0 );
+		const waited = Date.now() - start;
+		if ( ! pending || waited >= cap ) {
+			return { settled: ! pending, waited, pending };
+		}
+		await page.waitForTimeout( step );
+	}
+}
+
+// Waits `floor` ms, then until no finite animation is left, up to `cap` ms, ending none: for a read that samples motion
+// while it plays (lib/fill-entrance.mjs's probe, which an ended transition would show as a jump). Every read of an end state
+// uses settleAnimations. Returns { settled, waited, pending }.
+export async function waitForMotion( page, { floor = 300, cap = 6000, step = 50 } = {} ) {
+	const start = Date.now();
+	await page.waitForTimeout( floor );
+	for ( ;; ) {
 		const pending = await page.evaluate( unfinishedAnimations, null ).catch( () => 0 );
 		const waited = Date.now() - start;
 		if ( ! pending || waited >= cap ) {
@@ -198,11 +214,11 @@ export async function forcedPseudo( cdp, page, finder, resolveSrc, states, read 
 	const force = ( own, above ) => Promise.all( ids.map( ( nodeId, i ) => cdp.send( 'CSS.forcePseudoState', { nodeId, forcedPseudoClasses: 0 === i ? own : above } ) ) );
 	await force( states, up );
 	try {
-		await settleAnimations( page, { floor: 30, cap: 3000, end: true } );
+		await settleAnimations( page, { floor: 30, cap: 3000 } );
 		return await read();
 	} finally {
 		await force( [], [] );
-		await settleAnimations( page, { floor: 0, cap: 3000, end: true } );
+		await settleAnimations( page, { floor: 0, cap: 3000 } );
 	}
 }
 

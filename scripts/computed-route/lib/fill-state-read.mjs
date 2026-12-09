@@ -104,7 +104,7 @@ async function readOne( page, cdp, job, tokens, resolveSrc, pseudoName = null, d
 			return { declared, rendered };
 		};
 		if ( ! pseudo.length ) {
-			await settleAnimations( page, { floor: 30, cap: 3000, end: true } );
+			await settleAnimations( page, { floor: 30, cap: 3000 } );
 			return await read();
 		}
 		// Every host's own pseudo-classes are forced at once (`.card:hover .title:focus` forces :hover on the card and
@@ -121,13 +121,13 @@ async function readOne( page, cdp, job, tokens, resolveSrc, pseudoName = null, d
 			}
 		}
 		try {
-			await settleAnimations( page, { floor: 30, cap: 3000, end: true } );
+			await settleAnimations( page, { floor: 30, cap: 3000 } );
 			return await read();
 		} finally {
 			for ( const nodeId of nodes ) {
 				await cdp.send( 'CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] } );
 			}
-			await settleAnimations( page, { floor: 0, cap: 3000, end: true } );
+			await settleAnimations( page, { floor: 0, cap: 3000 } );
 		}
 	} finally {
 		for ( const [ t, s ] of saved.reverse() ) {

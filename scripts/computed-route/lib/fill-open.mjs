@@ -140,8 +140,10 @@ export function renderedTpls( { component, tpls } ) {
 // Applies the opener on an open draft page (the route already loaded) at `width` (the page's viewport when not given) and
 // judges it: { state, via, reached (instances set), rendered (of `expected`), expected, ok, reason }. Each way offered at
 // the width is tried in order until one opens; `ok` when a way reached an instance and, where its state lists sc-if ids,
-// at least one rendered. The verdict is the opening way's, else the last way's carrying every tried way's reason.
-export async function openState( page, opener, width = null ) {
+// at least one rendered. The verdict is the opening way's, else the last way's carrying every tried way's reason. `settle`
+// waits for the re-render before the judging: by default settleAnimations, which ends the state's transitions; a read that
+// samples the state's motion as it plays passes its own (lib/fill-entrance.mjs::openPlaying).
+export async function openState( page, opener, width = null, { settle = ( p ) => settleAnimations( p, { floor: 400, cap: 3000 } ) } = {} ) {
 	const at = width ?? page.viewportSize?.()?.width ?? null;
 	const ways = waysAt( opener, at );
 	if ( ! ways.length ) {
@@ -151,7 +153,7 @@ export async function openState( page, opener, width = null ) {
 	const reasons = [];
 	let verdict = null;
 	for ( const way of ways ) {
-		verdict = await openWay( page, opener, way );
+		verdict = await openWay( page, opener, way, settle );
 		if ( verdict.ok ) {
 			return verdict;
 		}
@@ -161,7 +163,7 @@ export async function openState( page, opener, width = null ) {
 }
 
 // One way of an opener: its keys set, or its setState calls run with its width-bound keys kept at the viewport's values.
-async function openWay( page, opener, way ) {
+async function openWay( page, opener, way, settle ) {
 	const expected = way.expect.length;
 	const where = routeHash( opener.route );
 	const on = where ? ` on ${ where }` : ' on the entry page';
@@ -172,7 +174,7 @@ async function openWay( page, opener, way ) {
 	if ( ! reached ) {
 		return { ...head, reached: 0, rendered: 0, expected, ok: false, reason: 'reach' === way.via ? `${ describeWay( way ) } reached no live ${ opener.component }${ on } (not mounted, or a call threw)` : `${ opener.component } has no live instance${ on }` };
 	}
-	await settleAnimations( page, { floor: 400, cap: 3000 } );
+	await settle( page );
 	const rendered = expected ? await page.evaluate( renderedTpls, { component: opener.component, tpls: way.expect } ) : null;
 	const ok = ! expected || rendered > 0;
 	return { ...head, reached, rendered, expected, ok, reason: ok ? null : `none of the ${ expected } sc-if ids of state "${ way.state }" (${ way.expect.join( ', ' ) }) rendered after ${ describeWay( way ) }` };
