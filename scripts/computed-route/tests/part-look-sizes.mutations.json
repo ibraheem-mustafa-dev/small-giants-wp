@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( own && ! ( 'max-width' === property && VIEWPORT_CAP.test( own ) ) ) {",
-		"replace": "if ( own ) {",
+		"find": "if ( own && ! reset && ! ( 'max-width' === property && VIEWPORT_CAP.test( own ) ) ) {",
+		"replace": "if ( own && ! reset ) {",
 		"why": "a viewport-capped max-width is read as its own (unreadable) value"
 	},
 	{
@@ -335,8 +335,20 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "'min-height' === property ? 'decl:height' : 'decl:width'",
-		"replace": "'decl:height'",
+		"find": "const size = s( 'min-height' === property ? 'decl:height' : 'decl:width' );",
+		"replace": "const size = s( 'decl:height' );",
 		"why": "a min-width setting reads the declared height"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": " && /^0(px)?$/.test( own ) && PX.test(",
+		"replace": " && /^$/.test( own ) && PX.test(",
+		"why": "a declared min-width of 0 is a stated minimum, so the tick box's 18px width gives no minimum and WooCommerce's 20px widens it"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": " && /^0(px)?$/.test( own ) && PX.test( s( 'min-height' === property ? 'decl:height' : 'decl:width' ) );",
+		"replace": " && /^0(px)?$/.test( own );",
+		"why": "a min-width of 0 beside no px width takes an undeclared width as its minimum"
 	}
 ]

@@ -59,11 +59,16 @@ const VIEWPORT_CAP = /^(\d+(\.\d+)?vw|100%)$/;
 //   - a column's width as a flex basis, or as its track of a two-track grid whose declared columns hold a fraction (`1.35fr 1fr`,
 //     measured in the page as `track:width` at each width where the grid has two columns);
 //   - a min-height as a declared height (a button drawn `height:66px` is at least that tall), and a min-width as a declared width
-//     (a tick box drawn `width:18px` is at least that wide, so a block's own larger minimum never widens it);
+//     (a tick box drawn `width:18px` is at least that wide, so a block's own larger minimum never widens it), also where the draft
+//     resets the minimum to 0 (`min-width:0`) beside that size;
 //   - a max-width capped by the viewport as the declared width (`width:440px;max-width:100vw`); a width of the whole viewport is 100%.
 export function statedSize( property, s ) {
 	const own = s( `decl:${ property }` );
-	if ( own && ! ( 'max-width' === property && VIEWPORT_CAP.test( own ) ) ) {
+	// A minimum of 0 is a flex reset (`min-width:0` lets a box shrink), not a size the draft chose: where the draft also declares the box's
+	// size in px, that size is the floor, so the tick box's `width:18px;min-width:0` stays 18px wide and WooCommerce's own 20px minimum
+	// does not widen it.
+	const reset = ( 'min-width' === property || 'min-height' === property ) && /^0(px)?$/.test( own ) && PX.test( s( 'min-height' === property ? 'decl:height' : 'decl:width' ) );
+	if ( own && ! reset && ! ( 'max-width' === property && VIEWPORT_CAP.test( own ) ) ) {
 		return { text: own, own: true };
 	}
 	if ( 'width' === property ) {

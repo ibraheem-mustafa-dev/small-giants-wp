@@ -38,6 +38,23 @@ test( 'MUST FAIL: a min-width setting takes the width the draft declares when it
 	assert.deepEqual( writeOf( out, 'aTickMinWidth' ).value, { desktop: '18px' } );
 } );
 
+test( 'MUST FAIL: a min-width of 0 the draft declares beside a px width is a flex reset, so the tick box still takes 18px as its minimum, and a min-height of 0 beside a px height the same (EC-204)', () => {
+	const tick = run( [ row( 'aTickMinWidth', 'min-width', 'tick' ) ], { tick: all( { width: '18px', 'min-width': '0px', 'decl:min-width': '0px', 'decl:width': '18px' } ) } );
+	assert.deepEqual( writeOf( tick, 'aTickMinWidth' ).value, { desktop: '18px' } );
+	const button = run( [ row( 'aButtonMinHeight', 'min-height', 'button' ) ], { button: all( { height: '66px', 'min-height': '0px', 'decl:min-height': '0', 'decl:height': '66px' } ) } );
+	assert.deepEqual( writeOf( button, 'aButtonMinHeight' ).value, { desktop: '66px' } );
+} );
+
+test( 'negative control: a min-width of 0 beside no px width, or a min-width of 8px beside a width, stays what the draft declares', () => {
+	for ( const decl of [ { 'decl:width': '100%' }, {} ] ) {
+		const out = run( [ row( 'aTickMinWidth', 'min-width', 'tick' ) ], { tick: all( { width: '300px', 'min-width': '0px', 'decl:min-width': '0px', ...decl } ) } );
+		assert.equal( writeOf( out, 'aTickMinWidth' ), undefined, JSON.stringify( decl ) );
+		assert.equal( out.settings.aTickMinWidth.code, 'undeclared', JSON.stringify( decl ) );
+	}
+	const eight = run( [ row( 'aTickMinWidth', 'min-width', 'tick' ) ], { tick: all( { width: '18px', 'min-width': '8px', 'decl:min-width': '8px', 'decl:width': '18px' } ) } );
+	assert.deepEqual( writeOf( eight, 'aTickMinWidth' ).value, { desktop: '8px' } );
+} );
+
 test( 'negative control: a declared min-width wins over the width, and a width of 100%, in another unit or undeclared is no min-width', () => {
 	const own = run( [ row( 'aTickMinWidth', 'min-width', 'tick' ) ], { tick: all( { width: '18px', 'min-width': '16px', 'decl:min-width': '16px', 'decl:width': '18px' } ) } );
 	assert.deepEqual( writeOf( own, 'aTickMinWidth' ).value, { desktop: '16px' } );
