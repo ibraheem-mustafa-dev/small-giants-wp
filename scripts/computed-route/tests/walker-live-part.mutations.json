@@ -11,6 +11,6 @@
 	{ "file": "../parity/lib/neutralise.mjs", "find": "( ( liveAt?.[ prop ] && partElement( el, liveAt[ prop ], prefix ) ) || el )", "replace": "el", "why": "the inert check sets the value on the wrapper" },
 	{ "file": "lib/fill-config.mjs", "find": "const n = p.slot ? null : byRef.get( p.ref );", "replace": "const n = byRef.get( p.ref );", "why": "a part pair gets the root's parts" },
 	{ "file": "lib/fill-config.mjs", "find": "writes.filter( ( w ) => w.node === p.ref )", "replace": "writes", "why": "another block's write names a part" },
-	{ "file": "lib/fill-config.mjs", "find": "liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor } )", "replace": "walkerPairs( nodes, tree, inventory )", "why": "Fill's config names no part" },
+	{ "file": "lib/fill-config.mjs", "find": "liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor, settled } )", "replace": "walkerPairs( nodes, tree, inventory )", "why": "Fill's config names no part" },
 	{ "file": "lib/pairs.mjs", "find": "${ p.liveAt ? `, liveAt: ${ JSON.stringify( p.liveAt ) }` : '' }", "replace": "", "why": "the config text drops liveAt" }
 ]
