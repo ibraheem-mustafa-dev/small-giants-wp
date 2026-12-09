@@ -69,11 +69,20 @@ export function alternateSlots( cal, prop, draft = {}, apart = null, own = '' ) 
 		return [];
 	}
 	const names = new Set( [ prop, prop.replace( /^(row|column)-gap$/, 'gap' ), splitProperty( prop ).short ] );
+	// A layout property (carried, not inherited) read on an element lays out that element's children: a slot holding the element
+	// lays out other children (an accordion's list, whose rows the read element is one of), so it is no alternate, unless
+	// calibration measured the two as one box (a wrapper and its content band). An inherited value set on the holder reaches it.
+	const holds = ( p ) => {
+		const at = LOOSE( String( p ?? '' ) );
+		const self = LOOSE( String( own ?? '' ) );
+		return '' === at || self.startsWith( `${ at } > ` );
+	};
+	const layoutHolder = ( p ) => carried && ! INHERITED.includes( prop ) && holds( p ) && ! calSameBox( cal, own, String( p ?? '' ) );
 	const taken = new Set( ( apart || [] ).map( ( p ) => String( p ?? '' ) ) );
 	// A slot another target reads, or one inside such a target's element: that element's own business.
 	const others = [ ...taken ].filter( ( t ) => t !== String( own ?? '' ) );
 	const othersRead = ( p ) => others.some( ( t ) => String( p ?? '' ) === t || String( p ?? '' ).startsWith( `${ t } > ` ) );
-	return Object.values( cal?.settings || {} ).filter( ( s ) => paintedProps( s ).some( ( q ) => names.has( q ) ) && ! s.state && ( carried || ! ( s.slots || [ s.slot ] ).some( othersRead ) ) ).flatMap( ( s ) => [ ...( s.slots || [ s.slot ] ), ...( s.reaches || [] ) ] ).filter( ( p ) => ! reachesChildBlock( p ) && ( carried || ( ! taken.has( String( p ?? '' ) ) && ! othersRead( p ) && ownBox( cal, own, String( p ?? '' ) ) ) ) );
+	return Object.values( cal?.settings || {} ).filter( ( s ) => paintedProps( s ).some( ( q ) => names.has( q ) ) && ! s.state && ( carried || ! ( s.slots || [ s.slot ] ).some( othersRead ) ) ).flatMap( ( s ) => [ ...( s.slots || [ s.slot ] ), ...( s.reaches || [] ) ] ).filter( ( p ) => ! reachesChildBlock( p ) && ! layoutHolder( p ) && ( carried || ( ! taken.has( String( p ?? '' ) ) && ! othersRead( p ) && ownBox( cal, own, String( p ?? '' ) ) ) ) );
 }
 
 export const RADIUS_CORNERS = [ 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius' ];

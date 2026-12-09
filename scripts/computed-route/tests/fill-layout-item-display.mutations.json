@@ -10,5 +10,35 @@
 		"find": "/:nth-of-type\\(\\d+\\)$/.test( String( slot ) )",
 		"replace": "/:nth-of-type\\(\\d+\\)/.test( String( slot ) )",
 		"why": "a layout element inside a repeated item is dropped too"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "! reachesChildBlock( p ) && ! layoutHolder( p ) &&",
+		"replace": "! reachesChildBlock( p ) &&",
+		"why": "a closed row's align-items carried up to the accordion's list, the items shrink to their content"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "const layoutHolder = ( p ) => carried && ! INHERITED.includes( prop ) && holds( p )",
+		"replace": "const layoutHolder = ( p ) => carried && holds( p )",
+		"why": "an inherited font size read on a part no longer reaches the root setting"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "holds( p ) && ! calSameBox( cal, own, String( p ?? '' ) );",
+		"replace": "holds( p );",
+		"why": "a wrapper and its content band measured as one box lose their shared setting"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "return '' === at || self.startsWith( `${ at } > ` );",
+		"replace": "return '' === at;",
+		"why": "an inner holder of the read part is still taken as the part's alternate"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "holds( p ) && ! calSameBox( cal, own, String( p ?? '' ) );",
+		"replace": "holds( p ) && String( p ?? '' ) !== own;",
+		"why": "a read on the root drops the root's own setting when the slot is judged by name instead of by box"
 	}
 ]
