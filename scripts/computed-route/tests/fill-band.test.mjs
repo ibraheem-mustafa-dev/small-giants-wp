@@ -4,7 +4,7 @@
 // fillTree with the real framework database and resolver, calibration fixtures shaped as the cache files are.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bandNeed, bandValue, capOf, themeSizes, bandSetting } from '../lib/fill-band.mjs';
+import { bandNeed, bandValue, capOf, themeSizes, bandSetting, standInChildren, standInRead } from '../lib/fill-band.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
@@ -187,4 +187,48 @@ test( 'negative controls through Fill: a band a finder reads, a value the node h
 	const other = run( ( w ) => stacked( w, 40, Infinity ), { cal: { ...CAL, 'sgs/container': { ...CAL[ 'sgs/container' ], settings } } } );
 	assert.equal( other.tree[ 0 ].attributes.contentWidth, undefined, 'the resolver holds max-width on the band with another setting' );
 	assert.ok( other.notes.some( ( n ) => /the resolver does not hold max-width there with contentWidth/.test( n ) ) );
+} );
+
+// A card (the draft element Root/1#0, 40px padding, 1px border) holding the saved form's place: a linked reference block with no
+// draft element of its own (lib/skeleton-form-link.mjs). The draft's form under the card is read from the skeleton inventory
+// (lib/fill-band.mjs::standInChildren). IN-100's second half: the Contact enquiry card kept the theme content size, so the form
+// measured 1000px at 1440 against the draft's 1158px.
+const CARD = [ { name: 'sgs/container', draftRef: { tpl: 'Root/1#0' }, attributes: {}, innerBlocks: [ { name: 'sgs/form', attributes: { formIsLinked: true, formId: 'enquiry' }, innerBlocks: [] } ] } ];
+const cardOwn = ( w ) => ( { ...own( w, 40 ), styles: { ...own( w, 40 ).styles, 'border-left-width': '1px', 'border-right-width': '1px' } } );
+const cardInventory = ( formWidth, extra = [] ) => ( { elements: [
+	{ key: 'Root/1#0', parentKey: null, box: Object.fromEntries( THREE_W.map( ( w ) => [ w, { x: 0, y: 0, w, h: 900 } ] ) ), visible: { 375: true, 768: true, 1440: true }, display: 'block' },
+	{ key: 'Root/2#0', parentKey: 'Root/1#0', box: Object.fromEntries( THREE_W.map( ( w ) => [ w, { x: 41 + ( w - 82 - formWidth( w ) ) / 2, y: 40, w: formWidth( w ), h: 800 } ] ) ), visible: { 375: true, 768: true, 1440: true }, display: 'block', position: { 375: 'static', 768: 'static', 1440: 'static' } },
+	...extra,
+] } );
+function runCard( inventory, skeleton = CARD ) {
+	const widths = Object.fromEntries( FOUR.map( ( w ) => [ w, { '0:': snapOf( cardOwn( w ) ) } ] ) );
+	const tree = cleanTree( skeleton );
+	addRefs( tree, 'fx' );
+	return { tree, ...fillTree( { tree, nodes: skeletonNodes( skeleton ), reads: { widths, declared: {}, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: ( b ) => CAL[ b ] ?? null, ledger: [], ledgerStates: [], rawSnapshot: RAW, origin: 'http://127.0.0.1:1', inventory } ) };
+}
+
+test( 'MUST FAIL THROUGH FILL: a card holding a linked form reads the draft form under it from the inventory, and spans it full', () => {
+	const r = runCard( cardInventory( ( w ) => w - 82 ) );
+	assert.deepEqual( r.tree[ 0 ].attributes.contentWidth, { desktop: 'full' } );
+	assert.equal( bandWrites( r )[ 0 ]?.how, 'band' );
+} );
+
+test( 'negative controls: a draft form centred at the content size keeps the default; no inventory reads nothing', () => {
+	const capped = runCard( cardInventory( ( w ) => Math.min( w - 82, 1000 ) ) );
+	assert.equal( capped.tree[ 0 ].attributes.contentWidth, undefined, 'a 1000px form in 40px padding is the 1080px default' );
+	const blind = runCard( null );
+	assert.deepEqual( bandWrites( blind ), [], 'without the inventory the band has no evidence' );
+} );
+
+test( 'standInChildren: only for a child with no target, never an element a target sits in, and standInRead skips what is not drawn', () => {
+	const inv = cardInventory( ( w ) => w - 82, [ { key: 'Root/3#0', parentKey: 'Root/1#0', box: { 1440: { x: 0, y: 0, w: 10, h: 10 } } }, { key: 'Root/4#0', parentKey: 'Root/3#0' } ] );
+	const root = { finder: { tpl: 'Root/1#0' } };
+	const linked = { targets: [] };
+	const drawn = { targets: [ { slot: '', finder: { tpl: 'Root/4#0' } } ] };
+	assert.deepEqual( standInChildren( inv, root, [ linked, drawn ], drawn.targets ).map( ( e ) => e.key ), [ 'Root/2#0' ], 'Root/3#0 holds a target' );
+	assert.deepEqual( standInChildren( inv, root, [ drawn ], drawn.targets ), [], 'every child has its own target' );
+	assert.deepEqual( standInChildren( inv, { finder: { selector: 'main' } }, [ linked ], [] ), [], 'a root with no inventory key' );
+	assert.equal( standInRead( { box: { 1440: { x: 1, w: 2 } }, visible: { 1440: false } }, 1440 ), null );
+	assert.equal( standInRead( { box: {} }, 1440 ), null );
+	assert.equal( standInRead( { box: { 1440: { x: 1, w: 2 } }, position: { 1440: 'absolute' } }, 1440 ).inFlow, false );
 } );

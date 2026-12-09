@@ -176,6 +176,40 @@ export function themeSizes( rawSnapshot ) {
 	return { normal: px( layout.contentSize ), wide: px( layout.wideSize ) };
 }
 
+// The draft elements a child with no draft element of its own stands for: a linked reference block (the saved form's place on
+// a page, lib/skeleton-form-link.mjs) is drawn by the clone, but the draft's form under the block's element is absorbed into it,
+// so no target reads its box. When a child node has no root target, the band reads the root element's own children in the
+// surface's skeleton inventory that no other child target (or a descendant of one) or dissolved wrapper holds. None otherwise,
+// or without an inventory or a keyed root. inventory: the skeleton inventory; root: the node's root target; children: its
+// child skeleton nodes; held: the child and wrapper targets read already.
+export function standInChildren( inventory, root, children, held ) {
+	const rootKey = root?.finder?.tpl;
+	if ( ! inventory || 'string' !== typeof rootKey || children.every( ( n ) => n?.targets?.some( ( t ) => '' === t.slot ) ) ) {
+		return [];
+	}
+	const elements = inventory.elements || [];
+	const parentOf = new Map( elements.map( ( e ) => [ e.key, e.parentKey ] ) );
+	// The root's direct child each held target sits in (itself, or the child it is nested inside).
+	const taken = new Set( held.map( ( t ) => t.finder?.tpl ).filter( Boolean ).map( ( key ) => {
+		let at = key;
+		for ( let guard = 0; at && parentOf.get( at ) !== rootKey && guard < 100; guard++ ) {
+			at = parentOf.get( at );
+		}
+		return at;
+	} ) );
+	return elements.filter( ( e ) => e.parentKey === rootKey && ! taken.has( e.key ) );
+}
+
+// An inventory element as bandNeed reads a child at width `w`: its box, display, max-width and whether it is in flow; null where
+// the draft does not draw it.
+export function standInRead( e, w ) {
+	const box = e.box?.[ w ];
+	if ( ! box || false === e.visible?.[ w ] ) {
+		return null;
+	}
+	return { rect: { x: box.x, w: box.w }, styles: { display: e.displayAt?.[ w ] ?? e.display ?? 'block', 'max-width': e.resolved?.[ w ]?.[ 'max-width' ] ?? 'none' }, inFlow: ! [ 'absolute', 'fixed' ].includes( e.position?.[ w ] ?? 'static' ) };
+}
+
 // The band decision for one node, read-only: { skip: true } when the node has no band this pass judges, else { band, attr, needs,
 // evidence, notes, out } where `out` is bandValue's answer ({ value } to write, { held } when the node's own value already gives the
 // band, { conflict }) and `notes` the lines fillBand records. A node whose own band is still to be written is asked this before
@@ -192,6 +226,7 @@ export function bandPlan( st, rec, ref, cal ) {
 	// The wrappers the block dissolved are the root's real children: their boxes carry the cap, and the children they hold lie
 	// inside those boxes, so they add nothing to the extent (a column centred by its wrapper shrinks each child to its own text).
 	const wrapperTargets = rec.targets.filter( ( t ) => t.slot.startsWith( BAND_WRAPPER_SLOT ) );
+	const standIns = standInChildren( st.inventory, root, rec.children.map( ( i ) => st.nodes[ i ] ), [ ...kidTargets, ...wrapperTargets ] );
 	const needs = {};
 	for ( const w of Object.keys( st.reads.widths || {} ).map( Number ) ) {
 		if ( ! TIERS.some( ( [ , ws ] ) => ws.includes( w ) ) ) {
@@ -199,7 +234,7 @@ export function bandPlan( st, rec, ref, cal ) {
 		}
 		const read = ( t ) => st.reads.widths[ w ]?.[ t.id ];
 		const wrappers = wrapperTargets.map( ( t ) => ( { ...read( t ), id: t.id, dissolved: true } ) ).filter( ( k ) => k.rect );
-		needs[ w ] = bandNeed( read( root ), [ ...wrappers, ...kidTargets.map( read ).map( ( k, i ) => k && { ...k, id: kidTargets[ i ].id } ) ], ( k ) => st.reads.declared?.[ w ]?.[ k.id ] );
+		needs[ w ] = bandNeed( read( root ), [ ...wrappers, ...kidTargets.map( read ).map( ( k, i ) => k && { ...k, id: kidTargets[ i ].id } ), ...standIns.map( ( e ) => standInRead( e, w ) ).filter( Boolean ) ], ( k ) => st.reads.declared?.[ w ]?.[ k.id ] );
 	}
 	if ( ! Object.values( needs ).some( Boolean ) ) {
 		return { skip: true };

@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "const standIns = standInChildren( st.inventory, root, rec.children.map( ( i ) => st.nodes[ i ] ), [ ...kidTargets, ...wrapperTargets ] );",
+		"replace": "const standIns = [];",
+		"why": "a linked form's draft box would never reach the band (the Contact card kept the content size)"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "children.every( ( n ) => n?.targets?.some( ( t ) => '' === t.slot ) )",
+		"replace": "false",
+		"why": "inventory children would be read beside children that have their own targets"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "e.parentKey === rootKey && ! taken.has( e.key )",
+		"replace": "e.parentKey === rootKey",
+		"why": "an element a target sits in would be read twice"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "at && parentOf.get( at ) !== rootKey && guard < 100",
+		"replace": "false",
+		"why": "a target nested in a root child would not mark that child as read"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": " || false === e.visible?.[ w ]",
+		"replace": "",
+		"why": "an element hidden at a width would count as drawn"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "inFlow: ! [ 'absolute', 'fixed' ].includes( e.position?.[ w ] ?? 'static' )",
+		"replace": "inFlow: true",
+		"why": "an out-of-flow element would count as a stretching child"
+	}
+]
