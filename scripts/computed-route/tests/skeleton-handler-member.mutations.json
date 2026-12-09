@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/skeleton-handler-opens.mjs",
+		"find": "return ( isThisMember( value ) ? classMethod( d.idx, value.property.name ) : null ) ?? value;",
+		"replace": "return value;",
+		"why": "a handler naming a member of the component is read as the bare reference, which writes nothing, so the draft's close button stays a second close beside the drawer's own"
+	},
+	{
+		"file": "lib/skeleton-handler-opens.mjs",
+		"find": "const code = handlerCode( d, handler );\n\treturn code ? closing( d, code ) : new Set();",
+		"replace": "const code = d?.values.get( handler );\n\treturn code ? closing( d, code ) : new Set();",
+		"why": "handlerCloses never follows a member reference"
+	},
+	{
+		"file": "lib/skeleton-handler-opens.mjs",
+		"find": "const code = handlerCode( d, handler );\n\treturn code ? opening( d, code ) : new Set();",
+		"replace": "const code = d?.values.get( handler );\n\treturn code ? opening( d, code ) : new Set();",
+		"why": "handlerOpens never follows a member reference"
+	},
+	{
+		"file": "lib/skeleton-handler-opens.mjs",
+		"find": "isThisMember( value ) ? classMethod( d.idx, value.property.name ) : null",
+		"replace": "isThisMember( value ) ? classMethod( d.idx, 'closeMenu' ) : null",
+		"why": "every member reference reads one fixed member, so an opening member closes"
+	},
+	{
+		"file": "lib/skeleton-handler-opens.mjs",
+		"find": "classMethod( d.idx, value.property.name ) : null ) ?? value;",
+		"replace": "classMethod( d.idx, value.property.name ) : null ) ?? d.method;",
+		"why": "a member the component lacks is read as the whole renderVals"
+	},
+	{
+		"file": "lib/intake-ast.mjs",
+		"find": "( 'ClassMethod' === n.type && keyName( n ) === name ) || ",
+		"replace": "",
+		"why": "a class method (not a property arrow) is never found"
+	},
+	{
+		"file": "lib/intake-ast.mjs",
+		"find": " || ( 'ClassProperty' === n.type && keyName( n ) === name && isFn( n.value ) )",
+		"replace": "",
+		"why": "a function-valued class property is never found"
+	},
+	{
+		"file": "lib/skeleton-handler-opens.mjs",
+		"find": "const code = handlerCode( d, handler );\n\treturn code ? toggling( d, code ) : new Set();",
+		"replace": "const code = d?.values.get( handler );\n\treturn code ? toggling( d, code ) : new Set();",
+		"why": "a toggling handler that names a member of the component toggles nothing, so the drawer's toggling close is drawn a second time"
+	}
+]

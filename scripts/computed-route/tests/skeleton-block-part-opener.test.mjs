@@ -254,7 +254,7 @@ const DRAWER = ( close = {} ) => [
 ];
 function runDrawer( o = {} ) {
 	const list = DRAWER( o.close );
-	const draft = draftRepo( LOGIC( `${ VALS }, closeMenu: () => this.setState( { menu: false } ), noop: () => this.setState( { seen: true } ), toggleSeen: () => this.setState( ( s ) => ( { seen: ! s.seen } ) ), flip: () => this.setState( ( s ) => ( { menu: ! s.seen } ) )` ) );
+	const draft = draftRepo( o.logic ?? LOGIC( `${ VALS }, closeMenu: () => this.setState( { menu: false } ), noop: () => this.setState( { seen: true } ), toggleSeen: () => this.setState( ( s ) => ( { seen: ! s.seen } ) ), flip: () => this.setState( ( s ) => ( { menu: ! s.seen } ) )` ) );
 	const elements = Object.fromEntries( list.map( ( [ n, p, tag, , x ] ) => [ `Root/${ n }`, rec( n, p, tag, x, chainOf( list, n ) ) ] ) );
 	const factRecord = { schema: '1', client: 'fixture-client', elements, surfaces: SURFACES(), sources: { files: { 'Root.dc.html': draft.hash } } };
 	const inventory = { checks: {}, source: 'fixture', root: 'aside', generated: 'fixture', elements: list.map( ( [ n, p, tag, words, x ] ) => el( n, p, tag, words, x ) ) };
@@ -284,6 +284,42 @@ test( 'NEGATIVE: a worded link that also shuts the drawer, a button whose handle
 	assert.notEqual( rowOf( runDrawer( { edit: ( R ) => delete R.drawerClose } ), 'Root/33#0' ).rule, 'drawerClose', 'the rule removed' );
 	const f = facts( REPO );
 	assert.deepEqual( decisionsProblems( f ), [], 'the decisions file stays sound' );
+} );
+
+// The draft's handlers as members of the component, named by renderVals (`closeMenu: this.closeMenu`): a class property whose
+// arrow closes the drawer after its exit animation, a class method that opens it and one that toggles it.
+const MEMBER_LOGIC = `class Component {
+	state = { bag: false, menu: false };
+	closeMenu = () => {
+		const el = this._el;
+		if ( ! el ) { this.setState( { menu: false } ); return; }
+		el.animate( [], 300 ).onfinish = () => this.setState( { menu: false } );
+	};
+	openMenu() { this.setState( { menu: true } ); }
+	flipMenu() { this.setState( ( s ) => ( { menu: ! s.menu } ) ); }
+	renderVals() {
+		return { ${ VALS }, closeMenu: this.closeMenu, openMenu: this.openMenu, flipMenu: this.flipMenu, noop: this.noSuchMember };
+	}
+}`;
+
+test( 'MUST FAIL: a drawer close button whose handler names a member of the component (closeMenu: this.closeMenu) is the drawer block\'s own close part', () => {
+	const row = rowOf( runDrawer( { logic: MEMBER_LOGIC } ), 'Root/33#0' );
+	assert.deepEqual( [ row.action, row.rule, row.into ], [ 'absorbed', 'drawerClose', 'Root/30#0' ] );
+	assert.notEqual( rowOf( runDrawer( { logic: MEMBER_LOGIC, close: { click: 'noop' } } ), 'Root/33#0' ).rule, 'drawerClose', 'a member the component does not have closes nothing' );
+	assert.notEqual( rowOf( runDrawer( { logic: MEMBER_LOGIC, close: { click: 'openMenu' } } ), 'Root/33#0' ).rule, 'drawerClose', 'a member that opens closes nothing' );
+	assert.equal( rowOf( runDrawer( { logic: MEMBER_LOGIC, close: { click: 'flipMenu' } } ), 'Root/33#0' ).rule, 'drawerClose', 'a member that toggles the key the drawer opens on closes it' );
+} );
+
+test( 'MUST FAIL: handlerCloses, handlerOpens and handlerToggles read the class property or method a handler names', () => {
+	const { repo, hash } = draftRepo( MEMBER_LOGIC );
+	const o = { folder: path.join( repo, 'sites', 'fixture-client', 'handoff' ), record: { sources: { files: { 'Root.dc.html': hash } } }, component: 'Root' };
+	assert.deepEqual( [ ...handlerCloses( { ...o, handler: 'closeMenu' } ) ], [ 'menu' ] );
+	assert.deepEqual( [ ...handlerOpens( { ...o, handler: 'openMenu' } ) ], [ 'menu' ] );
+	assert.deepEqual( [ ...handlerCloses( { ...o, handler: 'openMenu' } ) ], [], 'an opening member closes nothing' );
+	assert.deepEqual( [ ...handlerCloses( { ...o, handler: 'noop' } ) ], [], 'a member the component lacks' );
+	assert.deepEqual( [ ...handlerCloses( { ...o, handler: 'closeBag' } ) ], [ 'bag', 'toast' ], 'an inline handler is read as before' );
+	assert.deepEqual( [ ...handlerToggles( { ...o, handler: 'flipMenu' } ) ], [ 'menu' ] );
+	assert.deepEqual( [ ...handlerToggles( { ...o, handler: 'openMenu' } ) ], [], 'an opening member toggles nothing' );
 } );
 
 test( 'handlerCloses reads the keys a handler writes with a falsy literal, never names', () => {
