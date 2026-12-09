@@ -448,4 +448,24 @@ final class CommerceBorderPartsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/@media\(max-width:1023[^{]*\{[^}]*\{[^}]*--sgs-op-border-width:2px;[^}]*--sgs-op-sel-pill-radius:1px 10px 10px 10px/', $css );
 		$this->assertStringContainsString( "--sgs-op-pill-radius:9px $mid 2px $mid", $css );
 	}
+
+	public function test_the_option_picker_pill_border_colours_take_one_value_per_device_and_per_side(): void {
+		$css  = $this->render_css(
+			'sgs/option-picker',
+			self::op(
+				array(
+					'pillBorderColour'      => array(
+						'desktop' => '#111111',
+						'mobile'  => array( 'bottom' => '#333333' ),
+					),
+					'pillBorderColourHover' => array( 'top' => '#222222', 'left' => '#444444' ),
+				)
+			)
+		);
+		$base = self::decls( $css, self::OP_ROOT );
+		$this->assertContains( '--sgs-op-border:#111111', $base );
+		$this->assertContains( '--sgs-op-border-hover:#222222 currentColor currentColor #444444', $base );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:767[^{]*\{[^}]*\{--sgs-op-border:#111111 #111111 #333333 #111111;\}/', $css );
+		$this->assertSame( 2, substr_count( $css, '--sgs-op-border:' ), 'a device that sets no colour prints none' );
+	}
 }

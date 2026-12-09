@@ -130,7 +130,8 @@ $pill_bg_colour_hover   = $attributes['pillBgColourHover'] ?? '';
 $pill_bg_colour_hover_gradient = $attributes['pillBgColourHoverGradient'] ?? '';
 $pill_text_colour_hover = $attributes['pillTextColourHover'] ?? '';
 
-$pill_border_colour   = $attributes['pillBorderColour'] ?? '';
+// The pill's border colours travel as custom properties too: one colour, four sides, or either per device.
+$pill_border_vals     = sgs_border_colour_values( $attributes['pillBorderColour'] ?? null );
 $pill_border_gradient = sgs_css_gradient_value( $attributes['pillBorderColourGradient'] ?? '' );
 $pill_sel_bg_colour   = $attributes['pillSelectedBgColour'] ?? '';
 $pill_sel_text_colour = $attributes['pillSelectedTextColour'] ?? '';
@@ -143,7 +144,7 @@ $pill_width_vals      = sgs_op_pill_width_values( $attributes['pillBorderWidth']
 $pill_radius_eff      = sgs_op_pill_radius_effective( $attributes['pillBorderRadius'] ?? null );
 $pill_radius_vals     = sgs_op_pill_radius_values( $pill_radius_eff );
 $pill_sel_radius_vals = sgs_op_pill_radius_values( sgs_op_pill_radius_effective( $attributes['pillSelectedBorderRadius'] ?? null, $pill_radius_eff ) );
-$pill_border_hover    = $attributes['pillBorderColourHover'] ?? '';
+$pill_border_hover_vals = sgs_border_colour_values( $attributes['pillBorderColourHover'] ?? null );
 $pill_border_hover_gradient = sgs_css_gradient_value( $attributes['pillBorderColourHoverGradient'] ?? '' );
 
 // Root wrapper (box+width only, content-kind — matches the mirrored
@@ -324,8 +325,8 @@ $var_decls = array_merge( $var_decls, sgs_custom_property_gradient_decls( 'sgs-o
 if ( $pill_text_colour_hover ) {
 	$var_decls[] = '--sgs-op-text-hover:' . sgs_colour_value( $pill_text_colour_hover );
 }
-if ( $pill_border_colour ) {
-	$var_decls[] = '--sgs-op-border:' . sgs_colour_value( $pill_border_colour );
+if ( '' !== $pill_border_vals['desktop'] ) {
+	$var_decls[] = '--sgs-op-border:' . $pill_border_vals['desktop'];
 }
 if ( $pill_sel_bg_colour ) {
 	$var_decls[] = '--sgs-op-sel-bg:' . sgs_colour_value( $pill_sel_bg_colour );
@@ -349,8 +350,8 @@ if ( $pill_sel_border_col ) {
 	// its own fallback to --sgs-op-sel-bg.
 	$var_decls[] = '--sgs-op-sel-border:' . sgs_colour_value( $pill_sel_border_col );
 }
-if ( $pill_border_hover ) {
-	$var_decls[] = '--sgs-op-border-hover:' . sgs_colour_value( $pill_border_hover );
+if ( '' !== $pill_border_hover_vals['desktop'] ) {
+	$var_decls[] = '--sgs-op-border-hover:' . $pill_border_hover_vals['desktop'];
 }
 if ( '' !== $pill_width_vals['desktop'] ) {
 	$var_decls[] = '--sgs-op-border-width:' . $pill_width_vals['desktop'];
@@ -389,10 +390,16 @@ if ( $swatch_tick_inside && '' !== $swatch_tick_colour ) {
 if ( $var_decls ) {
 	$scoped_css[] = "{$root_sel}{" . implode( ';', $var_decls ) . ';}';
 }
-// The pill's width and corners at the devices that set their own.
+// The pill's border colours, width and corners at the devices that set their own.
 $pill_tier_vars = array();
 foreach ( array( 'tablet', 'mobile' ) as $pill_tier ) {
 	$pill_tier_vars[ $pill_tier ] = array();
+	if ( '' !== $pill_border_vals[ $pill_tier ] ) {
+		$pill_tier_vars[ $pill_tier ][] = '--sgs-op-border:' . $pill_border_vals[ $pill_tier ];
+	}
+	if ( '' !== $pill_border_hover_vals[ $pill_tier ] ) {
+		$pill_tier_vars[ $pill_tier ][] = '--sgs-op-border-hover:' . $pill_border_hover_vals[ $pill_tier ];
+	}
 	if ( '' !== $pill_width_vals[ $pill_tier ] ) {
 		$pill_tier_vars[ $pill_tier ][] = '--sgs-op-border-width:' . $pill_width_vals[ $pill_tier ];
 	}

@@ -312,6 +312,30 @@ if ( ! function_exists( 'sgs_border_colour_decls' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_border_colour_values' ) ) {
+	/**
+	 * A border colour setting as the `border-color` value each device sets, for a stylesheet that reads it from a custom property.
+	 *
+	 * The setting has the border control's shape (sgs_border_value_tiers()). A box is the four-side value; a side it leaves out
+	 * takes the wider device's, then `$unset`.
+	 *
+	 * @param mixed  $raw   The stored colour: a string, a box, or a `{desktop,tablet,mobile}` object of either.
+	 * @param string $unset The CSS colour of a side no device sets.
+	 * @return array{desktop:string,tablet:string,mobile:string} A `border-color` value per device, '' where the device sets none.
+	 */
+	function sgs_border_colour_values( $raw, string $unset = 'currentColor' ): array {
+		$out   = array();
+		$sides = array_fill_keys( sgs_border_sides(), $unset );
+		foreach ( sgs_border_value_tiers( $raw ) as $tier => $value ) {
+			$set   = array_filter( array_map( 'sgs_colour_value', is_array( $value ) ? $value : array_fill_keys( sgs_border_sides(), (string) $value ) ), 'strlen' );
+			$sides = array_merge( $sides, $set );
+
+			$out[ $tier ] = ! $set ? '' : ( 1 === count( array_unique( $sides ) ) ? reset( $sides ) : implode( ' ', $sides ) );
+		}
+		return $out;
+	}
+}
+
 if ( ! function_exists( 'sgs_border_box_decls' ) ) {
 	/**
 	 * Build the border-style + border-width declarations for a 4-side width
