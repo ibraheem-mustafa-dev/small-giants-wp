@@ -360,10 +360,11 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
 	color: var(--wp--preset--color--text-muted);
 }
 
-/* Below WooCommerce's own 920px layout break (a container query on the checkout block) the
+/* While WooCommerce stacks the checkout (its own container query: the block under 700px wide) the
    collapsed summary sits at the top of the sidebar and the full summary repeats above the
-   place-order button. Keep the full one, hide the top copy. */
-@container (max-width: 919px) {
+   place-order button. Keep the full one, hide the top copy. From 700px the sidebar
+   holds the only summary drawn, so it is never hidden there. */
+@container (max-width: 699px) {
 	.wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block:not(.checkout-order-summary-block-fill-wrapper) {
 		display: none;
 	}
