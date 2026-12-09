@@ -22,7 +22,7 @@ function stateHolder( st, rec, root ) {
 	return null;
 }
 
-// Rewrites each such unit's settings in place. Returns the number of settings changed.
+// Rewrites each such unit's settings in place. Returns the number of settings changed and rows settled.
 export function openCopyRest( st ) {
 	let changed = 0;
 	for ( const rec of st.nodes ) {
@@ -39,8 +39,19 @@ export function openCopyRest( st ) {
 			const t = r !== rec && r.name === rec.name ? r.targets.find( ( x ) => '' === x.slot ) : null;
 			return !! t?.finder && json( t.finder ) !== json( root.finder ) && tplOf( t.finder ) === tplOf( root.finder );
 		} );
-		if ( ! own.length || ! copies.length ) {
+		if ( ! copies.length ) {
 			continue;
+		}
+		// A property of the open look no setting of the unit holds (its shadow: an UNMAPPED row that would become Custom CSS) is
+		// left to the block above where no copy reports one: the copies draw it at the block's default.
+		const crefs = new Set( copies.map( ( c ) => refOf( st.flat[ c.index ] ) ) );
+		for ( const u of st.out.unmapped.filter( ( x ) => x.node === ref && '' === ( x.slot ?? '' ) && props.has( x.property ) ) ) {
+			if ( st.out.unmapped.some( ( x ) => crefs.has( x.node ) && '' === ( x.slot ?? '' ) && x.property === u.property ) ) {
+				continue;
+			}
+			st.out.unmapped.splice( st.out.unmapped.indexOf( u ), 1 );
+			( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: '', property: u.property, value: u.value, widths: u.widths, reason: 'parent-held', detail: `${ hold.up.name } ${ hold.ref } reads this draft element in its ${ hold.target.state } state on its part "${ hold.target.slot }" and holds that look (${ [ ...new Set( held.filter( ( h ) => h.prop === u.property ).map( ( h ) => h.attr ) ) ].join( ', ' ) }); no sibling copy reports it at rest (${ String( u.reason ).split( ':' )[ 0 ] })` } );
+			changed++;
 		}
 		const node = st.flat[ rec.index ];
 		for ( const attr of [ ...new Set( own.map( ( w ) => w.attr ) ) ] ) {

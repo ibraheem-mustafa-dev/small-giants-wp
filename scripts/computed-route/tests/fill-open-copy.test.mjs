@@ -85,3 +85,34 @@ test( 'negative control: finder objects of other templates are no copies', () =>
 	assert.equal( openCopyRest( st ), 0 );
 	assert.equal( st.flat[ 1 ].attributes.backgroundColour, YELLOW );
 } );
+
+// The open copy's shadow has no setting of its own: an UNMAPPED row, which would become Custom CSS drawing it at rest.
+const withShadow = ( copyRow = false ) => {
+	const st = state( { parentProps: [ 'background-color', 'box-shadow' ] } );
+	st.out.unmapped.push( { node: ref( 1 ), block: 'sgs/accordion-item', slot: '', property: 'box-shadow', value: '4px 4px 0px 0px', reason: 'no-setting: no box-shadow setting' } );
+	copyRow && st.out.unmapped.push( { node: ref( 2 ), block: 'sgs/accordion-item', slot: '', property: 'box-shadow', value: '0px 0px 0px 0px', reason: 'no-setting: no box-shadow setting' } );
+	return st;
+};
+
+test( 'MUST FAIL: the open copy\'s unmapped open-look row is settled parent-held when no copy reports one', () => {
+	const st = withShadow();
+	openCopyRest( st );
+	assert.equal( st.out.unmapped.filter( ( u ) => u.node === ref( 1 ) ).length, 0 );
+	const held = st.out.settled.find( ( s ) => s.node === ref( 1 ) && 'box-shadow' === s.property );
+	assert.equal( held?.reason, 'parent-held' );
+	assert.match( held.detail, /itemBackgroundOpen/ );
+} );
+
+test( 'negative control: a copy reporting the same property at rest keeps the open copy\'s row', () => {
+	const st = withShadow( true );
+	openCopyRest( st );
+	assert.equal( st.out.unmapped.filter( ( u ) => u.node === ref( 1 ) ).length, 1 );
+} );
+
+test( 'negative control: an unmapped row of a property the block above does not hold stays', () => {
+	const st = state();
+	st.out.unmapped.push( { node: ref( 1 ), block: 'sgs/accordion-item', slot: '', property: 'box-shadow', value: '4px', reason: 'no-setting' } );
+	st.out.unmapped.push( { node: ref( 1 ), block: 'sgs/accordion-item', slot: '.x', property: 'background-color', value: 'x', reason: 'no-setting' } );
+	openCopyRest( st );
+	assert.equal( st.out.unmapped.length, 2 );
+} );
