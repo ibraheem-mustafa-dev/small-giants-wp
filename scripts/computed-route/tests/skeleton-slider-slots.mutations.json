@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/skeleton-classify.mjs",
-		"find": "{ slides: r.slides, slideFields: r.slideFields }",
-		"replace": "{ slides: r.slides }",
+		"find": "{ slides: r.slides, slideFields: r.slideFields, slideRatings: r.slideRatings }",
+		"replace": "{ slides: r.slides, slideRatings: r.slideRatings }",
 		"why": "the verdict's field pairs never reach the proposal"
 	}
 ]

@@ -8,8 +8,8 @@
 	{"file": "lib/skeleton-scroll-top.mjs", "find": "if ( ! [ 'scrollTo', 'scroll' ].includes( named )", "replace": "if ( ! [ 'scrollTo' ].includes( named )", "why": "scroll is a scroll call too"},
 	{"file": "lib/skeleton-scroll-top.mjs", "find": "return name ? fnsNamed( { nodes: d.idx.all }, name, 'member' ).filter( Boolean ) : [];", "replace": "return [];", "why": "a this.<name> member names its function"},
 	{"file": "lib/skeleton-scroll-top.mjs", "find": "return fns.length > 0 && fns.every(", "replace": "return fns.every(", "why": "no function is no scroll"},
-	{"file": "lib/skeleton-rules.mjs", "find": "if ( R.backToTop.floating && at.length && at.every( ( w ) => 'fixed' === e.position?.[ w ] ) ) {", "replace": "if ( false ) {", "why": "a fixed corner control is the Floating UI back to top"},
-	{"file": "lib/skeleton-rules.mjs", "find": "if ( R.backToTop.floating && at.length && at.every( ( w ) => 'fixed' === e.position?.[ w ] ) ) {", "replace": "if ( R.backToTop.floating ) {", "why": "a control in the page flow is the block"},
+	{"file": "lib/skeleton-rules.mjs", "find": "if ( R.backToTop.floating && fixedThroughout( e ) ) {", "replace": "if ( false ) {", "why": "a fixed corner control is the Floating UI back to top"},
+	{"file": "lib/skeleton-rules.mjs", "find": "if ( R.backToTop.floating && fixedThroughout( e ) ) {", "replace": "if ( R.backToTop.floating ) {", "why": "a control in the page flow is the block"},
 	{"file": "lib/skeleton-rules.mjs", "find": "|| specHit( R.backToTop.handlers, handlerOf( e ) ) || scrollsTop( e ) ) ) {", "replace": "|| specHit( R.backToTop.handlers, handlerOf( e ) ) ) ) {", "why": "what the handler does names a back-to-top control"},
 	{"file": "data/skeleton-decisions.json", "find": "\"floating\": {\n\t\t\t\t\"reason\": \"a back-to-top control fixed", "replace": "\"floatingOff\": {\n\t\t\t\t\"reason\": \"a back-to-top control fixed", "why": "the floating case is switched on by its entry"}
 ]

@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/skeleton-write-record.mjs",
-		"find": " ...( r.wordsOwn ? { wordsOwn: true } : {} ),\n",
-		"replace": "\n",
+		"find": " ...( r.wordsOwn ? { wordsOwn: true } : {} ),",
+		"replace": "",
 		"why": "the row forgets the verdict draws its leading layer"
 	},
 	{
