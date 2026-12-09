@@ -161,10 +161,15 @@
 	height: auto;
 	min-height: 52px;
 	border-radius: 999px;
-	/* The labelled pill is lopsided toward the icon; the hide-label media rule (variant-render.php) sets both sides equal so the icon-only state is centred. */
-	padding: 0 var(--sgs-wa-pill-pad-right, 18px) 0 var(--sgs-wa-pill-pad-left, 14px);
 	justify-content: flex-start;
 	/* No gap here: .sgs-whatsapp-cta__btn's own default applies, and at (0,3,0) a gap would outrank the iconGap setting's scoped rule. */
+}
+
+/* The labelled pill's default padding, lopsided toward the icon; the hide-label media rule (variant-render.php) sets both
+ * sides equal so the icon-only state is centred. Held at (0,2,0) by :where(), so it still beats the icon-only circle's
+ * padding above and the Padding setting's scoped rule (later in the page) wins over it. */
+.sgs-whatsapp-cta--floating.sgs-whatsapp-cta__btn:where(:has(.sgs-whatsapp-cta__label--floating)) {
+	padding: 0 var(--sgs-wa-pill-pad-right, 18px) 0 var(--sgs-wa-pill-pad-left, 14px);
 }
 
 .sgs-whatsapp-cta__label--floating {
