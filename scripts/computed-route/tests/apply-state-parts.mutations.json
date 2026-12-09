@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/apply-state-parts.mjs",
+		"find": "const partOnly = true === args.ctx.target?.shared && '' === args.slot;",
+		"replace": "const partOnly = false;",
+		"why": "a shared target's hover is written on the block's root"
+	},
+	{
+		"file": "lib/apply-state-parts.mjs",
+		"find": "( ! partOnly && ! ROOT_UNPAINTED.test( root.why ) )",
+		"replace": "! ROOT_UNPAINTED.test( root.why )",
+		"why": "a shared target with part settings never reaches them"
+	},
+	{
+		"file": "lib/apply-family-state.mjs",
+		"find": "'background-color' === prop && ! target.shared && saved.backgroundColourGradient",
+		"replace": "'background-color' === prop && saved.backgroundColourGradient",
+		"why": "a shared target writes the root's gradient hover ground"
+	}
+]

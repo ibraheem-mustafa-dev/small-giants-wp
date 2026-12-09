@@ -6,6 +6,9 @@
 import { candidates } from './db.mjs';
 import { stateItem } from './apply-state-resolve.mjs';
 
+// The gap a shared target's look leaves when no part setting of the block takes it.
+const sharedGap = ( { ctx, prop, state, value, label, record } ) => ( { prop: label ?? prop, state: state ?? undefined, ...( record ? { record } : {} ), status: 'no-setting', why: `no-setting: ${ ctx.target.tpl } is a part of ${ ctx.block }, not its root, and no setting of a part of ${ ctx.block } paints ${ prop } ${ state ?? 'rest' } ${ value }` } );
+
 // The resolver's own gap for a block whose settings for the property all paint another element than the one asked about.
 export const ROOT_UNPAINTED = /^no-setting: no .+ setting on .+ paints "/;
 
@@ -27,9 +30,14 @@ export function partSlots( { db, calFor, block }, prop, state ) {
 // already holds a different value is left alone (the draft gave that part a look of its own). Each write carries a check on the
 // part its setting was calibrated on (`part: <slot>`, lib/apply-part-hover.mjs): the re-read puts a pointer on that part and reads
 // its computed style, so the write is kept only where the part shows the draft's value.
+// A shared target (`ctx.target.shared`: a draft element measured against a live block whose root another pair, or no pair, stands
+// for; lib/apply-skeleton.mjs::skeletonTargets, lib/apply-position.mjs) is a part of that block, never the block: its look goes
+// only to the settings of the block's parts, and with none it is a named gap. Its root look would paint the whole block (a "?"
+// button's white hover text on every word of the step it sits in).
 export function stateItemOrParts( args ) {
-	const root = stateItem( args );
-	if ( '' !== args.slot || 'no-setting' !== root.status || ! ROOT_UNPAINTED.test( root.why ) ) {
+	const partOnly = true === args.ctx.target?.shared && '' === args.slot;
+	const root = partOnly ? sharedGap( args ) : stateItem( args );
+	if ( '' !== args.slot || 'no-setting' !== root.status || ( ! partOnly && ! ROOT_UNPAINTED.test( root.why ) ) ) {
 		return root;
 	}
 	const { ctx, prop, state } = args;

@@ -74,3 +74,32 @@ test( 'an underline colour on an element with no underline gives no row; with an
 	assert.deepEqual( rows( 'none' ), [] );
 	assert.equal( rows( 'underline' ).length, 1 );
 } );
+
+// MUST FAIL without the shared-target rule in lib/apply-state-parts.mjs::stateItemOrParts: the lens flow's "?" button (a shared
+// target on the step block, matched by position) wrote its white hover text as the step's textColourHover.
+test( 'a shared target\'s hover goes to the block\'s part settings, never its root', () => {
+	const WHITE = 'rgb(255, 255, 255)';
+	const shared = { ref: 'cr-ref-x-1', key: 'cr-ref-x-1@1338', tpl: 'Root/1338#0', shared: true };
+	const rootOnly = () => ( { elements: { '': {} }, settings: { textColourHover: setting( '' ) } } );
+	const gap = colour( state.decide( ctx( { target: shared, calFor: rootOnly, draft: read( {}, { color: WHITE } ), live: read( {}, { color: 'rgb(20, 20, 20)' } ) } ) ) );
+	assert.equal( gap.status, 'no-setting' );
+	assert.match( gap.why, /Root\/1338#0 is a part of sgs\/icon-list, not its root/ );
+	assert.equal( gap.writes, undefined );
+	const parts = colour( state.decide( ctx( { target: shared, draft: read( {}, { color: GOLD } ), live: read( {}, { color: WHITE } ) } ) ) );
+	assert.equal( parts.status, 'op', 'a part setting still takes the look' );
+	assert.deepEqual( parts.writes.map( ( w ) => w.attr ).sort(), [ 'iconColourHover', 'textColourHover' ] );
+	assert.ok( parts.checks.every( ( c ) => c.part ), 'every write is checked on its part' );
+} );
+
+test( 'negative control: the same look on a target of its own is written on the root', () => {
+	const own = colour( state.decide( ctx( { target: { ...target, shared: false }, calFor: () => ( { elements: { '': {} }, settings: { textColourHover: setting( '' ) } } ), draft: read( {}, { color: GOLD } ), live: read( {}, { color: 'rgb(20, 20, 20)' } ) } ) ) );
+	assert.equal( own.status, 'op' );
+	assert.deepEqual( own.writes.map( ( w ) => w.attr ), [ 'textColourHover' ] );
+} );
+
+test( 'a shared target leaves the root\'s gradient ground alone; the block\'s own pair keeps it', () => {
+	const grad = { backgroundColourGradient: 'linear-gradient(red, blue)' };
+	const bg = ( t ) => state.decide( ctx( { target: t, saved: grad, draft: read( {}, { 'background-color': GOLD } ), live: read( {}, { 'background-color': 'rgb(1, 2, 3)' } ) } ) ).find( ( i ) => 'background-color' === i.prop );
+	assert.equal( bg( { ...target, shared: true } ).writes, undefined );
+	assert.deepEqual( bg( target ).writes.map( ( w ) => w.attr ), [ 'backgroundColourHoverGradient' ] );
+} );
