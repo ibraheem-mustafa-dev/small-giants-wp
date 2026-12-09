@@ -1,9 +1,110 @@
 [
-	{ "file": "lib/apply-form-width.mjs", "find": "const ls = all.filter( ( f ) => false !== f.shown || f.laterStep );", "replace": "const ls = all.filter( ( f ) => false !== f.shown );", "why": "a wizard's later-step live fields, hidden at rest, are dropped from the position pairing" },
-	{ "file": "lib/apply-form-width.mjs", "find": "const ls = all.filter( ( f ) => false !== f.shown || f.laterStep );", "replace": "const ls = all;", "why": "a live field a condition hides at rest takes a place in the position pairing" },
-	{ "file": "lib/apply-form-width.mjs", "find": "all.some( ( x ) => x.name === f.name ) );", "replace": "all.some( ( x ) => x.name === f.name && ( false !== x.shown || x.laterStep ) ) );", "why": "a named live field hidden at rest by its condition is missed, so no field pairs by name" },
-	{ "file": "lib/apply-form-width.mjs", "find": "const ds = d.filter( ( f ) => ! f.honeypot && false !== f.shown );", "replace": "const ds = d.filter( ( f ) => ! f.honeypot );", "why": "a conditional draft field hidden at rest takes a place in the pairing" },
-	{ "file": "lib/apply-form-width.mjs", "find": "const all = l.filter( ( f ) => ! f.honeypot );", "replace": "const all = l;", "why": "the live honeypot is paired" },
-	{ "file": "lib/apply-probes.mjs", "find": "laterStep: Boolean( field.closest( '.sgs-form-step--hidden' ) ) && ! field.closest( '.sgs-form-field--hidden' )", "replace": "laterStep: false", "why": "the live probe records a field hidden by its wizard step" },
-	{ "file": "lib/apply-probes.mjs", "find": "laterStep: Boolean( field.closest( '.sgs-form-step--hidden' ) ) && ! field.closest( '.sgs-form-field--hidden' )", "replace": "laterStep: Boolean( field.closest( '.sgs-form-step--hidden' ) )", "why": "a field a condition hides inside a later step is not counted as hidden by its step" }
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "const ls = all.filter( ( f ) => false !== f.shown || f.laterStep );",
+		"replace": "const ls = all.filter( ( f ) => false !== f.shown );",
+		"why": "a wizard's later-step live fields, hidden at rest, are dropped from the position pairing"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "const ls = all.filter( ( f ) => false !== f.shown || f.laterStep );",
+		"replace": "const ls = all;",
+		"why": "a live field a condition hides at rest takes a place in the position pairing"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "all.some( ( x ) => x.name === f.name ) );",
+		"replace": "all.some( ( x ) => x.name === f.name && ( false !== x.shown || x.laterStep ) ) );",
+		"why": "a named live field hidden at rest by its condition is missed, so no field pairs by name"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "const ds = d.filter( ( f ) => ! f.honeypot && false !== f.shown );",
+		"replace": "const ds = d.filter( ( f ) => ! f.honeypot );",
+		"why": "a conditional draft field hidden at rest takes a place in the pairing"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "const all = l.filter( ( f ) => ! f.honeypot );",
+		"replace": "const all = l;",
+		"why": "the live honeypot is paired"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "laterStep: Boolean( field.closest( '.sgs-form-step--hidden' ) ) && ! field.closest( '.sgs-form-field--hidden' )",
+		"replace": "laterStep: false",
+		"why": "the live probe records a field hidden by its wizard step"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "laterStep: Boolean( field.closest( '.sgs-form-step--hidden' ) ) && ! field.closest( '.sgs-form-field--hidden' )",
+		"replace": "laterStep: Boolean( field.closest( '.sgs-form-step--hidden' ) )",
+		"why": "a field a condition hides inside a later step is not counted as hidden by its step"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "const want = nested.form ? formShare( field.layout ) : inColumn( field.layout ) ? 'auto' : null;",
+		"replace": "const want = nested.form ? null : inColumn( field.layout ) ? 'auto' : null;",
+		"why": "a field in the form's own tracks would get no width from the draft"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "const want = nested.form ? formShare( field.layout ) : inColumn( field.layout ) ? 'auto' : null;",
+		"replace": "const want = inColumn( field.layout ) ? 'auto' : null;",
+		"why": "a field in the form's own tracks would be given auto, which the six tracks do not lay out"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "\t\treturn 'full';",
+		"replace": "\t\treturn null;",
+		"why": "a draft field spread over its row would not be set back to full"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "const SHARES = { full: 1, half: 2, third: 3 };",
+		"replace": "const SHARES = { full: 1, half: 2, third: 4 };",
+		"why": "a field one third of the row would not be third"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "SHARES[ k ] === per && per <= layout.cols && layout.cols % per === 0",
+		"replace": "SHARES[ k ] === per && per <= layout.cols",
+		"why": "one of two tracks of a three-track grid would be taken for half"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "return name && 'full' !== name ? name : null;",
+		"replace": "return name ?? null;",
+		"why": "a cell in a column but most of its row wide would be written full"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "\t\t\tnested.form && field.layout && items.push(",
+		"replace": "\t\t\tfalse && items.push(",
+		"why": "a share no field width holds would vanish without a row"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "\t\t\tnested.form && field.layout && items.push(",
+		"replace": "\t\t\tfield.layout && items.push(",
+		"why": "a field spread over a nested grid's row would get a no-setting row"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "`the form's tracks lay it ${ want }`",
+		"replace": "'the parent grid places it'",
+		"why": "the row would not say the form's tracks lay the field"
+	},
+	{
+		"file": "lib/apply-form-width.mjs",
+		"find": "\tif ( ! layout || ! ( layout.gridW > 0 ) || ! ( layout.cellW > 0 ) ) {\n\t\treturn null;",
+		"replace": "\tif ( ! layout ) {\n\t\treturn null;",
+		"why": "a draft cell of no width would be read as a share"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "const gridOf = ( el ) => el && ( 'grid' === getComputedStyle( el ).display || el.matches( FORM_GRID ) );",
+		"replace": "const gridOf = ( el ) => el && 'grid' === getComputedStyle( el ).display;",
+		"why": "a field in a wizard step hidden at rest would have no cell of its own"
+	}
 ]

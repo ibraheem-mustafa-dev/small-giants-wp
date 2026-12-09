@@ -1,6 +1,8 @@
 // Forms, field width. A field the draft puts in one column of a grid of two or more tracks, where the live field sits in a grid of
 // a nested container (not the form's own six tracks), takes the width `auto`: the parent grid places it (form/style.css
-// `.sgs-form-field--auto`). A field the draft spreads over its whole grid row keeps `full`. Fields pair by `name` where both sides name
+// `.sgs-form-field--auto`). Where the live field sits in the form's own six tracks, a draft field one half of its row wide takes
+// `half` and one third `third` (form/style.css spans 3 or 2 of the six), and a draft field spread over its whole row takes `full`;
+// a field any other share of its row wide is a no-setting row. A field the draft spreads over a nested grid's row keeps its width. Fields pair by `name` where both sides name
 // every field, else by position (lib/apply-probes.mjs: each field's `layout`, `name`, `shown` and `laterStep`): a conditional field
 // either form hides at rest takes no place in the pairing, and a wizard's later-step live fields, hidden at rest, do.
 import { attrRow } from './db.mjs';
@@ -29,6 +31,21 @@ export function pairedFields( d, l ) {
 	return { drafts: ds, lives: ls, pairs: ds.length === ls.length ? ds.map( ( f, i ) => [ f, ls[ i ] ] ) : [] };
 }
 
+// The width a field in the form's own tracks takes from its draft cell: the whole row is `full`, one of two equal columns `half`,
+// one of three `third`; a cell no such share of its row (or a field the draft lays in no grid) gives null.
+const SHARES = { full: 1, half: 2, third: 3 };
+export function formShare( layout ) {
+	if ( ! layout || ! ( layout.gridW > 0 ) || ! ( layout.cellW > 0 ) ) {
+		return null;
+	}
+	if ( ! inColumn( layout ) ) {
+		return 'full';
+	}
+	const per = Math.round( layout.gridW / layout.cellW );
+	const name = Object.keys( SHARES ).find( ( k ) => SHARES[ k ] === per && per <= layout.cols && layout.cols % per === 0 );
+	return name && 'full' !== name ? name : null;
+}
+
 export function fieldWidths( { draft, live, block, all, db } ) {
 	const d = draft[ 1440 ]?.probes?.fields;
 	const l = live[ 1440 ]?.probes?.fields;
@@ -43,18 +60,19 @@ export function fieldWidths( { draft, live, block, all, db } ) {
 	pairs.forEach( ( [ field, pair ] ) => {
 		const nested = pair.layout;
 		const saved = nested?.ref ? all?.blocks?.[ nested.ref ] : null;
-		if ( ! saved || nested.form || ! /^sgs\/form-field-/.test( saved.block ) || ! attrRow( db, saved.block, 'width' ) ) {
+		if ( ! saved || ! /^sgs\/form-field-/.test( saved.block ) || ! attrRow( db, saved.block, 'width' ) ) {
 			return;
 		}
-		const want = inColumn( field.layout ) ? 'auto' : null;
+		const where = `${ nested.ref } (${ saved.block }) sits in ${ Math.round( field.layout?.cellW ?? 0 ) }px of the draft's ${ field.layout?.cols ?? 0 } tracks over ${ Math.round( field.layout?.gridW ?? 0 ) }px`;
+		const want = nested.form ? formShare( field.layout ) : inColumn( field.layout ) ? 'auto' : null;
 		const have = saved.attrs.width ?? 'full';
 		if ( ! want ) {
+			nested.form && field.layout && items.push( { status: 'no-setting', ref: nested.ref, block: saved.block, prop: 'field width', why: `${ where }: no field width (full, half, third) is that share of the row` } );
 			return;
 		}
-		const where = `${ nested.ref } (${ saved.block }) sits in ${ Math.round( field.layout.cellW ) }px of the draft's ${ field.layout.cols } tracks over ${ Math.round( field.layout.gridW ) }px`;
 		items.push( have === want
 			? { status: 'equal', ref: nested.ref, block: saved.block, prop: 'field width', why: `${ where }: already ${ want }` }
-			: { status: 'op', ref: nested.ref, block: saved.block, prop: 'field width', why: `${ where }: the parent grid places it`, writes: [ { attr: 'width', value: want } ] } );
+			: { status: 'op', ref: nested.ref, block: saved.block, prop: 'field width', why: `${ where }: ${ nested.form ? `the form's tracks lay it ${ want }` : 'the parent grid places it' }`, writes: [ { attr: 'width', value: want } ] } );
 	} );
 	return items;
 }

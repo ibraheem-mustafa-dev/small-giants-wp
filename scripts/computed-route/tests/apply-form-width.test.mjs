@@ -98,3 +98,50 @@ test( 'MUST FAIL: the form probe marks a field in a hidden wizard step as laterS
 		await browser.close();
 	}
 } );
+
+// The form's own six tracks (a draft laying its fields two to a row, Indus's trade application): the live field sits in the form or
+// step grid (`form: true`), so its width is the share of the row the draft's cell takes, never `auto`.
+const inForm = ( name, ref, extra = {} ) => field( name, { ref, cellW: 794, gridW: 794, cols: 6, form: true }, extra );
+const cell = ( cellW, cols ) => ( { ref: null, cellW, gridW: 794, cols, form: false } );
+const formAll = { blocks: { 'cr-ref-a': { block: 'sgs/form-field-text', attrs: {} }, 'cr-ref-b': { block: 'sgs/form-field-text', attrs: { width: 'half' } }, 'cr-ref-c': { block: 'sgs/form-field-select', attrs: {} }, 'cr-ref-d': { block: 'sgs/form-field-text', attrs: { width: 'half' } } } };
+const formItems = ( drafts, lives ) => fieldWidths( { draft: { 1440: { probes: { fields: drafts } } }, live: { 1440: { probes: { fields: lives } } }, block: 'sgs/form', all: formAll, db } );
+
+test( 'MUST FAIL: a field the draft lays one of two to a row takes half in the form\'s own tracks, one of three third, a whole row full', () => {
+	const items = formItems( [ field( 'a', cell( 388, 2 ) ), field( 'b', cell( 794, 2 ) ), field( 'c', cell( 252.7, 3 ) ), field( 'd', cell( 388, 2 ) ) ], [ inForm( 'a', 'cr-ref-a' ), inForm( 'b', 'cr-ref-b' ), inForm( 'c', 'cr-ref-c' ), inForm( 'd', 'cr-ref-d' ) ] );
+	assert.deepEqual( items.map( ( i ) => [ i.ref, i.status, i.writes?.[ 0 ].value ] ), [ [ 'cr-ref-a', 'op', 'half' ], [ 'cr-ref-b', 'op', 'full' ], [ 'cr-ref-c', 'op', 'third' ], [ 'cr-ref-d', 'equal', undefined ] ] );
+	assert.match( items[ 0 ].why, /the form's tracks lay it half/ );
+} );
+
+test( 'negative controls: a share no field width holds is a row; a nested grid still gives auto; a full field already full is equal', () => {
+	const quarter = formItems( [ field( 'a', cell( 190, 4 ) ), field( 'b', cell( 388, 2 ) ) ], [ inForm( 'a', 'cr-ref-a' ), inForm( 'b', 'cr-ref-b' ) ] );
+	assert.deepEqual( quarter.map( ( i ) => [ i.ref, i.status ] ), [ [ 'cr-ref-a', 'no-setting' ], [ 'cr-ref-b', 'equal' ] ] );
+	assert.match( quarter[ 0 ].why, /no field width \(full, half, third\) is that share/ );
+	const nested = formItems( [ field( 'a', cell( 388, 2 ) ) ], [ live( 'a', 'cr-ref-a' ) ] );
+	assert.deepEqual( nested.map( ( i ) => i.writes?.[ 0 ].value ), [ 'auto' ] );
+	const whole = formItems( [ field( 'a', cell( 794, 2 ) ), field( 'b', cell( 388, 2 ) ) ], [ inForm( 'a', 'cr-ref-a' ), inForm( 'b', 'cr-ref-b' ) ] );
+	assert.deepEqual( whole.map( ( i ) => i.status ), [ 'equal', 'equal' ] );
+	// One of two tracks in a three-track draft grid is no third.
+	assert.equal( formItems( [ field( 'a', cell( 388, 3 ) ) ], [ inForm( 'a', 'cr-ref-a' ) ] )[ 0 ].status, 'no-setting' );
+	// A draft cell its grid laid out at no width says nothing of its share.
+	assert.equal( formItems( [ field( 'a', { ref: null, cellW: 0, gridW: 0, cols: 0, form: false } ), field( 'b', cell( 388, 2 ) ) ], [ inForm( 'a', 'cr-ref-a' ), inForm( 'b', 'cr-ref-b' ) ] )[ 0 ].status, 'no-setting' );
+	// A cell three quarters of its row is in a column but no share of it: not full either.
+	assert.equal( formItems( [ field( 'a', cell( 600, 2 ) ) ], [ inForm( 'a', 'cr-ref-a' ) ] )[ 0 ].status, 'no-setting' );
+} );
+
+// A wizard's later step is hidden at rest, so it lays nothing out, but it is still the grid of its fields: the live probe gives each
+// field its own cell (its cr-ref) in the form's tracks, so the width is written on the field and not on the step.
+test( 'MUST FAIL: the live probe gives a field in a hidden wizard step its own cell in the form grid', async () => {
+	const browser = await ( await loadChromium() ).chromium.launch();
+	try {
+		const page = await browser.newPage();
+		await page.setContent( `<style>.sgs-form-step{display:grid;grid-template-columns:repeat(6,1fr)}.sgs-form-step--hidden{display:none}.box{display:block}</style><form id="f">
+			<div class="sgs-form-step"><div class="cr-ref-a"><input name="a"></div></div>
+			<div class="sgs-form-step sgs-form-step--hidden cr-ref-step"><div class="cr-ref-c"><input name="c"></div></div>
+			<div class="box"><div class="cr-ref-z"><input name="z"></div></div>
+		</form>` );
+		const got = ( await probeRead( page, { keys: [ 'f' ], finderOf: () => '#f', resolveSrc: resolveFinder.toString(), tpls: {}, blocks: { f: 'sgs/form' }, side: 'live' } ) ).f.fields;
+		assert.deepEqual( got.map( ( x ) => [ x.name, x.layout?.ref ?? null, x.layout?.form ?? null ] ), [ [ 'a', 'cr-ref-a', true ], [ 'c', 'cr-ref-c', true ], [ 'z', null, null ] ] );
+	} finally {
+		await browser.close();
+	}
+} );

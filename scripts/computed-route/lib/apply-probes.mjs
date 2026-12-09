@@ -62,14 +62,17 @@ function fieldsOf( [ finder, resolveSrc, restProps, labelProps, selector, textHo
 		return { ...read( el, props ), ...( box ? { normalLineHeight: box } : {} ) };
 	};
 	// The field's grid cell (its nearest ancestor that is a grid item) and the grid that places it: the cell's width against the grid's
-	// content width and track count say whether the field sits in a column or spans the row. `form` is the form's own grid.
+	// content width and track count say whether the field sits in a column or spans the row. `form` is the form's own grid: a
+	// wizard step hidden at rest is still the grid of its fields, though it lays none out while hidden.
+	const FORM_GRID = '.sgs-form__inner, .sgs-form-step';
+	const gridOf = ( el ) => el && ( 'grid' === getComputedStyle( el ).display || el.matches( FORM_GRID ) );
 	const layoutOf = ( field ) => {
 		let cell = field;
-		while ( cell.parentElement && root.contains( cell.parentElement ) && 'grid' !== getComputedStyle( cell.parentElement ).display ) {
+		while ( cell.parentElement && root.contains( cell.parentElement ) && ! gridOf( cell.parentElement ) ) {
 			cell = cell.parentElement;
 		}
 		const grid = cell.parentElement;
-		if ( ! grid || 'grid' !== getComputedStyle( grid ).display ) {
+		if ( ! gridOf( grid ) ) {
 			return null;
 		}
 		const g = getComputedStyle( grid );
@@ -78,7 +81,7 @@ function fieldsOf( [ finder, resolveSrc, restProps, labelProps, selector, textHo
 			cellW: cell.getBoundingClientRect().width,
 			gridW: grid.clientWidth - parseFloat( g.paddingLeft ) - parseFloat( g.paddingRight ),
 			cols: g.gridTemplateColumns.split( /\s+/ ).filter( ( t ) => /^[\d.]+px$/.test( t ) ).length,
-			form: grid.matches( '.sgs-form__inner, .sgs-form-step' ),
+			form: grid.matches( FORM_GRID ),
 		};
 	};
 	return [ ...root.querySelectorAll( selector ) ].map( ( field ) => {

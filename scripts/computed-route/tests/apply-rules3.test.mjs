@@ -116,8 +116,8 @@ test( 'field width: a field in one of two draft columns, in a nested live grid, 
 	assert.deepEqual( items[ 0 ].writes, [ { attr: 'width', value: 'auto' } ] );
 } );
 
-test( 'field width: negative controls (the form own grid, a single-track draft, equal, a count mismatch) write nothing', () => {
-	assert.equal( widths( wctx( [ cell( 333 ) ], [ cell( 684, { form: true } ) ] ) ).length, 0 );
+test( 'field width: negative controls (a single-track draft, equal, a count mismatch) write nothing; the form own grid takes half, never auto', () => {
+	assert.deepEqual( widths( wctx( [ cell( 333 ) ], [ cell( 684, { form: true } ) ] ) ).map( ( i ) => i.writes?.[ 0 ].value ), [ 'half' ] );
 	assert.equal( widths( wctx( [ cell( 684, { cols: 1 } ) ], [ cell( 684 ) ] ) ).length, 0 );
 	assert.equal( widths( wctx( [ cell( 333 ) ], [ cell( 684 ) ], { width: 'auto' } ) )[ 0 ].status, 'equal' );
 	assert.equal( widths( wctx( [ cell( 333 ), cell( 333 ) ], [ cell( 684 ) ] ) )[ 0 ].status, 'no-setting' );
