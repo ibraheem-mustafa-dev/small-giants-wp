@@ -9,7 +9,7 @@ import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
 import { FLUID_WIDTHS } from './fill-values.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
 import { draftParents, rootPartFor, unpairedPart } from './fill-part-pairing.mjs';
-import { gateFor, carriedFor } from './fill-fixture.mjs';
+import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
 import { compareDR } from './fill-confirm.mjs';
 import { declaredTracks } from './normalise.mjs';
@@ -61,6 +61,12 @@ export function apply( st, rec, ref, target, prop, res, slot ) {
 			const c = setAttr( node, { attr: name, value } );
 			changed++;
 			st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop: '(switch)', attr: name, before: c.before, after: c.after, widths: [], how: 'fixture-carry' } );
+		}
+		// The switch that draws the part this setting paints (itemOrnament index for a row number's colour and font).
+		for ( const [ name, value ] of Object.entries( partSwitchFor( st, rec.name, blockSchema( rec.name ), w.attr, node.attributes ) || {} ) ) {
+			const c = setAttr( node, { attr: name, value } );
+			changed++;
+			st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop: '(switch)', attr: name, before: c.before, after: c.after, widths: [], how: 'fixture-part-switch' } );
 		}
 	}
 	return changed;

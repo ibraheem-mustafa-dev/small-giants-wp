@@ -176,3 +176,19 @@ export function carriedFor( st, block, attr, attributes = {} ) {
 	const out = Object.fromEntries( Object.entries( fixture.preconditions?.[ attr ] || {} ).filter( ( [ name ] ) => undefined === attributes[ name ] ) );
 	return Object.keys( out ).length ? out : null;
 }
+
+// The switch that draws the part a written setting paints, or null: the fixture draws a part the block's defaults leave out
+// by setting the part's display switch (a fixture attribute, not the block's default, whose framework DB row paints `display`
+// on the part: sgs/nav-drawer-menu's itemOrnament `index` draws each row's number), and the record measures the part's
+// settings there. A setting written from the draft element paired to that part paints nothing on a node without the switch,
+// so it carries the fixture's value. The switch itself, a setting with no part and a switch the node holds carry nothing.
+// Returns { attr: value } or null.
+export function partSwitchFor( st, block, schema, attr, attributes = {} ) {
+	const element = attrRow( st.db, block, attr )?.css_element;
+	const preconds = fixturePreconditions( block, st.fixtures, schema, st.db );
+	const out = Object.fromEntries( Object.entries( preconds ).filter( ( [ name ] ) => {
+		const row = attrRow( st.db, block, name );
+		return name !== attr && undefined === attributes[ name ] && row?.css_element === element && String( row.css_property ?? '' ).split( ',' ).map( ( p ) => p.trim() ).includes( 'display' );
+	} ) );
+	return Object.keys( out ).length ? out : null;
+}

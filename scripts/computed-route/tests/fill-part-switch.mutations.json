@@ -1,0 +1,7 @@
+[
+	{"file": "lib/fill-resolve-element.mjs", "find": "partSwitchFor( st, rec.name, blockSchema( rec.name ), w.attr, node.attributes ) || {}", "replace": "{}", "why": "the row number's settings would be written without the switch that draws the number (the Indus drawer had no numbers)"},
+	{"file": "lib/fill-fixture.mjs", "find": "return name !== attr && undefined === attributes[ name ] && row?.css_element === element && String( row.css_property ?? '' ).split( ',' ).map( ( p ) => p.trim() ).includes( 'display' );", "replace": "return name !== attr && undefined === attributes[ name ] && String( row?.css_property ?? '' ).split( ',' ).map( ( p ) => p.trim() ).includes( 'display' );", "why": "a setting of another part would switch on a part the draft never draws"},
+	{"file": "lib/fill-fixture.mjs", "find": "return name !== attr && undefined === attributes[ name ] && row?.css_element === element", "replace": "return name !== attr && row?.css_element === element", "why": "a switch the node already holds would be overwritten"},
+	{"file": "lib/fill-fixture.mjs", "find": "return name !== attr && undefined === attributes[ name ]", "replace": "return undefined === attributes[ name ]", "why": "the switch would carry itself"},
+	{"file": "lib/fill-fixture.mjs", "find": ".map( ( p ) => p.trim() ).includes( 'display' );\n\t} ) );", "replace": ".length > 0;\n\t} ) );", "why": "any styling precondition of the part, not its display switch, would be carried"}
+]
