@@ -1,0 +1,74 @@
+[
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "\tif ( env.SGS_FRAMEWORK_DB || ! isRunCommand( argv ) ) {",
+  "replace": "\tif ( env.SGS_FRAMEWORK_DB ) {",
+  "why": "every command, a test included, copies the database"
+ },
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "\tif ( env.SGS_FRAMEWORK_DB || ! isRunCommand( argv ) ) {",
+  "replace": "\tif ( ! isRunCommand( argv ) ) {",
+  "why": "a named copy (a builder's private reseed) is replaced"
+ },
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "\tenv.SGS_FRAMEWORK_DB = file;\n",
+  "replace": "",
+  "why": "the copy is made but nothing reads it"
+ },
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "\t\tdb.exec( `VACUUM INTO '${ file.replace( /'/g, \"''\" ) }'` );",
+  "replace": "\t\tfs.copyFileSync( shared, file );",
+  "why": "a byte copy of the main file misses pages still in the WAL"
+ },
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "\t\tif ( m && ! isAlive( Number( m[ 1 ] ) ) ) {",
+  "replace": "\t\tif ( m ) {",
+  "why": "a live run's copy is removed from under it"
+ },
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "\t\tif ( m && ! isAlive( Number( m[ 1 ] ) ) ) {",
+  "replace": "\t\tif ( false ) {",
+  "why": "copies left by killed runs pile up"
+ },
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "const COPY_NAME = /^sgs-run-fw-(\\d+)\\.db(?:-wal|-shm|-journal)?$/;",
+  "replace": "const COPY_NAME = /^sgs-run-fw-(\\d+)\\.db$/;",
+  "why": "an ended run's WAL file is left"
+ },
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "\tprocess.on( 'exit', () => {",
+  "replace": "\tprocess.on( 'beforeExit-never', () => {",
+  "why": "the copy stays after the run ends"
+ },
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "export const RUN_COMMANDS = [ 'site-run.mjs', 'clone-surface.mjs' ];",
+  "replace": "export const RUN_COMMANDS = [ 'site-run.mjs' ];",
+  "why": "a surface run reads the shared database"
+ },
+ {
+  "file": "lib/run-framework-db.mjs",
+  "find": "\treturn RUN_COMMANDS.includes( path.basename( String( argv[ 1 ] || '' ) ).toLowerCase() );",
+  "replace": "\treturn RUN_COMMANDS.some( ( c ) => String( argv[ 1 ] || '' ).includes( c.replace( '.mjs', '' ) ) );",
+  "why": "any script named like a run command takes a copy (solve.mjs inside a site-run folder)"
+ },
+ {
+  "file": "site-run.mjs",
+  "find": "import './lib/run-framework-db.mjs';\n",
+  "replace": "",
+  "why": "site-run reads the shared database"
+ },
+ {
+  "file": "clone-surface.mjs",
+  "find": "import './lib/run-framework-db.mjs';\n",
+  "replace": "",
+  "why": "clone-surface reads the shared database"
+ }
+]

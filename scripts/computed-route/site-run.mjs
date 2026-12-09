@@ -67,6 +67,7 @@
 // what the run was asked to do, when it started and ended) and <surface>.<stage>.log.
 // Inventory, propose, Fill, Solve and walks run several surfaces at once: as many as the machine has room for (lib/worker-pool.mjs: three to start
 // with, then more, up to 12 on 32 logical processors; three on a hosted site), or exactly --jobs. Builds and applies run one at a time (they write the site's database).
+import './lib/run-framework-db.mjs';
 import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';

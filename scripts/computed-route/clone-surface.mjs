@@ -14,6 +14,7 @@
 // and each stage that did not run is listed); 2 on a usage error or a refused site. --site is the only site read or written: a protected site is refused here, and site-run.mjs
 // refuses a scratch copy in a main checkout and a site with other post ids than the surfaces'.
 // --allow-missing-paint (lib/paint-gate.mjs) and --allow-unpicked are named allowances, never wildcards. Run it from a worktree.
+import './lib/run-framework-db.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
