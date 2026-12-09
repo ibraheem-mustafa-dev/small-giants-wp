@@ -37,7 +37,7 @@ if ( ! function_exists( 'sgs_choice_flow_summary_panel_html' ) ) {
 	/**
 	 * Build the summary panel's markup shell.
 	 *
-	 * @param array $attributes Block attributes (pricePanelTitle, summaryShowImage, summaryPosition, stageNote, stageNoteLink).
+	 * @param array $attributes Block attributes (pricePanelTitle, summaryShowImage, summaryPosition, summaryNameCodes, stageNote, stageNoteLink).
 	 * @param int   $product_id The flow's resolved product ID (0 = none — no fallback image, no product name).
 	 * @return string Pre-escaped HTML.
 	 */
@@ -81,7 +81,8 @@ if ( ! function_exists( 'sgs_choice_flow_summary_panel_html' ) ) {
 		// summary.js can name the buybox's chosen colour and size; data-pending-*:
 		// the "Lenses · not chosen yet" placeholder line (FR-43-19).
 		$out  = '<aside class="sgs-choice-flow__summary sgs-choice-flow__summary--position-' . esc_attr( $position ) . '" aria-live="polite" data-fallback-image="' . esc_attr( $fallback_image ) . '" data-product-name="' . esc_attr( $product_name ) . '" data-base-label="' . esc_attr( $base_label ) . '"';
-		$out .= ' data-axes="' . esc_attr( (string) wp_json_encode( $details['axes'] ) ) . '" data-pending-label="' . esc_attr( sgs_rich_text_kses( $pending_label, false ) ) . '" data-pending-text="' . esc_attr( $pending_text ) . '">';
+		$name_codes = ! empty( $attributes['summaryNameCodes'] ) ? ' data-name-codes="1"' : '';
+		$out .= ' data-axes="' . esc_attr( (string) wp_json_encode( $details['axes'] ) ) . '"' . $name_codes . ' data-pending-label="' . esc_attr( sgs_rich_text_kses( $pending_label, false ) ) . '" data-pending-text="' . esc_attr( $pending_text ) . '">';
 		$out .= '<details class="sgs-choice-flow__summary-toggle" open>';
 
 		// The collapsed mobile/compact row (D4): a 72px thumbnail, the

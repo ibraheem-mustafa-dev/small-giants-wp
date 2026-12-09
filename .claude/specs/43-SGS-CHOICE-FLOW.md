@@ -52,7 +52,7 @@ A qualification quiz and a priced configurator are the same block with different
 
 **FR-43-19 -- summary panel.** A flow can show a summary beside its questions (`showPricePanel`). It holds:
 - the product's image, swapped for the resolved variation's image
-- the product's brand (WooCommerce `product_brand`), its name, and its chosen options joined by " · " (the page buybox's variation, named from the product's own attribute terms, plus the flow's product-option answers; a value starting with a digit carries its attribute's label, e.g. "Black · Frame size 56")
+- the product's brand (WooCommerce `product_brand`), its name, and its chosen options joined by " · " (the page buybox's variation, named from the product's own attribute terms, plus the flow's product-option answers; a value starting with a digit carries its attribute's label, e.g. "Black · Frame size 56"; with `summaryNameCodes` on (default off) a short code of up to three capitals or digits carries it too, "Gold · Size M" instead of "Gold · M"; the options come in the product's attribute order)
 - the base row (label `summaryBaseLabel`, default "Base price")
 - one row per chosen priced option, in question order (the option's `summaryText` or label, and its price; "included" for 0)
 - one muted row per other unpriced answer (the question's `summaryLabel` or step label, and the option's `summaryText` or label, e.g. "Prescription · Sending it later")

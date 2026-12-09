@@ -21,6 +21,9 @@
 import { getPlainAnswers } from './flow-fields.js';
 import { isStepReached } from './flow-reached.js';
 
+// A size code such as S, M, XL or 2XL: up to three capitals or digits.
+const SHORT_CODE = /^[A-Z0-9]{1,3}$/;
+
 /**
  * @param {number}  minor     Amount in minor currency units.
  * @param {number}  decimals  Currency decimal places.
@@ -45,13 +48,15 @@ export function formatMinor( minor, decimals, trimZeros = false ) {
 /**
  * Name the chosen variation's options: "Ivory · Frame size 56". A value that
  * starts with a digit, or is a size band, carries its attribute's label, since a bare number
- * says nothing on its own.
+ * says nothing on its own. With `nameCodes` (the stage's `summaryNameCodes`, `data-name-codes`)
+ * a short code, up to three capitals or digits ("M", "XL"), carries it too: "Gold · Size M".
  *
- * @param {Object} axes       The stage's `data-axes`: taxonomy => {label, terms}.
- * @param {Object} attributes The live base's chosen slugs, taxonomy => slug.
+ * @param {Object}  axes       The stage's `data-axes`: taxonomy => {label, terms}.
+ * @param {Object}  attributes The live base's chosen slugs, taxonomy => slug.
+ * @param {boolean} nameCodes  Whether a short code carries its attribute's label.
  * @return {string[]} One display value per chosen attribute.
  */
-function variationNames( axes, attributes ) {
+export function variationNames( axes, attributes, nameCodes = false ) {
 	return Object.keys( axes ).reduce( ( names, taxonomy ) => {
 		const slug =
 			attributes[ taxonomy ] ||
@@ -60,7 +65,9 @@ function variationNames( axes, attributes ) {
 		const name = slug ? axes[ taxonomy ].terms?.[ slug ] || '' : '';
 		if ( name ) {
 			names.push(
-				axes[ taxonomy ].banded || /^\d/.test( name )
+				axes[ taxonomy ].banded ||
+					/^\d/.test( name ) ||
+					( nameCodes && SHORT_CODE.test( name ) )
 					? `${ axes[ taxonomy ].label } ${ name }`
 					: name
 			);
@@ -87,7 +94,11 @@ export function buildSummary( flowRoot, panelEl, pricing ) {
 	}
 
 	const meta = [
-		...variationNames( axes, base.attributes || {} ),
+		...variationNames(
+			axes,
+			base.attributes || {},
+			'1' === panelEl.getAttribute( 'data-name-codes' )
+		),
 		...plain
 			.filter( ( answer ) => answer.product )
 			.map( ( answer ) => answer.value ),

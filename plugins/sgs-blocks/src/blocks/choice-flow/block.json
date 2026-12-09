@@ -510,6 +510,11 @@
 			"default": "Base price",
 			"description": "The summary panel's running-lines base row label — default 'Base price'. showPricePanel still gates the whole panel."
 		},
+		"summaryNameCodes": {
+			"type": "boolean",
+			"default": false,
+			"description": "FR-43-19: names a short code with its attribute in the chosen-options line, \"Gold · Size M\" instead of \"Gold · M\" (a code is up to three capitals or digits: S, M, XL, 2XL). Off keeps the bare code; a number or a size band always carries its attribute's name. showPricePanel still gates the whole panel."
+		},
 		"stageNote": {
 			"type": "string",
 			"default": "",

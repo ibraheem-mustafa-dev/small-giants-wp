@@ -109,6 +109,18 @@ export default function SummaryPanel( {
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 			/>
+			<ToggleControl
+				label={ __( 'Name short codes', 'sgs-blocks' ) }
+				checked={ !! attributes.summaryNameCodes }
+				onChange={ ( val ) =>
+					setAttributes( { summaryNameCodes: val } )
+				}
+				help={ __(
+					'On: a size code such as M reads "Size M" in the chosen-options line, as "Gold · Size M". Off: it reads "M".',
+					'sgs-blocks'
+				) }
+				__nextHasNoMarginBottom
+			/>
 			<SgsFreeTextField
 				type="rich"
 				noLink
