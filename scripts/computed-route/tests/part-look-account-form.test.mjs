@@ -50,12 +50,31 @@ test( 'MUST FAIL: a label holding its field below its words reads the space betw
 	assert.deepEqual( out.writes.find( ( w ) => 'labelGap' === w.attr ).value, { desktop: '6px' } );
 } );
 
+test( 'MUST FAIL: the label gap is measured from the bottom of the words\' line, not of their glyphs (a 13px label on a 1.5 line height with a 6px column gap is 6px, not 8.5px)', async () => {
+	const tall = ( await read( FORM().replace( /font-size:13px/g, 'font-size:13px;line-height:1.5' ) ) ).labels;
+	assert.equal( tall[ 0 ].styles[ 'label:gap' ], '6px' );
+	assert.equal( tall[ 1 ].styles[ 'label:gap' ], '6px' );
+	// Negative control: words on a normal line height keep the plain distance, and a two-line label measures from its last line.
+	const normal = ( await read( FORM() ) ).labels;
+	assert.equal( normal[ 0 ].styles[ 'label:gap' ], '6px' );
+	const wrapped = ( await read( FORM().replace( /font-size:13px/g, 'font-size:13px;line-height:1.5;width:40px' ) ) ).labels;
+	assert.equal( wrapped[ 0 ].styles[ 'label:gap' ], '6px' );
+	const grid = ( await read( FORM( 'display:grid;gap:6px' ).replace( /font-size:13px/g, 'font-size:13px;line-height:1.5' ) ) ).labels;
+	assert.equal( grid[ 0 ].styles[ 'label:gap' ], '6px' );
+	// A label that is no flex column measures from the bottom of its words' line (half the line height's extra above and below the glyphs).
+	const block = ( await read( '<!doctype html><body style="margin:0;font:13px/1.5 sans-serif"><label style="display:block">Email<input type="email" style="display:block;margin-top:6px;height:48px"></label></body>' ) ).labels;
+	const twoLines = ( await read( '<!doctype html><body style="margin:0;font:13px/1.5 sans-serif"><label style="display:block;width:44px">Email address<input type="email" style="display:block;margin-top:6px;height:48px"></label></body>' ) ).labels;
+	assert.ok( Math.abs( parseFloat( twoLines[ 0 ].styles[ 'label:gap' ] ) - 6 ) <= 0.5, `a two-line block label measures ${ twoLines[ 0 ].styles[ 'label:gap' ] } from its last line` );
+	assert.ok( Math.abs( parseFloat( block[ 0 ].styles[ 'label:gap' ] ) - 6 ) <= 0.5, `a block label measures ${ block[ 0 ].styles[ 'label:gap' ] }` );
+} );
+
 test( 'negative control: a tick label, a label beside its field and a label that holds no field read no gap; a stated margin wins', async () => {
 	const r = await read( FORM() );
 	assert.equal( r.labels[ 2 ].styles[ 'label:gap' ], '', 'a tick box label holds no text field' );
 	assert.equal( r.labels[ 3 ].styles[ 'label:gap' ], '', 'a label that names its field with for= holds none, so its own margin is its gap' );
 	assert.equal( ( await read( FORM( 'display:flex;gap:6px' ) ) ).labels[ 0 ].styles[ 'label:gap' ], '', 'words beside the field are no gap above it' );
 	assert.equal( ( await read( FORM( 'display:flex;flex-direction:column;gap:0' ) ) ).labels[ 0 ].styles[ 'label:gap' ], '', 'a field right under the words has no gap' );
+	assert.equal( ( await read( '<!doctype html><body style="margin:0;font:13px sans-serif"><label style="display:block">Email<input type="email" style="display:block;margin:0;height:48px"></label></body>' ) ).labels[ 0 ].styles[ 'label:gap' ], '', 'a block label with its field right under the words has no gap' );
 	await page.setContent( '<!doctype html><body><div style="display:flex;flex-direction:column;gap:6px">Name<input type="text"></div></body>' );
 	const box = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { box: { from: 'page', match: { tag: [ 'div' ] } } } }, names: [ 'box' ], props: READ_PROPS, pages: {} } );
 	assert.equal( box.box[ 0 ].styles[ 'label:gap' ], '', 'words above a field in a box that is no label are no label gap' );

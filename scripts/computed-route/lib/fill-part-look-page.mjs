@@ -782,7 +782,8 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		return String( range.getBoundingClientRect().bottom <= box( field ).top + 1 );
 	};
 	// The space between a label's words and the field it holds, when the words sit above the field ('' for a label that holds no
-	// field, a label beside its field, or no space): the field's top less the words' bottom, in px.
+	// field, a label beside its field, or no space): the field's top less the bottom of the words' last line, in px. The line is
+	// the line height's, not the glyphs'; a flex or grid box holding both (words above the field, so wrapped or in a column) says its gap itself.
 	const labelGap = ( el ) => {
 		if ( 'true' !== labelAbove( el ) ) {
 			return '';
@@ -792,9 +793,19 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		if ( ! text ) {
 			return '';
 		}
+		// The words and the field are both direct children of a flex or grid column: that column's own gap is the space.
+		const own = getComputedStyle( el );
+		if ( 3 === text.nodeType && field.parentElement === el && /flex|grid/.test( own.display ) ) {
+			const gap = parseFloat( own.rowGap );
+			return gap > 0 ? `${ gap }px` : '';
+		}
 		const range = document.createRange();
 		range.selectNodeContents( text );
-		const gap = Math.round( ( box( field ).top - range.getBoundingClientRect().bottom ) * 10 ) / 10;
+		const rects = range.getClientRects();
+		const last = rects[ rects.length - 1 ] || range.getBoundingClientRect();
+		const lineHeight = parseFloat( getComputedStyle( 3 === text.nodeType ? text.parentElement : text ).lineHeight );
+		const leading = Number.isFinite( lineHeight ) ? Math.max( 0, ( lineHeight - last.height ) / 2 ) : 0;
+		const gap = Math.round( ( box( field ).top - ( last.bottom + leading ) ) * 10 ) / 10;
 		return gap > 0 ? `${ gap }px` : '';
 	};
 	const pathOf = ( el ) => {
