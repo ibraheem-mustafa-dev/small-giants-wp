@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"boxed\": false,",
-		"replace": "\"boxed\": true,",
+		"find": "\"overAnchor\": \"photo\",\n\t\t\t\t\t\t\"control\": false,\n\t\t\t\t\t\t\"boxed\": false,\n\t\t\t\t\t\t\"hasAmount\": false,\n\t\t\t\t\t\t\"hasPercent\": false",
+		"replace": "\"overAnchor\": \"photo\",\n\t\t\t\t\t\t\"control\": false,\n\t\t\t\t\t\t\"boxed\": true,\n\t\t\t\t\t\t\"hasAmount\": false,\n\t\t\t\t\t\t\"hasPercent\": false",
 		"why": "the brand is looked for among boxes, so a wordmark on a scrim is no brand"
 	},
 	{
