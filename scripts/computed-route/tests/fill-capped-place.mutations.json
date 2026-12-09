@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/fill-capped-place.mjs",
-		"find": "baseline: () => 'auto'",
-		"replace": "baseline: () => '0px'",
+		"find": "prop, draft, baseline: () => 'auto'",
+		"replace": "prop, draft, baseline: () => '0px'",
 		"why": "the side margins are judged against the uncapped look again"
 	},
 	{
@@ -172,5 +172,83 @@
 		"find": "places.some( ( p ) => p.laid && 'left' === p.place )",
 		"replace": "places.every( ( p ) => p.laid && 'left' === p.place )",
 		"why": "one device placed by its parent takes the position setting"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "const kept = keepWidth( st, rec, ref, cal, root, places );",
+		"replace": "const kept = [];",
+		"why": "a box the cap centres in a column keeps no width and the auto margins shrink it to its content"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "fills && true === parentStacksChildren(",
+		"replace": "fills && null !== parentStacksChildren(",
+		"why": "a parent whose layout is unknown, or a row, is taken for a column"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "fills && true === parentStacksChildren( ( b ) => st.calFor( b ), { name: st.nodes[ rec.parent ].name, attributes: parent.attributes }, w );",
+		"replace": "fills;",
+		"why": "the width is written wherever the draft box fills, whatever the clone's parent does"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "own.rect.w >= line - TOL || ( Number.isFinite( cap )",
+		"replace": "true || ( Number.isFinite( cap )",
+		"why": "a box content-sized in the draft is given the full width"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "|| ( Number.isFinite( cap ) && Math.abs( own.rect.w - cap ) <= TOL );",
+		"replace": ";",
+		"why": "a box held at its cap while the line is wider is not read as filling"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "const line = par.rect.w - EDGES.reduce( ( sum, p ) => sum + ( parseFloat( par.styles?.[ p ] ) || 0 ), 0 );",
+		"replace": "const line = par.rect.w;",
+		"why": "a box filling its parent's line is compared with the line before the parent's padding"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "'centre' === p.place && filledInColumn(",
+		"replace": "filledInColumn(",
+		"why": "a box the draft places at the start or end is stretched too"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "reason: `no-setting: ${ rec.name } has no width setting that keeps the cap,",
+		"replace": "reason: `x: ${ rec.name } has no width setting that keeps the cap,",
+		"why": "an unmapped width row is not a no-setting row, so Custom CSS never takes it"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "return 'stack' === layout || ( 'flex' === layout",
+		"replace": "return false || ( 'flex' === layout",
+		"why": "a stack layout is not read as a column"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "|| ( 'flex' === layout && /^column/.test( String( written ?? '' ) ) );",
+		"replace": "|| ( 'flex' === layout );",
+		"why": "a flex layout with no direction is read as a column"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "/^column/.test( s[ 'flex-direction' ] ?? '' ) : null ) ) ) ];",
+		"replace": "/^row/.test( s[ 'flex-direction' ] ?? 'row' ) : null ) ) ) ];",
+		"why": "the look's holder direction is read as a row"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "cols[ 0 ] && ! writesOther( parentNode, w, /^column/ );",
+		"replace": "cols[ 0 ];",
+		"why": "a direction the node writes does not override the look"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "if ( layout ) {",
+		"replace": "if ( false ) {",
+		"why": "the layout setting is not read first"
 	}
 ]

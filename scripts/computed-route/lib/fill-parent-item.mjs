@@ -30,7 +30,7 @@ export function childBlocks( parentCal, parentBlock ) {
 	const classes = parentCal?.pathClasses || {};
 	const own = `wp-block-${ String( parentBlock ).replace( '/', '-' ) }`;
 	const found = Object.keys( parentCal?.elements || {} ).filter( ( p ) => '' !== p && ! p.includes( '::' ) ).flatMap( ( path ) => {
-		const m = ( classes[ path ] || [] ).filter( ( c ) => c !== own ).map( ( c ) => BLOCK_CLASS.exec( c ) ).find( Boolean );
+		const m = ( classes[ path ] || [] ).map( ( c ) => BLOCK_CLASS.exec( c ) ).find( Boolean );
 		return m ? [ { path, block: `${ m[ 1 ] }/${ m[ 2 ] }` } ] : [];
 	} );
 	return found.filter( ( f ) => ! found.some( ( o ) => o !== f && f.path.startsWith( `${ o.path } > ` ) ) );
@@ -124,27 +124,57 @@ export function itemGrowth( { row, nodes, flat, refOf, reads, db, calFor, out } 
 // child_sizing_flex_declarations: `flex: 1 1 0%; min-width: 0`).
 export const FILL_SIZE = 'fill';
 
-// Whether the parent block lays a child block out in a flex row at a width, from its own look: the element holding the
-// look's child blocks is a flex box whose direction is a row, and the parent node writes no other direction. null where
-// the look holds no child block or the child blocks' holders disagree.
-export function parentRowsChildren( calFor, parentNode, w ) {
+// The look's measured paint of the element holding each child block of the parent, at a width (one per child block), or null where
+// the parent's look holds no child block.
+function childHolders( calFor, parentNode, w ) {
 	const cal = parentNode ? calFor( parentNode.name ) : null;
 	const kids = cal ? childBlocks( cal, parentNode.name ) : [];
 	if ( ! kids.length ) {
 		return null;
 	}
 	const at = String( 1920 === w ? 1440 : w );
-	const rows = [ ...new Set( kids.map( ( { path } ) => {
-		const holder = path.split( ' > ' ).slice( 0, -1 ).join( ' > ' );
-		const s = cal.elements[ holder ]?.[ at ];
-		return s ? /(^|-)flex$/.test( s.display || '' ) && /^row/.test( s[ 'flex-direction' ] ?? 'row' ) : null;
-	} ) ) ];
+	return kids.map( ( { path } ) => cal.elements[ path.split( ' > ' ).slice( 0, -1 ).join( ' > ' ) ]?.[ at ] );
+}
+
+// Whether the parent node writes a flex direction at a width other than the one named by `want` (a regex on the value).
+function writesOther( parentNode, w, want ) {
+	const own = parentNode.attributes?.flexDirection;
+	const written = own && 'object' === typeof own ? ( own[ TIER_OF[ w ] ] ?? own.desktop ) : own;
+	return ! ( undefined === written || '' === written || want.test( String( written ) ) );
+}
+
+// Whether the parent block lays a child block out in a flex row at a width, from its own look: the element holding the
+// look's child blocks is a flex box whose direction is a row, and the parent node writes no other direction. null where
+// the look holds no child block or the child blocks' holders disagree.
+export function parentRowsChildren( calFor, parentNode, w ) {
+	const holders = childHolders( calFor, parentNode, w );
+	if ( ! holders ) {
+		return null;
+	}
+	const rows = [ ...new Set( holders.map( ( s ) => ( s ? /(^|-)flex$/.test( s.display || '' ) && /^row/.test( s[ 'flex-direction' ] ?? 'row' ) : null ) ) ) ];
 	if ( 1 !== rows.length || null === rows[ 0 ] ) {
 		return null;
 	}
-	const own = parentNode.attributes?.flexDirection;
-	const written = own && 'object' === typeof own ? ( own[ TIER_OF[ w ] ] ?? own.desktop ) : own;
-	return rows[ 0 ] && ( undefined === written || '' === written || /^row/.test( String( written ) ) );
+	return rows[ 0 ] && ! writesOther( parentNode, w, /^row/ );
+}
+
+// Whether the clone's parent block lays a child block out in a flex column at a width: the parent node's own layout setting
+// says so (the block's `stack`, or `flex` with a column direction), or, with no layout written, its look's holder of the
+// child blocks is a flex box whose direction is a column and the node writes no other direction. null where nothing says.
+export function parentStacksChildren( calFor, parentNode, w ) {
+	const own = parentNode?.attributes?.layout;
+	const layout = own && 'object' === typeof own ? ( own[ TIER_OF[ w ] ] ?? own.desktop ) : own;
+	if ( layout ) {
+		const dir = parentNode.attributes?.flexDirection;
+		const written = dir && 'object' === typeof dir ? ( dir[ TIER_OF[ w ] ] ?? dir.desktop ) : dir;
+		return 'stack' === layout || ( 'flex' === layout && /^column/.test( String( written ?? '' ) ) );
+	}
+	const holders = childHolders( calFor, parentNode, w );
+	if ( ! holders ) {
+		return null;
+	}
+	const cols = [ ...new Set( holders.map( ( s ) => ( s ? /(^|-)flex$/.test( s.display || '' ) && /^column/.test( s[ 'flex-direction' ] ?? '' ) : null ) ) ) ];
+	return 1 !== cols.length || null === cols[ 0 ] ? null : cols[ 0 ] && ! writesOther( parentNode, w, /^column/ );
 }
 
 // A block root the draft declares `width: 100%` (it spans its parent's content box) where the clone's parent block lays its

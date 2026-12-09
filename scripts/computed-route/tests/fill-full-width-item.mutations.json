@@ -19,14 +19,14 @@
 	},
 	{
 		"file": "lib/fill-parent-item.mjs",
-		"find": "return s ? /(^|-)flex$/.test( s.display || '' )",
-		"replace": "return s ? true || /(^|-)flex$/.test( s.display || '' )",
+		"find": "( s ? /(^|-)flex$/.test( s.display || '' ) && /^row/",
+		"replace": "( s ? true || /(^|-)flex$/.test( s.display || '' ) && /^row/",
 		"why": "a block-flow parent counts as a row"
 	},
 	{
 		"file": "lib/fill-parent-item.mjs",
-		"find": "( undefined === written || '' === written || /^row/.test( String( written ) ) )",
-		"replace": "true",
+		"find": "rows[ 0 ] && ! writesOther( parentNode, w, /^row/ );",
+		"replace": "rows[ 0 ];",
 		"why": "the parent node's written column direction is ignored"
 	},
 	{
