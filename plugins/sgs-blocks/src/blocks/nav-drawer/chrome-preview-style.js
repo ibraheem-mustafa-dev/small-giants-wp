@@ -12,13 +12,13 @@
 import {
 	backgroundPaintPreview,
 	textPaintPreview,
-	borderPaintPreview,
 	borderBoxPreview,
 	borderRadiusLonghands,
 	boxLonghands,
 	tierBoxLonghands,
 	tierLengthPreview,
 	typographyPreviewStyle,
+	sgsBorderPreview,
 	wrapperBorderPreview,
 	resolveShadowPreviewComposed,
 } from '../../utils';
@@ -228,23 +228,21 @@ export function shellBorderStyle( attributes, tier, palette ) {
 }
 
 /**
- * The close box's own border, set on the preview × (the box border is one box
- * for every device, as the SgsBorderControl family stores it).
+ * The close box's own border, set on the preview ×.
  *
  * @param {Object} attributes Block attributes.
  * @param {Array}  palette    Theme colour palette.
+ * @param {string} tier       Previewed device tier.
  * @return {Object} React style fragment.
  */
-export function closeBorderStyle( attributes, palette ) {
-	const style = borderBoxPreview(
-		attributes.closeBorderWidth,
-		attributes.closeBorderStyle
+export function closeBorderStyle( attributes, palette, tier = 'desktop' ) {
+	return sgsBorderPreview(
+		{
+			widthValues: attributes.closeBorderWidth,
+			styleValue: attributes.closeBorderStyle,
+			colourValue: attributes.closeBorderColour,
+		},
+		tier,
+		palette
 	);
-	if ( style.borderStyle ) {
-		Object.assign(
-			style,
-			borderPaintPreview( attributes.closeBorderColour, '', palette )
-		);
-	}
-	return style;
 }

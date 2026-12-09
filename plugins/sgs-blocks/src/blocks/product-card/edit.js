@@ -40,6 +40,7 @@ import {
 	borderRadiusWriter,
 	borderWidthBox,
 } from '../../utils/border-control-props';
+import { borderPropertyList } from '../../utils/border-sides';
 
 import {
 	PanelBody,
@@ -1217,7 +1218,11 @@ export default function Edit( {
 	const ctaHoverDecls = [];
 	const ctaBgHoverResolved = resolvePcColour( ctaColourBackgroundHover );
 	const ctaTextHoverResolved = resolvePcColour( ctaColourTextHover );
-	const ctaBorderHoverResolved = resolvePcColour( ctaColourBorderHover );
+	const ctaBorderHoverResolved = borderPropertyList(
+		ctaColourBorderHover,
+		cardTier,
+		resolvePcColour
+	);
 	if ( ctaBgHoverResolved ) {
 		ctaHoverDecls.push( `background-color:${ ctaBgHoverResolved };` );
 	}

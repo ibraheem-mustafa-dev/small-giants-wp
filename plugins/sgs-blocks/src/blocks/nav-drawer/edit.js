@@ -1806,7 +1806,11 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 							// closePlacement/closeOffset editor-canvas mirror (SHOULD 10).
 							...closePlacementPreviewStyle,
 							// closeBorder* and closeIconSize editor-canvas mirrors: the box border and the glyph size.
-							...closeBorderStyle( attributes, palette ),
+							...closeBorderStyle(
+								attributes,
+								palette,
+								activeDeviceTier
+							),
 							...closeFillStyle( attributes, palette ),
 							...( tierLengthPreview(
 								attributes.closeIconSize,

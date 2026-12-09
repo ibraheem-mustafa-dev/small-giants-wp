@@ -14,6 +14,7 @@ import {
 	tierBoxLonghands,
 	tierValueOf,
 } from '../../utils';
+import { borderPropertyList } from '../../utils/border-sides';
 import buttonKitStyle from '../../components/button-kit/button-kit-style';
 import { presetNames } from '../button/preset-names';
 
@@ -38,8 +39,10 @@ export function buildWrapperStyle( attributes, tier = 'desktop' ) {
 	}
 
 	// choice-flow-showcase.php::sgs_choice_flow_showcase_css(): each colour is one custom property on the root.
-	const setColour = ( property, value ) => {
-		const resolved = colourVar( value );
+	const borderColour = ( value ) =>
+		borderPropertyList( value, tier, colourVar );
+	const setColour = ( property, value, resolve = colourVar ) => {
+		const resolved = resolve( value );
 		if ( resolved ) {
 			style[ property ] = resolved;
 		}
@@ -61,7 +64,8 @@ export function buildWrapperStyle( attributes, tier = 'desktop' ) {
 	);
 	setColour(
 		'--sgs-choice-flow-note-border',
-		attributes.stageNoteBorderColour
+		attributes.stageNoteBorderColour,
+		borderColour
 	);
 	setColour(
 		'--sgs-choice-flow-note-hover',
@@ -80,7 +84,8 @@ export function buildWrapperStyle( attributes, tier = 'desktop' ) {
 	);
 	setColour(
 		'--sgs-choice-flow-toggle-border',
-		attributes.infoToggleBorderColour
+		attributes.infoToggleBorderColour,
+		borderColour
 	);
 	setColour( '--sgs-choice-flow-stepper', attributes.stepperColour );
 	setColour(

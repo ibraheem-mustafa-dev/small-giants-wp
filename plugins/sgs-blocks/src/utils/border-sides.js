@@ -153,6 +153,49 @@ export function borderUniformForTier( value, tier = 'desktop' ) {
 }
 
 /**
+ * A border colour or style as a `border-color` or `border-style` value on one device: the one value every side shares, or one
+ * value per side. A custom property that a stylesheet reads, and a preview rule written as text, hold the border this way.
+ * The PHP twins are in `includes/helpers-border-values.php`.
+ *
+ * @param {*}        value                 Stored value: a string, a box or a per-device object.
+ * @param {string}   tier                  'desktop' | 'tablet' | 'mobile'.
+ * @param {Function} resolve               Turns one stored value into the CSS value.
+ * @param {string}   [fill='currentColor'] What a side with no value takes.
+ * @return {string} The property value, '' when nothing is set.
+ */
+export function borderPropertyList(
+	value,
+	tier,
+	resolve,
+	fill = 'currentColor'
+) {
+	const shared = borderUniformForTier( value, tier );
+	if ( null === shared ) {
+		const box = borderSidedBoxForTier( value, tier );
+		return BORDER_SIDES.map( ( side ) =>
+			( box[ side ] && resolve( box[ side ] ) ) || fill
+		).join( ' ' );
+	}
+	return ( shared && resolve( shared ) ) || '';
+}
+
+/**
+ * The one stored value a paint that takes a single colour or style uses (an SVG stroke, a one-sided line).
+ *
+ * @param {*}      value     Stored value: a string, a box or a per-device object.
+ * @param {string} tier      'desktop' | 'tablet' | 'mobile'.
+ * @param {string} [side=''] The side whose value is wanted; '' takes the first side that has one.
+ * @return {string} The stored value, '' when unset.
+ */
+export function borderFirstValue( value, tier, side = '' ) {
+	const box = borderSidedBoxForTier( value, tier );
+	const found = side
+		? box[ side ]
+		: BORDER_SIDES.map( ( key ) => box[ key ] ).find( isSet );
+	return isSet( found ) ? String( found ) : '';
+}
+
+/**
  * Do all four sides read the same on every device? (A value that is empty, a string, or boxes with one value each.)
  * Decides whether the control opens linked.
  *

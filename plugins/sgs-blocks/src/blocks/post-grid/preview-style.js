@@ -20,6 +20,9 @@ import {
 	borderRadiusProperties,
 } from '../../utils';
 import { resolveColourToken } from '../../components';
+import { borderPropertyList } from '../../utils/border-sides';
+import { borderWidthBoxForTier } from '../../utils/border-style';
+import { boxShorthand } from '../../utils/spacing-preview';
 
 /**
  * Root style and content band for the post grid canvas.
@@ -75,23 +78,18 @@ export function cardGradientPreview( gradient ) {
 }
 
 /**
- * A chip border width as the `border-width` value the preview's custom property carries: one length passes through; a
- * `{ top, right, bottom, left }` box (or the desktop box of a per-device object) becomes its four-side shorthand.
+ * A chip border width as the `border-width` value the preview's custom property carries: a number passes through; a length or a
+ * `{ top, right, bottom, left }` box (or the previewed device's box of a per-device object) becomes its four-side shorthand.
  *
- * @param {string|number|Object} raw The stored width.
+ * @param {string|number|Object} raw  The stored width.
+ * @param {string}               tier Previewed device tier.
  * @return {string|number|undefined} A length or a four-side shorthand; undefined when no side is set.
  */
-function widthShorthand( raw ) {
-	if ( ! raw || 'object' !== typeof raw ) {
+function widthShorthand( raw, tier ) {
+	if ( ! raw || 'number' === typeof raw ) {
 		return raw;
 	}
-	const box = raw.desktop ?? raw;
-	const sides = [ 'top', 'right', 'bottom', 'left' ].map(
-		( side ) => box?.[ side ] || ''
-	);
-	return sides.some( Boolean )
-		? sides.map( ( side ) => side || '0' ).join( ' ' )
-		: undefined;
+	return boxShorthand( borderWidthBoxForTier( raw, tier ) );
 }
 
 /**
@@ -112,9 +110,10 @@ export function cardRadiusPreview( cardRadius, tier ) {
  *
  * @param {Object} attributes Block attributes.
  * @param {Array}  palette    Theme colour palette.
+ * @param {string} tier       Previewed device tier.
  * @return {Object} Style fragment; unset attributes add nothing so style.css keeps its defaults.
  */
-export function filterChipVarsPreview( attributes, palette ) {
+export function filterChipVarsPreview( attributes, palette, tier ) {
 	const vars = {};
 	const colour = ( prop, value ) => {
 		if ( value ) {
@@ -126,7 +125,12 @@ export function filterChipVarsPreview( attributes, palette ) {
 			vars[ prop ] = value;
 		}
 	};
-	colour( '--sgs-pg-filter-border', attributes.filterBorderColour );
+	length(
+		'--sgs-pg-filter-border',
+		borderPropertyList( attributes.filterBorderColour, tier, ( one ) =>
+			resolveColourToken( one, palette )
+		)
+	);
 	colour( '--sgs-pg-filter-bg', attributes.filterBackground );
 	colour( '--sgs-pg-filter-text', attributes.filterTextColour );
 	colour( '--sgs-pg-filter-active-bg', attributes.filterActiveBackground );
@@ -135,10 +139,13 @@ export function filterChipVarsPreview( attributes, palette ) {
 		'--sgs-pg-filter-active-border',
 		attributes.filterActiveBorderColour
 	);
-	length( '--sgs-pg-filter-bw', widthShorthand( attributes.filterBorderWidth ) );
+	length(
+		'--sgs-pg-filter-bw',
+		widthShorthand( attributes.filterBorderWidth, tier )
+	);
 	length(
 		'--sgs-pg-filter-active-bw',
-		widthShorthand( attributes.filterActiveBorderWidth )
+		widthShorthand( attributes.filterActiveBorderWidth, tier )
 	);
 	length( '--sgs-pg-filter-min-h', attributes.filterMinHeight );
 	const weight = parseInt( attributes.filterFontWeight, 10 );

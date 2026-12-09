@@ -12,6 +12,10 @@ import { PanelBody, Button, SelectControl } from '@wordpress/components';
 import MediaElementPanel from '../../components/MediaElementPanel';
 import ResponsiveBoxControls from '../../components/ResponsiveBoxControls';
 import { resolveColourToken } from '../../components';
+import {
+	borderGradientForTier,
+	borderPropertyList,
+} from '../../utils/border-sides';
 import CollectionPanel from './components/collection-panel';
 import ItemEditor from './components/ItemEditor';
 import ElementColourPanels from './components/ElementColourPanels';
@@ -186,15 +190,22 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 	// The card's hover border (render.php's `.sgs-card-grid__item:hover` rule): the card's own hover attribute, or the
 	// root's old `borderColourHover` a strip saved before the card had one. A scoped rule, because the resting border is
 	// a custom property the stylesheet reads and a hover needs a real declaration.
-	const cardHoverBorderGradient =
-		attributes.cardBorderColourHoverGradient ||
-		attributes.borderColourHoverGradient;
 	const cardHoverBorderColour =
 		attributes.cardBorderColourHover || attributes.borderColourHover;
+	const cardHoverBorderGradient = borderGradientForTier(
+		attributes.cardBorderColourHoverGradient ||
+			attributes.borderColourHoverGradient,
+		previewTier
+	);
+	const cardHoverBorderPaint = borderPropertyList(
+		cardHoverBorderColour,
+		previewTier,
+		( one ) => resolveColourToken( one, palette )
+	);
 	const cardHoverBorderDecl = isCssGradient( cardHoverBorderGradient )
 		? `border-image:${ cardHoverBorderGradient } 1;`
-		: cardHoverBorderColour
-		? `border-color:${ resolveColourToken( cardHoverBorderColour, palette ) };`
+		: cardHoverBorderPaint
+		? `border-color:${ cardHoverBorderPaint };`
 		: '';
 	const cardHoverBorderCss = cardHoverBorderDecl
 		? `#block-${ clientId } .sgs-card-grid__item:hover,#block-${ clientId } .sgs-card-grid__item:has(:focus-visible){${ cardHoverBorderDecl }}`

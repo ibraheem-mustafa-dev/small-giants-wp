@@ -55,6 +55,10 @@ import {
 	isCssGradient,
 	sgsBorderPreview,
 } from '../../utils';
+import {
+	borderGradientForTier,
+	borderPropertyList,
+} from '../../utils/border-sides';
 
 const JUSTIFY_OPTIONS = [
 	{ label: __( 'Start', 'sgs-blocks' ), value: 'flex-start' },
@@ -210,13 +214,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	 */
 	let asideBorderHoverDecl = '';
 	if ( previewStyle.borderWidth ) {
-		if ( isCssGradient( asideBorderColourHoverGradient ) ) {
-			asideBorderHoverDecl = `border-image:${ asideBorderColourHoverGradient } 1 !important;`;
-		} else if ( asideBorderColourHover ) {
-			asideBorderHoverDecl = `border-color:${ resolveColourToken(
-				asideBorderColourHover,
-				palette
-			) } !important;`;
+		const hoverGradient = borderGradientForTier(
+			asideBorderColourHoverGradient,
+			previewTier
+		);
+		const hoverColour = borderPropertyList(
+			asideBorderColourHover,
+			previewTier,
+			( one ) => resolveColourToken( one, palette )
+		);
+		if ( isCssGradient( hoverGradient ) ) {
+			asideBorderHoverDecl = `border-image:${ hoverGradient } 1 !important;`;
+		} else if ( hoverColour ) {
+			asideBorderHoverDecl = `border-color:${ hoverColour } !important;`;
 		}
 	}
 	const megaAsideHoverPreviewCss =

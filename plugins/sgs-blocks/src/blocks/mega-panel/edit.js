@@ -92,6 +92,11 @@ import {
 import AuthoredText from '../../components/AuthoredText';
 import { radiusTierValues, writeRadiusTier } from '../../shared/nav-menu-panels/border-radius-tier-props';
 import { borderRadiusLonghands } from '../../utils/radius-preview';
+import {
+	borderGradientForTier,
+	borderPropertyList,
+	borderUniformForTier,
+} from '../../utils/border-sides';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 /**
  * Default general-variant template: 2 mega-groups — a starting
@@ -374,8 +379,17 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const iconBackgroundValue =
 		colourVar( iconBackground ) || 'var(--wp--preset--color--accent)';
 	const groupBorderValue =
-		colourVar( groupBorderColourHover ) ||
-		'var(--wp--preset--color--accent)';
+		borderPropertyList(
+			groupBorderColourHover,
+			deviceTier,
+			colourVar,
+			'var(--sgs-mm-panel-border)'
+		) || 'var(--wp--preset--color--accent)';
+	const groupBorderGradient = borderGradientForTier(
+		groupBorderColourGradient,
+		deviceTier,
+		groupBorderColour
+	);
 	// Gradient-set preview (mirrors sgs/text's firstLetterColour
 	// precedent): a background-clip:text declaration cannot be expressed
 	// through a single CSS custom-property value consumed by a DESCENDANT
@@ -445,27 +459,30 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		'--sgs-mm-panel-bg-gradient': isCssGradient( panelBgGradient )
 			? panelBgGradient
 			: undefined,
-		'--sgs-mm-panel-border': borderColour
-			? colourVar( borderColour ) || borderColour
-			: undefined,
+		// One colour only: a colour per side is painted by the border preview below.
+		'--sgs-mm-panel-border': colourVar(
+			borderUniformForTier( borderColour, deviceTier )
+		),
 		// Resting-state group-tile border override —
 		// only set when the operator has picked a resting colour; unset means
 		// "inherit the cards tile's existing --sgs-mm-panel-border-derived
 		// border", matched in style.css via a `var(..., var(--sgs-mm-panel-border))`
 		// fallback chain (see that file's `.sgs-mega-group` cards rule).
-		'--sgs-mm-group-border-resting': groupBorderColour
-			? colourVar( groupBorderColour ) || groupBorderColour
-			: undefined,
+		'--sgs-mm-group-border-resting':
+			borderPropertyList(
+				groupBorderColour,
+				deviceTier,
+				colourVar,
+				'var(--sgs-mm-panel-border)'
+			) || undefined,
 		// groupBorderColourGradient canvas mirror — render.php
 		// paints it as a masked ::before ring on the resting `.sgs-mega-group`
 		// tile (cards style only), winning over the flat resting colour above.
 		// style.css's `--sgs-mm-group-border-image` consumer is a border-image
 		// approximation, scoped so it is a no-op on the frontend (that custom
 		// property is never set by render.php).
-		'--sgs-mm-group-border-image': isCssGradient(
-			groupBorderColourGradient
-		)
-			? `${ groupBorderColourGradient } 1`
+		'--sgs-mm-group-border-image': isCssGradient( groupBorderGradient )
+			? `${ groupBorderGradient } 1`
 			: undefined,
 		'--sgs-mm-group-gap':
 			resolveTier( groupGap, deviceTier ).value || undefined,

@@ -36,6 +36,11 @@ import { QUERY_DESKTOP, QUERY_TABLET_UP } from '../../utils/breakpoints';
 import { composeShadow } from '../../utils/shadow-layers';
 import { borderRadiusDecls, borderWidthDecls } from './border-mock';
 import { pillBorderVars } from '../option-picker/pill-border-preview';
+import {
+	borderWidthBoxForTier,
+	resolveBorderStyle,
+} from '../../utils/border-style';
+import { borderPropertyList } from '../../utils/border-sides';
 import { presetNames } from '../button/preset-names';
 import {
 	galleryStickerPreviewCss,
@@ -363,6 +368,8 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			: '';
 		return resolved && ! /[;{}<>]/.test( resolved ) ? resolved : '';
 	};
+	const borderColourOf = ( value ) =>
+		borderPropertyList( value, tier, colourOf );
 	// A Corners value ({desktop: {topLeft, ...}} or a flat corner object) at this device, as a flat corner object.
 	const cornersAt = ( value ) => {
 		const own = value && ( value[ tier ] || value.desktop || value );
@@ -374,18 +381,25 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 	if ( photoGround ) {
 		photoDecls.push( `background:${ photoGround }` );
 	}
-	const photoBorderColour = colourOf( attributes.mainBorderColour );
+	const photoBorderColour = borderColourOf( attributes.mainBorderColour );
 	if ( photoBorderColour ) {
 		photoDecls.push( `border-color:${ photoBorderColour }` );
 	}
-	const photoWidth = attributes.mainBorderWidth || {};
-	const photoBox = photoWidth.desktop || photoWidth;
+	const photoBox =
+		borderWidthBoxForTier( attributes.mainBorderWidth, tier ) || {};
 	const photoSides = [ 'top', 'right', 'bottom', 'left' ].map( ( side ) =>
 		safeLength( photoBox[ side ] )
 	);
 	if ( photoSides.some( Boolean ) ) {
 		photoDecls.push(
-			`border-style:${ attributes.mainBorderStyle || 'solid' }`,
+			`border-style:${
+				borderPropertyList(
+					attributes.mainBorderStyle,
+					tier,
+					resolveBorderStyle,
+					'solid'
+				) || 'solid'
+			}`,
 			`border-width:${ photoSides
 				.map( ( side ) => side || '0' )
 				.join( ' ' ) }`
@@ -508,8 +522,8 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		palette,
 		{ defaultBorder: true }
 	);
-	const thumbColour = colourOf( attributes.thumbBorderColour );
-	const thumbHover = colourOf( attributes.thumbBorderColourHover );
+	const thumbColour = borderColourOf( attributes.thumbBorderColour );
+	const thumbHover = borderColourOf( attributes.thumbBorderColourHover );
 	const thumbSelected = colourOf(
 		attributes.galleryThumbBorderColourCurrent
 	);
@@ -567,10 +581,13 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		}
 		if ( attributes.previewBorderColour ) {
 			previewDecls.push(
-				`border-color:${ resolve( attributes.previewBorderColour ) }`
+				`border-color:${ borderColourOf(
+					attributes.previewBorderColour
+				) }`
 			);
 		}
-		const previewWidth = attributes.previewBorderWidth || {};
+		const previewWidth =
+			borderWidthBoxForTier( attributes.previewBorderWidth, tier ) || {};
 		const previewSides = [ 'top', 'right', 'bottom', 'left' ].map(
 			( side ) => safeLength( previewWidth[ side ] )
 		);
@@ -792,9 +809,10 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 				'--sgs-pick-border-hover',
 			],
 		].forEach( ( [ value, opVar, pickVar ] ) => {
-			if ( value ) {
-				pickerVars.push( `${ opVar }:${ resolve( value ) }` );
-				pickVars.push( `${ pickVar }:${ resolve( value ) }` );
+			const paint = borderPropertyList( value, tier, resolve );
+			if ( paint ) {
+				pickerVars.push( `${ opVar }:${ paint }` );
+				pickVars.push( `${ pickVar }:${ paint }` );
 			}
 		} );
 		if ( /^[1-9]00$/.test( attributes.pickerPillFontWeight || '' ) ) {
@@ -1373,9 +1391,10 @@ function SampleNotifyForm( { attributes } ) {
  * @param {Object} props.attributes  Block attributes.
  * @param {Array}  props.palette     Theme colour palette.
  * @param {string} props.cartVariant Add-to-cart style modifier class (leading space) or ''.
+ * @param {string} props.tier        Previewed tier.
  * @return {JSX.Element} The sample bar.
  */
-function SampleStickyBar( { attributes, palette, cartVariant } ) {
+function SampleStickyBar( { attributes, palette, cartVariant, tier } ) {
 	const colour = ( value ) =>
 		value ? resolveColourToken( value, palette ) || value : undefined;
 	const style = {
@@ -1386,7 +1405,12 @@ function SampleStickyBar( { attributes, palette, cartVariant } ) {
 		visibility: 'visible',
 		'--sgs-buybox-bar-bg': colour( attributes.stickyBarBackground ),
 		'--sgs-buybox-bar-text': colour( attributes.stickyBarText ),
-		borderColor: colour( attributes.stickyBarBorderColour ),
+		borderColor:
+			borderPropertyList(
+				attributes.stickyBarBorderColour,
+				tier,
+				colour
+			) || undefined,
 	};
 	return (
 		<div
@@ -1882,6 +1906,7 @@ export function BuyboxCanvasMock( {
 					attributes={ attributes }
 					palette={ palette }
 					cartVariant={ cartVariant }
+					tier={ tier }
 				/>
 			) }
 		</>

@@ -332,7 +332,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		style: {
 			...inlineStyles,
 			...rootStyle,
-			...filterChipVarsPreview( attributes, colourPalette ),
+			...filterChipVarsPreview( attributes, colourPalette, previewTier ),
 			...cardRadiusPreview( cardRadius, previewTier ),
 		},
 	} );

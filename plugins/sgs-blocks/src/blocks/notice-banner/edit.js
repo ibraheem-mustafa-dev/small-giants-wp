@@ -37,6 +37,7 @@ import {
 	textIndentPreviewCss,
 	sgsBorderPreview,
 } from '../../utils';
+import { borderRadiusLonghands } from '../../utils/radius-preview';
 import { buildWrapperStyle } from './preview-style';
 import {
 	ToolsPanel,
@@ -276,7 +277,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				justifyContent: 'center',
 				width: `${ iconCircleSize }px`,
 				height: `${ iconCircleSize }px`,
-				borderRadius: iconCircleBorderRadius || '50%',
+				...borderRadiusLonghands(
+					iconCircleBorderRadius || '50%',
+					previewTier
+				),
 				backgroundColor:
 					colourVar( iconCircleBackground ) ||
 					'var(--wp--preset--color--surface, #FAF9F6)',

@@ -31,6 +31,10 @@ import { LogicalAlignControl,
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { colourVar, textPaintPreview, borderPaintPreview, containerWrapperPreview, usePreviewTier, tierBoxLonghands, BandWrap } from '../../utils';
 import { spacingDefaultsFor } from '../../utils/spacing-defaults';
+import {
+	borderFirstValue,
+	borderGradientForTier,
+} from '../../utils/border-sides';
 import { spacingAxesFor } from '../../utils/spacing-axes';
 import { tabsIndicatorGradientCss, tabButtonStyle } from './preview-style';
 import ScrollbarStyleControl from '../../components/ScrollbarStyleControl';
@@ -175,9 +179,6 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 	if ( panelBgColourHoverGradient ) {
 		cssVars[ '--sgs-panel-bg-hover-gradient' ] = panelBgColourHoverGradient;
 	}
-	if ( panelBorderColour ) {
-		cssVars[ '--sgs-panel-border' ] = colourVar( panelBorderColour );
-	}
 	if ( transitionDuration ) {
 		cssVars[ '--sgs-transition-duration' ] = `${ transitionDuration }ms`;
 	}
@@ -196,6 +197,11 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 	}
 
 	const previewTier = usePreviewTier();
+	// The stylesheet's lines take one colour; the panel's own border paints each side below.
+	const panelBorder = borderFirstValue( panelBorderColour, previewTier );
+	if ( panelBorder ) {
+		cssVars[ '--sgs-panel-border' ] = colourVar( panelBorder );
+	}
 	// The tab buttons' typography and padding (render.php's scoped `.sgs-tabs__tab` rule).
 	const tabButtonPreviewStyle = tabButtonStyle( attributes, previewTier );
 
@@ -228,7 +234,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 	// divs per tab (only the ONE visible panel's InnerBlocks, direct children of
 	// `.sgs-tabs__panels`), so the preview applies to that wrapper instead — the
 	// only panel-shaped element the canvas actually has.
-	const panelBorderPreview = borderPaintPreview( panelBorderColour, panelBorderColourGradient, colourPalette );
+	const panelBorderPreview = borderPaintPreview( '', borderGradientForTier( panelBorderColourGradient, previewTier, panelBorderColour ), colourPalette );
 
 	const innerBlocksProps = useInnerBlocksProps(
 		{

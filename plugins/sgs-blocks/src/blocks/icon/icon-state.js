@@ -15,6 +15,10 @@ import {
 	brandPaintHold,
 } from '../../utils/brand-registry';
 import { borderBoxPreview, resolveBorderStyle } from '../../utils/border-style';
+import {
+	borderFirstValue,
+	borderGradientForTier,
+} from '../../utils/border-sides';
 import { SHAPE_SLUGS, isOutlineShape } from '../../utils/icon-shapes';
 import { colourVar } from '../../utils/tokens';
 import { resolvedCssValue } from '../../utils/resolved-css-value';
@@ -522,17 +526,24 @@ export function outlineCanvas( attributes, group, tier, presetSlugs = [] ) {
 		// sgs_border_element_decls() paints a stored gradient as a ring instead of a border colour (a resting gradient
 		// takes the hover paint with it), so the stroke then shows the default colours, as on the page.
 		const restingGradient = isCssGradient(
-			attributes.borderColourGradient
+			borderGradientForTier( attributes.borderColourGradient, tier )
 		);
 		const hoverGradient =
 			restingGradient ||
-			isCssGradient( attributes.borderColourHoverGradient );
+			isCssGradient(
+				borderGradientForTier(
+					attributes.borderColourHoverGradient,
+					tier
+				)
+			);
 		const colour = restingGradient
 			? undefined
-			: colourVar( attributes.borderColour );
+			: colourVar( borderFirstValue( attributes.borderColour, tier ) );
 		const hover = hoverGradient
 			? undefined
-			: colourVar( attributes.borderColourHover );
+			: colourVar(
+					borderFirstValue( attributes.borderColourHover, tier )
+			  );
 		if ( colour ) {
 			result.style[ '--sgs-icon-border-colour' ] = colour;
 		}

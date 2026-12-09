@@ -30,7 +30,6 @@ import {
 	borderWidthBox,
 } from '../../utils/border-control-props';
 import {
-	borderPaintPreview,
 	backgroundPaintPreview,
 	usePreviewTier,
 	tierBoxLonghands,
@@ -118,10 +117,14 @@ export default function Edit( { attributes, setAttributes } ) {
 	// CHECK A: inputBorderColour/Gradient paints `.sgs-product-search__input`
 	// directly (style.css:37 + render.php's sgs_border_states_css() scoped
 	// rule).
-	const inputPreviewStyle = borderPaintPreview(
-		inputBorderColour,
-		inputBorderColourGradient,
-		colourPalette
+	const inputPreviewStyle = sgsBorderPreview(
+		{
+			colourValue: inputBorderColour,
+			colourGradientValue: inputBorderColourGradient,
+		},
+		previewTier,
+		colourPalette,
+		{ defaultBorder: true }
 	);
 
 	// The search button's own look (the built-in button kit, prefix `submit`), previewed at the device being edited on the inline

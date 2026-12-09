@@ -17,6 +17,10 @@ import {
 	typographyPreviewStyle,
 	tierBoxLonghands,
 } from '../../utils';
+import {
+	borderGradientForTier,
+	borderPropertyList,
+} from '../../utils/border-sides';
 
 /**
  * @param {Object} attributes Block attributes.
@@ -39,14 +43,21 @@ export function cardGridPreview( attributes, tier, palette ) {
 			);
 		}
 	}
-	if ( attributes.cardBorderColour ) {
-		itemStyle[ '--sgs-card-border-color' ] = colourVar(
-			attributes.cardBorderColour
-		);
+	const borderColour = borderPropertyList(
+		attributes.cardBorderColour,
+		tier,
+		colourVar
+	);
+	if ( borderColour ) {
+		itemStyle[ '--sgs-card-border-color' ] = borderColour;
 	}
 	Object.assign(
 		itemStyle,
-		borderPaintPreview( '', attributes.cardBorderColourGradient, palette )
+		borderPaintPreview(
+			'',
+			borderGradientForTier( attributes.cardBorderColourGradient, tier ),
+			palette
+		)
 	);
 	const borderWidth = boxShorthand( attributes.cardBorderWidth );
 	if ( borderWidth ) {

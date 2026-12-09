@@ -81,6 +81,11 @@ import {
 	borderRadiusWriter,
 	borderWidthBox,
 } from '../../utils/border-control-props';
+import {
+	borderFirstValue,
+	borderGradientForTier,
+	borderPropertyList,
+} from '../../utils/border-sides';
 const SUBMIT_ALIGN_OPTIONS = [
 	{ label: __( 'Right (default)', 'sgs-blocks' ), value: '' },
 	{ label: __( 'Left', 'sgs-blocks' ), value: 'start' },
@@ -313,22 +318,34 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 	// which a static `<style>` string can't reproduce faithfully).
 	const formPreviewScope = `sgs-form-editor-${ clientId }`;
 
-	const tileBorderPreviewDecl = isCssGradient( tileBorderColourGradient )
-		? `border-image:${ tileBorderColourGradient } 1;`
-		: resolveColourToken( tileBorderColour, palette )
-		? `border-color:${ resolveColourToken( tileBorderColour, palette ) };`
-		: '';
-
-	const fileLabelBorderPreviewDecl = isCssGradient(
+	// A border colour setting as the `border-color` value of the previewed device: one colour, or one per side.
+	const borderColourOf = ( value, fill ) =>
+		borderPropertyList(
+			value,
+			previewTier,
+			( one ) => resolveColourToken( one, palette ),
+			fill
+		);
+	const borderPaintDecl = ( colour, gradientValue ) => {
+		const gradient = borderGradientForTier(
+			gradientValue,
+			previewTier,
+			colour
+		);
+		if ( isCssGradient( gradient ) ) {
+			return `border-image:${ gradient } 1;`;
+		}
+		const paint = borderColourOf( colour );
+		return paint ? `border-color:${ paint };` : '';
+	};
+	const tileBorderPreviewDecl = borderPaintDecl(
+		tileBorderColour,
+		tileBorderColourGradient
+	);
+	const fileLabelBorderPreviewDecl = borderPaintDecl(
+		fileLabelBorderColour,
 		fileLabelBorderColourGradient
-	)
-		? `border-image:${ fileLabelBorderColourGradient } 1;`
-		: resolveColourToken( fileLabelBorderColour, palette )
-		? `border-color:${ resolveColourToken(
-				fileLabelBorderColour,
-				palette
-		  ) };`
-		: '';
+	);
 
 	const fileLabelBackgroundPreviewDecl = isCssGradient(
 		fileLabelBackgroundColourGradient
@@ -431,7 +448,8 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 	const fieldHeight = fieldPx;
 	const fieldBorderDecls = borderBoxPreview(
 		fieldBorderWidth,
-		fieldBorderStyle
+		fieldBorderStyle,
+		previewTier
 	);
 	const fieldBackgroundValue = resolveColourToken( fieldBackground, palette );
 	const fieldTextValue = resolveColourToken( fieldTextColour, palette );
@@ -486,7 +504,11 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		palette
 	);
 	const stickyBorder = resolveColourToken(
-		attributes.actionsStickyBorderColour,
+		borderFirstValue(
+			attributes.actionsStickyBorderColour,
+			previewTier,
+			'top'
+		),
 		palette
 	);
 	const stickyBleed = sgsLengthPreview( attributes.actionsStickyBleed );
@@ -530,7 +552,10 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 				stickyShadow ? `box-shadow:${ stickyShadow };` : ''
 		  }${ stickyPadding }`
 		: '';
-	const fieldEdgeValue = resolveColourToken( fieldBorderColour, palette );
+	const fieldEdgeValue = borderColourOf(
+		fieldBorderColour,
+		'var(--wp--preset--color--border, #ccc)'
+	);
 	const fieldHolderValue = resolveColourToken(
 		fieldPlaceholderColour,
 		palette
@@ -652,13 +677,32 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		attributes.actionsTopMargin,
 		previewTier
 	);
+	// The divider above the buttons row: one length is its top line, a box or a per-device object gives the device's top side.
 	const actionsBorderWidth = tierLengthPreview(
-		{ desktop: attributes.actionsBorderTopWidth },
+		{
+			desktop: borderFirstValue(
+				attributes.actionsBorderTopWidth,
+				previewTier,
+				'top'
+			),
+		},
 		'desktop'
 	);
 	const actionsBorderColour =
-		resolveColourToken( attributes.actionsBorderTopColour, palette ) ||
-		'currentcolor';
+		resolveColourToken(
+			borderFirstValue(
+				attributes.actionsBorderTopColour,
+				previewTier,
+				'top'
+			),
+			palette
+		) || 'currentcolor';
+	const actionsBorderStyle =
+		borderFirstValue(
+			attributes.actionsBorderTopStyle,
+			previewTier,
+			'top'
+		) || 'solid';
 	const actionsGapValue = tierLengthPreview(
 		attributes.actionsGap,
 		previewTier
@@ -907,11 +951,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 			`.${ formPreviewScope } .sgs-form__actions{margin-top:${ actionsMarginValue };}`,
 		// The same declarations and custom properties render.php prints (its sticky-off reset reads the properties).
 		actionsBorderWidth &&
-			`.${ formPreviewScope } .sgs-form__actions{border-top:${ actionsBorderWidth } ${
-				attributes.actionsBorderTopStyle || 'solid'
-			} ${ actionsBorderColour };--sgs-form-actions-border-width:${ actionsBorderWidth };--sgs-form-actions-border-style:${
-				attributes.actionsBorderTopStyle || 'solid'
-			};--sgs-form-actions-border-colour:${ actionsBorderColour };}`,
+			`.${ formPreviewScope } .sgs-form__actions{border-top:${ actionsBorderWidth } ${ actionsBorderStyle } ${ actionsBorderColour };--sgs-form-actions-border-width:${ actionsBorderWidth };--sgs-form-actions-border-style:${ actionsBorderStyle };--sgs-form-actions-border-colour:${ actionsBorderColour };}`,
 		actionsSpaceValue &&
 			`.${ formPreviewScope } .sgs-form__actions{--sgs-form-actions-space:${ actionsSpaceValue };}`,
 		statusGapValue &&

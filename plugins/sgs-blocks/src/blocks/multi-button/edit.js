@@ -36,11 +36,7 @@ import {
 	borderRadiusProperties,
 	borderWidthBoxForTier,
 } from '../../utils';
-import {
-	BORDER_SIDES,
-	borderSidedBoxForTier,
-	borderUniformForTier,
-} from '../../utils/border-sides';
+import { borderPropertyList } from '../../utils/border-sides';
 import {
 	multiButtonFlexPreview,
 	multiButtonWrapperPreview,
@@ -59,27 +55,6 @@ import {
 	groupFocusHostBorder,
 } from '../button/focus-style';
 import { presetOptions } from '../button/preset-names';
-
-/**
- * A child-button default border colour or style as its custom property holds it on one device: the one value every side
- * shares, or one value per side (a side the client left out takes `fill`). The PHP twin is in render.php.
- *
- * @param {*}        value   Stored value: a string, a box or a per-device object.
- * @param {string}   tier    'desktop' | 'tablet' | 'mobile'.
- * @param {Function} resolve Turns one stored value into the CSS value.
- * @param {string}   fill    What a side with no value takes.
- * @return {string} The property value, '' when nothing is set.
- */
-function borderPropertyList( value, tier, resolve, fill ) {
-	const shared = borderUniformForTier( value, tier );
-	if ( null === shared ) {
-		const box = borderSidedBoxForTier( value, tier );
-		return BORDER_SIDES.map( ( side ) =>
-			box[ side ] ? resolve( box[ side ] ) : fill
-		).join( ' ' );
-	}
-	return shared ? resolve( shared ) : '';
-}
 
 const CHILD_PRESET_LABELS = {
 	primary: __( 'Primary', 'sgs-blocks' ),

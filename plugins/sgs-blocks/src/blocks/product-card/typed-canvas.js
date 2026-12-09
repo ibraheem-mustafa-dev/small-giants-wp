@@ -25,6 +25,7 @@ import {
 	sgsBorderPreview,
 } from '../../utils';
 import { resolveColourToken } from '../../components';
+import { borderPropertyList } from '../../utils/border-sides';
 
 const CSS_LENGTH =
 	/^(?:[\d.]+(?:%|px|em|rem|vw|vh|ch|ex|fr|cm|mm|in|pt|pc)|calc\([\d.\s+\-*/%a-z()]+\))$/i;
@@ -103,6 +104,8 @@ export function typedCardPreview( attrs, tier ) {
 		Math.abs( parseInt( attrs.swatchHoverGrow, 10 ) || 0 )
 	);
 	const cardMaxWidth = String( attrs.cardMaxWidth || '' );
+	const borderColour = ( value ) =>
+		borderPropertyList( value, tier, colour ) || undefined;
 
 	return {
 		rootClasses: [
@@ -244,10 +247,10 @@ export function typedCardPreview( attrs, tier ) {
 			...typographyPreviewStyle( attrs, 'ratingStars', tier ),
 			color: colour( attrs.ratingColour ),
 		},
-		swatch: { borderColor: colour( attrs.swatchBorderColour ) },
+		swatch: { borderColor: borderColour( attrs.swatchBorderColour ) },
 		swatchMore: {
 			...typographyPreviewStyle( attrs, 'swatchMore', tier ),
-			borderColor: colour( attrs.swatchMoreBorderColour ),
+			borderColor: borderColour( attrs.swatchMoreBorderColour ),
 		},
 		// The picker forwards its settings to sgs/option-picker as the same custom properties.
 		picker: {
@@ -258,7 +261,7 @@ export function typedCardPreview( attrs, tier ) {
 				? attrs.pickerPillBgColourGradient
 				: undefined,
 			'--sgs-op-text': colour( attrs.pickerPillTextColour ),
-			'--sgs-op-border': colour( attrs.pickerPillBorderColour ),
+			'--sgs-op-border': borderColour( attrs.pickerPillBorderColour ),
 			'--sgs-op-sel-bg': colour( attrs.pickerPillSelectedBgColour ),
 			'--sgs-op-sel-text': colour( attrs.pickerPillSelectedTextColour ),
 			'--sgs-op-sel-border': colour(

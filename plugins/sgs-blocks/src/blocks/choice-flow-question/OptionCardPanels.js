@@ -29,6 +29,7 @@ import {
 	borderRadiusWriter,
 	borderWidthBox,
 } from '../../utils/border-control-props';
+import { borderPropertyList } from '../../utils/border-sides';
 import {
 	colourVar,
 	resolveShadowPreviewComposed,
@@ -411,7 +412,12 @@ export function OptionCardStyle( { attributes, clientId } ) {
 				backgroundColor: colourVar(
 					attributes.optionCardColourBackground
 				),
-				borderColor: colourVar( attributes.optionCardColourBorder ),
+				borderColor:
+					borderPropertyList(
+						attributes.optionCardColourBorder,
+						tier,
+						colourVar
+					) || undefined,
 				boxShadow: resolveShadowPreviewComposed(
 					attributes.optionCardShadow,
 					attributes.optionCardShadowColour
@@ -424,9 +430,12 @@ export function OptionCardStyle( { attributes, clientId } ) {
 				backgroundColor: colourVar(
 					attributes.optionCardColourBackgroundHover
 				),
-				borderColor: colourVar(
-					attributes.optionCardColourBorderHover
-				),
+				borderColor:
+					borderPropertyList(
+						attributes.optionCardColourBorderHover,
+						tier,
+						colourVar
+					) || undefined,
 				boxShadow:
 					attributes.optionCardHoverShadow ||
 					attributes.optionCardHoverShadowColour

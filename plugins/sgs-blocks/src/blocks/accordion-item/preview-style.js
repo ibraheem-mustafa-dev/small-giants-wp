@@ -17,6 +17,8 @@ import {
 	resolveShadowPreviewComposed,
 } from '../../utils';
 import { parseSvgGradient } from '../../utils/svg-gradient-preview';
+import { borderWidthBoxForTier } from '../../utils/border-style';
+import { borderPropertyList } from '../../utils/border-sides';
 
 // render.php accepts only the digit weights 100-900.
 const fontWeightOf = ( value ) =>
@@ -87,7 +89,11 @@ export function iconRingPreview( context, tier, open ) {
 		.slice( 'mobile' === tier ? 0 : 'tablet' === tier ? 1 : 2 )
 		.map( ( t ) => sizes[ t ] )
 		.find( ( v ) => 'number' === typeof v && v > 0 );
-	const widths = context[ 'sgs/accordionIconCircleBorderWidth' ] || {};
+	const widths =
+		borderWidthBoxForTier(
+			context[ 'sgs/accordionIconCircleBorderWidth' ],
+			tier
+		) || {};
 	const side = ( key ) =>
 		/^\d+(\.\d+)?(px|em|rem)?$/.test( String( widths[ key ] ?? '' ) )
 			? String( widths[ key ] )
@@ -95,9 +101,11 @@ export function iconRingPreview( context, tier, open ) {
 	const hasWidth = [ 'top', 'right', 'bottom', 'left' ].some(
 		( key ) => '' !== side( key )
 	);
-	const borderColour = colourVar(
+	const borderColour = borderPropertyList(
 		( open && context[ 'sgs/accordionIconCircleBorderColourOpen' ] ) ||
-			context[ 'sgs/accordionIconCircleBorderColour' ]
+			context[ 'sgs/accordionIconCircleBorderColour' ],
+		tier,
+		colourVar
 	);
 	const background = colourVar(
 		( open && context[ 'sgs/accordionIconCircleBackgroundOpen' ] ) ||

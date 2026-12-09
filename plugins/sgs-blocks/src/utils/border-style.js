@@ -9,6 +9,7 @@
  * the same as WP core's style picker, and core paints that border solid.
  */
 import { boxShorthand } from './spacing-preview';
+import { borderFirstValue, borderPropertyList } from './border-sides';
 
 export const BORDER_STYLE_KEYWORDS = Object.freeze( [
 	'none',
@@ -23,27 +24,39 @@ export const BORDER_STYLE_KEYWORDS = Object.freeze( [
 ] );
 
 /**
- * Resolve a stored border-style value to the keyword a width paints with.
+ * Resolve a stored border-style value to the keyword a width paints with. A style stored per side or per device gives its
+ * first desktop side's.
  *
- * @param {string|undefined} style Stored style attribute ('' when unset).
+ * @param {*} style Stored style attribute ('' when unset).
  * @return {string} An allow-listed keyword; 'solid' when unset or unknown.
  */
 export function resolveBorderStyle( style ) {
-	const keyword = 'string' === typeof style ? style.trim().toLowerCase() : '';
+	const keyword = borderFirstValue( style, 'desktop' ).trim().toLowerCase();
 	return BORDER_STYLE_KEYWORDS.includes( keyword ) ? keyword : 'solid';
 }
 
+/** One device's stored width as a box: a single length is that length on every side. */
+const tierBox = ( part ) => {
+	if ( 'string' === typeof part || 'number' === typeof part ) {
+		return { top: part, right: part, bottom: part, left: part };
+	}
+	return part || {};
+};
+
 /**
- * The width box a device paints. A stored width is a flat `{ top, right, bottom, left }`
+ * The width box a device paints. A stored width is one length (every side), a flat `{ top, right, bottom, left }`
  * box (the desktop width) or a tier object `{ desktop, tablet, mobile }` of boxes; a
  * side a tablet or mobile box leaves out takes that side from the next device up, as the
- * published page's max-width queries do (`sgs_border_element_decls()`).
+ * published page's max-width queries do (`sgs_border_element_decls()`). A tier that holds one length has it on every side.
  *
  * @param {Object|undefined} width            Stored width: a flat box or a tier object.
  * @param {string}           [tier='desktop'] 'desktop' | 'tablet' | 'mobile'.
  * @return {Object|undefined} The box that paints on that device.
  */
 export function borderWidthBoxForTier( width, tier = 'desktop' ) {
+	if ( width && 'string' === typeof width ) {
+		return tierBox( width );
+	}
 	if ( ! width || 'object' !== typeof width ) {
 		return width;
 	}
@@ -61,10 +74,7 @@ export function borderWidthBoxForTier( width, tier = 'desktop' ) {
 	// Side by side: a side a narrower box leaves out takes the nearest wider device's.
 	const merged = {};
 	chain.forEach( ( key ) => {
-		const box = width[ key ];
-		if ( ! box || 'object' !== typeof box ) {
-			return;
-		}
+		const box = tierBox( width[ key ] );
 		[ 'top', 'right', 'bottom', 'left' ].forEach( ( side ) => {
 			const value = box[ side ];
 			if (
@@ -86,14 +96,16 @@ export function borderWidthBoxForTier( width, tier = 'desktop' ) {
  * chose `none`; unset sides render as `0`.
  *
  * @param {Object|undefined} widthBox         A flat `{ top, right, bottom, left }` box or a per-device tier object.
- * @param {string|undefined} style            Stored style attribute.
+ * @param {*}                style            Stored style attribute: a keyword, a per-side box or a per-device object.
  * @param {string}           [tier='desktop'] Previewed device.
  * @return {{borderStyle?: string, borderWidth?: string}} React style fragment.
  */
 export function borderBoxPreview( widthBox, style, tier = 'desktop' ) {
 	const borderWidth = boxShorthand( borderWidthBoxForTier( widthBox, tier ) );
-	const borderStyle = resolveBorderStyle( style );
-	if ( ! borderWidth || 'none' === borderStyle ) {
+	const borderStyle =
+		borderPropertyList( style, tier, resolveBorderStyle, 'solid' ) ||
+		'solid';
+	if ( ! borderWidth || /^none( none)*$/.test( borderStyle ) ) {
 		return {};
 	}
 	return { borderStyle, borderWidth };
@@ -132,6 +144,8 @@ export function borderWidthIsSet( width ) {
 		( key ) => key in width
 	);
 	return tiered
-		? [ width.desktop, width.tablet, width.mobile ].some( boxSet )
+		? [ width.desktop, width.tablet, width.mobile ]
+				.map( tierBox )
+				.some( boxSet )
 		: boxSet( width );
 }

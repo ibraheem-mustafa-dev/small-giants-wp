@@ -69,6 +69,10 @@ import {
 	borderWidthBox,
 } from '../../utils/border-control-props';
 import { pillBorderVars } from './pill-border-preview';
+import {
+	borderGradientForTier,
+	borderPropertyList,
+} from '../../utils/border-sides';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
@@ -168,7 +172,9 @@ function buildRootPreviewStyle( attributes, tier, palette ) {
 		rootStyle[ '--sgs-op-text-hover' ] = colourVar( pillTextColourHover );
 	}
 	if ( pillBorderColour ) {
-		rootStyle[ '--sgs-op-border' ] = colourVar( pillBorderColour );
+		rootStyle[ '--sgs-op-border' ] =
+			borderPropertyList( pillBorderColour, tier, colourVar ) ||
+			undefined;
 	}
 	if ( pillSelectedBgColour ) {
 		rootStyle[ '--sgs-op-sel-bg' ] = colourVar( pillSelectedBgColour );
@@ -198,9 +204,9 @@ function buildRootPreviewStyle( attributes, tier, palette ) {
 		);
 	}
 	if ( pillBorderColourHover ) {
-		rootStyle[ '--sgs-op-border-hover' ] = colourVar(
-			pillBorderColourHover
-		);
+		rootStyle[ '--sgs-op-border-hover' ] =
+			borderPropertyList( pillBorderColourHover, tier, colourVar ) ||
+			undefined;
 	}
 	Object.assign( rootStyle, pillBorderVars( attributes, tier ) );
 	if ( tileGap ) {
@@ -458,7 +464,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// documented approximation.
 	const pillBorderGradientPreview = borderPaintPreview(
 		'',
-		pillBorderColourGradient,
+		borderGradientForTier( pillBorderColourGradient, previewTier ),
 		optionPickerPalette
 	);
 	const pillSelectedBorderGradientPreview = borderPaintPreview(

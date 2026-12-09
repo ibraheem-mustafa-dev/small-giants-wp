@@ -29,6 +29,10 @@ import {
 	usePreviewTier,
 	isCssGradient,
 } from '../../utils';
+import {
+	borderGradientForTier,
+	borderPropertyList,
+} from '../../utils/border-sides';
 import FilterSearchSettings from './FilterSearchSettings';
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
@@ -85,13 +89,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	 * of `:hover` matching.
 	 */
 	const filterSearchPreviewScope = `sgs-filter-search-preview-${ clientId }`;
-	const inputBorderHoverDecl = isCssGradient( inputBorderColourHoverGradient )
-		? `border-image:${ inputBorderColourHoverGradient } 1 !important;`
-		: inputBorderColourHover
-		? `border-color:${ resolveColourToken(
-				inputBorderColourHover,
-				colourPalette
-		  ) } !important;`
+	const inputHoverGradient = borderGradientForTier(
+		inputBorderColourHoverGradient,
+		previewTier
+	);
+	const inputHoverColour = borderPropertyList(
+		inputBorderColourHover,
+		previewTier,
+		( one ) => resolveColourToken( one, colourPalette )
+	);
+	const inputBorderHoverDecl = isCssGradient( inputHoverGradient )
+		? `border-image:${ inputHoverGradient } 1 !important;`
+		: inputHoverColour
+		? `border-color:${ inputHoverColour } !important;`
 		: '';
 	const filterSearchHoverPreviewCss = inputBorderHoverDecl
 		? `.${ filterSearchPreviewScope } .sgs-filter-search__input:hover,.${ filterSearchPreviewScope } .sgs-filter-search__input:has(:focus-visible){${ inputBorderHoverDecl }}`

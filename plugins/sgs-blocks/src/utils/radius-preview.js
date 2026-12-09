@@ -40,7 +40,7 @@ export const RADIUS_STYLE_KEYS = Object.values( LONGHAND_KEYS );
  * corner keeps the stylesheet's own radius instead of being painted `0`.
  *
  * Accepts a tier object
- * `{ desktop, tablet, mobile }` of corner boxes, a desktop-only single CSS
+ * `{ desktop, tablet, mobile }` of corner boxes or single lengths, a desktop-only single CSS
  * length string (the uniform radius, all four corners), or the legacy flat
  * corner box whose whole value is the desktop tier. A narrower tier overrides
  * only the corners it declares. An explicit `0` counts as set; only undefined,
@@ -63,6 +63,12 @@ export function borderRadiusLonghands( borderRadius, tier = 'desktop' ) {
 
 	const merged = {};
 	const apply = ( box ) => {
+		if ( 'string' === typeof box && '' !== box ) {
+			CORNERS.forEach( ( corner ) => {
+				merged[ corner ] = box;
+			} );
+			return;
+		}
 		if ( ! box || 'object' !== typeof box ) {
 			return;
 		}
@@ -72,13 +78,7 @@ export function borderRadiusLonghands( borderRadius, tier = 'desktop' ) {
 			}
 		} );
 	};
-	if ( 'string' === typeof desktop && '' !== desktop ) {
-		CORNERS.forEach( ( corner ) => {
-			merged[ corner ] = desktop;
-		} );
-	} else {
-		apply( desktop );
-	}
+	apply( desktop );
 	if ( hasTierKey && ( 'tablet' === tier || 'mobile' === tier ) ) {
 		apply( borderRadius.tablet );
 	}

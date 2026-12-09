@@ -79,12 +79,16 @@ export function beforeSlotOwner( sgsMotion, name = 'sgs/button' ) {
  * Why Signature is refused on this button, in words for the inspector, or `''` when it is offered.
  *
  * @param {Object} attrs                        The attributes the refusal reads.
- * @param {string} [attrs.borderColourGradient] The border gradient.
+ * @param {*}      [attrs.borderColourGradient] The border gradient: a string, or one per device.
  * @param {Object} [attrs.sgsMotion]            The motion document.
  * @return {string} The reason.
  */
 export function signatureRefusal( { borderColourGradient, sgsMotion } ) {
-	if ( isCssGradient( borderColourGradient, { whole: true } ) ) {
+	const gradients =
+		borderColourGradient && 'object' === typeof borderColourGradient
+			? Object.values( borderColourGradient )
+			: [ borderColourGradient ];
+	if ( gradients.some( ( one ) => isCssGradient( one, { whole: true } ) ) ) {
 		return __(
 			'Signature is off while the border has a gradient: both draw around the button.',
 			'sgs-blocks'

@@ -9,6 +9,12 @@
 import { __ } from '@wordpress/i18n';
 import { useSelect } from '@wordpress/data';
 import { IconPreview, resolveColourToken } from '../../components';
+import { resolveBorderStyle } from '../../utils/border-style';
+import {
+	borderFirstValue,
+	borderPropertyList,
+} from '../../utils/border-sides';
+import { borderRadiusLonghands } from '../../utils/radius-preview';
 import {
 	fontFamilyCssValue,
 	resolveShadowPreviewComposed,
@@ -72,8 +78,13 @@ export default function FilterCanvasBar( {
 				? attributes.filterChipBackgroundPressed
 				: attributes.filterChipBackground
 		),
-		borderColor: colour( attributes.filterChipBorderColour ),
-		borderRadius: attributes.filterChipRadius || undefined,
+		borderColor:
+			borderPropertyList(
+				attributes.filterChipBorderColour,
+				tier,
+				colour
+			) || undefined,
+		...borderRadiusLonghands( attributes.filterChipRadius, tier ),
 		fontSize: length( attributes.filterChipFontSize ),
 		fontFamily: fontFamilyCssValue( attributes.filterChipFontFamily ),
 		...( wrap
@@ -144,14 +155,20 @@ export default function FilterCanvasBar( {
 	const showChips = false !== attributes.filterChips && categories.length > 0;
 
 	const bandFill = colour( attributes.filterBandBackground );
+	// The band's line is its bottom edge, so it takes that side's colour and style.
 	const bandLine =
-		colour( attributes.filterBandBorderColour ) || 'currentColor';
+		colour(
+			borderFirstValue( attributes.filterBandBorderColour, tier, 'bottom' )
+		) || 'currentColor';
+	const bandLineStyle = resolveBorderStyle(
+		borderFirstValue( attributes.filterBandBorderStyle, tier, 'bottom' )
+	);
 	const bandBottom = sgsLengthPreview(
 		attributes.filterBandBorderWidth?.bottom
 	);
 	const bandHasLine =
 		!! bandBottom &&
-		'none' !== attributes.filterBandBorderStyle &&
+		'none' !== bandLineStyle &&
 		'0' !== bandBottom &&
 		'0px' !== bandBottom;
 	const bandFull = !! attributes.filterBandFullWidth;
@@ -184,8 +201,7 @@ export default function FilterCanvasBar( {
 						borderImage: `linear-gradient(${ bandLine },${ bandLine }) 0 0 1 0/0 0 ${ bandBottom } 0/0 100vmax`,
 				  }
 				: {
-						borderStyle:
-							attributes.filterBandBorderStyle || 'solid',
+						borderStyle: bandLineStyle,
 						borderWidth: `0 0 ${ bandBottom } 0`,
 						borderColor: bandLine,
 				  }

@@ -42,7 +42,6 @@ import {
 	tierBoxLonghands,
 	usePreviewTier,
 	resolveTier,
-	sgsBorderPreview,
 	flattenPresetSetting,
 	patchTier,
 	isCssGradient,
@@ -57,6 +56,8 @@ import { iconLengthValue } from '../icon/icon-state';
 import IconSizeControl, { ICON_SIZE_HELP } from '../icon/icon-size-control';
 import { ShapeToggle } from '../icon/shape-options';
 import { shapeUsesWidthOnly } from '../../utils/icon-shapes';
+import { borderBoxPreview } from '../../utils/border-style';
+import { borderPropertyList } from '../../utils/border-sides';
 import { templateFromSiteInfo, checklistRows, toggleLink } from './links';
 import { SocialIconLabelsPanel, rowLabelPreviewCss } from './labels';
 import RowShadowPanels, { rowShadowCanvasStyle } from './group-shadow';
@@ -156,7 +157,12 @@ export function rowCanvasStyle( attributes, tier, palette, presetSlugs ) {
 		[ '--sgs-si-label-colour-hover', childIconLabelColourHover ],
 	];
 	groupColours.forEach( ( [ property, slug ] ) => {
-		const value = colourVar( slug );
+		const value = borderPropertyList(
+			slug,
+			tier,
+			colourVar,
+			'var(--wp--preset--color--primary)'
+		);
 		if ( value ) {
 			style[ property ] = value;
 		}
@@ -173,10 +179,10 @@ export function rowCanvasStyle( attributes, tier, palette, presetSlugs ) {
 	) {
 		style[ '--sgs-si-bg-hover-gradient' ] = 'none';
 	}
-	const border = sgsBorderPreview(
-		{ widthValues: childIconBorderWidth, styleValue: childIconBorderStyle },
-		tier,
-		palette
+	const border = borderBoxPreview(
+		childIconBorderWidth,
+		childIconBorderStyle,
+		tier
 	);
 	if ( border.borderWidth ) {
 		style[ '--sgs-si-border-width' ] = border.borderWidth;
