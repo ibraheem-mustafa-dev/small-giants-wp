@@ -156,3 +156,39 @@ test( 'link: a card with its own hover and hover on its children, and no link, t
 	assert.deepEqual( link.decide( { ...base, saved: { sgsBlockLink: '/x/' } } ), [] );
 	assert.deepEqual( link.decide( { ...base, saved: { hoverAsCard: true } } ), [] );
 } );
+
+// A saved form's root stands on the page's grid of the form card and an aside (lib/skeleton-form-element.mjs); on Indus's
+// 9 December clone the apply stage wrote that grid's `minmax(0px, 1fr) 340px` onto the trade form's root, so the form filled
+// 512 of its 876px column beside an empty 340px track.
+const formRoot = { ref: 'cr-ref-form-x-0', tpl: 'Root>Form@1#0/6#0' };
+const gridDraft = { 1440: f( { declared: 'minmax(0px, 1fr) 340px', styles: { 'grid-template-columns': '876px 340px' } } ), 768: f( { styles: { 'grid-template-columns': '704px' } } ), 375: f( { styles: { 'grid-template-columns': '335px' } } ) };
+const oneTrack = at( f( { styles: { 'grid-template-columns': '876px' } } ) );
+const el = ( key, w1440, o = {} ) => ( { key, parentKey: 'Root>Form@1#0/6#0', position: { 1440: 'static' }, visible: { 1440: w1440 > 0 }, box: { 1440: { w: w1440 } }, ...o } );
+const inventory = [ { key: 'Root>Form@1#0/6#0', parentKey: null }, el( 'Root>Form@1#0/7#0', 876 ), el( 'Root>Form@1#0/86#0', 340, { position: { 1440: 'sticky' } } ), el( 'Root>Form@1#0/103#0', 0 ) ];
+const formCtx = ( o = {} ) => ( {
+	target: formRoot, draft: gridDraft, live: oneTrack, saved: {}, block: 'sgs/container', db, surface: { name: 'form-x' },
+	clientData: { inventories: { 'form-x': inventory } },
+	all: { blocks: { 'cr-ref-form-x-0': { block: 'sgs/container', parent: null }, 'cr-ref-form-x-1': { block: 'sgs/form', parent: 'cr-ref-form-x-0' }, 'cr-ref-form-x-2': { block: 'sgs/form-field-text', parent: 'cr-ref-form-x-1' } } },
+	...o,
+} );
+const trackItems = ( ctx ) => width.decide( ctx ).filter( ( i ) => 'columns' === i.prop );
+
+test( 'MUST FAIL: a saved form root standing on the page grid of the form and an aside takes none of its tracks', () => {
+	const [ item ] = trackItems( formCtx() );
+	assert.equal( item.status, 'equal' );
+	assert.match( item.why, /lays out 2 children in 2 tracks; this post's root holds 1 of them/ );
+} );
+
+test( 'negative controls: a form root holding every laid-out child, a root holding no form, a block inside its post and no inventory still write the tracks', () => {
+	const op = ( ctx ) => trackItems( ctx )[ 0 ]?.status;
+	const both = { ...formCtx().all.blocks, 'cr-ref-form-x-3': { block: 'sgs/container', parent: 'cr-ref-form-x-0' } };
+	assert.equal( op( formCtx( { all: { blocks: both } } ) ), 'op' );
+	const noForm = { 'cr-ref-form-x-0': { block: 'sgs/container', parent: null }, 'cr-ref-form-x-1': { block: 'sgs/container', parent: 'cr-ref-form-x-0' } };
+	assert.equal( op( formCtx( { all: { blocks: noForm } } ) ), 'op' );
+	const nested = { ...formCtx().all.blocks, 'cr-ref-form-x-0': { block: 'sgs/container', parent: 'cr-ref-form-x-9' } };
+	assert.equal( op( formCtx( { all: { blocks: nested } } ) ), 'op' );
+	assert.equal( op( formCtx( { clientData: {} } ) ), 'op' );
+	// An absolutely placed child and one hidden at the width are not laid out: with the card alone the root holds all.
+	const placed = [ inventory[ 0 ], inventory[ 1 ], el( 'Root>Form@1#0/86#0', 340, { position: { 1440: 'absolute' } } ), inventory[ 3 ] ];
+	assert.equal( op( formCtx( { clientData: { inventories: { 'form-x': placed } } } ) ), 'op' );
+} );

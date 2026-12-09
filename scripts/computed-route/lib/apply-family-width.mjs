@@ -128,13 +128,41 @@ const heldAt = ( saved, attr, w ) => {
 	return v && 'object' === typeof v ? ( 'mobile' === tier ? v.mobile ?? v.tablet ?? v.desktop : 'tablet' === tier ? v.tablet ?? v.desktop : v.desktop ) ?? '' : '';
 };
 
+// A post's root block standing on a draft element with laid-out children the post does not hold: a saved form whose draft
+// root is the page's grid of the form card and an aside (lib/skeleton-form-element.mjs: the page lays out what is beside the
+// form, the saved form holds only the form). { held: the root's child blocks, laid( w ): the element's children in the flow
+// at width w } from the surface's own inventory, else null (a block inside its post, a root holding no form block, or no
+// inventory to tell).
+export function partOfPage( { target, surface, clientData, all } ) {
+	const blocks = all?.blocks ?? {};
+	const els = clientData?.inventories?.[ surface?.name ];
+	if ( ! els || ! blocks[ target.ref ] || null !== ( blocks[ target.ref ].parent ?? null ) ) {
+		return null;
+	}
+	const children = Object.values( blocks ).filter( ( b ) => b.parent === target.ref );
+	if ( ! children.some( ( b ) => 'sgs/form' === b.block ) ) {
+		return null;
+	}
+	const kids = els.filter( ( e ) => e.parentKey === target.tpl );
+	const held = children.length;
+	const laid = ( w ) => kids.filter( ( e ) => false !== e.visible?.[ w ] && e.box?.[ w ]?.w > 0 && ! [ 'absolute', 'fixed' ].includes( e.position?.[ w ] ) ).length;
+	return { held, laid };
+}
+
 // A grid whose draft states its tracks and whose live column count differs: the declared list goes to the block's track setting.
+// A post's root whose draft element lays out more children than the root holds (partOfPage) takes no tracks at those widths.
 // A block whose root is not the grid (its tracks sit on an inner part: a header row's content band) shows no tracks on the
 // root the pair reads, so that read cannot judge it: where the setting already holds a list with the draft's track count
 // at that width, the grid is the block's own and the declared list must not replace what Fill measured (a declared `1fr auto
 // 1fr` lays out differently once the block sets min-width 0 on the grid's children).
-function tracks( { target, draft, live, saved, block, db, widths } ) {
-	const stated = widths.filter( ( w ) => draft[ w ].declared && ! fillOf( draft[ w ].declared ) && tokenCount( draft[ w ].declared ) === tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) && tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) !== tracksOf( live[ w ].styles[ 'grid-template-columns' ] ) );
+function tracks( { target, draft, live, saved, block, db, widths, surface, clientData, all } ) {
+	const differs = widths.filter( ( w ) => draft[ w ].declared && ! fillOf( draft[ w ].declared ) && tokenCount( draft[ w ].declared ) === tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) && tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) !== tracksOf( live[ w ].styles[ 'grid-template-columns' ] ) );
+	const part = partOfPage( { target, surface, clientData, all } );
+	const stated = differs.filter( ( w ) => ! part || part.laid( w ) <= part.held );
+	if ( differs.length && ! stated.length ) {
+		const w = differs[ 0 ];
+		return [ { status: 'equal', prop: 'columns', why: `${ target.tpl } lays out ${ part.laid( w ) } children in ${ tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) } tracks; this post's root holds ${ part.held } of them and the page lays out the rest beside it, so the tracks are the page's` } ];
+	}
 	if ( ! stated.length ) {
 		return [];
 	}
@@ -151,9 +179,9 @@ function tracks( { target, draft, live, saved, block, db, widths } ) {
 	return [ { status: 'op', prop: 'columns', why: `${ target.tpl } lays out ${ Object.values( want ).join( ' | ' ) }`, writes: [ { attr: setting.attr_name, value: tiered( saved, setting.attr_name, want ) } ], checks: apart.map( ( w ) => trackChecks( draft, [ w ] )[ 0 ] ) } ];
 }
 
-function columns( { target, draft, live, saved, block, db, widths } ) {
+function columns( { target, draft, live, saved, block, db, widths, surface, clientData, all } ) {
 	if ( 'sgs/gallery' !== block ) {
-		return tracks( { target, draft, live, saved, block, db, widths } );
+		return tracks( { target, draft, live, saved, block, db, widths, surface, clientData, all } );
 	}
 	const apart = widths.filter( ( w ) => tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) && tracksOf( draft[ w ].styles[ 'grid-template-columns' ] ) !== tracksOf( live[ w ].styles[ 'grid-template-columns' ] ) );
 	if ( ! apart.length ) {

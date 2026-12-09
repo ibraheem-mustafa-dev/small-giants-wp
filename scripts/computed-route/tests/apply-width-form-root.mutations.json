@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "const stated = differs.filter( ( w ) => ! part || part.laid( w ) <= part.held );",
+		"replace": "const stated = differs;",
+		"why": "the page grid's tracks would be written onto the saved form's root again (the form at 512 of 876px)"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "if ( ! children.some( ( b ) => 'sgs/form' === b.block ) ) {",
+		"replace": "if ( false ) {",
+		"why": "any post root missing a draft child would lose its tracks, not only a saved form's"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "if ( ! els || ! blocks[ target.ref ] || null !== ( blocks[ target.ref ].parent ?? null ) ) {",
+		"replace": "if ( ! els || ! blocks[ target.ref ] ) {",
+		"why": "a grid inside its post would be read as the post's root"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "! [ 'absolute', 'fixed' ].includes( e.position?.[ w ] )",
+		"replace": "true",
+		"why": "an absolutely placed child would count as one the tracks lay out"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "kids.filter( ( e ) => false !== e.visible?.[ w ] && e.box?.[ w ]?.w > 0 &&",
+		"replace": "kids.filter( ( e ) =>",
+		"why": "a child hidden at the width would count as laid out"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "const els = clientData?.inventories?.[ surface?.name ];",
+		"replace": "const els = clientData?.inventory;",
+		"why": "another surface's elements would be read for this surface's root"
+	}
+]

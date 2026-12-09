@@ -1,6 +1,7 @@
 // Client data the chrome and drawer families read (sites/<client>/build/): `logo-svgparts.json`, the logo's SVG part animation as
 // block attributes under `attributes`; and `skeleton/*.inventory.json`, the draft's elements with their boxes at each width
-// (`inventory`: every file's `elements`, in file order). A client without a file gets no-setting rows, never a guess.
+// (`inventory`: every file's `elements`, in file order; `inventories`: each surface's own, by surface name). A client without a
+// file gets no-setting rows, never a guess.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -14,8 +15,10 @@ export function loadClientData( repo, client ) {
 	const dir = path.join( repo, 'sites', client, 'build' );
 	const skeletonDir = path.join( dir, 'skeleton' );
 	const files = fs.existsSync( skeletonDir ) ? fs.readdirSync( skeletonDir ).filter( ( f ) => f.endsWith( '.inventory.json' ) ).sort() : [];
+	const inventories = Object.fromEntries( files.map( ( f ) => [ f.replace( /\.inventory\.json$/, '' ), readJson( path.join( skeletonDir, f ) )?.elements ?? [] ] ) );
 	return {
 		logo: readJson( path.join( dir, LOGO_PARTS ) )?.attributes ?? null,
-		inventory: files.flatMap( ( f ) => readJson( path.join( skeletonDir, f ) )?.elements ?? [] ),
+		inventory: Object.values( inventories ).flat(),
+		inventories,
 	};
 }
