@@ -1,0 +1,20 @@
+[
+ {
+  "file": "lib/site-build-apply.mjs",
+  "find": "null === login ? `$o->set_date_created( time() + DAY_IN_SECONDS );\n` : ''",
+  "replace": "''",
+  "why": "the order's page asks for its email ten minutes into the run"
+ },
+ {
+  "file": "lib/site-build-apply.mjs",
+  "find": "null === login ? `$o->set_date_created(",
+  "replace": "true ? `$o->set_date_created(",
+  "why": "a customer's own order is dated tomorrow"
+ },
+ {
+  "file": "lib/site-build-apply.mjs",
+  "find": "$o->add_item( $s );\n",
+  "replace": "",
+  "why": "the order has no delivery, so the words for a delivered order are missing live"
+ }
+]

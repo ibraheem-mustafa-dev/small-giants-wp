@@ -182,6 +182,9 @@ export const TEST_ORDER_META = '_sgs_site_run_test_order';
 // The PHP making one order with the site's first published product, so the order confirmation template has an order to
 // show: status `pending`, which sends no customer or admin email (WooCommerce mails on the move to processing, on-hold
 // or completed), marked with `meta` (TEST_ORDER_META, or calibration's own key, so neither deletes the other's order).
+// The order is delivered, as an order a shopper places is, so the words for a delivered order show. A guest's order is dated a day ahead:
+// WooCommerce shows a guest order without asking for its email only for ten minutes after its date, and a run reads the page up to hours
+// after making the order, when the page would hold the email form in place of every block for the order's viewer.
 // With `customer` (a login) the order is that user's own, as the account block's latest-order card needs
 // (a test order for a signed-in user); without it the order is a guest's. Prints { id, url } (the order-received address with its
 // key), or { error } when the site has no WooCommerce, no product or no such user.
@@ -199,7 +202,12 @@ ${ null === login ? '' : `$o->set_customer_id( $u->ID );
 $o->set_billing_first_name( 'Test' );
 $o->set_billing_last_name( 'Order' );
 $o->set_billing_email( 'test-order@example.invalid' );
-$o->calculate_totals();
+$s = new WC_Order_Item_Shipping();
+$s->set_method_title( 'Delivery' );
+$s->set_method_id( 'flat_rate' );
+$o->add_item( $s );
+${ null === login ? `$o->set_date_created( time() + DAY_IN_SECONDS );
+` : '' }$o->calculate_totals();
 $o->update_meta_data( '${ meta }', '1' );
 $o->save();
 echo wp_json_encode( array( 'id' => $o->get_id(), 'url' => $o->get_checkout_order_received_url() ) );

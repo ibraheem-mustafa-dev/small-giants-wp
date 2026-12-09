@@ -232,6 +232,15 @@ test( 'MUST FAIL: the order confirmation is read at a test order the run makes a
 	assert.ok( deleteTestOrdersPhp().includes( `'meta_key' => '${ TEST_ORDER_META }'` ) );
 } );
 
+// On 9 December 2026 the confirmation was read 48 and 71 minutes after its order was made: WooCommerce asked for the order's email, so every block for
+// its viewer was missing live (15 of 20 and 51 of 63 pairs).
+test( 'MUST FAIL: a guest\'s test order stays viewable for the whole run and is delivered; a customer\'s own order keeps its date', () => {
+	const dated = '$o->set_date_created( time() + DAY_IN_SECONDS );';
+	assert.ok( testOrderPhp().includes( dated ) && testOrderPhp().indexOf( dated ) < testOrderPhp().indexOf( '$o->save();' ) );
+	assert.equal( testOrderPhp( { customer: 'jo' } ).includes( dated ), false );
+	assert.match( testOrderPhp(), /\$s->set_method_id\( 'flat_rate' \);\n\$o->add_item\( \$s \);/ );
+} );
+
 test( "MUST FAIL: a WooCommerce page's copy Filled at its page is its whole tree in the frame, with WooCommerce's piece in the region", () => {
 	const surfaces = manifest( SHOP ).entries;
 	const cart = [ { name: 'sgs/container', attributes: { tagName: 'div' }, innerBlocks: [ { name: 'sgs/heading', attributes: { content: 'Your basket' } }, { name: 'core/post-content' } ] } ];
