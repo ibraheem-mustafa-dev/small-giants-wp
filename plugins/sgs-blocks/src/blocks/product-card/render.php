@@ -761,97 +761,11 @@ if ( 'typed' === $source_mode ) {
 		$sgs_card_typo_css .= sgs_button_element_text_align_css( $sgs_cta_align_sel, $attributes[ $sgs_cta_align_attr ] ?? array() );
 	}
 
-	// In-body TRIAL tag box (padding / background / radius / display) — rendered
-	// through the SHARED sgs_label_box_css_rule() helper, the SAME renderer
-	// sgs/label uses, so the trial tag and a full-width sgs/label produce
-	// byte-identical box CSS (Bean's mirror requirement). Scoped at CLASS
-	// specificity to the trial tag's own uid+BEM compound selector (the uid is
-	// added to the trial span in product-card-builtin-render.php) so it beats the
-	// base `.product-card .sgs-product-card__tag` rule by source order without an
-	// !important and never touches the featured overlay badge. tagFullWidth drives
-	// the full-width display (the converter sets it true for cloned trial tags).
-	// floatval, NOT intval (2026-08-13): tagBorderRadius is now a CSS-length
-	// STRING, and intval('0.5rem') is 0 — which would silently DROP every sub-1
-	// rem/em radius. floatval keeps the zero-is-absent guard working for both an
-	// explicit zero length and the legacy bare number. Mirrors sgs/label.
-	$sgs_tag_box_css = sgs_label_box_css_rule(
-		array(
-			'padding'    => is_array( $attributes['tagPadding'] ?? null ) ? $attributes['tagPadding'] : array(),
-			'background' => (string) ( $attributes['tagBackgroundColour'] ?? '' ),
-			'fullWidth'  => ! empty( $attributes['tagFullWidth'] ),
-		),
-		'.' . $sgs_card_uid . '.sgs-product-card__tag--trial'
-	);
-	// Border width, colour, hover colour and corners through the shared border assembler, as the attribute tag's. The
-	// corners keep the label box's rule for a single length: a bare number is px and zero is no radius
-	// (sgs_product_card_radius_attr()). All unset print nothing.
-	$sgs_tag_border_sel   = '.' . $sgs_card_uid . '.sgs-product-card__tag--trial';
-	$sgs_tag_box_css     .= sgs_product_card_border_css(
-		$sgs_tag_border_sel,
-		sgs_border_element_decls(
-			array_merge( $attributes, array( 'tagBorderRadius' => sgs_product_card_radius_attr( $attributes['tagBorderRadius'] ?? '' ) ) ),
-			'tag',
-			$sgs_tag_border_sel,
-			array(
-				'colour' => array(
-					'base'  => 'tagBorderColour',
-					'hover' => 'tagBorderColourHover',
-				),
-			)
-		)
-	);
-	// Text colour — the box helper handles background but not colour (mirrors the
-	// label split: colour is a $root_decls concern), so emit it on the same rule.
-	// D636 — sibling gradient attribute wins when set+valid (text-colour gradient
-	// rollout, mirrors sgs/counter's numberColour/labelColour pattern).
-	$sgs_tag_text_colour_sel       = '.' . $sgs_card_uid . '.sgs-product-card__tag--trial';
-	$sgs_tag_text_colour_effective = sgs_resolve_text_colour_or_gradient(
-		(string) ( $attributes['tagTextColour'] ?? '' ),
-		(string) ( $attributes['tagTextColourGradient'] ?? '' )
-	);
-	if ( '' !== $sgs_tag_text_colour_effective ) {
-		$sgs_tag_text_colour_decl = sgs_text_colour_decl( $sgs_tag_text_colour_effective );
-		if ( '' !== $sgs_tag_text_colour_decl ) {
-			$sgs_tag_box_css .= $sgs_tag_text_colour_sel . '{' . $sgs_tag_text_colour_decl . ';}';
-		}
-		$sgs_tag_box_css .= sgs_text_colour_gradient_fallback_rule( $sgs_tag_text_colour_sel, $sgs_tag_text_colour_effective );
-	}
-
-	// Tag background gradient (resting) — FILL surface, colour-conformance audit.
-	// The shared helper handles flat-colour background but not gradients. Emit
-	// the gradient rule separately if set, following the same fallback-chain
-	// pattern as the card root (lines 404-417).
-	$sgs_tag_bg_flat     = sgs_colour_value( (string) ( $attributes['tagBackgroundColour'] ?? '' ) );
-	$sgs_tag_bg_gradient = (string) ( $attributes['tagBackgroundColourGradient'] ?? '' );
-	if ( '' !== $sgs_tag_bg_gradient ) {
-		$sgs_tag_box_css .= sgs_text_colour_gradient_fallback_rule( $sgs_tag_text_colour_sel, $sgs_tag_bg_gradient );
-	}
-
-	// Tag background hover state (flat + gradient, base + hover) — colour-conformance
-	// audit closure. Emit :hover/:focus-visible rules with fallback chains: hover var
-	// → resting var → original default. Structured identically to the card root's
-	// root-background-hover pattern (lines 393-398).
-	$sgs_tag_bg_hover_flat     = sgs_colour_value( (string) ( $attributes['tagBackgroundColourHover'] ?? '' ) );
-	$sgs_tag_bg_hover_gradient = (string) ( $attributes['tagBackgroundColourHoverGradient'] ?? '' );
-	if ( '' !== $sgs_tag_bg_hover_flat || '' !== $sgs_tag_bg_hover_gradient ) {
-		$sgs_tag_hover_decls = array();
-		if ( '' !== $sgs_tag_bg_hover_flat ) {
-			$sgs_tag_hover_decls[] = "background-color:{$sgs_tag_bg_hover_flat}";
-		}
-		if ( '' !== $sgs_tag_bg_hover_gradient ) {
-			$sgs_tag_hover_decls[] = "background-image:{$sgs_tag_bg_hover_gradient}";
-		}
-		if ( $sgs_tag_hover_decls ) {
-			$sgs_tag_box_css .= $sgs_tag_text_colour_sel . ':hover,' . $sgs_tag_text_colour_sel . ':focus-visible{' . implode( ';', $sgs_tag_hover_decls ) . ';}';
-		}
-		// Gradient fallback rule for hover state (if gradient was set).
-		if ( '' !== $sgs_tag_bg_hover_gradient ) {
-			$sgs_tag_box_css .= sgs_text_colour_gradient_fallback_rule( $sgs_tag_text_colour_sel . ':hover', $sgs_tag_bg_hover_gradient );
-			$sgs_tag_box_css .= sgs_text_colour_gradient_fallback_rule( $sgs_tag_text_colour_sel . ':focus-visible', $sgs_tag_bg_hover_gradient );
-		}
-	}
-
-	$sgs_card_typo_css .= $sgs_tag_box_css;
+	// In-body TRIAL tag box (sgs_product_card_tag_box_css()): scoped at class specificity to the trial tag's own
+	// uid+BEM compound selector (the uid is added to the trial span in product-card-builtin-render.php) so it beats the base
+	// `.product-card .sgs-product-card__tag` rule by source order and never touches the featured overlay badge. tagFullWidth
+	// drives the full-width display (the converter sets it true for cloned trial tags).
+	$sgs_card_typo_css .= sgs_product_card_tag_box_css( $attributes, '.' . $sgs_card_uid . '.sgs-product-card__tag--trial', true );
 
 	$sgs_card_typo_tag = '' !== $sgs_card_typo_css ? '<style>' . wp_strip_all_tags( $sgs_card_typo_css ) . '</style>' : '';
 
@@ -909,6 +823,11 @@ foreach ( array(
 ) as $sgs_cta_align_attr => $sgs_cta_align_sel ) {
 	$sgs_card_typo_css .= sgs_button_element_text_align_css( $sgs_cta_align_sel, $attributes[ $sgs_cta_align_attr ] ?? array() );
 }
+// The live card's tags (the featured badge over the photo, the in-body badge) take the tag's saved box look: background,
+// border, corners, padding and text colour. Doubled class specificity, so it beats the overlay badge's own padding and
+// corners (style.css, `.product-card--live .product-card__media .sgs-product-card__tag--featured`) by source order. Only
+// saved settings print: the tinted badge stays as it was until one is set.
+$sgs_card_typo_css .= sgs_product_card_tag_box_css( sgs_product_card_saved_tag_attrs( $attributes, $block ), '.' . $sgs_card_uid . '.' . $sgs_card_uid . ' .sgs-product-card__tag', false );
 $sgs_card_typo_tag = '' !== $sgs_card_typo_css ? '<style>' . wp_strip_all_tags( $sgs_card_typo_css ) . '</style>' : '';
 
 require_once dirname( __DIR__, 3 ) . '/includes/class-product-bindings.php';

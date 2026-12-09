@@ -211,3 +211,100 @@ if ( ! function_exists( 'sgs_product_card_parts_css' ) ) {
 		return $css;
 	}
 }
+
+if ( ! function_exists( 'sgs_product_card_tag_box_css' ) ) {
+	/**
+	 * The tag's box look: padding, background (flat, gradient and hover), border width, colour and corners, and text
+	 * colour, on the selector given. The box padding, background and display go through the shared
+	 * sgs_label_box_css_rule() (the same renderer sgs/label uses, so a trial tag and a full-width sgs/label print the same
+	 * box CSS); the border through the shared assembler, whose corners keep the label box's rule for a single length (a
+	 * bare number is px and zero is no radius, sgs_product_card_radius_attr()). Unset values print nothing.
+	 *
+	 * @param array<string, mixed> $attributes The card's attributes (only the tag* keys are read).
+	 * @param string               $selector   Fully formed scoped selector of the tag.
+	 * @param bool                 $full_width Whether tagFullWidth may set the full-width display.
+	 * @return string Scoped CSS, or '' when nothing is set.
+	 */
+	function sgs_product_card_tag_box_css( array $attributes, string $selector, bool $full_width ): string {
+		$css  = sgs_label_box_css_rule(
+			array(
+				'padding'    => is_array( $attributes['tagPadding'] ?? null ) ? $attributes['tagPadding'] : array(),
+				'background' => (string) ( $attributes['tagBackgroundColour'] ?? '' ),
+				'fullWidth'  => $full_width && ! empty( $attributes['tagFullWidth'] ),
+			),
+			$selector
+		);
+		$css .= sgs_product_card_border_css(
+			$selector,
+			sgs_border_element_decls(
+				array_merge( $attributes, array( 'tagBorderRadius' => sgs_product_card_radius_attr( $attributes['tagBorderRadius'] ?? '' ) ) ),
+				'tag',
+				$selector,
+				array(
+					'colour' => array(
+						'base'  => 'tagBorderColour',
+						'hover' => 'tagBorderColourHover',
+					),
+				)
+			)
+		);
+		// Text colour: the box helper prints the background, not the colour. A set, valid gradient wins over the flat colour.
+		$text = sgs_resolve_text_colour_or_gradient(
+			(string) ( $attributes['tagTextColour'] ?? '' ),
+			(string) ( $attributes['tagTextColourGradient'] ?? '' )
+		);
+		if ( '' !== $text ) {
+			$decl = sgs_text_colour_decl( $text );
+			if ( '' !== $decl ) {
+				$css .= $selector . '{' . $decl . ';}';
+			}
+			$css .= sgs_text_colour_gradient_fallback_rule( $selector, $text );
+		}
+		$gradient = (string) ( $attributes['tagBackgroundColourGradient'] ?? '' );
+		if ( '' !== $gradient ) {
+			$css .= sgs_text_colour_gradient_fallback_rule( $selector, $gradient );
+		}
+		// Hover and keyboard focus background (flat and gradient).
+		$hover_flat     = sgs_colour_value( (string) ( $attributes['tagBackgroundColourHover'] ?? '' ) );
+		$hover_gradient = (string) ( $attributes['tagBackgroundColourHoverGradient'] ?? '' );
+		if ( '' !== $hover_flat || '' !== $hover_gradient ) {
+			$decls = array();
+			if ( '' !== $hover_flat ) {
+				$decls[] = "background-color:{$hover_flat}";
+			}
+			if ( '' !== $hover_gradient ) {
+				$decls[] = "background-image:{$hover_gradient}";
+			}
+			$css .= $selector . ':hover,' . $selector . ':focus-visible{' . implode( ';', $decls ) . ';}';
+			if ( '' !== $hover_gradient ) {
+				$css .= sgs_text_colour_gradient_fallback_rule( $selector . ':hover', $hover_gradient );
+				$css .= sgs_text_colour_gradient_fallback_rule( $selector . ':focus-visible', $hover_gradient );
+			}
+		}
+		return $css;
+	}
+}
+
+if ( ! function_exists( 'sgs_product_card_saved_tag_attrs' ) ) {
+	/**
+	 * The tag settings the card's saved block holds, without the block.json defaults. A live card's tags (the featured
+	 * badge over the photo and the in-body badge) keep the stylesheet's tinted look until a setting is saved: the
+	 * defaults tagBackgroundColour 'accent' and tagTextColour 'text' belong to the typed trial tag.
+	 *
+	 * @param array<string, mixed> $attributes The card's attributes.
+	 * @param object|null          $block      The rendering block (WP_Block), whose parsed_block holds the saved attributes.
+	 * @return array<string, mixed> The saved tag* attributes.
+	 */
+	function sgs_product_card_saved_tag_attrs( array $attributes, $block ): array {
+		$saved = ( is_object( $block ) && isset( $block->parsed_block['attrs'] ) && is_array( $block->parsed_block['attrs'] ) )
+			? $block->parsed_block['attrs']
+			: array();
+		$out   = array();
+		foreach ( $attributes as $key => $value ) {
+			if ( 0 === strpos( (string) $key, 'tag' ) && array_key_exists( $key, $saved ) ) {
+				$out[ $key ] = $value;
+			}
+		}
+		return $out;
+	}
+}
