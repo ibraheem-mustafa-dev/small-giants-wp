@@ -41,7 +41,7 @@ import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { instancePlan, patchOpsFor } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
-import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, withDerived } from './lib/part-look-derive.mjs';
+import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, notDrawnOf, withDerived } from './lib/part-look-derive.mjs';
 import { draftProductSlugs } from './lib/template-live-address.mjs';
 import { draftLinksFor } from './lib/draft-link.mjs';
 import { signInFilesOf } from './lib/skeleton-commerce-region.mjs';
@@ -63,6 +63,9 @@ const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const SURFACES = [ 'cart', 'checkout', 'my-account', 'header', 'product', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'my-account-in', 'confirmation' ];
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 const SELECTOR_TABLE = path.join( REPO, 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
+
+// How many of a verify's unverified parts the block draws on no view of the surface's live page (lib/part-look-verify.mjs::NOT_ON_SURFACE).
+export const notDrawnNote = ( counts ) => ( counts?.notDrawn ? ` (${ counts.notDrawn } of them drawn on no view of the live page)` : '' );
 
 // The draft file each role lives in: the cart and checkout page rows of the page map, the account surface's own file and the
 // sign-in page its WooCommerce parts name, or the sign-in page row of its own (lib/skeleton-commerce-region.mjs::signInFilesOf).
@@ -435,7 +438,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 					return patchBlock( { site, postId: result.postId, block: loc.block, ops: patchOpsFor( { block: loc.block, blocks: saved.all, perBlock: plan.split( set, unset ) } ), file: path.join( outDir, `patch-verify-${ surface }-${ ++n }.json` ) } );
 				},
 				readSaved: async () => ( verifyPlan ??= planOf() ).plan.view.attrs,
-				selectorsNone: verifyLive.none, selectors: verifyLive.selectors, log,
+				selectorsNone: verifyLive.none, selectors: verifyLive.selectors, notDrawn: notDrawnOf( derivedParts ), log,
 			} );
 			failures.push( ...result.verify.failures.map( ( f ) => `${ surface }: ${ f }` ) );
 			if ( shots && loc.signedIn ) {
@@ -480,7 +483,7 @@ export function mergeKeyWrites( writes, saved = {} ) {
 // The surfaces a --strict verify fails: every verified surface that is not a full match (a part with settings not verified, a pair
 // that still differs, a switch whose part still shows, or nothing compared at all), each as one line with its counts.
 export function strictFailuresOf( surfaces ) {
-	return Object.values( surfaces || {} ).filter( ( s ) => s.verify && ! s.verify.allMatch ).map( ( s ) => `${ s.surface }: not a full match (${ s.verify.counts.notVerified } of ${ s.verify.counts.partsWithSettings } parts with settings not verified, ${ s.verify.counts.differs } pairs still differ, ${ s.verify.counts.compared } pairs compared)` );
+	return Object.values( surfaces || {} ).filter( ( s ) => s.verify && ! s.verify.allMatch ).map( ( s ) => `${ s.surface }: not a full match (${ s.verify.counts.notVerified } of ${ s.verify.counts.partsWithSettings } parts with settings not verified${ notDrawnNote( s.verify.counts ) }, ${ s.verify.counts.differs } pairs still differ, ${ s.verify.counts.compared } pairs compared)` );
 }
 
 // `--login user:pass`: the seeded customer the signed-in views are read as ({ user, pass }); the password may hold a colon.
@@ -513,7 +516,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		}
 		for ( const s of Object.values( r.report.surfaces ) ) {
 			const v = s.verify;
-			v && console.log( `${ s.surface }: verify ${ v.allMatch ? 'compared every part with settings: all match' : `not a full match: ${ v.counts.notVerified } of ${ v.counts.partsWithSettings } parts with settings not verified, ${ v.counts.differs } pairs still differ` } (${ v.counts.matched } of ${ v.counts.compared } compared pairs match)` );
+			v && console.log( `${ s.surface }: verify ${ v.allMatch ? 'compared every part with settings: all match' : `not a full match: ${ v.counts.notVerified } of ${ v.counts.partsWithSettings } parts with settings not verified${ notDrawnNote( v.counts ) }, ${ v.counts.differs } pairs still differ` } (${ v.counts.matched } of ${ v.counts.compared } compared pairs match)` );
 		}
 		console.log( `Report: ${ path.join( r.outDir, 'report.md' ) }` );
 		r.refusals.forEach( ( f ) => console.error( `REFUSED ${ f }` ) );

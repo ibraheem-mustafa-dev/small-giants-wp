@@ -21,6 +21,10 @@ const ON_ROOT = /^:(?:has|not)\(/;
 // selector has none (no class is made up from its name) and is listed in `none` with the reason. A part `map.blocks[block]` names takes that
 // selector first (a part whose block.json element has no selector, or one the block prints only in another mode).
 // Returns { selectors: { part: selector }, none: { part: reason } }.
+// The block.json element a part names: its own key, else the key it spells in camel case (a setting row naming `card-title` for the
+// element `cardTitle`; one element, two spellings of its name).
+export const elementOf = ( elements, part ) => elements?.[ part ] ?? elements?.[ String( part ).replace( /-([a-z0-9])/g, ( m, c ) => c.toUpperCase() ) ] ?? null;
+
 export function liveSelectorsFor( { parts, blockKey, table, map, elements, short, block = null } ) {
 	const selectors = {};
 	const none = {};
@@ -40,10 +44,11 @@ export function liveSelectorsFor( { parts, blockKey, table, map, elements, short
 			} else {
 				selectors[ part ] = sel;
 			}
-		} else if ( elements?.[ part ] ) {
+		} else if ( elementOf( elements, part ) ) {
 			// A class is never made up from the part's name: the block prints its own spelling (`.sgs-cart__free-delivery-track` for the
 			// part freeDeliveryTrack), so an element that declares no selector is not read, and says so.
-			const declared = 'string' === typeof elements[ part ].selector ? elements[ part ].selector.trim() : '';
+			const own = elementOf( elements, part );
+			const declared = 'string' === typeof own.selector ? own.selector.trim() : '';
 			if ( declared ) {
 				selectors[ part ] = ON_ROOT.test( declared ) && short ? `.wp-block-sgs-${ short }${ declared }` : declared;
 			} else {
@@ -112,15 +117,21 @@ export function rowsHolding( rows, part, property ) {
 // is checked by whether its part shows).
 export const partsWithSettings = ( rows, locators = null ) => [ ...new Set( lookRowsOf( rows, locators ).filter( ( r ) => 'boolean' !== r.attr_type ).map( ( r ) => r.css_element ) ) ];
 
+// Why a part with no locator that the block draws on no view of the surface's live page, at any width, is not verified: a
+// signed-out part on the signed-in views, a picker the seeded product does not have.
+export const NOT_ON_SURFACE = 'the block draws no element of the part on the live page of this surface (any view, any width), so it cannot be verified here';
+
 // The parts with settings a verify did not compare, each with why: { part: reason }. A part the build has no locator for, one the
 // draft has no element for, one with no live selector, one whose selector finds nothing on the live page and one no look of which was
 // read on both sides are all unverified, so a verify that compared only some parts never reads as a full match.
-export function notVerifiedParts( { parts, built, draftLocated, selectorsNone = {}, selectors = {}, liveReads = {}, compared = new Set() } ) {
+export function notVerifiedParts( { parts, built, draftLocated, selectorsNone = {}, selectors = {}, liveReads = {}, compared = new Set(), notDrawn = [] } ) {
 	const out = {};
 	const noLocator = new Set( ( built.noLocator || [] ).map( ( u ) => u.part ) );
 	const comparedParts = new Set( [ ...compared ].map( ( k ) => k.split( '|' )[ 0 ] ) );
 	for ( const part of parts ) {
-		if ( noLocator.has( part ) ) {
+		if ( noLocator.has( part ) && notDrawn.includes( part ) ) {
+			out[ part ] = NOT_ON_SURFACE;
+		} else if ( noLocator.has( part ) ) {
 			out[ part ] = 'no locator for the part, so the draft was not read for it';
 		} else if ( ! draftLocated.includes( part ) ) {
 			out[ part ] = 'the draft has no element for the part (unpaired), so nothing was compared';
@@ -138,7 +149,7 @@ export function notVerifiedParts( { parts, built, draftLocated, selectorsNone = 
 // The planning and checking of one surface. `buildInputs` are buildLook's arguments (without `force`); `built` its result for the
 // state written; `readLive()` returns { reads, shown } for the page now; `patch( { set, unset } )` writes to the scratch copy;
 // `readSaved()` returns the block's saved attributes.
-export async function verifySurface( { buildInputs, built, readLive, patch, readSaved, selectorsNone = {}, selectors = {}, log = () => {} } ) {
+export async function verifySurface( { buildInputs, built, readLive, patch, readSaved, selectorsNone = {}, selectors = {}, notDrawn = [], log = () => {} } ) {
 	const { rows } = buildInputs;
 	const first = await readLive();
 	const cmp0 = compareParts( { draftReads: buildInputs.reads, liveReads: first.reads, policy: buildInputs.policy } );
@@ -247,7 +258,7 @@ export async function verifySurface( { buildInputs, built, readLive, patch, read
 	// A surface whose draft located parts and whose live read compared none of them proved nothing: it fails, with the parts and why.
 	const failures = [];
 	const draftLocated = Object.keys( buildInputs.reads || {} ).filter( ( part ) => Object.values( buildInputs.reads[ part ] || {} ).some( ( l ) => l.length ) );
-	const notVerified = notVerifiedParts( { parts: partsWithSettings( rows, buildInputs.locators ), built, draftLocated, selectorsNone, selectors, liveReads: lastReads, compared: cmp1.compared } );
+	const notVerified = notVerifiedParts( { parts: partsWithSettings( rows, buildInputs.locators ), built, draftLocated, selectorsNone, selectors, liveReads: lastReads, compared: cmp1.compared, notDrawn } );
 	const nNot = Object.keys( notVerified ).length;
 	if ( draftLocated.length && 0 === cmp1.compared.size ) {
 		const reasons = [
@@ -256,7 +267,7 @@ export async function verifySurface( { buildInputs, built, readLive, patch, read
 		];
 		failures.push( `the draft located ${ draftLocated.length } part${ 1 === draftLocated.length ? '' : 's' } (${ draftLocated.join( ', ' ) }) and the live read compared no part and property pair${ reasons.length ? `: ${ reasons.join( '; ' ) }` : '' }` );
 	}
-	return { stillDiffers, kept, takenBack, noEffect, noSetting, droppedNoSetting: dropped, failures, counts: { compared: cmp1.compared.size, matched: cmp1.matched.size, differs: cmp1.differs.length, written: kept.length, takenBack: takenBack.length, stillShown: stillShown.length, noSettingBefore: built.noSetting.length, noSettingAfter: noSetting.filter( ( n ) => false !== n.liveRead ).length, partsWithSettings: partsWithSettings( rows, buildInputs.locators ).length, notVerified: nNot }, notVerified, allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };
+	return { stillDiffers, kept, takenBack, noEffect, noSetting, droppedNoSetting: dropped, failures, counts: { compared: cmp1.compared.size, matched: cmp1.matched.size, differs: cmp1.differs.length, written: kept.length, takenBack: takenBack.length, stillShown: stillShown.length, noSettingBefore: built.noSetting.length, noSettingAfter: noSetting.filter( ( n ) => false !== n.liveRead ).length, partsWithSettings: partsWithSettings( rows, buildInputs.locators ).length, notVerified: nNot, notDrawn: Object.values( notVerified ).filter( ( r ) => NOT_ON_SURFACE === r ).length }, notVerified, allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };
 }
 
 // ---- the browser effect -------------------------------------------------------------------------------------------------

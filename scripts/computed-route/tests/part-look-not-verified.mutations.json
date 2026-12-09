@@ -1,98 +1,28 @@
 [
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };",
-		"replace": "allMatch: cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };",
-		"why": "a verify with unpaired parts reads as a full match"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };",
-		"replace": "allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === stillShown.length };",
-		"why": "a pair that differs reads as a full match"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "\t\tif ( noLocator.has( part ) ) {\n\t\t\tout[ part ] = 'no locator for the part, so the draft was not read for it';\n\t\t} else if",
-		"replace": "\t\tif",
-		"why": "a part with no locator is called unpaired"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "\t\t} else if ( ! draftLocated.includes( part ) ) {",
-		"replace": "\t\t} else if ( false ) {",
-		"why": "a part the draft has no element for is not counted as unverified"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "\t\t} else if ( selectorsNone[ part ] || ! selectors[ part ] ) {",
-		"replace": "\t\t} else if ( false ) {",
-		"why": "a part with no live selector is not counted as unverified"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "\t\t} else if ( ! liveReads?.[ part ] ) {",
-		"replace": "\t\t} else if ( false ) {",
-		"why": "a part whose selector finds nothing live is not counted as unverified"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "\t\t} else if ( ! comparedParts.has( part ) ) {",
-		"replace": "\t\t} else if ( false ) {",
-		"why": "a part no look of which was compared counts as verified"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "partsWithSettings: partsWithSettings( rows, buildInputs.locators ).length, notVerified: nNot }",
-		"replace": "partsWithSettings: 0, notVerified: nNot }",
-		"why": "the count of parts with settings is lost"
-	},
-	{
-		"file": "lib/part-look-report.mjs",
-		"find": "nv.length && lines.push( '### Not verified', '',",
-		"replace": "false && lines.push( '### Not verified', '',",
-		"why": "the parts not verified are not listed"
-	},
-	{
-		"file": "lib/part-look-report.mjs",
-		"find": "lines.push( '### Verified on the live page', '', `${ v.allMatch ?",
-		"replace": "lines.push( '### Verified on the live page', '', `${ true ?",
-		"why": "the report calls every verify a full match"
-	},
-	{
-		"file": "lib/fill-part-look.mjs",
-		"find": "\t\t\t\tif ( shown ) {\n\t\t\t\t\tmark( row, 'not-written', unreadWhy( row.css_property, instances[ 1440 ][ 0 ].styles ), { code: 'unreadable' } );",
-		"replace": "\t\t\t\tif ( false ) {\n\t\t\t\t\tmark( row, 'not-written', unreadWhy( row.css_property, instances[ 1440 ][ 0 ].styles ), { code: 'unreadable' } );",
-		"why": "a non-px size is reported as an absent element"
-	},
-	{
-		"file": "lib/fill-part-look.mjs",
-		"find": "const shown = t.skip.startsWith( 'the draft shows' ) && ( instances[ 1440 ] || [] ).length;",
-		"replace": "const shown = t.skip.startsWith( 'the draft shows' );",
-		"why": "a part drawn only on narrower devices with nothing to write there is called unreadable"
-	},
-	{
-		"file": "lib/fill-part-look.mjs",
-		"find": "the draft states ${ property } as ${ statedSize( property, s )?.text || s( property ) || 'nothing' } at 1440",
-		"replace": "the draft states ${ property } as ${ s( property ) || 'nothing' } at 1440",
-		"why": "the reason names the computed value, not what the draft states"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length",
-		"replace": "allMatch: 0 === nNot && 0 === cmp1.differs.length",
-		"why": "a verify that compared nothing is a full match"
-	},
-	{
-		"file": "part-look.mjs",
-		"find": ".filter( ( s ) => s.verify && ! s.verify.allMatch )",
-		"replace": ".filter( ( s ) => s.verify )",
-		"why": "--strict fails a full match too"
-	},
-	{
-		"file": "part-look.mjs",
-		"find": ".filter( ( s ) => s.verify && ! s.verify.allMatch )",
-		"replace": ".filter( ( s ) => ! s.verify?.allMatch )",
-		"why": "--strict fails a surface read without a verify"
-	}
+	{"file": "lib/part-look-verify.mjs", "find": "allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };", "replace": "allMatch: cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };", "why": "a verify with unpaired parts reads as a full match"},
+	{"file": "lib/part-look-verify.mjs", "find": "allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };", "replace": "allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === stillShown.length };", "why": "a pair that differs reads as a full match"},
+	{"file": "lib/part-look-verify.mjs", "find": "\t\t} else if ( noLocator.has( part ) ) {\n\t\t\tout[ part ] = 'no locator for the part, so the draft was not read for it';\n\t\t} else if", "replace": "\t\t} else if", "why": "a part with no locator is called unpaired"},
+	{"file": "lib/part-look-verify.mjs", "find": "\t\t} else if ( ! draftLocated.includes( part ) ) {", "replace": "\t\t} else if ( false ) {", "why": "a part the draft has no element for is not counted as unverified"},
+	{"file": "lib/part-look-verify.mjs", "find": "\t\t} else if ( selectorsNone[ part ] || ! selectors[ part ] ) {", "replace": "\t\t} else if ( false ) {", "why": "a part with no live selector is not counted as unverified"},
+	{"file": "lib/part-look-verify.mjs", "find": "\t\t} else if ( ! liveReads?.[ part ] ) {", "replace": "\t\t} else if ( false ) {", "why": "a part whose selector finds nothing live is not counted as unverified"},
+	{"file": "lib/part-look-verify.mjs", "find": "\t\t} else if ( ! comparedParts.has( part ) ) {", "replace": "\t\t} else if ( false ) {", "why": "a part no look of which was compared counts as verified"},
+	{"file": "lib/part-look-verify.mjs", "find": "partsWithSettings: partsWithSettings( rows, buildInputs.locators ).length, notVerified: nNot,", "replace": "partsWithSettings: 0, notVerified: nNot,", "why": "the count of parts with settings is lost"},
+	{"file": "lib/part-look-report.mjs", "find": "nv.length && lines.push( '### Not verified', '',", "replace": "false && lines.push( '### Not verified', '',", "why": "the parts not verified are not listed"},
+	{"file": "lib/part-look-report.mjs", "find": "lines.push( '### Verified on the live page', '', `${ v.allMatch ?", "replace": "lines.push( '### Verified on the live page', '', `${ true ?", "why": "the report calls every verify a full match"},
+	{"file": "lib/fill-part-look.mjs", "find": "\t\t\t\tif ( shown ) {\n\t\t\t\t\tmark( row, 'not-written', unreadWhy( row.css_property, instances[ 1440 ][ 0 ].styles ), { code: 'unreadable' } );", "replace": "\t\t\t\tif ( false ) {\n\t\t\t\t\tmark( row, 'not-written', unreadWhy( row.css_property, instances[ 1440 ][ 0 ].styles ), { code: 'unreadable' } );", "why": "a non-px size is reported as an absent element"},
+	{"file": "lib/fill-part-look.mjs", "find": "const shown = t.skip.startsWith( 'the draft shows' ) && ( instances[ 1440 ] || [] ).length;", "replace": "const shown = t.skip.startsWith( 'the draft shows' );", "why": "a part drawn only on narrower devices with nothing to write there is called unreadable"},
+	{"file": "lib/fill-part-look.mjs", "find": "the draft states ${ property } as ${ statedSize( property, s )?.text || s( property ) || 'nothing' } at 1440", "replace": "the draft states ${ property } as ${ s( property ) || 'nothing' } at 1440", "why": "the reason names the computed value, not what the draft states"},
+	{"file": "lib/part-look-verify.mjs", "find": "allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length", "replace": "allMatch: 0 === nNot && 0 === cmp1.differs.length", "why": "a verify that compared nothing is a full match"},
+	{"file": "part-look.mjs", "find": ".filter( ( s ) => s.verify && ! s.verify.allMatch )", "replace": ".filter( ( s ) => s.verify )", "why": "--strict fails a full match too"},
+	{"file": "part-look.mjs", "find": ".filter( ( s ) => s.verify && ! s.verify.allMatch )", "replace": ".filter( ( s ) => ! s.verify?.allMatch )", "why": "--strict fails a surface read without a verify"},
+	{"file": "lib/part-look-verify.mjs", "find": "if ( noLocator.has( part ) && notDrawn.includes( part ) ) {", "replace": "if ( notDrawn.includes( part ) ) {", "why": "a part with a locator is called not drawn"},
+	{"file": "lib/part-look-verify.mjs", "find": "if ( noLocator.has( part ) && notDrawn.includes( part ) ) {", "replace": "if ( false ) {", "why": "a part drawn on no view reads as having no locator"},
+	{"file": "lib/part-look-verify.mjs", "find": "liveReads: lastReads, compared: cmp1.compared, notDrawn } );", "replace": "liveReads: lastReads, compared: cmp1.compared } );", "why": "verify drops the parts not drawn"},
+	{"file": "lib/part-look-verify.mjs", "find": "notDrawn: Object.values( notVerified ).filter( ( r ) => NOT_ON_SURFACE === r ).length },", "replace": "notDrawn: 0 },", "why": "the not-drawn count is never given"},
+	{"file": "lib/part-look-verify.mjs", "find": "export const elementOf = ( elements, part ) => elements?.[ part ] ?? elements?.[ String( part ).replace( /-([a-z0-9])/g, ( m, c ) => c.toUpperCase() ) ] ?? null;", "replace": "export const elementOf = ( elements, part ) => elements?.[ part ] ?? null;", "why": "a kebab-case part never reads its camel-case element"},
+	{"file": "lib/part-look-verify.mjs", "find": "export const elementOf = ( elements, part ) => elements?.[ part ] ?? elements?.[ String( part ).replace( /-([a-z0-9])/g, ( m, c ) => c.toUpperCase() ) ] ?? null;", "replace": "export const elementOf = ( elements, part ) => elements?.[ String( part ).replace( /-([a-z0-9])/g, ( m, c ) => c.toUpperCase() ) ] ?? elements?.[ part ] ?? null;", "why": "the camel spelling wins over the part's own key"},
+	{"file": "lib/part-look-verify.mjs", "find": "/-([a-z0-9])/g", "replace": "/-([a-z])/g", "why": "a digit after a hyphen is not joined"},
+	{"file": "lib/part-look-derive.mjs", "find": "filter( ( [ , reason ] ) => NOT_DRAWN === reason )", "replace": "filter( () => true )", "why": "every underived part is called not drawn"},
+	{"file": "part-look.mjs", "find": "export const notDrawnNote = ( counts ) => ( counts?.notDrawn ? ` (${ counts.notDrawn } of them drawn on no view of the live page)` : '' );", "replace": "export const notDrawnNote = ( counts ) => ` (${ counts?.notDrawn } of them drawn on no view of the live page)`;", "why": "the note is printed with none not drawn"},
+	{"file": "lib/part-look-report.mjs", "find": "parts with settings not verified${ v.counts.notDrawn ? ` (${ v.counts.notDrawn } of them drawn on no view of the live page)` : '' }, ", "replace": "parts with settings not verified, ", "why": "the report hides the not-drawn count"}
 ]

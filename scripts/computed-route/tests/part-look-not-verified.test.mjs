@@ -10,8 +10,9 @@ import test from 'node:test';
 import { READ_PROPS, buildLook } from '../lib/fill-part-look.mjs';
 import { compareSettings } from '../lib/part-look-compare.mjs';
 import { reportMarkdown } from '../lib/part-look-report.mjs';
-import { verifySurface } from '../lib/part-look-verify.mjs';
-import { strictFailuresOf } from '../part-look.mjs';
+import { elementOf, liveSelectorsFor, NOT_ON_SURFACE, verifySurface } from '../lib/part-look-verify.mjs';
+import { notDrawnOf } from '../lib/part-look-derive.mjs';
+import { notDrawnNote, strictFailuresOf } from '../part-look.mjs';
 
 const BASE = Object.fromEntries( READ_PROPS.map( ( p ) => [ p, /-width$|^margin|^padding|radius$|-gap$/.test( p ) ? '0px' : '' ] ) );
 Object.assign( BASE, { color: 'rgb(58, 42, 34)', 'background-color': 'rgba(0, 0, 0, 0)', 'font-size': '16px', 'line-height': '24px', 'letter-spacing': 'normal', 'font-style': 'normal', 'text-transform': 'none', 'text-decoration-line': 'none', 'text-align': 'start', 'box-shadow': 'none', display: 'block', 'border-top-style': 'none', 'border-right-style': 'none', 'border-bottom-style': 'none', 'border-left-style': 'none' } );
@@ -24,9 +25,9 @@ const ROWS = [ 'a', 'b', 'c', 'd', 'e' ].map( ( p ) => row( `${ p }Colour`, 'col
 const LOCATORS = { anchors: {}, parts: Object.fromEntries( [ 'a', 'b', 'd', 'e' ].map( ( p ) => [ p, { from: 'page', match: {} } ] ) ) };
 const READS = { a: all( {} ), d: all( {} ), e: all( {} ) };
 const inputs = ( rows = ROWS, locators = LOCATORS, reads = READS ) => ( { block: 'sgs/cart', rows, names: rows.map( ( r ) => r.attr_name ), locators, reads } );
-const verify = async ( { rows, locators, reads, live, selectors, selectorsNone = {} } ) => {
+const verify = async ( { rows, locators, reads, live, selectors, selectorsNone = {}, notDrawn = [] } ) => {
 	const buildInputs = inputs( rows, locators, reads );
-	return verifySurface( { buildInputs, built: buildLook( buildInputs ), readLive: async () => ( { reads: live, shown: {} } ), patch: async () => {}, readSaved: async () => ( {} ), selectors, selectorsNone } );
+	return verifySurface( { buildInputs, built: buildLook( buildInputs ), readLive: async () => ( { reads: live, shown: {} } ), patch: async () => {}, readSaved: async () => ( {} ), selectors, selectorsNone, notDrawn } );
 };
 
 test( 'MUST FAIL: a verify that compared one part of five is not a full match, and names each part it did not compare with why', async () => {
@@ -120,4 +121,30 @@ test( 'negative control: --strict passes a full match and a surface read without
 	const rows = [ row( 'aColour', 'color', 'a' ) ];
 	const full = await verify( { rows, locators: { anchors: {}, parts: { a: { from: 'page', match: {} } } }, reads: { a: all( {} ) }, live: { a: all( {} ) }, selectors: { a: '.a' } } );
 	assert.deepEqual( strictFailuresOf( { cart: { surface: 'cart', verify: full }, shop: { surface: 'shop' } } ), [] );
+} );
+
+test( 'MUST FAIL: a part with no locator the block draws on no view of the live page is counted apart, and is still not verified', async () => {
+	const NOT = 'the block draws no shown element of the part on this page';
+	const notDrawn = notDrawnOf( { derived: { a: {} }, why: { c: NOT, x: 'no locator from a found part finds exactly its elements' } } );
+	assert.deepEqual( notDrawn, [ 'c' ] );
+	const v = await verify( { live: { a: all( {} ) }, selectors: { a: '.a', e: '.e' }, selectorsNone: { d: 'the block names no element' }, notDrawn: [ ...notDrawn, 'b' ] } );
+	assert.equal( v.notVerified.c, NOT_ON_SURFACE );
+	assert.match( v.notVerified.b, /unpaired/, 'a part with a locator keeps its own reason' );
+	assert.equal( v.counts.notVerified, 4 );
+	assert.equal( v.counts.notDrawn, 1 );
+	assert.equal( v.allMatch, false );
+	assert.equal( notDrawnNote( v.counts ), ' (1 of them drawn on no view of the live page)' );
+	assert.equal( notDrawnNote( { notDrawn: 0 } ), '' );
+	assert.ok( md( v ).includes( "4 of 5 parts with settings not verified (1 of them drawn on no view of the live page)" ) );
+} );
+
+test( 'MUST FAIL: a part named in kebab case reads at the block element its camel-case spelling names', () => {
+	const elements = { cardTitle: { selector: '.sgs-x__card-title' }, plain: {} };
+	assert.equal( elementOf( elements, 'card-title' ), elements.cardTitle );
+	assert.equal( elementOf( elements, 'cardTitle' ), elements.cardTitle );
+	assert.equal( elementOf( { 'card-title': { selector: '.own' }, cardTitle: { selector: '.camel' } }, 'card-title' ).selector, '.own', 'its own key wins' );
+	assert.equal( elementOf( elements, 'card-desc' ), null );
+	const r = liveSelectorsFor( { parts: [ 'card-title', 'step-2-label', 'card-desc' ], blockKey: null, table: { rows: {} }, map: {}, elements: { ...elements, step2Label: { selector: '.s2' } }, short: 'x', block: 'sgs/x' } );
+	assert.deepEqual( r.selectors, { 'card-title': '.sgs-x__card-title', 'step-2-label': '.s2' } );
+	assert.match( r.none[ 'card-desc' ], /names no element/ );
 } );

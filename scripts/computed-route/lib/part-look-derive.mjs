@@ -27,6 +27,9 @@ export function withDerived( spec, derived = {} ) {
 	return { ...spec, parts: { ...derived, ...spec.parts } };
 }
 
+// The derived parts' targets the block drew on no view of the page at any width: with no hand locator, they cannot be verified there.
+export const notDrawnOf = ( derivedParts ) => Object.entries( derivedParts?.why || {} ).filter( ( [ , reason ] ) => NOT_DRAWN === reason ).map( ( [ part ] ) => part );
+
 // The widths a part is derived at, widest first: a part the block draws only on a phone or a tablet (a pill's icon shown only
 // below 768) is derived where it is shown, from the parts shown there.
 export const DERIVE_WIDTHS = [ 1440, 768, 375 ];
@@ -56,7 +59,7 @@ export async function deriveAcross( page, { selectors, seeds, targets, widths = 
 	return { derived, why };
 }
 
-const NOT_DRAWN = 'the block draws no shown element of the part on this page';
+export const NOT_DRAWN = 'the block draws no shown element of the part on this page';
 
 // The reasons a part was not derived, merged over widths or views: a later reason replaces one only when the earlier says the part
 // was not drawn there, so a part drawn on one view and not on the next keeps the reason the view that draws it gave.
