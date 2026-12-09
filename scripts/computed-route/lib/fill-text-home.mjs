@@ -17,6 +17,7 @@
 //   label), shows its own value nowhere.
 import { candidates } from './db.mjs';
 import { LOOSE } from './resolve.mjs';
+import { paintedProps } from './css-families.mjs';
 import { INHERITED } from './calibrate-props.mjs';
 
 const isSet = ( v ) => undefined !== v && null !== v && '' !== v && ! ( 'object' === typeof v && ! Object.keys( v ).length );
@@ -48,7 +49,7 @@ export function wordsReach( { cal, attr, prop, target, targets, readAt, widths }
 	if ( ! c || ( c.slots || [ c.slot ] ).includes( '' ) || ! reach.has( LOOSE( target.slot ) ) || ! here.length || ! here.every( ( s ) => s.textLines ) ) {
 		return false;
 	}
-	const owned = ( slot ) => Object.values( cal.settings ).some( ( o ) => o !== c && prop === o.property && ! o.state && ( o.slots || [ o.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) );
+	const owned = ( slot ) => Object.values( cal.settings ).some( ( o ) => o !== c && paintedProps( o ).includes( prop ) && ! o.state && ( o.slots || [ o.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) );
 	const same = ( t ) => widths.every( ( w ) => {
 		const [ a, b ] = [ readAt( t.id, w ), readAt( target.id, w ) ];
 		return ! a || a.missing || ! b || b.missing || a.styles?.[ prop ] === b.styles?.[ prop ];

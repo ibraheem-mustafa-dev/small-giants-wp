@@ -49,13 +49,13 @@
 	},
 	{
 		"file": "lib/fill-text-home.mjs",
-		"find": "o !== c && prop === o.property && ! o.state &&",
-		"replace": "prop === o.property &&",
+		"find": "o !== c && paintedProps( o ).includes( prop ) && ! o.state &&",
+		"replace": "paintedProps( o ).includes( prop ) &&",
 		"why": "a hover setting or the setting itself counts as another text's own"
 	},
 	{
 		"file": "lib/fill-text-home.mjs",
-		"find": "prop === o.property && ! o.state && ( o.slots",
+		"find": "paintedProps( o ).includes( prop ) && ! o.state && ( o.slots",
 		"replace": "! o.state && ( o.slots",
 		"why": "a setting of another property counts as the text's own"
 	},
