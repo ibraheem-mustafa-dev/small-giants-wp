@@ -20,6 +20,7 @@ import { fillBand } from './fill-band.mjs';
 import { fillVisibleCount } from './fill-visible-count.mjs';
 import { placeCapped } from './fill-capped-place.mjs';
 import { soleAxis } from './fill-sole-axis.mjs';
+import { crossStart } from './fill-cross-start.mjs';
 import { lookValues } from './fill-look-values.mjs';
 import { absentByDefault, withoutOmittedAbsences } from './fill-fixture.mjs';
 import { hasRow } from './fill-skeleton.mjs';
@@ -316,6 +317,8 @@ export function fillTree( opts ) {
 		const judged = new Set( [ ...st.out.writes.filter( ( w ) => w.index === rec.index ).map( ( w ) => w.attr ), ...( band ? [ band.attr ] : [] ), ...( counted ? [ counted.attr ] : [] ), ...placed ] );
 		st.out.unread.push( ...unreadOf( { db: st.db, block: rec.name, cal, attributes: st.nodes[ rec.index ].node.attributes || {}, slots: read, written: judged } ).map( ( u ) => ( { node: ref, block: rec.name, ...u } ) ) );
 	}
+	// A flex column stretching a child the draft keeps at its own width starts its items (lib/fill-cross-start.mjs).
+	crossStart( st, readable );
 	listLostSpacing( st );
 	// A host block's setting that paints the same part on every instance of a child block is written once (FR-48-14b).
 	partWideWrites( st, opts.partWide );

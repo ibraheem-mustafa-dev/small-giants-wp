@@ -1,0 +1,176 @@
+[
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "const STRETCHES = /^(?:normal|stretch)$/;",
+		"replace": "const STRETCHES = /^(?:normal|stretch|center)$/;",
+		"why": "a column that centres its items is started"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "const COLUMN = /^column(?:-reverse)?$/;",
+		"replace": "const COLUMN = /^(?:column|row)/;",
+		"why": "a row is taken for a column"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "const FLEX = /^(?:inline-)?flex$/;",
+		"replace": "const FLEX = /./;",
+		"why": "a grid is taken for a flex column"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "'nowrap' !== ( s[ 'flex-wrap' ] ?? 'nowrap' )",
+		"replace": "false",
+		"why": "a wrapping column is started"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "if ( own.w < line.to - line.from - TOL ) {",
+		"replace": "if ( own.w <= line.to - line.from ) {",
+		"why": "a stretched sibling counts as narrow and escapes the text-leaf test"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "Math.abs( offset( own ) ) <= TOL",
+		"replace": "true",
+		"why": "an item the draft centres or ends is started"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "const offset = ( b ) => ( 'rtl' === s.direction ? line.to - ( b.x + b.w ) : b.x - line.from );",
+		"replace": "const offset = ( b ) => ( b.x - line.from );",
+		"why": "a right-to-left line's start is taken as its left"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "const boxOf = ( snap ) => snap?.layoutRect || snap?.rect || null;",
+		"replace": "const boxOf = ( snap ) => snap?.rect || null;",
+		"why": "a turned card's transformed boxes are read as its layout"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "if ( ! own ) {\n\t\t\treturn false;",
+		"replace": "if ( ! own ) {\n\t\t\tcontinue;",
+		"why": "a sibling the draft did not read is passed over"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "byParent && Math.abs(",
+		"replace": "Math.abs(",
+		"why": "an item placed by its own align-self counts as kept by the column"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "&& widthCarried( st, kid.index ) ? 1 : 0;",
+		"replace": "? 1 : 0;",
+		"why": "an item whose width the clone never moved to a part fires the pass"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "&& '' !== ( w.slot ?? '' ) );",
+		"replace": ");",
+		"why": "a width the clone holds at the root counts as carried away"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "if ( ! byParent || ! textLeaf( st, kid, snap ) ) {",
+		"replace": "if ( ! textLeaf( st, kid, snap ) ) {",
+		"why": "a stretched sibling with its own alignment is moved"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "return ! st.nodes.some( ( n ) => n.parent === kid.index ) && ! snap.img",
+		"replace": "return ! snap.img",
+		"why": "a sibling holding blocks of its own is shrunk to its content"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "&& ! snap.img &&",
+		"replace": "&&",
+		"why": "an image sibling is shrunk to its content"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "'own' === snap.textFrom &&",
+		"replace": "",
+		"why": "a sibling whose text a nested block holds is shrunk"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "BLOCK_FLOW.test( s.display ?? '' ) &&",
+		"replace": "",
+		"why": "a flex sibling is shrunk to its content"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "&& paintsNoBox( s ) &&",
+		"replace": "&&",
+		"why": "a sibling painting a box is shrunk to its content"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "&& startsAtStart( s );",
+		"replace": ";",
+		"why": "a sibling with centred text is shrunk to its content"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "return kept > 0;",
+		"replace": "return true;",
+		"why": "a column keeping no child narrow is started"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "! widths.every( ( w ) => keepsAtStart( st, rec, w ) )",
+		"replace": "! widths.some( ( w ) => keepsAtStart( st, rec, w ) )",
+		"why": "one width decides for all"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "if ( widths.every( ( w ) => STARTS.test(",
+		"replace": "if ( false && widths.every( ( w ) => STARTS.test(",
+		"why": "a block that already starts its items is written again"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "st.out.settled = ( st.out.settled || [] ).filter(",
+		"replace": "st.out.settled = ( st.out.settled || [] ).slice( 0 ) || (",
+		"why": "the equal align-items row stays beside the write"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "transparent( s[ 'background-color' ] ) &&",
+		"replace": "",
+		"why": "a background colour is no box"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "'none' === s[ 'background-image' ] &&",
+		"replace": "",
+		"why": "a background image is no box"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "SIDES.every( ( d ) => 0 === px( s[ `border-${ d }-width` ] ) ) &&",
+		"replace": "",
+		"why": "a border is no box"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "'none' === s[ 'box-shadow' ] &&",
+		"replace": "",
+		"why": "a shadow is no box"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "( undefined === s[ 'outline-style' ] || 'none' === s[ 'outline-style' ] )",
+		"replace": "true",
+		"why": "an outline is no box"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "const along = 'rtl' === s.direction ? 'right' : 'left';",
+		"replace": "const along = 'left';",
+		"why": "a right-to-left line's start is taken as its left"
+	}
+]

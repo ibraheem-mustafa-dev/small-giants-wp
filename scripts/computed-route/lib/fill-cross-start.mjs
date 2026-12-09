@@ -1,0 +1,138 @@
+// A flex column that stretches its items (align-items normal or stretch) where the draft keeps one of them at its own width,
+// and the clone would stretch it (Spec 48 FR-48-8, a block's look judged where it stands). The draft's item is one element
+// whose declared width the clone carries to a part of the block (lib/fill-part-pairing.mjs::rootIsPart: an icon disc's 56px
+// goes to the icon's shape), so the block's root keeps an auto width, the column stretches it across the card, and the root's
+// own alignment places the part (the icon root centres its shape). The draft's item sits at the column's start, so the column
+// is written to start its items (the parent block's align-items setting, as the hand-finished site holds it; on one line that
+// does not wrap, `start` and `flex-start` are the same place, and the framework's setting takes `start`).
+//
+// crossStart( st, readable )   Fill's pass after every node's look is written, so each child's writes are known. It acts on a
+//   node whose root the draft reads as a one-line flex column stretching its items, at every width read, when:
+//   - at least one child node sits at the column's start narrower than the line, aligned by the column (align-self auto,
+//     normal or stretch), and its root's declared width was written to a part of its block (a `width` write read at the root
+//     and placed on another slot), so nothing holds the root's own width;
+//   - every other child in flow draws the same once the column starts its items: it is narrower than the line already (the
+//     column's start is where it sits), or it is a leaf (no child nodes) holding its own text, in block flow, painting no box
+//     (no background colour or image, no border, no shadow, no outline) and starting its text at the start edge, so its
+//     content width leaves every line where the stretched box put it.
+//   Returns the nodes written. Never a block name, a slot name or a pixel value of a client: the boxes and styles are the
+//   draft's reads, and the setting is the one the parent's calibration places on align-items.
+import { resolveProperty, defaultPaint } from './fill-prop.mjs';
+import { refOf } from './tree.mjs';
+import { apply } from './fill-resolve-element.mjs';
+
+const WIDTHS = [ 375, 768, 1440 ];
+// Sub-pixel layout rounding between a box and the line it sits in.
+const TOL = 1;
+const FLEX = /^(?:inline-)?flex$/;
+const COLUMN = /^column(?:-reverse)?$/;
+const STRETCHES = /^(?:normal|stretch)$/;
+const BY_PARENT = /^(?:auto|normal|stretch)$/;
+const BLOCK_FLOW = /^(?:block|flow-root|list-item)$/;
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const START = 'start';
+const STARTS = /^(?:flex-)?start$/;
+
+const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : null );
+const transparent = ( v ) => 'transparent' === v || /^rgba\([^)]*,\s*0\)$/.test( String( v ?? '' ).replace( /\s+/g, ' ' ) );
+
+// The inline padding and border of a read element on each side, or null when a side is unread.
+function inlineSides( s ) {
+	const [ bl, br, pl, pr ] = [ 'border-left-width', 'border-right-width', 'padding-left', 'padding-right' ].map( ( p ) => px( s[ p ] ) );
+	return [ bl, br, pl, pr ].includes( null ) ? null : { left: bl + pl, right: br + pr };
+}
+
+// A read element's layout box: its border box with transforms off (`layoutRect`, lib/fill-read-collect.mjs::collectMany), so a
+// card turned by a degree measures its own box; the transformed box where an older read has none (as planSpacing reads it).
+const boxOf = ( snap ) => snap?.layoutRect || snap?.rect || null;
+
+// Whether a read element paints no box of its own: every one of these styles is read and none draws.
+export function paintsNoBox( s = {} ) {
+	return transparent( s[ 'background-color' ] ) && 'none' === s[ 'background-image' ] && SIDES.every( ( d ) => 0 === px( s[ `border-${ d }-width` ] ) ) && 'none' === s[ 'box-shadow' ] && ( undefined === s[ 'outline-style' ] || 'none' === s[ 'outline-style' ] );
+}
+
+// Whether a read element's text starts at the start edge of its line (left in a left-to-right line, right in a right-to-left one).
+export function startsAtStart( s = {} ) {
+	const along = 'rtl' === s.direction ? 'right' : 'left';
+	return [ 'start', along ].includes( s[ 'text-align' ] );
+}
+
+// Whether node `index` had its root's declared width written to another of its block's elements (a part the root read pairs with).
+const widthCarried = ( st, index ) => st.out.writes.some( ( w ) => w.index === index && 'width' === w.prop && '' === w.readSlot && '' !== ( w.slot ?? '' ) );
+
+// Whether a child node draws the same at its content width as stretched across the line: a leaf holding its own text in
+// block flow, painting no box and starting its text at the start edge.
+function textLeaf( st, kid, snap ) {
+	const s = snap.styles || {};
+	return ! st.nodes.some( ( n ) => n.parent === kid.index ) && ! snap.img && 'own' === snap.textFrom && BLOCK_FLOW.test( s.display ?? '' ) && paintsNoBox( s ) && startsAtStart( s );
+}
+
+// Whether the column read at width `w` stretches a kept child the clone would widen, and every other child is safe at the start.
+export function keepsAtStart( st, rec, w ) {
+	const read = ( t ) => {
+		const s = t ? st.reads.widths?.[ w ]?.[ t.id ] : null;
+		return s && ! s.missing ? s : null;
+	};
+	const self = read( rec.targets.find( ( t ) => '' === t.slot ) );
+	const s = self?.styles || {};
+	if ( ! FLEX.test( s.display ?? '' ) || ! COLUMN.test( s[ 'flex-direction' ] ?? '' ) || ! STRETCHES.test( s[ 'align-items' ] ?? '' ) || 'nowrap' !== ( s[ 'flex-wrap' ] ?? 'nowrap' ) ) {
+		return false;
+	}
+	const box = boxOf( self );
+	const sides = inlineSides( s );
+	if ( ! box || ! sides ) {
+		return false;
+	}
+	const line = { from: box.x + sides.left, to: box.x + box.w - sides.right };
+	// How far an item sits from the line's start (its left in a left-to-right line, its right in a right-to-left one).
+	const offset = ( b ) => ( 'rtl' === s.direction ? line.to - ( b.x + b.w ) : b.x - line.from );
+	let kept = 0;
+	for ( const kid of st.nodes.filter( ( n ) => n.parent === rec.index ) ) {
+		const snap = read( kid.targets.find( ( t ) => '' === t.slot ) );
+		const own = boxOf( snap );
+		if ( ! own ) {
+			return false;
+		}
+		if ( false === snap.inFlow || own.w <= 0 ) {
+			continue;
+		}
+		// The draft reads align-self only where its code declares it: unread is the column's own alignment.
+		const byParent = BY_PARENT.test( snap.styles?.[ 'align-self' ] ?? 'auto' );
+		if ( own.w < line.to - line.from - TOL ) {
+			kept += byParent && Math.abs( offset( own ) ) <= TOL && widthCarried( st, kid.index ) ? 1 : 0;
+			continue;
+		}
+		if ( ! byParent || ! textLeaf( st, kid, snap ) ) {
+			return false;
+		}
+	}
+	return kept > 0;
+}
+
+export function crossStart( st, readable ) {
+	const written = [];
+	for ( const rec of st.nodes.filter( ( r ) => readable.has( r.index ) ) ) {
+		const root = rec.targets.find( ( t ) => '' === t.slot );
+		const widths = root ? WIDTHS.filter( ( w ) => st.reads.widths?.[ w ]?.[ root.id ] && ! st.reads.widths[ w ][ root.id ].missing ) : [];
+		if ( ! widths.length || ! widths.every( ( w ) => keepsAtStart( st, rec, w ) ) ) {
+			continue;
+		}
+		const cal = st.calFor( rec.name, rec );
+		// A block that already starts its items (either keyword: the same place on one line) leaves nothing to write.
+		if ( widths.every( ( w ) => STARTS.test( String( defaultPaint( cal, '', w, 'align-items' ) ?? '' ) ) ) ) {
+			continue;
+		}
+		const draft = Object.fromEntries( widths.map( ( w ) => [ w, START ] ) );
+		const res = resolveProperty( { node: st.flat[ rec.index ], block: rec.name, prop: 'align-items', draft, baseline: ( slot, w ) => defaultPaint( cal, slot, w, 'align-items' ), slots: [ '' ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps } );
+		if ( 'written' !== res.status ) {
+			continue;
+		}
+		const ref = refOf( st.flat[ rec.index ] );
+		apply( st, rec, ref, root, 'align-items', { ...res, how: 'cross-start', answers: widths }, res.slot );
+		// The draft's own align-items (normal) was judged equal to the block's; the column's start now holds the kept child.
+		st.out.settled = ( st.out.settled || [] ).filter( ( r ) => ! ( r.node === ref && '' === ( r.slot ?? '' ) && 'align-items' === r.property && 'equal' === r.reason ) );
+		st.out.notes?.push( `${ ref } ${ rec.name } align-items: ${ START } so a child the draft keeps at its own width is not stretched (lib/fill-cross-start.mjs)` );
+		written.push( ref );
+	}
+	return written;
+}
