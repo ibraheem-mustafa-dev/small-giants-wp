@@ -1,7 +1,7 @@
 // The handoff's own record of what is unfinished, placeholder or waiting on the client: the README section the handoff
 // template names for it (.claude/claude-design-handoff/handoff-schema/README.template.md, "Open items"), read as data,
 // and which draft words it names. The skeleton writer holds an element those notes name back from the rules that would
-// settle it as site copy (Spec 48 §3.4), so a designer's note reaches the finaliser or its removal, never the site.
+// settle it as site copy and from every score (Spec 48 §3.4), so a designer's note reaches the finaliser or its removal, never the site.
 // spec is decisions structural.handoffOpenItems: { heading, stemLength, minSharedStems, minQuoteChars, reason }; a
 // missing entry or field reads no items, so nothing is held back.
 import fs from 'fs';

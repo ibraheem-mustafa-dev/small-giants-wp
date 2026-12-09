@@ -201,7 +201,7 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 	const minTrack = decisions.rules?.label?.minTrackingEm;
 	const styleOf = ( s ) => ( { ...( view?.has?.( s ) ? view.declared( s ) : {} ), ...declared( s ) } );
 	const bodyText = ( e, parentBlock ) => {
-		if ( ! BT || null == BT.belowWeight || null == BT.maxSizePx || null == minTrack || ! parentBlock || ! facts.wrapperShells.includes( parentBlock ) || openItem( e ) ) {
+		if ( ! BT || null == BT.belowWeight || null == BT.maxSizePx || null == minTrack || ! parentBlock || ! facts.wrapperShells.includes( parentBlock ) ) {
 			return false;
 		}
 		for ( let s = e; s && s.depth > 0; s = m.byKey[ s.parentKey ] ) {
@@ -374,14 +374,17 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		}
 		if ( words && textBlock && ! own ) {
 			add( C, textBlock, 'db', W.tag * 0.5, `html_tag_to_core_block: p -> ${ textBlock }: the generic block for words in a ${ e.tag }` );
-			const item = openItem( e );
-			item && add( C, textBlock, 'handoff', 0, `handoff README.md line ${ item.line } lists "${ item.text }" as an open item (unfinished, placeholder or waiting on the client): held back from the running-text, figure and kicker rules` );
 			if ( 1 === Object.keys( C ).length && bodyText( e, parentBlock ) ) {
 				add( C, textBlock, 'db', W.capability, `block_composition: ${ parentBlock } is a wrapper-shell, so the words are its content; ${ textBlock } is a leaf (block_capabilities: text, body)` );
 				add( C, textBlock, 'structure', W.structure, `set as running text at every width: ${ decisions.structural.bodyText.reason }` );
 			}
 		}
-		return { ...finish( C ), stale };
+		// Words the client handoff's open items name (a designer's note, a placeholder, a value waiting on the client) are
+		// never settled by scoring: the row goes to the finaliser with the open item as evidence, whatever its score.
+		const item = words ? openItem( e ) : null;
+		const top = item && finish( C ).candidates[ 0 ];
+		top && add( C, top.block, 'handoff', 0, `handoff README.md line ${ item.line } lists "${ item.text }" as an open item (unfinished, placeholder or waiting on the client): sent to the finaliser whatever its score` );
+		return { ...finish( C ), stale, ...( top ? { heldBy: { line: item.line, text: item.text } } : {} ) };
 	}
 
 	return { classify: ( ...a ) => sgsOnly( classify( ...a ), facts.replacedBy, facts.decisions.rules?.coreExceptions || [] ), brandFor, siteInfoKinds, isColumnLabel, briefOnly, wordBoundary, headingSplits, inLine: flow.inLine, pill: flow.pill, timedPopup: rules.timedPopup, drawsChildren: rules.drawsChildren, iconRun: rules.iconRun, siteInfoBrand: rules.siteInfoBrand, commerceRegion: rules.commerceRegion, filterRail: rules.filterRail, productTiles: rules.productTiles, pickBuilders: rules.pickBuilders, reviewPlatforms: rules.reviewPlatforms, pictureTileGrids: rules.pictureTileGrids, choiceFlow: rules.choiceFlow, widgets: rules.widgets, accordionRun: rules.accordionRun };

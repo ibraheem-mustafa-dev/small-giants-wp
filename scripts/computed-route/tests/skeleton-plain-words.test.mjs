@@ -144,7 +144,8 @@ const README = [
 	'# Fixture handoff', '', '## Overview', 'A bakery shop.', '',
 	'## Open items',
 	'- Client to supply: delivery prices/timings confirmation, allergen list per flavour.',
-	'- Replace "coming soon to you" and confirm the count "1,200".', '',
+	'- Replace "coming soon to you" and confirm the count "1,200".',
+	'- Swap each "Placeholder review" for a real one.', '',
 	'## Files',
 	'Royal timings appear on the delivery page.',
 ].join( '\n' );
@@ -157,7 +158,7 @@ function withOpenItems() {
 	return { ...facts(), openItems: items };
 }
 
-test( 'handoff open items: words the README\'s open items name are held back from the running-text, figure and kicker rules; MUST FAIL without the reader or the hold-back', () => {
+test( 'handoff open items: words the README\'s open items name are held back from the kicker and figure rules and from every score, so they reach the finaliser; MUST FAIL without the reader or the hold-back', () => {
 	const f = withOpenItems();
 	assert.ok( f.openItems.length > 0, 'loadFacts reads the open items of the client handoff' );
 	const r = run( section( [
@@ -166,16 +167,24 @@ test( 'handoff open items: words the README\'s open items name are held back fro
 			E( 'div', { words: 'Royal timings appear daily', style: 'font-size:13px', resolved: type( '13px' ) } ),
 			E( 'span', { words: '1,200', resolved: type( '15px' ) } ),
 			E( 'span', { words: '£21.50', resolved: type( '15px' ) } ),
+			E( 'p', { words: 'Placeholder reviews, clearly marked until real ones arrive' } ),
+			E( 'p', { words: 'Boxes and cards for every week' } ),
 		] ),
 		box( [ E( 'div', { words: 'coming soon to you', resolved: type( '28px' ) } ), E( 'h2', { words: 'Gifts for new mums' } ) ] ),
 		box( [ E( 'div', { words: 'our story', resolved: type( '28px' ) } ), E( 'h2', { words: 'Baked at home' } ) ] ),
 	] ), f );
 	const note = byWords( r, 'Prices and timings to be confirmed by Zainab.' );
-	assert.ok( note.confidence < LOW, `a clause of an open item names the note, so it reaches the finaliser (${ note.confidence })` );
+	assert.ok( note.low, `a clause of an open item names the note, so it reaches the finaliser (${ note.confidence })` );
+	assert.equal( note.heldBy?.line, 7, 'the row names the README line that holds it back' );
 	assert.ok( note.candidates.some( ( c ) => c.evidence?.some( ( ev ) => /open item/.test( ev.text ?? ev ) ) ), 'the finaliser sees why it was held back' );
 	assert.notEqual( byWords( r, '1,200' ).rule, 'figureText', 'a figure the open items quote is held back from the figure rule' );
 	assert.notEqual( byWords( r, 'coming soon to you' ).block, 'sgs/label', 'a line the open items quote is held back from the kicker rule' );
-	assert.ok( byWords( r, 'Royal timings appear daily' ).confidence >= LOW, 'negative control: words that match only a line outside the open items section (and one stem inside it) stay running text' );
+	const para = byWords( r, 'Placeholder reviews, clearly marked until real ones arrive' );
+	assert.ok( para.confidence >= LOW && para.low, `a paragraph an open item quotes reaches the finaliser whatever its tag-map score (${ para.confidence })` );
+	assert.ok( para.candidates[ 0 ].evidence.some( ( t ) => /open item/.test( t ) ), 'the paragraph\'s row carries the open item as evidence' );
+	const other = byWords( r, 'Boxes and cards for every week' );
+	assert.ok( other.confidence >= LOW && ! other.low && ! other.heldBy, 'negative control: a paragraph no open item names keeps its score' );
+	assert.ok( byWords( r, 'Royal timings appear daily' ).confidence >= LOW && ! byWords( r, 'Royal timings appear daily' ).low, 'negative control: words that match only a line outside the open items section (and one stem inside it) stay running text' );
 	assert.equal( byWords( r, '£21.50' ).rule, 'figureText', 'negative control: a figure no open item names' );
 	assert.equal( byWords( r, 'our story' ).block, 'sgs/label', 'negative control: a kicker no open item names' );
 	const plain = run( section( [ box( [ E( 'div', { words: 'Prices and timings to be confirmed by Zainab.', style: 'font-size:13px', resolved: type( '13px' ) } ) ] ) ] ) );

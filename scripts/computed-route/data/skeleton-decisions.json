@@ -27,7 +27,7 @@
 			"stemLength": 5,
 			"minSharedStems": 2,
 			"minQuoteChars": 4,
-			"reason": "the handoff README's section of this heading (the handoff template's record of what is unfinished, placeholder or waiting on the client, .claude/claude-design-handoff/handoff-schema/README.template.md) names draft words that are a designer's note, not site copy: an element whose words hold a phrase an item quotes (at least minQuoteChars letters or digits), or share at least minSharedStems word stems (the first stemLength letters of each word at least that long) with one clause of an item, is held back from rules.label.beforeHeading, rules.figureText and structural.bodyText, so it reaches the finaliser, which removes a note or keeps real copy (lib/handoff-open-items.mjs)"
+			"reason": "the handoff README's section of this heading (the handoff template's record of what is unfinished, placeholder or waiting on the client, .claude/claude-design-handoff/handoff-schema/README.template.md) names draft words that are a designer's note, not site copy: an element whose words hold a phrase an item quotes (at least minQuoteChars letters or digits), or share at least minSharedStems word stems (the first stemLength letters of each word at least that long) with one clause of an item, is held back from rules.label.beforeHeading and rules.figureText and is settled by no score, so it reaches the finaliser, which removes a note or keeps real copy (lib/handoff-open-items.mjs)"
 		},
 		"bodyText": {
 			"maxSizePx": 17,
