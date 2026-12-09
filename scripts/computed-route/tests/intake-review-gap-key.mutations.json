@@ -1,0 +1,6 @@
+[
+	{"file": "lib/intake-review.mjs", "find": "( intake.catalogue?.gaps || [] ).forEach( ( g ) => add( 'catalogue', { ...g, rowId: gapRowId( g ) }", "replace": "( intake.catalogue?.gaps || [] ).forEach( ( g, i ) => add( 'catalogue', { ...g, rowId: `catalogue-gap:${ g.draftId }:${ g.kind }:${ i + 1 }` }", "why": "the gap row is keyed by its place in the list again, so a removed or reordered gap moves every later mark"},
+	{"file": "lib/intake-review.mjs", "find": "`catalogue-gap:${ g.draftId }:${ g.kind }:${ sha( String( g.detail ?? '' ) ).slice( 0, 8 ) }`", "replace": "`catalogue-gap:${ g.draftId }:${ g.kind }`", "why": "two gaps of one product and kind share an ID, so the second takes a #n place number"},
+	{"file": "lib/intake-review.mjs", "find": "sha( String( g.detail ?? '' ) ).slice( 0, 8 )", "replace": "sha( String( g.draftId ) ).slice( 0, 8 )", "why": "the hash ignores the detail, so gaps of one product and kind collide"},
+	{"file": "lib/intake-review.mjs", "find": "sha( String( g.detail ?? '' ) ).slice( 0, 8 )", "replace": "sha( String( g.detail ?? '' ) ).slice( 0, 4 )", "why": "the ID's hash is not the stated 8 hex digits"}
+]

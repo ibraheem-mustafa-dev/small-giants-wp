@@ -156,7 +156,7 @@ test( 'the review lists a row per product and per gap; drop is a valid mark and 
 	assert.equal( rows.find( ( r ) => 'catalogue:box' === r.rowId ).proposed, '/product/tea-box/' );
 	assert.equal( markProblem( 'catalogue', 'drop' ), null );
 	assert.notEqual( markProblem( 'catalogue', 'edit:x' ), null );
-	assert.deepEqual( droppedIds( { review: [ { rowId: 'catalogue:box', rowType: 'catalogue', mark: 'drop' }, { rowId: 'catalogue:jar', rowType: 'catalogue', mark: 'accept' }, { rowId: 'page:page:box', rowType: 'page-map', mark: 'drop' }, { rowId: 'catalogue-gap:*:facet:1', rowType: 'catalogue', mark: 'drop' } ] } ), [ 'box' ] );
+	assert.deepEqual( droppedIds( { review: [ { rowId: 'catalogue:box', rowType: 'catalogue', mark: 'drop' }, { rowId: 'catalogue:jar', rowType: 'catalogue', mark: 'accept' }, { rowId: 'page:page:box', rowType: 'page-map', mark: 'drop' }, { rowId: 'catalogue-gap:*:facet:65f7469b', rowType: 'catalogue', mark: 'drop' } ] } ), [ 'box' ] );
 	const kept = catalogueRecord( catalogue, { sites: { s: { builtAt: 'x', products: { box: { id: 5, permalink: '/product/tea-box/' } } } } }, [ 'box' ] );
 	assert.deepEqual( [ kept.dropped, kept.sites.s.products.box.id ], [ [ 'box' ], 5 ] );
 	assert.deepEqual( catalogueProblems( kept ), [] );

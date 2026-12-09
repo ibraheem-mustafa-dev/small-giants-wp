@@ -332,6 +332,34 @@ test( 'MUST FAIL (FR-48-25) a re-export that inserts one record keeps every othe
 		[ 'inventory:anim:a.js%7C10%7Cwaapi:duration_ms', 'theirs' ], [ 'inventory:anim:a.js%7C20%7Cwaapi:duration_ms', 'theirs' ], [ 'inventory:anim:a.js%7C5%7Cwaapi:only-ours', null ] ] );
 } );
 
+test( 'MUST FAIL: a catalogue gap row is named by what it states, so a re-run that removes or reorders gaps keeps each mark on its own gap; a gap whose detail changes loses its mark, listed', () => {
+	const gap = ( kind, detail ) => ( { draftId: 'jar', kind, detail } );
+	const [ a, b, c ] = [ gap( 'switch', 'choice "sub" is an on/off switch' ), gap( 'multi-choice', 'choice "flav" picks several' ), gap( 'multi-choice', 'choice "top" picks several' ) ];
+	const run = ( gaps ) => fixture( { catalogue: { ...fixture().catalogue, gaps } } );
+	const v1 = run( [ a, b, c ] );
+	v1.review = reviewRows( v1 ).map( ( r ) => ( { rowId: r.rowId, rowType: r.rowType, contentHash: r.contentHash, mark: r.rowId.startsWith( 'catalogue-gap:' ) ? ( b.detail === r.note ? 'drop' : 'accept' ) : null, markedOn: TODAY, carriedFrom: null } ) );
+	const gapRows = ( intake ) => intake.review.filter( ( r ) => r.rowId.startsWith( 'catalogue-gap:' ) );
+	const idOf = ( g ) => reviewRows( run( [ g ] ) ).find( ( r ) => r.rowId.startsWith( 'catalogue-gap:' ) ).rowId;
+	assert.match( idOf( b ), /^catalogue-gap:jar:multi-choice:[0-9a-f]{8}$/, 'the ID holds the product, the kind and a hash of the detail' );
+	assert.notEqual( idOf( b ), idOf( c ), 'two gaps of one product and kind have their own IDs' );
+	assert.deepEqual( gapRows( v1 ).map( ( r ) => r.mark ), [ 'accept', 'drop', 'accept' ] );
+	// Reordered, and the first gap removed: b keeps drop and c keeps accept.
+	const v2 = run( [ c, b ] );
+	const moved = carryOver( v1, v2 );
+	assert.deepEqual( Object.fromEntries( moved.review.filter( ( r ) => r.rowId.startsWith( 'catalogue-gap:' ) ).map( ( r ) => [ r.rowId, r.mark ] ) ), { [ idOf( c ) ]: 'accept', [ idOf( b ) ]: 'drop' } );
+	assert.deepEqual( moved.changed, [], 'no kept gap reads as changed' );
+	assert.deepEqual( moved.refused, [ `${ idOf( a ) }: mark "accept" not carried (the row is not in the new export)` ], 'the removed gap\'s mark is listed' );
+	// Negative control: a gap whose detail changes is a new row with no mark, and its old mark is listed.
+	const b2 = { ...b, detail: 'choice "flav" picks several, now of 4' };
+	const reworded = carryOver( v1, run( [ a, b2, c ] ) );
+	assert.equal( reworded.review.find( ( r ) => r.rowId === idOf( b2 ) ).mark, null );
+	assert.ok( reworded.refused.includes( `${ idOf( b ) }: mark "drop" not carried (the row is not in the new export)` ) );
+	// review.md shows each carried mark beside its own gap's detail.
+	const md = renderReview( { ...v2, review: moved.review } );
+	assert.match( md, new RegExp( `\| \`${ idOf( b ) }\` \| gap \(multi-choice\) jar \| recorded, not built \| choice "flav" picks several \| drop \|` ) );
+	assert.match( md, new RegExp( `\| \`${ idOf( c ) }\` \| gap \(multi-choice\) jar \| recorded, not built \| choice "top" picks several \| accept \|` ) );
+} );
+
 test( 'MUST FAIL a missing-feature row shows its one-line description, never the raw record', () => {
 	const intake = fixture( { missingFeatures: [ { rowId: 'missing:Nav:4', draftId: 'Nav:4', construct: 'element <span>', from: 'skeleton', line: '<span>: no SGS block fits it', mainFlow: null } ] } );
 	const row = reviewRows( intake ).find( ( r ) => 'missing:Nav:4' === r.rowId );

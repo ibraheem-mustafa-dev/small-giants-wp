@@ -233,6 +233,12 @@ export const NO_FACTS_NOTICE = `Warning: the fact record (build/intake/facts.jso
 // Whether an intake's script effects were read without the fact record's template (NO_FACTS_NOTICE applies).
 export const missingFacts = ( intake, template ) => ( intake?.inventory?.animations?.records || [] ).length > 0 && ! template?.elements;
 
+// A catalogue gap's row ID names the gap by what it states, never by its place in the gap list: its product, its kind and
+// the first 8 hex digits of the SHA-256 of its detail (`catalogue-gap:<draftId>:<kind>:<hash>`). A gap added, removed or
+// reordered by a re-run leaves every other gap's ID, and so its mark, where it was; a gap whose detail changes is a new
+// row (its content hash, which holds the detail, changes too), and the old row's mark is listed as not carried.
+export const gapRowId = ( g ) => `catalogue-gap:${ g.draftId }:${ g.kind }:${ sha( String( g.detail ?? '' ) ).slice( 0, 8 ) }`;
+
 // `template`: the fact record's template (factTemplate); the effect rows are read with it.
 export function reviewRows( intake, { template = null } = {} ) {
 	const out = [];
@@ -257,7 +263,7 @@ export function reviewRows( intake, { template = null } = {} ) {
 		[ ...( r.menus || [] ).map( ( m ) => `${ m.menu } #${ m.position }` ), ...( r.flags || [] ) ].join( ', ' ) ) );
 	// FR-48-92: one row per draft catalogue product and one per catalogue gap.
 	( intake.catalogue?.products || [] ).forEach( ( r ) => add( 'catalogue', { ...r, rowId: `catalogue:${ r.draftId }` }, r.draftId, `${ r.name } (${ r.type }, from £${ r.price }${ r.variations ? `, ${ r.variations } variations` : '' }${ r.image ? '' : ', no image' })`, r.address ) );
-	( intake.catalogue?.gaps || [] ).forEach( ( g, i ) => add( 'catalogue', { ...g, rowId: `catalogue-gap:${ g.draftId }:${ g.kind }:${ i + 1 }` }, g.draftId, `gap (${ g.kind }) ${ g.draftId }`, 'recorded, not built', g.detail ) );
+	( intake.catalogue?.gaps || [] ).forEach( ( g ) => add( 'catalogue', { ...g, rowId: gapRowId( g ) }, g.draftId, `gap (${ g.kind }) ${ g.draftId }`, 'recorded, not built', g.detail ) );
 	( intake.palette?.rows || [] ).forEach( ( r ) => add( 'palette-role', r, r.token, `${ r.token } ${ r.hex }`, r.roles?.length > 1 ? `role:${ r.roles.join( ',' ) }` : r.role ? `role:${ r.role }` : 'no slug (one-off)', [ r.confidence, r.why ].filter( Boolean ).join( ': ' ) ) );
 	( intake.siteInfo?.rows || [] ).forEach( ( r ) => add( 'site-info', r, r.key, `${ r.key }: ${ text( r.value ) }`, text( r.normalised ), ( r.sources || [] ).map( ( s ) => s.draftId || s.location ).filter( Boolean ).join( ', ' ), undefined, undefined,
 		! text( r.value ).trim() ? { open: OPEN_CAUSES[ 'site-info-empty' ] } : false === r.valid ? { open: { ...OPEN_CAUSES[ 'site-info-refused' ], why: `${ OPEN_CAUSES[ 'site-info-refused' ].why }: ${ r.reason || 'failed shape validation' }` } } : {} ) );
