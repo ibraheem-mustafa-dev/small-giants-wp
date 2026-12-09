@@ -44,6 +44,32 @@ const ground = ( e ) => {
 	const colour = r[ 'background-color' ] && ! /^(?:transparent|rgba\(0, 0, 0, 0\))$/.test( r[ 'background-color' ] ) ? r[ 'background-color' ] : null;
 	return image || colour ? { image, colour } : null;
 };
+const px = ( v ) => ( /^-?\d*\.?\d+px$/.test( String( v ?? '' ) ) ? parseFloat( v ) : null );
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const MEDIA = /^(?:img|picture|video|image-slot)$/;
+const wordless = ( e, below ) => ! [ e, ...below( e ) ].some( ( x ) => String( x.words ?? '' ).trim() );
+
+// Whether a feature card is drawn stacked with its tag over its picture: a box as wide as the card holds the picture and a
+// worded element positioned over it, and a round box with no words (width equal to height, corners at least half of it)
+// sits in the card outside the picture.
+export function stackedOverlay( card, below ) {
+	const wide = ( e ) => px( e.resolved?.[ AT ]?.width );
+	const inner = below( card );
+	const media = inner.find( ( e ) => below( e ).some( ( c ) => MEDIA.test( c.tag ) ) && null != wide( e ) && Math.abs( wide( e ) - wide( card ) ) <= 1 );
+	if ( ! media ) {
+		return false;
+	}
+	const over = below( media ).some( ( e ) => ! wordless( e, below ) && /^(?:absolute|fixed)$/.test( declared( e.attrs?.style, 'position' ) ?? '' ) );
+	const pictured = new Set( [ media, ...below( media ) ] );
+	const round = inner.some( ( e ) => {
+		const r = e.resolved?.[ AT ] ?? {};
+		const [ w, h ] = [ px( r.width ), px( r.height ) ];
+		const corner = String( r[ 'border-top-left-radius' ] ?? '' );
+		const radius = /%$/.test( corner ) ? ( parseFloat( corner ) / 100 ) * w : px( corner );
+		return ! pictured.has( e ) && wordless( e, below ) && w > 0 && w === h && null != radius && radius >= w / 2;
+	} );
+	return over && round;
+}
 const worded = ( list ) => list.filter( ( e ) => String( e.words ?? '' ).trim() && ! list.some( ( c ) => c.parentKey === e.key && String( c.words ?? '' ).trim() ) );
 const size = ( e ) => e?.resolved?.[ AT ]?.[ 'font-size' ] ?? null;
 
@@ -52,7 +78,7 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 	const { byKey, below } = tree;
 	const inside = below( panelCopy );
 	const out = [];
-	const add = ( attr, value, what ) => null != value && '' !== value && out.push( [ attr, value, what ] );
+	const add = ( attr, value, what, merge ) => null != value && '' !== value && out.push( [ attr, value, what, ...( merge ? [ merge ] : [] ) ] );
 	const hex = ( raw ) => ( raw ? colourValue( raw, snapshot ) : null );
 	const shell = inside.find( ground );
 	if ( shell ) {
@@ -102,6 +128,20 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 	// copy keeps the panel post's own order unless told).
 	const firstAt = ( block ) => inside.indexOf( at( own( block ) )?.[ 0 ] );
 	firstAt( 'sgs/mega-aside' ) >= 0 && firstAt( 'sgs/mega-group' ) > firstAt( 'sgs/mega-aside' ) && add( 'drawerAsideOrder', 'first', 'the feature card before the link groups' );
+	// The feature card's layout: a picture box as wide as the card with the card's tag laid over it, and its link drawn as a
+	// round box holding no words (an icon in a circle), is the stacked card with its tag over the photo.
+	const aside = at( own( 'sgs/mega-aside' ) )?.[ 0 ];
+	aside && stackedOverlay( aside, below ) && add( 'drawerCardLayout', 'stacked-overlay', `${ aside.key } picture with its tag over it, round link` );
+	// The link group's own padding in the drawer (the tablet and mobile tiers, the widths the drawer shows), kept beside the
+	// floating panel's desktop tier.
+	const group = at( own( 'sgs/mega-group' ) )?.[ 0 ];
+	const boxAt = ( e, w ) => {
+		const r = e.resolved?.[ w ] ?? {};
+		const pad = SIDES.map( ( side ) => r[ `padding-${ side }` ] );
+		return pad.every( ( v ) => null != px( v ) ) ? Object.fromEntries( SIDES.map( ( side, i ) => [ side, pad[ i ] ] ) ) : null;
+	};
+	const [ tablet, mobile ] = group ? [ boxAt( group, '768' ) ?? boxAt( group, AT ), boxAt( group, AT ) ] : [];
+	tablet && mobile && add( 'groupPadding', { tablet, mobile }, `${ group.key } padding`, 'deep' );
 	// A logo tile of the panel's gallery: its border colour.
 	const gallery = own( 'sgs/gallery' );
 	const tileNode = gallery && nodes.slice( gallery.index + 1, gallery.last + 1 ).find( ( n ) => null != n.lo );
@@ -110,9 +150,6 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 	border && add( 'drawerTileBorderColour', hex( border ), `${ tile.key } border` );
 	return out;
 }
-
-const px = ( v ) => ( /^-?\d*\.?\d+px$/.test( String( v ?? '' ) ) ? parseFloat( v ) : null );
-const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 
 // The ground and space between a drawer row and its panel's shell. The draft's accordion row (the nearest ancestor of the panel
 // copy repeated by the menu's loop) holds the panel through boxes of its own (an opening grid, a clip, a padded body) before the
@@ -176,5 +213,5 @@ export function drawerLookRule( ctx ) {
 	if ( ! panelCopy ) {
 		return [ { status: 'no-setting', prop: 'drawer look', why: `${ ctx.target.tpl } the draft's drawer holds no panel copy ${ order } of Root/${ panel.lo }` } ];
 	}
-	return drawerLook( { panelCopy, tree, nodes, panel, snapshot: ctx.snapshot } ).map( ( [ attr, value, what ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer panel ${ panelCopy.key } paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value } ] } ) );
+	return drawerLook( { panelCopy, tree, nodes, panel, snapshot: ctx.snapshot } ).map( ( [ attr, value, what, merge ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer panel ${ panelCopy.key } paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value, ...( merge ? { merge } : {} ) } ] } ) );
 }

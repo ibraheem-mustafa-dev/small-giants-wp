@@ -19,6 +19,7 @@ const skeleton = [ { id: 'drawer', nodes: flatten( [ { b: 'sgs/nav-drawer', t: '
 ] } ] ) } ];
 const SHELL = { 'background-image': 'linear-gradient(135deg, rgb(235, 221, 120) 0%, rgb(216, 202, 80) 100%)', 'border-top-left-radius': '22px', 'padding-top': '14px', 'padding-right': '14px', 'padding-bottom': '14px', 'padding-left': '14px', 'box-shadow': 'rgba(0, 0, 0, 0.6) 0px 24px 40px -28px', 'font-size': '19px' };
 const el = ( key, parentKey, tag, o = {} ) => ( { key, parentKey, tag, words: o.words ?? '', attrs: { style: o.style ?? '' }, membership: o.m ?? [], resolved: { 375: { 'font-size': o.size ?? '19px', ...( o.r ?? {} ) } } } );
+const ZERO = { top: '0px', right: '0px', bottom: '0px', left: '0px' };
 const LOOP = [ { kind: 'sc-if', value: '{{ open }}', tpl: '107' }, { kind: 'sc-for', list: '{{ items }}', as: 'item', tpl: '123' } ];
 const IN_PANEL = [ ...LOOP, { kind: 'sc-if', value: '{{ item.hasPanel }}', tpl: '132' } ];
 const inventory = [
@@ -28,11 +29,15 @@ const inventory = [
 	el( 'Root/134#0', 'Root/133#0', 'div', { m: IN_PANEL, r: { 'background-color': 'rgba(0, 0, 0, 0)' } } ),
 	el( 'Root/135#0', 'Root/134#0', 'div', { m: IN_PANEL, r: { 'padding-top': '2px', 'padding-right': '0px', 'padding-bottom': '20px', 'padding-left': '0px' } } ),
 	el( 'Root/137#0', 'Root/135#0', 'div', { m: IN_PANEL, r: SHELL, style: 'color: rgb(44, 62, 80);' } ),
-	el( 'Root/139#0', 'Root/137#0', 'a', { r: { 'background-color': 'rgb(44, 62, 80)' }, style: 'color: rgb(255, 255, 255);' } ),
-	el( 'Root/142#0', 'Root/139#0', 'span', { words: 'Since 1962', style: 'color: rgb(44, 62, 80);' } ),
+	el( 'Root/139#0', 'Root/137#0', 'a', { r: { 'background-color': 'rgb(44, 62, 80)', width: '307px' }, style: 'color: rgb(255, 255, 255);' } ),
+	el( 'Root/140#0', 'Root/139#0', 'div', { r: { width: '307px' }, style: 'position: relative; height: 170px;' } ),
+	el( 'Root/141#0', 'Root/140#0', 'image-slot', { r: { width: '307px' } } ),
+	el( 'Root/142#0', 'Root/140#0', 'span', { words: 'Since 1962', style: 'position: absolute; left: 12px; top: 12px; color: rgb(44, 62, 80);' } ),
 	el( 'Root/145#0', 'Root/139#0', 'div', { words: 'Six decades' } ),
 	el( 'Root/146#0', 'Root/139#0', 'div', { words: 'From a small shop', style: 'color: rgb(220, 228, 234);' } ),
-	el( 'Root/149#0', 'Root/137#0', 'div' ),
+	el( 'Root/147#0', 'Root/139#0', 'span', { r: { width: '40px', height: '40px', 'border-top-left-radius': '50%' } } ),
+	el( 'Root/148#0', 'Root/147#0', 'span', { r: { width: '15px', height: '15px' } } ),
+	el( 'Root/149#0', 'Root/137#0', 'div', { r: { 'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px' } } ),
 	el( 'Root/151#0', 'Root/149#0', 'a' ),
 	el( 'Root/152#0', 'Root/151#0', 'span', { words: '01', size: '14px', style: 'color: rgb(7, 94, 128);' } ),
 	el( 'Root/153#0', 'Root/151#0', 'span' ),
@@ -56,8 +61,11 @@ test( 'MUST FAIL: a links panel takes the draft drawer shell, link rows and feat
 	assert.deepEqual( writes( 'about' ), {
 		drawerBgGradient: SHELL[ 'background-image' ], drawerShellRadius: '22px', drawerShellPadding: { top: '14px', right: '14px', bottom: '14px', left: '14px' }, drawerShellShadow: '0px 24px 40px -28px', drawerShellShadowColour: 'rgba(0, 0, 0, 0.6)',
 		drawerLinkNumColour: '#075E80', drawerLinkNumSize: '14px', drawerLinkLabelColour: '#2C3E50', drawerLinkLabelSize: '17.5px', drawerLinkDescColour: '#3A4553', drawerLinkDescSize: '15px',
-		drawerCardBg: '#2C3E50', drawerCardDescColour: '#DCE4EA', drawerAsideOrder: 'first',
+		drawerCardBg: '#2C3E50', drawerCardDescColour: '#DCE4EA', drawerAsideOrder: 'first', drawerCardLayout: 'stacked-overlay',
+		groupPadding: { tablet: ZERO, mobile: ZERO },
 	} );
+	const pad = drawerLookRule( ctx( 'about' ) ).find( ( i ) => 'groupPadding' === i.prop );
+	assert.equal( pad.writes[ 0 ].merge, 'deep', 'the floating panel\'s desktop tier is kept' );
 } );
 
 test( 'MUST FAIL: the n-th panel reads the n-th copy: a cards panel its own shell only, a brands panel a plain ground, its tile border and its card text outside the link', () => {
@@ -70,6 +78,8 @@ test( 'MUST FAIL: the n-th panel reads the n-th copy: a cards panel its own shel
 	assert.equal( b.drawerCardBg, '#0A7EA8' );
 	assert.equal( b.drawerCardDescColour, '#E3EFF4', 'the call to action\'s words are not the description' );
 	assert.equal( 'drawerAsideOrder' in b, false, 'a card after the gallery and no link group keeps its place' );
+	assert.equal( 'drawerCardLayout' in b, false, 'a card with no picture keeps its layout' );
+	assert.equal( 'groupPadding' in b, false, 'no link group' );
 } );
 
 test( 'NEGATIVE: saved values are equal, another block, a slot, an unknown panel or no draft copy write nothing', () => {
@@ -113,7 +123,6 @@ test( 'NEGATIVE: a feature card drawn after the link group keeps the post\'s ord
 // The drawer menu's sub-list and mega body: the boxes between the draft's looped row and the panel shell.
 const menu = ( o = {} ) => ( { ...ctx( 'about', o ), block: 'sgs/nav-drawer-menu', target: { tpl: 'Root/122#0' }, surface: { name: 'drawer-site-menu' } } );
 const menuWrites = ( o ) => Object.fromEntries( drawerLookRule( menu( o ) ).filter( ( i ) => 'op' === i.status ).map( ( i ) => [ i.writes[ 0 ].attr, i.writes[ 0 ].value ] ) );
-const ZERO = { top: '0px', right: '0px', bottom: '0px', left: '0px' };
 const swap = ( key, r ) => inventory.map( ( e ) => ( key === e.key ? { ...e, resolved: { 375: { ...e.resolved[ 375 ], ...r } } } : e ) );
 
 test( 'MUST FAIL: the drawer menu\'s sub-list takes the row-to-shell boxes\' ground and the mega body their padding summed', () => {
@@ -142,4 +151,26 @@ test( 'NEGATIVE: a painted box gives its colour, a gradient or a non-px side wri
 test( 'the chrome family runs the body rule for the drawer menu', () => {
 	const items = chrome.decide( { ...menu(), draft: {}, live: {}, aux: {}, recordsIndex: recordIndex( [], 'D' ), target: { tpl: 'Root/122#0', key: 'k', ref: 'k', owns: [] }, all: { blocks: {} } } );
 	assert.equal( items.find( ( i ) => 'megaBodyPadding' === i.prop )?.status, 'op' );
+} );
+
+const swapEl = ( key, o ) => inventory.map( ( e ) => ( key === e.key ? { ...e, ...o( e ) } : e ) );
+const r375 = ( e, r ) => ( { resolved: { ...e.resolved, 375: { ...e.resolved[ 375 ], ...r } } } );
+
+test( 'MUST FAIL: the link group\'s drawer padding is its tablet and mobile tiers, each read at its own width', () => {
+	const tiers = writes( 'about', { inventory: swapEl( 'Root/149#0', ( e ) => ( { resolved: { ...e.resolved, 768: { 'padding-top': '4px', 'padding-right': '0px', 'padding-bottom': '4px', 'padding-left': '0px' } } } ) ) } ).groupPadding;
+	assert.deepEqual( tiers, { tablet: { top: '4px', right: '0px', bottom: '4px', left: '0px' }, mobile: ZERO } );
+	assert.equal( 'groupPadding' in writes( 'about', { inventory: swapEl( 'Root/149#0', ( e ) => r375( e, { 'padding-top': '1em' } ) ) } ), false, 'a side in another unit writes nothing' );
+} );
+
+test( 'NEGATIVE: a stacked card needs a picture as wide as the card, a worded tag laid over it and a round wordless link', () => {
+	const layout = ( inv ) => writes( 'about', { inventory: inv } ).drawerCardLayout;
+	assert.equal( layout( swapEl( 'Root/140#0', ( e ) => r375( e, { width: '200px' } ) ) ), undefined, 'a picture narrower than the card' );
+	assert.equal( layout( swapEl( 'Root/141#0', () => ( { tag: 'div' } ) ) ), undefined, 'no picture' );
+	assert.equal( layout( swapEl( 'Root/142#0', () => ( { attrs: { style: 'color: rgb(44, 62, 80);' } } ) ) ), undefined, 'a tag in the flow, not over the picture' );
+	assert.equal( layout( swapEl( 'Root/142#0', () => ( { words: '' } ) ) ), undefined, 'nothing worded over the picture' );
+	assert.equal( layout( swapEl( 'Root/147#0', ( e ) => r375( e, { height: '30px' } ) ) ), undefined, 'an oval link' );
+	assert.equal( layout( swapEl( 'Root/147#0', ( e ) => r375( e, { 'border-top-left-radius': '8px' } ) ) ), undefined, 'a square link' );
+	assert.equal( layout( swapEl( 'Root/148#0', () => ( { words: 'Read' } ) ) ), undefined, 'a link with words' );
+	assert.equal( layout( swapEl( 'Root/147#0', ( e ) => r375( e, { 'border-top-left-radius': '20px' } ) ) ), 'stacked-overlay', 'a 20px corner on a 40px box is round' );
+	assert.equal( layout( swapEl( 'Root/147#0', ( e ) => r375( e, { 'border-top-left-radius': '' } ) ) ), undefined, 'no corner read' );
 } );

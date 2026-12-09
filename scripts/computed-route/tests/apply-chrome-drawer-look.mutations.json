@@ -154,5 +154,83 @@
 		"find": "const panel = nodes?.find( ( n ) => 'sgs/mega-panel' === n.b );",
 		"replace": "const panel = nodes?.find( ( n ) => 'sgs/nav-drawer' === n.b );",
 		"why": "the body is read from the drawer, not a panel copy"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "aside && stackedOverlay( aside, below ) && add(",
+		"replace": "aside && add(",
+		"why": "every card is stacked"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "below( e ).some( ( c ) => MEDIA.test( c.tag ) ) && null != wide( e )",
+		"replace": "null != wide( e )",
+		"why": "a box with no picture is the picture"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "Math.abs( wide( e ) - wide( card ) ) <= 1 );",
+		"replace": "true );",
+		"why": "a picture narrower than the card counts"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const over = below( media ).some( ( e ) => ! wordless( e, below ) && /^(?:absolute|fixed)$/",
+		"replace": "const over = below( media ).some( ( e ) => /^(?:absolute|fixed)$/",
+		"why": "an empty positioned box is the tag"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "&& /^(?:absolute|fixed)$/.test( declared( e.attrs?.style, 'position' ) ?? '' ) );",
+		"replace": "&& true );",
+		"why": "a tag in the flow is over the picture"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return ! pictured.has( e ) && wordless( e, below ) && w > 0",
+		"replace": "return ! pictured.has( e ) && w > 0",
+		"why": "a worded link is round"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "&& w > 0 && w === h && null != radius",
+		"replace": "&& w > 0 && null != radius",
+		"why": "an oval is round"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "&& null != radius && radius >= w / 2;",
+		"replace": "&& null != radius;",
+		"why": "a square corner is round"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const radius = /%$/.test( corner ) ? ( parseFloat( corner ) / 100 ) * w : px( corner );",
+		"replace": "const radius = px( corner );",
+		"why": "a percentage corner is not read"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return over && round;",
+		"replace": "return over;",
+		"why": "the link's shape is not asked"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const [ tablet, mobile ] = group ? [ boxAt( group, '768' ) ?? boxAt( group, AT ), boxAt( group, AT ) ] : [];",
+		"replace": "const [ tablet, mobile ] = group ? [ boxAt( group, AT ), boxAt( group, AT ) ] : [];",
+		"why": "the tablet tier is read at the phone width"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return pad.every( ( v ) => null != px( v ) ) ?",
+		"replace": "return pad.every( Boolean ) ?",
+		"why": "a side in another unit is written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "tablet && mobile && add( 'groupPadding', { tablet, mobile }, `${ group.key } padding`, 'deep' );",
+		"replace": "tablet && mobile && add( 'groupPadding', { tablet, mobile }, `${ group.key } padding` );",
+		"why": "the desktop tier is overwritten"
 	}
 ]
