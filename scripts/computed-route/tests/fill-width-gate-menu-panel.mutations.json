@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "\tif ( ! facts?.elements || ! opener?.state || ! opener.dc || ! row?.menus?.length ) {\n\t\treturn facts;\n\t}\n\tconst own",
+		"replace": "\tif ( ! facts?.elements || ! opener?.state || ! opener.dc || ! row?.menus?.length || true ) {\n\t\treturn facts;\n\t}\n\tconst own",
+		"why": "the menu-panel rule never runs, so the panel's post is hidden on mobile and tablet"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "! opener.dc || ! row?.menus?.length ) {",
+		"replace": "! opener.dc ) {",
+		"why": "a surface no menu item opens (the drawer) loses its state's gate"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "if ( ! facts?.elements || ! opener?.state || ! opener.dc",
+		"replace": "if ( ! facts?.elements || ! opener.dc",
+		"why": "a surface with no state opener is treated as an opened panel"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "( opener.ways?.length ? opener.ways : [ opener ] ).flatMap(",
+		"replace": "[ opener ].flatMap(",
+		"why": "an sc-if named only by a later way of the opener keeps its width gate"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "templateKey( { dc: opener.dc, tpl: String( tpl ) } )",
+		"replace": "templateKey( { dc: 'Page', tpl: String( tpl ) } )",
+		"why": "the state's sc-ifs are keyed in a fixed host, not the opener's draft file"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "\tfor ( const k of own ) {\n\t\telements[ k ]?.logic?.width",
+		"replace": "\tfor ( const k of Object.keys( elements ) ) {\n\t\telements[ k ]?.logic?.width",
+		"why": "every width gate of the panel is cleared, its own content's too"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "\tconst elements = { ...facts.elements };\n\tfor ( const k of own ) {",
+		"replace": "\tconst elements = facts.elements;\n\tfor ( const k of own ) {",
+		"why": "the fact record read is changed in place, so every later reader loses the gate"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "logic: { ...elements[ k ].logic, width: null } }",
+		"replace": "logic: { ...elements[ k ].logic } }",
+		"why": "the state's width part is kept"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "facts: gateFacts, db, scope: o.surface, reads,",
+		"replace": "facts, db, scope: o.surface, reads,",
+		"why": "Fill hands the width gate the record unchanged"
+	}
+]

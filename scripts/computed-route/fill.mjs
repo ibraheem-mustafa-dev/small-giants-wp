@@ -59,7 +59,8 @@ import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
 import { currentAttrKeys } from './lib/fill-current-attr.mjs';
 import { scrimWrites, drawerScrimBlocks } from './lib/fill-scrim.mjs';
-import { widthGateWrites, maskHiddenVariants, draftThresholds } from './lib/fill-width-gate.mjs';
+import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts } from './lib/fill-width-gate.mjs';
+import { surfaceKey } from './lib/manifest-build.mjs';
 import { pictureBoxReads } from './lib/fill-picture-box.mjs';
 import { sumAbsorbedPadding } from './lib/fill-absorbed.mjs';
 import { stackOverlayLayers } from './lib/fill-overlay-stack.mjs';
@@ -343,7 +344,11 @@ export async function fillSurface( o ) {
 		result.customCssGaps = stepRungs.gaps;
 		// FR-48-50: content the draft's logic shows or hides by width, written as hiding settings (lib/fill-width-gate.mjs); a snapped
 		// threshold's `breakpoint-snap` entry is added to the client's divergence ledger (the file Fill reads), once.
-		const gates = widthGateWrites( { nodes, flat, refOf, facts, db, scope: o.surface, reads, entries: loadLedger( ledgerFile ), rootComponent: intakeParts.rootComponent, writes: result.writes, thresholds: draftThresholds( buildDir ) } );
+		// A panel a menu item opens is drawn by the bar and the drawer alike: its opening state's width is the bar's reach, never a hiding setting.
+		const pageRows = fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? JSON.parse( fs.readFileSync( path.join( buildDir, 'page-map.json' ), 'utf8' ) ) : [];
+		const gateFacts = menuPanelFacts( facts, { opener, row: ( Array.isArray( pageRows ) ? pageRows : [] ).find( ( r ) => { try { return surfaceKey( r ) === o.surface; } catch { return false; } } ) } );
+		gateFacts !== facts && log( `width gate: ${ o.surface } is a menu item's panel, drawn by the bar and the drawer; its opening state's width part is not a hiding setting` );
+		const gates = widthGateWrites( { nodes, flat, refOf, facts: gateFacts, db, scope: o.surface, reads, entries: loadLedger( ledgerFile ), rootComponent: intakeParts.rootComponent, writes: result.writes, thresholds: draftThresholds( buildDir ) } );
 		addEntries( ledgerFile, gates.ledger );
 		result.writes.push( ...gates.writes );
 		result.unmapped.push( ...gates.unmapped );

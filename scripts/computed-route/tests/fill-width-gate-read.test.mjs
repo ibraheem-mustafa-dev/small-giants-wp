@@ -66,5 +66,5 @@ test( 'MUST FAIL: a width at which the read found no element at all is not a wid
 
 test( 'Fill hands the page read to the width gate', () => {
 	const src = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
-	assert.match( src, /widthGateWrites\( \{ nodes, flat, refOf, facts, db, scope: o\.surface, reads, / );
+	assert.match( src, /widthGateWrites\( \{ nodes, flat, refOf, facts: gateFacts, db, scope: o\.surface, reads, / );
 } );

@@ -23,7 +23,7 @@
 import { setAttr, refOf } from './tree.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { templateKeyOf, templateKeyOfSelector } from './fact-key.mjs';
+import { templateKey, templateKeyOf, templateKeyOfSelector } from './fact-key.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
 import { PRESENT } from './fill-read.mjs';
 import { thresholdsOf } from './skeleton-context.mjs';
@@ -299,6 +299,26 @@ export function shownByRead( node, reads ) {
 	// Only a width the read found the element missing at hides it: a width with no usable read counts as shown.
 	const missing = read.filter( ( w ) => ! drawn.includes( w ) );
 	return { shown: tierRanges( [ 375, 768, 1440 ].filter( ( w ) => ! missing.includes( w ) ) ), via: [ `the draft draws its element at ${ drawn.join( ' and ' ) }px and not at ${ missing.join( ' and ' ) }px` ] };
+}
+
+// The fact record the width gate reads for a surface a menu item opens (its page-map row places it in a menu: a mega-menu
+// panel). Every block that draws that menu draws the panel's post: the bar's dropdown, and the drawer's accordion row below the
+// collapse point (includes/nav-menu-markup.php::sgs_nav_drawer_menu_render_items, `megaDrawerMode` `panel` by default). The
+// width part of the opening state's own sc-ifs (the opener's `expect` on each way) says only where the bar can open the panel,
+// which the opener already names as widths not applicable (lib/opener-offered.mjs); as a hiding setting on the post it would
+// hide the drawer's copy at the widths the drawer opens it. So that width part is cleared here; sc-ifs of the panel's own
+// content keep theirs. Any other surface (no menu placement, or no state opener) gets the record unchanged.
+// opener: lib/fill-open.mjs::stateOpener; row: the surface's page-map row.
+export function menuPanelFacts( facts, { opener, row } ) {
+	if ( ! facts?.elements || ! opener?.state || ! opener.dc || ! row?.menus?.length ) {
+		return facts;
+	}
+	const own = new Set( ( opener.ways?.length ? opener.ways : [ opener ] ).flatMap( ( w ) => w.expect || [] ).map( ( tpl ) => templateKey( { dc: opener.dc, tpl: String( tpl ) } ) ) );
+	const elements = { ...facts.elements };
+	for ( const k of own ) {
+		elements[ k ]?.logic?.width && ( elements[ k ] = { ...elements[ k ], logic: { ...elements[ k ].logic, width: null } } );
+	}
+	return { ...facts, elements };
 }
 
 // The union of two lists of ranges.
