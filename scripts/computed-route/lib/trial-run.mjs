@@ -5,9 +5,9 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
-import { uidsIn, mapUids, ruleDiff, selfCheck, untriable, withWrite, judgeTrial, anchorTops, savedBlock } from './trial.mjs';
+import { uidsIn, mapUids, ruleDiff, selfCheck, untriable, withWrite, judgeTrial, anchorTops, savedBlock, turnTrial } from './trial.mjs';
 import { secretsPath } from './site-targets.mjs';
-import { readEnv, adminSession, renderBlock, styleOf, rootClassOf, rulesInPage, parseInPage, cssOf, applyTrialInPage, undoTrialInPage, measureInPage, scopeInPage, anchorInPage } from './trial-page.mjs';
+import { readEnv, adminSession, renderBlock, styleOf, rootClassOf, rulesInPage, parseInPage, cssOf, applyTrialInPage, undoTrialInPage, rulesPrintInPage, measureInPage, scopeInPage, anchorInPage } from './trial-page.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const BLOCKS_DIR = path.join( REPO, 'plugins/sgs-blocks/src/blocks' );
@@ -105,6 +105,7 @@ async function tryOne( { cand, attrs, session, pageOf, finders, widths, draft } 
 	const anchors = {};
 	const anchorAt = {};
 	const scoped = new Set();
+	const moving = new Set();
 	let restored = true;
 	for ( const w of widths ) {
 		const page = pageOf( w );
@@ -116,12 +117,13 @@ async function tryOne( { cand, attrs, session, pageOf, finders, widths, draft } 
 		// The pair top offsets are measured from (FR-48-4): a margin write moves positions, not sizes.
 		anchors[ w ] = await page.evaluate( anchorInPage, [ RESOLVE, finders, sel ] );
 		const pick = Object.fromEntries( [ ...scope, ...( anchors[ w ] ? [ anchors[ w ] ] : [] ) ].map( ( n ) => [ n, finders[ n ] ] ) );
-		const m0 = await page.evaluate( measureInPage, [ RESOLVE, pick, sel ] );
-		await page.evaluate( applyTrialInPage, [ css, removed ] );
-		const m1 = await page.evaluate( measureInPage, [ RESOLVE, pick, sel ] );
-		await page.evaluate( undoTrialInPage );
-		const m2 = await page.evaluate( measureInPage, [ RESOLVE, pick, sel ] );
-		restored = restored && JSON.stringify( m0 ) === JSON.stringify( m2 );
+		const t = await turnTrial( {
+			read: () => page.evaluate( measureInPage, [ RESOLVE, pick, sel ] ), rules: () => page.evaluate( rulesPrintInPage ), apply: () => page.evaluate( applyTrialInPage, [ css, removed ] ),
+			undo: () => page.evaluate( undoTrialInPage ), wait: () => page.waitForTimeout( 100 ),
+		} );
+		const { before: m0, after: m1 } = t;
+		restored = restored && t.restored;
+		t.moving.forEach( ( n ) => moving.add( n ) );
 		const inScope = ( pairs ) => Object.fromEntries( Object.entries( pairs ).filter( ( [ n ] ) => scope.includes( n ) ) );
 		anchorAt[ w ] = { before: m0.pairs, after: m1.pairs };
 		before[ w ] = inScope( m0.pairs );
@@ -133,7 +135,7 @@ async function tryOne( { cand, attrs, session, pageOf, finders, widths, draft } 
 	const anchorY = anchorTops( { before: side( 'before' ), after: side( 'after' ), draft, anchors } );
 	const v = judgeTrial( { before, after, draft, blockX, anchorY } );
 	const pairs = v.pairs.map( ( p ) => ( { ...p, boxBefore: slim( before[ p.width ][ p.pair ] ), boxAfter: slim( after[ p.width ][ p.pair ] ), boxDraft: slim( draft[ p.width ]?.[ p.pair ] ) } ) );
-	return { verdict: v.verdict, delta: v.delta, sumTol: v.sumTol, worse: v.worse, scope: scoped.size, added: added.length, removed: removed.length, restored, pairs };
+	return { verdict: v.verdict, delta: v.delta, sumTol: v.sumTol, worse: v.worse, scope: scoped.size, added: added.length, removed: removed.length, restored, ...( moving.size ? { moving: [ ...moving ] } : {} ), pairs };
 }
 
 // Opens the trial for a surface's site: { envFile, envKey } names the secrets, walkerCfg is the surface's walker config

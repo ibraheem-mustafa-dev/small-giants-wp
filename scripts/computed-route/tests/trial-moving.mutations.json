@@ -1,0 +1,10 @@
+[
+	{"file": "lib/trial.mjs", "find": "names.filter( ( n ) => later.includes( n ) ).forEach( ( n ) => moving.add( n ) );", "replace": "", "why": "a drifting element stops the surface"},
+	{"file": "lib/trial.mjs", "find": "const later = movedPairs( t.end, await read() );", "replace": "const later = names;", "why": "everything that ends elsewhere counts as moving by itself"},
+	{"file": "lib/trial.mjs", "find": "if ( changed.length && t.undone ) {", "replace": "if ( changed.length ) {", "why": "a page the undo did not give back is tried again"},
+	{"file": "lib/trial.mjs", "find": "if ( changed.length && t.undone ) {", "replace": "if ( false ) {", "why": "a late picture stops the surface"},
+	{"file": "lib/trial.mjs", "find": "restored: t.undone && ! changed.length", "replace": "restored: ! changed.length", "why": "a change that moves no box is left in the page unseen"},
+	{"file": "lib/trial.mjs", "find": "restored: t.undone && ! changed.length", "replace": "restored: t.undone", "why": "a page that changed for good counts as given back"},
+	{"file": "lib/trial.mjs", "find": ".filter( ( [ n ] ) => ! moving.has( n ) ) ) } );", "replace": ") } );", "why": "a drifting element is judged"},
+	{"file": "lib/trial-run.mjs", "find": "restored = restored && t.restored;", "replace": "", "why": "the run ignores a page not given back"}
+]

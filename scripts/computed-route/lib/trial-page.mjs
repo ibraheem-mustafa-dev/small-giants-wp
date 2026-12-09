@@ -111,6 +111,26 @@ export function applyTrialInPage( [ css, remove ] ) {
 	return deleted.length;
 }
 
+// In-page: a fingerprint of every style rule the page holds, in order, to compare before a trial and after its undo.
+export function rulesPrintInPage() {
+	let n = 0;
+	let h = 5381;
+	for ( const s of document.styleSheets ) {
+		let list = [];
+		try {
+			list = [ ...s.cssRules ];
+		} catch {}
+		for ( const r of list ) {
+			const t = r.cssText;
+			n++;
+			for ( let i = 0; i < t.length; i++ ) {
+				h = ( Math.imul( h, 33 ) ^ t.charCodeAt( i ) ) >>> 0;
+			}
+		}
+	}
+	return `${ document.styleSheets.length }:${ n }:${ h }`;
+}
+
 export function undoTrialInPage() {
 	const t = window.__sgsTrial;
 	if ( ! t ) {

@@ -64,6 +64,45 @@ export function withWrite( attributes, write ) {
 	return out;
 }
 
+// The pair names whose measured box differs between two reads of the page ({ pairs: { [pair]: { box } } }).
+export const movedPairs = ( a, b ) => [ ...new Set( [ ...Object.keys( a.pairs ), ...Object.keys( b.pairs ) ] ) ].filter( ( n ) => JSON.stringify( a.pairs[ n ] ) !== JSON.stringify( b.pairs[ n ] ) );
+
+// One trial at one width: read, apply, read, undo, read. The undo gave the page back when its style rules are the ones it had (`rules()`,
+// a fingerprint); a page with other rules is never tried again. With the rules back, a pair that ends elsewhere than it began is read once more: one still on the move
+// moves by itself (an ornament a script drifts for ever), so the trial says nothing of it and it leaves both reads; any other may
+// have been moved by the page as it was read (a late picture), so the trial is made once more. read(), rules(), apply(), undo()
+// and wait() act on the page. Returns { before, after, restored, moving }: the two reads, whether the page was given back, the
+// pairs left out.
+export async function turnTrial( { read, rules, apply, undo, wait } ) {
+	const turn = async () => {
+		const had = await rules();
+		const before = await read();
+		await apply();
+		const after = await read();
+		await undo();
+		const end = await read();
+		return { before, after, end, undone: had === await rules() };
+	};
+	const moving = new Set();
+	let t = await turn();
+	const left = async () => {
+		const names = movedPairs( t.before, t.end );
+		if ( names.length ) {
+			await wait();
+			const later = movedPairs( t.end, await read() );
+			names.filter( ( n ) => later.includes( n ) ).forEach( ( n ) => moving.add( n ) );
+		}
+		return names.filter( ( n ) => ! moving.has( n ) );
+	};
+	let changed = await left();
+	if ( changed.length && t.undone ) {
+		t = await turn();
+		changed = await left();
+	}
+	const still = ( m ) => ( { ...m, pairs: Object.fromEntries( Object.entries( m.pairs ).filter( ( [ n ] ) => ! moving.has( n ) ) ) } );
+	return { before: still( t.before ), after: still( t.after ), restored: t.undone && ! changed.length, moving: [ ...moving ] };
+}
+
 // One pair's distance to the draft: width, height, left offset from the block, and top offset from an anchor the write
 // cannot move (both sides' page positions differ by whatever sits above, so only offsets are compared). pair: { box },
 // draft: { box }, blockX: each side's block left edge; anchorY: { live, draft }, each side's anchor top, or null when no
