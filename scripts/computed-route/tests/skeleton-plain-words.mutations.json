@@ -28,5 +28,6 @@
 	{ "file": "lib/skeleton-facts.mjs", "find": "openItems: openItems( path.join( repo, 'sites', String( client ), 'handoff' ), decisions.structural?.handoffOpenItems ),", "replace": "openItems: [],", "why": "the facts never read the client handoff's open items" },
 	{ "file": "lib/handoff-open-items.mjs", "find": "i < lines.length && ! /^##\\s/.test( lines[ i ] ); i++", "replace": "i < lines.length; i++", "why": "the open items run past their section into the next one" },
 	{ "file": "lib/handoff-open-items.mjs", "find": "items.find( ( it ) => it.quotes.some( ( q ) => w.includes( q ) ) ) || ", "replace": "", "why": "a phrase an open item quotes names no element" },
-	{ "file": "lib/handoff-open-items.mjs", "find": ".length >= spec.minSharedStems ) || null;", "replace": ".length >= 1 ) || null;", "why": "one shared word stem names an element" }
+	{ "file": "lib/handoff-open-items.mjs", "find": ".length >= spec.minSharedStems ) || null;", "replace": ".length >= 1 ) || null;", "why": "one shared word stem names an element" },
+	{ "file": "data/skeleton-decisions.json", "find": "\"minSharedStems\": 3,", "replace": "\"minSharedStems\": 2,", "why": "two shared word stems name an element" }
 ]

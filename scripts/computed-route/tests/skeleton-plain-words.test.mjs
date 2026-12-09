@@ -165,6 +165,7 @@ test( 'handoff open items: words the README\'s open items name are held back fro
 		box( [
 			E( 'div', { words: 'Prices and timings to be confirmed by Zainab.', style: 'font-size:13px', resolved: type( '13px' ) } ),
 			E( 'div', { words: 'Royal timings appear daily', style: 'font-size:13px', resolved: type( '13px' ) } ),
+			E( 'div', { words: 'Delivery prices shown at checkout', style: 'font-size:13px', resolved: type( '13px' ) } ),
 			E( 'span', { words: '1,200', resolved: type( '15px' ) } ),
 			E( 'span', { words: '£21.50', resolved: type( '15px' ) } ),
 			E( 'p', { words: 'Placeholder reviews, clearly marked until real ones arrive' } ),
@@ -182,6 +183,8 @@ test( 'handoff open items: words the README\'s open items name are held back fro
 	const para = byWords( r, 'Placeholder reviews, clearly marked until real ones arrive' );
 	assert.ok( para.confidence >= LOW && para.low, `a paragraph an open item quotes reaches the finaliser whatever its tag-map score (${ para.confidence })` );
 	assert.ok( para.candidates[ 0 ].evidence.some( ( t ) => /open item/.test( t ) ), 'the paragraph\'s row carries the open item as evidence' );
+	const two = byWords( r, 'Delivery prices shown at checkout' );
+	assert.ok( two.confidence >= LOW && ! two.low, 'negative control: a line sharing fewer than minSharedStems word stems with an item (delivery, prices) is site copy, not the note' );
 	const other = byWords( r, 'Boxes and cards for every week' );
 	assert.ok( other.confidence >= LOW && ! other.low && ! other.heldBy, 'negative control: a paragraph no open item names keeps its score' );
 	assert.ok( byWords( r, 'Royal timings appear daily' ).confidence >= LOW && ! byWords( r, 'Royal timings appear daily' ).low, 'negative control: words that match only a line outside the open items section (and one stem inside it) stay running text' );
