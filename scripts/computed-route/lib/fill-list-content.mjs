@@ -382,7 +382,7 @@ export function markItemChildren( { nodes, db, schemaOf } ) {
 // Fill's list pass over every node with a draft element. inventory: the surface's skeleton inventory (null when absent);
 // idxFor( component ): logicReader's reader; picturesOf( targetId ): the pictures the draft read found in a target's element. Writes into the tree and returns { writes, children: [{ index, nodes }],
 // unmapped, handover, notes }; the caller places `children` (applyChildren) once nothing else walks the tree.
-export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor = () => null, db, schemaOf, media = {}, pages = null, rootComponent = null, picturesOf = () => null, oneAtATime = currentItemRule(), snapshot = null } ) {
+export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor = () => null, db, schemaOf, media = {}, pages = null, rootComponent = null, picturesOf = () => null, oneAtATime = currentItemRule(), snapshot = null, linkOf = null } ) {
 	const out = { writes: [], children: [], unmapped: [], handover: [], notes: [] };
 	for ( const rec of nodes ) {
 		const root = rec.targets.find( ( t ) => '' === t.slot && t.finder?.tpl );
@@ -399,7 +399,7 @@ export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFo
 			out.unmapped.push( { node: ref, block: rec.name, slot: '', property: target.attr ?? '(items)', value: '', reason: `${ rec.name } holds a list and there is no fact record (run intake), so the draft's items are not read` } );
 			continue;
 		}
-		const list = listItems( { inventory, facts, rootKey: root.finder.tpl, rootComponent, idx: idxFor( parseTemplateKey( templateKeyOf( root.finder.tpl, rootComponent ) )?.dc ) } );
+		const list = listItems( { inventory, facts, rootKey: root.finder.tpl, rootComponent, idx: idxFor( parseTemplateKey( templateKeyOf( root.finder.tpl, rootComponent ) )?.dc ), linkOf } );
 		if ( ! list || ! list.items.length ) {
 			// A host whose children the skeleton built from the draft's own elements holds its items already.
 			if ( 'attr' === target.kind || list?.reason ) {

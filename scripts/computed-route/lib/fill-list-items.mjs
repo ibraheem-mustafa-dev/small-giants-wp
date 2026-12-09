@@ -181,7 +181,10 @@ export function loopContainer( o ) {
 }
 
 // The loop items the rendered inventory shows inside `rootKey`: the outermost loop inside the element whose copies print
-// fields of its own variable. null when the element holds no such loop.
+// fields of its own variable. null when the element holds no such loop. `o.linkOf( element )` (optional) is the site address
+// a draft element links to, or null (lib/draft-link.mjs::siteLinkResolver over its own href and click handler): a copy that
+// is itself a link to one page and prints no address field of its own (a tile whose click handler goes to the shop, `{{ b.go }}`)
+// takes that address as its `href` field.
 export function loopItems( o ) {
 	const l = loopOf( o );
 	if ( ! l ) {
@@ -215,6 +218,11 @@ export function loopItems( o ) {
 		// An image placeholder's words name the item only where nothing else in the copy does: no element of it shows words
 		// and no field it prints is a name (an aria-label or alt). Where the copy is named, its own name stays.
 		const parts = within( copy );
+		const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy ) : null;
+		if ( address ) {
+			fields.set( 'href', { name: 'href', image: false, text: false } );
+			item.href = address;
+		}
 		const named = parts.some( ( e ) => String( e.words ?? '' ).trim() || l.holes( e ).some( ( f ) => [ 'aria-label', 'alt' ].includes( f.attr ) ) );
 		for ( const f of named ? [] : parts.flatMap( ( e ) => l.placeholderHoles( e ).map( ( x ) => [ x, e ] ) ) ) {
 			const [ x, e ] = f;
@@ -326,6 +334,7 @@ export function currentFieldElements( { inventory, facts, rootKey, rootComponent
 
 // The list one element draws: its loop when the rendered inventory shows one, else its current-item display. idx: the
 // parsed logic of the element's draft file (null when the draft folder is not given).
-export function listItems( { inventory, facts, rootKey, rootComponent = null, idx = null } ) {
-	return loopItems( { inventory, facts, rootKey, rootComponent } ) ?? currentItems( { facts, rootKey, rootComponent, idx } );
+// `linkOf`: loopItems' element-to-address resolver.
+export function listItems( { inventory, facts, rootKey, rootComponent = null, idx = null, linkOf = null } ) {
+	return loopItems( { inventory, facts, rootKey, rootComponent, linkOf } ) ?? currentItems( { facts, rootKey, rootComponent, idx } );
 }

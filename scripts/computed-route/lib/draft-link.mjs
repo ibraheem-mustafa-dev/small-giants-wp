@@ -227,6 +227,17 @@ export const siteLinkResolver = ( ctx, rootComponent = null ) => ( href, e ) => 
 	return resolveDraftLink( href, ctx, { file: elementFile( e, rootComponent ), handler, loop: handlerLoop( e, handler ) } );
 };
 
+// The site address one draft element links to by itself, or null: its own href, else (a `#` or empty href) its own click
+// handler, read as siteLinkResolver reads it. Only a page address (`kind: 'address'`) counts: a list item Fill writes from a
+// loop copy that is a link (lib/fill-list-items.mjs::loopItems) takes it.
+export const elementAddress = ( ctx, rootComponent = null ) => {
+	const resolve = siteLinkResolver( ctx, rootComponent );
+	return ( e ) => {
+		const r = resolve( e?.attrs?.href ?? '', e );
+		return 'address' === r.kind ? r.value : null;
+	};
+};
+
 // The handover row of a link the draft makes by script that reaches no single page (`kind: 'none'`): `said` is what the draft
 // element is, `r.routes` the pages its handler reaches.
 export const nowhereRow = ( r, said ) => ( { owner: 'behaviour', kind: 'link', detail: `${ said }${ r.routes ? ` to one of ${ r.routes.map( ( x ) => `"${ x }"` ).join( ', ' ) } by the item it is clicked on` : '' }: destination not in the draft, url left empty` } );

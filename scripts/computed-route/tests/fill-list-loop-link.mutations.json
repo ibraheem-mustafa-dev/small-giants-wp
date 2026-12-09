@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy ) : null;",
+		"replace": "const address = null;",
+		"why": "a loop copy that is a link by its click handler gives its items no address again (the defect)"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy ) : null;",
+		"replace": "const address = o.linkOf ? o.linkOf( copy ) : null;",
+		"why": "a copy that prints its own address also takes the handler's"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "fields.set( 'href', { name: 'href', image: false, text: false } );",
+		"replace": "",
+		"why": "the address is in the item but no field names it, so no item key takes it"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "return loopItems( { inventory, facts, rootKey, rootComponent, linkOf } )",
+		"replace": "return loopItems( { inventory, facts, rootKey, rootComponent } )",
+		"why": "listItems drops the resolver"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "?.dc ), linkOf } );",
+		"replace": "?.dc ) } );",
+		"why": "Fill's list writer drops the resolver"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "return 'address' === r.kind ? r.value : null;",
+		"replace": "return r.value ?? null;",
+		"why": "an in-page anchor or external answer would count as a page address"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "const r = resolve( e?.attrs?.href ?? '', e );",
+		"replace": "const r = resolve( '', null );",
+		"why": "the element's own handler is not read"
+	}
+]
