@@ -76,7 +76,11 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 	const content = ( n ) => isField( n ) || null !== keyOf( n );
 	// Where the first field or step content sat among the form's children is where the steps go.
 	const before = host.innerBlocks.slice();
-	const at = Math.max( 0, before.findIndex( ( n ) => holds( n, content ) ) );
+	const found = before.findIndex( ( n ) => holds( n, content ) );
+	const at = Math.max( 0, found );
+	// The child the step content sat in: once the content is out, a wrapper still standing is the card's body (beside its header
+	// strip); a field or step content standing in the form itself moves into the steps.
+	const body = found >= 0 ? before[ found ] : null;
 	// The draft's own step navigation is the form's: absorbed, with every node inside it.
 	const chrome = stepChrome( { steps, rules: rules.formSteps, draftOf } );
 	takeWhere( host.innerBlocks, chrome.is ).forEach( ( n ) => {
@@ -122,6 +126,9 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 	// The children that sat before the anchor and are still here: the steps go after them.
 	const kept = before.slice( 0, at ).filter( ( n ) => host.innerBlocks.includes( n ) ).length;
 	host.innerBlocks.splice( kept, 0, ...made );
+	// A body wrapper still holding something (the Next / Back row) stands after the steps it framed: Fill moves its inset onto
+	// the form (lib/fill-form-inset.mjs), which the steps must sit in directly.
+	body && host.innerBlocks.includes( body ) && ( body.draftFormBody = true );
 	return form ? skeleton : [ host ];
 }
 

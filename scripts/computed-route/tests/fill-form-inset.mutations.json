@@ -1,0 +1,86 @@
+[
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "const body = kids.find( ( r ) => true === r.node?.draftFormBody );",
+		"replace": "const body = kids.find( ( r ) => 'sgs/form-step' !== r.name && r !== kids[ 0 ] );",
+		"why": "a form would take an inset from a child the steps never came out of"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "const f = { left: at( body, 'left' ), right: at( body, 'right' ), top: header ? at( header, 'top' ) : at( body, 'top' ), bottom: last ? at( body, 'bottom' ) : 0 };",
+		"replace": "const f = { left: 0, right: 0, top: header ? at( header, 'top' ) : at( body, 'top' ), bottom: last ? at( body, 'bottom' ) : 0 };",
+		"why": "the fields would sit at the card's edge again"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "top: header ? at( header, 'top' ) : at( body, 'top' ),",
+		"replace": "top: at( body, 'top' ),",
+		"why": "the card's top inset would be the body's gap, not the header strip's"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "bottom: last ? at( body, 'bottom' ) : 0 };",
+		"replace": "bottom: at( body, 'bottom' ) };",
+		"why": "a body standing before other children would give the card its bottom twice"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "const narrow = others.find( ( r ) => at( r, 'left' ) < f.left || at( r, 'right' ) < f.right );",
+		"replace": "const narrow = null;",
+		"why": "a child drawn edge to edge would be pushed inward"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "if ( [ ...others.flatMap( ( r ) => SIDES.map( ( s ) => at( r, s ) ) ), ...Object.values( f ) ].includes( null ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a rem or variable padding would be summed as a number"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "own.left -= f.left;",
+		"replace": "",
+		"why": "the header strip and the Next / Back row would be inset twice on the left"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "r === header && ( own.top = 0 );",
+		"replace": "",
+		"why": "the header strip would keep the top the form took"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "r === body && last && ( own.bottom = 0 );",
+		"replace": "",
+		"why": "the body would keep the bottom the form took"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "stepTop[ t ] = header ? at( body, 'top' ) : 0;",
+		"replace": "stepTop[ t ] = 0;",
+		"why": "the step's heading would sit against the header strip"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "if ( s && ( 'desktop' === t || SIDES.some( ( k ) => s[ k ] !== above[ k ] ) ) ) {",
+		"replace": "if ( s ) {",
+		"why": "a tier equal to the one above would be written again"
+	},
+	{
+		"file": "lib/fill-form-inset.mjs",
+		"find": "return m && ( m[ 2 ] || 0 === Number( m[ 1 ] ) ) ? Number( m[ 1 ] ) : null;",
+		"replace": "return m ? Number( m[ 1 ] ) : 0;",
+		"why": "a padding not in px would be read as a number"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "body && host.innerBlocks.includes( body ) && ( body.draftFormBody = true );",
+		"replace": "",
+		"why": "Fill would never find the body wrapper"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const body = found >= 0 ? before[ found ] : null;",
+		"replace": "const body = before[ at ] || null;",
+		"why": "a form whose children hold no step content would have its first child marked as the body"
+	}
+]
