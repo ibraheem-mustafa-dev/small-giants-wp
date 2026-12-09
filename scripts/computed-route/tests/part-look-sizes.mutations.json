@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "return { value: 'string' === typeof value ? value : pxText( value ) };",
-		"replace": "return { value: pxText( value ) };",
+		"find": "\t\t\tif ( 'string' === typeof value ) {\n\t\t\t\treturn { value };\n\t\t\t}\n\t\t\treturn { value: SLIDERS",
+		"replace": "\t\t\treturn { value: SLIDERS",
 		"why": "100% is written as a broken pixel length"
 	},
 	{
@@ -220,5 +220,107 @@
 		"find": "( gs ) => narrows( lastCompound( child[ 1 ] ), lastCompound( gs ) ) )",
 		"replace": "( gs ) => narrows( lastCompound( child[ 1 ] ), gs ) )",
 		"why": "the grid's own selector is compared whole"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "const attr = 'svg' === el.localName ?",
+		"replace": "const attr = true ?",
+		"why": "an image's own width attribute (its file's pixel size) is read as a stated size"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "const attr = 'svg' === el.localName ?",
+		"replace": "const attr = false ?",
+		"why": "an svg's width attribute is never a stated size"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "/^(\\d+(?:\\.\\d+)?)(?:px)?$/.exec(",
+		"replace": "/^(\\d+)(?:px)?$/.exec(",
+		"why": "a fractional svg size is not read"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "/^(\\d+(?:\\.\\d+)?)(?:px)?$/.exec(",
+		"replace": "/^(\\d+(?:\\.\\d+)?)$/.exec(",
+		"why": "an svg size written in px is not read"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "/^(\\d+(?:\\.\\d+)?)(?:px)?$/.exec(",
+		"replace": "/^(\\d+(?:\\.\\d+)?)(?:px)?/.exec(",
+		"why": "a percentage svg width is read as px"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "return attr ? `${ attr[ 1 ] }px` : '';",
+		"replace": "return attr ? attr[ 0 ] : '';",
+		"why": "a plain-number svg size is written without its unit"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "return attr ? `${ attr[ 1 ] }px` : '';",
+		"replace": "return '';",
+		"why": "an svg's size attribute is dropped"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const row = 1 < together.length && 1 === kinds.size && ! kinds.has( undefined ) ? { ...stored, css_property: together[ 0 ] } : stored;",
+		"replace": "const row = stored;",
+		"why": "a setting that paints height and width together stays unread"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "1 < together.length && 1 === kinds.size && ! kinds.has( undefined ) ?",
+		"replace": "1 < together.length && ! kinds.has( undefined ) ?",
+		"why": "a setting painting looks of different kinds is read as its first"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "1 < together.length && 1 === kinds.size && ! kinds.has( undefined ) ?",
+		"replace": "1 < together.length && 1 === kinds.size ?",
+		"why": "a setting painting properties the route has no kind for is reported under its first property alone"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return WIDTHS.some( ( w ) => ! samePrimitive( other[ w ], perWidth[ w ] ) );",
+		"replace": "return ! samePrimitive( other[ 1440 ], perWidth[ 1440 ] );",
+		"why": "a difference at a narrower width is not seen"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return WIDTHS.some( ( w ) => ! samePrimitive( other[ w ], perWidth[ w ] ) );",
+		"replace": "return false;",
+		"why": "two different sizes write the first"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "mark( row, 'not-written', `the draft states different values for the properties the setting paints together (${ stored.css_property })`, { code: 'splitLook' } );\n\t\t\t\tcontinue;",
+		"replace": "mark( row, 'not-written', `the draft states different values for the properties the setting paints together (${ stored.css_property })`, { code: 'splitLook' } );",
+		"why": "a split look is still written"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "value, part, property: stored.css_property, draft, defaultNotRead: true,",
+		"replace": "value, part, property: row.css_property, draft, defaultNotRead: true,",
+		"why": "the write names only the first property the setting paints"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return { value: SLIDERS.has( row.inspector_control_type ) ? round( value ) : pxText( value ) };",
+		"replace": "return { value: pxText( value ) };",
+		"why": "a slider's size is written with its unit, which the block drops"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return { value: SLIDERS.has( row.inspector_control_type ) ? round( value ) : pxText( value ) };",
+		"replace": "return { value: round( value ) };",
+		"why": "a text length setting is written a bare number"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const SLIDERS = new Set( [ 'RangeControl', 'NumberControl' ] );",
+		"replace": "const SLIDERS = new Set( [ 'RangeControl' ] );",
+		"why": "a number field's size is written with its unit"
 	}
 ]

@@ -192,3 +192,53 @@ test( 'negative control: a row of copies, a lone copy and a copy with its own ma
 	const padding = run( [ row( 'stepPadding', 'padding', 'card' ) ], { card: all( { 'stack:gap': '40px' } ) } );
 	assert.deepEqual( writeOf( padding, 'stepPadding' ).value, { desktop: { top: '0px', right: '0px', bottom: '0px', left: '0px' } } );
 } );
+
+// A drawing's stated size: an icon drawn `<svg width="18" height="18">` with no CSS size states 18px (the header bag's glyph), while
+// a stylesheet size still wins and an image's own width and height attributes (the file's pixel size) state nothing.
+async function readGlyph( html ) {
+	await page.setContent( `<!doctype html><body style="margin:0">${ html }</body>` );
+	const found = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { glyph: { from: 'page', match: { tag: [ 'svg', 'img' ] } } } }, names: [ 'glyph' ], props: READ_PROPS, pages: {} } );
+	return [ found.glyph[ 0 ].styles[ 'decl:width' ], found.glyph[ 0 ].styles[ 'decl:height' ] ];
+}
+
+test( 'MUST FAIL: an svg\'s width and height attributes are the size the draft states for it', async () => {
+	assert.deepEqual( await readGlyph( '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>' ), [ '18px', '18px' ] );
+	assert.deepEqual( await readGlyph( '<svg width="20px" height="16.5" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>' ), [ '20px', '16.5px' ] );
+} );
+
+test( 'negative control: a stylesheet size wins over the attribute, and a percentage, a missing attribute or an image states nothing', async () => {
+	assert.deepEqual( await readGlyph( '<style>svg{width:24px;height:24px}</style><svg width="18" height="18"></svg>' ), [ '24px', '24px' ] );
+	assert.deepEqual( await readGlyph( '<svg width="100%" viewBox="0 0 24 24"></svg>' ), [ '', '' ] );
+	assert.deepEqual( await readGlyph( '<img width="1200" height="800" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">' ), [ '', '' ] );
+} );
+
+// A setting that paints two sizes at once (an icon's `height,width`, the header bag's glyph drawn `<svg width="18" height="18">`)
+// writes the size the draft states for both, and nothing where the two differ; a setting that paints looks of different kinds stays
+// unread. Planted rows and readings.
+const glyph = ( w, h ) => all( { width: w, height: h, 'decl:width': w, 'decl:height': h } );
+
+test( 'MUST FAIL: a height,width setting writes the one size the draft states for both', () => {
+	const out = run( [ row( 'iconSize', 'height,width', 'iconGlyph' ) ], { iconGlyph: glyph( '18px', '18px' ) } );
+	const w = writeOf( out, 'iconSize' );
+	assert.deepEqual( w?.value, { desktop: '18px' }, 'a text length setting holds the length with its unit' );
+	assert.equal( w.property, 'height,width', 'the write names every property the setting paints' );
+	const phone = run( [ row( 'iconSize', 'height,width', 'iconGlyph', { inspector_control_type: 'RangeControl' } ) ], { iconGlyph: at( { 1440: glyph( '24px', '24px' )[ 1440 ][ 0 ].styles, 768: glyph( '24px', '24px' )[ 1440 ][ 0 ].styles, 375: glyph( '18px', '18px' )[ 1440 ][ 0 ].styles } ) } );
+	assert.deepEqual( writeOf( phone, 'iconSize' )?.value, { desktop: 24, mobile: 18 }, 'a slider holds a bare number of pixels' );
+	const field = run( [ row( 'aWidth', 'width', 'box', { inspector_control_type: 'NumberControl' } ) ], { box: all( { width: '120px', 'decl:width': '120px' } ) } );
+	assert.deepEqual( writeOf( field, 'aWidth' )?.value, { desktop: 120 }, 'so does a number field' );
+	const whole = run( [ row( 'aMaxWidth', 'max-width', 'box', { inspector_control_type: 'RangeControl' } ) ], { box: all( { 'max-width': '100vw', width: '1440px', 'decl:max-width': '100vw', 'decl:width': '100vw' } ) } );
+	assert.deepEqual( writeOf( whole, 'aMaxWidth' )?.value, { desktop: '100%' }, 'a percentage stays text' );
+} );
+
+test( 'negative control: a height,width setting whose two sizes differ at any width writes nothing, and mixed kinds stay unread', () => {
+	const wide = run( [ row( 'iconSize', 'height,width', 'iconGlyph' ) ], { iconGlyph: glyph( '24px', '18px' ) } );
+	assert.equal( writeOf( wide, 'iconSize' ), undefined );
+	assert.equal( wide.settings.iconSize.code, 'splitLook' );
+	const one = glyph( '18px', '18px' )[ 1440 ][ 0 ].styles;
+	const phoneOnly = run( [ row( 'iconSize', 'height,width', 'iconGlyph' ) ], { iconGlyph: at( { 1440: one, 768: one, 375: { ...one, height: '20px', 'decl:height': '20px' } } ) } );
+	assert.equal( writeOf( phoneOnly, 'iconSize' ), undefined, 'a difference at one width is a difference' );
+	const mixed = run( [ row( 'aBorder', 'border-color,border-style,border-width', 'box' ) ], { box: all( { 'border-top-color': 'rgb(0, 0, 0)', 'border-top-style': 'solid', 'border-top-width': '1px' } ) } );
+	assert.equal( mixed.settings.aBorder.code, 'unsupported' );
+	const kindless = run( [ row( 'aMotion', 'transition,transition-duration', 'box' ) ], { box: all( {} ) } );
+	assert.equal( kindless.settings.aMotion.reason, 'transition,transition-duration is not a look the route reads' );
+} );

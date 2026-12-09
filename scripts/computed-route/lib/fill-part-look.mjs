@@ -49,6 +49,8 @@ const FAMILY = {
 	'box-shadow': 'shadow',
 };
 const SIZES = new Set( [ 'width', 'height', 'min-width', 'min-height', 'max-width' ] );
+// The editor controls that store a bare number (a size in px with no unit).
+const SLIDERS = new Set( [ 'RangeControl', 'NumberControl' ] );
 const PX = /^-?[\d.]+px$/;
 // A max-width the draft states against the viewport (100vw, 92vw, 100%): the element's own width is the size the draft chose.
 const VIEWPORT_CAP = /^(\d+(\.\d+)?vw|100%)$/;
@@ -347,8 +349,12 @@ export function toSetting( row, value, ctx ) {
 			return { value: round( value ), extra };
 		}
 		case 'length':
-			// A width of the whole viewport is held as 100% (statedSize); every other length is a number of pixels.
-			return { value: 'string' === typeof value ? value : pxText( value ) };
+			// A width of the whole viewport is held as 100% (statedSize); every other length is a number of pixels, held bare by a
+			// setting edited with a slider or number field (the framework database's inspector_control_type: the cart's iconSize).
+			if ( 'string' === typeof value ) {
+				return { value };
+			}
+			return { value: SLIDERS.has( row.inspector_control_type ) ? round( value ) : pxText( value ) };
 		case 'box':
 			// A text setting holds one length for every side (`2px`): the four sides are written as one where they agree.
 			if ( 'string' === row.attr_type ) {
@@ -554,7 +560,12 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 			continue;
 		}
-		for ( const row of partLook ) {
+		for ( const stored of partLook ) {
+			// A setting that paints several properties of one kind at once (an icon's `height,width`) is read as its first, and
+			// written only where the draft states the same value for every one of them.
+			const together = String( stored.css_property ).split( ',' );
+			const kinds = new Set( together.map( ( p ) => FAMILY[ p ] ) );
+			const row = 1 < together.length && 1 === kinds.size && ! kinds.has( undefined ) ? { ...stored, css_property: together[ 0 ] } : stored;
 			const fam = FAMILY[ row.css_property ];
 			if ( ! fam || 'boolean' === row.attr_type ) {
 				out.unsupported[ row.css_property ] = ( out.unsupported[ row.css_property ] || 0 ) + 1;
@@ -570,6 +581,15 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			if ( conflicts.length ) {
 				out.conflicts.push( { part, attr: row.attr_name, property: row.css_property, conflicts } );
 				mark( row, 'not-written', 'the part\'s instances differ', { code: 'conflict' } );
+				continue;
+			}
+			// (a property whose instances differ reads undefined at that width, so it differs from the first's value there)
+			const split = together.slice( 1 ).some( ( p ) => {
+				const other = readPart( p, instances, { ...stored, css_property: p }, !! force?.has( row.attr_name ), policy ).perWidth;
+				return WIDTHS.some( ( w ) => ! samePrimitive( other[ w ], perWidth[ w ] ) );
+			} );
+			if ( split ) {
+				mark( row, 'not-written', `the draft states different values for the properties the setting paints together (${ stored.css_property })`, { code: 'splitLook' } );
 				continue;
 			}
 			const t = tiersFor( row, perWidth );
@@ -608,7 +628,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			const fault = faultOf( row.attr_name );
 			const pairedColour = 'shadow' === fam ? Object.keys( extra )[ 0 ] : undefined;
 			const draft = Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ] ) );
-			out.writes.push( { attr: row.attr_name, value, part, property: row.css_property, draft, defaultNotRead: true, ...( pairedColour ? { pairedColour } : {} ), ...( fault ? { knownFault: fault } : {} ), ...( t.widthVaries ? { widthVaries: true } : {} ) } );
+			out.writes.push( { attr: row.attr_name, value, part, property: stored.css_property, draft, defaultNotRead: true, ...( pairedColour ? { pairedColour } : {} ), ...( fault ? { knownFault: fault } : {} ), ...( t.widthVaries ? { widthVaries: true } : {} ) } );
 			for ( const [ attr, v ] of Object.entries( extra ) ) {
 				out.writes.push( { attr, value: v, part, property: `${ row.css_property } (companion of ${ row.attr_name })`, draft, companionOf: row.attr_name, defaultNotRead: true } );
 			}

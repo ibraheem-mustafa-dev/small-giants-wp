@@ -638,7 +638,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		return done;
 	}
 
-	// What the draft's own code states for a size property on the element (its inline style, else a stylesheet rule that matches it);
+	// What the draft's own code states for a size property on the element (its inline style, else a stylesheet rule that matches it, else an svg's size attribute);
 	// '' when the draft states none, so the computed size is the layout's and not the draft's look.
 	const declared = ( el, prop ) => {
 		const inline = el.style.getPropertyValue( prop );
@@ -658,7 +658,10 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 				}
 			}
 		}
-		return '';
+		// An svg's presentation attribute of the property's name (`<svg width="18">`), in px or a plain number. An image's width and
+		// height attributes are its file's pixel size, not a size the draft states.
+		const attr = 'svg' === el.localName ? /^(\d+(?:\.\d+)?)(?:px)?$/.exec( ( el.getAttribute( prop ) || '' ).trim() ) : null;
+		return attr ? `${ attr[ 1 ] }px` : '';
 	};
 	const SIZES = [ 'width', 'height', 'min-width', 'min-height', 'max-width', 'flex-basis', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ];
 	// A form control does not inherit its font: with no font family the draft's code states for it (inline, a matching rule, or
