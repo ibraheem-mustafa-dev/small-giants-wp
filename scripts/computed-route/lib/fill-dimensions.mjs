@@ -42,6 +42,7 @@ import { centredLine, CENTRED_ROWS, boxKey } from './fill-centred-line.mjs';
 import { paintedProps } from './css-families.mjs';
 import { inlineBox, INLINE_LEVEL } from './fill-inline-box.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { nextId } from './ledger.mjs';
 
 const LOGICAL = { 'block-size': 'height', 'inline-size': 'width', 'min-block-size': 'min-height', 'min-inline-size': 'min-width', 'max-block-size': 'max-height', 'max-inline-size': 'max-width' };
 // The size family: physical name -> { kind: exact | min | max, axis: h | w }.
@@ -159,8 +160,6 @@ const interactive = ( reads, target, w ) => {
 	const r = reads.widths?.[ w ]?.[ target.id ];
 	return !! r && ( INTERACTIVE_TAGS.has( r.tag ) || !! r.href || 'button' === r.styles?.role );
 };
-
-const nextId = ( entries ) => `D-${ 1 + Math.max( 0, ...entries.map( ( e ) => Number( String( e.id ).replace( /^D-/, '' ) ) || 0 ) ) }`;
 
 export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), resolver } ) {
 	const out = { writes: [], unmapped: [], answered: [], notes: [], ledger: [] };

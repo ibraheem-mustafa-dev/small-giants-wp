@@ -13,7 +13,7 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "\t\tr.decided && ( node.decided = r.decided );\n",
+		"find": "r.decided && ( node.decided = { ...node.decided, ...r.decided } );",
 		"replace": "",
 		"why": "the node never carries the decided settings"
 	},

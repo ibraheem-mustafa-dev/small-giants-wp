@@ -2,7 +2,7 @@
 // Phase 2 site run (Spec 48, plan 2026-10-23-cloning-tool-completion, Phase 2 step 4 and 5): every surface of one client
 // through inventory, skeleton propose, Fill, the build's dry run, the build, Solve, the applier, the shop look and the parity walk, with one status
 // line per surface. A failed surface is logged and the run goes on. The draft folder is served once, from a process of its own
-// (lib/draft.mjs::serveDraftApart, so a surface proposed on this thread never stalls another's draft load), and each page surface opens at
+// (lib/draft.mjs::serveDraftApart), and surfaces are proposed on a thread of their own (lib/propose-apart.mjs), so neither stalls another surface's browser read; each page surface opens at
 // its hash route.
 // A surface's inventory root and opener come from its intake skeleton record: a surface that exists only while a draft state
 // holds (record `root.viaState`) takes the inventory intake saved with that state open
@@ -76,7 +76,8 @@ import { readInventory } from './lib/skeleton-inventory.mjs';
 import { handoffRecords } from './lib/skeleton-reveal.mjs';
 import { inventoryBranches } from './lib/skeleton-data-branches.mjs';
 import { permalinkOf } from './lib/fill-route.mjs';
-import { skeletonPaths, inventoryStrips, proposeSurface } from './skeleton.mjs';
+import { skeletonPaths, inventoryStrips } from './skeleton.mjs';
+import { proposeApart } from './lib/propose-apart.mjs';
 import { allowMissingPaintArg, allowMissingPaintArgs } from './lib/paint-gate.mjs';
 import { routeHash, withRoute } from './lib/fill-open.mjs';
 import { isStatePage, stateRouteHash } from './lib/state-route.mjs';
@@ -487,6 +488,9 @@ async function siteRun( argv, openRecord ) {
 	// One draft server per draft file, serving that file as its index (a page-file draft has one file per page; a hash or
 	// state-page draft names one entry file for every surface).
 	const servers = new Map();
+	// Proposals run one at a time on a thread of their own: one that builds missing looks waits minutes for the builder, and on this thread
+	// it would stop every other surface's browser read until it timed out (lib/propose-apart.mjs).
+	const proposer = proposeApart();
 	const serverFor = ( entry ) => {
 		const id = `${ entry.draftDir }|${ entry.draftIndex }`;
 		servers.has( id ) || servers.set( id, serveDraftApart( assertDraftPage( path.join( REPO, entry.draftDir ), entry.draftIndex ), { index: entry.draftIndex } ) );
@@ -569,9 +573,8 @@ async function siteRun( argv, openRecord ) {
 		if ( wooPage ) {
 			return void await endWooPage( step );
 		}
-		if ( ! await step( 'propose', async () => {
-			const r = proposeSurface( { client, surface: key, allowMissingPaint, site, runLedger: ledger } );
-			return proposeDetail( r, { strict } );
+		if ( ! await step( 'propose', async ( waits ) => {
+			return proposeDetail( await proposer.propose( { client, surface: key, allowMissingPaint, site, runLedger: ledger.file }, waits ), { strict } );
 		} ) ) {
 			return;
 		}
@@ -938,6 +941,7 @@ async function siteRun( argv, openRecord ) {
 	} finally {
 		Object.hasOwn( shown, 'order-confirmation' ) && console.log( `test orders deleted: ${ String( runPhp( deleteTestOrdersPhp() ) ).trim().split( /\r?\n/ ).pop() }` );
 		await Promise.all( [ ...servers.values() ].map( async ( x ) => ( await x ).close() ) );
+		await proposer.close();
 	}
 	// PF11: the run ends by ranking every page's open walker rows (lib/site-run-rank.mjs), then the gate chain turns the ranked top rows into gaps.json and the framework backlog merges the F rows.
 	if ( stages.includes( 'walk' ) ) {

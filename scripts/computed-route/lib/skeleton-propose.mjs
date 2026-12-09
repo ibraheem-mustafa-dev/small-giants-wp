@@ -347,7 +347,14 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			row.slots = slots;
 		}
 		// A setting the rule chose from the draft's structure (a word-only item style): no styling answer of Fill changes it.
-		r.decided && ( node.decided = r.decided );
+		// So does any setting a rule gave the block that the database says paints CSS (a strip's layout): a skeleton's attributes hold none (lint.mjs::lintSkeleton).
+		const paints = r.rule ? Object.keys( node.attributes ).filter( ( k ) => facts.attr( block, k )?.css_property ) : [];
+		if ( paints.length ) {
+			const { attributes } = node;
+			node.attributes = Object.fromEntries( Object.entries( attributes ).filter( ( [ k ] ) => ! paints.includes( k ) ) );
+			node.decided = Object.fromEntries( paints.map( ( k ) => [ k, attributes[ k ] ] ) );
+		}
+		r.decided && ( node.decided = { ...node.decided, ...r.decided } );
 		// A block whose own alternative takes over below a site option's width (the shop's filter rail becomes the theme's drawer
 		// below sgs_shop_filter_drawer_breakpoint): a node field, never a block attribute. The width gate (lib/fill-width-gate.mjs)
 		// writes no hide flag on it, and the site build writes the draft's breakpoint (`value`) to the option.

@@ -42,7 +42,7 @@ test( 'the paint gate names the client and its site look command in its advice',
 } );
 
 test( 'MUST FAIL: site-run passes its own --site to the propose stage and to Fill', () => {
-	assert.match( src( 'site-run.mjs' ), /proposeSurface\( \{ client, surface: key, allowMissingPaint, site, runLedger: ledger \} \)/ );
+	assert.match( src( 'site-run.mjs' ), /proposer\.propose\( \{ client, surface: key, allowMissingPaint, site, runLedger: ledger\.file \}, waits \)/ );
 	assert.match( src( 'site-run.mjs' ), /'--site', site, '--allow-external'/ );
 } );
 

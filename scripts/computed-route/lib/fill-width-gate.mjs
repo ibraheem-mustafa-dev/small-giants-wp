@@ -27,6 +27,7 @@ import { templateKeyOf, templateKeyOfSelector } from './fact-key.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
 import { PRESENT } from './fill-read.mjs';
 import { thresholdsOf } from './skeleton-context.mjs';
+import { nextId } from './ledger.mjs';
 import path from 'node:path';
 
 export const TIERS = [ 768, 1024 ];
@@ -229,8 +230,7 @@ export function snapEntry( { scope, ref, snap, entries, date } ) {
 	if ( entries.some( ( e ) => e.node === ref && 'breakpoint' === e.property && e.reason === reason ) ) {
 		return null;
 	}
-	const next = 1 + Math.max( 0, ...entries.map( ( e ) => Number( String( e.id ).replace( /^D-/, '' ) ) || 0 ) );
-	return { id: `D-${ next }`, scope, node: ref, state: '*', property: 'breakpoint', expected: { rule: 'breakpoint-snap' }, reason, decided: `${ date } FR-48-50`, snap };
+	return { id: nextId( entries ), scope, node: ref, state: '*', property: 'breakpoint', expected: { rule: 'breakpoint-snap' }, reason, decided: `${ date } FR-48-50`, snap };
 }
 
 // The widths a skeleton node's content is shown at, or null when nothing gates it. A width-variant instance (the skeleton

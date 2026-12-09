@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { replaceFile, withFileLock } from './file-lock.mjs';
 
 // Rule names an entry may use instead of a value, each with its meaning. An unknown rule name fails the run.
 export const RULES = {
@@ -163,12 +164,11 @@ export function entryFromRow( report, rowId, { reason, scope, entries, source = 
 		for ( const p of Object.values( run.pairs || {} ) ) {
 			const d = ( p.diffs || [] ).find( ( x ) => x.id === rowId );
 			if ( d ) {
-				const next = 1 + Math.max( 0, ...entries.map( ( e ) => Number( String( e.id ).replace( /^D-/, '' ) ) || 0 ) );
 				const node = d.ref || ( d.block ? 'sgs/' + d.block.replace( /^sgs-/, '' ) : '*' );
 				if ( everyProperty && '*' === node ) {
 					throw new Error( `row ${ rowId } names no node, so it cannot cover every property` );
 				}
-				return { id: `D-${ next }`, scope, node, state: run.state, property: everyProperty ? '*' : d.key,
+				return { id: nextId( entries ), scope, node, state: run.state, property: everyProperty ? '*' : d.key,
 					...( everyWidth ? {} : { widths: [ run.width ] } ), ...( scoped && null != d.path ? { path: d.path } : {} ), expected: rule || everyProperty ? { rule: rule || 'bean-choice' } : { value: String( d.live ) },
 					reason, decided: `${ new Date().toISOString().slice( 0, 10 ) } ${ source }` };
 			}
@@ -221,22 +221,36 @@ export function judgeIndependent( entries, diff, { state } ) {
 }
 
 // Adds new entries (the width gate's `breakpoint-snap` entries) to the ledger file, leaving out any the ledger already holds
-// (the same node, property, rule and reason), so a re-run adds nothing. Returns the entries it added.
+// (the same node, property, rule and reason), so a re-run adds nothing. Several surfaces Fill at once into the one client file,
+// so it is read and written under a lock, and an entry whose number another surface took meanwhile gets the next free one.
+// Returns the entries it added.
 export function addEntries( file, entries ) {
-	const held = load( file );
-	const same = ( a, b ) => a.node === b.node && a.property === b.property && a.expected?.rule === b.expected?.rule && a.reason === b.reason;
-	const fresh = [];
-	for ( const e of entries ) {
-		if ( ! [ ...held, ...fresh ].some( ( x ) => same( x, e ) ) ) {
-			fresh.push( e );
-		}
+	if ( ! entries.length ) {
+		return [];
 	}
-	fresh.length && save( file, [ ...held, ...fresh ] );
-	return fresh;
+	return withFileLock( `${ file }.lock`, () => {
+		const held = load( file );
+		const same = ( a, b ) => a.node === b.node && a.property === b.property && a.expected?.rule === b.expected?.rule && a.reason === b.reason;
+		const fresh = [];
+		for ( const e of entries ) {
+			const all = [ ...held, ...fresh ];
+			if ( ! all.some( ( x ) => same( x, e ) ) ) {
+				fresh.push( all.some( ( x ) => x.id === e.id ) ? { ...e, id: nextId( all ) } : e );
+			}
+		}
+		fresh.length && save( file, [ ...held, ...fresh ] );
+		return fresh;
+	} );
 }
 
+// The number after the highest the entries hold.
+export const nextId = ( entries ) => `D-${ 1 + Math.max( 0, ...entries.map( ( e ) => Number( String( e.id ).replace( /^D-/, '' ) ) || 0 ) ) }`;
+
+// Written whole beside the file and then put in its place, so a surface reading the list never sees half of it.
 export function save( file, entries ) {
 	validate( entries );
 	fs.mkdirSync( path.dirname( file ), { recursive: true } );
-	fs.writeFileSync( file, JSON.stringify( entries, null, 2 ) + '\n' );
+	const tmp = `${ file }.${ process.pid }.tmp`;
+	fs.writeFileSync( tmp, JSON.stringify( entries, null, 2 ) + '\n' );
+	replaceFile( tmp, file );
 }

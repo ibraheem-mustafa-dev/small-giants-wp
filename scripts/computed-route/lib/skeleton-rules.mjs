@@ -1501,7 +1501,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const size = logos && sizeRule ? tileCount( { tiles: squareTile( kidsB[ 0 ] ), viewport: boxWidths( m.byKey[ e.parentKey ] ), gap: stripGap( e.attrs?.style ) } ) : null;
 			const sizeDecided = size ? { [ sizeRule.count ]: size.columns, ...Object.fromEntries( Object.entries( size.caps ).map( ( [ device, cap ] ) => [ sizeRule.cap[ device ], cap ] ) ) } : {};
 			const decided = { ...( painted ? { [ T2.layout.setting ]: T2.layout.value } : {} ), ...sizeDecided };
-			return v( 'marquee', logos ? { block: R.marquee?.logoBlock, attributes: labelled ? { ...L.attributes, ...( painted ? { [ T2.setting ]: true, [ T2.layout.setting ]: T2.layout.value } : {} ) } : {}, absorb: true, ...( painted ? { firstItem: kidsB[ 0 ].key } : {} ), ...( Object.keys( decided ).length ? { decided } : {} ), handover: { owner: 'content-page', kind: 'presence', detail: 'the brand logos: add each logo image to the strip' } } : { block: R.marquee?.itemBlock, attributes: {}, absorb: true } );
+			return v( 'marquee', logos ? { block: R.marquee?.logoBlock, attributes: labelled ? { ...L.attributes, ...( painted ? { [ T2.setting ]: true } : {} ) } : {}, absorb: true, ...( painted ? { firstItem: kidsB[ 0 ].key } : {} ), ...( Object.keys( decided ).length ? { decided } : {} ), handover: { owner: 'content-page', kind: 'presence', detail: 'the brand logos: add each logo image to the strip' } } : { block: R.marquee?.itemBlock, attributes: {}, absorb: true } );
 		},
 		// A row of short non-interactive labels, each with at most a glyph, is a trust bar (its badges are its items).
 		( { e, kidsB } ) => {

@@ -18,8 +18,8 @@ const node = ( o ) => find( run( strip( ...( o.args || [ PAINTED ] ) ), LOGIC, {
 
 test( 'MUST FAIL: a painted labelled tile makes the strip a name tile and its first tile is read at the tile settings', () => {
 	const n = node( {} );
-	assert.deepEqual( n.attributes, { brandDisplay: 'logo-else-text', brandTextTile: true, logoLayout: 'tiles' }, 'the row layout draws no tile, so the rule sets the tile layout' );
-	assert.equal( n.decided.logoLayout, 'tiles', 'and owns it: a lone max-width read must never turn the layout to row' );
+	assert.deepEqual( n.attributes, { brandDisplay: 'logo-else-text', brandTextTile: true }, 'the tile layout paints, so it is no skeleton attribute' );
+	assert.equal( n.decided.logoLayout, 'tiles', 'the row layout draws no tile, so the rule sets the tile layout and owns it: a lone max-width read must never turn the layout to row' );
 	const SET = TILE.split( ' > ' ).slice( 0, -1 ).join( ' > ' );
 	assert.deepEqual( Object.keys( n.draftSlots ), [ TILE, SET ], 'the six tile settings share one calibrated slot, the first tile; the strip set of tiles is the draft element laying them out' );
 	assert.ok( n.draftSlots[ TILE ], 'the slot names the draft tile' );

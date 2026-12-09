@@ -8,6 +8,9 @@
 	"census-conservation.test.mjs": {
 		"census.mjs": "reads a fixture client's qa reports under SGS_REPO_ROOT (a temporary folder) and the framework DB; its only browser use is the local draft server"
 	},
+	"file-lock.test.mjs": {
+		"ledger.mjs": "the name is lib/ledger.mjs, not the command: six processes call its addEntries on one file in a temporary folder, which reads and writes that file and reaches no site"
+	},
 	"fill-census.test.mjs": {
 		"census.mjs": "reads a fixture client's qa reports under SGS_REPO_ROOT (a temporary folder) and the framework DB; its only browser use is the local draft server"
 	},

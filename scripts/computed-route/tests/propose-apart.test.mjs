@@ -1,0 +1,50 @@
+// lib/propose-apart.mjs: a site run's proposals run on their own thread, so a slow one never stalls the run's other surfaces.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { proposeApart } from '../lib/propose-apart.mjs';
+
+// The answer, or a failed test after 8 s: a proposal nobody answers must turn the test red, not leave it waiting.
+const answered = ( promise ) => {
+	let timer;
+	return Promise.race( [ promise, new Promise( ( _, reject ) => ( timer = setTimeout( () => reject( new Error( 'no answer' ) ), 8000 ) ) ) ] ).finally( () => clearTimeout( timer ) );
+};
+const from = new URL( './fixtures/propose-apart-stub.mjs', import.meta.url ).href;
+
+test( 'MUST FAIL: a proposal that blocks leaves the run\'s thread free, and two asked together run one after the other with the wait recorded', async ( t ) => {
+	const p = proposeApart( { from } );
+	t.after( () => p.close() );
+	let ticks = 0;
+	const timer = setInterval( () => ticks++, 20 );
+	const first = { ms: 0 };
+	const second = { ms: 0 };
+	const [ a, b ] = await Promise.all( [ p.propose( { surface: 'a', runLedger: 'C:/x/run.jsonl' }, first ), p.propose( { surface: 'b', runLedger: null }, second ) ] );
+	clearInterval( timer );
+	assert.ok( ticks >= 10, `the run's own timers kept firing (${ ticks })` );
+	assert.deepEqual( a, { proposal: { counts: { skeletonNodes: 5, low: 1 } }, problems: [ 'a', 'true', 'C:/x/run.jsonl', 'true' ] } );
+	assert.deepEqual( b.problems, [ 'b', 'true', 'null', 'true' ] );
+	assert.ok( second.ms - first.ms >= 350, `the second waited for the first (${ first.ms } then ${ second.ms })` );
+} );
+
+test( 'a proposal that throws fails with its own message and class, and the next one still runs', async ( t ) => {
+	const p = proposeApart( { from } );
+	t.after( () => p.close() );
+	await assert.rejects( p.propose( { surface: 'throws' } ), ( e ) => 'no look' === e.message && 'paint' === e.failureClass );
+	assert.equal( ( await p.propose( { surface: 'a' } ) ).problems[ 0 ], 'a' );
+} );
+
+test( 'MUST FAIL: a thread that ends fails the proposals waiting on it instead of hanging the run, and the next proposal gets a new one', async ( t ) => {
+	const p = proposeApart( { from } );
+	t.after( () => p.close() );
+	const said = await Promise.allSettled( [ answered( p.propose( { surface: 'dies' } ) ), answered( p.propose( { surface: 'a' } ) ) ] );
+	assert.deepEqual( said.map( ( s ) => s.status ), [ 'rejected', 'rejected' ] );
+	assert.match( said[ 0 ].reason.message, /the proposal thread stopped \(exit 3\)/ );
+	assert.equal( ( await answered( p.propose( { surface: 'b' } ) ) ).problems[ 0 ], 'b' );
+} );
+
+test( 'MUST FAIL: the site run proposes through the thread and closes it', () => {
+	const src = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
+	assert.doesNotMatch( src, /proposeSurface/ );
+	assert.match( src, /await proposer\.propose\( \{ client, surface: key, allowMissingPaint, site, runLedger: ledger\.file \}, waits \)/ );
+	assert.match( src, /await proposer\.close\(\);/ );
+} );

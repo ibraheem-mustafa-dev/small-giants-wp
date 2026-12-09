@@ -154,5 +154,6 @@
 		"find": "return items.length > 1 && ! m.stacked( items ) && ! desc( x ).some( isHeroMedia );",
 		"replace": "return items.length > 1 && ! m.stacked( items );",
 		"why": "the hero's own split row (with the picture) counts as a row, so its column stays"
-	}
+	},
+	{"file": "lib/skeleton-propose.mjs", "find": "const paints = r.rule ? Object.keys( node.attributes ).filter( ( k ) => facts.attr( block, k )?.css_property ) : [];", "replace": "const paints = [];", "why": "a rule's painting setting stays an attribute and Fill refuses the page"}
 ]

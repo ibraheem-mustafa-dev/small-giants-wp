@@ -13,6 +13,7 @@ import { makeRules } from '../lib/skeleton-rules.mjs';
 import { inventoryModel } from '../lib/skeleton-model.mjs';
 import { skeletonProblems } from '../lib/fill-skeleton.mjs';
 import { handoverProblems } from '../lib/fill-handover.mjs';
+import { lintSkeleton } from '../lint.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const db = openDb();
@@ -265,6 +266,12 @@ test( 'marquee textItems: a looping strip of brand-name links inside its own sec
 	const strip = row( run( tree, { motion: new Set( [ loopKey ] ) } ), ( x ) => 'Root/3#0' === x.key );
 	assert.deepEqual( [ strip.block, strip.rule ], [ 'sgs/brand-strip', 'marquee' ] );
 	assert.deepEqual( strip.attributes, { brandDisplay: 'text', logoLayout: 'row', logos: names.map( ( name ) => ( { name } ) ) } );
+	// The row layout paints CSS (the database's css_property), so the node holds it in `decided`, which Fill writes, and the lint Fill runs passes.
+	const { skeleton } = run( tree, { motion: new Set( [ loopKey ] ) } );
+	const find = ( list ) => list.flatMap( ( n ) => ( 'sgs/brand-strip' === n.name ? [ n ] : find( n.innerBlocks || [] ) ) );
+	const [ node ] = find( skeleton );
+	assert.deepEqual( [ node.attributes, node.decided ], [ { brandDisplay: 'text', logos: names.map( ( name ) => ( { name } ) ) }, { logoLayout: 'row' } ] );
+	assert.deepEqual( lintSkeleton( skeleton, db ), [] );
 	assert.notEqual( row( run( tree ), ( x ) => 'Root/3#0' === x.key ).block, 'sgs/brand-strip', 'no motion record, no strip' );
 	const off = facts();
 	delete off.decisions.rules.marquee.textItems;

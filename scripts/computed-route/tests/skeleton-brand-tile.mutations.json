@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "...( painted ? { [ T2.setting ]: true, [ T2.layout.setting ]: T2.layout.value } : {} ) } : {}, absorb: true",
+		"find": "...( painted ? { [ T2.setting ]: true } : {} ) } : {}, absorb: true",
 		"replace": "} : {}, absorb: true",
 		"why": "the strip is never given the name-tile setting"
 	},
@@ -46,12 +46,6 @@
 		"find": "! facts.attr( x.block ?? x.logoBlock, a ) ).forEach",
 		"replace": "! facts.attr( x.block, a ) ).forEach",
 		"why": "the check of the marquee rule's item slots reads no block"
-	},
-	{
-		"file": "lib/skeleton-rules.mjs",
-		"find": "[ T2.setting ]: true, [ T2.layout.setting ]: T2.layout.value } : {} ) } : {}, absorb: true",
-		"replace": "[ T2.setting ]: true } : {} ) } : {}, absorb: true",
-		"why": "the strip is not given the tile layout"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",

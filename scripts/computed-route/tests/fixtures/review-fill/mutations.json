@@ -91,7 +91,7 @@
 	},
 	{
 		"file": "lib/ledger.mjs",
-		"find": "! [ ...held, ...fresh ].some( ( x ) => same( x, e ) )",
+		"find": "! all.some( ( x ) => same( x, e ) )",
 		"replace": "true",
 		"why": "a snap would be added every run"
 	},

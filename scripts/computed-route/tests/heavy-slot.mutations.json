@@ -30,14 +30,14 @@
 		"why": "the text above the list is lost"
 	},
 	{
-		"file": "lib/heavy-queue.mjs",
+		"file": "lib/file-lock.mjs",
 		"find": "|| ( holder && ! alive( holder ) ) )",
 		"replace": ")",
 		"why": "a lock left by a dead process is waited on for 30 s"
 	},
 	{
-		"file": "lib/heavy-queue.mjs",
-		"find": "if ( now() - start > LOCK_WAIT_MS ) {",
+		"file": "lib/file-lock.mjs",
+		"find": "if ( now() - start > WAIT_MS ) {",
 		"replace": "if ( now() - start > 500 ) {",
 		"why": "a slow live lock holder kills the waiting job"
 	},
