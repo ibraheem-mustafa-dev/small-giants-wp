@@ -1,5 +1,5 @@
 // The all-client regression sweep (lib/route-sweep.mjs, tools/route-sweep.mjs): the comparison that fails a landing when a
-// surface gains a problem, the records a sweep proposes from, the heavy slots and the summaries. Fixtures only: no browser, no site.
+// surface gains a problem, the records a sweep proposes from and the summaries. Fixtures only: no browser, no site.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

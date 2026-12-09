@@ -1,0 +1,11 @@
+[
+	{"file": "lib/machine-load.mjs", "find": "load.cpuBusy < room.cpuBusy && ", "replace": "", "why": "workers are added while the processor is saturated"},
+	{"file": "lib/machine-load.mjs", "find": "load.freeMem >= room.freeMemBytes && ", "replace": "", "why": "workers are added until memory runs out"},
+	{"file": "lib/machine-load.mjs", "find": "load.freeMem >= room.freeMemBytes", "replace": "load.freeMem > room.freeMemBytes", "why": "exactly the memory needed counts as too little"},
+	{"file": "lib/machine-load.mjs", "find": " && load.freeC >= room.freeCBytes", "replace": "", "why": "workers are added while C: fills up"},
+	{"file": "lib/machine-load.mjs", "find": "export function hasRoom( load, room = ROOM ) {", "replace": "export function hasRoom( load, ignored = ROOM, room = ROOM ) {", "why": "a caller's own limit is ignored"},
+	{"file": "lib/machine-load.mjs", "find": "cpuBusy: all > 0 ? 1 - ( b.idle - a.idle ) / all : 0", "replace": "cpuBusy: all > 0 ? ( b.idle - a.idle ) / all + 1 : 0", "why": "the busy share is read as more than the whole processor"},
+	{"file": "lib/machine-load.mjs", "find": "freeMem: freemem()", "replace": "freeMem: 0", "why": "free memory is never read"},
+	{"file": "lib/machine-load.mjs", "find": "cpuBusy: all > 0 ? 1 - ( b.idle - a.idle ) / all : 0", "replace": "cpuBusy: all > 0 ? ( b.idle - a.idle ) / all : 0", "why": "the idle share is read as the busy share, so a busy machine looks free"},
+	{"file": "lib/machine-load.mjs", "find": "all > 0 ? ", "replace": "true ? ", "why": "two readings with no time between them give a busy share that is not a number"}
+]

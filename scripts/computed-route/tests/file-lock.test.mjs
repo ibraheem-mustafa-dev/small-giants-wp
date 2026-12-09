@@ -67,3 +67,19 @@ test( 'the lock is freed when the work throws', ( t ) => {
 	} ), /work/ );
 	assert.equal( fs.existsSync( lock ), false );
 } );
+
+test( 'MUST FAIL: a lock is broken at once when its holder is gone, and waited out (not given up) while a live holder is slow', ( t ) => {
+	const lock = path.join( temp( t ), 'x.lock' );
+	fs.writeFileSync( lock, '999999' );
+	assert.equal( withFileLock( lock, () => 'ran', { alive: () => false, sleep: () => assert.fail( 'a dead holder is never waited for' ) } ), 'ran' );
+	fs.writeFileSync( lock, String( process.pid ) );
+	let clock = Date.now();
+	let sleeps = 0;
+	const out = withFileLock( lock, () => 'ran', { alive: () => true, now: () => clock, sleep: ( ms ) => {
+		sleeps++;
+		clock += ms;
+		20 === sleeps && fs.rmSync( lock );
+	} } );
+	assert.equal( out, 'ran', 'a live holder stalled for a second is waited out' );
+	assert.equal( sleeps, 20 );
+} );

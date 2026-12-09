@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Times the stages of site runs and records the machine's load beside them (lib/run-timings.mjs).
 //   node tools/run-timings.mjs sample --out <samples.jsonl> [--every 10]
-//        appends one line every <every> seconds until stopped: { at, cpuBusy, freeMemGb, freeCGb, slots } (slots: the heavy runs holding a slot)
+//        appends one line every <every> seconds until stopped: { at, cpuBusy, freeMemGb, freeCGb }
 //   node tools/run-timings.mjs report --run "<label>=<site-run folder>" [--run ...] [--samples <samples.jsonl>] [--compare "<label a>=<label b>" ...] [--out <report.md>]
 //        a folder holds the run's status.json, and its run.json where the run wrote one; --compare sets the surfaces two runs share side by side
 // Reads files and the machine's counters only; reaches no site. Exit 0 done, 1 a file that cannot be read, 2 usage.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SLOT_DIR, holders, machineLoad } from '../lib/heavy-slot.mjs';
+import { machineLoad } from '../lib/machine-load.mjs';
 import { compareShared, summarise, timingsMarkdown } from '../lib/run-timings.mjs';
 
 const GB = 1024 ** 3;
@@ -41,8 +41,7 @@ async function sample( argv ) {
 	fs.mkdirSync( path.dirname( path.resolve( out ) ), { recursive: true } );
 	for ( ;; ) {
 		const load = await machineLoad( every * 1000 );
-		const slots = holders( SLOT_DIR ).map( ( o ) => o.label );
-		fs.appendFileSync( out, `${ JSON.stringify( { at: Date.now(), cpuBusy: load.cpuBusy, freeMemGb: load.freeMem / GB, freeCGb: load.freeC / GB, slots } ) }\n` );
+		fs.appendFileSync( out, `${ JSON.stringify( { at: Date.now(), cpuBusy: load.cpuBusy, freeMemGb: load.freeMem / GB, freeCGb: load.freeC / GB } ) }\n` );
 	}
 }
 

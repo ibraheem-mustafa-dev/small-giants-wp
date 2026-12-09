@@ -10,7 +10,7 @@
  * - Set, the product list's gaps, column counts and minimum card width compute as set at 375, 768 and 1440; the drawer's close
  *   icon and the panel heading take their block's size (the block sits beside the header, so the rule is set on the page root).
  *
- * Run from the repo root through a heavy slot: node scripts/computed-route/tools/heavy-slot.mjs run theme-shop-block -- "node --test theme/sgs-theme/tests/shop-block-settings.test.mjs"
+ * Run from the repo root: node --test theme/sgs-theme/tests/shop-block-settings.test.mjs
  * Needs Playwright's Chromium (installed under scripts/computed-route) and php on the PATH.
  */
 import { test, before, after } from 'node:test';

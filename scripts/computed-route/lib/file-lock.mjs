@@ -2,19 +2,10 @@
 // process writes over what another added between its read and its write.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pidAlive } from './process-lock.mjs';
 
 const STALE_MS = 30 * 1000;
 const WAIT_MS = 2 * 60 * 1000;
-
-// Whether the lock's holder process is running (EPERM: it runs as another user).
-function holderAlive( pid ) {
-	try {
-		process.kill( pid, 0 );
-		return true;
-	} catch ( e ) {
-		return 'EPERM' === e.code;
-	}
-}
 
 const pause = ( ms ) => Atomics.wait( new Int32Array( new SharedArrayBuffer( 4 ) ), 0, 0, ms );
 
@@ -36,7 +27,7 @@ export function replaceFile( from, to, { rename = fs.renameSync, sleep = pause }
 // Runs `fn` (synchronous) holding `lock`, a file created exclusively that holds the holder's process id. A lock whose holder
 // process is gone, or older than 30 s, is a crash's and is broken; a busy machine can stall a live holder for seconds, so the
 // wait is long (WAIT_MS) and only a lock still taken after it is an error.
-export function withFileLock( lock, fn, { sleep = pause, alive = holderAlive, now = Date.now } = {} ) {
+export function withFileLock( lock, fn, { sleep = pause, alive = pidAlive, now = Date.now } = {} ) {
 	fs.mkdirSync( path.dirname( lock ), { recursive: true } );
 	for ( const start = now(); ; ) {
 		try {

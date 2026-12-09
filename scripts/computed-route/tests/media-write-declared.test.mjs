@@ -22,14 +22,14 @@ const MAP = { sites: { s: { files: [ { asset: 'a.png', id: 7, url: 'https://x/a.
 const img = ( src ) => ( { tag: 'img', src, alt: 'A', natural: { w: 300, h: 200 }, poster: null, markup: null, own: true, element: { computed: { position: 'static' } } } );
 
 test( 'MUST FAIL: every setting a slot names is declared by its block, and the Source it writes fits the schema and the declared shape', () => {
-	let slotCount = 0;
+	let exercised = 0;
 	for ( const b of blocks ) {
 		const slots = blockMediaSlots( b.name ).filter( ( s ) => 'content' === s.context );
 		for ( const attr of mediaSettings( b.name ) ) {
 			assert.ok( attr in b.attributes, `${ b.name } writes ${ attr }, which block.json does not declare` );
 		}
 		for ( const slot of slots.slice( 0, 1 ) ) {
-			slotCount++;
+			exercised++;
 			const r = mediaDecisions( { slots: [ slot ], media: { map: MAP, site: 's', origin: '' }, reads: { 1440: [ img( 'a.png' ) ], 768: [ img( 'a.png' ) ], 375: [ img( 'b.jpg' ) ] } } );
 			const written = r.writes.find( ( w ) => w.attr === slot.source )?.value;
 			assert.ok( written, `${ b.name } ${ slot.source } got no Source: ${ JSON.stringify( r.unmapped ) }` );
@@ -40,7 +40,7 @@ test( 'MUST FAIL: every setting a slot names is declared by its block, and the S
 			}
 		}
 	}
-	assert.ok( slotCount >= 10, `only ${ slotCount } content slots were exercised` );
+	assert.ok( exercised >= 10, `only ${ exercised } content slots were exercised` );
 	// Negative control: an undeclared key in the Source is refused by the same checks.
 	assert.equal( validate( { desktop: { kind: 'image', url: 'u', legacyUrl: 'x' } } ), false );
 } );

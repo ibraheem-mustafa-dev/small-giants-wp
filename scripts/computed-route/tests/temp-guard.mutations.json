@@ -1,0 +1,5 @@
+[
+	{"file": "lib/temp-guard.mjs", "find": "return /^[cC]:/.test( dir );", "replace": "return /^C:/.test( dir );", "why": "a temp folder written c: in lower case is let through"},
+	{"file": "lib/temp-guard.mjs", "find": "return /^[cC]:/.test( dir );", "replace": "return false;", "why": "a temp folder on C: is let through"},
+	{"file": "lib/temp-guard.mjs", "find": "if ( tempOnC( dir ) ) {", "replace": "if ( false ) {", "why": "a tool starts with its temp folder on C:"}
+]

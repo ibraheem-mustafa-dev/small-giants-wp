@@ -3,11 +3,11 @@
 // option (class-sgs-css-registry.php::sgs_css_bump_epoch), so two at once can count as one and leave a page on a stale stylesheet. Every
 // build a site run or Solve makes, every applier's writes with the re-read that checks them (lib/apply-write.mjs), and every marker a site run
 // writes after a Solve or an apply takes the site's turn first. The turn is a folder in the
-// route's cache (lib/heavy-slot.mjs::tryTake: made atomically, freed when its process is gone).
+// route's cache (lib/process-lock.mjs::tryTake: made atomically, freed when its process is gone).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tryTake } from './heavy-slot.mjs';
+import { tryTake } from './process-lock.mjs';
 
 const CACHE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'cache' );
 const WAITED = /^build turn: waited (\d+)ms$/gm;

@@ -1,0 +1,10 @@
+[
+	{"file": "lib/process-lock.mjs", "find": "return ! alive( owner.pid );", "replace": "return false;", "why": "a lock whose process is gone is never freed, so its site never builds again"},
+	{"file": "lib/process-lock.mjs", "find": "return ! alive( owner.pid );", "replace": "return true;", "why": "a running process's lock is taken from it, so two builds overlap"},
+	{"file": "lib/process-lock.mjs", "find": "return now - fs.statSync( p ).mtimeMs > ORPHAN_MS;", "replace": "return false;", "why": "a lock a crash left half made is never freed"},
+	{"file": "lib/process-lock.mjs", "find": "return now - fs.statSync( p ).mtimeMs > ORPHAN_MS;", "replace": "return true;", "why": "a lock another process is still making is taken from it"},
+	{"file": "lib/process-lock.mjs", "find": "\t\tprocess.kill( pid, 0 );\n\t\treturn true;", "replace": "\t\treturn true;", "why": "every process id counts as running"},
+	{"file": "lib/process-lock.mjs", "find": "return 'EPERM' === e.code;", "replace": "return true;", "why": "a process that has ended counts as running"},
+	{"file": "lib/process-lock.mjs", "find": "fs.writeFileSync( lock, String( process.pid ), { flag: 'wx' } );", "replace": "fs.writeFileSync( lock, String( process.pid ) );", "why": "two processes that both find a lock stale both take it"},
+	{"file": "lib/process-lock.mjs", "find": "\t} finally {\n\t\tfs.rmSync( lock, { force: true } );\n\t}", "replace": "\t} finally {\n\t}", "why": "the reclaim lock is never removed, so the next stale lock waits 30 s"}
+]

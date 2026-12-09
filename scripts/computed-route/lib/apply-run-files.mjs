@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { replaceFile, withFileLock } from './file-lock.mjs';
-import { pidAlive } from './heavy-slot.mjs';
+import { pidAlive } from './process-lock.mjs';
 
 const VERIFY = 'verify.json';
 const UNDONE = 'no-effect.json';

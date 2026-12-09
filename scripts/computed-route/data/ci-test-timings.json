@@ -358,7 +358,6 @@
  "tests/handoff-repackage.test.mjs": 468,
  "tests/handoff-structured-reach.test.mjs": 289,
  "tests/header-width-alternatives.test.mjs": 48675,
- "tests/heavy-slot.test.mjs": 303,
  "tests/held-inert.test.mjs": 336,
  "tests/held-live.test.mjs": 318,
  "tests/hero-band-wrapper.test.mjs": 955,

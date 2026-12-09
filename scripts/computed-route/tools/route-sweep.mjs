@@ -2,7 +2,7 @@
 // The all-client regression sweep: proposes (and optionally Fills) every surface of every client from frozen saved records,
 // offline, and compares the result with an earlier sweep, failing when any surface gets worse (lib/route-sweep.mjs).
 //   node tools/route-sweep.mjs --records <dir> --out <dir> [--fill <list>] [--baseline <dir>] [--jobs N] [--reread]
-//        [--only client/surface,...] [--repo <checkout>] [--slot-dir <dir>] [--keep-work] [--held-out a,b]
+//        [--only client/surface,...] [--repo <checkout>] [--keep-work] [--held-out a,b]
 //   node tools/route-sweep.mjs --freeze --records <dir> --from <client>:<source worktree> ... [--repo <checkout>]
 // --records: the frozen records (`<records>/<client>/{build,MANIFEST.json}`); --out: where the sweep is written
 // (sweep.json, SUMMARY.txt, `<client>/<surface>.{proposal,skeleton,nodes}.json`, and `fill/` with --fill).
@@ -16,16 +16,14 @@
 // replay recorded when the records hold none) into a copy of the records, and rebuild every surface's inventory from what
 // intake saved, then propose from that copy (the mode for a landing that touches the draft reading: lib/intake*,
 // lib/skeleton-inventory*, intake*.mjs). A surface whose intake saved no inventory keeps its frozen one.
-// --jobs: processes proposing at once (default: what the machine has room for, lib/worker-pool.mjs::workerCeiling). With --slot-dir the whole sweep holds exactly one heavy slot
-// (lib/heavy-slot.mjs): one job never takes two slots (Bean, 2026-11-25), so the other sessions' heavy runs are never starved. It refuses to start with
-// the system temp folder on C: (lib/temp-guard.mjs).
+// --jobs: processes proposing at once (default: what the machine has room for, lib/worker-pool.mjs::workerCeiling). The sweep starts at once,
+// waiting for no other run. It refuses to start with the system temp folder on C: (lib/temp-guard.mjs).
 // --repo: the checkout under test (default this one): its code is run and its committed drafts are read. Each block's
 // default look is built from it (site_look.py, offline, into its scripts/computed-route/site-look) the first time a propose or
 // Fill worker reads it (lib/route-sweep.mjs::sweepWorkerEnv, lib/setting-record.mjs::siteLook), after one probe block per
 // client proves the builder works (lib/route-sweep.mjs::probeSweepLooks); a checkout whose route cannot build on demand
 // (no lib/setting-record.mjs::lookBuildOn) has every block's look built first, as before. A block proposed with no look is
 // counted per surface and fails a comparison. Runs with SGS_NO_SITE=1 whatever the environment. Exit 0 pass, 1 a surface got worse or a stage failed, 2 usage.
-import { acquire, keepAlive, releasePath } from '../lib/heavy-slot.mjs';
 import { workerCeiling } from '../lib/worker-pool.mjs';
 import { assertTempOffC } from '../lib/temp-guard.mjs';
 import fs from 'node:fs';
@@ -50,7 +48,7 @@ export function parseArgs( argv ) {
 		freeze: argv.includes( '--freeze' ), records: flag( '--records' ), out: flag( '--out' ), baseline: flag( '--baseline' ), reread: argv.includes( '--reread' ), keepWork: argv.includes( '--keep-work' ),
 		fill: argv.includes( '--fill' ) ? ( flag( '--fill' ) && ! flag( '--fill' ).startsWith( '--' ) ? flag( '--fill' ) : 'default' ) : null,
 		jobs: Number( flag( '--jobs' ) ?? workerCeiling() ), only: flag( '--only' ) ? flag( '--only' ).split( ',' ) : null, repo: path.resolve( flag( '--repo' ) ?? path.join( ROUTE, '..', '..' ) ),
-		slotDir: flag( '--slot-dir' ), heldOut: flag( '--held-out' ) ? [ ...HELD_OUT, ...flag( '--held-out' ).split( ',' ) ] : HELD_OUT, from: all( '--from' ),
+		heldOut: flag( '--held-out' ) ? [ ...HELD_OUT, ...flag( '--held-out' ).split( ',' ) ] : HELD_OUT, from: all( '--from' ),
 		worker: flag( '--worker' ), work: flag( '--work' ), items: flag( '--items' ) ? flag( '--items' ).split( ',' ) : [],
 	};
 	if ( o.worker ) {
@@ -247,9 +245,6 @@ async function sweep( o ) {
 	fs.mkdirSync( o.out, { recursive: true } );
 	let items = clients.flatMap( ( c ) => surfaceList( o.records, c, o.heldOut ).map( ( s ) => `${ c }/${ s }` ) );
 	o.only && ( items = items.filter( ( i ) => o.only.includes( i ) ) );
-	const owner = { label: `sweep:${ path.basename( o.out ) }`, pid: process.pid };
-	const held = o.slotDir ? [ ( await acquire( { dir: o.slotDir, owner: { ...owner, beat: Date.now() }, log: ( m ) => console.log( m ) } ) ).path ] : [];
-	const stopBeat = keepAlive( held, owner );
 	const jobs = o.jobs;
 	try {
 		const wanted = new Set( items.map( ( i ) => i.split( '/' )[ 0 ] ) );
@@ -313,8 +308,6 @@ async function sweep( o ) {
 		Object.values( fillSummaries ).forEach( ( f ) => console.log( f.ok ? `fill ${ f.client }/${ f.surface }: writes ${ f.writes }, unmapped ${ f.unmapped }, refusals ${ f.refusals }` : `fill ${ f.client }/${ f.surface }: FAILED ${ f.error }` ) );
 		console.log( `propose ${ proposeSecs }s, whole sweep ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
 	} finally {
-		stopBeat();
-		held.forEach( releasePath );
 		! o.keepWork && fs.rmSync( o.work, { recursive: true, force: true } );
 	}
 	let exit = 0;

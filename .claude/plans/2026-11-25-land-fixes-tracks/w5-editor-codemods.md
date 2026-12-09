@@ -2,7 +2,7 @@
 
 Phase 4 (editor) work, Stage E2. Build on your branch; the main session merges it only after the deadline proof. Base: create your worktree from `fix/w-stage1` (Stage E1's four reviewed branches merged), not from `main`: `git -C C:/Users/Bean/Projects/small-giants-wp worktree add -b fix/w5-codemods E:/sgs-tmp/wt-w5-codemods fix/w-stage1`. Your base worktree for "fails without the fix" proofs is a detached checkout of `fix/w-stage1`. Port 8108. Evidence: `i11-editor-ui.out` sections 1, 2, 3 and 5; `i23-details.out` sections 1, 2 and 4; `i3-container.out` (kit panels offered where the render is gated); `i20-moves2.out` section 4b. Stage E1's reports: `E:\sgs-tmp\general-cloning\build\w1-shared\REPORT.md` (the reset component, the label-less mount list, the inner section) and `w3-switcher\REPORT.md`.
 
-Heavy runs follow `_common.md`'s "Heavy runs" paragraph exactly: every heavy job waits its turn in `.claude/queue.md` through the main checkout's `heavy-slot.mjs run`.
+Heavy runs follow `_common.md`'s "Heavy runs" paragraph exactly: every heavy job starts at once, with no queue or slot.
 
 Every item below changes the same pattern in many files, so each builds its detector first (`.claude/skills/migration-method/SKILL.md`: survey, fix, check, self-test). **Two passes.** Pass 1: build every item's detector, run each survey, commit them, write `E:\sgs-tmp\general-cloning\build\w5-codemods\LISTS.md` (one section per item: every block, panel or mount the codemod will change, and what it becomes), and stop. Return your report: the main session shows Bean the lists. Pass 2 starts when the main session sends you Bean's answer; apply only what Bean approved.
 

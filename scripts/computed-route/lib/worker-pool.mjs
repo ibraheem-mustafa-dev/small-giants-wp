@@ -5,7 +5,7 @@
 //   jobsFlag        a --jobs value: a whole number of workers, or null when the flag is absent (the machine decides)
 //   workerPool      runs a list, starting with MIN_WORKERS and adding one worker at a time while the machine has room
 import os from 'node:os';
-import { hasRoom, machineLoad, ROOM } from './heavy-slot.mjs';
+import { hasRoom, machineLoad, ROOM } from './machine-load.mjs';
 
 const GB = 1024 ** 3;
 export const MIN_WORKERS = 3;
@@ -29,7 +29,7 @@ export function jobsFlag( value ) {
 
 // Runs fn over `list` and resolves the results in the order they finish; an item that throws goes to `failed( item, error )` and the rest go on.
 // With `jobs` set, exactly that many workers run. Without it, MIN_WORKERS start and one more is added after each load sample that shows
-// room (heavy-slot.mjs::hasRoom), up to `ceiling`; the sample takes seconds, so each new worker's load shows before the next is added. While
+// room (machine-load.mjs::hasRoom), up to `ceiling`; the sample takes seconds, so each new worker's load shows before the next is added. While
 // free memory is below the room limit, a worker beyond MIN_WORKERS ends after its item. `grew( n )` is told each time a worker is added.
 // `load` is for tests.
 export async function workerPool( list, fn, { jobs = null, ceiling = workerCeiling(), failed = () => {}, grew = () => {}, load = machineLoad } = {} ) {

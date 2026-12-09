@@ -3,5 +3,7 @@
 	{"file": "lib/ledger.mjs", "find": "fresh.push( all.some( ( x ) => x.id === e.id ) ? { ...e, id: nextId( all ) } : e );", "replace": "fresh.push( { ...e, id: nextId( all ) } );", "why": "a free number is not kept"},
 	{"file": "lib/ledger.mjs", "find": "return withFileLock( `${ file }.lock`, () => {", "replace": "return ( ( lock, fn ) => fn() )( `${ file }.lock`, () => {", "why": "surfaces write over each other's entries"},
 	{"file": "lib/file-lock.mjs", "find": "if ( ! left || ! [ 'EPERM', 'EACCES', 'EBUSY' ].includes( e.code ) ) {", "replace": "if ( true ) {", "why": "a surface reading the list fails the one writing it"},
-	{"file": "lib/file-lock.mjs", "find": "if ( ! left || ! [ 'EPERM', 'EACCES', 'EBUSY' ].includes( e.code ) ) {", "replace": "if ( ! left ) {", "why": "a missing file is retried for 5 s"}
+	{"file": "lib/file-lock.mjs", "find": "if ( ! left || ! [ 'EPERM', 'EACCES', 'EBUSY' ].includes( e.code ) ) {", "replace": "if ( ! left ) {", "why": "a missing file is retried for 5 s"},
+	{"file": "lib/file-lock.mjs", "find": "|| ( holder && ! alive( holder ) ) )", "replace": ")", "why": "a lock left by a dead process is waited on for 30 s"},
+	{"file": "lib/file-lock.mjs", "find": "if ( now() - start > WAIT_MS ) {", "replace": "if ( now() - start > 500 ) {", "why": "a slow live lock holder kills the waiting job"}
 ]
