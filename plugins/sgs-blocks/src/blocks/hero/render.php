@@ -428,9 +428,11 @@ if ( $min_height_mobile ) {
 // ── Split variant: grid-template-columns + gap (base + tablet + mobile) ────
 if ( $is_split ) {
 	// Base grid-template-columns — moved here from the old inline style="" on
-	// the section element (Pattern A). Allowlist the ratio string: only fr,
-	// px, %, numbers, spaces, auto, calc() permitted.
-	$safe_ratio      = preg_match( '/^[\d.\s%a-zA-Z()+\-*\/]+$/', $split_col_ratio ) ? $split_col_ratio : '1fr 1fr';
+	// the section element (Pattern A). Allowlist the track list: numbers, units,
+	// keywords, spaces, the functions (minmax(), repeat(), calc(), fit-content())
+	// and the commas that separate their arguments. Anything else is refused.
+	$sgs_hero_tracks = '/^[\d.\s%a-zA-Z()+\-*\/,]+$/';
+	$safe_ratio      = preg_match( $sgs_hero_tracks, $split_col_ratio ) ? $split_col_ratio : '1fr 1fr';
 	$responsive_css .= '.' . $uid . '{grid-template-columns:' . $safe_ratio . '}';
 
 	// Base gap — reads the SHARED `gap` attr (de-duped from splitGap, 2026-07-06).
@@ -449,7 +451,7 @@ if ( $is_split ) {
 
 	// Tablet grid-template-columns override.
 	if ( $split_col_ratio_tablet ) {
-		$safe_ratio_tab = preg_match( '/^[\d.\s%a-zA-Z()+\-*\/]+$/', $split_col_ratio_tablet ) ? $split_col_ratio_tablet : '';
+		$safe_ratio_tab = preg_match( $sgs_hero_tracks, $split_col_ratio_tablet ) ? $split_col_ratio_tablet : '';
 		if ( $safe_ratio_tab ) {
 			$responsive_css .= SGS_Breakpoints::media( 'tablet' ) . '{.' . $uid . '{grid-template-columns:' . $safe_ratio_tab . '}}';
 		}
@@ -462,7 +464,7 @@ if ( $is_split ) {
 	if ( ! $ratio_mob ) {
 		$ratio_mob = '1fr';
 	}
-	$safe_ratio_mob = preg_match( '/^[\d.\s%a-zA-Z()+\-*\/]+$/', $ratio_mob ) ? $ratio_mob : '';
+	$safe_ratio_mob = preg_match( $sgs_hero_tracks, $ratio_mob ) ? $ratio_mob : '';
 	if ( $safe_ratio_mob ) {
 		$responsive_css .= SGS_Breakpoints::media( 'mobile' ) . '{.' . $uid . '{grid-template-columns:' . $safe_ratio_mob . '}}';
 	}
