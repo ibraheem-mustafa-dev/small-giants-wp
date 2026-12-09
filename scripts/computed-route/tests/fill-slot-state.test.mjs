@@ -27,7 +27,8 @@ const CAL = {
 		itemShadowColour: at( [ OPEN, CLOSED ], 'box-shadow', null, [ 'hex', 'slug' ], MARK ),
 		itemShadowOpen: at( [ OPEN ], 'box-shadow', 'open' ),
 		itemShadowOpenColour: at( [ OPEN ], 'box-shadow', 'open', [ 'hex', 'slug' ], MARK ),
-		itemBackgroundOpen: at( [ OPEN ], 'background-color', null, [ 'hex', 'slug' ] ),
+		// itemBackgroundOpen is an open-state member of the item element (accordion/block.json states.open), as the DB holds it.
+		itemBackgroundOpen: at( [ OPEN ], 'background-color', 'open', [ 'hex', 'slug' ] ),
 		// The open header colour paints the header and only reaches the row; the resting header colour is (synthetically)
 		// calibrated on the row itself, as a category line's own colour is on the line.
 		headerColourOpen: { ...at( [ HEADER ], 'color', 'open', [ 'hex', 'slug' ] ), reaches: [ HEADER, OPEN ] },
@@ -57,9 +58,9 @@ test( 'MUST FAIL WITHOUT THE STATE READ: the open row\'s shadow is the open shad
 	assert.equal( attrs.itemShadow, undefined, 'the closed rows take no shadow from the open row' );
 } );
 
-test( 'a property no setting of the state paints there falls back to the resting settings: the open fill is still written', () => {
+test( 'the open row fill goes to the open-state fill setting (the fall back to a resting setting is the header colour case below)', () => {
 	const { attrs } = run();
-	assert.ok( attrs.itemBackgroundOpen, 'itemBackgroundOpen (calibrated with no state on the open child) takes the open row\'s fill' );
+	assert.ok( attrs.itemBackgroundOpen, 'itemBackgroundOpen (calibrated in the open state on the open child) takes the open row\'s fill' );
 } );
 
 test( 'negative control: with no slot state the row is read at rest, as before (the shadow goes to the closed setting)', () => {
