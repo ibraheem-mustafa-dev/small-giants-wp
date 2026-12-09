@@ -1,0 +1,4 @@
+[
+	{"file": "lib/fill-read-collect.mjs", "find": "const followsColour = pairs.some(", "replace": "const followsColour = true || pairs.some(", "why": "every svg is read as following the text colour"},
+	{"file": "lib/fill-read-collect.mjs", "find": "from.style.setProperty( 'transition', 'none', 'important' );", "replace": "", "why": "a colour transition on the svg hides the probe colour"}
+]

@@ -22,9 +22,11 @@ const isStr = ( v ) => 'string' === typeof v && '' !== v.trim();
 //                    (a selector string), so the icon can take the draft's typed address as its fallback link
 export const ROW_KEYS = [ 'siteInfoRow', 'childAttributes', 'childRefs' ];
 export const hasRow = ( node ) => 'sgs/social-icons' === node.name && ROW_KEYS.some( ( k ) => undefined !== node[ k ] );
-// A generated icon's glyph: the svg inside its draft link, at sgs/icon's glyph element path. Fill reads the link and
-// the glyph against the row's shape and glyph elements (lib/fill-row-lift.mjs).
+// A generated icon's glyph: the svg or img inside its draft link (a brand mark drawn as an image file is the glyph as much as
+// an inline one), at sgs/icon's glyph element path. Fill reads the link and the glyph against the row's shape and glyph
+// elements (lib/fill-row-lift.mjs).
 export const ROW_GLYPH_SLOT = '.sgs-icon__shape > .sgs-icon__svg';
+export const ROW_GLYPH_FINDER = 'svg, img';
 
 // The slot-name prefix of a node's dissolved wrappers (`draftBandWrappers`): the draft elements between the node's own element
 // and its children that the block does not draw, whose width the content band carries. No setting is calibrated at such a slot.
@@ -350,7 +352,7 @@ export function expandSiteInfoRows( tree ) {
 				};
 				if ( node.childRefs?.[ slug ] && isStr( node.draftRef ) ) {
 					child.draftRef = `${ node.draftRef } ${ node.childRefs[ slug ] }`;
-					child.draftSlots = { [ ROW_GLYPH_SLOT ]: 'svg' };
+					child.draftSlots = { [ ROW_GLYPH_SLOT ]: ROW_GLYPH_FINDER };
 				}
 				return child;
 			} );

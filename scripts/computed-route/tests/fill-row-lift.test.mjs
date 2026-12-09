@@ -57,7 +57,7 @@ const CHILD_STYLE = [ 'iconSize', 'shapeSize', 'backgroundColour', 'borderColour
 
 test( 'expandSiteInfoRows names each generated icon\'s glyph inside its draft link', () => {
 	const { nodes } = run();
-	assert.deepEqual( nodes[ 1 ].targets.map( ( t ) => [ t.slot, t.finder ] ), [ [ '', '.row a.ig' ], [ '.sgs-icon__shape > .sgs-icon__svg', 'svg' ] ] );
+	assert.deepEqual( nodes[ 1 ].targets.map( ( t ) => [ t.slot, t.finder ] ), [ [ '', '.row a.ig' ], [ '.sgs-icon__shape > .sgs-icon__svg', 'svg, img' ] ] );
 } );
 
 test( 'MUST FAIL: the footer row takes the shared look once, and the icons carry none of it', () => {

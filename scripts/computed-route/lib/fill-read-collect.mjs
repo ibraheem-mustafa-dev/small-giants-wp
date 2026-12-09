@@ -387,7 +387,16 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 				return Math.abs( dx ) >= Math.abs( dy ) ? dx > 0 : dy > 0;
 			} );
 			const position = ! ahead.length ? null : ahead.every( Boolean ) ? 'before' : ahead.some( Boolean ) ? null : 'after';
-			snap.svg = { markup: new XMLSerializer().serializeToString( copy ), position };
+			// Whether the drawing takes its colour from the text colour around it (a paint of currentColor, declared anywhere):
+			// the svg's colour is set to a probe colour, with no transition, and a drawing element whose fill or stroke follows it
+			// takes the text colour. A paint that only equals the text colour at rest (`stroke="#141414"` in an ink link) does not.
+			const probe = 'rgb(1, 2, 3)';
+			const kept = [ 'color', 'transition' ].map( ( p ) => [ p, from.style.getPropertyValue( p ), from.style.getPropertyPriority( p ) ] );
+			from.style.setProperty( 'transition', 'none', 'important' );
+			from.style.setProperty( 'color', probe, 'important' );
+			const followsColour = pairs.some( ( [ o ] ) => drawn.test( o.localName ) && [ 'fill', 'stroke' ].some( ( p ) => getComputedStyle( o ).getPropertyValue( p ).trim() === probe ) );
+			kept.forEach( ( [ p, v, pri ] ) => ( v ? from.style.setProperty( p, v, pri ) : from.style.removeProperty( p ) ) );
+			snap.svg = { markup: new XMLSerializer().serializeToString( copy ), position, followsColour };
 		}
 		// The intrinsic ratio of the image or SVG this element is, or of the one it wraps: an image's natural size, else its
 		// width and height attributes, else an SVG's viewBox. A wrapper is media only when that image is its only rendered

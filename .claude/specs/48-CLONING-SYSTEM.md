@@ -1,13 +1,14 @@
 ---
 doc_type: spec
 spec_id: 48
-spec_version: "0.6.7"
+spec_version: "0.6.8"
 title: "Cloning system: Claude Design handoff to a working SGS site"
 project: small-giants-wp
 created: 2026-10-11
 last_verified: 2026-11-19
 status: active
 status_history:
+  - "2026-12-09: v0.6.8, a Site Info brand icon's colour mode comes from how the draft paints its glyph, and the walk reports every live icon glyph under 3:1 against its ground (FR-48-114)."
   - "2026-12-04: v0.6.5, the code review of the 4 December work fixed: the minimum height keeps the fixed height beside a stretching parent or a percentage-height child (FR-48-8); the shop-look stage fails a verify that is not a full match, marks a post only over the clone's own content and resolves --shop-seed (FR-48-87); option cards are found inside the checkout steps (FR-48-87)."
   - "2026-12-04: v0.6.4, the shop look is a stage of the site run, after apply and before the walk (FR-48-87); a declared height whose content fits is written as a minimum height (FR-48-8)."
   - "2026-11-25: v0.6.2, Bean's rulings written in: strict is for tests only (FR-48-113), and a stated value is compared exactly before it is written (R-47-5, R-47-7, FR-48-36)."
@@ -1938,6 +1939,17 @@ A clone goes through by default (Bean, 2026-11-18), so a client's foundation and
 - **Picks, account settings and partial foundation runs.** A finaliser's picks can be given on either command line (`--picks <file>`: written as `finalise-picks.json` after `intake.mjs --finalise` made the request, applied with `intake.mjs --apply-picks`), and a surface run that includes the page map's account row first sets the registration options its draft's register form needs (FR-48-55). `build-foundation.mjs --through <step>` runs the steps up to and including that one (the plumbing run uses `--through site-build`).
 
 Status: built and tested with fakes on 2026-11-19 (`build-foundation.mjs`, `clone-surface.mjs`, `lib/foundation-*.mjs`, `lib/clone-surface.mjs`, `lib/site-run-launch.mjs`, `tests/foundation-*.test.mjs`, `tests/build-foundation.test.mjs`, `tests/clone-surface.test.mjs`, `tests/site-run-not-applicable.test.mjs`; the scratch-copy plumbing in `scripts/local-wp/scratch-mirror.sh`, whose `strip` command blanks a copy for the proof, and the local-copy Site Info apply in `provision-site-info-from-draft.py`). The plumbing run on a stripped scratch copy of Mama's passed through the steps that draw nothing (`build-foundation.mjs mamas-munches-redesign --through manifest`, 2026-11-22); the full live run, with the header, footer, drawers and snapshot drawn, is open (plan `2026-11-19-general-cloning-work.md`, Task 3 and its "Final" F1).
+
+### FR-48-114 -- A brand icon's glyph look, and the glyph contrast check
+
+A Site Info row's generated brand icons (Instagram, Google, WhatsApp in a footer or drawer) take the look their draft glyphs are painted in, decided from the draft's own glyph, never from a file name or a client:
+
+- **The glyph is read wherever the draft draws it.** Each generated icon's glyph target is the svg or img inside its draft link (`lib/fill-skeleton.mjs::ROW_GLYPH_FINDER`), so the row lift reads an image mark's rendered width as the glyph size (`childIconSize`, or each icon's `iconSize` where they differ).
+- **The colour mode follows the glyph's paint** (`lib/fill-brand-glyph.mjs::brandGlyphRow`, run from `lib/fill-resolve.mjs::fillContent` at the row): a glyph drawn in more than one colour, a gradient, or as a raster picture, or in the registry brand's own colour (`plugins/sgs-blocks/includes/data/brand-registry.json`, within the route's colour tolerance), is the brand's mark, so the icon takes `brand-glyph` (the glyph in the brand's colours on the shape's own ground); a glyph drawn in one other colour (an ink outline) takes `theme` with that colour as the icon's `iconColour`. One mode for every icon is written as the row's `colourMode`, else each icon's. An image glyph is read from its svg file in the draft folder; an inline svg from its painted values.
+- **The link's text colour is never written as a glyph's paint it does not reach.** An image glyph, or an svg whose paint does not follow the text colour (the read sets the svg's colour to a probe value and checks whether a fill or stroke follows it: `lib/fill-read-collect.mjs` `svg.followsColour`), owns empty `iconColourHover` and the row's hover colours (`lib/fill-prop.mjs::OWNED`), and a `brand-glyph` icon owns an empty `iconColour`, so the resolver's answer from the link's `color` becomes an `owned` row, never a write over the brand's paint.
+- **The walk reports an invisible glyph on every client** (`scripts/parity/lib/glyph-contrast.mjs`, GAP-CHECKLIST.md section 46): every live icon glyph (an inline svg up to 64px a side) whose best painted colour is under 3:1 against the colour behind it, at rest or with the pointer on its link or button, is an open `(glyph contrast)` row, whatever the draft shows. A glyph over a background image or gradient is not judged.
+
+Status: built (2026-12-09). Proof: `scripts/computed-route/tests/fill-brand-glyph.test.mjs` (9 of 9 mutations killed), `tests/fill-read-svg-follows.test.mjs` (2 of 2), `scripts/parity/tests/glyph-contrast.test.mjs` (7 of 7, a white glyph on white MUST be reported). Not built: a draft outline mark (the drawer's Instagram outline) still draws the registry's filled glyph, because a Site Info icon keeps its brand glyph (`lib/fill-icon.mjs::iconDecisions`).
 
 ## Appendix A. Fresh-site checklist
 

@@ -26,6 +26,7 @@ import { lookValues } from './fill-look-values.mjs';
 import { absentByDefault, withoutOmittedAbsences } from './fill-fixture.mjs';
 import { hasRow } from './fill-skeleton.mjs';
 import { liftRow } from './fill-row-lift.mjs';
+import { brandGlyphRow } from './fill-brand-glyph.mjs';
 import { json, makeState, snapsOf, planSpacing, listLostSpacing } from './fill-resolve-state.mjs';
 import { fillElement, unmapped } from './fill-resolve-element.mjs';
 import { completePaint } from './css-families.mjs';
@@ -210,6 +211,33 @@ function fillContent( st, rec, ref, cal ) {
 	}
 	const declared = ( u ) => ( skeletonNode.handover || [] ).some( ( h ) => h.kind === u.property && ( h.slot ?? '' ) === u.slot );
 	st.out.unmapped.push( ...local.filter( ( u ) => ! declared( u ) ) );
+	hasRow( skeletonNode ) && brandGlyphs( st, rec, ref );
+}
+
+// A Site Info row's brand icons take the colour mode their draft glyphs are painted in (lib/fill-brand-glyph.mjs): written on
+// the row when every icon takes the same one, else on each icon, with the colours it owns registered so no styling answer
+// writes the link's text colour over the brand's paint.
+function brandGlyphs( st, rec, ref ) {
+	const icons = rec.children.map( ( i ) => {
+		const r = st.nodes[ i ];
+		const root = r.targets.find( ( t ) => '' === t.slot );
+		const w = root ? CONTENT_WIDTHS.find( ( x ) => st.reads.widths[ x ]?.[ root.id ] && ! st.reads.widths[ x ][ root.id ].missing ) : null;
+		return { index: i, attributes: st.flat[ i ].attributes || {}, snap: w ? st.reads.widths[ w ][ root.id ] : null };
+	} );
+	const d = brandGlyphRow( { icons, schemas: { row: blockSchema( rec.name ), icon: blockSchema( 'sgs/icon' ) }, snapshot: st.snapshot, draftFolder: st.draftFolder, origin: st.reads.origin || st.origin } );
+	const apply = ( index, block, nodeRef, { writes, owned } ) => {
+		const node = st.flat[ index ];
+		Object.keys( owned ).length && OWNED.set( node, { ...( OWNED.get( node ) ?? {} ), ...owned } );
+		for ( const w of writes ) {
+			const { before, after } = setAttr( node, { attr: w.attr, value: w.value, merge: 'replace' } );
+			st.out.writes.push( { node: nodeRef, index, block, slot: '', prop: '(content)', attr: w.attr, before, after, widths: [], how: 'brand-glyph' } );
+		}
+	};
+	apply( rec.index, rec.name, ref, d.row );
+	for ( const [ index, look ] of d.icons ) {
+		apply( index, st.flat[ index ].name, refOf( st.flat[ index ] ), look );
+	}
+	st.out.notes.push( ...d.notes.map( ( n ) => `${ ref } ${ rec.name }: ${ n }` ) );
 }
 
 // A calibration whose default paint carries every shorthand family both ways (lib/css-families.mjs::completePaint): the paint
