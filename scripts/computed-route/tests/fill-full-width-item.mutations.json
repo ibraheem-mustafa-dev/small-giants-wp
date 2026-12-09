@@ -40,5 +40,35 @@
 		"find": "const at = String( 1920 === w ? 1440 : w );",
 		"replace": "const at = String( w );",
 		"why": "1920 finds no look"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "const filled = { ...fills, ...Object.fromEntries( rowed.map( ( w ) => [ TIER_OF[ w ], CONTENT_SIZE ] ) ) };",
+		"replace": "const filled = fills;",
+		"why": "a lower width the draft sizes to its content inherits the fill"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "\tif ( sized.length ) {\n\t\treturn { raise: `the fill written at",
+		"replace": "\tif ( false ) {\n\t\treturn { raise: `the fill written at",
+		"why": "a lower width the draft gives another width takes the content size, not the draft's width"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "/^(?:|auto|max-content|fit-content)$/",
+		"replace": "/^(?:|auto|max-content)$/",
+		"why": "a fit-content width counts as a width child sizing cannot hold"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "/^(?:|auto|max-content|fit-content)$/",
+		"replace": "/^(?:|max-content|fit-content)$/",
+		"why": "an auto width counts as a width child sizing cannot hold"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "const rowed = inheritsBelow( fills, FILL_SIZE ).filter( ( w ) => parentRowsChildren(",
+		"replace": "const rowed = inheritsBelow( fills, FILL_SIZE ).filter( ( w ) => true || parentRowsChildren(",
+		"why": "a lower width where the parent stacks its children takes the content size, which stops it stretching"
 	}
 ]

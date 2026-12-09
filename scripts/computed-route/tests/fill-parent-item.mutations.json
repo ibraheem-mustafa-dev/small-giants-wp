@@ -106,5 +106,41 @@
 		"find": "return !! s && ! s.missing && /(^|-)flex$/.test(",
 		"replace": "return !! s && ! s.missing && ! /(^|-)flex$/.test( 'x' ) && /./.test(",
 		"why": "a parent laying out no flex items counts as a row"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "\t\tif ( ! [ undefined, '', null, 'inherit' ].includes( mine ) ) {",
+		"replace": "\t\tif ( ! [ undefined, null ].includes( mine ) ) {",
+		"why": "an empty or inherit tier counts as holding its own value"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "\t\treturn value === above;",
+		"replace": "\t\treturn undefined !== above;",
+		"why": "a width below another written value counts as inheriting this one"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "\t\t\tabove = mine;\n",
+		"replace": "\t\t\tabove = above ?? mine;\n",
+		"why": "a tier holding its own value does not stop the inheritance from above"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "\tif ( leaks.length ) {\n\t\treturn { raise: `the content size written at",
+		"replace": "\tif ( false ) {\n\t\treturn { raise: `the content size written at",
+		"why": "a content size reaching a stacked lower width is written"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": ".filter( ( w ) => ! ( inRow( w ) && 0 === parseFloat( given[ w ] ) ) );",
+		"replace": ".filter( ( w ) => ! inRow( w ) );",
+		"why": "a lower row width where the draft grows the item still inherits the content size"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": ".filter( ( w ) => ! ( inRow( w ) && 0 === parseFloat( given[ w ] ) ) );",
+		"replace": ".filter( ( w ) => true );",
+		"why": "a lower width the draft keeps at its content size in a row is refused"
 	}
 ]

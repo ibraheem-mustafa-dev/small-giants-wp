@@ -58,6 +58,21 @@ export function parentItemPaint( calFor, parentBlock, prop, w ) {
 // parentItemPaint for a skeleton node's root (its parent node's block), or undefined for a root node.
 export const nodeItemPaint = ( nodes, calFor, rec, prop, w ) => ( null === rec?.parent || undefined === rec?.parent || ! calFor ? undefined : parentItemPaint( ( b ) => calFor( b ), nodes?.[ rec.parent ]?.name, prop, w ) );
 
+// The widths below a written tier that would take `value` from it: a tier left blank takes the tier above
+// (includes/helpers-responsive.php::sgs_resolve_tier, desktop then tablet then mobile), so a lower width that holds nothing
+// of its own inherits the written value. modes: { desktop, tablet, mobile }.
+export function inheritsBelow( modes, value ) {
+	let above;
+	return [ 1440, 768, 375 ].filter( ( w ) => {
+		const mine = modes[ TIER_OF[ w ] ];
+		if ( ! [ undefined, '', null, 'inherit' ].includes( mine ) ) {
+			above = mine;
+			return false;
+		}
+		return value === above;
+	} );
+}
+
 // A flex item the draft keeps from growing (flex-grow 0 on the block's root, a no-setting row) where the parent block grows
 // every child: the child sizing setting sizes it to its content at those widths (CONTENT_SIZE). A width where the draft also
 // keeps it from shrinking (flex-shrink 0) is left to the fixed sizing rule (lib/fill-dimensions.mjs::fixedSizing), whose
@@ -93,6 +108,12 @@ export function itemGrowth( { row, nodes, flat, refOf, reads, db, calFor, out } 
 		return { raise: `${ SIZING } already holds ${ JSON.stringify( held ) }, so the content size at ${ clash.join( ', ' ) } is not written over it` };
 	}
 	const modes = { ...held, ...Object.fromEntries( grown.map( ( w ) => [ TIER_OF[ w ], CONTENT_SIZE ] ) ) };
+	// A lower width that inherits the content size must be one the draft also keeps at its content size in a row: in a column
+	// the content size stops the item stretching across it, and where the draft grows the item it would not.
+	const leaks = inheritsBelow( modes, CONTENT_SIZE ).filter( ( w ) => ! ( inRow( w ) && 0 === parseFloat( given[ w ] ) ) );
+	if ( leaks.length ) {
+		return { raise: `the content size written at ${ grown.join( ', ' ) } would reach ${ leaks.join( ', ' ) } (a blank tier takes the tier above), where the draft does not keep the item at its content size in a row; ${ SIZING } has no value that leaves the item as its parent sizes it` };
+	}
 	const included = Object.fromEntries( grown.map( ( w ) => [ w, given[ w ] ] ) );
 	commit( out, { rec, node, row, prop: 'flex-grow', res: { writes: [ { attr: SIZING, value: modes } ], included }, how: 'dimension', note: `the draft keeps the flex item at its content size (flex-grow 0 at ${ grown.join( ', ' ) }) where ${ nodes[ rec.parent ].name } grows every child (flex-grow ${ grown.map( ( w ) => nodeItemPaint( nodes, calFor, rec, 'flex-grow', w ) ).join( ' / ' ) }), so the child sizing holds it at its content size` } );
 	out.notes.push( `${ row.node } ${ rec.name } flex-grow: content-size child sizing at ${ grown.map( ( w ) => TIER_OF[ w ] ).join( ', ' ) }` );
@@ -151,8 +172,17 @@ export function fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out
 	if ( clash.length ) {
 		return { raise: `${ SIZING } already holds ${ JSON.stringify( held ) }, so the full width at ${ clash.join( ', ' ) } is not written over it` };
 	}
-	const filled = { ...held, ...Object.fromEntries( full.map( ( w ) => [ TIER_OF[ w ], FILL_SIZE ] ) ) };
+	// A lower width the draft does not declare 100% would inherit the fill (a blank tier takes the tier above). Where the parent
+	// rows its children there, the draft's item sizes to its content (no width, auto, max-content or fit-content), which the
+	// content size holds; outside a row the fill has no row to fill, so it is left to inherit.
+	const fills = { ...held, ...Object.fromEntries( full.map( ( w ) => [ TIER_OF[ w ], FILL_SIZE ] ) ) };
+	const rowed = inheritsBelow( fills, FILL_SIZE ).filter( ( w ) => parentRowsChildren( calFor, parent && { name: nodes[ rec.parent ].name, attributes: parent.attributes }, w ) );
+	const sized = rowed.filter( ( w ) => ! /^(?:|auto|max-content|fit-content)$/.test( String( reads.declared?.[ w ]?.[ target.id ]?.width ?? '' ).trim() ) );
+	if ( sized.length ) {
+		return { raise: `the fill written at ${ full.join( ', ' ) } would reach ${ sized.join( ', ' ) } (a blank tier takes the tier above), where the draft declares width ${ sized.map( ( w ) => reads.declared[ w ][ target.id ].width ).join( ' / ' ) } in a row; ${ SIZING } holds no such width` };
+	}
+	const filled = { ...fills, ...Object.fromEntries( rowed.map( ( w ) => [ TIER_OF[ w ], CONTENT_SIZE ] ) ) };
 	commit( out, { rec, node, row, prop: 'width', res: { writes: [ { attr: SIZING, value: filled } ], included: Object.fromEntries( full.map( ( w ) => [ w, '100%' ] ) ) }, how: 'dimension', note: `the draft declares width 100% at ${ full.join( ', ' ) } and ${ nodes[ rec.parent ].name } lays its children out in a flex row, where an item sizes to its content, so the child sizing fills the row` } );
-	out.notes.push( `${ row.node } ${ rec.name } width: filling child sizing at ${ full.map( ( w ) => TIER_OF[ w ] ).join( ', ' ) }` );
+	out.notes.push( `${ row.node } ${ rec.name } width: filling child sizing at ${ full.map( ( w ) => TIER_OF[ w ] ).join( ', ' ) }${ rowed.length ? `, content size at ${ rowed.map( ( w ) => TIER_OF[ w ] ).join( ', ' ) }` : '' }` );
 	return { answered: full };
 }

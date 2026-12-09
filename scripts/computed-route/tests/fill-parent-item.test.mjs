@@ -9,7 +9,7 @@ import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
 import { dimensionWrites } from '../lib/fill-dimensions.mjs';
-import { childBlocks, parentItemPaint, itemGrowth, ITEM_PROPS, CONTENT_SIZE } from '../lib/fill-parent-item.mjs';
+import { childBlocks, parentItemPaint, itemGrowth, inheritsBelow, ITEM_PROPS, CONTENT_SIZE } from '../lib/fill-parent-item.mjs';
 
 const db = openDb();
 const THREE = [ 375, 768, 1440 ];
@@ -105,12 +105,12 @@ test( 'a parent that grows nothing leaves the child\'s flex-grow 0 settled as it
 function world( { parent = 'sgs/site-footer-row', block = 'sgs/container', slot = '', shrink = '1', held = undefined, row = { layoutDisplay: 'flex', styles: { display: 'flex', 'flex-direction': 'row' } } } = {} ) {
 	const flat = [ { name: parent, attributes: {}, ref: 'p' }, { name: block, attributes: held ? { sgsChildSizing: held } : {}, ref: 'c' } ];
 	const nodes = [ { index: 0, name: parent, parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, name: block, parent: 0, targets: [ { id: '1:', slot } ] } ];
-	const reads = { widths: Object.fromEntries( THREE.map( ( w ) => [ w, { '0:': row, '1:': { styles: { 'flex-grow': '0', 'flex-shrink': shrink } } } ] ) ) };
+	const reads = { widths: Object.fromEntries( THREE.map( ( w ) => [ w, { '0:': 'function' === typeof row ? row( w ) : row, '1:': { styles: { 'flex-grow': '0', 'flex-shrink': shrink } } } ] ) ) };
 	return { flat, nodes, reads, refOf: ( n ) => n.ref };
 }
 const grow = ( w, o = {} ) => {
 	const out = { writes: [], notes: [] };
-	const res = itemGrowth( { row: { node: 'c', slot: o.slot ?? '', property: 'flex-grow', value: '0', reason: 'no-setting: x' }, nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db: o.db ?? db, calFor: o.calFor ?? looks(), out } );
+	const res = itemGrowth( { row: { node: 'c', slot: o.slot ?? '', property: 'flex-grow', value: o.value ?? '0', reason: 'no-setting: x' }, nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db: o.db ?? db, calFor: o.calFor ?? looks(), out } );
 	return { res, out };
 };
 
@@ -144,4 +144,32 @@ test( 'itemGrowth leaves the row: no parent growth, a part, an item the draft ke
 	assert.match( grow( world( { block: 'sgs/site-footer-row' } ) ).res.raise, /no content-size child sizing/ );
 	const fixedOnly = { prepare: () => ( { get: () => ( { attr_name: 'sgsChildSizing', enum_values: '["fixed"]' } ) } ) };
 	assert.match( grow( world(), { db: fixedOnly } ).res.raise, /no content-size child sizing/, 'a child sizing with no content size' );
+} );
+
+test( 'inheritsBelow: the widths a blank tier would take a written value at, from the nearest written tier above', () => {
+	assert.deepEqual( inheritsBelow( { desktop: 'fill', tablet: 'fill' }, 'fill' ), [ 375 ] );
+	assert.deepEqual( inheritsBelow( { desktop: 'fill' }, 'fill' ), [ 768, 375 ] );
+	assert.deepEqual( inheritsBelow( { desktop: 'fill', tablet: 'fit' }, 'fill' ), [], 'a tier holding its own value stops the inheritance' );
+	assert.deepEqual( inheritsBelow( { desktop: 'fill', tablet: '', mobile: 'inherit' }, 'fill' ), [ 768, 375 ], "'' and inherit take the tier above" );
+	assert.deepEqual( inheritsBelow( { tablet: 'fill' }, 'fill' ), [ 375 ], 'a blank desktop takes nothing' );
+	assert.deepEqual( inheritsBelow( { desktop: 'fit', tablet: 'fill' }, 'fit' ), [] );
+} );
+
+test( 'MUST FAIL: itemGrowth refuses a content size that a blank lower tier would inherit where the draft stacks the items', () => {
+	// The footer row is a flex row at 768 and 1440 and a column at 375: the content size written at 768 would reach 375,
+	// where it would stop the item stretching across the column.
+	const stacked = world( { row: ( w ) => ( 375 === w ? { layoutDisplay: 'flex', styles: { display: 'flex', 'flex-direction': 'column' } } : { layoutDisplay: 'flex', styles: { display: 'flex', 'flex-direction': 'row' } } ) } );
+	const res = grow( stacked ).res;
+	assert.match( res.raise ?? '', /would reach 375/ );
+	assert.equal( stacked.flat[ 1 ].attributes.sgsChildSizing, undefined, 'nothing is written' );
+	// A row at 375 where the draft grows the item: the inherited content size would stop the growth.
+	const grows = world();
+	assert.match( grow( grows, { value: '{"375":"1","768":"0","1440":"0"}' } ).res.raise ?? '', /would reach 375/ );
+	// Negative control: where the parent grows nothing at 375 and the draft keeps the item at its content size in a row there,
+	// the inherited content size is what the draft shows.
+	const narrow = rowLook();
+	narrow.elements[ CHILD ][ 375 ][ 'flex-grow' ] = '0';
+	const kept = world();
+	assert.deepEqual( grow( kept, { calFor: looks( narrow ) } ).res, { answered: [ 768, 1440 ] } );
+	assert.deepEqual( kept.flat[ 1 ].attributes.sgsChildSizing, { tablet: 'fit', desktop: 'fit' } );
 } );

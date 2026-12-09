@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { dimensionWrites } from '../lib/fill-dimensions.mjs';
-import { fullWidthItem, parentRowsChildren, FILL_SIZE } from '../lib/fill-parent-item.mjs';
+import { fullWidthItem, parentRowsChildren, FILL_SIZE, CONTENT_SIZE } from '../lib/fill-parent-item.mjs';
 
 const db = openDb();
 const THREE = [ 375, 768, 1440 ];
@@ -33,7 +33,7 @@ test( 'MUST FAIL without fullWidthItem: a 100% wide bar in a flex row fills the 
 	const s = setup();
 	const res = fullWidthItem( { row: ROW, ...s, calFor: looks() } );
 	assert.deepEqual( res, { answered: [ 768, 1440 ] } );
-	assert.deepEqual( s.flat[ 1 ].attributes.sgsChildSizing, { tablet: FILL_SIZE, desktop: FILL_SIZE } );
+	assert.deepEqual( s.flat[ 1 ].attributes.sgsChildSizing, { tablet: FILL_SIZE, desktop: FILL_SIZE, mobile: CONTENT_SIZE }, 'the 375 bar the draft sizes to its content does not inherit the fill' );
 	assert.match( s.out.writes[ 0 ].note, /declares width 100% at 768, 1440/ );
 } );
 
@@ -56,4 +56,34 @@ test( 'negative controls: a column parent, a block-flow parent, a parent written
 	const res = dimensionWrites( { nodes: s.nodes, flat: s.flat, refOf: s.refOf, reads: s.reads, db, unmapped: [ { ...ROW, state: 'hover' } ], calFor: looks() } );
 	assert.equal( res.answered.length, 0, 'a state row is not this rule' );
 	assert.equal( parentRowsChildren( looks(), { name: 'sgs/site-header-row', attributes: {} }, 1920 ), true, '1920 reads as 1440' );
+} );
+
+test( 'MUST FAIL: a lower width the draft does not declare 100% never inherits the fill in a row', () => {
+	// No width declared at 375 either: the item sizes to its content there.
+	const bare = setup( { declared: { 768: '100%', 1440: '100%' } } );
+	assert.deepEqual( fullWidthItem( { row: ROW, ...bare, calFor: looks() } ), { answered: [ 768, 1440 ] } );
+	assert.deepEqual( bare.flat[ 1 ].attributes.sgsChildSizing, { tablet: FILL_SIZE, desktop: FILL_SIZE, mobile: CONTENT_SIZE } );
+	assert.match( bare.out.notes[ 0 ], /content size at mobile/ );
+	for ( const v of [ 'auto', 'fit-content' ] ) {
+		const s = setup( { declared: { 375: v, 768: '100%', 1440: '100%' } } );
+		fullWidthItem( { row: ROW, ...s, calFor: looks() } );
+		assert.equal( s.flat[ 1 ].attributes.sgsChildSizing.mobile, CONTENT_SIZE, `width ${ v } is the content size` );
+	}
+	// Desktop only: both lower widths take the content size.
+	const top = setup( { declared: { 375: 'max-content', 768: 'max-content', 1440: '100%' } } );
+	fullWidthItem( { row: ROW, ...top, calFor: looks() } );
+	assert.deepEqual( top.flat[ 1 ].attributes.sgsChildSizing, { desktop: FILL_SIZE, tablet: CONTENT_SIZE, mobile: CONTENT_SIZE } );
+	// Another width at 375 has no child sizing value: the write is refused rather than leaking the fill.
+	const half = setup( { declared: { 375: '50%', 768: '100%', 1440: '100%' } } );
+	assert.match( fullWidthItem( { row: ROW, ...half, calFor: looks() } ).raise, /would reach 375.*50%/ );
+	assert.equal( half.flat[ 1 ].attributes.sgsChildSizing, undefined );
+} );
+
+test( 'negative controls: a lower width where the parent stacks its children, or the node holds its own size, is left as it is', () => {
+	const stacked = setup( { parentAttrs: { flexDirection: { desktop: 'row', mobile: 'column' } } } );
+	assert.deepEqual( fullWidthItem( { row: ROW, ...stacked, calFor: looks() } ), { answered: [ 768, 1440 ] } );
+	assert.deepEqual( stacked.flat[ 1 ].attributes.sgsChildSizing, { tablet: FILL_SIZE, desktop: FILL_SIZE }, 'a column has no row for the fill to fill' );
+	const held = setup( { childAttrs: { sgsChildSizing: { mobile: 'fixed' } } } );
+	fullWidthItem( { row: ROW, ...held, calFor: looks() } );
+	assert.deepEqual( held.flat[ 1 ].attributes.sgsChildSizing, { mobile: 'fixed', tablet: FILL_SIZE, desktop: FILL_SIZE } );
 } );
