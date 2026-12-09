@@ -140,6 +140,24 @@ namespace {
 			$this->assertStringNotContainsString( 'style="', $out );
 		}
 
+		public function test_container_that_prepends_style_tags_gets_its_scope_on_the_real_root(): void {
+			$markup = '<style>:where(.sgs-container--fit>*){min-width:0}</style><style>.sgs-band-width-88e6daa5>.x{max-width:1px}</style>'
+				. '<section class="sgs-container sgs-shop-layout wp-block-sgs-container"><p>x</p></section>';
+			$out    = \SGS\Blocks\sgs_inject_shop_settings(
+				$markup,
+				array(
+					'blockName' => 'sgs/container',
+					'attrs'     => array(
+						'className'           => 'sgs-shop-layout',
+						'gridTemplateColumns' => array( 'desktop' => '270px 1fr' ),
+					),
+				)
+			);
+			$this->assertMatchesRegularExpression( '/<section class="sgs-shop-set sgs-shop-set-[0-9a-f]{8} sgs-container /', $out );
+			$this->assertStringStartsWith( '<style>:where(', $out );
+			$this->assertStringNotContainsString( '<style class=', $out );
+		}
+
 		public function test_grid_card_minimum_carries_down_and_prints_the_theme_variable(): void {
 			$css = $this->css( 'woocommerce/product-template', array( 'sgsShopCardMinWidth' => array( 'desktop' => '260px', 'mobile' => '9rem' ) ) );
 			$this->assertStringContainsString( '.sgs-shop-set.' . self::SCOPE . '{--sgs-shop-card-min-setting:260px;}', $css );

@@ -85,7 +85,13 @@ function sgs_inject_scoped_block_css( string $block_content, string $marker, cal
 	require_once __DIR__ . '/render-helpers.php';
 	require_once __DIR__ . '/helpers-scoped-instance-vars.php';
 
-	$root_tag = sgs_extract_root_opening_tag( ltrim( $block_content ) );
+	$split = sgs_split_leading_style_script( $block_content );
+	if ( null === $split ) {
+		return $block_content;
+	}
+	list( $head, $root ) = $split;
+
+	$root_tag = sgs_extract_root_opening_tag( ltrim( $root ) );
 	if ( '' === $root_tag ) {
 		return $block_content;
 	}
@@ -99,11 +105,12 @@ function sgs_inject_scoped_block_css( string $block_content, string $marker, cal
 	$has_uid = (bool) preg_match( '/\bclass=["\'][^"\']*\b' . preg_quote( $scope, '/' ) . '\b/', $root_tag );
 	$classes = $has_uid ? $marker : $marker . ' ' . $scope;
 
-	if ( preg_match( '/^(\s*<\w+\b[^>]*\bclass=["\'])/', $block_content ) ) {
-		$block_content = preg_replace( '/^(\s*<\w+\b[^>]*\bclass=["\'])/', '$1' . $classes . ' ', $block_content, 1 );
+	if ( preg_match( '/^(\s*<\w+\b[^>]*\bclass=["\'])/', $root ) ) {
+		$root = preg_replace( '/^(\s*<\w+\b[^>]*\bclass=["\'])/', '$1' . $classes . ' ', $root, 1 );
 	} else {
-		$block_content = preg_replace( '/^(\s*<\w+)(\b)/', '$1 class="' . $classes . '"$2', $block_content, 1 );
+		$root = preg_replace( '/^(\s*<\w+)(\b)/', '$1 class="' . $classes . '"$2', $root, 1 );
 	}
+	$block_content = $head . $root;
 
 	// The collector's lift filter takes `<style>` tags out of sgs/* blocks only, so this WooCommerce block hands its
 	// rule to the collector directly on the front end (one flushed stylesheet, FR-32-11); the editor and REST renders
