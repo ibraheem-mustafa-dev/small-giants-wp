@@ -20,7 +20,7 @@ const LEFT = { x: 80, y: 120, w: 600, h: 400 };
 const RIGHT = { x: 740, y: 120, w: 600, h: 400 };
 
 // main > first section > [ column > (h1, p), second > (its words) ], then a second section. second: { box, position, words, img }.
-function heroOf( { box = RIGHT, position = 'static', words = true, img = false } = {} ) {
+function heroOf( { box = RIGHT, position = 'static', words = true, img = false, backdrop = null } = {} ) {
 	const els = [];
 	const add = ( id, parent, tag, text = '', b = { x: 80, y: id * 30, w: 500, h: 24 }, style = '', pos = 'static' ) => {
 		const depth = parent ? els.find( ( p ) => p.key === `Root/${ parent }#0` ).depth + 1 : 0;
@@ -38,6 +38,8 @@ function heroOf( { box = RIGHT, position = 'static', words = true, img = false }
 		add( 6, 2, 'img', '', box );
 	} else {
 		add( 6, 2, 'div', '', box, '', position );
+		// backdrop: { style, w }: a box in the second column painted by its style (a gallery's main image drawn as a background).
+		backdrop && add( 9, 6, 'div', '', { ...box, w: backdrop.w ?? box.w }, backdrop.style );
 		words && add( 7, 6, 'p', 'Registered since 1998.', box );
 		words && add( 8, 6, 'p', 'Open six days a week.', box );
 	}
@@ -78,6 +80,20 @@ test( 'negative control: a second child that is not drawn, is out of the flow or
 	assert.ok( heroOf( { box: { x: 740, y: 120, w: 0, h: 400 } } ).hero, 'not drawn' );
 	assert.ok( heroOf( { position: 'absolute' } ).hero, 'out of the flow' );
 	assert.ok( heroOf( { words: false } ).hero, 'wordless' );
+} );
+
+// A product page's gallery draws its main image as a box's background image bound to the draft's data (Mama's product page): that
+// is a picture filling a column, so the section is not a row of the page and the buy box later takes it as the owner's site
+// builds it (its information blocks directly inside), where the row kept the information column as a container.
+test( 'MUST FAIL: a column whose box paints a background image (bound or a url) is a picture to split by, not a row', () => {
+	assert.ok( heroOf( { backdrop: { style: 'aspect-ratio:1 / 1;background-image:{{ mainImg }};background-size:cover' } } ).hero, 'bound image' );
+	assert.ok( heroOf( { backdrop: { style: 'background:url(photo.jpg) center / cover' } } ).hero, 'url in the shorthand' );
+} );
+
+test( 'negative control: a background colour, a gradient or a thumbnail-sized background image leaves the row a row', () => {
+	assert.equal( heroOf( { backdrop: { style: 'aspect-ratio:1 / 1;background:#F3F0EB' } } ).hero, null, 'colour' );
+	assert.equal( heroOf( { backdrop: { style: 'background-image:linear-gradient(#fff,#000)' } } ).hero, null, 'gradient' );
+	assert.equal( heroOf( { backdrop: { style: 'background-image:{{ thumb }}', w: 40 } } ).hero, null, 'thumbnail' );
 } );
 
 test( 'negative control: a picture beside the words is the split hero', () => {

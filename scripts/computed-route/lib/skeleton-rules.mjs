@@ -1686,7 +1686,14 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const media = pictures.length > 0;
 			// The hero stacks its content in one column, beside at most a picture: two or more worded children side by side with no
 			// picture to split them by are a row of the page (text beside a list, a title beside its toolbar), kept as the row it is.
-			if ( R.hero?.pageRow && ! media && ! collage.stages.size && wordedSideBySide( kidsB ) ) {
+			// A picture the draft paints as a box's background image (a product gallery's main image; the inventory's style holds the
+			// resolved url, the record's the bound value) fills its column as an img would: such a section has a picture to split by, and is a hero (whatever claims it later) rather than a row.
+			const paintedPicture = ( k ) => {
+				const st = declared( k, tokens );
+				return /url\(|\{\{/.test( st[ 'background-image' ] ?? '' ) || /url\(/.test( st.background ?? '' );
+			};
+			const backPictures = R.hero?.pageRow ? desc( e ).filter( ( k ) => ! backdrop.includes( k ) && paintedPicture( k ) && fillsColumn( k, e ) && ! behindContent( { hero: e, picture: k, m, desc } ) ) : [];
+			if ( R.hero?.pageRow && ! media && ! backPictures.length && ! collage.stages.size && wordedSideBySide( kidsB ) ) {
 				return null;
 			}
 			// A split hero's order per device is the draft's (lib/skeleton-hero-order.mjs): its picture against every worded
