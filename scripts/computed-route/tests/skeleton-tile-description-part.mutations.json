@@ -1,0 +1,14 @@
+[
+	{
+		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
+		"find": "\t\t\t\t\t\"iconSource\": \"lucide\",\n\t\t\t\t\t\"description\": \"The first choice\"",
+		"replace": "\t\t\t\t\t\"iconSource\": \"lucide\"",
+		"why": "a tile with no description line leaves the description part undrawn in the record"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
+		"find": "\t\t\t\t\t\"iconSource\": \"lucide\",\n\t\t\t\t\t\"description\": \"The second choice\"",
+		"replace": "\t\t\t\t\t\"iconSource\": \"lucide\"",
+		"why": "a second tile with no description line leaves a repeated tile undescribed"
+	}
+]
