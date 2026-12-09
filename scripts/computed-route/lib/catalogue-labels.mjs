@@ -31,6 +31,23 @@ export function templateOf( src ) {
 // The loops of a source's template that draw the list kept under `binding` (`<sc-for list="{{ flavs }}">`).
 export const loopsOf = ( src, binding ) => ( binding && templateOf( src ) ? below( templateOf( src ) ) : [] ).filter( ( n ) => isLoop( n ) && String( n.attrs.list ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ) === binding );
 
+// Where the loop drawing `binding` stands in its source's template, counted in document order from the top (the order the shopper
+// meets the pickers in): { file, at }, or null when no loop draws it.
+export function loopPlace( src, binding ) {
+	const loop = loopsOf( src, binding )[ 0 ];
+	return loop ? { file: src.file, at: below( templateOf( src ) ).indexOf( loop ) } : null;
+}
+
+// The choices in the order the draft's page shows their pickers: a stable sort by `place` when every choice has one and all stand in
+// one file (places of two files cannot be compared), else the order given.
+export function inPickerOrder( choices ) {
+	const places = choices.map( ( c ) => c.place );
+	if ( places.length < 2 || ! places.every( Boolean ) || new Set( places.map( ( p ) => p.file ) ).size > 1 ) {
+		return choices;
+	}
+	return choices.map( ( c, i ) => [ c, i ] ).sort( ( a, b ) => a[ 0 ].place.at - b[ 0 ].place.at || a[ 1 ] - b[ 1 ] ).map( ( [ c ] ) => c );
+}
+
 // The first plain text (no binding) of a node outside its controls, or ''.
 function firstText( n ) {
 	if ( ! n.tag ) {

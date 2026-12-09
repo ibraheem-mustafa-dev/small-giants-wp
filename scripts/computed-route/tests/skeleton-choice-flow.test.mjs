@@ -313,3 +313,20 @@ test( 'decisionsProblems refuses a choiceFlow or blockOwnedPart entry naming no 
 	assert.ok( decisionsProblems( facts( ( r ) => delete r.choiceFlow.question ) ).some( ( p ) => /rules\.choiceFlow must name/.test( p ) ) );
 	assert.ok( decisionsProblems( facts( ( r ) => ( r.blockOwnedPart.byTemplate.cart.block = 'sgs/no-such-block' ) ) ).some( ( p ) => /blockOwnedPart\.byTemplate\.cart/.test( p ) ) );
 } );
+
+test( 'MUST FAIL: a summary line that puts a word before a short code names the code with its attribute (summaryNameCodes); a separator, a word value, a number or a count line does not', () => {
+	const line = ( words, multi ) => run( [ ...FLOW, E( 40, 'div', 5, { words, multi, rendered: R0 } ) ] );
+	const attrs = ( r ) => r.skeleton.find( ( n ) => 'sgs/choice-flow' === n.name ).attributes;
+	const on = line( '{{ colour }} · Size {{ size }}', [ [ 'colour', 'Gold' ], [ 'size', 'M' ] ] );
+	assert.deepEqual( on.problems, [] );
+	assert.equal( attrs( on ).summaryNameCodes, true );
+	assert.equal( attrs( line( '{{ colour }} · Size {{ size }}', [ [ 'colour', 'Gold' ], [ 'size', '2XL' ] ] ) ).summaryNameCodes, true, 'three characters are a code' );
+	assert.equal( attrs( line( 'Size {{ size }} · {{ colour }}', [ [ 'size', 'M' ], [ 'colour', 'Gold' ] ] ) ).summaryNameCodes, true, 'the labelled code may come first' );
+	// Negative controls: the block already names a number, a word value needs no label, a separator is no label, and the flow with no such line keeps its settings.
+	assert.equal( attrs( line( '{{ colour }} · Size {{ size }}', [ [ 'colour', 'Gold' ], [ 'size', '56' ] ] ) ).summaryNameCodes, undefined );
+	assert.equal( attrs( line( '{{ colour }} · Size {{ size }}', [ [ 'colour', 'Gold' ], [ 'size', 'Tall' ] ] ) ).summaryNameCodes, undefined );
+	assert.equal( attrs( line( '{{ colour }} · {{ size }}', [ [ 'colour', 'Gold' ], [ 'size', 'M' ] ] ) ).summaryNameCodes, undefined );
+	assert.equal( attrs( line( 'Size {{ size }}', [ [ 'size', 'M' ] ] ) ).summaryNameCodes, undefined, 'one value is no line of options' );
+	assert.equal( attrs( line( '{{ colour }} · Size {{ size }} {{ more }}', [ [ 'colour', 'Gold' ], [ 'size', 'M' ] ] ) ).summaryNameCodes, undefined, 'a node whose values are not all read is not read' );
+	assert.equal( attrs( run( FLOW ) ).summaryNameCodes, undefined );
+} );

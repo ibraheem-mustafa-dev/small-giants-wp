@@ -286,6 +286,7 @@ foreach ( $steps as $s ) {
 			$attr->set_options( $ids );
 			$attr->set_visible( true );
 			$attr->set_variation( true );
+			$attr->set_position( count( $list ) );
 			$list[ $tax ] = $attr;
 			$taxes[ $a['slug'] ] = $tax;
 		}
@@ -353,6 +354,23 @@ foreach ( $steps as $s ) {
 			$done[] = $p['draftId'] . ': choice ' . $tax . ( isset( $list[ $tax ] ) ? ' is a filter only' : ' taken off' );
 			$changed = true;
 		}
+		// The record's choices stand first, in the record's order (the order the draft's product page shows its pickers), then the
+		// product's other attributes as they were; a position that differs is written, so a product made before the record carried
+		// that order takes it.
+		$sgs_order = array_values( array_filter( $record, fn( $t ) => isset( $list[ $t ] ) && $list[ $t ]->get_variation() ) );
+		$sgs_order = array_merge( $sgs_order, array_values( array_diff( array_keys( $list ), $sgs_order ) ) );
+		$sgs_placed = array();
+		foreach ( $sgs_order as $i => $t ) {
+			$sgs_at = $list[ $t ];
+			if ( (int) $sgs_at->get_position() !== $i ) {
+				$sgs_at = clone $sgs_at;
+				$sgs_at->set_position( $i );
+				$changed = true;
+				if ( $sgs_at->get_variation() ) { $done[] = $p['draftId'] . ': choice ' . $t . ' placed at position ' . ( $i + 1 ); }
+			}
+			$sgs_placed[ $t ] = $sgs_at;
+		}
+		$list = $sgs_placed;
 		if ( $changed ) {
 			$wc->set_attributes( $list );
 			$wc->set_default_attributes( $defaults );

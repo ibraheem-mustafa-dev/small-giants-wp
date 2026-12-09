@@ -3,6 +3,8 @@
 //   - a catalogue attribute the product does not hold as a variation attribute is added with its terms and set as a
 //     variation (a filter-only attribute of the same slug becomes the choice);
 //   - a choice takes the record's terms: one it lacks is added, one the record does not have is taken off;
+//   - the choices stand in the record's order (the order the draft's product page shows their pickers, lib/catalogue-labels.mjs::inPickerOrder),
+//     each at its position among the product's attributes, the product's other attributes after them;
 //   - a choice the record does not have is taken off the product, or stays as the filter it is when the catalogue's filters hold it;
 //   - a variation the catalogue holds and the product lacks (by SKU) is created, and one whose price differs takes the record's;
 //   - an old variation (one that gives no value for a choice, or whose SKU the record does not have) is trashed, unless an order
@@ -22,6 +24,7 @@ export const routeMade = ( p, s ) => Boolean( s.sku ) && s.sku === p.sku && s.sk
 // (a state from before the read gathered it) or the product is no variable product on both sides:
 // { axes: [ { slug, label, all (every term the choice has) } ] (choices to add), terms: [ { slug, label, names } ] (terms to add to a choice it has),
 //   cut: [ { slug, label, names } ] (terms to take off a choice), gone: [ { tax, filter } ] (choices to take off; `filter`: kept as a filter),
+//   placed: [ { slug, label } ] (the record's choices the product already holds, in the record's order, when the product holds them in another order, else []),
 //   prices: [ { sku, from, to } ], trash, priv (old variations to trash, to set private: an order holds them), kept (old variations already
 //   private), hidden (the record's own variations that are private) }. `filters`: the attribute taxonomies the catalogue's filters write.
 export function axisChanges( p, s, filters = [] ) {
@@ -36,6 +39,8 @@ export function axisChanges( p, s, filters = [] ) {
 	const differ = ( from, to ) => both.map( ( x ) => ( { slug: x.slug, label: x.label, names: x[ from ].filter( ( n ) => ! x[ to ].includes( n ) ) } ) ).filter( ( x ) => x.names.length );
 	const terms = differ( 'want', 'got' );
 	const cut = differ( 'got', 'want' );
+	const wanted = p.attributes.filter( ( a ) => have.has( taxOf( a.slug ) ) );
+	const placed = s.variationAttributes.filter( ( tax ) => wanted.some( ( a ) => taxOf( a.slug ) === tax ) ).join() === wanted.map( ( a ) => taxOf( a.slug ) ).join() ? [] : wanted.map( ( a ) => ( { slug: a.slug, label: a.label } ) );
 	const gone = s.variationAttributes.filter( ( tax ) => ! p.attributes.some( ( a ) => taxOf( a.slug ) === tax ) ).map( ( tax ) => ( { tax, filter: filters.includes( tax ) } ) );
 	// Only with a variation the catalogue holds: a product left with none of the catalogue's is never swept bare.
 	const price = new Map( p.variations.map( ( v ) => [ v.sku, v.price ] ) );
@@ -44,13 +49,14 @@ export function axisChanges( p, s, filters = [] ) {
 	const old = rows.filter( isOld );
 	const own = rows.filter( ( r ) => ! isOld( r ) );
 	const prices = own.filter( ( r ) => undefined !== r.price && 'private' !== r.status && ( '' === r.price || Number( r.price ) !== price.get( r.sku ) ) ).map( ( r ) => ( { sku: r.sku, from: r.price, to: price.get( r.sku ) } ) );
-	return { axes, terms, cut, gone, prices, hidden: own.filter( ( r ) => 'private' === r.status ), trash: old.filter( ( r ) => 'private' !== r.status && ! r.ordered ), priv: old.filter( ( r ) => 'private' !== r.status && r.ordered ), kept: old.filter( ( r ) => 'private' === r.status ) };
+	return { axes, terms, cut, gone, placed, prices, hidden: own.filter( ( r ) => 'private' === r.status ), trash: old.filter( ( r ) => 'private' !== r.status && ! r.ordered ), priv: old.filter( ( r ) => 'private' !== r.status && r.ordered ), kept: old.filter( ( r ) => 'private' === r.status ) };
 }
 
 // The plan line's "lacks" parts for a route-made product's choices.
 export const axisLacks = ( c ) => [
 	...c.axes.map( ( a ) => `the choice ${ a.label } (${ a.all.join( '/' ) })` ),
 	...c.terms.map( ( t ) => `${ t.names.join( '/' ) } on its ${ t.label } choice` ),
+	...( c.placed.length ? [ `its choices in the draft's order (${ c.placed.map( ( a ) => a.label ).join( ', ' ) })` ] : [] ),
 	...c.prices.map( ( v ) => `price ${ v.to } on ${ v.sku } (now ${ v.from || 'none' })` ),
 ];
 

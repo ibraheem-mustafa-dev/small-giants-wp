@@ -31,7 +31,7 @@ test( 'MUST FAIL: a key the product page\'s picker writes over the product\'s ow
 	const tone = attr( cat, '1', 'curTone' );
 	assert.deepEqual( [ tone.label, tone.slug, tone.packSize, tone.variesBy, tone.default ], [ 'Shade', 'shade', false, null, 'Ink' ] );
 	assert.deepEqual( tone.options.map( ( o ) => [ o.value, o.term, o.swatch, o.price ] ), [ [ 'Ink', 'Ink', '#101820', null ], [ 'Sand', 'Sand', '#d8c3a5', null ], [ 'Moss', 'Moss', '#4a5d23', null ] ] );
-	assert.deepEqual( byId( cat, '1' ).attributes.map( ( a ) => a.key ), [ 'curSize', 'curTone', 'curFinish' ], 'the line\'s own choice first, the inferred ones after' );
+	assert.deepEqual( byId( cat, '1' ).attributes.map( ( a ) => a.key ), [ 'curSize', 'curTone', 'curFinish' ], 'the pickers in the page\'s order: the line\'s own choice first, the inferred ones after' );
 	assert.equal( byId( cat, '1' ).variations.length, 3 * 3 * 2 );
 	assert.deepEqual( byId( cat, '1' ).variations[ 0 ].options, { size: 'S', shade: 'Ink', finish: 'Matt' } );
 	// Each product gets the options its own record holds; a record with one option has no axis.

@@ -1,0 +1,9 @@
+[
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "t.desc( k ).some( ( d ) => labelsCode( d ) ) && ( A.summaryNameCodes = true );", "replace": "", "why": "the draft's labelled code is never written"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "/\\p{L}/u.test( parts[ 2 * i ] ) &&", "replace": "", "why": "a separator is a label"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": ".some( ( v ) => CODE.test( v ) ) );", "replace": ".length > 0 );", "why": "a word value is a code"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "const CODE = /^(?=.*[A-Z])[A-Z0-9]{1,3}$/;", "replace": "const CODE = /^[A-Z0-9]{1,3}$/;", "why": "a number is a code"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "const CODE = /^(?=.*[A-Z])[A-Z0-9]{1,3}$/;", "replace": "const CODE = /^(?=.*[A-Z])[A-Z0-9]{1,2}$/;", "why": "a two-capital code is cut short"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "if ( holes.length < 2 || parts.length !== 2 * holes.length + 1 ) {", "replace": "if ( parts.length !== 2 * holes.length + 1 ) {", "why": "one labelled value is a line of options"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "if ( holes.length < 2 || parts.length !== 2 * holes.length + 1 ) {", "replace": "if ( holes.length < 2 ) {", "why": "a node whose values are not all read is read"}
+]

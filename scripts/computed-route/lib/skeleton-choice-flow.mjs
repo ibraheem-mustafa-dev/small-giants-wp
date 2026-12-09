@@ -39,6 +39,8 @@ import { optionPictures, pictureFile } from './choice-flow-pictures.mjs';
 const HEADING = /^h[1-6]$/;
 const FIELD_TAGS = new Set( [ 'input', 'select', 'textarea', 'sc-raw-select' ] );
 const BOUND = /\{\{/;
+// A short code such as M, XL or 2XL: up to three capitals or digits, a capital among them (the block's summaryNameCodes reads the same shape).
+const CODE = /^(?=.*[A-Z])[A-Z0-9]{1,3}$/;
 const LINK_SOURCES = new Set( [ 'phone', 'email', 'whatsapp' ] );
 const NOTE_ICONS = new Set( [ 'whatsapp', 'phone', 'email' ] );
 const bindingOf = ( v ) => /^\{\{\s*([^}\s]+)\s*\}\}$/.exec( v ?? '' )?.[ 1 ] ?? null;
@@ -487,6 +489,17 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 	named && out.steps.forEach( ( s ) => named[ s.showsAt ] && ( s.label = named[ s.showsAt ] ) );
 	out.prices.forEach( ( g ) => ( g.label = out.steps.find( ( s ) => s.question?.priceGroup === g.key ).label || g.label ) );
 
+	// Whether a text node holds two or more values and a word stands before one that shows a short code (a size such as M or XL: capitals and
+	// digits, three at most, one capital at least): `{{ a }} · Size {{ b }}`.
+	function labelsCode( d ) {
+		const holes = rec( d ).holes.filter( ( h ) => 'text' === h.where );
+		const parts = String( rec( d ).words ?? '' ).split( /(\{\{[^}]*\}\})/ );
+		if ( holes.length < 2 || parts.length !== 2 * holes.length + 1 ) {
+			return false;
+		}
+		return holes.some( ( h, i ) => /\p{L}/u.test( parts[ 2 * i ] ) && ( values( d, h )?.v ?? [] ).some( ( v ) => CODE.test( v ) ) );
+	}
+
 	// The summary's running lines (its base row and the placeholder row before the first choice) and its help note.
 	function summaryOf( k ) {
 		// Its title: the words written above the lines ('' when the draft has none: the block's default would print one).
@@ -495,6 +508,9 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 		if ( key?.vals?.loop && 2 === key.vals.v.length && value?.vals?.loop && 2 === value.vals.v.length && ! price( value.vals.v[ 1 ] ) ) {
 			Object.assign( A, { summaryBaseLabel: key.vals.v[ 0 ], summaryPendingLabel: key.vals.v[ 1 ], summaryPendingText: value.vals.v[ 1 ] } );
 		}
+		// A line naming the product's options that puts a word before a short code ("{{ colour }} · Size {{ size }}" showing "Gold · Size M"):
+		// the draft names a code with its attribute (sgs/choice-flow summaryNameCodes).
+		t.desc( k ).some( ( d ) => labelsCode( d ) ) && ( A.summaryNameCodes = true );
 		const link = t.desc( k ).find( ( d ) => 'a' === rec( d ).realTag && /^(?!#|\{\{)\S/.test( rec( d ).attrs?.href ?? '' ) );
 		if ( link ) {
 			out.noteKey = link;

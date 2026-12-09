@@ -244,6 +244,67 @@ test( 'MUST FAIL: a term the catalogue\'s choice has and the product\'s attribut
 	assert.equal( Object.values( after.terms ).filter( ( t ) => 'pa_pack-size' === t.tax ).length, 2, 'no term is made twice' );
 } );
 
+// The jar holding both choices, every catalogue variation and nothing else, its choices in `order` (the taxonomies, first position first).
+const jarWith = ( order, extra = {} ) => {
+	const st = seed( { grain: { id: 3, name: 'pa_grain', options: [ 20, 21 ], position: 0, visible: true, variation: true }, variations: false, ...extra } );
+	const at = { 'pa_pack-size': st.posts[ 50 ].attrs[ 'pa_pack-size' ], pa_grain: st.posts[ 50 ].attrs.pa_grain };
+	st.posts[ 50 ].attrs = Object.fromEntries( order.map( ( tax, i ) => [ tax, { ...at[ tax ], position: i } ] ) );
+	st.posts[ 50 ].defaults = { 'pa_pack-size': '6', pa_grain: 'fine-set' };
+	st.objterms[ 50 ] = { 'pa_pack-size': [ 10, 11 ], pa_grain: [ 20, 21 ] };
+	FOUR.forEach( ( sku, i ) => {
+		st.posts[ 60 + i ] = { type: 'variation', parent: 50, status: 'publish', name: '', slug: '', sku, price: '4', thumb: 0, gallery: [], attrs: {}, defaults: {}, vattrs: { 'pa_pack-size': i < 2 ? '6' : '12', pa_grain: i % 2 ? 'coarse-set' : 'fine-set' }, meta: {} };
+	} );
+	return st;
+};
+const positions = ( st ) => Object.entries( st.posts[ 50 ].attrs ).map( ( [ tax, a ] ) => [ tax, a.position ] );
+
+test( 'MUST FAIL: a route-made product holding the catalogue\'s choices in another order takes the draft\'s order (the catalogue\'s), each at its position; a fresh read plans nothing', () => {
+	const { repo } = setup();
+	// An attribute that is no choice (a wrapping pick group), held first of all, ends after the choices.
+	const st = jarWith( [ 'pa_grain', 'pa_pack-size' ] );
+	st.posts[ 50 ].attrs = { pa_wrap: { id: 4, name: 'pa_wrap', options: [ 30 ], position: 0, visible: true, variation: false }, ...Object.fromEntries( Object.entries( st.posts[ 50 ].attrs ).map( ( [ t, x ] ) => [ t, { ...x, position: x.position + 1 } ] ) ) };
+	const s = shop( st );
+	assert.deepEqual( positions( s.state() ), [ [ 'pa_wrap', 0 ], [ 'pa_grain', 1 ], [ 'pa_pack-size', 2 ] ] );
+	const dry = run( repo, s.runPhp, false );
+	assert.match( dry.out.find( ( l ) => /^ {2}complete jar:/.test( l ) ), /lacks its choices in the draft's order \(Pack size, Grain\)/ );
+	assert.deepEqual( positions( s.state() ), [ [ 'pa_wrap', 0 ], [ 'pa_grain', 1 ], [ 'pa_pack-size', 2 ] ], 'a dry run writes nothing' );
+	const done = run( repo, s.runPhp, true );
+	assert.equal( done.code, 0, done.out.join( '\n' ) );
+	assert.ok( done.out.some( ( l ) => /done: jar: choice pa_pack-size placed at position 1/.test( l ) ), 'the move is reported' );
+	assert.ok( done.out.some( ( l ) => /a fresh read plans 0/.test( l ) ) );
+	assert.deepEqual( positions( s.state() ), [ [ 'pa_pack-size', 0 ], [ 'pa_grain', 1 ], [ 'pa_wrap', 2 ], [ 'pa_origin', 3 ] ] );
+	const kids = children( s.state() );
+	assert.equal( kids.filter( ( k ) => 'publish' === k.status ).length, 4, 'no variation is touched' );
+	const again = run( repo, s.runPhp, false );
+	assert.doesNotMatch( again.out.join( '\n' ), /draft's order/ );
+} );
+
+test( 'negative control: a product already holding the choices in the draft\'s order is left as it is, and a filter attribute stays after them', () => {
+	const { repo } = setup();
+	const st = jarWith( [ 'pa_pack-size', 'pa_grain' ] );
+	const s = shop( st );
+	const dry = run( repo, s.runPhp, false );
+	assert.doesNotMatch( dry.out.join( '\n' ), /draft's order/ );
+	const settled = positions( s.state() );
+	run( repo, s.runPhp, true );
+	assert.deepEqual( positions( s.state() ).slice( 0, 2 ), settled, 'the choices keep their positions' );
+	assert.equal( positions( s.state() )[ 2 ]?.[ 0 ], 'pa_origin', 'the filter the step adds stands after them' );
+} );
+
+test( 'MUST FAIL: a product made with no choices yet gets each of its choices a position in the record\'s order', () => {
+	const { repo, catalogue } = setup();
+	const swapped = { ...catalogue, products: [ { ...catalogue.products[ 0 ], attributes: [ ...catalogue.products[ 0 ].attributes ].reverse() } ] };
+	fs.writeFileSync( path.join( repo, 'sites', 'demo', 'build', 'catalogue.json' ), `${ JSON.stringify( swapped, null, 2 ) }\n` );
+	const st = seed( { variations: false } );
+	st.posts[ 50 ].attrs = {};
+	st.posts[ 50 ].defaults = {};
+	st.objterms[ 50 ] = {};
+	const s = shop( st );
+	const done = run( repo, s.runPhp, true );
+	assert.equal( done.code, 0, done.out.join( '\n' ) );
+	assert.deepEqual( positions( s.state() ), [ [ 'pa_grain', 0 ], [ 'pa_pack-size', 1 ], [ 'pa_origin', 2 ] ] );
+} );
+
 test( 'a product carrying the catalogue SKU without the route prefix is not the route product: the write changes nothing of its choices or variations', () => {
 	// The catalogue schema makes every SKU `sgs-draft-*`, so the product is planned and written without the schema's check.
 	const { repo, catalogue } = setup();

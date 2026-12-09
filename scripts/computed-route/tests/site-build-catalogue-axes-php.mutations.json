@@ -158,5 +158,11 @@
 	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( $va && ! in_array( (string) $va->get_sku(), $skus, true ) ) { return false; }", "replace": "", "why": "a variation the record does not have is swept"},
 	{"file": "lib/site-build-catalogue-php.mjs", "find": "$route && 'private' !== get_post_status( $have[ $v['sku'] ] ) ?", "replace": "$route ?", "why": "a hidden variation keeps its price"},
 	{"file": "lib/site-build-catalogue-php.mjs", "find": "$route && 'private' !== get_post_status( $have[ $v['sku'] ] ) ?", "replace": "'private' !== get_post_status( $have[ $v['sku'] ] ) ?", "why": "another author's variation keeps its price"},
-	{"file": "lib/site-build-catalogue-php.mjs", "find": "$va->set_regular_price( (string) $v['price'] );\n\t\t\t\t\t$va->save();", "replace": "", "why": "the price is written"}
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$va->set_regular_price( (string) $v['price'] );\n\t\t\t\t\t$va->save();", "replace": "", "why": "the price is written"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$attr->set_variation( true );\n\t\t\t$attr->set_position( count( $list ) );", "replace": "$attr->set_variation( true );", "why": "a product made with no choices gets every choice at position 0"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$sgs_at->set_position( $i );", "replace": "", "why": "a choice's position is never written"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( (int) $sgs_at->get_position() !== $i ) {", "replace": "if ( false ) {", "why": "no position is ever changed"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$sgs_at->set_position( $i );\n\t\t\t\t$changed = true;", "replace": "$sgs_at->set_position( $i );", "why": "a changed position is not written"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "array_values( array_filter( $record, fn( $t ) => isset( $list[ $t ] ) && $list[ $t ]->get_variation() ) )", "replace": "array_keys( $list )", "why": "the choices keep the order the product holds"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$sgs_order = array_merge( $sgs_order, array_values( array_diff( array_keys( $list ), $sgs_order ) ) );", "replace": "", "why": "the product's other attributes are dropped from the list"}
 ]

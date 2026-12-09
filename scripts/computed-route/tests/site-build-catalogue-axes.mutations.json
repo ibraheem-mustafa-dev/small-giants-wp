@@ -152,5 +152,9 @@
 	{"file": "lib/site-build-catalogue-axes.mjs", "find": ".filter( ( tax ) => ! p.attributes.some( ( a ) => taxOf( a.slug ) === tax ) )", "replace": ".filter( () => false )", "why": "a choice the record does not have goes"},
 	{"file": "lib/site-build-catalogue-axes.mjs", "find": "const cut = differ( 'got', 'want' );", "replace": "const cut = [];", "why": "a term the record does not have leaves the choice"},
 	{"file": "lib/site-build-catalogue-axes.mjs", "find": "if ( c && route && c.hidden.length ) {", "replace": "if ( false ) {", "why": "a hidden variation of the record is noted"},
-	{"file": "lib/site-build-catalogue.mjs", "find": "axisChanges( p, s, filters )", "replace": "axisChanges( p, s )", "why": "the plan knows the catalogue's filters"}
+	{"file": "lib/site-build-catalogue.mjs", "find": "axisChanges( p, s, filters )", "replace": "axisChanges( p, s )", "why": "the plan knows the catalogue's filters"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": ": wanted.map( ( a ) => ( { slug: a.slug, label: a.label } ) );", "replace": ": [];", "why": "a product holding the choices in another order is never planned"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": ".join() === wanted.map( ( a ) => taxOf( a.slug ) ).join() ? []", "replace": ".join() !== wanted.map( ( a ) => taxOf( a.slug ) ).join() ? []", "why": "a product in the right order is planned"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "const wanted = p.attributes.filter( ( a ) => have.has( taxOf( a.slug ) ) );", "replace": "const wanted = p.attributes;", "why": "a choice the product lacks counts as out of place"},
+	{"file": "lib/site-build-catalogue-axes.mjs", "find": "...( c.placed.length ? [", "replace": "...( false ? [", "why": "the order is not said in the plan line"}
 ]

@@ -32,7 +32,7 @@ import { codeField, descriptionField, facetFields, imageFields, recordLists } fr
 import { basketLines, keyOptions, lineFor, lineKeys } from './catalogue-options.mjs';
 import { omittedChoices } from './catalogue-omitted.mjs';
 import { cardFacts } from './catalogue-card-facts.mjs';
-import { choiceLabel } from './catalogue-labels.mjs';
+import { choiceLabel, inPickerOrder, loopPlace } from './catalogue-labels.mjs';
 import { readFacets, settleFacets } from './catalogue-facets.mjs';
 import { pickGroupOf } from './catalogue-picks.mjs';
 
@@ -148,7 +148,7 @@ function combinations( attrs, price ) {
 	return out;
 }
 
-// The choices of one record turned into attributes and gap rows: { attributes, gaps, unnamed (the attributes the draft names nowhere) }.
+// The choices of one record turned into attributes and gap rows: { attributes, skuOrder (their slugs in the basket line's order), picks, gaps, unnamed (the attributes the draft names nowhere) }.
 function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 	const gaps = [];
 	const gap = ( kind, detail ) => gaps.push( { draftId, kind, detail } );
@@ -157,7 +157,7 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 		if ( lines.length ) {
 			gap( 'basket-line', `no single basket line in the draft code builds this product (${ found.problem }); it is made with no choices` );
 		}
-		return { attributes: [], picks: [], gaps, unnamed: [] };
+		return { attributes: [], skuOrder: [], picks: [], gaps, unnamed: [] };
 	}
 	const keys = lineKeys( ctx, found.line ).map( ( k ) => keyOptions( ctx, found.line.src, k ) );
 	const list2 = ( c ) => c.options.map( ( o ) => o.label ?? o.value ).join( ', ' );
@@ -179,7 +179,7 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 		} else if ( 'multi' === c.kind ) {
 			gap( 'multi-choice', `choice "${ c.key }" lets the shopper pick several of ${ list2( c ) || 'options the code does not list' }${ gatedText }: ${ gatedText ? 'a pick group that appears only after another choice' : 'a pick group of fewer than two options' } is not one the buy box's Pick a set mode holds; recorded, not built` );
 		} else if ( 'choice' === c.kind ) {
-			choices.push( { ...c, shown: choiceLabel( found.line.src, { key: c.key, binding: c.name } ) } );
+			choices.push( { ...c, shown: choiceLabel( found.line.src, { key: c.key, binding: c.name } ), place: loopPlace( found.line.src, c.name ) } );
 			if ( gatedText ) {
 				gap( 'gated-choice', `choice "${ c.key }"${ gatedText }: a choice that appears only after another is not a WooCommerce variation; recorded, not built` );
 			}
@@ -188,11 +188,16 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 		}
 	}
 	omitted.map( ( o ) => o.optionsFor( record ) ).filter( Boolean ).forEach( ( c ) => choices.push( c ) );
-	let attributes = choices.map( attributeOf ).filter( ( a, i, all ) => all.findIndex( ( x ) => x.slug === a.slug ) === i );
+	const once = ( a, i, all ) => all.findIndex( ( x ) => x.slug === a.slug ) === i;
+	// The attributes in the order the product page shows their pickers; the variations' SKUs keep the basket line's own order of
+	// choices (`skuOrder`), so a site built before the pickers' order was read keeps the variations it has.
+	let attributes = inPickerOrder( choices ).map( attributeOf ).filter( once );
+	let skuOrder = choices.map( attributeOf ).filter( once ).map( ( a ) => a.slug );
 	const priced = attributes.filter( ( a ) => a.priced );
 	if ( priced.length > 1 ) {
 		gap( 'priced-choices', `${ priced.length } choices each carry a price (${ priced.map( ( a ) => a.key ).join( ', ' ) }) and the code's combined price is not read; the product is made with none of them` );
 		attributes = [];
+		skuOrder = [];
 	}
 	for ( const a of attributes.filter( ( x ) => x.priced && ! x.packSize && x.options.every( ( o ) => o.price === o.value ) ) ) {
 		gap( 'open-amount', `the shopper picks the amount paid (${ a.options.map( ( o ) => money( o.price ) ).join( ', ' ) }): sold as one variation per amount; redeeming it later as store credit needs a gift-card plugin, which WooCommerce core does not have` );
@@ -201,6 +206,7 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 	if ( count > MAX_VARIATIONS ) {
 		gap( 'too-many-variations', `${ count } combinations of ${ attributes.map( ( a ) => a.key ).join( ', ' ) } exceed ${ MAX_VARIATIONS }; the product is made with no choices` );
 		attributes = [];
+		skuOrder = [];
 	}
 	if ( attributes.length && ! attributes.some( ( a ) => a.variesBy ) ) {
 		gap( 'no-variesby', `no choice (${ attributes.map( ( a ) => `"${ a.key }"` ).join( ', ' ) }) is one of Google's variesBy axes (${ VARIESBY_VALUES.join( ', ' ) }), and SGS's product preflight publishes a variable product only when one of its variation terms maps to one (no_variesby); the product is made and kept a draft` );
@@ -216,7 +222,7 @@ function choicesOf( ctx, lines, list, record, draftId, omitted = [] ) {
 		rule.notes.forEach( ( n ) => gap( 'pick-group', `choice "${ c.key }": ${ n }` ) );
 		picks.push( pickAttributeOf( { ...c, shown: choiceLabel( found.line.src, { key: c.key, binding: c.name } ) }, rule ) );
 	}
-	return { attributes, picks: picks.filter( ( g ) => ! attributes.some( ( a ) => a.slug === g.slug ) ), gaps, unnamed: attributes.filter( ( a ) => ! a.packSize && choices.some( ( c ) => c.key === a.key && null === c.shown ) ) };
+	return { attributes, skuOrder, picks: picks.filter( ( g ) => ! attributes.some( ( a ) => a.slug === g.slug ) ), gaps, unnamed: attributes.filter( ( a ) => ! a.packSize && choices.some( ( c ) => c.key === a.key && null === c.shown ) ) };
 }
 
 // One pick group from a multi-choice and its rule (lib/catalogue-picks.mjs): an attribute that creates no variations, named
@@ -309,11 +315,11 @@ export function readCatalogue( { repo, client, rows } ) {
 		const first = out.products.length;
 		for ( const r of list.records ) {
 			const draftId = String( r[ list.key ] );
-			const { attributes, picks, gaps, unnamed } = choicesOf( ctx, lines, list, r, draftId, omitted );
+			const { attributes, skuOrder, picks, gaps, unnamed } = choicesOf( ctx, lines, list, r, draftId, omitted );
 			unnamed.map( ( a ) => `choice "${ a.key }": neither the code nor the draft's template names it, so its attribute is named "${ a.label }" from its key` ).filter( ( n ) => ! notes.includes( n ) ).forEach( ( n ) => notes.push( n ) );
 			out.gaps.push( ...gaps );
 			const sku = skuOf( draftId );
-			const variations = attributes.length ? combinations( attributes, r[ prices.price ] ).map( ( c ) => ( { sku: `${ sku }-${ c.parts.join( '-' ) }`, options: c.options, price: c.price } ) ) : [];
+			const variations = attributes.length ? combinations( skuOrder.map( ( slug ) => attributes.find( ( a ) => a.slug === slug ) ), r[ prices.price ] ).map( ( c ) => ( { sku: `${ sku }-${ c.parts.join( '-' ) }`, options: c.options, price: c.price } ) ) : [];
 			const name = r.name;
 			out.products.push( {
 				draftId, sku, slug: slugify( brandField ? `${ r[ brandField ] } ${ name }` : name ), name, type: variations.length ? 'variable' : 'simple',

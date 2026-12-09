@@ -1,0 +1,11 @@
+[
+	{"file": "lib/catalogue-read.mjs", "find": "inPickerOrder( choices ).map( attributeOf )", "replace": "choices.map( attributeOf )", "why": "the attributes keep the basket line's order"},
+	{"file": "lib/catalogue-read.mjs", "find": "place: loopPlace( found.line.src, c.name ) }", "replace": "place: null }", "why": "a basket line's own choice has no place, so no order is read"},
+	{"file": "lib/catalogue-read.mjs", "find": "skuOrder.map( ( slug ) => attributes.find( ( a ) => a.slug === slug ) )", "replace": "attributes", "why": "the variations' SKUs follow the pickers' order"},
+	{"file": "lib/catalogue-read.mjs", "find": "let skuOrder = choices.map( attributeOf ).filter( once ).map( ( a ) => a.slug );", "replace": "let skuOrder = attributes.map( ( a ) => a.slug );", "why": "the SKU order is the pickers' order"},
+	{"file": "lib/catalogue-omitted.mjs", "find": "inferred: true, place: loopPlace( e.src, e.binding ) }", "replace": "inferred: true, place: null }", "why": "an inferred choice has no place"},
+	{"file": "lib/catalogue-labels.mjs", "find": "return loop ? { file: src.file, at: below( templateOf( src ) ).indexOf( loop ) } : null;", "replace": "return loop ? { file: src.file, at: 0 } : null;", "why": "every picker stands at the top"},
+	{"file": "lib/catalogue-labels.mjs", "find": "a[ 0 ].place.at - b[ 0 ].place.at || a[ 1 ] - b[ 1 ]", "replace": "b[ 0 ].place.at - a[ 0 ].place.at || a[ 1 ] - b[ 1 ]", "why": "the pickers sort bottom first"},
+	{"file": "lib/catalogue-labels.mjs", "find": "! places.every( Boolean ) ||", "replace": "", "why": "a choice with no picker is sorted on a place it lacks"},
+	{"file": "lib/catalogue-labels.mjs", "find": "new Set( places.map( ( p ) => p.file ) ).size > 1", "replace": "false", "why": "places in two files are compared"}
+]

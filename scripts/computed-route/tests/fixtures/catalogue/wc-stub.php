@@ -27,6 +27,7 @@ class WC_Product_Attribute {
 	public function set_options( $v ) { $this->d['options'] = array_values( $v ); }
 	public function get_options() { return $this->d['options']; }
 	public function set_position( $v ) { $this->d['position'] = $v; }
+	public function get_position() { return $this->d['position']; }
 	public function set_visible( $v ) { $this->d['visible'] = (bool) $v; }
 	public function get_visible() { return $this->d['visible']; }
 	public function set_variation( $v ) { $this->d['variation'] = (bool) $v; }
@@ -81,6 +82,8 @@ class WC_Product {
 	}
 	public function set_attributes( $list ) {
 		if ( null !== $this->held && $list === $this->held ) { return; }
+		// WooCommerce sorts the list by position (a stable sort, PHP 8) before it holds it.
+		uasort( $list, fn( $a, $b ) => $a->get_position() <=> $b->get_position() );
 		$rows = array();
 		foreach ( $list as $tax => $a ) { $rows[ $tax ] = $a->d; }
 		$this->s( 'attrs', $rows );

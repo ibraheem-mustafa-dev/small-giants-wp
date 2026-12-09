@@ -18,7 +18,7 @@ export const facts = ( edit = null ) => {
 };
 
 // A template element: n, tag, parent n, { words, attrs, text: [values] (a text hole; `path` names the value it prints, else `v`), style: [[property, value]] (static declarations), filter (the value its `filter` style prints), paint (the value its `background` style prints), bind: { attribute: value it prints }, w: { width: rendered width } (else 300), loop: { list n, as } (inside that loop),
-// items (an sc-for with that many items; `binds` names the render value its list reads, else `xs`), click (handler), pressed (an aria-pressed state bound to `is<n>`, recorded true or
+// multi: [[path, value], ...] (several text holes in one node, `words` holding the template text with {{ }}), items (an sc-for with that many items; `binds` names the render value its list reads, else `xs`), click (handler), pressed (an aria-pressed state bound to `is<n>`, recorded true or
 // false), rendered: [copies] (inventory copies; none = not rendered) }.
 export const E = ( n, tag, parent, o = {} ) => ( { n, tag, parent, ...o } );
 export function build( list, { ids = {}, statics = null } = {} ) {
@@ -59,6 +59,10 @@ export function build( list, { ids = {}, statics = null } = {} ) {
 			const loop = loopOf( x );
 			logic[ 'text#0' ] = { 1440: { v: x.text.map( ( v ) => ( { t: 'string', v } ) ), n: loop ? loop.items : 1, loop: !! loop } };
 		}
+		( x.multi || [] ).forEach( ( [ path, v ], i ) => {
+			holes.push( { id: `text#${ i }`, where: 'text', expr: path, path, whole: false } );
+			logic[ `text#${ i }` ] = { 1440: { v: [ { t: 'string', v } ], n: 1, loop: false } };
+		} );
 		Object.entries( x.bind || {} ).forEach( ( [ name, expr ], i ) => {
 			attrs[ name ] = `{{ ${ expr } }}`;
 			holes.push( { id: `attr:${ name }#${ 3 + i }`, where: `attr:${ name }`, expr, path: expr, whole: true } );

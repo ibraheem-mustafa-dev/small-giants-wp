@@ -15,13 +15,14 @@
 //   - no basket line reads the key (a key the line reads keeps lib/catalogue-options.mjs's path).
 // The axis is labelled by the picker's visible heading (lib/catalogue-labels.mjs::loopHeading, at most three words:
 // `Colour`), else by the list's binding name, as a basket-line choice is. Each product whose record yields two or more
-// options gets the axis, last after the line's own choices; one gap row of kind `draft-omission` per key names the draft
+// options gets the axis, placed among the line's own choices by the order of the pickers in the page's template
+// (lib/catalogue-labels.mjs::inPickerOrder), after them when no order is read; one gap row of kind `draft-omission` per key names the draft
 // file, the state key, the list and what the line leaves out (lib/draft-defects.mjs lists it with the draft's other defects).
 import { isFn, keyName, resolveName } from './intake-ast.mjs';
 import { returnsOf } from './intake-ast-eval.mjs';
 import { UNREAD, arraysOf, valueOf } from './catalogue-source.mjs';
 import { bindingName, initialOf, lineKeys, written } from './catalogue-options.mjs';
-import { loopHeading } from './catalogue-labels.mjs';
+import { loopHeading, loopPlace } from './catalogue-labels.mjs';
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const PICK = new Set( [ 'find', 'findLast', 'filter', 'at', 'slice' ] );
@@ -218,7 +219,7 @@ export function omittedChoices( ctx, lines, list, file = null ) {
 				if ( unique.length >= 2 ) {
 					const first = initialOf( ctx, e.src, e.key );
 					const at = 'number' === typeof first ? unique[ first ] : unique.find( ( o ) => o.value === first );
-					return { key: e.key, kind: 'choice', options: unique, name: e.name || e.binding, label: e.label, gatedBy: null, first: ( at || unique[ 0 ] ).value, inferred: true };
+					return { key: e.key, kind: 'choice', options: unique, name: e.name || e.binding, label: e.label, gatedBy: null, first: ( at || unique[ 0 ] ).value, inferred: true, place: loopPlace( e.src, e.binding ) };
 				}
 			}
 			return null;

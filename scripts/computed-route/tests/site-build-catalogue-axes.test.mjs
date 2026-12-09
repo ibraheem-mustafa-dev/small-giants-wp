@@ -62,6 +62,19 @@ test( 'MUST FAIL: a term the catalogue\'s choice has and the product\'s attribut
 	assert.match( plan.actions[ 0 ].say, / lacks 12 on its Pack size choice$/ );
 } );
 
+test( 'MUST FAIL: a route-made product holding the catalogue\'s choices in another order than the draft\'s pickers is completed with the order, and plans nothing once it holds it', () => {
+	const { jar, catalogue } = setup();
+	const flipped = whole( jar, { variationAttributes: [ 'pa_grain', 'pa_pack-size' ] } );
+	const plan = say( catalogue, flipped );
+	assert.equal( plan.actions[ 0 ].action, 'complete' );
+	assert.match( plan.actions[ 0 ].say, /^complete jar: product 50 \(found by sku\) lacks its choices in the draft's order \(Pack size, Grain\)$/ );
+	assert.deepEqual( axisChanges( jar, flipped ).placed.map( ( a ) => a.slug ), [ 'pack-size', 'grain' ] );
+	assert.equal( say( catalogue, whole( jar ) ).actions[ 0 ].action, 'exists' );
+	// An attribute that is no choice (a filter) between them does not count, and a product another author made is left in its order.
+	assert.equal( say( catalogue, whole( jar, { variationAttributes: [ 'pa_pack-size', 'pa_grain' ], attributes: [ 'pa_pack-size', 'pa_origin', 'pa_grain' ] } ) ).actions[ 0 ].action, 'exists' );
+	assert.doesNotMatch( say( catalogue, whole( jar, { sku: 'SEEDED', how: 'slug', variationAttributes: [ 'pa_grain', 'pa_pack-size' ] } ) ).actions[ 0 ].say, /order/ );
+} );
+
 test( 'a product another author made is never changed this way: its missing choice is a note, its old variations stay', () => {
 	const { jar, catalogue } = setup();
 	const plan = say( catalogue, found( jar, { sku: 'SEEDED', how: 'slug' } ) );
@@ -77,7 +90,7 @@ test( 'a product another author made is never changed this way: its missing choi
 test( 'a product whose choices and variations match plans no axis step; a state without the attribute detail, or a catalogue product with no variation, plans none', () => {
 	const { jar, catalogue } = setup();
 	const done = whole( jar );
-	assert.deepEqual( axisChanges( jar, done ), { axes: [], terms: [], cut: [], gone: [], prices: [], hidden: [], trash: [], priv: [], kept: [] } );
+	assert.deepEqual( axisChanges( jar, done ), { axes: [], terms: [], cut: [], gone: [], placed: [], prices: [], hidden: [], trash: [], priv: [], kept: [] } );
 	assert.deepEqual( [ axisLacks( axisChanges( jar, done ) ), axisActs( axisChanges( jar, done ) ), axisNotes( jar, done, axisChanges( jar, done ), true ) ], [ [], [], [] ] );
 	const older = { ...found( jar ), variationAttributes: undefined };
 	assert.equal( axisChanges( jar, older ), null );
