@@ -23,6 +23,7 @@ For each row, the one SGS block the element becomes, or that it is removed.
 6. Read the placement with the words, after the database evidence. A box as wide as the page (w close to the width) under a header or footer parent is a section or bar, so a container-type block; siblings that share one block are a repeated item, so choose the block the list uses and do not split it; a box that is narrow and tall beside a wider sibling is a column. A parent proposed as a form, card or list sets what its children can be.
 7. You never invent attributes. `attributes` carries only content or structure settings a skeleton may hold (text, a link, a display type). A setting that paints a CSS property (a size, a colour, a spacing) is never yours to write: Fill measures it.
 8. If you cannot decide from the evidence, give your best pick with a confidence below 0.6 and say what you could not see. Do not guess a high confidence.
+9. A past approval, an earlier pick or a recorded review mark is never evidence. Do not read or cite a client's `decisions.json`, an earlier `finalise-picks.json`, a review mark or what the owner accepted, kept or removed before ("Bean accepted this block", "as on the About page"): a new client has none of them. Every reason cites the element's own facts (its tag, words, declared and computed styles, boxes, parent and siblings) or a framework database fact, so the same facts on another client give the same answer.
 
 ## Output
 
