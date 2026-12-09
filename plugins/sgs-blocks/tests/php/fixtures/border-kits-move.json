@@ -422,9 +422,10 @@
 			}
 		},
 		"button per device width and colour": {
-			"reason": "New target shape (per side, per device, guard, list): no value of today's saved content reaches it.",
+			"reason": "New target shape (per side, per device, guard, list): no value of today's saved content reaches it. A width stored per device also sets the focus ring's host border per device (sgs_button_kit_css()): the desktop box gives --sgs-focus-host-border:2px in the base rule and the tablet box gives 1px in its query, so the ring sits outside the border each device draws.",
 			"sets": {
 				"@@media(max-width:1023.98px) || .u .btn": [
+					"--sgs-focus-host-border:1px",
 					"border-style:dashed",
 					"border-width:1px 1px 1px 1px"
 				],
@@ -438,6 +439,7 @@
 					"border-color:#222222"
 				],
 				"|| .u .btn": [
+					"--sgs-focus-host-border:2px",
 					"border-color:#111111",
 					"border-style:solid",
 					"border-width:2px 2px 2px 2px"
