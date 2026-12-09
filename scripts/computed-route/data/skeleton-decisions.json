@@ -518,12 +518,12 @@
 			"reason": "a parent whose children are all steps, each typing its own number (1, 2, 3 or 01, 02, 03) beside its words with the numbers counting up from 1, is one process-steps block holding each step's number, title and description (the hand-built reference sites build their numbered steps as sgs/process-steps: a stacked list in its list layout, a row of steps in its row layout; none builds them as a numbered icon list, and a row of numbered cards that paint their own box, such as four reasons on dark tiles, is built as containers). Found by structure (lib/skeleton-numbered-steps.mjs), never by words: no step holds a control, a picture or a painted box of its own (cardPaint), at most three pieces of text a step, the title at most maxTitleWords words, and a step explains (a description, or a title of at least minTitleWords words: a number beside a short label is a contents list, the list block's numbered marker); a number the draft never types (a counter or a CSS marker) stays the list block's marker, and a run whose numbers are not 1..n (years, a word) is a timeline and is not claimed (2026-11-22)"
 		},
 		"listHeading": {
-			"surfaces": [ "footer" ],
+			"surfaces": [],
 			"maxWords": 4,
 			"settings": { "text": "heading", "level": "headingLevel" },
 			"part": "heading",
 			"fallbackLevel": "p",
-			"reason": "the first piece of text of a footer column, directly above a run of text links, is that list's own heading (sgs/icon-list holds heading and headingLevel; the hand-built reference shop's footer menus are each one icon list with its heading, level p where the draft's heading is no h tag): one block instead of a heading block and a list block, and the heading's look is read at the list's heading part"
+			"reason": "where a surface kind is listed in `surfaces`, the first piece of text of a column, directly above a run of text links, is that list's own heading (sgs/icon-list holds heading and headingLevel): one block instead of a heading block and a list block, and the heading's look is read at the list's heading part. No surface is listed: the list's heading part has no colour setting, so a heading that draws its own colour (a footer's menu headings) lost it when folded; the heading stays its own block above the list, whose textColour holds the colour. List a surface kind only once the list's heading part paints every look a draft heading carries"
 		},
 		"listWrapper": {
 			"reason": "a bare wrapper whose only content is one list goes: the list block is that wrapper"

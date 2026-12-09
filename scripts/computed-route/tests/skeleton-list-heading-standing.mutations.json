@@ -1,0 +1,4 @@
+[
+	{ "file": "data/skeleton-decisions.json", "find": "\"surfaces\": [],\n\t\t\t\"maxWords\": 4,", "replace": "\"surfaces\": [ \"footer\" ],\n\t\t\t\"maxWords\": 4,", "why": "the standing decisions fold a footer column's heading into the list again" },
+	{ "file": "lib/skeleton-write-units.mjs", "find": "! ( L.surfaces || [] ).includes( ctx.surfaceKind )", "replace": "false", "why": "a surface kind not listed in rules.listHeading.surfaces still folds its heading" }
+]

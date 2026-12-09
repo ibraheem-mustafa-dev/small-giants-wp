@@ -1,6 +1,8 @@
-// rules.listHeading: the first piece of text of a footer column, directly above a run of text links, is that list's own
-// heading (sgs/icon-list holds heading and headingLevel). Synthetic inventories in the reader's shape
-// (lib/skeleton-inventory.mjs). Tests marked MUST FAIL fail on the skeleton writer before the rule.
+// rules.listHeading: where a surface kind is listed in its `surfaces`, the first piece of text of a column, directly above a
+// run of text links, is that list's own heading (sgs/icon-list holds heading and headingLevel). The standing decisions list
+// no surface (the list's heading part has no colour setting), so the fold tests opt the footer in on their own copy of the
+// facts. Synthetic inventories in the reader's shape (lib/skeleton-inventory.mjs). Tests marked MUST FAIL fail on the
+// skeleton writer before the rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -11,7 +13,12 @@ import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const db = openDb();
-const facts = () => loadFacts( { db, client: 'eye-care-ward-end', repo: REPO, siteName: 'Acme' } );
+const facts = ( surfaces = [ 'footer' ] ) => {
+	const f = loadFacts( { db, client: 'eye-care-ward-end', repo: REPO, siteName: 'Acme' } );
+	f.decisions.rules.listHeading.surfaces = surfaces;
+	return f;
+};
+const standing = () => loadFacts( { db, client: 'eye-care-ward-end', repo: REPO, siteName: 'Acme' } );
 
 const num = ( key ) => Number( /\/(\d+)#/.exec( key )[ 1 ] );
 const el = ( key, parentKey, tag, words = '', x = {} ) => {
@@ -104,4 +111,19 @@ test( 'negative control: a long line above the links is not a heading of the lis
 test( 'negative control: text above a single link makes no list heading', () => {
 	const { skeleton } = run( page( { links: [ 'Sunglasses' ] } ) );
 	assert.equal( all( skeleton, 'sgs/icon-list' ).length, 0 );
+} );
+
+// A heading that draws its own colour above a list of links (a footer's menu headings): the list's heading part has no colour
+// setting, so folding the heading into the list lost the colour (the clone read the block's colour). The standing decisions
+// keep the heading its own block, whose textColour holds the colour.
+test( 'MUST FAIL: under the standing decisions a footer column\'s heading stays its own heading block above the list', () => {
+	const { skeleton, proposal } = proposeSkeleton( { inventory: inv( page() ), facts: standing(), surface: 'test', surfaceKind: 'footer', db } );
+	assert.equal( all( skeleton, 'sgs/icon-list' )[ 0 ]?.attributes.heading, undefined );
+	assert.equal( all( skeleton, 'sgs/heading' ).length, 1 );
+	assert.notEqual( proposal.rows.find( ( r ) => 'Root/4#0' === r.key )?.action, 'absorbed' );
+} );
+
+test( 'negative control: the rule still folds when a surface kind is listed in rules.listHeading.surfaces', () => {
+	assert.equal( all( run( page() ).skeleton, 'sgs/icon-list' )[ 0 ]?.attributes.heading, 'Shop' );
+	assert.equal( standing().decisions.rules.listHeading.surfaces.length, 0 );
 } );
