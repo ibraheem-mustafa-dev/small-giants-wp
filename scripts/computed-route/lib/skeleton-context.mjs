@@ -34,10 +34,12 @@ export const calSettingsFor = ( client, dir = CACHE ) => ( slug ) => calibration
 
 // A block's parts for the general pairing (lib/skeleton-part-pairing.mjs): its default look for the client, with its
 // settings, text fields, the attributes its elements carry (`pathAttrs`, absent when the look records none) and the parts only
-// a page that sets a setting draws (`conditionalParts`, offered after the default parts fail). Null for a block with no record.
+// a page that sets a setting draws (`conditionalParts`, offered after the default parts fail) and what each setting value shows
+// and hides (`presence`, which sets the parts a node in a mode draws: lib/skeleton-part-pairing.mjs::drawnAs). Null for a block with
+// no record.
 export const calPartsFor = ( client, dir = CACHE ) => ( slug ) => {
 	const cal = calibrationsAt( client, dir )( slug );
-	return cal ? { elements: cal.elements || {}, parts: cal.parts || {}, settings: cal.settings || {}, text: cal.text || {}, ...( cal.pathAttrs ? { pathAttrs: cal.pathAttrs } : {} ), ...( cal.conditionalParts ? { conditionalParts: cal.conditionalParts } : {} ) } : null;
+	return cal ? { elements: cal.elements || {}, parts: cal.parts || {}, settings: cal.settings || {}, text: cal.text || {}, ...( cal.pathAttrs ? { pathAttrs: cal.pathAttrs } : {} ), ...( cal.conditionalParts ? { conditionalParts: cal.conditionalParts } : {} ), ...( cal.presence ? { presence: cal.presence } : {} ) } : null;
 };
 
 // A proposed skeleton is written only when every block it uses has a default look for `client`, since calKeysFor reads

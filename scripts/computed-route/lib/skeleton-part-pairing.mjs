@@ -962,11 +962,32 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 // readRecord `conditionalParts`: the paths pages that set a setting draw and the default look lacks).
 const conditionalElements = ( cond ) => Object.fromEntries( Object.entries( cond || {} ).map( ( [ p, c ] ) => [ p, { [ WIDTH ]: { _tag: c?.tag ?? '' } } ] ) );
 
+// The block's parts as this node draws them: a mode setting the node holds (a look `presence` entry keyed `<setting>=<value>`,
+// such as a buy box's `buyboxLayout=configurator`) takes out the default parts that value hides (and everything inside them)
+// and makes the conditional parts it shows default parts, so a Pick a set buy box is paired with its pick groups' options,
+// never with the main layout's variation picker it no longer draws. A presence entry without `=` (a show/hide switch) is
+// left to the second chance.
+export function drawnAs( calibration, attributes = {} ) {
+	const modes = Object.entries( calibration?.presence || {} ).filter( ( [ key ] ) => key.includes( '=' ) && String( attributes?.[ key.slice( 0, key.indexOf( '=' ) ) ] ?? '' ) === key.slice( key.indexOf( '=' ) + 1 ) );
+	if ( ! modes.length ) {
+		return calibration;
+	}
+	const hides = modes.flatMap( ( [ , e ] ) => e.hides || [] );
+	const shows = new Set( modes.flatMap( ( [ , e ] ) => e.shows || [] ) );
+	const hidden = ( path ) => hides.some( ( h ) => path === h || path.startsWith( `${ h } > ` ) || path.startsWith( `${ h }::` ) );
+	const cond = calibration.conditionalParts || {};
+	const elements = Object.fromEntries( Object.entries( calibration.elements || {} ).filter( ( [ path ] ) => ! hidden( path ) ) );
+	Object.entries( conditionalElements( cond ) ).forEach( ( [ path, v ] ) => shows.has( path ) && ! ( path in elements ) && ( elements[ path ] = v ) );
+	const conditionalParts = Object.fromEntries( Object.entries( cond ).filter( ( [ path ] ) => ! shows.has( path ) && ! hidden( path ) ) );
+	return { ...calibration, elements, conditionalParts };
+}
+
 // pairCore with a second chance: a draft element no part of the block's default look fits (no candidate at all, not an
 // ambiguous or a flat one) is offered the parts pages that switch a setting on draw (`calibration.conditionalParts`), added to
 // the default parts for that run only, so what the default parts already resolve is never touched. A slot the first run took
 // is kept by it.
-export function pairAbsorbed( args ) {
+export function pairAbsorbed( given ) {
+	const args = { ...given, calibration: drawnAs( given.calibration, given.attributes ) };
 	const first = pairCore( args );
 	const cond = conditionalElements( args.calibration?.conditionalParts );
 	const retry = new Set( first.unmatched.map( ( u ) => u.key ) );

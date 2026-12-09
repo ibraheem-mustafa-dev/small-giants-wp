@@ -1,0 +1,6 @@
+[
+	{"file": "lib/skeleton-part-pairing.mjs", "find": "const args = { ...given, calibration: drawnAs( given.calibration, given.attributes ) };", "replace": "const args = given;", "why": "the node's mode is ignored, so the chip takes the hidden picker's option"},
+	{"file": "lib/skeleton-part-pairing.mjs", "find": "const elements = Object.fromEntries( Object.entries( calibration.elements || {} ).filter( ( [ path ] ) => ! hidden( path ) ) );", "replace": "const elements = { ...calibration.elements };", "why": "the parts the mode hides stay default parts"},
+	{"file": "lib/skeleton-part-pairing.mjs", "find": "Object.entries( conditionalElements( cond ) ).forEach( ( [ path, v ] ) => shows.has( path ) && ! ( path in elements ) && ( elements[ path ] = v ) );", "replace": "", "why": "the parts the mode shows are not made default parts"},
+	{"file": "lib/skeleton-part-pairing.mjs", "find": "=== key.slice( key.indexOf( '=' ) + 1 ) );", "replace": "!== '' );", "why": "any value of the mode setting counts as the mode"}
+]
