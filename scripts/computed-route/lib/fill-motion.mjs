@@ -375,8 +375,10 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			applyStrip( { n, target: t, key, idx, out, where, flat, hasAttr, reads } );
 			// Settings behaviours (the header's scrolled shadow, the timeline's pinned track, ...) write block settings, not motion layers.
 			const behaviourSettings = own.map( ( r ) => idx.found.find( ( x ) => x.r === r ) ).filter( ( x ) => x && 'settings' === x.b.kind );
-			// A behaviour with `placements` is written at the elements it names (idx.placedFor), not at its record's own element.
-			const settings = [ ...behaviourSettings.filter( ( x ) => ! x.b.placements ), ...keys.flatMap( ( k ) => idx.placedFor( k ) ) ];
+			// A behaviour with `placements` is written at the elements it names (idx.placedFor), not at its record's own element;
+			// when this surface holds none of them it is judged at its own element, so its row names the block it needs.
+			const placedHere = ( x ) => Object.keys( x.b.placements ).some( ( k ) => targetKeys.has( k ) );
+			const settings = [ ...behaviourSettings.filter( ( x ) => ! x.b.placements || ! placedHere( x ) ), ...keys.flatMap( ( k ) => idx.placedFor( k ) ) ];
 			if ( settings.length ) {
 				applySettings( { items: settings, n, out, where, flat, hasAttr, palette: ctx.palette, measured } );
 			}

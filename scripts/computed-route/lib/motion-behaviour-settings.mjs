@@ -498,6 +498,15 @@ export function pinnedSectionOf( r, ctx = {} ) {
 	return ! chain.length || chain.includes( held[ 0 ] ) ? held[ 0 ] : null;
 }
 
+// The template keys of the pinned track a scroll write belongs to (pinnedSectionOf): the elements its writer translates
+// sideways inside a sticky section, the record's own element included when it is the track. [] when none is named.
+function pinnedTrackKeys( r, ctx ) {
+	const writer = writerOf( r );
+	const moves = ( x ) => scrollWrite( x ) && props( x ).some( ( q ) => /^(?:transform|translate)$/.test( nameOf( q ) ) && movesSideways( q ) ) && !! heldBy( x, ctx );
+	const same = writer ? ( ctx.records || [] ).filter( ( x ) => x !== r && writerOf( x ) === writer ) : [];
+	return [ ...new Set( [ r, ...same ].filter( moves ).map( ( x ) => templateOfRecord( x, ctx )?.key ).filter( Boolean ) ) ];
+}
+
 // The edge and focus values of a proximity write `1 - <distance> * <depth>` (the distance from the centre runs 0 to 1):
 // { edge, focus } from a stated from and to, else from the formula's syntax tree, else null.
 function proximityEnds( q ) {
@@ -532,6 +541,15 @@ export function pinnedTimelineOf( r, ctx = {} ) {
 			accepted: 'the draft switches to its touch-only strip at 1024px; SGS pins from 768px and swipes below (Ruling 9)',
 			notes: [ 'the track moves sideways with the scroll while pinned' ],
 		};
+	}
+	// A horizontal bar the pin's progress scales (`scaleX(p)`): the timeline's own bar, which its block draws beside the
+	// counter and fills from the same pin. The draft can draw the bar in a row outside the track, so the setting is placed on
+	// the block that holds the pinned track's element (pinnedTrackKeys), wherever the bar's own element is keyed.
+	const bar = get( 'transform' );
+	if ( 'js-style-write' === r.mechanism && bar && 'scalex' === cssCallOf( bar )?.name ) {
+		const blocks = { 'sgs/timeline': [ { attr: 'panelProgressBar', value: true } ] };
+		const tracks = pinnedTrackKeys( r, ctx );
+		return { blocks, ...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ), notes: [ 'a bar fills with the pin\'s progress' ] };
 	}
 	const opacity = get( 'opacity' );
 	const scale = get( 'scale' );

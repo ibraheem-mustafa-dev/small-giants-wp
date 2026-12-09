@@ -12,24 +12,6 @@
 		"why": "the descendant rows read no template"
 	},
 	{
-		"file": "lib/apply-stray.mjs",
-		"find": "const b = recogniseBehaviour( r, { records, template } );\n\t\t\t'effect' === b?.kind && b.effects.forEach( ( e ) => out.add( e.effect ) );",
-		"replace": "const b = recogniseBehaviour( r, { records } );\n\t\t\t'effect' === b?.kind && b.effects.forEach( ( e ) => out.add( e.effect ) );",
-		"why": "the draft's effect names are read with no template"
-	},
-	{
-		"file": "lib/apply-stray.mjs",
-		"find": "const b = recogniseBehaviour( r, { records, template } );\n\t\t\t'effect' === b?.kind && b.effects.forEach( ( e ) => ( out.effects",
-		"replace": "const b = recogniseBehaviour( r, { records } );\n\t\t\t'effect' === b?.kind && b.effects.forEach( ( e ) => ( out.effects",
-		"why": "another element's effects are read with no template"
-	},
-	{
-		"file": "lib/apply-stray.mjs",
-		"find": "if ( ! byTemplate.has( template ) ) {",
-		"replace": "if ( ! byTemplate.size ) {",
-		"why": "the effect names read without the template are cached for every template"
-	},
-	{
 		"file": "lib/intake-review.mjs",
 		"find": "effectRows( intake.inventory?.animations?.records, { template } ).forEach(",
 		"replace": "effectRows( intake.inventory?.animations?.records ).forEach(",
@@ -70,5 +52,11 @@
 		"find": "export const templateNotice = ( template ) => ( template?.elements ? null : NO_TEMPLATE );",
 		"replace": "export const templateNotice = () => NO_TEMPLATE;",
 		"why": "a run with a template is told it has none"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": ".filter( ( x ) => ! x.b.placements || ! placedHere( x ) )",
+		"replace": ".filter( ( x ) => ! x.b.placements )",
+		"why": "a placed setting whose block is not on this surface would be raised as a record nothing recognised"
 	}
 ]

@@ -57,13 +57,11 @@ test( 'MUST FAIL: a descendant\'s pinned-timeline write is a row of the block th
 	assert.deepEqual( rows( null ), [], 'without the template the shape cannot be read (the motion family names that through behaviourWrites)' );
 } );
 
-test( 'MUST FAIL: the stray-effect reads find the pin\'s progress bar (J-06) only with the template', () => {
-	assert.ok( draftEffectNames( RECORDS, TEMPLATE ).has( 'scroll-progress' ) );
-	assert.ok( ! draftEffectNames( RECORDS, null ).has( 'scroll-progress' ), 'a scaleX(p) write is a progress bar only when the pin is read' );
+test( 'MUST FAIL: the stray-effect reads never take the pin\'s progress bar (J-06) for a scroll-progress effect: with the template it is the timeline\'s bar setting', () => {
+	assert.ok( ! draftEffectNames( RECORDS, TEMPLATE ).has( 'scroll-progress' ), 'the pin bar is panelProgressBar, not an effect' );
 	const target = { ref: 'r1', tpl: 'Root/1#0', owns: [], reach: [ tplOf( 'J-06' ) ] };
 	const surface = { pairs: [ { ref: 'r2', tpl: `Root/${ tplOf( 'J-06' ) }#0`, owns: [] } ] };
-	assert.ok( foreignEffects( { target, surface, recordsIndex: INDEX, records: RECORDS, facts: null, template: TEMPLATE } ).held.has( 'scroll-progress' ) );
-	assert.ok( ! foreignEffects( { target, surface, recordsIndex: INDEX, records: RECORDS, facts: null, template: null } ).held.has( 'scroll-progress' ) );
+	assert.ok( ! foreignEffects( { target, surface, recordsIndex: INDEX, records: RECORDS, facts: null, template: TEMPLATE } ).held.has( 'scroll-progress' ) );
 } );
 
 const intake = { inventory: { animations: { records: RECORDS } } };
@@ -83,7 +81,7 @@ test( 'negative control: a review read without the template prints a warning nam
 	assert.ok( ! missingFacts( { inventory: { animations: { records: [] } } }, null ) );
 } );
 
-test( 'MUST FAIL: Fill writes the pin’s progress bar (J-06) from the template and raises no false unmapped row beside it', () => {
+test( 'MUST FAIL: Fill reads the pin\'s progress bar (J-06) from the template as the timeline\'s bar setting: a container holding it takes no scroll effect and names the timeline in its row', () => {
 	const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/container': [] } ) ) );
 	const nodes = [ { index: 0, name: 'sgs/container', targets: [ { id: '0:', slot: '', finder: { tpl: `${ DC }/${ tplOf( 'J-06' ) }#0` } } ] } ];
 	const run = ( template ) => {
@@ -92,7 +90,21 @@ test( 'MUST FAIL: Fill writes the pin’s progress bar (J-06) from the template 
 		return { out, attrs: flat[ 0 ].attributes };
 	};
 	const { out, attrs } = run( TEMPLATE );
-	assert.equal( attrs.sgsMotion?.elements?.root?.effects?.[ 0 ]?.effect, 'scroll-progress' );
-	assert.deepEqual( out.unmapped.filter( ( u ) => 'J-06' === u.value ), [], JSON.stringify( out.unmapped.filter( ( u ) => 'J-06' === u.value ) ) );
-	assert.ok( run( null ).out.unmapped.some( ( u ) => 'J-06' === u.value ), 'without the template the record is a row, never silent' );
+	assert.equal( attrs.sgsMotion, undefined, 'no scroll-progress effect on the container' );
+	const rows = ( o ) => o.unmapped.filter( ( u ) => 'J-06' === u.value ).map( ( u ) => u.reason ).join( '\n' );
+	assert.match( rows( out ), /^J-06 maps onto settings of sgs\/timeline; this element is sgs\/container$/, 'one row, naming the timeline, and no second row beside it' );
+	const bare = rows( run( null ).out );
+	assert.ok( bare && ! /sgs\/timeline/.test( bare ), 'without the template the record is a row, never silent, and the timeline is not read' );
+} );
+
+test( 'MUST FAIL: the element pass reads the template too: a route fade on the page\'s root, a target of the surface, is the site\'s page transition and nothing on the block', () => {
+	const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/container': [ { target: 'root', motion_support: '{}' } ] } ) ) );
+	const template = { elements: { 'Site/8': { tag: 'div', realTag: 'div', parent: null, inHelmet: false }, 'Site/9': { tag: 'div', realTag: 'div', parent: 'Site/8' } } };
+	const FADE = { id: 'P-30', name: 'P-30', mechanism: 'waapi', status: 'active', element: { dc: 'Site', template_tpl_id: '8', selector: 'ref setShellEl', description: 'animated element: ref setShellEl' }, trigger: { type: 'route', detail: 'componentDidUpdate when the page changes' }, properties: [ { property: 'opacity', from: 0, to: 1 } ], duration_ms: 380, delay_ms: 0, easing: 'ease-out', iterations: 1, direction: 'normal' };
+	const nodes = [ { index: 0, name: 'sgs/container', targets: [ { id: '0:', slot: '', finder: { tpl: 'Site/8#0' } } ] } ];
+	const flat = [ { name: 'sgs/container', attributes: {}, ref: 'r0' } ];
+	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records: [ FADE ], mdb, schema: loadMotionSchema(), rawSnapshot: { settings: { custom: {} } }, template, hasAttr: () => true, rootComponent: 'Site' } );
+	assert.deepEqual( out.site.map( ( s ) => s.option ), [ 'page-transition' ] );
+	assert.equal( flat[ 0 ].attributes.sgsMotion, undefined, 'no entrance on the block' );
+	assert.deepEqual( out.unmapped.filter( ( u ) => 'P-30' === u.value ), [], 'and no row beside the option' );
 } );

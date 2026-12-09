@@ -50,6 +50,7 @@ test( 'negative control: an endless ring is not the dot pulse on an element that
 
 const TIMELINE = {
 	'J-05': { 'sgs/timeline': [ { attr: 'scrollEffect', value: 'pinned-horizontal' }, { attr: 'mobileLayout', value: 'carousel' } ] },
+	'J-06': { 'sgs/timeline': [ { attr: 'panelProgressBar', value: true } ] },
 	'J-07': { 'sgs/timeline': [ { attr: 'panelProximityFocus', value: true }, { attr: 'panelEdgeOpacity', value: 0.55 }, { attr: 'panelFocusOpacity', value: 1 } ] },
 	'J-08': { 'sgs/timeline': [ { attr: 'panelProximityFocus', value: true }, { attr: 'panelEdgeScale', value: 0.94 }, { attr: 'panelFocusScale', value: 1 } ] },
 	'J-09': { 'sgs/timeline': [ { attr: 'dateActiveColour', value: '#D8CA50', colour: true } ] },
@@ -62,8 +63,7 @@ test( 'MUST FAIL: the real pinned sideways timeline (J-05 to J-11) is the sgs/ti
 		for ( const [ id, want ] of Object.entries( TIMELINE ) ) {
 			assert.deepEqual( settingsOf( recogniseBehaviour( byId( id, list ), ctx( list ) ) ), want, `${ id }${ list === RENAMED ? ' renamed' : '' }` );
 		}
-		const bar = recogniseBehaviour( byId( 'J-06', list ), ctx( list ) );
-		assert.deepEqual( bar.effects[ 0 ].values, { source: 'pin', output: 'bar-x' }, 'the stage\'s progress bar is fed by the pin' );
+		assert.equal( recogniseBehaviour( byId( 'J-06', list ), ctx( list ) ).kind, 'settings', 'the stage\'s progress bar is the timeline\'s bar, never a scroll effect' );
 	}
 } );
 

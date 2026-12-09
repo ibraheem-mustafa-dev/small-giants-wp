@@ -179,8 +179,10 @@ function peekDragOf( r ) {
 const scrollFraction = ( q ) => nodesOf( codeTree( q.formula ), ( n ) => ( 'BinaryExpression' === n.type && '/' === n.operator && readsScrollY( n.left ) ) || ( 'MemberExpression' === n.type && 'scrollHeight' === n.property?.name ) || ( 'Identifier' === n.type && 'scrollHeight' === n.name ) ).length > 0;
 
 // A transform or translate written in proportion to the scroll position: a parallax (distance from the page top, or
-// from the element's own place in the view) and, for a scale written to the scroll fraction (the page's, or a pinned
-// section's progress, lib/motion-behaviour-settings.mjs::pinnedSectionOf), a progress bar.
+// from the element's own place in the view) and, for a scale written to the page's scroll fraction, a page progress bar.
+// A scale written to a pinned section's progress (lib/motion-behaviour-settings.mjs::pinnedSectionOf) that no settings
+// recogniser took (the pinned timeline's bar is its `panelProgressBar`, pinnedTimelineOf) is a named row: a pin-fed
+// effect works only inside the pinned block's own wrapper, and on any other block it follows the page scroll instead.
 function scrollOf( r, ctx = {} ) {
 	const list = props( r );
 	if ( 'js-style-write' !== r.mechanism || 'scroll-position' !== triggerOf( r ) ) {
@@ -188,9 +190,12 @@ function scrollOf( r, ctx = {} ) {
 	}
 	const pin = !! pinnedSectionOf( r, ctx );
 	const bar = list.find( ( q ) => 'transform' === nameOf( q ) && /^scale[xy]$/.test( cssCallOf( q )?.name ?? '' ) && ( pin || scrollFraction( q ) ) );
+	if ( bar && pin ) {
+		return { unmapped: `a bar that follows a pin has no home outside the pinned section's own bar setting, and this ${ 'scaley' === cssCallOf( bar ).name ? 'vertical' : 'horizontal' } bar is not the pinned timeline's` };
+	}
 	if ( bar ) {
 		const axis = 'scaley' === cssCallOf( bar ).name ? 'bar-y' : 'bar-x';
-		return { effect: 'scroll-progress', panel: 'effects', trigger: 'scroll', values: { source: pin ? 'pin' : 'page', output: axis } };
+		return { effect: 'scroll-progress', panel: 'effects', trigger: 'scroll', values: { source: 'page', output: axis } };
 	}
 	const move = list.find( ( q ) => /^(?:translate|transform)$/.test( nameOf( q ) ) && scrollValueName( q, r ) );
 	if ( ! move ) {

@@ -20,6 +20,7 @@
 	{ "block": "sgs/timeline", "attr": "mobileLayout", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelCounter", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelCounterFormat", "effect": "horizontal-panel" },
+	{ "block": "sgs/timeline", "attr": "panelProgressBar", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelProximityFocus", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelFocusScale", "effect": "horizontal-panel" },
 	{ "block": "sgs/timeline", "attr": "panelEdgeScale", "effect": "horizontal-panel" },

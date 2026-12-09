@@ -14,7 +14,8 @@ import { parseColour, toHex } from './normalise.mjs';
 const names = new WeakMap();
 
 // The effect names the draft's scripts build, over the whole inventory. `template`: the fact record's template
-// (lib/fill-behaviour.mjs::templateOf), which a pin's progress bar is recognised from.
+// (lib/fill-behaviour.mjs::templateOf), which the behaviour recognisers read an element's place from (the pin's progress bar
+// read with it is the timeline's bar setting, not an effect).
 export function draftEffectNames( records, template = null ) {
 	const byTemplate = names.get( records ) ?? new Map();
 	names.set( records, byTemplate );

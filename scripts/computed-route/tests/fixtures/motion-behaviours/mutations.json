@@ -13,7 +13,7 @@
 	{ "file": "lib/motion-behaviours.mjs", "find": "hoverRadius: hover,", "replace": "hoverRadius: null,", "why": "the reveal's hover radius would be lost" },
 	{ "file": "lib/motion-behaviours.mjs", "find": "/dragenter|dragover|drop/i", "replace": "/never-matches-anything/i", "why": "the file-drop opening would raise its own unmapped row" },
 	{ "file": "lib/motion-behaviours.mjs", "find": "basis: view ? 'view' : 'page',", "replace": "basis: 'view',", "why": "a page-basis parallax would be written on the view basis" },
-	{ "file": "lib/motion-behaviours.mjs", "find": "values: { source: pin ? 'pin' : 'page', output: axis }", "replace": "values: { source: 'pin', output: axis }", "why": "a page scroll bar would be written as a pinned one" },
+	{ "file": "lib/motion-behaviours.mjs", "find": "values: { source: 'page', output: axis }", "replace": "values: { source: 'pin', output: axis }", "why": "a page scroll bar would be written as a pinned one" },
 	{ "file": "lib/motion-behaviours.mjs", "find": "values: { hoverRate: control.rate }", "replace": "values: { hoverRate: 1 }", "why": "the marquee's hover rate would be lost" },
 	{ "file": "lib/motion-behaviours.mjs", "find": "return { style: 'fade', durationMs: durationOf( r ), easing: easingOf( r ) };", "replace": "return { style: 'fade', durationMs: 0, easing: easingOf( r ) };", "why": "the route fade's duration would be lost" },
 	{ "file": "lib/motion-behaviours.mjs", "find": "return p && 'route' === triggerOf( r ) && 0 === Number( p.to ) ? p : null;", "replace": "return null;", "why": "the route scroll reset would no longer be recognised as native" },

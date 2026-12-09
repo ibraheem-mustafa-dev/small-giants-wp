@@ -202,5 +202,41 @@
 		"find": "if ( hit ) {\n\t\t\treturn hit.right.value;\n\t\t}\n\t}\n\treturn null;\n}\n\n// A script that scrolls a page element",
 		"replace": "if ( hit ) {\n\t\t\treturn 0;\n\t\t}\n\t}\n\treturn null;\n}\n\n// A script that scrolls a page element",
 		"why": "the scroll gap is not the code's"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "if ( 'js-style-write' === r.mechanism && bar && 'scalex' === cssCallOf( bar )?.name ) {",
+		"replace": "if ( false ) {",
+		"why": "the pin bar would fall through to a row instead of the timeline's bar setting"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "&& 'scalex' === cssCallOf( bar )?.name ) {",
+		"replace": "&& /^scale[xy]$/.test( cssCallOf( bar )?.name ?? '' ) ) {",
+		"why": "a vertical bar the timeline cannot draw would be written as its horizontal bar"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ),",
+		"replace": "",
+		"why": "a bar drawn in a row outside the track would never reach the timeline"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "&& movesSideways( q ) ) && !! heldBy( x, ctx );",
+		"replace": ") && !! heldBy( x, ctx );",
+		"why": "any element the writer moves, not the sideways track, would be named the timeline"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "const same = writer ? ( ctx.records || [] ).filter( ( x ) => x !== r && writerOf( x ) === writer ) : [];",
+		"replace": "const same = [];",
+		"why": "a bar outside the track would find no track to place the setting on"
+	},
+	{
+		"file": "lib/motion-behaviours.mjs",
+		"find": "\tif ( bar && pin ) {\n",
+		"replace": "\tif ( false ) {\n",
+		"why": "a pin bar no settings recogniser took would be written as a scroll-progress effect on its block"
 	}
 ]

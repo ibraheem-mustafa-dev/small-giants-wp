@@ -45,6 +45,9 @@ const PIN_TEMPLATE = { elements: {
 	'Site/30': { realParent: 'Site/1', srcLine: 30, ...style( [ 'position', 'relative' ] ), parentChain: [ 'Site/1' ] },
 	'Site/31': { realParent: 'Site/30', srcLine: 31, ...style( [ 'position', 'sticky' ], [ 'overflow-x', 'hidden' ] ), parentChain: [ 'Site/30', 'Site/1' ] },
 	'Site/10': { realParent: 'Site/31', srcLine: 32, ...style( [ 'display', 'flex' ] ), parentChain: [ 'Site/31', 'Site/30', 'Site/1' ] },
+	// The stage's header row above the track (Site/12), holding the progress bar (Site/11).
+	'Site/12': { realParent: 'Site/31', srcLine: 33, ...style( [ 'display', 'flex' ] ), parentChain: [ 'Site/31', 'Site/30', 'Site/1' ] },
+	'Site/11': { realParent: 'Site/12', srcLine: 34, ...style( [ 'display', 'block' ] ), parentChain: [ 'Site/12', 'Site/31', 'Site/30', 'Site/1' ] },
 } };
 
 const HEADER = rec( 'S-1', { mechanism: 'js-style-write', element: { dc: 'Site', template_tpl_id: '10', selector: 'ref setHeaderEl', description: 'Header bar' }, trigger: { type: 'scroll-position', detail: 'window scroll: scrollY > 8' }, source: { code: "this._headerEl.style.boxShadow = window.scrollY > 8 ? '0 10px 30px -18px rgba(20,40,60,.35)' : 'none'" },
@@ -137,10 +140,29 @@ test( 'MUST FAIL: the pinned timeline\'s track, proximity focus, active year and
 	assert.match( out.notes.map( ( n ) => n.text ).join( '\n' ), /S-5: accepted difference: the draft switches to its touch-only strip at 1024px/ );
 } );
 
-test( 'MUST FAIL: the pinned timeline\'s progress bar stays a scroll-progress effect fed by the pin, and a pinned-style record outside a pin is not the timeline', () => {
-	const BAR = pinned( 'S-9', { properties: [ { property: 'transform', from: 'scaleX(0)', to: 'scaleX(1)', formula: 'scaleX(p)' } ] } );
-	const { doc } = run( [ [ 'sgs/site-header', '10' ] ], [ TRACK, BAR ], { template: PIN_TEMPLATE } );
-	assert.deepEqual( doc().elements.root.effects[ 0 ].values, { source: 'pin', output: 'bar-x' } );
+const BAR = pinned( 'S-9', { element: { dc: 'Site', template_tpl_id: '11', selector: '[data-bar]' }, properties: [ { property: 'transform', from: 'scaleX(0)', to: 'scaleX(1)', formula: 'scaleX(p)' } ] } );
+
+test( 'MUST FAIL: the pinned timeline\'s progress bar is the timeline\'s own bar setting, written on the block that holds the pinned track even when the bar sits in a row outside it', () => {
+	const { attrs, out } = run( [ [ 'sgs/container', '12' ], [ 'sgs/timeline', '10' ] ], [ TRACK, BAR ], { template: PIN_TEMPLATE } );
+	assert.deepEqual( reasons( out ), [] );
+	assert.equal( attrs( 1 ).panelProgressBar, true, 'the timeline draws the bar' );
+	assert.equal( attrs( 0 ).sgsMotion, undefined, 'the row the bar sits in takes no scroll effect' );
+	assert.ok( ! out.writes.some( ( w ) => 'sgsMotion' === w.attr ), 'no scroll-progress effect is written' );
+	assert.match( out.notes.map( ( n ) => n.text ).join( '\n' ), /S-9: a bar fills with the pin's progress \(panelProgressBar\)/ );
+	// The same writer also lifts the header row (a vertical move inside the stage): only the sideways track is the timeline's.
+	const LIFT = pinned( 'S-12', { element: { dc: 'Site', template_tpl_id: '12', selector: '[data-row]' }, properties: [ { property: 'transform', from: 'translate3d(0,0px,0)', to: 'translate3d(0,-20px,0)', formula: "'translate3d(0,' + (-p * 20).toFixed(1) + 'px,0)'" } ] } );
+	assert.deepEqual( Object.keys( recogniseBehaviour( BAR, { records: [ TRACK, LIFT, BAR ], template: PIN_TEMPLATE } ).placements ), [ 'Site/10' ], 'the setting goes to the track\'s block only' );
+} );
+
+test( 'MUST FAIL: a bar the pin fills that the timeline cannot draw (a vertical bar) is a named row, never a pin effect on its block; a pinned-style record outside a pin is not the timeline', () => {
+	const UPRIGHT = { ...BAR, properties: [ { property: 'transform', from: 'scaleY(0)', to: 'scaleY(1)', formula: 'scaleY(p)' } ] };
+	const { attrs, out } = run( [ [ 'sgs/container', '11' ], [ 'sgs/timeline', '10' ] ], [ TRACK, UPRIGHT ], { template: PIN_TEMPLATE } );
+	assert.equal( attrs( 0 ).sgsMotion, undefined, 'no pin effect on the bar\'s block' );
+	assert.equal( attrs( 1 ).panelProgressBar, undefined, 'the timeline\'s bar is horizontal' );
+	assert.ok( reasons( out ).some( ( x ) => /^S-9: /.test( x ) ), 'the record is a named row' );
+	const b = recogniseBehaviour( UPRIGHT, { records: [ TRACK, UPRIGHT ], template: PIN_TEMPLATE } );
+	assert.equal( b.kind, 'unmapped' );
+	assert.match( b.reason, /a bar that follows a pin has no home outside the pinned section's own bar setting, and this vertical bar is not the pinned timeline's/ );
 	assert.equal( recogniseBehaviour( { ...BAR, source: { file: 'Site.dc.html', function: 'other' }, trigger: { type: 'scroll-position', detail: 'window scroll' }, element: { dc: 'Site', selector: 'ref setBar' } }, { records: [ TRACK ], template: PIN_TEMPLATE } ), null, 'a scaleX(p) write another writer makes, outside the stage, is not a scroll progress' );
 	assert.equal( recogniseBehaviour( { ...YEAR, trigger: { type: 'scroll-position', detail: 'window scroll' }, element: { dc: 'Site', selector: 'h2' } } ), null );
 } );
@@ -184,8 +206,9 @@ test( 'MUST FAIL: every setting this lane writes is listed in data/clone effect-
 	const listed = new Set( EFFECT_SETTINGS.map( ( e ) => `${ e.block }.${ e.attr }` ) );
 	const all = run( [ [ 'sgs/site-header', '10' ], [ 'sgs/site-header-row', '5' ], [ 'sgs/business-info', '10' ], [ 'sgs/nav-drawer-menu', '10' ], [ 'sgs/accordion', '10' ], [ 'sgs/testimonial-slider', '10' ], [ 'sgs/timeline', '10' ] ], [], {} );
 	assert.deepEqual( all.out.writes, [] );
-	for ( const [ block, records ] of [ [ 'sgs/site-header', [ HEADER ] ], [ 'sgs/timeline', [ TRACK, FOCUS, YEAR, COUNT ] ] ] ) {
-		const { out } = run( [ [ block, '10' ] ], records, { template: TEMPLATE } );
+	for ( const [ block, records, template ] of [ [ 'sgs/site-header', [ HEADER ], TEMPLATE ], [ 'sgs/timeline', [ TRACK, FOCUS, YEAR, COUNT, BAR ], PIN_TEMPLATE ] ] ) {
+		const { out } = run( [ [ block, '10' ] ], records, { template } );
+		assert.ok( out.writes.length > 0, `${ block } writes its settings` );
 		for ( const w of out.writes ) {
 			assert.ok( listed.has( `${ w.block }.${ w.attr }` ), `${ w.block }.${ w.attr } is in effect-settings.json` );
 		}
