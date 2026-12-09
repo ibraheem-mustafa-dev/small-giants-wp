@@ -767,7 +767,7 @@ if ( ! empty( $attributes['listColumns'] ) && is_array( $attributes['listColumns
 				'cast'      => 'int',
 				'transform' => static function ( $count ): string {
 					$count = (int) $count;
-					return $count > 0 ? 'repeat(' . min( $count, 6 ) . ',minmax(0,1fr))' : '';
+					return $count > 0 ? 'repeat(' . min( $count, 12 ) . ',minmax(0,1fr))' : '';
 				},
 			),
 		)

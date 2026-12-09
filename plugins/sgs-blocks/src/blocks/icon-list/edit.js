@@ -528,7 +528,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					display: 'grid',
 					gridTemplateColumns: `repeat(${ Math.min(
 						columnsCount,
-						6
+						12
 					) }, minmax(0, 1fr))`,
 			  }
 			: {};
@@ -1299,7 +1299,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										label: __( 'Inherit', 'sgs-blocks' ),
 										value: '',
 									},
-									...[ 1, 2, 3, 4, 5, 6 ].map( ( n ) => ( {
+									...[ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ].map( ( n ) => ( {
 										label: String( n ),
 										value: String( n ),
 									} ) ),
