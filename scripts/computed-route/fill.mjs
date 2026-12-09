@@ -50,6 +50,7 @@ import { partMarginWrites } from './lib/fill-part-margin.mjs';
 import { layerRotationWrites } from './lib/fill-layer-rotation.mjs';
 import { restRotateWrites } from './lib/fill-rest-rotate.mjs';
 import { stickyHeaderWrites } from './lib/fill-header-sticky.mjs';
+import { megaAlignWrites } from './lib/fill-mega-align.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
 import { motionWrites } from './lib/fill-motion.mjs';
 import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
@@ -432,6 +433,10 @@ export async function fillSurface( o ) {
 		const sticky = stickyHeaderWrites( { nodes, flat, refOf, reads, writes: result.writes, facts, rootComponent: intakeParts.rootComponent } );
 		result.writes.push( ...sticky.writes );
 		result.notes.push( ...sticky.notes );
+		// A header menu whose draft mega panels span a page-wide containing block places them full width (lib/fill-mega-align.mjs).
+		const megaAlign = megaAlignWrites( { nodes, flat, refOf, reads, facts, rootComponent: intakeParts.rootComponent, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
+		result.writes.push( ...megaAlign.writes );
+		result.notes.push( ...megaAlign.notes );
 		// The render's resting turn of an element whose written hover state has no rest pose (a tilt the draft sets by a template
 		// value) is that state's restRotate, a loop card's the list its copies' turns repeat (lib/fill-rest-rotate.mjs); motionSettled
 		// below settles its transform row.

@@ -1,0 +1,10 @@
+[
+	{ "file": "lib/fill-mega-align.mjs", "find": "\tif ( ! verdicts.every( ( v ) => v.full ) ) {", "replace": "\tif ( false ) {", "why": "a narrower panel still places the menu full width" },
+	{ "file": "lib/fill-mega-align.mjs", "find": "const narrow = seen.filter( ( [ w, s ] ) => Math.abs( s.rect.w - w ) > 1 );", "replace": "const narrow = [];", "why": "the containing block's width is not compared with the viewport" },
+	{ "file": "lib/fill-mega-align.mjs", "find": "ZERO.test( String( css.left ?? '' ).trim() ) && ZERO.test( String( css.right ?? '' ).trim() )", "replace": "ZERO.test( String( css.left ?? '' ).trim() )", "why": "a panel at left 0 only counts as spanning" },
+	{ "file": "lib/fill-mega-align.mjs", "find": "|| ! /^(?:absolute|fixed)$/.test( position ) ) {", "replace": ") {", "why": "an unpositioned panel counts as spanning" },
+	{ "file": "lib/fill-mega-align.mjs", "find": " && undefined === flat[ r.index ].attributes?.[ MEGA_ALIGN ] );", "replace": " );", "why": "a placement a pass already set is overwritten" },
+	{ "file": "lib/fill-mega-align.mjs", "find": " && ( surfaces[ s.parent ]?.roots || [] ).some( ( k ) => read.has( k ) ) );", "replace": " );", "why": "another surface's panels decide this menu" },
+	{ "file": "lib/fill-mega-align.mjs", "find": "\tif ( 'fixed' === position ) {\n\t\treturn 'viewport';", "replace": "\tif ( false ) {\n\t\treturn 'viewport';", "why": "a fixed panel is measured against its ancestor" },
+	{ "file": "lib/fill-mega-align.mjs", "find": "return target && seen.length && ! narrow.length", "replace": "return target && ! narrow.length", "why": "a containing block read at no width counts as page wide" }
+]
