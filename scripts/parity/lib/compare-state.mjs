@@ -7,6 +7,7 @@ import { compareChrome } from './chrome-walk.mjs';
 import { autoPair } from './auto-walk.mjs';
 import { compareEntrances } from './entrances.mjs';
 import { compareLinks } from './links.mjs';
+import { glyphContrastRows } from './glyph-contrast.mjs';
 import { stampRefs, dropUnmatched, markMispaired } from './ref-trace.mjs';
 import { judgeDivergence } from './divergences.mjs';
 import { partEffects } from './parts.mjs';
@@ -144,5 +145,9 @@ export function compareState( run, d, l, { state, width, cfg, accept, divergence
 	if ( l.links ) {
 		allLiveLinks.push( ...l.links );
 		run.pairs[ '(links)' ] = { diffs: judge( '(links)', compareLinks( d.links, l.links, cfg, origins, linksSeen ) ) };
+	}
+	// An icon glyph the live page paints under 3:1 against its ground is an open fault whatever the draft shows (GAP-CHECKLIST.md section 46).
+	if ( l.glyphs ) {
+		run.pairs[ '(glyph contrast)' ] = { diffs: judge( '(glyph contrast)', glyphContrastRows( l.glyphs ) ), ...( l.glyphs.capped ? { capped: l.glyphs.capped } : {} ) };
 	}
 }

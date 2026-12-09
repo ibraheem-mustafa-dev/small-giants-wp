@@ -1,0 +1,9 @@
+[
+	{"file": "lib/glyph-contrast.mjs", "find": "if ( best && best.ratio < min ) {", "replace": "if ( best && best.ratio < 1 ) {", "why": "a white glyph on white (1:1) passes"},
+	{"file": "lib/glyph-contrast.mjs", "find": "( ! best || ratio > best.ratio ) && ( best = { ratio, colour: c } );", "replace": "( ! best || ratio < best.ratio ) && ( best = { ratio, colour: c } );", "why": "a multi-colour mark is judged by its weakest colour"},
+	{"file": "lib/glyph-contrast.mjs", "find": "for ( const [ state, look ] of [ [ 'rest', g.rest ], [ 'hover', g.hover ] ] ) {", "replace": "for ( const [ state, look ] of [ [ 'rest', g.rest ] ] ) {", "why": "the hover state is never judged"},
+	{"file": "lib/glyph-contrast.mjs", "find": "if ( 'none' !== c.backgroundImage ) {\n\t\t\t\treturn null;", "replace": "if ( false ) {\n\t\t\t\treturn null;", "why": "a glyph over a gradient is judged against the colour beneath it"},
+	{"file": "lib/glyph-contrast.mjs", "find": "if ( r.width > iconMax || r.height > iconMax || ! shapes.length ) {", "replace": "if ( ! shapes.length ) {", "why": "a picture-sized svg is judged as an icon glyph"},
+	{"file": "lib/glyph-contrast.mjs", "find": "return rgb( layers.reverse().reduce( ( under, top ) => over( top, under ), { r: 255, g: 255, b: 255, a: 1 } ) );", "replace": "return rgb( layers.length ? { ...layers[ 0 ], a: 1 } : { r: 255, g: 255, b: 255, a: 1 } );", "why": "a ground with alpha is read as opaque"},
+	{"file": "lib/glyph-contrast.mjs", "find": "\t\tawait page.waitForTimeout( 60 );\n", "replace": "\t\tawait page.mouse.move( 0, 0 );\n", "why": "the hover read is taken with the pointer off the host"}
+]

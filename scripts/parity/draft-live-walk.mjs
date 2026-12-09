@@ -3,8 +3,8 @@
 // named element pairs: rendered text, box size, computed styles, motion (declared and
 // running right after each action), hover end states, keyboard focus rings, scroll-in reveals,
 // structure (which pairs contain each pair and share its row) and how each state was reached (click
-// or URL); page-wide, every painted word, links (dead, broken, or not where the config's table says)
-// and load entrances judged by paint.
+// or URL); page-wide, every painted word, links (dead, broken, or not where the config's table says),
+// load entrances judged by paint, and every live icon glyph under 3:1 against its ground at rest or hover (lib/glyph-contrast.mjs).
 // Writes report.json, report.md, draft|live side-by-side screenshots and contact.md (every
 // shot with its review note), first clearing those an earlier walk left in the folder (lib/captures.mjs). Exits 1 on a config lint problem, a difference that is not
 // accepted, or a shot with no review note. The gap classes: scripts/parity/GAP-CHECKLIST.md.
@@ -57,6 +57,7 @@ import { widthLanes } from './lib/width-lanes.mjs';
 import { openDevtools, settleAnimations, triggerArmed, declaredValues, DECLARED_PROPS } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
 import { primeLive } from './lib/prime.mjs';
+import { collectGlyphs } from './lib/glyph-contrast.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const { chromium, devices } = await import( pathToFileURL( path.join( HERE, '../../plugins/sgs-blocks/node_modules/playwright/index.mjs' ) ).href );
@@ -331,7 +332,9 @@ async function walkSide( browser, side, width, draftStates = null ) {
 			await focusPasses( page, pairs, side, snap, RESOLVE, !! phone.isMobile );
 			await activePass( page, pairs, side, snap, RESOLVE, pressCdp, { all: !! cdp, propsFor } );
 		}
-		states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, links, mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ) };
+		// Every icon glyph the live page shows, at rest and with the pointer on its link, for the contrast check (lib/glyph-contrast.mjs).
+		const glyphs = 'live' === side && header && ! lean && false !== cfg.glyphContrast ? await collectGlyphs( page ) : null;
+		states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, links, mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( glyphs ? { glyphs } : {} ) };
 		if ( state.autoScrolled ) {
 			await page.evaluate( ( attr ) => {
 				document.querySelectorAll( `[${ attr }]` ).forEach( ( el ) => el.remove() );

@@ -70,7 +70,7 @@ export function lintConfig( cfg, handScope = null, onlyStates = null ) {
 		if ( ! a.reason || a.reason.trim().length < 12 ) {
 			problems.push( `accept #${ i } has no real reason` );
 		}
-		if ( a.pair && ! names.has( a.pair ) && ! [ '(state)', '(auto)', '(entrance)', '(links)' ].includes( a.pair ) ) {
+		if ( a.pair && ! names.has( a.pair ) && ! [ '(state)', '(auto)', '(entrance)', '(links)', '(glyph contrast)' ].includes( a.pair ) ) {
 			problems.push( `accept #${ i } names unknown pair "${ a.pair }"` );
 		}
 	}
