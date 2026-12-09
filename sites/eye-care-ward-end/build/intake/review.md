@@ -30,6 +30,7 @@ Accept all: [ ]
 
 | Row | Shows | Proposed | Confidence or reason | Mark |
 |---|---|---|---|---|
+| `page:shop:shop` | **changed** shop → Sunglasses (shop, live, archive-product) | shop | header #1, drawer-1 #1 |  |
 | `page:page:about` | about → About (page, static, page) | about | header #4, drawer-2 #1 |  |
 | `page:page:cart` | (no route) → Your bag (page, static, cart) | cart |  | accept |
 | `page:page:checkout` | checkout → Checkout (page, static, checkout) | checkout |  | accept |
@@ -49,7 +50,6 @@ Accept all: [ ]
 | `page:sgs_mega_menu:mega-menu-lenses` | (no route) → Lenses mega menu (sgs_mega_menu, static) | mega-menu-lenses | header #3 | accept |
 | `page:sgs_mega_menu:mega-menu-sunglasses` | (no route) → Sunglasses mega menu (sgs_mega_menu, static) | mega-menu-sunglasses | header #1 | accept |
 | `page:sgs_modal:modal-size-guide` | (no route) → Size guide (sgs_modal, static) | modal-size-guide |  | accept |
-| `page:shop:shop` | shop → Sunglasses (shop, live, archive-product) | shop | drawer-1 #1 | accept |
 | `page:template:order-confirmation` | done → Order confirmed (template, static, order-confirmation) | order-confirmation |  | accept |
 
 ## Draft catalogue (catalogue)

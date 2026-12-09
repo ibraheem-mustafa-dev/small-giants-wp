@@ -58023,6 +58023,11 @@
    "template": "archive-product",
    "menus": [
     {
+     "menu": "header",
+     "position": 1,
+     "parentItem": null
+    },
+    {
      "menu": "drawer-1",
      "position": 1,
      "parentItem": null
@@ -142747,8 +142752,14 @@
   },
   {
    "construct": "page-map",
+   "draftId": "Eye Care Birmingham.dc.html:2103:87",
+   "error": "\"Add my prescription\" opens the flow choice-flow-add-prescription-lenses, but it sits in the drawer \"Your bag\" that a block draws whole, so it cannot be a button of its own",
+   "stage": "page map"
+  },
+  {
+   "construct": "page-map",
    "draftId": "data-sgs-manifest product",
-   "error": "parent \"frames\" names no page-map row",
+   "error": "a product row takes no parent: only a page row parents or is parented",
    "stage": "page map"
   },
   {
@@ -143418,10 +143429,11 @@
   {
    "rowId": "page:shop:shop",
    "rowType": "page-map",
-   "contentHash": "046f537c4733baeb5c33a226dffc17c17a486dfc14f223801d5cbe55dfd31de8",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
+   "contentHash": "d8ab1a78a288f4e00c759ba263e3985ef8c68160479a13154ba825f671793c2a",
+   "mark": null,
+   "markedOn": null,
+   "carriedFrom": null,
+   "changed": true
   },
   {
    "rowId": "page:product:product",

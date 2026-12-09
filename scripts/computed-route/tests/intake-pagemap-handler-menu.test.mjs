@@ -25,6 +25,13 @@ test( 'MUST FAIL: a header item whose handler reaches the shop through a helper 
 	assert.ok( headerItem( 'Sunglasses' ).targets.includes( 'shop' ) );
 } );
 
+const MM = path.resolve( HERE, '../../../sites/mamas-munches-redesign/handoff' );
+test( 'negative control: an item with an address of its own keeps only its own targets, whatever its handler reaches', { skip: ! fs.existsSync( MM ) && 'no Mama’s export' }, () => {
+	const own = proposePageMap( { folder: MM, routing: readRouting( { folder: MM } ) } ).menuItems.flatMap( ( m ) => m.items ).filter( ( it ) => it.targets.some( ( t ) => t.includes( '?id=' ) ) );
+	assert.ok( own.length );
+	assert.ok( own.every( ( it ) => 1 === it.targets.length ), JSON.stringify( own.map( ( it ) => it.targets ) ) );
+} );
+
 test( 'negative control: an item that only opens its panel reaches no page, and the other items keep their places', { skip }, () => {
 	assert.deepEqual( headerItem( 'Brands' ).targets.filter( ( t ) => pageMap().rows.some( ( r ) => r.route === t ) ), [] );
 	assert.ok( pageMap().menuItems.every( ( m ) => m.items.every( ( it ) => it.targets.every( ( t ) => 'string' === typeof t ) ) ), 'every target is an address or route' );

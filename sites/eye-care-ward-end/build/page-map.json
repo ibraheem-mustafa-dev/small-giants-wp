@@ -19,6 +19,11 @@
     "template": "archive-product",
     "menus": [
       {
+        "menu": "header",
+        "position": 1,
+        "parentItem": null
+      },
+      {
         "menu": "drawer-1",
         "position": 1,
         "parentItem": null

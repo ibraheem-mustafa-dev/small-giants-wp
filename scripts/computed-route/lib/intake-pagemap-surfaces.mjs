@@ -683,12 +683,14 @@ export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), 
 		}
 	}
 	// A menu item whose click handler the routing reader followed to the page setter (a helper such as `shopWith( 'Sunglasses' )`
-	// that calls `go( 'shop' )`) also targets the routes it reaches, after its own targets (a menu's top-level items).
+	// that calls `go( 'shop' )`) and that has no address of its own (no href, or `#`) also targets the routes it reaches, after its
+	// own targets (a menu's top-level items).
 	for ( const m of menus ) {
 		const file = m.draftId.split( ':' )[ 0 ];
 		for ( const it of m.items ) {
 			const a = ANCHOR.get( it );
-			const more = a ? links.filter( ( l ) => l.route && tagKey( l.from ) === `${ file }:${ a.line }:${ a.col }` ).map( ( l ) => l.route ) : [];
+			const own = String( ( a && attrOf( a, 'href' ) ) ?? '' ).trim();
+			const more = a && ( ! own || '#' === own ) ? links.filter( ( l ) => l.route && tagKey( l.from ) === `${ file }:${ a.line }:${ a.col }` ).map( ( l ) => l.route ) : [];
 			it.targets = [ ...new Set( [ ...it.targets, ...more ] ) ];
 		}
 	}

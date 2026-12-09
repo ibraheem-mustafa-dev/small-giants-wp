@@ -1,4 +1,5 @@
 [
 	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "it.targets = [ ...new Set( [ ...it.targets, ...more ] ) ];", "replace": "", "why": "an item whose helper reaches a page keeps no address" },
-	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "const more = a ? links.filter( ( l ) => l.route && ", "replace": "const more = a ? links.filter( ( l ) => ", "why": "a control link with no route is a target" }
+	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "links.filter( ( l ) => l.route && tagKey( l.from ) === `${ file }:", "replace": "links.filter( ( l ) => tagKey( l.from ) === `${ file }:", "why": "a control link with no route is a target" },
+	{ "file": "lib/intake-pagemap-surfaces.mjs", "find": "const more = a && ( ! own || '#' === own ) ?", "replace": "const more = a ?", "why": "an item with its own address gains the routes its handler reaches too" }
 ]
