@@ -1,0 +1,104 @@
+[
+	{
+		"file": "lib/apply-write.mjs",
+		"find": "return withBuildTurn( { site, label, log: console.log, ...turn }, async () => {",
+		"replace": "return ( ( o, f ) => f() )( turn, async () => {",
+		"why": "appliers write at the same time"
+	},
+	{
+		"file": "lib/apply-write.mjs",
+		"find": "\tawait hold();\n",
+		"replace": "",
+		"why": "an applier does not wait for its place"
+	},
+	{
+		"file": "lib/apply-write.mjs",
+		"find": "\t\tif ( pending ) {",
+		"replace": "\t\tif ( false ) {",
+		"why": "a run writes over a write nobody judged"
+	},
+	{
+		"file": "lib/apply-write.mjs",
+		"find": "\t\t\tpatch( postId, list, true );\n",
+		"replace": "",
+		"why": "a patch the post cannot take is found half way through the writes"
+	},
+	{
+		"file": "lib/apply-write.mjs",
+		"find": "\t\topenPending( outDir, ops );\n",
+		"replace": "",
+		"why": "a run killed between the write and its check leaves no trace"
+	},
+	{
+		"file": "lib/apply-write.mjs",
+		"find": "patch( op.postId, [ restoreOf( op, blocks, [] ) ], false );",
+		"replace": "",
+		"why": "a failed re-read leaves writes nobody judged"
+	},
+	{
+		"file": "lib/apply-write.mjs",
+		"find": "patch( op.postId, [ restoreOf( op, blocks, kept ) ], false );",
+		"replace": "",
+		"why": "a write with no effect stays in the post"
+	},
+	{
+		"file": "lib/apply-write.mjs",
+		"find": "undone: failed.map( keyOf )",
+		"replace": "undone: []",
+		"why": "a write that was taken back is tried again by every run"
+	},
+	{
+		"file": "lib/apply-write.mjs",
+		"find": "\t\tclosePending( outDir );\n\t\treturn judged;",
+		"replace": "\t\treturn judged;",
+		"why": "a judged write stops the next applier"
+	},
+	{
+		"file": "lib/apply-run-files.mjs",
+		"find": "withFileLock( path.join( outDir, '.apply-files.lock' ), () => {",
+		"replace": "( ( o, f ) => f() )( outDir, () => {",
+		"why": "a process writes over the rows another added"
+	},
+	{
+		"file": "lib/apply-run-files.mjs",
+		"find": "mergeVerify( read( verify )?.rows ?? [], fresh )",
+		"replace": "fresh",
+		"why": "a run drops every other run's measurements"
+	},
+	{
+		"file": "lib/apply-run-files.mjs",
+		"find": "{ ...undoneOf( outDir, stamp ), ...Object",
+		"replace": "{ ...Object",
+		"why": "a run forgets the writes other runs took back"
+	},
+	{
+		"file": "lib/apply-run-files.mjs",
+		"find": ".filter( ( [ , at ] ) => at === stamp )",
+		"replace": "",
+		"why": "a fixed renderer never gets its write tried again"
+	},
+	{
+		"file": "lib/apply-run-files.mjs",
+		"find": "\tif ( ! inTurn ) {",
+		"replace": "\tif ( false ) {",
+		"why": "an applier that is writing stops every other one from reading"
+	},
+	{
+		"file": "lib/apply-run-files.mjs",
+		"find": "\tif ( ! inTurn ) {",
+		"replace": "\tif ( true ) {",
+		"why": "a write goes over the pending file of a process id that was handed on"
+	},
+	{
+		"file": "lib/apply-run-files.mjs",
+		"find": "if ( owner && alive( owner ) ) {",
+		"replace": "if ( owner ) {",
+		"why": "a crashed run's unjudged write is ignored"
+	},
+	{
+		"file": "apply.mjs",
+		"find": "write ? withBuildTurn( { site, label: 'apply-options' }, options ) : options()",
+		"replace": "options()",
+		"why": "the site options are written while another process builds"
+	}
+]

@@ -88,7 +88,7 @@ function world( keys, { failSolve = [], failRebuild = [] } = {} ) {
 
 test( 'MUST FAIL: what the applier and the shop look wrote into a post is still there at the end of a full run, beside what Solve wrote', async () => {
 	const w = world( [ 'home', 'header' ] );
-	await runPasses( { ...w.passes, asked: true } );
+	await runPasses( w.passes );
 	assert.deepEqual( w.posts.home, { filled: 'home', solved: true, applied: true, shop: true } );
 	assert.deepEqual( w.posts.header, { filled: 'header', solved: true, applied: true, shop: true } );
 	// negative control: the same stages with Solve after the applier and the shop look lose both, which is what the order is for
@@ -102,7 +102,7 @@ test( 'MUST FAIL: what the applier and the shop look wrote into a post is still 
 
 test( 'MUST FAIL: no Solve starts before every surface is built, no apply before every Solve ended, and the walks come last', async () => {
 	const w = world( [ 'header', 'home', 'about' ] );
-	await runPasses( { ...w.passes, asked: true } );
+	await runPasses( w.passes );
 	const at = ( re ) => w.events.map( ( e, i ) => ( re.test( e ) ? i : -1 ) ).filter( ( i ) => i >= 0 );
 	const before = ( a, b ) => assert.ok( Math.max( ...at( a ) ) < Math.min( ...at( b ) ), `${ a } before ${ b }: ${ w.events.join( ', ' ) }` );
 	assert.equal( at( /^solved / ).length, 3 );
@@ -113,7 +113,7 @@ test( 'MUST FAIL: no Solve starts before every surface is built, no apply before
 	before( /^shop-look/, /^walk / );
 } );
 
-test( 'MUST FAIL: a run without Solve applies each surface straight after its own build, and its later passes are the same', async () => {
+test( 'MUST FAIL: a run without Solve applies after every build too, and its later passes are the same', async () => {
 	const w = world( [ 'a', 'b' ] );
 	const one = async ( list, fn ) => {
 		const out = [];
@@ -122,30 +122,30 @@ test( 'MUST FAIL: a run without Solve applies each surface straight after its ow
 		}
 		return out;
 	};
-	await runPasses( { ...w.passes, pool: one, asked: false, solve: async ( ctx ) => ctx } );
-	assert.deepEqual( w.events, [ 'build a', 'built a', 'apply a', 'build b', 'built b', 'apply b', 'session closed', 'shop-look', 'walk a', 'walk b' ] );
+	await runPasses( { ...w.passes, pool: one, solve: async ( ctx ) => ctx, verify: async ( ctx ) => ( w.events.push( `verify ${ ctx.key }` ), ctx ) } );
+	assert.deepEqual( w.events, [ 'build a', 'built a', 'build b', 'built b', 'apply a', 'apply b', 'verify a', 'verify b', 'session closed', 'shop-look', 'walk a', 'walk b' ] );
 } );
 
 test( 'a surface whose build or apply stopped goes no further', async () => {
 	const w = world( [ 'a', 'b' ] );
 	const { build, apply } = w.passes;
-	await runPasses( { ...w.passes, asked: true, build: async ( c ) => ( 'a' === c.key ? undefined : build( c ) ), apply: async ( c ) => void await apply( c ) } );
+	await runPasses( { ...w.passes, build: async ( c ) => ( 'a' === c.key ? undefined : build( c ) ), apply: async ( c ) => void await apply( c ) } );
 	assert.ok( ! w.events.some( ( e ) => / a$/.test( e ) || /^walk/.test( e ) ) );
 	const off = world( [ 'a' ] );
-	await runPasses( { ...off.passes, asked: false, build: async () => undefined } );
+	await runPasses( { ...off.passes, build: async () => undefined } );
 	assert.deepEqual( off.events, [ 'session closed', 'shop-look' ] );
 } );
 
 test( 'MUST FAIL: after Solve the records are written from the tree Solve left, which is what the post holds', async () => {
 	const w = world( [ 'home' ] );
-	await runPasses( { ...w.passes, asked: true } );
+	await runPasses( w.passes );
 	assert.deepEqual( w.recorded.home[ 0 ].attributes, { filled: 'home', solved: true } );
 	assert.equal( w.passes.ready[ 0 ].said, 'solve home: 1 writes', 'the stage says Solve\'s own last line' );
 } );
 
 test( 'MUST FAIL: a Solve that fails mid-round leaves the post, the tree file and the records as the build left them, and the surface goes on', async () => {
 	const w = world( [ 'home' ], { failSolve: [ 'home' ] } );
-	await runPasses( { ...w.passes, asked: true } );
+	await runPasses( w.passes );
 	assert.deepEqual( w.posts.home, { filled: 'home', applied: true, shop: true }, 'the unjudged write is gone and the later stages ran' );
 	assert.deepEqual( readJson( path.join( w.buildDir, 'trees/page/home.json' ) )[ 0 ].attributes, { filled: 'home' } );
 	assert.deepEqual( w.recorded.home[ 0 ].attributes, { filled: 'home' } );
@@ -156,7 +156,7 @@ test( 'MUST FAIL: a Solve that fails mid-round leaves the post, the tree file an
 
 test( 'MUST FAIL: a surface whose post could not be built again after a failed Solve stops there; the others go on', async () => {
 	const w = world( [ 'home', 'about' ], { failSolve: [ 'home' ], failRebuild: [ 'home' ] } );
-	await runPasses( { ...w.passes, asked: true } );
+	await runPasses( w.passes );
 	assert.equal( w.errors.home.postLost, true );
 	assert.match( w.errors.home.message, /could not be built again .*editor did not load/ );
 	assert.ok( ! w.events.includes( 'apply home' ) && ! w.events.includes( 'walk home' ) );
@@ -242,7 +242,7 @@ test( 'MUST FAIL: the gate chain\'s tree is the page\'s shell around the Solved 
 
 test( 'MUST FAIL: site-run.mjs wires the stage: its place, the passes, the records Solve makes stale, and a failed Solve that blocks no shop look', () => {
 	assert.match( source, /'build', 'solve', 'apply', 'shop-look', 'walk' \];/ );
-	assert.match( source, /await runPasses\( \{\n[^\n]*asked: stages\.includes\( SOLVE \), pool, waves: \( list \) => solveWaves\( list, rank \),\n\t+build: buildStage, solve: solveStage, apply: applyPass,/ );
+	assert.match( source, /await runPasses\( \{\n[^\n]*, pool, waves: \( list \) => solveWaves\( list, rank \),\n\t+build: buildStage, solve: solveStage, apply: applyPass, verify: verifyPass,/ );
 	const body = source.slice( source.indexOf( 'function recordSolved(' ), source.indexOf( 'async function applyPass(' ) );
 	assert.match( body, /writeCopy\( build, slug, tree, null \);\n\t+recordTemplate\( slug, treeHash\( tree \) \);/, 'a template: its copy and its record' );
 	assert.match( body, /markPost\( \{ postId: entry\.target\.postId/, 'the content marker' );

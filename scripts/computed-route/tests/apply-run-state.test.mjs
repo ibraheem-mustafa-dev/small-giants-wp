@@ -1,19 +1,11 @@
-// The applier's run state: verify.json merging and the stamp that expires a remembered no-effect write. Run: node --test tests/apply-run-state.test.mjs
+// The applier's run state: the stamp that expires a remembered no-effect write, and the coverage rows (the shared files: tests/apply-write.test.mjs). Run: node --test tests/apply-run-state.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decideSurface, mergeVerify, renderStamp } from '../apply.mjs';
+import { decideSurface, renderStamp } from '../apply.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
-
-test( 'a run that measured nothing keeps every earlier verify row; a fresh row replaces its own earlier one', () => {
-	const earlier = [ { record: 'A-1', target: 'a', state: 'rest', ok: true }, { record: 'A-2', target: 'b', state: 'rest', ok: true } ];
-	assert.deepEqual( mergeVerify( earlier, [] ), earlier );
-	const merged = mergeVerify( earlier, [ { record: 'A-1', target: 'a', state: 'rest', ok: false } ] );
-	assert.equal( merged.length, 2 );
-	assert.equal( merged.find( ( r ) => 'A-1' === r.record ).ok, false );
-} );
 
 test( 'the render stamp changes with the site entrance tokens and not with unrelated settings', () => {
 	const base = { settings: { custom: { entrance: { duration: '800ms' }, other: 1 } } };

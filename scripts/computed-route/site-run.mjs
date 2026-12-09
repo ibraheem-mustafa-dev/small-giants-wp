@@ -38,8 +38,9 @@
 // template's copy and record and the gate chain's tree are written again from the Solved tree (recordSolved). A surface with nothing to
 // compare is recorded not applicable. A failed Solve is a failed stage naming its log; the post is built again from the tree it had before
 // Solve, and the surface goes on to its apply, shop look and walk; only a surface whose rebuild failed too stops there.
-// The apply stage (apply.mjs for that surface with --write, run one at a time like a build: it writes the site's database and the
-// shared verify.json) sets the existing block settings the Fill and build cannot see, from the draft's runtime, on a local
+// The apply stage (apply.mjs for that surface with --write) sets the existing block settings the Fill and build cannot see, from the draft's
+// runtime. It goes in Solve's waves (shared parts, then pages). The surfaces of a wave read and decide side by side, then write and are checked one
+// at a time, each in the site's turn (lib/apply-lanes.mjs, lib/apply-write.mjs), so no page is read while a post is half changed. It runs on a local
 // mirror (a page or post surface only: a template copy and a Hostinger target are skipped with a note; a template copy's tree instead takes
 // the rules that read only the draft element, lib/site-run-template-apply.mjs, before it is written). Its failure stops the
 // surface like any stage; the stage result names the ops written and lists any no-setting row naming a setting the block has
@@ -118,7 +119,8 @@ import { SHOP_LOOK, shopLookArgs, shopLookMayMark, shopLookOutcome, shopLookPlan
 import { SOLVE, runPasses, solveNone, solveStagesProblem, solveSurface, solveWaves, wholeTree } from './lib/site-run-solve.mjs';
 import { launchSolve } from './lib/site-run-launch.mjs';
 import { serveSurfaceDraft } from './lib/solve-draft.mjs';
-import { withBuildTurn } from './lib/build-turn.mjs';
+import { turnWaitIn, withBuildTurn } from './lib/build-turn.mjs';
+import { writeInPlace } from './lib/apply-hold.mjs';
 import { workerPool, jobsFlag, siteCeiling, MIN_WORKERS } from './lib/worker-pool.mjs';
 import { commitOf, exclusiveQueue, recordedRun } from './lib/site-run-timing.mjs';
 
@@ -134,11 +136,13 @@ export const unknownStages = ( stages ) => stages.filter( ( s ) => ! ALL_STAGES.
 const readJson = ( f ) => JSON.parse( fs.readFileSync( f, 'utf8' ) );
 const stamp = () => new Date().toISOString().replace( /\.\d+Z$/, '' ).replace( /:/g, '-' );
 
-// Runs a command, writes its output to `logFile` and resolves with { code, tail } (the last lines).
-function run( cmd, args, { logFile, env = {}, cwd = REPO } ) {
+// Runs a command, writes its output to `logFile` and resolves with { code, tail } (the last lines). `onChild( child )` takes the process, which then has
+// a message channel to this one.
+function run( cmd, args, { logFile, env = {}, cwd = REPO, onChild = null } ) {
 	return new Promise( ( resolve ) => {
 		const out = fs.createWriteStream( logFile );
-		const child = spawn( cmd, args, { cwd, env: { ...process.env, ...env }, stdio: [ 'ignore', 'pipe', 'pipe' ] } );
+		const child = spawn( cmd, args, { cwd, env: { ...process.env, ...env }, stdio: [ 'ignore', 'pipe', 'pipe', ...( onChild ? [ 'ipc' ] : [] ) ] } );
+		onChild?.( child );
 		child.stdout.pipe( out, { end: false } );
 		child.stderr.pipe( out, { end: false } );
 		child.on( 'close', ( code ) => {
@@ -170,7 +174,7 @@ export function applyDetail( logFile, fallback ) {
 	return unresolved ? `${ detail }; ${ unresolved } look(s) the clone could not place, listed not failed${ listed.length ? `: ${ listed.join( ' | ' ) }` : ' (no-setting-review.json)' }` : detail;
 }
 
-// The run's lock: the builds and applies passed to it run one after another.
+// The run's lock: the builds passed to it run one after another, in the order they asked.
 const exclusive = exclusiveQueue();
 
 // The walker's browser: headless, or visible with SGS_HEADED=1 as the other host tools take it (a Hostinger test site
@@ -523,8 +527,8 @@ async function siteRun( argv, openRecord ) {
 	const certs = process.env.NODE_EXTRA_CA_CERTS || 'C:\\Users\\Bean\\AppData\\Roaming\\Python\\Python313\\site-packages\\certifi\\cacert.pem';
 
 	const stepper = surfaceStepper( { stages, note } );
-	const execFor = ( key ) => async ( stage, cmd, args, env ) => {
-		const r = await run( cmd, args, { logFile: path.join( dir, `${ key }.${ stage }.log` ), env } );
+	const execFor = ( key ) => async ( stage, cmd, args, env, onChild ) => {
+		const r = await run( cmd, args, { logFile: path.join( dir, `${ key }.${ stage }.log` ), env, onChild } );
 		if ( 0 !== r.code ) {
 			throw new Error( `exit ${ r.code }: ${ r.tail }` );
 		}
@@ -673,7 +677,7 @@ async function siteRun( argv, openRecord ) {
 			tree = path.relative( REPO, path.join( ctx.out, 'filled.tree.json' ) );
 		}
 		const builder = builderArgs( entry, tree );
-		if ( ! await step( 'build', ( waits ) => exclusive( async () => {
+		if ( ! await step( 'build', ( waits ) => exclusive( () => withBuildTurn( { site, label: `site-run-${ key }`, waits }, async () => {
 			await exec( 'dry', 'node', [ ...builder, '--dry-run' ] );
 			// A template's own parts (lib/template-frame.mjs::partsOf: the page's own top bar) are built first, as wp_template_part.
 			for ( const part of slug ? partsOf( ctx.filled ) : [] ) {
@@ -695,7 +699,7 @@ async function siteRun( argv, openRecord ) {
 			const pointed = slug ? null : pointAfterBuild( { entry, rows, wp } );
 			pointed && console.log( `${ key } ${ pointed }` );
 			return pointed ? `${ said }; ${ pointed }` : said;
-		}, waits ) ) ) {
+		} ), waits ) ) ) {
 			return;
 		}
 		// The tree the gate chain reads for this surface: the copy a template built, else the Fill this build took (the whole Filled tree,
@@ -764,22 +768,23 @@ async function siteRun( argv, openRecord ) {
 		builtTrees.set( key, path.relative( REPO, whole ) );
 	}
 
-	// Pass 4: the applier, and the verify stage when it is asked for.
-	async function applyPass( ctx ) {
+	// Pass 4: the applier (lib/apply-lanes.mjs::applyWave gives `readsDone`). Resolves the surface, or nothing when its apply failed: the applier
+	// sets what Fill and the build cannot, from the draft's runtime, and stops the surface like a failed build.
+	async function applyPass( ctx, readsDone ) {
 		const { key, entry } = ctx;
 		const step = ctx.step || stepper( key, null );
 		const exec = ctx.exec || execFor( key );
-		const slug = entry.target?.template;
-		// The applier: set what Fill and the build cannot, from the draft's runtime. It stops the surface like a failed build.
-		if ( ! await applyStage( { ctx, entry, key, slug, step, exec } ) ) {
+		if ( ! await applyStage( { ctx, entry, key, slug: entry.target?.template, step, exec, readsDone } ) ) {
 			return;
 		}
-		// The verify stage (asked for with --stages ...,verify): the live page against the draft, joined to the run ledger file.
-		if ( stages.includes( 'verify' ) && ! await verifyStage( { ctx, key, slug, step } ) ) {
-			return;
-		}
-		// The surface is built and applied: its walk runs after the shop look (walkStage).
 		return ctx;
+	}
+
+	// Pass 5: the verify stage when it is asked for (--stages ...,verify): the live page against the draft, joined to the run ledger file. The
+	// surface's walk runs after the shop look (walkStage).
+	async function verifyPass( ctx ) {
+		const step = ctx.step || stepper( ctx.key, null );
+		return stages.includes( 'verify' ) && ! await verifyStage( { ctx, key: ctx.key, slug: ctx.entry.target?.template, step } ) ? null : ctx;
 	}
 
 	// The last pass: the walk of one surface that passed its build and apply, after the shop look has written its parts.
@@ -803,8 +808,9 @@ async function siteRun( argv, openRecord ) {
 	}
 
 	// The apply stage of one surface: apply.mjs --surfaces <key> --write. A template copy has no post of its own and a non-local
-	// target is not a mirror, so each is skipped with a note. Returns false when the stage failed.
-	async function applyStage( { ctx, entry, key, slug, step, exec } ) {
+	// target is not a mirror, so each is skipped with a note. The applier reads beside the others and writes when `readsDone` resolves, and so does
+	// this stage. Returns false when the stage failed.
+	async function applyStage( { ctx, entry, key, slug, step, exec, readsDone } ) {
 		if ( ! stages.includes( 'apply' ) ) {
 			note( key, 'apply', true, 0, null, 'not in --stages' );
 			return true;
@@ -813,16 +819,19 @@ async function siteRun( argv, openRecord ) {
 			note( key, 'apply', true, 0, null, slug ? 'a template copy has no post of its own' : ! entry.target?.postId ? 'no post behind this surface' : `${ site } is not a local mirror`, !! slug || ! entry.target?.postId );
 			return true;
 		}
-		return step( 'apply', ( waits ) => exclusive( async () => {
+		return step( 'apply', async ( waits ) => {
 			const origin = new URL( ( await serverFor( entry ) ).url ).origin;
-			const said = await exec( 'apply', 'node', [ 'scripts/computed-route/apply.mjs', client, '--surfaces', key, '--draft', origin, '--site', site, '--write', ...allowMissingPaintArgs( allowMissingPaint ) ] );
+			const said = await exec( 'apply', 'node', [ 'scripts/computed-route/apply.mjs', client, '--surfaces', key, '--draft', origin, '--site', site, '--write', ...allowMissingPaintArgs( allowMissingPaint ) ], undefined, ( child ) => writeInPlace( child, () => readsDone( waits ) ) );
+			const logFile = path.join( dir, `${ key }.apply.log` );
+			waits.ms += turnWaitIn( fs.readFileSync( logFile, 'utf8' ) );
 			// The applier patches the post's content after the build, so the marker is stored again over the content the run leaves.
-			markPost( { postId: entry.target.postId, runPhp, note: markerNote( key ) } );
+			await readsDone( waits );
+			await withBuildTurn( { site, label: `site-run-${ key }`, waits }, async () => markPost( { postId: entry.target.postId, runPhp, note: markerNote( key ) } ) );
 			// The applier's plan, as the run ledger's apply rows.
 			const planFile = path.join( build, 'qa', 'apply', `${ key }.plan.json` );
 			ctx.ledger && fs.existsSync( planFile ) && ctx.ledger.append( applyRunRows( { plan: readJson( planFile ), planFile: path.relative( build, planFile ).split( path.sep ).join( '/' ) } ) );
-			return applyDetail( path.join( dir, `${ key }.apply.log` ), said );
-		}, waits ) );
+			return applyDetail( logFile, said );
+		} );
 	}
 
 	// The shop-look stage (lib/site-run-shop-look.mjs): part-look.mjs --write for each part-look surface the plan takes, one at a time (each
@@ -960,8 +969,8 @@ async function siteRun( argv, openRecord ) {
 		// header, footer, drawer, menus, forms, modals and flows pages link by reference (lib/site-run-order.mjs).
 		const rank = ( c ) => buildRank( { entry: c.entry, kind: intake.skeletons?.[ c.entry.intakeSurface ]?.kind, buildDir: build } );
 		await runPasses( {
-			ready: ready.sort( ( a, b ) => rank( a ) - rank( b ) ), asked: stages.includes( SOLVE ), pool, waves: ( list ) => solveWaves( list, rank ),
-			build: buildStage, solve: solveStage, apply: applyPass, closeSession: async () => session && await session.close(),
+			ready: ready.sort( ( a, b ) => rank( a ) - rank( b ) ), pool, waves: ( list ) => solveWaves( list, rank ),
+			build: buildStage, solve: solveStage, apply: applyPass, verify: verifyPass, closeSession: async () => session && await session.close(),
 			shopLook: () => shopLookStage().catch( ( e ) => note( 'run', SHOP_LOOK, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			walk: walkStage,
 		} );

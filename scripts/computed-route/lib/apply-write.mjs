@@ -1,0 +1,49 @@
+// The writing half of an applier run: patch the posts, re-read the live page, take back what had no effect. It runs in the site's turn
+// (lib/build-turn.mjs), from the first patch to the last restore, so no build, Solve or other applier saves a post of the site meanwhile and no
+// re-read sees another surface's unfinished write. The turn is freed however the half ends.
+import { restoreOf } from './apply-ops.mjs';
+import { withBuildTurn } from './build-turn.mjs';
+import { closePending, openPending, pendingProblem, recordChecks } from './apply-run-files.mjs';
+import { heldForWrite } from './apply-hold.mjs';
+
+// Writes `ops` and resolves their verdicts (`judge( ops, reads )`: [ { op, results, ok, unchecked } ]). `patches`: [ postId, operations ] pairs;
+// `patch( postId, operations, dry )` applies them to the site; `reread()` resolves the live reads `judge` takes; `keyOf( op )` is the op's key
+// in no-effect.json; `blocks` the saved blocks from before the write, which a restore goes back to. `hold` and `turn` (options of
+// withBuildTurn) are for tests.
+export async function writeAndCheck( { site, label, outDir, stamp, ops, patches, blocks, patch, reread, judge, keyOf, hold = heldForWrite, turn = {} } ) {
+	await hold();
+	return withBuildTurn( { site, label, log: console.log, ...turn }, async () => {
+		const pending = pendingProblem( outDir, { inTurn: true } );
+		if ( pending ) {
+			throw new Error( pending );
+		}
+		for ( const [ postId, list ] of patches ) {
+			patch( postId, list, true );
+		}
+		openPending( outDir, ops );
+		for ( const [ postId, list ] of patches ) {
+			patch( postId, list, false );
+		}
+		let reads;
+		// A failed re-read leaves writes nobody judged: every op goes back, then the error stands.
+		try {
+			reads = await reread();
+		} catch ( e ) {
+			for ( const op of ops ) {
+				patch( op.postId, [ restoreOf( op, blocks, [] ) ], false );
+			}
+			closePending( outDir );
+			throw new Error( `the re-read failed, so every write of this run was restored: ${ e.message }` );
+		}
+		const judged = judge( ops, reads );
+		const kept = judged.filter( ( j ) => j.ok ).map( ( j ) => j.op );
+		const failed = judged.filter( ( j ) => ! j.ok ).map( ( j ) => j.op );
+		for ( const op of failed ) {
+			patch( op.postId, [ restoreOf( op, blocks, kept ) ], false );
+		}
+		const fresh = judged.flatMap( ( { op, results } ) => results.map( ( r ) => ( { surface: op.surface, record: op.record ?? null, target: op.ref, state: op.state ?? 'rest', ok: r.ok, measured: r.got ?? null, want: r.want } ) ) ).filter( ( r ) => r.record );
+		recordChecks( { outDir, stamp, fresh, undone: failed.map( keyOf ) } );
+		closePending( outDir );
+		return judged;
+	} );
+}

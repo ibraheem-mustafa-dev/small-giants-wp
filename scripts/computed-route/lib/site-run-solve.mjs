@@ -4,11 +4,12 @@
 //   runPasses           the run after Fill: builds, Solves, applies, the shop look, walks
 //   solveStagesProblem  why a --stages list cannot hold Solve, or ''
 //   solveNone           why a surface has nothing for Solve to compare, or null
-//   solveWaves          the order surfaces are Solved in
+//   solveWaves          the order surfaces are Solved and applied in
 //   solveSurface        one surface: Solve, then what the build recorded made true again, or the built post put back after a failed Solve
 //   wholeTree           a page's Solved content inside its template's shell, for the gate chain
 import fs from 'node:fs';
 import path from 'node:path';
+import { applyWave } from './apply-lanes.mjs';
 import { turnWaitIn } from './build-turn.mjs';
 import { clearJournal, journalFile } from './solve-journal.mjs';
 import { walkNone } from './site-run-walk.mjs';
@@ -17,29 +18,23 @@ export const SOLVE = 'solve';
 // solve.mjs's exit code when it refuses a surface before it builds anything.
 const REFUSED = 2;
 
-// The run after Fill. `pool( list, fn )` runs fn over the list, --jobs at a time, and resolves the results; `build`, `solve` and `apply` take a
-// surface and resolve it, or nothing when the surface stopped. With Solve asked for, no Solve starts before every surface is built (a page
-// is measured with its header, footer, forms and template in place) and no apply before every Solve ended. Without it each surface is
-// applied straight after its build. The shop look then writes into the finished posts, and the walks measure the result.
-export async function runPasses( { ready, asked, pool, build, solve, apply, waves, closeSession = async () => {}, shopLook, walk } ) {
+// The run after Fill. `pool( list, fn )` runs fn over the list, --jobs at a time, and resolves the results; `build`, `solve`, `apply` and `verify`
+// take a surface and resolve it, or nothing when the surface stopped. No Solve starts before every surface is built (a page is measured with its
+// header, footer, forms and template in place) and no apply before every Solve ended; without Solve in the run, `solve` hands each surface
+// on. Solves and applies go wave by wave (`waves`), an apply wave reading side by side and writing in order (lib/apply-lanes.mjs). The verify
+// stage reads the pages once nothing is left to apply. The shop look then writes into the finished posts, and the walks measure the result.
+export async function runPasses( { ready, pool, build, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, shopLook, walk } ) {
 	const kept = async ( list, fn ) => ( await pool( list, fn ) ).filter( Boolean );
-	const through = ( ...fns ) => async ( ctx ) => {
-		for ( const fn of fns ) {
-			ctx = ctx && await fn( ctx );
-		}
-		return ctx;
-	};
-	let finished;
-	if ( asked ) {
-		const built = await kept( ready, build );
-		const solved = [];
-		for ( const wave of waves( built ) ) {
-			solved.push( ...await kept( wave, solve ) );
-		}
-		finished = await kept( solved, apply );
-	} else {
-		finished = await kept( ready, through( build, solve, apply ) );
+	const built = await kept( ready, build );
+	const solved = [];
+	for ( const wave of waves( built ) ) {
+		solved.push( ...await kept( wave, solve ) );
 	}
+	const applied = [];
+	for ( const wave of waves( solved ) ) {
+		applied.push( ...await applyWave( wave, { pool, apply } ) );
+	}
+	const finished = await kept( applied, verify );
 	await closeSession();
 	await shopLook();
 	await pool( finished, walk );
@@ -58,7 +53,7 @@ export function solveNone( { entry, address } ) {
 	return walkNone( { entry, address } ) ?? ( unnamed ? `surfaces.json names no ${ unnamed } for it, so there is nothing to compare` : null );
 }
 
-// The surfaces in the order they are Solved, as lists that each finish before the next starts: the header, footer, menus, forms, modals and flows,
+// The surfaces in the order they are Solved, and then applied, as lists that each finish before the next starts: the header, footer, menus, forms, modals and flows,
 // then the template copies that show them, then the pages. `rank` is lib/site-run-order.mjs::buildRank. A surface is then never
 // measured while a part of its page is being changed, and the guard never blames its writes for another surface's.
 export const solveWaves = ( list, rank ) => [ 1, 0, 2 ].map( ( r ) => list.filter( ( c ) => r === rank( c ) ) ).filter( ( wave ) => wave.length );

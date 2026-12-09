@@ -1,0 +1,92 @@
+[
+	{
+		"file": "lib/apply-lanes.mjs",
+		"find": "\t\t\tfreed();\n\t\t\tawait place;",
+		"replace": "\t\t\tawait place;",
+		"why": "an applier waiting for its place keeps its worker, and a wave longer than the pool never ends"
+	},
+	{
+		"file": "lib/apply-lanes.mjs",
+		"find": "\t\t\tawait place;\n",
+		"replace": "",
+		"why": "a surface writes while others of its wave still read"
+	},
+	{
+		"file": "lib/apply-lanes.mjs",
+		"find": "\t\truns.set( item, { open, result } );",
+		"replace": "\t\truns.set( item, { open, result } );\n\t\topen();",
+		"why": "a surface's place comes before the wave has read"
+	},
+	{
+		"file": "lib/apply-lanes.mjs",
+		"find": "waits && ( waits.ms += now() - asked );",
+		"replace": "",
+		"why": "the wait for a place is not counted"
+	},
+	{
+		"file": "lib/apply-lanes.mjs",
+		"find": "\t\tresult.then( freed, freed );",
+		"replace": "\t\tresult.then( freed, () => {} );",
+		"why": "a surface that fails while reading holds the wave for ever"
+	},
+	{
+		"file": "lib/apply-lanes.mjs",
+		"find": "return runs.get( item ).result;",
+		"replace": "return item;",
+		"why": "the next surface writes before this one is checked"
+	},
+	{
+		"file": "lib/apply-lanes.mjs",
+		"find": "return applied.filter( Boolean );",
+		"replace": "return list;",
+		"why": "a surface whose apply failed goes on"
+	},
+	{
+		"file": "lib/apply-hold.mjs",
+		"find": "channel.once( 'disconnect', gone );",
+		"replace": "",
+		"why": "an applier whose run is gone waits for ever"
+	},
+	{
+		"file": "lib/apply-hold.mjs",
+		"find": "channel.connected ? channel.send( READS_DONE ) : gone();",
+		"replace": "channel.send( READS_DONE );",
+		"why": "an applier whose run ended while it read waits for ever"
+	},
+	{
+		"file": "lib/apply-hold.mjs",
+		"find": "\t\t\tchannel.disconnect();\n",
+		"replace": "",
+		"why": "the channel keeps a finished applier open"
+	},
+	{
+		"file": "lib/apply-hold.mjs",
+		"find": "\t\t\tawait place();\n",
+		"replace": "",
+		"why": "an applier is told to write before its place"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "for ( const wave of waves( solved ) ) {",
+		"replace": "for ( const wave of [ solved ] ) {",
+		"why": "a page is read before the shared parts it shows are written"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "( child ) => writeInPlace( child, () => readsDone( waits ) )",
+		"replace": "undefined",
+		"why": "the appliers write as soon as they have read"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "\t\t\tawait readsDone( waits );\n",
+		"replace": "",
+		"why": "the marker of a surface with nothing to write is stored while others read"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "exclusive( () => withBuildTurn( { site, label: `site-run-${ key }`, waits }, async () => {",
+		"replace": "exclusive( () => ( ( o, f ) => f() )( { site }, async () => {",
+		"why": "a run builds without the site's turn"
+	}
+]

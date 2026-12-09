@@ -133,8 +133,8 @@
 	},
 	{
 		"file": "apply.mjs",
-		"find": "await applyOptions( { repo: REPO, client, site, origin: draftOrigin, write } )",
-		"replace": "await applyOptions( { repo: REPO, client, origin: draftOrigin, write } )",
+		"find": "applyOptions( { repo: REPO, client, site, origin: draftOrigin, write } )",
+		"replace": "applyOptions( { repo: REPO, client, origin: draftOrigin, write } )",
 		"why": "the applier does not tell its option step the site"
 	}
 ]

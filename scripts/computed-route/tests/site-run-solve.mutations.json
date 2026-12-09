@@ -7,26 +7,26 @@
 	},
 	{
 		"file": "lib/site-run-solve.mjs",
-		"find": "finished = await kept( solved, apply );",
-		"replace": "finished = solved;",
+		"find": "applied.push( ...await applyWave( wave, { pool, apply } ) );",
+		"replace": "applied.push( ...wave );",
 		"why": "nothing is applied after Solve"
 	},
 	{
 		"file": "lib/site-run-solve.mjs",
-		"find": "\tif ( asked ) {",
-		"replace": "\tif ( false ) {",
-		"why": "a surface is Solved and applied before the others are built"
+		"find": "const built = await kept( ready, build );",
+		"replace": "const built = await kept( ready, async ( c ) => {\n\t\tconst b = await build( c );\n\t\treturn b && solve( b );\n\t} );",
+		"why": "a surface is Solved before the others are built"
 	},
 	{
 		"file": "lib/site-run-solve.mjs",
-		"find": "through( build, solve, apply )",
-		"replace": "through( build, solve )",
-		"why": "a run without Solve no longer applies"
+		"find": "const finished = await kept( applied, verify );",
+		"replace": "const finished = applied;",
+		"why": "the verify stage does not run"
 	},
 	{
 		"file": "lib/site-run-solve.mjs",
-		"find": "ctx = ctx && await fn( ctx );",
-		"replace": "ctx = await fn( ctx ?? { key: \"x\" } );",
+		"find": "( await pool( list, fn ) ).filter( Boolean )",
+		"replace": "( await pool( list, fn ) ).map( ( c ) => c ?? { key: 'x', entry: {} } )",
 		"why": "a surface whose build stopped goes on"
 	},
 	{

@@ -12,6 +12,8 @@
 // verify.json (the re-read measurements, one row per record, target and state) and no-effect.json (writes rolled back after their re-read; --retry tries them again). Every instance ends written, unchecked (written, no automatic re-read), equal, ledger,
 // no-setting, unpaired or no-effect. A whole run fails while a no-setting row names something the block has a setting for
 // (lib/apply-gate.mjs; no-setting-review.json lists them).
+// Everything up to the plan only reads, so appliers run side by side; a run with something to write then waits for its place in the site run
+// that started it (lib/apply-hold.mjs) and writes and re-reads in the site's turn (lib/apply-write.mjs).
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -27,7 +29,10 @@ import { ledgerIndex, ledgerMatch, surfaceNames } from './lib/apply-ledger.mjs';
 import { gateRows, gateSettingsOf } from './lib/apply-gate.mjs';
 import { summaryTable } from './lib/apply-summary.mjs';
 import { finish, noopWhy, rulingFor, same } from './lib/apply-rulings.mjs';
-import { changesPost, matches, patchesFor, restoreOf } from './lib/apply-ops.mjs';
+import { changesPost, matches, patchesFor } from './lib/apply-ops.mjs';
+import { pendingProblem, recordChecks, undoneOf } from './lib/apply-run-files.mjs';
+import { writeAndCheck } from './lib/apply-write.mjs';
+import { withBuildTurn } from './lib/build-turn.mjs';
 import { applyOptions } from './apply-options.mjs';
 import { loadDraftSource } from './lib/apply-intent.mjs';
 import { extrasOf, motionClose, motionNear, motionOf } from './lib/apply-hover.mjs';
@@ -73,13 +78,6 @@ async function pool( items, jobs, work ) {
 			await work( queue.shift() );
 		}
 	} ) );
-}
-
-// verify.json rows by record, target and state: a fresh measurement replaces its earlier row, every other row stays.
-export function mergeVerify( earlier, fresh ) {
-	const idOf = ( r ) => `${ r.record }|${ r.target }|${ r.state }`;
-	const replaced = new Set( fresh.map( idOf ) );
-	return [ ...earlier.filter( ( r ) => ! replaced.has( idOf( r ) ) ), ...fresh ];
 }
 
 // A stamp of what decides whether a write takes effect on the live page: the site's entrance tokens and the motion render sources.
@@ -388,15 +386,13 @@ async function main() {
 		surface.pairs.filter( ( t ) => t.via?.startsWith( 'skeleton' ) ).forEach( ( t ) => console.log( `${ surface.name }: skeleton ${ t.key } <- ${ t.tpl } (nearest ${ t.nearest_tpl })` ) );
 		Object.entries( joined.aliases ).forEach( ( [ id, ref ] ) => console.log( `${ surface.name }: skeleton wrapper ${ id } resolves to ${ ref }` ) );
 	}
-	// A rolled-back write is remembered with the stamp of what could have changed its outcome (the site's entrance tokens and the
-	// motion render sources); an entry from another stamp is dropped, so a fixed renderer or a changed default retries it.
-	const undonePath = path.join( outDir, 'no-effect.json' );
+	// A rolled-back write is remembered with the stamp of what could have changed its outcome: the site's entrance tokens and the motion
+	// render sources (lib/apply-run-files.mjs::undoneOf).
 	const stamp = renderStamp( { repo: REPO, rawSnapshot } );
-	const undone = new Map( Object.entries( fs.existsSync( undonePath ) ? ( ( v ) => ( Array.isArray( v ) ? {} : v ) )( JSON.parse( fs.readFileSync( undonePath, 'utf8' ) ) ) : {} ).filter( ( [ , at ] ) => at === stamp ) );
-	// A write the last run never judged is unproven: it is checked and the file deleted by hand before another run writes.
-	const pendingPath = path.join( outDir, 'pending.json' );
-	if ( write && fs.existsSync( pendingPath ) ) {
-		throw new Error( `${ pendingPath } exists: a previous write was never judged. Read it, check those blocks on the live page, delete it, then run again.` );
+	const undone = undoneOf( outDir, stamp );
+	const unjudged = write ? pendingProblem( outDir ) : '';
+	if ( unjudged ) {
+		throw new Error( unjudged );
 	}
 	// Every planned target is held against the origin once more, with the skeleton's and the layers' targets joined in, before a browser
 	// opens or anything is read.
@@ -409,7 +405,7 @@ async function main() {
 	const allOps = [];
 	let gate = { judged: [], unresolved: 0, unjudged: 0, confirmed: 0 };
 	try {
-		await pool( surfaces, Number( flag( '--jobs', 4 ) ), async ( surface ) => {
+		const readAndDecide = async ( surface ) => {
 			const recordsIndex = indexOf( surface );
 			const extras = extrasOf( { surface, saved: blocks[ surface.postId ]?.blocks, recordsIndex, db } );
 			const drafts = await draftReads( { browser, surface, widths, props, extras, cache: tmp, fresh: has( '--fresh' ) } );
@@ -439,7 +435,7 @@ async function main() {
 					row.status = 'equal';
 					row.why = 'already saved';
 				}
-				const rolledBack = changes && ! has( '--retry' ) && undone.has( opKey( op ) );
+				const rolledBack = changes && ! has( '--retry' ) && Object.hasOwn( undone, opKey( op ) );
 				if ( rolledBack && row ) {
 					row.status = 'no-effect';
 					row.why = `rolled back by an earlier run: ${ row.why }`;
@@ -450,59 +446,53 @@ async function main() {
 			allOps.push( ...ops );
 			fs.writeFileSync( path.join( outDir, `${ surface.name }.plan.json` ), JSON.stringify( { rows, ops }, null, 1 ) );
 			console.log( `${ surface.name }: ${ ops.length } ops, ${ rows.length } rows` );
-		} );
-
-		const patches = patchesFor( allOps, blocks );
-		for ( const [ postId, list ] of patches ) {
-			patch( site, postId, list, tmp, true );
+		};
+		// The browser closes with the last read: a run can wait minutes for its place to write, and the re-read opens its own.
+		try {
+			await pool( surfaces, Number( flag( '--jobs', 4 ) ), readAndDecide );
+		} finally {
+			await browser.close();
 		}
-		if ( write ) {
-			allOps.length && fs.writeFileSync( pendingPath, JSON.stringify( { written: new Date().toISOString(), ops: allOps.map( ( o ) => ( { surface: o.surface, postId: o.postId, ref: o.ref, family: o.family, prop: o.prop } ) ) }, null, 1 ) );
-			for ( const [ postId, list ] of patches ) {
-				patch( site, postId, list, tmp, false );
-			}
-			const touched = surfaces.filter( ( s ) => allOps.some( ( o ) => o.surface === s.name ) );
-			const reads = {};
-			// A failed re-read leaves writes nobody judged: every op goes back, then the error stands.
-			try {
-				await pool( touched, Number( flag( '--jobs', 4 ) ), async ( surface ) => {
-					reads[ surface.name ] = await liveReads( { browser, surface, widths, props, extras: { ...extrasOf( { surface, saved: blocks[ surface.postId ]?.blocks, recordsIndex: indexOf( surface ), db } ), parts: partsOf( allOps.filter( ( o ) => o.surface === surface.name ) ) } } );
-				} );
-			} catch ( e ) {
-				for ( const op of allOps ) {
-					patch( site, op.postId, [ restoreOf( op, blocks, [] ) ], tmp, false );
-				}
-				fs.rmSync( pendingPath, { force: true } );
-				throw new Error( `the re-read failed, so every write of this run was restored: ${ e.message }` );
-			}
-			const judged = judge( allOps, reads );
+
+		const patches = [ ...patchesFor( allOps, blocks ) ];
+		if ( ! write ) {
+			patches.forEach( ( [ postId, list ] ) => patch( site, postId, list, tmp, true ) );
+		} else if ( ! allOps.length ) {
+			recordChecks( { outDir, stamp } );
+		} else {
+			const judged = await writeAndCheck( {
+				site, label: `apply-${ surfaces.map( ( s ) => s.name ).join( ',' ) }`, outDir, stamp, ops: allOps, patches, blocks, judge, keyOf: opKey,
+				patch: ( postId, list, dry ) => patch( site, postId, list, tmp, dry ),
+				reread: async () => {
+					const reader = await chromium.launch();
+					const reads = {};
+					try {
+						await pool( surfaces.filter( ( s ) => allOps.some( ( o ) => o.surface === s.name ) ), Number( flag( '--jobs', 4 ) ), async ( surface ) => {
+							reads[ surface.name ] = await liveReads( { browser: reader, surface, widths, props, extras: { ...extrasOf( { surface, saved: blocks[ surface.postId ]?.blocks, recordsIndex: indexOf( surface ), db } ), parts: partsOf( allOps.filter( ( o ) => o.surface === surface.name ) ) } } );
+						} );
+					} finally {
+						await reader.close();
+					}
+					return reads;
+				},
+			} );
 			const rowOf = ( op ) => allRows.find( ( r ) => r.ref === op.ref && r.family === op.family && r.prop === op.prop && 'written' === r.status );
 			for ( const { op } of judged.filter( ( j ) => j.unchecked ) ) {
 				rowOf( op ) && ( rowOf( op ).status = 'unchecked' );
 			}
-			const kept = judged.filter( ( j ) => j.ok ).map( ( j ) => j.op );
 			for ( const { op, results } of judged.filter( ( j ) => ! j.ok ) ) {
-				patch( site, op.postId, [ restoreOf( op, blocks, kept ) ], tmp, false );
 				rowOf( op ) && ( rowOf( op ).status = 'no-effect' );
-				undone.set( opKey( op ), stamp );
 				console.log( `no effect: ${ op.ref } ${ op.family } ${ op.prop }: ${ JSON.stringify( results.filter( ( r ) => ! r.ok ).map( ( r ) => [ r.width, r.prop, r.got, r.want ] ) ) }` );
 			}
-			const fresh = judged.flatMap( ( { op, results } ) => results.map( ( r ) => ( { surface: op.surface, record: op.record ?? null, target: op.ref, state: op.state ?? 'rest', ok: r.ok, measured: r.got ?? null, want: r.want } ) ) ).filter( ( r ) => r.record );
-			// Rows merge by record, target and state: a run that wrote nothing, or only some surfaces, keeps what earlier runs measured.
-			const verifyFile = path.join( outDir, 'verify.json' );
-			const earlier = fs.existsSync( verifyFile ) ? JSON.parse( fs.readFileSync( verifyFile, 'utf8' ) ).rows || [] : [];
-			fs.writeFileSync( verifyFile, JSON.stringify( { generated: new Date().toISOString(), rows: mergeVerify( earlier, fresh ) }, null, 1 ) );
-			fs.writeFileSync( undonePath, JSON.stringify( Object.fromEntries( [ ...undone ].sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ) ), null, 1 ) );
-			fs.rmSync( pendingPath, { force: true } );
 		}
 		// Before the DB closes: what the block's own settings say about every no-setting row (lib/apply-gate.mjs).
 		gate = gateRows( allRows, gateSettingsOf( db ) );
 	} finally {
-		await browser.close();
 		db.close?.();
 	}
 	// The site options the draft states (the reading progress bar's gradient, colour and height) go with a whole run.
-	const optionRows = only || wanted || has( '--no-options' ) ? [] : await applyOptions( { repo: REPO, client, site, origin: draftOrigin, write } );
+	const options = () => applyOptions( { repo: REPO, client, site, origin: draftOrigin, write } );
+	const optionRows = only || wanted || has( '--no-options' ) ? [] : await ( write ? withBuildTurn( { site, label: 'apply-options' }, options ) : options() );
 	const text = `# Applier ${ write ? 'write' : 'dry run' }: ${ client }\n\n${ summaryTable( allRows ) }\n${ optionRows.map( ( o ) => `option ${ o.status } ${ o.name }` ).join( '\n' ) }\n`;
 	fs.writeFileSync( path.join( outDir, 'summary.md' ), text );
 	console.log( text );

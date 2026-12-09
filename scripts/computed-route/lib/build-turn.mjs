@@ -1,7 +1,8 @@
-// One build at a time on a site, across processes. Solve (solve.mjs) runs on several surfaces at once, each in its own process, and each
+// One build or applier write at a time on a site, across processes. Solve (solve.mjs) runs on several surfaces at once, each in its own process, and each
 // rebuilds its own post between walks. Two saves at the same moment are not safe: the plugin's save_post handler adds one to a shared
 // option (class-sgs-css-registry.php::sgs_css_bump_epoch), so two at once can count as one and leave a page on a stale stylesheet. Every
-// build Solve makes, and every marker a site run writes while Solves run, takes the site's turn first. The turn is a folder in the
+// build a site run or Solve makes, every applier's writes with the re-read that checks them (lib/apply-write.mjs), and every marker a site run
+// writes after a Solve or an apply takes the site's turn first. The turn is a folder in the
 // route's cache (lib/heavy-slot.mjs::tryTake: made atomically, freed when its process is gone).
 import fs from 'node:fs';
 import path from 'node:path';
