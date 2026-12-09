@@ -10,6 +10,7 @@ import { linkAttrDecisions, blockSupportsAnchor } from './fill-link-attrs.mjs';
 import { mediaDecisions, mediaAt, captionOf, factImage, pictureSlotOf, pictureSettles, withSizing, pictureRects } from './fill-media.mjs';
 import { loadLaterWrites } from './media/load-later.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
+import { withoutHeldIcons } from './media/held-icon.mjs';
 import { mapDecisions } from './fill-map.mjs';
 import { iconDecisions } from './fill-icon.mjs';
 import { listMarkerDecisions } from './fill-list-marker.mjs';
@@ -170,14 +171,17 @@ function fillContent( st, rec, ref, cal ) {
 	// The node's own picture also carries the sizing its slot holds (the ratio and the height, lib/media/write.mjs).
 	const rootId = rec.targets.find( ( t ) => '' === t.slot )?.id;
 	const parentId = null === rec.parent ? null : st.nodes?.[ rec.parent ]?.targets.find( ( t ) => '' === t.slot )?.id;
-	const reads = Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, mediaAt( Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] ] ) ) ).map( ( entry ) => ( rootId ? withSizing( { entry, snap: st.reads.widths[ w ]?.[ rootId ], declared: st.reads.declared?.[ w ]?.[ rootId ], parentSnap: parentId ? st.reads.widths[ w ]?.[ parentId ] : null, parentDeclared: parentId ? st.reads.declared?.[ w ]?.[ parentId ] : null } ) : entry ) ) ] ) );
+	const icon = iconDecisions( { svg: atDesktop[ '' ]?.svg ?? null, schema: blockSchema( rec.name ), attributes: node.attributes || {}, href: hrefs[ '' ] ?? '' } );
+	// A drawing the node's icon setting holds is no picture of the block (lib/media/held-icon.mjs).
+	const held = [ ...Object.values( node.attributes || {} ), ...icon.writes.map( ( w ) => w.value ) ];
+	const reads = Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, withoutHeldIcons( mediaAt( Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] ] ) ) ), held ).map( ( entry ) => ( rootId ? withSizing( { entry, snap: st.reads.widths[ w ]?.[ rootId ], declared: st.reads.declared?.[ w ]?.[ rootId ], parentSnap: parentId ? st.reads.widths[ w ]?.[ parentId ] : null, parentDeclared: parentId ? st.reads.declared?.[ w ]?.[ parentId ] : null } ) : entry ) ) ] ) );
 	const imageSlot = Object.entries( atDesktop ).find( ( [ , s ] ) => s && ! s.missing && s.img )?.[ 0 ] ?? '';
 	const imageTarget = rec.targets.find( ( t ) => t.slot === imageSlot && t.finder?.tpl ) ?? rec.targets.find( ( t ) => t.finder?.tpl );
 	const media = mediaDecisions( { slots: blockMediaSlots( rec.name ), attributes: node.attributes || {}, reads, caption: captionOf( atDesktop ), media: { ...st.media, origin: st.origin }, fact: factImage( st.facts, imageTarget?.finder.tpl, st.rootComponent ) } );
 	take( media );
 	// A picture the draft draws below the first screen at every width loads later (lib/media/load-later.mjs).
 	take( loadLaterWrites( { slots: blockMediaSlots( rec.name ), attributes: node.attributes || {}, rects: pictureRects( { targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], widths: CONTENT_WIDTHS, at } ) } ) );
-	take( iconDecisions( { svg: atDesktop[ '' ]?.svg ?? null, schema: blockSchema( rec.name ), attributes: node.attributes || {}, href: hrefs[ '' ] ?? '' } ) );
+	take( icon );
 	// Each list item's own marker, read at the item's marker part, and the list's marker type (lib/fill-list-marker.mjs).
 	st.db && take( listMarkerDecisions( { db: st.db, block: rec.name, cal, attributes: node.attributes || {}, reads: atDesktop } ) );
 	if ( 'map' === node.attributes?.displayType ) {

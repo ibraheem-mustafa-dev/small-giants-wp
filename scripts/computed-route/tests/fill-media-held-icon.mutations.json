@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "w, withoutHeldIcons( mediaAt(",
+		"replace": "w, ( ( list ) => list )( mediaAt(",
+		"why": "Fill reads a held icon as a picture"
+	},
+	{
+		"file": "lib/media/held-icon.mjs",
+		"find": "! held.has( drawingOf( m?.markup ) )",
+		"replace": "true",
+		"why": "a held icon stays in the media"
+	},
+	{
+		"file": "lib/media/held-icon.mjs",
+		"find": "map( drawingOf ).filter( Boolean )",
+		"replace": "map( drawingOf )",
+		"why": "a held icon with no shape drops every photo"
+	},
+	{
+		"file": "lib/media/held-icon.mjs",
+		"find": "cx|cy|r|rx",
+		"replace": "cx|cy|rx",
+		"why": "circles of two sizes are one drawing"
+	}
+]
