@@ -800,6 +800,9 @@
 			{
 				"pickerStyle": "outlined",
 				"pickerSwatchStyle": "tile"
+			},
+			{
+				"buyboxLayout": "configurator"
 			}
 		],
 		"inner": [
@@ -872,12 +875,29 @@
 				"meta": {
 					"_sgs_rrp": "12",
 					"_sgs_base_price_pence": "1000",
-					"_sgs_base_price_attested": "1"
+					"_sgs_base_price_attested": "1",
+					"_sgs_attribute_flags": {
+						"flavour": {
+							"multi": true,
+							"least": 1,
+							"most": 3
+						}
+					}
 				},
 				"attributes": [
 					{
 						"name": "pa_pack-size",
 						"visible": true
+					},
+					{
+						"name": "Flavour",
+						"visible": true,
+						"variation": false,
+						"options": [
+							"Vanilla",
+							"Mint",
+							"Cocoa"
+						]
 					}
 				]
 			},
