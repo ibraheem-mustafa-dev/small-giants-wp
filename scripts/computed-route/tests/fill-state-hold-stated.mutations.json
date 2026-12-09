@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "if ( target.state && ( rec.targets || [] ).some( ( t ) => ! t.state && LOOSE( t.slot ) === LOOSE( target.slot ) ) ) {\n\t\treturn out;",
+		"replace": "if ( false ) {\n\t\treturn out;",
+		"why": "the current dot holds the dots' hover at its current colour"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "if ( target.state && ( rec.targets || [] ).some( ( t ) => ! t.state && LOOSE( t.slot ) === LOOSE( target.slot ) ) ) {",
+		"replace": "if ( target.state ) {",
+		"why": "a stated part with no resting copy holds nothing"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "if ( target.state && ( rec.targets || [] ).some( ( t ) => ! t.state && LOOSE( t.slot ) === LOOSE( target.slot ) ) ) {",
+		"replace": "if ( target.state && ( rec.targets || [] ).some( ( t ) => ! t.state ) ) {",
+		"why": "a resting target of another part silences the stated one"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "if ( target.state && ( rec.targets || [] ).some( ( t ) => ! t.state && LOOSE( t.slot ) === LOOSE( target.slot ) ) ) {",
+		"replace": "if ( ( rec.targets || [] ).some( ( t ) => ! t.state && LOOSE( t.slot ) === LOOSE( target.slot ) ) ) {",
+		"why": "the resting dot silences itself and holds nothing"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "if ( target.state && ( rec.targets || [] ).some( ( t ) => ! t.state && LOOSE( t.slot ) === LOOSE( target.slot ) ) ) {",
+		"replace": "if ( target.state && ( rec.targets || [] ).some( ( t ) => LOOSE( t.slot ) === LOOSE( target.slot ) ) ) {",
+		"why": "a stated target counts itself as the resting copy"
+	}
+]

@@ -233,6 +233,12 @@ function holdSlots( cal, node, slot, prop, rest ) {
 // the brand colour vanishes).
 export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads, drafts, held, interaction, taken = new Map() } ) {
 	const out = { writes: [], unmapped: [], held: [] };
+	// A target read in a state at rest (target.state: a slider's current dot, draftSlotStates) shows that state's look, not the
+	// resting look the block's own hover starts from; where the node has a resting copy of the same part, that copy holds the
+	// part's hover settings.
+	if ( target.state && ( rec.targets || [] ).some( ( t ) => ! t.state && LOOSE( t.slot ) === LOOSE( target.slot ) ) ) {
+		return out;
+	}
 	const rest = restingOf( reads, target.id );
 	// The ancestor whose declared look the element follows on `state` (its own `prop`, else its colour for a property
 	// resting at its colour), only where that ancestor's written state look holds the element's change, and its colour's
