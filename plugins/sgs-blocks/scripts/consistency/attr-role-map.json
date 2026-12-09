@@ -2747,7 +2747,7 @@
     "sgs/buybox::pickBadgeTextColour": "color",
     "sgs/buybox::pickGroupHeadings": null,
     "sgs/buybox::pickGroupNumbers": "boolean-visibility",
-    "sgs/buybox::pickGroupOrder": "layout",
+    "sgs/buybox::pickGroupOrder": "behaviour",
     "sgs/buybox::pickHideGallery": "boolean-visibility",
     "sgs/buybox::pickHidePreview": "boolean-visibility",
     "sgs/buybox::pickOptionGap": "layout",

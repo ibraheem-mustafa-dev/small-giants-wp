@@ -323,7 +323,7 @@
     },
     "unmapped": {
       "_comment": "Every look-role attribute the database cannot place (sgs/<block>::<attribute>) and every visitor-visible word no attribute shares a stem with (file::symbol::word).",
-      "ceiling": 710,
+      "ceiling": 708,
       "entries": {
         "plugins/sgs-blocks/includes/choice-flow-footer.php::sgs_choice_flow_footer_html::Back": 1,
         "plugins/sgs-blocks/includes/choice-flow-summary.php::sgs_choice_flow_summary_panel_html::Total": 1,
@@ -462,8 +462,6 @@
         "sgs/choice-flow-question::optionRatio": 1,
         "sgs/choice-flow-question::optionShape": 1,
         "sgs/choice-flow-question::optionWidth": 1,
-        "sgs/choice-flow::stageColour": 1,
-        "sgs/choice-flow::stageColourGradient": 1,
         "sgs/choice-flow::stageNoteHoverColour": 1,
         "sgs/choice-flow::stageNoteHoverColourGradient": 1,
         "sgs/collapsible-text::backgroundColourGradient": 1,
