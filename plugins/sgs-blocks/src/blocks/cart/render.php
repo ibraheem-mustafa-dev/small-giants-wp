@@ -392,6 +392,17 @@ foreach ( $pill_icon_off as $pill_tier_key ) {
 foreach ( $pill_word_off as $pill_tier_key ) {
 	$wrapper_classes[] = 'sgs-cart--pill-word-off-' . $pill_tier_key;
 }
+// A pill device whose pillBadgePosition resolves to 'absolute' puts the count on the pill's top-right corner, out of the pill's width
+// (as on the icon button); unset, or 'static', keeps it beside the word. Only a device that shows the pill reads it.
+foreach ( array(
+	'lg' => 'desktop',
+	'md' => 'tablet',
+	'sm' => 'mobile',
+) as $pill_tier_key => $pill_tier_name ) {
+	if ( 'pill' === $trigger_tiers[ $pill_tier_key ] && 'absolute' === sgs_resolve_tier( is_array( $attributes['pillBadgePosition'] ?? null ) ? $attributes['pillBadgePosition'] : array(), $pill_tier_name, 'static' )['value'] ) {
+		$wrapper_classes[] = 'sgs-cart--pill-badge-absolute-' . $pill_tier_key;
+	}
+}
 if ( $trigger_has_pill && 'bubble' === ( $attributes['pillCountStyle'] ?? 'plain' ) ) {
 	$wrapper_classes[] = 'sgs-cart--pill-count-bubble';
 }

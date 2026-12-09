@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14811,
+    "row_count": 14812,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -3516,6 +3516,7 @@
     "sgs/cart::panelViewLetterSpacingUnit": "typography",
     "sgs/cart::panelViewStyle": "behaviour",
     "sgs/cart::panelViewTextTransform": "typography",
+    "sgs/cart::pillBadgePosition": "select-from-enum",
     "sgs/cart::pillBadgeSize": "select-from-enum",
     "sgs/cart::pillBgColour": "color",
     "sgs/cart::pillBgColourGradient": "colour-gradient",

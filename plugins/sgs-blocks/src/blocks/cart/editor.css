@@ -82,6 +82,14 @@
 	isolation: isolate;
 }
 
+/* The previewed device's pill count on the corner (pillBadgePosition 'absolute'), as style.css places it on the page. */
+.sgs-cart--editor-preview.sgs-cart--pill-badge-absolute .sgs-cart__badge {
+	position: absolute;
+	z-index: 1;
+	top: -6px;
+	right: -6px;
+}
+
 /* panelCloseSize sizes the preview glyph, as sgs_cart_panel_css() sizes the live one. */
 .sgs-cart__panel--editor .sgs-cart__panel-close svg {
 	width: var( --sgs-cart-editor-close-size, 24px );

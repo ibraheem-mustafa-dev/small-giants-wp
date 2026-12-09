@@ -201,6 +201,13 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 			hasPill && 'bubble' === attributes.pillCountStyle
 				? ' sgs-cart--pill-count-bubble'
 				: ''
+		}${
+			hasPill &&
+			'absolute' ===
+				resolveTier( attributes.pillBadgePosition, previewTier, 'static' )
+					.value
+				? ' sgs-cart--pill-badge-absolute'
+				: ''
 		}`,
 		style,
 	} );

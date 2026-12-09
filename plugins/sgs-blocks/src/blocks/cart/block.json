@@ -233,6 +233,7 @@
 						"css:color": "badgeTextColour",
 						"css:color-gradient": "badgeTextColourGradient",
 						"css:width": "badgeSize",
+						"css:position": "pillBadgePosition",
 						"css:height": "badgeSize"
 					},
 					"states": {
@@ -1443,6 +1444,11 @@
 			"type": "object",
 			"default": {},
 			"description": "In a pill tier, show the word (pillLabel) beside the count, per breakpoint: {desktop,tablet,mobile} of booleans, an empty tier inherits the tier above. Unset shows the word; off on a device leaves the pill with its icon and count there."
+		},
+		"pillBadgePosition": {
+			"type": "object",
+			"default": {},
+			"description": "In a pill tier, where the count sits, per breakpoint: {desktop,tablet,mobile} of 'static' (in the pill beside the icon and word) or 'absolute' (on the pill's top-right corner, out of the pill's width, as on the icon button); an empty tier inherits the tier above. Unset keeps the count beside the word."
 		},
 		"pillLabel": {
 			"type": "string",

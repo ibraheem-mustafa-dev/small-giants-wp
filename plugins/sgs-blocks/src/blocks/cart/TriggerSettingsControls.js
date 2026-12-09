@@ -322,6 +322,83 @@ export default function TriggerSettingsControls( {
 						/>
 					</ToggleGroupControl>
 				) }
+				{ isPill && (
+					<ResponsiveControl
+						label={ __( 'Count sits', 'sgs-blocks' ) }
+						value={ attributes.pillBadgePosition }
+						isInherited={ ( tier ) =>
+							resolveTier(
+								attributes.pillBadgePosition,
+								tier,
+								'static'
+							).inherited
+						}
+						resolvedValue={ ( tier ) =>
+							'absolute' ===
+							resolveTier(
+								attributes.pillBadgePosition,
+								tier,
+								'static'
+							).value
+								? __( 'On the corner', 'sgs-blocks' )
+								: __( 'Beside the word', 'sgs-blocks' )
+						}
+						onReset={ ( tier ) =>
+							patchTier(
+								{
+									pillBadgePosition:
+										attributes.pillBadgePosition,
+								},
+								setAttributes,
+								'pillBadgePosition',
+								tier,
+								null
+							)
+						}
+					>
+						{ ( tier ) => (
+							<ToggleGroupControl
+								label={ __( 'Count sits', 'sgs-blocks' ) }
+								hideLabelFromVision
+								help={ __(
+									'On the corner puts the count on the top-right edge of the pill, outside its width, as on the icon button, on this device.',
+									'sgs-blocks'
+								) }
+								value={
+									resolveTier(
+										attributes.pillBadgePosition,
+										tier,
+										'static'
+									).value
+								}
+								onChange={ ( val ) =>
+									patchTier(
+										{
+											pillBadgePosition:
+												attributes.pillBadgePosition,
+										},
+										setAttributes,
+										'pillBadgePosition',
+										tier,
+										val
+									)
+								}
+								isBlock
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+							>
+								<ToggleGroupControlOption
+									value="static"
+									label={ __( 'Beside the word', 'sgs-blocks' ) }
+								/>
+								<ToggleGroupControlOption
+									value="absolute"
+									label={ __( 'On the corner', 'sgs-blocks' ) }
+								/>
+							</ToggleGroupControl>
+						) }
+					</ResponsiveControl>
+				) }
 				{ /* The pill's border colour sits on the Styles tab's "Pill border"
 				   panel (edit.js) — Spec 35 §14 / C1: border colour is excluded
 				   from SgsColourPanel. */ }

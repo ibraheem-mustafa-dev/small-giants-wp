@@ -401,6 +401,37 @@
 	}
 }
 
+/* ── The pill's count on its corner per device (pillBadgePosition 'absolute') ──
+   render.php prints a corner class for each pill device whose count sits on the pill's top-right corner, out of the pill's
+   width, as on the icon button; without one the count stays beside the word. Placed after the pill tier rules so the corner
+   wins over the in-flow bubble at equal specificity. */
+@media (min-width: 1024px) {
+	.sgs-cart.sgs-cart--pill-badge-absolute-lg .sgs-cart__badge {
+		position: absolute;
+		z-index: 1;
+		top: -6px;
+		right: -6px;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+	.sgs-cart.sgs-cart--pill-badge-absolute-md .sgs-cart__badge {
+		position: absolute;
+		z-index: 1;
+		top: -6px;
+		right: -6px;
+	}
+}
+
+@media (max-width: 767.98px) {
+	.sgs-cart.sgs-cart--pill-badge-absolute-sm .sgs-cart__badge {
+		position: absolute;
+		z-index: 1;
+		top: -6px;
+		right: -6px;
+	}
+}
+
 /* ── Has-items modifier — added by view.js ─────────────────────────────────── */
 /* Useful for parent-chain CSS hooks (e.g. header styling when cart has items) */
 .sgs-cart--has-items .sgs-cart__trigger {
