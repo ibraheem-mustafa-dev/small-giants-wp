@@ -4,5 +4,17 @@
 		"find": "\t\twriteDecided( st, rec, ref );\n\t\tcarryUnmapped( st, rec, ref );\n\t\tif ( ! rec.targets.length ) {",
 		"replace": "\t\tcarryUnmapped( st, rec, ref );\n\t\tif ( ! rec.targets.length ) {",
 		"why": "a steps node Fill cannot read loses the steps its rule decided"
+	},
+	{
+		"file": "lib/skeleton-numbered-steps.mjs",
+		"find": "( rest.length > 1 && count( mine( rest[ 0 ] ) ) > rule.maxTitleWords )",
+		"replace": "count( mine( rest[ 0 ] ) ) > rule.maxTitleWords",
+		"why": "a step's one long sentence is refused as an overlong title"
+	},
+	{
+		"file": "lib/skeleton-numbered-steps.mjs",
+		"find": "( rest.length > 1 && count( mine( rest[ 0 ] ) ) > rule.maxTitleWords )",
+		"replace": "false",
+		"why": "a title of any length with a description after it is a step"
 	}
 ]

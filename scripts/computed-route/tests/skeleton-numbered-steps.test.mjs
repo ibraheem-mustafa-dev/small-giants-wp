@@ -30,17 +30,17 @@ const inv = ( elements ) => ( { generated: 'test', source: 'test', root: 'div', 
 const TITLES = [ 'Pick a frame today', 'Tell me what it is for', 'Send your prescription now' ];
 const stack = ( i ) => ( { x: 0, y: 100 + i * 60, w: 400, h: 40 } );
 const side = ( i ) => ( { x: i * 300, y: 100, w: 280, h: 120 } );
-const page = ( { count = 3, numbers = [ '1', '2', '3' ], at = stack, withLink = false, descriptions = false, titleTag = 'li', numberFirst = true, stepStyle = '', numberDisplay = 'block' } = {} ) => {
+const page = ( { count = 3, numbers = [ '1', '2', '3' ], at = stack, withLink = false, descriptions = false, titleTag = 'li', numberFirst = true, stepStyle = '', numberDisplay = 'block', titles = TITLES } = {} ) => {
 	const steps = [];
 	for ( let i = 0; i < count; i++ ) {
 		const k = 10 + i * 5;
 		// Each step: a number span and the title as the step's own words (li style) or a title element and a description (div style).
 		if ( 'li' === titleTag ) {
-			steps.push( el( `Root/${ k }#0`, 'Root/3#0', 'li', TITLES[ i ], { depth: 3, box: at( i ), style: stepStyle } ), el( `Root/${ k + 1 }#0`, `Root/${ k }#0`, 'span', numbers[ i ], { depth: 4, box: at( i ), display: numberDisplay } ) );
+			steps.push( el( `Root/${ k }#0`, 'Root/3#0', 'li', titles[ i ], { depth: 3, box: at( i ), style: stepStyle } ), el( `Root/${ k + 1 }#0`, `Root/${ k }#0`, 'span', numbers[ i ], { depth: 4, box: at( i ), display: numberDisplay } ) );
 		} else {
 			steps.push( el( `Root/${ k }#0`, 'Root/3#0', 'div', '', { depth: 3, box: at( i ), style: stepStyle } ) );
 			numberFirst && steps.push( el( `Root/${ k + 1 }#0`, `Root/${ k }#0`, 'span', numbers[ i ], { depth: 4, box: at( i ), display: numberDisplay } ) );
-			steps.push( el( `Root/${ k + 2 }#0`, `Root/${ k }#0`, titleTag, TITLES[ i ], { depth: 4, box: at( i ) } ) );
+			steps.push( el( `Root/${ k + 2 }#0`, `Root/${ k }#0`, titleTag, titles[ i ], { depth: 4, box: at( i ) } ) );
 			descriptions && steps.push( el( `Root/${ k + 3 }#0`, `Root/${ k }#0`, 'p', `We do step ${ i + 1 } for you.`, { depth: 4, box: at( i ) } ) );
 			withLink && steps.push( el( `Root/${ k + 4 }#0`, `Root/${ k }#0`, 'a', 'Read more', { depth: 4, attrs: { href: 'https://example.com/more/' }, box: at( i ) } ) );
 		}
@@ -83,6 +83,21 @@ test( 'MUST FAIL: steps side by side with a title heading and a description are 
 	assert.deepEqual( block.decided.steps[ 1 ], { number: '02', title: 'Tell me what it is for', description: 'We do step 2 for you.' } );
 	assert.equal( block.attributes.layout, 'row' );
 	assert.equal( block.decided.headingLevel, 'h3' );
+} );
+
+// A step that is one long sentence (Eye Care's lenses page: "Made and checked in Birmingham, posted in 7-10 working days, or
+// collect and I'll fit them to you in person", 20 words) is still a step; only a title a description follows is capped.
+const LONG = 'Made and checked in the workshop, posted in seven to ten working days, or collect and we will fit them in person';
+
+test( 'MUST FAIL: a step whose one sentence is longer than a title is still a step', () => {
+	const r = run( page( { titles: [ ...TITLES.slice( 0, 2 ), LONG ] } ) );
+	assert.equal( steps( r.skeleton ).length, 1 );
+	assert.equal( r.proposal.rows.find( ( x ) => 'Root/3#0' === x.key ).rule, 'numberedSteps' );
+} );
+
+test( 'negative control: a heading that long with a description after it is no step title', () => {
+	assert.equal( steps( run( page( { titleTag: 'h3', descriptions: true, titles: [ ...TITLES.slice( 0, 2 ), LONG ] } ) ).skeleton ).length, 0 );
+	assert.equal( steps( run( page( { titleTag: 'h3', descriptions: true } ) ).skeleton ).length, 1, 'short headings with descriptions are steps' );
 } );
 
 test( 'negative control: a number beside a short label is a contents list, the list block' + "'" + 's numbered marker', () => {

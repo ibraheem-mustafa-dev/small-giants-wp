@@ -9,7 +9,8 @@
 //     step's position;
 //   - the number sits in a box of its own beside the words (a flex or grid item, a block): a number typed inline in the title's
 //     own line (a section number in a heading) numbers a section of a document, which is no step;
-//   - the title is the first piece of text that is not the number (at most `maxTitleWords` words), the description the next;
+//   - the title is the first piece of text that is not the number, the description the next; a title a description follows
+//     holds at most `maxTitleWords` words, and a step's one sentence is its title at any length;
 //     a step explains: it holds a description, or its title is a sentence of at least `minTitleWords` words (a number beside a
 //     one- or two-word label, a contents list of numbered sections, is the list block's numbered marker).
 // A number the draft never types (a list a counter numbers, a CSS marker) is the list block's own marker, and a run whose
@@ -66,7 +67,7 @@ export function numberedSteps( { m, rule, headingLevels = [] } ) {
 				return null;
 			}
 			const rest = texts.filter( ( x ) => x !== at );
-			if ( ! rest.length || count( mine( rest[ 0 ] ) ) > rule.maxTitleWords || ( 1 === rest.length && count( mine( rest[ 0 ] ) ) < rule.minTitleWords ) ) {
+			if ( ! rest.length || ( rest.length > 1 && count( mine( rest[ 0 ] ) ) > rule.maxTitleWords ) || ( 1 === rest.length && count( mine( rest[ 0 ] ) ) < rule.minTitleWords ) ) {
 				return null;
 			}
 			return { number: mine( at ), title: mine( rest[ 0 ] ), description: rest[ 1 ] ? mine( rest[ 1 ] ) : '', titleEl: rest[ 0 ] };

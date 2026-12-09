@@ -35,7 +35,6 @@ const EC = 'Eye Care Birmingham';
 const IN = 'Indus Foods Website v2';
 
 for ( const [ name, holder, marker, format, first ] of [
-	[ 'ec-lens-steps', `${ EC }/583#0`, 'numbered', 'decimal', 'Choose a frame and tap' ],
 	[ 'ec-features', `${ EC }/422#0`, 'none', null, 'Pilot shape in Metal' ],
 	[ 'ec-lens-list', `${ EC }/574#0`, 'none', null, 'UV400 protection' ],
 	[ 'indus-dots', `${ IN }/388#0`, 'bullet', null, 'Dried herbs' ],
@@ -66,6 +65,15 @@ test( 'MUST FAIL: ec-steps (Eye Care Birmingham/222#0), numbers typed beside sen
 	assert.deepEqual( steps.decided.steps.map( ( s ) => s.number ), [ '1', '2', '3' ] );
 	assert.ok( steps.decided.steps[ 0 ].title.startsWith( 'Pick a frame, then' ) );
 	assert.equal( steps.attributes.layout, 'list' );
+} );
+
+test( 'MUST FAIL: ec-lens-steps (Eye Care Birmingham/583#0), a number beside one sentence per step, the last of 20 words, is one sgs/process-steps (the owner builds it so)', () => {
+	const r = propose( fixture( 'skeleton-lists', 'ec-lens-steps' ) );
+	assert.equal( lists( r ).length, 0, 'no list block' );
+	const [ steps ] = flat( r.skeleton ).filter( ( n ) => 'sgs/process-steps' === n.name );
+	assert.deepEqual( steps.decided.steps.map( ( s ) => s.number ), [ '1', '2', '3', '4' ] );
+	assert.ok( steps.decided.steps[ 3 ].title.startsWith( 'Made and checked in Birmingham' ) );
+	assert.equal( steps.decided.steps[ 3 ].description, undefined );
 } );
 
 test( 'negative control: Mama\'s checklist rows (a marker, a title and a description) stay containers', () => {
