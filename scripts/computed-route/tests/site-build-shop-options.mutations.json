@@ -214,5 +214,41 @@
 		"find": "findBlock( work, block, `${ toggle }--toolbar` ) ? 'sort menu' : 'shop layout'",
 		"replace": "'shop layout'",
 		"why": "the report names the layout for a button placed beside the sort menu"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "( null === ground || ground > line ) && ! drawn;",
+		"replace": "! drawn;",
+		"why": "a dark ground under the line is taken for the outlined button"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "&& lineStyle && 1 === lines.size && null !== line &&",
+		"replace": "&& lineStyle && null !== line &&",
+		"why": "sides of different colours are taken for one line"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "widths[ 0 ] >= 1 && widths[ 0 ] <= 2 &&",
+		"replace": "widths[ 0 ] >= 1 &&",
+		"why": "a thick border is taken for the outline"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "new Set( widths ).size === 1 && widths[ 0 ] >= 1",
+		"replace": "widths[ 0 ] >= 1",
+		"why": "a border on some sides only is taken for the outline"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "( null === ground || ground > line ) && ! drawn;",
+		"replace": "( null === ground || ground > line );",
+		"why": "a button holding an icon is taken for the outlined one"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "return ! m || ( undefined !== m[ 4 ] && 0 === Number( m[ 4 ] ) ) ? null :",
+		"replace": "return ! m ? null :",
+		"why": "a see-through ground is read as black, so the button with no ground is not outlined"
 	}
 ]

@@ -313,3 +313,31 @@ test( 'MUST FAIL: no switch is placed when the term is not on the site yet or th
 	assert.equal( findNode( noButton.tree, 'sgs/button' ), undefined, 'a draft with no filter button gets none' );
 	assert.equal( shopBlockTree( { repo: '.', client: 'x', tree: SHOP_LAYOUT(), artefacts: null } ).notes.length, 0 );
 } );
+
+// The Filter button's look (EC-081): the draft's button below the drawer width, as its computed style reads, picks the theme's outlined
+// button where it is a thin line round its words on a light ground with no icon.
+const LOOK = ( over = {} ) => ( {
+	'font-size': '12.5px', 'background-color': 'rgb(255, 255, 255)',
+	...Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].flatMap( ( s ) => [ [ `border-${ s }-width`, '1px' ], [ `border-${ s }-style`, 'solid' ], [ `border-${ s }-color`, 'rgb(20, 20, 20)' ] ] ) ),
+	...over,
+} );
+const withToggle = ( resolved, extra = [] ) => {
+	const inv = INVENTORY();
+	inv.elements.find( ( e ) => 3 === e.tpl ).resolved = { 375: resolved, 768: resolved, 1440: null };
+	inv.elements.push( ...extra );
+	return values( decideShopOptions( ARTEFACTS( { inventory: inv } ) ) ).sgs_shop_toggle_look;
+};
+
+test( 'MUST FAIL: a filter button drawn as a 1px line round its words on a white ground, with no icon, takes the outlined look', () => {
+	assert.equal( withToggle( LOOK() ), 'outlined' );
+	assert.equal( withToggle( LOOK( { 'background-color': 'rgba(0, 0, 0, 0)' } ) ), 'outlined', 'no ground is outlined too' );
+} );
+
+test( 'negative controls: a filled button, a button with an icon, a thick or partial border, and a button not measured keep the theme\'s default', () => {
+	assert.equal( withToggle( LOOK( { 'background-color': 'rgb(20, 20, 20)' } ) ), undefined, 'a dark ground under the line is the filled button' );
+	assert.equal( withToggle( LOOK(), [ el( 30, 3, 'svg' ) ] ), undefined, 'an icon inside is the filled button' );
+	assert.equal( withToggle( LOOK( { 'border-top-width': '3px', 'border-right-width': '3px', 'border-bottom-width': '3px', 'border-left-width': '3px' } ) ), undefined );
+	assert.equal( withToggle( LOOK( { 'border-left-width': '0px' } ) ), undefined, 'a line on some sides only is no outline' );
+	assert.equal( withToggle( LOOK( { 'border-left-color': 'rgb(200, 0, 0)' } ) ), undefined );
+	assert.equal( values( decideShopOptions( ARTEFACTS() ) ).sgs_shop_toggle_look, undefined );
+} );

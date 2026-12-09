@@ -482,6 +482,30 @@ export const READERS = {
 		const row = [ s, c ].filter( Boolean ).every( ( b ) => overlaps( t, b ) );
 		return yes( row ? 'toolbar' : 'row', row ? `at ${ PHONE } the filter button shares a row with the ${ [ c && 'count', s && 'sort' ].filter( Boolean ).join( ' and ' ) }` : `at ${ PHONE } the filter button sits on its own row` );
 	},
+	// The theme's two Filter button looks: outlined (a 1px line round words in capitals, no icon, a light ground) and filled (the
+	// theme's own, its default). The draft's button where it shows below the drawer width decides: a border of one width from 1px to
+	// 2px on every side, a ground lighter than the line (or none) and no drawing inside is outlined; anything else keeps the default.
+	toggleLook: ( ev ) => {
+		const r = ev.toggle?.resolved?.[ PHONE ] ?? ev.toggle?.resolved?.[ 768 ] ?? null;
+		if ( ! r ) {
+			return no( ev.toggle ? 'the filter button is not measured below the drawer width' : 'the draft has no filter button of its own' );
+		}
+		const sides = [ 'top', 'right', 'bottom', 'left' ];
+		const widths = sides.map( ( side ) => parseFloat( r[ `border-${ side }-width` ] ) || 0 );
+		const lines = new Set( sides.map( ( side ) => r[ `border-${ side }-color` ] ) );
+		const lineStyle = sides.every( ( side ) => 'solid' === r[ `border-${ side }-style` ] );
+		const drawn = ( ev.inventory?.elements || [] ).some( ( e ) => [ 'svg', 'img' ].includes( e.tag ) && ev.index.chain( e.key ).includes( ev.toggle.key ) );
+		const lum = ( c ) => {
+			const m = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec( String( c || '' ) );
+			return ! m || ( undefined !== m[ 4 ] && 0 === Number( m[ 4 ] ) ) ? null : ( 0.2126 * m[ 1 ] + 0.7152 * m[ 2 ] + 0.0722 * m[ 3 ] ) / 255;
+		};
+		const ground = lum( r[ 'background-color' ] );
+		const line = lum( [ ...lines ][ 0 ] );
+		const outlined = new Set( widths ).size === 1 && widths[ 0 ] >= 1 && widths[ 0 ] <= 2 && lineStyle && 1 === lines.size && null !== line && ( null === ground || ground > line ) && ! drawn;
+		return outlined
+			? yes( 'outlined', `the filter button draws a ${ widths[ 0 ] }px ${ [ ...lines ][ 0 ] } line round its words on ${ null === ground ? 'no ground' : r[ 'background-color' ] }, with no icon` )
+			: no( `the filter button is not drawn as an outline (${ drawn ? 'it holds an icon' : `border ${ widths.join( ' ' ) }px, ground ${ r[ 'background-color' ] }` }), so the theme's filled button stays` );
+	},
 	stickyTrigger: ( ev ) => {
 		if ( ! ev.toggle ) {
 			return no( 'the draft has no filter button of its own' );

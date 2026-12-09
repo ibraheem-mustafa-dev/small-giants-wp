@@ -42,7 +42,7 @@
 		{ "option": "sgs_shop_filter_sticky_gap", "read": null, "why": "the space below the clone's own stuck header, which only the built site shows" },
 		{ "option": "sgs_shop_filter_swatch_hover", "read": null, "why": "a hovered swatch's growth is a hover look the step does not read" },
 		{ "option": "sgs_shop_sort_arrow", "read": null, "why": "the select's arrow (the browser's own, the theme's, or one joined to a pill) is drawn by the draft's styles and image the step does not read" },
-		{ "option": "sgs_shop_toggle_look", "read": null, "why": "the theme's filled and outlined filter buttons hard-code their sizes, so no value draws another draft's button (a missing feature)" },
+		{ "option": "sgs_shop_toggle_look", "read": "toggleLook" },
 		{ "option": "sgs_shop_active_look", "read": null, "why": "the theme's chosen-filter pills hard-code their sizes (a missing feature); the chosen filters show only once a filter is picked, which the inventory does not read" },
 		{ "option": "sgs_shop_active_place", "read": null, "why": "the chosen filters show only once a filter is picked, which the inventory does not read" },
 		{ "option": "sgs_shop_active_prefix", "read": null, "why": "the chosen filters show only once a filter is picked, which the inventory does not read" },
