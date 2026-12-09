@@ -15,7 +15,7 @@ import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
 import { shownAt } from './fill-width-gate.mjs';
 import { collapsePoint, childSlots, unitSlots, slideSlots } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
-import { currentSlide } from './skeleton-current-slide.mjs';
+import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
 import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
@@ -467,8 +467,21 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			slide.itemTemplate = true;
 			const parts = slideSlots( { cfg: R.slider?.slideSlots, fields: cur.slideFields, slide: card, m, entry: ( x ) => view.entry( x ), finder, settings: calSettings( lone ) } );
 			parts.slots && Object.keys( parts.slots ).length > 0 && Object.assign( slide, { draftSlots: parts.slots } );
+			// The card's own mark over its fields (a quote mark): read at the mark's slot, its characters the slide's text setting.
+			const mark = cardMark( { cfg: R.slider?.cardMark, card, m, finder, settings: calSettings( lone ), fieldKeys: cur.slideFields.map( ( f ) => f.element ), entry: ( x ) => view.entry( x ) } );
+			Object.keys( mark.slots ).length && ( slide.draftSlots = { ...slide.draftSlots, ...mark.slots }, Object.assign( slide.attributes, mark.attributes ) );
+			parts.notes.push( ...mark.notes );
 			node.innerBlocks = [ slide ];
 			row.slotNotes = [ ...( row.slotNotes || [] ), ...parts.notes, `the draft shows one item at a time: ${ card.key } is the slide's wrapper and stands for every item` ];
+			// The controls and the card's parts a client decision removed are the slider's and the slide's to draw: absorbed, so
+			// paint conservation pairs them with the blocks' parts below.
+			absorbDecidedRemovals( { e, card, block, slideBlock: lone, rowOf, kids: ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ) } );
+			// The slider's own arrows and dots, told apart by the draft's code, are read at the slider's calibrated control slots.
+			const ctl = controlSlots( { cfg: R.slider?.controlSlots, e, card, m, finder, settings: calSettings( block ) } );
+			Object.keys( ctl.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...ctl.slots }, row.slots = { ...row.slots, ...ctl.slots } );
+			Object.keys( ctl.layers ).length && ( node.draftLayers = { ...node.draftLayers, ...ctl.layers } );
+			Object.keys( ctl.states ).length && ( node.draftSlotStates = { ...node.draftSlotStates, ...ctl.states } );
+			ctl.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...ctl.notes ] );
 		}
 		hosts.pop();
 		// An accordion item the draft shows closed at rest holds the panel content read from the draft's data (rule accordion).

@@ -4,15 +4,15 @@
 // (Indus Home: the card stood white, the draft's is gold).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { N, run, find } from './fixtures/skeleton-widgets/build.mjs';
+import { N, run, find, row } from './fixtures/skeleton-widgets/build.mjs';
 import { currentFieldElements } from '../lib/fill-list-items.mjs';
 import { applyChildren, expandTemplate, listDecisions } from '../lib/fill-list-content.mjs';
-import { currentSlide } from '../lib/skeleton-current-slide.mjs';
-import { cleanTree } from '../lib/fill-skeleton.mjs';
+import { currentSlide, absorbDecidedRemovals, cardMark, dotFinder, controlSlots } from '../lib/skeleton-current-slide.mjs';
+import { cleanTree, dropRefusedLayers, skeletonProblems } from '../lib/fill-skeleton.mjs';
 
 const LOGIC = `class Component { state = { i: 0 }; renderVals() { return { reviews: [ { text: 'a', name: 'Ann' }, { text: 'b', name: 'Bo' } ] }; } }`;
 const CAL = { quoteFontSize: { slot: '.sgs-testimonial__quote' }, nameFontWeight: { slot: '.n > .name' } };
-const page = ( { fields = true } = {} ) => N( 'section', {}, [
+const page = ( { fields = true, dots = false } = {} ) => N( 'section', {}, [
 	N( 'div', {}, [
 		N( 'div', { style: 'display:flex' }, [
 			N( 'button', { attrs: { 'aria-label': 'Previous' }, words: '<' } ),
@@ -23,6 +23,7 @@ const page = ( { fields = true } = {} ) => N( 'section', {}, [
 			] ),
 			N( 'button', { attrs: { 'aria-label': 'Next' }, words: '>' } ),
 		] ),
+		...( dots ? [ N( 'div', { style: 'display:flex;gap:8px' }, [ N( 'button', { loop: { list: 'dots', as: 'd', copies: 3 }, attrs: { 'aria-label': 'Show' }, style: ( at ) => ( 1 === at ? 'width:28px;background:#D8CA50' : 'width:8px;background:#ccc' ) } ) ] ) ] : [] ),
 	] ),
 ] );
 // As in the intake review: the slider is a client decision and the row of arrows and card is absorbed into it.
@@ -38,6 +39,28 @@ test( 'MUST FAIL: the one visible card of a current-item slider is the slide nod
 	assert.equal( slide.itemTemplate, true );
 	assert.equal( slide.draftRef.tpl, 'Root/5#0', 'the card (the lowest element holding the words and the name), not the row or the slider' );
 	assert.deepEqual( Object.keys( slide.draftSlots || {} ).sort(), [ '.n > .name', '.sgs-testimonial__quote' ] );
+} );
+
+test( 'MUST FAIL BEFORE: the controls and card parts the decision removed are absorbed, the card’s parts into the card, the rest into the slider', () => {
+	const r = go( page() );
+	const at = ( k ) => ( ( x ) => [ x?.action, x?.into ?? null ] )( row( r, k ) );
+	assert.deepEqual( at( 'Root/3#0' ), [ 'absorbed', 'Root/2#0' ], 'the decided row of arrows and card' );
+	assert.deepEqual( at( 'Root/4#0' ), [ 'absorbed', 'Root/2#0' ], 'the previous arrow is the slider’s' );
+	assert.deepEqual( at( 'Root/9#0' ), [ 'absorbed', 'Root/2#0' ], 'the next arrow is the slider’s' );
+	assert.deepEqual( at( 'Root/5#0' ), [ 'absorbed', 'Root/2#0' ], 'the card is the slide’s wrapper' );
+	assert.deepEqual( at( 'Root/6#0' ), [ 'absorbed', 'Root/5#0' ], 'the quote mark is the slide’s part' );
+	assert.equal( row( r, 'Root/6#0' ).source, null, 'no longer a site decision, so conservation pairs it' );
+	assert.equal( row( r, 'Root/3#0' ).source, null, 'the decided row itself is no longer a site decision' );
+	assert.match( row( r, 'Root/3#0' ).stale ?? '', /client decision for Root\/3#0 \(remove\)/ );
+} );
+
+test( 'negative control: a row a rule removed, and a kept row, are left alone', () => {
+	const kids = { a: [ { key: 'r' } ], r: [ { key: 'c' }, { key: 'x' } ], c: [ { key: 'm' } ], m: [], x: [] };
+	const rowOf = { r: { action: 'remove', source: 'client decision' }, c: { action: 'remove', reason: 'inside a removed element (r)' }, m: { action: 'remove', reason: 'brief-only line (B-1): gone' }, x: { action: null, block: 'sgs/text' } };
+	const done = absorbDecidedRemovals( { e: { key: 'a' }, card: { key: 'c' }, block: 'S', slideBlock: 'T', rowOf, kids: ( x ) => kids[ x.key ] } );
+	assert.deepEqual( done, [ 'r', 'c' ] );
+	assert.equal( rowOf.m.action, 'remove', 'a brief-only line stays removed' );
+	assert.equal( rowOf.x.action, null, 'a kept block stays' );
 } );
 
 test( 'negative control: a draft whose elements print no item field gets no slide node', () => {
@@ -114,4 +137,84 @@ test( 'currentSlide takes the words of the item into the slide block content set
 	assert.equal( got.card.key, 'Root/2#0' );
 	assert.deepEqual( got.slideFields, [ { key: 'quote', element: 'Root/3' } ] );
 	assert.equal( currentSlide( { facts: { q }, factRecord: null, inventory: { elements: [] }, rootKey: 'Root/1#0', slideBlock: 'sgs/testimonial', entry: () => null } ), null );
+} );
+
+// The slider's own controls and the card's mark (rules.slider.controlSlots, rules.slider.cardMark): the arrows, the row holding
+// them, the first dot and the dots' row are read at the slider's calibrated slots, and the card's glyph over its fields at the
+// slide's mark slot with its characters as the slide's mark text (Indus Home: the arrows, dots and quote mark were read nowhere).
+const SLIDER_CAL = { arrowColourBorder: { slots: [ '.st > .arrow:nth-of-type(2)', '.st > .arrow:nth-of-type(1)' ] }, dotColour: { slots: [ '.dots > .dot:nth-of-type(2)::before', '.dots > .dot:nth-of-type(1)::before' ] }, dotGap: { slot: '.dots' } };
+const MARK_CAL = { ...CAL, quoteMarkSize: { slot: '.sgs-testimonial__mark' } };
+// As in the intake review: the dots row, like the row of arrows and card, is absorbed into the slider.
+const decideDots = { surfaces: { fixture: { ...decide.surfaces.fixture, 'Root/10#0': { remove: true, reason: 'absorbed into its parent block' } } } };
+const goControls = () => go( page( { dots: true } ), { clientDecisions: decideDots, calSettings: ( slug ) => ( 'sgs/testimonial' === slug ? MARK_CAL : 'sgs/testimonial-slider' === slug ? SLIDER_CAL : {} ) } );
+
+test( 'MUST FAIL BEFORE: a current-item slider reads its arrows, their row, its first dot and the dots row at its calibrated slots', () => {
+	const s = slider( goControls() );
+	const at = Object.fromEntries( Object.entries( s.draftSlots || {} ).map( ( [ p, f ] ) => [ p, f.tpl ?? f.js ] ) );
+	assert.deepEqual( at, { '.st > .arrow:nth-of-type(1)': 'Root/4#0', '.st > .arrow:nth-of-type(2)': 'Root/9#0', '.st': 'Root/3#0', '.dots > .dot:nth-of-type(1)::before': dotFinder( 'Root/11#1', true ).js, '.dots > .dot:nth-of-type(2)::before': dotFinder( 'Root/11#0', false ).js, '.dots': 'Root/10#0' }, 'the current dot at the first dot, a resting dot at the second, each found where it is read' );
+	const copies = [ { tpl: 'Root/11#0' }, { tpl: 'Root/11#1' }, { tpl: 'Root/11#2' } ];
+	assert.deepEqual( s.draftLayers, { '.dots > .dot:nth-of-type(1)::before': copies, '.dots > .dot:nth-of-type(2)::before': copies }, 'the draft’s dots are read as the block’s dot layer, at any of their copies' );
+	assert.deepEqual( s.draftSlotStates, { '.dots > .dot:nth-of-type(1)::before': 'current' } );
+} );
+
+// A stand-in for the draft page: the top import host `Root` holding dots stamped from template 11, one drawn unlike the others,
+// and a nested host stamping its own 11s.
+const fakeDots = ( styles ) => {
+	const el = ( o ) => ( { getAttribute: () => '', dataset: {}, ...o } );
+	const top = el( { dataset: { scName: 'Root' }, parentElement: null } );
+	const nested = el( { dataset: { scName: 'Card', dcTpl: '5' }, parentElement: { closest: () => top } } );
+	const ds = styles.map( ( s, i ) => el( { i, getAttribute: () => s, dataset: { dcTpl: '11' }, parentElement: { closest: () => top } } ) );
+	const stray = el( { i: 'nested', getAttribute: () => 'w:99', dataset: { dcTpl: '11' }, parentElement: { closest: () => nested } } );
+	top.querySelectorAll = ( sel ) => ( '[data-dc-tpl="11"]' === sel ? [ ...ds, stray ] : '.sc-host' === sel ? [ nested ] : [] );
+	return { querySelectorAll: ( sel ) => ( '.sc-host' === sel ? [ top, nested ] : [] ) };
+};
+const run1 = ( f, root ) => new Function( 'root', `return (${ f.js })(root);` )( root );
+
+test( 'MUST FAIL BEFORE: the dot finders pick the current dot and a resting one where the draft is read, wherever its index has moved', () => {
+	assert.equal( run1( dotFinder( 'Root/11#0', true ), fakeDots( [ 'w:8', 'w:8', 'w:28', 'w:8' ] ) ).i, 2, 'the current dot moved to the third' );
+	assert.equal( run1( dotFinder( 'Root/11#0', false ), fakeDots( [ 'w:28', 'w:8', 'w:8', 'w:8' ] ) ).i, 1, 'a resting dot is never the current one' );
+	assert.equal( run1( dotFinder( 'Root/11#0', true ), fakeDots( [ 'w:8', 'w:8', 'w:8' ] ) ), null, 'negative control: no dot drawn unlike the others (the nested stamp is not one of them), no current dot' );
+	assert.equal( run1( dotFinder( 'Root/11#0', true ), fakeDots( [ 'a', 'b' ] ) ), null, 'negative control: two dots cannot say which is current' );
+	assert.equal( run1( dotFinder( 'Root/12#0', true ), fakeDots( [ 'w:8', 'w:28', 'w:8' ] ) ), null, 'negative control: another template’s stamps are not dots' );
+	assert.equal( dotFinder( 'not a key', true ), null );
+} );
+
+test( 'MUST FAIL BEFORE: Fill keeps a layer slot its node reads as a layer, and refuses one it does not', () => {
+	const sk = () => [ { name: 'sgs/testimonial-slider', draftRef: { tpl: 'Root/2#0' }, draftSlots: { '.dot:nth-of-type(1)::before': { tpl: 'Root/11#1' }, '.dot:nth-of-type(2)::before': { tpl: 'Root/11#0' } }, draftLayers: { '.dot:nth-of-type(1)::before': [ { tpl: 'Root/11#1' } ] }, innerBlocks: [] } ];
+	const tree = sk();
+	assert.deepEqual( skeletonProblems( sk() ).filter( ( p ) => /nth-of-type\(1\)/.test( p ) ), [], 'the named layer is sound' );
+	assert.match( skeletonProblems( sk() ).join( ' | ' ), /nth-of-type\(2\)::before" names a pseudo layer/, 'negative control: a layer slot no draftLayers names is refused' );
+	dropRefusedLayers( tree );
+	assert.deepEqual( Object.keys( tree[ 0 ].draftSlots ), [ '.dot:nth-of-type(1)::before' ] );
+	assert.match( skeletonProblems( [ { ...sk()[ 0 ], draftLayers: { '.dot': [] } } ] ).join( ' | ' ), /draftLayers must map draftSlots paths/ );
+	assert.match( skeletonProblems( [ { ...sk()[ 0 ], draftLayers: { '.dot:nth-of-type(1)::before': [ '.x' ] } } ] ).join( ' | ' ), /draftLayers must map/, 'copies are tpl finders' );
+	assert.equal( cleanTree( sk() )[ 0 ].draftLayers, undefined, 'a draft key, never in the built tree' );
+} );
+
+test( 'MUST FAIL BEFORE: the card’s glyph over its fields is the slide’s mark, read at the mark slot, its characters the mark text', () => {
+	const slide = slider( goControls() ).innerBlocks[ 0 ];
+	assert.equal( slide.draftSlots?.[ '.sgs-testimonial__mark' ]?.tpl, 'Root/6#0' );
+	assert.equal( slide.attributes.quoteMarkGlyph, '“' );
+} );
+
+test( 'negative controls: no arrow slots read with no controls, no mark from words or from a glyph after the fields', () => {
+	const s = slider( go( page(), { calSettings: ( slug ) => ( 'sgs/testimonial' === slug ? CAL : {} ) } ) );
+	assert.deepEqual( Object.keys( s.draftSlots || {} ), [], 'the slider has no calibrated control slots, so it reads none' );
+	const kids = { c: [ { key: 'w', words: 'A' }, { key: 'q', words: 'Lovely' }, { key: 'g', words: '”' } ], c2: [ { key: 'g2', words: '“' }, { key: 'q' } ], w: [], q: [], g: [], g2: [] };
+	const m = { kids: ( x ) => kids[ x.key ] || [], isPart: () => false, words: ( x ) => x.words };
+	const r = cardMark( { cfg: { slot: 'quoteMarkSize', text: 'quoteMarkGlyph' }, card: { key: 'c' }, m, finder: ( x ) => ( { tpl: x.key } ), settings: { quoteMarkSize: { slot: '.mark' } }, fieldKeys: [ 'q' ], entry: ( x ) => ( { template: { key: x.key } } ) } );
+	assert.deepEqual( r, { slots: {}, attributes: {}, notes: [] }, 'a letter is no mark, and a glyph after the first field is not the mark over it' );
+	const r2 = cardMark( { cfg: { slot: 'quoteMarkSize', text: 'quoteMarkGlyph' }, card: { key: 'c2' }, m, finder: ( x ) => ( { tpl: x.key } ), settings: { quoteMarkSize: { slot: '.mark::before' } }, fieldKeys: [ 'q' ], entry: ( x ) => ( { template: { key: x.key } } ) } );
+	assert.deepEqual( r2.slots, {}, 'a pseudo-element slot is no element to read the mark at' );
+	assert.match( r2.notes.join( ' ' ), /no element slot for quoteMarkSize/ );
+} );
+
+test( 'MUST FAIL BEFORE: with no dot layer, the first dot is read at the dot setting’s element, its pseudo-element left off', () => {
+	const loop = [ { kind: 'sc-for' } ];
+	const kids = { e: [ { key: 'row' } ], row: [ { key: 'd0', tag: 'button', parentKey: 'row', membership: loop }, { key: 'd1', tag: 'button', parentKey: 'row', membership: loop } ] };
+	const byKey = { row: { key: 'row' } };
+	const m = { kids: ( x ) => kids[ x.key ] || [], isPart: () => false, byKey };
+	const out = controlSlots( { cfg: { dot: 'dotColour', dotRow: 'dotGap' }, e: { key: 'e' }, card: { key: 'card' }, m, finder: ( x ) => ( { tpl: x.key } ), settings: { dotColour: { slot: '.dots > .dot:nth-of-type(1)::before' }, dotGap: { slot: '.dots' } } } );
+	assert.deepEqual( out.slots, { '.dots > .dot:nth-of-type(1)': { tpl: 'd0' }, '.dots': { tpl: 'row' } } );
+	assert.deepEqual( [ out.layers, out.states ], [ {}, {} ], 'no layer is named without dotLayer' );
 } );

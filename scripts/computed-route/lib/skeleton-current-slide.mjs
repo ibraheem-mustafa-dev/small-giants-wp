@@ -7,6 +7,7 @@
 // `itemTemplate`, and Fill gives each item a copy, lib/fill-list-content.mjs::expandTemplate).
 import { currentFieldElements } from './fill-list-items.mjs';
 import { matchFields } from './fill-list-content.mjs';
+import { glyphy } from './skeleton-part-pairing.mjs';
 
 // Returns { card: the inventory element that is the slide's wrapper, slideFields: [ { key: the slide block's content setting the
 // field fills, element: the template key of the element printing it } ] } or null. facts: the skeleton facts (`q`); factRecord:
@@ -23,4 +24,150 @@ export function currentSlide( { facts, factRecord, inventory, rootKey, rootCompo
 	const slideFields = cur.fields.filter( ( f ) => ! f.image && map[ f.name ] && entry( f.element )?.template?.key )
 		.map( ( f ) => ( { key: map[ f.name ], element: entry( f.element ).template.key } ) );
 	return { card: cur.card, slideFields };
+}
+
+// The elements inside a current-item slider that a client decision removed (the intake review's remove mark, whose meaning is
+// "absorbed into its parent block") are drawn by the slider: its arrows, dots and the wrappers holding them, and inside the card
+// the slide block's own parts (a quote mark, the footer round the name). Each such row, and each row inside one, is re-recorded
+// in place as absorbed, so paint conservation reads it as a host part (lib/skeleton-paint-conservation.mjs `host-unread`) and the
+// part pairing reads it at the host's calibrated slot (lib/skeleton-conserve-slots.mjs::absorbedSlots, lib/skeleton-part-pairing.mjs
+// ::pairAbsorbed), as the slider rule's own path absorbs the controls of a slider no decision names (rules.slider). An element
+// inside the card is absorbed into the card (the slide node reads there), every other into the slider. A row removed by a rule
+// (a brief-only line) is left alone. rows: the proposal's rows by key (rowOf); kids( x ): an element's child elements.
+// Returns the keys re-recorded.
+export function absorbDecidedRemovals( { e, card, block, slideBlock, rowOf, kids } ) {
+	const decided = ( row ) => 'remove' === row?.action && 'client decision' === row.source;
+	const done = [];
+	const visit = ( x, removedBy, inCard ) => {
+		for ( const k of kids( x ) ) {
+			const row = rowOf[ k.key ];
+			const by = decided( row ) ? k.key : removedBy && row && 'remove' === row.action && row.reason === `inside a removed element (${ removedBy })` ? removedBy : null;
+			const here = inCard || k.key === card.key;
+			if ( by ) {
+				const into = k.key === card.key || ! here ? e.key : card.key;
+				const owner = here && k.key !== card.key ? slideBlock : block;
+				const stale = decided( row ) ? `the client decision for ${ k.key } (remove) is read as its meaning: ${ owner } draws this element` : null;
+				Object.assign( row, { action: 'absorbed', reason: k.key === card.key ? `the slide's wrapper: ${ slideBlock } reads it and stands for every item` : `drawn by ${ owner }: the current-item slider draws its controls and the slide its own parts`, source: null, rule: 'slider', into, stale } );
+				done.push( k.key );
+			}
+			visit( k, by, here );
+		}
+	};
+	visit( e, null, false );
+	return done;
+}
+
+// The slots a current-item slider reads its own controls at (rules.slider.controlSlots: a role to the setting whose calibrated
+// slots are that role's element). The controls are the draft's own buttons inside the slider and outside the card, told apart by
+// the draft's code: a control that is a copy of a loop (`sc-for` membership) is a dot, one per item; any other is an arrow, in
+// document order. `arrow`: each arrow at the setting's slots in their `:nth-of-type` order; `arrowRow` (true): the element holding
+// both arrows, at the arrow slots' shared parent path; `dot`: the first dot at the setting's slot with its pseudo-element layer
+// left off (a layer is read from its element, lib/skeleton-part-slots.mjs::partSlots), or, with `dotLayer` (a state word), the
+// dots read as the layer the setting's slots name, the current dot in that state; `dotRow`: the element holding the dots, at the
+// setting's slot. A role the draft draws no element for, or a setting with no slot, is a note. Returns { slots: { <calibrated
+// path>: finder }, layers: { <slot read as a layer>: [ the tpl finder of every copy it may be read at ] }, states: { slot: state },
+// notes: [text] }.
+const PSEUDO_END = /::[a-z-]+$/;
+// Run in the draft page: of the elements the draft stamps from template number `n` under the import host `chain` names (the
+// walker's tpl chain, scripts/parity/lib/collect.mjs::resolveFinder), the current one (the copy whose inline style is unlike
+// every other's, the others all agreeing) or, with current false, the first other copy. Self-contained, so it can be serialised.
+function dotIn( doc, chain, n, current ) {
+	const ph = ( x ) => ( x.parentElement ? x.parentElement.closest( '.sc-host' ) : null );
+	const parts = chain.split( '>' );
+	let host = [ ...doc.querySelectorAll( '.sc-host' ) ].find( ( h ) => ! ph( h ) && h.dataset.scName === parts[ 0 ] ) || null;
+	for ( const part of parts.slice( 1 ) ) {
+		const p = /^(.*?)(?:@(\d+))?#(\d+)$/.exec( part );
+		const o = host;
+		host = ! o || ! p ? null : [ ...o.querySelectorAll( '.sc-host' ) ].filter( ( h ) => ph( h ) === o && h.dataset.scName === p[ 1 ] && ( undefined === p[ 2 ] || h.dataset.dcTpl === p[ 2 ] ) )[ Number( p[ 3 ] ) ] || null;
+	}
+	const ds = host ? [ ...host.querySelectorAll( `[data-dc-tpl="${ n }"]` ) ].filter( ( d ) => ph( d ) === host ) : [];
+	const look = ( d ) => d.getAttribute( 'style' ) || '';
+	const odd = ds.filter( ( d ) => 1 === ds.filter( ( o ) => look( o ) === look( d ) ).length );
+	const cur = 1 === odd.length && ds.length > 2 ? odd[ 0 ] : null;
+	return current ? cur : ds.find( ( d ) => d !== cur ) || null;
+}
+// A walker finder (lib/fill-skeleton.mjs, `js`) for one of the dots stamped like the element `key` (a tpl key): the current one
+// or a resting one, found where the walker reads it (dotIn). Null for a key that is not a tpl key.
+export const dotFinder = ( key, current ) => {
+	const k = /^(.+)\/(\d+)#\d+$/.exec( String( key ) );
+	return k ? { js: `( root ) => ( ${ dotIn.toString() } )( root.ownerDocument || root, ${ JSON.stringify( k[ 1 ] ) }, ${ Number( k[ 2 ] ) }, ${ !! current } )` } : null;
+};
+const nthOf = ( p ) => Number( /:nth-of-type\((\d+)\)(?:::[a-z-]+)?$/.exec( p )?.[ 1 ] ?? 0 );
+export function controlSlots( { cfg, e, card, m, finder, settings = {} } ) {
+	const out = { slots: {}, layers: {}, states: {}, notes: [] };
+	if ( ! cfg ) {
+		return out;
+	}
+	const below = ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) && k.key !== card.key ).flatMap( ( k ) => [ k, ...below( k ) ] );
+	const controls = below( e ).filter( ( x ) => 'button' === x.tag || 'button' === x.attrs?.role );
+	const looped = ( x ) => ( x.membership || [] ).some( ( s ) => 'sc-for' === s.kind );
+	const dots = controls.filter( looped );
+	const arrows = controls.filter( ( x ) => ! looped( x ) );
+	const slotsOf = ( role ) => {
+		const s = settings[ cfg[ role ] ];
+		const list = [ ...new Set( ( s?.slots?.length ? s.slots : [ s?.slot ] ).filter( ( p ) => 'string' === typeof p && '' !== p ) ) ];
+		! list.length && cfg[ role ] && out.notes.push( `the calibration has no slot for ${ cfg[ role ] }, so the slider's ${ role } is not read` );
+		return list;
+	};
+	if ( cfg.arrow ) {
+		const at = slotsOf( 'arrow' ).sort( ( a, b ) => nthOf( a ) - nthOf( b ) );
+		at.forEach( ( p, i ) => ( arrows[ i ] ? ( out.slots[ p ] = finder( arrows[ i ] ) ) : out.notes.push( `the draft draws ${ arrows.length } arrow${ 1 === arrows.length ? '' : 's' }, so ${ p } is not read` ) ) );
+		// The row holding both arrows (the slider's stage) sits at the arrow slots' shared parent path.
+		const parents = [ ...new Set( at.map( ( p ) => p.split( ' > ' ).slice( 0, -1 ).join( ' > ' ) ) ) ];
+		const row = arrows[ 0 ] && m.byKey[ arrows[ 0 ].parentKey ];
+		cfg.arrowRow && 1 === parents.length && '' !== parents[ 0 ] && row && row !== e && arrows.every( ( a ) => a.parentKey === row.key ) && ( out.slots[ parents[ 0 ] ] = finder( row ) );
+	}
+	if ( cfg.dot && dots.length && cfg.dotLayer ) {
+		// The block draws each dot as a layer of its button (the setting's slots end in a pseudo-element) where the draft draws
+		// the button itself: the draft's dot is read as that layer. The block renders its first dot current at rest, so the
+		// first slot reads the draft's current dot in that state and the second a resting dot. The current dot is the one copy
+		// drawn unlike every other, which all agree. The draft's controls move the current item while it is read, so each dot is
+		// found where it is read (dotFinder), never as a fixed copy.
+		const at = slotsOf( 'dot' ).sort( ( a, b ) => nthOf( a ) - nthOf( b ) );
+		const look = ( d ) => d.attrs?.style ?? '';
+		const odd = dots.filter( ( d ) => 1 === dots.filter( ( o ) => look( o ) === look( d ) ).length );
+		const current = 1 === odd.length && dots.length > 2 ? odd[ 0 ] : null;
+		const rest = dots.find( ( d ) => d !== current );
+		const pairs = [ [ at[ 0 ], current, cfg.dotLayer, true ], [ at[ 1 ], rest, null, false ] ].filter( ( [ p, d ] ) => p && d && PSEUDO_END.test( p ) );
+		pairs.forEach( ( [ p, d, state, cur ] ) => ( out.slots[ p ] = dotFinder( d.key, cur ), out.layers[ p ] = dots.map( ( x ) => finder( x ) ), state && ( out.states[ p ] = state ) ) );
+		! current && out.notes.push( 'no dot is drawn unlike the others, so the current dot is not read' );
+	} else if ( cfg.dot && dots.length ) {
+		const [ p ] = slotsOf( 'dot' );
+		p && ( out.slots[ p.replace( PSEUDO_END, '' ) ] = finder( dots[ 0 ] ) );
+	}
+	if ( cfg.dotRow && dots.length ) {
+		const [ p ] = slotsOf( 'dotRow' );
+		const row = m.byKey[ dots[ 0 ].parentKey ];
+		p && row && row !== e && dots.every( ( d ) => d.parentKey === row.key ) && ( out.slots[ p ] = finder( row ) );
+	}
+	cfg.dot && ! dots.length && out.notes.push( 'the draft draws no dot (no control copied by a loop), so the dots are not read' );
+	return out;
+}
+
+// The card's own mark (rules.slider.cardMark: { slot: <a setting calibrated on the mark>, text: <the content setting printing
+// it> }): the card's first child that holds no other element, prints no field of the item and whose own words are a glyph (a
+// short run of characters with no letter or digit, lib/skeleton-part-pairing.mjs::glyphy), set before the first field (a quote
+// mark over the quote). It is read at the setting's slot and its characters are the slide's text setting. The record places the
+// mark's settings at the part a page setting the text draws (lib/setting-record.mjs::conditionalPaths). Returns { slots,
+// attributes, notes }.
+export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [], entry } ) {
+	const out = { slots: {}, attributes: {}, notes: [] };
+	if ( ! cfg?.slot || ! cfg?.text ) {
+		return out;
+	}
+	const kids = m.kids( card ).filter( ( k ) => ! m.isPart( k ) );
+	const prints = ( x ) => fieldKeys.includes( entry( x )?.template?.key ) || m.kids( x ).some( prints );
+	const first = kids.findIndex( prints );
+	const mark = kids.slice( 0, first < 0 ? kids.length : first ).find( ( k ) => ! m.kids( k ).length && glyphy( m.words( k ) ) && ! /[\p{L}\p{N}]/u.test( m.words( k ) ) );
+	const slot = settings[ cfg.slot ]?.slot;
+	if ( ! mark ) {
+		return out;
+	}
+	if ( 'string' !== typeof slot || '' === slot || slot.includes( '::' ) ) {
+		out.notes.push( `the calibration has no element slot for ${ cfg.slot }, so the card's mark ${ mark.key } is not read` );
+		return out;
+	}
+	out.slots[ slot ] = finder( mark );
+	out.attributes[ cfg.text ] = String( m.words( mark ) ).trim();
+	return out;
 }

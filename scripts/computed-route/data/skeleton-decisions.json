@@ -1187,6 +1187,8 @@
 			},
 			"rating": { "show": "showRating", "stars": "ratingStars", "run": "^[★☆⭐✩✭]{3,}$", "filled": "[★⭐✭]", "reason": "the stars a slide prints are its own block's rating, which that block leaves off until it is set" },
 			"slideSlots": { "quote": "quoteFontSize", "reviewerName": "nameFontWeight", "reviewerRole": "roleColour", "orgName": "orgColour" },
+			"cardMark": { "slot": "quoteMarkSize", "text": "quoteMarkGlyph", "reason": "a current-item slider's card that sets a glyph of its own over its fields (a quote mark) draws it as the slide's mark: read at the mark's slot, its characters the slide's mark text (lib/skeleton-current-slide.mjs::cardMark)" },
+			"controlSlots": { "arrow": "arrowColourBorder", "dot": "dotColour", "dotRow": "dotGap", "arrowRow": true, "dotLayer": "current", "reason": "a current-item slider (one visible card, a client decision with no slides) reads its own arrows and dots at the settings' calibrated slots: the draft's buttons inside the slider and outside the card, a loop's copies the dots and the others the arrows in order (lib/skeleton-current-slide.mjs::controlSlots); the slider rule's own path absorbs them the same way" },
 			"currentItem": { "visible": 1, "reason": "a draft that shows one item at a time, picked by an index its controls and timer move (a current-item display, lib/fill-list-items.mjs::currentItems), is a slider showing one slide; Fill writes the slider's visible-slides setting (settings.visible) as 1, where the block's default shows several side by side" },
 			"taughtBy": {
 				"client": "mamas-munches-redesign",

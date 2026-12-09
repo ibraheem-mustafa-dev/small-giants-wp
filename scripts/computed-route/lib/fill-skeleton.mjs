@@ -200,8 +200,10 @@ function rowProblems( node, label ) {
 
 // A pseudo-layer slot Fill does not read. A layer the draft paints is read from its element; only the block's leading layer
 // may name a draft element of its own: a mark set before the block's words that the block draws as that layer
-// (lib/skeleton-conserve-slots.mjs).
-const refusedLayer = ( slot, finder, draftRef ) => /::(before|after)$/.test( slot ) && ( slot !== LEADING_LAYER || JSON.stringify( finder ) === JSON.stringify( draftRef ) );
+// (lib/skeleton-conserve-slots.mjs), and a layer the node's `draftLayers` names ({ slot: [ the tpl finder of each draft copy it
+// may be read at ] }): a draft element the block draws as that layer (a slider's dot the draft draws as the button itself,
+// lib/skeleton-current-slide.mjs::controlSlots). The copies are named so paint conservation counts them read.
+const refusedLayer = ( slot, finder, draftRef, layers = {} ) => /::(before|after)$/.test( slot ) && ! Object.hasOwn( layers || {}, slot ) && ( slot !== LEADING_LAYER || JSON.stringify( finder ) === JSON.stringify( draftRef ) );
 
 // Takes those slots off a proposed skeleton and returns one line each: the element stays unread and said, and the surface is
 // still filled. A pairing may reach such a path through a calibrated part drawn as a layer.
@@ -209,7 +211,7 @@ export function dropRefusedLayers( tree ) {
 	const said = [];
 	for ( const { index, name, node } of skeletonNodes( tree ) ) {
 		for ( const [ slot, finder ] of Object.entries( node.draftSlots || {} ) ) {
-			if ( refusedLayer( slot, finder, node.draftRef ) ) {
+			if ( refusedLayer( slot, finder, node.draftRef, node.draftLayers ) ) {
 				delete node.draftSlots[ slot ];
 				said.push( `node ${ index } (${ name }) slot "${ slot }" is a pseudo layer paired with a draft element of its own, which Fill cannot read: left unpaired` );
 			}
@@ -255,7 +257,7 @@ export function skeletonProblems( tree ) {
 		for ( const [ slot, finder ] of Object.entries( node.draftSlots || {} ) ) {
 			if ( '' === slot ) {
 				problems.push( `${ label } draftSlots has an empty slot key (the block root is the draftRef)` );
-			} else if ( refusedLayer( slot, finder, node.draftRef ) ) {
+			} else if ( refusedLayer( slot, finder, node.draftRef, node.draftLayers ) ) {
 				problems.push( `${ label } slot "${ slot }" names a pseudo layer: a layer is read from its element, name the element` );
 			} else if ( finderProblem( finder ) ) {
 				problems.push( `${ label } slot "${ slot }": ${ finderProblem( finder ) }` );
@@ -282,6 +284,9 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.widthAlternatives && ( ! Array.isArray( node.widthAlternatives ) || undefined === node.draftRef || node.widthAlternatives.some( ( a ) => ! parseTplKey( a?.key ) || ! Array.isArray( a.shown ) || ! a.shown.length ) ) ) {
 			problems.push( `${ label } widthAlternatives must be a list of { key, shown } (a draft element key and the widths it is drawn at) on a node with a draftRef` );
 		}
+		if ( undefined !== node.draftLayers && ( ! node.draftLayers || 'object' !== typeof node.draftLayers || Array.isArray( node.draftLayers ) || Object.entries( node.draftLayers ).some( ( [ p, copies ] ) => ! node.draftSlots?.[ p ] || ! /::(before|after)$/.test( p ) || ! Array.isArray( copies ) || copies.some( ( f ) => 'tpl' !== finderKind( f ) ) ) ) ) {
+			problems.push( `${ label } draftLayers must map draftSlots paths that each end in a pseudo layer to lists of tpl finders` );
+		}
 		for ( const [ slot, state ] of Object.entries( node.draftSlotStates || {} ) ) {
 			if ( ! node.draftSlots?.[ slot ] || ! isStr( state ) ) {
 				problems.push( `${ label } draftSlotStates "${ slot }" must name a draftSlots path and a state word` );
@@ -307,7 +312,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftFormBody', 'draftAbsorbed', 'draftOverlay', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftBreakpointSnap', 'itemTemplate', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftFormBody', 'draftAbsorbed', 'draftOverlay', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftBreakpointSnap', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 
 // The origin map of a skeleton: for every node whose draftRef is a tpl finder, { [cr-ref]: { tpl, fingerprint, slots } }
 // (slots: the slot path to the tpl key of each tpl slot finder). `refs[i]` is the cr-ref of node i (tree.mjs::refOf).

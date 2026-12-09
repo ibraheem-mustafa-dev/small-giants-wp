@@ -108,5 +108,5 @@
 		"why": "the lint lets the leading layer name the node's own element"
 	},
 	{"file": "lib/fill-skeleton.mjs", "find": "delete node.draftSlots[ slot ];", "replace": "void slot;", "why": "a refused pseudo slot stays on the proposed skeleton and stops the surface's Fill"},
-	{"file": "lib/fill-skeleton.mjs", "find": "if ( refusedLayer( slot, finder, node.draftRef ) ) {\n\t\t\t\tdelete", "replace": "if ( true ) {\n\t\t\t\tdelete", "why": "every slot is taken off, not only a refused pseudo layer"}
+	{"file": "lib/fill-skeleton.mjs", "find": "if ( refusedLayer( slot, finder, node.draftRef, node.draftLayers ) ) {\n\t\t\t\tdelete", "replace": "if ( true ) {\n\t\t\t\tdelete", "why": "every slot is taken off, not only a refused pseudo layer"}
 ]
