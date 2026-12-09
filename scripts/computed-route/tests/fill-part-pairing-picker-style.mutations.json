@@ -1,0 +1,26 @@
+[
+	{
+		"file": "../../plugins/sgs-blocks/src/blocks/buybox/block.json",
+		"find": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:display\": \"pickerStyle\"",
+		"replace": "\"css:grid-template-columns\": \"pickTileColumns\"",
+		"why": "pickerStyle has no element in the manifest, so any read takes it"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/src/blocks/buybox/block.json",
+		"find": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:display\": \"pickerStyle\"",
+		"replace": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:display\": \"pickPricedLayout\"",
+		"why": "the option list's display is mapped to another setting"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/behavioural-analyser/css-property-classifications.json",
+		"find": "\"attr\": \"pickerStyle\",\n      \"fields\": {\n        \"css_property\": \"display\",\n        \"css_element\": \"pick-tile-columns\"",
+		"replace": "\"attr\": \"pickerStyle\",\n      \"fields\": {\n        \"css_property\": \"display\",\n        \"css_element\": \"wrapper\"",
+		"why": "the derived layer disagrees with the manifest"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "if ( null === home || LOOSE( readSlot ) === home ) {",
+		"replace": "if ( null === home || true ) {",
+		"why": "a part setting is taken from any read"
+	}
+]

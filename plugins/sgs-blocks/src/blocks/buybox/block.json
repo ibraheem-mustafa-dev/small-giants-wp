@@ -1094,7 +1094,8 @@
 					],
 					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
 					"attrMap": {
-						"css:grid-template-columns": "pickTileColumns"
+						"css:grid-template-columns": "pickTileColumns",
+						"css:display": "pickerStyle"
 					}
 				},
 				"pick-tile-number": {

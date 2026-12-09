@@ -42116,6 +42116,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickerStyle",
+      "fields": {
+        "css_property": "display",
+        "css_element": "pick-tile-columns"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "previewBackgroundColour",
       "fields": {
         "css_property": "background-color",
