@@ -107,3 +107,21 @@ test( 'MUST FAIL: a submit button whose reveal reverses is found and clicked, an
 	assert.equal( sent, true );
 	assert.equal( y, 40 );
 } );
+
+// A control that fades in over 5s once it enters view, and a second whose fade its end sets off; an endless spinner beside them.
+const SLOW = `<style>.slow{opacity:0;transition:opacity 5s}.slow.in{opacity:1}.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}</style>
+	<input type="text" name="a" class="slow" id="a"><input type="text" name="b" class="slow" id="b"><i class="spin">*</i><button type="submit">Send</button>
+	<script>const a=document.getElementById('a');a.addEventListener('transitionend',()=>document.getElementById('b').classList.add('in'));new IntersectionObserver((es)=>es.forEach((e)=>e.isIntersecting&&a.classList.add('in'))).observe(a);</script>`;
+
+test( 'MUST FAIL: the reveal ends the transitions it sets off, those an ended one sets off included, without playing them; an endless animation keeps running', async () => {
+	const p = await page( SLOW, false );
+	const t0 = Date.now();
+	await p.evaluate( revealInPage, [ 'form.sgs-form__inner', 3000 ] );
+	const spent = Date.now() - t0;
+	const looks = await p.evaluate( () => [ '#a', '#b' ].map( ( s ) => getComputedStyle( document.querySelector( s ) ).opacity ) );
+	const spinning = await p.evaluate( () => document.querySelector( '.spin' ).getAnimations().map( ( a ) => a.playState ) );
+	await p.close();
+	assert.deepEqual( looks, [ '1', '1' ], 'both fades read at their end' );
+	assert.ok( spent < 2500, `ended in ${ spent }ms, not played (5s each) nor held to the 3s cap` );
+	assert.deepEqual( spinning, [ 'running' ], 'the endless spinner is left running' );
+} );

@@ -139,17 +139,22 @@ export function stepInPage( form ) {
 }
 
 // In-page: brings the form `form` through the viewport the way a visitor scrolls to it, so scroll-driven reveals (a
-// control that fades or scales in once it enters view) fire, then waits until the form's running animations and
-// transitions finish, capped at `capMs`. Returns where the page was scrolled to ({ x, y }), and puts it back there unless the third
-// argument is false (the caller restores it after it has read what the reveal showed). Nothing is forced visible: a control that never
-// reveals stays unseen.
+// control that fades or scales in once it enters view) fire, then takes every running finite animation and transition under the
+// form to its end, a frame at a time while finishing one starts another (at most REVEAL_ROUNDS rounds, within `capMs`): its callers
+// read what the reveal shows, never the motion, so nothing is played out. An endless animation is left running. Returns where the
+// page was scrolled to ({ x, y }), and puts it back there unless the third argument is false (the caller restores it after it has
+// read what the reveal showed). Nothing is forced visible: a control that never reveals stays unseen, and an entrance still paused
+// is not finished. The function runs inside the page (page.evaluate), so it carries its own finishing loop rather than importing
+// scripts/parity/lib/devtools.mjs::endTransitions, which ends only transitions, across the whole document.
 export async function revealInPage( [ form, capMs, restore = true ] ) {
+	const REVEAL_ROUNDS = 10;
 	const root = document.querySelector( form );
 	const [ x, y0 ] = [ scrollX, scrollY ];
 	if ( ! root ) {
 		return { x, y: y0 };
 	}
 	const frame = () => new Promise( ( r ) => requestAnimationFrame( () => setTimeout( r, 120 ) ) );
+	const tick = () => new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) );
 	const top = root.getBoundingClientRect().top + scrollY;
 	const bottom = top + root.getBoundingClientRect().height;
 	const stride = Math.max( 200, Math.floor( innerHeight * 0.6 ) );
@@ -160,12 +165,13 @@ export async function revealInPage( [ form, capMs, restore = true ] ) {
 	root.scrollIntoView( { block: 'center' } );
 	await frame();
 	const start = performance.now();
-	while ( performance.now() - start < capMs ) {
+	for ( let round = 0; round < REVEAL_ROUNDS && performance.now() - start < capMs; round++ ) {
 		const running = root.getAnimations ? root.getAnimations( { subtree: true } ).filter( ( a ) => 'running' === a.playState && Number.isFinite( a.effect?.getComputedTiming().endTime ) ) : [];
 		if ( ! running.length ) {
 			break;
 		}
-		await frame();
+		running.forEach( ( a ) => a.finish() );
+		await tick();
 	}
 	if ( restore ) {
 		scrollTo( x, y0 );
