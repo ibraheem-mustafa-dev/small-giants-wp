@@ -1156,6 +1156,12 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		}
 		return widest( p ) >= Math.max( SM.minWidthPx ?? 0, widest( hero ) * ( SM.minWidthShare ?? 0 ) );
 	};
+	// Whether two of the children each hold words, stand in the flow and are drawn beside one another where the parent is read
+	// (a child not drawn there, such as a hidden back button, counts for nothing).
+	const wordedSideBySide = ( kids ) => {
+		const cols = kids.filter( ( k ) => all( k ) && k.box?.[ 1440 ] && ! [ 'absolute', 'fixed' ].includes( k.position?.[ 1440 ] ) ).map( ( k ) => k.box[ 1440 ] );
+		return cols.some( ( a, i ) => cols.slice( i + 1 ).some( ( b ) => Math.min( a.x + a.w, b.x + b.w ) - Math.max( a.x, b.x ) <= 1 && Math.min( a.y + a.h, b.y + b.h ) - Math.max( a.y, b.y ) > 1 ) );
+	};
 	// A hero's collage stages and their layers (lib/skeleton-hero-collage.mjs), read once per hero.
 	const collages = new Map();
 	const collageOf = ( hero ) => {
@@ -1662,6 +1668,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			};
 			const pictures = desc( e ).filter( isMedia ).filter( ( p ) => ! backdrop.includes( p ) && ! collage.layerOf.has( p.key ) && ! inHeading( p ) && fillsColumn( p, e ) );
 			const media = pictures.length > 0;
+			// The hero stacks its content in one column, beside at most a picture: two or more worded children side by side with no
+			// picture to split them by are a row of the page (text beside a list, a title beside its toolbar), kept as the row it is.
+			if ( R.hero?.pageRow && ! media && ! collage.stages.size && wordedSideBySide( kidsB ) ) {
+				return null;
+			}
 			// A split hero's order per device is the draft's (lib/skeleton-hero-order.mjs): its picture against every worded
 			// element outside a picture, at each device's width.
 			const inPicture = ( k ) => pictures.some( ( p ) => desc( p ).includes( k ) );

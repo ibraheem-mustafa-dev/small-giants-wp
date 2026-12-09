@@ -716,6 +716,9 @@
 		},
 		"hero": {
 			"block": "sgs/hero",
+			"pageRow": {
+				"reason": "a section whose own children stand side by side, two or more of them holding words, with no picture filling a column (an about page's text beside a list, a contact form beside a map, a shop's title beside its toolbar) is a row of the page, not a hero: the hero has one content column, so it would stack the columns"
+			},
 			"splitMedia": {
 				"minWidthShare": 0.1,
 				"minWidthPx": 64,

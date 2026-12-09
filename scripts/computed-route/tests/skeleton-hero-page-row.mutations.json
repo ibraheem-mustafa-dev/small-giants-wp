@@ -1,0 +1,7 @@
+[
+	{ "file": "lib/skeleton-rules.mjs", "find": "if ( R.hero?.pageRow && ! media && ! collage.stages.size && wordedSideBySide( kidsB ) ) {", "replace": "if ( false ) {", "why": "two worded columns are stacked in the hero's one column" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "const cols = kids.filter( ( k ) => all( k ) && k.box", "replace": "const cols = kids.filter( ( k ) => k.box", "why": "a wordless child counts as a column" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "! [ 'absolute', 'fixed' ].includes( k.position?.[ 1440 ] ) ).map( ( k ) => k.box[ 1440 ] );", "replace": "true ).map( ( k ) => k.box[ 1440 ] );", "why": "a child out of the flow counts as a column" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "Math.min( a.x + a.w, b.x + b.w ) - Math.max( a.x, b.x ) <= 1 && Math.min( a.y + a.h, b.y + b.h ) - Math.max( a.y, b.y ) > 1", "replace": "Math.min( a.x + a.w, b.x + b.w ) - Math.max( a.x, b.x ) <= 1", "why": "children under one another read as side by side" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "Math.min( a.x + a.w, b.x + b.w ) - Math.max( a.x, b.x ) <= 1 && Math.min", "replace": "Math.min", "why": "children laid over one another read as side by side" }
+]
