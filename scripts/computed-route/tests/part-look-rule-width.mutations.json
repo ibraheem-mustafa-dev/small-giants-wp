@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": " 'border-top-width': 'length', 'border-bottom-width': 'length',",
+		"replace": "",
+		"why": "a side's rule width is not a look the route reads, so the account's rule settings are never written"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( /^border-(top|bottom)-width$/.test( property ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a side's width is read as an ordinary length, so a 0 rule is written and drops an underline"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": " || /^(none|hidden)$/.test( s( `border-${ side }-style` ) ) ? null : width;",
+		"replace": " ? null : width;",
+		"why": "a rule whose style is none is written with its computed width"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return null === width || width <= 0 ||",
+		"replace": "return null === width ||",
+		"why": "a zero-width solid rule is written as 0"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border',",
+		"replace": "'border-width': [ 'border-width', 'border',",
+		"why": "a part holding a side's rule width is reported as lacking a border width setting"
+	}
+]

@@ -42,7 +42,7 @@ const FAMILY = {
 	'font-weight': 'keyword', 'font-style': 'keyword', 'text-transform': 'keyword', 'text-decoration': 'keyword', 'text-align': 'keyword', 'border-style': 'keyword', 'font-family': 'font',
 	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-grow': 'keyword', position: 'keyword',
 	'font-size': 'number', 'line-height': 'number', 'letter-spacing': 'number',
-	width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'row-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'padding-top': 'length',
+	width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'row-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'padding-top': 'length', 'border-top-width': 'length', 'border-bottom-width': 'length',
 	margin: 'box', padding: 'box', 'border-width': 'box', 'padding-inline': 'inline',
 	'border-radius': 'radius',
 	border: 'border', 'border-top': 'border', 'border-bottom': 'border', 'border-top-style': 'border',
@@ -161,6 +161,13 @@ export function primitive( property, styles, row = {}, keep = false ) {
 			return keep ? ( null === ls ? 0 : ls ) : ( null === ls || 0 === ls ? null : ls );
 		}
 		case 'length': {
+			// The width of one side's rule (a link's bottom rule that replaces its underline): drawn only where that side has a style and a
+			// width. A rule setting written 0 would also drop an underline the draft draws as text decoration.
+			if ( /^border-(top|bottom)-width$/.test( property ) ) {
+				const side = property.split( '-' )[ 1 ];
+				const width = px( s( property ) );
+				return null === width || width <= 0 || /^(none|hidden)$/.test( s( `border-${ side }-style` ) ) ? null : width;
+			}
 			// A size is the draft's look only where the draft states it: an undeclared width or height is the layout's.
 			if ( SIZES.has( property ) ) {
 				const stated = statedSize( property, s );
@@ -709,7 +716,7 @@ export const LOOKS = [
 	[ 'letter-spacing', 'number' ], [ 'text-transform', 'keyword' ], [ 'text-decoration', 'keyword' ], [ 'text-align', 'keyword' ], [ 'border-radius', 'radius' ], [ 'border-width', 'box' ],
 	[ 'border-style', 'keyword' ], [ 'border-color', 'colour' ], [ 'box-shadow', 'shadow' ], [ 'padding', 'box' ], [ 'margin', 'box' ],
 ];
-export const COVERS = { 'border-width': [ 'border-width', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-style': [ 'border-style', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-color': [ 'border-color', 'border', 'border-top', 'border-bottom', 'border-top-style' ], padding: [ 'padding', 'padding-top' ], margin: [ 'margin', 'margin-top', 'margin-bottom' ] };
+export const COVERS = { 'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-style': [ 'border-style', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-color': [ 'border-color', 'border', 'border-top', 'border-bottom', 'border-top-style' ], padding: [ 'padding', 'padding-top' ], margin: [ 'margin', 'margin-top', 'margin-bottom' ] };
 const ZERO_BOX = ( v ) => v && 'object' === typeof v && SIDES.every( ( s ) => isZero( v[ s ] ) );
 
 export function noSettingFor( { block, part, partRows, instances, selector } ) {
