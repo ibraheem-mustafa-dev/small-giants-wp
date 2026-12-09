@@ -2720,12 +2720,25 @@
 				"price-note": {
 					"from": "priceRow",
 					"match": {
-						"ownText": true
+						"ownText": true,
+						"not": {
+							"struck": true
+						}
 					},
 					"perRoot": true,
 					"pick": {
 						"index": 1
 					}
+				},
+				"rrp": {
+					"_comment": "The recommended price beside the price: an amount in the card's price row drawn struck through (the card prints it from the product's recommended price, rrpMetaKey); the price note is never a struck amount.",
+					"from": "priceRow",
+					"match": {
+						"text": "currency",
+						"struck": true
+					},
+					"perRoot": true,
+					"pick": "first"
 				},
 				"priceRow": {
 					"sameAs": "priceRow"

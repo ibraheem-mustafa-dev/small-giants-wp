@@ -184,3 +184,39 @@ test( 'every card switch the route decides has a rule and a locator, and no rule
 	const bare = JSON.stringify( [ 'brand', 'savingBadge', 'wishlist', 'swatch', 'attributeTag' ].map( ( p ) => LOCATORS.parts[ p ] ), ( k, v ) => ( '_comment' === k ? undefined : v ) );
 	assert.doesNotMatch( bare, /"(?:class|selector)"|\.sgs-|polaris|heart|brand-/i );
 } );
+
+// EC-072, EC-099, EC-103: a frame card prints its recommended price struck beside the price and fills its saving badge from it only when
+// rrpMetaKey names the meta the catalogue writes. The struck amount in the price row is the card's RRP (the `rrp` part, whose looks the
+// rrp* settings hold) and decides the key; it is never the price note. A bakery card's note holding an amount ("£1.19 a cookie") is not
+// struck, so it stays the price note and writes no key.
+test( 'MUST FAIL: a card\'s struck amount in its price row is its RRP, never its price note, and turns the card\'s recommended price on', async () => {
+	const names = [ ...PARTS, 'rrp', 'price-note' ];
+	const got = await read( frame() + frame( { brand: 'Gucci', save: '', tag: '' } ), names );
+	assert.deepEqual( got.rrp, [ '£171.00' ], 'the discounted card\'s struck price, once' );
+	assert.ok( ! got[ 'price-note' ].includes( '£171.00' ), 'the struck price is no price note' );
+	// The runtime wraps the struck price's words in a span of their own: the words are still drawn struck.
+	const wrapped = await read( frame().replace( '<span style="text-decoration:line-through">£171.00</span>', '<span style="text-decoration:line-through"><span>£171.00</span></span>' ), names );
+	assert.deepEqual( [ wrapped.rrp, wrapped[ 'price-note' ] ], [ [ '£171.00' ], [] ], 'the wrapped words are the RRP, not the price note' );
+	assert.deepEqual( got.price, [ '£139.00', '£139.00' ] );
+	const rows = [ ...ROWS, { attr_name: 'rrpMetaKey' } ];
+	const w = Object.fromEntries( evaluateModes( { block: 'sgs/product-card', rules: MODES, rows, reads: readsOf( got ) } ).writes.map( ( x ) => [ x.attr, x.value ] ) );
+	assert.equal( w.rrpMetaKey, '_sgs_rrp', 'the key the catalogue writes each product\'s recommended price to' );
+	assert.equal( w.showSavingBadge, true );
+} );
+
+test( 'negative controls: an unstruck amount note stays the price note, and a card with no struck price sets no recommended price', async () => {
+	const names = [ ...PARTS, 'rrp', 'price-note' ];
+	const bake = await read( bakery() + bakery( { badge: '' } ), names );
+	assert.deepEqual( bake.rrp, [] );
+	assert.deepEqual( bake[ 'price-note' ], [ '£1.19 a cookie', '£1.19 a cookie' ] );
+	const plain = await read( frame( { save: '' } ), names );
+	assert.deepEqual( plain.rrp, [] );
+	const rows = [ ...ROWS, { attr_name: 'rrpMetaKey' } ];
+	for ( const got of [ bake, plain ] ) {
+		const r = evaluateModes( { block: 'sgs/product-card', rules: MODES, rows, reads: readsOf( got ) } );
+		assert.equal( r.writes.find( ( x ) => 'rrpMetaKey' === x.attr ), undefined );
+		assert.equal( r.settings.rrpMetaKey?.code, 'notDrawn' );
+	}
+	// A struck word that is no amount ("was") is no RRP.
+	assert.deepEqual( ( await read( frame( { save: '' } ).replace( '<span>£139.00</span>', '<span>£139.00</span><span style="text-decoration:line-through">was</span>' ), names ) ).rrp, [] );
+} );

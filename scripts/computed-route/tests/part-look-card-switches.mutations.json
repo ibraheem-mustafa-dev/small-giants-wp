@@ -106,5 +106,41 @@
 		"find": "\"not\": {\n\t\t\t\t\t\t\t\"position\": [\n",
 		"replace": "\"nope\": {\n\t\t\t\t\t\t\t\"position\": [\n",
 		"why": "the tag locator no longer excludes the brand wordmark"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( undefined !== m.struck && isStruck( el ) !== m.struck ) {",
+		"replace": "if ( false ) {",
+		"why": "a struck amount is not told from a plain one: the RRP is read as the price note, or a note holding an amount as the RRP"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "for ( let at = el; at && at !== document.body; at = at.parentElement ) {",
+		"replace": "for ( let at = el; at && at === el; at = at.parentElement ) {",
+		"why": "a price whose words the runtime wraps in a span of their own is not seen as struck, so the RRP's words are read as the price note"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"text\": \"currency\",\n\t\t\t\t\t\t\"struck\": true",
+		"replace": "\"text\": \"currency\",\n\t\t\t\t\t\t\"struck\": false",
+		"why": "the card's price is read as its RRP"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"ownText\": true,\n\t\t\t\t\t\t\"not\": {\n\t\t\t\t\t\t\t\"struck\": true\n\t\t\t\t\t\t}",
+		"replace": "\"ownText\": true",
+		"why": "the struck RRP is read as the price note again (EC-103's 13px grey look goes to the price note's settings)"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"rrpMetaKey\",\n\t\t\t\t\t\"value\": \"_sgs_rrp\",\n\t\t\t\t\t\"whenFound\": \"rrp\",",
+		"replace": "\"setting\": \"rrpMetaKey\",\n\t\t\t\t\t\"value\": \"_sgs_rrp\",\n\t\t\t\t\t\"whenFound\": \"price\",",
+		"why": "every card with a price turns the recommended price on, struck price drawn or not"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"rrpMetaKey\",\n\t\t\t\t\t\"value\": \"_sgs_rrp\",\n\t\t\t\t\t\"whenFound\": \"rrp\",",
+		"replace": "\"setting\": \"rrpMetaKeyGone\",\n\t\t\t\t\t\"value\": \"_sgs_rrp\",\n\t\t\t\t\t\"whenFound\": \"rrp\",",
+		"why": "the card never writes rrpMetaKey (EC-072, EC-099, EC-103)"
 	}
 ]

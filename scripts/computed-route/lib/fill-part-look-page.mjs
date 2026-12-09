@@ -38,7 +38,8 @@
 // followsAnchor (the match comes after an anchor's element in the same row or parent), lacksAnchor (holds none of an anchor's elements),
 // labelFor (an anchor name: the element's `for` names one of that anchor's elements by id: a label beside its field),
 // ariaExpanded (has an aria-expanded attribute: a disclosure's button), ariaOn (aria-pressed, aria-checked or aria-selected is true),
-// not (a matcher the element must fail, or a list of them: it must fail every one), hasPercent (its text holds a number and a percent sign), boxed (a background colour of its own or a drawn border: a badge, not a wordmark
+// not (a matcher the element must fail, or a list of them: it must fail every one), hasPercent (its text holds a number and a percent sign), struck (true or false: its words are drawn with a line through them,
+// by it or an element holding it: a recommended price beside the price), boxed (a background colour of its own or a drawn border: a badge, not a wordmark
 // on a scrim), firstSibling (the first element of its parent), overAnchor (its middle lies inside an anchor element's box and it takes at most 60% of its area: a label drawn over it, inside
 // it or beside it), besideAnchor (it sits in the same row as an anchor element: they share a parent, or the anchor is one wrapper down),
 // ariaCurrent (carries aria-current, other than "false": a menu's current item), pill (a fill of its own with corners rounded to at
@@ -102,6 +103,16 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		return /[A-Za-z]/.test( t ) ? 'words' : 'any';
 	};
 	const ownText = ( el ) => [ ...el.childNodes ].some( ( n ) => 3 === n.nodeType && norm( n.textContent ) );
+	// Whether the element's words are drawn struck through: a line-through on it or on an element holding it, since a text decoration
+	// draws across every in-flow descendant (the runtime wraps a struck price's words in a span of their own).
+	const isStruck = ( el ) => {
+		for ( let at = el; at && at !== document.body; at = at.parentElement ) {
+			if ( /\bline-through\b/.test( getComputedStyle( at ).textDecorationLine ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
 	const roleOf = ( el ) => {
 		const explicit = el.getAttribute( 'role' );
 		if ( explicit ) {
@@ -346,6 +357,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			return false;
 		}
 		if ( undefined !== m.hasPercent && PERCENT.test( textOf( el ) ) !== m.hasPercent ) {
+			return false;
+		}
+		if ( undefined !== m.struck && isStruck( el ) !== m.struck ) {
 			return false;
 		}
 		if ( m.not && [].concat( m.not ).some( ( n ) => test( el, n ) ) ) {

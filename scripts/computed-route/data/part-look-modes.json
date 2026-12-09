@@ -184,6 +184,12 @@
 					]
 				},
 				{
+					"setting": "rrpMetaKey",
+					"value": "_sgs_rrp",
+					"whenFound": "rrp",
+					"note": "the catalogue writes each product's recommended price to _sgs_rrp (lib/site-build-catalogue-php.mjs); the card prints it struck beside the price and fills an empty saving badge from it only when this key is set"
+				},
+				{
 					"setting": "showAttributeTag",
 					"value": true,
 					"whenFound": "attributeTag",
