@@ -18,12 +18,12 @@ const calOf = ( block, effects ) => ( { block, elements: { '': tiers( DEFAULT ) 
 // A parent holding one capped box. margins( w ) -> { left, right, declared }; parent: the draft parent's display.
 // parentAt: where the parent node's element is drawn ({ y, h }), when it is not the box holding the capped element (a closed
 // accordion copy whose answer reads the open copy's element).
-function run( margins, { block = 'sgs/text', parent = 'block', effects = [ '|margin' ], drop = [], parentAt = { y: 0, h: 400 }, inFlow } = {} ) {
+function run( margins, { block = 'sgs/text', parent = 'block', effects = [ '|margin' ], drop = [], parentAt = { y: 0, h: 400 }, inFlow, parentStyles = {} } = {} ) {
 	const skel = [ { name: 'sgs/container', draftRef: '.p', attributes: {}, innerBlocks: [ { name: block, draftRef: '.b', attributes: {} } ] } ];
 	const snap = ( styles, rect ) => ( { rect, styles: { ...DEFAULT, ...styles }, layoutDisplay: styles.display ?? 'block', layoutChildren: 1 } );
 	const widths = Object.fromEntries( THREE.map( ( w ) => {
 		const m = margins( w );
-		return [ w, { '0:': snap( { display: 'function' === typeof parent ? parent( w ) : parent }, { x: 0, ...parentAt, w } ), '1:': { ...snap( { 'max-width': '300px', 'margin-left': m.left, 'margin-right': m.right }, { x: parseFloat( m.left ), y: 0, w: 300, h: 100 } ), ...( undefined === inFlow ? {} : { inFlow } ) } } ];
+		return [ w, { '0:': snap( { display: 'function' === typeof parent ? parent( w ) : parent, ...parentStyles }, { x: 0, ...parentAt, w } ), '1:': { ...snap( { 'max-width': '300px', 'margin-left': m.left, 'margin-right': m.right }, { x: parseFloat( m.left ), y: 0, w: 300, h: 100 } ), ...( undefined === inFlow ? {} : { inFlow } ) } } ];
 	} ) );
 	const declared = Object.fromEntries( THREE.map( ( w ) => [ w, { '1:': { 'max-width': '300px', ...( margins( w ).declared || {} ) } } ] ) );
 	const cal = { 'sgs/container': calOf( 'sgs/container', [ '|margin' ] ), [ block ]: calOf( block, effects ) };
@@ -116,4 +116,15 @@ test( "MUST FAIL: a capped box read from another copy's element, outside its par
 	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 100, h: 60 } } ).box, true, "a parent that only touches the box's edge shares no area" );
 	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 600, h: 60 }, inFlow: false } ).box, false, 'a box out of flow may sit outside its parent, which still lays it out' );
 	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 600, h: 0 } } ).box, false, 'a parent with no size is never apart' );
+} );
+
+test( 'MUST FAIL: a parent that clips or scrolls its content still lays out a child it hides past its edge', () => {
+	// A carousel track (flex, overflow hidden or auto) holds slides drawn beyond its box: the track still lays them out.
+	for ( const [ p, v ] of [ [ 'overflow-x', 'hidden' ], [ 'overflow-x', 'auto' ], [ 'overflow-y', 'scroll' ], [ 'overflow-x', 'clip' ] ] ) {
+		const slide = run( flush, { parent: 'flex', parentAt: { x: -3000, y: 0, h: 400 }, parentStyles: { [ p ]: v } } );
+		assert.equal( 'maxWidthAlign' in slide.box, false, `a ${ p }: ${ v } parent keeps its flex display for a box past its edge` );
+	}
+	// Negative control: visible overflow on both axes is no clip, so a box outside stays outside.
+	const open = run( flush, { parent: 'flex', parentAt: { x: -3000, y: 0, h: 400 }, parentStyles: { 'overflow-x': 'visible', 'overflow-y': 'visible' } } );
+	assert.deepEqual( open.box.maxWidthAlign, { desktop: 'left' } );
 } );

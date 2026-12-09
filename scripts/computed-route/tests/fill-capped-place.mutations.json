@@ -103,15 +103,39 @@
 	},
 	{
 		"file": "lib/fill-held.mjs",
-		"find": "const outside = !! s && false !== own?.inFlow && apart( own?.rect, s.rect );",
+		"find": "const outside = !! s && false !== own?.inFlow && ! clipsContent( s ) && apart( own?.rect, s.rect );",
 		"replace": "const outside = false;",
 		"why": "a node reading an element outside its parent node's takes that parent's display, so a closed copy's capped answer stays centred"
 	},
 	{
 		"file": "lib/fill-held.mjs",
-		"find": "const outside = !! s && false !== own?.inFlow && apart( own?.rect, s.rect );",
-		"replace": "const outside = !! s && apart( own?.rect, s.rect );",
+		"find": "const outside = !! s && false !== own?.inFlow && ! clipsContent( s ) && apart( own?.rect, s.rect );",
+		"replace": "const outside = !! s && ! clipsContent( s ) && apart( own?.rect, s.rect );",
 		"why": "an out-of-flow box outside its parent loses the parent that lays it out"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": " && ! clipsContent( s ) && apart(",
+		"replace": " && apart(",
+		"why": "a clipping carousel track loses its display for a slide past its edge"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "[ 'overflow-x', 'overflow-y' ].some(",
+		"replace": "[ 'overflow-x' ].some(",
+		"why": "a parent clipping only vertically counts as no clip"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "! [ undefined, '', 'visible' ].includes( s?.styles?.[ p ] )",
+		"replace": "[ 'hidden' ].includes( s?.styles?.[ p ] )",
+		"why": "a scrolling or clip parent counts as no clip"
+	},
+	{
+		"file": "lib/fill-held.mjs",
+		"find": "! [ undefined, '', 'visible' ].includes( s?.styles?.[ p ] )",
+		"replace": "! [ undefined, '' ].includes( s?.styles?.[ p ] )",
+		"why": "visible overflow counts as a clip"
 	},
 	{
 		"file": "lib/fill-held.mjs",
