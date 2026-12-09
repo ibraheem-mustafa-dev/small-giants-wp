@@ -6,9 +6,14 @@
 // read from the rendered boxes (the box's centre against its parent's), never from a wrapper's `text-align`, which a block
 // that dissolved the wrapper no longer has. Nothing is written when the draft declares a width, the block's own paint is
 // inline-level already, or the centring cannot be held (a block with no way to centre it would sit at the left edge, which
-// is no nearer the draft than the full-width box).
+// is no nearer the draft than the full-width box). A block with no width setting that prints `fit-content` holds the shrunk box
+// with its child sizing's content size where it offers one (`sgsChildSizing` fit, which prints `width: fit-content`:
+// includes/child-sizing.php::child_sizing_flex_declarations), per device: the record cannot predict that value's width
+// (FR-48-76), so the resolver never offers it.
 import { defaultPaint } from './resolve.mjs';
-import { WIDTHS, rowValues, rectAt, reresolve, commit } from './fill-regap.mjs';
+import { WIDTHS, TIER_OF, rowValues, rectAt, reresolve, commit } from './fill-regap.mjs';
+import { CONTENT_SIZE } from './fill-parent-item.mjs';
+import { attrRow } from './db.mjs';
 
 export const INLINE_LEVEL = /^(?:inline-block|inline-flex|inline-grid|inline-table)$/;
 const BLOCK_LEVEL = /^(?:block|flex|grid|flow-root|table)$/;
@@ -28,6 +33,39 @@ function parentTarget( { nodes, rec } ) {
 }
 
 const held = ( res ) => 'written' === res.status || 'equal' === res.status;
+
+// The child sizing extension's per-device setting (includes/child-sizing.php).
+export const SIZING = 'sgsChildSizing';
+
+// The child sizing that sizes the box to its content at `widths` (the widths the draft draws it inline-level) and leaves the
+// block's own sizing at the others: { value } ({ tier: 'fit' }), or { raise } where the block offers no content size, already
+// holds a child sizing, or a width above one it shrinks at is drawn full (a blank lower tier inherits the one above, so it
+// cannot return to the block's own sizing). db: the framework database; held: the node's current value.
+export function contentSizing( { db, block, held, widths } ) {
+	const row = db ? attrRow( db, block, SIZING ) : null;
+	let values = [];
+	try {
+		values = JSON.parse( row?.enum_values ?? '[]' );
+	} catch {
+		values = [];
+	}
+	if ( ! values.includes( CONTENT_SIZE ) ) {
+		return { raise: `${ block } offers no content-size child sizing (${ SIZING } ${ CONTENT_SIZE })` };
+	}
+	if ( held && 'object' === typeof held && Object.values( held ).some( ( v ) => '' !== v && undefined !== v && null !== v ) ) {
+		return { raise: `${ SIZING } already holds ${ JSON.stringify( held ) }` };
+	}
+	// A tier takes the value only where the tier above does not already hold it (a blank lower tier inherits).
+	const value = {};
+	for ( const w of [ ...WIDTHS ].reverse() ) {
+		if ( widths.includes( w ) ) {
+			Object.keys( value ).length || ( value[ TIER_OF[ w ] ] = CONTENT_SIZE );
+		} else if ( Object.keys( value ).length ) {
+			return { raise: `the draft draws the box at its content size above ${ w } and full width at ${ w }, which a lower ${ SIZING } tier cannot return to` };
+		}
+	}
+	return Object.keys( value ).length ? { value } : { raise: 'no width to size' };
+}
 
 // The widths among `widths` at which the draft shows an inline-level box centred in its parent (read from the rendered boxes:
 // the box's centre against its parent's, and off the parent's left edge), and the automatic side margins asked there:
@@ -73,11 +111,17 @@ export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
 	if ( lost ) {
 		return { raise: `inline-box: the draft centres its box at ${ centred.join( ', ' ) } and ${ rec.name } holds no ${ lost.prop } auto (${ lost.res.gap ?? 'gap' }: ${ lost.res.detail ?? '' }), so the shrunk box would sit at the left edge; a framework setting is needed` };
 	}
-	const size = ask( 'width', widths, 'fit-content' );
+	let size = ask( 'width', widths, 'fit-content' );
+	let by = 'width fit-content';
 	if ( ! held( size ) ) {
-		return { raise: `inline-box: ${ rec.name } has no width setting that prints fit-content (${ size.gap ?? 'gap' }: ${ size.detail ?? '' }), so the box keeps the block's full width` };
+		const fit = contentSizing( { db: ctx.db, block: rec.name, held: node.attributes?.[ SIZING ], widths } );
+		if ( fit.raise ) {
+			return { raise: `inline-box: ${ rec.name } has no width setting that prints fit-content (${ size.gap ?? 'gap' }: ${ size.detail ?? '' }) and ${ fit.raise }, so the box keeps the block's full width` };
+		}
+		size = { status: 'written', writes: [ { attr: SIZING, value: fit.value } ], included: Object.fromEntries( widths.map( ( w ) => [ w, row.value ] ) ) };
+		by = `${ SIZING } ${ JSON.stringify( fit.value ) } (width fit-content)`;
 	}
 	[ { prop: 'width', res: size }, ...sides ].forEach( ( { prop, res } ) => 'written' === res.status && commit( out, { rec, node, row, prop, res, how: 'dimension', note: `the draft's ${ row.value } box shrinks to its content` } ) );
-	out.notes.push( `${ row.node } ${ rec.name } display ${ row.value }: width fit-content${ centred.length ? ` and automatic side margins at ${ centred.join( ', ' ) } (the draft centres the box in its parent)` : '' }` );
+	out.notes.push( `${ row.node } ${ rec.name } display ${ row.value }: ${ by }${ centred.length ? ` and automatic side margins at ${ centred.join( ', ' ) } (the draft centres the box in its parent)` : '' }` );
 	return { answered: widths };
 }

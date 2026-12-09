@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/fill-inline-box.mjs",
-		"find": "const size = ask( 'width', widths, 'fit-content' );",
-		"replace": "const size = ask( 'width', widths, '100%' );",
+		"find": "let size = ask( 'width', widths, 'fit-content' );",
+		"replace": "let size = ask( 'width', widths, '100%' );",
 		"why": "the box keeps the full width"
 	},
 	{
@@ -64,5 +64,41 @@
 		"find": "|| row.state ) {",
 		"replace": "|| false ) {",
 		"why": "a state row is read as the resting look"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "if ( ! values.includes( CONTENT_SIZE ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a block offering no content size is written one"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "if ( held && 'object' === typeof held && Object.values( held ).some( ( v ) => '' !== v && undefined !== v && null !== v ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a held child sizing is written over"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "Object.keys( value ).length || ( value[ TIER_OF[ w ] ] = CONTENT_SIZE );",
+		"replace": "value[ TIER_OF[ w ] ] = CONTENT_SIZE;",
+		"why": "every tier repeats the value the tier above holds"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "} else if ( Object.keys( value ).length ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a lower full-width tier is left to inherit the content size"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "const fit = contentSizing( { db: ctx.db, block: rec.name, held: node.attributes?.[ SIZING ], widths } );",
+		"replace": "const fit = { raise: 'off' };",
+		"why": "the child sizing is never asked"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "let size = ask( 'width', widths, 'fit-content' );",
+		"replace": "let size = { status: 'gap' };",
+		"why": "the width setting is never asked first"
 	}
 ]

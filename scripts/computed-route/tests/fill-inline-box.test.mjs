@@ -91,3 +91,39 @@ test( 'a draft width on the box, a block that paints inline-level already, or an
 	const state = world();
 	assert.deepEqual( run( state, [ rowOf( { state: 'hover' } ) ] ).writes, [] );
 } );
+
+// The label is an inline-flex pill in the draft and paints block-level with no width setting: its child sizing's content size
+// (sgsChildSizing fit, `width: fit-content`) holds the shrunk box, as the finished hand-built site builds it.
+import { openDb } from '../lib/db.mjs';
+import { contentSizing } from '../lib/fill-inline-box.mjs';
+const db = openDb();
+const label = ( o = {} ) => rowOf( { block: 'sgs/label', value: 'inline-flex', reason: 'no-setting: no layout setting holds display:inline-flex on sgs/label ""', ...o } );
+const noWidth = ( { prop } ) => ( 'width' === prop ? { status: 'gap', gap: 'no-setting', detail: 'no width setting on sgs/label paints ""' } : resolver( { prop, draft: {}, block: '' } ) );
+
+test( 'MUST FAIL: a block with no fit-content width holds the inline box with its content-size child sizing at every width the draft shrinks it', () => {
+	const w = world( { block: 'sgs/label', box: { x: 0, w: 226 } } );
+	const r = run( w, [ label() ], { db, resolver: noWidth } );
+	assert.deepEqual( r.unmapped, [] );
+	assert.deepEqual( attrs( w ).sgsChildSizing, { desktop: 'fit' } );
+	assert.equal( attrs( w ).customWidth, undefined );
+	assert.equal( r.writes[ 0 ].attr, 'sgsChildSizing' );
+	assert.match( r.notes[ 0 ], /sgsChildSizing \{"desktop":"fit"\} \(width fit-content\)/ );
+} );
+
+test( 'the content size is per device; a lower full-width tier, a held sizing or a block offering no content size raises', () => {
+	assert.deepEqual( contentSizing( { db, block: 'sgs/label', held: undefined, widths: [ 375 ] } ), { value: { mobile: 'fit' } } );
+	assert.deepEqual( contentSizing( { db, block: 'sgs/label', held: {}, widths: [ 375, 768, 1440 ] } ), { value: { desktop: 'fit' } }, 'one desktop value the lower tiers inherit' );
+	assert.deepEqual( contentSizing( { db, block: 'sgs/label', held: undefined, widths: [ 375, 768 ] } ), { value: { tablet: 'fit' } } );
+	assert.match( contentSizing( { db, block: 'sgs/label', held: undefined, widths: [ 1440 ] } ).raise, /full width at 768/ );
+	assert.match( contentSizing( { db, block: 'sgs/label', held: { desktop: 'fill' }, widths: [ 1440 ] } ).raise, /already holds/ );
+	assert.match( contentSizing( { db, block: 'sgs/not-a-block', held: undefined, widths: [ 1440 ] } ).raise, /offers no content-size/ );
+	assert.match( contentSizing( { db: null, block: 'sgs/label', held: undefined, widths: [ 1440 ] } ).raise, /offers no content-size/ );
+	// Negative control: a width setting that prints fit-content is still the one written, and a held sizing leaves the row.
+	const own = world( { block: 'sgs/label', box: { x: 0, w: 226 } } );
+	run( own, [ label() ], { db } );
+	assert.deepEqual( own.flat[ 1 ].attributes.customWidth, { desktop: 'fit-content' } );
+	assert.equal( own.flat[ 1 ].attributes.sgsChildSizing, undefined );
+	const heldW = world( { block: 'sgs/label', box: { x: 0, w: 226 } } );
+	heldW.flat[ 1 ].attributes.sgsChildSizing = { desktop: 'fill' };
+	assert.match( run( heldW, [ label() ], { db, resolver: noWidth } ).unmapped[ 0 ].reason, /no width setting that prints fit-content .* and sgsChildSizing already holds/ );
+} );
