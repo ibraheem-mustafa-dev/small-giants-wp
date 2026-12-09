@@ -88,5 +88,23 @@
 		"find": "( kids.get( e.key ) ?? [] ).forEach( visit );",
 		"replace": "",
 		"why": "a logo block whose own element wraps the component would not find it"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "held( s ) > ( best ? held( best ) : 0 ) ? s : best",
+		"replace": "held( s ) > 0 && ! best ? s : best",
+		"why": "the first file by name holding one record would be the logo's again (the hero SVG without the wordmark)"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "held( s ) > ( best ? held( best ) : 0 ) ? s : best",
+		"replace": "held( s ) >= ( best ? held( best ) : 1 ) ? s : best",
+		"why": "of two files holding as many records the last by name would win"
+	},
+	{
+		"file": "lib/apply-chrome-logo.mjs",
+		"find": "const held = ( s ) => records.filter( ( r ) => holds( injected[ s ], r ) ).length;",
+		"replace": "const held = ( s ) => ( records.some( ( r ) => holds( injected[ s ], r ) ) ? 1 : 0 );",
+		"why": "a file holding one record would count as much as one holding them all"
 	}
 ]

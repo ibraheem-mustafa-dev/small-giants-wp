@@ -1,6 +1,6 @@
 // Chrome rules, logo: the animated SVG logo. Its part animation is read from the draft's animation records of the inlined
 // SVG's parts drawn on the logo's element or an element around it (lib/svg-parts-from-records.mjs), against the SVG the draft
-// puts into the logo (the file injected under the logo's element, else the first injected file that holds the records' ids):
+// puts into the logo (the file injected under the logo's element, else the injected file holding the ids of the most records):
 // the inline switch, the parts, the trigger and the hover cooldown. sgs/responsive-logo takes them under its own names,
 // sgs/nav-drawer under its `chromeLogo` names. The drawer's logo replays on every open (the draft replays its entrance each
 // time the drawer opens), so its trigger is every-visible. A draft logo drawn as a picture (an `img` at every width it is
@@ -19,8 +19,8 @@ export const LOGO_INLINE = { 'sgs/responsive-logo': OWN.inlineSvg, 'sgs/nav-draw
 const ids = ( markup ) => new Set( [ ...String( markup ?? '' ).matchAll( /\sid="([^"]+)"/g ) ].map( ( m ) => m[ 1 ] ) );
 const holds = ( markup, r ) => svgIdsOf( r ).every( ( id ) => ids( markup ).has( markupId( markup, id ) ) );
 
-// The SVG the draft puts into the logo: a file injected on the logo's element or inside it, else the first injected file
-// (by name) that holds every id of one of the records. { source, markup } or null.
+// The SVG the draft puts into the logo: a file injected on the logo's element or inside it, else the injected file that holds
+// every id of the most records (the first by name among equals). { source, markup } or null.
 export function logoMarkup( { elements, key, injected, records } ) {
 	const byKey = new Map( ( elements || [] ).map( ( e ) => [ e.key, e ] ) );
 	const under = ( e ) => {
@@ -36,7 +36,10 @@ export function logoMarkup( { elements, key, injected, records } ) {
 	if ( own ) {
 		return { source: own, markup: injected[ own ] };
 	}
-	const any = Object.keys( injected || {} ).sort().find( ( s ) => records.some( ( r ) => holds( injected[ s ], r ) ) );
+	// Another SVG of the draft (a hero drawing a copy of the logo's sun and mountain) may hold some of the records' ids: the
+	// logo's file is the one holding the ids of the most records, the first by name among equals.
+	const held = ( s ) => records.filter( ( r ) => holds( injected[ s ], r ) ).length;
+	const any = Object.keys( injected || {} ).sort().reduce( ( best, s ) => ( held( s ) > ( best ? held( best ) : 0 ) ? s : best ), null );
 	return any ? { source: any, markup: injected[ any ] } : null;
 }
 

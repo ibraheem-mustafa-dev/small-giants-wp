@@ -89,6 +89,19 @@ test( 'MUST FAIL: chrome logo: the parts the draft records play go to the block,
 	assert.equal( chrome.decide( logoCtx( { saved } ) ).find( ( r ) => 'svgParts' === r.prop ).status, 'equal' );
 } );
 
+test( 'MUST FAIL: chrome logo: a logo with no injected file of its own reads the file holding the most records, not the first by name holding one', () => {
+	// A hero SVG drawing the logo's sun and mountain holds every id but the wordmark's, and sorts first.
+	const hero = LOGO.markup.replace( 'id="logo_text"', 'id="hero_text"' );
+	const data = { ...logoData, injectedSvgs: { 'assets/about-hero.svg': hero, ...logoData.injectedSvgs } };
+	const [ d ] = chrome.decide( logoCtx( { block: 'sgs/nav-drawer', surface: { name: 'drawer' }, target: { tpl: 'Root/108#0' }, clientData: data } ) ).filter( ( r ) => 'svgParts' === r.prop );
+	assert.match( d.why, /assets\/logo\.svg: L-01/ );
+	assert.ok( d.writes.find( ( w ) => 'chromeLogoSvgParts' === w.attr ).value.some( ( p ) => 'logo_text' === p.target && p.eachChild ), 'the letters rise each in turn' );
+	// Negative controls: a file holding as many records as another keeps the first by name; the logo's own injected file wins.
+	const same = { ...logoData, injectedSvgs: { 'assets/a-copy.svg': LOGO.markup, 'assets/logo.svg': LOGO.markup } };
+	assert.match( chrome.decide( logoCtx( { block: 'sgs/nav-drawer', surface: { name: 'drawer' }, target: { tpl: 'Root/108#0' }, clientData: same } ) ).find( ( r ) => 'svgParts' === r.prop ).why, /assets\/a-copy\.svg: L-01/ );
+	assert.match( chrome.decide( logoCtx( { clientData: { ...data, injectedSvgs: { 'assets/a.svg': LOGO.markup, ...data.injectedSvgs } } } ) ).find( ( r ) => 'svgParts' === r.prop ).why, /assets\/logo\.svg: L-01/ );
+} );
+
 test( 'MUST FAIL: chrome logo: an instance of the recorded component no record names (the footer logo) takes the component records', () => {
 	const at = ( o ) => chrome.decide( logoCtx( o ) ).filter( ( r ) => 'svgParts' === r.prop );
 	const [ foot ] = at( { surface: { name: 'footer' }, target: { tpl: 'Root/683#0' } } );
