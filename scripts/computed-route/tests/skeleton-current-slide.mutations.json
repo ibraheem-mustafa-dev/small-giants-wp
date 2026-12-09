@@ -113,9 +113,13 @@
 	{"file": "lib/skeleton-current-slide.mjs", "find": "state && ( out.states[ p ] = state )", "replace": "0", "why": "no state is given for the current dot"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "out.layers[ p ] = dots.map( ( x ) => finder( x ) ), ", "replace": "", "why": "the dot slots are not named as layers"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "out.slots[ p ] = dotFinder( d.key, cur )", "replace": "out.slots[ p ] = finder( d )", "why": "each dot is read as the fixed copy the intake saw, though the draft moves its current item"},
-	{"file": "lib/skeleton-current-slide.mjs", "find": "1 === odd.length && ds.length > 2 ? odd[ 0 ] : null;\n\treturn current", "replace": "odd[ 0 ] || null;\n\treturn current", "why": "two unlike dots, or no odd one, still name a current dot"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "const cur = 1 === odd.length && ds.length > 2 ? odd[ 0 ] : null;", "replace": "const cur = odd[ 0 ] || null;", "why": "two unlike dots, or no odd one, still name a current dot"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "`[data-dc-tpl=\"${ n }\"]`", "replace": "'[data-dc-tpl]'", "why": "any template's stamps are taken as dots"},
-	{"file": "lib/skeleton-current-slide.mjs", "find": "return current ? cur : ds.find( ( d ) => d !== cur ) || null;", "replace": "return current ? cur : ds[ 0 ] || null;", "why": "the resting dot may be the current one"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "return current ? cur : ( cur ? ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ] : ds[ 0 ] ) || null;", "replace": "return current ? cur : ds[ 0 ] || null;", "why": "the resting dot may be the current one"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": ".filter( ( d ) => ph( d ) === host ) : [];", "replace": " : [];", "why": "a nested import's stamps of the same number are taken as dots"},
-	{"file": "lib/fill-skeleton.mjs", "find": "copies.some( ( f ) => 'tpl' !== finderKind( f ) )", "replace": "false", "why": "a layer's copies need not be tpl finders"}
+	{"file": "lib/fill-skeleton.mjs", "find": "copies.some( ( f ) => 'tpl' !== finderKind( f ) )", "replace": "false", "why": "a layer's copies need not be tpl finders"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "( cur ? ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ] : ds[ 0 ] )", "replace": "( cur ? ds.find( ( d ) => d !== cur ) : ds[ 0 ] )", "why": "the resting dot read is the one the current just left"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ]", "replace": "ds[ ds.indexOf( cur ) + 1 ]", "why": "after the last dot nothing is read"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ]", "replace": "ds[ ( ds.indexOf( cur ) + ds.length - 1 ) % ds.length ]", "why": "the dot before the current is read"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": ": ds[ 0 ] ) || null;", "replace": ": ds[ 1 ] ) || null;", "why": "with no current dot the second is read"}
 ]

@@ -179,6 +179,12 @@ test( 'MUST FAIL BEFORE: the dot finders pick the current dot and a resting one 
 	assert.equal( dotFinder( 'not a key', true ), null );
 } );
 
+test( 'MUST FAIL: the resting dot read is the one after the current, never the one the current just left and is still fading', () => {
+	assert.equal( run1( dotFinder( 'Root/11#0', false ), fakeDots( [ 'w:8', 'w:28', 'w:8', 'w:8' ] ) ).i, 2, 'the dot after the current one' );
+	assert.equal( run1( dotFinder( 'Root/11#0', false ), fakeDots( [ 'w:8', 'w:8', 'w:28' ] ) ).i, 0, 'after the last dot comes the first' );
+	assert.equal( run1( dotFinder( 'Root/11#0', false ), fakeDots( [ 'w:8', 'w:8', 'w:8' ] ) ).i, 0, 'negative control: with no current dot any resting dot is the first' );
+} );
+
 test( 'MUST FAIL BEFORE: Fill keeps a layer slot its node reads as a layer, and refuses one it does not', () => {
 	const sk = () => [ { name: 'sgs/testimonial-slider', draftRef: { tpl: 'Root/2#0' }, draftSlots: { '.dot:nth-of-type(1)::before': { tpl: 'Root/11#1' }, '.dot:nth-of-type(2)::before': { tpl: 'Root/11#0' } }, draftLayers: { '.dot:nth-of-type(1)::before': [ { tpl: 'Root/11#1' } ] }, innerBlocks: [] } ];
 	const tree = sk();

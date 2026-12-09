@@ -84,7 +84,8 @@ function dotIn( doc, chain, n, current ) {
 	const look = ( d ) => d.getAttribute( 'style' ) || '';
 	const odd = ds.filter( ( d ) => 1 === ds.filter( ( o ) => look( o ) === look( d ) ).length );
 	const cur = 1 === odd.length && ds.length > 2 ? odd[ 0 ] : null;
-	return current ? cur : ds.find( ( d ) => d !== cur ) || null;
+	// The resting dot read is the one after the current: the controls left the one before it, which may still be fading.
+	return current ? cur : ( cur ? ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ] : ds[ 0 ] ) || null;
 }
 // A walker finder (lib/fill-skeleton.mjs, `js`) for one of the dots stamped like the element `key` (a tpl key): the current one
 // or a resting one, found where the walker reads it (dotIn). Null for a key that is not a tpl key.
