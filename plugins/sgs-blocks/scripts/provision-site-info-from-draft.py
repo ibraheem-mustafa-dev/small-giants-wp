@@ -29,7 +29,9 @@ Rules (the dry run prints every decision):
     segments such as yourpage or username, "#", empty, a bare social host, a scheme other
     than http(s) for a social link, tel: for a phone, mailto: for an email);
   - two entries for one key (or option) with different addresses are both skipped (conflicting addresses), and an
-    --apply run writes the rest, names the key and its values and exits 1;
+    --apply run writes the rest, names the key and its values and exits 1; two postal addresses with the same postcode
+    and street line, one only adding or leaving out a place part (a town, district or country), are one address and
+    the fuller is written (same_address);
   - a WordPress option value is validated as text: no control characters, not empty, at most 300 characters,
     no URL, mail or script scheme.
 
@@ -75,12 +77,16 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import site_info_intake  # noqa: E402  (beside this script)
+from business_info.vocabulary import POSTCODE_RE  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPTS.parents[2]
 DEFAULT_BACKUP_ROOT = REPO_ROOT / ".claude" / "backups"
 WP_USER = "Claude"
 CONFLICT = "conflicting addresses"
+SAME_ADDRESS = "a shorter spelling of"
+# The words a UK postal address shortens, shared with intake (scripts/computed-route/lib/intake-siteinfo-shape.mjs::placeOf).
+ADDRESS_ABBREVIATIONS = json.loads((REPO_ROOT / "scripts" / "computed-route" / "data" / "address-abbreviations.json").read_text(encoding="utf-8"))
 
 # Sgs_Site_Info_Binding::EDITOR_KEYS (the contact and social keys a draft can show), plus the text and link keys
 # intake proposes or Bean confirms (Sgs_Site_Info::build_sanitisers): copyright, tagline, per-day hours and maps_url.
@@ -128,6 +134,55 @@ def stored_value(key: str, address: str) -> str:
     if key == "email":
         return _strip_scheme(value, "mailto").split("?", 1)[0].strip()
     return value
+
+
+def _address_part(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[.']", "", text.lower())).strip()
+
+
+def address_parts(address: str) -> tuple[str, str, frozenset[str]] | None:
+    """A postal address as (postcode, street line, place parts), or None when it holds no postcode or no street line.
+
+    The street line is the first comma part with the postcode taken out, its shortened words written out as intake does
+    (never the first word, which is the number or the name; a compass letter only as the last word). The place parts are
+    the other comma parts (a town, district or country), compared as lower-case words."""
+    text = re.sub(r"\s+", " ", address.replace("–", "-").replace("—", "-")).strip()
+    match = POSTCODE_RE.search(text)
+    if not match:
+        return None
+    parts = [_address_part(p) for p in (text[: match.start()] + "," + text[match.end():]).split(",")]
+    parts = [re.sub(r"\s*-\s*", "-", p) for p in parts if p]
+    if not parts:
+        return None
+    words = parts[0].split(" ")
+    last = len(words) - 1
+    street = " ".join(w if not i else ADDRESS_ABBREVIATIONS["words"].get(w) or (ADDRESS_ABBREVIATIONS["last"].get(w) if i == last else None) or w
+                      for i, w in enumerate(words))
+    return re.sub(r"\s", "", match.group(0)).upper(), street, frozenset(parts[1:])
+
+
+def same_address(fuller: str, other: str) -> bool:
+    """True when `other` is `fuller` with place parts left out: the same postcode and street line, and every place part
+    of `other` also in `fuller`. Another street, house number or postcode, or a place part only `other` names, is not."""
+    a, b = address_parts(fuller), address_parts(other)
+    return bool(a and b) and a[0] == b[0] and a[1] == b[1] and b[2] <= a[2]
+
+
+def merge_same_addresses(valid: dict[str, list]) -> tuple[dict[str, list], dict[str, str]]:
+    """The address values left once each one that is another with place parts left out is folded into that fuller one,
+    plus {folded value: the fuller value it went into}. Fullest first: most place parts, then longest."""
+    def size(value: str) -> tuple[int, int]:
+        parts = address_parts(value)
+        return (len(parts[2]) if parts else -1, len(value))
+    kept: dict[str, list] = {}
+    folded: dict[str, str] = {}
+    for value in sorted(valid, key=size, reverse=True):
+        into = next((k for k in kept if same_address(k, value)), None)
+        if into is None:
+            kept[value] = list(valid[value])
+        else:
+            folded[value] = into
+    return kept, folded
 
 
 def _scheme(value: str) -> str:
@@ -318,6 +373,11 @@ def plan(entries: list[dict], current: dict, wp_current: dict | None = None) -> 
             else:
                 value = address.strip() if is_option else stored_value(key, address)
                 valid.setdefault(value, []).append((address, refs))
+        if key == "address" and len(valid) > 1:
+            whole = valid
+            valid, folded = merge_same_addresses(whole)
+            for value, into in folded.items():
+                rows += [row(a, r, "SKIP", f"{SAME_ADDRESS} {into}, which is written", into) for a, r in whole[value]]
         if len(valid) > 1:
             for value, group in valid.items():
                 rows += [row(a, r, "SKIP", CONFLICT, value) for a, r in group]

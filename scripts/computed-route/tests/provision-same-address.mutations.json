@@ -1,0 +1,68 @@
+[
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "        if key == \"address\" and len(valid) > 1:\n            whole = valid",
+		"replace": "        if False and key == \"address\" and len(valid) > 1:\n            whole = valid",
+		"why": "no fold: the two readings of one address conflict again"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "        if key == \"address\" and len(valid) > 1:\n            whole = valid",
+		"replace": "        if len(valid) > 1:\n            whole = valid",
+		"why": "the fold reaches keys that are not postal addresses"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "a[0] == b[0] and a[1] == b[1] and b[2] <= a[2]",
+		"replace": "a[1] == b[1] and b[2] <= a[2]",
+		"why": "the postcode is not compared"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "a[0] == b[0] and a[1] == b[1] and b[2] <= a[2]",
+		"replace": "a[0] == b[0] and b[2] <= a[2]",
+		"why": "the street line (house number and street) is not compared"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "a[0] == b[0] and a[1] == b[1] and b[2] <= a[2]",
+		"replace": "a[0] == b[0] and a[1] == b[1]",
+		"why": "a place part only the shorter names is let through"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "for value in sorted(valid, key=size, reverse=True):",
+		"replace": "for value in sorted(valid, key=size):",
+		"why": "the shorter reading is kept first, so the fuller is never folded into it"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "ADDRESS_ABBREVIATIONS[\"words\"].get(w) or",
+		"replace": "None or",
+		"why": "a shortened street word (St, Rd) is not written out"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "(ADDRESS_ABBREVIATIONS[\"last\"].get(w) if i == last else None)",
+		"replace": "None",
+		"why": "a compass letter at the street's end (N) is not written out"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "parts = [re.sub(r\"\\s*-\\s*\", \"-\", p) for p in parts if p]",
+		"replace": "parts = [p for p in parts if p]",
+		"why": "a spaced number range (55 - 58) differs from 55-58"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "(text[: match.start()] + \",\" + text[match.end():])",
+		"replace": "(text[: match.start()])",
+		"why": "a part after the postcode (a country) is not a place part"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/provision-site-info-from-draft.py",
+		"find": "    if not match:\n        return None\n    parts",
+		"replace": "    if not match:\n        match = re.search(r\"$\", text)\n    parts",
+		"why": "an address with no postcode is compared without one"
+	}
+]
