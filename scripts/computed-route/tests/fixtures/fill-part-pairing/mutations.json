@@ -6,6 +6,9 @@
 	{"file":"lib/fill-part-pairing.mjs","find":"if ( INHERITED.includes( prop ) && ( cal?.settings?.[ attr ]?.reaches || [] ).includes( readSlot ) ) {","replace":"if ( false ) {","why":"reached inherited colour refused"},
 	{"file":"lib/fill-part-pairing.mjs","find":"if ( INHERITED.includes( prop ) && ","replace":"if ( ","why":"non-inherited reach accepted"},
 	{"file":"lib/fill-part-pairing.mjs","find":"rendered( cal, readSlot, w ) && rendered( cal, home, w )","replace":"true","why":"hidden widths compared"},
-	{"file":"lib/fill-part-pairing.mjs","find":"if ( shown.length && shown.every(","replace":"if ( shown.every(","why":"no shown width pairs"},
-	{"file":"lib/fill-part-pairing.mjs","find":"return paths.every( ( p ) => 'none' !== defaultPaint( cal, p, w, 'display' ) );","replace":"return 'none' !== defaultPaint( cal, slot, w, 'display' );","why":"ancestor display none ignored"}
+	{"file":"lib/fill-part-pairing.mjs","find":"return paths.every( ( p ) => 'none' !== defaultPaint( cal, p, w, 'display' ) );","replace":"return 'none' !== defaultPaint( cal, slot, w, 'display' );","why":"ancestor display none ignored"},
+	{"file":"lib/fill-part-pairing.mjs","find":"&& ! shown.every( unstyled ) ) {","replace":") {","why":"two unstyled boxes at the initial value would be one box again (the expander's centring spreads every row)"},
+	{"file":"lib/fill-part-pairing.mjs","find":"String( here[ w ] ).trim() === initialOf( prop ) && ! [ readSlot, home ]","replace":"String( here[ w ] ).trim() === initialOf( prop ) || ! [ readSlot, home ]","why":"a value other than the initial one would count as unstyled"},
+	{"file":"lib/fill-part-pairing.mjs","find":"! [ readSlot, home ].some( ( s ) => calibratedContext( cal, s, w )?.own?.includes( prop ) )","replace":"true","why":"an initial value the block's stylesheet sets would count as unstyled"},
+	{"file":"lib/fill-part-pairing.mjs","find":"&& ! shown.every( unstyled ) ) {","replace":"&& ! shown.some( unstyled ) ) {","why":"one unstyled width would refuse a box shown styled elsewhere"}
 ]

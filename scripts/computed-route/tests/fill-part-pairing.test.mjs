@@ -123,3 +123,33 @@ test( 'MUST FAIL: an element under a hidden ancestor of the block does not rende
 	assert.equal( rendered( calWith( { root: { ...paint( {} ), 375: { display: 'none' } } } ), KID, 375 ), false, 'the block root hidden' );
 	assert.equal( rendered( { elements: {} }, KID, 375 ), true, 'an unread display counts as rendered' );
 } );
+
+// A drawer row's spread (sgs/nav-drawer-menu justifyContent, part `link`) read from the expander circle inside an
+// accordion row: the circle centres its glyph (justify-content: center), and the record shows both the link and the
+// circle unstyled at `normal`. Two unstyled boxes are not one box, so the circle's centring never spreads every row
+// (Indus drawer: every accordion row's label was centred).
+const LINK = '.sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(1) > .sgs-nav-drawer-menu__link';
+const CARET = '.sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(3) > .sgs-nav-drawer-menu__accordion-row > .sgs-nav-drawer-menu__accordion > .sgs-nav-drawer-menu__accordion-summary > .sgs-nav-drawer-menu__caret';
+const rowCal = ( link, caret ) => ( {
+	block: 'sgs/nav-drawer-menu',
+	elements: { '': paint( {} ), [ LINK ]: link, [ CARET ]: caret },
+	settings: { justifyContent: at( LINK, 'justify-content' ), itemLetterSpacing: at( LINK, 'letter-spacing' ) },
+	discovered: {},
+} );
+const spread = ( cal ) => unpairedPart( { db, block: 'sgs/nav-drawer-menu', cal, attr: 'justifyContent', readSlot: CARET, prop: 'justify-content', value: 'center' } );
+
+test( 'MUST FAIL: two elements both at the property\'s unstyled initial value are not one box, so a part setting is not written from the other', () => {
+	const normal = paint( { 'justify-content': 'normal' } );
+	assert.match( spread( rowCal( normal, normal ) ), /^unpaired-part: justifyContent/ );
+} );
+
+test( 'negative controls: an equal value other than the initial one, or one the block\'s stylesheet sets, is still the same box', () => {
+	const start = paint( { 'justify-content': 'flex-start' } );
+	assert.equal( spread( rowCal( start, start ) ), null, 'a set value both show is the same box' );
+	const own = Object.fromEntries( THREE.map( ( w ) => [ w, { display: 'block', 'justify-content': 'normal', _parentDisplay: 'block', '_own:justify-content': true } ] ) );
+	assert.equal( spread( rowCal( own, paint( { 'justify-content': 'normal' } ) ) ), null, 'the stylesheet sets normal on the link' );
+	assert.match( spread( rowCal( paint( { 'justify-content': 'normal' } ), paint( { 'justify-content': 'center' } ) ) ), /^unpaired-part/, 'different values stay unpaired' );
+	const mixed = { ...paint( { 'justify-content': 'normal' } ), 1440: { display: 'block', 'justify-content': 'flex-start' } };
+	assert.equal( spread( rowCal( mixed, mixed ) ), null, 'a width where both show a set value pairs them' );
+	assert.equal( unpairedPart( { db, block: 'sgs/nav-drawer-menu', cal: rowCal( paint( {} ), paint( {} ) ), attr: 'justifyContent', readSlot: LINK, prop: 'justify-content', value: 'center' } ), null, 'the link\'s own element is paired' );
+} );

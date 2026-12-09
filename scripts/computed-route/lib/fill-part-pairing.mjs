@@ -3,13 +3,14 @@
 // that part. A read taken from another element lands on the setting only by the accident that calibration also measured
 // the setting at that element's slot (a burger height calibrated at the nav root reads the nav root's `height: 100%`).
 // A part is paired when the element read is the part's own element (the slot its other settings are calibrated at), when
-// calibration measured the read element and the part's element as the same box on this property at every width, or when
+// calibration measured the read element and the part's element as the same box on this property at every width (a
+// value other than the property's initial one, or one the block's stylesheet sets), or when
 // the draft's element is the block's root and the part at once (rootIsPart).
 import { attrsFor } from './db.mjs';
 import { LOOSE } from './resolve.mjs';
-import { defaultPaint, INHERITED } from './fill-prop.mjs';
+import { defaultPaint, calibratedContext, INHERITED } from './fill-prop.mjs';
 import { longhands } from './calibrate-props.mjs';
-import { reachedBy, paintedProps } from './css-families.mjs';
+import { reachedBy, paintedProps, initialOf } from './css-families.mjs';
 
 const WIDTHS = [ 375, 768, 1440 ];
 
@@ -163,11 +164,15 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 	}
 	// The same box: equal default paint at every width where both elements render. At a width where either element, or an
 	// ancestor in the block, is display:none, its computed value is the declared one (a bar's `100%`), not a measurement.
+	// Two elements that each show the property's initial value, which the block's stylesheet sets on neither, are only two
+	// unstyled boxes (a row link and the expander circle inside it, both at `justify-content: normal`): that is no evidence.
 	const at = ( slot ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, defaultPaint( cal, slot, w, prop ) ] ) );
 	const here = at( readSlot );
 	const part = at( home );
 	const shown = WIDTHS.filter( ( w ) => rendered( cal, readSlot, w ) && rendered( cal, home, w ) );
-	if ( shown.length && shown.every( ( w ) => undefined !== here[ w ] && here[ w ] === part[ w ] ) ) {
+	const unstyled = ( w ) => String( here[ w ] ).trim() === initialOf( prop ) && ! [ readSlot, home ].some( ( s ) => calibratedContext( cal, s, w )?.own?.includes( prop ) );
+	// No shown width (every() of none) is unstyled at every width, so it pairs nothing.
+	if ( shown.every( ( w ) => undefined !== here[ w ] && here[ w ] === part[ w ] ) && ! shown.every( unstyled ) ) {
 		return null;
 	}
 	return `unpaired-part: ${ attr } paints the ${ element } part (calibrated at "${ home }"), but ${ prop } ${ value } was read from "${ readSlot }", an element the draft does not pair to that part (calibration measured a different ${ prop } on each); a value from another box, a percentage included, is never written`;
