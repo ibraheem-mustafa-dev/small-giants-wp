@@ -24,6 +24,7 @@ import { deepMerge } from './deep-merge.mjs';
 export { valueBlind };
 import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { appliesIn } from './css-equivalence/inert.mjs';
 
 export const COVERAGE_WRITES = [
 	'aria-attr:aria-hidden',
@@ -369,6 +370,57 @@ export function defaultPaint( calibration, slot, prop, same = ( a, b ) => a === 
 	return out;
 }
 
+// The properties that say where a box places its children: they are judged by the axis they give (childAxis), never by name.
+const AXIS_PROPS = [ 'display', 'flex-direction', 'grid-template-columns' ];
+// A display's kind: flex, grid or other ('inline-flex' is flex).
+const displayKind = ( d ) => ( /(?:^|[-\s])flex$/.test( String( d ).trim() ) ? 'flex' : /(?:^|[-\s])grid$/.test( String( d ).trim() ) ? 'grid' : 'other' );
+// How many column tracks a grid-template-columns value lays out: 0 for none, a `repeat( n, ... )` counted n times its tracks, an
+// automatic repeat (auto-fill, auto-fit) as several; line names never count.
+export function columnTracks( value ) {
+	const v = String( value ?? '' ).trim();
+	if ( '' === v || 'none' === v ) {
+		return 0;
+	}
+	let n = 0;
+	let depth = 0;
+	let token = '';
+	const flush = () => {
+		const t = token.trim();
+		token = '';
+		if ( ! t || t.startsWith( '[' ) ) {
+			return;
+		}
+		const rep = /^repeat\(\s*([^,]+),(.*)\)$/.exec( t );
+		n += rep ? ( /^\d+$/.test( rep[ 1 ].trim() ) ? Number( rep[ 1 ].trim() ) * Math.max( 1, columnTracks( rep[ 2 ] ) ) : 2 ) : 1;
+	};
+	for ( const ch of v ) {
+		depth += '(' === ch || '[' === ch ? 1 : ')' === ch || ']' === ch ? -1 : 0;
+		if ( /\s/.test( ch ) && 0 === depth ) {
+			flush();
+		} else {
+			token += ch;
+		}
+	}
+	flush();
+	return n;
+}
+// Where a box places its children: 'row' (side by side) or 'column' (stacked). A flex box by its direction, a grid by its
+// column tracks (more than one is a row), any other box stacks them. null where the display, a flex box's direction or a grid's
+// columns are unknown, or the box draws none (display none or contents).
+export function childAxis( display, direction, columns ) {
+	const d = String( display ?? '' ).trim();
+	if ( '' === d || 'none' === d || 'contents' === d ) {
+		return null;
+	}
+	if ( 'flex' === displayKind( d ) ) {
+		return undefined === direction || null === direction || '' === direction ? null : ( String( direction ).startsWith( 'column' ) ? 'column' : 'row' );
+	}
+	if ( 'grid' === displayKind( d ) ) {
+		return undefined === columns || null === columns || '' === columns ? null : ( columnTracks( columns ) > 1 ? 'row' : 'column' );
+	}
+	return 'column';
+}
+
 // A setting with no css_property that calibration showed paints `prop` on `slot` (calibration.discovered): the enum
 // value whose paint equals the draft at every width the row states. Discovery records a width only where the value changed
 // the paint (lib/calibrate.mjs::discoverEffects), so at an unrecorded width the value paints the element's default, which
@@ -391,19 +443,17 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 	// The desktop tier is read at 1440 alone (FR-48-74): 1920 never stands in for it.
 	const at = ( pw, w ) => pw[ w ];
 	const same = ( a, b ) => String( a ).replace( /\s+/g, '' ) === String( b ).replace( /\s+/g, '' );
-	// What the draft draws for `p2` at width w on the element at calibrated path `s`: the row's own element from `siblings`, or
-	// from `initials` where the draft leaves it at its initial value (a flex box's row direction is still drawn), another
-	// element the node's draft was read at from `drawnAt( s, p2, w )` (undefined where the draft has no such element).
-	const drawn = ( s, p2, w ) => ( lp( s ) === lp( slot ) ? siblings[ p2 ]?.[ w ] ?? initials[ p2 ]?.[ w ] : drawnAt?.( s, p2, w ) );
-	// Whether a value's recorded keyword effects (a mode's signature: overflow-x auto, grid-auto-flow column, display grid,
-	// flex-direction column; never a length, a number, a colour or a list, which depend on the box and the content) contradict
-	// the draft at width w on an element the draft was read at, the row's own property on its own element aside. `held( p2, w,
-	// got )` names a property another setting of the row's element paints at the draft's value whichever value this one takes.
-	const contradictsOf = ( props, held = () => false ) => ( value, w ) => Object.entries( props ).some( ( [ p2, e ] ) => {
+	// What the draft draws for `p2` at width w on the element at calibrated path `s`: the row's own element from `siblings`,
+	// another element the node's draft was read at from `drawnAt( s, p2, w )` (undefined where the draft has no such element).
+	const drawn = ( s, p2, w ) => ( lp( s ) === lp( slot ) ? siblings[ p2 ]?.[ w ] : drawnAt?.( s, p2, w ) );
+	// Whether a per-device value's recorded keyword effects (a mode's signature: overflow-x auto, grid-auto-flow column; never a
+	// length, a number, a colour or a list, which depend on the box and the content) contradict the draft at width w on an
+	// element the draft was read at, the row's own property on its own element aside (lib/resolve.mjs::tierWrite).
+	const contradictsOf = ( props ) => ( value, w ) => Object.entries( props ).some( ( [ p2, e ] ) => {
 		const mine = e?.state ? undefined : e?.values?.[ value ]?.[ w ];
 		return undefined !== mine && KEYWORD.test( String( mine ) ) && ( e.slots || [] ).some( ( s ) => {
 			const got = p2 === prop && lp( s ) === lp( slot ) ? undefined : drawn( s, p2, w );
-			return undefined !== got && null !== got && KEYWORD.test( String( got ) ) && ! same( got, mine ) && ! ( lp( s ) === lp( slot ) && held( p2, w, got ) );
+			return undefined !== got && null !== got && KEYWORD.test( String( got ) ) && ! same( got, mine );
 		} );
 	} );
 	// base: the element's default paint of the property, what the value paints where it recorded nothing.
@@ -423,6 +473,42 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 	const heldBySetting = ( attr, p2, pw ) => Object.keys( pw ).length > 0 && ( Object.entries( calibration?.settings || {} ).some( ( [ other, s ] ) => other !== attr
 		&& ( s?.slots || [ s?.slot ] ).map( lp ).includes( lp( slot ) )
 		&& Object.values( s?.enumReads || {} ).some( ( reads ) => reads?.[ p2 ] && fits( reads[ p2 ], pw ) ) ) || shownThrough( { block, slot, lp, same, calibration }, attr, p2 ) );
+	// Whether a value reshapes the layout the draft draws at width w, through what it records on an element's display,
+	// flex-direction or grid tracks (LAYOUT_EFFECTS), so its fit on the row is no answer (Indus's mega panels, 2026-12-09: the panel style
+	// `minimal` paints the band's flex-wrap nowrap and also turns its row into a column; `cards` paints it by making the band a
+	// grid, where flex-wrap paints nothing). On each element of the node where the value records a mode and the draft was read:
+	//   - it places the element's children on another axis than the draft (lib/resolve.mjs::childAxis), its unrecorded mode
+	//     properties being the element's default paint and a mode another setting of the row's element paints at the draft's
+	//     value being the draft's; or
+	//   - on the row's own element, its display differs from the draft's and the row's property applies to no box of that
+	//     display (lib/css-equivalence/inert.mjs::appliesIn): the value matches only with a value that paints nothing. A row on
+	//     an axis property (display, flex-direction, grid columns) is judged by the axis alone: a check tile drawn as a flex row
+	//     is answered by a value that lays it out as a two-column grid.
+	// The draft's own read stands for the row's property, and its unstated initial values (`initials`) count as drawn on its
+	// own element; an element whose display or axis property the draft does not state is not judged.
+	const drawnHere = ( s, p2, w ) => ( lp( s ) === lp( slot ) ? ( p2 === prop ? perWidth[ w ] : siblings[ p2 ]?.[ w ] ?? initials[ p2 ]?.[ w ] ) : drawnAt?.( s, p2, w ) );
+	const reshapes = ( attr, props, value, w ) => {
+		const recorded = ( p2, s ) => ( ! props[ p2 ]?.state && ( props[ p2 ]?.slots || [] ).map( lp ).includes( lp( s ) ) ? props[ p2 ].values?.[ value ]?.[ w ] : undefined );
+		const slots = [ ...new Set( LAYOUT_EFFECTS.flatMap( ( p2 ) => ( props[ p2 ]?.slots || [] ).filter( ( s ) => undefined !== recorded( p2, s ) ) ) ) ];
+		return slots.some( ( s ) => {
+			const own = lp( s ) === lp( slot );
+			const draft = ( p2 ) => drawnHere( s, p2, w );
+			const mine = ( p2 ) => {
+				const d = draft( p2 );
+				if ( own && undefined !== d && null !== d && heldBySetting( attr, p2, { [ w ]: d } ) ) {
+					return d;
+				}
+				return recorded( p2, s ) ?? defaultPaint( calibration, s, p2, ( a, b ) => lp( a ) === lp( b ) )[ w ];
+			};
+			const want = childAxis( draft( 'display' ), draft( 'flex-direction' ), draft( 'grid-template-columns' ) );
+			const got = childAxis( mine( 'display' ), mine( 'flex-direction' ), mine( 'grid-template-columns' ) );
+			if ( want && got && want !== got ) {
+				return true;
+			}
+			const shown = mine( 'display' );
+			return own && ! AXIS_PROPS.includes( prop ) && undefined !== shown && undefined !== draft( 'display' ) && displayKind( shown ) !== displayKind( draft( 'display' ) ) && false === appliesIn( prop, { display: String( shown ) } ).applies;
+		} );
+	};
 	const options = [];
 	for ( const [ attr, props ] of Object.entries( calibration?.discovered || {} ) ) {
 		const d = props[ prop ];
@@ -448,13 +534,7 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 			if ( ! mayAnswer( props, value, prop ) ) {
 				continue;
 			}
-			// A value is no answer where the layout mode it switches on (its recorded display, flex-direction or grid tracks,
-			// lib/discovered-layout.mjs::LAYOUT_EFFECTS) differs from the mode the draft draws on an element it was read at: a panel
-			// style that paints the draft's flex-wrap but also turns the row into a grid or a column (Indus's mega panels,
-			// 2026-12-09) reshapes the whole box. Its other effects stay evidence for the tie rules below.
-			const modes = Object.fromEntries( Object.entries( props ).filter( ( [ p2 ] ) => LAYOUT_EFFECTS.includes( p2 ) ) );
-			const contradicts = contradictsOf( modes, ( p2, w, got ) => heldBySetting( attr, p2, { [ w ]: got } ) );
-			if ( rowWidths.some( ( w ) => undefined !== values[ w ] ) && fits( values, perWidth, baseOf( prop ) ) && ! rowWidths.some( ( w ) => contradicts( value, w ) ) ) {
+			if ( rowWidths.some( ( w ) => undefined !== values[ w ] ) && fits( values, perWidth, baseOf( prop ) ) && ! rowWidths.some( ( w ) => reshapes( attr, props, value, w ) ) ) {
 				const matched = Object.entries( siblings ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! heldBySetting( attr, p2, atRow( pw ) ) && fits( props[ p2 ].values[ value ] || {}, atRow( pw ), baseOf( p2 ) ) ).map( ( [ p2 ] ) => p2 );
 				const own = matched.filter( ( p2 ) => ( props[ p2 ].slots || [] ).map( lp ).includes( lp( slot ) ) ).length;
 				const score = [ own, matched.length - own ];

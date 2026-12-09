@@ -1,8 +1,134 @@
 [
-	{ "file": "lib/resolve.mjs", "find": " && ! rowWidths.some( ( w ) => contradicts( value, w ) ) ) {", "replace": " ) {", "why": "a value whose layout mode the draft contradicts would still answer (the mega panel's minimal style for a flex row)" },
-	{ "file": "lib/resolve.mjs", "find": "siblings[ p2 ]?.[ w ] ?? initials[ p2 ]?.[ w ] : drawnAt", "replace": "siblings[ p2 ]?.[ w ] : drawnAt", "why": "the draft's unstated initial direction would not count as drawn" },
-	{ "file": "lib/resolve.mjs", "find": "const modes = Object.fromEntries( Object.entries( props ).filter( ( [ p2 ] ) => LAYOUT_EFFECTS.includes( p2 ) ) );", "replace": "const modes = props;", "why": "an effect that switches no mode would exclude a value" },
-	{ "file": "lib/resolve.mjs", "find": "const contradicts = contradictsOf( modes, ( p2, w, got ) => heldBySetting( attr, p2, { [ w ]: got } ) );", "replace": "const contradicts = contradictsOf( modes );", "why": "a mode another setting of the element paints at the draft's value would still exclude the value" },
-	{ "file": "lib/resolve.mjs", "find": " && ! ( lp( s ) === lp( slot ) && held( p2, w, got ) );", "replace": " && ! held( p2, w, got );", "why": "a setting of the row's element would hold a mode read on another element" },
-	{ "file": "lib/resolve.mjs", "find": "const got = p2 === prop && lp( s ) === lp( slot ) ? undefined : drawn( s, p2, w );", "replace": "const got = drawn( s, p2, w );", "why": "the row's own property would be checked against itself" }
+	{
+		"file": "lib/resolve.mjs",
+		"find": " && ! rowWidths.some( ( w ) => reshapes( attr, props, value, w ) ) ) {",
+		"replace": " ) {",
+		"why": "a value that reshapes the draft's layout would still answer (the mega panel's minimal style for a flex row)"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "siblings[ p2 ]?.[ w ] ?? initials[ p2 ]?.[ w ] ) : drawnAt",
+		"replace": "siblings[ p2 ]?.[ w ] ) : drawnAt",
+		"why": "the draft's unstated initial direction would not count as drawn"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "( p2 === prop ? perWidth[ w ] : siblings",
+		"replace": "( p2 === prop ? undefined : siblings",
+		"why": "the row's own read would not stand for the draft"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "const slots = [ ...new Set( LAYOUT_EFFECTS.flatMap(",
+		"replace": "const slots = [ ...new Set( Object.keys( props ).flatMap(",
+		"why": "an element where the value records no layout effect would be judged"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "if ( own && undefined !== d && null !== d && heldBySetting( attr, p2, { [ w ]: d } ) ) {",
+		"replace": "if ( undefined !== d && null !== d && heldBySetting( attr, p2, { [ w ]: d } ) ) {",
+		"why": "a setting of the row's element would hold a mode on another element"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "if ( own && undefined !== d && null !== d && heldBySetting( attr, p2, { [ w ]: d } ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a mode another setting paints at the draft's value would still exclude the value"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return recorded( p2, s ) ?? defaultPaint( calibration, s, p2, ( a, b ) => lp( a ) === lp( b ) )[ w ];",
+		"replace": "return recorded( p2, s );",
+		"why": "an unrecorded mode would not fall back to the element's default paint"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "if ( want && got && want !== got ) {",
+		"replace": "if ( false ) {",
+		"why": "a value that places children on another axis would answer"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return own && ! AXIS_PROPS.includes( prop ) && undefined !== shown",
+		"replace": "return false && undefined !== shown",
+		"why": "a value whose display makes the row's property paint nothing would answer"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return own && ! AXIS_PROPS.includes( prop ) && undefined !== shown",
+		"replace": "return ! AXIS_PROPS.includes( prop ) && undefined !== shown",
+		"why": "another element's display would judge the row's property"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return own && ! AXIS_PROPS.includes( prop ) && undefined !== shown",
+		"replace": "return own && undefined !== shown",
+		"why": "a display row would be judged by display kind and lose the grid that answers it"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "&& false === appliesIn( prop, { display: String( shown ) } ).applies;",
+		"replace": "&& true;",
+		"why": "a property that still paints under the value's display would exclude it"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return undefined === direction || null === direction || '' === direction ? null : ( String( direction ).startsWith( 'column' ) ? 'column' : 'row' );",
+		"replace": "return String( direction ).startsWith( 'column' ) ? 'column' : 'row';",
+		"why": "a flex box whose direction is unread would be judged as a row"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "( String( direction ).startsWith( 'column' ) ? 'column' : 'row' )",
+		"replace": "( 'column' === String( direction ) ? 'column' : 'row' )",
+		"why": "column-reverse would count as a row"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return undefined === columns || null === columns || '' === columns ? null : ( columnTracks( columns ) > 1 ? 'row' : 'column' );",
+		"replace": "return columnTracks( columns ) > 1 ? 'row' : 'column';",
+		"why": "a grid whose columns are unread would be judged as stacking"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "( columnTracks( columns ) > 1 ? 'row' : 'column' )",
+		"replace": "( columnTracks( columns ) > 0 ? 'row' : 'column' )",
+		"why": "a one-column grid would count as a row"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "if ( '' === d || 'none' === d || 'contents' === d ) {",
+		"replace": "if ( '' === d ) {",
+		"why": "a box that draws none would be judged"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "if ( ! t || t.startsWith( '[' ) ) {",
+		"replace": "if ( ! t ) {",
+		"why": "grid line names would count as tracks"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "Number( rep[ 1 ].trim() ) * Math.max( 1, columnTracks( rep[ 2 ] ) ) : 2 )",
+		"replace": "Number( rep[ 1 ].trim() ) : 2 )",
+		"why": "repeat()'s inner track list would count once"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "columnTracks( rep[ 2 ] ) ) : 2 ) : 1;",
+		"replace": "columnTracks( rep[ 2 ] ) ) : 1 ) : 1;",
+		"why": "an auto-fill repeat would count as one column"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "depth += '(' === ch || '[' === ch ? 1 : ')' === ch || ']' === ch ? -1 : 0;",
+		"replace": "depth += 0;",
+		"why": "a space inside a function would split a track"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "const displayKind = ( d ) => ( /(?:^|[-\\s])flex$/",
+		"replace": "const displayKind = ( d ) => ( /^flex$/",
+		"why": "inline-flex would not count as a flex box"
+	}
 ]
