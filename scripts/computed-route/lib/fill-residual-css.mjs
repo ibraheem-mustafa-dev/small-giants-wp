@@ -45,6 +45,7 @@ import { rowWidthValues } from './fill-row-widths.mjs';
 import { copyClassSlot } from './fill-loop-copy.mjs';
 import { loopKeyOf } from './loop-body.mjs';
 import { placementHost } from './fill-placement-host.mjs';
+import { bleedMargin } from './fill-bleed.mjs';
 import { parseColour, snapColour, snapFontFamily, snapLength, toHex, toPx } from './normalise.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
@@ -545,6 +546,15 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 				}
 			}
 			const values = Object.fromEntries( widths.map( ( w ) => [ w, String( all[ w ] ).trim() ] ) );
+			// A full-bleed element's viewport width is held by its margin setting's end side (lib/fill-bleed.mjs).
+			const bled = '' === target.slot ? bleedMargin( { prop, state, values, margin: node.attributes?.margin, paintWidth: ( w ) => paintAt( cal, target.slot, 'width', w )?.value, rects: Object.fromEntries( widths.map( ( w ) => [ w, reads.widths?.[ w ]?.[ target.id ]?.rect ] ) ) } ) : null;
+			if ( bled ) {
+				const { before, after } = setAttr( node, bled );
+				out.writes.push( { node: row.node, index: rec.index, block: rec.name, slot: '', prop: 'margin-right', covers: prop, attr: bled.attr, before, after, widths: [ ...widths ], how: 'bleed-margin' } );
+				out.answered.push( { ...answer( row, widths ), settledDetail: `the draft's ${ Object.values( values )[ 0 ] } beside a viewport start margin is held by margin's end side (${ after.desktop.right }): the block leaves the element's width to its margins` } );
+				out.notes.push( `${ row.node } ${ rec.name } width ${ Object.values( values )[ 0 ] }: full bleed, held by margin left and right, no Custom CSS rule` );
+				continue;
+			}
 			if ( ! safeCss( prop, cssSlot, Object.values( values ) ) ) {
 				refuse( r, 'the value or the element path is not safe CSS' );
 				continue;

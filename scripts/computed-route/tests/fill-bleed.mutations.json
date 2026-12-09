@@ -1,0 +1,11 @@
+[
+	{ "file": "lib/fill-residual-css.mjs", "find": "\t\t\tif ( bled ) {", "replace": "\t\t\tif ( false ) {", "why": "the viewport width would be written as a Custom CSS rule again" },
+	{ "file": "lib/fill-bleed.mjs", "find": "|| ! widths.every( ( w ) => VIEWPORT_WIDE.test( squash( values[ w ] ) ) ) ) {", "replace": ") {", "why": "any width would be taken for the viewport's" },
+	{ "file": "lib/fill-bleed.mjs", "find": "if ( ! start || ! /\\d(?:[sld]?vw)\\b/i.test( String( start ) ) ) {", "replace": "if ( ! start ) {", "why": "a pixel start margin would be taken for a viewport rule" },
+	{ "file": "lib/fill-bleed.mjs", "find": "if ( Object.values( margin ).some( ( tier ) => isObj( tier ) && undefined !== tier.right && '' !== tier.right ) ) {", "replace": "if ( false ) {", "why": "an end margin already held would be overwritten" },
+	{ "file": "lib/fill-bleed.mjs", "find": "if ( ! widths.every( ( w ) => 'auto' === String( paintWidth( w ) ?? '' ).trim() ) ) {", "replace": "if ( false ) {", "why": "a block that sizes its element would lose the width" },
+	{ "file": "lib/fill-bleed.mjs", "find": "Math.abs( rects[ w ].x ) <= 1 && ", "replace": "", "why": "a box that does not start at the screen edge would be taken for a bleed" },
+	{ "file": "lib/fill-bleed.mjs", "find": " && Math.abs( rects[ w ].w - w ) <= 1;", "replace": ";", "why": "a box narrower than the screen would be taken for a bleed" },
+	{ "file": "lib/fill-bleed.mjs", "find": "return /^calc\\(50% - 50vw\\)$/i.test( s ) ? s : `calc(100% - 100vw - (${ s }))`;", "replace": "return s;", "why": "an asymmetric start margin would be mirrored, which is not the viewport's width" },
+	{ "file": "lib/fill-bleed.mjs", "find": "const VIEWPORT_WIDE = /^100(?:\\.0+)?[sld]?vw$/i;", "replace": "const VIEWPORT_WIDE = /vw$/i;", "why": "half the viewport would be taken for all of it" }
+]
