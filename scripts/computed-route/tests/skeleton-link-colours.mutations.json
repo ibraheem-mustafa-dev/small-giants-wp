@@ -1,0 +1,5 @@
+[
+	{ "file":"lib/skeleton-write-units.mjs", "find":"( m.stacked( links ) || gridList ) && sameLook( links ) &&", "replace":"( m.stacked( links ) || gridList ) &&", "why":"links painting different text colours are one list again" },
+	{ "file":"data/skeleton-decisions.json", "find":"\"apartBy\": [ \"color\" ],", "replace":"\"apartBy\": [],", "why":"the decision names no property, so no run is split" },
+	{ "file":"lib/skeleton-write-units.mjs", "find":", '' ).toLowerCase() ) ).size );", "replace":", '' ) ) ).size );", "why":"one colour in two spellings splits a list" }
+]
