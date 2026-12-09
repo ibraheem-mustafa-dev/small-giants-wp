@@ -202,12 +202,15 @@ const sameMeasured = ( prop, a, b ) => {
 };
 
 // A setting whose record entry paints several properties writes one value to all of them. For a row on one of two exact sizes
-// (width, height) it is no candidate when the draft states the other size as something else (a 320px-wide element with an auto
-// or 48px height): the setting would paint that size off the draft. An unread sibling decides nothing; min-, max- and
-// non-size properties never decide (one value does not paint those alike).
+// (width, height), or on any property the draft gives as a length with a unit (a count bubble's 14px line-height, where the
+// setting paints that length as the bubble's height too), it is no candidate when the draft states an exact size it paints
+// as something else (a 320px-wide element with an auto or 48px height; a 20px-tall bubble): the setting would paint that
+// size off the draft. An unread sibling decides nothing; min- and max- sizes never decide, and neither does a row whose value
+// is no length (a colour or a unitless number is not painted alike onto a size).
 const EXACT_SIZE = /^(width|height|block-size|inline-size)$/;
+const unitLength = ( v ) => !! parseLength( v )?.unit;
 export function otherSizeAgrees( entry, prop, perWidth, siblings = {} ) {
-	if ( ! EXACT_SIZE.test( prop ) ) {
+	if ( ! EXACT_SIZE.test( prop ) && ! Object.values( perWidth || {} ).some( unitLength ) ) {
 		return true;
 	}
 	const own = [ prop, ...reachedBy( prop ) ];

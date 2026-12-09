@@ -25,8 +25,20 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "if ( ! EXACT_SIZE.test( prop ) ) {\n\t\treturn true;\n\t}\n\tconst own",
+		"find": "if ( ! EXACT_SIZE.test( prop ) && ! Object.values( perWidth || {} ).some( unitLength ) ) {\n\t\treturn true;\n\t}\n\tconst own",
 		"replace": "const own",
-		"why": "a non-size row is compared with the other properties the setting paints"
+		"why": "a row whose value is no length is compared with the sizes the setting paints"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "if ( ! EXACT_SIZE.test( prop ) && ! Object.values( perWidth || {} ).some( unitLength ) ) {",
+		"replace": "if ( ! EXACT_SIZE.test( prop ) ) {",
+		"why": "a length row ties to a setting that paints the length as a size the draft gives as something else"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "const unitLength = ( v ) => !! parseLength( v )?.unit;",
+		"replace": "const unitLength = ( v ) => !! parseLength( v );",
+		"why": "a unitless number is read as a size the setting paints"
 	}
 ]

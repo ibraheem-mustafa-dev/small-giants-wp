@@ -59,3 +59,22 @@ test( 'MUST FAIL: the ancestor hop proves a height,width setting for a width row
 	assert.equal( hop( { height: at( '24px' ) } ).cite.via, 'calibration' );
 	assert.equal( hop( { height: at( 'auto' ) } ).cite.via, 'declared', 'a draft height of auto is not what the setting paints' );
 } );
+
+// sgs/cart pillBadgeSize paints one length as the count bubble's height, line-height and min-width. Eye Care's 20px bubble
+// sets its digits on a 14px line: the line-height row wrote 14px, and the bubble drew 14px tall.
+const BADGE = '.sgs-cart__trigger > .sgs-cart__badge';
+const bubble = ( prop, value, siblings ) => resolve( { block: 'sgs/cart', slot: BADGE, prop, perWidth: at( value ), siblings },
+	{ db, snapshot, calibration: { settings: { pillBadgeSize: { slot: BADGE, slots: [ BADGE ], state: null, forms: [], reachedAt: [ 375, 768, 1440 ], effects: [], tiers: [ [] ], property: 'height', properties: [ 'height', 'line-height', 'min-width' ] } } } } );
+
+test( 'MUST FAIL: a length row is not tied to a setting that paints it as a size the draft gives as something else', () => {
+	const r = bubble( 'line-height', '14px', { height: at( '20px' ) } );
+	assert.equal( r.writes, undefined, `tied ${ JSON.stringify( r.writes ) }` );
+} );
+
+test( 'a length row still finds the setting when the painted size agrees or is unread, and a unitless value never reads it', () => {
+	for ( const siblings of [ { height: at( '14px' ) }, {} ] ) {
+		assert.equal( bubble( 'line-height', '14px', siblings ).writes?.[ 0 ]?.attr, 'pillBadgeSize', JSON.stringify( siblings ) );
+	}
+	assert.notEqual( bubble( 'line-height', '1.5', { height: at( '20px' ) } ).gap, 'no-setting', 'a unitless line-height is not painted onto the height' );
+	assert.equal( bubble( 'min-width', '20px', { height: at( '20px' ) } ).writes?.[ 0 ]?.attr, 'pillBadgeSize' );
+} );
