@@ -1,6 +1,7 @@
 <?php
 /**
- * Every border setting that block.json types as string-or-object paints in each shape the type allows.
+ * Every border setting that holds a value per device paints in each shape it can hold: one block.json types as string-or-object, and
+ * a width or radius typed as an object alone, whose single value is one box.
  *
  * The settings come from the block.json files, so a new block or setting is covered without an edit here. Each one is rendered
  * from its block's fixture (BorderFixtureRenderTrait) unset, as a single value, as `{ desktop: <the same value> }`, as a value
@@ -51,7 +52,8 @@ final class BorderValueShapesTest extends TestCase {
 	}
 
 	/**
-	 * The string-or-object border settings of a block: name => kind.
+	 * The border settings of a block that can hold a value per device: name => kind. A width or radius that is always an object
+	 * has the kind `width-box` or `radius-box`.
 	 *
 	 * @param string $name Block name.
 	 * @return array<string, string>
@@ -61,8 +63,13 @@ final class BorderValueShapesTest extends TestCase {
 		foreach ( (array) ( self::block_json( $name )['attributes'] ?? array() ) as $attr => $def ) {
 			$types = (array) ( $def['type'] ?? array() );
 			$kind  = self::kind( (string) $attr );
-			if ( '' !== $kind && in_array( 'string', $types, true ) && in_array( 'object', $types, true ) ) {
+			if ( '' === $kind || ! in_array( 'object', $types, true ) ) {
+				continue;
+			}
+			if ( in_array( 'string', $types, true ) ) {
 				$out[ (string) $attr ] = $kind;
+			} elseif ( in_array( $kind, array( 'width', 'radius' ), true ) ) {
+				$out[ (string) $attr ] = $kind . '-box';
 			}
 		}
 		return $out;
@@ -91,7 +98,7 @@ final class BorderValueShapesTest extends TestCase {
 			'single' => $one[0],
 			'tablet' => $one[1],
 			'sides'  => match ( $kind ) {
-				'radius'   => array( 'topLeft' => $one[2], 'bottomRight' => $one[3] ),
+				'radius', 'radius-box' => array( 'topLeft' => $one[2], 'bottomRight' => $one[3] ),
 				'gradient' => array( $one[2] ),
 				default    => array( 'top' => $one[2], 'bottom' => $one[3] ),
 			},
@@ -107,13 +114,19 @@ final class BorderValueShapesTest extends TestCase {
 	 * @return string|array<string, mixed>
 	 */
 	private static function shaped( string $shape, string $kind, int $n ) {
-		$v    = self::values( $kind, $n );
-		$last = 'gradient' === $kind ? $v['sides'][0] : $v['sides'];
+		$v      = self::values( $kind, $n );
+		$last   = 'gradient' === $kind ? $v['sides'][0] : $v['sides'];
+		$whole  = static fn( string $value ) => match ( $kind ) {
+			'width-box'  => array_fill_keys( array( 'top', 'right', 'bottom', 'left' ), $value ),
+			'radius-box' => array_fill_keys( array( 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ), $value ),
+			default      => $value,
+		};
+		$single = $whole( $v['single'] );
 		return match ( $shape ) {
-			'single'  => $v['single'],
-			'desktop' => array( 'desktop' => $v['single'] ),
-			'tiers'   => array( 'desktop' => $v['single'], 'tablet' => $v['tablet'], 'mobile' => $last ),
-			'box'     => 'gradient' === $kind ? $v['single'] : $v['sides'],
+			'single'  => $single,
+			'desktop' => array( 'desktop' => $single ),
+			'tiers'   => array( 'desktop' => $single, 'tablet' => $whole( $v['tablet'] ), 'mobile' => $last ),
+			'box'     => 'gradient' === $kind ? $single : $v['sides'],
 		};
 	}
 
@@ -286,7 +299,7 @@ final class BorderValueShapesTest extends TestCase {
 						$set[ $settings[ $attr ] ][ $attr ] = self::shaped( 'single', $settings[ $attr ], $n );
 						$all                               += self::partners( $name, $attr );
 					}
-					$flat = array_merge( $set['colour'] ?? array(), $set['radius'] ?? array(), $set['width'] ?? array() );
+					$flat = array_merge( $set['colour'] ?? array(), $set['radius'] ?? array(), $set['width'] ?? array(), $set['radius-box'] ?? array(), $set['width-box'] ?? array() );
 					if ( 'together' === $way && array_intersect_key( $flat, $open ) ) {
 						$jobs[ "$name|flat" ] = array( $name, array_merge( $all, $flat ) );
 					}
