@@ -70,5 +70,35 @@
 		"find": "\"decoration\",\n\t\t\t\t\"fill\",\n\t\t\t\t\"padding\"",
 		"replace": "\"decoration\"",
 		"why": "the step title takes no fill and no padding"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"sgsStepNumberPlacement\",\n\t\t\t\t\t\"value\": \"inline\",",
+		"replace": "\"setting\": \"sgsStepNumberPlacement\",\n\t\t\t\t\t\"value\": \"beside\",",
+		"why": "the placement rule writes WooCommerce's own placement, so the number stays hanging outside the column"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"value\": \"inline\",\n\t\t\t\t\t\"whenFound\": \"step-number\",",
+		"replace": "\"value\": \"inline\",\n\t\t\t\t\t\"whenFound\": \"step-title\",",
+		"why": "the placement rule needs only a heading, so a draft with no number or a number run into the words moves it"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"sgsStepNumberHideDot\",\n\t\t\t\t\t\"value\": true,",
+		"replace": "\"setting\": \"sgsStepNumberHideDot\",\n\t\t\t\t\t\"value\": false,",
+		"why": "the dot rule keeps the dot"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"sgsStepNumberHideDot\",\n\t\t\t\t\t\"value\": true,\n\t\t\t\t\t\"whenFound\": \"step-number\",",
+		"replace": "\"setting\": \"sgsStepNumberHideDot\",\n\t\t\t\t\t\"value\": true,\n\t\t\t\t\t\"whenFound\": \"step-title\",",
+		"why": "the dot rule needs only a heading, so a draft that draws \"1.\" loses its dot"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json",
+		"find": "\"label\": \"Step number\",\n\t\t\t\"columns\": [\n\t\t\t\t\"text\",\n\t\t\t\t\"colour\"\n",
+		"replace": "\"label\": \"Step number\",\n\t\t\t\"columns\": [\n\t\t\t\t\"text\"\n",
+		"why": "the step number has no colour setting, so the draft number's colour is never written"
 	}
 ]

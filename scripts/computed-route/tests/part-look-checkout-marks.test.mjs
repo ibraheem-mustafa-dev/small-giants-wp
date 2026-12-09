@@ -132,3 +132,45 @@ test( 'negative control: a legend with no fill writes no step title fill', async
 	const out = look( r, [ row( 'sgsStepTitleBackground', 'string', 'background-color', 'step-title', 0 ) ] );
 	assert.equal( valueOf( out, 'sgsStepTitleBackground' ), undefined );
 } );
+
+// Where the step number sits and whether it ends in a dot (sgsStepNumberPlacement, sgsStepNumberHideDot): Eye Care's draft puts a bare
+// number inside each step heading, so WooCommerce's number, which hangs left of the step on a wide block, moves into the title row and
+// drops its dot.
+const NUMBER_ROWS = [ { attr_name: 'sgsStepNumberPlacement' }, { attr_name: 'sgsStepNumberHideDot' } ];
+const numbers = ( found ) => evaluateModes( { block: BLOCK, rules: [ ...rule( 'sgsStepNumberPlacement' ), ...rule( 'sgsStepNumberHideDot' ) ], rows: NUMBER_ROWS, reads: reads( found, [ 'step-title', 'step-number' ] ) } );
+
+test( 'MUST FAIL: a draft that puts a bare number inside each step heading has the number in the title row without its dot', async () => {
+	const r = await read( PAGE( SECTION() ) );
+	assert.ok( r[ 'step-title' ].length >= 2, 'the headings are found' );
+	const out = numbers( r );
+	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsStepNumberPlacement', 'inline' ], [ 'sgsStepNumberHideDot', true ] ] );
+	assert.match( out.writes[ 0 ].evidence, /draws step-number/ );
+} );
+
+test( 'negative control: a number run into the heading words, a number with a dot, or no number writes neither setting', async () => {
+	for ( const [ name, html ] of [
+		[ 'run into the words', '<!doctype html><body><form><fieldset><legend>1 · Your details</legend><input type="email" autocomplete="email"></fieldset></form></body>' ],
+		[ 'a dot', PAGE( '<section><h2 style="display:flex;gap:12px"><span>1.</span>Contact</h2><input type="email" autocomplete="email"></section>' ).replace( '<span>2</span>', '<span>2.</span>' ) ],
+		[ 'no number', '<!doctype html><body><main><section><h2>Contact</h2><input type="email" autocomplete="email"></section><section><h2>Delivery</h2><button type="button">Collect</button></section></main></body>' ],
+	] ) {
+		const r = await read( html );
+		assert.ok( r[ 'step-title' ].length >= 1, `${ name }: the headings are found` );
+		assert.deepEqual( r[ 'step-number' ], [], name );
+		assert.equal( numbers( r ).writes.length, 0, name );
+	}
+} );
+
+test( 'MUST FAIL: the step number takes the colour of the draft number through the step-number part the table row names', async () => {
+	assert.ok( TABLE.rows.step_number.columns.includes( 'colour' ) );
+	const r = await read( PAGE( SECTION() ).replace( '<span style="font-size:22px">1</span>', '<span style="font-size:22px;color:#6F6152">1</span>' ).replace( '<span>2</span>', '<span style="color:#6F6152">2</span>' ) );
+	const out = look( r, [ row( 'sgsStepNumberColour', 'string', 'color', 'step-number', 0 ) ] );
+	assert.match( String( valueOf( out, 'sgsStepNumberColour' ) ), /6f6152/i );
+} );
+
+test( 'the step number settings are the Checkout only, and a setting the database does not hold writes nothing', () => {
+	assert.equal( TABLE.rows.step_number.cart, undefined );
+	assert.equal( TABLE.rows.numbered_step_title.cart, undefined );
+	assert.equal( MODES.blocks[ 'woocommerce/cart' ].rules.filter( ( r ) => /^sgsStepNumber/.test( r.setting ) ).length, 0 );
+	const gap = evaluateModes( { block: BLOCK, rules: rule( 'sgsStepNumberPlacement' ), rows: [], reads: {} } );
+	assert.equal( gap.writes.length, 0 );
+} );
