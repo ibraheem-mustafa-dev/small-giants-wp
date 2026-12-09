@@ -112,3 +112,28 @@ test( 'desktopOnlyPin: trims other tiers to none, leaves an already desktop-only
 	assert.equal( desktopOnlyPin( undefined ), null );
 	assert.deepEqual( desktopOnlyPin( { mobile: 'top' } ), { desktop: 'top', tablet: 'none', mobile: 'none' } );
 } );
+
+// The rail's group headings sit under a placed WooCommerce filter block, which has no draft element and so no gate of its own; the
+// rail above it is gated the same way and draws its own alternative (the drawer), where the headings show (EC-093).
+test( 'MUST FAIL: a node gated as its nearest gated ancestor is, through a placed block with no gate, gets no hide flag', () => {
+	const flat = [
+		{ name: 'sgs/container', attributes: {}, innerBlocks: [], ref: 'r0' },
+		{ name: 'woocommerce/product-filters', attributes: {}, innerBlocks: [], ref: 'r1' },
+		{ name: 'sgs/heading', attributes: {}, innerBlocks: [], ref: 'r2' },
+	];
+	const nodes = ( marked ) => [
+		{ index: 0, name: 'sgs/container', parent: null, node: { draftRef: { tpl: 'Page/7#0' }, ...( marked ? { ownAlternativeBelow: { ...MARK } } : {} ) }, children: [], targets: [] },
+		{ index: 1, name: 'woocommerce/product-filters', parent: 0, node: {}, children: [], targets: [] },
+		{ index: 2, name: 'sgs/heading', parent: 1, node: { draftRef: { tpl: 'Page/8#0' } }, children: [], targets: [] },
+	];
+	const facts = factsOf( gate( 'Page/6', { w: '>=', n: 1060 } ), leaf( 'Page/7', [ 'Page/6' ] ), leaf( 'Page/8', [ 'Page/6' ] ) );
+	const r = widthGateWrites( { nodes: nodes( true ), flat, refOf: ( n ) => n.ref, facts, db, scope: 'shop', entries: [], date: '2026-11-22' } );
+	assert.deepEqual( hideFlags( r ), [] );
+	assert.equal( flat[ 2 ].attributes.sgsHideOnTablet, undefined );
+	assert.equal( flat[ 0 ].ownAlternativeBelow.value, 1024 );
+	// Negative: a heading gated another way than the rail (shown only from 1260) still takes its own rule.
+	const other = factsOf( gate( 'Page/6', { w: '>=', n: 1060 } ), gate( 'Page/9', { w: '>=', n: 1260 } ), leaf( 'Page/7', [ 'Page/6' ] ), leaf( 'Page/8', [ 'Page/6', 'Page/9' ] ) );
+	const flat2 = flat.map( ( f ) => ( { ...f, attributes: {} } ) );
+	const r2 = widthGateWrites( { nodes: nodes( true ), flat: flat2, refOf: ( n ) => n.ref, facts: other, db, scope: 'shop', entries: [], date: '2026-11-22' } );
+	assert.ok( r2.writes.some( ( w ) => 'r2' === w.node && 'sgsCustomCss' === w.attr ), 'the heading hidden below 1260 keeps its own rule' );
+} );

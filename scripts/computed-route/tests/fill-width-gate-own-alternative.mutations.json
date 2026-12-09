@@ -28,5 +28,17 @@
 		"find": "how = `${ how }, ${ t }px snapped to the ${ snapped.tier }px tier`;",
 		"replace": "",
 		"why": "the note does not say it snapped"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "\t\tconst up = gateAbove( n );\n",
+		"replace": "\t\tconst up = null === n.parent ? null : gate.get( n.parent );\n",
+		"why": "only the immediate parent's gate is compared, so a node under a placed block is flagged again"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "\t\t\tif ( gate.get( p.index ) ) {\n\t\t\t\treturn gate.get( p.index );\n\t\t\t}\n",
+		"replace": "\t\t\treturn gate.get( p.index );\n",
+		"why": "the walk stops at the parent whatever its gate"
 	}
 ]

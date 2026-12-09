@@ -17,7 +17,7 @@
 //      sgsHideOnTablet, sgsHideOnDesktop; the block must hold them, by the framework DB);
 //   5. otherwise a bounded `@media` rule in the block's Additional CSS (`sgsCustomCss`, scoped to the instance by
 //      includes/custom-css.php), with the scope key `sgsCustomCssId` and the label `sgsCustomCssNote` naming the rule.
-// A skeleton node whose parent is gated the same way is not written again (the parent hides it). Both branches of a width
+// A skeleton node whose nearest gated ancestor is gated the same way is not written again (the ancestor hides it). Both branches of a width
 // alternative are nodes of the skeleton, each hidden on the other's widths. A condition whose width part is only part of the
 // condition (`partial`) hides only where its width part is false.
 
@@ -411,9 +411,20 @@ export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads =
 		return out;
 	}
 	const gate = placedChildWidening( nodes, facts, rootComponent, reads );
+	// The gate of the nearest ancestor node that has one: a block placed between (a WooCommerce filter block holding the draft's group
+	// headings) has no draft element and no gate of its own, and the gated ancestor above it hides what it holds.
+	const byIndex = new Map( nodes.map( ( n ) => [ n.index, n ] ) );
+	const gateAbove = ( n ) => {
+		for ( let p = byIndex.get( n.parent ); p; p = byIndex.get( p.parent ) ) {
+			if ( gate.get( p.index ) ) {
+				return gate.get( p.index );
+			}
+		}
+		return null;
+	};
 	for ( const n of nodes ) {
 		const at = gate.get( n.index );
-		const up = null === n.parent ? null : gate.get( n.parent );
+		const up = gateAbove( n );
 		const node = flat[ n.index ];
 		const mark = n.node.ownAlternativeBelow ?? node.ownAlternativeBelow;
 		const ref = refOf( node );
