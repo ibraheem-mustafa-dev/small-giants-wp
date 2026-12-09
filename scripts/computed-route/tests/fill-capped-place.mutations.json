@@ -13,9 +13,21 @@
 	},
 	{
 		"file": "lib/fill-capped-place.mjs",
-		"find": " || /(?:flex|grid)$/.test( String( parentDisplay ?? '' ) ) )",
-		"replace": " )",
-		"why": "a flex or grid parent's item is moved off the parent's own alignment"
+		"find": "export const laysOut = ( parentDisplay ) => /(?:flex|grid)$/.test( String( parentDisplay ?? '' ) );",
+		"replace": "export const laysOut = ( parentDisplay ) => false;",
+		"why": "an item of a flex or grid parent takes the position setting's left"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "const own = places.some( ( p ) => p.laid && 'left' === p.place ) ? null : placeSetting( st.db, rec.name );",
+		"replace": "const own = placeSetting( st.db, rec.name );",
+		"why": "a flex item at the start takes margin-inline 0 auto, which takes the free space"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "const own = places.some( ( p ) => p.laid && 'left' === p.place ) ? null : placeSetting( st.db, rec.name );",
+		"replace": "const own = places.some( ( p ) => p.laid ) ? null : placeSetting( st.db, rec.name );",
+		"why": "an item a flex parent pushes to the end loses the position setting"
 	},
 	{
 		"file": "lib/fill-capped-place.mjs",
@@ -132,9 +144,9 @@
 		"why": "a parent above is never apart"
 	},
 	{
-		"file": "lib/fill-held.mjs",
-		"find": "a.y + a.h <= b.y",
-		"replace": "a.y + a.h < b.y",
-		"why": "boxes touching along an edge share area"
+		"file": "lib/fill-capped-place.mjs",
+		"find": "places.some( ( p ) => p.laid && 'left' === p.place )",
+		"replace": "places.every( ( p ) => p.laid && 'left' === p.place )",
+		"why": "one device placed by its parent takes the position setting"
 	}
 ]

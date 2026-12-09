@@ -2,7 +2,7 @@
 // answered with the draft's own place, per device, through Fill with the real framework database.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placeAt, placeSetting } from '../lib/fill-capped-place.mjs';
+import { placeAt, placeSetting, laysOut } from '../lib/fill-capped-place.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
@@ -23,7 +23,7 @@ function run( margins, { block = 'sgs/text', parent = 'block', effects = [ '|mar
 	const snap = ( styles, rect ) => ( { rect, styles: { ...DEFAULT, ...styles }, layoutDisplay: styles.display ?? 'block', layoutChildren: 1 } );
 	const widths = Object.fromEntries( THREE.map( ( w ) => {
 		const m = margins( w );
-		return [ w, { '0:': snap( { display: parent }, { x: 0, ...parentAt, w } ), '1:': { ...snap( { 'max-width': '300px', 'margin-left': m.left, 'margin-right': m.right }, { x: parseFloat( m.left ), y: 0, w: 300, h: 100 } ), ...( undefined === inFlow ? {} : { inFlow } ) } } ];
+		return [ w, { '0:': snap( { display: 'function' === typeof parent ? parent( w ) : parent }, { x: 0, ...parentAt, w } ), '1:': { ...snap( { 'max-width': '300px', 'margin-left': m.left, 'margin-right': m.right }, { x: parseFloat( m.left ), y: 0, w: 300, h: 100 } ), ...( undefined === inFlow ? {} : { inFlow } ) } } ];
 	} ) );
 	const declared = Object.fromEntries( THREE.map( ( w ) => [ w, { '1:': { 'max-width': '300px', ...( margins( w ).declared || {} ) } } ] ) );
 	const cal = { 'sgs/container': calOf( 'sgs/container', [ '|margin' ] ), [ block ]: calOf( block, effects ) };
@@ -61,11 +61,26 @@ test( 'MUST FAIL: a block with no position setting takes 0 side margins, and wit
 	assert.deepEqual( none.unmapped.filter( ( u ) => /^no-setting: maxWidth centres the capped box and no setting of sgs\/info-box places it at the left edge/.test( u.reason ) ).map( ( u ) => u.property ), [ 'margin-left', 'margin-right' ] );
 } );
 
-test( 'negative controls: a centred box, one a flex or grid parent places, a cap that centres nothing and a box with its own margins are left alone', () => {
+test( "MUST FAIL: a capped item a flex or grid parent places at the start takes 0px margins, never the cap's centring or the position setting's left", () => {
+	for ( const parent of [ 'flex', 'grid', 'inline-flex' ] ) {
+		const box = run( flush, { block: 'sgs/container', parent } ).box;
+		assert.deepEqual( [ box.margin.desktop?.left ?? box.margin.left, box.margin.desktop?.right ?? box.margin.right ], [ '0px', '0px' ], parent );
+		const text = run( flush, { parent } ).box;
+		assert.equal( 'maxWidthAlign' in text, false, `${ parent }: the position setting's left takes the free space on the right` );
+		assert.deepEqual( [ text.margin.desktop?.left ?? text.margin.left, text.margin.desktop?.right ?? text.margin.right ], [ '0px', '0px' ], parent );
+	}
+	// A parent that lays the box out at one device only still rules out the position setting's left there.
+	const mixed = run( flush, { parent: ( w ) => ( 375 === w ? 'flex' : 'block' ) } ).box;
+	assert.equal( 'maxWidthAlign' in mixed, false );
+	assert.equal( mixed.margin.desktop?.left ?? mixed.margin.left, '0px' );
+	// Negative controls: an item the draft centres or pushes to the end in a flex parent keeps the setting's own place.
+	assert.equal( 'maxWidthAlign' in run( () => auto( '37px' ), { parent: 'flex' } ).box, false );
+	assert.deepEqual( run( end, { parent: 'flex' } ).box.maxWidthAlign, { desktop: 'right' } );
+} );
+
+test( 'negative controls: a centred box, a cap that centres nothing and a box with its own margins are left alone', () => {
 	assert.equal( 'maxWidthAlign' in run( () => auto( '37px' ) ).box, false );
 	assert.equal( 'maxWidthAlign' in run( () => auto( '0px' ) ).box, false, 'a cap that does not bind at a width still centres by its auto margins' );
-	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex' } ).box, false );
-	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'grid' } ).box, false );
 	assert.equal( 'maxWidthAlign' in run( flush, { effects: [] } ).box, false );
 	assert.equal( 'maxWidthAlign' in run( () => ( { left: '20px', right: '0px', declared: { 'margin-left': '20px' } } ) ).box, false );
 	assert.equal( 'maxWidthAlign' in run( ( w ) => ( 1440 === w ? { left: '20px', right: '0px', declared: { 'margin-left': '20px' } } : flush() ) ).box, false, 'margins the look pass wrote for one device hold the others too' );
@@ -76,7 +91,11 @@ test( 'placeAt and placeSetting: what the draft shows and the setting that holds
 	assert.equal( placeAt( { snap: snap( '40px', '40px' ), parentDisplay: 'block' } ), 'centre', 'equal margins centre, declared or not' );
 	assert.equal( placeAt( { snap: snap( '40px', '0px' ), parentDisplay: 'block' } ), null, 'a plain left margin is no place' );
 	assert.equal( placeAt( { snap: { missing: true }, parentDisplay: 'block' } ), null );
-	assert.equal( placeAt( { snap: snap( '0px', '0px' ), parentDisplay: 'inline-flex' } ), null );
+	assert.equal( placeAt( { snap: snap( '0px', '0px' ) } ), 'left', "the parent's display no longer hides the place" );
+	assert.equal( laysOut( 'inline-flex' ), true );
+	assert.equal( laysOut( 'grid' ), true );
+	assert.equal( laysOut( 'block' ), false );
+	assert.equal( laysOut( undefined ), false );
 	assert.deepEqual( placeSetting( db, 'sgs/text' ), { attr: 'maxWidthAlign', words: { left: 'left', centre: 'centre', right: 'right' } } );
 	assert.equal( placeSetting( db, 'sgs/container' ), null );
 	assert.equal( placeSetting( db, 'sgs/accordion' ), null, 'a position setting of an inner part never places the root' );
@@ -89,8 +108,11 @@ test( "MUST FAIL: a capped box read from another copy's element, outside its par
 	for ( const parentAt of [ { y: -200, h: 60 }, { x: 2000, y: 0, h: 400 }, { x: -3000, y: 0, h: 400 } ] ) {
 		assert.deepEqual( run( flush, { parent: 'flex', parentAt } ).box.maxWidthAlign, { desktop: 'left' }, `apart on any side: ${ JSON.stringify( parentAt ) }` );
 	}
-	// Negative controls: a flex parent sharing area with the box still places it, as it does an out-of-flow box or with no size.
-	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 50, h: 10 } } ).box, false, 'a parent sharing area holds the box' );
+	// Negative controls: a flex parent sharing area with the box still places it (0px margins, never the position setting), as it
+	// does an out-of-flow box or with no size.
+	const placed = run( flush, { parent: 'flex', parentAt: { y: 50, h: 10 } } ).box;
+	assert.equal( 'maxWidthAlign' in placed, false, 'a parent sharing area holds the box' );
+	assert.equal( placed.margin.desktop?.left ?? placed.margin.left, '0px' );
 	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 100, h: 60 } } ).box, true, "a parent that only touches the box's edge shares no area" );
 	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 600, h: 60 }, inFlow: false } ).box, false, 'a box out of flow may sit outside its parent, which still lays it out' );
 	assert.equal( 'maxWidthAlign' in run( flush, { parent: 'flex', parentAt: { y: 600, h: 0 } } ).box, false, 'a parent with no size is never apart' );

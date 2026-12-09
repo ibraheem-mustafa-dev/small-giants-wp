@@ -5,9 +5,13 @@
 //   centre  both side margins are `auto`, or equal and above 0: the cap's own centring already shows it;
 //   left    both side margins are 0 in a block-flow parent;
 //   right   the left margin is `auto` and the right is not.
-// A flex or grid parent places its items itself, so a box in one is left alone, as is a node whose side margins were written.
-// The place goes to the block's own position setting (a `margin-inline` setting on the root whose values name the sides), else
-// to the block's margin sides through the resolver; with neither it is an unmapped row naming the cap, never a silent `equal`.
+// A box in a flex or grid parent is judged too: automatic margins take the free space before the parent's own alignment does,
+// so the cap's centring moves an item its parent placed (a header's text box beside its button, pushed to the middle of a
+// space-between row). There the draft's 0px margins leave the item to its parent, and they are written as 0px margins: a
+// position setting's `left` (`margin-inline: 0 auto`) would take the free space on the right instead. A node whose side
+// margins were written is left alone. Otherwise the place goes to the block's own position setting (a `margin-inline` setting
+// on the root whose values name the sides), else to the block's margin sides through the resolver; with neither it is an
+// unmapped row naming the cap, never a silent `equal`.
 import { blockSchema } from './resolve.mjs';
 import { resolveProperty } from './fill-prop.mjs';
 import { elementContext } from './fill-held.mjs';
@@ -21,9 +25,12 @@ const WORDS = { left: /^(?:left|start)$/, centre: /^cent(?:re|er)$/, right: /^(?
 // Whether a written setting of the block's root switches side margins on beside what it was written for.
 const centres = ( c ) => !! c && /^max-width$/.test( String( c.property ) ) && ! c.state && ( c.slots || [ c.slot ] ).includes( '' ) && ( c.effects || [] ).some( ( e ) => /^\|margin(?:-inline)?$/.test( String( e ) ) );
 
-// The place the draft gives the box at a width, or null: not drawn, placed by a flex or grid parent, or not decidable.
-export function placeAt( { snap, declared = null, parentDisplay } ) {
-	if ( ! snap || snap.missing || /(?:flex|grid)$/.test( String( parentDisplay ?? '' ) ) ) {
+// Whether a parent display lays its children out as flex or grid items.
+export const laysOut = ( parentDisplay ) => /(?:flex|grid)$/.test( String( parentDisplay ?? '' ) );
+
+// The place the draft gives the box at a width, or null: not drawn, or not decidable.
+export function placeAt( { snap, declared = null } ) {
+	if ( ! snap || snap.missing ) {
 		return null;
 	}
 	const [ left, right ] = SIDES.map( ( p ) => ( { auto: 'auto' === String( declared?.[ p ] ?? '' ).trim(), px: parseFloat( snap.styles?.[ p ] ) } ) );
@@ -57,7 +64,7 @@ export function placeCapped( st, rec, ref, cal ) {
 	if ( ! st.db || ! root || ! cap || mine.some( ( w ) => SIDES.includes( w.prop ) ) ) {
 		return [];
 	}
-	const places = TIERS.map( ( [ tier, w ] ) => ( { tier, w, place: placeAt( { snap: st.reads.widths?.[ w ]?.[ root.id ], declared: st.reads.declared?.[ w ]?.[ root.id ], parentDisplay: elementContext( st, rec, root, w ).parentDisplay } ) } ) ).filter( ( p ) => p.place );
+	const places = TIERS.map( ( [ tier, w ] ) => ( { tier, w, laid: laysOut( elementContext( st, rec, root, w ).parentDisplay ), place: placeAt( { snap: st.reads.widths?.[ w ]?.[ root.id ], declared: st.reads.declared?.[ w ]?.[ root.id ] } ) } ) ).filter( ( p ) => p.place );
 	if ( places.every( ( p ) => 'centre' === p.place ) ) {
 		return [];
 	}
@@ -66,7 +73,8 @@ export function placeCapped( st, rec, ref, cal ) {
 	const withdraw = () => {
 		st.out.settled = ( st.out.settled || [] ).filter( ( s ) => ! ( s.node === ref && '' === s.slot && SIDES.includes( s.property ) && 'equal' === s.reason ) );
 	};
-	const own = placeSetting( st.db, rec.name );
+	// An item its flex or grid parent places at the start takes 0px margins, never the position setting's `left`.
+	const own = places.some( ( p ) => p.laid && 'left' === p.place ) ? null : placeSetting( st.db, rec.name );
 	if ( own ) {
 		// A tier takes a value only where it differs from the wider one's; the widest shows the cap's own centring.
 		const value = {};
