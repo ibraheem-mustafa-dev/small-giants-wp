@@ -140,7 +140,7 @@
         },
         {
           "key": "chip",
-          "label": "Chip",
+          "label": "Chips",
           "slug": "chip",
           "packSize": false,
           "variesBy": null,
@@ -175,6 +175,75 @@
             }
           ],
           "default": "Milk choc"
+        }
+      ],
+      "picks": [
+        {
+          "key": "flav",
+          "label": "Flavours",
+          "slug": "flavour",
+          "options": [
+            {
+              "value": "vanilla",
+              "term": "Vanilla",
+              "swatch": "#F6E7B8"
+            },
+            {
+              "value": "chocolate",
+              "term": "Chocolate",
+              "swatch": "#5A3522"
+            },
+            {
+              "value": "strawberry",
+              "term": "Strawberry",
+              "swatch": "#E8505B"
+            },
+            {
+              "value": "mango",
+              "term": "Mango",
+              "swatch": "#F5A623"
+            },
+            {
+              "value": "banana",
+              "term": "Banana",
+              "swatch": "#F4D35E"
+            },
+            {
+              "value": "coffee",
+              "term": "Coffee",
+              "swatch": "#8A5A3B"
+            },
+            {
+              "value": "mint",
+              "term": "Mint",
+              "swatch": "#8FD1A8"
+            },
+            {
+              "value": "caramel",
+              "term": "Caramel",
+              "swatch": "#C98A3A"
+            },
+            {
+              "value": "coconut",
+              "term": "Coconut",
+              "swatch": "#FFFFFF"
+            },
+            {
+              "value": "pistachio",
+              "term": "Pistachio",
+              "swatch": "#9DBF6B"
+            },
+            {
+              "value": "honey",
+              "term": "Honey",
+              "swatch": "#E8B230"
+            }
+          ],
+          "least": 1,
+          "most": 3,
+          "overflow": "replace",
+          "startWith": "Strawberry",
+          "share": "equal"
         }
       ],
       "variations": [
@@ -625,11 +694,6 @@
       "draftId": "*",
       "kind": "facet",
       "detail": "the filter on \"occ\" meets \"hospital\" on products, which the filter's own list offers no choice for; it is not written as terms"
-    },
-    {
-      "draftId": "zookies",
-      "kind": "multi-choice",
-      "detail": "choice \"flav\" lets the shopper pick several of Vanilla, Chocolate, Strawberry, Mango, Banana, Coffee, Mint, Caramel, Coconut, Pistachio, Honey: a WooCommerce variation holds one value per attribute, so it needs a product add-ons field; recorded, not built"
     },
     {
       "draftId": "zookies",
