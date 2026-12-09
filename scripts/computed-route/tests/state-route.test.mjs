@@ -2,7 +2,7 @@
 // stage's visit, Fill's draft url and site-run's reach all carry a `#@state/page=<route>` fragment that is set on the live
 // logic after the entry loads. Fixture tests/fixtures/state-route/ is a state-page export (go(page) over three sc-if pages)
 // with the real runtime; its replay HAR is recorded once into the OS temp folder (the first run needs the network). Hash and
-// files drafts keep their URLs. Each test MUST FAIL when its rule breaks (tests/fixtures/state-route/mutations.json).
+// files drafts keep their URLs. Each test MUST FAIL when its rule breaks (tests/fixtures/state-route-mutations.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
@@ -204,17 +204,31 @@ test( 'MUST FAIL (c, live): Fill reads a state-page draft at its route through t
 
 // A page that answers the runtime's questions from a script: what `location.hash` is, whether the draft is mounted, and the
 // value its state holds after a set (`taken`), with `instances` live copies of the router's component.
-const stubPage = ( { hash = '', instances = 1, taken = ( v ) => v, mounted = true, log = [] } ) => ( {
-	waitForFunction: async () => {},
+// `up( loads )`: whether the runtime has mounted on the page's nth load (the mount wait times out when it has not); `instances`
+// may be a function of the load too.
+const stubPage = ( { hash = '', instances = 1, taken = ( v ) => v, mounted = true, log = [], up = () => true } ) => {
+	let loads = 1;
+	const live = () => ( 'function' === typeof instances ? instances( loads ) : instances );
+	return {
+	waitForFunction: async () => {
+		if ( ! up( loads ) ) {
+			throw new Error( 'Timeout 30000ms exceeded.' );
+		}
+	},
 	waitForTimeout: async () => {},
+	waitForLoadState: async () => {},
+	reload: async () => {
+		loads++;
+		log.push( [ 'reload' ] );
+	},
 	evaluate: async ( fn, arg ) => {
 		const text = String( fn );
 		if ( arg?.op === 'set' ) {
 			log.push( [ 'set', arg.comp, arg.patch ] );
-			return instances;
+			return live();
 		}
 		if ( arg?.op === 'get' ) {
-			return instances ? [ taken( log.findLast( ( l ) => 'set' === l[ 0 ] )?.[ 2 ].page ) ] : [];
+			return live() ? [ taken( log.findLast( ( l ) => 'set' === l[ 0 ] )?.[ 2 ].page ) ] : [];
 		}
 		if ( text.includes( '__dcRootName' ) ) {
 			return 'Home';
@@ -228,7 +242,8 @@ const stubPage = ( { hash = '', instances = 1, taken = ( v ) => v, mounted = tru
 		}
 		return text.includes( '#dc-root' ) ? mounted : 0;
 	},
-} );
+	};
+};
 
 test( 'MUST FAIL: a route the logic did not take, or one that drew nothing, is a named refusal and applyStateRoute throws it', async () => {
 	const log = [];
@@ -243,6 +258,29 @@ test( 'MUST FAIL: a route the logic did not take, or one that drew nothing, is a
 	await assert.rejects( applyStateRoute( stubPage( { hash: '#@state/page=shop', instances: 0 } ) ), /state route shop was not reached/ );
 	assert.equal( ( await applyStateRoute( stubPage( { hash: '#@state/page=shop' } ) ) ).ok, true );
 	assert.equal( await applyStateRoute( stubPage( { hash: '#/shop' } ) ), null, 'a hash route is left to the draft' );
+} );
+
+// The shop Fill of a busy run failed at its third width with "Root has no live instance": the page's runtime (React and Babel from
+// a CDN) had not mounted, which a blocked CDN reproduces exactly. A page whose runtime mounted nothing is loaded once more.
+test( 'MUST FAIL: a page whose runtime mounted nothing is loaded once more and its route reached; one that never mounts names the runtime', async () => {
+	const log = [];
+	const mended = await applyStateRoute( stubPage( { hash: '#@state/page=shop', log, up: ( n ) => n > 1, instances: ( n ) => ( n > 1 ? 1 : 0 ) } ) );
+	assert.deepEqual( [ mended.ok, mended.reloaded ], [ true, true ], 'the second load reaches the route' );
+	assert.deepEqual( log.map( ( l ) => l[ 0 ] ), [ 'set', 'reload', 'set' ] );
+	const never = [];
+	await assert.rejects( applyStateRoute( stubPage( { hash: '#@state/page=shop', log: never, up: () => false, instances: 0 } ) ), /shop was not reached after loading the page again: the draft's runtime mounted nothing/ );
+	assert.equal( never.filter( ( l ) => 'reload' === l[ 0 ] ).length, 1, 'loaded again once, never in a loop' );
+	const blank = await openStateRoute( stubPage( { up: () => false, instances: 0 } ), { route: 'shop', timeout: 500 } );
+	assert.deepEqual( [ blank.ok, blank.mounted ], [ false, false ] );
+	assert.match( blank.reason, /runtime mounted nothing within 500ms/ );
+} );
+
+test( 'negative control: a mounted page with no instance of the component is refused at once, with no new load', async () => {
+	const log = [];
+	await assert.rejects( applyStateRoute( stubPage( { hash: '#@state/page=shop', log, instances: 0 } ) ), /state route shop was not reached: Home has no live instance to set page=shop on/ );
+	assert.deepEqual( log.map( ( l ) => l[ 0 ] ), [ 'set' ], 'a mounted page is not loaded again' );
+	const ok = await applyStateRoute( stubPage( { hash: '#@state/page=shop', log: [] } ) );
+	assert.equal( ok.reloaded, undefined, 'a route reached on the first load is not loaded again' );
 } );
 
 test( 'MUST FAIL: moveToHash sets a state route through the logic and any other hash through location.hash', async () => {

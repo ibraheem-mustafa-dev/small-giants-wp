@@ -35,15 +35,18 @@ export const isStatePage = ( routing ) => 'state-page' === routing?.adapter;
 // In-page: whether the runtime has mounted a component the draft's logic can be set on.
 const mounted = () => !! document.querySelector( '#dc-root [data-dc-tpl]' ) && !! document.querySelector( '.sc-host' );
 
-// Puts the entry component in `{ key: route }` on an open draft page and judges it: { ok, reached, reason }. `ok` when an
+// Puts the entry component in `{ key: route }` on an open draft page and judges it: { ok, reached, mounted, reason }. `ok` when an
 // instance was reached, its state then holds the route and the runtime still has a rendered tree (a route the draft cannot
-// draw leaves a named reason, never a silent entry page).
+// draw leaves a named reason, never a silent entry page). `mounted` is false when the runtime mounted nothing within `timeout`
+// and no instance was reached: the page's runtime never ran (a script it loads from its CDN failed), which a new load can mend.
 export async function openStateRoute( page, { key = PAGE_KEY, route, component = null, timeout = 30000 } ) {
-	await page.waitForFunction( mounted, null, { timeout } ).catch( () => {} );
+	const up = await page.waitForFunction( mounted, null, { timeout } ).then( () => true, () => false );
 	component ??= await page.evaluate( () => ( 'function' === typeof window.__dcRootName ? window.__dcRootName() : null ) ) ?? ROOT_HOST;
 	const reached = await setDraftState( page, { component, keys: { [ key ]: route } } );
 	if ( ! reached ) {
-		return { ok: false, reached: 0, reason: `${ component } has no live instance to set ${ key }=${ route } on` };
+		return up
+			? { ok: false, reached: 0, mounted: true, reason: `${ component } has no live instance to set ${ key }=${ route } on` }
+			: { ok: false, reached: 0, mounted: false, reason: `the draft's runtime mounted nothing within ${ timeout }ms, so ${ component } has no live instance to set ${ key }=${ route } on (a script the draft loads, such as its runtime from a CDN, failed or did not run)` };
 	}
 	await settleAnimations( page, { floor: 400, cap: 3000 } );
 	const now = await readDraftState( page, { component, key } );
@@ -57,15 +60,22 @@ export async function openStateRoute( page, { key = PAGE_KEY, route, component =
 }
 
 // Applies the state route the page's own address carries (a no-op, `null`, without one); throws when the route is not
-// reached, which every caller already records as that visit's gap row.
+// reached, which every caller already records as that visit's gap row. A page whose runtime mounted nothing is loaded once
+// more (its address keeps the route) before the route is judged again: one failed CDN script on a busy machine otherwise
+// fails a whole Fill read, and a draft that never mounts still throws, naming the runtime.
 export async function applyStateRoute( page, { timeout } = {} ) {
 	const at = parseStateHash( await page.evaluate( () => location.hash ) );
 	if ( ! at ) {
 		return null;
 	}
-	const r = await openStateRoute( page, { ...at, timeout } );
+	let r = await openStateRoute( page, { ...at, timeout } );
+	if ( ! r.ok && false === r.mounted ) {
+		await page.reload( { waitUntil: 'load' } );
+		await page.waitForLoadState( 'networkidle' ).catch( () => {} );
+		r = { ...await openStateRoute( page, { ...at, timeout } ), reloaded: true };
+	}
 	if ( ! r.ok ) {
-		throw new Error( `state route ${ at.route } was not reached: ${ r.reason }` );
+		throw new Error( `state route ${ at.route } was not reached${ r.reloaded ? ' after loading the page again' : '' }: ${ r.reason }` );
 	}
 	return r;
 }
