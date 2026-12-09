@@ -292,28 +292,45 @@
 					]
 				},
 				"radioCards": {
-					"from": "page",
-					"match": {
-						"tag": [
-							"button",
-							"label"
-						],
-						"repeats": true,
-						"hasAll": [
-							{
-								"text": "currency"
-							},
-							{
-								"square": true,
-								"text": "none"
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"button",
+									"label"
+								],
+								"repeats": true,
+								"hasAll": [
+									{
+										"text": "currency"
+									},
+									{
+										"square": true,
+										"text": "none"
+									}
+								],
+								"inside": {
+									"tag": [
+										"fieldset"
+									]
+								}
 							}
-						],
-						"inside": {
-							"tag": [
-								"fieldset"
-							]
+						},
+						{
+							"from": "optionCards",
+							"self": true,
+							"match": {
+								"hasMany": {
+									"match": {
+										"ownText": true,
+										"text": "words"
+									},
+									"atLeast": 2
+								}
+							}
 						}
-					}
+					]
 				},
 				"entryControls": {
 					"from": "page",
@@ -361,16 +378,35 @@
 					}
 				},
 				"placeOrder": {
-					"from": "page",
-					"match": {
-						"tag": [
-							"button"
-						],
-						"type": [
-							"submit"
-						]
-					},
-					"pick": "last"
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"button"
+								],
+								"type": [
+									"submit"
+								]
+							},
+							"pick": "last"
+						},
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"button"
+								],
+								"boxed": true,
+								"afterAnchor": "fields",
+								"notInAnchor": "summary",
+								"not": {
+									"inAnchor": "optionCards"
+								}
+							},
+							"pick": "last"
+						}
+					]
 				},
 				"checkoutLink": {
 					"from": "summary",
@@ -610,15 +646,31 @@
 					"sameAs": "delivery-card-title"
 				},
 				"delivery-card-description": {
-					"from": "radioCards",
-					"match": {
-						"ownText": true,
-						"text": "words"
-					},
-					"perRoot": true,
-					"pick": {
-						"index": 1
-					}
+					"any": [
+						{
+							"from": "radioCards",
+							"match": {
+								"ownText": true,
+								"text": "words",
+								"not": {
+									"firstSibling": true
+								}
+							},
+							"perRoot": true,
+							"pick": "last"
+						},
+						{
+							"from": "radioCards",
+							"match": {
+								"ownText": true,
+								"text": "words"
+							},
+							"perRoot": true,
+							"pick": {
+								"index": 1
+							}
+						}
+					]
 				},
 				"shipping-description": {
 					"sameAs": "delivery-card-description"
@@ -1054,21 +1106,37 @@
 					"rel": "wrapper"
 				},
 				"terms": {
-					"from": "page",
-					"match": {
-						"tag": [
-							"div",
-							"p"
-						],
-						"ownText": true,
-						"text": "words",
-						"has": {
-							"tag": [
-								"a"
-							]
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"div",
+									"p"
+								],
+								"ownText": true,
+								"text": "words",
+								"has": {
+									"tag": [
+										"a"
+									]
+								},
+								"followsAnchor": "placeOrder"
+							}
 						},
-						"followsAnchor": "placeOrder"
-					}
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"div",
+									"p"
+								],
+								"ownText": true,
+								"text": "words",
+								"followsAnchor": "placeOrder"
+							}
+						}
+					]
 				},
 				"summary-edit": {
 					"from": "summary",

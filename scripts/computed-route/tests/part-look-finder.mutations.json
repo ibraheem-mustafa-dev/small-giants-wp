@@ -10,5 +10,29 @@
 		"find": "\"from\": \"addToCart\",",
 		"replace": "\"from\": \"page\",",
 		"why": "the icon locator looks anywhere on the page, not only inside the add-to-cart button"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"notInAnchor\": \"summary\",",
+		"replace": "",
+		"why": "a boxed button in the order summary can stand in for the pay button"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"pick\": \"last\"\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"checkoutLink\"",
+		"replace": "\"pick\": \"first\"\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"checkoutLink\"",
+		"why": "the first boxed button after a field is taken for the pay button"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"from\": \"optionCards\",\n\t\t\t\t\t\t\t\"self\": true,",
+		"replace": "\"from\": \"optionCards\",\n\t\t\t\t\t\t\t\"self\": false,",
+		"why": "unmarked delivery cards are searched inside, not taken themselves"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"not\": {\n\t\t\t\t\t\t\t\t\t\"firstSibling\": true\n\t\t\t\t\t\t\t\t}",
+		"replace": "\"not\": {\n\t\t\t\t\t\t\t\t\t\"firstSibling\": false\n\t\t\t\t\t\t\t\t}",
+		"why": "the description is taken from the first words of a row, the title"
 	}
 ]

@@ -313,3 +313,34 @@ test( 'MUST FAIL: a bare amount outside every control and repeated card is a loo
 	assert.deepEqual( ( await locateIn( page( '<p>From <span>£9.50</span></p>' ), 'buybox', extra ) )[ 'loose-price' ].map( ( i ) => i.text ), [ '£9.50' ] );
 	assert.deepEqual( ( await locateIn( page( '' ), 'buybox', extra ) )[ 'loose-price' ], [], 'prices only inside the controls and the cards' );
 } );
+
+// A checkout whose delivery choices are plain cards (no radio mark, the price words beside the title in a head row, the description set
+// straight in the card) and whose pay button is a button with no submit type, followed by a line of small print with no link.
+test( 'MUST FAIL: unmarked delivery cards, a pay button with no submit type and the small print after it are located', async () => {
+	const field = '<input type="email" autocomplete="email" style="border:1px solid #ccc">';
+	const card = ( title, price, words ) => `<button type="button" style="text-align:left;border:1px solid #ccc"><span style="display:flex;justify-content:space-between"><span>${ title }</span><span>${ price }</span></span><span style="display:block">${ words }</span></button>`;
+	const page = ( pay, link = '' ) => `<!doctype html><body><main style="display:grid;grid-template-columns:1fr 300px"><div style="display:flex;flex-direction:column;gap:40px">
+		<section><h2>Contact</h2>${ field }${ link }</section>
+		<section><h2>Delivery</h2><div>${ card( 'Post it', 'Free', 'Tracked, two days.' ) }${ card( 'Collect', 'Free', 'Fitted in person.' ) }</div></section>
+		<section><h2>Payment</h2><input inputmode="numeric" style="border:1px solid #ccc">${ pay }<p>Secure payment, held privately.</p></section>
+	</div><aside>${ LINE( 'Item A', 'Large', '£10.00' ) }${ LINE( 'Item B', 'Small', '£5.00' ) }<div><span>Total</span><b>£15.00</b></div><button style="background:#000;color:#fff">Edit</button></aside></main></body>`;
+	const r = await locate( page( '<button style="background:#141414;color:#fff;width:100%"><span>Pay now</span><span>£10.00</span></button>', '<button style="background:none;border:0;border-bottom:1px solid #000">Sign in</button>' ) );
+	assert.deepEqual( r.option.map( ( i ) => i.tag ), [ 'button', 'button' ] );
+	assert.deepEqual( r[ 'delivery-card-title' ].map( ( i ) => i.text ), [ 'Post it', 'Collect' ] );
+	assert.deepEqual( r[ 'delivery-card-description' ].map( ( i ) => i.text ), [ 'Tracked, two days.', 'Fitted in person.' ] );
+	assert.deepEqual( r[ 'place-order' ].map( ( i ) => i.tag ), [ 'button' ] );
+	assert.match( r[ 'place-order' ][ 0 ].text, /^Pay now/ );
+	assert.deepEqual( r.terms.map( ( i ) => i.text ), [ 'Secure payment, held privately.' ] );
+	// Negative controls: a page with no boxed button after its fields has no pay button (the order summary's button never stands in),
+	// and so no small print after one.
+	const none = await locate( page( '<button style="background:none;border:0">Pay now</button>' ) );
+	assert.deepEqual( none[ 'place-order' ], [] );
+	assert.deepEqual( none.terms, [] );
+} );
+
+test( 'a card whose title and description stack in one box beside its price keeps the description as its second line of words', async () => {
+	const stacked = '<!doctype html><body><form><fieldset><legend>Delivery</legend><label><input type="radio" name="d"><span><span>Tracked 48</span><span>Two days.</span></span><b>£3.95</b></label><label><input type="radio" name="d"><span><span>Tracked 24</span><span>Next day.</span></span><b>£5.45</b></label></fieldset></form></body>';
+	const r = await locate( stacked );
+	assert.deepEqual( r[ 'delivery-card-title' ].map( ( i ) => i.text ), [ 'Tracked 48', 'Tracked 24' ] );
+	assert.deepEqual( r[ 'delivery-card-description' ].map( ( i ) => i.text ), [ 'Two days.', 'Next day.' ] );
+} );
