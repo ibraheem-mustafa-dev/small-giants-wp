@@ -371,7 +371,7 @@ export function placedChildWidening( nodes, facts, rootComponent = null, reads =
 // lib/fill-resolve.mjs uses; `ledger` holds the new snap entries.
 export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads = null, entries = [], rootComponent = null, date = new Date().toISOString().slice( 0, 10 ), collapse = collapseAttributes(), writes: made = [], thresholds = [] } ) {
 	const out = { writes: [], unmapped: [], notes: [], ledger: [] };
-	if ( ! facts && ! reads && ! nodes.some( ( n ) => n.node.widthShown || n.node.widthVariants ) ) {
+	if ( ! facts && ! reads && ! nodes.some( ( n ) => n.node.widthShown || n.node.widthVariants || n.node.draftBreakpointSnap ) ) {
 		return out;
 	}
 	const gate = placedChildWidening( nodes, facts, rootComponent, reads );
@@ -381,6 +381,9 @@ export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads =
 		const node = flat[ n.index ];
 		const mark = n.node.ownAlternativeBelow ?? node.ownAlternativeBelow;
 		const ref = refOf( node );
+		// A collapse point the skeleton moved to a tier (lib/skeleton-child-slots.mjs::collapsePoint) is a snap like any other.
+		const moved = n.node.draftBreakpointSnap ? snapEntry( { scope, ref, snap: n.node.draftBreakpointSnap, entries: [ ...entries, ...out.ledger ], date } ) : null;
+		moved && out.ledger.push( moved );
 		// The alternative (a drawer) is no sticky column: a marked node is pinned at the desktop tier only, gated or not.
 		const pin = mark ? desktopOnlyPin( node.attributes?.pinEdge ) : null;
 		if ( pin ) {

@@ -12,6 +12,7 @@ import { lintSkeleton } from '../lint.mjs';
 import { inventoryModel } from './skeleton-model.mjs';
 import { listArrangement } from './skeleton-arrangement.mjs';
 import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
+import { shownAt } from './fill-width-gate.mjs';
 import { collapsePoint, childSlots, unitSlots, slideSlots } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { currentSlide } from './skeleton-current-slide.mjs';
@@ -223,9 +224,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// A verdict that is the element's own words drawn by the block (`drawsWords`: a lone label that is a trust bar's item) takes no generic text setting and builds no body block for them.
 		const own = r.rule && ! r.wordsOwn && ( drawn || r.drawsWords || top.attributes?.displayType );
 		const { a, handover, formats = [] } = own ? { a: {}, handover: [] } : contentAttrs( block, e, top );
-		// A navigation block's collapse point is the width the draft shows its navigation at.
-		const collapseAttr = 'nav' === e.tag ? R.navigation?.collapseAttribute?.[ block ] : null;
-		const collapse = collapseAttr ? collapsePoint( { e, states, thresholds } ) : null;
+		// A navigation block's collapse point is the width the draft shows its navigation at; a menu's far half, which has no nav of
+		// its own, takes the width its links are shown at.
+		const collapseAttr = 'nav' === e.tag || r.split ? R.navigation?.collapseAttribute?.[ block ] : null;
+		const collapse = collapseAttr ? collapsePoint( { e, states, thresholds, links: 'nav' === e.tag ? m.kids( e ) : [ e ], shownAt: ( x ) => shownAt( factRecord, view.entry( x )?.template.key )?.shown ?? null } ) : null;
 		// An id the build holds (lib/skeleton-carried.mjs) wins over a decision's own value for the setting; a differing
 		// decision value is never applied and the row's stale note reports it. A carry the build could not make is reported.
 		const { attrs: carry, said, missing } = carriedAttrs( block, e, top );
@@ -363,6 +365,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// below sgs_shop_filter_drawer_breakpoint): a node field, never a block attribute. The width gate (lib/fill-width-gate.mjs)
 		// writes no hide flag on it, and the site build writes the draft's breakpoint (`value`) to the option.
 		r.ownAlternativeBelow && ( node.ownAlternativeBelow = { ...r.ownAlternativeBelow } );
+		// A collapse point moved to a tier: Fill, which knows the node's ref, writes its `breakpoint-snap` ledger entry (lib/fill-width-gate.mjs).
+		collapse?.snap && ( node.draftBreakpointSnap = collapse.snap );
 		// A product tile (rules.productTile) is always one tile of a loop of them (lib/skeleton-product-tile.mjs), placed as its own
 		// card: `loopItem` lets Fill give it the card rules part-look reads on this page's loop (lib/fill-part-look-modes.mjs::loopCard),
 		// so its pickers, badge, price note and button words follow the draft's cards. A draft key, never in the built tree.

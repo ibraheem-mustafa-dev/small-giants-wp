@@ -1,6 +1,8 @@
 // What a block that draws the draft's children itself still needs from them (Spec 48 FR-48-6): the draft elements its
 // recorded child slots are read on, and the width its navigation collapses at. Both are read from the draft's code
 // (the handoff record's states and the inventory's sc-if membership), never from a name.
+import { snapThreshold } from './fill-width-gate.mjs';
+
 const wordsOf = ( s ) => String( s ?? '' ).toLowerCase().split( /[^a-z0-9]+/ ).filter( Boolean );
 const scIfIds = ( e ) => ( e.membership || [] ).filter( ( x ) => 'sc-if' === x.kind ).map( ( x ) => String( x.tpl ) );
 
@@ -178,9 +180,14 @@ const isGlyph = ( x ) => {
 	return square && wordless;
 };
 
-// The width a navigation element collapses at: the one `>= N` width threshold, N a threshold the draft's code uses, of the
-// handoff states whose sc-if shows the element. Returns { value } or { note }.
-export function collapsePoint( { e, states = [], thresholds = [] } ) {
+// The width a navigation collapses at, as its block's own breakpoint (FR-48-50). Read from the one `>= N` width threshold, N a
+// threshold the draft's code uses, of the handoff states whose sc-if shows the element; where none names one, from the width
+// conditions of the links themselves (`links`: the nav's children, or the one link a menu's far half stands at; `shownAt`: an
+// element -> the ranges of widths the draft shows it at, or null when no width condition gates it): every link is shown from N
+// up, and whatever else the nav holds (the draft's own menu button) is shown only below N. A link shown at every width leaves
+// the navigation with no collapse point. N within 5% of a tier is the tier. Returns { value, snap: { draft, tier, distance }
+// when it was snapped } or { note }.
+export function collapsePoint( { e, states = [], thresholds = [], links = [], shownAt = () => null } ) {
 	const ids = new Set( scIfIds( e ) );
 	const found = new Set();
 	for ( const s of states.filter( ( x ) => ( x.sc_if_tpl_ids || [] ).some( ( id ) => ids.has( String( id ) ) ) ) ) {
@@ -189,7 +196,21 @@ export function collapsePoint( { e, states = [], thresholds = [] } ) {
 		const n = t && 'state.w' === t.basis && '>=' === t.op ? Number( t.value ) : Number( /(?:≥|>=)\s*(\d+)/.exec( s.how_to_reach || '' )?.[ 1 ] );
 		thresholds.includes( n ) && found.add( n );
 	}
-	return 1 === found.size ? { value: [ ...found ][ 0 ] } : { note: `${ found.size } width thresholds show this navigation, so no collapse point` };
+	const read = found.size ? null : linksFrom( links.map( shownAt ) );
+	null !== read && found.add( read );
+	if ( 1 !== found.size ) {
+		return { note: `${ found.size } width thresholds show this navigation, so no collapse point` };
+	}
+	const draft = [ ...found ][ 0 ];
+	const snap = snapThreshold( draft );
+	return snap ? { value: snap.tier, snap: { draft, tier: snap.tier, distance: snap.distance } } : { value: draft };
+}
+
+// The one width N the ranges agree on: at least one is [ N, ∞ ) and every other is that range or ends by N. Null otherwise.
+function linksFrom( ranges ) {
+	const from = new Set( ranges.filter( ( r ) => 1 === r?.length && r[ 0 ][ 0 ] > 0 && Infinity === r[ 0 ][ 1 ] ).map( ( r ) => r[ 0 ][ 0 ] ) );
+	const n = 1 === from.size ? [ ...from ][ 0 ] : null;
+	return null !== n && ranges.every( ( r ) => r && ( r[ 0 ]?.[ 0 ] === n || r.every( ( [ , hi ] ) => hi <= n ) ) ) ? n : null;
 }
 
 // draftSlots for one slide of a slider: the slide block's parts read at the elements that print the loop's fields in this slide's

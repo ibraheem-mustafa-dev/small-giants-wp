@@ -1,0 +1,13 @@
+[
+	{ "file": "lib/skeleton-child-slots.mjs", "find": "const read = found.size ? null : linksFrom( links.map( shownAt ) );", "replace": "const read = null;", "why": "the links' own width conditions are not read" },
+	{ "file": "lib/skeleton-child-slots.mjs", "find": "const read = found.size ? null : linksFrom", "replace": "const read = linksFrom", "why": "the links add a second width to the one the states name" },
+	{ "file": "lib/skeleton-child-slots.mjs", "find": "const snap = snapThreshold( draft );", "replace": "const snap = null;", "why": "1060 is written as it is" },
+	{ "file": "lib/skeleton-child-slots.mjs", "find": "ranges.every( ( r ) => r && (", "replace": "ranges.every( ( r ) => ! r || (", "why": "a link shown at every width is ignored" },
+	{ "file": "lib/skeleton-child-slots.mjs", "find": "r.every( ( [ , hi ] ) => hi <= n )", "replace": "true", "why": "an element that stays past the width is ignored" },
+	{ "file": "lib/skeleton-child-slots.mjs", "find": "r[ 0 ][ 0 ] > 0 && Infinity === r[ 0 ][ 1 ]", "replace": "Infinity === r[ 0 ][ 1 ]", "why": "a range from 0 counts as a collapse width" },
+	{ "file": "lib/skeleton-propose.mjs", "find": "'nav' === e.tag || r.split ? R.navigation?.collapseAttribute", "replace": "'nav' === e.tag ? R.navigation?.collapseAttribute", "why": "the far half keeps the block's default" },
+	{ "file": "lib/skeleton-propose.mjs", "find": "collapse?.snap && ( node.draftBreakpointSnap = collapse.snap );", "replace": "", "why": "the skeleton says nothing of the move" },
+	{ "file": "lib/fill-width-gate.mjs", "find": "moved && out.ledger.push( moved );", "replace": "", "why": "Fill records no entry" },
+	{ "file": "lib/fill-width-gate.mjs", "find": "|| n.node.widthVariants || n.node.draftBreakpointSnap )", "replace": "|| n.node.widthVariants )", "why": "a surface with no facts and no reads returns before the entry" },
+	{ "file": "lib/fill-skeleton.mjs", "find": "'draftBreakpointSnap', ", "replace": "", "why": "the mark stays in the built tree" }
+]
