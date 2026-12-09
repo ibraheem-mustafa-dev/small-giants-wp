@@ -145,8 +145,13 @@ export function makeSlotRows( ctx ) {
 		// element; a verdict naming a block that was never built is reported, never merged into another block's settings.
 		r.decidedNote && slotProblems.push( `${ e.key }: ${ r.decidedNote }` );
 		if ( r.decided ) {
-			const target = r.hostLays && host?.e?.key !== r.hostLays ? ctx.nodeOfKey[ r.hostLays ] : host?.node;
-			target ? ( target.decided = { ...target.decided, ...structuredClone( r.decided ) } ) : slotProblems.push( `${ e.key }: its decided settings belong to ${ r.hostLays ?? 'the block that hosts it' }, which has no block in the proposal` );
+			// An edge strip names the block whose border it is (`edgeBorder.host`): its parent, wherever the strip is built from.
+			const lays = r.hostLays ?? r.edgeBorder?.host;
+			const target = lays && host?.e?.key !== lays ? ctx.nodeOfKey[ lays ] : host?.node;
+			target ? ( target.decided = { ...target.decided, ...structuredClone( r.decided ) } ) : slotProblems.push( `${ e.key }: its decided settings belong to ${ lays ?? 'the block that hosts it' }, which has no block in the proposal` );
+			// An edge strip drawn as the host's border (lib/skeleton-edge-border.mjs): the side, its width and the elements whose
+			// padding the strip was drawn over, which Fill shortens by that width (lib/fill-edge-border.mjs).
+			target && r.edgeBorder && ( target.draftEdgeBorder = { side: r.edgeBorder.side, px: r.edgeBorder.px, inset: r.edgeBorder.inset.map( ( k ) => finder( m.byKey[ k ] ) ) } );
 		}
 		// A layer the host takes in as its overlay (`overlay`, lib/skeleton-overlay-layer.mjs): every layer joins the host's
 		// draftOverlay in drawing order, and the last one drawn (the top of the stack) is the overlay slot's draft element.

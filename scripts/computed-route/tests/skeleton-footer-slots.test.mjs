@@ -255,7 +255,8 @@ const GLOW = 'position: absolute; right: -180px; top: -180px; width: 520px; heig
 const onRoot = ( r ) => r.skeleton[ 0 ].innerBlocks.filter( ( n ) => 'sgs/site-footer-row' !== n.name );
 
 test( 'MUST FAIL: a decorative layer the footer root positions stays on the root after the three rows, drawn against the whole footer, not in the bottom row', () => {
-	const r = run( inv( [ posRoot(), layer( 60, 'Root/1#0', BAR ), layer( 61, 'Root/1#0', GLOW, { box: place( 220, -80, 520, 520 ) } ), ...grid(), ...strip( 20, 300, 'Legal' ) ] ) );
+	// The bar stops short of the footer's sides, so it is no edge strip (lib/skeleton-edge-border.mjs): it stays a layer.
+	const r = run( inv( [ posRoot(), layer( 60, 'Root/1#0', BAR, { box: place( 20, 100, 360, 5 ) } ), layer( 61, 'Root/1#0', GLOW, { box: place( 220, -80, 520, 520 ) } ), ...grid(), ...strip( 20, 300, 'Legal' ) ] ) );
 	assert.deepEqual( rows( r ).map( ( n ) => n.name ), [ 'sgs/site-footer-row', 'sgs/site-footer-row', 'sgs/site-footer-row', 'sgs/decorative-image', 'sgs/decorative-image' ], 'the rows, then the layers in document order' );
 	assert.deepEqual( onRoot( r ).map( ( n ) => n.draftRef?.tpl ), [ 'Root/60#0', 'Root/61#0' ] );
 	assert.deepEqual( [ slotOf( r, 'Root/60#0' ), slotOf( r, 'Root/61#0' ) ], [ null, null ], 'no row holds a layer' );

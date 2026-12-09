@@ -213,6 +213,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		}
 		if ( 'remove' === r.action ) {
 			record( e, r );
+			// A removed element whose look its host draws (an edge strip that is the host's border) hands the host its settings.
+			r.decided && hostSlot( e, r );
 			removeSubtree( e, `inside a removed element (${ e.key })` );
 			return null;
 		}

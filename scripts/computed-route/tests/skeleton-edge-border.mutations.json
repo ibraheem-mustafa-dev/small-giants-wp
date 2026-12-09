@@ -1,0 +1,200 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return parts ? v( 'edgeBorder', { action: 'remove', ...parts } ) : null;",
+		"replace": "return null;",
+		"why": "the rule never fires: the bar stays a layer"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "r.decided && hostSlot( e, r );\n",
+		"replace": "",
+		"why": "a removed strip hands its host nothing"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "...( r.edgeBorder ? { edgeBorder: r.edgeBorder } : {} ), ",
+		"replace": "",
+		"why": "the verdict loses its edge border"
+	},
+	{
+		"file": "lib/skeleton-write-slots.mjs",
+		"find": "const lays = r.hostLays ?? r.edgeBorder?.host;",
+		"replace": "const lays = r.hostLays;",
+		"why": "the border goes to whichever host builds the strip"
+	},
+	{
+		"file": "lib/skeleton-write-slots.mjs",
+		"find": "target && r.edgeBorder && ( target.draftEdgeBorder",
+		"replace": "false && ( target.draftEdgeBorder",
+		"why": "the host is never told which padding to shorten"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "if ( Object.keys( st ).some( ( k ) => refuse.some( ( r ) => k === r || k.startsWith( `${ r }-` ) ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a strip with a glow, opacity or radius passes"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "k === r || k.startsWith( `${ r }-` )",
+		"replace": "k === r",
+		"why": "a longhand of a refused property (border-radius) passes"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "drawn( p, w ) && 'static' !== String( p.position?.[ w ] ?? 'static' ).trim()",
+		"replace": "drawn( p, w )",
+		"why": "an unpositioned parent is taken as the containing block"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "|| first.thickness > ( R.maxThicknessPx ?? 8 ) ",
+		"replace": "",
+		"why": "a thick band passes"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "|| parentRefuses( pst, first.side ) ",
+		"replace": "",
+		"why": "a parent with its own border or rounded corners passes"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "x.side === first.side && near( x.thickness, first.thickness, tol )",
+		"replace": "x.side === first.side",
+		"why": "a strip whose thickness changes by width passes"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "x && x.side === first.side",
+		"replace": "x",
+		"why": "a strip on another side at one width passes"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "top: spansX && near( b.y, p.y, tol ) ? b.h : null,",
+		"replace": "top: spansX ? b.h : null,",
+		"why": "a strip below the top edge is taken as on it"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "const spansX = near( b.x, p.x, tol ) && near( b.x + b.w, p.x + p.w, tol );",
+		"replace": "const spansX = near( b.x, p.x, tol );",
+		"why": "a short strip passes"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "return /^linear-gradient\\(.*\\)$/i.test( g ) && gradientAxis( g ) === along ? { gradient: g } : null;",
+		"replace": "return { gradient: g };",
+		"why": "a gradient across the strip, or a radial one, passes"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "if ( gradients.length > 1 || ( gradients.length && flat.length ) || flat.length > 1 ) {",
+		"replace": "if ( gradients.length > 1 ) {",
+		"why": "two paints pass as one"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "if ( /url\\(|var\\(|\\{\\{/i.test( `${ bg } ${ image } ${ colour }` ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a picture or an unresolved token passes"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "const alpha = undefined === m[ 4 ] || 1 === Number( m[ 4 ] ) ? '' : part( Number( m[ 4 ] ) * 255 );",
+		"replace": "const alpha = '';",
+		"why": "a see-through colour loses its alpha"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "return ( ( ( Number( angle[ 1 ] ) * per ) % 180 ) + 180 ) % 180;",
+		"replace": "return Number( angle[ 1 ] ) * per;",
+		"why": "a 270deg or negative angle is read as across"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "return to[ 2 ] ? null : { top: 0, bottom: 0, left: 90, right: 90 }[ to[ 1 ] ] ?? null;",
+		"replace": "return 90;",
+		"why": "every to-direction is read as along"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "const flush = kids( p ).find( ( k ) => k !== e && ! isFloating( k ) &&",
+		"replace": "const flush = kids( p ).find( ( k ) => k !== e &&",
+		"why": "a floating child is taken as the padded content"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "const paintSetting = strip?.paint.gradient ? settings?.gradient : settings?.colour;",
+		"replace": "const paintSetting = settings?.colour;",
+		"why": "a gradient strip is written as a flat colour setting"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "if ( ! strip || ! settings?.width || ! settings.style || ! paintSetting ) {",
+		"replace": "if ( ! strip ) {",
+		"why": "a block lacking a border setting takes the strip"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "{ kind: 'setting', node: host, setting: paintSetting, looks: [ 'background' ] },",
+		"replace": "",
+		"why": "the paint check is not told the host carries the fill"
+	},
+	{
+		"file": "lib/skeleton-edge-border.mjs",
+		"find": "prop === r.css_property && ! r.css_state",
+		"replace": "prop === r.css_property",
+		"why": "a hover setting can be taken as the border"
+	},
+	{
+		"file": "lib/fill-edge-border.mjs",
+		"find": "list.every( ( id ) => ( px( at( w, id )?.[ prop ] ) ?? 0 ) >= b.px - EPS )",
+		"replace": "list.every( ( id ) => ( px( at( w, id )?.[ prop ] ) ?? 0 ) > b.px )",
+		"why": "padding exactly the border width is skipped"
+	},
+	{
+		"file": "lib/fill-edge-border.mjs",
+		"find": "const ids = candidates.find(",
+		"replace": "const ids = candidates.findLast(",
+		"why": "the child is shortened before the parent"
+	},
+	{
+		"file": "lib/fill-edge-border.mjs",
+		"find": "declared && [ prop, ...SHORTHANDS ].forEach( ( n ) => delete declared[ n ] );",
+		"replace": "",
+		"why": "the declared value still names the old padding"
+	},
+	{
+		"file": "lib/fill-edge-border.mjs",
+		"find": "Array.isArray( series ) && ( reads.sweep[ id ][ prop ] = series",
+		"replace": "false && ( reads.sweep[ id ][ prop ] = series",
+		"why": "the sweep keeps the old padding"
+	},
+	{
+		"file": "lib/fill-edge-border.mjs",
+		"find": "( px( s.value ) ?? 0 ) >= b.px - EPS ? { ...s,",
+		"replace": "true ? { ...s,",
+		"why": "a sweep value below the border width goes negative"
+	},
+	{
+		"file": "lib/fill-edge-border.mjs",
+		"find": "const candidates = b.inset.map( ( f ) => targets.filter( ( t ) => f?.tpl && t.finder?.tpl === f.tpl ).map( ( t ) => t.id ) ).filter( ( ids ) => ids.length );",
+		"replace": "const candidates = b.inset.map( ( f ) => targets.filter( ( t ) => f?.tpl && t.finder?.tpl === f.tpl ).map( ( t ) => t.id ) );",
+		"why": "an inset element no target reads stops the search"
+	},
+	{
+		"file": "lib/fill-edge-border.mjs",
+		"find": "if ( ! b?.side || ! ( b.px > 0 ) || ! Array.isArray( b.inset ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a node with no edge border is folded"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "if ( undefined !== node.draftEdgeBorder && (",
+		"replace": "if ( false && (",
+		"why": "a malformed edge border is accepted"
+	}
+]

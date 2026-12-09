@@ -417,6 +417,13 @@
 			"flags": "i",
 			"reason": "a popup that opens by itself: sgs/modal opens from a control or an address, and has no delay or exit-intent setting"
 		},
+		"edgeBorder": {
+			"reason": "a strip that holds nothing, drawn flush along one edge of its parent and spanning that edge, thin and painting one flat colour or one linear gradient along its length, is the parent block's border on that side (Bean, 2026-12-09: the footer's coloured top bar is the footer's own top border): it makes no node, and the parent takes the border's width, style and paint as decided settings",
+			"rootElement": "wrapper",
+			"maxThicknessPx": 8,
+			"tolerancePx": 0.5,
+			"refuseProperties": [ "box-shadow", "filter", "backdrop-filter", "opacity", "transform", "border", "outline", "mix-blend-mode", "clip-path", "mask", "animation" ]
+		},
 		"decorationLayer": {
 			"block": "sgs/decorative-image",
 			"sectionAnchorBlocks": [ "sgs/hero", "sgs/site-footer" ],

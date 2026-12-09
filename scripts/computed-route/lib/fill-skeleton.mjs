@@ -281,6 +281,11 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftLinkRoot && ( undefined === node.draftRef || 'tpl' !== finderKind( node.draftLinkRoot?.ref ) || ! Array.isArray( node.draftLinkRoot?.looks ) || ! node.draftLinkRoot.looks.length || ! node.draftLinkRoot.looks.every( isStr ) ) ) {
 			problems.push( `${ label } draftLinkRoot must be { ref: an exact tpl finder, looks: [ look, ... ] } on a node with a draftRef` );
 		}
+		// `draftEdgeBorder`: the edge strip the block draws as its border (lib/skeleton-edge-border.mjs): the side, its width in px
+		// and the elements whose padding on that side Fill shortens by that width (lib/fill-edge-border.mjs), the first that pads enough.
+		if ( undefined !== node.draftEdgeBorder && ( undefined === node.draftRef || ! [ 'top', 'right', 'bottom', 'left' ].includes( node.draftEdgeBorder?.side ) || ! ( node.draftEdgeBorder.px > 0 ) || ! Array.isArray( node.draftEdgeBorder.inset ) || ! node.draftEdgeBorder.inset.length || node.draftEdgeBorder.inset.some( ( f ) => 'tpl' !== finderKind( f ) ) ) ) {
+			problems.push( `${ label } draftEdgeBorder must be { side: top, right, bottom or left, px: a width above 0, inset: [ exact tpl finder, ... ] } on a node with a draftRef` );
+		}
 		// `draftAbsorbed`: the slots whose draft element is a wrapper the block absorbed (lib/skeleton-absorb-wrapper.mjs), nested
 		// inside the draftRef element, whose padding Fill sums with the root's (lib/fill-absorbed.mjs).
 		if ( undefined !== node.draftAbsorbed && ( ! Array.isArray( node.draftAbsorbed ) || node.draftAbsorbed.some( ( s ) => ! node.draftSlots?.[ s ] ) ) ) {
@@ -327,7 +332,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftFormBody', 'draftAbsorbed', 'draftOverlay', 'draftLinkRoot', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftFormBody', 'draftAbsorbed', 'draftOverlay', 'draftLinkRoot', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 
 // The origin map of a skeleton: for every node whose draftRef is a tpl finder, { [cr-ref]: { tpl, fingerprint, slots } }
 // (slots: the slot path to the tpl key of each tpl slot finder). `refs[i]` is the cr-ref of node i (tree.mjs::refOf).

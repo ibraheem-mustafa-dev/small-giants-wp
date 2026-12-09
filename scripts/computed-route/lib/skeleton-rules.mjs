@@ -49,6 +49,7 @@ import { openerTargets, controlWrites, openedBy, openerAttributes } from './skel
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { escText } from './skeleton-inline-flow.mjs';
 import { backToTopOptions, fixedThroughout, missingFixedFeature, timedPopup } from './skeleton-fixed-controls.mjs';
+import { borderSettingsOf, edgeBorderParts, edgeStrip } from './skeleton-edge-border.mjs';
 
 // Whether words are the Site Info value of a kind itself (a typed phone number or email address), so a label showing
 // them reads Site Info too.
@@ -830,6 +831,16 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		},
 		// A picture drawn as a background: an empty role="img" element painting a url() is a media block (its alt is the element's label).
 		( { e } ) => ( R.backgroundPicture && bare( e ) && ! hasSvg( e ) && 'img' === e.attrs?.role && paintsPicture( e ) ? v( 'backgroundPicture', { block: R.backgroundPicture.block } ) : null ),
+		// A strip that holds nothing, drawn flush along one edge of its parent and spanning it, thin and painting one fill, is the
+		// parent block's border on that side (lib/skeleton-edge-border.mjs; Bean, 2026-12-09): it makes no node, and the parent's
+		// node takes the border's width, style and paint as decided settings.
+		( { e, st } ) => {
+			const p = R.edgeBorder && bare( e ) && ! m.kids( e ).length && ! DECORATION_TAGS.has( e.tag ) ? m.byKey[ e.parentKey ] : null;
+			const block = p ? hooks.blockOfKey?.( p.key ) : null;
+			const strip = block ? edgeStrip( { e, p, st, pst: declared( p, tokens ), kids: ( x ) => m.kids( x ), R: R.edgeBorder } ) : null;
+			const parts = strip ? edgeBorderParts( { strip, host: p.key, settings: borderSettingsOf( facts.q, block, R.edgeBorder.rootElement ) } ) : null;
+			return parts ? v( 'edgeBorder', { action: 'remove', ...parts } ) : null;
+		},
 		// A layer that holds nothing: a ring, glow, bar or blob is a decorative image at its own position, size, radius and fill
 		// (Bean, 2026-11-07), except a layer something else already delivers: the pointer glare (the motion layer), the hero's
 		// animated SVG and a line the owning block draws itself, each removed with a handover naming its owner.
