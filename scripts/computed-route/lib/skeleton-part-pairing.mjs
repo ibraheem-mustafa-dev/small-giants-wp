@@ -26,6 +26,8 @@
 //   element with words of its own is never flat, so its gap stays listed;
 // - holds: a box that holds only an icon (a glyph or picture inside it, no words) keeps the parts that hold only an icon, and one
 //   that holds words and no icon drops them, so a badge round an icon is never confused with a card of text drawn in the same paint;
+//   a control showing words drops the control parts that hold no part (an option's hidden input), so a pick
+//   chip is the option the block draws, never the field behind it;
 // - words: where several parts fit, a worded element keeps the parts printing the same words, else the parts printing the
 //   same kind of words (a number, a price, other words);
 // - summary row: a draft control that holds words and a caret (a label and a glyph that points down or turns, as a disclosure
@@ -730,6 +732,12 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 				pill && ( cands = printed.length ? printed : cands.filter( filledPart ) );
 				for ( const tier of pill ? [] : [ ( g ) => g.kind === kind, ( g ) => ! up || g.parentHead === up.head, ( g ) => flows.includes( g.oof ) ] ) {
 					const kept = cands.filter( tier );
+					kept.length && ( cands = kept );
+				}
+				// A control showing words is a part that holds something: a control part holding no part (the bare input a block hides
+				// behind the option it draws round it) is never it.
+				if ( 'control' === kind && cands.length > 1 && ( wordsOf( e ) || below.get( e ).some( wordsOf ) ) ) {
+					const kept = cands.filter( ( g ) => g.inside.size );
 					kept.length && ( cands = kept );
 				}
 				if ( 'box' === kind && cands.length > 1 ) {

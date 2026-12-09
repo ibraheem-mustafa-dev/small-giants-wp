@@ -1,0 +1,5 @@
+[
+	{"file":"lib/skeleton-part-pairing.mjs", "find":"if ( 'control' === kind && cands.length > 1 && ( wordsOf( e ) || below.get( e ).some( wordsOf ) ) ) {", "replace":"if ( false ) {", "why":"the hidden-control rule is gone, so the chip stays ambiguous"},
+	{"file":"lib/skeleton-part-pairing.mjs", "find":"if ( 'control' === kind && cands.length > 1 && ( wordsOf( e ) || below.get( e ).some( wordsOf ) ) ) {", "replace":"if ( 'control' === kind && cands.length > 1 ) {", "why":"a wordless control drops the bare input too"},
+	{"file":"lib/skeleton-part-pairing.mjs", "find":"const kept = cands.filter( ( g ) => g.inside.size );", "replace":"const kept = cands.filter( ( g ) => 'input' !== model.parts.get( g.head )?.tag );", "why":"every input part is dropped, even one holding a part of its own"}
+]
