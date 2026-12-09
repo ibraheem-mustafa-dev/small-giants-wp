@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/setting-record.mjs", "find": "...( look?.presence ? { presence: choosablePresence( look.presence, rec.replacesBlock ) } : {} ),", "replace": "...( look?.presence ? { presence: look.presence } : {} ),", "why": "the record hands Fill and Solve the presence reading of a setting that swaps the block for its notice" },
+	{ "file": "lib/setting-record.mjs", "find": "filter( ( [ key ] ) => ! replacing.has( key.split( '=' )[ 0 ] ) )", "replace": "filter( ( [ key ] ) => ! replacing.has( key ) )", "why": "a value key of a replacing setting (gate=members) is kept" },
+	{ "file": "lib/setting-record.mjs", "find": "filter( ( [ key ] ) => ! replacing.has( key.split( '=' )[ 0 ] ) )", "replace": "filter( () => true )", "why": "nothing is dropped" },
+	{ "file": "lib/setting-record.mjs", "find": "filter( ( [ key ] ) => ! replacing.has( key.split( '=' )[ 0 ] ) )", "replace": "filter( ( [ key ] ) => ! key.includes( '=' ) && ! replacing.has( key ) )", "why": "every variant reading is dropped with the replacing settings" },
+	{ "file": "lib/fill-unread.mjs", "find": "if ( decided( attr ) || replacing.has( attr ) ) {", "replace": "if ( decided( attr ) ) {", "why": "a setting that replaces the block is listed as unread for want of a presence reading" },
+	{ "file": "lib/fill-unread.mjs", "find": "if ( decided( attr ) || replacing.has( attr ) ) {", "replace": "if ( true ) {", "why": "no visibility setting is ever listed as unread" }
+]

@@ -598,6 +598,16 @@ export function readRecordFixture( dir, block, client ) {
 	return { ...rec, elements: {}, paintMissing: client ? `no site look of ${ block } for ${ client }` : 'no client named, so no site look to read' };
 }
 
+// The look's presence readings a draft can choose: every key but those of a setting the record lists in `replacesBlock`
+// (its render keeps none of the block's parts: a broken-reference notice such as sgs/form's `formIsLinked`, a visibility
+// condition). Such a setting "hides" every part of the block, so a draft lacking a few default parts would score it as the
+// best fit and Fill or Solve would write it, swapping the built block for the notice. Whether a block is a link to a saved
+// post is the skeleton's (lib/skeleton-form-link.mjs); a visibility condition is the author's.
+export function choosablePresence( presence, replacesBlock = [] ) {
+	const replacing = new Set( replacesBlock || [] );
+	return Object.fromEntries( Object.entries( presence || {} ).filter( ( [ key ] ) => ! replacing.has( key.split( '=' )[ 0 ] ) ) );
+}
+
 let dbMemo = null;
 const loaded = new Map();
 
@@ -679,7 +689,7 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 		discovered: look?.discovered || {},
 		...( look?.text ? { text: look.text } : {} ),
 		...( look?.link ? { link: look.link } : {} ),
-		...( look?.presence ? { presence: look.presence } : {} ),
+		...( look?.presence ? { presence: choosablePresence( look.presence, rec.replacesBlock ) } : {} ),
 		elements: look?.elements || {},
 		...( look?.pathAttrs ? { pathAttrs: look.pathAttrs } : {} ),
 		...( look?.conditionalParts ? { conditionalParts: look.conditionalParts } : {} ),

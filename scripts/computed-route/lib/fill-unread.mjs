@@ -51,9 +51,12 @@ export function unreadOf( { db, block, cal, attributes = {}, slots = [], written
 	}
 
 	const content = contentRowsFor( db, block );
+	// A setting that replaces the whole block (the record's `replacesBlock`: a reference link, a visibility condition) has no
+	// presence reading on purpose (lib/setting-record.mjs::choosablePresence): no draft element shows or hides it.
+	const replacing = new Set( cal?.replacesBlock || [] );
 	for ( const row of content.presence ) {
 		const attr = row.attr_name;
-		if ( decided( attr ) ) {
+		if ( decided( attr ) || replacing.has( attr ) ) {
 			continue;
 		}
 		const p = cal?.presence?.[ attr ];
