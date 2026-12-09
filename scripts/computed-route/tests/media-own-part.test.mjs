@@ -43,3 +43,23 @@ test( 'a width where the part is not drawn shows no media there', () => {
 	assert.deepEqual( part.reads[ 375 ], [] );
 	assert.equal( part.reads[ 768 ].length, 1 );
 } );
+
+// A block that draws its media in a box and in the picture inside it (a drawer's chrome logo box and its picture) names two parts;
+// the node reads both at the one draft picture (lib/skeleton-part-slots.mjs::partSlots role fallback), so the picture is the answer.
+const BOX = '.chrome-header';
+const TWO = { headerLogoHeight: { slot: LOGO_PART }, headerLogoBoxBg: { slot: BOX }, headerLogoSource: { slot: '' } };
+const TWO_TARGETS = [ { id: 'root', slot: '' }, { id: 'logo', slot: LOGO_PART }, { id: 'box', slot: BOX } ];
+
+test( 'MUST FAIL: two parts of the media setting, read at the one draft picture, give that picture (the drawer chrome logo: "3 media elements show at 1440px and chromeLogoSource holds one")', () => {
+	const reads = { root: { media: [ LOGO, ICON, ICON ] }, logo: { media: [ { ...LOGO, own: true } ] }, box: { media: [ { ...LOGO, own: true } ] } };
+	const part = ownPartMedia( { slots: SLOTS, settings: TWO, targets: TWO_TARGETS, readAt: ( t ) => reads[ t.id ], widths: WIDTHS } );
+	assert.deepEqual( part.reads[ 1440 ].map( ( m ) => m.src ), [ 'assets/logo.png' ] );
+	const r = mediaDecisions( { slots: SLOTS, reads: part.reads, media } );
+	assert.equal( r.writes.find( ( w ) => 'headerLogoSource' === w.attr )?.value.desktop.id, 7 );
+} );
+
+test( 'NEGATIVE: two parts read at different pictures, or one of them with no read, give no part', () => {
+	const other = { root: { media: [ LOGO, ICON ] }, logo: { media: [ { ...LOGO, own: true } ] }, box: { media: [ { ...ICON, own: true } ] } };
+	assert.equal( ownPartMedia( { slots: SLOTS, settings: TWO, targets: TWO_TARGETS, readAt: ( t ) => other[ t.id ], widths: WIDTHS } ), null );
+	assert.equal( ownPartMedia( { slots: SLOTS, settings: TWO, targets: TWO_TARGETS.filter( ( t ) => 'box' !== t.id ), readAt: ( t ) => other[ t.id ], widths: WIDTHS } ), null, 'a part the node does not read leaves the answer unproved' );
+} );

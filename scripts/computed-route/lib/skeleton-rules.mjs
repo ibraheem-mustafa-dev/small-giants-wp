@@ -1250,6 +1250,30 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const keys = new Set( [ ...handlerCloses( at ), ...handlerToggles( at ) ] );
 		return Object.values( view.surfaces ).some( ( s ) => 'drawer' === s.kind && opensOn( s, keys ) );
 	};
+	// The drawer's top row (rules.drawerTopRow): a direct child of the surface root that holds nothing but the drawer's own close
+	// control (closesDrawer) and, beside it, a logo (itself, or alone inside a link). The block draws that row itself (its chrome:
+	// logo, then close), so the draft's row is the block's chrome part and its two children are the block's close and logo parts:
+	// a row that held anything else (a heading, a button, a search) stays a container beside the block's own row. The verdict names
+	// the parts it stands for (`parts`, the row first) and the roles the draft does not draw (`absentParts`).
+	const drawerTopRow = ( e ) => {
+		const D = R.drawerTopRow;
+		if ( ! D || 'drawer' !== surface.kind || e === m.root || e.parentKey !== m.root.key ) {
+			return null;
+		}
+		const kids = m.blockKids( e );
+		const logoOf = ( k ) => ( logoish( k ) ? k : ( 'a' === k.tag && 1 === m.blockKids( k ).length && logoish( m.blockKids( k )[ 0 ] ) ? m.blockKids( k )[ 0 ] : null ) );
+		const closes = kids.filter( closesDrawer );
+		const logos = kids.map( logoOf ).filter( Boolean );
+		if ( 1 !== closes.length || logos.length > 1 || closes.length + logos.length !== kids.length ) {
+			return null;
+		}
+		return v( 'drawerTopRow', {
+			action: 'absorbed',
+			into: m.root.key,
+			parts: [ { key: e.key, part: D.part }, { key: closes[ 0 ].key, part: D.roles.close }, ...( logos.length ? [ { key: logos[ 0 ].key, part: D.roles.logo } ] : [] ) ],
+			absentParts: [ ...( logos.length ? [] : [ D.roles.logo ] ), D.roles.slot ],
+		} );
+	};
 	// A button or link that opens a drawer surface: its click handler writes a state key one of the drawer's surfaces.json
 	// states holds at true, or the handler is named in the drawer's recorded opener words.
 	const opensDrawer = ( e ) => {
@@ -1435,6 +1459,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	};
 
 	const STRUCTURES = [
+		// The drawer's top row, with its close control and logo, is the drawer block's own top row (rules.drawerTopRow).
+		( { e } ) => drawerTopRow( e ),
 		// A choice flow's root is sgs/choice-flow, whatever its surfaces.json kind (a modal, a form): the flow draws its frame, and
 		// its steps are composed from the record (lib/skeleton-choice-flow-tree.mjs), so the draft elements are absorbed.
 		( { e } ) => ( flow && e === m.root ? v( 'choiceFlow', { block: R.choiceFlow.block, absorb: true, attributes: flow.attributes } ) : null ),

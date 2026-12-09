@@ -1,9 +1,15 @@
 [
 	{
 		"file": "lib/media/own-part.mjs",
-		"find": "if ( 1 !== parts.size ) {",
-		"replace": "if ( 0 === parts.size ) {",
-		"why": "settings naming two parts still pick one"
+		"find": "read.length !== parts.size ||",
+		"replace": "",
+		"why": "a part the node does not read is ignored, so two named parts with one read still pick it"
+	},
+	{
+		"file": "lib/media/own-part.mjs",
+		"find": "new Set( read.map( key ) ).size > 1",
+		"replace": "false",
+		"why": "two parts read at different pictures still pick the first"
 	},
 	{
 		"file": "lib/media/own-part.mjs",
@@ -22,5 +28,11 @@
 		"find": "name.startsWith( prefix ) && name !== source &&",
 		"replace": "",
 		"why": "every setting names the media's part"
+	},
+	{
+		"file": "lib/media/own-part.mjs",
+		"find": "! read.length || (",
+		"replace": "(",
+		"why": "a node reading no part gives an empty answer in place of none"
 	}
 ]

@@ -113,7 +113,11 @@ export function partSlots( { db, block, cal, part, opener, m, finder, named = []
 			} else if ( LOOSE( plain ) !== role.at ) {
 				const below = p.split( ' > ' ).slice( role.slot.split( ' > ' ).length );
 				const under = walk( below, role.element, kids );
-				under.el ? ( out.slots[ p ] = finder( under.el ) ) : out.notes.push( `${ p }: ${ under.note ?? 'the draft has no element for this step' }` );
+				// A role whose element is the media itself (an <img> the block wraps in its own picture) is the one inner element the
+				// block draws that media at, when that is the only calibrated path below the role.
+				const inner = new Set( paths.map( ( x ) => x.replace( PSEUDO, '' ) ).filter( ( x ) => LOOSE( x ).startsWith( `${ role.at } > ` ) ) );
+				const self = ! under.el && 1 === inner.size && MEDIA_SELF_TAGS.has( String( role.element.tag ).toLowerCase() );
+				under.el || self ? ( out.slots[ p ] = finder( under.el ?? role.element ) ) : out.notes.push( `${ p }: ${ under.note ?? 'the draft has no element for this step' }` );
 			}
 			continue;
 		}

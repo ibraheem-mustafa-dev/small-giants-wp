@@ -40,5 +40,77 @@
 		"find": "&& '!' === p.value?.operator && ",
 		"replace": "&& ",
 		"why": "another operator on the same key reads as a toggle"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "e.parentKey !== m.root.key ) {\n\t\t\treturn null;\n\t\t}\n\t\tconst kids",
+		"replace": "e.parentKey === 'none' ) {\n\t\t\treturn null;\n\t\t}\n\t\tconst kids",
+		"why": "a row inside another wrapper becomes the drawer's top row"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( 1 !== closes.length || logos.length > 1 || closes.length + logos.length !== kids.length ) {",
+		"replace": "if ( logos.length > 1 || closes.length + logos.length !== kids.length ) {",
+		"why": "a row with no close is taken for the top row (and the verdict reads a close that is not there)"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( 1 !== closes.length || logos.length > 1 || closes.length + logos.length !== kids.length ) {",
+		"replace": "if ( 1 !== closes.length || closes.length + logos.length !== kids.length ) {",
+		"why": "two logos in the row are one logo"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( 1 !== closes.length || logos.length > 1 || closes.length + logos.length !== kids.length ) {",
+		"replace": "if ( 1 !== closes.length || logos.length > 1 ) {",
+		"why": "a row with a heading or a button beside the close and logo is the block's top row, and the heading is lost"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( ! D || 'drawer' !== surface.kind || e === m.root",
+		"replace": "if ( ! D || e === m.root",
+		"why": "a page's row holding a logo and a glyph button is taken for a drawer's top row"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "absentParts: [ ...( logos.length ? [] : [ D.roles.logo ] ), D.roles.slot ],",
+		"replace": "absentParts: [],",
+		"why": "the roles the draft does not draw are handed whichever child comes first (the close read as the logo)"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "( logoish( k ) ? k : ( 'a' === k.tag && 1 === m.blockKids( k ).length && logoish( m.blockKids( k )[ 0 ] ) ? m.blockKids( k )[ 0 ] : null ) )",
+		"replace": "( logoish( k ) ? k : null )",
+		"why": "a logo alone inside a link is not the top row's logo"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "named: 0 === i ? roles : undefined",
+		"replace": "named: undefined",
+		"why": "the row's sub-parts are read at whichever child comes first, not at the close and the logo"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "...( r.parts ? { parts: r.parts, absentParts: r.absentParts || [] } : {} ),",
+		"replace": "",
+		"why": "a rule's named parts never reach the proposal (the row alone is absorbed, no part read)"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "const self = ! under.el && 1 === inner.size && MEDIA_SELF_TAGS.has( String( role.element.tag ).toLowerCase() );",
+		"replace": "const self = false;",
+		"why": "the picture is not the media element's own slot (no chromeLogoWidth read)"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "1 === inner.size && MEDIA_SELF_TAGS",
+		"replace": "inner.size > 0 && MEDIA_SELF_TAGS",
+		"why": "a role with several inner paths hands the picture to every one"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"roles\": { \"close\": \"close\", \"logo\": \"chromeLogo\", \"slot\": \"chromeSlot\" },",
+		"replace": "\"roles\": { \"close\": \"close\", \"logo\": \"close\", \"slot\": \"chromeSlot\" },",
+		"why": "the logo is read as the close part"
 	}
 ]

@@ -244,21 +244,23 @@ test( 'decisionsProblems refuses a block-owned part trigger naming a setting its
 	assert.ok( decisionsProblems( facts( REPO, ( R ) => ( R.blockOwnedPart.byTemplate.cart.trigger.showWord = 'noSuchSetting' ) ) ).some( ( p ) => /trigger\.showWord/.test( p ) ), 'a per-device word setting naming a setting the block lacks is refused' );
 } );
 
-// A drawer surface: its top row holds the logo and a close button; its body a worded link.
+// A drawer surface: its top row holds the logo, a heading and a close button (a row with a heading is no top row the block draws,
+// rules.drawerTopRow, so the close is recognised on its own); its body a worded link.
 const DRAWER = ( close = {} ) => [
 	[ 30, null, 'aside', '', { depth: 0, attrs: { 'aria-label': 'Menu' } } ],
 	[ 31, 30, 'div', '', { display: 'flex' } ],
 	[ 32, 31, 'img', '', { depth: 2, attrs: { src: 'logo.png', alt: 'Logo' } } ],
+	[ 35, 31, 'h2', 'Menu', { depth: 2 } ],
 	[ 33, 31, 'button', close.words ?? '×', { depth: 2, click: close.click ?? 'closeMenu', attrs: { 'aria-label': 'Close menu' } } ],
 	[ 34, 30, 'a', 'Shop all', { click: 'closeMenu', attrs: { href: '/shop/' } } ],
 ];
 function runDrawer( o = {} ) {
-	const list = DRAWER( o.close );
+	const list = o.list ?? DRAWER( o.close );
 	const draft = draftRepo( o.logic ?? LOGIC( `${ VALS }, closeMenu: () => this.setState( { menu: false } ), noop: () => this.setState( { seen: true } ), toggleSeen: () => this.setState( ( s ) => ( { seen: ! s.seen } ) ), flip: () => this.setState( ( s ) => ( { menu: ! s.seen } ) )` ) );
 	const elements = Object.fromEntries( list.map( ( [ n, p, tag, , x ] ) => [ `Root/${ n }`, rec( n, p, tag, x, chainOf( list, n ) ) ] ) );
 	const factRecord = { schema: '1', client: 'fixture-client', elements, surfaces: SURFACES(), sources: { files: { 'Root.dc.html': draft.hash } } };
 	const inventory = { checks: {}, source: 'fixture', root: 'aside', generated: 'fixture', elements: list.map( ( [ n, p, tag, words, x ] ) => el( n, p, tag, words, x ) ) };
-	return proposeSkeleton( { inventory, facts: facts( draft.repo, o.edit ), surface: 'drawer-menu', surfaceKind: o.kind ?? 'drawer', surfaceName: 'Menu', db, factRecord, openers: { 'S-05': 'Menu button (toggleMenu)' }, pageMap: [] } );
+	return proposeSkeleton( { inventory, facts: facts( draft.repo, o.edit ), surface: 'drawer-menu', surfaceKind: o.kind ?? 'drawer', surfaceName: 'Menu', db, ...( o.calSettings ? { calSettings: o.calSettings } : {} ), factRecord, openers: { 'S-05': 'Menu button (toggleMenu)' }, pageMap: [] } );
 }
 
 test( 'MUST FAIL: a drawer\'s glyph-only button whose handler closes the drawer is the drawer block\'s own close part, absorbed into the drawer root', () => {
@@ -378,4 +380,76 @@ test( 'negative controls: a trigger with no count has no badge slot; a count tha
 	assert.equal( nodeOf( withBadge( { pill: { count: false, label: false } } ), 'Root/6#0' ).draftSlots?.[ BADGE ], undefined, 'an icon-only control has no badge' );
 	const self = HEADER( { count: false, label: false } ).map( ( x ) => ( 6 === x[ 0 ] ? [ x[ 0 ], x[ 1 ], x[ 2 ], '2', x[ 4 ] ] : x ) );
 	assert.equal( nodeOf( withBadge( { header: self } ), 'Root/6#0' ).draftSlots?.[ BADGE ], undefined, 'a control whose own words are the number is not its own badge' );
+} );
+
+// The drawer's top row (rules.drawerTopRow): the row holding the drawer's own close control and a logo is the drawer block's own
+// top row, so the row, the close and the logo are the block's chrome, close and chrome-logo parts read at their calibrated slots,
+// and no container or second logo block is built beside the block's own top row (Mama's MM-014, Indus IN-009, Eye Care EC-014).
+const CHROME = '.sgs-nav-drawer__chrome';
+const CLOSE = `${ CHROME } > .sgs-nav-drawer__close`;
+const LOGO_BOX = `${ CHROME } > .sgs-nav-drawer__chrome-logo`;
+const LOGO_IMG = `${ LOGO_BOX } > .sgs-media-el`;
+const DRAWER_CAL = {
+	chromeRowPadding: { slot: CHROME }, chromeRowBorder: { slot: CHROME }, chromeRowHeight: { slot: CHROME },
+	closeBg: { slot: CLOSE }, closeSize: { slot: CLOSE }, closeRadius: { slot: CLOSE },
+	chromeLogoBoxBg: { slot: LOGO_BOX }, chromeLogoBoxPadding: { slot: LOGO_BOX }, chromeLogoWidth: { slot: LOGO_IMG },
+	chromeSlotColour: { slot: `${ CHROME } > .sgs-nav-drawer__chrome-slot` },
+};
+const cal = ( b ) => ( 'sgs/nav-drawer' === b ? DRAWER_CAL : {} );
+const SLOT = `${ CHROME } > .sgs-nav-drawer__chrome-slot`;
+const BODY = [ 34, 30, 'a', 'Shop all', { attrs: { href: '/shop/' } } ];
+const ASIDE = [ 30, null, 'aside', '', { depth: 0, attrs: { 'aria-label': 'Menu' } } ];
+const CLOSE_BTN = ( n, parent ) => [ n, parent, 'button', '×', { depth: 2, click: 'closeMenu', attrs: { 'aria-label': 'Close menu' } } ];
+const IMG = ( n, parent ) => [ n, parent, 'img', '', { depth: 2, attrs: { src: 'logo.png', alt: 'Logo' } } ];
+
+test( 'MUST FAIL: the row holding the drawer\'s close and logo is the block\'s own top row: all three absorbed, each read at its part, no container or logo block built', () => {
+	const r = runDrawer( { list: [ ASIDE, [ 31, 30, 'div', '', { display: 'flex' } ], IMG( 32, 31 ), CLOSE_BTN( 33, 31 ), BODY ], calSettings: cal } );
+	for ( const k of [ 'Root/31#0', 'Root/32#0', 'Root/33#0' ] ) {
+		assert.deepEqual( [ rowOf( r, k ).action, rowOf( r, k ).rule, rowOf( r, k ).into ], [ 'absorbed', 'drawerTopRow', 'Root/30#0' ], k );
+	}
+	assert.deepEqual( all( r.skeleton ).map( ( n ) => n.name ), [ 'sgs/nav-drawer', 'sgs/button' ], 'only the drawer and the body link are built' );
+	const slots = nodeOf( r, 'Root/30#0' ).draftSlots;
+	assert.deepEqual( slots[ CHROME ], { tpl: 'Root/31#0' }, 'the row is the chrome part' );
+	assert.deepEqual( slots[ CLOSE ], { tpl: 'Root/33#0' } );
+	assert.deepEqual( slots[ LOGO_BOX ], { tpl: 'Root/32#0' }, 'the logo is the chrome logo part' );
+	assert.deepEqual( slots[ LOGO_IMG ], { tpl: 'Root/32#0' }, 'the picture is the one inner element the block draws its media at' );
+	assert.equal( slots[ SLOT ], undefined, 'the row draws no free slot' );
+} );
+
+test( 'NEGATIVE: the picture is read as the block\'s inner media element only when that is the one calibrated path below the logo part', () => {
+	const two = ( b ) => ( 'sgs/nav-drawer' === b ? { ...DRAWER_CAL, chromeLogoWidth: { slot: LOGO_IMG }, chromeLogoBoxShadow: { slot: `${ LOGO_BOX } > .sgs-nav-drawer__chrome-logo-mark` } } : {} );
+	const r = runDrawer( { list: [ ASIDE, [ 31, 30, 'div', '', { display: 'flex' } ], IMG( 32, 31 ), CLOSE_BTN( 33, 31 ), BODY ], calSettings: two } );
+	assert.equal( nodeOf( r, 'Root/30#0' ).draftSlots[ LOGO_IMG ], undefined, 'two inner paths: which one the picture is stays unknown' );
+	assert.deepEqual( nodeOf( r, 'Root/30#0' ).draftSlots[ LOGO_BOX ], { tpl: 'Root/32#0' }, 'the box is still read at the logo' );
+} );
+
+test( 'MUST FAIL: a row holding only the close is the chrome with no logo: the close is never read as the logo or the free slot', () => {
+	const list = [ ASIDE, [ 31, 30, 'div', '', { display: 'flex' } ], CLOSE_BTN( 33, 31 ), BODY ];
+	const r = runDrawer( { list, calSettings: cal } );
+	assert.equal( rowOf( r, 'Root/31#0' ).rule, 'drawerTopRow' );
+	const slots = nodeOf( r, 'Root/30#0' ).draftSlots;
+	assert.deepEqual( [ slots[ CHROME ], slots[ CLOSE ] ], [ { tpl: 'Root/31#0' }, { tpl: 'Root/33#0' } ] );
+	assert.deepEqual( [ slots[ LOGO_BOX ], slots[ LOGO_IMG ], slots[ SLOT ] ], [ undefined, undefined, undefined ], 'the roles the draft does not draw stay unread' );
+} );
+
+test( 'MUST FAIL: a logo alone inside a link in the top row is the chrome logo, and the link is absorbed with it', () => {
+	const list = [ ASIDE, [ 41, 30, 'div', '', { display: 'flex' } ], [ 42, 41, 'a', '', { attrs: { href: '/' } } ], IMG( 43, 42 ), CLOSE_BTN( 44, 41 ), BODY ];
+	const r = runDrawer( { list, calSettings: cal } );
+	assert.deepEqual( [ 'Root/41#0', 'Root/42#0', 'Root/43#0', 'Root/44#0' ].map( ( k ) => rowOf( r, k ).rule ), Array( 4 ).fill( 'drawerTopRow' ) );
+	assert.deepEqual( nodeOf( r, 'Root/30#0' ).draftSlots[ LOGO_BOX ], { tpl: 'Root/43#0' }, 'the logo, not its link' );
+} );
+
+test( 'NEGATIVE: a row with anything else in it, two logos, a row not at the root, a page surface and the rule removed keep the row a container', () => {
+	const heading = [ ASIDE, [ 31, 30, 'div', '', { display: 'flex' } ], IMG( 32, 31 ), [ 35, 31, 'h2', 'Menu', { depth: 2 } ], CLOSE_BTN( 33, 31 ), BODY ];
+	assert.notEqual( rowOf( runDrawer( { list: heading } ), 'Root/31#0' ).rule, 'drawerTopRow', 'a heading in the row is not the block\'s top row' );
+	assert.equal( rowOf( runDrawer( { list: heading } ), 'Root/33#0' ).rule, 'drawerClose', 'the close is still the drawer\'s own close' );
+	const two = [ ASIDE, [ 31, 30, 'div', '', { display: 'flex' } ], IMG( 32, 31 ), IMG( 36, 31 ), CLOSE_BTN( 33, 31 ), BODY ];
+	assert.notEqual( rowOf( runDrawer( { list: two } ), 'Root/31#0' ).rule, 'drawerTopRow', 'two logos are not one logo' );
+	const nested = [ ASIDE, [ 37, 30, 'div', '', { display: 'flex' } ], [ 31, 37, 'div', '', { display: 'flex' } ], IMG( 32, 31 ), CLOSE_BTN( 33, 31 ), BODY ];
+	assert.notEqual( rowOf( runDrawer( { list: nested } ), 'Root/31#0' ).rule, 'drawerTopRow', 'a row inside another wrapper is not the root\'s top row' );
+	const logoOnly = [ ASIDE, [ 31, 30, 'div', '', { display: 'flex' } ], IMG( 32, 31 ), CLOSE_BTN( 33, 30 ), BODY ];
+	assert.notEqual( rowOf( runDrawer( { list: logoOnly } ), 'Root/31#0' ).rule, 'drawerTopRow', 'a row that holds no close is a container' );
+	assert.notEqual( rowOf( runDrawer( { kind: 'page', list: [ ASIDE, [ 31, 30, 'div', '', { display: 'flex' } ], IMG( 32, 31 ), CLOSE_BTN( 33, 31 ), BODY ] } ), 'Root/31#0' ).rule, 'drawerTopRow', 'only on a drawer surface' );
+	assert.notEqual( rowOf( runDrawer( { edit: ( R ) => delete R.drawerTopRow } ), 'Root/31#0' ).rule, 'drawerTopRow', 'the rule removed' );
+	assert.deepEqual( decisionsProblems( facts( REPO ) ), [], 'the decisions file stays sound' );
 } );

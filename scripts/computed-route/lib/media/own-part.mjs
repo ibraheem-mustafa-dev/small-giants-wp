@@ -12,7 +12,7 @@
  * @param {Function} o.readAt ( target, width ) => the target's read at that width, or undefined.
  * @param {number[]} o.widths The read widths.
  * @return {{ part: string, reads: Object }|null} The part and { width: [media] } read there; null when the block has not exactly one
- *     content media slot, its prefix's settings name no single part, or the node reads no such part.
+ *     content media slot, its prefix's settings name no part the node reads, or name several whose reads differ.
  */
 export function ownPartMedia( { slots = [], settings = {}, targets = [], readAt, widths } ) {
 	const content = slots.filter( ( s ) => 'content' === s.context && s.prefix );
@@ -21,19 +21,20 @@ export function ownPartMedia( { slots = [], settings = {}, targets = [], readAt,
 	}
 	const { prefix, source } = content[ 0 ];
 	const parts = new Set( Object.entries( settings ).filter( ( [ name, s ] ) => name.startsWith( prefix ) && name !== source && 'string' === typeof s?.slot && '' !== s.slot ).map( ( [ , s ] ) => s.slot ) );
-	if ( 1 !== parts.size ) {
-		return null;
-	}
-	const [ part ] = parts;
-	const target = targets.find( ( t ) => t.slot === part );
-	if ( ! target ) {
-		return null;
-	}
-	return {
-		part,
-		reads: Object.fromEntries( widths.map( ( w ) => {
+	// The media of each part the node reads, per width. A block that draws the media in a box and in the picture inside it (a drawer's
+	// logo box and its picture) names two parts, and the node reads both at the one draft picture: the same media at every width is
+	// one answer, different media (or none) is not.
+	const readsOf = ( part ) => {
+		const target = targets.find( ( t ) => t.slot === part );
+		return target ? Object.fromEntries( widths.map( ( w ) => {
 			const s = readAt( target, w );
 			return [ w, s && ! s.missing ? s.media || [] : [] ];
-		} ) ),
+		} ) ) : null;
 	};
+	const read = [ ...parts ].map( ( part ) => ( { part, reads: readsOf( part ) } ) ).filter( ( r ) => r.reads );
+	const key = ( r ) => JSON.stringify( Object.values( r.reads ).map( ( list ) => list.map( ( m ) => [ m.tag, m.src ?? m.markup ?? null ] ) ) );
+	if ( ! read.length || ( parts.size > 1 && ( read.length !== parts.size || new Set( read.map( key ) ).size > 1 ) ) ) {
+		return null;
+	}
+	return read[ 0 ];
 }

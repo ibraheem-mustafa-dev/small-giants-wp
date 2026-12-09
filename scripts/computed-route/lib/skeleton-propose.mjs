@@ -229,7 +229,14 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			absorbSubtree( e, { block: 'the element before it', key: r.into }, r.reason, r.rule );
 			// An absorbed element that is one of the absorbing block's own parts (the drawer's opener, the navigation's burger)
 			// becomes the node's slot for that part once the block's node exists.
-			R[ r.rule ]?.part && partPending.push( { e, into: r.into, part: R[ r.rule ].part } );
+			// A rule that absorbs a holder of several parts (the drawer's top row) names each part and the roles the draft does not draw
+			// (`parts`, `absentParts`): the holder's part reads its sub-parts at those elements, never at whichever child comes first.
+			if ( r.parts ) {
+				const roles = [ ...r.parts.slice( 1 ).map( ( x ) => ( { part: x.part, element: m.byKey[ x.key ] } ) ), ...( r.absentParts || [] ).map( ( part ) => ( { part, element: null } ) ) ];
+				r.parts.forEach( ( x, i ) => partPending.push( { e: m.byKey[ x.key ], into: r.into, part: x.part, named: 0 === i ? roles : undefined } ) );
+			} else {
+				R[ r.rule ]?.part && partPending.push( { e, into: r.into, part: R[ r.rule ].part } );
+			}
 			return null;
 		}
 		const top = r.candidates[ 0 ];
@@ -612,7 +619,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		if ( ! db ) {
 			return;
 		}
-		const made = partSlots( { db, block: node.name, cal: { settings: calSettings( node.name ) }, part: p.part, opener: p.e, m, finder } );
+		const made = partSlots( { db, block: node.name, cal: { settings: calSettings( node.name ) }, part: p.part, opener: p.e, m, finder, named: p.named } );
 		if ( Object.keys( made.slots ).length ) {
 			node.draftSlots = { ...node.draftSlots, ...made.slots };
 			rowOf[ p.into ].slots = { ...rowOf[ p.into ].slots, ...made.slots };

@@ -572,6 +572,12 @@
 			"scope": "a button with no letter or digit in its words, on a drawer surface, whose click handler writes a closing value (a falsy literal) to a state key one of the record's drawer surfaces holds at true when open, or toggles that key (writes its own negation): the button shows only while the drawer is open, so the toggle shuts it",
 			"reason": "the drawer block draws its own close button, so the draft's close button is the drawer's close part: absorbed into the drawer root, its look read at the close part's calibrated slot (lib/skeleton-part-slots.mjs::partSlots); a worded button or link that also shuts the drawer (a menu link) stays its own block"
 		},
+		"drawerTopRow": {
+			"part": "chrome",
+			"roles": { "close": "close", "logo": "chromeLogo", "slot": "chromeSlot" },
+			"scope": "on a drawer surface, a direct child of the surface root whose only children are the drawer's own close control (rules.drawerClose) and, at most, a logo (the logo itself, or alone inside a link)",
+			"reason": "the drawer block draws its own top row (its chrome: the logo, then the close button), so the draft's top row is the block's chrome part, its close control the block's close part and its logo the block's chrome logo part: absorbed into the drawer root, each read at its part's calibrated slot (lib/skeleton-part-slots.mjs::partSlots), never a container and a second logo block in the body beside the block's own empty top row"
+		},
 		"pillButton": {
 			"block": "sgs/button",
 			"reason": "a link or button holding exactly one label (and a glyph) is one button whose glyph is its own icon; a toggle, a slider arrow and a link with no words are not pills; a lone link is a button too, which can be styled as a plain link"
