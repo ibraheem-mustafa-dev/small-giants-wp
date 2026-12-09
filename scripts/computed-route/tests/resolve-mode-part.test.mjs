@@ -12,6 +12,7 @@ const BLOCK = 'sgs/bag';
 const attr = ( name, extra = {} ) => ( { block_slug: BLOCK, attr_name: name, attr_type: 'string', source: 'sgs', ...extra } );
 const ROWS = [
 	attr( 'look', { enum_values: '["icon","pill"]', default_value: '"icon"', role: 'behaviour' } ),
+	attr( 'lookTablet', { enum_values: '["","icon","pill"]', default_value: '""', role: 'behaviour' } ),
 	attr( 'lookMobile', { enum_values: '["","icon","pill"]', default_value: '""', role: 'behaviour' } ),
 	attr( 'iconBgHover', { css_property: 'background-color', css_element: 'icon', css_state: 'hover', role: 'color' } ),
 	attr( 'pillBgHover', { css_property: 'background-color', css_element: 'pill', css_state: 'hover', role: 'color' } ),
@@ -34,7 +35,7 @@ const cal = {
 		pillTextHover: { ...setting( LABEL, 'color' ), look: { [ LABEL ]: { color: every( 'rgb(9, 9, 9)' ) } } },
 	},
 };
-const tie = ( current ) => resolve( { block: BLOCK, slot: TRIGGER, prop: 'background-color', state: 'hover', perWidth: every( 'rgb(20, 20, 20)' ), current }, { db, snapshot, calibration: cal, log: [] } );
+const tie = ( current, perWidth = every( 'rgb(20, 20, 20)' ) ) => resolve( { block: BLOCK, slot: TRIGGER, prop: 'background-color', state: 'hover', perWidth, current }, { db, snapshot, calibration: cal, log: [] } );
 
 test( 'MUST FAIL: of two settings that paint one element in different ways of drawing it, the way the block is drawn in takes the value', () => {
 	assert.deepEqual( tie( { look: 'pill' } ).writes?.map( ( w ) => w.attr ), [ 'pillBgHover' ] );
@@ -51,4 +52,15 @@ test( 'settings whose parts no choice of the block lists, and a choice holding n
 	const two = [ { attr_name: 'a', css_element: 'icon' }, { attr_name: 'b', css_element: 'pill' } ];
 	assert.equal( inMode( two, { db, block: BLOCK, current: { look: 'text' } } ), two );
 	assert.deepEqual( inMode( [ ...two, { attr_name: 'c', css_element: null } ], { db, block: BLOCK, current: { look: 'pill' } } ).map( ( r ) => r.attr_name ), [ 'b', 'c' ] );
+} );
+
+test( 'MUST FAIL before the read widths: a trigger drawn as a pill on a desktop and an icon on a phone, read only at 1440, is the pill; read only at 375, the icon', () => {
+	const current = { look: 'pill', lookMobile: 'icon' };
+	assert.deepEqual( tie( current, { 1440: 'rgb(20, 20, 20)' } ).writes?.map( ( w ) => w.attr ), [ 'pillBgHover' ] );
+	assert.deepEqual( tie( current, { 375: 'rgb(20, 20, 20)' } ).writes?.map( ( w ) => w.attr ), [ 'iconBgHover' ] );
+	assert.deepEqual( tie( { look: 'pill' }, { 375: 'rgb(20, 20, 20)' } ).writes?.map( ( w ) => w.attr ), [ 'pillBgHover' ], 'an empty phone choice takes the desktop way' );
+	assert.deepEqual( tie( { look: 'pill', lookTablet: 'icon' }, { 375: 'rgb(20, 20, 20)' } ).writes?.map( ( w ) => w.attr ), [ 'iconBgHover' ], 'an empty phone choice takes the tablet way first' );
+	const two = [ { attr_name: 'a', css_element: 'icon' }, { attr_name: 'b', css_element: 'pill' } ];
+	assert.deepEqual( inMode( two, { db, block: BLOCK, current: { look: 'icon', lookMobile: 'pill' }, widths: [ '768' ] } ).map( ( r ) => r.attr_name ), [ 'a' ], 'a tablet with no choice of its own takes the desktop way' );
+	assert.deepEqual( inMode( two, { db, block: BLOCK, current: current, widths: [ '1920' ] } ), two, 'a width no device stands for leaves the tie' );
 } );

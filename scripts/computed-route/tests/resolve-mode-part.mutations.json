@@ -28,5 +28,35 @@
 		"find": "parts.every( ( p ) => c.values.includes( p ) )",
 		"replace": "parts.some( ( p ) => c.values.includes( p ) )",
 		"why": "a choice that lists one of the parts drops the other"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "current: input.current, widths: Object.keys( perWidth ) } )",
+		"replace": "current: input.current } )",
+		"why": "the read widths never narrow the ways drawn"
+	},
+	{
+		"file": "lib/resolve-mode-part.mjs",
+		"find": "const TIERS = { 1440: [ '' ], 768: [ 'Tablet', '' ], 375: [ 'Mobile', 'Tablet', '' ] };",
+		"replace": "const TIERS = { 1440: [ '' ], 768: [ 'Tablet', '' ], 375: [ 'Mobile', '' ] };",
+		"why": "a phone with no choice of its own skips the tablet's"
+	},
+	{
+		"file": "lib/resolve-mode-part.mjs",
+		"find": "const TIERS = { 1440: [ '' ], 768: [ 'Tablet', '' ], 375: [ 'Mobile', 'Tablet', '' ] };",
+		"replace": "const TIERS = { 1440: [ '' ], 768: [ 'Tablet' ], 375: [ 'Mobile', 'Tablet', '' ] };",
+		"why": "a tablet with no choice of its own draws nothing"
+	},
+	{
+		"file": "lib/resolve-mode-part.mjs",
+		"find": ".map( valueOf ).find( Boolean ) ) )",
+		"replace": ".map( valueOf ).at( -1 ) ) )",
+		"why": "the desktop way stands for every device"
+	},
+	{
+		"file": "lib/resolve-mode-part.mjs",
+		"find": "const read = ( widths || [] ).map( Number ).filter( ( w ) => TIERS[ w ] );",
+		"replace": "const read = ( widths || [] ).map( Number );",
+		"why": "a width no device stands for drops every setting"
 	}
 ]

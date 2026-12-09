@@ -752,7 +752,7 @@ function resolveUnowned( input, ctx ) {
 		tied = holding.length ? holding : tied;
 	}
 	// A tied setting of a way of drawing the node does not use paints nothing on it (lib/resolve-mode-part.mjs).
-	tied = tied.length > 1 ? inMode( tied, { db: ctx.db, block, current: input.current } ) : tied;
+	tied = tied.length > 1 ? inMode( tied, { db: ctx.db, block, current: input.current, widths: Object.keys( perWidth ) } ) : tied;
 	let { flat, others, bases } = split( tied );
 	// A tie the other rules leave goes, as the last resort, to the settings whose other paint on the element the draft does
 	// not contradict (lib/resolve-side-effects.mjs).
