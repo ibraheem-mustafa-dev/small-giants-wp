@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "set( 'background', colourToken( b[ 'background-color' ], snapshot ) );",
+		"replace": "set( 'background', colourToken( b.color, snapshot ) );",
+		"why": "the background reads the text colour"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "set( 'padding', paddingText( box4( b, 'padding' ) ) );",
+		"replace": "",
+		"why": "padding is never written"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "const bw = px( b[ 'border-top-width' ] ) ?? 0;\n\tset( 'borderWidth', `${ bw }px` );",
+		"replace": "const bw = px( b[ 'border-top-width' ] ) ?? 0;",
+		"why": "a border the draft does not draw keeps the framework's 1px"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "if ( bw > 0 ) {",
+		"replace": "if ( true ) {",
+		"why": "a border colour is written with no border drawn"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "if ( 1 !== px( read.action[ 'border-bottom-width' ] ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a thicker action rule is not a gap"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "} else if ( ! /underline/.test( read.action[ 'text-decoration-line' ] ?? '' ) ) {",
+		"replace": "} else if ( true ) {",
+		"why": "a text underline is a gap too"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "message && ( out.words = message );",
+		"replace": "out.words = message;",
+		"why": "blank words are written"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "if ( 1 !== c.a ) {\n\t\treturn String( value ).trim();\n\t}",
+		"replace": "",
+		"why": "a translucent colour is snapped to an opaque palette slug"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "const s = snapshot ? snapColour( toHex( c ), snapshot ) : null;",
+		"replace": "const s = null;",
+		"why": "a palette colour is written as a literal"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "if ( ! read?.box ) {",
+		"replace": "if ( false ) {",
+		"why": "a missing message is read as one"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "if ( toastEls().some( ( e ) => ! before.has( e ) ) ) {\n\t\t\t\tbreak;",
+		"replace": "if ( true ) {\n\t\t\t\tbreak;",
+		"why": "the first argument shape is the only one tried"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "const before = new Set( toastEls() );",
+		"replace": "const before = new Set();",
+		"why": "a status element on screen before the action counts as the toast"
+	}
+]
