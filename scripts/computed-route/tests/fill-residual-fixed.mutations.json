@@ -1,5 +1,9 @@
 [
 	{"file": "lib/fill-residual-css.mjs", "find": "const OUT_OF_FLOW = /^(absolute|sticky)$/;", "replace": "const OUT_OF_FLOW = /^(absolute|fixed|sticky)$/;", "why": "a fixed position is refused with the others"},
 	{"file": "lib/fill-residual-css.mjs", "find": "const OUT_OF_FLOW = /^(absolute|sticky)$/;", "replace": "const OUT_OF_FLOW = /^(sticky)$/;", "why": "an absolute position is written"},
-	{"file": "lib/fill-residual-css.mjs", "find": "const OUT_OF_FLOW = /^(absolute|sticky)$/;", "replace": "const OUT_OF_FLOW = /^(absolute)$/;", "why": "a sticky position is written"}
+	{"file": "lib/fill-residual-css.mjs", "find": "const OUT_OF_FLOW = /^(absolute|sticky)$/;", "replace": "const OUT_OF_FLOW = /^(absolute)$/;", "why": "a sticky position is written"},
+	{"file": "lib/fill-residual-css.mjs", "find": "if ( Object.values( stated ).some( ( v ) => 'fixed' === String( v ).trim() ) ) {", "replace": "if ( false ) {", "why": "a fixed position is written whatever offsets the draft declares and no rule writes"},
+	{"file": "lib/fill-residual-css.mjs", "find": ".filter( ( w ) => reads.declared?.[ w ]?.[ r.target.id ] );", "replace": ".filter( () => true );", "why": "a fixed position whose offsets were not read is refused as if they were declared"},
+	{"file": "lib/fill-residual-css.mjs", "find": "loose.length && unplaced.set( `${ r.target.slot }|${ r.row.state ?? '' }`, `its ${ loose.join( ', ' ) } ${ 1 === loose.length ? 'is' : 'are' } declared and not written by this rule, so the fixed", "replace": "unplaced.set( `${ r.target.slot }|${ r.row.state ?? '' }`, `its ${ loose.join( ', ' ) } ${ 1 === loose.length ? 'is' : 'are' } declared and not written by this rule, so the fixed", "why": "every fixed position is refused, whether or not its offsets are written"},
+	{"file": "lib/fill-residual-css.mjs", "find": "also: rec.targets.filter( ( t ) => t.id !== r.target.id && oneElement( reads, t, r.target ) ) }", "replace": "also: [] }", "why": "the offsets a part's read dropped to a root setting are not counted as the element's declared offsets"}
 ]

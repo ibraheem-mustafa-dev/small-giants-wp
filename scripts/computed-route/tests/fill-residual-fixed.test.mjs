@@ -85,3 +85,35 @@ test( 'negative control: absolute and sticky positions, with their offsets, are 
 		assert.deepEqual( r.refused.map( ( x ) => x.property ), [ 'position', 'top' ], kind );
 	}
 } );
+
+// Eye Care drawer 2026-12-09: the draft's panel is one `position: fixed; inset: 0; z-index: 60` element, read as the dialog and as
+// its body part. The block's anchor holds the inset (the body's read no longer declares it); the position and z-index went to the body alone, which the page then pinned
+// at its place in the flow at its content's width (294px at 375 and 768, the draft's 327 and 720).
+const declare = ( w, declared, part = declared ) => {
+	w.reads.declared = Object.fromEntries( W.map( ( x ) => [ x, { '0:': declared, '0:.f__input': part } ] ) );
+	return w;
+};
+
+test( 'MUST FAIL: a fixed position whose declared offsets no rule writes is refused, with the z-index it stacks', () => {
+	// The part's read has dropped the inset (a root setting, the anchor, paints it); only the root's read still declares it.
+	const w = declare( world( { same: true } ), { position: 'fixed', inset: '0px', 'z-index': '60' }, { position: 'fixed', 'z-index': '60' } );
+	const r = run( w, [
+		row( { property: 'position', value: 'fixed', slot: '' } ),
+		row( { property: 'z-index', value: '60', slot: '' } ),
+		row( { property: 'position', value: 'fixed' } ),
+		row( { property: 'z-index', value: '60' } ),
+	] );
+	assert.equal( css( w ), undefined, 'nothing is pinned to the screen without its offsets' );
+	assert.deepEqual( r.refused.map( ( x ) => x.property ).sort(), [ 'position', 'z-index' ] );
+	assert.match( r.refused.find( ( x ) => 'position' === x.property ).reason, /top, right, bottom, left are declared and not written/ );
+} );
+
+test( 'negative control: a fixed position whose declared offsets the rule writes, or whose offsets were not read, is still written', () => {
+	const w = declare( world(), { position: 'fixed', bottom: '22px', right: '22px' } );
+	const r = run( w, [ row( { property: 'position', value: 'fixed', slot: '' } ), row( { property: 'bottom', value: '22px', slot: '' } ), row( { property: 'right', value: '22px', slot: '' } ) ] );
+	assert.deepEqual( r.refused, [] );
+	assert.match( css( w ), /position: fixed/ );
+	const unread = world();
+	run( unread, [ row( { property: 'position', value: 'fixed', slot: '' } ) ] );
+	assert.match( css( unread ), /position: fixed/ );
+} );

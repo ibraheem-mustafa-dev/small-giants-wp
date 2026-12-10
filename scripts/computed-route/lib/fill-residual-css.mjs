@@ -16,7 +16,7 @@
 // Only `residual` rows reach the writer, which also refuses (and lists, each with its reason): a block with no Custom CSS
 // setting (framework DB); on a surface read open, what shows or hides it (lib/fill-open-machinery.mjs); `display`, and a `position` that takes the element out of flow, with the offsets and transform
 // that place it (the block's own markup decides its structure, and an absolute or sticky element is placed against an ancestor
-// the clone may not share; a fixed one is placed against the screen and is written, and an absolute block root is written where
+// the clone may not share; a fixed one is placed against the screen and is written with the offsets the draft declares on it, and an absolute block root is written where
 // its containing block is the nearest positioned ancestor block in the draft and in the clone, lib/fill-placement-host.mjs); a
 // layout property the draft does not state at every read width; a state with no CSS pseudo
 // class; a part path naming one copy of a repeated element (a part of a `sc-for` loop the draft draws alike in every copy is
@@ -90,11 +90,14 @@ const LOOSE = ( p ) => String( p ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' );
 // writes on the same part: `inset`, `inset-block` and `inset-inline` stand for the sides they set, `auto` for none. An element
 // whose declared values are not read has them unknown, returned as `(not read)`.
 const SIDES = { top: [ 'top' ], right: [ 'right' ], bottom: [ 'bottom' ], left: [ 'left' ], inset: [ 'top', 'right', 'bottom', 'left' ], 'inset-block': [ 'top', 'bottom' ], 'inset-inline': [ 'left', 'right' ] };
-export function offsetsNotWritten( { target, kept, reads, widths } ) {
+export function offsetsNotWritten( { target, kept, reads, widths, also = [] } ) {
 	const read = widths.map( ( w ) => reads.declared?.[ w ]?.[ target.id ] );
 	if ( read.some( ( d ) => ! d ) ) {
 		return [ '(not read)' ];
 	}
+	// `also`: parts that read the same draft element, whose declared offsets are the element's too (a part's read drops what a
+	// root setting paints, lib/fill-derived-slots.mjs::dropSharedReads, so the offsets such a setting holds show only there).
+	widths.forEach( ( w ) => also.forEach( ( t ) => reads.declared?.[ w ]?.[ t.id ] && read.push( reads.declared[ w ][ t.id ] ) ) );
 	const need = new Set( read.flatMap( ( d ) => Object.entries( SIDES ).filter( ( [ name ] ) => undefined !== d[ name ] && 'auto' !== String( d[ name ] ).trim() ).flatMap( ( [ , sides ] ) => sides ) ) );
 	const written = new Set( kept.filter( ( k ) => k.target.slot === target.slot && ! k.row.state ).flatMap( ( k ) => SIDES[ canonicalName( k.row.property ) ] ?? [ canonicalName( k.row.property ) ] ) );
 	return [ ...need ].filter( ( side ) => ! written.has( side ) );
@@ -567,6 +570,15 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		for ( const r of kept.filter( ( x ) => 'position' === canonicalName( x.row.property ) ) ) {
 			const stated = statedValues( r.row );
 			if ( ! Object.values( stated ).some( ( v ) => OUT_OF_FLOW.test( String( v ).trim() ) ) ) {
+				// A fixed element is placed against the screen by its position and the offsets the draft declares on it together: a
+				// declared offset no row of this pass writes on the part is held elsewhere (a drawer's `inset: 0` is the panel's anchor), so
+				// the bare position would pin the part at its place in the flow, shrunk to its content. Widths whose declared values were
+				// not read stay as they were: the offsets are unknown there.
+				if ( Object.values( stated ).some( ( v ) => 'fixed' === String( v ).trim() ) ) {
+					const seen = Object.keys( stated ).map( Number ).filter( ( w ) => reads.declared?.[ w ]?.[ r.target.id ] );
+					const loose = seen.length ? offsetsNotWritten( { target: r.target, kept, reads, widths: seen, also: rec.targets.filter( ( t ) => t.id !== r.target.id && oneElement( reads, t, r.target ) ) } ) : [];
+					loose.length && unplaced.set( `${ r.target.slot }|${ r.row.state ?? '' }`, `its ${ loose.join( ', ' ) } ${ 1 === loose.length ? 'is' : 'are' } declared and not written by this rule, so the fixed position alone would pin it where it sits in the flow, not against the screen as the draft does` );
+				}
 				continue;
 			}
 			const rooted = '' === ( r.target.slot ?? '' ) && ! r.row.state && Object.values( stated ).every( ( v ) => 'absolute' === String( v ).trim() );
