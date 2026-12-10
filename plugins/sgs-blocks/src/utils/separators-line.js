@@ -24,7 +24,7 @@ import { separatorAxis, separatorWidthAt } from './separators';
  * @param {string} [list.pseudo]    The pseudo-element the line is drawn on. Default '::before'.
  * @param {string} [list.pseudoEnd] The pseudo-element for the trailing edge. Default '::after'.
  * @param {string} [device]         'desktop' | 'tablet' | 'mobile'. Default 'desktop'.
- * @param {string} [edges]          'between' | 'all' | 'end' (only when the block offers edges). Default 'between'.
+ * @param {string} [edges]          'between' | 'all' | 'end' | 'after-each' | 'before-each' (only when the block offers edges). Default 'between'.
  * @return {string} CSS, or '' when the setting draws nothing.
  */
 export function separatorsLineCss(
@@ -52,6 +52,15 @@ export function separatorsLineCss(
 	const border = `border-${ side }-start:${ width } ${ style } ${ colour };`;
 
 	let css = `${ list.item }{position:relative;}`;
+	// A line on every item's own edge, flush inside it, none in the gap (a list of several columns keeps a line under each item).
+	if ( 'after-each' === edges || 'before-each' === edges ) {
+		const leading = 'before-each' === edges;
+		return `${ css }${ list.item }${ leading ? before : after }{${ base }${
+			leading ? start : end
+		}:0;border-${ side }-${
+			leading ? 'start' : 'end'
+		}:${ width } ${ style } ${ colour };}`;
+	}
 	css += `${
 		list.item
 	}:not(:first-child)${ before }{${ base }${ start }:calc((${

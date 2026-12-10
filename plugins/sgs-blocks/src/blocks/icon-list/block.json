@@ -323,7 +323,7 @@
 		"separators": {
 			"type": "object",
 			"default": {},
-			"description": "The lines drawn between the list's items (the shared Separators setting, includes/helpers-separators.php): { row: { style, width: {desktop,tablet,mobile}, colour }, edges: between | all | end }. A horizontal line centred in the gap between stacked items, drawn by the items; edges `all` also draws the line above the first item and below the last, `end` only below the last. No thickness (the default) draws nothing; no colour inherits the text colour."
+			"description": "The lines drawn between the list's items (the shared Separators setting, includes/helpers-separators.php): { row: { style, width: {desktop,tablet,mobile}, colour }, edges: between | all | end }. A horizontal line centred in the gap between stacked items, drawn by the items; edges `all` also draws the line above the first item and below the last, `end` only below the last, `after-each` and `before-each` draw no line in the gap but one flush inside every item (under it, or above it), so a list of several columns keeps a line under each item. No thickness (the default) draws nothing; no colour inherits the text colour."
 		},
 		"padding": {
 			"type": "object",

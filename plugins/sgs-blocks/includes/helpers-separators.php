@@ -9,7 +9,7 @@
  *   {
  *     row:    { style, width: {desktop,tablet,mobile}, colour, colourHover },
  *     column: { style, width: {desktop,tablet,mobile}, colour, colourHover },
- *     edges:  'between' | 'all' | 'end',
+ *     edges:  'between' | 'all' | 'end' | 'after-each' | 'before-each',
  *     hoverTreatment: 'swap' | 'sweep' | 'none',
  *     sweepAngle: number
  *   }
@@ -40,6 +40,21 @@ if ( ! function_exists( 'sgs_separators_axes' ) ) {
 	 */
 	function sgs_separators_axes(): array {
 		return array( 'row', 'column' );
+	}
+}
+
+if ( ! function_exists( 'sgs_separators_edge_values' ) ) {
+	/**
+	 * The outer-lines choices beyond the default `between`, for a block that offers `edges`.
+	 *
+	 * `all` and `end` add an outer line to the lines between items. `after-each` and `before-each`
+	 * draw no line in the gap: every item draws one line on its own trailing (or leading) edge,
+	 * flush inside its box, so a list of several columns gets a line under each item.
+	 *
+	 * @return string[] Edge values.
+	 */
+	function sgs_separators_edge_values(): array {
+		return array( 'all', 'end', 'after-each', 'before-each' );
 	}
 }
 
@@ -203,7 +218,7 @@ if ( ! function_exists( 'sgs_separators_normalise' ) ) {
 			}
 		}
 		$edges = (string) ( $raw['edges'] ?? 'between' );
-		if ( ! empty( $caps['edges'] ) && in_array( $edges, array( 'all', 'end' ), true ) ) {
+		if ( ! empty( $caps['edges'] ) && in_array( $edges, sgs_separators_edge_values(), true ) ) {
 			$out['edges'] = $edges;
 		}
 		if ( ! empty( $caps['hover'] ) ) {

@@ -8,6 +8,9 @@
  * (n-1 for n items). `edges` adds the outer lines: 'all' draws the leading edge of
  * the first item and the trailing edge of the last, 'end' only the trailing edge of
  * the last. Edge lines sit flush inside their item (there is no gap beyond the list).
+ * `edges` 'after-each' and 'before-each' draw no line in the gap: every item draws one
+ * line on its own trailing (or leading) edge, flush inside, so a list laid out in several
+ * columns keeps a line under each item (a line in the gap would cross the columns).
  *
  * The pseudo-elements (`pseudo` for the between lines and the leading edge,
  * `pseudo_end` for the trailing edge) must be free on the items the caller names.
@@ -73,6 +76,21 @@ if ( ! function_exists( 'sgs_separators_line_css' ) ) {
 		$sweep  = 'sweep' === $n['treatment'] && 'solid' === $a['style'] && '' !== $a['hover'];
 
 		$css = $item . '{position:relative;}';
+
+		// A line on every item's own edge, flush inside it: no line sits in the gap.
+		if ( in_array( $n['edges'], array( 'after-each', 'before-each' ), true ) ) {
+			$leading = 'before-each' === $n['edges'];
+			$pseudo  = $leading ? $before : $after;
+			$own     = $item . $pseudo;
+			$css    .= $own . '{' . $edge . ( $leading ? $geo['start'] : $geo['end'] ) . ':0;' . ( $leading ? $border : str_replace( '-start:', '-end:', $border ) ) . ( '' !== $a['hover'] ? 'transition:border-color var(--sgs-sep-motion,300ms ease);' : '' ) . '}';
+			if ( '' !== $a['hover'] && 'none' !== $n['treatment'] ) {
+				// Each line belongs to its own item: pointing at or focusing that item repaints it (no sweep: a swap only).
+				$decls = 'border-' . $geo['border'] . '-' . ( $leading ? 'start' : 'end' ) . '-color:' . $a['hover'];
+				$css  .= sgs_hover_guarded_rule( $item . ':hover' . $pseudo, $decls ) . ( sgs_focus_rests_active() ? '' : $item . ':has(:focus-visible)' . $pseudo . '{' . $decls . '}' );
+				$css  .= '@media (prefers-reduced-motion:reduce){' . $own . '{transition:none;}}';
+			}
+			return $css;
+		}
 
 		// The line between item N-1 and item N: half a gap plus half a line outward from N's leading edge.
 		$between = $item . ':not(:first-child)' . $before;

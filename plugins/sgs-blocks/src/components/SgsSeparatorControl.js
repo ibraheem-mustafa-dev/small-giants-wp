@@ -45,6 +45,14 @@ const EDGE_OPTIONS = [
 		label: __( 'Between items and after the last', 'sgs-blocks' ),
 		value: 'end',
 	},
+	{
+		label: __( 'Under every item (not in the gap)', 'sgs-blocks' ),
+		value: 'after-each',
+	},
+	{
+		label: __( 'Above every item (not in the gap)', 'sgs-blocks' ),
+		value: 'before-each',
+	},
 ];
 
 /**

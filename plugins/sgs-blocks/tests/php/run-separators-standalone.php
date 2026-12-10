@@ -153,9 +153,27 @@ $root = sgs_separators_root_attrs( '> .sgs-container__inner' );
 ok( 'sgs-has-separators' === $root['class'] && has( $root['attr'], 'data-sgs-sep-list="&gt; .sgs-container__inner"' ), 'a flow list root carries the marker class and its list selector' );
 ok( ! has( sgs_separators_root_attrs( '"><script>' )['attr'], '<' ), 'the list selector cannot break out of the attribute' );
 
+// Each-item lines (edges after-each / before-each): every item draws one line on its own edge, flush inside, none in the gap.
+$each_row = array( 'row' => array_merge( $col['column'], array( 'colourHover' => '' ) ) );
+$each_list = array_merge( $list, array( 'direction' => 'column', 'gap_expr' => array( 'row' => '4px' ) ) );
+ok( 'after-each' === sgs_separators_normalise( array_merge( $each_row, array( 'edges' => 'after-each' ) ), array( 'edges' => true ) )['edges'] && 'before-each' === sgs_separators_normalise( array_merge( $each_row, array( 'edges' => 'before-each' ) ), array( 'edges' => true ) )['edges'], 'after-each and before-each are kept when the block opts in to edges' );
+ok( 'between' === sgs_separators_normalise( array_merge( $each_row, array( 'edges' => 'after-each' ) ), array() )['edges'], 'after-each is ignored unless the block opts in to edges' );
+ok( 'between' === sgs_separators_normalise( array_merge( $each_row, array( 'edges' => 'under-each' ) ), array( 'edges' => true ) )['edges'], 'an unknown edge value stays between' );
+$after_each = sgs_separators_css( array_merge( $each_row, array( 'edges' => 'after-each' ) ), $each_list, $caps );
+ok( has( $after_each, '.u .bar > .item::after{content:"";position:absolute;pointer-events:none;inset-inline:0;inset-block-end:0;border-block-end:var(--sgs-sep-w-row) solid ' ), 'after-each draws the line on every item\'s block-end edge, flush inside' );
+ok( ! has( $after_each, ':not(:first-child)::before' ) && ! has( $after_each, ':last-child::after' ) && ! has( $after_each, 'inset-block-start:calc(' ), 'after-each draws nothing in the gap and does not single out the first or last item' );
+$before_each = sgs_separators_css( array_merge( $each_row, array( 'edges' => 'before-each' ) ), $each_list, $caps );
+ok( has( $before_each, '.u .bar > .item::before{content:"";position:absolute;pointer-events:none;inset-inline:0;inset-block-start:0;border-block-start:var(--sgs-sep-w-row) solid ' ) && ! has( $before_each, ':not(:first-child)' ), 'before-each draws the line on every item\'s block-start edge, the first included' );
+$each_hover = sgs_separators_css( array( 'row' => $col['column'], 'edges' => 'after-each' ), $each_list, $caps );
+ok( has( $each_hover, '.u .bar > .item:hover::after' ) && has( $each_hover, 'border-block-end-color:' ) && ! has( $each_hover, '+ .u .bar > .item' ), 'an each-item line repaints from its own item only' );
+$between_default = sgs_separators_css( $each_row, $each_list, $caps );
+ok( has( $between_default, ':not(:first-child)::before{' ) && ! has( $between_default, '.item::after{' ), 'the default edges still draw between the items only' );
+
 // Negative controls: each guarded assertion fails on a mutated rule.
 $mutated = str_replace( ':not(:first-child)::before', '::before', $css );
 ok( ! has( $mutated, '.u .bar > .item:not(:first-child)::before{' ), 'negative control: a line on the first item too is caught' );
+$mutated_each = str_replace( 'inset-block-end:0;border-block-end:', 'inset-block-start:0;border-block-start:', $after_each );
+ok( ! has( $mutated_each, 'inset-block-end:0;border-block-end:var(--sgs-sep-w-row)' ), 'negative control: an after-each line drawn on the leading edge is caught' );
 $mutated_flow = str_replace( 'rule-visibility-items:between;', '', $flow );
 ok( ! has( $mutated_flow, 'rule-visibility-items:between;}' ), 'negative control: a flow list without the empty-cell guard is caught' );
 ok( '' === sgs_separators_css( array(), $list, $caps ) && '' === sgs_separators_css( $col, array_merge( $list, array( 'list' => '' ) ), $caps ), 'negative control: nothing set, or no list selector, emits nothing' );

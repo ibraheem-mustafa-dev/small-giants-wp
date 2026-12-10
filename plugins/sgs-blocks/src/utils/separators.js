@@ -6,7 +6,7 @@
  *   {
  *     row:    { style, width: {desktop,tablet,mobile}, colour, colourHover },
  *     column: { style, width: {desktop,tablet,mobile}, colour, colourHover },
- *     edges:  'between' | 'all' | 'end',
+ *     edges:  'between' | 'all' | 'end' | 'after-each' | 'before-each',
  *     hoverTreatment: 'swap' | 'sweep' | 'none',
  *     sweepAngle: number
  *   }

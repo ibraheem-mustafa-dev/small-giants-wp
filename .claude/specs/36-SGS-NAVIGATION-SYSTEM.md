@@ -860,7 +860,7 @@ A line between two items is its own setting, not a border on one of them: the sh
 | Attribute | Block | Draws between | Axis | Offers |
 |---|---|---|---|---|
 | `separators` | `sgs/nav-bar-menu` | top-level bar items | `column` (vertical); not drawn in the bar's drawer copy | hover colour, swap / sweep |
-| `separators` | `sgs/nav-drawer-menu` | top-level rows | `row` (horizontal) | hover colour, swap / sweep, `edges` (between / all / end) |
+| `separators` | `sgs/nav-drawer-menu` | top-level rows | `row` (horizontal) | hover colour, swap / sweep, `edges` (between / all / end / after-each / before-each) |
 | `submenuSeparators` | both | the rows of an open submenu | `row` | hover colour, swap |
 
 **Shape:** `{ row?: axis, column?: axis, edges, hoverTreatment, sweepAngle }`, an axis being `{ style, width: {desktop,tablet,mobile}, colour, colourHover }`; an axis with no width draws nothing; a sweep is offered for a solid line only. **Geometry:** each item except the first draws the line on an empty pseudo-element centred in the gap (`plugins/sgs-blocks/includes/helpers-separators-line-css.php`), using the `--sgs-nm-gap` each tier writes; a `listColumns` drawer list takes the flow path (`column-rule` / `row-rule`, else the runtime overlay in `plugins/sgs-blocks/src/shared/separators/`). Hovering or focusing EITHER neighbour repaints the line; there is no Current state. The colour lives in the `SgsSeparatorControl` composite, not the Colour panel.
