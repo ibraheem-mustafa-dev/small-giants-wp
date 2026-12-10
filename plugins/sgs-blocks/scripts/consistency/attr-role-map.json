@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14830,
+    "row_count": 14834,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -3394,9 +3394,12 @@
     "sgs/cart::iconSvg": "svg",
     "sgs/cart::itemActionBorderColour": "color",
     "sgs/cart::itemActionBorderColourHover": "color",
+    "sgs/cart::itemActionBorderStyle": "visual",
+    "sgs/cart::itemActionBorderWidth": "visual",
     "sgs/cart::itemActionColour": "color",
     "sgs/cart::itemActionFontSize": "typography",
     "sgs/cart::itemActionFontSizeUnit": "typography",
+    "sgs/cart::itemActionTextDecoration": "typography",
     "sgs/cart::itemActionsFlexWrap": "layout",
     "sgs/cart::itemAddOptionsLabel": "link-href",
     "sgs/cart::itemBrandColour": "color",
@@ -3441,6 +3444,7 @@
     "sgs/cart::itemRemoveLabel": "text-content",
     "sgs/cart::itemRemoveLineHeight": "typography",
     "sgs/cart::itemRemoveLineHeightUnit": "typography",
+    "sgs/cart::itemRemoveMinHeight": "layout",
     "sgs/cart::itemRemovePadding": "layout",
     "sgs/cart::itemRemovePlacement": "enum-mode",
     "sgs/cart::itemRemoveStyle": "behaviour",

@@ -9934,9 +9934,25 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "itemActionBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "itemAction"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "itemActionFontSize",
       "fields": {
         "css_property": "font-size",
+        "css_element": "item-action"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemActionTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
         "css_element": "item-action"
       }
     },
@@ -42797,6 +42813,14 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "itemActionBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "itemAction"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "itemActionColour",
       "fields": {
         "css_property": "color",
@@ -42908,6 +42932,14 @@
         "role": "color",
         "css_element": "itemRemove",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemRemoveMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "itemRemove"
       }
     },
     {
