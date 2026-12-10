@@ -65,7 +65,7 @@ const EDGES = [ 'padding-left', 'padding-right', 'border-left-width', 'border-ri
 
 // Whether the draft's box at a width is as wide as the lesser of its cap and its parent's line (a block child), and the parent
 // node lays its children out in a column in the clone.
-function filledInColumn( st, rec, root, w ) {
+export function filledInColumn( st, rec, root, w ) {
 	const up = ( st.nodes[ rec.parent ]?.targets || [] ).find( ( t ) => '' === t.slot );
 	const own = st.reads.widths?.[ w ]?.[ root.id ];
 	const par = up ? st.reads.widths?.[ w ]?.[ up.id ] : null;

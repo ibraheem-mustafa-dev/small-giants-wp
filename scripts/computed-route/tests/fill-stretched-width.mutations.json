@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "placed.push( ...placeStretched( st, rec, ref, cal ) );",
+		"replace": "",
+		"why": "Fill never judges a stretched box again, so the used width is dropped as before"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "export const CONTENT_WIDTH = /^(?:fit|max|min)-content(?:\\(.*\\))?$/;",
+		"replace": "export const CONTENT_WIDTH = /^$/;",
+		"why": "no block is ever read as sizing itself to its content"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "if ( ! shrinks || ! sizedByLayout ||",
+		"replace": "if ( ! sizedByLayout ||",
+		"why": "a block that fills by itself takes a needless 100% width"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "if ( ! shrinks || ! sizedByLayout ||",
+		"replace": "if ( ! shrinks ||",
+		"why": "a width the draft declares is overwritten by the stretch rule"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "export const LEFT_TO_LAYOUT = /^(?:|auto|normal|stretch)$/;",
+		"replace": "export const LEFT_TO_LAYOUT = /^$/;",
+		"why": "a width the draft leaves to the layout as auto, normal or stretch is read as declared"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "! drawn.every( ( w ) => filledInColumn( st, rec, root, w ) ) ) {",
+		"replace": "false ) {",
+		"why": "a box narrower than its line, or in a row, is stretched too"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "! drawn.every( ( w ) => filledInColumn( st, rec, root, w ) ) ) {",
+		"replace": "! drawn.some( ( w ) => filledInColumn( st, rec, root, w ) ) ) {",
+		"why": "a box that fills at one device only writes a width that leaks to the others"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "if ( res.writes.some( ( w ) => ! w.unit && undefined !== node.attributes?.[ w.attr ] && JSON.stringify( node.attributes[ w.attr ] ) !== JSON.stringify( w.value ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a width the skeleton holds is overwritten"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "apply( st, rec, ref, root, 'width', { ...res, how: 'stretched-fill', answers: drawn }, '' );",
+		"replace": "",
+		"why": "the resolved width is never applied"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "\tunmapped( st, rec, ref, { property: 'width',",
+		"replace": "\tfalse && unmapped( st, rec, ref, { property: 'width',",
+		"why": "a block with no width setting stays silent"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "\tconst fills = own.rect.w >= line - TOL || ( Number.isFinite( cap ) && Math.abs( own.rect.w - cap ) <= TOL );",
+		"replace": "\tconst fills = true;",
+		"why": "every box counts as filling its line"
+	}
+]
