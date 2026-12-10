@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { place, reviewSections } from '../lib/template-piece-reviews.mjs';
 import { draftLogic, holeReads, inventoryIndex } from '../lib/template-piece-draft.mjs';
 import { recordRoots } from '../lib/template-piece-product-field.mjs';
-import { productFieldsOf } from '../lib/template-pieces-context.mjs';
+import { placedLint, productFieldsOf } from '../lib/template-pieces-context.mjs';
+import { loadPieces, piecesFor } from '../lib/template-pieces.mjs';
+import { openDb } from '../lib/db.mjs';
 
 const SOURCE = `<x-dc><div></div></x-dc>
 <script type="text/x-dc" data-dc-script>
@@ -50,7 +52,8 @@ const TREE = () => [ n( 'sgs/container', 1, {}, [ n( 'sgs/heading', 2, { content
 	n( 'sgs/container', 52, {}, [ n( 'sgs/container', 60 ), n( 'sgs/container', 70 ), n( 'sgs/container', 80 ) ] ),
 ] ) ] ) ];
 const ctx = ( over = {} ) => ( { key: 'single-product', tree: TREE(), inventory: { elements: make() }, draftSource: SOURCE, productFields: FIELDS, ...over } );
-const PIECE = { id: 'reviews', block: 'sgs/trustpilot-reviews', required: false, kind: 'reviews', find: { minQuoteWords: 8, minTiles: 2, condition: 'has', attributes: { dataSource: 'woocommerce', variant: 'list', emptyState: 'hide', showTrustpilotLogo: false, headingLevel: 'h2' } } };
+// The committed map's own piece, so a setting the skeleton lint refuses (a style value) in the map fails here.
+const PIECE = piecesFor( 'single-product', loadPieces() ).find( ( p ) => 'reviews' === p.id );
 const section = ( got ) => got.tree[ 0 ].innerBlocks[ 1 ];
 
 test( 'MUST FAIL: a section shown only when the product has reviews, holding review tiles, becomes the reviews block of the product', () => {
@@ -63,6 +66,8 @@ test( 'MUST FAIL: a section shown only when the product has reviews, holding rev
 	assert.equal( s.draftRef.tpl, 'Root/51#0' );
 	assert.deepEqual( got.placed[ 0 ].run, [ 'Root/53#0', 'Root/52#0' ] );
 	assert.equal( got.placed[ 0 ].tiles, 3 );
+	assert.deepEqual( placedLint( TREE(), got.tree, openDb() ), [] );
+	assert.deepEqual( PIECE.find.attributes, { dataSource: 'woocommerce', variant: 'list', emptyState: 'hide', showTrustpilotLogo: false } );
 	assert.match( got.notes[ 0 ], /Root\/51#0 is shown only when the shown product has reviews \(hasReviews\)/ );
 } );
 
@@ -128,6 +133,8 @@ test( 'MUST FAIL: the Eye Care product draft\'s reviews section is found, and it
 	const roots = recordRoots( L, index, fields );
 	assert.ok( roots, 'the h1 reads a record' );
 	const found = reviewSections( { index, L, roots, minQuoteWords: 8, minTiles: 2 } );
-	assert.deepEqual( found.map( ( s ) => [ s.key, s.hole ] ), [ [ 'Root/500#0', 'hasPdpReviews' ] ] );
+	// The committed inventory is rewritten by each run, so its numbering is not asserted: one section, gated on hasPdpReviews.
+	assert.deepEqual( found.map( ( s ) => s.hole ), [ 'hasPdpReviews' ] );
+	assert.equal( index.byKey.get( found[ 0 ].key ).attrs.class, 'sgs-product-reviews' );
 	assert.ok( found[ 0 ].tiles.length >= 2 );
 } );
