@@ -407,10 +407,17 @@ STALE_MINUTES = 180
 
 
 def bak_path(server: str) -> str:
-    """The single rollback copy: plugins/sgs-blocks.bak, and themes/.sgs-theme.bak (dot-prefixed so WordPress's theme
-    scanner skips it). Recovery is one `mv` back (deploy_common.ROLLBACK_HINT)."""
+    """The single rollback copy: plugins/.sgs-blocks.bak and themes/.sgs-theme.bak. Dot-prefixed so WordPress's plugin
+    and theme scanners skip it (an undotted plugins/sgs-blocks.bak listed as an inactive duplicate plugin on the
+    Plugins screen). Recovery is one `mv` back (deploy_common.ROLLBACK_HINT)."""
     parent, name = server.split("/")
-    return f'"$WP"/{parent}/{name}.bak' if parent == "plugins" else f'"$WP"/{parent}/.{name}.bak'
+    return f'"$WP"/{parent}/.{name}.bak'
+
+
+def legacy_bak_path(server: str) -> str | None:
+    """The undotted rollback copy deploys made before bak_path() dot-prefixed plugins; removed once a swap succeeds."""
+    parent, name = server.split("/")
+    return f'"$WP"/{parent}/{name}.bak' if parent == "plugins" else None
 
 
 def stage_steps(roots: list[tuple[str, str]], mode: str, package: str) -> list[str]:
@@ -473,6 +480,10 @@ def build_remote_apply_cmd(wp_content: str, roots: list[tuple[str, str]], mode: 
         undo = "".join(f"unswap {l} {b} undone-{j}; " for j, (l, b) in reversed(list(enumerate(done))))
         parts.append(f"swap {server} {live} {bak} || {{ {undo}finish {APPLY_SWAP_FAILED}; }}")
         done.append((live, bak))
+    # Every swap succeeded, so the dotted copies hold the rollback; an undotted copy from an older deploy is dropped.
+    legacy = [p for p in (legacy_bak_path(server) for _, server in roots) if p]
+    if legacy:
+        parts.append(f"rm -rf {' '.join(legacy)} || true")
     if any(server == "plugins/sgs-blocks" for _, server in roots):
         # The epoch of sgs_css_check_deploy() (class-sgs-css-registry.php) is SGS_BLOCKS_VERSION + this file's mtime;
         # cp -a keeps the old mtime, so touch it, and drop the lifted CSS so it regenerates.
@@ -807,6 +818,28 @@ def self_test() -> list[str]:
             return [] if (rc == APPLY_SWAP_FAILED and after == before) else \
                 [f"a failed second swap left the site changed (rc={rc}, plugin restored={after == before})"]
 
+        def rollback_copy_case(cmd_builder) -> list[str]:
+            # The previous plugin lands in the dotted plugins/.sgs-blocks.bak (the Plugins screen never lists it) and an
+            # undotted plugins/sgs-blocks.bak left by an older deploy is removed.
+            s_ = server_with(first, f"srv-b-{os.urandom(3).hex()}")
+            legacy = s_ / WPC / "plugins" / "sgs-blocks.bak"
+            legacy.mkdir(parents=True)
+            (legacy / "sgs-blocks.php").write_bytes(b"<?php // an older rollback copy\n")
+            before_live = {k: v for k, v in tree_bytes(s_ / WPC).items() if k.startswith("plugins/sgs-blocks/")}
+            plan_ = Plan("full", list(payload), [], "self-test", 0, 0)
+            write_package(s_ / "pkg.tgz", payload, plan_, roots)
+            rc = sh(cmd_builder(WPC, roots, "full", "pkg.tgz", "stage"), s_).returncode
+            after = tree_bytes(s_ / WPC)
+            dotted = {k.replace("plugins/.sgs-blocks.bak/", "plugins/sgs-blocks/", 1): v for k, v in after.items()
+                      if k.startswith("plugins/.sgs-blocks.bak/")}
+            undotted = [k for k in after if k.startswith("plugins/sgs-blocks.bak/")]
+            return [] if (rc == 0 and dotted == before_live and not undotted) else \
+                [f"rollback copy: rc={rc}, dotted copy holds the previous plugin={dotted == before_live}, "
+                 f"undotted left={len(undotted)}"]
+
+        def keeps_legacy(wpc, rts, mode, pkg, stg):
+            return re.sub(r"; rm -rf [^;]*sgs-blocks\.bak \|\| true", "", build_remote_apply_cmd(wpc, rts, mode, pkg, stg))
+
         def no_undo(wpc, rts, mode, pkg, stg):
             return re.sub(r"unswap [^;]*; ", "", build_remote_apply_cmd(wpc, rts, mode, pkg, stg))
 
@@ -900,6 +933,8 @@ def self_test() -> list[str]:
              type_change_case(build_remote_apply_cmd), type_change_case(extract_before_delete)),
             ("a swap that fails after another root swapped puts both back and exits APPLY_SWAP_FAILED",
              swap_undo_case(build_remote_apply_cmd), swap_undo_case(no_undo)),
+            ("the previous plugin is kept as the dotted .sgs-blocks.bak and an undotted one is removed",
+             rollback_copy_case(build_remote_apply_cmd), rollback_copy_case(keeps_legacy)),
             ("a sent file is stamped with the deploy time, so its filemtime ?ver= changes",
              mtime_case(write_package), mtime_case(write_keeping_mtime)),
         ]
