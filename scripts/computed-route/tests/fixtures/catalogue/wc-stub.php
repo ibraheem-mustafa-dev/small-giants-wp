@@ -150,9 +150,9 @@ function get_post_thumbnail_id( $id ) { global $W; return $W['posts'][ $id ]['th
 function set_post_thumbnail( $id, $att ) { global $W; $W['posts'][ $id ]['thumb'] = $att; }
 function get_permalink( $id ) { return 'https://shop.test/?p=' . $id; }
 function get_option( $name, $d = false ) { global $W; return ( $W['options'] ?? array() )[ $name ] ?? array( 'default_product_cat' => 0, 'woocommerce_permalinks' => array(), 'active_plugins' => array() )[ $name ] ?? $d; }
-function update_option( $n, $v ) {}
+function update_option( $n, $v ) { global $W; if ( ! empty( $W['lock_options'] ) ) { return false; } $W['options'][ $n ] = $v; return true; }
 function delete_transient( $n ) {}
-function wp_get_attachment_url( $id ) { return ''; }
+function wp_get_attachment_url( $id ) { $f = get_attached_file( $id ); return $f ? 'https://shop.test/wp-content/uploads/' . basename( $f ) : ''; }
 // The attachment functions: a file is on disk unless $W['files'] maps the id to false; an uploaded one has its own path.
 function get_attached_file( $id ) {
 	global $W;
@@ -279,3 +279,15 @@ function sanitize_title( $s ) { return trim( preg_replace( '/-+/', '-', preg_rep
 function sanitize_key( $s ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $s ) ); }
 require_once __DIR__ . '/../../../../../plugins/sgs-blocks/includes/configurator-picks/functions.php';
 require_once __DIR__ . '/../../../../../plugins/sgs-blocks/includes/configurator-picks/class-configurator-groups.php';
+
+// The product card's own test of a real photo, as the plugin writes it (includes/product-card-no-photo.php).
+function sgs_product_card_has_real_image( string $src ): bool {
+	if ( '' === $src || false !== strpos( $src, 'woocommerce-placeholder' ) ) { return false; }
+	$placeholder_id = (int) get_option( 'woocommerce_placeholder_image', 0 );
+	if ( $placeholder_id ) {
+		$file = (string) get_attached_file( $placeholder_id );
+		$stem = '' !== $file ? pathinfo( $file, PATHINFO_FILENAME ) : '';
+		if ( '' !== $stem && false !== strpos( basename( parse_url( $src, PHP_URL_PATH ) ), $stem ) ) { return false; }
+	}
+	return true;
+}

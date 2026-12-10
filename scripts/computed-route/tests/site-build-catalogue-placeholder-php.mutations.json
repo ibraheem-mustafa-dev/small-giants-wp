@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "if ( $sgs_ptc_id && (int) get_option( 'woocommerce_placeholder_image', 0 ) !== $sgs_ptc_id ) {",
+		"replace": "if ( false && $sgs_ptc_id && (int) get_option( 'woocommerce_placeholder_image', 0 ) !== $sgs_ptc_id ) {",
+		"why": "the option is never set"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "$sgs_ptc_id = $sgs_carries && isset(",
+		"replace": "$sgs_ptc_id = isset(",
+		"why": "the photo-to-come image is uploaded and the option set on a site where no product carries it"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "if ( $sgs_ptc_id && (int) get_option( 'woocommerce_placeholder_image', 0 ) !== $sgs_ptc_id ) {",
+		"replace": "if ( $sgs_ptc_id ) {",
+		"why": "the option is written again when it already holds the attachment"
+	},
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "state.products.some( ( p ) => p.id && ! p.fixture && p.photoToCome ) ) ), 'the catalogue write' );",
+		"replace": "false ) ), 'the catalogue write' );",
+		"why": "a run over products that already carry the image never sets the option"
+	},
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "const shows = placeholders.length > 0 && true === after.photoToComeShows;",
+		"replace": "const shows = false;",
+		"why": "a card that still shows the picture is not reported as a failure"
+	}
+]

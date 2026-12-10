@@ -174,8 +174,9 @@ echo wp_json_encode( array( 'woocommerce' => true, 'products' => $out, 'images' 
 // The write: `steps` is the plan's actions with each product's catalogue record; `categories` the plan's category actions
 // (lib/site-build-catalogue-facets.mjs::planCategories); `uploads` maps an image key to
 // { name, sha, data (base64) } for a draft asset to upload, or { url } to fetch; `catalogue` gives the facets, made
-// before the products and given to each. Prints { done: [ … ], issues: [ … ] }.
-export function catalogueApplyPhp( steps, images, uploads, productBase, catalogue = {}, categories = [] ) {
+// before the products and given to each; `carriesPlaceholder` says a product of the site already carries the photo-to-come
+// image (the site's WooCommerce placeholder image is set to it then, whether or not a step ran). Prints { done: [ … ], issues: [ … ] }.
+export function catalogueApplyPhp( steps, images, uploads, productBase, catalogue = {}, categories = [], carriesPlaceholder = false ) {
 	return `$steps = json_decode( base64_decode( '${ b64( steps ) }' ), true );
 $imgs = json_decode( base64_decode( '${ b64( images ) }' ), true );
 $uploads = json_decode( base64_decode( '${ b64( uploads ) }' ), true );
@@ -247,6 +248,7 @@ $term = function ( $name, $tax ) {
 	return is_wp_error( $r ) ? null : get_term( $r['term_id'], $tax );
 };
 ${ facetApplyPhp( catalogue ) }
+$sgs_carries = ${ carriesPlaceholder ? 'true' : 'false' };
 foreach ( $steps as $s ) {
 	$p = $s['product'];
 	list( $id ) = $sgs_find( $p );
@@ -506,6 +508,7 @@ foreach ( $steps as $s ) {
 	$thumb = (int) get_post_thumbnail_id( $id );
 	if ( $thumb && $thumb === $ptc() ) {
 		update_post_meta( $id, '_sgs_photo_to_come', '1' );
+		$sgs_carries = true;
 	} else {
 		delete_post_meta( $id, '_sgs_photo_to_come' );
 	}
@@ -608,6 +611,14 @@ foreach ( $steps as $s ) {
 		$issues[] = $p['draftId'] . ': not published (product preflight) ' . wp_json_encode( get_post_meta( $id, '_sgs_preflight_issues', true ) );
 	}
 	$done[] = $p['draftId'] . ': product ' . $id;
+}
+// The site's WooCommerce placeholder image is the photo-to-come image while a product carries it, so the product card reads that
+// image as no photo and shows its own no-photo box (live text from the draft's words), where the picture's baked-in words are about
+// 5px high on a phone (includes/product-card-no-photo.php::sgs_product_card_has_real_image compares only with this option).
+$sgs_ptc_id = $sgs_carries && isset( $imgs['${ PHOTO_TO_COME }'] ) ? (int) $sgs_attachment( $imgs['${ PHOTO_TO_COME }'] ) : 0;
+if ( $sgs_ptc_id && (int) get_option( 'woocommerce_placeholder_image', 0 ) !== $sgs_ptc_id ) {
+	update_option( 'woocommerce_placeholder_image', $sgs_ptc_id );
+	$done[] = 'WooCommerce placeholder image set to the photo-to-come attachment ' . $sgs_ptc_id . ' (the product card shows its no-photo box for the products that carry it)';
 }
 ${ categoryApplyPhp( categories ) }
 echo wp_json_encode( array( 'done' => $done, 'issues' => $issues ) );`;

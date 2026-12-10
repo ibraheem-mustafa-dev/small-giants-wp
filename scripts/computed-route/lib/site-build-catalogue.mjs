@@ -326,7 +326,7 @@ export function runCatalogue( { repo, client, site, runPhp, apply, log = console
 		return 0;
 	}
 	const steps = plan.actions.filter( ( a ) => 'create' === a.action || 'complete' === a.action );
-	const done = parseJson( runPhp( catalogueApplyPhp( steps, images, uploadsFor( repo, images, state ), plan.productBase ? plan.productBase.to : null, catalogue, plan.categories ) ), 'the catalogue write' );
+	const done = parseJson( runPhp( catalogueApplyPhp( steps, images, uploadsFor( repo, images, state ), plan.productBase ? plan.productBase.to : null, catalogue, plan.categories, state.products.some( ( p ) => p.id && ! p.fixture && p.photoToCome ) ) ), 'the catalogue write' );
 	done.done.forEach( ( d ) => log( `  done: ${ d }` ) );
 	if ( plan.productBase ) {
 		const why = verifyProductBase( runPhp, plan.productBase.to, catalogueProducts( catalogue ).map( ( p ) => p.draftId ) );
@@ -341,7 +341,10 @@ export function runCatalogue( { repo, client, site, runPhp, apply, log = console
 	log( `catalogue.json: ${ recorded } product id(s) recorded for ${ site }` );
 	const placeholders = after.products.filter( ( s ) => s.id && ! s.fixture && s.photoToCome ).map( ( s ) => s.draftId );
 	placeholders.length && log( `${ placeholders.length } product(s) carry the photo-to-come image (a real photo replaces it): ${ placeholders.join( ', ' ) }` );
-	if ( done.issues.length || left.length || again.productBase ) {
+	// The card reads the photo-to-come image as no photo only when it is the site's WooCommerce placeholder image (the apply sets that option).
+	const shows = placeholders.length > 0 && true === after.photoToComeShows;
+	shows && error( `FAILED: the product card still shows the photo-to-come image as a photo on ${ site } (WooCommerce's placeholder image option is not that attachment, or its file name differs), so the words baked into the picture print where the draft prints live text` );
+	if ( done.issues.length || left.length || again.productBase || shows ) {
 		error( `FAILED: a fresh read still plans ${ left.length } product, filter or category step(s)${ again.productBase ? ' and the product base' : '' }: ${ left.map( ( a ) => a.say ).join( '; ' ) }` );
 		return 1;
 	}
