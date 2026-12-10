@@ -18,6 +18,7 @@ import { valueBlind } from './css-equivalence/effect.mjs';
 import { holdsValue, mapTiers, pinEdges } from './resolve-enum.mjs';
 import { inForceAt } from './fill-device-mode.mjs';
 import { variantHeld } from './setting-variant.mjs';
+import { inSwitchedMode } from './resolve-switch-gate.mjs';
 import { coversSlot } from './resolve-layer.mjs';
 import { inMode } from './resolve-mode-part.mjs';
 import { deepMerge } from './deep-merge.mjs';
@@ -909,6 +910,8 @@ function resolveUnowned( input, ctx ) {
 	}
 	// A tied setting of a way of drawing the node does not use paints nothing on it (lib/resolve-mode-part.mjs).
 	tied = tied.length > 1 ? inMode( tied, { db: ctx.db, block, current: input.current, widths: Object.keys( perWidth ) } ) : tied;
+	// A tied setting of a mode the node's switch has not turned on paints nothing on it (lib/resolve-switch-gate.mjs).
+	tied = tied.length > 1 ? inSwitchedMode( tied, { settings: ctx.calibration.settings, current: input.current, defaultOf: ( a ) => blockSchema( block )?.[ a ]?.default } ) : tied;
 	let { flat, others, bases } = split( tied );
 	// A tie the other rules leave goes, as the last resort, to the settings whose other paint on the element the draft does
 	// not contradict (lib/resolve-side-effects.mjs).

@@ -34,6 +34,7 @@ import { splitProperty, blockElements, blockWrapperElements } from './resolve.mj
 import { INHERITED } from './calibrate-props.mjs';
 import { bandSetting } from './fill-band.mjs';
 import { variantOnlyOf } from './setting-variant.mjs';
+import { gatedByOf } from './resolve-switch-gate.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../../..' );
@@ -524,7 +525,7 @@ export function numberLeavesOf( rows ) {
 
 // One setting's entry from its usable rows: the rows on its own property (the block_attributes row's, else the first
 // row's) give its slots and widths; its other rows are its effects.
-function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [] ) {
+function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [], gates = {} ) {
 	const long = ( props ) => [ ...new Set( props.flatMap( ( p ) => [ physicalSize( p ), ...longhands( physicalSize( p ) ) ] ) ) ];
 	const own = longhands( row?.css_property || '' );
 	const primaryProps = own.length ? long( own ) : long( rows[ 0 ].props );
@@ -568,6 +569,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		...( sidesOf( main ).length ? { sides: sidesOf( main ) } : {} ),
 		...( numberLeavesOf( main ) ? { leaves: 'number' } : {} ),
 		...( variantOnlyOf( main, row?.css_element, compounds ) ? { variantOnly: row.css_element } : {} ),
+		...( gatedByOf( name, main, gates, compounds ).length ? { gatedBy: gatedByOf( name, main, gates, compounds ) } : {} ),
 		...( facts?.look ? { look: facts.look } : {} ),
 		...enumReadsOf( facts ),
 		...( main.some( ( r ) => /^@container/.test( r.tiers.join( ' ' ) ) ) ? { containerTier: true } : {} ),
@@ -695,12 +697,12 @@ function bandPartsOf( db, block, rows ) {
 // width (a cap on an element the root is not) stays unplaced. Null for any other setting; a look that draws the band places
 // these settings there first.
 const BAND_SPACING = /^padding(-|$)/;
-function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals, bandParts ) {
+function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals, bandParts, gates = {} ) {
 	const own = ! row?.css_element || 'wrapper' === row.css_element || BAND_SPACING.test( row?.css_property ?? '' );
 	if ( ! bandParts.size || ! row?.css_property || ! own || ! rows.every( ( r ) => bandParts.has( r.part ) ) ) {
 		return null;
 	}
-	const e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) ), row, look, facts, elementsOf, rivals );
+	const e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) ), row, look, facts, elementsOf, rivals, gates );
 	return e ? { ...e, bandless: true } : null;
 }
 
@@ -731,9 +733,10 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	const unplaced = {};
 	const rivals = handle.prepare( 'SELECT css_property, css_element FROM block_attributes WHERE block_slug = ? AND css_element IS NOT NULL' ).all( block );
 	const bandParts = bandPartsOf( handle, block, rec.rows );
+	const gates = look?.undrawnParts || {};
 	for ( const [ name, rows ] of usable ) {
 		const row = attrRow( handle, block, name );
-		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts ) : bareEntry( rows, row );
+		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates ) : bareEntry( rows, row );
 		if ( e ) {
 			settings[ name ] = e;
 		} else {

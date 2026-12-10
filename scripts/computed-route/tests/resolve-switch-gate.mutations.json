@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/resolve.mjs",
+		"find": "tied.length > 1 ? inSwitchedMode( tied,",
+		"replace": "false ? inSwitchedMode( tied,",
+		"why": "the tie with the detached button's setting stays ambiguous"
+	},
+	{
+		"file": "lib/resolve-switch-gate.mjs",
+		"find": "return drawn.length ? drawn : rows;",
+		"replace": "return drawn;",
+		"why": "a tie whose every setting is gated leaves no setting"
+	},
+	{
+		"file": "lib/resolve-switch-gate.mjs",
+		"find": "const deciding = group.filter( ( a ) => ! switchOn( defaultOf( a ) ) );",
+		"replace": "const deciding = group;",
+		"why": "settings on by default (a shown burger, a collapse width) turn the mode on and the tie stays"
+	},
+	{
+		"file": "lib/resolve-switch-gate.mjs",
+		"find": "return ! deciding.length || deciding.some(",
+		"replace": "return deciding.some(",
+		"why": "a group with no off-by-default switch counts as off"
+	},
+	{
+		"file": "lib/resolve-switch-gate.mjs",
+		"find": "if ( switches.includes( name ) || ! rows.length ) {",
+		"replace": "if ( ! rows.length ) {",
+		"why": "a switch is gated by its own mode"
+	},
+	{
+		"file": "lib/resolve-switch-gate.mjs",
+		"find": "return at > 0 && comps.slice( 0, at )",
+		"replace": "return at >= 0 && comps.slice( 0, at + 1 )",
+		"why": "a mode class on the part's own compound gates the setting"
+	},
+	{
+		"file": "lib/resolve-switch-gate.mjs",
+		"find": "if ( rows.every( above ) ) {",
+		"replace": "if ( rows.some( above ) ) {",
+		"why": "one gated row gates a setting whose other rows paint without the mode"
+	},
+	{
+		"file": "lib/resolve-switch-gate.mjs",
+		"find": "return Object.values( value ).some( switchOn );",
+		"replace": "return Object.values( value ).every( switchOn );",
+		"why": "a tier object is on only when every device is"
+	},
+	{
+		"file": "lib/resolve-switch-gate.mjs",
+		"find": "const OFF = new Set( [ '', 'off', 'inherit', 'false', 'none', '0' ] );",
+		"replace": "const OFF = new Set( [ '' ] );",
+		"why": "off and inherit read as on"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const gates = look?.undrawnParts || {};",
+		"replace": "const gates = {};",
+		"why": "the record stamps no gate on the settings of a mode the look does not draw"
+	},
+	{
+		"file": "lib/resolve-switch-gate.mjs",
+		"find": "switchOn( defaultOf( a ) )",
+		"replace": "false",
+		"why": "a setting on by default is counted among the switches that decide"
+	}
+]
