@@ -1,0 +1,76 @@
+import { __ } from '@wordpress/i18n';
+import { PanelBody } from '@wordpress/components';
+import { SgsLengthControl, SgsBoxControl } from '../../components';
+
+const ROW_SIDES = [ 'top', 'bottom' ];
+
+/**
+ * Settings-tab panel for sgs/buybox's spacing: the space around the price row, above each option picker, between a picker's
+ * label and its options, between its options, and between the kept Add to Cart and the flow's opener. Every field empty keeps the
+ * stylesheet's own spacing (spacing.php prints a rule only for a value that is set).
+ *
+ * @param {Object}   o
+ * @param {Object}   o.attributes    The block's attributes.
+ * @param {Function} o.setAttributes The block's setAttributes.
+ * @return {JSX.Element} A PanelBody for the default InspectorControls group.
+ */
+export function BuyboxSpacingPanel( { attributes, setAttributes } ) {
+	const { priceRowMargin } = attributes;
+	const length = ( attr, label, help ) => (
+		<SgsLengthControl
+			label={ label }
+			value={ attributes[ attr ] || '' }
+			onChange={ ( val ) => setAttributes( { [ attr ]: val ?? '' } ) }
+			help={ help }
+			presets={ false }
+		/>
+	);
+	return (
+		<PanelBody
+			title={ __( 'Spacing', 'sgs-blocks' ) }
+			initialOpen={ false }
+		>
+			<SgsBoxControl
+				label={ __( 'Price row spacing', 'sgs-blocks' ) }
+				values={ priceRowMargin ?? {} }
+				sides={ ROW_SIDES }
+				presets
+				onChange={ ( next ) =>
+					setAttributes( { priceRowMargin: next } )
+				}
+			/>
+			{ length(
+				'pickerGroupGap',
+				__( 'Space above each picker', 'sgs-blocks' ),
+				__(
+					'Between one picker (its label and options) and what is above it. Empty = the default.',
+					'sgs-blocks'
+				)
+			) }
+			{ length(
+				'pickerLabelGap',
+				__( 'Picker label to options', 'sgs-blocks' ),
+				__(
+					'Between a picker’s label row and its options. Empty = the default 6px.',
+					'sgs-blocks'
+				)
+			) }
+			{ length(
+				'pickerPillGap',
+				__( 'Space between options', 'sgs-blocks' ),
+				__(
+					'Between a picker’s pills or tiles. Empty = the default 8px.',
+					'sgs-blocks'
+				)
+			) }
+			{ length(
+				'cartActionsGap',
+				__( 'Space between the two buttons', 'sgs-blocks' ),
+				__(
+					'Between Add to Cart and the flow’s opener, side by side or stacked. Empty = the default.',
+					'sgs-blocks'
+				)
+			) }
+		</PanelBody>
+	);
+}

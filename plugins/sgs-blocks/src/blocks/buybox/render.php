@@ -57,6 +57,7 @@ require_once __DIR__ . '/picker-variation-swatch.php';
 require_once __DIR__ . '/gallery-saving-badge.php';
 require_once __DIR__ . '/gallery-sticker.php';
 require_once __DIR__ . '/border-parts.php';
+require_once __DIR__ . '/spacing.php';
 require_once __DIR__ . '/gallery-width.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-hover-state.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-colour-variants.php';
@@ -872,6 +873,8 @@ if ( '' !== $sgs_bb_row_gap ) {
 	$scoped_css[] = $root_sel . ' .buybox__price-row{gap:' . $sgs_bb_row_gap . ';}';
 }
 $scoped_css = array_merge( $scoped_css, sgs_buybox_rrp_pill_border_css( $attributes, $root_sel . ' .buybox__rrp-pill' ) );
+// The spacing settings: the price row's margin, between picker groups, a picker's label and options, and the two cart buttons.
+$scoped_css = array_merge( $scoped_css, sgs_buybox_spacing_css( $attributes, $root_sel ) );
 
 // Wrap settings of the rows: gallery thumbnails, price row, guided meter and Back/Next.
 $scoped_css[] = sgs_flex_wrap_css(

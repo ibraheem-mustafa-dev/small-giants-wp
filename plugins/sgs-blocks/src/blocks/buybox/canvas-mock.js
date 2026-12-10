@@ -450,6 +450,34 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			';'
 		) };}`;
 	}
+	// The spacing settings (spacing.php): the same rules, for the editor preview.
+	const rowMargin = attributes.priceRowMargin || {};
+	const rowMarginDecls = [ 'top', 'bottom' ]
+		.filter( ( side ) => safeLength( rowMargin[ side ] ) )
+		.map(
+			( side ) => `margin-${ side }:${ safeLength( rowMargin[ side ] ) }`
+		);
+	if ( rowMarginDecls.length ) {
+		css += `${ root } .buybox__price-row{${ rowMarginDecls.join( ';' ) };}`;
+	}
+	[
+		[ 'pickerGroupGap', '.sgs-option-picker', 'margin-top' ],
+		[
+			'pickerLabelGap',
+			'.sgs-buybox__picker-label-row,' +
+				root +
+				' .sgs-option-picker__label',
+			'margin-bottom',
+		],
+		[ 'pickerPillGap', '.sgs-option-picker__options', 'gap' ],
+		[ 'cartActionsGap', '.sgs-buybox__cart-actions', 'gap' ],
+	].forEach( ( [ attr, selector, property ] ) => {
+		if ( safeLength( attributes[ attr ] ) ) {
+			css += `${ root } ${ selector }{${ property }:${ safeLength(
+				attributes[ attr ]
+			) };}`;
+		}
+	} );
 	const galleryThumbSizeValue = safeLength(
 		tierValueOf( attributes.galleryThumbSize, tier ) || ''
 	);

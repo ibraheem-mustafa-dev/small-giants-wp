@@ -1,0 +1,51 @@
+<?php
+/**
+ * Buy box spacing settings: the space around the price row, between picker groups, between a picker's label and its options,
+ * between a picker's options, and between the two cart buttons.
+ *
+ * Each is an off-by-default setting: an empty value prints nothing, so the stylesheet's own spacing governs. Split out of
+ * render.php so that file does not grow (its size cap).
+ *
+ * @package SGS\Blocks
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ! function_exists( 'sgs_buybox_spacing_css' ) ) {
+	/**
+	 * The scoped rules the buy box's spacing settings print.
+	 *
+	 * The picker rules use two classes after the root so they win over the stylesheet's own picker rules at equal
+	 * specificity (this block's inline style prints after the compiled stylesheet).
+	 *
+	 * @param array<string, mixed> $attributes Block attributes.
+	 * @param string               $root_sel   The block's scoped root selector.
+	 * @return string[] CSS rules.
+	 */
+	function sgs_buybox_spacing_css( array $attributes, string $root_sel ): array {
+		$rules = array();
+
+		$row_margin = sgs_box_object_longhands(
+			is_array( $attributes['priceRowMargin'] ?? null ) ? $attributes['priceRowMargin'] : array(),
+			'margin'
+		);
+		if ( null !== $row_margin ) {
+			$rules[] = $root_sel . ' .buybox__price-row{' . $row_margin . ';}';
+		}
+
+		$by_length = array(
+			'pickerGroupGap' => array( $root_sel . ' .sgs-option-picker', 'margin-top' ),
+			'pickerLabelGap' => array( $root_sel . ' .sgs-buybox__picker-label-row,' . $root_sel . ' .sgs-option-picker .sgs-option-picker__label', 'margin-bottom' ),
+			'pickerPillGap'  => array( $root_sel . ' .sgs-option-picker .sgs-option-picker__options', 'gap' ),
+			'cartActionsGap' => array( $root_sel . ' .sgs-buybox__cart-actions', 'gap' ),
+		);
+		foreach ( $by_length as $attr => $target ) {
+			$length = sgs_css_length_value( (string) ( $attributes[ $attr ] ?? '' ) );
+			if ( '' !== $length ) {
+				$rules[] = $target[0] . '{' . $target[1] . ':' . $length . ';}';
+			}
+		}
+
+		return $rules;
+	}
+}

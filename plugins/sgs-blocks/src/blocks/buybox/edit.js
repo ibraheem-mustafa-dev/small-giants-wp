@@ -41,6 +41,7 @@ import {
 	BuyboxExtraStylesPanels,
 } from './inspector-extra-3';
 import { BuyboxExtraSettingsPanels3 } from './inspector-extra-4';
+import { BuyboxSpacingPanel } from './inspector-spacing';
 import { BuyboxStickerPanels } from './inspector-sticker';
 import {
 	BuyboxInstalmentsPanel,
@@ -471,6 +472,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					setAttributes={ setAttributes }
 				/>
 				<BuyboxExtraSettingsPanels3
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+				<BuyboxSpacingPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 				/>

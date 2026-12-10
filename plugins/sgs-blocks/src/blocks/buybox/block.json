@@ -183,9 +183,10 @@
 					"layer": "OUTER",
 					"attrMap": {
 						"css:flex-wrap": "priceRowFlexWrap",
-						"css:gap": "priceRowGap"
+						"css:gap": "priceRowGap",
+						"css:margin": "priceRowMargin"
 					},
-					"_note": "The price row: a flex row; the wrap setting chooses between one line and wrapping onto further rows."
+					"_note": "The price row: a flex row; the wrap setting chooses between one line and wrapping onto further rows; priceRowMargin is the space above and below it."
 				},
 				"stock-hairline": {
 					"selector": ".sgs-buybox .sgs-buybox__stock-hairline",
@@ -198,6 +199,54 @@
 						"css:margin": "stockLineHairlineMargin"
 					},
 					"_note": "The rule between the price row and an above-pickers stock line; an unset side keeps the 8px default."
+				},
+				"picker-group": {
+					"selector": ".sgs-buybox .sgs-option-picker",
+					"motion": false,
+					"label": "Option picker group",
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:margin-top": "pickerGroupGap"
+					},
+					"_note": "One axis's picker (its label and its options): pickerGroupGap is the space above each one. Empty keeps the stylesheet's own spacing."
+				},
+				"picker-label-row": {
+					"selector": ".sgs-buybox .sgs-buybox__picker-label-row",
+					"motion": false,
+					"label": "Picker label row",
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:margin-bottom": "pickerLabelGap"
+					},
+					"_note": "The row holding a picker's label (and its chosen value or link): pickerLabelGap is the space between it and the options, on this row and on a picker's own legend."
+				},
+				"picker-options": {
+					"selector": ".sgs-buybox .sgs-option-picker .sgs-option-picker__options",
+					"motion": false,
+					"label": "Picker options row",
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:gap": "pickerPillGap"
+					},
+					"_note": "The row of a picker's options (pills or tiles): pickerPillGap is the space between them."
+				},
+				"cart-actions": {
+					"selector": ".sgs-buybox .sgs-buybox__cart-actions",
+					"motion": false,
+					"label": "Cart buttons row",
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:gap": "cartActionsGap"
+					},
+					"_note": "The kept Add to Cart and the flow's opener: cartActionsGap is the space between the two buttons, side by side or stacked."
 				},
 				"meter": {
 					"selector": ".sgs-buybox-guided__meter",
@@ -4039,6 +4088,31 @@
 			"type": "string",
 			"default": "",
 			"description": "CSS length of the gap between the price, RRP and saving pill. Empty keeps 8px."
+		},
+		"priceRowMargin": {
+			"type": "object",
+			"default": {},
+			"description": "Space above and below the price row, a {top, bottom} box (each side a CSS length). An unset side keeps the stylesheet's own spacing."
+		},
+		"pickerGroupGap": {
+			"type": "string",
+			"default": "",
+			"description": "Space above each option picker (one axis's label and options), as a CSS length. Empty keeps the stylesheet's own spacing."
+		},
+		"pickerLabelGap": {
+			"type": "string",
+			"default": "",
+			"description": "Space between a picker's label row and its options, as a CSS length. Empty keeps 6px."
+		},
+		"pickerPillGap": {
+			"type": "string",
+			"default": "",
+			"description": "Space between a picker's options (pills or tiles), as a CSS length. Empty keeps the stylesheet's 8px."
+		},
+		"cartActionsGap": {
+			"type": "string",
+			"default": "",
+			"description": "Space between the kept Add to Cart and the flow's opener, as a CSS length. Empty keeps 0.75rem."
 		},
 		"addToCartPadding": {
 			"type": "object",
