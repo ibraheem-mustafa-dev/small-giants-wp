@@ -1,0 +1,6 @@
+{
+	"surfaces": {
+		"shop": { "route": "shop", "live": "/shop/" },
+		"product": { "route": "product", "live": "/frames/ray-ban-aviator-classic/" }
+	}
+}

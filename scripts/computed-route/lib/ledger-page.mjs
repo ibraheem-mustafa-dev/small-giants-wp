@@ -5,6 +5,7 @@
 import { collectPair, resolveFinder, DEFAULT_PROPS, PSEUDO_PROPS } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { readHover } from './ledger-hover.mjs';
+import { applyStateRoute } from './state-route.mjs';
 
 // The look read on every element: the walker's list and the rest of what the eye sees (margins, offsets on every side, the
 // stacking, blend, filter and background family, the overflow and wrapping).
@@ -118,6 +119,8 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 	try {
 		const page = await ctx.newPage();
 		await page.goto( url, { waitUntil: 'load', timeout: 90000 } );
+		// A state-page draft's route travels as a `#@state/page=<route>` fragment (lib/state-route.mjs); a url without one is untouched.
+		await applyStateRoute( page );
 		await page.waitForTimeout( 800 );
 		await page.evaluate( async () => {
 			const step = Math.max( 300, Math.floor( innerHeight * 0.8 ) );

@@ -1,0 +1,13 @@
+[
+	{"file": "lib/ledger-compare.mjs", "find": "\t\tif ( ! includeEqual && EQUAL_STAGE === row.stage ) {", "replace": "\t\tif ( false ) {", "why": "a judged-equal row is no fault"},
+	{"file": "lib/ledger-compare.mjs", "find": "\t\tconst widths = Array.isArray( row.widths ) && row.widths.length ? row.widths : [ row.width ?? null ];", "replace": "\t\tconst widths = [ ( row.widths ?? [] )[ 0 ] ?? null ];", "why": "each width of a row is its own entry"},
+	{"file": "lib/ledger-compare.mjs", "find": "\tconst who = null === row.draftKey || undefined === row.draftKey ? `ref:${ row.ref ?? row.id ?? '' }` : row.draftKey;", "replace": "\tconst who = `ref:${ row.ref ?? row.id ?? '' }`;", "why": "a row is identified by its draft element, not the clone's ref"},
+	{"file": "lib/ledger-compare.mjs", "find": "row.pseudo ?? '', row.state ?? DEFAULT_STATE, width ].join", "replace": "row.pseudo ?? '', width ].join", "why": "a state is part of the identity"},
+	{"file": "lib/ledger-compare.mjs", "find": "\tconst keep = ( e ) => ! shared || shared.includes( e.width );", "replace": "\tconst keep = ( e ) => true;", "why": "only widths both runs read are compared"},
+	{"file": "lib/ledger-compare.mjs", "find": "\t\t\t\t( da < db ? res.closer : res.further ).push( entry );", "replace": "\t\t\t\t( da < db ? res.further : res.closer ).push( entry );", "why": "nearer the draft is closer"},
+	{"file": "lib/ledger-compare.mjs", "find": "\t\t\tif ( null === db || null === da || Math.abs( da - db ) <= PX_TOL ) {", "replace": "\t\t\tif ( false ) {", "why": "a change with no order is moved"},
+	{"file": "lib/ledger-compare.mjs", "find": "\treturn Math.max( ...ca.map( ( x, i ) => Math.abs( x - cb[ i ] ) ) );", "replace": "\treturn Math.abs( ca[ 0 ] - cb[ 0 ] );", "why": "a colour is judged by its largest channel gap"},
+	{"file": "lib/ledger-compare.mjs", "find": "\t\tif ( ! b.has( k ) ) {\n\t\t\tres.new.push( e );", "replace": "\t\tif ( false ) {\n\t\t\tres.new.push( e );", "why": "a row only in the after run is new"},
+	{"file": "lib/ledger-compare.mjs", "find": "\t\tif ( e.stage !== n.stage ) {", "replace": "\t\tif ( false ) {", "why": "a stage change is listed"},
+	{"file": "lib/ledger-compare.mjs", "find": "\tfor ( const s of Object.keys( before ).filter( ( x ) => x in after ).sort() ) {", "replace": "\tfor ( const s of Object.keys( before ).sort() ) {", "why": "a surface in one run only is not compared"}
+]

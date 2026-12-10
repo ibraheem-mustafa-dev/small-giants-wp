@@ -3,7 +3,7 @@
 // (boxes and the full painted look), each put down to exactly one pipeline stage with the record row that shows it.
 //   node scripts/computed-route/tools/clone-ledger.mjs <client> --surface <slug> --site <scratch copy | http address>
 //        [--records <build dir>] [--fill <fill run dir>] [--out <dir>] [--widths 375,768,1440]
-//        [--draft-url <url>] [--live-url <url>] [--build-diff <wp-build-page diff file>]
+//        [--draft-url <url>] [--live-url <url>] [--route <draft route>] [--build-diff <wp-build-page diff file>]
 //        [--run <run.jsonl> | --no-run]
 // --records: the client's build folder holding skeleton/, qa/fill/, qa/apply/ and surfaces.json (default
 // sites/<client>/build of this checkout); the draft is served from that checkout's handoff folder unless --draft-url names
@@ -46,7 +46,7 @@ import { findRunLedger, readRunLedger, runCoverage } from '../lib/run-ledger.mjs
 import { runIndex, rowsForDiff, stageFromRun, compareStages } from '../lib/ledger-run.mjs';
 import { LOOK_PROPS } from '../lib/ledger-page.mjs';
 import { sameValue } from '../../parity/lib/compare.mjs';
-import { routeHash } from '../lib/fill-open.mjs';
+import { withRoute } from '../lib/fill-open.mjs';
 import { readTargets, targetOf, siteUrl, SCRATCH_NAME } from '../lib/site-targets.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -60,7 +60,7 @@ const client = argv[ 0 ] && ! argv[ 0 ].startsWith( '--' ) ? argv[ 0 ] : null;
 const surface = flag( '--surface' );
 const site = flag( '--site' );
 if ( ! client || ! surface || ! site ) {
-	console.error( 'usage: clone-ledger.mjs <client> --surface <slug> --site <scratch copy | url> [--records <dir>] [--fill <dir>] [--out <dir>] [--widths 375,768,1440] [--draft-url <url>] [--live-url <url>] [--build-diff <file>]' );
+	console.error( 'usage: clone-ledger.mjs <client> --surface <slug> --site <scratch copy | url> [--records <dir>] [--fill <dir>] [--out <dir>] [--widths 375,768,1440] [--draft-url <url>] [--live-url <url>] [--route <draft route>] [--build-diff <file>]' );
 	process.exit( 2 );
 }
 const records = path.resolve( flag( '--records', path.join( REPO, 'sites', client, 'build' ) ) );
@@ -144,8 +144,9 @@ let served = null;
 let draftUrl = flag( '--draft-url' );
 if ( ! draftUrl ) {
 	served = await serveDraft( path.join( recordsRepo, entry.draftDir ), { index: entry.draftIndex } );
-	const hash = pageRow && 'home' !== pageRow.route ? routeHash( pageRow.route ) : null;
-	draftUrl = `${ served.url }${ hash || '' }`;
+	// A state-page draft (intake.json routing) has no URL for a route: its state route is the hash readPage applies; any other draft is routed by its own hash.
+	const route = flag( '--route' ) || ( pageRow && 'home' !== pageRow.route ? pageRow.route : null );
+	draftUrl = withRoute( served.url, route, maybe( path.join( records, 'intake', 'intake.json' ) )?.routing ?? null );
 }
 notes.push( `draft ${ draftUrl }; live ${ liveUrl }` );
 
@@ -218,7 +219,8 @@ for ( const w of widths ) {
 	// is read the same way, so a slot's place is measured inside the part that stands for its node.
 	const paintedAll = targets.map( ( t, n ) => paintedRead( live[ n ], new Map( [ ...new Set( [ ...moves[ n ].values() ].map( ( x ) => x.slot ) ) ].map( ( slot ) => [ slot, live[ `${ n }@${ slot }` ] ] ) ), moves[ n ] ) );
 	targets.forEach( ( t, n ) => {
-		const pn = null === t.parent ? null : ( t.slot ? rootOf.get( t.index ) : rootOf.get( t.parent ) );
+		// A slot target whose node has no root target of its own (the root is a link root or band wrapper the skeleton folds away) has no enclosing pair to place it in: it is compared on its own.
+		const pn = null === t.parent ? null : ( ( t.slot ? rootOf.get( t.index ) : rootOf.get( t.parent ) ) ?? null );
 		const d = t.draftFinder ? draft[ n ] : undefined;
 		const painted = paintedAll[ n ];
 		const l = painted.read;
