@@ -103,6 +103,11 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		// would remove the burger from the accessibility tree along with the list.
 		$css .= SGS_Breakpoints::media_width( 'max', ( $collapse_point - 1 ) ) . '{' . $uid_sel . ' .' . $bem_root . '__bar{display:none;}' . $uid_sel . ' .' . $bem_root . '__toggle-wrap{display:flex;}}';
 		$css .= SGS_Breakpoints::media_width( 'min', $collapse_point ) . '{' . $uid_sel . ' .' . $bem_root . '__toggle-wrap{display:none;}}';
+		// The far half of a split menu (showBurger off) has neither the list nor a burger below the collapse point: its whole <nav>
+		// would be an empty landmark and an empty flex item that still takes its share of the row's gap, so the root goes with them.
+		if ( isset( $attributes['showBurger'] ) && ! $attributes['showBurger'] ) {
+			$css .= SGS_Breakpoints::media_width( 'max', ( $collapse_point - 1 ) ) . '{' . $uid_sel . '.' . $bem_root . '{display:none;}}';
+		}
 		
 		// 4g. Mega-menu disclosure — caret rotation + panel positioning (U9). The
 		// trigger is a <button>, not an <a>, so it needs a minimal reset to inherit
