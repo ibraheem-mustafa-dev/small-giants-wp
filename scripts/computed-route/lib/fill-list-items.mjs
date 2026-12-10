@@ -42,7 +42,7 @@ export function holeField( hole, tag, labelled = false ) {
 	if ( parts.length < 2 || parts.some( ( p ) => ! /^[A-Za-z_$][\w$]*$/.test( p ) ) ) {
 		return null;
 	}
-	return { head: parts[ 0 ], name: parts.slice( 1 ).join( '.' ), image, text: 'text' === hole.where, attr: /^attr:(.+)$/.exec( hole.where )?.[ 1 ] ?? null };
+	return { head: parts[ 0 ], name: parts.slice( 1 ).join( '.' ), image, text: 'text' === hole.where, attr: /^attr:(.+)$/.exec( hole.where )?.[ 1 ] ?? null, ...( background ? { background: true } : {} ) };
 }
 
 // The item field an image placeholder's `placeholder` attribute prints, or null: { head, name, image: false, text: false,
@@ -204,7 +204,7 @@ export function loopItems( o ) {
 			const own = l.holes( e );
 			const texts = own.filter( ( f ) => f.text );
 			for ( const f of own ) {
-				fields.set( f.name, { name: f.name, image: f.image, text: !! ( fields.get( f.name )?.text || f.text ) } );
+				fields.set( f.name, { name: f.name, image: f.image, text: !! ( fields.get( f.name )?.text || f.text ), ...( f.background ? { background: true } : {} ) } );
 				if ( f.image ) {
 					// The rendered inventory keeps no image address: the item names its field, its value unread.
 					item[ f.name ] ??= null;

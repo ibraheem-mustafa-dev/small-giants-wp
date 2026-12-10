@@ -52,5 +52,41 @@
 		"find": "const image = background || ( IMAGE_TAGS.has( tag )",
 		"replace": "const image = ( IMAGE_TAGS.has( tag )",
 		"why": "a background picture field is not marked as an image field"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "\tif ( 1 === image.length && image[ 0 ].background ) {",
+		"replace": "\tif ( false && 1 === image.length && image[ 0 ].background ) {",
+		"why": "a background field is read like an <img> field (one picture per item only)"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "const holders = list.items.map( ( it, i ) => ( null === it[ field.name ] ? i : -1 ) ).filter( ( i ) => i >= 0 );",
+		"replace": "const holders = list.items.map( ( it, i ) => i );",
+		"why": "every tile is taken to draw the picture, including the ones the draft hides"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "backgrounds.length !== holders.length ) {",
+		"replace": "false ) {",
+		"why": "a count that differs still assigns pictures"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "{ ...it, [ field.name ]: backgrounds[ holders.indexOf( i ) ] }",
+		"replace": "{ ...it, [ field.name ]: backgrounds[ 0 ] }",
+		"why": "every tile takes the first picture"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "\t\t\tif ( undefined === v ) {\n\t\t\t\tcontinue;\n\t\t\t}\n",
+		"replace": "",
+		"why": "a tile the draft draws without the picture is handed over as a picture to choose"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "...( background ? { background: true } : {} ) };\n}",
+		"replace": "};\n}",
+		"why": "the field is not marked as a background field"
 	}
 ]

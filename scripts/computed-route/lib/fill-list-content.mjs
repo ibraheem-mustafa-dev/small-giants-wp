@@ -207,6 +207,10 @@ export function itemAttrs( item, { map, keys, media, pages = null, label, snapsh
 		const k = keys.find( ( x ) => x.key === key );
 		const v = item[ field ];
 		if ( 'image' === keyRoles( k )[ 0 ] || 'image' === keyRole( field ) ) {
+			// A copy the draft draws without that picture (its condition hides the element) has no value at all: nothing to hand over.
+			if ( undefined === v ) {
+				continue;
+			}
 			const hit = null === v || undefined === v ? null : itemPicture( v, media );
 			if ( ! hit ) {
 				rows.push( { field, value: v ?? '', picture: true, reason: `${ label }'s picture (${ field }${ v ? ` "${ v }"` : '' }) is chosen by the draft at run time or is no uploaded file: choose it in the item's ${ key } setting` } );
@@ -282,13 +286,27 @@ export function withIdentity( built, keys ) {
 // The list with each item's picture the draft draws: where the list has one picture field and the element draws exactly one
 // picture per item (lib/fill-read-collect.mjs `pictures`, in document order), an item whose own value names no uploaded
 // picture (an image placeholder the draft fills at run time) takes the picture drawn in its place.
-export function withPictures( list, pictures, media = {} ) {
+export function withPictures( list, pictures, media = {}, backgrounds = null ) {
 	const image = list.fields.filter( ( f ) => f.image || 'image' === keyRole( f.name ) );
+	if ( 1 === image.length && image[ 0 ].background ) {
+		return withBackgrounds( list, image[ 0 ], backgrounds, media );
+	}
 	if ( 1 !== image.length || ! Array.isArray( pictures ) || pictures.length !== list.items.length ) {
 		return list;
 	}
 	const [ f ] = image;
 	return { ...list, items: list.items.map( ( it, i ) => ( itemPicture( it[ f.name ], media ) ? it : { ...it, [ f.name ]: pictures[ i ] } ) ) };
+}
+
+// A picture field drawn as a CSS background (`background-image:url({{ s.img }})`, fields[].background): only the copies that draw
+// the element have the field (a copy whose condition hides it has none), and the element's drawn backgrounds (lib/fill-read-collect.mjs
+// `backgroundPictures`, in document order) are one per such copy, so each takes its own. A count that differs leaves the list as it is.
+function withBackgrounds( list, field, backgrounds, media ) {
+	const holders = list.items.map( ( it, i ) => ( null === it[ field.name ] ? i : -1 ) ).filter( ( i ) => i >= 0 );
+	if ( ! Array.isArray( backgrounds ) || ! holders.length || backgrounds.length !== holders.length ) {
+		return list;
+	}
+	return { ...list, items: list.items.map( ( it, i ) => ( holders.includes( i ) && ! itemPicture( it[ field.name ], media ) ? { ...it, [ field.name ]: backgrounds[ holders.indexOf( i ) ] } : it ) ) };
 }
 
 // The decisions for one list block. node: the tree node; list: lib/fill-list-items.mjs::listItems. Returns { writes:
@@ -392,9 +410,9 @@ export function markItemChildren( { nodes, db, schemaOf } ) {
 }
 
 // Fill's list pass over every node with a draft element. inventory: the surface's skeleton inventory (null when absent);
-// idxFor( component ): logicReader's reader; picturesOf( targetId ): the pictures the draft read found in a target's element. Writes into the tree and returns { writes, children: [{ index, nodes }],
+// idxFor( component ): logicReader's reader; picturesOf( targetId ): the pictures the draft read found in a target's element; backgroundsOf( targetId ): the pictures its elements draw as CSS backgrounds. Writes into the tree and returns { writes, children: [{ index, nodes }],
 // unmapped, handover, notes }; the caller places `children` (applyChildren) once nothing else walks the tree.
-export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor = () => null, db, schemaOf, media = {}, pages = null, rootComponent = null, picturesOf = () => null, oneAtATime = currentItemRule(), snapshot = null, linkOf = null } ) {
+export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFor = () => null, db, schemaOf, media = {}, pages = null, rootComponent = null, picturesOf = () => null, backgroundsOf = () => null, oneAtATime = currentItemRule(), snapshot = null, linkOf = null } ) {
 	const out = { writes: [], children: [], unmapped: [], handover: [], notes: [] };
 	for ( const rec of nodes ) {
 		const root = rec.targets.find( ( t ) => '' === t.slot && t.finder?.tpl );
@@ -421,7 +439,7 @@ export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFo
 		}
 		// A slider's one slide node that stands for every item of a current-item display (lib/skeleton-current-slide.mjs).
 		const template = 1 === rec.children?.length && !! nodes[ rec.children[ 0 ] ]?.node.itemTemplate;
-		const d = listDecisions( { block: rec.name, target, node, list: withPictures( list, picturesOf( root.id ), media ), media, pages, template, snapshot } );
+		const d = listDecisions( { block: rec.name, target, node, list: withPictures( list, picturesOf( root.id ), media, backgroundsOf( root.id ) ), media, pages, template, snapshot } );
 		for ( const w of d.writes ) {
 			const { before, after } = setAttr( node, { attr: w.attr, value: w.value, merge: 'replace' } );
 			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: '(content)', attr: w.attr, before, after, widths: [], how: 'content' } );

@@ -315,6 +315,14 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 			pictures.push( ...own.filter( ( s, k ) => own.indexOf( s ) === k ) );
 		}
 		snap.pictures = pictures.length > 1 ? pictures : null;
+		// The pictures drawn as a CSS background by the elements inside it that are nothing else (no child element, no words, one
+		// `url()` layer, shown), in document order: a list item that draws its picture as `background-image:url({{ s.img }})`, which the
+		// <img> list above does not hold (lib/fill-list-content.mjs::withPictures gives each item its own).
+		const backgrounds = [ ...el.querySelectorAll( '*' ) ].filter( ( n ) => ! n.children.length && '' === ( n.textContent || '' ).trim() ).map( ( n ) => {
+			const r = n.getBoundingClientRect();
+			return r.width > 0 && r.height > 0 ? /^url\(\s*(["']?)([^"')]+)\1\s*\)$/.exec( getComputedStyle( n ).backgroundImage || '' )?.[ 2 ] || null : null;
+		} ).filter( Boolean );
+		snap.backgroundPictures = backgrounds.length ? backgrounds : null;
 		// The one embedded frame this element is or holds (a map): its address, the filter it paints and its height.
 		const frames = el.matches( 'iframe' ) ? [ el ] : [ ...el.querySelectorAll( 'iframe' ) ];
 		snap.embed = 1 === frames.length ? { src: frames[ 0 ].getAttribute( 'src' ) ?? '', filter: getComputedStyle( frames[ 0 ] ).filter, h: frames[ 0 ].getBoundingClientRect().height } : null;

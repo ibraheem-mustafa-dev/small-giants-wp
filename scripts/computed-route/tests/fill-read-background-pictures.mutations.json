@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "! n.children.length && '' === ( n.textContent || '' ).trim() ).map( ( n ) => {",
+		"replace": "'' === ( n.textContent || '' ).trim() ).map( ( n ) => {",
+		"why": "an element holding an element counts as a picture"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "r.width > 0 && r.height > 0 ?",
+		"replace": "true ?",
+		"why": "a hidden element counts as a picture"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "snap.backgroundPictures = backgrounds.length ? backgrounds : null;",
+		"replace": "snap.backgroundPictures = backgrounds;",
+		"why": "an element with no background picture lists an empty list, not null"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "'' === ( n.textContent || '' ).trim() ).map( ( n ) => {",
+		"replace": "true ).map( ( n ) => {",
+		"why": "an element holding words counts as a picture"
+	}
+]

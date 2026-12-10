@@ -100,10 +100,10 @@ const Q_INV = { elements: [ inv( 'Root/20#0', null, 'div' ), inv( 'Root/21#0', '
 const MEDIA = { map: { sites: { 'acme-test': { files: [ { asset: 'sites/acme/handoff/assets/chef.png', id: 501, url: 'https://acme.test/chef.png' }, { asset: 'https://images.unsplash.com/photo-1700000000-abcdef12', id: 502, url: 'https://acme.test/p1.jpg', stock: true } ] } } }, site: 'acme-test', origin: '' };
 
 // One skeleton node per block with a tpl draftRef, as lib/fill-skeleton.mjs::skeletonNodes gives them.
-function pass( blocks, { facts, inventory, idx = null, pages = null, picturesOf } ) {
+function pass( blocks, { facts, inventory, idx = null, pages = null, picturesOf, backgroundsOf } ) {
 	const flat = blocks.map( ( [ name, tpl, attributes = {}, innerBlocks = [] ], i ) => ( { name, attributes: { ...attributes, className: `cr-ref-t-${ i }` }, innerBlocks } ) );
 	const nodes = blocks.map( ( [ name, tpl ], index ) => ( { index, name, targets: [ { id: `${ index }:`, slot: '', finder: { tpl } } ] } ) );
-	const r = listContentWrites( { nodes, flat, refOf: ( n ) => n.attributes?.className ?? null, facts, inventory, idxFor: () => idx, db: makeDb(), schemaOf, media: MEDIA, pages, rootComponent: C, picturesOf } );
+	const r = listContentWrites( { nodes, flat, refOf: ( n ) => n.attributes?.className ?? null, facts, inventory, idxFor: () => idx, db: makeDb(), schemaOf, media: MEDIA, pages, rootComponent: C, picturesOf, backgroundsOf } );
 	return { r, flat };
 }
 
@@ -237,11 +237,11 @@ test( 'MUST FAIL: a tile whose picture is a CSS background (background-image:url
 	span[ 1 ].template.holes = [ { where: 'style:background-image', path: 'l.img', whole: false, url: true } ];
 	const tiles = { elements: Object.fromEntries( [ fact( 40, 'div' ), fact( 41, 'sc-for', [], [ 40 ] ), fact( 42, 'a', [ [ 'attr:href', 'l.href' ] ], [ 41, 40 ] ), span ] ) };
 	const inventory = { elements: [ inv( 'Root/40#0', null, 'div' ), ...[ 0, 1 ].flatMap( ( i ) => [ inv( `Root/42#${ i }`, 'Root/40#0', 'a', '', [ [ 41, 'l' ] ], { href: `/brand-${ i }/` } ), inv( `Root/43#${ i }`, `Root/42#${ i }`, 'span', '', [ [ 41, 'l' ] ] ) ] ) ] };
-	const drawn = pass( [ [ 'sgs/logos', 'Root/40#0' ] ], { facts: tiles, inventory, picturesOf: () => [ 'https://images.unsplash.com/photo-1700000000-abcdef12?w=600', 'assets/chef.png' ] } );
+	const drawn = pass( [ [ 'sgs/logos', 'Root/40#0' ] ], { facts: tiles, inventory, backgroundsOf: () => [ 'https://images.unsplash.com/photo-1700000000-abcdef12?w=600', 'assets/chef.png' ] } );
 	assert.deepEqual( drawn.flat[ 0 ].attributes.logos.map( ( l ) => l.media ), [ { desktop: { kind: 'image', id: 502, url: 'https://acme.test/p1.jpg', mime: 'image/jpeg' } }, { desktop: { kind: 'image', id: 501, url: 'https://acme.test/chef.png', mime: 'image/png' } } ] );
 	// Negative control: the same hole without the url mark (a gradient stop) is no picture field, so no picture is written.
 	span[ 1 ].template.holes = [ { where: 'style:background-image', path: 'l.img', whole: false } ];
-	const plain = pass( [ [ 'sgs/logos', 'Root/40#0' ] ], { facts: tiles, inventory, picturesOf: () => [ 'https://images.unsplash.com/photo-1700000000-abcdef12?w=600', 'assets/chef.png' ] } );
+	const plain = pass( [ [ 'sgs/logos', 'Root/40#0' ] ], { facts: tiles, inventory, backgroundsOf: () => [ 'https://images.unsplash.com/photo-1700000000-abcdef12?w=600', 'assets/chef.png' ] } );
 	assert.deepEqual( plain.flat[ 0 ].attributes.logos.map( ( l ) => l.media ), [ undefined, undefined ] );
 } );
 
