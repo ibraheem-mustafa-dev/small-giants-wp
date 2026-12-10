@@ -58,13 +58,37 @@ const BOX_KEYS = [
 
 const RADIUS_SHAPES = [ '', 'none', 'circle', 'ellipse', 'pill' ];
 
+const CONTENT_JUSTIFY_OPTIONS = [
+	{ label: __( 'Not set', 'sgs-blocks' ), value: '' },
+	{ label: __( 'Top', 'sgs-blocks' ), value: 'flex-start' },
+	{ label: __( 'Middle', 'sgs-blocks' ), value: 'center' },
+	{ label: __( 'Bottom', 'sgs-blocks' ), value: 'flex-end' },
+	{ label: __( 'Spread out', 'sgs-blocks' ), value: 'space-between' },
+];
+
+const CONTENT_ALIGN_OPTIONS = [
+	{ label: __( 'Not set', 'sgs-blocks' ), value: '' },
+	{ label: __( 'Left', 'sgs-blocks' ), value: 'flex-start' },
+	{ label: __( 'Centre', 'sgs-blocks' ), value: 'center' },
+	{ label: __( 'Right', 'sgs-blocks' ), value: 'flex-end' },
+	{ label: __( 'Stretch', 'sgs-blocks' ), value: 'stretch' },
+];
+
 const OVERFLOW_OPTIONS = [
 	{ label: __( 'Visible', 'sgs-blocks' ), value: 'visible' },
 	{ label: __( 'Hidden', 'sgs-blocks' ), value: 'hidden' },
 ];
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
-	const { rotation, zIndex, flipX, fadeOnScroll, overflow } = attributes;
+	const {
+		rotation,
+		zIndex,
+		flipX,
+		fadeOnScroll,
+		overflow,
+		contentJustify,
+		contentAlign,
+	} = attributes;
 
 	const blockProps = useBlockProps( {
 		className: 'sgs-decorative-image-editor',
@@ -74,7 +98,17 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		[ clientId ]
 	);
 	const innerBlocksProps = useInnerBlocksProps(
-		{ className: 'sgs-decorative-image__content' },
+		{
+			className: [
+				'sgs-decorative-image__content',
+				contentJustify &&
+					`sgs-decorative-image__content--justify-${ contentJustify }`,
+				contentAlign &&
+					`sgs-decorative-image__content--align-${ contentAlign }`,
+			]
+				.filter( Boolean )
+				.join( ' ' ),
+		},
 		{
 			renderAppender: blockCount
 				? undefined
@@ -229,6 +263,40 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						min={ -1 }
 						max={ 10 }
 						step={ 1 }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+				</PanelBody>
+
+				<PanelBody
+					title={ __( 'Content layout', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					<SelectControl
+						label={ __( 'Down the layer', 'sgs-blocks' ) }
+						help={ __(
+							'Where the blocks inside sit from top to bottom. Leave on the default to stack them from the top.',
+							'sgs-blocks'
+						) }
+						value={ contentJustify }
+						options={ CONTENT_JUSTIFY_OPTIONS }
+						onChange={ ( val ) =>
+							setAttributes( { contentJustify: val } )
+						}
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+					<SelectControl
+						label={ __( 'Across the layer', 'sgs-blocks' ) }
+						help={ __(
+							'Where the blocks inside sit from left to right. Leave on the default to stack them from the left.',
+							'sgs-blocks'
+						) }
+						value={ contentAlign }
+						options={ CONTENT_ALIGN_OPTIONS }
+						onChange={ ( val ) =>
+							setAttributes( { contentAlign: val } )
+						}
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>

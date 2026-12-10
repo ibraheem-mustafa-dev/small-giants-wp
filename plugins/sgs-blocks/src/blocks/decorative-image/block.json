@@ -128,6 +128,21 @@
                     },
                     "motion": false,
                     "_note": "The picture the media renderer prints: the layer root itself when the layer is only a picture, the picture inside the box when the layer holds blocks or paints a box (Sgs_Motion_Targets::resolve reads a one-class selector the root carries as the root). layerPadding is the shared media-padding atom: it pads the picture, so the layer's fill shows round it as a mat. layerFit and layerFocal are the object-fit and focal-point atoms, which the renderer prints as object-fit and object-position on this picture."
+                },
+                "content": {
+                    "selector": ".sgs-decorative-image__content",
+                    "label": "Content",
+                    "layer": "CONTENT",
+                    "order": 3,
+                    "clusters": [
+                        "layout"
+                    ],
+                    "attrMap": {
+                        "css:justify-content": "contentJustify",
+                        "css:align-items": "contentAlign"
+                    },
+                    "motion": false,
+                    "_note": "The box holding the blocks a layer carries (a sticker's words). Unset, the box is a block-flow box and its blocks stack from the top. Either setting set turns it into a column that fills the layer, so the blocks sit centred (or at an end) along each axis of the layer: a round sticker's two lines, a badge's label. The modifier classes are static rules in style.css."
                 }
             }
         }
@@ -192,6 +207,30 @@
         "overflow": {
             "type": "string",
             "default": "visible"
+        },
+        "contentJustify": {
+            "type": "string",
+            "enum": [
+                "",
+                "flex-start",
+                "center",
+                "flex-end",
+                "space-between"
+            ],
+            "default": "",
+            "description": "Where the layer's blocks sit down the layer (a column that fills it). Empty: the blocks stack from the top as before."
+        },
+        "contentAlign": {
+            "type": "string",
+            "enum": [
+                "",
+                "flex-start",
+                "center",
+                "flex-end",
+                "stretch"
+            ],
+            "default": "",
+            "description": "Where the layer's blocks sit across the layer (a column that fills it). Empty: the blocks stack from the top as before."
         },
         "_comment_box": "The box a layer paints itself when it holds inner blocks, or holds no media and so draws a ring, a disc or a tinted panel: fill (layerBackground, backgroundColourGradient), border (layerBorderWidth, layerBorderStyle, layerBorderColour, layerBorderColourGradient), radius (layerRadius) and shadow (layerBoxShadow, layerBoxShadowColour, layerBoxShadowColourHover), through the shared border, shadow and fill assemblers on the layer root. A layer that is only a picture hands those settings to the media renderer, which paints them on the picture. Every attribute prints nothing while unset. A layer with no media and no content renders only when a border width, a gradient ring, a resting shadow or a fill gives it something to draw.",
         "layerBackground": {

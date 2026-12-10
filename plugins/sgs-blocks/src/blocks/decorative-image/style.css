@@ -37,6 +37,30 @@
 	display: flow-root;
 }
 
+/* Content arrangement (contentJustify, contentAlign): either one set makes the box a column that fills the layer. Doubled class: it outranks the over-image variant's own centring. */
+.sgs-decorative-image__content.sgs-decorative-image__content--justify-flex-start,
+.sgs-decorative-image__content.sgs-decorative-image__content--justify-center,
+.sgs-decorative-image__content.sgs-decorative-image__content--justify-flex-end,
+.sgs-decorative-image__content.sgs-decorative-image__content--justify-space-between,
+.sgs-decorative-image__content.sgs-decorative-image__content--align-flex-start,
+.sgs-decorative-image__content.sgs-decorative-image__content--align-center,
+.sgs-decorative-image__content.sgs-decorative-image__content--align-flex-end,
+.sgs-decorative-image__content.sgs-decorative-image__content--align-stretch {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	box-sizing: border-box;
+}
+
+.sgs-decorative-image__content.sgs-decorative-image__content--justify-flex-start { justify-content: flex-start; }
+.sgs-decorative-image__content.sgs-decorative-image__content--justify-center { justify-content: center; }
+.sgs-decorative-image__content.sgs-decorative-image__content--justify-flex-end { justify-content: flex-end; }
+.sgs-decorative-image__content.sgs-decorative-image__content--justify-space-between { justify-content: space-between; }
+.sgs-decorative-image__content.sgs-decorative-image__content--align-flex-start { align-items: flex-start; }
+.sgs-decorative-image__content.sgs-decorative-image__content--align-center { align-items: center; }
+.sgs-decorative-image__content.sgs-decorative-image__content--align-flex-end { align-items: flex-end; }
+.sgs-decorative-image__content.sgs-decorative-image__content--align-stretch { align-items: stretch; }
+
 /* Parent containers must be position: relative. */
 .wp-block-sgs-container,
 .wp-block-group {

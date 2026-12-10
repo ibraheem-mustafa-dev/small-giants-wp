@@ -468,7 +468,18 @@ $sgs_di_box_strs = array();
 foreach ( $sgs_di_box_attrs as $sgs_di_key => $sgs_di_val ) {
 	$sgs_di_box_strs[] = sprintf( '%s="%s"', esc_attr( $sgs_di_key ), esc_attr( $sgs_di_val ) );
 }
-$sgs_di_content_html = $has_content ? '<div class="sgs-decorative-image__content">' . $content . '</div>' : '';
+// The content box's arrangement (`contentJustify`, `contentAlign`): static modifier classes in style.css, so no CSS is printed.
+// Either one set turns the box into a column that fills the layer; both unset keep the block-flow box.
+$sgs_di_content_class = 'sgs-decorative-image__content';
+$sgs_di_justify       = (string) ( $attributes['contentJustify'] ?? '' );
+$sgs_di_align         = (string) ( $attributes['contentAlign'] ?? '' );
+if ( in_array( $sgs_di_justify, array( 'flex-start', 'center', 'flex-end', 'space-between' ), true ) ) {
+	$sgs_di_content_class .= ' sgs-decorative-image__content--justify-' . $sgs_di_justify;
+}
+if ( in_array( $sgs_di_align, array( 'flex-start', 'center', 'flex-end', 'stretch' ), true ) ) {
+	$sgs_di_content_class .= ' sgs-decorative-image__content--align-' . $sgs_di_align;
+}
+$sgs_di_content_html = $has_content ? '<div class="' . esc_attr( $sgs_di_content_class ) . '">' . $content . '</div>' : '';
 
 printf(
 	'%1$s<%2$s %3$s>%4$s%5$s</%2$s>',
