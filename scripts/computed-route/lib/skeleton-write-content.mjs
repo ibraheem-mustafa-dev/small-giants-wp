@@ -11,6 +11,7 @@ import { FORMAT_TAG, formatOfTag, settingFormats } from './inline-text.mjs';
 import { REPO } from './skeleton-facts.mjs';
 import { handlerOf, linkWrite, nowhereRow, ownHandler } from './draft-link.mjs';
 import { makeClock, timeTextRanges } from './skeleton-clock.mjs';
+import { hoursLineLayout } from './skeleton-hours-layout.mjs';
 import fs from 'fs';
 import path from 'path';
 import { decodeEntities, loadDraft } from './intake-ast.mjs';
@@ -506,6 +507,7 @@ export function makeContent( ctx ) {
 		}
 		if ( top.siteInfoKind && facts.displayTypes.includes( top.siteInfoKind ) && enumOf( block, 'displayType' ) ) {
 			a.displayType = top.siteInfoKind;
+			'hours' === top.siteInfoKind && Object.assign( a, hoursLineLayout( t ) );
 			if ( 'copyright' === top.siteInfoKind && attrExists( block, 'copyrightPrefix' ) ) {
 				const { prefix, leftover } = copyrightPrefixParts( t, facts.siteName );
 				a.copyrightPrefix = prefix;

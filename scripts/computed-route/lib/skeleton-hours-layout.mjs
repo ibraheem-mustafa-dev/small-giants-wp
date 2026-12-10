@@ -6,6 +6,8 @@
 //   - closed     a row whose times read only "closed" lists a closed day, so the condensed table shows it, with the draft's
 //                own words as the label (only written when condensed; the rows layout lists every day already).
 // rows: [ { day: the day cell's words, time: the rest of the row's words } ] in draft order. Returns the block's attributes.
+// A draft that prints the whole week as one line of text ("Mon–Sat 9.30–17.30", no day cell) is the condensed layout on one line
+// (`hoursCondensedInline`), read by hoursLineLayout from the line's own words.
 import { DAYS } from './intake-siteinfo-shape.mjs';
 
 const DAY_WORD = /\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/gi;
@@ -22,4 +24,13 @@ export function hoursLayoutOf( rows = [] ) {
 	const out = { hoursLayout: 'condensed', hoursDayNames: words.flat().every( ( w ) => w.whole ) ? 'long' : 'short' };
 	const closed = rows.find( ( r ) => CLOSED.test( r.time ?? '' ) );
 	return closed ? { ...out, hoursShowClosed: true, hoursClosedLabel: String( closed.time ).trim() } : out;
+}
+
+// A day range directly before a clock time: "Mon–Sat 9.30–17.30", "Monday to Friday: 9am". One day or a list is no range.
+const RANGE_LINE = /\b(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\s*(?:-|–|—|to|through|thru|till|until)\s*(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\b\W{0,3}\d/i;
+
+// The block's attributes for a line of text that prints a day range and its times (the week on one line), else {}.
+export function hoursLineLayout( text ) {
+	const range = RANGE_LINE.exec( String( text ?? '' ) );
+	return range ? { hoursLayout: 'condensed', hoursCondensedInline: true, hoursDayNames: dayWords( range[ 0 ] ).every( ( w ) => w.whole ) ? 'long' : 'short' } : {};
 }

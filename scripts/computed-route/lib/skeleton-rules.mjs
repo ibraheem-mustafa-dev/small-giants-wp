@@ -36,7 +36,7 @@ import { handlerOpens, handlerCloses, handlerToggles, opensOn } from './skeleton
 import { makeFieldGroups } from './skeleton-field-groups.mjs';
 import { widgetModel } from './skeleton-widgets.mjs';
 import { makeClock } from './skeleton-clock.mjs';
-import { hoursLayoutOf } from './skeleton-hours-layout.mjs';
+import { hoursLayoutOf, hoursLineLayout } from './skeleton-hours-layout.mjs';
 import { mapBar } from './skeleton-map-bar.mjs';
 import { keptSvg, lucideNearest, statedSvgSize } from './fill-icon.mjs';
 import { draftTokenLookup, handoffOf, resolvedOrRaw } from './draft-tokens.mjs';
@@ -1007,7 +1007,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				const [ day, ...rest ] = m.blockKids( x );
 				return { day: all( day ), time: rest.map( all ).join( ' ' ) };
 			} );
-			return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...hoursLayoutOf( rows ) }, absorb: true } );
+			// A lone row with no separate time cell prints the week on one line (lib/skeleton-hours-layout.mjs::hoursLineLayout).
+			const line = 1 === rows.length && ! rows[ 0 ].time ? hoursLineLayout( all( e ) ) : {};
+			return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...( line.hoursLayout ? line : hoursLayoutOf( rows ) ) }, absorb: true } );
 		},
 		// A blockquote with one cite is the quote block, and the cite its attribution (rules.quoteCite).
 		( { e } ) => {

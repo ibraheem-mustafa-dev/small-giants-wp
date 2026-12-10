@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/skeleton-hours-layout.mjs",
-		"find": "? 'long' : 'short'",
-		"replace": "? 'short' : 'short'",
+		"find": "words.flat().every( ( w ) => w.whole ) ? 'long' : 'short'",
+		"replace": "words.flat().every( ( w ) => w.whole ) ? 'short' : 'short'",
 		"why": "day names are never long"
 	},
 	{

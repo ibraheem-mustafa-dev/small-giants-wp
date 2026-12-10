@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...hoursLayoutOf( rows ) }, absorb: true } );",
+		"find": "return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...( line.hoursLayout ? line : hoursLayoutOf( rows ) ) }, absorb: true } );",
 		"replace": "return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', hoursLayout: 'rows' }, absorb: true } );",
 		"why": "the rule never reads the draft layout"
 	},

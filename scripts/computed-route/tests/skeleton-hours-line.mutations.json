@@ -1,0 +1,9 @@
+[
+	{ "file": "lib/skeleton-hours-layout.mjs", "find": "return range ? {", "replace": "return false ? {", "why": "a range line is never read" },
+	{ "file": "lib/skeleton-hours-layout.mjs", "find": "hoursCondensedInline: true, ", "replace": "", "why": "the condensed week is stacked, not on one line" },
+	{ "file": "lib/skeleton-hours-layout.mjs", "find": "(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\\s*(?:-|–|—|to|through|thru|till|until)", "replace": "(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\\s*(?:-|–|—|to|through|thru|till|until|,)", "why": "a list of days is a range" },
+	{ "file": "lib/skeleton-hours-layout.mjs", "find": "\\b\\W{0,3}\\d/i", "replace": "\\b/i", "why": "a range with no clock time after it is an hours line" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "1 === rows.length && ! rows[ 0 ].time ? hoursLineLayout( all( e ) ) : {}", "replace": "hoursLineLayout( all( e ) )", "why": "a day cell and a time cell is a one-line week" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "...( line.hoursLayout ? line : hoursLayoutOf( rows ) )", "replace": "...hoursLayoutOf( rows )", "why": "the labelled cell's line is not read" },
+	{ "file": "lib/skeleton-write-content.mjs", "find": "'hours' === top.siteInfoKind && Object.assign( a, hoursLineLayout( t ) );", "replace": "", "why": "a line of its own keeps the rows layout" }
+]
