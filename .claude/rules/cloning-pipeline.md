@@ -24,3 +24,13 @@ Cloning runs on the computed route (Spec 48, `scripts/computed-route/`). The bin
 - **Run browser work on a local mirror** (`--site local-<client>`, `.claude/dev-setup.md` "Local WordPress mirrors"), never on a Hostinger test site (its edge blocks bursts of automated loads with 403s). Where each setting paints is the setting record and each block's default look is the client's site look (`site_look.py`, offline); nothing is calibrated in a browser.
 - **The clone owns its test site:** it owns every site-wide setting it builds there, the active header, footer and drawer included, and a pointer goes to the clone's post whichever post it named (Spec 48 R-48-2, FR-48-55 step 7). No route step, push or calibration writes to `eye-care-test` (root `CLAUDE.md` Sites).
 - **Design-gate shared-mechanism changes** (wrapper, walker, solver) and get Bean's approval before building.
+
+## Fixing register items
+
+The clone-fault register (`.claude/reports/2026-12-01-clone-faults/`) holds the items still open; its cause groups are headings, not shared roots, and these rules apply to both sessions that work on it (plan `.claude/plans/2026-11-25-land-fixes-and-editor-cleanup.md` Task 10).
+
+- **One builder owns a whole cause group across all three clients** (Bean, 2026-12-10). It first looks for a mechanism shared by the group's causes, builds it, then fixes the remainder. Done means every item in the group passes by script or on Bean's review page, never "code merged". The biggest open group goes first, with at most four or five builders at a time across both sessions.
+- **Measure by script, then Bean's page.** Every merged batch is rebuilt on the touched surfaces and read by the states ledger plus `register-status`; Bean's review page gets only what no script can judge, and a confirmed item closes in the register.
+- **Check the tooling inventory before calling anything uncheckable.** Read `.claude/catalogues/tooling.md` and the walk reports first (`parity/draft-live-walk.mjs` already opens drawers, mega menus, modals, slides and hover states); a checker's "cannot read this" is a gap for a builder to close in code, never a reason to queue the item for Bean's eye.
+- **Announce a reseed to the other session before running it, and never reseed while the other's measurement run is in progress.** A run records the commit and framework-DB seed time it started on, and a run a reseed crossed is not counted.
+- **Check `main` by commit subject** (`git log origin/main --grep '<subject>'`), never by hash or `git cherry`, before calling a builder's work unmerged: a cherry-pick gives the same change a new hash.

@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 2
-spec_version: "1.43"
+spec_version: "1.44"
 project: small-giants-wp
 title: SGS Blocks — Custom Gutenberg Block Library
 status: active
@@ -10,6 +10,7 @@ authors: Bean + Claude
 status_history:
   - 2026-12-10: v1.42, `sgs/icon-list` takes a text colour per item (FR-2-53 built) and a row gap that is separate from the column gap (`rowGap`), and a no-trigger modal draws no box at all (`display: contents`), so it is no flex or grid child that takes space. The mega panel's preset padding on the icon-list items inside it is a zero-specificity default, so an icon list's own item padding setting wins (Spec 36 FR-36-32).
   - 2026-12-10: v1.43, the buy box takes off-by-default spacing settings: priceRowMargin, pickerGroupGap, pickerLabelGap, pickerPillGap, cartActionsGap and configColGap.
+  - 2026-12-10: v1.44, `sgs/icon-list`'s Separators outer-lines choice offers `after-each` and `before-each` (a line flush inside every item, none in the gap), and a set `itemLineHeight` reaches the words (the text span inherits it; `textElLineHeight`, when set, replaces it).
   - 2026-12-09: v1.41, FR-2-53 records the parked per-item text colour of `sgs/icon-list`.
   - 2026-12-09: v1.40, a trust bar badge in the icon-circle or icon-bare style can show no icon (the item's Show icon toggle stores `icon` `none`): its words alone, with no icon, circle or tick.
   - 2026-12-05: v1.39, every border setting takes the width's shape, per side and per device, with a Hover colour, a hover gradient and nine styles, and a one-side gradient border paints that side only (FR-2-52).
@@ -486,7 +487,7 @@ Variant background, border and colour are overridable via `:where()` (E9). `icon
 
 ### Icon List (`sgs/icon-list`)
 
-**Purpose:** List with custom icons/checkmarks per item. Used for feature lists, benefit lists, and comparison points. Attributes: `/wp-blocks schema sgs/icon-list`. `listColumns` sets how many columns the rows sit in, per device. A bullet list can draw a CSS dot marker: `markerSize` (the dot's diameter), `markerOffset` (the distance from the list's left edge to where each row's text starts) and `iconColour` (the dot's colour); an empty size keeps the browser marker. `gap` is one length for the rows and the columns; `rowGap` (per device, empty by default) sets the space between rows alone, so a list the draft spaces 2px between rows and 20px between columns holds both, and a block with `rowGap` unset renders exactly as before (separators between rows centre on the row gap only when it is set). Each item can hold its own text colour (`items[].textColour`, FR-2-53). A row that is a link takes its hover colour from the link only.
+**Purpose:** List with custom icons/checkmarks per item. Used for feature lists, benefit lists, and comparison points. Attributes: `/wp-blocks schema sgs/icon-list`. `listColumns` sets how many columns the rows sit in, per device. A bullet list can draw a CSS dot marker: `markerSize` (the dot's diameter), `markerOffset` (the distance from the list's left edge to where each row's text starts) and `iconColour` (the dot's colour); an empty size keeps the browser marker. `gap` is one length for the rows and the columns; `rowGap` (per device, empty by default) sets the space between rows alone, so a list the draft spaces 2px between rows and 20px between columns holds both, and a block with `rowGap` unset renders exactly as before (separators between rows centre on the row gap only when it is set). Each item can hold its own text colour (`items[].textColour`, FR-2-53). A row that is a link takes its hover colour from the link only. `separators` offers its outer-lines choice (`edges`) the values `after-each` and `before-each` (off by default, a new value of the existing choice): each item draws one line flush inside its own trailing or leading edge and none in the gap, so a list of several columns keeps a line under each item (IN-029). A set `itemLineHeight` reaches the words: the text span inherits the row's value and `textElLineHeight`, when set, replaces it.
 
 **Render:** **Dynamic** (`render.php`).
 
