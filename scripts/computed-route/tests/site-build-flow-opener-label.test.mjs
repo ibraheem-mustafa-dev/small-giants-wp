@@ -2,6 +2,7 @@
 // draft's control that opens it, after the product flow links. A flow whose product rows say different words, or whose buy box has
 // openers that say different words, gets nothing; a row with no readable opener says why; a flow already holding the words plans
 // nothing. Tests marked MUST FAIL fail on code that writes a guess, writes without reading back or writes a flow the site lacks.
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { flowSurfaceRows, labelsPlan, planLabels, runOpenerLabels, labelApplyPhp, labelStatePhp, LABEL_ATTR, NOTE_FIELD } from '../lib/site-build-flow-opener-label.mjs';
@@ -204,4 +205,21 @@ test( 'MUST FAIL: a site run asks only the flow surface it built and the product
 test( 'negative control: a surface that is no flow of the map asks nothing', () => {
 	assert.deepEqual( flowSurfaceRows( [ product( 'product' ), flowRow ], 'home' ), [] );
 	assert.deepEqual( flowSurfaceRows( [ product( 'product' ) ], `flow-${ FLOW }` ), [] );
+} );
+
+// Solve rebuilds a flow's post from its tree file, and the tree holds no opener words (they come from the product surface's draft), so
+// the words written by the build step are gone from the finished post unless Solve's record step writes them again.
+test( 'MUST FAIL: a flow surface\'s opener words are written again once Solve has rebuilt its post, in the same place the build step writes them', () => {
+	const src = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
+	const record = src.slice( src.indexOf( 'function recordSolved(' ), src.indexOf( '// Pass 4: the applier' ) );
+	assert.match( record, /if \( flowTreeFile\( build, entry \) && 0 !== writeOpenerWords\( key \) \) \{\n\t+throw new Error/ );
+	assert.ok( record.indexOf( 'writeOpenerWords( key )' ) > record.indexOf( 'markTree(' ), 'after the post and its marker are recorded' );
+	assert.match( src, /if \( flowTree && 0 !== writeOpenerWords\( key \) \) \{/, 'the build step writes them through the same function' );
+	assert.match( src, /function writeOpenerWords\( key \) \{\n\t+return runOpenerLabels\( \{ rows: flowSurfaceRows\( rows, key \)/ );
+} );
+
+test( 'negative control: a template copy is recorded and returns before any opener words are written', () => {
+	const src = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
+	const record = src.slice( src.indexOf( 'function recordSolved(' ), src.indexOf( '// Pass 4: the applier' ) );
+	assert.ok( record.indexOf( 'return;' ) < record.indexOf( 'writeOpenerWords( key )' ), 'the template branch returns first' );
 } );

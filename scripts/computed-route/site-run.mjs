@@ -100,7 +100,7 @@ import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, live
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
 import { pointAfterBuild } from './lib/site-run-layout.mjs';
 import { removeStaleTemplates } from './lib/site-run-stale-templates.mjs';
-import { writeFlowTree } from './lib/site-run-flow-tree.mjs';
+import { flowTreeFile, writeFlowTree } from './lib/site-run-flow-tree.mjs';
 import { writeSolveTree } from './lib/site-run-solve-tree.mjs';
 import { TOP_N, writeRanking } from './lib/site-run-rank.mjs';
 import { buildRank } from './lib/site-run-order.mjs';
@@ -728,9 +728,9 @@ async function siteRun( argv, openRecord ) {
 			if ( flowTree && 0 !== runAddonPrices( { repo: REPO, client, rows: rows.filter( ( r ) => 'sgs_choice_flow' === r.postType && surfaceKey( r ) === key ), runPhp, apply: true, log: ( l ) => console.log( `${ key } ${ l }` ) } ) ) {
 				throw new Error( 'the add-on prices of the flow were not written' );
 			}
-			// The buy boxes that open it show its opener words and note, written after its build rewrote the post
-			// (lib/site-build-flow-opener-label.mjs::flowSurfaceRows).
-			if ( flowTree && 0 !== runOpenerLabels( { rows: flowSurfaceRows( rows, key ), controlsOf: openerControlsOf( { repo: REPO, client } ), runPhp, apply: true, log: ( l ) => console.log( `${ key } ${ l }` ), error: ( l ) => console.error( `${ key } ${ l }` ) } ) ) {
+			// The buy boxes that open it show its opener words and note, written after its build rewrote the post (and again after
+			// Solve rebuilds it, recordSolved).
+			if ( flowTree && 0 !== writeOpenerWords( key ) ) {
 				throw new Error( 'the opener words of the flow were not written' );
 			}
 			// A built header, footer or drawer becomes the site's active one (lib/site-run-layout.mjs).
@@ -788,6 +788,12 @@ async function siteRun( argv, openRecord ) {
 	// What the build recorded, made true of the tree file Solve left (`file`, the one surfaces.json names; a choice flow's kept tree is that file): a
 	// template's copy and its record, else the post's content marker and built-tree hash; then the gate chain's tree. The active layout
 	// pointer names the post, which Solve keeps.
+	// A flow's opener words and note on its saved post (lib/site-build-flow-opener-label.mjs::flowSurfaceRows names the page map rows they
+	// come from). Returns the exit code: 0 written or nothing to write.
+	function writeOpenerWords( key ) {
+		return runOpenerLabels( { rows: flowSurfaceRows( rows, key ), controlsOf: openerControlsOf( { repo: REPO, client } ), runPhp, apply: true, log: ( l ) => console.log( `${ key } ${ l }` ), error: ( l ) => console.error( `${ key } ${ l }` ) } );
+	}
+
 	function recordSolved( { ctx, file } ) {
 		const { key, entry } = ctx;
 		const slug = entry.target?.template;
@@ -801,6 +807,10 @@ async function siteRun( argv, openRecord ) {
 		markPost( { postId: entry.target.postId, runPhp, note: markerNote( key ) } );
 		const hash = builtTreeHash( { buildDir: build, entry, builtFile: file, rows, flowIds: () => flowProductIdsFor( { repo: REPO, client, site, rows } ).ids } );
 		hash && markTree( { postId: entry.target.postId, hash, runPhp, note: markerNote( key ) } );
+		// Solve rebuilt a choice flow's post from its tree, which holds no opener words: they go back on it.
+		if ( flowTreeFile( build, entry ) && 0 !== writeOpenerWords( key ) ) {
+			throw new Error( 'the opener words of the flow were not written after Solve' );
+		}
 		const whole = path.join( ctx.out, 'solved.tree.json' );
 		fs.writeFileSync( whole, `${ JSON.stringify( wholeTree( shellChain( entry ) ?? [], tree ), null, 2 ) }\n` );
 		builtTrees.set( key, path.relative( REPO, whole ) );

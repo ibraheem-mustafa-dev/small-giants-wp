@@ -80,5 +80,8 @@
 	{"file": "lib/site-build-flow-opener-label.mjs", "find": "so no ${ field.attr } is written` );\n\t\treturn", "replace": "so no openerLabel is written` );\n\t\treturn", "why": "a note conflict is reported as a label conflict"},
 	{"file": "lib/site-build-flow-opener-label.mjs", "find": "( 'product' === r.postType && flows.has( r.opensFlow ) )", "replace": "( 'product' === r.postType && !! r.opensFlow )", "why": "a product row that opens another flow is asked with this one"},
 	{"file": "lib/site-build-flow-opener-label.mjs", "find": "'sgs_choice_flow' === r.postType && surfaceKey( r ) === key ).map", "replace": "'sgs_choice_flow' === r.postType ).map", "why": "every flow of the map is asked, not the surface the run built"},
-	{"file": "lib/site-build-flow-opener-label.mjs", "find": "( 'sgs_choice_flow' === r.postType && flows.has( r.slug ) ) || ", "replace": "", "why": "the flow row is left out, so the product row names a flow no row holds"}
+	{"file": "lib/site-build-flow-opener-label.mjs", "find": "( 'sgs_choice_flow' === r.postType && flows.has( r.slug ) ) || ", "replace": "", "why": "the flow row is left out, so the product row names a flow no row holds"},
+	{"file": "site-run.mjs", "find": "\t\tif ( flowTreeFile( build, entry ) && 0 !== writeOpenerWords( key ) ) {\n\t\t\tthrow new Error( 'the opener words of the flow were not written after Solve' );\n\t\t}\n", "replace": "", "why": "Solve rebuilds the flow's post and its opener words are left off it"},
+	{"file": "site-run.mjs", "find": "flowTreeFile( build, entry ) && 0 !== writeOpenerWords( key )", "replace": "false && 0 !== writeOpenerWords( key )", "why": "the words are never written after Solve"},
+	{"file": "site-run.mjs", "find": "\t\t\tif ( flowTree && 0 !== writeOpenerWords( key ) ) {", "replace": "\t\t\tif ( false ) {", "why": "the build step no longer writes the opener words"}
 ]
