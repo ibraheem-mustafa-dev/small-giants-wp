@@ -461,20 +461,20 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		css += `${ root } .buybox__price-row{${ rowMarginDecls.join( ';' ) };}`;
 	}
 	[
-		[ 'pickerGroupGap', '.sgs-option-picker', 'margin-top' ],
+		[ attributes.pickerGroupGap, '.sgs-option-picker', 'margin-top' ],
 		[
-			'pickerLabelGap',
+			attributes.pickerLabelGap,
 			'.sgs-buybox__picker-label-row,' +
 				root +
 				' .sgs-option-picker__label',
 			'margin-bottom',
 		],
-		[ 'pickerPillGap', '.sgs-option-picker__options', 'gap' ],
-		[ 'cartActionsGap', '.sgs-buybox__cart-actions', 'gap' ],
-	].forEach( ( [ attr, selector, property ] ) => {
-		if ( safeLength( attributes[ attr ] ) ) {
+		[ attributes.pickerPillGap, '.sgs-option-picker__options', 'gap' ],
+		[ attributes.cartActionsGap, '.sgs-buybox__cart-actions', 'gap' ],
+	].forEach( ( [ value, selector, property ] ) => {
+		if ( safeLength( value ) ) {
 			css += `${ root } ${ selector }{${ property }:${ safeLength(
-				attributes[ attr ]
+				value
 			) };}`;
 		}
 	} );

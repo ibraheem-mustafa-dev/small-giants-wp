@@ -372,6 +372,10 @@
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 8px;
+}
+
+/* The space under the row is its own default, at no specificity, so pickerLabelGap's rule (spacing.php) takes it over. */
+:where(.sgs-buybox .sgs-buybox__picker-label-row) {
 	margin-bottom: 6px;
 }
 
