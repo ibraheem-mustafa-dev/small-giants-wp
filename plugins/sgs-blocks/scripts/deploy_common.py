@@ -28,7 +28,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 # Targets — extend here to add a new client deploy destination.
 # ---------------------------------------------------------------------------
 # Only live hosts belong here. This script's remote step does
-# `rm -rf $WP/plugins/sgs-blocks.bak` and moves directories around inside
+# `rm -rf $WP/plugins/.sgs-blocks.bak` and moves directories around inside
 # `wp_content`, so a target pointing at a host that is gone (or, worse, at a
 # hostname someone else later owns) is a live hazard.
 # Adding a target is one dict entry, per FP-9 above.
@@ -287,10 +287,10 @@ RUNTIME_SUFFIXES = (".php", ".js", ".css", ".html", ".json")
 
 ROLLBACK_HINT = (
     "roll back: ssh in and swap the .bak copy back, then reset OPcache:\n"
-    "    mv $WP/plugins/sgs-blocks $WP/plugins/sgs-blocks.broken && \\\n"
-    "    mv $WP/plugins/sgs-blocks.bak $WP/plugins/sgs-blocks\n"
-    "  (themes/sgs-theme's backup is DOT-PREFIXED so WordPress's theme scanner\n"
-    "  skips it: mv $WP/themes/sgs-theme $WP/themes/sgs-theme.broken && \\\n"
+    "    mv $WP/plugins/sgs-blocks $WP/plugins/.sgs-blocks.broken && \\\n"
+    "    mv $WP/plugins/.sgs-blocks.bak $WP/plugins/sgs-blocks\n"
+    "  (both backups are DOT-PREFIXED so WordPress's plugin and theme scanners\n"
+    "  skip them: mv $WP/themes/sgs-theme $WP/themes/.sgs-theme.broken && \\\n"
     "  mv $WP/themes/.sgs-theme.bak $WP/themes/sgs-theme; then curl an\n"
     "  opcache_reset() page)"
 )

@@ -454,9 +454,9 @@ The deploy never touches `wp_global_styles` (the database user layer). `--self-t
 ```bash
 # <host> is the target's host from TARGETS (e.g. sandybrown-nightingale-600381.hostingersite.com)
 ssh hd 'WP=domains/<host>/public_html/wp-content && \
-  mv $WP/plugins/sgs-blocks $WP/plugins/sgs-blocks.broken && \
-  mv $WP/plugins/sgs-blocks.bak $WP/plugins/sgs-blocks'
-# then reset OPcache (below) — the .bak is the copy from the PREVIOUS deploy
+  mv $WP/plugins/sgs-blocks $WP/plugins/.sgs-blocks.broken && \
+  mv $WP/plugins/.sgs-blocks.bak $WP/plugins/sgs-blocks'
+# then reset OPcache (below) — .sgs-blocks.bak is the copy from the PREVIOUS deploy (dot-prefixed so the Plugins screen never lists it)
 ```
 
 OPcache reset (CLI and web are separate pools):
