@@ -112,6 +112,12 @@
 			"reason": "sgs_commerce_look_active_padding_css: re-applies the field's own side padding to a focused or filled WooCommerce text field (WooCommerce re-pads it to float the label); it writes padding only, never outline or box-shadow, so the focus system stays the indicator."
 		},
 		{
+			"path": "plugins/sgs-blocks/includes/woocommerce/commerce-look/fields.php",
+			"contains": "array_push( $selectors, sgs_commerce_look_selector(",
+			"category": "shared-state",
+			"reason": "sgs_commerce_look_active_padding_css: a select under a floating label takes only the field's side padding, resting and focused (WooCommerce re-pads a focused select to keep the label's room); it writes padding only, never outline or box-shadow, so the focus system stays the indicator."
+		},
+		{
 			"path": "plugins/sgs-blocks/includes/helpers-cart-panel-items-css.php",
 			"contains": "function sgs_cart_border_rules",
 			"category": "shared-state",
