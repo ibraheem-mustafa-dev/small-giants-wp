@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "lib/fill-derived-slots.mjs",
-		"find": "if ( ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) ) {",
-		"replace": "if ( graphicSlot( cal, slot ) ) {",
+		"find": "if ( ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) && ! apart( slot ) ) {",
+		"replace": "if ( graphicSlot( cal, slot ) && ! apart( slot ) ) {",
 		"why": "a slot a finder reads gets a second target"
 	},
 	{
@@ -217,8 +217,8 @@
 	},
 	{
 		"file": "lib/fill-derived-slots.mjs",
-		"find": "} else if ( ! taken.has( LOOSE( slot ) ) && wrapperSlot( cal, slot ) ) {",
-		"replace": "} else if ( wrapperSlot( cal, slot ) ) {",
+		"find": "} else if ( ! taken.has( LOOSE( slot ) ) && ! graphicSlot( cal, slot ) && wrapperSlot( cal, slot ) && ! apart( slot ) ) {",
+		"replace": "} else if ( ! graphicSlot( cal, slot ) && wrapperSlot( cal, slot ) && ! apart( slot ) ) {",
 		"why": "a wrapper a finder reads gets a second target"
 	},
 	{

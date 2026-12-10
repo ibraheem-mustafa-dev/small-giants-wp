@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "const side = parseFloat( fr[ 0 ] ) < parseFloat( fr[ 1 ] ) ? 0 : 1;",
-		"replace": "const side = parseFloat( fr[ 0 ] ) < parseFloat( fr[ 1 ] ) ? 1 : 0;",
+		"find": "side = parseFloat( fr[ 0 ] ) < parseFloat( fr[ 1 ] ) ? 0 : 1;",
+		"replace": "side = parseFloat( fr[ 0 ] ) < parseFloat( fr[ 1 ] ) ? 1 : 0;",
 		"why": "the main column takes the side column's width"
 	},
 	{
