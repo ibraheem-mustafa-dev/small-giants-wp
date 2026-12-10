@@ -1,0 +1,9 @@
+{
+	"surfaces": {
+		"shop": { "live": "/shop/" },
+		"product": { "live": "/product/zookies/" },
+		"template-cart": { "live": "/cart/" },
+		"template-checkout": { "live": "/checkout/" },
+		"form-send": { "live": "/contact/" }
+	}
+}

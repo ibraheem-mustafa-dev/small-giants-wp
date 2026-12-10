@@ -1,0 +1,1015 @@
+{
+	"client": "indus-foods",
+	"ledger": {
+		"site": "http://localhost:8143 (local-mediatest-full-in)",
+		"records": "wt-in2/sites/indus-foods/build, Fill runs 2026-12-09T11-05-47",
+		"run": "2026-12-10",
+		"widths": [
+			375,
+			768,
+			1440
+		]
+	},
+	"items": {
+		"IN-001": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-002": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-004": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/728#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375
+					]
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/728#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375
+					]
+				}
+			],
+			"note": "weak: the ledger reads the WhatsApp button root (54x52 in the draft); the recheck read the clone button as 60x52"
+		},
+		"IN-005": {
+			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+		},
+		"IN-006": {
+			"notInLedger": "behaviour: markup or script behaviour with no computed-style row"
+		},
+		"IN-007": {
+			"notInLedger": "behaviour: markup or script behaviour with no computed-style row"
+		},
+		"IN-008": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-009": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-010": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-011": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-012": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-013": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-014": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-017": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/670#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-018": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/675#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/671#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-019": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-020": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/673#0",
+					"part": "",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			],
+			"note": "clone colour rgb(184,240,184) is the ledger live value"
+		},
+		"IN-021": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-022": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/714#0",
+					"part": "",
+					"property": "font-weight",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-023": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-025": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/684#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-027": {
+			"rows": [
+				{
+					"surface": "about",
+					"draftKey": "Root/489#0",
+					"part": "",
+					"property": "background-color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "about",
+					"draftKey": "Root/489#1",
+					"part": "",
+					"property": "background-color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "about",
+					"draftKey": "Root/489#2",
+					"part": "",
+					"property": "background-color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "about",
+					"draftKey": "Root/489#3",
+					"part": "",
+					"property": "background-color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "about",
+					"draftKey": "Root/489#4",
+					"part": "",
+					"property": "background-color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			],
+			"note": "weak: the gold 6px dot rows of the about-page labels (draft rgb(216,202,80), clone transparent)"
+		},
+		"IN-029": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/711#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/711#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-032": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-034": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-035": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-036": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/718#0",
+					"part": "",
+					"property": "border-top-width",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/718#0",
+					"part": "",
+					"property": "border-top-style",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			],
+			"note": "the draft row draws the 1px top line; the clone row does not"
+		},
+		"IN-037": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-038": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-039": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/727#0",
+					"part": ".sgs-button__label",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-040": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-041": {
+			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+		},
+		"IN-042": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/727#0",
+					"part": ".sgs-button__label",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/726#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375
+					]
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/726#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375
+					]
+				}
+			]
+		},
+		"IN-043": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/727#0",
+					"part": ".sgs-button__icon",
+					"property": "transform",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-044": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/727#0",
+					"part": ".sgs-button__label",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-045": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/726#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375
+					]
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/726#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375
+					]
+				}
+			]
+		},
+		"IN-046": {
+			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+		},
+		"IN-048": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-049": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-052": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-053": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-054": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-055": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-056": {
+			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+		},
+		"IN-057": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/205#0",
+					"part": ".sgs-hero__content",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/205#0",
+					"part": ".sgs-hero__content",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					]
+				}
+			]
+		},
+		"IN-058": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/205#0",
+					"part": ".sgs-hero__content",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					]
+				}
+			]
+		},
+		"IN-059": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-060": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/220#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					]
+				}
+			]
+		},
+		"IN-061": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/222#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					]
+				}
+			]
+		},
+		"IN-062": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/222#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-063": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/222#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/222#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					]
+				}
+			]
+		},
+		"IN-064": {
+			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+		},
+		"IN-065": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/222#0",
+					"part": "",
+					"property": "text",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/224#0",
+					"part": ".sgs-brand-strip__track > .sgs-brand-strip__set > .sgs-brand-strip__item:nth-of-type(1)",
+					"property": "text",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-067": {
+			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+		},
+		"IN-069": {
+			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+		},
+		"IN-070": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/247#0",
+					"part": "",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/247#1",
+					"part": "",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/247#2",
+					"part": "",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/247#3",
+					"part": "",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-072": {
+			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+		},
+		"IN-073": {
+			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+		},
+		"IN-074": {
+			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+		},
+		"IN-075": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-076": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/260#0",
+					"part": ".sgs-timeline__list > .sgs-timeline__entry:nth-of-type(1)",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/260#1",
+					"part": ".sgs-timeline__list > .sgs-timeline__entry:nth-of-type(2)",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/260#2",
+					"part": ".sgs-timeline__list > .sgs-timeline__entry:nth-of-type(3)",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					]
+				}
+			]
+		},
+		"IN-078": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/268#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/268#0",
+					"part": "",
+					"property": "display",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-079": {
+			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+		},
+		"IN-080": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-081": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/274#0",
+					"part": "",
+					"property": "text-align",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-082": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/269#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						768
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/269#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "rest",
+					"widths": [
+						768
+					]
+				}
+			]
+		},
+		"IN-085": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-093": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/307#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/308#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					]
+				}
+			]
+		},
+		"IN-095": {
+			"rows": [
+				{
+					"surface": "about",
+					"draftKey": "Root/331#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					]
+				}
+			],
+			"note": "weak: the label row on the about page (draft y 107 below the breadcrumb, clone 115 at 768)"
+		},
+		"IN-096": {
+			"rows": [
+				{
+					"surface": "about",
+					"draftKey": "Root/362#0",
+					"part": "",
+					"property": "text",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "about",
+					"draftKey": "Root/362#0",
+					"part": "",
+					"property": "font-weight",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-097": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/214#0",
+					"part": "::before",
+					"property": "element",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/214#1",
+					"part": "::before",
+					"property": "element",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/214#2",
+					"part": "::before",
+					"property": "element",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			],
+			"note": "the home page labels paint the same missing dash (::before element present -> missing); the recheck read the about labels"
+		},
+		"IN-098": {
+			"rows": [
+				{
+					"surface": "about",
+					"draftKey": "Root/439#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					]
+				}
+			]
+		},
+		"IN-099": {
+			"rows": [
+				{
+					"surface": "about",
+					"draftKey": "Root/345#1",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					]
+				}
+			]
+		},
+		"IN-101": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-102": {
+			"rows": [
+				{
+					"surface": "about",
+					"draftKey": "Root/348#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "certifications",
+					"draftKey": "Root/348#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-103": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-106": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-108": {
+			"rows": [
+				{
+					"surface": "certifications",
+					"draftKey": "Root/333#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					]
+				}
+			]
+		},
+		"IN-109": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-110": {
+			"rows": [
+				{
+					"surface": "about",
+					"draftKey": "Root/331#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				},
+				{
+					"surface": "certifications",
+					"draftKey": "Root/331#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					]
+				}
+			]
+		},
+		"IN-111": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-113": {
+			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+		},
+		"IN-114": {
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+		},
+		"IN-116": {
+			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page"
+		},
+		"IN-117": {
+			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page"
+		},
+		"IN-118": {
+			"notInLedger": "click-state: a clicked state of a form; the ledger reads the resting page"
+		},
+		"IN-119": {
+			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page"
+		},
+		"IN-120": {
+			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page"
+		}
+	}
+}

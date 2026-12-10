@@ -3,6 +3,7 @@
 // An item is { draft, clone, widths?, text? }: the measured draft and clone text of the recheck, its widths, and any other words
 // that name the surface or the property. Pure functions.
 import { entriesOf } from './ledger-compare.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const NUM = /-?\d+(?:\.\d+)?/g;
 export const numbersIn = ( text ) => ( String( text ?? '' ).match( NUM ) ?? [] ).map( Number );
@@ -39,7 +40,7 @@ export function scoreEntry( e, item ) {
 	const dn = numbersIn( e.draft )[ 0 ];
 	const ln = numbersIn( e.live )[ 0 ];
 	const isNum = ( v ) => /^\s*-?\d+(?:\.\d+)?(?:px)?\s*$/.test( String( v ?? '' ) );
-	const near = ( n, nums ) => nums.some( ( x ) => Math.abs( x - n ) <= 0.5 );
+	const near = ( n, nums ) => nums.some( ( x ) => Math.abs( x - n ) <= PX_TOL );
 	const sideScore = ( v, n, text ) => {
 		if ( isNum( v ) ) {
 			return near( n, numbersIn( text ) ) ? 2 : 0;
