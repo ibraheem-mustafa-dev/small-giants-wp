@@ -41,6 +41,7 @@ namespace SGS\Blocks;
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/helpers-colour-wcag.php';
+require_once __DIR__ . '/helpers-css-safety.php';
 
 /**
  * Class Sitemap_View
@@ -415,9 +416,13 @@ final class Sitemap_View {
 				if ( '' === $name || ! $srcs ) {
 					continue;
 				}
-				$weight  = (string) \preg_replace( '/[^0-9a-z ]/', '', \strtolower( (string) ( $face['fontWeight'] ?? '400' ) ) );
+				// A variable font's range ("400 700") is two allowlisted weights.
+				$parts   = \preg_split( '/\s+/', \trim( (string) ( $face['fontWeight'] ?? '400' ) ) );
+				$w_low   = \sgs_font_weight_value( $parts[0] ?? '' );
+				$w_low   = '' !== $w_low ? $w_low : '400';
+				$w_high  = isset( $parts[1] ) ? \sgs_font_weight_value( $parts[1] ) : '';
 				$style   = 'italic' === ( $face['fontStyle'] ?? '' ) ? 'italic' : 'normal';
-				$rules[] = '@font-face{font-family:"' . $name . '";font-style:' . $style . ';font-weight:' . ( '' !== $weight ? $weight : '400' ) . ';font-display:swap;src:' . \implode( ',', $srcs ) . ';}';
+				$rules[] = '@font-face{font-family:"' . $name . '";font-style:' . $style . ';font-weight:' . \sgs_font_weight_value( $w_low ) . ( '' !== $w_high ? ' ' . \sgs_font_weight_value( $w_high ) : '' ) . ';font-display:swap;src:' . \implode( ',', $srcs ) . ';}';
 			}
 		}
 		return $rules;
