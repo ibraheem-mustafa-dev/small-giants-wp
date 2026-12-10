@@ -15,7 +15,8 @@ Output per block, in the shape the cloning route reads (scripts/computed-route/l
   (scripts/parity/lib/ref-trace.mjs::elementPath, ported in element_path), with `_tag`, `_own:<property>`, `_fs`,
   `_parentDisplay` and `_position` on the default renders; `<path>::before` / `::after` where content is drawn; `@controls`
   for a panel the block opens that sits outside its root, `@companion` for a piece the block prints elsewhere (its instance
-  class), `@scrim` for its scrim. paintStates[name] = {when, elements} for the record fixture's paint states.
+  class), `@scrim` for its scrim. paintStates[name] = {when, elements, pathClasses} for the record fixture's paint states (a part only a state draws, such as the class a
+  text glyph carries, is named by that state's pathClasses).
   pathClasses[path] the element's classes; pathAttrs[path] the attributes a rule of the site's CSS tests that the element
   carries (tested_attrs: an item saved open is `{open: ''}`, the current link `{aria-current: 'page'}`), so a reader can
   place a setting a selector keys on such an attribute only where it holds.
@@ -642,9 +643,10 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
         i = next((x for x in insts if x.get('paintState') == st['name']), None)
         if i is None or not results[i['key']].get('ok'):
             continue
-        els = {}
+        els, state_classes = {}, {}
         read_page(reader.page(i['key']), els, props, True)
-        paint_states[st['name']] = {'when': st.get('when') or {}, 'elements': state_paint(resting(els, props), st.get('props'))}
+        path_classes(reader.page(i['key']), state_classes)
+        paint_states[st['name']] = {'when': st.get('when') or {}, 'elements': state_paint(resting(els, props), st.get('props')), 'pathClasses': state_classes}
     facts = setting_facts(bridge, reader, parts)
     record = record_facts(short, facts_view(bridge, parts), reader, elements, classes)
     if 'client' not in parts:

@@ -2513,9 +2513,43 @@
 				"shape": "circle",
 				"showBackground": true,
 				"linkUrl": "/"
+			},
+			{
+				"iconSource": "emoji",
+				"emojiChar": "\u2192"
+			},
+			{
+				"iconSource": "dashicon",
+				"dashiconName": "arrow-right-alt"
 			}
 		],
-		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
+		"paintStates": [
+			{
+				"name": "text-glyph",
+				"when": {
+					"equals": {
+						"iconSource": "emoji"
+					}
+				},
+				"attributes": {
+					"iconSource": "emoji",
+					"emojiChar": "\u2192"
+				}
+			},
+			{
+				"name": "icon-font-glyph",
+				"when": {
+					"equals": {
+						"iconSource": "dashicon"
+					}
+				},
+				"attributes": {
+					"iconSource": "dashicon",
+					"dashiconName": "arrow-right-alt"
+				}
+			}
+		],
+		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json. The last two variants draw the glyph as text (an emoji or character) and as an icon font, so the record measures the size setting painting a font-size as well as an SVG width."
 	},
 	"sgs/icon-list": {
 		"attributes": {

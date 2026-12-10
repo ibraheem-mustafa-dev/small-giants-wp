@@ -118,9 +118,10 @@
 					"clusters": [],
 					"prefix": "",
 					"attrMap": {
-						"css:width": "iconSize"
+						"css:width": "iconSize",
+						"css:font-size": "iconSize"
 					},
-					"_note": "`.sgs-icon__svg` / `__dashicon` / `__emoji`: the glyph, sized by iconSize (--sgs-icon-size, per device)."
+					"_note": "`.sgs-icon__svg` / `__dashicon` / `__emoji`: the glyph, sized by iconSize (--sgs-icon-size, per device): an svg by its width and height, an icon font or a text character (an emoji, an arrow) by its font-size."
 				},
 				"label": {
 					"selector": ".sgs-icon__label-text",
