@@ -6,6 +6,7 @@ import { makeHelpers, waitOutHostCheck } from '../../parity/lib/helpers.mjs';
 import { liftExclusions, rootFor, assertReachable } from './pairs.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
+import { applyStateRoute } from './state-route.mjs';
 
 // The words (tagged with their elements) of the page, as the walker's automatic check collects them.
 export function collectTagged( page, side, cfg, lifted = [], state = null ) {
@@ -264,7 +265,9 @@ async function closeOnError( page, setUp ) {
 	}
 }
 
-// Opens the surface's draft at a width, through its navigation, with every scroll reveal fired.
+// Opens the surface's draft at a width, through its navigation, with every scroll reveal fired. A state-page draft's route
+// (`#@state/page=<route>` in the address, lib/state-route.mjs) is set on the loaded page first: the draft ignores the fragment,
+// so without it the page is the entry route and a surface of any other route reads nothing of its own.
 export async function openDraft( browser, cfg, width, state = null ) {
 	const page = await browser.newPage( { viewport: { width, height: 900 } } );
 	return closeOnError( page, async () => {
@@ -274,6 +277,7 @@ export async function openDraft( browser, cfg, width, state = null ) {
 		await page.goto( cfg.draft.url.replace( '{cb}', String( Date.now() ) ), { waitUntil: 'networkidle', timeout: 90000 } ).catch( () => {} );
 		await page.waitForTimeout( 1500 );
 		await waitOutHostCheck( page );
+		await applyStateRoute( page );
 		if ( cfg.draft.open ) {
 			await cfg.draft.open( h );
 		}

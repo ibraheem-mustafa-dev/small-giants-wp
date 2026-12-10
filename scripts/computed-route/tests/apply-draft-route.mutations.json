@@ -1,0 +1,4 @@
+[
+	{"file": "lib/pairs-page.mjs", "find": "await applyStateRoute( page );", "replace": "", "why": "the draft is read on its entry page whatever route the address carries"},
+	{"file": "lib/pairs-page.mjs", "find": "await applyStateRoute( page );", "replace": "state || ( await applyStateRoute( page ) );", "why": "a read that names a walker state skips the route"}
+]
