@@ -54,6 +54,17 @@ function slotsOf( cal ) {
 	return [ ...out ];
 }
 
+// Whether the look draws a slot beneath a part positioned out of flow (absolute or fixed at every width it was read: a panel that opens
+// from the block's button). Such a part is not inside the box the node's draft element draws, so a drawing found there by structure
+// may be another part's.
+export function outOfFlowSlot( cal, p ) {
+	const st = steps( p );
+	return st.slice( 1 ).some( ( _, i ) => {
+		const reads = Object.values( cal?.elements?.[ st.slice( 0, i + 1 ).join( STEP ) ] || {} ).filter( ( v ) => v && 'object' === typeof v && undefined !== v.position );
+		return reads.length > 0 && reads.every( ( v ) => [ 'absolute', 'fixed' ].includes( v.position ) );
+	} );
+}
+
 // The element paths of the look directly under a path.
 const childPaths = ( cal, p ) => Object.keys( cal?.elements || {} ).filter( ( k ) => ! k.includes( '::' ) && k.startsWith( `${ p }${ STEP }` ) && steps( k ).length === steps( p ).length + 1 );
 
@@ -215,21 +226,26 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			derived.push( { index: n.index, block: n.name, slot, kind } );
 		};
 		const own = 'tpl' === finderKind( root.finder ) ? root.finder.tpl : null;
+		// A node's element holds one drawing for the one slot that is drawn inside its box: where the block also has a drawing in flow (the
+		// basket button's icon), a drawing beneath a part the look draws out of flow (the panel's close cross) is not found by what the
+		// node's element holds, or both slots would claim the one drawing there (the close cross read the button's icon).
+		const lone = slotsOf( cal ).filter( ( slot ) => ! taken.has( LOOSE( slot ) ) && ! repeatedSlot( slot ) && ( graphicSlot( cal, slot ) || wrapperSlot( cal, slot ) ) );
+		const apart = ( slot ) => outOfFlowSlot( cal, slot ) && lone.some( ( o ) => ! outOfFlowSlot( cal, o ) );
 		for ( const slot of slotsOf( cal ) ) {
 			// A glyph slot a size setting sizes by font-size as well as by width and height: where the draft element holds no
 			// drawing the glyph is a character the element itself carries, read at that element for its font-size alone (`only`,
 			// lib/fill-shared-element.mjs::rootTwinProps: the element's width, height, layout and line are its shape's and root's);
 			// where it holds a drawing, the drawing's size is its width and height, never the font-size it inherits.
-			const glyphProps = ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) ? slotProps( cal, slot ) : [];
+			const glyphProps = ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) && ! apart( slot ) ? slotProps( cal, slot ) : [];
 			if ( glyphProps.includes( GLYPH_SIZE ) ) {
 				if ( own && m && ! holdsDrawing( m, own ) ) {
 					add( slot, { tpl: own }, 'glyph-text', null, [ GLYPH_SIZE ] );
 				} else {
 					add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic', [ GLYPH_SIZE ] );
 				}
-			} else if ( ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) ) {
+			} else if ( ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) && ! apart( slot ) ) {
 				add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic' );
-			} else if ( ! taken.has( LOOSE( slot ) ) && wrapperSlot( cal, slot ) ) {
+			} else if ( ! taken.has( LOOSE( slot ) ) && ! graphicSlot( cal, slot ) && wrapperSlot( cal, slot ) && ! apart( slot ) ) {
 				add( slot, wrapperFinder( n.index, repeatedSlot( slot ) ), 'wrapper' );
 			}
 		}

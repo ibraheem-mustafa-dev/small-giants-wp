@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "const apart = ( slot ) => outOfFlowSlot( cal, slot ) && lone.some( ( o ) => ! outOfFlowSlot( cal, o ) );",
+		"replace": "const apart = () => false;",
+		"why": "every graphic slot claims the node's drawing: the close cross reads the button's icon"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "const apart = ( slot ) => outOfFlowSlot( cal, slot ) && lone.some( ( o ) => ! outOfFlowSlot( cal, o ) );",
+		"replace": "const apart = ( slot ) => outOfFlowSlot( cal, slot );",
+		"why": "a drawing beneath an out-of-flow part is never derived, even when it is the block's only drawing"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "reads.length > 0 && reads.every( ( v ) => [ 'absolute', 'fixed' ].includes( v.position ) )",
+		"replace": "reads.length > 0 && reads.some( ( v ) => [ 'absolute', 'fixed' ].includes( v.position ) )",
+		"why": "a part out of flow at one width only counts as out of flow"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "return st.slice( 1 ).some( ( _, i ) => {",
+		"replace": "return st.some( ( _, i ) => {",
+		"why": "the slot's own position counts as an ancestor's"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "reads.length > 0 && reads.every(",
+		"replace": "reads.every(",
+		"why": "a part with no look read counts as out of flow"
+	}
+]
