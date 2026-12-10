@@ -1,0 +1,15 @@
+[
+	{"file": "lib/fill-form-prompt.mjs", "find": "if ( '' === first.value ) {", "replace": "if ( false ) {", "why": "an empty-value option is no longer the prompt"},
+	{"file": "lib/fill-form-prompt.mjs", "find": "const shown = ! options.slice( 1 ).some( ( o ) => o.selected );", "replace": "const shown = true;", "why": "a prompt-like first option is the prompt although a later option is ticked at rest"},
+	{"file": "lib/fill-form-prompt.mjs", "find": "false === first.explicit && ASKING", "replace": "ASKING", "why": "a prompt-like first option with its own value attribute is the prompt"},
+	{"file": "lib/fill-form-prompt.mjs", "find": "(\\?|…|\\.\\.\\.)$|", "replace": "", "why": "a question or a trailing ellipsis is no longer a prompt"},
+	{"file": "lib/fill-form-prompt.mjs", "find": "^(please\\s+)?(select|choose|pick)\\b|", "replace": "", "why": "words that call for a choice are no longer a prompt"},
+	{"file": "lib/fill-form-prompt.mjs", "find": "|^[-–—]+\\s*\\S.*\\S\\s*[-–—]+$/i", "replace": "/i", "why": "a dashed prompt (-- Choose --) is no longer a prompt"},
+	{"file": "lib/fill-form-prompt.mjs", "find": "first.disabled || ", "replace": "", "why": "a disabled first option shown at rest is no longer a prompt"},
+	{"file": "lib/fill-form-prompt.mjs", "find": "first.hidden || ", "replace": "", "why": "a hidden first option shown at rest is no longer a prompt"},
+	{"file": "lib/fill-form-prompt.mjs", "find": "ASKING.test( String( first.label || '' ).trim() )", "replace": "true", "why": "every first option without a value attribute is a prompt (a sort box loses Featured)"},
+	{"file": "lib/fill-form-prompt.mjs", "find": "const first = Array.isArray( options ) ? options[ 0 ] : null;", "replace": "const first = Array.isArray( options ) ? options.find( ( o ) => ASKING.test( o.label ) ) : null;", "why": "a prompt-like option anywhere in the list is the prompt"},
+	{"file": "lib/fill-form.mjs", "find": "o !== prompt && '' !== o.value", "replace": "'' !== o.value", "why": "the prompt option is also written as an ordinary option"},
+	{"file": "lib/fill-form.mjs", "find": "prompt && set( prompt.label ) && put( 'placeholder', prompt.label, 'placeholder' );", "replace": "", "why": "the prompt is dropped and no placeholder is written"},
+	{"file": "lib/fill-form.mjs", "find": "const prompt = promptOf( el.options );", "replace": "const prompt = el.options.find( ( o ) => '' === o.value );", "why": "only an empty-value option is the prompt again"}
+]

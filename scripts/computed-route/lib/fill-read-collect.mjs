@@ -153,7 +153,7 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 				f.checked = 'true' === el.getAttribute( 'aria-checked' );
 			}
 			if ( 'select' === el.localName ) {
-				f.options = [ ...el.options ].map( ( o ) => ( { value: o.value, label: text( o ), selected: o.selected && o.defaultSelected } ) );
+				f.options = [ ...el.options ].map( ( o ) => ( { value: o.value, label: text( o ), selected: o.selected && o.defaultSelected, explicit: o.hasAttribute( 'value' ), disabled: o.disabled, hidden: o.hidden } ) );
 				f.value = el.value;
 			}
 			if ( pressed.length >= 2 ) {

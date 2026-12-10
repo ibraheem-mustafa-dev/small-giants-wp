@@ -4,7 +4,7 @@
 // (lib/fill-form-schema.mjs). Every attribute written is one the block holds, by framework-DB query (FP-1); a draft fact whose
 // block has no setting for it is a named UNMAPPED row, never dropped and never an inline attribute.
 //   placeholder, autocomplete, inputmode, rows, min, max, step, a text or textarea `maxLength` (the attribute, else the draft's
-//   "n / max" counter) with `showCounter`, the select's `options` (the empty "Please select" option is the `placeholder`),
+//   "n / max" counter) with `showCounter`, the select's `options` (its prompt option, lib/fill-form-prompt.mjs::promptOf, is the `placeholder`),
 //   `defaultValue` (a select's only when it is one of its options), `defaultChecked` (an input's `checked`, or a
 //   `role="checkbox"` button's `aria-checked`), the file field's `allowedTypes` from `accept`, `tiles` (label, value and the
 //   description line) and `multiSelect` from a group of choice chips, `floatingLabel` and its position from where the label
@@ -20,6 +20,7 @@
 // `isSubmit` when the draft's is `type="submit"`. A linked reference block (a page's `sgs/form` with `formIsLinked`) renders the
 // saved post's blocks and ignores its own settings, so nothing on it or inside it is written.
 import { prefillParams } from './skeleton-form-prefill.mjs';
+import { promptOf } from './fill-form-prompt.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setAttr } from './tree.mjs';
@@ -138,10 +139,10 @@ export function formFieldWrites( { db, block, attributes = {}, el, field = null,
 		}
 	}
 	if ( el.options?.length ) {
-		const real = el.options.filter( ( o ) => '' !== o.value );
-		const blank = el.options.find( ( o ) => '' === o.value );
+		const prompt = promptOf( el.options );
+		const real = el.options.filter( ( o ) => o !== prompt && '' !== o.value );
 		put( 'options', real.map( ( o ) => ( { value: o.value, label: o.label } ) ), 'option value', 'its options' );
-		blank && set( blank.label ) && put( 'placeholder', blank.label, 'placeholder' );
+		prompt && set( prompt.label ) && put( 'placeholder', prompt.label, 'placeholder' );
 		if ( set( el.value ) && real.some( ( o ) => o.value === el.value && o.selected ) ) {
 			put( 'defaultValue', el.value, 'value' );
 		}

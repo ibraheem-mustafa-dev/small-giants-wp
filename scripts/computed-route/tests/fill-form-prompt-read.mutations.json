@@ -1,0 +1,5 @@
+[
+	{"file": "lib/fill-read-collect.mjs", "find": "explicit: o.hasAttribute( 'value' ),", "replace": "explicit: true,", "why": "every option reads as carrying its own value attribute, so a value-less prompt is never found"},
+	{"file": "lib/fill-read-collect.mjs", "find": "explicit: o.hasAttribute( 'value' ),", "replace": "explicit: false,", "why": "every option reads as value-less, so a first option with a value attribute can be a prompt"},
+	{"file": "lib/fill-read-collect.mjs", "find": "selected: o.selected && o.defaultSelected, explicit:", "replace": "selected: false, explicit:", "why": "a later option ticked at rest is not seen, so a prompt is taken over it"}
+]

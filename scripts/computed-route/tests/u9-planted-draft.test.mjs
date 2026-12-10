@@ -32,6 +32,8 @@ body { margin: 0; font: 16px sans-serif } form { width: 600px; padding: 8px } la
 <button type="button" role="checkbox" aria-checked="true" id="ta-agree">I agree</button>
 <button type="button" role="checkbox" aria-checked="false" id="ta-sameDelivery">Deliver to this address</button>
 <label for="ta-freq">How often</label><select id="ta-freq" autocomplete="off"><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option></select>
+<label for="ta-topic">Topic</label><select id="ta-topic"><option>What can I help with?</option><option>Choosing a frame</option><option>Something else</option></select>
+<label for="ta-size">Size</label><select id="ta-size"><option value="all">Choose a size</option><option value="s">Small</option></select>
 <div><input id="ta-bio" type="text"><span>0 / 300</span></div>
 <input id="ta-docs" type="file" accept=".pdf,.jpg,.png">
 <button type="submit" id="go">Send</button>
@@ -54,6 +56,8 @@ const TREE = [ { name: 'sgs/form', attributes: {}, innerBlocks: [
 		{ name: 'sgs/form-field-consent', draftRef: FIELD( 'ta-agree' ), attributes: {} },
 		{ name: 'sgs/form-field-consent', draftRef: FIELD( 'ta-sameDelivery' ), attributes: {} },
 		{ name: 'sgs/form-field-select', draftRef: FIELD( 'ta-freq' ), attributes: {} },
+		{ name: 'sgs/form-field-select', draftRef: FIELD( 'ta-topic' ), attributes: {} },
+		{ name: 'sgs/form-field-select', draftRef: FIELD( 'ta-size' ), attributes: {} },
 		{ name: 'sgs/form-field-text', draftRef: FIELD( 'ta-bio' ), attributes: {} },
 		{ name: 'sgs/form-field-file', draftRef: FIELD( 'ta-docs' ), attributes: {} },
 		{ name: 'sgs/button', draftRef: '#go', attributes: {} },
@@ -155,6 +159,19 @@ test( 'MUST FAIL WITHOUT THE WRITER: a select\'s options, blank option as placeh
 	assert.equal( sel.defaultValue, 'Driver' );
 	assert.equal( attrs( 'sgs/form-field-select', 1 ).defaultValue, undefined, 'an option the browser picked first is not the draft default' );
 	assert.ok( ! out.unmapped.some( ( u ) => 'value' === u.property ) );
+} );
+
+test( 'MUST FAIL: a select whose first option asks a question and has no value attribute writes it as the placeholder and not as an option; a first option that is a real choice stays one', () => {
+	const { attrs } = run();
+	const topic = attrs( 'sgs/form-field-select', 2 );
+	assert.equal( topic.placeholder, 'What can I help with?' );
+	assert.deepEqual( topic.options, [ { value: 'Choosing a frame', label: 'Choosing a frame' }, { value: 'Something else', label: 'Something else' } ] );
+	const freq = attrs( 'sgs/form-field-select', 1 );
+	assert.equal( freq.placeholder, undefined, 'Weekly is a choice, not a prompt' );
+	assert.equal( freq.options.length, 2 );
+	const size = attrs( 'sgs/form-field-select', 3 );
+	assert.equal( size.placeholder, undefined, 'a first option with its own value attribute is a choice, whatever its words' );
+	assert.equal( size.options.length, 2 );
 } );
 
 test( 'MUST FAIL WITHOUT THE WRITER: a role=checkbox button\'s aria-checked is the consent field\'s ticked start', () => {
