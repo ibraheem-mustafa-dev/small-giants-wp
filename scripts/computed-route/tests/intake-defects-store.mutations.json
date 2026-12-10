@@ -1,0 +1,152 @@
+[
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "if ( saved && ! rerun && saved.key === k.key ) {",
+		"replace": "if ( saved && ! rerun ) {",
+		"why": "a saved result is reused whatever the inputs, so a changed census, draft or code is not rerun"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "if ( saved && ! rerun && saved.key === k.key ) {",
+		"replace": "if ( saved && saved.key === k.key ) {",
+		"why": "a forced rerun is ignored"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "manifest: String( manifestHash ),",
+		"replace": "manifest: 'm',",
+		"why": "a changed draft (manifest hash) leaves the key as it was"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "census: sha( JSON.stringify( [ census.rows, census.sources ] ) ),",
+		"replace": "census: 'c',",
+		"why": "a changed census leaves the key as it was"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "flags: sha( JSON.stringify( flags ?? null ) ),",
+		"replace": "flags: 'f',",
+		"why": "changed flag rows leave the key as they were"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "run: sha( JSON.stringify( [ visits, widths, entry ] ) ),",
+		"replace": "run: 'r',",
+		"why": "changed visits, widths or entry leave the key as they were"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "replay: fileHash( harPath ),",
+		"replace": "replay: 'h',",
+		"why": "a re-recorded replay file leaves the key as it was"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "code: code.hash,",
+		"replace": "code: 'x',",
+		"why": "changed defect code leaves the key as it was"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "if ( spec.startsWith( '.' ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the code hash covers the root files only, not the modules they import"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "packages.set( name, packages.get( name ) ?? packageVersion( name, file ) );",
+		"replace": "packages.set( name, 'x' );",
+		"why": "a changed package version leaves the code hash as it was"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "export const saveable = ( result ) => ! ( result.gaps || [] ).some( isTimeout );",
+		"replace": "export const saveable = ( result ) => true;",
+		"why": "a result with a timed-out visit is saved and then reused"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "if ( file && saveable( result ) ) {",
+		"replace": "if ( file ) {",
+		"why": "a result with a timed-out visit is saved and then reused"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "writeSaved( file, k, result );",
+		"replace": "k;",
+		"why": "the result is never saved, so nothing is ever reused"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "const text = lf( fs.readFileSync( file, 'utf8' ) );",
+		"replace": "const text = fs.readFileSync( file, 'utf8' );",
+		"why": "a checkout's line endings change the code hash"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "return saved?.schema === SCHEMA && saved.key && saved.result ? saved : null;",
+		"replace": "return saved;",
+		"why": "a saved file of another schema is reused"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "/^(intake-defects|draft-defects)[\\w-]*\\.mjs$/",
+		"replace": "/^draft-defects[\\w-]*\\.mjs$/",
+		"why": "the defect libraries are not roots of the code hash"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "return JSON.parse( fs.readFileSync( manifest, 'utf8' ) ).version ?? 'unversioned';",
+		"replace": "return 'x';",
+		"why": "a package's version is never read"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "file: job.defectsFile ?? null, rerun: Boolean( job.rerunDefects ) ||",
+		"replace": "file: null, rerun: Boolean( job.rerunDefects ) ||",
+		"why": "the stage never saves or reuses"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "rerun: Boolean( job.rerunDefects ) ||",
+		"replace": "rerun: false ||",
+		"why": "the job's rerun request is ignored"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "inputs: { manifestHash: job.manifestHash, census, flags, visits, widths: job.widths, entry: job.entry, harPath: job.harPath },",
+		"replace": "inputs: { manifestHash: 'm', census, flags, visits, widths: job.widths, entry: job.entry, harPath: job.harPath },",
+		"why": "the job's manifest hash is not in the key"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "inputs: { manifestHash: job.manifestHash, census, flags, visits, widths: job.widths, entry: job.entry, harPath: job.harPath },",
+		"replace": "inputs: { manifestHash: job.manifestHash, census, flags, visits, widths: [], entry: job.entry, harPath: job.harPath },",
+		"why": "the job's widths are not in the key"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "run: () => runStage( { folder: job.folder, entry: job.entry, harPath: job.harPath, census, visits, widths: job.widths, flags, log } ),",
+		"replace": "run: () => runStage( { folder: job.folder, entry: job.entry, harPath: job.harPath, census, visits, widths: job.widths, flags: null, log } ),",
+		"why": "the flag rows are not handed to the run"
+	},
+	{
+		"file": "lib/intake-defects-store.mjs",
+		"find": "|| [ '1', 'true' ].includes( process.env.INTAKE_RERUN_DEFECTS ?? '' ), log,",
+		"replace": ", log,",
+		"why": "the INTAKE_RERUN_DEFECTS switch is ignored"
+	},
+	{
+		"file": "lib/intake-run.mjs",
+		"find": "o.rerunDefects = true;",
+		"replace": "o.rerunDefects = false;",
+		"why": "--rerun-defects does not reach the job"
+	},
+	{
+		"file": "lib/intake-run.mjs",
+		"find": "|| o.surfaces || o.widths !== WIDTHS || o.rerunDefects ) ) {",
+		"replace": "|| o.surfaces || o.widths !== WIDTHS ) ) {",
+		"why": "--rerun-defects is accepted with a mode that has no draft-defect stage"
+	}
+]

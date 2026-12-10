@@ -24,9 +24,23 @@ assertSecretFree();
 
 const secs = ( ms ) => `${ ( ms / 1000 ).toFixed( 1 ) }s`;
 
+// The blocks the skeleton rows name (chosen and candidate), written the moment the skeleton stage ends so the parent can
+// build their site looks beside the stages still running (lib/intake-run.mjs). Only a speed-up: a failure here changes nothing.
+async function nameLookBlocks( file, skeletons ) {
+	try {
+		const { blocksOfRows } = await import( './skeleton-rerun.mjs' );
+		fs.writeFileSync( `${ file }.tmp`, JSON.stringify( blocksOfRows( skeletons || {} ) ) );
+		fs.renameSync( `${ file }.tmp`, file );
+	} catch {
+		// the parent builds the looks itself when it needs them
+	}
+}
+
 async function main( jobFile ) {
 	const job = JSON.parse( fs.readFileSync( jobFile, 'utf8' ) );
-	const log = ( line ) => fs.appendFileSync( job.progressFile, `${ line }\n` );
+	// Each line starts with the seconds since the intake began (job.t0, the parent's clock), so a gap between lines shows where the time went.
+	const clock0 = job.t0 ?? Date.now();
+	const log = ( line ) => fs.appendFileSync( job.progressFile, `[+${ ( ( Date.now() - clock0 ) / 1000 ).toFixed( 1 ) }s] ${ line }\n` );
 	const ctx = { gaps: [], blocked: [] };
 	const stages = Array.isArray( job.stages ) ? STAGES.filter( ( [ name ] ) => job.stages.includes( name ) ) : STAGES;
 	const parts = {};
@@ -42,9 +56,10 @@ async function main( jobFile ) {
 			if ( 'routing' === name ) {
 				ctx.routing = out.routing;
 			}
-			return { ms: Date.now() - t0, out };
+			'skeletons' === name && job.blocksFile && await nameLookBlocks( job.blocksFile, out.skeletons );
+			return { ms: Date.now() - t0, end: Date.now(), out };
 		} catch ( error ) {
-			return { ms: Date.now() - t0, error };
+			return { ms: Date.now() - t0, end: Date.now(), error };
 		}
 	};
 	// A stage's result applied to the record: its parts, gap rows (each with its stage), blocked requests and timing.
@@ -57,7 +72,7 @@ async function main( jobFile ) {
 				ctx.blocked.push( ...( rest.blocked || [] ) );
 				gaps.forEach( ( g ) => ctx.gaps.push( { ...g, draftId: String( g.draftId ?? '' ), error: String( g.error ?? '' ), stage: name } ) );
 				timings.push( { stage: name, ms: r.ms, gaps: gaps.length, note } );
-				log( `${ name }: done in ${ secs( r.ms ) }; ${ gaps.length } gap row(s)${ note ? `; ${ note }` : '' }` );
+				log( `${ name }: done in ${ secs( r.ms ) } (ended +${ ( ( r.end - clock0 ) / 1000 ).toFixed( 1 ) }s); ${ gaps.length } gap row(s)${ note ? `; ${ note }` : '' }` );
 				return;
 			} catch ( e ) {
 				failure = e;
@@ -66,7 +81,7 @@ async function main( jobFile ) {
 		const error = ( failure?.message || String( failure ) ).split( '\n' ).slice( 0, 3 ).join( ' ' );
 		ctx.gaps.push( { construct: `stage:${ name }`, draftId: job.entry, error, stage: name } );
 		timings.push( { stage: name, ms: r.ms, gaps: 1, failed: error } );
-		log( `${ name }: FAILED in ${ secs( r.ms ) }: ${ error }` );
+		log( `${ name }: FAILED in ${ secs( r.ms ) } (ended +${ ( ( r.end - clock0 ) / 1000 ).toFixed( 1 ) }s): ${ error }` );
 	};
 	if ( side ) {
 		const ended = new Map();

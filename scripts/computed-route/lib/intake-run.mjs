@@ -22,6 +22,7 @@ import { mergeBlocked } from './intake-run-collapse.mjs';
 import { savedElements } from './skeleton-saved-inventory.mjs';
 import { reviewDecisions, recordReviewDecisions, decisionsFile, dbKnownBlock } from './intake-run-finalise.mjs';
 import { refreshIntakeSkeletons } from './skeleton-rerun.mjs';
+import { prepareLooksAhead } from './setting-record.mjs';
 import { parseAllowMissingPaint } from './paint-gate.mjs';
 import { openDb } from './db.mjs';
 import { sourcesOf } from './freshness.mjs';
@@ -33,7 +34,7 @@ export const INTAKE_SCHEMA = path.join( HERE, '..', 'data', 'intake.schema.json'
 const WORKER = path.join( HERE, 'intake-run-worker.mjs' );
 const WIDTHS = [ 375, 768, 1440 ];
 export const USAGE = [
-	'usage: node scripts/computed-route/intake.mjs <client> [--record] [--widths 375,768,1440] [--surfaces a,b] [--allow-missing-paint sgs/a,sgs/b] [--repo <path>]',
+	'usage: node scripts/computed-route/intake.mjs <client> [--record] [--widths 375,768,1440] [--surfaces a,b] [--allow-missing-paint sgs/a,sgs/b] [--rerun-defects] [--repo <path>]',
 	'       node scripts/computed-route/intake.mjs --apply-review <client> [--section <row type>[,<row type>...]] [--go-through] [--repo <path>]',
 	'       node scripts/computed-route/intake.mjs --finalise <client> | --apply-picks <client> | --render <client> | --rerun-skeletons <client> | --facts <client> | --page-map <client> | --catalogue <client> [--repo <path>]',
 	'       node scripts/computed-route/intake.mjs --palette-only <client> [--record] [--into-intake] [--repo <path>]',
@@ -44,7 +45,7 @@ const MODES = { '--apply-review': 'apply', '--finalise': 'finalise', '--apply-pi
 // argv (after the script) to { mode: 'run'|'apply'|'finalise'|'apply-picks'|'render'|'rerun-skeletons'|'facts'|'page-map'|'palette-only', client, record, widths, surfaces,
 // repo } or { error }.
 export function parseArgs( argv ) {
-	const o = { mode: 'run', client: null, record: false, intoIntake: false, sections: null, goThrough: false, widths: WIDTHS, surfaces: null, repo: REPO, allowMissingPaint: [] };
+	const o = { mode: 'run', client: null, record: false, intoIntake: false, sections: null, goThrough: false, widths: WIDTHS, surfaces: null, repo: REPO, allowMissingPaint: [], rerunDefects: false };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const a = argv[ i ];
 		const value = () => ( i + 1 < argv.length && ! argv[ i + 1 ].startsWith( '--' ) ? argv[ ++i ] : null );
@@ -52,6 +53,8 @@ export function parseArgs( argv ) {
 			o.record = true;
 		} else if ( '--into-intake' === a ) {
 			o.intoIntake = true;
+		} else if ( '--rerun-defects' === a ) {
+			o.rerunDefects = true;
 		} else if ( '--go-through' === a ) {
 			o.goThrough = true;
 		} else if ( '--section' === a ) {
@@ -110,7 +113,7 @@ export function parseArgs( argv ) {
 	if ( o.intoIntake && 'palette-only' !== o.mode ) {
 		return { error: '--into-intake goes with --palette-only only' };
 	}
-	if ( 'run' !== o.mode && ( ( o.record && 'palette-only' !== o.mode ) || o.surfaces || o.widths !== WIDTHS ) ) {
+	if ( 'run' !== o.mode && ( ( o.record && 'palette-only' !== o.mode ) || o.surfaces || o.widths !== WIDTHS || o.rerunDefects ) ) {
 		return { error: `${ Object.keys( MODES ).find( ( k ) => MODES[ k ] === o.mode ) } takes only the client (and --repo)` };
 	}
 	return o;
@@ -120,11 +123,41 @@ export function parseArgs( argv ) {
 export function pathsFor( repo, client ) {
 	const build = path.join( repo, 'sites', client, 'build' );
 	const dir = path.join( build, 'intake' );
-	return { folder: path.join( repo, 'sites', client, 'handoff' ), dir, intake: path.join( dir, 'intake.json' ), prev: path.join( dir, 'intake.prev.json' ), review: path.join( dir, 'review.md' ), inventories: path.join( dir, 'inventories' ), facts: path.join( dir, 'facts.json' ), pageMap: path.join( build, 'page-map.json' ), goThroughOpen: path.join( dir, 'go-through-open.json' ), confirmed: path.join( dir, 'page-map.confirmed.json' ), replay: ( hash ) => path.join( dir, 'replay', `${ hash }.har` ) };
+	return { folder: path.join( repo, 'sites', client, 'handoff' ), dir, intake: path.join( dir, 'intake.json' ), prev: path.join( dir, 'intake.prev.json' ), review: path.join( dir, 'review.md' ), inventories: path.join( dir, 'inventories' ), facts: path.join( dir, 'facts.json' ), defects: path.join( dir, 'defects-saved.json' ), pageMap: path.join( build, 'page-map.json' ), goThroughOpen: path.join( dir, 'go-through-open.json' ), confirmed: path.join( dir, 'page-map.confirmed.json' ), replay: ( hash ) => path.join( dir, 'replay', `${ hash }.har` ) };
 }
 
 const secs = ( ms ) => `${ ( ms / 1000 ).toFixed( 1 ) }s`;
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
+
+// Starts the site-look builder (lib/setting-record.mjs::prepareLooksAhead) for the blocks the worker names in `file`, once, as soon
+// as the file exists. finish() starts it if the worker ended first and returns the promise of the builder's end (null when none ran).
+function lookBuilder( file, o, say ) {
+	let running = null;
+	const start = () => {
+		if ( running || ! fs.existsSync( file ) ) {
+			return;
+		}
+		try {
+			const blocks = readJson( file );
+			const at = Date.now();
+			say( `site looks: building ahead for ${ blocks.length } blocks beside the running stages` );
+			running = prepareLooksAhead( blocks, o.client, { repo: o.repo } ).then( ( code ) => {
+				say( `site looks: built ahead in ${ secs( Date.now() - at ) }${ null === code ? ' (nothing to build)' : `, builder exit ${ code }` }` );
+			} );
+		} catch {
+			running = Promise.resolve();
+		}
+	};
+	const timer = setInterval( start, 500 );
+	return {
+		stop: () => clearInterval( timer ),
+		finish: () => {
+			clearInterval( timer );
+			start();
+			return running ?? Promise.resolve();
+		},
+	};
+}
 
 // Echoes new whole lines of the worker's progress file to `log` every half second; returns stop().
 function tail( file, log ) {
@@ -193,7 +226,9 @@ export function recordProblems( record, ajv = loadAjv() ) {
 export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l }\n` ) } = {} ) {
 	const t0 = Date.now();
 	const at = pathsFor( o.repo, o.client );
-	const say = ( l ) => log( `[intake] ${ l }` );
+	// Every line carries the seconds since the run began; the worker's lines (lib/intake-run-worker.mjs) carry the same clock.
+	const say = ( l ) => log( `[intake] [+${ ( ( Date.now() - t0 ) / 1000 ).toFixed( 1 ) }s] ${ l }` );
+	const echo = ( l ) => log( `[intake] ${ l }` );
 	let manifest;
 	try {
 		manifest = recheckManifest( at.folder );
@@ -211,24 +246,37 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	// The inputs are hashed before the worker reads any of them, so a draft edited during the run leaves a stale record.
 	const hashed = sourcesOf( at.folder );
 	const work = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-intake-' ) );
-	const job = { repo: o.repo, client: o.client, folder: at.folder, sources: hashed, entry: m.entry_drafts?.[ 0 ], harPath, record: o.record, widths: o.widths, surfaces: o.surfaces, inventoriesDir: at.inventories, factsFile: at.facts, runtimeSha: m.runtime_sha256 ?? 'none', progressFile: path.join( work, 'progress.log' ), outFile: path.join( work, 'result.json' ) };
+	const job = { t0, manifestHash: manifest.manifestHash, defectsFile: at.defects, rerunDefects: o.rerunDefects, repo: o.repo, client: o.client, folder: at.folder, sources: hashed, entry: m.entry_drafts?.[ 0 ], harPath, record: o.record, widths: o.widths, surfaces: o.surfaces, inventoriesDir: at.inventories, factsFile: at.facts, runtimeSha: m.runtime_sha256 ?? 'none', progressFile: path.join( work, 'progress.log' ), blocksFile: path.join( work, 'look-blocks.json' ), outFile: path.join( work, 'result.json' ) };
 	fs.mkdirSync( at.inventories, { recursive: true } );
 	fs.writeFileSync( path.join( work, 'job.json' ), JSON.stringify( job ) );
 	fs.writeFileSync( job.progressFile, '' );
 	say( 'secret-free worker: starting (allowlisted environment; the worker refuses to start with a secret variable)' );
-	const stop = tail( job.progressFile, say );
+	const stop = tail( job.progressFile, echo );
+	// The skeleton stage names the blocks whose site looks the record's skeletons read; the looks are built beside the stages
+	// still running (the draft defects take most of a from-blank run and need none), so refreshIntakeSkeletons finds them current.
+	const ahead = lookBuilder( job.blocksFile, o, say );
 	let result;
 	try {
 		await runIsolated( WORKER, [ path.join( work, 'job.json' ) ], { cwd: work, timeout: 6 * 3600 * 1000 } );
 		result = readJson( job.outFile );
 	} catch ( e ) {
+		ahead.stop();
 		stop();
 		say( `the worker FAILED: ${ e.message }` );
 		fs.rmSync( work, { recursive: true, force: true } );
 		return 1;
 	}
 	stop();
+	const looksReady = ahead.finish();
 	fs.rmSync( work, { recursive: true, force: true } );
+	let lapAt = Date.now();
+	const lap = ( what ) => {
+		say( `${ what }: done in ${ secs( Date.now() - lapAt ) }` );
+		lapAt = Date.now();
+	};
+	lap( 'worker result read' );
+	await looksReady;
+	lap( 'site looks built ahead (waited for)' );
 	const built = buildRecord( { client: o.client, takenOn: new Date().toISOString(), manifest, result, sources: hashed } );
 	const { attempts } = built;
 	let { record } = built;
@@ -244,6 +292,7 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	} finally {
 		fw.close();
 	}
+	lap( 'skeleton refresh' );
 	let previous = null;
 	if ( fs.existsSync( at.intake ) ) {
 		try {
@@ -265,17 +314,20 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 			say( `review.md: Accept all was ticked in ${ kept.acceptAll.join( ', ' ) }; a tick is not carried, so tick it again in the new review.md` );
 		}
 	}
+	lap( 'previous marks read' );
 	// The draft catalogue (FR-48-92) from the page map this run proposed: catalogue.json, and its summary for the review.
 	const cat = writeCatalogue( { repo: o.repo, client: o.client, rows: record.pageMap, intake: previous, log: say } );
 	if ( cat.code ) {
 		return 1;
 	}
 	record.catalogue = cat.summary;
+	lap( 'catalogue' );
 	// The fact record this run wrote (job.factsFile): the effect rows are read with its template.
 	const template = factTemplate( at.facts );
 	missingFacts( record, template ) && say( NO_FACTS_NOTICE );
 	const carried = carryOver( previous, record, { template } );
 	record.review = carried.review;
+	lap( 'marks carried' );
 	carried.realigned.length && say( `review: ${ carried.realigned.length } mark(s) followed their element to a renumbered row: ${ carried.realigned.slice( 0, 5 ).join( '; ' ) }${ carried.realigned.length > 5 ? '; ...' : '' }` );
 	carried.refused.length && say( `review: ${ carried.refused.length } mark(s) NOT carried (the element changed or is gone): ${ carried.refused.join( '; ' ) }` );
 	const problems = recordProblems( record );
@@ -283,10 +335,12 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 		say( `intake.json does NOT validate, nothing written:\n${ problems.map( ( p ) => `  - ${ p }` ).join( '\n' ) }` );
 		return 1;
 	}
+	lap( 'record validated' );
 	fs.mkdirSync( at.dir, { recursive: true } );
 	previous && fs.copyFileSync( at.intake, at.prev );
 	fs.writeFileSync( at.intake, `${ JSON.stringify( record, null, 1 ) }\n` );
 	fs.writeFileSync( at.review, renderReview( record, { template } ) );
+	lap( 'intake.json and review.md written' );
 	const mapKept = ! writeProposedPageMap( at, `${ JSON.stringify( record.pageMap, null, 2 ) }\n` ).written;
 	mapKept && say( `${ path.relative( o.repo, at.pageMap ) } is confirmed, so this run leaves it as it is (the new proposal is in intake.json; --apply-review replaces it)` );
 	const counts = sectionCounts( record, { template } );

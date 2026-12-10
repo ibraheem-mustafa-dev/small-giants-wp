@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const sgs = [ ...new Set( blocks ) ].filter( ( b ) => ! checked.has( `${ dir }|${ client }|${ b }` ) && /^sgs\\//.test( b ) );",
+		"replace": "const sgs = [ ...new Set( blocks ) ].filter( ( b ) => ! checked.has( `${ dir }|${ client }|${ b }` ) );",
+		"why": "a core block, which has no look, is asked of the builder"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const sgs = [ ...new Set( blocks ) ].filter( ( b ) => ! checked.has( `${ dir }|${ client }|${ b }` ) && /^sgs\\//.test( b ) );",
+		"replace": "const sgs = blocks.filter( ( b ) => /^sgs\\//.test( b ) );",
+		"why": "a block named twice is asked of the builder twice"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "if ( ! build || ! client || ! sgs.length || ! fs.existsSync( snapshot ) ) {\n\t\treturn Promise.resolve( null );",
+		"replace": "if ( ! client || ! sgs.length || ! fs.existsSync( snapshot ) ) {\n\t\treturn Promise.resolve( null );",
+		"why": "the builder runs with the build switched off"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "if ( ! build || ! client || ! sgs.length || ! fs.existsSync( snapshot ) ) {\n\t\treturn Promise.resolve( null );",
+		"replace": "if ( ! build || ! client || ! sgs.length ) {\n\t\treturn Promise.resolve( null );",
+		"why": "the builder runs for a client with no snapshot"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "if ( ! build || ! client || ! sgs.length || ! fs.existsSync( snapshot ) ) {\n\t\treturn Promise.resolve( null );",
+		"replace": "if ( ! build || ! client || ! fs.existsSync( snapshot ) ) {\n\t\treturn Promise.resolve( null );",
+		"why": "the builder runs with no block to build"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const shop = runsShop( client, repo ) ? [ '--woocommerce' ] : [];\n\treturn new Promise(",
+		"replace": "const shop = [];\n\treturn new Promise(",
+		"why": "a shop client's looks are built without the shop stylesheet"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "String( Math.max( 1, Math.min( sgs.length, jobs ) ) )",
+		"replace": "String( jobs )",
+		"why": "the worker count is not capped at the number of blocks"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "jobs = Math.min( 4, lookJobs() )",
+		"replace": "jobs = lookJobs()",
+		"why": "the builder beside the browsers takes every worker the machine has room for"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "child.on( 'error', () => done( null ) );",
+		"replace": "child.on( 'error', () => done( 5 ) );",
+		"why": "a builder that cannot start is reported as a build that ran"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "child.on( 'close', ( code ) => done( code ) );",
+		"replace": "child.on( 'close', () => done( 0 ) );",
+		"why": "a builder's failure is reported as success"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "} catch {\n\t\t\tdone( null );\n\t\t}\n\t} );\n}",
+		"replace": "} catch ( e ) {\n\t\t\tthrow e;\n\t\t}\n\t} );\n}",
+		"why": "a spawn that throws rejects instead of resolving"
+	}
+]

@@ -105,7 +105,7 @@ test( 'a full run writes a schema-valid intake.json, review.md and page-map.json
 	assert.match( intake.tools.browser, /^chromium \d/ );
 	assert.equal( intake.harness.clock, '2026-01-05T10:00:00.000Z' );
 	for ( const s of [ 'replay', 'census', 'page map', 'tokens and palette', 'site info', 'flags', 'draft defects', 'skeletons', 'facts', 'missing features', 'notices' ] ) {
-		assert.match( first.out, new RegExp( `\\[intake\\] ${ s }: done in \\d+\\.\\ds` ), `no timing line for ${ s }` );
+		assert.match( first.out, new RegExp( `\\[intake\\] \\[\\+\\d+\\.\\ds\\] ${ s }: done in \\d+\\.\\ds` ), `no timing line for ${ s }` );
 	}
 	// FR-48-7: the facts stage writes a schema-valid fact record whose instance keys come from the skeleton inventories.
 	const facts = read( CLIENT, 'intake', 'facts.json' );
@@ -285,4 +285,29 @@ test( 'usage errors exit 2', () => {
 	assert.equal( spawnSync( process.execPath, [ INTAKE, 'fx', '--widths', 'wide' ], { encoding: 'utf8' } ).status, 2 );
 	assert.match( parseArgs( [ '--apply-review', 'fx', '--record' ] ).error, /takes only the client/ );
 	assert.deepEqual( parseArgs( [ 'fx', '--surfaces', 'a,b', '--widths', '375,1440' ] ).surfaces, [ 'a', 'b' ] );
+} );
+
+test( 'MUST FAIL: a second run on the same export reuses the saved draft-defect result and writes the same record; --rerun-defects runs the stage again and still writes it', () => {
+	const hash = makeClient( 'fx-reuse' );
+	placeHar( 'fx-reuse', hash );
+	const cold = run( 'fx-reuse' );
+	assert.equal( cold.code, 0, cold.out );
+	assert.match( cold.out, /defects: running \(no saved result/ );
+	assert.ok( fs.existsSync( at( 'fx-reuse', 'intake', 'defects-saved.json' ) ), 'the result is saved next to the other intake outputs' );
+	// takenOn is the run's time; the review's "Taken on" line carries it.
+	const strip = ( c ) => {
+		const { takenOn, ...rest } = read( c, 'intake', 'intake.json' );
+		return { rest, review: bytes( c, 'intake', 'review.md' ).replace( /^Taken on .*$/m, '' ) };
+	};
+	const first = strip( 'fx-reuse' );
+	const reused = run( 'fx-reuse' );
+	assert.equal( reused.code, 0, reused.out );
+	assert.match( reused.out, /defects: reusing the saved result/ );
+	assert.doesNotMatch( reused.out, /defects pass A/ );
+	assert.deepEqual( strip( 'fx-reuse' ), first, 'the reused run wrote another record' );
+	const forced = run( 'fx-reuse', '--rerun-defects' );
+	assert.equal( forced.code, 0, forced.out );
+	assert.match( forced.out, /defects: running \(a rerun was asked for/ );
+	assert.match( forced.out, /defects pass A/ );
+	assert.deepEqual( strip( 'fx-reuse' ), first, 'the rerun wrote another record' );
 } );
