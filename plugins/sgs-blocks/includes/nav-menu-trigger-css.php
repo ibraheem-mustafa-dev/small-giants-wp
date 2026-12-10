@@ -263,8 +263,9 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 		 * Bar gap (burgerBarGap), per device: the space BETWEEN the default glyph's
 		 * bars. The bars are 2px each (style.css) spread by space-between across the
 		 * stack box, so the stack height is (bars x 2px) + (bars - 1) x gap; that is
-		 * written to `--sgs-nbm-icon-h`, which every morph pose already reads. Emitted
-		 * after the burgerIconHeight rule above so a set gap wins over it.
+		 * written to `--sgs-nbm-icon-h`, which every morph pose already reads, and the
+		 * same value is written as the stack's `gap`. Emitted after the burgerIconHeight
+		 * rule above so a set gap wins over it.
 		 */
 		$sgs_nm_bar_count = 2 === (int) ( $attributes['burgerBarCount'] ?? 3 ) ? 2 : 3;
 		$css             .= sgs_emit_responsive_css(
@@ -277,6 +278,14 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 						$gap = sgs_css_length_value( is_numeric( $raw ) ? $raw . 'px' : (string) $raw );
 						return '' === $gap ? '' : 'calc(' . $sgs_nm_bar_count . ' * var(--sgs-nbm-bar-h, 2px) + ' . ( $sgs_nm_bar_count - 1 ) . ' * ' . $gap . ')';
 					},
+				),
+				// The same value as the stack's real `gap`: the bars sit that far apart whether the stack spreads them
+				// (space-between, the default) or lays them from the top (a rule that sets justify-content to normal), and
+				// a reader asking which setting paints the gap between the bars finds this one.
+				array(
+					'value'        => $attributes['burgerBarGap'] ?? array(),
+					'css'          => 'gap',
+					'unit_default' => 'px',
 				),
 			)
 		);
