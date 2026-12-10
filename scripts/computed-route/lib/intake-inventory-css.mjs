@@ -87,6 +87,38 @@ export function parseAnimation( value ) {
 	} );
 }
 
+// The animation longhands and the animation-record field each one sets.
+const LONGHAND_FIELD = { 'animation-duration': 'duration_ms', 'animation-delay': 'delay_ms', 'animation-timing-function': 'easing', 'animation-iteration-count': 'iterations', 'animation-direction': 'direction', 'animation-fill-mode': 'fill' };
+export const isAnimationLonghand = ( property ) => property in LONGHAND_FIELD;
+
+// The rows of one element's animation declarations that apply over the declaration `decl`: for an `animation` shorthand,
+// the longhands written after it (a shorthand resets every longhand written before it); for a longhand such as
+// `animation-name`, every other longhand beside it. `rows` are in declaration order.
+export function longhandsAfter( rows, decl ) {
+	const at = rows.indexOf( decl );
+	const shorthand = /^-?(webkit-)?animation$/.test( decl.detail.property );
+	return rows.filter( ( r, i ) => r !== decl && isAnimationLonghand( r.detail.property ) && ( ! shorthand || i > at ) );
+}
+
+// A parsed animation ({ name, duration_ms, delay_ms, easing, iterations, direction, fill }) with the longhands over it:
+// the first value of each list, in order, the last write of a property winning. A value that is bound (`{{ }}`) or reads
+// a custom property is the run time's, so the parsed value stands.
+export function withLonghands( a, rows ) {
+	const out = { ...a };
+	for ( const r of rows ) {
+		const field = LONGHAND_FIELD[ r.detail.property ];
+		const first = splitTop( r.detail.value )[ 0 ];
+		if ( ! field || ! first || /\{\{|var\(/.test( first ) ) {
+			continue;
+		}
+		const value = 'duration_ms' === field || 'delay_ms' === field ? ms( first ) : 'iterations' === field && 'infinite' !== first ? Number( first ) : first.trim();
+		if ( null !== value && ! Number.isNaN( value ) ) {
+			out[ field ] = value;
+		}
+	}
+	return out;
+}
+
 // The rule blocks of a stylesheet text: [{ media (the @media condition around it, or null), selector, decls }];
 // @keyframes and @font-face bodies are skipped. Comments are removed first.
 export function cssBlocks( text ) {

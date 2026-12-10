@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/intake-inventory-tpl.mjs",
+		"find": "const a = withLonghands( parsed, longhands );",
+		"replace": "const a = parsed;",
+		"why": "the longhands written after the shorthand would be ignored, as before"
+	},
+	{
+		"file": "lib/intake-inventory-css.mjs",
+		"find": "( ! shorthand || i > at )",
+		"replace": "true",
+		"why": "a longhand written before the shorthand would win over it"
+	},
+	{
+		"file": "lib/intake-inventory-css.mjs",
+		"find": "if ( ! field || ! first || /\\{\\{|var\\(/.test( first ) ) {",
+		"replace": "if ( ! field || ! first ) {",
+		"why": "a bound longhand would overwrite the parsed value with its text"
+	},
+	{
+		"file": "lib/intake-inventory-css.mjs",
+		"find": "const value = 'duration_ms' === field || 'delay_ms' === field ? ms( first ) :",
+		"replace": "const value = 'duration_ms' === field ? ms( first ) : 'delay_ms' === field ? null :",
+		"why": "the delay longhand would never be read"
+	},
+	{
+		"file": "lib/intake-inventory-css.mjs",
+		"find": "'iterations' === field && 'infinite' !== first ? Number( first ) : first.trim();",
+		"replace": "first.trim();",
+		"why": "an iteration count would stay text"
+	},
+	{
+		"file": "lib/intake-inventory-tpl.mjs",
+		"find": "{ tpl: [ draftId ], longhands: longhandsAfter( anims, r ) } );",
+		"replace": "{ tpl: [ draftId ] } );",
+		"why": "the inline path would pass the record no longhands"
+	},
+	{
+		"file": "lib/intake-inventory-tpl.mjs",
+		"find": "extra: rows.filter( ( r ) => r !== decl ), longhands: longhandsAfter( rows, decl ) } );",
+		"replace": "extra: rows.filter( ( r ) => r !== decl ) } );",
+		"why": "a stylesheet rule's longhands would carry no timing"
+	}
+]

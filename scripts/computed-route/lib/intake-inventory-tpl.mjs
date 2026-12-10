@@ -4,7 +4,7 @@
 // animation declaration (an @keyframes rule maps to the records that name it, or is its own dead-code record), and one
 // RM record per helmet rule inside a reduced-motion @media. Built from the census rows and the stamped template the
 // census read (lib/intake-census-template.mjs), never from the .dc.html text.
-import { cssDecls, parseTransition, parseAnimation, cssBlocks, sameSelector, reducedMotionMedia, matchSelector } from './intake-inventory-css.mjs';
+import { cssDecls, parseTransition, parseAnimation, cssBlocks, sameSelector, reducedMotionMedia, matchSelector, longhandsAfter, withLonghands } from './intake-inventory-css.mjs';
 import { pseudoTrigger } from './state-vocab.mjs';
 
 const nOf = ( id ) => id.slice( id.lastIndexOf( ':' ) + 1 );
@@ -139,7 +139,7 @@ export function templateRecords( census, add ) {
 		const decl = anims.filter( ( r ) => /^-?(webkit-)?animation(-name)?$/.test( r.detail.property ) );
 		let firstK = null;
 		for ( const r of decl ) {
-			firstK ||= animationRecord( add, r, base, source( `${ r.detail.property }:${ r.detail.value }` ), { tpl: [ draftId ] } );
+			firstK ||= animationRecord( add, r, base, source( `${ r.detail.property }:${ r.detail.value }` ), { tpl: [ draftId ], longhands: longhandsAfter( anims, r ) } );
 		}
 		const restK = anims.filter( ( r ) => ! decl.includes( r ) );
 		if ( restK.length ) {
@@ -173,7 +173,7 @@ export function templateRecords( census, add ) {
 				}, rows, { tpl: m.tpl.map( ( n ) => `${ l.comp }:${ n }` ), rm: true } );
 			} else {
 				const decl = rows.find( ( r ) => /^-?(webkit-)?animation(-name)?$/.test( r.detail.property ) ) || rows[ 0 ];
-				animationRecord( add, decl, element, l.source( code ), { tpl: m.tpl.map( ( n ) => `${ l.comp }:${ n }` ), extra: rows.filter( ( r ) => r !== decl ) } );
+				animationRecord( add, decl, element, l.source( code ), { tpl: m.tpl.map( ( n ) => `${ l.comp }:${ n }` ), extra: rows.filter( ( r ) => r !== decl ), longhands: longhandsAfter( rows, decl ) } );
 			}
 		}
 	}
@@ -183,13 +183,17 @@ export function templateRecords( census, add ) {
 // The script bindings (`{{ name }}`) a declaration's value holds: the value is the logic's at run time, not this text.
 export const boundNames = ( value ) => [ ...String( value ?? '' ).matchAll( /\{\{\s*([^}]+?)\s*\}\}/g ) ].map( ( m ) => m[ 1 ] );
 
-// One K (css-animation) record from an animation declaration row (the shorthand or animation-name). A declaration bound to
+// One K (css-animation) record from an animation declaration row (the shorthand or animation-name), with `longhands` (the
+// animation longhand rows that apply over it, in order) laid over its timing. A declaration bound to
 // script values (`animation:{{ tickerAnim }}`) keeps the binding as its source code and is marked `bound` in its meta: the
 // inventory stage reads what the element renders at each width (lib/intake-inventory-sample.mjs::sampleTargets) and
 // lib/intake-inventory-bound.mjs::resolveBound fills the record from that rendered value.
-export function animationRecord( add, r, element, source, { tpl = [], extra = [], trigger = null, status = null } = {} ) {
+export function animationRecord( add, r, element, source, { tpl = [], extra = [], longhands = [], trigger = null, status = null } = {} ) {
 	const bound = boundNames( r.detail.value );
-	const a = /^-?(webkit-)?animation$/.test( r.detail.property ) ? parseAnimation( r.detail.value )[ 0 ] : { name: /animation-name/.test( r.detail.property ) ? r.detail.value : null, duration_ms: null, delay_ms: null, easing: null, iterations: 1, direction: null, fill: null };
+	const parsed = /^-?(webkit-)?animation$/.test( r.detail.property ) ? parseAnimation( r.detail.value )[ 0 ] : { name: /animation-name/.test( r.detail.property ) ? r.detail.value : null, duration_ms: null, delay_ms: null, easing: null, iterations: 1, direction: null, fill: null };
+	// The longhands the element writes after the declaration (`animation: rise .5s both; animation-delay: .15s`) are the
+	// animation's own timing: the cascade gives each the last write.
+	const a = withLonghands( parsed, longhands );
 	const none = 'none' === a.name || 'none' === String( r.detail.value ).trim();
 	return add( 'K', {
 		name: `CSS animation ${ a.name ?? r.detail.value } on ${ element.description }`, mechanism: 'css-animation', element, source,
