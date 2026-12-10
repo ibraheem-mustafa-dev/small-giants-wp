@@ -346,11 +346,14 @@ final class Sgs_Site_Info {
 	 * @return bool  update_option()'s result.
 	 */
 	private static function persist( array $store ): bool {
+		// Restore, not clear: a hook on the option that writes the store again
+		// must not end the outer write's pass-through early.
+		$previous      = self::$writing;
 		self::$writing = true;
 		try {
 			return (bool) \update_option( self::OPTION_KEY, $store, true ); // phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime
 		} finally {
-			self::$writing = false;
+			self::$writing = $previous;
 		}
 	}
 

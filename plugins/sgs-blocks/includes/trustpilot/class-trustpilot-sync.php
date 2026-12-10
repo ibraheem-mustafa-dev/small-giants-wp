@@ -464,11 +464,12 @@ class Trustpilot_Sync {
 		$settings['last_sync_time']    = time();
 		$settings['last_sync_status']  = $status;
 		$settings['last_sync_message'] = $message;
+		$previous                      = self::$recording;
 		self::$recording               = true;
 		try {
 			update_option( self::OPTION_KEY, $settings, false );
 		} finally {
-			self::$recording = false;
+			self::$recording = $previous;
 		}
 	}
 
