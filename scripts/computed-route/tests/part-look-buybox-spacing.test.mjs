@@ -76,12 +76,21 @@ test( 'MUST FAIL: size boxes drawn with a border are the outlined look, drawn ba
 
 const COL = ( display ) => one( [ { key: 'c', text: 'column', box: box( 846, 392, 542, 600 ), styles: { display } } ] );
 
-test( 'MUST FAIL: a column the draft draws as a plain block spaces its lines by their own margins, so the column gap is written as nothing; a flex or grid column writes nothing here', () => {
-	assert.equal( written( run( { 'config-col': COL( 'block' ) } ) ).configColGap, '0px' );
-	assert.equal( written( run( { 'config-col': COL( 'flex' ) } ) ).configColGap, undefined );
-	assert.deepEqual( run( { 'config-col': COL( 'grid' ) } ).settings.configColGap, { code: 'notBlock' } );
-	assert.deepEqual( run( { 'config-col': one( [ { key: 'c', text: 'x', box: box( 0, 0, 10, 10 ), styles: {} } ] ) } ).settings.configColGap, { code: 'notBlock' }, 'a display the read does not hold is not a block' );
-	assert.deepEqual( run( {} ).settings.configColGap, { code: 'notDrawn' } );
+const GROUP_GAP = { written: new Set( [ 'pickerGroupGap' ] ) };
+
+test( 'MUST FAIL: a column the draft draws as a plain block spaces its lines by their own margins, so the column gap is written as nothing once the pickers\' own margin is written; a flex or grid column writes nothing here', () => {
+	assert.equal( written( run( { 'config-col': COL( 'block' ) }, GROUP_GAP ) ).configColGap, '0px' );
+	assert.equal( written( run( { 'config-col': COL( 'flex' ) }, GROUP_GAP ) ).configColGap, undefined );
+	assert.deepEqual( run( { 'config-col': COL( 'grid' ) }, GROUP_GAP ).settings.configColGap, { code: 'notBlock' } );
+	assert.deepEqual( run( { 'config-col': one( [ { key: 'c', text: 'x', box: box( 0, 0, 10, 10 ), styles: {} } ] ) }, GROUP_GAP ).settings.configColGap, { code: 'notBlock' }, 'a display the read does not hold is not a block' );
+	assert.deepEqual( run( {}, GROUP_GAP ).settings.configColGap, { code: 'notDrawn' } );
+} );
+
+test( 'MUST FAIL: the column gap stays the block\'s own where the pickers\' margin is not written (axes spaced differently), since nothing would space the pickers', () => {
+	const r = run( { 'config-col': COL( 'block' ) } );
+	assert.equal( written( r ).configColGap, undefined );
+	assert.deepEqual( r.settings.configColGap, { code: 'notWritten' } );
+	assert.equal( written( run( { 'config-col': COL( 'block' ) }, { written: new Set( [ 'cartActionsGap' ] ) } ) ).configColGap, undefined );
 } );
 
 test( 'MUST FAIL: a second caption line under each option is a gap that says why no term-meta key holds it; none drawn, no gap', () => {

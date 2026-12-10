@@ -433,13 +433,14 @@
 				},
 				{
 					"setting": "configColGap",
+					"whenWritten": [ "pickerGroupGap" ],
 					"from": {
 						"ownMargins": {
 							"part": "config-col"
 						}
 					},
 					"value": "0px",
-					"note": "the column of price row, stock line, pickers and buttons drawn as a plain block spaces its lines by their own margins (the price row's padding, the stock line's margin, each picker's top margin), so the block's own 12px between lines is taken to nothing; a column drawn as flex or grid has its gap read by the pairing"
+					"note": "the column of price row, stock line, pickers and buttons drawn as a plain block spaces its lines by their own margins (the price row's padding, the stock line's margin, each picker's top margin), so the block's own 12px between lines is taken to nothing, but only where the pairing wrote pickerGroupGap (the pickers' own top margin that replaces it; with axes spaced differently the group gap is a gap row and the 12px stays, since nothing would space the pickers); a column drawn as flex or grid has its gap read by the pairing"
 				},
 				{
 					"setting": "pickerStyle",

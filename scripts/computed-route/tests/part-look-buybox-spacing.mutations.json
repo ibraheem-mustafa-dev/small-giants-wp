@@ -160,5 +160,11 @@
 		"find": "\"value\": \"0px\",\n\t\t\t\t\t\"note\": \"the column of price row",
 		"replace": "\"value\": \"12px\",\n\t\t\t\t\t\"note\": \"the column of price row",
 		"why": "the column's gap is written as the block's own 12px"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"whenWritten\": [ \"pickerGroupGap\" ],\n\t\t\t\t\t\"from\": {\n\t\t\t\t\t\t\"ownMargins\"",
+		"replace": "\"from\": {\n\t\t\t\t\t\t\"ownMargins\"",
+		"why": "the column gap is zeroed whether or not the pickers' own margin replaces it"
 	}
 ]
