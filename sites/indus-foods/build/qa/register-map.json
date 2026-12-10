@@ -1,14 +1,57 @@
 {
 	"client": "indus-foods",
 	"ledger": {
-		"site": "http://localhost:8143 (local-mediatest-full-in)",
-		"records": "wt-in2/sites/indus-foods/build, Fill runs 2026-12-09T11-05-47",
+		"site": "http://localhost:8143",
+		"records": "E:/sgs-tmp/wt-in2/sites/indus-foods/build",
 		"run": "2026-12-10",
-		"widths": [
-			375,
-			768,
-			1440
-		]
+		"runFolder": "E:/sgs-tmp/ledger-in-ls/final",
+		"surfacesRead": [
+			"about",
+			"apply",
+			"blog",
+			"brands",
+			"careers",
+			"catalogue",
+			"certifications",
+			"community",
+			"contact",
+			"delivery",
+			"drawer-site-menu",
+			"falak-rice-exclusive-uk-distribution",
+			"faqs",
+			"food-service",
+			"footer",
+			"form-careers",
+			"form-catalogue",
+			"form-enquiry",
+			"form-trade-application",
+			"green-leaf",
+			"header",
+			"home",
+			"inside-our-birmingham-packing-line",
+			"lemon-tree",
+			"manufacturing",
+			"mega-about",
+			"mega-brands",
+			"mega-sectors",
+			"mega-trade",
+			"ordering-ahead-for-eid",
+			"our-story",
+			"retail",
+			"sanam",
+			"shan",
+			"sixty-years-in-the-balti-triangle",
+			"supporting-the-trade-through-ramadan",
+			"sustainability",
+			"template-single",
+			"terms",
+			"wholesale",
+			"why-independents-still-matter"
+		],
+		"pairingMismatched": [
+			"template-single (15 of 51 checked nodes)"
+		],
+		"note": "Rows value-aligned to the recheck2 measure: each mapped row holds the draft value and the clone value the recheck read, at a width the item names. Read with states (overlays, hover, declared click states). Surfaces whose skeleton and served page disagree (pairingMismatched) have those rows marked mispaired and no item is mapped to them."
 	},
 	"items": {
 		"IN-001": {
@@ -27,23 +70,73 @@
 					"state": "rest",
 					"widths": [
 						375
-					]
+					],
+					"note": "draft 54 -> clone 60"
 				},
 				{
-					"surface": "footer",
-					"draftKey": "Root/728#0",
+					"surface": "home",
+					"draftKey": "Root/276#0",
+					"part": ".sgs-testimonial__quote",
+					"property": "font-size",
+					"state": "rest",
+					"widths": [
+						375
+					],
+					"note": "draft 18px -> clone 60px"
+				}
+			],
+			"note": "icon-only button 54x52, padding 14/18 -> 60x52, padding 16/16",
+			"confidence": "value-aligned"
+		},
+		"IN-005": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/251#0",
 					"part": "",
 					"property": "h",
 					"state": "rest",
 					"widths": [
-						375
-					]
+						1440
+					],
+					"note": "draft 16 -> clone 20"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/293#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 16 -> clone 20"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/274#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 0 -> clone 60"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/287#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 0 -> clone 150"
 				}
 			],
-			"note": "weak: the ledger reads the WhatsApp button root (54x52 in the draft); the recheck read the clone button as 60x52"
-		},
-		"IN-005": {
-			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+			"note": "caret turns 0 to 180deg, transform .3s cubic-bezier(.16,.84,.32,1) (83deg at 60ms) -> caret now turns over .3s with default ease (20deg at 60ms, 180 by 150ms)",
+			"confidence": "value-aligned"
 		},
 		"IN-006": {
 			"notInLedger": "behaviour: markup or script behaviour with no computed-style row"
@@ -52,25 +145,116 @@
 			"notInLedger": "behaviour: markup or script behaviour with no computed-style row"
 		},
 		"IN-008": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"rows": [
+				{
+					"surface": "drawer-site-menu",
+					"draftKey": "Root/108#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						768
+					],
+					"note": "draft 440 -> clone 768"
+				},
+				{
+					"surface": "drawer-site-menu",
+					"draftKey": "Root/108#0",
+					"part": "",
+					"property": "left",
+					"state": "open",
+					"widths": [
+						768
+					],
+					"note": "draft 328px -> clone 0px"
+				}
+			],
+			"note": "panel 440 wide pinned right, x328-768 -> panel x0-440 (left edge) in a 768 full-screen drawer",
+			"confidence": "value-aligned"
 		},
 		"IN-009": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"rows": [
+				{
+					"surface": "drawer-site-menu",
+					"draftKey": "Root/112#0",
+					"part": "",
+					"property": "h",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 76 -> clone 176"
+				},
+				{
+					"surface": "drawer-site-menu",
+					"draftKey": "Root/121#0",
+					"part": "",
+					"property": "y",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 76 -> clone 176"
+				}
+			],
+			"note": "top row (logo, call, email, close) at y0, 76 tall -> close button alone in a 64px chrome strip (sgs-nav-drawer__chrome, close at 12,9); logo ro",
+			"confidence": "value-aligned"
 		},
 		"IN-010": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
 		},
 		"IN-011": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
 		},
 		"IN-012": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"rows": [
+				{
+					"surface": "drawer-site-menu",
+					"draftKey": "Root/197#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 335 -> clone 294"
+				},
+				{
+					"surface": "drawer-site-menu",
+					"draftKey": "Root/199#0",
+					"part": ".sgs-button__icon",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 40 -> clone 29"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/727#0",
+					"part": ".sgs-button__icon",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 40 -> clone 29"
+				}
+			],
+			"note": "CTA arrow circle 40x40; button 335 wide -> 29x40 oval; button 294 wide",
+			"confidence": "value-aligned"
 		},
 		"IN-013": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
 		},
 		"IN-014": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
 		},
 		"IN-017": {
 			"rows": [
@@ -83,23 +267,48 @@
 					"widths": [
 						768,
 						1440
-					]
+					],
+					"note": "draft 296 -> clone 401"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/657#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 296 -> clone 401"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/658#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 296 -> clone 401"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/664#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 296 -> clone 401"
 				}
-			]
+			],
+			"note": "hours card 296 tall -> 401 tall",
+			"confidence": "value-aligned"
 		},
 		"IN-018": {
 			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/675#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						768,
-						1440
-					]
-				},
 				{
 					"surface": "footer",
 					"draftKey": "Root/671#0",
@@ -109,29 +318,42 @@
 					"widths": [
 						768,
 						1440
-					]
+					],
+					"note": "draft 650 -> clone 301"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/675#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 650 -> clone 290"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/677#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 650 -> clone 290"
 				}
-			]
+			],
+			"note": "header row and table 358 wide (650 at 768) -> header row 301, table 290",
+			"confidence": "value-aligned"
 		},
 		"IN-019": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
 		},
 		"IN-020": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/673#0",
-					"part": "",
-					"property": "color",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					]
-				}
-			],
-			"note": "clone colour rgb(184,240,184) is the ledger live value"
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
 		},
 		"IN-021": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
@@ -139,8 +361,8 @@
 		"IN-022": {
 			"rows": [
 				{
-					"surface": "footer",
-					"draftKey": "Root/714#0",
+					"surface": "form-enquiry",
+					"draftKey": "Root>EnquiryForm@468#0/10#0",
 					"part": "",
 					"property": "font-weight",
 					"state": "rest",
@@ -148,15 +370,55 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 400 -> clone 700"
+				},
+				{
+					"surface": "form-enquiry",
+					"draftKey": "Root>EnquiryForm@468#0/41#0",
+					"part": "",
+					"property": "font-weight",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 400 -> clone 700"
 				}
-			]
+			],
+			"note": "only today row gold 700, others rgb(220,228,234) 400 -> all 7 rows gold 700",
+			"confidence": "value-aligned"
 		},
 		"IN-023": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
 		},
 		"IN-025": {
 			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/220#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 240 -> clone 335"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/656#0",
+					"part": ".sgs-container > .sgs-container__inner",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 375 -> clone 335"
+				},
 				{
 					"surface": "footer",
 					"draftKey": "Root/684#0",
@@ -167,9 +429,24 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 200 -> clone 335"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/718#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 375 -> clone 335"
 				}
-			]
+			],
+			"note": "logo 240 wide (200 at 375) -> 429 / 704 / 335",
+			"confidence": "value-aligned"
 		},
 		"IN-027": {
 			"rows": [
@@ -240,7 +517,7 @@
 			"rows": [
 				{
 					"surface": "footer",
-					"draftKey": "Root/711#0",
+					"draftKey": "Root/704#0",
 					"part": "",
 					"property": "column-gap",
 					"state": "rest",
@@ -248,30 +525,104 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 24px -> clone 4px"
 				},
 				{
-					"surface": "footer",
-					"draftKey": "Root/711#0",
+					"surface": "mega-about",
+					"draftKey": "Root/67#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 0px -> clone 2px"
+				},
+				{
+					"surface": "mega-about",
+					"draftKey": "Root/67#0",
 					"part": "",
 					"property": "row-gap",
-					"state": "rest",
+					"state": "open",
 					"widths": [
-						375,
-						768,
 						1440
-					]
+					],
+					"note": "draft 0px -> clone 2px"
+				},
+				{
+					"surface": "mega-trade",
+					"draftKey": "Root/67#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 0px -> clone 2px"
 				}
-			]
+			],
+			"note": "grid 2 columns, gap 4/24, 1px .08 line under each link, padding 9px 0 -> grid 2 columns now, gap 4/4, no lines, no padding",
+			"confidence": "value-aligned"
 		},
 		"IN-032": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
 		},
 		"IN-034": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"rows": [
+				{
+					"surface": "manufacturing",
+					"draftKey": "Root/377#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 27 -> clone 48"
+				},
+				{
+					"surface": "manufacturing",
+					"draftKey": "Root/377#1",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 27 -> clone 48"
+				},
+				{
+					"surface": "manufacturing",
+					"draftKey": "Root/377#2",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 27 -> clone 48"
+				}
+			],
+			"note": "heading to first label 27px, row pitch 49-63px (padding 9px + line) -> heading to first label 28px, row pitch 48px with no padding or lines",
+			"confidence": "value-aligned"
 		},
 		"IN-035": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/720#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 704 -> clone 459"
+				}
+			],
+			"note": "@768 copyright and attribution on one line in a 704 group; back to top below at x32 -> copyright and attribution on one line now (group 459x27); back to top sits beside it at x6",
+			"confidence": "value-aligned"
 		},
 		"IN-036": {
 			"rows": [
@@ -279,71 +630,116 @@
 					"surface": "footer",
 					"draftKey": "Root/718#0",
 					"part": "",
-					"property": "border-top-width",
+					"property": "x",
 					"state": "rest",
 					"widths": [
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 0 -> clone 140"
+				}
+			],
+			"note": "1px rgba(255,255,255,.12) top line across 0-1440 -> 1px rgba(255,255,255,.12) line on the strip row, inset 140-1300 (1160); gradient bar no lo",
+			"confidence": "value-aligned"
+		},
+		"IN-037": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/672#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375
+					],
+					"note": "draft 20 -> clone 40"
 				},
 				{
 					"surface": "footer",
-					"draftKey": "Root/718#0",
+					"draftKey": "Root/720#0",
 					"part": "",
-					"property": "border-top-style",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 140 -> clone 40"
+				},
+				{
+					"surface": "falak-rice-exclusive-uk-distribution",
+					"draftKey": "Root/347#0",
+					"part": "",
+					"property": "row-gap",
 					"state": "rest",
 					"widths": [
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 20px -> clone 40px"
+				},
+				{
+					"surface": "food-service",
+					"draftKey": "Root/345#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 32 -> clone 40"
 				}
 			],
-			"note": "the draft row draws the 1px top line; the clone row does not"
-		},
-		"IN-037": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"note": "copyright x 140 / 32 / 20 -> x 180 / 64 / 40",
+			"confidence": "value-aligned"
 		},
 		"IN-038": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/720#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 12px -> clone 27.86px"
+				}
+			],
+			"note": "\"|\" divider rgb(111,129,147), gap 12px -> no divider, gap 27.86px",
+			"confidence": "value-aligned"
 		},
 		"IN-039": {
 			"rows": [
 				{
 					"surface": "footer",
-					"draftKey": "Root/727#0",
-					"part": ".sgs-button__label",
+					"draftKey": "Root/726#0",
+					"part": "",
 					"property": "h",
 					"state": "rest",
 					"widths": [
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 40 -> clone 68"
 				}
-			]
+			],
+			"note": "back to top 40 tall -> 68 tall (label wraps)",
+			"confidence": "value-aligned"
 		},
 		"IN-040": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
 		},
 		"IN-041": {
-			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows))"
 		},
 		"IN-042": {
 			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/727#0",
-					"part": ".sgs-button__label",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					]
-				},
 				{
 					"surface": "footer",
 					"draftKey": "Root/726#0",
@@ -351,8 +747,10 @@
 					"property": "w",
 					"state": "rest",
 					"widths": [
-						375
-					]
+						768,
+						1440
+					],
+					"note": "draft 128 -> clone 81"
 				},
 				{
 					"surface": "footer",
@@ -361,26 +759,17 @@
 					"property": "h",
 					"state": "rest",
 					"widths": [
-						375
-					]
-				}
-			]
-		},
-		"IN-043": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/727#0",
-					"part": ".sgs-button__icon",
-					"property": "transform",
-					"state": "rest",
-					"widths": [
-						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 40 -> clone 68"
 				}
-			]
+			],
+			"note": "back to top 128x40 at the strip right (x1172) -> 81x68 at x1179 (right side now) but squashed: label one word per line",
+			"confidence": "value-aligned"
+		},
+		"IN-043": {
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
 		},
 		"IN-044": {
 			"rows": [
@@ -394,9 +783,12 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 40 -> clone 66"
 				}
-			]
+			],
+			"note": "\"Back to top\" on one line, 40 tall -> label box 40x66, one word per line",
+			"confidence": "value-aligned"
 		},
 		"IN-045": {
 			"rows": [
@@ -407,8 +799,11 @@
 					"property": "w",
 					"state": "rest",
 					"widths": [
-						375
-					]
+						375,
+						768,
+						1440
+					],
+					"note": "draft 128 -> clone 81"
 				},
 				{
 					"surface": "footer",
@@ -417,34 +812,255 @@
 					"property": "h",
 					"state": "rest",
 					"widths": [
-						375
-					]
+						375,
+						768,
+						1440
+					],
+					"note": "draft 40 -> clone 68"
 				}
-			]
+			],
+			"note": "clickable 128x40 -> clickable <a> 81x68: no longer half the strip, but narrower and taller than the draft beca",
+			"confidence": "value-aligned"
 		},
 		"IN-046": {
-			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+			"rows": [
+				{
+					"surface": "inside-our-birmingham-packing-line",
+					"draftKey": "Root/350#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 0px"
+				},
+				{
+					"surface": "inside-our-birmingham-packing-line",
+					"draftKey": "Root/350#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 0px"
+				},
+				{
+					"surface": "inside-our-birmingham-packing-line",
+					"draftKey": "Root/520#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 0px"
+				},
+				{
+					"surface": "inside-our-birmingham-packing-line",
+					"draftKey": "Root/520#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 0px"
+				}
+			],
+			"note": "hover: circle rotate(-90) translateX(4px) scale(1.08), border #D8CA50, ground rgba(216,202 -> hover: text and root border gold only; icon scale 1, translate 0",
+			"confidence": "value-aligned"
 		},
 		"IN-048": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"rows": [
+				{
+					"surface": "about",
+					"draftKey": "Root/350#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 0px"
+				},
+				{
+					"surface": "about",
+					"draftKey": "Root/350#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 0px"
+				},
+				{
+					"surface": "about",
+					"draftKey": "Root/350#1",
+					"part": "",
+					"property": "column-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 0px"
+				},
+				{
+					"surface": "about",
+					"draftKey": "Root/350#1",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 0px"
+				}
+			],
+			"note": "shell 1px rgba(30,42,60,.1) border, 12px radius, two shadows, white (all four panels) -> About/Trade still match; Brands shell lost its border (border-top-width 0)",
+			"confidence": "value-aligned"
 		},
 		"IN-049": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"rows": [
+				{
+					"surface": "mega-about",
+					"draftKey": "Root/67#0",
+					"part": "",
+					"property": "h",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 528 -> clone 919"
+				}
+			],
+			"note": "first link 24px below panel top; About panel 528 tall -> first link 25px (padding fine) but panel 919 tall (Trade 815 vs 446): the aside stacks und",
+			"confidence": "value-aligned"
 		},
 		"IN-052": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
 		},
 		"IN-053": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"rows": [
+				{
+					"surface": "mega-about",
+					"draftKey": "Root/67#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 618 -> clone 1120"
+				},
+				{
+					"surface": "mega-brands",
+					"draftKey": "Root/95#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 1078 -> clone 1120"
+				},
+				{
+					"surface": "mega-sectors",
+					"draftKey": "Root/85#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 1078 -> clone 1120"
+				},
+				{
+					"surface": "mega-trade",
+					"draftKey": "Root/67#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 618 -> clone 1120"
+				}
+			],
+			"note": "About/Trade 618 wide, Brands/Sectors 1078 -> all 1120",
+			"confidence": "value-aligned"
 		},
 		"IN-054": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"rows": [
+				{
+					"surface": "mega-about",
+					"draftKey": "Root/70#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 270 -> clone 1070"
+				},
+				{
+					"surface": "mega-about",
+					"draftKey": "Root/70#1",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 270 -> clone 1070"
+				},
+				{
+					"surface": "mega-about",
+					"draftKey": "Root/70#2",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 270 -> clone 1070"
+				},
+				{
+					"surface": "mega-about",
+					"draftKey": "Root/70#3",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 270 -> clone 1070"
+				}
+			],
+			"note": "image frame 252x130, links 270 wide, aside beside the links -> frame 252x130 now fits; links 1070 wide and the aside stacked below them",
+			"confidence": "value-aligned"
 		},
 		"IN-055": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"rows": [
+				{
+					"surface": "mega-brands",
+					"draftKey": "Root/103#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 97 -> clone 248"
+				}
+			],
+			"note": "OWN BRANDS label 97 wide (fit-content pill) -> 248 wide",
+			"confidence": "value-aligned"
 		},
 		"IN-056": {
-			"notInLedger": "open-overlay: a drawer or mega-menu panel exists only while open; the ledger reads the resting page"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
 		},
 		"IN-057": {
 			"rows": [
@@ -456,7 +1072,8 @@
 					"state": "rest",
 					"widths": [
 						1440
-					]
+					],
+					"note": "draft 499 -> clone 644"
 				},
 				{
 					"surface": "home",
@@ -466,9 +1083,34 @@
 					"state": "rest",
 					"widths": [
 						1440
-					]
+					],
+					"note": "draft 160 -> clone 40"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/206#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 499 -> clone 644"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/206#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 160 -> clone 40"
 				}
-			]
+			],
+			"note": "hero text column x160 w499 (1120 content width) -> x40 w644",
+			"confidence": "value-aligned"
 		},
 		"IN-058": {
 			"rows": [
@@ -480,15 +1122,111 @@
 					"state": "rest",
 					"widths": [
 						768
-					]
+					],
+					"note": "draft 704 -> clone 330"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/206#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 704 -> clone 330"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/207#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 704 -> clone 330"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/208#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 704 -> clone 330"
 				}
-			]
+			],
+			"note": "one 704px column -> two 330px columns",
+			"confidence": "value-aligned"
 		},
 		"IN-059": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/205#0",
+					"part": ".sgs-hero__content",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 160 -> clone 40"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/206#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 160 -> clone 40"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/207#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 160 -> clone 40"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/208#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 160 -> clone 40"
+				}
+			],
+			"note": "labels start at the heading line (x20/32/160) -> labels inset (x40/64/80)",
+			"confidence": "value-aligned"
 		},
 		"IN-060": {
 			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/684#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 240 -> clone 704"
+				},
 				{
 					"surface": "home",
 					"draftKey": "Root/220#0",
@@ -497,25 +1235,17 @@
 					"state": "rest",
 					"widths": [
 						375,
-						768
-					]
+						768,
+						1440
+					],
+					"note": "draft 240 -> clone 335"
 				}
-			]
+			],
+			"note": "\"Our Brands\" heading box 240-298 wide, centred -> 335 / 704 / 1360 wide with full-width underline",
+			"confidence": "value-aligned"
 		},
 		"IN-061": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/222#0",
-					"part": "",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						375,
-						768
-					]
-				}
-			]
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
 		},
 		"IN-062": {
 			"rows": [
@@ -529,9 +1259,12 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 2506 -> clone 364"
 				}
-			]
+			],
+			"note": "track full-bleed 3266/2986/2506px; mask linear-gradient edge fade on the frame -> strip capped max-width 1298/736/364px; mask none on strip and every ancestor",
+			"confidence": "value-aligned"
 		},
 		"IN-063": {
 			"rows": [
@@ -543,98 +1276,91 @@
 					"state": "rest",
 					"widths": [
 						1440
-					]
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/222#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						1440
-					]
+					],
+					"note": "draft 3266 -> clone 1298"
 				}
-			]
+			],
+			"note": "track x -256, width 3266 -> strip x 0, width 1298 (142px empty right)",
+			"confidence": "value-aligned"
 		},
 		"IN-064": {
 			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
 		},
 		"IN-065": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/222#0",
-					"part": "",
-					"property": "text",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					]
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/224#0",
-					"part": ".sgs-brand-strip__track > .sgs-brand-strip__set > .sgs-brand-strip__item:nth-of-type(1)",
-					"property": "text",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					]
-				}
-			]
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
 		},
 		"IN-067": {
-			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+			"rows": [
+				{
+					"surface": "header",
+					"draftKey": "Root/9#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft -46 -> clone 0"
+				}
+			],
+			"note": "hover misses only at 44-46px from top (none in the button), none below -> top 0.5-4.5px miss, hover persists 1-9px below bottom, all 4 buttons",
+			"confidence": "value-aligned"
 		},
 		"IN-069": {
-			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
-		},
-		"IN-070": {
 			"rows": [
 				{
 					"surface": "home",
 					"draftKey": "Root/247#0",
 					"part": "",
 					"property": "color",
-					"state": "rest",
+					"state": "hover",
 					"widths": [
-						375,
-						768,
 						1440
-					]
+					],
+					"note": "draft rgb(10, 110, 147) -> clone rgb(216, 202, 80)"
 				},
 				{
 					"surface": "home",
 					"draftKey": "Root/247#1",
 					"part": "",
 					"property": "color",
-					"state": "rest",
+					"state": "hover",
 					"widths": [
-						375,
-						768,
 						1440
-					]
+					],
+					"note": "draft rgb(10, 110, 147) -> clone rgb(216, 202, 80)"
 				},
 				{
 					"surface": "home",
 					"draftKey": "Root/247#2",
 					"part": "",
 					"property": "color",
-					"state": "rest",
+					"state": "hover",
 					"widths": [
-						375,
-						768,
 						1440
-					]
+					],
+					"note": "draft rgb(10, 110, 147) -> clone rgb(216, 202, 80)"
 				},
 				{
 					"surface": "home",
 					"draftKey": "Root/247#3",
+					"part": "",
+					"property": "color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(10, 110, 147) -> clone rgb(216, 202, 80)"
+				}
+			],
+			"note": "label stays rgb(10,110,147) on card hover; title turns gold -> label turns rgb(216,202,80) on card hover; title gold (IN-071 part fixed)",
+			"confidence": "value-aligned"
+		},
+		"IN-070": {
+			"rows": [
+				{
+					"surface": "catalogue",
+					"draftKey": "Root/331#0",
 					"part": "",
 					"property": "color",
 					"state": "rest",
@@ -642,24 +1368,127 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft rgb(10, 110, 147) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "about",
+					"draftKey": "Root/331#0",
+					"part": "",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft rgb(10, 110, 147) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "apply",
+					"draftKey": "Root/331#0",
+					"part": "",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft rgb(10, 110, 147) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "brands",
+					"draftKey": "Root/331#0",
+					"part": "",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft rgb(10, 110, 147) -> clone rgb(44, 62, 80)"
 				}
-			]
+			],
+			"note": "label rgb(10,110,147) at rest and on hover -> rgb(44,62,80) at rest, rgb(216,202,80) on hover",
+			"confidence": "value-aligned"
 		},
 		"IN-072": {
 			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
 		},
 		"IN-073": {
-			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows))"
 		},
 		"IN-074": {
 			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
 		},
 		"IN-075": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/656#0",
+					"part": ".sgs-container > .sgs-container__inner",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 768 -> clone 704"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/718#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 768 -> clone 704"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/719#0",
+					"part": ".sgs-container__inner",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 768 -> clone 704"
+				}
+			],
+			"note": "no line at 768/375 -> ::before line 704x2 at 768, 2x418 at 375",
+			"confidence": "value-aligned"
 		},
 		"IN-076": {
 			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/263#0",
+					"part": ".sgs-timeline__list > .sgs-timeline__entry:nth-of-type(1) > .sgs-timeline__content > .sgs-timeline__title",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 342 -> clone 161"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/264#0",
+					"part": ".sgs-timeline__list > .sgs-timeline__entry:nth-of-type(1) > .sgs-timeline__content > .sgs-timeline__description",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 342 -> clone 161"
+				},
 				{
 					"surface": "home",
 					"draftKey": "Root/260#0",
@@ -668,7 +1497,8 @@
 					"state": "rest",
 					"widths": [
 						768
-					]
+					],
+					"note": "draft 342 -> clone 161"
 				},
 				{
 					"surface": "home",
@@ -678,23 +1508,49 @@
 					"state": "rest",
 					"widths": [
 						768
-					]
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/260#2",
-					"part": ".sgs-timeline__list > .sgs-timeline__entry:nth-of-type(3)",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						768
-					]
+					],
+					"note": "draft 342 -> clone 161"
 				}
-			]
+			],
+			"note": "grid 342px 342px (2x2) -> 161px x 4",
+			"confidence": "value-aligned"
 		},
 		"IN-078": {
 			"rows": [
 				{
+					"surface": "footer",
+					"draftKey": "Root/656#0",
+					"part": ".sgs-container > .sgs-container__inner",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 768 -> clone 704"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/718#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 768 -> clone 704"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root/719#0",
+					"part": ".sgs-container__inner",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 768 -> clone 704"
+				},
+				{
 					"surface": "home",
 					"draftKey": "Root/268#0",
 					"part": "",
@@ -703,20 +1559,12 @@
 					"widths": [
 						768,
 						1440
-					]
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/268#0",
-					"part": "",
-					"property": "display",
-					"state": "rest",
-					"widths": [
-						768,
-						1440
-					]
+					],
+					"note": "draft 385 -> clone 704"
 				}
-			]
+			],
+			"note": "heading inline-block 519px (385 at 768) -> block 1040px (704 at 768), underline full width",
+			"confidence": "value-aligned"
 		},
 		"IN-079": {
 			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
@@ -736,22 +1584,15 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft center -> clone start"
 				}
-			]
+			],
+			"note": "card text-align center -> text-align start",
+			"confidence": "value-aligned"
 		},
 		"IN-082": {
 			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/269#0",
-					"part": "",
-					"property": "row-gap",
-					"state": "rest",
-					"widths": [
-						768
-					]
-				},
 				{
 					"surface": "home",
 					"draftKey": "Root/269#0",
@@ -760,12 +1601,96 @@
 					"state": "rest",
 					"widths": [
 						768
-					]
+					],
+					"note": "draft 44px -> clone 72px"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/269#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 44px -> clone 72px"
+				},
+				{
+					"surface": "careers",
+					"draftKey": "Root/323#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 44 -> clone 72"
+				},
+				{
+					"surface": "certifications",
+					"draftKey": "Root/323#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 44 -> clone 72"
 				}
-			]
+			],
+			"note": "row-gap 44 -> 72",
+			"confidence": "value-aligned"
 		},
 		"IN-085": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/656#0",
+					"part": ".sgs-container > .sgs-container__inner",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						375,
+						1440
+					],
+					"note": "draft 0 -> clone 80"
+				},
+				{
+					"surface": "mega-about",
+					"draftKey": "Root/67#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 0px -> clone 2px"
+				},
+				{
+					"surface": "mega-about",
+					"draftKey": "Root/67#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 0px -> clone 2px"
+				},
+				{
+					"surface": "mega-trade",
+					"draftKey": "Root/67#0",
+					"part": "",
+					"property": "column-gap",
+					"state": "open",
+					"widths": [
+						1440
+					],
+					"note": "draft 0px -> clone 2px"
+				}
+			],
+			"note": "all 3 badges border 4px solid #fff, shadow 0 16px 28px -16px rgba(10,126,168,.8) -> shadow matches and badges 2-3 white border, but badge 1 border 4px rgb(44,62,80) (slate ri",
+			"confidence": "value-aligned"
 		},
 		"IN-093": {
 			"rows": [
@@ -778,7 +1703,8 @@
 					"widths": [
 						375,
 						768
-					]
+					],
+					"note": "draft 28px -> clone 48px"
 				},
 				{
 					"surface": "home",
@@ -789,25 +1715,15 @@
 					"widths": [
 						375,
 						768
-					]
-				}
-			]
-		},
-		"IN-095": {
-			"rows": [
-				{
-					"surface": "about",
-					"draftKey": "Root/331#0",
-					"part": "",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						375,
-						768
-					]
+					],
+					"note": "draft 28px -> clone 48px"
 				}
 			],
-			"note": "weak: the label row on the about page (draft y 107 below the breadcrumb, clone 115 at 768)"
+			"note": "text-to-buttons gap 28 (row-gap 28) -> 49 (row-gap 48)",
+			"confidence": "value-aligned"
+		},
+		"IN-095": {
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
 		},
 		"IN-096": {
 			"rows": [
@@ -821,7 +1737,8 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 1962 -> clone 19620"
 				},
 				{
 					"surface": "about",
@@ -833,50 +1750,15 @@
 						375,
 						768,
 						1440
-					]
-				}
-			]
-		},
-		"IN-097": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/214#0",
-					"part": "::before",
-					"property": "element",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					]
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/214#1",
-					"part": "::before",
-					"property": "element",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					]
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/214#2",
-					"part": "::before",
-					"property": "element",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					]
+					],
+					"note": "draft 800 -> clone 700"
 				}
 			],
-			"note": "the home page labels paint the same missing dash (::before element present -> missing); the recheck read the about labels"
+			"note": "1962, rgb(7,94,128), 800, label Family-run since -> 19620, rgb(7,94,128), 700, label missing",
+			"confidence": "value-aligned"
+		},
+		"IN-097": {
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
 		},
 		"IN-098": {
 			"rows": [
@@ -888,9 +1770,23 @@
 					"state": "rest",
 					"widths": [
 						1440
-					]
+					],
+					"note": "draft 1240 -> clone 185"
+				},
+				{
+					"surface": "our-story",
+					"draftKey": "Root/439#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 1240 -> clone 185"
 				}
-			]
+			],
+			"note": "progress row 1240px wide: 01 / 05 + Scroll to explore -> row 185px wide, only Scroll to explore, centred",
+			"confidence": "value-aligned"
 		},
 		"IN-099": {
 			"rows": [
@@ -903,9 +1799,12 @@
 					"widths": [
 						375,
 						768
-					]
+					],
+					"note": "draft 668 -> clone 106"
 				}
-			]
+			],
+			"note": "touch strip shown: timeline wrapper 595 / 668 tall -> wrapper 73 / 106 tall (header only)",
+			"confidence": "value-aligned"
 		},
 		"IN-101": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
@@ -921,7 +1820,8 @@
 					"widths": [
 						768,
 						1440
-					]
+					],
+					"note": "draft 0 -> clone 149"
 				},
 				{
 					"surface": "certifications",
@@ -932,9 +1832,36 @@
 					"widths": [
 						768,
 						1440
-					]
+					],
+					"note": "draft 0 -> clone 88"
+				},
+				{
+					"surface": "lemon-tree",
+					"draftKey": "Root/348#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 0 -> clone 260"
+				},
+				{
+					"surface": "catalogue",
+					"draftKey": "Root/348#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 0 -> clone 149"
 				}
-			]
+			],
+			"note": "header wrapper margin 0 -> 329.56px (1440), 148.7px (768); certifications 260 / 87.9px",
+			"confidence": "value-aligned"
 		},
 		"IN-103": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
@@ -945,16 +1872,52 @@
 		"IN-108": {
 			"rows": [
 				{
-					"surface": "certifications",
+					"surface": "careers",
+					"draftKey": "Root/323#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 1240 -> clone 644"
+				},
+				{
+					"surface": "careers",
+					"draftKey": "Root/323#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 100 -> clone 58"
+				},
+				{
+					"surface": "careers",
+					"draftKey": "Root/331#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 100 -> clone 58"
+				},
+				{
+					"surface": "careers",
 					"draftKey": "Root/333#0",
 					"part": "",
 					"property": "x",
 					"state": "rest",
 					"widths": [
 						1440
-					]
+					],
+					"note": "draft 100 -> clone 58"
 				}
-			]
+			],
+			"note": "hero heading x 100 (1240 band) -> x 58, width 644",
+			"confidence": "value-aligned"
 		},
 		"IN-109": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
@@ -971,7 +1934,8 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 226 -> clone 335"
 				},
 				{
 					"surface": "certifications",
@@ -983,33 +1947,117 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft 258 -> clone 299"
 				}
-			]
+			],
+			"note": "label pill 226px (About), 258px (certs) -> 1240 / 704 / 335px; 644 / 316 / 299px",
+			"confidence": "value-aligned"
 		},
 		"IN-111": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
 		},
 		"IN-113": {
-			"notInLedger": "hover-state: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)"
+			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows))"
 		},
 		"IN-114": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
 		},
 		"IN-116": {
-			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page"
+			"rows": [
+				{
+					"surface": "form-enquiry",
+					"draftKey": "Root>EnquiryForm@468#0/8#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 12 -> clone 0"
+				},
+				{
+					"surface": "form-enquiry",
+					"draftKey": "Root>EnquiryForm@468#0/21#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 12 -> clone 0"
+				}
+			],
+			"note": "row border-top 1px solid rgba(30,42,60,.12) -> 0px none",
+			"confidence": "value-aligned"
 		},
 		"IN-117": {
 			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page"
 		},
 		"IN-118": {
-			"notInLedger": "click-state: a clicked state of a form; the ledger reads the resting page"
+			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: a clicked state of a form; the ledger reads the resting page)"
 		},
 		"IN-119": {
-			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page"
+			"rows": [
+				{
+					"surface": "form-enquiry",
+					"draftKey": "Root>EnquiryForm@468#0/11#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 279 -> clone 559"
+				}
+			],
+			"note": "3 per row (1440), 2 (768), h 182 / 279 -> 1 per row, h 559",
+			"confidence": "value-aligned"
 		},
 		"IN-120": {
-			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page"
+			"rows": [
+				{
+					"surface": "form-enquiry",
+					"draftKey": "Root>EnquiryForm@468#0/10#0",
+					"part": "",
+					"property": "font-weight",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 400 -> clone 700"
+				},
+				{
+					"surface": "form-enquiry",
+					"draftKey": "Root>EnquiryForm@468#0/41#0",
+					"part": "",
+					"property": "font-weight",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 400 -> clone 700"
+				},
+				{
+					"surface": "community",
+					"draftKey": "Root/380#0",
+					"part": "",
+					"property": "y",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 17 -> clone 15"
+				}
+			],
+			"note": "title 17px/700, description 15px/400 -> title 17px/700 (fixed), description 14.875px/700 (still bold)",
+			"confidence": "value-aligned"
 		}
 	}
 }

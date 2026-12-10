@@ -1,3 +1,9 @@
 {
-	"surfaces": {}
+	"surfaces": {
+		"form-enquiry": {
+			"states": [
+				{ "name": "phone-chosen", "steps": [ { "clickText": "^Phone$" } ] }
+			]
+		}
+	}
 }

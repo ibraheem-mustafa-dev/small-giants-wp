@@ -1,7 +1,17 @@
 {
 	"surfaces": {
 		"shop": { "live": "/shop/" },
-		"product": { "live": "/product/zookies/" },
+		"product": {
+			"live": "/product/zookies/",
+			"states": [
+				{ "name": "accordion-open", "steps": [ { "clickText": "^Ingredients & allergens" } ] }
+			]
+		},
+		"help": {
+			"states": [
+				{ "name": "accordion-open", "steps": [ { "clickText": "^When will my order arrive" } ] }
+			]
+		},
 		"template-cart": { "live": "/cart/" },
 		"template-checkout": { "live": "/checkout/" },
 		"form-send": { "live": "/contact/" }

@@ -1,6 +1,19 @@
 {
 	"surfaces": {
 		"shop": { "route": "shop", "live": "/shop/" },
-		"product": { "route": "product", "live": "/frames/ray-ban-aviator-classic/" }
+		"product": {
+			"route": "product",
+			"live": "/frames/ray-ban-aviator-classic/",
+			"states": [
+				{ "name": "details-open", "steps": [ { "clickText": "^Details$" } ] },
+				{ "name": "accordion-open", "steps": [ { "clickText": "^Will prescription lenses work in these" } ] },
+				{ "name": "gucci", "live": "/frames/gucci-oversized-cat-eye/", "draftSteps": [ { "clickText": "^sunglasses$", "wait": 900 }, { "clickText": "^oversized cat-eye$", "wait": 900 } ], "liveSteps": [] }
+			]
+		},
+		"help": {
+			"states": [
+				{ "name": "accordion-open", "steps": [ { "clickText": "^Are these frames genuine" } ] }
+			]
+		}
 	}
 }
