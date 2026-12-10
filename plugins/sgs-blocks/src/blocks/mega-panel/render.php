@@ -53,6 +53,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-surface-ground.php';
 require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 require_once dirname( __DIR__, 3 ) . '/includes/mega-panel-drawer-extras-css.php';
 require_once dirname( __DIR__, 3 ) . '/includes/mega-panel-border-attrs.php';
+require_once dirname( __DIR__, 3 ) . '/includes/mega-panel-eyebrow-css.php';
 
 // ---------------------------------------------------------------------------
 // 0. Sanitise every attribute. variant/style/colourScheme are PHP-validated
@@ -734,49 +735,24 @@ $css .= $aside_img . '{max-height:170px;object-fit:var(--sgs-media-object-fit,co
  * columns/cards/minimal layouts use), because the panel owns the PRESET
  * appearance of its fixed template slots. The preset is a DEFAULT the heading's
  * own settings override (a heading's font, size, spacing or colour set in its
- * inspector must paint here like anywhere else): the panel scope sits inside
- * :where() and the heading class is doubled, so the rule is (0,2,0). That beats
- * the heading's unset baseline (`.wp-block-sgs-heading`, 0,1,0) and the theme's
- * h1-h6 element rules, and ties the heading's own scoped rule
- * (`.sgs-hdg-{md5}.wp-block-sgs-heading`, 0,2,0), which prints later (inside the
- * content, after this panel's <style>) and so wins. Until 2026-09-29 the preset
- * out-ranked the heading's own rule (1,2,0), so every heading control was dead
- * inside a mega group. `cards`/`minimal` still hide the heading entirely via the
- * heading-visibility rule above.
+ * inspector must paint here like anywhere else), so it wins by specificity
+ * alone, never by print order: the panel renders after the blocks inside it and
+ * its rules come after theirs in the collected stylesheet. The rule is
+ * (0,1,1), above the heading's unset baseline (`.wp-block-sgs-heading`, 0,1,0)
+ * and the theme's h1-h6 element rules, below the heading's own scoped rule
+ * (`.sgs-hdg-{md5}.wp-block-sgs-heading`, 0,2,0). See
+ * includes/mega-panel-eyebrow-css.php. `cards`/`minimal` still hide the heading
+ * entirely via the heading-visibility rule above.
  *
  * The theme defines no `mono` font-family preset, so this uses a system
  * monospace stack.
  *
- * G11 (pre-existing bug, fixed here): $heading_sel is a comma-separated
- * selector LIST, and EVERY branch already carries $root_sel (it is built from
- * $group_sel, which begins with $root_sel). Prefixing that list with a second
- * style-scope string by plain concatenation therefore only scopes the FIRST
- * branch correctly — the SECOND branch ends up self-nested
- * (`.uid[style]:not(...) .uid .sgs-mega-group > .wp-block-sgs-heading`, a
- * "panel nested inside itself" selector that matches nothing, the exact
- * failure mode this file's own selector-building comment already warns
- * about for $content_sel/$group_sel). The fix builds the eyebrow selector
- * from a RELATIVE (unrooted) heading fragment instead — mirroring how
- * $style_col/_crd/_min are built from $root_sel + $rel_* elsewhere in this
- * file — so each branch is prefixed with the style scope exactly once, never
- * with $root_sel twice.
+ * The selector is built from a RELATIVE (unrooted) heading fragment, so each
+ * branch is prefixed with the style scope exactly once, never with $root_sel
+ * twice (G11: $group_sel already begins with $root_sel).
  */
-$eyebrow_scope    = $root_sel . '[data-mega-style="columns"]:not(.sgs-mega-panel--headings-off) .sgs-mega-group';
-$rel_heading_list = array( '.sgs-heading.sgs-heading', '.wp-block-sgs-heading.wp-block-sgs-heading' );
-$eyebrow_sel_list = array();
-foreach ( $rel_heading_list as $rel_heading_branch ) {
-	$eyebrow_sel_list[] = ':where(' . $eyebrow_scope . ') > ' . $rel_heading_branch;
-}
-$css .= implode( ', ', $eyebrow_sel_list ) . '{'
-	. 'font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;'
-	. 'font-size:11px;'
-	. 'font-weight:500;'
-	. 'letter-spacing:.14em;'
-	. 'text-transform:uppercase;'
-	. 'color:var(--sgs-mm-muted);'
-	. 'margin:0 0 16px;'
-	. 'line-height:1.2;'
-	. '}';
+$eyebrow_scope = $root_sel . '[data-mega-style="columns"]:not(.sgs-mega-panel--headings-off) .sgs-mega-group';
+$css          .= sgs_mega_panel_eyebrow_css( $eyebrow_scope );
 
 $sep_style_val = isset( $aside_separator['style'] ) && in_array( $aside_separator['style'], array( 'none', 'line' ), true )
 	? (string) $aside_separator['style']
