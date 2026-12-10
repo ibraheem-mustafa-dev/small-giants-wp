@@ -52,5 +52,11 @@
 		"find": "\"climb\": {\n\t\t\t\t\t\t\t\"square\": true\n\t\t\t\t\t\t}",
 		"replace": "\"ancestor\": {\n\t\t\t\t\t\t\t\"square\": false\n\t\t\t\t\t\t}",
 		"why": "the thumbnail locator names no climb"
+	},
+	{
+		"file": "data/part-live-selectors.json",
+		"find": "\"itemThumb\": \".sgs-cart__item > .sgs-cart__item-thumb\"",
+		"replace": "\"itemThumb\": \".sgs-cart__item .sgs-cart__item-thumb\"",
+		"why": "the live thumbnail is named by a descendant selector, so it is no known column of the item grid"
 	}
 ]

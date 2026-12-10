@@ -13,6 +13,8 @@ import { loadChromium } from '../lib/fill-read.mjs';
 const LOCATORS = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) );
 const THUMB = LOCATORS.groups.drawer.parts.itemThumb;
 
+const LIVE_MAP = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.json', import.meta.url ), 'utf8' ) );
+
 let browser;
 let page;
 before( async () => {
@@ -102,4 +104,11 @@ test( 'negative control: a picture that is the only thing on a square page stays
 	const found = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { thumb: { from: 'page', match: THUMB.match, pick: 'first', rel: THUMB.rel } } }, names: [ 'thumb' ], props: READ_PROPS, pages: {} } );
 	assert.equal( found.thumb[ 0 ].tag, 'div' );
 	assert.equal( Math.round( found.thumb[ 0 ].box.w ), 600 );
+} );
+
+test( 'MUST FAIL: the cart\'s live thumbnail is named as the item grid\'s own column, so its column width is written (EC-028: the page wrote nothing and the thumb stayed 64px)', () => {
+	const live = { item: '.sgs-cart__item', thumb: LIVE_MAP.blocks[ 'sgs/cart' ].itemThumb };
+	const out = build( live );
+	assert.deepEqual( out.writes.find( ( w ) => 'itemThumbSize' === w.attr )?.value, { desktop: '96px' } );
+	assert.equal( out.settings.itemThumbSize?.code, undefined );
 } );

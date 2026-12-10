@@ -30,6 +30,7 @@
 			"flow-opener": ".buybox__add-to-cart--flow-opener"
 		},
 		"sgs/cart": {
+			"itemThumb": ".sgs-cart__item > .sgs-cart__item-thumb",
 			"wrapper": ".sgs-cart",
 			"scrim": ".sgs-scrim[data-sgs-scrim-open*=\"sgs-cart__panel--drawer\"]"
 		},
