@@ -523,6 +523,24 @@ export function widthOnlyFromTrack( instances ) {
 	return all.some( ( i ) => i.styles?.[ 'track:width' ] ) && all.every( ( i ) => ! i.styles?.[ 'decl:width' ] && ! i.styles?.[ 'decl:flex-basis' ] );
 }
 
+// The properties that paint a part's own box (not its words): where a part's element is the very element its holder paints these on, the
+// holder's setting carries them.
+const BOX_PAINT = new Set( [ 'padding', 'border-color', 'border-width', 'border-style', 'border-radius', 'background-color', 'box-shadow' ] );
+// Whether a part's box paint is already written by the part that holds it. A locator's `insideOf` names the part whose live element
+// holds this one's (the free-delivery band inside the drawer's footer); when the draft draws both as one element (the same draft
+// element at every width either is read), a property both have a setting for is the holder's, and writing it on the inner part too
+// paints it twice (the band's 24px side padding inside the footer's 24px, the delivery line 364px wide where the draft's is 412px).
+function drawnByHolder( part, loc, property, reads, look ) {
+	const holder = loc?.insideOf;
+	if ( ! holder || ! look.some( ( r ) => r.css_element === holder && r.css_property === property ) ) {
+		return false;
+	}
+	const keys = ( p ) => WIDTHS.map( ( w ) => ( reads?.[ p ]?.[ w ] || [] ).map( ( i ) => i.key ).sort().join( '|' ) ).filter( Boolean );
+	const mine = keys( part );
+	const theirs = keys( holder );
+	return mine.length > 0 && mine.length === theirs.length && mine.every( ( k, i ) => k === theirs[ i ] );
+}
+
 // The last compound selector of each selector in a list (`.a .b.is-x > .c` gives `.c`, and `.a .b.is-x` for its parent side).
 const lastCompound = ( sel ) => String( sel ).trim().split( /\s+/ ).pop();
 // Whether a compound selector is `base` itself or `base` narrowed by more classes, states or attributes (`.layout.is-large`).
@@ -632,6 +650,10 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 			if ( 'width' === row.css_property && widthOnlyFromTrack( instances ) && ! holdsColumn( part, reads, liveSelectors ) ) {
 				mark( row, 'not-written', 'the draft gives this element its width only as a grid column, and on the live page this part is not that column (the column\'s own setting holds the width; the part fills it)', { code: 'notColumn' } );
+				continue;
+			}
+			if ( BOX_PAINT.has( row.css_property ) && drawnByHolder( part, loc, row.css_property, reads, look ) ) {
+				mark( row, 'not-written', `the draft draws this part and ${ loc.insideOf } as one element, and ${ loc.insideOf } holds ${ row.css_property } (the part sits inside it on the live page, so writing it again paints it twice)`, { code: 'heldByOuter' } );
 				continue;
 			}
 			const { perWidth, conflicts, minority } = readPart( row.css_property, instances, row, !! force?.has( row.attr_name ), policy );

@@ -1885,7 +1885,8 @@
 					"sameAs": "track"
 				},
 				"freeDeliveryBand": {
-					"sameAs": "band"
+					"sameAs": "band",
+					"insideOf": "panelFooter"
 				},
 				"freeDeliveryText": {
 					"any": [

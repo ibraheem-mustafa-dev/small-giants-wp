@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "BOX_PAINT.has( row.css_property ) && drawnByHolder( part, loc, row.css_property, reads, look )",
+		"replace": "false",
+		"why": "no held-by-outer rule: the band repeats the footer's padding"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "BOX_PAINT.has( row.css_property ) && drawnByHolder(",
+		"replace": "drawnByHolder(",
+		"why": "the band's words are dropped with its box paint"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( ! holder || ! look.some( ( r ) => r.css_element === holder && r.css_property === property ) ) {",
+		"replace": "if ( ! holder ) {",
+		"why": "a holder with no setting for the property still takes it from the part"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const holder = loc?.insideOf;",
+		"replace": "const holder = loc?.insideOf || 'footer';",
+		"why": "every part is held by the footer, named or not"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "mine.length > 0 && mine.length === theirs.length && mine.every( ( k, i ) => k === theirs[ i ] )",
+		"replace": "mine.length > 0",
+		"why": "a band drawn as its own element is held as well"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "mine.length > 0 && mine.length === theirs.length && mine.every( ( k, i ) => k === theirs[ i ] )",
+		"replace": "mine.length > 0 && mine.length === theirs.length && mine.some( ( k, i ) => k === theirs[ i ] )",
+		"why": "one width of agreement is enough"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"sameAs\": \"band\",\n\t\t\t\t\t\"insideOf\": \"panelFooter\"",
+		"replace": "\"sameAs\": \"band\"",
+		"why": "the shipped band names no holder"
+	}
+]

@@ -35,6 +35,8 @@
 //             ('each': a field's row)
 //   besidePart { part, side: -1 | 1 } with match: for each of the part's elements, its nearest earlier (-1) or later (1) sibling
 //             that satisfies match (a form's heading just before it)
+//   insideOf  (a part, read by lib/fill-part-look.mjs::buildLook, not by the page) the part whose live element holds this part's: where the
+//             draft draws both as one element, the holder's settings carry the box paint (padding, border, background, radius, shadow)
 //   css       elements matching a CSS selector (the block's own markup on a live page; never used on a draft)
 // Matcher keys: tag, inputType ('' is an input with no type), role, autocomplete (tokens, or true for any real token),
 // position (the element's own computed position), paint ('image'), text ('currency', 'count', 'words', 'none'), ownText,
