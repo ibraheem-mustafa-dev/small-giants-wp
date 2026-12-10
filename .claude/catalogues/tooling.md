@@ -1329,6 +1329,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-reveal-marks.mjs` | manifest+script-call | Reveal marks (Spec 48 FR-48-102, FR-38A-19): a draft element that carries a scroll-reveal mark (`data-reveal`, kept by the skeleton inventory as the… |
 | `computed-route/lib/fill-route.mjs` | manifest+script-call | A draft's hash route (`#/apply`, the Claude Design single-page navigation) as the permalink of the page the page map names for that route (FR-48-30… |
 | `computed-route/lib/fill-row-lift.mjs` | manifest+script-call | The Site Info row lift (FR-47-4): a row of generated brand icons shares one look where its copies agree, held by the row's childIcon* settings, and… |
+| `computed-route/lib/fill-row-widths.mjs` | manifest+script-call | The widths a Fill row (an UNMAPPED or settled row of the Fill report) states its value at: the one reader every pass that takes a row's per-width… |
 | `computed-route/lib/fill-safe-area.mjs` | manifest+script-call | The device safe area for Fill (FR-48-8, the `env()` part): a draft declaration such as the drawer foot's `padding-bottom: calc(16px +… |
 | `computed-route/lib/fill-same-box.mjs` | manifest+script-call | Two elements of one block that are the same box (Spec 48 FR-48-8), for the Fill post-passes. A block's root and its content band (`sgs/container` and… |
 | `computed-route/lib/fill-scrim.mjs` | manifest+script-call | Fill's writer of the page dimming behind a drawer or the basket panel (Spec 48 FR-48-8, plan RF1): the draft draws one backdrop element beside its… |
@@ -1853,6 +1854,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/site-look-bridge.mjs` | manifest+script-call | The route's side of the site look (plugins/sgs-blocks/scripts/site-look/site_look.py): which renders a block's per-setting facts are read from, and… |
 | `computed-route/tools/state-transitions.mjs` | manifest+script-call | Lists the hover and state transitions no motion recogniser took (lib/state-transitions.mjs): for each client, the newest Fill run of every surface… |
 | `computed-route/tools/vision-capture.mjs` | skill | Paired full-page captures for a vision review: each surface's draft (served locally from sites/<client>/handoff, the surface's own draft file from… |
+| `computed-route/tools/width-loss-scan.mjs` | — | Read-only detector for the width loss of Fill rows (lib/fill-row-widths.mjs): a value Fill wrote at a width where the same Fill had already judged it… |
 | `computed-route/trace-check.mjs` | script-call+skill | node scripts/computed-route/trace-check.mjs <handoff folder> [entry .dc.html] [--shift=<ms>] Loads the entry page at 1440, scrolls it, and logs every… |
 | `computed-route/triage.mjs` | manifest+script-call+skill | Triage command (Spec 48, Session B1): a candidate class (W, F, T, U, L) with its evidence for every distinct open issue of a surface's Solve report… |
 | `computed-route/trial.mjs` | manifest+script-call | Try-before-write replay (Spec 48 route-accuracy R6). |
