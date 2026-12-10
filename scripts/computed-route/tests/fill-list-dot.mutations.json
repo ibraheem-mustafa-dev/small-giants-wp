@@ -1,0 +1,15 @@
+[
+	{ "file": "lib/fill-list-marker.mjs", "find": "const dot = 'bullet' === kind ? dotOf( seen ) : null;", "replace": "const dot = null;", "why": "no dot is ever written" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "! clear( fill ) && round( radius, w )", "replace": "! clear( fill )", "why": "a square mark counts as a round dot" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "! clear( fill ) && round(", "replace": "true && round(", "why": "an unpainted mark counts as a dot" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "Math.abs( w - h ) <= 0.5 && ", "replace": "", "why": "a wide bar counts as a dot" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "w > 0 && w <= 24 &&", "replace": "w > 0 &&", "why": "a big box counts as a dot" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "Math.abs( d.size - first.size ) <= 0.5 && d.colour === first.colour", "replace": "true", "why": "items that draw different dots choose the first" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "'value' === r.kind && ! r.unproved && /::before$/.test( r.part )", "replace": "/::before$/.test( r.part )", "why": "a switched-on or unproved placement counts as a dot setting" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "sets( s, 'width' ) && sets( s, 'height' )", "replace": "sets( s, 'width' )", "why": "a width alone is taken as the dot size" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "r.setting !== size && r.props.includes( 'background-color' )", "replace": "r.props.includes( 'background-color' )", "why": "the size setting can be taken as the colour" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "const css = s.slot.endsWith( '::marker' );\n\t\tconst b = css ? s.read.pseudo?.[ '::before' ] : s.read.styles;", "replace": "const css = false;\n\t\tconst b = s.read.styles;", "why": "a dot the item's CSS draws is read at the item, not its ::before" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "attributes[ attr ] !== value && out.writes.push", "replace": "out.writes.push", "why": "a value the node already holds is written again" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "Object.assign( out.decided, want );", "replace": "", "why": "the dot settings are not owned, so a styling answer can change them" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "snapshot?.palette ? snapColour( toHex( c ), snapshot ).value : toHex( c )", "replace": "toHex( c )", "why": "the fill is written as hex, not the palette colour" }
+]

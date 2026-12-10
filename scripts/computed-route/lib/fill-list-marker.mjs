@@ -20,6 +20,8 @@
 // Returns { writes: [{ attr, value, merge }], unmapped: [{ property, value, slot, reason }], notes, decided }.
 import { enumSettings } from './db.mjs';
 import { iconDecisions, ICON_SETTINGS } from './fill-icon.mjs';
+import { recordRows } from './setting-record.mjs';
+import { parseColour, snapColour, toHex } from './normalise.mjs';
 
 const NTH = /:nth-of-type\((\d+)\)/g;
 export const MARKERS = [ 'icon', 'emoji', 'bullet', 'numbered', 'none' ];
@@ -227,8 +229,46 @@ export function markerSettingsFrom( list ) {
 	return { marker, number };
 }
 
-// db; block; cal: the node's calibration; attributes: the node's settings; reads: { <slot>: the read at the content width }.
-export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = {} } ) {
+// The painted dot a bullet list's draft draws at every item: { size (px), colour (the fill as the draft's computed colour text) },
+// or null. A dot is a small painted box, as wide as it is high, round, with a fill; every item draws the same one. A mark a part
+// draws is read at its own element; one the item's CSS draws, at its `::before`. The list style's own disc has no size or fill
+// of its own (nothing is read for it).
+export function dotOf( seen ) {
+	const dots = seen.map( ( s ) => {
+		if ( ! s?.read ) {
+			return null;
+		}
+		const css = s.slot.endsWith( '::marker' );
+		const b = css ? s.read.pseudo?.[ '::before' ] : s.read.styles;
+		const w = css ? px( b?.width ) : s.read.rect?.w;
+		const h = css ? px( b?.height ) : s.read.rect?.h;
+		const fill = b?.[ 'background-color' ];
+		const radius = b?.[ 'border-top-left-radius' ] ?? b?.[ 'border-radius' ];
+		return b && w > 0 && w <= 24 && Math.abs( w - h ) <= 0.5 && ! clear( fill ) && round( radius, w ) ? { size: Math.round( w * 100 ) / 100, colour: String( fill ).trim() } : null;
+	} );
+	const first = dots[ 0 ];
+	return first && dots.every( ( d ) => d && Math.abs( d.size - first.size ) <= 0.5 && d.colour === first.colour ) ? first : null;
+}
+
+// Whether a computed radius (`50%`, or px) makes a box of `size` px round.
+function round( radius, size ) {
+	const m = /^(-?\d*\.?\d+)(px|%)$/.exec( String( radius ?? '' ).trim().split( /\s+/ )[ 0 ] );
+	return !! m && ( '%' === m[ 2 ] ? Number( m[ 1 ] ) >= 50 : Number( m[ 1 ] ) >= size / 2 - 0.5 );
+}
+
+// The settings that draw a bullet list's dot, from the setting record: the one whose placements on an item's `::before` set both
+// width and height (the dot's size), and the other that sets its background colour (the dot's fill): { size, colour } or null.
+export function dotSettings( db, block ) {
+	const own = recordRows( db, block ).rows.filter( ( r ) => ! r.state && ! r.tiers.length && 'value' === r.kind && ! r.unproved && /::before$/.test( r.part ) );
+	const sets = ( setting, prop ) => own.some( ( r ) => r.setting === setting && r.props.includes( prop ) );
+	const size = [ ...new Set( own.map( ( r ) => r.setting ) ) ].find( ( s ) => sets( s, 'width' ) && sets( s, 'height' ) ) ?? null;
+	const colour = own.find( ( r ) => r.setting !== size && r.props.includes( 'background-color' ) )?.setting ?? null;
+	return size && colour ? { size, colour } : null;
+}
+
+// db; block; cal: the node's calibration; attributes: the node's settings; reads: { <slot>: the read at the content width };
+// snapshot: the site's palette, for the dot's colour.
+export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = {}, snapshot = null } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	const list = iconItems( db, block );
 	const items = list ? attributes[ list.attr ] : null;
@@ -280,6 +320,19 @@ export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = 
 	}
 	attributes[ marker.attr_name ] !== kind && out.writes.push( { attr: marker.attr_name, value: kind, merge: 'replace' } );
 	out.decided = { [ marker.attr_name ]: kind };
+	// A bullet list's painted dot: its size and fill go to the block's dot settings (the block draws the dot itself, so the
+	// part's own colour and fill settings paint nothing on a bullet list).
+	const dot = 'bullet' === kind ? dotOf( seen ) : null;
+	const dotSet = dot ? dotSettings( db, block ) : null;
+	if ( dot && dotSet ) {
+		const c = parseColour( dot.colour );
+		const fill = c && c.a >= 1 ? ( snapshot?.palette ? snapColour( toHex( c ), snapshot ).value : toHex( c ) ) : dot.colour;
+		const want = { [ dotSet.size ]: `${ dot.size }px`, [ dotSet.colour ]: fill };
+		for ( const [ attr, value ] of Object.entries( want ) ) {
+			attributes[ attr ] !== value && out.writes.push( { attr, value, merge: 'replace' } );
+		}
+		Object.assign( out.decided, want );
+	}
 	if ( style ) {
 		if ( number?.values.includes( style.format ) ) {
 			// An absent setting holds its default: the default style is written only over another value.

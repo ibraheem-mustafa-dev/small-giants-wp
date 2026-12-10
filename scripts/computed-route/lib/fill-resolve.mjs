@@ -210,7 +210,7 @@ function fillContent( st, rec, ref, cal ) {
 	take( loadLaterWrites( { slots: blockMediaSlots( rec.name ), attributes: node.attributes || {}, rects: pictureRects( { targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], widths: CONTENT_WIDTHS, at } ) } ) );
 	take( icon );
 	// Each list item's own marker, read at the item's marker part, and the list's marker type (lib/fill-list-marker.mjs).
-	st.db && take( listMarkerDecisions( { db: st.db, block: rec.name, cal, attributes: node.attributes || {}, reads: atDesktop } ) );
+	st.db && take( listMarkerDecisions( { db: st.db, block: rec.name, cal, attributes: node.attributes || {}, reads: atDesktop, snapshot: st.snapshot } ) );
 	if ( 'map' === node.attributes?.displayType ) {
 		const embeds = Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, st.reads.widths[ w ]?.[ rec.targets.find( ( t ) => '' === t.slot )?.id ]?.embed ] ).filter( ( [ , e ] ) => e ) );
 		take( mapDecisions( { schema: blockSchema( rec.name ), attributes: node.attributes || {}, embeds } ) );
