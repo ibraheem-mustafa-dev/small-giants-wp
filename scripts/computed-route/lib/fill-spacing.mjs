@@ -122,3 +122,34 @@ export function spacingOwnership( rects, { unmeasured = 0, declared = null, gapP
 
 // The decision for one gap property (row-gap or column-gap) of an ownership result, or null.
 export const decisionFor = ( ownership, prop ) => ownership?.decisions.find( ( d ) => d.prop === prop ) || null;
+
+// The block-axis space between a stack of children that no child's own margin accounts for: the margin of a draft wrapper the
+// skeleton dissolved (a heading group's `margin-bottom: 28px`, collapsing through to the gap under its last child) is the
+// rendered gap and nobody's margin, so a child that keeps only its own read margin leaves the clone's gap short. rects: the
+// children's border boxes at one tier in tree order (null for one not rendered); own: each child's own `{ top, bottom }`
+// margins in px (null where unread); collapses: whether the parent lays its children out as a block, so the two margins
+// between neighbours collapse to the larger, else they add (a grid with one track). Returns [ { at, bottom } ]: the index
+// into `rects` of each child whose bottom margin must be `bottom` px for the clone to show the rendered gap. Only a stack
+// (every child alone in its band) is read; side by side children share a band, whose gaps are the inline axis's.
+export function carriedGaps( rects, own, collapses ) {
+	const idx = rects.map( ( r, i ) => ( flows( r ) ? i : -1 ) ).filter( ( i ) => i >= 0 );
+	const rows = bands( idx.map( ( i ) => rects[ i ] ) );
+	if ( idx.length < 2 || rows.length !== idx.length || idx.some( ( i, k ) => k > 0 && rects[ i ].y < rects[ idx[ k - 1 ] ].y ) ) {
+		return [];
+	}
+	const out = [];
+	for ( let k = 0; k < idx.length - 1; k++ ) {
+		const [ upper, lower ] = [ idx[ k ], idx[ k + 1 ] ];
+		const mb = own[ upper ]?.bottom;
+		const mt = own[ lower ]?.top;
+		if ( null == mb || null == mt || mb < 0 || mt < 0 ) {
+			continue;
+		}
+		const gap = round2( rects[ lower ].y - ( rects[ upper ].y + rects[ upper ].h ) );
+		const shown = collapses ? Math.max( mb, mt ) : mb + mt;
+		if ( gap > shown + EQUAL_PX ) {
+			out.push( { at: upper, bottom: round2( collapses ? gap : gap - mt ) } );
+		}
+	}
+	return out;
+}

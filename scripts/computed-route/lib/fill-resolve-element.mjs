@@ -305,6 +305,11 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		if ( owned && /^margin-(top|right|bottom|left)$/.test( prop ) ) {
 			draft = { ...draft, ...Object.fromEntries( Object.entries( owned ).filter( ( [ w, sides ] ) => sides.includes( prop ) && undefined !== draft[ w ] ).map( ( [ w ] ) => [ w, '0px' ] ) ) };
 		}
+		// A gap between stacked children that no child's own margin explains lands on the child above (lib/fill-spacing.mjs::carriedGaps).
+		const carried = ! layer && '' === target.slot && 'margin-bottom' === prop ? st.carried.get( rec.index ) : null;
+		if ( carried ) {
+			draft = { ...draft, ...Object.fromEntries( Object.entries( carried ).filter( ( [ w ] ) => undefined !== draft[ w ] ).map( ( [ w, v ] ) => [ w, `${ v }px` ] ) ) };
+		}
 		const led = ledgerView( st, rec, ref, prop, draft, layer );
 		led.held.forEach( ( h ) => st.out.held.push( { ...h, node: ref, prop, slot } ) );
 		led.rules.forEach( ( r ) => st.out.held.push( { ...r, node: ref, prop, slot } ) );

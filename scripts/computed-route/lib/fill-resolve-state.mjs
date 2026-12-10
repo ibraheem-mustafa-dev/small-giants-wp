@@ -9,7 +9,7 @@ import { candidates } from './db.mjs';
 import { paintedProps } from './css-families.mjs';
 import { calSameBox } from './fill-same-box.mjs';
 import { pageBaseline } from './fill-page.mjs';
-import { spacingOwnership } from './fill-spacing.mjs';
+import { spacingOwnership, carriedGaps } from './fill-spacing.mjs';
 import { unstyledBaseline } from './fill-fixture.mjs';
 import { match as ledgerMatch } from './ledger.mjs';
 import { contextDiffs, heldPainters, measuredContext } from './equal-context.mjs';
@@ -136,6 +136,7 @@ export function makeState( o ) {
 		shown: new Map(), // `${index}|${prop}` -> { width: value } for the node's own element, once resolved
 		gapSet: new Map(), // `${index}|${prop}` -> { width: value } the parent decided from rendered gaps
 		margins: new Map(), // child index -> { width: [margin sides the parent owns] }
+		carried: new Map(), // child index -> { width: px }: the bottom margin a child carries for a gap no child's own margin explains (lib/fill-spacing.mjs::carriedGaps)
 		pages: o.pages ?? null, // the page map rows (a hash route is written as its page's permalink)
 		notedBlocks: new Set(),
 		fixtureViews: new Map(), // block -> its calibration fixture's styling preconditions (lib/fill-fixture.mjs)
@@ -424,6 +425,20 @@ export function planSpacing( st, rec ) {
 			st.out.spacing.push( { node: refOf( st.flat[ rec.index ] ), index: rec.index, width: w, owner: ownership.owner, count: ownership.count, decisions: ownership.decisions } );
 		}
 		const rendered = measured.filter( ( c, i ) => rects[ i ] && false !== rects[ i ].inFlow && ( rects[ i ].w > 0 || rects[ i ].h > 0 ) );
+		// A stack the children own: the space a draft wrapper the skeleton dissolved leaves between two children (its margin,
+		// collapsed through) is in no child's own margin, so the child above carries it (lib/fill-spacing.mjs::carriedGaps).
+		if ( ownership.decisions.some( ( d ) => 'row-gap' === d.prop && 'children' === d.owner ) ) {
+			const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : null );
+			const own = measured.map( ( c ) => {
+				const styles = st.reads.widths[ w ]?.[ `${ c }:` ]?.styles;
+				return styles ? { top: px( styles[ 'margin-top' ] ), bottom: px( styles[ 'margin-bottom' ] ) } : null;
+			} );
+			carriedGaps( rects, own, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) ).forEach( ( { at, bottom } ) => {
+				const per = st.carried.get( measured[ at ] ) || {};
+				per[ w ] = bottom;
+				st.carried.set( measured[ at ], per );
+			} );
+		}
 		for ( const d of ownership.decisions ) {
 			const gaps = st.gapSet.get( `${ rec.index }|${ d.prop }` ) || {};
 			gaps[ w ] = d.value;

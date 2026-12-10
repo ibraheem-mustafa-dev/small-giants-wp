@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "\t\tif ( carried ) {",
+		"replace": "\t\tif ( false ) {",
+		"why": "the child above the gap would keep its own read margin and the clone's gap stay short"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "'row-gap' === d.prop && 'children' === d.owner ) ) {\n\t\t\tconst px",
+		"replace": "'row-gap' === d.prop && 'parent' === d.owner ) ) {\n\t\t\tconst px",
+		"why": "a stack the parent owns would hand out margins, and one the children own none"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) )",
+		"replace": "true",
+		"why": "a parent whose margins add would be treated as one whose margins collapse"
+	},
+	{
+		"file": "lib/fill-spacing.mjs",
+		"find": "gap > shown + EQUAL_PX",
+		"replace": "gap > shown + 1000",
+		"why": "no gap would ever be carried"
+	},
+	{
+		"file": "lib/fill-spacing.mjs",
+		"find": "gap > shown + EQUAL_PX",
+		"replace": "gap >= 0",
+		"why": "a gap every margin explains would be carried too"
+	},
+	{
+		"file": "lib/fill-spacing.mjs",
+		"find": "bottom: round2( collapses ? gap : gap - mt )",
+		"replace": "bottom: round2( gap )",
+		"why": "margins that add would count the next child's top margin twice"
+	},
+	{
+		"file": "lib/fill-spacing.mjs",
+		"find": "const shown = collapses ? Math.max( mb, mt ) : mb + mt;",
+		"replace": "const shown = collapses ? mb + mt : Math.max( mb, mt );",
+		"why": "collapsing and adding margins would swap"
+	},
+	{
+		"file": "lib/fill-spacing.mjs",
+		"find": "|| rows.length !== idx.length ||",
+		"replace": "||",
+		"why": "children side by side would be read as a stack"
+	},
+	{
+		"file": "lib/fill-spacing.mjs",
+		"find": "if ( null == mb || null == mt || mb < 0 || mt < 0 ) {",
+		"replace": "if ( false ) {",
+		"why": "a margin nobody read would be taken as 0 and a gap carried from it"
+	}
+]
