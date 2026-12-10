@@ -61,7 +61,8 @@ export function ancestorPartHolds( st, rec, target ) {
 // image grid, lib/skeleton-part-slots.mjs::itemSlots `container`). The part's target reads only the properties the block's settings paint at the part (each resting setting
 // whose slot is the part, with its longhands, and each property calibration discovered a setting changing there); the
 // element's box, its placement in its parent and its text are the root's, read once on the root target, so a margin or a
-// padding is never written twice. Returns that set of properties, or null for a target that is not such a part.
+// padding is never written twice. Returns that set of properties, or null for a target that is not such a part. A target
+// that carries `only` (lib/fill-derived-slots.mjs, a glyph drawn as a character) reads just those properties.
 export function rootTwinProps( cal, rec, target ) {
 	if ( ! target?.slot || ! target.finder ) {
 		return null;
@@ -71,7 +72,15 @@ export function rootTwinProps( cal, rec, target ) {
 	// Only a part that holds other parts the draft is read at (the items' container) is the root's layout box; a leaf part read
 	// at the root's element (a form field's input, whose look its host block holds) keeps every property.
 	const holds = ( rec.targets || [] ).some( ( t ) => t !== target && LOOSE( t.slot ?? '' ).startsWith( `${ at } > ` ) );
-	if ( ! root || json( root.finder ) !== json( target.finder ) || ! holds ) {
+	if ( ! root || json( root.finder ) !== json( target.finder ) ) {
+		return null;
+	}
+	// A part that names the properties it reads (`only`: a glyph drawn as a character, read for its font-size) reads those and
+	// no others, whether or not it holds other parts.
+	if ( target.only?.length ) {
+		return new Set( target.only );
+	}
+	if ( ! holds ) {
 		return null;
 	}
 	const out = new Set();

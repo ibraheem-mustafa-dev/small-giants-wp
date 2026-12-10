@@ -6,6 +6,7 @@ import test, { after, before } from 'node:test';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { scopeFinder, scopeSelector, SCOPE_ATTR } from '../lib/fill-skeleton.mjs';
+import { inventoryModel } from '../lib/skeleton-model.mjs';
 import { childHost, deriveSlotTargets, dropSharedReads, graphicSlot, holderSlots, repeatedSlot, wrapperSlot } from '../lib/fill-derived-slots.mjs';
 
 const set = ( slot, property ) => ( { slot, property } );
@@ -263,4 +264,41 @@ test( 'MUST FAIL before wrapper slots: the caret box is the drawing\'s parent ho
 	assert.equal( await resolveIn( items( '<span data-dc-tpl="52" data-id="w" style="opacity:.6"><svg width="11" height="11"></svg></span>' ), 3, f ), 'w' );
 	assert.equal( await resolveIn( items( '<span data-dc-tpl="52" data-id="w"><svg width="11" height="11"></svg><i>x</i></span>' ), 3, f ), null, 'a parent holding more than the drawing is not its box' );
 	assert.equal( await resolveIn( '<nav data-owner="3" data-id="n"><svg width="11" height="11"></svg></nav>', 3, f ), null, 'the node\'s own element is never the box' );
+} );
+
+// A glyph a size setting sizes by font-size as well as by width: the icon block's iconSize paints a drawing's width and a
+// character's font-size on the same glyph box.
+const GLYPH = '.sgs-icon__shape > .sgs-icon__glyph';
+const SIZED = { ...ICON, settings: { ...ICON.settings, iconSize: { slot: GLYPH, property: 'font-size', properties: [ 'font-size', 'width' ] } } };
+const inventoryOf = ( elements ) => inventoryModel( { elements: elements.map( ( e ) => ( { depth: e.parentKey ? 1 : 0, visible: { 375: true, 768: true, 1440: true }, ...e } ) ) } );
+
+test( 'MUST FAIL before glyph sizes: a glyph box sized by width and font-size is still a graphic slot; a font-size alone is no drawing\'s size', () => {
+	assert.equal( graphicSlot( SIZED, GLYPH ), true );
+	const fontOnly = { ...ICON, settings: { ...ICON.settings, iconSize: { slot: GLYPH, property: 'font-size' } } };
+	assert.equal( graphicSlot( fontOnly, GLYPH ), false, 'a font-size with no width or height there sizes text, not a drawing' );
+} );
+
+test( 'MUST FAIL before glyph sizes: a draft glyph that is a character is read at the node\'s own element for its font-size alone; a drawing is read without its font-size', () => {
+	const own = 'Root/143#0';
+	const text = inventoryOf( [ { key: own, tag: 'span', parentKey: null } ] );
+	const nodes = [ node( 0, 'sgs/icon', { tpl: own } ) ];
+	const { derived } = deriveSlotTargets( { nodes, calFor: () => SIZED, m: text } );
+	const glyph = nodes[ 0 ].targets.find( ( t ) => t.slot === GLYPH );
+	assert.equal( derived.find( ( d ) => d.slot === GLYPH ).kind, 'glyph-text' );
+	assert.deepEqual( glyph.finder, { tpl: own } );
+	assert.deepEqual( glyph.only, [ 'font-size' ], 'the element\'s width is its shape\'s, so only font-size is read for the glyph' );
+	assert.equal( glyph.drop, undefined );
+	// Negative control: an element that holds an svg is a drawing, read at the svg with its inherited font-size dropped.
+	const drawn = inventoryOf( [ { key: own, tag: 'span', parentKey: null }, { key: 'Root/144#0', tag: 'svg', parentKey: own } ] );
+	const nodes2 = [ node( 0, 'sgs/icon', { tpl: own } ) ];
+	const out = deriveSlotTargets( { nodes: nodes2, calFor: () => SIZED, m: drawn } );
+	const svg = nodes2[ 0 ].targets.find( ( t ) => t.slot === GLYPH );
+	assert.equal( out.derived.find( ( d ) => d.slot === GLYPH ).kind, 'graphic' );
+	assert.ok( svg.finder.js, 'the drawing finder' );
+	assert.deepEqual( svg.drop, [ 'font-size' ] );
+	// Negative control: a glyph box sized by width alone (every other icon) keeps its plain graphic read, nothing dropped.
+	const plain = [ node( 0, 'sgs/icon', { tpl: own } ) ];
+	deriveSlotTargets( { nodes: plain, calFor: () => ICON, m: text } );
+	assert.equal( plain[ 0 ].targets.find( ( t ) => t.slot === GLYPH ).drop, undefined );
+	assert.ok( plain[ 0 ].targets.find( ( t ) => t.slot === GLYPH ).finder.js );
 } );

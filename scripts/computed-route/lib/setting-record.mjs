@@ -184,7 +184,11 @@ export function partPaths( part, look ) {
 	const pseudo = pe ? `::${ pe }` : '';
 	const [ head, ...rest ] = key.trim().split( ' ' );
 	const tag = rest.join( ' ' ).trim();
-	const hosts = Object.keys( classes ).filter( ( p ) => ( 'ROOT' === head ? '' === p : ( classes[ p ] || [] ).includes( head ) ) );
+	const named = ( map ) => Object.keys( map ).filter( ( p ) => ( 'ROOT' === head ? '' === p : ( map[ p ] || [] ).includes( head ) ) );
+	// A part the default look never draws but a paint state does (the class a text glyph carries where the default draws an
+	// svg) is found on the paths that state's own element classes name; a part the default look draws never reads a state's.
+	const drawn = named( classes );
+	const hosts = drawn.length ? drawn : [ ...new Set( Object.values( look?.paintStates || {} ).flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];
 	// A pseudo-element part is its host's path with the pseudo-element: the setting that draws it (a gradient border on
 	// `::before`) switches it on, so the default look need not hold it.
 	const out = new Set();
@@ -495,6 +499,9 @@ function manyProperties( props, first ) {
 const PHYSICAL_SIZE = { 'inline-size': 'width', 'block-size': 'height', 'min-inline-size': 'min-width', 'min-block-size': 'min-height', 'max-inline-size': 'max-width', 'max-block-size': 'max-height' };
 const physicalSize = ( p ) => PHYSICAL_SIZE[ p ] ?? p;
 const SIZE_PROPS = [ 'width', 'height', 'min-width', 'min-height', 'max-width', 'max-height' ];
+// Whether a setting's properties all size something: a box (width, height) or, beside a box size, a character glyph (font-size),
+// which an icon's size sets where the glyph is text and width and height where it is a drawing.
+export const sizesAGlyph = ( props ) => props.every( ( p ) => SIZE_PROPS.includes( p ) || ( 'font-size' === p && props.some( ( q ) => SIZE_PROPS.includes( q ) ) ) );
 
 // The shapes a setting painted a box of sides in, from its rows' test values: 'flat' ({ top, right, bottom, left }), 'device' (one
 // such box per device), both or neither.
@@ -533,7 +540,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 	// shape), not on every element the size also reaches: the glyph size sizes the shape too while the shape has no size of its own.
 	// The element's part is the selector the block's manifest names, else every part another element owns for the same property
 	// is left out (the shape's own size setting owns the shape; BEM names a part `sgs-<block>__<element>`).
-	if ( row?.css_element && primaryProps.length && primaryProps.every( ( p ) => SIZE_PROPS.includes( p ) ) ) {
+	if ( row?.css_element && primaryProps.length && sizesAGlyph( primaryProps ) ) {
 		const named = elementPaths( block, row.css_element, look, elementsOf );
 		const owned = new Set( ( rivals || [] ).filter( ( r ) => r.css_element !== row.css_element && 'root' !== r.css_element && long( longhands( r.css_property || '' ) ).some( ( q ) => primaryProps.includes( q ) ) ).flatMap( ( r ) => partPaths( `sgs-${ slugOf( block ) }__${ r.css_element }`, look ) ) );
 		const onElement = named.length ? slots.filter( ( p ) => named.includes( p ) ) : slots.filter( ( p ) => ! owned.has( p ) );

@@ -35,6 +35,13 @@ const tagOf = ( step ) => /^([a-z][a-z0-9-]*)/.exec( step ?? '' )?.[ 1 ] ?? null
 // width), so a drawing the markup marks by a class alone (`.sgs-whatsapp-cta__icon`, an svg) is still a drawing.
 const elementTag = ( cal, p ) => tagOf( steps( p ).at( -1 ) ) ?? Object.values( cal?.elements?.[ p ] || {} ).find( ( v ) => v?._tag )?._tag?.toLowerCase() ?? null;
 const SIZE = /^(width|height|min-width|min-height|max-width|max-height)$/;
+const GLYPH_SIZE = 'font-size';
+
+// Whether the inventory element `key` holds a drawing (an svg or an img) anywhere below it: a glyph drawn as a character holds none.
+export function holdsDrawing( m, key ) {
+	const below = ( k ) => m.kids( m.byKey[ k ] ).some( ( c ) => GRAPHIC_TAGS.includes( c.tag ) || below( c.key ) );
+	return !! m.byKey[ key ] && below( key );
+}
 
 // The block's element paths a setting is calibrated at (no pseudo-element, which no draft element is).
 function slotsOf( cal ) {
@@ -57,7 +64,10 @@ export function graphicSlot( cal, p ) {
 	}
 	const props = Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( p ) ) ).flatMap( paintedProps );
 	const kids = childPaths( cal, p );
-	return props.length > 0 && props.every( ( x ) => SIZE.test( x ) ) && 1 === kids.length && graphicSlot( cal, kids[ 0 ] );
+	// A glyph drawn as a character (an emoji, an arrow) is sized by font-size where a drawing is sized by width and height, so a
+	// size setting that paints both on one slot sizes either; a font-size painted with no width or height there is no drawing's.
+	const sized = props.some( ( x ) => SIZE.test( x ) );
+	return props.length > 0 && props.every( ( x ) => SIZE.test( x ) || ( sized && GLYPH_SIZE === x ) ) && 1 === kids.length && graphicSlot( cal, kids[ 0 ] );
 }
 
 // Whether a slot sits inside a repeated item of the block (an :nth-of-type step before its last).
@@ -199,19 +209,30 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			continue;
 		}
 		const taken = new Set( n.targets.map( ( t ) => LOOSE( t.slot ) ) );
-		const add = ( slot, finder, kind, drop = null ) => {
-			n.targets.push( { id: `${ n.index }:${ slot }`, index: n.index, slot, finder, scoped: true, state: null, derived: kind, ...( drop ? { drop } : {} ) } );
+		const add = ( slot, finder, kind, drop = null, only = null ) => {
+			n.targets.push( { id: `${ n.index }:${ slot }`, index: n.index, slot, finder, scoped: true, state: null, derived: kind, ...( drop ? { drop } : {} ), ...( only ? { only } : {} ) } );
 			taken.add( LOOSE( slot ) );
 			derived.push( { index: n.index, block: n.name, slot, kind } );
 		};
+		const own = 'tpl' === finderKind( root.finder ) ? root.finder.tpl : null;
 		for ( const slot of slotsOf( cal ) ) {
-			if ( ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) ) {
+			// A glyph slot a size setting sizes by font-size as well as by width and height: where the draft element holds no
+			// drawing the glyph is a character the element itself carries, read at that element for its font-size alone (`only`,
+			// lib/fill-shared-element.mjs::rootTwinProps: the element's width, height, layout and line are its shape's and root's);
+			// where it holds a drawing, the drawing's size is its width and height, never the font-size it inherits.
+			const glyphProps = ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) ? slotProps( cal, slot ) : [];
+			if ( glyphProps.includes( GLYPH_SIZE ) ) {
+				if ( own && m && ! holdsDrawing( m, own ) ) {
+					add( slot, { tpl: own }, 'glyph-text', null, [ GLYPH_SIZE ] );
+				} else {
+					add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic', [ GLYPH_SIZE ] );
+				}
+			} else if ( ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) ) {
 				add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic' );
 			} else if ( ! taken.has( LOOSE( slot ) ) && wrapperSlot( cal, slot ) ) {
 				add( slot, wrapperFinder( n.index, repeatedSlot( slot ) ), 'wrapper' );
 			}
 		}
-		const own = 'tpl' === finderKind( root.finder ) ? root.finder.tpl : null;
 		const host = cal.contentBand ? null : childHost( cal, n.name, isBlock );
 		const band = cal.contentBand || host;
 		if ( band && ! taken.has( LOOSE( band ) ) && ! calSameBox( cal, '', band ) && m ) {

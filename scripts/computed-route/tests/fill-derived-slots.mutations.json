@@ -7,13 +7,13 @@
 	},
 	{
 		"file": "lib/fill-derived-slots.mjs",
-		"find": "return props.length > 0 && props.every( ( x ) => SIZE.test( x ) ) && 1 === kids.length && graphicSlot( cal, kids[ 0 ] );",
+		"find": "return props.length > 0 && props.every( ( x ) => SIZE.test( x ) || ( sized && GLYPH_SIZE === x ) ) && 1 === kids.length && graphicSlot( cal, kids[ 0 ] );",
 		"replace": "return 1 === kids.length && graphicSlot( cal, kids[ 0 ] );",
 		"why": "a painted wrapper round the drawing is read at the drawing"
 	},
 	{
 		"file": "lib/fill-derived-slots.mjs",
-		"find": "return props.length > 0 && props.every( ( x ) => SIZE.test( x ) ) && 1 === kids.length && graphicSlot( cal, kids[ 0 ] );",
+		"find": "return props.length > 0 && props.every( ( x ) => SIZE.test( x ) || ( sized && GLYPH_SIZE === x ) ) && 1 === kids.length && graphicSlot( cal, kids[ 0 ] );",
 		"replace": "return props.length > 0 && props.every( ( x ) => SIZE.test( x ) ) && graphicSlot( cal, kids[ 0 ] );",
 		"why": "a wrapper holding more than the drawing is read at it"
 	},
@@ -322,5 +322,47 @@
 		"find": "kids.length > 1 && out.push( { slot: p, kids } );",
 		"replace": "kids.length && out.push( { slot: p, kids } );",
 		"why": "one read part makes its parent a holder"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "( sized && GLYPH_SIZE === x )",
+		"replace": "false",
+		"why": "a glyph box sized by width and font-size is no longer a graphic slot, so the svg icon is read as a wrapper"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "const sized = props.some( ( x ) => SIZE.test( x ) );",
+		"replace": "const sized = true;",
+		"why": "a font-size with no width or height on the slot is taken for a drawing's size"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "if ( own && m && ! holdsDrawing( m, own ) ) {",
+		"replace": "if ( own && m ) {",
+		"why": "a glyph the draft draws as an svg is read as a character"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "add( slot, { tpl: own }, 'glyph-text', null, [ GLYPH_SIZE ] );",
+		"replace": "add( slot, { tpl: own }, 'glyph-text' );",
+		"why": "a character glyph is read for every property of the node's element, not its font-size alone"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic', [ GLYPH_SIZE ] );",
+		"replace": "add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic' );",
+		"why": "a drawing's inherited font-size is read as its size"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "if ( glyphProps.includes( GLYPH_SIZE ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a glyph sized by font-size is not told from a drawing"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "return !! m.byKey[ key ] && below( key );",
+		"replace": "return false;",
+		"why": "an element holding an svg is taken for a character glyph"
 	}
 ]

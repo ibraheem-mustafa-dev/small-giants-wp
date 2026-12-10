@@ -444,8 +444,9 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			// A resting paint, box or type row on a part an inner part of the block reads as the same draft element: the inner part is
 			// the element that paints, and its own row for the property (written to a setting, held as its default paint, or kept
 			// here) holds it. Written on the outer part too, it draws a second box round the inner one (a form field's root round its
-			// input). What sizes or places the element (LAYOUT) stays with the twin rule below.
-			const inner = ! r.row.state && ! LAYOUT.test( canonicalName( r.row.property ) ) ? rec.targets.find( ( t ) => t.id !== r.target.id && nests( r.target.slot, t.slot ) && oneElement( reads, t, r.target ) ) : null;
+			// input). What sizes or places the element (LAYOUT) stays with the twin rule below. An inner part that reads only the
+			// properties it names (`only`: a glyph drawn as a character) holds just those.
+			const inner = ! r.row.state && ! LAYOUT.test( canonicalName( r.row.property ) ) ? rec.targets.find( ( t ) => t.id !== r.target.id && nests( r.target.slot, t.slot ) && ( ! t.only?.length || t.only.includes( r.row.property ) ) && oneElement( reads, t, r.target ) ) : null;
 			if ( inner ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inner.slot } reads the same draft element and paints it; its own row holds ${ r.row.property } there` } );
 				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ r.target.slot || 'the root' } and ${ inner.slot } read one draft element; held on ${ inner.slot }, the inner of the two, not written on ${ r.target.slot || 'the root' }` );

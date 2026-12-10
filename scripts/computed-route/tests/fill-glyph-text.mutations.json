@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "|| ( 'font-size' === p && props.some( ( q ) => SIZE_PROPS.includes( q ) ) ) );",
+		"replace": "|| 'font-size' === p );",
+		"why": "a font-size with no width or height is taken for a glyph size"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "|| ( 'font-size' === p && props.some( ( q ) => SIZE_PROPS.includes( q ) ) ) );",
+		"replace": "|| false );",
+		"why": "a size setting that also paints font-size is no glyph size, so it spreads over every box it reaches"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const hosts = drawn.length ? drawn : [",
+		"replace": "const hosts = [",
+		"why": "a part the default look draws also reads every paint state's paths"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const hosts = drawn.length ? drawn : [ ...new Set( Object.values( look?.paintStates || {} ).flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];",
+		"replace": "const hosts = drawn;",
+		"why": "a part only a paint state draws is found nowhere"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "if ( target.only?.length ) {\n\t\treturn new Set( target.only );\n\t}",
+		"replace": "if ( target.only?.length ) {\n\t\treturn null;\n\t}",
+		"why": "a part naming the properties it reads is no twin"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "return new Set( target.only );",
+		"replace": "return new Set( [ ...target.only, 'width' ] );",
+		"why": "the part reads a property it did not name"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "\tif ( ! root || json( root.finder ) !== json( target.finder ) ) {\n\t\treturn null;\n\t}\n\t// A part that names",
+		"replace": "\tif ( ! root ) {\n\t\treturn null;\n\t}\n\t// A part that names",
+		"why": "a part read at another element than the root's is a twin"
+	}
+]

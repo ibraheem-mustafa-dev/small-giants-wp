@@ -332,3 +332,18 @@ test( 'zero shadows paint nothing; any non-zero length paints', () => {
 	assert.equal( zeroShadow( 'none' ), false );
 	assert.equal( zeroShadow( 'rgb(0, 0, 0) 0px 0px 0px 0px, rgb(1, 1, 1) 0px 2px 0px 0px' ), false );
 } );
+
+test( 'MUST FAIL: an inner part that reads only the properties it names (a glyph drawn as a character, read for font-size) holds just those; the root keeps the rest of the one element', () => {
+	// Mama's order confirmation 2026-12-10: the tick and the numerals are one draft element, the block's root and its glyph. The glyph
+	// part reads the element's font-size only, so the element's font-weight stayed with the root; held on the glyph it was written nowhere.
+	const w = world( { same: true } );
+	w.nodes[ 0 ].targets[ 1 ].only = [ 'font-size' ];
+	const r = run( w, [ row( { property: 'font-weight', value: '700', slot: '' } ), row( { property: 'font-size', value: '17px', slot: '' } ) ] );
+	assert.equal( css( w ), '& { font-weight: 700; }', 'the weight is written on the root' );
+	assert.ok( r.notes.some( ( n ) => /font-size: the root and \.f__input read one draft element; held on \.f__input/.test( n ) ) );
+	assert.ok( ! r.notes.some( ( n ) => /font-weight: the root and/.test( n ) ) );
+	// Negative control: an inner part that names no properties holds every resting row of the root.
+	const all = world( { same: true } );
+	run( all, [ row( { property: 'font-weight', value: '700', slot: '' } ) ] );
+	assert.equal( css( all ), undefined );
+} );
