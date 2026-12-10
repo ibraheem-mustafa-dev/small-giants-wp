@@ -4,6 +4,7 @@
 // type exactly as in the first pass), and the write record.
 import { resolveProperty } from './fill-prop.mjs';
 import { setAttr } from './tree.mjs';
+import { widthMap, statedWidths } from './fill-row-widths.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
 export const TIER_OF = { 375: 'mobile', 768: 'tablet', 1440: 'desktop' };
@@ -17,24 +18,22 @@ export function rowTarget( { nodes, flat, refOf }, row ) {
 }
 
 // A row's per-width values: { 375: v, 768: v, 1440: v } for the widths the row holds ("{\"375\":\"a\"}"), every width for a
-// plain value. A width the row omits takes the draft's rendered value there (reads.widths) when the row's property is a
-// style Fill reads. A row of one mode's widths (`modeWidths`, lib/fill-device-mode.mjs) holds those widths only.
+// plain value (lib/fill-row-widths.mjs: a plain value with a `widths` list holds those). A width the row omits takes the
+// draft's rendered value there (reads.widths) when the row's property is a style Fill reads: it places the cut between the
+// widths the row states and the ones it does not, and is no value of the row (lib/fill-residual-css.mjs writes the stated
+// widths only). A row of one mode's widths (`modeWidths`, lib/fill-device-mode.mjs) holds those widths only.
 export function rowValues( row, reads, target ) {
 	if ( Array.isArray( row.modeWidths ) ) {
 		const own = rowValues( { ...row, modeWidths: undefined }, reads, target );
 		return Object.fromEntries( Object.entries( own ).filter( ( [ w ] ) => row.modeWidths.includes( Number( w ) ) ) );
 	}
-	let held;
-	try {
-		held = JSON.parse( row.value );
-	} catch {
-		held = null;
-	}
-	const mapped = held && 'object' === typeof held && ! Array.isArray( held ) && Object.keys( held ).every( ( k ) => WIDTHS.includes( Number( k ) ) );
+	const found = widthMap( row );
+	const held = found && Object.keys( found ).every( ( k ) => WIDTHS.includes( Number( k ) ) ) ? found : null;
+	const listed = held ? null : statedWidths( row );
 	const out = {};
 	for ( const w of WIDTHS ) {
 		const read = reads.widths?.[ w ]?.[ target.id ];
-		const v = mapped ? held[ w ] : row.value;
+		const v = held ? held[ w ] : listed && ! listed.includes( w ) ? undefined : row.value;
 		out[ w ] = undefined !== v ? v : read?.styles?.[ row.property ];
 	}
 	return Object.fromEntries( Object.entries( out ).filter( ( [ , v ] ) => undefined !== v && '' !== v ) );

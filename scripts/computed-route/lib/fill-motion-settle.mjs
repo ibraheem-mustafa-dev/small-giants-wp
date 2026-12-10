@@ -16,6 +16,7 @@ import { defaultPaint, INHERITED } from './fill-prop.mjs';
 import { CSS_WIDE } from './fill-declared.mjs';
 import { longhandsOf, layerTimings, layerGives } from './census-conservation.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
+import { rowWidthValues } from './fill-row-widths.mjs';
 import { timingDuplicates } from './fill-timing.mjs';
 import { PX_TOL, READ_EPSILON } from './css-equivalence/tolerance.mjs';
 
@@ -32,16 +33,8 @@ export function heldMotion( { writes, ref, node } ) {
 	return node?.attributes ? node.attributes.sgsMotion ?? null : wrote.after;
 }
 
-// A row's value per width: a per-width JSON object as written, a plain value at every width the read declares.
-function perWidth( row, declaredAt ) {
-	try {
-		const v = JSON.parse( row.value );
-		if ( v && 'object' === typeof v && ! Array.isArray( v ) ) {
-			return v;
-		}
-	} catch {}
-	return Object.fromEntries( declaredAt.map( ( w ) => [ w, row.value ] ) );
-}
+// A row's value per width: the widths it states (lib/fill-row-widths.mjs), a plain value at every width the read declares.
+const perWidth = ( row, declaredAt ) => rowWidthValues( row, declaredAt );
 
 const LIST = ( v ) => String( v ).split( /,(?![^(]*\))/ ).map( ( x ) => x.trim() );
 

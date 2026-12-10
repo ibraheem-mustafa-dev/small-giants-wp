@@ -20,6 +20,7 @@
 import { sameValue } from '../../parity/lib/compare.mjs';
 import { LOOSE } from './resolve.mjs';
 import { refOf } from './tree.mjs';
+import { rowWidthValues } from './fill-row-widths.mjs';
 import { INHERITED, canon, defaultPaint } from './fill-prop.mjs';
 import { snapsOf, ownPaint } from './fill-resolve-state.mjs';
 import { familyOf, expand, physicalOf, partKey, isCssProperty, paintedProps } from './css-families.mjs';
@@ -81,18 +82,9 @@ export function elementContext( st, rec, target, w ) {
 	};
 }
 
-// The row's value per width: a { width: value } JSON, or one value at every width the element was read at.
+// The row's value per width: the widths it states (lib/fill-row-widths.mjs), or one value at every width the element was read at.
 function valuesOf( row, snaps ) {
-	let parsed = null;
-	try {
-		parsed = JSON.parse( row.value );
-	} catch {
-		parsed = null;
-	}
-	if ( parsed && 'object' === typeof parsed && ! Array.isArray( parsed ) && Object.keys( parsed ).length && Object.keys( parsed ).every( ( k ) => /^\d+$/.test( k ) ) ) {
-		return Object.fromEntries( Object.entries( parsed ).map( ( [ w, v ] ) => [ Number( w ), String( v ) ] ).filter( ( [ w ] ) => WIDTHS.includes( w ) ) );
-	}
-	return Object.fromEntries( WIDTHS.filter( ( w ) => snaps[ w ] ).map( ( w ) => [ w, String( row.value ) ] ) );
+	return Object.fromEntries( Object.entries( rowWidthValues( row, WIDTHS.filter( ( w ) => snaps[ w ] ) ) ).filter( ( [ w ] ) => WIDTHS.includes( Number( w ) ) ).map( ( [ w, v ] ) => [ Number( w ), String( v ) ] ) );
 }
 
 export const TIER_OF = { 375: 'mobile', 768: 'tablet', 1440: 'desktop' };

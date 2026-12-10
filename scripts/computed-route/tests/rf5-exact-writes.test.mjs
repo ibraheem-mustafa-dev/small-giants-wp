@@ -1,6 +1,7 @@
 // RF5 (clone root fixes 2026-11-25): a stated value is written unless it equals the default exactly; the tolerance is only for
 // comparing measured renders and lives in one module; a length takes a token only when equal; an unstated initial value and a
 // property that does not apply are not written; a setting that owns a property keeps a Custom CSS rule off it.
+import { widthMap } from '../lib/fill-row-widths.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { exactPaint, samePaint, PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
@@ -167,7 +168,7 @@ test( 'MUST FAIL: a width where the property applies to no box the element is ge
 	const own = ( w ) => ( { ...styles( w ), 'justify-content': 1440 === w || 1920 === w ? 'center' : 'flex-end' } );
 	const gap = fill( own ).unmapped.filter( ( u ) => 'justify-content' === u.property );
 	assert.equal( gap.length, 1 );
-	assert.equal( gap[ 0 ].value, 'center', 'the widths the property applies at, and no other (the block widths state flex-end, which paints nothing)' );
+	assert.deepEqual( widthMap( gap[ 0 ] ), { 1440: 'center' }, 'the widths the property applies at, and no other (the block widths state flex-end, which paints nothing); the row says which, a plain value would read as every width' );
 	// Every width inapplicable: not-painted rows, no equal row, no write.
 	const all = fill( () => ( { 'justify-content': 'center', 'column-count': 'auto', 'column-width': 'auto', display: 'block' } ) );
 	assert.deepEqual( rowsOf( all, 'justify-content', 'not-painted' ).map( ( s ) => s.widths[ 0 ] ).sort( ( a, b ) => a - b ), THREE );

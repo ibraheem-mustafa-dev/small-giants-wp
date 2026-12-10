@@ -9,20 +9,13 @@ import { setAttr } from './tree.mjs';
 import { targetName } from './fill-motion.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
+import { rowWidthValues } from './fill-row-widths.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const PX = /^-?(?:\d+(?:\.\d+)?|\.\d+)px$/;
 
-// A row's value per width: a per-width JSON object as written, else one plain value at every width the read covers.
-function perWidth( row ) {
-	try {
-		const v = JSON.parse( row.value );
-		if ( v && 'object' === typeof v && ! Array.isArray( v ) ) {
-			return v;
-		}
-	} catch {}
-	return Object.fromEntries( READ_WIDTHS.map( ( w ) => [ w, row.value ] ) );
-}
+// A row's value per width: the widths it states (lib/fill-row-widths.mjs), else one plain value at every width the read covers.
+const perWidth = ( row ) => rowWidthValues( row, READ_WIDTHS );
 
 // The part's own draft width at each read width the row leaves out, when all of them are the row's `px` length (within the
 // route's PX_TOL): the one resting width then holds at those widths too. A width the part is not drawn at (display none, or the

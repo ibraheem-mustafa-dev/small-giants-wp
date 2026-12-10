@@ -39,10 +39,14 @@ export function gapAgreement( prior, draft ) {
 export const slugClass = ( name ) => `sgs-${ name.replace( /^sgs\//, '' ) }`;
 export const json = ( v ) => JSON.stringify( v );
 
-// A draft's per-width values as one readable value: the value itself when every width agrees, else { width: value }.
-export function valueText( draft ) {
+// A draft's per-width values as one readable value: the value itself when every width agrees, else { width: value }. `of`: the
+// widths the element was read at; a value holding at some of them only stays { width: value } even when its widths agree, so
+// the row keeps the widths it covers (a plain value reads as every width, lib/fill-row-widths.mjs). Without `of` the draft's
+// own widths are every width.
+export function valueText( draft, of = null ) {
 	const vals = Object.values( draft );
-	return vals.every( ( v ) => v === vals[ 0 ] ) ? String( vals[ 0 ] ) : json( draft );
+	const covers = ! of || of.every( ( w ) => undefined !== draft[ w ] );
+	return covers && vals.every( ( v ) => v === vals[ 0 ] ) ? String( vals[ 0 ] ) : json( draft );
 }
 
 // Whether a calibrated slot path reaches an element of a block nested in this one: a step named by another block's root

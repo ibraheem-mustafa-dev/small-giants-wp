@@ -263,6 +263,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			continue;
 		}
 		let draft = allDrafts[ prop ];
+		// The widths the element was read at: a row naming a value at fewer of them says which (lib/fill-resolve-state.mjs::valueText).
+		const readAt = Object.keys( draft );
+		const rowText = ( d ) => valueText( d, readAt );
 		let rendered = null;
 		let notPlain = [];
 		let notPlainDeclared = {};
@@ -315,7 +318,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			if ( t.gap ) {
 				// A declared width the setting cannot take at every width is a row; a width the code never declares is the used size.
 				const u = usedValueDrafts( draft, ( w ) => st.reads.declared?.[ w ]?.[ target.id ]?.width );
-				const row = { slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ) };
+				const row = { slot, property: prop, value: rowText( draft ), widths: Object.keys( draft ).map( Number ) };
 				u.notPlain.length || Object.keys( u.draft ).length ? unmapped( st, rec, ref, { ...row, reason: `${ t.gap }: ${ t.detail }` } ) : settled( st, rec, ref, { ...row, reason: 'used-size', detail: t.detail } );
 				continue;
 			}
@@ -407,7 +410,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			const why = Object.entries( ran.skipped || {} ).map( ( [ check, reason ] ) => `${ check }: not asked: ${ reason }` );
 			// The widths settled above as not painted are no part of the gap: the row and the part-wide pass state only the widths it applies at.
 			const live = ( o ) => Object.fromEntries( Object.entries( o ).filter( ( [ w ] ) => ! inapplicable.some( ( g ) => g.width === Number( w ) ) ) );
-			unmapped( st, rec, ref, { slot, property: prop, value: valueText( live( stated ?? draft ) ), reason: `${ res.gap }: ${ res.detail }${ eq ? `; ${ eq.detail }` : '' }${ why.map( ( w ) => `; ${ w }` ).join( '' ) }`, ...( res.code ? { code: res.code } : {} ), ...ran } );
+			unmapped( st, rec, ref, { slot, property: prop, value: rowText( live( stated ?? draft ) ), reason: `${ res.gap }: ${ res.detail }${ eq ? `; ${ eq.detail }` : '' }${ why.map( ( w ) => `; ${ w }` ).join( '' ) }`, ...( res.code ? { code: res.code } : {} ), ...ran } );
 			// A no-setting row on an element's own box goes to the part-wide pass (lib/fill-ancestor.mjs::partWideWrites), which asks the enclosing blocks.
 			'no-setting' === res.gap && ! layer && ( st.hopRows ??= [] ).push( { row: st.out.unmapped.at( -1 ), rec, target, prop, draft: live( draft ), siblings: allDrafts } );
 		} else if ( 'written' === res.status ) {
@@ -421,7 +424,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			// A setting of a part is written only from the element paired to that part (lib/fill-part-pairing.mjs).
 			const unpaired = target.paired ? [] : res.writes.map( ( w ) => ( { w, why: unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], parentOf: st.inventory ? ( st.parentOf ??= draftParents( st.inventory ) ) : null } ) } ) ).filter( ( x ) => x.why );
 			if ( unpaired.length ) {
-				unpaired.forEach( ( x ) => unmapped( st, rec, ref, { slot, property: prop, value: valueText( draft ), reason: x.why } ) );
+				unpaired.forEach( ( x ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: x.why } ) );
 				res.writes = res.writes.filter( ( w ) => ! unpaired.some( ( x ) => x.w === w ) );
 			}
 			// An inherited value read on one of the block's parts (a draftSlots element) is never written on a setting calibration
@@ -433,7 +436,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				return c && ! ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( target.slot ) );
 			} ) : [];
 			if ( reachOnly.length ) {
-				unmapped( st, rec, ref, { slot, property: prop, value: valueText( draft ), reason: `reach-only: ${ reachOnly.map( ( w ) => w.attr ).join( ', ' ) } is calibrated on another element of ${ rec.name } and only reaches "${ target.slot }"; a part's inherited value is never written on the whole block` } );
+				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `reach-only: ${ reachOnly.map( ( w ) => w.attr ).join( ', ' ) } is calibrated on another element of ${ rec.name } and only reaches "${ target.slot }"; a part's inherited value is never written on the whole block` } );
 				res.writes = [];
 			}
 			if ( ! res.writes.length ) {
@@ -450,7 +453,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				'written' === both.status && json( both.writes.map( ( w ) => w.attr ) ) === json( attrs ) ? ( res = both, draft = agree.draft ) : ( agree.verdict = 'conflict' );
 			}
 			if ( 'conflict' === agree?.verdict ) {
-				unmapped( st, rec, ref, { slot, property: prop, value: valueText( draft ), reason: `conflict: ${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] } ${ valueText( prior[ 1 ].draft ) } (one setting, two gaps)` } );
+				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `conflict: ${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] } ${ valueText( prior[ 1 ].draft ) } (one setting, two gaps)` } );
 			} else if ( 'held' === agree?.verdict ) {
 				// Named like the write it stands for: on the element the setting paints, with the element it was read on.
 				settled( st, rec, ref, { slot: res.slot ?? slot, readSlot: slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'already-set', attr: attrs.join( ', ' ), detail: `${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] }'s value at every width ${ prop } paints (one setting, two gaps)` } );

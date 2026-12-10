@@ -41,6 +41,7 @@ import { WIDTHS, rowTarget, rowValues, perNode, regroup, answer } from './fill-r
 import { widthSpans, STATE_PSEUDO, safeCss, effectOf } from './fill-width-ladder.mjs';
 import { mediaRule, scopedCssPuts, snapEntry, tplKey } from './fill-width-gate.mjs';
 import { setAttr } from './tree.mjs';
+import { rowWidthValues } from './fill-row-widths.mjs';
 import { copyClassSlot } from './fill-loop-copy.mjs';
 import { loopKeyOf } from './loop-body.mjs';
 import { placementHost } from './fill-placement-host.mjs';
@@ -97,18 +98,15 @@ export function offsetsNotWritten( { target, kept, reads, widths } ) {
 	return [ ...need ].filter( ( side ) => ! written.has( side ) );
 }
 
-// The row's value at each width it states ({ width: value }), from its own value only.
+// The row's value at each width it states ({ width: value }), from its own value only (lib/fill-row-widths.mjs).
 function statedValues( row ) {
-	try {
-		const held = JSON.parse( row.value );
-		if ( held && 'object' === typeof held && ! Array.isArray( held ) ) {
-			return Object.fromEntries( Object.entries( held ).filter( ( [ w ] ) => WIDTHS.includes( Number( w ) ) ) );
-		}
-	} catch {}
-	return Object.fromEntries( WIDTHS.map( ( w ) => [ w, row.value ] ) );
+	return Object.fromEntries( Object.entries( rowWidthValues( row, WIDTHS ) ).filter( ( [ w ] ) => WIDTHS.includes( Number( w ) ) ) );
 }
 
 // Whether a box-shadow value paints nothing: every shadow's lengths are 0 (an inset one included).
+// Stands for a width the row does not state when the ranges of a row's values are cut (never written).
+const UNSTATED = Symbol( 'unstated' );
+
 export const zeroShadow = ( v ) => String( v ).split( /,(?![^(]*\))/ ).every( ( s ) => {
 	const lengths = s.replace( /rgba?\([^)]*\)|#[0-9a-f]+|\binset\b|[a-z]+(?![\d.])/gi, ' ' ).trim().split( /\s+/ ).filter( Boolean );
 	return lengths.length >= 2 && lengths.every( ( l ) => /^-?0(\.0+)?(px|em|rem)?$/.test( l ) );
@@ -554,7 +552,16 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const series = reads.sweep?.[ target.id ]?.[ prop ];
 			// A row of one mode's widths (`modeWidths`) holds its rule over those widths' ranges only: the ranges are cut among every
 			// read width, and the other mode's are left out.
-			const spans = Array.isArray( row.modeWidths ) ? modeSpans( { read, widths, values, series } ) : widthSpans( { widths, values, series } );
+			// A width the row does not state (another pass settled it: not painted there, held by a setting, the other mode's) keeps
+			// the draft's read value only to place the cut between ranges; no rule is written over it (lib/fill-row-widths.mjs).
+			const own = new Set( Object.keys( statedValues( row ) ).map( Number ) );
+			const stated = widths.filter( ( w ) => own.has( w ) );
+			if ( ! stated.length ) {
+				refuse( r, `the row states ${ [ ...own ].join( ', ' ) || 'no width' }, and the draft element is read at ${ read.join( ', ' ) || 'none' }` );
+				continue;
+			}
+			const spans = Array.isArray( row.modeWidths ) ? modeSpans( { read, widths, values, series } ) : widthSpans( { widths, values: Object.fromEntries( widths.map( ( w ) => [ w, own.has( w ) ? values[ w ] : UNSTATED ] ) ), series } );
+			spans.ranges = spans.ranges.filter( ( s ) => UNSTATED !== s.value );
 			for ( const s of spans.snaps ) {
 				const e = snapEntry( { scope, ref: row.node, snap: s, entries: [ ...entries, ...out.ledger ], date } );
 				e && out.ledger.push( e );
@@ -565,7 +572,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 				refs.push( ...t.refs );
 				return { range: s.range, value: t.value };
 			} );
-			decls.push( { r, prop, state, pseudo, slot: cssSlot, ranges, widths, refs } );
+			decls.push( { r, prop, state, pseudo, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
 		}
 		// One rule per part, state and width range.
 		const groups = new Map();

@@ -8,6 +8,6 @@
 	{"file": "lib/fill-prop.mjs", "find": "return gone.length && ! r.inapplicable ? { ...r, inapplicable: gone } : r;", "replace": "return r;", "why": "the resolver does not report the inapplicable widths it dropped"},
 	{"file": "lib/fill-residual-owned.mjs", "find": "( unsaved ? filled( fallback ) && ! [ false, 0, '' ].includes( fallback ) : filled( saved ) )", "replace": "filled( saved )", "why": "an unsaved setting owns nothing, so a rule may cancel the block's default marker"},
 	{"file": "lib/fill-prop.mjs", "find": "( undefined === paint || sameCanonical( prop, paint, initial ) )", "replace": "sameCanonical( prop, paint, initial )", "why": "a property the block's look never reads (no measured paint) is judged as a value to write"},
-	{"file": "lib/fill-resolve-element.mjs", "find": "value: valueText( live( stated ?? draft ) ), reason:", "replace": "value: valueText( stated ?? draft ), reason:", "why": "the gap row names the widths the property does not apply at"},
+	{"file": "lib/fill-resolve-element.mjs", "find": "value: rowText( live( stated ?? draft ) ), reason:", "replace": "value: rowText( stated ?? draft ), reason:", "why": "the gap row names the widths the property does not apply at"},
 	{"file": "lib/fill-residual-owned.mjs", "find": "filled( fallback ) && ! [ false, 0, '' ].includes( fallback )", "replace": "filled( fallback )", "why": "a default of false, 0 or empty owns the property"}
 ]

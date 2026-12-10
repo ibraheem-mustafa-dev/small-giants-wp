@@ -11,6 +11,7 @@ import { paintedImageCheck } from './fill-media.mjs';
 import { RESOLVER_GAP } from './fill-held.mjs';
 import { samePaint } from './css-equivalence/tolerance.mjs';
 import { isCssProperty } from './css-families.mjs';
+import { rowWidthValues } from './fill-row-widths.mjs';
 
 // The rendered tolerance (FR-48-36): ±1px for lengths in place of the declared ±0.5px.
 export const RENDERED_TOL = 1;
@@ -125,18 +126,9 @@ export function fillLive( records, report, { stateMap = null, media = {} } = {} 
 	} );
 }
 
-// The draft's value of an UNMAPPED row per width: a { width: value } JSON, or the one value at every given width.
+// The draft's value of an UNMAPPED row per width: the widths the row states (lib/fill-row-widths.mjs), or the one value at every given width.
 function rowValues( row, widths ) {
-	let parsed = null;
-	try {
-		parsed = JSON.parse( row.value );
-	} catch {
-		parsed = null;
-	}
-	if ( parsed && 'object' === typeof parsed && ! Array.isArray( parsed ) && Object.keys( parsed ).length && Object.keys( parsed ).every( ( k ) => /^\d+$/.test( k ) ) ) {
-		return Object.fromEntries( Object.entries( parsed ).map( ( [ w, v ] ) => [ Number( w ), String( v ) ] ) );
-	}
-	return Object.fromEntries( widths.map( ( w ) => [ w, String( row.value ) ] ) );
+	return Object.fromEntries( Object.entries( rowWidthValues( row, widths ) ).map( ( [ w, v ] ) => [ Number( w ), String( v ) ] ) );
 }
 
 // The `default` judge of Fill's UNMAPPED rows (lib/fill-held.mjs leaves them raised): a row no setting writes is held as
