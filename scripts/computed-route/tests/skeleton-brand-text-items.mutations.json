@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "absorb: true, firstItem: kidsB[ 0 ].key, ...( T.part ? { itemPart: T.part } : {} ), handover: { owner: 'content-page', kind: 'presence', detail: T.handover } } );",
+		"replace": "absorb: true, ...( T.part ? { itemPart: T.part } : {} ), handover: { owner: 'content-page', kind: 'presence', detail: T.handover } } );",
+		"why": "a strip of name links names no first item, so its name and tile settings are read at the strip's root"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "firstItem: kidsB[ 0 ].key, ...( T.part ? { itemPart: T.part } : {} ),",
+		"replace": "firstItem: kidsB[ 0 ].key,",
+		"why": "the strip's name text part is not named, so its font, case and spacing are read at no link"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "...( r.itemPart ? { itemPart: r.itemPart } : {} ), ",
+		"replace": "",
+		"why": "the row drops the part a rule names, so the proposal never reads it"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const textPart = r.itemPart && r.firstItem && m.byKey[ r.firstItem ] && db ?",
+		"replace": "const textPart = false ?",
+		"why": "the proposal reads the name text part at no link"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "textPart && Object.assign( slots, textPart.slots );",
+		"replace": "",
+		"why": "the part's slots are made and never put on the node"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "x.css_element === part && ! x.css_state ) ) {\n\t\tconst slot = calibrated[ r.attr_name ]?.slot;\n\t\t'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] ||= finder )",
+		"replace": "x.css_element === part ) ) {\n\t\tconst slot = calibrated[ r.attr_name ]?.slot;\n\t\t'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] ||= finder )",
+		"why": "a hover setting of the part is read at the resting link"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] ||= finder ) : out.notes.push( `the calibration has no element slot for ${ r.attr_name }, so the ${ part }",
+		"replace": "'string' === typeof slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] ||= finder ) : out.notes.push( `the calibration has no element slot for ${ r.attr_name }, so the ${ part }",
+		"why": "a setting calibrated on the root is read at the link"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] ||= finder ) : out.notes.push( `the calibration has no element slot for ${ r.attr_name }, so the ${ part }",
+		"replace": "'string' === typeof slot && '' !== slot ? ( out.slots[ slot ] ||= finder ) : out.notes.push( `the calibration has no element slot for ${ r.attr_name }, so the ${ part }",
+		"why": "a setting calibrated on a pseudo-element is read at the link"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "if ( ! db || ! part ) {\n\t\treturn out;\n\t}\n\tfor ( const r of attrsFor( db, block ).filter( ( x ) => x.css_element === part",
+		"replace": "if ( ! db ) {\n\t\treturn out;\n\t}\n\tfor ( const r of attrsFor( db, block ).filter( ( x ) => ! part || x.css_element === part",
+		"why": "no part named reads every setting of the block at the link"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": ": out.notes.push( `the calibration has no element slot for ${ r.attr_name }, so the ${ part }",
+		"replace": ": 0 && out.notes.push( `the calibration has no element slot for ${ r.attr_name }, so the ${ part }",
+		"why": "a setting with no calibrated slot is skipped without a word"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "ti?.part && ! facts.q(",
+		"replace": "false && ! facts.q(",
+		"why": "a text part the block does not have passes the decisions check"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\t\t\t\t\"part\": \"brand-text\",\n",
+		"replace": "",
+		"why": "the rule names no text part"
+	}
+]

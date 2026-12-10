@@ -1688,7 +1688,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const T = R.marquee?.textItems;
 			const names = ! logos && T && kidsB.length >= 2 && kidsB.every( ( k ) => 'a' === k.tag && !! all( k ) ) ? onceOfLoop( kidsB.map( ( k ) => all( k ) ) ) : null;
 			if ( names ) {
-				return v( 'marquee', { block: R.marquee.logoBlock, attributes: { ...T.attributes, [ T.items.setting ]: names.map( ( n ) => ( { [ T.items.text ]: n } ) ) }, absorb: true, handover: { owner: 'content-page', kind: 'presence', detail: T.handover } } );
+				return v( 'marquee', { block: R.marquee.logoBlock, attributes: { ...T.attributes, [ T.items.setting ]: names.map( ( n ) => ( { [ T.items.text ]: n } ) ) }, absorb: true, firstItem: kidsB[ 0 ].key, ...( T.part ? { itemPart: T.part } : {} ), handover: { owner: 'content-page', kind: 'presence', detail: T.handover } } );
 			}
 			if ( ! logos && ! pageSection( e, R.marquee?.itemBlock ) ) {
 				return null;

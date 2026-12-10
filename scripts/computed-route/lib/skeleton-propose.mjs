@@ -18,7 +18,7 @@ import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads } from './skeleton-pinned-track.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
-import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots } from './skeleton-part-slots.mjs';
+import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
 import { formStepNodes, formStepContext } from './skeleton-form-steps.mjs';
 import { scIfFields } from './form-scif-fields.mjs';
@@ -362,6 +362,11 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const holder = r.firstItem ? itemHolder( m, m.byKey[ r.firstItem ], e ) : null;
 		const codeSlots = r.codeItem ? codeItemSlots( { at: r.codeItem, settings: R[ r.rule ]?.items?.slots, calibrated: calSettings( block ) } ) : r.firstItem && m.byKey[ r.firstItem ] && R[ r.rule ]?.itemSlots ? itemSlots( { finder: finder( m.byKey[ r.firstItem ] ), settings: R[ r.rule ].itemSlots, calibrated: calSettings( block ), container: holder ? finder( holder ) : null } ) : null;
 		codeSlots && Object.assign( slots, codeSlots.slots );
+		// A first item that is also the block's text part (a strip of text links: `rules.<rule>.textItems.part`) is read at that part's
+		// slots too (lib/skeleton-part-slots.mjs::partElementSlots).
+		const textPart = r.itemPart && r.firstItem && m.byKey[ r.firstItem ] && db ? partElementSlots( { db, block, part: r.itemPart, finder: finder( m.byKey[ r.firstItem ] ), calibrated: calSettings( block ) } ) : null;
+		textPart && Object.assign( slots, textPart.slots );
+		textPart?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...textPart.notes ] );
 		// The mode the rule chose from the draft (items that all hold an icon draw the bare-icon style) decides which part draws the
 		// icon, so the icon's settings are read at that style's svg, never at the part another style would draw.
 		// The style is the bare one (`items.icons`) or, for icons in a painted box, the circle one (`items.boxedIcons`).

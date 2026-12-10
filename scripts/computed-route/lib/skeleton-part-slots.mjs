@@ -282,6 +282,22 @@ export function itemSlots( { finder, settings = [], calibrated = {}, what = 'the
 	return out;
 }
 
+// The draftSlots that read one draft element as a block's part: each calibrated setting the framework DB places on the `part`
+// (css_element) at rest is read at the element, at the slot calibration measured it at (never the root, never a pseudo-element).
+// A strip's link that is the tile and the name at once is read at the name part's slot and, through `itemSlots`, at the tile's.
+// Returns { slots: { <path>: finder }, notes }.
+export function partElementSlots( { db, block, part, finder, calibrated = {} } ) {
+	const out = { slots: {}, notes: [] };
+	if ( ! db || ! part ) {
+		return out;
+	}
+	for ( const r of attrsFor( db, block ).filter( ( x ) => x.css_element === part && ! x.css_state ) ) {
+		const slot = calibrated[ r.attr_name ]?.slot;
+		'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] ||= finder ) : out.notes.push( `the calibration has no element slot for ${ r.attr_name }, so the ${ part } part's look is not read for it` );
+	}
+	return out;
+}
+
 // The draftSlots that read a block's option chips (rules.optionSet.chipSlots): each calibrated setting the framework DB places
 // on the chip `part` (css_element) is read at the draft's chip at the option position its calibrated slot names, one finder per
 // slot (`:nth-of-type(k)` is the k-th chip; the first is the one the block selects at rest, which the draft's default

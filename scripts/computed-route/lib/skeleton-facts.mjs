@@ -194,6 +194,7 @@ export function decisionsProblems( facts ) {
 	if ( ti && [ ti.items?.setting, ...Object.keys( ti.attributes || {} ) ].some( ( a ) => ! a || ! facts.attr( r.marquee.logoBlock, a ) ) ) {
 		problems.push( `rules.marquee.textItems must name an items setting and settings ${ r.marquee.logoBlock } has` );
 	}
+	ti?.part && ! facts.q( 'SELECT 1 AS x FROM block_attributes WHERE block_slug = ? AND css_element = ? LIMIT 1', r.marquee.logoBlock, ti.part ).length && problems.push( `rules.marquee.textItems part ${ ti.part } must be a css_element ${ r.marquee.logoBlock } has` );
 	// The labelled-logo display names settings of the logo block, each at a value the setting has.
 	Object.entries( r.navigation?.parentRowToggle?.attributes || {} ).filter( ( [ a, val ] ) => ! facts.enumOf?.( r.navigation.parentRowToggle.block, a )?.includes( val ) )
 		.forEach( ( [ a, val ] ) => problems.push( `rules.navigation.parentRowToggle.attributes ${ a } ${ val } must be a setting of ${ r.navigation.parentRowToggle.block } and one of its values` ) );
