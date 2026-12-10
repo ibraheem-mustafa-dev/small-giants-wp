@@ -118,5 +118,47 @@
 		"find": "\"from\": { \"text\": \"picker-label-link\" },",
 		"replace": "\"from\": { \"text\": \"picker-label-text\" },",
 		"why": "the link's words are the label's"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"parts\": [ \"pick-swatch\", \"picker-option\" ]",
+		"replace": "\"parts\": [ \"pick-dot\", \"picker-option\" ]",
+		"why": "the tile look is read from the square dot only, so a 4:3 swatch block never counts"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "return borderOnly && 'box' === paint && ! bordered( i.styles ) ? null : paint;",
+		"replace": "return paint;",
+		"why": "a fill with no border is read as the outlined look"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"bare\": \"ghost\",\n\t\t\t\t\t\t\t\"borderOnly\": true",
+		"replace": "\"bare\": \"outlined\",\n\t\t\t\t\t\t\t\"borderOnly\": true",
+		"why": "bare boxes are written as the outlined look"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"part\": \"picker-pill\",\n\t\t\t\t\t\t\t\"box\": \"outlined\"",
+		"replace": "\"part\": \"picker-option\",\n\t\t\t\t\t\t\t\"box\": \"outlined\"",
+		"why": "the look of the size boxes is read from the tile captions"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "/flex|grid/.test( i.styles.display ) ) ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notBlock' };",
+		"replace": "/flexx|gridd/.test( i.styles.display ) ) ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notBlock' };",
+		"why": "a flex column is read as a plain block and its gap taken to nothing"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( seen.some( ( i ) => ! i.styles?.display ||",
+		"replace": "if ( seen.some( ( i ) => false ||",
+		"why": "a column whose display was not read is taken for a plain block"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"value\": \"0px\",\n\t\t\t\t\t\"note\": \"the column of price row",
+		"replace": "\"value\": \"12px\",\n\t\t\t\t\t\"note\": \"the column of price row",
+		"why": "the column's gap is written as the block's own 12px"
 	}
 ]

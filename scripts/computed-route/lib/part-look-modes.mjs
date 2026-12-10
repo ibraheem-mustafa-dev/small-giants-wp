@@ -41,12 +41,14 @@
 //                           amount are a gap
 //   from.sameRow            parts that share a row (their tops within 2px) at the widest width: `value`, else nothing
 //   from.line               a part marked by a line on one edge (an inset box-shadow offset on one axis): `value`, else nothing
+//   from.ownMargins         { part }: the part the draft draws as a plain block (neither flex nor grid) at every width: its lines are spaced by
+//                           margins of their own, so `value` (a zero gap) is written; a flex or grid part is read by the gap pairing instead
 //   from.fills              { part, against }: the part as wide (within 1px) as the widest of `against`: `value`, else nothing
 //   from.sameLook           { part, other: { surface, part }, props }: the part shares those computed values with a part another surface
 //                           of the same run read (`others`, the surface's reads): `value`, else nothing; that surface unread is a gap
-//   from.paint              { part, box, bare }: the part's own paint. A border on any side or a fill makes it a box (`box`), the
+//   from.paint              { part, box, bare, borderOnly }: the part's own paint. A border on any side or a fill makes it a box (`box`), the
 //                           bare word is `bare`; every copy must agree, an unreadable fill writes nothing (an underlined link with a
-//                           border is a box)
+//                           border is a box). `borderOnly` counts a box only when a border draws it: a fill with no border writes nothing
 //   from.arranged           { parts: [a, b], row, column }: where two parts sit at each width they are both drawn: side by side (their
 //                           boxes share a row, no overlap across) is `row`, one below the other is `column`; boxes that cross, or a
 //                           width that disagrees with another, write nothing
@@ -112,9 +114,11 @@ export function aspectOf( list ) {
 }
 
 // Whether a read's styles draw a box (a visible border on any side, or a fill) or a bare word; null when the fill cannot be read.
+// Whether any side of a box draws a border (a width above 0 and a style that is not none or hidden).
+const bordered = ( styles ) => [ 'top', 'right', 'bottom', 'left' ].some( ( s ) => parseFloat( styles?.[ `border-${ s }-width` ] ) > 0 && ! /^(none|hidden)$/.test( String( styles?.[ `border-${ s }-style` ] ?? 'none' ) ) );
+
 export function paintOf( styles ) {
-	const sides = [ 'top', 'right', 'bottom', 'left' ];
-	if ( sides.some( ( s ) => parseFloat( styles?.[ `border-${ s }-width` ] ) > 0 && ! /^(none|hidden)$/.test( String( styles?.[ `border-${ s }-style` ] ?? 'none' ) ) ) ) {
+	if ( bordered( styles ) ) {
 		return 'box';
 	}
 	const fill = String( styles?.[ 'background-color' ] ?? '' ).trim();
@@ -390,6 +394,18 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				continue;
 			}
 			evidence = `the draft's ${ rule.from.line } is marked by a line on one edge (${ shadow })`;
+		} else if ( rule.from?.ownMargins ) {
+			const { part } = rule.from.ownMargins;
+			const seen = WIDTHS.flatMap( ( w ) => ( reads[ part ]?.[ w ] || [] ).filter( drawn ) );
+			if ( ! seen.length ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
+			if ( seen.some( ( i ) => ! i.styles?.display || /flex|grid/.test( i.styles.display ) ) ) {
+				out.settings[ rule.setting ] = { code: 'notBlock' };
+				continue;
+			}
+			evidence = `the draft's ${ part } is a plain block (display ${ [ ...new Set( seen.map( ( i ) => i.styles.display ) ) ].join( ', ' ) }), so its lines space themselves by margins of their own`;
 		} else if ( rule.from?.fills ) {
 			const own = instances( reads, rule.from.fills.part )[ 0 ]?.box?.w;
 			const widths = instances( reads, rule.from.fills.against ).map( ( i ) => i.box?.w ).filter( ( w ) => w > 0 );
@@ -418,8 +434,13 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			evidence = `the draft's ${ part } shares the ${ other.surface } ${ other.part }'s ${ props.join( ', ' ) }`;
 		} else if ( rule.from?.paint ) {
-			const { part, box, bare } = rule.from.paint;
-			const seen = WIDTHS.flatMap( ( w ) => ( reads[ part ]?.[ w ] || [] ).filter( drawn ).map( ( i ) => paintOf( i.styles ) ) );
+			const { part, box, bare, borderOnly } = rule.from.paint;
+			// `borderOnly`: a box counts only when it is drawn by a border, so a fill with no border (a look the setting has a value of its
+			// own for, which a border read cannot tell) is unreadable and writes nothing.
+			const seen = WIDTHS.flatMap( ( w ) => ( reads[ part ]?.[ w ] || [] ).filter( drawn ).map( ( i ) => {
+				const paint = paintOf( i.styles );
+				return borderOnly && 'box' === paint && ! bordered( i.styles ) ? null : paint;
+			} ) );
 			if ( ! seen.length || seen.includes( null ) ) {
 				out.settings[ rule.setting ] = { code: seen.length ? 'unreadable' : 'notDrawn' };
 				continue;

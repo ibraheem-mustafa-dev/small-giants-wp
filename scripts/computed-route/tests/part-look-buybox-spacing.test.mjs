@@ -1,6 +1,6 @@
 // What Part-look reads for the buy box's spacing and picker settings (lib/part-look-modes.mjs, data/part-look-modes.json sgs/buybox):
 // the space above and beneath a rule drawn as the price row's bottom border (from.sides), the tile look of a swatch with its name
-// beneath it (from.arranged, one place only), the second caption line a term-meta key cannot hold (a gap), the size-guide link's
+// beneath it (from.arranged, one place only), the look of the options with no swatch (from.paint, border only), the column gap of a plain-block column (from.ownMargins), the second caption line a term-meta key cannot hold (a gap), the size-guide link's
 // words, its product attribute from the catalogue (from.axisOf) and its address from the page map (from.opens). Tests marked MUST FAIL
 // fail without the rule or the reader they name. Planted readings; no site, no draft.
 // Run: SGS_NO_SITE=1 node --test tests/part-look-buybox-spacing.test.mjs (from scripts/computed-route)
@@ -13,7 +13,7 @@ import { attributeAxes, evaluateModes } from '../lib/part-look-modes.mjs';
 
 const DATA = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data' );
 const MODES = JSON.parse( fs.readFileSync( path.join( DATA, 'part-look-modes.json' ), 'utf8' ) ).blocks[ 'sgs/buybox' ].rules;
-const ROWS = [ 'stockLineHairlineMargin', 'pickerSwatchStyle', 'pickerSubLabelMetaKey', 'pickerLabelLinkText', 'pickerLabelLinkAxis', 'pickerLabelLinkUrl' ].map( ( attr_name ) => ( { attr_name } ) );
+const ROWS = [ 'stockLineHairlineMargin', 'pickerSwatchStyle', 'pickerStyle', 'configColGap', 'pickerSubLabelMetaKey', 'pickerLabelLinkText', 'pickerLabelLinkAxis', 'pickerLabelLinkUrl' ].map( ( attr_name ) => ( { attr_name } ) );
 const AXES = [ { taxonomy: 'pa_size', label: 'Size' }, { taxonomy: 'pa_colour', label: 'Colour' } ];
 const run = ( reads, extra = {} ) => evaluateModes( { block: 'sgs/buybox', rules: MODES, rows: ROWS, reads, axes: AXES, opens: [ { kind: 'modal', slug: 'modal-size-guide' }, { kind: 'flow', slug: 'a-flow', buyBox: true } ], ...extra } );
 const written = ( r ) => Object.fromEntries( r.writes.map( ( w ) => [ w.attr, w.value ] ) );
@@ -51,15 +51,37 @@ const DOT = ( y, x = 10 ) => ( { key: 'd', text: '', box: box( x, y, 30, 30 ), s
 const NAME = ( y, x = 10 ) => ( { key: 'n', text: 'Gold', box: box( x, y, 30, 14 ), styles: {} } );
 
 test( 'MUST FAIL: a swatch with its name beneath it is the tile look of the swatch pickers', () => {
-	const r = run( { 'pick-dot': one( [ DOT( 10 ) ] ), 'picker-option': one( [ NAME( 50 ) ] ) } );
+	const r = run( { 'pick-swatch': one( [ DOT( 10 ) ] ), 'picker-option': one( [ NAME( 50 ) ] ) } );
 	assert.equal( written( r ).pickerSwatchStyle, 'tile' );
 } );
 
 test( 'a swatch beside its name, or an option with no swatch, writes no look (negative controls)', () => {
-	const beside = run( { 'pick-dot': one( [ DOT( 10 ) ] ), 'picker-option': one( [ NAME( 14, 50 ) ] ) } );
+	const beside = run( { 'pick-swatch': one( [ DOT( 10 ) ] ), 'picker-option': one( [ NAME( 14, 50 ) ] ) } );
 	assert.equal( written( beside ).pickerSwatchStyle, undefined );
 	assert.deepEqual( beside.settings.pickerSwatchStyle, { code: 'notPlaced' } );
 	assert.deepEqual( run( { 'picker-option': one( [ NAME( 50 ) ] ) } ).settings.pickerSwatchStyle, { code: 'notDrawn' } );
+} );
+
+// A size box: bordered with a white fill, the same with the border gone (a fill alone), and neither.
+const BOX = ( styles ) => one( [ { key: 'b', text: 'S', box: box( 10, 10, 100, 50 ), styles } ] );
+const BORDER = { 'border-top-width': '1px', 'border-top-style': 'solid', 'background-color': 'rgb(255, 255, 255)' };
+
+test( 'MUST FAIL: size boxes drawn with a border are the outlined look, drawn bare the ghost look; a fill with no border writes nothing, no boxes none', () => {
+	assert.equal( written( run( { 'picker-pill': BOX( BORDER ) } ) ).pickerStyle, 'outlined' );
+	assert.equal( written( run( { 'picker-pill': BOX( { 'background-color': 'rgba(0, 0, 0, 0)' } ) } ) ).pickerStyle, 'ghost' );
+	assert.equal( written( run( { 'picker-pill': BOX( { 'background-color': 'rgb(20, 20, 20)' } ) } ) ).pickerStyle, undefined, 'a fill alone is not told from outlined' );
+	assert.deepEqual( run( { 'picker-pill': BOX( { 'background-color': 'rgb(20, 20, 20)' } ) } ).settings.pickerStyle, { code: 'unreadable' } );
+	assert.deepEqual( run( {} ).settings.pickerStyle, { code: 'notDrawn' } );
+} );
+
+const COL = ( display ) => one( [ { key: 'c', text: 'column', box: box( 846, 392, 542, 600 ), styles: { display } } ] );
+
+test( 'MUST FAIL: a column the draft draws as a plain block spaces its lines by their own margins, so the column gap is written as nothing; a flex or grid column writes nothing here', () => {
+	assert.equal( written( run( { 'config-col': COL( 'block' ) } ) ).configColGap, '0px' );
+	assert.equal( written( run( { 'config-col': COL( 'flex' ) } ) ).configColGap, undefined );
+	assert.deepEqual( run( { 'config-col': COL( 'grid' ) } ).settings.configColGap, { code: 'notBlock' } );
+	assert.deepEqual( run( { 'config-col': one( [ { key: 'c', text: 'x', box: box( 0, 0, 10, 10 ), styles: {} } ] ) } ).settings.configColGap, { code: 'notBlock' }, 'a display the read does not hold is not a block' );
+	assert.deepEqual( run( {} ).settings.configColGap, { code: 'notDrawn' } );
 } );
 
 test( 'MUST FAIL: a second caption line under each option is a gap that says why no term-meta key holds it; none drawn, no gap', () => {

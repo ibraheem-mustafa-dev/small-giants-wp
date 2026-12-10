@@ -2734,6 +2734,16 @@
 					"perRoot": true,
 					"pick": "first"
 				},
+				"pick-swatch": {
+					"from": "pickButtons",
+					"match": {
+						"tag": [ "span" ],
+						"ownText": false,
+						"text": "none"
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
 				"pick-heading": {
 					"sameAs": "picker-label-text"
 				},
@@ -2749,6 +2759,13 @@
 						"parentOfAnchor": "pickGroups"
 					}
 				},
+				"config-col": {
+					"from": "pickGroups",
+					"self": true,
+					"match": {},
+					"rel": [ "parent", "parent" ],
+					"pick": "first"
+				},
 				"cart-actions": {
 					"from": "page",
 					"match": {
@@ -2763,7 +2780,7 @@
 						"text": "words",
 						"inside": {
 							"tag": [ "button" ],
-							"has": { "square": true, "text": "none" }
+							"has": { "tag": [ "span" ], "text": "none" }
 						}
 					},
 					"perRoot": true,
@@ -2773,7 +2790,7 @@
 					"from": "pickButtons",
 					"self": true,
 					"match": {
-						"lacks": { "square": true, "text": "none" }
+						"lacks": { "tag": [ "span" ], "text": "none" }
 					}
 				},
 				"pick-sub-label": {

@@ -79,14 +79,14 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"inside\": {\n\t\t\t\t\t\t\t\"tag\": [ \"button\" ],\n\t\t\t\t\t\t\t\"has\": { \"square\": true, \"text\": \"none\" }\n\t\t\t\t\t\t}",
+		"find": "\"inside\": {\n\t\t\t\t\t\t\t\"tag\": [ \"button\" ],\n\t\t\t\t\t\t\t\"has\": { \"tag\": [ \"span\" ], \"text\": \"none\" }\n\t\t\t\t\t\t}",
 		"replace": "\"inside\": {\n\t\t\t\t\t\t\t\"tag\": [ \"button\" ]\n\t\t\t\t\t\t}",
 		"why": "a size box's name is a tile caption"
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"lacks\": { \"square\": true, \"text\": \"none\" }",
-		"replace": "\"lacks\": { \"square\": false, \"text\": \"none\" }",
+		"find": "\"lacks\": { \"tag\": [ \"span\" ], \"text\": \"none\" }",
+		"replace": "\"lacks\": { \"tag\": [ \"span\" ], \"text\": \"words\" }",
 		"why": "a tile with a swatch is a pill"
 	},
 	{
@@ -100,5 +100,29 @@
 		"find": "\"shopPart\": \"buybox-instalments\"",
 		"replace": "\"shopPart\": \"buybox-add-to-basket\"",
 		"why": "the add button is the instalments line"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"has\": { \"tag\": [ \"span\" ], \"text\": \"none\" }",
+		"replace": "\"has\": { \"tag\": [ \"span\" ], \"square\": true, \"text\": \"none\" }",
+		"why": "a tile whose swatch is a 4:3 block, not a square, is still a tile (the draft's colour tiles)"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"lacks\": { \"tag\": [ \"span\" ], \"text\": \"none\" }",
+		"replace": "\"lacks\": { \"tag\": [ \"span\" ], \"square\": true, \"text\": \"none\" }",
+		"why": "a tile whose swatch is a 4:3 block is not a size pill"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"ownText\": false,\n\t\t\t\t\t\t\"text\": \"none\"",
+		"replace": "\"ownText\": true,\n\t\t\t\t\t\t\"text\": \"none\"",
+		"why": "the swatch of a tile has no words of its own"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"rel\": [ \"parent\", \"parent\" ]",
+		"replace": "\"rel\": [ \"parent\" ]",
+		"why": "the column is the picker group, one level too low"
 	}
 ]

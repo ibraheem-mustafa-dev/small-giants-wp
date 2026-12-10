@@ -425,11 +425,33 @@
 					"setting": "pickerSwatchStyle",
 					"from": {
 						"arranged": {
-							"parts": [ "pick-dot", "picker-option" ],
+							"parts": [ "pick-swatch", "picker-option" ],
 							"column": "tile"
 						}
 					},
-					"note": "an option that holds a swatch with its name beneath it is the picker's tile; a swatch beside its name is the block's own look, so only the stacked place is written"
+					"note": "an option that holds a swatch (a dot, or a block as wide as the option) with its name beneath it is the picker's tile; a swatch beside its name is the block's own look, so only the stacked place is written"
+				},
+				{
+					"setting": "configColGap",
+					"from": {
+						"ownMargins": {
+							"part": "config-col"
+						}
+					},
+					"value": "0px",
+					"note": "the column of price row, stock line, pickers and buttons drawn as a plain block spaces its lines by their own margins (the price row's padding, the stock line's margin, each picker's top margin), so the block's own 12px between lines is taken to nothing; a column drawn as flex or grid has its gap read by the pairing"
+				},
+				{
+					"setting": "pickerStyle",
+					"from": {
+						"paint": {
+							"part": "picker-pill",
+							"box": "outlined",
+							"bare": "ghost",
+							"borderOnly": true
+						}
+					},
+					"note": "the options of an axis with no swatch (the size boxes) drawn with a border are the picker's outlined look, drawn with neither border nor fill its ghost look; a box drawn by a fill alone is a look this cannot tell from outlined, so it writes nothing. The look Fill writes from the options row's display (tile) is replaced, since a tile is the swatch axes' look"
 				},
 				{
 					"setting": "pickerSubLabelMetaKey",
