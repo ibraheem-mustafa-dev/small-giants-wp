@@ -23,7 +23,9 @@
 //   perRoot   apply smallest and pick to each search root's matches on their own (one result per basket line, say)
 //   any       a list of locators: the first that finds something answers
 //   rel       what to return for each match: 'self' (default), 'label', 'wrapper', 'parent', { childIndex, deepest },
-//             { child: matcher, deepest }, { ancestor: matcher }, { sibling: -1 or 1, deepest }, or a list of these applied in turn
+//             { child: matcher, deepest }, { ancestor: matcher }, { climb: matcher } (the outermost ancestor that satisfies the matcher
+//             through an unbroken chain of parents each holding the element below it alone: a picture's tile), { sibling: -1 or 1, deepest },
+//             or a list of these applied in turn
 //   minCount  fewer matches than this and the part is not found
 //   fromPart  like from, a part's elements (a part found from another part: a derived locator, lib/part-look-derive.mjs)
 //   expect    each search root must hold exactly this many matches (before pick), else that root gives none: a derived locator's
@@ -554,6 +556,13 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		if ( rel.ancestor ) {
 			return ancestors( el ).find( ( a ) => test( a, rel.ancestor ) ) || null;
 		}
+		if ( rel.climb ) {
+			let cur = el;
+			while ( cur.parentElement && 'BODY' !== cur.parentElement.tagName && 1 === [ ...cur.parentElement.children ].filter( shown ).length && test( cur.parentElement, rel.climb ) ) {
+				cur = cur.parentElement;
+			}
+			return cur;
+		}
 		return null;
 	}
 
@@ -698,21 +707,27 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 	// A form control does not inherit its font: with no font family the draft's code states for it (inline, a matching rule, or
 	// `font: inherit`), its computed family is the browser's own control font, not the draft's look. '1' then, else ''.
 	const uaFont = ( el ) => ( [ 'select', 'input', 'textarea', 'button' ].includes( el.tagName.toLowerCase() ) && ! declared( el, 'font-family' ) ? '1' : '' );
-	// The side column of a two-column grid the draft splits by unequal fractions (`1.35fr 1fr`): the width the ratio gives the smaller
-	// fraction's track at this width. '' for anything else: one column, equal fractions (`1fr 1fr`), a fixed track beside a fluid one
-	// (`80px 1fr`), the larger fraction's column, or an element spanning both tracks.
+	// The width a two-column grid's track gives an element at this width, '' where the track states none: the side column of a grid
+	// the draft splits by unequal fractions (`1.35fr 1fr`), the smaller fraction's track by the ratio; or the column a grid fixes in px
+	// beside one fluid column (`96px 1fr`), the px track the element fills. '' for anything else: one column, equal fractions
+	// (`1fr 1fr`), the larger fraction's column, the fluid column beside a fixed one, or an element spanning both tracks.
 	const trackWidth = ( el ) => {
 		const p = el.parentElement;
 		if ( ! p || ! /grid/.test( styleOf( p ).display ) ) {
 			return '';
 		}
-		const fr = declared( p, 'grid-template-columns' ).trim().split( /\s+/ ).map( ( t ) => /^(\d*\.?\d+)fr$/.exec( t )?.[ 1 ] );
-		if ( 2 !== fr.length || fr.some( ( n ) => undefined === n ) || parseFloat( fr[ 0 ] ) === parseFloat( fr[ 1 ] ) ) {
+		const declaredTracks = declared( p, 'grid-template-columns' ).trim().split( /\s+/ );
+		const fr = declaredTracks.map( ( t ) => /^(\d*\.?\d+)fr$/.exec( t )?.[ 1 ] );
+		const live = styleOf( p ).gridTemplateColumns.split( /\s+/ ).filter( ( t ) => /^[\d.]+px$/.test( t ) );
+		let side;
+		if ( 2 === declaredTracks.length && 1 === declaredTracks.filter( ( t ) => /^[\d.]+px$/.test( t ) ).length && 1 === fr.filter( ( n ) => undefined !== n ).length ) {
+			side = declaredTracks.findIndex( ( t ) => /^[\d.]+px$/.test( t ) );
+		} else if ( 2 !== fr.length || fr.some( ( n ) => undefined === n ) || parseFloat( fr[ 0 ] ) === parseFloat( fr[ 1 ] ) ) {
 			return '';
+		} else {
+			side = parseFloat( fr[ 0 ] ) < parseFloat( fr[ 1 ] ) ? 0 : 1;
 		}
-		const tracks = styleOf( p ).gridTemplateColumns.split( /\s+/ ).filter( ( t ) => /^[\d.]+px$/.test( t ) );
-		const side = parseFloat( fr[ 0 ] ) < parseFloat( fr[ 1 ] ) ? 0 : 1;
-		const own = Math.abs( parseFloat( tracks[ side ] ) - box( el ).width ) < 1 ? tracks[ side ] : null;
+		const own = Math.abs( parseFloat( live[ side ] ) - box( el ).width ) < 1 ? live[ side ] : null;
 		return own ? `${ Math.round( parseFloat( own ) * 10 ) / 10 }px` : '';
 	};
 	// The gap a stack puts between its copies: the parent's row gap, when the parent lays its children out in a column (a flex column) or

@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "while ( cur.parentElement && 'BODY' !== cur.parentElement.tagName && 1 === [ ...cur.parentElement.children ].filter( shown ).length && test( cur.parentElement, rel.climb ) ) {",
+		"replace": "while ( false ) {",
+		"why": "no climb: the picture inside the tile is the thumbnail"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "1 === [ ...cur.parentElement.children ].filter( shown ).length && test( cur.parentElement, rel.climb )",
+		"replace": "test( cur.parentElement, rel.climb )",
+		"why": "a parent that holds a second shown child is climbed to"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "1 === [ ...cur.parentElement.children ].filter( shown ).length && test( cur.parentElement, rel.climb )",
+		"replace": "1 === [ ...cur.parentElement.children ].filter( shown ).length",
+		"why": "any lone-child parent is climbed to, square or not"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "'BODY' !== cur.parentElement.tagName && 1 === [",
+		"replace": "1 === [",
+		"why": "the climb may reach the body"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "side = declaredTracks.findIndex( ( t ) => /^[\\d.]+px$/.test( t ) );",
+		"replace": "return '';",
+		"why": "a fixed px column beside a fluid one states no track"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "side = declaredTracks.findIndex( ( t ) => /^[\\d.]+px$/.test( t ) );",
+		"replace": "side = 0;",
+		"why": "the first column is always the fixed one"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "2 === declaredTracks.length && 1 === declaredTracks.filter( ( t ) => /^[\\d.]+px$/.test( t ) ).length && 1 === fr.filter( ( n ) => undefined !== n ).length",
+		"replace": "declaredTracks.some( ( t ) => /^[\\d.]+px$/.test( t ) )",
+		"why": "any grid with a px column, three columns and two fixed columns included, gives the track"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "Math.abs( parseFloat( live[ side ] ) - box( el ).width ) < 1",
+		"replace": "true",
+		"why": "the element in the fluid column is given the fixed column's width"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"climb\": {\n\t\t\t\t\t\t\t\"square\": true\n\t\t\t\t\t\t}",
+		"replace": "\"ancestor\": {\n\t\t\t\t\t\t\t\"square\": false\n\t\t\t\t\t\t}",
+		"why": "the thumbnail locator names no climb"
+	}
+]

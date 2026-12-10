@@ -1931,7 +1931,12 @@
 						"square": true
 					},
 					"perRoot": true,
-					"pick": "first"
+					"pick": "first",
+					"rel": {
+						"climb": {
+							"square": true
+						}
+					}
 				},
 				"item-name": {
 					"from": "lines",
