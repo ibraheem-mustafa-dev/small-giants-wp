@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 48
-spec_version: "0.6.19"
+spec_version: "0.6.20"
 title: "Cloning system: Claude Design handoff to a working SGS site"
 project: small-giants-wp
 created: 2026-10-11
@@ -11,7 +11,7 @@ status_history:
   - "2026-12-10: v0.6.17, a node is judged against what reaches it from where it is mounted: a header's mega panel against what its menu item passes it, a child block against what the block above it paints on its text (FR-48-117, EC-057)."
   - "2026-12-10: v0.6.18, the cart's Remove height and item-link rule are settings the route writes from the draft (keepInitial locators), the close glyph's size is read from its ink, and the draft's add-to-bag message is read into the toast tokens and words (FR-48-87; Eye Care EC-029, EC-022, EC-027)."
   - "2026-12-10: v0.6.14, the basket drawer reads what the draft draws round a thing, not the thing alone: a drawing under an out-of-flow part is not the in-flow drawing's target (FR-48-6), a border colour is the drawn side's, a basket line's thumbnail is its tile and a px grid column its track, and a part held by another part writes none of the box paint the holder writes (FR-48-87; Eye Care EC-023, EC-028, EC-029)."
-  - "2026-12-10: v0.6.19, the shop look reads the buy box's spacing (price row margin, picker group, label and option gaps, the button gap, the hairline margin), its tile swatch style, the style of the options with no swatch, the column's gap and the size-guide link's words, attribute and address, and locates the instalments line as a shop part (Eye Care product page)."
+  - "2026-12-10: v0.6.20, the shop look reads the buy box's spacing (price row margin, picker group, label and option gaps, the button gap, the hairline margin), its tile swatch style, the style of the options with no swatch, the column's gap and the size-guide link's words, attribute and address, and locates the instalments line as a shop part (Eye Care product page)."
   - "2026-12-10: v0.6.14, the buy box takes the draft's stock line as its own (showStockStatus, stockLinePosition), the shop look reads its price type, picker label, chosen value, size-guide link and the line under the price, and a stacked flow opener and Add to Cart set cartActionsLayout (Eye Care EC-111 to EC-119)."
   - "2026-12-10: v0.6.15, a part drawn as the root's own box takes the draft's size through its size setting (FR-48-8, EC-019), and the inventory gives a drawer's mounted items the open trigger and one list record with a stagger (FR-48-25, EC-013)."
   - "2026-12-10: v0.6.16, a tab's panel the draft shows only while its tab is chosen reaches the inventory, the skeleton and Fill (FR-48-6), and the product page's texts that differ product to product are bound, not frozen at one product (FR-48-116)."
