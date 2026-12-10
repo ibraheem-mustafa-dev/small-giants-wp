@@ -58,5 +58,59 @@
 		"find": "const recordedFor = ( ids ) => [].concat( ids ).some( ( id ) => ( spec.shopParts?.[ id ] || [] ).length );",
 		"replace": "const recordedFor = ( ids ) => true;",
 		"why": "the record's silence is read as a name"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"price\": {\n\t\t\t\t\t\"sameAs\": \"price\"\n\t\t\t\t},\n\t\t\t\t\"price-row\"",
+		"replace": "\"price-row\"",
+		"why": "the buy box has no price part, so its price type settings read nothing"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"price\": {\n\t\t\t\t\t\"sameAs\": \"price\"\n\t\t\t\t},\n\t\t\t\t\"price-row\"",
+		"replace": "\"price\": {\n\t\t\t\t\t\"sameAs\": \"rrpPrice\"\n\t\t\t\t},\n\t\t\t\t\"price-row\"",
+		"why": "the struck RRP is read as the current price"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"control\": false,\n\t\t\t\t\t\t\"echoesAnchor\": \"pickButtons\"",
+		"replace": "\"control\": false",
+		"why": "a hint beside a picker's label (Up to 3) is read as the chosen value"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"picker-label-text\": {\n\t\t\t\t\t\"any\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"from\": \"pickerLabelRow\",\n\t\t\t\t\t\t\t\"self\": true,",
+		"replace": "\"picker-label-text\": {\n\t\t\t\t\t\"any\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"from\": \"pickerLabelRow\",\n\t\t\t\t\t\t\t\"self\": false,",
+		"why": "a label that is the row's own words is no longer found (the row is searched inside only)"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"perRoot\": true,\n\t\t\t\t\t\t\t\"pick\": \"first\"\n\t\t\t\t\t\t},\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"from\": \"pickerLabelRow\",\n\t\t\t\t\t\t\t\"match\"",
+		"replace": "\"perRoot\": true,\n\t\t\t\t\t\t\t\"pick\": \"first\"\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"picker-label-text-unused\": {\n\t\t\t\t\t\"any\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"from\": \"pickerLabelRow\",\n\t\t\t\t\t\t\t\"match\"",
+		"why": "a label that sits inside a row beside a value or a link is no longer found (only the row's own words are)"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"followsAnchor\": \"priceRow\",\n\t\t\t\t\t\t\"beforeAnchor\": \"stockLine\"",
+		"replace": "\"followsAnchor\": \"priceRow\",\n\t\t\t\t\t\t\"afterAnchor\": \"stockLine\"",
+		"why": "a rule after the stock line is read as the line under the price"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"price-row-rule\": {\n\t\t\t\t\t\"from\": \"priceRow\",\n\t\t\t\t\t\"self\": true,\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"rule\": true",
+		"replace": "\"price-row-rule\": {\n\t\t\t\t\t\"from\": \"priceRow\",\n\t\t\t\t\t\"self\": true,\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"rule\": false",
+		"why": "the price row's own bottom border is no longer the line under the price"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( m.echoesAnchor && ! ( textOf( el )",
+		"replace": "if ( false && ! ( textOf( el )",
+		"why": "the echo test is skipped, so any words in a label row are the chosen value"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"price-row-rule\": {\n\t\t\t\t\t\"from\": \"priceRow\",\n\t\t\t\t\t\"self\": true,",
+		"replace": "\"price-row-rule\": {\n\t\t\t\t\t\"from\": \"priceRow\",\n\t\t\t\t\t\"self\": false,",
+		"why": "the price row is searched inside for a rule instead of being the rule itself"
 	}
 ]

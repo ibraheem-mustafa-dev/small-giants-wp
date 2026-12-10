@@ -34,5 +34,53 @@
 		"find": "\"loose-price\"\n\t\t\t\t\t],\n\t\t\t\t\t\"neighbours\": [\n\t\t\t\t\t\t\"add-to-cart\"\n\t\t\t\t\t],",
 		"replace": "\"loose-price\"\n\t\t\t\t\t],",
 		"why": "a failed read turns the price row off"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"flow-opener\",\n\t\t\t\t\t\t\t\t\"add-to-cart\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"row\": \"row\",\n\t\t\t\t\t\t\t\"column\": \"stacked\"",
+		"replace": "\"flow-opener\",\n\t\t\t\t\t\t\t\t\"add-to-cart\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"row\": \"row\",\n\t\t\t\t\t\t\t\"column\": \"row\"",
+		"why": "buttons one above the other are written as side by side"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"flow-opener\",\n\t\t\t\t\t\t\t\t\"add-to-cart\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"row\": \"row\",\n\t\t\t\t\t\t\t\"column\": \"stacked\"",
+		"replace": "\"flow-opener\",\n\t\t\t\t\t\t\t\t\"add-to-cart\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"row\": \"stacked\",\n\t\t\t\t\t\t\t\"column\": \"stacked\"",
+		"why": "buttons side by side are written as stacked"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"flow-opener\",\n\t\t\t\t\t\t\t\t\"add-to-cart\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"row\": \"row\",\n\t\t\t\t\t\t\t\"column\": \"stacked\"",
+		"replace": "\"add-to-cart\",\n\t\t\t\t\t\t\t\t\"add-to-cart\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"row\": \"row\",\n\t\t\t\t\t\t\t\"column\": \"stacked\"",
+		"why": "Add to Cart is placed against itself and the opener is never compared"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"stockLineHairline\",\n\t\t\t\t\t\"value\": true,\n\t\t\t\t\t\"whenFound\": \"stock-hairline\"",
+		"replace": "\"setting\": \"stockLineHairline\",\n\t\t\t\t\t\"value\": false,\n\t\t\t\t\t\"whenFound\": \"stock-hairline\"",
+		"why": "the line under the price is written as off"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"stockLineHairline\",\n\t\t\t\t\t\"value\": true,\n\t\t\t\t\t\"whenFound\": \"stock-hairline\"",
+		"replace": "\"setting\": \"stockLineHairline\",\n\t\t\t\t\t\"value\": true,\n\t\t\t\t\t\"whenAbsent\": \"stock-hairline\"",
+		"why": "the hairline is turned on where the draft draws none"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"pickerShowSelectedValue\",\n\t\t\t\t\t\"value\": true,\n\t\t\t\t\t\"whenFound\": \"picker-value\"",
+		"replace": "\"setting\": \"pickerShowSelectedValue\",\n\t\t\t\t\t\"value\": false,\n\t\t\t\t\t\"whenFound\": \"picker-value\"",
+		"why": "the chosen value is written as off"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"pickerShowSelectedValue\",\n\t\t\t\t\t\"value\": true,\n\t\t\t\t\t\"whenFound\": \"picker-value\"",
+		"replace": "\"setting\": \"pickerShowSelectedValue\",\n\t\t\t\t\t\"value\": true,\n\t\t\t\t\t\"whenFound\": \"picker-label-text\"",
+		"why": "every picker with a label gets the value row, drawn or not"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"whenFound\": \"price-row-rule\"",
+		"replace": "\"whenFound\": \"price-row\"",
+		"why": "the border of the price row is not read as the hairline"
 	}
 ]

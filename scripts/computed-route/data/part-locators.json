@@ -2467,6 +2467,14 @@
 						"parentOfAnchor": "pickButtons"
 					}
 				},
+				"pickerLabelRow": {
+					"from": "pickGroups",
+					"self": true,
+					"match": {},
+					"rel": {
+						"sibling": -1
+					}
+				},
 				"addToCart": {
 					"from": "page",
 					"match": {
@@ -2485,6 +2493,18 @@
 						"parentOfAnchor": "price"
 					}
 				},
+				"stockLine": {
+					"from": "page",
+					"match": {
+						"followsAnchor": "priceRow",
+						"text": "words",
+						"childText": [
+							"none",
+							"words"
+						]
+					},
+					"pick": "first"
+				},
 				"repeatedAmounts": {
 					"from": "page",
 					"match": {
@@ -2502,6 +2522,9 @@
 				}
 			},
 			"parts": {
+				"price": {
+					"sameAs": "price"
+				},
 				"price-row": {
 					"sameAs": "priceRow"
 				},
@@ -2534,19 +2557,27 @@
 					"sameAs": "rrp-pill"
 				},
 				"stock": {
-					"from": "page",
-					"match": {
-						"followsAnchor": "priceRow",
-						"text": "words",
-						"childText": [
-							"none",
-							"words"
-						]
-					},
-					"pick": "first"
+					"sameAs": "stockLine"
 				},
 				"stock-in-stock": {
 					"sameAs": "stock"
+				},
+				"price-row-rule": {
+					"from": "priceRow",
+					"self": true,
+					"match": {
+						"rule": true
+					},
+					"pick": "first"
+				},
+				"stock-hairline": {
+					"from": "page",
+					"match": {
+						"rule": true,
+						"followsAnchor": "priceRow",
+						"beforeAnchor": "stockLine"
+					},
+					"pick": "first"
 				},
 				"savingBadge": {
 					"from": "page",
@@ -2634,12 +2665,49 @@
 					"pick": "first"
 				},
 				"picker-label-text": {
-					"from": "pickGroups",
-					"self": true,
-					"match": {},
-					"rel": {
-						"sibling": -1
-					}
+					"any": [
+						{
+							"from": "pickerLabelRow",
+							"self": true,
+							"match": {
+								"ownText": true,
+								"text": "words",
+								"control": false
+							},
+							"perRoot": true,
+							"pick": "first"
+						},
+						{
+							"from": "pickerLabelRow",
+							"match": {
+								"ownText": true,
+								"text": "words",
+								"control": false
+							},
+							"perRoot": true,
+							"pick": "first"
+						}
+					]
+				},
+				"picker-value": {
+					"from": "pickerLabelRow",
+					"match": {
+						"ownText": true,
+						"text": "words",
+						"control": false,
+						"echoesAnchor": "pickButtons"
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
+				"picker-label-link": {
+					"from": "pickerLabelRow",
+					"match": {
+						"control": true,
+						"text": "words"
+					},
+					"perRoot": true,
+					"pick": "first"
 				},
 				"pick-dot": {
 					"from": "pickButtons",

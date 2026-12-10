@@ -27,6 +27,7 @@
 	"blocks": {
 		"sgs/buybox": {
 			"add-to-cart": ".sgs-buybox .buybox__add-to-cart:not(.buybox__add-to-cart--flow-opener)",
+			"price": ".sgs-buybox .buybox__price--current",
 			"flow-opener": ".buybox__add-to-cart--flow-opener"
 		},
 		"sgs/cart": {

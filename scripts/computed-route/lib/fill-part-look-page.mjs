@@ -54,6 +54,8 @@
 // it or beside it), besideAnchor (it sits in the same row as an anchor element: they share a parent, or the anchor is one wrapper down),
 // ariaCurrent (carries aria-current, other than "false": a menu's current item), pill (a fill of its own with corners rounded to at
 // least 40% of its height: a status chip),
+// echoesAnchor (an anchor name: the element's words are the words, aria-label or title of one of that anchor's elements, so a chosen
+// value drawn beside a picker's label, "Gold" after "Colour", is found and a hint, "Up to 3", is not),
 // shopPart (an element the client's shop parts record locates for that part id: `spec.shopParts` maps an id to { dc, tpl } template
 // keys, and `spec.rootName` is the served page's own component), shopPartWhenRecorded (shopPart where the record names any element
 // for these ids, any match where it names none: a client whose record lacks the part keeps the structural read), onlyChild (the only element in its parent), hasAmount (its text holds an
@@ -415,6 +417,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			return false;
 		}
 		if ( m.lacksAnchor && anchorEls( m.lacksAnchor ).some( ( a ) => el.contains( a ) ) ) {
+			return false;
+		}
+		if ( m.echoesAnchor && ! ( textOf( el ) && anchorEls( m.echoesAnchor ).some( ( a ) => a !== el && ! a.contains( el ) && [ textOf( a ), norm( a.getAttribute( 'aria-label' ) ), norm( a.getAttribute( 'title' ) ) ].some( ( t ) => t && t.toLowerCase() === textOf( el ).toLowerCase() ) ) ) ) {
 			return false;
 		}
 		if ( undefined !== m.ariaExpanded && el.hasAttribute( 'aria-expanded' ) !== m.ariaExpanded ) {

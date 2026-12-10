@@ -272,6 +272,52 @@ test( 'MUST FAIL: where the shop parts record names the option buttons, captione
 	assert.deepEqual( none[ 'picker-label-text' ].map( ( i ) => i.text ), [ 'Photos', '1 · How many' ], 'no record entry, every repeated row of worded buttons has a label' );
 } );
 
+test( 'MUST FAIL: the buy box\'s price part is the element the shop parts record names for the price, the struck RRP beside it is not it', async () => {
+	const html = BUY( '<div><span data-dc-tpl="21" style="font-size:38px">£139</span><s>£171</s></div>' );
+	const named = { shopParts: { 'buybox-price': [ { dc: 'Product', tpl: '21' } ] }, rootName: 'Product' };
+	const r = await locateIn( html, 'buybox', named );
+	assert.deepEqual( r.price.map( ( i ) => i.text ), [ '£139' ] );
+	assert.deepEqual( r[ 'rrp-price' ].map( ( i ) => i.text ), [ '£171' ] );
+	// Negative control: a record that names no price locates no price part.
+	assert.deepEqual( ( await locateIn( html, 'buybox', { shopParts: {}, rootName: 'Product' } ) ).price, [] );
+} );
+
+test( 'MUST FAIL: a picker\'s label, chosen value and size-guide link are the words inside its label row, not the row', async () => {
+	const pill = ( t ) => `<button type="button">${ t }</button>`;
+	const row = ( inner ) => `<div style="display:flex;justify-content:space-between">${ inner }</div>`;
+	const html = BUY( `<div>${ row( '<span>Colour</span><span>Gold</span>' ) }<div>${ pill( 'Gold' ) }${ pill( 'Black' ) }</div></div><div>${ row( '<span>Size</span><button type="button">Which size am I?</button>' ) }<div>${ pill( 'S' ) }${ pill( 'M' ) }</div></div>` );
+	const r = await locateIn( html, 'buybox', { shopParts: {}, rootName: 'Product' } );
+	assert.deepEqual( r[ 'picker-label-text' ].map( ( i ) => i.text ), [ 'Colour', 'Size' ], 'the label words, not the row that also holds the value and the link' );
+	assert.deepEqual( r[ 'picker-value' ].map( ( i ) => i.text ), [ 'Gold' ], 'the words of the row that echo one of its options' );
+	assert.deepEqual( r[ 'picker-label-link' ].map( ( i ) => i.text ), [ 'Which size am I?' ] );
+	// A hint beside a label (Mama's "Up to 3, split evenly") is not a chosen value: it echoes no option.
+	const hint = await locateIn( BUY( `<div>${ row( '<span>Flavours</span><span>Up to 3, split evenly</span>' ) }<div>${ pill( 'Gold' ) }${ pill( 'Black' ) }</div></div>` ), 'buybox', { shopParts: {}, rootName: 'Product' } );
+	assert.deepEqual( hint[ 'picker-label-text' ].map( ( i ) => i.text ), [ 'Flavours' ] );
+	assert.deepEqual( hint[ 'picker-value' ], [], 'a hint is not the chosen value' );
+	// Negative control: a label row that is one element of words has no value and no link.
+	const plain = await locateIn( BUY( `<div><div>Colour</div><div>${ pill( 'Gold' ) }${ pill( 'Black' ) }</div></div>` ), 'buybox', { shopParts: {}, rootName: 'Product' } );
+	assert.deepEqual( plain[ 'picker-label-text' ].map( ( i ) => i.text ), [ 'Colour' ] );
+	assert.deepEqual( plain[ 'picker-value' ], [] );
+	assert.deepEqual( plain[ 'picker-label-link' ], [] );
+} );
+
+test( 'MUST FAIL: the line the draft draws under the price row is the border of the row or a rule between the row and the stock line, and no other rule is', async () => {
+	const named = { shopParts: { 'buybox-price': [ { dc: 'Product', tpl: '21' } ] }, rootName: 'Product' };
+	const price = ( style ) => `<div style="${ style }"><span data-dc-tpl="21">£139</span></div>`;
+	const stock = '<div style="display:flex"><span style="display:block;width:8px;height:8px"></span><span>In stock — dispatched next working day</span></div>';
+	const hairline = 'border-bottom:1px solid #ccc;padding-bottom:20px';
+	const border = await locateIn( BUY( `${ price( hairline ) }${ stock }` ), 'buybox', named );
+	assert.equal( border[ 'price-row-rule' ].length, 1, 'the price row\'s own border' );
+	assert.deepEqual( border[ 'stock-hairline' ], [], 'the row is not a rule element of its own, so no rule settings are read from it' );
+	const rule = await locateIn( BUY( `${ price( '' ) }<hr style="margin:0">${ stock }` ), 'buybox', named );
+	assert.equal( rule[ 'stock-hairline' ].length, 1, 'a rule between the row and the stock line' );
+	assert.deepEqual( rule[ 'price-row-rule' ], [] );
+	const none = await locateIn( BUY( `${ price( '' ) }${ stock }` ), 'buybox', named );
+	assert.deepEqual( [ none[ 'stock-hairline' ], none[ 'price-row-rule' ] ], [ [], [] ], 'no line' );
+	const after = await locateIn( BUY( `${ price( '' ) }${ stock }<hr style="margin:0">` ), 'buybox', named );
+	assert.deepEqual( after[ 'stock-hairline' ], [], 'a rule after the stock line is not the one under the price' );
+} );
+
 test( 'MUST FAIL: the flow opener\'s note is the opener\'s second child; an opener with its words alone has no note', async () => {
 	const opener = ( inner ) => BUY( `<button data-dc-tpl="5" type="button" style="display:flex;justify-content:space-between">${ inner }</button>` );
 	const extra = { shopParts: { 'buybox-flow-opener': [ { dc: 'Product', tpl: '5' } ] }, rootName: 'Product' };
