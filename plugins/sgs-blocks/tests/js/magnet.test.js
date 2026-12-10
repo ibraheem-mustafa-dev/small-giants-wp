@@ -285,3 +285,35 @@ describe( 'moving part (movingPart)', () => {
 		cleanup();
 	} );
 } );
+
+describe( 'followers', () => {
+	test( 'MUST FAIL: a follower takes the same pull and rest as the mover, and is cleared with it', () => {
+		const { magnet, flush } = setup();
+		const root = makeEl();
+		const label = document.createElement( 'span' );
+		const caret = document.createElement( 'span' );
+		root.append( label, caret );
+		const cleanup = magnet.registerMagnet( root, { axis: 'both', maxPull: 20, target: label, followers: [ caret ] } );
+		move( 240, 140, flush );
+		expect( px( label, '--sgs-mag-x' ) ).not.toBe( 0 );
+		expect( caret.style.getPropertyValue( '--sgs-mag-x' ) ).toBe( label.style.getPropertyValue( '--sgs-mag-x' ) );
+		expect( caret.style.getPropertyValue( '--sgs-mag-y' ) ).toBe( label.style.getPropertyValue( '--sgs-mag-y' ) );
+		expect( caret.style.getPropertyValue( '--sgs-mag-dur' ) ).toBe( label.style.getPropertyValue( '--sgs-mag-dur' ) );
+		expect( caret.hasAttribute( 'data-sgs-mag-part' ) ).toBe( false );
+		cleanup();
+		expect( caret.style.getPropertyValue( '--sgs-mag-x' ) ).toBe( '' );
+		expect( label.style.getPropertyValue( '--sgs-mag-x' ) ).toBe( '' );
+	} );
+
+	test( 'negative control: with no followers the sibling is never written', () => {
+		const { magnet, flush } = setup();
+		const root = makeEl();
+		const label = document.createElement( 'span' );
+		const caret = document.createElement( 'span' );
+		root.append( label, caret );
+		const cleanup = magnet.registerMagnet( root, { axis: 'both', maxPull: 20, target: label } );
+		move( 240, 140, flush );
+		expect( caret.style.getPropertyValue( '--sgs-mag-x' ) ).toBe( '' );
+		cleanup();
+	} );
+} );

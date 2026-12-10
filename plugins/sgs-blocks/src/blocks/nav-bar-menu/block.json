@@ -1025,7 +1025,7 @@
 			"default": false,
 			"sgs": {
 				"meaning": {
-					"what": "Makes each top-level menu item drift slightly towards the pointer, like a magnet.",
+					"what": "Makes each top-level menu item, its label and its caret together, drift slightly towards the pointer, like a magnet.",
 					"trigger": "pointer moving over a menu item",
 					"parameters": {
 						"value": {

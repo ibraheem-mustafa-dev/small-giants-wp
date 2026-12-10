@@ -85,19 +85,34 @@ if ( ! function_exists( 'sgs_nav_menu_caret_css' ) ) {
 			$css               .= $keyboard_caret_sel . '{' . $decl . '}';
 		}
 
+		// The bar's item magnet moves the label; the caret beside it takes the same pull (view.js passes it to the magnet as
+		// a follower, which writes `--sgs-mag-x/y` on it), so a label never drifts into its own caret. Only the bar's own
+		// caret, only while the item magnet is on.
+		$follows = 'sgs-nav-bar-menu' === $bem_root && ! empty( $attributes['itemMagnetEnabled'] );
+
 		// Turn timing — gated on EITHER control being set; unset keeps
 		// today's instant (untransitioned) 180-degree turn.
 		$turn_duration_raw = $attributes['submenuCaretTurnDuration'] ?? null;
 		$turn_easing_key   = (string) ( $attributes['submenuCaretTurnEasing'] ?? '' );
+		$transitions       = array();
 		if ( is_numeric( $turn_duration_raw ) || '' !== $turn_easing_key ) {
-			$turn_ms     = sgs_flat_duration_ms( $turn_duration_raw, 300 );
-			$turn_easing = sgs_motion_easing_css(
+			$turn_ms       = sgs_flat_duration_ms( $turn_duration_raw, 300 );
+			$turn_easing   = sgs_motion_easing_css(
 				$turn_easing_key,
 				(string) ( $attributes['submenuCaretTurnEasingCustom'] ?? '' ),
 				'ease'
 			);
-			$css        .= $caret_sel . '{transition:transform ' . $turn_ms . 'ms ' . $turn_easing . ';}';
-			$css        .= '@media (prefers-reduced-motion: reduce){' . $caret_sel . '{transition:none;}}';
+			$transitions[] = 'transform ' . $turn_ms . 'ms ' . $turn_easing;
+		}
+		$follow_decl = '';
+		if ( $follows ) {
+			$follow_decl   = 'translate:var(--sgs-mag-x,0px) var(--sgs-mag-y,0px);';
+			$transitions[] = 'translate var(--sgs-mag-dur,0ms) var(--sgs-mag-ease,ease-out)';
+		}
+		// One rule for the caret's transitions: two rules would each replace the other's list.
+		if ( $transitions ) {
+			$css .= $caret_sel . '{' . $follow_decl . 'transition:' . implode( ', ', $transitions ) . ';}';
+			$css .= '@media (prefers-reduced-motion: reduce){' . $caret_sel . '{transition:none;}}';
 		}
 
 		return $css;

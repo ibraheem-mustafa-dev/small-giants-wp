@@ -138,6 +138,8 @@ function currentTranslate( el ) {
  * @param {string}      [opts.returnEasing]   CSS easing for the return. Default ease-out.
  * @param {number}      [opts.followDuration] Time in ms the element takes to ease toward the pointer while tracking (0 snaps). Default 250.
  * @param {string}      [opts.followEasing]   CSS easing for that follow. Default the return easing.
+ * @param {HTMLElement}  [opts.target]        The element that moves (default `el`).
+ * @param {HTMLElement[]} [opts.followers]    Other elements that take the same pull as the mover (a nav item's caret beside its label); they get the custom properties only, no part marker.
  * @return {{apply: Function, reset: Function, invalidate: Function, destroy: Function}} The driver.
  */
 export function createMagnet( el, opts = {} ) {
@@ -175,13 +177,22 @@ export function createMagnet( el, opts = {} ) {
 		mover.setAttribute( 'data-sgs-mag-part', '' );
 	}
 
+	const movers = [
+		mover,
+		...( Array.isArray( opts.followers ) ? opts.followers : [] ).filter(
+			( f ) => f && f !== mover
+		),
+	];
+
 	const write = ( x, y, ms, ease ) => {
-		mover.style.setProperty( '--sgs-mag-x', x.toFixed( 2 ) + 'px' );
-		mover.style.setProperty( '--sgs-mag-y', y.toFixed( 2 ) + 'px' );
-		mover.style.setProperty( '--sgs-mag-dur', ms + 'ms' );
-		if ( ease ) {
-			mover.style.setProperty( '--sgs-mag-ease', ease );
-		}
+		movers.forEach( ( m ) => {
+			m.style.setProperty( '--sgs-mag-x', x.toFixed( 2 ) + 'px' );
+			m.style.setProperty( '--sgs-mag-y', y.toFixed( 2 ) + 'px' );
+			m.style.setProperty( '--sgs-mag-dur', ms + 'ms' );
+			if ( ease ) {
+				m.style.setProperty( '--sgs-mag-ease', ease );
+			}
+		} );
 		curX = x;
 		curY = y;
 	};
@@ -259,12 +270,14 @@ export function createMagnet( el, opts = {} ) {
 		reset,
 		invalidate,
 		destroy: () => {
-			[
-				'--sgs-mag-x',
-				'--sgs-mag-y',
-				'--sgs-mag-dur',
-				'--sgs-mag-ease',
-			].forEach( ( name ) => mover.style.removeProperty( name ) );
+			movers.forEach( ( m ) =>
+				[
+					'--sgs-mag-x',
+					'--sgs-mag-y',
+					'--sgs-mag-dur',
+					'--sgs-mag-ease',
+				].forEach( ( name ) => m.style.removeProperty( name ) )
+			);
 			if ( mover !== el ) {
 				mover.removeAttribute( 'data-sgs-mag-part' );
 			}

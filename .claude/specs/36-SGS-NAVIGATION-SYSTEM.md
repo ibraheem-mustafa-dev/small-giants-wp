@@ -1280,7 +1280,7 @@ Binding help text (adjust rhythm, never the distinction; never names WCAG, "cont
 
 Menu target only, at the bottom: **Current-page weight** (FR-41-29) → `itemFontWeightCurrent`, help text saying it keeps the menu usable for someone who cannot tell two colours apart.
 
-**14.9.11 "Item effects"**: `itemMagnetEnabled` ("Magnetic hover pull") sits here since Stage E3 W7 (it had its own "Effects" panel). **14.9.12 Panel "Featured"** and **14.9.13 Panel "Mega menu"** (drawer, named "Mega menu (drawer)" before W7): out of scope (§14.1.2).
+**14.9.11 "Item effects"**: `itemMagnetEnabled` ("Magnetic hover pull") sits here since Stage E3 W7 (it had its own "Effects" panel). On `sgs/nav-bar-menu` the pull moves the label and the item's own caret together (`src/blocks/nav-bar-menu/magnet-followers.js::itemCarets` passes the caret to the shared magnet as a follower, and `includes/nav-menu-caret-css.php::sgs_nav_menu_caret_css` gives it the `translate` and its follow transition beside the turn timing's), as a label that holds its caret does in a draft; a sub-item's caret in the item's panel never follows. **14.9.12 Panel "Featured"** and **14.9.13 Panel "Mega menu"** (drawer, named "Mega menu (drawer)" before W7): out of scope (§14.1.2).
 
 ### 14.10 WCAG contrast, follow-ups and comment hygiene
 

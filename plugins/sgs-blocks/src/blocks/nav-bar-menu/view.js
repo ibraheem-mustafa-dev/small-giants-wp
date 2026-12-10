@@ -50,6 +50,7 @@ import {
 } from '../../shared/nav-interactivity/current-page';
 import { initNavIndicator } from '../../shared/effects/nav-indicator';
 import { initLabelMagnet } from '../../shared/effects/label-magnet';
+import { itemCarets } from './magnet-followers';
 import initPanelMotionState from './panel-motion-state';
 import initBurgerMotionState from './burger-motion-state';
 
@@ -124,8 +125,9 @@ function initBarEffects( root ) {
 		// inside the item's own box, so the pull is naturally bounded by the
 		// item's own geometry, not an invented cap.
 		// The magnet is bound to the item's link (its whole padded box) with
-		// `engage: 'over'`, and moves only the label inside it: only the hovered
-		// item's label moves, only while the pointer is over that item.
+		// `engage: 'over'`, and moves the label inside it with the item's own caret
+		// (`followers`): only the hovered item's label and caret move, only while
+		// the pointer is over that item.
 		const strengthAttr = bar.getAttribute( 'data-magnet-strength' );
 		const strength =
 			null !== strengthAttr ? parseFloat( strengthAttr ) : NaN;
@@ -142,6 +144,7 @@ function initBarEffects( root ) {
 						...magnetOpts,
 						engage: 'over',
 						target: label,
+						followers: itemCarets( label ),
 					} )
 				);
 			}
