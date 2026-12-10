@@ -4,16 +4,20 @@
 // that path from the live block root (parity/lib/ref-trace.mjs::elementPath steps) with a draft element found inside the
 // node's own. Draft elements of the inventory no target reads are listed as unpaired, each with its proposal row.
 // Pure functions: no browser, no site, no file reads.
-import { skeletonNodes, scopeFinder, scopeSelector, BAND_WRAPPER_SLOT, LINK_ROOT_SLOT, SPACE_AFTER_SLOT } from './fill-skeleton.mjs';
+import { skeletonNodes, expandSiteInfoRows, scopeFinder, scopeSelector, BAND_WRAPPER_SLOT, LINK_ROOT_SLOT, SPACE_AFTER_SLOT } from './fill-skeleton.mjs';
 
 const tplOf = ( f ) => ( f && 'object' === typeof f && 'string' === typeof f.tpl ? f.tpl : null );
 
+// The skeleton on disk is the authored one: Fill expands each Site Info row node into its generated `sgs/icon` children
+// (lib/fill-skeleton.mjs::expandSiteInfoRows) before it numbers the nodes and prints cr-ref-<surface>-<i>, so the live page's
+// numbers are the expanded skeleton's. Numbering the authored one shifts every node after a row by the icons it generates and
+// pairs a draft element with another live block (a footer's © line with the contact column).
 // Every measuring target of a surface: [ { id, index, ref, block, slot, parent, top, draftFinder, scope, draftKey, liveRoot,
 // liveSlot } ]. `parent` is the index of the nearest ancestor node with targets (null at the top: the surface root, whose
 // position the site decides). `scope` is the index whose draft element a slot finder resolves inside (its finder already
 // rewritten with scopeFinder). Nodes without a draftRef get a target with draftFinder null: a live element with no draft.
 export function ledgerTargets( skeleton, surface ) {
-	const nodes = skeletonNodes( skeleton );
+	const nodes = skeletonNodes( expandSiteInfoRows( skeleton ) );
 	const targets = [];
 	const drawn = ( i ) => ( null === i ? null : ( nodes[ i ].targets.length ? i : drawn( nodes[ i ].parent ) ) );
 	for ( const rec of nodes ) {
@@ -34,6 +38,23 @@ export function ledgerTargets( skeleton, surface ) {
 		}
 	}
 	return targets;
+}
+
+// The class a block of this name prints on its root (a core block drops its namespace: core/group is wp-block-group).
+export const blockClassOf = ( name ) => `wp-block-${ String( name ).replace( /^core\//, '' ).replace( '/', '-' ) }`;
+
+// The pairing's own check, from a page read (lib/ledger-page.mjs::readBatchInPage, `blocks` the wp-block-* classes of the live element):
+// the targets whose live element prints another block's class than the skeleton node's block, so the number paired the draft element with
+// the wrong live block. [ { ref, block, live: [ class ] } ]; an element that prints no block class is not judged.
+export function pairingMismatches( targets, live ) {
+	const out = [];
+	targets.forEach( ( t, n ) => {
+		const l = live?.[ n ];
+		if ( t.draftFinder && '' === t.slot && l?.found && l.blocks?.length && ! l.blocks.includes( blockClassOf( t.block ) ) ) {
+			out.push( { ref: t.ref, block: t.block, live: l.blocks } );
+		}
+	} );
+	return out;
 }
 
 // The inventory elements no target names by key: [ { key, element, row, owner } ], `row` the proposal row for it (or null)

@@ -1,0 +1,170 @@
+[
+	{
+		"file": "lib/ledger-pairs.mjs",
+		"find": "skeletonNodes( expandSiteInfoRows( skeleton ) )",
+		"replace": "skeletonNodes( skeleton )",
+		"why": "the live page numbers the expanded skeleton"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "isOverlay( cfg ) ? [ { name: OPEN, state: null } ]",
+		"replace": "false ? [ { name: OPEN, state: null } ]",
+		"why": "an overlay is read open"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "( cfg?.states || [] ).slice( 1 )",
+		"replace": "( cfg?.states || [] ).slice( 0 )",
+		"why": "the first walker state is the rest, not a state of its own"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "return only ? list.filter( ( s ) => only.includes( s.name ) ) : list;",
+		"replace": "return list;",
+		"why": "--states keeps only the named states"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "! notApplicableAt( cfg, width ) && ( ! st.state?.widths",
+		"replace": "( ! st.state?.widths",
+		"why": "a width the surface cannot be opened at is not read"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "( ! st.state?.widths || st.state.widths.includes( width ) )",
+		"replace": "true",
+		"why": "a state bound to widths is read only at them"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "if ( ! surfaceState || REST === surfaceState ) {",
+		"replace": "if ( ! surfaceState ) {",
+		"why": "a rest row keeps its element state alone"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "return elementState ? `${ surfaceState } ${ elementState }` : surfaceState;",
+		"replace": "return surfaceState;",
+		"why": "an open hover row keeps both states"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "String( b.draft ) === String( r.draft ) && JSON.stringify( b.live ) === JSON.stringify( r.live )",
+		"replace": "true",
+		"why": "a row the state changes is the state's"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "const factKey = ( r ) => JSON.stringify( [ r.id, r.key, r.pseudo ?? null, r.state ?? null, r.width ] );",
+		"replace": "const factKey = ( r ) => JSON.stringify( [ r.id, r.key, r.pseudo ?? null, r.state ?? null ] );",
+		"why": "the same row at another width is another row"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "\t\t\t\tthrow new Error( `a declared state step is clickText, click, hover or wait: ${ JSON.stringify( step ) }` );",
+		"replace": "\t\t\t\tcontinue;",
+		"why": "a step that names no helper call is refused"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "stepsAct( d.draftSteps || both )",
+		"replace": "stepsAct( both )",
+		"why": "draftSteps replace steps on the draft side"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "stepsAct( d.liveSteps || both )",
+		"replace": "stepsAct( both )",
+		"why": "liveSteps replace steps on the live side"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "if ( ! d?.name || REST === d.name || OPEN === d.name ) {",
+		"replace": "if ( ! d?.name ) {",
+		"why": "a declared state cannot be named as a read of its own"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "\t\tif ( isOverlay( cfg ) ) {\n\t\t\t// Both sides",
+		"replace": "\t\tif ( false ) {\n\t\t\t// Both sides",
+		"why": "an overlay is opened before its state runs"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "\t\tif ( st.state?.[ side ] ) {\n\t\t\tawait st.state[ side ]( h );",
+		"replace": "\t\tif ( false ) {\n\t\t\tawait st.state[ side ]( h );",
+		"why": "the state's action runs on its side"
+	},
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "const acted = act ? await act( page ) : null;",
+		"replace": "const acted = null;",
+		"why": "the state is entered before the read"
+	},
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "\t\tif ( prime?.length ) {\n\t\t\tawait primeLive( page, prime, url );",
+		"replace": "\t\tif ( false ) {\n\t\t\tawait primeLive( page, prime, url );",
+		"why": "a basket page is primed before it loads"
+	},
+	{
+		"file": "lib/ledger-hover.mjs",
+		"find": "( ! it.self && !! el.closest( s ) )",
+		"replace": "!! el.closest( s )",
+		"why": "a default hover reaches an element by its own rule only"
+	},
+	{
+		"file": "lib/ledger-hover.mjs",
+		"find": "if ( ! r.ruled || ! r.shown ) {",
+		"replace": "if ( ! r.ruled ) {",
+		"why": "an element not drawn is never hovered"
+	},
+	{
+		"file": "lib/ledger-hover.mjs",
+		"find": "shown: el.getClientRects().length > 0 };",
+		"replace": "shown: true };",
+		"why": "a hidden element reads as hidden"
+	},
+	{
+		"file": "lib/ledger-hover.mjs",
+		"find": "if ( t.draftFinder && ! plan.has( n ) ) {",
+		"replace": "if ( t.draftFinder ) {",
+		"why": "a target a setting hovers keeps its own plan"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "return ! ( b && String( b.draft )",
+		"replace": "return true || ( b && String( b.draft )",
+		"why": "a row the rest read shows is left to that read"
+	},
+	{
+		"file": "lib/ledger-pairs.mjs",
+		"find": "! l.blocks.includes( blockClassOf( t.block ) )",
+		"replace": "false",
+		"why": "a node whose live block is another block is reported"
+	},
+	{
+		"file": "lib/ledger-pairs.mjs",
+		"find": "'' === t.slot && l?.found && l.blocks?.length &&",
+		"replace": "l?.found && l.blocks?.length &&",
+		"why": "a slot is not a block root"
+	},
+	{
+		"file": "lib/ledger-pairs.mjs",
+		"find": "'' === t.slot && l?.found && l.blocks?.length &&",
+		"replace": "'' === t.slot && l?.found &&",
+		"why": "an element that prints no block class is not judged"
+	},
+	{
+		"file": "lib/ledger-pairs.mjs",
+		"find": "String( name ).replace( /^core\\//, '' )",
+		"replace": "String( name )",
+		"why": "a core block drops its namespace"
+	},
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "blocks: [ ...el.classList ].filter( ( c ) => /^wp-block-/.test( c ) ),",
+		"replace": "blocks: [],",
+		"why": "the live element's block classes are read"
+	}
+]

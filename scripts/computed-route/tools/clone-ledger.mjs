@@ -4,6 +4,7 @@
 //   node scripts/computed-route/tools/clone-ledger.mjs <client> --surface <slug> --site <scratch copy | http address>
 //        [--records <build dir>] [--fill <fill run dir>] [--out <dir>] [--widths 375,768,1440]
 //        [--draft-url <url>] [--live-url <url>] [--route <draft route>] [--build-diff <wp-build-page diff file>]
+//        [--config <ledger-run.json>] [--states a,b] [--no-states] [--prime-site <scratch copy address> | --no-prime] [--no-hover]
 //        [--run <run.jsonl> | --no-run]
 // --records: the client's build folder holding skeleton/, qa/fill/, qa/apply/ and surfaces.json (default
 // sites/<client>/build of this checkout); the draft is served from that checkout's handoff folder unless --draft-url names
@@ -28,7 +29,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { ledgerTargets, unpairedDraft, builtAttributes, refsOfContent, applyIndex } from '../lib/ledger-pairs.mjs';
+import { ledgerTargets, unpairedDraft, builtAttributes, refsOfContent, applyIndex, pairingMismatches } from '../lib/ledger-pairs.mjs';
 import { readPage } from '../lib/ledger-page.mjs';
 import { pairDiffs, paintsOf, TOLERANCE } from '../lib/ledger-diff.mjs';
 import { stageOf, fillIndex, unpairedStage } from '../lib/ledger-stage.mjs';
@@ -48,6 +49,8 @@ import { LOOK_PROPS } from '../lib/ledger-page.mjs';
 import { sameValue } from '../../parity/lib/compare.mjs';
 import { withRoute } from '../lib/fill-open.mjs';
 import { readTargets, targetOf, siteUrl, SCRATCH_NAME } from '../lib/site-targets.mjs';
+import { loadWalkerConfig, surfaceStates, stateAt, stateAct, composeState, stateOnly, notApplicableAt, REST } from '../lib/ledger-states.mjs';
+import { defaultHoverPlan } from '../lib/ledger-hover.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../../..' );
@@ -107,6 +110,21 @@ const report = readJson( path.join( fillDir, 'fill-report.json' ) );
 const filled = readJson( path.join( fillDir, 'filled.tree.json' ) );
 const applyPlan = maybe( path.join( records, 'qa', 'apply', `${ surface }.plan.json` ) );
 const notes = [ `records ${ records }; Fill run ${ path.basename( fillDir ) }; apply plan ${ applyPlan ? 'read' : 'none' }` ];
+// The walker config the Fill run wrote (lib/ledger-states.mjs): the states, the overlay's openers, the basket's prime and the pages each side is read at. --no-states reads the page at rest only.
+const cfg = argv.includes( '--no-states' ) ? null : await loadWalkerConfig( fillDir, surface );
+const onlyStates = flag( '--states' )?.split( ',' ) ?? null;
+// The client's ledger run config (qa/ledger-run.json, or --config): the states it declares for this surface (lib/ledger-states.mjs::declaredStates).
+const runConfig = maybe( flag( '--config' ) ? path.resolve( flag( '--config' ) ) : path.join( records, 'qa', 'ledger-run.json' ) );
+const states = surfaceStates( cfg, { only: onlyStates, declared: argv.includes( '--no-states' ) ? [] : runConfig?.surfaces?.[ surface ]?.states ?? [] } );
+const prime = argv.includes( '--no-prime' ) ? null : ( cfg?.live?.prime?.length ? cfg.live.prime : null );
+// Priming posts a product into a basket, which WooCommerce keeps as a session row in the site's database: a surface that needs one is read
+// only on a scratch copy made for it (--prime-site <address>, scratch-mirror.sh create), never on the copy the other surfaces are read on.
+const primeSite = flag( '--prime-site' );
+if ( prime && ! primeSite ) {
+	console.error( `${ surface } needs a basket (the walker config primes the live side with a product), and priming writes a session to the site: pass --prime-site <a scratch copy's address>, or --no-prime to read it with an empty basket` );
+	process.exit( 3 );
+}
+notes.push( cfg ? `walker config ${ surface }.fill-base.mjs: states read ${ states.map( ( x ) => x.name ).join( ', ' ) }${ prime ? `; live basket primed with ${ prime.length } entr${ 1 === prime.length ? 'y' : 'ies' }` : '' }` : 'no walker config: the page is read at rest only' );
 // The run ledger file the stages wrote for this Fill run.
 const runFile = argv.includes( '--no-run' ) ? null : ( flag( '--run' ) ? path.resolve( flag( '--run' ) ) : findRunLedger( records, surface, path.basename( fillDir ) ) );
 const runRows = readRunLedger( runFile );
@@ -137,7 +155,10 @@ base = base.replace( /\/+$/, '' );
 const pageMap = maybe( path.join( records, 'page-map.json' ) ) || [];
 // The page the surface is: its page-map row by post id (a header, footer or drawer is no page and is read on the home page).
 const pageRow = entry.target?.postId ? pageMap.find( ( r ) => r.id === entry.target.postId && [ 'page', 'post' ].includes( r.postType ) ) : null;
-const liveUrl = flag( '--live-url' ) || ( pageRow && 'home' !== pageRow.route ? `${ base }/${ pageRow.slug }/` : `${ base }/` );
+// The page each side is read at: --live-url, else the walker config's (a checkout, the order confirmation, a named product), else the page-map's.
+const liveBase = prime ? primeSite.replace( /\/+$/, '' ) : base;
+const cfgLive = cfg?.live?.url && /^https?:/.test( cfg.live.url ) ? `${ liveBase }${ new URL( cfg.live.url ).pathname }${ new URL( cfg.live.url ).search }` : null;
+const liveUrl = flag( '--live-url' ) || cfgLive || ( pageRow && 'home' !== pageRow.route ? `${ base }/${ pageRow.slug }/` : `${ base }/` );
 
 // The draft address.
 let served = null;
@@ -147,6 +168,11 @@ if ( ! draftUrl ) {
 	// A state-page draft (intake.json routing) has no URL for a route: its state route is the hash readPage applies; any other draft is routed by its own hash.
 	const route = flag( '--route' ) || ( pageRow && 'home' !== pageRow.route ? pageRow.route : null );
 	draftUrl = withRoute( served.url, route, maybe( path.join( records, 'intake', 'intake.json' ) )?.routing ?? null );
+	// A surface with no page route of its own (a checkout, an order confirmation) is read at the route the walker config names.
+	const cfgHash = String( cfg?.draft?.url ?? '' ).includes( '#' ) ? String( cfg.draft.url ).slice( String( cfg.draft.url ).indexOf( '#' ) ) : '';
+	if ( ! route && cfgHash ) {
+		draftUrl = `${ served.url.split( '#' )[ 0 ] }${ cfgHash }`;
+	}
 }
 notes.push( `draft ${ draftUrl }; live ${ liveUrl }` );
 
@@ -180,12 +206,22 @@ const hoverItems = [ ...hovers ].map( ( [ n, h ] ) => ( { n, ...h } ) );
 
 const { chromium } = await loadChromium();
 const browser = await chromium.launch();
-const reads = {};
+// The hover reads at a width: the settings' hovers at every width, and (a desktop width, where a pointer hovers) every other paired element a :hover rule reaches.
+const defaultHovers = withHover ? defaultHoverPlan( targets, hovers ) : new Map();
+const hoverItemsAt = ( w ) => ( w >= 1024 ? [ ...hoverItems, ...[ ...defaultHovers ].map( ( [ n, h ] ) => ( { n, ...h } ) ) ] : hoverItems );
+// Each state's reads: { st, widths, reads: { [width]: { draft, live } } }.
+const stateReads = [];
 try {
-	for ( const w of widths ) {
-		const t0 = Date.now();
-		reads[ w ] = { draft: await readPage( browser, draftUrl, w, draftItems, { hover: hoverItems } ), live: await readPage( browser, liveUrl, w, liveItems, { hover: hoverItems } ) };
-		console.error( `read ${ w }: ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
+	for ( const st of states ) {
+		const stWidths = widths.filter( ( w ) => stateAt( cfg, st, w ) );
+		const reads = {};
+		for ( const w of stWidths ) {
+			const t0 = Date.now();
+			const opts = ( side ) => ( { hover: hoverItemsAt( w ), act: stateAct( { cfg, st, side } ), ...( 'live' === side && prime ? { prime } : {} ) } );
+			reads[ w ] = { draft: await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) ), live: await readPage( browser, st.live ? `${ base }${ st.live }` : liveUrl, w, liveItems, opts( 'live' ) ) };
+			console.error( `read ${ REST === st.name ? '' : `${ st.name } ` }${ w }: ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
+		}
+		stateReads.push( { st, widths: stWidths, reads } );
 	}
 } finally {
 	await browser.close();
@@ -209,61 +245,101 @@ const ctx = {
 const rootOf = new Map( targets.map( ( t, n ) => [ t, n ] ).filter( ( [ t ] ) => '' === t.slot ).map( ( [ t, n ] ) => [ t.index, n ] ) );
 const parentOf = ( index ) => targets.find( ( t ) => t.index === index && '' === t.slot )?.parent ?? null;
 const liveSel = ( t ) => `${ t.liveRoot }${ t.slot ? ` > ${ t.slot }` : '' }`;
-let raw = [];
 const lacks = new Map();
 const paintMissing = new Set();
 const hoverFailed = [];
-for ( const w of widths ) {
-	const { draft, live } = reads[ w ];
-	// Each target's live read on the parts its block paints (lib/ledger-paint.mjs::paintedRead): the enclosing pair's place
-	// is read the same way, so a slot's place is measured inside the part that stands for its node.
-	const paintedAll = targets.map( ( t, n ) => paintedRead( live[ n ], new Map( [ ...new Set( [ ...moves[ n ].values() ].map( ( x ) => x.slot ) ) ].map( ( slot ) => [ slot, live[ `${ n }@${ slot }` ] ] ) ), moves[ n ] ) );
-	targets.forEach( ( t, n ) => {
-		// A slot target whose node has no root target of its own (the root is a link root or band wrapper the skeleton folds away) has no enclosing pair to place it in: it is compared on its own.
-		const pn = null === t.parent ? null : ( ( t.slot ? rootOf.get( t.index ) : rootOf.get( t.parent ) ) ?? null );
-		const d = t.draftFinder ? draft[ n ] : undefined;
-		const painted = paintedAll[ n ];
-		const l = painted.read;
-		painted.missing.forEach( ( slot ) => paintMissing.add( `${ t.ref } ${ slot }` ) );
-		if ( ! t.draftFinder ) {
-			if ( l?.found && l.shown ) {
-				raw.push( { id: t.id, index: t.index, ref: t.ref, block: t.block, slot: t.slot, draftKey: null, kind: 'presence', key: 'element', width: w, draft: 'no draft element', live: 'present', stage: 'no-node', proof: { record: 'skeleton', why: `skeleton node ${ t.index } (${ t.block }) carries no draftRef: the route added it with no draft element`, live: { selector: liveSel( t ), box: l.snap?.box || l.box || null } } } );
+// The differences of one state's reads: the raw rows and the folded facts (one row per fact, a width each).
+function diffState( reads, stWidths ) {
+	let raw = [];
+	for ( const w of stWidths ) {
+		const { draft, live } = reads[ w ];
+		// Each target's live read on the parts its block paints (lib/ledger-paint.mjs::paintedRead): the enclosing pair's place
+		// is read the same way, so a slot's place is measured inside the part that stands for its node.
+		const paintedAll = targets.map( ( t, n ) => paintedRead( live[ n ], new Map( [ ...new Set( [ ...moves[ n ].values() ].map( ( x ) => x.slot ) ) ].map( ( slot ) => [ slot, live[ `${ n }@${ slot }` ] ] ) ), moves[ n ] ) );
+		targets.forEach( ( t, n ) => {
+			// A slot target whose node has no root target of its own (the root is a link root or band wrapper the skeleton folds away) has no enclosing pair to place it in: it is compared on its own.
+			const pn = null === t.parent ? null : ( ( t.slot ? rootOf.get( t.index ) : rootOf.get( t.parent ) ) ?? null );
+			const d = t.draftFinder ? draft[ n ] : undefined;
+			const painted = paintedAll[ n ];
+			const l = painted.read;
+			painted.missing.forEach( ( slot ) => paintMissing.add( `${ t.ref } ${ slot }` ) );
+			if ( ! t.draftFinder ) {
+				if ( l?.found && l.shown ) {
+					raw.push( { id: t.id, index: t.index, ref: t.ref, block: t.block, slot: t.slot, draftKey: null, kind: 'presence', key: 'element', width: w, draft: 'no draft element', live: 'present', stage: 'no-node', proof: { record: 'skeleton', why: `skeleton node ${ t.index } (${ t.block }) carries no draftRef: the route added it with no draft element`, live: { selector: liveSel( t ), box: l.snap?.box || l.box || null } } } );
+				}
+				return;
 			}
-			return;
-		}
-		const diffs = pairDiffs( d, l, null === pn ? null : draft[ pn ], null === pn ? null : paintedAll[ pn ].read );
-		const hd = draft.__hover?.[ n ];
-		const hl = live.__hover?.[ n ];
-		diffs.push( ...hoverDiffs( hd, hl, ( p, a, b ) => sameValue( p, String( a ), String( b ), TOLERANCE.px ) ) );
-		if ( hd?.why || hl?.why ) {
-			hoverFailed.push( `${ t.ref }${ t.slot ? ` ${ t.slot }` : '' } at ${ w }: ${ hd?.why || hl?.why }` );
-		}
-		const inv = t.draftKey ? ctx.inventory.get( t.draftKey ) : null;
-		const outOfFlow = [ d, l ].every( ( x ) => [ 'absolute', 'fixed' ].includes( x?.snap?.styles?.position ) );
-		for ( const df of diffs ) {
-			if ( inv && 'style' === df.kind && ! df.pseudo && ! df.state && undefined === inv.resolved?.[ w ]?.[ df.key ] ) {
-				lacks.set( df.key, ( lacks.get( df.key ) || 0 ) + 1 );
+			const diffs = pairDiffs( d, l, null === pn ? null : draft[ pn ], null === pn ? null : paintedAll[ pn ].read );
+			const hd = draft.__hover?.[ n ];
+			const hl = live.__hover?.[ n ];
+			diffs.push( ...hoverDiffs( hd, hl, ( p, a, b ) => sameValue( p, String( a ), String( b ), TOLERANCE.px ) ) );
+			if ( hd?.why || hl?.why ) {
+				hoverFailed.push( `${ t.ref }${ t.slot ? ` ${ t.slot }` : '' } at ${ w }: ${ hd?.why || hl?.why }` );
 			}
-			const on = df.pseudo || df.state ? null : ( painted.paintedOn.get( df.key ) ?? ( painted.boxOn && [ 'w', 'h', 'x', 'y' ].includes( df.key ) ? painted.boxOn : null ) );
-			const liveAt = { selector: null === on ? liveSel( t ) : `${ t.liveRoot } ${ on }`, ...( null === on ? {} : { paintedOn: on } ), box: ( null === on ? l : live[ `${ n }@${ on }` ] )?.snap?.box || l?.box || null, value: df.live, ...( t.top ? { parent: l?.parent || null } : {} ) };
-			const derived = stageOf( { ...df, width: w }, t, { ...ctx, live: liveAt } );
-			const run = runIdx && ! df.pseudo ? stageFromRun( rowsForDiff( runIdx, { ref: t.ref, slot: t.slot, paintedOn: on, draftKey: t.draftKey, key: df.key, state: df.state } ), df.key ) : null;
-			const stage = run?.stage ?? derived.stage;
-			const proof = run ? runProof( run.row, liveAt ) : derived.proof;
-			raw.push( { id: t.id, index: t.index, ref: t.ref, block: t.block, slot: t.slot, draftKey: t.draftKey, kind: df.kind, key: df.key, ...( runIdx ? { derivedStage: derived.stage, runStage: run?.stage ?? null } : {} ), ...( df.pseudo ? { pseudo: df.pseudo } : {} ), ...( df.state ? { state: df.state } : {} ), ...( null === on ? {} : { paintedOn: on } ), ...( l?.byPart ? { byPart: true } : {} ), ...( outOfFlow ? { outOfFlow } : {} ), selector: liveAt.selector, ...( liveAt.box ? { box: liveAt.box } : {} ), width: w, draft: df.draft, live: df.live, stage, proof } );
-		}
-	} );
+			const inv = t.draftKey ? ctx.inventory.get( t.draftKey ) : null;
+			const outOfFlow = [ d, l ].every( ( x ) => [ 'absolute', 'fixed' ].includes( x?.snap?.styles?.position ) );
+			for ( const df of diffs ) {
+				if ( inv && 'style' === df.kind && ! df.pseudo && ! df.state && undefined === inv.resolved?.[ w ]?.[ df.key ] ) {
+					lacks.set( df.key, ( lacks.get( df.key ) || 0 ) + 1 );
+				}
+				const on = df.pseudo || df.state ? null : ( painted.paintedOn.get( df.key ) ?? ( painted.boxOn && [ 'w', 'h', 'x', 'y' ].includes( df.key ) ? painted.boxOn : null ) );
+				const liveAt = { selector: null === on ? liveSel( t ) : `${ t.liveRoot } ${ on }`, ...( null === on ? {} : { paintedOn: on } ), box: ( null === on ? l : live[ `${ n }@${ on }` ] )?.snap?.box || l?.box || null, value: df.live, ...( t.top ? { parent: l?.parent || null } : {} ) };
+				const derived = stageOf( { ...df, width: w }, t, { ...ctx, live: liveAt } );
+				const run = runIdx && ! df.pseudo ? stageFromRun( rowsForDiff( runIdx, { ref: t.ref, slot: t.slot, paintedOn: on, draftKey: t.draftKey, key: df.key, state: df.state } ), df.key ) : null;
+				const stage = run?.stage ?? derived.stage;
+				const proof = run ? runProof( run.row, liveAt ) : derived.proof;
+				raw.push( { id: t.id, index: t.index, ref: t.ref, block: t.block, slot: t.slot, draftKey: t.draftKey, kind: df.kind, key: df.key, ...( runIdx ? { derivedStage: derived.stage, runStage: run?.stage ?? null } : {} ), ...( df.pseudo ? { pseudo: df.pseudo } : {} ), ...( df.state ? { state: df.state } : {} ), ...( null === on ? {} : { paintedOn: on } ), ...( l?.byPart ? { byPart: true } : {} ), ...( outOfFlow ? { outOfFlow } : {} ), selector: liveAt.selector, ...( liveAt.box ? { box: liveAt.box } : {} ), width: w, draft: df.draft, live: df.live, stage, proof } );
+			}
+		} );
+	}
+	const inner = innermostText( raw, parentOf );
+	raw = markFollows( inner.rows, targets );
+	if ( inner.dropped ) {
+		notes.push( `${ inner.dropped } words rows of an element whose inner paired element has its own words row were folded into the inner row` );
+	}
+	const fact = oneRowPerFact( raw );
+	if ( fact.folded ) {
+		notes.push( `${ fact.folded } rows restating another row's difference (a longhand beside its shorthand, a computed width or height beside the box, sides of one family with one stage) were folded into it (\`covers\`)` );
+	}
+	return { raw, fact };
 }
-const inner = innermostText( raw, parentOf );
-raw = markFollows( inner.rows, targets );
-if ( inner.dropped ) {
-	notes.push( `${ inner.dropped } words rows of an element whose inner paired element has its own words row were folded into the inner row` );
+let allRaw = [];
+const rows = [];
+let baseFacts = null;
+for ( const sr of stateReads ) {
+	const { raw, fact } = diffState( sr.reads, sr.widths );
+	allRaw.push( ...raw );
+	let kept = fact.rows;
+	if ( null === baseFacts ) {
+		baseFacts = fact.rows;
+	} else {
+		const only = stateOnly( kept, baseFacts );
+		kept = only.rows;
+		notes.push( `state ${ sr.st.name }: ${ only.shared } rows already shown at ${ stateReads[ 0 ].st.name } were left to that read; ${ kept.length } are the state's` );
+	}
+	// A row's state is the surface state, then the element state after it (lib/ledger-states.mjs::composeState).
+	rows.push( ...mergeWidths( kept ).map( ( r ) => {
+		const { state, ...rest } = r;
+		const composed = composeState( sr.st.name, state );
+		return composed ? { ...rest, state: composed } : rest;
+	} ) );
+	for ( const w of sr.widths ) {
+		const act = [ 'draft', 'live' ].flatMap( ( side ) => ( sr.reads[ w ][ side ].__act?.missed || [] ).map( ( m ) => `${ side } ${ m }` ) );
+		act.length && notes.push( `state ${ sr.st.name } at ${ w }: a click found nothing to press (${ act.slice( 0, 6 ).join( '; ' ) })` );
+	}
+	const closed = sr.widths.length < widths.length ? widths.filter( ( w ) => ! sr.widths.includes( w ) ).map( ( w ) => `${ w }${ notApplicableAt( cfg, w ) ? ` (${ String( notApplicableAt( cfg, w ) ).slice( 0, 80 ) })` : '' }` ) : [];
+	closed.length && notes.push( `state ${ sr.st.name } not read at ${ closed.join( ', ' ) }` );
 }
-const fact = oneRowPerFact( raw );
-if ( fact.folded ) {
-	notes.push( `${ fact.folded } rows restating another row's difference (a longhand beside its shorthand, a computed width or height beside the box, sides of one family with one stage) were folded into it (\`covers\`)` );
-}
-const rows = mergeWidths( fact.rows );
+// The pairing's own check: each node's live block is the block the skeleton names (lib/ledger-pairs.mjs::pairingMismatches); a row of a ref that fails it says so.
+const mispaired = new Map();
+stateReads.forEach( ( sr ) => sr.widths.forEach( ( w ) => pairingMismatches( targets, sr.reads[ w ].live ).forEach( ( m ) => mispaired.set( m.ref, m ) ) ) );
+rows.forEach( ( r ) => r.ref && mispaired.has( r.ref ) && ( r.mispaired = mispaired.get( r.ref ).live ) );
+mispaired.size && notes.push( `PAIRING: ${ mispaired.size } skeleton nodes are not the live block of their number (${ [ ...mispaired.values() ].slice( 0, 8 ).map( ( m ) => `${ m.ref } ${ m.block } is ${ m.live.join( ' ' ) }` ).join( '; ' ) }); their rows are marked mispaired` );
+const raw = allRaw;
+// The state the unpaired draft elements and the per-width counts below are read from: the first.
+const reads = stateReads[ 0 ].reads;
+const readWidths = stateReads[ 0 ].widths;
+const baseState = composeState( stateReads[ 0 ].st.name );
 const moved = raw.filter( ( r ) => r.paintedOn );
 notes.push( `compared on the part the block paints (lib/ledger-paint.mjs::paintSlots, slot maps in ${ cacheDir }): ${ moved.length } difference rows were read on another part than the paired element${ moved.length ? ` (${ [ ...new Set( moved.map( ( r ) => `${ r.block } ${ r.key } on ${ r.paintedOn }` ) ) ].slice( 0, 12 ).join( '; ' ) })` : '' }` );
 if ( missingSlotMaps.length ) {
@@ -280,7 +356,7 @@ if ( byPart.length ) {
 
 // Unpaired draft elements.
 const unpairedRows = unpaired.map( ( u, i ) => {
-	const shownAt = widths.filter( ( w ) => reads[ w ].draft[ `u${ i }` ]?.shown );
+	const shownAt = readWidths.filter( ( w ) => reads[ w ].draft[ `u${ i }` ]?.shown );
 	const paints = [ ...new Set( shownAt.flatMap( ( w ) => paintsOf( reads[ w ].draft[ `u${ i }` ] ) ) ) ];
 	const { stage, proof } = unpairedStage( u.row, u.owner, u.problems );
 	return { draftKey: u.key, snippet: String( u.element.snippet || '' ).slice( 0, 120 ), widths: shownAt, paints, stage, proof, box: Object.fromEntries( shownAt.map( ( w ) => [ w, reads[ w ].draft[ `u${ i }` ]?.snap?.box || reads[ w ].draft[ `u${ i }` ]?.box || null ] ) ) };
@@ -288,7 +364,7 @@ const unpairedRows = unpaired.map( ( u, i ) => {
 const painted = unpairedRows.filter( ( u ) => u.paints.length );
 for ( const u of painted ) {
 	const live = u.proof.drawnBy ? `not paired: absorbed into ${ u.proof.drawnBy.block } ${ u.proof.drawnBy.ref }, and the skeleton pairs it with no part of that block, so Fill never read its look (the block may still draw it)` : 'no live element';
-	rows.push( { id: `draft:${ u.draftKey }`, ref: null, block: u.proof.drawnBy?.block || u.proof.block || null, slot: '', draftKey: u.draftKey, kind: 'presence', key: 'element', widths: u.widths, draft: `paints ${ u.paints.join( ', ' ) }`, live, stage: u.stage, proof: u.proof } );
+	rows.push( { id: `draft:${ u.draftKey }`, ref: null, ...( baseState ? { state: baseState } : {} ), block: u.proof.drawnBy?.block || u.proof.block || null, slot: '', draftKey: u.draftKey, kind: 'presence', key: 'element', widths: u.widths, draft: `paints ${ u.paints.join( ', ' ) }`, live, stage: u.stage, proof: u.proof } );
 }
 notes.push( `${ unpairedRows.length } draft elements shown at some width are read by no target; ${ painted.length } of them paint something (a row each), ${ unpairedRows.length - painted.length } are layout-only wrappers (listed below, no row)` );
 if ( lacks.size ) {
@@ -314,6 +390,6 @@ const seconds = Math.round( ( Date.now() - started ) / 1000 );
 const out = path.resolve( flag( '--out', path.join( records, 'qa', 'ledger', surface ) ) );
 fs.mkdirSync( out, { recursive: true } );
 const fillName = path.basename( fillDir );
-fs.writeFileSync( path.join( out, 'ledger.json' ), JSON.stringify( { client, surface, site: base, liveUrl, draftUrl, widths, seconds, fillRun: fillDir, records: recordsHeld, ...( runAccount ? { run: runAccount } : {} ), summary, rows: rows.map( ( r ) => asRunRow( r, { surface, fill: fillName } ) ), unpaired: unpairedRows, notes }, null, 1 ) );
+fs.writeFileSync( path.join( out, 'ledger.json' ), JSON.stringify( { client, surface, site: base, liveUrl, draftUrl, widths, seconds, fillRun: fillDir, records: recordsHeld, ...( runAccount ? { run: runAccount } : {} ), summary, pairing: { checked: targets.filter( ( t ) => t.draftFinder && '' === t.slot ).length, mismatched: [ ...mispaired.values() ] }, rows: rows.map( ( r ) => asRunRow( r, { surface, fill: fillName } ) ), unpaired: unpairedRows, notes }, null, 1 ) );
 fs.writeFileSync( path.join( out, 'LEDGER.md' ), ledgerMarkdown( { client, surface, site: base, widths, seconds, summary, rows, unpaired: unpairedRows, notes } ) );
 console.log( `${ surface }: ${ rows.length } rows (${ Object.entries( summary.byStage ).map( ( [ s, n ] ) => `${ s } ${ n }` ).join( ', ' ) }); ${ seconds }s; ${ path.join( out, 'LEDGER.md' ) }` );

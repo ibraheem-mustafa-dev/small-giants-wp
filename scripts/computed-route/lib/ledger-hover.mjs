@@ -52,6 +52,22 @@ export function hoverPlan( targets, slotMapOf ) {
 	return plan;
 }
 
+// The properties a hover commonly moves: read on every paired element a :hover rule reaches when no setting of its block names a
+// hover look (the slot maps hold none for most blocks, so the settings' plan alone leaves a card or a link's hover unread).
+export const HOVER_PROPS = [ 'color', 'background-color', 'border-top-color', 'box-shadow', 'opacity', 'transform', 'text-decoration-line' ];
+
+// Map target position n -> { props, pseudo: {}, self: true } for each target with a draft element that `plan` (hoverPlan) leaves out;
+// `self` hovers it only where a :hover rule's own selector reaches the element (a rule on an ancestor is that ancestor's target's).
+export function defaultHoverPlan( targets, plan ) {
+	const out = new Map();
+	targets.forEach( ( t, n ) => {
+		if ( t.draftFinder && ! plan.has( n ) ) {
+			out.set( n, { props: HOVER_PROPS, pseudo: {}, self: true } );
+		}
+	} );
+	return out;
+}
+
 // A shorthand's longhands stand for it (a computed shorthand reads as one string that hides which part moved).
 function longhandsOnly( list ) {
 	const all = new Set( list );
@@ -60,7 +76,7 @@ function longhandsOnly( list ) {
 
 // In-page: for each item ({ n, props, pseudo }) on the element stamped data-ledger-n~=n, its look now and whether a :hover
 // rule reaches it (the element or an ancestor matches a :hover selector with :hover removed). Returns { [n]: { found, look,
-// ruled } }.
+// ruled, shown } }.
 export function hoverLookInPage( [ items, withRules ] ) {
 	const hoverSels = [];
 	if ( withRules ) {
@@ -97,12 +113,12 @@ export function hoverLookInPage( [ items, withRules ] ) {
 		}
 		const ruled = withRules ? hoverSels.some( ( s ) => {
 			try {
-				return el.matches( s ) || !! el.closest( s );
+				return el.matches( s ) || ( ! it.self && !! el.closest( s ) );
 			} catch {
 				return false;
 			}
 		} ) : null;
-		out[ it.n ] = { found: true, look, ruled };
+		out[ it.n ] = { found: true, look, ruled, shown: el.getClientRects().length > 0 };
 	}
 	return out;
 }
@@ -122,13 +138,14 @@ export async function readHover( page, items ) {
 		if ( ! r?.found ) {
 			continue;
 		}
-		if ( ! r.ruled ) {
+		// An element that is not drawn (a closed panel's, a hidden width's) cannot be hovered: its rest look stands.
+		if ( ! r.ruled || ! r.shown ) {
 			out[ it.n ] = { rest: r.look };
 			continue;
 		}
 		const loc = page.locator( `[data-ledger-n~="${ it.n }"]` ).first();
 		try {
-			await loc.scrollIntoViewIfNeeded( { timeout: 3000 } );
+			await loc.scrollIntoViewIfNeeded( { timeout: 1000 } );
 			await loc.evaluate( ( el ) => {
 				const b = el.getBoundingClientRect();
 				const top = document.elementFromPoint( b.left + ( b.width / 2 ), b.top + ( b.height / 2 ) );
@@ -137,7 +154,7 @@ export async function readHover( page, items ) {
 				}
 			} );
 			const before = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
-			await loc.hover( { force: true, timeout: 3000 } );
+			await loc.hover( { force: true, timeout: 1500 } );
 			await page.waitForTimeout( 40 );
 			const under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
 			out[ it.n ] = { rest: before?.look || r.look, hover: under?.look || null };

@@ -6,6 +6,8 @@ import { collectPair, resolveFinder, DEFAULT_PROPS, PSEUDO_PROPS } from '../../p
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { readHover } from './ledger-hover.mjs';
 import { applyStateRoute } from './state-route.mjs';
+import { primeLive } from '../../parity/lib/prime.mjs';
+import { settleAnimations } from '../../parity/lib/devtools.mjs';
 
 // The look read on every element: the walker's list and the rest of what the eye sees (margins, offsets on every side, the
 // stacking, blend, filter and background family, the overflow and wrapping).
@@ -76,7 +78,7 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 	for ( const [ n, el ] of els ) {
 		const cs = getComputedStyle( el );
 		const shown = el.getClientRects().length > 0 && 'hidden' !== cs.visibility;
-		const rec = { found: true, shown, ...( byPart.has( n ) ? { byPart: true } : {} ) };
+		const rec = { found: true, shown, blocks: [ ...el.classList ].filter( ( c ) => /^wp-block-/.test( c ) ), ...( byPart.has( n ) ? { byPart: true } : {} ) };
 		const p = el.parentElement;
 		rec.parent = p ? { tag: p.tagName.toLowerCase(), cls: String( p.className || '' ).slice( 0, 80 ), box: box( p ) } : null;
 		if ( shown ) {
@@ -114,10 +116,17 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 // Opens `url` at `width` in a fresh context, scrolls through the page once so every entrance has run, returns to the top,
 // waits `settleMs`, and reads `items`. Returns readBatchInPage's result; with `hover` (lib/ledger-hover.mjs::readHover's
 // items, each naming a read item's n), the hover reads too, as `__hover`.
-export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null } = {} ) {
+// `prime` (the walker's `live.prime`, parity/lib/prime.mjs::primeLive) is sent before the page loads, so a page that needs a
+// basket shows it. `act` (async (page) => ...) runs after the scroll and before the read: it puts the page in a state
+// (lib/ledger-states.mjs::stateAct), and the page then settles (`actSettleMs`); a state a page scroll would undo (an open
+// overlay) is therefore opened after the scroll, never before it.
+export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, prime = null, act = null, actSettleMs = 900 } = {} ) {
 	const ctx = await browser.newContext( { viewport: { width, height } } );
 	try {
 		const page = await ctx.newPage();
+		if ( prime?.length ) {
+			await primeLive( page, prime, url );
+		}
 		await page.goto( url, { waitUntil: 'load', timeout: 90000 } );
 		// A state-page draft's route travels as a `#@state/page=<route>` fragment (lib/state-route.mjs); a url without one is untouched.
 		await applyStateRoute( page );
@@ -131,9 +140,16 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 			window.scrollTo( { top: 0, behavior: 'instant' } );
 		} );
 		await page.waitForTimeout( settleMs );
+		const acted = act ? await act( page ) : null;
+		if ( act ) {
+			await settleAnimations( page, { floor: actSettleMs, cap: 3000 } );
+		}
 		const out = await page.evaluate( readBatchInPage, [ items, collectPair.toString(), resolveFinder.toString(), PAINT_SRC, LOOK_PROPS, PSEUDO_PROPS ] );
 		if ( hover?.length ) {
 			out.__hover = await readHover( page, hover );
+		}
+		if ( acted ) {
+			out.__act = acted;
 		}
 		return out;
 	} finally {
