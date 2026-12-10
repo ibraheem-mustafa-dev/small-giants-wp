@@ -7307,6 +7307,7 @@
     "sgs/icon-list::numberFormat": "enum-mode",
     "sgs/icon-list::padding": "layout",
     "sgs/icon-list::renderLandmark": "boolean-visibility",
+    "sgs/icon-list::rowGap": "layout",
     "sgs/icon-list::separators": "visual",
     "sgs/icon-list::sgsChildSizing": "layout",
     "sgs/icon-list::sgsChildWidth": "layout",

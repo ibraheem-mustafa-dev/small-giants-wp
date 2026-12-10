@@ -14,10 +14,13 @@
 }
 
 /* A modal with no trigger button of its own (opened from a link elsewhere) is an empty holder: it takes no
-   block-gap margin, so it adds no strip where it sits (the footer's, last in .wp-site-blocks). The open
-   dialog is top-layer and unaffected. Two classes beat the flow layout's :root :where() gap rule. */
+   block-gap margin, so it adds no strip where it sits (the footer's, last in .wp-site-blocks), and it draws no box,
+   so in a flex or grid parent (a footer's bottom row) it takes no track, no share of the free space and no wrapped
+   line of its own. The open dialog is top-layer and unaffected. Two classes beat the flow layout's :root :where()
+   gap rule. */
 .sgs-modal.sgs-modal--no-trigger {
 	margin-block-start: 0;
+	display: contents;
 }
 
 /* Trigger button */

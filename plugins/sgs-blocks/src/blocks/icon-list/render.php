@@ -697,6 +697,25 @@ $render_marker_icon = in_array( $marker_type, array( 'icon', 'emoji' ), true );
 // list is the root element or sits inside a wrapper, so it is matched both ways.
 $sgs_ilist_roll     = sgs_label_roll_value( $attributes['labelRoll'] ?? '' );
 $sgs_ilist_list_sel = ':is(' . $root_sel . '.sgs-icon-list, ' . $root_sel . ' .sgs-icon-list)';
+// Row gap, per device: a spacing preset slug or a custom length per tier, painted on the list as `row-gap` after `gap`
+// (the shorthand that sets both axes, so a multi-column list can keep its column gap and take a different row gap).
+// Unset prints nothing and the list's `gap` stays both. The same length rides `--sgs-icon-list-row-gap` (a custom-property
+// value, never a declaration of the list's own look) so the lines between rows centre in the row gap.
+$sgs_ilist_row_gap_tiers = sgs_responsive_normalise_object( $attributes['rowGap'] ?? null );
+$sgs_ilist_row_gap_set   = false;
+foreach ( array(
+	'desktop' => '',
+	'tablet'  => SGS_Breakpoints::media( 'tablet' ),
+	'mobile'  => SGS_Breakpoints::media( 'mobile' ),
+) as $sgs_ilist_row_gap_tier => $sgs_ilist_row_gap_media ) {
+	$sgs_ilist_row_gap_val = sgs_css_length_value( $sgs_ilist_row_gap_tiers[ $sgs_ilist_row_gap_tier ] ?? '' );
+	if ( '' === $sgs_ilist_row_gap_val ) {
+		continue;
+	}
+	$sgs_ilist_row_gap_rule = "{$sgs_ilist_list_sel}{row-gap:{$sgs_ilist_row_gap_val};--sgs-icon-list-row-gap:{$sgs_ilist_row_gap_val};}";
+	$scoped_css[]           = '' === $sgs_ilist_row_gap_media ? $sgs_ilist_row_gap_rule : $sgs_ilist_row_gap_media . '{' . $sgs_ilist_row_gap_rule . '}';
+	$sgs_ilist_row_gap_set  = true;
+}
 // Lines between the items: the shared Separators setting, drawn by the items
 // (includes/helpers-separators-line-css.php). Rows only; `edges` boxes the list.
 $scoped_css[] = sgs_separators_css(
@@ -706,7 +725,7 @@ $scoped_css[] = sgs_separators_css(
 		'layout'    => 'line',
 		'item'      => $sgs_ilist_list_sel . ' > .sgs-icon-list__item',
 		'direction' => 'column',
-		'gap_expr'  => array( 'row' => 'var(--sgs-icon-list-gap, var(--wp--preset--spacing--20))' ),
+		'gap_expr'  => array( 'row' => $sgs_ilist_row_gap_set ? 'var(--sgs-icon-list-row-gap, var(--sgs-icon-list-gap, var(--wp--preset--spacing--20)))' : 'var(--sgs-icon-list-gap, var(--wp--preset--spacing--20))' ),
 	),
 	sgs_separators_caps( 'sgs/icon-list' )
 );
@@ -835,6 +854,18 @@ foreach ( $resolved_items as $item ) {
 			}
 		}
 		$marker_html = sgs_list_marker_render( $marker_type, $svg );
+	}
+
+	// Per-item text colour: this item's words (the text span and its link) take it at rest, over the block-level textColour.
+	// :where() keeps the item step at no specificity, so the rule ties the block-level text rule (later in source, so it wins)
+	// and stays below the hover and focus rules, which name the state too.
+	$item_text_colour = isset( $item['textColour'] ) && is_string( $item['textColour'] ) ? trim( $item['textColour'] ) : '';
+	if ( '' !== $item_text_colour ) {
+		$item_text_sel = "{$root_sel} :where(.sgs-icon-list__item:nth-child({$sgs_icon_list_item_idx}))";
+		$item_text_val = sgs_colour_value( $item_text_colour );
+		if ( '' !== $item_text_val ) {
+			$scoped_css[] = "{$item_text_sel} .sgs-icon-list__text,{$item_text_sel} .sgs-icon-list__text .sgs-icon-list__item-link{color:{$item_text_val};}";
+		}
 	}
 
 	$item_text = $item['text'] ?? '';

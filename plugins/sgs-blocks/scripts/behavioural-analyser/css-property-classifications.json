@@ -21203,6 +21203,15 @@
     },
     {
       "slug": "sgs/icon-list",
+      "attr": "rowGap",
+      "fields": {
+        "css_property": "row-gap",
+        "css_layer": "GRID",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
       "attr": "siblingDimColour",
       "fields": {
         "css_property": "color",

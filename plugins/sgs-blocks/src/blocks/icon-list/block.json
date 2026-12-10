@@ -75,6 +75,7 @@
 						"css:border-style": "borderStyle",
 						"css:border-color": "borderColour",
 						"css:gap": "gap",
+						"css:row-gap": "rowGap",
 						"css:grid-template-columns": "listColumns",
 						"css:border-color-gradient": "borderColourGradient",
 						"css:background-color-gradient": "backgroundColourGradient"
@@ -390,6 +391,11 @@
 						"description": "Per-item icon hover-gradient override. Empty falls back to the block-level iconColourHoverGradient. Non-empty wins over this item's own iconColourHover.",
 						"role": "color"
 					},
+					"textColour": {
+						"type": "string",
+						"description": "Per-item text colour override (a palette slug or a colour). Empty falls back to the block-level textColour. The hover colour stays the block's textColourHover.",
+						"role": "colour-text"
+					},
 					"url": {
 						"type": "string",
 						"role": "url-href"
@@ -559,6 +565,11 @@
 		"gap": {
 			"type": "string",
 			"default": "20"
+		},
+		"rowGap": {
+			"type": "object",
+			"default": {},
+			"description": "Per-device space between the list's rows (row-gap, a CSS length or a spacing preset slug, desktop/tablet/mobile). Empty leaves the row gap to `gap`, which sets both the row gap and the column gap of a multi-column list."
 		},
 		"itemGap": {
 			"type": "object",

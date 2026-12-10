@@ -351,6 +351,14 @@ function ItemEditor( { item, fallback, onChange, onRemove } ) {
 				] }
 				clearable
 			/>
+			<GradientCapableColourControl
+				label={ __( 'Text colour (this item)', 'sgs-blocks' ) }
+				value={ item.textColour || '' }
+				onChange={ ( val ) =>
+					onChange( { ...item, textColour: val ?? '' } )
+				}
+				clearable
+			/>
 			<Button
 				variant="secondary"
 				isDestructive
@@ -386,6 +394,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		itemPaddingBlock,
 		textColour,
 		gap,
+		rowGap,
 		itemGap,
 		borderWidth,
 		borderColour,
@@ -532,6 +541,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					) }, minmax(0, 1fr))`,
 			  }
 			: {};
+	// The row gap at the previewed tier, the same way: the narrowest tier with a value wins, falling outwards.
+	const rowGapValue = [ 'mobile', 'tablet', 'desktop' ]
+		.slice( [ 'mobile', 'tablet', 'desktop' ].indexOf( previewTier ) )
+		.map( ( t ) => ( rowGap || {} )[ t ] )
+		.find( ( v ) => 'string' === typeof v && '' !== v );
+	const rowGapPreview = rowGapValue ? { rowGap: gapVar( rowGapValue ) } : {};
 	const dotPreview =
 		'bullet' === markerType && markerSize
 			? {
@@ -558,6 +573,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			...previewStyle,
 			...elementPreview.root,
 			gap: gapVar( gap || '20' ),
+			...rowGapPreview,
 			...columnsPreview,
 			...dotPreview,
 		},
@@ -732,6 +748,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					className="sgs-icon-list__text"
 					style={ {
 						...textStyle,
+						...( colourVar( shownItem.textColour )
+							? { color: colourVar( shownItem.textColour ) }
+							: {} ),
 						...( linkFillsRow && shownItem.url
 							? {
 									alignSelf: 'stretch',
@@ -854,7 +873,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		line: {
 			item: `.sgs-ed-sep-${ clientId } > .sgs-icon-list__item`,
 			direction: 'column',
-			gap: gapVar( gap || '20' ),
+			gap: gapVar( rowGapValue || gap || '20' ),
 		},
 	} ).css;
 
@@ -1371,6 +1390,26 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						value={ gap }
 						onChange={ ( val ) => setAttributes( { gap: val } ) }
 					/>
+					<ResponsiveOverride
+						label={ __( 'Row gap', 'sgs-blocks' ) }
+						value={ rowGap }
+						onChange={ ( obj ) => setAttributes( { rowGap: obj } ) }
+					>
+						{ ( { ownValue, setOwnValue } ) => (
+							<SgsLengthControl
+								presets
+								label={ __( 'Row gap', 'sgs-blocks' ) }
+								help={ __(
+									'Space between the rows. Empty uses Spacing for rows and columns alike.',
+									'sgs-blocks'
+								) }
+								value={
+									'string' === typeof ownValue ? ownValue : ''
+								}
+								onChange={ ( val ) => setOwnValue( val ) }
+							/>
+						) }
+					</ResponsiveOverride>
 					<ResponsiveOverride
 						label={ __( 'Icon to text gap', 'sgs-blocks' ) }
 						value={ itemGap }
