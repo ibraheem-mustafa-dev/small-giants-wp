@@ -27,7 +27,7 @@ const refs = ( tree ) => treeNodes( tree ).map( ( r ) => refKey( r.node ) ).filt
 
 test( 'the catalogue reader names the product record fields each draft fills its product page from', () => {
 	assert.deepEqual( productFieldsOf( path.join( REPO, 'sites', MAMAS, 'handoff' ) ), { name: [ 'name' ], price: [ 'from' ], rrp: [], brand: [], description: [ 'short' ], image: [ 'img', 'gallery' ], code: [], rating: [] } );
-	assert.deepEqual( productFieldsOf( path.join( REPO, 'sites', EYE, 'handoff' ) ), { name: [ 'name' ], price: [ 'price' ], rrp: [ 'rrp' ], brand: [ 'brand' ], description: [], image: [ 'img' ], code: [ 'code' ], rating: [ 'rating' ] } );
+	assert.deepEqual( productFieldsOf( path.join( REPO, 'sites', EYE, 'handoff' ) ), { name: [ 'name' ], price: [ 'price' ], rrp: [ 'rrp' ], brand: [ 'brand' ], description: [ 'blurb' ], image: [ 'img' ], code: [ 'code' ], rating: [ 'rating' ] } );
 } );
 
 test( 'MUST FAIL: Mama\'s product skeleton gets one buy box, a bound title and description, and keeps every block outside the buy box', () => {
@@ -94,8 +94,9 @@ test( 'MUST FAIL: Eye Care\'s product and shop are refused, naming the record an
 	const p = piecesPass( product );
 	// The related lists read the draft's logic and inventory, not the shop parts record, so they are the only pieces placed.
 	assert.deepEqual( p.placed.filter( ( x ) => 'related' === x.id ).map( ( x ) => [ x.id, x.list, x.sameTermAs ] ), [ [ 'related', 'sameBrand', 'product_brand' ], [ 'related', 'related', 'pa_style' ] ] );
+	// EC-129: the description the draft's method builds from the record is bound to the product's own short description.
 	// F-51: every element showing the product's brand as its whole words is bound to it, a link's address to the brand's page.
-	assert.deepEqual( [ ...new Set( p.placed.map( ( x ) => x.id ) ) ], [ 'related', 'breadcrumbs', 'brand', 'code', 'rating' ] );
+	assert.deepEqual( [ ...new Set( p.placed.map( ( x ) => x.id ) ) ], [ 'description', 'related', 'breadcrumbs', 'brand', 'code', 'rating' ] );
 	assert.ok( p.placed.filter( ( x ) => 'brand' === x.id ).some( ( x ) => /label <- sgs-product\/field brand; url <- sgs-product\/field brand_url/.test( x.bind ) ) );
 	assert.equal( countBlocks( p.tree, 'sgs/buybox' ), countBlocks( product.tree, 'sgs/buybox' ) );
 	assert.match( p.problems.join( '\n' ), /disagree on buybox-add-to-basket \(Eye Care Birmingham\/396\)/ );

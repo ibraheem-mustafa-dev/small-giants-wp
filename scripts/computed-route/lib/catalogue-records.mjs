@@ -22,6 +22,7 @@ import { isFn, keyName, resolveName } from './intake-ast.mjs';
 import { returnsOf } from './intake-ast-eval.mjs';
 import { isMoney } from './shop-parts-logic.mjs';
 import { UNREAD, arraysOf, follow, valueOf } from './catalogue-source.mjs';
+import { derivedFields, derivedValues } from './catalogue-derived.mjs';
 
 const CURRENCY = /[£$€¥₹]\s?(\d+(?:\.\d+)?)/;
 const LOOKUP = new Set( [ 'find', 'filter', 'findLast', 'findIndex', 'some' ] );
@@ -165,12 +166,22 @@ export function ratingField( records ) {
 	return 1 === hits.length ? hits[ 0 ] : null;
 }
 
+// The product's description: the field of long words every record holds that the draft shows as text (a stored field), else a field the
+// draft's own method builds for each record (`blurb: this.blurb( p )`, lib/catalogue-derived.mjs), which is then written onto every
+// record under its name so the catalogue and the product page read it like a stored one (EC-129).
 export function descriptionField( ctx, records, taken ) {
 	const shown = textBindings( ctx );
 	const avg = ( k ) => records.reduce( ( a, r ) => a + ( 'string' === typeof r[ k ] ? r[ k ].length : 0 ), 0 ) / records.length;
 	const best = Object.keys( records[ 0 ] ).filter( ( k ) => ! taken.includes( k ) && shown.has( k ) && records.every( ( r ) => null == r[ k ] || 'string' === typeof r[ k ] ) )
 		.sort( ( a, b ) => avg( b ) - avg( a ) )[ 0 ];
-	return best && avg( best ) >= 30 ? best : null;
+	if ( best && avg( best ) >= 30 ) {
+		return best;
+	}
+	const derived = ctx.sources.filter( ( s ) => s.draft?.cut ).flatMap( ( src ) => derivedFields( src.idx ).filter( ( f ) => ! taken.includes( f.key ) && ! records.some( ( r ) => f.key in r ) && shown.has( f.key ) )
+		.map( ( f ) => ( { ...f, values: derivedValues( ctx, src, f.method, records ) } ) ) ).filter( ( f ) => f.values && f.values.reduce( ( a, v ) => a + v.length, 0 ) / records.length >= 30 )
+		.sort( ( a, b ) => b.values.join( '' ).length - a.values.join( '' ).length )[ 0 ];
+	derived && records.forEach( ( r, i ) => ( r[ derived.key ] = derived.values[ i ] ) );
+	return derived?.key ?? null;
 }
 
 // The record fields read inside one filter callback (and one local function it hands the record to).

@@ -1,0 +1,80 @@
+[
+	{
+		"file": "lib/catalogue-records.mjs",
+		"find": "\tconst derived = ctx.sources.filter",
+		"replace": "\tconst derived = [].filter",
+		"why": "the derived path is never taken"
+	},
+	{
+		"file": "lib/catalogue-records.mjs",
+		"find": "&& ! records.some( ( r ) => f.key in r ) &&",
+		"replace": "&&",
+		"why": "a field a record holds is rebuilt over it"
+	},
+	{
+		"file": "lib/catalogue-records.mjs",
+		"find": "&& shown.has( f.key ) )\n\t\t.map",
+		"replace": "&& true )\n\t\t.map",
+		"why": "a field the page does not show is the description"
+	},
+	{
+		"file": "lib/catalogue-records.mjs",
+		"find": "a + v.length, 0 ) / records.length >= 30 )",
+		"replace": "a + v.length, 0 ) / records.length >= 0 )",
+		"why": "short words are a description"
+	},
+	{
+		"file": "lib/catalogue-records.mjs",
+		"find": "derived && records.forEach( ( r, i ) => ( r[ derived.key ] = derived.values[ i ] ) );",
+		"replace": "",
+		"why": "the derived text is not written onto the records"
+	},
+	{
+		"file": "lib/catalogue-derived.mjs",
+		"find": "call.arguments[ 0 ].name === record )",
+		"replace": "true )",
+		"why": "a call with an argument that is not the decorated record is a derived field"
+	},
+	{
+		"file": "lib/catalogue-derived.mjs",
+		"find": "1 === call.arguments.length &&",
+		"replace": "",
+		"why": "a call with no argument is a derived field"
+	},
+	{
+		"file": "lib/catalogue-derived.mjs",
+		"find": "return values.every( ( v ) => 'string' === typeof v ) ? values : null;",
+		"replace": "return values;",
+		"why": "a method giving a number is text"
+	},
+	{
+		"file": "lib/catalogue-derived.mjs",
+		"find": "\t\tself.state = JSON.parse( JSON.stringify( state ) );",
+		"replace": "\t\tself.state = {};",
+		"why": "the initial state is left out"
+	},
+	{
+		"file": "lib/catalogue-derived.mjs",
+		"find": "sandbox.record = JSON.parse( JSON.stringify( r ) );\n\t\t\treturn vm.runInContext( `self[ ${ JSON.stringify( method ) } ]( record )`, sandbox, { timeout: LIMIT_MS } );",
+		"replace": "sandbox.record = JSON.parse( JSON.stringify( r ) );\n\t\t\treturn vm.runInContext( `self[ ${ JSON.stringify( method ) } ]( record )`, sandbox, {} );",
+		"why": "a method that never ends is not stopped"
+	},
+	{
+		"file": "lib/catalogue-derived.mjs",
+		"find": "const sandbox = vm.createContext( Object.create( null ) );",
+		"replace": "const sandbox = vm.createContext( { window: { copy: 'a frame description with many many words in it' } } );",
+		"why": "the sandbox holds a page global"
+	},
+	{
+		"file": "lib/catalogue-derived.mjs",
+		"find": "\t\t\tconst spread = n.properties.find( ( p ) => 'SpreadElement' === p.type && 'Identifier' === p.argument?.type );\n\t\t\tspread && out.push( { fields: n, record: spread.argument.name } );",
+		"replace": "",
+		"why": "a spread decoration is not read"
+	},
+	{
+		"file": "lib/catalogue-derived.mjs",
+		"find": "'Object' === n.callee.object?.name && 'assign' === n.callee.property?.name",
+		"replace": "false",
+		"why": "an Object.assign decoration is not read"
+	}
+]
