@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-residual-css.mjs",
-		"find": "( c.slots || [ c.slot ] ).some( at ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] )",
-		"replace": "( c.slots || [ c.slot ] ).some( at )",
+		"find": "includes( r.row.property ) ) && ( c.slots || [ c.slot ] ).some( at ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] )",
+		"replace": "includes( r.row.property ) ) && ( c.slots || [ c.slot ] ).some( at )",
 		"why": "a setting the block does not hold counts as painting"
 	},
 	{

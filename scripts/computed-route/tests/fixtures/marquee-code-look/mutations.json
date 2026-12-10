@@ -6,7 +6,7 @@
 	{ "file": "lib/skeleton-classify.mjs", "find": "...( r.codeItem ? { codeItem: r.codeItem } : {} ), ", "replace": "", "why": "the item path would not reach the proposer" },
 	{ "file": "lib/skeleton-classify.mjs", "find": "...( r.glyphNote ? { glyphNote: r.glyphNote } : {} ),", "replace": "", "why": "the separator note would not reach the row" },
 	{ "file": "lib/skeleton-propose.mjs", "find": "codeSlots && Object.assign( slots, codeSlots.slots );", "replace": "", "why": "the code-built item's slots would not be given" },
-	{ "file": "lib/skeleton-part-slots.mjs", "find": "'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ?", "replace": "'string' === typeof slot && '' !== slot ?", "why": "a pseudo-element slot would be given a finder, which skeletonProblems refuses" },
+	{ "file": "lib/skeleton-part-slots.mjs", "find": "'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] = finder )", "replace": "'string' === typeof slot && '' !== slot ? ( out.slots[ slot ] = finder )", "why": "a pseudo-element slot would be given a finder, which skeletonProblems refuses" },
 	{ "file": "lib/skeleton-part-slots.mjs", "find": "reduce( ( x, i ) => ( x ? x.children[ i ] : null ), root ) || null", "replace": "reduce( ( x, i ) => x.children[ i ], root )", "why": "a draft with fewer elements than the path would throw instead of reading nothing" },
 	{ "file": "lib/skeleton-facts.mjs", "find": "...( ci.slots || [] ), ", "replace": "", "why": "a look setting the block lacks would pass the decisions check" }
 ]

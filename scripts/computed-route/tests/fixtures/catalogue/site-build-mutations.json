@@ -10,7 +10,7 @@
 	{"file": "lib/site-build-catalogue.mjs", "find": "const productBase = ( state.productBase || 'product' ) !== want ? { from: state.productBase || 'product', to: want } : null;", "replace": "const productBase = null;", "why": "the manifest's product base is never set"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "notes.push( plugin ? ", "replace": "plugin && notes.push( plugin ? ", "why": "a standing gap is not said"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "if ( ! apply ) {\n\t\trunToggle(", "replace": "if ( false ) {\n\t\trunToggle(", "why": "a dry run writes"},
-	{"file": "lib/site-build-catalogue.mjs", "find": "if ( done.issues.length || left.length || again.productBase ) {", "replace": "if ( done.issues.length ) {", "why": "an apply that leaves work reports success"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "if ( done.issues.length || left.length || again.productBase || shows ) {", "replace": "if ( done.issues.length ) {", "why": "an apply that leaves work reports success"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "state.products.filter( ( s ) => s.id && ! s.fixture )", "replace": "state.products.filter( ( s ) => s.id )", "why": "a fixture product's id is recorded as the catalogue product"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "} else if ( ! out[ img.asset ] && fs.existsSync( path.join( repo, img.asset ) ) ) {", "replace": "} else if ( false ) {", "why": "draft asset images are never uploaded or found"},
 	{"file": "lib/site-build-catalogue-php.mjs", "find": "$wc->set_status( 'draft' );", "replace": "$wc->set_status( 'publish' );", "why": "a new product publishes before its variations and image exist"},

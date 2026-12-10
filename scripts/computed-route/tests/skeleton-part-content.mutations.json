@@ -31,14 +31,14 @@
 	},
 	{
 		"file": "lib/skeleton-part-content.mjs",
-		"find": "plain( n ) && alone( n )",
-		"replace": "alone( n )",
+		"find": "plain( n ) && alone( n ) ).map( ( key ) => ( { key } ) ), { primaryOnly: true }",
+		"replace": "alone( n ) ).map( ( key ) => ( { key } ) ), { primaryOnly: true }",
 		"why": "a total's label is the name"
 	},
 	{
 		"file": "lib/skeleton-part-content.mjs",
-		"find": "plain( n ) && alone( n )",
-		"replace": "plain( n )",
+		"find": "plain( n ) && alone( n ) ).map( ( key ) => ( { key } ) ), { primaryOnly: true }",
+		"replace": "plain( n ) ).map( ( key ) => ( { key } ) ), { primaryOnly: true }",
 		"why": "the first of two parts of one role takes the field"
 	},
 	{
