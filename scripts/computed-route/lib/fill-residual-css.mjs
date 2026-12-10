@@ -308,6 +308,25 @@ function heldInside( { cal, rec, node, reads, r, snapshot } ) {
 	return null;
 }
 
+// The setting this node holds that paints a resting row's property on a part OUTSIDE the row's own part, where both read one draft
+// element (a strip's link that is the tile and the name at once: the tile's border settings paint the element the name part also
+// reads), or null: { attr, slot }. The row is that setting's: written again as a rule on the inner part it would paint twice (a
+// second separator beside the first). The root is no outer part here (its settings are the block's own).
+function heldOutside( { cal, rec, node, reads, r } ) {
+	if ( r.row.state ) {
+		return null;
+	}
+	const prop = r.row.property;
+	for ( const t of rec.targets.filter( ( x ) => x.id !== r.target.id && '' !== x.slot && nests( x.slot, r.target.slot ) && oneElement( reads, x, r.target ) ) ) {
+		const at = ( p ) => LOOSE( String( p ?? '' ).split( '::' )[ 0 ] ) === LOOSE( t.slot );
+		const hit = Object.entries( cal?.settings || {} ).find( ( [ attr, c ] ) => ! c.state && paintedProps( c ).some( ( p ) => p === prop || longhandsOf( p ).includes( prop ) ) && ( c.slots || [ c.slot ] ).some( at ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) );
+		if ( hit ) {
+			return { attr: hit[ 0 ], slot: t.slot };
+		}
+	}
+	return null;
+}
+
 // The value a flat or per-device setting holds at a read width: a tier object falls outwards (mobile to tablet to desktop), as the
 // plugin's media queries do; a box object (one value per side) is not one value and gives undefined.
 const TIER_OF = { 375: [ 'mobile', 'tablet', 'desktop' ], 768: [ 'tablet', 'desktop' ], 1440: [ 'desktop' ] };
@@ -488,6 +507,12 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			if ( alongside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ alongside.attr } holds it on ${ alongside.slot }, which reads the same draft element at the same value` } );
 				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ r.target.slot || 'the root' } and ${ alongside.slot } read one draft element; ${ alongside.attr } holds it on ${ alongside.slot }, not written again on ${ r.target.slot || 'the root' }` );
+				continue;
+			}
+			const outside = heldOutside( { cal, rec, node, reads, r } );
+			if ( outside ) {
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ outside.attr } paints it on ${ outside.slot }, which reads the same draft element` } );
+				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ outside.slot } and ${ r.target.slot } read one draft element; held by ${ outside.attr } on ${ outside.slot }, not written on ${ r.target.slot }` );
 				continue;
 			}
 			// A resting paint, box or type row on a part an inner part of the block reads as the same draft element: the inner part is
