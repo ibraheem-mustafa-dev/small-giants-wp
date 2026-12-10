@@ -373,6 +373,17 @@ if ( function_exists( 'sgs_typography_css_rule' ) ) {
 			$scoped_css[] = $root_sel . $root_sel . ' .sgs-icon-list__item-link{--sgs-sweep-thickness:0px;}';
 		}
 	}
+	// The text span draws its words with its own default line height (style.css, zero specificity), so the row's
+	// itemLineHeight never reached them: the row's strut took the set value and the words kept 1.5, which made every
+	// row taller than the value says. A row line height that is set is inherited by the text span; textElLineHeight,
+	// when set, replaces it (its rule comes after this one).
+	$sgs_ilist_set        = static function ( $v ): bool {
+		return is_array( $v ) ? array() !== array_filter( $v, static fn( $t ) => '' !== (string) $t && null !== $t ) : '' !== trim( (string) $v );
+	};
+	$sgs_ilist_row_lh_set = $sgs_ilist_set( $attributes['itemLineHeight'] ?? '' );
+	if ( $sgs_ilist_row_lh_set && ! $sgs_ilist_set( $attributes['textElLineHeight'] ?? '' ) ) {
+		$scoped_css[] = $text_sel . '{line-height:inherit;}';
+	}
 	$text_typography_css = sgs_typography_css_rule( $attributes, 'textEl', $text_sel, '', false, false, sgs_object_attr_keys( $block ) );
 	if ( '' !== $text_typography_css ) {
 		$scoped_css[] = $text_typography_css;
