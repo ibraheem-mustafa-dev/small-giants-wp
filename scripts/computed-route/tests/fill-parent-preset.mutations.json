@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "\t\t\tif ( undefined !== preset ) {\n\t\t\t\treturn { value: preset, source: 'parent-preset' };\n\t\t\t}",
+		"replace": "",
+		"why": "a block above never paints a node's text: the preset is read as nothing"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "const preset = '' === slot && st.calFor ?",
+		"replace": "const preset = st.calFor ?",
+		"why": "the preset is asked at a part of the node too"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "e.blocks.length === chain.length && e.blocks.every( ( n, i ) => n === chain[ i ] )",
+		"replace": "e.blocks[ e.blocks.length - 1 ] === chain[ chain.length - 1 ]",
+		"why": "a path ending in the node's block matches whatever lies between: a heading in a container takes the preset"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "values.every( ( v ) => String( v ).trim() === String( values[ 0 ] ).trim() ) ) {",
+		"replace": "true ) {",
+		"why": "paths that disagree answer with the first"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "values.length && values.every( ( v ) => undefined !== v )",
+		"replace": "values.length",
+		"why": "a path with no mark answers undefined as if it were a preset"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "const steps = String( path ).split( /\\s*>\\s*/ ).filter( Boolean );\n\treturn steps.flatMap( ( _, i ) => {\n\t\tconst m = ( classes?.[ steps.slice( 0, i + 1 ).join( ' > ' ) ] || [] ).filter( ( c ) => c !== own )",
+		"replace": "const steps = String( path ).split( /\\s*>\\s*/ ).filter( Boolean );\n\treturn steps.flatMap( ( _, i ) => {\n\t\tconst m = ( classes?.[ steps.slice( 0, i + 1 ).join( ' > ' ) ] || [] )",
+		"why": "the ancestor's own root class counts as a block on the path"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "\t\tbelow.push( above );",
+		"replace": "",
+		"why": "the chain below a higher ancestor leaves out the blocks between"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "&& atRoot( p ) ).map(",
+		"replace": ").map(",
+		"why": "a mark on a part inside the child answers for the child's root"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "return undefined !== ownPaint( calFor( rec.name ), '', width, prop, fontPx ) ? undefined : values[ 0 ];",
+		"replace": "return values[ 0 ];",
+		"why": "a property the child's own stylesheet declares takes the parent's value"
+	}
+]

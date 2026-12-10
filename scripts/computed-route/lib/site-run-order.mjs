@@ -15,3 +15,18 @@ export function buildRank( { entry, kind = null, buildDir = '' } ) {
 	}
 	return SHARED_KINDS.includes( kind ) || flowTreeFile( buildDir, entry ) ? 1 : 2;
 }
+
+// A surface mounted in another surface's menu block (a header's mega panel) is Filled after its host, which saves what reaches the
+// panel (lib/fill-host-paint.mjs). `hostOf( key )`: the host's key or null.
+//   hostsFirst( keys, hostOf )  the keys with every surface that hosts another first, so the pool starts a host before anything waiting
+//                               on it (a pool takes its list in order: a waiting panel never holds the worker its host needs)
+//   fillGate( keys )            { wait( key ), done( key ) }: wait( key ) resolves once done( key ) is called, at once for a key the run does not hold
+export function hostsFirst( keys, hostOf ) {
+	const hosts = new Set( keys.map( hostOf ).filter( Boolean ) );
+	return [ ...keys.filter( ( k ) => hosts.has( k ) ), ...keys.filter( ( k ) => ! hosts.has( k ) ) ];
+}
+
+export function fillGate( keys ) {
+	const open = new Map( keys.map( ( k ) => [ k, Promise.withResolvers() ] ) );
+	return { wait: ( key ) => open.get( key )?.promise, done: ( key ) => open.get( key )?.resolve() };
+}

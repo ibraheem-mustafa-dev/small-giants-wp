@@ -104,7 +104,9 @@ import { removeStaleTemplates } from './lib/site-run-stale-templates.mjs';
 import { flowTreeFile, writeFlowTree } from './lib/site-run-flow-tree.mjs';
 import { writeSolveTree } from './lib/site-run-solve-tree.mjs';
 import { TOP_N, writeRanking } from './lib/site-run-rank.mjs';
-import { buildRank } from './lib/site-run-order.mjs';
+import { buildRank, hostsFirst, fillGate } from './lib/site-run-order.mjs';
+import { hostSurfaceKey } from './lib/fill-host-paint.mjs';
+import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { builtTreeHash } from './lib/site-run-tree-mark.mjs';
 import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
 import { flowSurfaceRows, openerControlsOf, runOpenerLabels } from './lib/site-build-flow-opener-label.mjs';
@@ -549,6 +551,11 @@ async function siteRun( argv, openRecord ) {
 		return r.tail.split( ' | ' ).pop();
 	};
 
+	// A header's mega panel is Filled after the header: the header's Fill saves what reaches a panel mounted in its menu (lib/fill-host-paint.mjs).
+	const factRecord = fs.existsSync( factsFile( REPO, client ) ) ? loadFacts( client, { repo: REPO } ) : null;
+	const hostOf = ( key ) => hostSurfaceKey( { surfaces, skeletons: intake.skeletons, facts: factRecord, key } );
+	const hostFilled = fillGate( keys );
+
 	// Pass 1: inventory, propose and Fill. Resolves with what the later passes need, or null when the surface stopped.
 	async function prepare( key ) {
 		const entry = surfaces[ key ];
@@ -640,6 +647,7 @@ async function siteRun( argv, openRecord ) {
 			return;
 		}
 		let walkUrl = draftUrl;
+		await ( stages.includes( 'fill' ) ? hostFilled.wait( hostOf( key ) ) : null );
 		if ( ! await step( 'fill', async () => {
 			const fillUrl = await liveDraftUrl( entry, draftUrl );
 			const tail = await exec( 'fill', 'node', [ 'scripts/computed-route/fill.mjs', '--client', client, '--surface', key,
@@ -996,7 +1004,13 @@ async function siteRun( argv, openRecord ) {
 	}
 	try {
 		const looked = stages.some( ( s ) => [ 'propose', 'fill' ].includes( s ) ) ? looks().catch( ( e ) => note( 'run', 'looks', false, 0, String( e.message || e ).slice( 0, 400 ) ) ) : null;
-		const ready = ( await pool( keys, prepare ) ).filter( Boolean );
+		const ready = ( await pool( hostsFirst( keys, hostOf ), async ( key ) => {
+			try {
+				return await prepare( key );
+			} finally {
+				hostFilled.done( key );
+			}
+		} ) ).filter( Boolean );
 		await looked;
 		// Between the passes: every template copy's tree, from this run's Filled trees and the shells recorded before.
 		const filled = Object.fromEntries( ready.filter( ( c ) => c.filled ).map( ( c ) => [ c.key, c.filled ] ) );

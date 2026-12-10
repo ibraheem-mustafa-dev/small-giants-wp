@@ -1,0 +1,134 @@
+[
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "\t\t\t\t[ 'host', () => hostValue( st.host, prop, w, fs ) ],",
+		"replace": "\t\t\t\t[ 'host', () => undefined ],",
+		"why": "the host's value is never a baseline: the top of a mounted surface reads the theme"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "\t\t\t\t[ 'parent', () => inheritedFrom( st, rec, prop, w, fs ) ],\n\t\t\t\t[ 'host',",
+		"replace": "\t\t\t\t[ 'host', () => hostValue( st.host, prop, w, fs ) ],\n\t\t\t\t[ 'parent', () => inheritedFrom( st, rec, prop, w, fs ) ],\n\t\t\t\t[ 'host-unused',",
+		"why": "the host outranks the parent's shown value"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "const w = 1920 === width ? 1440 : width;",
+		"replace": "const w = width;",
+		"why": "1920 reads no host value"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "Math.round( ( px / hostFs ) * ownFontPx * 100 ) / 100",
+		"replace": "px",
+		"why": "a line height is carried as the host's px, not its ratio"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "return menus.find( ( m ) => m.side === ( position <= afterPosition ? 'before' : 'after' ) ) ?? null;",
+		"replace": "return menus.find( ( m ) => m.side === ( position < afterPosition ? 'before' : 'after' ) ) ?? null;",
+		"why": "the panel at the split falls in the second half"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "\tif ( 1 === menus.length ) {\n\t\treturn menus[ 0 ];\n\t}",
+		"replace": "",
+		"why": "a single menu is told apart by a slot it may not have"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "if ( halves.length !== menus.length || ! Number.isFinite( position ) || ! Number.isFinite( afterPosition ) ) {",
+		"replace": "if ( halves.length !== menus.length ) {",
+		"why": "an unknown slot or split still picks a half"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "if ( halves.length !== menus.length || ! Number.isFinite( position )",
+		"replace": "if ( ! Number.isFinite( position )",
+		"why": "two menus with no halves are told apart anyway"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "if ( 'menu' !== fact?.kind || ! fact.parent ) {",
+		"replace": "if ( ! fact?.parent ) {",
+		"why": "any surface with a parent is a menu panel"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "return stamps.length ? { stamp: stamps.at( -1 ),",
+		"replace": "return stamps.length ? { stamp: stamps.at( 0 ),",
+		"why": "the oldest saved host paint is read"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "fs.readdirSync( root ).filter( ( d ) => fs.existsSync( path.join( root, d, HOST_FILE ) ) ).sort()",
+		"replace": "fs.readdirSync( root ).sort()",
+		"why": "a Fill folder with no host paint file is read"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "return nodes.filter( ( rec ) => isMenu( rec.name ) ).map( ( rec ) => {",
+		"replace": "return nodes.map( ( rec ) => {",
+		"why": "every node is a menu block"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "( ( [ , v ] ) => undefined !== v && null !== v )",
+		"replace": "( ( [ , v ] ) => true )",
+		"why": "a width with no value is exported"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "( pages || [] ).find( ( p ) => `id:${ p.id }` === afterIds[ 0 ] )",
+		"replace": "( pages || [] ).find( ( p ) => `x:${ p.id }` === afterIds[ 0 ] )",
+		"why": "the item the split falls after is never found"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "const row = ( pages || [] ).find( ( p ) => p.slug === key );",
+		"replace": "const row = ( pages || [] ).find( ( p ) => p.slug === 'header' );",
+		"why": "the panel's slot is read from the wrong row"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "isMenu: ( block ) => undefined !== blockSchema( block )?.[ MEGA_ALIGN ],",
+		"replace": "isMenu: ( block ) => false,",
+		"why": "no block places panels, so a Fill saves no host paint"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "valueAt: ( rec, prop, w ) => baselineSourceFn( st, rec, st.calFor( rec.name, rec ), prop )( '', w ).value,",
+		"replace": "valueAt: ( rec, prop, w ) => undefined,",
+		"why": "the menu passes nothing to its panel"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "\t\titemAt: ( target, prop, w ) => st.reads.widths[ w ]?.[ target.id ]?.styles?.[ prop ],\n",
+		"replace": "",
+		"why": "the saved host paint holds no item's own paint"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "export const ITEM_SLOT = /^\\.[\\w-]+__bar > \\.[\\w-]+__item:nth-of-type\\((\\d+)\\)$/;",
+		"replace": "export const ITEM_SLOT = /^\\.[\\w-]+__bar > \\.[\\w-]+__item:nth-of-type\\((\\d+)\\)/;",
+		"why": "a part inside an item is taken for the item"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "const slot = 'after' === menu?.side ? positionOf( row ) - positionOf( after ) : positionOf( row );",
+		"replace": "const slot = positionOf( row );",
+		"why": "an item of the second half is counted from the whole menu, not from its half"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "menu: item ? { ...menu, inherits: { ...menu.inherits, ...item } } : menu }",
+		"replace": "menu }",
+		"why": "the item's paint never reaches the panel"
+	},
+	{
+		"file": "lib/fill-host-paint.mjs",
+		"find": "menu: item ? { ...menu, inherits: { ...menu.inherits, ...item } } : menu }",
+		"replace": "menu: item ? { ...menu, inherits: item } : menu }",
+		"why": "an item that states one property drops the menu's other properties"
+	}
+]

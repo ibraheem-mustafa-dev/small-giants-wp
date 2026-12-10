@@ -56,6 +56,7 @@ import { layerRotationWrites } from './lib/fill-layer-rotation.mjs';
 import { restRotateWrites, restTurnsUnplaced, unplacedMessage } from './lib/fill-rest-rotate.mjs';
 import { stickyHeaderWrites } from './lib/fill-header-sticky.mjs';
 import { megaAlignWrites } from './lib/fill-mega-align.mjs';
+import { HOST_FILE, hostSurfaceKey, savedHostPaint, hostPaintFor } from './lib/fill-host-paint.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
 import { motionWrites } from './lib/fill-motion.mjs';
 import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
@@ -292,12 +293,18 @@ export async function fillSurface( o ) {
 		const fixtures = recordFixtures();
 		// A card drawing every record of its query keeps its block's variant: one copy's look never chooses it (lib/fill-item-template.mjs).
 		const heldVariants = holdItemVariants( { nodes, flat, db, schemaOf: blockSchema, refOf } );
+		// A panel mounted in another surface's menu block inherits that surface's paint there (lib/fill-host-paint.mjs): the host's saved Fill.
+		const pageMap = fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? JSON.parse( fs.readFileSync( path.join( buildDir, 'page-map.json' ), 'utf8' ) ) : null;
+		const hostKey = hostSurfaceKey( { surfaces, skeletons: intakeData?.skeletons, facts, key: o.surface } );
+		const host = hostPaintFor( { key: o.surface, hostKey, saved: hostKey ? savedHostPaint( { buildDir, surface: hostKey } ) : null, pages: pageMap } );
+		host?.note && log( `host paint: ${ host.note }` );
+		host?.from && log( `host paint: ${ o.surface } is judged against what ${ host.from } passes to a panel mounted in it` );
 		const result = fillTree( {
-			tree, nodes, reads, db, calFor, origin: reads.origin,
+			tree, nodes, reads, db, calFor, origin: reads.origin, host: host?.menu ? host : null,
 			// The skeleton inventory: each draft element's parent, for a part a draft element lays out (lib/fill-part-pairing.mjs::draftParents).
 			inventory,
 			// FR-48-30: the confirmed page map (a draft's #/route link is written as that page's permalink); null before intake.
-			pages: fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? JSON.parse( fs.readFileSync( path.join( buildDir, 'page-map.json' ), 'utf8' ) ) : null,
+			pages: pageMap,
 			// A link to another page of the draft (`Contact.dc.html`) resolved to its site address through the page map, as the skeleton resolves one (lib/draft-link.mjs).
 			draftLink: ( href ) => resolveDraftLink( href, draftLinksFor( { repo, client: o.client } ) ),
 			// FR-48-39: the uploaded images of the surface's site (a null map when media-upload has not run).
@@ -566,6 +573,7 @@ export async function fillSurface( o ) {
 		// A list host's new children join the tree last: every pass above reads the tree by its skeleton's node indices.
 		applyChildren( flat, listed.children );
 		put( 'filled.tree.json', `${ JSON.stringify( tree, null, 2 ) }\n` );
+		put( HOST_FILE, `${ JSON.stringify( { menus: result.hostPaint || [] }, null, 2 ) }\n` );
 		siteOptions && put( 'site-options.json', `${ JSON.stringify( siteOptions, null, 2 ) }\n` );
 		put( 'fill-report.md', report.markdown );
 		put( 'fill-report.json', JSON.stringify( report.json, null, 1 ) );

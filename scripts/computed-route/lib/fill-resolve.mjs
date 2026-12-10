@@ -32,7 +32,9 @@ import { absentByDefault, withoutOmittedAbsences } from './fill-fixture.mjs';
 import { hasRow } from './fill-skeleton.mjs';
 import { liftRow } from './fill-row-lift.mjs';
 import { brandGlyphRow } from './fill-brand-glyph.mjs';
-import { json, makeState, snapsOf, planSpacing, listLostSpacing } from './fill-resolve-state.mjs';
+import { json, makeState, snapsOf, planSpacing, listLostSpacing, baselineSourceFn } from './fill-resolve-state.mjs';
+import { menuPaints } from './fill-host-paint.mjs';
+import { MEGA_ALIGN } from './fill-mega-align.mjs';
 import { fillElement, unmapped } from './fill-resolve-element.mjs';
 import { completePaint } from './css-families.mjs';
 import { makeSettle } from './fill-held.mjs';
@@ -391,5 +393,12 @@ export function fillTree( opts ) {
 		const r = settle( { unmapped: result.unmapped, writes: result.writes } );
 		return { unmapped: r.unmapped, alreadyHeld: [ ...( result.alreadyHeld || [] ), ...r.alreadyHeld ] };
 	};
-	return { ...st.out, ...settleHeld( { unmapped: st.out.unmapped, writes: st.out.writes } ), snaps: st.snaps, settleHeld };
+	// What reaches a mega panel mounted in each of this surface's menu blocks, for the panel surfaces' own Fill (lib/fill-host-paint.mjs).
+	const hostPaint = menuPaints( {
+		nodes: st.nodes, flat: st.flat, refOf,
+		isMenu: ( block ) => undefined !== blockSchema( block )?.[ MEGA_ALIGN ],
+		valueAt: ( rec, prop, w ) => baselineSourceFn( st, rec, st.calFor( rec.name, rec ), prop )( '', w ).value,
+		itemAt: ( target, prop, w ) => st.reads.widths[ w ]?.[ target.id ]?.styles?.[ prop ],
+	} );
+	return { ...st.out, ...settleHeld( { unmapped: st.out.unmapped, writes: st.out.writes } ), snaps: st.snaps, settleHeld, hostPaint };
 }

@@ -56,6 +56,6 @@ test( 'MUST FAIL: the site run proposes through the thread and closes it', () =>
 	assert.match( src, /await pairing\.propose\( key, p\.proposal, \(\) => proposer\.propose\( \{ client, surface: key, allowMissingPaint, site, runLedger: ledger\.file \}, waits \)/ );
 	assert.match( src, /await proposer\.close\(\);/ );
 	// The batch is asked for before the surfaces start, with the machine's own number of builders (read before the run lowers its children's).
-	assert.ok( src.indexOf( '? looks().catch(' ) > 0 && src.indexOf( '? looks().catch(' ) < src.indexOf( 'await pool( keys, prepare )' ) );
+	assert.ok( src.indexOf( '? looks().catch(' ) > 0 && src.indexOf( '? looks().catch(' ) < src.indexOf( 'await pool( hostsFirst( keys, hostOf )' ) );
 	assert.ok( src.indexOf( 'const looksAtOnce = lookJobs();' ) > 0 && src.indexOf( 'const looksAtOnce = lookJobs();' ) < src.indexOf( 'process.env.SGS_LOOK_JOBS ||=' ) );
 } );

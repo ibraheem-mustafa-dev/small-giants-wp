@@ -15,6 +15,8 @@ import { match as ledgerMatch } from './ledger.mjs';
 import { contextDiffs, heldPainters, measuredContext } from './equal-context.mjs';
 import { elementContext } from './fill-held.mjs';
 import { ITEM_PROPS, nodeItemPaint } from './fill-parent-item.mjs';
+import { hostValue } from './fill-host-paint.mjs';
+import { parentPresetPaint } from './fill-parent-preset.mjs';
 
 export const GAP_PROPS = [ 'row-gap', 'column-gap' ];
 
@@ -234,12 +236,13 @@ export function baselineFn( st, rec, cal, prop, ownFontPx = () => undefined ) {
 	return ( slot, w ) => at( slot, w ).value;
 }
 
-// The names a baseline's source takes: the block's own stylesheet paint, the theme's style for the element, the node's own
-// element (for a part), the parent's shown value, the painting setting's flex default, what the parent block paints on every
+// The names a baseline's source takes: what a block above paints on the node (parent-preset), the block's own stylesheet paint, the theme's style for the element, the node's own
+// element (for a part), the parent's shown value, what the host surface's menu passes to a panel mounted in it
+// (lib/fill-host-paint.mjs), the painting setting's flex default, what the parent block paints on every
 // child's root as a flex item (lib/fill-parent-item.mjs), the calibration fixture's unstyled
 // value, the calibrated default paint, the page gutter (lib/fill-gutter.mjs::gutterBaseline's substitute), and what a setting
 // the node holds paints there as calibration read it (contextBaseline).
-export const BASELINE_SOURCES = [ 'block-own', 'theme', 'own-element', 'parent', 'flex-default', 'parent-item', 'fixture-unstyled', 'calibrated-default', 'page-gutter', 'held-setting' ];
+export const BASELINE_SOURCES = [ 'parent-preset', 'block-own', 'theme', 'own-element', 'parent', 'host', 'flex-default', 'parent-item', 'fixture-unstyled', 'calibrated-default', 'page-gutter', 'held-setting' ];
 
 // The display the clone shows on each element of a node, recorded as Fill resolves `display` (it is the first property an
 // element resolves, lib/fill-read.mjs::PROPS): `shownAt( width )` where the caller knows it (the draft's value where it was
@@ -284,6 +287,15 @@ function contextBaseline( st, rec, cal, prop, slot, w, found ) {
 	return undefined !== read && 1 === diffs.length ? { value: read, source: 'held-setting' } : { value: undefined, source: `context-${ diffs[ 0 ].kind }` };
 }
 
+// A block's look alone, read once per run (a baseline asks for it at every node, property and width).
+function aloneLook( st, block ) {
+	st.aloneLooks ??= new Map();
+	if ( ! st.aloneLooks.has( block ) ) {
+		st.aloneLooks.set( block, st.calFor( block ) );
+	}
+	return st.aloneLooks.get( block );
+}
+
 // baselineFn with the source of each answer: ( slot, width ) => { value, source }, `source` one of BASELINE_SOURCES, or null
 // where nothing gave a value.
 export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefined ) {
@@ -301,6 +313,12 @@ export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefine
 	return ( slot, w ) => {
 		if ( INHERITED.includes( prop ) && ! slot.includes( '::' ) ) {
 			const fs = ownFontPx( w );
+			// A block above the node can restyle the child blocks placed in it (lib/fill-parent-preset.mjs): that paint is what the node
+			// shows with nothing written, ahead of its own look, which the preset outranks.
+			const preset = '' === slot && st.calFor ? parentPresetPaint( { nodes: st.nodes, rec, calFor: ( b ) => aloneLook( st, b ), ownPaint, prop, width: w, fontPx: fs } ) : undefined;
+			if ( undefined !== preset ) {
+				return { value: preset, source: 'parent-preset' };
+			}
 			const own = ownPaint( cal, slot, w, prop, fs ) ?? partOwnPaint( cal, slot, w, prop, fs );
 			if ( undefined !== own ) {
 				return { value: own, source: 'block-own' };
@@ -311,6 +329,7 @@ export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefine
 			return first( [
 				[ 'own-element', () => ( '' === slot ? undefined : shownAt( st, rec.index, prop, w, fs ) ) ],
 				[ 'parent', () => inheritedFrom( st, rec, prop, w, fs ) ],
+				[ 'host', () => hostValue( st.host, prop, w, fs ) ],
 				[ 'theme', () => page.value( prop, w, fs ) ],
 				[ 'calibrated-default', () => defaultPaint( cal, slot, w, prop ) ],
 			] );

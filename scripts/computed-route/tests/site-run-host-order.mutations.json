@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/site-run-order.mjs",
+		"find": "return [ ...keys.filter( ( k ) => hosts.has( k ) ), ...keys.filter( ( k ) => ! hosts.has( k ) ) ];",
+		"replace": "return keys;",
+		"why": "the hosts keep their place in the list"
+	},
+	{
+		"file": "lib/site-run-order.mjs",
+		"find": "return [ ...keys.filter( ( k ) => hosts.has( k ) ), ...keys.filter( ( k ) => ! hosts.has( k ) ) ];",
+		"replace": "return [ ...keys.filter( ( k ) => ! hosts.has( k ) ), ...keys.filter( ( k ) => hosts.has( k ) ) ];",
+		"why": "the hosts go last"
+	},
+	{
+		"file": "lib/site-run-order.mjs",
+		"find": "wait: ( key ) => open.get( key )?.promise, done: ( key ) => open.get( key )?.resolve()",
+		"replace": "wait: ( key ) => undefined, done: ( key ) => open.get( key )?.resolve()",
+		"why": "nothing waits for the host"
+	},
+	{
+		"file": "lib/site-run-order.mjs",
+		"find": "wait: ( key ) => open.get( key )?.promise, done: ( key ) => open.get( key )?.resolve()",
+		"replace": "wait: ( key ) => open.get( key )?.promise, done: ( key ) => undefined",
+		"why": "a host never releases its panels"
+	}
+]
