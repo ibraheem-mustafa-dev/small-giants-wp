@@ -20,6 +20,7 @@ import { recordRoots } from './template-piece-product-field.mjs';
 import { blockSchema } from './resolve.mjs';
 import { valuesOf } from './shop-parts-logic.mjs';
 import { resolveName } from './intake-ast.mjs';
+import { GRID_TIERS, gridOf, minWidthAt } from './grid-track.mjs';
 
 const RELATED_COLLECTION = 'woocommerce/product-collection/related';
 const bare = ( v ) => String( v ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ).trim();
@@ -182,6 +183,41 @@ export function sectionWords( { L, index, roots, tree, holder, field, tax, query
 	return { bound, section: sectionNode && bound.length ? section : null, notes };
 }
 
+// The columns the draft's grid gives the related list, read from the holder's own grid (lib/grid-track.mjs):
+//   - an auto-fill grid (repeat(auto-fill, minmax(<minimum>, 1fr))) is the collection's minimum card width per device
+//     (`sgsCardMinWidth`, a tier equal to the one above left blank so it inherits) and its desktop track count, however few cards the
+//     list draws: the tracks are counted from the card's own width, never from the cards in the row;
+//   - a fixed grid (repeat(n, ...)) is its n columns;
+//   - a holder with no grid template of its own is the cards the first row draws at 1440, as the list shows no more.
+// Returns { columns, cardMinWidth, gridNotes }.
+function columnsOf( index, loop ) {
+	const listing = index.byKey.get( loop.holder );
+	const g = gridOf( { index, listing } );
+	const sized = ( name ) => ( 'auto' === g.kind ? minWidthAt( g, name, { sparse: true } ) : { why: 'the draft\'s grid declares no minimum card width' } );
+	const reads = Object.fromEntries( GRID_TIERS.map( ( [ name ] ) => [ name, sized( name ) ] ) );
+	const gridNotes = [];
+	if ( 'fixed' === g.kind ) {
+		return { columns: g.fixedCount, cardMinWidth: null, gridNotes };
+	}
+	if ( 'auto' === g.kind && ! reads.Desktop.why ) {
+		const cardMinWidth = {};
+		let above = null;
+		for ( const [ name, tier ] of [ [ 'Desktop', 'desktop' ], [ 'Tablet', 'tablet' ], [ 'Mobile', 'mobile' ] ] ) {
+			const read = reads[ name ];
+			read.why && gridNotes.push( `no minimum card width at ${ tier }: ${ read.why }` );
+			const value = read.why ? above : `${ read.value }px`;
+			value !== above && ( cardMinWidth[ tier ] = value );
+			above = value;
+		}
+		gridNotes.push( `writes the draft grid's minimum card width per device (${ JSON.stringify( cardMinWidth ) }): ${ reads.Desktop.evidence }` );
+		return { columns: reads.Desktop.columns, cardMinWidth, gridNotes };
+	}
+	'auto' === g.kind && gridNotes.push( `no minimum card width: ${ reads.Desktop.why }` );
+	const first = index.byKey.get( loop.copies[ 0 ] );
+	const top = first?.box?.[ 1440 ]?.y;
+	return { columns: Math.max( 1, loop.copies.filter( ( k ) => undefined !== top && Math.abs( ( index.byKey.get( k )?.box?.[ 1440 ]?.y ?? NaN ) - top ) <= 1 ).length ), cardMinWidth: null, gridNotes };
+}
+
 export function place( ctx, piece ) {
 	const { key, tree } = ctx;
 	const note = ( why ) => ( { notes: [ `${ key }: piece "${ piece.id }": ${ why }` ] } );
@@ -224,9 +260,7 @@ export function place( ctx, piece ) {
 			notes.push( `${ key }: piece "${ piece.id }": ${ where } has ${ nodes.length ? 'nodes in more than one place' : 'no node' }, so it stays as drawn` );
 			continue;
 		}
-		const first = index.byKey.get( loop.copies[ 0 ] );
-		const top = first?.box?.[ 1440 ]?.y;
-		const columns = Math.max( 1, loop.copies.filter( ( k ) => undefined !== top && Math.abs( ( index.byKey.get( k )?.box?.[ 1440 ]?.y ?? NaN ) - top ) <= 1 ).length );
+		const { columns, cardMinWidth, gridNotes } = columnsOf( index, loop );
 		// The card is read at the root of the card the first copy mounts (lib/template-piece-draft.mjs::mountedRoot), and stands for
 		// every product the collection lists (`itemTemplate`), each drawn with its one set of settings (`eachRecord`), so Fill never
 		// takes one product's variant for it.
@@ -237,6 +271,7 @@ export function place( ctx, piece ) {
 				query: { inherit: false, perPage: rel.count, pages: 1, offset: 0, postType: 'product', isProductCollectionBlock: true },
 				tagName: 'div',
 				displayLayout: { type: 'flex', columns: Math.min( columns, rel.count ), shrinkColumns: true },
+				...( cardMinWidth ? { sgsCardMinWidth: cardMinWidth } : {} ),
 				...( tax ? { sgsSameTermAs: tax } : { collection: RELATED_COLLECTION } ),
 			},
 			innerBlocks: [ { name: 'woocommerce/product-template', attributes: {}, innerBlocks: [ { name: 'sgs/product-card', attributes: { sourceMode: 'wc-product' }, innerBlocks: [], draftRef: { tpl: mountedRoot( index, loop.copies[ 0 ] ) }, itemTemplate: true, eachRecord: true } ] } ],
@@ -251,7 +286,8 @@ export function place( ctx, piece ) {
 		const words = roots ? sectionWords( { L, index, roots, tree, holder: loop.holder, field: rel.field, tax, queryId } ) : { bound: [], section: null, notes: [] };
 		words.section && ( node.attributes.queryId = queryId );
 		notes.push( ...words.notes.map( ( x ) => `${ key }: piece "${ piece.id }": ${ x }` ) );
-		placed.push( { id: piece.id, block: piece.block, at: `${ loop.holder }, in place of ${ nodes.map( ( r ) => refKey( r.node ) ).join( ', ' ) }`, run: [ loop.holder ], list: bare( loop.list ), ...( tax ? { sameTermAs: tax } : { collection: RELATED_COLLECTION } ), perPage: rel.count, columns: node.attributes.displayLayout.columns, ...( words.bound.length ? { words: words.bound, hidesWith: words.section } : {} ) } );
+		placed.push( { id: piece.id, block: piece.block, at: `${ loop.holder }, in place of ${ nodes.map( ( r ) => refKey( r.node ) ).join( ', ' ) }`, run: [ loop.holder ], list: bare( loop.list ), ...( tax ? { sameTermAs: tax } : { collection: RELATED_COLLECTION } ), perPage: rel.count, columns: node.attributes.displayLayout.columns, ...( cardMinWidth ? { cardMinWidth } : {} ), ...( words.bound.length ? { words: words.bound, hidesWith: words.section } : {} ) } );
+		notes.push( ...gridNotes.map( ( x ) => `${ key }: piece "${ piece.id }": ${ where }: ${ x }` ) );
 		notes.push( `${ key }: piece "${ piece.id }": ${ where } lists ${ tax ? `the products sharing the shown product's ${ rel.field } (sgsSameTermAs ${ tax })` : 'the other products (WooCommerce\'s Related Products collection)' }, ${ rel.count } at most, as product cards` );
 	}
 	if ( ! placed.length && ! notes.length ) {

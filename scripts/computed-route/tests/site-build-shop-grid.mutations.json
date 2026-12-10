@@ -1,66 +1,66 @@
 [
 	{
-		"file": "lib/site-build-shop-options.mjs",
-		"find": "/^repeat\\(\\s*\\d+\\s*,/i.test( template ) ? 'fixed' :",
-		"replace": "true ? 'fixed' :",
+		"file": "lib/grid-track.mjs",
+		"find": "const kind = fixed ? 'fixed' :",
+		"replace": "const kind = true ? 'fixed' :",
 		"why": "any grid template is read as a fixed count"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "/^repeat\\(\\s*auto-(?:fill|fit)\\s*,/i.test( template ) ? 'auto' : null;",
 		"replace": "true ? 'auto' : null;",
 		"why": "an unknown template is read as auto-fill"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "Math.abs( at( c ).y - top ) < 2 )",
 		"replace": "Math.abs( at( c ).y - top ) < 2000 )",
 		"why": "every card counts as the first row"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "shownAt( c, width ) && c.box?.[ width ]?.w > 0",
 		"replace": "c.box?.[ width ]?.w > 0",
 		"why": "cards hidden at a width are measured"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "Math.round( at( first[ 1 ] ).x - ( at( first[ 0 ] ).x + at( first[ 0 ] ).w ) )",
 		"replace": "Math.round( at( first[ 1 ] ).x - at( first[ 0 ] ).x )",
 		"why": "the column gap includes the card's width"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "Math.max( ...first.map( ( c ) => at( c ).y + at( c ).h ) )",
 		"replace": "Math.max( ...first.map( ( c ) => at( c ).y ) )",
 		"why": "the row gap ignores the first row's height"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "Math.floor( ( W + gap ) / ( count + 1 ) - gap ) + 1, CARD_MIN )",
 		"replace": "Math.floor( ( W + gap ) / ( count + 1 ) - gap ), CARD_MIN )",
 		"why": "the interval's lower bound is inclusive"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "Math.min( Math.floor( ( W + gap ) / count - gap ), CARD_MAX )",
 		"replace": "CARD_MAX",
 		"why": "the interval's upper bound is the theme maximum"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "if ( lo > hi ) {",
 		"replace": "if ( false ) {",
 		"why": "an unsatisfiable minimum is written"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "if ( null !== g.declaredMin && g.declaredMin >= lo && g.declaredMin <= hi ) {",
 		"replace": "if ( null !== g.declaredMin ) {",
 		"why": "a declared minimum is used though it gives another count"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
+		"file": "lib/grid-track.mjs",
 		"find": "for ( const step of [ 50, 25, 10, 5 ] ) {",
 		"replace": "for ( const step of [ 5 ] ) {",
 		"why": "the roundest width is a multiple of 5 only"
@@ -96,9 +96,9 @@
 		"why": "the grid readers are not registered"
 	},
 	{
-		"file": "lib/site-build-shop-options.mjs",
-		"find": "\t\tif ( null === r.colGap ) {\n\t\t\treturn no( `one card a row at ${ width }: no gap between two cards to read, so the minimum",
-		"replace": "\t\tif ( false ) {\n\t\t\treturn no( `one card a row at ${ width }: no gap between two cards to read, so the minimum",
+		"file": "lib/grid-track.mjs",
+		"find": "\tif ( null === r.colGap ) {\n\t\treturn no( `one card a row at ${ width }: no gap between two cards to read, so the minimum",
+		"replace": "\tif ( false ) {\n\t\treturn no( `one card a row at ${ width }: no gap between two cards to read, so the minimum",
 		"why": "a minimum is decided from a single column"
 	},
 	{

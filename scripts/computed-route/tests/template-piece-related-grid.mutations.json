@@ -1,0 +1,80 @@
+[
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "\tif ( 'fixed' === g.kind ) {",
+		"replace": "\tif ( false ) {",
+		"why": "a fixed grid takes the cards the row draws, not its column count"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "\t\t\tvalue !== above && ( cardMinWidth[ tier ] = value );",
+		"replace": "\t\t\tcardMinWidth[ tier ] = value;",
+		"why": "a tier equal to the one above is written, not left to inherit"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "return { columns: reads.Desktop.columns, cardMinWidth, gridNotes };",
+		"replace": "return { columns: 1, cardMinWidth, gridNotes };",
+		"why": "an auto-fill grid's column count is lost"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "\tif ( 'auto' === g.kind && ! reads.Desktop.why ) {",
+		"replace": "\tif ( false ) {",
+		"why": "an auto-fill grid is read as no template"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "const value = read.why ? above : `${ read.value }px`;",
+		"replace": "const value = `${ read.value }px`;",
+		"why": "a tier the draft does not decide is written anyway"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "...( cardMinWidth ? { sgsCardMinWidth: cardMinWidth } : {} ),",
+		"replace": "",
+		"why": "the minimum is never written to the collection"
+	},
+	{
+		"file": "lib/grid-track.mjs",
+		"find": "\t\tif ( ! sparse ) {",
+		"replace": "\t\tif ( false ) {",
+		"why": "the shop decides a minimum from a listing whose cards all sit in one row"
+	},
+	{
+		"file": "lib/grid-track.mjs",
+		"find": "columns = Math.round( ( r.W + r.colGap ) / ( r.cardW + r.colGap ) );",
+		"replace": "columns = r.count;",
+		"why": "a sparse row's tracks are the cards drawn, not what the card's width gives"
+	},
+	{
+		"file": "lib/grid-track.mjs",
+		"find": "\t\tif ( columns < r.count ) {",
+		"replace": "\t\tif ( false ) {",
+		"why": "cards that cannot share the grid's tracks decide a minimum"
+	},
+	{
+		"file": "lib/grid-track.mjs",
+		"find": "return yes( Math.round( g.declaredMin ),",
+		"replace": "return yes( 1,",
+		"why": "the declared minimum is lost"
+	},
+	{
+		"file": "lib/grid-track.mjs",
+		"find": "fixedCount: fixed ? Number( fixed[ 1 ] ) : null",
+		"replace": "fixedCount: null",
+		"why": "a fixed grid's count is lost"
+	},
+	{
+		"file": "lib/grid-track.mjs",
+		"find": "\tif ( null === r.colGap ) {",
+		"replace": "\tif ( false ) {",
+		"why": "a row of one card has its gap taken as zero"
+	},
+	{
+		"file": "lib/grid-track.mjs",
+		"find": "\tif ( 'auto' !== g.kind ) {",
+		"replace": "\tif ( false ) {",
+		"why": "a fixed grid has a minimum card width"
+	}
+]

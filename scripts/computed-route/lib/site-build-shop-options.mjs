@@ -42,11 +42,10 @@ import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
 import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
+import { GAP_MAX, GRID_TIERS, PHONE, WIDE, firstRow, gridOf as gridRead, minWidthAt } from './grid-track.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const SHOP_OPTIONS = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'shop-options.json' ), 'utf8' ) ).options;
-const WIDE = 1440;
-const PHONE = 375;
 const RRP_META = '_sgs_rrp';
 const b64 = ( v ) => Buffer.from( JSON.stringify( v ) ).toString( 'base64' );
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
@@ -213,73 +212,19 @@ const yes = ( value, evidence ) => ( { value, evidence } );
 // listing's own children shown at that width; the first row is the cards sharing the top-most y. The grid's kind comes from its own
 // template: `repeat(n, ...)` fixes the count (written to sgs_shop_columns*), `repeat(auto-fill|auto-fit, ...)` is the draft's own
 // automatic grid (written as a minimum card width per device, sgs_shop_card_min_width*). Anything else decides neither, and says so.
-const TABLET = 768;
-const GRID_TIERS = [ [ 'Desktop', WIDE ], [ 'Tablet', TABLET ], [ 'Mobile', PHONE ] ];
-const CARD_MIN = 120;
-const CARD_MAX = 480;
-const GAP_MAX = 64;
 const gridMemo = new WeakMap();
-
-// 'fixed' (repeat(n, ...)), 'auto' (repeat(auto-fill|auto-fit, ...)) or null, with the template text and the minimum the draft declares.
-function gridKind( listing ) {
-	const template = styleOf( listing, 'grid-template-columns' ) || '';
-	const kind = /^repeat\(\s*\d+\s*,/i.test( template ) ? 'fixed' : /^repeat\(\s*auto-(?:fill|fit)\s*,/i.test( template ) ? 'auto' : null;
-	const declared = /minmax\(\s*(?:min\(\s*100%\s*,\s*)?(\d+(?:\.\d+)?)px/i.exec( template );
-	return { kind, template, declaredMin: declared ? Number( declared[ 1 ] ) : null };
-}
-
-// One width of the listing: { W, count, cards, colGap, rowGap } from the shown cards' boxes, or { why }.
-function gridAt( ev, width ) {
-	const box = ev.listing?.box?.[ width ];
-	const cards = ev.listing ? ev.index.children( ev.listing.key ).map( ( k ) => ev.index.byKey.get( k ) ).filter( ( c ) => shownAt( c, width ) && c.box?.[ width ]?.w > 0 && c.box[ width ].h > 0 ) : [];
-	if ( ! ev.listing ) {
-		return { why: 'the draft shows no listing of products' };
-	}
-	if ( ! box || cards.length < 2 ) {
-		return { why: `the listing shows fewer than two cards at ${ width }, so no row is measured` };
-	}
-	const at = ( c ) => c.box[ width ];
-	const top = Math.min( ...cards.map( ( c ) => at( c ).y ) );
-	const first = cards.filter( ( c ) => Math.abs( at( c ).y - top ) < 2 ).sort( ( x, y ) => at( x ).x - at( y ).x );
-	const rest = cards.filter( ( c ) => ! first.includes( c ) );
-	return {
-		W: Math.round( box.w ), count: first.length, cards: cards.length,
-		colGap: first.length >= 2 ? Math.round( at( first[ 1 ] ).x - ( at( first[ 0 ] ).x + at( first[ 0 ] ).w ) ) : null,
-		rowGap: rest.length ? Math.round( Math.min( ...rest.map( ( c ) => at( c ).y ) ) - Math.max( ...first.map( ( c ) => at( c ).y + at( c ).h ) ) ) : null,
-	};
-}
 
 function gridOf( ev ) {
 	if ( ! gridMemo.has( ev ) ) {
-		gridMemo.set( ev, { ...( ev.listing ? gridKind( ev.listing ) : { kind: null, template: '', declaredMin: null } ), tiers: Object.fromEntries( GRID_TIERS.map( ( [ name, width ] ) => [ name, gridAt( ev, width ) ] ) ) } );
+		gridMemo.set( ev, gridRead( ev ) );
 	}
 	return gridMemo.get( ev );
-}
-
-// The whole numbers a minimum card width may take for `count` columns in `W` px with `gap` px between them, inside the theme's range:
-// floor((W + gap) / (m + gap)) = count, so m lies above (W + gap) / (count + 1) - gap and at most (W + gap) / count - gap.
-const minInterval = ( W, count, gap ) => [ Math.max( Math.floor( ( W + gap ) / ( count + 1 ) - gap ) + 1, CARD_MIN ), Math.min( Math.floor( ( W + gap ) / count - gap ), CARD_MAX ) ];
-
-// The roundest width in [ lo, hi ]: a multiple of 50, else 25, 10, 5, nearest the middle (the lower on a tie), else the middle.
-function roundest( lo, hi ) {
-	const mid = ( lo + hi ) / 2;
-	for ( const step of [ 50, 25, 10, 5 ] ) {
-		const options = [];
-		for ( let m = Math.ceil( lo / step ) * step; m <= hi; m += step ) {
-			options.push( m );
-		}
-		if ( options.length ) {
-			return options.sort( ( x, y ) => Math.abs( x - mid ) - Math.abs( y - mid ) || x - y )[ 0 ];
-		}
-	}
-	return Math.round( mid );
 }
 
 const gridTier = ( ev, name ) => {
 	const g = gridOf( ev );
 	return { g, r: g.tiers[ name ], width: Object.fromEntries( GRID_TIERS )[ name ] };
 };
-const firstRow = ( r, width ) => `at ${ width } the listing (${ r.W }px wide) shows ${ r.count } card${ 1 === r.count ? '' : 's' } a row`;
 
 const GRID_READERS = {};
 for ( const [ name ] of GRID_TIERS ) {
@@ -297,27 +242,8 @@ for ( const [ name ] of GRID_TIERS ) {
 		return yes( r.count, `${ firstRow( r, width ) } (${ r.cards } cards shown) on a grid that fixes its column count` );
 	};
 	GRID_READERS[ `gridMinWidth${ name }` ] = ( ev ) => {
-		const { g, r, width } = gridTier( ev, name );
-		if ( r.why ) {
-			return no( r.why );
-		}
-		if ( 'auto' !== g.kind ) {
-			return no( 'fixed' === g.kind ? `the draft's grid fixes its column count ("${ g.template }"), so no minimum card width decides it` : `the listing's grid template ("${ g.template || 'none' }") is neither a fixed count nor an auto-fill` );
-		}
-		if ( null === r.colGap ) {
-			return no( `one card a row at ${ width }: no gap between two cards to read, so the minimum card width is not decided` );
-		}
-		if ( r.cards <= r.count ) {
-			return no( `every card sits in the first row at ${ width } (${ r.cards } cards), so more columns than cards may fit and the minimum is not decided` );
-		}
-		const [ lo, hi ] = minInterval( r.W, r.count, r.colGap );
-		if ( lo > hi ) {
-			return no( `shop-columns-unsatisfiable: ${ r.count } columns in ${ r.W }px with a ${ r.colGap }px gap need a minimum card width the theme cannot hold (${ CARD_MIN }px to ${ CARD_MAX }px)` );
-		}
-		if ( null !== g.declaredMin && g.declaredMin >= lo && g.declaredMin <= hi ) {
-			return yes( Math.round( g.declaredMin ), `the draft's grid declares a ${ g.declaredMin }px minimum, which gives the ${ r.count } columns it draws at ${ width } (${ r.W }px wide, ${ r.colGap }px gap)` );
-		}
-		return yes( roundest( lo, hi ), `${ r.count } columns in ${ r.W }px with a ${ r.colGap }px gap at ${ width } come from any minimum from ${ lo }px to ${ hi }px; the roundest is written` );
+		const m = minWidthAt( gridOf( ev ), name );
+		return m.why ? no( m.why ) : yes( m.value, m.evidence );
 	};
 	GRID_READERS[ `gridColGap${ name }` ] = ( ev ) => {
 		const { r, width } = gridTier( ev, name );
