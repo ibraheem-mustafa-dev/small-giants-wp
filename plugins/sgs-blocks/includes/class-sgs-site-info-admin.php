@@ -5,8 +5,8 @@
  * Renders an Appearance > SGS Site Info screen that lets non-coder operators
  * edit the business data stored in {@see Sgs_Site_Info}. Uses the WordPress
  * Settings API (register_setting / add_settings_section / add_settings_field)
- * and routes every save through {@see Sgs_Site_Info::set()} so the public
- * sanitiser map remains the single source of truth.
+ * and builds every save through {@see Sgs_Site_Info::with_value()} so the
+ * public sanitiser map remains the single source of truth.
  *
  * Capability: edit_theme_options. Nonce verification is handled by the
  * Settings API on options.php; direct POST attempts are validated again here
@@ -88,7 +88,7 @@ final class Sgs_Site_Info_Admin {
 	/**
 	 * Register the composite option and the sections + fields. The store is
 	 * posted as one array so the Settings API can round-trip the whole form
-	 * to options.php; per-key sanitisation is delegated to Sgs_Site_Info::set().
+	 * to options.php; per-key sanitisation is delegated to Sgs_Site_Info::with_value().
 	 */
 	public static function register_settings(): void {
 		\register_setting(
@@ -297,16 +297,23 @@ final class Sgs_Site_Info_Admin {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Settings API sanitiser. Receives the whole posted store and forwards each
-	 * leaf through Sgs_Site_Info::set(), which enforces capability, key
-	 * allowlist, reserved-key denylist, and per-key sanitisation. Returns the
-	 * freshly loaded snapshot so options.php persists exactly what the public
-	 * API wrote.
+	 * Settings API sanitiser, hooked on `sanitize_option_sgs_site_info`, which
+	 * every update_option() of the store fires. For a form submission it applies
+	 * each posted leaf to the current store through Sgs_Site_Info::with_value()
+	 * (key allowlist, reserved-key denylist, per-key sanitisation) and returns
+	 * the result for options.php to save once. It writes nothing itself: a
+	 * write from here would fire this sanitiser again, without end.
 	 *
-	 * @param  mixed $raw Submitted form payload.
-	 * @return array      Sanitised store snapshot.
+	 * A write made by the store API (set(), reset(), the Customiser sync) is
+	 * already sanitised and passes through unchanged.
+	 *
+	 * @param  mixed $raw Submitted form payload, or the store during a store write.
+	 * @return array      Sanitised store.
 	 */
 	public static function sanitise_submission( $raw ): array {
+		if ( Sgs_Site_Info::is_writing() ) {
+			return \is_array( $raw ) ? $raw : Sgs_Site_Info::all();
+		}
 		if ( ! \current_user_can( self::CAP ) ) {
 			return Sgs_Site_Info::all();
 		}
@@ -314,10 +321,18 @@ final class Sgs_Site_Info_Admin {
 			return Sgs_Site_Info::all();
 		}
 
+		$store = Sgs_Site_Info::all();
+		$apply = static function ( string $key, $value ) use ( &$store ): void {
+			$next = Sgs_Site_Info::with_value( $store, $key, $value );
+			if ( null !== $next ) {
+				$store = $next;
+			}
+		};
+
 		// 1. Flat well-known scalar keys.
 		foreach ( array( 'phone', 'email', 'support_email', 'address', 'copyright', 'tagline', 'vat_number', 'registered_office', 'maps_cid', 'maps_url', 'google_rating', 'google_review_count', 'logo' ) as $key ) {
 			if ( \array_key_exists( $key, $raw ) ) {
-				Sgs_Site_Info::set( $key, $raw[ $key ] );
+				$apply( $key, $raw[ $key ] );
 			}
 		}
 
@@ -332,7 +347,7 @@ final class Sgs_Site_Info_Admin {
 			}
 			foreach ( $sub_keys as $sub ) {
 				if ( \array_key_exists( $sub, $raw[ $group ] ) ) {
-					Sgs_Site_Info::set( "{$group}.{$sub}", $raw[ $group ][ $sub ] );
+					$apply( "{$group}.{$sub}", $raw[ $group ][ $sub ] );
 				}
 			}
 		}
@@ -359,11 +374,11 @@ final class Sgs_Site_Info_Admin {
 					);
 					continue;
 				}
-				Sgs_Site_Info::set( $key, $row['value'] ?? '' );
+				$apply( $key, $row['value'] ?? '' );
 			}
 		}
 
-		return Sgs_Site_Info::all();
+		return $store;
 	}
 
 	/**
@@ -373,7 +388,7 @@ final class Sgs_Site_Info_Admin {
 	 * which existing rows are surfaced for editing.
 	 *
 	 * @param  string $key Candidate key.
-	 * @return bool        True when safe to forward to Sgs_Site_Info::set().
+	 * @return bool        True when safe to forward to Sgs_Site_Info::with_value().
 	 */
 	public static function is_valid_custom_key( string $key ): bool {
 		if ( '' === $key ) {
