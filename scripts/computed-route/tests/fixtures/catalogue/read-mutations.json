@@ -12,7 +12,7 @@
 	{ "file": "lib/catalogue-records.mjs", "find": "if ( above( b, a ) ) {", "replace": "if ( above( a, b ) ) {", "why": "RRP and price swap" },
 	{ "file": "lib/catalogue-records.mjs", "find": "/^\\d/.test( prices.problem ) && ambiguous.push(", "replace": "false && ambiguous.push(", "why": "an ambiguous price list vanishes silently" },
 	{ "file": "lib/catalogue-records.mjs", "find": "if ( table && records.some( ( r ) => 'string' === typeof table[ r[ k ] ] ) ) {", "replace": "if ( false ) {", "why": "images from an address table are lost" },
-	{ "file": "lib/catalogue-records.mjs", "find": "return best && avg( best ) >= 30 ? best : null;", "replace": "return null;", "why": "the short description is lost" },
+	{ "file": "lib/catalogue-records.mjs", "find": "if ( best && avg( best ) >= 30 ) {\n\t\treturn best;", "replace": "if ( false ) {\n\t\treturn best;", "why": "the short description is lost" },
 	{ "file": "lib/catalogue-records.mjs", "find": "if ( deep && 'CallExpression' === n.type && 'Identifier' === n.callee.type ) {", "replace": "if ( false ) {", "why": "a filter's helper function is not followed" },
 	{ "file": "lib/catalogue-options.mjs", "find": "const ADD = new Set( [ 'add', 'push', 'unshift' ] );", "replace": "const ADD = new Set( [ 'add' ] );", "why": "a line pushed into a bag is no basket line" },
 	{ "file": "lib/catalogue-options.mjs", "find": "\treturn own.length ? own : all;", "replace": "\treturn all;", "why": "a quick-add elsewhere competes with the product page" },
