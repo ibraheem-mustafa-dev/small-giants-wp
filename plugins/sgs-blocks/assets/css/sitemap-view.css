@@ -1,0 +1,119 @@
+/*
+ * Human view of the core sitemap (`/wp-sitemap.xml` and its sub-sitemaps).
+ *
+ * Attached by `SGS\Blocks\Sitemap_View` through `<?xml-stylesheet type="text/css" ...?>`. The
+ * response is this file with the site's design tokens prepended as the custom properties below
+ * (`includes/class-sitemap-view.php::css_for`), so every value here also carries a neutral
+ * fallback and the page reads correctly when a token is missing. CSS cannot turn text into a
+ * link or reformat a date: addresses stay plain, selectable text, and the date shows its first
+ * ten characters (YYYY-MM-DD) by clipping the ISO timestamp in a monospace box one glyph per `ch`.
+ */
+
+sitemapindex,
+urlset {
+	display: block;
+	box-sizing: border-box;
+	margin: 0;
+	padding: clamp(1rem, 4vw, 3rem) max(1rem, calc((100% - 60rem) / 2));
+	background: var(--sgs-sm-bg, #fff);
+	color: var(--sgs-sm-text, #1a1a1a);
+	font: 400 1rem / 1.5 var(--sgs-sm-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+
+sitemapindex::before,
+urlset::before {
+	display: block;
+	margin: 0 0 1.5rem;
+	color: var(--sgs-sm-heading, #1a1a1a);
+	font: 700 clamp(1.75rem, 5vw, 2.5rem) / 1.2 var(--sgs-sm-heading-font, var(--sgs-sm-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif));
+	overflow-wrap: anywhere;
+	content: "Sitemap";
+}
+
+sitemapindex::after,
+urlset::after {
+	display: block;
+	margin: 2rem 0 0;
+	color: var(--sgs-sm-muted, #4d4d4d);
+	font-size: 0.875rem;
+}
+
+sitemapindex::after {
+	content: "Each entry is a section of this site's sitemap. Search engines read these addresses.";
+}
+
+urlset::after {
+	content: "These are the pages search engines read. Addresses are plain text: copy one to open it.";
+}
+
+sitemap,
+url {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0.25rem 1.5rem;
+	align-items: baseline;
+	padding: 0.875rem 1rem;
+	border-bottom: 1px solid var(--sgs-sm-rule, #dcdcdc);
+}
+
+sitemap:first-of-type,
+url:first-of-type {
+	border-top: 1px solid var(--sgs-sm-rule, #dcdcdc);
+}
+
+sitemap:nth-of-type(even),
+url:nth-of-type(even) {
+	background: var(--sgs-sm-panel, #f6f6f6);
+}
+
+loc {
+	display: block;
+	grid-column: 1;
+	color: var(--sgs-sm-link, #0b5cad);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+lastmod {
+	display: block;
+	grid-column: 2;
+	justify-self: end;
+	width: 18ch;
+	overflow: hidden;
+	color: var(--sgs-sm-muted, #4d4d4d);
+	font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+	font-size: 0.875rem;
+	white-space: nowrap;
+}
+
+lastmod::before {
+	content: "Updated ";
+}
+
+changefreq,
+priority {
+	display: block;
+	grid-column: 1;
+	color: var(--sgs-sm-muted, #4d4d4d);
+	font-size: 0.8125rem;
+}
+
+changefreq::before {
+	content: "Changes: ";
+}
+
+priority::before {
+	content: "Priority: ";
+}
+
+@media (max-width: 40rem) {
+	sitemap,
+	url {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	lastmod {
+		grid-column: 1;
+		justify-self: start;
+	}
+}
