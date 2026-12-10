@@ -12,8 +12,10 @@ import { linkShape } from './link-shape.mjs';
 // all leave it unchanged, wp_trim_words cannot split it (it carries no space), and percent-encoding is a no-op. It is
 // readable as no hex colour, no palette slug and no CSS value, so it can collide with neither real content nor a token.
 export const MARKER_TEXT = 'crzq7marker';
-// A numeric text setting (a review count, a rating) cannot hold letters; this is a count no default would use.
-export const MARKER_NUMBER = 1379;
+// A numeric text setting (a review count, a rating) cannot hold letters; this is a count no default would use. It stays
+// under 1000 because a block that prints its number through number_format() writes 1,379 for 1379, which the needle
+// "1379" never finds; below a thousand every formatter prints the digits unchanged.
+export const MARKER_NUMBER = 137;
 // A URL setting needs a valid URL to survive esc_url and render an anchor at all. `.invalid` is reserved by RFC 2606,
 // so it never resolves. MARKER_SLUG is its needle: unreserved characters only, so a block composing the URL into a
 // query string leaves the needle whole.
@@ -29,7 +31,7 @@ export const LINK_ATTRS = [ 'href', 'src', 'target', 'action', 'formaction', 'da
 // The framework-database roles each content read covers. Both halves of each pair are in scope (Bean, 2026-10-05 for
 // text; the main thread, 2026-10-05 for link): splitting a pair leaves the larger half unreachable.
 export const PRESENCE_ROLES = [ 'boolean-visibility', 'presence-boolean' ];
-export const TEXT_ROLES = [ 'content', 'text-content' ];
+export const TEXT_ROLES = [ 'content', 'text-content', 'numeric-content' ];
 export const LINK_ROLES = [ 'link-content', 'link-href' ];
 // The roles of an enum setting with no CSS property that changes what a block renders rather than how it paints (a
 // layout, a mode, a position). Each of its values is read for presence, the way a variant setting's values are.

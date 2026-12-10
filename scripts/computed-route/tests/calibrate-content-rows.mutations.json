@@ -22,5 +22,11 @@
 		"find": "const flipped = 'presence' === kind && undefined === extra.value && Object.prototype.hasOwnProperty.call( base, a ) && JSON.stringify( base[ a ] ) === JSON.stringify( marker.attrs[ a ] );",
 		"replace": "const flipped = 'presence' === kind && undefined === extra.value && Object.prototype.hasOwnProperty.call( base, a ) && JSON.stringify( base[ a ] ) !== JSON.stringify( marker.attrs[ a ] );",
 		"why": "the baseline would be added for the wrong flips"
+	},
+	{
+		"file": "lib/calibrate-content.mjs",
+		"find": "export const TEXT_ROLES = [ 'content', 'text-content', 'numeric-content' ];",
+		"replace": "export const TEXT_ROLES = [ 'content', 'text-content' ];",
+		"why": "a numeric content setting (a rating, a count) is never read for the text it prints"
 	}
 ]

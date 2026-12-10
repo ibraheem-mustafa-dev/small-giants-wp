@@ -1742,7 +1742,7 @@ Re-exports `MARKER_DURATION_MS` and `MARKER_EASING` from `lib/calibrate-markers.
 - `trackCount(value)` → the number of tracks in a computed `grid-template-columns` px track list, or null (`none`, or a template echoed by an element that is not a grid).
 
 ### `lib/calibrate-content.mjs` (Playwright pages)
-- `MARKER_TEXT`, `MARKER_NUMBER` → the marker a text setting prints: letters and digits only, so every WordPress escape leaves it byte-identical and no word-trim can split it.
+- `MARKER_TEXT`, `MARKER_NUMBER` → the marker a text setting prints: letters and digits only, so every WordPress escape leaves it byte-identical and no word-trim can split it; `MARKER_NUMBER` stays under 1000 because `number_format()` would write 1,379 for 1379 and the needle would miss it.
 - `MARKER_SLUG`, `MARKER_URL`, `MARKER_PHONE` → the link markers; the needle is unreserved characters only, so composing it into a query string leaves it whole, and the URL sits on the RFC 2606 reserved `.invalid` domain.
 - `LINK_ATTRS` → the DOM attributes a link setting can write, in the order a reading prefers them.
 - `PRESENCE_ROLES`, `TEXT_ROLES`, `LINK_ROLES` → the framework-database roles each content read covers, both halves of each pair (Bean, 2026-10-05).

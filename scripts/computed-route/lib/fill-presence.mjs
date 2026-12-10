@@ -25,6 +25,12 @@ const holds = ( list, p ) => ( list || [] ).some( ( x ) => same( x, p ) );
 const empty = () => ( { writes: [], unmapped: [], notes: [] } );
 const unset = ( v ) => undefined === v || null === v || '' === String( v ).trim();
 const isBool = ( def ) => [].concat( def?.type || [] ).includes( 'boolean' );
+const isNumber = ( def ) => [].concat( def?.type || [] ).some( ( t ) => 'number' === t || 'integer' === t );
+// The first number in the draft's words (a thousands comma is no decimal point), or null.
+const numberIn = ( text ) => {
+	const m = /\d[\d,]*(?:\.\d+)?/.exec( String( text ) );
+	return m ? Number( m[ 0 ].replace( /,/g, '' ) ) : null;
+};
 
 // The settings these three decisions can write for a block, from its calibration alone: { text, link, presence } (setting
 // names). The decisions below take their settings from these functions, and lib/content-coverage.mjs asks them which
@@ -127,8 +133,10 @@ export function presenceDecisions( { calibration, schema, attributes = {}, evide
 
 // The draft's words into the content settings calibration's `text` ties to each element. slots: { path: the draft
 // element's text }. leaf: false for a block holding other blocks (their words are theirs, so its root text is skipped).
-// A setting that already holds words is never overwritten; a difference is a note.
-export function textDecisions( { calibration, attributes = {}, slots = {}, leaf = true } ) {
+// A setting that already holds words is never overwritten; a difference is a note. A number setting (a score, a count: `schema`
+// says its type) takes the first number of the draft's words (`4.7`, `15 reviews`, `1,204 reviews`) and is unset while it holds 0,
+// its default; the block prints its own wording around the number.
+export function textDecisions( { calibration, attributes = {}, slots = {}, leaf = true, schema = null } ) {
 	const out = empty();
 	const text = calibration?.text;
 	if ( ! text ) {
@@ -140,6 +148,19 @@ export function textDecisions( { calibration, attributes = {}, slots = {}, leaf 
 		const def = text[ attr ];
 		const hit = draft.find( ( [ p ] ) => same( p, def.path ) );
 		if ( ! hit ) {
+			continue;
+		}
+		const number = isNumber( schema?.[ attr ] ) ? numberIn( hit[ 1 ] ) : null;
+		if ( isNumber( schema?.[ attr ] ) ) {
+			if ( null === number ) {
+				continue;
+			}
+			claimed.add( hit[ 0 ] );
+			if ( ! attributes[ attr ] ) {
+				out.writes.push( { attr, value: number, merge: 'replace' } );
+			} else if ( Number( attributes[ attr ] ) !== number ) {
+				out.notes.push( `${ attr } holds ${ attributes[ attr ] }; the draft shows ${ number }` );
+			}
 			continue;
 		}
 		claimed.add( hit[ 0 ] );

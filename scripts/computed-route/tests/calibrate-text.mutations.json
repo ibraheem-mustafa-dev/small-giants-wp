@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/calibrate-content.mjs",
+		"find": "export const MARKER_NUMBER = 137;",
+		"replace": "export const MARKER_NUMBER = 1379;",
+		"why": "a four-digit number marker is split by number_format() (1,379.0) so its needle is never found"
+	}
+]

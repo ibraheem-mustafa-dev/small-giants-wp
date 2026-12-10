@@ -41,6 +41,12 @@ test( 'a numeric text setting gets a distinctive number, searched as its own dig
 	assert.equal( m.needle, String( MARKER_NUMBER ) );
 } );
 
+test( 'a numeric marker prints as its own digits through a thousands formatter', () => {
+	const printed = ( n ) => n.toLocaleString( 'en-GB', { minimumFractionDigits: 1 } );
+	assert.ok( printed( MARKER_NUMBER ).includes( String( MARKER_NUMBER ) ) );
+	assert.ok( ! printed( 1379 ).includes( '1379' ), 'MUST FAIL: a four-digit marker is split by the separator (1,379.0)' );
+} );
+
 test( 'MUST FAIL TO MARK: a text setting holding a list or an object takes no marker string', () => {
 	assert.equal( contentMarkerFor( { attr_name: 'items', attr_type: 'array', role: 'content' }, 'text', {} ), null );
 	assert.equal( contentMarkerFor( { attr_name: 'media', attr_type: 'object', role: 'text-content' }, 'text', {} ), null );

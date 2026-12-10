@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-presence.mjs",
+		"find": "const number = isNumber( schema?.[ attr ] ) ? numberIn( hit[ 1 ] ) : null;\n",
+		"replace": "const number = null;\n",
+		"why": "a number setting never takes the draft's number"
+	},
+	{
+		"file": "lib/fill-presence.mjs",
+		"find": "if ( isNumber( schema?.[ attr ] ) ) {\n\t\t\tif ( null === number ) {",
+		"replace": "if ( false ) {\n\t\t\tif ( null === number ) {",
+		"why": "a number setting is written the draft's words whole, as a string"
+	},
+	{
+		"file": "lib/fill-presence.mjs",
+		"find": "\t\t\tif ( null === number ) {\n\t\t\t\tcontinue;\n\t\t\t}\n",
+		"replace": "\t\t\tif ( null === number ) {\n\t\t\t\tout.writes.push( { attr, value: 0, merge: 'replace' } );\n\t\t\t\tcontinue;\n\t\t\t}\n",
+		"why": "words with no number write 0 to a number setting"
+	},
+	{
+		"file": "lib/fill-presence.mjs",
+		"find": "if ( ! attributes[ attr ] ) {\n\t\t\t\tout.writes.push( { attr, value: number, merge: 'replace' } );",
+		"replace": "if ( undefined === attributes[ attr ] ) {\n\t\t\t\tout.writes.push( { attr, value: number, merge: 'replace' } );",
+		"why": "a number setting at its default 0 counts as set"
+	},
+	{
+		"file": "lib/fill-presence.mjs",
+		"find": "} else if ( Number( attributes[ attr ] ) !== number ) {",
+		"replace": "} else if ( true ) {",
+		"why": "a number the page already holds and the draft agrees with still gets a note"
+	},
+	{
+		"file": "lib/fill-presence.mjs",
+		"find": "m[ 0 ].replace( /,/g, '' )",
+		"replace": "m[ 0 ]",
+		"why": "a thousands comma ends the number"
+	},
+	{
+		"file": "lib/fill-presence.mjs",
+		"find": "/\\d[\\d,]*(?:\\.\\d+)?/.exec( String( text ) )",
+		"replace": "/\\d+/.exec( String( text ) )",
+		"why": "a decimal score loses its fraction"
+	},
+	{
+		"file": "lib/calibrate-content.mjs",
+		"find": "export const TEXT_ROLES = [ 'content', 'text-content', 'numeric-content' ];",
+		"replace": "export const TEXT_ROLES = [ 'content', 'text-content' ];",
+		"why": "the calibration does not read numeric settings as text"
+	}
+]
