@@ -75,8 +75,8 @@ final class TimelineSwitchTest extends TestCase {
 		$this->assertStringContainsString( 'data-sgs-tl-switch="1024"', $out['html'] );
 		$this->assertStringContainsString( 'data-sgs-fx-horizontal-panel-pin-from="1024"', $out['html'] );
 		// The template's wide group opens at the width, the narrow group closes at the width minus one, on the instance's own class.
-		$this->assertStringContainsString( '@media(min-width: 1024px)', $out['css'] );
-		$this->assertStringContainsString( '@media(max-width: 1023.98px)', $out['css'] );
+		$this->assertMatchesRegularExpression( '/@media\s*\(min-width:\s*1024px\)/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/@media\s*\(max-width:\s*1023\.98px\)/', $out['css'] );
 		$this->assertMatchesRegularExpression( '/\.sgs-timeline--horizontal:where\(\.sgs-tl-[0-9a-f]{8}\)/', $out['css'] );
 		$this->assertStringNotContainsString( 'sgs-tl-switch-scope', $out['css'] );
 		$this->assertStringNotContainsString( '99999', $out['css'] );
@@ -84,7 +84,7 @@ final class TimelineSwitchTest extends TestCase {
 
 	public function test_the_switch_rules_come_before_the_instance_s_other_scoped_rules(): void {
 		$out = $this->block( array( 'collapsePoint' => 1024, 'panelContentGutter' => array( 'desktop' => 40 ) ) );
-		$switch_at = strpos( $out['css'], 'min-width: 1024px' );
+		$switch_at = preg_match( '/min-width:\s*1024px/', $out['css'], $m, PREG_OFFSET_CAPTURE ) ? $m[0][1] : false;
 		$other_at  = strpos( $out['css'], 'padding-inline' );
 		$this->assertNotFalse( $switch_at );
 		$this->assertNotFalse( $other_at );
