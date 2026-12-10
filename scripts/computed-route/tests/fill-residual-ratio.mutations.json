@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "const ratio = setting && ar && h ? ratioOf( t, ar ) : null;",
+		"replace": "const ratio = ar && h ? ratioOf( t, ar ) : null;",
+		"why": "a logo with no width setting on this instance loses its px pins"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "Math.abs( drawn( t, w ).w * ratio.b / ratio.a - boxH( w ) ) <= PX_TOL && ",
+		"replace": "",
+		"why": "a height the ratio does not give is taken as the ratio's"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": " && Math.abs( toPx( heights[ w ] ) - boxH( w ) ) <= PX_TOL );",
+		"replace": " );",
+		"why": "a px height that is not the box the draft drew is taken as the ratio's"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "( '' === ( t.slot ?? '' ) || ! follows ? drawn( t, w ) : drawn( rootTarget, w ) ).h",
+		"replace": "drawn( t, w ).h",
+		"why": "a picture read at its natural shape (not the draft's px height) keeps its px pins"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "const follows = '' === ( t.slot ?? '' ) || ( !! rootTarget && at.every( ( w ) => drawn( rootTarget, w ) && Math.abs( drawn( rootTarget, w ).w - drawn( t, w ).w ) <= PX_TOL ) );",
+		"replace": "const follows = true;",
+		"why": "a part narrower than the root loses its px width"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "const mine = rows.filter( ( r ) => r.target.id === t.id && ! r.row.state );",
+		"replace": "const mine = rows.filter( ( r ) => r.target.id === t.id );",
+		"why": "a hover look is taken as the resting size"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "seen.every( ( m ) => m && Number( m[ 1 ] ) === a && Number( m[ 2 ] ) === b )",
+		"replace": "true",
+		"why": "a ratio that changes with the width is taken as one ratio"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "value: `${ ratio.a } / ${ ratio.b }` } } );",
+		"replace": "value: ar.row.value } } );",
+		"why": "the ratio keeps its `auto`, so the image's natural ratio wins"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "\t\tdropped.add( h );\n",
+		"replace": "",
+		"why": "the px height stays beside the ratio"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "\t\twd && dropped.add( wd );\n",
+		"replace": "",
+		"why": "the px width stays beside the ratio"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "const ratio = ratioHeld( { rows: found, rec, node, cal: calFor( rec.name, rec ), db, reads } );\n\t\tconst rows = ratio.rows;",
+		"replace": "const ratio = { rows: found, answered: [] };\n\t\tconst rows = ratio.rows;",
+		"why": "the writer never asks for the ratio"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "( '' === slot || calSameBox( cal, '', slot, [ 'w' ] ) ) ) {\n\t\t\treturn { attr: base, slot };\n\t\t}\n\t}\n\treturn null;\n}\n\n// A draft element pinned",
+		"replace": "false ) {\n\t\t\treturn { attr: base, slot };\n\t\t}\n\t}\n\treturn null;\n}\n\n// A draft element pinned",
+		"why": "no setting is ever the root box's width"
+	}
+]

@@ -325,6 +325,67 @@ function sizedPart( { db, cal, rec, node, axis } ) {
 	return null;
 }
 
+// The setting this instance holds for the width of the box that paints the root or a part that is the root's box: { attr, slot },
+// or null (a logo's `width`, which a state such as the header's shrink rewrites).
+function widthSetting( { db, cal, rec, node } ) {
+	for ( const c of candidates( db, rec.name, 'width' ) ) {
+		const base = c.attr_name.replace( /(Tablet|Mobile)$/, '' );
+		const slot = cal?.settings?.[ base ]?.slot;
+		if ( undefined !== node.attributes?.[ base ] && undefined !== slot && ( '' === slot || calSameBox( cal, '', slot, [ 'w' ] ) ) ) {
+			return { attr: base, slot };
+		}
+	}
+	return null;
+}
+
+// A draft element pinned by a px height beside an aspect ratio of the same shape (a logo drawn 48 by 22 with `aspect-ratio: auto 48 / 22`),
+// where the instance holds the box's width in a setting: the height follows the width (a width a state rewrites, such as the header's
+// shrunk logo, or one that changes per device, brings its own height), so the ratio is written without its `auto` and the px height,
+// and the px width the same box repeats, are not: pinned, they would hold the box at its resting size. Returns the rows to write
+// (the ratio row replaced) and the answers of the rows it dropped.
+function ratioHeld( { rows, rec, node, cal, db, reads } ) {
+	const kept = [];
+	const answered = [];
+	const setting = widthSetting( { db, cal, rec, node } );
+	const rootTarget = rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) );
+	const drawn = ( t, w ) => {
+		const r = reads.widths?.[ w ]?.[ t.id ]?.rect;
+		return r && r.w > 0 && r.h > 0 ? r : null;
+	};
+	const ratioOf = ( t, ar ) => {
+		const seen = Object.values( rowValues( ar.row, reads, t ) ).map( ( v ) => /^(?:auto\s+)?(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec( String( v ).trim() ) );
+		const [ a, b ] = seen[ 0 ] ? [ Number( seen[ 0 ][ 1 ] ), Number( seen[ 0 ][ 2 ] ) ] : [ 0, 0 ];
+		return a > 0 && b > 0 && seen.every( ( m ) => m && Number( m[ 1 ] ) === a && Number( m[ 2 ] ) === b ) ? { a, b } : null;
+	};
+	const swap = new Map();
+	const dropped = new Set();
+	for ( const t of rec.targets ) {
+		const mine = rows.filter( ( r ) => r.target.id === t.id && ! r.row.state );
+		const [ ar, h, wd ] = [ 'aspect-ratio', 'height', 'width' ].map( ( p ) => mine.find( ( r ) => canonicalName( r.row.property ) === p ) );
+		const ratio = setting && ar && h ? ratioOf( t, ar ) : null;
+		if ( ! ratio ) {
+			continue;
+		}
+		const at = WIDTHS.filter( ( w ) => drawn( t, w ) );
+		const heights = rowValues( h.row, reads, t );
+		const follows = '' === ( t.slot ?? '' ) || ( !! rootTarget && at.every( ( w ) => drawn( rootTarget, w ) && Math.abs( drawn( rootTarget, w ).w - drawn( t, w ).w ) <= PX_TOL ) );
+		// The height drawn: the part's own box, or for a part that fills the root's width the root's (a picture read before it settled
+		// keeps its natural shape, a height the draft's own px row overrules).
+		const boxH = ( w ) => ( '' === ( t.slot ?? '' ) || ! follows ? drawn( t, w ) : drawn( rootTarget, w ) ).h;
+		const shaped = at.length > 0 && at.every( ( w ) => Math.abs( drawn( t, w ).w * ratio.b / ratio.a - boxH( w ) ) <= PX_TOL && Math.abs( toPx( heights[ w ] ) - boxH( w ) ) <= PX_TOL );
+		if ( ! shaped || ! follows ) {
+			continue;
+		}
+		swap.set( ar, { ...ar, row: { ...ar.row, value: `${ ratio.a } / ${ ratio.b }` } } );
+		dropped.add( h );
+		wd && dropped.add( wd );
+		answered.push( { ...answer( h.row, Object.keys( statedValues( h.row ) ).map( Number ) ), settledDetail: `the height follows the width ${ setting.attr } holds, through the aspect ratio ${ ratio.a } / ${ ratio.b } written on ${ t.slot || 'the root' }; a px height would pin the box at its resting size` } );
+		wd && answered.push( { ...answer( wd.row, Object.keys( statedValues( wd.row ) ).map( Number ) ), settledDetail: `${ setting.attr } holds the width of the root's box, which ${ t.slot || 'the root' } fills; a px width would pin it` } );
+	}
+	kept.push( ...rows.filter( ( r ) => ! dropped.has( r ) ).map( ( r ) => swap.get( r ) ?? r ) );
+	return { rows: kept, answered };
+}
+
 // The pass. Returns { writes, unmapped (the rows left), answered, notes, ledger, rules (one per written rule: node, block,
 // part, state, range, declarations, css, bytes, reason), refused ([ { node, block, slot, property, state, value, reason } ]),
 // gaps (one per written rule, the customCssGaps shape), backlog (one per distinct block, part, property and state: the
@@ -361,8 +422,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		out.unmapped.push( { ...row, reason: `${ row.reason }; residual-css: not written: ${ reason }` } );
 	};
 	// A host block is visited before the blocks inside it, so a position rule written on it is there when they are checked.
-	for ( const { rec, rows } of [ ...byNode.values() ].sort( ( a, b ) => a.rec.index - b.rec.index ) ) {
+	for ( const { rec, rows: found } of [ ...byNode.values() ].sort( ( a, b ) => a.rec.index - b.rec.index ) ) {
 		const node = flat[ rec.index ];
+		const ratio = ratioHeld( { rows: found, rec, node, cal: calFor( rec.name, rec ), db, reads } );
+		const rows = ratio.rows;
+		out.answered.push( ...ratio.answered );
 		if ( ! holdsAttr( db, rec.name, 'sgsCustomCss' ) ) {
 			rows.forEach( ( r ) => refuse( r, `${ rec.name } has no Custom CSS setting (sgsCustomCss, framework DB)` ) );
 			continue;
