@@ -13,6 +13,11 @@
 //             steps a setting paints as each copy's bottom margin); every other part reads ''
 //   stackGapBefore  (a part) read the row gap of the column or grid it sits in below an earlier sibling, as `stack:gap-before` (the space
 //             above a box that stands alone under the basket's lines, which a setting paints as its top margin); every other part reads ''
+//   keepInitial (a part) the properties on which the live block's own stylesheet paints something other than the CSS initial (a text link's
+//             24px tap floor, its underline): the draft's value there is written even when it is the initial (`keep:initial`)
+//   glyphInk  (a part) the share of its box that the live block's own glyph fills with ink (a number from 0 to 1: the x of the drawer's close
+//             button, 14 of its 24 units): where the draft draws the part as a short text glyph (a x sign in a button, no drawing), its ink box
+//             is measured at the node's own font (`glyph:w`, `glyph:h`) and the share (`glyph:share`) turns it into the size of the live glyph
 //   heldSpace (a part) sits on the live block inside another part that draws the space below it (a checkout step heading inside its
 //             heading box, which WooCommerce gives a 16px bottom margin): the part's own bottom margin reads 0 (`space:held`), and the
 //             holder's locator takes the draft element's margin, so the space is written once
@@ -720,6 +725,20 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 	const SIZES = [ 'width', 'height', 'min-width', 'min-height', 'max-width', 'flex-basis', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ];
 	// A form control does not inherit its font: with no font family the draft's code states for it (inline, a matching rule, or
 	// `font: inherit`), its computed family is the browser's own control font, not the draft's look. '1' then, else ''.
+	// The ink box of a short text glyph (a x sign drawn as the text of a button) at its own computed font, measured on a canvas 16 times
+	// the size so the box is not rounded to whole pixels: '' where the node holds a drawing, an image or more than two characters.
+	const glyphInk = ( el ) => {
+		const text = textOf( el );
+		if ( ! text || [ ...text ].length > 2 || el.querySelector( 'svg, img, canvas, picture' ) ) {
+			return { w: '', h: '' };
+		}
+		const st = styleOf( el );
+		const SCALE = 16;
+		const ctx = document.createElement( 'canvas' ).getContext( '2d' );
+		ctx.font = `${ st.fontStyle } ${ st.fontWeight } ${ parseFloat( st.fontSize ) * SCALE }px ${ st.fontFamily }`;
+		const m = ctx.measureText( text );
+		return { w: String( ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) / SCALE ), h: String( ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) / SCALE ) };
+	};
 	const uaFont = ( el ) => ( [ 'select', 'input', 'textarea', 'button' ].includes( el.tagName.toLowerCase() ) && ! declared( el, 'font-family' ) ? '1' : '' );
 	// The width a two-column grid's track gives an element at this width, '' where the track states none: the side column of a grid
 	// the draft splits by unequal fractions (`1.35fr 1fr`), the smaller fraction's track by the ratio; or the column a grid fixes in px
@@ -964,7 +983,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '' } };
 		} );
 	}
 	return out;

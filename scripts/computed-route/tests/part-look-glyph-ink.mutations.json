@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return round( ink / share );",
+		"replace": "return round( ink );",
+		"why": "the ink box itself is the size: the live glyph's ink share is ignored"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return round( ink / share );",
+		"replace": "return round( ink * share );",
+		"why": "the share multiplies instead of dividing"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( ( 'width' === property || 'height' === property ) && share > 0 && ink > 0 ) {",
+		"replace": "if ( false ) {",
+		"why": "the glyph ink is never read"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( ( 'width' === property || 'height' === property ) && share > 0 && ink > 0 ) {",
+		"replace": "if ( ink > 0 ) {",
+		"why": "any size property and a missing share read the ink"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const ink = Number( s( `glyph:${ 'width' === property ? 'w' : 'h' }` ) );",
+		"replace": "const ink = Number( s( 'glyph:w' ) );",
+		"why": "the height reads the width's ink"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( ! text || [ ...text ].length > 2 || el.querySelector( 'svg, img, canvas, picture' ) ) {",
+		"replace": "if ( ! text || [ ...text ].length > 2 ) {",
+		"why": "a button holding a drawing and a letter reads the letter's ink"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( ! text || [ ...text ].length > 2 || el.querySelector( 'svg, img, canvas, picture' ) ) {",
+		"replace": "if ( ! text || el.querySelector( 'svg, img, canvas, picture' ) ) {",
+		"why": "words are read as a glyph"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "'glyph:w': loc.glyphInk ? glyphInk( el ).w : ''",
+		"replace": "'glyph:w': glyphInk( el ).w",
+		"why": "every part reads a glyph, locator or not"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "parseFloat( st.fontSize ) * SCALE",
+		"replace": "parseFloat( st.fontSize )",
+		"why": "the ink is measured at one scale, rounded to whole pixels"
+	}
+]

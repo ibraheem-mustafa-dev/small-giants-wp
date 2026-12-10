@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const keep = keepAsked || s( 'keep:initial' ).split( ' ' ).includes( property );",
+		"replace": "const keep = keepAsked;",
+		"why": "a listed property is not forced: the block's own paint stays"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const keep = keepAsked || s( 'keep:initial' ).split( ' ' ).includes( property );",
+		"replace": "const keep = keepAsked || '' !== s( 'keep:initial' );",
+		"why": "any listing forces every property"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return keep && 'min-height' === property ? 0 : null;",
+		"replace": "return null;",
+		"why": "an unstated minimum height is never 0"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return keep && 'min-height' === property ? 0 : null;",
+		"replace": "return 'min-height' === property ? 0 : null;",
+		"why": "an unstated minimum height is 0 on every part, listed or not"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return s( `border-${ drawn || 'top' }-style` ) || undefined;",
+		"replace": "return s( 'border-top-style' ) || undefined;",
+		"why": "the border style is the top side's only"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "'keep:initial': ( loc.keepInitial || [] ).join( ' ' )",
+		"replace": "'keep:initial': ''",
+		"why": "the page read never carries the list"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"keepInitial\": [\n\t\t\t\t\t\t\"min-height\"\n\t\t\t\t\t],",
+		"replace": "",
+		"why": "the Remove link lists no property"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"keepInitial\": [\n\t\t\t\t\t\t\"text-decoration\"\n\t\t\t\t\t],",
+		"replace": "",
+		"why": "the Add link lists no property"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"sameAs\": \"itemAction\",\n\t\t\t\t\t\"keepInitial\": [\n\t\t\t\t\t\t\"text-decoration\"\n\t\t\t\t\t]",
+		"replace": "\"sameAs\": \"itemAction\"",
+		"why": "the typography-named part lists no property"
+	}
+]

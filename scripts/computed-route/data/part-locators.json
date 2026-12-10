@@ -1858,6 +1858,10 @@
 					},
 					"pick": "first"
 				},
+				"panelCloseIcon": {
+					"sameAs": "panelClose",
+					"glyphInk": 0.5833
+				},
 				"scrim": {
 					"from": "page",
 					"match": {
@@ -2012,6 +2016,9 @@
 					"sameAs": "item-stepper"
 				},
 				"itemRemove": {
+					"keepInitial": [
+						"min-height"
+					],
 					"any": [
 						{
 							"from": "lines",
@@ -2167,6 +2174,9 @@
 					"sameAs": "itemRemove"
 				},
 				"itemAction": {
+					"keepInitial": [
+						"text-decoration"
+					],
 					"from": "lines",
 					"match": {
 						"shopPart": "drawer-add-options"
@@ -2175,7 +2185,10 @@
 					"pick": "first"
 				},
 				"item-action": {
-					"sameAs": "itemAction"
+					"sameAs": "itemAction",
+					"keepInitial": [
+						"text-decoration"
+					]
 				},
 				"itemOtherAction": {
 					"from": "lines",

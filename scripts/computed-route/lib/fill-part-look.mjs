@@ -106,15 +106,20 @@ const pxText = ( n ) => `${ round( n ) }px`;
 const isZero = ( n ) => null === n || Math.abs( n ) < 0.01;
 const clean = ( v ) => String( v ?? '' ).trim();
 
+// The first side (top, right, bottom, left) a part's styles draw a border on: a side with no style or no width draws nothing.
+const drawnSide = ( s ) => SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) );
+
 // One computed-style reading of a part's element as the plain value its setting's property holds, or null when the look paints
 // nothing, or undefined when it cannot be read. `row` carries css_property and attr_type.
-export function primitive( property, styles, row = {}, keep = false ) {
+export function primitive( property, styles, row = {}, keepAsked = false ) {
 	const s = ( p ) => clean( styles[ p ] );
+	// A property the part's locator lists as one the live block paints beyond the CSS initial (keepInitial) is read as a forced one.
+	const keep = keepAsked || s( 'keep:initial' ).split( ' ' ).includes( property );
 	switch ( FAMILY[ property ] ) {
 		case 'colour': {
 			// A border's colour is that of the first side the draft draws (top, right, bottom, left): a rule on the bottom side alone
 			// (a link underlined by `border-bottom`) is the border, and a side with no style or no width draws nothing.
-			const side = 'border-color' === property ? SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) ) : 'drawn';
+			const side = 'border-color' === property ? drawnSide( s ) : 'drawn';
 			if ( ! side ) {
 				return keep ? 'transparent' : null;
 			}
@@ -127,7 +132,9 @@ export function primitive( property, styles, row = {}, keep = false ) {
 				return 'none' === v && ! keep ? null : v;
 			}
 			if ( 'border-style' === property ) {
-				return s( 'border-top-style' ) || undefined;
+				// The style of the first side the draft draws (a link ruled on its bottom side alone), else the top side's.
+				const drawn = drawnSide( s );
+				return s( `border-${ drawn || 'top' }-style` ) || undefined;
 			}
 			let v = s( property );
 			if ( 'text-align' === property ) {
@@ -170,11 +177,19 @@ export function primitive( property, styles, row = {}, keep = false ) {
 				const width = px( s( property ) );
 				return null === width || width <= 0 || /^(none|hidden)$/.test( s( `border-${ side }-style` ) ) ? null : width;
 			}
+			// A glyph the draft draws as text where the live block draws a drawing (glyphInk): the live glyph's size is the one whose ink fills
+			// the draft glyph's ink box (the box of the text itself, not the button around it).
+			const ink = Number( s( `glyph:${ 'width' === property ? 'w' : 'h' }` ) );
+			const share = Number( s( 'glyph:share' ) );
+			if ( ( 'width' === property || 'height' === property ) && share > 0 && ink > 0 ) {
+				return round( ink / share );
+			}
 			// A size is the draft's look only where the draft states it: an undeclared width or height is the layout's.
 			if ( SIZES.has( property ) ) {
 				const stated = statedSize( property, s );
 				if ( ! stated ) {
-					return null;
+					// A minimum height the live block floors on its own (keepInitial) that the draft states none for: the draft's is 0.
+					return keep && 'min-height' === property ? 0 : null;
 				}
 				if ( '100%' === stated.text && ! stated.own && 'max-width' === property ) {
 					return '100%';
