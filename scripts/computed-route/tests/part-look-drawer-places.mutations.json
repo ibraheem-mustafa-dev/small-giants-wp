@@ -23,6 +23,6 @@
 	{"file": "lib/part-look-modes.mjs", "find": "value = 'right' === kinds[ 0 ] ? right : below;", "replace": "value = right;", "why": "every place is written as inline-end"},
 	{"file": "data/part-look-modes.json", "find": "\"within\": \"item\",", "replace": "\"within\": \"panel\",", "why": "the line is the whole drawer"},
 	{"file": "data/part-look-modes.json", "find": "\"bare\": \"text-link\"", "replace": "\"bare\": \"outline\"", "why": "the bare word is written as the outline button"},
-	{"file": "data/part-look-modes.json", "find": "\"row\": \"row\",\n\t\t\t\t\t\t\t\"column\": \"stacked\"", "replace": "\"row\": \"stacked\",\n\t\t\t\t\t\t\t\"column\": \"row\"", "why": "the two layouts are swapped"},
+	{"file": "data/part-look-modes.json", "find": "\"panelView\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"row\": \"row\",\n\t\t\t\t\t\t\t\"column\": \"stacked\"", "replace": "\"panelView\"\n\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\"row\": \"stacked\",\n\t\t\t\t\t\t\t\"column\": \"row\"", "why": "the two layouts are swapped"},
 	{"file": "data/part-look-modes.json", "find": "\"right\": \"inline-end\",\n\t\t\t\t\t\t\t\"below\": \"under\"", "replace": "\"right\": \"under\",\n\t\t\t\t\t\t\t\"below\": \"inline-end\"", "why": "the two places are swapped"}
 ]

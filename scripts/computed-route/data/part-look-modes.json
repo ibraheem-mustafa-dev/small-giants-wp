@@ -307,14 +307,7 @@
 				{
 					"setting": "sgsChipPaintButtons",
 					"value": true,
-					"whenWritten": [
-						"customChipBackground",
-						"customChipBorder",
-						"customChipText",
-						"customSelectedChipBackground",
-						"customSelectedChipBorder",
-						"customSelectedChipText"
-					],
+					"whenWritten": [ "customChipBackground", "customChipBorder", "customChipText", "customSelectedChipBackground", "customSelectedChipBorder", "customSelectedChipText" ],
 					"reason": "WooCommerce's chip colours paint the chip buttons only with this switch on (includes/product-filter-look.php)"
 				}
 			]
@@ -452,9 +445,7 @@
 					"value": {
 						"desktop": "0px"
 					},
-					"whenWritten": [
-						"loginRowMarginBottom"
-					],
+					"whenWritten": [ "loginRowMarginBottom" ],
 					"reason": "The sign-in form's rows get the draft's gap as the space below each row (loginRowMarginBottom, which paints in the block layout and the grid alike), so the form's own row gap, which authFormRowGap would otherwise set on the grid the keep-me row placement makes, is 0: the gap is drawn once, not twice (EC-189)"
 				},
 				{

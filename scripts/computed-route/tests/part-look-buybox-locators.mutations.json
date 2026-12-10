@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"followsAnchor\": \"priceRow\",",
-		"replace": "\"followsAnchor\": \"addToCart\",",
+		"find": "\"followsAnchor\": \"priceRow\",\n\t\t\t\t\t\t\"text\": \"words\",",
+		"replace": "\"followsAnchor\": \"addToCart\",\n\t\t\t\t\t\t\"text\": \"words\",",
 		"why": "the stock line is looked for after the add button"
 	},
 	{
