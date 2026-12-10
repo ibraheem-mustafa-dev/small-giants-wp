@@ -91,8 +91,8 @@
 	},
 	{
 		"file": "lib/ledger-pairs.mjs",
-		"find": " || LINK_ROOT_SLOT === t.slot ) {",
-		"replace": " ) {",
+		"find": " || LINK_ROOT_SLOT === t.slot || SPACE_AFTER_SLOT",
+		"replace": " || SPACE_AFTER_SLOT",
 		"why": "the ledger pairs the link with a live slot that does not exist"
 	}
 ]

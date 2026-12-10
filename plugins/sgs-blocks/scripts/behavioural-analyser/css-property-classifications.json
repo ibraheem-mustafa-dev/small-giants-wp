@@ -20441,7 +20441,7 @@
       "slug": "sgs/icon",
       "attr": "iconSize",
       "fields": {
-        "css_property": "width",
+        "css_property": "font-size,width",
         "css_element": "glyph"
       }
     },
@@ -44171,6 +44171,24 @@
       "fields": {
         "css_property": "background-image",
         "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/decorative-image",
+      "attr": "contentAlign",
+      "fields": {
+        "css_property": "align-items",
+        "css_layer": "CONTENT",
+        "css_element": "content"
+      }
+    },
+    {
+      "slug": "sgs/decorative-image",
+      "attr": "contentJustify",
+      "fields": {
+        "css_property": "justify-content",
+        "css_layer": "CONTENT",
+        "css_element": "content"
       }
     },
     {

@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
-		"find": "\"layerWidth\": {",
-		"replace": "\"width\": {",
+		"find": "\t\t\t\t\t\"inner\": false,\n\t\t\t\t\t\"lacks\": [\n\t\t\t\t\t\t\"layerSource\"\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"attributes\": {\n\t\t\t\t\t\"layerSource\": null,\n\t\t\t\t\t\"layerWidth\": {",
+		"replace": "\t\t\t\t\t\"inner\": false,\n\t\t\t\t\t\"lacks\": [\n\t\t\t\t\t\t\"layerSource\"\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"attributes\": {\n\t\t\t\t\t\"layerSource\": null,\n\t\t\t\t\t\"width\": {",
 		"why": "a paint state names a renamed size attribute"
 	}
 ]

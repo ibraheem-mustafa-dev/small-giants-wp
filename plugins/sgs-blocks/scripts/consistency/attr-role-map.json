@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14825,
+    "row_count": 14827,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -4510,6 +4510,8 @@
     "sgs/counter::suffix": "text-content",
     "sgs/decorative-image::anchorTo": "enum-mode",
     "sgs/decorative-image::backgroundColourGradient": "colour-gradient",
+    "sgs/decorative-image::contentAlign": "enum-mode",
+    "sgs/decorative-image::contentJustify": "enum-mode",
     "sgs/decorative-image::fadeOnScroll": "boolean-visibility",
     "sgs/decorative-image::flipX": "boolean-visibility",
     "sgs/decorative-image::layerAlt": "image-alt",
