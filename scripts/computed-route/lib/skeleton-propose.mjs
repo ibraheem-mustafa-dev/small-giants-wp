@@ -670,7 +670,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		if ( ! node || ! shown ) {
 			continue;
 		}
-		node.innerBlocks = t.tabs.map( ( x, i ) => ( i === t.shown ? shown : { name: tab, attributes: S.label ? { [ S.label ]: x.label } : {}, innerBlocks: [], handover: [ { owner: 'content-page', kind: 'presence', detail: `tab "${ x.label }": the draft shows its panel only when it is chosen, so its content is not in the read page: add it in the tab` } ] } ) );
+		// A tab whose panel the inventory read in the state that chooses it holds that panel's blocks, every one read from the draft with
+		// the state on (`draftReveal`: lib/fill-skeleton.mjs::skeletonNodes); any other tab is empty with a handover.
+		const inState = ( n, reveal ) => ( Object.assign( n, { draftReveal: { component: reveal.component, keys: reveal.keys } } ), ( n.innerBlocks || [] ).forEach( ( c ) => inState( c, reveal ) ), n );
+		node.innerBlocks = t.tabs.map( ( x, i ) => ( i === t.shown ? shown : x.panel && nodeOfKey[ x.panel.key ] ? inState( nodeOfKey[ x.panel.key ], x.panel.reveal ) : { name: tab, attributes: S.label ? { [ S.label ]: x.label } : {}, innerBlocks: [], handover: [ { owner: 'content-page', kind: 'presence', detail: `tab "${ x.label }": the draft shows its panel only when it is chosen, so its content is not in the read page: add it in the tab` } ] } ) );
 	}
 	for ( const sl of widgets?.sliders ?? [] ) {
 		sl.missing && rowOf[ sl.track.key ] && ( rowOf[ sl.track.key ].missingFeature = sl.missing );

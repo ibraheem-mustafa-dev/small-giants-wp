@@ -10,7 +10,8 @@ const ws = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 export const ALL_TEXT_CAP = 120;
 
 export function inventoryModel( inventory ) {
-	const els = inventory.elements;
+	// The model's own list: addRecords puts the elements a draft state shows into it, and the inventory's `elements` stay as they are.
+	const els = [ ...inventory.elements ];
 	const byKey = Object.fromEntries( els.map( ( e ) => [ e.key, e ] ) );
 	const kids = ( e ) => els.filter( ( c ) => c.parentKey === e.key );
 	const inSvg = ( e ) => {
@@ -63,5 +64,27 @@ export function inventoryModel( inventory ) {
 	const childIndex = ( e ) => blockKids( byKey[ e.parentKey ] || { key: null } ).indexOf( e );
 	// The fingerprint Fill's origin map keeps (lib/identity.mjs::fingerprintOf): tag, class, a hash of the style attribute (only a hash, never a value), the ancestor tags, a hash of the element's own words and its template line.
 	const fingerprint = ( e ) => fingerprintOf( e, byKey );
-	return { uaPadding: inventory.uaPadding, els, byKey, kids, isPart, blockKids, widthKids, widthOnly, shownAt, words, textWithBreaks, ownWords, placeholders, box, stacked, isTextLink, isIconLink, childIndex, fingerprint, root: els.find( ( e ) => 0 === e.depth ) || els[ 0 ], tplFinder: ( e ) => ( parseTplKey( e.key ) ? { tpl: e.key } : null ) };
+	// The elements only a draft state shows (the inventory's `revealed`, each with the state in `reveal`), and the way to put the ones a
+	// widget rule takes (a tab's panel) into the model: after `after` (an element key) and everything under it, in the order given.
+	// A record whose key an element of the model already has is left out and returned, since a key names one element in the model.
+	const revealed = inventory.revealed || [];
+	const addRecords = ( records, after = null ) => {
+		const have = records.filter( ( r ) => ! byKey[ r.key ] );
+		const under = ( e, key ) => {
+			for ( let x = e; x; x = byKey[ x.parentKey ] ) {
+				if ( x.key === key ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		let at = null === after ? els.length - 1 : els.findIndex( ( e ) => e.key === after );
+		while ( null !== after && at >= 0 && els[ at + 1 ] && under( els[ at + 1 ], after ) ) {
+			at++;
+		}
+		els.splice( at < 0 ? els.length : at + 1, 0, ...have );
+		have.forEach( ( r ) => ( byKey[ r.key ] = r ) );
+		return { added: have, skipped: records.filter( ( r ) => ! have.includes( r ) ) };
+	};
+	return { uaPadding: inventory.uaPadding, els, byKey, revealed, addRecords, kids, isPart, blockKids, widthKids, widthOnly, shownAt, words, textWithBreaks, ownWords, placeholders, box, stacked, isTextLink, isIconLink, childIndex, fingerprint, root: els.find( ( e ) => 0 === e.depth ) || els[ 0 ], tplFinder: ( e ) => ( parseTplKey( e.key ) ? { tpl: e.key } : null ) };
 }

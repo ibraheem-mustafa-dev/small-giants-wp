@@ -31,7 +31,8 @@ export const pairId = ( p ) => ( p?.reveal ? `${ p.tpl }@${ revealId( p.reveal )
 const isPlain = ( v ) => !! v && 'object' === typeof v && ! Array.isArray( v );
 
 // The states to read from the toggles a probe clicked. toggle: { label, deltas: [ { component, key, before, after } ],
-// added: [ signature ], removed: number }. A toggle counts when it shows something new and hides nothing. Toggles whose
+// added: [ signature ], removed: number, swap?: true }. A toggle counts when it shows something new and hides nothing, or when
+// it is a swap (`swap`: it hides one panel and shows another in its place, and every control stays: lib/skeleton-reveal.mjs::probeToggles). Toggles whose
 // whole change is one plain-object key of one component (an `open` map keyed by item) are offered together as one merged state
 // (`covers` lists them); every other toggle is its own state. Returns [ { component, keys, covers: [ toggle index ], merged } ].
 export function toggleStates( toggles ) {
@@ -46,7 +47,7 @@ export function toggleStates( toggles ) {
 	};
 	const groups = new Map();
 	toggles.forEach( ( t, i ) => {
-		if ( ! t.added?.length || t.removed || ! t.deltas?.length ) {
+		if ( ! t.added?.length || ( t.removed && ! t.swap ) || ! t.deltas?.length ) {
 			return;
 		}
 		const one = 1 === t.deltas.length && isPlain( t.deltas[ 0 ].before ) && isPlain( t.deltas[ 0 ].after ) ? t.deltas[ 0 ] : null;
@@ -102,10 +103,12 @@ export function mergeRevealRecords( base, reads ) {
 	const byKey = new Map();
 	const note = ( r ) => byKey.set( r.key, [ ...( byKey.get( r.key ) || [] ), r ] );
 	base.forEach( note );
-	for ( const { reveal, records, of = null } of reads ) {
+	for ( const { reveal, records, of = null, swap = false } of reads ) {
 		// A nested state (`of`: the id of the state it refines, lib/skeleton-reveal.mjs::discoverNested) only adds to that state: an
-		// element it shares with the opening state or with that state is the same element, even where text under it grew.
-		const additive = of ? true : adds( base, records );
+		// element it shares with the opening state or with that state is the same element, even where text under it grew. A swap
+		// (`swap`: the state puts one panel where another was and leaves every control as it was, lib/skeleton-reveal.mjs::discoverReveals)
+		// is read as one that adds: the elements it shares with the opening state are the same, and only the panel's own are new.
+		const additive = of || swap ? true : adds( base, records );
 		const twinOf = new Map();
 		const placedBy = new Map();
 		records.forEach( ( r ) => {

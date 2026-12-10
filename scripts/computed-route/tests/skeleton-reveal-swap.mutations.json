@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/reveal-merge.mjs",
+		"find": "if ( ! t.added?.length || ( t.removed && ! t.swap ) || ! t.deltas?.length ) {",
+		"replace": "if ( ! t.added?.length || t.removed || ! t.deltas?.length ) {",
+		"why": "a tab's panel replaces another, so a toggle that hides is never read"
+	},
+	{
+		"file": "lib/reveal-merge.mjs",
+		"find": "const additive = of || swap ? true : adds( base, records );",
+		"replace": "const additive = of ? true : adds( base, records );",
+		"why": "a swap read is a replacing read, so every control and wrapper comes again as a copy"
+	},
+	{
+		"file": "lib/skeleton-reveal.mjs",
+		"find": "const swap = sameSlot && added.length > 0 && removed > 0 && controlsKept;",
+		"replace": "const swap = added.length > 0 && removed > 0 && controlsKept;",
+		"why": "a text that changes with no element taken out or put in is a swap"
+	},
+	{
+		"file": "lib/skeleton-reveal.mjs",
+		"find": "const controlsKept = controlsBefore.every( ( c ) => controlsAfter.has( c ) );",
+		"replace": "const controlsKept = true;",
+		"why": "a step that swaps the controls is a swap"
+	},
+	{
+		"file": "lib/skeleton-reveal.mjs",
+		"find": "grew( base, now ) && ! shapeKeeps( base, now ) && ( ( have ) =>",
+		"replace": "grew( base, now ) && ( ( have ) =>",
+		"why": "a state that only adds is a swap"
+	},
+	{
+		"file": "lib/skeleton-reveal.mjs",
+		"find": "baseControls.every( ( c ) => have.has( c ) ) )(",
+		"replace": "true )(",
+		"why": "a record state that changes the controls is a swap"
+	},
+	{
+		"file": "lib/skeleton-reveal.mjs",
+		"find": "records: await read(), ...( st.of ? { of: st.of } : {} ), ...( st.swap ? { swap: true } : {} ) } );",
+		"replace": "records: await read(), ...( st.of ? { of: st.of } : {} ) } );",
+		"why": "the read forgets that the state is a swap, so the merge replaces"
+	},
+	{
+		"file": "lib/skeleton-reveal.mjs",
+		"find": "states.push( { ...st, source: 'toggle', ...( swap ? { swap: true } : {} ) } );",
+		"replace": "states.push( { ...st, source: 'toggle' } );",
+		"why": "a toggle state is never marked a swap"
+	}
+]

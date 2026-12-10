@@ -37,14 +37,14 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "...( node.draftSlotReveals?.[ slot ] ? { reveal: node.draftSlotReveals[ slot ] } : {} )",
-		"replace": "",
+		"find": "const reveal = node.draftSlotReveals?.[ slot ] ?? node.draftReveal;",
+		"replace": "const reveal = undefined;",
 		"why": "the node's slot reveals reach the targets"
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "'draftFingerprint', 'draftSlotReveals', 'itemTemplate',",
-		"replace": "'draftFingerprint', 'itemTemplate',",
+		"find": "'draftSlotReveals', 'draftReveal', 'itemTemplate',",
+		"replace": "'draftReveal', 'itemTemplate',",
 		"why": "the slot reveals are stripped from the tree written to the site"
 	},
 	{

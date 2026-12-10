@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "scoped: false, ...( node.draftReveal ? { reveal: node.draftReveal } : {} ) } );",
+		"replace": "scoped: false } );",
+		"why": "a node's own element is read with the draft at rest, so a hidden tab panel is read empty"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "const reveal = node.draftSlotReveals?.[ slot ] ?? node.draftReveal;",
+		"replace": "const reveal = node.draftSlotReveals?.[ slot ];",
+		"why": "a slot of a node in a state is read at rest"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "const reveal = node.draftSlotReveals?.[ slot ] ?? node.draftReveal;",
+		"replace": "const reveal = node.draftReveal ?? node.draftSlotReveals?.[ slot ];",
+		"why": "a slot's own state loses to the node's"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ), ...decided",
+		"replace": "...decided",
+		"why": "the origin map forgets the state, so Apply reads the node at rest"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "if ( undefined !== node.draftReveal && ( ! isStr( node.draftReveal?.component )",
+		"replace": "if ( false && undefined !== node.draftReveal && ( ! isStr( node.draftReveal?.component )",
+		"why": "a malformed state passes"
+	},
+	{
+		"file": "lib/apply-targets.mjs",
+		"find": ": 'origin', ...( row.reveal ? { reveal: row.reveal } : {} ) } );",
+		"replace": ": 'origin' } );",
+		"why": "the applier's pair forgets the state"
+	}
+]

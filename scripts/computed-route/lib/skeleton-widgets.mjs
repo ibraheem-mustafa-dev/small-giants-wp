@@ -26,6 +26,7 @@ import { rootData, holeField } from './fill-list-items.mjs';
 import { matchFields, keyRoles, fieldRoles } from './fill-list-content.mjs';
 import { mountBinding } from './mount-handler.mjs';
 import { isRing } from './skeleton-child-slots.mjs';
+import { stable } from './reveal-merge.mjs';
 
 const MAX_DEPTH = 4;
 const SCROLL_CALLS = new Set( [ 'scrollTo', 'scrollBy', 'scrollIntoView' ] );
@@ -624,6 +625,27 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 			at.set( host.key, { rule: 'tabs', model } );
 			at.set( listTop.key, { rule: 'tabsList', model, into: host.key } );
 			at.set( panelTop.key, { rule: 'tab', model, index: shown } );
+			// The other tabs' panels: the elements the draft shows only while the state key holds that tab's value (the inventory's
+			// `revealed`, read from the draft with that tab chosen, lib/skeleton-reveal.mjs). Each is one element under the host, put
+			// into the model after the panel before it, so it is built as the shown panel is and the tab holds it.
+			let after = panelTop.key;
+			tabs.forEach( ( x, i ) => {
+				const records = i === shown ? [] : m.revealed.filter( ( r ) => stable( r.reveal?.keys ) === stable( { [ key ]: x.value } ) );
+				if ( ! records.length ) {
+					return;
+				}
+				const have = new Set( records.map( ( r ) => r.key ) );
+				const tops = records.filter( ( r ) => ! have.has( r.parentKey ) );
+				const clash = records.filter( ( r ) => m.byKey[ r.key ] );
+				if ( 1 !== tops.length || tops[ 0 ].parentKey !== host.key || clash.length ) {
+					out.problems.push( `tabs on ${ key }: the panel of tab "${ x.label }" is not built: ${ clash.length ? `its elements share keys with the opening state's (${ clash.slice( 0, 3 ).map( ( r ) => r.key ).join( ', ' ) })` : `the state shows ${ tops.length } top elements${ 1 === tops.length ? ' not under the tabs element' : '' }, not one panel under it` }` );
+					return;
+				}
+				m.addRecords( records, after );
+				after = tops[ 0 ].key;
+				x.panel = tops[ 0 ];
+				at.set( tops[ 0 ].key, { rule: 'tab', model, index: i } );
+			} );
 		}
 	}
 

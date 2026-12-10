@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "...( Object.keys( slots ).length ? { slots } : {} ), ...decided };",
-		"replace": "...( Object.keys( slots ).length ? { slots } : {} ) };",
+		"find": "...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ), ...decided };",
+		"replace": "...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ) };",
 		"why": "the origin map drops the decided settings"
 	},
 	{

@@ -147,9 +147,10 @@ export function skeletonNodes( tree ) {
 			}
 		}
 		if ( undefined !== node.draftRef ) {
-			rec.targets.push( { id: `${ index }:`, index, slot: '', finder: node.draftRef, scoped: false } );
+			rec.targets.push( { id: `${ index }:`, index, slot: '', finder: node.draftRef, scoped: false, ...( node.draftReveal ? { reveal: node.draftReveal } : {} ) } );
 			for ( const [ slot, finder ] of Object.entries( node.draftSlots || {} ) ) {
-				rec.targets.push( { id: `${ index }:${ slot }`, index, slot, finder, scoped: true, state: node.draftSlotStates?.[ slot ] ?? null, ...( node.draftSlotReveals?.[ slot ] ? { reveal: node.draftSlotReveals[ slot ] } : {} ) } );
+				const reveal = node.draftSlotReveals?.[ slot ] ?? node.draftReveal;
+				rec.targets.push( { id: `${ index }:${ slot }`, index, slot, finder, scoped: true, state: node.draftSlotStates?.[ slot ] ?? null, ...( reveal ? { reveal } : {} ) } );
 			}
 			// The wrappers the block dissolved (`draftBandWrappers`): read only as evidence of the content band's width
 			// (lib/fill-band.mjs), at a slot name no setting is calibrated at.
@@ -338,6 +339,11 @@ export function skeletonProblems( tree ) {
 				problems.push( `${ label } draftSlotReveals "${ slot }" must name a draftSlots path and the state that shows it ({ component, keys })` );
 			}
 		}
+		// `draftReveal`: the draft state ({ component, keys }) that shows this node's elements, all of them (a tab's panel the draft shows only
+		// while that tab is chosen): each target of the node is read with the draft in it (lib/fill-read.mjs::readRevealed).
+		if ( undefined !== node.draftReveal && ( ! isStr( node.draftReveal?.component ) || ! node.draftReveal.keys || 'object' !== typeof node.draftReveal.keys || ! Object.keys( node.draftReveal.keys ).length ) ) {
+			problems.push( `${ label } draftReveal must be the state that shows it ({ component, keys })` );
+		}
 		if ( undefined !== node.draftFingerprint && ! ( node.draftFingerprint && 'object' === typeof node.draftFingerprint && isStr( node.draftFingerprint.tag ) ) ) {
 			problems.push( `${ label } draftFingerprint must be { tag, cls, styleHash }` );
 		}
@@ -353,7 +359,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftSpaceAfter', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftSpaceAfter', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 
 // The origin map of a skeleton: for every node whose draftRef is a tpl finder, { [cr-ref]: { tpl, fingerprint, slots } }
 // (slots: the slot path to the tpl key of each tpl slot finder). `refs[i]` is the cr-ref of node i (tree.mjs::refOf).
@@ -368,7 +374,7 @@ export function originMap( nodes, refs ) {
 		const slots = Object.fromEntries( Object.entries( n.node.draftSlots || {} ).filter( ( [ , sf ] ) => 'tpl' === finderKind( sf ) ).map( ( [ k, sf ] ) => [ k, sf.tpl ] ) );
 		// The settings the skeleton decided from the draft (`decided`): Solve never writes over them (solve.mjs::writeRound `owned`).
 		const decided = n.node.decided && Object.keys( n.node.decided ).length ? { decided: structuredClone( n.node.decided ) } : {};
-		out[ refs[ n.index ] ] = { tpl: f.tpl, fingerprint: n.node.draftFingerprint || null, ...( Object.keys( slots ).length ? { slots } : {} ), ...decided };
+		out[ refs[ n.index ] ] = { tpl: f.tpl, fingerprint: n.node.draftFingerprint || null, ...( Object.keys( slots ).length ? { slots } : {} ), ...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ), ...decided };
 	}
 	return out;
 }

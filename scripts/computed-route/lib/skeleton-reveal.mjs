@@ -78,6 +78,19 @@ export function mountedComponents() {
 	return [ ...seen ].map( ( [ name, keys ] ) => ( { name, keys } ) );
 }
 
+// In-page (self-contained). The controls under the root (an element with a click handler, a button, a summary, a role=button or
+// aria-expanded element outside a link and not a field), by template, tag and words, sorted: two reads with the same list show
+// the same controls (lib/skeleton-reveal.mjs::probeToggles reads the same controls).
+export function controlsOf( rootSelector ) {
+	const root = document.querySelector( rootSelector );
+	const ws = ( s ) => ( s || '' ).replace( /\s+/g, ' ' ).trim();
+	return root ? [ ...root.querySelectorAll( '[data-dc-tpl]' ) ].filter( ( e ) => {
+		const k = Object.keys( e ).find( ( x ) => x.startsWith( '__reactProps$' ) );
+		const handler = k && 'function' === typeof e[ k ].onClick;
+		return ( handler || /^(button|summary)$/i.test( e.tagName ) || 'button' === e.getAttribute( 'role' ) || e.hasAttribute( 'aria-expanded' ) ) && ! e.closest( 'a[href]' ) && ! /^(input|select|textarea|a)$/i.test( e.tagName ) && 'submit' !== e.getAttribute( 'type' );
+	} ).map( ( e ) => `${ e.dataset.dcTpl }|${ e.tagName.toLowerCase() }|${ ws( e.textContent ) }` ).sort() : [];
+}
+
 // In-page (self-contained). Clicks, one at a time, each control under the root through the draft's own handler (the click's
 // default action prevented, so a link never navigates), and records what it did: [ { label, deltas: [ { component, key, before,
 // after } ], added: [ signature ], removed } ]. The logic state and the address are put back after every click.
@@ -129,6 +142,8 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 		return ( choice || ( ( handler || /^(button|summary)$/i.test( e.tagName ) || 'button' === e.getAttribute( 'role' ) || e.hasAttribute( 'aria-expanded' ) ) && ! e.closest( 'a[href]' ) && ! /^(input|select|textarea|a)$/i.test( e.tagName ) && 'submit' !== e.getAttribute( 'type' ) ) );
 	};
 	const list = () => [ ...root.querySelectorAll( '[data-dc-tpl]' ) ].filter( clickable );
+	// The controls under the root by template, tag and words, sorted: two reads with the same list show the same controls.
+	const controlSigs = () => list().map( ( e ) => `${ e.dataset.dcTpl }|${ e.tagName.toLowerCase() }|${ ws( e.textContent ) }` ).sort();
 	const plain = ( v ) => {
 		try {
 			const t = JSON.stringify( v );
@@ -148,6 +163,8 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 		const label = ws( el.textContent ).slice( 0, 60 );
 		const was = logics().map( ( x ) => ( { ...x, state: { ...x.logic.state } } ) );
 		const before = counts();
+		const parentsBefore = new Map( [ ...root.querySelectorAll( '[data-dc-tpl]' ) ].map( ( x ) => [ x, x.parentElement ] ) );
+		const controlsBefore = controlSigs();
 		const stop = ( e ) => e.preventDefault();
 		window.addEventListener( 'click', stop );
 		try {
@@ -157,6 +174,12 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 		}
 		await wait( 250 );
 		const after = counts();
+		// Read before the state is put back: the elements the click took out of the page and those it put in, and the controls.
+		const gone = [ ...parentsBefore.keys() ].filter( ( x ) => ! x.isConnected );
+		const fresh = [ ...root.querySelectorAll( '[data-dc-tpl]' ) ].filter( ( x ) => ! parentsBefore.has( x ) );
+		const sameSlot = gone.some( ( g ) => ! gone.includes( parentsBefore.get( g ) ) && fresh.some( ( f ) => ! fresh.includes( f.parentElement ) && f.parentElement === parentsBefore.get( g ) ) );
+		const controlsAfter = new Set( controlSigs() );
+		const controlsKept = controlsBefore.every( ( c ) => controlsAfter.has( c ) );
 		const deltas = [];
 		for ( const x of was ) {
 			for ( const key of Object.keys( x.logic.state ) ) {
@@ -190,7 +213,10 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 				removed += /\|(svg|path|circle|line|polyline|polygon|rect|g|use)$/.test( k ) ? 0 : Math.max( 0, n - ( now.get( k ) || 0 ) );
 			}
 		}
-		deltas.length && out.push( { label, deltas, added, removed } );
+		// A swap: one panel replaces another in the same place and every control that was there is still there (tabs; the new panel may
+		// bring controls of its own). Elements the click took out of the page and elements it put in share a parent.
+		const swap = sameSlot && added.length > 0 && removed > 0 && controlsKept;
+		deltas.length && out.push( { label, deltas, added, removed, ...( swap ? { swap: true } : {} ) } );
 		await wait( 150 );
 	}
 	return { toggles: out };
@@ -218,14 +244,19 @@ export async function discoverReveals( page, { root, records = [], log = () => {
 	}
 	await settleSmall();
 	const toggles = probe.toggles;
+	const baseControls = await page.evaluate( controlsOf, root );
 	await snapshotDraftState( page, SLOT );
+	// A state is a swap when it shows what the opening state does not, hides some of what the opening state shows and keeps every
+	// control the opening state has (a tab: another panel in the same place, which may bring controls of its own). lib/reveal-merge.mjs::mergeRevealRecords reads it as one that adds.
+	const swapOf = async ( now ) => grew( base, now ) && ! shapeKeeps( base, now ) && ( ( have ) => baseControls.every( ( c ) => have.has( c ) ) )( new Set( await page.evaluate( controlsOf, root ) ) );
 	for ( const st of toggleStates( toggles ) ) {
 		await setDraftState( page, st );
 		await settleSmall();
 		const now = await page.evaluate( countSigs, root );
+		const swap = await swapOf( now );
 		await restoreDraftState( page, SLOT );
 		if ( ! st.merged || holdsAll( { opening: base, merged: now, toggles, covers: st.covers } ) ) {
-			states.push( { ...st, source: 'toggle' } );
+			states.push( { ...st, source: 'toggle', ...( swap ? { swap: true } : {} ) } );
 			continue;
 		}
 		log( `reveal: ${ st.covers.length } toggles are not all shown together; read one at a time` );
@@ -246,8 +277,9 @@ export async function discoverReveals( page, { root, records = [], log = () => {
 			await setDraftState( page, { component: name, keys: way.keys } );
 			await settleSmall();
 			const now = await page.evaluate( countSigs, root );
+			const swap = await swapOf( now );
 			await restoreDraftState( page, SLOT );
-			grew( base, now ) && states.push( { component: name, keys: way.keys, covers: [], merged: false, source: 'record', label: way.state } );
+			grew( base, now ) && states.push( { component: name, keys: way.keys, covers: [], merged: false, source: 'record', label: way.state, ...( swap ? { swap: true } : {} ) } );
 		}
 	}
 	const nested = await discoverNested( page, { root, parents: states, seen: tried, settle: settleSmall, log } );
@@ -338,7 +370,7 @@ export async function readReveals( { page, states, read, base, log = () => {} } 
 			continue;
 		}
 		await settleAnimations( page, { floor: 500, cap: 3000 } );
-		reads.push( { reveal: { component: st.component, keys: st.keys }, records: await read(), ...( st.of ? { of: st.of } : {} ) } );
+		reads.push( { reveal: { component: st.component, keys: st.keys }, records: await read(), ...( st.of ? { of: st.of } : {} ), ...( st.swap ? { swap: true } : {} ) } );
 		await restoreDraftState( page, SLOT );
 		await settleAnimations( page, { floor: 300, cap: 2000 } );
 	}

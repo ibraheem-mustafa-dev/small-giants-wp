@@ -40,7 +40,7 @@ export function pairsReport( cfg, origin = {}, refreshed = null ) {
 		if ( out.has( ref ) && out.get( ref ).tpl !== row.tpl ) {
 			disagree.push( { ref, source: 'pair', was: out.get( ref ).tpl, origin: row.tpl } );
 		}
-		out.set( ref, { key: ref, ref, tpl: row.tpl, via: out.has( ref ) && out.get( ref ).tpl === row.tpl ? 'pair' : 'origin' } );
+		out.set( ref, { key: ref, ref, tpl: row.tpl, via: out.has( ref ) && out.get( ref ).tpl === row.tpl ? 'pair' : 'origin', ...( row.reveal ? { reveal: row.reveal } : {} ) } );
 	}
 	const refused = [];
 	// The refreshed file names every saved block, paired or with a reason: an old pair whose ref it does not name is on no block of

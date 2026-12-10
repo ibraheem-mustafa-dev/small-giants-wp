@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "const records = i === shown ? [] : m.revealed.filter( ( r ) => stable( r.reveal?.keys ) === stable( { [ key ]: x.value } ) );",
+		"replace": "const records = [];",
+		"why": "every tab but the shown one stays empty"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "stable( r.reveal?.keys ) === stable( { [ key ]: x.value } ) );",
+		"replace": "true );",
+		"why": "a tab takes every revealed record, not its own state's"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "const clash = records.filter( ( r ) => m.byKey[ r.key ] );",
+		"replace": "const clash = [];",
+		"why": "a panel sharing keys with the opening state is built anyway"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "if ( 1 !== tops.length || tops[ 0 ].parentKey !== host.key || clash.length ) {",
+		"replace": "if ( 1 !== tops.length || clash.length ) {",
+		"why": "a panel not under the tabs host is built into it"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "x.panel && nodeOfKey[ x.panel.key ] ? inState( nodeOfKey[ x.panel.key ], x.panel.reveal )",
+		"replace": "x.panel && nodeOfKey[ x.panel.key ] ? nodeOfKey[ x.panel.key ]",
+		"why": "a panel's blocks carry no state, so Fill reads them with the draft at rest"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "( n.innerBlocks || [] ).forEach( ( c ) => inState( c, reveal ) ), n )",
+		"replace": "n )",
+		"why": "only a panel's top block carries the state"
+	}
+]
