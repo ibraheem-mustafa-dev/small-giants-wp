@@ -75,5 +75,5 @@ test( 'MUST FAIL: site-run.mjs records the flow tree in its build step, after th
 	const build = src.indexOf( "const said = await buildThenMarkPost( { build: () => exec( 'build', 'node', builder )" );
 	const write = src.indexOf( 'writeFlowTree( { buildDir: build, entry' );
 	assert.ok( build > 0 && write > build, 'the tree is written after the build command returns' );
-	assert.match( src, /import \{ writeFlowTree \} from '\.\/lib\/site-run-flow-tree\.mjs'/ );
+	assert.match( src, /import \{[^}]*\bwriteFlowTree\b[^}]*\} from '\.\/lib\/site-run-flow-tree\.mjs'/ );
 } );
