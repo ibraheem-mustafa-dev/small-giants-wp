@@ -256,14 +256,15 @@ function round( radius, size ) {
 	return !! m && ( '%' === m[ 2 ] ? Number( m[ 1 ] ) >= 50 : Number( m[ 1 ] ) >= size / 2 - 0.5 );
 }
 
-// The settings that draw a bullet list's dot, from the setting record: the one whose placements on an item's `::before` set both
-// width and height (the dot's size), and the other that sets its background colour (the dot's fill): { size, colour } or null.
+// The settings that draw a bullet list's dot, from the setting record: the one whose placements on a `::before` set both width and
+// height (the dot's size), and the other that sets the background colour of that same part (the dot's fill): { size, colour } or
+// null. A `::before` of another part (the block root's gradient border) never counts.
 export function dotSettings( db, block ) {
 	const own = recordRows( db, block ).rows.filter( ( r ) => ! r.state && ! r.tiers.length && 'value' === r.kind && ! r.unproved && /::before$/.test( r.part ) );
-	const sets = ( setting, prop ) => own.some( ( r ) => r.setting === setting && r.props.includes( prop ) );
-	const size = [ ...new Set( own.map( ( r ) => r.setting ) ) ].find( ( s ) => sets( s, 'width' ) && sets( s, 'height' ) ) ?? null;
-	const colour = own.find( ( r ) => r.setting !== size && r.props.includes( 'background-color' ) )?.setting ?? null;
-	return size && colour ? { size, colour } : null;
+	const sets = ( setting, part, prop ) => own.some( ( r ) => r.setting === setting && r.part === part && r.props.includes( prop ) );
+	const sized = own.find( ( r ) => sets( r.setting, r.part, 'width' ) && sets( r.setting, r.part, 'height' ) );
+	const colour = sized ? own.find( ( r ) => r.part === sized.part && r.setting !== sized.setting && r.props.includes( 'background-color' ) )?.setting : null;
+	return sized && colour ? { size: sized.setting, colour } : null;
 }
 
 // db; block; cal: the node's calibration; attributes: the node's settings; reads: { <slot>: the read at the content width };

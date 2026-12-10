@@ -10,7 +10,7 @@ import { listMarkerDecisions, dotOf, dotSettings } from '../lib/fill-list-marker
 const real = openDb();
 const BEFORE = 'sgs-icon-list__item::before';
 const row = ( setting, props, extra = {} ) => ( { setting, part: BEFORE, props: JSON.stringify( props ), state: '', tiers: '[]', kind: 'value', unproved: null, accepted: null, selector: '', setting_values: '[]', symbolic: null, ...extra } );
-const RECORD = [ row( 'markerSize', [ 'background-color' ] ), row( 'markerSize', [ 'width' ] ), row( 'markerSize', [ 'height' ] ), row( 'markerOffset', [ 'inset' ] ), row( 'iconColour', [ 'background-color' ] ), row( 'markerType', [ 'background-color' ], { kind: 'switched-on' } ), row( 'iconColour', [ 'color' ], { part: 'sgs-icon-list__icon' } ) ];
+const RECORD = [ row( 'borderColourGradient', [ 'background-color', 'background-image' ], { part: 'ROOT::before' } ), row( 'markerSize', [ 'background-color' ] ), row( 'markerSize', [ 'width' ] ), row( 'markerSize', [ 'height' ] ), row( 'markerOffset', [ 'inset' ] ), row( 'iconColour', [ 'background-color' ] ), row( 'markerType', [ 'background-color' ], { kind: 'switched-on' } ), row( 'iconColour', [ 'color' ], { part: 'sgs-icon-list__icon' } ) ];
 const withRecord = ( rows ) => ( { prepare: ( sql ) => ( /setting_placements/.test( sql ) ? { all: () => rows } : /setting_record_blocks/.test( sql ) ? { get: () => ( { tested_no_paint: '[]', replaces_block: '[]', unvalued: '[]' } ) } : real.prepare( sql ) ) } );
 const db = withRecord( RECORD );
 
