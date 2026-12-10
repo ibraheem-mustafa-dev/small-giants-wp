@@ -1978,6 +1978,16 @@ A Site Info row's generated brand icons (Instagram, Google, WhatsApp in a footer
 
 Status: built (2026-12-09). Proof: `scripts/computed-route/tests/fill-brand-glyph.test.mjs` (13 of 13 mutations killed), `tests/fill-read-svg-follows.test.mjs` (2 of 2), `scripts/parity/tests/glyph-contrast.test.mjs` (7 of 7, a white glyph on white MUST be reported). Not built: a draft outline mark (the drawer's Instagram outline) still draws the registry's filled glyph, because a Site Info icon keeps its brand glyph (`lib/fill-icon.mjs::iconDecisions`).
 
+### FR-48-115 -- A glyph drawn as text takes its size from font-size
+
+An `sgs/icon` whose draft glyph is a character (an emoji or an arrow such as →) gets `iconSize` written from the draft's font-size, not left at the block's default or turned into Custom CSS. `iconSize` paints an svg by width and height and an emoji or icon-font glyph by font-size (`blocks/icon/block.json` glyph part `attrMap`: `css:width` and `css:font-size`), so the setting record places it on the text glyph parts (`sgs-icon__emoji`, `sgs-icon__dashicon`).
+
+- **The record draws the glyph.** `setting-record/fixtures.json` for `sgs/icon` carries the `emoji` and `dashicon` variants and the `text-glyph` and `icon-font-glyph` paint states, so the check proves the font-size rows and the site look builds the glyph's path (`site_look.py` paintStates keep their own `pathClasses`; `lib/setting-record.mjs::partPaths` falls back to them when the default look draws no such part).
+- **Fill reads the glyph where the draft draws it.** A graphic slot whose settings include font-size is a `glyph-text` slot, read at the node's own element, when the node holds no drawing (`lib/fill-derived-slots.mjs::holdsDrawing`); it reads only font-size (`only`), so the root keeps its own box, text and placement (`lib/fill-shared-element.mjs::rootTwinProps`, `lib/fill-resolve-element.mjs`, `lib/fill-residual-css.mjs`). A drawn svg or img keeps the graphic finder and never takes the inherited font-size.
+- **Every site gets it as a fix.** A site whose draft draws an icon as a character gains an `iconSize` write and loses the font-size Custom CSS rule that stood in for it; an svg icon is unchanged.
+
+Status: built (2026-12-10). Proof: `scripts/computed-route/tests/fill-glyph-text.test.mjs` (3 tests, 7 of 7 mutations killed), `tests/fill-derived-slots.test.mjs` (61 of 61 mutations killed), `tests/fill-residual-css.test.mjs` (12 of 12), `plugins/sgs-blocks/scripts/setting-record/tests/test_icon_glyph_size.py` (the fixture and the record MUST FAIL without the glyph). Mama's home arrow (draft 16px, clone 32px): Fill writes `iconSize {"desktop":"16px"}` on that node and changes nothing else.
+
 ## Appendix A. Fresh-site checklist
 
 Run in order on a new client site, by an agent. Commands run over SSH as `ssh hd "cd <site root> && wp ..."`, with `--user=Claude` on every write. A step marked (check) is not verified against the current host and is checked before the first run. A script replaces this checklist after the third client uses it (DESIGN decision 11).
