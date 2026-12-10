@@ -41,6 +41,10 @@ const SIDE_STYLES = [ 'border-right-style', 'border-bottom-style', 'border-left-
 // root is: the element itself, or a wrapper holding only it that paints nothing (flexItemsInPage). They are never swept
 // (the sweep reads each element's own value).
 export const FLEX_ITEM_PROPS = [ 'flex-shrink' ];
+// A flex item's size is its grow, shrink and basis together, and a block's stylesheet paints them as one `flex` rule (the product
+// card's `.title-row:has(> .attribute-tag) > :first-child { flex: 1 1 0 }`), so the basis is read beside the grow the walker reads: a
+// draft's `flex-grow: 0` written alone would keep the block's 0 basis, and the item would collapse to no width.
+export const FLEX_SIZE_PROPS = [ 'flex-basis' ];
 // Read so the resolver can tell apart settings that all paint one property by what else each paints (a text gradient
 // clips its background to the text, lib/resolve-side-effects.mjs), never resolved or written from the computed read; a
 // draft that declares one is still resolved through its declarations (lib/fill-resolve-element.mjs::fillElement). A background's
@@ -48,7 +52,7 @@ export const FLEX_ITEM_PROPS = [ 'flex-shrink' ];
 // (lib/fill-residual-css.mjs): the image alone would fill the box. A transition's property list is read with the background size
 // to tell a link's growing underline (`linkUnderline: sweep`, lib/fill-underline-sweep.mjs) from a static gradient.
 export const TIE_PROPS = [ 'background-clip', 'background-size', 'transition-property' ];
-export const PROPS = [ ...new Set( [ ...DEFAULT_PROPS, ...REF_PROPS, ...SIDE_STYLES, ...FLEX_ITEM_PROPS, ...TIE_PROPS ] ) ].filter( ( p ) => ! /^(animation-|icon-)/.test( p ) && 'gap' !== p );
+export const PROPS = [ ...new Set( [ ...DEFAULT_PROPS, ...REF_PROPS, ...SIDE_STYLES, ...FLEX_ITEM_PROPS, ...FLEX_SIZE_PROPS, ...TIE_PROPS ] ) ].filter( ( p ) => ! /^(animation-|icon-)/.test( p ) && 'gap' !== p );
 
 // Playwright, from the route's own pinned install (scripts/computed-route/node_modules, FR-48-75).
 export async function loadChromium() {

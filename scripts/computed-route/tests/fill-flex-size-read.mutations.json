@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "...FLEX_ITEM_PROPS, ...FLEX_SIZE_PROPS, ...TIE_PROPS ] ) ]",
+		"replace": "...FLEX_ITEM_PROPS, ...TIE_PROPS ] ) ]",
+		"why": "a draft's flex basis is never read, so a lone flex-grow write keeps the block's 0 basis"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "export const FLEX_SIZE_PROPS = [ 'flex-basis' ];",
+		"replace": "export const FLEX_SIZE_PROPS = [];",
+		"why": "the flex size group names no basis"
+	}
+]
