@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/resolve.mjs",
+		"find": "tied = shorthandTie( tied, { prop, perWidth, siblings: input.siblings || {}, equal: sameMeasured, listed: listedProperties } );",
+		"replace": "tied = tied;",
+		"why": "the tie rule is never applied, so the two gap settings stay ambiguous"
+	},
+	{
+		"file": "lib/resolve-shorthand.mjs",
+		"find": "if ( wide.every( ( r ) => states( r ).includes( false ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a column gap that differs no longer rules out the shorthand setting"
+	},
+	{
+		"file": "lib/resolve-shorthand.mjs",
+		"find": "if ( wide.every( ( r ) => states( r ).includes( false ) ) ) {",
+		"replace": "if ( wide.some( ( r ) => states( r ).includes( false ) ) ) {",
+		"why": "one contradicted shorthand setting among several drops them all"
+	},
+	{
+		"file": "lib/resolve-shorthand.mjs",
+		"find": "const agreeing = wide.filter( ( r ) => states( r ).length && ! states( r ).includes( false ) );",
+		"replace": "const agreeing = wide.filter( ( r ) => ! states( r ).includes( false ) );",
+		"why": "a shorthand setting whose other longhands the draft does not state is chosen on no evidence"
+	},
+	{
+		"file": "lib/resolve-shorthand.mjs",
+		"find": "return agreeing.length ? agreeing : rows;",
+		"replace": "return rows;",
+		"why": "agreeing longhands no longer choose the one shorthand setting"
+	},
+	{
+		"file": "lib/resolve-shorthand.mjs",
+		"find": "if ( ! wide.length || ! narrow.length || wide.length + narrow.length !== rows.length ) {",
+		"replace": "if ( ! wide.length || ! narrow.length ) {",
+		"why": "a row of another axis is dropped by the tie"
+	},
+	{
+		"file": "lib/resolve-shorthand.mjs",
+		"find": "const narrow = rows.filter( ( r ) => ! wide.includes( r ) && extras( r ).length === 0 );",
+		"replace": "const narrow = rows.filter( ( r ) => ! wide.includes( r ) );",
+		"why": "a setting of another axis counts as the property's longhand setting"
+	},
+	{
+		"file": "lib/resolve-shorthand.mjs",
+		"find": "widths.filter( ( w ) => undefined !== siblings[ q ]?.[ w ] ).map(",
+		"replace": "widths.map(",
+		"why": "an unread width counts as a disagreement"
+	}
+]

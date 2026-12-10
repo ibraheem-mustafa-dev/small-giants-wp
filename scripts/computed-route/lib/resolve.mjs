@@ -5,6 +5,7 @@
 import { LAYOUT_EFFECTS, mayAnswer } from './discovered-layout.mjs';
 import { nearestHome } from './resolve-nearest.mjs';
 import { sideEffectFree, backgroundBehindBox } from './resolve-side-effects.mjs';
+import { shorthandTie } from './resolve-shorthand.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -930,6 +931,11 @@ function resolveUnowned( input, ctx ) {
 			tied = counting;
 			( { flat, others, bases } = split( tied ) );
 		}
+	}
+	// A shorthand setting and a longhand setting tied on one property go by the draft's other longhands (lib/resolve-shorthand.mjs).
+	if ( others.length + bases.size > 1 ) {
+		tied = shorthandTie( tied, { prop, perWidth, siblings: input.siblings || {}, equal: sameMeasured, listed: listedProperties } );
+		( { flat, others, bases } = split( tied ) );
 	}
 	if ( others.length + bases.size > 1 ) {
 		return { gap: 'ambiguous', detail: `${ [ ...others.map( ( r ) => r.attr_name ), ...bases ].join( ', ' ) } all paint ${ prop } on "${ slot }"` };
