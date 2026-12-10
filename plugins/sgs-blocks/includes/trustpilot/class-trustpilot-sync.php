@@ -27,6 +27,18 @@ class Trustpilot_Sync {
 	/** SGS shared Browserless endpoint placeholder — not yet provisioned. */
 	const SGS_ENDPOINT_PLACEHOLDER = '';
 
+	/**
+	 * True while the sync records its own result in OPTION_KEY. That write's
+	 * value is the stored settings plus the last-sync fields, so the settings
+	 * page's sanitiser (hooked on `sanitize_option_{OPTION_KEY}`, which
+	 * update_option() fires in an admin request) passes it through: run as a
+	 * form submission it would put back the old last-sync fields and encrypt
+	 * the stored token a second time.
+	 *
+	 * @var bool
+	 */
+	private static bool $recording = false;
+
 	public static function defaults(): array {
 		return array(
 			'business_url'      => '',
@@ -49,6 +61,9 @@ class Trustpilot_Sync {
 	}
 
 	public static function sanitise_settings( $input ): array {
+		if ( self::$recording && is_array( $input ) ) {
+			return $input;
+		}
 		$input    = is_array( $input ) ? $input : array();
 		$existing = self::get_settings();
 		$out      = self::defaults();
@@ -449,7 +464,12 @@ class Trustpilot_Sync {
 		$settings['last_sync_time']    = time();
 		$settings['last_sync_status']  = $status;
 		$settings['last_sync_message'] = $message;
-		update_option( self::OPTION_KEY, $settings, false );
+		self::$recording               = true;
+		try {
+			update_option( self::OPTION_KEY, $settings, false );
+		} finally {
+			self::$recording = false;
+		}
 	}
 
 	private static function append_log( string $status, string $message ): void {
