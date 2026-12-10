@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "for ( const held of [ 'draftSlotStates', 'draftSlotReveals' ] ) {",
+		"replace": "for ( const held of [] ) {",
+		"why": "a refused layer's state and reveal stay, leaving an invalid skeleton"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "for ( const held of [ 'draftSlotStates', 'draftSlotReveals' ] ) {",
+		"replace": "for ( const held of [ 'draftSlotStates' ] ) {",
+		"why": "a refused layer's reveal stays"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "Object.keys( node[ held ] ).length || delete node[ held ];",
+		"replace": "",
+		"why": "an emptied state map stays"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "\t\t\t\t\t\tdelete node[ held ][ slot ];",
+		"replace": "\t\t\t\t\t\tdelete node[ held ];",
+		"why": "a refused layer takes every other slot's state with it"
+	}
+]

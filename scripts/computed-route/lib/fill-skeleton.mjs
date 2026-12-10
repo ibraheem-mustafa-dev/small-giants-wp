@@ -221,7 +221,7 @@ function rowProblems( node, label ) {
 // lib/skeleton-current-slide.mjs::controlSlots). The copies are named so paint conservation counts them read.
 const refusedLayer = ( slot, finder, draftRef, layers = {} ) => /::(before|after)$/.test( slot ) && ! Object.hasOwn( layers || {}, slot ) && ( slot !== LEADING_LAYER || JSON.stringify( finder ) === JSON.stringify( draftRef ) );
 
-// Takes those slots off a proposed skeleton and returns one line each: the element stays unread and said, and the surface is
+// Takes those slots off a proposed skeleton, with the states and reveals written for them, and returns one line each: the element stays unread and said, and the surface is
 // still filled. A pairing may reach such a path through a calibrated part drawn as a layer.
 export function dropRefusedLayers( tree ) {
 	const said = [];
@@ -229,6 +229,13 @@ export function dropRefusedLayers( tree ) {
 		for ( const [ slot, finder ] of Object.entries( node.draftSlots || {} ) ) {
 			if ( refusedLayer( slot, finder, node.draftRef, node.draftLayers ) ) {
 				delete node.draftSlots[ slot ];
+				// What was written about the slot goes with it: a state or a reveal naming a slot the node no longer holds is an invalid skeleton.
+				for ( const held of [ 'draftSlotStates', 'draftSlotReveals' ] ) {
+					if ( node[ held ] && Object.hasOwn( node[ held ], slot ) ) {
+						delete node[ held ][ slot ];
+						Object.keys( node[ held ] ).length || delete node[ held ];
+					}
+				}
 				said.push( `node ${ index } (${ name }) slot "${ slot }" is a pseudo layer paired with a draft element of its own, which Fill cannot read: left unpaired` );
 			}
 		}
