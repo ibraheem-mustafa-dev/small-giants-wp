@@ -21,14 +21,20 @@ import { ref, resolveRefs, propRefs, returnsOf, oneString } from './intake-ast-e
 const CONTENT_WHERE = /^(?:text|attr:(?:href|src|data-src|alt|id|aria-label))$/;
 const IMAGE_TAGS = new Set( [ 'img', 'image-slot' ] );
 
+// A hole that is the address of a picture drawn as a CSS background (`background-image:url({{ s.img }})`, lib/read-template.mjs
+// `url`): the item's picture field, whatever tag draws it.
+const BACKGROUND_PICTURE = /^style:background(?:-image)?$/;
+const pictureBackground = ( hole ) => BACKGROUND_PICTURE.test( hole?.where || '' ) && true === hole.url;
+
 // The item field one template hole prints, or null: { head, name, image } for a content hole whose path has a head and a field.
 // An `aria-label` hole is a field only for an element with no words of its own (`labelled`: a tile that is a link or button
 // naming itself by its label): beside words it repeats them.
 export function holeField( hole, tag, labelled = false ) {
-	if ( ! CONTENT_WHERE.test( hole?.where || '' ) || 'string' !== typeof hole.path || ( 'attr:aria-label' === hole.where && ! labelled ) ) {
+	const background = pictureBackground( hole );
+	if ( ! ( background || CONTENT_WHERE.test( hole?.where || '' ) ) || 'string' !== typeof hole.path || ( 'attr:aria-label' === hole.where && ! labelled ) ) {
 		return null;
 	}
-	const image = IMAGE_TAGS.has( tag ) && /^attr:(?:id|src|data-src)$/.test( hole.where );
+	const image = background || ( IMAGE_TAGS.has( tag ) && /^attr:(?:id|src|data-src)$/.test( hole.where ) );
 	if ( 'attr:id' === hole.where && ! image ) {
 		return null;
 	}

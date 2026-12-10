@@ -232,6 +232,19 @@ test( 'items holding only links are written, each link as its page address, and 
 	assert.match( drawn.r.handover.find( ( h ) => 'href' === h.evidence.key ).reason, /item 2's link "#\/brand-1" goes to no page/ );
 } );
 
+test( 'MUST FAIL: a tile whose picture is a CSS background (background-image:url({{ l.img }})) gives its items the picture the draft draws, like an <img> tile', () => {
+	const span = fact( 43, 'span', [], [ 42, 41, 40 ] );
+	span[ 1 ].template.holes = [ { where: 'style:background-image', path: 'l.img', whole: false, url: true } ];
+	const tiles = { elements: Object.fromEntries( [ fact( 40, 'div' ), fact( 41, 'sc-for', [], [ 40 ] ), fact( 42, 'a', [ [ 'attr:href', 'l.href' ] ], [ 41, 40 ] ), span ] ) };
+	const inventory = { elements: [ inv( 'Root/40#0', null, 'div' ), ...[ 0, 1 ].flatMap( ( i ) => [ inv( `Root/42#${ i }`, 'Root/40#0', 'a', '', [ [ 41, 'l' ] ], { href: `/brand-${ i }/` } ), inv( `Root/43#${ i }`, `Root/42#${ i }`, 'span', '', [ [ 41, 'l' ] ] ) ] ) ] };
+	const drawn = pass( [ [ 'sgs/logos', 'Root/40#0' ] ], { facts: tiles, inventory, picturesOf: () => [ 'https://images.unsplash.com/photo-1700000000-abcdef12?w=600', 'assets/chef.png' ] } );
+	assert.deepEqual( drawn.flat[ 0 ].attributes.logos.map( ( l ) => l.media ), [ { desktop: { kind: 'image', id: 502, url: 'https://acme.test/p1.jpg', mime: 'image/jpeg' } }, { desktop: { kind: 'image', id: 501, url: 'https://acme.test/chef.png', mime: 'image/png' } } ] );
+	// Negative control: the same hole without the url mark (a gradient stop) is no picture field, so no picture is written.
+	span[ 1 ].template.holes = [ { where: 'style:background-image', path: 'l.img', whole: false } ];
+	const plain = pass( [ [ 'sgs/logos', 'Root/40#0' ] ], { facts: tiles, inventory, picturesOf: () => [ 'https://images.unsplash.com/photo-1700000000-abcdef12?w=600', 'assets/chef.png' ] } );
+	assert.deepEqual( plain.flat[ 0 ].attributes.logos.map( ( l ) => l.media ), [ undefined, undefined ] );
+} );
+
 test( 'a block whose items hold no picture setting still takes the links, with one row naming the pictures to choose; items holding no link at all are not written (FR-48-97, MUST FAIL)', () => {
 	const facts = { elements: Object.fromEntries( [ fact( 40, 'div' ), fact( 41, 'sc-for', [], [ 40 ] ), fact( 42, 'a', [ [ 'attr:href', 'l.href' ] ], [ 41, 40 ] ), fact( 43, 'image-slot', [ [ 'attr:id', 'l.id' ] ], [ 42, 41, 40 ] ) ] ) };
 	const inventory = { elements: [ inv( 'Root/40#0', null, 'div' ), ...[ 0, 1 ].flatMap( ( i ) => [ inv( `Root/42#${ i }`, 'Root/40#0', 'a', '', [ [ 41, 'l' ] ], { href: `/brand-${ i }/` } ), inv( `Root/43#${ i }`, `Root/42#${ i }`, 'image-slot', '', [ [ 41, 'l' ] ] ) ] ) ] };

@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/read-template.mjs",
+		"find": "holes( text ).forEach( ( expr ) => add( `${ name }:${ property }`, expr, text.trim() === `{{ ${ expr } }}` || text.trim() === `{{${ expr }}}`, inUrl.has( expr ) ) );",
+		"replace": "holes( text ).forEach( ( expr ) => add( `${ name }:${ property }`, expr, text.trim() === `{{ ${ expr } }}` || text.trim() === `{{${ expr }}}` ) );",
+		"why": "a hole inside url( ) is not marked as a picture address"
+	},
+	{
+		"file": "lib/read-template.mjs",
+		"find": "holes( text ).forEach( ( expr ) => add( `${ name }:${ property }`, expr, text.trim() === `{{ ${ expr } }}` || text.trim() === `{{${ expr }}}`, inUrl.has( expr ) ) );",
+		"replace": "holes( text ).forEach( ( expr ) => add( `${ name }:${ property }`, expr, text.trim() === `{{ ${ expr } }}` || text.trim() === `{{${ expr }}}`, true ) );",
+		"why": "every style hole is marked as a picture address"
+	},
+	{
+		"file": "lib/read-template.mjs",
+		"find": "const add = ( where, expr, whole, url = false ) => out.push( { id: `${ where }#${ out.length }`, where, expr, path: pathOf( expr ), whole, ...( url ? { url: true } : {} ) } );",
+		"replace": "const add = ( where, expr, whole, url = false ) => out.push( { id: `${ where }#${ out.length }`, where, expr, path: pathOf( expr ), whole, url } );",
+		"why": "every hole record carries a url key, so existing records change"
+	},
+	{
+		"file": "lib/read-template.mjs",
+		"find": "[ ...text.matchAll( /url\\(\\s*(\"[^\"]*\"|'[^']*'|[^)]*?)\\s*\\)/g ) ].flatMap( ( m ) => holes( m[ 1 ] ) )",
+		"replace": "[ ...text.matchAll( /url\\(\\s*([^)]*?)\\s*\\)/g ) ].flatMap( ( m ) => [] )",
+		"why": "no hole is ever read as inside a url( )"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const pictureBackground = ( hole ) => BACKGROUND_PICTURE.test( hole?.where || '' ) && true === hole.url;",
+		"replace": "const pictureBackground = ( hole ) => false;",
+		"why": "a background picture hole is no item field"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const pictureBackground = ( hole ) => BACKGROUND_PICTURE.test( hole?.where || '' ) && true === hole.url;",
+		"replace": "const pictureBackground = ( hole ) => BACKGROUND_PICTURE.test( hole?.where || '' );",
+		"why": "a background hole that is no url( ) address (a gradient stop) is read as a picture"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const BACKGROUND_PICTURE = /^style:background(?:-image)?$/;",
+		"replace": "const BACKGROUND_PICTURE = /^style:background-image$/;",
+		"why": "a picture set in the background shorthand is missed"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const BACKGROUND_PICTURE = /^style:background(?:-image)?$/;",
+		"replace": "const BACKGROUND_PICTURE = /^style:[a-z-]+$/;",
+		"why": "a url( ) hole of any style property is a picture"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "const image = background || ( IMAGE_TAGS.has( tag )",
+		"replace": "const image = ( IMAGE_TAGS.has( tag )",
+		"why": "a background picture field is not marked as an image field"
+	}
+]

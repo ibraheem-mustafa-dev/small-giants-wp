@@ -81,10 +81,11 @@ function expandInPage( lists ) {
 export const pathOf = ( expr ) => ( PATH.test( expr ) ? expr : null );
 
 // The holes of one stamped element: [ { id, where, expr, path, whole } ] (`whole`: the hole is the entire value). `where`
-// is `text`, `attr:<name>`, `style:<property>` or `style-<pseudo>:<property>`.
-function holesOf( e, attrs ) {
+// is `text`, `attr:<name>`, `style:<property>` or `style-<pseudo>:<property>`. A hole inside a `url( )` of a style declaration
+// (a picture drawn as a CSS background: `background-image:url({{ s.img }})`) carries `url: true`, as the address of a picture.
+export function holesOf( e, attrs ) {
 	const out = [];
-	const add = ( where, expr, whole ) => out.push( { id: `${ where }#${ out.length }`, where, expr, path: pathOf( expr ), whole } );
+	const add = ( where, expr, whole, url = false ) => out.push( { id: `${ where }#${ out.length }`, where, expr, path: pathOf( expr ), whole, ...( url ? { url: true } : {} ) } );
 	e.texts.forEach( ( t ) => holes( t ).forEach( ( expr ) => add( 'text', expr, false ) ) );
 	for ( const [ name, value ] of attrs ) {
 		if ( ! value.includes( '{{' ) ) {
@@ -92,7 +93,8 @@ function holesOf( e, attrs ) {
 		}
 		if ( 'style' === name || name.startsWith( 'style-' ) ) {
 			for ( const [ property, text ] of splitDecls( value ).filter( ( [ , v ] ) => v.includes( '{{' ) ) ) {
-				holes( text ).forEach( ( expr ) => add( `${ name }:${ property }`, expr, text.trim() === `{{ ${ expr } }}` || text.trim() === `{{${ expr }}}` ) );
+				const inUrl = new Set( [ ...text.matchAll( /url\(\s*("[^"]*"|'[^']*'|[^)]*?)\s*\)/g ) ].flatMap( ( m ) => holes( m[ 1 ] ) ) );
+				holes( text ).forEach( ( expr ) => add( `${ name }:${ property }`, expr, text.trim() === `{{ ${ expr } }}` || text.trim() === `{{${ expr }}}`, inUrl.has( expr ) ) );
 			}
 		} else {
 			holes( value ).forEach( ( expr ) => add( `attr:${ name }`, expr, /^\{\{[\s\S]+\}\}$/.test( value.trim() ) && 1 === holes( value ).length ) );
