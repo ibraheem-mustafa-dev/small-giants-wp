@@ -134,6 +134,9 @@ function missing( p, s, state, catalogue ) {
 	if ( ours && p.code && '' === ( s.code ?? '' ) ) {
 		out.push( `its code ${ p.code }` );
 	}
+	if ( ours && p.shortDescription && 'string' === typeof s.shortDescription && '' === s.shortDescription.trim() ) {
+		out.push( 'its short description' );
+	}
 	const cardLack = ours ? Object.entries( p.card || {} ).filter( ( [ k ] ) => s.card && '' === s.card[ k ] ) : [];
 	cardLack.length && out.push( `its card ${ cardLack.map( ( [ k, v ] ) => `${ k } "${ v }"` ).join( ', ' ) }` );
 	if ( 'variable' === p.type && s.type === p.type && ( ours || ! s.variations.length ) ) {

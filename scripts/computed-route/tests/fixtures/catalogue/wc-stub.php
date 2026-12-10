@@ -56,7 +56,8 @@ class WC_Product {
 	public function set_slug( $v ) { $this->s( 'slug', $v ); }
 	public function set_status( $v ) { $this->s( 'status', $v ); }
 	public function set_catalog_visibility( $v ) {}
-	public function set_short_description( $v ) {}
+	public function set_short_description( $v ) { $this->s( 'short', $v ); }
+	public function get_short_description() { global $W; $this->ensure(); return $W['posts'][ $this->id ]['short'] ?? ''; }
 	public function get_menu_order() { global $W; $this->ensure(); return (int) ( $W['posts'][ $this->id ]['menu_order'] ?? 0 ); }
 	public function set_menu_order( $v ) { $this->s( 'menu_order', (int) $v ); }
 	public function get_sku() { return $this->g( 'sku' ); }

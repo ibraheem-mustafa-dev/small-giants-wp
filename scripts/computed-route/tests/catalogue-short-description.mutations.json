@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "if ( ours && p.shortDescription && 'string' === typeof s.shortDescription && '' === s.shortDescription.trim() ) {",
+		"replace": "if ( false ) {",
+		"why": "the plan never lacks a short description"
+	},
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "p.shortDescription && 'string' === typeof s.shortDescription && '' === s.shortDescription.trim()",
+		"replace": "p.shortDescription",
+		"why": "a product with its own description is planned to be written again"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "if ( $ours && '' !== trim( (string) ( $p['shortDescription'] ?? '' ) ) && '' === trim( (string) $wc->get_short_description() ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the step writes no short description"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "&& '' === trim( (string) $wc->get_short_description() ) ) { $wc->set_short_description(",
+		"replace": "&& true ) { $wc->set_short_description(",
+		"why": "a description the owner wrote is replaced"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "'shortDescription' => $wc ? (string) $wc->get_short_description() : '',",
+		"replace": "",
+		"why": "the read reports no description, so the plan writes it every run"
+	}
+]
