@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/fill-state.mjs", "find": ".flatMap( ( [ , s ] ) => s.slots || [ s.slot ] ).filter( ( p ) => ! apart.has( LOOSE( p ) ) );", "replace": ".flatMap( ( [ , s ] ) => s.slots || [ s.slot ] );", "why": "carried slots are no longer filtered, so the root's hold reaches the caret's hover setting at the root's opacity" },
+	{ "file": "lib/fill-state.mjs", "find": "const apart = new Set( ( rec.targets || [] ).filter( ( t ) => t !== target ).map( ( t ) => LOOSE( t.slot ) ) );", "replace": "const apart = new Set();", "why": "no slot is held apart from the node's other targets" },
+	{ "file": "lib/fill-state.mjs", "find": ".filter( ( p ) => ! apart.has( LOOSE( p ) ) );", "replace": ".filter( ( p ) => apart.has( LOOSE( p ) ) );", "why": "the filter inverted: only the other targets' slots are carried, so the negative control (no caret target) loses the carried slot and the root's hold never reaches it" }
+]

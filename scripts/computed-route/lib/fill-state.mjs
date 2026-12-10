@@ -219,8 +219,11 @@ export function stateContext( reads, id ) {
 // The elements a held property is resolved on: the target's slot, the slots its resting writer reaches for a carried
 // property (lib/fill-resolve-state.mjs::alternateSlots), and the slots of each resting setting of that property the node
 // carries (an icon's ground colour sits on its shape).
-function holdSlots( cal, node, slot, prop, rest ) {
-	const carried = Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ! s.state && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) ).flatMap( ( [ , s ] ) => s.slots || [ s.slot ] );
+// A carried slot another target of the node reads on its own element is that element's to hold, from its own resting value:
+// the root's hold of its opacity never reaches the caret's hover setting through the caret's resting setting (`apart`: the
+// slots of the node's other targets).
+function holdSlots( cal, node, slot, prop, rest, apart = new Set() ) {
+	const carried = Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ! s.state && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) ).flatMap( ( [ , s ] ) => s.slots || [ s.slot ] ).filter( ( p ) => ! apart.has( LOOSE( p ) ) );
 	return [ ...new Set( [ slot, ...alternateSlots( cal, prop, rest ), ...carried ] ) ];
 }
 
@@ -261,6 +264,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 	const read = ( prop ) => READ_WIDTHS.some( ( w ) => reads.widths?.[ w ]?.[ target.id ]?.styles?.[ prop ] );
 	const declared = ( state, prop ) => [ ...drafts.values() ].some( ( d ) => d.state === state && ! d.pseudo && ( d.prop === prop || longhands( d.prop ).includes( prop ) ) );
 	const ground = groundOf( rest );
+	const apart = new Set( ( rec.targets || [] ).filter( ( t ) => t !== target ).map( ( t ) => LOOSE( t.slot ) ) );
 	const pair = [ 'color', ground ];
 	const gapRow = ( prop, state, why ) => ( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] || {} ), reason: `default-state: ${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and nothing holds it (${ why })` } );
 	for ( const state of interaction ) {
@@ -272,7 +276,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 			if ( plan.some( ( x ) => x.prop === prop ) ) {
 				continue;
 			}
-			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {} ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) );
+			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) );
 			if ( declared( state, prop ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( changed ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
 				continue;
 			}
@@ -317,7 +321,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 				if ( ! calSameBox( cal, target.slot, at ) ) {
 					continue;
 				}
-				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ] ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
+				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
 				plan.push( { prop, res: resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) } );
 			}
 		}
