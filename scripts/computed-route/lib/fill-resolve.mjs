@@ -397,7 +397,9 @@ export function fillTree( opts ) {
 	const hostPaint = menuPaints( {
 		nodes: st.nodes, flat: st.flat, refOf,
 		isMenu: ( block ) => undefined !== blockSchema( block )?.[ MEGA_ALIGN ],
-		valueAt: ( rec, prop, w ) => baselineSourceFn( st, rec, st.calFor( rec.name, rec ), prop )( '', w ).value,
+		// What the clone's menu element shows: the draft's value where Fill wrote it or found it equal (a colour the menu's own setting
+		// paints), the baseline where nothing paints it (a case inherited from a container above the menu).
+		valueAt: ( rec, prop, w ) => st.shown.get( `${ rec.index }|${ prop }` )?.[ w ] ?? baselineSourceFn( st, rec, st.calFor( rec.name, rec ), prop )( '', w ).value,
 		itemAt: ( target, prop, w ) => st.reads.widths[ w ]?.[ target.id ]?.styles?.[ prop ],
 	} );
 	return { ...st.out, ...settleHeld( { unmapped: st.out.unmapped, writes: st.out.writes } ), snaps: st.snaps, settleHeld, hostPaint };

@@ -184,13 +184,13 @@ const CONTAINER = {
 	discovered: {},
 };
 const NAV = { block: 'sgs/nav-bar-menu', elements: { '': Object.fromEntries( THREE.map( ( w ) => [ w, { ...PAINT, 'text-transform': 'none' } ] ) ) }, settings: {}, discovered: {} };
-function run( skeleton, styleOf, { host = null, slotReads = {} } = {} ) {
+function run( skeleton, styleOf, { host = null, slotReads = {}, nav = NAV } = {} ) {
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'fx' );
 	const read = ( st ) => ( { styles: { ...PAINT, 'text-transform': 'none', ...st }, layoutDisplay: 'block', pseudo: {}, rect: { x: 0, y: 0, w: 300, h: 40 }, inFlow: true, words: 'A', href: null } );
 	const count = JSON.stringify( skeleton ).split( 'draftRef' ).length - 1;
 	const widths = Object.fromEntries( FIVE.map( ( w ) => [ w, { ...Object.fromEntries( Array.from( { length: count }, ( _, i ) => [ `${ i }:`, read( styleOf( i ) ) ] ) ), ...Object.fromEntries( Object.entries( slotReads ).map( ( [ id, st ] ) => [ id, read( st ) ] ) ) } ] ) );
-	return fillTree( { tree, nodes: skeletonNodes( skeleton ), reads: { widths, declared: {}, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: ( b ) => ( 'sgs/nav-bar-menu' === b ? NAV : CONTAINER ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1', host } );
+	return fillTree( { tree, nodes: skeletonNodes( skeleton ), reads: { widths, declared: {}, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: ( b ) => ( 'sgs/nav-bar-menu' === b ? nav : CONTAINER ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1', host } );
 }
 const textWrites = ( out ) => out.writes.filter( ( w ) => 'textTransform' === w.attr );
 
@@ -233,4 +233,17 @@ test( 'MUST FAIL before the fix: a Fill saves the draft\'s paint of each top-lev
 	assert.equal( out.hostPaint[ 0 ].items[ 2 ][ 'font-size' ][ 1440 ], '13.5px' );
 	assert.deepEqual( Object.keys( out.hostPaint[ 0 ].items ), [ '2' ], 'a part inside the item is no mount' );
 	assert.equal( out.hostPaint[ 0 ].inherits[ 'text-transform' ][ 1440 ], 'none', 'the menu root keeps its own value' );
+} );
+
+test( 'MUST FAIL before the fix: a property the menu\'s own setting paints is passed to its panels as the draft shows it, not as the menu would show it unwritten', () => {
+	const NAV_COLOUR = { ...NAV, settings: { navColour: { slot: '', slots: [ '' ], property: 'color', state: null, reachedAt: THREE, effects: [] } } };
+	const skeleton = [ { name: 'sgs/container', draftRef: '.row', attributes: {}, innerBlocks: [ { name: 'sgs/nav-bar-menu', draftRef: '.left', attributes: { splitSide: 'before', splitAfterItemId: 'id:127' } } ] } ];
+	const BLUE = 'rgb(10, 126, 168)';
+	const out = run( skeleton, ( i ) => ( 1 === i ? { color: BLUE } : {} ), { nav: NAV_COLOUR } );
+	assert.ok( out.writes.some( ( w ) => 'navColour' === w.attr ), 'the menu\'s colour is written (the clone\'s menu shows it)' );
+	assert.equal( out.hostPaint[ 0 ].inherits.color[ 1440 ], BLUE, 'what a panel mounted in it inherits' );
+	// Negative control: a menu whose colour equals the container\'s passes that colour, and a property nothing paints passes its baseline.
+	const same = run( skeleton, () => ( {} ), { nav: NAV_COLOUR } );
+	assert.equal( same.hostPaint[ 0 ].inherits.color[ 1440 ], PAINT.color );
+	assert.equal( same.hostPaint[ 0 ].inherits[ 'text-transform' ][ 1440 ], 'none' );
 } );

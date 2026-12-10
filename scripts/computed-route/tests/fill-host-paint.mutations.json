@@ -97,7 +97,7 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "valueAt: ( rec, prop, w ) => baselineSourceFn( st, rec, st.calFor( rec.name, rec ), prop )( '', w ).value,",
+		"find": "valueAt: ( rec, prop, w ) => st.shown.get( `${ rec.index }|${ prop }` )?.[ w ] ?? baselineSourceFn( st, rec, st.calFor( rec.name, rec ), prop )( '', w ).value,",
 		"replace": "valueAt: ( rec, prop, w ) => undefined,",
 		"why": "the menu passes nothing to its panel"
 	},
@@ -130,5 +130,11 @@
 		"find": "menu: item ? { ...menu, inherits: { ...menu.inherits, ...item } } : menu }",
 		"replace": "menu: item ? { ...menu, inherits: item } : menu }",
 		"why": "an item that states one property drops the menu's other properties"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "valueAt: ( rec, prop, w ) => st.shown.get( `${ rec.index }|${ prop }` )?.[ w ] ?? baselineSourceFn(",
+		"replace": "valueAt: ( rec, prop, w ) => baselineSourceFn(",
+		"why": "the menu passes what it would show unwritten, so a panel drops a colour the menu's own setting changes"
 	}
 ]
