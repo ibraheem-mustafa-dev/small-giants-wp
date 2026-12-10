@@ -342,6 +342,28 @@ export function MapSourcePanel( { attributes, setAttributes } ) {
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 			/>
+			<ToggleControl
+				label={ __( 'Address bar under the map', 'sgs-blocks' ) }
+				help={ __(
+					'Prints the Site Info address with a Directions link under the map. Nothing prints while Site Info holds no address.',
+					'sgs-blocks'
+				) }
+				checked={ !! attributes.mapAddressBar }
+				onChange={ ( val ) => setAttributes( { mapAddressBar: val } ) }
+				__nextHasNoMarginBottom
+			/>
+			{ attributes.mapAddressBar && (
+				<TextControl
+					label={ __( 'Directions link words', 'sgs-blocks' ) }
+					help={ __( 'Empty uses Directions.', 'sgs-blocks' ) }
+					value={ attributes.mapDirectionsLabel ?? 'Directions' }
+					onChange={ ( val ) =>
+						setAttributes( { mapDirectionsLabel: val } )
+					}
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
+			) }
 			<TextControl
 				label={ __( 'Custom map filter', 'sgs-blocks' ) }
 				help={ __(

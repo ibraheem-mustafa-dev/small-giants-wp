@@ -456,6 +456,33 @@
 	height: 400px;
 }
 
+/* The bar attached under the map (mapAddressBar): the address at the left, the Directions link at the right. It takes the
+   block's text colour and type; the line above it is a tint of that colour. */
+.sgs-business-map__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5em 1em;
+	padding: 0.85em 1em;
+	border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.sgs-business-map__address {
+	font-style: normal;
+}
+
+.sgs-business-map__directions {
+	margin-left: auto;
+	color: inherit;
+	font-size: 0.875em;
+	letter-spacing: 0.08em;
+	text-decoration: none;
+	text-transform: uppercase;
+	border-bottom: 1px solid currentColor;
+	white-space: nowrap;
+}
+
 /* ── Open status ─────────────────────────────────────────────────────────────
    view.js sets data-state="open|closed" on the root once it has worked the status out; until
    then the server's plain hours text shows and the pill stays hidden. The dot and pill colours

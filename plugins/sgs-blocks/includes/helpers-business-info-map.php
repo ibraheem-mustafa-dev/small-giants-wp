@@ -14,6 +14,34 @@
 
 defined( 'ABSPATH' ) || exit;
 
+if ( ! function_exists( 'sgs_business_info_map_bar_html' ) ) {
+	/**
+	 * The bar attached under the map (`mapAddressBar`): the Site Info address and a Directions link, or '' when the
+	 * setting is off or Site Info holds no address.
+	 *
+	 * The link is the Maps link every Site Info address binding uses (the stored Maps link, else the Maps CID, else a
+	 * Maps search for the address); with none, the bar holds the address alone.
+	 *
+	 * @param array<string,mixed> $attributes Block attributes.
+	 * @return string Escaped markup.
+	 */
+	function sgs_business_info_map_bar_html( array $attributes ): string {
+		$address = (string) \SGS\Blocks\Sgs_Site_Info::get( 'address', '' );
+		if ( empty( $attributes['mapAddressBar'] ) || '' === $address ) {
+			return '';
+		}
+		$label = isset( $attributes['mapDirectionsLabel'] ) ? trim( (string) $attributes['mapDirectionsLabel'] ) : '';
+		$href  = \SGS\Blocks\Sgs_Site_Info_Binding::link_for_key( 'address' );
+		$link  = '' === $href ? '' : sprintf(
+			'<a class="sgs-business-map__directions" href="%s" rel="noopener">%s</a>',
+			esc_url( $href ),
+			esc_html( '' !== $label ? $label : __( 'Directions', 'sgs-blocks' ) )
+		);
+		// Site Info stores the address as plain text and <br>, as the address display prints it.
+		return '<div class="sgs-business-map__bar"><address class="sgs-business-map__address">' . wp_kses( $address, array( 'br' => array() ) ) . '</address>' . $link . '</div>';
+	}
+}
+
 if ( ! function_exists( 'sgs_business_info_map_url' ) ) {
 	/**
 	 * The iframe src for the map, or '' when there is nothing to search for.

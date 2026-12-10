@@ -80,4 +80,31 @@ final class BusinessInfoMapAndPulseTest extends TestCase {
 		$cond = $this->render_block( 'sgs/business-info', array( 'displayType' => 'hours', 'hoursLayout' => 'condensed' ) );
 		$this->assertStringContainsString( 'data-days="mon tue"', $cond['html'] );
 	}
+
+	public function test_address_bar_under_the_map_is_off_by_default(): void {
+		$out = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map' ) );
+		$this->assertStringNotContainsString( 'sgs-business-map__bar', $out['html'], 'no other site gains the bar until it opts in' );
+		$off = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map', 'mapAddressBar' => false, 'mapDirectionsLabel' => 'Get here' ) );
+		$this->assertStringNotContainsString( 'sgs-business-map__bar', $off['html'] );
+		$this->assertStringNotContainsString( 'Get here', $off['html'] );
+	}
+
+	public function test_address_bar_prints_the_site_info_address_and_a_directions_link_under_the_frame(): void {
+		$out = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map', 'mapAddressBar' => true ) );
+		$this->assertMatchesRegularExpression( '#</iframe><div class="sgs-business-map__bar"><address class="sgs-business-map__address">1 High Street, Birmingham</address><a class="sgs-business-map__directions" href="https://www\.google\.com/maps/search/\?api=1(&\#038;|&amp;|&)query=1%20High%20Street%2C%20Birmingham" rel="noopener">Directions</a></div></div>#', $out['html'] );
+		$this->assertStringNotContainsString( 'style="', $out['html'] );
+	}
+
+	public function test_address_bar_link_words_come_from_the_setting_and_an_empty_one_uses_directions(): void {
+		$named = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map', 'mapAddressBar' => true, 'mapDirectionsLabel' => 'Get here' ) );
+		$this->assertStringContainsString( '>Get here</a>', $named['html'] );
+		$empty = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map', 'mapAddressBar' => true, 'mapDirectionsLabel' => '  ' ) );
+		$this->assertStringContainsString( '>Directions</a>', $empty['html'] );
+	}
+
+	public function test_address_bar_prints_nothing_without_a_site_info_address(): void {
+		putenv( 'SGS_QA_OPTIONS=' . json_encode( array( 'sgs_site_info' => array( 'business_name' => 'Acme' ) ) ) );
+		$out = $this->render_block( 'sgs/business-info', array( 'displayType' => 'map', 'mapSource' => 'business', 'mapAddressBar' => true ) );
+		$this->assertStringNotContainsString( 'sgs-business-map__bar', $out['html'] );
+	}
 }

@@ -300,6 +300,16 @@
 			"default": "",
 			"description": "Only read by displayType 'map'. A custom CSS filter such as 'grayscale(.35) contrast(1.05)'; only blur, brightness, contrast, grayscale, hue-rotate, invert, opacity, saturate and sepia with numeric arguments are kept. Wins over mapFilterPreset."
 		},
+		"mapAddressBar": {
+			"type": "boolean",
+			"default": false,
+			"description": "Only read by displayType 'map'. Off (default) prints the map alone. On prints a bar attached under the map: the Site Info address at the left and a Directions link at the right (the Site Info Maps link, else a Google Maps search for the address). The bar prints nothing while Site Info holds no address."
+		},
+		"mapDirectionsLabel": {
+			"type": "string",
+			"default": "Directions",
+			"description": "Only read by displayType 'map' with mapAddressBar on. The words of the link at the right of the bar. Empty uses 'Directions'."
+		},
 		"showIcon": {
 			"type": "boolean",
 			"default": true

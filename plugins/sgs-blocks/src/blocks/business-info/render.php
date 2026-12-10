@@ -472,9 +472,10 @@ switch ( $display_type ) {
 			// overrides it) live in the .sgs-business-map iframe rules in style.css (Spec 49 FR-49-17) — the
 			// iframe carries no `style`, `width` or `height` attribute.
 			$html = sprintf(
-				'<div class="sgs-business-info sgs-business-map"><iframe src="%s" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="%s"></iframe></div>',
+				'<div class="sgs-business-info sgs-business-map"><iframe src="%s" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="%s"></iframe>%s</div>',
 				esc_url( $map_url ),
-				esc_attr__( 'Business location map', 'sgs-blocks' )
+				esc_attr__( 'Business location map', 'sgs-blocks' ),
+				sgs_business_info_map_bar_html( $attributes )
 			);
 		} else {
 			$html = $sgs_is_editor_render ? '<div class="sgs-business-info sgs-business-map">' . $placeholder . '</div>' : '';
