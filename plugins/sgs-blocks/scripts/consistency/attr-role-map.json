@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14834,
+    "row_count": 14835,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -2477,6 +2477,7 @@
     "sgs/buybox::buyboxProductId": "enum-class-probe",
     "sgs/buybox::cartActionsGap": "layout",
     "sgs/buybox::cartActionsLayout": "select-from-enum",
+    "sgs/buybox::configColGap": "layout",
     "sgs/buybox::decoyEnabled": "boolean-visibility",
     "sgs/buybox::dragMomentum": "behaviour",
     "sgs/buybox::dragToScroll": "behaviour",

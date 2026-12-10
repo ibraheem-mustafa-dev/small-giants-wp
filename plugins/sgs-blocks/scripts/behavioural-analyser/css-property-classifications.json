@@ -41829,6 +41829,15 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "configColGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "config-col"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "galleryStickerBackgroundColour",
       "fields": {
         "css_property": "background",
