@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "if ( switchAt && node.attributes?.[ switchAt.attr ] !== switchAt.value ) {",
+		"replace": "if ( false ) {",
+		"why": "the switch width is never written, so the timeline keeps switching at 768"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "if ( switchAt && node.attributes?.[ switchAt.attr ] !== switchAt.value ) {",
+		"replace": "if ( switchAt ) {",
+		"why": "a switch width the node already holds is written again"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "1 !== shown.length || 0 !== shown[ 0 ][ 0 ] ||",
+		"replace": "0 === shown.length || 0 !== shown[ 0 ][ 0 ] ||",
+		"why": "an alternative drawn in two ranges takes the first range's width"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "|| 0 !== shown[ 0 ][ 0 ] ||",
+		"replace": "||",
+		"why": "an alternative drawn only on tablet widths is a narrow form below 1024"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "|| ! Number.isFinite( shown[ 0 ][ 1 ] ) ||",
+		"replace": "||",
+		"why": "an alternative drawn at every width gives an infinite switch width"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "const attr = ownBreakpoint( db, name, switches );",
+		"replace": "const attr = 'collapsePoint';",
+		"why": "every block takes the switch setting from its alternatives"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "return rule?.block && rule.switch ? { [ rule.block ]: rule.switch } : {};",
+		"replace": "return {};",
+		"why": "the rules name no switch setting"
+	}
+]
