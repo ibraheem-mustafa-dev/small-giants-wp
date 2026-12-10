@@ -471,6 +471,7 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		],
 		[ attributes.pickerPillGap, '.sgs-option-picker__options', 'gap' ],
 		[ attributes.cartActionsGap, '.sgs-buybox__cart-actions', 'gap' ],
+		[ attributes.configColGap, '.sgs-buybox__config-col', 'gap' ],
 	].forEach( ( [ value, selector, property ] ) => {
 		if ( safeLength( value ) ) {
 			css += `${ root } ${ selector }{${ property }:${ safeLength(

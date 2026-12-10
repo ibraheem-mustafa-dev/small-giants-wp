@@ -1,7 +1,7 @@
 <?php
 /**
  * The buy box's spacing settings (spacing.php): the price row's margin, the space above each option picker, between a picker's
- * label and its options, between its options, and between the kept Add to Cart and the flow's opener. Each is off by default: an
+ * label and its options, between its options, between the kept Add to Cart and the flow's opener, and between the lines of the buy box column. Each is off by default: an
  * empty value prints no rule, so a block that never set one renders what it rendered before.
  *
  * Every case renders the real render.php through the QA harness (BuyboxSnapshotTest::render_fixture).
@@ -36,6 +36,7 @@ final class BuyboxSpacingTest extends TestCase {
 		$this->assertStringNotContainsString( 'sgs-buybox__picker-label-row,.BB', $css );
 		$this->assertStringNotContainsString( '.sgs-option-picker__options{gap', $css );
 		$this->assertStringNotContainsString( '.sgs-buybox__cart-actions{gap', $css );
+		$this->assertStringNotContainsString( '.sgs-buybox__config-col{gap', $css );
 	}
 
 	public function test_the_price_row_margin_prints_each_set_side_on_the_row(): void {
@@ -62,6 +63,10 @@ final class BuyboxSpacingTest extends TestCase {
 
 	public function test_the_cart_actions_gap_is_the_gap_between_the_two_buttons(): void {
 		$this->assertStringContainsString( '.BB.wp-block-sgs-buybox .sgs-buybox__cart-actions{gap:10px;}', self::css( array( 'cartActionsGap' => '10px' ) ) );
+	}
+
+	public function test_the_column_gap_is_the_gap_between_the_lines_of_the_buy_box_column(): void {
+		$this->assertStringContainsString( '.BB.wp-block-sgs-buybox .sgs-buybox__config-col{gap:0px;}', self::css( array( 'configColGap' => '0' ) ) );
 	}
 
 	public function test_a_value_that_is_not_a_css_length_prints_nothing(): void {

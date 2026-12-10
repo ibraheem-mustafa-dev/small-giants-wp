@@ -64,6 +64,14 @@ export function BuyboxSpacingPanel( { attributes, setAttributes } ) {
 				)
 			) }
 			{ length(
+				'configColGap',
+				__( 'Space between the column’s lines', 'sgs-blocks' ),
+				__(
+					'Between the price row, stock line, pickers and buttons. 0 lets each line’s own margin set its space. Empty = the default 12px.',
+					'sgs-blocks'
+				)
+			) }
+			{ length(
 				'cartActionsGap',
 				__( 'Space between the two buttons', 'sgs-blocks' ),
 				__(

@@ -1,7 +1,7 @@
 <?php
 /**
  * Buy box spacing settings: the space around the price row, between picker groups, between a picker's label and its options,
- * between a picker's options, and between the two cart buttons.
+ * between a picker's options, between the two cart buttons, and between the lines of the buy box column.
  *
  * Each is an off-by-default setting: an empty value prints nothing, so the stylesheet's own spacing governs. Split out of
  * render.php so that file does not grow (its size cap).
@@ -38,6 +38,7 @@ if ( ! function_exists( 'sgs_buybox_spacing_css' ) ) {
 			'pickerLabelGap' => array( $root_sel . ' .sgs-buybox__picker-label-row,' . $root_sel . ' .sgs-option-picker .sgs-option-picker__label', 'margin-bottom' ),
 			'pickerPillGap'  => array( $root_sel . ' .sgs-option-picker .sgs-option-picker__options', 'gap' ),
 			'cartActionsGap' => array( $root_sel . ' .sgs-buybox__cart-actions', 'gap' ),
+			'configColGap'   => array( $root_sel . ' .sgs-buybox__config-col', 'gap' ),
 		);
 		foreach ( $by_length as $attr => $target ) {
 			$length = sgs_css_length_value( (string) ( $attributes[ $attr ] ?? '' ) );

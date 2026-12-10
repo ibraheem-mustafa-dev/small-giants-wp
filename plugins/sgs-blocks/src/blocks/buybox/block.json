@@ -248,6 +248,18 @@
 					},
 					"_note": "The row of a picker's options (pills or tiles): pickerPillGap is the space between them."
 				},
+				"config-col": {
+					"selector": ".sgs-buybox .sgs-buybox__config-col",
+					"motion": false,
+					"label": "Buy box column",
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:gap": "configColGap"
+					},
+					"_note": "The column holding the price row, stock line, pickers and buttons: configColGap is the space the stylesheet puts between each of those lines (12px), for a design that spaces them by margins of their own."
+				},
 				"cart-actions": {
 					"selector": ".sgs-buybox .sgs-buybox__cart-actions",
 					"motion": false,
@@ -4120,6 +4132,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Space between a picker's options (pills or tiles), as a CSS length. Empty keeps the stylesheet's 8px."
+		},
+		"configColGap": {
+			"type": "string",
+			"default": "",
+			"description": "Space between the lines of the buy box column (price row, stock line, pickers, buttons), as a CSS length; 0 lets each line's own margin set its space. Empty keeps 12px."
 		},
 		"cartActionsGap": {
 			"type": "string",
