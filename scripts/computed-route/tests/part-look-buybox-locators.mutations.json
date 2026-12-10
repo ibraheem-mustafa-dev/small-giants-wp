@@ -52,5 +52,53 @@
 		"find": "},\n\t\t\t\t\t\t\"notInAnchor\": \"repeatedAmounts\"",
 		"replace": "}",
 		"why": "a repeated card's price is a loose price"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"picker-group\": {\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"parentOfAnchor\": \"pickGroups\"",
+		"replace": "\"picker-group\": {\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"parentOfAnchor\": \"addToCart\"",
+		"why": "a picker group is the add button's parent"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"picker-options\": {\n\t\t\t\t\t\"sameAs\": \"pickGroups\"",
+		"replace": "\"picker-options\": {\n\t\t\t\t\t\"sameAs\": \"pickerLabelRow\"",
+		"why": "the options row is the label row"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"picker-label-row\": {\n\t\t\t\t\t\"sameAs\": \"pickerLabelRow\"",
+		"replace": "\"picker-label-row\": {\n\t\t\t\t\t\"sameAs\": \"pickGroups\"",
+		"why": "the label row is the options row"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"cart-actions\": {\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"parentOfAnchor\": \"addToCart\"",
+		"replace": "\"cart-actions\": {\n\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"parentOfAnchor\": \"pickGroups\"",
+		"why": "the button column is the options row"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"inside\": {\n\t\t\t\t\t\t\t\"tag\": [ \"button\" ],\n\t\t\t\t\t\t\t\"has\": { \"square\": true, \"text\": \"none\" }\n\t\t\t\t\t\t}",
+		"replace": "\"inside\": {\n\t\t\t\t\t\t\t\"tag\": [ \"button\" ]\n\t\t\t\t\t\t}",
+		"why": "a size box's name is a tile caption"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"lacks\": { \"square\": true, \"text\": \"none\" }",
+		"replace": "\"lacks\": { \"square\": false, \"text\": \"none\" }",
+		"why": "a tile with a swatch is a pill"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"pick\": { \"index\": 1 }",
+		"replace": "\"pick\": { \"index\": 0 }",
+		"why": "a box's name is its second line"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"shopPart\": \"buybox-instalments\"",
+		"replace": "\"shopPart\": \"buybox-add-to-basket\"",
+		"why": "the add button is the instalments line"
 	}
 ]

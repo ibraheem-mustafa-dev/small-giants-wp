@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { flowControls, openerShopParts, wordsOf, OPENER_PART, orderWrite, noteOf } from '../lib/part-look-controls.mjs';
+import { flowControls, instalmentsControls, openerShopParts, wordsOf, OPENER_PART, INSTALMENTS_PART, orderWrite, noteOf } from '../lib/part-look-controls.mjs';
 import { inventoryIndex } from '../lib/template-piece-draft.mjs';
 import { proposePageMap } from '../lib/intake-pagemap.mjs';
 
@@ -97,3 +97,39 @@ test( 'MUST FAIL: an opener\'s note is every text after its words; a one-text co
 	assert.equal( noteOf( index, 'Root/4#0' ), '', 'negative control: no second text, no note' );
 } );
 
+
+// The instalments line, found from the draft's logic: the buy box's run holds a span whose own text has a hole dividing the product's
+// price by three, and a strong beside it (a text-only parent widens the line to both).
+const KLARNA = `<x-dc><div></div></x-dc>
+<script type="text/x-dc" data-dc-script>
+class Page {
+  renderVals() {
+    const p = window.EC.product( 'aviator' );
+    const cur = { price: p.price, klarna: '£' + ( p.price / 3 ).toFixed( 2 ) };
+    return { cur };
+  }
+}
+</script>`;
+// Drawn between the opener and the add button, so it sits inside the run the located controls span.
+const withLine = () => {
+	const base = elements();
+	const line = [ { ...el( 12, 2, 'div' ), display: 'flex', allText: 'Or 3 payments of £46.33 with Klarna' }, { ...el( 13, 12, 'span', 'Or 3 payments of {{ cur.klarna }} with' ), words: 'Or 3 payments of £46.33 with', allText: 'Or 3 payments of £46.33 with Klarna' }, el( 14, 13, 'strong', 'Klarna' ) ];
+	const at = base.findIndex( ( e ) => 6 === e.tpl );
+	return [ ...base.slice( 0, at ), ...line, ...base.slice( at ) ];
+};
+const instalments = ( { els = withLine(), source = KLARNA, fields = [ 'price' ] } = {} ) => instalmentsControls( { repo: FIX, client: 'c', entry: {}, inventory: { elements: els }, contextOf: contextOf( { draftSource: source, productFields: { price: fields } } ) } );
+
+test( 'MUST FAIL: the line that shares the price over payments is the part buybox-instalments, found from the draft\'s code', () => {
+	const c = instalments();
+	assert.deepEqual( c.parts, { [ INSTALMENTS_PART ]: [ { dc: 'Page', tpl: '12' } ] }, 'the span holding the hole, widened to the text-only row holding it, and no further: that row\'s parent holds the buy box\'s controls' );
+	assert.equal( c.why, undefined );
+} );
+
+test( 'the instalments part is none, and says why only where the draft draws a line the code cannot place (negative controls)', () => {
+	assert.deepEqual( instalments( { source: KLARNA.replace( 'p.price / 3', 'p.price + 3' ) } ), { parts: {} }, 'no division, no line, nothing to say' );
+	assert.deepEqual( instalments( { fields: [ 'cost' ] } ), { parts: {} }, 'a field that is not the price' );
+	const hidden = withLine().map( ( e ) => ( 13 === e.tpl ? { ...e, words: 'Or pay later' } : e ) );
+	assert.match( instalments( { els: hidden } ).why, /does not show its amount/ );
+	assert.deepEqual( instalments( { els: hidden } ).parts, {} );
+	assert.match( instalmentsControls( { repo: FIX, client: 'nobody', entry: {}, contextOf: contextOf() } ).why, /no inventory at sites\/nobody/ );
+} );

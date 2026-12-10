@@ -35,9 +35,58 @@
 		"replace": "export const openerShopParts = ( controls ) => ( false ?",
 		"why": "the opener's shop part is never named"
 	},
-	{"file": "lib/part-look-controls.mjs", "find": "\tif ( ! controls?.keep ) {\n\t\treturn null;\n\t}\n\tconst value = !! controls.openerFirst;", "replace": "\tconst value = !! controls?.openerFirst;", "why": "a buy box that keeps nothing gets an order written"},
-	{"file": "lib/part-look-controls.mjs", "find": "const value = !! controls.openerFirst;", "replace": "const value = true;", "why": "the order write ignores the draft's order"},
-	{"file": "lib/part-look-controls.mjs", "find": "return { attr: 'openerBeforeAddToCart', value,", "replace": "return { attr: 'flowOpenerFirst', value,", "why": "the order lands on a setting the buy box does not read"},
-	{"file": "lib/part-look-controls.mjs", "find": "return textsOf( index, key ).slice( 1 ).join( ' ' );", "replace": "return textsOf( index, key ).join( ' ' );", "why": "the note repeats the opener's words"},
-	{"file": "lib/part-look-controls.mjs", "find": "return [ ...( own ? [ own ] : [] ), ...index.children( key ).flatMap( ( child ) => textsOf( index, child ) ) ];", "replace": "return [ ...( own ? [ own ] : [] ) ];", "why": "a note in a child span is never read"}
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "\tif ( ! controls?.keep ) {\n\t\treturn null;\n\t}\n\tconst value = !! controls.openerFirst;",
+		"replace": "\tconst value = !! controls?.openerFirst;",
+		"why": "a buy box that keeps nothing gets an order written"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "const value = !! controls.openerFirst;",
+		"replace": "const value = true;",
+		"why": "the order write ignores the draft's order"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "return { attr: 'openerBeforeAddToCart', value,",
+		"replace": "return { attr: 'flowOpenerFirst', value,",
+		"why": "the order lands on a setting the buy box does not read"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "return textsOf( index, key ).slice( 1 ).join( ' ' );",
+		"replace": "return textsOf( index, key ).join( ' ' );",
+		"why": "the note repeats the opener's words"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "return [ ...( own ? [ own ] : [] ), ...index.children( key ).flatMap( ( child ) => textsOf( index, child ) ) ];",
+		"replace": "return [ ...( own ? [ own ] : [] ) ];",
+		"why": "a note in a child span is never read"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "dc: 'Root' === got.line.template ? ctx.rootComponent : got.line.template, tpl: String( got.line.tpl )",
+		"replace": "dc: got.line.template, tpl: String( got.line.tpl )",
+		"why": "the instalments line's host is the served root's name, which no page carries"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "tpl: String( got.line.tpl ) } ] } };",
+		"replace": "tpl: String( got.e.tpl ) } ] } };",
+		"why": "the instalments part is the one span holding the hole, not the line it is widened to"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "priceFields: ctx.productFields?.price || [] } );\n\tif ( ! got.line ) {",
+		"replace": "priceFields: [ 'price' ] } );\n\tif ( ! got.line ) {",
+		"why": "the price field is assumed rather than the draft's own"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "return { parts: {}, ...( got.notes.length ? { why: got.notes[ 0 ] } : {} ) };",
+		"replace": "return { parts: {} };",
+		"why": "a line the code cannot place is dropped without saying why"
+	}
 ]

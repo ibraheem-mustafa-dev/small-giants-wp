@@ -13,6 +13,8 @@ import { pieceContext } from './template-pieces-context.mjs';
 import { loadPieces, piecesFor } from './template-pieces.mjs';
 import { locateRun } from './template-piece-buybox.mjs';
 import { keepsAddToCart } from './template-piece-buybox-flow.mjs';
+import { instalmentsLine } from './template-piece-buybox-instalments.mjs';
+import { draftLogic } from './template-piece-draft.mjs';
 import { labelOf } from './part-look-modes.mjs';
 
 // The shop-part id the flow opener's locator names (data/part-locators.json, group buybox).
@@ -46,26 +48,33 @@ export function noteOf( index, key ) {
 	return textsOf( index, key ).slice( 1 ).join( ' ' );
 }
 
+// The buy box's run in a client's product-template inventory, with the context the draft-logic readers need: { ctx, found } or { why }.
+function buyboxRunOf( { repo, client, entry, surface, template, inventory, data, contextOf } ) {
+	const file = path.join( repo, 'sites', client, 'build', 'skeleton', `${ surface }.inventory.json` );
+	const inv = inventory ?? ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null );
+	if ( ! inv ) {
+		return { why: `no inventory at ${ path.relative( repo, file ).split( path.sep ).join( '/' ) }` };
+	}
+	const piece = piecesFor( template, data ).find( ( p ) => 'buybox' === p.kind );
+	if ( ! piece ) {
+		return { why: `the template ${ template } has no buy box piece` };
+	}
+	const ctx = { ...contextOf( { repo, client, entry, inventory: inv, pieces: [ piece ] } ), key: surface };
+	const found = locateRun( ctx, piece.find.surface, piece.block );
+	return found.why ? { why: found.why } : { ctx, found };
+}
+
 // The controls of a client's product-template buy box: { openers: [ { key, dc, tpl, label, note } ], adds: [ key ], flow, keep, openerFirst,
 // why? } (`keep` and `openerFirst` as lib/template-piece-buybox-flow.mjs::keepsAddToCart decides them). `entry` is
 // the surface's surfaces.json record, `inventory` its skeleton inventory (read from build/skeleton/<surface>.inventory.json when not
 // given), `template` the template key the page map names for the row; `contextOf` builds what the buy box reader needs from the client's
 // files (lib/template-pieces-context.mjs::pieceContext; a test passes a planted one). `why` is set when the controls cannot be named.
 export function flowControls( { repo, client, entry, surface = 'product', template = 'single-product', inventory = null, data = loadPieces(), contextOf = pieceContext } ) {
-	const file = path.join( repo, 'sites', client, 'build', 'skeleton', `${ surface }.inventory.json` );
-	const inv = inventory ?? ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null );
-	if ( ! inv ) {
-		return { openers: [], adds: [], why: `no inventory at ${ path.relative( repo, file ).split( path.sep ).join( '/' ) }` };
+	const run = buyboxRunOf( { repo, client, entry, surface, template, inventory, data, contextOf } );
+	if ( run.why ) {
+		return { openers: [], adds: [], why: run.why };
 	}
-	const piece = piecesFor( template, data ).find( ( p ) => 'buybox' === p.kind );
-	if ( ! piece ) {
-		return { openers: [], adds: [], why: `the template ${ template } has no buy box piece` };
-	}
-	const ctx = { ...contextOf( { repo, client, entry, inventory: inv, pieces: [ piece ] } ), key: surface };
-	const found = locateRun( ctx, piece.find.surface, piece.block );
-	if ( found.why ) {
-		return { openers: [], adds: [], why: found.why };
-	}
+	const { ctx, found } = run;
 	const keep = keepsAddToCart( ctx, found );
 	// An element's `snippet` holds its descendants' markup, so a wrapper of the opener reads the opener's handler too
 	// (lib/draft-link.mjs::elementHandler): the control is the innermost element that names it.
@@ -90,3 +99,23 @@ export function orderWrite( controls ) {
 
 // The shop-parts entries the page locator reads for the opener: { [OPENER_PART]: [ { dc, tpl } ] } (empty when no opener is named).
 export const openerShopParts = ( controls ) => ( controls.openers.length ? { [ OPENER_PART ]: controls.openers.map( ( o ) => ( { dc: o.dc, tpl: String( o.tpl ) } ) ) } : {} );
+
+// The shop-part id the instalments line's locator names (data/part-locators.json, group buybox).
+export const INSTALMENTS_PART = 'buybox-instalments';
+
+// The buy box's instalments line as a shop part, from the draft's code (lib/template-piece-buybox-instalments.mjs::instalmentsLine: the
+// element whose own text holds a hole dividing the product's price by a whole number of 2 or more, widened through its text-only
+// parents): { parts: { [INSTALMENTS_PART]: [ { dc, tpl } ] }, why? } (no part, and the reason, when the buy box draws none or the line
+// cannot be told from the code). Never read from the line's words.
+export function instalmentsControls( { repo, client, entry, surface = 'product', template = 'single-product', inventory = null, data = loadPieces(), contextOf = pieceContext } ) {
+	const run = buyboxRunOf( { repo, client, entry, surface, template, inventory, data, contextOf } );
+	if ( run.why ) {
+		return { parts: {}, why: run.why };
+	}
+	const { ctx, found } = run;
+	const got = instalmentsLine( { L: draftLogic( ctx.draftSource ), found, priceFields: ctx.productFields?.price || [] } );
+	if ( ! got.line ) {
+		return { parts: {}, ...( got.notes.length ? { why: got.notes[ 0 ] } : {} ) };
+	}
+	return { parts: { [ INSTALMENTS_PART ]: [ { dc: 'Root' === got.line.template ? ctx.rootComponent : got.line.template, tpl: String( got.line.tpl ) } ] } };
+}

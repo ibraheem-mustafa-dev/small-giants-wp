@@ -139,6 +139,18 @@
 					},
 					"_note": "The gallery thumbnail strip: a flex row; the wrap setting chooses between one line and wrapping onto further rows."
 				},
+				"picker-pill": {
+					"motion": false,
+					"selector": ".sgs-buybox .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__pill",
+					"label": "Option pill",
+					"clusters": [
+						"text"
+					],
+					"attrMap": {
+						"css:font-size": "pickerPillFontSize"
+					},
+					"_note": "The pill of every non-tile picker (the size pills): the buy box forwards pickerPillFontSize to sgs/option-picker, which sets the pill's size (its sub-label follows at 0.8em). A tile picker's caption is picker-option, so one buy box can set a colour tile's caption and a size pill's name apart."
+				},
 				"picker-option": {
 					"motion": false,
 					"selector": ".sgs-buybox .sgs-option-picker--tile .sgs-option-picker__pill-label",

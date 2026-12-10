@@ -1,0 +1,122 @@
+[
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "\t\t\tif ( rule.whenFound && ! has( reads, rule.whenFound ) ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notDrawn' };\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tconst list",
+		"replace": "\t\t\tconst list",
+		"why": "a gap rule is a gap row whether or not the draft draws the part (a sub-label gap on a draft with no sub-label)"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "Math.abs( v - vals[ 0 ] ) > 1 ) );",
+		"replace": "Math.abs( v - vals[ 0 ] ) > 100 ) );",
+		"why": "copies spaced differently are written as the first one's"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( unread.length === sides.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a spacing rule with nothing to read writes an empty box"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "const held = sides.filter( ( [ , , vals ] ) => vals.length && ! vals.includes( null ) );",
+		"replace": "const held = sides;",
+		"why": "a side the draft states no length for is written as 0px (or crashes)"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "( /^-?\\d*\\.?\\d+px$/.test( String( i.styles?.[ property ] ?? '' ).trim() ) ? parseFloat( i.styles[ property ] ) : null )",
+		"replace": "parseFloat( i.styles?.[ property ] ?? 0 )",
+		"why": "an auto margin reads as 0 and is written"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "\t\t\tif ( value === undefined ) {",
+		"replace": "\t\t\tif ( false ) {",
+		"why": "a swatch beside its name writes an undefined look"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "bareOf( a.label ).toLowerCase() === words )",
+		"replace": "bareOf( a.label ).toLowerCase().includes( words ) )",
+		"why": "a label that only contains another matches it"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( hits.length !== 1 ) {\n\t\t\t\tgap( hits.length ? 'two or more product attributes",
+		"replace": "if ( 0 === hits.length ) {\n\t\t\t\tgap( hits.length ? 'two or more product attributes",
+		"why": "two attributes with one label are chosen between by order"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "const named = holder && instances( reads, label ).find( ( l ) => holds( holder, l ) );",
+		"replace": "const named = instances( reads, label )[ 0 ];",
+		"why": "the first label on the page names the axis, not the label of the link's own row"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( 1 !== targets.length ) {",
+		"replace": "if ( 0 === targets.length ) {",
+		"why": "two modals on a page give the link the first one's address"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "const targets = ( opens || [] ).filter( ( o ) => o.kind === kind );",
+		"replace": "const targets = ( opens || [] );",
+		"why": "a flow the page opens is taken for the modal"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "value = `#${ targets[ 0 ].slug }`;",
+		"replace": "value = targets[ 0 ].slug;",
+		"why": "the address lacks its # and links nowhere"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "{ taxonomy: `pa_${ a.slug }`, label: String( a.label ) }",
+		"replace": "{ taxonomy: a.slug, label: String( a.label ) }",
+		"why": "the axis is the bare slug, which no taxonomy is called"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"padding-bottom\" }",
+		"replace": "\"padding-top\" }",
+		"why": "the space above the rule is read from the row's top padding"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"property\": \"margin-top\" }",
+		"replace": "\"property\": \"margin-bottom\" }",
+		"why": "the space beneath the rule is read from the stock line's bottom margin"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"whenAbsent\": [ \"stock-hairline\" ],",
+		"replace": "\"whenAbsent\": [],",
+		"why": "a rule that is an element of its own is written twice (the look pairing writes its margin)"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"column\": \"tile\"",
+		"replace": "\"column\": \"pill\"",
+		"why": "a stacked swatch is written as a pill"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"kind\": \"modal\" }",
+		"replace": "\"kind\": \"flow\" }",
+		"why": "the link opens the page's flow"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"label\": \"picker-label-text\"",
+		"replace": "\"label\": \"picker-label-link\"",
+		"why": "the row's label is the link's own words"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"from\": { \"text\": \"picker-label-link\" },",
+		"replace": "\"from\": { \"text\": \"picker-label-text\" },",
+		"why": "the link's words are the label's"
+	}
+]

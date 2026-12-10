@@ -20,6 +20,15 @@
 //                           when any of them does, nothing when every copy says the same
 //   from.aspect             a part's width to height at the widest width, every copy agreeing (a picture's shape: `W / H`,
 //                           a near-simple ratio as itself), written as the desktop tier of a tier object
+//   from.sides              { top, bottom, left, right }, each { part, property }: a box setting whose sides the draft draws as the pixel
+//                           length of one property of one part (the space above a rule drawn as the price row's bottom border is that
+//                           row's bottom padding; the space beneath it is the next line's top margin); every copy of a part agreeing, a
+//                           side with no value is left out, none readable writes nothing, and a copy that disagrees is a gap
+//   from.axisOf             { part, row, label }: the catalogue's product attribute (`axes`: [ { taxonomy, label } ]) whose label is the
+//                           words of the `label` part inside the same `row` part as `part` (the "Size" row holding the size-guide link);
+//                           its taxonomy is written; none or two attributes with that label is a gap
+//   from.opens              { part, kind }: the address `#<slug>` of the one surface of that kind (a modal) the page map's row of this
+//                           surface says its controls open (`opens`), written while the draft draws `part`; two or none is a gap
 //   from.pricePrefix        a price part whose words put a word before the amount on some copy ("from £9.50"): true, else false
 //   from.minus              with from.text: a part inside it whose words are cut from the end (the count after a heading's words)
 //   from.amount             with from.text: true takes only words holding an amount and writes the amount as `%s` ("Add %s more
@@ -138,6 +147,10 @@ export const labelOf = ( text ) => String( text ).replace( AMOUNT, '' ).replace(
 // facet's slug and the term's slug from its name): [ { taxonomy, slug, name } ]. evaluateModes' `terms`.
 export const attributeTerms = ( catalogue ) => ( catalogue?.facets || [] ).flatMap( ( f ) => ( f.terms || [] ).map( ( t ) => ( { taxonomy: `pa_${ f.slug }`, slug: slugify( t.name ), name: String( t.name ) } ) ) );
 
+// The variation attributes of a catalogue's products as WooCommerce holds them (lib/site-build-catalogue-php.mjs makes the taxonomy
+// `wc_attribute_taxonomy_name` of the attribute's slug, `pa_` + slug): [ { taxonomy, label } ], one per slug. evaluateModes' `axes`.
+export const attributeAxes = ( catalogue ) => [ ...new Map( ( catalogue?.products || [] ).flatMap( ( p ) => p.attributes || [] ).filter( ( a ) => a?.slug && a?.label ).map( ( a ) => [ a.slug, { taxonomy: `pa_${ a.slug }`, label: String( a.label ) } ] ) ).values() ];
+
 // The grow a draft element has on hover: its css-transition records that move `transform` to `scale(n)` on hover, as a map
 // `<component>|<template number>` -> n (a record naming several template elements counts for each). evaluateModes' `hovers`.
 export function hoverScalesOf( records ) {
@@ -155,7 +168,7 @@ export function hoverScalesOf( records ) {
 	return out;
 }
 
-export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null } ) {
+export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null, axes = null, opens = null } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	for ( const rule of rules || [] ) {
@@ -165,6 +178,10 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			continue;
 		}
 		if ( rule.gap ) {
+			if ( rule.whenFound && ! has( reads, rule.whenFound ) ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
 			const list = instances( reads, rule.evidencePart || rule.whenFound || '' ).map( ( i ) => i.text );
 			gap( rule.gap, list.length ? `the draft's ${ rule.evidencePart || rule.whenFound } texts: ${ JSON.stringify( list ) }` : 'the draft draws no such part' );
 			continue;
@@ -433,6 +450,11 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				continue;
 			}
 			[ [ , value ] ] = kinds;
+			// A place the rule gives no value for (only a stack is a setting) writes nothing.
+			if ( value === undefined ) {
+				out.settings[ rule.setting ] = { code: 'notPlaced' };
+				continue;
+			}
 			evidence = `the draft's ${ a } and ${ b } sit ${ value === row ? 'side by side' : 'one below the other' } at ${ kinds.map( ( [ w ] ) => w ).join( ', ' ) }`;
 		} else if ( rule.from?.placed ) {
 			const { part, of, within, right, below, widest } = rule.from.placed;
@@ -492,6 +514,56 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			value = `${ width }px`;
 			evidence = `the draft draws its ${ part } beside its ${ of } from ${ width }px and beneath it below that`;
+		} else if ( rule.from?.sides ) {
+			// Each side is one property of one part, read as pixels; the copies of a part must agree to the pixel.
+			const read = ( { part, property } ) => instances( reads, part ).map( ( i ) => ( /^-?\d*\.?\d+px$/.test( String( i.styles?.[ property ] ?? '' ).trim() ) ? parseFloat( i.styles[ property ] ) : null ) );
+			const sides = Object.entries( rule.from.sides ).map( ( [ side, from ] ) => [ side, from, read( from ) ] );
+			const unread = sides.filter( ( [ , , vals ] ) => ! vals.length || vals.includes( null ) );
+			const split = sides.filter( ( [ , , vals ] ) => vals.length && ! vals.includes( null ) && vals.some( ( v ) => Math.abs( v - vals[ 0 ] ) > 1 ) );
+			if ( unread.length === sides.length ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
+			if ( split.length ) {
+				gap( 'the copies of the part are spaced differently and the block holds one value for all of them', split.map( ( [ side, from, vals ] ) => `${ side }: ${ from.part } ${ from.property } ${ JSON.stringify( vals ) }` ).join( '; ' ) );
+				continue;
+			}
+			const held = sides.filter( ( [ , , vals ] ) => vals.length && ! vals.includes( null ) );
+			value = Object.fromEntries( held.map( ( [ side, , vals ] ) => [ side, `${ Math.round( vals[ 0 ] * 100 ) / 100 }px` ] ) );
+			evidence = `the draft's ${ held.map( ( [ side, from, vals ] ) => `${ side } is ${ from.part } ${ from.property } ${ vals[ 0 ] }px` ).join( ', ' ) }`;
+		} else if ( rule.from?.axisOf ) {
+			// The label words of the row the part sits in name one product attribute of the catalogue: its taxonomy.
+			const { part, row, label } = rule.from.axisOf;
+			const holds = ( outer, el ) => String( el.key ).startsWith( `${ outer.key }>` );
+			const link = instances( reads, part )[ 0 ];
+			const deepest = ( best, r ) => ( ! best || String( r.key ).length > String( best.key ).length ? r : best );
+			const holder = link && instances( reads, row ).filter( ( r ) => holds( r, link ) ).reduce( deepest, null );
+			const named = holder && instances( reads, label ).find( ( l ) => holds( holder, l ) );
+			const words = bareOf( named?.text ).toLowerCase();
+			if ( ! words ) {
+				gap( 'the part sits in no row whose label has words, so no product attribute is named', `${ part } in ${ row }` );
+				continue;
+			}
+			const hits = [ ...new Map( ( axes || [] ).filter( ( a ) => bareOf( a.label ).toLowerCase() === words ).map( ( a ) => [ a.taxonomy, a ] ) ).values() ];
+			if ( hits.length !== 1 ) {
+				gap( hits.length ? 'two or more product attributes carry the row\'s label, so none is chosen' : 'no product attribute of the catalogue carries the row\'s label', `${ part } in the row labelled ${ JSON.stringify( words ) }: ${ JSON.stringify( hits.map( ( a ) => a.taxonomy ) ) }` );
+				continue;
+			}
+			value = hits[ 0 ].taxonomy;
+			evidence = `the draft's ${ part } sits in the row labelled ${ JSON.stringify( words ) }, the catalogue's product attribute ${ value }`;
+		} else if ( rule.from?.opens ) {
+			const { part, kind } = rule.from.opens;
+			const targets = ( opens || [] ).filter( ( o ) => o.kind === kind );
+			if ( ! has( reads, part ) ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
+			if ( 1 !== targets.length ) {
+				gap( targets.length ? `the page map says the page's controls open ${ targets.length } ${ kind } surfaces, so which one the part opens is not named` : `the page map names no ${ kind } the page's controls open`, `${ part }: ${ JSON.stringify( targets.map( ( o ) => o.slug ) ) }` );
+				continue;
+			}
+			value = `#${ targets[ 0 ].slug }`;
+			evidence = `the page map's row for this page opens one ${ kind }, ${ targets[ 0 ].slug }, and the draft draws ${ part }`;
 		} else if ( rule.from?.pricePrefix ) {
 			const texts = instances( reads, rule.from.pricePrefix ).map( ( i ) => String( i.text || '' ) );
 			value = texts.some( ( t ) => PREFIXED.test( t ) );

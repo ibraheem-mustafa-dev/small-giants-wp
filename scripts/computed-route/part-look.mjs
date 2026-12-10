@@ -48,10 +48,10 @@ import { signInFilesOf } from './lib/skeleton-commerce-region.mjs';
 import { reportMarkdown, totalsOf } from './lib/part-look-report.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { applyBuiltinButtons, declaredButtons } from './lib/fill-builtin-button.mjs';
-import { OPENER_PART, flowControls, openerShopParts, orderWrite } from './lib/part-look-controls.mjs';
+import { INSTALMENTS_PART, OPENER_PART, flowControls, instalmentsControls, openerShopParts, orderWrite } from './lib/part-look-controls.mjs';
 import { blockElementsOf, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
 import { READ_PROPS } from './lib/fill-part-look.mjs';
-import { evaluateModes, attributeTerms, hoverScalesOf } from './lib/part-look-modes.mjs';
+import { evaluateModes, attributeAxes, attributeTerms, hoverScalesOf } from './lib/part-look-modes.mjs';
 import { accountViewModes } from './lib/part-look-account-views.mjs';
 import { loadDraft } from './lib/intake-ast.mjs';
 import { ACCOUNT_PARTS_FILE, phpListKeys } from './lib/template-piece-account.mjs';
@@ -200,7 +200,9 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 	fs.mkdirSync( outDir, { recursive: true } );
 	// The catalogue's attribute terms, for a mode rule that names the term a part's words carry (from.catalogueTerm): none where the client has no catalogue.
 	const catalogueFile = path.join( buildDir, 'catalogue.json' );
-	const catalogueTerms = fs.existsSync( catalogueFile ) ? attributeTerms( readJson( catalogueFile ) ) : null;
+	const catalogueRead = fs.existsSync( catalogueFile ) ? readJson( catalogueFile ) : null;
+	const catalogueTerms = catalogueRead ? attributeTerms( catalogueRead ) : null;
+	const catalogueAxes = catalogueRead ? attributeAxes( catalogueRead ) : null;
 	// The hover grows the draft's css-transition records give its elements (from.hoverScale): read once, from the intake.
 	let hoverMap = null;
 	const hoverScales = () => ( hoverMap ??= hoverScalesOf( ( intake ??= fs.existsSync( intakeFile ) ? readJson( intakeFile ) : {} ).inventory?.animations?.records ) );
@@ -244,6 +246,12 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			controls = flowControls( { repo, client, entry, surface: loc.entryOf || surface, template: loc.template } );
 			Object.assign( shopParts, openerShopParts( controls ) );
 			controls.why && notes.push( `${ surface }: the flow opener is not located: ${ controls.why }` );
+		}
+		// The instalments line has no structure to locate it by either: the draft's code names it (a hole dividing the price by a count).
+		if ( Object.values( group.parts ).some( ( p ) => [].concat( p.match?.shopPart ?? [] ).includes( INSTALMENTS_PART ) ) && ! entry.noDraft ) {
+			const instalments = instalmentsControls( { repo, client, entry, surface: loc.entryOf || surface, template: loc.template } );
+			Object.assign( shopParts, instalments.parts );
+			instalments.why && notes.push( `${ surface }: the instalments line is not located: ${ instalments.why }` );
 		}
 		const builtin = declaredButtons( loc.block );
 		let spec = { anchors: group.anchors, parts: group.parts, shopParts, routeHandlers, rootName: String( mainFile ).replace( /\.dc\.html$/, '' ), ...( group.emptyPins ? { emptyPins: group.emptyPins } : {} ), ...( group.probe ? { probe: group.probe } : {} ), ...( group.probePart ? { probePart: group.probePart } : {} ) };
@@ -349,7 +357,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		notes.push( ...builtinResult.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		readsOf[ surface ] = reads;
-		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, hovers: hoverScales() } );
+		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales() } );
 		// The account menu: which view each of the draft's tabs opens (lib/part-look-account-views.mjs).
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {

@@ -420,6 +420,56 @@
 					"value": true,
 					"whenFound": "picker-value",
 					"note": "the chosen option the draft draws beside a picker's label (Gold after Colour) is the block's own label and value row"
+				},
+				{
+					"setting": "pickerSwatchStyle",
+					"from": {
+						"arranged": {
+							"parts": [ "pick-dot", "picker-option" ],
+							"column": "tile"
+						}
+					},
+					"note": "an option that holds a swatch with its name beneath it is the picker's tile; a swatch beside its name is the block's own look, so only the stacked place is written"
+				},
+				{
+					"setting": "pickerSubLabelMetaKey",
+					"whenFound": "pick-sub-label",
+					"evidencePart": "pick-sub-label",
+					"gap": "the draft draws a second caption line under each option that differs for each product (a frame's lens, bridge and arm lengths), and the setting names a term-meta key, which holds one value for a term across the whole shop, so no key can say it: the buy box needs the second line read from the product's own variation data"
+				},
+				{
+					"setting": "stockLineHairlineMargin",
+					"neighbours": [ "price-row-rule" ],
+					"whenAbsent": [ "stock-hairline" ],
+					"from": {
+						"sides": {
+							"top": { "part": "price-row-rule", "property": "padding-bottom" },
+							"bottom": { "part": "stock", "property": "margin-top" }
+						}
+					},
+					"note": "the rule drawn as the price row's own bottom border: the space above it is the row's bottom padding, the space beneath it the stock line's top margin; a rule drawn as an element of its own is read by the look pairing from its margin"
+				},
+				{
+					"setting": "pickerLabelLinkText",
+					"whenFound": "picker-label-link",
+					"from": { "text": "picker-label-link" },
+					"note": "the link the draft draws in a picker's label row"
+				},
+				{
+					"setting": "pickerLabelLinkAxis",
+					"whenFound": "picker-label-link",
+					"from": {
+						"axisOf": { "part": "picker-label-link", "row": "picker-label-row", "label": "picker-label-text" }
+					},
+					"note": "the row's label words name the catalogue's product attribute the link sits beside"
+				},
+				{
+					"setting": "pickerLabelLinkUrl",
+					"whenFound": "picker-label-link",
+					"from": {
+						"opens": { "part": "picker-label-link", "kind": "modal" }
+					},
+					"note": "a label-row link with no address of its own that the page map says opens the page's one modal is that modal's anchor"
 				}
 			]
 		},

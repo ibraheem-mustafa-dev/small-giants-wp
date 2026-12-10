@@ -402,3 +402,30 @@ test( 'a card whose title and description stack in one box beside its price keep
 	assert.deepEqual( r[ 'delivery-card-title' ].map( ( i ) => i.text ), [ 'Tracked 48', 'Tracked 24' ] );
 	assert.deepEqual( r[ 'delivery-card-description' ].map( ( i ) => i.text ), [ 'Two days.', 'Next day.' ] );
 } );
+
+// A product page's pickers and buttons as the Eye Care draft draws them: a colour group of tiles (a swatch with its name beneath it) and a
+// size group of boxes (a name with a second line), each a wrapper holding a label row and the row of options; a column of two buttons.
+const PICKERS = `<div style="margin-top:26px"><div style="display:flex;margin-bottom:12px"><span>Colour</span><span>Gold</span></div><div style="display:flex;gap:8px">${ [ 'Gold', 'Black' ].map( ( c ) => `<button type="button" style="display:flex;flex-direction:column"><span style="display:block;width:40px;height:40px"></span><span>${ c }</span></button>` ).join( '' ) }</div></div>` +
+	`<div style="margin-top:24px"><div style="display:flex;margin-bottom:10px"><span>Size</span><button type="button">Which size am I?</button></div><div style="display:flex;gap:8px">${ [ 'S', 'M' ].map( ( s ) => `<button type="button" style="display:flex;flex-direction:column"><span>${ s }</span><span>55□14 130</span></button>` ).join( '' ) }</div></div>` +
+	'<div style="display:flex;flex-direction:column;gap:10px;margin-top:28px"><button type="button" data-dc-tpl="5">Add to bag</button><div data-dc-tpl="9"><span>Or 3 payments of £46.33 with</span> <b>Klarna</b></div></div>';
+
+test( 'MUST FAIL: the buy box\'s picker groups, label rows, option rows, captions, pills, sub-labels, button column and instalments line are located by structure', async () => {
+	const named = { shopParts: { 'buybox-add-to-basket': [ { dc: 'Product', tpl: '5' } ], 'buybox-instalments': [ { dc: 'Product', tpl: '9' } ] }, rootName: 'Product' };
+	const r = await locateIn( BUY( PICKERS ), 'buybox', named );
+	const texts = ( part ) => r[ part ].map( ( i ) => i.text );
+	assert.equal( r[ 'picker-group' ].length, 2, 'the wrapper of each label row and option row' );
+	assert.deepEqual( r[ 'picker-group' ].map( ( i ) => i.styles[ 'margin-top' ] ), [ '26px', '24px' ] );
+	assert.deepEqual( r[ 'picker-label-row' ].map( ( i ) => i.styles[ 'margin-bottom' ] ), [ '12px', '10px' ] );
+	assert.deepEqual( r[ 'picker-options' ].map( ( i ) => i.styles[ 'column-gap' ] ), [ '8px', '8px' ] );
+	assert.deepEqual( texts( 'picker-option' ), [ 'Gold', 'Black' ], 'the name inside each tile that holds a swatch' );
+	assert.equal( r[ 'picker-pill' ].length, 2, 'the size boxes: options with no swatch' );
+	assert.deepEqual( texts( 'pick-sub-label' ), [ '55□14 130', '55□14 130' ], 'the second line of each box that has one' );
+	assert.equal( r[ 'cart-actions' ].length, 1 );
+	assert.deepEqual( [ r[ 'cart-actions' ][ 0 ].styles[ 'margin-top' ], r[ 'cart-actions' ][ 0 ].styles[ 'row-gap' ] ], [ '28px', '10px' ] );
+	assert.deepEqual( texts( 'instalmentsLine' ), [ 'Or 3 payments of £46.33 with Klarna' ], 'the element the shop parts record names' );
+	// Negative controls: a draft that draws no swatch has no tile caption, no sub-label means none located, no record entry no instalments line.
+	const plain = await locateIn( BUY( PICKERS.replace( /<span style="display:block;width:40px;height:40px"><\/span>/g, '' ).replace( /<span>55□14 130<\/span>/g, '' ) ), 'buybox', { ...named, shopParts: {} } );
+	assert.deepEqual( plain[ 'picker-option' ], [] );
+	assert.deepEqual( plain[ 'pick-sub-label' ], [] );
+	assert.deepEqual( plain.instalmentsLine, [] );
+} );

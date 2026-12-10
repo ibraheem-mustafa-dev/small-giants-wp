@@ -2736,6 +2736,60 @@
 				},
 				"pick-heading": {
 					"sameAs": "picker-label-text"
+				},
+				"picker-label-row": {
+					"sameAs": "pickerLabelRow"
+				},
+				"picker-options": {
+					"sameAs": "pickGroups"
+				},
+				"picker-group": {
+					"from": "page",
+					"match": {
+						"parentOfAnchor": "pickGroups"
+					}
+				},
+				"cart-actions": {
+					"from": "page",
+					"match": {
+						"parentOfAnchor": "addToCart"
+					}
+				},
+				"picker-option": {
+					"from": "pickButtons",
+					"match": {
+						"tag": [ "span" ],
+						"ownText": true,
+						"text": "words",
+						"inside": {
+							"tag": [ "button" ],
+							"has": { "square": true, "text": "none" }
+						}
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
+				"picker-pill": {
+					"from": "pickButtons",
+					"self": true,
+					"match": {
+						"lacks": { "square": true, "text": "none" }
+					}
+				},
+				"pick-sub-label": {
+					"from": "pickButtons",
+					"match": {
+						"tag": [ "span" ],
+						"ownText": true
+					},
+					"perRoot": true,
+					"pick": { "index": 1 }
+				},
+				"instalmentsLine": {
+					"from": "page",
+					"match": {
+						"shopPart": "buybox-instalments"
+					}
 				}
 			}
 		},

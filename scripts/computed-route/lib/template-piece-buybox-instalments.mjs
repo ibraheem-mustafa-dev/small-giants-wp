@@ -49,13 +49,12 @@ export function shownAmount( srcOwnText, words, hole ) {
 	return m && at > 0 ? m[ at ] : null;
 }
 
-// The note for a placed buy box: { attrs, notes } (attrs empty when there is none). `found`: the run
-// (lib/template-piece-buybox.mjs::locateRun: { index, inRun }); `priceFields`: the draft's product records' price field names
-// (lib/template-pieces-context.mjs::productFieldsOf); `attrExists( attr )`: whether sgs/buybox holds the setting.
-export function instalmentsNote( { L, found, priceFields, attrExists } ) {
-	const notes = [];
+// The element the draft draws its instalments line as: { line, e, hole, count, amount, text } (`e` the element holding the hole, `line` that
+// element widened through the text-only parents, `text` the line's words), or { why } when the buy box draws none, draws more than one
+// or does not show the amount in its words (`notes`: one sentence naming the reason; empty when the buy box draws no such line at all).
+export function instalmentsLine( { L, found, priceFields } ) {
 	if ( ! L || ! priceFields?.length ) {
-		return { attrs: {}, notes };
+		return { none: true, notes: [] };
 	}
 	const { index, inRun } = found;
 	const hits = [];
@@ -66,15 +65,15 @@ export function instalmentsNote( { L, found, priceFields, attrExists } ) {
 		}
 	}
 	if ( ! hits.length ) {
-		return { attrs: {}, notes };
+		return { none: true, notes: [] };
 	}
 	if ( hits.length > 1 ) {
-		return { attrs: {}, notes: [ `the buy box draws ${ hits.length } lines sharing the price over payments (${ hits.map( ( h ) => h.e.key ).join( ', ' ) }), so its one instalments note is not written` ] };
+		return { notes: [ `the buy box draws ${ hits.length } lines sharing the price over payments (${ hits.map( ( h ) => h.e.key ).join( ', ' ) }), so its one instalments note is not written` ] };
 	}
 	const { e, hole, count } = hits[ 0 ];
 	const amount = shownAmount( e.srcOwnText, e.words, hole );
 	if ( ! amount ) {
-		return { attrs: {}, notes: [ `the instalments line ${ e.key } does not show its amount in its words ("${ squash( e.words ) }"), so its note is not written` ] };
+		return { notes: [ `the instalments line ${ e.key } does not show its amount in its words ("${ squash( e.words ) }"), so its note is not written` ] };
 	}
 	let line = e;
 	for ( let up = index.byKey.get( line.parentKey ); up && inRun( up.key ) && index.children( up.key ).every( ( k ) => TEXT_TAGS.includes( index.byKey.get( k )?.tag ) && ! index.elements.some( ( d ) => index.within( d.key, k ) && ! TEXT_TAGS.includes( d.tag ) ) ); up = index.byKey.get( up.parentKey ) ) {
@@ -84,8 +83,20 @@ export function instalmentsNote( { L, found, priceFields, attrExists } ) {
 	const textOf = ( el ) => ( /flex|grid/.test( String( el.display || '' ) ) && index.children( el.key ).length ? index.children( el.key ).map( ( k ) => textOf( index.byKey.get( k ) ) ).join( ' ' ) : String( el.allText ?? el.words ?? '' ) );
 	const text = squash( textOf( line ) );
 	if ( ! text.includes( amount ) ) {
-		return { attrs: {}, notes: [ `the instalments line ${ line.key } does not show the amount ${ amount }, so its note is not written` ] };
+		return { notes: [ `the instalments line ${ line.key } does not show the amount ${ amount }, so its note is not written` ] };
 	}
+	return { line, e, hole, count, amount, text, notes: [] };
+}
+
+// The note for a placed buy box: { attrs, notes } (attrs empty when there is none). `found`: the run
+// (lib/template-piece-buybox.mjs::locateRun: { index, inRun }); `priceFields`: the draft's product records' price field names
+// (lib/template-pieces-context.mjs::productFieldsOf); `attrExists( attr )`: whether sgs/buybox holds the setting.
+export function instalmentsNote( { L, found, priceFields, attrExists } ) {
+	const got = instalmentsLine( { L, found, priceFields } );
+	if ( ! got.line ) {
+		return { attrs: {}, notes: got.notes };
+	}
+	const { line, hole, count, amount, text } = got;
 	const note = text.replace( amount, '%s' );
 	const held = [ 'instalmentsNote', 'instalmentsCount' ].filter( ( a ) => ! attrExists( a ) );
 	if ( held.length ) {
