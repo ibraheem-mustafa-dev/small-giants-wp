@@ -218,7 +218,7 @@ test( 'runShopOptions writes only the site option with --apply and reads it back
 		assert.equal( mods.sgs_shop_count_label, undefined );
 		assert.equal( writes[ 0 ].sgs_shop_layout_gap, undefined );
 		assert.ok( log.some( ( l ) => /sgs_shop_sort_size is not written: the shop template tree has no woocommerce\/catalog-sorting/.test( l ) ), 'an option whose block the template lacks is reported' );
-		assert.ok( log.some( ( l ) => /^  sgs_shop_filter_drawer_breakpoint -> woocommerce\/product-filters sgsShopDrawerBreakpoint = 1024 \(1060px is snapped to the tablet and mobile \(under 1024px\) tier\): set on the block when the site build makes the archive-product template/.test( l ) ), 'the dry run says where the drawer width lands' );
+		assert.ok( log.some( ( l ) => /^  sgs_shop_filter_drawer_breakpoint -> woocommerce\/product-filters sgsShopDrawerBreakpoint = 1060: set on the block when the site build makes the archive-product template/.test( l ) ), 'the dry run says where the drawer width lands' );
 		assert.ok( log.some( ( l ) => /^note: shop options: sgs_shop_count_label: woocommerce\/product-results-count holds sgsShopCountLabel "%d pairs" in the template, the draft's "%d frames"/.test( l ) ), 'a value the block holds that differs is noted' );
 	} finally {
 		fs.rmSync( tmp, { recursive: true, force: true } );

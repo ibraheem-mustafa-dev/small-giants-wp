@@ -1,15 +1,33 @@
 [
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const tier = px >= TIER_SPLIT ? '1024' : '';",
-		"replace": "const tier = px > 0 ? '1024' : '';",
-		"why": "every drawer width snaps to the tablet tier"
+		"find": "? { value: String( px ) } : { why: `${ px }px is outside",
+		"replace": "? { value: '1024' } : { why: `${ px }px is outside",
+		"why": "every custom drawer width is written as the tablet tier"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
-		"find": "const TIER_SPLIT = 896;",
-		"replace": "const TIER_SPLIT = 768;",
-		"why": "the snap midpoint moves, so a width under it writes the wider tier"
+		"find": "if ( row.defaultWidth === px ) {",
+		"replace": "if ( px < 896 ) {",
+		"why": "every width under 896 is the default tier"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "return px >= row.min && px <= row.max ?",
+		"replace": "return px >= row.min ?",
+		"why": "a width over the control's range is written"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "return px >= row.min && px <= row.max ?",
+		"replace": "return px <= row.max ?",
+		"why": "a width under the control's range is written"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "|| px <= 0 || ! Number.isInteger( px ) ) {",
+		"replace": "|| px <= 0 ) {",
+		"why": "a fractional width is written as it is"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",

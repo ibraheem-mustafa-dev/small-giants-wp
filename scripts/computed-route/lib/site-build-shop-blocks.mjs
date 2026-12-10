@@ -41,9 +41,6 @@ export const CONTAINER_BRIDGE = Object.entries( TABLE.copy?.container || {} ).ma
 } );
 export const SHOP_ROWS = [ ...SHOP_SETTINGS, ...CONTAINER_BRIDGE ];
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
-// The drawer breakpoint is one of two tiers (the attribute's select options), so a drawn width snaps to the nearer: the midpoint of
-// the default 768 and the 1024 tier.
-const TIER_SPLIT = 896;
 const blank = ( v ) => null == v || '' === v;
 const isObj = ( v ) => v && 'object' === typeof v && ! Array.isArray( v );
 
@@ -79,13 +76,21 @@ function convert( row, part, value ) {
 		const length = `${ Math.round( n * 100 ) / 100 }px`;
 		return Number.isFinite( n ) && n >= 0 ? { value: 'first-track' === row.control ? `${ length } 1fr` : length } : { why: `"${ value }" is not a length in pixels` };
 	}
-	if ( 'sgsShopDrawerBreakpoint' === row.attr ) {
+	if ( 'select-width' === row.control ) {
+		// A tier is the select's own value (the blank default is its `defaultWidth`); any other width is the custom width, exactly as the draft states it
+		// (FR-48-50 step 1), inside the control's range.
 		const px = Number( value );
-		if ( ! Number.isFinite( px ) || px <= 0 ) {
-			return { why: `"${ value }" is not a width` };
+		if ( ! Number.isFinite( px ) || px <= 0 || ! Number.isInteger( px ) ) {
+			return { why: `"${ value }" is not a whole width in px` };
 		}
-		const tier = px >= TIER_SPLIT ? '1024' : '';
-		return { ...( tier ? { value: tier } : { unset: true } ), snapped: `${ px }px is snapped to the ${ tier ? 'tablet and mobile (under 1024px)' : 'mobile only (under 768px)' } tier` };
+		const tier = row.options.find( ( o ) => o.value && Number( o.value ) === px );
+		if ( tier ) {
+			return { value: tier.value };
+		}
+		if ( row.defaultWidth === px ) {
+			return { unset: true };
+		}
+		return px >= row.min && px <= row.max ? { value: String( px ) } : { why: `${ px }px is outside the block's custom width range, ${ row.min } to ${ row.max }px` };
 	}
 	if ( row.options ) {
 		const allowed = row.options.map( ( o ) => o.value );

@@ -55,7 +55,7 @@ test( 'MUST FAIL: every decided option lands on the attribute settings.json name
 	assert.equal( grid.sgsShopNarrowLayout, 'grid' );
 	assert.equal( grid.className, 'cr-ref-shop-9', 'the block\'s other attributes stay' );
 	assert.deepEqual( attrsOf( got.tree, 'woocommerce/product-filters' ), {
-		className: 'cr-ref-shop-4', sgsShopDrawerBreakpoint: '1024', sgsShopHideDesktopHeading: true, sgsShopDrawerApplyShowsCount: true,
+		className: 'cr-ref-shop-4', sgsShopDrawerBreakpoint: '1060', sgsShopHideDesktopHeading: true, sgsShopDrawerApplyShowsCount: true,
 		sgsShopDrawerApplyLabel: 'Show %d frames', sgsShopDrawerClearLabel: 'Clear', sgsShopDrawerCaps: true,
 	} );
 	assert.deepEqual( attrsOf( got.tree, 'woocommerce/product-results-count' ), { sgsShopCountLabel: '%d frames', sgsShopCountLabelSingle: '%d frame' } );
@@ -186,7 +186,7 @@ test( 'MUST FAIL: a value the template\'s block already holds is kept when it ma
 } );
 
 test( 'MUST FAIL: a default writes nothing: a select\'s blank option, a hide switch left on, an upright narrow layout the block already has', () => {
-	const set = decided( { sgs_shop_filter_panel_style: 'panel', sgs_shop_toggle_place: 'row', sgs_shop_toggle_count: true, sgs_shop_sticky_trigger: true, sgs_shop_filter_desktop_heading: true, sgs_shop_filter_drawer_breakpoint: 700 } );
+	const set = decided( { sgs_shop_filter_panel_style: 'panel', sgs_shop_toggle_place: 'row', sgs_shop_toggle_count: true, sgs_shop_sticky_trigger: true, sgs_shop_filter_desktop_heading: true, sgs_shop_filter_drawer_breakpoint: 768 } );
 	const got = placeShopSettings( TREE(), set );
 	assert.deepEqual( got.written, [] );
 	assert.deepEqual( got.exists.sort(), Object.keys( SET ).filter( ( k ) => Object.hasOwn( set, k ) ).sort() );
@@ -208,15 +208,19 @@ test( 'MUST FAIL: the hide switches turn the draft\'s choice round (a setting on
 	assert.equal( attrsOf( on.tree, 'woocommerce/product-filters' ).sgsShopDrawerCaps, true );
 } );
 
-test( 'MUST FAIL: the drawer width snaps to the nearer of the two tiers the block offers, and says so', () => {
+test( 'MUST FAIL: the drawer width is written exactly as the custom width, with no snap; the tiers the block offers keep their own values', () => {
 	const at = ( px ) => placeShopSettings( TREE(), decided( { sgs_shop_filter_drawer_breakpoint: px } ) );
-	assert.equal( attrsOf( at( 1060 ).tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint, '1024' );
-	assert.equal( attrsOf( at( 1060 ).tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint, '1024' );
-	assert.match( at( 1060 ).written[ 0 ].snapped, /^1060px is snapped to the tablet and mobile \(under 1024px\) tier$/ );
-	assert.equal( attrsOf( at( 896 ).tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint, '1024' );
-	assert.equal( attrsOf( at( 895 ).tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint, undefined, 'under the midpoint the default tier stands: nothing written' );
-	assert.equal( attrsOf( at( 768 ).tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint, undefined );
-	assert.equal( at( 0 ).unplaced.length, 1 );
+	const drawer = ( px ) => attrsOf( at( px ).tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint;
+	assert.equal( drawer( 1060 ), '1060' );
+	assert.equal( at( 1060 ).written[ 0 ].snapped, undefined, 'a custom width moves nowhere' );
+	assert.equal( drawer( 782 ), '782' );
+	assert.equal( drawer( 895 ), '895' );
+	assert.equal( drawer( 1024 ), '1024', 'a width exactly at the tablet tier is that tier' );
+	assert.equal( drawer( 768 ), undefined, 'the default width writes nothing' );
+	for ( const px of [ 0, 100, 1060.5, 5000 ] ) {
+		assert.equal( at( px ).unplaced.length, 1, `${ px }px has no home on the control` );
+		assert.equal( drawer( px ), undefined );
+	}
 } );
 
 test( 'MUST FAIL: an owner block the tree lacks, or a button without the class the table names, takes nothing and is reported', () => {
@@ -273,7 +277,7 @@ test( 'MUST FAIL: read.php reads the written tree back as the value each option 
 	// The R settings: the theme reads the value in the Customizer's shape (null: the theme keeps its own default).
 	const asked = {
 		...SET,
-		sgs_shop_filter_drawer_breakpoint: 1024, // snapped
+		sgs_shop_filter_drawer_breakpoint: 1060, // a custom width, as the draft states it
 		sgs_shop_toggle_count: null, sgs_shop_filter_panel_style: 'plain',
 	};
 	const rows = SHOP_SETTINGS.filter( ( r ) => 'R' === r.read || r.also_read );
@@ -404,7 +408,7 @@ test( 'MUST FAIL: shopCopyTree puts the shop options on the shop copy of a site 
 	let asked = 0;
 	const got = shopCopyTree( { repo, client: 'c', slug: 'archive-product', tree: fresh(), termOf: () => ( asked++, '' ) } );
 	assert.deepEqual( attrsOf( got.tree, 'woocommerce/product-template' ).sgsShopGridColumns, { desktop: 3, tablet: 3, mobile: 3 } );
-	assert.equal( attrsOf( got.tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint, '1024', 'the drawer width comes from the copy being built' );
+	assert.equal( attrsOf( got.tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint, '1060', 'the drawer width comes from the copy being built' );
 	assert.equal( asked, 1 );
 	// Another shop template holding the filter column takes them too; a template without it, and the page template, keep their trees and never ask the site.
 	assert.ok( attrsOf( shopCopyTree( { repo, client: 'c', slug: 'product-search-results', tree: fresh() } ).tree, 'woocommerce/product-template' ).sgsShopGridColumns );

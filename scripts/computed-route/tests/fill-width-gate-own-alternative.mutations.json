@@ -1,33 +1,27 @@
 [
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "const snapped = t ? snapThreshold( t ) : null;",
-		"replace": "const snapped = null;",
-		"why": "no snap: the rail keeps 1060"
+		"find": "const value = t;",
+		"replace": "const value = snapThreshold( t )?.tier ?? t;",
+		"why": "the rail's threshold snaps to a tier again (1060 becomes 1024)"
 	},
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "const value = snapped ? snapped.tier : t;",
-		"replace": "const value = t;",
-		"why": "the value ignores the snap"
+		"find": "const value = t;",
+		"replace": "const value = t < 800 ? 768 : t;",
+		"why": "a width under 800 is written as the default tier"
 	},
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "e && out.ledger.push( e );\n\t\t\t\thow",
-		"replace": "how",
-		"why": "no ledger entry"
+		"find": "const value = t;",
+		"replace": "const value = t; out.ledger.push( { id: 'x', snap: { draft: t, tier: t, distance: 0 }, expected: { rule: 'breakpoint-snap' } } );",
+		"why": "a ledger entry is written for the rail's exact threshold"
 	},
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "snap: { draft: t, tier: snapped.tier, distance: snapped.distance }",
-		"replace": "snap: { draft: t, tier: snapped.tier, distance: 0 }",
-		"why": "wrong distance in the entry"
-	},
-	{
-		"file": "lib/fill-width-gate.mjs",
-		"find": "how = `${ how }, ${ t }px snapped to the ${ snapped.tier }px tier`;",
-		"replace": "",
-		"why": "the note does not say it snapped"
+		"find": "const value = t;",
+		"replace": "const value = t && 1024 !== t ? t : null;",
+		"why": "a threshold exactly at a tier writes nothing"
 	},
 	{
 		"file": "lib/fill-width-gate.mjs",
