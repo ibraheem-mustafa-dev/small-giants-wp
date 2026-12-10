@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14827,
+    "row_count": 14828,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -12455,6 +12455,7 @@
     "sgs/timeline::cardShadowTabletColour": "color",
     "sgs/timeline::cardWidth": "layout",
     "sgs/timeline::cardsShareRow": "boolean-visibility",
+    "sgs/timeline::collapsePoint": null,
     "sgs/timeline::connectorColour": "color",
     "sgs/timeline::connectorColourGradient": "colour-gradient",
     "sgs/timeline::connectorColourHover": "color",

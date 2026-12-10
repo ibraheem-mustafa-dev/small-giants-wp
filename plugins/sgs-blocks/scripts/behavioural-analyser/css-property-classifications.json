@@ -36872,14 +36872,6 @@
     },
     {
       "slug": "sgs/timeline",
-      "attr": "milestoneMinHeight",
-      "fields": {
-        "css_property": "min-height",
-        "css_element": "entry"
-      }
-    },
-    {
-      "slug": "sgs/timeline",
       "attr": "padding",
       "fields": {
         "css_property": "padding",
@@ -56761,6 +56753,14 @@
         "css_property": "color",
         "role": "color",
         "css_element": "hint"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "milestoneMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "entry"
       }
     },
     {
