@@ -6,6 +6,7 @@
 // row is identified by surface + draftKey + part + property + pseudo + state + width, and by `ref` only where the row has no
 // draftKey (a clone block the route added with no draft element). One saved row holds several widths; each width is its own entry.
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { splitNoise } from './ledger-noise.mjs';
 
 // The stage a row is judged equal at: the walker found a difference but the stages' own records say it paints the same, so it is
 // not an open fault and a run compares without it unless asked.
@@ -83,7 +84,9 @@ const widthsOf = ( ledger ) => ( Array.isArray( ledger?.widths ) ? ledger.widths
 // compared, so a run that read fewer widths cannot make rows look fixed.
 // Returns { widths, gone, new, still, closer, further, moved, stageChanged, byStage } where each list holds entries; `closer`,
 // `further` and `moved` are rows in both runs whose live value changed (nearer to the draft, farther, or changed with no order).
-export function compareSurface( surface, before, after, { includeEqual = false } = {} ) {
+// A row gone and a row new that are one known noisy row (lib/ledger-noise.mjs) are set aside under `noisy`, not counted as either;
+// `noise: false` keeps them.
+export function compareSurface( surface, before, after, { includeEqual = false, noise = true } = {} ) {
 	const wb = widthsOf( before );
 	const wa = widthsOf( after );
 	const shared = wb && wa ? wb.filter( ( w ) => wa.includes( w ) ) : null;
@@ -117,6 +120,13 @@ export function compareSurface( surface, before, after, { includeEqual = false }
 			res.new.push( e );
 		}
 	}
+	res.noisy = [];
+	if ( noise ) {
+		const split = splitNoise( res.gone, res.new );
+		res.gone = split.gone;
+		res.new = split.new;
+		res.noisy = split.noisy;
+	}
 	res.byStage = {
 		gone: countBy( res.gone, ( e ) => e.stage ),
 		new: countBy( res.new, ( e ) => e.stage ),
@@ -134,7 +144,7 @@ export function compareRuns( before, after, opts = {} ) {
 	for ( const s of Object.keys( before ).filter( ( x ) => x in after ).sort() ) {
 		surfaces[ s ] = compareSurface( s, before[ s ], after[ s ], opts );
 	}
-	const total = { gone: 0, new: 0, still: 0, closer: 0, further: 0, moved: 0 };
+	const total = { gone: 0, new: 0, still: 0, closer: 0, further: 0, moved: 0, noisy: 0 };
 	for ( const r of Object.values( surfaces ) ) {
 		Object.keys( total ).forEach( ( k ) => ( total[ k ] += r[ k ].length ) );
 	}
@@ -153,6 +163,9 @@ export function summaryMarkdown( result, { max = 25 } = {} ) {
 	out.push( '| Surface | Gone | New | Still | Closer | Further | Gone by stage | New by stage |', '|---|---|---|---|---|---|---|---|' );
 	for ( const [ s, r ] of Object.entries( result.surfaces ) ) {
 		out.push( `| ${ s } | ${ r.gone.length } | ${ r.new.length } | ${ r.still.length } | ${ r.closer.length } | ${ r.further.length } | ${ stages( r.byStage.gone ) } | ${ stages( r.byStage.new ) } |` );
+	}
+	if ( t.noisy ) {
+		out.push( '', `Set aside as noisy (one known noisy row read under two labels, not a flip): ${ t.noisy } (${ Object.entries( Object.values( result.surfaces ).flatMap( ( r ) => r.noisy ).reduce( ( m, x ) => ( { ...m, [ x.rule ]: ( m[ x.rule ] ?? 0 ) + 1 } ), {} ) ).map( ( [ k, n ] ) => `${ k } ${ n }` ).join( ', ' ) }).` );
 	}
 	if ( result.onlyBefore.length || result.onlyAfter.length ) {
 		out.push( '', `Not compared (surface in one run only): before only ${ result.onlyBefore.join( ', ' ) || '-' }; after only ${ result.onlyAfter.join( ', ' ) || '-' }.` );

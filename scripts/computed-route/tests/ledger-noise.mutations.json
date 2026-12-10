@@ -1,0 +1,116 @@
+[
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "/^(?:\\S+ )*hover$/.test( String( state ?? '' ) ) ? 'hover' : null",
+		"replace": "/hover/.test( String( state ?? '' ) ) ? 'hover' : null",
+		"why": "only hover and a surface state followed by hover are hover rows"
+	},
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "n.state !== g.state && String( n.draft ) === String( g.draft ) && String( n.live ) === String( g.live )",
+		"replace": "n.state !== g.state",
+		"why": "a hover row whose value changed is a real change"
+	},
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "n.state !== g.state && String( n.draft ) === String( g.draft )",
+		"replace": "n.state !== g.state && String( n.live ) === String( g.live )",
+		"why": "a changed draft value is a real change"
+	},
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "\t\tleft.splice( at, 1 );\n",
+		"replace": "",
+		"why": "each new row pairs with one gone row only"
+	},
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "row.part ?? row.slot ?? '', row.property ?? row.key ?? '', row.pseudo ?? '', width ].join( '|' );",
+		"replace": "row.property ?? row.key ?? '', row.pseudo ?? '', width ].join( '|' );",
+		"why": "the part is part of the identity"
+	},
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "row.property ?? row.key ?? '', row.pseudo ?? '', width ].join( '|' );",
+		"replace": "row.part ?? row.slot ?? '', row.pseudo ?? '', width ].join( '|' );",
+		"why": "the property is part of the identity"
+	},
+	{
+		"file": "lib/ledger-compare.mjs",
+		"find": "\tif ( noise ) {\n\t\tconst split",
+		"replace": "\tif ( false ) {\n\t\tconst split",
+		"why": "compare sets noisy rows aside"
+	},
+	{
+		"file": "lib/ledger-compare.mjs",
+		"find": "\t\tres.gone = split.gone;\n",
+		"replace": "",
+		"why": "the paired gone row leaves the gone list"
+	},
+	{
+		"file": "lib/ledger-compare.mjs",
+		"find": "\t\tres.new = split.new;\n",
+		"replace": "",
+		"why": "the paired new row leaves the new list"
+	},
+	{
+		"file": "lib/register-status.mjs",
+		"find": ": ( noisy.length ? 'noisy' : ( unread.length ? 'unreadable' : 'fixed' ) )",
+		"replace": ": ( unread.length ? 'unreadable' : 'fixed' )",
+		"why": "an item whose row is held under another hover label is noisy"
+	},
+	{
+		"file": "lib/register-status.mjs",
+		"find": "const status = present.length ? 'still' : ( noisy.length",
+		"replace": "const status = noisy.length ? 'noisy' : present.length ? 'still' : ( noisy.length",
+		"why": "a row present under its own label is still"
+	},
+	{
+		"file": "lib/register-status.mjs",
+		"find": "return !! want && [ ...surfaceEntries.values() ].some( ( e ) => hoverRelabelKey( e ) === want );",
+		"replace": "return !! want;",
+		"why": "the run must hold the row under another label"
+	},
+	{
+		"file": "lib/register-status.mjs",
+		"find": "\t\tif ( 'noisy' === now.status ) {\n",
+		"replace": "\t\tif ( false ) {\n",
+		"why": "statusChange lists noisy items"
+	},
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "GRID_TRACKS.test( String( row.property ?? row.key ?? '' ) ) && [ row.draft, row.live ].some",
+		"replace": "[ row.draft, row.live ].some",
+		"why": "only a track list is a noisy track row"
+	},
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "/\\d\\.\\d+px/.test( String( v ?? '' ) )",
+		"replace": "/\\d+px/.test( String( v ?? '' ) )",
+		"why": "only a fractional track is noisy"
+	},
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "( isFractionalTrackRow( g ) ? noisy.push",
+		"replace": "( false ? noisy.push",
+		"why": "a fractional track row gone from the later run is set aside"
+	},
+	{
+		"file": "lib/ledger-noise.mjs",
+		"find": "( isFractionalTrackRow( n ) ? noisy.push",
+		"replace": "( false ? noisy.push",
+		"why": "a fractional track row new in the later run is set aside"
+	},
+	{
+		"file": "lib/register-status.mjs",
+		"find": "\tif ( GRID_TRACKS.test( String( mapRow.property ?? '' ) ) ) {\n\t\treturn true;\n\t}\n",
+		"replace": "",
+		"why": "an item mapped to a track list the run lacks is noisy"
+	},
+	{
+		"file": "lib/register-status.mjs",
+		"find": "\tif ( GRID_TRACKS.test( String( mapRow.property ?? '' ) ) ) {",
+		"replace": "\tif ( true ) {",
+		"why": "only a track list is noisy by property"
+	}
+]
