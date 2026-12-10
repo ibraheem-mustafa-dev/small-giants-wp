@@ -116,13 +116,14 @@ TARGETS = {
         "editor_mirror": "local-mic",
     },
     # Mama's Munches: the client's LIVE shop since 2026-11-18 (real orders and customers). It was built as the
-    # redesign's test site and keeps that target name and folder: mamasmunches.com's own folder on the server is a
-    # link to this one, so the hosting entry named lightsalmon-... IS the live shop and must never be deleted.
+    # redesign's test site and keeps that target name. Its real files sit in mamasmunches.com's own folder on the
+    # server (the one hPanel's File Manager shows); the lightsalmon-... folder is a link to it. Neither hosting
+    # entry may ever be deleted.
     # Kind "live": nothing may copy a local mirror's database over it.
     # Credentials: .claude/secrets/live-mamas.env (gitignored; keys WP_*_MAMAS).
     "mamas-test": {
         "host": "mamasmunches.com",
-        "wp_content": "domains/lightsalmon-tarsier-683012.hostingersite.com/public_html/wp-content",
+        "wp_content": "domains/mamasmunches.com/public_html/wp-content",
         "explicit_opt_in_required": True,
         "client": "mamas-munches-redesign",
         "kind": "live",
