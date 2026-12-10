@@ -1,0 +1,7 @@
+[
+	{ "file": "../lib/kit-device-attrs.js", "find": "/^device_/.test( row.value_shape || '' )", "replace": "row.value_shape", "why": "a flat box (sides) is read as per device" },
+	{ "file": "../lib/kit-device-attrs.js", "find": "if ( prefix && json.attributes?.[ attr ] ) {", "replace": "if ( prefix ) {", "why": "an attribute the block lacks is named" },
+	{ "file": "../lib/kit-device-attrs.js", "find": "const buttons = Array.isArray( declared ) ? declared : ( declared ? [ declared ] : [] );", "replace": "const buttons = Array.isArray( declared ) ? declared : [];", "why": "a block declaring one button as an object is missed" },
+	{ "file": "../lib/kit-device-attrs.js", "find": "keys.filter( ( k ) => ! device.has( k ) )", "replace": "keys", "why": "the page builder still refuses a per-device button box" },
+	{ "file": "../lib/kit-device-attrs.js", "find": "keys.filter( ( k ) => ! device.has( k ) )", "replace": "keys.filter( ( k ) => device.has( k ) )", "why": "the flat settings are dropped instead" }
+]
