@@ -95,7 +95,10 @@ export const stateAt = ( cfg, st, width ) => ! notApplicableAt( cfg, width ) && 
 
 // The `act` of lib/ledger-page.mjs::readPage for one side: opens the surface when it is an overlay, then runs the state's
 // action for the side. Returns what the actions logged ({ log, missed }): a click that found nothing to press is `missed`.
-export function stateAct( { cfg, st, side } ) {
+// A state whose first click found nothing is run again after `retryWaitMs` (up to `retries` times): a page still loading under
+// a busy machine has not drawn its control yet, and nothing was pressed, so running it again repeats nothing. Once any click has
+// hit, a miss is never run again, since pressing the earlier controls twice would put them back.
+export function stateAct( { cfg, st, side, retries = 2, retryWaitMs = 1200 } ) {
 	if ( ! isOverlay( cfg ) && ! st.state ) {
 		return null;
 	}
@@ -105,10 +108,20 @@ export function stateAct( { cfg, st, side } ) {
 			// Both sides open the surface the same way the walker does; the draft's open is its state opener, the live's the control that owns it.
 			await cfg[ side ]?.open?.( h );
 		}
-		if ( st.state?.[ side ] ) {
-			await st.state[ side ]( h );
+		const missedOf = ( log ) => log.filter( ( e ) => 'click' === e.type && false === e.hit && ! e.optional ).map( ( e ) => e.target );
+		let from = 0;
+		for ( let attempt = 0; ; attempt++ ) {
+			from = h.log.length;
+			if ( st.state?.[ side ] ) {
+				await st.state[ side ]( h );
+			}
+			const mine = h.log.slice( from );
+			if ( ! missedOf( mine ).length || attempt >= retries || mine.some( ( e ) => 'click' === e.type && e.hit ) ) {
+				break;
+			}
+			await page.waitForTimeout( retryWaitMs );
 		}
-		return { log: h.log, missed: h.log.filter( ( e ) => 'click' === e.type && false === e.hit && ! e.optional ).map( ( e ) => e.target ) };
+		return { log: h.log, missed: missedOf( h.log.slice( from ) ) };
 	};
 }
 

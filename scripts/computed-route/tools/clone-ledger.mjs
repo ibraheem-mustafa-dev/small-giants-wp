@@ -158,7 +158,9 @@ const pageRow = entry.target?.postId ? pageMap.find( ( r ) => r.id === entry.tar
 // The page each side is read at: --live-url, else the walker config's (a checkout, the order confirmation, a named product), else the page-map's.
 const liveBase = prime ? primeSite.replace( /\/+$/, '' ) : base;
 const cfgLive = cfg?.live?.url && /^https?:/.test( cfg.live.url ) ? `${ liveBase }${ new URL( cfg.live.url ).pathname }${ new URL( cfg.live.url ).search }` : null;
-const liveUrl = flag( '--live-url' ) || cfgLive || ( pageRow && 'home' !== pageRow.route ? `${ base }/${ pageRow.slug }/` : `${ base }/` );
+// --live-url names a page of the site read; a primed surface is read at that page of the scratch copy.
+const liveFlag = flag( '--live-url' ) && prime ? `${ liveBase }${ new URL( flag( '--live-url' ) ).pathname }${ new URL( flag( '--live-url' ) ).search }` : flag( '--live-url' );
+const liveUrl = liveFlag || cfgLive || ( pageRow && 'home' !== pageRow.route ? `${ base }/${ pageRow.slug }/` : `${ base }/` );
 
 // The draft address.
 let served = null;

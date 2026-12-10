@@ -123,6 +123,9 @@ export function hoverLookInPage( [ items, withRules ] ) {
 	return out;
 }
 
+// How long a hover look that has not moved is given before it is read once more.
+export const HOVER_RETRY_MS = 150;
+
 // Reads each item at rest and under the mouse on an open page whose elements lib/ledger-page.mjs::readBatchInPage stamped.
 // Returns { [n]: { rest, hover?, why? } } for every item found (`rest` and `hover` keyed by property, a pseudo layer's as
 // '::after <property>'); `hover` only where a :hover rule reaches the element (else its hover look is its rest look), null
@@ -156,7 +159,12 @@ export async function readHover( page, items ) {
 			const before = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
 			await loc.hover( { force: true, timeout: 1500 } );
 			await page.waitForTimeout( 40 );
-			const under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
+			let under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
+			// A look that has not moved under the mouse may be a page still reacting (a script adding its hover class a moment late): look once more.
+			if ( JSON.stringify( under?.look ) === JSON.stringify( before?.look ) ) {
+				await page.waitForTimeout( HOVER_RETRY_MS );
+				under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
+			}
 			out[ it.n ] = { rest: before?.look || r.look, hover: under?.look || null };
 		} catch ( e ) {
 			out[ it.n ] = { rest: r.look, hover: null, why: String( e.message || e ).split( '\n' )[ 0 ].slice( 0, 160 ) };

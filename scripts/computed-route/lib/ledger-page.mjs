@@ -113,6 +113,19 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 	return out;
 }
 
+// In-page: puts every endless animation on the document's timeline (a marquee, a pulse; CSS or script-made) back at its first frame
+// and holds it there, and returns how many. A read of an element a marquee moves would otherwise catch it wherever the clock had
+// carried it, so two reads of one page differ and a row comes and goes. Both sides are held the same way; the animation's own rows
+// (name, duration) are read from the CSS.
+export function holdEndlessAnimations() {
+	const loops = document.getAnimations().filter( ( a ) => a.timeline === document.timeline && Infinity === a.effect?.getComputedTiming?.().iterations );
+	loops.forEach( ( a ) => {
+		a.pause();
+		a.currentTime = 0;
+	} );
+	return loops.length;
+}
+
 // Opens `url` at `width` in a fresh context, scrolls through the page once so every entrance has run, returns to the top,
 // waits `settleMs`, and reads `items`. Returns readBatchInPage's result; with `hover` (lib/ledger-hover.mjs::readHover's
 // items, each naming a read item's n), the hover reads too, as `__hover`.
@@ -144,6 +157,9 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 		if ( act ) {
 			await settleAnimations( page, { floor: actSettleMs, cap: 3000 } );
 		}
+		// A length in `ch` or `em` is the width of the font drawn: a read before a web font arrives gives another number than one after it.
+		await page.evaluate( () => document.fonts.ready.then( () => document.fonts.size ) ).catch( () => 0 );
+		await page.evaluate( holdEndlessAnimations );
 		const out = await page.evaluate( readBatchInPage, [ items, collectPair.toString(), resolveFinder.toString(), PAINT_SRC, LOOK_PROPS, PSEUDO_PROPS ] );
 		if ( hover?.length ) {
 			out.__hover = await readHover( page, hover );

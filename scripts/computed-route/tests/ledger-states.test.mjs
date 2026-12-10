@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { ledgerTargets, pairingMismatches, blockClassOf } from '../lib/ledger-pairs.mjs';
 import { surfaceStates, stateAt, stateAct, composeState, stateOnly, declaredStates, stepsAct, isOverlay, notApplicableAt, REST, OPEN } from '../lib/ledger-states.mjs';
-import { readPage } from '../lib/ledger-page.mjs';
+import { readPage, holdEndlessAnimations } from '../lib/ledger-page.mjs';
 import { defaultHoverPlan, hoverLookInPage, readHover, HOVER_PROPS } from '../lib/ledger-hover.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
@@ -118,7 +118,8 @@ test( 'stepsAct: each step is the walker helper call it names; a step that names
 test( 'stateAct: a plain rest read has no action; an overlay opens on its own side then runs the state; a click that found nothing is reported', async () => {
 	assert.equal( stateAct( { cfg: walker( [ 'default' ] ), st: { name: REST, state: null }, side: 'draft' } ), null );
 	// The walker helpers take a page that can listen to requests; the actions here only note which side ran them.
-	const page = { on() {} };
+	const waits = [];
+	const page = { on() {}, waitForTimeout: async ( ms ) => waits.push( ms ) };
 	const ran = [];
 	const cfg = walker( [ 'top', 's' ], { draft: { open: async ( h ) => ran.push( `open ${ h.side }` ) }, live: { open: async ( h ) => ran.push( `open ${ h.side }` ) } } );
 	const st = { name: 's', state: { name: 's', draft: async ( h ) => ran.push( `state ${ h.side }` ), live: async ( h ) => {
@@ -134,6 +135,7 @@ test( 'stateAct: a plain rest read has no action; an overlay opens on its own si
 	ran.length = 0;
 	const missed = await stateAct( { cfg: notOverlay, st, side: 'live' } )( page );
 	assert.deepEqual( missed.missed, [ '/Details/' ] );
+	assert.equal( waits.length, 2, 'a state whose first click found nothing is run again twice, then reported' );
 	// An overlay opens first, on the side that acts, then runs its state.
 	ran.length = 0;
 	await stateAct( { cfg, st, side: 'draft' } )( page );
@@ -255,6 +257,123 @@ test( 'in Chromium: a default hover reaches an element only by a :hover rule of 
 		assert.equal( out[ 3 ].why, undefined );
 		assert.ok( Date.now() - t0 < 2500, 'no hover timeout was waited out for the hidden element' );
 		assert.equal( out[ 2 ].hover[ 'background-color' ], 'rgb(0, 0, 0)' );
+	} finally {
+		await browser.close();
+	}
+} );
+
+test( 'stateAct: a first click that found nothing is run again and a control drawn late is pressed; a miss after a hit is never run again', async () => {
+	const waits = [];
+	const page = { on() {}, waitForTimeout: async ( ms ) => waits.push( ms ) };
+	const cfg = { states: [ { name: 'default' }, { name: 's' } ] };
+	// MUST FAIL: the control is drawn on the third try, so the state is read with nothing missed.
+	let tries = 0;
+	const late = { name: 's', draft: async ( h ) => {
+		tries += 1;
+		h.log.push( { type: 'click', target: '/Sign in/', hit: tries >= 3 } );
+	} };
+	const r = await stateAct( { cfg, st: { name: 's', state: late }, side: 'draft', retryWaitMs: 7 } )( page );
+	assert.deepEqual( r.missed, [] );
+	assert.equal( tries, 3 );
+	assert.deepEqual( waits, [ 7, 7 ] );
+	// MUST FAIL: a control that never appears is reported after the retries, not retried for ever.
+	tries = 0;
+	const never = { name: 's', draft: async ( h ) => {
+		tries += 1;
+		h.log.push( { type: 'click', target: '/Gone/', hit: false } );
+	} };
+	const r2 = await stateAct( { cfg, st: { name: 's', state: never }, side: 'draft', retries: 1, retryWaitMs: 1 } )( page );
+	assert.deepEqual( r2.missed, [ '/Gone/' ] );
+	assert.equal( tries, 2 );
+	// Negative control: a state whose first click hit and a later one missed runs once (running it again would press the first twice).
+	tries = 0;
+	const partial = { name: 's', draft: async ( h ) => {
+		tries += 1;
+		h.log.push( { type: 'click', target: '/First/', hit: true } );
+		h.log.push( { type: 'click', target: '/Second/', hit: false } );
+	} };
+	const r3 = await stateAct( { cfg, st: { name: 's', state: partial }, side: 'draft', retryWaitMs: 1 } )( page );
+	assert.equal( tries, 1 );
+	assert.deepEqual( r3.missed, [ '/Second/' ] );
+	// Negative control: a state that hits first time waits for nothing.
+	waits.length = 0;
+	const ok = { name: 's', draft: async ( h ) => h.log.push( { type: 'click', target: '/Ok/', hit: true } ) };
+	await stateAct( { cfg, st: { name: 's', state: ok }, side: 'draft' } )( page );
+	assert.deepEqual( waits, [] );
+} );
+
+test( 'in Chromium: an endless animation is read at its first frame, so two reads of a marquee agree; a finite one is left to finish', async () => {
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch( { headless: true } );
+	const server = http.createServer( ( req, res ) => {
+		res.setHeader( 'content-type', 'text/html' );
+		res.end( '<style>@keyframes m{from{transform:translateX(0)}to{transform:translateX(-300px)}}#m{width:50px;height:20px;background:#123;animation:m 3s linear infinite}#f{width:50px;height:20px;background:#321;animation:m 100ms linear 1 forwards}</style><div id="m"></div><div id="f"></div>' );
+	} );
+	await new Promise( ( r ) => server.listen( 0, '127.0.0.1', r ) );
+	const url = `http://127.0.0.1:${ server.address().port }/`;
+	try {
+		const items = [ { n: 0, finder: '#m' }, { n: 1, finder: '#f' } ];
+		const a = await readPage( browser, url, 800, items, { settleMs: 400 } );
+		const b = await readPage( browser, url, 800, items, { settleMs: 900 } );
+		assert.equal( a[ 0 ].snap.box.x, 8, 'the marquee is read at its first frame (the body margin only)' );
+		assert.equal( b[ 0 ].snap.box.x, a[ 0 ].snap.box.x, 'two reads taken at different times agree' );
+		assert.equal( a[ 1 ].snap.box.x, -292, 'a finite animation is read where it ends' );
+		// Negative control: with nothing endless on the page the hold changes nothing.
+		const page = await ( await browser.newContext() ).newPage();
+		await page.setContent( '<div id="p"></div>' );
+		assert.equal( await page.evaluate( holdEndlessAnimations ), 0 );
+	} finally {
+		await browser.close();
+		await new Promise( ( r ) => server.close( r ) );
+	}
+} );
+
+test( 'in Chromium: a hover a script applies a moment late is read; an element whose hover never changes is read as unchanged', async () => {
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch( { headless: true } );
+	try {
+		const page = await browser.newPage( { viewport: { width: 800, height: 600 } } );
+		await page.setContent( '<style>.late:hover{outline:1px solid red}.late.h{background-color:rgb(0,0,0)}.still:hover{outline:1px solid red}</style><div id="a" class="late" onmouseenter="setTimeout(()=>this.classList.add(\'h\'),100)">a</div><div id="b" class="still">b</div>' );
+		await page.evaluate( () => [ 'a', 'b' ].forEach( ( id, n ) => document.getElementById( id ).setAttribute( 'data-ledger-n', String( n ) ) ) );
+		const items = [ 0, 1 ].map( ( n ) => ( { n, props: [ 'color', 'background-color' ], pseudo: {}, self: true } ) );
+		const out = await readHover( page, items );
+		assert.equal( out[ 0 ].hover[ 'background-color' ], 'rgb(0, 0, 0)', 'the class a script added 100ms after the mouse arrived is in the hover look' );
+		assert.equal( out[ 1 ].hover[ 'background-color' ], out[ 1 ].rest[ 'background-color' ], 'negative control: a background nothing changes stays the rest value' );
+	} finally {
+		await browser.close();
+	}
+} );
+
+test( 'in Chromium: readPage waits for the fonts before reading, so a length that depends on the font is the settled one', async () => {
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch( { headless: true } );
+	const server = http.createServer( ( req, res ) => {
+		res.setHeader( 'content-type', 'text/html' );
+		// document.fonts.ready is replaced by one that resolves after the page's "font" has arrived and changed the text.
+		res.end( '<div id="t">before</div><script>Object.defineProperty(document,"fonts",{value:{size:0,ready:new Promise(r=>setTimeout(()=>{document.getElementById("t").textContent="after";r()},2600))}})</script>' );
+	} );
+	await new Promise( ( r ) => server.listen( 0, '127.0.0.1', r ) );
+	try {
+		const out = await readPage( browser, `http://127.0.0.1:${ server.address().port }/`, 800, [ { n: 0, finder: '#t' } ], { settleMs: 50 } );
+		assert.equal( out[ 0 ].snap.text, 'after' );
+	} finally {
+		await browser.close();
+		await new Promise( ( r ) => server.close( r ) );
+	}
+} );
+
+test( 'in Chromium: a held animation stays at its first frame while time passes, and a script-made endless animation is held like a CSS one', async () => {
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch( { headless: true } );
+	try {
+		const page = await browser.newPage( { viewport: { width: 800, height: 600 } } );
+		await page.setContent( '<style>@keyframes m{from{transform:translateX(0)}to{transform:translateX(-300px)}}#c{width:50px;height:20px;animation:m 2s linear infinite}#s{width:50px;height:20px}</style><div id="c"></div><div id="s"></div>' );
+		await page.evaluate( () => document.getElementById( 's' ).animate( [ { transform: 'translateX(0)' }, { transform: 'translateX(-300px)' } ], { duration: 2000, iterations: Infinity } ) );
+		await page.waitForTimeout( 500 );
+		assert.equal( await page.evaluate( holdEndlessAnimations ), 2, 'the CSS one and the script-made one' );
+		await page.waitForTimeout( 400 );
+		const xs = await page.evaluate( () => [ 'c', 's' ].map( ( id ) => document.getElementById( id ).getBoundingClientRect().x ) );
+		assert.deepEqual( xs, [ 8, 8 ], 'both are still at the first frame after time has passed' );
 	} finally {
 		await browser.close();
 	}

@@ -91,8 +91,8 @@
 	},
 	{
 		"file": "lib/ledger-states.mjs",
-		"find": "\t\tif ( st.state?.[ side ] ) {\n\t\t\tawait st.state[ side ]( h );",
-		"replace": "\t\tif ( false ) {\n\t\t\tawait st.state[ side ]( h );",
+		"find": "\t\t\tif ( st.state?.[ side ] ) {\n\t\t\t\tawait st.state[ side ]( h );",
+		"replace": "\t\t\tif ( false ) {\n\t\t\t\tawait st.state[ side ]( h );",
 		"why": "the state's action runs on its side"
 	},
 	{
@@ -166,5 +166,71 @@
 		"find": "blocks: [ ...el.classList ].filter( ( c ) => /^wp-block-/.test( c ) ),",
 		"replace": "blocks: [],",
 		"why": "the live element's block classes are read"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "|| mine.some( ( e ) => 'click' === e.type && e.hit ) ) {",
+		"replace": ") {",
+		"why": "a miss after a hit is never run again"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "attempt >= retries",
+		"replace": "attempt > retries",
+		"why": "the retries are bounded"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "\t\t\tawait page.waitForTimeout( retryWaitMs );\n",
+		"replace": "",
+		"why": "a retry waits for the page"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "if ( ! missedOf( mine ).length ||",
+		"replace": "if ( false ||",
+		"why": "a state that hits first time is not run again"
+	},
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "\t\ta.currentTime = 0;\n",
+		"replace": "",
+		"why": "an endless animation is held at its first frame"
+	},
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "\t\ta.pause();\n",
+		"replace": "",
+		"why": "an endless animation is held, not just rewound"
+	},
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "Infinity === a.effect?.getComputedTiming?.().iterations",
+		"replace": "true",
+		"why": "only an endless animation is held"
+	},
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "\t\tawait page.evaluate( holdEndlessAnimations );\n",
+		"replace": "",
+		"why": "readPage holds endless animations before the read"
+	},
+	{
+		"file": "lib/ledger-hover.mjs",
+		"find": "if ( JSON.stringify( under?.look ) === JSON.stringify( before?.look ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a hover look that has not moved is read once more"
+	},
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "\t\tawait page.evaluate( () => document.fonts.ready.then( () => document.fonts.size ) ).catch( () => 0 );\n",
+		"replace": "",
+		"why": "readPage waits for the fonts before the read"
+	},
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "a.timeline === document.timeline && Infinity",
+		"replace": "a instanceof CSSAnimation && Infinity",
+		"why": "an endless animation a script made is held too"
 	}
 ]
