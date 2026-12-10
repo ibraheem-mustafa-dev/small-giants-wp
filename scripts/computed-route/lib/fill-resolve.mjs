@@ -59,23 +59,35 @@ export function contentWidth( st, rec ) {
 // others: the root targets of the surface's other nodes. A root element the node shares with other nodes (a menu half read at
 // the group that also holds the phone, account and bag blocks) holds their glyphs too: the glyphs of the outermost other nodes
 // drawn inside it (each another element, its box inside the root's) are theirs, not this block's.
+// A node that reads only its slots (`draftSlotsOnly`: the right half of a split menu, whose group also holds the phone, account
+// and bag) has no root target: the glyphs it holds are those of the elements its slots read (each less the other nodes' glyphs inside it),
+// summed, and a slot read with no glyph count gives no evidence.
 export function glyphEvidence( { cal, targets = [], readAt = () => null, others = [] } ) {
 	const root = targets.find( ( t ) => '' === ( t.slot ?? '' ) );
 	const inside = ( a, b ) => a && b && a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
-	const sameElement = ( t ) => JSON.stringify( t.finder ?? null ) === JSON.stringify( root.finder ?? null ) && null != root.finder;
-	const own = ( w ) => {
-		const s = readAt( root, w );
+	const sameElement = ( t, of ) => null != of.finder && JSON.stringify( t.finder ?? null ) === JSON.stringify( of.finder );
+	// The glyphs one read holds that no other node's root holds.
+	const ownOf = ( target, w ) => {
+		const s = readAt( target, w );
 		if ( ! s || s.missing ) {
 			return null;
 		}
 		if ( ! Number.isInteger( s.glyphs ) ) {
 			return s;
 		}
-		const kids = others.filter( ( t ) => ! sameElement( t ) ).map( ( t ) => readAt( t, w ) ).filter( ( k ) => k && ! k.missing && Number.isInteger( k.glyphs ) && k.rect && inside( k.rect, s.rect ) );
+		const kids = others.filter( ( t ) => ! sameElement( t, target ) ).map( ( t ) => readAt( t, w ) ).filter( ( k ) => k && ! k.missing && Number.isInteger( k.glyphs ) && k.rect && inside( k.rect, s.rect ) );
 		const outer = kids.filter( ( k ) => ! kids.some( ( o ) => o !== k && inside( k.rect, o.rect ) && ! inside( o.rect, k.rect ) ) );
 		return { ...s, glyphs: s.glyphs - outer.reduce( ( n, k ) => n + k.glyphs, 0 ) };
 	};
-	const drawn = root ? CONTENT_WIDTHS.map( own ).filter( Boolean ) : [];
+	const slots = targets.filter( ( t ) => '' !== ( t.slot ?? '' ) );
+	const own = ( w ) => {
+		if ( root ) {
+			return ownOf( root, w );
+		}
+		const reads = slots.map( ( t ) => ownOf( t, w ) ).filter( Boolean );
+		return reads.length ? { glyphs: reads.reduce( ( n, s ) => n + s.glyphs, 0 ) } : null; // a read with no count sums to NaN: no evidence
+	};
+	const drawn = root || slots.length ? CONTENT_WIDTHS.map( own ).filter( Boolean ) : [];
 	if ( ! drawn.length || drawn.some( ( s ) => ! Number.isInteger( s.glyphs ) || s.glyphs > 0 ) ) {
 		return {};
 	}

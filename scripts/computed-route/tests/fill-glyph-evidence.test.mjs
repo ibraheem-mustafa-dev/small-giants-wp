@@ -61,3 +61,25 @@ test( 'MUST FAIL: the page read counts glyphs and Fill adds their evidence to th
 	assert.match( src( 'lib/fill-resolve.mjs' ), /Object\.assign\( drawn, glyphEvidence\( \{ cal, targets: rec\.targets,/ );
 	assert.match( src( 'lib/fill-resolve.mjs' ), /others: st\.nodes\.filter\( \( r \) => r !== rec \)\.map\( \( r \) => r\.targets\.find\( \( t \) => '' === t\.slot \) \)/ );
 } );
+
+// The right half of a split menu is `draftSlotsOnly` (lib/skeleton-propose.mjs): it has no root target, only its slots (the
+// group that also holds the phone, account and bag, and the Help link), so its own caret is absent when those slot reads hold
+// no glyph beyond the other blocks' (Eye Care's Help link had no chevron in the draft, EC-056).
+const slotOnly = [ { id: '9:bar', slot: '.sgs-nav-bar-menu__bar', finder: GROUP, scoped: true }, { id: '9:link', slot: '.sgs-nav-bar-menu__link', finder: { tpl: 'Root/36#0' }, scoped: true } ];
+const slotReads = ( bar, link ) => ( t, w ) => ( { '9:bar': { glyphs: bar, rect: box( 900, 500 ), w }, '9:link': link === null ? null : { glyphs: link, rect: box( 900, 60 ), w } }[ t.id ] ?? groupReads()( t, w ) );
+const slotCaret = { [ CARET ]: false, [ `${ CARET } > svg` ]: false };
+
+test( 'MUST FAIL: a slots-only menu half whose slots hold only the other blocks\' glyphs has an absent caret', () => {
+	const evidence = glyphEvidence( { cal: navCal, targets: slotOnly, readAt: slotReads( 3, 0 ), others: others.slice( 1 ) } );
+	assert.deepEqual( evidence, slotCaret );
+	assert.deepEqual( presenceDecisions( { calibration: navCal, schema: { submenuCaret: { type: 'boolean', default: true } }, evidence } ).writes, [ { attr: 'submenuCaret', value: false, merge: 'replace' } ] );
+} );
+
+test( 'negative control: a glyph the other blocks do not hold, a slot read without the count, no slot read and a node with a root target give no evidence', () => {
+	assert.deepEqual( glyphEvidence( { cal: navCal, targets: slotOnly, readAt: slotReads( 3, 1 ), others: others.slice( 1 ) } ), {}, 'a svg in the link is the half\'s own' );
+	assert.deepEqual( glyphEvidence( { cal: navCal, targets: slotOnly, readAt: slotReads( 4, 0 ), others: others.slice( 1 ) } ), {}, 'a fourth svg in the group is the half\'s own' );
+	assert.deepEqual( glyphEvidence( { cal: navCal, targets: slotOnly, readAt: slotReads( 3, undefined ), others: others.slice( 1 ) } ), {} );
+	assert.deepEqual( glyphEvidence( { cal: navCal, targets: slotOnly, readAt: () => null, others } ), {} );
+	assert.deepEqual( glyphEvidence( { cal: navCal, targets: [], readAt: slotReads( 3, 0 ), others } ), {}, 'a node with no target reads nothing' );
+	assert.deepEqual( glyphEvidence( { cal: navCal, targets: [ { id: '9:', slot: '', finder: GROUP } ], readAt: () => null, others } ), {}, 'a root target with no read is no evidence' );
+} );

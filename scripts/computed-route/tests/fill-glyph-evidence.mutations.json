@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "others.filter( ( t ) => ! sameElement( t ) )",
+		"find": "others.filter( ( t ) => ! sameElement( t, target ) )",
 		"replace": "others",
 		"why": "a node on the same element is subtracted, so every shared root reads no glyph"
 	},
@@ -58,5 +58,23 @@
 		"find": "readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], others: st.nodes.filter( ( r ) => r !== rec )",
 		"replace": "readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], others: st.nodes.filter( ( r ) => false )",
 		"why": "Fill passes no other nodes"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "const drawn = root || slots.length ?",
+		"replace": "const drawn = root ?",
+		"why": "a slots-only node (no root target) gives no glyph evidence"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "const reads = slots.map( ( t ) => ownOf( t, w ) ).filter( Boolean );",
+		"replace": "const reads = slots.map( ( t ) => readAt( t, w ) ).filter( ( s ) => s && ! s.missing );",
+		"why": "a slot read inside the shared group keeps the other blocks' glyphs"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "reads.reduce( ( n, s ) => n + s.glyphs, 0 )",
+		"replace": "reads[ 0 ].glyphs",
+		"why": "only the first slot's glyphs count"
 	}
 ]
