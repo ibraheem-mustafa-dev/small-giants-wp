@@ -308,6 +308,47 @@ function heldInside( { cal, rec, node, reads, r, snapshot } ) {
 	return null;
 }
 
+// The value a flat or per-device setting holds at a read width: a tier object falls outwards (mobile to tablet to desktop), as the
+// plugin's media queries do; a box object (one value per side) is not one value and gives undefined.
+const TIER_OF = { 375: [ 'mobile', 'tablet', 'desktop' ], 768: [ 'tablet', 'desktop' ], 1440: [ 'desktop' ] };
+function heldAtWidth( attrValue, width ) {
+	if ( [ 'string', 'number' ].includes( typeof attrValue ) ) {
+		return '' === attrValue ? undefined : attrValue;
+	}
+	if ( attrValue && 'object' === typeof attrValue && Object.keys( attrValue ).every( ( k ) => [ 'desktop', 'tablet', 'mobile' ].includes( k ) ) ) {
+		const v = ( TIER_OF[ width ] ?? [] ).map( ( t ) => attrValue[ t ] ).find( ( x ) => [ 'string', 'number' ].includes( typeof x ) && '' !== x );
+		return v;
+	}
+	return undefined;
+}
+
+// The setting this instance already holds that paints a resting row's property on another part reading the row's draft element,
+// with the value the draft states at every width it states: { attr, slot }, or null. One draft element is drawn by two nested
+// parts of the block (a list item and its link, the draft's one link row): the setting Fill wrote for the property sits on the
+// part calibration places it on, and the row of the other part, which no setting paints, would be a second rule drawing the
+// same property again on the same box (the doubled padding of a list's rows, EC-040). The setting must be a candidate of the
+// property by the framework DB (`candidates`: a block-axis padding setting is no home for a side padding), be set, and be
+// calibrated on that other part; a setting holding a per-side object, or another value, holds nothing here.
+function heldAlongside( { cal, rec, node, reads, r, db } ) {
+	if ( r.row.state ) {
+		return null;
+	}
+	const prop = canonicalName( r.row.property );
+	const stated = Object.entries( statedValues( r.row ) );
+	if ( 0 === stated.length ) {
+		return null;
+	}
+	const homes = new Set( candidates( db, rec.name, prop, null ).map( ( c ) => c.attr_name ) );
+	for ( const t of rec.targets.filter( ( x ) => x.id !== r.target.id && oneElement( reads, x, r.target ) ) ) {
+		const hit = Object.entries( cal?.settings || {} ).find( ( [ attr, c ] ) => homes.has( attr ) && ! c.state && ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( String( p ?? '' ).split( '::' )[ 0 ] ) === LOOSE( t.slot ) ) &&
+			stated.every( ( [ w, v ] ) => sameCanonical( prop, heldAtWidth( node.attributes?.[ attr ], Number( w ) ), v ) ) );
+		if ( hit ) {
+			return { attr: hit[ 0 ], slot: t.slot };
+		}
+	}
+	return null;
+}
+
 const rangeText = ( [ lo, hi ] ) => ( Infinity === hi ? ( 0 === lo ? 'every width' : `${ lo }px and up` ) : `${ lo }-${ hi - 1 }px` );
 
 // The padding sides of an element's border box, by the axis they take size from.
@@ -439,6 +480,14 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const inside = heldInside( { cal, rec, node, reads, r, snapshot } );
 			if ( inside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inside.attr } paints it on ${ inside.slot }, which ${ inside.same ? 'reads the same draft element' : 'sits inside it and holds the same value' }` } );
+				continue;
+			}
+			// A resting row on a part another part of the block reads as the same draft element, whose setting this instance holds at the
+			// draft's value (Fill wrote it on that other part): the row is settled as written there, not drawn again as a rule here.
+			const alongside = heldAlongside( { cal, rec, node, reads, r, db } );
+			if ( alongside ) {
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ alongside.attr } holds it on ${ alongside.slot }, which reads the same draft element at the same value` } );
+				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ r.target.slot || 'the root' } and ${ alongside.slot } read one draft element; ${ alongside.attr } holds it on ${ alongside.slot }, not written again on ${ r.target.slot || 'the root' }` );
 				continue;
 			}
 			// A resting paint, box or type row on a part an inner part of the block reads as the same draft element: the inner part is

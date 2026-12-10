@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/skeleton-write-units.mjs", "find": "colourOf( l ) !== firstColour ?", "replace": "false ?", "why": "no link holds its own colour, so the third link is painted the first link's colour" },
+	{ "file": "lib/skeleton-write-units.mjs", "find": "'' !== colourOf( l ) && colourOf( l ) !== firstColour", "replace": "colourOf( l ) !== firstColour", "why": "a link that declares no colour is read as differing from the first link's" },
+	{ "file": "lib/skeleton-write-units.mjs", "find": ".replace( /\\s+/g, '' ).toLowerCase();\n\t\tconst firstColour", "replace": ".replace( /\\s+/g, '' );\n\t\tconst firstColour", "why": "one colour in two spellings is two colours" },
+	{ "file": "lib/skeleton-facts.mjs", "find": "'colour-text' === props[ k ].role", "replace": "'colour-none' === props[ k ].role", "why": "the list block's item colour key is never found, so no item holds a colour" }
+]

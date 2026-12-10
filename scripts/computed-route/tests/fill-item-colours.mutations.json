@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-item-colours.mjs", "find": "return { ...it, [ key ]: hit ? hit.value : toHex( c ) };", "replace": "return { ...it, [ key ]: v };", "why": "the draft's spelling is kept, so the colour is no token and no one hex" },
+	{ "file": "lib/fill-item-colours.mjs", "find": "const hit = snapshot?.palette ? snapColour( toHex( c ), snapshot ) : null;", "replace": "const hit = null;", "why": "a colour a palette token carries is written as a hex" },
+	{ "file": "lib/fill-item-colours.mjs", "find": "if ( ! c || 0 === c.a ) {", "replace": "if ( ! c ) {", "why": "a transparent colour is written as an item colour" },
+	{ "file": "lib/fill-item-colours.mjs", "find": "if ( snapshot?.palette?.some( ( t ) => t.slug === v ) ) {", "replace": "if ( false ) {", "why": "a token already written is listed as no colour" }
+]

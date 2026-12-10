@@ -82,6 +82,7 @@ import { heldBandWrites } from './lib/fill-held-band.mjs';
 import { bandSetting } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
 import { listContentWrites, logicReader, applyChildren, markItemChildren } from './lib/fill-list-content.mjs';
+import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
@@ -419,6 +420,11 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...listed.unmapped );
 		result.handover.push( ...listed.handover );
 		result.notes.push( ...listed.notes );
+		// An item's own text colour propose gave (a link painted its own colour) is written as the site's palette token or hex (lib/fill-item-colours.mjs).
+		const itemColours = itemTextColourWrites( { nodes, flat, refOf, db, snapshot } );
+		result.writes.push( ...itemColours.writes );
+		result.unmapped.push( ...itemColours.unmapped );
+		result.notes.push( ...itemColours.notes );
 		// RC12: the SVG the draft's code injects into an element (the skeleton inventory's per-width read), through the
 		// block's SVG content or inline SVG setting (lib/fill-injected-svg.mjs).
 		const injected = injectedSvgWrites( { nodes, flat, refOf, inventory, db, draftFolder, rootComponent: intakeParts.rootComponent, records: intakeParts.records } );

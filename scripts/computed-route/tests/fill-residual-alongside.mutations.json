@@ -1,0 +1,8 @@
+[
+	{"file": "lib/fill-residual-css.mjs", "find": "const alongside = heldAlongside( { cal, rec, node, reads, r, db } );", "replace": "const alongside = null;", "why": "the link's padding is written again as a rule beside the item setting that holds it"},
+	{"file": "lib/fill-residual-css.mjs", "find": "homes.has( attr ) && ! c.state", "replace": "! c.state", "why": "a setting that is no home of the property (block-axis padding for a side) holds it"},
+	{"file": "lib/fill-residual-css.mjs", "find": "x.id !== r.target.id && oneElement( reads, x, r.target ) ) ) {", "replace": "x.id !== r.target.id ) ) {", "why": "a setting on a part reading another draft element holds the row"},
+	{"file": "lib/fill-residual-css.mjs", "find": "stated.every( ( [ w, v ] ) => sameCanonical( prop, heldAtWidth(", "replace": "stated.some( ( [ w, v ] ) => sameCanonical( prop, heldAtWidth(", "why": "a setting that matches at one width holds a row that differs at another"},
+	{"file": "lib/fill-residual-css.mjs", "find": "768: [ 'tablet', 'desktop' ]", "replace": "768: [ 'tablet' ]", "why": "a tier left unset does not fall outwards to desktop"},
+	{"file": "lib/fill-residual-css.mjs", "find": "function heldAlongside( { cal, rec, node, reads, r, db } ) {\n\tif ( r.row.state ) {\n\t\treturn null;\n\t}", "replace": "function heldAlongside( { cal, rec, node, reads, r, db } ) {", "why": "a hover row is settled by the resting setting"}
+]

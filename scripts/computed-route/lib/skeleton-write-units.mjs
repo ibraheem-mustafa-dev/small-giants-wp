@@ -5,7 +5,7 @@
 // The factory takes the writer's shared context (`ctx`) after the row book (lib/skeleton-write-record.mjs) is in `ctx.w`.
 import { brandOwnsAddress } from './brand-registry.mjs';
 import { linkWrite } from './draft-link.mjs';
-import { isMarker } from './skeleton-rules.mjs';
+import { isMarker, declared } from './skeleton-rules.mjs';
 import { finish, W } from './skeleton-classify.mjs';
 import { itemSlots, drawnSvgParts } from './skeleton-part-slots.mjs';
 import { markerPart, markerSlotAt, itemSlotAt, markerSettingsFrom, ordinal, glyph } from './fill-list-marker.mjs';
@@ -285,18 +285,24 @@ export function makeUnits( ctx ) {
 		const li = facts.listItem;
 		const handover = [];
 		const rowOf = new Map( ( rows || [] ).map( ( it ) => [ it.row, it ] ) );
+		// An item's own text colour (the list block's item key of role `colour-text`): a link that declares a colour other than the
+		// first link's holds it on its item, so the list's one text colour (read from the first link) never paints it. A link that
+		// declares none takes its parent's, which is the first link's too.
+		const colourOf = ( l ) => String( declared( l ).color ?? '' ).replace( /\s+/g, '' ).toLowerCase();
+		const firstColour = colourOf( els.find( ( l ) => ! removedBy( l ) ) ?? {} );
 		const items = els.filter( ( l ) => ! removedBy( l ) ).map( ( l ) => {
 			// A row of text (not a link): its one piece of text, the marker the list draws for it left out.
 			const it = rowOf.get( l );
 			if ( it ) {
 				return { [ li.text ]: it.text };
 			}
+			const own = li.textColour && '' !== colourOf( l ) && colourOf( l ) !== firstColour ? { [ li.textColour ]: String( declared( l ).color ).trim() } : {};
 			const kind = kindOfLink( l );
 			const href = l.attrs?.href || '';
 			const real = href && '#' !== href;
 			if ( kind ) {
 				const owner = facts.brands.find( ( b ) => b.slug === kind );
-				return { [ li.text ]: '', [ li.siteInfoSource ]: kind, ...( real && li.siteInfoLink && ! ( owner && brandOwnsAddress( owner, href ) ) ? { [ li.siteInfoLink ]: true } : {} ) };
+				return { [ li.text ]: '', [ li.siteInfoSource ]: kind, ...( real && li.siteInfoLink && ! ( owner && brandOwnsAddress( owner, href ) ) ? { [ li.siteInfoLink ]: true } : {} ), ...own };
 			}
 			// The draft's destination as a site address (lib/draft-link.mjs): a draft route is never written as it stands.
 			const r = siteLink( href, l );
@@ -307,7 +313,7 @@ export function makeUnits( ctx ) {
 			out.handover && handover.push( out.handover );
 			const said = itemText( l );
 			handover.push( ...said.handover );
-			return { [ li.text ]: said.text, ...( null !== out.value ? { [ li.url ]: out.value } : {} ) };
+			return { [ li.text ]: said.text, ...( null !== out.value ? { [ li.url ]: out.value } : {} ), ...own };
 		} );
 		const C = {};
 		const ev = ( b, kind, w, text ) => ( C[ b ] ||= { block: b, evidence: [] } ).evidence.push( { kind, w, text } );
