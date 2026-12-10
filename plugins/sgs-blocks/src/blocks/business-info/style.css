@@ -457,7 +457,8 @@
 }
 
 /* The bar attached under the map (mapAddressBar): the address at the left, the Directions link at the right. It takes the
-   block's text colour and type; the line above it is a tint of that colour. */
+   block's text colour and type (the block's typography settings reach the address and the link); the line above the bar is a
+   tint of that colour. */
 .sgs-business-map__bar {
 	display: flex;
 	flex-wrap: wrap;
@@ -475,10 +476,7 @@
 .sgs-business-map__directions {
 	margin-left: auto;
 	color: inherit;
-	font-size: 0.875em;
-	letter-spacing: 0.08em;
 	text-decoration: none;
-	text-transform: uppercase;
 	border-bottom: 1px solid currentColor;
 	white-space: nowrap;
 }

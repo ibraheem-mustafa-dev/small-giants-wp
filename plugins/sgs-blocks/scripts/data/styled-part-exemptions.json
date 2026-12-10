@@ -253,6 +253,12 @@
       "block": "trust-bar",
       "part": "^badge-label$",
       "reason": "The block.json element `label` (labelColour, labelFontSize, labelFontWeight and the rest of the text cluster) paints both class names the badge text wears: render.php prints the same rule for `.sgs-trust-bar__label` and `.sgs-trust-bar__badge-label` ($label_sel, and sgs_text_states_css on `__badge-label`). The part has its settings; the detector cannot match `badge-label` to `label` because `label` is a generic word."
+    },
+    {
+      "id": "business-info-map-address-bar",
+      "block": "business-info",
+      "part": "^(bar|directions)$",
+      "reason": "The address bar under the map (mapAddressBar, Spec 02 FR-2-8) draws a fixed frame: spacing around the address and a hairline above it in the text colour, and a hairline under the Directions link. It is on only when a site turns the setting on. Its own colour, spacing and border settings are parked until a draft's bar differs from this frame; the block's typography settings already reach the address and the link."
     }
   ],
   "parts_width_ok": {
