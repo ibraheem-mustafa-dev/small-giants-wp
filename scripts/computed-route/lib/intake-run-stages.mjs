@@ -184,15 +184,15 @@ export const STAGES = [
 		const c = collapseFlags( f.rows );
 		return { flags: c.rows, collapse: { flags: [ c.before, c.after ] }, gaps: f.gaps, note: `${ c.before } flags, ${ c.after } after collapsing` };
 	} ],
+	// The result is the saved one when the draft, census, flags, visits, replay file and defect code are the saved run's
+	// (lib/intake-defects-store.mjs); otherwise the two passes run and their result is saved.
 	[ 'draft defects', async ( job, ctx, log ) => {
-		const { twoPassDefects, defectReviewRows } = await import( './intake-run-defects.mjs' );
+		const { runDefectsStage } = await import( './intake-run-defects.mjs' );
+		const { defectsStage } = await import( './intake-defects-store.mjs' );
 		const c = ctx.censusFull;
-		const d = await twoPassDefects( { folder: job.folder, entry: job.entry, harPath: job.harPath, census: { rows: c.rows, sources: c.sources }, visits: ctx.visits.census, widths: job.widths, flags: ctx.flagRows ?? null, log } );
-		ctx.notDefects = d.notDefects;
-		return {
-			draftDefects: defectReviewRows( d ), notDefects: d.notDefects, passes: d.passes, gaps: d.gaps, blocked: d.blocked,
-			note: `${ d.rows.length } defects in ${ d.groups.length } groups, ${ d.notDefects.length } not defects; pass A ${ ( d.passes.a.ms / 1000 ).toFixed( 1 ) }s, pass B ${ ( d.passes.b.ms / 1000 ).toFixed( 1 ) }s`,
-		};
+		const out = await defectsStage( { job, census: { rows: c.rows, sources: c.sources }, flags: ctx.flagRows ?? null, visits: ctx.visits.census, log, runStage: runDefectsStage } );
+		ctx.notDefects = out.notDefects;
+		return out;
 	} ],
 	// FR-48-25 and FR-48-29: the inventory re-derived from the census, its timer and frame writers sampled per width, a
 	// dead-code verdict of the draft defects marking its record, and Claude Design's copies diffed (lib/intake-inventory.mjs).

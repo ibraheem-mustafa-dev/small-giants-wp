@@ -77,3 +77,14 @@ export function defectReviewRows( { rows, groups } ) {
 		};
 	} );
 }
+
+// The draft-defect stage's result for the intake worker (lib/intake-run-stages.mjs): the two passes over `census`
+// ({ rows, sources }), the review rows and the not-defect verdicts, and a note naming the times. This is what
+// lib/intake-defects-store.mjs saves and reuses, so everything the stage returns is made here.
+export async function runDefectsStage( { folder, entry, harPath, census, visits, widths, flags, log } ) {
+	const d = await twoPassDefects( { folder, entry, harPath, census, visits, widths, flags, log } );
+	return {
+		draftDefects: defectReviewRows( d ), notDefects: d.notDefects, passes: d.passes, gaps: d.gaps, blocked: d.blocked,
+		note: `${ d.rows.length } defects in ${ d.groups.length } groups, ${ d.notDefects.length } not defects; pass A ${ ( d.passes.a.ms / 1000 ).toFixed( 1 ) }s, pass B ${ ( d.passes.b.ms / 1000 ).toFixed( 1 ) }s`,
+	};
+}

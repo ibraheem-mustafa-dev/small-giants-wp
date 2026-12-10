@@ -25,7 +25,7 @@
 import fs from 'fs';
 import { workerCeiling } from './worker-pool.mjs';
 import path from 'path';
-import { spawnSync } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import { openDb, attrRow } from './db.mjs';
@@ -138,6 +138,31 @@ export function prepareLooks( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO
 		log( `look builder: ${ failures.get( keyOf( b ) ) }` );
 	} );
 	return sgs.filter( ( b ) => failures.has( keyOf( b ) ) );
+}
+
+// prepareLooks started early and without waiting: the builder runs beside whatever the caller does next (the intake
+// command's draft-defect pass, which needs no look), so the blocks' looks are built or confirmed current by the time
+// prepareLooks asks. It builds exactly what prepareLooks would (the same builder, snapshot and shop flag) with at most
+// `jobs` workers (default 4, so the browsers beside it keep their room), and does not mark a block checked or failed: the
+// prepareLooks that follows still does that, finds the looks current and retries any block the builder could not build.
+// Resolves with the builder's exit code, or null when nothing was started (no build, no snapshot, no sgs block); never
+// rejects. `start` stands in for spawn (tests).
+export function prepareLooksAhead( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO, build = lookBuildOn(), start = spawn, jobs = Math.min( 4, lookJobs() ) } = {} ) {
+	const snapshot = path.join( repo, 'sites', String( client ), 'theme-snapshot.json' );
+	const sgs = [ ...new Set( blocks ) ].filter( ( b ) => ! checked.has( `${ dir }|${ client }|${ b }` ) && /^sgs\//.test( b ) );
+	if ( ! build || ! client || ! sgs.length || ! fs.existsSync( snapshot ) ) {
+		return Promise.resolve( null );
+	}
+	const shop = runsShop( client, repo ) ? [ '--woocommerce' ] : [];
+	return new Promise( ( done ) => {
+		try {
+			const child = start( 'python', [ BUILDER, '--snapshot', snapshot, '--site', client, '--out', dir, '--blocks', sgs.join( ',' ), '--jobs', String( Math.max( 1, Math.min( sgs.length, jobs ) ) ), ...shop ], { cwd: REPO, stdio: 'ignore' } );
+			child.on( 'error', () => done( null ) );
+			child.on( 'close', ( code ) => done( code ) );
+		} catch {
+			done( null );
+		}
+	} );
 }
 
 // The block's site look for the client (sites/<client>/theme-snapshot.json), built (or confirmed current) by the builder
