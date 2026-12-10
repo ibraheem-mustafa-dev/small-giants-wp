@@ -131,7 +131,7 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
 	// eslint-disable-next-line no-new-func
-	const { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement } = new Function( `${ paintSrc }; return { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement };` )();
+	const { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement, tplKeyOf } = new Function( `${ paintSrc }; return { textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, paintElement, iconShape, partElement, tplKeyOf };` )();
 	const el = resolve( finder );
 	if ( ! el ) {
 		return { missing: true };
@@ -158,6 +158,12 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	const LAYOUT = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'justify-content', 'align-items' ];
 	const layoutEl = layoutElement( el );
 	const lcs = getComputedStyle( layoutEl );
+	let layoutKey = null;
+	try {
+		layoutKey = layoutEl.dataset?.dcTpl && layoutEl.closest( '.sc-host' ) ? tplKeyOf( layoutEl ) : null;
+	} catch ( e ) {
+		layoutKey = null;
+	}
 	// The layout element's in-flow rendered items (`layoutChildren`): each child element with a box that is not absolutely
 	// or fixed positioned, each painting ::before and ::after layer in flow (content not none, display not none), and each
 	// run of painted text between them (a flex or grid container wraps it in one anonymous item). A display: contents
@@ -562,6 +568,9 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 		pseudo,
 		layoutDisplay: lcs.display,
 		layoutChildren,
+		// The draft runtime's key of the element that lays the children out (tplKeyOf), when it is a stamped draft element: Solve
+		// compares a layout row's draft with the live part only where this is the element the origin map names for that part.
+		...( layoutKey ? { layoutKey } : {} ),
 		...( run ? {} : { passThrough } ),
 		...( bare ? { bare } : {} ),
 		// Where the text properties were read (paint.mjs::textCarrier): `own` text the pair holds or lays out itself,

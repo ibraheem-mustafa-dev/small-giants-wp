@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/solve-carrier.mjs",
+		"find": "d.layoutKey === expected ) {",
+		"replace": "false ) {",
+		"why": "a width that reads the element the origin map names is dropped too"
+	},
+	{
+		"file": "lib/solve-carrier.mjs",
+		"find": "'' === ( g.path ?? '' ) || ! LAYOUT_PROPS.includes( g.prop ) || g.pseudo ? null",
+		"replace": "! LAYOUT_PROPS.includes( g.prop ) || g.pseudo ? null",
+		"why": "a root path, which compares a wrapper and its inner band as one layout, is filtered too"
+	},
+	{
+		"file": "lib/solve-carrier.mjs",
+		"find": "'' === ( g.path ?? '' ) || ! LAYOUT_PROPS.includes( g.prop ) || g.pseudo ? null",
+		"replace": "'' === ( g.path ?? '' ) || g.pseudo ? null",
+		"why": "a paint property is filtered as a layout row"
+	},
+	{
+		"file": "lib/solve-carrier.mjs",
+		"find": "! d.layoutKey || d.layoutKey === expected",
+		"replace": "d.layoutKey === expected",
+		"why": "a snapshot with no key counts as another element"
+	},
+	{
+		"file": "lib/solve-carrier.mjs",
+		"find": "( g.walkerStates && ! g.walkerStates.includes( run.state ) ) || ",
+		"replace": "",
+		"why": "a run in a state the group does not map is read"
+	},
+	{
+		"file": "lib/solve-carrier.mjs",
+		"find": "if ( ! expected ) {",
+		"replace": "if ( false ) {",
+		"why": "a part the origin map does not name is filtered against nothing"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "const otherWidths = otherCarrierWidths( report, g, draftKeys );",
+		"replace": "const otherWidths = [];",
+		"why": "Solve never drops the widths that read another element"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "if ( otherWidths.length && ! Object.keys( perWidth ).length ) {",
+		"replace": "if ( false ) {",
+		"why": "a group left with no draft value is still resolved"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "heldBy, owned: decidedByRef( { repo: REPO, client, surface } ), draftKeys: draftKeysByRef( { repo: REPO, client, surface } ) };",
+		"replace": "heldBy, owned: decidedByRef( { repo: REPO, client, surface } ) };",
+		"why": "Solve is never given the origin map's keys"
+	},
+	{
+		"file": "lib/solve-loop-body.mjs",
+		"find": "[ ref, { '': o.tpl, ...( o.slots || {} ) } ] ) );",
+		"replace": "[ ref, { ...( o.slots || {} ) } ] ) );",
+		"why": "a node's own root element is not named"
+	},
+	{
+		"file": "lib/solve-loop-body.mjs",
+		"find": ".filter( ( [ , o ] ) => o?.tpl ).map( ( [ ref, o ] ) => [ ref, { '': o.tpl",
+		"replace": ".map( ( [ ref, o ] ) => [ ref, { '': o.tpl",
+		"why": "a node with no draft element is listed"
+	}
+]

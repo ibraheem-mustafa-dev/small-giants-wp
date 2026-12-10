@@ -1,6 +1,8 @@
 // Where a pair's properties are painted, for draft-live-walk.mjs's in-page collectors: collect.mjs::collectPair and
 // hoverStyles rebuild these from PAINT_SRC, so each function is self-contained.
 
+import { tplKeyOf } from './collect.mjs';
+
 // Properties read from the element that lays out the pair's children (layoutElement), not the pair's element.
 export const LAYOUT_PROPS = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'justify-content', 'align-items' ];
 
@@ -366,4 +368,4 @@ export function partElement( el, slot, prefix ) {
 }
 
 // The source collectPair and hoverStyles rebuild their paint helpers from.
-export const PAINT_SRC = [ paintElement, textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, lineRows, iconShape, partElement ].map( ( f ) => f.toString() ).join( ';\n' );
+export const PAINT_SRC = [ paintElement, textCarrier, paintedDecoration, decoratedElement, layoutElement, textRun, groupBox, lineRows, iconShape, partElement, tplKeyOf ].map( ( f ) => f.toString() ).join( ';\n' );

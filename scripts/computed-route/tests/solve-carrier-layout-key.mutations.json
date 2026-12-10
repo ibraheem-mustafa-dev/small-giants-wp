@@ -1,0 +1,26 @@
+[
+	{
+		"file": "../parity/lib/collect.mjs",
+		"find": "...( layoutKey ? { layoutKey } : {} ),",
+		"replace": "",
+		"why": "the snapshot never names the layout element"
+	},
+	{
+		"file": "../parity/lib/collect.mjs",
+		"find": "layoutKey = layoutEl.dataset?.dcTpl && layoutEl.closest( '.sc-host' ) ? tplKeyOf( layoutEl ) : null;",
+		"replace": "layoutKey = tplKeyOf( el );",
+		"why": "the key names the pair's own element, not the one that lays the children out"
+	},
+	{
+		"file": "../parity/lib/collect.mjs",
+		"find": "layoutKey = layoutEl.dataset?.dcTpl && layoutEl.closest( '.sc-host' ) ? tplKeyOf( layoutEl ) : null;",
+		"replace": "layoutKey = 'Root/0#0';",
+		"why": "a clone page, with no draft hosts, carries a key"
+	},
+	{
+		"file": "../parity/lib/paint.mjs",
+		"find": "iconShape, partElement, tplKeyOf ]",
+		"replace": "iconShape, partElement ]",
+		"why": "the in-page helper source leaves tplKeyOf out, so the read cannot name the element"
+	}
+]

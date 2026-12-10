@@ -24,6 +24,13 @@ export function decidedByRef( { repo, client, surface } ) {
 	return Object.fromEntries( Object.entries( origin ).filter( ( [ , o ] ) => o?.decided && 'object' === typeof o.decided ).map( ( [ ref, o ] ) => [ ref, o.decided ] ) );
 }
 
+// The draft element the origin map names for each live part ({ ref: { slot path: draft instance key } }, the block's root under ''):
+// the element Solve's layout rows are read against (lib/solve-carrier.mjs). {} with no map.
+export function draftKeysByRef( { repo, client, surface } ) {
+	const origin = readJson( path.join( repo, 'sites', client, 'build', `${ surface }.origin.json` ) ) || {};
+	return Object.fromEntries( Object.entries( origin ).filter( ( [ , o ] ) => o?.tpl ).map( ( [ ref, o ] ) => [ ref, { '': o.tpl, ...( o.slots || {} ) } ] ) );
+}
+
 // { loopBody, note }: loopBody is the hop's ctx.loopBody callback, or null with `note` naming the missing input. repo: the
 // checkout; client, surface: the run's; draftIndex: surfaces.json's `draftIndex` for the surface; readFacts( client ): the
 // fact record (loadFacts, which refuses an invalid or stale record).

@@ -37,7 +37,8 @@ import { surfaceStateCheck } from './lib/state-live.mjs';
 import { loadReasons, refusalsFor } from './lib/state-map-io.mjs';
 import { walkerLintFault } from './lib/walker-lint.mjs';
 import { hopCanvasSettable } from './lib/cite-emission.mjs';
-import { solveLoopBody, decidedByRef } from './lib/solve-loop-body.mjs';
+import { solveLoopBody, decidedByRef, draftKeysByRef } from './lib/solve-loop-body.mjs';
+import { otherCarrierWidths } from './lib/solve-carrier.mjs';
 import { solveLoop } from './lib/solve-loop.mjs';
 import { nothingCompared, uncomparedWidths } from './lib/solve-compared.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
@@ -254,7 +255,7 @@ export function unpaintedBorder( report, g ) {
 	return { gap: 'not-painted', detail: `the draft has no ${ m[ 1 ] } border (${ measured.map( ( w ) => `${ widths[ w ] } ${ styles[ w ] || '' }`.trim() + '@' + w ).join( ', ' ) }): its ${ g.prop } is currentColor and paints nothing` };
 }
 
-export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null, heldBy = {}, owned = {} } ) {
+export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null, heldBy = {}, owned = {}, draftKeys = {} } ) {
 	const { groups, stateConflict, content } = writableGroups( report, stateMap, refused );
 	const writes = [];
 	const gaps = {};
@@ -290,6 +291,17 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 			continue;
 		}
 		const { perWidth, fontPx, declared, held } = draftValues( report, g.pair, g.prop, 'hover' === g.state, g.walkerStates, g.pseudo );
+		// A layout row whose draft element is not the one the origin map names for the live part says nothing about that part's
+		// setting (lib/solve-carrier.mjs): those widths leave the draft's values, and a group left with none is no answer.
+		const otherWidths = otherCarrierWidths( report, g, draftKeys );
+		otherWidths.forEach( ( w ) => {
+			delete perWidth[ w ];
+			delete declared[ w ];
+		} );
+		if ( otherWidths.length && ! Object.keys( perWidth ).length ) {
+			gaps[ g.key ] = { gap: 'other-element', detail: `the draft's ${ g.prop } at ${ otherWidths.join( ', ' ) } is read on another element than the one the origin map names for ${ g.path }` };
+			continue;
+		}
 		const unpainted = unpaintedBorder( report, g );
 		if ( unpainted ) {
 			gaps[ g.key ] = unpainted;
@@ -536,7 +548,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	console.log( `solve ${ surface }: ${ loopNote }` );
 	// The properties Fill left to a block above, per walker pair (lib/fill-config.mjs::liveReads `held`).
 	const heldBy = Object.fromEntries( ( ( await import( pathToFileURL( walker ).href ) ).default.pairs || [] ).filter( ( p ) => p.held ).map( ( p ) => [ p.name, p.held ] ) );
-	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy, owned: decidedByRef( { repo: REPO, client, surface } ) };
+	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy, owned: decidedByRef( { repo: REPO, client, surface } ), draftKeys: draftKeysByRef( { repo: REPO, client, surface } ) };
 	const added = addRefs( tree, surface );
 	writeTree( treeFile, tree );
 	const refused = refusalsFor( loadReasons(), client, surface );
