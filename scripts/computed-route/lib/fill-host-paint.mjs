@@ -1,4 +1,4 @@
-// What a surface mounted inside another surface inherits from the place it is mounted (Spec 48 FR-48-116). A header's mega
+// What a surface mounted inside another surface inherits from the place it is mounted (Spec 48 FR-48-117). A header's mega
 // panel is its own surface, Filled alone, but the clone renders it inside the header's menu block, so an inherited text property
 // (font, size, weight, tracking, case, colour, line height) reaches the panel from the header's own containers. Fill judged the
 // panel's draft values against the theme, so a value equal to the theme (`text-transform: none`) was left unwritten while the

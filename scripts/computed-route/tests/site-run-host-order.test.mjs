@@ -1,4 +1,4 @@
-// FR-48-116: a header's mega panel is Filled after the header, which saves what reaches a panel mounted in its menu. The pool
+// FR-48-117: a header's mega panel is Filled after the header, which saves what reaches a panel mounted in its menu. The pool
 // takes its list in order, so the hosts go first (a panel waiting on its host never holds the worker the host needs), and a gate
 // holds each panel until its host's pass has ended.
 import test from 'node:test';

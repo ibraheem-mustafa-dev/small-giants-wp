@@ -1,4 +1,4 @@
-// FR-48-116: a block above a node can restyle the child blocks placed in it (sgs/mega-panel's columns style prints an uppercase
+// FR-48-117: a block above a node can restyle the child blocks placed in it (sgs/mega-panel's columns style prints an uppercase
 // eyebrow preset on every sgs/heading directly inside a mega group). The site look of the block above marks the property its
 // stylesheet declares on the child's element as `_own:<property>`; lib/fill-parent-preset.mjs reads it as the `parent-preset` baseline
 // of a node whose chain of blocks below that ancestor is the look path's chain. The Indus mega-trade case: a group heading the draft

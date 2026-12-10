@@ -1,4 +1,4 @@
-// What a block above a node paints on its text (Spec 48 FR-48-116). A block's stylesheet can restyle the child blocks placed in
+// What a block above a node paints on its text (Spec 48 FR-48-117). A block's stylesheet can restyle the child blocks placed in
 // it: sgs/mega-panel's columns style prints an eyebrow preset (uppercase, mono, tracked, muted) on every sgs/heading directly inside
 // a mega group (includes/mega-panel-eyebrow-css.php), at a specificity between the heading's unset look and its own setting. Fill
 // judged a heading's draft value against the heading's own look, so a draft `text-transform: none` equal to that look was left

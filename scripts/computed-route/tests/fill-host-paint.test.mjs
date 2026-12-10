@@ -1,4 +1,4 @@
-// FR-48-116: a surface mounted inside another surface (a header's mega panel, rendered inside the header's menu block) is judged
+// FR-48-117: a surface mounted inside another surface (a header's mega panel, rendered inside the header's menu block) is judged
 // against what the host passes to it, not against the theme (lib/fill-host-paint.mjs). The header Fill saves what reaches a
 // panel in each menu block; the panel's Fill reads it as the `host` baseline of its top nodes.
 import test from 'node:test';
