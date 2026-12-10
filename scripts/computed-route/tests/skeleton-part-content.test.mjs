@@ -155,3 +155,30 @@ test( 'negative control: with no item field holding the sentence, title and desc
 test( 'negative control: an item field no part is named for (a step\'s icon) pairs nothing', () => {
 	assert.equal( Object.values( read( pair( steps(), STEPS, { steps: [ { icon: FIRST } ] } ) ) ).includes( 'Root/4#0' ), false );
 } );
+
+// A card of a title over a subtitle: the list pass writes a count beside the name into the subtitle key (item-roles.json
+// `takesUnmatched`), so the pairing pairs the element printing it with the subtitle part too (the clone's count had the block's
+// default size and colour where the draft sets its own, because the pairing left the count with no part).
+const BRAND_CARD = cal( { '': at( 'div', { width: '400px' } ), '.x__title': at( 'span' ), '.x__subtitle': at( 'span' ), '.x__no-image-label': at( 'span' ) }, {} );
+const brand = ( countField, x = {} ) => el( 'Root/1#0', 'div', [ el( 'Root/2#0', 'span', [], { words: 'Ray-Ban', field: 'name' } ), el( 'Root/3#0', 'span', [], { words: '48 frames', field: countField, ...x } ) ], { w: 400 } );
+
+test( 'MUST FAIL: a count printed beside a name is the subtitle part\'s content, as the list pass writes it', () => {
+	assert.deepEqual( read( pair( brand( 'count' ), BRAND_CARD ) ), { '.x__title': 'Root/2#0', '.x__subtitle': 'Root/3#0' } );
+} );
+
+test( 'negative control: a field the list pass never puts in the subtitle stays out of it', () => {
+	const only = cal( { '': at( 'div', { width: '400px' } ), '.x__title': at( 'span' ) } );
+	assert.deepEqual( read( pair( brand( 'count' ), only ) ), { '.x__title': 'Root/2#0' }, 'no subtitle part: the count stays with no part' );
+	assert.deepEqual( read( pair( brand( 'url' ), BRAND_CARD ) ), { '.x__title': 'Root/2#0' }, 'an address is never a subtitle' );
+	assert.equal( read( pair( brand( 'frameCount' ), BRAND_CARD ) )[ '.x__subtitle' ], undefined, 'a field with a word of its own is about that word, not the subtitle' );
+	assert.equal( read( pair( brand( 'count' ), BRAND_CARD ) )[ '.x__no-image-label' ], undefined, 'the no-photo label is never the count' );
+} );
+
+test( 'MUST FAIL: takeUnmatched gives the first text field of the unmatched role the open subtitle key, and skips pictures, colours and addresses', async () => {
+	const { takeUnmatched } = await import( '../lib/fill-list-content.mjs' );
+	const keys = [ { key: 'title' }, { key: 'subtitle' } ];
+	assert.deepEqual( takeUnmatched( [ { name: 'count', text: true }, { name: 'price', text: true } ], keys ), { count: 'subtitle' }, 'one key, the first field' );
+	assert.deepEqual( takeUnmatched( [ { name: 'count', text: false }, { name: 'img', image: true, text: true }, { name: 'bg', style: 'color', text: true }, { name: 'href', text: true } ], keys ), {} );
+	assert.deepEqual( takeUnmatched( [ { name: 'count', text: true } ], [ { key: 'title' } ] ), {}, 'no subtitle key' );
+	assert.deepEqual( takeUnmatched( [ { name: 'count', text: true } ], [ { key: 'subtitle', type: 'number' } ] ), {}, 'a key that is no string' );
+} );

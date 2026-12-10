@@ -116,13 +116,25 @@ export function matchFields( fields, keys, { primaryOnly = false } = {} ) {
 	};
 	tier( ( k, role ) => keyRoles( k )[ 0 ] === role );
 	primaryOnly || tier( laterRole );
-	if ( UNMATCHED_ROLE && ! primaryOnly ) {
-		for ( const f of fields.filter( ( x ) => ! ( x.name in map ) && ! x.style && ! x.image && true === x.text && ! fieldRoles( x.name ).some( ( r ) => UNMATCHED_ROLE.skip.has( r ) ) ) ) {
+	primaryOnly || Object.assign( map, takeUnmatched( fields.filter( ( x ) => ! ( x.name in map ) ), keys.filter( ( k ) => ! used.has( k.key ) ) ) );
+	return { map, unmatched: fields.filter( ( f ) => ! ( f.name in map ) ).map( ( f ) => f.name ) };
+}
+
+// The draft fields no key matched by name or role that the unmatched role's key takes (a card's `subtitle`: a count, a price, a
+// tag): each field the draft prints as visible words (`text`), not a picture or a colour, whose roles include none of the role's
+// `skipRoles`, takes an open string key whose primary role is the unmatched role; when several compete for one key the first in
+// draft order wins. fields: [{ name, text, image?, style? }]; keys: the open keys. Returns { field: key }. matchFields' last step,
+// and lib/skeleton-part-content.mjs's for a part whose field plays a role no key of the block matched.
+export function takeUnmatched( fields, keys ) {
+	const map = {};
+	const used = new Set();
+	if ( UNMATCHED_ROLE ) {
+		for ( const f of fields.filter( ( x ) => ! x.style && ! x.image && true === x.text && ! fieldRoles( x.name ).some( ( r ) => UNMATCHED_ROLE.skip.has( r ) ) ) ) {
 			const k = keys.find( ( x ) => ! used.has( x.key ) && ( null == x.type || 'string' === x.type ) && keyRoles( x )[ 0 ] === UNMATCHED_ROLE.role );
-			k && take( f, k );
+			k && ( map[ f.name ] = k.key, used.add( k.key ) );
 		}
 	}
-	return { map, unmatched: fields.filter( ( f ) => ! ( f.name in map ) ).map( ( f ) => f.name ) };
+	return map;
 }
 
 const typeOf = ( v ) => ( Array.isArray( v ) ? 'array' : null === v ? null : 'number' === typeof v ? 'number' : typeof v );

@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "\tObject.entries( unmatched ).forEach( ( [ f, name ] ) => take( f, name ) );\n",
+		"replace": "",
+		"why": "a count beside a name is reserved to no part, so the subtitle part's settings are read at no element"
+	},
+	{
+		"file": "lib/skeleton-part-content.mjs",
+		"find": "[ ...left ].filter( ( f ) => plain( f ) ).map( ( name ) => ( { name, text: true } ) )",
+		"replace": "[ ...left ].map( ( name ) => ( { name, text: true } ) )",
+		"why": "a field with a word of its own (a saving label) is taken as the subtitle too"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "\t\t\tconst k = keys.find( ( x ) => ! used.has( x.key ) && ( null == x.type || 'string' === x.type ) && keyRoles( x )[ 0 ] === UNMATCHED_ROLE.role );\n\t\t\tk && ( map[ f.name ] = k.key, used.add( k.key ) );",
+		"replace": "\t\t\tconst k = keys.find( ( x ) => ! used.has( x.key ) && keyRoles( x )[ 0 ] === UNMATCHED_ROLE.role );\n\t\t\tk && ( map[ f.name ] = k.key, used.add( k.key ) );",
+		"why": "a key that is no string takes the leftover field"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "\t\t\tconst k = keys.find( ( x ) => ! used.has( x.key ) && ( null == x.type || 'string' === x.type ) && keyRoles( x )[ 0 ] === UNMATCHED_ROLE.role );\n\t\t\tk && ( map[ f.name ] = k.key, used.add( k.key ) );",
+		"replace": "\t\t\tconst k = keys.find( ( x ) => ( null == x.type || 'string' === x.type ) && keyRoles( x )[ 0 ] === UNMATCHED_ROLE.role );\n\t\t\tk && ( map[ f.name ] = k.key, used.add( k.key ) );",
+		"why": "two leftover fields take one key"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "! x.style && ! x.image && true === x.text && ! fieldRoles( x.name ).some( ( r ) => UNMATCHED_ROLE.skip.has( r ) ) ) ) {\n\t\t\tconst k",
+		"replace": "! x.style && ! x.image && ! fieldRoles( x.name ).some( ( r ) => UNMATCHED_ROLE.skip.has( r ) ) ) ) {\n\t\t\tconst k",
+		"why": "a field the draft does not print as words takes the subtitle"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "! x.style && ! x.image && true === x.text && ! fieldRoles( x.name ).some( ( r ) => UNMATCHED_ROLE.skip.has( r ) ) ) ) {\n\t\t\tconst k",
+		"replace": "! x.style && ! x.image && true === x.text ) ) {\n\t\t\tconst k",
+		"why": "an address or a title takes the subtitle"
+	}
+]

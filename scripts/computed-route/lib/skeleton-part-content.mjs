@@ -13,7 +13,7 @@
 // With no field, an element whose words are the value the skeleton wrote into a text setting is that setting's part, and one whose
 // words are an item field of a list setting the skeleton wrote (a step's `title`) is the part of that field's name. Nothing here
 // names a block, a part or a client.
-import { matchFields, fieldRoles, keyRole, wordsOf } from './fill-list-content.mjs';
+import { matchFields, takeUnmatched, fieldRoles, keyRole, wordsOf } from './fill-list-content.mjs';
 import { holeField } from './fill-list-items.mjs';
 import { parseInstanceKey } from './fact-key.mjs';
 
@@ -69,6 +69,10 @@ export function contentParts( { parts = [], els = [], attributes = {} } ) {
 	const alone = ( name ) => [ ...byName.keys() ].every( ( n ) => n === name || keyRole( n ) !== keyRole( name ) );
 	const { map } = matchFields( [ ...left ].filter( plain ).map( ( name ) => ( { name, text: true } ) ), [ ...open ].filter( ( n ) => plain( n ) && alone( n ) ).map( ( key ) => ( { key } ) ), { primaryOnly: true } );
 	Object.entries( map ).forEach( ( [ f, name ] ) => take( f, name ) );
+	// A field that plays a role no part of the block matched, and that the list pass writes into the block's unmatched-role item key
+	// (a card's `subtitle`: a count beside the name), is that part's content: the pairing and the list pass agree where the field goes.
+	const unmatched = takeUnmatched( [ ...left ].filter( ( f ) => plain( f ) ).map( ( name ) => ( { name, text: true } ) ), [ ...open ].filter( ( n ) => plain( n ) && alone( n ) ).map( ( key ) => ( { key } ) ) );
+	Object.entries( unmatched ).forEach( ( [ f, name ] ) => take( f, name ) );
 	left.forEach( ( f ) => byName.size && plain( f ) && fields.get( f ).forEach( ( id ) => out.reserved.add( id ) ) );
 	for ( const p of parts.filter( ( x ) => x.setting && open.has( x.setting ) && 'string' === typeof attributes[ x.setting ] && fold( attributes[ x.setting ] ) ) ) {
 		const says = els.filter( ( e ) => ! e.field && ! out.parts.has( e.id ) && fold( e.words ) === fold( attributes[ p.setting ] ) );
