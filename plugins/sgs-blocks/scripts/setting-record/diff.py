@@ -411,11 +411,37 @@ def _unwrap_where(sel: str) -> str | None:
     return None
 
 
+def _whole_alternatives(sel: str) -> list | None:
+    """The alternatives of a selector written whole inside one :is() or :where() (`:is(.x.root, .y .root)`), or None. A
+    selector list at the top level (`:is(.a), :is(.b)`) or anything after the closing bracket is not one."""
+    sel = sel.strip()
+    head = next((h for h in (':is(', ':where(') if sel.startswith(h)), None)
+    if not head or not sel.endswith(')'):
+        return None
+    depth, cut, out = 0, len(head), []
+    for i in range(len(head) - 1, len(sel)):
+        ch = sel[i]
+        depth += {'(': 1, ')': -1}.get(ch, 0)
+        if depth == 0 and i != len(sel) - 1:
+            return None
+        if depth == 1 and ch == ',':
+            out.append(sel[cut:i].strip())
+            cut = i + 1
+    out.append(sel[cut:-1].strip())
+    return [a for a in out if a] or None
+
+
 def placement(sel, prop, media, short, mech, src):
     part, state, why = analyse_selector(sel, short)
     if part is None and _unwrap_where(sel):
         # the selector reader does not look inside a :where() that wraps the whole selector; its content names the part
         part, state, why = analyse_selector(_unwrap_where(sel), short)
+    if part is None and _whole_alternatives(sel):
+        # a selector that is one :is() list of ways to reach the same element (a list printed as the root or inside a wrapper):
+        # it names the part when every alternative names that one part and state
+        named = [analyse_selector(a, short) for a in _whole_alternatives(sel)]
+        if all(n[0] for n in named) and len({(n[0], n[1]) for n in named}) == 1:
+            part, state, why = named[0]
     return {'part': part, 'props': [prop], 'state': state, 'tiers': tiers_of(media), 'mechanism': mech, 'selector': sel, 'where': src,
             **({'why': why} if part is None else {})}
 

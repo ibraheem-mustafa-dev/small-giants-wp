@@ -74,3 +74,21 @@ def test_must_fail_two_different_elements_at_one_place_are_not_paired():
     rules = {('', '.sgs-y', 'color'): 'red'}
     pls, info = D.diff_placements((rules, eb), (rules, em), 'cart', [])
     assert info['classTokens'] == [] and pls == []
+
+def test_must_fail_a_selector_that_is_one_is_list_of_ways_to_the_same_element_names_its_part():
+    # Breaks without the :is() reading: a list printed as the block root or inside a wrapper writes its rules under
+    # `:is(<root>.list, <root> .list)`, which named no part, so the icon list's rowGap, markerOffset and markerType were
+    # left out of the record and Fill could not place a draft's row gap.
+    root = ':is(.sgs-icon-list.wp-block-sgs-icon-list.sgs-icon-list, .sgs-icon-list.wp-block-sgs-icon-list .sgs-icon-list)'
+    pl = D.placement(root, 'gap', '', 'icon-list', 'run-css', 'x')
+    assert pl['part'] == 'sgs-icon-list' and 'why' not in pl
+    assert D._whole_alternatives(root) == ['.sgs-icon-list.wp-block-sgs-icon-list.sgs-icon-list', '.sgs-icon-list.wp-block-sgs-icon-list .sgs-icon-list']
+
+
+def test_a_selector_whose_alternatives_name_different_parts_stays_unnamed():
+    # Negative control: an :is() list reaching two different parts is not one part, so nothing is guessed.
+    two = D.placement(':is(.sgs-icon-list__item, .sgs-icon-list__text)', 'gap', '', 'icon-list', 'run-css', 'x')
+    assert two['part'] is None
+    assert D._whole_alternatives(':is(.a), :is(.b)') is None
+    assert D._whole_alternatives(':is(.a, .b) > .c') is None
+    assert D._whole_alternatives('.a, .b') is None
