@@ -24302,20 +24302,6 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
-      "attr": "submenuCaretTurnDuration",
-      "fields": {
-        "css_property": "transition-duration"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
-      "attr": "submenuCaretTurnEasingCustom",
-      "fields": {
-        "css_property": "transition-timing-function"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
       "attr": "submenuColourGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -25606,16 +25592,9 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
-      "attr": "submenuCaretTurnDuration",
-      "fields": {
-        "css_property": "transition-duration"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
       "attr": "submenuCaretTurnEasingCustom",
       "fields": {
-        "css_property": "transition-timing-function"
+        "css_property": "transition"
       }
     },
     {
