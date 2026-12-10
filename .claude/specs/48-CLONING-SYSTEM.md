@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 48
-spec_version: "0.6.13"
+spec_version: "0.6.14"
 title: "Cloning system: Claude Design handoff to a working SGS site"
 project: small-giants-wp
 created: 2026-10-11
