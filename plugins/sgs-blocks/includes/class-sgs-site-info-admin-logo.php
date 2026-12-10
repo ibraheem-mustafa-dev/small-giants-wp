@@ -6,7 +6,7 @@
  * whose hidden input posts the chosen attachment ID as `sgs_site_info[logo]`.
  * Saving, capability checks and sanitisation stay in
  * {@see Sgs_Site_Info_Admin::sanitise_submission()} and
- * {@see Sgs_Site_Info::set()}, so this class holds no write path.
+ * {@see Sgs_Site_Info::with_value()}, so this class holds no write path.
  *
  * @package SGS\Blocks
  * @since   1.0.0
