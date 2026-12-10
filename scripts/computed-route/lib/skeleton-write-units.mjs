@@ -379,17 +379,24 @@ export function makeUnits( ctx ) {
 	// and is never read twice, so such an accordion keeps the settings and no draft element; a parent that is a bare box is the
 	// accordion's, and the container made from it reads nothing of it.
 	const bareBox = ( e ) => ! view?.ownPaint?.( e ) && [ 'top', 'right', 'bottom', 'left' ].every( ( side ) => /^(?:|0|0px|0%|0r?em|auto|initial|inherit|unset|normal|none)$/.test( String( view?.declared?.( e )?.[ `padding-${ side }` ] ?? '' ).trim() ) );
+	// Whether a box caps its width (a declared max-width or width that is no full-width keyword): the box is a width wrapper of
+	// everything it holds, so the cap belongs to a block that holds all of it, not to the one block among its children that took
+	// the box's element.
+	const capsWidth = ( e ) => [ 'max-width', 'width' ].some( ( p ) => ! /^(?:|0|none|auto|initial|inherit|unset|100%|100vw|fit-content|max-content|min-content)$/.test( String( view?.declared?.( e )?.[ p ] ?? '' ).trim() ) );
 	function buildAccordion( els ) {
 		const D = R.accordion;
 		const md = cls.widgets().of( els[ 0 ] ).model;
 		const run = cls.accordionRun( md );
 		const boxed = bareBox( md.parent );
 		const node = boxed ? base( md.parent, D.block, run.attributes ) : { name: D.block, attributes: run.attributes };
-		// The accordion owns the box its items sit in (its settings hold that box's width, margins, padding and gap, which the
-		// container made from the same parent would write a second time): the container stands for the parent's other content and
-		// reads nothing of the box (one draft element is read by one block, lib/skeleton-double-claims.mjs).
+		// The accordion owns the box its items sit in (its settings hold that box's gap between the items), so the container made
+		// from the same parent reads none of it (one draft element is read by one block, lib/skeleton-double-claims.mjs). A box
+		// that caps its width holds the parent's other content too (the count line beside the items): the container keeps reading
+		// that element as well, so the cap spans everything the box held (`sharesBox` marks the sanctioned pair).
 		const host = boxed ? ctx.nodeOfKey[ md.parent.key ] : null;
-		host && host !== node && [ 'draftRef', 'draftFingerprint', 'draftSlots', 'draftBandWrappers', 'draftSpaceAfter' ].forEach( ( k ) => delete host[ k ] );
+		const shares = !! host && host !== node && capsWidth( md.parent );
+		host && host !== node && [ 'draftRef', 'draftFingerprint', 'draftSlots', 'draftBandWrappers', 'draftSpaceAfter' ].filter( ( k ) => ! shares || ! [ 'draftRef', 'draftFingerprint' ].includes( k ) ).forEach( ( k ) => delete host[ k ] );
+		shares && ( host.draftSharedBox = true );
 		const us = boxed && D.childSlots ? unitSlots( { cfg: D.childSlots, units: run.units.units, open: run.units.open, m, finder, settings: ctx.calSettings( D.block ), revealed: ctx.inventory?.revealed || [], attrs: ctx.calParts?.( D.block )?.pathAttrs ?? null } ) : null;
 		if ( us && Object.keys( us.slots ).length ) {
 			node.draftSlots = us.slots;

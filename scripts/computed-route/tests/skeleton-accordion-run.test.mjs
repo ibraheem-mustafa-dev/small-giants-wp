@@ -8,6 +8,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { N, run, row, find } from './fixtures/skeleton-widgets/build.mjs';
+import { doubleClaims } from '../lib/skeleton-double-claims.mjs';
+import { cleanTree, skeletonProblems } from '../lib/fill-skeleton.mjs';
 
 const LOGIC = `class Component {
 	state = { faq: 0 };
@@ -74,4 +76,57 @@ test( 'negative control: an accordion with a wrapper of its own is unchanged: th
 	const acc = accordion( run( only, LOGIC, { calSettings } ) );
 	assert.equal( acc.draftRef.tpl, 'Root/2#0' );
 	assert.equal( acc.attributes.categoryEyebrowAlways, true );
+} );
+
+// ---- a parent that caps its width (a width wrapper of the count line and the items alike) ----
+const CAP = [ [ 'max-width', '900px' ], [ 'margin-left', 'auto' ], [ 'margin-right', 'auto' ] ];
+const claimsOf = ( r, tpl ) => find( r.skeleton, ( x ) => x.draftRef?.tpl === tpl );
+
+test( 'MUST FAIL: a parent that caps its width keeps the cap on a block that holds the count line too: the container reads the box beside the accordion (a wrapper of several children)', () => {
+	const r = run( page( CAP ), LOGIC, { calSettings } );
+	const parent = find( r.skeleton, ( x ) => ( x.innerBlocks || [] ).some( ( k ) => 'sgs/accordion' === k.name ) )[ 0 ];
+	assert.deepEqual( parent.innerBlocks.map( ( x ) => x.name ), [ 'sgs/text', 'sgs/accordion' ], 'the count line stays beside the accordion' );
+	assert.equal( parent.draftRef?.tpl, 'Root/2#0', 'the container holds the count line and the accordion, so it reads the capped box' );
+	assert.equal( parent.draftSharedBox, true );
+	assert.equal( parent.draftFingerprint?.tag, 'div', 'the container keeps the element\'s fingerprint with its reference' );
+	assert.equal( accordion( r ).draftRef.tpl, 'Root/2#0', 'the accordion still reads the box (the gap between its items) and the items\' parts' );
+	assert.deepEqual( accordion( r ).draftSlots[ ONE ], { tpl: 'Root/4#0' } );
+	assert.equal( claimsOf( r, 'Root/2#0' ).length, 2 );
+	assert.equal( r.problems.filter( ( p ) => /read by two blocks/.test( p ) ).length, 0, 'the pair is sanctioned: one element, a container and the block it holds' );
+} );
+
+test( 'negative control: a parent with no width cap is read by the accordion alone, as before', () => {
+	[ [], [ [ 'max-width', 'none' ] ], [ [ 'width', '100%' ] ], [ [ 'max-width', 'auto' ] ] ].forEach( ( rs ) => {
+		const r = run( page( rs ), LOGIC, { calSettings } );
+		const parent = find( r.skeleton, ( x ) => ( x.innerBlocks || [] ).some( ( k ) => 'sgs/accordion' === k.name ) )[ 0 ];
+		assert.equal( parent.draftRef, undefined, JSON.stringify( rs ) );
+		assert.equal( parent.draftSharedBox, undefined );
+		assert.equal( claimsOf( r, 'Root/2#0' ).length, 1 );
+	} );
+} );
+
+test( 'negative control: a capped parent that paints itself stays the container\'s alone and the accordion reads no box', () => {
+	const r = run( page( [ ...CAP, [ 'background-color', '#ffffff' ], [ 'border-top-width', '2px' ], [ 'border-top-style', 'solid' ] ] ), LOGIC, { calSettings } );
+	assert.equal( accordion( r ).draftRef, undefined );
+	assert.equal( find( r.skeleton, ( x ) => ( x.innerBlocks || [] ).some( ( k ) => 'sgs/accordion' === k.name ) )[ 0 ].draftSharedBox, undefined );
+} );
+
+test( 'negative control: two different blocks reading one element with no shared-box mark are still one problem', () => {
+	const r = run( page( CAP ), LOGIC, { calSettings } );
+	const tree = structuredClone( r.skeleton );
+	const host = find( tree, ( x ) => x.draftSharedBox )[ 0 ];
+	delete host.draftSharedBox;
+	assert.equal( doubleClaims( tree, { sanctioned: ( h ) => true === h.draftSharedBox } ).length, 1 );
+} );
+
+test( 'MUST FAIL: a declared width (not only a max-width) caps the box too', () => {
+	const r = run( page( [ [ 'width', '900px' ] ] ), LOGIC, { calSettings } );
+	assert.equal( claimsOf( r, 'Root/2#0' ).length, 2 );
+} );
+
+test( 'MUST FAIL: the shared-box mark is a draft key: the tree Fill writes to the site does not carry it, and the mark needs a draftRef', () => {
+	const r = run( page( CAP ), LOGIC, { calSettings } );
+	assert.equal( JSON.stringify( cleanTree( r.skeleton ) ).includes( 'draftSharedBox' ), false );
+	assert.deepEqual( skeletonProblems( [ { name: 'sgs/container', draftSharedBox: true, innerBlocks: [] } ] ).filter( ( p ) => /draftSharedBox/.test( p ) ).length, 1, 'a mark with no draftRef is a problem' );
+	assert.equal( skeletonProblems( r.skeleton ).filter( ( p ) => /draftSharedBox/.test( p ) ).length, 0 );
 } );

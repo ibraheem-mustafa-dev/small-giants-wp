@@ -40,5 +40,59 @@
 		"find": "accordionRun: ( md ) => ( { attributes: accordionSettings( md ),",
 		"replace": "accordionRun: ( md ) => ( { attributes: {},",
 		"why": "the run's settings are empty"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "const shares = !! host && host !== node && capsWidth( md.parent );",
+		"replace": "const shares = false;",
+		"why": "a capped box goes to the accordion alone again: the count line beside the items loses the cap"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "const shares = !! host && host !== node && capsWidth( md.parent );",
+		"replace": "const shares = !! host && host !== node;",
+		"why": "every bare box is shared, not only a width cap, so an uncapped parent is read twice"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "shares && ( host.draftSharedBox = true );",
+		"replace": "",
+		"why": "the shared pair is not marked, so the double-claim check refuses it"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "[ 'draftRef', 'draftFingerprint' ].includes( k ) ).forEach",
+		"replace": "[ 'draftRef' ].includes( k ) ).forEach",
+		"why": "the container keeps the element's reference but loses its fingerprint, so the draft-drift check cannot find it"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "[ 'max-width', 'width' ].some(",
+		"replace": "[ 'max-width' ].some(",
+		"why": "a declared width is not a cap"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "|100%|100vw|fit-content",
+		"replace": "|100vw|fit-content",
+		"why": "a full-width box counts as a cap"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "true === host.draftSharedBox || ( !!",
+		"replace": "( !!",
+		"why": "the sanctioned pair is reported as one element read by two blocks"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "'draftAbsorbed', 'draftSharedBox', 'draftOverlay'",
+		"replace": "'draftAbsorbed', 'draftOverlay'",
+		"why": "the shared-box mark is written into the page's block tree"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "( true !== node.draftSharedBox || undefined === node.draftRef )",
+		"replace": "( true !== node.draftSharedBox )",
+		"why": "a shared-box mark on a node with no draft element is accepted"
 	}
 ]
