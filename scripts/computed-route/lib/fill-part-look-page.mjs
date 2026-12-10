@@ -55,7 +55,8 @@
 // ariaCurrent (carries aria-current, other than "false": a menu's current item), pill (a fill of its own with corners rounded to at
 // least 40% of its height: a status chip),
 // shopPart (an element the client's shop parts record locates for that part id: `spec.shopParts` maps an id to { dc, tpl } template
-// keys, and `spec.rootName` is the served page's own component), onlyChild (the only element in its parent), hasAmount (its text holds an
+// keys, and `spec.rootName` is the served page's own component), shopPartWhenRecorded (shopPart where the record names any element
+// for these ids, any match where it names none: a client whose record lacks the part keeps the structural read), onlyChild (the only element in its parent), hasAmount (its text holds an
 // amount, whole or inside a sentence), hasDate (a leaf inside it holds a date: a day beside a month, or a numeric date), minSiblings,
 // precedesAnchor (the match comes before an anchor's element in the same row or the same parent: the column labels above a
 // loop of lines), allChildren (a matcher every direct child satisfies), rule (a line the draft draws: an hr, an empty strip
@@ -287,6 +288,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		return !! tpl && keys.some( ( k ) => String( k.tpl ) === tpl && ( k.dc === spec.rootName ? [ 'Root', spec.rootName ].includes( host ) : k.dc === host ) );
 	};
 
+	// Whether the record names any element for one of these part ids.
+	const recordedFor = ( ids ) => [].concat( ids ).some( ( id ) => ( spec.shopParts?.[ id ] || [] ).length );
+
 	function test( el, m ) {
 		if ( ! m ) {
 			return true;
@@ -354,6 +358,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			return false;
 		}
 		if ( m.shopPart && ! stampedAs( el, m.shopPart ) ) {
+			return false;
+		}
+		if ( m.shopPartWhenRecorded && recordedFor( m.shopPartWhenRecorded ) && ! stampedAs( el, m.shopPartWhenRecorded ) ) {
 			return false;
 		}
 		if ( m.notShopPart && stampedAs( el, m.notShopPart ) ) {

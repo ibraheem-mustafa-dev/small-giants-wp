@@ -34,5 +34,29 @@
 		"find": "\"not\": {\n\t\t\t\t\t\t\t\t\t\"firstSibling\": true\n\t\t\t\t\t\t\t\t}",
 		"replace": "\"not\": {\n\t\t\t\t\t\t\t\t\t\"firstSibling\": false\n\t\t\t\t\t\t\t\t}",
 		"why": "the description is taken from the first words of a row, the title"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"text\": \"words\",\n\t\t\t\t\t\t\"shopPartWhenRecorded\": \"buybox-option-picker\"",
+		"replace": "\"text\": \"words\"",
+		"why": "every repeated row of worded buttons, the captioned gallery thumbnails too, is taken for the picker's options"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( m.shopPartWhenRecorded && recordedFor( m.shopPartWhenRecorded ) && ! stampedAs( el, m.shopPartWhenRecorded ) ) {",
+		"replace": "if ( m.shopPartWhenRecorded && recordedFor( m.shopPartWhenRecorded ) && stampedAs( el, m.shopPartWhenRecorded ) ) {",
+		"why": "the recorded option buttons are refused and everything else is taken"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "if ( m.shopPartWhenRecorded && recordedFor( m.shopPartWhenRecorded ) && ! stampedAs( el, m.shopPartWhenRecorded ) ) {",
+		"replace": "if ( m.shopPartWhenRecorded && ! stampedAs( el, m.shopPartWhenRecorded ) ) {",
+		"why": "a client whose record names no option buttons loses the picker's looks"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "const recordedFor = ( ids ) => [].concat( ids ).some( ( id ) => ( spec.shopParts?.[ id ] || [] ).length );",
+		"replace": "const recordedFor = ( ids ) => true;",
+		"why": "the record's silence is read as a name"
 	}
 ]

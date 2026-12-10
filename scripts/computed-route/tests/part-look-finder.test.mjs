@@ -260,6 +260,18 @@ test( 'a picker\'s label is the element before the group of repeated option butt
 	assert.deepEqual( r[ 'picker-label-text' ].map( ( i ) => i.text ), [ '1 · How many' ] );
 } );
 
+test( 'MUST FAIL: where the shop parts record names the option buttons, captioned gallery thumbnails are not option buttons and the picker\'s label is the picker\'s', async () => {
+	const pill = ( t ) => `<button data-dc-tpl="7" type="button">${ t }</button>`;
+	const thumb = ( t ) => `<button type="button" style="display:block;width:80px"><span style="display:block;width:80px;height:80px"></span><span>${ t }</span></button>`;
+	const html = BUY( `<div><div>Photos</div><div style="display:flex">${ thumb( 'Front' ) }${ thumb( 'Side' ) }${ thumb( 'Back' ) }</div></div><div><div>1 · How many</div><div>${ pill( 'Eight' ) }${ pill( 'Twenty' ) }</div></div>` );
+	const named = { shopParts: { 'buybox-option-picker': [ { dc: 'Product', tpl: '7' } ] }, rootName: 'Product' };
+	const r = await locateIn( html, 'buybox', named );
+	assert.deepEqual( r[ 'picker-label-text' ].map( ( i ) => i.text ), [ '1 · How many' ] );
+	// Negative control: a record that names no option button leaves the structural read as it was (the thumbnails count again).
+	const none = await locateIn( html, 'buybox', { shopParts: {}, rootName: 'Product' } );
+	assert.deepEqual( none[ 'picker-label-text' ].map( ( i ) => i.text ), [ 'Photos', '1 · How many' ], 'no record entry, every repeated row of worded buttons has a label' );
+} );
+
 test( 'MUST FAIL: the flow opener\'s note is the opener\'s second child; an opener with its words alone has no note', async () => {
 	const opener = ( inner ) => BUY( `<button data-dc-tpl="5" type="button" style="display:flex;justify-content:space-between">${ inner }</button>` );
 	const extra = { shopParts: { 'buybox-flow-opener': [ { dc: 'Product', tpl: '5' } ] }, rootName: 'Product' };

@@ -2457,7 +2457,8 @@
 							"button"
 						],
 						"repeats": true,
-						"text": "words"
+						"text": "words",
+						"shopPartWhenRecorded": "buybox-option-picker"
 					}
 				},
 				"pickGroups": {
