@@ -50,8 +50,16 @@ test( 'a value already in the setting\'s form is unchanged, and a value no rule 
 	assert.equal( run( 'sgs/brand-strip', 'columns', 'max-width', '100%' ).detail.startsWith( '100% cannot be held (max-width is painted from a count per device' ), true, 'a count per device keeps its own reason' );
 } );
 
+test( 'MUST FAIL: a round corner (50%) is held by a corner-radius setting that stores lengths, and refused by one that stores pixels', () => {
+	assert.deepEqual( sizePercent( { prop: 'border-radius', raw: '50%', def: { type: 'object' } } ), { value: '50%' } );
+	assert.deepEqual( sizePercent( { prop: 'border-radius', raw: '50%', def: { type: 'string' } } ), { value: '50%' } );
+	assert.equal( sizePercent( { prop: 'border-radius', raw: '50%', def: { type: 'number' } } ).error.startsWith( '50% cannot be held' ), true );
+	assert.equal( sizePercent( { prop: 'border-radius', raw: '50%', def: { type: 'string', enum: [ 'none', 'circle' ] } } ).error.startsWith( '50% cannot be held' ), true, 'a value list never holds the percentage' );
+} );
+
 test( 'sizePercent and keywordForm leave other properties, other keywords and settings that hold the keyword alone', () => {
-	assert.equal( sizePercent( { prop: 'border-radius', raw: '50%', def: { type: 'object' } } ), null );
+	assert.equal( sizePercent( { prop: 'opacity', raw: '50%', def: { type: 'object' } } ), null );
+	assert.equal( sizePercent( { prop: 'border-radius', raw: '12px', def: { type: 'object' } } ), null );
 	assert.equal( sizePercent( { prop: 'width', raw: '12px', def: { type: 'object' } } ), null );
 	assert.deepEqual( sizePercent( { prop: 'max-width', raw: '80%', def: { type: 'string' } } ), { value: '80%' } );
 	assert.equal( sizePercent( { prop: 'width', raw: '80%', def: { type: 'number' }, unit: '' } ).error.startsWith( '80% cannot be held' ), true, 'a number beside a unit setting' );

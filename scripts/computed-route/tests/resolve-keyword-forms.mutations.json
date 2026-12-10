@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/resolve-declared.mjs",
+		"find": "|| 'border-radius' === prop ) ) {",
+		"replace": ") ) {",
+		"why": "a round corner on a radius setting that stores lengths is refused as before"
+	},
+	{
+		"file": "lib/resolve-declared.mjs",
+		"find": "return undefined === unit && holdsString( def ) ? { value: `${ Number( m[ 1 ] ) }%` }",
+		"replace": "return undefined === unit ? { value: `${ Number( m[ 1 ] ) }%` }",
+		"why": "a radius setting that stores pixels or a value list is written a percentage"
+	}
+]

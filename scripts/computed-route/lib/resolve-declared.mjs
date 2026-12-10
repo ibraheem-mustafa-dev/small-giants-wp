@@ -163,14 +163,14 @@ export function sizeKeyword( { prop, raw, def } ) {
 	return types.includes( 'object' ) || types.includes( 'string' ) ? { value: v } : { error: `${ raw } cannot be held (the setting stores a number, so the keyword is not printed)` };
 }
 
-// A percentage of the parent as a size setting's value: { value } where the setting prints a CSS length string (a tier object, which
+// A percentage of the box as a size or corner-radius setting's value: { value } where the setting prints a CSS length string (a tier object, which
 // sgs_responsive_format_atom_value passes through includes/helpers-css-safety.php::sgs_css_length_value, or a string), { error } where
 // the setting stores a number of pixels (or a number beside a unit setting, `unit` given), so no percentage is a value it holds, and
-// null where `prop` is not a size property or `raw` is not a percentage. A count per device is refused earlier (sizeShape).
+// null where `prop` is neither a size property nor `border-radius` or `raw` is not a percentage. A radius setting that holds corners per side goes through `resolve.mjs::radiusWrite` before this. A count per device is refused earlier (sizeShape).
 const PERCENT = /^(-?\d*\.?\d+)%$/;
 export function sizePercent( { prop, raw, def, unit } ) {
 	const m = PERCENT.exec( clean( raw ) );
-	if ( ! m || ! SIZE_PROP.test( String( prop ?? '' ) ) ) {
+	if ( ! m || ! ( SIZE_PROP.test( String( prop ?? '' ) ) || 'border-radius' === prop ) ) {
 		return null;
 	}
 	return undefined === unit && holdsString( def ) ? { value: `${ Number( m[ 1 ] ) }%` } : { error: `${ raw } cannot be held (${ prop } is stored as a number of pixels, so a percentage of the parent is not a value it holds)` };
