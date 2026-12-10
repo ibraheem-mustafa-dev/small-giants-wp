@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-default-ticker.mjs",
+		"find": "return !! hasAttr?.( block, TICKER_SETTING ) && ",
+		"replace": "return ",
+		"why": "every block takes the ticker, whether or not it offers the overflow choice"
+	},
+	{
+		"file": "lib/fill-default-ticker.mjs",
+		"find": " && !! offers?.qualifying?.[ block ]?.includes( effect )",
+		"replace": "",
+		"why": "a block the Effects panel does not offer the marquee takes the ticker, and is refused with a row"
+	},
+	{
+		"file": "lib/fill-default-ticker.mjs",
+		"find": "if ( kept ) {",
+		"replace": "if ( false ) {",
+		"why": "the draft's own marquee is not looked for before the default is written"
+	},
+	{
+		"file": "lib/fill-default-ticker.mjs",
+		"find": "if ( lost.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a ticker that lost its range field is written, so it would run at every width"
+	},
+	{
+		"file": "lib/fill-default-ticker.mjs",
+		"find": "values: layer.values || {}, id",
+		"replace": "values: {}, id",
+		"why": "the shipped layer's values are not read"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "if ( ticker?.layer ) {\n\t\t\tpending.push( 'root' );",
+		"replace": "if ( false ) {\n\t\t\tpending.push( 'root' );",
+		"why": "the default ticker is never written"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "\t\t\tpending.push( 'root' );\n\t\t\tout.notes.push( { node: ref, block: n.name, slot: '', text: `no marquee in the draft",
+		"replace": "\t\t\tout.notes.push( { node: ref, block: n.name, slot: '', text: `no marquee in the draft",
+		"why": "the root's layer is placed in the document but the node's attribute is never written"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "} else if ( ticker?.refused ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a ticker that could not be written leaves no row"
+	}
+]

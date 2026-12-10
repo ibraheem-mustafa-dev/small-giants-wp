@@ -10,7 +10,7 @@ import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { classify } from './motion-layers.mjs';
 import { effectPresetFor, tokenTypes, clientTokens, clientPalette } from './motion-tokens.mjs';
 import { writeEffect, loadEffectOffers, PANEL_LISTS } from './motion-effects.mjs';
-import { applyBehaviours, applyControls, applyGlobals, applySettings, applyStrip, behaviourIndex, hasAttrOf, place, sharedLayerRow } from './fill-behaviour.mjs';
+import { applyBehaviours, applyControls, applyGlobals, applySettings, applyStrip, behaviourIndex, declaredAttr, hasAttrOf, place, sharedLayerRow } from './fill-behaviour.mjs';
 import { accountedIds, accountedAt, targetKey, silentRows, makeHomeOf, readingProgressHandover, motionWidths, styleSourceIds } from './fill-motion-account.mjs';
 import { elementMotion, elementEffects, snapLayer, paintLayer, paintOnlyLayer } from './fill-motion-element.mjs';
 import { templateValueLoop } from './motion-loops.mjs';
@@ -30,6 +30,7 @@ import { LOGO_INLINE } from './apply-chrome-logo.mjs';
 import { svgIdsOf } from './svg-parts-from-records.mjs';
 import { splitPartRecords, writePartMotion, rehomeParts } from './fill-motion-parts.mjs';
 import { carriedTurn } from './fill-motion-carried-turn.mjs';
+import { defaultTicker } from './fill-default-ticker.mjs';
 
 export { elementMotion, elementEffects, renderRefutes } from './fill-motion-element.mjs';
 
@@ -499,6 +500,15 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 		}
 		flush();
 		at = null;
+		// A block that offers the overflow ticker and whose draft runs no marquee of its own starts with the shipped one, as a bar
+		// inserted in the editor does (lib/fill-default-ticker.mjs).
+		const ticker = defaultTicker( { block: n.name, doc, hasAttr: hasAttr ?? declaredAttr, offers, finish: ( e, id ) => finishedEffect( e, { block: n.name, target: 'root', mdb, schema, offers, ctx, id } ), place } );
+		if ( ticker?.layer ) {
+			pending.push( 'root' );
+			out.notes.push( { node: ref, block: n.name, slot: '', text: `no marquee in the draft: the shipped overflow ticker (${ ticker.layer.effect }, belowBreakpoint ${ ticker.layer.values.belowBreakpoint }) is written on the root, so the badges scroll wherever they do not fit` } );
+		} else if ( ticker?.refused ) {
+			out.unmapped.push( { node: ref, block: n.name, slot: '', property: 'motion', value: 'default-ticker', reason: ticker.refused } );
+		}
 		// Effect rows Bean marked custom-css (Spec 48 FR-48-17): the hover rule goes in the box that holds the loop's rule. The
 		// whole inventory (`all`) is read: the loop a hover speeds up is often a part record of injected content. A logo whose
 		// hover records are an inlined SVG's part records takes its hover rate with the parts the apply stage reads from them
