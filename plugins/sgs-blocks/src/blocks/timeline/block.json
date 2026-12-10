@@ -685,6 +685,21 @@
 			"default": "end",
 			"description": "Which side the content sits on when contentLayout is 'same-side'. 'end' (default) puts content on the right, date on the left. 'start' mirrors it. Meaningless — and hidden in the editor — for 'alternating'/'single-column'."
 		},
+		"collapsePoint": {
+			"type": "number",
+			"description": "The screen width, in pixels, at which the timeline changes between its wide form (the pinned or horizontal row, the two-column card) and its narrow form (the stacked column, or the swipe row when mobileLayout is 'carousel'). Unset keeps 768 and the stylesheet's own rules; any other width prints the same rules at that width in the block's scoped CSS and moves the pin's start with it (includes/helpers-timeline-switch.php).",
+			"sgs": {
+				"meaning": {
+					"what": "Sets the screen width below which the timeline takes its narrow layout.",
+					"trigger": "viewport width crossing this value",
+					"parameters": {
+						"value": {
+							"unit": "px (whole number; empty keeps 768)"
+						}
+					}
+				}
+			}
+		},
 		"mobileLayout": {
 			"type": "string",
 			"enum": [

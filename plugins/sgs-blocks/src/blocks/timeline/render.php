@@ -59,6 +59,7 @@ $sgs_tor_margin_desktop  = is_array( $sgs_tor_margin_tiers['desktop'] ) ? $sgs_t
 require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-connector-line.php';
 require_once __DIR__ . '/entry-media.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-timeline-switch.php';
 require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 
 // ---------------------------------------------------------------------------
@@ -291,6 +292,14 @@ foreach ( array_keys( $hash_attrs ) as $hash_key ) {
 $uid             = 'sgs-tl-' . substr( md5( wp_json_encode( $hash_attrs ) ), 0, 8 );
 $root_sel        = '.' . $uid . '.sgs-timeline';
 $title_sel       = $root_sel . ' .sgs-timeline__title';
+
+// The switch width (`collapsePoint`): unset keeps the stylesheet's 768 and its own rules. Another width takes the root out of
+// those rules (`.sgs-timeline--switch`) and prints the same rules at that width first in this instance's scoped CSS
+// (includes/helpers-timeline-switch.php), so the later scoped rules still win ties as they do against the stylesheet. With no
+// built template the timeline keeps the stylesheet's rules, and every reader of the width below sees 0.
+$sgs_tl_switch     = sgs_timeline_switch_width( $attributes );
+$sgs_tl_switch_css = $sgs_tl_switch ? sgs_timeline_switch_css( $uid, $sgs_tl_switch ) : '';
+$sgs_tl_switch     = '' === $sgs_tl_switch_css ? 0 : $sgs_tl_switch;
 $description_sel = $root_sel . ' .sgs-timeline__description';
 
 // Border (width, style, colour, gradient ring, radius at three tiers) through
@@ -310,7 +319,7 @@ $border = sgs_border_element_decls(
 	)
 );
 
-$scoped_css = array();
+$scoped_css = '' === $sgs_tl_switch_css ? array() : array( $sgs_tl_switch_css );
 
 // Connector line style (connectorLineStyle) through the shared emitter: a dashed or dotted rail is a zero-width (vertical)
 // or zero-height (horizontal) line whose border carries the style, in the connector colour and width custom properties.
@@ -573,6 +582,9 @@ if ( $date_gutter ) {
 if ( 'carousel' === $mobile_layout ) {
 	$wrapper_classes[] = 'sgs-timeline--mobile-carousel';
 }
+if ( $sgs_tl_switch ) {
+	$wrapper_classes[] = 'sgs-timeline--switch';
+}
 // Task 3 (2026-08-30) — 'full-height' milestones. Every rule this class
 // unlocks in style.scss is scoped behind `@media (min-width: 768px)` as well,
 // so phones always render the compact size regardless of this class.
@@ -709,7 +721,8 @@ if ( 'basic' !== $scroll_effect ) {
 	);
 	$wrapper_args['data-sgs-fx'] = $fx_slug_by_effect[ $scroll_effect ];
 
-	// fx-horizontal-panel.js self-gates at (min-width:768px) — nothing to add.
+	// fx-horizontal-panel.js pins from (min-width:768px), or from `collapsePoint` (horizontal-panel.php prints it). The
+	// 'scrub' and 'pinned-journey' effects below keep the shared device tiers.
 	// fx-scrub.js and fx-pin-scrub.js do NOT self-gate, so 'scrub' and
 	// 'pinned-journey' need the central mobile-suppression flag honoured by
 	// isDisabledAtThisTier() in shared/effects/gsap/provider.js. SC 2.5.7
@@ -717,6 +730,11 @@ if ( 'basic' !== $scroll_effect ) {
 	if ( 'scrub' === $scroll_effect || 'pinned-journey' === $scroll_effect ) {
 		$wrapper_args['data-sgs-fx-disable-mobile'] = 'true';
 	}
+}
+
+// The switch width, for the view script (src/blocks/timeline/switch-query.js).
+if ( $sgs_tl_switch ) {
+	$wrapper_args['data-sgs-tl-switch'] = (string) $sgs_tl_switch;
 }
 
 // Task 2 — the carousel's accessible name (SC 2.1.1). The block has no

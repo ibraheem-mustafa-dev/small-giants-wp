@@ -1,0 +1,22 @@
+// The timeline's switch template (see ../../blocks/timeline/_switch-groups.scss): every width-gated rule of the timeline, written against sentinel widths and a
+// sentinel scope class. includes/helpers-timeline-switch.php replaces them with the instance's `collapsePoint` and its scope class.
+// Keep the three sentinels equal to the constants in that file; tests/php/TimelineSwitchTest.php and
+// tests/js/timeline-switch-template.test.js fail when they drift.
+@use '../../blocks/timeline/switch-groups' as sw;
+
+$scope: ':where(.sgs-tl-switch-scope)';
+$min: 99999px;
+$max: 99998.98px;
+
+@include sw.group-1($scope, $min, $max);
+@include sw.group-2($scope, $min, $max);
+@include sw.group-3($scope, $min, $max);
+@include sw.group-4($scope, $min, $max);
+@include sw.group-5($scope, $min, $max);
+@include sw.group-6($scope, $min, $max);
+@include sw.group-7($scope, $min, $max);
+@include sw.group-8($scope, $min, $max);
+@include sw.group-9($scope, $min, $max);
+@include sw.group-10($scope, $min, $max);
+@include sw.group-11($scope, $min, $max);
+@include sw.group-12($scope, $min, $max);

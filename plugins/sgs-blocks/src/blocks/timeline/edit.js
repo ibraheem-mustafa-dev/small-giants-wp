@@ -489,6 +489,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		contentLayout,
 		contentSide,
 		mobileLayout,
+		collapsePoint,
 		entries,
 		headingLevel,
 		connectorLineStyle,
@@ -1516,6 +1517,25 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							'Stacked: today’s single-column layout. Swipeable cards: a horizontal scroll-snap row of cards, phones only (767px and below) — layout above that width is unaffected.',
 							'sgs-blocks'
 						) }
+					/>
+					<SgsLengthControl
+						label={ __( 'Switch to the narrow layout below', 'sgs-blocks' ) }
+						value={ collapsePoint ? `${ collapsePoint }px` : '' }
+						units={ [ { value: 'px', label: 'px', default: 768 } ] }
+						onChange={ ( val ) => {
+							const width = Number.parseInt( val, 10 );
+							setAttributes( {
+								collapsePoint:
+									Number.isFinite( width ) && width > 0
+										? width
+										: undefined,
+							} );
+						} }
+						help={ __(
+							'The screen width below which the timeline takes its narrow layout (stacked, or swipeable cards) and above which it takes its wide one (pinned or horizontal row). Leave empty for 768px. The editor preview keeps 768px; the page uses this width.',
+							'sgs-blocks'
+						) }
+						presets={ false }
 					/>
 					{ ( 'carousel' === mobileLayout ||
 						'horizontal' === orientation ) && (

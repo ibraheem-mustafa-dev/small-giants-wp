@@ -1,0 +1,662 @@
+// The timeline's width-gated rules: every rule that exists only at or above the switch width (the wide form: pinned or
+// horizontal row, two-column card) or only below it (the narrow form: stacked column, swipe row), in the order they appear in
+// style.scss, which includes each group where it used to sit so the cascade is unchanged.
+//
+// One source, two outputs:
+//   * style.scss includes each group with the defaults: the switch at 768px, every selector ending its root compound in
+//     `:where(:not(.sgs-timeline--switch))`, so a timeline that sets `collapsePoint` (render.php adds `.sgs-timeline--switch`)
+//     takes none of the static rules. `:where()` adds no specificity, so a default timeline cascades exactly as it did.
+//   * src/sheet-templates/timeline-switch/style.scss includes the same groups with sentinel widths and the scope sentinel class.
+//     That compiles to build/sheet-templates/timeline-switch/style-index.css, the template includes/helpers-timeline-switch.php fills with the instance's
+//     `collapsePoint` and its scope class and prints in the instance's scoped CSS: the same rules, at the block's own width.
+//
+// A selector that starts at the root (`.sgs-timeline--horizontal`, `.sgs-timeline[data-...]`) ends its first class with `#{$g}`;
+// one that starts at a part (`.sgs-timeline__panel-row > ...`) starts with `:where(.sgs-timeline#{$g}) ` instead. Both add no
+// specificity. A new gated rule does the same, or a switched timeline would lose it (tests/js/timeline-switch-template.test.js).
+
+$static-guard: ':where(:not(.sgs-timeline--switch))';
+$static-min: 768px;
+$static-max: 767.98px;
+
+// Group 1: was `@media (min-width: 768px)` at style.scss line 749 (before the move).
+@mixin group-1($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (min-width: #{$min}) {
+		.sgs-timeline--horizontal#{$g}[data-sgs-fx~='horizontal-panel'] {
+			// A real scroll container (hidden, not clip): Tab onto an off-screen card moves the root's scrollLeft natively,
+			// the keyboard path fx-horizontal-panel.js relies on. The root clips on both axes, so the cards' shadows get
+			// their room inside it instead: the list pads its bottom by --sgs-timeline-shadow-room and the root pulls the
+			// following content back up by the same amount, leaving the layout height as it was.
+			overflow: hidden;
+			margin-block-end: calc(-1 * var(--sgs-timeline-shadow-room, 5rem));
+
+			.sgs-timeline__list {
+				width: max-content;
+				overflow-x: visible;
+				scroll-snap-type: none;
+				padding-block-end: var(--sgs-timeline-shadow-room, 5rem);
+			}
+		}
+	}
+}
+
+// Group 2: was `@media (min-width: 768px)` at style.scss line 794 (before the move).
+@mixin group-2($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (min-width: #{$min}) {
+		.sgs-timeline--horizontal#{$g} .sgs-timeline__entry {
+			flex-basis: var(--sgs-timeline-card-width-vw, min(220px, 80vw));
+		}
+
+		.sgs-timeline--horizontal#{$g}.sgs-timeline--content-same-side .sgs-timeline__entry {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas:
+				'date'
+				'content';
+			column-gap: var(--wp--preset--spacing--30, 1.5rem);
+			align-items: end;
+			align-content: center;
+			text-align: left;
+
+			.sgs-timeline__date {
+				grid-area: date;
+				text-align: left;
+				--sgs-text-ms: 0;
+				--sgs-text-me: 0;
+			}
+
+			// The dot belongs to the connector line, which a row of cards does not draw.
+			.sgs-timeline__node {
+				display: none;
+			}
+
+			.sgs-timeline__content {
+				grid-area: content;
+				align-self: start;
+				text-align: left;
+				--sgs-text-ms: 0;
+				--sgs-text-me: 0;
+			}
+
+			.sgs-timeline__media-slot {
+				grid-area: media;
+				max-width: none;
+				align-self: stretch;
+			}
+		}
+
+		.sgs-timeline--horizontal#{$g}.sgs-timeline--content-same-side::before {
+			display: none;
+		}
+
+		.sgs-timeline--horizontal#{$g}.sgs-timeline--content-same-side .sgs-timeline__entry--has-media {
+			grid-template-columns: var(--sgs-tl-card-cols, minmax(0, 1fr) minmax(0, var(--sgs-timeline-media-width, 0.9fr)));
+			grid-template-areas: var(--sgs-tl-card-areas, 'date media' 'content media');
+		}
+
+		.sgs-timeline--horizontal#{$g}.sgs-timeline--content-same-side:not(.sgs-timeline--side-start) .sgs-timeline__entry--has-media {
+			grid-template-columns: var(--sgs-tl-card-cols, minmax(0, var(--sgs-timeline-media-width, 0.9fr)) minmax(0, 1fr));
+			grid-template-areas: var(--sgs-tl-card-areas, 'media date' 'media content');
+		}
+	}
+}
+
+// Group 3: was `@media (min-width: 768px)` at style.scss line 872 (before the move).
+@mixin group-3($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (min-width: #{$min}) {
+		.sgs-timeline--horizontal#{$g}.sgs-timeline--cards-share .sgs-timeline__list {
+			display: grid;
+			grid-auto-flow: column;
+			grid-auto-columns: minmax(0, 1fr);
+		}
+
+		.sgs-timeline--horizontal#{$g}.sgs-timeline--cards-share .sgs-timeline__entry {
+			min-width: 0;
+		}
+	}
+}
+
+// Group 4: was `@media (min-width: 768px)` at style.scss line 907 (before the move).
+@mixin group-4($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (min-width: #{$min}) {
+		.sgs-timeline--horizontal#{$g}.sgs-timeline--date-ring:not(.sgs-timeline--content-same-side) {
+			--sgs-timeline-h-line-top: calc(var(--wp--preset--spacing--30, 1.5rem) + var(--sgs-date-ring-size, 3rem) / 2);
+		}
+	}
+}
+
+// Group 5: was `@media (max-width: 767.98px)` at style.scss line 913 (before the move).
+@mixin group-5($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (max-width: #{$max}) {
+		.sgs-timeline--horizontal#{$g}.sgs-timeline--date-ring:not(.sgs-timeline--content-same-side):not(.sgs-timeline--mobile-carousel) {
+			--sgs-timeline-ring-line-left: calc(var(--sgs-date-ring-size, 3rem) / 2 - var(--sgs-connector-width) / 2);
+
+			&::before,
+			.sgs-timeline__progress {
+				left: var(--sgs-timeline-ring-line-left);
+			}
+
+			.sgs-timeline__date {
+				order: 1;
+			}
+
+			.sgs-timeline__content {
+				order: 2;
+			}
+		}
+	}
+}
+
+// Group 6: was `@media (max-width: 767.98px)` at style.scss line 1174 (before the move).
+@mixin group-6($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (max-width: #{$max}) {
+		// Horizontal becomes a vertical scroll-snap list.
+		.sgs-timeline--horizontal#{$g} {
+			// These three UNDO the desktop row, which since Step 4a lives on
+			// `.sgs-timeline__list` (the entries' actual parent) rather than on this
+			// root — so the undo has to follow it there or the row never collapses.
+			.sgs-timeline__list {
+				flex-direction: column;
+				overflow-x: visible;
+				scroll-snap-type: none;
+			}
+
+			&::before {
+				top: 0;
+				bottom: 0;
+				left: calc(var(--sgs-node-size) / 2);
+				right: auto;
+				width: var(--sgs-connector-width);
+				height: auto;
+			}
+
+			// FR-38-35 — the progress connector follows the same re-layout: the
+			// horizontal path is swapped for the vertical one and the SVG box is
+			// re-anchored to match the ::before above.
+			.sgs-timeline__progress {
+				top: 0;
+				bottom: 0;
+				left: calc(var(--sgs-node-size) / 2);
+				right: auto;
+				width: var(--sgs-connector-width);
+				// NOT `auto` — see the intrinsic-ratio note on the base rule.
+				height: 100%;
+			}
+
+			// The horizontal timeline re-lays out VERTICALLY here, so the mask axis
+			// and the head's travel axis must both flip with it. Re-declared rather
+			// than inherited: the base horizontal rule sets these on the same element,
+			// and a media-query rule at equal specificity wins on source order.
+			.sgs-timeline__progress {
+				--sgs-timeline-fill-mask: linear-gradient(
+					to bottom,
+					#000 0 calc(var(--sgs-timeline-fill-progress) * 100%),
+					transparent calc(var(--sgs-timeline-fill-progress) * 100%)
+				);
+
+				.sgs-timeline__progress-glow {
+					inset: 0 calc(-1 * var(--sgs-timeline-glow-spread, 14px));
+					background: linear-gradient(
+						to right,
+						transparent,
+						var(--sgs-timeline-fill-colour),
+						transparent
+					);
+				}
+
+				&::after {
+					left: 50%;
+					top: calc(var(--sgs-timeline-fill-progress) * 100%);
+					transform: translate(-50%, -50%);
+				}
+			}
+		}
+
+		.sgs-timeline--horizontal#{$g} .sgs-timeline__entry {
+			flex: none;
+			flex-direction: row;
+			align-items: flex-start;
+			text-align: left;
+			--sgs-text-ms: 0;
+			--sgs-text-me: 0;
+			gap: var(--wp--preset--spacing--20, 1rem);
+			padding: 0 0 var(--wp--preset--spacing--30, 1.5rem) 0;
+			scroll-snap-align: none;
+		}
+
+		.sgs-timeline--horizontal#{$g} .sgs-timeline__date {
+			order: 3;
+			margin-bottom: 0;
+		}
+
+		.sgs-timeline--horizontal#{$g} .sgs-timeline__node {
+			order: 1;
+			margin-bottom: 0;
+			flex-shrink: 0;
+		}
+
+		.sgs-timeline--horizontal#{$g} .sgs-timeline__content {
+			order: 2;
+			text-align: left;
+			--sgs-text-ms: 0;
+			--sgs-text-me: 0;
+			padding: 0;
+		}
+
+		// Vertical alternating/same-side both collapse to the same left-aligned
+		// mobile shape. Reused rather than duplicated (Task 3b brief) — below
+		// 768px there is no second column left to be "the same side" of, so
+		// same-side's contentSide axis is inert here exactly like alternating's
+		// odd/even flip is.
+		//
+		// ⛔ THE RAIL HAS TWO HALVES AND BOTH MUST MOVE. The static line is this
+		// element's `::before`; the animated fill is a SEPARATE element
+		// (`.sgs-timeline__progress`). Until 2026-08-29 this block moved only the
+		// `::before`, so the fill kept the base vertical rule (`left:50%`) and the two
+		// halves of one rail sat 171px apart at 375px — measured live: line at x=16,
+		// fill at x=179, dots at x=8. A second literal is how they drift (the same
+		// note guards the horizontal rule at :159), so the offset is declared ONCE
+		// here and both halves read it.
+		//
+		// The value is HALF the node, not a whole node: column 1 is `auto`, sized to
+		// the 16px node, so the dots' centre is at 8px. `content-single-column` already derives
+		// it this way (:589). The old `var(--sgs-node-size)` put the line on the
+		// node's right EDGE, 8px off the dots it is meant to thread.
+		.sgs-timeline--vertical#{$g}.sgs-timeline--content-alternating,
+		.sgs-timeline--vertical#{$g}.sgs-timeline--content-same-side {
+			--sgs-timeline-rail-offset: calc(var(--sgs-node-size) / 2);
+
+			&::before {
+				left: var(--sgs-timeline-rail-offset);
+				transform: none;
+			}
+
+			.sgs-timeline__progress {
+				left: var(--sgs-timeline-rail-offset);
+				transform: none;
+			}
+
+			.sgs-timeline__entry:nth-child(odd),
+			.sgs-timeline__entry:nth-child(even) {
+				grid-template-columns: auto 1fr;
+
+				.sgs-timeline__date {
+					grid-column: 2;
+					grid-row: 2;
+					text-align: left;
+					--sgs-text-ms: 0;
+					--sgs-text-me: 0;
+					padding: 0 0 0 var(--wp--preset--spacing--20, 1rem);
+				}
+
+				.sgs-timeline__node {
+					grid-column: 1;
+					grid-row: 1 / 3;
+				}
+
+				.sgs-timeline__content {
+					grid-column: 2;
+					grid-row: 1;
+					text-align: left;
+					--sgs-text-ms: 0;
+					--sgs-text-me: 0;
+					padding-left: var(--wp--preset--spacing--20, 1rem);
+				}
+			}
+		}
+	}
+}
+
+// Group 7: was `@media (min-width: 768px)` at style.scss line 1400 (before the move).
+@mixin group-7($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (min-width: #{$min}) {
+		.sgs-timeline--media-under#{$g}.sgs-timeline--vertical.sgs-timeline--content-alternating,
+		.sgs-timeline--media-under#{$g}.sgs-timeline--vertical.sgs-timeline--content-same-side {
+			.sgs-timeline__entry--has-media {
+				grid-template-rows: auto auto;
+
+				.sgs-timeline__node {
+					grid-row: 1 / span 2;
+				}
+
+				.sgs-timeline__content {
+					grid-row: 1 / span 2;
+				}
+			}
+		}
+
+		.sgs-timeline--media-under#{$g}.sgs-timeline--vertical.sgs-timeline--content-alternating {
+			// ODD — date + media on the LEFT, content on the right.
+			.sgs-timeline__entry--has-media:nth-child(odd) {
+				.sgs-timeline__date {
+					grid-column: 1;
+					grid-row: 1;
+				}
+
+				.sgs-timeline__media-slot {
+					grid-column: 1;
+					grid-row: 2;
+					justify-self: end;
+				}
+			}
+
+			// EVEN — mirrored. The media follows the DATE, not the content, because
+			// the brief is "media opposite the content, on the date's side".
+			.sgs-timeline__entry--has-media:nth-child(even) {
+				.sgs-timeline__date {
+					grid-column: 3;
+					grid-row: 1;
+				}
+
+				.sgs-timeline__media-slot {
+					grid-column: 3;
+					grid-row: 2;
+					justify-self: start;
+				}
+			}
+		}
+
+		// Same-side — every entry uses ONE of the two placements above instead of
+		// alternating between them, same reuse rule as the base entry grid.
+		.sgs-timeline--media-under#{$g}.sgs-timeline--vertical.sgs-timeline--content-same-side {
+			// contentSide: end (default) — mirrors the ODD placement. No modifier
+			// class needed, matching the base same-side rule.
+			.sgs-timeline__entry--has-media {
+				.sgs-timeline__date {
+					grid-column: 1;
+					grid-row: 1;
+				}
+
+				.sgs-timeline__media-slot {
+					grid-column: 1;
+					grid-row: 2;
+					justify-self: end;
+				}
+			}
+		}
+
+		// contentSide: start — mirrors the EVEN placement. Extra class out-ranks
+		// the block above on the same properties (0,5,0) vs (0,4,0).
+		.sgs-timeline--media-under#{$g}.sgs-timeline--vertical.sgs-timeline--content-same-side.sgs-timeline--side-start {
+			.sgs-timeline__entry--has-media {
+				.sgs-timeline__date {
+					grid-column: 3;
+					grid-row: 1;
+				}
+
+				.sgs-timeline__media-slot {
+					grid-column: 3;
+					grid-row: 2;
+					justify-self: start;
+				}
+			}
+		}
+	}
+}
+
+// Group 8: was `@media (min-width: 768px)` at style.scss line 1497 (before the move).
+@mixin group-8($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (min-width: #{$min}) {
+		.sgs-timeline--milestone-full-height#{$g} .sgs-timeline__entry {
+			min-height: var(--sgs-timeline-milestone-min-height, 80vh);
+		}
+
+		// ⛔ SPECIFICITY IS THE WHOLE POINT OF THIS SELECTOR — do not simplify it.
+		//
+		// `min-height` alone grows the entry but NOT the media. An entry with media
+		// is laid out by `.sgs-timeline--media-under.sgs-timeline--vertical
+		// .sgs-timeline--content-{alternating|same-side} .sgs-timeline__entry--has-media`
+		// at (0,4,0), which pins `grid-template-rows: auto auto` — a date row and a
+		// media row, both content-sized. `align-self: stretch` on the media then
+		// stretches it to its ROW, not to the entry.
+		//
+		// Measured live, 1440x900, 80vh: entry 720px but media 544px, with the
+		// surplus 176px absorbed by the DATE's row — the date stranded at the top of
+		// a gap. Two weaker fixes were tried against the live page first and BOTH
+		// changed nothing, because a losing rule is indistinguishable from an absent
+		// one: `align-content: stretch` (no free space to distribute — the tracks
+		// already summed to 720) and this same `auto 1fr` at (0,2,0) (out-ranked).
+		// Enumerating every rule that matched the element found the real owner.
+		//
+		// The class is repeated ONCE to reach (0,5,0) — a deterministic one-class
+		// margin over that (0,4,0) rule. Matching it at (0,4,0) and relying on
+		// source order would work today and silently flip the day any rule is
+		// appended elsewhere. Repeating the class also avoids hand-listing every
+		// content-layout combination, so `same-side` is covered by construction.
+		// Same device, same reason, as the carousel block lower in this file.
+		.sgs-timeline--milestone-full-height#{$g}.sgs-timeline--milestone-full-height.sgs-timeline--media-under.sgs-timeline--vertical .sgs-timeline__entry--has-media {
+			// Date row stays content-sized; the media row takes everything left, so
+			// the media fills the entry's full height minus the date.
+			grid-template-rows: auto 1fr;
+		}
+
+		.sgs-timeline--milestone-full-height#{$g} .sgs-timeline__media-slot {
+			align-self: stretch;
+			// entryWidth is ignored here — the media fills its column
+			// rather than sitting at a fixed thumbnail width (design doc §3.4).
+			max-width: none;
+
+			.sgs-timeline__media {
+				height: 100%;
+			}
+
+			:is(.sgs-media-group, .sgs-media-stack, .sgs-media-link, img, video) {
+				width: 100%;
+				height: 100%;
+			}
+		}
+
+		.sgs-timeline--milestone-full-height#{$g} .sgs-timeline__content {
+			align-self: center;
+		}
+	}
+}
+
+// Group 9: was `@media (max-width: 767.98px)` at style.scss line 1665 (before the move).
+@mixin group-9($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (max-width: #{$max}) {
+		.sgs-timeline--media-under#{$g}.sgs-timeline--vertical .sgs-timeline__entry--has-media {
+			grid-template-rows: auto auto auto;
+
+			.sgs-timeline__node {
+				grid-row: 1 / span 3;
+			}
+
+			.sgs-timeline__media-slot {
+				grid-column: 2;
+				grid-row: 3;
+				justify-self: start;
+				max-width: 100%;
+			}
+		}
+	}
+}
+
+// Group 10: was `@media (max-width: 767.98px)` at style.scss line 1729 (before the move).
+@mixin group-10($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (max-width: #{$max}) {
+		.sgs-timeline--mobile-carousel#{$g}.sgs-timeline--mobile-carousel.sgs-timeline--mobile-carousel.sgs-timeline--mobile-carousel.sgs-timeline--mobile-carousel {
+			// Step 4a — the root no longer IS the scroller. The markup now nests
+			// `<ol class="sgs-timeline__list">` inside the root (so the GSAP
+			// horizontal-panel effect can resolve it as a direct child), so the
+			// layout/scroll properties that used to sit directly on this selector
+			// now target the `<ol>` — the element that actually scrolls.
+			// Everything else below (entries, nodes, dates, media) stays a plain
+			// descendant selector and matches exactly as it did before.
+			.sgs-timeline__list {
+				display: flex;
+				flex-direction: row;
+				align-items: stretch;
+				overflow-x: auto;
+				overflow-y: hidden;
+				scroll-snap-type: x mandatory;
+				// `cardGap` prints --sgs-tl-card-gap and the mobile `panelContentGutter` prints --sgs-tl-strip-pad.
+				gap: var(--sgs-tl-card-gap, var(--wp--preset--spacing--20, 1rem));
+				padding: var(--wp--preset--spacing--30, 1.5rem) var(--sgs-tl-strip-pad, var(--wp--preset--spacing--20, 1rem));
+			}
+
+			// No continuous rail — the rail pseudo-element is drawn on the ROOT
+			// itself (`.sgs-timeline--connector-progress::before` etc.), not on
+			// the scrolling `<ol>`, so this stays targeted at the root unchanged.
+			&::before {
+				display: none;
+			}
+
+			// FR-38-35's fill tracks ONE number for the whole timeline's scroll
+			// position; that has no meaning once the timeline is N independent
+			// cards, so the whole element is suppressed rather than left
+			// mis-animating.
+			.sgs-timeline__progress {
+				display: none;
+			}
+
+			.sgs-timeline__entry {
+				// `cardLayout` 'stacked' prints --sgs-tl-card-display: grid with the media, date, text areas below.
+				display: var(--sgs-tl-card-display, block);
+				grid-template-columns: var(--sgs-tl-card-cols, none);
+				grid-template-areas: var(--sgs-tl-card-areas, none);
+				// The conformance-required panel width (Sufficient Technique G225):
+				// 85% deliberately leaves a peek of the next card, which is the
+				// discoverability cue for the scroller — dot indicators are a weaker
+				// cue by comparison and are deliberately not added.
+				flex: 0 0 var(--sgs-timeline-card-width, min(85%, 320px));
+				scroll-snap-align: start;
+				margin-bottom: 0;
+				padding: var(--sgs-tl-card-pad-top, var(--wp--preset--spacing--20, 1rem)) var(--sgs-tl-card-pad-right, 0) var(--sgs-tl-card-pad-bottom, 0) var(--sgs-tl-card-pad-left, 0);
+			}
+
+			// The per-card connector indicator this mode replaces the rail
+			// with — filled in the connector colour, one border per card
+			// rather than one continuous scrubbing fill. A card that carries its own
+			// border (`cardBorder*`, class `sgs-timeline--card-bordered`) draws that
+			// border instead.
+			&:not(.sgs-timeline--card-bordered) .sgs-timeline__entry {
+				border-top: 3px solid var(--sgs-connector-colour);
+
+				// F1 — the horizontal analogue of `.sgs-timeline__node.is-reached`
+				// (:802). `is-reached` used to be toggled only on `.sgs-timeline__node`,
+				// which is `display:none` in carousel mode (:1465) — dead decoration
+				// with no paint surface. view.js's `initCarouselA11y` now toggles this
+				// class on each entry as its left edge scrolls past the scroller's
+				// current position; see the scroll listener there.
+				&.is-reached {
+					border-top-color: var(--sgs-timeline-fill-colour);
+				}
+			}
+
+			// The decorative dot sat ON the rail; without a rail under it, it has
+			// nothing to anchor to. The border above is this mode's connector
+			// indicator instead.
+			.sgs-timeline__node {
+				display: none;
+			}
+
+			// The named areas place the parts when `cardLayout` makes the card a grid; a block card ignores them.
+			.sgs-timeline__date {
+				grid-area: date;
+			}
+
+			.sgs-timeline__media-slot {
+				grid-area: media;
+			}
+
+			.sgs-timeline__content {
+				grid-area: content;
+			}
+
+			.sgs-timeline__date,
+			.sgs-timeline__media-slot,
+			.sgs-timeline__content {
+				text-align: left;
+				--sgs-text-ms: 0;
+				--sgs-text-me: 0;
+				padding-left: 0;
+				padding-right: 0;
+			}
+
+			// The text area's side padding is zero unless the block sets it: render.php prints the contentPadding sides as
+			// these custom properties beside the real padding declarations.
+			.sgs-timeline__content {
+				padding-left: var(--sgs-tl-content-pad-left, 0);
+				padding-right: var(--sgs-tl-content-pad-right, 0);
+			}
+
+			.sgs-timeline__media-slot {
+				max-width: 100%;
+			}
+		}
+
+		// Gated separately (Spec: "gate scroll-behavior: smooth behind
+		// prefers-reduced-motion: no-preference"). SCSS nests this into a combined
+		// `@media (max-width: 767.98px) and (prefers-reduced-motion: no-preference)`.
+		// Step 4a — `scroll-behavior` only means something on the element that
+		// actually scrolls, so this moves onto `.sgs-timeline__list` with the
+		// rest of the scroll-container properties above.
+		@media (prefers-reduced-motion: no-preference) {
+			.sgs-timeline--mobile-carousel#{$g}.sgs-timeline--mobile-carousel.sgs-timeline--mobile-carousel.sgs-timeline--mobile-carousel.sgs-timeline--mobile-carousel {
+				.sgs-timeline__list {
+					scroll-behavior: smooth;
+				}
+			}
+		}
+	}
+}
+
+// Group 11: was `@media (min-width: 768px)` at style.scss line 1867 (before the move).
+@mixin group-11($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (min-width: #{$min}) {
+		.sgs-timeline#{$g}[data-sgs-fx~='horizontal-panel'] {
+			position: relative;
+		}
+
+		.sgs-timeline#{$g}[data-sgs-fx~='horizontal-panel'] > .sgs-timeline__counter {
+			display: block;
+			position: absolute;
+			inset-block-start: var(--wp--preset--spacing--30, 1rem);
+			inset-inline-end: var(--wp--preset--spacing--40, 1.5rem);
+			z-index: 2;
+		}
+	}
+}
+
+// Group 12: was `@media (min-width: 768px) and (prefers-reduced-motion: no-preference)` at style.scss line 1889 (before the move).
+@mixin group-12($g: $static-guard, $min: $static-min, $max: $static-max) {
+	@media (min-width: #{$min}) and (prefers-reduced-motion: no-preference) {
+		.sgs-timeline--panel-row#{$g}[data-sgs-fx~='horizontal-panel']::before {
+			display: none;
+		}
+
+		.sgs-timeline#{$g}[data-sgs-fx~='horizontal-panel'] > .sgs-timeline__panel-row {
+			display: flex;
+			align-items: center;
+			gap: 20px;
+			margin-block-end: 36px;
+		}
+
+		:where(.sgs-timeline#{$g}) .sgs-timeline__panel-row > .sgs-timeline__counter {
+			display: block;
+			position: static;
+			min-width: 64px;
+			text-align: start;
+		}
+
+		:where(.sgs-timeline#{$g}) .sgs-timeline__panel-track {
+			flex: 1;
+			height: 4px;
+			border-radius: 999px;
+			overflow: hidden;
+			background-color: color-mix(in srgb, currentcolor 12%, transparent);
+		}
+
+		:where(.sgs-timeline#{$g}) .sgs-timeline__panel-fill {
+			display: block;
+			height: 100%;
+			background-color: currentcolor;
+			transform-origin: 0 50%;
+			transform: scaleX(var(--sgs-fx-progress, 0));
+		}
+
+		:where(.sgs-timeline#{$g}) .sgs-timeline__panel-hint {
+			margin-inline-start: auto;
+		}
+	}
+}

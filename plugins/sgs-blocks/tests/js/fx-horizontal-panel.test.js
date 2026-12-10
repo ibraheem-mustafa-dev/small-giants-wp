@@ -102,6 +102,28 @@ describe( 'readParams', () => {
 		expect( p.belowMode ).toBe( 'static' );
 	} );
 
+	it( 'MUST FAIL: a block that holds its own switch width pins from it, over the breakpoint choice, and a bad width is ignored', () => {
+		expect(
+			readParams( host( { 'data-sgs-fx-horizontal-panel-pin-from': '1024' } ) )
+				.pinQuery
+		).toBe( '(min-width:1024px)' );
+		expect(
+			readParams(
+				host( {
+					'data-sgs-fx-horizontal-panel-pin-from': '900',
+					'data-sgs-fx-horizontal-panel-breakpoint': 'desktop',
+				} )
+			).pinQuery
+		).toBe( '(min-width:900px)' );
+		for ( const bad of [ '', 'wide', '0', '-3' ] ) {
+			expect(
+				readParams(
+					host( { 'data-sgs-fx-horizontal-panel-pin-from': bad } )
+				).pinQuery
+			).toBe( '(min-width: 768px)' );
+		}
+	} );
+
 	it( 'reads the focus values and flags', () => {
 		const p = readParams(
 			host( {

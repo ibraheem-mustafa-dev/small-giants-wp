@@ -14,7 +14,11 @@
  */
 
 import { readSmoothing, readResponsive } from './scroll-rows.js';
-import { QUERY_DESKTOP, QUERY_TABLET_UP } from '../../../utils/breakpoints';
+import {
+	QUERY_DESKTOP,
+	QUERY_TABLET_UP,
+	queryWidth,
+} from '../../../utils/breakpoints';
 
 /**
  * Where each parameter arrives: the `x-sgs-field.dataAttr` of that parameter.
@@ -26,6 +30,7 @@ export const ATTRS = {
 	easing: 'data-sgs-fx-ease',
 	hold: 'data-sgs-fx-hold',
 	breakpoint: 'data-sgs-fx-horizontal-panel-breakpoint',
+	pinFrom: 'data-sgs-fx-horizontal-panel-pin-from',
 	pinLength: 'data-sgs-fx-end',
 	pinTail: 'data-sgs-fx-horizontal-panel-pin-tail',
 	progressOutput: 'data-sgs-fx-horizontal-panel-progress-output',
@@ -57,7 +62,8 @@ export const CUSTOM_PROPERTIES = {
 };
 
 /**
- * The narrowest viewport on which each `breakpoint` value pins. The stylesheet carries the same three widths.
+ * The narrowest viewport on which each `breakpoint` value pins. The stylesheet carries the same three widths. A block that
+ * holds its own switch width (the timeline's `collapsePoint`) prints it as `pinFrom`, which overrides the choice.
  *
  * @type {Object<string, string>}
  */
@@ -198,6 +204,7 @@ export function readHold( el ) {
  */
 export function readParams( el ) {
 	const breakpoint = text( el, ATTRS.breakpoint );
+	const pinFrom = Number.parseInt( text( el, ATTRS.pinFrom ) ?? '', 10 );
 	const belowMode = text( el, ATTRS.belowMode );
 	return {
 		scrub: readSmoothing(
@@ -208,7 +215,10 @@ export function readParams( el ) {
 		),
 		ease: text( el, ATTRS.easing ),
 		hold: readHold( el ),
-		pinQuery: PIN_QUERIES[ breakpoint ] || PIN_QUERIES.tablet,
+		pinQuery:
+			pinFrom > 0
+				? queryWidth( 'min', pinFrom )
+				: PIN_QUERIES[ breakpoint ] || PIN_QUERIES.tablet,
 		belowMode: 'static' === belowMode ? 'static' : 'snap',
 		travelEnd:
 			'track-end' === text( el, ATTRS.travelEnd )

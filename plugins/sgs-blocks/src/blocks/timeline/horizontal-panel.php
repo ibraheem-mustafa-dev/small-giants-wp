@@ -3,7 +3,8 @@
  * Timeline partial: the pinned-horizontal settings (header row with progress counter, bar and hint, proximity focus,
  * active-entry year look, pin length, card transition).
  *
- * Required by render.php, runs in its scope. Reads `$attributes`, `$scroll_effect`, `$entries`, `$root_sel`; appends to
+ * Required by render.php, runs in its scope. Reads `$attributes`, `$scroll_effect`, `$entries`, `$root_sel`, `$sgs_tl_switch` (the
+ * switch width, 0 for the default 768); appends to
  * `$scoped_css` and to `$wrapper_args['class']`; sets `$hp_wrapper_args` (data attributes the motion engine reads on the
  * root) and `$hp_counter_html` (the header: the bare counter, or the header row holding the counter, bar and hint;
  * already escaped). Nothing here applies unless the scroll effect is `pinned-horizontal`.
@@ -19,6 +20,14 @@ $hp_counter_html = '';
 if ( 'pinned-horizontal' !== $scroll_effect ) {
 	return;
 }
+
+// Pin from: the width the pin starts at. Unset prints nothing and the engine pins from 768px
+// (horizontal-panel-params.js::ATTRS.pinFrom).
+if ( $sgs_tl_switch ) {
+	$hp_wrapper_args['data-sgs-fx-horizontal-panel-pin-from'] = (string) $sgs_tl_switch;
+}
+$hp_wide_media   = $sgs_tl_switch ? SGS_Breakpoints::media_width( 'min', $sgs_tl_switch ) : SGS_Breakpoints::media( 'tablet-up' );
+$hp_narrow_media = $sgs_tl_switch ? SGS_Breakpoints::media_width( 'max', $sgs_tl_switch - 1 ) : SGS_Breakpoints::media( 'mobile' );
 
 // Proximity focus: the engine reads these attributes (horizontal-panel-params.js::ATTRS). An unset number keeps the engine default.
 if ( ! empty( $attributes['panelProximityFocus'] ) ) {
@@ -128,17 +137,17 @@ foreach ( array( 'desktop', 'tablet', 'mobile' ) as $hp_tier ) {
 		: 'max(' . $hp_gut . 'px, calc((100% - ' . $hp_last_max . 'px) / 2 + ' . $hp_gut . 'px))';
 }
 if ( $hp_pad_value ) {
-	// The pin runs from 768px up; below that the timeline keeps its own padding.
-	$scoped_css[] = SGS_Breakpoints::media( 'tablet-up' ) . '{'
+	// The pin runs from the switch width up (768px unless `collapsePoint` is set); below that the timeline keeps its own padding.
+	$scoped_css[] = $hp_wide_media . '{'
 		. sgs_emit_responsive_css( $root_sel, array( array( 'value' => $hp_pad_value, 'css' => 'padding-inline' ) ) )
 		. '}';
 }
 
-// Swipeable layout (767px and below): an explicit mobile content side space also pads the card row at each side (the
+// Swipeable layout (below the switch width, 767px and below by default): an explicit mobile content side space also pads the card row at each side (the
 // row scrolls inside that padding, so a card never clips at the screen edge).
 if ( 'carousel' === ( $attributes['mobileLayout'] ?? '' ) && is_numeric( $hp_gutter_tiers['mobile'] ?? null ) ) {
 	$hp_strip_pad = max( 0.0, (float) $hp_gutter_tiers['mobile'] );
-	$scoped_css[] = SGS_Breakpoints::media( 'mobile' ) . '{' . $root_sel . ' .sgs-timeline__list{scroll-padding-inline:' . $hp_strip_pad . 'px;--sgs-tl-strip-pad:' . $hp_strip_pad . 'px;}}';
+	$scoped_css[] = $hp_narrow_media . '{' . $root_sel . ' .sgs-timeline__list{scroll-padding-inline:' . $hp_strip_pad . 'px;--sgs-tl-strip-pad:' . $hp_strip_pad . 'px;}}';
 }
 
 // Counter and hint text: colour and typography (each helper call names its prefix as a literal).

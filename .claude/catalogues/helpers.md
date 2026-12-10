@@ -1105,6 +1105,14 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 |---|---|---|---|
 | `sgs_tiered_border_specs` | `function sgs_tiered_border_specs( $raw, string $prefix = 'border' ): array` | Responsive property specs for sgs_emit_responsive_css(): width a CSS length, style one of the nine sgs_border_style_allowed() keywords… | no markup |
 
+#### `includes/helpers-timeline-switch.php` — 3 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_timeline_switch_width` | `function sgs_timeline_switch_width( $attributes )` | The switch width a timeline sets: a whole number of pixels, or 0 when it keeps the stylesheet's 768. | no markup |
+| `sgs_timeline_switch_template` | `function sgs_timeline_switch_template( $path = null )` | The compiled template, read once per request; '' when the build has not produced it. | no markup |
+| `sgs_timeline_switch_css` | `function sgs_timeline_switch_css( $scope_class, $width, $template = null )` | The template filled in for one instance: the wide form from `$width`, the narrow form below it, scoped to the instance. | no markup |
+
 #### `includes/helpers-tokens.php` — 35 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -1194,7 +1202,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**114 files, 609 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**115 files, 612 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 

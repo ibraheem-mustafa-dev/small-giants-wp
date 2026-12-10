@@ -13,7 +13,7 @@ import {
 	prefersReducedMotion as isReducedMotionNow,
 	rafThrottle,
 } from '../../shared/effects/motion-utils.js';
-import { QUERY_MOBILE } from '../../utils/breakpoints';
+import { narrowQueryOf } from './switch-query';
 
 ( function () {
 	'use strict';
@@ -253,7 +253,7 @@ import { QUERY_MOBILE } from '../../utils/breakpoints';
 		if (
 			root.classList.contains( 'sgs-timeline--mobile-carousel' ) &&
 			window.matchMedia &&
-			window.matchMedia( QUERY_MOBILE ).matches
+			window.matchMedia( narrowQueryOf( root ) ).matches
 		) {
 			return;
 		}
@@ -663,7 +663,7 @@ import { QUERY_MOBILE } from '../../utils/breakpoints';
 			return;
 		}
 
-		const mobileQuery = window.matchMedia( QUERY_MOBILE );
+		const mobileQuery = window.matchMedia( narrowQueryOf( root ) );
 		// Server-rendered, i18n'd via render.php — never hardcoded here, so a
 		// translated site gets a translated name. Falls back to a sensible
 		// default only if the data attribute is somehow absent.

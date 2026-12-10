@@ -501,6 +501,19 @@ const FORM_SHEET_ENTRIES = Object.fromEntries(
 	] )
 );
 
+// The timeline's switch template: its width-gated rules written against sentinel widths (src/blocks/timeline/_switch-groups.scss),
+// compiled to build/sheet-templates/timeline-switch/style-index.css and filled per instance by includes/helpers-timeline-switch.php.
+// NOT auto-discovered: it is a stylesheet of the timeline block, not a block.
+const TIMELINE_SWITCH_ENTRIES = {
+	'sheet-templates/timeline-switch/index': path.resolve(
+		process.cwd(),
+		'src',
+		'sheet-templates',
+		'timeline-switch',
+		'index.js'
+	),
+};
+
 if ( ! scriptConfig ) {
 	module.exports = defaultConfig;
 } else {
@@ -587,6 +600,7 @@ if ( ! scriptConfig ) {
 				// class-sgs-blocks.php::register_form_sheets, so a field outside a form loads only the field sheet.
 				// NOT auto-discovered: they are stylesheets of the form block, not blocks.
 				...FORM_SHEET_ENTRIES,
+				...TIMELINE_SWITCH_ENTRIES,
 			} ) );
 		}
 
@@ -636,6 +650,7 @@ if ( ! scriptConfig ) {
 			),
 			// The form's field, tile and file upload sheets - see the identical entry above.
 			...FORM_SHEET_ENTRIES,
+			...TIMELINE_SWITCH_ENTRIES,
 		};
 	};
 

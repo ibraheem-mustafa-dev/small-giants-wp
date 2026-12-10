@@ -5,7 +5,10 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-const scss = readFileSync( join( __dirname, '../../src/blocks/timeline/style.scss' ), 'utf8' );
+// The width-gated rules live in the partial the stylesheet and the switch template both include.
+const scss = [ 'style.scss', '_switch-groups.scss' ]
+	.map( ( f ) => readFileSync( join( __dirname, '../../src/blocks/timeline', f ), 'utf8' ) )
+	.join( '\n' );
 
 test( 'no horizontal-panel selector uses an exact attribute match', () => {
 	expect( scss ).not.toMatch( /data-sgs-fx=["']horizontal-panel["']/ );
