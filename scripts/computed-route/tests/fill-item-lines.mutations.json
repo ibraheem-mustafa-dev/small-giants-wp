@@ -1,0 +1,128 @@
+[
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "const declared = Object.entries( sgs?.separators ?? {} ).filter( ( [ , d ] ) => d && Array.isArray( d.axes ) && d.axes.includes( 'row' ) );",
+		"replace": "const declared = Object.entries( sgs?.separators ?? {} ).filter( ( [ , d ] ) => d && Array.isArray( d.axes ) );",
+		"why": "a column-only setting counts as a row line"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "! r.state && 'value' === r.kind && ! r.unproved && /::(before|after)$/.test( r.part ?? '' )",
+		"replace": "! r.state && 'value' === r.kind && /::(before|after)$/.test( r.part ?? '' )",
+		"why": "an unproved placement is acted on"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "/::(before|after)$/.test( r.part ?? '' ) );\n\tfor",
+		"replace": "true );\n\tfor",
+		"why": "a setting the record does not place on an item pseudo-element draws an item line"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "[ 'border-width', 'border-style', 'border-color' ].every( ( p ) => r.props.includes( p ) )",
+		"replace": "[ 'border-width' ].every( ( p ) => r.props.includes( p ) )",
+		"why": "a setting that sets only a width is taken as the line setting"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "w > 0 && style && ! NONE_STYLES.includes( style )",
+		"replace": "w > 0 && style",
+		"why": "a none-style border counts as a line"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "&& ! clear( styles[ `border-${ side }-color` ] )",
+		"replace": "",
+		"why": "a transparent border counts as a line"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "r.rect.w >= own.rect.w - PX_TOL && Math.abs( at - edge ) <= PX_TOL && ",
+		"replace": "",
+		"why": "a nested element anywhere in the item stands for the item's line"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "if ( ! lines.every( ( l ) => same( l, lines[ 0 ] ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "items drawing different lines are written as one"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "if ( all( bottom ) && none( top ) ) {",
+		"replace": "if ( all( bottom ) ) {",
+		"why": "a line on both sides is taken as after-each"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "if ( items.length > 1 && stacked && none( top ) && all( bottom.slice( 0, -1 ) ) && ! bottom.at( -1 ) ) {",
+		"replace": "if ( items.length > 1 && none( top ) && all( bottom.slice( 0, -1 ) ) && ! bottom.at( -1 ) ) {",
+		"why": "between is taken for lists in several columns"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "return { edges: 'before-each', side: 'top', line: lines[ 0 ] };",
+		"replace": "return { edges: 'after-each', side: 'top', line: lines[ 0 ] };",
+		"why": "a line above every item is written as after-each"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "if ( 'between' !== first.edges && ! set.edges ) {",
+		"replace": "if ( false ) {",
+		"why": "an outer-lines choice is written to a block that offers none"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "( null === before || now !== before ) && null !== now && ( width[ tier ] = now );",
+		"replace": "null !== now && ( width[ tier ] = now );",
+		"why": "a tier equal to the one it falls back to is written again"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "const now = p ? ( p.none ? '0px' :",
+		"replace": "const now = p ? ( p.none ? null :",
+		"why": "a tier that draws no line keeps the line's width"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "'between' === first.edges && 'edges' in value && delete value.edges;",
+		"replace": "",
+		"why": "a between line keeps a stale outer-lines choice"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "json( value ) !== json( attributes[ set.attr ] ) && out.writes.push",
+		"replace": "out.writes.push",
+		"why": "a value the node already holds is written again"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "if ( side !== held.side ) {",
+		"replace": "if ( false ) {",
+		"why": "the other side's border row is taken as the line"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "if ( ! re.test( slot ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a border on the list itself is taken as an item line"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "return Math.abs( parseFloat( v ) - line.w ) <= PX_TOL;",
+		"replace": "return true;",
+		"why": "another width is taken as the line"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "return !! c && toHex( c ) === line.hex;",
+		"replace": "return true;",
+		"why": "another colour is taken as the line"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "if ( ! line ) {\n\t\t\treturn false;",
+		"replace": "if ( ! line ) {\n\t\t\treturn true;",
+		"why": "a width with no line holds a row"
+	}
+]

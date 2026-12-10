@@ -1,0 +1,138 @@
+// A list whose draft draws a line on each row's bottom (or top) edge writes it to the block's Separators setting, found in the
+// framework DB (`block_supports` names the setting, the setting record places it on an item's ::before or ::after), never by name:
+// a line under every item is `after-each`, one above every item `before-each`, one under every item but the last in a single
+// column `between`. Before, the line went to Custom CSS on the row. The record and the supports row are stood in so the test
+// needs no reseed.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { itemLineDecisions, lineSetting, lineHeld, itemSlots, LINES } from '../lib/fill-item-lines.mjs';
+
+const row = ( setting, part, props ) => ( { setting, part, props: JSON.stringify( props ), state: '', tiers: '[]', kind: 'value', unproved: null, accepted: null, selector: '', setting_values: '[]', symbolic: null } );
+const RECORD = [
+	row( 'separators', 'sgs-icon-list__item::before', [ 'border-color', 'border-style', 'border-width' ] ),
+	row( 'separators', 'sgs-icon-list__item::after', [ 'border-color', 'border-style', 'border-width' ] ),
+	row( 'itemPaddingBlock', 'sgs-icon-list__item', [ 'padding-block' ] ),
+];
+const SUPPORTS = { separators: { separators: { axes: [ 'row' ], edges: true, hover: false, sweep: false } } };
+const withDb = ( { rows = RECORD, sgs = SUPPORTS } = {} ) => ( {
+	prepare: ( sql ) => ( /setting_placements/.test( sql ) ? { all: () => rows } : /setting_record_blocks/.test( sql ) ? { get: () => ( { tested_no_paint: '[]', replaces_block: '[]', unvalued: '[]' } ) } : /block_supports/.test( sql ) ? { get: () => ( sgs ? { support_value: JSON.stringify( sgs ) } : undefined ) } : { all: () => [], get: () => undefined } ),
+} );
+
+const ITEM = ( k ) => `.sgs-icon-list > .sgs-icon-list__item:nth-of-type(${ k })`;
+const LINK = ( k ) => `${ ITEM( k ) } > .sgs-icon-list__text > .sgs-icon-list__item-link`;
+const LINE = 'rgba(255, 255, 255, 0.08)';
+const styles = ( bottom, top ) => ( {
+	'border-bottom-width': bottom ? '1px' : '0px', 'border-bottom-style': bottom ? 'solid' : 'none', 'border-bottom-color': bottom ?? 'rgb(255, 255, 255)',
+	'border-top-width': top ? '1px' : '0px', 'border-top-style': top ? 'solid' : 'none', 'border-top-color': top ?? 'rgb(255, 255, 255)',
+} );
+// One item of a list: its own element draws the sides given; `x` and `y` place it (a second column has a larger x).
+const item = ( { bottom = null, top = null, x = 0, y = 0, w = 130, h = 45 } = {} ) => ( { styles: styles( bottom, top ), rect: { x, y, w, h }, words: 'A' } );
+const list = ( sides, columns = 1 ) => Object.fromEntries( sides.map( ( s, i ) => [ ITEM( i + 1 ), item( { ...s, x: ( i % columns ) * 155, y: Math.floor( i / columns ) * 49 } ) ] ) );
+const widths = ( reads ) => ( { 1440: reads, 768: reads, 375: reads } );
+const run = ( readsAt, attributes = {}, d = withDb() ) => itemLineDecisions( { db: d, block: 'sgs/icon-list', attributes, readsAt } );
+const val = ( r ) => r.writes.find( ( w ) => 'separators' === w.attr )?.value;
+
+test( 'MUST FAIL: the line setting is the one block_supports names that the record places on an item\'s ::before or ::after', () => {
+	assert.deepEqual( lineSetting( withDb(), 'sgs/icon-list' ), { attr: 'separators', edges: true, part: 'sgs-icon-list__item' } );
+	assert.equal( lineSetting( withDb( { sgs: null } ), 'sgs/icon-list' ), null, 'a block that declares no Separators setting has none' );
+	assert.equal( lineSetting( withDb( { sgs: { separators: { separators: { axes: [ 'column' ] } } } } ), 'sgs/icon-list' ), null, 'a column-only setting is no row line' );
+	assert.equal( lineSetting( withDb( { rows: RECORD.slice( 2 ) } ), 'sgs/icon-list' ), null, 'a setting the record does not place on an item pseudo-element draws no item line' );
+	assert.equal( lineSetting( withDb( { rows: RECORD.map( ( r ) => ( { ...r, unproved: 'part-not-rendered' } ) ) } ), 'sgs/icon-list' ), null, 'an unproved placement is not acted on' );
+	assert.equal( lineSetting( withDb( { rows: [ row( 'separators', 'sgs-icon-list__item', [ 'border-color', 'border-style', 'border-width' ] ) ] } ), 'sgs/icon-list' ), null, 'a border on the item itself is no pseudo-element line' );
+	assert.equal( lineSetting( withDb( { rows: [ row( 'separators', 'sgs-icon-list__item::before', [ 'border-width' ] ) ] } ), 'sgs/icon-list' ), null, 'a setting that sets only a width is no line setting' );
+} );
+
+test( 'MUST FAIL: a line under every item, in two columns, is after-each with the line\'s width, style and colour', () => {
+	const r = run( widths( list( Array( 6 ).fill( { bottom: LINE } ), 2 ) ) );
+	assert.deepEqual( val( r ), { row: { style: 'solid', width: { desktop: '1px' }, colour: '#FFFFFF14' }, edges: 'after-each' } );
+	assert.deepEqual( r.decided, { separators: val( r ) } );
+	assert.equal( r.line.side, 'bottom' );
+} );
+
+test( 'MUST FAIL: a line above every item is before-each', () => {
+	const r = run( widths( list( Array( 4 ).fill( { top: 'rgba(30, 42, 60, 0.12)' } ) ) ) );
+	assert.equal( val( r ).edges, 'before-each' );
+	assert.equal( val( r ).row.colour, '#1E2A3C1F' );
+} );
+
+test( 'MUST FAIL: a line under every item but the last, in one column, is between and writes no edges', () => {
+	const r = run( widths( list( [ { bottom: LINE }, { bottom: LINE }, { bottom: LINE }, {} ] ) ), { separators: { edges: 'all' } } );
+	assert.equal( val( r ).edges, undefined );
+	assert.equal( val( r ).row.width.desktop, '1px' );
+	const top = run( widths( list( [ {}, { top: LINE }, { top: LINE } ] ) ) );
+	assert.equal( val( top ).edges, undefined, 'a line above every item but the first is the lines between them' );
+} );
+
+test( 'MUST FAIL: the line the row\'s link draws at the item\'s bottom edge is the item\'s line', () => {
+	const reads = {};
+	for ( let k = 1; k <= 3; k++ ) {
+		reads[ ITEM( k ) ] = item( { y: ( k - 1 ) * 49 } );
+		reads[ LINK( k ) ] = item( { bottom: LINE, y: ( k - 1 ) * 49 } );
+	}
+	assert.equal( val( run( widths( reads ) ) ).edges, 'after-each' );
+	reads[ LINK( 2 ) ] = item( { bottom: LINE, y: 10, h: 20 } );
+	assert.equal( val( run( widths( reads ) ) ), undefined, 'a nested element that does not sit on the item\'s edge draws no item line' );
+} );
+
+test( 'MUST FAIL: a tier is written only where its line differs from the tier it falls back to', () => {
+	const none = list( Array( 3 ).fill( {} ) );
+	const some = list( Array( 3 ).fill( { bottom: LINE } ) );
+	assert.deepEqual( val( run( { 1440: some, 768: some, 375: none } ) ).row.width, { desktop: '1px', mobile: '0px' } );
+	assert.deepEqual( val( run( { 1440: some, 768: some, 375: some } ) ).row.width, { desktop: '1px' } );
+} );
+
+test( 'MUST FAIL: the residual pass settles a border row the setting draws, and no other', () => {
+	const node = {};
+	const r = run( widths( list( Array( 3 ).fill( { bottom: LINE } ) ) ) );
+	LINES.set( node, r.line );
+	const held = ( property, stated, slot = LINK( 1 ) ) => lineHeld( { node, slot, property, stated } );
+	assert.deepEqual( held( 'border-bottom-width', { 1440: '1px', 768: '1px', 375: '1px' } ), { attr: 'separators' } );
+	assert.deepEqual( held( 'border-bottom-style', { 1440: 'solid' } ), { attr: 'separators' } );
+	assert.deepEqual( held( 'border-bottom-color', { 1440: 'rgba(255, 255, 255, 0.08)' } ), { attr: 'separators' } );
+	assert.equal( held( 'border-bottom-width', { 1440: '3px' } ), null, 'another width is not the line' );
+	assert.equal( held( 'border-bottom-color', { 1440: 'rgb(255, 0, 0)' } ), null, 'another colour is not the line' );
+	assert.equal( held( 'border-top-width', { 1440: '1px' } ), null, 'the other side is not the line' );
+	assert.equal( held( 'border-bottom-width', { 1440: '1px' }, '.sgs-icon-list' ), null, 'a border on the list is not an item line' );
+	assert.equal( lineHeld( { node: {}, slot: LINK( 1 ), property: 'border-bottom-width', stated: { 1440: '1px' } } ), null, 'a node with no line written holds nothing' );
+} );
+
+test( 'negative control: uneven, mixed or unmapped lines write nothing', () => {
+	const uneven = run( widths( list( [ { bottom: LINE }, { bottom: 'rgba(255, 0, 0, 0.5)' }, { bottom: LINE } ] ) ) );
+	assert.equal( val( uneven ), undefined );
+	assert.match( uneven.notes.join( ' ' ), /different widths, styles or colours/ );
+	const patchy = run( widths( list( [ { bottom: LINE }, {}, { bottom: LINE } ] ) ) );
+	assert.equal( val( patchy ), undefined );
+	assert.match( patchy.notes.join( ' ' ), /a pattern no outer-lines choice draws/ );
+	const columns = run( widths( list( [ { bottom: LINE }, { bottom: LINE }, { bottom: LINE }, {} ], 2 ) ) );
+	assert.equal( val( columns ), undefined, 'under every item but the last is the lines between them only in a single column' );
+	const dashed = run( widths( Object.fromEntries( [ 1, 2 ].map( ( k ) => [ ITEM( k ), { ...item( { bottom: LINE, y: ( k - 1 ) * 49 } ), styles: { ...styles( LINE ), 'border-bottom-style': 'dashed' } } ] ) ) ) );
+	assert.equal( val( dashed ).row.style, 'dashed' );
+	assert.equal( val( run( widths( list( Array( 3 ).fill( {} ) ) ) ) ), undefined, 'no line at any item writes nothing' );
+} );
+
+test( 'negative control: a border that draws nothing is no line, and a line on both sides of every item maps to no choice', () => {
+	const dead = ( over ) => Object.fromEntries( [ 1, 2, 3 ].map( ( k ) => [ ITEM( k ), { ...item( { y: ( k - 1 ) * 49 } ), styles: { ...styles( LINE ), ...over } } ] ) );
+	assert.equal( val( run( widths( dead( { 'border-bottom-style': 'none' } ) ) ) ), undefined, 'a border whose style is none draws nothing' );
+	assert.equal( val( run( widths( dead( { 'border-bottom-color': 'rgba(0, 0, 0, 0)' } ) ) ) ), undefined, 'a transparent border draws nothing' );
+	const both = run( widths( list( Array( 3 ).fill( { bottom: LINE, top: LINE } ) ) ) );
+	assert.equal( val( both ), undefined );
+	assert.match( both.notes.join( ' ' ), /a pattern no outer-lines choice draws/ );
+} );
+
+test( 'negative control: a width where the setting draws no line holds no border row', () => {
+	const node = {};
+	const some = list( Array( 3 ).fill( { bottom: LINE } ) );
+	LINES.set( node, run( { 1440: some, 768: some, 375: list( Array( 3 ).fill( {} ) ) } ).line );
+	assert.deepEqual( lineHeld( { node, slot: LINK( 1 ), property: 'border-bottom-width', stated: { 1440: '1px' } } ), { attr: 'separators' } );
+	assert.equal( lineHeld( { node, slot: LINK( 1 ), property: 'border-bottom-width', stated: { 375: '1px' } } ), null );
+} );
+
+test( 'negative control: a block without the setting, one without the outer-lines choice, and a value already held write no duplicate', () => {
+	assert.equal( val( run( widths( list( Array( 3 ).fill( { bottom: LINE } ) ) ), {}, withDb( { sgs: null } ) ) ), undefined );
+	const noEdges = run( widths( list( Array( 3 ).fill( { bottom: LINE } ) ) ), {}, withDb( { sgs: { separators: { separators: { axes: [ 'row' ], edges: false } } } } ) );
+	assert.equal( val( noEdges ), undefined );
+	assert.equal( noEdges.unmapped[ 0 ].property, 'border-bottom' );
+	const held = { row: { style: 'solid', width: { desktop: '1px' }, colour: '#FFFFFF14' }, edges: 'after-each' };
+	assert.deepEqual( run( widths( list( Array( 3 ).fill( { bottom: LINE } ) ) ), { separators: held } ).writes, [] );
+	assert.deepEqual( itemSlots( { [ ITEM( 1 ) ]: item(), [ ITEM( 2 ) ]: { missing: true }, '.other:nth-of-type(1)': item() }, 'sgs-icon-list__item' ), { 1: ITEM( 1 ) } );
+} );

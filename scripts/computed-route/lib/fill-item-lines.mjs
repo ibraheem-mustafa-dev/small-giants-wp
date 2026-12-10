@@ -1,0 +1,209 @@
+// The lines a draft draws on its repeated items' edges (Spec 48 FR-48-82, the line part): a list whose every row carries a
+// border on its bottom (or top) edge draws its lines through the block's Separators setting (`supports.sgs.separators`), not through
+// Custom CSS on the row. Nothing here names a block:
+//   - the line setting is the attribute the framework DB's `block_supports` row names under `sgs.separators` with a row axis, that
+//     the setting record places on an item part's `::before` or `::after` (border width, style and colour: `lineSetting`);
+//   - an item is a slot of the node's reads whose last step is that part's class under `:nth-of-type(k)`; its line is the border
+//     its own element draws on a side, else the one a nested element draws that fills the item's width at that edge (the
+//     draft's row link carrying the border while the item is the list element around it);
+//   - every item that draws a line draws the same (width within PX_TOL, style, colour), and the sides they draw fix the choice:
+//     a line under every item is `after-each`, one above every item `before-each`; a line under every item but the last (or above
+//     every item but the first) of a list stacked in one column is `between`. Anything else is a note, nothing written;
+//   - widths 375, 768 and 1440 are the mobile, tablet and desktop tiers; a tier equal to the one it falls back to is not written.
+// `itemLineDecisions` returns { writes, notes, decided, line } like the other content writers; `line` is what the node now draws
+// (`LINES` keeps it per node) so Fill's residual pass settles the draft's border rows on the item as written (`lineHeld`).
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { parseColour, toHex } from './normalise.mjs';
+import { recordRows } from './setting-record.mjs';
+
+export const LINES = new WeakMap();
+const TIERS = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
+const SIDES = [ 'top', 'bottom' ];
+const NONE_STYLES = [ 'none', 'hidden' ];
+
+const json = ( v ) => JSON.stringify( v );
+
+// The block's line setting: { attr, edges (whether the block offers the outer-lines choice), part (the item part's class) }, or null.
+export function lineSetting( db, block ) {
+	const sgs = ( () => {
+		try {
+			return JSON.parse( db.prepare( "SELECT support_value FROM block_supports WHERE block_slug = ? AND support_name = 'sgs'" ).get( block )?.support_value ?? 'null' );
+		} catch {
+			return null;
+		}
+	} )();
+	const declared = Object.entries( sgs?.separators ?? {} ).filter( ( [ , d ] ) => d && Array.isArray( d.axes ) && d.axes.includes( 'row' ) );
+	if ( ! declared.length ) {
+		return null;
+	}
+	const rows = recordRows( db, block ).rows.filter( ( r ) => ! r.state && 'value' === r.kind && ! r.unproved && /::(before|after)$/.test( r.part ?? '' ) );
+	for ( const [ attr, d ] of declared ) {
+		const own = rows.find( ( r ) => r.setting === attr && [ 'border-width', 'border-style', 'border-color' ].every( ( p ) => r.props.includes( p ) ) );
+		if ( own ) {
+			return { attr, edges: true === d.edges, part: own.part.replace( /::(before|after)$/, '' ) };
+		}
+	}
+	return null;
+}
+
+const clear = ( v ) => ! v || /^(transparent|rgba\(0, 0, 0, 0\))$/.test( String( v ).trim() );
+
+// The line an element draws on one side: { w (px), style, hex }, or null.
+function edgeOf( styles, side ) {
+	const w = parseFloat( styles?.[ `border-${ side }-width` ] );
+	const style = String( styles?.[ `border-${ side }-style` ] ?? '' ).trim();
+	const c = parseColour( styles?.[ `border-${ side }-color` ] );
+	return w > 0 && style && ! NONE_STYLES.includes( style ) && c && ! clear( styles[ `border-${ side }-color` ] ) ? { w, style, hex: toHex( c ) } : null;
+}
+
+// The slots of the reads that are an item (the part's class under `:nth-of-type(k)`): { <copy number>: slot }.
+export function itemSlots( reads, part ) {
+	const re = new RegExp( `(?:^|[\\s>])\\.${ part.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }:nth-of-type\\((\\d+)\\)$` );
+	const out = {};
+	for ( const slot of Object.keys( reads ) ) {
+		const k = re.exec( slot )?.[ 1 ];
+		k && reads[ slot ] && ! reads[ slot ].missing && ( out[ Number( k ) ] = slot );
+	}
+	return out;
+}
+
+// What an item draws on each side at one width: { top, bottom } (each a line or null). Its own element first; a nested element
+// that fills the item's width and sits on that edge (within PX_TOL) stands for the item where the item draws none.
+function itemEdges( reads, slot ) {
+	const own = reads[ slot ];
+	const found = {};
+	for ( const side of SIDES ) {
+		let line = edgeOf( own.styles, side );
+		if ( ! line && own.rect ) {
+			const edge = 'top' === side ? own.rect.y : own.rect.y + own.rect.h;
+			for ( const [ s, r ] of Object.entries( reads ) ) {
+				if ( ! s.startsWith( `${ slot } > ` ) || ! r || r.missing || ! r.rect ) {
+					continue;
+				}
+				const at = 'top' === side ? r.rect.y : r.rect.y + r.rect.h;
+				if ( r.rect.w >= own.rect.w - PX_TOL && Math.abs( at - edge ) <= PX_TOL && ( line = edgeOf( r.styles, side ) ) ) {
+					break;
+				}
+			}
+		}
+		found[ side ] = line;
+	}
+	return found;
+}
+
+const same = ( a, b ) => Math.abs( a.w - b.w ) <= PX_TOL && a.style === b.style && a.hex === b.hex;
+
+// The choice one width's items make: { edges, side, line } or { why }.
+function patternAt( items ) {
+	const lines = items.flatMap( ( i ) => SIDES.map( ( s ) => i.edges[ s ] ).filter( Boolean ) );
+	if ( ! lines.length ) {
+		return { none: true };
+	}
+	if ( ! lines.every( ( l ) => same( l, lines[ 0 ] ) ) ) {
+		return { why: 'the items draw lines of different widths, styles or colours' };
+	}
+	const has = ( side ) => items.map( ( i ) => !! i.edges[ side ] );
+	const [ top, bottom ] = [ has( 'top' ), has( 'bottom' ) ];
+	const all = ( a ) => a.every( Boolean );
+	const none = ( a ) => ! a.some( Boolean );
+	const stacked = items.every( ( i ) => Math.abs( i.x - items[ 0 ].x ) <= PX_TOL );
+	if ( all( bottom ) && none( top ) ) {
+		return { edges: 'after-each', side: 'bottom', line: lines[ 0 ] };
+	}
+	if ( all( top ) && none( bottom ) ) {
+		return { edges: 'before-each', side: 'top', line: lines[ 0 ] };
+	}
+	if ( items.length > 1 && stacked && none( top ) && all( bottom.slice( 0, -1 ) ) && ! bottom.at( -1 ) ) {
+		return { edges: 'between', side: 'bottom', line: lines[ 0 ] };
+	}
+	if ( items.length > 1 && stacked && none( bottom ) && ! top[ 0 ] && all( top.slice( 1 ) ) ) {
+		return { edges: 'between', side: 'top', line: lines[ 0 ] };
+	}
+	return { why: `the lines sit on ${ top.filter( Boolean ).length } tops and ${ bottom.filter( Boolean ).length } bottoms of ${ items.length } items, a pattern no outer-lines choice draws` };
+}
+
+// db; block; attributes: the node's settings; readsAt: { <width>: { <slot>: the read } } at 1440, 768 and 375.
+export function itemLineDecisions( { db, block, attributes = {}, readsAt = {} } ) {
+	const out = { writes: [], notes: [], unmapped: [] };
+	const set = lineSetting( db, block );
+	if ( ! set ) {
+		return out;
+	}
+	const perWidth = {};
+	for ( const [ w, tier ] of Object.entries( TIERS ) ) {
+		const reads = readsAt[ w ] ?? {};
+		const slots = itemSlots( reads, set.part );
+		const items = Object.entries( slots ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ , slot ] ) => ( { x: reads[ slot ].rect?.x ?? 0, edges: itemEdges( reads, slot ) } ) );
+		if ( items.length ) {
+			perWidth[ tier ] = patternAt( items );
+		}
+	}
+	const drawn = Object.entries( perWidth ).filter( ( [ , p ] ) => ! p.none );
+	if ( ! drawn.length ) {
+		return out;
+	}
+	const why = drawn.find( ( [ , p ] ) => p.why );
+	if ( why ) {
+		out.notes.push( `the draft's item lines at ${ why[ 0 ] } are not written to ${ set.attr }: ${ why[ 1 ].why }` );
+		return out;
+	}
+	const [ [ , first ] ] = drawn;
+	if ( drawn.some( ( [ , p ] ) => p.edges !== first.edges || p.side !== first.side || ! same( p.line, first.line ) ) ) {
+		out.notes.push( `the draft draws its item lines differently by width (${ drawn.map( ( [ t, p ] ) => `${ t }: ${ p.edges }` ).join( ', ' ) }), so ${ set.attr } is not written` );
+		return out;
+	}
+	if ( 'between' !== first.edges && ! set.edges ) {
+		out.unmapped.push( { property: `border-${ first.side }`, value: `${ first.line.w }px ${ first.line.style } ${ first.line.hex }`, slot: '', reason: `the draft draws a line ${ 'after-each' === first.edges ? 'under' : 'above' } every item and ${ block } offers no outer-lines choice (supports.sgs.separators.${ set.attr }.edges in the framework DB), so ${ set.attr } is not written` } );
+		return out;
+	}
+	// A tier writes its width only where it differs from the tier it falls back to; a tier that draws no line is 0.
+	const width = {};
+	let before = null;
+	for ( const tier of [ 'desktop', 'tablet', 'mobile' ] ) {
+		const p = perWidth[ tier ];
+		const now = p ? ( p.none ? '0px' : `${ Math.round( p.line.w * 100 ) / 100 }px` ) : before;
+		( null === before || now !== before ) && null !== now && ( width[ tier ] = now );
+		before = now;
+	}
+	const prior = attributes[ set.attr ] && 'object' === typeof attributes[ set.attr ] ? attributes[ set.attr ] : {};
+	const value = { ...prior, row: { ...( prior.row ?? {} ), style: first.line.style, width, colour: first.line.hex }, ...( 'between' === first.edges ? {} : { edges: first.edges } ) };
+	'between' === first.edges && 'edges' in value && delete value.edges;
+	json( value ) !== json( attributes[ set.attr ] ) && out.writes.push( { attr: set.attr, value, merge: 'replace' } );
+	out.decided = { [ set.attr ]: value };
+	out.line = { attr: set.attr, part: set.part, side: first.side, edges: first.edges, line: first.line, widths: Object.fromEntries( Object.entries( perWidth ).map( ( [ t, p ] ) => [ t, p.none ? null : p.line ] ) ) };
+	return out;
+}
+
+// Whether a resting border row (`border-bottom-width`, `-style` or `-color` on a slot in or under an item) is what the node's line
+// setting draws: the row's side is the side the line was read on (either side for `between`, which is one line a side apart) and
+// every stated value is the line's at that width. `stated`: { <width>: value }.
+export function lineHeld( { node, slot, property, stated } ) {
+	const held = LINES.get( node );
+	const m = /^border-(top|bottom)-(width|style|color)$/.exec( property ?? '' );
+	if ( ! held || ! m || ! slot ) {
+		return null;
+	}
+	const [ , side, kind ] = m;
+	if ( side !== held.side ) {
+		return null;
+	}
+	const re = new RegExp( `(?:^|[\\s>])\\.${ held.part.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }:nth-of-type\\(\\d+\\)(?: > |$)` );
+	if ( ! re.test( slot ) ) {
+		return null;
+	}
+	const ok = Object.entries( stated ).every( ( [ w, v ] ) => {
+		const line = held.widths[ TIERS[ w ] ];
+		if ( ! line ) {
+			return false;
+		}
+		if ( 'width' === kind ) {
+			return Math.abs( parseFloat( v ) - line.w ) <= PX_TOL;
+		}
+		if ( 'style' === kind ) {
+			return String( v ).trim() === line.style;
+		}
+		const c = parseColour( String( v ) );
+		return !! c && toHex( c ) === line.hex;
+	} );
+	return ok && Object.keys( stated ).length ? { attr: held.attr } : null;
+}

@@ -48,6 +48,7 @@ import { placementHost } from './fill-placement-host.mjs';
 import { bleedMargin } from './fill-bleed.mjs';
 import { parseColour, snapColour, snapFontFamily, snapLength, toHex, toPx } from './normalise.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { lineHeld } from './fill-item-lines.mjs';
 
 export const PASS = 'residual-css';
 // A page's residual rules stop at a fifth of the 100 KB per-page CSS budget; what is left over is listed, not written.
@@ -519,6 +520,13 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const inside = heldInside( { cal, rec, node, reads, r, snapshot } );
 			if ( inside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inside.attr } paints it on ${ inside.slot }, which ${ inside.same ? 'reads the same draft element' : 'sits inside it and holds the same value' }` } );
+				continue;
+			}
+			// A border row on a repeated item (or an element in it) that the node's Separators setting draws as the draft's line: settled
+			// as written there, never a second line drawn by a rule (lib/fill-item-lines.mjs).
+			const drawn = r.row.state ? null : lineHeld( { node, slot: r.target.slot, property: canonicalName( r.row.property ), stated: statedValues( r.row ) } );
+			if ( drawn ) {
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ drawn.attr } draws the draft's item line (the Separators setting), so no rule for ${ r.row.property }` } );
 				continue;
 			}
 			// A resting row on a part another part of the block reads as the same draft element, whose setting this instance holds at the
