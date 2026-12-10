@@ -112,11 +112,13 @@ export function primitive( property, styles, row = {}, keep = false ) {
 	const s = ( p ) => clean( styles[ p ] );
 	switch ( FAMILY[ property ] ) {
 		case 'colour': {
-			const side = 'border-color' === property ? s( 'border-top-style' ) : 'drawn';
-			if ( 'none' === side || 'hidden' === side || ( 'border-color' === property && isZero( px( s( 'border-top-width' ) ) ) ) ) {
+			// A border's colour is that of the first side the draft draws (top, right, bottom, left): a rule on the bottom side alone
+			// (a link underlined by `border-bottom`) is the border, and a side with no style or no width draws nothing.
+			const side = 'border-color' === property ? SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) ) : 'drawn';
+			if ( ! side ) {
 				return keep ? 'transparent' : null;
 			}
-			const c = parseColour( s( 'border-color' === property ? 'border-top-color' : property ) );
+			const c = parseColour( s( 'border-color' === property ? `border-${ side }-color` : property ) );
 			return c && c.a > 0 ? toHex( c ) : ( keep && c ? 'transparent' : null );
 		}
 		case 'keyword': {

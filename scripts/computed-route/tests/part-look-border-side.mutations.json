@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) )",
+		"replace": "'top'",
+		"why": "the top side only: a rule on another side is read as no border"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) )",
+		"replace": "SIDES.find( ( d ) => ! isZero( px( s( `border-${ d }-width` ) ) ) )",
+		"why": "a side with a width and no style counts as drawn"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) )",
+		"replace": "SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) )",
+		"why": "a side with a style and no width counts as drawn"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "SIDES.find( ( d ) =>",
+		"replace": "[ ...SIDES ].reverse().find( ( d ) =>",
+		"why": "the last drawn side decides instead of the first"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "s( 'border-color' === property ? `border-${ side }-color` : property )",
+		"replace": "s( 'border-color' === property ? 'border-top-color' : property )",
+		"why": "the colour is read from the top side whichever side is drawn"
+	}
+]
