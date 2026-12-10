@@ -2600,6 +2600,10 @@
 						"url": "/shop/"
 					}
 				]
+			},
+			{
+				"markerType": "bullet",
+				"markerSize": "6px"
 			}
 		],
 		"preconditions": {
