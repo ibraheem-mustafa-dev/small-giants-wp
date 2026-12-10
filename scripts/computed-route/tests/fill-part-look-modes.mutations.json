@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "filter( ( w ) => ! w.preset && ( w.mode || looks ) );",
-		"replace": "filter( ( w ) => w.mode || looks );",
+		"find": "filter( ( w ) => ! w.preset && ( w.mode || ! pairedByFill( block, w ) ) );",
+		"replace": "filter( ( w ) => w.mode || ! pairedByFill( block, w ) );",
 		"why": "a built-in button preset is written as a mode rule"
 	},
 	{
@@ -97,14 +97,14 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ( w.mode || looks ) );",
+		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ( w.mode || ! pairedByFill( block, w ) ) );",
 		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && w.mode );",
 		"why": "the looks of a block no Fill pairing reads are dropped (the shop chips and sort keep WooCommerce's look)"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "const looks = ! pairedByFill( block );",
-		"replace": "const looks = true;",
+		"find": "( w.mode || ! pairedByFill( block, w ) ) );",
+		"replace": "( w.mode || true ) );",
 		"why": "a calibrated block's looks are written over Fill's own pairing"
 	},
 	{
@@ -112,5 +112,29 @@
 		"find": "attrExists: o.attrExists ?? settingDeclared( o.db ), pairedByFill: o.pairedByFill } );",
 		"replace": "attrExists: o.attrExists ?? settingDeclared( o.db ) } );",
 		"why": "Fill's pairing test is not handed to the writer"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.companionOf ?? w.attr ];",
+		"replace": "export const fillReadsSetting = ( cal, w ) => !! cal;",
+		"why": "a calibrated block's undrawn part (brand overlay, saving badge) keeps its default look: part-look's value is dropped"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.companionOf ?? w.attr ];",
+		"replace": "export const fillReadsSetting = ( cal, w ) => false;",
+		"why": "a setting Fill's own pairing reads is also written from part-look, so the two writers disagree"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.companionOf ?? w.attr ];",
+		"replace": "export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.attr ];",
+		"why": "a companion write (a unit) of a calibrated setting is written beside Fill's own value"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.companionOf ?? w.attr ];",
+		"replace": "export const fillReadsSetting = ( cal, w ) => ! cal || !! cal.settings?.[ w.companionOf ?? w.attr ];",
+		"why": "a block with no calibration is read as Fill's own and loses part-look's looks"
 	}
 ]

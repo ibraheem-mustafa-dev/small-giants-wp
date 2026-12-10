@@ -87,7 +87,7 @@ import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
-import { partLookModeWrites } from './lib/fill-part-look-modes.mjs';
+import { fillReadsSetting, partLookModeWrites } from './lib/fill-part-look-modes.mjs';
 import { shopPartTargets } from './lib/fill-shop-targets.mjs';
 import { blockSchema } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
@@ -443,7 +443,7 @@ export async function fillSurface( o ) {
 		// overlay, a saving badge, the button's words; the header's basket drawer; the account page and its signed-in views), and the
 		// looks of a block with no calibration file (the shop's filter chips and sort select), from part-look's own offline read of the
 		// draft, opened from the draft's own facts (lib/fill-part-look-modes.mjs).
-		const partModes = await partLookModeWrites( { client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block ) => !! calFor( block ), out: path.join( outDir, 'part-look' ), log } );
+		const partModes = await partLookModeWrites( { client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w ) => fillReadsSetting( calFor( block ), w ), out: path.join( outDir, 'part-look' ), log } );
 		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows` );
 		result.writes.push( ...partModes.writes );
 		result.unmapped.push( ...partModes.unmapped );

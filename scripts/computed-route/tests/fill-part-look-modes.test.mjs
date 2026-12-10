@@ -4,7 +4,7 @@
 // on that page. Tests marked MUST FAIL fail without the code they name. A stand-in for part-look's read; no browser, no site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { modeWrites, partLookModeWrites, partLookSurfacesFor, readLocators, settingDeclared } from '../lib/fill-part-look-modes.mjs';
+import { fillReadsSetting, modeWrites, partLookModeWrites, partLookSurfacesFor, readLocators, settingDeclared } from '../lib/fill-part-look-modes.mjs';
 import { openDb } from '../lib/db.mjs';
 import { cleanTree } from '../lib/fill-skeleton.mjs';
 
@@ -182,4 +182,30 @@ test( 'MUST FAIL: partLookModeWrites hands Fill\'s pairing test to the writer', 
 	const report = { surfaces: CHIP_RESULTS(), refusals: [], failures: [], notes: [] };
 	const out = await partLookModeWrites( { client: 'x', repo: 'R', entry: { target: { template: 'archive-product' } }, nodes, flat, refOf: refOf( flat ), attrExists: () => true, pairedByFill: () => false, out: 'O', run: async () => ( { report } ) } );
 	assert.deepEqual( out.writes.map( ( w ) => w.attr ), [ 'sgsChipBorderWidth', 'sgsChipCountBackground', 'sgsChipSelectedShadow', 'sgsChipSelectedShadowColour', 'sgsChipCountPill' ] );
+} );
+
+// A calibrated block's part its default look leaves undrawn (a product card's brand overlay, saving badge and no-photo label) has no
+// calibration entry, so Fill's own pairing cannot read it: part-look's look value for it is written, and a setting the calibration
+// does hold stays Fill's own pairing's.
+test( 'MUST FAIL: a setting a calibrated block\'s calibration holds no entry for takes part-look\'s look value, with its companion; a calibrated setting does not', () => {
+	const nodes = [ rec( 0, 'sgs/product-card', { loopItem: true } ) ];
+	const results = { shop: { block: 'sgs/product-card', build: { writes: [
+		mode( 'showBrandOverlay', true ),
+		look( 'brandFontFamily', 'heading', 'brand', 'font-family' ),
+		look( 'brandFontSize', { desktop: 12.5 }, 'brand', 'font-size' ),
+		look( 'brandFontSizeUnit', 'px', 'brand', 'font-size (companion of brandFontSize)', { companionOf: 'brandFontSize' } ),
+		look( 'savingBadgeTextTransform', 'uppercase', 'savingBadge', 'text-transform' ),
+		look( 'titleFontSize', { desktop: 16 }, 'title', 'font-size' ),
+		look( 'titleFontSizeUnit', 'px', 'title', 'font-size (companion of titleFontSize)', { companionOf: 'titleFontSize' } ),
+	], gaps: [] } } };
+	const cal = { settings: { titleFontSize: { slot: '.title' } } };
+	const flat = flatOf( nodes );
+	const out = modeWrites( { results, wanted: [ { surface: 'shop', block: 'sgs/product-card', cross: false } ], nodes, flat, refOf: refOf( flat ), attrExists: () => true, pairedByFill: ( block, w ) => fillReadsSetting( cal, w ) } );
+	assert.deepEqual( out.writes.map( ( w ) => `${ w.attr }=${ JSON.stringify( w.after ) } ${ w.how }` ), [
+		'showBrandOverlay=true part-look-mode', 'brandFontFamily="heading" part-look-look', 'brandFontSize={"desktop":12.5} part-look-look', 'brandFontSizeUnit="px" part-look-look', 'savingBadgeTextTransform="uppercase" part-look-look',
+	] );
+	assert.equal( flat[ 0 ].attributes.titleFontSize, undefined, 'a calibrated setting stays Fill\'s own pairing\'s' );
+	assert.equal( flat[ 0 ].attributes.titleFontSizeUnit, undefined, 'and so does its companion' );
+	// fillReadsSetting: no calibration (Fill reads nothing), a setting with an entry, a companion of one, and one without.
+	assert.deepEqual( [ fillReadsSetting( null, { attr: 'x' } ), fillReadsSetting( cal, { attr: 'titleFontSize' } ), fillReadsSetting( cal, { attr: 'titleFontSizeUnit', companionOf: 'titleFontSize' } ), fillReadsSetting( cal, { attr: 'brandFontSize' } ), fillReadsSetting( cal, { attr: 'brandFontSizeUnit', companionOf: 'brandFontSize' } ) ], [ false, true, true, false, false ] );
 } );

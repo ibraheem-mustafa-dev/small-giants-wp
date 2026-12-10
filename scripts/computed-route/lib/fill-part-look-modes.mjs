@@ -15,6 +15,10 @@
 // - A block Fill's own pairing never reads (it has no calibration file: WooCommerce's filter chips and catalog sorting, which the
 //   framework extends with look settings and part-look pairs by part) takes part-look's look values too, their companions with them,
 //   since part-look is the only reader of its looks. A calibrated block's looks stay Fill's own pairing's.
+// - A setting of a calibrated block that its calibration has no entry for (a part the block's default look leaves undrawn until a
+//   setting turns it on: a product card's brand overlay, saving badge and no-photo label) cannot be read by Fill's own pairing
+//   either, so it takes part-look's look value and its companions too (`fillReadsSetting`). A setting the calibration does hold
+//   stays Fill's own pairing's.
 // A setting the block lacks, a value the node already holds differently, a rule part-look leaves as a gap and a surface it refuses
 // are rows or notes, never written silently.
 import fs from 'node:fs';
@@ -29,6 +33,11 @@ export const readLocators = () => readData( 'part-locators.json' );
 // Whether a Fill node is a loop card: it stands for every item of a loop (`itemTemplate`) or is one tile of a loop the skeleton placed
 // tile by tile (`loopItem`, lib/skeleton-propose.mjs: the product tiles of rules.productTile).
 export const loopCard = ( rec ) => !! ( rec.node?.itemTemplate || rec.node?.loopItem );
+
+// Whether Fill's own pairing can read a setting's look from the draft: the block's calibration holds an entry for the setting (its
+// slot, where Fill reads the draft element), or for the setting a companion write belongs to (`companionOf`). Settings of a part the
+// default look never draws have no entry, so part-look is their only reader. cal: the block's calibration, or null.
+export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.companionOf ?? w.attr ];
 
 // The settings the mode rules of a block decide (data/part-look-modes.json): only their gaps are this writer's rows.
 export const ruleSettingsOf = ( modes, block ) => new Set( ( modes?.blocks?.[ block ]?.rules || [] ).map( ( r ) => r.setting ) );
@@ -57,8 +66,8 @@ export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = n
 }
 
 // The mode writes of part-look's surfaces onto the tree. results: runPartLook's report surfaces ({ [surface]: { block, build } });
-// wanted: partLookSurfacesFor's list; pairedByFill( block ): whether Fill's own pairing reads the block's looks (default: every
-// block, so only the mode rules are written). Writes into the tree; returns { writes, unmapped, notes }.
+// wanted: partLookSurfacesFor's list; pairedByFill( block, write ): whether Fill's own pairing reads the write's setting (default:
+// every setting, so only the mode rules are written). Writes into the tree; returns { writes, unmapped, notes }.
 export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, pairedByFill = () => true, modes = readData( 'part-look-modes.json' ) } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	for ( const { surface, block, cross } of wanted ) {
@@ -67,10 +76,10 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, p
 			continue;
 		}
 		const recs = nodes.filter( ( n ) => n.name === block && ( ! cross || loopCard( n ) ) );
-		// The rules' values, and the look values of a block Fill's own pairing never reads; a calibrated block's looks are Fill's own
-		// pairing's, and a built-in button preset is lib/fill-preset.mjs's.
-		const looks = ! pairedByFill( block );
-		const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ( w.mode || looks ) );
+		// The rules' values, and the look values of a setting Fill's own pairing never reads (a block with no calibration, or a setting
+		// its calibration holds no entry for); a calibrated setting's look is Fill's own pairing's, and a built-in button preset is
+		// lib/fill-preset.mjs's.
+		const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ( w.mode || ! pairedByFill( block, w ) ) );
 		for ( const rec of recs ) {
 			const node = flat[ rec.index ];
 			const ref = refOf( node );
