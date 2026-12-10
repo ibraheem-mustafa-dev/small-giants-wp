@@ -32,9 +32,11 @@
 // pass list the run's other paint as the block's missing features (lib/template-pieces-context.mjs::piecesPaint).
 import { countBlocks } from './template-pieces.mjs';
 import { keepsAddToCart } from './template-piece-buybox-flow.mjs';
-import { dcOf, draftLogic, inventoryIndex, locatedKeys, locateParts, nodesWithin, recordSurface, refKey, treeNodes, underFixed } from './template-piece-draft.mjs';
+import { dcOf, draftLogic, holeReads, holesOf, inventoryIndex, locatedKeys, locateParts, nodesWithin, recordSurface, refKey, treeNodes, underFixed } from './template-piece-draft.mjs';
+import { recordRoots } from './template-piece-product-field.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
 import { instalmentsNote } from './template-piece-buybox-instalments.mjs';
+import { stockLineOf, stockPosition } from './template-piece-buybox-stock.mjs';
 import { blockSchema } from './resolve.mjs';
 import { BOX_TOL } from './css-equivalence/tolerance.mjs';
 
@@ -103,6 +105,22 @@ export function locateRun( ctx, kind, block ) {
 	return { surface, index, run, notes, inRun, parts: keys.map( ( k ) => ( { id: k.part.id, keys: k.keys.filter( ( x ) => located.includes( x ) ) } ) ).filter( ( k ) => k.keys.length ) };
 }
 
+// Whether an element's words are a status the draft's own code computes (the stock line), not authored words and not a product
+// record's field (the description, the code): its own text holds a hole, and no hole reads a field of the record the page's title
+// reads. null when the draft's source is not available, so nothing is taken as a status without the code to prove it.
+export function statusOf( ctx, index ) {
+	const L = draftLogic( ctx.draftSource );
+	if ( ! L ) {
+		return null;
+	}
+	const roots = recordRoots( L, index, ctx.productFields || {} );
+	const fields = Object.values( ctx.productFields || {} ).flat();
+	return ( e ) => {
+		const holes = holesOf( e.srcOwnText );
+		return holes.length > 0 && ! ( roots && holes.some( ( h ) => holeReads( L, h, roots, fields ) ) );
+	};
+}
+
 export function place( ctx, piece ) {
 	const { key, tree } = ctx;
 	const refuse = ( why ) => ( { problems: [ `${ key }: piece "${ piece.id }" (${ piece.block }) is not placed: ${ why }` ] } );
@@ -161,7 +179,7 @@ export function place( ctx, piece ) {
 	const row = { id: piece.id, block: piece.block, at: `${ parent ? refKey( parent ) || parent.name : 'the top' }, position ${ first }, in place of ${ removed.join( ', ' ) }`, run, missingParts };
 	// The buy box owns the product's information column and draws the two-column layout itself (takeColumn).
 	const builtIn = surface.parts.filter( ( p ) => 'built-in' === p.home?.type && p.home.block === piece.block ).flatMap( ( p ) => locatedKeys( index, p.locators, dcOf( surface.file ) ) );
-	const took = takeColumn( { tree, index, run, box, builtIn } );
+	const took = takeColumn( { tree, index, run, box, builtIn, status: statusOf( ctx, index ) } );
 	if ( took.why ) {
 		notes.push( `${ key }: ${ piece.block } stays inside the draft's information column: ${ took.why }` );
 	} else {
@@ -250,8 +268,11 @@ export function columnLayout( index, grid ) {
 //   wrapper holding only it) is dropped without its contents, listed in `own`.
 // - A block of the column holding an element the buy box draws itself (`builtIn`: the located elements of a part the record homes
 //   as built-in on the block, such as the price) is dropped, not moved: its elements are listed in `drawn` (the row's run).
+// - The draft's stock line (lib/template-piece-buybox-stock.mjs::stockLineOf; `status( element )`: whether an element's words are a
+//   status the draft's code computes, statusOf) is the buy box's own stock line: the block holding it is dropped like the price's,
+//   and the block gets `showStockStatus` and, where the draft draws the line before the controls, `stockLinePosition` above.
 // Returns { grid, side, column, before, after, own, drawn, notes } after changing `tree`, or { why } with the tree unchanged.
-export function takeColumn( { tree, index, run, box, builtIn = [] } ) {
+export function takeColumn( { tree, index, run, box, builtIn = [], status = null } ) {
 	const shown = ( k ) => Object.values( index.byKey.get( k )?.visible || {} ).some( Boolean );
 	const h1 = index.elements.filter( ( e ) => 'h1' === e.tag && SERVED_ROOT === e.template && shown( e.key ) );
 	if ( 1 !== h1.length ) {
@@ -292,7 +313,9 @@ export function takeColumn( { tree, index, run, box, builtIn = [] } ) {
 	const wrappers = index.elements.map( ( e ) => e.key ).filter( ( k ) => k !== column && index.within( k, column ) && holdsRun( k ) && ! inRun( k ) );
 	const kids = [ column, ...wrappers ].flatMap( ( k ) => index.children( k ) ).filter( ( k ) => ! holdsRun( k ) && ! inRun( k ) );
 	const all2 = nodesWithin( tree, index, kids ).filter( ( r ) => r.node !== box );
-	const drawnBy = ( r ) => builtIn.some( ( k ) => index.within( k, refKey( r.node ) ) );
+	// The stock line (the words after the price row the draft's code computes) is the block's own part, like the price.
+	const stock = status ? stockLineOf( { index, price: builtIn, column, status } ) : null;
+	const drawnBy = ( r ) => [ ...builtIn, ...( stock ? [ stock ] : [] ) ].some( ( k ) => index.within( k, refKey( r.node ) ) );
 	const dropped = all2.filter( drawnBy );
 	const own = all2.filter( ( r ) => ! drawnBy( r ) );
 	const before = own.filter( ( r ) => index.order( refKey( r.node ) ) < firstRun ).map( ( r ) => r.node );
@@ -319,7 +342,9 @@ export function takeColumn( { tree, index, run, box, builtIn = [] } ) {
 	box.innerBlocks = [ ...before, ...after ];
 	box.draftRef = { tpl: grid };
 	// The ratio and the gap are style values: Fill reads them at the grid, the buy box's draftRef (the skeleton carries none).
-	Object.assign( box.attributes, { stackBelow: settings.attrs.stackBelow }, before.length ? { extrasBeforeCount: before.length } : {} );
+	// The stock line the block draws itself: shown, and above the pickers where the draft draws it before its controls.
+	const stockAttrs = stock && dropped.some( ( r ) => index.within( stock, refKey( r.node ) ) ) ? { showStockStatus: true, ...( 'above' === stockPosition( index, stock, run ) ? { stockLinePosition: 'above' } : {} ) } : {};
+	Object.assign( box.attributes, { stackBelow: settings.attrs.stackBelow }, before.length ? { extrasBeforeCount: before.length } : {}, stockAttrs );
 	return {
 		grid,
 		side: sides[ 0 ],
@@ -328,6 +353,6 @@ export function takeColumn( { tree, index, run, box, builtIn = [] } ) {
 		after: after.length,
 		own: [ ...new Set( [ column, inGrid, ...wrappers ] ) ],
 		drawn: dropped.map( ( r ) => refKey( r.node ) ),
-		notes: [ ...settings.notes, ...( dropped.length ? [ `the column's ${ dropped.map( ( r ) => refKey( r.node ) ).join( ', ' ) } hold${ 1 === dropped.length ? 's' : '' } what ${ box.name } draws itself (${ builtIn.filter( ( k ) => dropped.some( ( r ) => index.within( k, refKey( r.node ) ) ) ).join( ', ' ) }), so ${ 1 === dropped.length ? 'it is' : 'they are' } dropped, not kept beside it` ] : [] ), `${ box.name } draws the gallery beside its controls: galleryColumnRatio ${ settings.attrs.galleryColumnRatio }, galleryColumnGap ${ JSON.stringify( settings.attrs.galleryColumnGap ) }, stackBelow ${ settings.attrs.stackBelow }${ before.length ? `, extrasBeforeCount ${ before.length }` : '' }, read from the grid ${ grid }` ],
+		notes: [ ...settings.notes, ...( stockAttrs.showStockStatus ? [ `the draft's stock line ${ stock } is the stock status ${ box.name } draws itself, so its block is dropped and ${ box.name } is set to show it (showStockStatus${ stockAttrs.stockLinePosition ? `, stockLinePosition ${ stockAttrs.stockLinePosition }, the line comes before the controls in the draft` : '' })` ] : [] ), ...( dropped.length ? [ `the column's ${ dropped.map( ( r ) => refKey( r.node ) ).join( ', ' ) } hold${ 1 === dropped.length ? 's' : '' } what ${ box.name } draws itself (${ builtIn.filter( ( k ) => dropped.some( ( r ) => index.within( k, refKey( r.node ) ) ) ).join( ', ' ) }), so ${ 1 === dropped.length ? 'it is' : 'they are' } dropped, not kept beside it` ] : [] ), `${ box.name } draws the gallery beside its controls: galleryColumnRatio ${ settings.attrs.galleryColumnRatio }, galleryColumnGap ${ JSON.stringify( settings.attrs.galleryColumnGap ) }, stackBelow ${ settings.attrs.stackBelow }${ before.length ? `, extrasBeforeCount ${ before.length }` : '' }, read from the grid ${ grid }` ],
 	};
 }

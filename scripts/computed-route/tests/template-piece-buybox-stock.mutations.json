@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "const stock = status ? stockLineOf( { index, price: builtIn, column, status } ) : null;",
+		"replace": "const stock = null;",
+		"why": "the stock line is never taken as the buy box's own, so it prints twice"
+	},
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "...( 'above' === stockPosition( index, stock, run ) ? { stockLinePosition: 'above' } : {} ) }",
+		"replace": "}",
+		"why": "a stock line drawn before the controls keeps the block's below position"
+	},
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "{ showStockStatus: true, ...( 'above'",
+		"replace": "{ ...( 'above'",
+		"why": "the buy box is not set to show the stock line it now draws"
+	},
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "return holes.length > 0 && ! ( roots && holes.some( ( h ) => holeReads( L, h, roots, fields ) ) );",
+		"replace": "return true;",
+		"why": "authored words and a product record's field are taken for a status"
+	},
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "\tif ( ! L ) {\n\t\treturn null;\n\t}\n\tconst roots",
+		"replace": "\tif ( ! L ) {\n\t\treturn () => true;\n\t}\n\tconst roots",
+		"why": "words are taken for a status with no draft code to prove it"
+	},
+	{
+		"file": "lib/template-piece-buybox-stock.mjs",
+		"find": "! AMOUNT.test( WORDS( e ) ) && ",
+		"replace": "",
+		"why": "a line holding an amount is taken for a status"
+	},
+	{
+		"file": "lib/template-piece-buybox-stock.mjs",
+		"find": "! [ e, ...inside ].some( ( x ) => CONTROLS.has( x.tag ) ) && ",
+		"replace": "",
+		"why": "a control is taken for a status line"
+	},
+	{
+		"file": "lib/template-piece-buybox-stock.mjs",
+		"find": " && SHOWN( index.byKey.get( k ) ) );",
+		"replace": " );",
+		"why": "a hidden line is taken for the stock line"
+	},
+	{
+		"file": "lib/template-piece-buybox-stock.mjs",
+		"find": "const inColumn = ( k ) => ! column || index.within( k, column );",
+		"replace": "const inColumn = () => true;",
+		"why": "a line outside the information column is taken"
+	},
+	{
+		"file": "lib/template-piece-buybox-stock.mjs",
+		"find": "price.filter( ( k ) => AMOUNT.test( WORDS( index.byKey.get( k ) ) ) ).map(",
+		"replace": "price.map(",
+		"why": "an element the buy box draws that holds no amount is taken for the price"
+	},
+	{
+		"file": "lib/template-piece-buybox-stock.mjs",
+		"find": "return index.order( stock ) < first ? 'above' : 'below';",
+		"replace": "return 'above';",
+		"why": "a line after the controls is read as above them"
+	}
+]
