@@ -128,7 +128,7 @@ const FOCUS = pinned( 'S-6', { properties: [ { property: 'opacity', from: 0.55, 
 const YEAR = pinned( 'S-7', { properties: [ { property: 'color', from: 'transparent', to: '#D8CA50' }, { property: '-webkit-text-stroke-color', from: '#0A7EA8', to: '#D8CA50' } ] } );
 const COUNT = pinned( 'S-8', { mechanism: 'js-text-write', source: { file: 'Site.dc.html', function: 'move', code: 'cnt.textContent = String(best + 1).padStart(2, \'0\')' }, properties: [ { property: 'textContent', from: '01 / NN', to: 'NN / NN', formula: 'index of card nearest centre, zero-padded / total' } ] } );
 
-test( 'MUST FAIL: the pinned timeline\'s track, proximity focus, active year and counter are the sgs/timeline settings; the switch point is an accepted difference', () => {
+test( 'MUST FAIL: the pinned timeline\'s track, proximity focus, active year and counter are the sgs/timeline settings; the switch point is no accepted difference', () => {
 	const { attrs, out } = run( [ [ 'sgs/timeline', '10' ] ], [ TRACK, FOCUS, YEAR, COUNT ], { template: PIN_TEMPLATE } );
 	assert.deepEqual( reasons( out ), [] );
 	assert.deepEqual( attrs(), {
@@ -137,7 +137,7 @@ test( 'MUST FAIL: the pinned timeline\'s track, proximity focus, active year and
 		dateActiveColour: 'accent', dateActiveTextStrokeColour: 'accent',
 		panelCounter: true, panelCounterFormat: 'padded-index-of-total',
 	} );
-	assert.match( out.notes.map( ( n ) => n.text ).join( '\n' ), /S-5: accepted difference: the draft switches to its touch-only strip at 1024px/ );
+	assert.doesNotMatch( out.notes.map( ( n ) => n.text ).join( '\n' ), /accepted difference: the draft switches to its touch-only strip/ );
 } );
 
 const BAR = pinned( 'S-9', { element: { dc: 'Site', template_tpl_id: '11', selector: '[data-bar]' }, properties: [ { property: 'transform', from: 'scaleX(0)', to: 'scaleX(1)', formula: 'scaleX(p)' } ] } );

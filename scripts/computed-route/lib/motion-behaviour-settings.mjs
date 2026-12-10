@@ -528,7 +528,8 @@ function proximityEnds( q ) {
 }
 
 // The pinned horizontal timeline (pinnedSectionOf): its track, counter, proximity focus and active year map onto
-// `sgs/timeline`'s settings (Ruling 9).
+// `sgs/timeline`'s settings (Ruling 9). The width the draft switches to its touch strip at is written beside them, from the
+// strip's width alternatives, as the timeline's `collapsePoint` (lib/fill-width-gate.mjs::alternativeSwitch).
 export function pinnedTimelineOf( r, ctx = {} ) {
 	if ( ! pinnedSectionOf( r, ctx ) ) {
 		return null;
@@ -549,7 +550,6 @@ export function pinnedTimelineOf( r, ctx = {} ) {
 		const strip = touchStripBeside( pinnedSectionOf( r, ctx ), ctx );
 		return {
 			blocks: { 'sgs/timeline': [ { attr: 'scrollEffect', value: 'pinned-horizontal' }, ...( strip ? [ { attr: 'mobileLayout', value: 'carousel' } ] : [] ) ] },
-			accepted: 'the draft switches to its touch-only strip at 1024px; SGS pins from 768px and swipes below (Ruling 9)',
 			notes: [ 'the track moves sideways with the scroll while pinned' ],
 		};
 	}

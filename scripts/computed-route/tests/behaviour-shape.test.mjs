@@ -144,6 +144,11 @@ test( 'MUST FAIL: the real pinned track (J-05) writes the carousel layout becaus
 	assert.deepEqual( blocks.find( ( s ) => 'mobileLayout' === s.attr ), { attr: 'mobileLayout', value: 'carousel' } );
 } );
 
+test( 'MUST FAIL: the pinned track\'s switch to the touch strip is no accepted difference: the timeline follows the draft\'s width (collapsePoint), so nothing is left to accept', () => {
+	const out = recogniseBehaviour( byId( 'J-05' ), ctx() );
+	assert.equal( out.accepted, undefined );
+} );
+
 test( 'negative control: with no snapping track beside the stage, or one that only clips, no carousel layout is written', () => {
 	const flatten = ( keep ) => ( { elements: Object.fromEntries( Object.entries( TEMPLATE.elements ).map( ( [ k, e ] ) => [ k, { ...e, style: { ...e.style, static: e.style.static.filter( keep ) } } ] ) ) } );
 	const noSnap = flatten( ( [ n ] ) => 'scroll-snap-type' !== n );

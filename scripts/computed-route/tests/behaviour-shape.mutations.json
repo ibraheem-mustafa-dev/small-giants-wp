@@ -208,5 +208,11 @@
 		"find": "export const readsScrollY = ( n ) => ( 'Identifier' === n?.type && /^(?:scrollY|pageYOffset)$/.test( n.name ) ) ||",
 		"replace": "export const readsScrollY = ( n ) => ( 'Identifier' === n?.type ) ||",
 		"why": "any name is the scroll position"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "...( strip ? [ { attr: 'mobileLayout', value: 'carousel' } ] : [] ) ] },",
+		"replace": "...( strip ? [ { attr: 'mobileLayout', value: 'carousel' } ] : [] ) ] },\n\t\t\taccepted: 'the draft switches to its touch-only strip at 1024px',",
+		"why": "the switch to the touch strip is listed as an accepted difference again"
 	}
 ]

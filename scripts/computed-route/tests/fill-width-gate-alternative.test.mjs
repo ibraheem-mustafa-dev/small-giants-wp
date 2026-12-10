@@ -46,7 +46,7 @@ const pinSpecs = ( alts ) => [
 
 test( 'MUST FAIL: a timeline that draws the draft\'s touch strip is shown at the strip\'s widths, and the pin wrapper and stage it sits in are not hidden there', () => {
 	const r = run( pinSpecs( STRIP ), pinFacts() );
-	assert.deepEqual( r.flat.map( ( f ) => f.attributes ), [ {}, {}, {}, {} ], 'no hide flag on the timeline or the wrappers holding it' );
+	assert.deepEqual( r.flat.map( ( f ) => f.attributes ), [ {}, {}, {}, { collapsePoint: 1024 } ], 'no hide flag on the timeline or the wrappers holding it; the timeline switches where its strip is drawn (below 1024px)' );
 	const g = placedChildWidening( r.nodes, pinFacts() );
 	assert.equal( g.has( 1 ), false, 'the pin wrapper is shown at every width' );
 	assert.equal( g.has( 3 ), false, 'the timeline is shown at every width' );
@@ -65,7 +65,7 @@ const readRun = ( specs ) => {
 
 test( 'MUST FAIL: a wrapper the read finds drawn at 1440 only is shown wherever a block two levels down draws its width alternatives', () => {
 	const r = readRun( pinSpecs( STRIP ) );
-	assert.deepEqual( r.flat.map( ( f ) => f.attributes ), [ {}, {}, {}, {} ], 'no hide flag on the pin wrapper, the stage or the timeline' );
+	assert.deepEqual( r.flat.map( ( f ) => f.attributes ), [ {}, {}, {}, { collapsePoint: 1024 } ], 'no hide flag on the pin wrapper, the stage or the timeline; the timeline switches below the tier its strip was read in' );
 	const ctl = readRun( pinSpecs( undefined ) );
 	assert.deepEqual( ctl.flat[ 1 ].attributes, { sgsHideOnMobile: true, sgsHideOnTablet: true }, 'a control: with no alternative the read hides the pin wrapper' );
 } );
@@ -95,7 +95,7 @@ test( 'MUST FAIL: a wrapper with no gate of its own between the widened pin and 
 	facts.elements[ 'Page/38' ] = el( 'Page/38', [], [ 'Page/37', 'Page/36', 'Page/20' ] )[ 1 ];
 	facts.elements[ 'Page/44' ] = el( 'Page/44', [], [ 'Page/38', 'Page/37', 'Page/36', 'Page/20' ] )[ 1 ];
 	const r = run( pinSpecs( STRIP ), facts );
-	assert.deepEqual( r.flat.map( ( f ) => f.attributes ), [ {}, {}, {}, {} ] );
+	assert.deepEqual( r.flat.map( ( f ) => f.attributes ), [ {}, {}, {}, { collapsePoint: 1024 } ], 'no hide flag on the wrappers; the timeline switches below 1024px, where its strip is drawn' );
 	const sibling = run( [ ...pinSpecs( STRIP ).slice( 0, 2 ), { name: 'sgs/text', n: 38, parent: 1 }, { name: 'sgs/timeline', n: 44, parent: 1, alts: STRIP } ], facts );
 	assert.deepEqual( sibling.flat[ 2 ].attributes, { sgsHideOnMobile: true, sgsHideOnTablet: true }, 'a control: a sibling of the timeline with no gate of its own keeps the pin\'s gate' );
 } );

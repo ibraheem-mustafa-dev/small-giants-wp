@@ -11,6 +11,9 @@
 //      the filter panel block's setting) is no flag either: the draft's own threshold is written as `ownAlternativeBelow.value` on
 //      the node, exactly, for the site build to write to the named shop setting (its custom width), with no snap and no ledger
 //      entry, and the node is pinned at the desktop tier only;
+//      The pinned timeline's skeleton node names width alternatives (`widthAlternatives`: the touch strip the draft draws below
+//      the pin): they are drawn from 0 up to a width, and that width is the value of the timeline's switch setting
+//      (`rules.pinnedPanelRow.switch`, alternativeSwitch), so its own narrow form takes over where the draft's strip does;
 //   3. a block with no such setting: a boundary at or within 5% of a tier (768, 1024) snaps to the tier, with a `breakpoint-snap`
 //      ledger entry (distance in px; FR-48-50 step 2);
 //   4. a hidden range whose boundaries are all tiers writes the conditional-visibility flags (sgsHideOnMobile,
@@ -325,6 +328,30 @@ export function menuPanelFacts( facts, { opener, row } ) {
 // The union of two lists of ranges.
 export const unite = ( a, b ) => complement( intersect( complement( a ), complement( b ) ) );
 
+// The widths a node's width alternatives (`widthAlternatives: [ { key, shown } ]`) are drawn at: each alternative's own sc-if ranges
+// from the fact record when it has them, else the tiers its read widths fall in.
+export const alternativeRanges = ( alternatives, facts, rootComponent = null ) => ( alternatives || [] ).reduce( ( at, a ) => unite( at, ( facts ? shownAt( facts, tplKey( { tpl: a.key }, rootComponent ) )?.shown : null ) ?? tierRanges( a.shown || [] ) ), [] );
+
+// The setting that holds the width the pinned sideways track's own narrow form (its touch strip) takes over below, as the skeleton
+// rules name it: data/skeleton-decisions.json `rules.pinnedPanelRow.switch`, as { block: attr }.
+export const switchAttributes = () => {
+	const rule = JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules?.pinnedPanelRow;
+	return rule?.block && rule.switch ? { [ rule.block ]: rule.switch } : {};
+};
+
+// The width a block's own narrow form takes over below, read from the width alternatives its node draws: { attr, value, via } for a
+// block that holds a numeric switch setting (switchAttributes, ownBreakpoint) and whose alternatives are drawn from 0 up to one
+// width, else null. The draft's pinned stage is drawn from that width up and its touch strip below it; the block's narrow form is
+// the strip, so the block switches where the draft does (FR-48-50 step 1: the exact width, no snap and no ledger entry).
+export function alternativeSwitch( { name, node, facts, rootComponent = null, db, switches = switchAttributes() } ) {
+	const attr = ownBreakpoint( db, name, switches );
+	const shown = attr ? alternativeRanges( node?.widthAlternatives, facts, rootComponent ) : [];
+	if ( 1 !== shown.length || 0 !== shown[ 0 ][ 0 ] || ! Number.isFinite( shown[ 0 ][ 1 ] ) || ! ( shown[ 0 ][ 1 ] > 0 ) ) {
+		return null;
+	}
+	return { attr, value: shown[ 0 ][ 1 ], via: `its width alternatives are drawn below ${ shown[ 0 ][ 1 ] }px` };
+}
+
 // The width gate of every gated skeleton node (Map: tree index -> { shown, via }), a wrapper's shown range widened to hold every
 // block placed in it: a child node whose draft element is not inside the node's own draft element (a block the skeleton moved
 // into a part's wrapper, lib/skeleton-part-slots.mjs::placePart) is shown by its own gate, or everywhere when it has none, so
@@ -351,7 +378,7 @@ export function placedChildWidening( nodes, facts, rootComponent = null, reads =
 	// The widths the blocks under a node draw their width alternatives at (a node's `widthAlternatives`: the pinned timeline's
 	// swipe strip): such a block cannot show inside a hidden wrapper, so every node holding it is shown there too.
 	const below = new Map();
-	const alternativeWidths = ( n ) => ( n.node.widthAlternatives || [] ).reduce( ( at, a ) => unite( at, ( facts ? shownAt( facts, tplKey( { tpl: a.key }, rootComponent ) )?.shown : null ) ?? tierRanges( a.shown || [] ) ), [] );
+	const alternativeWidths = ( n ) => alternativeRanges( n.node.widthAlternatives, facts, rootComponent );
 	const descendants = ( n ) => ( kids.get( n.index ) || [] ).flatMap( ( c ) => [ c, ...descendants( c ) ] );
 	const alternativesBelow = ( n ) => {
 		if ( ! below.has( n.index ) ) {
@@ -428,6 +455,13 @@ export function widthGateWrites( { nodes, flat, refOf, facts, db, scope, reads =
 		const node = flat[ n.index ];
 		const mark = n.node.ownAlternativeBelow ?? node.ownAlternativeBelow;
 		const ref = refOf( node );
+		// A block that draws the draft's narrow alternative itself switches to it at the width the draft does.
+		const switchAt = alternativeSwitch( { name: n.name, node: n.node, facts, rootComponent, db } );
+		if ( switchAt && node.attributes?.[ switchAt.attr ] !== switchAt.value ) {
+			const { before, after } = setAttr( node, { attr: switchAt.attr, value: switchAt.value } );
+			out.writes.push( { node: ref, index: n.index, block: n.name, slot: '', prop: `width alternative (${ switchAt.via }): the block's own breakpoint`, attr: switchAt.attr, before, after, widths: [], how: 'width-gate' } );
+			out.notes.push( `${ ref } ${ n.name }: ${ switchAt.via }, so its own setting ${ switchAt.attr } = ${ switchAt.value }` );
+		}
 		// The alternative (a drawer) is no sticky column: a marked node is pinned at the desktop tier only, gated or not.
 		const pin = mark ? desktopOnlyPin( node.attributes?.pinEdge ) : null;
 		if ( pin ) {
