@@ -1,0 +1,104 @@
+[
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "found.some( ( x ) => x.draftAgrees && x.cloneAgrees )",
+		"replace": "found.some( ( x ) => x.draftAgrees || x.cloneAgrees )",
+		"why": "agree needs both sides"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "found.some( ( x ) => x.draftAgrees || x.cloneAgrees ) ? 'one-side'",
+		"replace": "found.some( ( x ) => false ) ? 'one-side'",
+		"why": "one side is one-side"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "if ( ! item.rows?.length || ! rc || 'fixed' === rc.verdict ) {",
+		"replace": "if ( ! item.rows?.length || ! rc ) {",
+		"why": "a recheck-fixed item is not checked for agreement"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "if ( ! item.rows?.length || ! rc || 'fixed' === rc.verdict ) {",
+		"replace": "if ( ! item.rows?.length || 'fixed' === rc.verdict ) {",
+		"why": "an item with no recheck entry is skipped"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "entriesOf( s, l, { includeEqual: true } )",
+		"replace": "entriesOf( s, l, { includeEqual: false } )",
+		"why": "a row judged equal is still read"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "( unread && ! rows.length ? 'unreadable' : 'row-gone' )",
+		"replace": "'row-gone'",
+		"why": "a surface or width the run lacks is unreadable"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "if ( ! ledger || ( read.length && ! read.includes( width ) ) ) {",
+		"replace": "if ( ! ledger ) {",
+		"why": "a width the run did not read is unreadable"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "&& valueNamed( c.entry.draft, item.draft ) && valueNamed( c.entry.live, item.clone ) );",
+		"replace": "&& true );",
+		"why": "a fixed item's row must hold both old values"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "if ( 'fixed' !== item.verdict ) {",
+		"replace": "if ( false ) {",
+		"why": "only the recheck-fixed items are checked for a row left"
+	},
+	{
+		"file": "lib/register-candidates.mjs",
+		"find": "\t\treturn numbersIn( text ).some( ( x ) => Math.abs( x - n ) <= PX_TOL );",
+		"replace": "\t\treturn true;",
+		"why": "a length is named only by a number near it"
+	},
+	{
+		"file": "lib/register-candidates.mjs",
+		"find": "return s.length >= 3 && squash( text ).includes( s );",
+		"replace": "return squash( text ).includes( s );",
+		"why": "a word of fewer than three characters names nothing"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "if ( item.rows.every( ( r ) => notPossible.includes( r.surface ) ) ) {",
+		"replace": "if ( item.rows.some( ( r ) => notPossible.includes( r.surface ) ) ) {",
+		"why": "an item with a row on a surface that was not rebuilt is still read"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": "if ( item.rows.every( ( r ) => notPossible.includes( r.surface ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an item whose rows are all on a rebuilt surface is not-possible"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": ".filter( ( c ) => ! notPossible.includes( c.entry.surface ) && valueNamed",
+		"replace": ".filter( ( c ) => valueNamed",
+		"why": "a rebuilt surface's rows are left out of the fixed check"
+	},
+	{
+		"file": "lib/register-agree.mjs",
+		"find": ".filter( ( c ) => ! notPossible.includes( c.entry.surface ) && valueNamed",
+		"replace": ".filter( ( c ) => notPossible.includes( c.entry.surface ) || valueNamed",
+		"why": "rows on other surfaces are still reported"
+	},
+	{
+		"file": "lib/register-candidates.mjs",
+		"find": "return first.length >= 3 && squash( text ).includes( first );",
+		"replace": "return false;",
+		"why": "a font stack is named by its first family"
+	},
+	{
+		"file": "lib/register-candidates.mjs",
+		"find": "const first = squash( String( value ).split( ',' )[ 0 ].replace( /[\"']/g, '' ) );",
+		"replace": "const first = squash( String( value ).split( ',' ).pop().replace( /[\"']/g, '' ) );",
+		"why": "only the first family names a stack"
+	}
+]

@@ -31,24 +31,29 @@ export const PROPERTY_WORDS = {
 
 const SURFACE_WORDS = ( surface ) => surface.replace( /^(?:template-|mega-menu-|flow-|form-submit-|drawer-)/, ( m ) => m ).split( /[-_]/ ).filter( ( w ) => w.length > 3 );
 
+// Whether a ledger value is the value the item's measured text names: a length or number within the px tolerance of one in the text,
+// or words (3 or more characters, spacing and case ignored) the text holds. A font stack (a comma list of families, no brackets) is named
+// by its first family, since a measured text says "Outfit", not the fallbacks the stack carries.
+export function valueNamed( value, text ) {
+	if ( /^[^(),]+,[^()]+$/.test( String( value ?? '' ) ) && /[a-z]/i.test( String( value ) ) ) {
+		const first = squash( String( value ).split( ',' )[ 0 ].replace( /["']/g, '' ) );
+		return first.length >= 3 && squash( text ).includes( first );
+	}
+	if ( /^\s*-?\d+(?:\.\d+)?(?:px)?\s*$/.test( String( value ?? '' ) ) ) {
+		const n = numbersIn( value )[ 0 ];
+		return numbersIn( text ).some( ( x ) => Math.abs( x - n ) <= PX_TOL );
+	}
+	const s = squash( value );
+	return s.length >= 3 && squash( text ).includes( s );
+}
+
 // Scores one ledger entry (lib/ledger-compare.mjs::entriesOf) against one item; higher is a closer match.
 export function scoreEntry( e, item ) {
 	const dText = String( item.draft ?? '' );
 	const cText = String( item.clone ?? '' );
 	const all = `${ dText } ${ cText } ${ item.text ?? '' }`;
 	let score = 0;
-	const dn = numbersIn( e.draft )[ 0 ];
-	const ln = numbersIn( e.live )[ 0 ];
-	const isNum = ( v ) => /^\s*-?\d+(?:\.\d+)?(?:px)?\s*$/.test( String( v ?? '' ) );
-	const near = ( n, nums ) => nums.some( ( x ) => Math.abs( x - n ) <= PX_TOL );
-	const sideScore = ( v, n, text ) => {
-		if ( isNum( v ) ) {
-			return near( n, numbersIn( text ) ) ? 2 : 0;
-		}
-		const s = squash( v );
-		return s.length >= 3 && squash( text ).includes( s ) ? 2 : 0;
-	};
-	score += sideScore( e.draft, dn, dText ) + sideScore( e.live, ln, cText );
+	score += ( valueNamed( e.draft, dText ) ? 2 : 0 ) + ( valueNamed( e.live, cText ) ? 2 : 0 );
 	if ( PROPERTY_WORDS[ e.property ]?.test( all ) ) {
 		score += 1;
 	}
