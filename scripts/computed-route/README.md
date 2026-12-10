@@ -2046,7 +2046,7 @@ Findings: `.claude/reports/2026-10-06-session-c2/CANVAS-SETTABLE-CONFIRMATION.md
 - `svgPaints(markup, currentColour)` → `{ colours, gradient, current }`: the distinct colours an svg's fill, stroke and stop-color attributes and declarations paint (metadata skipped; currentColor resolved to `currentColour`; no paint at all is black).
 - `draftFile(src, draftFolder, origin)` → the file an image address names inside the draft folder, or null for another host, a data address or a path outside it.
 - `readGlyph(snap, { draftFolder, origin, readFile })` → `{ kind, paints, takesLinkColour, why }` for an icon link's read (its inline svg, else its one image), or null.
-- `glyphMode(brand, glyph)` → `{ mode: 'brand-glyph' | 'theme', colour, why }`.
+- `glyphMode(brand, glyph, ground)` → `{ mode: 'brand-glyph' | 'theme' | 'default', colour, why }`; `default` is a white glyph on the brand's own ground (`ground`: the link's `background-color` and `background-image`), which writes nothing.
 - `brandGlyphRow({ icons, schemas, snapshot, draftFolder, origin, readFile })` → `{ row: { writes, owned }, icons: Map(index → { writes, owned }), notes }` for one Site Info row.
 
 ### `lib/fill-row-lift.mjs`
