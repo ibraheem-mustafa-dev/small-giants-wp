@@ -104,6 +104,17 @@ final class Sgs_Site_Info {
 	 */
 	private static array $sanitisers = array();
 
+	/**
+	 * True while the store API itself writes the option. Its value is then
+	 * already sanitised key by key, so the admin page's Settings API sanitiser
+	 * (hooked on `sanitize_option_sgs_site_info`, which update_option() fires)
+	 * passes it through instead of re-saving each key, which would call
+	 * update_option() again without end.
+	 *
+	 * @var bool
+	 */
+	private static bool $writing = false;
+
 	// -------------------------------------------------------------------------
 	// Initialisation
 	// -------------------------------------------------------------------------
@@ -287,12 +298,60 @@ final class Sgs_Site_Info {
 			return false;
 		}
 
-		$sanitised = self::sanitise_value( $key, $value );
-		$store     = self::load_store();
-		$store     = self::dot_set( $store, $key, $sanitised );
+		$store = self::with_value( self::load_store(), $key, $value );
+		if ( null === $store ) {
+			return false;
+		}
 
 		// Capability gating is the caller's responsibility — see set() / set_internal().
-		return (bool) \update_option( self::OPTION_KEY, $store, true ); // phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime
+		return self::persist( $store );
+	}
+
+	/**
+	 * Return a copy of $store with one key set to its sanitised value, writing
+	 * nothing. Applies the same key allowlist, reserved-key denylist and per-key
+	 * sanitiser as set(). The admin page builds its whole submission with this,
+	 * so the Settings API saves the result once.
+	 *
+	 * Performs no capability check: callers gate on their own capability.
+	 *
+	 * @param  array  $store Store array to update.
+	 * @param  string $key   Dot-notation key.
+	 * @param  mixed  $value Raw value (will be sanitised).
+	 * @return array|null Updated store, or null when the key is not writable.
+	 */
+	public static function with_value( array $store, string $key, $value ): ?array {
+		if ( ! self::is_valid_key( $key ) ) {
+			return null;
+		}
+		if ( empty( self::$sanitisers ) ) {
+			self::build_sanitisers();
+		}
+		return self::dot_set( $store, $key, self::sanitise_value( $key, $value ) );
+	}
+
+	/**
+	 * Whether the store API is writing the option right now (see self::$writing).
+	 *
+	 * @return bool
+	 */
+	public static function is_writing(): bool {
+		return self::$writing;
+	}
+
+	/**
+	 * Write the whole store, flagged as the store's own write for the duration.
+	 *
+	 * @param  array $store Already-sanitised store.
+	 * @return bool  update_option()'s result.
+	 */
+	private static function persist( array $store ): bool {
+		self::$writing = true;
+		try {
+			return (bool) \update_option( self::OPTION_KEY, $store, true ); // phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime
+		} finally {
+			self::$writing = false;
+		}
 	}
 
 	/**
@@ -305,7 +364,7 @@ final class Sgs_Site_Info {
 			return false;
 		}
 		// Write is already gated by \current_user_can() above — not a frontend write.
-		return (bool) \update_option( self::OPTION_KEY, array(), true ); // phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime
+		return self::persist( array() );
 	}
 
 	// -------------------------------------------------------------------------

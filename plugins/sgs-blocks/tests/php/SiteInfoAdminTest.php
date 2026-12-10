@@ -167,6 +167,66 @@ if ( class_exists( 'PHPUnit\Framework\TestCase' ) ) {
 			Sgs_Site_Info::register();
 		}
 
+		/**
+		 * Save a form payload the way options.php does: update_option() runs the
+		 * sanitiser once and stores what it returns.
+		 *
+		 * @param array $payload Posted `sgs_site_info` array.
+		 */
+		private function submit( array $payload ): void {
+			\update_option( Sgs_Site_Info::OPTION_KEY, Sgs_Site_Info_Admin::sanitise_submission( $payload ) );
+		}
+
+		// --- The sanitiser writes nothing: WordPress runs it inside update_option(),
+		// so a write from it runs it again without end (the Site Info page's
+		// "Maximum call stack size" fatal on save) ---
+		public function test_sanitise_submission_writes_nothing(): void {
+			\update_option( Sgs_Site_Info::OPTION_KEY, array( 'phone' => '0100' ) );
+			$result = Sgs_Site_Info_Admin::sanitise_submission(
+				array(
+					'phone'   => '0200',
+					'logo'    => '',
+					'socials' => array( 'facebook' => 'https://facebook.com/example' ),
+					'custom'  => array( array( 'key' => 'licence_number', 'value' => 'AB-1' ) ),
+				)
+			);
+			$this->assertSame( array( 'phone' => '0100' ), \get_option( Sgs_Site_Info::OPTION_KEY ) );
+			$this->assertSame( '0200', $result['phone'] );
+			$this->assertSame( 'AB-1', $result['licence_number'] );
+			$this->assertStringStartsWith( 'https', $result['socials']['facebook'] );
+		}
+
+		// --- Keys the form did not post keep their stored values ---
+		public function test_sanitise_submission_keeps_unposted_keys(): void {
+			\update_option( Sgs_Site_Info::OPTION_KEY, array( 'email' => 'a@example.com', 'licence_number' => 'AB-1' ) );
+			$result = Sgs_Site_Info_Admin::sanitise_submission( array( 'phone' => '0200' ) );
+			$this->assertSame( 'a@example.com', $result['email'] );
+			$this->assertSame( 'AB-1', $result['licence_number'] );
+		}
+
+		// --- A write by the store API passes through unchanged ---
+		public function test_store_write_passes_through_sanitiser(): void {
+			$writing = new \ReflectionProperty( Sgs_Site_Info::class, 'writing' );
+			$writing->setValue( null, true );
+			try {
+				$store  = array( 'phone' => '<b>raw</b>', 'licence_number' => 'AB-1' );
+				$result = Sgs_Site_Info_Admin::sanitise_submission( $store );
+			} finally {
+				$writing->setValue( null, false );
+			}
+			$this->assertSame( $store, $result );
+			$this->assertFalse( Sgs_Site_Info::is_writing() );
+		}
+
+		// --- set() and reset() clear the writing flag after their write ---
+		public function test_store_writes_clear_the_writing_flag(): void {
+			$this->assertTrue( Sgs_Site_Info::set( 'phone', '0300' ) );
+			$this->assertFalse( Sgs_Site_Info::is_writing() );
+			Sgs_Site_Info::reset();
+			$this->assertFalse( Sgs_Site_Info::is_writing() );
+			$this->assertSame( array(), \get_option( Sgs_Site_Info::OPTION_KEY ) );
+		}
+
 		// --- Constants are stable (consumed by the bootstrap require_once) ---
 		public function test_constants_match_spec(): void {
 			$this->assertSame( 'sgs-site-info', Sgs_Site_Info_Admin::PAGE_SLUG );
@@ -222,7 +282,7 @@ if ( class_exists( 'PHPUnit\Framework\TestCase' ) ) {
 		// --- Valid custom keys pass and round-trip ---
 		public function test_valid_custom_key_round_trips(): void {
 			$this->assertTrue( Sgs_Site_Info_Admin::is_valid_custom_key( 'licence_number' ) );
-			Sgs_Site_Info_Admin::sanitise_submission(
+			$this->submit(
 				array(
 					'custom' => array(
 						array(
@@ -254,19 +314,19 @@ if ( class_exists( 'PHPUnit\Framework\TestCase' ) ) {
 
 		// --- Phone uses sanitize_text_field (strips tags) ---
 		public function test_phone_sanitisation(): void {
-			Sgs_Site_Info_Admin::sanitise_submission( array( 'phone' => '<b>0121</b> 000' ) );
+			$this->submit( array( 'phone' => '<b>0121</b> 000' ) );
 			$this->assertSame( '0121 000', Sgs_Site_Info::get( 'phone' ) );
 		}
 
 		// --- Email uses sanitize_email (filters illegal chars) ---
 		public function test_email_sanitisation(): void {
-			Sgs_Site_Info_Admin::sanitise_submission( array( 'email' => 'hello@example.com' ) );
+			$this->submit( array( 'email' => 'hello@example.com' ) );
 			$this->assertSame( 'hello@example.com', Sgs_Site_Info::get( 'email' ) );
 		}
 
 		// --- Social URL goes through esc_url_raw ---
 		public function test_social_url_sanitisation(): void {
-			Sgs_Site_Info_Admin::sanitise_submission(
+			$this->submit(
 				array(
 					'socials' => array( 'facebook' => 'https://facebook.com/example' ),
 				)
@@ -276,7 +336,7 @@ if ( class_exists( 'PHPUnit\Framework\TestCase' ) ) {
 
 		// --- Address wp_kses strips disallowed tags but keeps <br> ---
 		public function test_address_strips_disallowed_tags(): void {
-			Sgs_Site_Info_Admin::sanitise_submission(
+			$this->submit(
 				array( 'address' => 'Line 1<br>Line 2<script>alert(1)</script>' )
 			);
 			$saved = Sgs_Site_Info::get( 'address' );
@@ -286,7 +346,7 @@ if ( class_exists( 'PHPUnit\Framework\TestCase' ) ) {
 
 		// --- Opening-hours dot-notation round-trip ---
 		public function test_opening_hours_round_trip(): void {
-			Sgs_Site_Info_Admin::sanitise_submission(
+			$this->submit(
 				array(
 					'opening_hours' => array(
 						'mon' => '09:00-17:30',
