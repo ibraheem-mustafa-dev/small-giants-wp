@@ -326,6 +326,10 @@ Noindex_Store_Pages::register();
 require_once SGS_BLOCKS_PATH . 'includes/class-sitemap-exclusions.php';
 Sitemap_Exclusions::register();
 
+// Core sitemap, human view: a CSS stylesheet line replaces core's removed XSL one (browsers dropped XSLT; WordPress 7.2 prints none), in the site's own design tokens.
+require_once SGS_BLOCKS_PATH . 'includes/class-sitemap-view.php';
+Sitemap_View::register();
+
 // Product structured data on every product page (ProductGroup, Product or gift-card Product), whatever block shows the product.
 require_once SGS_BLOCKS_PATH . 'includes/class-product-page-schema.php';
 Product_Page_Schema::register();
