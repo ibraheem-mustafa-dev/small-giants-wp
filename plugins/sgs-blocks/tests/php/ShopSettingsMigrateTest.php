@@ -250,8 +250,22 @@ namespace SGS\Blocks\Tests {
 			$this->assertNull( $this->value( $plan, 'sgsShopPaginationMode' ) );
 			$this->assertArrayHasKey( 'sgs_shop_toggle_look', $plan['refused'] );
 			$this->assertArrayHasKey( 'sgs_shop_narrow_layout', $plan['ignored'] );
-			$odd = $this->plan( array( 'sgs_shop_filter_drawer_breakpoint' => '900' ) );
-			$this->assertArrayHasKey( 'sgs_shop_filter_drawer_breakpoint', $odd['refused'], 'a breakpoint that is not a tier is not guessed' );
+		}
+
+		/**
+		 * The drawer breakpoint is a tier or a custom width: a whole number of px inside the control's range is written as it is,
+		 * anything else is refused, and the saved tiers write what they always did.
+		 */
+		public function test_drawer_breakpoint_takes_a_custom_width(): void {
+			$id = 'sgs_shop_filter_drawer_breakpoint';
+			$this->assertSame( '1060', $this->value( $this->plan( array( $id => '1060' ) ), 'sgsShopDrawerBreakpoint' ), 'a custom width is stored as the draft states it' );
+			$this->assertSame( '1060', $this->value( $this->plan( array( $id => 1060 ) ), 'sgsShopDrawerBreakpoint' ), 'a number is stored as the same string' );
+			$this->assertSame( '900', $this->value( $this->plan( array( $id => '900' ) ), 'sgsShopDrawerBreakpoint' ) );
+			$this->assertSame( '1024', $this->value( $this->plan( array( $id => '1024' ) ), 'sgsShopDrawerBreakpoint' ), 'the tablet tier is unchanged' );
+			$this->assertNull( $this->value( $this->plan( array( $id => '768' ) ), 'sgsShopDrawerBreakpoint' ), 'the default tier writes nothing' );
+			foreach ( array( '100', '5000', '1060.5', 'wide' ) as $bad ) {
+				$this->assertArrayHasKey( $id, $this->plan( array( $id => $bad ) )['refused'], $bad . ' is not a width the drawer can switch at' );
+			}
 		}
 
 		/**
@@ -708,7 +722,7 @@ namespace SGS\Blocks\Tests {
 		 * Every Customizer id the table's rows name is something the copy can place: its control is one the converter handles.
 		 */
 		public function test_every_control_is_handled(): void {
-			$handled = array( 'count-tier', 'length-tier', 'gap-tier', 'range', 'select', 'length', 'toggle', 'text', 'number', 'colour', 'options-list' );
+			$handled = array( 'count-tier', 'length-tier', 'gap-tier', 'range', 'select', 'select-width', 'length', 'toggle', 'text', 'number', 'colour', 'options-list' );
 			foreach ( $this->table()['settings'] as $row ) {
 				$this->assertContains( $row['control'], $handled, $row['attr'] );
 			}

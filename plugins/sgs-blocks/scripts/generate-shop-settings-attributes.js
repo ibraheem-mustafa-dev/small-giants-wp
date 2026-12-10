@@ -32,7 +32,7 @@ const STRINGS_FILE = path.join( ROOT, 'src', 'blocks', 'extensions', 'shop-setti
 const ROSTER_FILE = path.join( ROOT, 'src', 'blocks', 'extensions', 'extension-roster.json' );
 const MARK = '"gen": "shop-settings"';
 const TYPES = [ 'string', 'number', 'boolean', 'array', 'object' ];
-const CONTROLS = [ 'length-tier', 'gap-tier', 'count-tier', 'length', 'range', 'toggle', 'select', 'text', 'number', 'colour', 'options-list' ];
+const CONTROLS = [ 'length-tier', 'gap-tier', 'count-tier', 'length', 'range', 'toggle', 'select', 'select-width', 'text', 'number', 'colour', 'options-list' ];
 
 function readTable( file = TABLE_FILE ) {
 	return JSON.parse( fs.readFileSync( file, 'utf8' ) );
@@ -72,6 +72,12 @@ function problems( table ) {
 		}
 		if ( 'object' === s.type && ! [ 'length-tier', 'gap-tier', 'count-tier' ].includes( s.control ) ) {
 			bad.push( `${ s.attr }: an object attribute is a per-device tier object, so its control is length-tier, gap-tier or count-tier` );
+		}
+		if ( 'select-width' === s.control ) {
+			const c = s.custom || {};
+			if ( 'string' !== s.type || ! Array.isArray( s.options ) || ! c.label || ! c.widthLabel || ! Number.isFinite( s.defaultWidth ) || ! Number.isFinite( s.min ) || ! Number.isFinite( s.max ) || s.min >= s.max ) {
+				bad.push( `${ s.attr }: a select-width row is a string with options, custom.label, custom.widthLabel, a defaultWidth and a min below its max` );
+			}
 		}
 		for ( const id of Object.keys( s.ids || {} ) ) {
 			if ( ids.has( id ) ) {
@@ -127,6 +133,11 @@ function renderStrings( table ) {
 		}
 		if ( s.options ) {
 			bits.push( `options: [ ${ s.options.map( ( o ) => tr( o.label ) ).join( ', ' ) } ]` );
+		}
+		if ( s.custom ) {
+			const custom = [ `label: ${ tr( s.custom.label ) }`, `widthLabel: ${ tr( s.custom.widthLabel ) }` ];
+			s.custom.widthHelp && custom.push( `widthHelp: ${ tr( s.custom.widthHelp ) }` );
+			bits.push( `custom: { ${ custom.join( ', ' ) } }` );
 		}
 		lines.push( `	${ s.attr }: { ${ bits.join( ', ' ) } },` );
 	}
@@ -244,6 +255,7 @@ function selfTest() {
 		[ 'an unknown control', ( t ) => ( t.settings[ 0 ].control = 'dial' ), 'is not one of' ],
 		[ 'an owner block missing from the list', ( t ) => ( t.settings[ 0 ].blocks = [ 'core/nothing' ] ), 'is not listed' ],
 		[ 'two attributes claiming one Customizer id', ( t ) => ( t.settings[ 1 ].ids = { ...t.settings[ 0 ].ids } ), 'is claimed by two attributes' ],
+		[ 'a select-width row with no custom label', ( t ) => delete t.settings.find( ( r ) => 'select-width' === r.control ).custom.label, 'select-width row is a string' ],
 		[ 'an object attribute with a scalar control', ( t ) => ( t.settings[ 0 ].control = 'toggle' ), 'per-device tier object' ],
 	];
 	let failed = 0;

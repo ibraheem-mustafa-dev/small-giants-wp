@@ -9,6 +9,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import { Button, PanelBody, SelectControl } from '@wordpress/components';
+import { useState } from '@wordpress/element';
 import {
 	DesignTokenPicker,
 	ResponsiveOverride,
@@ -196,6 +197,15 @@ function ShopSettingRow( { row, attributes, setAttributes } ) {
 					__next40pxDefaultSize
 				/>
 			);
+		case 'select-width':
+			return (
+				<SelectWidthRow
+					row={ row }
+					strings={ strings }
+					value={ value }
+					set={ set }
+				/>
+			);
 		case 'text':
 			return (
 				<SgsFreeTextField
@@ -249,6 +259,65 @@ function ShopSettingRow( { row, attributes, setAttributes } ) {
 		default:
 			return null;
 	}
+}
+
+/**
+ * A select of the saved tier values plus a Custom width choice that shows a number control: the attribute is one string, blank
+ * (the default), a tier value, or a whole number of px for a custom width. Picking Custom width clears the stored value until a
+ * width is typed, so what is saved is always what renders.
+ *
+ * @param {Object}   props         Props.
+ * @param {Object}   props.row     The settings.json row.
+ * @param {Object}   props.strings The row's translated strings.
+ * @param {string}   props.value   Stored value.
+ * @param {Function} props.set     Writes the next stored value (blank clears it).
+ * @return {JSX.Element} The select and, for a custom width, the number control.
+ */
+function SelectWidthRow( { row, strings, value, set } ) {
+	const tiers = row.options.map( ( o ) => o.value );
+	const savedCustom = ! isBlank( value ) && ! tiers.includes( String( value ) );
+	const [ picked, setPicked ] = useState( false );
+	const custom = picked || savedCustom;
+	return (
+		<>
+			<SelectControl
+				label={ strings.label }
+				help={ strings.help }
+				value={ custom ? 'custom' : value || '' }
+				options={ [
+					...row.options.map( ( o, i ) => ( {
+						value: o.value,
+						label: strings.options[ i ],
+					} ) ),
+					{ value: 'custom', label: strings.custom.label },
+				] }
+				onChange={ ( next ) => {
+					setPicked( 'custom' === next );
+					set( 'custom' === next ? undefined : next );
+				} }
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+			/>
+			{ custom && (
+				<SgsFreeTextField
+					type="number"
+					label={ strings.custom.widthLabel }
+					value={ savedCustom ? String( value ) : '' }
+					min={ row.min }
+					max={ row.max }
+					step={ row.step }
+					help={ strings.custom.widthHelp }
+					onChange={ ( n ) =>
+						set(
+							isBlank( n ) || ! Number.isFinite( Number( n ) )
+								? ''
+								: String( Math.round( Number( n ) ) )
+						)
+					}
+				/>
+			) }
+		</>
+	);
 }
 
 /**

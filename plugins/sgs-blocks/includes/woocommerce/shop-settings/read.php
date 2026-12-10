@@ -160,7 +160,12 @@ function sgs_shop_setting( string $id, ?array $table = null, ?string $content = 
 		if ( ! is_scalar( $value ) || '' === trim( (string) $value ) ) {
 			return null;
 		}
-		return is_numeric( $value ) && 'sgsShopDrawerBreakpoint' === $row['attr'] ? (int) $value : (string) $value;
+		if ( 'select-width' === ( $row['control'] ?? '' ) ) {
+			// A tier value or a custom width in px: a whole number inside the row's range, else nothing (the theme keeps its default).
+			$px = is_numeric( $value ) ? (float) $value : -1.0;
+			return floor( $px ) === $px && $px >= $row['min'] && $px <= $row['max'] ? (int) $px : null;
+		}
+		return (string) $value;
 	}
 	return null;
 }

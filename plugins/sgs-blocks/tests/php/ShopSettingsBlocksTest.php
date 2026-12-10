@@ -296,6 +296,25 @@ namespace {
 			$this->assertTrue( $read( 'sgs_shop_sort_brand_az_enabled' ) );
 		}
 
+		/**
+		 * The drawer breakpoint reads as the px width the drawer switches at: a tier or a custom width inside the control's range.
+		 */
+		public function test_the_drawer_breakpoint_reads_a_custom_width(): void {
+			$read = static fn( string $saved ) => \SGS\Blocks\sgs_shop_setting(
+				'sgs_shop_filter_drawer_breakpoint',
+				null,
+				'<!-- wp:woocommerce/product-filters {"sgsShopDrawerBreakpoint":' . $saved . '} /-->'
+			);
+			$this->assertSame( 1060, $read( '"1060"' ), 'a custom width of 1060 switches the drawer at 1060' );
+			$this->assertSame( 1060, $read( '1060' ) );
+			$this->assertSame( 1024, $read( '"1024"' ), 'the tablet tier reads as before' );
+			$this->assertSame( 768, $read( '"768"' ) );
+			$this->assertNull( $read( '""' ), 'blank keeps the theme default' );
+			$this->assertNull( $read( '"100"' ), 'a width under the control range is not read' );
+			$this->assertNull( $read( '"99999"' ), 'a width over the control range is not read' );
+			$this->assertNull( $read( '"wide"' ) );
+		}
+
 		public function test_an_unset_template_answers_null_so_the_theme_uses_its_default(): void {
 			$bare = '<!-- wp:woocommerce/product-filters /--><!-- wp:woocommerce/catalog-sorting /--><!-- wp:sgs/button {"className":"sgs-shop-filters__toggle"} /-->';
 			foreach ( array( 'sgs_shop_filter_desktop_heading', 'sgs_shop_filter_drawer_breakpoint', 'sgs_shop_clear_label', 'sgs_shop_sort_menu', 'sgs_shop_toggle_look', 'sgs_shop_sticky_trigger', 'sgs_shop_not_a_setting' ) as $id ) {

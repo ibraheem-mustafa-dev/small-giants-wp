@@ -129,6 +129,21 @@ function sgs_shop_migrate_value( array $row, string $id, $saved, array $copy ): 
 		return array( 'refuse', sprintf( '"%s" is not one of the block\'s choices', $value ) );
 	}
 
+	if ( 'select-width' === $control ) {
+		// A tier the select offers, or a custom width: a whole number of px inside the row's range.
+		$value = trim( (string) $saved );
+		if ( in_array( $value, array_map( 'strval', $copy['unset'][ $id ] ?? array() ), true ) ) {
+			return array( 'unset', 'the theme default' );
+		}
+		if ( ! is_numeric( $value ) || floor( (float) $value ) !== (float) $value ) {
+			return array( 'refuse', sprintf( '"%s" is not a whole number of px', $value ) );
+		}
+		if ( (float) $value < $row['min'] || (float) $value > $row['max'] ) {
+			return array( 'refuse', sprintf( '%s is outside %s to %s', $value, $row['min'], $row['max'] ) );
+		}
+		return array( 'set', (string) (int) $value );
+	}
+
 	if ( 'text' === $control ) {
 		return array( 'set', trim( (string) $saved ) );
 	}
