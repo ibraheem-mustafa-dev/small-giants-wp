@@ -275,7 +275,7 @@ if ( ! function_exists( 'sgs_product_card_tag_box_css' ) ) {
 			if ( '' !== $hover_gradient ) {
 				$decls[] = "background-image:{$hover_gradient}";
 			}
-			$css .= $selector . ':hover,' . $selector . ':focus-visible{' . implode( ';', $decls ) . ';}';
+			$css .= sgs_hover_state_rules( $selector, implode( ';', $decls ) . ';' );
 			if ( '' !== $hover_gradient ) {
 				$css .= sgs_text_colour_gradient_fallback_rule( $selector . ':hover', $hover_gradient );
 				$css .= sgs_text_colour_gradient_fallback_rule( $selector . ':focus-visible', $hover_gradient );
