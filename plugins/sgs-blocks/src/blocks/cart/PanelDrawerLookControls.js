@@ -104,6 +104,41 @@ export default function PanelDrawerLookControls( {
 								'itemRemovePadding',
 								__( 'Remove link padding', 'sgs-blocks' )
 							) }
+							<ResponsiveOverride
+								label={ __(
+									'Remove link minimum height',
+									'sgs-blocks'
+								) }
+								value={ attributes.itemRemoveMinHeight }
+								onChange={ ( obj ) =>
+									setAttributes( {
+										itemRemoveMinHeight: obj,
+									} )
+								}
+							>
+								{ ( {
+									ownValue,
+									effectiveValue,
+									inherited,
+									setOwnValue,
+								} ) => (
+									<SgsLengthControl
+										presets={ false }
+										label={ __(
+											'Remove link minimum height',
+											'sgs-blocks'
+										) }
+										hideLabelFromVision
+										value={ ownValue || '' }
+										placeholder={
+											inherited ? effectiveValue : '24px'
+										}
+										onChange={ ( val ) =>
+											setOwnValue( val || '' )
+										}
+									/>
+								) }
+							</ResponsiveOverride>
 						</>
 					) }
 					{ stepper && (
@@ -140,6 +175,26 @@ export default function PanelDrawerLookControls( {
 					) }
 				</PanelBody>
 			) }
+
+			<PanelBody
+				title={ __( 'Mini-cart item link rule', 'sgs-blocks' ) }
+				initialOpen={ false }
+			>
+				<SgsBorderControl
+					showColour={ false }
+					widthValues={ borderWidthBox(
+						attributes.itemActionBorderWidth
+					) }
+					onWidthChange={ ( next ) =>
+						setAttributes( { itemActionBorderWidth: next } )
+					}
+					styleValue={ attributes.itemActionBorderStyle }
+					onStyleChange={ ( val ) =>
+						setAttributes( { itemActionBorderStyle: val } )
+					}
+					styleOptions={ ALL_BORDER_STYLES }
+				/>
+			</PanelBody>
 
 			<PanelBody
 				title={ __( 'Mini-cart empty basket look', 'sgs-blocks' ) }

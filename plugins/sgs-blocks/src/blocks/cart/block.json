@@ -672,7 +672,9 @@
 					"prefix": "itemAction",
 					"attrMap": {
 						"css:color": "itemActionColour",
-						"css:border-color": "itemActionBorderColour"
+						"css:border-color": "itemActionBorderColour",
+						"css:border-width": "itemActionBorderWidth",
+						"css:border-style": "itemActionBorderStyle"
 					},
 					"states": {
 						"hover": {
@@ -695,7 +697,8 @@
 					"attrMap": {
 						"css:color": "itemRemoveColour",
 						"css:border-color": "itemRemoveBorderColour",
-						"css:padding": "itemRemovePadding"
+						"css:padding": "itemRemovePadding",
+						"css:min-height": "itemRemoveMinHeight"
 					},
 					"states": {
 						"hover": {
@@ -1963,7 +1966,7 @@
 		"itemThumbSize": {
 			"type": "object",
 			"default": {},
-			"description": "Item image column width per device (CSS length); the image stays square. Empty keeps 96px."
+			"description": "Item image column width per device (CSS length); the image stays square. Empty keeps 64px."
 		},
 		"itemGap": {
 			"type": "object",
@@ -2197,6 +2200,10 @@
 		"itemRemoveLineHeightUnit": {"type": "string", "default": ""},
 		"itemRemoveTextDecoration": {"type": "string", "enum": ["", "none", "underline", "line-through"], "default": "", "description": "Text decoration of the text-style Remove link. Set, it replaces the line drawn under the link (its bottom border)."},
 		"itemRemovePadding": {"type": "object", "default": {}, "description": "Padding of the text-style Remove link: tier object of boxes. Empty keeps the stylesheet default."},
+		"itemRemoveMinHeight": {"type": "object", "default": {}, "description": "Minimum height of the text-style Remove link per device (CSS length; 0 lets it be as tall as its words). Empty keeps the stylesheet's 24px."},
+		"itemActionBorderWidth": {"type": "object", "default": {}, "description": "Border width of the Add options and Save for later links (box object): set only the bottom for a rule under the link. Empty draws no border."},
+		"itemActionBorderStyle": {"type": ["string", "object"], "default": ""},
+		"itemActionTextDecoration": {"type": "string", "enum": ["", "none", "underline", "line-through"], "default": "", "description": "Text decoration of the item links (Add options, Save for later and the text Remove link, which its own decoration setting overrides). Empty keeps the stylesheet; none removes the underline, for a link drawn with a bottom rule instead."},
 		"itemQtyNumberWidth": {"type": "object", "default": {}, "description": "Width of the number between the stepper buttons, per device (CSS length). Empty keeps the stylesheet default (3 characters, at least 22px)."},
 		"freeDeliveryTextLineHeight": {"type": "object", "default": {}},
 		"freeDeliveryTextLineHeightUnit": {"type": "string", "default": ""},

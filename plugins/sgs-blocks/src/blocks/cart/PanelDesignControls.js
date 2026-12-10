@@ -57,7 +57,11 @@ const TEXT_TARGETS = [
 		{ showWeight: false, showLineHeight: true },
 	],
 	[ 'itemPrice', __( 'Item price', 'sgs-blocks' ), {} ],
-	[ 'itemAction', __( 'Item links', 'sgs-blocks' ), { showWeight: false } ],
+	[
+		'itemAction',
+		__( 'Item links', 'sgs-blocks' ),
+		{ showWeight: false, showDecoration: true },
+	],
 	[ 'subtotal', __( 'Subtotal', 'sgs-blocks' ), {} ],
 	[
 		'freeDeliveryText',

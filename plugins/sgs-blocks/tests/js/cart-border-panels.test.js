@@ -121,7 +121,8 @@ describe( 'cart border panels', () => {
 	];
 
 	test.each( bordered )( '%s passes the Hover colour, the nine styles and the width box', ( _name, Component, props, prefixes ) => {
-		const withStyle = calls( Component, props ).filter( ( c ) => c.onStyleChange );
+		// The item link rule (width and style only, its colour is a colour-panel row) is covered by its own test below.
+		const withStyle = calls( Component, props ).filter( ( c ) => c.onStyleChange && false !== c.showColour );
 		expect( withStyle ).toHaveLength( prefixes.length );
 		withStyle.forEach( ( call ) => {
 			expect( call.styleOptions ).toEqual( ALL_BORDER_STYLES );
@@ -149,6 +150,20 @@ describe( 'cart border panels', () => {
 			'upsellButtonBorderColourHover',
 		] );
 		written.forEach( ( name ) => expect( SCHEMA[ name ] ).toBeDefined() );
+	} );
+
+	test( 'the item link rule is a width and a style on the links, and its colour stays a colour-panel row (EC-029)', () => {
+		const set = jest.fn();
+		const rule = calls( PanelDrawerLookControls, { ...withPanel, setAttributes: set } ).find( ( c ) => c.showColour === false && c.onWidthChange );
+		expect( rule ).toBeDefined();
+		expect( rule.styleOptions ).toEqual( ALL_BORDER_STYLES );
+		rule.onWidthChange( { bottom: '1px' } );
+		expect( set ).toHaveBeenLastCalledWith( { itemActionBorderWidth: { bottom: '1px' } } );
+		rule.onStyleChange( 'solid' );
+		expect( set ).toHaveBeenLastCalledWith( { itemActionBorderStyle: 'solid' } );
+		[ 'itemActionBorderWidth', 'itemActionBorderStyle', 'itemActionTextDecoration', 'itemRemoveMinHeight' ].forEach( ( attr ) => expect( SCHEMA[ attr ] ).toBeDefined() );
+		// Negative control: the radius-only groups (no width) are not this control.
+		expect( calls( PanelDesignControls, withPanel ).filter( ( c ) => c.onWidthChange ) ).toHaveLength( 0 );
 	} );
 
 	test( 'a Hover edit writes the Hover attribute and nothing else', () => {

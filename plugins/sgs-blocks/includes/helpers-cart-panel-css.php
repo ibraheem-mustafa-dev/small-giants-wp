@@ -226,6 +226,7 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 		array( ' .sgs-cart__panel-close svg', 'panelCloseSize', array( 'width', 'height' ) ),
 		array( ' .sgs-cart__panel-empty-message', 'emptyMessageGap', array( 'margin-bottom' ) ),
 		array( ' .sgs-cart__free-delivery-track', 'freeDeliveryTrackHeight', array( 'height' ) ),
+		array( ' .sgs-cart__item-remove--text', 'itemRemoveMinHeight', array( 'min-height' ) ),
 		array( ' .sgs-cart__panel-checkout', 'checkoutMinHeight', array( 'min-height' ) ),
 		array( ' .sgs-cart__panel-close', 'panelCloseTapSize', array( 'min-width', 'min-height' ) ),
 		array( ' .sgs-cart__item-stepper .sgs-cart__item-qty-input', 'itemQtyNumberWidth', array( 'width', 'min-width' ) ),

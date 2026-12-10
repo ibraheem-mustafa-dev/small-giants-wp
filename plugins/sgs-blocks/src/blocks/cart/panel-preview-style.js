@@ -199,6 +199,10 @@ export function panelElementStyles( attributes, tier, palette ) {
 				tier,
 				'padding'
 			),
+			minHeight: tierLengthPreview(
+				attributes.itemRemoveMinHeight,
+				tier
+			),
 		},
 		// The number between the stepper buttons. It is bold by default, so the stepper's weight is set on it too, as
 		// includes/helpers-cart-panel-css.php does.
@@ -299,6 +303,15 @@ export function panelElementStyles( attributes, tier, palette ) {
 		save: {
 			color: colour( attributes.itemActionColour ),
 			borderBottomColor: colour( attributes.itemActionBorderColour ),
+			...sgsBorderPreview(
+				{
+					widthValues: attributes.itemActionBorderWidth,
+					styleValue: attributes.itemActionBorderStyle,
+					colourValue: attributes.itemActionBorderColour,
+				},
+				tier,
+				palette
+			),
 		},
 		subtotalValue: {
 			color: colour( attributes.subtotalValueColour ),
