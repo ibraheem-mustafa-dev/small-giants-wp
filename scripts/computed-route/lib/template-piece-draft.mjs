@@ -185,14 +185,14 @@ const isKey = ( L, n ) => {
 };
 
 // Whether an expression reads one of `fields` of a record a declaration in `roots` holds: a member `<root>.<field>`,
-// followed through the variables it is built from (`gal = p.gallery || []`, then `gal.map(…)`).
+// followed through the variables it is built from (`gal = p.gallery || []`, then `gal.map(…)`). `fields` null: any field.
 export function readsField( L, node, roots, fields, depth = 0, seen = new Set() ) {
 	if ( ! node || depth > DEPTH || seen.has( node ) ) {
 		return false;
 	}
 	seen.add( node );
 	for ( const n of inside( L, node ) ) {
-		if ( 'MemberExpression' === n.type && ! n.computed && fields.includes( n.property.name ) && 'Identifier' === n.object.type && roots.has( resolveName( L, n.object )?.decl ) ) {
+		if ( 'MemberExpression' === n.type && ! n.computed && ( ! fields || fields.includes( n.property.name ) ) && 'Identifier' === n.object.type && roots.has( resolveName( L, n.object )?.decl ) ) {
 			return true;
 		}
 		if ( 'Identifier' === n.type && ! isKey( L, n ) ) {
@@ -212,9 +212,10 @@ export function readsField( L, node, roots, fields, depth = 0, seen = new Set() 
 
 // Whether a hole reads one of `fields` of the record held by `roots`: `<root>.<field>` itself, or a name whose values do.
 // `scope`: the list the element's loop walks (its innermost sc-for), which narrows a loop item's name to that list's values.
+// `fields` null: any field of the record.
 export function holeReads( L, expr, roots, fields, scope = null ) {
 	const parts = String( expr ).split( '.' );
-	if ( 2 === parts.length && fields.includes( parts[ 1 ] ) && [ ...declsOf( L, parts[ 0 ] ) ].some( ( d ) => roots.has( d ) ) ) {
+	if ( 2 === parts.length && ( ! fields || fields.includes( parts[ 1 ] ) ) && [ ...declsOf( L, parts[ 0 ] ) ].some( ( d ) => roots.has( d ) ) ) {
 		return true;
 	}
 	const values = valuesOf( L, expr, scope );

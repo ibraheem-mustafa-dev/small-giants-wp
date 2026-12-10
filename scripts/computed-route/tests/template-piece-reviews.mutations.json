@@ -1,0 +1,86 @@
+[
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "if ( ! hole || ! holeReads( L, hole, roots, null ) ) {",
+		"replace": "if ( ! hole ) {",
+		"why": "a section gated on something other than the shown product (a shop-wide count) is the product's reviews"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "worded.length * 2 >= tiles.length",
+		"replace": "true",
+		"why": "tiles with no quote are review tiles"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "starred.length * 2 >= tiles.length",
+		"replace": "true",
+		"why": "tiles with no star run are review tiles"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "tiles.length >= minTiles &&",
+		"replace": "",
+		"why": "one tile is a loop of reviews"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "[ 'header', 'footer' ].includes( e?.tag ) ||",
+		"replace": "",
+		"why": "a section in a footer is read"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "sgsConditionProductReviews: condition };",
+		"replace": "};",
+		"why": "the section stays shown on a product with no reviews"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "[ ...( kept ? [ kept ] : [] ), {",
+		"replace": "[ {",
+		"why": "the section's own heading is lost"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "const run = index.children( section.key );",
+		"replace": "const run = [];",
+		"why": "the draft's review elements are no longer the piece's run, so paint conservation reports them"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "if ( 1 !== found.length ) {",
+		"replace": "if ( 0 === found.length ) {",
+		"why": "two review sections are placed as one"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "if ( countBlocks( tree, piece.block ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a tree that holds the block gets a second"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "if ( ! at ) {",
+		"replace": "if ( false ) {",
+		"why": "a section with no node of its own is written to"
+	},
+	{
+		"file": "lib/template-piece-draft.mjs",
+		"find": "( ! fields || fields.includes( n.property.name ) ) && 'Identifier' === n.object.type",
+		"replace": "fields.includes( n.property.name ) && 'Identifier' === n.object.type",
+		"why": "a condition may read only the named fields of the record"
+	},
+	{
+		"file": "lib/template-piece-draft.mjs",
+		"find": "2 === parts.length && ( ! fields || fields.includes( parts[ 1 ] ) )",
+		"replace": "2 === parts.length && fields.includes( parts[ 1 ] )",
+		"why": "a direct member read is limited to the named fields"
+	},
+	{
+		"file": "lib/template-piece-reviews.mjs",
+		"find": "\treturn out.filter( ( s ) => ! out.some( ( o ) => o !== s && index.within( s.key, o.key ) ) );",
+		"replace": "\treturn out;",
+		"why": "the grid inside the gated section is a second section"
+	}
+]
