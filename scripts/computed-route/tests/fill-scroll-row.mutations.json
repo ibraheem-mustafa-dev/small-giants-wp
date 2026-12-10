@@ -1,0 +1,14 @@
+[
+	{"file": "lib/fill-resolve.mjs", "find": "const scrolled = scrollRow( st, rec, ref, cal );", "replace": "const scrolled = [];", "why": "Fill never reads a scroll row"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "|| ! /^x\\b/.test( styles?.[ 'scroll-snap-type' ] ?? '' ) ) {", "replace": ") {", "why": "a row that does not snap along x is still a scroll row"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "const SCROLLS = /^(?:auto|scroll)$/;", "replace": "const SCROLLS = /^(?:auto|scroll|visible)$/;", "why": "a box that does not scroll counts as a scroll row"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "if ( GRID.test( display ) && /^column\\b/.test( styles[ 'grid-auto-flow' ] ?? '' ) ) {", "replace": "if ( GRID.test( display ) ) {", "why": "a grid flowing by row is a scroll row"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "'nowrap' === ( styles[ 'flex-wrap' ] ?? 'nowrap' ) ) {", "replace": "true ) {", "why": "a wrapping flex row is a scroll row"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "return 1 === bases.length && ! [ 'auto', 'content', '0px', '0%' ].includes( bases[ 0 ] ) ? bases[ 0 ] : null;", "replace": "return bases[ 0 ] ?? null;", "why": "items of different or self-sized basis give a row width"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "v !== prev && ( out[ tier ] = v );", "replace": "out[ tier ] = v;", "why": "every tier is written, not the minimal cascade"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "const bad = scrolling.filter( ( [ tier ] ) => ! LENGTH.test( rows[ tier ] ) );", "replace": "const bad = [];", "why": "a track the setting cannot hold is written"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "if ( ! scrolling.length || at.length < TIERS.length ) {", "replace": "if ( ! scrolling.length ) {", "why": "a width the draft was not read at is guessed"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "|| String( read( w ).styles[ prop ] ) === String( defaultPaint( cal, '', w, prop ) ) ) );", "replace": "|| true ) );", "why": "a row at a width where the draft does not scroll is held whatever it holds"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "if ( k >= 0 && heldAt( prop, ok ) ) {", "replace": "if ( k >= 0 ) {", "why": "a row is settled whatever the draft value is at the scrolling widths"},
+	{"file": "lib/fill-scroll-row.mjs", "find": "inert( prop, w ) || ", "replace": "", "why": "a snap type kept where the box does not scroll is not inert"}
+]

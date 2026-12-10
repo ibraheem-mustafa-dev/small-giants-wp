@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": ", ...( counted ? [ counted.attr ] : [] ), ...placed ] );",
-		"replace": ", ...placed ] );",
+		"find": ", ...( counted ? [ counted.attr ] : [] ), ...scrolled, ...placed ] );",
+		"replace": ", ...scrolled, ...placed ] );",
 		"why": "a count gap is listed again as an unread setting"
 	},
 	{

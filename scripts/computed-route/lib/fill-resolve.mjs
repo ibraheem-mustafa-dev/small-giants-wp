@@ -21,6 +21,7 @@ import { handoverEntry } from './fill-handover.mjs';
 import { unreadOf } from './fill-unread.mjs';
 import { fillBand } from './fill-band.mjs';
 import { fillVisibleCount } from './fill-visible-count.mjs';
+import { scrollRow } from './fill-scroll-row.mjs';
 import { placeCapped } from './fill-capped-place.mjs';
 import { soleAxis } from './fill-sole-axis.mjs';
 import { crossStart } from './fill-cross-start.mjs';
@@ -356,6 +357,8 @@ export function fillTree( opts ) {
 		}
 		// A track's visible-item count (a slider's cards side by side), read from the draft's render (lib/fill-visible-count.mjs).
 		const counted = fillVisibleCount( st, rec, ref, cal );
+		// A row of items that scrolls sideways and snaps, switched on per device by the block's scroll setting (lib/fill-scroll-row.mjs).
+		const scrolled = scrollRow( st, rec, ref, cal );
 		// A width cap that centres the box is answered with the place the draft gives it (lib/fill-capped-place.mjs).
 		const placed = placeCapped( st, rec, ref, cal );
 		// A one-item flex row the block draws as a column (lib/fill-sole-axis.mjs).
@@ -364,7 +367,7 @@ export function fillTree( opts ) {
 		const band = fillBand( st, rec, ref, cal );
 		// What this node's calibration knows and nothing read or judged, so no setting is skipped silently.
 		const read = rec.targets.filter( ( t ) => Object.keys( snapsOf( st, t.id ) ).length ).map( ( t ) => t.slot );
-		const judged = new Set( [ ...st.out.writes.filter( ( w ) => w.index === rec.index ).map( ( w ) => w.attr ), ...( band ? [ band.attr ] : [] ), ...( counted ? [ counted.attr ] : [] ), ...placed ] );
+		const judged = new Set( [ ...st.out.writes.filter( ( w ) => w.index === rec.index ).map( ( w ) => w.attr ), ...( band ? [ band.attr ] : [] ), ...( counted ? [ counted.attr ] : [] ), ...scrolled, ...placed ] );
 		st.out.unread.push( ...unreadOf( { db: st.db, block: rec.name, cal, attributes: st.nodes[ rec.index ].node.attributes || {}, slots: read, written: judged } ).map( ( u ) => ( { node: ref, block: rec.name, ...u } ) ) );
 	}
 	// A flex column stretching a child the draft keeps at its own width starts its items (lib/fill-cross-start.mjs).
