@@ -85,7 +85,7 @@
 	},
 	{
 		"file": "lib/template-piece-draft.mjs",
-		"find": "\t\tif ( 'MemberExpression' === n.type && ! n.computed && fields.includes( n.property.name ) && 'Identifier' === n.object.type && roots.has( resolveName( L, n.object )?.decl ) ) {",
+		"find": "\t\tif ( 'MemberExpression' === n.type && ! n.computed && ( ! fields || fields.includes( n.property.name ) ) && 'Identifier' === n.object.type && roots.has( resolveName( L, n.object )?.decl ) ) {",
 		"replace": "\t\tif ( 'MemberExpression' === n.type && ! n.computed && fields.includes( n.property.name ) ) {",
 		"why": "a field of any record counts as the shown product's"
 	},
@@ -97,7 +97,7 @@
 	},
 	{
 		"file": "lib/template-piece-draft.mjs",
-		"find": "\tif ( 2 === parts.length && fields.includes( parts[ 1 ] ) && [ ...declsOf( L, parts[ 0 ] ) ].some( ( d ) => roots.has( d ) ) ) {",
+		"find": "\tif ( 2 === parts.length && ( ! fields || fields.includes( parts[ 1 ] ) ) && [ ...declsOf( L, parts[ 0 ] ) ].some( ( d ) => roots.has( d ) ) ) {",
 		"replace": "\tif ( 2 === parts.length && fields.includes( parts[ 1 ] ) ) {",
 		"why": "another product's description is bound"
 	},
