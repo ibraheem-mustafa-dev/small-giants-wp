@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/intake-defects-keys.mjs",
+		"find": "isThis( n.init, 'state' ) && m.stateAlias.add( n.id.name );",
+		"replace": "",
+		"why": "an alias of this.state is no state read"
+	},
+	{
+		"file": "lib/intake-defects-keys.mjs",
+		"find": "'ObjectExpression' === arg?.type ? [ arg ]\n\t: 'CallExpression'",
+		"replace": "'ObjectExpression' === arg?.type ? [ arg ]\n\t: false && 'CallExpression'",
+		"why": "Object.assign's literals hold no renderVals keys"
+	},
+	{
+		"file": "lib/intake-defects-keys.mjs",
+		"find": "'Object' === arg.callee.object?.name && 'assign' === arg.callee.property?.name ? arg.arguments.filter( ( a ) => 'ObjectExpression' === a.type ) : [] );",
+		"replace": "'Object' === arg.callee.object?.name && 'assign' === arg.callee.property?.name ? arg.arguments : [] );",
+		"why": "an Object.assign argument that is no literal is read as one"
+	},
+	{
+		"file": "lib/intake-defects-keys.mjs",
+		"find": "negation( p.value ) ? BOOLEAN : '\\u0000other'",
+		"replace": "'\\u0000other'",
+		"why": "a toggle is not a boolean write"
+	},
+	{
+		"file": "lib/intake-defects-keys.mjs",
+		"find": "const negation = ( n ) => 'UnaryExpression' === n?.type && '!' === n.operator;",
+		"replace": "const negation = ( n ) => 'UnaryExpression' === n?.type;",
+		"why": "any unary write counts as boolean"
+	},
+	{
+		"file": "lib/intake-defects-keys.mjs",
+		"find": "writes.every( ( v ) => 'boolean' === typeof v || BOOLEAN === v );",
+		"replace": "writes.every( ( v ) => 'boolean' === typeof v );",
+		"why": "the boolean marker is ignored by the type check"
+	}
+]

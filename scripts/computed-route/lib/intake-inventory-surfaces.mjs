@@ -9,6 +9,7 @@ import { conditionKeys, patchesOf, logicModel } from './intake-defects-keys.mjs'
 import { walkAst } from './intake-census-logic.mjs';
 import { stateWriters, routeKeys, viewportKeys, timeReads } from './intake-inventory-keys.mjs';
 import { declaratorsOf } from './intake-inventory-code.mjs';
+import { openTriggers } from './intake-inventory-open.mjs';
 
 const KIND_BY_NAME = [ [ /drawer|mobile|burger|hamburger|offcanvas/i, 'drawer' ], [ /mega|menu|nav|dropdown/i, 'menu' ], [ /modal|dialog|popup|lightbox|overlay/i, 'modal' ],
 	[ /step|stage|wizard/i, 'form-step' ], [ /sent|submitted|success|done|thanks|result|error|invalid/i, 'result' ], [ /faq|acc|expand|collapse|open/i, 'accordion' ],
@@ -267,8 +268,10 @@ export function surfaceRecords( census, { model, anim = { records: [] }, routing
 		const handlers = rowsOf( g.comp ).filter( ( x ) => 'handler' === x.kind && writers.includes( x.detail.method ) );
 		const opened = handlers.length ? handlers.map( ( h ) => `${ h.detail.event } on ${ h.detail.wiring === 'template' ? h.draftId : h.detail.target } (${ h.detail.method })` ).join( '; ' )
 			: writers.length ? `set by ${ writers.join( ', ' ) } (no template handler wires them)` : 'no code writes these keys';
-		const anims = anim.records.filter( ( a ) => a.trigger.state_keys?.some( ( k ) => keys.includes( k ) ) || writers.some( ( w ) => anim.meta?.get( a.id )?.members?.includes( `${ g.comp }:${ w }` ) ) ).map( ( a ) => a.id );
 		const patches = patchesOf( g.keys );
+		// The animations the group's content plays when it opens take the open trigger first, so the states below list them (lib/intake-inventory-open.mjs).
+		openTriggers( { records: anim.records, metaOf: ( r ) => anim.meta?.get( r.id ), group: { comp: g.comp, patches, rows: g.rows }, elements: census.sources.find( ( s ) => s.component === g.comp )?.stamped.elements || [], kind: kindOfName( keys.join( ' ' ), 'panel' ) } );
+		const anims = anim.records.filter( ( a ) => a.trigger.state_keys?.some( ( k ) => keys.includes( k ) ) || writers.some( ( w ) => anim.meta?.get( a.id )?.members?.includes( `${ g.comp }:${ w }` ) ) ).map( ( a ) => a.id );
 		const states = ( patches.length ? patches : [ {} ] ).map( ( patch ) => ( {
 			name: Object.keys( patch ).length ? Object.entries( patch ).map( ( [ k, v ] ) => `${ k }=${ JSON.stringify( v ) }` ).join( ', ' ) : 'unforceable',
 			state_keys: patch, sc_if_tpl_ids: g.rows.map( ( r ) => nOf( r.draftId ) ),

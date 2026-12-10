@@ -1,0 +1,98 @@
+[
+	{
+		"file": "lib/intake-inventory-surfaces.mjs",
+		"find": "openTriggers( { records: anim.records,",
+		"replace": "( () => [] )( { records: anim.records,",
+		"why": "a drawer's mounted content keeps its load trigger"
+	},
+	{
+		"file": "lib/intake-inventory-open.mjs",
+		"find": "if ( ! DISCLOSURE_KINDS.includes( kind ) || ! keys.length ) {",
+		"replace": "if ( ! keys.length ) {",
+		"why": "a surface that is not opened and closed (a form step, a result) rewrites its records too"
+	},
+	{
+		"file": "lib/intake-inventory-open.mjs",
+		"find": "if ( ! DISCLOSURE_KINDS.includes( kind ) || ! keys.length ) {",
+		"replace": "if ( ! DISCLOSURE_KINDS.includes( kind ) ) {",
+		"why": "a condition no key opens (the key is forced false) rewrites its records"
+	},
+	{
+		"file": "lib/intake-inventory-open.mjs",
+		"find": "&& tpl.every( ( t ) => t.startsWith( `${ group.comp }:` ) && under.has( t.slice( t.lastIndexOf( ':' ) + 1 ) ) );",
+		"replace": "&& tpl.some( ( t ) => t.startsWith( `${ group.comp }:` ) );",
+		"why": "an element outside the sc-if takes the open trigger"
+	},
+	{
+		"file": "lib/intake-inventory-open.mjs",
+		"find": "'css-animation' === r.mechanism && 'load' === r.trigger?.type && ",
+		"replace": "'load' === r.trigger?.type && ",
+		"why": "a record that is not a CSS animation is rewritten"
+	},
+	{
+		"file": "lib/intake-inventory-open.mjs",
+		"find": "r.trigger = { type: 'state', detail: `${ keys.join( ', ' ) } changes from false to true (the element mounts under the sc-if on ${ gate })`, state_keys: keys };",
+		"replace": "r.trigger = { type: 'state', detail: `${ keys.join( ', ' ) } changes (the element mounts under the sc-if on ${ gate })` };",
+		"why": "the trigger names no key and does not read as an opening to the applier"
+	},
+	{
+		"file": "lib/intake-inventory-open.mjs",
+		"find": "const walk = ( at ) => ( kids.get( at ) || [] ).forEach( ( k ) => out.has( k ) || ( out.add( k ), walk( k ) ) );\n\twalk( String( n ) );",
+		"replace": "const walk = ( at ) => ( kids.get( at ) || [] ).forEach( ( k ) => out.add( k ) );\n\twalk( String( n ) );",
+		"why": "only the sc-if's direct children count as mounted by it"
+	},
+	{
+		"file": "lib/intake-inventory-anim.mjs",
+		"find": "mergeStaggered( { list, covers,",
+		"replace": "( () => [] )( { list, covers,",
+		"why": "a staggered list stays one record per element"
+	},
+	{
+		"file": "lib/intake-inventory-stagger.mjs",
+		"find": "run.length >= minRun && runs.push( run );",
+		"replace": "run.length >= 2 && runs.push( run );",
+		"why": "two elements are merged as a list"
+	},
+	{
+		"file": "lib/intake-inventory-stagger.mjs",
+		"find": "if ( d > 0 && ( null === step || d === step ) ) {",
+		"replace": "if ( d > 0 ) {",
+		"why": "delays that do not step evenly are merged"
+	},
+	{
+		"file": "lib/intake-inventory-stagger.mjs",
+		"find": "if ( d > 0 && ( null === step || d === step ) ) {",
+		"replace": "if ( ( null === step || d === step ) ) {",
+		"why": "equal or falling delays count as a step"
+	},
+	{
+		"file": "lib/intake-inventory-stagger.mjs",
+		"find": "const key = JSON.stringify( [ comp, elements[ at ].parent ?? null, sameAnimation( r ) ] );",
+		"replace": "const key = JSON.stringify( [ comp, elements[ at ].parent ?? null ] );",
+		"why": "elements with different animations are merged"
+	},
+	{
+		"file": "lib/intake-inventory-stagger.mjs",
+		"find": "const key = JSON.stringify( [ comp, elements[ at ].parent ?? null, sameAnimation( r ) ] );",
+		"replace": "const key = JSON.stringify( [ comp, null, sameAnimation( r ) ] );",
+		"why": "elements with different parents are merged"
+	},
+	{
+		"file": "lib/intake-inventory-stagger.mjs",
+		"find": "keep.stagger = { ms: step, cap_ms: null, base_ms: keep.delay_ms,",
+		"replace": "keep.stagger = { ms: step, cap_ms: null, base_ms: 0,",
+		"why": "the list's first delay is lost"
+	},
+	{
+		"file": "lib/intake-inventory-stagger.mjs",
+		"find": "for ( const [ row, recs ] of covers ) {\n\t\t\t\t\tcovers.has( row ) && recs.includes( r ) && covers.set( row, [ ...new Set( recs.map( ( x ) => ( x === r ? keep : x ) ) ) ] );\n\t\t\t\t}",
+		"replace": "",
+		"why": "a census row of a merged element maps to no record"
+	},
+	{
+		"file": "lib/intake-inventory-stagger.mjs",
+		"find": "&& ! metaOf( r ).bound && ! metaOf( r ).via?.length",
+		"replace": "",
+		"why": "a record bound to script values is merged on a delay it does not have"
+	}
+]

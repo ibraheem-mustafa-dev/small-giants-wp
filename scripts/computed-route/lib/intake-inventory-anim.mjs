@@ -11,6 +11,7 @@ import { templateRecords, animationRecord, applyReducedMotion, traceOf } from '.
 import { parseTransition, parseAnimation } from './intake-inventory-css.mjs';
 import { holeValues, WIDTHS, WIDTH_NAMES } from './intake-inventory-holes.mjs';
 import { tweenOf } from './intake-inventory-tween.mjs';
+import { mergeStaggered } from './intake-inventory-stagger.mjs';
 
 // The template elements that hold a renderVals value built in code: the tpl ids of the component's `{{ }}` bindings whose
 // expression starts with one of the value's renderVals key names.
@@ -268,6 +269,9 @@ export function animationRecords( census, { notDefects = [] } = {} ) {
 			list[ list.length - 1 ].properties.push( ...animated );
 		}
 	}
+
+	// A run of sibling elements the draft staggers by their own delays is one list record (lib/intake-inventory-stagger.mjs).
+	mergeStaggered( { list, covers, metaOf: ( x ) => metaOf.get( x ), elementsOf: ( comp ) => census.sources.find( ( s ) => s.component === comp )?.stamped.elements || [] } );
 
 	// IDs per prefix in build order, then the fields that need them.
 	const next = {};

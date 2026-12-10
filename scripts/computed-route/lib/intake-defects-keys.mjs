@@ -15,6 +15,9 @@ const isThis = ( n, name ) => 'MemberExpression' === n?.type && ! n.computed && 
 const isStateRead = ( n ) => 'MemberExpression' === n?.type && ! n.computed && isThis( n.object, 'state' );
 const literal = ( n ) => ( [ 'StringLiteral', 'NumericLiteral', 'BooleanLiteral' ].includes( n?.type ) ? n.value : 'NullLiteral' === n?.type ? null : undefined );
 const keyOf = ( p ) => ( p.computed ? null : p.key?.name ?? p.key?.value ?? null );
+// A state write that is not a literal but is a boolean by construction (`! s.menuOpen`, a toggle): the key is still a boolean.
+const BOOLEAN = '\u0000boolean';
+const negation = ( n ) => 'UnaryExpression' === n?.type && '!' === n.operator;
 const FLIP = { '>': '<', '>=': '<=', '<': '>', '<=': '>=' };
 const VIEWPORT = new Set( [ 'innerWidth', 'innerHeight', 'outerWidth', 'outerHeight', 'matchMedia', 'visualViewport', 'clientWidth' ] );
 const add = ( map, k, v ) => map.set( k, ( map.get( k ) || new Set() ).add( v ) );
@@ -26,13 +29,18 @@ const readsViewport = ( node ) => {
 	return hit;
 };
 
+// The object literals a render function returns: the returned literal itself, or the literal arguments of an `Object.assign(...)`
+// it returns (`return Object.assign( base, { key: value } )`), each a source of renderVals keys.
+const returnedObjects = ( arg ) => ( 'ObjectExpression' === arg?.type ? [ arg ]
+	: 'CallExpression' === arg?.type && 'MemberExpression' === arg.callee?.type && 'Object' === arg.callee.object?.name && 'assign' === arg.callee.property?.name ? arg.arguments.filter( ( a ) => 'ObjectExpression' === a.type ) : [] );
+
 // The parsed logic of one census source: { text, members, vals, locals, viewport, writes, compared, initial, nodes }.
 const models = new WeakMap();
 export function logicModel( source ) {
 	if ( models.has( source ) ) {
 		return models.get( source );
 	}
-	const m = { text: source.logic || '', members: new Map(), vals: new Map(), locals: new Map(), viewport: new Set(), writes: new Map(), compared: new Map(), initial: new Map(), error: null, nodes: [] };
+	const m = { text: source.logic || '', members: new Map(), vals: new Map(), locals: new Map(), stateAlias: new Set(), viewport: new Set(), writes: new Map(), compared: new Map(), initial: new Map(), error: null, nodes: [] };
 	try {
 		const ast = parseLogic( m.text, { startLine: source.logicLine || 1, startColumn: source.logicColumn || 0 } );
 		walkAst( ast.program, ( n ) => m.nodes.push( n ) );
@@ -52,7 +60,7 @@ export function logicModel( source ) {
 					if ( readsViewport( p.value ) ) {
 						m.viewport.add( keyOf( p ) );
 					}
-					add( m.writes, keyOf( p ), undefined === literal( p.value ) ? '\u0000other' : literal( p.value ) );
+					add( m.writes, keyOf( p ), undefined !== literal( p.value ) ? literal( p.value ) : negation( p.value ) ? BOOLEAN : '\u0000other' );
 				}
 			} else if ( 'BinaryExpression' === n.type && /^[!=]==?$/.test( n.operator ) ) {
 				const [ read, lit ] = isStateRead( n.left ) ? [ n.left, n.right ] : [ n.right, n.left ];
@@ -67,12 +75,13 @@ export function logicModel( source ) {
 				if ( parents.some( isFn ) ) {
 					return;
 				}
-				if ( 'ReturnStatement' === n.type && 'ObjectExpression' === n.argument?.type ) {
-					n.argument.properties.filter( ( p ) => 'ObjectProperty' === p.type && keyOf( p ) ).forEach( ( p ) => m.vals.set( keyOf( p ), p.value ) );
+				if ( 'ReturnStatement' === n.type && returnedObjects( n.argument ).length ) {
+					returnedObjects( n.argument ).flatMap( ( o ) => o.properties ).filter( ( p ) => 'ObjectProperty' === p.type && keyOf( p ) ).forEach( ( p ) => m.vals.set( keyOf( p ), p.value ) );
 				} else if ( 'VariableDeclarator' === n.type && n.init ) {
 					if ( 'ObjectPattern' === n.id.type && isThis( n.init, 'state' ) ) {
 						n.id.properties.filter( ( p ) => 'ObjectProperty' === p.type ).forEach( ( p ) => m.locals.set( p.value.name, { state: keyOf( p ) } ) );
 					} else if ( 'Identifier' === n.id.type ) {
+						isThis( n.init, 'state' ) && m.stateAlias.add( n.id.name );
 						m.locals.set( n.id.name, isStateRead( n.init ) ? { state: n.init.property.name } : { node: n.init } );
 					}
 				}
@@ -119,6 +128,9 @@ function stateReads( m, node, out, depth = 0, props = new Set() ) {
 			add( out, n.property.name, candidateOf( n, parent ) );
 		} else if ( 'MemberExpression' === n.type && ! n.computed && isThis( n.object, 'props' ) ) {
 			props.add( n.property.name );
+		} else if ( 'Identifier' === n.type && m.stateAlias.has( n.name ) && 'MemberExpression' === parent?.type && parent.object === n && ! parent.computed ) {
+			// `const S = this.state` then `S.menuOpen`: the same read as `this.state.menuOpen`.
+			add( out, parent.property.name, candidateOf( parent, parents[ parents.length - 2 ] ) );
 		} else if ( 'Identifier' === n.type && m.locals.has( n.name ) && ! isProp ) {
 			const l = m.locals.get( n.name );
 			if ( l.state ) {
@@ -138,8 +150,8 @@ function stateReads( m, node, out, depth = 0, props = new Set() ) {
 function typedValues( m, key, wanted ) {
 	const init = m.initial.get( key );
 	const writes = [ ...( m.writes.get( key ) || [] ) ];
-	const boolish = ( undefined === init || 'BooleanLiteral' === init.type ) && writes.every( ( v ) => 'boolean' === typeof v );
-	const literals = [ ...new Set( [ ...writes, ...( m.compared.get( key ) || [] ) ] ) ].filter( ( v ) => '\u0000other' !== v && v !== literal( init ) && null !== v && false !== v && '' !== v );
+	const boolish = ( undefined === init || 'BooleanLiteral' === init.type ) && writes.every( ( v ) => 'boolean' === typeof v || BOOLEAN === v );
+	const literals = [ ...new Set( [ ...writes, ...( m.compared.get( key ) || [] ) ] ) ].filter( ( v ) => '\u0000other' !== v && BOOLEAN !== v && v !== literal( init ) && null !== v && false !== v && '' !== v );
 	const out = new Set();
 	for ( const v of wanted ) {
 		if ( 'boolean' !== typeof v || boolish ) {
