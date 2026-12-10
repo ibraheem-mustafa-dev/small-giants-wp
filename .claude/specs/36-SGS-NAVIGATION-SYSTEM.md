@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 36
-spec_version: 3.4
+spec_version: 3.5
 title: SGS Navigation System
 project: small-giants-wp
 status: active
@@ -463,6 +463,15 @@ A `sgs/mega-panel` in the columns style paints every `sgs/heading` directly insi
 **Status:** built (2026-12-10), proof `vendor/bin/phpunit --filter MegaPanelItemPaddingYieldsTest` from `plugins/sgs-blocks` (6 tests, red on the old render for all three presets).
 
 A `sgs/mega-panel` pads the `sgs/icon-list` items inside its mega groups by its style (`columns` 11px 12px, `cards` 0, `minimal` 15px 14px). That padding is a default: `plugins/sgs-blocks/src/blocks/mega-panel/render.php` and `style.css` print it in its own `:where()` rule (specificity 0,1,0) beside the rule that sets the item's layout and corner, so an icon list's own item padding setting (`itemPaddingBlock`, a scoped rule of 0,3,0) paints in its place, and a list that sets none still takes the preset. Before, the preset printed in a rule of 0,5,0 and no setting could win: Eye Care's help lists stood 48px from row to row where the draft's stand 38px (clone-fault item EC-040).
+
+### FR-36-33 — The Site Info page saves once, and a removed custom row is deleted
+**Status:** the save is built (2026-12-10, proof `vendor/bin/phpunit --filter SiteInfoAdminTest` and `--filter SiteInfoTest` from `plugins/sgs-blocks`); the custom-row removal is not built (parked, trigger: a client removes a custom field).
+
+The Site Info admin page (`plugins/sgs-blocks/includes/class-sgs-site-info-admin.php::Sgs_Site_Info_Admin::sanitise_submission`, hooked on `sanitize_option_sgs_site_info`) builds the new store in memory, applying each posted key through `plugins/sgs-blocks/includes/class-sgs-site-info.php::Sgs_Site_Info::with_value` (key allowlist, reserved-key denylist, per-key sanitiser, no write), and returns it for options.php to save once. It never calls `Sgs_Site_Info::set()`: `set()` writes the option, which fires the same sanitiser again without end ("Maximum call stack size"). A write made by the store API (`set()`, `reset()`, the Customiser sync) goes through `Sgs_Site_Info::persist`, which flags it (`Sgs_Site_Info::is_writing`), and the sanitiser passes a flagged write through unchanged. Any settings sanitiser that saves through options.php follows the same rule: it returns the value to save and never writes its own option (`plugins/sgs-blocks/includes/trustpilot/class-trustpilot-sync.php::Trustpilot_Sync::update_last_sync` is the one other writer of an option that has a form sanitiser; its recording flag makes the settings sanitiser pass that write through, proved by `plugins/sgs-blocks/tests/php/TrustpilotSettingsSanitiserTest.php`).
+
+**Done when (save):** one sanitiser run per form save with a logo, per `set()` and per `reset()` (the negative control: the old code ran it 50 or more times and fataled).
+
+**Not built: a removed custom row is deleted.** The page applies each posted custom row to the stored store but never removes a stored custom key whose row is no longer posted, so a client who deletes a custom field on the page sees it return. Build: after the rows are applied, drop every stored key that is not a well-known key and not in the posted rows. **Done when:** a custom field removed on the page is gone from `sgs_site_info` after the save, and a well-known key left blank stays blank.
 
 ### FR-36-23 — Business-info / contact (`sgs/business-info`, extend) — the Site-Info source of truth
 **Status:** PARTLY BUILT: click-to-call, click-to-email, click-to-map and `labelCollapse` are built (`plugins/sgs-blocks/src/blocks/business-info/render.php`, `plugins/sgs-blocks/src/blocks/business-info/block.json::attributes.labelCollapse`, `::attributes.addressLink`) over the single Site Info store, and `plugins/sgs-blocks/includes/class-org-website-schema.php` upgrades to `LocalBusiness` from the same fields. Not built: the live open/closed state from opening hours and the multi-location repeat (no match in the block folder). **Spec maturity: `OUTLINE`** — needs the `sgs_site_info` field roster + sanitisers as a frozen table before dispatch (§4 index).

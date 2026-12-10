@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 27
-spec_version: 8.12
+spec_version: 8.13
 status: active
 title: "SGS Product & WooCommerce Layer"
 project: small-giants-wp
@@ -1128,6 +1128,14 @@ Any shop's order-confirmation ("thank you") page can be laid out with SGS blocks
 Status: built 2026-11-17 on branch `feature/order-confirmation-parts`; PHP tests `run-order-binding-standalone.php`, `run-conditional-order-gift-guest-standalone.php` and `OrderItemsRenderTest.php`. Not yet deployed or reseeded.
 
 **Done when:** on local-mamas a paid test order's confirmation page shows its items, options and totals through `sgs/order-items`, the gift and guest rules show and hide their blocks, and a visitor with a wrong order key sees none of them.
+
+#### FR-30-32 -- Object cache on the live shop -- not built (parked, Bean 2026-12-10: trial it after the Front H plan completes)
+
+No persistent object cache runs on the live shop: no Redis or Memcached answers on the account, and Site Health sees only the PHP `redis` extension. Hostinger offers one as an hPanel Memcached (LSMCD) toggle on Business plans and above. Bean's call: leave it off for now.
+
+Status: not built. Trigger: the Front H plan is complete. Build: switch the toggle on for `mamasmunches.com` and test the basket and checkout (add to basket, change quantity, the free-delivery bar, checkout with a gift order, sign-in and My account) before and after, with a database backup first; switch it off again if any of them misbehaves.
+
+**Done when:** Site Health reports a persistent object cache on the live shop and the basket and checkout checks above pass.
 
 ## Part 4 - Gift cards
 
