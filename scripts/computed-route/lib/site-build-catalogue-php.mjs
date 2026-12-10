@@ -88,7 +88,7 @@ $sgs_variesby = function ( $value ) {
 `;
 
 // The read: per product { draftId, id, how, fixture, type, status, sku, price, image, gallery, categories (the default category
-// left out), categoryLack (the catalogue categories `$in` gives it that it does not hold, by term id), brand, rrp, code (`_sgs_code`), shortDescription (the product's short description, empty for none),
+// left out), categoryLack (the catalogue categories `$in` gives it that it does not hold, by term id), brand, rrp, code (`_sgs_code`), texts (the product page's per-product meta keys the catalogue holds a text for, each with the meta's value), shortDescription (the product's short description, empty for none),
 // draftMeta, photoToCome (the `_sgs_photo_to_come` marker), menuOrder, card (the four `_sgs_card_*` metas: badge, note, label, action), attributes (pa_ slugs), variesBy (per attribute taxonomy,
 // the `_sgs_variesby_value` of each of the product's terms, '' for none, as the preflight reads it), variations (SKUs),
 // permalink, facets (per facet slug, its term names), variationAttributes (the attribute taxonomies that are a choice),
@@ -154,6 +154,9 @@ foreach ( $in as $p ) {
 			$sgs_tiles[ (string) get_term( $tid, $sgs_pax )->name ] = array( 'badge' => (string) get_term_meta( $tid, '_sgs_term_badge', true ), 'description' => (string) get_term_meta( $tid, '_sgs_term_description', true ) );
 		}
 		$row['packTerms'] = (object) $sgs_tiles;
+		$texts = array();
+		foreach ( (array) ( $p['texts'] ?? array() ) as $k ) { if ( preg_match( '/^_sgs_pt_[a-z0-9_]+$/', (string) $k ) ) { $texts[ (string) $k ] = (string) get_post_meta( $id, (string) $k, true ); } }
+		$row['texts'] = (object) $texts;
 		$row['card'] = (object) array( 'badge' => (string) get_post_meta( $id, '_sgs_card_badge', true ), 'note' => (string) get_post_meta( $id, '_sgs_card_price_note', true ), 'label' => (string) get_post_meta( $id, '_sgs_card_cta_label', true ), 'action' => (string) get_post_meta( $id, '_sgs_card_cta_action', true ) );
 	}
 	$out[] = $row;
@@ -385,6 +388,10 @@ foreach ( $steps as $s ) {
 	$sgs_card_keys = array( 'badge' => '_sgs_card_badge', 'note' => '_sgs_card_price_note', 'label' => '_sgs_card_cta_label', 'action' => '_sgs_card_cta_action' );
 	foreach ( $ours ? (array) ( $p['card'] ?? array() ) : array() as $k => $v ) {
 		if ( isset( $sgs_card_keys[ $k ] ) && '' !== (string) $v && '' === (string) get_post_meta( $id, $sgs_card_keys[ $k ], true ) ) { update_post_meta( $id, $sgs_card_keys[ $k ], sanitize_text_field( (string) $v ) ); }
+	}
+	// The product page's per-product texts (the page binds each meta key), on a product the route made, written where they differ.
+	foreach ( $ours ? (array) ( $p['texts'] ?? array() ) : array() as $k => $v ) {
+		if ( preg_match( '/^_sgs_pt_[a-z0-9_]+$/', (string) $k ) && (string) $v !== (string) get_post_meta( $id, $k, true ) ) { update_post_meta( $id, $k, sanitize_text_field( (string) $v ) ); }
 	}
 	if ( ! $ours ) {
 		$done[] = $p['draftId'] . ': adopted product ' . $id . ' (its name, price and choices left as they are)';

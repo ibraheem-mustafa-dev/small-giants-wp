@@ -284,7 +284,7 @@ export function readCatalogue( { repo, client, rows } ) {
 	const file = draftFileOf( ctx.exp, rows.find( ( r ) => 'product' === r.postType && 'live' === r.collection ) );
 	const shopRow = rows.find( ( r ) => 'shop' === r.postType );
 	const shopFile = shopRow && ctx.exp.drafts.some( ( d ) => d.file === shopRow.route ) ? shopRow.route : file;
-	out.source = { files: [ ...new Set( lists.map( ( l ) => l.src.file ) ) ].sort(), productPage: file, idKey: lists[ 0 ].key };
+	out.source = { files: [ ...new Set( lists.map( ( l ) => l.src.file ) ) ].sort(), productPage: file, idKey: lists[ 0 ].key, ...( lists[ 0 ].stateKey ? { stateKey: lists[ 0 ].stateKey } : {} ) };
 	for ( const list of lists ) {
 		const { prices } = list;
 		const taken = [ list.key, 'name', prices.price, prices.rrp ].filter( Boolean );

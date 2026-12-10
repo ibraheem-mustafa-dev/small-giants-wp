@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "for ( const st of stateSet( states, component, stateKey ) ) {",
+		"replace": "for ( const st of [ { keys: {} } ] ) {",
+		"why": "a tab's texts are read at the opening product only"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "[ stateKey ]: asState( id, current ) } } ) ) {",
+		"replace": "[ stateKey ]: asState( ids[ 0 ], current ) } } ) ) {",
+		"why": "every product read is the first product"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "( 'string' !== typeof current && Number.isFinite( Number( id ) ) && '' !== String( id ).trim() ? Number( id ) : id )",
+		"replace": "id",
+		"why": "a draft that compares the id with === is given the id as text, so no product shows"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "await restoreDraftState( page, SLOT );\n\t\tawait settleAnimations( page, { floor: 120, cap: 2500 } );",
+		"replace": "",
+		"why": "the page is left on the last product"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "'nested' !== s.source && s.component === component && ! ( stateKey in ( s.keys || {} ) )",
+		"replace": "s.component === component",
+		"why": "a nested state or a state that sets the product key is read"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "if ( ! component || products.length < 2 ) {",
+		"replace": "if ( ! component ) {",
+		"why": "a single product is compared with itself"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "return stateKey && products.length > 1 ? { stateKey, products } : null;",
+		"replace": "return stateKey ? { stateKey, products: ( catalogue?.products || [] ) } : null;",
+		"why": "a dropped product is read too"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "const next = withTexts( JSON.parse( fs.readFileSync( file, 'utf8' ) ), rows );",
+		"replace": "const next = JSON.parse( fs.readFileSync( file, 'utf8' ) );",
+		"why": "the rows' texts never reach the catalogue"
+	}
+]

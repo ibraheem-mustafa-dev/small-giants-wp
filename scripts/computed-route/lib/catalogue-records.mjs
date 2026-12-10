@@ -23,6 +23,7 @@ import { returnsOf } from './intake-ast-eval.mjs';
 import { isMoney } from './shop-parts-logic.mjs';
 import { UNREAD, arraysOf, follow, valueOf } from './catalogue-source.mjs';
 import { derivedFields, derivedValues } from './catalogue-derived.mjs';
+import { stateKey as stateKeyOf } from './catalogue-options.mjs';
 
 const CURRENCY = /[£$€¥₹]\s?(\d+(?:\.\d+)?)/;
 const LOOKUP = new Set( [ 'find', 'filter', 'findLast', 'findIndex', 'some' ] );
@@ -47,7 +48,19 @@ function comparedKey( src, fn ) {
 	return side ? side.property.name : null;
 }
 
-// Every list-of-records lookup in the sources: [{ src, array: { src, node }, key }].
+// The draft's state key the lookup compares that field with (`p.id === S.curId` gives 'curId'): the key that picks the product the
+// page shows. Null when the other side is no read of the component's state (a variable, a call).
+function comparedState( ctx, src, fn ) {
+	const p = fn.params[ 0 ];
+	const body = answerOf( src, fn );
+	if ( 'Identifier' !== p?.type || 'BinaryExpression' !== body?.type ) {
+		return null;
+	}
+	const other = [ body.left, body.right ].find( ( s ) => ! ( 'MemberExpression' === s.type && 'Identifier' === s.object.type && s.object.name === p.name ) );
+	return stateKeyOf( ctx, src, other );
+}
+
+// Every list-of-records lookup in the sources: [{ src, array: { src, node }, key, stateKey }].
 export function lookups( ctx ) {
 	const out = [];
 	for ( const src of ctx.sources ) {
@@ -57,7 +70,8 @@ export function lookups( ctx ) {
 			}
 			const key = comparedKey( src, n.arguments[ 0 ] );
 			if ( key ) {
-				arraysOf( ctx, src, n.callee.object ).forEach( ( array ) => out.push( { src, array, key } ) );
+				const stateKey = comparedState( ctx, src, n.arguments[ 0 ] );
+				arraysOf( ctx, src, n.callee.object ).forEach( ( array ) => out.push( { src, array, key, stateKey } ) );
 			}
 		}
 	}
@@ -248,7 +262,7 @@ export function recordLists( ctx ) {
 			seen.set( node, null );
 			continue;
 		}
-		seen.set( node, { array: l.array, key: l.key, records, src: l.array.src, prices } );
+		seen.set( node, { array: l.array, key: l.key, stateKey: l.stateKey, records, src: l.array.src, prices } );
 	}
 	return { lists: [ ...seen.values() ].filter( Boolean ), ambiguous };
 }

@@ -20,7 +20,8 @@ const byId = ( cat, id ) => cat.products.find( ( p ) => p.draftId === id );
 test( 'shared script: the looked-up, priced list is the catalogue; a list with no price and a list nothing looks up are not', () => {
 	const { catalogue } = read( 'shared', SHARED_ROWS );
 	assert.deepEqual( catalogue.products.map( ( p ) => p.draftId ), [ 'jar', 'box', 'voucher' ] );
-	assert.deepEqual( catalogue.source, { files: [ 'data.js' ], productPage: 'Item.dc.html', idKey: 'id' } );
+	// The state key the id lookup compares with (`S.name === p.id`): setting it shows that product's page (lib/catalogue-records.mjs::comparedState).
+	assert.deepEqual( catalogue.source, { files: [ 'data.js' ], productPage: 'Item.dc.html', idKey: 'id', stateKey: 'name' } );
 	const box = byId( catalogue, 'box' );
 	assert.deepEqual( [ box.type, box.price, box.rrp, box.sku, box.slug, box.name ], [ 'simple', 12, null, 'sgs-draft-box', 'tea-box', 'Tea Box' ] );
 	assert.equal( box.shortDescription, 'Twelve loose-leaf teas in a tin box, posted through the letterbox.' );

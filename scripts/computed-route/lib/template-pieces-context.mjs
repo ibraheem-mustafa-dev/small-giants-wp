@@ -35,6 +35,7 @@ import { loadFacts } from './fact-record.mjs';
 import { pageKeyOf } from './manifest-build.mjs';
 import * as buybox from './template-piece-buybox.mjs';
 import * as productField from './template-piece-product-field.mjs';
+import * as productText from './template-piece-product-text.mjs';
 import * as shopSort from './template-piece-shop-sort.mjs';
 import * as order from './template-piece-order.mjs';
 import * as gift from './template-piece-gift.mjs';
@@ -55,7 +56,7 @@ import { conservationRows, identityOf, paintProblems, unreadList, STRICT_DEFAULT
 import { recordFor, openersFor, recordView } from './skeleton-record.mjs';
 
 // The builders the pass runs, by piece kind.
-export const BUILDERS = { buybox, gift, 'product-field': productField, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };
+export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };
 // The kinds whose builder reads the client's fact record (lib/template-piece-order.mjs::place, lib/template-piece-woo-layout.mjs::place
 // and lib/template-piece-frame.mjs::place read ctx.factRecord).
 export const FACT_KINDS = [ 'order', 'woo-layout', 'frame' ];

@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "return Object.keys( texts ).length ? { ...p, texts } : p;",
+		"replace": "return p;",
+		"why": "the catalogue's texts never reach a product"
+	},
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "const textLack = ours ? Object.entries( p.texts || {} )",
+		"replace": "const textLack = false ? Object.entries( p.texts || {} )",
+		"why": "a missing text is never planned"
+	},
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "texts: Object.keys( p.texts || {} ) } )",
+		"replace": "texts: [] } )",
+		"why": "the read never asks the site for the texts, so a fresh read plans them again"
+	},
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "filter( ( [ k, v ] ) => ( s.texts || {} )[ k ] !== v )",
+		"replace": "filter( ( [ k, v ] ) => ! ( k in ( s.texts || {} ) ) )",
+		"why": "a text that differs from the one held is not planned"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "foreach ( $ours ? (array) ( $p['texts'] ?? array() ) : array() as $k => $v ) {",
+		"replace": "foreach ( (array) ( $p['texts'] ?? array() ) as $k => $v ) {",
+		"why": "a product another hand made has its own text overwritten"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "&& (string) $v !== (string) get_post_meta( $id, $k, true ) ) { update_post_meta( $id, $k,",
+		"replace": "&& '' === (string) get_post_meta( $id, $k, true ) ) { update_post_meta( $id, $k,",
+		"why": "a changed text is never written again"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "$texts[ (string) $k ] = (string) get_post_meta( $id, (string) $k, true ); }",
+		"replace": "$texts[ (string) $k ] = ''; }",
+		"why": "the read gives back no text"
+	}
+]

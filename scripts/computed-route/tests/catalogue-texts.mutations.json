@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "if ( new Set( words ).size < 2 ) {",
+		"replace": "if ( false ) {",
+		"why": "a text the same at every product is bound or stored as if it varied"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "const field = fields.find( ( f ) => shown.every( ( s, i ) => s.say.get( f ) === words[ i ] ) );",
+		"replace": "const field = fields.find( ( f ) => shown.some( ( s, i ) => s.say.get( f ) === words[ i ] ) );",
+		"why": "a field that matches one product only is taken as the text's field"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "if ( texts.some( ( t ) => null === t || undefined === t ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a text missing at a product is bound anyway"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "product.code && out.push( { key: 'meta._sgs_code', text: norm( product.code ) } );",
+		"replace": "",
+		"why": "a code the catalogue holds is stored again as a meta"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "out.push( { key: `attribute.pa_${ slug }`, text: terms.map( norm ).join( ', ' ) } );",
+		"replace": "out.push( { key: `attribute.pa_${ slug }`, text: norm( terms[ 0 ] ) } );",
+		"why": "a facet with several terms prints only its first"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "const { texts: _old, ...rest } = catalogue;",
+		"replace": "const rest = catalogue;",
+		"why": "a text no longer read stays in the catalogue"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "rows.filter( ( r ) => 'meta' === r.kind ).map(",
+		"replace": "rows.map(",
+		"why": "a bound or partial row is stored as a meta text"
+	}
+]

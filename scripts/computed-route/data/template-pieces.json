@@ -35,6 +35,7 @@
 				{ "id": "breadcrumbs", "block": "sgs/breadcrumbs", "required": false, "kind": "breadcrumbs" },
 				{ "id": "brand", "binds": { "source": "sgs-product/field", "key": "brand" }, "required": false, "once": false, "kind": "product-field", "find": { "field": "brand", "every": true, "linkKey": "brand_url" } },
 				{ "id": "code", "binds": { "source": "sgs-product/field", "key": "meta._sgs_code" }, "required": false, "once": false, "kind": "product-field", "find": { "field": "code", "every": true } },
+				{ "id": "product-texts", "block": "sgs/text", "required": false, "once": false, "kind": "product-text" },
 				{ "id": "rating", "block": "woocommerce/product-rating", "required": false, "kind": "rating" },
 				{ "id": "reviews", "block": "sgs/trustpilot-reviews", "required": false, "kind": "reviews", "find": { "minQuoteWords": 8, "minTiles": 2, "condition": "has", "attributes": { "dataSource": "woocommerce", "variant": "list", "emptyState": "hide", "showTrustpilotLogo": false } } }
 			]

@@ -9,6 +9,7 @@ import { tplLineOf } from './identity.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { discoverReveals, readReveals } from './skeleton-reveal.mjs';
+import { readProductTexts } from './skeleton-product-texts.mjs';
 import { addDataBranches } from './skeleton-data-branches.mjs';
 import { recId } from './reveal-merge.mjs';
 import { ALL_TEXT_CAP } from './skeleton-model.mjs';
@@ -478,9 +479,10 @@ export async function holdNavigation( page, run, held = { count: 0 } ) {
 
 async function addReveals( { page, res, args, reveal, w, log } ) {
 	if ( ! reveal ) {
-		return;
+		return [];
 	}
 	const held = { count: 0 };
+	let found = [];
 	await holdNavigation( page, async () => {
 		const states = await discoverReveals( page, { root: args[ 0 ], records: reveal.records, log } );
 		const read = async () => {
@@ -491,13 +493,31 @@ async function addReveals( { page, res, args, reveal, w, log } ) {
 			return r.records;
 		};
 		res.records = await readReveals( { page, states, read, base: res.records, log } );
+		found = states;
 		log( `inventory ${ w }px reveals: ${ states.length } states, ${ res.records.length } elements${ held.count ? `; ${ held.count } navigation(s) a probed control tried were held` : '' }` );
 	}, held );
+	return found;
+}
+
+// The product page's texts at every catalogue product (lib/skeleton-product-texts.mjs), read at 1440 only: a text a product's
+// record gives does not change with the width.
+async function addProductTexts( { page, res, args, productTexts, states, w, log } ) {
+	if ( ! productTexts || 1440 !== w ) {
+		return;
+	}
+	const read = async () => {
+		const r = await page.evaluate( collect, args );
+		if ( r.error ) {
+			throw new Error( `${ r.error } in a product text read at ${ w }px` );
+		}
+		return r.records;
+	};
+	res.productTexts = await holdNavigation( page, () => readProductTexts( { page, ...productTexts, states, read, log } ) );
 }
 
 // The read on a page the caller prepared (readInventory with `page`): per width, resize, `settle( page, width )`, clear
 // the previous read's data-inv-i marks, read; screenshots only with `shotsDir`; overlays hidden for crops are restored.
-async function readOnPage( { page, url, root, shotsDir, log, settle: settleAt, strips, reveal, branches } ) {
+async function readOnPage( { page, url, root, shotsDir, log, settle: settleAt, strips, reveal, branches, productTexts } ) {
 	if ( 'function' !== typeof settleAt ) {
 		throw new Error( 'readInventory with a page needs settle( page, width ): the caller drives settling' );
 	}
@@ -519,7 +539,8 @@ async function readOnPage( { page, url, root, shotsDir, log, settle: settleAt, s
 		runs[ w ] = await withInjected( page, res );
 		log( `inventory ${ w }px: ${ res.records.length } elements` );
 		await shootWidth( { page, res, runs, w, root, shotsDir, shots, skipped } );
-		await addReveals( { page, res, args, reveal, w, log } );
+		const states = await addReveals( { page, res, args, reveal, w, log } );
+		await addProductTexts( { page, res, args, productTexts, states, w, log } );
 		await addDataBranches( { page, res, collect, args, branches, w, log } );
 		await measureUaPadding( page, res.records, uaPadding );
 	}
@@ -535,9 +556,9 @@ async function readOnPage( { page, url, root, shotsDir, log, settle: settleAt, s
 // shows only in a state a click reaches (lib/skeleton-reveal.mjs): each carries `reveal: { component, keys }`. `branches`
 // ({ list, hosts }, lib/skeleton-data-branches.mjs::inventoryBranches) adds, in document order, the elements a branch shows
 // only for some data: each carries `branch: { component, keys }`.
-export async function readInventory( { url, root, shotsDir, log = () => {}, page = null, settle: settleAt = null, strips = null, reveal = null, branches = null } ) {
+export async function readInventory( { url, root, shotsDir, log = () => {}, page = null, settle: settleAt = null, strips = null, reveal = null, branches = null, productTexts = null } ) {
 	if ( page ) {
-		return readOnPage( { page, url, root, shotsDir, log, settle: settleAt, strips, reveal, branches } );
+		return readOnPage( { page, url, root, shotsDir, log, settle: settleAt, strips, reveal, branches, productTexts } );
 	}
 	const { chromium } = await loadChromium();
 	const browser = await chromium.launch( { headless: true } );
@@ -561,7 +582,8 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 			runs[ w ] = await withInjected( page, res );
 			log( `inventory ${ w }px: ${ res.records.length } elements` );
 			await shootWidth( { page, res, runs, w, root, shotsDir, shots, skipped } );
-			await addReveals( { page, res, args, reveal, w, log } );
+			const states = await addReveals( { page, res, args, reveal, w, log } );
+			await addProductTexts( { page, res, args, productTexts, states, w, log } );
 			await addDataBranches( { page, res, collect, args, branches, w, log } );
 			await measureUaPadding( page, res.records, uaPadding );
 			await ctx.close();
@@ -624,5 +646,5 @@ export function summarise( { runs, shots, skipped, url, root, uaPadding = null }
 		perWidthCounts: Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, runs[ w ].records.filter( ( r ) => ! r.reveal ).length ] ) ), tagAgree: elements.filter( tagOk ).length, tagDisagree: elements.filter( ( r ) => ! tagOk( r ) ).map( ( r ) => [ r.key, r.srcTag, r.tag ] ),
 		keysMissingAt: Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, records.filter( ( r ) => ! at( w, recId( r ) ) ).map( recId ) ] ) ), screenshotSkips: skipped,
 	};
-	return { generated: new Date().toISOString(), source: url, root, ...( base.beside?.length ? { beside: base.beside } : {} ), keyFormat: 'importChain/tplNumber#copyIndex (parity/lib/collect.mjs::tplKeyOf)', checks, ...( uaPadding ? { uaPadding } : {} ), elements, ...( revealed.length ? { revealed } : {} ) };
+	return { generated: new Date().toISOString(), source: url, root, ...( base.beside?.length ? { beside: base.beside } : {} ), keyFormat: 'importChain/tplNumber#copyIndex (parity/lib/collect.mjs::tplKeyOf)', checks, ...( uaPadding ? { uaPadding } : {} ), elements, ...( revealed.length ? { revealed } : {} ), ...( base.productTexts ? { productTexts: base.productTexts } : {} ) };
 }

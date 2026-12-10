@@ -40,7 +40,7 @@ function pageH1( index ) {
 const nodeOf = ( tree, key ) => treeNodes( tree ).find( ( r ) => refKey( r.node ) === key ) || null;
 
 // Binds a node's words setting to `binds` ({ source, key }). Returns the bound setting, or null when the node has no single words setting.
-function bindNode( node, element, bind ) {
+export function bindNode( node, element, bind ) {
 	const attr = wordsSetting( node, element );
 	if ( ! attr ) {
 		return null;

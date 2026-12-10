@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "const bind = { source: 'sgs-product/field', key: 'bound' === row.kind ? row.field : `meta.${ row.meta }` };",
+		"replace": "const bind = { source: 'sgs-product/field', key: `meta.${ row.meta }` };",
+		"why": "a text a catalogue field prints is bound to a meta of its own"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "key: 'bound' === row.kind ? row.field : `meta.${ row.meta }` };",
+		"replace": "key: row.field };",
+		"why": "a text no field prints is bound to no meta"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "if ( 'partial' === row.kind ) {",
+		"replace": "if ( false ) {",
+		"why": "a text drawn at some products only is bound"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "...( ctx.inventory.revealed || [] ) ].forEach(",
+		"replace": "].forEach(",
+		"why": "a tab's text has no element to bind on"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "if ( Object.keys( at.node.attributes?.metadata?.bindings || {} ).length ) {\n\t\t\tcontinue;\n\t\t}",
+		"replace": "",
+		"why": "a node another piece bound is bound again"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "if ( ! rows.length ) {\n\t\treturn {};\n\t}",
+		"replace": "",
+		"why": "a page with no product texts returns a tree"
+	},
+	{
+		"file": "lib/template-pieces-context.mjs",
+		"find": "'product-text': productText, ",
+		"replace": "",
+		"why": "the builder is not handed to the pass"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "elements.has( e.key ) || elements.set( e.key, e )",
+		"replace": "elements.set( e.key, e )",
+		"why": "a nested state's words for the same element replace the tab's own, so the node's text is not found"
+	}
+]
