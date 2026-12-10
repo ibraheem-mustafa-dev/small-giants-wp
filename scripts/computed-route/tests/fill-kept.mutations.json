@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-kept.mjs",
+		"find": "export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child' ];",
+		"replace": "export const KEPT_HOWS = [ 'held-band', 'host-sole-child' ];",
+		"why": "the part-margin pass's write is not kept"
+	},
+	{
+		"file": "lib/fill-kept.mjs",
+		"find": "export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child' ];",
+		"replace": "export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child', 'tiers', 'single', 'width-ladder', 'dimension', 'motion', 'decided' ];",
+		"why": "every ordinary write is kept, so Solve can correct nothing"
+	},
+	{
+		"file": "lib/fill-kept.mjs",
+		"find": "flat[ w.index ]?.attributes?.[ w.attr ] : undefined;",
+		"replace": "w.after : undefined;",
+		"why": "the kept value is the write's own, not what the node holds when Fill finishes"
+	},
+	{
+		"file": "lib/fill-kept.mjs",
+		"find": "if ( undefined === value || null === value || ! w.node ) {",
+		"replace": "if ( ! w.node ) {",
+		"why": "a setting the node no longer holds is kept as empty"
+	},
+	{
+		"file": "lib/fill-kept.mjs",
+		"find": "origin[ ref ].decided = { ...( origin[ ref ].decided || {} ), ...settings };",
+		"replace": "origin[ ref ].decided = { ...settings };",
+		"why": "the skeleton's own decided settings are dropped"
+	},
+	{
+		"file": "lib/fill-kept.mjs",
+		"find": "if ( origin[ ref ] ) {",
+		"replace": "if ( true ) {",
+		"why": "a node with no origin entry gets one with no draft element"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "withKept( origin, keptByRef( writes, flat ) );",
+		"replace": "",
+		"why": "Fill never hands its kept writes to the origin map"
+	}
+]

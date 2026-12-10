@@ -23,6 +23,7 @@ import { lintSkeleton } from './lint.mjs';
 import { load as loadLedger, addEntries } from './lib/ledger.mjs';
 import { assertDraftPage, draftPageProblem, serveDraft } from './lib/draft.mjs';
 import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originMap } from './lib/fill-skeleton.mjs';
+import { keptByRef, withKept } from './lib/fill-kept.mjs';
 import { draftHashOf, stampOrigin } from './lib/origin-file.mjs';
 import { readDraft } from './lib/fill-read.mjs';
 import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './lib/fill-open.mjs';
@@ -213,10 +214,12 @@ export async function fillSurface( o ) {
 	// built tree itself is unchanged). Written with the run's outputs, so a run that aborts (no draft page, no target read)
 	// leaves the tracked file as it was; written only when the skeleton has any, so a hand-authored skeleton leaves no file.
 	const origin = originMap( nodes, flat.map( ( n ) => refOf( n ) ) );
-	const writeOrigin = () => {
+	const writeOrigin = ( writes ) => {
 		if ( ! Object.keys( origin ).length ) {
 			return;
 		}
+		// The settings the post-passes wrote from another draft element join the skeleton's decided ones: Solve keeps them (lib/fill-kept.mjs).
+		withKept( origin, keptByRef( writes, flat ) );
 		// FR-48-10: each entry carries the draft hash of the export it was derived from, so pairing refuses it after a re-export.
 		const manifestFile = path.join( buildDir, '..', 'handoff', 'MANIFEST.json' );
 		const hash = fs.existsSync( manifestFile ) ? draftHashOf( JSON.parse( fs.readFileSync( manifestFile, 'utf8' ) ) ) : null;
@@ -559,7 +562,7 @@ export async function fillSurface( o ) {
 		const divergences = fs.existsSync( ledgerFile ) ? path.relative( outDir, ledgerFile ).split( path.sep ).join( '/' ) : null;
 		const cfg = walkerConfigs( { surface: o.surface, nodes, tree, inventory, draftUrl: readUrl, liveUrl: o.liveUrl, open: o.open || null, opener: walkOpener, notApplicable: notOffered, divergences, state: Object.keys( entry.states || {} )[ 0 ] || 'opening', walk, prime: o.livePrime || null, writes: result.writes, settled: result.settled || [], calFor: nodeCal } );
 		const put = ( name, text ) => fs.writeFileSync( path.join( outDir, name ), text );
-		writeOrigin();
+		writeOrigin( result.writes );
 		// A list host's new children join the tree last: every pass above reads the tree by its skeleton's node indices.
 		applyChildren( flat, listed.children );
 		put( 'filled.tree.json', `${ JSON.stringify( tree, null, 2 ) }\n` );
