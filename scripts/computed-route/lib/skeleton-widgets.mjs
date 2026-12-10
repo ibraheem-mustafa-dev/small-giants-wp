@@ -60,6 +60,35 @@ export function logicReadings( d ) {
 		}
 		return n;
 	};
+	// The value copy `i` of a loop's control writes, read from the loop's list when it is `<array>.map( ( item, index ) => ( { ... } ) )`
+	// over an array literal of `count` items and the written value is the callback's own `item`, an element or property of it
+	// (`t[ 0 ]`, `t.key`) or its `index`: the item's literal, else undefined (the write holds anything this cannot read).
+	const mapItemValue = ( list, value, i, count ) => {
+		const call = 'CallExpression' === list?.type && 'MemberExpression' === list.callee?.type && 'map' === list.callee.property?.name ? list : null;
+		const cb = call && isFn( call.arguments[ 0 ] ) ? call.arguments[ 0 ] : null;
+		const [ first, second ] = cb?.params ?? [];
+		const is = ( n, param ) => 'Identifier' === n?.type && 'Identifier' === param?.type && n.name === param.name;
+		if ( is( value, second ) ) {
+			return i;
+		}
+		const items = cb ? declOf( call.callee.object ) : null;
+		if ( 'ArrayExpression' !== items?.type || items.elements.length !== count ) {
+			return undefined;
+		}
+		const item = declOf( items.elements[ i ] );
+		if ( is( value, first ) ) {
+			return literal( item );
+		}
+		if ( 'MemberExpression' === value?.type && is( value.object, first ) ) {
+			const at = value.computed ? literal( value.property ) : value.property.name;
+			if ( 'ArrayExpression' === item?.type && Number.isInteger( at ) ) {
+				return literal( item.elements[ at ] );
+			}
+			const named = 'ObjectExpression' === item?.type ? item.properties.find( ( q ) => 'ObjectProperty' === q.type && ! q.computed && keyName( q ) === String( at ) ) : null;
+			return named ? literal( named.value ) : undefined;
+		}
+		return undefined;
+	};
 	// The function a node is: itself, a local function a name declares, or the component method `this.name` is.
 	const fnOf = ( n ) => {
 		if ( ! n ) {
@@ -200,7 +229,7 @@ export function logicReadings( d ) {
 		const values = mine.flatMap( ( w ) => ( w.keyed ? w.value.properties.filter( ( q ) => q.computed ).map( ( q ) => q.value ) : [ w.value ] ) );
 		return values.some( ( v ) => flips( v, key ) ) || ( values.some( clears ) && values.some( ( v ) => ! clears( v ) ) );
 	};
-	return { d, valueOf, fnOf, reach, writesOf, readsOf, scrolledRefs, scrolledSelectors, timers, listElements, itemField, comparedValue, toggles };
+	return { d, valueOf, mapItemValue, fnOf, reach, writesOf, readsOf, scrolledRefs, scrolledSelectors, timers, listElements, itemField, comparedValue, toggles };
 }
 
 // The problem lines of the accordion-kind handoff records no accordion mechanism took (`widgetModel(...).unclaimed`), minus the
@@ -562,12 +591,12 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 			if ( ! key ) {
 				continue;
 			}
+			// The value a control writes: a literal, or (a loop of controls) the loop's own item read from the array the loop maps.
 			const valueOf = ( c, i ) => {
-				const lit = literal( writes[ i ].find( ( x ) => x.key === key ).value );
-				if ( undefined !== lit ) {
-					return lit;
-				}
-				return loopOf( c ) ? i : undefined;
+				const written = writes[ i ].find( ( x ) => x.key === key ).value;
+				const lit = literal( written );
+				const loop = loopOf( c );
+				return undefined !== lit || ! loop ? lit : L.mapItemValue( L.valueOf( tplOf( c ), bound( loop.list ) ), written, i, controls.length );
 			};
 			const pt = tplOf( p );
 			const panels = templates( comp ).filter( ( t ) => ! ( t.parentChain || [] ).includes( pt.key ) && t.key !== pt.key )

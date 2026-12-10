@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "\t\tif ( is( value, second ) ) {\n\t\t\treturn i;\n\t\t}",
+		"replace": "\t\tif ( false ) {\n\t\t\treturn i;\n\t\t}",
+		"why": "a callback's index write is not read"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "\t\tif ( is( value, first ) ) {\n\t\t\treturn literal( item );",
+		"replace": "\t\tif ( false ) {\n\t\t\treturn literal( item );",
+		"why": "a write of the item itself is not read"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "if ( 'ArrayExpression' !== items?.type || items.elements.length !== count ) {",
+		"replace": "if ( 'ArrayExpression' !== items?.type ) {",
+		"why": "a list of another length than the controls is matched row by row"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "\t\t\tif ( 'ArrayExpression' === item?.type && Number.isInteger( at ) ) {\n\t\t\t\treturn literal( item.elements[ at ] );\n\t\t\t}",
+		"replace": "",
+		"why": "a row's element by position is not read"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "keyName( q ) === String( at ) ) : null;",
+		"replace": "true ) : null;",
+		"why": "a row's property is read by any name"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "return undefined !== lit || ! loop ? lit : L.mapItemValue( L.valueOf( tplOf( c ), bound( loop.list ) ), written, i, controls.length );",
+		"replace": "return undefined !== lit || ! loop ? lit : i;",
+		"why": "a loop's control writes its position whatever it writes"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "const named = 'ObjectExpression' === item?.type ?",
+		"replace": "const named = false ?",
+		"why": "a row's property is never read"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "const item = declOf( items.elements[ i ] );",
+		"replace": "const item = declOf( items.elements[ 0 ] );",
+		"why": "every control takes the first row"
+	}
+]
