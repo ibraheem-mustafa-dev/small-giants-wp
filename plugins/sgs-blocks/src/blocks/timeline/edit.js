@@ -75,6 +75,11 @@ import {
 	EntryDescriptionTypography,
 } from './card-panel-controls';
 import DateRingControls, { dateRingColourRows } from './date-ring-controls';
+import {
+	timelineSwitchCss,
+	timelineSwitchScope,
+	timelineSwitchWidth,
+} from './switch-css';
 
 // Per-device spacing boxes of the entry parts: [ attribute, label ].
 const ENTRY_PART_BOXES = [
@@ -559,6 +564,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// (Task 3, 2026-09-07).
 	const linkPreviewUid = `sgs-tl-link-preview-${ clientId }`;
 
+	// The switch width (`collapsePoint`): the same per-instance rules render.php prints, from the same compiled template
+	// (includes/helpers-timeline-switch.php, filled in by ./switch-css.js), and the root out of the stylesheet's own rules.
+	// Unset keeps the stylesheet's 768px and prints nothing.
+	const switchScope = timelineSwitchScope( clientId );
+	const switchPreviewCss = timelineSwitchCss(
+		switchScope,
+		timelineSwitchWidth( collapsePoint )
+	);
+
 	const previewClasses = [
 		'sgs-timeline',
 		`sgs-timeline--${ orientation }`,
@@ -600,6 +614,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			? 'sgs-timeline--milestone-full-height'
 			: '',
 		linkPreviewUid,
+		switchPreviewCss ? 'sgs-timeline--switch' : '',
+		switchPreviewCss ? switchScope : '',
 	]
 		.filter( Boolean )
 		.join( ' ' );
@@ -1532,7 +1548,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							} );
 						} }
 						help={ __(
-							'The screen width below which the timeline takes its narrow layout (stacked, or swipeable cards) and above which it takes its wide one (pinned or horizontal row). Leave empty for 768px. The editor preview keeps 768px; the page uses this width.',
+							'The screen width below which the timeline takes its narrow layout (stacked, or swipeable cards) and above which it takes its wide one (pinned or horizontal row). Leave empty for 768px. The editor preview and the page use this width.',
 							'sgs-blocks'
 						) }
 						presets={ false }
@@ -1909,6 +1925,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			</InspectorControls>
 
 			{ /* ── Editor preview ── */ }
+			{ switchPreviewCss && <style>{ switchPreviewCss }</style> }
 			{ hoverPreviewCss && <style>{ hoverPreviewCss }</style> }
 			<ol { ...blockProps }>
 				{ entries.map( ( entry, index ) => (

@@ -88,3 +88,35 @@ function sgs_timeline_switch_css( $scope_class, $width, $template = null ) {
 		$template
 	);
 }
+
+/**
+ * What the block editor needs to print the same switch rules on its canvas: the compiled template and the sentinels in it
+ * (`src/blocks/timeline/switch-css.js` fills them in per instance, as sgs_timeline_switch_css() does). An empty template means the
+ * build has not produced it, and the canvas keeps the stylesheet's own 768.
+ *
+ * @param string|null $template The template CSS; null reads the build.
+ * @return array The data published as `window.sgsBlocksData.timelineSwitch`.
+ */
+function sgs_timeline_switch_editor_data( $template = null ) {
+	return array(
+		'template'      => null === $template ? sgs_timeline_switch_template() : (string) $template,
+		'wideFrom'      => SGS_TIMELINE_SWITCH_SENTINEL_MIN . 'px',
+		'narrowFrom'    => ( SGS_TIMELINE_SWITCH_SENTINEL_MIN - 1 ) . SGS_Breakpoints::UPPER_FRACTION . 'px',
+		'scopeSentinel' => SGS_TIMELINE_SWITCH_SCOPE_SENTINEL,
+		'max'           => SGS_TIMELINE_SWITCH_MAX,
+		'defaultWidth'  => SGS_TIMELINE_SWITCH_DEFAULT,
+	);
+}
+
+/**
+ * Publish the switch data to the block editor (`window.sgsBlocksData.timelineSwitch`), on the handle every block script shares.
+ */
+function sgs_timeline_switch_enqueue_editor_data() {
+	wp_add_inline_script(
+		'wp-blocks',
+		'window.sgsBlocksData = window.sgsBlocksData || {};' .
+		'window.sgsBlocksData.timelineSwitch = ' . wp_json_encode( sgs_timeline_switch_editor_data() ) . ';',
+		'before'
+	);
+}
+add_action( 'enqueue_block_editor_assets', 'sgs_timeline_switch_enqueue_editor_data', 20 );

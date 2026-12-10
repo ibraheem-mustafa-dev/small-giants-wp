@@ -123,4 +123,29 @@ final class TimelineSwitchTest extends TestCase {
 		$filled = sgs_timeline_switch_css( 'sgs-tl-abc', 900, '@media(min-width: 99999px){.a:where(.sgs-tl-switch-scope){x:y}}@media(max-width: 99998.98px){.b:where(.sgs-tl-switch-scope){x:y}}' );
 		$this->assertSame( '@media(min-width: 900px){.a:where(.sgs-tl-abc){x:y}}@media(max-width: 899.98px){.b:where(.sgs-tl-abc){x:y}}', $filled );
 	}
+	public function test_the_editor_canvas_gets_the_same_template_and_sentinels(): void {
+		require_once dirname( __DIR__, 2 ) . '/includes/helpers-timeline-switch.php';
+		$data = sgs_timeline_switch_editor_data();
+		$this->assertSame( sgs_timeline_switch_template(), $data['template'], 'the editor reads the template the front end fills in' );
+		$this->assertNotSame( '', $data['template'] );
+		$this->assertSame( '99999px', $data['wideFrom'] );
+		$this->assertSame( '99998.98px', $data['narrowFrom'] );
+		$this->assertSame( 'sgs-tl-switch-scope', $data['scopeSentinel'] );
+		$this->assertSame( SGS_TIMELINE_SWITCH_MAX, $data['max'] );
+		$this->assertSame( SGS_TIMELINE_SWITCH_DEFAULT, $data['defaultWidth'] );
+		// The sentinels the editor is told are the ones the template carries, so its fill-in matches sgs_timeline_switch_css().
+		$this->assertStringContainsString( $data['wideFrom'], $data['template'] );
+		$this->assertStringContainsString( $data['narrowFrom'], $data['template'] );
+		$this->assertStringContainsString( $data['scopeSentinel'], $data['template'] );
+		$this->assertSame( '', sgs_timeline_switch_editor_data( '' )['template'], 'no build: the canvas keeps the stylesheet 768' );
+	}
+
+	public function test_the_editor_data_is_published_on_the_block_editor_assets_hook(): void {
+		// The harness stubs add_action(), so read the registration from the source: the hook, and the plugin loading the file.
+		$helpers = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/helpers-timeline-switch.php' );
+		$this->assertStringContainsString( "add_action( 'enqueue_block_editor_assets', 'sgs_timeline_switch_enqueue_editor_data'", $helpers );
+		$this->assertStringContainsString( 'window.sgsBlocksData.timelineSwitch', $helpers );
+		$boot = (string) file_get_contents( dirname( __DIR__, 2 ) . '/sgs-blocks.php' );
+		$this->assertStringContainsString( "includes/helpers-timeline-switch.php'", $boot, 'the plugin loads it on every request, not only when a timeline renders' );
+	}
 }

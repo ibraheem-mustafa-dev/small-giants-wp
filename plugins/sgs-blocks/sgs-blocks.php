@@ -142,6 +142,8 @@ require_once SGS_BLOCKS_PATH . 'includes/helpers-scrollbar.php';
 
 // Shared pause / play button for content that moves on its own (WCAG 2.2.2): markup + stylesheet.
 require_once SGS_BLOCKS_PATH . 'includes/helpers-motion-pause.php';
+// The timeline's switch width: the per-instance rules and the data the block editor's canvas reads.
+require_once SGS_BLOCKS_PATH . 'includes/helpers-timeline-switch.php';
 
 // SGS Cart — dequeue wc-cart-fragments on pages using sgs/cart + inject REST config.
 require_once SGS_BLOCKS_PATH . 'includes/wc-cart-fragments.php';
