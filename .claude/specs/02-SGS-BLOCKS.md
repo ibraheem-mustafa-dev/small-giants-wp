@@ -8,7 +8,7 @@ status: active
 last_verified: 2026-11-21
 authors: Bean + Claude
 status_history:
-  - 2026-12-10: v1.42, `sgs/icon-list` takes a text colour per item (FR-2-53 built) and a row gap that is separate from the column gap (`rowGap`), and a no-trigger modal draws no box at all (`display: contents`), so it is no flex or grid child that takes space.
+  - 2026-12-10: v1.42, `sgs/icon-list` takes a text colour per item (FR-2-53 built) and a row gap that is separate from the column gap (`rowGap`), and a no-trigger modal draws no box at all (`display: contents`), so it is no flex or grid child that takes space. The mega panel's preset padding on the icon-list items inside it is a zero-specificity default, so an icon list's own item padding setting wins (Spec 36 FR-36-32).
   - 2026-12-09: v1.41, FR-2-53 records the parked per-item text colour of `sgs/icon-list`.
   - 2026-12-09: v1.40, a trust bar badge in the icon-circle or icon-bare style can show no icon (the item's Show icon toggle stores `icon` `none`): its words alone, with no icon, circle or tick.
   - 2026-12-05: v1.39, every border setting takes the width's shape, per side and per device, with a Hover colour, a hover gradient and nine styles, and a one-side gradient border paints that side only (FR-2-52).

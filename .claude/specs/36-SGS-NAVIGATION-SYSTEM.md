@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 36
-spec_version: 3.3
+spec_version: 3.4
 title: SGS Navigation System
 project: small-giants-wp
 status: active
@@ -457,6 +457,11 @@ The FRs in this section sit at uneven maturity. FR-36-26 is a dispatchable sub-s
 **Status:** built (2026-12-10), proof `vendor/bin/phpunit --filter MegaPanelEyebrowPresetTest` from `plugins/sgs-blocks` (6 tests, red on the doubled-class selector it replaced).
 
 A `sgs/mega-panel` in the columns style paints every `sgs/heading` directly inside one of its mega groups as an eyebrow (monospace 11px, weight 500, `.14em` tracking, uppercase, muted colour, 16px bottom margin: `plugins/sgs-blocks/includes/mega-panel-eyebrow-css.php::sgs_mega_panel_eyebrow_css`). The preset is a default: a heading's own font, size, weight, spacing, transform, colour or margin setting paints in its place. It wins over the heading's unset look and the theme's heading rules, and loses to the heading's own scoped rule, by specificity alone (0,1,1 against 0,1,0, 0,0,1 and 0,2,0), because print order cannot decide it: the panel renders after the blocks inside it, so its rules come after theirs in the collected stylesheet, and a rule level with the heading's own (0,2,0) wins by coming later. A heading nested deeper (inside a container) is not a group heading and is not painted.
+
+### FR-36-32 — An icon list's own item padding overrides the mega panel's preset
+**Status:** built (2026-12-10), proof `vendor/bin/phpunit --filter MegaPanelItemPaddingYieldsTest` from `plugins/sgs-blocks` (6 tests, red on the old render for all three presets).
+
+A `sgs/mega-panel` pads the `sgs/icon-list` items inside its mega groups by its style (`columns` 11px 12px, `cards` 0, `minimal` 15px 14px). That padding is a default: `plugins/sgs-blocks/src/blocks/mega-panel/render.php` and `style.css` print it in its own `:where()` rule (specificity 0,1,0) beside the rule that sets the item's layout and corner, so an icon list's own item padding setting (`itemPaddingBlock`, a scoped rule of 0,3,0) paints in its place, and a list that sets none still takes the preset. Before, the preset printed in a rule of 0,5,0 and no setting could win: Eye Care's help lists stood 48px from row to row where the draft's stand 38px (clone-fault item EC-040).
 
 ### FR-36-23 — Business-info / contact (`sgs/business-info`, extend) — the Site-Info source of truth
 **Status:** PARTLY BUILT: click-to-call, click-to-email, click-to-map and `labelCollapse` are built (`plugins/sgs-blocks/src/blocks/business-info/render.php`, `plugins/sgs-blocks/src/blocks/business-info/block.json::attributes.labelCollapse`, `::attributes.addressLink`) over the single Site Info store, and `plugins/sgs-blocks/includes/class-org-website-schema.php` upgrades to `LocalBusiness` from the same fields. Not built: the live open/closed state from opening hours and the multi-location repeat (no match in the block folder). **Spec maturity: `OUTLINE`** — needs the `sgs_site_info` field roster + sanitisers as a frozen table before dispatch (§4 index).
