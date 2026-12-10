@@ -12,7 +12,11 @@
 // Only a single-row grid is re-derived (the draft shows as many cells as it has tracks at that width, each cell the track at its
 // place in the row); a grid that wraps or leaves a track empty keeps its tracks. Pure
 // over the node's skeleton children and the draft inventory model: no browser, no site.
+// The tracks also keep the floor the draft's own cells hold (floorTracks): a header row of `1fr auto 1fr` whose right cell the draft
+// draws wider than its left (its buttons' own widths hold the cell open, 94px against 63px at 375) is written with a content floor
+// on that track, because the header row sets `min-width: 0` on its children and so the clone's equal shares would shrink it.
 import { gridTracks } from './skeleton-record.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const TIER_WIDTH = { desktop: 1440, tablet: 768, mobile: 375 };
 // The widths a rewrite of a tier reaches: its own, and those of the narrower tiers that hold no value and inherit it.
@@ -76,6 +80,31 @@ export function retrack( { value, element, children, parts = [], width, m } ) {
 	return { ok: true, value: next, count: left.length, why: `the draft's ${ cells.length } cells hold ${ held.join( ', ' ) } items here: ${ left.length } track${ 1 === left.length ? '' : 's' } (${ next }) instead of ${ tracks.length }` };
 }
 
+const FR = /^(\d*\.?\d+)fr$/;
+/**
+ * The tracks with a content floor on each fr track the draft draws wider than its share. A grid's fr tracks split what is left in
+ * proportion to their factors, except that a track never goes under its cell's content (a grid item's automatic minimum): when the
+ * draft's cells show widths that are not in the ratio of their factors, the wider ones are held open by their content. The clone's
+ * grid children do not hold themselves open (a header row sets `min-width: 0` on its children so they can shrink), so the same
+ * floor is written on the track: `minmax(min-content, 1fr)`.
+ *
+ * @param {Object}   o
+ * @param {string}   o.value     The written `gridTemplateColumns` at one tier.
+ * @param {Object[]} o.cells     Each track's draft cell box at the tier's width, in track order: `{ w }`, or null when it is not drawn there.
+ * @return {{value:string, floored:number[]}|null} The new tracks and the tracks floored, or null when no floor shows.
+ */
+export function floorTracks( { value, cells } ) {
+	const tracks = gridTracks( value );
+	if ( tracks.length < 2 || cells.length !== tracks.length || cells.some( ( c ) => ! c || ! ( c.w > 0 ) ) ) {
+		return null;
+	}
+	const share = tracks.map( ( t, i ) => ( FR.test( t ) ? cells[ i ].w / Number( FR.exec( t )[ 1 ] ) : null ) );
+	// With one fr track the least share is its own, so nothing is wider than it.
+	const least = Math.min( ...share.filter( ( x ) => null !== x ) );
+	const floored = share.map( ( x, i ) => i ).filter( ( i ) => null !== share[ i ] && share[ i ] > least * 1.02 + PX_TOL );
+	return floored.length ? { value: tracks.map( ( t, i ) => ( floored.includes( i ) ? `minmax(min-content, ${ t })` : t ) ).join( ' ' ), floored } : null;
+}
+
 /**
  * The re-derived tracks of every grid node that wrote explicit ones, applied to the node's settings and to Fill's writes.
  *
@@ -85,9 +114,10 @@ export function retrack( { value, element, children, parts = [], width, m } ) {
  * @param {Function} o.refOf    The node's ref.
  * @param {Object}   o.m        lib/skeleton-model.mjs::inventoryModel of the surface.
  * @param {Object[]} o.writes   Fill's writes (a rewritten tier is updated in place).
+ * @param {Object}   [o.reads]   The draft reads (`widths[ width ][ target id ]`): the cells' boxes the floors are judged by.
  * @return {{writes:Object[], unmapped:Object[], notes:string[]}} Rewritten tiers, rows no track list answers, notes.
  */
-export function gridTrackWrites( { nodes, flat, refOf, m, writes } ) {
+export function gridTrackWrites( { nodes, flat, refOf, m, writes, reads = null } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	const rewritten = [];
 	for ( const rec of nodes ) {
@@ -117,6 +147,14 @@ export function gridTrackWrites( { nodes, flat, refOf, m, writes } ) {
 					counts[ tier ] = r.count;
 				}
 				out.notes.push( `${ refOf( node ) } ${ rec.name } grid-template-columns at ${ width }px: ${ r.why }` );
+			}
+			// The floor the draft's cells hold, judged on the tracks as they now stand: each child node's own draft element is its cell.
+			const cells = reads ? rec.children.map( ( i ) => reads.widths?.[ width ]?.[ nodes[ i ].targets.find( ( t ) => '' === ( t.slot ?? '' ) )?.id ]?.rect ?? null ) : [];
+			const floor = r.ok && reads ? floorTracks( { value: tracks[ tier ], cells } ) : null;
+			if ( floor ) {
+				rewritten.push( { node, rec, attr: 'gridTemplateColumns', width, before: structuredClone( tracks ) } );
+				tracks[ tier ] = floor.value;
+				out.notes.push( `${ refOf( node ) } ${ rec.name } grid-template-columns at ${ width }px: the draft's cells are ${ cells.map( ( c ) => Math.round( c.w ) ).join( ', ' ) }px, wider than their fr shares in track${ 1 === floor.floored.length ? '' : 's' } ${ floor.floored.map( ( i ) => i + 1 ).join( ', ' ) }: held open by their content, so ${ floor.value } (the row's children shrink below their content otherwise)` );
 			}
 		}
 	}

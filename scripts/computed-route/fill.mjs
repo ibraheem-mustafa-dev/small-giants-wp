@@ -533,7 +533,7 @@ export async function fillSurface( o ) {
 		result.customCssGaps = [ ...( result.customCssGaps || [] ), ...residual.gaps ];
 		result.residualCss = { rules: residual.rules, refused: residual.refused, classes: residual.classes, causes: residual.causes, bytes: residual.bytes, gaps: residual.backlog };
 		// A grid node's explicit tracks follow what the clone puts in them once cells were dissolved (lib/fill-grid-tracks.mjs).
-		const grids = inventory ? gridTrackWrites( { nodes, flat, refOf, m: inventoryModel( inventory ), writes: result.writes } ) : null;
+		const grids = inventory ? gridTrackWrites( { nodes, flat, refOf, m: inventoryModel( inventory ), writes: result.writes, reads } ) : null;
 		grids && ( result.writes.push( ...grids.writes ), result.unmapped.push( ...grids.unmapped ), result.notes.push( ...grids.notes ) );
 		// R7: a declared read that failed is an UNMAPPED row with its reason, never only a log line.
 		result.unmapped.push( ...readFailureRows( { reads, nodes, flat, refOf } ) );

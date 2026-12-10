@@ -76,5 +76,41 @@
 		"find": "const hit = reached( now, [ w.width ] );",
 		"replace": "const hit = [ w.width ];",
 		"why": "a narrower tier that inherits the rewritten value is judged against the old draft tracks"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "share[ i ] > least * 1.02 + PX_TOL",
+		"replace": "share[ i ] > least * 0.5",
+		"why": "equal shares and a difference inside the tolerance are floored"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "cells.length !== tracks.length || cells.some( ( c ) => ! c || ! ( c.w > 0 ) )",
+		"replace": "false",
+		"why": "a cell count off the tracks, or a cell not drawn, is judged"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "cells[ i ].w / Number( FR.exec( t )[ 1 ] )",
+		"replace": "cells[ i ].w",
+		"why": "the fr factors are ignored when comparing the shares"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "floored.includes( i ) ? `minmax(min-content, ${ t })` : t",
+		"replace": "true ? `minmax(min-content, ${ t })` : t",
+		"why": "every track is floored, not only the ones the draft holds open"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "const floor = r.ok && reads ? floorTracks( { value: tracks[ tier ], cells } ) : null;",
+		"replace": "const floor = null;",
+		"why": "Fill never writes the floor"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "\t\t\t\trewritten.push( { node, rec, attr: 'gridTemplateColumns', width, before: structuredClone( tracks ) } );\n\t\t\t\ttracks[ tier ] = floor.value;",
+		"replace": "\t\t\t\ttracks[ tier ] = floor.value;",
+		"why": "the floored width is still judged against the draft's declared tracks"
 	}
 ]

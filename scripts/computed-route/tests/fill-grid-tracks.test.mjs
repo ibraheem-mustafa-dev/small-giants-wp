@@ -3,7 +3,7 @@
 // second cell's picture belongs to the hero), so the words sat in half the width. Mutation list: tests/fill-grid-tracks.mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { retrack, gridTrackWrites, confirmable } from '../lib/fill-grid-tracks.mjs';
+import { retrack, gridTrackWrites, confirmable, floorTracks } from '../lib/fill-grid-tracks.mjs';
 import { inventoryModel } from '../lib/skeleton-model.mjs';
 
 const el = ( key, parentKey, shown = [ 375, 768, 1440 ] ) => ( { key, parentKey, depth: parentKey ? 1 : 0, tag: 'div', words: '', visible: { 375: shown.includes( 375 ), 768: shown.includes( 768 ), 1440: shown.includes( 1440 ) }, box: {} } );
@@ -124,4 +124,42 @@ test( 'MUST FAIL: cells the host block draws itself as its own parts (a split he
 	t.nodes[ 0 ].node.draftSlots = { '.content': { tpl: 'cellA' }, '.media': { tpl: 'pic' }, '.other': { js: 'x' } };
 	assert.deepEqual( gridTrackWrites( { ...t, m: two(), writes: [] } ), { writes: [], unmapped: [], notes: [] } );
 	assert.deepEqual( attrs.gridTemplateColumns, { desktop: '1fr 1fr' } );
+} );
+
+// The floor the draft's cells hold. Eye Care's header row is `1fr auto 1fr`; at 375 the draft draws its cells 63, 170 and 94px
+// wide, the right one held open by its two 44px buttons, while the clone's children (min-width 0) split the free space 78.5 each.
+const cell = ( ...ws ) => ws.map( ( w ) => ( { w } ) );
+
+test( 'MUST FAIL: an fr track the draft draws wider than its share is held open by its content', () => {
+	assert.deepEqual( floorTracks( { value: '1fr auto 1fr', cells: cell( 63, 170, 94 ) } ), { value: '1fr auto minmax(min-content, 1fr)', floored: [ 2 ] } );
+	assert.deepEqual( floorTracks( { value: '1fr 2fr', cells: cell( 100, 300 ) } ), { value: '1fr minmax(min-content, 2fr)', floored: [ 1 ] }, 'a factor: 300 against two shares of 100 is 100 over' );
+	assert.deepEqual( floorTracks( { value: '1fr auto 1fr', cells: cell( 94, 170, 63 ) } )?.floored, [ 0 ], 'the left one when it is the wider' );
+} );
+
+test( 'negative control: equal shares, fr factors in ratio, one fr track, no cell and a cell count off the tracks set no floor', () => {
+	assert.equal( floorTracks( { value: '1fr auto 1fr', cells: cell( 78.5, 170, 78.5 ) } ), null, 'equal shares: nothing holds a track open' );
+	assert.equal( floorTracks( { value: '1fr 2fr', cells: cell( 100, 200 ) } ), null, 'widths in the ratio of the factors' );
+	assert.equal( floorTracks( { value: '1fr auto 120px', cells: cell( 63, 170, 120 ) } ), null, 'one fr track: no share to compare it with' );
+	assert.equal( floorTracks( { value: '1fr auto 1fr', cells: [ { w: 63 }, null, { w: 94 } ] } ), null, 'a cell not drawn at the width' );
+	assert.equal( floorTracks( { value: '1fr auto 1fr', cells: cell( 63, 94 ) } ), null, 'a cell count that is not the track count' );
+	assert.equal( floorTracks( { value: '1fr auto 1fr', cells: cell( 63, 170, 63.8 ) } ), null, 'a difference inside the tolerance' );
+} );
+
+test( 'MUST FAIL: Fill writes the floor on the tier whose cells show it, judges that tier against the draft no more, and leaves the others', () => {
+	const attrs = { gridTemplateColumns: { desktop: '1fr auto 1fr', tablet: '1fr auto 1fr', mobile: '1fr auto 1fr' } };
+	const t = tree( attrs, [ 'l', 'c', 'r' ] );
+	const read = ( ws ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, Object.fromEntries( ws[ w ].map( ( x, i ) => [ `${ i + 1 }:`, { rect: { x: 0, y: 0, w: x, h: 44 } } ] ) ) ] ) );
+	t.nodes.slice( 1 ).forEach( ( n, i ) => n.targets = [ { id: `${ i + 1 }:`, index: i + 1, slot: '', finder: n.node.draftRef } ] );
+	const m = inventoryModel( { elements: [ el( 'grid', null ), el( 'l', 'grid' ), el( 'c', 'grid' ), el( 'r', 'grid' ) ] } );
+	const prior = { node: 'n0', attr: 'gridTemplateColumns', after: structuredClone( attrs.gridTemplateColumns ), widths: [ 375, 768, 1440 ], how: 'tiers' };
+	const reads = { widths: read( { 375: [ 63, 170, 94 ], 768: [ 272, 144, 272 ], 1440: [ 608, 144, 608 ] } ) };
+	const r = gridTrackWrites( { ...t, m, writes: [ prior ], reads } );
+	assert.deepEqual( attrs.gridTemplateColumns, { desktop: '1fr auto 1fr', tablet: '1fr auto 1fr', mobile: '1fr auto minmax(min-content, 1fr)' } );
+	assert.deepEqual( [ prior.after, prior.retracked ], [ attrs.gridTemplateColumns, [ 375 ] ], 'the write keeps its how and names the width the floor reached' );
+	assert.deepEqual( confirmable( [ prior ] ).map( ( w ) => w.widths ), [ [ 768, 1440 ] ], 'the floored width is not judged against the draft\'s declared fr tracks' );
+	assert.match( r.notes[ 0 ], /at 375px: the draft's cells are 63, 170, 94px, wider than their fr shares in track 3/ );
+	// Without the reads the tracks stay as Fill wrote them.
+	const kept = { gridTemplateColumns: { mobile: '1fr auto 1fr' } };
+	gridTrackWrites( { ...tree( kept, [ 'l', 'c', 'r' ] ), m, writes: [] } );
+	assert.deepEqual( kept.gridTemplateColumns, { mobile: '1fr auto 1fr' } );
 } );
