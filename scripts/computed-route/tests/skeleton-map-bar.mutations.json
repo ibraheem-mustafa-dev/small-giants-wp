@@ -1,0 +1,9 @@
+[
+	{ "file": "lib/skeleton-map-bar.mjs", "find": "Math.abs( b.y + b.h - ( box.y + box.h ) ) <= rule.edgeTolerance && ", "replace": "", "why": "a bar anywhere in the map is the foot's bar" },
+	{ "file": "lib/skeleton-map-bar.mjs", "find": "b.w >= box.w * rule.minWidthShare", "replace": "true", "why": "a caption chip at the foot is the address bar" },
+	{ "file": "lib/skeleton-map-bar.mjs", "find": "&& holdsAddress( k ) );", "replace": ");", "why": "a bar holding no address is the address bar" },
+	{ "file": "lib/skeleton-map-bar.mjs", "find": "return { bar, label: word || null };", "replace": "return { bar, label: null };", "why": "the link's words are never read" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "facts.attr?.( block, 'mapAddressBar' ) ? mapBar(", "replace": "true ? mapBar(", "why": "the bar is written for a block that does not declare it" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "{ mapAddressBar: true, ", "replace": "{ ", "why": "the bar's setting is not written" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "bar.label && facts.attr?.( block, 'mapDirectionsLabel' )", "replace": "false", "why": "the link words are not written" }
+]

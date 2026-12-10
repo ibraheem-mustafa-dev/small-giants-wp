@@ -37,6 +37,7 @@ import { makeFieldGroups } from './skeleton-field-groups.mjs';
 import { widgetModel } from './skeleton-widgets.mjs';
 import { makeClock } from './skeleton-clock.mjs';
 import { hoursLayoutOf } from './skeleton-hours-layout.mjs';
+import { mapBar } from './skeleton-map-bar.mjs';
 import { keptSvg, lucideNearest, statedSvgSize } from './fill-icon.mjs';
 import { draftTokenLookup, handoffOf, resolvedOrRaw } from './draft-tokens.mjs';
 import { heroSplitOrder, heroMediaAlignment } from './skeleton-hero-order.mjs';
@@ -958,7 +959,18 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		( { e } ) => ( 'iframe' === e.tag && specHit( R.mapEmbed, srcOf( e ) ) ? v( 'mapEmbed', { block: R.mapEmbed?.block, attributes: { displayType: 'map' }, absorb: true, handover: { owner: 'site-info', kind: 'presence', detail: R.mapEmbed.handover } } ) : null ),
 		// A link to a map service whose box a drawn picture fills (a sketch of the streets standing in for the map) is the map
 		// display too (rules.mapPicture); a worded link to the same place stays a directions button.
-		( { e } ) => ( R.mapPicture && 'a' === e.tag && specHit( R.mapEmbed, e.attrs?.href || '' ) && fillsLink( e ) ? v( 'mapPicture', { block: R.mapEmbed?.block, attributes: { displayType: 'map' }, reason: R.mapPicture.reason, handover: { owner: 'site-info', kind: 'presence', detail: R.mapEmbed.handover } } ) : null ),
+		// The address bar the draft lays over the foot of that picture is the block's own address bar (rules.mapPicture.addressBar), once
+		// the block declares it; until then the bar is absorbed with the rest of the drawing.
+		( { e } ) => {
+			if ( ! ( R.mapPicture && 'a' === e.tag && specHit( R.mapEmbed, e.attrs?.href || '' ) && fillsLink( e ) ) ) {
+				return null;
+			}
+			const block = R.mapEmbed?.block;
+			const bar = block && facts.attr?.( block, 'mapAddressBar' ) ? mapBar( e, { m, rule: R.mapPicture.addressBar, isAddress: ( text ) => !! text && specHit( facts.decisions.siteInfoPatterns?.address, text ) } ) : null;
+			const barAttributes = bar ? { mapAddressBar: true, ...( bar.label && facts.attr?.( block, 'mapDirectionsLabel' ) ? { mapDirectionsLabel: bar.label } : {} ) } : {};
+			const handover = { owner: 'site-info', kind: 'presence', detail: R.mapEmbed.handover };
+			return v( 'mapPicture', { block, attributes: { displayType: 'map', ...barAttributes }, reason: R.mapPicture.reason, ...( bar ? { handovers: [ handover, { owner: 'site-info', kind: 'presence', detail: 'address bar: the Site Info address and its Maps link, printed under the map' } ] } : { handover } ) } );
+		},
 		// A live open or closed line; a second line beside the first is part of the same display. A second line the draft sets
 		// apart from the first (other words between them: the hours table) is a display of its own that prints the line alone,
 		// and the first then prints its pill alone.

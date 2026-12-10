@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "&& specHit( R.mapEmbed, e.attrs?.href || '' ) && fillsLink( e ) ?",
-		"replace": "&& fillsLink( e ) ?",
+		"find": "&& specHit( R.mapEmbed, e.attrs?.href || '' ) && fillsLink( e ) ) ) {",
+		"replace": "&& fillsLink( e ) ) ) {",
 		"why": "a picture link to any host is a map"
 	},
 	{
