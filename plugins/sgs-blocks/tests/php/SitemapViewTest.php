@@ -53,7 +53,6 @@ if ( ! class_exists( 'WP_Sitemaps_Renderer' ) ) {
 	}
 }
 
-require_once __DIR__ . '/stubs/shared-wp-stubs.php';
 require_once __DIR__ . '/../../includes/class-sitemap-view.php';
 
 /**
