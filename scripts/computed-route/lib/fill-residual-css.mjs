@@ -35,7 +35,7 @@ import { opensOrCloses } from './fill-open-machinery.mjs';
 import { isCssProperty, canonicalName, initialOf, isInherited, longhandsOf, paintedProps } from './css-families.mjs';
 import { measuredHomes, paintAt } from './css-equivalence/effect.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
-import { candidates } from './db.mjs';
+import { candidates, attrRow } from './db.mjs';
 import { calSameBox } from './fill-same-box.mjs';
 import { WIDTHS, rowTarget, rowValues, perNode, regroup, answer } from './fill-regap.mjs';
 import { widthSpans, STATE_PSEUDO, safeCss, effectOf } from './fill-width-ladder.mjs';
@@ -309,27 +309,45 @@ function heldInside( { cal, rec, node, reads, r, snapshot } ) {
 }
 
 // The value a flat or per-device setting holds at a read width: a tier object falls outwards (mobile to tablet to desktop), as the
-// plugin's media queries do; a box object (one value per side) is not one value and gives undefined.
+// plugin's media queries do. A box object (one value per side, itself flat or inside a tier) is one value only for a `side`: the
+// side of the row's property, given where the setting's own property is the four-sided shorthand that lists it (border-width for
+// border-right-width); without one a box is not one value and gives undefined.
 const TIER_OF = { 375: [ 'mobile', 'tablet', 'desktop' ], 768: [ 'tablet', 'desktop' ], 1440: [ 'desktop' ] };
-function heldAtWidth( attrValue, width ) {
-	if ( [ 'string', 'number' ].includes( typeof attrValue ) ) {
-		return '' === attrValue ? undefined : attrValue;
+const TIER_KEYS = [ 'desktop', 'tablet', 'mobile' ];
+const SIDE_KEYS = [ 'top', 'right', 'bottom', 'left' ];
+const SIDE_OF = /^(?:padding|margin|border)-(top|right|bottom|left)(?:-(?:width|style|color))?$/;
+const scalar = ( v ) => [ 'string', 'number' ].includes( typeof v ) && '' !== v;
+function heldAtWidth( attrValue, width, side = null ) {
+	if ( scalar( attrValue ) ) {
+		return attrValue;
 	}
-	if ( attrValue && 'object' === typeof attrValue && Object.keys( attrValue ).every( ( k ) => [ 'desktop', 'tablet', 'mobile' ].includes( k ) ) ) {
-		const v = ( TIER_OF[ width ] ?? [] ).map( ( t ) => attrValue[ t ] ).find( ( x ) => [ 'string', 'number' ].includes( typeof x ) && '' !== x );
-		return v;
+	if ( ! attrValue || 'object' !== typeof attrValue ) {
+		return undefined;
 	}
-	return undefined;
+	const keys = Object.keys( attrValue );
+	if ( keys.length && keys.every( ( k ) => TIER_KEYS.includes( k ) ) ) {
+		for ( const t of TIER_OF[ width ] ?? [] ) {
+			const v = heldAtWidth( attrValue[ t ], width, side );
+			if ( undefined !== v ) {
+				return v;
+			}
+		}
+		return undefined;
+	}
+	return side && keys.length && keys.every( ( k ) => SIDE_KEYS.includes( k ) ) && scalar( attrValue[ side ] ) ? attrValue[ side ] : undefined;
 }
 
 // The setting this instance already holds that paints a resting row's property on another part reading the row's draft element,
-// with the value the draft states at every width it states: { attr, slot }, or null. One draft element is drawn by two nested
-// parts of the block (a list item and its link, the draft's one link row): the setting Fill wrote for the property sits on the
-// part calibration places it on, and the row of the other part, which no setting paints, would be a second rule drawing the
-// same property again on the same box (the doubled padding of a list's rows, EC-040). The setting must be a candidate of the
-// property by the framework DB (`candidates`: a block-axis padding setting is no home for a side padding), be set, and be
-// calibrated on that other part; a setting holding a per-side object, or another value, holds nothing here.
-function heldAlongside( { cal, rec, node, reads, r, db } ) {
+// with the value the draft states at every width it states: { attr, slot }, or null. One draft element is drawn by two parts of
+// the block, the other nested inside this one's part or outside it (a list item and its link, the draft's one link row; a strip's
+// link that is the tile and the name at once): the setting Fill wrote for the property sits on the part calibration places it on,
+// and the row of this part, which no setting paints, would be a second rule drawing the same property again on the same box (the
+// doubled padding of a list's rows, EC-040; the second separator beside a tile's border, EC-066). The setting is a candidate of
+// the property by the framework DB (`candidates`: a block-axis padding setting is no home for a side padding) or paints it by
+// calibration, is set, is calibrated on that other part, and holds the draft's value at every width the row states: a flat,
+// per-device or (for a four-sided shorthand) per-side value, a palette slug equal to the colour the draft states. Another value,
+// a side the setting does not paint and a per-side object on a setting that is not four-sided hold nothing here.
+function heldAlongside( { cal, rec, node, reads, r, db, snapshot } ) {
 	if ( r.row.state ) {
 		return null;
 	}
@@ -338,10 +356,31 @@ function heldAlongside( { cal, rec, node, reads, r, db } ) {
 	if ( 0 === stated.length ) {
 		return null;
 	}
-	const homes = new Set( candidates( db, rec.name, prop, null ).map( ( c ) => c.attr_name ) );
+	const stored = new Map( candidates( db, rec.name, prop, null ).map( ( c ) => [ c.attr_name, c.css_property ] ) );
+	// The framework DB names which properties a setting paints; calibration's measured paint stands in only for a setting the DB
+	// records no property for (a measured paint of the shorthand would reach a side the DB's own list leaves out).
+	const paintedHere = ( attr, c ) => ! stored.has( attr ) && null == attrRow( db, rec.name, attr )?.css_property && paintedProps( c ).some( ( p ) => p === prop || longhandsOf( p ).includes( prop ) );
+	// The side of a four-sided shorthand setting that the row's property is, or null where the setting is not four-sided.
+	const sideOf = ( attr, c ) => {
+		const side = SIDE_OF.exec( prop )?.[ 1 ];
+		const own = [ stored.get( attr ), ...( stored.has( attr ) || ! c ? [] : paintedProps( c ) ) ].filter( Boolean ).flatMap( ( x ) => String( x ).split( ',' ) );
+		const foursided = ( x ) => { const l = longhandsOf( x.trim() ); return l.includes( prop ) && SIDE_KEYS.every( ( k ) => l.some( ( y ) => k === SIDE_OF.exec( y )?.[ 1 ] ) ); };
+		return side && own.some( foursided ) ? side : null;
+	};
+	// A palette slug the draft's colour is, or the colour in another spelling, or the same text.
+	const sameValue = ( held, v ) => {
+		if ( sameCanonical( prop, held, v ) ) {
+			return true;
+		}
+		const [ ch, cv ] = [ parseColour( String( held ) ), parseColour( String( v ) ) ];
+		return ch && cv ? toHex( ch ) === toHex( cv ) : 'string' === typeof held && [ held, `var(--wp--preset--color--${ held })` ].includes( tokenised( prop, v, snapshot ).value );
+	};
 	for ( const t of rec.targets.filter( ( x ) => x.id !== r.target.id && oneElement( reads, x, r.target ) ) ) {
-		const hit = Object.entries( cal?.settings || {} ).find( ( [ attr, c ] ) => homes.has( attr ) && ! c.state && ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( String( p ?? '' ).split( '::' )[ 0 ] ) === LOOSE( t.slot ) ) &&
-			stated.every( ( [ w, v ] ) => sameCanonical( prop, heldAtWidth( node.attributes?.[ attr ], Number( w ) ), v ) ) );
+		const hit = Object.entries( cal?.settings || {} ).find( ( [ attr, c ] ) => ( stored.has( attr ) || paintedHere( attr, c ) ) && ! c.state && ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( String( p ?? '' ).split( '::' )[ 0 ] ) === LOOSE( t.slot ) ) &&
+			stated.every( ( [ w, v ] ) => {
+				const held = heldAtWidth( node.attributes?.[ attr ], Number( w ), sideOf( attr, c ) );
+				return undefined !== held && sameValue( held, v );
+			} ) );
 		if ( hit ) {
 			return { attr: hit[ 0 ], slot: t.slot };
 		}
@@ -484,7 +523,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			}
 			// A resting row on a part another part of the block reads as the same draft element, whose setting this instance holds at the
 			// draft's value (Fill wrote it on that other part): the row is settled as written there, not drawn again as a rule here.
-			const alongside = heldAlongside( { cal, rec, node, reads, r, db } );
+			const alongside = heldAlongside( { cal, rec, node, reads, r, db, snapshot } );
 			if ( alongside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ alongside.attr } holds it on ${ alongside.slot }, which reads the same draft element at the same value` } );
 				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ r.target.slot || 'the root' } and ${ alongside.slot } read one draft element; ${ alongside.attr } holds it on ${ alongside.slot }, not written again on ${ r.target.slot || 'the root' }` );

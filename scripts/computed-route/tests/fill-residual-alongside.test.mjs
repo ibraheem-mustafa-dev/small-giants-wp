@@ -102,3 +102,69 @@ test( 'negative control: a hover row is not the resting setting\'s, so it keeps 
 	assert.equal( r.rules.length, 1 );
 	assert.equal( css( w ), '& .l__item > .l__text > .l__link:hover { padding-top: 5px; }' );
 } );
+
+// A strip's link that is the tile and the name at once (Eye Care home brand strip, EC-066): the tile's border settings (a four-sided
+// width box, a style, a palette-slug colour) paint the one draft element the name part also reads, and the name part's own border
+// rows, which no setting of the name paints, were a second separator beside the first. The setting holds the row where it paints the
+// property by the framework DB, is set, is calibrated on the part reading the same element, and holds the draft's value.
+const sdb = openDb( fixtureDb( {
+	blocks: [ { slug: 'sgs/strip', title: 'Strip', category: 'sgs', type: 'dynamic' } ],
+	block_attributes: [
+		...ext( 'sgs/strip' ),
+		{ block_slug: 'sgs/strip', attr_name: 'tileBorderWidth', attr_type: 'number', css_property: 'border-width', css_element: 'tile', role: 'visual' },
+		{ block_slug: 'sgs/strip', attr_name: 'tileBorderStyle', attr_type: 'string', css_property: 'border-style', css_element: 'tile', role: 'visual' },
+		{ block_slug: 'sgs/strip', attr_name: 'tileBorderColour', attr_type: 'string', css_property: 'border-color', css_element: 'tile', role: 'color' },
+		{ block_slug: 'sgs/strip', attr_name: 'tileGap', attr_type: 'string', css_property: 'padding-block', css_element: 'tile', role: 'spacing' },
+	],
+} ) );
+const TILE = '.s__tile';
+const NAME = `${ TILE } > .s__name`;
+const scal = {
+	settings: Object.fromEntries( [ [ 'tileBorderWidth', 'border-width' ], [ 'tileBorderStyle', 'border-style' ], [ 'tileBorderColour', 'border-color' ], [ 'tileGap', 'padding-block' ] ].map( ( [ a, prop ] ) => [ a, { slot: TILE, slots: [ TILE ], property: prop, state: null, reachedAt: W, effects: [] } ] ) ),
+	elements: Object.fromEntries( [ '', TILE, NAME ].map( ( k ) => [ k, Object.fromEntries( W.map( ( w ) => [ w, { display: 'flex' } ] ) ) ] ) ),
+};
+const ssnap = { palette: [ { slug: 'acc-soft', colour: { r: 230, g: 225, b: 218, a: 1 } } ], spacing: [], fontSizes: [], fontFamilies: [] };
+function sworld( attrs, { same = true } = {} ) {
+	const flat = [ { name: 'sgs/strip', attributes: { ...attrs }, ref: 'n0' } ];
+	const targets = [ { id: '0:', index: 0, slot: '', finder: 'a' }, { id: `0:${ TILE }`, index: 0, slot: TILE, finder: 'b' }, { id: `0:${ NAME }`, index: 0, slot: NAME, finder: 'c' } ];
+	const nodes = [ { index: 0, name: 'sgs/strip', parent: null, node: flat[ 0 ], children: [], targets } ];
+	const box = ( h ) => ( { rect: { x: 0, y: 0, w: 174, h }, styles: { display: 'flex' }, layoutDisplay: 'flex' } );
+	const widths = Object.fromEntries( W.map( ( w ) => [ w, { '0:': { ...box( 90 ), rect: { x: 0, y: 0, w: 900, h: 90 } }, [ `0:${ TILE }` ]: box( 40 ), [ `0:${ NAME }` ]: box( same ? 40 : 20 ) } ] ) );
+	return { flat, nodes, reads: { widths, sweep: {} }, refOf: ( n ) => n.ref };
+}
+const srow = ( property, value, extra = {} ) => ( { node: 'n0', block: 'sgs/strip', slot: NAME, state: null, property, value, reason: `no-setting: no ${ property } setting on sgs/strip paints "${ NAME }"; equivalence: 1 spelling | 2 values | 3 inert: no | 4 effect: no setting's measured effect reaches ${ property } on this part`, ...extra } );
+const srun = ( w, rows ) => residualCssWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db: sdb, unmapped: rows, calFor: () => scal, snapshot: ssnap, scope: 'home', date: '2026-12-10' } );
+const sep = { tileBorderWidth: { top: '0px', right: '1px', bottom: '0px', left: '0px' }, tileBorderStyle: { desktop: 'solid' }, tileBorderColour: { desktop: 'acc-soft' } };
+const sepRows = () => [ srow( 'border-right-width', '1px' ), srow( 'border-right-style', 'solid' ), srow( 'border-right-color', 'rgb(230, 225, 218)' ) ];
+
+test( 'MUST FAIL: the name part\'s separator rows are the tile\'s border settings, held at the draft\'s side, style and palette colour', () => {
+	const w = sworld( sep );
+	const r = srun( w, sepRows() );
+	assert.equal( w.flat[ 0 ].attributes.sgsCustomCss, undefined, 'no second separator on the name part' );
+	assert.equal( r.answered.length, 3 );
+	assert.deepEqual( [ ...new Set( r.answered.map( ( a ) => a.settledDetail.split( ' ' )[ 0 ] ) ) ].sort(), [ 'tileBorderColour', 'tileBorderStyle', 'tileBorderWidth' ] );
+} );
+
+test( 'negative control: a border width on another side, another width, another colour or an unset setting keeps the rule', () => {
+	const leftSide = sworld( sep );
+	srun( leftSide, [ srow( 'border-left-width', '1px' ) ] );
+	assert.match( leftSide.flat[ 0 ].attributes.sgsCustomCss, /border-left-width: 1px/, 'the box holds 0px on the left' );
+	const wider = sworld( { ...sep, tileBorderWidth: { top: '0px', right: '2px', bottom: '0px', left: '0px' } } );
+	srun( wider, [ srow( 'border-right-width', '1px' ) ] );
+	assert.match( wider.flat[ 0 ].attributes.sgsCustomCss, /border-right-width: 1px/ );
+	const other = sworld( { ...sep, tileBorderColour: { desktop: 'ink' } } );
+	srun( other, [ srow( 'border-right-color', 'rgb(230, 225, 218)' ) ] );
+	assert.match( other.flat[ 0 ].attributes.sgsCustomCss, /border-right-color/, 'the slug names another colour' );
+	const unset = sworld( {} );
+	srun( unset, sepRows() );
+	assert.match( unset.flat[ 0 ].attributes.sgsCustomCss, /border-right-width: 1px/ );
+	const apart = sworld( sep, { same: false } );
+	srun( apart, sepRows() );
+	assert.match( apart.flat[ 0 ].attributes.sgsCustomCss, /border-right-width: 1px/, 'two draft elements each hold their own border' );
+} );
+
+test( 'negative control: a per-side object on a setting that is not four-sided holds nothing', () => {
+	const w = sworld( { tileGap: { top: '5px', right: '0px', bottom: '5px', left: '0px' } } );
+	srun( w, [ srow( 'padding-top', '5px' ) ] );
+	assert.match( w.flat[ 0 ].attributes.sgsCustomCss, /padding-top: 5px/ );
+} );
