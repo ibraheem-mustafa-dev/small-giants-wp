@@ -23757,6 +23757,15 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "burgerBarGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "burger-icon"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "burgerBg",
       "fields": {
         "css_property": "background-color",
@@ -49855,15 +49864,6 @@
         "role": "color",
         "css_element": "button",
         "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
-      "attr": "burgerBarGap",
-      "fields": {
-        "css_property": "gap",
-        "css_layer": "GRID",
-        "css_element": "burger-icon"
       }
     },
     {
