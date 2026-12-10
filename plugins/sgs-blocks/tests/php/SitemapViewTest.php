@@ -304,7 +304,7 @@ class SitemapViewTest extends TestCase {
 				'fontFace' => array(
 					array(
 						'fontFamily' => 'Work Sans',
-						'fontWeight' => '400',
+						'fontWeight' => '300 800',
 						'src'        => array( 'file:./assets/fonts/work.woff2' ),
 					),
 					array(
@@ -331,6 +331,26 @@ class SitemapViewTest extends TestCase {
 		$this->assertStringContainsString( 'font-family:"Work Sans"', $faces[0] );
 		$this->assertStringContainsString( 'url("https://example.test/theme/assets/fonts/work.woff2") format("woff2")', $faces[0] );
 		$this->assertStringContainsString( 'font-display:swap', $faces[0] );
+		$this->assertStringContainsString( 'font-weight:300 800;', $faces[0], 'A variable font range prints as two weights.' );
+
+		$hostile = Sitemap_View::font_faces(
+			array(
+				array(
+					'slug'     => 'body',
+					'fontFace' => array(
+						array(
+							'fontFamily' => 'Work Sans',
+							'fontWeight' => '700;color:red',
+							'src'        => array( 'file:./w.woff2' ),
+						),
+					),
+				),
+			),
+			array( 'body' ),
+			$resolve
+		);
+		$this->assertStringContainsString( 'font-weight:400;', $hostile[0], 'A weight that is not a number prints the default.' );
+		$this->assertStringNotContainsString( 'color:red', $hostile[0] );
 	}
 
 	/**
