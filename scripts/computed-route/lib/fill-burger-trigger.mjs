@@ -1,12 +1,12 @@
 // The header menu's button face (Spec 48 FR-48-8; sgs/nav-bar-menu `triggerMode` and `triggerLabel`, Spec 36) from the draft. A
-// draft menu button draws its bars, its word or both, and which of them it draws changes with the width: Eye Care's shows the
+// draft menu button draws its bars, its word or both, and which of them it draws changes with the width: one draft's shows the
 // bars alone at 375 and the bars with "Menu" beside them at 768. The block sets that per device (`triggerMode`: icon, text or
 // icon-and-text; desktop concrete, tablet inherits desktop, mobile inherits tablet), so the face the draft draws at each width the
 // button is drawn at is written as the tiers where it changes, and the word the label holds is written as `triggerLabel` when
 // it is not the block's own default. The face carries two more things the draft decides: which side the bars sit on
 // (`triggerIconPosition`: before when the draft draws the bars ahead of the word at every width it draws both) and the width of
-// the bars' box (`burgerIconWidth`, written at each width the draft's box is not the width the block paints it at: Eye Care's is
-// 22px, the block's 24px).
+// the bars' box (`burgerIconWidth`, written at each width the draft's box is not the width the block paints it at: a draft's can be
+// 22px where the block's is 24px).
 //
 // The three parts are read as the nav's own slots (`.sgs-nav-bar-menu__burger`, `__burger-icon`, `__burger-text`): a part is drawn
 // at a width when its read has a box with width. A width the button is not drawn at (the bar shows instead) says nothing and
