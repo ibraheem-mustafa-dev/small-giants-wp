@@ -7876,6 +7876,15 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "priceRowMargin",
+      "fields": {
+        "css_property": "margin",
+        "css_layer": "OUTER",
+        "css_element": "price-row"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "rrpChipFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -41811,6 +41820,15 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "cartActionsGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "cart-actions"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "galleryStickerBackgroundColour",
       "fields": {
         "css_property": "background",
@@ -42073,6 +42091,22 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickerGroupGap",
+      "fields": {
+        "css_property": "margin-top",
+        "css_element": "picker-group"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickerLabelGap",
+      "fields": {
+        "css_property": "margin-bottom",
+        "css_element": "picker-label-row"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickerPillBackgroundColour",
       "fields": {
         "css_property": "background-color",
@@ -42101,10 +42135,27 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickerPillFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "picker-pill"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickerPillFontWeight",
       "fields": {
         "css_property": "font-weight",
         "css_element": "pick-pill-look"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickerPillGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "picker-options"
       }
     },
     {
