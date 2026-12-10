@@ -57,6 +57,7 @@ import { restRotateWrites, restTurnsUnplaced, unplacedMessage } from './lib/fill
 import { stickyHeaderWrites } from './lib/fill-header-sticky.mjs';
 import { megaAlignWrites } from './lib/fill-mega-align.mjs';
 import { HOST_FILE, hostSurfaceKey, savedHostPaint, hostPaintFor } from './lib/fill-host-paint.mjs';
+import { burgerTriggerWrites } from './lib/fill-burger-trigger.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
 import { motionWrites } from './lib/fill-motion.mjs';
 import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
@@ -90,7 +91,7 @@ import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
 import { fillReadsSetting, partLookModeWrites } from './lib/fill-part-look-modes.mjs';
 import { shopPartTargets } from './lib/fill-shop-targets.mjs';
-import { blockSchema } from './lib/resolve.mjs';
+import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
 import { loadMotionSchema } from './lib/motion-schema.mjs';
 import { sweepSteps } from './lib/fill-values.mjs';
@@ -495,6 +496,20 @@ export async function fillSurface( o ) {
 		const megaAlign = megaAlignWrites( { nodes, flat, refOf, reads, facts, rootComponent: intakeParts.rootComponent, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
 		result.writes.push( ...megaAlign.writes );
 		result.notes.push( ...megaAlign.notes );
+		// A header menu's button face (icon, word or both) per width, and its word, from what the draft's button draws (lib/fill-burger-trigger.mjs).
+		const triggerFace = burgerTriggerWrites( { nodes, flat, refOf, reads, paintedWidthOf: ( rec, part, w ) => {
+			const n = parseFloat( defaultPaint( nodeCal( rec.name, rec ), part.slot, 'width', ( x, y ) => LOOSE( x ) === LOOSE( y ) )[ w ] );
+			return Number.isFinite( n ) ? n : undefined;
+		}, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => {
+			const row = db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a );
+			try {
+				return row ? JSON.parse( row.default_value ) : undefined;
+			} catch {
+				return undefined;
+			}
+		} } );
+		result.writes.push( ...triggerFace.writes );
+		result.notes.push( ...triggerFace.notes );
 		// The render's resting turn of an element (a still tilt, a tilt the draft sets by a template value) is its motion target's
 		// hover state restRotate, with the pivot as restOrigin, a repeated part's or a loop card's the list its copies' turns repeat
 		// (lib/fill-rest-rotate.mjs); motionSettled below settles its transform row.

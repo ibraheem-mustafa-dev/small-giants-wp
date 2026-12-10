@@ -1,0 +1,122 @@
+[
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "! drawn( at( parts.button ) )",
+		"replace": "false",
+		"why": "a width the button is not drawn at is read as a face"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "out[ w ] = modeOf( drawn( at( parts.icon ) ), drawn( at( parts.text ) ) );",
+		"replace": "out[ w ] = modeOf( drawn( at( parts.icon ) ), false );",
+		"why": "the word is never counted as drawn"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "if ( want !== inherited ) {",
+		"replace": "if ( true ) {",
+		"why": "every tier is named, not only the ones where the face changes"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "\t\tinherited = want;",
+		"replace": "\t\tinherited = base;",
+		"why": "a tier inherits the block default instead of the tier above"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "undefined === node.attributes?.[ TRIGGER_MODE ] ? tiersOf( byWidth, base ) : null",
+		"replace": "tiersOf( byWidth, base )",
+		"why": "an earlier pass's face is overwritten"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "words !== defaultOf( rec.name, TRIGGER_LABEL )",
+		"replace": "true",
+		"why": "the block's own default word is written as a setting"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "if ( ! parts.button || ! parts.icon ) {",
+		"replace": "if ( false ) {",
+		"why": "a menu with no button or icon part is read anyway"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "if ( ! declares( rec.name, TRIGGER_MODE ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a block without the setting is written to"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "text ? 'text' : 'icon' )",
+		"replace": "'icon' )",
+		"why": "a word without its bars is read as the bars"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "value: { desktop: base, ...tiers }",
+		"replace": "value: tiers",
+		"why": "the desktop tier is not concrete"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "const byWidth = modesByWidth( { reads, parts } );",
+		"replace": "const byWidth = {};",
+		"why": "no width is ever read"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "declares( rec.name, TRIGGER_LABEL ) && undefined === node.attributes?.[ TRIGGER_LABEL ] && parts.text",
+		"replace": "declares( rec.name, TRIGGER_LABEL ) && parts.text",
+		"why": "a label an earlier pass wrote is overwritten"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "both.every( ( [ i, t ] ) => i.rect.x < t.rect.x )",
+		"replace": "true",
+		"why": "the bars are put before the word whichever side the draft draws them"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "both.length && both.every",
+		"replace": "true || both.every",
+		"why": "the position is written with no width where both are drawn"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "'before' !== defaultOf( rec.name, ICON_POSITION )",
+		"replace": "false",
+		"why": "a block whose default is already before is written to anyway"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "undefined === node.attributes?.[ ICON_POSITION ] && parts.text",
+		"replace": "parts.text",
+		"why": "a position an earlier pass wrote is overwritten"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "Math.abs( icon.rect.w - painted ) > PX_TOL",
+		"replace": "true",
+		"why": "the bars' box width is written where it equals the block's paint"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "undefined !== painted && ",
+		"replace": "",
+		"why": "a width the calibration does not hold is written"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "value[ tier ] = `${ Math.round( icon.rect.w * 100 ) / 100 }px`;",
+		"replace": "value[ tier ] = '24px';",
+		"why": "the written width is not the draft's"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "undefined === node.attributes?.[ ICON_WIDTH ] ) {",
+		"replace": "true ) {",
+		"why": "a width an earlier pass wrote is overwritten"
+	}
+]
