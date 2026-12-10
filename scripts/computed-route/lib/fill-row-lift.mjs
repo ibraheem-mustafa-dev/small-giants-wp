@@ -12,6 +12,7 @@ import { setAttr, refOf } from './tree.mjs';
 import { LOOSE } from './resolve.mjs';
 import { ROW_GLYPH_SLOT } from './fill-skeleton.mjs';
 import { ownedCopy } from './fill-prop.mjs';
+import { placeSharedBox } from './fill-shared-box.mjs';
 
 const json = ( v ) => JSON.stringify( v );
 const freshOut = () => ( { writes: [], unmapped: [], notes: [], handover: [], spacing: [], fluid: [], held: [], unread: [], settled: [] } );
@@ -245,4 +246,9 @@ function liftChildren( st, rowRec, copies, held, { fillElement, snapsOf } ) {
 	}
 	st.out.unmapped.push( ...rows.values() );
 	( st.out.settled ??= [] ).push( ...settledRows.values() );
+	// A shape the draft draws as the same box as the icon's root takes that size through the shape's own setting.
+	for ( const c of copies ) {
+		const childCal = st.calFor( c.name, c );
+		childCal && placeSharedBox( st, c, refOf( st.flat[ c.index ] ), childCal );
+	}
 }

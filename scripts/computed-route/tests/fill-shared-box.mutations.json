@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "placed.push( ...placeSharedBox( st, rec, ref, cal ) );",
+		"replace": "",
+		"why": "a standalone icon's shape never takes the root's size"
+	},
+	{
+		"file": "lib/fill-row-lift.mjs",
+		"find": "childCal && placeSharedBox( st, c, refOf( st.flat[ c.index ] ), childCal );",
+		"replace": "",
+		"why": "a row child's shape never takes the root's size"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "if ( fills( node ) && drawn.every(",
+		"replace": "if ( drawn.every(",
+		"why": "a block whose child sizing is not fill takes a shape width 100% that resolves against the glyph"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "if ( fills( node ) && drawn.every( ( w ) => LEFT_TO_LAYOUT.test( declared( w, 'width' ) ) ) ) {",
+		"replace": "if ( fills( node ) ) {",
+		"why": "a width the draft declares is overwritten with 100%"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "const steady = first && lengths.every( ( l ) => l && l.prop === first.prop && l.value === first.value );",
+		"replace": "const steady = Boolean( first );",
+		"why": "a minimum that differs by width is written as the first width's value"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "drawn.every( ( w ) => Math.abs( st.reads.widths[ w ][ root.id ].rect.h - first.value ) <= PX_TOL ) && put(",
+		"replace": "put(",
+		"why": "a minimum content raised is written as the box's height"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "if ( undefined !== blockSchema( rec.name )?.[ linked ] ) {",
+		"replace": "if ( false ) {",
+		"why": "the height is written but ignored while the link switch is on"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "st.out.unmapped = st.out.unmapped.filter( ( u ) => ! ( u.node === ref && '' === ( u.slot ?? '' ) && first.prop === u.property ) );",
+		"replace": "",
+		"why": "the min-height row stays for Custom CSS beside the shape height"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "|| overwrites( node, res ) ) {",
+		"replace": ") {",
+		"why": "a size the tree already holds on the same axis is written over"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "&& calSameBox( cal, '', home ) ) {",
+		"replace": ") {",
+		"why": "a shape that is not the root's box takes the root's size"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "props.includes( 'width' ) && props.includes( 'height' ) && ",
+		"replace": "",
+		"why": "a setting that paints only one axis of a part is taken for the part's size"
+	}
+]

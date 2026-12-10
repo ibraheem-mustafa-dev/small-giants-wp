@@ -24,6 +24,7 @@ import { fillVisibleCount } from './fill-visible-count.mjs';
 import { scrollRow } from './fill-scroll-row.mjs';
 import { placeCapped } from './fill-capped-place.mjs';
 import { placeStretched } from './fill-stretched-width.mjs';
+import { placeSharedBox } from './fill-shared-box.mjs';
 import { soleAxis } from './fill-sole-axis.mjs';
 import { crossStart } from './fill-cross-start.mjs';
 import { lookValues } from './fill-look-values.mjs';
@@ -364,6 +365,8 @@ export function fillTree( opts ) {
 		const placed = placeCapped( st, rec, ref, cal );
 		// A box the draft stretches across its column where the block sizes itself to its content (lib/fill-stretched-width.mjs).
 		placed.push( ...placeStretched( st, rec, ref, cal ) );
+		// A part the draft draws as the same box as the root takes the size through its own setting (lib/fill-shared-box.mjs).
+		placed.push( ...placeSharedBox( st, rec, ref, cal ) );
 		// A one-item flex row the block draws as a column (lib/fill-sole-axis.mjs).
 		placed.push( ...soleAxis( st, rec, ref, cal ) );
 		// The content band no finder reads: its width from the draft's render (lib/fill-band.mjs).
