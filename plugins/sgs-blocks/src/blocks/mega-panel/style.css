@@ -247,8 +247,11 @@
 	display: flex;
 	align-items: flex-start;
 	gap: 13px;
-	padding: 11px 12px;
 	border-radius: 13px;
+}
+/* The preset's item padding is a :where() rule so an icon-list's own item padding setting wins by specificity. */
+:where( .wp-block-sgs-mega-panel[ data-mega-style='columns' ] ) .sgs-icon-list__item {
+	padding: 11px 12px;
 }
 /* itemPaddingShiftHover (M-21) — editor-canvas mirror of render.php's own
    rule; `--sgs-mm-item-padding-shift` is set by edit.js from the live
@@ -324,8 +327,11 @@
 	display: flex;
 	align-items: flex-start;
 	gap: 13px;
-	padding: 0;
 	border-radius: 0;
+}
+/* The preset's item padding is a :where() rule so an icon-list's own item padding setting wins by specificity. */
+:where( .wp-block-sgs-mega-panel[ data-mega-style='cards' ] ) .sgs-icon-list__item {
+	padding: 0;
 }
 /* itemPaddingShiftHover (M-21) — see the `columns` style's own comment above. */
 .wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__item:hover,
@@ -351,8 +357,11 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 15px 14px;
 	border-radius: 14px;
+}
+/* The preset's item padding is a :where() rule so an icon-list's own item padding setting wins by specificity. */
+:where( .wp-block-sgs-mega-panel[ data-mega-style='minimal' ] ) .sgs-icon-list__item {
+	padding: 15px 14px;
 }
 /* itemPaddingShiftHover (M-21) — see the `columns` style's own comment above. */
 .wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:hover,

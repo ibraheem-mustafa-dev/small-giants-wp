@@ -214,6 +214,9 @@ $style_crd   = $root_sel . '[data-mega-style="cards"]';
 $style_min   = $root_sel . '[data-mega-style="minimal"]';
 $rel_content   = ' .sgs-mega-panel__content';
 $rel_group     = ' .sgs-mega-group';
+// The preset's item padding prints in its own :where() rule (0,1,0), never in the rule above it: an icon-list's own item
+// padding setting (itemPaddingBlock, a scoped rule of 0,3,0) then wins by specificity, not by print order, and the panel
+// still pads an icon-list that sets none.
 $rel_item      = ' .sgs-mega-group .sgs-icon-list__item';
 $rel_icon      = ' .sgs-mega-group .sgs-icon-list__icon';
 // `media-cards`/`brands` content: a `sgs/card-grid` child sitting as a flat
@@ -534,7 +537,8 @@ $css .= $style_col . $rel_content . '{display:flex;flex-wrap:wrap;}';
 // the scoped rule (it has no sizing setting of its own to yield to).
 $css .= ':where(' . $style_col . ')' . $rel_group . '{flex:1 1 200px;min-width:0;}';
 $css .= $style_col . $rel_card_grid . '{flex:1 1 200px;min-width:0;}';
-$css .= $style_col . $rel_item . '{display:flex;align-items:flex-start;gap:13px;padding:11px 12px;border-radius:13px;}';
+$css .= $style_col . $rel_item . '{display:flex;align-items:flex-start;gap:13px;border-radius:13px;}';
+$css .= ':where(' . $style_col . $rel_group . ') .sgs-icon-list__item{padding:11px 12px;}';
 if ( '' !== $item_padding_shift ) {
 	$css .= sgs_hover_state_rules( $style_col . $rel_item, 'padding-inline-start:calc(12px + ' . $item_padding_shift . ')', ':focus-within' );
 }
@@ -543,7 +547,8 @@ $css .= $style_col . $rel_icon . '{width:34px;height:34px;border-radius:10px;bac
 // -- cards -----------------------------------------------------------------
 $css .= $style_crd . $rel_content . '{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;}';
 $css .= $style_crd . $rel_group . '{padding:17px;border-radius:15px;border:1px solid var(--sgs-mm-panel-border);border-color:var(--sgs-mm-group-border-resting, var(--sgs-mm-panel-border));background-color:var(--sgs-mm-card);}';
-$css .= $style_crd . $rel_item . '{display:flex;align-items:flex-start;gap:13px;padding:0;border-radius:0;}';
+$css .= $style_crd . $rel_item . '{display:flex;align-items:flex-start;gap:13px;border-radius:0;}';
+$css .= ':where(' . $style_crd . $rel_group . ') .sgs-icon-list__item{padding:0;}';
 if ( '' !== $item_padding_shift ) {
 	$css .= sgs_hover_state_rules( $style_crd . $rel_item, 'padding-inline-start:calc(0px + ' . $item_padding_shift . ')', ':focus-within' );
 }
@@ -674,7 +679,8 @@ $css .= sgs_border_ring_tiers_css( $style_crd . $rel_group . ':has(:focus-visibl
 
 // -- minimal -------------------------------------------------------------
 $css .= $style_min . $rel_content . '{display:flex;flex-direction:column;gap:2px;}';
-$css .= $style_min . $rel_item . '{display:flex;align-items:center;justify-content:space-between;padding:15px 14px;border-radius:14px;}';
+$css .= $style_min . $rel_item . '{display:flex;align-items:center;justify-content:space-between;border-radius:14px;}';
+$css .= ':where(' . $style_min . $rel_group . ') .sgs-icon-list__item{padding:15px 14px;}';
 if ( '' !== $item_padding_shift ) {
 	$css .= sgs_hover_state_rules( $style_min . $rel_item, 'padding-inline-start:calc(14px + ' . $item_padding_shift . ')', ':focus-within' );
 }
