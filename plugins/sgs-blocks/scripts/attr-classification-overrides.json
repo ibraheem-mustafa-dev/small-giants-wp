@@ -6666,6 +6666,46 @@
 			"_why": "2026-09-30 (deploy gate, orphan_unclassified). plain | bubble: chooses how the pill shows its count (a markup/class variant), not a CSS value."
 		},
 		{
+			"slug": "sgs/buybox",
+			"attr": "priceFontFamily",
+			"fields": {
+				"css_element": "price"
+			},
+			"_why": "2026-12-10. The current-price figure's own type setting: render.php scopes it to .buybox__price--current, the part the shop look reads as `price` (sgs/product-card's priceFont* and sgs/pricing-table's name theirs `price` the same way). The classifier leaves css_element empty because the rule is written by sgs_typography_css_rule() with a prefix, not from an element manifest entry."
+		},
+		{
+			"slug": "sgs/buybox",
+			"attr": "priceFontSize",
+			"fields": {
+				"css_element": "price"
+			},
+			"_why": "2026-12-10. The current-price figure's own type setting: render.php scopes it to .buybox__price--current, the part the shop look reads as `price` (sgs/product-card's priceFont* and sgs/pricing-table's name theirs `price` the same way). The classifier leaves css_element empty because the rule is written by sgs_typography_css_rule() with a prefix, not from an element manifest entry."
+		},
+		{
+			"slug": "sgs/buybox",
+			"attr": "priceFontWeight",
+			"fields": {
+				"css_element": "price"
+			},
+			"_why": "2026-12-10. The current-price figure's own type setting: render.php scopes it to .buybox__price--current, the part the shop look reads as `price` (sgs/product-card's priceFont* and sgs/pricing-table's name theirs `price` the same way). The classifier leaves css_element empty because the rule is written by sgs_typography_css_rule() with a prefix, not from an element manifest entry."
+		},
+		{
+			"slug": "sgs/buybox",
+			"attr": "priceLineHeight",
+			"fields": {
+				"css_element": "price"
+			},
+			"_why": "2026-12-10. The current-price figure's own type setting: render.php scopes it to .buybox__price--current, the part the shop look reads as `price` (sgs/product-card's priceFont* and sgs/pricing-table's name theirs `price` the same way). The classifier leaves css_element empty because the rule is written by sgs_typography_css_rule() with a prefix, not from an element manifest entry."
+		},
+		{
+			"slug": "sgs/buybox",
+			"attr": "cartActionsLayout",
+			"fields": {
+				"role": "select-from-enum"
+			},
+			"_why": "2026-12-10. row | stacked: chooses a class variant on the kept Add to Cart and flow opener wrapper (render.php reads it into the markup, style.css holds the layout), not a CSS value an element manifest could claim. Role mirrors sgs/cart.panelActionsLayout."
+		},
+		{
 			"slug": "sgs/cart",
 			"attr": "panelActionsLayout",
 			"fields": {

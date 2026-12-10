@@ -61,7 +61,7 @@
     },
     "parts": {
       "_comment": "Every BEM part with a literal look and no setting, keyed file::symbol::part.",
-      "ceiling": 256,
+      "ceiling": 254,
       "entries": {
         "plugins/sgs-blocks/src/blocks/accordion/style.css::(file)::chevron": 1,
         "plugins/sgs-blocks/src/blocks/accordion/style.css::(file)::icon-close": 1,
@@ -114,7 +114,6 @@
         "plugins/sgs-blocks/src/blocks/buybox/configurator.css::(file)::swatch": 1,
         "plugins/sgs-blocks/src/blocks/buybox/configurator.css::(file)::term-badge": 1,
         "plugins/sgs-blocks/src/blocks/buybox/configurator.css::(file)::undo": 1,
-        "plugins/sgs-blocks/src/blocks/buybox/style.css::(file)::bar-price": 1,
         "plugins/sgs-blocks/src/blocks/buybox/style.css::(file)::media": 1,
         "plugins/sgs-blocks/src/blocks/buybox/style.css::(file)::note-count": 1,
         "plugins/sgs-blocks/src/blocks/buybox/style.css::(file)::note-error": 1,
@@ -124,7 +123,6 @@
         "plugins/sgs-blocks/src/blocks/buybox/style.css::(file)::notify-email": 1,
         "plugins/sgs-blocks/src/blocks/buybox/style.css::(file)::pack": 1,
         "plugins/sgs-blocks/src/blocks/buybox/style.css::(file)::per-unit": 1,
-        "plugins/sgs-blocks/src/blocks/buybox/style.css::(file)::price-note": 1,
         "plugins/sgs-blocks/src/blocks/buybox/style.css::(file)::row": 1,
         "plugins/sgs-blocks/src/blocks/card-grid/style.css::(file)::image-placeholder": 1,
         "plugins/sgs-blocks/src/blocks/cart/style.css::(file)::item-add-options": 1,
@@ -323,7 +321,7 @@
     },
     "unmapped": {
       "_comment": "Every look-role attribute the database cannot place (sgs/<block>::<attribute>) and every visitor-visible word no attribute shares a stem with (file::symbol::word).",
-      "ceiling": 708,
+      "ceiling": 702,
       "entries": {
         "plugins/sgs-blocks/includes/choice-flow-footer.php::sgs_choice_flow_footer_html::Back": 1,
         "plugins/sgs-blocks/includes/choice-flow-summary.php::sgs_choice_flow_summary_panel_html::Total": 1,
@@ -410,12 +408,6 @@
         "sgs/buybox::previewBorderStyle": 1,
         "sgs/buybox::previewFit": 1,
         "sgs/buybox::previewShape": 1,
-        "sgs/buybox::priceFontFamily": 1,
-        "sgs/buybox::priceFontSize": 1,
-        "sgs/buybox::priceFontSizeUnit": 1,
-        "sgs/buybox::priceFontWeight": 1,
-        "sgs/buybox::priceLineHeight": 1,
-        "sgs/buybox::priceLineHeightUnit": 1,
         "sgs/buybox::thumbFit": 1,
         "sgs/buybox::thumbShape": 1,
         "sgs/card-grid::columns": 1,

@@ -102,6 +102,22 @@ final class BuyboxKeepFlowTest extends TestCase {
 		$this->assertSame( self::render( array( 'keepAddToCartWithFlow' => true ), true, self::SIMPLE ), self::render( array( 'keepAddToCartWithFlow' => true, 'openerBeforeAddToCart' => false ), true, self::SIMPLE ) );
 	}
 
+	public function test_stacked_layout_adds_one_modifier_to_the_kept_wrapper_and_changes_nothing_else(): void {
+		$stacked = self::render( array( 'keepAddToCartWithFlow' => true, 'cartActionsLayout' => 'stacked' ) );
+		$this->assertSame( 1, substr_count( $stacked, 'sgs-buybox__cart-actions--stacked' ), 'one modifier' );
+		$this->assertMatchesRegularExpression( '#class="sgs-buybox__cart-actions sgs-buybox__cart-actions--with-flow sgs-buybox__cart-actions--stacked">#', $stacked );
+		$this->assertSame( self::render( array( 'keepAddToCartWithFlow' => true ) ), str_replace( ' sgs-buybox__cart-actions--stacked', '', $stacked ), 'the modifier is the only difference' );
+		$this->assertStringNotContainsString( ' style="', substr( $stacked, (int) strpos( $stacked, 'sgs-buybox__cart-actions--stacked' ), 400 ), 'no inline style' );
+	}
+
+	public function test_row_layout_and_an_unknown_value_render_as_before_and_stacked_does_nothing_without_the_keep_setting(): void {
+		$base = self::render( array( 'keepAddToCartWithFlow' => true ) );
+		$this->assertSame( $base, self::render( array( 'keepAddToCartWithFlow' => true, 'cartActionsLayout' => 'row' ) ) );
+		$this->assertSame( $base, self::render( array( 'keepAddToCartWithFlow' => true, 'cartActionsLayout' => 'sideways' ) ), 'an unknown value is the default' );
+		$this->assertSame( self::render( array() ), self::render( array( 'cartActionsLayout' => 'stacked' ) ), 'no kept Add to Cart: nothing to stack' );
+		$this->assertSame( self::render( array( 'keepAddToCartWithFlow' => true ), true, self::SIMPLE ), self::render( array( 'keepAddToCartWithFlow' => true, 'cartActionsLayout' => 'row' ), true, self::SIMPLE ) );
+	}
+
 	public function test_on_without_a_linked_flow_renders_as_without_the_setting(): void {
 		$this->assertSame( self::render( array(), false ), self::render( array( 'keepAddToCartWithFlow' => true ), false ) );
 	}

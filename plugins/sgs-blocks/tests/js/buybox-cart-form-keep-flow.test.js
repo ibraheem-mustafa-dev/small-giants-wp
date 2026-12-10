@@ -26,6 +26,14 @@ describe( 'cartFormMock keeps the opener under the same conditions as render.php
 		expect( order( { openerBeforeAddToCart: false } ) ).toEqual( [ 'buybox__cart-form', 'buybox__cart-form buybox__cart-form--modal' ] );
 	} );
 
+	it( 'stacks the two buttons with cartActionsLayout stacked, as render.php prints it, and leaves side by side as it was', () => {
+		const wrapper = ( attributes ) =>
+			cartFormMock( { attributes: { keepAddToCartWithFlow: true, ...attributes }, cartVariant: '', cartStyle: {} } ).props.className;
+		expect( wrapper( { cartActionsLayout: 'stacked' } ) ).toBe( `${ WRAPPER } sgs-buybox__cart-actions--stacked` );
+		expect( wrapper( { cartActionsLayout: 'row' } ) ).toBe( WRAPPER );
+		expect( wrapper( {} ) ).toBe( WRAPPER );
+	} );
+
 	it( 'draws a placeholder note in the note colour when openerNoteColour is set, and none otherwise', () => {
 		const opener = ( attributes, noteColour ) =>
 			cartFormMock( { attributes: { keepAddToCartWithFlow: true, ...attributes }, cartVariant: '', cartStyle: {}, noteColour } ).props.children[ 1 ].props.children;

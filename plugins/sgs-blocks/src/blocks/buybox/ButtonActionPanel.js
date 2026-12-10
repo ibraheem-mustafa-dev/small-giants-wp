@@ -26,6 +26,7 @@ export default function ButtonActionPanel( { attributes, setAttributes } ) {
 		addToCartModalId,
 		keepAddToCartWithFlow,
 		openerBeforeAddToCart,
+		cartActionsLayout,
 	} = attributes;
 
 	return (
@@ -100,6 +101,34 @@ export default function ButtonActionPanel( { attributes, setAttributes } ) {
 						) }
 						__nextHasNoMarginBottom
 					/>
+				) }
+				{ keepAddToCartWithFlow && (
+					<ToggleGroupControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						isBlock
+						label={ __(
+							'Add to Cart and the flow button sit',
+							'sgs-blocks'
+						) }
+						help={ __(
+							'Side by side wraps when the column is narrow. Stacked puts each button the full width of the column, one above the other, in that order for keyboard and screen reader users too.',
+							'sgs-blocks'
+						) }
+						value={ cartActionsLayout || 'row' }
+						onChange={ ( val ) =>
+							setAttributes( { cartActionsLayout: val } )
+						}
+					>
+						<ToggleGroupControlOption
+							value="row"
+							label={ __( 'Side by side', 'sgs-blocks' ) }
+						/>
+						<ToggleGroupControlOption
+							value="stacked"
+							label={ __( 'Stacked', 'sgs-blocks' ) }
+						/>
+					</ToggleGroupControl>
 				) }
 				<SelectControl
 					label={ __(

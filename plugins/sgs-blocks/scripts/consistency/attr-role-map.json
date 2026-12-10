@@ -2475,6 +2475,7 @@
     "sgs/buybox::borderWidth": "visual",
     "sgs/buybox::buyboxLayout": "layout",
     "sgs/buybox::buyboxProductId": "enum-class-probe",
+    "sgs/buybox::cartActionsLayout": "select-from-enum",
     "sgs/buybox::decoyEnabled": "boolean-visibility",
     "sgs/buybox::dragMomentum": "behaviour",
     "sgs/buybox::dragToScroll": "behaviour",

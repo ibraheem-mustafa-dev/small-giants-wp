@@ -177,6 +177,17 @@
 	min-width: 0;
 }
 
+/* cartActionsLayout "stacked": the two buttons one above the other, each the full width of the column. */
+.sgs-buybox__cart-actions--with-flow.sgs-buybox__cart-actions--stacked {
+	flex-direction: column;
+	flex-wrap: nowrap;
+}
+
+.sgs-buybox__cart-actions--with-flow.sgs-buybox__cart-actions--stacked > * {
+	flex: 0 0 auto;
+	width: 100%;
+}
+
 /* Express payment buttons (Apple Pay, Google Pay) under the form. The wrapper keeps its size while inert, so the buttons
    returning when the choices are complete moves nothing; the payment plugin lays out its own buttons inside. */
 .sgs-buybox .sgs-buybox__express {

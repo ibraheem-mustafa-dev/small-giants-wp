@@ -98,7 +98,13 @@ export function cartFormMock( {
 	);
 	// openerBeforeAddToCart: the opener first, as render.php prints it.
 	return (
-		<div className="sgs-buybox__cart-actions sgs-buybox__cart-actions--with-flow">
+		<div
+			className={ `sgs-buybox__cart-actions sgs-buybox__cart-actions--with-flow${
+				'stacked' === attributes.cartActionsLayout
+					? ' sgs-buybox__cart-actions--stacked'
+					: ''
+			}` }
+		>
 			{ attributes.openerBeforeAddToCart ? opener : form }
 			{ attributes.openerBeforeAddToCart ? form : opener }
 		</div>

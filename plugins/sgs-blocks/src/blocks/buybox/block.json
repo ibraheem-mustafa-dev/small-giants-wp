@@ -1384,6 +1384,15 @@
 			"default": false,
 			"description": "With keepAddToCartWithFlow on: the flow's opener comes before Add to Cart instead of after it, in the page's markup as well as on screen, so keyboard and reading order match what is seen. Off (default): the opener follows Add to Cart. Does nothing where the keep setting does nothing (Spec 43 FR-43-25)."
 		},
+		"cartActionsLayout": {
+			"type": "string",
+			"default": "row",
+			"enum": [
+				"row",
+				"stacked"
+			],
+			"description": "With keepAddToCartWithFlow on: 'row' (default) puts Add to Cart and the flow's opener side by side, wrapping when the column is narrow. 'stacked' puts them one above the other, each the full width of the column, in the same order for keyboard and screen reader users. Does nothing where the keep setting does nothing."
+		},
 		"buyboxProductId": {
 			"type": "integer",
 			"default": 0,

@@ -1686,9 +1686,9 @@ if ( $buybox_side_cart ) {
 		// and leaves the notify-me form as the offered action instead of a dead
 		// control.
 		// keepAddToCartWithFlow: the form and the flow's opener sit in one wrapper, the opener after the form, or before it with
-		// openerBeforeAddToCart.
+		// openerBeforeAddToCart. cartActionsLayout 'stacked' puts them one above the other.
 		if ( $buybox_keep_flow ) {
-			echo '<div class="sgs-buybox__cart-actions sgs-buybox__cart-actions--with-flow">';
+			echo '<div class="sgs-buybox__cart-actions sgs-buybox__cart-actions--with-flow' . ( 'stacked' === ( $attributes['cartActionsLayout'] ?? 'row' ) ? ' sgs-buybox__cart-actions--stacked' : '' ) . '">';
 			if ( $buybox_opener_first ) {
 				echo sgs_buybox_flow_opener_html( $buybox_linked_flow_post, $add_to_cart_style_class, $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes every value.
 			}
