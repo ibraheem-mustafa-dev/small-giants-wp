@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/site-targets.mjs",
-		"find": "return { ...entry, envFile: t.envFile, envKey: t.envKey, site };",
-		"replace": "return { ...entry, site };",
+		"find": "return { ...placed, envFile: t.envFile, envKey: t.envKey, site };",
+		"replace": "return { ...placed, site };",
 		"why": "the copy's login is not taken"
 	},
 	{

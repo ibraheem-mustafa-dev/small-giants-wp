@@ -34,12 +34,13 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	const s = JSON.parse( fs.readFileSync( path.join( buildDir, 'surfaces.json' ), 'utf8' ) )[ surface ];
 	// --site moves the surface to another copy of its site (the same guard as Solve's: a site that does not share the surface's post ids is refused).
 	const targets = readTargets();
-	const { envFile, envKey } = surfaceOnSite( s, flag( '--site' ), targets );
+	const placed = surfaceOnSite( s, flag( '--site' ), targets, { client } );
+	const { envFile, envKey } = placed;
 	const target = { envFile, envKey };
 	const origin = readEnv( secretsPath( target.envFile, REPO ) )[ `WP_URL_${ target.envKey }` ].replace( /\/+$/, '' );
 	const walkerCfg = retargetLive( ( await import( pathToFileURL( path.join( buildDir, s.walkerFull || s.walker ) ).href ) ).default, origin );
 	const report = JSON.parse( fs.readFileSync( path.join( runDir, 'solve-report.json' ), 'utf8' ) );
-	const trial = await openTrial( { envFile: target.envFile, envKey: target.envKey, walkerCfg, target: s.target } );
+	const trial = await openTrial( { envFile: target.envFile, envKey: target.envKey, walkerCfg, target: placed.target } );
 	let results;
 	try {
 		results = await trial.round( candidatesOf( report.writes || [], round ), draftBoxes( runDir, widths ), widths );

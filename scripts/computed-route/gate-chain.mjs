@@ -234,7 +234,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	// and its address for the live probes, which SGS_LIVE_ORIGIN carries to the walker.
 	const site = flag( '--site' );
 	const targets = site ? readTargets() : null;
-	const surfaces = surfacesFile ? surfacesOnSite( JSON.parse( fs.readFileSync( surfacesFile, 'utf8' ) ), site, targets ) : null;
+	const surfaces = surfacesFile ? surfacesOnSite( JSON.parse( fs.readFileSync( surfacesFile, 'utf8' ) ), site, targets, { only: [ report.surface ], client } ) : null;
 	site && ( process.env.SGS_LIVE_ORIGIN = liveOrigin( site, targets ) );
 	const ctx = buildContext( { report, walk, surfaces, surface: report.surface, client, probes, db: openDb(), intakeFile: client ? path.join( REPO, 'sites', client, 'build', 'intake', 'intake.json' ) : null, treeFile: flag( '--tree' ) } );
 	const out = [];

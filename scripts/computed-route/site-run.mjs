@@ -18,6 +18,7 @@
 // is recorded as the site build records its own copies; a page whose template has a shell builds only what sits below it.
 // A built header, footer or drawer (a page-map layout row) becomes its area's active layout, whatever the pointer named
 // before (lib/site-run-layout.mjs, FR-48-55); a run whose `--only` leaves it out changes no pointer.
+// A layout surface's post is the site's own, never the id surfaces.json recorded on another copy (lib/layout-posts.mjs, FR-48-55): prepareSite resolves it.
 //   node scripts/computed-route/site-run.mjs <client> --site <target> [--only a,b]
 //        [--stages inventory,propose,fill,build,solve,apply,shop-look,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
 //        [--fresh-draft] [--no-copies] [--strict] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]
@@ -99,6 +100,7 @@ import { rowKey, treeHash } from './lib/site-build-map.mjs';
 import { buildThenMarkPost, contentMarked, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
+import { layoutRowsOnSite } from './lib/layout-posts.mjs';
 import { pointAfterBuild } from './lib/site-run-layout.mjs';
 import { removeStaleTemplates } from './lib/site-run-stale-templates.mjs';
 import { flowTreeFile, writeFlowTree } from './lib/site-run-flow-tree.mjs';
@@ -137,6 +139,9 @@ import { commitOf, exclusiveQueue, recordedRun } from './lib/site-run-timing.mjs
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'solve', 'apply', 'shop-look', 'walk' ];
+// The stages that open, write or read a surface's post on the site (the others read the draft alone): only a run with one of them needs a
+// layout surface's post to exist on the site.
+export const POST_STAGES = [ 'build', 'solve', 'apply', 'shop-look', 'walk', 'verify' ];
 // The stages a run takes only when --stages names them: verify (tools/clone-ledger.mjs reads the built page against the draft
 // and the run ledger file, after apply).
 const ASKED_STAGES = [ 'verify' ];
@@ -428,12 +433,15 @@ export function intakeInputsMissing( { client, build, stages, surfaces, keys, in
 // a scratch copy runs only from a worktree, and every surface entry moves onto the site (a site with other post ids throws).
 // Returns { surfaces, base, target }: the retargeted manifest, the live address of every page read or built (the site's own,
 // unless `liveOverride` is given) and the site's target.
-export function prepareSite( { site, surfaces, targets, repo, liveOverride = null } ) {
+// `only` is the run's --only list: a header, footer or drawer surface outside it keeps its committed id (nothing builds it), while one
+// inside it takes the site's own post or the run stops naming the row (lib/layout-posts.mjs). `layout` replaces the site read (tests);
+// `client` names the client in that message.
+export function prepareSite( { site, surfaces, targets, repo, liveOverride = null, only = null, layout = null, client } ) {
 	const target = targetOf( site, targets );
 	assertUnprotected( site, targets );
 	assertScratchRunPlace( site, repo );
 	return {
-		surfaces: surfacesOnSite( surfaces, site, targets ),
+		surfaces: surfacesOnSite( surfaces, site, targets, { only, layout, client } ),
 		base: liveOverride ? liveOverride.replace( /\/+$/, '' ) : siteUrl( target, repo ),
 		target,
 	};
@@ -470,8 +478,9 @@ async function siteRun( argv, openRecord ) {
 	// --fresh-draft: the walk reads the draft afresh instead of reusing the draft side an earlier run kept (lib/site-run-walk.mjs).
 	const freshDraft = argv.includes( '--fresh-draft' );
 	const build = path.join( REPO, 'sites', client, 'build' );
-	const { surfaces, base, target } = prepareSite( { site, surfaces: readJson( path.join( build, 'surfaces.json' ) ), targets: readTargets(), repo: REPO, liveOverride } );
-	const rows = readJson( path.join( build, 'page-map.json' ) );
+	const { surfaces, base, target } = prepareSite( { site, surfaces: readJson( path.join( build, 'surfaces.json' ) ), targets: readTargets(), repo: REPO, liveOverride, only, client, layout: stages.some( ( st ) => POST_STAGES.includes( st ) ) ? null : false } );
+	// A layout row's id is the post its surface now names on this site, so the row and its surface name one post (the active pointer, the openers).
+	const rows = layoutRowsOnSite( readJson( path.join( build, 'page-map.json' ) ), surfaces );
 	const intake = readJson( path.join( build, 'intake', 'intake.json' ) );
 	const withCopies = ! argv.includes( '--no-copies' );
 	const strict = argv.includes( '--strict' );

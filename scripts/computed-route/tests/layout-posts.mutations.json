@@ -1,0 +1,176 @@
+[
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "const marked = ofType.filter( ( p ) => p.rowKey === key );",
+		"replace": "const marked = [];",
+		"why": "the row key is ignored, so the stored id or the slug decides"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "const own = marked.find( ( p ) => p.id === row.id ) ?? ( 1 === marked.length ? marked[ 0 ] : null );",
+		"replace": "const own = marked[ 0 ];",
+		"why": "two posts with one key are not told apart by the stored id"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "const ofType = ( posts ?? [] ).filter( ( p ) => p.type === row.postType && 'trash' !== p.status );",
+		"replace": "const ofType = ( posts ?? [] ).filter( ( p ) => p.type === row.postType );",
+		"why": "a trashed post can be taken"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "const ofType = ( posts ?? [] ).filter( ( p ) => p.type === row.postType && 'trash' !== p.status );",
+		"replace": "const ofType = ( posts ?? [] ).filter( ( p ) => 'trash' !== p.status );",
+		"why": "a post of another type can be taken"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "const stored = Number.isInteger( row.id ) ? ofType.find( ( p ) => p.id === row.id && ! p.rowKey ) : null;",
+		"replace": "const stored = Number.isInteger( row.id ) ? ofType.find( ( p ) => p.id === row.id ) : null;",
+		"why": "the stored id is kept even when it carries another row's key"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "const stored = Number.isInteger( row.id ) ? ofType.find( ( p ) => p.id === row.id && ! p.rowKey ) : null;",
+		"replace": "const stored = null;",
+		"why": "an unmarked stored id is dropped"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "const slugged = ofType.filter( ( p ) => p.slug === row.slug && ! p.rowKey );",
+		"replace": "const slugged = [];",
+		"why": "no slug fallback"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "if ( 1 === slugged.length ) {",
+		"replace": "if ( slugged.length ) {",
+		"why": "two posts of one slug are taken as one"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "Build the layout on ${ site } first: node scripts/computed-route/site-build.mjs ${ client } --site ${ site }",
+		"replace": "Build the layout first",
+		"why": "the message does not name the command"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "if ( ! row || ! site || site === entry.site ) {",
+		"replace": "if ( ! row || ! site ) {",
+		"why": "the entry's own site is looked up too"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "if ( ! row || ! site || site === entry.site ) {",
+		"replace": "if ( ! site || site === entry.site ) {",
+		"why": "every entry, a page too, is looked up"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "...( entry.target && 'postId' in entry.target ? { target: { ...entry.target, postId: id } } : {} ),",
+		"replace": "",
+		"why": "the surfaces.json id is not replaced"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "...( 'postId' in entry ? { postId: id } : {} ),",
+		"replace": "",
+		"why": "apply's postId is not replaced"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "const line = out.split( /\\r?\\n/ ).find( ( l ) => l.startsWith( MARK ) );",
+		"replace": "const line = out.split( /\\r?\\n/ )[ 0 ];",
+		"why": "a notice before the answer breaks the read"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "if ( ! line ) {\n\t\tthrow new Error( `the layout posts could not be read from the site: ${ out.slice( 0, 200 ).trim() || 'no output' }` );\n\t}",
+		"replace": "if ( ! line ) {\n\t\treturn [];\n\t}",
+		"why": "a failed read is taken as a site with no layout"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "'post_status' => array( 'publish', 'draft', 'pending', 'private', 'future' )",
+		"replace": "'post_status' => array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' )",
+		"why": "trashed posts are listed"
+	},
+	{
+		"file": "lib/layout-posts.mjs",
+		"find": "Number.isInteger( entry?.target?.postId ) && row && ids.set( row.key, entry.target.postId );",
+		"replace": "",
+		"why": "rows keep the committed layout ids"
+	},
+	{
+		"file": "lib/site-targets.mjs",
+		"find": "const placed = false === layout ? entry : layoutEntryOnSite(",
+		"replace": "const placed = entry; void layoutEntryOnSite;  const unused = (",
+		"why": "surfaceOnSite never looks up the layout post"
+	},
+	{
+		"file": "lib/site-targets.mjs",
+		"find": "layout: only && ! only.includes( key ) ? false : layout, client",
+		"replace": "layout, client",
+		"why": "a layout surface outside the run is looked up and stops the run"
+	},
+	{
+		"file": "lib/site-targets.mjs",
+		"find": "layout: only && ! only.includes( key ) ? false : layout, client",
+		"replace": "layout: false, client",
+		"why": "no layout surface is looked up through the manifest"
+	},
+	{
+		"file": "lib/site-targets.mjs",
+		"find": "return { ...placed, envFile: t.envFile, envKey: t.envKey, site };",
+		"replace": "return { ...entry, envFile: t.envFile, envKey: t.envKey, site };",
+		"why": "the looked-up post is dropped"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "surfaces: surfacesOnSite( surfaces, site, targets, { only, layout, client } ),",
+		"replace": "surfaces: surfacesOnSite( surfaces, site, targets ),",
+		"why": "prepareSite does not look up the layout posts"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "export const POST_STAGES = [ 'build', 'solve', 'apply', 'shop-look', 'walk', 'verify' ];",
+		"replace": "export const POST_STAGES = [ 'build', 'solve', 'apply', 'shop-look', 'walk' ];",
+		"why": "the verify stage runs without its layout post"
+	},
+	{
+		"file": "apply.mjs",
+		"find": "const moved = surfaces.map( ( s ) => surfaceOnSite( s, named, targets, { layout, client } ) );",
+		"replace": "const moved = surfaces.map( ( s ) => surfaceOnSite( s, named, targets ) );",
+		"why": "apply writes the committed layout id"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "const surface = surfaceOnSite( s, site, targets, { layout, client } );",
+		"replace": "const surface = surfaceOnSite( s, site, targets );",
+		"why": "solve writes the committed layout id"
+	},
+	{
+		"file": "part-look.mjs",
+		"find": "const entry = own && site ? layoutEntryOnSite( own, site, { posts: () => layoutPostsOf( site, readTargets() ), client } ) : own;",
+		"replace": "const entry = own;",
+		"why": "part-look writes the committed header id"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "surfaces: { ...surfaces, [ surface ]: s } } );",
+		"replace": "surfaces } );",
+		"why": "solve refuses the post it was moved onto"
+	},
+	{
+		"file": "trial.mjs",
+		"find": "walkerCfg, target: placed.target } );",
+		"replace": "walkerCfg, target: s.target } );",
+		"why": "trial opens the committed layout id"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "const rows = layoutRowsOnSite( readJson( path.join( build, 'page-map.json' ) ), surfaces );",
+		"replace": "const rows = readJson( path.join( build, 'page-map.json' ) );",
+		"why": "the layout rows keep ids their surfaces no longer name"
+	}
+]

@@ -3,6 +3,8 @@
 //   - readTargets: the committed file merged with the gitignored calibration-targets.local.json beside it, where a scratch
 //     copy of a mirror is recorded (tools/scratch-target.mjs). A local entry never replaces a committed one.
 //   - surfaceOnSite, surfacesOnSite: a surface entry (or every entry) of surfaces.json retargeted to another copy of its site (same post ids), or a refusal.
+//     A header, footer or drawer entry takes the post of that copy itself (lib/layout-posts.mjs, read once per site and process): its
+//     committed id belongs to the copy the file was written on, and the layout posts of another copy are made again.
 //   - assertUnprotected: a site whose target carries `protected` is never written by a route run.
 //   - secretsOf: the secrets file and key of a site name, from its entry (envFile, envKey), else the `.claude/secrets/<name>.env`
 //     convention (a scratch copy of a mirror). Every reader of a site's logins goes through it, so a file name never has to match
@@ -13,6 +15,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { wpCommand } from './calibration-refs.mjs';
+import { layoutEntryOnSite, readLayoutPosts } from './layout-posts.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const TARGETS_FILE = path.join( HERE, '..', 'calibration-targets.json' );
@@ -67,10 +71,24 @@ export function recordSites( site, targets ) {
 // Whether two sites hold the same post ids (a mirror and its test site, two copies of one mirror).
 export const sharesIds = ( a, b, targets ) => idsRoot( a, targets ) === idsRoot( b, targets );
 
+const REPO = path.resolve( HERE, '..', '..', '..' );
+const layoutCache = new Map();
+
+// The layout posts (header, footer, drawer) `site` holds, read once per site and process, read only. `site` must be a target.
+export function layoutPostsOf( site, targets ) {
+	const target = targetOf( site, targets );
+	const key = `${ site }|${ target.pluginDir ?? '' }`;
+	layoutCache.has( key ) || layoutCache.set( key, readLayoutPosts( wpCommand( target, site, REPO, { readOnly: true } ) ) );
+	return layoutCache.get( key );
+}
+
 // A surface entry of surfaces.json on `site`: { ...entry, envFile, envKey, site } from that site's target. No site, or the
 // entry's own, returns the entry as it is. A site that does not share the entry's post ids throws: the build would write
-// whatever posts hold those ids there.
-export function surfaceOnSite( entry, site, targets ) {
+// whatever posts hold those ids there. A header, footer or drawer entry's post id is the site's own post (lib/layout-posts.mjs::
+// layoutEntryOnSite): it throws, naming the row, when the site holds none. `layout` replaces the site read (a list of the site's
+// layout posts, or a function returning it: tests; `false` leaves the layout id as it is, for an entry nothing builds); `client` names the
+// client in that message.
+export function surfaceOnSite( entry, site, targets, { layout = null, client } = {} ) {
 	if ( ! site || site === entry.site ) {
 		return entry;
 	}
@@ -81,13 +99,16 @@ export function surfaceOnSite( entry, site, targets ) {
 	if ( ! sharesIds( entry.site, site, targets ) ) {
 		throw new Error( `--site ${ site } does not share post ids with ${ entry.site }: this surface's post ids belong to ${ entry.site }, so a build on ${ site } would write other posts. Name a copy of ${ entry.site }` );
 	}
-	return { ...entry, envFile: t.envFile, envKey: t.envKey, site };
+	const placed = false === layout ? entry : layoutEntryOnSite( entry, site, { posts: layout ?? ( () => layoutPostsOf( site, targets ) ), client } );
+	return { ...placed, envFile: t.envFile, envKey: t.envKey, site };
 }
 
 // Every entry of a surfaces.json object on `site` (surfaceOnSite each): the whole manifest of a run, so no stage reads an entry's old site.
-// No site returns the object as it is; one entry that cannot be matched to the site's post ids throws before any stage runs.
-export function surfacesOnSite( surfaces, site, targets ) {
-	return site ? Object.fromEntries( Object.entries( surfaces ).map( ( [ key, entry ] ) => [ key, surfaceOnSite( entry, site, targets ) ] ) ) : surfaces;
+// No site returns the object as it is; one entry that cannot be matched to the site's post ids throws before any stage runs. `only` (a list
+// of keys) limits the layout post lookup, which throws for a layout the site lacks, to the surfaces the run builds: the others keep their
+// committed layout id and are not run. `layout`, `client`: see surfaceOnSite.
+export function surfacesOnSite( surfaces, site, targets, { only = null, layout = null, client } = {} ) {
+	return site ? Object.fromEntries( Object.entries( surfaces ).map( ( [ key, entry ] ) => [ key, surfaceOnSite( entry, site, targets, { layout: only && ! only.includes( key ) ? false : layout, client } ) ] ) ) : surfaces;
 }
 
 // A run that writes `site` stops when its target carries a `protected` reason. A site with no target carries none.

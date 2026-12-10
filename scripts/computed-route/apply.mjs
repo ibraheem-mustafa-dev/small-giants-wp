@@ -285,7 +285,7 @@ export function judge( ops, reads ) {
 // their post ids: surfaceOnSite refuses any other), else the first surface's own. It must be a local mirror or scratch copy and not
 // protected; a --write run on a scratch copy needs a worktree. With `named`, each walker config's live address moves to that site's
 // (the apply reads the live page there). Returns { site, surfaces }.
-export function applySite( { surfaces, named = null, targets, repo, write = false } ) {
+export function applySite( { surfaces, named = null, targets, repo, write = false, layout = null, client } ) {
 	const site = named ?? surfaces[ 0 ].site;
 	if ( ! /^local-/.test( site ) ) {
 		throw new Error( `${ site } is not a local mirror` );
@@ -295,7 +295,7 @@ export function applySite( { surfaces, named = null, targets, repo, write = fals
 	if ( ! named ) {
 		return { site, surfaces };
 	}
-	const moved = surfaces.map( ( s ) => surfaceOnSite( s, named, targets ) );
+	const moved = surfaces.map( ( s ) => surfaceOnSite( s, named, targets, { layout, client } ) );
 	const origin = siteUrl( targetOf( named, targets ), repo );
 	return { site, surfaces: moved.map( ( s, i ) => ( { ...s, cfg: surfaces[ i ].cfg?.live?.url ? retargetLive( surfaces[ i ].cfg, origin ) : surfaces[ i ].cfg } ) ) };
 }
@@ -325,7 +325,7 @@ async function main() {
 		throw new Error( `a pair record disagrees with the origin of the run that saved the post, nothing planned:\n${ staleRecords.join( '\n' ) }` );
 	}
 	// The site this run reads and writes (--site, else the first surface's): checked before anything is written.
-	const { site, surfaces } = applySite( { surfaces: loaded.surfaces, named: flag( '--site' ), targets: readTargets(), repo: REPO, write } );
+	const { site, surfaces } = applySite( { surfaces: loaded.surfaces, named: flag( '--site' ), targets: readTargets(), repo: REPO, write, client } );
 	fs.mkdirSync( outDir, { recursive: true } );
 	fs.mkdirSync( tmp, { recursive: true } );
 	const ledgerFile = path.join( REPO, 'sites', client, 'build', 'qa', 'divergences.json' );

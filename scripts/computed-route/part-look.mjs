@@ -55,7 +55,8 @@ import { evaluateModes, attributeTerms, hoverScalesOf } from './lib/part-look-mo
 import { accountViewModes } from './lib/part-look-account-views.mjs';
 import { loadDraft } from './lib/intake-ast.mjs';
 import { ACCOUNT_PARTS_FILE, phpListKeys } from './lib/template-piece-account.mjs';
-import { readTargets, siteUrl, targetOf } from './lib/site-targets.mjs';
+import { layoutEntryOnSite } from './lib/layout-posts.mjs';
+import { layoutPostsOf, readTargets, siteUrl, targetOf } from './lib/site-targets.mjs';
 import { readLiveSignedIn, readSignedInParts, shootLiveSignedIn, signedInSeedOf } from './lib/part-look-signed-in.mjs';
 import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pinsOf, probeOpenings, visitorAtEveryWidth, visitorOpening } from './lib/part-look-opening.mjs';
 
@@ -212,7 +213,9 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 	for ( const surface of wanted ) {
 		const loc = locators.surfaces[ surface ];
 		// A surface may read another's manifest entry (the signed-in account views live on the account's post and draft).
-		const entry = entries[ loc?.entryOf || surface ] ?? manifest[ loc?.entryOf || surface ];
+		// A header, footer or drawer entry's post is the one on --site, never the id the file recorded on another copy (lib/layout-posts.mjs).
+		const own = entries[ loc?.entryOf || surface ] ?? manifest[ loc?.entryOf || surface ];
+		const entry = own && site ? layoutEntryOnSite( own, site, { posts: () => layoutPostsOf( site, readTargets() ), client } ) : own;
 		if ( ! loc || ! entry ) {
 			notes.push( `${ surface }: the client's surfaces.json has no such surface; skipped` );
 			continue;

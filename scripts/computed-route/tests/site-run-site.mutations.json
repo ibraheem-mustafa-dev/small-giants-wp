@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "surfaces: surfacesOnSite( surfaces, site, targets ),",
+		"find": "surfaces: surfacesOnSite( surfaces, site, targets, { only, layout, client } ),",
 		"replace": "surfaces,",
 		"why": "the entries keep their old site"
 	},
@@ -61,7 +61,7 @@
 	},
 	{
 		"file": "gate-chain.mjs",
-		"find": "surfacesFile ? surfacesOnSite( JSON.parse( fs.readFileSync( surfacesFile, 'utf8' ) ), site, targets ) : null",
+		"find": "surfacesFile ? surfacesOnSite( JSON.parse( fs.readFileSync( surfacesFile, 'utf8' ) ), site, targets, { only: [ report.surface ], client } ) : null",
 		"replace": "surfacesFile ? JSON.parse( fs.readFileSync( surfacesFile, 'utf8' ) ) : null",
 		"why": "gate-chain ignores --site"
 	},
@@ -97,7 +97,7 @@
 	},
 	{
 		"file": "apply.mjs",
-		"find": "const moved = surfaces.map( ( s ) => surfaceOnSite( s, named, targets ) );",
+		"find": "const moved = surfaces.map( ( s ) => surfaceOnSite( s, named, targets, { layout, client } ) );",
 		"replace": "const moved = surfaces;",
 		"why": "a site with other post ids is applied"
 	},

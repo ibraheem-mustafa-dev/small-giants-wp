@@ -147,12 +147,12 @@ export function outsideOwner( node, { refs = {}, source = blockRenderSource } = 
 // target's credentials, a mirror (one with a local pluginDir) has no remote host to check before a build, and the
 // walker measures the target's origin (WP_URL_<envKey>, read by readUrl). No site: the surface as it is.
 // Returns { surface, sshArgs, liveOrigin }; sshArgs undefined keeps assertQuiet's remote default.
-export function siteOverride( s, site, targets, readUrl ) {
+export function siteOverride( s, site, targets, readUrl, { layout = null, client } = {} ) {
 	if ( ! site ) {
 		return { surface: s, sshArgs: undefined, liveOrigin: null };
 	}
-	// lib/site-targets.mjs::surfaceOnSite: the site must be a target that shares the surface's post ids.
-	const surface = surfaceOnSite( s, site, targets );
+	// lib/site-targets.mjs::surfaceOnSite: the site must be a target that shares the surface's post ids; a layout surface's post is the site's own.
+	const surface = surfaceOnSite( s, site, targets, { layout, client } );
 	const t = targetOf( site, targets );
 	return {
 		surface,
@@ -496,7 +496,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	const buildDir = path.join( REPO, 'sites', client, 'build' );
 	const surfaces = JSON.parse( fs.readFileSync( path.join( buildDir, 'surfaces.json' ), 'utf8' ) );
 	const targets = readTargets();
-	const site = siteOverride( surfaces[ surface ], surfaces[ surface ] ? flag( '--site' ) : null, targets, envUrl );
+	const site = siteOverride( surfaces[ surface ], surfaces[ surface ] ? flag( '--site' ) : null, targets, envUrl, { client } );
 	const s = site.surface;
 	if ( ! s ) {
 		console.error( `no surface "${ surface }" in surfaces.json` );
@@ -541,7 +541,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	}
 	const outDir = path.resolve( flag( '--out' ) || path.join( buildDir, 'qa', 'solve', surface, new Date().toISOString().replace( /[:.]/g, '-' ).slice( 0, 19 ) ) );
 	fs.mkdirSync( outDir, { recursive: true } );
-	assertWritable( s.target, { calibrationTargets: targets, surfaces } );
+	assertWritable( s.target, { calibrationTargets: targets, surfaces: { ...surfaces, [ surface ]: s } } );
 	const refs = detectReferences();
 	// FR-48-14: the fact record and origin map the ancestor hop's loop-body check reads (lib/solve-loop-body.mjs).
 	const { loopBody, note: loopNote } = solveLoopBody( { repo: REPO, client, surface, draftIndex: s.draftIndex } );
