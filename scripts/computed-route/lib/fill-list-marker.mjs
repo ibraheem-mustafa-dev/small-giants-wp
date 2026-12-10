@@ -22,6 +22,7 @@ import { enumSettings } from './db.mjs';
 import { iconDecisions, ICON_SETTINGS } from './fill-icon.mjs';
 import { recordRows } from './setting-record.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const NTH = /:nth-of-type\((\d+)\)/g;
 export const MARKERS = [ 'icon', 'emoji', 'bullet', 'numbered', 'none' ];
@@ -244,16 +245,16 @@ export function dotOf( seen ) {
 		const h = css ? px( b?.height ) : s.read.rect?.h;
 		const fill = b?.[ 'background-color' ];
 		const radius = b?.[ 'border-top-left-radius' ] ?? b?.[ 'border-radius' ];
-		return b && w > 0 && w <= 24 && Math.abs( w - h ) <= 0.5 && ! clear( fill ) && round( radius, w ) ? { size: Math.round( w * 100 ) / 100, colour: String( fill ).trim() } : null;
+		return b && w > 0 && w <= 24 && Math.abs( w - h ) <= PX_TOL && ! clear( fill ) && round( radius, w ) ? { size: Math.round( w * 100 ) / 100, colour: String( fill ).trim() } : null;
 	} );
 	const first = dots[ 0 ];
-	return first && dots.every( ( d ) => d && Math.abs( d.size - first.size ) <= 0.5 && d.colour === first.colour ) ? first : null;
+	return first && dots.every( ( d ) => d && Math.abs( d.size - first.size ) <= PX_TOL && d.colour === first.colour ) ? first : null;
 }
 
 // Whether a computed radius (`50%`, or px) makes a box of `size` px round.
 function round( radius, size ) {
 	const m = /^(-?\d*\.?\d+)(px|%)$/.exec( String( radius ?? '' ).trim().split( /\s+/ )[ 0 ] );
-	return !! m && ( '%' === m[ 2 ] ? Number( m[ 1 ] ) >= 50 : Number( m[ 1 ] ) >= size / 2 - 0.5 );
+	return !! m && ( '%' === m[ 2 ] ? Number( m[ 1 ] ) >= 50 : Number( m[ 1 ] ) >= size / 2 - PX_TOL );
 }
 
 // The settings that draw a bullet list's dot, from the setting record: the one whose placements on a `::before` set both width and
