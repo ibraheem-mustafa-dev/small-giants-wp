@@ -18,6 +18,9 @@ use PHPUnit\Framework\TestCase;
 final class TrustpilotSettingsSanitiserTest extends TestCase {
 
 	public function test_sync_result_survives_the_settings_sanitiser(): void {
+		if ( ! \function_exists( 'exec' ) || 'cli' !== PHP_SAPI ) {
+			$this->markTestSkipped( 'Needs exec() and the PHP CLI to run the standalone runner in its own process.' );
+		}
 		$runner = __DIR__ . '/run-trustpilot-settings-sanitiser-standalone.php';
 		$output = array();
 		$code   = 1;
