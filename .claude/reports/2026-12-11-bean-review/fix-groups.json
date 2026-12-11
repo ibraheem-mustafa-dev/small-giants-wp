@@ -8,7 +8,7 @@
   {
    "id": "ask",
    "title": "Your call",
-   "blurb": "Each needs a yes or no from you before it is built or closed."
+   "blurb": "Needs a yes or no from you before it is built or closed."
   },
   {
    "id": "blocks",
@@ -132,96 +132,15 @@
    ]
   },
   {
-   "id": "Q1",
-   "lane": "ask",
-   "title": "Brand pages: the empty logo frame",
-   "problem": "The draft shows a framed panel holding a 'Sanam logo' placeholder; the finished site shows the frame with the real logo; the clone draws no frame, so the banner's right half is empty and the banner is taller.",
-   "fix": "Recommended: keep it open and build the frame from the draft's image slot even when no picture is supplied, so a client's logo drops in later. Alternative: close it under your placeholder ruling.",
-   "where": "pipeline: the image-slot write on sgs/hero (no change to the block)",
-   "kind": "Your call",
-   "reach": "Changes what the pipeline writes into future clones only; no live or finished site changes.",
-   "start": "Your answer",
-   "size": "S",
-   "items": [
-    "IN-180"
-   ],
-   "notes": {},
-   "after": [],
-   "shared": [],
-   "clients": [
-    "Indus"
-   ]
-  },
-  {
-   "id": "Q2",
-   "lane": "ask",
-   "title": "Eye Care colour photos and the no-photo tile",
-   "problem": "The draft fakes a photo per colour by tinting its one photo with a CSS filter, and draws a brand-name tile when a product has no photo. The clone shows the real catalogue's single placeholder photo.",
-   "fix": "Recommended: close both as design-tool tricks; real per-colour photos replace them when the client supplies them (not tested: whether the clone could tint on a colour click). Alternative: build the no-photo tile into the lens flow summary (reusing the product card's no-photo tile).",
-   "where": "site data (EC-110); sgs/choice-flow summary (EC-LF-21)",
-   "kind": "Your call",
-   "reach": "",
-   "start": "Your answer",
-   "size": "S",
-   "items": [
-    "EC-110",
-    "EC-LF-21"
-   ],
-   "notes": {},
-   "after": [],
-   "shared": [],
-   "clients": [
-    "Eye Care"
-   ]
-  },
-  {
-   "id": "Q3",
-   "lane": "ask",
-   "title": "Google reviews card: G icon or full Google logo",
-   "problem": "The draft shows the small G icon; the clone and the finished site both show the full Google wordmark, because the block has no G-icon option. (The buttons sitting beside the score is a separate, real fault, in group B5.)",
-   "fix": "Recommended: accept the wordmark, as the finished site does: the block's own code notes that Google's display rules require the full wordmark on every review widget, so a G-only option would need Google's terms checked first. Alternative: check the terms, then add a 'G icon' option (off by default).",
-   "where": "block sgs/google-reviews render-interior.php + block.json",
-   "kind": "Your call",
-   "reach": "An extension: off unless a site turns it on, so no existing site changes.",
-   "start": "Your answer",
-   "size": "S",
-   "items": [],
-   "notes": {},
-   "shared": [
-    "EC-076"
-   ],
-   "after": [],
-   "clients": [
-    "Eye Care"
-   ]
-  },
-  {
-   "id": "Q5",
-   "lane": "ask",
-   "title": "Eye Care's 'Glasses (soon)' menu item",
-   "problem": "The draft's header has a fourth item, 'GLASSES' with a 'SOON' tag, and the footer says 'Glasses, arriving soon'. Neither the clone nor the finished site shows them, and no register item covers it.",
-   "fix": "Recommended: add it as an item, because the clone should match the draft; if you left it off the finished site on purpose, take the alternative and it stays out.",
-   "where": "",
-   "kind": "Your call",
-   "reach": "",
-   "start": "Your answer",
-   "size": "S",
-   "items": [],
-   "notes": {},
-   "after": [],
-   "shared": [],
-   "clients": []
-  },
-  {
    "id": "Q4",
    "lane": "ask",
-   "title": "Parked by you until the end of the round",
-   "problem": "IN-101, as you asked.",
-   "fix": "Stays parked.",
+   "title": "IN-101: the Indus inner pages you could not check",
+   "problem": "Your note on IN-101 said you could not check the Indus inner pages closely at every width, and would look again once the other fixes land. Since then the checker read every one of those pages and Claude checked each finding: they are IN-122 to IN-183, now in the groups.",
+   "fix": "Recommended: close IN-101, because those items now cover it, and look at the pages once at the end of the round. Alternative: keep it parked as a reminder.",
    "where": "",
-   "kind": "Parked",
+   "kind": "Your call",
    "reach": "",
-   "start": "End of round",
+   "start": "Your answer",
    "size": "none",
    "items": [
     "IN-101"
@@ -454,6 +373,27 @@
    ]
   },
   {
+   "id": "A11",
+   "lane": "blocks",
+   "title": "An empty picture slot shows the no-photo tile (your answer, 11 December)",
+   "problem": "The brand pages' framed logo panel is missing on the clone because the draft's slot holds no picture, leaving the banner's right half empty. WordPress shows a placeholder for an empty image only in the editor; on the page an empty image prints nothing. SGS already draws a no-photo tile for products without a photo.",
+   "fix": "The block that holds the picture slot gets a setting to draw that same no-photo tile (reused, not rebuilt) when the picture is empty; the pipeline turns it on where the draft has an empty picture slot. First confirm which block holds the brand pages' slot.",
+   "where": "includes/product-card-no-photo.php::sgs_product_card_no_photo_markup, reused by the slot's block",
+   "kind": "Extension",
+   "reach": "An extension: off unless a site turns it on, so no existing site changes.",
+   "start": "Confirm the slot's block, then build",
+   "size": "S",
+   "items": [
+    "IN-180"
+   ],
+   "notes": {},
+   "after": [],
+   "shared": [],
+   "clients": [
+    "Indus"
+   ]
+  },
+  {
    "id": "B1",
    "lane": "fill",
    "title": "A part's look is written on the whole block, or as custom CSS, although the block has a setting for it",
@@ -616,7 +556,7 @@
    ],
    "notes": {
     "MM-029": "Re-aimed: the draft's pink sparkle sits between the phrases of the yellow marquee strip, and the clone prints none. The trust bar is fine; setting its separator to a sparkle (the earlier proposal) would add one the draft does not have.",
-    "EC-076": "This group fixes the buttons sitting beside the score: the score panel inside the reviews block is a shrink-to-fit flex box 619px wide (finished site 1282px), so the buttons sit beside it. The logo is question Q3.",
+    "EC-076": "This group fixes the buttons sitting beside the score: the score panel inside the reviews block is a shrink-to-fit flex box 619px wide (finished site 1282px), so the buttons sit beside it. The logo stays the full Google wordmark (your answer, 11 December: Google's display rules require it).",
     "EC-148": "The button text is weight 600 against the draft's 500; the drawn glyph is also bigger than the draft's (the finished site shares that).",
     "IN-056": "The brand tile's blue hover tint is the gallery block's default overlay colour, written by nothing."
    },
@@ -1544,7 +1484,7 @@
    "id": "Z1",
    "lane": "diagnose",
    "title": "Cause not found yet",
-   "problem": "Image ratio and fit, flex alignment, strip heights, link weight, Mama's product cards that should scroll sideways at 375, the Indus 'All articles' link position, three Indus spacing one-offs, the Indus range cards' height, the Indus header links all blue, and Eye Care's home card grid.",
+   "problem": "Image ratio and fit, flex alignment, strip heights, link weight, Mama's product cards that should scroll sideways at 375, the Indus 'All articles' link position, three Indus spacing one-offs, the Indus range cards' height, the Indus header links (weight, colour, hover and current-page states), and Eye Care's home card grid.",
    "fix": "Run the finished-site-against-clone comparison (tools/hand-vs-clone.mjs) on each, which names the setting that differs; each then joins the group its cause belongs to.",
    "where": "scripts/computed-route/tools/hand-vs-clone.mjs",
    "kind": "Diagnose",
@@ -1571,7 +1511,7 @@
    ],
    "notes": {
     "IN-179": "Kept open: the clone's range cards are 387x389 and 226x305 at 1440 against the draft's 403x138 and 235x162 (an earlier check measured the inner element). The finished site shares the fault.",
-    "IN-183": "New, found by the panel: the clone's menu links are rgb(10,126,168).",
+    "IN-183": "Widened by you: the links lose the draft's weight and colour and its hover and current-page states. I could not find this in the original Indus register or your notes, so it stays as a new item.",
     "MM-164": "The finished site's card row scrolls sideways at 375; it is the model.",
     "IN-145": "The finished site shares this fault; the draft is the model."
    },

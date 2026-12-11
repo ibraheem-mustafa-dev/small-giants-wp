@@ -1,6 +1,6 @@
 # Open register items after Bean's review (11 December 2026)
 
-259 open items, by cluster (one owner per cluster across all three clients). Built from `answers-round1.json` and `reviewed.json` in this folder by the scratch review page's `build.py`.
+257 open items, by cluster (one owner per cluster across all three clients). Built from `answers-round1.json` and `reviewed.json` in this folder by the scratch review page's `build.py`.
 
 ## Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner) (9)
 
@@ -129,7 +129,7 @@
 - **MM-096** (Mama's: Contact, open): Options have the text be much smaller than draft and sit aligned to the top of the pill instead of centred vertically.
 - **MM-123** (Mama's: Sign-in/My Account page, open): Sign-in page: the 'Why have an account' heading and its 2 blocks are missing. Sign-in and My Account are also cloned as two pages; they should be one page that shows sign-in or the account by login status, as the live shop does. Bean: "Yes and another big issue is that the 2 pages have been cloned separately. The live mamas site shows how to do it. The sign in and account page are the same page that show you either the sign in page or the my account page based on your login status."
 - **MM-164** (Mama's: Product, open): Product page, 375: the three You might also like cards scroll sideways in the draft; the clone squeezes them small and wraps the third onto a second row.
-- **IN-183** (Indus: Header, open): Header menu, every page, 1440: all six menu links are blue on the clone; the draft (and the finished site) shows them navy, with only the current page blue.
+- **IN-183** (Indus: Header, open): Header menu, every page, desktop: the menu links lose the draft's text weight and colour (all six are blue on the clone; the draft and the finished site show them navy, weight 600), and lose the draft's hover and current-page states with every style that comes with them (the draft shows only the current page blue).
 - **IN-017** (Indus: Footer, open): Footer opening hours card: some things changed, but the issues remain (see Bean's register item for the full list). Bean: "Some things have changed but the issues still remain."
 - **IN-018** (Indus: Footer, open): Footer opening hours: the open/closed pill is not aligned right, and the times in the table do not extend to the full width (some things changed, the issues remain). Bean: "Some things have changed but the issues still remain."
 - **IN-019** (Indus: Footer, open): Status pill has a big transcluscent green pill over it.
@@ -290,12 +290,10 @@
 - **IN-142** (Indus: Careers, open): Careers page, click: Register interest scrolls to the form with that team chosen in the draft; on the clone the gold pill is not a link and nothing happens.
 - **EC-146** (Eye Care: Size Guide Modal, open): Size guide modal: the title sits on a lower row than the close button, and the padding around the content is too big. Bean: "It is fixed but there are still 2 main points that haven't been cloned properly, the title of the modal is on a lower row than the close button and the padding on the outside of the content section is too big on the clone."
 
-## Site data and catalogue (6)
+## Site data and catalogue (4)
 
 - **IN-065** (Indus: Home, open): The clone has taken placeholder text and added it to the items even though it's supposed to be placeholder in the draft for logo…
-- **EC-LF-21** (Eye Care: Lens flow, open): Lens flow summary: the clone shows the product's placeholder photo; the draft draws a brand-name tile ('Ray-Ban') when the product has no photo.
 - **EC-015** (Eye Care: Nav Drawer, open): The Sunglasses menu item is naed shop on the clone and the size guide menu item is missing.
-- **EC-110** (Eye Care: Product, open): Product variant images: the clone's products carry one photo and no per-colour images, so colour switching and thumbnails cannot match the draft, which shows a filtered photo per colour (EC-109 merged here).
 - **EC-152** (Eye Care: Contact, open): Contact page: the Hours label and its second line 'Collections by arrangement' are still missing on the clone; only Mon-Sat 9.30-17.30 shows, lower down. (You marked this fixed; the checker and Claude's look at the screenshots still see it missing at localhost:8189, so please look once more.)
 - **EC-202** (Eye Care: Checkout, open): Parts are in the wrong order, the delivery options are supposed to be above the address input boxes.
 

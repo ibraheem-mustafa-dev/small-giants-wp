@@ -2051,10 +2051,8 @@
   "verdict": "cant-tell",
   "note": "",
   "words": "To test this properly on the main eye care test site I saved a filtered version for each variant so there were 3 images, you shou…",
-  "outcome": "open",
-  "current": "Product variant images: the clone's products carry one photo and no per-colour images, so colour switching and thumbnails cannot match the draft, which shows a filtered photo per colour (EC-109 merged here).",
-  "cluster": "data",
-  "clusterTitle": "Site data and catalogue"
+  "outcome": "closed-not-a-fault",
+  "by": "Bean, 11 December: a design-tool trick (the draft tints its one photo per colour); real per-colour photos replace it"
  },
  "EC-111": {
   "verdict": "still",
@@ -2592,10 +2590,8 @@
   "verdict": "cant-tell",
   "note": "",
   "words": "(lens flow difference)",
-  "outcome": "open",
-  "current": "Lens flow summary: the clone shows the product's placeholder photo; the draft draws a brand-name tile ('Ray-Ban') when the product has no photo.",
-  "cluster": "data",
-  "clusterTitle": "Site data and catalogue"
+  "outcome": "closed-not-a-fault",
+  "by": "Bean, 11 December: a design-tool trick (the draft draws a brand tile for a product with no photo); real photos replace it"
  },
  "EC-215": {
   "verdict": "new",
@@ -4323,13 +4319,13 @@
   "id": "IN-183",
   "page": "Indus: Header",
   "section": "",
-  "current": "Header menu, every page, 1440: all six menu links are blue on the clone; the draft (and the finished site) shows them navy, with only the current page blue.",
+  "current": "Header menu, every page, desktop: the menu links lose the draft's text weight and colour (all six are blue on the clone; the draft and the finished site show them navy, weight 600), and lose the draft's hover and current-page states with every style that comes with them (the draft shows only the current page blue).",
   "widths": [
    1440
   ],
   "clone": "http://localhost:8179/",
   "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html",
-  "by": "Found by the second-opinion panel on 11 December and confirmed by its fact-checker (computed colour on the clone, draft and finished site).",
+  "by": "Found by the second-opinion panel on 11 December and widened by Bean the same day (weight, colour, hover and current-page states).",
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing"
  }

@@ -136,7 +136,7 @@ Clone: http://localhost:8179/careers/
 Draft: http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html  
 Clone: http://localhost:8179/
 
-- **IN-183** (1440): Header menu, every page, 1440: all six menu links are blue on the clone; the draft (and the finished site) shows them navy, with only the current page blue.
+- **IN-183** (1440): Header menu, every page, desktop: the menu links lose the draft's text weight and colour (all six are blue on the clone; the draft and the finished site show them navy, weight 600), and lose the draft's hover and current-page states with every style that comes with them (the draft shows only the current page blue).
 
 ## Indus: Inner pages (9)
 
