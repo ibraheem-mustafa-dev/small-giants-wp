@@ -53,7 +53,9 @@ test( 'MUST FAIL: Mama\'s product skeleton gets one buy box, a bound title and d
 	// and the accordion below it; the layout's stacking comes from the draft's boxes.
 	const box = treeNodes( got.tree ).find( ( r ) => 'sgs/buybox' === r.node.name ).node;
 	assert.deepEqual( box.draftRef, { tpl: 'Root/15#0' } );
-	assert.deepEqual( box.attributes, { stackBelow: 'mobile', extrasBeforeCount: 4, extrasBeforeCartCount: 1 } );
+	// The draft's product page draws the four groups of the catalogue's Zookies in loops beside the add control, so the buy box is
+	// in Pick a set mode with the draft's group headings (lib/template-piece-buybox-picks.mjs::pickModeAttrs).
+	assert.deepEqual( box.attributes, { stackBelow: 'mobile', extrasBeforeCount: 4, extrasBeforeCartCount: 1, buyboxLayout: 'configurator', pickGroupHeadings: { 'pa_pack-size': { text: '1 · How many', hint: '' }, pa_base: { text: '2 · Base', hint: '' }, pa_chip: { text: '3 · Chips', hint: '' }, pa_flavour: { text: '4 · Flavours', hint: 'Up to 3, split evenly' } } } );
 	assert.deepEqual( box.innerBlocks.map( ( c ) => refKey( c ) ).slice( 0, 5 ), [ 'Root/26#0', 'Root/27#0', 'Root/28#0', 'Root/30#0', 'Root/93#0' ] );
 	assert.deepEqual( box.innerBlocks[ 4 ], { name: 'sgs/gift-order', attributes: { basketLabel: 'Send it as a gift', basketHelp: 'Add a note. We’ll leave the prices off.', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200, basketFields: 'note' }, innerBlocks: [], draftRef: { tpl: 'Root/93#0' } } );
 	assert.ok( box.innerBlocks.slice( 5 ).map( ( c ) => refKey( c ) ).includes( 'Root/109#0' ) );
@@ -155,6 +157,16 @@ test( 'MUST FAIL: the fact record is read only for a template with a piece whose
 	const given = pieceContext( { repo, client: 'c', entry: {}, inventory: null, pieces: piecesFor( 'order-confirmation', loadPieces() ), facts } );
 	assert.equal( given.factRecord, facts );
 	assert.equal( given.rootComponent, null );
+} );
+
+test( 'MUST FAIL: the client\'s catalogue is read for a template whose only catalogue reader is the buy box (its pick groups set Pick a set mode)', () => {
+	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'pieces-cat-' ) );
+	fs.mkdirSync( path.join( repo, 'sites', 'c', 'build' ), { recursive: true } );
+	fs.writeFileSync( path.join( repo, 'sites', 'c', 'build', 'catalogue.json' ), JSON.stringify( { products: [ { draftId: 'p', name: 'P', picks: [] } ], dropped: [] } ) );
+	const buyBoxOnly = piecesFor( 'single-product', loadPieces() ).filter( ( p ) => 'buybox' === p.kind );
+	assert.equal( buyBoxOnly.length, 1 );
+	assert.equal( pieceContext( { repo, client: 'c', entry: {}, inventory: null, pieces: buyBoxOnly } ).catalogue?.products?.[ 0 ]?.draftId, 'p' );
+	assert.equal( pieceContext( { repo, client: 'c', entry: {}, inventory: null, pieces: [] } ).catalogue, null );
 } );
 
 test( 'MUST FAIL: a piece problem joins the proposal\'s problems, which fail the propose stage only under strict', () => {

@@ -21,6 +21,8 @@
 // that opens the flow the product page opens, the node carries `keepAddToCartWithFlow: true` and the block keeps its Add to
 // Cart beside the flow's opener (lib/template-piece-buybox-flow.mjs::keepsAddToCart decides, from the draft's code), and with
 // `openerBeforeAddToCart: true` where the draft draws the opener first.
+// A product page that draws every group of a product with a pick group (the catalogue's `picks`) in loops beside the add control
+// sets the node to Pick a set mode with the draft's group headings and order (lib/template-piece-buybox-picks.mjs::pickModeAttrs).
 // What Fill needs from the node: its block name (lib/fill-shop-parts.mjs::shopPartWrites writes each part's draft value
 // onto every `sgs/buybox` node; lib/fill-shop-targets.mjs::shopPartTargets adds the located elements as measuring
 // targets of its calibrated part slots) and, for those targets to be read at all, a `draftRef` that resolves to a shown
@@ -36,6 +38,7 @@ import { dcOf, draftLogic, holeReads, holesOf, inventoryIndex, locatedKeys, loca
 import { recordRoots } from './template-piece-product-field.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
 import { instalmentsNote } from './template-piece-buybox-instalments.mjs';
+import { pickModeAttrs } from './template-piece-buybox-picks.mjs';
 import { stockLineOf, stockPosition } from './template-piece-buybox-stock.mjs';
 import { blockSchema } from './resolve.mjs';
 import { BOX_TOL } from './css-equivalence/tolerance.mjs';
@@ -194,6 +197,10 @@ export function place( ctx, piece ) {
 	const inst = instalmentsNote( { L: draftLogic( ctx.draftSource ), found, priceFields: ctx.productFields?.price || [], attrExists: ctx.attrExists || ( ( a ) => Object.hasOwn( blockSchema( piece.block ) || {}, a ) ) } );
 	Object.assign( box.attributes, inst.attrs );
 	notes.push( ...inst.notes.map( ( x ) => `${ key }: ${ x }` ) );
+	// Pick a set mode where the draft's product page draws every group of a product with a pick group beside the add control.
+	const picks = pickModeAttrs( { ctx, found, attrExists: ctx.attrExists || ( ( a ) => Object.hasOwn( blockSchema( piece.block ) || {}, a ) ) } );
+	Object.assign( box.attributes, picks.attrs );
+	notes.push( ...picks.notes );
 	// `run` and `missingParts` (each missing-features part of the record to the elements of the run it is located on) let the
 	// paint check after the pass (lib/template-pieces-context.mjs::piecesPaint) list the run's unread paint as missing features;
 	// `own` (the information column, dropped without its contents) has only its own paint listed.

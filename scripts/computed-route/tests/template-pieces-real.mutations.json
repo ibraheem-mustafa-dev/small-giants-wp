@@ -142,5 +142,6 @@
 		"find": "\tconst took = takeColumn( { tree, index, run, box, builtIn, status: statusOf( ctx, index ) } );",
 		"replace": "\tconst took = { why: 'off' };",
 		"why": "the buy box never takes the information column"
-	}
+	},
+	{"file": "lib/template-pieces-context.mjs", "find": "export const CATALOGUE_KINDS = [ 'related', 'buybox' ];", "replace": "export const CATALOGUE_KINDS = [ 'related' ];", "why": "the buy box's piece context reads the catalogue, so the product template gets Pick a set mode"}
 ]

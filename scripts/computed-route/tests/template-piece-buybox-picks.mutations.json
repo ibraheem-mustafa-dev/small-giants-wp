@@ -1,0 +1,10 @@
+[
+	{"file": "lib/template-piece-buybox-picks.mjs", "find": "const products = rule && ctx.catalogue ? builderProducts( { catalogue: ctx.catalogue } ) : null;", "replace": "const products = null;", "why": "a catalogue's pick groups set no mode"},
+	{"file": "lib/template-piece-buybox-picks.mjs", "find": "filter( ( [ key ] ) => inRun( key ) || run.some( ( r ) => index.within( r, key ) ) )", "replace": "filter( () => true )", "why": "a builder outside the buy box's run sets no mode"},
+	{"file": "lib/template-piece-buybox-picks.mjs", "find": "filter( ( [ key ] ) => inRun( key ) || run.some( ( r ) => index.within( r, key ) ) )", "replace": "filter( ( [ key ] ) => inRun( key ) )", "why": "a builder holding the run sets the mode"},
+	{"file": "lib/template-piece-buybox-picks.mjs", "find": "filter( ( [ a ] ) => keep.includes( a ) && attrExists( a ) )", "replace": "filter( ( [ a ] ) => keep.includes( a ) )", "why": "a block without the setting is not written it"},
+	{"file": "lib/template-piece-buybox-picks.mjs", "find": "filter( ( [ a ] ) => keep.includes( a ) && attrExists( a ) )", "replace": "filter( ( [ a ] ) => attrExists( a ) )", "why": "only the layout, headings and order are taken from the builder's verdict"},
+	{"file": "lib/template-piece-buybox-picks.mjs", "find": "[ ...Object.keys( rule.attributes || {} ), rule.headings, rule.order ].filter( Boolean )", "replace": "[ ...Object.keys( rule.attributes || {} ), rule.headings ].filter( Boolean )", "why": "the draft's group order is carried"},
+	{"file": "lib/template-piece-buybox-picks.mjs", "find": "[ ...Object.keys( rule.attributes || {} ), rule.headings, rule.order ].filter( Boolean )", "replace": "[ rule.headings, rule.order ].filter( Boolean )", "why": "the layout value is carried"},
+	{"file": "lib/template-piece-buybox.mjs", "find": "Object.assign( box.attributes, picks.attrs );", "replace": "", "why": "the placed buy box takes the mode"}
+]

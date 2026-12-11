@@ -62,8 +62,9 @@ export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-
 export const FACT_KINDS = [ 'order', 'woo-layout', 'frame' ];
 // The kinds whose builder resolves draft links to site addresses (lib/template-piece-account.mjs::place reads ctx.draftLinks).
 export const LINK_KINDS = [ 'account' ];
-// The kinds whose builder reads the client's catalogue (lib/template-piece-related.mjs::place reads ctx.catalogue: its id key, brand and facets).
-export const CATALOGUE_KINDS = [ 'related' ];
+// The kinds whose builder reads the client's catalogue (lib/template-piece-related.mjs::place reads ctx.catalogue: its id key, brand and facets;
+// lib/template-piece-buybox-picks.mjs::pickModeAttrs reads its products' pick groups).
+export const CATALOGUE_KINDS = [ 'related', 'buybox' ];
 
 // The fields of the draft's product records, by role: { name, price, rrp, brand, description, image } (each a list of field
 // names, over every record list the catalogue reader finds: lib/catalogue-records.mjs::recordLists, ::imageFields,
