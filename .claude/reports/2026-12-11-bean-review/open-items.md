@@ -1,10 +1,10 @@
 # Open register items after Bean's review (11 December 2026)
 
-261 open items, by cluster (one owner per cluster across all three clients). Built from `answers-round1.json` and `reviewed.json` in this folder by the scratch review page's `build.py`.
+258 open items, by cluster (one owner per cluster across all three clients). Built from `answers-round1.json` and `reviewed.json` in this folder by the scratch review page's `build.py`.
 
 ## Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner) (9)
 
-- **IN-124** (Indus: Article pages, open): Every article page (the six posts, Falak rice included), all widths: above the article's own yellow banner the clone prints an extra default post header (a second breadcrumb, the title again, the date, the author "Claude" and a full-width photo). The draft has only the banner.
+- **IN-124** (Indus: Article pages, open): Every article page (the six posts, Falak rice included), all widths: above the article's own yellow banner the clone prints an extra default post header (a second breadcrumb, the title again, the date, the author "Claude" and the photo at full width, about 2,000px tall), so the real banner starts about 2,400px down the page. The draft has only the banner.
 - **IN-130** (Indus: Article pages, open): All six article pages: the clone makes More from the blog a sliding carousel with arrow and dots (two cards tablet, one mobile); the draft shows plain cards, no arrows.
 - **IN-131** (Indus: Article pages, open): All six article pages: below the Open a trade account banner the clone adds links to the previous and next article and a bare Comments heading; the draft has neither.
 - **IN-133** (Indus: Blog, open): Blog page: the draft opens with a yellow banner (BLOG label, News and insight from the trade., intro); the clone has a plain Blogs heading and 6 results found.
@@ -12,12 +12,28 @@
 - **IN-136** (Indus: Blog, open): Blog page cards: the draft has white rounded cards with yellow tag, short date, Read article; the clone has grey square blocks, teal titles, long uppercase dates, bigger text.
 - **IN-138** (Indus: Blog, open): Blog page: the Open a trade account banner (Become a Trade Customer and Call 0121 771 4330) under the cards is missing on the clone.
 - **IN-174** (Indus: Inner pages, open): FAQs and Delivery: clicking a question opens its answer in the draft; on the clone nothing opens and the answer text is not on the page (12 questions).
-- **IN-180** (Indus: Sector and brand pages, open): Sanam, Shan, Green Leaf and Lemon Tree pages, desktop and tablet: the banner's right-hand framed logo panel is missing on the clone, leaving the right half of the banner empty.
+- **IN-180** (Indus: Sector and brand pages, open): Sanam, Shan, Green Leaf and Lemon Tree pages, desktop and tablet: the framed panel on the right of the banner, where the brand's logo goes, is missing on the clone, leaving the right half of the banner empty.
 
-## Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards (46)
+## Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards (62)
 
 - **MM-024** (Mama's: Cart drawer, open): Cart drawer: the basket button is missing its icon; the empty-basket message is not vertically centred and lacks the logo and the Taster Trio button. (With products: blocked until the copy's basket works.) Bean: "Much better but the basket button itself is missing the icon and the basket drawer's empty basket message is not vertically centred and is missing the logo as well as the taster trio button. I can't check how it looks with products because I cant' add anything to basket."
 - **MM-080** (Mama's: Gifts, open): Gifts product cards: the label styling is off, and the button does not sit at the bottom of the card (the card's content does not stretch to fill it). Shop cards are now right. Bean: "Shop cards look perfect. These cards still have issues, the label styling is totally off and the button isn't aligned to the bottom of the card/the content in the card isn't set to stretch or spread out vertically to fill the card."
+- **MM-128** (Mama's: Basket page, open): Basket item number bg colour should be yellow. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-129** (Mama's: Basket page, open): Need to make sure vertical gaps aren't missing e.g. between gift tickbox and items in basket. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-130** (Mama's: Basket page, open): Shadow of summary card is cut off. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-131** (Mama's: Basket page, open): A lot of the text on the right of the summary block is getting hidden because it goes too far right and out of bounds. Bean: "Can't add any products to basket in the clone. Keeps saying that the products are out of stock when I try."
+- **MM-132** (Mama's: Basket page, open): Basket gift option: the tick should sit centred against its two lines of text, as in the draft. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-133** (Mama's: Checkout, open): Checkout header 'secure checkout' text and icon is right aligned on draft but in centre next to logo in clone. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-134** (Mama's: Checkout, open): Need vertical gaps between sections. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-135** (Mama's: Checkout, open): Summary here has shadow cut off. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-136** (Mama's: Checkout, open): Baked fresh for you bit is supposed to be regular text at the bottom of the summary card, not its own text block. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-137** (Mama's: Checkout, open): Number of items count is supposed to be anchored on thumbnail top right but in clone it's even further up and right than the thum… Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-138** (Mama's: Checkout, open): The terms line under pay button is made bold in clone. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-139** (Mama's: Checkout, open): Draft allergy warning has no bg colour and smaller line height. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-140** (Mama's: Checkout, open): The section number and heading should be a cut out of the top border. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-141** (Mama's: Checkout, open): Missing dashed line above total. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-142** (Mama's: Checkout, open): Discount code/coupon code section input box and button are differently styled. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
+- **MM-143** (Mama's: Checkout, open): Select dot on royal mail is different on clone and test. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
 - **MM-145** (Mama's: Order confirmation, open): Order confirmation, all widths: in the yellow Know another new mum? card, 'Send one →' is centred on the clone but left in the draft; the card is 22px taller at 1440.
 - **MM-146** (Mama's: Order confirmation, open): Order confirmation, 1440: in the dashed Create an account box, the 'Create an account →' link sits beside the heading on the clone, not at the far right as in the draft.
 - **MM-147** (Mama's: Order confirmation, open): Order confirmation, all widths: the order number in the intro and the date Mon 14 Dec in the Baking pill are bold in the draft but plain on the clone.
@@ -25,18 +41,18 @@
 - **MM-150** (Mama's: Product, open): Product page, all widths: the clone has about 112px of empty space between the header and the breadcrumb, so everything sits lower than in the draft.
 - **MM-151** (Mama's: Product, open): Product page, all widths: the breadcrumb says Home / Products / Zookies on the clone but Home / Shop / Zookies in the draft; Zookies is an underlined link only on the clone.
 - **MM-152** (Mama's: Product, open): Product page, all widths: the big photo has no thick dark frame, no yellow 'Build your own' label and no pink 'baked with love' tag on the clone.
-- **MM-154** (Mama's: Product, open): Product page, all widths: the pack-size buttons (8, 20, 40) are not in a pink panel and are small: numbers 15px sans, not 26px serif, with tiny prices and badges.
-- **MM-155** (Mama's: Product, open): Product page, all widths: the clone adds a price list (8 £1.19, 20 £1.08, 40 £0.95) and plain headings PACK SIZE, BASE, CHIP, not the draft's numbered 1 · How many.
+- **MM-154** (Mama's: Product, open): Product page, all widths: the pack-size buttons (8, 20, 40) are not in a pink panel and are small: numbers 15px sans, not 26px serif, with tiny prices and badges. At 768 the pack, base and chip buttons are tiny and their text overflows.
+- **MM-155** (Mama's: Product, open): Product page, all widths: the clone adds a price list under the pack sizes (8 £1.19, 20 £1.08, 40 £0.95) that the draft does not have.
 - **MM-156** (Mama's: Product, open): Product page, all widths: the Base and Chips option buttons (Classic oat, Milk choc and so on) have smaller, lighter text, 13px medium not 15px bold, and wrap at 768.
 - **MM-157** (Mama's: Product, open): Product page, all widths: the picked options (20 pack, Classic oat, Milk choc) show pale text on yellow that is hard to read; the draft's picked text is dark brown.
-- **MM-158** (Mama's: Product, open): Product page, all widths: the whole 4 · Flavours choice (Vanilla, Chocolate, Strawberry and the rest, Up to 3) shows nothing on the clone. Known: pick groups render empty.
-- **MM-159** (Mama's: Product, open): Product page, all widths: 'Subscribe & save 10% £19.35' and 'One-off box £21.50' are missing on the clone, which goes straight from the options to the gift tick box.
-- **MM-160** (Mama's: Product, open): Product page: the draft's button reads 'Add to basket · £21.50' centred and lifts up-left on hover; the clone puts the price at the right edge and does not lift.
+- **MM-160** (Mama's: Product, open): Product page: the draft's button reads 'Add to basket · £21.50' centred and on hover lifts up and to the left with a bigger shadow; the clone puts the price at the right edge and lifts straight up with the shadow unchanged.
 - **MM-161** (Mama's: Product, open): Product page, all widths: the What people are saying cards have no stars, bold title or name-and-date footer on the clone, the text is wide-spaced, and at 1440 only two show.
 - **MM-162** (Mama's: Product, open): Product page, all widths: in You might also like, buttons say Pick flavours on the clone, not Add to basket, and corner labels are white capitals, not yellow pills.
+- **MM-166** (Mama's: Product, open): Product page, Zookies: the Pick a set builder shows a large pink cookie preview ('Your 20: All 20 Strawberry') that the draft does not have, which squeezes the choices into a cramped narrow column.
 - **EC-LF-03** (Eye Care: Lens flow, open): Lens flow: the 'Not sure what to pick' card is missing its WhatsApp logo; the Back button is rounded and hugs its word instead of being sized like the site's other buttons; the close button should be top right, not in the middle beside the text at the top left. Bean: "Seems pretty consistent only real difference I can pick out is the missing whatsapp logo from the not sure what to pick card and the back button isnt' rectangular, the border is rounded and it wraps directly around the word instead of being sized like all of the other buttons on the site. Also, the close button  should be in the top right, not in the middle next to the text in the top left."
 - **EC-LF-10** (Eye Care: Lens flow, open): Lens flow: the draft's option tags ('Easiest', 'Most people pick this') are missing from the option cards. Bean: "Not sure of the exact height matching, think this'd be easier for you but they are pretty close."
 - **EC-LF-11** (Eye Care: Lens flow, open): Lens flow: the 'upload a photo' and 'type it in' sections are very different from the draft. The upload box may be acceptable as WordPress's own look, but it has an unnecessary tiny heading above it, and the typing section is not the draft's neat grid. Bean: "The upload a photo and especially type it in sections that are made visible when you pick them are very different to the draft. The upload thing seems like it could just be how it looks on WP sites so that can be fine to compromise on but there's a really unnecessary tiny heading above the box and the typing section is not a nice looking grid like the draft shows."
+- **EC-LF-14** (Eye Care: Lens flow, open): Lens flow: the clone shows a Continue button on steps 1 to 4; the draft's first three steps have none and move on as soon as you pick (Bean, 11 December: advance on pick, as the draft does). Bean: "Not sure if this is possible or if we chose to have this be a feature by default or if we can remove the continue button on the non-final stage screens."
 - **EC-LF-17** (Eye Care: Lens flow, open): Lens flow, last step at 375px: the clone adds a 'Buy now' button the draft does not have (it runs past the screen edge) and puts Back on its own row; the draft has Back and 'Add to bag' on one row. Bean: "Not sure what it's talking about tbh"
 - **EC-LF-18** (Eye Care: Lens flow, open): Lens flow: the step headings use the full question ('What will you use them for?') where the draft shows short names ('What they're for', 'How thin', 'Finish').
 - **EC-027** (Eye Care: Cart drawer, open): Add-to-basket toast: completely different from the draft's. Bean: "Ours is completely different"
@@ -66,10 +82,9 @@
 - **EC-213** (Eye Care: Checkout, open): Checkout under 740px: the order summary card sits above the pay button with an extra inner frame; the draft shows a closed 'Show order summary' bar at the top.
 - **EC-214** (Eye Care: Checkout, open): Checkout: more spacing gaps between sections than Bean listed (the steps' spacing differs from the draft's). Bean: "This is for your investigation"
 
-## Forms: fields, consent, required marks, errors and buttons (23)
+## Forms: fields, consent, required marks, errors and buttons (22)
 
-- **MM-144** (Mama's: Contact, open): Contact form, all widths: the clone starts with My order picked and its Order number box showing, with * after Your name, Email and Message; the draft shows none at first.
-- **IN-123** (Indus: Apply, open): Apply form, Continue with empty required fields: the clone also pops up the browser own This field is required bubble over the red messages; the draft shows only the red messages.
+- **MM-144** (Mama's: Contact, open): Contact form, all widths: the clone puts a * after Your name, Email and Message; the draft shows none.
 - **IN-146** (Indus: Form Enquiry, open): Contact form: 01 and 02 sit raised above their headings and Choose all that apply is bold black on the clone; the draft aligns them with light grey helper text.
 - **IN-147** (Indus: Form Enquiry, open): Contact form: the small line under each topic (for example Open an account with us) is bold on the clone and light in the draft.
 - **IN-148** (Indus: Form Enquiry, open): Contact form: the clone adds a star to the Your name, Email and How can we help? labels; the draft shows no stars.
@@ -139,7 +154,7 @@
 - **IN-125** (Indus: Article pages, open): All six article pages: the row under the banner (SEASONAL, Feb 2026, 2 min read, author) has dot separators and wider gaps in the draft; the clone runs it together.
 - **IN-128** (Indus: Article pages, open): All six article pages, tablet and desktop: in More from the blog the draft puts All articles at the far right; the clone puts it beside the heading.
 - **IN-129** (Indus: Article pages, open): Article pages, More from the blog cards: the draft has white rounded cards, yellow tag, short date, Read article; the clone has square cards, blue tag, long date, Read more.
-- **IN-132** (Indus: Article pages, open): All six article pages: the banner photo is cropped and framed differently on the clone.
+- **IN-132** (Indus: Article pages, open): All six article pages: the banner photo sits at the top of the banner on the clone and is cropped shorter; the draft centres a taller framed photo beside the heading.
 - **IN-134** (Indus: Blog, open): Blog page: the breadcrumb is Home / About / Blog, bolder, inside the banner on the draft; on the clone it is Home / Blog, tiny and grey, at the top.
 - **IN-137** (Indus: Blog, open): Blog page: the draft shows 4 cards per row on desktop and 2 on tablet; the clone shows 3 per row on both.
 - **IN-139** (Indus: Brands, open): Brands page, Brands we supply cards: the small line under each brand name (such as Delicatessen and bakery) is light grey in the draft and darker navy on the clone.
@@ -193,7 +208,7 @@
 - **EC-143** (Eye Care: Help, open): Help FAQ: the item headings and text sit further in than the 'Questions' heading, and the open/close icon and animation are wrong. Bean: "Only issue here is with the faq item headings and text being more pushed inwards than the 'Questions' heading and the open/close icon and animation is wrong."
 - **EC-148** (Eye Care: Contact, open): Contact WhatsApp button: the text is 100 heavier than the draft's, and the icon is still too big. Bean: "Clone font size matches but the font weight is 100 higher than the draft. Also, the icon is still too big."
 
-## Hover and selected states on the wrong element (26)
+## Hover and selected states on the wrong element (24)
 
 - **MM-034** (Mama's: Footer, open): Footer links: the move-right hover acts on the whole list as one area; it should move each link on its own. Bean: "Mostly fixed. Only issue remaining is that the move right hover effect and state needs to be per item in the menu but currently its one hover area that covers the whole list and the hover effect moves the whole list to the right."
 - **MM-037** (Mama's: Footer, open): Footer Instagram icon: keeps its gradient now, but its outline turns pink on hover. The Instagram and WhatsApp icons also look pixelated. Bean: "It keeps its gradient now but the outline turns pink when hovered. Also, both ig and whatsapp icons in the footer look quite pixelated/blurry."
@@ -203,8 +218,8 @@
 1. The +/x icon itself. The clone's open and close icon much larger and thicker, and it's grey when the draft's is black. Lastly, the clone's icon is not centred in the circle, its closer to its background circle's bottom right, leaving a larger gap in the top and right sides.
 2. Aside from the first 2 faq items, all of the faq items have their heading an close/open icon's border set as the dark pink and then have black as the hover colour for both. They should just be black with no hover change."
 - **MM-095** (Mama's: Contact, open): What's it about options have wrong hover states. Should be white button non-picked, yellow button with shadow picked. On the clone every pill is yellow, and the tick covers the picked label (found by the checker).
-- **MM-153** (Mama's: Product, open): Product page, all widths: the small thumbnails under the photo lack the draft's offset shadow and do not nudge up-left on hover; the clone's picked one has a yellow ring.
-- **MM-163** (Mama's: Product, open): Product page, 768 and 1440: hovering a You might also like card lifts it up-left with a thick dark shadow in the draft; on the clone nothing happens.
+- **MM-153** (Mama's: Product, open): Product page, all widths: the small thumbnails under the photo are smaller and flat on the clone, without the draft's dark offset shadow, and the picked one gets a yellow ring.
+- **MM-163** (Mama's: Product, open): Product page, 768 and 1440: hovering a You might also like card gives it a thick dark offset shadow in the draft; on the clone the card gets no shadow.
 - **IN-001** (Indus: Header, open): Header burger: now circular, but the burger lines' white hover colour is not visible. Bean: "It is circular but now the burger line's hover colour (white) isn't visible on the clone."
 - **IN-006** (Indus: Header, open): Header: the chevrons now move with the hover, but hovering on a chevron itself does not trigger the effect (it is outside the hover area). Bean: "The hover now effects the chevrons and moves them but the chevrons are still not within the range for the hover effect."
 - **IN-027** (Indus: Footer, open): Footer link list: the colour is fixed, but each link has 2 hover effects tied to 2 different elements (they should be one), and the bullets sit up and to the right of where they should be. Bean: "Colour issue is fixed but the menu items have 2 hover effects that are tied to 2 different element hover states, need to unify them. Also, the bullet point are placed up and to the right of where they should be."
@@ -217,9 +232,7 @@
 - **IN-085** (Indus: Home, open): Number badges: the first number's border is black at rest and white on hover; it should be white with no hover change. Bean: "It's fixed but there's a new issue. The 1st number's border is black on rest and white on hover, it is supposed to just be white with no hover change."
 - **IN-118** (Indus: Contact page, open): Clicking the other 2 reply by options doesn't do anything.
 - **IN-127** (Indus: Article pages, open): All six article pages: hovering the "All articles" link at the end of the article turns its text blue in the draft; on the clone the text stays dark navy.
-- **IN-143** (Indus: Careers, open): Careers page, hover: the draft Register interest pill grows and its arrow turns gold; on the clone the pill stays the same size and the arrow stays dark navy.
-- **IN-144** (Indus: Faqs, open): FAQs page, hover: the question text turns teal in both, but the circled + icon turns teal in the draft and stays dark navy on the clone.
-- **IN-159** (Indus: Forms (careers, catalogue, contact, apply), open): Careers, catalogue and contact forms: the Send, Request and Reply by buttons grow about 5 percent on hover on the clone; on the draft they only lift or stay still.
+- **IN-159** (Indus: Forms (careers, catalogue, contact, apply), open): Careers and Catalogue forms, hover: the clone's Send application button grows 5% as it lifts (the draft only lifts 2px), and its Request catalogue button does not move (the draft lifts 2px). The contact form's Send message matches.
 - **EC-023** (Eye Care: Cart drawer, open): Cart drawer: the hover still turns the product name, price, Klarna line and an underline under Subtotal (which should not exist) white. Bean: "Most are fixed Only remaining bits with the hover issue are the product name price the Klana line at the bottom of the draw and this underline under subtotal which shouldn't exist anyway"
 - **EC-066** (Eye Care: Homepage, open): Homepage brand strip: the items do not stop on hover, and they are not links. Bean: "Fxed but the strip items don't stop on hover and they aren't hyperlinked"
 - **EC-122** (Eye Care: Product, open): Product tabs: they switch now, but the selected tab looks like a white button; in the draft the selected heading and its underline turn black. Bean: "It does work now but the selected tab style is different, the clone has a white button look. The draft has the selected tab heading turn black and the underline turn black."
@@ -237,7 +250,7 @@
 - **IN-074** (Indus: Home, open): The timeline progress line is supposed to draw for left to right on entrance. Also, it's supposed to have a gradient colour, the…
 - **IN-098** (Indus: About, open): About timeline: the progress bar is aligned left instead of centred, and the rest of the timeline still differs from the draft. Bean: "It is mostly fixed. The progress bar is aligned left instead of middle and the rest of the timeline still has several issues."
 - **IN-113** (Indus: Brand subpages, open): Brand page ingredient cards: still no cursor reveal, and the cards are now much taller. Bean: "Still no cursor reveal effect and the cards are now much taller."
-- **IN-176** (Indus: Our Story, open): Our Story, 1440: the Our Heritage timeline pins to the screen in the draft, one wide card per year; the clone scrolls past as a short row of four narrow cards.
+- **IN-176** (Indus: Our Story, open): Our Story, 1440: the Our heritage timeline shows one wide card per year in the draft, with the photo beside the text; the clone shows a row of four narrow cards with the photo above a giant year.
 - **IN-177** (Indus: Our Story, open): Our Story, 375 and 768: the draft timeline card has a wide photo above a small year plus a Swipe hint; the clone has a tall photo, a giant year and no hint.
 - **EC-013** (Eye Care: Nav Drawer, open): Nav drawer: the small menu and the bottom contact buttons animate in together; the draft staggers them one after another. Bean: "Partial fix. I think the small menu and the bottom contact buttons animate into view on the clone but the draft has them staggered."
 - **EC-218** (Eye Care: Homepage, open): Home hero: the parallax moves the whole hero, buttons and text included; only the background image should move.
@@ -250,7 +263,7 @@
 - **MM-016** (Mama's: Nav Drawer, open): The nav menu arrow icons with white bg, black border circles behind them are missing in clone.
 - **MM-017** (Mama's: Nav Drawer, open): Nav drawer menu labels: they are now missing entirely. Bean: "The labels are now completely missing"
 - **MM-018** (Mama's: Nav Drawer, open): Nav drawer: the Sign in and Create account buttons wrap tightly around their text; every row should fill the drawer's width. Bean: "It's almost completely fixed, the only bit that's inconsistent now is the sign in and create account buttons are wrapped around the text even though every row is supposed to fill the width of the drawer."
-- **MM-165** (Mama's: Product, open): Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft (a header issue, not a product page candidate).
+- **MM-165** (Mama's: Product, open): Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft.
 - **IN-009** (Indus: Nav Drawer, open): Nav drawer: the close button is now in the top strip, but the logo and contact icon buttons sit as the first line of the drawer body instead of in that strip. Bean: "Now the close button has moved into the top strip but the logo and contact icon buttons are still double wrapped as the top line of the drawer body instead of in the same top strip as the close button."
 - **IN-014** (Indus: Nav Drawer, open): Nav drawer mega menus: a big improvement, but much still differs from the draft. Bean: "Still a lot to fix but its a huge improvement from before."
 - **EC-001** (Eye Care: Header, open): Header: the top strip is now the right width, but the main header row with the logo and menu is squashed. Bean: "The clone top header strip is now the right width but the main header row with the logo and menu is too squashed."
@@ -259,7 +272,7 @@
 - **EC-010** (Eye Care: Header, open): Header (mobile): the account and basket icons sit next to the logo instead of at the right edge of the row. Bean: "May still look like that because the account and basket icons are aligned to the left next to the logo instead of to the right on the edge of the row like the draft."
 - **EC-215** (Eye Care: Header, open): The header phone number should hide when space runs out, as the draft's rules do; the clone cuts it off with an ellipsis instead. (Moved from IN-121: Bean wrote it in the Indus register by mistake.)
 
-## Mega menus (8)
+## Mega menus (9)
 
 - **IN-048** (Indus: Mega Menus, open): Mega menus: the border is fixed on all except the brands dropdown; the extra side, top and bottom padding remains. Bean: "border is fixed on all except the brands dropdown. Other issues still exist."
 - **IN-049** (Indus: Mega Menus, open): Also, it looks like even the top and bottom sides have some padding that should be shaved off.
@@ -269,6 +282,7 @@
 - **IN-056** (Indus: Mega Menus, open): Hover effect on brands doesn't tint whole item blue on draft, only hover colour switch should be adding a golden border.
 - **EC-040** (Eye Care: Mega Menus, open): All Brands mega menu: the gaps between items are too big, and the card items have too much padding on every side. (Sunglasses and Help now match.) Bean: "The sizing and height on the sunglasses and help mega menu matches but the all brands items gaps are too big in the clone and the spacing on the sides, top and bottom of the card items are too big."
 - **EC-048** (Eye Care: Mega Menus, open): Mega menu brand cards: they open the shop without that brand's filter applied. Bean: "They are clickable but it just loads the shop page without having the brand filter active."
+- **EC-223** (Eye Care: Footer, open): Footer, All brands link: in the draft it opens the brands mega panel at every width; on the clone it cannot open the panel below 1060px (Bean, 11 December: match the draft at every width).
 
 ## Links and pop-ups that go nowhere (2)
 
@@ -283,29 +297,6 @@
 - **EC-110** (Eye Care: Product, open): Product variant images: the clone's products carry one photo and no per-colour images, so colour switching and thumbnails cannot match the draft, which shows a filtered photo per colour (EC-109 merged here).
 - **EC-152** (Eye Care: Contact, open): Contact page: the Hours label and its second line 'Collections by arrangement' are still missing on the clone; only Mon-Sat 9.30-17.30 shows, lower down. (You marked this fixed; the checker and Claude's look at the screenshots still see it missing at localhost:8189, so please look once more.)
 - **EC-202** (Eye Care: Checkout, open): Parts are in the wrong order, the delivery options are supposed to be above the address input boxes.
-
-## Decision for Bean (1)
-
-- **EC-LF-14** (Eye Care: Lens flow, check): (lens flow difference) Bean: "Not sure if this is possible or if we chose to have this be a feature by default or if we can remove the continue button on the non-final stage screens."
-
-## Waiting for the basket fix (Mama's) (16)
-
-- **MM-128** (Mama's: Basket page, blocked): Basket item number bg colour should be yellow. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-129** (Mama's: Basket page, blocked): Need to make sure vertical gaps aren't missing e.g. between gift tickbox and items in basket. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-130** (Mama's: Basket page, blocked): Shadow of summary card is cut off. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-131** (Mama's: Basket page, blocked): A lot of the text on the right of the summary block is getting hidden because it goes too far right and out of bounds. Bean: "Can't add any products to basket in the clone. Keeps saying that the products are out of stock when I try."
-- **MM-132** (Mama's: Basket page, blocked): Basket gift option: the tick should sit centred against its two lines of text, as in the draft. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-133** (Mama's: Checkout, blocked): Checkout header 'secure checkout' text and icon is right aligned on draft but in centre next to logo in clone. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-134** (Mama's: Checkout, blocked): Need vertical gaps between sections. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-135** (Mama's: Checkout, blocked): Summary here has shadow cut off. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-136** (Mama's: Checkout, blocked): Baked fresh for you bit is supposed to be regular text at the bottom of the summary card, not its own text block. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-137** (Mama's: Checkout, blocked): Number of items count is supposed to be anchored on thumbnail top right but in clone it's even further up and right than the thum… Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-138** (Mama's: Checkout, blocked): The terms line under pay button is made bold in clone. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-139** (Mama's: Checkout, blocked): Draft allergy warning has no bg colour and smaller line height. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-140** (Mama's: Checkout, blocked): The section number and heading should be a cut out of the top border. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-141** (Mama's: Checkout, blocked): Missing dashed line above total. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-142** (Mama's: Checkout, blocked): Discount code/coupon code section input box and button are differently styled. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
-- **MM-143** (Mama's: Checkout, blocked): Select dot on royal mail is different on clone and test. Bean: "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock"
 
 ## Parked by Bean until the end of the round (1)
 

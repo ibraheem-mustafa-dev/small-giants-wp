@@ -1,13 +1,13 @@
 # What the checker found on pages you had not reviewed (11 December 2026)
 
-86 items. Each line: the item number, the widths to look at, and what you will see. Claude checked every one in side-by-side screenshots of the draft and the clone; the same items are on the review page with their links, marked "Found by the checker".
+82 items. Each line: the item number, the widths to look at, and what you will see. Claude checked every item one by one against the copy at localhost (a side-by-side shot, or a live hover, click or empty-form test); items that did not hold up were dropped and their numbers left out. The same items are on the review page with their links, marked "Found by the checker".
 
 ## Mama's: Contact (1)
 
 Draft: http://127.0.0.1:5390/Contact.dc.html  
 Clone: http://localhost:8141/contact/
 
-- **MM-144** (1440, 768, 375): Contact form, all widths: the clone starts with My order picked and its Order number box showing, with * after Your name, Email and Message; the draft shows none at first.
+- **MM-144** (1440, 768, 375): Contact form, all widths: the clone puts a * after Your name, Email and Message; the draft shows none.
 
 ## Mama's: Order confirmation (5)
 
@@ -20,7 +20,7 @@ Clone: http://localhost:8141/checkout/order-received/6593/?key=(order key remove
 - **MM-148** (1440, 768, 375): Order confirmation, all widths: in What's coming, the 'Paid' label is large serif on the clone but small in the draft, and the thumbnail lacks the draft's dark rounded frame.
 - **MM-149** (1440, 768, 375): Order confirmation and Contact: the Instagram icons (Watch it being baked, Instagram card) are an empty white circle on the clone, a purple-orange gradient with a glyph in the draft.
 
-## Mama's: Product (16)
+## Mama's: Product (15)
 
 Draft: http://127.0.0.1:5390/Product.dc.html  
 Clone: http://localhost:8141/product/zookies/
@@ -28,34 +28,32 @@ Clone: http://localhost:8141/product/zookies/
 - **MM-150** (1440, 768, 375): Product page, all widths: the clone has about 112px of empty space between the header and the breadcrumb, so everything sits lower than in the draft.
 - **MM-151** (1440, 768, 375): Product page, all widths: the breadcrumb says Home / Products / Zookies on the clone but Home / Shop / Zookies in the draft; Zookies is an underlined link only on the clone.
 - **MM-152** (1440, 768, 375): Product page, all widths: the big photo has no thick dark frame, no yellow 'Build your own' label and no pink 'baked with love' tag on the clone.
-- **MM-153** (1440, 768, 375): Product page, all widths: the small thumbnails under the photo lack the draft's offset shadow and do not nudge up-left on hover; the clone's picked one has a yellow ring.
-- **MM-154** (1440, 768, 375): Product page, all widths: the pack-size buttons (8, 20, 40) are not in a pink panel and are small: numbers 15px sans, not 26px serif, with tiny prices and badges.
-- **MM-155** (1440, 768, 375): Product page, all widths: the clone adds a price list (8 £1.19, 20 £1.08, 40 £0.95) and plain headings PACK SIZE, BASE, CHIP, not the draft's numbered 1 · How many.
+- **MM-153** (1440, 768, 375): Product page, all widths: the small thumbnails under the photo are smaller and flat on the clone, without the draft's dark offset shadow, and the picked one gets a yellow ring.
+- **MM-154** (1440, 768, 375): Product page, all widths: the pack-size buttons (8, 20, 40) are not in a pink panel and are small: numbers 15px sans, not 26px serif, with tiny prices and badges. At 768 the pack, base and chip buttons are tiny and their text overflows.
+- **MM-155** (1440, 768, 375): Product page, all widths: the clone adds a price list under the pack sizes (8 £1.19, 20 £1.08, 40 £0.95) that the draft does not have.
 - **MM-156** (1440, 768, 375): Product page, all widths: the Base and Chips option buttons (Classic oat, Milk choc and so on) have smaller, lighter text, 13px medium not 15px bold, and wrap at 768.
 - **MM-157** (1440, 768, 375): Product page, all widths: the picked options (20 pack, Classic oat, Milk choc) show pale text on yellow that is hard to read; the draft's picked text is dark brown.
-- **MM-158** (1440, 768, 375): Product page, all widths: the whole 4 · Flavours choice (Vanilla, Chocolate, Strawberry and the rest, Up to 3) shows nothing on the clone. Known: pick groups render empty.
-- **MM-159** (1440, 768, 375): Product page, all widths: 'Subscribe & save 10% £19.35' and 'One-off box £21.50' are missing on the clone, which goes straight from the options to the gift tick box.
-- **MM-160** (1440, 768, 375): Product page: the draft's button reads 'Add to basket · £21.50' centred and lifts up-left on hover; the clone puts the price at the right edge and does not lift.
+- **MM-160** (1440, 768, 375): Product page: the draft's button reads 'Add to basket · £21.50' centred and on hover lifts up and to the left with a bigger shadow; the clone puts the price at the right edge and lifts straight up with the shadow unchanged.
 - **MM-161** (1440, 768, 375): Product page, all widths: the What people are saying cards have no stars, bold title or name-and-date footer on the clone, the text is wide-spaced, and at 1440 only two show.
 - **MM-162** (1440, 768, 375): Product page, all widths: in You might also like, buttons say Pick flavours on the clone, not Add to basket, and corner labels are white capitals, not yellow pills.
-- **MM-163** (1440, 768): Product page, 768 and 1440: hovering a You might also like card lifts it up-left with a thick dark shadow in the draft; on the clone nothing happens.
+- **MM-163** (1440, 768): Product page, 768 and 1440: hovering a You might also like card gives it a thick dark offset shadow in the draft; on the clone the card gets no shadow.
 - **MM-164** (375): Product page, 375: the three You might also like cards scroll sideways in the draft; the clone squeezes them small and wraps the third onto a second row.
-- **MM-165** (1440): Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft (a header issue, not a product page candidate).
+- **MM-165** (1440): Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft.
+- **MM-166** (1440, 768): Product page, Zookies: the Pick a set builder shows a large pink cookie preview ('Your 20: All 20 Strawberry') that the draft does not have, which squeezes the choices into a cramped narrow column.
 
-## Indus: Apply (2)
+## Indus: Apply (1)
 
 Draft: http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply  
 Clone: http://localhost:8179/apply/
 
 - **IN-122** (1440, 768, 375): Apply page: the breadcrumb is Home / Trade / Apply for Trade Account, darker, in the draft; the clone has Apply for Trade Account twice, no Trade, in lighter grey.
-- **IN-123** (1440): Apply form, Continue with empty required fields: the clone also pops up the browser own This field is required bubble over the red messages; the draft shows only the red messages.
 
 ## Indus: Article pages (9)
 
 Draft: http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-2  
 Clone: http://localhost:8179/falak-rice-exclusive-uk-distribution/
 
-- **IN-124** (1440, 768, 375): Every article page (the six posts, Falak rice included), all widths: above the article's own yellow banner the clone prints an extra default post header (a second breadcrumb, the title again, the date, the author "Claude" and a full-width photo). The draft has only the banner.
+- **IN-124** (1440, 768, 375): Every article page (the six posts, Falak rice included), all widths: above the article's own yellow banner the clone prints an extra default post header (a second breadcrumb, the title again, the date, the author "Claude" and the photo at full width, about 2,000px tall), so the real banner starts about 2,400px down the page. The draft has only the banner.
 - **IN-125** (1440, 768, 375): All six article pages: the row under the banner (SEASONAL, Feb 2026, 2 min read, author) has dot separators and wider gaps in the draft; the clone runs it together.
 - **IN-126** (1440, 768, 375): Inside our packing line and Ramadan articles: the pull quote has a gold top line and blue quote mark in the draft; the clone has dark lines and no quote mark.
 - **IN-127** (1440): All six article pages: hovering the "All articles" link at the end of the article turns its text blue in the draft; on the clone the text stays dark navy.
@@ -63,7 +61,7 @@ Clone: http://localhost:8179/falak-rice-exclusive-uk-distribution/
 - **IN-129** (1440, 768, 375): Article pages, More from the blog cards: the draft has white rounded cards, yellow tag, short date, Read article; the clone has square cards, blue tag, long date, Read more.
 - **IN-130** (1440, 768, 375): All six article pages: the clone makes More from the blog a sliding carousel with arrow and dots (two cards tablet, one mobile); the draft shows plain cards, no arrows.
 - **IN-131** (1440, 768, 375): All six article pages: below the Open a trade account banner the clone adds links to the previous and next article and a bare Comments heading; the draft has neither.
-- **IN-132** (1440, 768, 375): All six article pages: the banner photo is cropped and framed differently on the clone.
+- **IN-132** (1440, 768, 375): All six article pages: the banner photo sits at the top of the banner on the clone and is cropped shorter; the draft centres a taller framed photo beside the heading.
 
 ## Indus: Blog (6)
 
@@ -85,21 +83,13 @@ Clone: http://localhost:8179/brands/
 - **IN-139** (1440, 768, 375): Brands page, Brands we supply cards: the small line under each brand name (such as Delicatessen and bakery) is light grey in the draft and darker navy on the clone.
 - **IN-140** (768): Brands page, tablet: the brand cards sit three across in the draft and four across on the clone, so the cards are narrower and the grid is shorter.
 
-## Indus: Careers (3)
+## Indus: Careers (2)
 
 Draft: http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers  
 Clone: http://localhost:8179/careers/
 
 - **IN-141** (1440, 768, 375): Careers page: the Birmingham B11 pill on each vacancy card has a map-pin icon in the draft and none on the clone, so the pill is narrower.
 - **IN-142** (1440, 768, 375): Careers page, click: Register interest scrolls to the form with that team chosen in the draft; on the clone the gold pill is not a link and nothing happens.
-- **IN-143** (1440, 768): Careers page, hover: the draft Register interest pill grows and its arrow turns gold; on the clone the pill stays the same size and the arrow stays dark navy.
-
-## Indus: Faqs (1)
-
-Draft: http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/faqs  
-Clone: http://localhost:8179/faqs/
-
-- **IN-144** (1440, 768): FAQs page, hover: the question text turns teal in both, but the circled + icon turns teal in the draft and stays dark navy on the clone.
 
 ## Indus: Food Service (1)
 
@@ -132,7 +122,7 @@ Clone: http://localhost:8179/careers/
 - **IN-156** (1440, 768, 375): Careers and Catalogue forms, all widths: the blue side card has divider lines between its points and phone and email icons in the draft; the clone has neither and its gold dots sit high.
 - **IN-157** (1440, 768, 375): Careers, Catalogue and Apply forms, all widths: the required star after a field label is coloured in the draft (teal; red on Apply) and dark grey on the clone.
 - **IN-158** (1440, 768, 375): Careers form, CV field, all widths: the draft shows the browser's own Choose File button; the clone shows a large dashed drag-and-drop box, which makes the card taller.
-- **IN-159** (1440, 768): Careers, catalogue and contact forms: the Send, Request and Reply by buttons grow about 5 percent on hover on the clone; on the draft they only lift or stay still.
+- **IN-159** (1440, 768): Careers and Catalogue forms, hover: the clone's Send application button grows 5% as it lifts (the draft only lifts 2px), and its Request catalogue button does not move (the draft lifts 2px). The contact form's Send message matches.
 - **IN-160** (1440): Careers and catalogue, Send with empty required fields: the draft shows only the browser popup; the clone adds red outlines, icons and red messages under every empty field.
 - **IN-161** (1440): Catalogue and careers, empty Send: the clone prints Please check this box if you want to proceed. one letter per line, out of the card; the draft shows nothing.
 - **IN-162** (1440, 768, 375): Apply form: the draft shows STEP 1 OF 5, a full-width bar and pills in a row; the clone drops that line, has a short bar and shows Saves as you go twice.
@@ -161,7 +151,7 @@ Clone: http://localhost:8179/certifications/
 Draft: http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/our-story  
 Clone: http://localhost:8179/our-story/
 
-- **IN-176** (1440): Our Story, 1440: the Our Heritage timeline pins to the screen in the draft, one wide card per year; the clone scrolls past as a short row of four narrow cards.
+- **IN-176** (1440): Our Story, 1440: the Our heritage timeline shows one wide card per year in the draft, with the photo beside the text; the clone shows a row of four narrow cards with the photo above a giant year.
 - **IN-177** (768, 375): Our Story, 375 and 768: the draft timeline card has a wide photo above a small year plus a Swipe hint; the clone has a tall photo, a giant year and no hint.
 
 ## Indus: Sector and brand pages (3)
@@ -171,7 +161,7 @@ Clone: http://localhost:8179/food-service/
 
 - **IN-178** (1440, 768, 375): Breadcrumb wording: Food service shows Home / Food Service / Food Service (draft Home / Sectors / Food Service). Brands shows All Brands for Brands. Falak article adds an extra Products crumb.
 - **IN-179** (1440, 768, 375): Brand pages, The range cards (Herbs, Pulses and so on): draft cards are short strips about 140 to 160px tall. The clone cards are tall boxes, 320 to 405px, with empty space under the text.
-- **IN-180** (1440, 768): Sanam, Shan, Green Leaf and Lemon Tree pages, desktop and tablet: the banner's right-hand framed logo panel is missing on the clone, leaving the right half of the banner empty.
+- **IN-180** (1440, 768): Sanam, Shan, Green Leaf and Lemon Tree pages, desktop and tablet: the framed panel on the right of the banner, where the brand's logo goes, is missing on the clone, leaving the right half of the banner empty.
 
 ## Indus: Terms (2)
 

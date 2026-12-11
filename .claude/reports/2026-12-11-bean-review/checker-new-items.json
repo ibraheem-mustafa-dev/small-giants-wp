@@ -3,7 +3,7 @@
   "id": "MM-144",
   "page": "Mama's: Contact",
   "section": "",
-  "current": "Contact form, all widths: the clone starts with My order picked and its Order number box showing, with * after Your name, Email and Message; the draft shows none at first.",
+  "current": "Contact form, all widths: the clone puts a * after Your name, Email and Message; the draft shows none.",
   "widths": [
    1440,
    768,
@@ -20,7 +20,7 @@
   "from": [
    "mm-ec#25"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-145",
@@ -43,7 +43,7 @@
   "from": [
    "mm-ec#18"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-146",
@@ -62,7 +62,7 @@
   "from": [
    "mm-ec#19"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-147",
@@ -84,7 +84,7 @@
   "from": [
    "mm-ec#20"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-148",
@@ -106,7 +106,7 @@
   "from": [
    "mm-ec#33"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-149",
@@ -128,7 +128,7 @@
   "from": [
    "mm-ec#34"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-150",
@@ -151,7 +151,7 @@
   "from": [
    "mm-ec#0"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-151",
@@ -173,7 +173,7 @@
   "from": [
    "mm-ec#1"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-152",
@@ -195,13 +195,13 @@
   "from": [
    "mm-ec#2"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-153",
   "page": "Mama's: Product",
   "section": "",
-  "current": "Product page, all widths: the small thumbnails under the photo lack the draft's offset shadow and do not nudge up-left on hover; the clone's picked one has a yellow ring.",
+  "current": "Product page, all widths: the small thumbnails under the photo are smaller and flat on the clone, without the draft's dark offset shadow, and the picked one gets a yellow ring.",
   "widths": [
    1440,
    768,
@@ -217,13 +217,13 @@
   "from": [
    "mm-ec#3"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-154",
   "page": "Mama's: Product",
   "section": "",
-  "current": "Product page, all widths: the pack-size buttons (8, 20, 40) are not in a pink panel and are small: numbers 15px sans, not 26px serif, with tiny prices and badges.",
+  "current": "Product page, all widths: the pack-size buttons (8, 20, 40) are not in a pink panel and are small: numbers 15px sans, not 26px serif, with tiny prices and badges. At 768 the pack, base and chip buttons are tiny and their text overflows.",
   "widths": [
    1440,
    768,
@@ -240,13 +240,13 @@
   "from": [
    "mm-ec#4"
   ],
-  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-155",
   "page": "Mama's: Product",
   "section": "",
-  "current": "Product page, all widths: the clone adds a price list (8 £1.19, 20 £1.08, 40 £0.95) and plain headings PACK SIZE, BASE, CHIP, not the draft's numbered 1 · How many.",
+  "current": "Product page, all widths: the clone adds a price list under the pack sizes (8 £1.19, 20 £1.08, 40 £0.95) that the draft does not have.",
   "widths": [
    1440,
    768,
@@ -263,7 +263,7 @@
   "from": [
    "mm-ec#5"
   ],
-  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-156",
@@ -285,7 +285,7 @@
   "from": [
    "mm-ec#6"
   ],
-  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-157",
@@ -307,58 +307,13 @@
   "from": [
    "mm-ec#7"
   ],
-  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
- },
- {
-  "id": "MM-158",
-  "page": "Mama's: Product",
-  "section": "",
-  "current": "Product page, all widths: the whole 4 · Flavours choice (Vanilla, Chocolate, Strawberry and the rest, Up to 3) shows nothing on the clone. Known: pick groups render empty.",
-  "widths": [
-   1440,
-   768,
-   375
-  ],
-  "clone": "http://localhost:8141/product/zookies/",
-  "draft": "http://127.0.0.1:5390/Product.dc.html",
-  "cluster": "shop-looks",
-  "evidence": [
-   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
-   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png",
-   "E:/sgs-tmp/checklist/evidence/MM-product-A-375.png"
-  ],
-  "from": [
-   "mm-ec#8"
-  ],
-  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
- },
- {
-  "id": "MM-159",
-  "page": "Mama's: Product",
-  "section": "",
-  "current": "Product page, all widths: 'Subscribe & save 10% £19.35' and 'One-off box £21.50' are missing on the clone, which goes straight from the options to the gift tick box.",
-  "widths": [
-   1440,
-   768,
-   375
-  ],
-  "clone": "http://localhost:8141/product/zookies/",
-  "draft": "http://127.0.0.1:5390/Product.dc.html",
-  "cluster": "shop-looks",
-  "evidence": [
-   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
-   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png"
-  ],
-  "from": [
-   "mm-ec#9"
-  ],
-  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-160",
   "page": "Mama's: Product",
   "section": "",
-  "current": "Product page: the draft's button reads 'Add to basket · £21.50' centred and lifts up-left on hover; the clone puts the price at the right edge and does not lift.",
+  "current": "Product page: the draft's button reads 'Add to basket · £21.50' centred and on hover lifts up and to the left with a bigger shadow; the clone puts the price at the right edge and lifts straight up with the shadow unchanged.",
   "widths": [
    1440,
    768,
@@ -374,7 +329,7 @@
   "from": [
    "mm-ec#10"
   ],
-  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-161",
@@ -396,7 +351,7 @@
   "from": [
    "mm-ec#11"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-162",
@@ -418,13 +373,13 @@
   "from": [
    "mm-ec#12"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-163",
   "page": "Mama's: Product",
   "section": "",
-  "current": "Product page, 768 and 1440: hovering a You might also like card lifts it up-left with a thick dark shadow in the draft; on the clone nothing happens.",
+  "current": "Product page, 768 and 1440: hovering a You might also like card gives it a thick dark offset shadow in the draft; on the clone the card gets no shadow.",
   "widths": [
    1440,
    768
@@ -438,7 +393,7 @@
   "from": [
    "mm-ec#13"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-164",
@@ -457,13 +412,13 @@
   "from": [
    "mm-ec#14"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "MM-165",
   "page": "Mama's: Product",
   "section": "",
-  "current": "Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft (a header issue, not a product page candidate).",
+  "current": "Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft.",
   "widths": [
    1440
   ],
@@ -476,7 +431,7 @@
   "from": [
    "mm-ec#32"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-122",
@@ -497,32 +452,13 @@
   "from": [
    "in-articles-forms#43"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
- },
- {
-  "id": "IN-123",
-  "page": "Indus: Apply",
-  "section": "",
-  "current": "Apply form, Continue with empty required fields: the clone also pops up the browser own This field is required bubble over the red messages; the draft shows only the red messages.",
-  "widths": [
-   1440
-  ],
-  "clone": "http://localhost:8179/apply/",
-  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
-  "cluster": "forms",
-  "evidence": [
-   "E:/sgs-tmp/checklist/evidence/IN-form-apply-err-a-1440.png"
-  ],
-  "from": [
-   "in-articles-forms#49"
-  ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-124",
   "page": "Indus: Article pages",
   "section": "",
-  "current": "Every article page (the six posts, Falak rice included), all widths: above the article's own yellow banner the clone prints an extra default post header (a second breadcrumb, the title again, the date, the author \"Claude\" and a full-width photo). The draft has only the banner.",
+  "current": "Every article page (the six posts, Falak rice included), all widths: above the article's own yellow banner the clone prints an extra default post header (a second breadcrumb, the title again, the date, the author \"Claude\" and the photo at full width, about 2,000px tall), so the real banner starts about 2,400px down the page. The draft has only the banner.",
   "widths": [
    1440,
    768,
@@ -541,7 +477,7 @@
    "in-sectors-brands#15",
    "in-articles-forms#0"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-125",
@@ -562,7 +498,7 @@
   "from": [
    "in-articles-forms#4"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-126",
@@ -584,7 +520,7 @@
   "from": [
    "in-articles-forms#5"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-127",
@@ -601,7 +537,7 @@
   "from": [
    "in-articles-forms#6"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-128",
@@ -622,7 +558,7 @@
   "from": [
    "in-articles-forms#7"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-129",
@@ -644,7 +580,7 @@
   "from": [
    "in-articles-forms#8"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-130",
@@ -666,7 +602,7 @@
   "from": [
    "in-articles-forms#9"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-131",
@@ -688,13 +624,13 @@
   "from": [
    "in-articles-forms#10"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-132",
   "page": "Indus: Article pages",
   "section": "",
-  "current": "All six article pages: the banner photo is cropped and framed differently on the clone.",
+  "current": "All six article pages: the banner photo sits at the top of the banner on the clone and is cropped shorter; the draft centres a taller framed photo beside the heading.",
   "widths": [
    1440,
    768,
@@ -710,7 +646,7 @@
   "from": [
    "in-articles-forms#11"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-133",
@@ -733,7 +669,7 @@
   "from": [
    "in-articles-forms#21"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-134",
@@ -754,7 +690,7 @@
   "from": [
    "in-articles-forms#22"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-135",
@@ -776,7 +712,7 @@
   "from": [
    "in-articles-forms#23"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-136",
@@ -799,7 +735,7 @@
   "from": [
    "in-articles-forms#24"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-137",
@@ -820,7 +756,7 @@
   "from": [
    "in-articles-forms#25"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-138",
@@ -842,7 +778,7 @@
   "from": [
    "in-articles-forms#26"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-139",
@@ -864,7 +800,7 @@
   "from": [
    "in-sectors-brands#12"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-140",
@@ -883,7 +819,7 @@
   "from": [
    "in-sectors-brands#13"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-141",
@@ -905,7 +841,7 @@
   "from": [
    "in-info#10"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-142",
@@ -926,47 +862,7 @@
   "from": [
    "in-info#11"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
- },
- {
-  "id": "IN-143",
-  "page": "Indus: Careers",
-  "section": "",
-  "current": "Careers page, hover: the draft Register interest pill grows and its arrow turns gold; on the clone the pill stays the same size and the arrow stays dark navy.",
-  "widths": [
-   1440,
-   768
-  ],
-  "clone": "http://localhost:8179/careers/",
-  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
-  "cluster": "hover",
-  "evidence": [
-   "E:/sgs-tmp/checklist/evidence/IN-careers-register-interest-1440.png"
-  ],
-  "from": [
-   "in-info#12"
-  ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
- },
- {
-  "id": "IN-144",
-  "page": "Indus: Faqs",
-  "section": "",
-  "current": "FAQs page, hover: the question text turns teal in both, but the circled + icon turns teal in the draft and stays dark navy on the clone.",
-  "widths": [
-   1440,
-   768
-  ],
-  "clone": "http://localhost:8179/faqs/",
-  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/faqs",
-  "cluster": "hover",
-  "evidence": [
-   "E:/sgs-tmp/checklist/evidence/IN-faqs-accordion-1440.png"
-  ],
-  "from": [
-   "in-info#20"
-  ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-145",
@@ -985,7 +881,7 @@
   "from": [
    "in-sectors-brands#9"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-146",
@@ -1006,7 +902,7 @@
   "from": [
    "in-articles-forms#34"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-147",
@@ -1027,7 +923,7 @@
   "from": [
    "in-articles-forms#35"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-148",
@@ -1048,7 +944,7 @@
   "from": [
    "in-articles-forms#36"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-149",
@@ -1069,7 +965,7 @@
   "from": [
    "in-articles-forms#37"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-150",
@@ -1089,7 +985,7 @@
   "from": [
    "in-articles-forms#38"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-151",
@@ -1110,7 +1006,7 @@
   "from": [
    "in-articles-forms#39"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-152",
@@ -1131,7 +1027,7 @@
   "from": [
    "in-articles-forms#40"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-153",
@@ -1150,7 +1046,7 @@
   "from": [
    "in-articles-forms#41"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-154",
@@ -1171,7 +1067,7 @@
   "from": [
    "in-articles-forms#42"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-155",
@@ -1196,7 +1092,7 @@
    "in-info#14",
    "in-articles-forms#28"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-156",
@@ -1221,7 +1117,7 @@
    "in-info#13",
    "in-articles-forms#30"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-157",
@@ -1245,7 +1141,7 @@
    "in-info#16",
    "in-articles-forms#29"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-158",
@@ -1269,13 +1165,13 @@
    "in-info#15",
    "in-articles-forms#27"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-159",
   "page": "Indus: Forms (careers, catalogue, contact, apply)",
   "section": "",
-  "current": "Careers, catalogue and contact forms: the Send, Request and Reply by buttons grow about 5 percent on hover on the clone; on the draft they only lift or stay still.",
+  "current": "Careers and Catalogue forms, hover: the clone's Send application button grows 5% as it lifts (the draft only lifts 2px), and its Request catalogue button does not move (the draft lifts 2px). The contact form's Send message matches.",
   "widths": [
    1440,
    768
@@ -1287,7 +1183,7 @@
   "from": [
    "in-articles-forms#31"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-160",
@@ -1307,7 +1203,7 @@
   "from": [
    "in-articles-forms#32"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-161",
@@ -1326,7 +1222,7 @@
   "from": [
    "in-articles-forms#33"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-162",
@@ -1349,7 +1245,7 @@
   "from": [
    "in-articles-forms#44"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-163",
@@ -1369,7 +1265,7 @@
   "from": [
    "in-articles-forms#45"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-164",
@@ -1391,7 +1287,7 @@
   "from": [
    "in-articles-forms#46"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-165",
@@ -1413,7 +1309,7 @@
   "from": [
    "in-articles-forms#47"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-166",
@@ -1434,7 +1330,7 @@
   "from": [
    "in-articles-forms#48"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-167",
@@ -1460,7 +1356,7 @@
    "in-sectors-brands#2",
    "in-articles-forms#1"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-168",
@@ -1486,7 +1382,7 @@
    "in-sectors-brands#5",
    "in-articles-forms#2"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-169",
@@ -1510,7 +1406,7 @@
    "in-sectors-brands#1",
    "in-articles-forms#3"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-170",
@@ -1537,7 +1433,7 @@
    "in-sectors-brands#0",
    "in-articles-forms#13"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-171",
@@ -1562,7 +1458,7 @@
    "in-info#7",
    "in-sectors-brands#7"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-172",
@@ -1585,7 +1481,7 @@
    "in-sectors-brands#8",
    "in-articles-forms#12"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-173",
@@ -1605,7 +1501,7 @@
   "from": [
    "in-info#2"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-174",
@@ -1626,7 +1522,7 @@
   "from": [
    "in-info#19"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-175",
@@ -1647,13 +1543,13 @@
   "from": [
    "in-info#21"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-176",
   "page": "Indus: Our Story",
   "section": "",
-  "current": "Our Story, 1440: the Our Heritage timeline pins to the screen in the draft, one wide card per year; the clone scrolls past as a short row of four narrow cards.",
+  "current": "Our Story, 1440: the Our heritage timeline shows one wide card per year in the draft, with the photo beside the text; the clone shows a row of four narrow cards with the photo above a giant year.",
   "widths": [
    1440
   ],
@@ -1667,7 +1563,7 @@
   "from": [
    "in-info#17"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-177",
@@ -1688,7 +1584,7 @@
   "from": [
    "in-info#18"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-178",
@@ -1711,7 +1607,7 @@
   "from": [
    "in-sectors-brands#4"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-179",
@@ -1732,13 +1628,13 @@
   "from": [
    "in-sectors-brands#10"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-180",
   "page": "Indus: Sector and brand pages",
   "section": "",
-  "current": "Sanam, Shan, Green Leaf and Lemon Tree pages, desktop and tablet: the banner's right-hand framed logo panel is missing on the clone, leaving the right half of the banner empty.",
+  "current": "Sanam, Shan, Green Leaf and Lemon Tree pages, desktop and tablet: the framed panel on the right of the banner, where the brand's logo goes, is missing on the clone, leaving the right half of the banner empty.",
   "widths": [
    1440,
    768
@@ -1753,7 +1649,7 @@
   "from": [
    "in-sectors-brands#11"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-181",
@@ -1775,7 +1671,7 @@
   "from": [
    "in-info#22"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "IN-182",
@@ -1797,7 +1693,7 @@
   "from": [
    "in-info#23"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "EC-220",
@@ -1818,7 +1714,7 @@
   "from": [
    "mm-ec#30"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "EC-221",
@@ -1839,7 +1735,7 @@
   "from": [
    "mm-ec#26"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
  },
  {
   "id": "EC-222",
@@ -1859,6 +1755,24 @@
   "from": [
    "mm-ec#27"
   ],
-  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test)."
+ },
+ {
+  "id": "MM-166",
+  "page": "Mama's: Product",
+  "section": "",
+  "cluster": "shop-looks",
+  "widths": [
+   1440,
+   768
+  ],
+  "current": "Product page, Zookies: the Pick a set builder shows a large pink cookie preview ('Your 20: All 20 Strawberry') that the draft does not have, which squeezes the choices into a cramped narrow column.",
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "evidence": [],
+  "from": [
+   "recheck"
+  ],
+  "by": "Found while re-checking the product page on 11 December, after the buy box was rebuilt in Pick a set mode."
  }
 ]
