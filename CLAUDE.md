@@ -48,7 +48,7 @@ python plugins/sgs-blocks/scripts/push-theme-snapshot.py --client <slug> --targe
 
 ## Sites
 
-- Canary `sandybrown-nightingale-600381.hostingersite.com` (WP 7.1). Homepage = **page 2742**, posts page = **2741**. Post 66 is a raw-HTML mirror: never reuse it. Verify a post ID exists before pointing anything at it.
+- Canary `sandybrown-nightingale-600381.hostingersite.com` (WP 7.2). Homepage = **page 2742**, posts page = **2741**. Post 66 is a raw-HTML mirror: never reuse it. Verify a post ID exists before pointing anything at it.
 - Canary pages 2103, 2109, 2113, 2603, 2740, 3037, 5223, 5226, 5229, 5395 are motion-QA fixtures: never delete or repurpose them (`.claude/rules/motion-qa.md`).
 - Clones go to PAGES (`page.html`), never posts (`single.html` caps `.entry-content` at 800px).
 - Each client has its own test site, because the active header/footer/drawer/snapshot pointers are single global options; the clone owns every site-wide setting there (built on the local mirror, copied with `push-to-remote.sh`, checked with `scripts/computed-route/site-check.mjs`). A client draft comes from Claude Design's handoff skill run by `.claude/claude-design-handoff/PROMPT.txt` and lives unchanged in `sites/<client>/handoff/` (`.claude/dev-setup.md` "Client drafts").
