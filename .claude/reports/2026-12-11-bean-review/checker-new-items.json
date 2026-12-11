@@ -1,0 +1,1864 @@
+[
+ {
+  "id": "MM-144",
+  "page": "Mama's: Contact",
+  "section": "",
+  "current": "Contact form, all widths: the clone starts with My order picked and its Order number box showing, with * after Your name, Email and Message; the draft shows none at first.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/contact/",
+  "draft": "http://127.0.0.1:5390/Contact.dc.html",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-form-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-form-9-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-form-9-click-1440.png"
+  ],
+  "from": [
+   "mm-ec#25"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-145",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, all widths: in the yellow Know another new mum? card, 'Send one →' is centred on the clone but left in the draft; the card is 22px taller at 1440.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-order-B-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-order-B-768.png",
+   "E:/sgs-tmp/checklist/evidence/MM-order-A-375.png"
+  ],
+  "from": [
+   "mm-ec#18"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-146",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, 1440: in the dashed Create an account box, the 'Create an account →' link sits beside the heading on the clone, not at the far right as in the draft.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-order-B-1440.png"
+  ],
+  "from": [
+   "mm-ec#19"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-147",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, all widths: the order number in the intro and the date Mon 14 Dec in the Baking pill are bold in the draft but plain on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-order-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-order-A-375.png"
+  ],
+  "from": [
+   "mm-ec#20"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-148",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, all widths: in What's coming, the 'Paid' label is large serif on the clone but small in the draft, and the thumbnail lacks the draft's dark rounded frame.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-order-B-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-order-B-768.png"
+  ],
+  "from": [
+   "mm-ec#33"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-149",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation and Contact: the Instagram icons (Watch it being baked, Instagram card) are an empty white circle on the clone, a purple-orange gradient with a glyph in the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "cluster": "icons",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-order-B-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-form-9-click-1440.png"
+  ],
+  "from": [
+   "mm-ec#34"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-150",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the clone has about 112px of empty space between the header and the breadcrumb, so everything sits lower than in the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-375.png"
+  ],
+  "from": [
+   "mm-ec#0"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-151",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the breadcrumb says Home / Products / Zookies on the clone but Home / Shop / Zookies in the draft; Zookies is an underlined link only on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png"
+  ],
+  "from": [
+   "mm-ec#1"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-152",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the big photo has no thick dark frame, no yellow 'Build your own' label and no pink 'baked with love' tag on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-375.png"
+  ],
+  "from": [
+   "mm-ec#2"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-153",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the small thumbnails under the photo lack the draft's offset shadow and do not nudge up-left on hover; the clone's picked one has a yellow ring.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "hover",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png"
+  ],
+  "from": [
+   "mm-ec#3"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-154",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the pack-size buttons (8, 20, 40) are not in a pink panel and are small: numbers 15px sans, not 26px serif, with tiny prices and badges.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-375.png"
+  ],
+  "from": [
+   "mm-ec#4"
+  ],
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+ },
+ {
+  "id": "MM-155",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the clone adds a price list (8 £1.19, 20 £1.08, 40 £0.95) and plain headings PACK SIZE, BASE, CHIP, not the draft's numbered 1 · How many.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-375.png"
+  ],
+  "from": [
+   "mm-ec#5"
+  ],
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+ },
+ {
+  "id": "MM-156",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the Base and Chips option buttons (Classic oat, Milk choc and so on) have smaller, lighter text, 13px medium not 15px bold, and wrap at 768.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-375.png"
+  ],
+  "from": [
+   "mm-ec#6"
+  ],
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+ },
+ {
+  "id": "MM-157",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the picked options (20 pack, Classic oat, Milk choc) show pale text on yellow that is hard to read; the draft's picked text is dark brown.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-375.png"
+  ],
+  "from": [
+   "mm-ec#7"
+  ],
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+ },
+ {
+  "id": "MM-158",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the whole 4 · Flavours choice (Vanilla, Chocolate, Strawberry and the rest, Up to 3) shows nothing on the clone. Known: pick groups render empty.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-375.png"
+  ],
+  "from": [
+   "mm-ec#8"
+  ],
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+ },
+ {
+  "id": "MM-159",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: 'Subscribe & save 10% £19.35' and 'One-off box £21.50' are missing on the clone, which goes straight from the options to the gift tick box.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-768.png"
+  ],
+  "from": [
+   "mm-ec#9"
+  ],
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+ },
+ {
+  "id": "MM-160",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page: the draft's button reads 'Add to basket · £21.50' centred and lifts up-left on hover; the clone puts the price at the right edge and does not lift.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-A-375.png"
+  ],
+  "from": [
+   "mm-ec#10"
+  ],
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode."
+ },
+ {
+  "id": "MM-161",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the What people are saying cards have no stars, bold title or name-and-date footer on the clone, the text is wide-spaced, and at 1440 only two show.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-45-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-45-375.png"
+  ],
+  "from": [
+   "mm-ec#11"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-162",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: in You might also like, buttons say Pick flavours on the clone, not Add to basket, and corner labels are white capitals, not yellow pills.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "shop-looks",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-45-1440.png",
+   "E:/sgs-tmp/checklist/evidence/MM-product-45-375.png"
+  ],
+  "from": [
+   "mm-ec#12"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-163",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, 768 and 1440: hovering a You might also like card lifts it up-left with a thick dark shadow in the draft; on the clone nothing happens.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "hover",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-45-1440.png"
+  ],
+  "from": [
+   "mm-ec#13"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-164",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, 375: the three You might also like cards scroll sideways in the draft; the clone squeezes them small and wraps the third onto a second row.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-45-375.png"
+  ],
+  "from": [
+   "mm-ec#14"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "MM-165",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft (a header issue, not a product page candidate).",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "cluster": "chrome",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/MM-product-45-1440.png"
+  ],
+  "from": [
+   "mm-ec#32"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-122",
+  "page": "Indus: Apply",
+  "section": "",
+  "current": "Apply page: the breadcrumb is Home / Trade / Apply for Trade Account, darker, in the draft; the clone has Apply for Trade Account twice, no Trade, in lighter grey.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-apply-all-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#43"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-123",
+  "page": "Indus: Apply",
+  "section": "",
+  "current": "Apply form, Continue with empty required fields: the clone also pops up the browser own This field is required bubble over the red messages; the draft shows only the red messages.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-apply-err-a-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#49"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-124",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "Every article page (the six posts, Falak rice included), all widths: above the article's own yellow banner the clone prints an extra default post header (a second breadcrumb, the title again, the date, the author \"Claude\" and a full-width photo). The draft has only the banner.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/falak-rice-exclusive-uk-distribution/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-2",
+  "cluster": "structure",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-falak-1-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-falak-clone-now-top.png",
+   "E:/sgs-tmp/checklist/evidence/IN-falak-clone-now-rest.png",
+   "E:/sgs-tmp/checklist/evidence/IN-falak-draft-full.png"
+  ],
+  "from": [
+   "in-sectors-brands#15",
+   "in-articles-forms#0"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-125",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: the row under the banner (SEASONAL, Feb 2026, 2 min read, author) has dot separators and wider gaps in the draft; the clone runs it together.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-articles-meta-row-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#4"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-126",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "Inside our packing line and Ramadan articles: the pull quote has a gold top line and blue quote mark in the draft; the clone has dark lines and no quote mark.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/inside-our-birmingham-packing-line/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-3",
+  "cluster": "icons",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-articles-quote-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-template-single-body-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#5"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-127",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: hovering the \"All articles\" link at the end of the article turns its text blue in the draft; on the clone the text stays dark navy.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "cluster": "hover",
+  "evidence": [],
+  "from": [
+   "in-articles-forms#6"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-128",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages, tablet and desktop: in More from the blog the draft puts All articles at the far right; the clone puts it beside the heading.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-template-single-bottom-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-template-single-more-768.png"
+  ],
+  "from": [
+   "in-articles-forms#7"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-129",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "Article pages, More from the blog cards: the draft has white rounded cards, yellow tag, short date, Read article; the clone has square cards, blue tag, long date, Read more.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-articles-cards-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-template-single-all-375.png"
+  ],
+  "from": [
+   "in-articles-forms#8"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-130",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: the clone makes More from the blog a sliding carousel with arrow and dots (two cards tablet, one mobile); the draft shows plain cards, no arrows.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "cluster": "structure",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-template-single-more-768.png",
+   "E:/sgs-tmp/checklist/evidence/IN-template-single-all-375.png"
+  ],
+  "from": [
+   "in-articles-forms#9"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-131",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: below the Open a trade account banner the clone adds links to the previous and next article and a bare Comments heading; the draft has neither.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "cluster": "structure",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-template-single-bottom-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-template-single-all-375.png"
+  ],
+  "from": [
+   "in-articles-forms#10"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-132",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: the banner photo is cropped and framed differently on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-articles-hero-image-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-articles-cards-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#11"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-133",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page: the draft opens with a yellow banner (BLOG label, News and insight from the trade., intro); the clone has a plain Blogs heading and 6 results found.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "cluster": "structure",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-blog-pair1440-half.png",
+   "E:/sgs-tmp/checklist/evidence/IN-blog-all-768.png",
+   "E:/sgs-tmp/checklist/evidence/IN-blog-top-375.png"
+  ],
+  "from": [
+   "in-articles-forms#21"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-134",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page: the breadcrumb is Home / About / Blog, bolder, inside the banner on the draft; on the clone it is Home / Blog, tiny and grey, at the top.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-blog-pair1440-half.png"
+  ],
+  "from": [
+   "in-articles-forms#22"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-135",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page, all widths: the row of filter buttons (All, Company news, Products, Seasonal, Industry) above the cards is missing on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "cluster": "structure",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-blog-pair1440-half.png",
+   "E:/sgs-tmp/checklist/evidence/IN-blog-all-768.png"
+  ],
+  "from": [
+   "in-articles-forms#23"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-136",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page cards: the draft has white rounded cards with yellow tag, short date, Read article; the clone has grey square blocks, teal titles, long uppercase dates, bigger text.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "cluster": "structure",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-blog-pair1440-half.png",
+   "E:/sgs-tmp/checklist/evidence/IN-blog-all-768.png",
+   "E:/sgs-tmp/checklist/evidence/IN-blog-top-375.png"
+  ],
+  "from": [
+   "in-articles-forms#24"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-137",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page: the draft shows 4 cards per row on desktop and 2 on tablet; the clone shows 3 per row on both.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-blog-pair1440-half.png",
+   "E:/sgs-tmp/checklist/evidence/IN-blog-all-768.png"
+  ],
+  "from": [
+   "in-articles-forms#25"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-138",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page: the Open a trade account banner (Become a Trade Customer and Call 0121 771 4330) under the cards is missing on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "cluster": "structure",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-blog-pair1440-half.png",
+   "E:/sgs-tmp/checklist/evidence/IN-blog-all-768.png"
+  ],
+  "from": [
+   "in-articles-forms#26"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-139",
+  "page": "Indus: Brands",
+  "section": "",
+  "current": "Brands page, Brands we supply cards: the small line under each brand name (such as Delicatessen and bakery) is light grey in the draft and darker navy on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/brands/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/brands",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-brands-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-brands-6-1440.png"
+  ],
+  "from": [
+   "in-sectors-brands#12"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-140",
+  "page": "Indus: Brands",
+  "section": "",
+  "current": "Brands page, tablet: the brand cards sit three across in the draft and four across on the clone, so the cards are narrower and the grid is shorter.",
+  "widths": [
+   768
+  ],
+  "clone": "http://localhost:8179/brands/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/brands",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-brands-26-768.png"
+  ],
+  "from": [
+   "in-sectors-brands#13"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-141",
+  "page": "Indus: Careers",
+  "section": "",
+  "current": "Careers page: the Birmingham B11 pill on each vacancy card has a map-pin icon in the draft and none on the clone, so the pill is narrower.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "cluster": "icons",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-careers-s2-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-careers-v1-375.png"
+  ],
+  "from": [
+   "in-info#10"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-142",
+  "page": "Indus: Careers",
+  "section": "",
+  "current": "Careers page, click: Register interest scrolls to the form with that team chosen in the draft; on the clone the gold pill is not a link and nothing happens.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "cluster": "links",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-careers-register-interest-1440.png"
+  ],
+  "from": [
+   "in-info#11"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-143",
+  "page": "Indus: Careers",
+  "section": "",
+  "current": "Careers page, hover: the draft Register interest pill grows and its arrow turns gold; on the clone the pill stays the same size and the arrow stays dark navy.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "cluster": "hover",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-careers-register-interest-1440.png"
+  ],
+  "from": [
+   "in-info#12"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-144",
+  "page": "Indus: Faqs",
+  "section": "",
+  "current": "FAQs page, hover: the question text turns teal in both, but the circled + icon turns teal in the draft and stays dark navy on the clone.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/faqs/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/faqs",
+  "cluster": "hover",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-faqs-accordion-1440.png"
+  ],
+  "from": [
+   "in-info#20"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-145",
+  "page": "Indus: Food Service",
+  "section": "",
+  "current": "Food service page, mobile, How we support you list: the title A named account manager fits one line in the draft but wraps to two on the clone, making that row about 30px taller.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8179/food-service/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/food-service",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-food-service-23-375.png"
+  ],
+  "from": [
+   "in-sectors-brands#9"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-146",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: 01 and 02 sit raised above their headings and Choose all that apply is bold black on the clone; the draft aligns them with light grey helper text.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-enquiry-1-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#34"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-147",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the small line under each topic (for example Open an account with us) is bold on the clone and light in the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-enquiry-1-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#35"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-148",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the clone adds a star to the Your name, Email and How can we help? labels; the draft shows no stars.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-enquiry-1-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#36"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-149",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the 0 / 800 counter is light grey inside the message box corner in the draft; on the clone it is bold, in a strip below the box.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-enquiry-1-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#37"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-150",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form, Reply by: the Email, Phone and WhatsApp pills have a clear gap between them in the draft; on the clone they touch each other.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-enquiry-1-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#38"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-151",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the Send message button is about 22px wider on the clone than on the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-enquiry-1-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#39"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-152",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the note beside the button (We reply within one working day...) is bold dark text on the clone and light grey on the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-enquiry-1-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#40"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-153",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form, Send with everything empty: the draft flags topics in red and tints empty fields pink; the clone adds the browser popup, no tint, and never asks for a topic.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-enquiry-err-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#41"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-154",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form, while sending: the draft button reads Sending...; the clone keeps Send message and only disables it (from the form code; a live check needs a real submission).",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-enquiry-sending-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#42"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-155",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers and Catalogue forms, all widths: the tick box reads \"I agree to Indus Foods contacting me about this enquiry\" in the draft; the clone says \"I agree to the Terms & Conditions\", squeezed into a narrow column and cut off.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-careers-s3-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-careers-v3-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-catalogue-s2-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-form-careers-1-1440.png"
+  ],
+  "from": [
+   "in-info#14",
+   "in-articles-forms#28"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-156",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers and Catalogue forms, all widths: the blue side card has divider lines between its points and phone and email icons in the draft; the clone has neither and its gold dots sit high.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-careers-aside-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-catalogue-s2-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-form-careers-1-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-form-catalogue-1-1440.png"
+  ],
+  "from": [
+   "in-info#13",
+   "in-articles-forms#30"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-157",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers, Catalogue and Apply forms, all widths: the required star after a field label is coloured in the draft (teal; red on Apply) and dark grey on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-careers-form-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-form-careers-1-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-1440.png"
+  ],
+  "from": [
+   "in-info#16",
+   "in-articles-forms#29"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-158",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers form, CV field, all widths: the draft shows the browser's own Choose File button; the clone shows a large dashed drag-and-drop box, which makes the card taller.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-careers-s3-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-careers-v3-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-form-careers-1-1440.png"
+  ],
+  "from": [
+   "in-info#15",
+   "in-articles-forms#27"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-159",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers, catalogue and contact forms: the Send, Request and Reply by buttons grow about 5 percent on hover on the clone; on the draft they only lift or stay still.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "cluster": "hover",
+  "evidence": [],
+  "from": [
+   "in-articles-forms#31"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-160",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers and catalogue, Send with empty required fields: the draft shows only the browser popup; the clone adds red outlines, icons and red messages under every empty field.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-careers-err-b-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-form-catalogue-err-a-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#32"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-161",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Catalogue and careers, empty Send: the clone prints Please check this box if you want to proceed. one letter per line, out of the card; the draft shows nothing.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/catalogue/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/catalogue",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-form-catalogue-consent-err-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#33"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-162",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form: the draft shows STEP 1 OF 5, a full-width bar and pills in a row; the clone drops that line, has a short bar and shows Saves as you go twice.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-768.png",
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-375.png"
+  ],
+  "from": [
+   "in-articles-forms#44"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-163",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form: the Have these ready list has a tick beside each item in the draft; the clone shows the list with no ticks.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#45"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-164",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form: the business-type and food-hygiene chips are larger and bold in the draft; the clone shows small, light chips.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-375.png"
+  ],
+  "from": [
+   "in-articles-forms#46"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-165",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form, tablet and desktop: the draft pairs fields side by side (Trading name, Registered name; Business structure, VAT) with roomy gaps; the clone stacks every field full width, tightly.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-768.png"
+  ],
+  "from": [
+   "in-articles-forms#47"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-166",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form: the draft Continue is a large rounded button with arrow, beside the note Takes about 5 minutes; the clone has a small square Continue, no arrow or note.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-apply-form-1440.png"
+  ],
+  "from": [
+   "in-articles-forms#48"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-167",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Inner pages (Certifications, Community, Sustainability, Careers, Our Story, Delivery, Terms, FAQs, Catalogue, the four sector pages, Brands, the brand pages and the articles), all widths: the breadcrumb in the top banner is pale grey on the clone and dark navy in the draft, and the current page name is bolder.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-certifications-label-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-terms-m1-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-sectors-heroes-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-brands-hero-1440.png"
+  ],
+  "from": [
+   "in-info#0",
+   "in-sectors-brands#2",
+   "in-articles-forms#1"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-168",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Inner pages, all widths: the small pill label above the banner heading (for example ABOUT · CERTIFICATIONS, SECTORS · 03, BLOG · SEASONAL) has teal text in the draft and navy text on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-certifications-label-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-brands-hero-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-retail-label-zoom.png",
+   "E:/sgs-tmp/checklist/evidence/IN-brands-heroes-1440.png"
+  ],
+  "from": [
+   "in-info#1",
+   "in-sectors-brands#5",
+   "in-articles-forms#2"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-169",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Inner pages with a banner photo, 768 wide: the draft stacks the heading, buttons and a full-width photo; the clone squeezes the heading into a narrow column beside a small photo.",
+  "widths": [
+   768
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-certifications-hero-768.png",
+   "E:/sgs-tmp/checklist/evidence/IN-community-s1-768.png",
+   "E:/sgs-tmp/checklist/evidence/IN-manufacturing-1-768.png",
+   "E:/sgs-tmp/checklist/evidence/IN-food-service-1-768.png"
+  ],
+  "from": [
+   "in-info#4",
+   "in-sectors-brands#1",
+   "in-articles-forms#3"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-170",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Inner pages with a banner photo: at 1440 the clone banner is 16 to 100px taller with a bigger photo and its text starts about 18px further right; at 375 and 768 the text column is narrower, so lines break earlier.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-certifications-hero-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-community-s1-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-certifications-hero-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-delivery-s1-1440.png"
+  ],
+  "from": [
+   "in-info#3",
+   "in-info#5",
+   "in-sectors-brands#0",
+   "in-articles-forms#13"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-171",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Bottom blue \"Open a trade account\" card on inner pages, all widths: the large gold and pale rings in its right-hand corner show in the draft and are missing on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-certifications-cta-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-sustainability-p2-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-community-s2-768.png",
+   "E:/sgs-tmp/checklist/evidence/IN-food-service-cta-1440.png"
+  ],
+  "from": [
+   "in-info#7",
+   "in-sectors-brands#7"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-172",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Bottom blue \"Open a trade account\" card on inner pages, 375 wide: the gap between the gold Become a Trade Customer button and the Call 0121 771 4330 link is about 8px bigger on the clone.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-sustainability-p2-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-food-service-27-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-template-single-all-375.png"
+  ],
+  "from": [
+   "in-info#8",
+   "in-sectors-brands#8",
+   "in-articles-forms#12"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-173",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Community and Delivery, 375 wide: the long label pill (ABOUT · COMMUNITY & CHARITY) wraps onto two lines on the clone and stays on one line in the draft.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8179/community/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/community",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-community-hero-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-delivery-hero-375.png"
+  ],
+  "from": [
+   "in-info#2"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-174",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "FAQs and Delivery: clicking a question opens its answer in the draft; on the clone nothing opens and the answer text is not on the page (12 questions).",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/faqs/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/faqs",
+  "cluster": "structure",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-faqs-accordion-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-delivery-accordion-1440.png"
+  ],
+  "from": [
+   "in-info#19"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-175",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "FAQs and Delivery, 375 and 768: under a group heading (Trade accounts, Delivery) the clone leaves about 50px more empty space before the first question (72px against 16px).",
+  "widths": [
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/faqs/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/faqs",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-faqs-m1-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-delivery-m1-375.png"
+  ],
+  "from": [
+   "in-info#21"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-176",
+  "page": "Indus: Our Story",
+  "section": "",
+  "current": "Our Story, 1440: the Our Heritage timeline pins to the screen in the draft, one wide card per year; the clone scrolls past as a short row of four narrow cards.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/our-story/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/our-story",
+  "cluster": "motion",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-our-story-timeline-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-our-story-s1-1440.png"
+  ],
+  "from": [
+   "in-info#17"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-177",
+  "page": "Indus: Our Story",
+  "section": "",
+  "current": "Our Story, 375 and 768: the draft timeline card has a wide photo above a small year plus a Swipe hint; the clone has a tall photo, a giant year and no hint.",
+  "widths": [
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/our-story/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/our-story",
+  "cluster": "motion",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-our-story-m1-375.png",
+   "E:/sgs-tmp/checklist/evidence/IN-our-story-m1-768.png"
+  ],
+  "from": [
+   "in-info#18"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-178",
+  "page": "Indus: Sector and brand pages",
+  "section": "",
+  "current": "Breadcrumb wording: Food service shows Home / Food Service / Food Service (draft Home / Sectors / Food Service). Brands shows All Brands for Brands. Falak article adds an extra Products crumb.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/food-service/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/food-service",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-food-service-1-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-brands-hero-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-falak-1-1440.png"
+  ],
+  "from": [
+   "in-sectors-brands#4"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-179",
+  "page": "Indus: Sector and brand pages",
+  "section": "",
+  "current": "Brand pages, The range cards (Herbs, Pulses and so on): draft cards are short strips about 140 to 160px tall. The clone cards are tall boxes, 320 to 405px, with empty space under the text.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/sanam/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/brand-sanam",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-green-leaf-9-1440.png"
+  ],
+  "from": [
+   "in-sectors-brands#10"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-180",
+  "page": "Indus: Sector and brand pages",
+  "section": "",
+  "current": "Sanam, Shan, Green Leaf and Lemon Tree pages, desktop and tablet: the banner's right-hand framed logo panel is missing on the clone, leaving the right half of the banner empty.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/sanam/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/brand-sanam",
+  "cluster": "structure",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-brands-heroes-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-shan-1-1440.png"
+  ],
+  "from": [
+   "in-sectors-brands#11"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-181",
+  "page": "Indus: Terms",
+  "section": "",
+  "current": "Terms page: section headings carry a small teal number beside the title in the draft (01 Trade accounts); the clone prints it at heading size in navy, and the first has none.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/terms/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/terms",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-terms-toc-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-terms-m1-375.png"
+  ],
+  "from": [
+   "in-info#22"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "IN-182",
+  "page": "Indus: Terms",
+  "section": "",
+  "current": "Terms page: the contents list shows teal 01 to 07 in the draft; the clone shows grey 1. to 7. pressed against the left line, flush with the screen edge at 375.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/terms/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/terms",
+  "cluster": "layout",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/IN-terms-toc-1440.png",
+   "E:/sgs-tmp/checklist/evidence/IN-terms-m1-375.png"
+  ],
+  "from": [
+   "in-info#23"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "EC-220",
+  "page": "Eye Care: Contact",
+  "section": "",
+  "current": "Contact page, all widths: the Or send me a message form is about 68px taller on the clone: more space under the intro, a taller message box, a bigger gap above the button.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8189/contact/",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html#@state/page=contact",
+  "cluster": "forms",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/EC-form-1-1440.png"
+  ],
+  "from": [
+   "mm-ec#30"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "EC-221",
+  "page": "Eye Care: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, all widths: the round tick at the top pops in (grows, overshoots, settles) in the draft on load; on the clone it just appears.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8189/checkout/order-received/1086/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html#@state/page=done",
+  "cluster": "motion",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/EC-order-A-1440.png"
+  ],
+  "from": [
+   "mm-ec#26"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ },
+ {
+  "id": "EC-222",
+  "page": "Eye Care: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, 768 and 1440: the BACK TO THE SHOP button rises 3px when hovered on the clone; the draft button stays still.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8189/checkout/order-received/1086/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html#@state/page=done",
+  "cluster": "hover",
+  "evidence": [
+   "E:/sgs-tmp/checklist/evidence/EC-order-A-1440.png"
+  ],
+  "from": [
+   "mm-ec#27"
+  ],
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots."
+ }
+]

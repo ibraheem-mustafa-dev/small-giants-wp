@@ -1,0 +1,4262 @@
+{
+ "MM-004": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Not responsive on clone, the trust bar's default responsive behaviour when cloned should be to turn to marquee mode when it hits…",
+  "outcome": "closed"
+ },
+ "MM-007": {
+  "verdict": "still",
+  "note": "",
+  "words": "Tablet + Mobile burger menu is in the middle of the left column instead of aligned left.",
+  "outcome": "open",
+  "current": "Tablet + Mobile burger menu is in the middle of the left column instead of aligned left.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "MM-008": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Tablet + Mobile burger menu is missing hover pink circle bg",
+  "outcome": "closed"
+ },
+ "MM-012": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The whole shape is totally wrong - Clone is full width.",
+  "outcome": "closed"
+ },
+ "MM-013": {
+  "verdict": "still",
+  "note": "",
+  "words": "Draft's drawer slides in from left side, clone doesn't.",
+  "outcome": "open",
+  "current": "Draft's drawer slides in from left side, clone doesn't.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "MM-014": {
+  "verdict": "fixed",
+  "note": "Fixed but the close symbol is now too big compared to the draft, it's like twice the size.",
+  "words": "Clone close button is top left, placed above the logo. Draft has close button and logo on the same row.",
+  "outcome": "open",
+  "current": "Nav drawer: the close button is now beside the logo, but its symbol is about twice the draft's size.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-016": {
+  "verdict": "still",
+  "note": "",
+  "words": "The nav menu arrow icons with white bg, black border circles behind them are missing in clone.",
+  "outcome": "open",
+  "current": "The nav menu arrow icons with white bg, black border circles behind them are missing in clone.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "MM-017": {
+  "verdict": "still",
+  "note": "The labels are now completely missing",
+  "words": "The 2 labels in the menu, are the same styling as eachother. Both have the wrong font, both missing black border and 10%off is ye…",
+  "outcome": "open",
+  "current": "Nav drawer menu labels: they are now missing entirely.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "MM-018": {
+  "verdict": "still",
+  "note": "It's almost completely fixed, the only bit that's inconsistent now is the sign in and create account buttons are wrapped around the text even though every row is supposed to fill the width of the drawer.",
+  "words": "Everything below the menu is horrible, the sign in/create account buttons completely wrap the words with no padding as buttons. A…",
+  "outcome": "open",
+  "current": "Nav drawer: the Sign in and Create account buttons wrap tightly around their text; every row should fill the drawer's width.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "MM-023": {
+  "verdict": "still",
+  "note": "It completely misses the staggered entrance animation that is supposed to play for each of the nav items individually, Also, it incorrectly stores closing animations for the items that have entrance animations and that also delays the nav drawer from closing when clicked because it waits till the animations are done playing before sliding the drawer closed.",
+  "words": "Drawer items are all missing entrance animations except for 'Who are you shopping for' cards and I don't think that matches the d…",
+  "outcome": "open",
+  "current": "Nav drawer: the menu items lack the draft's staggered entrance, one item after another. Items that do animate also play closing animations, which delays the drawer closing until they finish.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "MM-024": {
+  "verdict": "still",
+  "note": "Much better but the basket button itself is missing the icon and the basket drawer's empty basket message is not vertically centred and is missing the logo as well as the taster trio button. I can't check how it looks with products because I cant' add anything to basket.",
+  "words": "This is just abhorrent. The whole thing is missing aside from the close button and even the close button which is visible doesn't…",
+  "outcome": "open",
+  "current": "Cart drawer: the basket button is missing its icon; the empty-basket message is not vertically centred and lacks the logo and the Taster Trio button. (With products: blocked until the copy's basket works.)",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-029": {
+  "verdict": "still",
+  "note": "",
+  "words": "Missing the pink sparkle that gets placed as a separator between items.",
+  "outcome": "open",
+  "current": "Missing the pink sparkle that gets placed as a separator between items.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-030": {
+  "verdict": "still",
+  "note": "",
+  "words": "On stacked mode, the logo should be centre aligned.",
+  "outcome": "open",
+  "current": "On stacked mode, the logo should be centre aligned.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-031": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Headings for 2 menu lists are black instead of dark pink like say hello heading.",
+  "outcome": "closed"
+ },
+ "MM-033": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "List vertical gap between items is less on clone I think.",
+  "outcome": "closed"
+ },
+ "MM-034": {
+  "verdict": "still",
+  "note": "Mostly fixed. Only issue remaining is that the move right hover effect and state needs to be per item in the menu but currently its one hover area that covers the whole list and the hover effect moves the whole list to the right.",
+  "words": "List hover effect for items should just be motion right and sweep white underline. Clone turns text white too and makes the under…",
+  "outcome": "open",
+  "current": "Footer links: the move-right hover acts on the whole list as one area; it should move each link on its own.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "MM-035": {
+  "verdict": "still",
+  "note": "",
+  "words": "Social media icons are much bigger and the lines are much thicker too.",
+  "outcome": "open",
+  "current": "Social media icons are much bigger and the lines are much thicker too.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-036": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "WhatsApp icon loses black outline on hover.",
+  "outcome": "closed"
+ },
+ "MM-037": {
+  "verdict": "still",
+  "note": "It keeps its gradient now but the outline turns pink when hovered. Also, both ig and whatsapp icons in the footer look quite pixelated/blurry.",
+  "words": "IG icon hover remove black outline too and it turns the icon colour to pink instead of the brand gradient.",
+  "outcome": "open",
+  "current": "Footer Instagram icon: keeps its gradient now, but its outline turns pink on hover. The Instagram and WhatsApp icons also look pixelated.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "MM-039": {
+  "verdict": "still",
+  "note": "",
+  "words": "The spinning sparkle lost its black border and doesn't spin on the clone, it weirdly twitches. And, the text on the right of it,…",
+  "outcome": "open",
+  "current": "The spinning sparkle lost its black border and doesn't spin on the clone, it weirdly twitches. And, the text on the right of it,…",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-040": {
+  "verdict": "still",
+  "note": "",
+  "words": "Build your box button arrow loses its bg circle and border.",
+  "outcome": "open",
+  "current": "Build your box button arrow loses its bg circle and border.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-041": {
+  "verdict": "still",
+  "note": "",
+  "words": "Baked to order button lost its constant float up and down motion.",
+  "outcome": "open",
+  "current": "Baked to order button lost its constant float up and down motion.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "MM-042": {
+  "verdict": "still",
+  "note": "",
+  "words": "Baked to order text is aligned to the top of the circle in the clone, the draft has it in the centre.",
+  "outcome": "open",
+  "current": "Baked to order text is aligned to the top of the circle in the clone, the draft has it in the centre.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-043": {
+  "verdict": "still",
+  "note": "",
+  "words": "Baked with love ribbon is tiny in the clone and even with smaller text, the words are barely visible.",
+  "outcome": "open",
+  "current": "Baked with love ribbon is tiny in the clone and even with smaller text, the words are barely visible.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-044": {
+  "verdict": "still",
+  "note": "",
+  "words": "Missing the top and bottom padding.",
+  "outcome": "open",
+  "current": "Missing the top and bottom padding.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-046": {
+  "verdict": "still",
+  "note": "It's the opposite now, the clone cards are shorter than the draft and the arrow icon's bg is not a circle anymore, it's a pill that fills the width of its container.",
+  "words": "The cards on desktop are taller.",
+  "outcome": "open",
+  "current": "Homepage cards: now shorter than the draft, and the arrow's background is a pill filling its container instead of a circle.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-049": {
+  "verdict": "still",
+  "note": "",
+  "words": "Zoom of gift card image too high on clone.",
+  "outcome": "open",
+  "current": "Zoom of gift card image too high on clone.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-051": {
+  "verdict": "still",
+  "note": "",
+  "words": "Price and arrow icon should be bottom aligned.",
+  "outcome": "open",
+  "current": "Price and arrow icon should be bottom aligned.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-052": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The clone has the wrong arrow icon and size and has a yellow border instead of the draft's black border.",
+  "outcome": "closed"
+ },
+ "MM-053": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "From £15 is wrapped onto 2 lines in clone unnecessarily.",
+  "outcome": "closed"
+ },
+ "MM-056": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Product cards never hit breakpoint switch to slider mode. Always stay in grid mode on clone.",
+  "outcome": "closed"
+ },
+ "MM-058": {
+  "verdict": "still",
+  "note": "",
+  "words": "Disclaimer note box - missing the end including the allergens hyperlink.",
+  "outcome": "open",
+  "current": "Disclaimer note box - missing the end including the allergens hyperlink.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-061": {
+  "verdict": "still",
+  "note": "This somehow got even worse.",
+  "words": "Testimonial slider is a horrible mess, half of the entries that get scrolled through are empty. Missing quote symbol in top right…",
+  "outcome": "open",
+  "current": "Testimonial slider: half the entries it scrolls through are empty, and the quote symbol is missing (Bean: it got worse since the last checkpoint).",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-062": {
+  "verdict": "still",
+  "note": "Also, an issue on desktop and tablet too.",
+  "words": "On mobile the edges of the cards get cut off due to buttons being on sides incorrectly.",
+  "outcome": "open",
+  "current": "Testimonial cards' edges are cut off by the side buttons at every width (mobile, tablet and desktop).",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-063": {
+  "verdict": "still",
+  "note": "",
+  "words": "Help and FAQs hyperlink is normal weight in clone but bolder in draft.",
+  "outcome": "open",
+  "current": "Help and FAQs hyperlink is normal weight in clone but bolder in draft.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-064": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The FAQ items are really weirdly styled and behave weirdly.",
+  "outcome": "closed"
+ },
+ "MM-066": {
+  "verdict": "still",
+  "note": "This is almost perfect - The only issue now is the +/x icon itself. The clone's open and close icon is much larger and thicker, and it's grey when the draft's is black.\nLastly, the clone's icon is not centred in the circle, it's closer to its background circle's bottom right, leaving a larger gap in the top and right sides.",
+  "words": "The open/close symbol and it's circle bg size is wrong. Also, the clone has lost the open close animation spin on the symbol.",
+  "outcome": "open",
+  "current": "Homepage FAQ: the +/x icon is larger, thicker and grey (the draft's is black), and sits towards the bottom right of its circle instead of centred.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-071": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Label, heading and text are weirdly indented, when they should have the same gutters as the filter buttons.",
+  "outcome": "closed"
+ },
+ "MM-072": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Sort button also seems pushed inwards but from the right side.",
+  "outcome": "closed"
+ },
+ "MM-073": {
+  "verdict": "still",
+  "note": "",
+  "words": "Vertical between sort button and filters is non-existant on clone",
+  "outcome": "open",
+  "current": "Vertical between sort button and filters is non-existant on clone",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-074": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Product card styling has multiple discrepancies - Labels are unstyled, missing pill shape, yellow bg, sentence case, black border…",
+  "outcome": "closed"
+ },
+ "MM-075": {
+  "verdict": "none",
+  "note": "Yeah, although I think we taught the pipeline to replace the thin arrow with a normal one so I'll accept that without needing to investigate it. But, the only issue is that the bg behind the arrow is filling the full width of the container and the corners aren't round enough to make it a circle even at the right width.",
+  "words": "Arrow doesn't match draft and circle shape from draft isn't preserved.",
+  "outcome": "open",
+  "current": "Shop card arrow: its background fills the full width of its container, and the corners are not round enough to make a circle. (The arrow glyph itself is accepted.)",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-077": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Filter picked stat options have wrong styles. It is supposed to have yellow bg, black text, shadow effect too but clone just has…",
+  "outcome": "closed"
+ },
+ "MM-078": {
+  "verdict": "still",
+  "note": "The tilt is fixed. The positioning is still wrong it doesn't adapt to the screen width, seems like it's attached to the bottom of the image above it.",
+  "words": "Note's positioning and tilt is missing.",
+  "outcome": "open",
+  "current": "Gifts note: the tilt is fixed, but its position does not adapt to the screen width (it looks attached to the bottom of the image above), and the logo should sit top right of the note, not above the note's text on the top left.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-080": {
+  "verdict": "still",
+  "note": "Shop cards look perfect. These cards still have issues, the label styling is totally off and the button isn't aligned to the bottom of the card/the content in the card isn't set to stretch or spread out vertically to fill the card.",
+  "words": "Product cards have similar missing styles to shop page.",
+  "outcome": "open",
+  "current": "Gifts product cards: the label styling is off, and the button does not sit at the bottom of the card (the card's content does not stretch to fill it). Shop cards are now right.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-081": {
+  "verdict": "still",
+  "note": "",
+  "words": "Circle bg on step number is messed up.",
+  "outcome": "open",
+  "current": "Circle bg on step number is messed up.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-082": {
+  "verdict": "still",
+  "note": "Tilt is fixed, the rest is wrong still.",
+  "words": "Note missing is missing tilt. Also, logo is supposed to be in top right, not above the note text on the top left.",
+  "outcome": "merged",
+  "mergedInto": "MM-078"
+ },
+ "MM-083": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The 3 input areas have larger container borders drawers around them in the clone.",
+  "outcome": "closed"
+ },
+ "MM-084": {
+  "verdict": "fixed",
+  "note": "A new issue is visible, the filter options under the search menu don't adapt to the screen width and end up overlapping eachother.",
+  "words": "The search bar needs to be wider on all device types. Also, border line too thick.",
+  "outcome": "closed",
+  "by": "the search bar is fixed; the filter pills overlapping below it are MM-085"
+ },
+ "MM-085": {
+  "verdict": "still",
+  "note": "1. The filter options and search bar don't work at all, clicking on them and typing in something changes nothing.\n2. The filter option pills are supposed to wrap by default when there's no space left but these just stay where they are and sit on top of eachother.",
+  "words": "Filters have same issue as filter options on gift page.",
+  "outcome": "open",
+  "current": "Help filters: the filter pills and search bar do nothing when clicked or typed in, and the pills do not wrap when space runs out, so they overlap.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "MM-087": {
+  "verdict": "still",
+  "note": "This is much better than before but there are still some major issues:\n1. The +/x icon itself. The clone's open and close icon much larger and thicker, and it's grey when the draft's is black. Lastly, the clone's icon is not centred in the circle, its closer to its background circle's bottom right, leaving a larger gap in the top and right sides.\n2. Aside from the first 2 faq items, all of the faq items have their heading an close/open icon's border set as the dark pink and then have black as the hover colour for both. They should just be black with no hover change.",
+  "words": "Just as messed up as homepage FAQs",
+  "outcome": "open",
+  "current": "Help FAQ: the +/x icon is larger, thicker, grey and off-centre (as on the homepage). From the third item on, the heading and icon border are dark pink with a black hover; they should be black with no hover change.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "MM-088": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Number of answers loaded should have same gutters left align start as faq items.",
+  "outcome": "closed"
+ },
+ "MM-090": {
+  "verdict": "fixed",
+  "note": "It's the same in everything aside from size",
+  "words": "Another ugly looking arrow instead of the draft's arrow - different sizes too, also border is yellow instead of black again.",
+  "outcome": "open",
+  "current": "Help arrow: right in everything except its size.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-091": {
+  "verdict": "still",
+  "note": "Just need to make it so that the logo image has fixed ratio, the text should wrap to the line below when the space is getting too small",
+  "words": "The logo is pushed far in from the right side and it's stretched vertically on desktop and tablet.",
+  "outcome": "open",
+  "current": "Contact logo: needs a fixed ratio (it stretches); the text should wrap to the next line when space runs out.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-095": {
+  "verdict": "still",
+  "note": "",
+  "words": "What's it about options have wrong hover states. Should be white button non-picked, yellow button with shadow picked. But on clon…",
+  "outcome": "open",
+  "current": "What's it about options have wrong hover states. Should be white button non-picked, yellow button with shadow picked. On the clone every pill is yellow, and the tick covers the picked label (found by the checker).",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "MM-096": {
+  "verdict": "still",
+  "note": "",
+  "words": "Options have the text be much smaller than draft and sit aligned to the top of the pill instead of centred vertically.",
+  "outcome": "open",
+  "current": "Options have the text be much smaller than draft and sit aligned to the top of the pill instead of centred vertically.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-097": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Similar to write a note section on gift page's input areas, each of the input boxes has its own container border around it and so…",
+  "outcome": "closed"
+ },
+ "MM-098": {
+  "verdict": "still",
+  "note": "This is almost perfect - The only issue now is the +/x icon itself. The clone's open and close icon much larger and thicker, and it's grey when the draft's is black and lastly it's not centred in the circle, the clone's icon is closer to its background circle's bottom right, leaving a larger gap in the top and right sides.",
+  "words": "Same issues across all FAQs on site.",
+  "outcome": "open",
+  "current": "Contact FAQ: the +/x icon is larger, thicker, grey and off-centre (as on the homepage).",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-123": {
+  "verdict": "still",
+  "note": "Yes and another big issue is that the 2 pages have been cloned separately. The live mamas site shows how to do it. The sign in and account page are the same page that show you either the sign in page or the my account page based on your login status.",
+  "words": "'Why have an account' heading and the 2 blocks under that are both on draft but missing on live.",
+  "outcome": "open",
+  "current": "Sign-in page: the 'Why have an account' heading and its 2 blocks are missing. Sign-in and My Account are also cloned as two pages; they should be one page that shows sign-in or the account by login status, as the live shop does.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-128": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Basket item number bg colour should be yellow.",
+  "outcome": "blocked",
+  "current": "Basket item number bg colour should be yellow.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-129": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Need to make sure vertical gaps aren't missing e.g. between gift tickbox and items in basket.",
+  "outcome": "blocked",
+  "current": "Need to make sure vertical gaps aren't missing e.g. between gift tickbox and items in basket.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-131": {
+  "verdict": "cant-tell",
+  "note": "Can't add any products to basket in the clone. Keeps saying that the products are out of stock when I try.",
+  "words": "A lot of the text on the right of the summary block is getting hidden because it goes too far right and out of bounds.",
+  "outcome": "blocked",
+  "current": "A lot of the text on the right of the summary block is getting hidden because it goes too far right and out of bounds.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-132": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Basket gift option: the tick should sit centred against its two lines of text, as in the draft.",
+  "outcome": "blocked",
+  "current": "Basket gift option: the tick should sit centred against its two lines of text, as in the draft.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-133": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Checkout header 'secure checkout' text and icon is right aligned on draft but in centre next to logo in clone.",
+  "outcome": "blocked",
+  "current": "Checkout header 'secure checkout' text and icon is right aligned on draft but in centre next to logo in clone.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-134": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Need vertical gaps between sections.",
+  "outcome": "blocked",
+  "current": "Need vertical gaps between sections.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-136": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Baked fresh for you bit is supposed to be regular text at the bottom of the summary card, not its own text block.",
+  "outcome": "blocked",
+  "current": "Baked fresh for you bit is supposed to be regular text at the bottom of the summary card, not its own text block.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-137": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Number of items count is supposed to be anchored on thumbnail top right but in clone it's even further up and right than the thum…",
+  "outcome": "blocked",
+  "current": "Number of items count is supposed to be anchored on thumbnail top right but in clone it's even further up and right than the thum…",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-138": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "The terms line under pay button is made bold in clone.",
+  "outcome": "blocked",
+  "current": "The terms line under pay button is made bold in clone.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-139": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Draft allergy warning has no bg colour and smaller line height.",
+  "outcome": "blocked",
+  "current": "Draft allergy warning has no bg colour and smaller line height.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-140": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "The section number and heading should be a cut out of the top border.",
+  "outcome": "blocked",
+  "current": "The section number and heading should be a cut out of the top border.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-142": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Discount code/coupon code section input box and button are differently styled.",
+  "outcome": "blocked",
+  "current": "Discount code/coupon code section input box and button are differently styled.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-143": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Select dot on royal mail is different on clone and test.",
+  "outcome": "blocked",
+  "current": "Select dot on royal mail is different on clone and test.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-001": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Clone strip is taller.",
+  "outcome": "closed"
+ },
+ "MM-002": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Dashed lines on clone are on the top and bottom edges of the strip. On draft the lines are inside the strip.",
+  "outcome": "closed"
+ },
+ "MM-020": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The social media cards - All 3 icons have a yellow border around their bg circle instead of black from draft.",
+  "outcome": "closed"
+ },
+ "MM-021": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Social media cards are supposed to fill the horizontal space available. Clone has them as thin cards.",
+  "outcome": "closed"
+ },
+ "MM-022": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Trustpilot review card is supposed to also fill horizontal space available but it seems like it's stuck in some column as well as…",
+  "outcome": "closed"
+ },
+ "MM-025": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Label lost its tilt.",
+  "outcome": "closed"
+ },
+ "MM-027": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Gallery items are missing the tilt pattern.",
+  "outcome": "closed"
+ },
+ "MM-028": {
+  "verdict": "still",
+  "note": "",
+  "words": "Strip is taller with larger gap on bottom than top.",
+  "outcome": "open",
+  "current": "Strip is taller with larger gap on bottom than top.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-032": {
+  "verdict": "still",
+  "note": "It's just the middle footer row with this issue.",
+  "words": "Vertical spacing between content and dashed line at the top and bottom is like twice as high on the clone.",
+  "outcome": "open",
+  "current": "Footer: only the middle footer row has twice the draft's spacing between its content and the dashed lines.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-065": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Draft FAQ items fill column width, clone FAQ items wrap the width of the content so when collapsed they all get thinner and wrap…",
+  "outcome": "closed"
+ },
+ "MM-093": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Icons have yellow border instead of black",
+  "outcome": "closed"
+ },
+ "MM-130": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Shadow of summary card is cut off.",
+  "outcome": "blocked",
+  "current": "Shadow of summary card is cut off.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-135": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Summary here has shadow cut off.",
+  "outcome": "blocked",
+  "current": "Summary here has shadow cut off.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-141": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "words": "Missing dashed line above total.",
+  "outcome": "blocked",
+  "current": "Missing dashed line above total.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "IN-001": {
+  "verdict": "fixed",
+  "note": "It is circular but now the burger line's hover colour (white) isn't visible on the clone.",
+  "words": "The burger menu border is supposed to be circular so have max border radius values.",
+  "outcome": "open",
+  "current": "Header burger: now circular, but the burger lines' white hover colour is not visible.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-002": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Icon is bigger than draft but not really an issue anyway.",
+  "outcome": "closed"
+ },
+ "IN-004": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "On mobile the icon shape seems more like an oval than a circle.",
+  "outcome": "closed"
+ },
+ "IN-005": {
+  "verdict": "still",
+  "note": "",
+  "words": "The menu item chevrons don't play the spinning animation when switching states.",
+  "outcome": "open",
+  "current": "The menu item chevrons don't play the spinning animation when switching states.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-006": {
+  "verdict": "still",
+  "note": "The hover now effects the chevrons and moves them but the chevrons are still not within the range for the hover effect.",
+  "words": "The hover magnetic side to side effect on the menu items doesn't work on the chevrons which are supposed to be a part of the menu…",
+  "outcome": "open",
+  "current": "Header: the chevrons now move with the hover, but hovering on a chevron itself does not trigger the effect (it is outside the hover area).",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-007": {
+  "verdict": "still",
+  "note": "Chevrons are now the same size but the clone chevrons are now too thin. The draft's weight is 600 matching the menu item's font weight but the clone's chevrons are 400 font weight so they have a different weight to the menu items.",
+  "words": "Chevrons are thicker and bigger than draft.",
+  "outcome": "open",
+  "current": "Header chevrons are now the right size but too thin: the draft's weight is 600, matching the menu text; the clone's is 400.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "IN-008": {
+  "verdict": "still",
+  "note": "It looks better but the core issues haven't been fixed and it is full width now too.",
+  "words": "On tablet the opens instantly on the right side where it should slide open to, and then the animation plays and it slides to the…",
+  "outcome": "open",
+  "current": "Nav drawer (tablet): it now opens full width, and the slide still differs from the draft (it appears on the right instantly, then plays its slide).",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-009": {
+  "verdict": "still",
+  "note": "Now the close button has moved into the top strip but the logo and contact icon buttons are still double wrapped as the top line of the drawer body instead of in the same top strip as the close button.",
+  "words": "Has the same double wrapped issue as eye care nav drawer. The top strip is empty aside from a default close button. And, the cont…",
+  "outcome": "open",
+  "current": "Nav drawer: the close button is now in the top strip, but the logo and contact icon buttons sit as the first line of the drawer body instead of in that strip.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "IN-010": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The reveal/typing out animation in the logo doesn't play when the drawer is opened.",
+  "outcome": "closed"
+ },
+ "IN-011": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Sticky bottom CTA button and its strip container are also treated as inner content since it has the nav drawer's regular content…",
+  "outcome": "closed"
+ },
+ "IN-012": {
+  "verdict": "still",
+  "note": "",
+  "words": "CTA button's arrow icon's circle is squashed since it's an oval.",
+  "outcome": "open",
+  "current": "CTA button's arrow icon's circle is squashed since it's an oval.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "IN-013": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The whole regular nav drawer content e.g. the nav drawer menu and social icons are squashed to an even further inner layer.",
+  "outcome": "closed"
+ },
+ "IN-014": {
+  "verdict": "still",
+  "note": "Still a lot to fix but its a huge improvement from before.",
+  "words": "The mega menus don't work properly and nav drawer isn't styled properly, it looks awful but I feel like it's a result of the doub…",
+  "outcome": "open",
+  "current": "Nav drawer mega menus: a big improvement, but much still differs from the draft.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "IN-017": {
+  "verdict": "still",
+  "note": "Some things have changed but the issues still remain.",
+  "words": "Opening Hours block has issues:",
+  "outcome": "open",
+  "current": "Footer opening hours card: some things changed, but the issues remain (see Bean's register item for the full list).",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-018": {
+  "verdict": "still",
+  "note": "Some things have changed but the issues still remain.",
+  "words": "open/closed status pill isn't aligned to the right, and same with the times in the table, supposed to extend to the full width of…",
+  "outcome": "open",
+  "current": "Footer opening hours: the open/closed pill is not aligned right, and the times in the table do not extend to the full width (some things changed, the issues remain).",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-019": {
+  "verdict": "still",
+  "note": "",
+  "words": "Status pill has a big transcluscent green pill over it.",
+  "outcome": "open",
+  "current": "Status pill has a big transcluscent green pill over it.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-020": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Open status line should be in the bottom left of the card under the table, but its above the table.",
+  "outcome": "closed"
+ },
+ "IN-021": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The opening hours table has each day listed individually but the days with the same hours next to eachother should be grouped up.…",
+  "outcome": "closed"
+ },
+ "IN-022": {
+  "verdict": "still",
+  "note": "",
+  "words": "Only the current day should be gold and bold, but every day on the clone is.",
+  "outcome": "open",
+  "current": "Only the current day should be gold and bold, but every day on the clone is.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-023": {
+  "verdict": "still",
+  "note": "",
+  "words": "The separator lines between the days in the table are thicker and/or more opaque than the draft.",
+  "outcome": "open",
+  "current": "The separator lines between the days in the table are thicker and/or more opaque than the draft.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-025": {
+  "verdict": "fixed",
+  "note": "Logo is perfect aside from it being set to align left in the clone even though the draft says to align middle.",
+  "words": "Logo is too big, looks like cloning missed the explicit width setting from the draft.",
+  "outcome": "merged",
+  "mergedInto": "IN-033"
+ },
+ "IN-027": {
+  "verdict": "still",
+  "note": "Colour issue is fixed but the menu items have 2 hover effects that are tied to 2 different element hover states, need to unify them. Also, the bullet point are placed up and to the right of where they should be.",
+  "words": "Link list bullet points are white, draft is gold.",
+  "outcome": "open",
+  "current": "Footer link list: the colour is fixed, but each link has 2 hover effects tied to 2 different elements (they should be one), and the bullets sit up and to the right of where they should be.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-029": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The link list is supposed to have 2 columns, with 2 menu items per row and each item is supposed to be have a separator under it.",
+  "outcome": "closed"
+ },
+ "IN-032": {
+  "verdict": "still",
+  "note": "",
+  "words": "The maps seems desaturated.",
+  "outcome": "open",
+  "current": "The maps seems desaturated.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-034": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The Quick links heading gap under between it and the list item at the top is inconsistent.",
+  "outcome": "closed"
+ },
+ "IN-035": {
+  "verdict": "cant-tell",
+  "note": "Seems fixed but not sure exactly because the separator between them is missing.",
+  "words": "On tablet the copyright and attribution link are supposed to be on the same line until the can't fit and the back to top button i…",
+  "outcome": "closed",
+  "by": "Bean: seems fixed; the missing separator is IN-038"
+ },
+ "IN-036": {
+  "verdict": "still",
+  "note": "The separator is no longer being created but the top border line is just white on the draft and not the gradient that it should be.",
+  "words": "The top border line has been replaced by a separator that I mentioned in issue 4 of the top row 3 cards.",
+  "outcome": "open",
+  "current": "The footer's top border line is plain white; the draft's is a gradient.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-037": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Seems like there's extra padding pushing the copyright text inwards that shouldn't exist.",
+  "outcome": "closed"
+ },
+ "IN-038": {
+  "verdict": "still",
+  "note": "",
+  "words": "Vertical separator line between copyright and attribution link is missing.",
+  "outcome": "open",
+  "current": "Vertical separator line between copyright and attribution link is missing.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-039": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The strip in the clone is quite a bit taller than the draft, looks like it might have extra padding added to all 4 sides.",
+  "outcome": "closed"
+ },
+ "IN-040": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Attribution link text is much thinner than the draft.",
+  "outcome": "closed"
+ },
+ "IN-041": {
+  "verdict": "still",
+  "note": "",
+  "words": "Attribution link hover effect has default orange colour in clone but the draft sets it to gold.",
+  "outcome": "open",
+  "current": "Attribution link hover effect has default orange colour in clone but the draft sets it to gold.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-042": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Back to top button is supposed to be on the right side of the strip but the clone has it in the middle and squashed.",
+  "outcome": "closed"
+ },
+ "IN-043": {
+  "verdict": "still",
+  "note": "",
+  "words": "Arrow points to the right, not up.",
+  "outcome": "open",
+  "current": "Arrow points to the right, not up.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "IN-044": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Each Word is stacked unnecessarily.",
+  "outcome": "closed"
+ },
+ "IN-045": {
+  "verdict": "fixed",
+  "note": "Fixed but it's still got issues. The arrow points the wrong way, back to top has this random top border line that shouldn't exist and the hover effect on the arrow icon is missing several effects, the whole circle with the icon is supposed to get bigger and move up while hovered and the bg colour in the arrow icon's circle is supposed to get tinted a different colour.",
+  "words": "The actual clickable area for the back to top link spans the whole right half of the bottom strip.",
+  "outcome": "open",
+  "current": "Back to top: a stray top border line above it that the draft does not have (its arrow direction is IN-043, its hover IN-046).",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-046": {
+  "verdict": "still",
+  "note": "",
+  "words": "When hovered the arrow icon and its circle around it need an expand effect and up motion and the icon bg colour is supposed to ge…",
+  "outcome": "open",
+  "current": "When hovered the arrow icon and its circle around it need an expand effect and up motion and the icon bg colour is supposed to ge…",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-048": {
+  "verdict": "still",
+  "note": "border is fixed on all except the brands dropdown. Other issues still exist.",
+  "words": "All have too much side padding, and are missing the border radius and white border around them.",
+  "outcome": "open",
+  "current": "Mega menus: the border is fixed on all except the brands dropdown; the extra side, top and bottom padding remains.",
+  "cluster": "mega",
+  "clusterTitle": "Mega menus"
+ },
+ "IN-049": {
+  "verdict": "still",
+  "note": "",
+  "words": "Also, it looks like even the top and bottom sides have some padding that should be shaved off.",
+  "outcome": "open",
+  "current": "Also, it looks like even the top and bottom sides have some padding that should be shaved off.",
+  "cluster": "mega",
+  "clusterTitle": "Mega menus"
+ },
+ "IN-052": {
+  "verdict": "still",
+  "note": "",
+  "words": "The whole aside panel is treated as the hover surface for the naked button inside it. Should just be the button itself that has t…",
+  "outcome": "open",
+  "current": "The whole aside panel is treated as the hover surface for the naked button inside it. Should just be the button itself that has t…",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-053": {
+  "verdict": "still",
+  "note": "",
+  "words": "All of the mega menus are the same width but these 2 are supposed to be much thinner than the other 2. The other 2 mega menus hav…",
+  "outcome": "open",
+  "current": "All of the mega menus are the same width but these 2 are supposed to be much thinner than the other 2. The other 2 mega menus hav…",
+  "cluster": "mega",
+  "clusterTitle": "Mega menus"
+ },
+ "IN-054": {
+  "verdict": "still",
+  "note": "The image width is fixed but the issue still exists due to them being forced to the same width as the other mega menus and also the aside panel now sits under the menu links instead of on the right side.",
+  "words": "The image in the aside panel doesn't fit the frame and the main panel's links are way too wide but I think both will probably be…",
+  "outcome": "open",
+  "current": "Mega menu aside: the image width is fixed, but the panel is forced to the same width as the other mega menus, and the aside panel sits under the links instead of on their right.",
+  "cluster": "mega",
+  "clusterTitle": "Mega menus"
+ },
+ "IN-055": {
+  "verdict": "none",
+  "note": "",
+  "words": "The label/heading in the aside panel is set to fill the full width with its bg colour, but it should be pill shaped like the labl…",
+  "outcome": "open",
+  "current": "The label/heading in the aside panel is set to fill the full width with its bg colour, but it should be pill shaped like the labl…",
+  "cluster": "mega",
+  "clusterTitle": "Mega menus"
+ },
+ "IN-056": {
+  "verdict": "still",
+  "note": "",
+  "words": "Hover effect on brands doesn't tint whole item blue on draft, only hover colour switch should be adding a golden border.",
+  "outcome": "open",
+  "current": "Hover effect on brands doesn't tint whole item blue on draft, only hover colour switch should be adding a golden border.",
+  "cluster": "mega",
+  "clusterTitle": "Mega menus"
+ },
+ "IN-057": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The content width/gutters should apply to the hero block's contents but it looks like the clone only has the padding on the sides…",
+  "outcome": "closed"
+ },
+ "IN-058": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Hero is supposed to have the 2 grid items stack on tablet.",
+  "outcome": "closed"
+ },
+ "IN-059": {
+  "verdict": "still",
+  "note": "Yes, because it has 32 px of padding on both sides on the clone, whereas the draft doesn't have that.",
+  "words": "On mobile, the 3 labels are more centred than the buttons and text and heading. They should all start at the exact same point on…",
+  "outcome": "open",
+  "current": "On mobile the hero content has 32px of padding on both sides that the draft does not have, so the labels sit further in than the heading, text and buttons.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-060": {
+  "verdict": "still",
+  "note": "",
+  "words": "Brand heading underline shouldn't be full width",
+  "outcome": "open",
+  "current": "Brand heading underline shouldn't be full width",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-061": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The padding on top of the brand slider is missing so there's barely any gap between the underline and the slider.",
+  "outcome": "closed"
+ },
+ "IN-062": {
+  "verdict": "still",
+  "note": "Blur effect works but full width is still not there. The brand slider doesn't move anymore. Also, regarding the specific issue of width and blur effects - The mobile version's width and blur is a match, but the tablet and desktop versions still have it not be full width and are anchored to the left, leaving a gap on the right side. I think it's all incorrect due to the rules in the animation layer that parent's the brand strip due the mask image rule and the overflow y rule, the lack of animation will also be caused by that strip too.",
+  "words": "The brand slider is supposed to be full width and have a blur effect effect on each side.",
+  "outcome": "open",
+  "current": "Brand slider: at tablet and desktop it is not full width (anchored left, with a gap on the right), it does not move at all, and hovering does not slow it. Mobile width and blur match. Bean traces it to the motion wrapper around the strip (its mask-image and overflow-y rules).",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-063": {
+  "verdict": "still",
+  "note": "The brand slider doesn't move anymore. Also, regarding the specific issue of width and blur effects - The mobile version's width and blur is a match, but the tablet and desktop versions still have it not be full width and are anchored to the left, leaving a gap on the right side. I think it's all incorrect due to the rules in the animation layer that parent's the brand strip due the mask image rule and the overflow y rule, the lack of animation will also be caused by that strip too.",
+  "words": "The clone's slider is offset weirdly to the left so there's a massive gap on the right and it gets cut off screen on the left.",
+  "outcome": "merged",
+  "mergedInto": "IN-062"
+ },
+ "IN-064": {
+  "verdict": "still",
+  "note": "The brand slider has no motion at all.",
+  "words": "Hovering on an item is supposed to slow the full slider down.",
+  "outcome": "merged",
+  "mergedInto": "IN-062"
+ },
+ "IN-065": {
+  "verdict": "still",
+  "note": "",
+  "words": "The clone has taken placeholder text and added it to the items even though it's supposed to be placeholder in the draft for logo…",
+  "outcome": "open",
+  "current": "The clone has taken placeholder text and added it to the items even though it's supposed to be placeholder in the draft for logo…",
+  "cluster": "data",
+  "clusterTitle": "Site data and catalogue"
+ },
+ "IN-067": {
+  "verdict": "still",
+  "note": "",
+  "words": "The button hover area for all 4 card buttons is offset lower so the top of the buttons doesn't count as hover and you can be unde…",
+  "outcome": "open",
+  "current": "The button hover area for all 4 card buttons is offset lower so the top of the buttons doesn't count as hover and you can be unde…",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-069": {
+  "verdict": "still",
+  "note": "Almost fully fixed. Only issue remaining is that the label colour is wrong. The draft label text is blue with no different hover colour and the clone's label text colour is black on normal state and turns gold on hover so its matching the rest of the card's text colours.",
+  "words": "2 extra hover effects that don't exist on the draft and 1 extra hover state.",
+  "outcome": "open",
+  "current": "Homepage cards: the label text should be blue with no hover change; the clone's is black and turns gold on hover like the rest of the card.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-070": {
+  "verdict": "still",
+  "note": "The draft label text is blue with no different hover colour and the clone's label text colour is black on normal state and turns gold on hover so its matching the rest of the card's text colours.",
+  "words": "The 1st extra hover effect is: The label text turning golden.",
+  "outcome": "merged",
+  "mergedInto": "IN-069"
+ },
+ "IN-072": {
+  "verdict": "still",
+  "note": "",
+  "words": "Read our story hover effect doesn't play animation, just switches on/off.",
+  "outcome": "open",
+  "current": "Read our story hover effect doesn't play animation, just switches on/off.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-073": {
+  "verdict": "still",
+  "note": "It's almost fixed. Only bits wrong are the top of the circle gets cut off out of visibility when it enlarges and the date text doesn't change colour to white.",
+  "words": "Draft has the hover area for each circles 3 hover effects (enlarge, bg colour nad text colour change) tied solely to the area of…",
+  "outcome": "open",
+  "current": "Timeline dates: the circle's top is cut off when it enlarges, and the date text does not turn white.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-074": {
+  "verdict": "still",
+  "note": "",
+  "words": "The timeline progress line is supposed to draw for left to right on entrance. Also, it's supposed to have a gradient colour, the…",
+  "outcome": "open",
+  "current": "The timeline progress line is supposed to draw for left to right on entrance. Also, it's supposed to have a gradient colour, the…",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-075": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The timeline progress line is hidden on tablet and mobile.",
+  "outcome": "closed"
+ },
+ "IN-076": {
+  "verdict": "still",
+  "note": "",
+  "words": "Timeline block switches to 2x2 grid on tablet.",
+  "outcome": "open",
+  "current": "Timeline block switches to 2x2 grid on tablet.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-078": {
+  "verdict": "still",
+  "note": "",
+  "words": "Heading underline shouldn't be full width",
+  "outcome": "open",
+  "current": "Heading underline shouldn't be full width",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-079": {
+  "verdict": "still",
+  "note": "Much closer than before. The only differences now are the shape of the arrows in the clone are chevrons and not actual arrows like the draft. And, the dots are the same look as the draft but there is a big gap in between each dot in the clone, the draft's dots are collected together.",
+  "words": "Styling and look of the arrows and dots are very different on the draft to the clone.",
+  "outcome": "open",
+  "current": "Testimonial slider controls: the clone's arrows are chevrons, not the draft's arrows, and its dots are spread far apart instead of grouped together.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "IN-080": {
+  "verdict": "fixed",
+  "note": "Quote symbol is there although the shape and thickness is different.",
+  "words": "Testimonial cards missing quote symbol at the top.",
+  "outcome": "open",
+  "current": "Testimonial quote symbol: now there, but its shape and thickness differ from the draft's.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "IN-081": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Testimonial card elements should all be centred.",
+  "outcome": "closed"
+ },
+ "IN-082": {
+  "verdict": "fixed",
+  "note": "It's still visually different but the correct values have been copied. From my analysis, it looks like the draft is measuring the gap between the bottom of the review card and the top of the image, the clone measures the gap between the bottom of the dots under the cards in the slider and the top of the image. That's not a cloning issue.",
+  "words": "On tablet the vertical gap between the slider and image is too big.",
+  "outcome": "closed-not-a-fault",
+  "by": "Bean: the values match; the draft measures from the card's bottom, the clone from the slider dots below it"
+ },
+ "IN-085": {
+  "verdict": "fixed",
+  "note": "It's fixed but there's a new issue. The 1st number's border is black on rest and white on hover, it is supposed to just be white with no hover change.",
+  "words": "All 3 numbers are missing the thick white border and the shadow.",
+  "outcome": "open",
+  "current": "Number badges: the first number's border is black at rest and white on hover; it should be white with no hover change.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-093": {
+  "verdict": "still",
+  "note": "",
+  "words": "Gap under text on tablet and mobile (when buttons move underneath it) is too tall in the clone.",
+  "outcome": "open",
+  "current": "Gap under text on tablet and mobile (when buttons move underneath it) is too tall in the clone.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-095": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "On mobile the page name label is missing the vertical gap between it and the breadcrumbs above it.",
+  "outcome": "closed"
+ },
+ "IN-096": {
+  "verdict": "still",
+  "note": "",
+  "words": "Starting year stat was weirdly cloned. The year is 19620 instead of 1962, the number's colour is black (draft is blue) and the 'F…",
+  "outcome": "open",
+  "current": "Starting year stat was weirdly cloned. The year is 19620 instead of 1962, the number's colour is black (draft is blue) and the 'F…",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-097": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "All 3 labels on the page with a dash before them are missing it.",
+  "outcome": "closed"
+ },
+ "IN-098": {
+  "verdict": "still",
+  "note": "It is mostly fixed. The progress bar is aligned left instead of middle and the rest of the timeline still has several issues.",
+  "words": "Timeline is super broken. The progress bar text is tiny and so small it can't be read, squished in the middle of the screen. The…",
+  "outcome": "open",
+  "current": "About timeline: the progress bar is aligned left instead of centred, and the rest of the timeline still differs from the draft.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-099": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Timeline is totally hidden on tablet and mobile.",
+  "outcome": "closed"
+ },
+ "IN-101": {
+  "verdict": "cant-tell",
+  "note": "I can check later when all the other issues are fixed. The pipeline's accuracy checking tool can also pick up any differences here if they exist but it's not important for now. The majority of issues are already listed and I'm hoping that any that exist here get fixed indirectly through the fixes we're making.",
+  "words": "I couldn't really check for many specific differences on these pages, especially across different screen widths/breakpoints but I…",
+  "outcome": "parked",
+  "by": "Bean will check these pages once the other fixes land; the checker items for them are listed meanwhile",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-102": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The label and the heading below it are in a box that forces them into the centre when they should be on the left of their section…",
+  "outcome": "closed"
+ },
+ "IN-103": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The label is missing the long dash on the left.",
+  "outcome": "closed"
+ },
+ "IN-106": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The label is missing the gold dash that should be at the left of it",
+  "outcome": "closed"
+ },
+ "IN-108": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The content width/gutters should apply to the hero block's contents but it looks like the clone only has the padding on the sides…",
+  "outcome": "closed"
+ },
+ "IN-109": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The label with the page name is missing the gap it has between it and the breadcrumbs above it on every hero section.",
+  "outcome": "closed"
+ },
+ "IN-110": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The label pill extends to the right end of the container it's instead of being set to pill mode with regular padding on all sides.",
+  "outcome": "closed"
+ },
+ "IN-111": {
+  "verdict": "still",
+  "note": "",
+  "words": "These 2 page's breadcrumbs are supposed to be white, just like the rest of the text on the hero.",
+  "outcome": "open",
+  "current": "These 2 page's breadcrumbs are supposed to be white, just like the rest of the text on the hero.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-113": {
+  "verdict": "still",
+  "note": "Still no cursor reveal effect and the cards are now much taller.",
+  "words": "The hover reveal effect on ingredients cards is missing.",
+  "outcome": "open",
+  "current": "Brand page ingredient cards: still no cursor reveal, and the cards are now much taller.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-114": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The bulletpoints/list is supposed to have a blue bulletpoint on gold section bgs and gold bulletpoint on white section bgs.",
+  "outcome": "closed"
+ },
+ "IN-116": {
+  "verdict": "still",
+  "note": "",
+  "words": "Each bullet point is supposed to have a grey separator line above it.",
+  "outcome": "open",
+  "current": "Each bullet point is supposed to have a grey separator line above it. The checker found the same on the four sector pages, Brands, Sustainability, Delivery and Our Story.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-117": {
+  "verdict": "still",
+  "note": "Fixed the overlap and placement. Only differences still remaining are the clone's text is much larger and when selected the placeholder text is supposed to get smaller.",
+  "words": "How can we help placeholder text is overlapping with the top border line of the text box when it should sit where the typed text…",
+  "outcome": "open",
+  "current": "Contact form: the placeholder text is much larger than the draft, and does not shrink when the field is selected as the draft's does.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-118": {
+  "verdict": "still",
+  "note": "",
+  "words": "Clicking the other 2 reply by options doesn't do anything.",
+  "outcome": "open",
+  "current": "Clicking the other 2 reply by options doesn't do anything.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-119": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The what can we help with options in the cloned form are all stacked in a single column, in the draft each row has 3 options.",
+  "outcome": "closed"
+ },
+ "IN-120": {
+  "verdict": "still",
+  "note": "Everything now fixed aside from the contact form's placeholder text and normal text. Seems much heavier than the draft.",
+  "words": "The heading font is way too small on the clone and the text looks like its bold and header sized.",
+  "outcome": "open",
+  "current": "Contact form: the placeholder and typed text are much heavier than the draft's.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-033": {
+  "verdict": "fixed",
+  "note": "The text is now correctly left aligned but the logo above it is now incorrectly left aligned when it should be centred.",
+  "words": "On tablet the brand description text's box is centred.",
+  "outcome": "open",
+  "current": "Footer logo is left-aligned; the draft centres it (the text under it is now correctly left-aligned).",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-086": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The text and heading for each step are too small in the clone too.",
+  "outcome": "closed"
+ },
+ "IN-092": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The text on tablet and desktop is starts with an indent inwards so it's pushed to start further to the right than it should, it s…",
+  "outcome": "closed"
+ },
+ "IN-105": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The card's label, heading and text need the vertical spacing added in between them.",
+  "outcome": "closed"
+ },
+ "IN-107": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The text is grey and indented so it starts further right/in than the heading and label.",
+  "outcome": "closed"
+ },
+ "IN-115": {
+  "verdict": "still",
+  "note": "That issue is fixed but its added a new issue where the bulletpoint doesn't have the same vertical alignment as the point so the bulletpoint is on a higher line than its point.",
+  "words": "There are supposed to be 4 bulletpoints in a 2x2 grid on desktop and tablet. Then it stacks to a single column on mobile.",
+  "outcome": "open",
+  "current": "Brand pages, and the four sector pages and Brands page (found by the checker): each bullet point sits on a higher line than its text.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-121": {
+  "verdict": "fixed",
+  "note": "This was never an issue on Indus, it was accidentally written in that register when it was actually meant for Eye Care",
+  "words": "The very specific hide phone number header block conditions have not been passed over in the clone as custom CSS like they should…",
+  "outcome": "moved",
+  "movedTo": "EC-215"
+ },
+ "EC-001": {
+  "verdict": "fixed",
+  "note": "The clone top header strip is now the right width but the main header row with the logo and menu is too squashed.",
+  "words": "Clone strip on desktop has much bigger gutters than the other header row and the icons overlap the text in the previous items.",
+  "outcome": "open",
+  "current": "Header: the top strip is now the right width, but the main header row with the logo and menu is squashed.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "EC-009": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The logo doesn't shrink when switching to sticky header mode.",
+  "outcome": "closed"
+ },
+ "EC-014": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Real nav drawer content is contained within another layer of nav drawer. The logo and close button are not in the top strip, ther…",
+  "outcome": "closed"
+ },
+ "EC-017": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Phone card is supposed to fill full row and Social media cards are supposed to fill the horizontal space available in row too. Bu…",
+  "outcome": "closed"
+ },
+ "EC-019": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "All 3 of the social cards wrap the icons, they don't stretch to fill full-width.",
+  "outcome": "closed"
+ },
+ "EC-032": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Icons are much bigger in clone, the IG gradient colours are missing from icon, it's white/invisible in regular state and grey on…",
+  "outcome": "closed"
+ },
+ "EC-034": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "HELP heading is correctly in all caps and the other 2 headings are regular sentence case.",
+  "outcome": "closed"
+ },
+ "EC-036": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The privacy and terms links are squashing Bean unnecessarily like the eye care trademark line wraps due to the links restricting…",
+  "outcome": "closed"
+ },
+ "EC-042": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The 2 headings for the 2 lists are missing.",
+  "outcome": "closed"
+ },
+ "EC-049": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The card grid item size and the text in those items is wrong + the gap between the heading and label/text in each grid item is mi…",
+  "outcome": "closed"
+ },
+ "EC-050": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "There is no vertical space between the card grid and the heading for the full brand link list. That heading also has a much bigge…",
+  "outcome": "closed"
+ },
+ "EC-051": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The link list is supposed to be many columns spread out across the content width in the panel but this is just a huge single vert…",
+  "outcome": "closed"
+ },
+ "EC-076": {
+  "verdict": "still",
+  "note": "Still shows the full logo instead of the G icon next to the summary and the 2 buttons on the same vertical strip are supposed to be aligned right but they are next to the summary score on the left in the clone.",
+  "words": "Not sure why but G icon has been replaced by Google logo, the part of the card content responsible for showing off the average ra…",
+  "outcome": "open",
+  "current": "Google reviews card: shows the full Google logo instead of the G icon next to the summary, and the 2 buttons sit next to the score on the left instead of aligned right.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "EC-080": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The count of items text says 'showing all' when it doesn't say it in the draft",
+  "outcome": "closed"
+ },
+ "EC-138": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Message Me/Whatsapp CTA button has wrong icon and text sizing.",
+  "outcome": "closed"
+ },
+ "EC-152": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Hours is missing from clone.",
+  "outcome": "open",
+  "current": "Contact page: the Hours label and its second line 'Collections by arrangement' are still missing on the clone; only Mon-Sat 9.30-17.30 shows, lower down. (You marked this fixed; the checker and Claude's look at the screenshots still see it missing at localhost:8189, so please look once more.)",
+  "cluster": "data",
+  "clusterTitle": "Site data and catalogue"
+ },
+ "EC-153": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The contact form tiling has not been carried over e.g. row 1 - Your name + Email input boxes.",
+  "outcome": "closed"
+ },
+ "EC-187": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Font sizing of all the content in the 2 cards is too big,",
+  "outcome": "closed"
+ },
+ "EC-002": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Tablet trust bar turns to grid mode even though it should default to marquee mode when it detects overlap.",
+  "outcome": "closed"
+ },
+ "EC-006": {
+  "verdict": "still",
+  "note": "The below 1024px is good but Between 1024 and 1060px the menu now disappears, the basket collapses to be next to the logo in the middle and a single line burger menu appears even thought it's supposed to switch to the normal burger mode at 1060px.",
+  "words": "On tablet - It should have switched to the burger menu but it still has the normal menu bar which overlaps with logo.",
+  "outcome": "open",
+  "current": "Header between 1024 and 1060px: the menu disappears, the basket moves next to the logo in the middle and a single-line burger appears; the draft switches to the normal burger at 1060px. Below 1024px is right.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "EC-013": {
+  "verdict": "still",
+  "note": "Partial fix. I think the small menu and the bottom contact buttons animate into view on the clone but the draft has them staggered.",
+  "words": "The nav drawer's menu items don't have any animation when they should have a staggered reveal animation.",
+  "outcome": "open",
+  "current": "Nav drawer: the small menu and the bottom contact buttons animate in together; the draft staggers them one after another.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "EC-094": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "This is a huge issue - The draft switches from sidebar filter to pop-up filter at 1060px. The clone at 1060px turns off the sideb…",
+  "outcome": "closed"
+ },
+ "EC-095": {
+  "verdict": "still",
+  "note": "Skips where the draft switches to 3 items and then switches to 2 items at a similar breakpoint to the draft. I think its ignoring the custom breakpoint and the 2 item breakpoint is rounded to the closest device breakpoint.",
+  "words": "The product grid's items per line responsiveness breakpoints are totally different.",
+  "outcome": "open",
+  "current": "Shop grid: the clone skips the draft's 3-per-row step, and its 2-per-row switch is rounded to a device breakpoint instead of the draft's own width.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "EC-096": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Product card styling has multiple discrepancies including:",
+  "outcome": "closed"
+ },
+ "EC-098": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Polarised tag/label is missing.",
+  "outcome": "closed"
+ },
+ "EC-117": {
+  "verdict": "still",
+  "note": "It is much closer than before but the option picker part of buy box still got a few mismatches including fonts (global issue), the colour name on the right doesn't update when you switch colour, which size am I hyperlink doesn't open the sizing modal, the size options are missing the measurements that are supposed to be under the letters and the vertical spacing of the whole right side of the buybox is incorrect and inconsistent.",
+  "words": "The option picker parts are completely wrong. Headings totally look different, colour missing the selected colour name on hte rig…",
+  "outcome": "open",
+  "current": "Buy box option picker: the size options lack the measurements under the letters, and the right side's vertical spacing is inconsistent with the draft. (The colour name updating and the 'Which size am I?' link work at the copy's own address, localhost:8189: checked 11 December.)",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-005": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Desktop bag button's hover effect has the hover colour appear as a rectangle even though it's pill-shaped. And, the text doesn't…",
+  "outcome": "closed"
+ },
+ "EC-007": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "On mobile - The bag icon is missing the pill border and the hover gives a black square.",
+  "outcome": "closed"
+ },
+ "EC-026": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Clone 'Shop sunglasses' button from draft gets turned into hyperlink.",
+  "outcome": "closed"
+ },
+ "EC-191": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The buttons are just completely unstyled, sign in is supposed to match the site's primary button default and create account is su…",
+  "outcome": "closed"
+ },
+ "EC-201": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Weight/bold being applied incorrectly",
+  "outcome": "closed"
+ },
+ "EC-008": {
+  "verdict": "still",
+  "note": "Fixed everywhere except for betwee 1024px and 1060 px range.",
+  "words": "The burger menu has both burger lines stacked directly on eachother in the clone instead of having the normal gap.",
+  "outcome": "open",
+  "current": "Header burger: the lines are stacked on each other between 1024 and 1060px (right everywhere else).",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "EC-010": {
+  "verdict": "fixed",
+  "note": "May still look like that because the account and basket icons are aligned to the left next to the logo instead of to the right on the edge of the row like the draft.",
+  "words": "The gutters on mobile seem larger on clone.",
+  "outcome": "open",
+  "current": "Header (mobile): the account and basket icons sit next to the logo instead of at the right edge of the row.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "EC-012": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The button shape look like an oval and not a circle.",
+  "outcome": "closed"
+ },
+ "EC-015": {
+  "verdict": "still",
+  "note": "",
+  "words": "The Sunglasses menu item is naed shop on the clone and the size guide menu item is missing.",
+  "outcome": "open",
+  "current": "The Sunglasses menu item is naed shop on the clone and the size guide menu item is missing.",
+  "cluster": "data",
+  "clusterTitle": "Site data and catalogue"
+ },
+ "EC-023": {
+  "verdict": "still",
+  "note": "Most are fixed Only remaining bits with the hover issue are the product name price the Klana line at the bottom of the draw and this underline under subtotal which shouldn't exist anyway",
+  "words": "The drawer itself has a hover state which turns the shop sunglasses link, bag icon and close icon white so they're invisible on t…",
+  "outcome": "open",
+  "current": "Cart drawer: the hover still turns the product name, price, Klarna line and an underline under Subtotal (which should not exist) white.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "EC-069": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The cards on desktop are taller.",
+  "outcome": "closed"
+ },
+ "EC-079": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "On tablet issue 1 is expanded because the collapsed filter correctly gets placed in between count of items loaded and the sort dr…",
+  "outcome": "closed"
+ },
+ "EC-081": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The filter button is completely different to the button in the draft, every visual rule seems to be wrong.",
+  "outcome": "closed"
+ },
+ "EC-083": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "On mobile when the sort and filter buttons are in a line stacked below the heading, the clone doesn't have any vertical spacing b…",
+  "outcome": "closed"
+ },
+ "EC-087": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Text in brand filter list and the prices on the slider are bigger than the draft.",
+  "outcome": "closed"
+ },
+ "EC-093": {
+  "verdict": "fixed",
+  "note": "Only remaining issues in the pop up now are in the brands filter section. The search box is double wrapped with a second container with a border around the search bar which doesn't exist in the draft. Also, the brands list has a slider but it still had a show more button at the bottom.",
+  "words": "In the pop-up the labels/headings for each filter category are missing. Also, the drop down/collapse and open chevron is on the l…",
+  "outcome": "open",
+  "current": "Shop filter pop-up: the brands list has a scroll area and still shows a 'show more' button. (The brands search box is EC-089.)",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-112": {
+  "verdict": "fixed",
+  "note": "I said elsewhere that the font families for all text was globally wrong. I think it was just a loading issue before so please take this into context when you see those comments.",
+  "words": "Font sizes and familes are different across every text element.",
+  "outcome": "closed",
+  "by": "the font remark was a loading glitch (Bean, 11 December)"
+ },
+ "EC-163": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Bottom attached content to the map should have address written there.",
+  "outcome": "closed"
+ },
+ "EC-185": {
+  "verdict": "fixed",
+  "note": "Now the only part of that page that looks like the vertical spacing is off are:\n1. The spacing under the form headings.\n2. Above the character limit line.\n3. The line with the keep me signed in tick box and Forgotten your password link. They're on the same row but are not vertically aligned.",
+  "words": "The vertical gap/spacing between a form label and the input box above it is missing.",
+  "outcome": "open",
+  "current": "Sign-in spacing still off in three places: under the form headings, above the character-limit line, and the 'Keep me signed in' tick box and 'Forgotten your password' link are on one row but not vertically aligned.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-199": {
+  "verdict": "cant-tell",
+  "note": "Not sure what I'm supposed to be checking.",
+  "words": "Colour",
+  "outcome": "merged",
+  "mergedInto": "EC-195"
+ },
+ "EC-134": {
+  "verdict": "still",
+  "note": "It's weird, the eye care clone site's font family is different for everything across the whole site and that font difference is literally the only issue on this page too..",
+  "words": "On mobile and tablet widths this page is almost perfect. Only differences are:",
+  "outcome": "closed",
+  "by": "Claude, 11 December: at the copy's own address (localhost:8189) the Lenses page loads Playfair Display and Outfit as the draft does; the font Bean saw came from the 127.0.0.1 link blocking the fonts, and Bean's note says the font was the page's only remaining difference"
+ },
+ "EC-003": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The right side of the split menu has the menu items be bold and underline present in resting state too. Also, the help menu item…",
+  "outcome": "closed"
+ },
+ "EC-004": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Account icon hover circle bg colour missing in clone.",
+  "outcome": "closed"
+ },
+ "EC-011": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The main items on the menu are not links and are just treated as hover switches to open their Mega Menus.",
+  "outcome": "closed"
+ },
+ "EC-018": {
+  "verdict": "still",
+  "note": "Seems like the IG icon's thickness is the only issue remaining.",
+  "words": "Our IG icon is way too thick, the G icon is white so same as bg in resting state and whatsapp icon is way bigger than the draft i…",
+  "outcome": "open",
+  "current": "Nav drawer: the Instagram icon is too thick (the rest is fixed).",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "EC-022": {
+  "verdict": "still",
+  "note": "Yes, it's still a little bigger than the draft and maybe a little thinner too.",
+  "words": "Close button should be smaller.",
+  "outcome": "open",
+  "current": "Cart drawer close button: still a little bigger than the draft, and maybe thinner.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "EC-027": {
+  "verdict": "still",
+  "note": "Ours is completely different",
+  "words": "Add to cart toast looks different.",
+  "outcome": "open",
+  "current": "Add-to-basket toast: completely different from the draft's.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-028": {
+  "verdict": "still",
+  "note": "There's still a few random hover effect styles that shouldn't exist and there's a separator line under subtotal which also doesn't exist in the draft and lastly, I just noticed that the clone doesn't mention multiples of one product. The draft lists multiple instances of the same product separately in case something is customised or a prescription is added to one of them, we should do the same.",
+  "words": "I added a product to both, all of the text aside from the brand name is incorrectly styled and wrong font families, several bits…",
+  "outcome": "open",
+  "current": "Cart drawer with products: stray hover styles; a separator under Subtotal the draft lacks; and several of one product should be listed one per line, as the draft does (so each can carry its own prescription).",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-029": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Add my prescription link underline is a little further down below the text. The remove button's clone underline is too deep. Even…",
+  "outcome": "closed"
+ },
+ "EC-033": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "All of the page links in the header row menus are missing in the clone.",
+  "outcome": "closed"
+ },
+ "EC-035": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The address and hours are missing from footer.",
+  "outcome": "closed"
+ },
+ "EC-038": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "None of the list items have their hyperlinks aside from the phone number and whatsapp links.",
+  "outcome": "closed"
+ },
+ "EC-040": {
+  "verdict": "still",
+  "note": "The sizing and height on the sunglasses and help mega menu matches but the all brands items gaps are too big in the clone and the spacing on the sides, top and bottom of the card items are too big.",
+  "words": "The font sizing and line height/vertical gap between line items are totally different.",
+  "outcome": "open",
+  "current": "All Brands mega menu: the gaps between items are too big, and the card items have too much padding on every side. (Sunglasses and Help now match.)",
+  "cluster": "mega",
+  "clusterTitle": "Mega menus"
+ },
+ "EC-048": {
+  "verdict": "still",
+  "note": "They are clickable but it just loads the shop page without having the brand filter active.",
+  "words": "The card-grids items are not clickable.",
+  "outcome": "open",
+  "current": "Mega menu brand cards: they open the shop without that brand's filter applied.",
+  "cluster": "mega",
+  "clusterTitle": "Mega menus"
+ },
+ "EC-056": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "As mentioned in header points, the parent menu item has a chevron and that animates when the mega menu opens. The chevron doesn't…",
+  "outcome": "closed"
+ },
+ "EC-057": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The 3 lists have a mega group block wrapping each one like in the lenses and sunglasses mega menus. So, it has the same issues li…",
+  "outcome": "closed"
+ },
+ "EC-058": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Whatsapp menu item is not green.",
+  "outcome": "closed"
+ },
+ "EC-066": {
+  "verdict": "fixed",
+  "note": "Fxed but the strip items don't stop on hover and they aren't hyperlinked",
+  "words": "It's not in all caps, it's not spread out properly and the gaps between each aren't the same and on scroll the whole brand strip…",
+  "outcome": "open",
+  "current": "Homepage brand strip: the items do not stop on hover, and they are not links.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "EC-068": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Missing vertical spacing between label and heading as well as above the product grid.",
+  "outcome": "closed"
+ },
+ "EC-070": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Product card fonts are all wrong.",
+  "outcome": "closed"
+ },
+ "EC-071": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Photo to come image text very hard to read on smaller screens on clone.",
+  "outcome": "closed"
+ },
+ "EC-072": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Product cards don't show amount being saved on the image or in the place next to the prices.",
+  "outcome": "closed"
+ },
+ "EC-073": {
+  "verdict": "still",
+  "note": "They just look totally wrong. The titles aren't there, the symbols are missing and the photos aren't set to fill and centre in the tiles. Also, the hover effect enlarges the tiles, it is supposed to raise it.",
+  "words": "Card grid is just a list 6 black of black rectangles stacked in the centre of the screen on all devices with hover enlarge effect…",
+  "outcome": "open",
+  "current": "Homepage card grid: the titles and symbols are missing, the photos do not fill and centre in the tiles, and the hover enlarges the tiles when it should raise them.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "EC-075": {
+  "verdict": "still",
+  "note": "",
+  "words": "heading bottom vertical spacing missing. Getting covered by Google review card underneatth.",
+  "outcome": "open",
+  "current": "heading bottom vertical spacing missing. Getting covered by Google review card underneatth.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "EC-078": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Sorting block and text is under the heading instead of on the right of it.",
+  "outcome": "closed"
+ },
+ "EC-082": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "On mobile the sort dropdown wraps to another line much earlier than in the draft but I think that's because of the extra space ta…",
+  "outcome": "closed"
+ },
+ "EC-085": {
+  "verdict": "still",
+  "note": "",
+  "words": "All of the text in the filter in the option picker pills, gender toggle buttons, brand search bar is much smaller in the clone.",
+  "outcome": "open",
+  "current": "All of the text in the filter in the option picker pills, gender toggle buttons, brand search bar is much smaller in the clone.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-086": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Option picker pills have much more vertical padding - closer to circles then pills.",
+  "outcome": "closed"
+ },
+ "EC-089": {
+  "verdict": "still",
+  "note": "",
+  "words": "Search box for brand has a container border wrapped around it in the clone. (Similar to the input box issue with contact form inp…",
+  "outcome": "open",
+  "current": "Shop filter brands search: the search box is wrapped in a second bordered container the draft does not have (in the sidebar and the pop-up).",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-090": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The price slider having ability to choose a max and min is accepted difference so that is not a gap but the gap is the height of…",
+  "outcome": "closed"
+ },
+ "EC-091": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "In the pop-up the title at the top 'Filter' is smaller in the clone.",
+  "outcome": "closed"
+ },
+ "EC-092": {
+  "verdict": "still",
+  "note": "",
+  "words": "The close button x is too big in the clone.",
+  "outcome": "open",
+  "current": "The close button x is too big in the clone.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "EC-099": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Savings tag/label in the bottom left of the product image is missing.",
+  "outcome": "closed"
+ },
+ "EC-100": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Spacing around content in the bottom half of the product card is too high.",
+  "outcome": "closed"
+ },
+ "EC-103": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Also, the crossed out full price is missing",
+  "outcome": "closed"
+ },
+ "EC-105": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Also, when hovered on, the colour swatch is supposed to animate an increase in size.",
+  "outcome": "closed"
+ },
+ "EC-106": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Photo to come text is really small on the clone product cards that don't have an image.",
+  "outcome": "closed"
+ },
+ "EC-107": {
+  "verdict": "still",
+  "note": "",
+  "words": "Hover zoom on image is missing.",
+  "outcome": "open",
+  "current": "Hover zoom on image is missing.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-108": {
+  "verdict": "still",
+  "note": "The main buybox image is tiny and sitting in the top left of the huge area it should fit in.",
+  "words": "Main buybox image has no enlarge hover effect",
+  "outcome": "open",
+  "current": "Product page: the main buy box image is tiny, in the top left of the area it should fill, and its hover enlarge is missing.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-109": {
+  "verdict": "cant-tell",
+  "note": "",
+  "words": "The product I tested is the 'Gucci oversized cat eye' becasue it has colour variations. It didn't produce variant images so I can…",
+  "outcome": "merged",
+  "mergedInto": "EC-110"
+ },
+ "EC-110": {
+  "verdict": "cant-tell",
+  "note": "",
+  "words": "To test this properly on the main eye care test site I saved a filtered version for each variant so there were 3 images, you shou…",
+  "outcome": "open",
+  "current": "Product variant images: the clone's products carry one photo and no per-colour images, so colour switching and thumbnails cannot match the draft, which shows a filtered photo per colour (EC-109 merged here).",
+  "cluster": "data",
+  "clusterTitle": "Site data and catalogue"
+ },
+ "EC-111": {
+  "verdict": "still",
+  "note": "It's so much closer and much better but there are still several differences that you can find quite easily,",
+  "words": "The order, layout and rendered version of the buy box's right side content and options is totally different.",
+  "outcome": "open",
+  "current": "Buy box right side: much closer, but several differences in order, layout and look remain.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-113": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The separator lines are completely missing.",
+  "outcome": "closed"
+ },
+ "EC-114": {
+  "verdict": "still",
+  "note": "Very close but still a few differences.",
+  "words": "Spacing between each element is inconsistent with draft.",
+  "outcome": "open",
+  "current": "Buy box spacing: very close, but a few gaps still differ.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-115": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Price and stock status lines are swapped order in the clone.",
+  "outcome": "closed"
+ },
+ "EC-116": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Size and Colour options are also swapped in order.",
+  "outcome": "closed"
+ },
+ "EC-118": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The stock status line is repeated under the option pickers.",
+  "outcome": "closed"
+ },
+ "EC-119": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The buttons are an unstyled mess. Not even going into any specifics with them, not even the wording is right",
+  "outcome": "closed"
+ },
+ "EC-120": {
+  "verdict": "still",
+  "note": "Heading size matches, text size is tiny and doesn't match.",
+  "words": "Whatsapp CTA heading and text are tiny",
+  "outcome": "open",
+  "current": "WhatsApp call-out: the heading size matches; the text is still tiny.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-121": {
+  "verdict": "still",
+  "note": "Font size is still too small.",
+  "words": "3 selling points also layout and text size are wrong and missing separator lines.",
+  "outcome": "open",
+  "current": "The 3 selling points: the font size is still too small.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-122": {
+  "verdict": "fixed",
+  "note": "It does work now but the selected tab style is different, the clone has a white button look. The draft has the selected tab heading turn black and the underline turn black.",
+  "words": "Clicking details and sizing to switch to those tabs doesn't work and each of the tab headings has a lift effect on hover which it…",
+  "outcome": "open",
+  "current": "Product tabs: they switch now, but the selected tab looks like a white button; in the draft the selected heading and its underline turn black.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "EC-124": {
+  "verdict": "still",
+  "note": "Main difference is that it's not in 2 columns with the product description tabs on desktop, also the open/close symbol and its animations are wrong. There might be another 1 or 2 differences but I'm not sure.",
+  "words": "The good to know dropdown has several differences to the draft:",
+  "outcome": "open",
+  "current": "Good to know: not in 2 columns beside the description tabs on desktop, and the open/close symbol and its animation are wrong.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "EC-125": {
+  "verdict": "still",
+  "note": "",
+  "words": "The + icon has been replaced by a chevron. And, due to this the spinning close animation of the + turning into an x is gone too.",
+  "outcome": "open",
+  "current": "The + icon has been replaced by a chevron. And, due to this the spinning close animation of the + turning into an x is gone too.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "EC-126": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The heading text becomes bold when an faq item is opened.",
+  "outcome": "closed"
+ },
+ "EC-127": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The answers in each faq item are supposed to have the same left boundary as the heading but the text has an indent pushing it to…",
+  "outcome": "closed"
+ },
+ "EC-128": {
+  "verdict": "fixed",
+  "note": "Hidden but the gap between the good to know dropdowns and the section directly beneath (similar shapes) has a giant gap in between them.",
+  "words": "Reviews are not supposed to be cloned into pages as they are placeholders in the draft for you to be able to style the template s…",
+  "outcome": "open",
+  "current": "Product page: the reviews are hidden, but there is a giant gap between the Good to know dropdowns and the section under them.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "EC-129": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The product description on all products in the clone now matches the aviator product's description instead of it just updating on…",
+  "outcome": "closed"
+ },
+ "EC-130": {
+  "verdict": "still",
+  "note": "",
+  "words": "Product cards have similar missing styles to shop page and the responsive sizing/grid items per line breakpoints are wrong too.",
+  "outcome": "open",
+  "current": "Product cards have similar missing styles to shop page and the responsive sizing/grid items per line breakpoints are wrong too.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-131": {
+  "verdict": "still",
+  "note": "",
+  "words": "On tablet range the save off rrp label which should be on the top right of the product image is top right of the page above the i…",
+  "outcome": "open",
+  "current": "On tablet range the save off rrp label which should be on the top right of the product image is top right of the page above the i…",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-132": {
+  "verdict": "still",
+  "note": "",
+  "words": "Weirdly large gap between buybox content and the description/good to know section under it on all screen sizes.",
+  "outcome": "open",
+  "current": "Weirdly large gap between buybox content and the description/good to know section under it on all screen sizes.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "EC-133": {
+  "verdict": "still",
+  "note": "",
+  "words": "Giant gap under bottom of page content and the start of the footer content.",
+  "outcome": "merged",
+  "mergedInto": "EC-132"
+ },
+ "EC-137": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Only other issue is unique to desktop - The text paragraphy under the main heading is centre aligned instead of left aligned.",
+  "outcome": "closed"
+ },
+ "EC-139": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The qualifications list is supposed to be on the right half of the screen on desktop but in the clone the 2 halves are stacked wi…",
+  "outcome": "closed"
+ },
+ "EC-140": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "On tablet the layout is supposed to stack but it doesn't and matches the desktop instead of matching mobile.",
+  "outcome": "closed"
+ },
+ "EC-141": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "On the mobile layout (should be mobile and tablet but stacking only on mobile on clone rn) the vertical spacing between the botto…",
+  "outcome": "closed"
+ },
+ "EC-143": {
+  "verdict": "still",
+  "note": "Only issue here is with the faq item headings and text being more pushed inwards than the 'Questions' heading and the open/close icon and animation is wrong.",
+  "words": "The same issues as the FAQ on the product page.",
+  "outcome": "open",
+  "current": "Help FAQ: the item headings and text sit further in than the 'Questions' heading, and the open/close icon and animation are wrong.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "EC-144": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Also, the answer content is centre aligned instead of left aligned.",
+  "outcome": "closed"
+ },
+ "EC-146": {
+  "verdict": "still",
+  "note": "It is fixed but there are still 2 main points that haven't been cloned properly, the title of the modal is on a lower row than the close button and the padding on the outside of the content section is too big on the clone.",
+  "words": "Completely empty with only thing visible being the top strip with the close button. And, the close button doesn't even match the…",
+  "outcome": "open",
+  "current": "Size guide modal: the title sits on a lower row than the close button, and the padding around the content is too big.",
+  "cluster": "links",
+  "clusterTitle": "Links and pop-ups that go nowhere"
+ },
+ "EC-147": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Has same same layout issue as about page. The content that should be in the top right - the map and 2 buttons under are stacked a…",
+  "outcome": "closed"
+ },
+ "EC-148": {
+  "verdict": "still",
+  "note": "Clone font size matches but the font weight is 100 higher than the draft. Also, the icon is still too big.",
+  "words": "Whatsapp button same issues. Icon too big and text too small.",
+  "outcome": "open",
+  "current": "Contact WhatsApp button: the text is 100 heavier than the draft's, and the icon is still too big.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "EC-155": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The what can I help with dropdown is missing the 'What Can I Help With?' Placeholder Label/help text when nothing is selected, al…",
+  "outcome": "closed"
+ },
+ "EC-161": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Issue 1 applies here primarily.",
+  "outcome": "closed"
+ },
+ "EC-162": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Map has directions link connected to the top left of the map - the draft has it attached to the bottom and on the right.",
+  "outcome": "closed"
+ },
+ "EC-164": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The placeholder map should've been replaced by the live map which is saved in the site business settings of the test site.",
+  "outcome": "closed"
+ },
+ "EC-184": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The vertical gap/spacing between heading and the login/sign-up forms is missing.",
+  "outcome": "closed"
+ },
+ "EC-186": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "The vertical gap/spacing between a form label and its own input box below it is bigger than the draft.",
+  "outcome": "closed"
+ },
+ "EC-188": {
+  "verdict": "still",
+  "note": "",
+  "words": "Forgotten password link is supposed to be on the same line as keep me signed in tick box and be underlined in resting state and i…",
+  "outcome": "open",
+  "current": "Forgotten password link is supposed to be on the same line as keep me signed in tick box and be underlined in resting state and i…",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-189": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Bottom of input box and keep me signed in tick box is missing its vertical gap/spacing.",
+  "outcome": "closed"
+ },
+ "EC-190": {
+  "verdict": "still",
+  "note": "The button underneath is there but the privacy text should match the size of the label text in the forms, the helptext for password length is the wrong size too.",
+  "words": "Privacy policy line was replaced and the gap between the privacy policy line and the button under it is missing.",
+  "outcome": "open",
+  "current": "Sign-in: the privacy text should match the form labels' size, and the password-length help text is the wrong size.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-192": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "This is irrelevant, the draft doesn't have a basket page.",
+  "outcome": "closed-not-a-fault",
+  "by": "the draft has no basket page"
+ },
+ "EC-193": {
+  "verdict": "still",
+  "note": "Lot has been fixed but there's still a lot of inconsistent styles and settings.",
+  "words": "There is not a single element, line, number or container on the page aside from the page title which has the correct styles.",
+  "outcome": "open",
+  "current": "Checkout: a lot is fixed, but many styles and settings still differ from the draft.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-195": {
+  "verdict": "still",
+  "note": "Lot has been fixed but there's still a lot of inconsistent styles and settings.",
+  "words": "All of the text has something visibly wrong with it, including:",
+  "outcome": "open",
+  "current": "Checkout text: a lot is fixed, but many text styles still differ, including text size and text colour (Bean's sub-points 'Size' and 'Colour', EC-197 and EC-199, merged here).",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-197": {
+  "verdict": "cant-tell",
+  "note": "Not sure what this is about, you can check this instead",
+  "words": "Size",
+  "outcome": "merged",
+  "mergedInto": "EC-195"
+ },
+ "EC-198": {
+  "verdict": "fixed",
+  "note": "All of the letter cases are correct.",
+  "words": "Case",
+  "outcome": "closed",
+  "by": "Bean: all the letter cases are correct"
+ },
+ "EC-200": {
+  "verdict": "still",
+  "note": "Pretty close",
+  "words": "Alignment",
+  "outcome": "open",
+  "current": "Checkout alignment: close, but not yet the same.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-202": {
+  "verdict": "still",
+  "note": "",
+  "words": "Parts are in the wrong order, the delivery options are supposed to be above the address input boxes.",
+  "outcome": "open",
+  "current": "Parts are in the wrong order, the delivery options are supposed to be above the address input boxes.",
+  "cluster": "data",
+  "clusterTitle": "Site data and catalogue"
+ },
+ "EC-204": {
+  "verdict": "still",
+  "note": "",
+  "words": "Even tick boxes don't have consistent styles with the draft.",
+  "outcome": "open",
+  "current": "Even tick boxes don't have consistent styles with the draft.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-205": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "For some reason the sign in link is raised and smaller than the rest of the text in the same line.",
+  "outcome": "closed"
+ },
+ "EC-206": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Numbering of sections and the heading are not the same as draft.",
+  "outcome": "closed"
+ },
+ "EC-209": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Placeholder text and borders of checkout input items are all too dark.",
+  "outcome": "closed"
+ },
+ "EC-210": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "Your bag/summary card is hidden between 804px - 1023px but the page grid didn't switch to stacked which is what should've happene…",
+  "outcome": "closed"
+ },
+ "EC-212": {
+  "verdict": "cant-tell",
+  "note": "",
+  "words": "Between 740px - 768px issue 12 returns.",
+  "outcome": "closed",
+  "by": "Claude, 11 December: with a product in the bag, the checkout's bag summary shows at 740, 750 and 768px and nothing runs off the screen"
+ },
+ "EC-213": {
+  "verdict": "cant-tell",
+  "note": "",
+  "words": "Under 740px it switches to the issue 13 state.",
+  "outcome": "open",
+  "current": "Checkout under 740px: the order summary card sits above the pay button with an extra inner frame; the draft shows a closed 'Show order summary' bar at the top.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-214": {
+  "verdict": "cant-tell",
+  "note": "This is for your investigation",
+  "words": "There's a lot more gaps then I specifically mentioned here.",
+  "outcome": "open",
+  "current": "Checkout: more spacing gaps between sections than Bean listed (the steps' spacing differs from the draft's).",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-LF-01": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-02": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-03": {
+  "verdict": "fixed",
+  "note": "Seems pretty consistent only real difference I can pick out is the missing whatsapp logo from the not sure what to pick card and the back button isnt' rectangular, the border is rounded and it wraps directly around the word instead of being sized like all of the other buttons on the site. Also, the close button  should be in the top right, not in the middle next to the text in the top left.",
+  "words": "(lens flow difference)",
+  "outcome": "open",
+  "current": "Lens flow: the 'Not sure what to pick' card is missing its WhatsApp logo; the Back button is rounded and hugs its word instead of being sized like the site's other buttons; the close button should be top right, not in the middle beside the text at the top left.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-LF-04": {
+  "verdict": "fixed",
+  "note": "Seems pretty consistent only real difference I can pick out is the missing whatsapp logo from the not sure what to pick card and the back button isnt' rectangular, the border is rounded and it wraps directly around the word instead of being sized like all of the other buttons on the site. Also, the close button  should be in the top right, not in the middle next to the text in the top left.",
+  "words": "(lens flow difference)",
+  "outcome": "closed",
+  "by": "same note as EC-LF-03, which carries it"
+ },
+ "EC-LF-05": {
+  "verdict": "fixed",
+  "note": "Seems pretty consistent only real difference I can pick out is the missing whatsapp logo from the not sure what to pick card and the back button isnt' rectangular, the border is rounded and it wraps directly around the word instead of being sized like all of the other buttons on the site. Also, the close button  should be in the top right, not in the middle next to the text in the top left.",
+  "words": "(lens flow difference)",
+  "outcome": "closed",
+  "by": "same note as EC-LF-03, which carries it"
+ },
+ "EC-LF-06": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-07": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-08": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-09": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-10": {
+  "verdict": "cant-tell",
+  "note": "Not sure of the exact height matching, think this'd be easier for you but they are pretty close.",
+  "words": "(lens flow difference)",
+  "outcome": "open",
+  "current": "Lens flow: the draft's option tags ('Easiest', 'Most people pick this') are missing from the option cards.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-LF-11": {
+  "verdict": "none",
+  "note": "The upload a photo and especially type it in sections that are made visible when you pick them are very different to the draft. The upload thing seems like it could just be how it looks on WP sites so that can be fine to compromise on but there's a really unnecessary tiny heading above the box and the typing section is not a nice looking grid like the draft shows.",
+  "words": "(lens flow difference)",
+  "outcome": "open",
+  "current": "Lens flow: the 'upload a photo' and 'type it in' sections are very different from the draft. The upload box may be acceptable as WordPress's own look, but it has an unnecessary tiny heading above it, and the typing section is not the draft's neat grid.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-LF-12": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-13": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-14": {
+  "verdict": "cant-tell",
+  "note": "Not sure if this is possible or if we chose to have this be a feature by default or if we can remove the continue button on the non-final stage screens.",
+  "words": "(lens flow difference)",
+  "outcome": "check",
+  "current": "(lens flow difference)",
+  "by": "a decision for Bean: the draft's first three steps have no Continue button and move on when you pick; the clone shows Continue on steps 1 to 4",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-LF-15": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-16": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-17": {
+  "verdict": "cant-tell",
+  "note": "Not sure what it's talking about tbh",
+  "words": "(lens flow difference)",
+  "outcome": "open",
+  "current": "Lens flow, last step at 375px: the clone adds a 'Buy now' button the draft does not have (it runs past the screen edge) and puts Back on its own row; the draft has Back and 'Add to bag' on one row.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-LF-18": {
+  "verdict": "cant-tell",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "open",
+  "current": "Lens flow: the step headings use the full question ('What will you use them for?') where the draft shows short names ('What they're for', 'How thin', 'Finish').",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-LF-19": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-20": {
+  "verdict": "fixed",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "closed"
+ },
+ "EC-LF-21": {
+  "verdict": "cant-tell",
+  "note": "",
+  "words": "(lens flow difference)",
+  "outcome": "open",
+  "current": "Lens flow summary: the clone shows the product's placeholder photo; the draft draws a brand-name tile ('Ray-Ban') when the product has no photo.",
+  "cluster": "data",
+  "clusterTitle": "Site data and catalogue"
+ },
+ "EC-215": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-215",
+  "page": "Eye Care: Header",
+  "section": "",
+  "current": "The header phone number should hide when space runs out, as the draft's rules do; the clone cuts it off with an ellipsis instead. (Moved from IN-121: Bean wrote it in the Indus register by mistake.)",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8189/",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "EC-216": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-216",
+  "page": "Eye Care: Homepage",
+  "section": "",
+  "current": "'Any pair here, made to your prescription.' section: the numbered points use the wrong text weight.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8189/",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "EC-217": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-217",
+  "page": "Eye Care: Homepage",
+  "section": "Hero",
+  "current": "Home hero: the tint covers only the bottom half of the image.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8189/",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "EC-218": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-218",
+  "page": "Eye Care: Homepage",
+  "section": "Hero",
+  "current": "Home hero: the parallax moves the whole hero, buttons and text included; only the background image should move.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8189/",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "EC-219": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-219",
+  "page": "Eye Care: Homepage",
+  "section": "Hero",
+  "current": "Home hero: on scroll, the hero image peeks out in the space below the brand slider, above Best sellers.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8189/",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "MM-144": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-144",
+  "page": "Mama's: Contact",
+  "section": "",
+  "current": "Contact form, all widths: the clone starts with My order picked and its Order number box showing, with * after Your name, Email and Message; the draft shows none at first.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/contact/",
+  "draft": "http://127.0.0.1:5390/Contact.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "MM-145": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-145",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, all widths: in the yellow Know another new mum? card, 'Send one →' is centred on the clone but left in the draft; the card is 22px taller at 1440.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-146": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-146",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, 1440: in the dashed Create an account box, the 'Create an account →' link sits beside the heading on the clone, not at the far right as in the draft.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-147": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-147",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, all widths: the order number in the intro and the date Mon 14 Dec in the Baking pill are bold in the draft but plain on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-148": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-148",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, all widths: in What's coming, the 'Paid' label is large serif on the clone but small in the draft, and the thumbnail lacks the draft's dark rounded frame.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-149": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-149",
+  "page": "Mama's: Order confirmation",
+  "section": "",
+  "current": "Order confirmation and Contact: the Instagram icons (Watch it being baked, Instagram card) are an empty white circle on the clone, a purple-orange gradient with a glyph in the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "MM-150": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-150",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the clone has about 112px of empty space between the header and the breadcrumb, so everything sits lower than in the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-151": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-151",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the breadcrumb says Home / Products / Zookies on the clone but Home / Shop / Zookies in the draft; Zookies is an underlined link only on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-152": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-152",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the big photo has no thick dark frame, no yellow 'Build your own' label and no pink 'baked with love' tag on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-153": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-153",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the small thumbnails under the photo lack the draft's offset shadow and do not nudge up-left on hover; the clone's picked one has a yellow ring.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "MM-154": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-154",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the pack-size buttons (8, 20, 40) are not in a pink panel and are small: numbers 15px sans, not 26px serif, with tiny prices and badges.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-155": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-155",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the clone adds a price list (8 £1.19, 20 £1.08, 40 £0.95) and plain headings PACK SIZE, BASE, CHIP, not the draft's numbered 1 · How many.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-156": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-156",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the Base and Chips option buttons (Classic oat, Milk choc and so on) have smaller, lighter text, 13px medium not 15px bold, and wrap at 768.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-157": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-157",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the picked options (20 pack, Classic oat, Milk choc) show pale text on yellow that is hard to read; the draft's picked text is dark brown.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-158": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-158",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the whole 4 · Flavours choice (Vanilla, Chocolate, Strawberry and the rest, Up to 3) shows nothing on the clone. Known: pick groups render empty.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-159": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-159",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: 'Subscribe & save 10% £19.35' and 'One-off box £21.50' are missing on the clone, which goes straight from the options to the gift tick box.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-160": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-160",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page: the draft's button reads 'Add to basket · £21.50' centred and lifts up-left on hover; the clone puts the price at the right edge and does not lift.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Recheck after the basket fix: the buy box moves to Pick a set mode.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-161": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-161",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: the What people are saying cards have no stars, bold title or name-and-date footer on the clone, the text is wide-spaced, and at 1440 only two show.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-162": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-162",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, all widths: in You might also like, buttons say Pick flavours on the clone, not Add to basket, and corner labels are white capitals, not yellow pills.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-163": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-163",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, 768 and 1440: hovering a You might also like card lifts it up-left with a thick dark shadow in the draft; on the clone nothing happens.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "MM-164": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-164",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, 375: the three You might also like cards scroll sideways in the draft; the clone squeezes them small and wraps the third onto a second row.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-165": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-165",
+  "page": "Mama's: Product",
+  "section": "",
+  "current": "Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft (a header issue, not a product page candidate).",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "IN-122": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-122",
+  "page": "Indus: Apply",
+  "section": "",
+  "current": "Apply page: the breadcrumb is Home / Trade / Apply for Trade Account, darker, in the draft; the clone has Apply for Trade Account twice, no Trade, in lighter grey.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-123": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-123",
+  "page": "Indus: Apply",
+  "section": "",
+  "current": "Apply form, Continue with empty required fields: the clone also pops up the browser own This field is required bubble over the red messages; the draft shows only the red messages.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-124": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-124",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "Every article page (the six posts, Falak rice included), all widths: above the article's own yellow banner the clone prints an extra default post header (a second breadcrumb, the title again, the date, the author \"Claude\" and a full-width photo). The draft has only the banner.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/falak-rice-exclusive-uk-distribution/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-2",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-125": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-125",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: the row under the banner (SEASONAL, Feb 2026, 2 min read, author) has dot separators and wider gaps in the draft; the clone runs it together.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-126": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-126",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "Inside our packing line and Ramadan articles: the pull quote has a gold top line and blue quote mark in the draft; the clone has dark lines and no quote mark.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/inside-our-birmingham-packing-line/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-3",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "IN-127": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-127",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: hovering the \"All articles\" link at the end of the article turns its text blue in the draft; on the clone the text stays dark navy.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-128": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-128",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages, tablet and desktop: in More from the blog the draft puts All articles at the far right; the clone puts it beside the heading.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-129": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-129",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "Article pages, More from the blog cards: the draft has white rounded cards, yellow tag, short date, Read article; the clone has square cards, blue tag, long date, Read more.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-130": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-130",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: the clone makes More from the blog a sliding carousel with arrow and dots (two cards tablet, one mobile); the draft shows plain cards, no arrows.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-131": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-131",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: below the Open a trade account banner the clone adds links to the previous and next article and a bare Comments heading; the draft has neither.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-132": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-132",
+  "page": "Indus: Article pages",
+  "section": "",
+  "current": "All six article pages: the banner photo is cropped and framed differently on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/supporting-the-trade-through-ramadan/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/post-post-1",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-133": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-133",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page: the draft opens with a yellow banner (BLOG label, News and insight from the trade., intro); the clone has a plain Blogs heading and 6 results found.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-134": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-134",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page: the breadcrumb is Home / About / Blog, bolder, inside the banner on the draft; on the clone it is Home / Blog, tiny and grey, at the top.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-135": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-135",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page, all widths: the row of filter buttons (All, Company news, Products, Seasonal, Industry) above the cards is missing on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-136": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-136",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page cards: the draft has white rounded cards with yellow tag, short date, Read article; the clone has grey square blocks, teal titles, long uppercase dates, bigger text.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-137": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-137",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page: the draft shows 4 cards per row on desktop and 2 on tablet; the clone shows 3 per row on both.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-138": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-138",
+  "page": "Indus: Blog",
+  "section": "",
+  "current": "Blog page: the Open a trade account banner (Become a Trade Customer and Call 0121 771 4330) under the cards is missing on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/blog/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/blog",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-139": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-139",
+  "page": "Indus: Brands",
+  "section": "",
+  "current": "Brands page, Brands we supply cards: the small line under each brand name (such as Delicatessen and bakery) is light grey in the draft and darker navy on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/brands/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/brands",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-140": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-140",
+  "page": "Indus: Brands",
+  "section": "",
+  "current": "Brands page, tablet: the brand cards sit three across in the draft and four across on the clone, so the cards are narrower and the grid is shorter.",
+  "widths": [
+   768
+  ],
+  "clone": "http://localhost:8179/brands/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/brands",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-141": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-141",
+  "page": "Indus: Careers",
+  "section": "",
+  "current": "Careers page: the Birmingham B11 pill on each vacancy card has a map-pin icon in the draft and none on the clone, so the pill is narrower.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "IN-142": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-142",
+  "page": "Indus: Careers",
+  "section": "",
+  "current": "Careers page, click: Register interest scrolls to the form with that team chosen in the draft; on the clone the gold pill is not a link and nothing happens.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "links",
+  "clusterTitle": "Links and pop-ups that go nowhere"
+ },
+ "IN-143": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-143",
+  "page": "Indus: Careers",
+  "section": "",
+  "current": "Careers page, hover: the draft Register interest pill grows and its arrow turns gold; on the clone the pill stays the same size and the arrow stays dark navy.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-144": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-144",
+  "page": "Indus: Faqs",
+  "section": "",
+  "current": "FAQs page, hover: the question text turns teal in both, but the circled + icon turns teal in the draft and stays dark navy on the clone.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/faqs/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/faqs",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-145": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-145",
+  "page": "Indus: Food Service",
+  "section": "",
+  "current": "Food service page, mobile, How we support you list: the title A named account manager fits one line in the draft but wraps to two on the clone, making that row about 30px taller.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8179/food-service/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/food-service",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-146": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-146",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: 01 and 02 sit raised above their headings and Choose all that apply is bold black on the clone; the draft aligns them with light grey helper text.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-147": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-147",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the small line under each topic (for example Open an account with us) is bold on the clone and light in the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-148": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-148",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the clone adds a star to the Your name, Email and How can we help? labels; the draft shows no stars.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-149": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-149",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the 0 / 800 counter is light grey inside the message box corner in the draft; on the clone it is bold, in a strip below the box.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-150": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-150",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form, Reply by: the Email, Phone and WhatsApp pills have a clear gap between them in the draft; on the clone they touch each other.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-151": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-151",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the Send message button is about 22px wider on the clone than on the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-152": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-152",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form: the note beside the button (We reply within one working day...) is bold dark text on the clone and light grey on the draft.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-153": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-153",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form, Send with everything empty: the draft flags topics in red and tints empty fields pink; the clone adds the browser popup, no tint, and never asks for a topic.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-154": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-154",
+  "page": "Indus: Form Enquiry",
+  "section": "",
+  "current": "Contact form, while sending: the draft button reads Sending...; the clone keeps Send message and only disables it (from the form code; a live check needs a real submission).",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/contact/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-155": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-155",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers and Catalogue forms, all widths: the tick box reads \"I agree to Indus Foods contacting me about this enquiry\" in the draft; the clone says \"I agree to the Terms & Conditions\", squeezed into a narrow column and cut off.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-156": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-156",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers and Catalogue forms, all widths: the blue side card has divider lines between its points and phone and email icons in the draft; the clone has neither and its gold dots sit high.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-157": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-157",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers, Catalogue and Apply forms, all widths: the required star after a field label is coloured in the draft (teal; red on Apply) and dark grey on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-158": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-158",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers form, CV field, all widths: the draft shows the browser's own Choose File button; the clone shows a large dashed drag-and-drop box, which makes the card taller.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-159": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-159",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers, catalogue and contact forms: the Send, Request and Reply by buttons grow about 5 percent on hover on the clone; on the draft they only lift or stay still.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "IN-160": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-160",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Careers and catalogue, Send with empty required fields: the draft shows only the browser popup; the clone adds red outlines, icons and red messages under every empty field.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-161": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-161",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Catalogue and careers, empty Send: the clone prints Please check this box if you want to proceed. one letter per line, out of the card; the draft shows nothing.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/catalogue/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/catalogue",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-162": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-162",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form: the draft shows STEP 1 OF 5, a full-width bar and pills in a row; the clone drops that line, has a short bar and shows Saves as you go twice.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-163": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-163",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form: the Have these ready list has a tick beside each item in the draft; the clone shows the list with no ticks.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-164": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-164",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form: the business-type and food-hygiene chips are larger and bold in the draft; the clone shows small, light chips.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-165": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-165",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form, tablet and desktop: the draft pairs fields side by side (Trading name, Registered name; Business structure, VAT) with roomy gaps; the clone stacks every field full width, tightly.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-166": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-166",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "section": "",
+  "current": "Apply form: the draft Continue is a large rounded button with arrow, beside the note Takes about 5 minutes; the clone has a small square Continue, no arrow or note.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-167": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-167",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Inner pages (Certifications, Community, Sustainability, Careers, Our Story, Delivery, Terms, FAQs, Catalogue, the four sector pages, Brands, the brand pages and the articles), all widths: the breadcrumb in the top banner is pale grey on the clone and dark navy in the draft, and the current page name is bolder.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-168": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-168",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Inner pages, all widths: the small pill label above the banner heading (for example ABOUT · CERTIFICATIONS, SECTORS · 03, BLOG · SEASONAL) has teal text in the draft and navy text on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-169": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-169",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Inner pages with a banner photo, 768 wide: the draft stacks the heading, buttons and a full-width photo; the clone squeezes the heading into a narrow column beside a small photo.",
+  "widths": [
+   768
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-170": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-170",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Inner pages with a banner photo: at 1440 the clone banner is 16 to 100px taller with a bigger photo and its text starts about 18px further right; at 375 and 768 the text column is narrower, so lines break earlier.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-171": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-171",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Bottom blue \"Open a trade account\" card on inner pages, all widths: the large gold and pale rings in its right-hand corner show in the draft and are missing on the clone.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-172": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-172",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Bottom blue \"Open a trade account\" card on inner pages, 375 wide: the gap between the gold Become a Trade Customer button and the Call 0121 771 4330 link is about 8px bigger on the clone.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8179/certifications/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/certifications",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-173": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-173",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "Community and Delivery, 375 wide: the long label pill (ABOUT · COMMUNITY & CHARITY) wraps onto two lines on the clone and stays on one line in the draft.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8179/community/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/community",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-174": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-174",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "FAQs and Delivery: clicking a question opens its answer in the draft; on the clone nothing opens and the answer text is not on the page (12 questions).",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/faqs/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/faqs",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-175": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-175",
+  "page": "Indus: Inner pages",
+  "section": "",
+  "current": "FAQs and Delivery, 375 and 768: under a group heading (Trade accounts, Delivery) the clone leaves about 50px more empty space before the first question (72px against 16px).",
+  "widths": [
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/faqs/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/faqs",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-176": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-176",
+  "page": "Indus: Our Story",
+  "section": "",
+  "current": "Our Story, 1440: the Our Heritage timeline pins to the screen in the draft, one wide card per year; the clone scrolls past as a short row of four narrow cards.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/our-story/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/our-story",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-177": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-177",
+  "page": "Indus: Our Story",
+  "section": "",
+  "current": "Our Story, 375 and 768: the draft timeline card has a wide photo above a small year plus a Swipe hint; the clone has a tall photo, a giant year and no hint.",
+  "widths": [
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/our-story/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/our-story",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-178": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-178",
+  "page": "Indus: Sector and brand pages",
+  "section": "",
+  "current": "Breadcrumb wording: Food service shows Home / Food Service / Food Service (draft Home / Sectors / Food Service). Brands shows All Brands for Brands. Falak article adds an extra Products crumb.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/food-service/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/food-service",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-179": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-179",
+  "page": "Indus: Sector and brand pages",
+  "section": "",
+  "current": "Brand pages, The range cards (Herbs, Pulses and so on): draft cards are short strips about 140 to 160px tall. The clone cards are tall boxes, 320 to 405px, with empty space under the text.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/sanam/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/brand-sanam",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-180": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-180",
+  "page": "Indus: Sector and brand pages",
+  "section": "",
+  "current": "Sanam, Shan, Green Leaf and Lemon Tree pages, desktop and tablet: the banner's right-hand framed logo panel is missing on the clone, leaving the right half of the banner empty.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8179/sanam/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/brand-sanam",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-181": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-181",
+  "page": "Indus: Terms",
+  "section": "",
+  "current": "Terms page: section headings carry a small teal number beside the title in the draft (01 Trade accounts); the clone prints it at heading size in navy, and the first has none.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/terms/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/terms",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-182": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-182",
+  "page": "Indus: Terms",
+  "section": "",
+  "current": "Terms page: the contents list shows teal 01 to 07 in the draft; the clone shows grey 1. to 7. pressed against the left line, flush with the screen edge at 375.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/terms/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/terms",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "EC-220": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-220",
+  "page": "Eye Care: Contact",
+  "section": "",
+  "current": "Contact page, all widths: the Or send me a message form is about 68px taller on the clone: more space under the intro, a taller message box, a bigger gap above the button.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8189/contact/",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html#@state/page=contact",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "EC-221": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-221",
+  "page": "Eye Care: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, all widths: the round tick at the top pops in (grows, overshoots, settles) in the draft on load; on the clone it just appears.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8189/checkout/order-received/1086/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html#@state/page=done",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "EC-222": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-222",
+  "page": "Eye Care: Order confirmation",
+  "section": "",
+  "current": "Order confirmation, 768 and 1440: the BACK TO THE SHOP button rises 3px when hovered on the clone; the draft button stays still.",
+  "widths": [
+   1440,
+   768
+  ],
+  "clone": "http://localhost:8189/checkout/order-received/1086/?key=(order key removed)",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html#@state/page=done",
+  "by": "Found by the checker on a page you hadn't reviewed; Claude checked it in the screenshots.",
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ }
+}

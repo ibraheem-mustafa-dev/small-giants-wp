@@ -1,0 +1,1707 @@
+{
+ "MM-012": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T14:21:44+00:00"
+ },
+ "IN-004": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T14:43:41+00:00"
+ },
+ "IN-062": {
+  "verdict": "still",
+  "note": "Blur effect works but full width is still not there. The brand slider doesn't move anymore. Also, regarding the specific issue of width and blur effects - The mobile version's width and blur is a match, but the tablet and desktop versions still have it not be full width and are anchored to the left, leaving a gap on the right side. I think it's all incorrect due to the rules in the animation layer that parent's the brand strip due the mask image rule and the overflow y rule, the lack of animation will also be caused by that strip too.",
+  "at": "2026-12-10T16:36:34+00:00"
+ },
+ "IN-059": {
+  "verdict": "still",
+  "note": "Yes, because it has 32 px of padding on both sides on the clone, whereas the draft doesn't have that.",
+  "at": "2026-12-10T16:23:58+00:00"
+ },
+ "IN-058": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:24:23+00:00"
+ },
+ "IN-057": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:25:33+00:00"
+ },
+ "IN-045": {
+  "verdict": "fixed",
+  "note": "Fixed but it's still got issues. The arrow points the wrong way, back to top has this random top border line that shouldn't exist and the hover effect on the arrow icon is missing several effects, the whole circle with the icon is supposed to get bigger and move up while hovered and the bg colour in the arrow icon's circle is supposed to get tinted a different colour.",
+  "at": "2026-12-10T16:29:47+00:00"
+ },
+ "IN-044": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:30:03+00:00"
+ },
+ "IN-042": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:30:22+00:00"
+ },
+ "IN-039": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:31:26+00:00"
+ },
+ "IN-036": {
+  "verdict": "still",
+  "note": "The separator is no longer being created but the top border line is just white on the draft and not the gradient that it should be.",
+  "at": "2026-12-10T23:23:40+00:00"
+ },
+ "IN-034": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:34:04+00:00"
+ },
+ "IN-063": {
+  "verdict": "still",
+  "note": "The brand slider doesn't move anymore. Also, regarding the specific issue of width and blur effects - The mobile version's width and blur is a match, but the tablet and desktop versions still have it not be full width and are anchored to the left, leaving a gap on the right side. I think it's all incorrect due to the rules in the animation layer that parent's the brand strip due the mask image rule and the overflow y rule, the lack of animation will also be caused by that strip too.",
+  "at": "2026-12-10T16:36:46+00:00"
+ },
+ "IN-075": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:38:45+00:00"
+ },
+ "IN-082": {
+  "verdict": "fixed",
+  "note": "It's still visually different but the correct values have been copied. From my analysis, it looks like the draft is measuring the gap between the bottom of the review card and the top of the image, the clone measures the gap between the bottom of the dots under the cards in the slider and the top of the image. That's not a cloning issue.",
+  "at": "2026-12-10T16:43:31+00:00"
+ },
+ "IN-108": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:43:54+00:00"
+ },
+ "IN-098": {
+  "verdict": "still",
+  "note": "It is mostly fixed. The progress bar is aligned left instead of middle and the rest of the timeline still has several issues.",
+  "at": "2026-12-10T16:46:12+00:00"
+ },
+ "IN-102": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:46:31+00:00"
+ },
+ "IN-110": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:47:04+00:00"
+ },
+ "IN-119": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:47:28+00:00"
+ },
+ "MM-041": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T16:49:53+00:00"
+ },
+ "MM-058": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T16:50:33+00:00"
+ },
+ "MM-131": {
+  "verdict": "cant-tell",
+  "note": "Can't add any products to basket in the clone. Keeps saying that the products are out of stock when I try.",
+  "at": "2026-12-10T16:52:19+00:00"
+ },
+ "IN-064": {
+  "verdict": "still",
+  "note": "The brand slider has no motion at all.",
+  "at": "2026-12-10T16:52:48+00:00"
+ },
+ "IN-072": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T16:53:06+00:00"
+ },
+ "IN-074": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T16:53:39+00:00"
+ },
+ "IN-079": {
+  "verdict": "still",
+  "note": "Much closer than before. The only differences now are the shape of the arrows in the clone are chevrons and not actual arrows like the draft. And, the dots are the same look as the draft but there is a big gap in between each dot in the clone, the draft's dots are collected together.",
+  "at": "2026-12-10T16:55:34+00:00"
+ },
+ "EC-134": {
+  "verdict": "still",
+  "note": "It's weird, the eye care clone site's font family is different for everything across the whole site and that font difference is literally the only issue on this page too..",
+  "at": "2026-12-10T16:58:22+00:00"
+ },
+ "MM-004": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:58:36+00:00"
+ },
+ "MM-007": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T16:58:55+00:00"
+ },
+ "MM-008": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T16:59:11+00:00"
+ },
+ "EC-001": {
+  "verdict": "fixed",
+  "note": "The clone top header strip is now the right width but the main header row with the logo and menu is too squashed.",
+  "at": "2026-12-10T17:01:18+00:00"
+ },
+ "EC-009": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:01:25+00:00"
+ },
+ "EC-014": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:02:11+00:00"
+ },
+ "EC-017": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:02:51+00:00"
+ },
+ "EC-019": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:02:56+00:00"
+ },
+ "EC-036": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:04:05+00:00"
+ },
+ "EC-042": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:04:32+00:00"
+ },
+ "EC-034": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:05:34+00:00"
+ },
+ "EC-080": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:06:17+00:00"
+ },
+ "EC-138": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:06:40+00:00"
+ },
+ "EC-152": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:07:21+00:00"
+ },
+ "EC-153": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:07:38+00:00"
+ },
+ "MM-002": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:08:12+00:00"
+ },
+ "MM-020": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:08:38+00:00"
+ },
+ "MM-021": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:09:12+00:00"
+ },
+ "MM-022": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:09:22+00:00"
+ },
+ "MM-025": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:25:18+00:00"
+ },
+ "MM-027": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:10:26+00:00"
+ },
+ "MM-065": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:11:10+00:00"
+ },
+ "MM-093": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:11:19+00:00"
+ },
+ "MM-130": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T17:12:09+00:00"
+ },
+ "MM-135": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T17:12:14+00:00"
+ },
+ "MM-141": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T17:19:53+00:00"
+ },
+ "IN-033": {
+  "verdict": "fixed",
+  "note": "The text is now correctly left aligned but the logo above it is now incorrectly left aligned when it should be centred.",
+  "at": "2026-12-10T17:22:43+00:00"
+ },
+ "IN-086": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:23:46+00:00"
+ },
+ "IN-092": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:24:31+00:00"
+ },
+ "IN-105": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:24:57+00:00"
+ },
+ "IN-107": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:25:11+00:00"
+ },
+ "IN-115": {
+  "verdict": "still",
+  "note": "That issue is fixed but its added a new issue where the bulletpoint doesn't have the same vertical alignment as the point so the bulletpoint is on a higher line than its point.",
+  "at": "2026-12-10T17:27:21+00:00"
+ },
+ "EC-005": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:27:31+00:00"
+ },
+ "EC-007": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:28:16+00:00"
+ },
+ "EC-026": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:29:15+00:00"
+ },
+ "EC-191": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:29:29+00:00"
+ },
+ "EC-201": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:33:55+00:00"
+ },
+ "MM-056": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:35:01+00:00"
+ },
+ "MM-129": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T17:35:17+00:00"
+ },
+ "IN-006": {
+  "verdict": "still",
+  "note": "The hover now effects the chevrons and moves them but the chevrons are still not within the range for the hover effect.",
+  "at": "2026-12-10T17:37:30+00:00"
+ },
+ "IN-117": {
+  "verdict": "still",
+  "note": "Fixed the overlap and placement. Only differences still remaining are the clone's text is much larger and when selected the placeholder text is supposed to get smaller.",
+  "at": "2026-12-10T17:39:22+00:00"
+ },
+ "EC-002": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:39:27+00:00"
+ },
+ "EC-006": {
+  "verdict": "still",
+  "note": "The below 1024px is good but Between 1024 and 1060px the menu now disappears, the basket collapses to be next to the logo in the middle and a single line burger menu appears even thought it's supposed to switch to the normal burger mode at 1060px.",
+  "at": "2026-12-10T17:43:35+00:00"
+ },
+ "MM-030": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T17:45:12+00:00"
+ },
+ "MM-029": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T17:45:13+00:00"
+ },
+ "MM-031": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:45:29+00:00"
+ },
+ "MM-036": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:45:54+00:00"
+ },
+ "MM-035": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T17:45:57+00:00"
+ },
+ "MM-049": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T17:46:48+00:00"
+ },
+ "MM-051": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T17:47:13+00:00"
+ },
+ "EC-051": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T17:53:22+00:00"
+ },
+ "EC-076": {
+  "verdict": "still",
+  "note": "Still shows the full logo instead of the G icon next to the summary and the 2 buttons on the same vertical strip are supposed to be aligned right but they are next to the summary score on the left in the clone.",
+  "at": "2026-12-10T17:58:18+00:00"
+ },
+ "EC-187": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T18:00:21+00:00"
+ },
+ "MM-001": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T18:00:45+00:00"
+ },
+ "MM-028": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T18:01:14+00:00"
+ },
+ "MM-032": {
+  "verdict": "still",
+  "note": "It's just the middle footer row with this issue.",
+  "at": "2026-12-10T18:02:49+00:00"
+ },
+ "IN-121": {
+  "verdict": "fixed",
+  "note": "This was never an issue on Indus, it was accidentally written in that register when it was actually meant for Eye Care",
+  "at": "2026-12-10T18:04:16+00:00"
+ },
+ "EC-050": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T18:06:44+00:00"
+ },
+ "EC-049": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T18:14:23+00:00"
+ },
+ "EC-032": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T18:16:50+00:00"
+ },
+ "MM-132": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T18:17:47+00:00"
+ },
+ "MM-023": {
+  "verdict": "still",
+  "note": "It completely misses the staggered entrance animation that is supposed to play for each of the nav items individually, Also, it incorrectly stores closing animations for the items that have entrance animations and that also delays the nav drawer from closing when clicked because it waits till the animations are done playing before sliding the drawer closed.",
+  "at": "2026-12-10T18:22:03+00:00"
+ },
+ "IN-007": {
+  "verdict": "still",
+  "note": "Chevrons are now the same size but the clone chevrons are now too thin. The draft's weight is 600 matching the menu item's font weight but the clone's chevrons are 400 font weight so they have a different weight to the menu items.",
+  "at": "2026-12-10T18:25:29+00:00"
+ },
+ "EC-013": {
+  "verdict": "still",
+  "note": "Partial fix. I think the small menu and the bottom contact buttons animate into view on the clone but the draft has them staggered.",
+  "at": "2026-12-10T18:32:31+00:00"
+ },
+ "EC-094": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T18:33:13+00:00"
+ },
+ "EC-095": {
+  "verdict": "still",
+  "note": "Skips where the draft switches to 3 items and then switches to 2 items at a similar breakpoint to the draft. I think its ignoring the custom breakpoint and the 2 item breakpoint is rounded to the closest device breakpoint.",
+  "at": "2026-12-10T18:41:00+00:00"
+ },
+ "EC-096": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T18:41:38+00:00"
+ },
+ "EC-098": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T18:41:43+00:00"
+ },
+ "EC-117": {
+  "verdict": "still",
+  "note": "It is much closer than before but the option picker part of buy box still got a few mismatches including fonts (global issue), the colour name on the right doesn't update when you switch colour, which size am I hyperlink doesn't open the sizing modal, the size options are missing the measurements that are supposed to be under the letters and the vertical spacing of the whole right side of the buybox is incorrect and inconsistent.",
+  "at": "2026-12-10T18:51:20+00:00"
+ },
+ "MM-013": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T18:52:12+00:00"
+ },
+ "MM-018": {
+  "verdict": "still",
+  "note": "It's almost completely fixed, the only bit that's inconsistent now is the sign in and create account buttons are wrapped around the text even though every row is supposed to fill the width of the drawer.",
+  "at": "2026-12-10T18:54:26+00:00"
+ },
+ "MM-033": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T20:13:08+00:00"
+ },
+ "MM-034": {
+  "verdict": "still",
+  "note": "Mostly fixed. Only issue remaining is that the move right hover effect and state needs to be per item in the menu but currently its one hover area that covers the whole list and the hover effect moves the whole list to the right.",
+  "at": "2026-12-10T20:14:35+00:00"
+ },
+ "MM-039": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:14:38+00:00"
+ },
+ "MM-043": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:15:15+00:00"
+ },
+ "MM-044": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T19:17:44+00:00"
+ },
+ "MM-046": {
+  "verdict": "still",
+  "note": "It's the opposite now, the clone cards are shorter than the draft and the arrow icon's bg is not a circle anymore, it's a pill that fills the width of its container.",
+  "at": "2026-12-10T19:19:37+00:00"
+ },
+ "MM-052": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T19:20:31+00:00"
+ },
+ "MM-061": {
+  "verdict": "still",
+  "note": "This somehow got even worse.",
+  "at": "2026-12-10T19:21:18+00:00"
+ },
+ "MM-062": {
+  "verdict": "still",
+  "note": "Also, an issue on desktop and tablet too.",
+  "at": "2026-12-10T19:27:56+00:00"
+ },
+ "MM-063": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T19:28:14+00:00"
+ },
+ "MM-071": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T19:28:47+00:00"
+ },
+ "MM-073": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T19:29:18+00:00"
+ },
+ "MM-040": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:15:06+00:00"
+ },
+ "MM-074": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T20:26:16+00:00"
+ },
+ "MM-075": {
+  "verdict": "",
+  "note": "Yeah, although I think we taught the pipeline to replace the thin arrow with a normal one so I'll accept that without needing to investigate it. But, the only issue is that the bg behind the arrow is filling the full width of the container and the corners aren't round enough to make it a circle even at the right width.",
+  "at": "2026-12-10T20:22:24+00:00"
+ },
+ "MM-077": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T20:23:12+00:00"
+ },
+ "MM-078": {
+  "verdict": "still",
+  "note": "The tilt is fixed. The positioning is still wrong it doesn't adapt to the screen width, seems like it's attached to the bottom of the image above it.",
+  "at": "2026-12-10T20:25:04+00:00"
+ },
+ "MM-080": {
+  "verdict": "still",
+  "note": "Shop cards look perfect. These cards still have issues, the label styling is totally off and the button isn't aligned to the bottom of the card/the content in the card isn't set to stretch or spread out vertically to fill the card.",
+  "at": "2026-12-10T20:27:59+00:00"
+ },
+ "MM-082": {
+  "verdict": "still",
+  "note": "Tilt is fixed, the rest is wrong still.",
+  "at": "2026-12-10T20:28:51+00:00"
+ },
+ "MM-084": {
+  "verdict": "fixed",
+  "note": "A new issue is visible, the filter options under the search menu don't adapt to the screen width and end up overlapping eachother.",
+  "at": "2026-12-10T20:31:03+00:00"
+ },
+ "MM-090": {
+  "verdict": "fixed",
+  "note": "It's the same in everything aside from size",
+  "at": "2026-12-10T20:32:17+00:00"
+ },
+ "MM-095": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:33:12+00:00"
+ },
+ "MM-096": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:33:21+00:00"
+ },
+ "MM-128": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T20:34:29+00:00"
+ },
+ "MM-134": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T20:34:41+00:00"
+ },
+ "MM-143": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T20:34:59+00:00"
+ },
+ "IN-005": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:35:25+00:00"
+ },
+ "IN-008": {
+  "verdict": "still",
+  "note": "It looks better but the core issues haven't been fixed and it is full width now too.",
+  "at": "2026-12-10T20:39:55+00:00"
+ },
+ "IN-009": {
+  "verdict": "still",
+  "note": "Now the close button has moved into the top strip but the logo and contact icon buttons are still double wrapped as the top line of the drawer body instead of in the same top strip as the close button.",
+  "at": "2026-12-10T20:41:25+00:00"
+ },
+ "IN-012": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:41:47+00:00"
+ },
+ "IN-017": {
+  "verdict": "still",
+  "note": "Some things have changed but the issues still remain.",
+  "at": "2026-12-10T20:43:52+00:00"
+ },
+ "IN-018": {
+  "verdict": "still",
+  "note": "Some things have changed but the issues still remain.",
+  "at": "2026-12-10T20:43:44+00:00"
+ },
+ "IN-022": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:43:59+00:00"
+ },
+ "IN-025": {
+  "verdict": "fixed",
+  "note": "Logo is perfect aside from it being set to align left in the clone even though the draft says to align middle.",
+  "at": "2026-12-10T20:46:45+00:00"
+ },
+ "IN-027": {
+  "verdict": "still",
+  "note": "Colour issue is fixed but the menu items have 2 hover effects that are tied to 2 different element hover states, need to unify them. Also, the bullet point are placed up and to the right of where they should be.",
+  "at": "2026-12-10T20:48:55+00:00"
+ },
+ "IN-029": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T20:50:11+00:00"
+ },
+ "IN-035": {
+  "verdict": "cant-tell",
+  "note": "Seems fixed but not sure exactly because the separator between them is missing.",
+  "at": "2026-12-10T20:51:50+00:00"
+ },
+ "IN-037": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T20:52:11+00:00"
+ },
+ "IN-038": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:52:17+00:00"
+ },
+ "IN-046": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:52:28+00:00"
+ },
+ "IN-048": {
+  "verdict": "still",
+  "note": "border is fixed on all except the brands dropdown. Other issues still exist.",
+  "at": "2026-12-10T20:59:41+00:00"
+ },
+ "IN-049": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:59:41+00:00"
+ },
+ "IN-053": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T20:59:56+00:00"
+ },
+ "IN-054": {
+  "verdict": "still",
+  "note": "The image width is fixed but the issue still exists due to them being forced to the same width as the other mega menus and also the aside panel now sits under the menu links instead of on the right side.",
+  "at": "2026-12-10T21:02:32+00:00"
+ },
+ "IN-060": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T21:02:41+00:00"
+ },
+ "IN-067": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T21:03:07+00:00"
+ },
+ "IN-069": {
+  "verdict": "still",
+  "note": "Almost fully fixed. Only issue remaining is that the label colour is wrong. The draft label text is blue with no different hover colour and the clone's label text colour is black on normal state and turns gold on hover so its matching the rest of the card's text colours.",
+  "at": "2026-12-10T21:05:40+00:00"
+ },
+ "IN-070": {
+  "verdict": "still",
+  "note": "The draft label text is blue with no different hover colour and the clone's label text colour is black on normal state and turns gold on hover so its matching the rest of the card's text colours.",
+  "at": "2026-12-10T21:06:26+00:00"
+ },
+ "IN-076": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T21:06:34+00:00"
+ },
+ "IN-078": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T21:07:17+00:00"
+ },
+ "IN-081": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T21:09:08+00:00"
+ },
+ "IN-085": {
+  "verdict": "fixed",
+  "note": "It's fixed but there's a new issue. The 1st number's border is black on rest and white on hover, it is supposed to just be white with no hover change.",
+  "at": "2026-12-10T21:11:16+00:00"
+ },
+ "IN-093": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T21:12:00+00:00"
+ },
+ "IN-096": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T21:12:21+00:00"
+ },
+ "IN-099": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T21:12:51+00:00"
+ },
+ "IN-116": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T21:13:14+00:00"
+ },
+ "IN-120": {
+  "verdict": "still",
+  "note": "Everything now fixed aside from the contact form's placeholder text and normal text. Seems much heavier than the draft.",
+  "at": "2026-12-10T21:18:28+00:00"
+ },
+ "EC-008": {
+  "verdict": "still",
+  "note": "Fixed everywhere except for betwee 1024px and 1060 px range.",
+  "at": "2026-12-10T21:19:18+00:00"
+ },
+ "EC-010": {
+  "verdict": "fixed",
+  "note": "May still look like that because the account and basket icons are aligned to the left next to the logo instead of to the right on the edge of the row like the draft.",
+  "at": "2026-12-10T21:25:04+00:00"
+ },
+ "EC-012": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T21:25:08+00:00"
+ },
+ "EC-015": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T21:29:13+00:00"
+ },
+ "EC-023": {
+  "verdict": "still",
+  "note": "Most are fixed Only remaining bits with the hover issue are the product name price the Klana line at the bottom of the draw and this underline under subtotal which shouldn't exist anyway",
+  "at": "2026-12-10T21:32:12+00:00"
+ },
+ "EC-069": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T21:34:12+00:00"
+ },
+ "EC-081": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T21:35:01+00:00"
+ },
+ "EC-079": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T21:36:04+00:00"
+ },
+ "EC-083": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T21:37:46+00:00"
+ },
+ "EC-087": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T21:38:53+00:00"
+ },
+ "EC-093": {
+  "verdict": "fixed",
+  "note": "Only remaining issues in the pop up now are in the brands filter section. The search box is double wrapped with a second container with a border around the search bar which doesn't exist in the draft. Also, the brands list has a slider but it still had a show more button at the bottom.",
+  "at": "2026-12-10T21:41:56+00:00"
+ },
+ "EC-199": {
+  "verdict": "cant-tell",
+  "note": "Not sure what I'm supposed to be checking.",
+  "at": "2026-12-10T22:11:59+00:00"
+ },
+ "EC-112": {
+  "verdict": "fixed",
+  "note": "I said elsewhere that the font families for all text was globally wrong. I think it was just a loading issue before so please take this into context when you see those comments.",
+  "at": "2026-12-10T22:13:54+00:00"
+ },
+ "EC-163": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T22:14:18+00:00"
+ },
+ "EC-185": {
+  "verdict": "fixed",
+  "note": "Now the only part of that page that looks like the vertical spacing is off are:\n1. The spacing under the form headings.\n2. Above the character limit line.\n3. The line with the keep me signed in tick box and Forgotten your password link. They're on the same row but are not vertically aligned.",
+  "at": "2026-12-10T22:29:56+00:00"
+ },
+ "EC-214": {
+  "verdict": "cant-tell",
+  "note": "This is for your investigation",
+  "at": "2026-12-11T01:38:22+00:00"
+ },
+ "MM-142": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T22:31:38+00:00"
+ },
+ "MM-140": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T22:31:45+00:00"
+ },
+ "MM-139": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T22:31:54+00:00"
+ },
+ "MM-138": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T22:31:56+00:00"
+ },
+ "MM-137": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T22:31:58+00:00"
+ },
+ "MM-136": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T22:32:11+00:00"
+ },
+ "MM-133": {
+  "verdict": "cant-tell",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "at": "2026-12-10T22:32:13+00:00"
+ },
+ "MM-123": {
+  "verdict": "still",
+  "note": "Yes and another big issue is that the 2 pages have been cloned separately. The live mamas site shows how to do it. The sign in and account page are the same page that show you either the sign in page or the my account page based on your login status.",
+  "at": "2026-12-10T22:35:02+00:00"
+ },
+ "MM-098": {
+  "verdict": "still",
+  "note": "This is almost perfect - The only issue now is the +/x icon itself. The clone's open and close icon much larger and thicker, and it's grey when the draft's is black and lastly it's not centred in the circle, the clone's icon is closer to its background circle's bottom right, leaving a larger gap in the top and right sides.",
+  "at": "2026-12-10T22:38:04+00:00"
+ },
+ "MM-091": {
+  "verdict": "still",
+  "note": "Just need to make it so that the logo image has fixed ratio, the text should wrap to the line below when the space is getting too small",
+  "at": "2026-12-10T22:45:12+00:00"
+ },
+ "MM-097": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T22:45:16+00:00"
+ },
+ "MM-088": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T22:45:53+00:00"
+ },
+ "MM-083": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T22:46:46+00:00"
+ },
+ "MM-081": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T22:47:24+00:00"
+ },
+ "MM-072": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T22:48:35+00:00"
+ },
+ "MM-066": {
+  "verdict": "still",
+  "note": "This is almost perfect - The only issue now is the +/x icon itself. The clone's open and close icon is much larger and thicker, and it's grey when the draft's is black.\nLastly, the clone's icon is not centred in the circle, it's closer to its background circle's bottom right, leaving a larger gap in the top and right sides.",
+  "at": "2026-12-10T22:52:14+00:00"
+ },
+ "MM-064": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T22:52:14+00:00"
+ },
+ "MM-053": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:03:28+00:00"
+ },
+ "MM-042": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:04:42+00:00"
+ },
+ "MM-037": {
+  "verdict": "still",
+  "note": "It keeps its gradient now but the outline turns pink when hovered. Also, both ig and whatsapp icons in the footer look quite pixelated/blurry.",
+  "at": "2026-12-10T23:06:14+00:00"
+ },
+ "MM-024": {
+  "verdict": "still",
+  "note": "Much better but the basket button itself is missing the icon and the basket drawer's empty basket message is not vertically centred and is missing the logo as well as the taster trio button. I can't check how it looks with products because I cant' add anything to basket.",
+  "at": "2026-12-10T23:08:08+00:00"
+ },
+ "MM-014": {
+  "verdict": "fixed",
+  "note": "Fixed but the close symbol is now too big compared to the draft, it's like twice the size.",
+  "at": "2026-12-10T23:10:28+00:00"
+ },
+ "MM-016": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:10:28+00:00"
+ },
+ "MM-017": {
+  "verdict": "still",
+  "note": "The labels are now completely missing",
+  "at": "2026-12-10T23:12:42+00:00"
+ },
+ "MM-085": {
+  "verdict": "still",
+  "note": "1. The filter options and search bar don't work at all, clicking on them and typing in something changes nothing.\n2. The filter option pills are supposed to wrap by default when there's no space left but these just stay where they are and sit on top of eachother.",
+  "at": "2026-12-10T23:18:38+00:00"
+ },
+ "MM-087": {
+  "verdict": "still",
+  "note": "This is much better than before but there are still some major issues:\n1. The +/x icon itself. The clone's open and close icon much larger and thicker, and it's grey when the draft's is black. Lastly, the clone's icon is not centred in the circle, its closer to its background circle's bottom right, leaving a larger gap in the top and right sides.\n2. Aside from the first 2 faq items, all of the faq items have their heading an close/open icon's border set as the dark pink and then have black as the hover colour for both. They should just be black with no hover change.",
+  "at": "2026-12-10T23:18:40+00:00"
+ },
+ "IN-001": {
+  "verdict": "fixed",
+  "note": "It is circular but now the burger line's hover colour (white) isn't visible on the clone.",
+  "at": "2026-12-10T23:20:41+00:00"
+ },
+ "IN-002": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:20:41+00:00"
+ },
+ "IN-010": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:20:53+00:00"
+ },
+ "IN-011": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:21:35+00:00"
+ },
+ "IN-013": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:21:56+00:00"
+ },
+ "IN-019": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:22:19+00:00"
+ },
+ "IN-014": {
+  "verdict": "still",
+  "note": "Still a lot to fix but its a huge improvement from before.",
+  "at": "2026-12-10T23:27:46+00:00"
+ },
+ "IN-020": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:28:02+00:00"
+ },
+ "IN-021": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:28:09+00:00"
+ },
+ "IN-023": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:28:18+00:00"
+ },
+ "IN-032": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:28:33+00:00"
+ },
+ "IN-040": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:30:18+00:00"
+ },
+ "IN-041": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:30:21+00:00"
+ },
+ "IN-043": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:33:54+00:00"
+ },
+ "IN-052": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:37:09+00:00"
+ },
+ "IN-056": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:37:21+00:00"
+ },
+ "IN-061": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:38:24+00:00"
+ },
+ "IN-065": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:38:38+00:00"
+ },
+ "IN-073": {
+  "verdict": "still",
+  "note": "It's almost fixed. Only bits wrong are the top of the circle gets cut off out of visibility when it enlarges and the date text doesn't change colour to white.",
+  "at": "2026-12-10T23:40:22+00:00"
+ },
+ "IN-080": {
+  "verdict": "fixed",
+  "note": "Quote symbol is there although the shape and thickness is different.",
+  "at": "2026-12-10T23:41:09+00:00"
+ },
+ "IN-095": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:42:07+00:00"
+ },
+ "IN-097": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:42:10+00:00"
+ },
+ "IN-101": {
+  "verdict": "cant-tell",
+  "note": "I can check later when all the other issues are fixed. The pipeline's accuracy checking tool can also pick up any differences here if they exist but it's not important for now. The majority of issues are already listed and I'm hoping that any that exist here get fixed indirectly through the fixes we're making.",
+  "at": "2026-12-10T23:48:57+00:00"
+ },
+ "IN-103": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:49:26+00:00"
+ },
+ "IN-106": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:49:40+00:00"
+ },
+ "IN-109": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:49:53+00:00"
+ },
+ "IN-111": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:51:24+00:00"
+ },
+ "IN-113": {
+  "verdict": "still",
+  "note": "Still no cursor reveal effect and the cards are now much taller.",
+  "at": "2026-12-10T23:52:17+00:00"
+ },
+ "IN-114": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-10T23:54:44+00:00"
+ },
+ "IN-118": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-10T23:56:17+00:00"
+ },
+ "EC-003": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:02:53+00:00"
+ },
+ "EC-004": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:03:00+00:00"
+ },
+ "EC-011": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:03:28+00:00"
+ },
+ "EC-LF-01": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:05:21+00:00"
+ },
+ "EC-LF-02": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:07:13+00:00"
+ },
+ "EC-LF-03": {
+  "verdict": "fixed",
+  "note": "Seems pretty consistent only real difference I can pick out is the missing whatsapp logo from the not sure what to pick card and the back button isnt' rectangular, the border is rounded and it wraps directly around the word instead of being sized like all of the other buttons on the site. Also, the close button  should be in the top right, not in the middle next to the text in the top left.",
+  "at": "2026-12-11T00:11:06+00:00"
+ },
+ "EC-LF-04": {
+  "verdict": "fixed",
+  "note": "Seems pretty consistent only real difference I can pick out is the missing whatsapp logo from the not sure what to pick card and the back button isnt' rectangular, the border is rounded and it wraps directly around the word instead of being sized like all of the other buttons on the site. Also, the close button  should be in the top right, not in the middle next to the text in the top left.",
+  "at": "2026-12-11T00:11:42+00:00"
+ },
+ "EC-LF-05": {
+  "verdict": "fixed",
+  "note": "Seems pretty consistent only real difference I can pick out is the missing whatsapp logo from the not sure what to pick card and the back button isnt' rectangular, the border is rounded and it wraps directly around the word instead of being sized like all of the other buttons on the site. Also, the close button  should be in the top right, not in the middle next to the text in the top left.",
+  "at": "2026-12-11T00:11:43+00:00"
+ },
+ "EC-LF-06": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:11:45+00:00"
+ },
+ "EC-LF-07": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:12:19+00:00"
+ },
+ "EC-LF-08": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:12:36+00:00"
+ },
+ "EC-LF-09": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:12:40+00:00"
+ },
+ "EC-LF-10": {
+  "verdict": "cant-tell",
+  "note": "Not sure of the exact height matching, think this'd be easier for you but they are pretty close.",
+  "at": "2026-12-11T00:13:33+00:00"
+ },
+ "EC-LF-11": {
+  "verdict": "",
+  "note": "The upload a photo and especially type it in sections that are made visible when you pick them are very different to the draft. The upload thing seems like it could just be how it looks on WP sites so that can be fine to compromise on but there's a really unnecessary tiny heading above the box and the typing section is not a nice looking grid like the draft shows.",
+  "at": "2026-12-11T00:16:07+00:00"
+ },
+ "EC-LF-12": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:16:07+00:00"
+ },
+ "EC-LF-13": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:16:24+00:00"
+ },
+ "EC-022": {
+  "verdict": "still",
+  "note": "Yes, it's still a little bigger than the draft and maybe a little thinner too.",
+  "at": "2026-12-11T00:20:33+00:00"
+ },
+ "EC-027": {
+  "verdict": "still",
+  "note": "Ours is completely different",
+  "at": "2026-12-11T00:18:15+00:00"
+ },
+ "EC-028": {
+  "verdict": "still",
+  "note": "There's still a few random hover effect styles that shouldn't exist and there's a separator line under subtotal which also doesn't exist in the draft and lastly, I just noticed that the clone doesn't mention multiples of one product. The draft lists multiple instances of the same product separately in case something is customised or a prescription is added to one of them, we should do the same.",
+  "at": "2026-12-11T00:20:29+00:00"
+ },
+ "EC-018": {
+  "verdict": "still",
+  "note": "Seems like the IG icon's thickness is the only issue remaining.",
+  "at": "2026-12-11T00:21:36+00:00"
+ },
+ "EC-LF-21": {
+  "verdict": "cant-tell",
+  "note": "",
+  "at": "2026-12-11T00:26:11+00:00"
+ },
+ "EC-LF-14": {
+  "verdict": "cant-tell",
+  "note": "Not sure if this is possible or if we chose to have this be a feature by default or if we can remove the continue button on the non-final stage screens.",
+  "at": "2026-12-11T00:22:56+00:00"
+ },
+ "EC-LF-15": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:23:01+00:00"
+ },
+ "EC-LF-16": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:23:04+00:00"
+ },
+ "EC-LF-17": {
+  "verdict": "cant-tell",
+  "note": "Not sure what it's talking about tbh",
+  "at": "2026-12-11T00:23:41+00:00"
+ },
+ "EC-LF-18": {
+  "verdict": "cant-tell",
+  "note": "",
+  "at": "2026-12-11T00:25:59+00:00"
+ },
+ "EC-LF-19": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:26:03+00:00"
+ },
+ "EC-LF-20": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:26:07+00:00"
+ },
+ "EC-029": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:26:28+00:00"
+ },
+ "EC-033": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:26:56+00:00"
+ },
+ "EC-035": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:27:08+00:00"
+ },
+ "EC-038": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:27:17+00:00"
+ },
+ "EC-040": {
+  "verdict": "still",
+  "note": "The sizing and height on the sunglasses and help mega menu matches but the all brands items gaps are too big in the clone and the spacing on the sides, top and bottom of the card items are too big.",
+  "at": "2026-12-11T00:31:29+00:00"
+ },
+ "EC-048": {
+  "verdict": "still",
+  "note": "They are clickable but it just loads the shop page without having the brand filter active.",
+  "at": "2026-12-11T00:33:22+00:00"
+ },
+ "EC-056": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:33:47+00:00"
+ },
+ "EC-057": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:34:06+00:00"
+ },
+ "EC-058": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:34:12+00:00"
+ },
+ "EC-066": {
+  "verdict": "fixed",
+  "note": "Fxed but the strip items don't stop on hover and they aren't hyperlinked",
+  "at": "2026-12-11T00:41:37+00:00"
+ },
+ "EC-068": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:41:37+00:00"
+ },
+ "EC-070": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:41:43+00:00"
+ },
+ "EC-071": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:41:58+00:00"
+ },
+ "EC-072": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:42:08+00:00"
+ },
+ "EC-073": {
+  "verdict": "still",
+  "note": "They just look totally wrong. The titles aren't there, the symbols are missing and the photos aren't set to fill and centre in the tiles. Also, the hover effect enlarges the tiles, it is supposed to raise it.",
+  "at": "2026-12-11T00:47:49+00:00"
+ },
+ "EC-075": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T00:48:09+00:00"
+ },
+ "EC-078": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:48:30+00:00"
+ },
+ "EC-082": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:48:41+00:00"
+ },
+ "EC-085": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T00:49:18+00:00"
+ },
+ "EC-086": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:50:16+00:00"
+ },
+ "EC-089": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T00:50:19+00:00"
+ },
+ "EC-090": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:51:43+00:00"
+ },
+ "EC-091": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:51:47+00:00"
+ },
+ "EC-092": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T00:52:30+00:00"
+ },
+ "EC-099": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:52:37+00:00"
+ },
+ "EC-100": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:53:07+00:00"
+ },
+ "EC-103": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:53:23+00:00"
+ },
+ "EC-105": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:53:31+00:00"
+ },
+ "EC-106": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:53:36+00:00"
+ },
+ "EC-107": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T00:53:41+00:00"
+ },
+ "EC-108": {
+  "verdict": "still",
+  "note": "The main buybox image is tiny and sitting in the top left of the huge area it should fit in.",
+  "at": "2026-12-11T00:57:04+00:00"
+ },
+ "EC-109": {
+  "verdict": "cant-tell",
+  "note": "",
+  "at": "2026-12-11T00:57:15+00:00"
+ },
+ "EC-110": {
+  "verdict": "cant-tell",
+  "note": "",
+  "at": "2026-12-11T00:58:13+00:00"
+ },
+ "EC-111": {
+  "verdict": "still",
+  "note": "It's so much closer and much better but there are still several differences that you can find quite easily,",
+  "at": "2026-12-11T00:59:41+00:00"
+ },
+ "EC-113": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T00:59:49+00:00"
+ },
+ "EC-114": {
+  "verdict": "still",
+  "note": "Very close but still a few differences.",
+  "at": "2026-12-11T01:01:43+00:00"
+ },
+ "EC-115": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:01:43+00:00"
+ },
+ "EC-116": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:02:35+00:00"
+ },
+ "EC-118": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:02:41+00:00"
+ },
+ "EC-119": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:02:53+00:00"
+ },
+ "EC-120": {
+  "verdict": "still",
+  "note": "Heading size matches, text size is tiny and doesn't match.",
+  "at": "2026-12-11T01:03:52+00:00"
+ },
+ "EC-121": {
+  "verdict": "still",
+  "note": "Font size is still too small.",
+  "at": "2026-12-11T01:05:19+00:00"
+ },
+ "EC-122": {
+  "verdict": "fixed",
+  "note": "It does work now but the selected tab style is different, the clone has a white button look. The draft has the selected tab heading turn black and the underline turn black.",
+  "at": "2026-12-11T01:07:38+00:00"
+ },
+ "EC-124": {
+  "verdict": "still",
+  "note": "Main difference is that it's not in 2 columns with the product description tabs on desktop, also the open/close symbol and its animations are wrong. There might be another 1 or 2 differences but I'm not sure.",
+  "at": "2026-12-11T01:11:54+00:00"
+ },
+ "EC-125": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T01:11:54+00:00"
+ },
+ "EC-126": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:12:02+00:00"
+ },
+ "EC-127": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:12:10+00:00"
+ },
+ "EC-129": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:12:50+00:00"
+ },
+ "EC-128": {
+  "verdict": "fixed",
+  "note": "Hidden but the gap between the good to know dropdowns and the section directly beneath (similar shapes) has a giant gap in between them.",
+  "at": "2026-12-11T01:14:01+00:00"
+ },
+ "EC-130": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T01:19:19+00:00"
+ },
+ "EC-131": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T01:20:57+00:00"
+ },
+ "EC-132": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T01:20:49+00:00"
+ },
+ "EC-133": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T01:21:04+00:00"
+ },
+ "EC-197": {
+  "verdict": "cant-tell",
+  "note": "Not sure what this is about, you can check this instead",
+  "at": "2026-12-11T01:21:39+00:00"
+ },
+ "EC-137": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:22:21+00:00"
+ },
+ "EC-139": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:22:43+00:00"
+ },
+ "EC-140": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:23:41+00:00"
+ },
+ "EC-141": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:24:14+00:00"
+ },
+ "EC-143": {
+  "verdict": "still",
+  "note": "Only issue here is with the faq item headings and text being more pushed inwards than the 'Questions' heading and the open/close icon and animation is wrong.",
+  "at": "2026-12-11T01:25:51+00:00"
+ },
+ "EC-144": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:25:54+00:00"
+ },
+ "EC-146": {
+  "verdict": "still",
+  "note": "It is fixed but there are still 2 main points that haven't been cloned properly, the title of the modal is on a lower row than the close button and the padding on the outside of the content section is too big on the clone.",
+  "at": "2026-12-11T01:27:57+00:00"
+ },
+ "EC-147": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:28:14+00:00"
+ },
+ "EC-148": {
+  "verdict": "still",
+  "note": "Clone font size matches but the font weight is 100 higher than the draft. Also, the icon is still too big.",
+  "at": "2026-12-11T01:29:41+00:00"
+ },
+ "EC-155": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:29:56+00:00"
+ },
+ "EC-161": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:30:04+00:00"
+ },
+ "EC-162": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:30:14+00:00"
+ },
+ "EC-164": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:30:22+00:00"
+ },
+ "EC-184": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:30:49+00:00"
+ },
+ "EC-186": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:31:05+00:00"
+ },
+ "EC-188": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T01:31:11+00:00"
+ },
+ "EC-189": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:31:37+00:00"
+ },
+ "EC-190": {
+  "verdict": "still",
+  "note": "The button underneath is there but the privacy text should match the size of the label text in the forms, the helptext for password length is the wrong size too.",
+  "at": "2026-12-11T01:33:21+00:00"
+ },
+ "EC-192": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:33:26+00:00"
+ },
+ "EC-193": {
+  "verdict": "still",
+  "note": "Lot has been fixed but there's still a lot of inconsistent styles and settings.",
+  "at": "2026-12-11T01:34:53+00:00"
+ },
+ "EC-195": {
+  "verdict": "still",
+  "note": "Lot has been fixed but there's still a lot of inconsistent styles and settings.",
+  "at": "2026-12-11T01:34:58+00:00"
+ },
+ "EC-198": {
+  "verdict": "fixed",
+  "note": "All of the letter cases are correct.",
+  "at": "2026-12-11T01:35:52+00:00"
+ },
+ "EC-200": {
+  "verdict": "still",
+  "note": "Pretty close",
+  "at": "2026-12-11T01:36:32+00:00"
+ },
+ "EC-202": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T01:36:34+00:00"
+ },
+ "EC-204": {
+  "verdict": "still",
+  "note": "",
+  "at": "2026-12-11T01:36:46+00:00"
+ },
+ "EC-205": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:37:02+00:00"
+ },
+ "EC-206": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:37:11+00:00"
+ },
+ "EC-209": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:37:29+00:00"
+ },
+ "EC-210": {
+  "verdict": "fixed",
+  "note": "",
+  "at": "2026-12-11T01:37:50+00:00"
+ },
+ "EC-212": {
+  "verdict": "cant-tell",
+  "note": "",
+  "at": "2026-12-11T01:38:03+00:00"
+ },
+ "EC-213": {
+  "verdict": "cant-tell",
+  "note": "",
+  "at": "2026-12-11T01:38:05+00:00"
+ }
+}
