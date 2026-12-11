@@ -1479,14 +1479,20 @@ store( 'sgs/product-card', {
 										if ( ctx.instalmentsCount ) {
 											ctx.instalmentsHidden = true;
 										}
+										// The sold-out fact replaces the
+										// generic server message, and only
+										// when the refreshed availability
+										// shows the SELECTED combination out
+										// of stock: a 409 for another reason
+										// (a pick group short of its minimum)
+										// keeps the server's own words.
+										// Deliberately NOT ctx.availabilityNote:
+										// that live region's canonical purpose
+										// is an option SELECTION change, and
+										// writing it here would make one failed
+										// add speak twice.
+										msg = 'That combination just sold out.';
 									}
-									// The sold-out fact replaces the generic
-									// server message. Deliberately NOT
-									// ctx.availabilityNote: that live region's
-									// canonical purpose is an option SELECTION
-									// change, and writing it here would make
-									// one failed add speak twice.
-									msg = 'That combination just sold out.';
 								}
 							}
 						} catch {
