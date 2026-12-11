@@ -1774,5 +1774,22 @@
    "recheck"
   ],
   "by": "Found while re-checking the product page on 11 December, after the buy box was rebuilt in Pick a set mode."
+ },
+ {
+  "id": "IN-183",
+  "page": "Indus: Header",
+  "section": "",
+  "cluster": "layout",
+  "widths": [
+   1440
+  ],
+  "current": "Header menu, every page, 1440: all six menu links are blue on the clone; the draft (and the finished site) shows them navy, with only the current page blue.",
+  "clone": "http://localhost:8179/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html",
+  "evidence": [],
+  "from": [
+   "panel"
+  ],
+  "by": "Found by the second-opinion panel on 11 December and confirmed by its fact-checker (computed colour on the clone, draft and finished site)."
  }
 ]

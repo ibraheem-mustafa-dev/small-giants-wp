@@ -58,7 +58,7 @@
   "note": "The labels are now completely missing",
   "words": "The 2 labels in the menu, are the same styling as eachother. Both have the wrong font, both missing black border and 10%off is ye…",
   "outcome": "open",
-  "current": "Nav drawer menu labels: they are now missing entirely.",
+  "current": "Nav drawer menu: the clone lists 5 rows (Shop, Gifts, Subscribe & save, Help, Contact); the draft has 7 (Shop all, Zookies, Taster Trio with '3 for £5', Gifts, Subscribe & save with '10% off', Help & FAQs, Contact).",
   "cluster": "chrome",
   "clusterTitle": "Header and drawer: rows, widths, breakpoints"
  },
@@ -94,7 +94,7 @@
   "note": "",
   "words": "Missing the pink sparkle that gets placed as a separator between items.",
   "outcome": "open",
-  "current": "Missing the pink sparkle that gets placed as a separator between items.",
+  "current": "Home, the yellow marquee strip: the draft puts a pink sparkle between each phrase ('handmade in Birmingham ✦ one-handed snacking ✦ ...'); the clone prints none.",
   "cluster": "icons",
   "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
  },
@@ -805,7 +805,7 @@
   "note": "Still a lot to fix but its a huge improvement from before.",
   "words": "The mega menus don't work properly and nav drawer isn't styled properly, it looks awful but I feel like it's a result of the doub…",
   "outcome": "open",
-  "current": "Nav drawer mega menus: a big improvement, but much still differs from the draft.",
+  "current": "Nav drawer mega menus, 375: the clone's row labels are small numbered yellow text where the draft has large white labels; the close button is top left (draft top right); the logo and phone and mail icons sit in the body, not the top strip; and Sectors opens no panel of four photo tiles.",
   "cluster": "chrome",
   "clusterTitle": "Header and drawer: rows, widths, breakpoints"
  },
@@ -1451,7 +1451,7 @@
   "note": "The clone top header strip is now the right width but the main header row with the logo and menu is too squashed.",
   "words": "Clone strip on desktop has much bigger gutters than the other header row and the icons overlap the text in the previous items.",
   "outcome": "open",
-  "current": "Header: the top strip is now the right width, but the main header row with the logo and menu is squashed.",
+  "current": "Header: the top strip is now the right width, but the main header row stops short of the right edge (at 1440 the Bag ends 105px before the draft's) and each left menu link is 24px wider than the draft's.",
   "cluster": "chrome",
   "clusterTitle": "Header and drawer: rows, widths, breakpoints"
  },
@@ -2688,7 +2688,7 @@
   "id": "EC-223",
   "page": "Eye Care: Footer",
   "section": "Shop links",
-  "current": "Footer, All brands link: in the draft it opens the brands mega panel at every width; on the clone it cannot open the panel below 1060px (Bean, 11 December: match the draft at every width).",
+  "current": "Footer, All brands link: in the draft it opens the brands mega panel at every width; on the clone it is plain text that links nowhere (Bean, 11 December: match the draft at every width).",
   "widths": [
    1024,
    768,
@@ -4315,5 +4315,22 @@
   "by": "Found while re-checking the product page on 11 December, after the buy box was rebuilt in Pick a set mode.",
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "IN-183": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-183",
+  "page": "Indus: Header",
+  "section": "",
+  "current": "Header menu, every page, 1440: all six menu links are blue on the clone; the draft (and the finished site) shows them navy, with only the current page blue.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html",
+  "by": "Found by the second-opinion panel on 11 December and confirmed by its fact-checker (computed colour on the clone, draft and finished site).",
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
  }
 }

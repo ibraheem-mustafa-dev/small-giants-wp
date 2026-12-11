@@ -1,6 +1,6 @@
 # What the checker found on pages you had not reviewed (11 December 2026)
 
-82 items. Each line: the item number, the widths to look at, and what you will see. Claude checked every item one by one against the copy at localhost (a side-by-side shot, or a live hover, click or empty-form test); items that did not hold up were dropped and their numbers left out. The same items are on the review page with their links, marked "Found by the checker".
+83 items. Each line: the item number, the widths to look at, and what you will see. Claude checked every item one by one against the copy at localhost (a side-by-side shot, or a live hover, click or empty-form test); items that did not hold up were dropped and their numbers left out. The same items are on the review page with their links, marked "Found by the checker".
 
 ## Mama's: Contact (1)
 
@@ -130,6 +130,13 @@ Clone: http://localhost:8179/careers/
 - **IN-164** (1440, 768, 375): Apply form: the business-type and food-hygiene chips are larger and bold in the draft; the clone shows small, light chips.
 - **IN-165** (1440, 768, 375): Apply form, tablet and desktop: the draft pairs fields side by side (Trading name, Registered name; Business structure, VAT) with roomy gaps; the clone stacks every field full width, tightly.
 - **IN-166** (1440, 768, 375): Apply form: the draft Continue is a large rounded button with arrow, beside the note Takes about 5 minutes; the clone has a small square Continue, no arrow or note.
+
+## Indus: Header (1)
+
+Draft: http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html  
+Clone: http://localhost:8179/
+
+- **IN-183** (1440): Header menu, every page, 1440: all six menu links are blue on the clone; the draft (and the finished site) shows them navy, with only the current page blue.
 
 ## Indus: Inner pages (9)
 

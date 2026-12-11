@@ -1,6 +1,6 @@
 # Open register items after Bean's review (11 December 2026)
 
-258 open items, by cluster (one owner per cluster across all three clients). Built from `answers-round1.json` and `reviewed.json` in this folder by the scratch review page's `build.py`.
+259 open items, by cluster (one owner per cluster across all three clients). Built from `answers-round1.json` and `reviewed.json` in this folder by the scratch review page's `build.py`.
 
 ## Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner) (9)
 
@@ -107,7 +107,7 @@
 - **IN-166** (Indus: Forms (careers, catalogue, contact, apply), open): Apply form: the draft Continue is a large rounded button with arrow, beside the note Takes about 5 minutes; the clone has a small square Continue, no arrow or note.
 - **EC-220** (Eye Care: Contact, open): Contact page, all widths: the Or send me a message form is about 68px taller on the clone: more space under the intro, a taller message box, a bigger gap above the button.
 
-## Layout, alignment and spacing (70)
+## Layout, alignment and spacing (71)
 
 - **MM-028** (Mama's: Footer, open): Strip is taller with larger gap on bottom than top.
 - **MM-030** (Mama's: Footer, open): On stacked mode, the logo should be centre aligned.
@@ -129,6 +129,7 @@
 - **MM-096** (Mama's: Contact, open): Options have the text be much smaller than draft and sit aligned to the top of the pill instead of centred vertically.
 - **MM-123** (Mama's: Sign-in/My Account page, open): Sign-in page: the 'Why have an account' heading and its 2 blocks are missing. Sign-in and My Account are also cloned as two pages; they should be one page that shows sign-in or the account by login status, as the live shop does. Bean: "Yes and another big issue is that the 2 pages have been cloned separately. The live mamas site shows how to do it. The sign in and account page are the same page that show you either the sign in page or the my account page based on your login status."
 - **MM-164** (Mama's: Product, open): Product page, 375: the three You might also like cards scroll sideways in the draft; the clone squeezes them small and wraps the third onto a second row.
+- **IN-183** (Indus: Header, open): Header menu, every page, 1440: all six menu links are blue on the clone; the draft (and the finished site) shows them navy, with only the current page blue.
 - **IN-017** (Indus: Footer, open): Footer opening hours card: some things changed, but the issues remain (see Bean's register item for the full list). Bean: "Some things have changed but the issues still remain."
 - **IN-018** (Indus: Footer, open): Footer opening hours: the open/closed pill is not aligned right, and the times in the table do not extend to the full width (some things changed, the issues remain). Bean: "Some things have changed but the issues still remain."
 - **IN-019** (Indus: Footer, open): Status pill has a big transcluscent green pill over it.
@@ -183,7 +184,7 @@
 ## Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons (25)
 
 - **MM-014** (Mama's: Nav Drawer, open): Nav drawer: the close button is now beside the logo, but its symbol is about twice the draft's size. Bean: "Fixed but the close symbol is now too big compared to the draft, it's like twice the size."
-- **MM-029** (Mama's: Footer, open): Missing the pink sparkle that gets placed as a separator between items.
+- **MM-029** (Mama's: Footer, open): Home, the yellow marquee strip: the draft puts a pink sparkle between each phrase ('handmade in Birmingham ✦ one-handed snacking ✦ ...'); the clone prints none.
 - **MM-035** (Mama's: Footer, open): Social media icons are much bigger and the lines are much thicker too.
 - **MM-040** (Mama's: Homepage, open): Build your box button arrow loses its bg circle and border.
 - **MM-046** (Mama's: Homepage, open): Homepage cards: now shorter than the draft, and the arrow's background is a pill filling its container instead of a circle. Bean: "It's the opposite now, the clone cards are shorter than the draft and the arrow icon's bg is not a circle anymore, it's a pill that fills the width of its container."
@@ -261,12 +262,12 @@
 
 - **MM-007** (Mama's: Header, open): Tablet + Mobile burger menu is in the middle of the left column instead of aligned left.
 - **MM-016** (Mama's: Nav Drawer, open): The nav menu arrow icons with white bg, black border circles behind them are missing in clone.
-- **MM-017** (Mama's: Nav Drawer, open): Nav drawer menu labels: they are now missing entirely. Bean: "The labels are now completely missing"
+- **MM-017** (Mama's: Nav Drawer, open): Nav drawer menu: the clone lists 5 rows (Shop, Gifts, Subscribe & save, Help, Contact); the draft has 7 (Shop all, Zookies, Taster Trio with '3 for £5', Gifts, Subscribe & save with '10% off', Help & FAQs, Contact). Bean: "The labels are now completely missing"
 - **MM-018** (Mama's: Nav Drawer, open): Nav drawer: the Sign in and Create account buttons wrap tightly around their text; every row should fill the drawer's width. Bean: "It's almost completely fixed, the only bit that's inconsistent now is the sign in and create account buttons are wrapped around the text even though every row is supposed to fill the width of the drawer."
 - **MM-165** (Mama's: Product, open): Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft.
 - **IN-009** (Indus: Nav Drawer, open): Nav drawer: the close button is now in the top strip, but the logo and contact icon buttons sit as the first line of the drawer body instead of in that strip. Bean: "Now the close button has moved into the top strip but the logo and contact icon buttons are still double wrapped as the top line of the drawer body instead of in the same top strip as the close button."
-- **IN-014** (Indus: Nav Drawer, open): Nav drawer mega menus: a big improvement, but much still differs from the draft. Bean: "Still a lot to fix but its a huge improvement from before."
-- **EC-001** (Eye Care: Header, open): Header: the top strip is now the right width, but the main header row with the logo and menu is squashed. Bean: "The clone top header strip is now the right width but the main header row with the logo and menu is too squashed."
+- **IN-014** (Indus: Nav Drawer, open): Nav drawer mega menus, 375: the clone's row labels are small numbered yellow text where the draft has large white labels; the close button is top left (draft top right); the logo and phone and mail icons sit in the body, not the top strip; and Sectors opens no panel of four photo tiles. Bean: "Still a lot to fix but its a huge improvement from before."
+- **EC-001** (Eye Care: Header, open): Header: the top strip is now the right width, but the main header row stops short of the right edge (at 1440 the Bag ends 105px before the draft's) and each left menu link is 24px wider than the draft's. Bean: "The clone top header strip is now the right width but the main header row with the logo and menu is too squashed."
 - **EC-006** (Eye Care: Header, open): Header between 1024 and 1060px: the menu disappears, the basket moves next to the logo in the middle and a single-line burger appears; the draft switches to the normal burger at 1060px. Below 1024px is right. Bean: "The below 1024px is good but Between 1024 and 1060px the menu now disappears, the basket collapses to be next to the logo in the middle and a single line burger menu appears even thought it's supposed to switch to the normal burger mode at 1060px."
 - **EC-008** (Eye Care: Header, open): Header burger: the lines are stacked on each other between 1024 and 1060px (right everywhere else). Bean: "Fixed everywhere except for betwee 1024px and 1060 px range."
 - **EC-010** (Eye Care: Header, open): Header (mobile): the account and basket icons sit next to the logo instead of at the right edge of the row. Bean: "May still look like that because the account and basket icons are aligned to the left next to the logo instead of to the right on the edge of the row like the draft."
@@ -282,7 +283,7 @@
 - **IN-056** (Indus: Mega Menus, open): Hover effect on brands doesn't tint whole item blue on draft, only hover colour switch should be adding a golden border.
 - **EC-040** (Eye Care: Mega Menus, open): All Brands mega menu: the gaps between items are too big, and the card items have too much padding on every side. (Sunglasses and Help now match.) Bean: "The sizing and height on the sunglasses and help mega menu matches but the all brands items gaps are too big in the clone and the spacing on the sides, top and bottom of the card items are too big."
 - **EC-048** (Eye Care: Mega Menus, open): Mega menu brand cards: they open the shop without that brand's filter applied. Bean: "They are clickable but it just loads the shop page without having the brand filter active."
-- **EC-223** (Eye Care: Footer, open): Footer, All brands link: in the draft it opens the brands mega panel at every width; on the clone it cannot open the panel below 1060px (Bean, 11 December: match the draft at every width).
+- **EC-223** (Eye Care: Footer, open): Footer, All brands link: in the draft it opens the brands mega panel at every width; on the clone it is plain text that links nowhere (Bean, 11 December: match the draft at every width).
 
 ## Links and pop-ups that go nowhere (2)
 
