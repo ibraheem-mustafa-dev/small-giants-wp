@@ -1,0 +1,3 @@
+[
+	{ "file": "lib/fill-host-holds.mjs", "find": "noSetting( row ) && ! isInherited( row.property ) ? rowTarget", "replace": "noSetting( row ) ? rowTarget", "why": "an inherited property read on a child's root is handed up to the host form again" }
+]

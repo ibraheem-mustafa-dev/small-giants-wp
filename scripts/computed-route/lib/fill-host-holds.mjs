@@ -7,7 +7,9 @@
 //               painting that part paints the child's root: a mega panel's `asideWidth` sizes the `sgs/mega-aside` it holds,
 //               its `groupPadding` pads the `sgs/mega-group`. Written once when every child of that kind the host holds asks
 //               the same value at every width; a size only where the draft declares it as a plain length (a content-made
-//               size is the dimension pass's, lib/fill-dimensions.mjs).
+//               size is the dimension pass's, lib/fill-dimensions.mjs). An inherited property is never handed up: the host's
+//               setting would cascade it to everything the host holds (a child tiles field's heading font would restyle the
+//               whole form), so the row stays a no-setting row for the child's own part settings.
 //   soleChild   the child is the host's only child and fills the host's content box at every width, and the host's own
 //               element paints none of the look (its initial value): the host's root setting paints the same box, so it
 //               holds the child's background and padding (a mega panel's `panelBgGradient` and `panelPadding` for the grid
@@ -62,7 +64,7 @@ function hostWrite( { row, rec, host, flat, slot, prop, draft, ctx, out, resolve
 
 // childRoot for one row, or null.
 export function childRoot( { row, nodes, flat, reads, calFor, ctx, out, resolver } ) {
-	const hit = noSetting( row ) ? rowTarget( { nodes, flat, refOf: out.refOf }, row ) : null;
+	const hit = noSetting( row ) && ! isInherited( row.property ) ? rowTarget( { nodes, flat, refOf: out.refOf }, row ) : null;
 	const host = hit ? nodes[ hit.rec.parent ] : null;
 	if ( ! host ) {
 		return null;
