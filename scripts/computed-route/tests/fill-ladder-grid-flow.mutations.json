@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/fill-width-ladder.mjs", "find": "companion: flowed ? 'grid-auto-flow: row;' : '' } );", "replace": "companion: '' } );", "why": "the tracks are written beside the block's own column flow and a horizontal timeline lays its cards in one row at 768" },
+	{ "file": "lib/fill-width-ladder.mjs", "find": "const flowed = proportional && widths.every(", "replace": "const flowed = widths.every(", "why": "a track list that is not proportions gets a flow declaration" },
+	{ "file": "lib/fill-width-ladder.mjs", "find": "[ undefined, '', 'row' ].includes( reads.declared?.[ w ]?.[ home.id ]?.[ 'grid-auto-flow' ] )", "replace": "true", "why": "a draft that declares a column flow is given the row flow" }
+]

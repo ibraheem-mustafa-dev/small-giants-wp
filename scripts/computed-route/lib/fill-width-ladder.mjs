@@ -138,8 +138,9 @@ export const SAFE_SLOT = /^[\w\s.#>:()+~[\]="'*-]*$/;
 // Whether a property, an element path and its values can be written as safe CSS.
 export const safeCss = ( prop, slot, values ) => /^[a-z-]+$/.test( prop ) && SAFE_SLOT.test( slot ) && values.every( ( v ) => ! /url\(|expression|javascript|@import/i.test( v ) && SAFE_VALUE.test( v ) );
 
-// Rung 4: the scoped @media rules. Returns { ranges, css, snaps } or null when the value cannot be written as safe CSS.
-function cssRules( { prop, slot, state, widths, values, series, skip = null } ) {
+// Rung 4: the scoped @media rules. Returns { ranges, css, snaps } or null when the value cannot be written as safe CSS. `companion`:
+// declarations written in every rule beside the property (a grid's tracks beside its flow direction).
+function cssRules( { prop, slot, state, widths, values, series, skip = null, companion = '' } ) {
 	const pseudo = state ? STATE_PSEUDO[ state ] : '';
 	if ( undefined === pseudo || ! safeCss( prop, slot, widths.map( ( w ) => values[ w ] ) ) ) {
 		return null;
@@ -148,7 +149,7 @@ function cssRules( { prop, slot, state, widths, values, series, skip = null } ) 
 	// The range whose value a setting already holds is not repeated as a rule (`skip`, lib/fill-width-ladder.mjs::restingHeld).
 	const merged = null === skip ? all : all.filter( ( s ) => s.value !== skip );
 	const sel = `&${ slot ? ` ${ slot }` : '' }${ pseudo || '' }`;
-	return { ranges: merged, css: merged.map( ( s ) => mediaRule( s.range, `${ sel } { ${ prop }: ${ s.value }; }` ) ).join( ' ' ), snaps };
+	return { ranges: merged, css: merged.map( ( s ) => mediaRule( s.range, `${ sel } { ${ prop }: ${ s.value };${ companion ? ` ${ companion }` : '' } }` ) ).join( ' ' ), snaps };
 }
 
 // The width ranges a per-width value holds over: each read width's value runs from the change below it (the sweep's first
@@ -393,7 +394,12 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	const proportional = !! tracks && widths.every( ( w ) => tracks[ w ].value );
 	const ruleValues = proportional ? Object.fromEntries( widths.map( ( w ) => [ w, tracks[ w ].value ] ) ) : values;
 	const ruleSeries = proportional && series ? series.map( ( x ) => ( { ...x, value: tracksSetting( x.value ).value ?? x.value } ) ) : series;
-	const css = cssRules( { prop, slot: cssSlot, state, widths, values: ruleValues, series: ruleSeries, skip: holds ? ruleValues[ widest ] : null } );
+	// Tracks stated as proportions are the rows' columns of a grid the draft flows by row (Fill reads no `grid-auto-flow`, and the
+	// block's default instance flows by row too), so each rule also states `grid-auto-flow: row`: a block whose stylesheet flows its
+	// grid by column from a width (a horizontal timeline from 768px) would otherwise lay every item in one row beside the tracks. A
+	// draft that declares another flow at a width keeps the block's own.
+	const flowed = proportional && widths.every( ( w ) => [ undefined, '', 'row' ].includes( reads.declared?.[ w ]?.[ home.id ]?.[ 'grid-auto-flow' ] ) );
+	const css = cssRules( { prop, slot: cssSlot, state, widths, values: ruleValues, series: ruleSeries, skip: holds ? ruleValues[ widest ] : null, companion: flowed ? 'grid-auto-flow: row;' : '' } );
 	if ( ! css ) {
 		return false;
 	}

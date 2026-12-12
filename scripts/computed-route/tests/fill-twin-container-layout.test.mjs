@@ -119,9 +119,9 @@ test( 'MUST FAIL: the ladder writes the grid\'s columns as proportions with the 
 	const { out, css } = ladderOf( { 375: px( 375 ), 768: px( 768 ), 1440: px( 1440 ) } );
 	assert.deepEqual( out.unmapped, [], 'the row is written' );
 	assert.equal( ( css.match( /@media/g ) || [] ).length, 3, css );
-	assert.match( css, /@media \(max-width: 767px\) \{ & \{ grid-template-columns: repeat\(1, minmax\(0, 1fr\)\); \} \}/, css );
-	assert.match( css, /@media \(min-width: 768px\) and \(max-width: 1023px\) \{ & \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/, css );
-	assert.match( css, /@media \(min-width: 1024px\) \{ & \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \} \}/, css );
+	assert.match( css, /@media \(max-width: 767px\) \{ & \{ grid-template-columns: repeat\(1, minmax\(0, 1fr\)\); grid-auto-flow: row; \} \}/, css );
+	assert.match( css, /@media \(min-width: 768px\) and \(max-width: 1023px\) \{ & \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); grid-auto-flow: row; \} \}/, css );
+	assert.match( css, /@media \(min-width: 1024px\) \{ & \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); grid-auto-flow: row; \} \}/, css );
 	assert.doesNotMatch( css, /\d+(?:\.\d+)?px \d+(?:\.\d+)?px/, 'no pixel track list' );
 } );
 
