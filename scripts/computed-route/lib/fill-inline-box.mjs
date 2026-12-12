@@ -2,7 +2,8 @@
 // FR-48-8, Fill's dimension pass). The draft's box shrinks to its content and its parent's `text-align` places it; a block that
 // paints block-level and has no `display` setting takes the parent's whole width, so a heading underlined by its own border
 // ran across the page where the draft's underline is the text's width. The box's width is the keyword `fit-content` where the
-// block's width setting prints one, and a box the draft shows centred in its parent is centred with automatic side margins:
+// block's width setting prints one, and a box the draft shows centred in its parent is centred through the block's own position
+// setting (sgs/heading `boxAlign`: lib/fill-capped-place.mjs::placeSetting) where it has one, else with automatic side margins:
 // read from the rendered boxes (the box's centre against its parent's), never from a wrapper's `text-align`, which a block
 // that dissolved the wrapper no longer has. Nothing is written when the draft declares a width, the block's own paint is
 // inline-level already, or the centring cannot be held (a block with no way to centre it would sit at the left edge, which
@@ -14,6 +15,8 @@ import { defaultPaint } from './resolve.mjs';
 import { WIDTHS, TIER_OF, rowValues, rectAt, reresolve, commit } from './fill-regap.mjs';
 import { CONTENT_SIZE } from './fill-parent-item.mjs';
 import { attrRow } from './db.mjs';
+import { placeSetting } from './fill-capped-place.mjs';
+import { blockSchema } from './resolve.mjs';
 
 export const INLINE_LEVEL = /^(?:inline-block|inline-flex|inline-grid|inline-table)$/;
 const BLOCK_LEVEL = /^(?:block|flex|grid|flow-root|table)$/;
@@ -68,8 +71,9 @@ export function contentSizing( { db, block, held, widths } ) {
 }
 
 // The widths among `widths` at which the draft shows an inline-level box centred in its parent (read from the rendered boxes:
-// the box's centre against its parent's, and off the parent's left edge), and the automatic side margins asked there:
-// { centred, sides: [ { prop, res } ], lost: the side the block cannot hold, or undefined }. Asks nothing where none is centred.
+// the box's centre against its parent's, and off the parent's left edge), and how the block holds the centring: its position
+// setting, else the automatic side margins asked there: { centred, sides: [ { prop, res } ], lost: the side the block cannot
+// hold, or undefined, by: how the box is centred }. Asks nothing where none is centred.
 export function centreSides( { nodes, rec, node, target, widths, ctx, resolver } ) {
 	const { reads } = ctx;
 	const parent = parentTarget( { nodes, rec } );
@@ -78,8 +82,28 @@ export function centreSides( { nodes, rec, node, target, widths, ctx, resolver }
 		const p = parent ? rectAt( reads, parent, w ) : null;
 		return p && Number.isFinite( r.x ) && Number.isFinite( p.x ) && Math.abs( ( r.x + r.w / 2 ) - ( p.x + p.w / 2 ) ) <= CENTRE_TOLERANCE && r.x - p.x > MIN_OFFSET;
 	} );
+	const own = centred.length && ctx.db ? placeSetting( ctx.db, rec.name ) : null;
+	if ( own ) {
+		return { centred, sides: [ { prop: 'margin-inline', res: positionWrite( { own, rec, widths, centred } ) } ], lost: undefined, by: `${ own.attr } ${ own.words.centre }` };
+	}
 	const sides = centred.length ? [ 'margin-left', 'margin-right' ].map( ( prop ) => ( { prop, res: reresolve( { rec, node, target, slot: '', prop, draft: Object.fromEntries( centred.map( ( w ) => [ w, 'auto' ] ) ), ctx, resolver } ) } ) ) : [];
-	return { centred, sides, lost: sides.find( ( s ) => ! held( s.res ) ) };
+	return { centred, sides, lost: sides.find( ( s ) => ! held( s.res ) ), by: 'automatic side margins' };
+}
+
+// The block's position setting written to centre the box at `centred` and leave it at the start edge at the other widths drawn
+// inline-level: a tier takes a value only where it differs from the wider one's (the widest starts at the block's own left).
+function positionWrite( { own, rec, widths, centred } ) {
+	const value = {};
+	let shown = 'left';
+	for ( const w of [ ...widths ].sort( ( a, b ) => b - a ) ) {
+		const place = centred.includes( w ) ? 'centre' : 'left';
+		if ( place !== shown ) {
+			value[ TIER_OF[ w ] ] = own.words[ place ];
+			shown = place;
+		}
+	}
+	const perDevice = [].concat( blockSchema( rec.name )?.[ own.attr ]?.type || [] ).includes( 'object' );
+	return { status: 'written', writes: [ { attr: own.attr, value: perDevice ? value : Object.values( value )[ 0 ], merge: 'replace' } ], included: Object.fromEntries( centred.map( ( w ) => [ w, true ] ) ) };
 }
 
 // Returns { answered: widths } (written, or already how the block paints), { raise: reason } or null (not this rule's row).
@@ -107,7 +131,7 @@ export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
 	}
 	const node = flat[ rec.index ];
 	const ask = ( prop, widthsFor, value ) => reresolve( { rec, node, target, slot: '', prop, draft: Object.fromEntries( widthsFor.map( ( w ) => [ w, value ] ) ), ctx, resolver } );
-	const { centred, sides, lost } = centreSides( { nodes, rec, node, target, widths, ctx, resolver } );
+	const { centred, sides, lost, by: centredBy } = centreSides( { nodes, rec, node, target, widths, ctx, resolver } );
 	if ( lost ) {
 		return { raise: `inline-box: the draft centres its box at ${ centred.join( ', ' ) } and ${ rec.name } holds no ${ lost.prop } auto (${ lost.res.gap ?? 'gap' }: ${ lost.res.detail ?? '' }), so the shrunk box would sit at the left edge; a framework setting is needed` };
 	}
@@ -122,6 +146,6 @@ export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
 		by = `${ SIZING } ${ JSON.stringify( fit.value ) } (width fit-content)`;
 	}
 	[ { prop: 'width', res: size }, ...sides ].forEach( ( { prop, res } ) => 'written' === res.status && commit( out, { rec, node, row, prop, res, how: 'dimension', note: `the draft's ${ row.value } box shrinks to its content` } ) );
-	out.notes.push( `${ row.node } ${ rec.name } display ${ row.value }: ${ by }${ centred.length ? ` and automatic side margins at ${ centred.join( ', ' ) } (the draft centres the box in its parent)` : '' }` );
+	out.notes.push( `${ row.node } ${ rec.name } display ${ row.value }: ${ by }${ centred.length ? ` and ${ centredBy } at ${ centred.join( ', ' ) } (the draft centres the box in its parent)` : '' }` );
 	return { answered: widths };
 }
