@@ -129,14 +129,30 @@ export function laysOutPart( { readSlot, home, prop = null, targets = [], readAt
 	} );
 }
 
+// The properties that switch a box's layout mode: the mode of the element read is that element's own, so a block's root or
+// wrapper setting for one is written only from the root's own element or one calibration measured the setting painting.
+const LAYOUT_MODE = [ 'display' ];
+
+// Whether calibration measured the setting `attr` itself painting `prop` on the element at `readSlot`, a part below the root
+// (its own slot; a part setting calibrated at the root stays rootIsPart's to judge).
+function paintsReadElement( cal, attr, prop, readSlot ) {
+	const own = cal?.settings?.[ attr ];
+	return '' !== LOOSE( readSlot ) && paintedProps( own ).some( ( q ) => q === prop || reachedBy( prop ).includes( q ) ) && [ ...( own.slots || [] ), own.slot ].some( ( s ) => 'string' === typeof s && LOOSE( s ) === LOOSE( readSlot ) );
+}
+
 // Why a write of `attr` read from the element at `readSlot` does not belong to the part the setting paints, or null when
 // it does. prop: the property written; value: the written text (named in the reason); targets and readAt: the node's
-// targets and their reads, for a property that places children (laysOutPart).
+// targets and their reads, for a property that places children (laysOutPart). A setting on the root or wrapper (no part)
+// takes any read, except a layout mode (LAYOUT_MODE) read from an element below the root when calibration measured the setting
+// painting the root: a reviewer avatar's `display: flex` would make the whole block a flex row. A setting calibrated at a part
+// (a post grid's `layout` at its inner list) is not this rule's.
 export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, targets = [], readAt = () => null, parentOf = null } ) {
 	const row = attrsFor( db, block ).find( ( r ) => r.attr_name === attr );
 	const element = row?.css_element;
 	if ( ! element || 'wrapper' === element ) {
-		return null;
+		return LAYOUT_MODE.includes( prop ) && '' !== LOOSE( readSlot ) && '' === LOOSE( cal?.settings?.[ attr ]?.slot ?? '-' ) && ! paintsReadElement( cal, attr, prop, readSlot )
+			? `unpaired-part: ${ attr } paints the root of ${ block }, but ${ prop } ${ value } was read from "${ readSlot }", an element below the root: its layout mode is that element's own and never the block's (calibration did not measure ${ attr } painting it); a value from another box is never written`
+			: null;
 	}
 	const home = partHome( db, block, cal, element, attr );
 	if ( null === home || LOOSE( readSlot ) === home ) {
@@ -146,8 +162,7 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 	// calibrated at the root stays rootIsPart's to judge): the element is the setting's part,
 	// whatever the other settings the DB ties to the same part name paint (an icon trigger's corners on the trigger button,
 	// where the icon's colour paints its glyph layer).
-	const own = cal?.settings?.[ attr ];
-	if ( '' !== LOOSE( readSlot ) && paintedProps( own ).some( ( q ) => q === prop || reachedBy( prop ).includes( q ) ) && [ ...( own.slots || [] ), own.slot ].some( ( s ) => 'string' === typeof s && LOOSE( s ) === LOOSE( readSlot ) ) ) {
+	if ( paintsReadElement( cal, attr, prop, readSlot ) ) {
 		return null;
 	}
 	// An inherited property the setting's own value reached the read element with (calibration's `reaches`, the elements that

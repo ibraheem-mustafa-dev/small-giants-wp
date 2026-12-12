@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-part-pairing.mjs", "find": "const LAYOUT_MODE = [ 'display' ];", "replace": "const LAYOUT_MODE = [];", "why": "a layout mode read below the root reaches the root's setting" },
+	{ "file": "lib/fill-part-pairing.mjs", "find": "'' !== LOOSE( readSlot ) && '' === LOOSE( cal?.settings?.[ attr ]?.slot ?? '-' ) && ! paintsReadElement( cal, attr, prop, readSlot )", "replace": "'' === LOOSE( cal?.settings?.[ attr ]?.slot ?? '-' ) && ! paintsReadElement( cal, attr, prop, readSlot )", "why": "the root's own read is refused too" },
+	{ "file": "lib/fill-part-pairing.mjs", "find": "'' !== LOOSE( readSlot ) && '' === LOOSE( cal?.settings?.[ attr ]?.slot ?? '-' ) && ! paintsReadElement( cal, attr, prop, readSlot )", "replace": "'' !== LOOSE( readSlot ) && ! paintsReadElement( cal, attr, prop, readSlot )", "why": "a setting calibrated at a part (a post grid's layout at its inner list) is refused the display its parts read" },
+	{ "file": "lib/fill-part-pairing.mjs", "find": "'' === LOOSE( cal?.settings?.[ attr ]?.slot ?? '-' ) && ! paintsReadElement( cal, attr, prop, readSlot )", "replace": "'' === LOOSE( cal?.settings?.[ attr ]?.slot ?? '-' )", "why": "a setting calibration measured painting the read element is refused it" }
+]
