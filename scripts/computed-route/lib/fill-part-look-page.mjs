@@ -18,6 +18,10 @@
 //   glyphInk  (a part) the share of its box that the live block's own glyph fills with ink (a number from 0 to 1: the x of the drawer's close
 //             button, 14 of its 24 units): where the draft draws the part as a short text glyph (a x sign in a button, no drawing), its ink box
 //             is measured at the node's own font (`glyph:w`, `glyph:h`) and the share (`glyph:share`) turns it into the size of the live glyph
+//   glyphStroke (a part) the width, in user units, of the viewBox the live block's own glyph is drawn on (24 for the filter drawer's close):
+//             where the draft draws the part as an svg with a stroked line, the line's width in that box (`glyph:stroke`) is the draft's
+//             stroke scaled by the live box over the draft svg's viewBox, so the live glyph, drawn at the draft glyph's size, paints the
+//             same width on screen
 //   heldSpace (a part) sits on the live block inside another part that draws the space below it (a checkout step heading inside its
 //             heading box, which WooCommerce gives a 16px bottom margin): the part's own bottom margin reads 0 (`space:held`), and the
 //             holder's locator takes the draft element's margin, so the space is written once
@@ -739,6 +743,23 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		const m = ctx.measureText( text );
 		return { w: String( ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) / SCALE ), h: String( ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) / SCALE ) };
 	};
+	// The width of the line of the one svg a node is or holds, in the units of a viewBox `box` wide (a draft's stroke-width 1.8 on a 16-unit
+	// viewBox is 2.7 on a 24-unit one): '' where the node holds no one svg, no stroked drawing element or no viewBox. A non-scaling stroke is
+	// already in px, so it is taken as drawn on the svg's rendered width.
+	const glyphStroke = ( el, box ) => {
+		const svgs = 'svg' === el.tagName.toLowerCase() ? [ el ] : [ ...el.querySelectorAll( 'svg' ) ];
+		if ( 1 !== svgs.length || ! ( box > 0 ) ) {
+			return '';
+		}
+		const vb = svgs[ 0 ].viewBox?.baseVal;
+		const line = [ svgs[ 0 ], ...svgs[ 0 ].querySelectorAll( '*' ) ].find( ( o ) => /^(?:path|circle|ellipse|rect|line|polyline|polygon)$/.test( o.localName ) && 'none' !== styleOf( o ).stroke && parseFloat( styleOf( o ).strokeWidth ) > 0 );
+		const drawn = svgs[ 0 ].getBoundingClientRect().width;
+		if ( ! line || ! vb || ! ( vb.width > 0 ) || ! ( drawn > 0 ) ) {
+			return '';
+		}
+		const per = 'non-scaling-stroke' === styleOf( line ).vectorEffect ? drawn : vb.width;
+		return String( Math.round( parseFloat( styleOf( line ).strokeWidth ) * box / per * 100 ) / 100 );
+	};
 	const uaFont = ( el ) => ( [ 'select', 'input', 'textarea', 'button' ].includes( el.tagName.toLowerCase() ) && ! declared( el, 'font-family' ) ? '1' : '' );
 	// The width a two-column grid's track gives an element at this width, '' where the track states none: the side column of a grid
 	// the draft splits by unequal fractions (`1.35fr 1fr`), the smaller fraction's track by the ratio; or the column a grid fixes in px
@@ -983,7 +1004,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
 		} );
 	}
 	return out;

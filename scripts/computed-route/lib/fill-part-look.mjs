@@ -42,7 +42,7 @@ const FAMILY = {
 	'font-weight': 'keyword', 'font-style': 'keyword', 'text-transform': 'keyword', 'text-decoration': 'keyword', 'text-align': 'keyword', 'border-style': 'keyword', 'font-family': 'font',
 	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-grow': 'keyword', position: 'keyword',
 	'font-size': 'number', 'line-height': 'number', 'letter-spacing': 'number',
-	width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'row-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'padding-top': 'length', 'border-top-width': 'length', 'border-bottom-width': 'length',
+	'stroke-width': 'length', width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'row-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'padding-top': 'length', 'border-top-width': 'length', 'border-bottom-width': 'length',
 	margin: 'box', padding: 'box', 'border-width': 'box', 'padding-inline': 'inline',
 	'border-radius': 'radius',
 	border: 'border', 'border-top': 'border', 'border-bottom': 'border', 'border-top-style': 'border',
@@ -183,6 +183,10 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			const share = Number( s( 'glyph:share' ) );
 			if ( ( 'width' === property || 'height' === property ) && share > 0 && ink > 0 ) {
 				return round( ink / share );
+			}
+			// The line of a drawing the draft draws as a drawing (glyphStroke): its width in the live glyph's own viewBox.
+			if ( 'stroke-width' === property && s( 'glyph:stroke' ) ) {
+				return Number( s( 'glyph:stroke' ) );
 			}
 			// A size is the draft's look only where the draft states it: an undeclared width or height is the layout's.
 			if ( SIZES.has( property ) ) {
@@ -411,6 +415,10 @@ export function toSetting( row, value, ctx ) {
 		case 'length':
 			// A width of the whole viewport is held as 100% (statedSize); every other length is a number of pixels, held bare by a
 			// setting edited with a slider or number field (the framework database's inspector_control_type: the cart's iconSize).
+			// A text setting edited with a slider or number field holds the bare number as text (`2.7`): a block attribute typed string drops a number.
+			if ( 'number' === typeof value && SLIDERS.has( row.inspector_control_type ) && 'string' === row.attr_type ) {
+				return { value: String( round( value ) ) };
+			}
 			if ( 'string' === typeof value ) {
 				return { value };
 			}

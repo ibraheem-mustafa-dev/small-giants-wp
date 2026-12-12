@@ -4060,6 +4060,7 @@
 			"parts": {
 				"filter-close": {
 					"glyphInk": 0.5,
+					"glyphStroke": 24,
 					"any": [
 						{
 							"from": "filterPanel",

@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "const per = 'non-scaling-stroke' === styleOf( line ).vectorEffect ? drawn : vb.width;",
+		"replace": "const per = vb.width;",
+		"why": "a non-scaling stroke is scaled by the viewBox as though it painted in user units"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "parseFloat( styleOf( line ).strokeWidth ) * box / per * 100",
+		"replace": "parseFloat( styleOf( line ).strokeWidth ) * 100",
+		"why": "the draft's line is written as it stands, not scaled to the live glyph's viewBox"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'stroke-width' === property && s( 'glyph:stroke' ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the read line width is never taken for the stroke setting"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'stroke-width': 'length', width: 'length',",
+		"replace": "width: 'length',",
+		"why": "stroke-width is not a look the route reads"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return { value: String( round( value ) ) };",
+		"replace": "return { value: round( value ) };",
+		"why": "a string-typed slider setting is written as a number the block drops"
+	}
+]
