@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<x-dc>
+<script type="application/json" data-sgs-manifest>{ "pages": [ { "slug": "home" }, { "slug": "about" } ] }</script>
+<div ref="{{ rootRef }}">
+  <a href="#" onClick="{{ goHome }}">Home</a>
+  <a href="#" onClick="{{ goAbout }}">About</a>
+  <sc-for list="{{ megaTopBrands }}" as="b"><a href="#" onClick="{{ b.go }}"><span>{{ b.name }}</span><span>{{ b.count }}</span></a></sc-for>
+  <sc-for list="{{ marquee }}" as="m"><a href="#" onClick="{{ m.go }}">{{ m.name }}</a></sc-for>
+  <sc-for list="{{ shapes }}" as="s"><a href="#" onClick="{{ s.go }}">{{ s.name }}</a></sc-for>
+  <sc-for list="{{ quick }}" as="q"><a href="#" onClick="{{ q.go }}">{{ q.name }}</a></sc-for>
+  <sc-for list="{{ ranges }}" as="r"><a href="#" onClick="{{ r.go }}">{{ r.name }}</a></sc-for>
+  <sc-for list="{{ pages }}" as="p"><a href="#" onClick="{{ p.go }}">{{ p.name }}</a></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'home', f: { brands: [], shapes: [] } };
+  rootRef = React.createRef();
+  go(page, extra) {
+    this.setState(Object.assign({ page }, extra || {}));
+  }
+  renderVals() {
+    const S = this.state;
+    const BRANDS = [ [ 'Ray-Ban', '312', true ], [ 'Dolce & Gabbana', '88', true ], [ 'Oakley', '104', false ] ];
+    const SHAPES = [ [ 'Aviator' ], [ 'Round' ] ];
+    const nav = p => e => { e.preventDefault(); this.go(p); };
+    return {
+      rootRef: this.rootRef,
+      goHome: nav('home'), goAbout: nav('about'),
+      megaTopBrands: BRANDS.filter(b => b[2]).map(b => ({ name: b[0], count: b[1] + ' frames', go: e => { e.preventDefault(); this.go('shop', { f: Object.assign({}, S.f, { brands: [b[0]], shapes: [] }) }); } })),
+      marquee: [ 'Gucci', 'Prada' ].map(b => ({ name: b, go: e => { e.preventDefault(); this.go('shop', { f: Object.assign({}, S.f, { brands: [b] }) }); } })),
+      shapes: SHAPES.map(s => ({ name: s[0], go: () => this.go('shop', { shopCat: 'Sunglasses', f: Object.assign({}, S.f, { shapes: [s[0]], brands: [] }) }) })),
+      quick: [ { name: 'Best sellers', go: e => { e.preventDefault(); this.go('shop', { f: Object.assign({}, S.f, { brands: [], sort: 'featured' }) }); } }, { name: 'Ray-Ban only', go: e => { e.preventDefault(); this.go('shop', { f: Object.assign({}, S.f, { brands: ['Ray-Ban'] }) }); } } ],
+      ranges: [ 'Sunglasses', 'Glasses' ].map(c => ({ name: c, go: () => this.go('shop', { shopCat: c, f: Object.assign({}, S.f, { categories: [c] }) }) })),
+      pages: [ { name: 'About us', go: nav('about') }, { name: 'Home', go: nav('home') } ],
+    };
+  }
+}
+</script>
+</body></html>

@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/fill-list-items.mjs",
-		"find": "const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy ) : null;",
+		"find": "const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy, item ) : null;",
 		"replace": "const address = null;",
 		"why": "a loop copy that is a link by its click handler gives its items no address again (the defect)"
 	},
 	{
 		"file": "lib/fill-list-items.mjs",
-		"find": "const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy ) : null;",
-		"replace": "const address = o.linkOf ? o.linkOf( copy ) : null;",
+		"find": "const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy, item ) : null;",
+		"replace": "const address = o.linkOf ? o.linkOf( copy, item ) : null;",
 		"why": "a copy that prints its own address also takes the handler's"
 	},
 	{
@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "return 'address' === r.kind ? r.value : null;",
-		"replace": "return r.value ?? null;",
+		"find": "return 'address' === r.kind ? withShopFilter( r, item ) : null;",
+		"replace": "return withShopFilter( r, item );",
 		"why": "an in-page anchor or external answer would count as a page address"
 	},
 	{

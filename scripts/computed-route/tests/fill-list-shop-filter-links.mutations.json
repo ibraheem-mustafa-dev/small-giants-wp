@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "const filter = loop ? ctx.loopFilters?.get( `${ k }\\u0000${ loop }` ) : null;",
+		"replace": "const filter = null;",
+		"why": "a brand tile's shop link carries no brand filter again (the defect)"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "String( name ).normalize( 'NFKD' ).replace( /[\\u0300-\\u036f]/g, '' )",
+		"replace": "String( name )",
+		"why": "an accented brand links to a slug the catalogue builder never made"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "if ( ! word || ! termSlug( word ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an item with no value links to an empty filter"
+	},
+	{
+		"file": "lib/intake-routing.mjs",
+		"find": "const r = picked.map( ( n ) => routesReached( d.idx, n.value || n, names ) );",
+		"replace": "const r = picked.map( ( n ) => ( { ...routesReached( d.idx, n.value || n, names ), filters: [] } ) );",
+		"why": "the handler's filter is dropped between the routing read and the links"
+	}
+]

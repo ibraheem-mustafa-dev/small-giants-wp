@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/intake-routing.mjs",
-		"find": "vals.filter( ( n ) => ! own || own.includes( n.value || n ) ).map(",
-		"replace": "vals.map(",
+		"find": "vals.filter( ( n ) => ! own || own.includes( n.value || n ) );",
+		"replace": "vals;",
 		"why": "a loop item's handler reaches the pages of every list that uses its name"
 	},
 	{
 		"file": "lib/intake-routing.mjs",
-		"find": "...( list ? { loop: list } : {} ) } );",
-		"replace": "} );",
+		"find": "...( list ? { loop: list } : {} ), ...( hit ? { filter: hit } : {} ) } );",
+		"replace": "...( hit ? { filter: hit } : {} ) } );",
 		"why": "the link does not name its list"
 	},
 	{

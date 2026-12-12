@@ -190,7 +190,8 @@ export function loopContainer( o ) {
 // fields of its own variable. null when the element holds no such loop. `o.linkOf( element )` (optional) is the site address
 // a draft element links to, or null (lib/draft-link.mjs::siteLinkResolver over its own href and click handler): a copy that
 // is itself a link to one page and prints no address field of its own (a tile whose click handler goes to the shop, `{{ b.go }}`)
-// takes that address as its `href` field.
+// takes that address as its `href` field; `linkOf( element, item )` also gets the item built so far, so a handler that applies a shop
+// filter to the item's own field links to the shop with that filter (`/shop/?brands=<slug>`).
 export function loopItems( o ) {
 	const l = loopOf( o );
 	if ( ! l ) {
@@ -224,7 +225,7 @@ export function loopItems( o ) {
 		// An image placeholder's words name the item only where nothing else in the copy does: no element of it shows words
 		// and no field it prints is a name (an aria-label or alt). Where the copy is named, its own name stays.
 		const parts = within( copy );
-		const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy ) : null;
+		const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy, item ) : null;
 		if ( address ) {
 			fields.set( 'href', { name: 'href', image: false, text: false } );
 			item.href = address;

@@ -229,15 +229,49 @@ const hash = {
 	},
 };
 
+// The shop's filter groups (WooCommerce's product filter query keys: `?brands=`, `?categories=`, `?tags=`), the keys of a page
+// setter's filter object that a link keeps as the shop address's query.
+export const SHOP_FILTER_GROUPS = [ 'brands', 'categories', 'tags' ];
+
+// The source of an expression a followed call passed in place of a parameter (`shopWith(name)` binds `b` to `name`), else the
+// expression's own source: a free name (the loop's `b`) and a member (`b[0]`, `p.brand`) stay as written.
+function passedSource( idx, node, env ) {
+	if ( 'Identifier' === node.type ) {
+		for ( let up = idx.parent.get( node ); up; up = idx.parent.get( up ) ) {
+			const i = isFn( up ) && env.has( up ) ? up.params.findIndex( ( x ) => x.name === node.name ) : -1;
+			if ( i >= 0 && env.get( up )[ i ] ) {
+				return passedSource( idx, env.get( up )[ i ], env );
+			}
+		}
+	}
+	return idx.code.slice( node.start, node.end ).replace( /\s+/g, '' );
+}
+
+// The shop filter a page setter call applies to one item of a list: the call's second argument (`{ f: Object.assign({}, S.f, { brands: [b] }) }`)
+// holds a property named for a shop filter group whose value is one expression, written `[x]` or `x` (an empty array filters
+// nothing, a literal names no item). { group, expr } with `expr` the expression's source, or null.
+function filterOf( idx, extra, env ) {
+	for ( const n of extra ? subtree( idx, extra ).filter( ( x ) => 'ObjectProperty' === x.type ) : [] ) {
+		const group = keyName( n );
+		const one = 'ArrayExpression' === n.value.type ? ( 1 === n.value.elements.length ? n.value.elements[ 0 ] : null ) : n.value;
+		if ( SHOP_FILTER_GROUPS.includes( group ) && one && ! /Literal$/.test( one.type ) && 'ArrayExpression' !== one.type ) {
+			return { group, expr: passedSource( idx, one, env ) };
+		}
+	}
+	return null;
+}
+
 // The routes a handler value reaches through a call of the page setter (`names`), following local functions, curried
-// helpers and class methods with that call's own arguments bound.
+// helpers and class methods with that call's own arguments bound. `filters` holds the shop filter each route's call applies
+// (filterOf), one { value, group, expr } per route the call reaches.
 function routesReached( idx, node, names, env = new Map(), depth = 0, seen = new Set() ) {
-	const out = { values: [], unresolved: [] };
+	const out = { values: [], unresolved: [], filters: [] };
 	const follow = ( fn, args ) => {
 		if ( isFn( fn ) && ! seen.has( fn ) && depth < 4 ) {
 			const r = routesReached( idx, fn.body, names, new Map( env ).set( fn, args ), depth + 1, new Set( seen ).add( fn ) );
 			out.values.push( ...r.values );
 			out.unresolved.push( ...r.unresolved );
+			out.filters.push( ...r.filters );
 		}
 	};
 	if ( 'Identifier' === node.type ) {
@@ -248,6 +282,8 @@ function routesReached( idx, node, names, env = new Map(), depth = 0, seen = new
 			const r = evalStr( idx, n.arguments[ 0 ], 0, env );
 			out.values.push( ...r.values );
 			out.unresolved.push( ...r.unresolved.map( ( u ) => snippet( idx, u ) ) );
+			const filter = filterOf( idx, n.arguments[ 1 ], env );
+			filter && out.filters.push( ...r.values.map( ( value ) => ( { value, ...filter } ) ) );
 		} else if ( 'Identifier' === n.callee.type ) {
 			follow( resolveName( idx, n.callee )?.init, n.arguments );
 		} else if ( isThisMember( n.callee ) ) {
@@ -256,6 +292,14 @@ function routesReached( idx, node, names, env = new Map(), depth = 0, seen = new
 		}
 	}
 	return out;
+}
+
+// The field of a loop item a handler's filter reads: the key of the property, beside the handler's own in the item's object literal
+// (`{ name: b[0], go: e => this.go('shop', { f: { brands: [b[0]] } }) }`), whose value is the filter's expression. null when no
+// sibling property holds it.
+function itemField( idx, handler, expr ) {
+	const sibling = idx.parent.get( handler )?.properties?.find( ( p ) => p !== handler && 'ObjectProperty' === p.type && p.value && idx.code.slice( p.value.start, p.value.end ).replace( /\s+/g, '' ) === expr );
+	return sibling ? keyName( sibling ) : null;
 }
 
 // The list of the innermost loop around a template element whose variable a binding starts with, as the draft writes it
@@ -302,10 +346,13 @@ const statePage = {
 					// hold, never another list's under the same name.
 					const list = key ? loopListOf( t, a.value ) : null;
 					const own = list ? valuesOf( d.idx, a.value, list ) : null;
-					const r = vals.filter( ( n ) => ! own || own.includes( n.value || n ) ).map( ( n ) => routesReached( d.idx, n.value || n, names ) );
+					const picked = vals.filter( ( n ) => ! own || own.includes( n.value || n ) );
+					const r = picked.map( ( n ) => routesReached( d.idx, n.value || n, names ) );
 					for ( const route of new Set( r.flatMap( ( x ) => x.values ) ) ) {
 						reached = true;
-						links.push( { from: tagId( d, t ), call: `${ a.name }="${ a.value }"`, route: routes.has( route ) ? route : null, ...( list ? { loop: list } : {} ) } );
+						// A loop item's handler that applies a shop filter to the item's own field links to the shop with that filter.
+						const hit = list ? r.flatMap( ( x, i ) => x.filters.filter( ( f ) => f.value === route ).map( ( f ) => ( { group: f.group, field: itemField( d.idx, picked[ i ], f.expr ) } ) ) ).find( ( f ) => f.field ) : null;
+						links.push( { from: tagId( d, t ), call: `${ a.name }="${ a.value }"`, route: routes.has( route ) ? route : null, ...( list ? { loop: list } : {} ), ...( hit ? { filter: hit } : {} ) } );
 					}
 					r.flatMap( ( x ) => x.unresolved ).forEach( ( u ) => gaps.push( gap( 'link', tagId( d, t ), `${ a.name }="${ a.value }" calls go() with ${ u }, not a static string` ) ) );
 				}
