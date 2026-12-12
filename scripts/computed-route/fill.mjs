@@ -76,6 +76,7 @@ import { stackOverlayLayers } from './lib/fill-overlay-stack.mjs';
 import { foldLinkRoot } from './lib/fill-link-root.mjs';
 import { insetEdgeBorder } from './lib/fill-edge-border.mjs';
 import { foldSpaceAfter } from './lib/fill-space-after.mjs';
+import { foldHostWrappers } from './lib/fill-host-wrappers.mjs';
 import { addDefectLooks } from './lib/fill-state-defect.mjs';
 import { draftDefectsFile, writeDraftDefects } from './lib/draft-defects-file.mjs';
 import { presetWrites, dropPresetMotion } from './lib/fill-preset.mjs';
@@ -287,6 +288,8 @@ export async function fillSurface( o ) {
 		insetEdgeBorder( reads, nodes ).forEach( ( line ) => log( `edge border: ${ line }` ) );
 		// A dissolved wrapper's top margin is the space after the block before it, read as that block's bottom margin.
 		foldSpaceAfter( reads, nodes ).forEach( ( line ) => log( `space after: ${ line }` ) );
+		// A split hero's dissolved grid and media wrappers are the hero's own columns, gaps and media box: read as the hero's reads.
+		foldHostWrappers( reads, nodes ).forEach( ( line ) => log( `host wrappers: ${ line }` ) );
 		// A child host read at the node's own element leaves the root's properties to the root's read.
 		dropSharedReads( reads, nodes ).forEach( ( line ) => log( `one box: ${ line }` ) );
 		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent } );

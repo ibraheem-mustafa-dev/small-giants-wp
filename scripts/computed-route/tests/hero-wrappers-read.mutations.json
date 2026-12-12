@@ -1,0 +1,16 @@
+[
+	{"file": "lib/skeleton-rules.mjs", "find": "&& ! underMedia( k ) && ! inTrail( k ) ).every(", "replace": "&& ! underMedia( k ) ).every(", "why": "the breadcrumb row outside the content div keeps it from being the content column (IN-173)"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const split = lays.hostLays ? splitWrappers(", "replace": "const split = false ? splitWrappers(", "why": "no hero is ever handed its grid or media wrapper"},
+	{"file": "lib/skeleton-hero-wrappers.mjs", "find": "if ( lays( up ) && m.blockKids( up )", "replace": "if ( m.blockKids( up )", "why": "a stacked hero's wrapper would be taken for the split's grid"},
+	{"file": "lib/skeleton-classify.mjs", "find": "...( r.heroWrapper ? { heroWrapper: r.heroWrapper } : {} ), ", "replace": "", "why": "the verdict's wrapper role never reaches the host, so nothing is handed to Fill"},
+	{"file": "lib/skeleton-write-slots.mjs", "find": "host.node.draftHostWrappers = { ...host.node.draftHostWrappers, [ r.heroWrapper ]: finder( e ), ...( mediaSlot ? { mediaSlot } : {} ) };", "replace": "", "why": "the hero is never given its wrappers"},
+	{"file": "lib/fill-skeleton.mjs", "find": "node.draftHostWrappers?.grid && rec.targets.push(", "replace": "false && rec.targets.push(", "why": "the grid wrapper is never read"},
+	{"file": "lib/fill-host-wrappers.mjs", "find": "\t\town.styles[ p ] = wrapper.styles[ p ];\n", "replace": "", "why": "the grid's columns, gap and alignment never become the hero's reads"},
+	{"file": "lib/fill-host-wrappers.mjs", "find": "/grid/.test( wrapper.styles.display ?? '' ) ? [ 'display' ] : []", "replace": "true ? [ 'display' ] : []", "why": "a flex wrapper would make the hero's own element a flex row"},
+	{"file": "lib/fill-host-wrappers.mjs", "find": "\tconst wrapper = reads.widths[ w ]?.[ id ];\n\tif ( ! drawn( own ) || ! drawn( wrapper ) ) {\n\t\treturn [];\n\t}\n\t// A wrapper laid out", "replace": "\tconst wrapper = reads.widths[ w ]?.[ id ];\n\tif ( ! own || ! wrapper ) {\n\t\treturn [];\n\t}\n\t// A wrapper laid out", "why": "a width the wrapper is not drawn at would overwrite the hero's own read"},
+	{"file": "lib/fill-host-wrappers.mjs", "find": "part.styles[ p ] = `${ round2( px( part.styles[ p ] ) + add ) }px`;", "replace": "part.styles[ p ] = `${ round2( add ) }px`;", "why": "the media wrapper's padding would replace the part's own instead of adding to it"},
+	{"file": "lib/fill-host-wrappers.mjs", "find": "undefined === declared?.[ partId ]?.[ p ] &&", "replace": "", "why": "a box size the media part declares itself would be replaced by the wrapper's"},
+	{"file": "lib/fill-host-wrappers.mjs", "find": "\t\trec.targets = rec.targets.filter( ( t ) => ! [ HOST_GRID_SLOT, HOST_MEDIA_SLOT ].includes( t.slot ) );\n", "replace": "", "why": "the wrapper targets would reach the resolver as unmapped elements"},
+	{"file": "lib/skeleton-paint-conservation.mjs", "find": "'draftSpaceAfter', 'draftHostWrappers' ].includes( k )", "replace": "'draftSpaceAfter' ].includes( k )", "why": "paint conservation would count the wrappers' paint as read"},
+	{"file": "lib/ledger-pairs.mjs", "find": "|| HOST_GRID_SLOT === t.slot || HOST_MEDIA_SLOT === t.slot ) {", "replace": ") {", "why": "the ledger would pair a live element at a slot that is no selector"}
+]

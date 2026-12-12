@@ -13,7 +13,7 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "m.words( k ) && ! isHeroMedia( k ) && ! underMedia( k ) ).every(",
+		"find": "m.words( k ) && ! isHeroMedia( k ) && ! underMedia( k ) && ! inTrail( k ) ).every(",
 		"replace": "m.words( k ) ).every(",
 		"why": "words under the media count, so no column holds them all"
 	},
@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "...lays, ...bandCap } )",
+		"find": "...lays, ...bandCap, ...wrapper } )",
 		"replace": "...lays } )",
 		"why": "the hero is never given the wrapper's cap as its content width, so the clone draws the hero at the theme width"
 	},

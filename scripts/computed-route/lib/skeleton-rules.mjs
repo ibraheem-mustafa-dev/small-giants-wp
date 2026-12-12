@@ -43,6 +43,8 @@ import { draftTokenLookup, handoffOf, resolvedOrRaw } from './draft-tokens.mjs';
 import { heroSplitOrder, heroMediaAlignment } from './skeleton-hero-order.mjs';
 import { behindContent, contentAnchor } from './skeleton-hero-background.mjs';
 import { heroCollage } from './skeleton-hero-collage.mjs';
+import { splitWrappers } from './skeleton-hero-wrappers.mjs';
+import { trailOf } from './skeleton-child-slots.mjs';
 import { tileCount, stripGap, squareTile, boxWidths } from './skeleton-tile-count.mjs';
 import { menuOfOpener } from './skeleton-mega-opener.mjs';
 import { splitLinkOf, sidesOf } from './skeleton-split-menu.mjs';
@@ -1975,7 +1977,17 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				return false;
 			};
 			const mine = new Set( desc( e ) );
-			const holdsContent = desc( heroEl ).filter( ( k ) => m.words( k ) && ! isHeroMedia( k ) && ! underMedia( k ) ).every( ( k ) => mine.has( k ) );
+			// The hero draws a breadcrumb trail of its own (an sgs/breadcrumbs block above its columns), so the trail's words are no content
+			// the column has to hold (lib/skeleton-child-slots.mjs::trailOf).
+			const inTrail = ( k ) => {
+				for ( let x = k; x && x !== heroEl; x = m.byKey[ x.parentKey ] ) {
+					if ( trailOf( x, m ) ) {
+						return true;
+					}
+				}
+				return false;
+			};
+			const holdsContent = desc( heroEl ).filter( ( k ) => m.words( k ) && ! isHeroMedia( k ) && ! underMedia( k ) && ! inTrail( k ) ).every( ( k ) => mine.has( k ) );
 			const column = kidsB.length > 1 && ! desc( e ).some( isHeroMedia ) && holdsContent && R.heroInner?.contentSetting ? { hostSetting: R.heroInner.contentSetting } : {};
 			// A wrapper holding the hero's picture is the split's media side, which the hero lays out itself (`hostLays`).
 			const lays = desc( e ).some( isHeroMedia ) ? { hostLays: hero.key } : {};
@@ -1987,7 +1999,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const capPx = band && lays.hostLays ? pxOf( declared( e, tokens )[ 'max-width' ] ) : null;
 			const d = declared( e, tokens );
 			const bandCap = null !== capPx && /\bauto\b/.test( `${ d.margin || '' } ${ d[ 'margin-inline' ] || '' } ${ d[ 'margin-left' ] || '' }` ) ? { decided: { [ band ]: { desktop: `${ capPx }px` } } } : {};
-			return ! m.words( e ) && kidsB.length && ! row ? v( 'heroInner', { action: 'unwrap', ...column, ...lays, ...bandCap } ) : null;
+			// The wrapper that lays the content column and the picture side by side is the split's grid, and the one holding the picture
+			// inside it the media wrapper: Fill reads both on the hero (rules.heroInner.mediaSetting; lib/skeleton-hero-wrappers.mjs).
+			const split = lays.hostLays ? splitWrappers( { hero: heroEl, m, desc, isMedia: isHeroMedia } ) : null;
+			const wrapper = split?.grid === e ? { heroWrapper: 'grid' } : split?.media === e ? { heroWrapper: 'media' } : {};
+			return ! m.words( e ) && kidsB.length && ! row ? v( 'heroInner', { action: 'unwrap', ...column, ...lays, ...bandCap, ...wrapper } ) : null;
 		},
 	];
 

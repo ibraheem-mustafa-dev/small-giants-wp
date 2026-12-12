@@ -852,6 +852,7 @@
 		"heroInner": {
 			"part": "split-media",
 			"contentSetting": "contentGap",
+			"mediaSetting": "splitPadding",
 			"hostBand": [ "max-width", "margin-auto" ],
 			"hostBandSetting": "contentWidth",
 			"frame": {

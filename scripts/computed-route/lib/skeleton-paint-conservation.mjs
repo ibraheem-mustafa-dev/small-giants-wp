@@ -226,8 +226,9 @@ export function namedReads( tree, elements = [] ) {
 			for ( const [ k, v ] of Object.entries( n ) ) {
 				// A product tile's `loopCell` names the cell its card is mounted in, where Fill looks for the cell's reveal mark and hover rule
 				// (lib/skeleton-propose.mjs); it reads none of the cell's paint. A `draftSpaceAfter` names the wrapper after the node
-				// only for the space between them (lib/fill-space-after.mjs), never its paint.
-				[ 'innerBlocks', 'attributes', 'draftFingerprint', 'name', 'loopCell', 'draftSpaceAfter' ].includes( k ) || find( v, BAND_KEY === k ? 'band' : 'full' );
+				// only for the space between them (lib/fill-space-after.mjs), never its paint; `draftHostWrappers` names a split hero's grid and
+				// media wrappers only for the layout the hero holds (lib/fill-host-wrappers.mjs), which their `host-layout` record already stands for.
+				[ 'innerBlocks', 'attributes', 'draftFingerprint', 'name', 'loopCell', 'draftSpaceAfter', 'draftHostWrappers' ].includes( k ) || find( v, BAND_KEY === k ? 'band' : 'full' );
 			}
 			// A Site Info row names its element with a selector (lib/skeleton-write-units.mjs, `siteInfoRow`), and its items with selectors inside it (`childRefs`).
 			const row = 'string' === typeof n.draftRef ? select( n.draftRef ) : null;

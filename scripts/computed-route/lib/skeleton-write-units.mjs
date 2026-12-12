@@ -401,7 +401,7 @@ export function makeUnits( ctx ) {
 		// that element as well, so the cap spans everything the box held (`sharesBox` marks the sanctioned pair).
 		const host = boxed ? ctx.nodeOfKey[ md.parent.key ] : null;
 		const shares = !! host && host !== node && capsWidth( md.parent );
-		host && host !== node && [ 'draftRef', 'draftFingerprint', 'draftSlots', 'draftBandWrappers', 'draftSpaceAfter' ].filter( ( k ) => ! shares || ! [ 'draftRef', 'draftFingerprint' ].includes( k ) ).forEach( ( k ) => delete host[ k ] );
+		host && host !== node && [ 'draftRef', 'draftFingerprint', 'draftSlots', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers' ].filter( ( k ) => ! shares || ! [ 'draftRef', 'draftFingerprint' ].includes( k ) ).forEach( ( k ) => delete host[ k ] );
 		shares && ( host.draftSharedBox = true );
 		const us = boxed && D.childSlots ? unitSlots( { cfg: D.childSlots, units: run.units.units, open: run.units.open, m, finder, settings: ctx.calSettings( D.block ), revealed: ctx.inventory?.revealed || [], attrs: ctx.calParts?.( D.block )?.pathAttrs ?? null } ) : null;
 		if ( us && Object.keys( us.slots ).length ) {

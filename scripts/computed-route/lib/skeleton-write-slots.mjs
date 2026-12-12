@@ -139,6 +139,13 @@ export function makeSlotRows( ctx ) {
 	function hostSlot( e, r ) {
 		const setting = r.hostSetting ?? R[ r.rule ]?.hostSetting;
 		const host = hosts.at( -1 );
+		// A split hero's grid wrapper and media wrapper (`heroWrapper`, lib/skeleton-hero-wrappers.mjs): the host names each as a draft
+		// element Fill reads for the layout it lays out itself (lib/fill-host-wrappers.mjs). The media wrapper also names the slot of the
+		// media part its box and padding fold onto (rules.heroInner.mediaSetting).
+		if ( r.heroWrapper && host?.node?.draftRef && host.block === R.hero?.block ) {
+			const mediaSlot = 'media' === r.heroWrapper ? calSettings( host.block )?.[ R.heroInner?.mediaSetting ]?.slot : null;
+			host.node.draftHostWrappers = { ...host.node.draftHostWrappers, [ r.heroWrapper ]: finder( e ), ...( mediaSlot ? { mediaSlot } : {} ) };
+		}
 		// A setting the wrapper's style stands for that the host decides (a mega panel's width cap and padding, per device; the verdict names the host in `hostLays`): the
 		// host node's `decided`, which Fill writes (lib/fill-resolve.mjs::fillContent).
 		// The verdict names the block it decides for (`hostLays`): the innermost host when that is it, else the node built for that

@@ -41,6 +41,10 @@ export { LINK_ROOT_SLOT };
 // The slot name of the dissolved wrapper right after a block (`draftSpaceAfter`): read as a target of its own, its distance below
 // the block folded into the block's bottom margin before anything is resolved (lib/fill-space-after.mjs).
 export const SPACE_AFTER_SLOT = '>space-after';
+// The slot names of a split hero's dissolved grid wrapper and media wrapper (`draftHostWrappers`): each read as a target of its own and
+// folded into the hero's own layout and media reads before anything is resolved (lib/fill-host-wrappers.mjs).
+export const HOST_GRID_SLOT = '>host-grid';
+export const HOST_MEDIA_SLOT = '>host-media';
 
 // The attribute Fill puts on a node's draft element while its slots resolve (scopeSelector names it).
 export const SCOPE_ATTR = 'data-fill-scope';
@@ -165,6 +169,10 @@ export function skeletonNodes( tree ) {
 			// The dissolved wrapper right after the block (`draftSpaceAfter`): read only for the space between the two
 			// (lib/fill-space-after.mjs). Its tpl finder names the element page-wide and marks no scope.
 			node.draftSpaceAfter && rec.targets.push( { id: `${ index }:${ SPACE_AFTER_SLOT }`, index, slot: SPACE_AFTER_SLOT, finder: node.draftSpaceAfter, scoped: true, state: null } );
+			// The split hero's dissolved grid and media wrappers (`draftHostWrappers`): read for the layout the hero lays out itself
+			// (lib/fill-host-wrappers.mjs). Each tpl finder names its element page-wide and marks no scope.
+			node.draftHostWrappers?.grid && rec.targets.push( { id: `${ index }:${ HOST_GRID_SLOT }`, index, slot: HOST_GRID_SLOT, finder: node.draftHostWrappers.grid, scoped: true, state: null } );
+			node.draftHostWrappers?.media && rec.targets.push( { id: `${ index }:${ HOST_MEDIA_SLOT }`, index, slot: HOST_MEDIA_SLOT, finder: node.draftHostWrappers.media, scoped: true, state: null } );
 		}
 		go( node.innerBlocks || [], index );
 	} );
@@ -303,6 +311,13 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftSpaceAfter && ( undefined === node.draftRef || finderProblem( node.draftSpaceAfter ) ) ) {
 			problems.push( `${ label } draftSpaceAfter must be one finder on a node with a draftRef` );
 		}
+		// `draftHostWrappers`: a split hero's dissolved grid wrapper and media wrapper (lib/skeleton-hero-wrappers.mjs), each an exact tpl
+		// finder, with the slot of the media part the media wrapper's box folds onto.
+		if ( undefined !== node.draftHostWrappers ) {
+			const w = node.draftHostWrappers;
+			const sound = w && 'object' === typeof w && ! Array.isArray( w ) && undefined !== node.draftRef && Object.keys( w ).every( ( k ) => [ 'grid', 'media', 'mediaSlot' ].includes( k ) ) && ( w.grid || w.media ) && [ 'grid', 'media' ].every( ( k ) => undefined === w[ k ] || 'tpl' === finderKind( w[ k ] ) ) && ( undefined === w.mediaSlot || ( isStr( w.mediaSlot ) && w.mediaSlot && w.media ) );
+			sound || problems.push( `${ label } draftHostWrappers must be { grid and/or media: an exact tpl finder, mediaSlot: the media part's slot, with media } on a node with a draftRef` );
+		}
 		// `draftSharedBox`: the node reads the same draft element as the one block inside it that stands for the element's items
 		// (lib/skeleton-write-units.mjs::buildAccordion); it is a flag on a node with a draftRef.
 		if ( undefined !== node.draftSharedBox && ( true !== node.draftSharedBox || undefined === node.draftRef ) ) {
@@ -359,7 +374,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftSpaceAfter', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 
 // The origin map of a skeleton: for every node whose draftRef is a tpl finder, { [cr-ref]: { tpl, fingerprint, slots } }
 // (slots: the slot path to the tpl key of each tpl slot finder). `refs[i]` is the cr-ref of node i (tree.mjs::refOf).
