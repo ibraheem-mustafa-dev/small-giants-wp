@@ -495,6 +495,33 @@ if ( $css_attrib_margin ) {
 }
 
 // ---------------------------------------------------------------------------
+// 8b. The decorative quote mark (quoteMarkGlyph): its colour, per-device size,
+// weight and font print on the mark's own selector; unset prints no element and no rule.
+// ---------------------------------------------------------------------------
+
+$mark_html  = '';
+$mark_glyph = is_string( $attributes['quoteMarkGlyph'] ?? null ) ? mb_substr( trim( sanitize_text_field( $attributes['quoteMarkGlyph'] ) ), 0, 8 ) : '';
+if ( '' !== $mark_glyph ) {
+	$mark_scope  = $root_sel . ' .wp-block-sgs-quote__mark';
+	$mark_colour = sgs_colour_value( is_string( $attributes['quoteMarkColour'] ?? null ) ? $attributes['quoteMarkColour'] : '' );
+	if ( '' !== $mark_colour ) {
+		$scoped_css[] = $mark_scope . '{color:' . $mark_colour . ';}';
+	}
+	$scoped_css[] = sgs_emit_responsive_css(
+		$mark_scope,
+		array(
+			array(
+				'value'        => $attributes['quoteMarkSize'] ?? null,
+				'css'          => 'font-size',
+				'unit_default' => 'px',
+			),
+		)
+	);
+	$scoped_css[] = sgs_typography_css_rule( $attributes, 'quoteMark', $mark_scope, '', false, false, sgs_object_attr_keys( $block ) );
+	$mark_html    = '<span class="wp-block-sgs-quote__mark" aria-hidden="true">' . esc_html( $mark_glyph ) . '</span>';
+}
+
+// ---------------------------------------------------------------------------
 // 9. Build the blockquote's interior HTML: InnerBlocks $content (body) +
 // the attribution element (if enabled + non-empty), as flat siblings.
 //
@@ -503,7 +530,7 @@ if ( $css_attrib_margin ) {
 // element carries NO inline style any more (contract §A) — only its class.
 // ---------------------------------------------------------------------------
 
-$blockquote_inner = $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WP core InnerBlocks output.
+$blockquote_inner = $mark_html . $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WP core InnerBlocks output.
 
 if ( $has_attribution ) {
 	$attrib_tag_escaped = tag_escape( $attrib_tag );

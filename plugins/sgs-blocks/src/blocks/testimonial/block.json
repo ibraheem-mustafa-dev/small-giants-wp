@@ -132,9 +132,11 @@
 					"prefix": "quoteMark",
 					"attrMap": {
 						"css:color": "quoteMarkColour",
-						"css:font-size": "quoteMarkSize"
+						"css:font-size": "quoteMarkSize",
+						"css:font-weight": "quoteMarkFontWeight",
+						"css:font-family": "quoteMarkFontFamily"
 					},
-					"_note": "A decorative opening quote glyph (aria-hidden) printed first inside the card, in flow, centred or aligned as the card's text is: quoteMarkGlyph is the glyph itself (free text, at most 8 characters, for example an opening curly quote), quoteMarkColour its colour and quoteMarkSize its size per device. It is a tall glyph in a short line (line-height 0.6, height 0.45em), so the quote sits close beneath it. Unset prints none."
+					"_note": "A decorative opening quote glyph (aria-hidden) printed first inside the card, in flow, centred or aligned as the card's text is: quoteMarkGlyph is the glyph itself (free text, at most 8 characters, for example an opening curly quote), quoteMarkColour its colour quoteMarkSize its size per device, and quoteMarkFontWeight and quoteMarkFontFamily its weight and font (unset: the mark takes the card's own). It is a tall glyph in a short line (line-height 0.6, height 0.45em), so the quote sits close beneath it. Unset prints none."
 				},
 				"quote-text": {
 					"text": true,
@@ -758,6 +760,16 @@
 		"quoteMarkSize": {
 			"type": "object",
 			"description": "Size of the quote mark, one CSS length per device (for example 60px). Unset takes the card's text size."
+		},
+		"quoteMarkFontWeight": {
+			"type": "string",
+			"default": "",
+			"description": "Weight of the quote mark (for example 800). Unset takes the card's own weight."
+		},
+		"quoteMarkFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "Font of the quote mark (a theme font slug). Unset takes the card's own font."
 		},
 		"_comment_wrapperAttrs": "WS-4 container wrapper (CONTENT kind): width/spacing only — mirrored verbatim from sgs/container block.json.",
 		"maxWidth": {

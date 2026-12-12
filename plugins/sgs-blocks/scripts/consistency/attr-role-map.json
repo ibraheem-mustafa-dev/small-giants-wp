@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14847,
+    "row_count": 14854,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -11014,6 +11014,11 @@
     "sgs/quote::margin": "layout",
     "sgs/quote::maxWidth": "layout",
     "sgs/quote::padding": "layout",
+    "sgs/quote::quoteMarkColour": "color",
+    "sgs/quote::quoteMarkFontFamily": "typography",
+    "sgs/quote::quoteMarkFontWeight": "typography",
+    "sgs/quote::quoteMarkGlyph": "text-content",
+    "sgs/quote::quoteMarkSize": "select-from-enum",
     "sgs/quote::sgsChildSizing": "layout",
     "sgs/quote::sgsChildWidth": "layout",
     "sgs/quote::sgsCollapseVisibility": "behaviour",
@@ -12222,6 +12227,8 @@
     "sgs/testimonial::quoteLinkUnderlineThickness": "typography",
     "sgs/testimonial::quoteMarginBottom": "layout",
     "sgs/testimonial::quoteMarkColour": "color",
+    "sgs/testimonial::quoteMarkFontFamily": "typography",
+    "sgs/testimonial::quoteMarkFontWeight": "typography",
     "sgs/testimonial::quoteMarkGlyph": "text-content",
     "sgs/testimonial::quoteMarkSize": "select-from-enum",
     "sgs/testimonial::quoteTextAlign": "typography",

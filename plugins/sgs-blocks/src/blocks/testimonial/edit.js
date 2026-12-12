@@ -62,6 +62,7 @@ import {
 } from '../../utils/rich-text-formats';
 
 import { cssLengthValue } from '../../utils/css-length';
+import { fontFamilyCssValue } from '../../utils/typography-preview';
 import { resolveTier } from '../../utils/responsive';
 import { composeShadow } from '../../utils/shadow-layers';
 import AuthoredText from '../../components/AuthoredText';
@@ -449,6 +450,8 @@ export default function Edit( {
 		quoteMarkGlyph,
 		quoteMarkColour,
 		quoteMarkSize,
+		quoteMarkFontWeight,
+		quoteMarkFontFamily,
 	} = attributes;
 
 	// Effective variant = this card's own explicit choice, else the parent
@@ -617,6 +620,8 @@ export default function Edit( {
 		...( quoteMarkColour && {
 			color: colourVar( quoteMarkColour ) || quoteMarkColour,
 		} ),
+		fontWeight: quoteMarkFontWeight || undefined,
+		fontFamily: fontFamilyCssValue( quoteMarkFontFamily ),
 		fontSize:
 			cssLengthValue(
 				resolveTier( quoteMarkSize, previewTier, '' ).value ?? ''
@@ -1489,6 +1494,16 @@ export default function Edit( {
 							/>
 						) }
 					</ResponsiveOverride>
+					<TypographyControls
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						prefix="quoteMark"
+						showSize={ false }
+						showWeight
+						showStyle={ false }
+						showLineHeight={ false }
+						showFontFamily
+					/>
 				</PanelBody>
 			</InspectorControls>
 

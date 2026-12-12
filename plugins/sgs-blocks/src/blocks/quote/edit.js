@@ -37,7 +37,12 @@ import {
 	InspectorControls,
 	RichText,
 } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
+import {
+	PanelBody,
+	SelectControl,
+	TextControl,
+	ToggleControl,
+} from '@wordpress/components';
 import {
 	ResponsiveControl,
 	ResponsiveOverride,
@@ -66,6 +71,7 @@ import {
 	sgsBorderPreview,
 } from '../../utils';
 import { cssLengthValue } from '../../utils/css-length';
+import { fontFamilyCssValue } from '../../utils/typography-preview';
 import { composeShadow } from '../../utils/shadow-layers';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 import { RICH_TEXT_BODY } from '../../utils/rich-text-formats';
@@ -204,6 +210,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		attribution,
 		attributionTag,
 		attributionEnabled,
+		quoteMarkGlyph,
+		quoteMarkColour,
+		quoteMarkSize,
+		quoteMarkFontWeight,
+		quoteMarkFontFamily,
 		attributionLinkColour,
 		attributionLinkColourHover,
 		attributionLinkColourGradient,
@@ -300,6 +311,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		} );
 
 	const attribStyle = buildAttribStyle( attributes, previewTier );
+
+	// The decorative quote mark: colour, per-device size, weight and font, as render.php prints them.
+	const markStyle = {
+		...( quoteMarkColour && {
+			color: colourVar( quoteMarkColour ) || quoteMarkColour,
+		} ),
+		fontSize:
+			cssLengthValue(
+				resolveTier( quoteMarkSize, previewTier, '' ).value ?? ''
+			) || undefined,
+		fontWeight: quoteMarkFontWeight || undefined,
+		fontFamily: fontFamilyCssValue( quoteMarkFontFamily ),
+	};
 
 	// attributionFontSize / attributionMarginTop are TIER OBJECTS as of Spec 35
 	// pass 3b (2026-08-11) — ONE attr each, holding {desktop,tablet,mobile}. The
@@ -439,6 +463,22 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						attributes,
 						setAttributes,
 					} ),
+					{
+						key: 'quote-mark',
+						label: __( 'Quote mark colour', 'sgs-blocks' ),
+						states: [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: quoteMarkColour,
+								onChange: ( val ) =>
+									setAttributes( {
+										quoteMarkColour: val ?? '',
+									} ),
+								linked: true,
+							},
+						],
+					},
 					{
 						key: 'attributionLinkColour',
 						label: __( 'Attribution link colour', 'sgs-blocks' ),
@@ -724,6 +764,52 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						</>
 					) }
 				</ToolsPanel>
+				<PanelBody
+					title={ __( 'Quote mark', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					<TextControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __( 'Quote mark glyph', 'sgs-blocks' ) }
+						help={ __(
+							'A decorative mark above the quote, for example an opening curly quote. Empty shows none. The colour is under Colour; the size, weight and font are below.',
+							'sgs-blocks'
+						) }
+						value={ quoteMarkGlyph ?? '' }
+						maxLength={ 8 }
+						onChange={ ( val ) =>
+							setAttributes( { quoteMarkGlyph: val } )
+						}
+					/>
+					<ResponsiveOverride
+						label={ __( 'Quote mark size', 'sgs-blocks' ) }
+						value={ quoteMarkSize }
+						onChange={ ( obj ) =>
+							setAttributes( { quoteMarkSize: obj } )
+						}
+					>
+						{ ( { ownValue, setOwnValue } ) => (
+							<SgsLengthControl
+								label={ __( 'Quote mark size', 'sgs-blocks' ) }
+								hideLabelFromVision
+								scale="font-size"
+								value={ ownValue || '' }
+								onChange={ ( v ) => setOwnValue( v || '' ) }
+							/>
+						) }
+					</ResponsiveOverride>
+					<TypographyControls
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						prefix="quoteMark"
+						showSize={ false }
+						showWeight
+						showStyle={ false }
+						showLineHeight={ false }
+						showFontFamily
+					/>
+				</PanelBody>
 			</InspectorControls>
 
 			{ /* ── Styles tab ─────────────────────────────────────────────── */ }
@@ -944,6 +1030,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			     Contract §B3: NO wrapper div — the merged block props spread straight
 			     onto the <blockquote>, which IS the block root. */ }
 			<blockquote { ...innerBlocksRest }>
+				{ quoteMarkGlyph && (
+					<span
+						className="wp-block-sgs-quote__mark"
+						style={ markStyle }
+						aria-hidden="true"
+					>
+						{ quoteMarkGlyph.trim().slice( 0, 8 ) }
+					</span>
+				) }
 				{ innerBlocksChildren }
 				{ attributionEnabled && (
 					<RichText

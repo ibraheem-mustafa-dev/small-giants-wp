@@ -748,6 +748,8 @@ if ( '' !== $sgs_tm_mark_glyph ) {
 			),
 		)
 	);
+	// The mark's own weight and font (quoteMarkFontWeight, quoteMarkFontFamily); unset prints neither, so the mark keeps the card's.
+	$scoped_css[]     = sgs_typography_css_rule( $attributes, 'quoteMark', $sgs_tm_mark_sel, '', false, false, sgs_object_attr_keys( $block ) );
 	$sgs_tm_mark_html = '<span class="sgs-testimonial__mark" aria-hidden="true">' . esc_html( $sgs_tm_mark_glyph ) . '</span>';
 }
 

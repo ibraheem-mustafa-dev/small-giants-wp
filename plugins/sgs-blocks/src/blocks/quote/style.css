@@ -26,6 +26,15 @@
 	font-style: normal;
 }
 
+/* The decorative quote mark (quoteMarkGlyph): a tall glyph in a short line, in flow before the body, so the body
+   sits close beneath it. It follows the quote's text alignment. */
+.wp-block-sgs-quote__mark {
+	display: block;
+	margin: 0;
+	height: 0.4333em;
+	line-height: 0.6;
+}
+
 /* Attribution slot — display block so it sits below the body. */
 .wp-block-sgs-quote__attribution {
 	display: block;

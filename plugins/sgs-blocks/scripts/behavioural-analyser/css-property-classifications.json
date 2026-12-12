@@ -32673,6 +32673,39 @@
     },
     {
       "slug": "sgs/quote",
+      "attr": "quoteMarkColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "quote-mark"
+      }
+    },
+    {
+      "slug": "sgs/quote",
+      "attr": "quoteMarkFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "quote-mark"
+      }
+    },
+    {
+      "slug": "sgs/quote",
+      "attr": "quoteMarkFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "quote-mark"
+      }
+    },
+    {
+      "slug": "sgs/quote",
+      "attr": "quoteMarkSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "quote-mark"
+      }
+    },
+    {
+      "slug": "sgs/quote",
       "attr": "textColourHover",
       "fields": {
         "css_property": "color",
@@ -35557,6 +35590,22 @@
       "fields": {
         "css_property": "color",
         "role": "color",
+        "css_element": "quote-mark"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "quoteMarkFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "quote-mark"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "quoteMarkFontWeight",
+      "fields": {
+        "css_property": "font-weight",
         "css_element": "quote-mark"
       }
     },
@@ -41895,7 +41944,8 @@
       "slug": "sgs/buybox",
       "attr": "galleryStickerBackgroundColour",
       "fields": {
-        "css_property": "background",
+        "css_property": "background-color",
+        "role": "color",
         "css_element": "gallery-sticker"
       }
     },
@@ -41958,6 +42008,180 @@
         "role": "color",
         "css_element": "gallery-thumb",
         "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "main-photo-frame",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "main-photo-frame",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBoxShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBoxShadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainBoxShadowColourHover",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_element": "main-photo-frame",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainHeight",
+      "fields": {
+        "css_property": "height",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainMaxHeight",
+      "fields": {
+        "css_property": "max-height",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainMaxWidth",
+      "fields": {
+        "css_property": "max-width",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainMinWidth",
+      "fields": {
+        "css_property": "min-width",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainRatio",
+      "fields": {
+        "css_property": "aspect-ratio",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainShape",
+      "fields": {
+        "css_property": "mask-image",
+        "css_element": "main-photo-frame"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "mainWidth",
+      "fields": {
+        "css_property": "width",
+        "css_element": "main-photo-frame"
       }
     },
     {
@@ -42038,10 +42262,27 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickPricedPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "pick-priced-pill"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickPricedRadius",
       "fields": {
         "css_property": "border-radius",
         "css_element": "pick-priced-pill"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickSelectedTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "pick-option"
       }
     },
     {
@@ -42199,6 +42440,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickerPillBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "picker-pill"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickerPillFontSize",
       "fields": {
         "css_property": "font-size",
@@ -42272,6 +42521,16 @@
       "attr": "pickerPillSelectedShadowColour",
       "fields": {
         "css_property": "box-shadow-color",
+        "css_element": "pick-pill-look",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickerPillSelectedTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
         "css_element": "pick-pill-look",
         "css_state": "current"
       }
@@ -52282,6 +52541,138 @@
       "fields": {
         "css_property": "border-width",
         "css_element": "row"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "thumb-image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "thumb-image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbHeight",
+      "fields": {
+        "css_property": "height",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbMaxHeight",
+      "fields": {
+        "css_property": "max-height",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbMaxWidth",
+      "fields": {
+        "css_property": "max-width",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbMinWidth",
+      "fields": {
+        "css_property": "min-width",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbRatio",
+      "fields": {
+        "css_property": "aspect-ratio",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbShape",
+      "fields": {
+        "css_property": "mask-image",
+        "css_element": "thumb-image"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "thumbWidth",
+      "fields": {
+        "css_property": "width",
+        "css_element": "thumb-image"
       }
     },
     {
