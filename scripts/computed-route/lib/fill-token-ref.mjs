@@ -20,6 +20,7 @@ import { toPx, parseColour, deltaE, COLOUR_DE } from './normalise.mjs';
 import { READ_EPSILON } from './css-equivalence/tolerance.mjs';
 import { readTokens } from './tokens.mjs';
 import { splitProperty } from './resolve.mjs';
+import { isWpStable, wpKebab } from './wp-slug.mjs';
 
 const SECTION_PROPS = [ 'padding-top', 'padding-bottom' ];
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -120,7 +121,7 @@ function sameValue( kind, snapshotValue, computed, fontPx ) {
 }
 
 // The reference of the token the element uses at each width: { widths: { width: ref }, rows }. A row per width says
-// `ref` (written), or `literal` with its reason. `declaredAt`: { width: declared text }; `draft`: { width: computed value }.
+// `ref` (written), `refused` (the snapshot's slug is one WordPress renames: lib/wp-slug.mjs) or `literal` with its reason. `declaredAt`: { width: declared text }; `draft`: { width: computed value }.
 export function traceRefs( { prop, draft, declaredAt, map, raw, fontPx = {} } ) {
 	const f = familyOfProp( prop );
 	const out = { family: f?.id ?? null, widths: {}, unset: {}, rows: [] };
@@ -155,6 +156,9 @@ export function traceRefs( { prop, draft, declaredAt, map, raw, fontPx = {} } ) 
 		const slug = f.preset ? slotOf( raw, f, token ) : token;
 		if ( null === slug ) {
 			row( 'literal', `no ${ f.id } preset slot carries ${ hit.token }`, hit.token );
+		} else if ( slug in have && ! isWpStable( slug ) ) {
+			// WordPress prints the variable under wpKebab(slug), so a reference by the stored slug would be undefined: the literal stays.
+			row( 'refused', `the snapshot's ${ f.id } entry ${ slug } is renamed by WordPress to ${ wpKebab( slug ) }, so a reference to it would print an undefined variable; the literal stays`, hit.token );
 		} else if ( ! ( slug in have ) ) {
 			row( 'literal', `the snapshot carries no ${ f.id } entry ${ slug }`, hit.token );
 		} else if ( ! sameValue( f.same, have[ slug ], draft[ w ], fontPx[ w ] || 16 ) ) {

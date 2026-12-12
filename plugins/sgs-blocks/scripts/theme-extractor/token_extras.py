@@ -23,10 +23,16 @@ from __future__ import annotations
 
 import pathlib
 import re
+import sys
 
 from colour import delta_e, parse_colour
 from palette_vocab import brand_colours, brand_row_pattern, trace_row
 import token_families
+
+_SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+from wp_slug import wp_kebab  # noqa: E402
 
 _HEX = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])")
 _BG_WORDS = {"bg", "background"}
@@ -119,7 +125,7 @@ def alt_colours(draft_dir, palette: list, census: dict, trace: list) -> list[dic
             if not uses:
                 continue
             held.append(hexv)
-            slug = f"custom-{hexv[1:].lower()}"
+            slug = wp_kebab(f"custom-{hexv[1:]}")  # WordPress's own form: custom-0-a-6-e-93
             entries.append({"slug": slug, "color": hexv, "name": f"Custom {hexv[1:]}", "_source": "declared"})
             trace_row(trace, "token", slug, f"README colour bullet lists it, the draft's code uses it {uses} time(s), no palette entry holds it",
                       hexv, _source="declared")

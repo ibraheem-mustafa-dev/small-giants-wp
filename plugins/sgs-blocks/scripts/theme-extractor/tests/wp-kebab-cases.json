@@ -1,0 +1,24 @@
+{
+  "_about": "WordPress's _wp_to_kebab_case output for each input (wp-includes/functions.php; the cases include the live-measured Indus colour slugs). Both ports, scripts/wp_slug.py and scripts/computed-route/lib/wp-slug.mjs, must reproduce every row.",
+  "cases": [
+    ["custom-0a6e93", "custom-0-a-6-e-93"],
+    ["custom-5e6873", "custom-5-e-6873"],
+    ["custom-dcebf1", "custom-dcebf-1"],
+    ["custom-mystery", "custom-mystery"],
+    ["custom-brand-blue", "custom-brand-blue"],
+    ["brand-gold", "brand-gold"],
+    ["primary", "primary"],
+    ["section-text", "section-text"],
+    ["2xl", "2-xl"],
+    ["x-large", "x-large"],
+    ["blue500", "blue-500"],
+    ["grey2", "grey-2"],
+    ["camelCase", "camel-case"],
+    ["White", "white"],
+    ["white black", "white-black"],
+    ["white+black", "white-black"],
+    ["white_black", "white-black"],
+    ["custom-12", "custom-12"],
+    ["custom-0-a-6-e-93", "custom-0-a-6-e-93"]
+  ]
+}

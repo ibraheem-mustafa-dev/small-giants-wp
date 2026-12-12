@@ -12,7 +12,9 @@ named or excluded):
   2. Contrast, at least 4.5:1 per snapshot, on that snapshot's own resolved hex values:
      `section-text` on `section`, `link` on `surface`, `link-hover` on `surface`.
      An unresolvable value is reported as a failure, never skipped.
-  3. Only the client's own presets are offered: `settings.color.defaultPalette`, `defaultGradients` and
+  3. No palette, font-family or font-size slug that WordPress renames (wp_slug.py::wp_kebab: `custom-0a6e93` is printed as
+     `--wp--preset--color--custom-0-a-6-e-93`, so a block naming the stored slug prints an undefined variable).
+  4. Only the client's own presets are offered: `settings.color.defaultPalette`, `defaultGradients` and
      `defaultDuotone` are `false` in every snapshot and in the framework file, so the editor never shows
      WordPress's demo colours, gradients or duotone filters beside the client's.
 
@@ -58,7 +60,7 @@ def evaluate(snapshot: dict, slugs: list[str]) -> dict:
     # a pair whose slug is missing is already reported under `missing`
     bad = [r for r in rows if r["status"] in ("low", "unresolvable")]
     return {"missing": missing, "invalid": roster.invalid_colour_roles(snapshot, slugs), "rows": rows, "bad": bad,
-            "shown": core_presets_shown(snapshot)}
+            "shown": core_presets_shown(snapshot), "renamed": roster.rewritten_preset_slugs(snapshot)}
 
 
 def scan(repo: Path) -> tuple[list[str], dict[str, dict]]:
@@ -68,7 +70,8 @@ def scan(repo: Path) -> tuple[list[str], dict[str, dict]]:
         label = path.parent.name
         out[label] = evaluate(json.loads(path.read_text(encoding="utf-8")), slugs)
     framework = json.loads(framework_file(repo).read_text(encoding="utf-8"))
-    out["(framework theme.json)"] = {"missing": [], "invalid": [], "rows": [], "bad": [], "shown": core_presets_shown(framework)}
+    out["(framework theme.json)"] = {"missing": [], "invalid": [], "rows": [], "bad": [], "shown": core_presets_shown(framework),
+                                     "renamed": roster.rewritten_preset_slugs(framework)}
     return slugs, out
 
 
@@ -100,6 +103,9 @@ def run_check(repo: Path) -> int:
             failures += 1
             print("  %s: missing roster slug `%s` (neither a palette entry nor a colourRoles key)" % (label, s))
         for problem in r["invalid"]:
+            failures += 1
+            print("  %s: %s" % (label, problem))
+        for problem in r["renamed"]:
             failures += 1
             print("  %s: %s" % (label, problem))
         for key in r["shown"]:
@@ -196,6 +202,11 @@ def run_self_test() -> int:
     assert_("a raw hex on a status role resolves", not raw_status["missing"] and not raw_status["invalid"])
     low_resolved = evaluate(shaded({**pointers, "link": "mist"}), slugs)
     assert_("a pair below 4.5:1 on the resolved shades FAILS", [r["fg"] for r in low_resolved["bad"]] == ["link"])
+    renamed = evaluate(snap(base + [("custom-0a6e93", "#0A6E93")]), slugs)
+    assert_("a palette slug WordPress renames FAILS and names its WordPress form",
+            len(renamed["renamed"]) == 1 and "custom-0-a-6-e-93" in renamed["renamed"][0])
+    stable = evaluate(snap(base + [("custom-0-a-6-e-93", "#0A6E93"), ("custom-mystery", "#7A3E9D")]), slugs)
+    assert_("slugs WordPress leaves unchanged pass", not stable["renamed"])
     own = evaluate(shaded({"link": "link"}, shades=(("link", "#0000AA"),)), ["link"])
     assert_("a role pointing at itself FAILS", any("points at itself" in p for p in own["invalid"]))
 

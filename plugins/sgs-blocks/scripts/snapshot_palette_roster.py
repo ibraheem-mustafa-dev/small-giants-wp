@@ -19,6 +19,8 @@ import json
 import re
 from pathlib import Path
 
+from wp_slug import rewritten_preset_slugs  # noqa: F401  (re-exported: the slug rule every snapshot gate shares)
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FRAMEWORK_THEME_JSON = REPO_ROOT / "theme" / "sgs-theme" / "theme.json"
 MIN_CONTRAST = 4.5

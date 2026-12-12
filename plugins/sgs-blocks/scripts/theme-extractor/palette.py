@@ -17,10 +17,16 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 from colour import parse_colour, dedupe, delta_e
 from roles import selector_role, _prop_family, infer_role
+
+_SCRIPTS = Path(__file__).resolve().parent.parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+from wp_slug import wp_kebab  # noqa: E402
 
 _STATE_RE = re.compile(r":(hover|focus|active|visited)")
 _COLOUR_PROPS = {"background", "background-color", "color", "border-color",
@@ -180,7 +186,7 @@ def build_palette(root_tokens: dict, base_rules: list, facts: dict, trace: list)
             # Keep the client colour's OWN draft-token name as the slug (NEVER a custom- prefix or a
             # dropped entry) so blocks that reference it by name resolve — the D318 pink regression
             # was `surface-pink` → `custom-surface-pink` breaking every block using --…--surface-pink.
-            slug = a["primary_name"]
+            slug = wp_kebab(a["primary_name"])  # a token named --blue500 keeps WordPress's own form, blue-500
             a["slug_reason"] = f"raw draft-token slug (usage role {a['role']} conf {a['conf']:.2f}, no baseline match)"
         slug_of[id(a["cluster"])] = slug
         slug_used.add(slug)

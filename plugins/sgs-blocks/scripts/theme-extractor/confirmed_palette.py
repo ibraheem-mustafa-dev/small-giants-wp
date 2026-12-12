@@ -32,8 +32,14 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+import sys
 
 from colour import DEDUP_DELTA_E, delta_e
+
+_SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+from wp_slug import is_stable, wp_kebab  # noqa: E402
 
 _CUSTOM_SLUG = re.compile(r"^custom-[a-z0-9]+(?:-[a-z0-9]+)*$")
 # Keys that mark a palette entry as an unconfirmed proposal (FR-33-5); a confirmed entry sheds them.
@@ -176,6 +182,9 @@ def confirmed_map(intake: dict, known_slugs, colours: dict | None = None) -> tup
             if slug not in known and not _CUSTOM_SLUG.match(slug):
                 raise ConfirmError(f"{token}: confirmed slug {slug!r} is neither a framework palette slug "
                                    "(theme/sgs-theme/theme.json) nor a custom-<name> slug")
+            if slug not in known and not is_stable(slug):
+                raise ConfirmError(f"{token}: confirmed slug {slug!r} is renamed by WordPress to {wp_kebab(slug)!r}, so the colour "
+                                   f"variable the blocks print for it would be undefined; mark role:{wp_kebab(slug)} instead")
             if slug in known and _alpha(hexv) != _alpha((colours or {}).get(slug)):
                 raise ConfirmError(f"{token}: {hexv} has alpha {_alpha(hexv)} but the framework slug {slug!r} has alpha "
                                    f"{_alpha((colours or {}).get(slug))}; a translucent colour fills a framework slug only at the "
@@ -197,12 +206,13 @@ def confirmed_map(intake: dict, known_slugs, colours: dict | None = None) -> tup
 
 def draft_custom_slugs(intake: dict) -> frozenset[str]:
     """The slugs this draft's tokens can be proposed under (``--brand-blue`` -> ``brand-blue``, the raw
-    token slug the extractor keeps for a client's own token, and ``custom-brand-blue``, intake's): the
+    token slug the extractor keeps for a client's own token, and ``custom-brand-blue``, intake's, each also in
+    WordPress's own kebab form, ``wp_slug.wp_kebab``): the
     only non-framework slugs the confirm step may drop."""
     rows = (intake.get("palette") or {}).get("rows") or []
     names = [r["token"].lstrip("-") for r in rows
              if isinstance(r, dict) and isinstance(r.get("token"), str) and r["token"].startswith("--")]
-    return frozenset([*names, *(f"custom-{n}" for n in names)])
+    return frozenset([*names, *(f"custom-{n}" for n in names), *(wp_kebab(n) for n in names), *(wp_kebab(f"custom-{n}") for n in names)])
 
 
 def _title(slug: str) -> str:

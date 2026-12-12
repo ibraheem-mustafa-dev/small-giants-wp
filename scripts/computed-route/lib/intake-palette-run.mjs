@@ -16,10 +16,13 @@ import { runIsolated } from './intake-process.mjs';
 import { pathsFor } from './intake-run.mjs';
 import { intoIntake } from './intake-palette-into.mjs';
 import { factTemplate } from './intake-review.mjs';
+import { assertWpStable } from './wp-slug.mjs';
 
 const WORKER = path.join( path.dirname( fileURLToPath( import.meta.url ) ), 'intake-run-worker.mjs' );
 // --into-intake: the proposal written into intake.json and review.md (lib/intake-palette-into.mjs::intoIntake).
 export function writeIntoIntake( at, out, say = () => {} ) {
+	// A role WordPress would rename prints an undefined colour variable: refused before anything is written.
+	assertWpStable( ( out.palette?.rows ?? [] ).flatMap( ( r ) => [ r.role, ...( r.roles ?? [] ) ] ), `${ out.client }: the palette proposal` );
 	const intake = fs.existsSync( at.intake ) ? JSON.parse( fs.readFileSync( at.intake, 'utf8' ) ) : null;
 	const reviewMd = fs.existsSync( at.review ) ? fs.readFileSync( at.review, 'utf8' ) : null;
 	const r = intoIntake( { intake, reviewMd, palette: out.palette, client: out.client, takenOn: out.takenOn, template: factTemplate( at.facts ) } );

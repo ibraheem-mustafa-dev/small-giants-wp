@@ -263,6 +263,12 @@ def roster_guard(snapshot: dict) -> list[str]:
     return missing
 
 
+def renamed_slug_guard(snapshot: dict) -> list[str]:
+    """Palette, font-family and font-size slugs WordPress would rename (wp_slug.py): the variable the blocks print for such a
+    slug is undefined, so a colour falls back to the inherited text. One message per slug, naming the form WordPress prints."""
+    return palette_roster.rewritten_preset_slugs(snapshot)
+
+
 def local_snapshot_path(client: str, target_domain: str) -> Path:
     """The snapshot this site ships: the target's own "snapshot" in deploy_common.TARGETS when the domain is a known
     target of this client (the file build-deploy.py ships), else the client's sites/<client>/theme-snapshot.json."""
@@ -1149,6 +1155,12 @@ def main() -> int:
               "and re-run; "
               "nothing was sent.",
               file=sys.stderr)
+        return 2
+    renamed_slugs = renamed_slug_guard(local)
+    if renamed_slugs:
+        print(f"[push-theme-snapshot] REFUSED: sites/{args.client}/theme-snapshot.json holds slug(s) WordPress renames: "
+              f"{'; '.join(renamed_slugs)}. Rename each to the form WordPress leaves unchanged (plugins/sgs-blocks/scripts/wp_slug.py::wp_kebab), "
+              "in the palette and in every block attribute that names it, and re-run; nothing was sent.", file=sys.stderr)
         return 2
     css_clash = layout_tokens.css_root_padding_overrides(local)
     if css_clash:

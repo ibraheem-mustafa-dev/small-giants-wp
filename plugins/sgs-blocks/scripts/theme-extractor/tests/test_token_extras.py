@@ -53,7 +53,7 @@ def test_draft_roles_are_produced(tmp_path):
     assert presets["card"] == "0 20px 34px -20px rgba(44,62,80,.55)" and presets["button"].startswith("0 8px")
     assert {"whisper", "soft", "diffuse"} <= set(presets)
     assert snap["settings"]["custom"]["selection"] == {"background": "var(--wp--preset--color--brand-gold)", "colour": "#1E2A3C"}
-    assert "custom-0a6e93" in [e["slug"] for e in snap["settings"]["color"]["palette"]]
+    assert "custom-0-a-6-e-93" in [e["slug"] for e in snap["settings"]["color"]["palette"]]
 
 
 def test_draft_without_them_changes_nothing(tmp_path):
@@ -71,7 +71,7 @@ def test_selection_needs_both_halves(tmp_path):
 def test_brand_colour_takes_no_palette_entry(tmp_path):
     snap, done = run(tmp_path, colours=":root{--brand-gold:#D8CA50;--social-linkedin:#0A66C2;--whatsapp-green:#25D366}")
     hexes = {e["color"].upper() for e in snap["settings"]["color"]["palette"]}
-    assert not hexes & {"#0A66C2", "#25D366"} and done["palette"] == ["custom-0a6e93"]
+    assert not hexes & {"#0A66C2", "#25D366"} and done["palette"] == ["custom-0-a-6-e-93"]
 
 
 def test_type_roles_reach_custom_with_their_tracking(tmp_path):

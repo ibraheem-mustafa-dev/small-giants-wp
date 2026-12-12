@@ -14,6 +14,7 @@ import { colourHex } from './tokens.mjs';
 import { usageRoles, isBorder, SATURATED_C } from './intake-palette-usage.mjs';
 import { declarations, declaredRoles } from './intake-palette-declared.mjs';
 import { paletteBrands, brandOfToken } from './brand-registry.mjs';
+import { wpKebab } from './wp-slug.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const THEME_JSON = path.resolve( HERE, '../../../theme/sgs-theme/theme.json' );
@@ -187,7 +188,9 @@ const MODIFIERS = /^(hover|dark|darker|deep|light|lighter|mid|pale|soft|active|f
 const SECOND = { surface: 'surface-alt', primary: 'accent' };
 const GROUND_ROLES = /^(surface|surface-alt|section|footer-bg|primary|accent|accent-light|success-light|error-light|info-light)$/;
 const wordsOf = ( name ) => name.replace( /^--/, '' ).toLowerCase().split( /[-_]+/ ).filter( Boolean );
-const custom = ( name ) => `custom-${ name.replace( /^--/, '' ) }`;
+// A one-off colour's slug is WordPress's own kebab form of `custom-<token name>` (lib/wp-slug.mjs), which WordPress leaves unchanged:
+// `--zeta-0a6e93` is `custom-zeta-0-a-6-e-93`, the name its `--wp--preset--color--` variable carries.
+const custom = ( name ) => wpKebab( `custom-${ name.replace( /^--/, '' ) }` );
 const r3 = ( n ) => Math.round( n * 1000 ) / 1000;
 
 // Brand families (names with brand/primary/secondary/accent, modifiers stripped), ranked by an explicit role word,
