@@ -214,7 +214,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	} ) ) ] ) );
 	const gapProp = {};
 	// The side margins the draft's box leaves room for (lib/fill-auto-centre.mjs): written as `auto` on the root, never settled as the used size.
-	const autoM = layer ? null : autoMargins( { st, rec, target, snaps } );
+	const autoM = layer ? null : autoMargins( { st, rec, target, snaps, cal } );
 	autoM && '' === target.slot && ( ( st.autoMargins ??= new Map() ).set( target.id, autoM ), ( st.autoHeld ??= new Map() ).set( target.id, { 'margin-left': new Set(), 'margin-right': new Set() } ) );
 	// Four equal corner radii are read as the one `border-radius` they make, unless the ledger decides one of the corners.
 	const radius = layer ? null : mergedRadius( allDrafts );

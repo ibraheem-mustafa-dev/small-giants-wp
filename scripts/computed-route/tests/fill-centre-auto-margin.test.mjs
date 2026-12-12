@@ -12,6 +12,7 @@ import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
+import { autoMargins } from '../lib/fill-auto-centre.mjs';
 
 const db = openDb();
 const snapshot = { palette: [], spacing: [], fontSizes: [] };
@@ -153,4 +154,22 @@ test( 'a page container the draft caps with max-width and centres: auto is writt
 	const r = runAt( { 375: { parent: { width: '375px' }, parentBox: { x: 0, y: 0, w: 375, h: 900 }, child: { width: '375px', 'max-width': '1240px' }, childBox: box( 0, 375 ), declared: { 'margin-left': 'auto', 'margin-right': 'auto' } }, 768: { parent: { width: '768px' }, parentBox: { x: 0, y: 0, w: 768, h: 900 }, child: { width: '768px' }, childBox: box( 0, 768 ), declared: { 'margin-left': 'auto', 'margin-right': 'auto' } }, 1440: { parent: { width: '1440px' }, parentBox: { x: 0, y: 0, w: 1440, h: 900 }, child: { width: '1240px', 'max-width': '1240px' }, childBox: box( 100, 1240 ), declared: { 'margin-left': 'auto', 'margin-right': 'auto' } } } );
 	assert.ok( isAuto( r.margin, 'desktop', 'left' ) && isAuto( r.margin, 'desktop', 'right' ), JSON.stringify( r.margin ) );
 	assert.deepEqual( [ tier( r.margin, 'mobile' ), tier( r.margin, 'tablet' ) ], [ {}, {} ], 'a box that fills the viewport has no tier of its own' );
+} );
+
+// A box the draft caps where the block's width cap centres it is placed by that setting's own place (lib/fill-capped-place.mjs::placeCapped,
+// tests/fill-capped-place.test.mjs), which answers centred, start and end from the same margins: no margin setting is written for it here.
+// The capped text box is the fill-capped-place fixture's (max-width 300px, margin-left auto, 75px of room at the start).
+test( 'a capped box under a centring width cap is left to the cap\'s place, and the same box with no such cap is not', () => {
+	const st = { nodes: [ { index: 0, parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, parent: 0, targets: [ { id: '1:', slot: '' } ] } ], reads: {
+		widths: Object.fromEntries( THREE.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: 1000, h: 400 }, styles: {} }, '1:': { rect: { x: 75, y: 0, w: 300, h: 40 }, styles: {} } } ] ) ),
+		declared: Object.fromEntries( THREE.map( ( w ) => [ w, { '1:': { 'max-width': '300px', 'margin-left': 'auto' } } ] ) ),
+	} };
+	const rec = { index: 1, parent: 0, targets: [ { id: '1:', slot: '' } ] };
+	const target = rec.targets[ 0 ];
+	const snaps = Object.fromEntries( THREE.map( ( w ) => [ w, { styles: {} } ] ) );
+	const cap = { settings: { maxWidth: { property: 'max-width', slot: '', slots: [ '' ], state: null, effects: [ '|margin' ] } } };
+	assert.deepEqual( [ ...autoMargins( { st, rec, target, snaps, cal: cap } )[ 'margin-left' ] ], [], 'the cap places it' );
+	assert.deepEqual( [ ...autoMargins( { st, rec, target, snaps, cal: { settings: {} } } )[ 'margin-left' ] ].sort( ( a, b ) => a - b ), [ 375, 768, 1440 ], 'no cap: the auto margin is written' );
+	const uncapped = { ...st, reads: { ...st.reads, declared: Object.fromEntries( THREE.map( ( w ) => [ w, { '1:': { 'margin-left': 'auto' } } ] ) ) } };
+	assert.equal( autoMargins( { st: uncapped, rec, target, snaps, cal: cap } )[ 'margin-left' ].size, 3, 'a cap that is not declared on the box leaves it' );
 } );

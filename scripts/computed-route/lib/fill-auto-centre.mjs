@@ -6,6 +6,7 @@
 // leaves room on the side the margin takes. The self-alignment's own row is settled once the margin sides that replace it
 // were held, so no residual rule repeats it.
 import { parentTarget } from './fill-inline-box.mjs';
+import { capCentres } from './cap-centres.mjs';
 
 // The free space (px) a margin must absorb before it is written: smaller offsets are sub-pixel layout.
 export const MIN_OFFSET = 2;
@@ -49,8 +50,10 @@ function room( st, rec, target, w ) {
 // The widths at which each side margin of a root element is `auto` and the box leaves room on that side:
 // { 'margin-left': Set(width), 'margin-right': Set(width), by: { width: { prop: 'justify-self'|'align-self'|null, place } } }.
 // A side is in the set by the draft's declared `auto` or by a self-alignment that centres (both sides) or ends (the start
-// side) the box in a grid or a flex column. `snaps`: the element's reads by width.
-export function autoMargins( { st, rec, target, snaps } ) {
+// side) the box in a grid or a flex column. `snaps`: the element's reads by width. A width where the draft caps the box and the
+// block's width cap centres it (`cal`) is left to that setting's own place (lib/fill-capped-place.mjs::placeCapped), which
+// answers centred, start and end from the same margins.
+export function autoMargins( { st, rec, target, snaps, cal = null } ) {
 	const out = { 'margin-left': new Set(), 'margin-right': new Set(), by: {} };
 	if ( '' !== target.slot ) {
 		return out;
@@ -62,6 +65,9 @@ export function autoMargins( { st, rec, target, snaps } ) {
 		}
 		const declared = st.reads.declared?.[ w ]?.[ target.id ] ?? {};
 		const styles = snaps[ w ]?.styles ?? {};
+		if ( capCentres( cal ) && ! [ '', 'none' ].includes( String( declared[ 'max-width' ] ?? '' ).trim() ) ) {
+			continue;
+		}
 		const sides = {};
 		for ( const [ prop, key ] of Object.entries( SIDE ) ) {
 			'auto' === declared[ prop ] && free[ key ] > MIN_OFFSET && ( sides[ prop ] = null );

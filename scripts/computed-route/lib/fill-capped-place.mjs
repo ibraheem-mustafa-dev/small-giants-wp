@@ -17,6 +17,7 @@
 // on the root whose values name the sides), else to the block's margin sides through the resolver; with neither it is an
 // unmapped row naming the cap, never a silent `equal`.
 import { blockSchema } from './resolve.mjs';
+import { centres } from './cap-centres.mjs';
 import { resolveProperty } from './fill-prop.mjs';
 import { elementContext } from './fill-held.mjs';
 import { apply, unmapped } from './fill-resolve-element.mjs';
@@ -27,8 +28,6 @@ const SIDES = [ 'margin-left', 'margin-right' ];
 const TOL = 1.5;
 const WORDS = { left: /^(?:left|start)$/, centre: /^cent(?:re|er)$/, right: /^(?:right|end)$/ };
 
-// Whether a written setting of the block's root switches side margins on beside what it was written for.
-const centres = ( c ) => !! c && /^max-width$/.test( String( c.property ) ) && ! c.state && ( c.slots || [ c.slot ] ).includes( '' ) && ( c.effects || [] ).some( ( e ) => /^\|margin(?:-inline)?$/.test( String( e ) ) );
 
 // Whether a parent display lays its children out as flex or grid items.
 export const laysOut = ( parentDisplay ) => /(?:flex|grid)$/.test( String( parentDisplay ?? '' ) );

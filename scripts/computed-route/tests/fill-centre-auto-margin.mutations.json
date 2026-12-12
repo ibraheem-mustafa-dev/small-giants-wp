@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/fill-auto-centre.mjs", "find": "if ( capCentres( cal ) && ! [ '', 'none' ].includes( String( declared[ 'max-width' ] ?? '' ).trim() ) ) {", "replace": "if ( false ) {", "why": "a capped box under a centring width cap takes an auto margin and the cap's own place is never asked" },
+	{ "file": "lib/fill-auto-centre.mjs", "find": "if ( capCentres( cal ) && ! [ '', 'none' ].includes( String( declared[ 'max-width' ] ?? '' ).trim() ) ) {", "replace": "if ( capCentres( cal ) ) {", "why": "a box with no declared cap of its own is skipped because the block has a cap setting" }
+]
