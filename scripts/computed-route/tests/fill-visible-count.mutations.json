@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/fill-visible-count.mjs",
-		"find": "c.rect.x >= s[ 0 ] - TOL && c.rect.x + c.rect.w <= s[ 1 ] + TOL",
+		"find": "boxOf( c ).x >= s[ 0 ] - TOL && boxOf( c ).x + boxOf( c ).w <= s[ 1 ] + TOL",
 		"replace": "true",
 		"why": "a swiped rail's cards past the track's edge count as visible"
 	},
@@ -55,13 +55,13 @@
 	},
 	{
 		"file": "lib/fill-visible-count.mjs",
-		"find": "! counted.some( ( k ) => over( k ) > Math.min( k.rect.w, c.rect.w ) / 2 ) && counted.push( c );",
+		"find": "! counted.some( ( k ) => over( k ) > Math.min( boxOf( k ).w, boxOf( c ).w ) / 2 ) && counted.push( c );",
 		"replace": "counted.push( c );",
 		"why": "cards stacked in one place each count"
 	},
 	{
 		"file": "lib/fill-visible-count.mjs",
-		"find": "> Math.min( k.rect.w, c.rect.w ) / 2 )",
+		"find": "> Math.min( boxOf( k ).w, boxOf( c ).w ) / 2 )",
 		"replace": "> 0 )",
 		"why": "a fanned deck's cards overlapping by a quarter count as one"
 	},

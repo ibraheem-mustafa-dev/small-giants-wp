@@ -21,6 +21,11 @@ export function countSettings( db, block, cal ) {
 		.map( ( attr ) => ( { attr, slot: cal.settings[ attr ].slot } ) );
 }
 
+// A card's box for judging where it sits: its layout box (`layoutRect`: the border box with transforms off,
+// lib/fill-read-collect.mjs::collectMany), else its painted box. A card the draft tilts paints a corner outside the place layout
+// gives it, and it is shown where layout puts it.
+const boxOf = ( c ) => c.layoutRect?.w > 0 ? c.layoutRect : c.rect;
+
 // A card the visitor cannot see though it has a box: at opacity 0 (a fade slider's resting cards) or visibility hidden.
 const unseen = ( c ) => 0 === c.view?.opacity || [ 'hidden', 'collapse' ].includes( c.view?.visibility );
 
@@ -36,8 +41,8 @@ const spanOf = ( r ) => {
 	return [ l, rt ];
 };
 
-// How many of `cards` (reads: { rect, inFlow, view }) a visitor sees side by side: the drawn, seen cards on the first card's
-// row (boxes overlapping by more than half its height) whose box lies, up to a tolerance, inside the span `track` shows
+// How many of `cards` (reads: { rect, layoutRect, inFlow, view }) a visitor sees side by side: the drawn, seen cards on the first
+// card's row (boxes overlapping by more than half its height) whose layout box lies, up to a tolerance, inside the span `track` shows
 // through, inside the card's own clipping ancestors and inside the page (a swipe track's cards past its edge, or peeking in at it, are not
 // visible); a card overlapping one already counted by more than half its width is the same place (a stacked fade slider's
 // cards). With no track box (or one with no width), the track span is not applied. 0 when no card is drawn or none lies
@@ -47,20 +52,20 @@ export function visibleCount( track, cards ) {
 	if ( ! drawn.length ) {
 		return 0;
 	}
-	const first = drawn[ 0 ].rect;
-	const row = drawn.filter( ( c ) => Math.min( first.y + first.h, c.rect.y + c.rect.h ) - Math.max( first.y, c.rect.y ) > first.h / 2 );
+	const first = boxOf( drawn[ 0 ] );
+	const row = drawn.filter( ( c ) => Math.min( first.y + first.h, boxOf( c ).y + boxOf( c ).h ) - Math.max( first.y, boxOf( c ).y ) > first.h / 2 );
 	const t = spanOf( track );
 	const spans = ( c ) => [ t, c.view?.clip ? [ c.view.clip.x, c.view.clip.x + c.view.clip.w ] : null, c.view?.page > 0 ? [ 0, c.view.page ] : null ].filter( Boolean );
-	const fits = ( c ) => spans( c ).every( ( s ) => c.rect.x >= s[ 0 ] - TOL && c.rect.x + c.rect.w <= s[ 1 ] + TOL );
+	const fits = ( c ) => spans( c ).every( ( s ) => boxOf( c ).x >= s[ 0 ] - TOL && boxOf( c ).x + boxOf( c ).w <= s[ 1 ] + TOL );
 	const counted = [];
 	for ( const c of row.filter( fits ) ) {
-		const over = ( k ) => Math.min( k.rect.x + k.rect.w, c.rect.x + c.rect.w ) - Math.max( k.rect.x, c.rect.x );
-		! counted.some( ( k ) => over( k ) > Math.min( k.rect.w, c.rect.w ) / 2 ) && counted.push( c );
+		const over = ( k ) => Math.min( boxOf( k ).x + boxOf( k ).w, boxOf( c ).x + boxOf( c ).w ) - Math.max( boxOf( k ).x, boxOf( c ).x );
+		! counted.some( ( k ) => over( k ) > Math.min( boxOf( k ).w, boxOf( c ).w ) / 2 ) && counted.push( c );
 	}
 	// A card wider than the span it shows through, and partly inside every span, still shows one card; cards that are only off
 	// a span (or behind one with no width) show none.
-	const partly = ( c ) => spans( c ).every( ( s ) => Math.min( c.rect.x + c.rect.w, s[ 1 ] ) - Math.max( c.rect.x, s[ 0 ] ) > 0 );
-	return counted.length || ( row.some( ( c ) => partly( c ) && spans( c ).some( ( s ) => c.rect.w > s[ 1 ] - s[ 0 ] + TOL ) ) ? 1 : 0 );
+	const partly = ( c ) => spans( c ).every( ( s ) => Math.min( boxOf( c ).x + boxOf( c ).w, s[ 1 ] ) - Math.max( boxOf( c ).x, s[ 0 ] ) > 0 );
+	return counted.length || ( row.some( ( c ) => partly( c ) && spans( c ).some( ( s ) => boxOf( c ).w > s[ 1 ] - s[ 0 ] + TOL ) ) ? 1 : 0 );
 }
 
 // Fill's pass for one node: decides and writes the node's count setting from the draft's render. Returns { attr } when a
