@@ -231,7 +231,7 @@ export function makeContent( ctx ) {
 	// declared style). Their formatting is the block's own typography, which Fill reads from the element painting the words, so it
 	// is neither markup nor a handover row (Bean, 2026-10-30). A link round every word stays a link: no text block links itself.
 	const wholeOf = ( e ) => {
-		const look = ( k ) => JSON.stringify( [ formatOfTag( k.tag ) ?? k.tag ] );
+		const look = ( k ) => JSON.stringify( [ formatOfTag( k.tag ) ?? k.tag, k.attrs?.href ?? '', declared( k ) ] );
 		const chains = [];
 		const walk = ( x, chain ) => {
 			m.words( x ) && chains.push( chain );
