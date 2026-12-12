@@ -729,17 +729,29 @@ foreach ( array(
 }
 // Lines between the items: the shared Separators setting, drawn by the items
 // (includes/helpers-separators-line-css.php). Rows only; `edges` boxes the list.
+// A dot list paints its round dot on the item's ::before, so the row divider moves to the item's ::after: on ::before the
+// divider would be the top border of the circle, where it is invisible.
+$sgs_ilist_separators_list = array(
+	'list'      => $sgs_ilist_list_sel,
+	'layout'    => 'line',
+	'item'      => $sgs_ilist_list_sel . ' > .sgs-icon-list__item',
+	'direction' => 'column',
+	'gap_expr'  => array( 'row' => $sgs_ilist_row_gap_set ? 'var(--sgs-icon-list-row-gap, var(--sgs-icon-list-gap, var(--wp--preset--spacing--20)))' : 'var(--sgs-icon-list-gap, var(--wp--preset--spacing--20))' ),
+);
+if ( '' !== $marker_dot_size ) {
+	$sgs_ilist_separators_list['pseudo'] = '::after';
+}
 $scoped_css[] = sgs_separators_css(
 	$attributes['separators'] ?? array(),
-	array(
-		'list'      => $sgs_ilist_list_sel,
-		'layout'    => 'line',
-		'item'      => $sgs_ilist_list_sel . ' > .sgs-icon-list__item',
-		'direction' => 'column',
-		'gap_expr'  => array( 'row' => $sgs_ilist_row_gap_set ? 'var(--sgs-icon-list-row-gap, var(--sgs-icon-list-gap, var(--wp--preset--spacing--20)))' : 'var(--sgs-icon-list-gap, var(--wp--preset--spacing--20))' ),
-	),
+	$sgs_ilist_separators_list,
 	sgs_separators_caps( 'sgs/icon-list' )
 );
+if ( '' !== $marker_dot_size ) {
+	// A dot list's text is a block, so a row is the item padding plus the text's own lines, as the draft's block-level item text
+	// is (an inline span leaves the item's own line height as a strut, taller than the text). Printed before the hover shift's
+	// inline-block, which the shift needs and so keeps.
+	$scoped_css[] = $text_sel . '{display:block;}';
+}
 $scoped_css[] = sgs_sibling_dim_css( $sgs_ilist_list_sel, '.sgs-icon-list__item', ' :is(.sgs-icon-list__text, .sgs-icon-list__item-link)', $attributes );
 $scoped_css[] = sgs_label_roll_css( $root_sel, ' .sgs-icon-list__item', '', $attributes );
 $sgs_ilist_text_shift = is_numeric( $attributes['itemTextShiftHover'] ?? null ) ? max( 0, min( 60, (int) $attributes['itemTextShiftHover'] ) ) : 0;
@@ -774,8 +786,10 @@ if ( 'numbered' === $marker_type ) {
 if ( '' !== $marker_dot_size ) {
 	$marker_dot_offset = '' !== $marker_dot_offset ? $marker_dot_offset : '1.25em';
 	$marker_dot_colour = '' !== trim( (string) $icon_colour ) ? sgs_colour_value( $icon_colour ) : 'currentColor';
-	$scoped_css[]      = $sgs_ilist_list_sel . '{padding-inline-start:' . $marker_dot_offset . ';}';
-	$scoped_css[]      = $sgs_ilist_list_sel . ' > .sgs-icon-list__item::before{width:' . $marker_dot_size . ';height:' . $marker_dot_size . ';background-color:' . $marker_dot_colour . ';inset-inline-start:calc(-1 * ' . $marker_dot_offset . ');top:calc(0.75em - ' . $marker_dot_size . ' / 2);}';
+	// The dot centres on the row's first line: its top starts at the item's own block padding (--sgs-ilist-item-pad, which
+	// style.css falls back to 0px for an unpadded list) and drops half a line.
+	$scoped_css[]      = $sgs_ilist_list_sel . '{padding-inline-start:' . $marker_dot_offset . ( '' !== $item_padding_block ? ';--sgs-ilist-item-pad:' . $item_padding_block : '' ) . ';}';
+	$scoped_css[]      = $sgs_ilist_list_sel . ' > .sgs-icon-list__item::before{width:' . $marker_dot_size . ';height:' . $marker_dot_size . ';background-color:' . $marker_dot_colour . ';inset-inline-start:calc(-1 * ' . $marker_dot_offset . ');top:calc(var(--sgs-ilist-item-pad, 0px) + 0.5lh - ' . $marker_dot_size . ' / 2);}';
 }
 // List columns, per device: the shared responsive emitter prints grid-template-columns (and display:grid) on the list.
 if ( ! empty( $attributes['listColumns'] ) && is_array( $attributes['listColumns'] ) ) {

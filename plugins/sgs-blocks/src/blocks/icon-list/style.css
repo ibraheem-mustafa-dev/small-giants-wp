@@ -63,7 +63,7 @@
 	height: var(--sgs-ilist-dot-size, 0.4em);
 	background-color: var(--sgs-ilist-dot-colour, currentColor);
 	inset-inline-start: calc(-1 * var(--sgs-ilist-dot-offset, 1.25em));
-	top: calc(0.75em - var(--sgs-ilist-dot-size, 0.4em) / 2);
+	top: calc(var(--sgs-ilist-item-pad, 0px) + 0.5lh - var(--sgs-ilist-dot-size, 0.4em) / 2);
 }
 
 /* Individual item */
