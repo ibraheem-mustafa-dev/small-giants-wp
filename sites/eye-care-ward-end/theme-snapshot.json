@@ -259,8 +259,8 @@
       "fontSizes": [
         {
           "slug": "small",
-          "name": "Size 9 5",
-          "size": "9.5px"
+          "name": "Size 13",
+          "size": "13px"
         },
         {
           "slug": "regular",
@@ -644,7 +644,7 @@
       },
       "presetTokens": {
         "fontSizes": {
-          "small": "size-9-5",
+          "small": "size-13",
           "regular": "text-base",
           "large": "size-17",
           "x-large": "size-display-22",
