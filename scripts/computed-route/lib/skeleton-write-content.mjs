@@ -7,6 +7,7 @@ import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
 import { LOGO_HANDOVER } from './skeleton-write-units.mjs';
 import { escText } from './skeleton-inline-flow.mjs';
+import { alignOwnWords } from './skeleton-text-anchors.mjs';
 import { FORMAT_TAG, formatOfTag, settingFormats } from './inline-text.mjs';
 import { REPO } from './skeleton-facts.mjs';
 import { handlerOf, linkWrite, nowhereRow, ownHandler } from './draft-link.mjs';
@@ -230,7 +231,7 @@ export function makeContent( ctx ) {
 	// declared style). Their formatting is the block's own typography, which Fill reads from the element painting the words, so it
 	// is neither markup nor a handover row (Bean, 2026-10-30). A link round every word stays a link: no text block links itself.
 	const wholeOf = ( e ) => {
-		const look = ( k ) => JSON.stringify( [ formatOfTag( k.tag ) ?? k.tag, k.attrs?.href ?? '', declared( k ) ] );
+		const look = ( k ) => JSON.stringify( [ formatOfTag( k.tag ) ?? k.tag ] );
 		const chains = [];
 		const walk = ( x, chain ) => {
 			m.words( x ) && chains.push( chain );
@@ -298,6 +299,8 @@ export function makeContent( ctx ) {
 			return '';
 		};
 		const renderAll = ( x, outer ) => render( x, topLevel( outer ), m.kids( x ) );
+		// The words a text part with a hole took when its element holds several texts (render), by part.
+		const ownText = new Map();
 		// `all`: every part of x, when `parts` is one run of them.
 		const render = ( x, parts, kids, all = parts ) => {
 			if ( parts.filter( ( q ) => q.tag ).length !== kids.length ) {
@@ -306,16 +309,19 @@ export function makeContent( ctx ) {
 			let out = '';
 			let at = 0;
 			let gap = false;
-			// Text the draft's code fills (`{{ s.h }}`) is the element's rendered words when it is the element's only text.
+			// Text the draft's code fills (`{{ s.h }}`) is the element's rendered words when it is the element's only text; among several
+			// texts, the words their literal texts leave (lib/skeleton-text-anchors.mjs).
 			const texts = all.filter( ( q ) => undefined !== q.text && q.text.trim() );
+			const held = texts.length > 1 && texts.some( ( q ) => /\{\{|\}\}/.test( q.text ) ) ? alignOwnWords( texts.map( ( q ) => q.text ), m.words( x ) ) : null;
 			for ( const part of parts ) {
 				if ( undefined !== part.text ) {
 					let text = decodeEntities( part.text );
 					if ( /\{\{|\}\}/.test( part.text ) ) {
-						if ( 1 !== texts.length ) {
+						if ( 1 !== texts.length && ! held ) {
 							return null;
 						}
-						text = ( /^\s/.test( part.text ) ? ' ' : '' ) + m.words( x ) + ( /\s$/.test( part.text ) ? ' ' : '' );
+						text = held ? held[ texts.indexOf( part ) ] : ( /^\s/.test( part.text ) ? ' ' : '' ) + m.words( x ) + ( /\s$/.test( part.text ) ? ' ' : '' );
+						held && ownText.set( part, text );
 						filled.push( part.text.replace( /\s+/g, ' ' ).trim() );
 					}
 					out = gap ? join( out, escText( text ) ) : out + escText( text );
@@ -370,7 +376,7 @@ export function makeContent( ctx ) {
 			return null === out.value ? inner : `<a href="${ esc( out.value ) }">${ inner }</a>`;
 		}
 		const lostRow = () => ( lost.length ? [ { owner: 'content-page', kind: 'text', detail: `${ to.block } ${ to.attr } holds ${ allowed.length ? `only ${ allowed.map( ( f ) => f.replace( /^\w+\//, '' ) ).join( ', ' ) }` : 'plain words only' }, so ${ lost.join( ', ' ) } in "${ words }" keep${ 1 === lost.length ? 's' : '' } only the words` } ] : [] );
-		return { render, renderAll, handover, filled, formats, lostRow };
+		return { render, renderAll, handover, filled, formats, lostRow, ownText };
 	}
 	// The row of a text holding words the draft's code fills.
 	const filledRow = ( e, words, filled ) => ( { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds words the draft's code fills (${ filled.join( ', ' ) }): its rendered words are written` } );
@@ -413,7 +419,7 @@ export function makeContent( ctx ) {
 			if ( null === html ) {
 				return null;
 			}
-			own += made.filled.length ? m.words( e ) : decodeEntities( r.parts.map( ( q ) => q.text ?? '' ).join( ' ' ) );
+			own += made.filled.length && ! made.ownText.size ? m.words( e ) : r.parts.map( ( q ) => made.ownText.get( q ) ?? decodeEntities( q.text ?? '' ) ).join( ' ' );
 			const text = html.replace( /\s+/g, ' ' ).replace( /^(?:\s|<br>)+|(?:\s|<br>)+$/g, '' );
 			Object.assign( r, { html: text, spaced: /^\s|\s$/.test( html ), filled: made.filled.length && r.kids.length ? [ filledRow( e, plain( text ), made.filled ) ] : [], handover: [ ...pieceRows( e, facts.decisions.structural?.inlineHeading || {}, plain( text ), r.kids, !! to.inRow ), ...made.handover, ...made.lostRow() ], formats: made.formats } );
 		}

@@ -1,0 +1,6 @@
+[
+	{"file": "lib/skeleton-write-content.mjs", "find": "texts.length > 1 && texts.some( ( q ) => /\\{\\{|\\}\\}/.test( q.text ) ) ? alignOwnWords(", "replace": "false ? alignOwnWords(", "why": "several own texts with a hole are never aligned, so the element falls back to its flat words"},
+	{"file": "lib/skeleton-write-content.mjs", "find": "made.filled.length && ! made.ownText.size ? m.words( e )", "replace": "made.filled.length ? m.words( e )", "why": "the words of an aligned element are counted as the whole rendered words in every run"},
+	{"file": "lib/skeleton-text-anchors.mjs", "find": "return '.*?';", "replace": "return '.*';", "why": "a hole takes as much as it can, so the next anchor loses its words"},
+	{"file": "lib/skeleton-text-anchors.mjs", "find": "HOLE.test( p ) ? `${ /^\\s/.test( p ) ? ' ' : '' }${ squash( hit[ i + 1 ] ) }${ /\\s$/.test( p ) ? ' ' : '' }` : decodeEntities( p )", "replace": "squash( hit[ i + 1 ] )", "why": "a literal part loses its spacing around the child"}
+]
