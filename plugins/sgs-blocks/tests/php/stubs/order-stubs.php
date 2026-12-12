@@ -91,6 +91,8 @@ function get_query_var( $k, $d = '' ) { return $GLOBALS['sgs_t']['query'][ $k ] 
 function absint( $v ) { return abs( (int) $v ); }
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
+// As core's wp_kses for an allowlist of attribute-free tags: any other tag is dropped, and an allowed tag loses its attributes.
+function wp_kses( $str, $allowed ) { return preg_replace( '/<(\/?)(' . implode( '|', array_map( 'preg_quote', array_keys( $allowed ) ) ) . ')\b[^>]*>/i', '<$1$2>', strip_tags( (string) $str, '<' . implode( '><', array_keys( $allowed ) ) . '>' ) ); }
 function sanitize_email( $s ) { return trim( (string) $s ); }
 function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); }
 function wp_unslash( $v ) { return $v; }

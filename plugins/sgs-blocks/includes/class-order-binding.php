@@ -27,6 +27,8 @@
  * `{fact:<name>}` in it is replaced by that fact, and the whole sentence is '' when any of them is empty, so a line
  * built from several facts shows nothing until every one is supplied.
  *
+ * A `format` keeps bare `<strong>` and `<em>` tags (the weight the draft gives the value) and drops every other tag.
+ *
  * The order is read the way WooCommerce's own order-confirmation blocks read it
  * (AbstractOrderConfirmationBlock::get_view_order_permissions): the order id from
  * the `order-received` query var, the `key` query argument checked with
@@ -89,7 +91,7 @@ final class Order_Binding {
 	 * The bound value, or null when the visitor may not see this order (the block then keeps its saved text).
 	 *
 	 * An optional `format` arg places the value inside a sentence: its first `%s` becomes the value, e.g.
-	 * `{"key":"number","format":"Thank you, order %s."}`. A format without `%s` is ignored. Each `{fact:<name>}` in the
+	 * `{"key":"number","format":"Thank you, order <strong>%s</strong>."}`. A format without `%s` is ignored. Each `{fact:<name>}` in the
 	 * format is replaced by that site-supplied fact; when any is empty the whole value is ''.
 	 *
 	 * @param mixed $source_args Binding args (`key`, optional `format`).
@@ -110,7 +112,7 @@ final class Order_Binding {
 		if ( '' === $value ) {
 			return '';
 		}
-		$format = isset( $source_args['format'] ) ? \sanitize_text_field( (string) $source_args['format'] ) : '';
+		$format = isset( $source_args['format'] ) ? self::sanitize_format( (string) $source_args['format'] ) : '';
 		$at     = '' !== $format ? \strpos( $format, '%s' ) : false;
 		if ( false === $at ) {
 			return $value;
@@ -119,6 +121,17 @@ final class Order_Binding {
 		$before = self::with_facts( \substr( $format, 0, $at ), $order );
 		$after  = self::with_facts( \substr( $format, $at + 2 ), $order );
 		return null === $before || null === $after ? '' : $before . $value . $after;
+	}
+
+	/**
+	 * A format as plain text with its bold and italic kept: only bare `<strong>` and `<em>` tags survive, with no attributes, and
+	 * every other tag is removed, so a draft's weight round a bound value is kept while nothing else can enter the sentence.
+	 *
+	 * @param string $format The binding's authored format.
+	 * @return string
+	 */
+	private static function sanitize_format( string $format ): string {
+		return \trim( (string) \preg_replace( '/[\r\n\t ]+/', ' ', \wp_kses( $format, array( 'strong' => array(), 'em' => array() ) ) ) );
 	}
 
 	/**

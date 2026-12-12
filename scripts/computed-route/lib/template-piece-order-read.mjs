@@ -177,7 +177,11 @@ export function holeValues( L, expr, loops = [] ) {
 
 // The text of a draft element's own source (its start tag to its end tag), with each hole kept as `{{ expr }}`; null when
 // the source cannot be found. The fact record's template number `n` is the start tag's place among the template's tags.
-export function sourceText( draft, el ) {
+// With `emphasis`, the bold and italic elements inside it (`b`, `strong`, `i`, `em`) stay as bare `<strong>` and `<em>` where the
+// draft has them, for a binding's format (a bound value keeps the weight the draft gives it); every other tag, and the element's own
+// tags, still read as a space.
+const EMPHASIS = { b: 'strong', strong: 'strong', i: 'em', em: 'em' };
+export function sourceText( draft, el, { emphasis = false } = {} ) {
 	const start = draft?.tags?.[ Number( el?.template?.n ) ];
 	if ( ! start || start.name.toLowerCase() !== String( el.template.tag || '' ).toLowerCase() ) {
 		return null;
@@ -194,6 +198,12 @@ export function sourceText( draft, el ) {
 		}
 		if ( depth <= 0 ) {
 			const html = draft.text.slice( start.index, re.lastIndex );
+			if ( emphasis ) {
+				const inner = html.slice( html.indexOf( '>' ) + 1, html.lastIndexOf( '</' ) );
+				// Each emphasis tag is held as a private-use mark while the other tags and the spacing are read, then written back bare.
+				const marked = inner.replace( /<(\/?)([a-zA-Z][\w-]*)\b[^>]*>/g, ( tag, close, name ) => ( EMPHASIS[ name.toLowerCase() ] ? `\uE000${ close }${ EMPHASIS[ name.toLowerCase() ] }\uE001` : ' ' ) );
+				return decodeEntities( marked ).replace( /\s+/g, ' ' ).replace( /\s+([.,;:!?])/g, '$1' ).replace( /\uE000(\/?)(\w+)\uE001/g, '<$1$2>' ).trim();
+			}
 			return decodeEntities( html.replace( /<[^>]*>/g, ' ' ) ).replace( /\s+/g, ' ' ).replace( /\s+([.,;:!?])/g, '$1' ).trim();
 		}
 	}

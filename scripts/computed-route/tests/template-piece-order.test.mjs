@@ -237,7 +237,7 @@ test( 'MUST FAIL: place puts one sgs/order-items in place of the lines and the t
 	assert.deepEqual( card.innerBlocks.map( ( n ) => n.name ), [ 'sgs/text', 'sgs/order-items' ] );
 	const bound = all.filter( ( x ) => x.n.attributes?.metadata?.bindings ).map( ( x ) => [ x.n.name, Object.entries( x.n.attributes.metadata.bindings ).map( ( [ a, b ] ) => `${ a }:${ b.source }:${ b.args.key }:${ b.args.format ?? '' }` )[ 0 ] ] );
 	assert.deepEqual( bound, [
-		[ 'sgs/text', 'text:sgs/order:number:Order %s. We emailed you.' ],
+		[ 'sgs/text', 'text:sgs/order:number:Order <strong>%s</strong>. We emailed you.' ],
 		[ 'sgs/text', 'text:sgs/order:total:You paid %s' ],
 		[ 'sgs/text', 'text:sgs/order:gift_to:Dear %s,' ],
 		[ 'sgs/text', 'text:sgs/order:gift_message:' ],
@@ -249,7 +249,8 @@ test( 'MUST FAIL: place puts one sgs/order-items in place of the lines and the t
 	// Negative control: the currency amount outside the order keeps its words and gets no binding or rule.
 	const free = all.find( ( x ) => /Free delivery/.test( x.n.attributes?.text || '' ) ).n;
 	assert.deepEqual( free.attributes, { text: 'Free delivery over £40.00' } );
-	assert.match( got.notes.join( '\n' ), /number in Page\/\d+ sat inside <b>/ );
+	// The bold the draft puts round the number stays in the format, so nothing is lost and no note says so.
+	assert.doesNotMatch( got.notes.join( '\n' ), /number in Page\/\d+ sat inside/ );
 	assert.equal( got.problems.filter( ( p ) => /bake\.date|chooses fixed words/.test( p ) ).length, 1 );
 	assert.match( got.notes.join( '\n' ), /\{\{ when \}\} \(Page\/\d+\) reads the order's bake\.date, which no key of sgs\/order holds: it keeps the draft's sample words \("Friday"\)/ );
 	assert.deepEqual( checkPieces( { key: 'order-confirmation', tree: got.tree, data } ), [] );
@@ -362,12 +363,12 @@ test( 'MUST FAIL: a value whose expression holds regular-expression characters i
 		const got = place( { key: 'order-confirmation', tree: plantedTree( record ), factRecord: record, rootComponent: 'Page', draft, db: fakeDb(), plugin: PLUGIN, orderFacts: FACTS }, { id: 'order-number', find: 'order-values' } );
 		assert.deepEqual( got.problems.filter( ( p ) => /\{\{ no|\{\{ \+no|\{\{ \(no/.test( p ) ), [], expr );
 		const bound = got.placed.find( ( p ) => 'number' === p.key );
-		assert.equal( bound?.format, 'Order %s. We emailed you.', expr );
+		assert.equal( bound?.format, 'Order <strong>%s</strong>. We emailed you.', expr );
 	}
 	// Negative control: a plain name binds as before, and a text whose braces do not hold the value is still refused.
 	const plain = plant();
 	const ok = place( { key: 'order-confirmation', tree: plantedTree( plain.record ), factRecord: plain.record, rootComponent: 'Page', draft: plain.draft, db: fakeDb(), plugin: PLUGIN, orderFacts: FACTS }, { id: 'order-number', find: 'order-values' } );
-	assert.equal( ok.placed.find( ( p ) => 'number' === p.key )?.format, 'Order %s. We emailed you.' );
+	assert.equal( ok.placed.find( ( p ) => 'number' === p.key )?.format, 'Order <strong>%s</strong>. We emailed you.' );
 	const other = plant( TEMPLATE.replace( '{{ no }}', '{{ no || \'\' }}' ), LOGIC, { ...SAMPLES, "no || ''": [ 'AB-1001' ] } );
 	const wrong = structuredClone( other.record );
 	Object.values( wrong.elements ).forEach( ( e ) => e.template.holes.forEach( ( h ) => "no || ''" === h.expr && ( h.expr = "no || 'x'" ) ) );
@@ -416,7 +417,7 @@ test( "Mama's confirmation: one sgs/order-items, the number, gift name, gift not
 	const s = JSON.stringify( got.tree );
 	assert.equal( ( s.match( /"name":"sgs\/order-items"/g ) || [] ).length, 1 );
 	const binds = got.placed.filter( ( p ) => p.key ).map( ( p ) => `${ p.block } ${ p.attribute } ${ p.key } ${ p.format ?? '' }`.trim() );
-	assert.deepEqual( binds, [ 'sgs/text text number Order %s. We’ve emailed your receipt, and you’ll get a tracking link as soon as it’s posted.', 'sgs/text text gift_to Dear %s,', 'sgs/text text gift_message', 'sgs/button url view_url' ] );
+	assert.deepEqual( binds, [ 'sgs/text text number Order <strong>%s</strong>. We’ve emailed your receipt, and you’ll get a tracking link as soon as it’s posted.', 'sgs/text text gift_to Dear %s,', 'sgs/text text gift_message', 'sgs/button url view_url' ] );
 	assert.deepEqual( got.placed.filter( ( p ) => p.rule ).map( ( p ) => `${ p.at } ${ p.rule }` ), [ 'Confirmation/42 order-has-gift', 'Confirmation/49 order-no-gift', 'Confirmation/55 order-owner', 'Confirmation/61 order-guest', 'Confirmation/14 order-viewable', 'Confirmation/57 order-account-created', 'Confirmation/57 order-account-existing', 'Confirmation/29 order-viewable', 'Confirmation/8 order-not-viewable', 'Confirmation/9 order-viewable', 'Confirmation/20 order-viewable' ] );
 	// The eyebrow chosen by createAccount stands once per phrase in the view-order card, each with its account rule (F-12).
 	const eyebrows = nodesIn( got.tree ).filter( ( n ) => 'Root/57#0' === n.draftRef?.tpl ).map( ( n ) => `${ n.name } ${ n.attributes.content } | ${ n.attributes.sgsConditionLoggedIn }` );
@@ -851,4 +852,42 @@ test( 'MUST FAIL: a step value with a key binds on its own step only, and a step
 	// Negative control: with only two steps built, the third step's value has no block and says so.
 	const short = place( { ...factCtx( planted ), tree: factTree( planted.record, 2 ) }, { id: 'order-number', find: 'order-values' } );
 	assert.match( short.problems.join( '\n' ), /\{\{ s\.d \}\} \(Page\/\d+, email\) is not in the skeleton: it is the step 2 of its loop, and the proposal holds no such step/ );
+} );
+
+// A value the draft sets in bold or italic keeps that look: the bound text's format carries the draft's emphasis round the value, so the number prints
+// in the weight the draft gives it (MM-147). The format is the draft's own words with the emphasis the draft places, never a fixed shape.
+const orderFormat = ( sentence ) => {
+	const { draft, record } = plant( TEMPLATE.replace( /<p>Order <b>\{\{ no \}\}<\/b>\. We emailed you\.<\/p>/, sentence ) );
+	const got = place( { key: 'order-confirmation', tree: plantedTree( record ), factRecord: record, rootComponent: 'Page', draft, db: fakeDb(), plugin: PLUGIN, orderFacts: FACTS }, { id: 'order-number', find: 'order-values' } );
+	return { format: got.placed.find( ( p ) => 'number' === p.key )?.format, notes: got.notes.join( '\n' ), problems: got.problems };
+};
+test( 'MUST FAIL: a bold or italic element round a bound value stays in the format, whichever tag the draft uses, and the words around it stay plain', () => {
+	for ( const [ open, close, tag ] of [ [ '<b>', '</b>', 'strong' ], [ '<strong>', '</strong>', 'strong' ], [ '<i>', '</i>', 'em' ], [ '<em class="x">', '</em>', 'em' ] ] ) {
+		const got = orderFormat( `<p>Order ${ open }{{ no }}${ close }. We emailed you.</p>` );
+		assert.equal( got.format, `Order <${ tag }>%s</${ tag }>. We emailed you.`, open );
+		assert.doesNotMatch( got.notes, /number in Page\/\d+ sat inside/, `${ open }: the look is kept, so nothing is lost`);
+	}
+	// A different sentence and a bold that does not touch the value: the draft's emphasis stays where the draft puts it.
+	assert.equal( orderFormat( '<p><b>Thanks!</b> Order {{ no }} is confirmed.</p>' ).format, '<strong>Thanks!</strong> Order %s is confirmed.' );
+	assert.equal( orderFormat( '<p>Order <b> {{ no }} </b>, keep it safe</p>' ).format, 'Order <strong> %s </strong>, keep it safe' );
+} );
+test( 'a bound value with no emphasis round it has a plain format, and a look other than bold or italic is still lost with a note', () => {
+	assert.equal( orderFormat( '<p>Order {{ no }}. We emailed you.</p>' ).format, 'Order %s. We emailed you.' );
+	const span = orderFormat( '<p>Order <span>{{ no }}</span>. We emailed you.</p>' );
+	assert.equal( span.format, 'Order %s. We emailed you.' );
+	assert.match( span.notes, /number in Page\/\d+ sat inside <span>/ );
+	// Bold inside another element: the bold stays, the other element's look is the one reported lost.
+	const both = orderFormat( '<p>Order <span><b>{{ no }}</b></span>. We emailed you.</p>' );
+	assert.equal( both.format, 'Order <strong>%s</strong>. We emailed you.' );
+	assert.match( both.notes, /number in Page\/\d+ sat inside <span>/ );
+	assert.doesNotMatch( both.notes, /<b>/ );
+} );
+test( 'sourceText keeps only the emphasis inside the element, as bare tags, and reads every other tag as a space', () => {
+	const { draft, record } = plant( TEMPLATE.replace( /<p>Order <b>\{\{ no \}\}<\/b>\. We emailed you\.<\/p>/, '<p><b class="k" style="color:red">Order</b> <a href="x"><i>{{ no }}</i></a>.</p>' ) );
+	const el = record.elements[ keyOf( record, 'p' ) ];
+	assert.equal( sourceText( draft, el, { emphasis: true } ), '<strong>Order</strong> <em>{{ no }}</em>.' );
+	assert.equal( sourceText( draft, el ), 'Order {{ no }}.' );
+	// The element's own tags are never emphasis in its own words: a bold element's words are not wrapped in bold again.
+	const bold = plant( TEMPLATE.replace( /<p>Order <b>\{\{ no \}\}<\/b>\. We emailed you\.<\/p>/, '<b>Order {{ no }}</b>' ) );
+	assert.equal( sourceText( bold.draft, bold.record.elements[ keyOf( bold.record, 'b' ) ], { emphasis: true } ), 'Order {{ no }}' );
 } );

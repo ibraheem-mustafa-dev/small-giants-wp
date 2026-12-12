@@ -14,12 +14,14 @@
 //     viewable rule on the draft's top-level blocks (placeAccess).
 // What cannot be done right is a problem row naming the draft element (a value no key fits, a block with no attribute a
 // binding can write, a branch the skeleton does not hold); what is lost on the way is a note (inline formatting a bound
-// plain value cannot keep). The tree comes in as a copy (lib/template-pieces.mjs::placePieces) and its nodes name
-// their draft element in `draftRef.tpl`.
+// value cannot keep: bold and italic stay in the format of a setting that holds them, anything else is lost). The tree comes in
+// as a copy (lib/template-pieces.mjs::placePieces) and its nodes name their draft element in `draftRef.tpl`.
 import { templateKeyOf } from './fact-key.mjs';
 import { openDb } from './db.mjs';
 import { draftOf, readOrder, sourceText } from './template-piece-order-read.mjs';
 import { decodeEntities } from './intake-ast.mjs';
+import { FORMAT_TAG, formatOfTag, settingFormats } from './inline-text.mjs';
+import { REPO } from './skeleton-facts.mjs';
 import { boundAttr, loadOrderFacts, orderFactsProblems, pluginFacts, ruleAttr, settingEnum, settingType } from './template-piece-order-plugin.mjs';
 
 // Every node of a tree with the list holding it and its ancestors: [ { node, list, up: [ node ] } ] in document order.
@@ -265,7 +267,9 @@ function placeValues( ctx, piece, r ) {
 			const existing = node.attributes?.metadata?.bindings?.[ attr ];
 			let format = null;
 			if ( 'text-content' === role ) {
-				const text = sourceText( draft, record[ holder ] );
+				// The bold and italic the draft puts round the words stay in the format where the setting holds them (core/bold, core/italic).
+				const marks = settingFormats( REPO, node.name, attr );
+				const text = sourceText( draft, record[ holder ], { emphasis: true } )?.replace( /<(\/?)(strong|em)>/g, ( tag, close, name ) => ( marks.some( ( f ) => FORMAT_TAG[ f ] === name ) ? tag : '' ) ) ?? null;
 				// A reference the draft writes as fixed words (`literal`, lib/template-piece-order-read.mjs::createdReference) is found as those words.
 				const escaped = h.expr.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
 				const hole = new RegExp( h.literal ? `(?<![\\w-])${ escaped }(?![\\w-])` : `\\{\\{\\s*${ escaped }\\s*\\}\\}` );
@@ -292,8 +296,11 @@ function placeValues( ctx, piece, r ) {
 			node.attributes = { ...( node.attributes || {} ), metadata: { ...( node.attributes?.metadata || {} ), bindings: { ...( node.attributes?.metadata?.bindings || {} ), [ attr ]: { source: plugin.source, args: { key: h.key, ...( format ? { format } : {} ) } } } } };
 			placed.push( { id: piece.id, block: node.name, at: holder, attribute: attr, key: h.key, ...( format ? { format } : {} ) } );
 			boundNodes.push( { node, holder } );
-			if ( holder !== h.el ) {
-				const tags = ancestorsOf( h.el ).slice( 0, ancestorsOf( h.el ).indexOf( holder ) ).map( ( k ) => `<${ record[ k ]?.template?.tag }>` );
+			// Bold and italic elements between the value and its block stay in the format where the setting holds those formats (the bound
+			// value keeps the draft's weight); any other element's look is lost.
+			const kept = settingFormats( REPO, node.name, attr );
+			const tags = ancestorsOf( h.el ).slice( 0, ancestorsOf( h.el ).indexOf( holder ) ).map( ( k ) => record[ k ]?.template?.tag ).filter( ( t ) => ! ( 'text-content' === role && kept.includes( formatOfTag( String( t ).toLowerCase() ) ) ) ).map( ( t ) => `<${ t }>` );
+			if ( holder !== h.el && tags.length ) {
 				notes.push( `the order's ${ h.key } in ${ holder } sat inside ${ tags.join( ' inside ' ) } (${ h.el }); a bound value is plain text, so that formatting is lost` );
 			}
 		}

@@ -59,6 +59,11 @@ ok( '4 Mill Lane, Leeds, LS1 2AB' === $get( 'billing_address' ), 'billing_addres
 ok( 'Sara Khan' === $get( 'billing_name' ), 'billing_name is who paid' );
 ok( '07700 900123' === $get( 'phone' ), 'phone is the billing phone' );
 ok( 'Card ending 4242' === $get( 'payment_method' ), 'payment_method is the payment method title as plain text' );
+ok( 'Order <strong>726</strong>. Sent <em>today</em>' === $get( 'number', array( 'format' => 'Order <strong>%s</strong>. Sent <em>today</em>' ) ), 'a format keeps its bold and italic round the value' );
+ok( 'Order <strong>726</strong>.' === $get( 'number', array( 'format' => 'Order <strong onclick="x()" class="y">%s</strong><img src=x onerror=y>.' ) ), 'a format loses every attribute and every tag other than strong and em' );
+ok( false === strpos( (string) $get( 'number', array( 'format' => '<script>alert(1)</script>%s' ) ), '<' ), 'a script tag in a format never reaches the output as a tag' );
+ok( 'Order 726 <a href="https://x.test">here</a>' !== $get( 'number', array( 'format' => 'Order %s <a href="https://x.test">here</a>' ) ) && 'Order 726 here' === $get( 'number', array( 'format' => 'Order %s <a href="https://x.test">here</a>' ) ), 'a link in a format is removed, its words stay' );
+ok( 'Order <strong>726</strong>' === $get( 'number', array( 'format' => "Order\n <strong>%s</strong>" ) ), 'a format has its line breaks collapsed' );
 ok( 'Delivering to Aisha Khan' === $get( 'shipping_name', array( 'format' => 'Delivering to %s' ) ), 'the format arg wraps an address key' );
 
 sgs_t_order( array( 'needs_shipping' => false ) + $base );
