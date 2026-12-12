@@ -55,6 +55,7 @@ export default function DropdownSettingsPanel( {
 	megaAlign,
 	submenuCaret,
 	submenuCaretSize,
+	submenuCaretStrokeWidth,
 	submenuCaretOpacity,
 	submenuCaretOpacityHover,
 	submenuCaretGap,
@@ -226,6 +227,21 @@ export default function DropdownSettingsPanel( {
 							}
 							help={ __(
 								"Empty rides the item's own font size.",
+								'sgs-blocks'
+							) }
+							units={ [ { value: 'px', label: 'px' } ] }
+							presets={ false }
+						/>
+						<SgsLengthControl
+							label={ __( 'Arrow line width', 'sgs-blocks' ) }
+							value={ submenuCaretStrokeWidth || '' }
+							onChange={ ( value ) =>
+								setAttributes( {
+									submenuCaretStrokeWidth: value || '',
+								} )
+							}
+							help={ __(
+								'The painted width of the arrow’s line, whatever its size. Empty keeps the arrow’s own line.',
 								'sgs-blocks'
 							) }
 							units={ [ { value: 'px', label: 'px' } ] }

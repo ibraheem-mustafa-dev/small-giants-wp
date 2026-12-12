@@ -1098,6 +1098,11 @@
 			"default": "",
 			"description": "I-B6 (U-18). A CSS length overriding the caret glyph's width/height, which otherwise rides `1em` off the item's own font-size (nav-menu-submenu-link-css.php). Empty keeps that `1em` default."
 		},
+		"submenuCaretStrokeWidth": {
+			"type": "string",
+			"default": "",
+			"description": "A CSS length (px) for the caret glyph's line width as painted: the strokes keep this width whatever the glyph's size. Empty keeps the glyph's own stroke (a 2-unit Lucide line scaled with the caret size)."
+		},
 		"submenuCaretOpacity": {
 			"type": "number",
 			"description": "I-B6 (U-18). Resting opacity (0 to 1) of the caret glyph, independent of the item's own itemOpacity. No default -- unset emits no opacity rule (fully opaque)."

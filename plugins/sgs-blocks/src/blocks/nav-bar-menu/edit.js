@@ -174,6 +174,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		megaAlign,
 		submenuCaret,
 		submenuCaretSize,
+		submenuCaretStrokeWidth,
 		submenuCaretOpacity,
 		submenuCaretOpacityHover,
 		submenuCaretGap,
@@ -746,6 +747,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					megaAlign={ megaAlign }
 					submenuCaret={ submenuCaret }
 					submenuCaretSize={ submenuCaretSize }
+					submenuCaretStrokeWidth={ submenuCaretStrokeWidth }
 					submenuCaretOpacity={ submenuCaretOpacity }
 					submenuCaretOpacityHover={ submenuCaretOpacityHover }
 					submenuCaretGap={ submenuCaretGap }

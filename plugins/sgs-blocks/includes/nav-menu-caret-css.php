@@ -3,8 +3,8 @@
  * SGS Nav Bar Menu — dropdown/mega caret glyph controls (U-18 gap I-B6).
  *
  * `submenuCaret` (existing) is a pure boolean show/hide. This file adds the
- * caret's own SIZE, resting/hover OPACITY, the GAP between it and the item
- * label, and the timing of its 180-degree open turn.
+ * caret's own SIZE, its line (stroke) WIDTH, resting/hover OPACITY, the GAP
+ * between it and the item label, and the timing of its 180-degree open turn.
  *
  * The turn itself is emitted elsewhere (nav-menu-submenu-css.php:
  * `[aria-expanded="true"] .{bem}__caret{transform:rotate(180deg)}`) with no
@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'sgs_nav_menu_caret_css' ) ) {
 	/**
-	 * Build the caret's size/opacity/gap/turn-timing CSS fragment.
+	 * Build the caret's size/stroke-width/opacity/gap/turn-timing CSS fragment.
 	 *
 	 * @param string $uid_sel    This instance's CSS scope selector (`.{uid}`).
 	 * @param string $bem_root   `sgs-nav-bar-menu` or `sgs-nav-drawer-menu`.
@@ -51,6 +51,14 @@ if ( ! function_exists( 'sgs_nav_menu_caret_css' ) ) {
 			$css .= $caret_svg_sel . '{width:' . $size . ';height:' . $size . ';}';
 			// The split item's sub-toggle hit area fits the toggle's own box once a caret size is set.
 			$css .= $uid_sel . '{--sgs-nav-caret-tap-min:0px;}';
+		}
+
+		// Line width — a rendered length: the glyph's strokes keep their pixel width whatever the glyph's viewBox
+		// and size, so the width set is the width painted. Unset keeps the glyph's own stroke.
+		$stroke = sgs_css_single_length_value( $attributes['submenuCaretStrokeWidth'] ?? '' );
+		if ( '' !== $stroke ) {
+			$css .= $caret_svg_sel . '{stroke-width:' . $stroke . ';}';
+			$css .= $caret_svg_sel . ' *{stroke-width:inherit;vector-effect:non-scaling-stroke;}';
 		}
 
 		// Gap from the label — on `.{bem}__link`, which the caret's label

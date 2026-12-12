@@ -911,6 +911,11 @@
 			"default": "",
 			"description": "A CSS length overriding the accordion expander glyph's width/height, which otherwise rides `1em` off the row's own font-size. Empty keeps that default."
 		},
+		"submenuCaretStrokeWidth": {
+			"type": "string",
+			"default": "",
+			"description": "A CSS length (px) for the expander glyph's line width as painted: the strokes keep this width whatever the glyph's size. Empty keeps the glyph's own stroke."
+		},
 		"submenuCaretGap": {
 			"type": "string",
 			"default": "",

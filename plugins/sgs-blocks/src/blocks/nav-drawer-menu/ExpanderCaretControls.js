@@ -6,8 +6,8 @@ import { SgsLengthControl } from '../../components';
 /**
  * SGS Nav Drawer Menu (sgs/nav-drawer-menu) — the accordion expander's
  * caret styling, mounted inside `RowExtrasPanel` beside the expander icon and
- * its open turn. The same seven attributes `sgs/nav-bar-menu` uses for its
- * dropdown arrow (size, gap, resting and hover opacity, turn time and curve),
+ * its open turn. The same eight attributes `sgs/nav-bar-menu` uses for its
+ * dropdown arrow (size, line width, gap, resting and hover opacity, turn time and curve),
  * painted onto `.sgs-nav-drawer-menu__caret` by
  * `includes/nav-menu-caret-css.php::sgs_nav_menu_caret_css`.
  *
@@ -21,6 +21,7 @@ import { SgsLengthControl } from '../../components';
 export default function ExpanderCaretControls( { attributes, setAttributes } ) {
 	const {
 		submenuCaretSize,
+		submenuCaretStrokeWidth,
 		submenuCaretGap,
 		submenuCaretOpacity,
 		submenuCaretOpacityHover,
@@ -40,6 +41,19 @@ export default function ExpanderCaretControls( { attributes, setAttributes } ) {
 				}
 				help={ __(
 					'Empty rides the row’s own font size.',
+					'sgs-blocks'
+				) }
+				units={ [ { value: 'px', label: 'px' } ] }
+				presets={ false }
+			/>
+			<SgsLengthControl
+				label={ __( 'Expander line width', 'sgs-blocks' ) }
+				value={ submenuCaretStrokeWidth || '' }
+				onChange={ ( value ) =>
+					setAttributes( { submenuCaretStrokeWidth: value || '' } )
+				}
+				help={ __(
+					'The painted width of the expander’s line, whatever its size. Empty keeps the expander’s own line.',
 					'sgs-blocks'
 				) }
 				units={ [ { value: 'px', label: 'px' } ] }

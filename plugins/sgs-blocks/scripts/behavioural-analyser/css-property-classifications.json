@@ -24327,6 +24327,13 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "submenuCaretStrokeWidth",
+      "fields": {
+        "css_property": "stroke-width"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "submenuColourGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -25613,6 +25620,13 @@
       "fields": {
         "css_property": "gap,padding-inline",
         "css_layer": "GRID"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "submenuCaretStrokeWidth",
+      "fields": {
+        "css_property": "stroke-width"
       }
     },
     {
