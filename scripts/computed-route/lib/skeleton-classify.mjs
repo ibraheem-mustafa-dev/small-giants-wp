@@ -76,6 +76,35 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 	const { composition, capsOf, tagMap, decisions } = facts;
 	const minLinks = decisions.structural?.linkList?.minLinks ?? 2;
 	const textBlock = tagMap.p?.core_block_slug || null;
+
+	// Whether an element of words is a flex or grid box that centres them, and the evidence (decisions structural.centredBox): its
+	// inline style states a centring (align-items, justify-content, place-items or place-content: center), or its content box is
+	// at least `minLines` lines of its own text tall at some width (the box is larger than its words, which only a layout
+	// setting places). Null for any other element.
+	const centredBox = ( e ) => {
+		const CB = decisions.structural?.centredBox;
+		if ( ! CB || ! [ e.display, ...Object.values( e.displayAt || {} ) ].some( ( d ) => CB.boxDisplays.includes( d ) ) ) {
+			return null;
+		}
+		const style = declared( e );
+		const said = CB.centreProps.find( ( p ) => /^center(?:\s+center)?$/.test( String( style[ p ] ?? '' ).trim() ) );
+		if ( said ) {
+			return `${ said }: center is declared on the element`;
+		}
+		for ( const [ w, r ] of Object.entries( e.resolved || {} ) ) {
+			const h = e.box?.[ w ]?.h ?? pxOf( r?.height );
+			const fs = pxOf( r?.[ 'font-size' ] );
+			if ( null === h || null === fs ) {
+				continue;
+			}
+			const inset = [ 'padding-top', 'padding-bottom', 'border-top-width', 'border-bottom-width' ].reduce( ( n, p ) => n + ( pxOf( r[ p ] ) ?? 0 ), 0 );
+			const lh = pxOf( r[ 'line-height' ] ) ?? ( Number.isFinite( Number( r[ 'line-height' ] ) ) ? Number( r[ 'line-height' ] ) * fs : CB.normalLineHeight * fs );
+			if ( h - inset >= CB.minLines * lh ) {
+				return `its ${ Math.round( h - inset ) }px box at ${ w }px is ${ Math.round( ( h - inset ) / lh * 10 ) / 10 } lines of its text tall`;
+			}
+		}
+		return null;
+	};
 	const sectionRoots = Object.values( composition ).filter( ( r ) => 'section-root' === r.composition_role );
 
 	// Brand-registry hits for an element: which brand's address it links to, which placeholder it is bound to, its label.
@@ -372,7 +401,16 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 			const cl = decisions.structural.columnLabel;
 			add( C, cl.block, 'decision', W.decision, `decisions: column label (${ cl.reason })` );
 		}
-		if ( words && textBlock && ! own ) {
+		// Words in a flex or grid box that centres them (a numbered circle, a badge) are a wrapper holding one text block: the text
+		// block has no align-items or justify-content setting, so the words would sit at the box's top left (decisions structural.centredBox).
+		const centred = words && textBlock && ! own ? centredBox( e ) : null;
+		if ( centred ) {
+			const CB = decisions.structural.centredBox;
+			for ( const w of facts.wrapperShells ) {
+				add( C, w, 'db', W.composition, `block_composition: ${ w } is a wrapper-shell: it centres words through its layout settings` );
+				add( C, w, 'decision', W.decision, `decisions: centred box (${ CB.reason }): ${ centred }` );
+			}
+		} else if ( words && textBlock && ! own ) {
 			add( C, textBlock, 'db', W.tag * 0.5, `html_tag_to_core_block: p -> ${ textBlock }: the generic block for words in a ${ e.tag }` );
 			if ( 1 === Object.keys( C ).length && bodyText( e, parentBlock ) ) {
 				add( C, textBlock, 'db', W.capability, `block_composition: ${ parentBlock } is a wrapper-shell, so the words are its content; ${ textBlock } is a leaf (block_capabilities: text, body)` );

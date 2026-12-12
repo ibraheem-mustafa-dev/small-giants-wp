@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "if ( ! CB || ! [ e.display, ...Object.values( e.displayAt || {} ) ].some( ( d ) => CB.boxDisplays.includes( d ) ) ) {",
+		"replace": "if ( ! CB ) {",
+		"why": "a block box that states a centring is taken for a flex box"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "if ( said ) {",
+		"replace": "if ( false ) {",
+		"why": "a declared centring is no evidence, so a small centred circle stays text"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "if ( h - inset >= CB.minLines * lh ) {",
+		"replace": "if ( true ) {",
+		"why": "any flex box is called larger than its text"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "const inset = [ 'padding-top', 'padding-bottom', 'border-top-width', 'border-bottom-width' ].reduce( ( n, p ) => n + ( pxOf( r[ p ] ) ?? 0 ), 0 );",
+		"replace": "const inset = 0;",
+		"why": "a box's padding is counted as room for its words"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "const centred = words && textBlock && ! own ? centredBox( e ) : null;",
+		"replace": "const centred = words && textBlock ? centredBox( e ) : null;",
+		"why": "an element the tag map owns (a link) is read as a centred box"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "add( C, w, 'decision', W.decision, `decisions: centred box (${ CB.reason }): ${ centred }` );",
+		"replace": "add( C, w, 'decision', 0, `decisions: centred box (${ CB.reason }): ${ centred }` );",
+		"why": "the centred box evidence carries no weight, so the wrapper stays a low-confidence reading"
+	}
+]

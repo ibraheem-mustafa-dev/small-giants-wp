@@ -4,6 +4,13 @@
 		"brandImageLink": {
 			"reason": "a link holding only one image whose address or label a brand of the registry owns is that brand's icon link, as one holding an svg is, so a run of them becomes the social icons row; a run of image links each to a different brand is no logo wall (logoGrid), while image links that all go to one brand (a grid of Instagram posts) stay one"
 		},
+		"centredBox": {
+			"boxDisplays": [ "flex", "grid", "inline-flex", "inline-grid" ],
+			"centreProps": [ "align-items", "justify-content", "place-items", "place-content" ],
+			"minLines": 1.5,
+			"normalLineHeight": 1.2,
+			"reason": "an element of words that is itself a flex or grid box, with no tag-map block (a span or div), and that centres its words (its style says centre, or its content box is at least minLines lines of its text tall) is the generic wrapper holding one text block: the text block has no align-items or justify-content setting, so the numbered circle or badge would print its words at the box's top left"
+		},
 		"columnLabel": {
 			"block": "sgs/heading",
 			"reason": "the first text child of a wrapper whose other children are a run of links is the column heading"
