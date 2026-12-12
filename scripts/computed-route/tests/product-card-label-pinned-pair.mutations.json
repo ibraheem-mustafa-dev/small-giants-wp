@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "held.length || rootChain.has( e ) || 'words' !== kindOf.get( e ) || ! fills( e ) ? held :",
+		"replace": "true ? held :",
+		"why": "a pinned pill would fit no part again"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "|| 'words' !== kindOf.get( e ) || ! fills( e ) ? held",
+		"replace": "? held",
+		"why": "any pinned element, filled or not, would fall back to the in-flow painted marks"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "held.length || rootChain.has( e )",
+		"replace": "rootChain.has( e )",
+		"why": "a pinned pill would take an in-flow mark though a part drawn out of flow fits it"
+	}
+]

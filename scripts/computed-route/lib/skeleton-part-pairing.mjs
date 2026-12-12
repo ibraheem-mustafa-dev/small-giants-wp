@@ -549,8 +549,13 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	};
 	// A row of typed symbols (a rating's five stars) is a glyph, or a words part that prints them.
 	const typedRow = ( e ) => 'glyph' === kindOf.get( e ) && [ ...String( e.words ?? '' ).trim() ].length > 1;
+	// A pill of words the draft fills is the block's painted mark part (a card's label), and it may be pinned out of flow where the block draws
+	// the part in flow by default (in the card's body, or as the badge over its picture), so it is held to the parts the block draws out of flow
+	// only where one fits it.
+	const fitsPart = ( e, g, pinned ) => g.level === chain.get( e ).length && suits( e, g ) && ! ( g.pseudo && wordsOf( e ) ) && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === g.kind && typedRow( e ) ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! pinned || ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) && ! ( model.parts.get( g.head ).prose && ! inProse( e ) );
 	const baseSets = new Map( order.map( ( e ) => {
-		return [ e, rootChain.has( e ) ? [] : groups.filter( ( g ) => g.level === chain.get( e ).length && suits( e, g ) && ! ( g.pseudo && wordsOf( e ) ) && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === g.kind && typedRow( e ) ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) && ! ( model.parts.get( g.head ).prose && ! inProse( e ) ) ) ];
+		const held = rootChain.has( e ) ? [] : groups.filter( ( g ) => fitsPart( e, g, true ) );
+		return [ e, held.length || rootChain.has( e ) || 'words' !== kindOf.get( e ) || ! fills( e ) ? held : groups.filter( ( g ) => fitsPart( e, g, false ) && filledPart( g ) && 'mark' === g.kind ) ];
 	} ) );
 	// What each element prints decides first (lib/skeleton-part-content.mjs): the parts that can show a piece of content are the words
 	// parts and the boxes that hold nothing but a link of their own words (a quote and the link inside it), at the element's repetition

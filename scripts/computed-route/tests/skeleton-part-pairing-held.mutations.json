@@ -13,13 +13,13 @@
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "( ! flowsOf( e ).every( Boolean ) || g.oof )",
-		"replace": "( ! flowsOf( e ).some( Boolean ) || g.oof )",
+		"find": "( ! pinned || ! flowsOf( e ).every( Boolean ) || g.oof )",
+		"replace": "( ! pinned || ! flowsOf( e ).some( Boolean ) || g.oof )",
 		"why": "a count pinned at one width only is held to pinned parts at every width"
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "( ! flowsOf( e ).every( Boolean ) || g.oof )",
+		"find": "( ! pinned || ! flowsOf( e ).every( Boolean ) || g.oof )",
 		"replace": "( true )",
 		"why": "a count pinned at every width may pair with an in-flow part"
 	},
