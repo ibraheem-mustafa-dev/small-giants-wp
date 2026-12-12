@@ -223,8 +223,8 @@
 	},
 	{
 		"file": "lib/fill-derived-slots.mjs",
-		"find": "add( slot, wrapperFinder( n.index, repeatedSlot( slot ) ), 'wrapper' );",
-		"replace": "add( slot, wrapperFinder( n.index, false ), 'wrapper' );",
+		"find": "add( slot, wrapperFinder( n.index, repeatedSlot( slot ), drawingTag( cal, slot ) ), 'wrapper' );",
+		"replace": "add( slot, wrapperFinder( n.index, false, drawingTag( cal, slot ) ), 'wrapper' );",
 		"why": "a repeated caret box takes no copy"
 	},
 	{
@@ -349,8 +349,8 @@
 	},
 	{
 		"file": "lib/fill-derived-slots.mjs",
-		"find": "add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic', [ GLYPH_SIZE ] );",
-		"replace": "add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic' );",
+		"find": "add( slot, graphicFinder( n.index, repeatedSlot( slot ), drawingTag( cal, slot ) ), 'graphic', [ GLYPH_SIZE ] );",
+		"replace": "add( slot, graphicFinder( n.index, repeatedSlot( slot ), drawingTag( cal, slot ) ), 'graphic' );",
 		"why": "a drawing's inherited font-size is read as its size"
 	},
 	{

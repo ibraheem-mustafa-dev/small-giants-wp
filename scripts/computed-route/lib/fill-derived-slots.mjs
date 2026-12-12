@@ -87,11 +87,15 @@ export const repeatedSlot = ( p ) => steps( p ).slice( 0, -1 ).some( ( s ) => /:
 // In-page (a `js` finder, run with the node's draft element as `root`): the drawing a graphic slot reads. `owner` is the node's
 // index: a drawing inside another node's element (stamped data-fill-owner by the read) is that node's. `repeated`: the first
 // drawing when every drawing is a copy of one template element (the nearest data-dc-tpl at or above it), else only a lone one.
-export function graphicIn( root, owner, repeated ) {
+// `tag`: what the slot's calibrated element is. A slot of `img` reads a picture, an img or the `image-slot` custom element a draft
+// draws one as (lib/fill-list-items.mjs::IMAGE_TAGS), never the svg arrow in a text link; a slot of `svg` reads an svg where the
+// element holds one (an img where it holds none); any other slot reads either.
+export function graphicIn( root, owner, repeated, tag ) {
 	const shown = ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility;
 	// The element above the drawing that a read stamped: a stamp on the drawing itself may be this very finder's.
 	const ownerOf = ( e ) => e.parentElement?.closest( '[data-fill-owner]' )?.getAttribute( 'data-fill-owner' );
-	const all = [ ...root.querySelectorAll( 'svg, img' ) ].filter( ( e ) => shown( e ) && ! e.parentElement?.closest( 'svg' ) && String( owner ) === ownerOf( e ) );
+	const found = ( selector ) => [ ...root.querySelectorAll( selector ) ].filter( ( e ) => shown( e ) && ! e.parentElement?.closest( 'svg' ) && String( owner ) === ownerOf( e ) );
+	const all = 'img' === tag ? found( 'img, image-slot' ) : 'svg' === tag && found( 'svg' ).length ? found( 'svg' ) : found( 'svg, img' );
 	if ( 1 === all.length ) {
 		return all[ 0 ];
 	}
@@ -103,6 +107,17 @@ export function graphicIn( root, owner, repeated ) {
 	return null !== first && all.every( ( e ) => tplOf( e ) === first ) ? all[ 0 ] : null;
 }
 
+// The tag of the drawing a graphic or wrapper slot stands for (`svg` or `img`): the slot's own element, or the one drawing a wrapper holds.
+function drawingTag( cal, p ) {
+	for ( let at = p; at; at = childPaths( cal, at ).length === 1 ? childPaths( cal, at )[ 0 ] : null ) {
+		const tag = elementTag( cal, at );
+		if ( GRAPHIC_TAGS.includes( tag ) ) {
+			return tag;
+		}
+	}
+	return null;
+}
+
 // Whether a slot is a painted box round one drawing (not a graphic slot itself: its settings paint more than a size).
 export function wrapperSlot( cal, p ) {
 	const kids = childPaths( cal, p );
@@ -111,17 +126,17 @@ export function wrapperSlot( cal, p ) {
 
 // In-page: the element a wrapper slot reads, the parent of the drawing `find` (graphicIn) picks when it holds that drawing
 // alone and lies inside the node's element.
-export function wrapperIn( root, owner, repeated, find ) {
-	const d = find( root, owner, repeated );
+export function wrapperIn( root, owner, repeated, find, tag ) {
+	const d = find( root, owner, repeated, tag );
 	const p = d?.parentElement;
 	return p && p !== root && root.contains( p ) && 1 === p.children.length ? p : null;
 }
 
 // The `js` finder for a wrapper slot of node `owner`.
-export const wrapperFinder = ( owner, repeated ) => ( { js: `( root ) => ( ${ wrapperIn.toString() } )( root, ${ JSON.stringify( String( owner ) ) }, ${ !! repeated }, ${ graphicIn.toString() } )` } );
+export const wrapperFinder = ( owner, repeated, tag = null ) => ( { js: `( root ) => ( ${ wrapperIn.toString() } )( root, ${ JSON.stringify( String( owner ) ) }, ${ !! repeated }, ${ graphicIn.toString() }, ${ JSON.stringify( tag ) } )` } );
 
 // The `js` finder for a graphic slot of node `owner`.
-export const graphicFinder = ( owner, repeated ) => ( { js: `( root ) => ( ${ graphicIn.toString() } )( root, ${ JSON.stringify( String( owner ) ) }, ${ !! repeated } )` } );
+export const graphicFinder = ( owner, repeated, tag = null ) => ( { js: `( root ) => ( ${ graphicIn.toString() } )( root, ${ JSON.stringify( String( owner ) ) }, ${ !! repeated }, ${ JSON.stringify( tag ) } )` } );
 
 // The nearest inventory element holding every key (null when none, or a key the inventory lacks).
 function holderOf( m, keys ) {
@@ -241,12 +256,12 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 				if ( own && m && ! holdsDrawing( m, own ) ) {
 					add( slot, { tpl: own }, 'glyph-text', null, [ GLYPH_SIZE ] );
 				} else {
-					add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic', [ GLYPH_SIZE ] );
+					add( slot, graphicFinder( n.index, repeatedSlot( slot ), drawingTag( cal, slot ) ), 'graphic', [ GLYPH_SIZE ] );
 				}
 			} else if ( ! taken.has( LOOSE( slot ) ) && graphicSlot( cal, slot ) && ! apart( slot ) ) {
-				add( slot, graphicFinder( n.index, repeatedSlot( slot ) ), 'graphic' );
+				add( slot, graphicFinder( n.index, repeatedSlot( slot ), drawingTag( cal, slot ) ), 'graphic' );
 			} else if ( ! taken.has( LOOSE( slot ) ) && ! graphicSlot( cal, slot ) && wrapperSlot( cal, slot ) && ! apart( slot ) ) {
-				add( slot, wrapperFinder( n.index, repeatedSlot( slot ) ), 'wrapper' );
+				add( slot, wrapperFinder( n.index, repeatedSlot( slot ), drawingTag( cal, slot ) ), 'wrapper' );
 			}
 		}
 		const host = cal.contentBand ? null : childHost( cal, n.name, isBlock );
