@@ -76,6 +76,10 @@ function modeRules( block ) {
 	return modesFile.blocks?.[ block ]?.rules ?? [];
 }
 
+// Whether a held value switches a look on: a flag saved `true`, or a colour (a non-empty string of a setting that calibration measured
+// as a hex or slug) that fills the part. A tier object, a number or an enum string is a value the setting draws, not a switch.
+const switchesOn = ( value, setting ) => true === value || ( 'string' === typeof value && '' !== value && ( setting?.forms || [] ).some( ( f ) => 'hex' === f || 'slug' === f ) );
+
 // The setting this node holds that already paints `prop` on the element at `slot`, so a Custom CSS rule for it would paint it twice
 // or undo it: { attr, why } or null. `stated` lists the values the draft states for the row, `none( value )` says whether one is "no
 // paint" (a zero shadow). The held setting is one of these:
@@ -83,8 +87,10 @@ function modeRules( block ) {
 //                        the row states no paint: the block draws none already (a card with showShadow false);
 //   a masked ring        the row clips (overflow other than visible) an element whose masked pseudo-element layer a held setting draws
 //                        (a gradient border is a mask ring outside the padding box: any overflow but visible clips it to a sliver);
-//   a measured effect    calibration measured that switching the setting on changes `prop` on this part (`measuredHomes`, via `effect`:
-//                        iconBackground draws the circle's radius, centring and shrink), except a size, which the setting does not fix.
+//   a measured effect    calibration measured that switching an on/off setting (a flag saved `true`, or a colour filling the part) on changes `prop` on this part (`measuredHomes`, via
+//                        `effect`: iconBackground draws the circle's radius, centring and shrink), except a size, which the setting does not fix.
+//                        A setting that takes a value (sgsPosition, gap, layout, maxWidth, pillBadgePosition) and any state setting is never refused by its effect: calibration
+//                        names the properties it touches, not the value it draws, so the draft's own value stays.
 export function paintedByHeld( { block, attributes, cal, slot, prop, state = null, stated = [], none = () => false } ) {
 	const canon = canonicalName( prop );
 	const held = ( attr ) => holds( attributes?.[ attr ] );
@@ -106,7 +112,10 @@ export function paintedByHeld( { block, attributes, cal, slot, prop, state = nul
 		}
 	}
 	if ( ! SIZE.test( canon ) ) {
-		const home = measuredHomes( cal, { slot, prop: canon, state } ).find( ( h ) => 'effect' === h.via && held( h.attr ) );
+		// Only a setting that switches a look on at rest (a flag saved `true`, or a colour filling the part: iconBackground) fixes this
+		// property whatever the draft states. A setting that takes a value of its own (a position, a gap, a layout, a max width, a
+		// state colour) draws one, which calibration records by name only, so the draft's value stays in a rule.
+		const home = state ? null : measuredHomes( cal, { slot, prop: canon, state } ).find( ( h ) => 'effect' === h.via && switchesOn( attributes?.[ h.attr ], cal?.settings?.[ h.attr ] ) );
 		if ( home ) {
 			return { attr: home.attr, why: `${ home.attr } is set and draws ${ canon } on ${ slot || 'the root' } itself` };
 		}

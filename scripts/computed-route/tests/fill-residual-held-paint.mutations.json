@@ -3,5 +3,9 @@
 	{"file": "lib/fill-residual-owned.mjs", "find": "if ( ! SIZE.test( canon ) ) {", "replace": "if ( true ) {", "why": "a size is refused beside a setting that only switches the shape on, so the draft's 40px circle is lost"},
 	{"file": "lib/fill-residual-owned.mjs", "find": "stated.some( ( v ) => 'visible' !== String( v ).trim().toLowerCase() )", "replace": "stated.length > 0", "why": "an overflow of visible is refused beside a ring too"},
 	{"file": "lib/fill-residual-owned.mjs", "find": "if ( rule && stated.length && stated.every( ( v ) => sameCanonical( canon, v, initialOf( canon ) ) || none( v ) ) ) {", "replace": "if ( rule ) {", "why": "showShadow off refuses a drawn shadow the draft states, not only the none it holds"},
-	{"file": "lib/fill-residual-css.mjs", "find": "const guard = state ? '' : guardOf(", "replace": "const guard = true ? '' : guardOf(", "why": "a resting rule is never kept out of the states a setting of the node paints"}
+	{"file": "lib/fill-residual-css.mjs", "find": "const guard = state ? '' : guardOf(", "replace": "const guard = true ? '' : guardOf(", "why": "a resting rule is never kept out of the states a setting of the node paints"},
+	{"file": "lib/fill-residual-owned.mjs", "find": "'effect' === h.via && switchesOn( attributes?.[ h.attr ], cal?.settings?.[ h.attr ] )", "replace": "'effect' === h.via && holds( attributes?.[ h.attr ] )", "why": "any held setting that touches the property owns it again: the label's offsets, the cart badge's offsets and the tab's margins are dropped"},
+	{"file": "lib/fill-residual-owned.mjs", "find": "const home = state ? null : measuredHomes(", "replace": "const home = measuredHomes(", "why": "a state setting is refused for its effect: the write-review hover background-clip is dropped"},
+	{"file": "lib/fill-residual-owned.mjs", "find": "( setting?.forms || [] ).some( ( f ) => 'hex' === f || 'slug' === f )", "replace": "true", "why": "an enum string such as a position counts as a switch"},
+	{"file": "lib/fill-residual-owned.mjs", "find": "true === value ||", "replace": "false ||", "why": "a flag saved true is not a switch"}
 ]

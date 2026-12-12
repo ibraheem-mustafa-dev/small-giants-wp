@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { world, row, runResidual, css, db as realDb, W, snapshot } from './fixtures/fix-pipeline-world.mjs';
 import { residualCssWrites } from '../lib/fill-residual-css.mjs';
+import { paintedByHeld } from '../lib/fill-residual-owned.mjs';
 import { loadCalibration } from '../lib/cache.mjs';
 import { DB_PATH } from '../lib/db.mjs';
 
@@ -187,6 +188,76 @@ test( 'another info-box hover setting: the same rule holds for any block (a hove
 	const w = world( { block: 'sgs/info-box', attrs: { shadowHover: CARD_HOVER } } );
 	run( w, [ row( w, '', 'box-shadow', '0px 2px 6px 0px rgba(0, 0, 0, 0.2)' ) ] );
 	assert.match( written( w ), /:where\(:not\(:hover\)/ );
+} );
+
+// A setting that takes a value of its own (a position, a gap, a layout, a max width) is never refused for the properties its measured
+// effect touches: calibration names the properties, not the value, so the draft's value stays in a rule. Real nodes of the saved Fill
+// runs (the clones' build/qa/fill filled.tree.json): each of these rows was dropped by the effect branch before it looked at the value.
+const EC = 'eye-care-ward-end';
+
+test( "Mama's Just-had-a-baby label: sgsPosition absolute does not own the label's left and top offsets", () => {
+	const w = world( { block: 'sgs/label', attrs: { sgsPosition: { desktop: 'absolute' }, backgroundColour: 'mm-yellow', textColourHover: 'mm-cocoa' } } );
+	const out = run( w, [ row( w, '', 'left', '10px' ), row( w, '', 'top', '10px' ) ] );
+	assert.deepEqual( refusedProps( out ), [] );
+	assert.match( written( w ), /left: 10px/ );
+	assert.match( written( w ), /top: 10px/ );
+} );
+
+test( "Mama's footer gallery: gap and layout do not own the 44% mobile track, the auto desktop track or the scroll snap", () => {
+	const GRID = '.sgs-gallery__grid';
+	const attrs = { gap: { desktop: '14px' }, layout: { mobile: 'scroll' }, columns: { tablet: 3, desktop: 6 } };
+	// The two track rows are the width ladder's (lib/fill-width-ladder.mjs writes them: the residual pass classes them `route`), so
+	// the filter is asked directly for each declaration of the saved Custom CSS, on the clone's own calibration.
+	const cal = loadCalibration( null, 'sgs/gallery', 'mamas-munches-redesign' );
+	for ( const [ prop, value ] of [ [ 'grid-auto-columns', '44%' ], [ 'grid-auto-columns', 'auto' ], [ 'scroll-snap-type', 'x mandatory' ] ] ) {
+		assert.equal( paintedByHeld( { block: 'sgs/gallery', attributes: attrs, cal, slot: GRID, prop, stated: [ value ] } ), null, `${ prop }: ${ value }` );
+	}
+	const w = world( { block: 'sgs/gallery', attrs, slots: [ GRID ] } );
+	const out = run( w, [ row( w, GRID, 'scroll-snap-type', 'x mandatory' ) ] );
+	assert.deepEqual( refusedProps( out ), [] );
+	assert.match( written( w ), /scroll-snap-type: x mandatory/ );
+} );
+
+test( "Eye Care header cart badge: pillBadgePosition does not own the badge's own -6px offsets", () => {
+	const BADGE = '.sgs-cart__trigger > .sgs-cart__badge';
+	const w = world( { block: 'sgs/cart', attrs: { pillBadgePosition: { desktop: 'static', tablet: 'static', mobile: 'absolute' } }, slots: [ BADGE ] } );
+	const out = run( w, [ row( w, BADGE, 'top', '-6px' ), row( w, BADGE, 'right', '-6px' ) ], { client: EC } );
+	assert.deepEqual( refusedProps( out ), [] );
+	assert.match( written( w ), /top: -6px/ );
+	assert.match( written( w ), /right: -6px/ );
+} );
+
+test( "Eye Care product tab: maxWidth none does not own the root's zero side margins", () => {
+	const w = world( { block: 'sgs/tab', attrs: { maxWidth: { desktop: 'none' }, textColourHover: 'ink' } } );
+	const out = run( w, [ row( w, '', 'margin-left', '0px' ), row( w, '', 'margin-right', '0px' ) ], { client: EC } );
+	assert.deepEqual( refusedProps( out ), [] );
+	assert.match( written( w ), /margin-left: 0px/ );
+	assert.match( written( w ), /margin-right: 0px/ );
+} );
+
+test( 'Eye Care google reviews: a hover gradient setting does not own the write-review button\'s hover background-clip', () => {
+	const BTN = '.sgs-google-reviews__aggregate > .sgs-google-reviews__cta > .sgs-google-reviews__write-review';
+	const w = world( { block: 'sgs/google-reviews', attrs: { writeReviewColourTextHoverGradient: 'linear-gradient(90deg, rgb(0, 0, 0) 0%, rgb(255, 255, 255) 100%)' }, slots: [ BTN ] } );
+	const out = run( w, [ row( w, BTN, 'background-clip', 'border-box', 'hover' ) ], { client: EC } );
+	assert.deepEqual( refusedProps( out ), [] );
+	assert.match( written( w ), /background-clip: border-box/ );
+} );
+
+test( 'control: only a switch (a flag saved true, or a colour filling the part) is refused for its measured effect, and only at rest', () => {
+	const cal = { settings: {
+		iconOn: { slot: '.p', slots: [ '.p' ], property: 'background-color', forms: [ 'hex', 'slug' ], state: null, effects: [ '.p|border-radius' ] },
+		flag: { slot: '.p', slots: [ '.p' ], property: 'display', forms: [], state: null, effects: [ '.p|border-radius' ] },
+		position: { slot: '', slots: [ '' ], property: 'position', forms: [], state: null, effects: [ '.p|border-radius' ] },
+		tint: { slot: '.p', slots: [ '.p' ], property: 'color', forms: [ 'hex', 'slug' ], state: 'hover', effects: [ '.p|border-radius' ] },
+	} };
+	const ask = ( attributes, state = null ) => paintedByHeld( { block: 'sgs/x', attributes, cal, slot: '.p', prop: 'border-radius', state, stated: [ '999px' ] } );
+	assert.equal( ask( { iconOn: 'mm-cocoa' } )?.attr, 'iconOn', 'a colour filling the part is a switch' );
+	assert.equal( ask( { flag: true } )?.attr, 'flag', 'a flag saved true is a switch' );
+	assert.equal( ask( { flag: false } ), null, 'a flag saved false is off' );
+	assert.equal( ask( { iconOn: '' } ), null, 'an empty colour is off' );
+	assert.equal( ask( { position: { desktop: 'absolute' } } ), null, 'a value the setting draws is not a switch' );
+	assert.equal( ask( { position: 'absolute' } ), null, 'an enum string with no colour forms is not a switch' );
+	assert.equal( ask( { tint: 'mm-cocoa' }, 'hover' ), null, 'a state setting is never refused for its effect' );
 } );
 
 test( 'W is the three read widths the world fixture draws', () => {
