@@ -480,7 +480,17 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 				const beside = ( keys ) => keys.flatMap( ( k ) => [].concat( m.byKey[ k ] ? w.buildNode( m.byKey[ k ], parentBlock ) || [] : [] ) ).filter( Boolean );
 				const note = hoursWords.note && noteText ? [ { name: textBlock, attributes: { [ noteText ]: escText( hoursWords.note ), ...timeTextAttrs( textBlock, e, hoursWords.note ) }, innerBlocks: [] } ] : [];
 				row.rowNote = [ row.rowNote, `the words beside the hours stay text blocks beside it: ${ [ ...hoursWords.lead, ...hoursWords.trail ].join( ', ' ) }${ hoursWords.note ? ` and "${ hoursWords.note }"` : '' }` ].filter( Boolean ).join( '; ' );
-				return [ ...beside( hoursWords.lead ), node, ...takeVariants( node ), ...note, ...beside( hoursWords.trail ) ];
+				// The draft's element holds the label, the times and the note: it is a wrapper of its own (the one cell of the draft's grid,
+				// as the other cells are), and the hours block inside it draws the times and reads nothing of its own.
+				const wrapper = facts.wrapperShells[ 0 ];
+				const inner = [ ...beside( hoursWords.lead ), node, ...takeVariants( node ), ...note, ...beside( hoursWords.trail ) ];
+				if ( ! wrapper ) {
+					return inner;
+				}
+				delete node.draftRef;
+				delete node.draftFingerprint;
+				row.rowNote = [ row.rowNote, `${ e.key } is the draft's one cell holding the label, the times and the note: a ${ wrapper } holds them` ].filter( Boolean ).join( '; ' );
+				return [ { ...base( e, wrapper, contentAttrs( wrapper, e, { attributes: {} } ).a ), innerBlocks: inner } ];
 			}
 			return [ node, ...takeVariants( node ) ];
 		}

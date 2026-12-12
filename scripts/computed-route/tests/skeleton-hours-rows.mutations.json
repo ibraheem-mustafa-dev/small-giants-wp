@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "return [ ...beside( hoursWords.lead ), node, ...takeVariants( node ), ...note, ...beside( hoursWords.trail ) ];",
-		"replace": "return [ node, ...takeVariants( node ), ...beside( hoursWords.lead ), ...note, ...beside( hoursWords.trail ) ];",
+		"find": "const inner = [ ...beside( hoursWords.lead ), node, ...takeVariants( node ), ...note, ...beside( hoursWords.trail ) ];",
+		"replace": "const inner = [ node, ...takeVariants( node ), ...beside( hoursWords.lead ), ...note, ...beside( hoursWords.trail ) ];",
 		"why": "the label comes before the hours in the draft's order"
 	},
 	{
@@ -46,5 +46,17 @@
 		"find": "return { hours: hit[ 0 ].trim(), note: line.slice( hit[ 0 ].length ).replace( /^[\\s,;:.\\-–—]+/, '' ).trim() };",
 		"replace": "return { hours: hit[ 0 ].trim(), note: '' };",
 		"why": "the words after the times are a note"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "if ( ! wrapper ) {",
+		"replace": "if ( true ) {",
+		"why": "the draft's one cell holding the label, times and note is a container of its own"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "\t\t\t\tdelete node.draftRef;\n",
+		"replace": "",
+		"why": "the hours block inside the cell reads nothing of its own"
 	}
 ]

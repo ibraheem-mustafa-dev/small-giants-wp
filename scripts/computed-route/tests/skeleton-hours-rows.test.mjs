@@ -72,17 +72,21 @@ test( 'R056: the row part is left out, and said, when the block\'s calibrated pa
 	assert.equal( hoursParts( { rows: rows.slice( 0, 1 ), kids: () => [], cfg: { row: ROW }, finder: ( e ) => ( { tpl: e.key } ) } ), null, 'one row is no loop' );
 } );
 
-test( 'R056 (F4-4): Eye Care contact hours: the label (Hours) and the note (Collections by arrangement) stay as text blocks beside the times, in the draft\'s order', () => {
+test( 'R056 (F4-4): Eye Care contact hours: the draft\'s one Hours cell is a container holding the label, the hours block and the note, so the grid has four cells', () => {
 	const r = propose( fixture( 'skeleton-hours-rows', 'eye-contact-hours.inventory.json' ), { client: 'eye', surface: 'contact' } );
 	const hours = hoursNode( r );
-	assert.equal( hours.draftRef.tpl, 'Root/677#0' );
 	assert.equal( hours.attributes.hoursCondensedInline, true, 'the times stay the block\'s one line' );
 	const others = wordsOf( r.skeleton );
 	assert.ok( others.includes( 'Hours' ), `expected a text block carrying the label "Hours" beside the hours block, the other blocks carry ${ JSON.stringify( others ) }` );
 	assert.ok( others.includes( 'Collections by arrangement' ), `expected a text block carrying the note "Collections by arrangement", the other blocks carry ${ JSON.stringify( others ) }` );
-	const grid = nodes( r.skeleton ).find( ( n ) => ( n.innerBlocks || [] ).includes( hours ) );
-	const order = grid.innerBlocks.map( ( n ) => ( 'sgs/business-info' === n.name ? 'hours' : n.attributes?.text ) );
-	assert.deepEqual( order.slice( -3 ), [ 'Hours', 'hours', 'Collections by arrangement' ], 'label, then the hours, then the note' );
+	const grid = nodes( r.skeleton ).find( ( n ) => 'Root/668#0' === n.draftRef?.tpl );
+	assert.equal( grid.innerBlocks.length, 4, `the draft's grid has four cells (Phone, Email, Clinic, Hours), got ${ JSON.stringify( grid.innerBlocks.map( ( n ) => n.draftRef?.tpl ?? n.name ) ) }` );
+	const cell = grid.innerBlocks[ 3 ];
+	assert.equal( cell.name, 'sgs/container', 'the Hours cell is a container like the other three' );
+	assert.equal( cell.draftRef.tpl, 'Root/677#0', 'it reads the draft\'s Hours cell' );
+	assert.deepEqual( cell.innerBlocks.map( ( n ) => ( 'sgs/business-info' === n.name ? 'hours' : n.attributes?.text ) ), [ 'Hours', 'hours', 'Collections by arrangement' ], 'label, then the hours, then the note' );
+	assert.equal( cell.innerBlocks[ 1 ], hours );
+	assert.equal( hours.draftRef, undefined, 'the hours block reads nothing of its own: the cell holds its look' );
 	assert.equal( rowAt( r, 'Root/678#0' )?.block, 'sgs/label', 'the label is no longer absorbed' );
 	assert.deepEqual( r.problems, [] );
 } );
@@ -96,7 +100,7 @@ test( 'R056 (F4-4): a line that is only days and times keeps no sibling text', (
 	e.allText = 'Mon–Sat 9.30–17.30';
 	e.snippet = e.snippet.replace( /^(<[^>]*>)[\s\S]*$/, '$1Mon–Sat 9.30–17.30</div>' );
 	const r = propose( inv, { client: 'eye', surface: 'contact' } );
-	assert.equal( hoursNode( r )?.draftRef.tpl, 'Root/677#0' );
+	assert.equal( hoursNode( r )?.draftRef.tpl, 'Root/677#0', 'no label or note: the hours block reads the element itself and no cell is made' );
 	assert.ok( ! wordsOf( r.skeleton ).includes( 'Collections by arrangement' ) );
 } );
 
