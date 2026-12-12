@@ -15,6 +15,7 @@
 // The copies' ARIA states are the inventory's `aria` (lib/skeleton-inventory.mjs); an inventory read before it recorded them
 // holds none, and nothing changes.
 import { copylessKey } from './fact-key.mjs';
+import { restingCopyIndex } from './resting-copy.mjs';
 
 // The vocabulary's ARIA tokens as matchers: [ { attr, value (null: any value but "false"), state } ].
 export function ariaStates( rows = [] ) {
@@ -67,7 +68,7 @@ export function stateCopySlots( { nodes, m, finder, settings, matchers } ) {
 			};
 			const states = copies.map( stateFor );
 			const inState = copies.filter( ( c, i ) => states[ i ] );
-			const rest = copies.find( ( c, i ) => ! states[ i ] );
+			const rest = copies[ restingCopyIndex( states ) ];
 			const words = [ ...new Set( states.filter( Boolean ) ) ];
 			if ( ! inState.length || ! rest || 1 !== words.length ) {
 				words.length > 1 && out.notes.push( { key, note: `${ node.name }: the copies of ${ copylessKey( e.key ) } are in ${ words.join( ' and ' ) }, so the part is read at rest only` } );

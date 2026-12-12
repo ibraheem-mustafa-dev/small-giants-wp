@@ -3,9 +3,14 @@ import { PX_TOL } from './css-equivalence/tolerance.mjs';
 //   sgs/form: every field of every step (the draft's steps are reached through its component's setState, READING-DC-FILES section 1;
 //     the live form holds every step in its markup) with its label, and the first field under keyboard focus.
 //   sgs/form: also the consent sentence's text (`consent`: the checkbox's label text) and the first floating label under focus (`focusLabel`), where the draft's moves up and shrinks.
-//   sgs/form-field-tiles: the first tile at rest, selected (clicked, pointer moved away) with its check mark and label, and hovered;
-//     `multi` says whether a second click leaves the first tile chosen, `tplId` and `dc` name the draft's tile element.
+//   sgs/form-field-tiles: the resting tile (the first tile in no ARIA state at load, lib/resting-copy.mjs::restingCopyIndex) at rest and
+//     hovered, and the selected look (a tile the page draws picked is read as it stands; otherwise the resting tile is clicked and the
+//     pointer moved away) with its check mark and label; `multi` says whether choosing another tile leaves the chosen one chosen,
+//     `tplId` and `dc` name the draft's tile element.
 import { normalLineBox } from './fill-normal-keywords.mjs';
+import { restingCopyIndex } from './resting-copy.mjs';
+import { ariaStates } from './skeleton-state-copies.mjs';
+import { openDb, statesVocabulary } from './db.mjs';
 
 export const FIELD_REST_PROPS = [ 'background-color', 'color', 'border-top-color', 'border-top-width', 'border-top-style', 'font-size', 'font-weight' ];
 export const FIELD_FOCUS_PROPS = [ 'background-color', 'border-top-color', 'border-top-width', 'box-shadow', 'outline-color', 'outline-style', 'outline-width' ];
@@ -222,10 +227,41 @@ async function formProbe( page, args ) {
 	return { fields, steps, focus: focused?.read ?? null, focusLabel: focused?.label ?? null, consent: await page.evaluate( consentFacts, [ finder, resolveSrc, CONSENT_PROPS, normalSrc ] ) };
 }
 
-function tileFacts( [ finder, resolveSrc, props, checkProps, labelProps ] ) {
+// In page: the tiles of a field ({ group }) and the indices of the two a read names: `rest`, the resting tile (the first in no state at
+// load: `resting`, the source of lib/resting-copy.mjs::restingCopyIndex), and `picked`, the first tile a state matcher ({ attr, value };
+// a null value is any value but "false") puts in a state, null where no tile is picked or every tile is (then no tile rests and the
+// first stands).
+function tilesOf( root, matchers, resting ) {
+	const first = root && ( root.matches( 'button, [role=radio], label' ) ? root : root.querySelector( '.sgs-form-tile, button' ) );
+	if ( ! first ) {
+		return null;
+	}
+	const group = [ ...( first.parentElement?.children ?? [] ) ].filter( ( e ) => e.tagName === first.tagName );
+	const on = ( e ) => matchers.some( ( m ) => e.hasAttribute( m.attr ) && ( null === m.value ? 'false' !== e.getAttribute( m.attr ) : e.getAttribute( m.attr ) === m.value ) );
+	const states = group.map( on );
+	const at = resting( states );
+	return { group, rest: at < 0 ? Math.max( group.indexOf( first ), 0 ) : at, picked: at < 0 || ! states.includes( true ) ? null : states.indexOf( true ) };
+}
+const restingSrc = restingCopyIndex.toString();
+const tilesSrc = tilesOf.toString();
+
+// The plan a probe follows ({ rest, picked, count }: tile indices), read in the page as it stands.
+async function tilePlan( page, { finder, resolveSrc, matchers } ) {
+	return page.evaluate( ( [ f, src, m, tSrc, rSrc ] ) => {
+		// eslint-disable-next-line no-new-func
+		const root = new Function( `return (${ src });` )()( f );
+		// eslint-disable-next-line no-new-func
+		const tiles = new Function( `return (${ tSrc });` )()( root, m, new Function( `return (${ rSrc });` )() );
+		return tiles ? { rest: tiles.rest, picked: tiles.picked, count: tiles.group.length } : null;
+	}, [ finder, resolveSrc, matchers, tilesSrc, restingSrc ] );
+}
+
+function tileFacts( [ finder, resolveSrc, props, checkProps, labelProps, index ] ) {
 	// eslint-disable-next-line no-new-func
 	const root = new Function( `return (${ resolveSrc });` )()( finder );
-	const tile = root && ( root.matches( 'button, [role=radio], label' ) ? root : root.querySelector( '.sgs-form-tile, button' ) );
+	const first = root && ( root.matches( 'button, [role=radio], label' ) ? root : root.querySelector( '.sgs-form-tile, button' ) );
+	const group = [ ...( first?.parentElement?.children ?? [] ) ].filter( ( e ) => e.tagName === first.tagName );
+	const tile = group[ index ];
 	if ( ! tile ) {
 		return null;
 	}
@@ -263,22 +299,21 @@ function tileFacts( [ finder, resolveSrc, props, checkProps, labelProps ] ) {
 	return { tile: { ...read( tile, props ), pose: poseOf( tile ) }, check: check ? { ...read( check, checkProps ), placement: placementOf( check ) } : null, label: label ? read( label, labelProps ) : null, at: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, hovered: tile.matches( ':hover' ), tplId: tile.getAttribute( 'data-dc-tpl' ), dc: host?.getAttribute( 'data-sc-name' ) ?? null };
 }
 
-// Puts the pointer on the element `pick` names (smooth scrolling can carry the page on after it lands, so the box is re-read until
-// it holds still and the landing confirmed by :hover) and returns where it stands.
-async function aimAt( page, { finder, resolveSrc, second = false } ) {
-	const where = () => page.evaluate( ( [ f, src, next ] ) => {
+// Puts the pointer on tile number `index` of the field. Smooth scrolling can carry the page on after it lands, so the box is re-read
+// until it holds still and the landing confirmed by :hover. Returns where it stands, or null where there is no such tile.
+async function aimAt( page, { finder, resolveSrc, index } ) {
+	const where = () => page.evaluate( ( [ f, src, n ] ) => {
 		// eslint-disable-next-line no-new-func
 		const root = new Function( `return (${ src });` )()( f );
 		const first = root && ( root.matches( 'button, [role=radio], label' ) ? root : root.querySelector( '.sgs-form-tile, button' ) );
-		const group = [ ...( first?.parentElement?.children ?? [] ) ].filter( ( e ) => e.tagName === first.tagName );
-		const el = next ? group[ group.indexOf( first ) + 1 ] : first;
+		const el = [ ...( first?.parentElement?.children ?? [] ) ].filter( ( e ) => e.tagName === first.tagName )[ n ];
 		if ( ! el ) {
 			return null;
 		}
 		el.scrollIntoView( { block: 'center' } );
 		const r = el.getBoundingClientRect();
 		return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-	}, [ finder, resolveSrc, second ] );
+	}, [ finder, resolveSrc, index ] );
 	let at = await where();
 	for ( let i = 0; at && i < 8; i++ ) {
 		await page.waitForTimeout( 300 );
@@ -292,42 +327,54 @@ async function aimAt( page, { finder, resolveSrc, second = false } ) {
 	return at;
 }
 
-// Whether a second click leaves the first tile chosen (several answers) or moves the choice (one): the first tile's ground after
-// the second tile is clicked, against its chosen ground. Null where the field has one tile or the chosen ground is not read.
-async function multiRead( page, { finder, resolveSrc, selected } ) {
-	const chosen = selected?.tile?.[ 'background-color' ];
-	const at = chosen ? await aimAt( page, { finder, resolveSrc, second: true } ) : null;
+// Whether choosing another tile (`other`, a tile number) leaves the chosen tile (`chosen`, a tile number) chosen (several answers) or
+// moves the choice (one): the chosen tile's ground after the other tile is clicked, against its chosen ground. Null where there is
+// no other tile or the chosen ground is not read.
+async function multiRead( page, { finder, resolveSrc, selected, chosen, other } ) {
+	const ground = selected?.tile?.[ 'background-color' ];
+	const at = ground ? await aimAt( page, { finder, resolveSrc, index: other } ) : null;
 	if ( ! at ) {
 		return null;
 	}
 	await page.mouse.click( at.x, at.y );
 	await page.mouse.move( 1, 1 );
 	await page.waitForTimeout( 700 );
-	await aimAt( page, { finder, resolveSrc } );
+	await aimAt( page, { finder, resolveSrc, index: chosen } );
 	await page.mouse.move( 1, 1 );
 	await page.waitForTimeout( 400 );
-	const after = await page.evaluate( tileFacts, [ finder, resolveSrc, [ 'background-color' ], [], [] ] );
-	return after?.tile?.[ 'background-color' ] === chosen;
+	const after = await page.evaluate( tileFacts, [ finder, resolveSrc, [ 'background-color' ], [], [], chosen ] );
+	return after?.tile?.[ 'background-color' ] === ground;
 }
 
-async function tileProbe( page, { finder, resolveSrc } ) {
-	const args = [ finder, resolveSrc, TILE_PROPS, CHECK_PROPS, LABEL_PROPS ];
-	const at = await aimAt( page, { finder, resolveSrc } );
-	if ( ! at || ! ( await page.evaluate( tileFacts, args ) ) ) {
+// The resting tile (the first in no ARIA state at load) read at rest and hovered; the selected look is the tile the page draws picked,
+// read as it stands, or with none picked the resting tile clicked and read. Multi: choosing another tile (the resting one where a tile
+// is drawn picked, else the one after it) leaves the chosen tile chosen or not.
+async function tileProbe( page, { finder, resolveSrc, matchers } ) {
+	const plan = await tilePlan( page, { finder, resolveSrc, matchers } );
+	if ( ! plan ) {
 		return null;
 	}
-	const rest = await page.evaluate( tileFacts, args );
+	const args = ( index ) => [ finder, resolveSrc, TILE_PROPS, CHECK_PROPS, LABEL_PROPS, index ];
+	const at = await aimAt( page, { finder, resolveSrc, index: plan.rest } );
+	if ( ! at || ! ( await page.evaluate( tileFacts, args( plan.rest ) ) ) ) {
+		return null;
+	}
+	const rest = await page.evaluate( tileFacts, args( plan.rest ) );
 	let hover = null;
 	for ( let i = 0; i < 3 && ! hover?.hovered; i++ ) {
 		await page.mouse.move( at.x, at.y );
 		await page.waitForTimeout( 700 );
-		hover = await page.evaluate( tileFacts, args );
+		hover = await page.evaluate( tileFacts, args( plan.rest ) );
 	}
-	await page.mouse.click( at.x, at.y );
+	const chosen = null === plan.picked ? plan.rest : plan.picked;
+	if ( null === plan.picked ) {
+		await page.mouse.click( at.x, at.y );
+	}
 	await page.mouse.move( 1, 1 );
 	await page.waitForTimeout( 700 );
-	const selected = await page.evaluate( tileFacts, args );
-	return { rest, hover: hover?.hovered ? hover : null, selected, multi: await multiRead( page, { finder, resolveSrc, selected } ) };
+	const selected = await page.evaluate( tileFacts, args( chosen ) );
+	const other = null === plan.picked ? plan.rest + 1 : plan.rest;
+	return { rest, hover: hover?.hovered ? hover : null, selected, multi: await multiRead( page, { finder, resolveSrc, selected, chosen, other } ) };
 }
 
 // sgs/form-field-consent: the painted size of its tick box (the checkbox itself, as the draft and the block both draw it).
@@ -342,11 +389,26 @@ async function consentBoxProbe( page, { finder, resolveSrc } ) {
 	}, [ finder, resolveSrc ] );
 }
 
-export async function probeRead( page, { keys, finderOf, resolveSrc, tpls, blocks, side } ) {
+// The ARIA state matchers the tile probe tells a picked tile by: the framework DB's states vocabulary (lib/skeleton-state-copies.mjs::
+// ariaStates), as { attr, value } pairs.
+let vocabulary = null;
+function ariaMatchers() {
+	if ( ! vocabulary ) {
+		const db = openDb();
+		try {
+			vocabulary = ariaStates( statesVocabulary( db ).rows ).map( ( { attr, value } ) => ( { attr, value } ) );
+		} finally {
+			db.close();
+		}
+	}
+	return vocabulary;
+}
+
+export async function probeRead( page, { keys, finderOf, resolveSrc, tpls, blocks, side, matchers = null } ) {
 	const out = {};
 	const probeOf = { 'sgs/form-field-tiles': tileProbe, 'sgs/form-field-consent': consentBoxProbe };
 	for ( const key of keys ) {
-		const args = { finder: finderOf( key ), resolveSrc, tpl: tpls[ key ], side };
+		const args = { finder: finderOf( key ), resolveSrc, tpl: tpls[ key ], side, matchers: matchers ?? ( 'sgs/form-field-tiles' === blocks[ key ] ? ariaMatchers() : [] ) };
 		const facts = await ( probeOf[ blocks[ key ] ] ?? formProbe )( page, args );
 		facts && ( out[ key ] = facts );
 	}
