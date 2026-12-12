@@ -109,6 +109,17 @@ export function factsOf( { items, props, resolveSrc } ) {
 			}
 		}
 		const anchor = el.closest( 'a[href]' );
+		// The ink box of a short text glyph (a x sign drawn as the text of a button) at its own computed font, measured on a canvas 16
+		// times the size so the box is not rounded to whole pixels: null where the node holds a drawing, an image or more than two characters.
+		const glyph = ( el.textContent || '' ).trim();
+		let ink = null;
+		if ( glyph && [ ...glyph ].length <= 2 && ! el.querySelector( 'svg, img, canvas, picture' ) ) {
+			const SCALE = 16;
+			const c2d = document.createElement( 'canvas' ).getContext( '2d' );
+			c2d.font = `${ cs.fontStyle } ${ cs.fontWeight } ${ parseFloat( cs.fontSize ) * SCALE }px ${ cs.fontFamily }`;
+			const m = c2d.measureText( glyph );
+			ink = { w: ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) / SCALE, h: ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) / SCALE };
+		}
 		out[ key ] = {
 			tag: el.tagName.toLowerCase(),
 			box: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height },
@@ -123,6 +134,7 @@ export function factsOf( { items, props, resolveSrc } ) {
 			data: el.getAttributeNames().filter( ( n ) => n.startsWith( 'data-' ) ),
 			fade: ( el.parentElement && ( getComputedStyle( el.parentElement ).maskImage || getComputedStyle( el.parentElement ).webkitMaskImage ) ) || 'none',
 			text: ( el.textContent || '' ).trim().slice( 0, 80 ),
+			ink,
 			styles,
 		};
 	}

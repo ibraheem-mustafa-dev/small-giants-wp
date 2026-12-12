@@ -10,6 +10,7 @@ import { groundRule } from './apply-chrome-ground.mjs';
 import { headingLevel } from './apply-chrome-heading.mjs';
 import { arrowHover, itemCardHover } from './apply-chrome-cards.mjs';
 import { burgerBars, connectorLine, pulseDot, rowWrapper, stateRule } from './apply-chrome-state.mjs';
+import { closeGlyph } from './apply-chrome-closeicon.mjs';
 
 export const chrome = {
 	name: 'chrome',
@@ -24,7 +25,7 @@ export const chrome = {
 		if ( ctx.target.slot ) {
 			return rowWrapper( ctx );
 		}
-		return { 'sgs/nav-bar-menu': burgerBars, 'sgs/process-steps': connectorLine, 'sgs/timeline': connectorLine, 'sgs/business-info': pulseDot }[ ctx.block ]?.( ctx ) ?? [];
+		return { 'sgs/nav-bar-menu': burgerBars, 'sgs/process-steps': connectorLine, 'sgs/timeline': connectorLine, 'sgs/business-info': pulseDot, 'sgs/nav-drawer': closeGlyph }[ ctx.block ]?.( ctx ) ?? [];
 	},
 	decide( ctx ) {
 		// The drawer look runs first and the rules after it read its writes as saved: the row arrow's hover colour keeps the label

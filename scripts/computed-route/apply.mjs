@@ -373,7 +373,7 @@ async function main() {
 		const joined = withSkeleton( surface, saved, skeleton );
 		surface.pairs = joined.pairs.map( ( t ) => {
 			const part = t.slot ? slotLive( db, calFor, saved[ t.ref ]?.block, t ) : undefined;
-			const aux = families.flatMap( ( f ) => f.aux?.( { target: t, block: saved[ t.ref ]?.block, recordsIndex } ) ?? [] );
+			const aux = families.flatMap( ( f ) => f.aux?.( { target: t, block: saved[ t.ref ]?.block, recordsIndex, clientData } ) ?? [] );
 			const opensPanel = ! t.slot && tools.mdb.opensOf( saved[ t.ref ]?.block ?? '' ).includes( 'panel' );
 			const reach = opensPanel ? { reach: [ ...new Set( [ ...( t.reach ?? [] ), ...panelIds( skeleton, surface.name ) ] ) ] } : {};
 			return { ...t, ...reach, ...( undefined === part ? {} : { live: part } ), ...( aux.length ? { aux } : {} ) };

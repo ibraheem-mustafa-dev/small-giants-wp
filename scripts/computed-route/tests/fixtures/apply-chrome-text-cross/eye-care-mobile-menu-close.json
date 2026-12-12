@@ -1,0 +1,831 @@
+[
+	{
+		"key": "Eye Care Birmingham/1162#0",
+		"parentKey": "Eye Care Birmingham/6#0",
+		"tag": "div",
+		"attrs": {
+			"class": "sgs-mobile-menu",
+			"style": "position: fixed; inset: 0px; z-index: 60; background: rgb(250, 248, 245); animation: 0.3s ease 0s 1 normal both running fade; display: flex; flex-direction: column; padding: 20px 24px; overflow: auto;"
+		},
+		"words": "",
+		"resolved": {
+			"375": {
+				"font-size": "16px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "24px",
+				"width": "375px",
+				"height": "900px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "20px",
+				"padding-right": "24px",
+				"padding-bottom": "20px",
+				"padding-left": "24px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"background-color": "rgb(250, 248, 245)"
+			},
+			"768": {
+				"font-size": "16px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "24px",
+				"width": "768px",
+				"height": "900px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "20px",
+				"padding-right": "24px",
+				"padding-bottom": "20px",
+				"padding-left": "24px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"background-color": "rgb(250, 248, 245)"
+			},
+			"1440": {
+				"font-size": "16px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "24px",
+				"width": "1440px",
+				"height": "900px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "20px",
+				"padding-right": "24px",
+				"padding-bottom": "20px",
+				"padding-left": "24px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"background-color": "rgb(250, 248, 245)"
+			}
+		},
+		"box": {
+			"375": {
+				"x": 0,
+				"y": 0,
+				"w": 375,
+				"h": 900
+			},
+			"768": {
+				"x": 0,
+				"y": 0,
+				"w": 768,
+				"h": 900
+			},
+			"1440": {
+				"x": 0,
+				"y": 0,
+				"w": 1440,
+				"h": 900
+			}
+		}
+	},
+	{
+		"key": "Eye Care Birmingham/1163#0",
+		"parentKey": "Eye Care Birmingham/1162#0",
+		"tag": "div",
+		"attrs": {
+			"style": "display: flex; justify-content: space-between; align-items: center;"
+		},
+		"words": "",
+		"resolved": {
+			"375": {
+				"font-size": "16px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "24px",
+				"width": "327px",
+				"height": "44px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline"
+			},
+			"768": {
+				"font-size": "16px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "24px",
+				"width": "720px",
+				"height": "44px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline"
+			},
+			"1440": {
+				"font-size": "16px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "24px",
+				"width": "1392px",
+				"height": "44px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline"
+			}
+		},
+		"box": {
+			"375": {
+				"x": 24,
+				"y": 20,
+				"w": 327,
+				"h": 44
+			},
+			"768": {
+				"x": 24,
+				"y": 20,
+				"w": 720,
+				"h": 44
+			},
+			"1440": {
+				"x": 24,
+				"y": 20,
+				"w": 1392,
+				"h": 44
+			}
+		}
+	},
+	{
+		"key": "Eye Care Birmingham/1164#0",
+		"parentKey": "Eye Care Birmingham/1163#0",
+		"tag": "img",
+		"attrs": {
+			"alt": "Eye Care Birmingham",
+			"style": "display: block; object-fit: contain;",
+			"srcBasename": "eye-care-wordmark.png"
+		},
+		"words": "",
+		"resolved": {
+			"375": {
+				"font-size": "16px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "24px",
+				"width": "97px",
+				"height": "28px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline"
+			},
+			"768": {
+				"font-size": "16px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "24px",
+				"width": "97px",
+				"height": "28px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline"
+			},
+			"1440": {
+				"font-size": "16px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "24px",
+				"width": "97px",
+				"height": "28px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline"
+			}
+		},
+		"box": {
+			"375": {
+				"x": 24,
+				"y": 28,
+				"w": 97,
+				"h": 28
+			},
+			"768": {
+				"x": 24,
+				"y": 28,
+				"w": 97,
+				"h": 28
+			},
+			"1440": {
+				"x": 24,
+				"y": 28,
+				"w": 97,
+				"h": 28
+			}
+		}
+	},
+	{
+		"key": "Eye Care Birmingham/1165#0",
+		"parentKey": "Eye Care Birmingham/1163#0",
+		"tag": "button",
+		"attrs": {
+			"aria-label": "Close menu",
+			"style": "background: none; border: 0px; font-size: 28px; min-width: 44px; min-height: 44px;"
+		},
+		"words": "×",
+		"resolved": {
+			"375": {
+				"font-size": "28px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "normal",
+				"width": "44px",
+				"height": "44px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "1px",
+				"padding-right": "6px",
+				"padding-bottom": "1px",
+				"padding-left": "6px",
+				"text-align": "center",
+				"vertical-align": "baseline"
+			},
+			"768": {
+				"font-size": "28px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "normal",
+				"width": "44px",
+				"height": "44px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "1px",
+				"padding-right": "6px",
+				"padding-bottom": "1px",
+				"padding-left": "6px",
+				"text-align": "center",
+				"vertical-align": "baseline"
+			},
+			"1440": {
+				"font-size": "28px",
+				"font-weight": "400",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "normal",
+				"width": "44px",
+				"height": "44px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "1px",
+				"padding-right": "6px",
+				"padding-bottom": "1px",
+				"padding-left": "6px",
+				"text-align": "center",
+				"vertical-align": "baseline"
+			}
+		},
+		"box": {
+			"375": {
+				"x": 307,
+				"y": 20,
+				"w": 44,
+				"h": 44
+			},
+			"768": {
+				"x": 700,
+				"y": 20,
+				"w": 44,
+				"h": 44
+			},
+			"1440": {
+				"x": 1372,
+				"y": 20,
+				"w": 44,
+				"h": 44
+			}
+		}
+	},
+	{
+		"key": "Eye Care Birmingham/1166#0",
+		"parentKey": "Eye Care Birmingham/1162#0",
+		"tag": "nav",
+		"attrs": {
+			"style": "display: flex; flex-direction: column; margin-top: 32px; font-family: \"Playfair Display\", serif; font-weight: 500; font-size: 34px;"
+		},
+		"words": "",
+		"resolved": {
+			"375": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "327px",
+				"height": "320px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline"
+			},
+			"768": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "720px",
+				"height": "320px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline"
+			},
+			"1440": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "1392px",
+				"height": "320px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline"
+			}
+		},
+		"box": {
+			"375": {
+				"x": 24,
+				"y": 96,
+				"w": 327,
+				"h": 320
+			},
+			"768": {
+				"x": 24,
+				"y": 96,
+				"w": 720,
+				"h": 320
+			},
+			"1440": {
+				"x": 24,
+				"y": 96,
+				"w": 1392,
+				"h": 320
+			}
+		}
+	},
+	{
+		"key": "Eye Care Birmingham/1167#0",
+		"parentKey": "Eye Care Birmingham/1166#0",
+		"tag": "a",
+		"attrs": {
+			"href": "#",
+			"style": "padding: 14px 0px; border-bottom: 1px solid rgb(230, 225, 218); animation: 0.5s ease 0.05s 1 normal both running rise;"
+		},
+		"words": "Sunglasses",
+		"resolved": {
+			"375": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "327px",
+				"height": "80px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "14px",
+				"padding-right": "0px",
+				"padding-bottom": "14px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"border-bottom-width": "1px",
+				"border-bottom-style": "solid",
+				"border-bottom-color": "rgb(230, 225, 218)"
+			},
+			"768": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "720px",
+				"height": "80px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "14px",
+				"padding-right": "0px",
+				"padding-bottom": "14px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"border-bottom-width": "1px",
+				"border-bottom-style": "solid",
+				"border-bottom-color": "rgb(230, 225, 218)"
+			},
+			"1440": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "1392px",
+				"height": "80px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "14px",
+				"padding-right": "0px",
+				"padding-bottom": "14px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"border-bottom-width": "1px",
+				"border-bottom-style": "solid",
+				"border-bottom-color": "rgb(230, 225, 218)"
+			}
+		},
+		"box": {
+			"375": {
+				"x": 24,
+				"y": 96,
+				"w": 327,
+				"h": 80
+			},
+			"768": {
+				"x": 24,
+				"y": 96,
+				"w": 720,
+				"h": 80
+			},
+			"1440": {
+				"x": 24,
+				"y": 96,
+				"w": 1392,
+				"h": 80
+			}
+		}
+	},
+	{
+		"key": "Eye Care Birmingham/1168#0",
+		"parentKey": "Eye Care Birmingham/1166#0",
+		"tag": "a",
+		"attrs": {
+			"href": "#",
+			"style": "padding: 14px 0px; border-bottom: 1px solid rgb(230, 225, 218); animation: 0.5s ease 0.1s 1 normal both running rise;"
+		},
+		"words": "Brands",
+		"resolved": {
+			"375": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "327px",
+				"height": "80px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "14px",
+				"padding-right": "0px",
+				"padding-bottom": "14px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"border-bottom-width": "1px",
+				"border-bottom-style": "solid",
+				"border-bottom-color": "rgb(230, 225, 218)"
+			},
+			"768": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "720px",
+				"height": "80px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "14px",
+				"padding-right": "0px",
+				"padding-bottom": "14px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"border-bottom-width": "1px",
+				"border-bottom-style": "solid",
+				"border-bottom-color": "rgb(230, 225, 218)"
+			},
+			"1440": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "1392px",
+				"height": "80px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "14px",
+				"padding-right": "0px",
+				"padding-bottom": "14px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"border-bottom-width": "1px",
+				"border-bottom-style": "solid",
+				"border-bottom-color": "rgb(230, 225, 218)"
+			}
+		},
+		"box": {
+			"375": {
+				"x": 24,
+				"y": 176,
+				"w": 327,
+				"h": 80
+			},
+			"768": {
+				"x": 24,
+				"y": 176,
+				"w": 720,
+				"h": 80
+			},
+			"1440": {
+				"x": 24,
+				"y": 176,
+				"w": 1392,
+				"h": 80
+			}
+		}
+	},
+	{
+		"key": "Eye Care Birmingham/1169#0",
+		"parentKey": "Eye Care Birmingham/1166#0",
+		"tag": "a",
+		"attrs": {
+			"href": "#",
+			"style": "padding: 14px 0px; border-bottom: 1px solid rgb(230, 225, 218); animation: 0.5s ease 0.15s 1 normal both running rise;"
+		},
+		"words": "Prescription lenses",
+		"resolved": {
+			"375": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "327px",
+				"height": "80px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "14px",
+				"padding-right": "0px",
+				"padding-bottom": "14px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"border-bottom-width": "1px",
+				"border-bottom-style": "solid",
+				"border-bottom-color": "rgb(230, 225, 218)"
+			},
+			"768": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "720px",
+				"height": "80px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "14px",
+				"padding-right": "0px",
+				"padding-bottom": "14px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"border-bottom-width": "1px",
+				"border-bottom-style": "solid",
+				"border-bottom-color": "rgb(230, 225, 218)"
+			},
+			"1440": {
+				"font-size": "34px",
+				"font-weight": "500",
+				"letter-spacing": "normal",
+				"text-transform": "none",
+				"line-height": "51px",
+				"width": "1392px",
+				"height": "80px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "14px",
+				"padding-right": "0px",
+				"padding-bottom": "14px",
+				"padding-left": "0px",
+				"text-align": "start",
+				"vertical-align": "baseline",
+				"border-bottom-width": "1px",
+				"border-bottom-style": "solid",
+				"border-bottom-color": "rgb(230, 225, 218)"
+			}
+		},
+		"box": {
+			"375": {
+				"x": 24,
+				"y": 256,
+				"w": 327,
+				"h": 80
+			},
+			"768": {
+				"x": 24,
+				"y": 256,
+				"w": 720,
+				"h": 80
+			},
+			"1440": {
+				"x": 24,
+				"y": 256,
+				"w": 1392,
+				"h": 80
+			}
+		}
+	},
+	{
+		"key": "Eye Care Birmingham/1175#0",
+		"parentKey": "Eye Care Birmingham/1172#0",
+		"tag": "button",
+		"attrs": {
+			"style": "background: none; border: 0px; padding: 0px; text-align: left; font-size: 15px; letter-spacing: 0.04em; color: rgb(20, 20, 20);"
+		},
+		"words": "Size guide",
+		"resolved": {
+			"375": {
+				"font-size": "15px",
+				"font-weight": "400",
+				"letter-spacing": "0.6px",
+				"text-transform": "none",
+				"line-height": "normal",
+				"width": "327px",
+				"height": "19px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "left",
+				"vertical-align": "baseline"
+			},
+			"768": {
+				"font-size": "15px",
+				"font-weight": "400",
+				"letter-spacing": "0.6px",
+				"text-transform": "none",
+				"line-height": "normal",
+				"width": "720px",
+				"height": "19px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "left",
+				"vertical-align": "baseline"
+			},
+			"1440": {
+				"font-size": "15px",
+				"font-weight": "400",
+				"letter-spacing": "0.6px",
+				"text-transform": "none",
+				"line-height": "normal",
+				"width": "1392px",
+				"height": "19px",
+				"border-top-left-radius": "0px",
+				"border-top-right-radius": "0px",
+				"border-bottom-right-radius": "0px",
+				"border-bottom-left-radius": "0px",
+				"padding-top": "0px",
+				"padding-right": "0px",
+				"padding-bottom": "0px",
+				"padding-left": "0px",
+				"text-align": "left",
+				"vertical-align": "baseline"
+			}
+		},
+		"box": {
+			"375": {
+				"x": 24,
+				"y": 517,
+				"w": 327,
+				"h": 19
+			},
+			"768": {
+				"x": 24,
+				"y": 517,
+				"w": 720,
+				"h": 19
+			},
+			"1440": {
+				"x": 24,
+				"y": 517,
+				"w": 1392,
+				"h": 19
+			}
+		}
+	}
+]
