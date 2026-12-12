@@ -1,7 +1,50 @@
 [
-	{ "file": "lib/fill-inline-box.mjs", "find": "( INLINE_LEVEL.test( String( given[ w ] ?? '' ).trim() ) || keyword[ w ] )", "replace": "INLINE_LEVEL.test( String( given[ w ] ?? '' ).trim() )", "why": "a box declared a content-size width is judged by the display Fill measured, which a flex column blockifies" },
-	{ "file": "lib/fill-inline-box.mjs", "find": "INLINE_LEVEL.test( String( d.display ?? '' ).trim() ) && CONTENT_WIDTH.test", "replace": "CONTENT_WIDTH.test", "why": "a flex box declared max-content (a marquee track) is taken for an inline box" },
-	{ "file": "lib/fill-inline-box.mjs", "find": "const CONTENT_WIDTH = /^(?:fit-content|max-content)$/;", "replace": "const CONTENT_WIDTH = /^(?:fit-content)$/;", "why": "a declared max-content width is not a content-size signal" },
-	{ "file": "lib/fill-inline-box.mjs", "find": "? words[ 0 ] : 'fit-content';", "replace": "? 'fit-content' : 'fit-content';", "why": "a declared max-content is asked of the width setting as fit-content" },
-	{ "file": "lib/fill-dimensions.mjs", "find": "const enters = hit?.target && ( INLINE_LEVEL.test( String( row.value ?? '' ).trim() ) || Object.keys( declaredInlineBox( { reads, target: hit.target, widths: WIDTHS } ) ).length > 0 );", "replace": "const enters = hit?.target;", "why": "a per-width display map inline-level at some widths enters the inline-box rule and the trust bar's marquee takes the content-size child sizing at tablet" }
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "( INLINE_LEVEL.test( String( given[ w ] ?? '' ).trim() ) || keyword[ w ] )",
+		"replace": "INLINE_LEVEL.test( String( given[ w ] ?? '' ).trim() )",
+		"why": "a box declared a content-size width is judged by the display Fill measured, which a flex column blockifies"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "INLINE_LEVEL.test( String( d.display ?? '' ).trim() ) && CONTENT_WIDTH.test",
+		"replace": "CONTENT_WIDTH.test",
+		"why": "a flex box declared max-content (a marquee track) is taken for an inline box"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "const CONTENT_WIDTH = /^(?:fit-content|max-content)$/;",
+		"replace": "const CONTENT_WIDTH = /^(?:fit-content)$/;",
+		"why": "a declared max-content width is not a content-size signal"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "? words[ 0 ] : 'fit-content';",
+		"replace": "? 'fit-content' : 'fit-content';",
+		"why": "a declared max-content is asked of the width setting as fit-content"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "const enters = hit?.target && ( INLINE_LEVEL.test( String( row.value ?? '' ).trim() ) || Object.keys( declaredInlineBox( { reads, target: hit.target, widths: WIDTHS } ) ).length > 0 );",
+		"replace": "const enters = hit?.target;",
+		"why": "a per-width display map inline-level at some widths enters the inline-box rule and the trust bar's marquee takes the content-size child sizing at tablet"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "} else if ( Object.keys( value ).length && drawn.includes( w ) ) {",
+		"replace": "} else if ( Object.keys( value ).length ) {",
+		"why": "a width the box is not drawn at raises as if it were drawn full"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "result = boxHit?.target && Object.keys( declaredInlineBox( { reads, target: boxHit.target, widths: WIDTHS } ) ).length > 0 ? inlineBoxOnce(",
+		"replace": "result = false ? inlineBoxOnce(",
+		"why": "a settled display row leaves the declared fit-content pill's used-value width row unanswered"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "if ( ! memo.has( key ) ) {\n\t\tmemo.set( key, inlineBox(",
+		"replace": "if ( true ) {\n\t\tmemo.set( key, inlineBox(",
+		"why": "the box's display row and width row each write the child sizing"
+	}
 ]

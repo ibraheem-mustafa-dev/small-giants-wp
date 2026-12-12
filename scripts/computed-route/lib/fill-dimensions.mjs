@@ -173,6 +173,8 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 	const centred = new Map();
 	// The nodes lib/fill-drawer-geometry.mjs judged, one answer per node for all of its width rows.
 	const panels = new Map();
+	// The boxes lib/fill-inline-box.mjs judged, one answer per box for all of its rows.
+	const inlineBoxes = new Map();
 	for ( const row of perNode( unmapped ) ) {
 		let result = null;
 		// One line centred in its box by flex or grid (lib/fill-centred-line.mjs) answers the box's layout rows first; where it
@@ -190,16 +192,21 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 			// at some widths and declares no keyword is not this rule's.
 			const hit = /^no-setting\b/.test( row.reason ?? '' ) && '' === ( row.slot ?? '' ) ? rowTarget( { nodes, flat, refOf }, row ) : null;
 			const enters = hit?.target && ( INLINE_LEVEL.test( String( row.value ?? '' ).trim() ) || Object.keys( declaredInlineBox( { reads, target: hit.target, widths: WIDTHS } ) ).length > 0 );
-			result = enters ? inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) : null;
+			result = enters ? inlineBoxOnce( { row, hit, nodes, flat, ctx, out, resolver, memo: inlineBoxes } ) : null;
 		} else if ( 'flex-shrink' === row.property ) {
 			result = /^no-setting\b/.test( row.reason ?? '' ) && ! row.state && '' === ( row.slot ?? '' ) ? fixedSizing( { row, nodes, flat, refOf, reads, db, calFor, out } ) : null;
 		} else if ( 'flex-grow' === row.property ) {
 			// A flex item the draft keeps at its content size where the parent block grows every child (lib/fill-parent-item.mjs).
 			result = /^no-setting\b/.test( row.reason ?? '' ) && ! row.state && '' === ( row.slot ?? '' ) ? itemGrowth( { row, nodes, flat, refOf, reads, db, calFor, out } ) : null;
 		} else if ( 'width' === row.property && /^used-value\b/.test( row.reason ?? '' ) && ! row.state ) {
+			// A box the draft declares inline-level with a content-size width keyword (lib/fill-inline-box.mjs): its display row is
+			// settled where the block's own display matches what Fill read (a flex column blockifies the box), so the width row
+			// the draft declared is the one left to carry the size.
+			const boxHit = '' === ( row.slot ?? '' ) ? rowTarget( { nodes, flat, refOf }, row ) : null;
+			result = boxHit?.target && Object.keys( declaredInlineBox( { reads, target: boxHit.target, widths: WIDTHS } ) ).length > 0 ? inlineBoxOnce( { row, hit: boxHit, nodes, flat, ctx, out, resolver, memo: inlineBoxes } ) : null;
 			// A panel the draft pins to one screen edge with a declared width, for a block that places edge panels by its own settings
 			// (lib/fill-drawer-geometry.mjs), else a full-width item the clone's parent lays out in a flex row (lib/fill-parent-item.mjs::fullWidthItem).
-			result = pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ?? fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );
+			result ??= pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ?? fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );
 			// A box the draft sizes to its content, narrower than the block's minimum width, releases that floor (contentSizedFloor).
 			result ??= contentSizedFloor( { row, nodes, flat, refOf, ctx, out, resolver } );
 		} else {
@@ -219,6 +226,15 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 	}
 	out.unmapped = regroup( out.unmapped );
 	return out;
+}
+
+// inlineBox once per box: the box's display row and its used-value width row read the same answer (`memo`, keyed by boxKey).
+function inlineBoxOnce( { memo, hit, ...rest } ) {
+	const key = boxKey( hit );
+	if ( ! memo.has( key ) ) {
+		memo.set( key, inlineBox( { hit, ...rest } ) );
+	}
+	return memo.get( key );
 }
 
 // A box the draft sizes to its content (no width, no minimum) that is narrower than the floor the block paints for its minimum

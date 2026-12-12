@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-dimensions.mjs",
-		"find": "result = pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ?? ",
-		"replace": "result = ",
+		"find": "result ??= pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ?? ",
+		"replace": "result ??= ",
 		"why": "a used-value width row of the drawer is never sent to the pinned panel rule"
 	},
 	{

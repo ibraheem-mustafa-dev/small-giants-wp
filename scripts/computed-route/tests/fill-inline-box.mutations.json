@@ -55,7 +55,7 @@
 	},
 	{
 		"file": "lib/fill-dimensions.mjs",
-		"find": "result = enters ? inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) : null;",
+		"find": "result = enters ? inlineBoxOnce( { row, hit, nodes, flat, ctx, out, resolver, memo: inlineBoxes } ) : null;",
 		"replace": "result = null;",
 		"why": "the dimension pass never calls the inline-box rule"
 	},
@@ -85,13 +85,13 @@
 	},
 	{
 		"file": "lib/fill-inline-box.mjs",
-		"find": "} else if ( Object.keys( value ).length ) {",
+		"find": "} else if ( Object.keys( value ).length && drawn.includes( w ) ) {",
 		"replace": "} else if ( false ) {",
 		"why": "a lower full-width tier is left to inherit the content size"
 	},
 	{
 		"file": "lib/fill-inline-box.mjs",
-		"find": "const fit = contentSizing( { db: ctx.db, block: rec.name, held: node.attributes?.[ SIZING ], widths } );",
+		"find": "const fit = contentSizing( { db: ctx.db, block: rec.name, held: node.attributes?.[ SIZING ], widths, drawn: WIDTHS.filter( ( w ) => rectAt( reads, target, w ) ) } );",
 		"replace": "const fit = { raise: 'off' };",
 		"why": "the child sizing is never asked"
 	},

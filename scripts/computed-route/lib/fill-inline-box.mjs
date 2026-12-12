@@ -61,7 +61,8 @@ export const SIZING = 'sgsChildSizing';
 // block's own sizing at the others: { value } ({ tier: 'fit' }), or { raise } where the block offers no content size, already
 // holds a child sizing, or a width above one it shrinks at is drawn full (a blank lower tier inherits the one above, so it
 // cannot return to the block's own sizing). db: the framework database; held: the node's current value.
-export function contentSizing( { db, block, held, widths } ) {
+// drawn: the widths the box is drawn at (the default is every width): a width it is not drawn at needs no size.
+export function contentSizing( { db, block, held, widths, drawn = WIDTHS } ) {
 	const row = db ? attrRow( db, block, SIZING ) : null;
 	let values = [];
 	try {
@@ -80,7 +81,7 @@ export function contentSizing( { db, block, held, widths } ) {
 	for ( const w of [ ...WIDTHS ].reverse() ) {
 		if ( widths.includes( w ) ) {
 			Object.keys( value ).length || ( value[ TIER_OF[ w ] ] = CONTENT_SIZE );
-		} else if ( Object.keys( value ).length ) {
+		} else if ( Object.keys( value ).length && drawn.includes( w ) ) {
 			return { raise: `the draft draws the box at its content size above ${ w } and full width at ${ w }, which a lower ${ SIZING } tier cannot return to` };
 		}
 	}
@@ -158,7 +159,7 @@ export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
 	let size = ask( 'width', widths, sized );
 	let by = `width ${ sized }`;
 	if ( ! held( size ) ) {
-		const fit = contentSizing( { db: ctx.db, block: rec.name, held: node.attributes?.[ SIZING ], widths } );
+		const fit = contentSizing( { db: ctx.db, block: rec.name, held: node.attributes?.[ SIZING ], widths, drawn: WIDTHS.filter( ( w ) => rectAt( reads, target, w ) ) } );
 		if ( fit.raise ) {
 			return { raise: `inline-box: ${ rec.name } has no width setting that prints fit-content (${ size.gap ?? 'gap' }: ${ size.detail ?? '' }) and ${ fit.raise }, so the box keeps the block's full width` };
 		}

@@ -16,12 +16,12 @@ const W = [ 375, 768, 1440 ];
 const gapFor = ( { prop } ) => ( { status: 'gap', gap: 'no-setting', detail: `no ${ prop } setting` } );
 const paint = ( display ) => ( { elements: { '': Object.fromEntries( W.map( ( w ) => [ w, { display } ] ) ) } } );
 // node 0 the parent column (a flex column), node 1 the box; `box` the rect per width, `declared` the draft's declarations per width.
-function world( { block = 'sgs/label', declared, box = { x: 985, y: 202.1, w: 96.8, h: 28.6 } } ) {
+function world( { block = 'sgs/label', declared, box = { x: 985, y: 202.1, w: 96.8, h: 28.6 }, at: measured = W } ) {
 	const flat = [ { name: 'sgs/container', attributes: {}, ref: 'p' }, { name: block, attributes: {}, ref: 'h' } ];
 	const nodes = flat.map( ( n, index ) => ( { index, name: n.name, parent: index ? 0 : null, node: n, children: index ? [] : [ 1 ], targets: [ { id: `${ index }:`, index, slot: '', finder: 'x' } ] } ) );
 	const at = ( w ) => ( 'function' === typeof declared ? declared( w ) : declared );
-	const widths = Object.fromEntries( W.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: 300, h: 400 }, tag: 'div', styles: {} }, '1:': { rect: box, tag: 'span', styles: { display: 'block' } } } ] ) );
-	return { flat, nodes, reads: { widths, declared: Object.fromEntries( W.map( ( w ) => [ w, { '0:': {}, '1:': at( w ) } ] ) ) }, refOf: ( n ) => n.ref };
+	const widths = Object.fromEntries( measured.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: 300, h: 400 }, tag: 'div', styles: {} }, '1:': { rect: box, tag: 'span', styles: { display: 'block' } } } ] ) );
+	return { flat, nodes, reads: { widths, declared: Object.fromEntries( measured.map( ( w ) => [ w, { '0:': {}, '1:': at( w ) } ] ) ) }, refOf: ( n ) => n.ref };
 }
 const rowOf = ( value, block = 'sgs/label' ) => ( { node: 'h', block, slot: '', property: 'display', value, reason: `no-setting: no layout setting holds display:${ value } on ${ block } ""` } );
 const run = ( w, rows, o = {} ) => dimensionWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: rows, calFor: () => paint( o.paint ?? 'block' ), scope: 'home', resolver: o.resolver ?? gapFor, date: '2026-12-12' } );
@@ -123,4 +123,75 @@ test( 'control (Mama\'s trust bar, cr-ref-home-30): a per-width display map with
 	assert.deepEqual( r.writes, [] );
 	assert.deepEqual( r.unmapped, [ row ] );
 	assert.deepEqual( r.notes, [] );
+} );
+
+// The real run (Indus mega-brands, fill report 2026-12-12T20-05-27): the pill's display row is settled "equal" (the label's own
+// display is block and the draft box reads block), so no display row reaches the dimension pass; the one row left is the width
+// the draft declared (`{"1440":"fit-content"}`), refused as the box's used size. The mega panel is drawn at 1440 alone.
+const usedWidth = ( declares, block = 'sgs/label' ) => ( { node: 'h', block, slot: '', property: 'width', value: '96.7969px', state: null, reason: `used-value: width is the box's used size, not a declared value (the draft declares ${ JSON.stringify( declares ) })` } );
+const usedAtDesktop = usedWidth( { 1440: 'fit-content' } );
+
+test( 'real row (Indus mega-brands-5): the used-value width row of a declared inline-block fit-content pill, its display row settled equal, takes the content size and is answered', () => {
+	const w = world( { declared: PILL, at: [ 1440 ] } );
+	const r = run( w, [ usedAtDesktop ] );
+	assert.deepEqual( w.flat[ 1 ].attributes.sgsChildSizing, { desktop: 'fit' } );
+	assert.deepEqual( r.unmapped, [], 'the width row settles' );
+	assert.equal( r.answered.length, 1 );
+	assert.ok( r.writes.length > 0 && r.writes.every( ( x ) => 'dimension' === x.how ), JSON.stringify( r.writes ) );
+} );
+
+for ( const keyword of [ 'fit-content', 'max-content' ] ) {
+	test( `the used-value width row of a box drawn at all three widths and declared inline-block with width ${ keyword } takes the content size on every tier`, () => {
+		const w = world( { declared: { display: 'inline-block', width: keyword } } );
+		run( w, [ usedWidth( { 375: keyword, 768: keyword, 1440: keyword } ) ] );
+		assert.deepEqual( w.flat[ 1 ].attributes.sgsChildSizing, { desktop: 'fit' } );
+	} );
+}
+
+test( 'the settled-row case writes once when the display row is open as well (both rows of the box read one answer)', () => {
+	const w = world( { declared: PILL, at: [ 1440 ] } );
+	const r = run( w, [ rowOf( 'block' ), usedAtDesktop ] );
+	assert.deepEqual( w.flat[ 1 ].attributes.sgsChildSizing, { desktop: 'fit' } );
+	assert.deepEqual( r.unmapped, [] );
+	assert.equal( r.answered.length, 2 );
+	assert.equal( r.writes.filter( ( x ) => 'sgsChildSizing' === x.attr ).length, 1, JSON.stringify( r.writes ) );
+} );
+
+test( 'a pill drawn full width at 768 while declared inline-block fit-content at 1440 alone is still raised, with the width row', () => {
+	const w = world( { declared: ( width ) => ( 1440 === width ? PILL : { display: 'block', width: '97px' } ) } );
+	const r = run( w, [ usedAtDesktop ] );
+	assert.equal( w.flat[ 1 ].attributes.sgsChildSizing, undefined );
+	assert.match( r.unmapped[ 0 ].reason, /dimension: inline-box: .*lower sgsChildSizing tier cannot return/ );
+} );
+
+test( 'control: a used-value width row of a box declared inline-block with a length width is left unmapped', () => {
+	const w = world( { declared: { display: 'inline-block', width: '97px' }, at: [ 1440 ] } );
+	const row = usedWidth( { 1440: '97px' } );
+	const r = run( w, [ row ] );
+	assert.equal( w.flat[ 1 ].attributes.sgsChildSizing, undefined );
+	assert.deepEqual( r.unmapped.map( ( x ) => x.property ), [ 'width' ] );
+} );
+
+test( 'control: a used-value width row of a block-level box declared width fit-content is not an inline box', () => {
+	const w = world( { declared: { display: 'block', width: 'fit-content' }, at: [ 1440 ] } );
+	run( w, [ usedAtDesktop ] );
+	assert.equal( w.flat[ 1 ].attributes.sgsChildSizing, undefined );
+} );
+
+test( 'control (Eye Care marquee track): a used-value width row of a flex box declared width max-content is left as it was', () => {
+	const w = world( { declared: { display: 'flex', width: 'max-content' }, block: 'sgs/brand-strip', at: [ 1440 ] } );
+	const row = usedWidth( { 1440: 'max-content' }, 'sgs/brand-strip' );
+	const r = run( w, [ row ], { paint: 'block' } );
+	assert.equal( w.flat[ 1 ].attributes.sgsChildSizing, undefined );
+	assert.deepEqual( r.writes, [] );
+	assert.equal( r.unmapped.length, 1 );
+	assert.equal( r.unmapped[ 0 ].reason, row.reason );
+} );
+
+test( 'control (Mama\'s trust bar): a used-value width row with no declared keyword writes nothing', () => {
+	const w = world( { block: 'sgs/trust-bar', declared: { display: 'inline-flex' }, at: [ 1440 ] } );
+	const row = usedWidth( {}, 'sgs/trust-bar' );
+	const r = run( w, [ row ], { paint: 'grid' } );
+	assert.equal( w.flat[ 1 ].attributes.sgsChildSizing, undefined );
+	assert.deepEqual( r.writes, [] );
 } );
