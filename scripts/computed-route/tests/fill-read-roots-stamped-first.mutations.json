@@ -1,0 +1,5 @@
+[
+	{"file": "lib/fill-read-collect.mjs", "find": "const roots = new Set( jobs.filter( ( x ) => x.root || x.stampOnly ) );", "replace": "const roots = new Set();", "why": "no root is stamped ahead of the derived slots, so the buy box takes the nested block's icon"},
+	{"file": "lib/fill-read-collect.mjs", "find": "el && ! rooted.has( el ) && el.setAttribute( 'data-fill-owner', String( j.owner ) );", "replace": "el && el.setAttribute( 'data-fill-owner', String( j.owner ) );", "why": "a part of one node takes over another node's root stamp"},
+	{"file": "lib/fill-read-collect.mjs", "find": "const roots = new Set( jobs.filter( ( x ) => x.root || x.stampOnly ) );", "replace": "const roots = new Set( jobs.filter( ( x ) => x.root ) );", "why": "a stand-in's element is stamped after the derived slots"}
+]

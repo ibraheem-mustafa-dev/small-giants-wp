@@ -26,9 +26,20 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 	};
 	const out = {};
 	// Every target's element is stamped with its node first, so a layout read never descends into an element another node owns
-	// (parity/lib/paint.mjs::layoutElement).
-	for ( const j of jobs ) {
-		resolve( j.finder )?.setAttribute( 'data-fill-owner', String( j.owner ) );
+	// (parity/lib/paint.mjs::layoutElement). Each node's root is stamped before any other target is resolved: a derived slot
+	// (lib/fill-derived-slots.mjs::graphicIn) takes a drawing as its node's own only where no other node's stamp sits between them,
+	// so one listed before a nested block would take that block's icon as its node's one drawing. An element a root holds keeps its
+	// node's stamp whatever part of another node resolves to it.
+	const roots = new Set( jobs.filter( ( x ) => x.root || x.stampOnly ) );
+	const rooted = new Set();
+	for ( const j of roots ) {
+		const el = resolve( j.finder );
+		el?.setAttribute( 'data-fill-owner', String( j.owner ) );
+		el && rooted.add( el );
+	}
+	for ( const j of jobs.filter( ( x ) => ! roots.has( x ) ) ) {
+		const el = resolve( j.finder );
+		el && ! rooted.has( el ) && el.setAttribute( 'data-fill-owner', String( j.owner ) );
 	}
 	for ( const j of jobs.filter( ( x ) => ! x.stampOnly ) ) {
 		const el = resolve( j.finder );
