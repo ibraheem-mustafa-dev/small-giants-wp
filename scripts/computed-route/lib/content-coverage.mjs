@@ -83,7 +83,7 @@ export function claimsOf( { db, client, cacheDir, schemaOf, facts, blocks } ) {
 		listClaims( block, listTarget( db, block, schemaOf ) ).forEach( ( c ) => claim( c.block, c.attr, 'list', 'list' ) );
 		const schema = schemaOf( block );
 		const skeleton = skeletonSettings( facts, block );
-		[ skeleton.text, skeleton.link, ...skeleton.others ].filter( Boolean ).forEach( ( a ) => claim( block, a, 'role-writer', 'skeleton' ) );
+		[ skeleton.text, skeleton.link, skeleton.number, skeleton.label, ...skeleton.others ].filter( Boolean ).forEach( ( a ) => claim( block, a, 'role-writer', 'skeleton' ) );
 		mediaSettings( block ).forEach( ( a ) => claim( block, a, 'role-writer', 'media' ) );
 		iconSettings( schema ).forEach( ( a ) => claim( block, a, 'role-writer', 'icon' ) );
 		formSettings( block ).forEach( ( a ) => claim( block, a, 'role-writer', 'form' ) );

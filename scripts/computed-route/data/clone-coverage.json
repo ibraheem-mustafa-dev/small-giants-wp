@@ -2505,14 +2505,6 @@
 			"reason": "a block background picture, video or SVG: no writer maps the draft background to an uploaded attachment (the style resolver writes only a bare draft url for backgroundImage), and none writes video or SVG backgrounds",
 			"owner": "Track S"
 		},
-		"content-setting:sgs/counter.number": {
-			"recognise": null,
-			"write": null,
-			"check": null,
-			"wave": "content, media and icons",
-			"reason": "a number drawn as stars, a score or a counter: no writer reads a rating or count from the draft",
-			"owner": "Track S"
-		},
 		"content-setting:sgs/decorative-image.imageUrlMobile": {
 			"recognise": null,
 			"write": null,

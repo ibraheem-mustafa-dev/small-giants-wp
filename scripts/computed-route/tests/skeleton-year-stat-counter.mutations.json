@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "const figure = numberAttr && t ? numberOf( m.ownWords( e ) ) : null;",
+		"replace": "const figure = null;",
+		"why": "a figure goes to the block's first text setting"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "const words = numberAttr && labelAttr ? labelAttr : textAttr;",
+		"replace": "const words = textAttr;",
+		"why": "other words of a counter go to its first text setting"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "const label = [ kids[ at + 1 ], kids[ at - 1 ] ].find( decided );",
+		"replace": "const label = null;",
+		"why": "the removed label's words are not carried"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "'client decision' === ctx.overrides?.( k, m.words( k ) )?.source && ctx.overrides( k, m.words( k ) ).remove",
+		"replace": "true",
+		"why": "any leaf sibling with words is the label, decided or not"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "&& ( a.separator = false )",
+		"replace": "&& ( 0 )",
+		"why": "a year keeps the thousands separator"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "NUMBER.test( String( words ?? '' ).trim() )",
+		"replace": "/\\d/.test( String( words ?? '' ) )",
+		"why": "any text holding a digit is a number"
+	},
+	{
+		"file": "lib/skeleton-write-record.mjs",
+		"find": "const carried = 'remove' === r0.action ? ctx.carriedWords.get( e.key ) : null;",
+		"replace": "const carried = null;",
+		"why": "a carried label's row is still a removal"
+	}
+]

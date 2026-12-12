@@ -39,8 +39,11 @@ export function copyrightPrefixParts( text, siteName = null ) {
 export const copyrightPrefixOf = ( text, siteName = null ) => copyrightPrefixParts( text, siteName ).prefix;
 
 // The settings the skeleton writer can give one block, from the facts alone (lib/skeleton-facts.mjs::loadFacts):
-// { text, link, others }. `text` and `link` are the block's first text-content and link-href settings (firstAttrByRole), the
-// ones a draft element's words and address go to; `others` are the identity and structure settings it writes by name: a
+// { text, link, number, label, others }. `text` and `link` are the block's first text-content and link-href settings (firstAttrByRole), the
+// ones a draft element's words and address go to; `number` is the block's number-typed content setting (a counter's number) and
+// `label` its text-content setting of the label slot, set only where the block has a number: a draft text that is entirely a
+// number goes to `number`, any other words of such a block to `label`, never to the first text setting, which is another part's
+// (a counter's prefix); `others` are the identity and structure settings it writes by name: a
 // wrapper shell's tag and layout, a section root's layout, the Site Info display type with its copyright prefix, a link's
 // target, and the ids the build carries (a logo block's Source, any block's menu `ref`). contentAttrs and carriedAttrs
 // write through this; lib/content-coverage.mjs asks it which settings a re-clone writes.
@@ -60,9 +63,15 @@ export function printsDefaultText( facts, block, attr ) {
 	return 'string' === typeof value && '' !== value.trim();
 }
 
+// The block's content setting that holds a number (a number-typed content setting of the number slot), or null.
+const slotSetting = ( facts, block, sql ) => facts.q?.( `SELECT attr_name FROM block_attributes WHERE block_slug = ? AND css_property IS NULL AND ${ sql } ORDER BY rowid LIMIT 1`, block )?.[ 0 ]?.attr_name ?? null;
+const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
+// A draft text that is entirely a number (digits, comma thousands separators, one decimal part), as that number; else null.
+export const numberOf = ( words ) => ( NUMBER.test( String( words ?? '' ).trim() ) ? Number( String( words ).trim().replace( /,/g, '' ) ) : null );
+
 export function skeletonSettings( facts, block ) {
 	const has = ( name ) => !! facts.attr( block, name );
-	const out = { text: null, link: null, others: [] };
+	const out = { text: null, link: null, number: null, label: null, others: [] };
 	if ( facts.wrapperShells.includes( block ) ) {
 		out.others.push( 'tagName', ...( has( 'layout' ) ? [ 'layout' ] : [] ) );
 	} else if ( 'section-root' === facts.composition[ block ]?.composition_role ) {
@@ -72,6 +81,8 @@ export function skeletonSettings( facts, block ) {
 	} else {
 		out.text = facts.firstAttrByRole( block, 'text-content' );
 		out.link = facts.firstAttrByRole( block, 'link-href' );
+		out.number = slotSetting( facts, block, "role = 'content' AND attr_type = 'number' AND canonical_slot = 'number'" );
+		out.number && ( out.label = slotSetting( facts, block, "role = 'text-content' AND canonical_slot = 'label'" ) );
 		const kinds = ( facts.enumOf( block, 'displayType' ) || [] ).filter( ( k ) => facts.displayTypes.includes( k ) );
 		kinds.length && out.others.push( 'displayType', ...( kinds.includes( 'copyright' ) && has( 'copyrightPrefix' ) ? [ 'copyrightPrefix' ] : [] ) );
 		has( 'linkTarget' ) && out.others.push( 'linkTarget' );
@@ -493,6 +504,19 @@ export function makeContent( ctx ) {
 		e.attrs?.target && attrExists( block, 'linkTarget' ) && ( a.linkTarget = e.attrs.target );
 	}
 
+	// The words of the label beside a figure (a stat's number over its label): the next or the previous element under the same
+	// parent, a leaf with words that a client decision removed. Its words are carried into the block's label setting and its row is
+	// recorded as absorbed into the block (lib/skeleton-write-record.mjs::record), so the removal drops no words. null when none.
+	function labelBeside( block, e, labelAttr ) {
+		const parent = m.byKey?.[ e.parentKey ];
+		const kids = parent ? m.blockKids( parent ) : [];
+		const at = kids.findIndex( ( k ) => k.key === e.key );
+		const decided = ( k ) => !! k && m.words( k ) && ! m.blockKids( k ).length && 'client decision' === ctx.overrides?.( k, m.words( k ) )?.source && ctx.overrides( k, m.words( k ) ).remove;
+		const label = [ kids[ at + 1 ], kids[ at - 1 ] ].find( decided );
+		label && ctx.carriedWords?.set( label.key, { key: e.key, block, attr: labelAttr } );
+		return label ? m.words( label ) : null;
+	}
+
 	// The content settings of one element's block. Returns { a (attributes), handover }.
 	function contentAttrs( block, e, top ) {
 		const a = {};
@@ -532,15 +556,27 @@ export function makeContent( ctx ) {
 			handover.push( LOGO_HANDOVER );
 			return { a, handover };
 		}
-		const { text: textAttr, link: linkAttr } = skeletonSettings( facts, block );
+		const { text: textAttr, link: linkAttr, number: numberAttr, label: labelAttr } = skeletonSettings( facts, block );
 		// A block that holds its body as inner blocks (it wraps a container: sgs/quote) keeps an element's own words in a body
 		// child (lib/skeleton-propose.mjs, rules.wrappedWords), never in its first text setting, which names another part (the
 		// quote's attribution).
 		if ( wrappedBody( block, e ) ) {
 			return { a: { ...a, ...( top.attributes || {} ) }, handover };
 		}
-		textAttr && t && ( a[ textAttr ] = m.ownWords( e ) );
-		textAttr && t && Object.assign( a, timeTextAttrs( block, e ) );
+		// A block with a number (a counter): words that are entirely a number are its number, any other words its label; the stat's
+		// label, a sibling element the client decided to remove, is carried into the label setting (labelBeside).
+		const figure = numberAttr && t ? numberOf( m.ownWords( e ) ) : null;
+		if ( null !== figure ) {
+			a[ numberAttr ] = figure;
+			// A figure the draft prints with no thousands separator (a year) is not given the block's separator.
+			/^\d{4,}(?:\.\d+)?$/.test( m.ownWords( e ).trim() ) && attrExists( block, 'separator' ) && ( a.separator = false );
+			const beside = labelAttr ? labelBeside( block, e, labelAttr ) : null;
+			beside && ( a[ labelAttr ] = beside );
+		} else {
+			const words = numberAttr && labelAttr ? labelAttr : textAttr;
+			words && t && ( a[ words ] = m.ownWords( e ) );
+			textAttr && t && Object.assign( a, timeTextAttrs( block, e ) );
+		}
 		// A wordless element with no block inside it writes its text setting empty, so the block's default words never print. Only
 		// a leaf block (the element is its text: button, heading, label) is that element's words: a composite block's first text
 		// setting is another part's (sgs/cart's `panelHeading`), which a wordless trigger says nothing about.

@@ -9,7 +9,12 @@ import { isSoonEntry } from './menu-soon-entry.mjs';
 
 export function makeRecorder( ctx ) {
 	const { m, facts, overrides, rows, rowOf, base, w, widthAlternatives, variantsOf, R } = ctx;
-	const record = ( e, r, extra = {} ) => {
+	// The elements whose words a block carried into one of its settings (a counter's label), by key: { key (the block's element), block, attr }.
+	ctx.carriedWords ??= new Map();
+	const record = ( e, r0, extra = {} ) => {
+		// A removed element whose words a block carried is absorbed into that block, never dropped.
+		const carried = 'remove' === r0.action ? ctx.carriedWords.get( e.key ) : null;
+		const r = carried ? { ...r0, action: 'absorbed', into: carried.key, reason: `its words are the ${ carried.attr } of ${ carried.block } (${ carried.key }): ${ r0.reason || r0.source }` } : r0;
 		const top = r.candidates?.[ 0 ];
 		const row = {
 			order: rows.length, key: e.key, tag: e.tag, depth: e.depth, words: m.words( e ), block: top?.block ?? null, action: r.action || null, reason: r.reason || null, source: r.source || null,
