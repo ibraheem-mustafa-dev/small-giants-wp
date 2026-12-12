@@ -5,6 +5,7 @@ import { blockSchema, fluidForm, LOOSE } from './resolve.mjs';
 import { setAttr } from './tree.mjs';
 import { usedValueTarget } from './solve-rows.mjs';
 import { PROPS, READ_WIDTHS, TIE_PROPS } from './fill-read.mjs';
+import { belowBreakpointReads } from './fill-width-gate.mjs';
 import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
 import { FLUID_WIDTHS } from './fill-values.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
@@ -169,6 +170,8 @@ export function ownerKeeps( st, rec, ref, target, prop, w, settingSlot, words = 
 
 // One element's properties at one slot, every one that differs. layer: '::before' | '::after' for a painted pseudo layer.
 export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
+	// A part drawn only below the block's own breakpoint takes its read at every tier up to the one holding that breakpoint.
+	snaps = belowBreakpointReads( { db: st.db, block: rec.name, attributes: st.flat[ rec.index ]?.attributes, snaps, readWidths: READ_WIDTHS } );
 	const slot = `${ target.slot }${ layer || '' }`;
 	// Fill's list without the context reads (direction, column-count, column-width: read so canon() and the equivalence
 	// rules can judge a value) and the tie reads (TIE_PROPS: read so the resolver can break a tie), never written from the

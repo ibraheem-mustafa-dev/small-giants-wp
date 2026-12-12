@@ -189,6 +189,28 @@ export function ownBreakpoint( db, block, collapse = collapseAttributes() ) {
 	return attr && db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ? AND attr_type = 'number'" ).get( block, attr ) ? attr : null;
 }
 
+// The reads a part has when it is drawn only below its block's own breakpoint W (the nav's burger under its `collapsePoint`), widened
+// to every tier up to the one that holds W: `snaps` ({ width: read }, the widths the part is drawn at) plus, for each read width above
+// the widest drawn one whose tier starts below W, that widest read. A burger read at 375 and 768 and hidden at the 1440 read would
+// otherwise get a mobile and a tablet value and no desktop one, and between the tier edge (1024) and W the collapsed header shows it
+// with the block's bare defaults. A block with no breakpoint of its own, a breakpoint at or below the tablet/desktop edge (the tablet
+// tier already reaches it) and a part drawn at or above W are returned as they are.
+export function belowBreakpointReads( { db, block, attributes, snaps, readWidths = [ 375, 768, 1440 ], collapse = collapseAttributes() } ) {
+	const own = ownBreakpoint( db, block, collapse );
+	const point = own ? attributes?.[ own ] : null;
+	const drawn = Object.keys( snaps || {} ).map( Number );
+	if ( ! Number.isFinite( point ) || ! drawn.length ) {
+		return snaps;
+	}
+	const widest = Math.max( ...drawn );
+	if ( widest >= point ) {
+		return snaps;
+	}
+	const starts = ( w ) => [ 0, ...TIERS ].filter( ( edge ) => edge <= w ).pop();
+	const more = readWidths.filter( ( w ) => w > widest && starts( w ) < point );
+	return more.length ? { ...snaps, ...Object.fromEntries( more.map( ( w ) => [ w, snaps[ widest ] ] ) ) } : snaps;
+}
+
 // Whether a block holds an attribute, by framework-DB query.
 const holdsAttr = ( db, block, attr ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr );
 
