@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "! worded( e ) && ! inLine( e ) && ( paints( e )",
+		"replace": "! worded( e ) && ! inLine( e ) && ( false",
+		"why": "a painted wordless flex item is no mark"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "! worded( e ) && ! inLine( e ) && ( paints( e )",
+		"replace": "! worded( e ) && ( paints( e )",
+		"why": "a painted wordless element that flows in the line is a mark"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "!! ( looks.background || looks.shadow ) || borderBox( e )",
+		"replace": "true",
+		"why": "every wordless element that leaves the line is a mark, painted or not"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "|| borderBox( e );",
+		"replace": "|| ( looks.border );",
+		"why": "a rule (a border on one side) is a box"
+	}
+]

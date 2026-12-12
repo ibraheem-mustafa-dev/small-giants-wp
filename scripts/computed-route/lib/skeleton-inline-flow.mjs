@@ -8,13 +8,16 @@
 //   control( e )  a click on it does something other than go to a page: a button, or a handler that reaches no one page;
 //   apart( e )    it is either, or leaves the line at some width;
 //   inLine( e )   it flows in the line at every width it shows at;
-//   piece( e, test )  whether `e`, or a worded element anywhere under it, passes `test`; a wordless element is no piece;
+//   piece( e, test )  whether `e`, or a worded element anywhere under it, passes `test`; a wordless element is a piece only when it is a mark (it leaves the line and paints a box or holds an svg), under the default `apart` test;
 // }
 import { handlerOf, ownHandler } from './draft-link.mjs';
 import { countRowDecided } from './template-piece-woo-layout.mjs';
+import { paintsBox } from './skeleton-paint-conservation.mjs';
+import { pxOf } from './element-facts.mjs';
 
 const ZERO = /^(?:0(?:px|r?em|%)?|auto)$/;
 const NOWHERE = /^#?$/;
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 export function makeInlineFlow( { m, view, siteLink, flowDisplays = [] } ) {
 	const worded = ( e ) => !! String( e.allText ?? m.words( e ) ).trim();
 	const declared = ( e ) => view?.declared?.( e ) ?? {};
@@ -26,7 +29,17 @@ export function makeInlineFlow( { m, view, siteLink, flowDisplays = [] } ) {
 	};
 	const inLine = ( e ) => m.shownAt( e ).every( ( w ) => flowDisplays.includes( e.displayAt?.[ w ] ?? e.display ) );
 	const apart = ( e ) => ! inLine( e ) || pill( e ) || control( e );
-	const piece = ( e, test = apart ) => worded( e ) && ( test( e ) || m.kids( e ).some( ( k ) => piece( k, test ) ) );
+	// A wordless element is a mark of its own beside words when it leaves the line (a flex or grid item, a block) and paints a box (a
+	// fill, a shadow, or a border on two or more sides: a tick circle) or holds an svg. A wordless element that flows in the line (an
+	// inline-block dot, a spacer), a rule (a border on one side) and an svg set straight in the text stay in the text.
+	const under = ( e ) => m.kids( e ).flatMap( ( k ) => [ k, ...under( k ) ] );
+	const borderBox = ( e ) => Object.values( e.resolved ?? {} ).some( ( r ) => SIDES.filter( ( s ) => ( pxOf( r?.[ `border-${ s }-width` ] ) ?? 0 ) > 0 && ! [ 'none', 'hidden' ].includes( String( r[ `border-${ s }-style` ] ?? 'solid' ).toLowerCase() ) ).length >= 2 );
+	const paints = ( e ) => {
+		const looks = paintsBox( e, { declared: declared( e ), parent: m.byKey[ e.parentKey ] ?? null, children: m.kids( e ).length, uaPadding: m.uaPadding } );
+		return !! ( looks.background || looks.shadow ) || borderBox( e );
+	};
+	const mark = ( e ) => ! worded( e ) && ! inLine( e ) && ( paints( e ) || ( 'svg' !== e.tag && under( e ).some( ( k ) => 'svg' === k.tag ) ) );
+	const piece = ( e, test = apart ) => ( worded( e ) ? test( e ) || m.kids( e ).some( ( k ) => piece( k, test ) ) : test === apart && mark( e ) );
 	return { worded, inLine, pill, control, apart, piece };
 }
 

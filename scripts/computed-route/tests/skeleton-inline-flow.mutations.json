@@ -79,8 +79,8 @@
 	},
 	{
 		"file": "lib/skeleton-inline-flow.mjs",
-		"find": "=> worded( e ) && ( test",
-		"replace": "=> ( test",
+		"find": ": test === apart && mark( e )",
+		"replace": ": test( e )",
 		"why": "a wordless layer is a piece"
 	},
 	{
