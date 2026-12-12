@@ -43,6 +43,9 @@
 					"mobile": "custom"
 				}
 			},
+			"iconShapeSize": {
+				"iconBackground": "primary"
+			},
 			"iconBackground": {
 				"sgsMotion": {
 					"v": 1,

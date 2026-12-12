@@ -2613,6 +2613,26 @@
     "tier_reason": "Pre-deploy: every fixture that carries checkAttributes still renders its plain block (attributes alone) with its root printed and not empty, and no attribute sits in both keys with one value; the site look draws attributes alone (Bean chose the split, 2026-11-23). One cached render per such fixture."
   },
   {
+    "id": "setting-record-dead-paint",
+    "cmd": "python scripts/setting-record/check_dead_paint.py --check",
+    "tier": "full",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 287,
+    "tier_reason": "Pre-deploy: no setting the record lists as tested-no-paint (accounted.testedNoPaint) with no css_property on its block_attributes row (so the route places it nowhere and Fill never writes it) is paint-capable unless setting-record-dead-accepted.json accepts it with a reason; an accepted entry that is no longer dead is a finding, so the list only shrinks (R010: the circle button's diameter was in this state). Reads the record files and the framework database."
+  },
+  {
+    "id": "setting-record-dead-paint-selftest",
+    "cmd": "python scripts/setting-record/check_dead_paint.py --self-test",
+    "tier": "full",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 287,
+    "tier_reason": "Pre-deploy: proves setting-record-dead-paint can fail (an unaccepted dead pair, a stale accepted entry, the content and skipped-name exclusions)."
+  },
+  {
     "id": "retire-calibration",
     "cmd": "node ../../scripts/computed-route/tools/retire-calibration.mjs --check",
     "tier": "full",
