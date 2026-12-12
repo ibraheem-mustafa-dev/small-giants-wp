@@ -15,7 +15,11 @@
 //               holds the child's background and padding (a mega panel's `panelBgGradient` and `panelPadding` for the grid
 //               that fills it). The padding moves only where nothing the child paints would then sit inside it: no
 //               background of the child's own left behind and no border. An inherited property never moves (the host's
-//               own value is not initial, and its other descendants would take it).
+//               own value is not initial, and its other descendants would take it). A property that lays out the child's insides
+//               (display, grid and flex properties, gaps, justify-*, align-*, order, place-*: INNER_LAYOUT) never moves: it
+//               describes the child's own children, which the host does not hold, so the host's setting would change nothing
+//               (a timeline's columns written on the container round it, which has the timeline as its one child). Those rows
+//               stay `no-setting` rows for the child's own part settings and the width ladder (lib/fill-width-ladder.mjs).
 // Both run before the width ladder, so a value they answer never becomes a scoped rule.
 import { childBlocks } from './fill-parent-item.mjs';
 import { rowTarget, rowValues, rectAt, reresolve, commit, perNode, regroup, answer } from './fill-regap.mjs';
@@ -26,6 +30,9 @@ import { PX_TOL, exactPaint } from './css-equivalence/tolerance.mjs';
 
 const SIZE = /^(min-|max-)?(width|height)$/;
 const PADDING = /^padding-(top|right|bottom|left)$/;
+// The properties that lay out an element's insides (its own children), and the child's placement among its siblings: they are
+// the child's, never its host's (see soleChild).
+export const INNER_LAYOUT = /^(?:display|grid(?:-.+)?|(?:row-|column-)?gap|flex(?:-.+)?|justify-.+|align-.+|order|place-.+)$/;
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const px = ( v ) => {
 	const m = /^(-?\d*\.?\d+)px$/.exec( String( v ?? '' ).trim() );
@@ -131,7 +138,7 @@ export function soleChild( { rows, nodes, flat, reads, ctx, out, resolver } ) {
 	if ( ! widths.length || ! fills( reads, hostTarget, target, widths ) ) {
 		return [];
 	}
-	const movable = asked.filter( ( a ) => ! PADDING.test( a.prop ) && ! isInherited( a.prop ) && hostPaintsNone( reads, hostTarget, a.prop, Object.keys( a.draft ).map( Number ) ) );
+	const movable = asked.filter( ( a ) => ! PADDING.test( a.prop ) && ! INNER_LAYOUT.test( a.prop ) && ! isInherited( a.prop ) && hostPaintsNone( reads, hostTarget, a.prop, Object.keys( a.draft ).map( Number ) ) );
 	const moved = [];
 	for ( const a of movable ) {
 		const r = hostWrite( { row: a.row, rec, host, flat, slot: '', prop: a.prop, draft: a.draft, ctx, out, resolver, how: 'host-sole-child', note: `${ rec.name } is the only child of ${ host.name } and fills its box, so ${ host.name } holds its ${ a.prop }` } );

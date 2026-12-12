@@ -18,6 +18,34 @@ export const BOX_LOOK = /^(?:background(?:-(?:color|image|clip|origin|position|r
 
 const json = ( v ) => JSON.stringify( v );
 
+// The properties that lay out a container's items: its tracks, flow, gaps, flex direction and wrap, and the alignment of its items.
+// An item's own placement (`align-self`, `justify-self`, `flex-grow`, `order`) is the item's and is no part of this family.
+export const ITEM_LAYOUT = /^(?:grid-template(?:-.+)?|grid-auto-(?:flow|columns|rows)|(?:row-|column-)?gap|flex-(?:direction|wrap|flow)|justify-(?:content|items)|align-(?:content|items)|place-(?:content|items))$/;
+
+// A set of property names that also holds every container-layout property no setting of the root paints (`extra`): the names can
+// be listed (iteration, spread) only for the set's explicit members, and asked (`has`) for the whole family.
+class PropSet extends Set {
+	constructor( names, extra ) {
+		super( names );
+		this.extra = extra;
+	}
+
+	has( p ) {
+		return super.has( p ) || this.extra( p );
+	}
+}
+
+// The properties the settings of the root's own element paint (a setting whose slot is the root, with its longhands).
+function rootPaints( cal ) {
+	const own = new Set();
+	for ( const s of Object.values( cal?.settings || {} ) ) {
+		if ( s && ! s.state && ( s.slots || [ s.slot ] ).some( ( p ) => '' === LOOSE( p ?? '' ) ) ) {
+			paintedProps( s ).forEach( ( p ) => [ p, ...longhandsOf( p ) ].forEach( ( q ) => own.add( q ) ) );
+		}
+	}
+	return own;
+}
+
 // Whether `target` (a root target of `rec`) is the draft element the root of rec's parent also reads, and that parent was read.
 // st: Fill's state; calFor( block, rec ) is the calibration the parent is judged against.
 export function parentDrawsBox( st, rec, target ) {
@@ -83,7 +111,11 @@ export function rootTwinProps( cal, rec, target ) {
 	if ( ! holds ) {
 		return null;
 	}
-	const out = new Set();
+	// The container's own layout (its tracks, flow, gaps and alignment) is the part's too, where no setting of the root paints it: the
+	// draft's one element lays the items out, and the root of the block lays nothing out, so a rule or setting written on the root
+	// would paint an element that holds no items (a timeline's columns land on `.sgs-timeline__list`, not on the block's root).
+	const rootOwn = rootPaints( cal );
+	const out = new PropSet( [], ( p ) => ITEM_LAYOUT.test( p ) && ! rootOwn.has( p ) );
 	for ( const s of Object.values( cal?.settings || {} ) ) {
 		if ( s && ! s.state && ( s.slots || [ s.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === at ) ) {
 			paintedProps( s ).forEach( ( p ) => [ p, ...longhandsOf( p ) ].forEach( ( q ) => out.add( q ) ) );
@@ -111,11 +143,6 @@ export function rootDefersTo( cal, rec, target ) {
 	if ( ! part ) {
 		return null;
 	}
-	const own = new Set();
-	for ( const s of Object.values( cal?.settings || {} ) ) {
-		if ( s && ! s.state && ( s.slots || [ s.slot ] ).some( ( p ) => '' === LOOSE( p ?? '' ) ) ) {
-			paintedProps( s ).forEach( ( p ) => [ p, ...longhandsOf( p ) ].forEach( ( q ) => own.add( q ) ) );
-		}
-	}
-	return { slot: part.t.slot, props: new Set( [ ...part.props ].filter( ( p ) => ! own.has( p ) ) ) };
+	const own = rootPaints( cal );
+	return { slot: part.t.slot, props: new PropSet( [ ...part.props ].filter( ( p ) => ! own.has( p ) ), ( p ) => part.props.has( p ) && ! own.has( p ) ) };
 }

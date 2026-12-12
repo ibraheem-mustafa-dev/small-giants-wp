@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-shared-element.mjs", "find": "const out = new PropSet( [], ( p ) => ITEM_LAYOUT.test( p ) && ! rootOwn.has( p ) );", "replace": "const out = new PropSet( [], () => false );", "why": "a part paired to the root's element never reads the container layout the draft holds on that element" },
+	{ "file": "lib/fill-shared-element.mjs", "find": "( p ) => part.props.has( p ) && ! own.has( p ) ) };", "replace": "() => false ) };", "why": "the root defers nothing to its twin part, so the container layout is written twice" },
+	{ "file": "lib/fill-width-ladder.mjs", "find": "const proportional = !! tracks && widths.every( ( w ) => tracks[ w ].value );", "replace": "const proportional = false;", "why": "rung 4 states a grid's tracks as the pixels laid out at one width, so they break at the next" },
+	{ "file": "lib/fill-width-ladder.mjs", "find": "series: ruleSeries, skip:", "replace": "series, skip:", "why": "the steps between the read widths state pixel tracks while the read widths state proportions" }
+]

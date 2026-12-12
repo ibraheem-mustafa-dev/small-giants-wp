@@ -35,6 +35,7 @@ import { sizeOf } from './fill-dimensions.mjs';
 import { initialOf } from './css-families.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { copyClassSlot } from './fill-loop-copy.mjs';
+import { tracksSetting } from './normalise.mjs';
 
 // The gap rows this pass reads: the one-value-every-width shape gap, a value the setting's enum does not hold, a keyword a
 // tier-shaped setting's object shape cannot take ("shape: row cannot be held" on a per-device setting), and a property no
@@ -385,7 +386,14 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	// A part of a loop the draft draws alike in every copy is styled on every copy's class, not on the first copy's position
 	// (lib/fill-loop-copy.mjs::copyClassSlot).
 	const cssSlot = copyClassSlot( { slot, target: home, prop, state, rec, cal, db, facts, rootComponent } );
-	const css = cssRules( { prop, slot: cssSlot, state, widths, values, series, skip: holds ? values[ widest ] : null } );
+	// A computed track list is the pixel tracks the grid laid out at that width (`157.719px 157.719px`), which differ at every width the
+	// grid is read at and at every step of the sweep. The rule states the tracks as proportions (`repeat(4, minmax(0, 1fr))`, lib/
+	// normalise.mjs::tracksSetting, as the resolver holds them), so the steps are the draft's own (the column count changing).
+	const tracks = 'grid-template-columns' === prop && ! state ? Object.fromEntries( widths.map( ( w ) => [ w, tracksSetting( raw[ w ] ) ] ) ) : null;
+	const proportional = !! tracks && widths.every( ( w ) => tracks[ w ].value );
+	const ruleValues = proportional ? Object.fromEntries( widths.map( ( w ) => [ w, tracks[ w ].value ] ) ) : values;
+	const ruleSeries = proportional && series ? series.map( ( x ) => ( { ...x, value: tracksSetting( x.value ).value ?? x.value } ) ) : series;
+	const css = cssRules( { prop, slot: cssSlot, state, widths, values: ruleValues, series: ruleSeries, skip: holds ? ruleValues[ widest ] : null } );
 	if ( ! css ) {
 		return false;
 	}
