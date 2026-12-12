@@ -867,6 +867,14 @@
 			],
 			"label": "Terms"
 		},
+		"terms_text": {
+			"checkout": ".wc-block-checkout__terms .wc-block-components-checkbox__label",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width; the terms words sit in the checkbox label span inside the terms block, which the Checkbox label setting also paints (one class shorter), so the terms text settings print on this row too",
+			"needs": {
+				"basket": "filled"
+			}
+		},
 		"total_label": {
 			"cart": ".wc-block-components-totals-footer-item .wc-block-components-totals-item__label",
 			"checkout": ".wc-block-components-totals-footer-item .wc-block-components-totals-item__label",

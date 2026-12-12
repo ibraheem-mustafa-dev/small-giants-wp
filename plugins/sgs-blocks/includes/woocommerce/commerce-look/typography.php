@@ -36,7 +36,7 @@ function sgs_commerce_look_typography_css( array $attrs, string $block, string $
 		'sgsSummaryRowValue' => array( 'summary_row_value' ),
 		'sgsTotalLabel'      => array( 'total_label' ),
 		'sgsTotalValue'      => array( 'total_value' ),
-		'sgsTerms'           => array( 'terms' ),
+		'sgsTerms'           => array( 'terms', 'terms_text' ),
 		'sgsButton'          => array( 'button_primary' ),
 	);
 	$css    = '';

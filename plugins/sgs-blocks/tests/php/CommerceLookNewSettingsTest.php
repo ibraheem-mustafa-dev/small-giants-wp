@@ -57,7 +57,7 @@ final class CommerceLookNewSettingsTest extends TestCase {
 
 	public function test_terms_text_align(): void {
 		$css = $this->css( array( 'sgsTermsTextAlign' => 'center' ), 'checkout' );
-		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__terms{text-align:center;}', $css );
+		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__terms,.sgs-x .wc-block-checkout__terms .wc-block-components-checkbox__label{text-align:center;}', $css );
 	}
 
 	public function test_error_message_type_and_colour(): void {
