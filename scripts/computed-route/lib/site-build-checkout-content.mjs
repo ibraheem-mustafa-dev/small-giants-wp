@@ -41,13 +41,14 @@ import { logicOf } from './shop-parts-logic.mjs';
 import { cutTo } from './template-piece-gift.mjs';
 import { labelOf } from './part-look-modes.mjs';
 import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
-import { blocksOf, findBlock, insertBlock, newBlock, parseContent, removeBlock, serializeContent } from './checkout-content-markup.mjs';
+import { blocksOf, findBlock, insertBlock, newBlock, parseContent, removeBlock, serializeContent, wrapBlocks } from './checkout-content-markup.mjs';
 
 export const WC = {
 	checkout: 'woocommerce/checkout',
 	fields: 'woocommerce/checkout-fields-block',
 	totals: 'woocommerce/checkout-totals-block',
 	summary: 'woocommerce/checkout-order-summary-block',
+	summaryTotals: 'woocommerce/checkout-order-summary-totals-block',
 	contact: 'woocommerce/checkout-contact-information-block',
 	address: 'woocommerce/checkout-shipping-address-block',
 	methods: 'woocommerce/checkout-shipping-methods-block',
@@ -446,6 +447,7 @@ export function applyCheckoutPlan( text, plan, { firstRun = true, root = WC.chec
 		return { content: text, changes, notes, missing: true };
 	}
 	const blockOf = ( name ) => ( name === root ? checkout : findBlock( checkout, name )?.block ?? null );
+	changes.push( ...modernSummary( checkout ) );
 	const write = ( b, key, value ) => {
 		b.attrs[ key ] = value;
 		b.changed = true;
@@ -532,6 +534,23 @@ export function applyCheckoutPlan( text, plan, { firstRun = true, root = WC.chec
 		changes.push( `${ ins.block } placed in ${ ins.parent }${ anchor ? ` ${ ins.before ? 'before' : 'after' } ${ ins.anchor }` : '' } (${ ins.why }): ${ JSON.stringify( ins.attrs ) }` );
 	}
 	return { content: changes.length ? serializeContent( tree ) : text, changes, notes };
+}
+
+// The order-summary rows WooCommerce's current format holds inside the summary's totals block, in the order it saves them.
+const SUMMARY_ROWS = [ 'subtotal', 'fee', 'discount', 'shipping', 'taxes' ].map( ( k ) => `woocommerce/checkout-order-summary-${ k }-block` );
+
+// Saves the order summary in the format WooCommerce's editor keeps: the rows (subtotal, fee, discount, shipping, taxes) inside one
+// woocommerce/checkout-order-summary-totals-block. A summary whose rows are direct children (the flat format, which the page's default
+// content can still carry) is migrated by the editor on load (checkout-order-summary-block/deprecated.tsx::isEligible), which replaces
+// the summary's children with the defaults and drops any other child. Returns what it changed (a list of lines, empty when the page is
+// already in the current format, where the rows are the totals block's children, or holds no rows).
+function modernSummary( checkout ) {
+	const summary = findBlock( checkout, WC.summary )?.block;
+	if ( ! summary ) {
+		return [];
+	}
+	const rows = SUMMARY_ROWS.map( ( name ) => summary.inner.find( ( x ) => 'string' !== typeof x && x.name === name ) ).filter( Boolean );
+	return wrapBlocks( summary, rows, WC.summaryTotals ) ? [ `${ WC.summaryTotals } wraps the summary's ${ rows.length } rows (the editor drops the flat format's other children)` ] : [];
 }
 
 // The page's block tree as indented lines of block names and the settings this step writes (for the dry run and the offline print).

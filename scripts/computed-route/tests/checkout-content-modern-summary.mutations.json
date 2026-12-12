@@ -1,0 +1,6 @@
+[
+	{"file": "lib/site-build-checkout-content.mjs", "find": "\tchanges.push( ...modernSummary( checkout ) );\n", "replace": "", "why": "the summary rows are saved flat, which the editor migrates and drops other children on"},
+	{"file": "lib/site-build-checkout-content.mjs", "find": "return wrapBlocks( summary, rows, WC.summaryTotals ) ?", "replace": "return wrapBlocks( summary, rows.slice( 0, 1 ), WC.summaryTotals ) ?", "why": "only the first row goes into the totals block"},
+	{"file": "lib/checkout-content-markup.mjs", "find": "\tbox.inner.push( '</div>\\n' );\n", "replace": "", "why": "the totals block's saved wrapper is never closed"},
+	{"file": "lib/checkout-content-markup.mjs", "find": "\tif ( ! blocks.length || blocks.some( ( b ) => ! parent.inner.includes( b ) ) ) {", "replace": "\tif ( false ) {", "why": "a summary with no rows still gets an empty totals block"}
+]

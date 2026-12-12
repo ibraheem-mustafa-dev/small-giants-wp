@@ -102,6 +102,23 @@ export function insertBlock( parent, block, { anchor = null, before = false } = 
 	}
 }
 
+// Puts `blocks` (children of `parent`, in the order given) inside one new container block named `name` whose saved HTML is a single
+// `<div class="wp-block-<namespace>-<name>">` around them, placed where the first of them stood, with the blank lines WordPress writes
+// between sibling blocks. Returns the container, or null when `blocks` is empty or one is not a child of `parent`.
+export function wrapBlocks( parent, blocks, name ) {
+	if ( ! blocks.length || blocks.some( ( b ) => ! parent.inner.includes( b ) ) ) {
+		return null;
+	}
+	const box = { ...newBlock( name ), inner: [ `\n<div class="wp-block-${ name.replace( '/', '-' ) }">` ] };
+	insertBlock( parent, box, { anchor: blocks[ 0 ], before: true } );
+	blocks.forEach( ( b, i ) => {
+		removeBlock( parent, b );
+		box.inner.push( ...( i ? [ '\n\n' ] : [] ), b );
+	} );
+	box.inner.push( '</div>\n' );
+	return box;
+}
+
 // Takes `block` out of `parent.inner` with the blank line that separated it from a sibling.
 export function removeBlock( parent, block ) {
 	const at = parent.inner.indexOf( block );
