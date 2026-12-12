@@ -2788,6 +2788,15 @@
 			"_why": "2026-11-02, FW-B (footer framework batch). Paints text-underline-offset on the button itself (the button is the `<a>`, so no `{selector} a`) via sgs_link_underline_css() in self mode (includes/helpers-link-underline.php), called from render.php with the prefix ''. Same dynamic-key scanning gap as sgs/business-info.linkUnderline."
 		},
 		{
+			"slug": "sgs/button",
+			"attr": "iconShapeSize",
+			"fields": {
+				"css_property": "height,width",
+				"css_element": "icon"
+			},
+			"_why": "The circle diameter of the icon disc: render.php prints it as --sgs-btn-icon-shape-size (includes/helpers-button-icon-circle.php), which sizes .sgs-button__icon's width and height (the setting record places it at that part). The reseed derives no css_property from the placements, so the classification names the two properties here; with iconBackground set it is a painted setting, not a dead one."
+		},
+		{
 			"slug": "sgs/text",
 			"attr": "linkUnderline",
 			"fields": {
