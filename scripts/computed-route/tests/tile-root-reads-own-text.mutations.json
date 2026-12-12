@@ -1,0 +1,11 @@
+[
+	{"file": "lib/fill-read.mjs", "find": "( '' === ( t.slot ?? '' ) && hasPartBelow( n ) )", "replace": "false", "why": "a tile root would again read the label's font as its own"},
+	{"file": "lib/fill-read.mjs", "find": "&& ! String( t.slot ).startsWith( '>' )", "replace": "", "why": "a special slot (the host wrapper) would count as a text part"},
+	{"file": "lib/fill-read.mjs", "find": "&& ! /::/.test( t.slot ) )", "replace": ")", "why": "a pseudo-element would count as a text part"},
+	{"file": "lib/fill-text-home.mjs", "find": "if ( state || '' !== ( target?.slot ?? '' ) || ! isInherited( prop ) ) {\n\t\treturn null;\n\t}\n\tconst owned", "replace": "if ( ! isInherited( prop ) ) {\n\t\treturn null;\n\t}\n\tconst owned", "why": "a state or a part root would be judged too"},
+	{"file": "lib/fill-text-home.mjs", "find": "parts.find( ( t ) => ! owned( t.slot ) && ", "replace": "parts.find( ( t ) => ", "why": "a part with its own setting would count as a leak"},
+	{"file": "lib/fill-text-home.mjs", "find": "a.words && a.styles?.[ prop ]", "replace": "a.styles?.[ prop ]", "why": "a part with no words would count"},
+	{"file": "lib/fill-text-home.mjs", "find": "a.styles[ prop ] !== b.styles[ prop ]", "replace": "true", "why": "an agreeing part would count"},
+	{"file": "lib/fill-residual-css.mjs", "find": "if ( leak ) {", "replace": "if ( false ) {", "why": "the root rule would be written though it leaks"},
+	{"file": "../../plugins/sgs-blocks/src/blocks/form/tiles-sheet/style.css", "find": "align-items: center;\n\t/* A tile whose content is shorter than its minimum height (a label alone, with no description, icon or tick) centres it\n\t   vertically: the tile is a column, so the content would otherwise sit at its top. At specificity 0 every setting and the\n\t   inline-start rule still win. */\n\tjustify-content: center;", "replace": "align-items: center;", "why": "the tile would not centre its content vertically"}
+]

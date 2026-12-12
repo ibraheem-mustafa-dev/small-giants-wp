@@ -29,6 +29,10 @@
 	   on .sgs-form-tile at any specificity, so nothing competes with it and
 	   dropping to specificity 0 changes no computed value. */
 	align-items: center;
+	/* A tile whose content is shorter than its minimum height (a label alone, with no description, icon or tick) centres it
+	   vertically: the tile is a column, so the content would otherwise sit at its top. At specificity 0 every setting and the
+	   inline-start rule still win. */
+	justify-content: center;
 }
 .sgs-form-tile {
 	display: flex;

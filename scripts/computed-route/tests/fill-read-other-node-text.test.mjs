@@ -48,8 +48,12 @@ test( 'MUST FAIL: a group read as one node takes its text look from its own word
 } );
 
 test( 'negative controls: a node\'s own descendant text gives its look, and the inner nodes read their own links', () => {
-	assert.equal( style( '3:', 'font-size' ), '20px' );
-	assert.equal( style( '3:', 'color' ), 'rgb(156, 139, 120)' );
+	// A node whose root holds a text part of its own (the label span) reads its root's own look; the part's target reads the span's
+	// (lib/fill-read.mjs::jobsFor, fix R008).
+	assert.equal( style( '3:', 'font-size' ), '16px' );
+	assert.equal( style( '3:', 'color' ), 'rgb(20, 20, 20)' );
+	assert.equal( style( '3:.sgs-text__label', 'font-size' ), '20px' );
+	assert.equal( style( '3:.sgs-text__label', 'color' ), 'rgb(156, 139, 120)' );
 	assert.equal( style( '1:', 'font-size' ), '12.5px', 'the phone node itself still reads its own link' );
 	assert.equal( style( '4:', 'color' ), 'rgb(250, 248, 245)' );
 } );

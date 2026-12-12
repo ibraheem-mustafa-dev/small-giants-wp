@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-read.mjs",
-		"find": "own: n.children.length > 0 || !! n.itemChildren,",
-		"replace": "own: n.children.length > 0,",
+		"find": "own: n.children.length > 0 || !! n.itemChildren ||",
+		"replace": "own: n.children.length > 0 ||",
 		"why": "the read ignores the mark"
 	},
 	{

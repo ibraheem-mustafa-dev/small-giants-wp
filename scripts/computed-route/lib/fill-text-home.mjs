@@ -17,7 +17,7 @@
 //   label), shows its own value nowhere.
 import { candidates } from './db.mjs';
 import { LOOSE } from './resolve.mjs';
-import { paintedProps } from './css-families.mjs';
+import { paintedProps, isInherited } from './css-families.mjs';
 import { INHERITED } from './calibrate-props.mjs';
 
 const isSet = ( v ) => undefined !== v && null !== v && '' !== v && ! ( 'object' === typeof v && ! Object.keys( v ).length );
@@ -38,6 +38,23 @@ export function textHome( { db, rec, node, reads, target, cal, prop, state = nul
 		return c && isSet( node.attributes?.[ r.attr_name ] ) && ( c.slots || [ c.slot ] ).some( ( p ) => p && parts.has( LOOSE( p ) ) );
 	} );
 	return home?.attr_name ?? null;
+}
+
+// textLeak( { rec, reads, target, cal, prop, state } )   the part a Custom CSS rule for an inherited text property on the root would
+//   paint wrongly, or null: a text part below the root (not a pseudo-element or a special slot) holds words at a width the root is
+//   read and shows another value there, and no setting of the node's block paints that property on that part. The rule is inherited
+//   into the part, so the root's value would show in words the draft styles otherwise (a tile's description inheriting its label's
+//   weight). A part with a setting of its own for the property is set by that setting, so the root's rule cannot reach its look.
+export function textLeak( { rec, reads, target, cal, prop, state = null } ) {
+	if ( state || '' !== ( target?.slot ?? '' ) || ! isInherited( prop ) ) {
+		return null;
+	}
+	const owned = ( slot ) => Object.values( cal?.settings ?? {} ).some( ( o ) => ! o.state && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( slot ) ) );
+	const parts = rec.targets.filter( ( t ) => t.slot && ! String( t.slot ).startsWith( '>' ) && ! /::/.test( t.slot ) );
+	return parts.find( ( t ) => ! owned( t.slot ) && Object.values( reads.widths || {} ).some( ( w ) => {
+		const [ a, b ] = [ w?.[ t.id ], w?.[ target.id ] ];
+		return a && b && ! a.missing && ! b.missing && a.words && a.styles?.[ prop ] && b.styles?.[ prop ] && a.styles[ prop ] !== b.styles[ prop ];
+	} ) ) ?? null;
 }
 
 export function wordsReach( { cal, attr, prop, target, targets, readAt, widths } ) {

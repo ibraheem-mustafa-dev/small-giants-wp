@@ -98,6 +98,11 @@ export function emptyReadError( width, count, aborted ) {
 // exact draft element page-wide (parity/lib/collect.mjs resolves it, `within` only filters), so it is never scoped: a part
 // the block draws from outside its root's element (an absorbed drawer opener, the nav's burger) or a root the draft does
 // not draw at that width would otherwise never be found.
+// Whether a node reads a part of its own below its root: a calibrated slot whose element sits inside the root's (a tile's label and
+// description spans), not a pseudo layer (`::before`) and not one of the named reads a node makes of the elements around it
+// (`>band-wrapper:`, `>space-after`, `>host-grid`: lib/fill-skeleton.mjs).
+export const hasPartBelow = ( n ) => n.targets.some( ( t ) => '' !== ( t.slot ?? '' ) && ! String( t.slot ).startsWith( '>' ) && ! /::/.test( t.slot ) );
+
 export function jobsFor( nodes ) {
 	return nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( {
 		id: t.id,
@@ -108,7 +113,9 @@ export function jobsFor( nodes ) {
 		// A node with child nodes reads its own text styles at every target, its root and its slots alike (a row's content
 		// band): a text descendant there is another node's element, never this one's look. A block that draws its items as child
 		// blocks (`itemChildren`, lib/fill-list-content.mjs::markItemChildren) has them once Fill places the items.
-		own: n.children.length > 0 || !! n.itemChildren,
+		// A node whose root holds a part of its own (the words sit in the part) reads its root's own text styles too: the first text
+		// descendant there is the part's element, whose look the part's own target reads, never the root's.
+		own: n.children.length > 0 || !! n.itemChildren || ( '' === ( t.slot ?? '' ) && hasPartBelow( n ) ),
 		// A target only a draft state shows (lib/fill-skeleton.mjs::skeletonNodes `reveal`) is read in that state (readRevealed).
 		...( t.reveal ? { reveal: t.reveal } : {} ),
 	} ) ) );
