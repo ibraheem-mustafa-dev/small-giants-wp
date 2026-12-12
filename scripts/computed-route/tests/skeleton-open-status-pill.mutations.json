@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "pillAt && ( slots[ pillAt ] = finder( e ), delete node.draftRef, delete node.draftFingerprint, node.draftSlotsOnly = true );",
+		"replace": "pillAt && ( slots[ pillAt ] = finder( e ) );",
+		"why": "the pill span is read at the pill part and still at the block root, so its padding, radius and tint are written on both"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "pillAt && ( slots[ pillAt ] = finder( e ), delete node.draftRef, delete node.draftFingerprint, node.draftSlotsOnly = true );",
+		"replace": "pillAt && ( delete node.draftRef, delete node.draftFingerprint, node.draftSlotsOnly = true );",
+		"why": "the root is given up and the pill part is read from no element"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "false !== node.attributes?.[ pillCfg.hiddenBy ] ? calKeys",
+		"replace": "true ? calKeys",
+		"why": "a display that prints no pill (the line apart from it) still gives up its root for a pill part"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "k.split( ' > ' ).at( -1 ) === `.${ pillCfg.class }` )",
+		"replace": "k.includes( pillCfg.class ) )",
+		"why": "the pill's dot and label parts, which hold the pill's class in their paths, are taken for the pill part"
+	}
+]

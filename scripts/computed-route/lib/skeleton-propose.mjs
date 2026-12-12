@@ -366,6 +366,13 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// (lib/fill-skeleton.mjs: draftSlotsOnly): its bar gap and items, never the group's root.
 		splitAt && splitAt !== e && Object.keys( halves?.slots || {} ).length && ( delete node.draftRef, delete node.draftFingerprint, node.draftSlotsOnly = true );
 		halves?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...halves.notes ] );
+		// A block that draws the draft element as a part inside its own root (`rules.<rule>.pillPart`: the open-status display's pill, a child
+		// of the block's root) reads the element at that part's calibrated slot and nothing at its root: the root has no element of the
+		// draft's, so the pill's own look is never written on it and the block's pill is not drawn twice (lib/fill-skeleton.mjs:
+		// draftSlotsOnly). A look that draws no such part, or a display that prints no pill, keeps the element as the root.
+		const pillCfg = R[ r.rule ]?.pillPart;
+		const pillAt = pillCfg && false !== node.attributes?.[ pillCfg.hiddenBy ] ? calKeys( block ).filter( ( k ) => k.split( ' > ' ).at( -1 ) === `.${ pillCfg.class }` ).sort( ( x, y ) => x.length - y.length )[ 0 ] : null;
+		pillAt && ( slots[ pillAt ] = finder( e ), delete node.draftRef, delete node.draftFingerprint, node.draftSlotsOnly = true );
 		drawnSvgParts( m.kids( e ), ( k ) => m.isPart( k ) ).forEach( ( k ) => {
 			const key = calKeys( block ).filter( ( c ) => new RegExp( `(^|> )svg$` ).test( c ) ).sort( ( x, y ) => x.length - y.length )[ 0 ];
 			key && ( slots[ key ] = finder( k ) );

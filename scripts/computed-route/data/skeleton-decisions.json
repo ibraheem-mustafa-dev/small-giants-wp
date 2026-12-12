@@ -580,7 +580,12 @@
 		},
 		"openStatus": {
 			"reason": "a live open or closed line (text the draft's code computes from the clock against the opening hours it holds, lib/skeleton-clock.mjs) is sgs/business-info's open-status display, computed in the visitor's browser from the Site Info hours",
-			"block": "sgs/business-info"
+			"block": "sgs/business-info",
+			"pillPart": {
+				"class": "sgs-open-status__pill",
+				"hiddenBy": "openStatusShowPill",
+				"reason": "the block draws the open or closed pill itself, a child of its root (its text colour, tint and dot are settings of that part), so the draft's pill span is that part and the block's root has no element of the draft's: the span is read at the part's slot only, never at the root, or the clone draws a second pill round the block's own"
+			}
 		},
 		"timeText": {
 			"reason": "text the draft's code picks by the hour of the clock (a conditional chain on getHours, lib/skeleton-clock.mjs) is the text block's time-based text option: one hour range per branch with its words, swapped in the visitor's browser",
