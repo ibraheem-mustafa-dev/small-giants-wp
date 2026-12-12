@@ -69,6 +69,7 @@
 				{
 					"prefix": "main",
 					"context": "item",
+					"element": "main-photo-frame",
 					"kinds": [
 						"image"
 					],
@@ -147,7 +148,8 @@
 						"text"
 					],
 					"attrMap": {
-						"css:font-size": "pickerPillFontSize"
+						"css:font-size": "pickerPillFontSize",
+						"css:border-width": "pickerPillBorderWidth"
 					},
 					"_note": "The pill of every non-tile picker (the size pills): the buy box forwards pickerPillFontSize to sgs/option-picker, which sets the pill's size (its sub-label follows at 0.8em). A tile picker's caption is picker-option, so one buy box can set a colour tile's caption and a size pill's name apart."
 				},
@@ -761,7 +763,7 @@
 					],
 					"prefix": "gallerySticker",
 					"attrMap": {
-						"css:background": "galleryStickerBackgroundColour",
+						"css:background-color": "galleryStickerBackgroundColour",
 						"css:color": "galleryStickerTextColour",
 						"css:border-width": "galleryStickerBorderWidth",
 						"css:border-style": "galleryStickerBorderStyle",
@@ -1043,7 +1045,8 @@
 						"css:padding": "pickOptionPadding",
 						"css:gap": "pickOptionGap",
 						"css:background-color": "pickSelectedBackgroundColour",
-						"css:border-color": "pickSelectedBorderColour"
+						"css:border-color": "pickSelectedBorderColour",
+						"css:color": "pickSelectedTextColour"
 					},
 					"_note": "The background and border colour here are the SELECTED look: one pair of custom properties (--sgs-pick-sel-bg, --sgs-pick-sel-border) that a checked pick-several option and every option picker in the box read."
 				},
@@ -1101,13 +1104,15 @@
 								"css:box-shadow": "pickerPillSelectedShadow",
 								"css:box-shadow-color": "pickerPillSelectedShadowColour",
 								"css:translate": "pickerPillSelectedOffsetX",
-								"css:translate-y": "pickerPillSelectedOffsetY"
+								"css:translate-y": "pickerPillSelectedOffsetY",
+								"css:color": "pickerPillSelectedTextColour"
 							},
 							"noBaseByDesign": [
 								"css:box-shadow",
-								"css:box-shadow-color"
+								"css:box-shadow-color",
+								"css:color"
 							],
-							"_noBaseByDesignNote": "The selected option's offset shadow is the selected look itself: an option's resting shadow is none by definition here, as is its resting shift (pickerPillSelectedOffsetX/Y have no resting twin either). Not a suppression hatch: the option picker's own resting pillShadow stays reachable through the picker."
+							"_noBaseByDesignNote": "The selected option's offset shadow is the selected look itself: an option's resting shadow is none by definition here, as is its resting shift (pickerPillSelectedOffsetX/Y have no resting twin either). The selected option's text colour (pickerPillSelectedTextColour) has no resting twin here either: the resting text is the option picker's own colour. Not a suppression hatch: the option picker's own resting pillShadow stays reachable through the picker."
 						}
 					},
 					"_note": "The resting fill, border and weight and the selected shadow and shift of every option in the pick area: forwarded to each sgs/option-picker, printed as custom properties and a checked-option rule for the flavour pills."
@@ -1241,7 +1246,8 @@
 						"css:font-size": "pickPricedFontSize",
 						"css:min-height": "pickPricedMinHeight",
 						"css:display": "pickPricedLayout",
-						"css:border-radius": "pickPricedRadius"
+						"css:border-radius": "pickPricedRadius",
+						"css:padding": "pickPricedPadding"
 					}
 				},
 				"pick-badge": {
@@ -1307,15 +1313,35 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:background-color": "mainPhotoBackgroundColour",
-						"css:border-width": "mainPhotoBorderWidth",
-						"css:border-style": "mainPhotoBorderStyle",
-						"css:border-color": "mainPhotoBorderColour",
-						"css:border-radius": "mainPhotoRadius",
-						"css:box-shadow": "mainPhotoShadow",
-						"css:box-shadow-color": "mainPhotoShadowColour"
+						"css:object-fit": "mainFit",
+						"css:aspect-ratio": "mainRatio",
+						"css:width": "mainWidth",
+						"css:height": "mainHeight",
+						"css:min-width": "mainMinWidth",
+						"css:max-width": "mainMaxWidth",
+						"css:min-height": "mainMinHeight",
+						"css:max-height": "mainMaxHeight",
+						"css:mask-image": "mainShape",
+						"css:border-radius": "mainRadius",
+						"css:border-width": "mainBorderWidth",
+						"css:border-style": "mainBorderStyle",
+						"css:border-color": "mainBorderColour",
+						"css:border-color-gradient": "mainBorderColourGradient",
+						"css:box-shadow": "mainBoxShadow",
+						"css:box-shadow-color": "mainBoxShadowColour",
+						"css:padding": "mainPadding",
+						"css:background-color": "mainBackground"
 					},
-					"_note": "The box that frames the main photo (.product-card__media; the photo inside it is .sgs-buybox__main-photo). Ground, border and shadow print on the box from render.php; the radius prints as --sgs-buybox-img-radius on the block root so the thumbnails follow it."
+					"_note": "The box that frames the main photo (.product-card__media; the photo inside it is .sgs-buybox__main-photo). Ground, border and shadow print on the box from render.php; the radius prints as --sgs-buybox-img-radius on the block root so the thumbnails follow it.",
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "mainBorderColourHover",
+								"css:border-color-gradient": "mainBorderColourHoverGradient",
+								"css:box-shadow-color": "mainBoxShadowColourHover"
+							}
+						}
+					}
 				}
 			},
 			"fx": {

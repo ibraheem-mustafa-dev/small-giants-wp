@@ -21,6 +21,9 @@ import {
 	findBlockJsons,
 	generatedAttributes,
 	applyGeneratedAttributes,
+	elementMapPlans,
+	elementMapKey,
+	applyElementMaps,
 	overrideEntry,
 	applyOverrideEntries,
 	handWrittenOverrideKeys,
@@ -86,7 +89,9 @@ function planBlock( text, handWritten ) {
 	);
 	const report = { kept: [] };
 	const attrs = generatedAttributes( block, ENV, own, report );
-	const next = applyGeneratedAttributes( text, attrs );
+	const withAttrs = applyGeneratedAttributes( text, attrs );
+	// A slot that names an `element` also gets that element's attrMap from its adopted settings.
+	const next = applyElementMaps( withAttrs, elementMapPlans( JSON.parse( withAttrs ), ENV ) );
 	JSON.parse( next ); // refuse to hand back a file that no longer parses
 	const entries = [];
 	const skipped = [];
@@ -294,6 +299,27 @@ function selfTest() {
 		'an entry without `kinds` has not adopted: nothing is written for it',
 		unadopted !== fixText && none.next === unadopted && none.entries.length === 0
 	);
+
+	// The slot's element map: a slot that names an `element` gets that element's attrMap and hover map from its adopted settings.
+	const mapBlock = {
+		name: 'sgs/x',
+		attributes: {},
+		supports: { sgs: { elements: {}, mediaElements: [ { prefix: 'thumb', context: 'item', kinds: [ 'image' ], atoms: [ 'object-fit', 'shape' ], element: 'frame', elementSelector: '.x__frame', elementLabel: 'Frame' } ] } },
+	};
+	const mapped = JSON.parse( planBlock( JSON.stringify( mapBlock, null, '	' ), new Set() ).next ).supports.sgs.elements.frame;
+	const slotPrefix = 'thumb';
+	ck( 'element map: the element is created with its selector and the slot\'s border colour under css:border-color', '.x__frame' === mapped?.selector && mapped.attrMap[ 'css:border-color' ] === ENV.attrName( slotPrefix, 'BorderColour' ) );
+	ck( 'element map: the hover colour is in states.hover, never the resting map', Object.values( mapped?.states?.hover?.attrMap || {} ).some( ( a ) => /BorderColourHover$|borderColourHover$/.test( a ) ) && ! Object.values( mapped?.attrMap || {} ).some( ( a ) => /Hover/.test( a ) ) );
+	ck( 'element map: a shadow colour takes css:box-shadow-color, a gradient css:border-color-gradient', 'css:box-shadow-color' === elementMapKey( { base: 'BoxShadowColour', css: { property: 'box-shadow' } } ) && 'css:border-color-gradient' === elementMapKey( { base: 'BorderColourHoverGradient', css: { property: 'background-image' } } ) && null === elementMapKey( { base: 'Loading', css: { property: null } } ) );
+	const mapText = JSON.stringify( mapBlock, null, '	' );
+	const mapDone = planBlock( mapText, new Set() ).next;
+	ck( 'element map: a second run changes nothing', planBlock( mapDone, new Set() ).next === mapDone );
+	// Edits go into the generator's own output as text (the generated attribute lines stay one line each).
+	const withHand = ( name ) => mapDone.replace( '"attrMap": {', `"attrMap": {\n\t\t\t\t"css:gap": "${ name }",` ).replace( '"attributes": {', `"attributes": {\n\t\t"handGap": { "type": "string" },` );
+	const attrMapOf = ( text ) => JSON.parse( planBlock( text, new Set() ).next ).supports.sgs.elements.frame.attrMap;
+	ck( 'element map: a hand entry naming an attribute the block does not declare is dropped, a declared hand entry is kept', ! ( 'css:gap' in attrMapOf( withHand( 'ghostAttribute' ) ) ) && 'handGap' === attrMapOf( withHand( 'handGap' ) )[ 'css:gap' ] );
+	const noElement = JSON.parse( fixText );
+	ck( 'element map: a slot with no `element` writes no element', ! ( 'frame' in ( JSON.parse( planBlock( JSON.stringify( noElement, null, '	' ), new Set() ).next ).supports?.sgs?.elements || {} ) ) );
 
 	// A per-device box atom is responsive and its own box family in the DB; a per-device plain atom is responsive with no
 	// family; a flat box atom carries neither (sgs-update's name rule and box_only shape hold it).

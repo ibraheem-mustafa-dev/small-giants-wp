@@ -30,6 +30,9 @@
 				{
 					"prefix": "thumb",
 					"context": "item",
+					"element": "thumb-image",
+					"elementSelector": ".sgs-order-items__thumb",
+					"elementLabel": "Item thumbnail",
 					"kinds": [
 						"image"
 					],
@@ -176,6 +179,36 @@
 					"prefix": "total",
 					"attrMap": {
 						"css:color": "totalColour"
+					}
+				},
+				"thumb-image": {
+					"selector": ".sgs-order-items__thumb",
+					"motion": false,
+					"label": "Item thumbnail",
+					"clusters": [],
+					"attrMap": {
+						"css:object-fit": "thumbFit",
+						"css:aspect-ratio": "thumbRatio",
+						"css:width": "thumbWidth",
+						"css:height": "thumbHeight",
+						"css:min-width": "thumbMinWidth",
+						"css:max-width": "thumbMaxWidth",
+						"css:min-height": "thumbMinHeight",
+						"css:max-height": "thumbMaxHeight",
+						"css:mask-image": "thumbShape",
+						"css:border-radius": "thumbRadius",
+						"css:border-width": "thumbBorderWidth",
+						"css:border-style": "thumbBorderStyle",
+						"css:border-color": "thumbBorderColour",
+						"css:border-color-gradient": "thumbBorderColourGradient"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "thumbBorderColourHover",
+								"css:border-color-gradient": "thumbBorderColourHoverGradient"
+							}
+						}
 					}
 				}
 			},

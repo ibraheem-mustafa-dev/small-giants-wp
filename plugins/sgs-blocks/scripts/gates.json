@@ -3016,5 +3016,23 @@
     "added_commit": null,
     "budget_ms": 15000,
     "order": 310
+  },
+  {
+    "id": "check-element-map-attributes",
+    "cmd": "python scripts/check-element-map-attributes.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 311
+  },
+  {
+    "id": "check-element-map-attributes-self-test",
+    "cmd": "python scripts/check-element-map-attributes.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 312
   }
 ]

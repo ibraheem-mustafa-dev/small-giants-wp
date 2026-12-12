@@ -1,0 +1,224 @@
+{
+ "_note": "kitFed: map values naming attributes the block gets from a shared layout kit at registration, not from its block.json. undeclared: known stale map values (no attribute anywhere), each a defect to fix in the block that owns it; both lists only shrink (scripts/check-element-map-attributes.py).",
+ "kitFed": [
+  {
+   "block": "sgs/site-header",
+   "attr": "alignContent",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/site-header",
+   "attr": "alignItems",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/site-header",
+   "attr": "columns",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/site-header",
+   "attr": "flexDirection",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/site-header",
+   "attr": "flexWrap",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/site-header",
+   "attr": "justifyContent",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/testimonial-slider",
+   "attr": "alignContent",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/testimonial-slider",
+   "attr": "columns",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/testimonial-slider",
+   "attr": "flexDirection",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/testimonial-slider",
+   "attr": "flexWrap",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/testimonial-slider",
+   "attr": "gridAutoRows",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/testimonial-slider",
+   "attr": "gridTemplateColumns",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/testimonial-slider",
+   "attr": "gridTemplateRows",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/testimonial-slider",
+   "attr": "justifyContent",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  },
+  {
+   "block": "sgs/testimonial-slider",
+   "attr": "justifyItems",
+   "kit": "layout attributes of a block rendered through SGS_Container_Wrapper (includes/class-sgs-container-wrapper.php)"
+  }
+ ],
+ "undeclared": [
+  {
+   "block": "sgs/image-sequence",
+   "attr": "aspectRatio",
+   "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
+  },
+  {
+   "block": "sgs/product-card",
+   "attr": "brandLogoHeight",
+   "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
+  },
+  {
+   "block": "sgs/product-card",
+   "attr": "brandLogoMaxHeight",
+   "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
+  },
+  {
+   "block": "sgs/product-card",
+   "attr": "brandLogoMaxWidth",
+   "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
+  },
+  {
+   "block": "sgs/product-card",
+   "attr": "brandLogoWidth",
+   "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
+  },
+  {
+   "block": "sgs/product-card",
+   "attr": "imageAspectRatio",
+   "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
+  },
+  {
+   "block": "sgs/product-card",
+   "attr": "mediaBackgroundColour",
+   "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
+  }
+ ],
+ "placedWithoutPart": {
+  "sgs/accordion": 6,
+  "sgs/accordion-item": 3,
+  "sgs/account": 7,
+  "sgs/audio": 3,
+  "sgs/before-after": 6,
+  "sgs/brand-strip": 11,
+  "sgs/breadcrumbs": 11,
+  "sgs/business-info": 13,
+  "sgs/button": 8,
+  "sgs/buybox": 35,
+  "sgs/card-grid": 12,
+  "sgs/cart": 18,
+  "sgs/choice-flow": 12,
+  "sgs/choice-flow-question": 3,
+  "sgs/choice-flow-result": 2,
+  "sgs/collapsible-text": 6,
+  "sgs/commerce-note": 1,
+  "sgs/container": 31,
+  "sgs/countdown-timer": 9,
+  "sgs/counter": 3,
+  "sgs/decorative-image": 7,
+  "sgs/diagram-dimension": 8,
+  "sgs/feature-grid": 6,
+  "sgs/filter-search": 2,
+  "sgs/filter-switch": 2,
+  "sgs/form": 32,
+  "sgs/form-field-address": 2,
+  "sgs/form-field-checkbox": 3,
+  "sgs/form-field-consent": 5,
+  "sgs/form-field-date": 2,
+  "sgs/form-field-email": 2,
+  "sgs/form-field-file": 2,
+  "sgs/form-field-hidden": 1,
+  "sgs/form-field-number": 2,
+  "sgs/form-field-phone": 2,
+  "sgs/form-field-radio": 2,
+  "sgs/form-field-select": 2,
+  "sgs/form-field-text": 2,
+  "sgs/form-field-textarea": 2,
+  "sgs/form-field-tiles": 20,
+  "sgs/form-review": 2,
+  "sgs/form-step": 3,
+  "sgs/free-delivery-bar": 2,
+  "sgs/gallery": 19,
+  "sgs/gift-order": 2,
+  "sgs/google-rating-badge": 13,
+  "sgs/google-reviews": 13,
+  "sgs/heading": 6,
+  "sgs/hero": 32,
+  "sgs/icon": 13,
+  "sgs/icon-list": 5,
+  "sgs/image-sequence": 4,
+  "sgs/info-box": 24,
+  "sgs/label": 10,
+  "sgs/language-switch": 3,
+  "sgs/local-time": 5,
+  "sgs/measured-diagram": 4,
+  "sgs/media": 14,
+  "sgs/mega-aside": 4,
+  "sgs/mega-group": 2,
+  "sgs/mega-panel": 5,
+  "sgs/message-preview": 2,
+  "sgs/message-preview-line": 2,
+  "sgs/modal": 9,
+  "sgs/multi-button": 15,
+  "sgs/nav-bar-menu": 41,
+  "sgs/nav-drawer": 10,
+  "sgs/nav-drawer-menu": 30,
+  "sgs/notice-banner": 15,
+  "sgs/notice-message": 2,
+  "sgs/option-picker": 8,
+  "sgs/order-items": 17,
+  "sgs/pay-later-message": 1,
+  "sgs/physics-canvas": 12,
+  "sgs/post-grid": 23,
+  "sgs/pricing-table": 9,
+  "sgs/process-steps": 6,
+  "sgs/product-card": 11,
+  "sgs/product-faq": 14,
+  "sgs/product-faq-item": 3,
+  "sgs/product-search": 4,
+  "sgs/quote": 3,
+  "sgs/responsive-logo": 6,
+  "sgs/separator": 4,
+  "sgs/site-footer": 9,
+  "sgs/site-footer-row": 5,
+  "sgs/site-header": 54,
+  "sgs/site-header-row": 5,
+  "sgs/social-icons": 10,
+  "sgs/star-rating": 2,
+  "sgs/store-selector": 3,
+  "sgs/tab": 3,
+  "sgs/table-of-contents": 12,
+  "sgs/tabs": 7,
+  "sgs/team-member": 20,
+  "sgs/testimonial": 22,
+  "sgs/testimonial-slider": 14,
+  "sgs/text": 4,
+  "sgs/theme-toggle": 5,
+  "sgs/timeline": 13,
+  "sgs/trust-bar": 19,
+  "sgs/trustpilot-reviews": 10,
+  "sgs/whatsapp-cta": 7,
+  "sgs/wishlist-link": 3,
+  "sgs/wishlist-panel": 3
+ }
+}

@@ -365,3 +365,207 @@ export function handWrittenOverrideKeys( text, reason = OVERRIDE_REASON ) {
 	}
 	return out;
 }
+
+// ─── The slot's element map ────────────────────────────────────────────────────
+
+/**
+ * The `css:` key one adopted setting takes in an element's attrMap, or null when it paints nothing a map can name
+ * (a control-only row, a loading hint). The key follows the manifest convention: the property, a `-color` suffix on
+ * the colour of a shadow, a `-gradient` suffix on the gradient twin of a border colour.
+ *
+ * @param {Object} setting An adopted setting (`base`, `css.property`).
+ * @return {string|null} The key, e.g. `css:border-color-gradient`.
+ */
+export function elementMapKey( setting ) {
+	const property = setting?.css?.property;
+	if ( ! property ) {
+		return null;
+	}
+	if ( 'box-shadow' === property && 'BoxShadow' !== setting.base ) {
+		return 'css:box-shadow-color';
+	}
+	if ( 'background-image' === property && /^BorderColour(Hover)?Gradient$/.test( setting.base ) ) {
+		return 'css:border-color-gradient';
+	}
+	return `css:${ property }`;
+}
+
+/**
+ * The element maps the block's slots ask the generator to write: each `supports.sgs.mediaElements` entry that declares
+ * `kinds` and an `element` key gets that element's attrMap (and `states.hover.attrMap`) from its adopted settings.
+ *
+ * @param {Object} block block.json, parsed.
+ * @param {Object} env   `attrName( prefix, base )` and `adoptedSettings( element )`.
+ * @return {Array<{key:string,label:string,selector:string,base:Object,hover:Object,names:Set<string>}>} One plan per element key (slots naming the same key share it).
+ */
+export function elementMapPlans( block, env ) {
+	const declared = block?.supports?.sgs?.mediaElements;
+	const plans = new Map();
+	for ( const slot of Array.isArray( declared ) ? declared : [] ) {
+		if ( ! Array.isArray( slot?.kinds ) || ! slot.element ) {
+			continue;
+		}
+		const prefix = slot.prefix ? String( slot.prefix ) : '';
+		const plan = plans.get( slot.element ) || {
+			key: String( slot.element ),
+			label: String( slot.elementLabel || slot.element ),
+			selector: String( slot.elementSelector || '' ),
+			base: {},
+			hover: {},
+			names: new Set(),
+		};
+		for ( const setting of env.adoptedSettings( slot ) ) {
+			const key = elementMapKey( setting );
+			const name = env.attrName( prefix, setting.base );
+			if ( ! key || ! Object.prototype.hasOwnProperty.call( block.attributes || {}, name ) ) {
+				continue;
+			}
+			plan.names.add( name );
+			const into = 'hover' === setting.css.state ? plan.hover : plan.base;
+			if ( ! ( key in into ) ) {
+				into[ key ] = name;
+			}
+		}
+		plans.set( slot.element, plan );
+	}
+	return [ ...plans.values() ];
+}
+
+/** Index just past the string starting at `i` (a `"`). */
+function skipString( text, i ) {
+	let j = i + 1;
+	while ( text[ j ] !== '"' ) {
+		j += text[ j ] === '\\' ? 2 : 1;
+	}
+	return j + 1;
+}
+
+/** Index of the bracket closing the one opening at `open`. */
+function closeOf( text, open ) {
+	let depth = 0;
+	let i = open;
+	while ( i < text.length ) {
+		const ch = text[ i ];
+		if ( '"' === ch ) {
+			i = skipString( text, i );
+			continue;
+		}
+		if ( '{' === ch || '[' === ch ) {
+			depth += 1;
+		} else if ( '}' === ch || ']' === ch ) {
+			depth -= 1;
+			if ( 0 === depth ) {
+				return i;
+			}
+		}
+		i += 1;
+	}
+	return -1;
+}
+
+/** Index of the value of `key` among the direct keys of the object opening at `open`, or -1. */
+function valueStart( text, open, key ) {
+	const close = closeOf( text, open );
+	let depth = 0;
+	let i = open;
+	while ( i < close ) {
+		const ch = text[ i ];
+		if ( '"' === ch ) {
+			const end = skipString( text, i );
+			if ( 1 === depth && JSON.parse( text.slice( i, end ) ) === key ) {
+				let k = end;
+				while ( /\s/.test( text[ k ] ) ) {
+					k += 1;
+				}
+				if ( ':' === text[ k ] ) {
+					k += 1;
+					while ( /\s/.test( text[ k ] ) ) {
+						k += 1;
+					}
+					return k;
+				}
+			}
+			i = end;
+			continue;
+		}
+		if ( '{' === ch || '[' === ch ) {
+			depth += 1;
+		} else if ( '}' === ch || ']' === ch ) {
+			depth -= 1;
+		}
+		i += 1;
+	}
+	return -1;
+}
+
+/**
+ * Range of the object that is the value of the key path `keys` from the document root.
+ *
+ * @param {string}   text block.json source.
+ * @param {string[]} keys Path of object keys, e.g. [ 'supports', 'sgs', 'elements' ].
+ * @return {{open:number, close:number}|null} Index of the value's `{` and its matching `}`.
+ */
+export function objectRange( text, keys ) {
+	let open = text.indexOf( '{' );
+	for ( const key of keys ) {
+		const at = valueStart( text, open, key );
+		if ( at < 0 || '{' !== text[ at ] ) {
+			return null;
+		}
+		open = at;
+	}
+	return { open, close: closeOf( text, open ) };
+}
+
+/**
+ * Rewrite block.json text so each planned element carries its slot's generated map entries.
+ *
+ * The element is created (after the others, with `label`, `selector`, `motion: false`, no clusters) when the block
+ * lacks it. Its `attrMap` keeps every entry whose attribute the block declares and no plan names, drops an entry
+ * naming an attribute the block does not declare, and takes the plan's entries; the same for `states.hover.attrMap`.
+ * Re-running on its own output changes nothing.
+ *
+ * @param {string} text  block.json source.
+ * @param {Array}  plans elementMapPlans() results.
+ * @return {string} New source.
+ */
+export function applyElementMaps( text, plans ) {
+	let out = text;
+	for ( const plan of plans ) {
+		const block = JSON.parse( out );
+		const declared = block.attributes || {};
+		const elements = objectRange( out, [ 'supports', 'sgs', 'elements' ] );
+		if ( ! elements ) {
+			throw new Error( `block.json has no supports.sgs.elements to write the "${ plan.key }" element into` );
+		}
+		const current = block.supports.sgs.elements[ plan.key ];
+		const merge = ( held ) => {
+			const kept = Object.fromEntries( Object.entries( held || {} ).filter( ( [ , a ] ) => 'string' !== typeof a || a.startsWith( 'native:' ) || ( a in declared && ! plan.names.has( a ) ) ) );
+			return kept;
+		};
+		const next = current ? JSON.parse( JSON.stringify( current ) ) : { selector: plan.selector, motion: false, label: plan.label, clusters: [] };
+		if ( ! current && ! plan.selector ) {
+			throw new Error( `mediaElements entry names element "${ plan.key }", which the block lacks: add "elementSelector"` );
+		}
+		next.attrMap = { ...merge( current?.attrMap ), ...plan.base };
+		if ( Object.keys( plan.hover ).length ) {
+			next.states = { ...( next.states || {} ) };
+			next.states.hover = { ...( next.states.hover || {} ) };
+			next.states.hover.attrMap = { ...merge( current?.states?.hover?.attrMap ), ...plan.hover };
+		}
+		const eol = out.includes( '\r\n' ) ? '\r\n' : '\n';
+		const lineStart = out.lastIndexOf( '\n', elements.open ) + 1;
+		const indent = /^[ \t]*/.exec( out.slice( lineStart ) )[ 0 ] + '\t';
+		const render = ( value ) => JSON.stringify( value, null, '\t' ).split( '\n' ).join( eol + indent );
+		if ( current ) {
+			const at = valueStart( out, elements.open, plan.key );
+			const end = closeOf( out, at );
+			out = out.slice( 0, at ) + render( next ) + out.slice( end + 1 );
+		} else {
+			const before = out.slice( 0, elements.close ).replace( /\s+$/, '' );
+			out = `${ before }${ before.endsWith( '{' ) ? '' : ',' }${ eol }${ indent }${ JSON.stringify( plan.key ) }: ${ render( next ) }${ eol }${ indent.slice( 0, -1 ) }${ out.slice( elements.close ) }`;
+		}
+	}
+	JSON.parse( out );
+	return out;
+}
