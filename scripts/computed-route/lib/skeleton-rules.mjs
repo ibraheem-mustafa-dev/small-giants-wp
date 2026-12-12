@@ -1276,6 +1276,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const cols = kids.filter( ( k ) => all( k ) && k.box?.[ 1440 ] && ! [ 'absolute', 'fixed' ].includes( k.position?.[ 1440 ] ) ).map( ( k ) => k.box[ 1440 ] );
 		return cols.some( ( a, i ) => cols.slice( i + 1 ).some( ( b ) => Math.min( a.x + a.w, b.x + b.w ) - Math.max( a.x, b.x ) <= 1 && Math.min( a.y + a.h, b.y + b.h ) - Math.max( a.y, b.y ) > 1 ) );
 	};
+	// Whether the section's content below its h1 is a column set: one of the children after the h1's own child holds two or more
+	// worded columns side by side (the basket's item list beside its summary card). The columns are no controls: a row of buttons or
+	// links under a hero's title is the hero's own call to action, never a column set.
+	const columnSetBelowH1 = ( kids ) => {
+		const at = kids.findIndex( ( k ) => 'h1' === k.tag || holdsH1( k ) );
+		return at >= 0 && kids.slice( at + 1 ).some( ( k ) => wordedSideBySide( m.blockKids( k ).filter( ( c ) => ! [ 'a', 'button' ].includes( c.tag ) && ! interactive( c ) ) ) );
+	};
 	// A hero's collage stages and their layers (lib/skeleton-hero-collage.mjs), read once per hero.
 	const collages = new Map();
 	const collageOf = ( hero ) => {
@@ -1847,6 +1854,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			};
 			const backPictures = R.hero?.pageRow ? desc( e ).filter( ( k ) => ! backdrop.includes( k ) && paintedPicture( k ) && fillsColumn( k, e ) && ! behindContent( { hero: e, picture: k, m, desc } ) ) : [];
 			if ( R.hero?.pageRow && ! media && ! backPictures.length && ! collage.stages.size && wordedSideBySide( kidsB ) ) {
+				return null;
+			}
+			// A section that holds the page's working columns below its h1 (the basket: items beside the summary) is the page's wrapper,
+			// not its hero: the hero clips its overflow, which cuts the summary card's offset shadow (rules.hero.pageWrapper).
+			if ( R.hero?.pageWrapper && ! media && ! backPictures.length && ! collage.stages.size && columnSetBelowH1( kidsB ) ) {
 				return null;
 			}
 			// A split hero's order per device is the draft's (lib/skeleton-hero-order.mjs): its picture against every worded

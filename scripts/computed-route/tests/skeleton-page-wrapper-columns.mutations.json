@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( R.hero?.pageWrapper && ! media && ! backPictures.length && ! collage.stages.size && columnSetBelowH1( kidsB ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a section holding the page's working columns below its h1 is the hero"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "! [ 'a', 'button' ].includes( c.tag ) && ! interactive( c ) ) ) );",
+		"replace": "true ) ) );",
+		"why": "a row of buttons or links under a hero's title is a column set"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "R.hero?.pageWrapper && ! media && ! backPictures.length &&",
+		"replace": "R.hero?.pageWrapper &&",
+		"why": "a hero with a picture beside its content is a page wrapper"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return at >= 0 && kids.slice( at + 1 ).some(",
+		"replace": "return kids.some(",
+		"why": "the columns are found anywhere in the section, not below its h1"
+	}
+]
