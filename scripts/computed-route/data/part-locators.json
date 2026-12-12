@@ -2827,6 +2827,32 @@
 					"match": {
 						"shopPart": "buybox-instalments"
 					}
+				},
+				"valueLadder": {
+					"_comment": "The price ladder under the pack sizes: a box whose children are two or more rows that each hold an amount (a pack, its price each, the saving) and none a control, the box holding no control and no picture, so a group of pack tiles, a row of product cards and a delivery promise beside other lines are not one. A mode rule (data/part-look-modes.json sgs/buybox showLadder) turns the block's ladder off where the draft draws none.",
+					"from": "page",
+					"match": {
+						"scope": "page",
+						"minChildren": 2,
+						"allChildren": { "hasAmount": true, "control": false },
+						"not": [
+							{ "has": { "control": true } },
+							{ "has": { "paint": "image" } },
+							{ "inside": { "control": true } }
+						]
+					}
+				},
+				"pick-preview": {
+					"_comment": "The preview of a Pick a set: a box that is, or holds, a painted image (a picture, a drawing or a background) in the row of the pick groups, outside the product gallery. A mode rule (sgs/buybox pickHidePreview) hides the block's preview where the draft draws none.",
+					"from": "page",
+					"match": {
+						"scope": "page",
+						"control": false,
+						"anyOf": [ { "paint": "image" }, { "has": { "paint": "image" } } ],
+						"besideAnchor": "pickGroups",
+						"notInAnchor": "galleryFrame",
+						"lacksAnchor": "galleryFrame"
+					}
 				}
 			}
 		},

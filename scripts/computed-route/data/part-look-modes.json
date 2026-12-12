@@ -338,6 +338,24 @@
 					]
 				},
 				{
+					"setting": "showLadder",
+					"value": false,
+					"whenAbsent": "valueLadder",
+					"neighbours": [
+						"add-to-cart"
+					],
+					"note": "the block prints a price ladder (rows of pack, price each and saving) under the pack sizes; a draft that draws none keeps none. Switches carry no css_element, so this is a mode rule over the valueLadder locator (data/part-locators.json group buybox), as the product card's."
+				},
+				{
+					"setting": "pickHidePreview",
+					"value": true,
+					"whenAbsent": "pick-preview",
+					"neighbours": [
+						"add-to-cart"
+					],
+					"note": "a Pick a set prints a preview picture beside its pick groups; a draft that draws no picture beside them keeps no preview (the summary and per-unit lines then sit under the groups at full width). The setting only acts on a Pick a set, so it is harmless on a buy box that has none."
+				},
+				{
 					"setting": "showPriceRow",
 					"value": false,
 					"whenAbsent": [
