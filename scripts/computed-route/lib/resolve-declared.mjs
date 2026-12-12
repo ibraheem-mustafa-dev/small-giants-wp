@@ -163,6 +163,18 @@ export function sizeKeyword( { prop, raw, def } ) {
 	return types.includes( 'object' ) || types.includes( 'string' ) ? { value: v } : { error: `${ raw } cannot be held (the setting stores a number, so the keyword is not printed)` };
 }
 
+// The `auto` keyword as a margin setting's value (the side margins that centre a box narrower than its parent): { value: 'auto' }
+// where the setting prints a bare keyword (a box object or a string: includes/helpers-box.php::sgs_box_object_longhand_list passes
+// each side through includes/helpers-css-safety.php::sgs_css_length_value, which returns a bare keyword unchanged), { error }
+// where it stores a number of pixels, and null where `prop` is not a margin or `raw` is not `auto`.
+export function marginKeyword( { prop, raw, def } ) {
+	if ( ! /^margin(?:-(?:top|right|bottom|left|inline|block))?$/.test( String( prop ?? '' ) ) || 'auto' !== String( raw ?? '' ).trim().toLowerCase() ) {
+		return null;
+	}
+	const types = [].concat( def?.type || [] );
+	return types.includes( 'object' ) || types.includes( 'string' ) ? { value: 'auto' } : { error: `${ raw } cannot be held (the setting stores a number, so the keyword is not printed)` };
+}
+
 // A percentage of the box as a size or corner-radius setting's value: { value } where the setting prints a CSS length string (a tier object, which
 // sgs_responsive_format_atom_value passes through includes/helpers-css-safety.php::sgs_css_length_value, or a string), { error } where
 // the setting stores a number of pixels (or a number beside a unit setting, `unit` given), so no percentage is a value it holds, and

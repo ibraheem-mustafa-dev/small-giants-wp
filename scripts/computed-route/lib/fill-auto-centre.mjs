@@ -1,0 +1,95 @@
+// A draft box that sits off its parent's start edge because of automatic side margins (`margin: 0 auto`) or a self-alignment
+// (`justify-self` as a grid item, `align-self` as a flex-column item) is placed with the block root's own margin setting
+// holding `auto` on the sides that take the free space (Fill, lib/fill-resolve-element.mjs). A computed `auto` margin is a
+// pixel offset at read time, so the pixels are never the value: the used-size settlement stays for a box with no free space
+// beside it (a box that fills its parent's content box has nothing to centre), and the rule fires only where the rendered box
+// leaves room on the side the margin takes. The self-alignment's own row is settled once the margin sides that replace it
+// were held, so no residual rule repeats it.
+import { parentTarget } from './fill-inline-box.mjs';
+
+// The free space (px) a margin must absorb before it is written: smaller offsets are sub-pixel layout.
+export const MIN_OFFSET = 2;
+
+// The self-alignment properties that place a box like an automatic margin, and the parent layout each applies in.
+const SELF = {
+	'justify-self': ( parent ) => /grid$/.test( String( parent[ 'display' ] ?? '' ) ),
+	'align-self': ( parent ) => /flex$/.test( String( parent[ 'display' ] ?? '' ) ) && /^column/.test( String( parent[ 'flex-direction' ] ?? '' ) ),
+};
+export const SELF_PROPS = Object.keys( SELF );
+const SIDE = { 'margin-left': 'left', 'margin-right': 'right' };
+
+// Where a self-alignment keyword puts the box: 'centre' (both sides take the space), 'end' (the start side takes it), or
+// null (start, stretch and the rest leave the box at the start edge, which is the block's own layout).
+export function placeOf( value ) {
+	const word = String( value ?? '' ).trim().toLowerCase().replace( /^(?:safe|unsafe)\s+/, '' );
+	return 'center' === word ? 'centre' : [ 'end', 'flex-end', 'right', 'self-end' ].includes( word ) ? 'end' : null;
+}
+
+const px = ( v ) => {
+	const n = parseFloat( v );
+	return Number.isFinite( n ) ? n : 0;
+};
+
+// The free space left of and right of the box inside its parent's content box at one width ({ left, right } in px), or null
+// when the box or the parent was not measured; { parent } is the parent's computed styles.
+function room( st, rec, target, w ) {
+	const parent = parentTarget( { nodes: st.nodes, rec } );
+	const own = st.reads.widths?.[ w ]?.[ target.id ]?.rect;
+	const up = parent ? st.reads.widths?.[ w ]?.[ parent.id ] : null;
+	const box = up?.rect;
+	if ( ! own || ! box || ! Number.isFinite( own.x ) || ! Number.isFinite( own.w ) || ! Number.isFinite( box.x ) || ! Number.isFinite( box.w ) ) {
+		return null;
+	}
+	const s = up.styles || {};
+	const from = box.x + px( s[ 'border-left-width' ] ) + px( s[ 'padding-left' ] );
+	const to = box.x + box.w - px( s[ 'border-right-width' ] ) - px( s[ 'padding-right' ] );
+	return { left: own.x - from, right: to - ( own.x + own.w ), parent: s };
+}
+
+// The widths at which each side margin of a root element is `auto` and the box leaves room on that side:
+// { 'margin-left': Set(width), 'margin-right': Set(width), by: { width: { prop: 'justify-self'|'align-self'|null, place } } }.
+// A side is in the set by the draft's declared `auto` or by a self-alignment that centres (both sides) or ends (the start
+// side) the box in a grid or a flex column. `snaps`: the element's reads by width.
+export function autoMargins( { st, rec, target, snaps } ) {
+	const out = { 'margin-left': new Set(), 'margin-right': new Set(), by: {} };
+	if ( '' !== target.slot ) {
+		return out;
+	}
+	for ( const w of Object.keys( snaps ) ) {
+		const free = room( st, rec, target, w );
+		if ( ! free ) {
+			continue;
+		}
+		const declared = st.reads.declared?.[ w ]?.[ target.id ] ?? {};
+		const styles = snaps[ w ]?.styles ?? {};
+		const sides = {};
+		for ( const [ prop, key ] of Object.entries( SIDE ) ) {
+			'auto' === declared[ prop ] && free[ key ] > MIN_OFFSET && ( sides[ prop ] = null );
+		}
+		for ( const prop of SELF_PROPS ) {
+			const place = placeOf( declared[ prop ] ?? styles[ prop ] );
+			if ( ! place || ! SELF[ prop ]( free.parent ) ) {
+				continue;
+			}
+			if ( 'centre' === place && free.left > MIN_OFFSET && free.right > MIN_OFFSET ) {
+				sides[ 'margin-left' ] ??= prop;
+				sides[ 'margin-right' ] ??= prop;
+			} else if ( 'end' === place && free.left > MIN_OFFSET ) {
+				sides[ 'margin-left' ] ??= prop;
+			}
+			out.by[ w ] = { ...out.by[ w ], [ prop ]: place };
+		}
+		Object.keys( sides ).forEach( ( prop ) => out[ prop ].add( Number( w ) ) );
+	}
+	return out;
+}
+
+// The widths of a self-alignment row that the root's margin sides now place, once those sides were held at that width
+// (`held`: { 'margin-left': Set(width), 'margin-right': Set(width) } of the sides written or already painted as `auto`).
+export function placedBy( { prop, auto, held } ) {
+	return Object.entries( auto.by ).filter( ( [ w, by ] ) => {
+		const place = by[ prop ];
+		const at = Number( w );
+		return place && held[ 'margin-left' ]?.has( at ) && ( 'end' === place || held[ 'margin-right' ]?.has( at ) );
+	} ).map( ( [ w ] ) => Number( w ) );
+}

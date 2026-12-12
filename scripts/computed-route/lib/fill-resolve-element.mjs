@@ -25,6 +25,7 @@ import { sweepResult } from './fill-underline-sweep.mjs';
 import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
 import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
+import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
 import { GAP_PROPS, gapAgreement, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
@@ -212,6 +213,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		return false;
 	} ) ) ] ) );
 	const gapProp = {};
+	// The side margins the draft's box leaves room for (lib/fill-auto-centre.mjs): written as `auto` on the root, never settled as the used size.
+	const autoM = layer ? null : autoMargins( { st, rec, target, snaps } );
+	autoM && '' === target.slot && ( ( st.autoMargins ??= new Map() ).set( target.id, autoM ), ( st.autoHeld ??= new Map() ).set( target.id, { 'margin-left': new Set(), 'margin-right': new Set() } ) );
 	// Four equal corner radii are read as the one `border-radius` they make, unless the ledger decides one of the corners.
 	const radius = layer ? null : mergedRadius( allDrafts );
 	const merged = radius && ! RADIUS_CORNERS.some( ( c ) => {
@@ -323,13 +327,33 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		if ( ! Object.keys( draft ).length ) {
 			continue;
 		}
-		// An auto side margin computes to the px that centres the box: the used size, not a margin the draft sets.
-		if ( ! layer && /^margin-(left|right)$/.test( prop ) ) {
-			const auto = Object.keys( draft ).filter( ( w ) => 'auto' === st.reads.declared?.[ w ]?.[ target.id ]?.[ prop ] );
-			if ( auto.length ) {
-				settled( st, rec, ref, { slot, property: prop, value: valueText( Object.fromEntries( auto.map( ( w ) => [ w, draft[ w ] ] ) ) ), widths: auto.map( Number ), reason: 'used-size', detail: `the code declares ${ prop }: auto at ${ auto.join( ', ' ) }px, the used size that centres the box` } );
+		// A self-alignment (justify-self, align-self) the root's side margins now place is settled once those margins were held: the
+		// part reading the node's own draft element answers through the root's (lib/fill-auto-centre.mjs).
+		if ( ! layer && SELF_PROPS.includes( prop ) ) {
+			const root = '' === target.slot ? target : rec.targets.find( ( t ) => '' === t.slot && target.finder && json( t.finder ) === json( target.finder ) );
+			const auto = root ? st.autoMargins?.get( root.id ) : null;
+			const placed = auto ? placedBy( { prop, auto, held: st.autoHeld.get( root.id ) } ).filter( ( w ) => undefined !== draft[ w ] ) : [];
+			if ( placed.length ) {
+				settled( st, rec, ref, { slot, property: prop, value: valueText( Object.fromEntries( placed.map( ( w ) => [ w, draft[ w ] ] ) ) ), widths: placed, reason: 'held-by-setting', detail: `the root's margin setting holds auto on the sides that take the free space at ${ placed.join( ', ' ) }px, which places the box as ${ prop } does` } );
+				placed.forEach( ( w ) => delete draft[ w ] );
+				if ( ! Object.keys( draft ).length ) {
+					continue;
+				}
 			}
-			auto.forEach( ( w ) => delete draft[ w ] );
+		}
+		// An auto side margin computes to the px that centres the box: the used size, not a margin the draft sets, except where the
+		// box leaves room beside it on that side (or a self-alignment centres or ends it): there the margin is written as `auto`.
+		let autoWritten = [];
+		if ( ! layer && /^margin-(left|right)$/.test( prop ) ) {
+			const room = autoM?.[ prop ] ?? new Set();
+			const declaredAuto = Object.keys( draft ).filter( ( w ) => 'auto' === st.reads.declared?.[ w ]?.[ target.id ]?.[ prop ] );
+			autoWritten = Object.keys( draft ).filter( ( w ) => room.has( Number( w ) ) );
+			const used = declaredAuto.filter( ( w ) => ! autoWritten.includes( w ) );
+			if ( used.length ) {
+				settled( st, rec, ref, { slot, property: prop, value: valueText( Object.fromEntries( used.map( ( w ) => [ w, draft[ w ] ] ) ) ), widths: used.map( Number ), reason: 'used-size', detail: `the code declares ${ prop }: auto at ${ used.join( ', ' ) }px, the used size that centres the box` } );
+			}
+			used.forEach( ( w ) => delete draft[ w ] );
+			autoWritten.forEach( ( w ) => ( draft[ w ] = 'auto' ) );
 			if ( ! Object.keys( draft ).length ) {
 				continue;
 			}
@@ -403,6 +427,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		// header colour at a category line inside the header) the resting settings do (its open fill, the line's colour).
 		const inState = target.state && ! layer ? resolveProperty( { ...input, state: target.state } ) : null;
 		let res = writesOwnSlot( inState, cal, target.slot ) ? inState : resolveProperty( input );
+		autoWritten.length && [ 'written', 'equal' ].includes( res.status ) && autoWritten.forEach( ( w ) => st.autoHeld.get( target.id )?.[ prop ].add( Number( w ) ) );
 		// A width where the property applies to no box the element is paints nothing there (lib/fill-prop.mjs::inapplicableAt): each
 		// is a settled row naming why, and the equal row below covers only the widths the property applies at.
 		const inapplicable = res.inapplicable ?? [];

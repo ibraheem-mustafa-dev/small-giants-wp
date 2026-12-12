@@ -25,7 +25,7 @@ const CENTRE_TOLERANCE = 1.5;
 const MIN_OFFSET = 2;
 
 // The nearest ancestor node with a measured box (a node with no draft element is read through).
-function parentTarget( { nodes, rec } ) {
+export function parentTarget( { nodes, rec } ) {
 	for ( let i = rec.parent; null !== i && undefined !== i; i = nodes[ i ].parent ) {
 		const t = nodes[ i ].targets.find( ( x ) => '' === ( x.slot ?? '' ) );
 		if ( t ) {
