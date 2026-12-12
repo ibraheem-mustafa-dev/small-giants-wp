@@ -13,6 +13,9 @@
 //   - the CSS an item's own element draws (its list-style type, its `::marker` content, or a glyph, counter or small painted dot
 //     on its `::before` when its list style is none, `drawnByCss`) is read at the item part (`itemSlotAt`) and stands for the
 //     block's `<item slot>::marker`; a copy with an svg or glyph part keeps that part as its marker;
+//   - a numbered list's number paint: the typed ordinal's own colour, size and weight (read at the marker part, or from the item's
+//     `::marker`) go to the block's number settings (the settings whose `css_element` names the number, `numberSettings`), each
+//     only where every item agrees and the number differs from its item's own text;
 //   - the marker type is the block's enum setting whose allowed values (the framework DB's `enum_values`, never a list here)
 //     include at least three of those kinds; the number style is the block's other enum setting whose values include `decimal`
 //     (the default style is written only over another value). A value the DB does not list is a named UNMAPPED row, never written.
@@ -251,6 +254,39 @@ export function dotOf( seen ) {
 	return first && dots.every( ( d ) => d && Math.abs( d.size - first.size ) <= PX_TOL && d.colour === first.colour ) ? first : null;
 }
 
+// A computed fill as a setting holds it: a palette slug (or hex) for an opaque colour, the colour text itself for a translucent one.
+function fillOf( colour, snapshot ) {
+	const c = parseColour( colour );
+	return c && c.a >= 1 ? ( snapshot?.palette ? snapColour( toHex( c ), snapshot ).value : toHex( c ) ) : colour;
+}
+
+// A computed font weight as its number ('normal' 400, 'bold' 700), null where there is none.
+const weightOf = ( w ) => ( null === w || undefined === w || '' === String( w ).trim() ? null : { normal: '400', bold: '700' }[ String( w ).trim() ] ?? String( w ).trim() );
+
+// The number's own look at every numbered item: { colour, size (px), weight } with each key null where the items do not all say the
+// same. A typed ordinal's element gives its computed colour, size and weight; an item's CSS `::marker` its colour and size.
+export function numberPaint( seen ) {
+	const looks = seen.map( ( s ) => {
+		if ( ! s?.read ) {
+			return null;
+		}
+		const css = s.slot.endsWith( '::marker' );
+		return { colour: ( css ? s.read.marker?.color : s.read.styles?.color ) ?? null, size: px( css ? s.read.marker?.fontSize : s.read.styles?.[ 'font-size' ] ) || null, weight: css ? null : weightOf( s.read.styles?.[ 'font-weight' ] ) };
+	} );
+	const first = looks[ 0 ];
+	const same = ( key, eq ) => first && null !== first[ key ] && looks.every( ( l ) => l && null !== l[ key ] && eq( l[ key ], first[ key ] ) ) ? first[ key ] : null;
+	const hex = ( c ) => ( parseColour( c ) ? toHex( parseColour( c ) ) : String( c ).trim() );
+	return { colour: same( 'colour', ( a, b ) => hex( a ) === hex( b ) ), size: same( 'size', ( a, b ) => Math.abs( a - b ) <= PX_TOL ), weight: same( 'weight', ( a, b ) => a === b ) };
+}
+
+// The settings that paint a numbered list's numbers, from the framework DB: the block's settings whose `css_element` names the
+// number, by the property each paints: { colour, size, weight } (a key is null where the block has no such setting).
+export function numberSettings( db, block ) {
+	const rows = db.prepare( "SELECT attr_name, css_property FROM block_attributes WHERE block_slug = ? AND css_element LIKE '%number%' AND css_state IS NULL" ).all( block );
+	const by = ( prop ) => rows.find( ( r ) => r.css_property === prop )?.attr_name ?? null;
+	return { colour: by( 'color' ), size: by( 'font-size' ), weight: by( 'font-weight' ) };
+}
+
 // Whether a computed radius (`50%`, or px) makes a box of `size` px round.
 function round( radius, size ) {
 	const m = /^(-?\d*\.?\d+)(px|%)$/.exec( String( radius ?? '' ).trim().split( /\s+/ )[ 0 ] );
@@ -266,6 +302,41 @@ export function dotSettings( db, block ) {
 	const sized = own.find( ( r ) => sets( r.setting, r.part, 'width' ) && sets( r.setting, r.part, 'height' ) );
 	const colour = sized ? own.find( ( r ) => r.part === sized.part && r.setting !== sized.setting && r.props.includes( 'background-color' ) )?.setting : null;
 	return sized && colour ? { size: sized.setting, colour } : null;
+}
+
+// A numbered list's number paint written to the block's number settings: each of the number's colour, size and weight the items all
+// say, unless every item's own text already draws it (the number then inherits it).
+function numberWrites( { db, block, seen, reads, attributes, snapshot, out } ) {
+	const set = numberSettings( db, block );
+	const paint = numberPaint( seen );
+	const hex = ( c ) => ( parseColour( c ) ? toHex( parseColour( c ) ) : String( c ).trim() );
+	// What the item's own text draws, at the item the number sits in (null where the item was not read).
+	const texts = seen.map( ( s ) => {
+		const item = s ? itemSlotOf( s.slot ) : null;
+		const st = item ? reads[ item ]?.styles : null;
+		return st ? { colour: st.color ?? null, size: px( st[ 'font-size' ] ) || null, weight: weightOf( st[ 'font-weight' ] ) } : null;
+	} );
+	const inherits = ( key, eq ) => texts.every( ( t ) => t && null !== t[ key ] && eq( t[ key ], paint[ key ] ) );
+	const want = [
+		[ 'colour', () => ! inherits( 'colour', ( a, b ) => hex( a ) === hex( b ) ), () => fillOf( paint.colour, snapshot ) ],
+		[ 'size', () => ! inherits( 'size', ( a, b ) => Math.abs( a - b ) < 0.01 ), () => `${ Math.round( paint.size * 100 ) / 100 }px` ],
+		[ 'weight', () => ! inherits( 'weight', ( a, b ) => a === b ), () => paint.weight ],
+	];
+	for ( const [ key, differs, value ] of want ) {
+		if ( null === paint[ key ] || ! set[ key ] || ! differs() ) {
+			continue;
+		}
+		const v = value();
+		attributes[ set[ key ] ] !== v && out.writes.push( { attr: set[ key ], value: v, merge: 'replace' } );
+		out.decided[ set[ key ] ] = v;
+	}
+}
+
+// The item part a marker slot sits in: the slot cut after its last repeated step (an item's `::marker` is read at the item).
+function itemSlotOf( slot ) {
+	const own = String( slot ).replace( /::marker$/, '' );
+	const at = [ ...own.matchAll( NTH ) ].at( -1 );
+	return at ? own.slice( 0, at.index + at[ 0 ].length ) : null;
 }
 
 // db; block; cal: the node's calibration; attributes: the node's settings; reads: { <slot>: the read at the content width };
@@ -327,8 +398,7 @@ export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = 
 	const dot = 'bullet' === kind ? dotOf( seen ) : null;
 	const dotSet = dot ? dotSettings( db, block ) : null;
 	if ( dot && dotSet ) {
-		const c = parseColour( dot.colour );
-		const fill = c && c.a >= 1 ? ( snapshot?.palette ? snapColour( toHex( c ), snapshot ).value : toHex( c ) ) : dot.colour;
+		const fill = fillOf( dot.colour, snapshot );
 		const want = { [ dotSet.size ]: `${ dot.size }px`, [ dotSet.colour ]: fill };
 		for ( const [ attr, value ] of Object.entries( want ) ) {
 			attributes[ attr ] !== value && out.writes.push( { attr, value, merge: 'replace' } );
@@ -336,6 +406,7 @@ export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = 
 		Object.assign( out.decided, want );
 	}
 	if ( style ) {
+		numberWrites( { db, block, seen, reads, attributes, snapshot, out } );
 		if ( number?.values.includes( style.format ) ) {
 			// An absent setting holds its default: the default style is written only over another value.
 			const held = attributes[ number.attr_name ] ?? number.fallback;

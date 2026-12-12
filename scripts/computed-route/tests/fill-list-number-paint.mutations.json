@@ -1,0 +1,7 @@
+[
+	{"file": "lib/fill-list-marker.mjs", "find": "numberWrites( { db, block, seen, reads, attributes, snapshot, out } );", "replace": "void 0;", "why": "the number's paint is never written"},
+	{"file": "lib/fill-list-marker.mjs", "find": "if ( null === paint[ key ] || ! set[ key ] || ! differs() ) {", "replace": "if ( null === paint[ key ] || ! set[ key ] ) {", "why": "a number that looks like its item text is written anyway"},
+	{"file": "lib/fill-list-marker.mjs", "find": "const same = ( key, eq ) => first && null !== first[ key ] && looks.every( ( l ) => l && null !== l[ key ] && eq( l[ key ], first[ key ] ) ) ? first[ key ] : null;", "replace": "const same = ( key ) => first?.[ key ] ?? null;", "why": "the first item's look is written although the others differ"},
+	{"file": "lib/fill-list-marker.mjs", "find": "{ normal: '400', bold: '700' }[ String( w ).trim() ] ?? String( w ).trim()", "replace": "String( w ).trim()", "why": "a keyword weight is written as the word"},
+	{"file": "lib/fill-list-marker.mjs", "find": "AND css_element LIKE '%number%' AND css_state IS NULL", "replace": "AND css_state IS NULL", "why": "any element's colour, size and weight settings count as the number's"}
+]
