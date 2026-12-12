@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14840,
+    "row_count": 14842,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -8614,6 +8614,7 @@
     "sgs/nav-bar-menu::submenuCaretOpacity": "visual",
     "sgs/nav-bar-menu::submenuCaretOpacityHover": "visual",
     "sgs/nav-bar-menu::submenuCaretSize": "select-from-enum",
+    "sgs/nav-bar-menu::submenuCaretStrokeWidth": "layout",
     "sgs/nav-bar-menu::submenuCaretTurnDuration": "motion",
     "sgs/nav-bar-menu::submenuCaretTurnEasing": "motion",
     "sgs/nav-bar-menu::submenuCaretTurnEasingCustom": "styling",
@@ -8901,6 +8902,7 @@
     "sgs/nav-drawer-menu::submenuCaretOpacity": "visual",
     "sgs/nav-drawer-menu::submenuCaretOpacityHover": "visual",
     "sgs/nav-drawer-menu::submenuCaretSize": "select-from-enum",
+    "sgs/nav-drawer-menu::submenuCaretStrokeWidth": "layout",
     "sgs/nav-drawer-menu::submenuCaretTurnDuration": "motion",
     "sgs/nav-drawer-menu::submenuCaretTurnEasing": "motion",
     "sgs/nav-drawer-menu::submenuCaretTurnEasingCustom": "styling",
