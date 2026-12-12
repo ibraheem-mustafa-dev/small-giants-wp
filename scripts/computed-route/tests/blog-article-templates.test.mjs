@@ -11,7 +11,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { THEME_TEMPLATES, copySource, copyTree, servedTemplates, themeContent } from '../lib/template-copies.mjs';
+import { THEME_TEMPLATES, commonChain, contentUnder, copySource, copyTree, servedTemplates, splitShell, themeContent } from '../lib/template-copies.mjs';
 import { builtTemplate } from '../lib/site-build-map.mjs';
 import { planBuild } from '../lib/site-build-plan.mjs';
 import { buildManifest, templateSurfaces } from '../lib/manifest-build.mjs';
@@ -106,4 +106,46 @@ test( 'controls: Mama\'s and Eye Care have no posts page and no posts, so no tem
 	const front = { slug: 'home', postType: 'page', template: 'front-page', id: 1 };
 	const plain = { slug: 'about', postType: 'page', template: 'page', id: 2 };
 	assert.deepEqual( [ builtTemplate( front ), builtTemplate( plain ), builtTemplate( { slug: 'x', postType: 'post', template: 'home' } ) ], [ null, null, null ], 'only a page row naming home is the posts page' );
+} );
+
+// The shell a post sits under: the template's recorded chain (tests/fixtures/blog-template/indus-single.shell.json, the real one) names its
+// main container by the template surface's `cr-ref-` handle, and each post's tree names its own by the post's, so the comparison reads
+// everything else. The post trees are Indus's real Ramadan and Falak posts, kept to their top three levels.
+const readJson = ( f ) => JSON.parse( fs.readFileSync( path.join( HERE, 'fixtures', 'blog-template', f ), 'utf8' ) );
+const SHELL = readJson( 'indus-single.shell.json' ).chain;
+const POSTS = { ramadan: readJson( 'indus-post-supporting.tree.json' ), falak: readJson( 'indus-post-falak.tree.json' ) };
+
+test( 'MUST FAIL: a real Indus post builds under the single template\'s recorded shell, whose main container carries another surface\'s cr-ref handle', () => {
+	assert.match( SHELL[ 0 ].attributes.className, /^cr-ref-template-single-0$/ );
+	for ( const [ name, tree ] of Object.entries( POSTS ) ) {
+		assert.notEqual( tree[ 0 ].attributes.className, SHELL[ 0 ].attributes.className, `${ name } has its own handle` );
+		const content = contentUnder( tree, SHELL );
+		assert.deepEqual( content.map( ( n ) => n.name ), tree[ 0 ].innerBlocks.map( ( n ) => n.name ), `${ name }: the post holds what sits below the main container` );
+	}
+	assert.deepEqual( commonChain( Object.values( POSTS ).map( ( t ) => splitShell( t ).chain.slice( 0, 1 ) ) ).map( ( n ) => n.attributes.tagName ), [ 'main' ], 'two posts share the wrapper though their handles differ' );
+} );
+
+test( 'a post prints its banner, article body and related-posts grid once: the single copy\'s post-content is replaced by the post\'s own content', () => {
+	for ( const [ name, tree ] of Object.entries( POSTS ) ) {
+		const copy = copyTree( { slug: 'single', chain: SHELL } );
+		const printed = ( nodes ) => nodes.flatMap( ( n ) => ( 'core/post-content' === n.name ? contentUnder( tree, SHELL ) : [ { ...n, innerBlocks: printed( n.innerBlocks || [] ) } ] ) );
+		const page = all( printed( copy ) );
+		const count = ( test ) => page.filter( test ).length;
+		assert.equal( count( ( n ) => 'sgs/hero' === n.name ), 1, `${ name }: one banner` );
+		assert.equal( count( ( n ) => 'article' === n.attributes?.tagName ), 1, `${ name }: one article body` );
+		assert.equal( count( ( n ) => 'sgs/post-grid' === n.name ), 1, `${ name }: one related-posts grid` );
+		assert.equal( count( ( n ) => 'main' === n.attributes?.tagName ), 1, `${ name }: one main container` );
+		assert.equal( count( ( n ) => 'sgs/breadcrumbs' === n.name ), 1, `${ name }: one breadcrumb trail (the banner\'s)` );
+		assert.equal( count( ( n ) => [ 'core/post-title', 'core/post-featured-image', 'core/post-navigation-link', 'core/comments' ].includes( n.name ) ), 0 );
+	}
+} );
+
+test( 'negative controls: a post whose main container differs in any setting other than its handle still does not sit under the shell, and a class beside the handle counts', () => {
+	const other = JSON.parse( JSON.stringify( POSTS.ramadan ) );
+	other[ 0 ].attributes.textColour = 'cream';
+	assert.throws( () => contentUnder( other, SHELL ), /does not start with the template's shell/ );
+	const classed = JSON.parse( JSON.stringify( POSTS.ramadan ) );
+	classed[ 0 ].attributes.className += ' is-style-wide';
+	assert.throws( () => contentUnder( classed, SHELL ), /does not start with the template's shell/ );
+	assert.throws( () => contentUnder( [ { ...POSTS.ramadan[ 0 ], name: 'sgs/section' } ], SHELL ), /does not start with the template's shell/ );
 } );

@@ -71,7 +71,14 @@ export function copySource( rows, slug ) {
 	return DERIVED.includes( slug ) ? 'page' : null;
 }
 
-const sameNode = ( a, b ) => a.name === b.name && JSON.stringify( a.attributes || {} ) === JSON.stringify( b.attributes || {} );
+// A node's attributes as the shell comparison reads them: the `cr-ref-*` class token is the route's own handle for the draft element a
+// block was made from (one per surface), so it names the surface and never the shell the surfaces share.
+const shellAttributes = ( attrs ) => {
+	const { className, ...rest } = attrs || {};
+	const kept = String( className ?? '' ).split( /\s+/ ).filter( ( t ) => t && ! /^cr-ref-[\w-]+$/.test( t ) ).join( ' ' );
+	return kept ? { ...rest, className: kept } : rest;
+};
+const sameNode = ( a, b ) => a.name === b.name && JSON.stringify( shellAttributes( a.attributes ) ) === JSON.stringify( shellAttributes( b.attributes ) );
 
 // A Filled tree's shell: the run of single-child `sgs/container` wrappers from its root (each without its inner blocks),
 // and the content below it.

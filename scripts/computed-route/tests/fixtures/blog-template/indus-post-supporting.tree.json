@@ -1,0 +1,852 @@
+[
+ {
+  "name": "sgs/container",
+  "attributes": {
+   "tagName": "main",
+   "className": "cr-ref-supporting-the-trade-through-ramadan-0",
+   "textColour": "ink",
+   "minHeight": {
+    "desktop": "0px"
+   },
+   "contentWidth": {
+    "desktop": "full"
+   },
+   "textColourHover": "ink"
+  },
+  "innerBlocks": [
+   {
+    "name": "sgs/hero",
+    "attributes": {
+     "variant": "split",
+     "splitContentOrder": {
+      "mobile": "content-first",
+      "tablet": "content-first"
+     },
+     "className": "cr-ref-supporting-the-trade-through-ramadan-1",
+     "contentWidth": {
+      "desktop": "1240px"
+     },
+     "splitSource": {
+      "desktop": {
+       "kind": "image",
+       "url": "https://lavender-dinosaur-183533.hostingersite.com/wp-content/uploads/2026/10/stock-1532336414038-cf19250c5757.jpg",
+       "width": 1090,
+       "height": 1635,
+       "id": 248
+      },
+      "tablet": {
+       "kind": "image",
+       "url": "https://lavender-dinosaur-183533.hostingersite.com/wp-content/uploads/2026/10/stock-1532336414038-cf19250c5757.jpg",
+       "width": 1388,
+       "height": 2082,
+       "id": 248
+      },
+      "mobile": {
+       "kind": "image",
+       "url": "https://lavender-dinosaur-183533.hostingersite.com/wp-content/uploads/2026/10/stock-1532336414038-cf19250c5757.jpg",
+       "width": 650,
+       "height": 975,
+       "id": 248
+      }
+     },
+     "splitDecorative": true,
+     "textColour": "slate",
+     "backgroundColourGradient": "linear-gradient(135deg, rgb(235, 221, 120) 0%, rgb(227, 211, 95) 50%, rgb(216, 202, 80) 100%)",
+     "padding": {
+      "mobile": {
+       "top": "32px",
+       "right": "20px",
+       "bottom": "52px",
+       "left": "20px"
+      },
+      "desktop": {
+       "top": "44px",
+       "right": "40px",
+       "bottom": "88px",
+       "left": "40px"
+      },
+      "tablet": {
+       "right": "32px",
+       "bottom": "72px",
+       "left": "32px"
+      }
+     },
+     "minHeight": {
+      "mobile": "0px"
+     },
+     "transitionDuration": "0",
+     "splitBackground": "#FFFFFF4D",
+     "splitBorderWidth": {
+      "right": "5px",
+      "bottom": "5px",
+      "left": "5px",
+      "top": "5px"
+     },
+     "splitBorderStyle": {
+      "desktop": "solid"
+     },
+     "splitBorderColour": {
+      "desktop": "#FFFFFF"
+     },
+     "splitRadius": {
+      "desktop": {
+       "topLeft": "22px",
+       "topRight": "22px",
+       "bottomRight": "22px",
+       "bottomLeft": "22px"
+      }
+     },
+     "splitBoxShadow": "rgba(44, 62, 80, 0.7) 0px 34px 60px -30px",
+     "splitRatio": {
+      "desktop": "4 / 3"
+     },
+     "textColourHover": "slate",
+     "splitBorderColourHover": {
+      "desktop": "#FFFFFF"
+     },
+     "splitFit": {
+      "desktop": "fill",
+      "tablet": "fill",
+      "mobile": "fill"
+     },
+     "sgsMotion": {
+      "v": 1,
+      "elements": {
+       "split-media": {
+        "entrance": {
+         "base": {
+          "trigger": "load",
+          "values": {
+           "from": {
+            "clip": 8,
+            "opacity": 0,
+            "scale": 0.94
+           },
+           "to": {
+            "clip": 0,
+            "opacity": 1,
+            "scale": 1
+           },
+           "duration": 1100,
+           "delay": 200,
+           "easing": "token:entrance.easing"
+          },
+          "devices": {
+           "mobile": {
+            "duration": 6450
+           },
+           "tablet": {
+            "duration": 5848
+           }
+          }
+         }
+        },
+        "effects": [
+         {
+          "id": "parallax-1",
+          "effect": "parallax",
+          "trigger": "scroll",
+          "values": {
+           "axis": "y",
+           "basis": "page",
+           "speedRatio": -0.06
+          }
+         }
+        ]
+       }
+      }
+     },
+     "sgsCustomCss": "& .sgs-bg-media > .sgs-media-stack > .sgs-media-el { translate: 0px; overflow-x: hidden; overflow-y: hidden; }",
+     "sgsCustomCssId": "c3d2cdafb5cc",
+     "sgsCustomCssNote": "Residual (no setting holds it): translate, overflow-x, overflow-y"
+    },
+    "innerBlocks": [
+     {
+      "name": "sgs/decorative-image",
+      "attributes": {
+       "className": "cr-ref-supporting-the-trade-through-ramadan-2",
+       "anchorTo": "section",
+       "zIndex": 0,
+       "layerWidth": {
+        "desktop": "100%"
+       },
+       "layerHeight": {
+        "desktop": "100%"
+       },
+       "backgroundColourGradient": "radial-gradient(90% 90% at 100% 0%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 55%)",
+       "positionLeft": {
+        "desktop": "0px"
+       },
+       "positionTop": {
+        "desktop": "0px"
+       },
+       "positionBottom": {
+        "desktop": "0px"
+       },
+       "positionRight": {
+        "desktop": "0px"
+       },
+       "rotation": {
+        "desktop": 0
+       },
+       "sgsCustomCss": "& { pointer-events: none; }",
+       "sgsCustomCssId": "c648e74b46bc",
+       "sgsCustomCssNote": "Residual (no setting holds it): pointer-events"
+      }
+     },
+     {
+      "name": "sgs/decorative-image",
+      "attributes": {
+       "className": "cr-ref-supporting-the-trade-through-ramadan-3",
+       "anchorTo": "section",
+       "zIndex": 0,
+       "layerBorderWidth": {
+        "right": "2px",
+        "bottom": "2px",
+        "left": "2px",
+        "top": "2px"
+       },
+       "layerBorderStyle": {
+        "desktop": "solid"
+       },
+       "layerBorderColour": {
+        "desktop": "#FFFFFF38"
+       },
+       "layerRadius": {
+        "desktop": {
+         "topLeft": "50%",
+         "topRight": "50%",
+         "bottomRight": "50%",
+         "bottomLeft": "50%"
+        }
+       },
+       "layerWidth": {
+        "desktop": "460px"
+       },
+       "positionBottom": {
+        "desktop": "-160px"
+       },
+       "layerHeight": {
+        "desktop": "460px"
+       },
+       "positionRight": {
+        "desktop": "-120px"
+       },
+       "layerBorderColourHover": {
+        "desktop": "#FFFFFF38"
+       },
+       "sgsMotion": {
+        "v": 1,
+        "elements": {
+         "root": {
+          "effects": [
+           {
+            "id": "ambient-float-1",
+            "effect": "ambient-float",
+            "trigger": "load",
+            "values": {
+             "axis": "both",
+             "travel": -12.5,
+             "period": 8600.314808885136,
+             "direction": "alternate",
+             "easing": "token:easing.ease-in-out",
+             "travelY": -3.6,
+             "phase": 2710
+            }
+           }
+          ]
+         }
+        }
+       },
+       "rotation": {
+        "desktop": 0
+       },
+       "sgsCustomCss": "& { pointer-events: none; } @media (max-width: 383px) { & { scale: 1.02539; translate: 3.96985px 3.14727px; } } @media (min-width: 384px) and (max-width: 767px) { & { scale: 1.10639; translate: 5.09212px 3.09164px; } } @media (min-width: 768px) { & { scale: 1.03864; translate: -0.983526px 2.73982px; } }",
+       "sgsCustomCssId": "c2846eac2dc1",
+       "sgsCustomCssNote": "Residual (no setting holds it): scale, translate, pointer-events"
+      }
+     },
+     {
+      "name": "sgs/breadcrumbs",
+      "attributes": {
+       "homeLabel": "Home",
+       "middleCrumbLabel": "Blog",
+       "middleCrumbUrl": "/blog/",
+       "separator": "/",
+       "className": "cr-ref-supporting-the-trade-through-ramadan-4",
+       "fontSize": {
+        "desktop": 15
+       },
+       "fontWeight": "600",
+       "margin": {
+        "mobile": {
+         "bottom": "28px"
+        },
+        "tablet": {
+         "bottom": "40px"
+        },
+        "desktop": {
+         "bottom": "81.39px"
+        }
+       },
+       "separatorColour": "slate",
+       "separatorColourHover": "slate",
+       "currentColourHover": "slate"
+      }
+     },
+     {
+      "name": "sgs/label",
+      "attributes": {
+       "text": "Blog \u00b7 Seasonal",
+       "dot": true,
+       "className": "cr-ref-supporting-the-trade-through-ramadan-5",
+       "fontFamily": "heading",
+       "fontSize": {
+        "desktop": 13
+       },
+       "fontWeight": "700",
+       "lineHeight": 1.55,
+       "letterSpacing": 0.12,
+       "textColour": "custom-0a6e93",
+       "backgroundColour": "#FFFFFF80",
+       "borderRadius": {
+        "desktop": "999px"
+       },
+       "padding": {
+        "desktop": {
+         "top": "8px",
+         "right": "16px",
+         "bottom": "8px",
+         "left": "16px"
+        }
+       },
+       "dotColour": "brand-blue",
+       "dotColourGradient": "none",
+       "lineRadius": {
+        "desktop": "50%"
+       },
+       "dotSize": "8px",
+       "textColourHover": "custom-0a6e93",
+       "sgsChildSizing": {
+        "desktop": "fit"
+       },
+       "sgsMotion": {
+        "v": 1,
+        "elements": {
+         "root": {
+          "entrance": {
+           "base": {
+            "trigger": "load",
+            "values": {
+             "from": {
+              "opacity": 0,
+              "translateY": 28,
+              "blur": 8
+             },
+             "to": {
+              "opacity": 1,
+              "blur": 0,
+              "translateY": 0
+             },
+             "duration": 900,
+             "delay": 80,
+             "easing": "token:entrance.easing"
+            }
+           }
+          }
+         }
+        }
+       },
+       "sgsCustomCss": "& ::before { text-align: start; border-top-width: 0px; border-bottom-width: 0px; border-left-width: 0px; border-right-width: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px; padding-left: 0px; outline-width: 0px; text-wrap: wrap; box-sizing: border-box; }",
+       "sgsCustomCssId": "c344f2239016",
+       "sgsCustomCssNote": "Residual (no setting holds it): text-align, border-top-width, border-bottom-width, border-left-width, border-right-width, padding-top, padding-right, padding-bottom, padding-left, outline-width, text-wrap, box-sizing"
+      }
+     },
+     {
+      "name": "sgs/heading",
+      "attributes": {
+       "content": "Supporting the trade through Ramadan",
+       "className": "cr-ref-supporting-the-trade-through-ramadan-6",
+       "fontFamily": "heading",
+       "fontSize": {
+        "desktop": "clamp(34px, 4.8vw, 60px)"
+       },
+       "fontWeight": "800",
+       "lineHeight": {
+        "mobile": 1.08,
+        "tablet": 1.08
+       },
+       "lineHeightUnit": "",
+       "letterSpacing": {
+        "desktop": "clamp(-1.2px, -0.034vw - 0.554px, -0.68px)"
+       },
+       "margin": {
+        "desktop": {
+         "top": "20px",
+         "bottom": "0px"
+        }
+       },
+       "maxWidth": {
+        "desktop": "880px"
+       },
+       "textWrap": "balance",
+       "textColourHover": "slate",
+       "sgsMotion": {
+        "v": 1,
+        "elements": {
+         "root": {
+          "entrance": {
+           "base": {
+            "trigger": "load",
+            "values": {
+             "from": {
+              "opacity": 0,
+              "translateY": 28,
+              "blur": 8
+             },
+             "to": {
+              "opacity": 1,
+              "blur": 0,
+              "translateY": 0
+             },
+             "duration": 900,
+             "delay": 190,
+             "easing": "token:entrance.easing"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "sgs/text",
+      "attributes": {
+       "text": "How we plan stock across rice, flour, oils and spices for one of the busiest times of the trading year.",
+       "className": "cr-ref-supporting-the-trade-through-ramadan-7",
+       "fontSize": {
+        "desktop": "clamp(16.5px, 1.4vw, 19px)"
+       },
+       "lineHeight": {
+        "tablet": 1.6,
+        "desktop": 1.6
+       },
+       "lineHeightUnit": "",
+       "textShadow": "rgba(255, 255, 255, 0.796) 0px 4px 12px",
+       "margin": {
+        "desktop": {
+         "top": "22px"
+        }
+       },
+       "maxWidth": {
+        "desktop": "620px"
+       },
+       "textWrap": "pretty",
+       "maxWidthAlign": {
+        "desktop": "left"
+       },
+       "textColourHover": "slate",
+       "sgsMotion": {
+        "v": 1,
+        "elements": {
+         "root": {
+          "entrance": {
+           "base": {
+            "trigger": "load",
+            "values": {
+             "from": {
+              "opacity": 0,
+              "translateY": 28,
+              "blur": 8
+             },
+             "to": {
+              "opacity": 1,
+              "blur": 0,
+              "translateY": 0
+             },
+             "duration": 900,
+             "delay": 300,
+             "easing": "token:entrance.easing"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ],
+    "decided": {
+     "contentWidth": {
+      "desktop": "1240px"
+     }
+    }
+   },
+   {
+    "name": "sgs/container",
+    "attributes": {
+     "tagName": "section",
+     "className": "cr-ref-supporting-the-trade-through-ramadan-8",
+     "overflow": "clip",
+     "contentWidth": {
+      "desktop": "full"
+     },
+     "textColourHover": "ink",
+     "padding": {
+      "mobile": {
+       "top": "40px",
+       "right": "20px",
+       "bottom": "40px",
+       "left": "20px"
+      },
+      "tablet": {
+       "top": "52px",
+       "right": "32px",
+       "bottom": "52px",
+       "left": "32px"
+      },
+      "desktop": {
+       "top": "64px",
+       "right": "40px",
+       "bottom": "64px",
+       "left": "40px"
+      }
+     },
+     "sgsMotion": {
+      "v": 1,
+      "elements": {
+       "root": {
+        "entrance": {
+         "base": {
+          "preset": "entrance-fade-up",
+          "trigger": "scroll",
+          "values": {
+           "duration": "token:entrance.duration",
+           "easing": "token:entrance.easing",
+           "from": {
+            "opacity": 0,
+            "translateY": "token:entrance.distance"
+           },
+           "to": {
+            "opacity": 1,
+            "translateY": 0
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "innerBlocks": [
+     {
+      "name": "sgs/container",
+      "attributes": {
+       "tagName": "div",
+       "className": "cr-ref-supporting-the-trade-through-ramadan-9",
+       "maxWidth": {
+        "desktop": "1240px"
+       },
+       "contentWidth": {
+        "desktop": "full"
+       },
+       "textColourHover": "ink"
+      },
+      "innerBlocks": [
+       {
+        "name": "sgs/container",
+        "attributes": {
+         "tagName": "article",
+         "className": "cr-ref-supporting-the-trade-through-ramadan-10",
+         "maxWidth": {
+          "desktop": "740px"
+         },
+         "textColourHover": "ink"
+        },
+        "trimmed": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "sgs/container",
+    "attributes": {
+     "tagName": "section",
+     "className": "cr-ref-supporting-the-trade-through-ramadan-29",
+     "backgroundColourGradient": "linear-gradient(rgb(243, 234, 176) 0%, rgb(234, 221, 126) 100%)",
+     "overflow": "clip",
+     "contentWidth": {
+      "desktop": "full"
+     },
+     "textColourHover": "ink",
+     "padding": {
+      "mobile": {
+       "top": "64px",
+       "right": "20px",
+       "bottom": "64px",
+       "left": "20px"
+      },
+      "tablet": {
+       "top": "88px",
+       "right": "32px",
+       "bottom": "88px",
+       "left": "32px"
+      },
+      "desktop": {
+       "top": "108px",
+       "right": "40px",
+       "bottom": "108px",
+       "left": "40px"
+      }
+     },
+     "sgsMotion": {
+      "v": 1,
+      "elements": {
+       "root": {
+        "entrance": {
+         "base": {
+          "preset": "entrance-fade-up",
+          "trigger": "scroll",
+          "values": {
+           "duration": "token:entrance.duration",
+           "easing": "token:entrance.easing",
+           "from": {
+            "opacity": 0,
+            "translateY": "token:entrance.distance"
+           },
+           "to": {
+            "opacity": 1,
+            "translateY": 0
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "innerBlocks": [
+     {
+      "name": "sgs/container",
+      "attributes": {
+       "tagName": "div",
+       "className": "cr-ref-supporting-the-trade-through-ramadan-30",
+       "maxWidth": {
+        "desktop": "1240px"
+       },
+       "contentWidth": {
+        "desktop": "full"
+       },
+       "textColourHover": "ink"
+      },
+      "innerBlocks": [
+       {
+        "name": "sgs/container",
+        "attributes": {
+         "tagName": "div",
+         "layout": "flex",
+         "className": "cr-ref-supporting-the-trade-through-ramadan-31",
+         "gap": {
+          "desktop": "40px"
+         },
+         "alignItems": {
+          "desktop": "end"
+         },
+         "margin": {
+          "mobile": {
+           "bottom": "32px"
+          },
+          "desktop": {
+           "bottom": "48px"
+          }
+         },
+         "contentWidth": {
+          "desktop": "full"
+         },
+         "textColourHover": "ink"
+        },
+        "trimmed": true
+       },
+       {
+        "name": "sgs/post-grid",
+        "attributes": {
+         "layout": "carousel",
+         "className": "cr-ref-supporting-the-trade-through-ramadan-36",
+         "gridTemplateColumns": {
+          "mobile": "repeat(auto-fill, minmax(290px, 1fr))",
+          "tablet": "repeat(auto-fill, minmax(290px, 1fr))",
+          "desktop": "repeat(auto-fill, minmax(290px, 1fr))"
+         },
+         "gap": {
+          "desktop": "22px",
+          "mobile": "22px",
+          "tablet": "22px"
+         },
+         "cardRadius": {
+          "desktop": "0px"
+         },
+         "imageRatio": {
+          "desktop": "auto"
+         },
+         "categoryBadgeColourHover": "ink",
+         "sgsCustomCss": "@media (min-width: 640px) and (max-width: 655px) { & { grid-template-columns: 600px; } } @media (min-width: 656px) and (max-width: 671px) { & { grid-template-columns: 297px 297px; } } @media (min-width: 1296px) and (max-width: 1311px) { & { grid-template-columns: 390.656px 390.672px 390.656px; } } @media (min-width: 1312px) and (max-width: 1327px) { & { grid-template-columns: 291.5px 291.5px 291.5px 291.5px; } }",
+         "sgsCustomCssId": "cf5a9323803a",
+         "sgsCustomCssNote": "Step ladder: root 640-655px grid-template-columns: 600px;, root 656-671px grid-template-columns: 297px 297px;, root 1296-1311px grid-template-columns: 390.656px 390.672px 390.656px;, root 1312-1327px grid-template-columns: 291.5px 291.5px 291.5px 291.5px;",
+         "badgeFontSize": {
+          "mobile": 10.5,
+          "tablet": 10.5,
+          "desktop": 10.5
+         },
+         "badgeFontWeight": "700",
+         "badgeLineHeight": {
+          "mobile": 1.55,
+          "tablet": 1.55,
+          "desktop": 1.55
+         },
+         "badgeLetterSpacing": {
+          "mobile": 0.05,
+          "tablet": 0.05,
+          "desktop": 0.05
+         },
+         "badgeTextTransform": "uppercase",
+         "categoryBadgeColour": "ink"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "sgs/container",
+    "attributes": {
+     "tagName": "section",
+     "className": "cr-ref-supporting-the-trade-through-ramadan-37",
+     "overflow": "clip",
+     "contentWidth": {
+      "desktop": "full"
+     },
+     "textColourHover": "ink",
+     "padding": {
+      "mobile": {
+       "top": "40px",
+       "right": "20px",
+       "bottom": "40px",
+       "left": "20px"
+      },
+      "tablet": {
+       "top": "52px",
+       "right": "32px",
+       "bottom": "52px",
+       "left": "32px"
+      },
+      "desktop": {
+       "top": "64px",
+       "right": "40px",
+       "bottom": "64px",
+       "left": "40px"
+      }
+     },
+     "sgsMotion": {
+      "v": 1,
+      "elements": {
+       "root": {
+        "entrance": {
+         "base": {
+          "preset": "entrance-fade-up",
+          "trigger": "scroll",
+          "values": {
+           "duration": "token:entrance.duration",
+           "easing": "token:entrance.easing",
+           "from": {
+            "opacity": 0,
+            "translateY": "token:entrance.distance"
+           },
+           "to": {
+            "opacity": 1,
+            "translateY": 0
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "innerBlocks": [
+     {
+      "name": "sgs/container",
+      "attributes": {
+       "tagName": "div",
+       "className": "cr-ref-supporting-the-trade-through-ramadan-38",
+       "maxWidth": {
+        "desktop": "1240px"
+       },
+       "contentWidth": {
+        "desktop": "full"
+       },
+       "textColourHover": "ink"
+      },
+      "innerBlocks": [
+       {
+        "name": "sgs/container",
+        "attributes": {
+         "tagName": "div",
+         "layout": "grid",
+         "className": "cr-ref-supporting-the-trade-through-ramadan-39",
+         "textColour": "surface-white",
+         "backgroundColourGradient": "linear-gradient(135deg, rgb(14, 139, 184) 0%, rgb(10, 126, 168) 45%, rgb(7, 94, 128) 100%)",
+         "borderRadius": {
+          "desktop": {
+           "topLeft": "26px",
+           "topRight": "26px",
+           "bottomRight": "26px",
+           "bottomLeft": "26px"
+          }
+         },
+         "gridTemplateColumns": {
+          "tablet": "minmax(0px, 1fr)",
+          "desktop": "minmax(0px, 1.4fr) minmax(0px, 1fr)"
+         },
+         "gap": {
+          "desktop": "30px"
+         },
+         "alignItems": {
+          "desktop": "center"
+         },
+         "overflow": "hidden",
+         "contentWidth": {
+          "desktop": "full"
+         },
+         "textColourHover": "surface-white",
+         "padding": {
+          "mobile": {
+           "top": "40px",
+           "right": "24px",
+           "bottom": "40px",
+           "left": "24px"
+          },
+          "tablet": {
+           "top": "52px",
+           "right": "44px",
+           "bottom": "52px",
+           "left": "44px"
+          },
+          "desktop": {
+           "top": "68px",
+           "right": "64px",
+           "bottom": "68px",
+           "left": "64px"
+          }
+         }
+        },
+        "trimmed": true
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

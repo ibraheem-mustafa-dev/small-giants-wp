@@ -4,5 +4,8 @@
 	{"file": "lib/site-build-map.mjs", "find": ": 'page' === row.postType && 'home' === row.template ? 'home' : null );", "replace": ": null );", "why": "the blog page would build no template of its own"},
 	{"file": "lib/site-build-map.mjs", "find": "'page' === row.postType && 'home' === row.template", "replace": "'home' === row.template", "why": "any row naming home, a post included, would build the home template"},
 	{"file": "lib/manifest-build.mjs", "find": "copies.some( ( c ) => 'single' === c.slug && 'fill' === c.copy.from ) && rows.filter(", "replace": "false && rows.filter(", "why": "no post would sit under the single shell, so each repeats its wrapper"},
-	{"file": "lib/manifest-build.mjs", "find": "( ! r.template || 'single' === r.template ) )", "replace": "! r.template )", "why": "posts whose page map names the single template would sit under no shell"}
+	{"file": "lib/manifest-build.mjs", "find": "( ! r.template || 'single' === r.template ) )", "replace": "! r.template )", "why": "posts whose page map names the single template would sit under no shell"},
+	{"file": "lib/template-copies.mjs", "find": "JSON.stringify( shellAttributes( a.attributes ) ) === JSON.stringify( shellAttributes( b.attributes ) )", "replace": "JSON.stringify( a.attributes || {} ) === JSON.stringify( b.attributes || {} )", "why": "a post's main container never matches the template's shell, so every post build stops"},
+	{"file": "lib/template-copies.mjs", "find": "! /^cr-ref-[\\w-]+$/.test( t )", "replace": "true", "why": "the handle stays in the comparison"},
+	{"file": "lib/template-copies.mjs", "find": "return kept ? { ...rest, className: kept } : rest;", "replace": "return rest;", "why": "a class beside the handle is ignored too"}
 ]

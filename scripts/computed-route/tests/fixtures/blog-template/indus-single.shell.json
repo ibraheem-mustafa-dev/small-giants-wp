@@ -1,0 +1,20 @@
+{
+  "chain": [
+    {
+      "name": "sgs/container",
+      "attributes": {
+        "tagName": "main",
+        "className": "cr-ref-template-single-0",
+        "textColour": "ink",
+        "minHeight": {
+          "desktop": "0px"
+        },
+        "contentWidth": {
+          "desktop": "full"
+        },
+        "textColourHover": "ink"
+      }
+    }
+  ],
+  "from": "template-single"
+}
