@@ -552,7 +552,7 @@ export function widthOnlyFromTrack( instances ) {
 const BOX_PAINT = new Set( [ 'padding', 'border-color', 'border-width', 'border-style', 'border-radius', 'background-color', 'box-shadow' ] );
 // The box paint that one drawn thing spreads over several properties: a border's colour, width and style are one line, so a holder
 // that paints any of them holds all three (the band's width and style with no colour of its own drew in the text colour, a second
-// dark line under the holder's hairline: the Eye Care drawer, R131). Every other box property is a family of its own.
+// dark line under the holder's hairline: a cart drawer, R131). Every other box property is a family of its own.
 const BOX_FAMILY = { 'border-color': 'border', 'border-width': 'border', 'border-style': 'border' };
 const boxFamily = ( property ) => BOX_FAMILY[ property ] || property;
 // Whether a part's box paint is already written by the part that holds it. A locator's `insideOf` names the part whose live element

@@ -347,7 +347,7 @@ function markIsBrand( slug, tree, href, ariaLabel = '' ) {
 
 // The paint of the drawing a draft icon's own outline sets on its svg element (fill, stroke and its line, the drawing's height and width)
 // that a Custom CSS rule must not write onto the block's glyph: the registry's brand glyph and a written custom mark each carry their own
-// paint, and the draft's outline paint over a solid registry mark gave a heavy solid shape with an extra stroke (Mama's and Eye Care's social
+// paint, and the draft's outline paint over a solid registry mark gave a heavy solid shape with an extra stroke (two clients' social
 // icons). Applies to an icon whose source is brand or custom, on the glyph's svg element, when the rows of that element show an outline
 // (`fill: none`, or a stroke that paints); a solid draft mark's fill colour and size stay rules. `siblings`: the property and values
 // each other row on the element states.
