@@ -42,7 +42,8 @@ function sgs_commerce_look_border_tiers( string $selector, array $border ): stri
  */
 function sgs_commerce_look_cards_css( array $attrs, string $block, string $root ): string {
 	$item    = sgs_commerce_look_selector( 'item', $block, $root );
-	$summary = sgs_commerce_look_selector( true === ( $attrs['sgsSummaryWrapsButton'] ?? false ) && 'cart' === $block ? 'summary_sidebar' : 'summary', $block, $root );
+	$wraps   = true === ( $attrs['sgsSummaryWrapsButton'] ?? false );
+	$summary = sgs_commerce_look_selector( $wraps ? 'summary_sidebar' : 'summary', $block, $root );
 	$image   = sgs_commerce_look_selector( 'item_image_img', $block, $root );
 	$stepper = sgs_commerce_look_selector( 'item_stepper', $block, $root );
 	$step    = sgs_commerce_look_selector( 'step', $block, $root );
@@ -100,9 +101,10 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 	);
 	$css      .= sgs_commerce_look_card_css( $attrs, 'sgsSummary', $summary, $b_summary ) . sgs_commerce_look_border_tiers( $summary, $b_summary );
 	// With the card on the side column, the summary block inside it drops the card the theme paints on it (fill,
-	// corners, padding: theme woocommerce.css), so one card shows, not a card inside a card.
-	if ( true === ( $attrs['sgsSummaryWrapsButton'] ?? false ) && 'cart' === $block ) {
-		$inner = sgs_commerce_look_selector( 'summary', $block, $root );
+	// corners, padding: theme woocommerce.css), so one card shows, not a card inside a card. The checkout's narrow-width
+	// summary above the form is outside the column and keeps its card.
+	if ( $wraps ) {
+		$inner = sgs_commerce_look_selector( 'summary_in_sidebar', $block, $root );
 		$css  .= '' === $inner ? '' : $inner . '{background:transparent;border-radius:0;padding:0;}';
 	}
 	$b_step = sgs_border_element_decls(

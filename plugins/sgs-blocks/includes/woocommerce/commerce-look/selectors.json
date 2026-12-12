@@ -720,8 +720,18 @@
 		},
 		"summary_sidebar": {
 			"cart": ".wc-block-cart__sidebar",
+			"checkout": ".wc-block-checkout__sidebar",
 			"wc_version": "11.2.1",
-			"state": "basket filled; any user; any width (the whole side column: the order summary and the Proceed to checkout button, for the card that wraps the button)",
+			"state": "basket filled; any user; any width (the whole side column: on the basket the order summary and the Proceed to checkout button, on the checkout the order summary and the blocks placed after it, a note under the total, for the card that wraps them)",
+			"needs": {
+				"basket": "filled"
+			}
+		},
+		"summary_in_sidebar": {
+			"cart": ".wc-block-cart__sidebar .wp-block-woocommerce-cart-order-summary-block",
+			"checkout": ".wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width (the order summary block inside the side column: the card the theme paints on it drops when the column is the card; the narrow-width summary above the form, outside the column, keeps its own card)",
 			"needs": {
 				"basket": "filled"
 			}

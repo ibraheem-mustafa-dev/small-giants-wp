@@ -95,7 +95,7 @@ final class CommerceLookPageRowsTest extends TestCase {
 		$this->assertStringNotContainsString( 'grid-template-columns', $this->css( array( 'sgsItemBackground' => '#ffffff' ), 'checkout' ) );
 	}
 
-	public function test_a_summary_that_wraps_the_button_drops_the_inner_card(): void {
+	public function test_a_summary_that_wraps_its_column_drops_the_inner_card(): void {
 		$inner = '.sgs-x .wc-block-cart__sidebar .wp-block-woocommerce-cart-order-summary-block{background:transparent;border-radius:0;padding:0;}';
 		$this->assertStringContainsString(
 			$inner,
@@ -107,10 +107,9 @@ final class CommerceLookPageRowsTest extends TestCase {
 				'cart'
 			)
 		);
-		// Negative controls: without the switch the summary block keeps its own card; the checkout has no switch.
-		$this->assertStringNotContainsString( 'background:transparent', $this->css( array( 'sgsSummaryBackground' => '#ffffff' ), 'cart' ) );
-		$this->assertStringNotContainsString(
-			'background:transparent',
+		// The checkout's switch drops the card inside its totals column the same way.
+		$this->assertStringContainsString(
+			'.sgs-x .wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block{background:transparent;border-radius:0;padding:0;}',
 			$this->css(
 				array(
 					'sgsSummaryWrapsButton' => true,
@@ -119,6 +118,9 @@ final class CommerceLookPageRowsTest extends TestCase {
 				'checkout'
 			)
 		);
+		// Negative controls: without the switch the summary block keeps its own card, on the cart and on the checkout.
+		$this->assertStringNotContainsString( 'background:transparent', $this->css( array( 'sgsSummaryBackground' => '#ffffff' ), 'cart' ) );
+		$this->assertStringNotContainsString( 'background:transparent', $this->css( array( 'sgsSummaryBackground' => '#ffffff' ), 'checkout' ) );
 	}
 
 	public function test_an_empty_totals_wrapper_takes_no_padding(): void {

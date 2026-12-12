@@ -178,15 +178,15 @@ export function SummaryPanel( { attributes, setAttributes, isCart } ) {
 		<PanelBody title={ __( 'Summary and totals', 'sgs-blocks' ) } initialOpen={ false }>
 			<CardControls { ...shared } prefix="sgsSummary" />
 			{ ! isCart && <SummaryPlacementControl { ...shared } /> }
-			{ isCart && (
-				<ToggleControl
-					label={ __( 'Card wraps the checkout button', 'sgs-blocks' ) }
-					help={ __( 'Paints the card on the whole side column, so Proceed to checkout sits inside it.', 'sgs-blocks' ) }
-					checked={ !! attributes.sgsSummaryWrapsButton }
-					onChange={ ( val ) => setAttributes( { sgsSummaryWrapsButton: val || undefined } ) }
-					__nextHasNoMarginBottom
-				/>
-			) }
+			<ToggleControl
+				label={ isCart ? __( 'Card wraps the checkout button', 'sgs-blocks' ) : __( 'Card wraps the whole side column', 'sgs-blocks' ) }
+				help={ isCart
+					? __( 'Paints the card on the whole side column, so Proceed to checkout sits inside it.', 'sgs-blocks' )
+					: __( 'Paints the card on the whole side column, so a note or message placed under the order total sits inside it.', 'sgs-blocks' ) }
+				checked={ !! attributes.sgsSummaryWrapsButton }
+				onChange={ ( val ) => setAttributes( { sgsSummaryWrapsButton: val || undefined } ) }
+				__nextHasNoMarginBottom
+			/>
 			<PanelBody title={ __( 'Summary heading', 'sgs-blocks' ) } initialOpen={ false }>
 				<TextControls { ...shared } prefix="sgsSummaryHeading" />
 			</PanelBody>
