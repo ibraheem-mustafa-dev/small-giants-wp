@@ -17,18 +17,10 @@
  * @package SGS\Blocks
  */
 
-/**
- * Normalise a path the same way render.php's items do: no trailing slash,
- * '' for the root, so a comparison against `location.pathname` is exact.
- *
- * @param {string} pathname A URL pathname.
- * @return {string} Normalised path.
- */
-function normalisePath( pathname ) {
-	return pathname.endsWith( '/' ) && pathname !== '/'
-		? pathname.replace( /\/$/, '' )
-		: pathname;
-}
+import {
+	normalisePath,
+	navLinkIsCurrent,
+} from '../../shared/nav-interactivity/current-page';
 
 /**
  * Mark the current-page link (if any) inside one `.wp-block-sgs-icon-list`.
@@ -40,8 +32,7 @@ function markCurrentPage( root ) {
 	root.querySelectorAll(
 		'.sgs-icon-list__item-link[data-sgs-nav-path]'
 	).forEach( ( link ) => {
-		const path = normalisePath( link.dataset.sgsNavPath || '' );
-		if ( path !== '' && path === current ) {
+		if ( navLinkIsCurrent( link, current ) ) {
 			link.setAttribute( 'aria-current', 'page' );
 		} else {
 			link.removeAttribute( 'aria-current' );

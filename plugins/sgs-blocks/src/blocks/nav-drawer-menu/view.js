@@ -34,6 +34,7 @@ import {
 	normalisePath,
 	panelLinkIsCurrent,
 	topItemIsCurrent,
+	navLinkIsCurrent,
 } from '../../shared/nav-interactivity/current-page';
 
 /**
@@ -46,8 +47,7 @@ function markCurrentPage( root ) {
 	root.querySelectorAll(
 		'.sgs-nav-drawer-menu__link[data-sgs-nav-path], .sgs-nav-drawer-menu__sublink[data-sgs-nav-path]'
 	).forEach( ( link ) => {
-		const path = normalisePath( link.dataset.sgsNavPath || '' );
-		if ( path !== '' && path === current ) {
+		if ( navLinkIsCurrent( link, current ) ) {
 			link.setAttribute( 'aria-current', 'page' );
 		} else {
 			link.removeAttribute( 'aria-current' );

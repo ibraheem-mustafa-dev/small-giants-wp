@@ -6,6 +6,11 @@
  * that page. Panel links are container-block links with no
  * `data-sgs-nav-path`, so the anchor's own resolved URL is compared.
  *
+ * A link whose own `href` carries a query (`/product/zookies/?sub=1`) is
+ * current only when the page carries each of those parameters with the same
+ * value; a link with no query of its own ignores the page's query, so a
+ * tracking parameter (`?utm_source=x`) never breaks a highlight.
+ *
  * An in-page link (its `href` attribute is only a fragment, `#modal-size-guide`)
  * names a spot on whatever page it sits on, not a page, so it never marks
  * the current page: its resolved pathname always equals the current one.
@@ -27,6 +32,34 @@ export function normalisePath( pathname ) {
 }
 
 /**
+ * True when every query parameter in the link's own `href` is on the current
+ * page with the same value. A link with no query of its own always matches.
+ *
+ * @param {HTMLAnchorElement} anchor A link with a resolved `search`.
+ * @return {boolean} Whether the page carries the link's own query.
+ */
+export function ownQueryMatches( anchor ) {
+	const own = new URLSearchParams( anchor.search );
+	const page = new URLSearchParams( window.location.search );
+	return Array.from( own ).every( ( [ key, value ] ) =>
+		page.getAll( key ).includes( value )
+	);
+}
+
+/**
+ * True when a menu link that carries `data-sgs-nav-path` is the current page:
+ * its path equals the current one and its own query (if any) matches.
+ *
+ * @param {HTMLAnchorElement} link    A link with `data-sgs-nav-path`.
+ * @param {string}            current The normalised current pathname.
+ * @return {boolean} Whether the link names the current page.
+ */
+export function navLinkIsCurrent( link, current ) {
+	const path = normalisePath( link.dataset.sgsNavPath || '' );
+	return path !== '' && path === current && ownQueryMatches( link );
+}
+
+/**
  * True when a panel link points at the current page.
  *
  * @param {HTMLAnchorElement} anchor  A link inside a mega panel.
@@ -41,7 +74,7 @@ export function panelLinkIsCurrent( anchor, current ) {
 		return false;
 	}
 	const path = normalisePath( anchor.pathname );
-	return path !== '' && path === current;
+	return path !== '' && path === current && ownQueryMatches( anchor );
 }
 
 /**
@@ -56,10 +89,7 @@ export function panelLinkIsCurrent( anchor, current ) {
  * @return {boolean} Whether a top-level item names the current page.
  */
 export function topItemIsCurrent( current, selector ) {
-	return Array.from( document.querySelectorAll( selector ) ).some(
-		( link ) => {
-			const path = normalisePath( link.dataset.sgsNavPath || '' );
-			return path !== '' && path === current;
-		}
+	return Array.from( document.querySelectorAll( selector ) ).some( ( link ) =>
+		navLinkIsCurrent( link, current )
 	);
 }
