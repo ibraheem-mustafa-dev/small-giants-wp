@@ -7,7 +7,6 @@
 			"sgsSummaryTitleTextMargin": "moves the phone Order summary step title as well as the heading (class-a-results.md fault 7)"
 		},
 		"woocommerce/checkout": {
-			"sgsSummaryWrapsButton": "leaves a second card inside the summary card (class-a-results.md fault 3)",
 			"sgsSummaryTitleTextMargin": "moves the phone Order summary step title as well as the heading (class-a-results.md fault 7)"
 		}
 	}

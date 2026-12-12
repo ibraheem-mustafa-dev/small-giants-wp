@@ -1070,19 +1070,30 @@
 					"sameAs": "summary"
 				},
 				"summary-sidebar": {
-					"from": "page",
-					"match": {
-						"holdsAnchor": "checkoutLink",
-						"hasAll": [
-							{
-								"childText": [
-									"words",
-									"currency"
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"holdsAnchor": "checkoutLink",
+								"hasAll": [
+									{
+										"childText": [
+											"words",
+											"currency"
+										]
+									}
 								]
+							},
+							"smallest": true
+						},
+						{
+							"from": "summary",
+							"self": true,
+							"match": {
+								"lacksAnchor": "checkoutLink"
 							}
-						]
-					},
-					"smallest": true,
+						}
+					],
 					"neighbours": [
 						"summary",
 						"primary-button"
