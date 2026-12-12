@@ -43,7 +43,7 @@ import { innerToRoot } from './fill-same-box.mjs';
 import { attrRow } from './db.mjs';
 import { centredLine, CENTRED_ROWS, boxKey } from './fill-centred-line.mjs';
 import { paintedProps } from './css-families.mjs';
-import { inlineBox } from './fill-inline-box.mjs';
+import { inlineBox, declaredInlineBox, INLINE_LEVEL } from './fill-inline-box.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { nextId } from './ledger.mjs';
 import { itemGrowth, fullWidthItem } from './fill-parent-item.mjs';
@@ -184,9 +184,13 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 		if ( line && ! line.raise ) {
 			result = line;
 		} else if ( 'display' === row.property ) {
-			// A draft's inline-level box (shrink-to-content) against a block that paints block-level (lib/fill-inline-box.mjs).
+			// A draft's inline-level box (shrink-to-content) against a block that paints block-level (lib/fill-inline-box.mjs): a row
+			// whose value is inline-level, or a box the draft declares inline-level with a content-size width keyword (its display
+			// row carries the display Fill measured, which a flex column blockifies). A per-width display map that is inline-level
+			// at some widths and declares no keyword is not this rule's.
 			const hit = /^no-setting\b/.test( row.reason ?? '' ) && '' === ( row.slot ?? '' ) ? rowTarget( { nodes, flat, refOf }, row ) : null;
-			result = hit ? inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) : null;
+			const enters = hit?.target && ( INLINE_LEVEL.test( String( row.value ?? '' ).trim() ) || Object.keys( declaredInlineBox( { reads, target: hit.target, widths: WIDTHS } ) ).length > 0 );
+			result = enters ? inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) : null;
 		} else if ( 'flex-shrink' === row.property ) {
 			result = /^no-setting\b/.test( row.reason ?? '' ) && ! row.state && '' === ( row.slot ?? '' ) ? fixedSizing( { row, nodes, flat, refOf, reads, db, calFor, out } ) : null;
 		} else if ( 'flex-grow' === row.property ) {

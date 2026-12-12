@@ -110,3 +110,17 @@ test( 'control: the existing inline-block display row (a heading read inline-blo
 	assert.ok( asked.includes( 'width' ) );
 	assert.deepEqual( w.flat[ 1 ].attributes.customWidth, { desktop: 'fit-content' } );
 } );
+
+// Real input (Mama's home trust bar, cr-ref-home-30): its display row is a per-width map, inline-flex at 375 and 768 and grid at 1440,
+// and the draft declares no width keyword. It is unmapped (no setting holds the display) and stays so: the content-size child sizing
+// ({ tablet: fit }) would shrink the live marquee at 768 and below.
+test( 'control (Mama\'s trust bar, cr-ref-home-30): a per-width display map with no declared width keyword writes nothing and the row stays unmapped', () => {
+	const map = '{"375":"inline-flex","768":"inline-flex","1440":"grid"}';
+	const w = world( { block: 'sgs/trust-bar', declared: ( width ) => ( { display: 1440 === width ? 'grid' : 'inline-flex' } ) } );
+	const row = { ...rowOf( map, 'sgs/trust-bar' ), reason: 'no-setting: no layout setting holds display:inline-flex on sgs/trust-bar ""' };
+	const r = run( w, [ row ], { paint: 'grid' } );
+	assert.equal( w.flat[ 1 ].attributes.sgsChildSizing, undefined );
+	assert.deepEqual( r.writes, [] );
+	assert.deepEqual( r.unmapped, [ row ] );
+	assert.deepEqual( r.notes, [] );
+} );
