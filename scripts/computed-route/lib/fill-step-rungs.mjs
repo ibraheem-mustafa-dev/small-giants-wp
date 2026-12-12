@@ -3,7 +3,8 @@
 // widths (a nav item's padding `w < 1200 ? 10px : 15px`: 10px from 1024 to 1199, the desktop tier read 15px) is wrong across
 // the stretch the tier read does not represent. The 16px sweep (lib/fill-read.mjs, `reads.sweep`) records every width's value;
 // this pass compares each written property's sweep with the tier read it was written from and, for every stretch where they
-// disagree next to a real step (lib/fill-values.mjs::breakpointSteps; a fluid ramp is not a step), adds a scoped `@media` rule
+// disagree next to a real step (lib/fill-values.mjs::breakpointSteps; a fluid ramp is not a step; a property whose written value is the
+// draft's own fluid expression, `isFluidWrite`, has no stretch to cover), adds a scoped `@media` rule
 // on the instance at the draft's threshold, snapped to a tier within 5% (a `breakpoint-snap` ledger entry), through the same
 // Additional CSS writer as lib/fill-width-ladder.mjs. Any property, block and setting: only the writes and the sweep decide.
 // Each rule also returns a gaps row naming the native control it could become (Spec 48 FR-48-86: a custom-CSS write
@@ -19,6 +20,13 @@ const READ_HOW = [ 'tiers', 'single' ];
 const TIER_READ = { mobile: 375, tablet: 768, desktop: 1440 };
 const SAFE_VALUE = /^[\w\s#%.,()+/"'-]*$/;
 const SAFE_SLOT = /^[\w\s.#>:()+~[\]="'*-]*$/;
+
+// A value that is the draft's own fluid expression: repeat(auto-fill | auto-fit, ...), clamp(), min(), max(), calc() or a vw length.
+// The browser works it out at every width, so it reproduces the draft's sweep where per-tier values cannot.
+const FLUID = /^\s*(?:repeat\(\s*auto-(?:fill|fit)\b|(?:clamp|min|max|calc)\(|-?[\d.]+vw\s*$)/i;
+const valuesOf = ( after ) => ( after && 'object' === typeof after ? Object.values( after ) : [ after ] ).filter( ( v ) => '' !== v && null !== v && undefined !== v );
+// Whether every value a write holds (one value, or one per device) is a declared fluid expression.
+export const isFluidWrite = ( after ) => valuesOf( after ).length > 0 && valuesOf( after ).every( ( v ) => 'string' === typeof v && FLUID.test( v ) );
 
 const tierOf = ( w ) => Object.keys( TIER_RANGES ).find( ( t ) => TIER_RANGES[ t ][ 0 ] <= w && w < TIER_RANGES[ t ][ 1 ] );
 const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ) ) ? parseFloat( v ) : null );
@@ -54,8 +62,9 @@ function written( writes ) {
 			continue;
 		}
 		const key = `${ w.node }|${ w.slot ?? '' }|${ w.prop }`;
-		const g = out.get( key ) || { node: w.node, slot: w.slot ?? '', prop: w.prop, attrs: [] };
+		const g = out.get( key ) || { node: w.node, slot: w.slot ?? '', prop: w.prop, attrs: [], fluid: true };
 		g.attrs.includes( w.attr ) || g.attrs.push( w.attr );
+		g.fluid = g.fluid && isFluidWrite( w.after );
 		out.set( key, g );
 	}
 	return [ ...out.values() ];
@@ -81,6 +90,9 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 	const rules = new Map();
 	const sets = new Map();
 	for ( const g of written( writes ) ) {
+		if ( g.fluid ) {
+			continue;
+		}
 		const hit = rowTarget( { nodes, flat, refOf }, { node: g.node, slot: g.slot } );
 		const series = hit ? reads.sweep?.[ hit.target.id ]?.[ g.prop ] : null;
 		if ( ! series?.length || ! /^[a-z-]+$/.test( g.prop ) || ! SAFE_SLOT.test( g.slot ) ) {
