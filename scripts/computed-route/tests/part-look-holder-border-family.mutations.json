@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const boxFamily = ( property ) => BOX_FAMILY[ property ] || property;",
+		"replace": "const boxFamily = ( property ) => property;",
+		"why": "the border's colour, width and style are separate families again: the band's width and style print beside the holder's colour"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const BOX_FAMILY = { 'border-color': 'border', 'border-width': 'border', 'border-style': 'border' };",
+		"replace": "const BOX_FAMILY = { 'border-color': 'border', 'border-width': 'border', 'border-style': 'border', 'border-radius': 'border', padding: 'border', 'background-color': 'border' };",
+		"why": "the family swallows corners, padding and ground: a holder's border holds the band's padding"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "boxFamily( r.css_property ) === boxFamily( property ) ) ) {",
+		"replace": "true ) ) {",
+		"why": "any holder row at all holds every property"
+	}
+]

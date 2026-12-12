@@ -550,13 +550,19 @@ export function widthOnlyFromTrack( instances ) {
 // The properties that paint a part's own box (not its words): where a part's element is the very element its holder paints these on, the
 // holder's setting carries them.
 const BOX_PAINT = new Set( [ 'padding', 'border-color', 'border-width', 'border-style', 'border-radius', 'background-color', 'box-shadow' ] );
+// The box paint that one drawn thing spreads over several properties: a border's colour, width and style are one line, so a holder
+// that paints any of them holds all three (the band's width and style with no colour of its own drew in the text colour, a second
+// dark line under the holder's hairline: the Eye Care drawer, R131). Every other box property is a family of its own.
+const BOX_FAMILY = { 'border-color': 'border', 'border-width': 'border', 'border-style': 'border' };
+const boxFamily = ( property ) => BOX_FAMILY[ property ] || property;
 // Whether a part's box paint is already written by the part that holds it. A locator's `insideOf` names the part whose live element
 // holds this one's (the free-delivery band inside the drawer's footer); when the draft draws both as one element (the same draft
-// element at every width either is read), a property both have a setting for is the holder's, and writing it on the inner part too
-// paints it twice (the band's 24px side padding inside the footer's 24px, the delivery line 364px wide where the draft's is 412px).
+// element at every width either is read), a property both have a setting for, or one the holder's setting covers through its family
+// (BOX_FAMILY), is the holder's, and writing it on the inner part too paints it twice (the band's 24px side padding inside the
+// footer's 24px, the delivery line 364px wide where the draft's is 412px) or paints it unfinished (a border width with no colour).
 function drawnByHolder( part, loc, property, reads, look ) {
 	const holder = loc?.insideOf;
-	if ( ! holder || ! look.some( ( r ) => r.css_element === holder && r.css_property === property ) ) {
+	if ( ! holder || ! look.some( ( r ) => r.css_element === holder && boxFamily( r.css_property ) === boxFamily( property ) ) ) {
 		return false;
 	}
 	const keys = ( p ) => WIDTHS.map( ( w ) => ( reads?.[ p ]?.[ w ] || [] ).map( ( i ) => i.key ).sort().join( '|' ) ).filter( Boolean );
