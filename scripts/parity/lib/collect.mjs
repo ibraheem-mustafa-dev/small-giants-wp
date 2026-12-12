@@ -363,10 +363,39 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	// An icon's colour: the first painted shape of the pair's svg (or the svg the pair is).
 	// `line-height: normal` is the font's own line height: compared as the pixels it paints (a one-line probe in the
 	// carrier's font), so a draft's `normal` and a live number compare like for like and a numeric setting can match it.
+	// The probe holds the first line of text of the box whose line the carrier sits on (the nearest ancestor of the carrier that is
+	// not inline, within the pair's element), so a glyph the font lacks (an arrow, a symbol, an emoji) in the carrier or beside it
+	// takes the fallback font's taller line box as it does on the page; a box with no painted text probes 'Hg'.
 	if ( 'normal' === styles[ 'line-height' ] && ccs ) {
+		const firstLine = ( root ) => {
+			const range = document.createRange();
+			const walker = document.createTreeWalker( root, NodeFilter.SHOW_TEXT );
+			let text = '';
+			let bottom = -Infinity;
+			for ( let node = walker.nextNode(); node && text.length < 400; node = walker.nextNode() ) {
+				for ( let i = 0; i < node.data.length && text.length < 400; i++ ) {
+					range.setStart( node, i );
+					range.setEnd( node, i + 1 );
+					const box = range.getClientRects()[ 0 ];
+					if ( ! box || ( ! box.width && ! box.height ) ) {
+						continue;
+					}
+					if ( text && box.top >= bottom - 0.5 ) {
+						return text;
+					}
+					bottom = Math.max( bottom, box.bottom );
+					text += node.data[ i ];
+				}
+			}
+			return text;
+		};
 		const probe = document.createElement( 'div' );
-		probe.textContent = 'Hg';
-		probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;line-height:normal;font:${ ccs.font };`;
+		let lineBox = carrier || el;
+		while ( lineBox !== el && lineBox.parentElement && [ 'inline', 'contents' ].includes( getComputedStyle( lineBox ).display ) ) {
+			lineBox = lineBox.parentElement;
+		}
+		probe.textContent = firstLine( lineBox ).trim() || 'Hg';
+		probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;line-height:normal;text-transform:${ ccs.textTransform };font:${ ccs.font };`;
 		document.body.appendChild( probe );
 		styles[ 'line-height' ] = `${ Math.round( probe.getBoundingClientRect().height * 100 ) / 100 }px`;
 		probe.remove();
