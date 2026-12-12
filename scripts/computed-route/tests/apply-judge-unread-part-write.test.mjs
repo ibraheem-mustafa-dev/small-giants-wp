@@ -161,3 +161,29 @@ test( 'a real page: a part of a drawer that is not open has no box inside the el
 		await browser.close();
 	}
 } );
+
+// Mama's header pill: the pill's hover fill is the trigger's ::after layer (the recorded check's part is `.sgs-cart__trigger::after`), which
+// no selector finds. It is read through its host, the trigger, whose pseudo style is the layer's, so the write is kept (R012).
+const PILL = `<style>.sgs-cart__trigger{position:relative;display:block;padding:10px;color:#222}.sgs-cart__trigger::after{content:"";position:absolute;inset:0;z-index:-1;background:rgb(255,255,255)}.sgs-cart__trigger:hover::after{background:rgb(249,207,110)}.sgs-cart__panel{display:none}</style>
+<div class="cr-ref-t-1"><button class="sgs-cart__trigger">Bag</button><dialog class="sgs-cart__panel"><div class="sgs-cart__panel-inner"><button class="sgs-cart__panel-checkout">Checkout</button></div></dialog></div>`;
+test( 'MUST FAIL: a real page: the pill\'s ::after layer is read through its trigger, so Mama\'s header hover fill is kept and the closed drawer\'s Checkout still goes back', { timeout: 60000 }, async () => {
+	const mamas = withAttrs( REAL[ 'mamas-header' ][ 0 ] );
+	const [ pill, checkout ] = mamas.checks.map( ( c ) => c.part );
+	assert.equal( pill, '.sgs-cart__trigger::after' );
+	const browser = await ( await loadChromium() ).chromium.launch();
+	try {
+		const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
+		await page.setContent( PILL );
+		const done = await partReads( page, { parts: { 'cr-ref-t-1': { [ pill ]: [ 'background-color' ], [ checkout ]: [ 'background-color' ] } }, finderOf: () => '.cr-ref-t-1', resolveSrc: resolveFinder.toString(), settled, wait: 50 } );
+		const parts = done[ 'cr-ref-t-1' ];
+		assert.equal( parts[ pill ].inside, true, 'the layer\'s host is inside the block' );
+		assert.equal( parts[ pill ].rest[ 'background-color' ], 'rgb(255, 255, 255)' );
+		assert.equal( parts[ pill ].hover[ 'background-color' ], 'rgb(249, 207, 110)' );
+		assert.equal( parts[ checkout ].inside, false, 'the closed drawer has no box inside the block' );
+		const j = judge( [ mamas ], reads( mamas.ref, { parts } ) )[ 0 ];
+		assert.equal( j.ok, true, 'the op stays' );
+		assert.deepEqual( [ ...j.drop ], [ 'checkoutBgHover' ], 'only the closed drawer\'s write goes back; the pill\'s fill is kept' );
+	} finally {
+		await browser.close();
+	}
+} );

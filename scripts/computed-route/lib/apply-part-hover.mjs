@@ -4,13 +4,23 @@
 // (lib/setting-record.mjs::loadRecord settings[ attr ].slot), among the elements inside the block's own element. The read lands in facts[ key ].parts[ slot ] and a
 // check with `part: <slot>` reads it (apply.mjs::judge).
 
+// A slot that ends in a pseudo-element (`.sgs-cart__trigger::after`) names a layer of its host element: { host, pseudo } with the
+// host's slot and the pseudo-element ('' for an ordinary part). No finder can find a pseudo-element, so it is read through its host:
+// the host is found and hovered, and the layer's style is the host's pseudo style.
+export function splitPseudo( slot ) {
+	const hit = /^(.*?)(::?(?:before|after))$/.exec( String( slot ?? '' ) );
+	return hit && '' !== hit[ 1 ] ? { host: hit[ 1 ], pseudo: hit[ 2 ].replace( /^:{1,2}/, '::' ) } : { host: String( slot ?? '' ), pseudo: '' };
+}
+
 // The finder of the part inside the block found by `rootFinder` (a selector string), or null when the root has no such finder.
+// A pseudo-element part is found at its host (splitPseudo).
 // A block variant that lacks an ancestor the slot names (an icon that is not a link has no `.sgs-icon__link` around its shape) is
 // found by the slot's last compound selector inside the block.
 export function partFinder( rootFinder, slot ) {
 	if ( 'string' !== typeof rootFinder || 'string' !== typeof slot || '' === slot ) {
 		return null;
 	}
+	slot = splitPseudo( slot ).host;
 	const last = slot.split( /\s*[>+~]\s*|\s+/ ).filter( Boolean ).pop();
 	return { within: rootFinder, js: `(root) => { const inside = ( sel ) => [ ...document.querySelectorAll( sel ) ].find( ( e ) => e !== root && root.contains( e ) ); return inside( ${ JSON.stringify( slot ) } ) || inside( ${ JSON.stringify( last ) } ) || null; }` };
 }
@@ -59,7 +69,7 @@ function partPointOf( [ finder, resolveSrc ] ) {
 	return { unreached: true };
 }
 
-// In page: whether the part has a box of its own whose centre lies inside the block element's box. A part of a closed drawer or
+// In page: whether the part (the host of a pseudo-element part) has a box of its own whose centre lies inside the block element's box. A part of a closed drawer or
 // panel has no box, and one of a floating panel lies outside the block element's box: neither is a part of the element the draft
 // stands for (judge keeps a write whose part could not be read only where this holds).
 function insideRoot( [ rootFinder, finder, resolveSrc ] ) {
@@ -78,13 +88,13 @@ function insideRoot( [ rootFinder, finder, resolveSrc ] ) {
 }
 
 // In page: the computed value of each prop on an element, colours as sRGB.
-function styleOf( [ finder, props, resolveSrc ] ) {
+function styleOf( [ finder, props, resolveSrc, pseudo = '' ] ) {
 	// eslint-disable-next-line no-new-func
 	const el = new Function( `return (${ resolveSrc });` )()( finder );
 	if ( ! el ) {
 		return null;
 	}
-	const cs = getComputedStyle( el );
+	const cs = pseudo ? getComputedStyle( el, pseudo ) : getComputedStyle( el );
 	const ctx = document.createElement( 'canvas' ).getContext( '2d' );
 	const srgb = ( v ) => {
 		if ( ! /^(oklab|oklch|lab|lch|color)\(/.test( v ) ) {
@@ -120,12 +130,13 @@ export async function partReads( page, { parts, finderOf, resolveSrc, settled, w
 			if ( ! finder ) {
 				continue;
 			}
+			const { pseudo } = splitPseudo( slot );
 			( out[ key ] ??= {} )[ slot ] = { unreached: true, inside: false };
 			await page.mouse.move( 1, 1 );
 			await settled( page, finder, resolveSrc );
 			out[ key ][ slot ].inside = await page.evaluate( insideRoot, [ root, finder, resolveSrc ] );
 			await page.waitForTimeout( 150 );
-			const rest = await page.evaluate( styleOf, [ finder, props, resolveSrc ] );
+			const rest = await page.evaluate( styleOf, [ finder, props, resolveSrc, pseudo ] );
 			let over = false;
 			for ( let tries = 0; tries < 3 && ! over; tries++ ) {
 				const at = await page.evaluate( partPointOf, [ finder, resolveSrc ] );
@@ -144,7 +155,7 @@ export async function partReads( page, { parts, finderOf, resolveSrc, settled, w
 			}
 			if ( over ) {
 				await page.waitForTimeout( wait );
-				out[ key ][ slot ] = { rest, hover: await page.evaluate( styleOf, [ finder, props, resolveSrc ] ), inside: out[ key ][ slot ].inside };
+				out[ key ][ slot ] = { rest, hover: await page.evaluate( styleOf, [ finder, props, resolveSrc, pseudo ] ), inside: out[ key ][ slot ].inside };
 			}
 			await page.mouse.move( 1, 1 );
 			await page.waitForTimeout( 150 );

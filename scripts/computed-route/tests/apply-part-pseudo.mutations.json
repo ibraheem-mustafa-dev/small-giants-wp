@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/apply-part-hover.mjs",
+		"find": "slot = splitPseudo( slot ).host;",
+		"replace": "slot = slot;",
+		"why": "a layer's finder looks for its host, since no selector finds a pseudo-element"
+	},
+	{
+		"file": "lib/apply-part-hover.mjs",
+		"find": "const cs = pseudo ? getComputedStyle( el, pseudo ) : getComputedStyle( el );",
+		"replace": "const cs = getComputedStyle( el );",
+		"why": "a layer's look is the host's pseudo style, not the host's own"
+	}
+]

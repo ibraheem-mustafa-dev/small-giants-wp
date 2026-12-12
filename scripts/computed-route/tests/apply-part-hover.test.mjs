@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { judge } from '../apply.mjs';
 import { attachStateReads, settled } from '../lib/apply-hover.mjs';
-import { partFinder, partReads, partsOf } from '../lib/apply-part-hover.mjs';
+import { partFinder, partReads, partsOf, splitPseudo } from '../lib/apply-part-hover.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
@@ -78,4 +78,13 @@ test( 'a real pointer on the part: the part with a hover rule changes, the one w
 	} finally {
 		await browser.close();
 	}
+} );
+
+test( 'splitPseudo: a slot ending in ::before or ::after is its host\'s layer, and the finder looks for the host', () => {
+	assert.deepEqual( splitPseudo( '.sgs-cart__trigger::after' ), { host: '.sgs-cart__trigger', pseudo: '::after' } );
+	assert.deepEqual( splitPseudo( '.a > .b:before' ), { host: '.a > .b', pseudo: '::before' } );
+	assert.deepEqual( splitPseudo( '.a > .b' ), { host: '.a > .b', pseudo: '' } );
+	assert.deepEqual( splitPseudo( '::after' ), { host: '::after', pseudo: '' }, 'a bare pseudo names no host' );
+	assert.match( partFinder( '.x', '.t::after' ).js, /"\.t"/ );
+	assert.doesNotMatch( partFinder( '.x', '.t::after' ).js, /::after/ );
 } );
