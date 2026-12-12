@@ -533,13 +533,18 @@
 	},
 	"sgs/accordion": {
 		"attributes": {
-			"accordionStyle": "flush",
 			"allowMultiple": false,
 			"defaultOpen": 0,
-			"openIcon": "plus",
-			"closeIcon": "x",
 			"categoryEyebrowAlways": true
 		},
+		"variants": [
+			{},
+			{
+				"accordionStyle": "flush",
+				"openIcon": "plus",
+				"closeIcon": "x"
+			}
+		],
 		"checkAttributes": {
 			"iconPosition": "right",
 			"iconRotation": 90
@@ -2579,14 +2584,13 @@
 					"text": "Two-year guarantee on the lenses"
 				}
 			],
-			"markerType": "none",
 			"source": "typed",
 			"heading": "Why choose us"
 		},
 		"variants": [
 			{},
 			{
-				"markerType": "icon"
+				"markerType": "none"
 			},
 			{
 				"items": [
@@ -3405,9 +3409,6 @@
 	},
 	"sgs/nav-drawer": {
 		"attributes": {
-			"panelSize": {
-				"desktop": "100%"
-			},
 			"submenuModel": "accordion",
 			"chromeSlotText": "MENU",
 			"chromeSlotPlacement": "after-logo",
@@ -4851,8 +4852,7 @@
 					"icon": "map",
 					"image": 0
 				}
-			],
-			"rowStripes": true
+			]
 		},
 		"variants": [
 			{},
@@ -4863,6 +4863,9 @@
 				"orientation": "horizontal"
 			},
 			{
+				"rowStripes": true
+			},
+			{
 				"orientation": "horizontal",
 				"scrollEffect": "pinned-horizontal",
 				"panelCounter": true,
@@ -4870,6 +4873,32 @@
 				"panelHint": "Scroll to explore"
 			}
 		],
+		"preconditions": {
+			"rowStripeColourA": {
+				"rowStripes": true
+			},
+			"rowStripeColourAGradient": {
+				"rowStripes": true
+			},
+			"rowStripeColourAHover": {
+				"rowStripes": true
+			},
+			"rowStripeColourAHoverGradient": {
+				"rowStripes": true
+			},
+			"rowStripeColourB": {
+				"rowStripes": true
+			},
+			"rowStripeColourBGradient": {
+				"rowStripes": true
+			},
+			"rowStripeColourBHover": {
+				"rowStripes": true
+			},
+			"rowStripeColourBHoverGradient": {
+				"rowStripes": true
+			}
+		},
 		"familyPreconditions": {
 			"panel": {
 				"orientation": "horizontal",
