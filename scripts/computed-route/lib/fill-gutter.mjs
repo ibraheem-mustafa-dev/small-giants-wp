@@ -115,3 +115,68 @@ export function gutterBaseline( st, rec, prop, draft, allDrafts, base, cal = nul
 		return null !== g && 0 !== g ? `${ g }px` : base( slot, w );
 	};
 }
+
+// ---- The section padding, the vertical twin of the gutter.
+//
+// A top-level page section pays the site's section-padding token as its top and bottom padding where it sets none (class-sgs-
+// container-wrapper.php gives a banded sgs/container the class `sgs-container--section-pad`, and theme/sgs-theme/assets/css/
+// layout-tokens.css paints it: settings.custom.section.padding per tier). The rule skips a section inside the site header or
+// footer, and one inside any container other than the `main` page wrapper (the layout-tokens.css rule's own exclusions; the drift
+// test tests/fill-section-pad.test.mjs reads that file and fails if its list of exclusions changes), so nesting never compounds.
+// The site look draws every instance inside a banded wrapper (lib/calibrate.mjs::buildTree), where the instance is nested and
+// its default paint of vertical padding is 0px. A section placed straight in the page shows the token, so a draft whose section
+// has no vertical padding at all is not "equal to the default": the clone's section is taller than the draft's.
+
+// Whether the block declares `supports.sgs.sectionPadding` (a page section, by the framework database).
+function sectionRole( st, block ) {
+	const key = `section|${ block }`;
+	st.gutterBlocks ??= new Map();
+	if ( ! st.gutterBlocks.has( key ) ) {
+		const row = st.db.prepare( 'SELECT support_value FROM block_supports WHERE block_slug = ? AND support_name = ?' ).get( block, 'sgs' );
+		let sgs = {};
+		try {
+			sgs = JSON.parse( row?.support_value ?? '{}' );
+		} catch {}
+		st.gutterBlocks.set( key, true === sgs?.sectionPadding );
+	}
+	return st.gutterBlocks.get( key );
+}
+
+// Whether a node sits where the section padding does not reach it: inside a header or footer element, or inside a container
+// (every block printed through SGS_Container_Wrapper carries `sgs-container`) that is not the page's `main`.
+const insideNoPad = ( st, rec ) => {
+	for ( let i = rec.parent; null !== i && undefined !== i; i = st.nodes[ i ].parent ) {
+		const tag = String( st.flat[ i ].attributes?.tagName ?? '' );
+		if ( /^(header|footer)$/.test( tag ) || ( banded( st, st.nodes[ i ].name ) && 'main' !== tag ) ) {
+			return true;
+		}
+	}
+	return false;
+};
+
+// The section padding a node's element pays at each tier, from the snapshot's `settings.custom.section.padding`, or null when it
+// does not: it is not a section block, has no content band, or sits inside a header, a footer or a container other than main.
+export function paysSectionPadding( st, rec, allDrafts, cal = null ) {
+	const tokens = st.rawSnapshot?.settings?.custom?.section?.padding;
+	if ( ! isObj( tokens ) || ! sectionRole( st, rec.name ) || ! hasBand( st, st.flat[ rec.index ], rec.name, verticalPadded( allDrafts ), pendingWidth( st, rec, cal ) ) ) {
+		return null;
+	}
+	return insideNoPad( st, rec ) ? null : tokens;
+}
+
+// The baseline of a vertical padding of the root element: the section-padding token at a width where the draft's value is 0 and
+// the node pays it, else the baseline `base` gives. A node with a vertical padding of its own at any width gets one written on
+// its band, so it loses the section class and pays nothing; only a draft with none anywhere leaves the token in place.
+export function sectionPadBaseline( st, rec, prop, draft, allDrafts, base, cal = null ) {
+	if ( ! VERTICAL.includes( prop ) || verticalPadded( allDrafts ) ) {
+		return base;
+	}
+	const tokens = paysSectionPadding( st, rec, allDrafts, cal );
+	if ( ! tokens ) {
+		return base;
+	}
+	return ( slot, w ) => {
+		const t = '' === slot && 0 === px( draft?.[ w ] ) ? px( tokens[ TIER_OF( w ) ] ) : null;
+		return null !== t && 0 !== t ? `${ t }px` : base( slot, w );
+	};
+}

@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : gutterBaseline(",
-		"replace": "true ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : gutterBaseline(",
+		"find": "layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline(",
+		"replace": "true ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline(",
 		"why": "Fill never asks for the gutter"
 	},
 	{
@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "0 === px( draft?.[ w ] )",
-		"replace": "true",
+		"find": "0 === px( draft?.[ w ] ) ? px( gutter[",
+		"replace": "true ? px( gutter[",
 		"why": "a side padding of another value is also judged against the gutter"
 	},
 	{
@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "'' === slot && 0 === px",
-		"replace": "0 === px",
+		"find": "'' === slot && 0 === px( draft?.[ w ] ) ? px( gutter[",
+		"replace": "0 === px( draft?.[ w ] ) ? px( gutter[",
 		"why": "the gutter is the baseline of every slot"
 	},
 	{

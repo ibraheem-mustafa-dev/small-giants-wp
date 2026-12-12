@@ -19,7 +19,7 @@ import { fillLayerBox } from './fill-layer-box.mjs';
 import { tokenWrites } from './fill-token-ref.mjs';
 import { wordsReach } from './fill-text-home.mjs';
 import { normalKeywords } from './fill-normal-keywords.mjs';
-import { gutterBaseline } from './fill-gutter.mjs';
+import { gutterBaseline, sectionPadBaseline } from './fill-gutter.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
 import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
 import { notInForce } from './fill-device-mode.mjs';
@@ -390,7 +390,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		};
 		// A root read that is a part of the block at once is compared with that part's default (lib/fill-part-pairing.mjs::rootPartFor).
 		const rootPart = ! layer && '' === target.slot ? ( home ) => rootPartFor( { db: st.db, block: rec.name, cal, prop, value: valueText( draft ), home, targets: rec.targets } ) : null;
-		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft ), declared: layer ? {} : { ...agreedDeclared( st, target, prop, draft, fontPx ), ...normalDeclared }, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
+		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft ), declared: layer ? {} : { ...agreedDeclared( st, target, prop, draft, fontPx ), ...normalDeclared }, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
 		// A path the block's fixture renders in a state at rest (target.state: the open unit's, lib/skeleton-child-slots.mjs::
 		// unitSlots) is resolved in that state first, so a setting of the state painting that path itself takes the read (an
 		// accordion's open shadow); otherwise (no setting of the state, or one that only reaches the path, such as the open

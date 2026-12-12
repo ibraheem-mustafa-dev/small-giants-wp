@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline(",
+		"replace": "layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : ( ( st, rec, prop, draft, allDrafts, b ) => b )( st, rec, prop, draft, allDrafts, gutterBaseline(",
+		"why": "Fill never asks for the section padding"
+	},
+	{
+		"file": "lib/fill-gutter.mjs",
+		"find": "'' === slot && 0 === px( draft?.[ w ] ) ? px( tokens[",
+		"replace": "0 === px( draft?.[ w ] ) ? px( tokens[",
+		"why": "the token is the baseline of every slot"
+	},
+	{
+		"file": "lib/fill-gutter.mjs",
+		"find": "return insideNoPad( st, rec ) ? null : tokens;",
+		"replace": "return tokens;",
+		"why": "a nested section, or one in a header or footer, pays the token"
+	},
+	{
+		"file": "lib/fill-gutter.mjs",
+		"find": "|| ! sectionRole( st, rec.name ) ||",
+		"replace": "||",
+		"why": "a block that is no page section pays the token"
+	},
+	{
+		"file": "lib/fill-gutter.mjs",
+		"find": "( banded( st, st.nodes[ i ].name ) && 'main' !== tag )",
+		"replace": "false",
+		"why": "a container other than main does not stop the token"
+	},
+	{
+		"file": "lib/fill-gutter.mjs",
+		"find": "/^(header|footer)$/.test( tag ) ||",
+		"replace": "false ||",
+		"why": "a header or footer does not stop the token"
+	},
+	{
+		"file": "lib/fill-gutter.mjs",
+		"find": "return null !== t && 0 !== t ? `${ t }px` : base( slot, w );",
+		"replace": "return base( slot, w );",
+		"why": "the baseline is the calibrated 0px"
+	}
+]
