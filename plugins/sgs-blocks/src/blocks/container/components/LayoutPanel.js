@@ -98,6 +98,7 @@ const ALIGN_OPTIONS = [
 	{ label: __( 'Centre', 'sgs-blocks' ), value: 'center' },
 	{ label: __( 'Bottom', 'sgs-blocks' ), value: 'end' },
 	{ label: __( 'Stretch', 'sgs-blocks' ), value: 'stretch' },
+	{ label: __( 'Baseline', 'sgs-blocks' ), value: 'baseline' },
 ];
 
 const JUSTIFY_CONTENT_OPTIONS = [
