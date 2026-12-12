@@ -1093,6 +1093,16 @@
 			}
 		},
 		{
+			"slug": "sgs/quote",
+			"attr": "quoteMarkColour",
+			"fields": {
+				"css_property": "color",
+				"css_element": "quote-mark",
+				"role": "color"
+			},
+			"_why": "The colour of the quote mark: render.php prints it on .sgs-quote__mark (the quote-mark element's css:color attrMap in block.json). Named here so a reseed keeps its css_property, which the colour-attribute gate (check-colour-attr-css-property) requires."
+		},
+		{
 			"slug": "sgs/option-picker",
 			"attr": "pillBgColour",
 			"fields": {
