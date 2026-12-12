@@ -970,9 +970,10 @@ def fold(discover: list, content: list) -> dict:
 
 
 RECORDS = PLUGIN / 'scripts' / 'data' / 'setting-records'
-# A state as the cascade reader holds it (computed.py::Page `held`); a state the reader cannot hold here gets no look.
+# A state as the cascade reader holds it (computed.py::Page `held`); a state the reader cannot hold here gets no look. `current` is
+# carried by a class the reader shows applied (the breadcrumb's current crumb), as enum_reads reads it through held_for.
 HELD = {'hover': ('hover',), 'focus': ('focus', 'focus-visible'), 'focus-visible': ('focus-visible', 'focus'),
-        'active': ('active',), 'focus-within': ('focus-within',)}
+        'active': ('active',), 'focus-within': ('focus-within',), 'current': ('current',)}
 
 
 def record_of(short: str):

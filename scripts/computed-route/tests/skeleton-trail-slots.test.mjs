@@ -97,7 +97,7 @@ test( 'negative controls: a row of links, a trail with no separator and one a li
 	assert.deepEqual( bare.r.slots, {}, 'no separator between the crumbs' );
 	const words = slotsOf( E( 'div', {}, [ span( 'Free delivery' ), sep( '·' ), span( 'Easy returns' ) ] ) );
 	assert.deepEqual( words.r.slots, {}, 'no link: words with a dot between them' );
-	assert.deepEqual( slotsOf( TRAIL(), { cfg: null } ).r, { slots: {}, attributes: {}, notes: [] }, 'a block with no trail entry reads nothing' );
+	assert.deepEqual( slotsOf( TRAIL(), { cfg: null } ).r, { slots: {}, states: {}, attributes: {}, notes: [] }, 'a block with no trail entry reads nothing' );
 } );
 
 test( 'negative controls: a first link that is not the home page is the middle crumb, two middle crumbs and a crumb to the page itself are not written', () => {

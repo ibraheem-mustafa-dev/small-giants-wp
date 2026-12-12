@@ -27,6 +27,12 @@ export const PSEUDO_NAMESPACES = [ 'anim', 'fx' ];
 // single CSS property).
 const PSEUDO_LEAVES = { duration: 'animation-duration', easing: 'animation-timing-function', ease: 'animation-timing-function', preset: 'animation-name' };
 
+// The stored css_property of a link-text setting, which names the part it paints (the anchor) in the property's own name: it paints
+// the plain property on that part, so the setting is reached and planned as that property (`color-link` paints `color`,
+// `font-weight-link` paints `font-weight`). Both readers of a stored property (cssPropertiesOf here and
+// lib/calibrate-props.mjs::longhands) go through this one table; the `-link-gradient` keys are GRADIENT_PAINTS' below.
+export const LINK_PSEUDO_PROPERTIES = { 'color-link': 'color', 'font-weight-link': 'font-weight' };
+
 // A gradient setting's stored css_property names its paint mechanism, because two gradients on one element must stay
 // apart in the framework DB's slots (a text gradient and a background gradient both paint background-image). Each key
 // reads as the CSS properties it paints; the keys live in plugins/sgs-blocks/scripts/data/gradient-paint-keys.json,
@@ -53,6 +59,7 @@ export function isPseudoProperty( stored ) {
 //   "fx:pin"                      → [ ]                             a pseudo leaf that names no property: unmatchable
 //   "grid-template-columns:count" → [ 'grid-template-columns:count' ] a real property with a modifier keeps its string
 //   "color-gradient"              → [ 'background-image' ]          a gradient key through GRADIENT_PAINTS
+//   "color-link"                  → [ 'color' ]                     a link-text pseudo name through LINK_PSEUDO_PROPERTIES
 export function cssPropertiesOf( stored ) {
 	const s = String( stored ?? '' ).trim();
 	if ( ! s ) {
@@ -60,6 +67,9 @@ export function cssPropertiesOf( stored ) {
 	}
 	if ( GRADIENT_PAINTS[ s ] ) {
 		return GRADIENT_PAINTS[ s ];
+	}
+	if ( LINK_PSEUDO_PROPERTIES[ s ] ) {
+		return [ LINK_PSEUDO_PROPERTIES[ s ] ];
 	}
 	const n = namespaced( s );
 	if ( ! n || ! PSEUDO_NAMESPACES.includes( n.ns ) ) {

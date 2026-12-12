@@ -82,9 +82,11 @@ export function trailOf( host, m ) {
 // separator at the first separator, the current crumb at the plain words that end the trail. The first link is the home crumb
 // when it goes to the site's front page (`address( link )` '/'); one link after it is the middle crumb, unless it goes to the
 // page the trail is on (`here`, the page's own address: the draft repeats the current page as a link, and the block's current
-// crumb already names it). Returns { slots, attributes, notes }.
+// crumb already names it). The current crumb's slot is read in the state its setting is calibrated in (`states`: slot to state, the
+// way a slider's open unit marks its slots), so a property read there is the current crumb's own and not the trail's. Returns
+// { slots, states, attributes, notes }.
 export function trailSlots( { cfg, host, m, finder, settings = {}, address = () => null, here = null } ) {
-	const out = { slots: {}, attributes: {}, notes: [] };
+	const out = { slots: {}, states: {}, attributes: {}, notes: [] };
 	if ( ! cfg ) {
 		return out;
 	}
@@ -100,6 +102,8 @@ export function trailSlots( { cfg, host, m, finder, settings = {}, address = () 
 	place( cfg.link, t.links[ 0 ], 'crumb link' );
 	place( cfg.separator, t.separators[ 0 ], 'separator' );
 	place( cfg.current, t.current, 'current crumb' );
+	const stated = settings[ cfg.current ];
+	stated?.slot && stated.state && ( out.states[ stated.slot ] = stated.state );
 	const home = '/' === address( t.links[ 0 ] );
 	const after = t.links.slice( home ? 1 : 0 );
 	const bare = ( v ) => String( v ?? '' ).replace( /^\/+|\/+$/g, '' );

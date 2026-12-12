@@ -2,7 +2,7 @@
 import { createHash } from 'crypto';
 import { DEFAULT_PROPS, HOVER_PROPS, PSEUDO_PROPS } from '../../parity/lib/collect.mjs';
 import { REF_PROPS } from '../../parity/lib/ref-trace.mjs';
-import { modifierOf, GRADIENT_PAINTS } from './db.mjs';
+import { modifierOf, GRADIENT_PAINTS, LINK_PSEUDO_PROPERTIES } from './db.mjs';
 import { longhandsOf, isCssProperty } from './css-families.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
@@ -75,7 +75,7 @@ const ALIASES = {
 // read under the property it modifies (lib/db.mjs::modifierOf).
 export function longhands( cssProperty ) {
 	const read = ( list ) => list.filter( ( p ) => READ_PROPS.includes( p ) );
-	const pieces = cssProperty.split( ',' ).map( ( s ) => s.trim() ).map( ( p ) => modifierOf( p ) || p );
+	const pieces = cssProperty.split( ',' ).map( ( s ) => s.trim() ).map( ( p ) => modifierOf( p ) || LINK_PSEUDO_PROPERTIES[ p ] || p );
 	const reached = new Set( pieces.flatMap( ( p ) => {
 		if ( ALIASES[ p ] ) {
 			return read( ALIASES[ p ] );

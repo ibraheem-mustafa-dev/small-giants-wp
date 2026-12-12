@@ -1,0 +1,8 @@
+[
+	{"file": "lib/db.mjs", "find": "\tif ( LINK_PSEUDO_PROPERTIES[ s ] ) {\n\t\treturn [ LINK_PSEUDO_PROPERTIES[ s ] ];\n\t}\n", "replace": "", "why": "the resolver's candidates would never reach a link colour or weight setting"},
+	{"file": "lib/calibrate-props.mjs", "find": "modifierOf( p ) || LINK_PSEUDO_PROPERTIES[ p ] || p", "replace": "modifierOf( p ) || p", "why": "the planner would plan no form probe for a link colour row"},
+	{"file": "lib/db.mjs", "find": "'font-weight-link': 'font-weight' }", "replace": "}", "why": "the text link weight would stay unresolvable"},
+	{"file": "lib/db.mjs", "find": "'color-link': 'color', ", "replace": "", "why": "the link colours would stay unresolvable"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "stated?.slot && stated.state && ( out.states[ stated.slot ] = stated.state );", "replace": "", "why": "the current crumb's slot is read at rest, so a weight read there is refused as the root's"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "stated?.slot && stated.state &&", "replace": "stated?.slot &&", "why": "a rest-state current setting would be read in a state"}
+]

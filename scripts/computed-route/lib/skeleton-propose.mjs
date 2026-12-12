@@ -460,6 +460,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const here = listed?.trail && surfaceRoute ? ( ( r ) => ( [ 'address', 'site' ].includes( r.kind ) ? r.value : null ) )( siteLink( surfaceRoute, { ...e, attrs: { href: surfaceRoute } } ) ) : null;
 			const ts = trailSlots( { cfg: listed?.trail, host: e, m, finder, settings: listed?.trail ? calSettings( block ) : {}, address, here } );
 			Object.keys( ts.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...ts.slots }, row.slots = { ...row.slots, ...ts.slots } );
+			Object.keys( ts.states ).length && ( node.draftSlotStates = { ...node.draftSlotStates, ...ts.states } );
 			Object.assign( node.attributes, ts.attributes );
 			const notes = [ ...cs.notes, ...ts.notes, ...( collapse?.note ? [ collapse.note ] : [] ) ];
 			notes.length && ( row.slotNotes = notes );
