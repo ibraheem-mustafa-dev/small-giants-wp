@@ -11,6 +11,7 @@
 		{ "role": "author", "words": [ "name", "author", "reviewer", "person", "who", "customer" ] },
 		{ "role": "title", "words": [ "title", "heading", "headline", "label", "name" ] },
 		{ "role": "description", "words": [ "description", "desc", "body", "text", "summary", "copy", "content", "detail", "details", "blurb", "excerpt", "bio", "biography" ] },
+		{ "role": "category", "words": [ "category", "categories", "cat" ] },
 		{ "role": "subtitle", "words": [ "subtitle", "subhead", "strapline", "caption" ], "takesUnmatched": { "skipRoles": [ "image", "icon", "link", "identity", "title", "action" ] } },
 		{ "role": "link", "words": [ "href", "url", "link" ] },
 		{ "role": "identity", "words": [ "key", "value", "code", "slug" ] },

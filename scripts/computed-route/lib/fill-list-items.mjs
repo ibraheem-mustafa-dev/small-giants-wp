@@ -178,6 +178,12 @@ export function loopFieldElements( o ) {
 	return out;
 }
 
+// The draft element that is the loop's first copy: the one box each entry is drawn in (a post card). null when the element holds no
+// loop. A block's draftSlots at its entry box (a post grid's card: its radius, fill and shadow) are read from this element.
+export function loopCopy( o ) {
+	return loopOf( o )?.copies[ 0 ] ?? null;
+}
+
 // The draft element that lays out the loop's copies (the parent of the first copy): the element whose gap, tracks and wrapping
 // arrange the entries. null when the element holds no loop. A block's draftSlots at its list part are read from this element.
 export function loopContainer( o ) {

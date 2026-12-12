@@ -1,0 +1,4 @@
+[
+	{"file": "lib/fill-resolve-element.mjs", "find": "const bare = ! layer && ! /^text-decoration/.test( prop ) && statesInitialOnly( prop, draft );", "replace": "const bare = false;", "why": "the resolve loop never marks a read as an initial one, so the wrapper's auto and the picture's 0px radius win by reading order"},
+	{"file": "lib/fill-resolve-element.mjs", "find": "recordOwner( st, rec, target, prop, w.attr, target.slot === res.slot, words.has( w.attr ), bare )", "replace": "recordOwner( st, rec, target, prop, w.attr, target.slot === res.slot, words.has( w.attr ) )", "why": "the recorded writer forgets that its read was an initial one"}
+]

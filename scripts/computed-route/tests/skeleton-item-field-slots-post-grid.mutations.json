@@ -1,0 +1,10 @@
+[
+	{"file": "data/item-roles.json", "find": "{ \"role\": \"category\", \"words\": [ \"category\", \"categories\", \"cat\" ] },", "replace": "{ \"role\": \"category\", \"words\": [ \"category\", \"categories\" ] },", "why": "a draft field cat matches no part, so the badge is not read"},
+	{"file": "data/item-roles.json", "find": "\"words\": [ \"category\", \"categories\", \"cat\" ]", "replace": "\"words\": [ \"category\", \"categories\", \"cat\", \"tag\" ]", "why": "a draft tag field is taken for the category (a card's tag stays its subtitle)"},
+	{"file": "data/skeleton-decisions.json", "find": "{ \"key\": \"date\", \"elements\": [ \"meta\" ] }, { \"key\": \"excerpt\"", "replace": "{ \"key\": \"date\", \"elements\": [ \"date\" ] }, { \"key\": \"excerpt\"", "why": "the date part names no element the post grid has"},
+	{"file": "data/skeleton-decisions.json", "find": "\"elements\": [ \"category\", \"category-badge\", \"badge\" ] } ], \"copy\": { \"elements\": [ \"card\" ] } }", "replace": "\"elements\": [ \"category\" ] } ], \"copy\": { \"elements\": [ \"card\" ] } }", "why": "the badge's colour and fill settings are not read"},
+	{"file": "data/skeleton-decisions.json", "find": ", \"copy\": { \"elements\": [ \"card\" ] } }", "replace": " }", "why": "the card's own radius, fill and shadow are never read"},
+	{"file": "lib/skeleton-item-field-slots.mjs", "find": "const at = copy ? byKey[ copy.key ] : null;", "replace": "const at = copy ? byKey[ Object.values( printed )[ 0 ].key ] : null;", "why": "the card's settings are read at the first field element, not at the copy"},
+	{"file": "lib/fill-list-items.mjs", "find": "return loopOf( o )?.copies[ 0 ] ?? null;", "replace": "return loopOf( o )?.copies[ 1 ] ?? null;", "why": "the card is the second copy"},
+	{"file": "lib/skeleton-facts.mjs", "find": "for ( const part of [ 'copy', 'list' ].filter( ( k ) => x[ k ] ) ) {", "replace": "for ( const part of [ 'list' ].filter( ( k ) => x[ k ] ) ) {", "why": "a copy rule naming no css_element of the block is not refused"}
+]

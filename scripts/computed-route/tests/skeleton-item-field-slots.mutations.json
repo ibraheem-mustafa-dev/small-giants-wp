@@ -103,7 +103,7 @@
 	},
 	{
 		"file": "lib/skeleton-facts.mjs",
-		"find": "( ! ( x.list.elements || [] ).length || missing.length )",
+		"find": "( ! ( x[ part ].elements || [] ).length || missing.length )",
 		"replace": "false",
 		"why": "a list rule naming no or an unknown css_element is accepted"
 	},

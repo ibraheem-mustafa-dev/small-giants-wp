@@ -1,0 +1,6 @@
+[
+	{"file": "lib/fill-resolve-element.mjs", "find": "const bare = !! here.unstyled !== !! prior.unstyled;", "replace": "const bare = false;", "why": "an initial-value read ranks like a stated one again, so the wrapper's auto stays over the picture's 3 / 2"},
+	{"file": "lib/fill-resolve-element.mjs", "find": "bare ? ( here.unstyled ? [ prior, here ] : [ here, prior ] )", "replace": "bare ? ( here.unstyled ? [ here, prior ] : [ prior, here ] )", "why": "the initial value wins over the stated one"},
+	{"file": "lib/fill-part-pairing.mjs", "find": "values.every( ( v ) => undefined !== v &&", "replace": "values.some( ( v ) => undefined !== v &&", "why": "one width stating the initial value marks every width's read as initial"},
+	{"file": "lib/fill-part-pairing.mjs", "find": "( '0' === initial && zero.test( String( v ).trim() ) )", "replace": "false", "why": "a radius of 0px is not the initial radius"}
+]

@@ -9,7 +9,7 @@ import { belowBreakpointReads } from './fill-width-gate.mjs';
 import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
 import { FLUID_WIDTHS } from './fill-values.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
-import { draftParents, rootPartFor, unpairedPart } from './fill-part-pairing.mjs';
+import { draftParents, rootPartFor, unpairedPart, statesInitialOnly } from './fill-part-pairing.mjs';
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
 import { compareDR } from './fill-confirm.mjs';
@@ -116,7 +116,7 @@ export function settled( st, rec, ref, row ) {
 }
 
 // Which element of a node wrote each of its settings this run: node -> Map( attr -> { from: the target's slot, prop,
-// direct: the setting sits on that element, value } ). Keyed by the node object, so a throwaway copy
+// direct: the setting sits on that element, words, unstyled: the read stated only the property's initial value, value } ). Keyed by the node object, so a throwaway copy
 // (lib/fill-row-lift.mjs::readCopy) keeps its own.
 const OWNERS = new WeakMap();
 const owners = ( st, rec ) => {
@@ -129,11 +129,11 @@ const owners = ( st, rec ) => {
 export const ownerOf = ( node, attr ) => OWNERS.get( node )?.get( attr );
 
 // Records the element that wrote a setting; a write that left the value as it was keeps the earlier writer.
-export function recordOwner( st, rec, target, prop, attr, direct, words = false ) {
+export function recordOwner( st, rec, target, prop, attr, direct, words = false, unstyled = false ) {
 	const value = st.flat[ rec.index ].attributes?.[ attr ];
 	const prior = owners( st, rec ).get( attr );
 	if ( ! prior || json( prior.value ) !== json( value ) ) {
-		owners( st, rec ).set( attr, { from: target.slot, prop, direct, words, value } );
+		owners( st, rec ).set( attr, { from: target.slot, prop, direct, words, unstyled, value } );
 	}
 }
 
@@ -151,19 +151,22 @@ export function clashes( a, b, at = '' ) {
 // on the root carried to the setting on an inner element, lib/fill-resolve-state.mjs::alternateSlots, beside that
 // element's own reading). Where the two values differ, the element the setting sits on wins over one carried from
 // another element, and the part holding the words a text setting shows (words: lib/fill-text-home.mjs::wordsReach) wins over
-// both; between two of the same kind the first stays. The value not kept is a conflict row naming both: one setting is never
-// overwritten silently.
-export function ownerKeeps( st, rec, ref, target, prop, w, settingSlot, words = false ) {
+// both; between two of the same kind the first stays. A read that states only the property's initial value (`unstyled`:
+// a picture box's `aspect-ratio: auto` around the picture that states `3 / 2`) is no evidence beside another element's stated
+// value, so the stated value stays whichever element it came from, never the initial one. The value not kept is a conflict
+// row naming both: one setting is never overwritten silently.
+export function ownerKeeps( st, rec, ref, target, prop, w, settingSlot, words = false, unstyled = false ) {
 	const prior = owners( st, rec ).get( w.attr );
 	const at = prior && prior.from !== target.slot ? clashes( prior.value, w.value ) : [];
 	if ( ! at.length ) {
 		return true;
 	}
-	const here = { from: target.slot, prop, direct: target.slot === settingSlot, words, value: w.value };
+	const here = { from: target.slot, prop, direct: target.slot === settingSlot, words, unstyled, value: w.value };
 	const rank = ( o ) => ( o.words ? 2 : o.direct ? 1 : 0 );
-	const [ keep, drop ] = rank( here ) > rank( prior ) ? [ here, prior ] : [ prior, here ];
+	const bare = !! here.unstyled !== !! prior.unstyled;
+	const [ keep, drop ] = bare ? ( here.unstyled ? [ prior, here ] : [ here, prior ] ) : rank( here ) > rank( prior ) ? [ here, prior ] : [ prior, here ];
 	const where = ( o ) => `${ o.prop } ${ json( o.value ) } read on ${ '' === o.from ? 'the root' : o.from }`;
-	const why = rank( keep ) === rank( drop ) ? 'the first value' : keep.words ? 'the value of the words it shows' : 'the value of the element it sits on';
+	const why = bare ? 'the value an element states over one that shows only the property\'s initial value' : rank( keep ) === rank( drop ) ? 'the first value' : keep.words ? 'the value of the words it shows' : 'the value of the element it sits on';
 	unmapped( st, rec, ref, { slot: drop.from, property: drop.prop, value: json( drop.value ), reason: `conflict: ${ w.attr } (one setting, two elements): ${ where( drop ) } differs from ${ where( keep ) } at ${ at.join( ', ' ) }; the setting keeps ${ why }` } );
 	return keep === here;
 }
@@ -484,10 +487,12 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				if ( GAP_PROPS.includes( prop ) ) {
 					gapProp[ prop ] = { attrs, draft };
 				}
+				// A read that states only the property's initial value (text-decoration-line: none, which an underlined ancestor still shows) is no evidence beside another element's stated value of the setting.
+				const bare = ! layer && ! /^text-decoration/.test( prop ) && statesInitialOnly( prop, draft );
 				// A draft value written with a token the site's snapshot carries is written as that token's reference (Spec 32 FR-32-29).
-				res.writes = tokenWrites( st, target, prop, draft, res.writes, fontPx ).filter( ( w ) => ownerKeeps( st, rec, ref, target, prop, w, res.slot, words.has( w.attr ) ) );
+				res.writes = tokenWrites( st, target, prop, draft, res.writes, fontPx ).filter( ( w ) => ownerKeeps( st, rec, ref, target, prop, w, res.slot, words.has( w.attr ), bare ) );
 				apply( st, rec, ref, target, prop, { ...res, readSlot: slot, answers: answeredWidths( prop, draft, res ) }, res.slot );
-				res.writes.forEach( ( w ) => recordOwner( st, rec, target, prop, w.attr, target.slot === res.slot, words.has( w.attr ) ) );
+				res.writes.forEach( ( w ) => recordOwner( st, rec, target, prop, w.attr, target.slot === res.slot, words.has( w.attr ), bare ) );
 			}
 			if ( res.fluid ) {
 				st.out.fluid.push( { node: ref, slot, prop, clamp: res.fluid.clamp, written: res.fluid.accepted ? 'clamp' : 'per-tier', reason: res.fluid.declared ? 'the code declares it as one value and calibration lists its form among the forms the setting takes: held as that one value' : res.fluid.accepted ? 'every sample lies on one line and calibration lists clamp among the setting\'s forms' : `${ attrs.join( ', ' ) } accepts no clamp() (calibration forms): per-tier values from 375, 768 and 1440` } );

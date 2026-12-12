@@ -10,7 +10,8 @@ import { attrsFor } from './db.mjs';
 import { LOOSE } from './resolve.mjs';
 import { defaultPaint, calibratedContext, INHERITED } from './fill-prop.mjs';
 import { longhands } from './calibrate-props.mjs';
-import { reachedBy, paintedProps, initialOf } from './css-families.mjs';
+import { sameCanonical } from './css-equivalence/values.mjs';
+import { reachedBy, paintedProps, initialOf, longhandsOf } from './css-families.mjs';
 
 const WIDTHS = [ 375, 768, 1440 ];
 
@@ -176,6 +177,17 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 		return null;
 	}
 	return `unpaired-part: ${ attr } paints the ${ element } part (calibrated at "${ home }"), but ${ prop } ${ value } was read from "${ readSlot }", an element the draft does not pair to that part (calibration measured a different ${ prop } on each); a value from another box, a percentage included, is never written`;
+}
+
+// Whether a read of `prop` (draft: { width: value }) states nothing at any width it was read: every value is the property's
+// initial one (an aspect-ratio of `auto`, a radius of `0px`), which an element shows whether or not the draft chose it, so
+// beside another element's stated value of the same setting it is no evidence (lib/fill-resolve-element.mjs::ownerKeeps).
+// A shorthand with no initial value of its own is judged by its first longhand's.
+export function statesInitialOnly( prop, draft ) {
+	const initial = initialOf( prop ) ?? initialOf( longhandsOf( prop )[ 0 ] ?? '' );
+	const values = Object.values( draft || {} );
+	const zero = /^0(?:\.0+)?(?:px|em|rem|%)?(?:\s+0(?:\.0+)?(?:px|em|rem|%)?)*$/;
+	return null !== initial && values.length > 0 && values.every( ( v ) => undefined !== v && ( sameCanonical( prop, v, initial ) || ( '0' === initial && zero.test( String( v ).trim() ) ) ) );
 }
 
 // A slot path's steps, each without a pseudo-element (an element's ::after lies in that element).
