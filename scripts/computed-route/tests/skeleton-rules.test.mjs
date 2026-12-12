@@ -851,7 +851,8 @@ test( 'formControl carries the field text into the block and stays inside real f
 
 test( 'formControl reads each field\'s text in its own wrapper, never in an element holding other controls; MUST FAIL with the label\'s parent or the form as the wrapper', () => {
 	const at = ( r, t, i = 0 ) => r.proposal.rows.filter( ( x ) => x.tag === t )[ i ];
-	const said = ( x ) => [ x.attributes?.label, x.attributes?.helpText ];
+	// The consent field prints its words from consentText (rules.formControl.textAttr), every other field from its label.
+	const said = ( x ) => [ x.attributes?.label ?? x.attributes?.consentText, x.attributes?.helpText ];
 	// A <label> holding its own words round the control, two of them in one grid row and two straight under the form.
 	const labelled = ( words, type, y ) => E( 'label', { words, y }, [ E( type, 'textarea' === type ? {} : { attrs: { type: 'email' === words.toLowerCase() ? 'email' : 'text' } } ) ] );
 	const own = run( section( [ E( 'form', {}, [ E( 'h2', { words: 'Send a message' } ), E( 'div', { display: 'grid', y: 40 }, [ labelled( 'Your name', 'input', 40 ), labelled( 'Email', 'input', 40 ) ] ), labelled( 'Order number', 'input', 120 ), labelled( 'Message', 'textarea', 200 ), E( 'button', { words: 'Send message', attrs: { type: 'submit' }, y: 300 } ) ] ) ] ) );
@@ -1069,7 +1070,8 @@ test( 'formControl: a <label> that lays its label text and control out as a colu
 	// A checkbox whose label text is a column of a title over a hint: the field draws its label and help text, so the removed column records the field.
 	const tick = run( section( [ label( 'display:flex;align-items:center;gap:12px', [ E( 'input', { attrs: { type: 'checkbox' } } ), E( 'span', { style: 'display:flex;flex-direction:column', display: 'flex' }, [ E( 'span', { words: 'This is a gift' } ), E( 'span', { words: 'Add a note.' } ) ] ) ] ) ] ) );
 	const column = tick.proposal.rows.find( ( x ) => 'Root/4#0' === x.key );
-	assert.deepEqual( [ column.action, column.rule, column.conserve ], [ 'remove', 'formControl', [ { kind: 'host-layout', node: 'Root/3#0', looks: [ 'layout' ] } ] ] );
+	// The checkbox block stands on its label (rules.formControl.wrapperAnchored), so the label is the node that lays the title and hint out.
+	assert.deepEqual( [ column.action, column.rule, column.conserve ], [ 'remove', 'formControl', [ { kind: 'host-layout', node: 'Root/2#0', looks: [ 'layout' ] } ] ] );
 	assert.ok( ! tick.problems.some( ( p ) => /paint conservation/.test( p ) ), tick.problems.join( '\n' ) );
 } );
 

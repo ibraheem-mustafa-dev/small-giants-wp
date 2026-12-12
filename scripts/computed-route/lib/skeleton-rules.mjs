@@ -631,6 +631,21 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const ownsText = ( scope ) => 'label' === scope.tag || [ ...m.blockKids( scope ), ...m.widthKids( scope ) ].every( ( k ) => 'label' === k.tag || groups.isField( k ) || [ k, ...desc( k ) ].every( ( x ) => ! [ 'button', 'a' ].includes( view.realTag( x ) ) ) );
 	// The element inside a field wrapper that becomes the field block's node: the first control or field group in document order.
 	const fieldIn = ( scope ) => ( scope ? desc( scope ).find( ( k ) => controlBlock( k ) || groups.groupAt( k ) ) ?? null : null );
+	// The wrapper a field's texts are read in: the element around the field's <label> when it holds no other field, else the field's
+	// parent, else (a group) the group's own element.
+	const fieldWrapper = ( e, group = groups.groupAt( e ) ) => {
+		const p = m.byKey[ e.parentKey ];
+		const up = p && 'label' === p.tag ? m.byKey[ p.parentKey ] : null;
+		return [ up, p, ...( group ? [ e ] : [] ) ].find( holdsControl ) || null;
+	};
+	// The draft <label> a field block stands on (rules.formControl.wrapperAnchored): the control's own wrapper where the block is one of
+	// those named and that wrapper is a label holding the field alone (never the form, nor an element other nodes' blocks fill); null
+	// where the block stands on its control.
+	const anchoredOn = ( e, block ) => {
+		const A = R.formControl?.wrapperAnchored;
+		const scope = ( A?.blocks || [] ).includes( block ) ? fieldWrapper( e ) : null;
+		return scope && scope !== e && 'label' === scope.tag && scope !== m.root ? scope : null;
+	};
 	// The words a field's removed texts carried, as the field block's own settings: the label (the <label> naming the field, else
 	// the first text in its wrapper: a group's <legend>), whether it is required (a control marked required, or a required marker
 	// "*" beside the label), and the remaining hint. The marker and a character count ("0 / 800") are drawn by the field block
@@ -642,9 +657,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const fieldContent = ( e, block ) => {
 		const group = groups.groupAt( e );
 		const skip = new Set( group ? group.options.map( ( o ) => o.el ) : [ e ] );
-		const p = m.byKey[ e.parentKey ];
-		const up = p && 'label' === p.tag ? m.byKey[ p.parentKey ] : null;
-		const scope = [ up, p, ...( group ? [ e ] : [] ) ].find( holdsControl ) || null;
+		const scope = fieldWrapper( e, group );
 		const drawn = ( t ) => /^\*$/.test( t ) || /^\d+\s*\/\s*\d+$/.test( t );
 		const plain = ! scope || ownsText( scope );
 		const texts = [];
@@ -668,7 +681,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const has = ( n ) => !! facts.attr?.( block, n );
 		const icon = m.blockKids( m.byKey[ e.parentKey ] || { key: null } ).map( fieldIconOf ).find( ( i ) => i?.control === e );
 		icon && has( 'leadingIcon' ) && ( out.leadingIcon = icon.slug );
-		if ( label && has( 'label' ) ) {
+		// The attribute a block prints its words from (rules.formControl.textAttr: the consent field's consentText), else its label.
+		const wordsAttr = R.formControl?.textAttr?.[ block ];
+		if ( label && wordsAttr && has( wordsAttr ) ) {
+			out[ wordsAttr ] = label;
+		} else if ( label && has( 'label' ) ) {
 			out.label = label;
 		}
 		if ( has( 'required' ) && ( marked || ( group ? group.members : [ e ] ).some( required ) ) ) {
@@ -893,7 +910,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const block = controlBlock( e );
 			if ( block ) {
 				const cap = wrapperCapOf( e, block );
-				return v( 'formControl', { block, absorb: true, attributes: fieldContent( e, block ), ...( cap ? { decided: cap } : {} ) } );
+				const anchor = anchoredOn( e, block );
+				return v( 'formControl', { block, absorb: true, attributes: fieldContent( e, block ), ...( cap ? { decided: cap } : {} ), ...( anchor ? { anchor: anchor.key } : {} ) } );
 			}
 			if ( R.formControl && 'label' === e.tag && m.blockKids( e ).some( ( k ) => controlBlock( k ) || groups.groupAt( k ) ) ) {
 				// The cap the label puts on its lone control is the field's own setting: the label's record names where it goes. The
@@ -902,6 +920,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				const control = m.blockKids( e ).find( ( k ) => controlBlock( k ) && wrapperCapOf( k, controlBlock( k ) ) );
 				const C = R.formControl.wrapperCap;
 				const field = fieldIn( e );
+				// A label the field block stands on (rules.formControl.wrapperAnchored) is that block's own element: the block reads its
+				// paint and lays its label text and control out, so no setting of the control keeps the label's cap.
+				if ( field && controlBlock( field ) && anchoredOn( field, controlBlock( field ) ) === e ) {
+					return v( 'formControl', { action: 'unwrap', hostLays: e.key } );
+				}
 				return v( 'formControl', { action: 'unwrap', ...( field ? { hostLays: field.key } : {} ), ...( control ? { conserve: [ { kind: 'setting', node: control.key, setting: C.setting, looks: [ lookOfProperty( C.property ) ] } ] } : {} ) } );
 			}
 			if ( ! fieldText( e ) ) {
@@ -911,7 +934,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// its label and help text in that order: its row records the field's node (lib/skeleton-paint-conservation.mjs host-layout).
 			const field = fieldIn( fieldScope( e ) );
 			const lays = field && Object.keys( paintsBox( e, { declared: declared( e, tokens ), parent: m.byKey[ e.parentKey ] ?? null, children: m.kids( e ).length, uaPadding: m.uaPadding } ) ).includes( 'layout' );
-			return v( 'formControl', { action: 'remove', reason: R.formControl.fieldTextReason, ...( lays ? { conserve: [ { kind: 'host-layout', node: field.key, looks: [ 'layout' ] } ] } : {} ) } );
+			// The field's node is the element its block stands on: the control, or the label wrapper it is anchored on.
+			const host = field && controlBlock( field ) ? anchoredOn( field, controlBlock( field ) ) ?? field : field;
+			return v( 'formControl', { action: 'remove', reason: R.formControl.fieldTextReason, ...( lays ? { conserve: [ { kind: 'host-layout', node: host.key, looks: [ 'layout' ] } ] } : {} ) } );
 		},
 		// The wrappers a mounted component adds (Spec 48A FR-48A-17: a button or field built once and mounted through
 		// dc-import): the mount's host element, and the component's own root inside it, go when they are layout-neutral, so

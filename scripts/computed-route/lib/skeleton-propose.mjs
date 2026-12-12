@@ -28,7 +28,7 @@ import { splitMenuOf, splitSlots } from './skeleton-split-menu.mjs';
 import { settingDefault, surfaceFrames, openerTargets, frameSettings, surfaceRow, surfaceOpenerControls, openerListItems } from './skeleton-openers.mjs';
 import { handoffOf } from './draft-tokens.mjs';
 import { formHostNodes } from './skeleton-form-host.mjs';
-import { fieldInputSlot } from './skeleton-form-slots.mjs';
+import { fieldInputSlot, fieldControlSlot } from './skeleton-form-slots.mjs';
 import { linkedFormOf } from './skeleton-form-link.mjs';
 import { surfaceRole } from './skeleton-surface-role.mjs';
 import { flowNodes, settleFlowRows, canvasSiblings } from './skeleton-choice-flow-tree.mjs';
@@ -342,9 +342,14 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// in its own root, link and picture) is that element's slot too, so the image's own settings read it (lib/skeleton-part-slots.mjs::mediaSelfSlot).
 		const mediaSlot = mediaSelfSlot( { tag: e.tag, tags: calTags( block ) } );
 		mediaSlot && ! slots[ mediaSlot ] && ( slots[ mediaSlot ] = finder( e ) );
-		// A form field's draft control is the field's input part (lib/skeleton-form-slots.mjs).
+		// A form field's draft control is the field's input part (lib/skeleton-form-slots.mjs). A field block standing on its
+		// wrapper (rules.formControl.wrapperAnchored) reads the wrapper as its root and the control at the block's control part, so the
+		// control's own look is the part's, never the root's.
 		const inputSlot = 'formControl' === r.rule && r.absorb ? fieldInputSlot( { db, rules: R.formControl, block, calSettings, calKeys } ) : null;
-		inputSlot && ( slots[ inputSlot ] = finder( e ) );
+		const anchorAt = 'formControl' === r.rule && r.anchor ? m.byKey[ r.anchor ] : null;
+		anchorAt && Object.assign( node, { draftRef: finder( anchorAt ), draftFingerprint: m.fingerprint( anchorAt ) } );
+		const controlSlot = anchorAt ? inputSlot ?? fieldControlSlot( { block, tag: view.realTag( e ), calKeys, calTags } ) : inputSlot;
+		controlSlot && ( slots[ controlSlot ] = finder( e ) );
 		// A block whose children are the draft's repeated units keeps their parts' look as its own settings: a closed and an
 		// open unit's row, header, icon and answer are read at the calibrated children's paths (lib/skeleton-child-slots.mjs::unitSlots).
 		const unitCfg = r.units ? R[ r.rule ]?.childSlots : null;

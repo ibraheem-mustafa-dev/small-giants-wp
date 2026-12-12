@@ -982,6 +982,13 @@
 			},
 			"inputPart": "field-input",
 			"inputPartHost": "sgs/form",
+			"wrapperAnchored": {
+				"blocks": [ "sgs/form-field-file", "sgs/form-field-consent", "sgs/form-field-checkbox" ],
+				"reason": "a field block with no input part of its own (the file zone, the consent tick) stands on the draft's field wrapper (the <label> round its control, or the field's own container), and its control is read as the block's control part: the control's own look (an 18px tick box and its margin, a native file input's dashed border) is that part's, never the field root's, so the whole consent row is not squeezed to the tick's width (R057)"
+			},
+			"textAttr": {
+				"sgs/form-field-consent": "consentText"
+			},
 			"wrapperCap": {
 				"setting": "maxWidth",
 				"property": "max-width",
