@@ -140001,12 +140001,30 @@
    "carriedFrom": "2026-10-23T23:58:47.556Z"
   },
   {
+   "rowId": "effect:J-43:image",
+   "rowType": "effect",
+   "contentHash": "c5569a0a28bb1c97cb10dc1593fdfdaddc3f6bfe6c9dd819d6d15d8c69b1288f",
+   "mark": "difference",
+   "markedOn": "2026-12-12",
+   "carriedFrom": null,
+   "by": "go-through"
+  },
+  {
    "rowId": "effect:J-44",
    "rowType": "effect",
    "contentHash": "776f63c7be8988b8ebe628ccb7d93b6b90c59ebea4193aace1bca10572c23d1e",
    "mark": "accept",
    "markedOn": "2026-10-24",
    "carriedFrom": "2026-10-23T23:58:47.556Z"
+  },
+  {
+   "rowId": "effect:J-44:image",
+   "rowType": "effect",
+   "contentHash": "9c77d3c4575c9e0322e2f6763f287ed83d038692444245561b638b97f87ec4c0",
+   "mark": "difference",
+   "markedOn": "2026-12-12",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:J-45",
