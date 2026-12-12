@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/fill-icon.mjs",
-		"find": "if ( keepsBrand ) {\n\t\tput( 'iconSource', 'brand' );",
-		"replace": "if ( keepsBrand ) {",
+		"find": "if ( keepsBrand && ! outlineAgainstSolid ) {\n\t\tput( 'iconSource', 'brand' );",
+		"replace": "if ( keepsBrand && ! outlineAgainstSolid ) {",
 		"why": "a bound row an earlier write turned to emoji is not put back to brand"
 	},
 	{

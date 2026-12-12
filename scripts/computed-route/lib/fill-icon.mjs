@@ -319,6 +319,13 @@ function iconPosition( { svg, schema, attributes, out } ) {
 // The brand a skeleton-made Site Info row stands for (its brandName), or null for any other node.
 const boundBrand = ( attributes ) => ( attributes.brandName && Object.values( attributes.metadata?.bindings || {} ).some( ( b ) => 'sgs/site-info' === b?.source ) ? String( attributes.brandName ) : null );
 
+// The kind of mark the registry draws for a brand ('stroke', 'filled' or 'mixed', markKind), or null where its glyph is no SVG of its own.
+function registryKind( slug ) {
+	const svg = brandBySlug( slug )?.glyph?.svg;
+	const tree = svg ? parseTree( svg ) : null;
+	return tree ? markKind( tree ).kind : null;
+}
+
 // Whether the draft mark is the registry brand `slug`: the mark links to an address the brand owns, or its title, label or the node's aria-label names it.
 function markIsBrand( slug, tree, href, ariaLabel = '' ) {
 	const brand = brandBySlug( slug );
@@ -336,6 +343,23 @@ function markIsBrand( slug, tree, href, ariaLabel = '' ) {
 	};
 	collect( tree );
 	return [ tree.attrs[ 'aria-label' ], ariaLabel, ...titles ].filter( Boolean ).some( ( t ) => names.includes( String( t ).trim().toLowerCase() ) );
+}
+
+// The paint of the drawing a draft icon's own outline sets on its svg element (fill, stroke and its line, the drawing's height and width)
+// that a Custom CSS rule must not write onto the block's glyph: the registry's brand glyph and a written custom mark each carry their own
+// paint, and the draft's outline paint over a solid registry mark gave a heavy solid shape with an extra stroke (Mama's and Eye Care's social
+// icons). Applies to an icon whose source is brand or custom, on the glyph's svg element, when the rows of that element show an outline
+// (`fill: none`, or a stroke that paints); a solid draft mark's fill colour and size stay rules. `siblings`: the property and values
+// each other row on the element states.
+const OTHER_DRAWING_PAINT = /^(fill|fill-opacity|stroke|stroke-(width|linejoin|linecap|dasharray|dashoffset|miterlimit|opacity)|height|width|aspect-ratio)$/;
+const ON_GLYPH_SVG = /(^|\s>\s|\s)(svg|\.[\w-]+__svg)$/;
+export function otherDrawingPaint( { attributes, slot, prop, siblings } ) {
+	if ( ! [ 'brand', 'custom' ].includes( attributes?.iconSource ) || ! ON_GLYPH_SVG.test( String( slot ?? '' ).trim() ) || ! OTHER_DRAWING_PAINT.test( prop ) ) {
+		return null;
+	}
+	const none = ( v ) => 'none' === String( v ).trim().toLowerCase();
+	const outline = siblings.some( ( { property, values } ) => ( 'fill' === property && values.length > 0 && values.every( none ) ) || ( 'stroke' === property && values.some( ( v ) => ! none( v ) ) ) );
+	return outline ? `the draft draws an outline, and the ${ attributes.iconSource } glyph is another drawing with its own paint` : null;
 }
 
 // The settings iconDecisions can write: the icon's source, its brand, its Lucide name, its own markup, whether the markup is
@@ -385,15 +409,18 @@ export function iconDecisions( { svg, schema, attributes = {}, allowed = null, h
 	};
 	const bound = boundBrand( attributes );
 	const keepsBrand = bound && ( brandSignatures().bySig.get( sig ) === bound || markIsBrand( bound, tree, href, attributes.ariaLabel ) );
+	// A stroked outline the draft draws for a brand whose registry glyph is a solid mark is another drawing than the registry's: it is written as the
+	// draft's own mark (iconSource custom), which keeps the Site Info link and the colour mode, never the registry glyph with the outline's paint over it.
+	const outlineAgainstSolid = !! keepsBrand && 'stroke' === kind && registryKind( bound ) && 'stroke' !== registryKind( bound );
 	const brand = bound ? null : brandSignatures().bySig.get( sig );
 	const lucide = lucideStyle ? lucideSignatures().get( sig ) : null;
-	if ( keepsBrand ) {
+	if ( keepsBrand && ! outlineAgainstSolid ) {
 		put( 'iconSource', 'brand' );
 		brandSignatures().bySlug.get( bound ) !== sig && out.notes.push( `the draft draws its own ${ bound } glyph; the icon is bound to Site Info, so it stays the ${ bound } brand icon and the registry glyph shows` );
 	} else if ( brand ) {
 		put( 'iconSource', 'brand' );
 		put( 'brandName', brand );
-	} else if ( lucide ) {
+	} else if ( lucide && ! outlineAgainstSolid ) {
 		put( 'iconSource', 'lucide' );
 		put( 'iconName', lucide );
 	} else {

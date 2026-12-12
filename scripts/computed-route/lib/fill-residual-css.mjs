@@ -49,6 +49,7 @@ import { bleedMargin } from './fill-bleed.mjs';
 import { parseColour, snapColour, snapFontFamily, snapLength, toHex, toPx } from './normalise.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { lineHeld } from './fill-item-lines.mjs';
+import { otherDrawingPaint } from './fill-icon.mjs';
 
 export const PASS = 'residual-css';
 // A page's residual rules stop at a fifth of the 100 KB per-page CSS budget; what is left over is listed, not written.
@@ -664,6 +665,14 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const owner = ownedBySetting( db, rec.name, prop, node.attributes );
 			if ( owner ) {
 				refuse( r, `${ owner } is set on this instance and draws ${ prop }; a rule would cancel it` );
+				continue;
+			}
+			// The paint of a draft outline over a glyph the block already draws as its own mark (the registry's brand glyph, a written custom
+			// mark): another drawing's paint, never written onto this one (lib/fill-icon.mjs::otherDrawingPaint).
+			const otherDrawing = state ? null : otherDrawingPaint( { attributes: node.attributes, slot: target.slot, prop, siblings: kept.filter( ( k ) => k.target.id === target.id && ! k.row.state ).map( ( k ) => ( { property: canonicalName( k.row.property ), values: Object.values( statedValues( k.row ) ) } ) ) } );
+			if ( otherDrawing ) {
+				refuse( r, `${ prop }: ${ otherDrawing }; a rule would paint it twice or over it` );
+				out.notes.push( `${ row.node } ${ rec.name } ${ row.property } ${ row.value }: not written, ${ otherDrawing }` );
 				continue;
 			}
 			// A setting this node holds that paints the property on this very element by other means than its own property (a button's
