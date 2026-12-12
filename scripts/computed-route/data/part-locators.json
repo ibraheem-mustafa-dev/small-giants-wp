@@ -82,6 +82,15 @@
 			"basket": false,
 			"entryOf": "shop"
 		},
+		"shop-filter": {
+			"_comment": "The shop filter panel's close icon: WooCommerce's product filters block, its sgsShopCloseIcon* settings (size, line thickness) read from the draft's close control in the filter drawer. The drawer shows only where the draft opens it (a client's part-look.json `init`), so a draft whose filters are always a rail has no close to read.",
+			"group": "shopfilter",
+			"block": "woocommerce/product-filters",
+			"pageRole": "shop",
+			"template": "archive-product",
+			"basket": false,
+			"entryOf": "shop"
+		},
 		"confirmation": {
 			"_comment": "The order confirmation's order lines card (F-44): sgs/order-items' look read from the draft's lines and their totals row on the confirmation page the template-order-confirmation entry names (its draftIndex). Parts are keyed by the css_element of the block's rows; its thumbnail settings carry no css_element in the database, so they have no locator yet. The order page needs a real order to be seen, so the surface carries verify false: --verify reads, compares and writes it but opens no live page.",
 			"group": "orderitems",
@@ -3964,6 +3973,132 @@
 						}
 					},
 					"pick": "first"
+				}
+			}
+		},
+		"shopfilter": {
+			"_comment": "The shop's filter panel (a drawer: a fixed panel or dialog holding disclosure buttons, option buttons or a price range, and no links): its heading is the first words in it, and its close is the control after the heading that holds no words, drawn as an svg (the part is the svg) or as a text glyph (the part is the button, its glyph measured: the live glyph is the x of a 24-unit drawing, 12 units across).",
+			"anchors": {
+				"filterPanel": {
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"scope": "overlay",
+								"anyOf": [
+									{
+										"modal": true
+									},
+									{
+										"position": [
+											"fixed"
+										]
+									}
+								],
+								"lacks": {
+									"tag": [
+										"a"
+									]
+								},
+								"hasMany": {
+									"match": {
+										"tag": [
+											"button"
+										],
+										"ariaExpanded": true
+									},
+									"atLeast": 2
+								}
+							},
+							"smallest": true
+						},
+						{
+							"from": "page",
+							"match": {
+								"scope": "overlay",
+								"modal": true,
+								"lacks": {
+									"tag": [
+										"a"
+									]
+								},
+								"hasMany": {
+									"match": {
+										"tag": [
+											"button"
+										],
+										"text": "words"
+									},
+									"atLeast": 3
+								}
+							},
+							"smallest": true
+						}
+					]
+				},
+				"filterHeading": {
+					"from": "filterPanel",
+					"match": {
+						"ownText": true,
+						"text": "words",
+						"control": false
+					},
+					"pick": "first"
+				}
+			},
+			"parts": {
+				"filter-close": {
+					"glyphInk": 0.5,
+					"any": [
+						{
+							"from": "filterPanel",
+							"match": {
+								"tag": [
+									"button"
+								],
+								"ariaExpanded": false,
+								"followsAnchor": "filterHeading",
+								"anyOf": [
+									{
+										"text": "none"
+									},
+									{
+										"text": "any"
+									}
+								],
+								"has": {
+									"tag": [
+										"svg"
+									]
+								}
+							},
+							"rel": {
+								"child": {
+									"tag": [
+										"svg"
+									]
+								}
+							},
+							"pick": "first"
+						},
+						{
+							"from": "filterPanel",
+							"match": {
+								"tag": [
+									"button"
+								],
+								"ariaExpanded": false,
+								"followsAnchor": "filterHeading",
+								"text": "any",
+								"lacks": {
+									"tag": [
+										"svg"
+									]
+								}
+							},
+							"pick": "first"
+						}
+					]
 				}
 			}
 		},

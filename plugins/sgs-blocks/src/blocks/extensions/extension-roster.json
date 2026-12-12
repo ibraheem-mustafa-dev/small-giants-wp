@@ -214,8 +214,8 @@
 			"file": "shop-settings/attributes.generated.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filters" ], "seedRows": true, "gen": "shop-settings" },
 			"attributes": {
-				"sgsShopCloseIconSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual" },
-				"sgsShopCloseIconStroke": { "type": "string", "role": "visual" },
+				"sgsShopCloseIconSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "height,width", "css_element": "filter-close" },
+				"sgsShopCloseIconStroke": { "type": "string", "role": "visual", "css_property": "stroke-width", "css_element": "filter-close" },
 				"sgsShopHeadingSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "typography" },
 				"sgsShopHideDesktopHeading": { "type": "boolean", "role": "behaviour" },
 				"sgsShopDrawerBreakpoint": { "type": "string", "role": "behaviour" },

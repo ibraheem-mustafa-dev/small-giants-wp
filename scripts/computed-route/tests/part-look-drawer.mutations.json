@@ -16,7 +16,7 @@
 	{"file": "lib/part-look-modes.mjs", "find": "( rule.from.amount ? t.replace( AMOUNT_IN, '%s' ) : t )", "replace": "t", "why": "the amount is written as fixed words, not the block's %s"},
 	{"file": "lib/part-look-modes.mjs", "find": "if ( ! n || Math.abs( ( n * share ) / total - 1 ) > 0.02 ) {", "replace": "if ( ! n ) {", "why": "a share that is no whole part of the total gives a count"},
 	{"file": "lib/part-look-modes.mjs", "find": "value = n;", "replace": "value = n + 1;", "why": "the count is off by one"},
-	{"file": "data/part-locators.json", "find": "\t\t\t\t\t\t\t\t\"modal\": true,\n", "replace": "", "why": "the drawer anchor's first option takes any overlay holding an amount"},
+	{"file": "data/part-locators.json", "find": "\t\t\t\t\t\t\t\t\"modal\": true,\n\t\t\t\t\t\t\t\t\"has\": {\n", "replace": "\t\t\t\t\t\t\t\t\"has\": {\n", "why": "the drawer anchor's first option takes any overlay holding an amount"},
 	{"file": "data/part-locators.json", "find": "\t\t\t\t\t\t\"notInAnchor\": \"lines\"\n\t\t\t\t\t},\n\t\t\t\t\t\"smallest\": true\n\t\t\t\t},\n\t\t\t\t\"heading\"", "replace": "\t\t\t\t\t\t\"notInAnchor\": \"track\"\n\t\t\t\t\t},\n\t\t\t\t\t\"smallest\": true\n\t\t\t\t},\n\t\t\t\t\"heading\"", "why": "the track may be a line's picture box"},
 	{"file": "data/part-locators.json", "find": "\"drawer\": \"panel\"", "replace": "\"drawer\": \"panelHead\"", "why": "the emptied read pins the drawer to its head band"},
 	{"file": "data/part-locators.json", "find": "\"span\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"precedesAnchor\": \"checkoutControl\",\n\t\t\t\t\t\t\"notPrecedesAnchor\": \"track\",", "replace": "\"span\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"precedesAnchor\": \"checkoutControl\",", "why": "the tax note may be the free-delivery words"},

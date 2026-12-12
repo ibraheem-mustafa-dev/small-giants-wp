@@ -171,6 +171,9 @@ function rosterEntries( table ) {
 				bits.push( '"tier_shape": "tier_object"', '"is_responsive": 1' );
 			}
 			bits.push( `"role": "${ s.role }"` );
+			// A setting that paints one CSS property on one part names them (the framework DB's routing columns: the part locators and the cloning pipeline find the setting by them).
+			s.css_property && bits.push( `"css_property": "${ s.css_property }"` );
+			s.css_element && bits.push( `"css_element": "${ s.css_element }"` );
 			out.push( `\t\t\t\t"${ s.attr }": { ${ bits.join( ', ' ) } }${ i < list.length - 1 ? ',' : '' }` );
 		} );
 		out.push( '\t\t\t}' );
@@ -270,6 +273,14 @@ function selfTest() {
 		process.stdout.write( `${ found ? 'ok  ' : 'FAIL' } ${ label }\n` );
 		failed += found ? 0 : 1;
 	}
+	// A setting's css_property and css_element reach its roster line, and a setting that names neither keeps the plain line.
+	const routed = clone();
+	routed.settings[ 0 ].css_property = 'stroke-width';
+	routed.settings[ 0 ].css_element = 'some-part';
+	const routedLine = rosterEntries( routed ).find( ( l ) => l.includes( `"${ routed.settings[ 0 ].attr }"` ) ) || '';
+	const routedOk = routedLine.includes( '"css_property": "stroke-width", "css_element": "some-part"' ) && ! rosterEntries( base ).join( '' ).includes( 'some-part' );
+	process.stdout.write( `${ routedOk ? 'ok  ' : 'FAIL' } a setting's css_property and css_element reach its roster line\n` );
+	failed += routedOk ? 0 : 1;
 	// A label holding a quote and a backslash is written as a valid literal.
 	const quoted = clone();
 	quoted.settings[ 0 ].label = "It's a " + BACKSLASH + " test";
