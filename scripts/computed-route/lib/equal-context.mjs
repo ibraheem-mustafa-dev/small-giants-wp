@@ -8,7 +8,8 @@
 // fixture did not hold). Where the property's value depends on that difference, the site-look default is not what the node
 // shows, and a draft value equal to it is no evidence that nothing needs writing. This module names those differences; it is
 // shared by Fill's baseline (lib/fill-resolve-state.mjs::baselineSourceFn) and the offline detector (tools/equal-context.mjs).
-import { initialOf } from './css-families.mjs';
+import { initialOf, paintedProps, longhandsOf } from './css-families.mjs';
+import { LOOSE } from './resolve.mjs';
 
 // The kinds of difference. A non-inherited property's computed value depends on the element's context in four ways only:
 // a used value read off the layout (an inset of a positioned box), a display the parent's layout blockifies, a selector
@@ -25,6 +26,10 @@ export const CONTEXT_KINDS = [ 'position', 'parent-display', 'layout', 'band', '
 // is `auto` and paints something else (accent-color, scrollbar-color) is left out by contextDiffs, which acts only where the property's
 // default paint read the text colour (measuredContext's `follows`).
 export const followsTextColour = ( prop ) => /(^|-)color$/.test( prop ) && /^(currentcolor|auto|invert)$/.test( String( initialOf( prop ) ?? '' ).toLowerCase() );
+// Whether a setting of the block paints `prop` at `slot` (a calibrated, stateless setting whose properties include it or one of its
+// longhands): such a property has an explicit value the block can hold, so its calibrated default is no proof that it follows the text
+// colour, however alike the two read (a preset border token that happens to equal the ink colour).
+export const settingPaints = ( cal, slot, prop ) => Object.values( cal?.settings || {} ).some( ( s ) => ! s.state && ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( slot ) ) && paintedProps( s ).some( ( p ) => p === prop || longhandsOf( p ).includes( prop ) ) );
 const sameColour = ( a, b ) => String( a ).replace( /\s+/g, '' ).toLowerCase() === String( b ).replace( /\s+/g, '' ).toLowerCase();
 
 // An inset of a box positioned out of flow is read from the containing block; on a box in flow its default says nothing of it.

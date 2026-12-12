@@ -31,8 +31,8 @@ function withPaint( real, paint ) {
 const synthetic = withPaint( calOf( 'sgs/container', 'indus-foods' ), PAINT );
 
 // A text node holding one container child. `child`: the styles the child reads; `root`: the styles every element reads before them.
-function run( { cal, child, root = PAINT } ) {
-	const skeleton = [ { name: 'sgs/text', draftRef: '.a', attributes: {}, innerBlocks: [ { name: 'sgs/container', draftRef: '.b', attributes: {} } ] } ];
+function run( { cal, child, root = PAINT, block = 'sgs/container' } ) {
+	const skeleton = [ { name: 'sgs/text', draftRef: '.a', attributes: {}, innerBlocks: [ { name: block, draftRef: '.b', attributes: {} } ] } ];
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'fx' );
 	const read = ( st ) => ( { styles: { ...root, ...st }, position: 'static', layoutDisplay: 'block', pseudo: {}, rect: { x: 0, y: 0, w: 300, h: 40 }, inFlow: true, words: 'A', href: null } );
@@ -71,13 +71,32 @@ test( 'negative control: a node whose text and border both equal the calibrated 
 	assert.equal( asked( out, 'border-top-color' ), false );
 } );
 
-test( 'negative control: a border that equals the node\'s own new text colour follows it and writes nothing', () => {
+test( 'a property no setting of the block paints follows the node\'s own new text colour and writes nothing; one a setting paints is written', () => {
 	const out = run( { cal: synthetic, child: colours( SLATE, SLATE, { 'outline-color': SLATE, 'text-decoration-color': SLATE } ) } );
 	assert.ok( out.writes.some( ( w ) => ours( w.node ) && 'color' === w.prop ), 'the text colour is written' );
-	for ( const p of [ 'border-top-color', 'border-left-color', 'outline-color', 'text-decoration-color' ] ) {
+	for ( const p of [ 'outline-color' ] ) {
 		assert.equal( childRow( out, p )?.baseline, 'own-colour', `${ p } follows the node's colour` );
 		assert.equal( asked( out, p ), false, `${ p } writes nothing` );
 	}
+	// The container holds borderColour and a text-decoration colour setting at its root, so those are explicit values the block can hold:
+	// the draft's colour is written (a redundant write costs nothing; one judged equal to the text colour without proof would be missed).
+	for ( const p of [ 'border-top-color', 'text-decoration-color' ] ) {
+		assert.notEqual( childRow( out, p )?.baseline, 'own-colour', `${ p } is not judged to follow the text` );
+		assert.ok( asked( out, p ), `${ p } is written` );
+	}
+} );
+
+// Mama's real sgs/button record (a checked-in fixture): the button's border is the preset token --sgs-btn-border, which reads as her ink
+// colour, the same as her text, so calibration saw the border "following" the text without any proof that it does. A ghost button with
+// white text and a white border must still write the white border, or the clone keeps the dark preset border.
+const MAMAS_BUTTON = calOf( 'sgs/button', 'mamas-munches-redesign' );
+test( 'Mama\'s ghost button: white text and a white border write the border, though the calibrated border equals the calibrated ink text', () => {
+	const root = { ...PAINT, color: 'rgb(58, 42, 34)', ...Object.fromEntries( SIDES.map( ( s ) => [ `border-${ s }-color`, 'rgb(58, 42, 34)' ] ) ) };
+	const out = run( { cal: MAMAS_BUTTON, block: 'sgs/button', root, child: colours( WHITE, WHITE ) } );
+	assert.ok( out.writes.some( ( w ) => ours( w.node ) && 'color' === w.prop ), 'the white text colour is written' );
+	assert.notEqual( childRow( out, 'border-top-color' )?.baseline, 'own-colour', 'the border is not judged to follow the text' );
+	assert.ok( asked( out, 'border-top-color' ), `the white border is written: ${ askedValue( out, 'border-top-color' ) }` );
+	assert.match( askedValue( out, 'border-top-color' ), /#fff(fff)?\b|255, 255, 255/i );
 } );
 
 test( 'negative control: a calibrated border that never followed the text stays equal to its default whatever the text colour', () => {

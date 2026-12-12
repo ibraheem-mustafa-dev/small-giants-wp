@@ -12,7 +12,7 @@ import { pageBaseline } from './fill-page.mjs';
 import { spacingOwnership, carriedGaps } from './fill-spacing.mjs';
 import { unstyledBaseline } from './fill-fixture.mjs';
 import { match as ledgerMatch } from './ledger.mjs';
-import { contextDiffs, heldPainters, measuredContext } from './equal-context.mjs';
+import { contextDiffs, heldPainters, measuredContext, settingPaints } from './equal-context.mjs';
 import { elementContext } from './fill-held.mjs';
 import { ITEM_PROPS, nodeItemPaint } from './fill-parent-item.mjs';
 import { hostValue } from './fill-host-paint.mjs';
@@ -289,8 +289,10 @@ function contextBaseline( st, rec, cal, prop, slot, w, found ) {
 	if ( ! diffs.length ) {
 		return found;
 	}
+	// A setting of the block paints the property here, so its default is not shown to follow the text colour (a border token that
+	// reads as the ink colour): the draft's value is written, never judged equal to the text colour.
 	if ( 1 === diffs.length && 'own-colour' === diffs[ 0 ].kind ) {
-		return { value: diffs[ 0 ].node, source: 'own-colour' };
+		return settingPaints( cal, slot, prop ) ? { value: undefined, source: 'context-own-colour' } : { value: diffs[ 0 ].node, source: 'own-colour' };
 	}
 	const read = diffs.find( ( d ) => 'held-setting' === d.kind && d.read )?.read?.[ String( 1920 === w ? 1440 : w ) ];
 	return undefined !== read && 1 === diffs.length ? { value: read, source: 'held-setting' } : { value: undefined, source: `context-${ diffs[ 0 ].kind }` };
