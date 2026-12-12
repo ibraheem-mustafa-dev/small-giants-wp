@@ -29,7 +29,7 @@ import { parseTplKey } from './fill-skeleton.mjs';
 import { detectReferences, referenceOf } from './references.mjs';
 import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules } from './fill-form-buttons.mjs';
-import { successWrites, requiredFromCopy } from './fill-form-behaviour.mjs';
+import { successWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf } from './fill-form-behaviour.mjs';
 import { blockSchema } from './resolve.mjs';
 
 export const COVERAGE_WRITES = [
@@ -296,6 +296,9 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 				src,
 				conditions: schema ? conditionsFromSource( src[ schema.component ], schema ) : {},
 				standsFor: new Map(),
+				owner,
+				marks: [],
+				gaps: [],
 				copies: Object.fromEntries( Object.entries( src ).map( ( [ c, text ] ) => [ c, requiredCopyOf( text ) ] ) ),
 				params: new Set( [ ...fromLinks, ...( folder ? prefillParams( { folder, record: facts, component: own } ) : [] ) ] ),
 				steps: schema ? schema.steps : [],
@@ -351,6 +354,8 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy } );
 			take( made );
 			take( requiredFromCopy( { block: rec.name, attributes: node.attributes || {}, copy, has } ) );
+			// Whether the draft draws the required star on a field written required: the form shows or hides the block's star as a whole.
+			true === node.attributes?.required && ( form.marks.push( drawsStar( control ) ), form.gaps.push( starGapOf( control ) ) );
 			// The read-back: every value written must be the draft fact it came from; a disagreement is a named problem in the report.
 			out.unmapped.push( ...readback( { writes: made.writes, el: control, field: hit, copy } ).map( ( reason ) => ( { node: ref, block: rec.name, property: 'form read-back', value: '', slot: '', reason } ) ) );
 		} else if ( 'sgs/button' === rec.name && el && 'button' === el.tag && 'submit' === el.type && attrDef( db, 'sgs/button', 'isSubmit' ) ) {
@@ -383,6 +388,20 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 				}
 			}
 		}
+	}
+	// The required star: the form block's one setting hides it, so it follows what the draft draws on the form's required fields. Fields
+	// with no form block above them in the skeleton belong to the surface's one form block, when it has only one.
+	const formRecs = nodes.filter( ( r ) => 'sgs/form' === r.name );
+	for ( const form of forms.values() ) {
+		const owner = form.owner ?? ( form.marks.length && 1 === formRecs.length ? formRecs[ 0 ] : null );
+		const node = owner ? flat[ owner.index ] : null;
+		if ( ! node || linked.has( node ) ) {
+			continue;
+		}
+		const r = requiredMarkWrites( { block: owner.name, attributes: node.attributes || {}, marks: form.marks, gaps: form.gaps, has } );
+		r.writes.forEach( ( w ) => apply( out, node, refOf( node ), owner, w ) );
+		out.unmapped.push( ...r.unmapped.map( ( u ) => ( { node: refOf( node ), block: owner.name, ...u } ) ) );
+		out.notes.push( ...r.notes.map( ( n ) => `${ refOf( node ) } ${ owner.name }: ${ n }` ) );
 	}
 	return out;
 }

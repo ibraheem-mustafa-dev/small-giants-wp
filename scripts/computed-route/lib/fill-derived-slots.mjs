@@ -21,11 +21,17 @@
 //            holding them all when it lies inside the node's own (one read part says nothing of what lays it out). Where that is the node's own
 //            element (the draft draws root and holder as one box), the holder's read drops what a root setting paints and the
 //            root's read drops what only the holder's settings paint, so each property is written once, by its own part.
+//   marker   a part of a form block's own markup that draws a mark beside a field's label (the required star, the optional tag:
+//            rules.formMarks in data/skeleton-decisions.json): the draft's shown leaf element, in a label or beside a control, whose
+//            words are the mark's own (the rule's pattern), found by what it says and where it sits, never by a class. Its margins
+//            are dropped from the read: the gap before a mark is spacing as well as margin, so the form pass measures it
+//            (lib/fill-form-behaviour.mjs::requiredMarkWrites) and writes the form's one gap setting.
 // A slot some finder already reads is left alone, and each derived target is listed with its kind for the report.
 import { LOOSE } from './resolve.mjs';
 import { calSameBox } from './fill-same-box.mjs';
 import { finderKind } from './fill-skeleton.mjs';
 import { longhandsOf, paintedProps } from './css-families.mjs';
+import { markRules } from './fill-form-behaviour.mjs';
 
 export const GRAPHIC_TAGS = [ 'svg', 'img' ];
 const STEP = ' > ';
@@ -106,6 +112,19 @@ export function graphicIn( root, owner, repeated, tag ) {
 	const first = tplOf( all[ 0 ] );
 	return null !== first && all.every( ( e ) => tplOf( e ) === first ) ? all[ 0 ] : null;
 }
+
+// In-page (a `js` finder, run with the node's draft element as `root`): the first shown leaf element whose words match `words`
+// (a regular expression source, case-insensitive) inside a label or beside a form control. A hidden mark is not found, so a width
+// that hides it reads nothing there.
+export function markIn( root, words ) {
+	const re = new RegExp( words, 'i' );
+	const text = ( n ) => ( n.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+	const shown = ( n ) => n.getClientRects().length > 0 && 'hidden' !== getComputedStyle( n ).visibility;
+	return [ ...root.querySelectorAll( '*' ) ].find( ( n ) => ! n.children.length && re.test( text( n ) ) && shown( n ) && ( n.closest( 'label' ) || n.parentElement?.querySelector( 'input, select, textarea, label' ) ) ) ?? null;
+}
+
+// The `js` finder for a mark slot.
+export const markFinder = ( words ) => ( { js: `( root ) => ( ${ markIn.toString() } )( root, ${ JSON.stringify( words ) } )` } );
 
 // The tag of the drawing a graphic or wrapper slot stands for (`svg` or `img`): the slot's own element, or the one drawing a wrapper holds.
 function drawingTag( cal, p ) {
@@ -217,7 +236,7 @@ export function dropSharedReads( reads, nodes ) {
 // { derived: [ { index, block, slot, kind } ], notes: [ text ] }. nodes: skeletonNodes; calFor: ( block ) => calibration;
 // m: the surface's inventory model (lib/skeleton-model.mjs::inventoryModel), or null (no band or host is derived); isBlock:
 // ( slug ) => whether a block of that name exists (the framework DB's blocks table).
-export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => false } ) {
+export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => false, marks = markRules() } ) {
 	const derived = [];
 	const notes = [];
 	for ( const n of nodes ) {
@@ -263,6 +282,11 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			} else if ( ! taken.has( LOOSE( slot ) ) && ! graphicSlot( cal, slot ) && wrapperSlot( cal, slot ) && ! apart( slot ) ) {
 				add( slot, wrapperFinder( n.index, repeatedSlot( slot ), drawingTag( cal, slot ) ), 'wrapper' );
 			}
+		}
+		// The form block's marks: each is read at the element its anchor setting is calibrated at.
+		for ( const mark of n.name === marks.block ? marks.marks || [] : [] ) {
+			const slot = cal.settings?.[ mark.anchor ]?.slot;
+			slot && ! taken.has( LOOSE( slot ) ) && add( slot, markFinder( mark.words ), 'marker', longhandsOf( 'margin' ) );
 		}
 		const host = cal.contentBand ? null : childHost( cal, n.name, isBlock );
 		const band = cal.contentBand || host;

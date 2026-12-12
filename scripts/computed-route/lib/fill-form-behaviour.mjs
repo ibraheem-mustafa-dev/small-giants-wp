@@ -9,7 +9,10 @@
 // - a field the draft's own validation refuses empty (a copy lib/fill-form-schema.mjs::requiredCopyOf reads for it) is
 //   `required`, so the clone refuses a blank submission as the draft does, and shows that copy (`msgRequired`);
 // - the draft folder the form pass reads its sources from is the one the draft's logic is read from (formDraftFolder), so a
-//   draft served by URL (`--draft-url`, as site-run passes it) still hands the validation copy over.
+//   draft served by URL (`--draft-url`, as site-run passes it) still hands the validation copy over;
+// - the required star: whether the draft draws one beside its required fields' labels. Where it draws none on any of them the
+//   form hides the block's own star (`requiredMarkHidden`, requiredMarkWrites); where it draws one its colour and gap are read
+//   at the star's own element (lib/fill-derived-slots.mjs, a `marker` slot) and written like any part's.
 import fs from 'fs';
 import path from 'path';
 import { loadDraft, readBinding, propName } from './intake-ast.mjs';
@@ -17,6 +20,7 @@ import { fnsNamed } from './intake-census-map.mjs';
 import { fnWrites, ownWrites } from './intake-pagemap-flow-openers.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { templateKey } from './fact-key.mjs';
+import { DECISIONS_FILE } from './skeleton-facts.mjs';
 
 const GLYPH_ONLY = /^[^\p{L}\p{N}]*$/u;
 
@@ -118,5 +122,65 @@ export function requiredFromCopy( { block, attributes = {}, copy = {}, has } ) {
 		return out;
 	}
 	out.writes.push( { attr: 'required', value: true, merge: 'replace' } );
+	return out;
+}
+
+// The form's marks (data/skeleton-decisions.json `rules.formMarks`): { block, marks: [ { name, anchor, words } ], hidden: { setting,
+// value } }, or {} where the rules name none.
+export const markRules = () => JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules?.formMarks ?? {};
+
+// Whether the draft draws the required star on a field's label, from the draft read of its control (lib/fill-read-collect.mjs
+// `form.mark`: a leaf "*" beside the control's label, or a "*" ending the label's words): true, false, or null for a control the
+// read does not judge (a toggle or a group of chips, which carry their own wording).
+export const drawsStar = ( el ) => {
+	if ( ! el || ! [ 'input', 'select', 'textarea' ].includes( el.tag ) ) {
+		return null;
+	}
+	return !! el.mark;
+};
+
+// The gap and type size the draft leaves before its star, from the draft read of a control (`form.markGap`, `form.markSize`:
+// lib/fill-read-collect.mjs, the measured distance from the label's last glyph to the star's edge, margin and spacing alike), or null
+// where the star is no element of its own or nothing precedes it on its line.
+export const starGapOf = ( el ) => ( 'element' === el?.mark && Number.isFinite( el.markGap ) ? { gap: el.markGap, size: Number.isFinite( el.markSize ) ? el.markSize : null } : null );
+
+// The required star on a form ({ writes, unmapped, notes }). `marks` holds, for each field written required that the draft showed a
+// control for, whether the draft draws the star on its label (drawsStar); `gaps` the gap of each star it draws as an element
+// (starGapOf).
+//   - the draft draws none on any of those fields: the form hides the block's own star (`hidden`);
+//   - it draws one on all: nothing is hidden, and the gap the draft leaves before it is the form's `gap` setting, a pixel length,
+//     unless it equals the block's own spacing (`gap.defaultEm` of the star's size) or the stars do not agree (a named row); the
+//     star's colour is read at its own element (a `marker` slot, lib/fill-derived-slots.mjs);
+//   - it draws one on some: the form block shows or hides its star for the whole form, so nothing is hidden and a named row says why.
+export function requiredMarkWrites( { block, attributes = {}, marks = [], gaps = [], has, rules = markRules() } ) {
+	const out = { writes: [], unmapped: [], notes: [] };
+	const { hidden, gap } = rules;
+	const judged = marks.filter( ( v ) => null !== v );
+	if ( ! hidden || ! judged.length || block !== rules.block ) {
+		return out;
+	}
+	const shown = judged.filter( Boolean ).length;
+	if ( shown < judged.length ) {
+		if ( ! has( block, hidden.setting ) ) {
+			out.unmapped.push( { property: hidden.setting, value: JSON.stringify( hidden.value ), slot: '', reason: `${ block } holds no ${ hidden.setting } setting, and the draft draws no required star` } );
+		} else if ( shown > 0 ) {
+			out.unmapped.push( { property: hidden.setting, value: '', slot: '', reason: `the draft draws the required star on ${ shown } of its ${ judged.length } required fields; ${ block } shows or hides it for the whole form, so no ${ hidden.setting } is written` } );
+		} else {
+			out.writes.push( { attr: hidden.setting, value: hidden.value, merge: 'replace' } );
+		}
+		return out;
+	}
+	const read = gaps.filter( Boolean );
+	if ( ! gap || ! read.length ) {
+		return out;
+	}
+	const spread = Math.max( ...read.map( ( g ) => g.gap ) ) - Math.min( ...read.map( ( g ) => g.gap ) );
+	const px = Math.round( read[ 0 ].gap * 10 ) / 10;
+	const own = ( read[ 0 ].size ?? 16 ) * gap.defaultEm;
+	if ( spread > gap.tolerancePx ) {
+		out.unmapped.push( { property: gap.setting, value: '', slot: '', reason: `the draft leaves ${ read.map( ( g ) => g.gap ).join( ', ' ) }px before its required stars; ${ block } has one ${ gap.setting } for the form, so none is written` } );
+	} else if ( Math.abs( px - own ) > gap.tolerancePx ) {
+		has( block, gap.setting ) ? out.writes.push( { attr: gap.setting, value: { desktop: `${ px }px` }, merge: 'replace' } ) : out.unmapped.push( { property: gap.setting, value: `${ px }px`, slot: '', reason: `${ block } holds no ${ gap.setting } setting` } );
+	}
 	return out;
 }

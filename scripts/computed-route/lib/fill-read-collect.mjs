@@ -183,6 +183,33 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 				const holder = el.parentElement && el.parentElement.querySelectorAll( 'input, select, textarea' ).length < 2 ? el.parentElement : null;
 				const m = holder ? /(?:^|[^\d.])\d+\s*\/\s*(\d+)(?!\d)/.exec( text( holder ) ) : null;
 				f.counterMax = m ? Number( m[ 1 ] ) : null;
+				// The required star the draft draws on this control's label: a leaf element holding only "*" in the label or beside
+				// the control (a part of the label's own words is not one), else a "*" ending the label's words; null where it draws none
+				// (rules.formMarks `required`: the same "*").
+				const field = lab && lab.parentElement && lab.parentElement.querySelectorAll( 'input, select, textarea' ).length < 2 ? lab.parentElement : lab || holder;
+				const shownLeaf = ( n ) => ! n.children.length && '*' === text( n ) && n.getClientRects().length > 0 && 'hidden' !== getComputedStyle( n ).visibility;
+				const star = field ? [ ...field.querySelectorAll( '*' ) ].find( shownLeaf ) : null;
+				f.mark = star ? 'element' : lab && /\*$/.test( ( lab.innerText || '' ).trim() ) ? 'words' : null;
+				if ( star ) {
+					// The gap the draft leaves before its star, margin and spacing alike: from the last glyph of what precedes it on its line
+					// to the star's own edge (null where nothing precedes it on that line), and the star's own type size.
+					let prev = star.previousSibling;
+					while ( prev && ( 8 === prev.nodeType || ( 3 === prev.nodeType && ! prev.textContent.trim() ) ) ) {
+						prev = prev.previousSibling;
+					}
+					const range = document.createRange();
+					if ( prev && 3 === prev.nodeType ) {
+						range.setStart( prev, 0 );
+						range.setEnd( prev, prev.textContent.replace( /\s+$/, '' ).length );
+					} else if ( prev ) {
+						range.selectNodeContents( prev );
+					}
+					const at = star.getBoundingClientRect();
+					const rights = prev ? [ ...range.getClientRects() ].filter( ( r ) => r.width > 0 && r.top < at.bottom && r.bottom > at.top ).map( ( r ) => r.right ) : [];
+					const gap = rights.length ? at.left - Math.max( ...rights ) : null;
+					f.markGap = null !== gap && gap >= 0 ? Math.round( gap * 10 ) / 10 : null;
+					f.markSize = parseFloat( getComputedStyle( star ).fontSize ) || null;
+				}
 			}
 			return f;
 		} )();

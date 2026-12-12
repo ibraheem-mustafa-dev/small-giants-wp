@@ -1000,6 +1000,17 @@
 			"reason": "a draft form on a page is the saved form post (Spec 42): the page holds the form block linked to it, with no fields of its own, and the form's fields are cloned once on the form's own surface (Bean, 2026-10-25)",
 			"droppedReason": "a second element under the form's root: the form is one linked embed, so nothing else of the form stays on the page"
 		},
+		"formMarks": {
+			"id": "formMarks",
+			"scope": "the marks a form draws beside a field's label: the required star and the optional tag. Each is read at the draft element of its own words (a leaf in a label or beside the field, never a part of the label's words), at the calibrated element the form block's anchor setting is calibrated at, so its colour, gap and type are written like any part's; where the draft draws no required star on any field the form is told to hide the block's own (lib/fill-form-behaviour.mjs::requiredMarkWrites)",
+			"block": "sgs/form",
+			"marks": [
+				{ "name": "required", "anchor": "requiredMarkColour", "words": "^\\*$" },
+				{ "name": "optional", "anchor": "optionalColour", "words": "^\\(?\\s*optional\\s*\\)?$" }
+			],
+			"hidden": { "setting": "requiredMarkHidden", "value": { "desktop": true } }, "gap": { "setting": "requiredMarkGap", "defaultEm": 0.25, "tolerancePx": 0.75 },
+			"reason": "the draft draws a form's marks itself: the form block draws the required star and the optional tag from its own settings, so the draft's mark elements are read at those parts and the star is hidden when the draft shows none"
+		},
 		"formSteps": {
 			"id": "formSteps",
 			"taughtBy": { "client": "indus-foods", "key": "TradeApplication/16, TradeApplication/10, TradeApplication/85 and the schema getter", "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6" },
