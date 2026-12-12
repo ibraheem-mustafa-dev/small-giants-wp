@@ -272,6 +272,18 @@
       "block": "brand-strip",
       "attr": "^itemBorderColourHover(Gradient)?$",
       "reason": "The old names of the tile's hover border colour and gradient. The tile element maps tileBorderColourHover and tileBorderColourHoverGradient (the same css:border-color and css:border-color-gradient hover slots, which hold one attribute each), and logo-media.php::sgs_brand_strip_tile_border_attrs() reads these two as their stand-ins until the tile's own are set, so the route places the tile's own attributes and these two ride with them."
+    },
+    {
+      "id": "nav-bar-menu-caret-stroke-own-writer",
+      "block": "nav-bar-menu",
+      "attr": "^submenuCaretStrokeWidth$",
+      "reason": "The caret's line width, in the pixels it paints at. includes/nav-menu-caret-css.php prints it on the caret glyph's svg with vector-effect: non-scaling-stroke, a shared helper the signature extractor does not attribute to a part (the caret's opacity settings are unmapped for the same reason). The cloning route places it through its own writer, lib/fill-caret-stroke.mjs::caretStrokeWrites (the draft svg's stroke times its drawn size over its viewBox), not through css_element."
+    },
+    {
+      "id": "nav-drawer-menu-caret-stroke-own-writer",
+      "block": "nav-drawer-menu",
+      "attr": "^submenuCaretStrokeWidth$",
+      "reason": "The caret's line width, in the pixels it paints at. includes/nav-menu-caret-css.php prints it on the caret glyph's svg with vector-effect: non-scaling-stroke, a shared helper the signature extractor does not attribute to a part (the caret's opacity settings are unmapped for the same reason). The cloning route places it through its own writer, lib/fill-caret-stroke.mjs::caretStrokeWrites (the draft svg's stroke times its drawn size over its viewBox), not through css_element."
     }
   ]
 }
