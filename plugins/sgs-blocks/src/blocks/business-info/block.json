@@ -298,7 +298,12 @@
 		"mapFilter": {
 			"type": "string",
 			"default": "",
-			"description": "Only read by displayType 'map'. A custom CSS filter such as 'grayscale(.35) contrast(1.05)'; only blur, brightness, contrast, grayscale, hue-rotate, invert, opacity, saturate and sepia with numeric arguments are kept. Wins over mapFilterPreset."
+			"description": "Only read by displayType 'map'. A custom CSS filter such as 'grayscale(.35) contrast(1.05)'; only blur, brightness, contrast, grayscale, hue-rotate, invert, opacity, saturate and sepia with numeric arguments are kept. Wins over mapFilterPreset.",
+			"sgs": {
+				"ownsCss": [
+					"filter"
+				]
+			}
 		},
 		"mapAddressBar": {
 			"type": "boolean",

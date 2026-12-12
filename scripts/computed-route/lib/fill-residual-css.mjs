@@ -29,7 +29,7 @@
 // Values per width follow the width ladder's ranges (lib/fill-width-ladder.mjs::widthSpans: the sweep's threshold, snapped to
 // a tier); a value the snapshot carries as a token is written as that token's reference (a palette colour, a font family, a
 // font size or spacing preset of the same px).
-import { ownedBySetting } from './fill-residual-owned.mjs';
+import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { textHome, textLeak } from './fill-text-home.mjs';
 import { opensOrCloses } from './fill-open-machinery.mjs';
 import { isCssProperty, canonicalName, initialOf, isInherited, longhandsOf, paintedProps } from './css-families.mjs';
@@ -82,6 +82,13 @@ const CONTAINER = /^(justify-content|justify-items|align-items|align-content|pla
 // fixed position is placed against the screen, which the clone shares, so it is written with its offsets.
 const OUT_OF_FLOW = /^(absolute|sticky)$/;
 const PLACED_BY_POSITION = /^(top|right|bottom|left|inset(-.+)?|transform|translate|z-index)$/;
+
+// The selector part that keeps a resting rule out of the states a setting of the node paints: `:where(:not(:hover):not(:focus-visible))`
+// (no specificity of its own), or '' where the node holds no state setting for the property.
+const guardOf = ( states ) => {
+	const pseudos = [ ...new Set( states.map( ( s ) => STATE_PSEUDO[ s ] ).filter( Boolean ) ) ];
+	return pseudos.length ? `:where(${ pseudos.map( ( p ) => `:not(${ p })` ).join( '' ) })` : '';
+};
 
 const holdsAttr = ( db, block, attr ) => !! db?.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr );
 const LOOSE = ( p ) => String( p ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' );
@@ -659,6 +666,16 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 				refuse( r, `${ owner } is set on this instance and draws ${ prop }; a rule would cancel it` );
 				continue;
 			}
+			// A setting this node holds that paints the property on this very element by other means than its own property (a button's
+			// iconBackground draws the icon circle's radius, a card's showShadow false draws no shadow, a gradient border is a masked ring
+			// that any overflow but visible clips): the block draws it, and the rule would paint it twice or undo it. What the draft's
+			// own clipping did is not reproduced, and the note records it.
+			const heldPaint = paintedByHeld( { block: rec.name, attributes: node.attributes, cal, slot: target.slot, prop, state, stated: Object.values( statedValues( row ) ), none: ( v ) => 'box-shadow' === prop && zeroShadow( v ) } );
+			if ( heldPaint ) {
+				refuse( r, `${ heldPaint.attr }: ${ heldPaint.why }; a rule would paint it twice or undo it` );
+				out.notes.push( `${ row.node } ${ rec.name } ${ row.property } ${ row.value }: not written, ${ heldPaint.why } (divergence from the draft's own declaration)` );
+				continue;
+			}
 			// The draft's side padding sits inside its element's border box. A size this instance holds on a part that is the root's
 			// box at rest (a disc the block draws as a shape inside its root) is that whole border box, so the root's padding added
 			// on top would grow the root past the draft's size.
@@ -795,14 +812,17 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 				refs.push( ...t.refs );
 				return { range: s.range, value: t.value };
 			} );
-			decls.push( { r, prop, state, pseudo, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
+			// A resting rule beside a state setting of this node for the property applies only outside that state, so the setting's own
+			// state rule is never outranked by the rule's doubled scope (Spec 48 FR-48-109: a rule never fights a setting).
+			const guard = state ? '' : guardOf( heldStatesFor( { db, block: rec.name, attributes: node.attributes, cal, slot: target.slot, prop } ) );
+			decls.push( { r, prop, state, pseudo, guard, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
 		}
 		// One rule per part, state and width range.
 		const groups = new Map();
 		for ( const d of decls ) {
 			for ( const s of d.ranges ) {
-				const k = JSON.stringify( [ d.slot, d.pseudo, s.range ] );
-				groups.has( k ) || groups.set( k, { slot: d.slot, pseudo: d.pseudo, state: d.state, range: s.range, decls: [] } );
+				const k = JSON.stringify( [ d.slot, d.pseudo, d.guard, s.range ] );
+				groups.has( k ) || groups.set( k, { slot: d.slot, pseudo: d.pseudo, guard: d.guard, state: d.state, range: s.range, decls: [] } );
 				const list = groups.get( k ).decls;
 				// One declaration per property in a rule: two rows for one property (twins the box test did not join) keep the first.
 				list.some( ( x ) => x.prop === d.prop ) || list.push( { prop: d.prop, value: s.value, d } );
@@ -810,8 +830,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		}
 		// Rules at every width first, then the @media rules from the narrowest range up; resting before a state.
 		const order = ( g ) => ( 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? -1 : g.range[ 0 ] );
-		const rules = [ ...groups.values() ].sort( ( a, b ) => order( a ) - order( b ) || a.slot.localeCompare( b.slot ) || ( a.pseudo || '' ).localeCompare( b.pseudo || '' ) ).map( ( g ) => {
-			const body = `&${ g.slot ? ` ${ g.slot }` : '' }${ g.pseudo || '' } { ${ g.decls.map( ( x ) => `${ x.prop }: ${ x.value };` ).join( ' ' ) } }`;
+		const rules = [ ...groups.values() ].sort( ( a, b ) => order( a ) - order( b ) || a.slot.localeCompare( b.slot ) || ( a.pseudo || '' ).localeCompare( b.pseudo || '' ) || ( a.guard || '' ).localeCompare( b.guard || '' ) ).map( ( g ) => {
+			const body = `&${ g.slot ? ` ${ g.slot }` : '' }${ g.guard || '' }${ g.pseudo || '' } { ${ g.decls.map( ( x ) => `${ x.prop }: ${ x.value };` ).join( ' ' ) } }`;
 			return { ...g, css: 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? body : mediaRule( g.range, body ) };
 		} );
 		if ( ! rules.length ) {

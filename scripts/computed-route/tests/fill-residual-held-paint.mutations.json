@@ -1,0 +1,7 @@
+[
+	{"file": "lib/fill-residual-css.mjs", "find": "if ( heldPaint ) {", "replace": "if ( false ) {", "why": "a setting the node holds that paints the element is never consulted: every duplicate rule is written again"},
+	{"file": "lib/fill-residual-owned.mjs", "find": "if ( ! SIZE.test( canon ) ) {", "replace": "if ( true ) {", "why": "a size is refused beside a setting that only switches the shape on, so the draft's 40px circle is lost"},
+	{"file": "lib/fill-residual-owned.mjs", "find": "stated.some( ( v ) => 'visible' !== String( v ).trim().toLowerCase() )", "replace": "stated.length > 0", "why": "an overflow of visible is refused beside a ring too"},
+	{"file": "lib/fill-residual-owned.mjs", "find": "if ( rule && stated.length && stated.every( ( v ) => sameCanonical( canon, v, initialOf( canon ) ) || none( v ) ) ) {", "replace": "if ( rule ) {", "why": "showShadow off refuses a drawn shadow the draft states, not only the none it holds"},
+	{"file": "lib/fill-residual-css.mjs", "find": "const guard = state ? '' : guardOf(", "replace": "const guard = true ? '' : guardOf(", "why": "a resting rule is never kept out of the states a setting of the node paints"}
+]

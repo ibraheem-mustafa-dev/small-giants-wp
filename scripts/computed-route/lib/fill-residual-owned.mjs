@@ -2,7 +2,13 @@
 // a rule never fights a setting). The framework DB records no CSS property for these settings (`block_attributes.css_property`
 // is null for `markerType`), so the block's own `block.json` names them (`sgs.ownsCss`, a list of CSS properties) and the
 // seeder stores them in `block_attributes.owns_css` (plugins/sgs-blocks/scripts/sgs-update-v2.py::_populate_owned_css, FP-1).
-import { longhandsOf } from './css-families.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { canonicalName, initialOf, longhandsOf } from './css-families.mjs';
+import { measuredHomes } from './css-equivalence/effect.mjs';
+import { sameCanonical } from './css-equivalence/values.mjs';
+import { settingStates } from './db.mjs';
 
 const filled = ( v ) => null !== v && undefined !== v && '' !== v;
 
@@ -43,4 +49,74 @@ export function ownedBySetting( db, block, prop, attributes ) {
 		}
 	}
 	return null;
+}
+
+// ---------------------------------------------------------------- what a setting this node holds already paints on an element
+
+// Whether a saved setting value holds something: a non-empty string or number, true, or an object or list with such a leaf. False,
+// 0, '' and empty objects hold nothing.
+export function holds( v ) {
+	if ( ! filled( v ) || false === v || 0 === v ) {
+		return false;
+	}
+	return Array.isArray( v ) ? v.some( holds ) : 'object' === typeof v ? Object.values( v ).some( holds ) : true;
+}
+
+const bare = ( p ) => String( p ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' );
+// A size is a value of its own (the circle's diameter, a map's height), so a setting that only switches a shape on does not fix it.
+const SIZE = /^(min-|max-)?(width|height|inline-size|block-size)$|^aspect-ratio$/;
+const OVERFLOW = /^overflow(-x|-y|-block|-inline)?$/;
+// A pseudo-element layer drawn through a mask is a ring round the element's border box: a setting's `::before|-webkit-mask` effect.
+const MASKED_LAYER = /^(-webkit-)?mask(-composite)?$/;
+let modesFile = null;
+// The part-look mode rules (data/part-look-modes.json): a setting such as a card's showShadow is decided from what the draft draws, not
+// from a CSS property, and its rule names the part and property it reads (`from.look`). The part `wrapper` is the block's own box.
+function modeRules( block ) {
+	modesFile ??= JSON.parse( fs.readFileSync( path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data', 'part-look-modes.json' ), 'utf8' ) );
+	return modesFile.blocks?.[ block ]?.rules ?? [];
+}
+
+// The setting this node holds that already paints `prop` on the element at `slot`, so a Custom CSS rule for it would paint it twice
+// or undo it: { attr, why } or null. `stated` lists the values the draft states for the row, `none( value )` says whether one is "no
+// paint" (a zero shadow). The held setting is one of these:
+//   a mode setting off   the block's own box has a mode setting (part-look-modes.json `from.look`) saved false for the property, and
+//                        the row states no paint: the block draws none already (a card with showShadow false);
+//   a masked ring        the row clips (overflow other than visible) an element whose masked pseudo-element layer a held setting draws
+//                        (a gradient border is a mask ring outside the padding box: any overflow but visible clips it to a sliver);
+//   a measured effect    calibration measured that switching the setting on changes `prop` on this part (`measuredHomes`, via `effect`:
+//                        iconBackground draws the circle's radius, centring and shrink), except a size, which the setting does not fix.
+export function paintedByHeld( { block, attributes, cal, slot, prop, state = null, stated = [], none = () => false } ) {
+	const canon = canonicalName( prop );
+	const held = ( attr ) => holds( attributes?.[ attr ] );
+	if ( ! state && '' === bare( slot ) ) {
+		const rule = modeRules( block ).find( ( r ) => r.from?.look && 'wrapper' === r.from.look.part && canonicalName( r.from.look.property ) === canon && false === attributes?.[ r.setting ] );
+		if ( rule && stated.length && stated.every( ( v ) => sameCanonical( canon, v, initialOf( canon ) ) || none( v ) ) ) {
+			return { attr: rule.setting, why: `${ rule.setting } is off and the block's own box draws no ${ canon }, which is what the draft states` };
+		}
+	}
+	if ( OVERFLOW.test( canon ) && stated.some( ( v ) => 'visible' !== String( v ).trim().toLowerCase() ) ) {
+		for ( const [ attr, c ] of Object.entries( cal?.settings || {} ) ) {
+			const ring = held( attr ) && ( c.effects || [] ).some( ( e ) => {
+				const [ part, prop2 ] = [ e.slice( 0, e.lastIndexOf( '|' ) ), e.slice( e.lastIndexOf( '|' ) + 1 ) ];
+				return /::(before|after)$/.test( part ) && bare( part.replace( /::(before|after)$/, '' ) ) === bare( slot ) && MASKED_LAYER.test( prop2 );
+			} );
+			if ( ring ) {
+				return { attr, why: `${ attr } draws a masked ring on this element, which ${ canon } other than visible clips to a sliver` };
+			}
+		}
+	}
+	if ( ! SIZE.test( canon ) ) {
+		const home = measuredHomes( cal, { slot, prop: canon, state } ).find( ( h ) => 'effect' === h.via && held( h.attr ) );
+		if ( home ) {
+			return { attr: home.attr, why: `${ home.attr } is set and draws ${ canon } on ${ slot || 'the root' } itself` };
+		}
+	}
+	return null;
+}
+
+// The states of the node's settings that paint `prop` on the element at `slot` while this node holds them: a resting rule for the
+// property must not apply in those states, or it outranks the setting's own state rule. [ 'hover', ... ], empty where none.
+export function heldStatesFor( { db, block, attributes, cal, slot, prop } ) {
+	const canon = canonicalName( prop );
+	return [ ...settingStates( db, block ) ].filter( ( st ) => measuredHomes( cal, { slot, prop: canon, state: st } ).some( ( h ) => [ 'property', 'reaches' ].includes( h.via ) && holds( attributes?.[ h.attr ] ) ) );
 }
