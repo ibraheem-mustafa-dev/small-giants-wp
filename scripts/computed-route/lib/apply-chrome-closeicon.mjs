@@ -2,10 +2,10 @@
 // the svg saved in the block's closeIcon (source custom), drawn in its viewBox and scaled to the size setting, so the size that gives
 // a bar the draft's length is that length divided by the drawn stroke length per viewBox unit (its centreline plus one stroke width
 // for round caps). The glyph geometry comes from the saved svg; a glyph that is not a saved custom svg of straight strokes is no-setting.
-// A draft that draws the cross as text (a button holding one or two characters, no drawing) is sized by its ink: the size at which the
+// A draft that draws the cross as text (a close button holding a cross character, no drawing) is sized by its ink: the size at which the
 // live glyph's ink box (its strokes' extent plus one stroke width, over its viewBox: `inkShare`) is as wide as the text's ink box,
-// measured on the draft (lib/apply-read.mjs::factsOf `ink`, the close button read as an aux element: `closeGlyph`), or, where the read
-// carries none, estimated from the draft's font size at `TEXT_CROSS_INK_EM` of an em (the multiplication sign's ink in a common sans).
+// measured on the draft (lib/apply-read.mjs::factsOf `ink`, the close button read as an aux element: `closeGlyph`). A read that carries
+// no measured ink is a no-setting row: the ink of a character depends on the draft's font, so none is assumed.
 import fs from 'node:fs';
 import { settle } from './apply-chrome-records.mjs';
 import { LUCIDE_FILE } from './fill-icon.mjs';
@@ -135,43 +135,38 @@ export function draftBarLength( inventory, target ) {
 	return 2 === sides.size && 1 === lengths.length && lengths[ 0 ] ? Number( lengths[ 0 ] ) : null;
 }
 
-// The draft's text cross: the first button inside the drawer that holds one or two characters and no drawing, as its inventory record, or null.
+// A button is the draft's close when its text is one cross character, or its accessible name (aria-label, title) or class says close.
+const CROSS_CHARACTER = /^[\u00d7xX\u2715\u2716\u2717\u2718\u2573\u2a2f]$/;
+const SAYS_CLOSE = /close/i;
+const isClose = ( e ) => CROSS_CHARACTER.test( String( e.words ?? '' ).trim() ) || [ e.attrs?.[ 'aria-label' ], e.attrs?.title, e.attrs?.class ].some( ( v ) => SAYS_CLOSE.test( String( v ?? '' ) ) );
+
+// The draft's text cross: the first close button inside the drawer that holds one or two characters and no drawing, as its inventory
+// record, or null (a "+" expander button, or a close drawn as an svg, is not one).
 export function draftTextCross( inventory, target ) {
 	const within = insideOf( inventory, target );
-	return inventory.find( ( e ) => 'button' === e.tag && within( e ) && [ ...String( e.words ?? '' ).trim() ].length >= 1 && [ ...String( e.words ).trim() ].length <= 2 && ! inventory.some( ( k ) => k.parentKey === e.key && /^(?:svg|img|picture|canvas)$/.test( k.tag ) ) ) ?? null;
+	const text = ( e ) => [ ...String( e.words ?? '' ).trim() ];
+	return inventory.find( ( e ) => 'button' === e.tag && within( e ) && text( e ).length >= 1 && text( e ).length <= 2 && isClose( e ) && ! inventory.some( ( k ) => k.parentKey === e.key && /^(?:svg|img|picture|canvas)$/.test( k.tag ) ) ) ?? null;
 }
 
 // The close button as an aux element to read beside the drawer ({ key, tpl }), or none where the draft draws bars or no text cross.
 export function closeGlyph( { target, clientData } ) {
 	const inventory = clientData?.inventory ?? [];
 	const cross = null === draftBarLength( inventory, target ) ? draftTextCross( inventory, target ) : null;
-	return cross ? [ { key: `${ target.key ?? target.ref }~${ cross.key }`, tpl: cross.key } ] : [];
+	return cross ? [ { key: `${ target.key ?? target.ref }~${ cross.key }`, tpl: cross.key, ink: true } ] : [];
 }
-
-// Em of the multiplication sign's ink box, used only where the draft's read carries no measured ink.
-export const TEXT_CROSS_INK_EM = 0.39;
 
 const TIER_NAMES = Object.fromEntries( [ [ 0, 'desktop' ], [ 1, 'tablet' ], [ 2, 'mobile' ] ].map( ( [ i, t ] ) => [ TIER_WIDTHS[ i ], t ] ) );
 
-// The size that draws the live glyph's ink as wide as the draft's text cross, per tier: { tier: px } for the tiers the draft draws, with
-// the measured ink where the read has it and the estimate from the font size otherwise. `how` names which.
-function sizeByInk( { cross, share, aux } ) {
+// The size that draws the live glyph's ink as wide as the draft's text cross, per tier: { tier: px } for the tiers whose read carries a
+// measured ink width.
+function sizeByInk( { share, aux } ) {
 	const read = Object.values( aux ?? {} ).find( Boolean ) ?? {};
 	const sizes = {};
-	let how = 'measured';
 	for ( const [ w, tier ] of Object.entries( TIER_NAMES ) ) {
-		let ink = Number( read[ w ]?.ink?.w );
-		if ( ! ( ink > 0 ) ) {
-			const em = parseFloat( cross.resolved?.[ w ]?.[ 'font-size' ] );
-			if ( ! ( em > 0 ) ) {
-				continue;
-			}
-			ink = em * TEXT_CROSS_INK_EM;
-			how = 'estimated from the font size';
-		}
-		sizes[ tier ] = Math.round( ( ink / share ) * 2 ) / 2;
+		const ink = Number( read[ w ]?.ink?.w );
+		ink > 0 && ( sizes[ tier ] = Math.round( ( ink / share ) * 2 ) / 2 );
 	}
-	return { sizes, how };
+	return sizes;
 }
 
 // The share of its box the live close glyph's ink fills: the saved closeIcon's, the block's own Lucide x where none is saved.
@@ -186,13 +181,13 @@ function textCrossSize( { saved, target, cross, aux } ) {
 	if ( ! share ) {
 		return [ { status: 'no-setting', prop: 'closeIconSize', why: `${ target.tpl } the draft draws its close cross as text; the saved closeIcon's ink share is not readable from its svg, so the size that matches the text's ink is not known` } ];
 	}
-	const { sizes, how } = sizeByInk( { cross, share, aux } );
+	const sizes = sizeByInk( { share, aux } );
 	if ( ! sizes.desktop ) {
-		return [ { status: 'no-setting', prop: 'closeIconSize', why: `${ target.tpl } the draft draws its close cross as text (${ cross.key }) and the read holds neither its ink nor its font size` } ];
+		return [ { status: 'no-setting', prop: 'closeIconSize', why: `${ target.tpl } the draft draws its close cross as text (${ cross.key }) and the read holds no measured ink for it, which depends on the draft's font` } ];
 	}
 	const value = { ...( saved.closeIconSize ?? {} ), desktop: `${ sizes.desktop }px` };
 	[ 'tablet', 'mobile' ].forEach( ( t ) => sizes[ t ] && ( sizes[ t ] !== sizes.desktop || saved.closeIconSize?.[ t ] ) && ( value[ t ] = `${ sizes[ t ] }px` ) );
-	return [ settle( { prop: 'closeIconSize', why: `${ target.tpl } the draft close cross is text (${ cross.key }) whose ink (${ how }) fills ${ ( share * 100 ).toFixed( 1 ) }% of the saved glyph's size at ${ value.desktop }`, saved, writes: [ { attr: 'closeIconSize', value } ] } ) ];
+	return [ settle( { prop: 'closeIconSize', why: `${ target.tpl } the draft close cross is text (${ cross.key }) whose measured ink fills ${ ( share * 100 ).toFixed( 1 ) }% of the saved glyph's size at ${ value.desktop }`, saved, writes: [ { attr: 'closeIconSize', value } ] } ) ];
 }
 
 export function closeIconSize( { saved, target, clientData, aux } ) {

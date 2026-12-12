@@ -2,6 +2,7 @@
 // 28px "×" in a button; the block's own close glyph is the Lucide x, whose ink is 14 of its 24 units (0.5833 of its size), so the size
 // that draws the draft's ink (11px at 28px) is 11 / 0.5833, about 18.9px, never the block default 28px. Real inputs: Eye Care's mobile-menu
 // inventory and Mama's nav-drawer-left inventory (trimmed to the drawer); Indus draws bars (control, unchanged).
+// No ink is assumed where a read measured none: the ink of a character depends on the draft's font.
 // Run: node tools/run-tests.mjs tests/apply-chrome-closeicon-text-cross.test.mjs (from scripts/computed-route)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,12 +36,11 @@ test( 'Mama\'s nav drawer: the same rule sizes its text cross (measured ink 10.9
 	assert.deepEqual( item.writes[ 0 ].value, { desktop: '18.5px' } );
 } );
 
-test( 'no measured ink in the read: the draft font size gives the estimate (28px x 0.39 / 0.5833, about 18.5px)', () => {
+test( 'no measured ink in the read: a no-setting row keeps the gap visible, no size is assumed from the font size', () => {
 	const item = sizeOf( chrome.decide( ctx( EYE ) ) );
-	assert.equal( item.status, 'op', item.why );
-	const px = parseFloat( item.writes[ 0 ].value.desktop );
-	assert.ok( px > 17 && px < 21, `${ item.writes[ 0 ].value.desktop }` );
-	assert.match( item.why, /estimated from the font size/ );
+	assert.equal( item.status, 'no-setting', item.why );
+	assert.equal( item.writes, undefined );
+	assert.match( item.why, /no measured ink/ );
 } );
 
 test( 'the draft ink differing by tier writes the tier that differs and keeps the others on desktop', () => {
@@ -74,6 +74,30 @@ test( 'control: a drawer with no text cross or bars gets no close size decision'
 test( 'control: a short-text button outside the drawer (the size guide button, another surface) is not the close cross', () => {
 	assert.equal( draftTextCross( EYE.inventory, { tpl: 'Eye Care Birmingham/1166#0' } ), null, 'the nav list holds no short-text button' );
 	assert.equal( draftTextCross( EYE.inventory, EYE.target ).key, 'Eye Care Birmingham/1165#0' );
+} );
+
+test( 'control: a drawer with a "+" expander button and an svg close gets no decision, and no aux element is read', () => {
+	const drawn = [
+		{ key: 'D/1#0', tag: 'div', attrs: {}, words: '' },
+		{ key: 'D/2#0', parentKey: 'D/1#0', tag: 'button', attrs: { 'aria-label': 'Menu' }, words: '' },
+		{ key: 'D/3#0', parentKey: 'D/2#0', tag: 'svg', attrs: {}, words: '' },
+		{ key: 'D/4#0', parentKey: 'D/1#0', tag: 'button', attrs: {}, words: '+' },
+	];
+	const world = { inventory: drawn, target: { tpl: 'D/1#0', key: 'k' } };
+	assert.equal( sizeOf( chrome.decide( ctx( world, { aux: READ( 'D/4#0', { w: 7 } ) } ) ) ), undefined );
+	assert.deepEqual( closeGlyph( { target: world.target, clientData: { inventory: drawn } } ), [] );
+} );
+
+test( 'a button is the close by its cross character or by its accessible name or class, not by being short', () => {
+	const mk = ( words, attrs ) => [ { key: 'D/1#0', tag: 'div', attrs: {}, words: '' }, { key: 'D/2#0', parentKey: 'D/1#0', tag: 'button', attrs, words } ];
+	const found = ( inv ) => draftTextCross( inv, { tpl: 'D/1#0' } )?.key ?? null;
+	for ( const ch of [ '\u00d7', 'x', 'X', '\u2715', '\u2716', '\u2573' ] ) {
+		assert.equal( found( mk( ch, {} ) ), 'D/2#0', `cross character ${ ch }` );
+	}
+	assert.equal( found( mk( 'ab', { 'aria-label': 'Close' } ) ), 'D/2#0', 'aria-label says close' );
+	assert.equal( found( mk( 'ab', { class: 'drawer__close' } ) ), 'D/2#0', 'class says close' );
+	assert.equal( found( mk( '+', {} ) ), null );
+	assert.equal( found( mk( '\u2192', { 'aria-label': 'Next' } ) ), null );
 } );
 
 test( 'control: a cross drawn as an svg inside its button is not a text cross', () => {

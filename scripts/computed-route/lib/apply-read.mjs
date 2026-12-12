@@ -78,7 +78,7 @@ export function factsOf( { items, props, resolveSrc } ) {
 	const find = new Function( `return (${ resolveSrc });` )();
 	const out = {};
 	const seen = new Map();
-	for ( const { key, finder } of items ) {
+	for ( const { key, finder, ink: wantInk } of items ) {
 		const el = find( finder );
 		if ( ! el ) {
 			continue;
@@ -110,10 +110,11 @@ export function factsOf( { items, props, resolveSrc } ) {
 		}
 		const anchor = el.closest( 'a[href]' );
 		// The ink box of a short text glyph (a x sign drawn as the text of a button) at its own computed font, measured on a canvas 16
-		// times the size so the box is not rounded to whole pixels: null where the node holds a drawing, an image or more than two characters.
+		// times the size so the box is not rounded to whole pixels, for an item that asks for it (`ink`): null where the node holds a
+		// drawing, an image or more than two characters.
 		const glyph = ( el.textContent || '' ).trim();
 		let ink = null;
-		if ( glyph && [ ...glyph ].length <= 2 && ! el.querySelector( 'svg, img, canvas, picture' ) ) {
+		if ( wantInk && glyph && [ ...glyph ].length <= 2 && ! el.querySelector( 'svg, img, canvas, picture' ) ) {
 			const SCALE = 16;
 			const c2d = document.createElement( 'canvas' ).getContext( '2d' );
 			c2d.font = `${ cs.fontStyle } ${ cs.fontWeight } ${ parseFloat( cs.fontSize ) * SCALE }px ${ cs.fontFamily }`;
@@ -168,7 +169,7 @@ export async function readSurface( { browser, surface, side, width, props, extra
 	// A skeleton slot target reads the part's own element (`live`, null when no calibrated part matches it); `aux` names more draft
 	// elements a family reads beside the target (the burger's bars), keyed `<key>~<tpl>`.
 	const itemsOf = ( pairs ) => pairs.flatMap( ( p ) => ( 'draft' === side
-		? [ { key: p.key ?? p.ref, finder: { tpl: p.tpl } }, ...( p.aux || [] ).map( ( a ) => ( { key: a.key, finder: { tpl: a.tpl } } ) ) ]
+		? [ { key: p.key ?? p.ref, finder: { tpl: p.tpl } }, ...( p.aux || [] ).map( ( a ) => ( { key: a.key, finder: { tpl: a.tpl }, ...( a.ink ? { ink: true } : {} ) } ) ) ]
 		: ( null === p.live ? [] : [ { key: p.key ?? p.ref, finder: p.live ?? `.${ p.ref }` } ] ) ) );
 	// A draft pair with `reveal` is an element the draft shows only in that state: it is read on its own page (lib/apply-reveal-read.mjs).
 	const items = itemsOf( 'draft' === side ? surface.pairs.filter( ( p ) => ! p.reveal ) : surface.pairs );
