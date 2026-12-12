@@ -125,16 +125,21 @@ if ( $has_panel ) {
 	// Hover — safe to paint directly (no precondition swap needed): the
 	// panel's own background always lives on its ::after layer above, never
 	// on $panel_sel itself, so background-clip:text here can never clip a
-	// background.
+	// background. The rule hangs on the panel's inner box, not the <dialog>:
+	// a modal <dialog> counts as hovered while the pointer is anywhere on the
+	// page (its ::backdrop is part of it), which painted the drawer's text in
+	// the hover colour whenever the drawer was open. The inner box fills the
+	// panel (style.css, `.sgs-cart__panel-inner`) and the text inherits from it.
+	$panel_hover_sel            = $panel_sel . ' > .sgs-cart__panel-inner';
 	$panel_text_hover           = (string) ( $attributes['panelTextColourHover'] ?? '' );
 	$panel_text_hover_gradient  = (string) ( $attributes['panelTextColourHoverGradient'] ?? '' );
 	$panel_text_hover_effective = sgs_resolve_text_colour_or_gradient( $panel_text_hover, $panel_text_hover_gradient );
 	if ( '' !== $panel_text_hover_effective ) {
 		$panel_text_hover_decl = sgs_text_colour_decl( $panel_text_hover_effective );
 		if ( '' !== $panel_text_hover_decl ) {
-			$scoped_css[] = sgs_hover_state_rules( $panel_sel, $panel_text_hover_decl );
+			$scoped_css[] = sgs_hover_state_rules( $panel_hover_sel, $panel_text_hover_decl );
 		}
-		$scoped_css[] = sgs_text_colour_gradient_fallback_rule( $panel_sel . ':hover', $panel_text_hover_effective );
+		$scoped_css[] = sgs_text_colour_gradient_fallback_rule( $panel_hover_sel . ':hover', $panel_text_hover_effective );
 	}
 }
 

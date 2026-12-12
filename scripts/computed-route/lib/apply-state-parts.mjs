@@ -29,7 +29,8 @@ export function partSlots( { db, calFor, block }, prop, state ) {
 // stateItem on the root; when no setting paints the root, the value resolved on each part a setting paints. A part whose setting
 // already holds a different value is left alone (the draft gave that part a look of its own). Each write carries a check on the
 // part its setting was calibrated on (`part: <slot>`, lib/apply-part-hover.mjs): the re-read puts a pointer on that part and reads
-// its computed style, so the write is kept only where the part shows the draft's value.
+// its computed style, so the write is kept only where the part shows the draft's value; a part the page did not show (a drawer that
+// is not open) reads nothing, so its write is not kept (apply.mjs::judge).
 // A shared target (`ctx.target.shared`: a draft element measured against a live block whose root another pair, or no pair, stands
 // for; lib/apply-skeleton.mjs::skeletonTargets, lib/apply-position.mjs) is a part of that block, never the block: its look goes
 // only to the settings of the block's parts, and with none it is a named gap. Its root look would paint the whole block (a "?"
@@ -54,7 +55,8 @@ export function stateItemOrParts( args ) {
 				own.push( ...clash.map( ( w ) => w.attr ) );
 			} else {
 				writes.push( ...part.writes );
-				checks.push( ...part.checks.map( ( c ) => ( { ...c, part: slot } ) ) );
+				// `attrs`: the settings this part's write holds, so a check that reads nothing refuses these and no other write of the op.
+				checks.push( ...part.checks.map( ( c ) => ( { ...c, part: slot, attrs: part.writes.map( ( w ) => w.attr ) } ) ) );
 			}
 		} else if ( 'equal' === part.status ) {
 			held.push( ...attrs );

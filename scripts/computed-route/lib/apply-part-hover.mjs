@@ -59,6 +59,24 @@ function partPointOf( [ finder, resolveSrc ] ) {
 	return { unreached: true };
 }
 
+// In page: whether the part has a box of its own whose centre lies inside the block element's box. A part of a closed drawer or
+// panel has no box, and one of a floating panel lies outside the block element's box: neither is a part of the element the draft
+// stands for (judge keeps a write whose part could not be read only where this holds).
+function insideRoot( [ rootFinder, finder, resolveSrc ] ) {
+	// eslint-disable-next-line no-new-func
+	const find = new Function( `return (${ resolveSrc });` )();
+	const [ root, el ] = [ find( rootFinder ), find( finder ) ];
+	if ( ! root || ! el ) {
+		return false;
+	}
+	const [ a, b ] = [ root.getBoundingClientRect(), el.getBoundingClientRect() ];
+	if ( b.width <= 0 || b.height <= 0 ) {
+		return false;
+	}
+	const [ x, y ] = [ b.left + b.width / 2, b.top + b.height / 2 ];
+	return x >= a.left - 1 && x <= a.right + 1 && y >= a.top - 1 && y <= a.bottom + 1;
+}
+
 // In page: the computed value of each prop on an element, colours as sRGB.
 function styleOf( [ finder, props, resolveSrc ] ) {
 	// eslint-disable-next-line no-new-func
@@ -87,7 +105,7 @@ function styleOf( [ finder, props, resolveSrc ] ) {
 	} ) );
 }
 
-// { key: { slot: { rest, hover } | { unreached } } } for each key's parts. `settled` waits out an entrance (apply-hover.mjs::settled).
+// { key: { slot: { rest, hover } | { unreached, inside } } } for each key's parts (`inside`: the part has a box inside the block's element). `settled` waits out an entrance (apply-hover.mjs::settled).
 export async function partReads( page, { parts, finderOf, resolveSrc, settled, wait = 700 } ) {
 	const out = {};
 	for ( const [ key, slots ] of Object.entries( parts ) ) {
@@ -102,9 +120,10 @@ export async function partReads( page, { parts, finderOf, resolveSrc, settled, w
 			if ( ! finder ) {
 				continue;
 			}
-			( out[ key ] ??= {} )[ slot ] = { unreached: true };
+			( out[ key ] ??= {} )[ slot ] = { unreached: true, inside: false };
 			await page.mouse.move( 1, 1 );
 			await settled( page, finder, resolveSrc );
+			out[ key ][ slot ].inside = await page.evaluate( insideRoot, [ root, finder, resolveSrc ] );
 			await page.waitForTimeout( 150 );
 			const rest = await page.evaluate( styleOf, [ finder, props, resolveSrc ] );
 			let over = false;
@@ -125,7 +144,7 @@ export async function partReads( page, { parts, finderOf, resolveSrc, settled, w
 			}
 			if ( over ) {
 				await page.waitForTimeout( wait );
-				out[ key ][ slot ] = { rest, hover: await page.evaluate( styleOf, [ finder, props, resolveSrc ] ) };
+				out[ key ][ slot ] = { rest, hover: await page.evaluate( styleOf, [ finder, props, resolveSrc ] ), inside: out[ key ][ slot ].inside };
 			}
 			await page.mouse.move( 1, 1 );
 			await page.waitForTimeout( 150 );

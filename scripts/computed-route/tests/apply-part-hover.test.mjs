@@ -34,9 +34,11 @@ test( 'negative control: one part showing the value does not excuse the other th
 	assert.equal( j.ok, false );
 } );
 
-test( 'a part the pointer never reached is unchecked, not ok-by-default and not failed', () => {
+test( 'a part the pointer never reached has nothing proved: its write is not kept, unless the part lies inside the block\'s element', () => {
 	const j = judge( [ op( [ check( TEXT ) ] ) ], reads( { [ TEXT ]: { unreached: true } } ) )[ 0 ];
-	assert.equal( j.unchecked, true );
+	assert.deepEqual( [ j.ok, j.unchecked ], [ false, false ] );
+	const inside = judge( [ op( [ check( TEXT ) ] ) ], reads( { [ TEXT ]: { unreached: true, inside: true } } ) )[ 0 ];
+	assert.deepEqual( [ inside.ok, inside.unchecked ], [ true, true ] );
 } );
 
 test( 'partsOf collects each part and its props from the ops; partFinder needs a selector root and a slot', () => {

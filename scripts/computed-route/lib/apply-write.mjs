@@ -36,10 +36,15 @@ export async function writeAndCheck( { site, label, outDir, stamp, ops, patches,
 			throw new Error( `the re-read failed, so every write of this run was restored: ${ e.message }` );
 		}
 		const judged = judge( ops, reads );
-		const kept = judged.filter( ( j ) => j.ok ).map( ( j ) => j.op );
+		// A kept op with `drop` (apply.mjs::judge: the attributes of parts the page did not show) keeps its other writes only.
+		const writesOf = ( j, drop ) => ( j.op.writes ?? [] ).filter( ( w ) => drop === j.drop.includes( w.attr ) );
+		const kept = judged.filter( ( j ) => j.ok ).map( ( j ) => ( j.drop?.length ? { ...j.op, writes: writesOf( j, false ) } : j.op ) );
 		const failed = judged.filter( ( j ) => ! j.ok ).map( ( j ) => j.op );
 		for ( const op of failed ) {
 			patch( op.postId, [ restoreOf( op, blocks, kept ) ], false );
+		}
+		for ( const j of judged.filter( ( x ) => x.ok && x.drop?.length ) ) {
+			patch( j.op.postId, [ restoreOf( { ...j.op, writes: writesOf( j, true ) }, blocks, kept ) ], false );
 		}
 		const fresh = judged.flatMap( ( { op, results } ) => results.map( ( r ) => ( { surface: op.surface, record: op.record ?? null, target: op.ref, state: op.state ?? 'rest', ok: r.ok, measured: r.got ?? null, want: r.want } ) ) ).filter( ( r ) => r.record );
 		recordChecks( { outDir, stamp, fresh, undone: failed.map( keyOf ) } );

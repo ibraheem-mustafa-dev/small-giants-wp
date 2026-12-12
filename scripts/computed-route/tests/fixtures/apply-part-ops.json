@@ -1,0 +1,164 @@
+{
+ "eyecare-header": [
+  {
+   "surface": "header",
+   "ref": "cr-ref-header-12",
+   "block": "sgs/cart",
+   "family": "state",
+   "prop": "color",
+   "state": "hover",
+   "writes": [
+    {
+     "attr": "iconColourHover",
+     "value": "paper",
+     "merge": "replace"
+    },
+    {
+     "attr": "panelTextColourHover",
+     "value": "paper",
+     "merge": "replace"
+    },
+    {
+     "attr": "pillTextColourHover",
+     "value": "paper",
+     "merge": "replace"
+    },
+    {
+     "attr": "checkoutColourHover",
+     "value": "paper",
+     "merge": "replace"
+    }
+   ],
+   "checks": [
+    {
+     "width": 1440,
+     "prop": "color",
+     "want": "rgb(250, 248, 245)",
+     "state": "hover",
+     "part": ".sgs-cart__trigger > .sgs-cart__icon > svg"
+    },
+    {
+     "width": 1440,
+     "prop": "color",
+     "want": "rgb(250, 248, 245)",
+     "state": "hover",
+     "part": ".sgs-cart__panel"
+    },
+    {
+     "width": 1440,
+     "prop": "color",
+     "want": "rgb(250, 248, 245)",
+     "state": "hover",
+     "part": ".sgs-cart__trigger > .sgs-cart__pill-label"
+    },
+    {
+     "width": 1440,
+     "prop": "color",
+     "want": "rgb(250, 248, 245)",
+     "state": "hover",
+     "part": ".sgs-cart__panel > .sgs-cart__panel-inner > .sgs-cart__panel-footer > .sgs-cart__panel-actions > .sgs-cart__panel-checkout"
+    }
+   ]
+  },
+  {
+   "surface": "header",
+   "ref": "cr-ref-header-12",
+   "block": "sgs/cart",
+   "family": "state",
+   "prop": "background-color",
+   "state": "hover",
+   "writes": [
+    {
+     "attr": "pillBgColourHover",
+     "value": "ink",
+     "merge": "replace"
+    },
+    {
+     "attr": "checkoutBgHover",
+     "value": "ink",
+     "merge": "replace"
+    }
+   ],
+   "checks": [
+    {
+     "width": 1440,
+     "prop": "background-color",
+     "want": "rgb(20, 20, 20)",
+     "state": "hover",
+     "part": ".sgs-cart__trigger::after"
+    },
+    {
+     "width": 1440,
+     "prop": "background-color",
+     "want": "rgb(20, 20, 20)",
+     "state": "hover",
+     "part": ".sgs-cart__panel > .sgs-cart__panel-inner > .sgs-cart__panel-footer > .sgs-cart__panel-actions > .sgs-cart__panel-checkout"
+    }
+   ]
+  }
+ ],
+ "mamas-header": [
+  {
+   "surface": "header",
+   "ref": "cr-ref-header-9",
+   "block": "sgs/cart",
+   "family": "state",
+   "prop": "background-color",
+   "state": "hover",
+   "writes": [
+    {
+     "attr": "pillBgColourHover",
+     "value": "mm-yellow",
+     "merge": "replace"
+    },
+    {
+     "attr": "checkoutBgHover",
+     "value": "mm-yellow",
+     "merge": "replace"
+    }
+   ],
+   "checks": [
+    {
+     "width": 1440,
+     "prop": "background-color",
+     "want": "rgb(249, 207, 110)",
+     "state": "hover",
+     "part": ".sgs-cart__trigger::after"
+    },
+    {
+     "width": 1440,
+     "prop": "background-color",
+     "want": "rgb(249, 207, 110)",
+     "state": "hover",
+     "part": ".sgs-cart__panel > .sgs-cart__panel-inner > .sgs-cart__panel-footer > .sgs-cart__panel-actions > .sgs-cart__panel-checkout"
+    }
+   ]
+  }
+ ],
+ "mamas-footer": [
+  {
+   "surface": "footer",
+   "ref": "cr-ref-footer-35",
+   "block": "sgs/business-info",
+   "family": "state",
+   "prop": "text-decoration-color",
+   "state": "hover",
+   "writes": [
+    {
+     "attr": "linkUnderlineColourHover",
+     "value": "rgb(58, 42, 34)",
+     "merge": "replace"
+    }
+   ],
+   "checks": [
+    {
+     "width": 1440,
+     "prop": "text-decoration-color",
+     "want": "rgb(58, 42, 34)",
+     "state": "hover",
+     "part": ".sgs-business-info > .sgs-business-info__link"
+    }
+   ]
+  }
+ ]
+}

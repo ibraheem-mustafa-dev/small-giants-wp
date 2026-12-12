@@ -271,13 +271,26 @@ export function judge( ops, reads ) {
 				const every = ( facts?.probes?.fields || [] ).filter( ( f ) => ! f.honeypot ).map( ( f ) => f[ c.all ]?.[ c.prop ] ).filter( ( v ) => undefined !== v );
 				return { ...c, got: every.join( ' | ' ), ok: every.length > 0 && every.every( ( v ) => matches( v, c.want ) ) };
 			}
+			// A part the page did not show (a drawer that is not open) or the pointer never reached reads nothing, and nothing proves the write
+			// there: it is not kept, unless the part lies inside the block's own element (a part the draft element stands for that a floating
+			// button covers), where the census measures it later. A part read under a card's hover (`hoverHost`) is read by the card's own read.
+			if ( c.part && ! c.hoverHost && null == got && ! facts?.parts?.[ c.part ]?.inside ) {
+				return { ...c, got: null, ok: false, unread: true };
+			}
 			return { ...c, got, ok: matches( got, c.want ) };
 		} );
 		// A value that could not be read (a moving marquee tile) proves nothing: the op stays and reports unchecked.
+		const unread = results.filter( ( r ) => r.unread );
 		const read = results.filter( ( r ) => null !== ( r.got ?? null ) );
 		// An op that needs its proof (a removed default-equal entrance) with nothing read, or a value unread, is not kept.
 		const proven = ! op.needsProof || ( results.length > 0 && results.every( ( r ) => null !== ( r.got ?? null ) && 'unread' !== r.got ) );
-		return { op, results: read, ok: read.every( ( r ) => r.ok ) && proven, unchecked: ! read.length && proven };
+		// An unread part check refuses that part's write. The write goes back whole unless every unread check names the attributes of its own
+		// part (`attrs`) and another write of the op stays: then the op is kept without them (`drop`), so a pill's own look survives the
+		// drawer parts the same hover was spread to.
+		const dropped = new Set( unread.flatMap( ( r ) => r.attrs ?? [] ) );
+		const narrowed = unread.length && unread.every( ( r ) => r.attrs?.length ) && ( op.writes ?? [] ).some( ( w ) => ! dropped.has( w.attr ) );
+		const refused = unread.length > 0 && ! narrowed;
+		return { op, results: [ ...read, ...unread ], ok: read.every( ( r ) => r.ok ) && proven && ! refused, unchecked: ! read.length && proven && ! refused, ...( narrowed ? { drop: [ ...dropped ] } : {} ) };
 	} );
 }
 
@@ -480,6 +493,9 @@ async function main() {
 			const rowOf = ( op ) => allRows.find( ( r ) => r.ref === op.ref && r.family === op.family && r.prop === op.prop && 'written' === r.status );
 			for ( const { op } of judged.filter( ( j ) => j.unchecked ) ) {
 				rowOf( op ) && ( rowOf( op ).status = 'unchecked' );
+			}
+			for ( const { op, drop } of judged.filter( ( j ) => j.drop?.length ) ) {
+				console.log( `not kept, no part read: ${ op.ref } ${ op.family } ${ op.prop }: ${ drop.join( ', ' ) }` );
 			}
 			for ( const { op, results } of judged.filter( ( j ) => ! j.ok ) ) {
 				rowOf( op ) && ( rowOf( op ).status = 'no-effect' );
