@@ -1,14 +1,24 @@
 // Shared scaffolding for the fix-card tests of the Fill stage (tests/fix-R0xx.test.mjs): a one-node page whose block holds `attrs`,
 // whose draft elements sit at the given slots, run through lib/fill-residual-css.mjs::residualCssWrites with the real framework DB
-// and the real setting record built from it (lib/cache.mjs::loadCalibration). Contacts no site.
+// and the block's checked-in fixture record (tests/fixtures/records, written by tools/record-fixtures.mjs: a clean checkout has no
+// site-look folder or cache, so a test never reads the live record). Contacts no site.
 import { residualCssWrites } from '../../lib/fill-residual-css.mjs';
+import fs from 'node:fs';
 import { loadCalibration } from '../../lib/cache.mjs';
+import { recordFixtureFile } from '../../lib/setting-record.mjs';
+import { FIXTURE_RECORDS } from '../../tools/record-fixtures.mjs';
 import { openDb } from '../../lib/db.mjs';
 
 export const db = openDb();
 export const W = [ 375, 768, 1440 ];
 export const snapshot = { palette: [], spacing: [], fontSizes: [], fontFamilies: [] };
-export const calOf = ( block, client = 'mamas-munches-redesign' ) => loadCalibration( null, block, client );
+// The block's fixture record for the client; a missing one is an error (loadCalibration alone would fall back to the live record).
+export function calOf( block, client = 'mamas-munches-redesign' ) {
+	if ( ! fs.existsSync( recordFixtureFile( FIXTURE_RECORDS, block, client ) ) ) {
+		throw new Error( `no fixture record for ${ block } in ${ client }: node tools/record-fixtures.mjs --client ${ client } --blocks ${ block }` );
+	}
+	return loadCalibration( FIXTURE_RECORDS, block, client );
+}
 
 // One node `block` holding `attrs`, drawn at each of `slots` (the root '' always) as a 300x40 block box.
 export function world( { block, attrs = {}, slots = [] } ) {

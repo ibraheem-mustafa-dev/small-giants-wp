@@ -10,10 +10,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { world, row, runResidual, css, db as realDb, W, snapshot } from './fixtures/fix-pipeline-world.mjs';
+import { world, row, calOf, css, db as realDb, W, snapshot } from './fixtures/fix-pipeline-world.mjs';
 import { residualCssWrites } from '../lib/fill-residual-css.mjs';
 import { paintedByHeld } from '../lib/fill-residual-owned.mjs';
-import { loadCalibration } from '../lib/cache.mjs';
 import { DB_PATH } from '../lib/db.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -45,7 +44,7 @@ test.after( () => seeded.close() );
 
 // `runResidual` of the shared fixture on the DB as seeded from this checkout.
 function run( w, rows, { client } = {} ) {
-	const cal = loadCalibration( null, w.block, client ?? 'mamas-munches-redesign' );
+	const cal = calOf( w.block, client );
 	return residualCssWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db: seeded, unmapped: rows, calFor: () => cal, snapshot, scope: 'fix', date: '2026-12-12' } );
 }
 const written = ( w ) => css( w ) ?? '';
@@ -208,7 +207,7 @@ test( "Mama's footer gallery: gap and layout do not own the 44% mobile track, th
 	const attrs = { gap: { desktop: '14px' }, layout: { mobile: 'scroll' }, columns: { tablet: 3, desktop: 6 } };
 	// The two track rows are the width ladder's (lib/fill-width-ladder.mjs writes them: the residual pass classes them `route`), so
 	// the filter is asked directly for each declaration of the saved Custom CSS, on the clone's own calibration.
-	const cal = loadCalibration( null, 'sgs/gallery', 'mamas-munches-redesign' );
+	const cal = calOf( 'sgs/gallery' );
 	for ( const [ prop, value ] of [ [ 'grid-auto-columns', '44%' ], [ 'grid-auto-columns', 'auto' ], [ 'scroll-snap-type', 'x mandatory' ] ] ) {
 		assert.equal( paintedByHeld( { block: 'sgs/gallery', attributes: attrs, cal, slot: GRID, prop, stated: [ value ] } ), null, `${ prop }: ${ value }` );
 	}
@@ -243,17 +242,32 @@ test( 'Eye Care google reviews: a hover gradient setting does not own the write-
 	assert.match( written( w ), /background-clip: border-box/ );
 } );
 
-test( 'control: only a switch (a flag saved true, or a colour filling the part) is refused for its measured effect, and only at rest', () => {
+test( 'Eye Care add-prescription-lenses flow: stickyFooter and showPricePanel do not own the footer\'s own padding or the summary\'s zero margin', () => {
+	const FOOT = '.sgs-choice-flow__footer';
+	const SUM = '.sgs-choice-flow__body > .sgs-choice-flow__summary';
+	const attrs = { stickyFooter: true, showPricePanel: true };
+	// The padding rows reach the filter through the width-aware passes, so the filter is asked for each declaration of the saved rule.
+	const cal = calOf( 'sgs/choice-flow', EC );
+	for ( const [ slot, prop, value ] of [ [ FOOT, 'padding-top', '14px' ], [ FOOT, 'padding-right', '28px' ], [ FOOT, 'padding-bottom', '16px' ], [ FOOT, 'padding-left', '18px' ], [ SUM, 'margin-bottom', '0px' ] ] ) {
+		assert.equal( paintedByHeld( { block: 'sgs/choice-flow', attributes: attrs, cal, slot, prop, stated: [ value ] } ), null, `${ prop }: ${ value }` );
+	}
+	const w = world( { block: 'sgs/choice-flow', attrs, slots: [ FOOT, SUM ] } );
+	const out = run( w, [ row( w, SUM, 'margin-bottom', '0px' ) ], { client: EC } );
+	assert.deepEqual( refusedProps( out ), [] );
+	assert.match( written( w ), /margin-bottom: 0px/ );
+} );
+
+test( 'control: only a colour filling the part is refused for its measured effect, and only at rest', () => {
 	const cal = { settings: {
-		iconOn: { slot: '.p', slots: [ '.p' ], property: 'background-color', forms: [ 'hex', 'slug' ], state: null, effects: [ '.p|border-radius' ] },
+		iconOn: { slot: '.p', slots: [ '.p' ], property: 'background-color', forms: [ 'hex', 'slug' ], state: null, effects: [ '.p|border-radius', '.p|padding-top' ] },
 		flag: { slot: '.p', slots: [ '.p' ], property: 'display', forms: [], state: null, effects: [ '.p|border-radius' ] },
 		position: { slot: '', slots: [ '' ], property: 'position', forms: [], state: null, effects: [ '.p|border-radius' ] },
 		tint: { slot: '.p', slots: [ '.p' ], property: 'color', forms: [ 'hex', 'slug' ], state: 'hover', effects: [ '.p|border-radius' ] },
 	} };
 	const ask = ( attributes, state = null ) => paintedByHeld( { block: 'sgs/x', attributes, cal, slot: '.p', prop: 'border-radius', state, stated: [ '999px' ] } );
 	assert.equal( ask( { iconOn: 'mm-cocoa' } )?.attr, 'iconOn', 'a colour filling the part is a switch' );
-	assert.equal( ask( { flag: true } )?.attr, 'flag', 'a flag saved true is a switch' );
-	assert.equal( ask( { flag: false } ), null, 'a flag saved false is off' );
+	assert.equal( ask( { flag: true } ), null, 'a flag saved true draws no value of the draft\'s' );
+	assert.equal( paintedByHeld( { block: 'sgs/x', attributes: { iconOn: 'mm-cocoa' }, cal, slot: '.p', prop: 'padding-top', stated: [ '14px' ] } ), null, 'a padding is the draft\'s own length' );
 	assert.equal( ask( { iconOn: '' } ), null, 'an empty colour is off' );
 	assert.equal( ask( { position: { desktop: 'absolute' } } ), null, 'a value the setting draws is not a switch' );
 	assert.equal( ask( { position: 'absolute' } ), null, 'an enum string with no colour forms is not a switch' );
