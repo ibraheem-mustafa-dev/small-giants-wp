@@ -1,0 +1,665 @@
+{
+	"_about": "Trimmed from the clones skeleton and inventory files (skeleton/<page>.skeleton.json and .inventory.json): the grid node and its direct skeleton children (draftRef, draftSlots, children by index) and the draft elements those references name with their ancestors up to the grid.",
+	"indus-apply": {
+		"note": "Indus Apply, the trade application grid (cr-ref-apply-12): the form is a block the draft has no element for",
+		"desktop": "876px 340px",
+		"elements": [
+			{
+				"key": "Root>TradeApplication@466#0/6#0",
+				"parentKey": null,
+				"depth": 5,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 527,
+						"w": 335,
+						"h": 1829.3
+					},
+					"768": {
+						"x": 32,
+						"y": 523,
+						"w": 704,
+						"h": 1233.9
+					},
+					"1440": {
+						"x": 100,
+						"y": 596,
+						"w": 1240,
+						"h": 1045.1
+					}
+				}
+			},
+			{
+				"key": "Root>TradeApplication@466#0/7#0",
+				"parentKey": "Root>TradeApplication@466#0/6#0",
+				"depth": 6,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 601,
+						"w": 335,
+						"h": 1609.3
+					},
+					"768": {
+						"x": 32,
+						"y": 605,
+						"w": 704,
+						"h": 1035.9
+					},
+					"1440": {
+						"x": 100,
+						"y": 596,
+						"w": 876,
+						"h": 1045.1
+					}
+				}
+			},
+			{
+				"key": "Root>TradeApplication@466#0/86#0",
+				"parentKey": "Root>TradeApplication@466#0/6#0",
+				"depth": 6,
+				"tag": "aside",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 527,
+						"w": 335,
+						"h": 58
+					},
+					"768": {
+						"x": 32,
+						"y": 523,
+						"w": 704,
+						"h": 58
+					},
+					"1440": {
+						"x": 1000,
+						"y": 596,
+						"w": 340,
+						"h": 599
+					}
+				}
+			},
+			{
+				"key": "Root>TradeApplication@466#0/103#0",
+				"parentKey": "Root>TradeApplication@466#0/6#0",
+				"depth": 6,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": false
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 2226.3,
+						"w": 335,
+						"h": 130
+					},
+					"768": {
+						"x": 32,
+						"y": 1664.9,
+						"w": 704,
+						"h": 92
+					},
+					"1440": null
+				}
+			}
+		],
+		"nodes": [
+			{
+				"index": 0,
+				"name": "sgs/container",
+				"node": {
+					"draftRef": {
+						"tpl": "Root>TradeApplication@466#0/6#0"
+					}
+				},
+				"children": [
+					1,
+					2,
+					3
+				]
+			},
+			{
+				"index": 1,
+				"name": "sgs/form",
+				"node": {
+					"draftRef": null
+				},
+				"children": []
+			},
+			{
+				"index": 2,
+				"name": "sgs/container",
+				"node": {
+					"draftRef": {
+						"tpl": "Root>TradeApplication@466#0/86#0"
+					}
+				},
+				"children": []
+			},
+			{
+				"index": 3,
+				"name": "sgs/container",
+				"node": {
+					"draftRef": {
+						"tpl": "Root>TradeApplication@466#0/103#0"
+					}
+				},
+				"children": []
+			}
+		]
+	},
+	"mamas-home": {
+		"note": "Mama's home (cr-ref-home-50): one paired child, the other draft cell holds none",
+		"desktop": "1.25fr 1fr",
+		"elements": [
+			{
+				"key": "Root/64#0",
+				"parentKey": null,
+				"depth": 2,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 1987.2,
+						"w": 335,
+						"h": 1720.4
+					},
+					"768": {
+						"x": 32,
+						"y": 1944.1,
+						"w": 704,
+						"h": 1473.5
+					},
+					"1440": {
+						"x": 100,
+						"y": 1663.9,
+						"w": 1240,
+						"h": 840.2
+					}
+				}
+			},
+			{
+				"key": "Root/65#0",
+				"parentKey": "Root/64#0",
+				"depth": 3,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 40,
+						"y": 2015.2,
+						"w": 295,
+						"h": 987.2
+					},
+					"768": {
+						"x": 70,
+						"y": 1986.1,
+						"w": 628,
+						"h": 709.9
+					},
+					"1440": {
+						"x": 158,
+						"y": 1721.9,
+						"w": 588.9,
+						"h": 724.2
+					}
+				}
+			},
+			{
+				"key": "Root/100#0",
+				"parentKey": "Root/64#0",
+				"depth": 3,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 40,
+						"y": 3034.4,
+						"w": 295,
+						"h": 645.2
+					},
+					"768": {
+						"x": 70,
+						"y": 2736,
+						"w": 628,
+						"h": 639.6
+					},
+					"1440": {
+						"x": 810.9,
+						"y": 1721.9,
+						"w": 471.1,
+						"h": 724.2
+					}
+				}
+			}
+		],
+		"nodes": [
+			{
+				"index": 0,
+				"name": "sgs/container",
+				"node": {
+					"draftRef": {
+						"tpl": "Root/64#0"
+					}
+				},
+				"children": [
+					1
+				]
+			},
+			{
+				"index": 1,
+				"name": "sgs/container",
+				"node": {
+					"draftRef": {
+						"tpl": "Root/65#0"
+					}
+				},
+				"children": []
+			}
+		]
+	},
+	"indus-form": {
+		"note": "Indus trade application form (cr-ref-form-trade-application-0): one paired child, the other draft cell holds none",
+		"desktop": "minmax(0px, 1fr) minmax(0px, 1fr)",
+		"elements": [
+			{
+				"key": "Root>TradeApplication@466#0/6#0",
+				"parentKey": null,
+				"depth": 0,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 527,
+						"w": 335,
+						"h": 1845.3
+					},
+					"768": {
+						"x": 32,
+						"y": 523,
+						"w": 704,
+						"h": 1285.9
+					},
+					"1440": {
+						"x": 100,
+						"y": 596,
+						"w": 1240,
+						"h": 1097.1
+					}
+				}
+			},
+			{
+				"key": "Root>TradeApplication@466#0/7#0",
+				"parentKey": "Root>TradeApplication@466#0/6#0",
+				"depth": 1,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 601,
+						"w": 335,
+						"h": 1625.3
+					},
+					"768": {
+						"x": 32,
+						"y": 605,
+						"w": 704,
+						"h": 1087.9
+					},
+					"1440": {
+						"x": 100,
+						"y": 596,
+						"w": 876,
+						"h": 1097.1
+					}
+				}
+			},
+			{
+				"key": "Root>TradeApplication@466#0/86#0",
+				"parentKey": "Root>TradeApplication@466#0/6#0",
+				"depth": 1,
+				"tag": "aside",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 527,
+						"w": 335,
+						"h": 58
+					},
+					"768": {
+						"x": 32,
+						"y": 523,
+						"w": 704,
+						"h": 58
+					},
+					"1440": {
+						"x": 1000,
+						"y": 596,
+						"w": 340,
+						"h": 599
+					}
+				}
+			},
+			{
+				"key": "Root>TradeApplication@466#0/103#0",
+				"parentKey": "Root>TradeApplication@466#0/6#0",
+				"depth": 1,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": false
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 2242.3,
+						"w": 335,
+						"h": 130
+					},
+					"768": {
+						"x": 32,
+						"y": 1716.9,
+						"w": 704,
+						"h": 92
+					},
+					"1440": null
+				}
+			}
+		],
+		"nodes": [
+			{
+				"index": 0,
+				"name": "sgs/container",
+				"node": {
+					"draftRef": {
+						"tpl": "Root>TradeApplication@466#0/6#0"
+					}
+				},
+				"children": [
+					1
+				]
+			},
+			{
+				"index": 1,
+				"name": "sgs/form",
+				"node": {
+					"draftRef": {
+						"tpl": "Root>TradeApplication@466#0/7#0"
+					}
+				},
+				"children": []
+			}
+		]
+	},
+	"eye-product": {
+		"note": "Eye Care product page, description tabs and Good to know (cr-ref-product-9): the second cell is a wrapper with no draft reference",
+		"desktop": "minmax(0px, 1.1fr) minmax(0px, 1fr)",
+		"elements": [
+			{
+				"key": "Root/414#0",
+				"parentKey": null,
+				"depth": 1,
+				"tag": "section",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 1961.9,
+						"w": 335,
+						"h": 901
+					},
+					"768": {
+						"x": 52,
+						"y": 2185,
+						"w": 664,
+						"h": 738.8
+					},
+					"1440": {
+						"x": 52,
+						"y": 1354.5,
+						"w": 1336,
+						"h": 397.8
+					}
+				}
+			},
+			{
+				"key": "Root/415#0",
+				"parentKey": "Root/414#0",
+				"depth": 2,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 1961.9,
+						"w": 335,
+						"h": 568
+					},
+					"768": {
+						"x": 52,
+						"y": 2185,
+						"w": 664,
+						"h": 397.8
+					},
+					"1440": {
+						"x": 52,
+						"y": 1354.5,
+						"w": 690.4,
+						"h": 397.8
+					}
+				}
+			},
+			{
+				"key": "Root/416#0",
+				"parentKey": "Root/415#0",
+				"depth": 3,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 1961.9,
+						"w": 335,
+						"h": 52
+					},
+					"768": {
+						"x": 52,
+						"y": 2185,
+						"w": 664,
+						"h": 52
+					},
+					"1440": {
+						"x": 52,
+						"y": 1354.5,
+						"w": 690.4,
+						"h": 52
+					}
+				}
+			},
+			{
+				"key": "Root/418#1",
+				"parentKey": "Root/416#0",
+				"depth": 4,
+				"tag": "button",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 157.3,
+						"y": 1961.9,
+						"w": 96.4,
+						"h": 52
+					},
+					"768": {
+						"x": 189.3,
+						"y": 2185,
+						"w": 96.4,
+						"h": 52
+					},
+					"1440": {
+						"x": 189.3,
+						"y": 1354.5,
+						"w": 96.4,
+						"h": 52
+					}
+				}
+			},
+			{
+				"key": "Root/490#0",
+				"parentKey": "Root/414#0",
+				"depth": 2,
+				"tag": "div",
+				"words": "",
+				"visible": {
+					"375": true,
+					"768": true,
+					"1440": true
+				},
+				"box": {
+					"375": {
+						"x": 20,
+						"y": 2539.9,
+						"w": 335,
+						"h": 323
+					},
+					"768": {
+						"x": 52,
+						"y": 2600.7,
+						"w": 664,
+						"h": 323
+					},
+					"1440": {
+						"x": 760.4,
+						"y": 1354.5,
+						"w": 627.6,
+						"h": 397.8
+					}
+				}
+			}
+		],
+		"nodes": [
+			{
+				"index": 0,
+				"name": "sgs/container",
+				"node": {
+					"draftRef": {
+						"tpl": "Root/414#0"
+					}
+				},
+				"children": [
+					1,
+					2
+				]
+			},
+			{
+				"index": 1,
+				"name": "sgs/tabs",
+				"node": {
+					"draftRef": {
+						"tpl": "Root/415#0"
+					},
+					"draftSlots": {
+						".sgs-tabs__nav": {
+							"tpl": "Root/416#0"
+						},
+						".sgs-tabs__nav > .sgs-tabs__tab:nth-of-type(1)": {
+							"tpl": "Root/418#1"
+						},
+						".sgs-tabs__nav > .sgs-tabs__tab:nth-of-type(2)": {
+							"tpl": "Root/418#1"
+						}
+					}
+				},
+				"children": []
+			},
+			{
+				"index": 2,
+				"name": "sgs/container",
+				"node": {
+					"draftRef": null
+				},
+				"children": []
+			}
+		]
+	}
+}

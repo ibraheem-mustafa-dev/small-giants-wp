@@ -6,7 +6,10 @@
 // The tracks are re-derived from what each draft cell became:
 //   - a cell the host block draws itself (a draft element the node reads as one of its own parts: a split hero's content column
 //     and its picture) holds that one part, whatever it holds inside, so the node's tracks are the host's own and stay;
-//   - a cell that kept one item keeps its track, a cell that kept none (absorbed by its host) loses it;
+//   - a cell that kept one item keeps its track, a cell that kept none (absorbed by its host) loses it, unless an item of the node
+//     that no draft element is paired to (a child with no draft reference: a wrapper the skeleton adds, a block the draft has no
+//     element for) stands in the row where it sits, among the items that are paired: it takes the first cell after its
+//     predecessor's that holds none, so that cell keeps its track;
 //   - items promoted from one cell, when it is the only cell left with items, stack in that cell's one track;
 //   - anything else (two cells left, one of them promoting several items) no track list holds: a row says so.
 // Only a single-row grid is re-derived (the draft shows as many cells as it has tracks at that width, each cell the track at its
@@ -46,13 +49,15 @@ const within = ( m, key, ancestor ) => {
  * @param {string}   o.value     The written `gridTemplateColumns` at one tier.
  * @param {Object}   o.element   The node's draft element (an inventory element).
  * @param {string[]} o.children  The draft element keys of the node's skeleton children shown at the tier's width.
+ * @param {Array<string|null>} [o.order] The node's skeleton children in order, each as its draft element key, or null for a child with
+ *                               no draft reference of its own; it holds the children shown at the tier's width and every null.
  * @param {string[]} [o.parts]   The draft element keys the node reads as parts of its own (its draftSlots finders).
  * @param {number}   o.width     375, 768 or 1440.
  * @param {Object}   o.m         lib/skeleton-model.mjs::inventoryModel.
  * @return {{ok:true}|{ok:true, value:string, count:number, why:string}|{ok:false, why:string}} Nothing to change, the new
  *         tracks, or why no track list holds the children.
  */
-export function retrack( { value, element, children, parts = [], width, m } ) {
+export function retrack( { value, element, children, parts = [], order = children, width, m } ) {
 	const tracks = gridTracks( value );
 	// Every cell the draft draws at this width, one that shows only at some widths (a phone-only cell) included: such a cell is
 	// an alternative of the grid for the reference width, but it holds items at its own.
@@ -65,6 +70,16 @@ export function retrack( { value, element, children, parts = [], width, m } ) {
 	const orphans = children.filter( ( key ) => ! cells.some( ( cell ) => within( m, key, cell ) ) );
 	if ( orphans.length ) {
 		return { ok: false, why: `${ orphans.length } item${ 1 === orphans.length ? '' : 's' } of the node (${ orphans.join( ', ' ) }) sit${ 1 === orphans.length ? 's' : '' } in none of the ${ cells.length } cells the draft's ${ tracks.length } tracks hold` };
+	}
+	// A child with no draft reference takes the first cell after its predecessor's that holds nothing.
+	let at = -1;
+	for ( const key of order ) {
+		if ( null === key ) {
+			const cell = held.findIndex( ( n, i ) => i > at && 0 === n );
+			cell >= 0 && ( held[ cell ] = 1, at = cell );
+		} else {
+			at = Math.max( at, cells.findIndex( ( cell ) => within( m, key, cell ) ) );
+		}
 	}
 	if ( held.every( ( n ) => 1 === n ) ) {
 		return { ok: true };
@@ -133,8 +148,10 @@ export function gridTrackWrites( { nodes, flat, refOf, m, writes, reads = null }
 			if ( 'string' !== typeof value ) {
 				continue;
 			}
-			const children = rec.children.map( ( i ) => nodes[ i ].node?.draftRef?.tpl ).filter( ( key ) => m.byKey[ key ]?.visible?.[ width ] );
-			const r = retrack( { value, element, children, parts, width, m } );
+			const own = rec.children.map( ( i ) => nodes[ i ].node?.draftRef?.tpl || null );
+			const children = own.filter( ( key ) => m.byKey[ key ]?.visible?.[ width ] );
+			const order = own.filter( ( key ) => null === key || m.byKey[ key ]?.visible?.[ width ] );
+			const r = retrack( { value, element, children, parts, order, width, m } );
 			if ( ! r.ok ) {
 				out.unmapped.push( { node: refOf( node ), block: rec.name, slot: '', property: 'grid-template-columns', value, widths: [ width ], reason: `tracks: ${ r.why }` } );
 			} else if ( undefined !== r.value && r.value !== value ) {

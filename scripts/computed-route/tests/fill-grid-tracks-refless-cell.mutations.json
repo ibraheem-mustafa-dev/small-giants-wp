@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "cell >= 0 && ( held[ cell ] = 1, at = cell );",
+		"replace": "cell >= 0 && ( at = cell );",
+		"why": "a child with no draft reference keeps no cell"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "const cell = held.findIndex( ( n, i ) => i > at && 0 === n );",
+		"replace": "const cell = held.findIndex( ( n ) => 0 === n );",
+		"why": "a child with no draft reference takes the first empty cell wherever it sits in the row"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "at = Math.max( at, cells.findIndex( ( cell ) => within( m, key, cell ) ) );",
+		"replace": "at = at;",
+		"why": "the place of the item before a child with no draft reference is ignored"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "const order = own.filter( ( key ) => null === key || m.byKey[ key ]?.visible?.[ width ] );",
+		"replace": "const order = children;",
+		"why": "the caller passes no child without a draft reference"
+	}
+]
