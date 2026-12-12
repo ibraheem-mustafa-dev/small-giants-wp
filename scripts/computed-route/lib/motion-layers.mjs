@@ -205,6 +205,20 @@ export function mirrorEasing( easing ) {
 	return `cubic-bezier(${ r( 1 - v[ 2 ] ) }, ${ r( 1 - v[ 3 ] ) }, ${ r( 1 - v[ 0 ] ) }, ${ r( 1 - v[ 1 ] ) })`;
 }
 
+// The curve a multi-keyframe record eases each step with, or null where the one curve eases the whole run: a CSS animation's
+// `animation-timing-function` applies between every pair of keyframes, and a script's call may name a curve on each frame
+// (those curves stand when they are one curve; several different curves keep the run's own, named in `note`).
+export function stepEasing( record ) {
+	const named = [ ...new Set( ( record.properties || [] ).flatMap( ( p ) => ( Array.isArray( p.keyframes ) ? p.keyframes : [] ) ).map( ( k ) => k.easing ).filter( ( e ) => e && 'linear' !== e ) ) ];
+	if ( named.length > 1 ) {
+		return { easing: record.easing, note: `the frames name different curves (${ named.join( ', ' ) }); one curve eases the whole run`, whole: true };
+	}
+	if ( 1 === named.length ) {
+		return { easing: named[ 0 ] };
+	}
+	return 'css-animation' === record.mechanism ? { easing: record.easing } : null;
+}
+
 // `entrance.base` from one entrance record: { layer, notes } or { unmapped }. `measured` (the sampled entrance at the
 // widest width) supplies a delay the code computes. `named` ({ trigger: 'state', state } or { trigger: 'open' }, from
 // lib/motion-states.mjs::stateTrigger) makes it a state or open entrance.
@@ -256,10 +270,16 @@ export function entranceLayer( given, mdb, measured = null, named = null ) {
 	} else if ( delay > 0 ) {
 		values.delay = delay;
 	}
-	const easing = easingText( record.easing, notes );
+	const stepCurve = kf ? stepEasing( record ) : null;
+	const perStep = stepCurve && ! stepCurve.whole;
+	const easing = easingText( perStep ? stepCurve.easing : record.easing, notes );
 	if ( easing ) {
 		values.easing = easing;
+		// A draft that eases each step between two keyframes (a CSS animation's timing function, or a curve on each frame of a
+		// script's call) is written as the per-step scope; otherwise the one curve eases the whole run.
+		perStep && 'linear' !== easing && ( values.easingScope = 'step' );
 	}
+	stepCurve?.note && notes.push( stepCurve.note );
 	Object.assign( values, perspectiveOf( pose.perspective, mdb, 'entrance.base', notes ) );
 	if ( dropped.length ) {
 		notes.push( `no entrance field for ${ [ ...new Set( dropped ) ].join( ', ' ) }` );

@@ -153,6 +153,55 @@ describe( 'motion-keyframes', () => {
 		expect( el.getAttribute( 'data-sgs-me-kf' ) ).toBe( 'played' );
 	} );
 
+	describe( 'easing scope', () => {
+		// The order-confirmation tick pop: scale 0.6, overshoot 1.128 at 70% of 600ms, rest; the draft eases each step with `ease`.
+		const POP = [ { offset: 0, '--sgs-me-s': '0.6' }, { offset: 0.7, '--sgs-me-s': '1.128' }, { offset: 1, '--sgs-me-s': '1' } ];
+		const withScope = ( scope ) => {
+			document.head.innerHTML = '<style>[data-sgs-me] { --sgs-me-dur: 600ms; --sgs-me-ease: ease;' + ( scope ? ' --sgs-me-ease-scope: ' + scope + ';' : '' ) + ' }</style>';
+		};
+
+		it( 'eases the whole run once by default: the run takes the easing and no frame carries one', () => {
+			withScope( '' );
+			const { play } = load();
+			play( target( { frames: POP } ) );
+			const [ frames, options ] = animate.mock.calls[ 0 ];
+			expect( options.easing ).toBe( 'ease' );
+			frames.forEach( ( f ) => expect( f ).not.toHaveProperty( 'easing' ) );
+		} );
+
+		it( 'eases the whole run once when the scope is run', () => {
+			withScope( 'run' );
+			const { play } = load();
+			play( target( { frames: POP } ) );
+			const [ frames, options ] = animate.mock.calls[ 0 ];
+			expect( options.easing ).toBe( 'ease' );
+			frames.forEach( ( f ) => expect( f ).not.toHaveProperty( 'easing' ) );
+		} );
+
+		it( 'eases each step when the scope is step: a linear run, the easing on every frame but the last', () => {
+			withScope( 'step' );
+			const { play } = load();
+			play( target( { frames: POP } ) );
+			const [ frames, options ] = animate.mock.calls[ 0 ];
+			expect( options ).toEqual( { duration: 600, delay: 0, easing: 'linear', fill: 'backwards' } );
+			expect( frames.map( ( f ) => f.easing ) ).toEqual( [ 'ease', 'ease', undefined ] );
+			expect( frames.map( ( f ) => f.offset ) ).toEqual( [ 0, 0.7, 1 ] );
+		} );
+
+		it( 'falls back to the default easing on every step when animate() rejects the stored one', () => {
+			withScope( 'step' );
+			animate.mockImplementationOnce( () => {
+				throw new TypeError( 'bad easing' );
+			} );
+			const { play } = load();
+			play( target( { frames: POP } ) );
+			expect( animate ).toHaveBeenCalledTimes( 2 );
+			const [ frames, options ] = animate.mock.calls[ 1 ];
+			expect( options.easing ).toBe( 'linear' );
+			expect( frames.map( ( f ) => f.easing ) ).toEqual( [ 'ease-out', 'ease-out', undefined ] );
+		} );
+	} );
+
 	it( 'writes no inline style', () => {
 		const { play } = load();
 		const el = target( {} );

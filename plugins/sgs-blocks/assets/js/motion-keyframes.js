@@ -6,6 +6,9 @@
  * `data-sgs-me-keyframes`: a JSON array of frames, each `{ offset?: 0-1, "--sgs-me-<x>": "<css value>", … }`.
  * Duration, delay and easing sit in the scoped rule as `--sgs-me-dur`, `--sgs-me-delay` and `--sgs-me-ease`; an
  * entrance with no delay of its own takes its loop item's stagger delay (`--sgs-me-loop-delay`), as motion.css does.
+ * The easing eases the whole run once (`--sgs-me-ease-scope` unset or `run`); with `--sgs-me-ease-scope: step` the run
+ * is linear and every step between two keyframes takes the easing, as a CSS animation's timing function does, so a pop
+ * that overshoots peaks where the draft's does.
  *
  * Each frame animates the entrance's registered `--sgs-me-*` custom properties and also declares every channel
  * those properties feed with that channel's full composite formula (the same formulas as the `@keyframes
@@ -148,7 +151,7 @@
 	 * The entrance's timing from the scoped rule's custom properties.
 	 *
 	 * @param {Element} el Entrance target.
-	 * @return {{duration: number, delay: number, easing: string}} Timing for animate().
+	 * @return {{duration: number, delay: number, easing: string, perStep: boolean}} Timing for animate().
 	 */
 	function timingOf( el ) {
 		var cs = globalThis.getComputedStyle( el );
@@ -168,7 +171,27 @@
 			duration: null === duration ? DEFAULT_DURATION_MS : Math.max( 0, duration ),
 			delay: null === delay ? 0 : delay,
 			easing: read( '--sgs-me-ease' ) || read( '--wp--custom--entrance--easing' ) || DEFAULT_EASING,
+			perStep: 'step' === read( '--sgs-me-ease-scope' ),
 		};
+	}
+
+	/**
+	 * The frames for a per-step easing: each step (every frame but the last) takes the easing, and the run itself turns
+	 * linear. A run-wide easing leaves the frames and the options as they are.
+	 *
+	 * @param {Object[]} frames  Frames from framesFrom().
+	 * @param {Object}   timing  From timingOf().
+	 * @param {Object}   options The animate() options, changed in place to a linear run for a per-step easing.
+	 * @return {Object[]} Frames for animate().
+	 */
+	function stepped( frames, timing, options ) {
+		if ( ! timing.perStep ) {
+			return frames;
+		}
+		options.easing = 'linear';
+		return frames.map( function ( frame, i ) {
+			return i === frames.length - 1 ? frame : Object.assign( {}, frame, { easing: timing.easing } );
+		} );
 	}
 
 	/**
@@ -189,10 +212,11 @@
 		var options = { duration: timing.duration, delay: timing.delay, easing: timing.easing, fill: 'backwards' };
 		var animation;
 		try {
-			animation = el.animate( frames, options );
+			animation = el.animate( stepped( frames, timing, options ), options );
 		} catch ( timingError ) {
+			timing.easing = DEFAULT_EASING;
 			options.easing = DEFAULT_EASING;
-			animation = el.animate( frames, options );
+			animation = el.animate( stepped( frames, timing, options ), options );
 		}
 		el.setAttribute( 'data-sgs-me-kf', 'played' );
 		if ( running && animation ) {

@@ -113,6 +113,53 @@ final class MotionRendererEntranceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * A keyframe entrance with a timing and an easing scope.
+	 *
+	 * @param array<string,mixed> $extra Extra entrance values (easing, easingScope, duration).
+	 * @return array<string,mixed>
+	 */
+	private static function pop_entrance( array $extra ): array {
+		return array(
+			'v'        => 1,
+			'elements' => array(
+				'root' => array(
+					'entrance' => array(
+						'base' => array(
+							'trigger' => 'load',
+							'values'  => array_merge(
+								array(
+									'keyframes' => array(
+										array( 'offset' => 0, 'scale' => 0.6 ),
+										array( 'offset' => 70, 'scale' => 1.128 ),
+										array( 'offset' => 100, 'scale' => 1 ),
+									),
+									'duration'  => 600,
+									'easing'    => 'ease',
+								),
+								$extra
+							),
+						),
+					),
+				),
+			),
+		);
+	}
+
+	public function test_a_step_easing_scope_prints_the_scope_beside_the_easing(): void {
+		$this->render( self::pop_entrance( array( 'easingScope' => 'step' ) ) );
+		$css = $this->css();
+		$this->assertStringContainsString( '--sgs-me-ease:ease;', $css );
+		$this->assertStringContainsString( '--sgs-me-ease-scope:step;', $css );
+	}
+
+	public function test_the_default_and_the_run_scope_print_no_scope(): void {
+		foreach ( array( array(), array( 'easingScope' => 'run' ) ) as $extra ) {
+			$this->render( self::pop_entrance( $extra ) );
+			$this->assertStringNotContainsString( '--sgs-me-ease-scope', $this->css() );
+		}
+	}
+
 	public function test_edge_scroll_keyframes_without_from_hide_the_start_state_from_frame_zero(): void {
 		$out = $this->render( self::keyframe_entrance( 'scroll' ) );
 		$css = $this->css();

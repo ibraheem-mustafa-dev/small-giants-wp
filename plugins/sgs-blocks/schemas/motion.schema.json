@@ -3865,6 +3865,17 @@
 						"perDevice": false
 					}
 				},
+				"easingScope": {
+					"$ref": "#/$defs/choice",
+					"description": "How a multi-keyframe entrance applies its easing: `run` (the default) eases the whole run once; `step` eases each step between two keyframes, as a CSS animation's timing function does.",
+					"enum": ["run", "step"],
+					"x-sgs-field": {
+						"fieldType": "choice",
+						"cssProperty": null,
+						"state": "in-view",
+						"perDevice": false
+					}
+				},
 				"start": {
 					"$ref": "#/$defs/percentage",
 					"description": "The start line, as a percentage of the viewport height above its bottom edge.",

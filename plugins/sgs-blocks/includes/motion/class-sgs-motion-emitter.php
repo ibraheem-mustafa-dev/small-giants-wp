@@ -14,7 +14,7 @@
  *   default perspective. Follow pointer settles on its own transition, which runs only while the hover state is
  *   disengaged, so the element tracks the pointer at once and springs back on leave. The owner properties themselves (`--sgs-mh-*`) are switched on by the stylesheet
  *   under `:hover` and `:focus-visible` (or the root's or hover group's `:hover` and `:focus-within`), never here.
- * - Entrance: `--sgs-me-from-<suffix>`, `--sgs-me-to-<suffix>`, `--sgs-me-dur`, `--sgs-me-delay`, `--sgs-me-ease`,
+ * - Entrance: `--sgs-me-from-<suffix>`, `--sgs-me-to-<suffix>`, `--sgs-me-dur`, `--sgs-me-delay`, `--sgs-me-ease`, `--sgs-me-ease-scope` (`step` when a multi-keyframe entrance eases each step),
  *   `--sgs-me-start` and the one perspective `--sgs-persp-self` when the entrance sets it; multi-keyframe entrances also get `data-sgs-me-keyframes` (JSON) for the WAAPI module.
  *   A one-edge or anchored clip replaces the uniform clip holder with four edge holders (`Sgs_Motion_Clip_Edge`).
  *   The trigger passes through the `sgs_motion_entrance_trigger` filter (an empty string drops the entrance), and the
@@ -640,6 +640,11 @@ final class Sgs_Motion_Emitter {
 			if ( null !== $css ) {
 				$decls[ $tier ][ $persp ] = $css;
 			}
+		}
+		// A multi-keyframe entrance whose easing runs per step (a CSS animation's timing function eases each interval) says so for the
+		// WAAPI module (assets/js/motion-keyframes.js); the default eases the whole run once.
+		if ( 'step' === ( $tiers['desktop']['easingScope'] ?? null ) ) {
+			$decls['desktop'][ self::ME_PREFIX . 'ease-scope' ] = 'step';
 		}
 		Sgs_Motion_Clip_Edge::apply( $tiers, $decls, $context );
 		$keyframes = Sgs_Motion_Keyframes::json( $tiers['desktop']['keyframes'] ?? null, $used, $decls['desktop'] );
