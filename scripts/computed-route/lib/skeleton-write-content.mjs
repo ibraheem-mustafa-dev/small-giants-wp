@@ -443,8 +443,9 @@ export function makeContent( ctx ) {
 		const { renderAll, handover, filled, formats, lostRow } = inlineWriter( e, words, to );
 		const outer = sourceOf( e );
 		const html = outer ? renderAll( e, outer ) : null;
-		// The rendered text is kept to ALL_TEXT_CAP characters: a longer element's source matches it as far as it goes.
-		const capped = words.length >= ALL_TEXT_CAP;
+		// The rendered text is kept to ALL_TEXT_CAP characters: a longer element's source matches it as far as it goes. The cut is read from
+		// the raw allText length, since the trimmed words of a text cut right after a space are one character short of the cap.
+		const capped = String( e.allText ?? words ).length >= ALL_TEXT_CAP;
 		if ( null !== html && ( capped ? bare( plain( html ) ).startsWith( bare( words ) ) : bare( plain( html ) ) === bare( words ) ) ) {
 			filled.length && handover.unshift( filledRow( e, words, filled ) );
 			return { html: html.replace( /\s+/g, ' ' ).trim(), handover: [ ...pieceRows( e, IH, plain( html ) ), ...handover, ...lostRow() ], formats };
