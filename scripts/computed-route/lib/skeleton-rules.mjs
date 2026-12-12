@@ -639,12 +639,17 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return [ up, p, ...( group ? [ e ] : [] ) ].find( holdsControl ) || null;
 	};
 	// The draft <label> a field block stands on (rules.formControl.wrapperAnchored): the control's own wrapper where the block is one of
-	// those named and that wrapper is a label holding the field alone (never the form, nor an element other nodes' blocks fill); null
-	// where the block stands on its control.
+	// those named and that wrapper is a label holding the field alone (never the form, nor an element other nodes' blocks fill), and the
+	// label is dissolved: every look it paints has a reader once the field block lays it out (`unwrapRead`, as the label's own verdict
+	// weighs it). A label the skeleton keeps as a block of its own (its padding or height has no reader) is that block's element, so the
+	// field block stands on its control as before; null where the block stands on its control.
 	const anchoredOn = ( e, block ) => {
 		const A = R.formControl?.wrapperAnchored;
 		const scope = ( A?.blocks || [] ).includes( block ) ? fieldWrapper( e ) : null;
-		return scope && scope !== e && 'label' === scope.tag && scope !== m.root ? scope : null;
+		if ( ! scope || scope === e || 'label' !== scope.tag || scope === m.root ) {
+			return null;
+		}
+		return unwrapRead( { e: scope, st: declared( scope, tokens ), text: all( scope ), kidsB: m.blockKids( scope ), parentBlock: null }, { rule: 'formControl', hostLays: scope.key } ).kept ? scope : null;
 	};
 	// The words a field's removed texts carried, as the field block's own settings: the label (the <label> naming the field, else
 	// the first text in its wrapper: a group's <legend>), whether it is required (a control marked required, or a required marker

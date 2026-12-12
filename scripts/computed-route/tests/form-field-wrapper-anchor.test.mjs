@@ -90,3 +90,26 @@ for ( const [ client, file, surface ] of [ [ 'mamas', 'mamas-contact.inventory.j
 		}
 	} );
 }
+
+// A label the skeleton keeps as a block of its own (a wrapper whose looks no part of the field block reads) is never the field block's
+// element: one draft element read by two blocks is a proposal problem. Real case (Eye Care checkout and template-checkout, whose inventories
+// are the same): the "Create an account" tick sits in a label painted with a flex row, a 12px gap, a 2px top padding and a 44px minimum
+// height; its padding has no reader, so the label stays an sgs/container, and the checkbox block stays on its input.
+test( 'Eye Care checkout: a label kept as a container is not also the checkbox block\'s element, and the proposal has no problem', () => {
+	const inv = fixture( 'form-field-anchor', 'eye-care-checkout.inventory.json' );
+	const r = propose( inv, { client: 'eye', surface: 'checkout', kind: 'page' } );
+	assert.deepEqual( r.problems, [], `problems: ${ JSON.stringify( r.problems ) }` );
+	const label = nodes( r.skeleton ).find( ( n ) => 'Root/758#0' === n.draftRef?.tpl );
+	assert.equal( label?.name, 'sgs/container', 'the label is the container it was before' );
+	const tick = byInput( r, 'Root/759#0' );
+	assert.ok( tick && /^sgs\/form-field-(consent|checkbox)$/.test( tick.name ), 'the tick is a checkbox field block' );
+	assert.equal( tick.draftRef?.tpl, 'Root/759#0', 'the tick stands on its own input' );
+	assert.equal( nodes( r.skeleton ).filter( ( n ) => 'Root/758#0' === n.draftRef?.tpl ).length, 1, 'the label is read by one block' );
+} );
+
+// The control: where every look of the label has a reader (Indus careers), the label is dissolved and the field stands on it, with no problem.
+test( 'Indus careers: a label whose looks the field block reads stays anchored, with no problem', () => {
+	const r = run( careers() );
+	assert.deepEqual( r.problems, [], `problems: ${ JSON.stringify( r.problems ) }` );
+	assert.equal( byInput( r, 'Root/570#0' ).draftRef?.tpl, 'Root/569#0' );
+} );
