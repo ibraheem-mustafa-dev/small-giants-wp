@@ -20,9 +20,9 @@ const setting = ( property ) => ( { slot: '', slots: [ '' ], reaches: [], proper
 const parentCal = { block: 'sgs/container', elements: { '': tiers( { display: 'block', width: 'auto', color: 'rgb(20, 20, 20)', 'font-size': '16px' } ) }, settings: { margin: setting( 'margin' ) } };
 const buttonCal = loadCalibration( FIXTURE_RECORDS, 'sgs/button', 'mamas-munches-redesign' );
 
-function run( { align = 'left', display = 'block', widthsPx = null, cal = buttonCal, aligns = null } = {} ) {
-	const skel = [ { name: 'sgs/container', draftRef: '.p', attributes: { layout: 'stack' }, innerBlocks: [ { name: 'sgs/button', draftRef: '.b', attributes: {} } ] } ];
-	const snap = ( styles, rect ) => ( { rect, styles: { display: 'block', color: 'rgb(20, 20, 20)', 'font-size': '16px', 'max-width': 'none', 'margin-left': '0px', 'margin-right': '0px', 'margin-top': '0px', 'margin-bottom': '0px', ...styles }, layoutDisplay: styles.display, layoutChildren: 1, inFlow: true, pseudo: {}, words: 'Send one', href: '/x' } );
+function run( { align = 'left', display = 'block', widthsPx = null, cal = buttonCal, aligns = null, block = 'sgs/button', href = '/x' } = {} ) {
+	const skel = [ { name: 'sgs/container', draftRef: '.p', attributes: { layout: 'stack' }, innerBlocks: [ { name: block, draftRef: '.b', attributes: {} } ] } ];
+	const snap = ( styles, rect ) => ( { rect, styles: { display: 'block', color: 'rgb(20, 20, 20)', 'font-size': '16px', 'max-width': 'none', 'margin-left': '0px', 'margin-right': '0px', 'margin-top': '0px', 'margin-bottom': '0px', ...styles }, layoutDisplay: styles.display, layoutChildren: 1, inFlow: true, pseudo: {}, words: 'Send one', href } );
 	const widths = Object.fromEntries( THREE.map( ( w ) => [ w, {
 		'0:': snap( { display: 'flex', 'flex-direction': 'column', 'padding-left': '24px', 'padding-right': '24px' }, { x: 0, y: 0, w, h: 400 } ),
 		'1:': snap( { display, 'text-align': aligns ? aligns[ w ] : align }, { x: 24, y: 0, w: widthsPx ? widthsPx[ w ] : w - 48, h: 53 } ),
@@ -34,6 +34,7 @@ function run( { align = 'left', display = 'block', widthsPx = null, cal = button
 	return { box: tree[ 0 ].innerBlocks[ 0 ].attributes, ...out };
 }
 const flat = ( v ) => JSON.stringify( v );
+const FLEX = /^(?:inline-)?flex$/;
 
 for ( const [ align, word ] of [ [ 'left', 'flex-start' ], [ 'right', 'flex-end' ] ] ) {
 	test( `a display:block link with text-align ${ align } also writes contentAlign ${ word }`, () => {
@@ -86,4 +87,35 @@ test( 'control: a block whose own root paints display block (no flex box to plac
 test( 'negative control: a draft link that is itself a flex box (display flex) gets no contentAlign from text-align', () => {
 	const r = run( { display: 'flex', align: 'left' } );
 	assert.equal( r.box.contentAlign, undefined );
+} );
+
+// A hero or container whose draft root is a display:block box aligned left is not a link: the block's flex content placement is
+// not this step's to write (the first version fired for any block over a flex root and wrote justifyContent on sgs/hero).
+const heroIndus = loadCalibration( FIXTURE_RECORDS, 'sgs/hero', 'indus-foods' );
+const heroEyeCare = loadCalibration( FIXTURE_RECORDS, 'sgs/hero', 'eye-care-ward-end' );
+const rootPaint = ( cal, prop ) => THREE.map( ( w ) => cal.elements?.[ '' ]?.[ w ]?.[ prop ] );
+
+for ( const [ client, cal ] of [ [ 'Indus', heroIndus ], [ 'Eye Care', heroEyeCare ] ] ) {
+	test( `control (${ client }): sgs/hero with a display:block text-align left draft root writes nothing, linked or not`, () => {
+		for ( const href of [ null, '/x' ] ) {
+			const r = run( { block: 'sgs/hero', cal, align: 'left', href } );
+			assert.equal( r.box.contentAlign, undefined, `href ${ href }: contentAlign ${ flat( r.box.contentAlign ) }` );
+			assert.equal( r.box.justifyContent, undefined, `href ${ href }: justifyContent ${ flat( r.box.justifyContent ) }` );
+		}
+	} );
+}
+
+test( 'control: the Indus hero root paints a flex display, so only the link guard stops it', () => {
+	assert.ok( rootPaint( heroIndus, 'display' ).every( ( d ) => FLEX.test( String( d ?? '' ) ) ), `hero root display: ${ flat( rootPaint( heroIndus, 'display' ) ) }` );
+} );
+
+test( 'control: a button whose draft root is not a link (no href read) gets no contentAlign', () => {
+	assert.equal( run( { align: 'left', href: null } ).box.contentAlign, undefined );
+} );
+
+test( 'a container root with display:block and text-align left writes nothing', () => {
+	const flexRoot = { block: 'sgs/container', elements: { '': tiers( { display: 'flex', width: 'auto', color: 'rgb(20, 20, 20)', 'font-size': '16px' } ) }, settings: { margin: setting( 'margin' ) } };
+	const r = run( { block: 'sgs/container', cal: flexRoot, align: 'left' } );
+	assert.equal( r.box.contentAlign, undefined );
+	assert.equal( r.box.justifyContent, undefined );
 } );

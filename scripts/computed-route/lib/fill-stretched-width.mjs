@@ -27,8 +27,8 @@ export const LEFT_TO_LAYOUT = /^(?:|auto|normal|stretch)$/;
 // A block-level draft link whose text sits left, centre or right, in a block the framework lays out as a flex box that
 // centres its content (`sgs/button`). `text-align` places nothing inside a flex box, so the draft's alignment is written
 // through the block's content-alignment setting (the root setting that paints `justify-content`, found by the resolver) at
-// the widths the draft is drawn at, beside the text alignment. It applies where the draft root is `display: block` at every
-// drawn width and the block's own root paints a flex display; a draft that is itself a flex box places its content with its
+// the widths the draft is drawn at, beside the text alignment. It applies where the draft root is a link, the block's own root is that link (its calibrated
+// link setting sits at the root) and paints a flex display, and the draft root is `display: block` at every drawn width; a draft that is itself a flex box places its content with its
 // own `justify-content`, which the layout rows answer.
 const TEXT_TO_JUSTIFY = { left: 'flex-start', start: 'flex-start', center: 'center', right: 'flex-end', end: 'flex-end' };
 const FLEX_DISPLAY = /^(?:inline-)?flex$/;
@@ -40,14 +40,16 @@ function holdsOther( node, res ) {
 
 export function placeBlockLinkAlign( st, rec, ref, cal ) {
 	const root = rec.targets.find( ( t ) => '' === t.slot );
-	if ( ! st.db || ! root ) {
+	// Only a link: the block's own root carries the address (a calibrated link setting at the root, as sgs/button's url) and the
+	// draft root is that link. A hero or container whose draft root is a display:block box never takes its content placement here.
+	if ( ! st.db || ! root || ! Object.values( cal?.link ?? {} ).some( ( l ) => '' === l?.path ) ) {
 		return [];
 	}
 	const drawn = WIDTHS.filter( ( w ) => {
 		const snap = st.reads.widths?.[ w ]?.[ root.id ];
 		return snap && ! snap.missing && Number.isFinite( snap.rect?.w );
 	} );
-	if ( ! drawn.length ) {
+	if ( ! drawn.length || ! drawn.every( ( w ) => st.reads.widths[ w ][ root.id ].href ) ) {
 		return [];
 	}
 	const read = ( w, prop ) => String( st.reads.widths[ w ][ root.id ].styles?.[ prop ] ?? '' ).trim();
