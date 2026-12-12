@@ -291,6 +291,8 @@ export function buildManifest( { client, site, rows, records, intake = null, fac
 		}
 	}
 	const shellOf = new Map( copies.filter( ( c ) => 'pages' === c.copy.from ).flatMap( ( c ) => c.copy.surfaces.map( ( k ) => [ k, c.slug ] ) ) );
+	// A post sits under the single copy's shell as a page sits under its template's: its tree below the shell is what the post holds.
+	copies.some( ( c ) => 'single' === c.slug && 'fill' === c.copy.from ) && rows.filter( ( r ) => 'post' === r.postType && ( ! r.template || 'single' === r.template ) ).forEach( ( r ) => shellOf.set( surfaceKey( r ), 'single' ) );
 	const mapKeys = pageMapKeys( rows, copies );
 	out.stale = Object.keys( existing ).filter( ( k ) => ! mapKeys.has( k ) );
 	// A template copy is a surface of its own beside the rows: a page-map row giving its key is a clash.

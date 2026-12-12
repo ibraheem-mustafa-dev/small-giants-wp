@@ -1,0 +1,389 @@
+[
+  {
+    "route": "Account.dc.html",
+    "slug": "my-account",
+    "title": "My account",
+    "parent": null,
+    "template": "page",
+    "menus": [],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 103,
+    "folds": [
+      "SignIn.dc.html"
+    ],
+    "parts": [
+      {
+        "kind": "form",
+        "label": "saveAddress",
+        "owner": "woocommerce",
+        "draftId": "Account.dc.html:183:15 <form>"
+      },
+      {
+        "kind": "form",
+        "label": "saveDetails",
+        "owner": "woocommerce",
+        "draftId": "Account.dc.html:203:13 <form>"
+      },
+      {
+        "kind": "form",
+        "label": "savePw",
+        "owner": "woocommerce",
+        "draftId": "Account.dc.html:217:13 <form>"
+      },
+      {
+        "kind": "form",
+        "label": "doSignin",
+        "owner": "woocommerce",
+        "draftId": "SignIn.dc.html:49:9 <form>"
+      },
+      {
+        "kind": "form",
+        "label": "doRegister",
+        "owner": "woocommerce",
+        "draftId": "SignIn.dc.html:62:9 <form>"
+      },
+      {
+        "kind": "form",
+        "label": "doForgot",
+        "owner": "woocommerce",
+        "draftId": "SignIn.dc.html:81:9 <form>"
+      },
+      {
+        "kind": "form",
+        "label": "doReset",
+        "owner": "woocommerce",
+        "draftId": "SignIn.dc.html:102:9 <form>"
+      },
+      {
+        "kind": "modal",
+        "label": "Cancel subscription confirm",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-55"
+      }
+    ]
+  },
+  {
+    "route": "Basket.dc.html",
+    "slug": "cart",
+    "title": "Your basket",
+    "parent": null,
+    "template": "cart",
+    "menus": [],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 101,
+    "parts": [
+      {
+        "kind": "drawer",
+        "label": "Basket",
+        "owner": "block",
+        "draftId": "SiteHeader.dc.html:116:3 <aside aria-label=\"Basket\">"
+      },
+      {
+        "kind": "form",
+        "label": "Basket gift note + upsell",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-24"
+      }
+    ]
+  },
+  {
+    "route": "Checkout.dc.html",
+    "slug": "checkout",
+    "title": "Checkout",
+    "parent": null,
+    "template": "checkout",
+    "menus": [],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 102,
+    "parts": [
+      {
+        "kind": "form",
+        "label": "pay",
+        "owner": "woocommerce",
+        "draftId": "Checkout.dc.html:36:5 <form>"
+      },
+      {
+        "kind": "header",
+        "label": "Header",
+        "owner": "woocommerce",
+        "draftId": "Checkout.dc.html:18:1 <header>"
+      }
+    ]
+  },
+  {
+    "route": "Confirmation.dc.html",
+    "slug": "order-confirmation",
+    "title": "Order confirmed",
+    "parent": null,
+    "template": "order-confirmation",
+    "menus": [],
+    "postType": "template",
+    "collection": "static",
+    "flags": [],
+    "id": null
+  },
+  {
+    "route": "Contact.dc.html",
+    "slug": "contact",
+    "title": "Contact",
+    "parent": null,
+    "template": "page",
+    "menus": [
+      {
+        "menu": "footer-help",
+        "position": 4,
+        "parentItem": null
+      },
+      {
+        "menu": "header",
+        "position": 5,
+        "parentItem": null
+      },
+      {
+        "menu": "drawer-menu-links",
+        "position": 7,
+        "parentItem": null
+      }
+    ],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 148
+  },
+  {
+    "route": "Gifts.dc.html",
+    "slug": "gifts",
+    "title": "Gifts for new mums",
+    "parent": null,
+    "template": "page",
+    "menus": [
+      {
+        "menu": "footer-shop",
+        "position": 4,
+        "parentItem": null
+      },
+      {
+        "menu": "header",
+        "position": 2,
+        "parentItem": null
+      },
+      {
+        "menu": "drawer-menu-links",
+        "position": 4,
+        "parentItem": null
+      }
+    ],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 150,
+    "parts": [
+      {
+        "kind": "form",
+        "label": "Gift finder",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-20"
+      },
+      {
+        "kind": "form",
+        "label": "Gift note preview",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-22"
+      }
+    ]
+  },
+  {
+    "route": "Help.dc.html",
+    "slug": "help",
+    "title": "Help & FAQs",
+    "parent": null,
+    "template": "page",
+    "menus": [
+      {
+        "menu": "footer-help",
+        "position": 1,
+        "parentItem": null
+      },
+      {
+        "menu": "header",
+        "position": 4,
+        "parentItem": null
+      },
+      {
+        "menu": "drawer-menu-links",
+        "position": 6,
+        "parentItem": null
+      }
+    ],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 152,
+    "parts": [
+      {
+        "kind": "form",
+        "label": "Help search + category chips",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-37"
+      }
+    ]
+  },
+  {
+    "route": "Home.dc.html",
+    "slug": "home",
+    "title": "Handmade lactation cookies",
+    "parent": null,
+    "template": "front-page",
+    "menus": [
+      {
+        "menu": "footer-shop",
+        "position": 2,
+        "parentItem": null
+      }
+    ],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 154,
+    "parts": [
+      {
+        "kind": "builder",
+        "label": "Build your Zookie",
+        "owner": "page",
+        "draftId": "Home.dc.html:76:1 <section>"
+      }
+    ]
+  },
+  {
+    "route": "Product.dc.html",
+    "slug": "product",
+    "title": "Product",
+    "parent": null,
+    "template": "single-product",
+    "menus": [
+      {
+        "menu": "footer-shop",
+        "position": 3,
+        "parentItem": null
+      },
+      {
+        "menu": "header",
+        "position": 3,
+        "parentItem": null
+      },
+      {
+        "menu": "drawer-menu-links",
+        "position": 2,
+        "parentItem": null
+      }
+    ],
+    "postType": "product",
+    "collection": "live",
+    "flags": [],
+    "id": null,
+    "parts": [
+      {
+        "kind": "form",
+        "label": "Product buy box",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-15"
+      },
+      {
+        "kind": "form",
+        "label": "Product gift note",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-16"
+      }
+    ]
+  },
+  {
+    "route": "Shop.dc.html",
+    "slug": "shop",
+    "title": "All Zookies",
+    "parent": null,
+    "template": "archive-product",
+    "menus": [
+      {
+        "menu": "footer-shop",
+        "position": 1,
+        "parentItem": null
+      },
+      {
+        "menu": "header",
+        "position": 1,
+        "parentItem": null
+      },
+      {
+        "menu": "drawer-menu-links",
+        "position": 1,
+        "parentItem": null
+      }
+    ],
+    "postType": "shop",
+    "collection": "live",
+    "flags": [],
+    "id": 100,
+    "parts": [
+      {
+        "kind": "form",
+        "label": "Shop filter + sort",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-13"
+      }
+    ]
+  },
+  {
+    "slug": "form-send",
+    "title": "send",
+    "parent": null,
+    "template": null,
+    "menus": [],
+    "postType": "sgs_form",
+    "collection": "static",
+    "flags": [],
+    "id": 157,
+    "draftId": "surfaces.json S-34"
+  },
+  {
+    "slug": "footer",
+    "title": "Footer",
+    "parent": null,
+    "template": null,
+    "menus": [],
+    "postType": "sgs_footer",
+    "collection": "static",
+    "flags": [],
+    "id": 6075,
+    "draftId": "surfaces.json S-05"
+  },
+  {
+    "slug": "header",
+    "title": "Header",
+    "parent": null,
+    "template": null,
+    "menus": [],
+    "postType": "sgs_header",
+    "collection": "static",
+    "flags": [],
+    "id": 6077,
+    "draftId": "surfaces.json S-01"
+  },
+  {
+    "slug": "drawer-menu",
+    "title": "Menu",
+    "parent": null,
+    "template": null,
+    "menus": [],
+    "postType": "sgs_drawer",
+    "collection": "static",
+    "flags": [],
+    "id": 6079,
+    "draftId": "surfaces.json S-02"
+  }
+]

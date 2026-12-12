@@ -26,7 +26,9 @@ export const isAccountRow = ( row ) => 'page' === row?.postType && [ 'my-account
 export const wpType = ( row ) => ( 'shop' === row.postType ? 'page' : row.postType );
 export const hasPost = ( row ) => ! POSTLESS_TYPES.includes( row.postType );
 // The template a shop row's tree builds (FR-48-56): its own `template`, else its type's WooCommerce template; null for any other row.
-export const builtTemplate = ( row ) => ( SHOP_TYPES.includes( row.postType ) ? row.template || TEMPLATE_DEFAULTS[ row.postType ] : null );
+// The posts page (a page row naming the `home` template: the page set as the site's posts page) builds that template too, since WordPress
+// prints the template for it and never the page's own content.
+export const builtTemplate = ( row ) => ( SHOP_TYPES.includes( row.postType ) ? row.template || TEMPLATE_DEFAULTS[ row.postType ] : 'page' === row.postType && 'home' === row.template ? 'home' : null );
 
 export const rowKey = ( row ) => `${ row.postType }:${ row.slug }`;
 

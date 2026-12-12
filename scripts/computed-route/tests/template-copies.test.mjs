@@ -69,7 +69,8 @@ test( 'MUST FAIL: a copy is the header and footer parts around the shell, holdin
 	const front = copyTree( { slug: 'front-page', chain: [] } );
 	assert.deepEqual( front[ 1 ].innerBlocks, [ POST_CONTENT ], 'the front page holds only the shell around its content, never a section' );
 	const single = copyTree( { slug: 'single', chain: [ BG ] } );
-	assert.ok( find( single, 'core/post-content' ) && find( single, 'core/post-featured-image' ), 'single holds the theme\'s post blocks, so every post shows its own content' );
+	assert.ok( find( single, 'core/post-content' ), 'single holds the post\'s own content, so every post shows its own article' );
+	assert.equal( [ 'core/post-title', 'core/post-featured-image', 'core/post-navigation-link', 'core/comments' ].some( ( n ) => find( single, n ) ), false, 'the draft\'s article draws none of the theme\'s stock post blocks (fix R124)' );
 	const home = copyTree( { slug: 'home', chain: [] } );
 	assert.ok( find( home, 'core/query' ), 'the posts page lists the posts' );
 	const main = { name: 'sgs/container', attributes: { tagName: 'main', backgroundColour: 'cream' } };
@@ -157,10 +158,12 @@ test( 'MUST FAIL: the manifest gives one template surface per served template, e
 	assert.deepEqual( out.entries[ 'template-page' ].copy, { from: 'pages', surfaces: [ 'about', 'contact' ] } );
 	assert.deepEqual( manifest( [ ...INDUS, row( { slug: 'new-page', template: 'page' } ) ] ).entries[ 'template-page' ].copy, { from: 'pages', surfaces: [ 'about', 'contact' ] }, 'a page still waiting for its id is no surface yet, and never turns the copy into a second Fill of a page' );
 	assert.deepEqual( out.entries[ 'template-front-page' ].copy, { from: 'pages', surfaces: [ 'home' ] } );
-	assert.deepEqual( out.entries[ 'template-home' ].copy, { from: 'pages', surfaces: [ 'blog' ] } );
+	assert.equal( 'template-home' in out.entries, false, 'the posts page is its own template\'s surface: its whole tree is the home template (fix R124)' );
+	assert.deepEqual( out.entries.blog.copy, { from: 'whole' } );
+	assert.deepEqual( out.entries.blog.target, { template: 'home' } );
 	assert.deepEqual( out.entries[ 'template-single' ].copy, { from: 'fill', row: 'post:news-1' } );
 	assert.deepEqual( [ 'template-404', 'template-search', 'template-archive' ].map( ( k ) => out.entries[ k ].copy.from ), [ 'page', 'page', 'page' ] );
-	assert.deepEqual( [ out.entries.about.shell, out.entries.home.shell, out.entries.blog.shell ], [ 'page', 'front-page', 'home' ] );
+	assert.deepEqual( [ out.entries.about.shell, out.entries.home.shell, 'shell' in out.entries.blog ], [ 'page', 'front-page', false ] );
 	assert.deepEqual( out.entries[ 'template-page' ].target, { template: 'page' } );
 	const shop = manifest( SHOP );
 	assert.deepEqual( shop.entries[ 'template-cart' ].copy, { from: 'fill', row: 'page:cart' } );
