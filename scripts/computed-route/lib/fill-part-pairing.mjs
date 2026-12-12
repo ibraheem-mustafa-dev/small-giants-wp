@@ -186,30 +186,45 @@ const stepsOf = ( slot ) => LOOSE( slot ).split( ' > ' ).map( ( s ) => s.replace
 //   - the element read is the block's root, and the draft has no element of its own at the part (no target at `home`);
 //   - no other setting of the block paints `prop` on the root (its css_property covers it, lib/calibrate-props.mjs::longhands):
 //     none calibration measured at the root, and none of the root's own DB rows (no css_element, or `wrapper`) that
-//     calibration did not measure (one it measured elsewhere, a gradient on the root's ::before ring, paints that box), so
-//     the root's value has no other owner;
-//   - the value holds no percentage (it resolves against another containing block on each box);
+//     calibration did not measure and the record places at rest on `prop` (one it measured elsewhere, a gradient on the root's
+//     ::before ring, paints that box; a row the record places nowhere, a hover mode, paints nothing at rest), so the root's value
+//     has no other owner;
+//   - the value holds no percentage (it resolves against another containing block on each box), except a gradient ground, whose
+//     percentages resolve against the box that paints it, which is the one box when the element is the root and the part at once;
 //   - calibration shows the part as the root's own box or the box holding its content: it measured `attr` itself painting
 //     the root (a part the block renders only in some modes leaves the setting on the root in the others), or every
 //     element it measured in the block (the default paint's elements and each resting setting's slot) lies in a copy of
 //     the part or on the path from the root to one, so nothing the block draws sits beside the part. A pseudo-element
 //     layer of the root is not shown by nesting: calibration records no box for it; the block's own background layer is the
-//     one exception (BACKGROUND_LAYER).
+//     one exception (BACKGROUND_LAYER). For a property that places children (CHILD_LAYOUT) a box calibration shows out of the root's flow takes no part in
+//     placing them, so it is left out of the test: a root pseudo-element layer the block positions over the root's box (its settings
+//     declare `position` and an inset on it: a border ring, a mask), and an element whose default paint is absolutely positioned (a
+//     background image or SVG ground); and an inherited property (a font weight, a colour) read at the root is the
+//     value the words part inherits whatever sits beside it, unless another part of the block that paints the same property has its own
+//     draft element.
 export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home, targets = [] } ) {
-	if ( '' !== LOOSE( readSlot ) || ! home || /%/.test( String( value ?? '' ) ) || targets.some( ( t ) => LOOSE( t.slot ?? '' ) === home ) ) {
+	const gradient = 'background-image' === prop && /gradient\(/.test( String( value ?? '' ) );
+	if ( '' !== LOOSE( readSlot ) || ! home || ( ! gradient && /%/.test( String( value ?? '' ) ) ) || targets.some( ( t ) => LOOSE( t.slot ?? '' ) === home ) ) {
 		return false;
 	}
 	const rows = attrsFor( db, block ).filter( ( r ) => ! r.css_state );
 	const slotOf = ( name ) => ( 'string' === typeof cal?.settings?.[ name ]?.slot ? LOOSE( cal.settings[ name ].slot ) : null );
 	const paints = ( r ) => rowPaints( r, prop );
-	const onRoot = ( r ) => ( null === slotOf( r.attr_name ) ? ! r.css_element || 'wrapper' === r.css_element : '' === slotOf( r.attr_name ) );
+	const placed = placedAtRest( db, block );
+	const onRoot = ( r ) => ( null === slotOf( r.attr_name ) ? ( ! r.css_element || 'wrapper' === r.css_element ) && placed.some( ( p ) => p.setting === r.attr_name && rowPaints( { css_property: p.props.join( ',' ) }, prop ) ) : '' === slotOf( r.attr_name ) );
 	if ( rows.some( ( r ) => r.attr_name !== attr && paints( r ) && onRoot( r ) ) ) {
 		return false;
 	}
 	if ( '' === slotOf( attr ) ) {
 		return true;
 	}
-	const measured = [ ...Object.keys( cal?.elements || {} ).map( LOOSE ), ...rows.map( ( r ) => slotOf( r.attr_name ) ).filter( ( s ) => null !== s ) ].filter( ( s ) => '' !== s );
+	// The words part inherits what the root reads, whatever else the block draws beside it: no other part of the block that paints
+	// the property has an element of its own in the draft to hold another value.
+	if ( INHERITED.includes( prop ) && null !== slotOf( attr ) && ! targets.some( ( t ) => '' !== LOOSE( t.slot ?? '' ) && paintsProp( cal, rows, LOOSE( t.slot ), prop ) ) ) {
+		return true;
+	}
+	const lifted = CHILD_LAYOUT.includes( prop );
+	const measured = [ ...Object.keys( cal?.elements || {} ).map( LOOSE ), ...rows.map( ( r ) => slotOf( r.attr_name ) ).filter( ( s ) => null !== s ) ].filter( ( s ) => '' !== s && ! ( lifted && outOfFlow( cal, s ) ) );
 	// A pseudo-element of the root is a layer of the root's box, not a box holding its content: nesting cannot show what it covers.
 	// The block's own background layer is the one layer known to cover the root: the framework names it `background`
 	// (includes/helpers-tokens.php::sgs_block_background_layer_css paints it as the root's `::after` at inset 0 behind its
@@ -224,6 +239,58 @@ export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home,
 		return steps.some( ( _, i ) => part.every( ( step, j ) => steps[ i + j ] === step ) );
 	};
 	return measured.length > 0 && measured.every( ( s ) => inPart( s ) || measured.some( ( d ) => d.startsWith( `${ s } > ` ) && inPart( d ) ) );
+}
+
+// Whether calibration shows the box at `slot` out of the root's flow: a pseudo-element layer of the root drawn over it, or an element
+// (or one inside it) whose default paint is `position: absolute` or `fixed` at every width it measured (a background image or
+// an SVG ground the block lays behind its content), so it takes no part in placing the root's children.
+function outOfFlow( cal, slot ) {
+	if ( layerOverRoot( cal, slot ) ) {
+		return true;
+	}
+	const steps = slot.split( ' > ' );
+	const byLoose = Object.fromEntries( Object.entries( cal?.elements || {} ).map( ( [ k, v ] ) => [ LOOSE( k ), v ] ) );
+	return steps.some( ( _, i ) => {
+		const tiers = Object.values( byLoose[ steps.slice( 0, i + 1 ).join( ' > ' ) ] || {} );
+		return tiers.length > 0 && tiers.every( ( paint ) => [ 'absolute', 'fixed' ].includes( paint?.position ) );
+	} );
+}
+
+// The settings the record places on the root's pseudo-element layer `slot` (`::before`) as a box over the root: one of them declares
+// `position` and an inset on it (a ring or a mask drawn at inset 0), so the layer is out of flow and places no child.
+function layerOverRoot( cal, slot ) {
+	if ( ! /^::[a-z-]+$/.test( slot ) ) {
+		return false;
+	}
+	const effects = Object.values( cal?.settings || {} ).filter( ( c ) => ( c.slots || [ c.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === slot ) ).flatMap( ( c ) => ( c.effects || [] ).map( String ) );
+	const has = ( p ) => effects.includes( `${ slot }|${ p }` );
+	return has( 'position' ) && ( has( 'inset' ) || [ 'top', 'right', 'bottom', 'left' ].every( has ) );
+}
+
+// Whether a setting calibrated at `slot` paints `prop` there (another part of the block with a value of its own for it): by the
+// property the calibration recorded, or by the framework row's css_property where the record names none.
+const paintsProp = ( cal, rows, slot, prop ) => Object.entries( cal?.settings || {} ).some( ( [ name, c ] ) => ( c.slots || [ c.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === slot )
+	&& ( paintedProps( c ).includes( prop ) || rows.some( ( r ) => r.attr_name === name && rowPaints( r, prop ) ) ) );
+
+// The record's resting placements of a block's settings (`setting_placements`: the setting, and the properties it paints on a part in
+// no state), read once per database and block.
+const restPlacements = new WeakMap();
+function placedAtRest( db, block ) {
+	if ( ! db?.prepare ) {
+		return [];
+	}
+	const byBlock = restPlacements.get( db ) ?? restPlacements.set( db, new Map() ).get( db );
+	if ( ! byBlock.has( block ) ) {
+		const parse = ( v ) => {
+			try {
+				return JSON.parse( v ?? '[]' );
+			} catch {
+				return [];
+			}
+		};
+		byBlock.set( block, db.prepare( 'SELECT setting, props, state FROM setting_placements WHERE block_slug = ?' ).all( block ).filter( ( r ) => ! r.state ).map( ( r ) => ( { setting: r.setting, props: parse( r.props ) } ) ) );
+	}
+	return byBlock.get( block );
 }
 
 // Whether a framework DB row's css_property covers `prop` (as listed, or as one of its longhands).

@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "const above = heldByParent(",
+		"replace": "const above = null && heldByParent(",
+		"why": "the layer's placement would be written again on the text"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "if ( ! root || ! oneElement( reads, root, r.target ) ) {",
+		"replace": "if ( ! root ) {",
+		"why": "a text that is its own box would be held by the layer"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "drawn.every( ( [ w, v ] ) => paint( w ) === v )",
+		"replace": "drawn.every( () => true )",
+		"why": "a layer not drawn at the row's position would hold it"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "return heldAlongside( { cal, rec: parent, node: flat[ parent.index ], reads, r, db, snapshot } );",
+		"replace": "return null;",
+		"why": "no offset would be held by the layer"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "heldAlongside( { cal, rec: parent, node: flat[ parent.index ],",
+		"replace": "heldAlongside( { cal, rec, node: flat[ parent.index ],",
+		"why": "the offsets would be looked up on the text's own block"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "heldAlongside( { cal, rec: parent, node: flat[ parent.index ],",
+		"replace": "heldAlongside( { cal, rec: parent, node: flat[ rec.index ],",
+		"why": "the layer's offsets would be read from the text's attributes"
+	}
+]

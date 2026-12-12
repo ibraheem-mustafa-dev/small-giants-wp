@@ -392,6 +392,32 @@ function heldAlongside( { cal, rec, node, reads, r, db, snapshot } ) {
 	return null;
 }
 
+// The block above this node's, when this node's root reads the same draft element as the block's own root, and the setting that
+// block holds for a placement row (position, offsets, transform, stacking) on it: { attr, slot } or { slot } (a position the block's
+// own look draws), or null. A block that is a layer (a decorative image) and the words it carries read one draft element when the
+// draft's ribbon is a single element: Fill writes the element's position and offsets on the layer (its own settings place it in the
+// page), so the text inside it, which no setting places, would draw the same position again as a rule and double the offset. Only a
+// row of the node's root, read at the same box as the block above's root, is held there: a part inside the node places itself.
+const PLACEMENT = /^(position|top|right|bottom|left|inset(-.+)?|transform|translate|z-index)$/;
+function heldByParent( { nodes, flat, rec, reads, r, db, snapshot, calFor } ) {
+	const prop = canonicalName( r.row.property );
+	if ( r.row.state || '' !== LOOSE( r.target.slot ) || ! PLACEMENT.test( prop ) ) {
+		return null;
+	}
+	const parent = nodes.find( ( n ) => n.index === rec.parent );
+	const root = parent?.targets?.find( ( t ) => '' === LOOSE( t.slot ) );
+	if ( ! root || ! oneElement( reads, root, r.target ) ) {
+		return null;
+	}
+	const cal = calFor( parent.name, parent );
+	if ( 'position' === prop ) {
+		const drawn = Object.entries( statedValues( r.row ) );
+		const paint = ( w ) => cal?.elements?.[ '' ]?.[ w ]?.position;
+		return drawn.length > 0 && drawn.every( ( [ w, v ] ) => paint( w ) === v ) ? { slot: '' } : null;
+	}
+	return heldAlongside( { cal, rec: parent, node: flat[ parent.index ], reads, r, db, snapshot } );
+}
+
 const rangeText = ( [ lo, hi ] ) => ( Infinity === hi ? ( 0 === lo ? 'every width' : `${ lo }px and up` ) : `${ lo }-${ hi - 1 }px` );
 
 // The padding sides of an element's border box, by the axis they take size from.
@@ -538,6 +564,14 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			if ( alongside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ alongside.attr } holds it on ${ alongside.slot }, which reads the same draft element at the same value` } );
 				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ r.target.slot || 'the root' } and ${ alongside.slot } read one draft element; ${ alongside.attr } holds it on ${ alongside.slot }, not written again on ${ r.target.slot || 'the root' }` );
+				continue;
+			}
+			// A placement row on the node's root that the block above it reads as the same draft element and already places: held there.
+			const above = heldByParent( { nodes, flat, rec, reads, r, db, snapshot, calFor } );
+			if ( above ) {
+				const parent = nodes.find( ( n ) => n.index === rec.parent );
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ above.attr ? `${ above.attr } holds it` : 'its look draws it' } on ${ parent.name }, whose root is this element: no rule on the part inside it` } );
+				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: this root and the root of ${ refOf( flat[ parent.index ] ) } ${ parent.name } read one draft element; ${ above.attr ? `${ above.attr } holds it there` : 'its look draws it there' }, not written again here` );
 				continue;
 			}
 			// A resting paint, box or type row on a part an inner part of the block reads as the same draft element: the inner part is

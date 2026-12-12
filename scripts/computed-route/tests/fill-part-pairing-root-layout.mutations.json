@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const gradient = 'background-image' === prop && /gradient\\(/.test( String( value ?? '' ) );",
+		"replace": "const gradient = true;",
+		"why": "every value would be exempt from the percentage guard (a width of 50% written)"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": " && placed.some( ( p ) => p.setting === r.attr_name && rowPaints( { css_property: p.props.join( ',' ) }, prop ) ) : ''",
+		"replace": " : ''",
+		"why": "a setting the record places nowhere at rest (a hover mode) would own the root's ground"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "if ( INHERITED.includes( prop ) && null !== slotOf( attr ) && ! targets.some(",
+		"replace": "if ( false && ! targets.some(",
+		"why": "a words setting read at the root would stay refused beside any other part"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "&& paintsProp( cal, rows, LOOSE( t.slot ), prop ) ) ) {",
+		"replace": "&& false ) ) {",
+		"why": "another words part with its own draft element would not stop the root's value being paired"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "&& ( paintedProps( c ).includes( prop ) || rows.some(",
+		"replace": "&& ( true || rows.some(",
+		"why": "a part with no value of the property of its own would count as holding one"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "if ( layerOverRoot( cal, slot ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the root's ring layer would count as a box in the flow"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "[ 'absolute', 'fixed' ].includes( paint?.position )",
+		"replace": "[ 'absolute', 'fixed', 'static' ].includes( paint?.position )",
+		"why": "an in-flow box would count as out of flow"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return tiers.length > 0 && tiers.every(",
+		"replace": "return tiers.length > 0 && tiers.some(",
+		"why": "a box absolute at only some widths would count as out of flow"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return has( 'position' ) && (",
+		"replace": "return true || (",
+		"why": "a root layer declaring no position and inset would count as drawn over the root"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const lifted = CHILD_LAYOUT.includes( prop );",
+		"replace": "const lifted = true;",
+		"why": "an absolute sibling would be ignored for a property that does not place children"
+	}
+]

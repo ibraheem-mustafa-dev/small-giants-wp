@@ -10,6 +10,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { openDb } from '../lib/db.mjs';
 import { unpairedPart, rootIsPart, partHome } from '../lib/fill-part-pairing.mjs';
+import { loadCalibration } from '../lib/cache.mjs';
+import { FIXTURE_RECORDS } from '../tools/record-fixtures.mjs';
 
 const db = openDb();
 const CAL = JSON.parse( fs.readFileSync( new URL( './fixtures/fill-part-pairing-root/calibration.json', import.meta.url ), 'utf8' ) );
@@ -59,11 +61,13 @@ test( 'negative control: a percentage, or a value read from another box, is refu
 	assert.match( ask( 'sgs/icon', 'iconColourGradient', 'stroke', 'rgb(255, 255, 255)', { readSlot: SVG } ), /^unpaired-part/, 'the glyph\'s stroke is not the shape\'s' );
 } );
 
-test( 'negative control: a part beside other things the block draws, or a root setting measured at the root, keeps the refusal', () => {
+test( 'negative control: a text part beside another text part with its own draft element, or a root setting measured at the root, keeps the refusal', () => {
 	for ( const [ attr, prop, value ] of [ [ 'titleFontSize', 'font-size', '15px' ], [ 'titleFontWeight', 'font-weight', '700' ], [ 'titleLineHeight', 'line-height', '18px' ] ] ) {
-		assert.match( ask( 'sgs/trust-bar', attr, prop, value ), /^unpaired-part/, `the title sits beside the badges: ${ attr }` );
+		const label = { id: '0:label', slot: '.sgs-trust-bar__badge:nth-of-type(1) > .sgs-trust-bar__label' };
+		assert.match( ask( 'sgs/trust-bar', attr, prop, value, { targets: [ ...ROOT, label ] } ), /^unpaired-part/, `the badge label has its own draft element, so the root's value is not the title's: ${ attr }` );
 	}
-	assert.match( ask( 'sgs/icon', 'iconColour', 'color', 'rgb(255, 255, 255)', { cal: withElements( 'sgs/icon', { '.sgs-icon__label': {} } ) } ), /^unpaired-part/, 'a label beside the shape' );
+	const labelled = { ...withElements( 'sgs/icon', { '.sgs-icon__label': {} } ), settings: { ...CAL[ 'sgs/icon' ].settings, labelColour: { slot: '.sgs-icon__label', property: 'color' } } };
+	assert.match( ask( 'sgs/icon', 'iconColour', 'color', 'rgb(255, 255, 255)', { cal: labelled, targets: [ ...ROOT, { id: '0:label', slot: '.sgs-icon__label' } ] } ), /^unpaired-part/, 'a label beside the shape that has its own draft element' );
 	assert.match( ask( 'sgs/hero', 'padding', 'padding-top', CONTACT[ 'padding-top' ], { cal: withSettings( 'sgs/hero', { contentPadding: { slot: '' } } ) } ), /^unpaired-part/, 'another setting paints the root\'s padding' );
 } );
 
@@ -148,4 +152,13 @@ test( 'guard: every block with a setting on the background layer prints it throu
 	const body = helper.slice( helper.indexOf( 'function sgs_block_background_layer_css(' ), helper.indexOf( 'return $css;', helper.indexOf( 'function sgs_block_background_layer_css(' ) ) );
 	assert.match( body, /\{\$selector\}\{position:relative;/, 'the root is positioned' );
 	assert.match( body, /\{\$after_selector\}\{content:\\"\\";position:absolute;inset:0;/, 'the layer is absolutely positioned at inset 0' );
+} );
+
+// A wrapper on the path from the root to a copy of the part (the icon's link around its shape) is no box beside the part: the record
+// measures `.sgs-icon__link` as well as `.sgs-icon__link > .sgs-icon__shape`, and a ground that is not inherited still reaches nesting.
+test( 'a wrapper on the path to a copy of the part is not beside it: the icon\'s gradient ground is the shape\'s (checked-in record)', () => {
+	const cal = loadCalibration( FIXTURE_RECORDS, 'sgs/icon', 'mamas-munches-redesign' );
+	assert.ok( Object.keys( cal.elements ).includes( '.sgs-icon__link' ), 'the record measures the link wrapper' );
+	assert.equal( ask( 'sgs/icon', 'backgroundColourGradient', 'background-image', 'linear-gradient(90deg, rgb(1, 2, 3) 0%, rgb(4, 5, 6) 100%)', { cal } ), null );
+	assert.match( ask( 'sgs/icon', 'backgroundColourGradient', 'background-image', 'linear-gradient(90deg, rgb(1, 2, 3) 0%, rgb(4, 5, 6) 100%)', { cal: withElements( 'sgs/icon', { '.sgs-icon__label': {} } ) } ), /^unpaired-part/, 'a label beside the shape is a box beside the part' );
 } );
