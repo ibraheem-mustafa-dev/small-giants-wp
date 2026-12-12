@@ -98,6 +98,11 @@ export function emitEntrance( base, decls, attrs, context ) {
 			decls[ tier ][ persp ] = css;
 		}
 	} );
+	// A stepped easing curve (`values.easingScope: 'step'`) is one curve per leg of the keyframes, not one for the
+	// whole run; the keyframes player reads the flag (the PHP emitter writes the same declaration).
+	if ( tiers.desktop.easingScope === 'step' ) {
+		decls.desktop[ ME_PREFIX + 'ease-scope' ] = 'step';
+	}
 	applyClipEdge( tiers, decls, context.report );
 	const keyframes = keyframesJson(
 		tiers.desktop.keyframes ?? null,

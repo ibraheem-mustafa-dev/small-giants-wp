@@ -72,6 +72,42 @@ describe( 'keyframes', () => {
 	} );
 } );
 
+describe( 'easing scope', () => {
+	const withFrames = () => {
+		const first = fade();
+		const layer = S.editField( first.layer, 'values.keyframes', [ { offset: 50, opacity: 0.5 } ] );
+		return { ...first.motion, elements: { root: { entrance: { base: layer } } } };
+	};
+
+	it( 'offers Whole run and Each step when the entrance has extra keyframes, and writes values.easingScope', async () => {
+		mount( { initial: withFrames() } );
+		expect( layerOf().values.easingScope ).toBeUndefined();
+		expect( radio( 'Each step' ) ).toBeTruthy();
+		expect( radio( 'Whole run' ) ).toBeTruthy();
+		await click( radio( 'Each step' ) );
+		expect( layerOf().values.easingScope ).toBe( 'step' );
+		expect( S.layerProblem( layerOf(), 'EntranceBase' ) ).toBeNull();
+		await click( radio( 'Whole run' ) );
+		expect( layerOf().values.easingScope ).toBe( 'run' );
+		expect( S.layerProblem( layerOf(), 'EntranceBase' ) ).toBeNull();
+	} );
+
+	it( 'shows the choice when only a Tablet keyframe list exists', () => {
+		global.__device = 'Tablet';
+		const first = fade();
+		const layer = S.editField( first.layer, 'devices.tablet.keyframes', [ { offset: 50 } ] );
+		mount( { initial: { ...first.motion, elements: { root: { entrance: { base: layer } } } } } );
+		expect( radio( 'Each step' ) ).toBeTruthy();
+	} );
+
+	it( 'leaves the choice out when the entrance has no extra keyframes', () => {
+		mount( { initial: fade().motion } );
+		expect( radio( 'Each step' ) ).toBeFalsy();
+		expect( radio( 'Whole run' ) ).toBeFalsy();
+		expect( layerOf().values.easingScope ).toBeUndefined();
+	} );
+} );
+
 describe( 'Fine-tune writes', () => {
 	it( 'adds a property with its from and to values, and removing it clears every tier', async () => {
 		const first = fade();

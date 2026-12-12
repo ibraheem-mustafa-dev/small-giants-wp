@@ -42,6 +42,19 @@ const TIER_NAMES = Object.freeze( {
 	mobile: __( 'Mobile', 'sgs-blocks' ),
 } );
 
+const EASING_SCOPE_OPTIONS = Object.freeze( [
+	{ value: 'run', label: __( 'Whole run', 'sgs-blocks' ) },
+	{ value: 'step', label: __( 'Each step', 'sgs-blocks' ) },
+] );
+
+// Whether the entrance has extra keyframes on any tier: only then do "the whole run" and "each step" differ.
+const hasExtraKeyframes = ( layer ) =>
+	[
+		layer.values?.keyframes,
+		layer.devices?.tablet?.keyframes,
+		layer.devices?.mobile?.keyframes,
+	].some( ( list ) => Array.isArray( list ) && list.length > 0 );
+
 const withoutUndefined = ( object ) =>
 	Object.fromEntries(
 		Object.entries( object ).filter(
@@ -330,6 +343,30 @@ export default function EntranceFineTune( { layer, tier, editor } ) {
 			/>
 			{ tier !== 'desktop' && isDesktopOnly( 'easing' ) && (
 				<AllDevicesNote />
+			) }
+			{ hasExtraKeyframes( layer ) && (
+				<>
+					<ChoiceAtom
+						label={ labelFor( 'easingScope' ) }
+						help={ __(
+							'Run shapes the whole animation with this curve. Step applies the curve to each step between keyframes.',
+							'sgs-blocks'
+						) }
+						fieldNode={ VALUES.easingScope }
+						value={ valueAtPath( layer, 'values.easingScope' ) }
+						presetValue={ stampedValue(
+							layer,
+							'values.easingScope'
+						) }
+						options={ EASING_SCOPE_OPTIONS }
+						onChange={ ( next ) =>
+							editor.edit( 'values.easingScope', next )
+						}
+					/>
+					{ tier !== 'desktop' && isDesktopOnly( 'easingScope' ) && (
+						<AllDevicesNote />
+					) }
+				</>
 			) }
 			{ layer.trigger === 'scroll' && (
 				<PerDeviceField

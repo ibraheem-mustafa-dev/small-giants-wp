@@ -2053,5 +2053,23 @@
 		],
 		"rootAttrs": {},
 		"losers": {}
+	},
+	{
+		"name": "stepped easing scope on keyframes",
+		"css": ".sgs-m-0123456789{--sgs-me-dur:600ms;--sgs-me-ease:ease-out;--sgs-me-ease-scope:step;--sgs-me-from-op:0;--sgs-me-from-ty:40px;}",
+		"plans": [
+			{
+				"target": "root",
+				"selector": ".sgs-m-0123456789",
+				"root": true,
+				"attrs": {
+					"data-sgs-me-keyframes": "[{\"offset\":0,\"--sgs-me-op\":\"0\",\"--sgs-me-ty\":\"40px\"},{\"offset\":0.6,\"--sgs-me-op\":\"1\",\"--sgs-me-ty\":\"-6px\"},{\"offset\":1,\"--sgs-me-op\":\"1\",\"--sgs-me-ty\":\"0px\"}]",
+					"data-sgs-me": "load translate opacity"
+				},
+				"entrance": true
+			}
+		],
+		"rootAttrs": {},
+		"losers": {}
 	}
 ]

@@ -3097,6 +3097,46 @@
 			},
 			"root": ".sgs-m-0123456789",
 			"context": {}
+		},
+		{
+			"name": "stepped easing scope on keyframes",
+			"block": "sgs/hero",
+			"motion": {
+				"v": 1,
+				"elements": {
+					"root": {
+						"entrance": {
+							"base": {
+								"trigger": "load",
+								"values": {
+									"easing": "ease-out",
+									"easingScope": "step",
+									"keyframes": [
+										{
+											"offset": 0,
+											"opacity": 0,
+											"translateY": 40
+										},
+										{
+											"offset": 60,
+											"opacity": 1,
+											"translateY": -6
+										},
+										{
+											"offset": 100,
+											"opacity": 1,
+											"translateY": 0
+										}
+									],
+									"duration": 600
+								}
+							}
+						}
+					}
+				}
+			},
+			"root": ".sgs-m-0123456789",
+			"context": {}
 		}
 	]
 }
