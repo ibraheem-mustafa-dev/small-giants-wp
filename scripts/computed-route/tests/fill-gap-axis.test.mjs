@@ -78,6 +78,12 @@ test( 'a reading without the direction or the wrap is judged as painting (nothin
 	assert.equal( gapPaintsNothing( 'row-gap', {}, { layoutDisplay: 'flex', layoutChildren: 3 } ), null );
 	assert.equal( gapPaintsNothing( 'row-gap', { 'flex-direction': 'row' }, { layoutDisplay: 'flex', layoutChildren: 3 } ), null );
 	assert.equal( gapPaintsNothing( 'column-gap', { 'flex-wrap': 'nowrap' }, { layoutDisplay: 'flex', layoutChildren: 3 } ), null );
+	// A line count of 1 alone does not make a gap inert: the axis the gap is on is unknown without the direction, and a read
+	// without the wrap says nothing of how the items break into lines.
+	const one = { layoutDisplay: 'flex', layoutChildren: 3, layoutLines: 1 };
+	assert.equal( gapPaintsNothing( 'row-gap', {}, one ), null, 'neither read, one line counted' );
+	assert.equal( gapPaintsNothing( 'row-gap', { 'flex-direction': 'row' }, one ), null, 'no wrap read, one line counted' );
+	assert.equal( gapPaintsNothing( 'row-gap', { 'flex-wrap': 'wrap' }, one ), null, 'no direction read, one line counted' );
 } );
 
 test( 'a grid\'s gaps are still judged by its tracks, whatever its flex properties read', () => {
