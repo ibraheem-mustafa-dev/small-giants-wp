@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-inline-box.mjs", "find": "( INLINE_LEVEL.test( String( given[ w ] ?? '' ).trim() ) || keyword[ w ] )", "replace": "INLINE_LEVEL.test( String( given[ w ] ?? '' ).trim() )", "why": "a box declared a content-size width is judged by the display Fill measured, which a flex column blockifies" },
+	{ "file": "lib/fill-inline-box.mjs", "find": "INLINE_LEVEL.test( String( d.display ?? '' ).trim() ) && CONTENT_WIDTH.test", "replace": "CONTENT_WIDTH.test", "why": "a flex box declared max-content (a marquee track) is taken for an inline box" },
+	{ "file": "lib/fill-inline-box.mjs", "find": "const CONTENT_WIDTH = /^(?:fit-content|max-content)$/;", "replace": "const CONTENT_WIDTH = /^(?:fit-content)$/;", "why": "a declared max-content width is not a content-size signal" },
+	{ "file": "lib/fill-inline-box.mjs", "find": "? words[ 0 ] : 'fit-content';", "replace": "? 'fit-content' : 'fit-content';", "why": "a declared max-content is asked of the width setting as fit-content" }
+]

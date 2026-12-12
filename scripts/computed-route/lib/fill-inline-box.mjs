@@ -11,6 +11,9 @@
 // with its child sizing's content size where it offers one (`sgsChildSizing` fit, which prints `width: fit-content`:
 // includes/child-sizing.php::child_sizing_flex_declarations), per device: the record cannot predict that value's width
 // (FR-48-76), so the resolver never offers it.
+// The box is the draft's own declaration, not the display Fill measured: a draft box declared `display: inline-block` with
+// `width: fit-content` or `max-content` inside a flex column is blockified (its computed display is `block`), so the display row
+// carries `block` and the declared pair is the signal that the box shrinks to its content.
 import { defaultPaint } from './resolve.mjs';
 import { WIDTHS, TIER_OF, rowValues, rectAt, reresolve, commit } from './fill-regap.mjs';
 import { CONTENT_SIZE } from './fill-parent-item.mjs';
@@ -21,8 +24,22 @@ import { blockSchema } from './resolve.mjs';
 export const INLINE_LEVEL = /^(?:inline-block|inline-flex|inline-grid|inline-table)$/;
 const BLOCK_LEVEL = /^(?:block|flex|grid|flow-root|table)$/;
 const NO_WIDTH = new Set( [ '', 'auto', 'fit-content', 'max-content', 'min-content' ] );
+const CONTENT_WIDTH = /^(?:fit-content|max-content)$/;
 const CENTRE_TOLERANCE = 1.5;
 const MIN_OFFSET = 2;
+
+// The widths among `widths` at which the draft declares the element an inline-level box with a content-size width keyword:
+// { width: the keyword } per width. A flex or grid box declaring the keyword (a marquee track) is not an inline box.
+export function declaredInlineBox( { reads, target, widths } ) {
+	const found = {};
+	for ( const w of widths ) {
+		const d = reads.declared?.[ w ]?.[ target.id ];
+		if ( d && INLINE_LEVEL.test( String( d.display ?? '' ).trim() ) && CONTENT_WIDTH.test( String( d.width ?? '' ).trim() ) ) {
+			found[ w ] = String( d.width ).trim();
+		}
+	}
+	return found;
+}
 
 // The nearest ancestor node with a measured box (a node with no draft element is read through).
 export function parentTarget( { nodes, rec } ) {
@@ -115,7 +132,8 @@ export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
 		return null;
 	}
 	const given = rowValues( row, reads, target );
-	const widths = WIDTHS.filter( ( w ) => INLINE_LEVEL.test( String( given[ w ] ?? '' ).trim() ) && rectAt( reads, target, w ) );
+	const keyword = declaredInlineBox( { reads, target, widths: WIDTHS } );
+	const widths = WIDTHS.filter( ( w ) => ( INLINE_LEVEL.test( String( given[ w ] ?? '' ).trim() ) || keyword[ w ] ) && rectAt( reads, target, w ) );
 	if ( ! widths.length ) {
 		return null;
 	}
@@ -135,17 +153,19 @@ export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
 	if ( lost ) {
 		return { raise: `inline-box: the draft centres its box at ${ centred.join( ', ' ) } and ${ rec.name } holds no ${ lost.prop } auto (${ lost.res.gap ?? 'gap' }: ${ lost.res.detail ?? '' }), so the shrunk box would sit at the left edge; a framework setting is needed` };
 	}
-	let size = ask( 'width', widths, 'fit-content' );
-	let by = 'width fit-content';
+	const words = [ ...new Set( widths.map( ( w ) => keyword[ w ] ).filter( Boolean ) ) ];
+	const sized = 1 === words.length && widths.every( ( w ) => keyword[ w ] ) ? words[ 0 ] : 'fit-content';
+	let size = ask( 'width', widths, sized );
+	let by = `width ${ sized }`;
 	if ( ! held( size ) ) {
 		const fit = contentSizing( { db: ctx.db, block: rec.name, held: node.attributes?.[ SIZING ], widths } );
 		if ( fit.raise ) {
 			return { raise: `inline-box: ${ rec.name } has no width setting that prints fit-content (${ size.gap ?? 'gap' }: ${ size.detail ?? '' }) and ${ fit.raise }, so the box keeps the block's full width` };
 		}
 		size = { status: 'written', writes: [ { attr: SIZING, value: fit.value } ], included: Object.fromEntries( widths.map( ( w ) => [ w, row.value ] ) ) };
-		by = `${ SIZING } ${ JSON.stringify( fit.value ) } (width fit-content)`;
+		by = `${ SIZING } ${ JSON.stringify( fit.value ) } (width ${ sized })`;
 	}
-	[ { prop: 'width', res: size }, ...sides ].forEach( ( { prop, res } ) => 'written' === res.status && commit( out, { rec, node, row, prop, res, how: 'dimension', note: `the draft's ${ row.value } box shrinks to its content` } ) );
-	out.notes.push( `${ row.node } ${ rec.name } display ${ row.value }: ${ by }${ centred.length ? ` and ${ centredBy } at ${ centred.join( ', ' ) } (the draft centres the box in its parent)` : '' }` );
+	[ { prop: 'width', res: size }, ...sides ].forEach( ( { prop, res } ) => 'written' === res.status && commit( out, { rec, node, row, prop, res, how: 'dimension', note: `the draft's ${ Object.keys( keyword ).length ? 'inline-level' : row.value } box shrinks to its content` } ) );
+	out.notes.push( `${ row.node } ${ rec.name } display ${ row.value }${ Object.keys( keyword ).length ? ` (declared inline-level, width ${ sized })` : '' }: ${ by }${ centred.length ? ` and ${ centredBy } at ${ centred.join( ', ' ) } (the draft centres the box in its parent)` : '' }` );
 	return { answered: widths };
 }
