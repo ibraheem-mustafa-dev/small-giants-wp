@@ -55,7 +55,7 @@
 	},
 	{
 		"file": "lib/fill-dimensions.mjs",
-		"find": "result = hit ? inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) : null;",
+		"find": "result = enters ? inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) : null;",
 		"replace": "result = null;",
 		"why": "the dimension pass never calls the inline-box rule"
 	},
