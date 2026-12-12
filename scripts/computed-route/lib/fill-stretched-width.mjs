@@ -24,8 +24,59 @@ export const CONTENT_WIDTH = /^(?:fit|max|min)-content(?:\(.*\))?$/;
 // A width the draft's code leaves to the layout.
 export const LEFT_TO_LAYOUT = /^(?:|auto|normal|stretch)$/;
 
+// A block-level draft link whose text sits left, centre or right, in a block the framework lays out as a flex box that
+// centres its content (`sgs/button`). `text-align` places nothing inside a flex box, so the draft's alignment is written
+// through the block's content-alignment setting (the root setting that paints `justify-content`, found by the resolver) at
+// the widths the draft is drawn at, beside the text alignment. It applies where the draft root is `display: block` at every
+// drawn width and the block's own root paints a flex display; a draft that is itself a flex box places its content with its
+// own `justify-content`, which the layout rows answer.
+const TEXT_TO_JUSTIFY = { left: 'flex-start', start: 'flex-start', center: 'center', right: 'flex-end', end: 'flex-end' };
+const FLEX_DISPLAY = /^(?:inline-)?flex$/;
+
+// Whether the skeleton already holds a different value in one of the settings a resolution would write.
+function holdsOther( node, res ) {
+	return res.writes.some( ( w ) => ! w.unit && undefined !== node.attributes?.[ w.attr ] && JSON.stringify( node.attributes[ w.attr ] ) !== JSON.stringify( w.value ) );
+}
+
+export function placeBlockLinkAlign( st, rec, ref, cal ) {
+	const root = rec.targets.find( ( t ) => '' === t.slot );
+	if ( ! st.db || ! root ) {
+		return [];
+	}
+	const drawn = WIDTHS.filter( ( w ) => {
+		const snap = st.reads.widths?.[ w ]?.[ root.id ];
+		return snap && ! snap.missing && Number.isFinite( snap.rect?.w );
+	} );
+	if ( ! drawn.length ) {
+		return [];
+	}
+	const read = ( w, prop ) => String( st.reads.widths[ w ][ root.id ].styles?.[ prop ] ?? '' ).trim();
+	const draft = {};
+	for ( const w of drawn ) {
+		const justify = TEXT_TO_JUSTIFY[ read( w, 'text-align' ) ];
+		if ( 'block' !== read( w, 'display' ) || ! FLEX_DISPLAY.test( String( defaultPaint( cal, '', w, 'display' ) ?? '' ).trim() ) || ! justify ) {
+			return [];
+		}
+		draft[ w ] = justify;
+	}
+	const res = resolveProperty( { node: st.flat[ rec.index ], block: rec.name, prop: 'justify-content', draft, baseline: ( slot, w ) => defaultPaint( cal, slot, w, 'justify-content' ) ?? 'normal', slots: [ '' ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps } );
+	if ( 'written' !== res.status ) {
+		return [];
+	}
+	const node = st.flat[ rec.index ];
+	if ( holdsOther( node, res ) ) {
+		return [];
+	}
+	apply( st, rec, ref, root, 'justify-content', { ...res, how: 'block-link-align', answers: drawn }, '' );
+	return res.writes.map( ( w ) => w.attr );
+}
+
 // Fill's pass for one node. st: Fill's state (lib/fill-resolve-state.mjs::makeState). Returns the settings judged.
 export function placeStretched( st, rec, ref, cal ) {
+	return [ ...stretchWidth( st, rec, ref, cal ), ...placeBlockLinkAlign( st, rec, ref, cal ) ];
+}
+
+function stretchWidth( st, rec, ref, cal ) {
 	const root = rec.targets.find( ( t ) => '' === t.slot );
 	if ( ! st.db || ! root || null === rec.parent || undefined === rec.parent ) {
 		return [];
@@ -47,7 +98,7 @@ export function placeStretched( st, rec, ref, cal ) {
 	if ( 'written' === res.status ) {
 		// A width setting the skeleton already holds is the proposal's decision, never written over.
 		const node = st.flat[ rec.index ];
-		if ( res.writes.some( ( w ) => ! w.unit && undefined !== node.attributes?.[ w.attr ] && JSON.stringify( node.attributes[ w.attr ] ) !== JSON.stringify( w.value ) ) ) {
+		if ( holdsOther( node, res ) ) {
 			return [];
 		}
 		apply( st, rec, ref, root, 'width', { ...res, how: 'stretched-fill', answers: drawn }, '' );

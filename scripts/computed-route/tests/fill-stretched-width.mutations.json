@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/fill-stretched-width.mjs",
-		"find": "if ( res.writes.some( ( w ) => ! w.unit && undefined !== node.attributes?.[ w.attr ] && JSON.stringify( node.attributes[ w.attr ] ) !== JSON.stringify( w.value ) ) ) {",
-		"replace": "if ( false ) {",
+		"find": "return res.writes.some( ( w ) => ! w.unit && undefined !== node.attributes?.[ w.attr ] && JSON.stringify( node.attributes[ w.attr ] ) !== JSON.stringify( w.value ) );",
+		"replace": "return false;",
 		"why": "a width the skeleton holds is overwritten"
 	},
 	{
