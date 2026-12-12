@@ -50,8 +50,10 @@ export const FLEX_SIZE_PROPS = [ 'flex-basis' ];
 // draft that declares one is still resolved through its declarations (lib/fill-resolve-element.mjs::fillElement). A background's
 // size is read for the residual Custom CSS writer, which will not write a background image whose size the draft sets
 // (lib/fill-residual-css.mjs): the image alone would fill the box. A transition's property list is read with the background size
-// to tell a link's growing underline (`linkUnderline: sweep`, lib/fill-underline-sweep.mjs) from a static gradient.
-export const TIE_PROPS = [ 'background-clip', 'background-size', 'transition-property' ];
+// to tell a link's growing underline (`linkUnderline: sweep`, lib/fill-underline-sweep.mjs) from a static gradient. A grid's row
+// tracks are read so lib/fill-prop.mjs::gapPaintsNothing can tell a grid of one row, whose row gap paints nothing, from one of
+// several (the column tracks are read as a compared property).
+export const TIE_PROPS = [ 'background-clip', 'background-size', 'transition-property', 'grid-template-rows' ];
 export const PROPS = [ ...new Set( [ ...DEFAULT_PROPS, ...REF_PROPS, ...SIDE_STYLES, ...FLEX_ITEM_PROPS, ...FLEX_SIZE_PROPS, ...TIE_PROPS ] ) ].filter( ( p ) => ! /^(animation-|icon-)/.test( p ) && 'gap' !== p );
 
 // Playwright, from the route's own pinned install (scripts/computed-route/node_modules, FR-48-75).

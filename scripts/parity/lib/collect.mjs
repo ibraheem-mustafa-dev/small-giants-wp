@@ -155,7 +155,7 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	// Layout properties come from the element laying out the children (paint.mjs::LAYOUT_PROPS, layoutElement); a flex
 	// or grid gap of `normal`, and any gap of an element not laying out with flex or grid (block flow ignores it), reads
 	// as the 0 it paints.
-	const LAYOUT = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'justify-content', 'align-items' ];
+	const LAYOUT = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'grid-template-rows', 'justify-content', 'align-items' ];
 	const layoutEl = layoutElement( el );
 	const lcs = getComputedStyle( layoutEl );
 	let layoutKey = null;
@@ -171,6 +171,7 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	// computed-route lib/fill-prop.mjs::gapPaintsNothing judge a gap by it.
 	let layoutChildren = 0;
 	let inText = false;
+	const itemBoxes = [];
 	const layerItem = ( e, ps ) => {
 		const s = getComputedStyle( e, ps );
 		return ! [ 'none', 'normal', '' ].includes( s.content.trim() ) && 'none' !== s.display && ! /absolute|fixed/.test( s.position );
@@ -189,6 +190,7 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 			} else if ( 1 === k.nodeType && k.getClientRects().length && 'none' !== getComputedStyle( k ).display && ! /absolute|fixed/.test( getComputedStyle( k ).position ) ) {
 				layoutChildren += 1;
 				inText = false;
+				itemBoxes.push( k.getBoundingClientRect() );
 			}
 		}
 		if ( layerItem( box, '::after' ) ) {
@@ -197,6 +199,27 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 		}
 	};
 	countItems( layoutEl );
+	// The flex lines the layout element's items fall on (`layoutLines`, a flex container only): a nowrap container has one, and a
+	// wrapping one has as many as its items' cross-axis extents (the top and bottom of a row's items, the left and right of a
+	// column's) form separate bands. computed-route lib/fill-prop.mjs::gapPaintsNothing judges a cross-axis gap by it.
+	let layoutLines = null;
+	if ( /(^|-)flex$/.test( lcs.display ) ) {
+		const across = /^column/.test( lcs.flexDirection ) ? [ 'left', 'right' ] : [ 'top', 'bottom' ];
+		let end = -Infinity;
+		layoutLines = 0;
+		if ( 'nowrap' === lcs.flexWrap ) {
+			layoutLines = Math.min( 1, itemBoxes.length );
+		} else {
+			itemBoxes.slice().sort( ( a, b ) => a[ across[ 0 ] ] - b[ across[ 0 ] ] ).forEach( ( b ) => {
+				if ( b[ across[ 0 ] ] >= end - 0.5 ) {
+					layoutLines += 1;
+					end = b[ across[ 1 ] ];
+				} else {
+					end = Math.max( end, b[ across[ 1 ] ] );
+				}
+			} );
+		}
+	}
 	// What a box shows when it paints nothing (`passThrough`, GAP-CHECKLIST 31): `paints` when it paints a ground, image,
 	// border, shadow, outline, filter, mask, clip-path, legacy `clip` (other than auto) or ::before/::after layer, clips (overflow not visible, paint
 	// containment), is translucent (opacity below 1) or blends (mix-blend-mode not normal), or is a media or control
@@ -568,6 +591,7 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 		pseudo,
 		layoutDisplay: lcs.display,
 		layoutChildren,
+		...( null === layoutLines ? {} : { layoutLines } ),
 		// The draft runtime's key of the element that lays the children out (tplKeyOf), when it is a stamped draft element: Solve
 		// compares a layout row's draft with the live part only where this is the element the origin map names for that part.
 		...( layoutKey ? { layoutKey } : {} ),

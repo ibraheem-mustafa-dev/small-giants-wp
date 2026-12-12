@@ -256,9 +256,21 @@ export function gapPaintsNothing( prop, styles, snap ) {
 		const multicol = 'row-gap' !== prop && ( isSet( styles[ 'column-count' ] ) || isSet( styles[ 'column-width' ] ) );
 		return multicol ? null : `${ prop } on a ${ display } box, which lays out no flex or grid items`;
 	}
+	// A flex container's main-axis gap separates its items wherever there are two or more, and is left to Fill's spacing
+	// ownership (lib/fill-spacing.mjs, which reads the rendered gaps between the children). Its cross-axis gap (the row gap of a
+	// row, the column gap of a column) separates flex lines, so it paints nothing while the items sit on one line: always for
+	// nowrap, and for a wrapping container where the read counted a single line (`layoutLines`, parity/lib/collect.mjs; a
+	// reading without the count is judged as painting).
+	if ( ! grid && ( 'row-gap' === prop || 'column-gap' === prop ) && undefined !== styles[ 'flex-direction' ] && undefined !== styles[ 'flex-wrap' ] ) {
+		const column = /^column/.test( styles[ 'flex-direction' ] );
+		const cross = column ? 'column-gap' === prop : 'row-gap' === prop;
+		const oneLine = 'nowrap' === styles[ 'flex-wrap' ] || 1 >= ( snap?.layoutLines ?? Infinity );
+		if ( cross && oneLine ) {
+			return `${ prop } on a single-line flex ${ column ? 'column' : 'row' }, where it is the cross-axis gap between flex lines and there is only one line`;
+		}
+	}
 	// A grid whose resolved track list (the computed grid-template-rows or -columns, implicit tracks included) holds one track
-	// has no second track on that axis to separate. (A flex container's gaps are left to Fill's spacing ownership,
-	// lib/fill-spacing.mjs, which reads the rendered gaps between the children.)
+	// has no second track on that axis to separate.
 	const axis = { 'row-gap': 'grid-template-rows', 'column-gap': 'grid-template-columns' }[ prop ];
 	if ( grid && axis && 1 === trackCount( styles[ axis ] ) ) {
 		return `${ prop } on a grid with one ${ 'row-gap' === prop ? 'row' : 'column' } track (${ styles[ axis ] }), which has no second track to separate`;

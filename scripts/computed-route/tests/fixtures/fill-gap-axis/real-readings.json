@@ -1,0 +1,143 @@
+{
+	"_about": "Layout-element readings copied (trimmed to the gap-relevant fields) from the clones' parity draft caches: indusFaqGroup is the FAQ group grid of the Indus faqs page (row gap 16, column gap 36/44/72), indusAboutButtons the button pair of the Indus about page, mamasFooterRow a Mama's footer row, eyeTrustBar the Eye Care header trust bar.",
+	"indusFaqGroup": [
+		{
+			"width": 375,
+			"layoutDisplay": "grid",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "nowrap",
+				"grid-template-columns": "335px",
+				"row-gap": "16px",
+				"column-gap": "36px"
+			}
+		},
+		{
+			"width": 768,
+			"layoutDisplay": "grid",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "nowrap",
+				"grid-template-columns": "704px",
+				"row-gap": "16px",
+				"column-gap": "44px"
+			}
+		},
+		{
+			"width": 1440,
+			"layoutDisplay": "grid",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "nowrap",
+				"grid-template-columns": "496.391px 671.609px",
+				"row-gap": "16px",
+				"column-gap": "72px"
+			}
+		}
+	],
+	"indusAboutButtons": [
+		{
+			"width": 375,
+			"layoutDisplay": "flex",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "wrap",
+				"grid-template-columns": "none",
+				"row-gap": "14px",
+				"column-gap": "22px"
+			}
+		},
+		{
+			"width": 768,
+			"layoutDisplay": "flex",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "wrap",
+				"grid-template-columns": "none",
+				"row-gap": "14px",
+				"column-gap": "22px"
+			}
+		},
+		{
+			"width": 1440,
+			"layoutDisplay": "flex",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "wrap",
+				"grid-template-columns": "none",
+				"row-gap": "14px",
+				"column-gap": "22px"
+			}
+		}
+	],
+	"mamasFooterRow": [
+		{
+			"width": 375,
+			"layoutDisplay": "flex",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "wrap",
+				"grid-template-columns": "none",
+				"row-gap": "12px",
+				"column-gap": "24px"
+			}
+		},
+		{
+			"width": 768,
+			"layoutDisplay": "flex",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "wrap",
+				"grid-template-columns": "none",
+				"row-gap": "12px",
+				"column-gap": "24px"
+			}
+		},
+		{
+			"width": 1440,
+			"layoutDisplay": "flex",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "wrap",
+				"grid-template-columns": "none",
+				"row-gap": "12px",
+				"column-gap": "24px"
+			}
+		}
+	],
+	"eyeTrustBar": [
+		{
+			"width": 768,
+			"layoutDisplay": "flex",
+			"layoutChildren": 2,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "nowrap",
+				"grid-template-columns": "none",
+				"row-gap": "6px",
+				"column-gap": "32px"
+			}
+		},
+		{
+			"width": 1440,
+			"layoutDisplay": "flex",
+			"layoutChildren": 4,
+			"styles": {
+				"flex-direction": "row",
+				"flex-wrap": "nowrap",
+				"grid-template-columns": "none",
+				"row-gap": "6px",
+				"column-gap": "32px"
+			}
+		}
+	]
+}

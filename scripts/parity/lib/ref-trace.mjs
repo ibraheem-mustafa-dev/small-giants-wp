@@ -95,7 +95,7 @@ export const DECO_CARRIED = [ 'text-decoration-line', 'text-decoration-color', '
 export const PAINT_CARRIED = [ 'background-color', 'background-image', 'border-radius', 'box-shadow', 'border-top-width', 'border-top-style', 'border-top-color', 'border-bottom-width', 'border-bottom-color', 'border-left-width', 'border-right-width', 'border-left-color', 'border-right-color' ];
 
 // The properties collectPair reads from the element laying out the children (paint.mjs::LAYOUT_PROPS).
-export const LAYOUT_CARRIED = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'justify-content', 'align-items' ];
+export const LAYOUT_CARRIED = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'grid-template-rows', 'justify-content', 'align-items' ];
 
 // Node side: stamps ref, block and path on one pair's rows from the live snapshot's trace. Text properties (at rest and
 // on hover: hoverStyles reads colour from the same carrier) take the text path; underline properties the path of the

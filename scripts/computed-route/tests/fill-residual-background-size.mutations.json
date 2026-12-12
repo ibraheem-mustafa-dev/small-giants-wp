@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-read.mjs",
-		"find": "export const TIE_PROPS = [ 'background-clip', 'background-size', 'transition-property' ];",
-		"replace": "export const TIE_PROPS = [ 'background-clip', 'transition-property' ];",
+		"find": "export const TIE_PROPS = [ 'background-clip', 'background-size', 'transition-property', 'grid-template-rows' ];",
+		"replace": "export const TIE_PROPS = [ 'background-clip', 'transition-property', 'grid-template-rows' ];",
 		"why": "the size is not read"
 	}
 ]

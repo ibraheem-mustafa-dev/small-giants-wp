@@ -120,9 +120,10 @@ test( 'MUST FAIL WITHOUT THE ONE-TRACK GAP RULE: a grid row gap with one resolve
 	assert.match( gapPaintsNothing( 'column-gap', { 'grid-template-rows': '120px 80px 60px', 'grid-template-columns': '300px' }, snap( 3 ) ), /one column track/ );
 } );
 
-test( 'negative control: a grid of two rows keeps its row gap; a flex container is left to spacing ownership', () => {
+test( 'negative control: a grid of two rows keeps its row gap; a flex container main-axis gap is left to spacing ownership', () => {
 	const snap = ( display, n = 4 ) => ( { layoutDisplay: display, layoutChildren: n } );
 	assert.equal( gapPaintsNothing( 'row-gap', { 'grid-template-rows': '120px 80px', 'grid-template-columns': '100px 300px' }, snap( 'grid' ) ), null );
 	assert.equal( gapPaintsNothing( 'column-gap', { 'grid-template-rows': '120px', 'grid-template-columns': '100px 300px' }, snap( 'grid', 2 ) ), null );
-	assert.equal( gapPaintsNothing( 'row-gap', { 'flex-direction': 'row', 'flex-wrap': 'nowrap' }, snap( 'flex' ) ), null );
+	assert.equal( gapPaintsNothing( 'column-gap', { 'flex-direction': 'row', 'flex-wrap': 'nowrap' }, snap( 'flex' ) ), null );
+	assert.equal( gapPaintsNothing( 'row-gap', { 'flex-direction': 'column', 'flex-wrap': 'nowrap' }, snap( 'flex' ) ), null );
 } );

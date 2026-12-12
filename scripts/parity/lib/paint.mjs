@@ -4,7 +4,7 @@
 import { tplKeyOf } from './collect.mjs';
 
 // Properties read from the element that lays out the pair's children (layoutElement), not the pair's element.
-export const LAYOUT_PROPS = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'justify-content', 'align-items' ];
+export const LAYOUT_PROPS = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'grid-template-rows', 'justify-content', 'align-items' ];
 
 // Whether a layout or display row means anything. A pair's snapshot carries its layout element's display and its count
 // of in-flow rendered items (collect.mjs::collectPair, layoutDisplay and layoutChildren). A gap compares where at least
@@ -16,7 +16,7 @@ export const LAYOUT_PROPS = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex
 // the same, and the children's flow rows judge where the children sit. A display row between two block-level values
 // is the same judgement (the box sits in the flow the same way).
 const GAPS = [ 'gap', 'row-gap', 'column-gap' ];
-const MODEL = { 'grid-template-columns': /grid$/, 'flex-wrap': /flex$/, 'flex-direction': /flex$/ };
+const MODEL = { 'grid-template-columns': /grid$/, 'grid-template-rows': /grid$/, 'flex-wrap': /flex$/, 'flex-direction': /flex$/ };
 const BLOCK_LEVEL = new Set( [ 'block', 'flow-root', 'flex', 'grid', 'list-item' ] );
 export function layoutComparable( prop, d, l ) {
 	if ( 'display' === prop ) {
