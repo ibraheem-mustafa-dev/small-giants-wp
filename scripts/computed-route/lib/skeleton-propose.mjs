@@ -209,6 +209,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		return null;
 	};
 
+	// A part an absorbed element stands for, once: the drawer's close is named by its top row and again by its own rule.
+	const pendPart = ( p ) => partPending.some( ( q ) => q.e === p.e && q.into === p.into && q.part === p.part ) || partPending.push( p );
+
 	function buildNode( e, parentBlock ) {
 		// The header row of a pinned track (its counter, bar and hint) is drawn by the track's block (rules.pinnedPanelRow).
 		const panel = panelRows.get( e.key );
@@ -259,18 +262,24 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		}
 		if ( 'absorbed' === r.action ) {
 			record( e, r );
-			absorbSubtree( e, { block: 'the element before it', key: r.into }, r.reason, r.rule );
+			absorbSubtree( e, { block: 'the element before it', key: r.into }, r.reason, r.rule, null, null, r.keep ?? [] );
 			// An absorbed element that is one of the absorbing block's own parts (the drawer's opener, the navigation's burger)
 			// becomes the node's slot for that part once the block's node exists.
 			// A rule that absorbs a holder of several parts (the drawer's top row) names each part and the roles the draft does not draw
 			// (`parts`, `absentParts`): the holder's part reads its sub-parts at those elements, never at whichever child comes first.
 			if ( r.parts ) {
 				const roles = [ ...r.parts.slice( 1 ).map( ( x ) => ( { part: x.part, element: m.byKey[ x.key ] } ) ), ...( r.absentParts || [] ).map( ( part ) => ( { part, element: null } ) ) ];
-				r.parts.forEach( ( x, i ) => partPending.push( { e: m.byKey[ x.key ], into: r.into, part: x.part, named: 0 === i ? roles : undefined } ) );
+				r.parts.forEach( ( x, i ) => pendPart( { e: m.byKey[ x.key ], into: r.into, part: x.part, named: 0 === i ? roles : undefined } ) );
 			} else {
-				R[ r.rule ]?.part && partPending.push( { e, into: r.into, part: R[ r.rule ].part } );
+				R[ r.rule ]?.part && pendPart( { e, into: r.into, part: R[ r.rule ].part } );
 			}
-			return null;
+			// A child the rule keeps (`keep`: the drawer's top-row wrapper of icons beside the close) is no part of the absorbing
+			// block: its wrapper is unwrapped and what it holds is built in the absorbing row's place.
+			return ( r.keep ?? [] ).flatMap( ( key ) => {
+				const run = m.byKey[ key ];
+				record( run, { action: 'unwrap', rule: r.rule, source: `rule ${ r.rule }`, reason: `the wrapper of the icon run beside the drawer's own close: ${ R[ r.rule ].reason }`, confidence: 1, candidates: [] } );
+				return buildChildren( run, parentBlock );
+			} );
 		}
 		const top = r.candidates[ 0 ];
 		if ( ! top ) {

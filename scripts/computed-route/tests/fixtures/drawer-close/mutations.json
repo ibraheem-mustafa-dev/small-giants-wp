@@ -49,20 +49,20 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "if ( 1 !== closes.length || logos.length > 1 || closes.length + logos.length !== kids.length ) {",
-		"replace": "if ( logos.length > 1 || closes.length + logos.length !== kids.length ) {",
+		"find": "if ( ! close || logos.length > 1 || runs.length > 1 || direct.length + logos.length + runs.length !== kids.length ) {",
+		"replace": "if ( logos.length > 1 || runs.length > 1 || direct.length + logos.length + runs.length !== kids.length ) {",
 		"why": "a row with no close is taken for the top row (and the verdict reads a close that is not there)"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "if ( 1 !== closes.length || logos.length > 1 || closes.length + logos.length !== kids.length ) {",
-		"replace": "if ( 1 !== closes.length || closes.length + logos.length !== kids.length ) {",
+		"find": "if ( ! close || logos.length > 1 || runs.length > 1 || direct.length + logos.length + runs.length !== kids.length ) {",
+		"replace": "if ( ! close || runs.length > 1 || direct.length + logos.length + runs.length !== kids.length ) {",
 		"why": "two logos in the row are one logo"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "if ( 1 !== closes.length || logos.length > 1 || closes.length + logos.length !== kids.length ) {",
-		"replace": "if ( 1 !== closes.length || logos.length > 1 ) {",
+		"find": "if ( ! close || logos.length > 1 || runs.length > 1 || direct.length + logos.length + runs.length !== kids.length ) {",
+		"replace": "if ( ! close || logos.length > 1 || runs.length > 1 ) {",
 		"why": "a row with a heading or a button beside the close and logo is the block's top row, and the heading is lost"
 	},
 	{

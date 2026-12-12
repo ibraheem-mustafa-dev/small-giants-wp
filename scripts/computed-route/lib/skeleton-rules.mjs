@@ -1371,10 +1371,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return Object.values( view.surfaces ).some( ( s ) => 'drawer' === s.kind && opensOn( s, keys ) );
 	};
 	// The drawer's top row (rules.drawerTopRow): a direct child of the surface root that holds nothing but the drawer's own close
-	// control (closesDrawer) and, beside it, a logo (itself, or alone inside a link). The block draws that row itself (its chrome:
-	// logo, then close), so the draft's row is the block's chrome part and its two children are the block's close and logo parts:
-	// a row that held anything else (a heading, a button, a search) stays a container beside the block's own row. The verdict names
-	// the parts it stands for (`parts`, the row first) and the roles the draft does not draw (`absentParts`).
+	// control (closesDrawer), beside it a logo (itself, or alone inside a link) and a run of icon-only links that share a plain
+	// wrapper with the close (a phone and mail icon, then the close, on the row's right). The block draws that row itself (its
+	// chrome: logo, then close), so the draft's row is the block's chrome part and its close and logo are the block's close and
+	// logo parts; the icon run is no part of the block's own row: its wrapper is unwrapped (`keep`) and the links stay the drawer
+	// body's icon group (rules.drawerIconRun). A row that held anything else (a heading, a button, a search, a wrapper that
+	// paints) stays a container beside the block's own row. The verdict names the parts it stands for (`parts`, the row first) and
+	// the roles the draft does not draw (`absentParts`).
 	const drawerTopRow = ( e ) => {
 		const D = R.drawerTopRow;
 		if ( ! D || 'drawer' !== surface.kind || e === m.root || e.parentKey !== m.root.key ) {
@@ -1382,16 +1385,43 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		}
 		const kids = m.blockKids( e );
 		const logoOf = ( k ) => ( logoish( k ) ? k : ( 'a' === k.tag && 1 === m.blockKids( k ).length && logoish( m.blockKids( k )[ 0 ] ) ? m.blockKids( k )[ 0 ] : null ) );
-		const closes = kids.filter( closesDrawer );
+		// A plain wrapper (no words, paints only its layout) whose children, through further plain wrappers, are the drawer's close
+		// and icon-only links: { close, icons } or null.
+		const runOf = ( k ) => {
+			const looks = Object.keys( paintsBox( k, { declared: declared( k ), parent: m.byKey[ k.parentKey ] ?? null, children: m.kids( k ).length, uaPadding: m.uaPadding } ) );
+			if ( ! [ 'div', 'span' ].includes( k.tag ) || m.words( k ) || looks.some( ( l ) => 'layout' !== l ) || ! m.blockKids( k ).length ) {
+				return null;
+			}
+			const found = { close: [], icons: [] };
+			for ( const c of m.blockKids( k ) ) {
+				if ( closesDrawer( c ) ) {
+					found.close.push( c );
+				} else if ( panel.siteInfoBrand( c ) ) {
+					found.icons.push( c );
+				} else {
+					const inner = runOf( c );
+					if ( ! inner ) {
+						return null;
+					}
+					found.close.push( ...inner.close );
+					found.icons.push( ...inner.icons );
+				}
+			}
+			return found;
+		};
+		const direct = kids.filter( closesDrawer );
 		const logos = kids.map( logoOf ).filter( Boolean );
-		if ( 1 !== closes.length || logos.length > 1 || closes.length + logos.length !== kids.length ) {
+		const runs = kids.map( ( k ) => [ k, runOf( k ) ] ).filter( ( [ , r ] ) => r );
+		const close = 1 === direct.length ? direct[ 0 ] : 1 === runs.length && ! direct.length && 1 === runs[ 0 ][ 1 ].close.length ? runs[ 0 ][ 1 ].close[ 0 ] : null;
+		if ( ! close || logos.length > 1 || runs.length > 1 || direct.length + logos.length + runs.length !== kids.length ) {
 			return null;
 		}
 		return v( 'drawerTopRow', {
 			action: 'absorbed',
 			into: m.root.key,
-			parts: [ { key: e.key, part: D.part }, { key: closes[ 0 ].key, part: D.roles.close }, ...( logos.length ? [ { key: logos[ 0 ].key, part: D.roles.logo } ] : [] ) ],
+			parts: [ { key: e.key, part: D.part }, { key: close.key, part: D.roles.close }, ...( logos.length ? [ { key: logos[ 0 ].key, part: D.roles.logo } ] : [] ) ],
 			absentParts: [ ...( logos.length ? [] : [ D.roles.logo ] ), D.roles.slot ],
+			...( runs.length ? { keep: [ runs[ 0 ][ 0 ].key ] } : {} ),
 		} );
 	};
 	// A button or link that opens a drawer surface: its click handler writes a state key one of the drawer's surfaces.json

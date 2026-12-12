@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( ! [ 'div', 'span' ].includes( k.tag ) || m.words( k ) || looks.some( ( l ) => 'layout' !== l ) || ! m.blockKids( k ).length ) {",
+		"replace": "if ( ! [ 'div', 'span' ].includes( k.tag ) || m.words( k ) || ! m.blockKids( k ).length ) {",
+		"why": "a run wrapper that paints a box of its own is looked through"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "} else if ( panel.siteInfoBrand( c ) ) {",
+		"replace": "} else if ( true ) {",
+		"why": "any child of the run wrapper (a heading) counts as an icon link"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const close = 1 === direct.length ? direct[ 0 ] : 1 === runs.length && ! direct.length && 1 === runs[ 0 ][ 1 ].close.length ? runs[ 0 ][ 1 ].close[ 0 ] : null;",
+		"replace": "const close = direct[ 0 ] ?? runs[ 0 ]?.[ 1 ].close[ 0 ] ?? null;",
+		"why": "a row with two closes is matched on the first"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "...( runs.length ? { keep: [ runs[ 0 ][ 0 ].key ] } : {} ),",
+		"replace": "",
+		"why": "the icon run is absorbed with the row and its icons are lost"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const pendPart = ( p ) => partPending.some( ( q ) => q.e === p.e && q.into === p.into && q.part === p.part ) || partPending.push( p );",
+		"replace": "const pendPart = ( p ) => partPending.push( p );",
+		"why": "the close is read twice, by the row and by its own rule"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( ! close || logos.length > 1 || runs.length > 1 || direct.length + logos.length + runs.length !== kids.length ) {",
+		"replace": "if ( ! close || logos.length > 1 || runs.length > 1 ) {",
+		"why": "a row with an extra child (a heading) is matched anyway"
+	}
+]

@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "R[ r.rule ]?.part && partPending.push(",
-		"replace": "false && partPending.push(",
+		"find": "R[ r.rule ]?.part && pendPart(",
+		"replace": "false && pendPart(",
 		"why": "an absorbed part element is never queued, so the nav gets no burger slot"
 	},
 	{
