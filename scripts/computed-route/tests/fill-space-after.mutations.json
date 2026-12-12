@@ -12,6 +12,6 @@
 	{"file": "lib/fill-skeleton.mjs", "find": "finder: node.draftSpaceAfter, scoped: true,", "replace": "finder: node.draftSpaceAfter, scoped: false,", "why": "the wrapper would be marked as the block's own scope"},
 	{"file": "lib/fill-skeleton.mjs", "find": "'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody',", "replace": "'draftBandWrappers', 'draftFormBody',", "why": "the key would be written into the block tree"},
 	{"file": "lib/fill-skeleton.mjs", "find": "if ( undefined !== node.draftSpaceAfter && ( undefined === node.draftRef || finderProblem( node.draftSpaceAfter ) ) ) {", "replace": "if ( false ) {", "why": "a space-after finder on a node with no draftRef would pass"},
-	{"file": "lib/ledger-pairs.mjs", "find": " || SPACE_AFTER_SLOT === t.slot || HOST_GRID_SLOT === t.slot || HOST_MEDIA_SLOT === t.slot ) {", "replace": " ) {", "why": "the ledger would pair a live element at a slot that is no selector"},
+	{"file": "lib/ledger-pairs.mjs", "find": " || SPACE_AFTER_SLOT === t.slot || HOST_GRID_SLOT === t.slot || HOST_MEDIA_SLOT === t.slot || REVEAL_IMAGE_SLOT === t.slot ) {", "replace": " ) {", "why": "the ledger would pair a live element at a slot that is no selector"},
 	{"file": "lib/skeleton-paint-conservation.mjs", "find": "'loopCell', 'draftSpaceAfter', 'draftHostWrappers' ].includes( k )", "replace": "'loopCell' ].includes( k )", "why": "paint conservation would count the wrapper's paint as read"}
 ]

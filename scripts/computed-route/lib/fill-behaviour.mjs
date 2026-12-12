@@ -210,7 +210,7 @@ export function sharedLayerRow( id, effect, p ) {
 // One node target's behaviours. `items`: [ { r, b } ]; `finish( effect, id )` writes and checks one effect (writeEffect,
 // preset, token snapping); `written` maps a record id to where its layer went (a control's target); `controls` collects
 // the controls for the second pass. Pushes to out.writes, out.unmapped, out.notes and out.site.
-export function applyBehaviours( { items, n, target, doc, pending, written, controls, out, where, flat, finish, mdb, hasAttr = declaredAttr } ) {
+export function applyBehaviours( { items, n, target, doc, pending, written, controls, out, where, flat, finish, revealImage = () => null, mdb, hasAttr = declaredAttr } ) {
 	const note = ( id, text ) => out.notes.push( { ...where, text: `${ id }: ${ text }` } );
 	const refuse = ( id, reason ) => out.unmapped.push( { ...where, property: 'motion', value: id, reason } );
 	for ( const { r, b } of items ) {
@@ -241,8 +241,13 @@ export function applyBehaviours( { items, n, target, doc, pending, written, cont
 		} else {
 			// A value the recogniser could not read from the draft (a tilt's largest angle, glare cards that disagree) is a
 			// named row; the effect is still written with the values it could read.
-			( b.unread || [] ).forEach( ( u ) => refuse( r.id, `${ u.field }: ${ u.reason }` ) );
-			for ( const e of b.effects ) {
+			// The reveal's picture (lib/fill-reveal-image.mjs): the attachment the media map holds for what the draft draws in it is the cursor
+			// field's Image value; when none can be written the row names why instead of the generic unread reason.
+			const picture = ( b.unread || [] ).some( ( u ) => 'image' === u.field ) ? revealImage() : null;
+			( b.unread || [] ).filter( ( u ) => ! ( 'image' === u.field && picture ) ).forEach( ( u ) => refuse( r.id, `${ u.field }: ${ u.reason }` ) );
+			picture?.reason && refuse( r.id, `image: ${ picture.reason }` );
+			for ( const e0 of b.effects ) {
+				const e = picture?.id && 'cursor-field' === e0.effect ? { ...e0, values: { ...e0.values, image: picture.id } } : e0;
 				const id = `${ e.effect }-${ layerCount( doc.elements[ target ], e.effect, 'hover' === e.panel ) + 1 }`;
 				const w = finish( e, id );
 				if ( w.refused ) {

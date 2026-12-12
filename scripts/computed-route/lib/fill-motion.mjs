@@ -5,6 +5,7 @@
 // when lib/motion-validate.mjs passes the whole document. The entrances sampled at 375, 768 and 1440
 // (lib/fill-entrance.mjs) are the render check: a width whose measured delay or duration differs from the code by more
 // than one sampling step writes that tier's value, and the difference is reported.
+import { revealImageFor } from './fill-reveal-image.mjs';
 import { stateMotionRecords, withRestPadding, withStateHover } from './fill-state-motion.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { classify } from './motion-layers.mjs';
@@ -329,7 +330,7 @@ export function sameTriggerResolved( records ) {
 // lib/motion-effects.mjs::loadEffectOffers; stateVocab: the `states` table rows that give the words meaning "open"
 // (default: the framework DB's); inventory: the surface's skeleton inventory, whose elements are the ones a behaviour may be
 // adopted from (adoptDrawnBehaviours). Returns { writes, unmapped, notes } in the shapes fill-resolve.mjs uses.
-export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null } ) {
+export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, revealImages = new Map(), media = {} } ) {
 	const out = { writes: [], unmapped: [], notes: [], site: [], handover: [] };
 	// The settings Fill measured from the draft's render (`fillWrites`: Fill's writes so far), which a settings behaviour keeps
 	// (lib/fill-behaviour.mjs::applySettings): the slider's visible-card count (lib/fill-visible-count.mjs).
@@ -526,7 +527,7 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			}
 			const behaviours = own.map( ( r ) => idx.found.find( ( x ) => x.r === r ) ).filter( Boolean );
 			if ( behaviours.length ) {
-				applyBehaviours( { items: behaviours, n, target, doc, pending, written, controls, out, where, flat, finish: ( e, id ) => finishedEffect( e, { block: n.name, target, mdb, schema, offers, ctx, id } ), mdb, hasAttr } );
+				applyBehaviours( { items: behaviours, n, target, doc, pending, written, controls, out, where, flat, finish: ( e, id ) => finishedEffect( e, { block: n.name, target, mdb, schema, offers, ctx, id } ), revealImage: () => revealImageFor( revealImages.get( n.index ), media ), mdb, hasAttr } );
 			}
 		}
 		flush();

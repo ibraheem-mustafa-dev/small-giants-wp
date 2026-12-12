@@ -12,5 +12,5 @@
 	{"file": "lib/fill-host-wrappers.mjs", "find": "undefined === declared?.[ partId ]?.[ p ] &&", "replace": "", "why": "a box size the media part declares itself would be replaced by the wrapper's"},
 	{"file": "lib/fill-host-wrappers.mjs", "find": "\t\trec.targets = rec.targets.filter( ( t ) => ! [ HOST_GRID_SLOT, HOST_MEDIA_SLOT ].includes( t.slot ) );\n", "replace": "", "why": "the wrapper targets would reach the resolver as unmapped elements"},
 	{"file": "lib/skeleton-paint-conservation.mjs", "find": "'draftSpaceAfter', 'draftHostWrappers' ].includes( k )", "replace": "'draftSpaceAfter' ].includes( k )", "why": "paint conservation would count the wrappers' paint as read"},
-	{"file": "lib/ledger-pairs.mjs", "find": "|| HOST_GRID_SLOT === t.slot || HOST_MEDIA_SLOT === t.slot ) {", "replace": ") {", "why": "the ledger would pair a live element at a slot that is no selector"}
+	{"file": "lib/ledger-pairs.mjs", "find": "|| HOST_GRID_SLOT === t.slot || HOST_MEDIA_SLOT === t.slot || REVEAL_IMAGE_SLOT === t.slot ) {", "replace": ") {", "why": "the ledger would pair a live element at a slot that is no selector"}
 ]

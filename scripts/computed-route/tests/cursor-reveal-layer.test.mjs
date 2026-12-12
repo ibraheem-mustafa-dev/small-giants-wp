@@ -9,7 +9,16 @@ import { N, run, find } from './fixtures/skeleton-widgets/build.mjs';
 import { recogniseBehaviour } from '../lib/motion-behaviours.mjs';
 import { peekReveals } from '../lib/skeleton-peek-layer.mjs';
 import { peekParts } from '../lib/motion-peek-parts.mjs';
+import { REVEAL_IMAGE_SLOT } from '../lib/fill-skeleton.mjs';
+import { takeRevealImages } from '../lib/fill-reveal-image.mjs';
+import { motionWrites } from '../lib/fill-motion.mjs';
+import { openDb } from '../lib/db.mjs';
+import { motionDb } from '../lib/motion-db.mjs';
+import { loadMotionSchema } from '../lib/motion-schema.mjs';
+import { motionFixtureDb } from './fixtures/motion-fixture-db.mjs';
 
+const schema = loadMotionSchema();
+const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/container': [] } ) ) );
 const fixture = ( name ) => JSON.parse( fs.readFileSync( new URL( `./fixtures/peek-reveal/${ name }-records.json`, import.meta.url ), 'utf8' ) );
 const PEEK = {
 	id: 'J-50', name: 'peek reveal', mechanism: 'js-style-write', status: 'active',
@@ -113,4 +122,71 @@ test( 'controls: Mama\'s and Eye Care\'s real motion records and data-hook eleme
 		assert.equal( found.size, 0, `${ client } has no reveal pieces` );
 		assert.ok( f.records.length > 0 && Object.keys( f.elements ).length > 0, `${ client } fixture holds real records and hook elements` );
 	}
+} );
+
+// (The pointer handler is two records, J-43 and J-44, that each state the one effect: a row is listed once.)
+// The reveal's picture: the skeleton names the layer's picture element on the card, Fill reads it as a target of its own, and the card's
+// cursor field writes the attachment the media map holds for what the draft draws there (the draft's run-time stock preview of the slot).
+test( 'the card node names the layer\'s picture element as its reveal image slot, and the layer and its image stay absorbed', () => {
+	const r = run( card(), 'class Component {}', { animations: { records: [ PEEK ] } } );
+	const [ node ] = where( r, 'Root/2#0' );
+	assert.deepEqual( node.draftSlots?.[ REVEAL_IMAGE_SLOT ], { tpl: 'Root/6#0' } );
+	assert.equal( where( r, 'Root/6#0' ).length, 0, 'the picture is no block of its own' );
+} );
+
+test( 'control: with a client decision for the layer the card names no reveal image slot', () => {
+	const r = run( card(), 'class Component {}', { animations: { records: [ PEEK ] }, clientDecisions: { surfaces: { fixture: { 'Root/5#0': { block: 'sgs/container' } } } } } );
+	const [ node ] = where( r, 'Root/2#0' );
+	assert.equal( node.draftSlots?.[ REVEAL_IMAGE_SLOT ], undefined );
+} );
+
+const P = 'Indus Foods Website v2/';
+const STOCK = 'https://images.unsplash.com/photo-1581600140682-d4e68c8cde32?w=900&q=80&auto=format&fit=crop';
+const mediaMap = JSON.parse( fs.readFileSync( new URL( './fixtures/peek-reveal/indus-media-map.json', import.meta.url ), 'utf8' ) );
+const indusNode = { index: 0, name: 'sgs/container', targets: [ { id: '0:', slot: '', finder: { tpl: `${ P }481#0` } }, { id: `0:${ REVEAL_IMAGE_SLOT }`, slot: REVEAL_IMAGE_SLOT, finder: { tpl: `${ P }496#0` }, scoped: true } ] };
+const readsOf = ( picture ) => ( { widths: { 1440: { '0:': { styles: {} }, [ `0:${ REVEAL_IMAGE_SLOT }` ]: picture }, 375: { [ `0:${ REVEAL_IMAGE_SLOT }` ]: picture } }, declared: { 1440: { [ `0:${ REVEAL_IMAGE_SLOT }` ]: {} } } } );
+const indusMotion = ( revealImages, media ) => {
+	const f = fixture( 'indus' );
+	const css = [ '[data-peek]:hover{--pr:90px;--pk:1}', '[data-peek-layer]{clip-path:circle(var(--pr,0px) at var(--mx,50%) var(--my,50%));transition:clip-path .4s cubic-bezier(.16,.84,.32,1);}' ];
+	const nodes = [ structuredClone( indusNode ) ];
+	nodes[ 0 ].targets = nodes[ 0 ].targets.filter( ( t ) => ! t.slot );
+	const flat = [ { name: 'sgs/container', attributes: {}, ref: 'r0' } ];
+	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records: f.records, mdb, schema, rawSnapshot: { settings: { custom: {} } }, template: { elements: f.elements }, draftCss: css, revealImages, media } );
+	return { out, doc: out.writes.find( ( w ) => 'sgsMotion' === w.attr )?.after ?? null, rows: [ ...new Set( out.unmapped.map( ( u ) => u.reason ) ) ] };
+};
+
+test( 'Indus range card (real records and template): the reveal picture the draft draws is read off the card and the cursor field writes its attachment', () => {
+	const reads = readsOf( { media: [ { tag: 'img', src: STOCK } ] } );
+	const nodes = [ structuredClone( indusNode ) ];
+	const taken = takeRevealImages( reads, nodes );
+	assert.deepEqual( [ ...taken.images ], [ [ 0, { src: STOCK } ] ] );
+	assert.deepEqual( nodes[ 0 ].targets.map( ( t ) => t.slot ), [ '' ], 'the read is no target of the resolver' );
+	assert.equal( reads.widths[ 1440 ][ `0:${ REVEAL_IMAGE_SLOT }` ], undefined );
+	assert.equal( reads.declared[ 1440 ][ `0:${ REVEAL_IMAGE_SLOT }` ], undefined );
+	const { doc, rows } = indusMotion( taken.images, { map: mediaMap, site: 'indus-test' } );
+	const layer = doc.elements.root.effects.find( ( l ) => 'cursor-field' === l.effect );
+	assert.equal( layer.values.image, 250, 'the attachment of the stock preview the draft paints' );
+	assert.equal( layer.values.field, 'image-reveal' );
+	assert.deepEqual( rows.filter( ( r ) => /image/.test( r ) ), [], 'no unread row for the image' );
+} );
+
+test( 'a reveal picture the media map does not hold is a named row naming the file, and no image is written', () => {
+	const { doc, rows } = indusMotion( new Map( [ [ 0, { src: 'https://images.unsplash.com/photo-1111111111111-aaaaaaaaaaaa?w=900' } ] ] ), { map: mediaMap, site: 'indus-test' } );
+	assert.equal( doc.elements.root.effects.find( ( l ) => 'cursor-field' === l.effect ).values.image, undefined );
+	assert.equal( rows.filter( ( r ) => /^image: .*not in the media map/.test( r ) ).length, 1, rows.join( ' | ' ) );
+} );
+
+test( 'a reveal picture drawn with no address is a named row (a placeholder the client fills later), and no image is written', () => {
+	const reads = readsOf( { media: [], emptyPictures: [ { id: 'range-shan-0', placeholder: 'Photo: Recipe mixes' } ] } );
+	const taken = takeRevealImages( reads, [ structuredClone( indusNode ) ] );
+	assert.deepEqual( taken.images.get( 0 ), { empty: true, placeholder: 'Photo: Recipe mixes' } );
+	const { doc, rows } = indusMotion( taken.images, { map: mediaMap, site: 'indus-test' } );
+	assert.equal( doc.elements.root.effects.find( ( l ) => 'cursor-field' === l.effect ).values.image, undefined );
+	assert.equal( rows.filter( ( r ) => /^image: .*no address.*Photo: Recipe mixes/.test( r ) ).length, 1, rows.join( ' | ' ) );
+} );
+
+test( 'control: a card that reads no reveal picture keeps the effect\'s unread image row (no media is consulted)', () => {
+	const { doc, rows } = indusMotion( new Map(), { map: mediaMap, site: 'indus-test' } );
+	assert.equal( doc.elements.root.effects.find( ( l ) => 'cursor-field' === l.effect ).values.image, undefined );
+	assert.equal( rows.filter( ( r ) => /^image: the reveal's image is the draft's image/.test( r ) ).length, 1, rows.join( ' | ' ) );
 } );

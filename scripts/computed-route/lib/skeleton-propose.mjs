@@ -7,7 +7,7 @@
 // (lib/skeleton-write-record.mjs), the units and their nodes (lib/skeleton-write-units.mjs), one element's settings
 // (lib/skeleton-write-content.mjs) and the header and footer rows (lib/skeleton-write-slots.mjs); this file builds the
 // tree from them and assembles the proposal.
-import { skeletonProblems, expandSiteInfoRows, dropRefusedLayers } from './fill-skeleton.mjs';
+import { skeletonProblems, expandSiteInfoRows, dropRefusedLayers, REVEAL_IMAGE_SLOT } from './fill-skeleton.mjs';
 import { lintSkeleton } from '../lint.mjs';
 import { inventoryModel } from './skeleton-model.mjs';
 import { listArrangement } from './skeleton-arrangement.mjs';
@@ -198,6 +198,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	const panelOfTrack = new Map( [ ...panelRows.values() ].map( ( p ) => [ p.track.key, p ] ) );
 	// The layer and ring of a pointer-tracked image reveal, by template key (lib/skeleton-peek-layer.mjs, `rules.cursorRevealLayer`): the card's cursor-field effect draws them.
 	const reveals = R.cursorRevealLayer ? peekReveals( { records: animations?.records || [], factRecord } ) : new Map();
+	// The layers absorbed into a card, each with the card and the layer's image: { layer, card, image: { key, id } | null }.
+	const revealLayers = [];
 	const revealHost = ( x, host ) => {
 		for ( let up = m.byKey[ x.parentKey ]; up; up = m.byKey[ up.parentKey ] ) {
 			if ( tplOf( up ) === host ) {
@@ -220,6 +222,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const reveal = reveals.get( tplOf( e ) );
 		const card = reveal && 'client decision' !== overrides( e, m.words( e ) )?.source ? revealHost( e, reveal.host ) : null;
 		if ( card ) {
+			revealLayers.push( { layer: e, card, image: reveal.image } );
 			const why = R.cursorRevealLayer.reason;
 			record( e, { action: 'absorbed', reason: `drawn by the cursor field of ${ card.key }: ${ why }`, source: 'rule cursorRevealLayer', rule: 'cursorRevealLayer', confidence: 1, candidates: [], into: card.key } );
 			absorbSubtree( e, { block: 'the card whose cursor field draws it', key: card.key }, why, 'cursorRevealLayer' );
@@ -766,6 +769,16 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// node, the card as their host.
 	const unread = conservationRows( { inventory, proposal: { rows }, skeleton, view, calibration } ).rows.filter( ( x ) => 'host-unread' === x.class && x.host );
 	const refNodes = nodesByRef( skeleton );
+	// The picture a card's reveal layer draws is read from the draft element (the card's REVEAL_IMAGE_SLOT), so Fill writes its attachment to the cursor field's Image setting.
+	for ( const { layer, card, image } of revealLayers ) {
+		const node = refNodes.get( card.key );
+		const within = ( x ) => [ x, ...m.kids( x ).flatMap( within ) ];
+		const picture = image ? within( layer ).find( ( x ) => tplOf( x ) === image.key ) : null;
+		if ( node?.draftRef && picture && ! node.draftSlots?.[ REVEAL_IMAGE_SLOT ] ) {
+			node.draftSlots = { ...node.draftSlots, [ REVEAL_IMAGE_SLOT ]: finder( picture ) };
+			rowOf[ card.key ] && ( rowOf[ card.key ].slots = { ...rowOf[ card.key ].slots, [ REVEAL_IMAGE_SLOT ]: finder( picture ) } );
+		}
+	}
 	// The field each draft element prints, which tells a block's words parts apart (lib/skeleton-part-content.mjs).
 	const fieldOf = ( e ) => printedField( view.entry( e )?.template, e.key );
 	const pairProblems = [];

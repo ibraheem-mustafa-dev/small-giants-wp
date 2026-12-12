@@ -1,0 +1,22 @@
+{
+	"_doc": "A trimmed copy of the Indus media map (sites/indus-foods/build/media-map.json): the stock preview the draft paints in the range card's reveal image slot range-shan-0 (lib/media-stock.mjs).",
+	"sites": {
+		"indus-test": {
+			"files": [
+				{
+					"asset": "https://images.unsplash.com/photo-1581600140682-d4e68c8cde32",
+					"source": "https://images.unsplash.com/photo-1581600140682-d4e68c8cde32?w=1600&q=80&auto=format&fit=crop",
+					"sha256": "e30858829b8c0b192f618cdb79f999f63eb0f4013b9be51189190a76a6ee02d2",
+					"id": 250,
+					"url": "https://lavender-dinosaur-183533.hostingersite.com/wp-content/uploads/2026/10/stock-1581600140682-d4e68c8cde32.jpg",
+					"storedSha256": "17e6d675357ad7f60f1d1f0a738a55138fb5913d37cb55b4501bb2321e5e6d1e",
+					"stock": true,
+					"paintedAt": [
+						"Indus Foods Website v2.dc.html:1414",
+						"Indus Foods Website v2.dc.html:1417"
+					]
+				}
+			]
+		}
+	}
+}

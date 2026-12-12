@@ -58,5 +58,65 @@
 		"find": "const image = parts?.image ? {",
 		"replace": "const image = false ? {",
 		"why": "the layer's image is neither written nor named as unread"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "if ( node?.draftRef && picture && ! node.draftSlots?.[ REVEAL_IMAGE_SLOT ] ) {",
+		"replace": "if ( false ) {",
+		"why": "the card never names the layer's picture, so Fill never reads it"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const picture = image ? within( layer ).find( ( x ) => tplOf( x ) === image.key ) : null;",
+		"replace": "const picture = image ? within( layer )[ 0 ] : null;",
+		"why": "the layer itself, not its picture, is named"
+	},
+	{
+		"file": "lib/fill-reveal-image.mjs",
+		"find": "images.set( rec.index, src ? { src } : { empty: true, placeholder } );",
+		"replace": "images.set( rec.index, { empty: true, placeholder } );",
+		"why": "a picture the draft draws is held as an empty placeholder"
+	},
+	{
+		"file": "lib/fill-reveal-image.mjs",
+		"find": "rec.targets = rec.targets.filter( ( x ) => x !== t );",
+		"replace": "",
+		"why": "the reveal read stays a target of the resolver"
+	},
+	{
+		"file": "lib/fill-reveal-image.mjs",
+		"find": "reads.widths[ w ] && delete reads.widths[ w ][ t.id ];",
+		"replace": "",
+		"why": "the reveal read stays among the node's reads"
+	},
+	{
+		"file": "lib/fill-reveal-image.mjs",
+		"find": "return got.hit ? { id: got.hit.id } : { reason: got.reason };",
+		"replace": "return { id: got.hit?.id ?? 0 };",
+		"why": "an attachment not in the media map is written as 0"
+	},
+	{
+		"file": "lib/fill-reveal-image.mjs",
+		"find": "if ( read.empty ) {",
+		"replace": "if ( false ) {",
+		"why": "a placeholder the draft draws empty is resolved as an address"
+	},
+	{
+		"file": "lib/fill-behaviour.mjs",
+		"find": "const e = picture?.id && 'cursor-field' === e0.effect ? { ...e0, values: { ...e0.values, image: picture.id } } : e0;",
+		"replace": "const e = e0;",
+		"why": "the attachment is never written to the effect"
+	},
+	{
+		"file": "lib/fill-behaviour.mjs",
+		"find": "picture?.reason && refuse( r.id, `image: ${ picture.reason }` );",
+		"replace": "",
+		"why": "a picture that cannot be written leaves no row saying why"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "revealImage: () => revealImageFor( revealImages.get( n.index ), media ),",
+		"replace": "",
+		"why": "the effect writer is never told the card's reveal picture"
 	}
 ]

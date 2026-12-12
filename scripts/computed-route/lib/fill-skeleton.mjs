@@ -45,6 +45,9 @@ export const SPACE_AFTER_SLOT = '>space-after';
 // folded into the hero's own layout and media reads before anything is resolved (lib/fill-host-wrappers.mjs).
 export const HOST_GRID_SLOT = '>host-grid';
 export const HOST_MEDIA_SLOT = '>host-media';
+// The slot name of the picture a card's cursor-field image reveal draws (lib/skeleton-peek-layer.mjs): read as a target of its own, its
+// picture handed to the card's cursor-field effect as its Image setting (lib/fill-reveal-image.mjs). No setting is calibrated at it.
+export const REVEAL_IMAGE_SLOT = '>reveal-image';
 
 // The attribute Fill puts on a node's draft element while its slots resolve (scopeSelector names it).
 export const SCOPE_ATTR = 'data-fill-scope';

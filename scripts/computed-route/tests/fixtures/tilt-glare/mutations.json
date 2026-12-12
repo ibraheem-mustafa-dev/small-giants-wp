@@ -145,7 +145,7 @@
 	},
 	{
 		"file": "lib/fill-behaviour.mjs",
-		"find": "( b.unread || [] ).forEach( ( u ) => refuse( r.id, `${ u.field }: ${ u.reason }` ) );",
+		"find": "( b.unread || [] ).filter( ( u ) => ! ( 'image' === u.field && picture ) ).forEach( ( u ) => refuse( r.id, `${ u.field }: ${ u.reason }` ) );",
 		"replace": "",
 		"why": "a value the recogniser could not read would be dropped silently by Fill"
 	}

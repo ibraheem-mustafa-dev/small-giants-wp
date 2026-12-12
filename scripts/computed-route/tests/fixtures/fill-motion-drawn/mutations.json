@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "fill.mjs",
-		"find": "cssEffects: customCssEffectIds( intakeData ), inventory } );",
-		"replace": "cssEffects: customCssEffectIds( intakeData ) } );",
+		"find": "origin: reads.origin }, inventory } );",
+		"replace": "origin: reads.origin } } );",
 		"why": "the motion pass would get no inventory and adopt nothing"
 	},
 	{
