@@ -58,9 +58,12 @@ export function contentWidth( st, rec ) {
 	} ) ?? 1440;
 }
 
+// The characters a draft draws an icon with when it draws no svg: arrows, geometric shapes (carets), the symbol and dingbat blocks (stars, ticks, phone sign), emoji.
+const TEXT_GLYPH = /[\u2190-\u21FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\u{1F300}-\u{1FAFF}]/gu;
+
 // The draft's evidence that a block's own glyph is absent: a presence path that is an inline svg or holds one (the icon a
 // business line or a list item draws beside its words), named by no target of the node, is false when the draft's own element
-// holds no glyph at any width it is drawn at. An icon the draft draws beside the element, as a block of its own, is not this
+// holds no glyph (an inline svg or a text character of TEXT_GLYPH in its words) at any width it is drawn at. An icon the draft draws beside the element, as a block of its own, is not this
 // block's icon. Paths a target names keep their own evidence. cal: the block's calibration; readAt( target, width ): a read.
 // others: the root targets of the surface's other nodes. A root element the node shares with other nodes (a menu half read at
 // the group that also holds the phone, account and bag blocks) holds their glyphs too: the glyphs of the outermost other nodes
@@ -69,6 +72,9 @@ export function contentWidth( st, rec ) {
 // and bag) has no root target: the glyphs it holds are those of the elements its slots read (each less the other nodes' glyphs inside it),
 // summed, and a slot read with no glyph count gives no evidence.
 export function glyphEvidence( { cal, targets = [], readAt = () => null, others = [] } ) {
+	// A glyph the draft draws as a text character (a star, a tick, an arrow, a caret, a phone sign, an emoji) is the icon too:
+	// the element's words hold it, and no svg does.
+	const textGlyphs = ( s ) => ( String( s?.words ?? '' ).match( TEXT_GLYPH ) || [] ).length;
 	const root = targets.find( ( t ) => '' === ( t.slot ?? '' ) );
 	const inside = ( a, b ) => a && b && a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
 	const sameElement = ( t, of ) => null != of.finder && JSON.stringify( t.finder ?? null ) === JSON.stringify( of.finder );
@@ -83,7 +89,8 @@ export function glyphEvidence( { cal, targets = [], readAt = () => null, others 
 		}
 		const kids = others.filter( ( t ) => ! sameElement( t, target ) ).map( ( t ) => readAt( t, w ) ).filter( ( k ) => k && ! k.missing && Number.isInteger( k.glyphs ) && k.rect && inside( k.rect, s.rect ) );
 		const outer = kids.filter( ( k ) => ! kids.some( ( o ) => o !== k && inside( k.rect, o.rect ) && ! inside( o.rect, k.rect ) ) );
-		return { ...s, glyphs: s.glyphs - outer.reduce( ( n, k ) => n + k.glyphs, 0 ) };
+		const held = ( k ) => k.glyphs + textGlyphs( k );
+		return { ...s, glyphs: held( s ) - outer.reduce( ( n, k ) => n + held( k ), 0 ) };
 	};
 	const slots = targets.filter( ( t ) => '' !== ( t.slot ?? '' ) );
 	const own = ( w ) => {

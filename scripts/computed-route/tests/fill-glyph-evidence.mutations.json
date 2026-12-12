@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "return { ...s, glyphs: s.glyphs - outer.reduce( ( n, k ) => n + k.glyphs, 0 ) };",
+		"find": "return { ...s, glyphs: held( s ) - outer.reduce( ( n, k ) => n + held( k ), 0 ) };",
 		"replace": "return s;",
 		"why": "the other blocks' glyphs inside a shared root count as the node's own"
 	},
