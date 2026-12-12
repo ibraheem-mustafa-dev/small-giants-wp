@@ -498,6 +498,11 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				st.out.fluid.push( { node: ref, slot, prop, clamp: res.fluid.clamp, written: res.fluid.accepted ? 'clamp' : 'per-tier', reason: res.fluid.declared ? 'the code declares it as one value and calibration lists its form among the forms the setting takes: held as that one value' : res.fluid.accepted ? 'every sample lies on one line and calibration lists clamp among the setting\'s forms' : `${ attrs.join( ', ' ) } accepts no clamp() (calibration forms): per-tier values from 375, 768 and 1440` } );
 			}
 		}
+		// The text colour the element shows, for the properties that follow it (currentColor) and are resolved after it here.
+		if ( ! layer && 'color' === prop ) {
+			const own = baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] );
+			( st.shownColour ??= new Map() ).set( `${ rec.index }|${ target.slot }`, Object.fromEntries( Object.keys( draft ).map( ( w ) => [ Number( w ), 'gap' === res.status ? own( target.slot, Number( w ) ) : draft[ w ] ] ) ) );
+		}
 		// What the element shows from here on, for the descendants that inherit it.
 		if ( ! layer && '' === target.slot && INHERITED.includes( prop ) ) {
 			const base = baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] );

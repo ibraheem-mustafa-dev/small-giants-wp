@@ -241,9 +241,10 @@ export function baselineFn( st, rec, cal, prop, ownFontPx = () => undefined ) {
 // element (for a part), the parent's shown value, what the host surface's menu passes to a panel mounted in it
 // (lib/fill-host-paint.mjs), the painting setting's flex default, what the parent block paints on every
 // child's root as a flex item (lib/fill-parent-item.mjs), the calibration fixture's unstyled
-// value, the calibrated default paint, the page gutter (lib/fill-gutter.mjs::gutterBaseline's substitute), and what a setting
-// the node holds paints there as calibration read it (contextBaseline).
-export const BASELINE_SOURCES = [ 'parent-preset', 'block-own', 'theme', 'own-element', 'parent', 'host', 'flex-default', 'parent-item', 'fixture-unstyled', 'calibrated-default', 'page-gutter', 'held-setting' ];
+// value, the calibrated default paint, the page gutter (lib/fill-gutter.mjs::gutterBaseline's substitute), what a setting
+// the node holds paints there as calibration read it (contextBaseline), and the text colour the node shows, for a property that
+// follows it (contextBaseline).
+export const BASELINE_SOURCES = [ 'parent-preset', 'block-own', 'theme', 'own-element', 'parent', 'host', 'flex-default', 'parent-item', 'fixture-unstyled', 'calibrated-default', 'page-gutter', 'held-setting', 'own-colour' ];
 
 // The display the clone shows on each element of a node, recorded as Fill resolves `display` (it is the first property an
 // element resolves, lib/fill-read.mjs::PROPS): `shownAt( width )` where the caller knows it (the draft's value where it was
@@ -256,7 +257,8 @@ export function recordDisplay( st, rec, cal, slot, draft, shownAt = null ) {
 
 // The node's own context at a slot and width as the clone shows it (lib/equal-context.mjs::contextDiffs's `node`): the
 // display recorded for the element and for the element it sits in (the parent node's root, or the part above), the draft's
-// position, and the settings the node holds that calibration read painting the slot otherwise than `calibrated`. Null where
+// position, the text colour recorded for the element (`st.shownColour`, set where the element's `color` resolves, which is ahead of
+// the properties that follow it), and the settings the node holds that calibration read painting the slot otherwise than `calibrated`. Null where
 // the node reads no element at the slot (an alternate slot): its context is the calibrated one.
 function nodeContext( st, rec, cal, prop, slot, w, calibrated ) {
 	const target = ( rec.targets || [] ).find( ( t ) => t.slot === slot );
@@ -269,20 +271,26 @@ function nodeContext( st, rec, cal, prop, slot, w, calibrated ) {
 		parentDisplay: steps.length ? shown( rec.index, steps.slice( 0, -1 ).join( ' > ' ) ) : null === rec.parent ? undefined : shown( rec.parent, '' ),
 		display: shown( rec.index, slot ),
 		position: elementContext( st, rec, target, w ).position,
+		colour: st.shownColour?.get( `${ rec.index }|${ slot }` )?.[ w ],
 		held: heldPainters( cal, blockSchema( rec.name ) || {}, st.flat[ rec.index ]?.attributes, slot, prop, w, calibrated ),
 	};
 }
 
 // The baseline a calibrated default gives once the node's context is weighed (mechanism A): the default itself where the node
 // sits in the context calibration measured it in, or where no difference changes the property (lib/equal-context.mjs::
-// contextDiffs); what a setting the node holds paints there, where calibration read it (`held-setting`); otherwise no
-// baseline (`context-<kind>`), so the draft's value is written rather than judged equal to a value the node does not show.
+// contextDiffs); what a setting the node holds paints there, where calibration read it (`held-setting`); the text colour the
+// clone shows on the element for a property that follows it (`own-colour`: a border the node leaves unset is its text colour,
+// so a draft border of that colour is equal and another is written); otherwise no baseline (`context-<kind>`), so the draft's
+// value is written rather than judged equal to a value the node does not show.
 function contextBaseline( st, rec, cal, prop, slot, w, found ) {
 	const key = Object.keys( cal?.elements || {} ).find( ( k ) => LOOSE( k ) === LOOSE( slot ) );
 	const measured = measuredContext( undefined !== key ? cal.elements[ key ]?.[ String( 1920 === w ? 1440 : w ) ] : null );
 	const diffs = contextDiffs( prop, slot, measured, nodeContext( st, rec, cal, prop, slot, w, found.value ) );
 	if ( ! diffs.length ) {
 		return found;
+	}
+	if ( 1 === diffs.length && 'own-colour' === diffs[ 0 ].kind ) {
+		return { value: diffs[ 0 ].node, source: 'own-colour' };
 	}
 	const read = diffs.find( ( d ) => 'held-setting' === d.kind && d.read )?.read?.[ String( 1920 === w ? 1440 : w ) ];
 	return undefined !== read && 1 === diffs.length ? { value: read, source: 'held-setting' } : { value: undefined, source: `context-${ diffs[ 0 ].kind }` };

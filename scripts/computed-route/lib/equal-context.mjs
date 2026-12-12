@@ -8,13 +8,24 @@
 // fixture did not hold). Where the property's value depends on that difference, the site-look default is not what the node
 // shows, and a draft value equal to it is no evidence that nothing needs writing. This module names those differences; it is
 // shared by Fill's baseline (lib/fill-resolve-state.mjs::baselineSourceFn) and the offline detector (tools/equal-context.mjs).
+import { initialOf } from './css-families.mjs';
 
 // The kinds of difference. A non-inherited property's computed value depends on the element's context in four ways only:
 // a used value read off the layout (an inset of a positioned box), a display the parent's layout blockifies, a selector
 // matching the nesting (core's band rule zeroing a nested gutter) and the settings on the element itself (a layout or a
 // variant switching the block's rules). A property whose computed value is the same in any context (a justify-content of
 // `normal` on a block box and on a flex box) is compared with the default as it is.
-export const CONTEXT_KINDS = [ 'position', 'parent-display', 'layout', 'band', 'held-setting' ];
+// A property whose initial value is currentColor (a border, outline, text decoration, text stroke or column rule colour) paints the
+// element's own text colour until something sets it, so a calibrated default of it is the colour the text had when calibration read the
+// element: `own-colour` is the node showing another text colour, which the default then no longer describes.
+export const CONTEXT_KINDS = [ 'position', 'parent-display', 'layout', 'band', 'held-setting', 'own-colour' ];
+
+// Whether a colour property's initial value is the text colour (the CSS data's initial value, lib/css-families.mjs::initialOf, FP-1):
+// `currentcolor`, or `auto` for the colours that paint the text colour while it is unset (outline-color, caret-color). A colour that
+// is `auto` and paints something else (accent-color, scrollbar-color) is left out by contextDiffs, which acts only where the property's
+// default paint read the text colour (measuredContext's `follows`).
+export const followsTextColour = ( prop ) => /(^|-)color$/.test( prop ) && /^(currentcolor|auto|invert)$/.test( String( initialOf( prop ) ?? '' ).toLowerCase() );
+const sameColour = ( a, b ) => String( a ).replace( /\s+/g, '' ).toLowerCase() === String( b ).replace( /\s+/g, '' ).toLowerCase();
 
 // An inset of a box positioned out of flow is read from the containing block; on a box in flow its default says nothing of it.
 const INSET = /^(top|right|bottom|left)$/;
@@ -36,8 +47,10 @@ const isItemParent = ( d ) => ( undefined === keyword( d ) || 'none' === keyword
 
 // The differences between the context calibration measured a default in and the node's own that change `prop` at `slot`.
 // measured: { parentDisplay, position, display, band } (as measuredContext reads them); node: { parentDisplay, position,
-// display, band, held: [ { attr, value, read } ] }: the node's context as the clone shows it (a display the clone cannot
-// show is not the node's). A field missing on either side is not compared. Returns [ { kind, measured, node } ].
+// display, band, colour, follows }; node: { parentDisplay, position, display, band, colour, held: [ { attr, value, read } ] }: the
+// node's context as the clone shows it (a display the clone cannot show is not the node's; `colour` is the text colour the clone
+// shows on the element, as measuredContext's is the one calibration read it with, `follows` the properties whose default read that
+// colour). A field missing on either side is not compared. Returns [ { kind, measured, node } ].
 export function contextDiffs( prop, slot, measured, node ) {
 	if ( ! measured || ! node ) {
 		return [];
@@ -66,6 +79,10 @@ export function contextDiffs( prop, slot, measured, node ) {
 	}
 	if ( '' === slot && SIDE_PADDING.test( prop ) && 'boolean' === typeof measured.band && 'boolean' === typeof node.band && measured.band !== node.band ) {
 		out.push( { kind: 'band', measured: measured.band ? 'nested in a band' : 'no band', node: node.band ? 'nested in a band' : 'pays the page gutter' } );
+	}
+	// A currentColor-following property whose default read the text colour calibration saw is not what a node with another text colour shows.
+	if ( followsTextColour( prop ) && ( measured.follows || [] ).includes( prop ) && undefined !== measured.colour && undefined !== node.colour && ! sameColour( measured.colour, node.colour ) ) {
+		out.push( { kind: 'own-colour', measured: measured.colour, node: node.colour } );
 	}
 	for ( const h of node.held || [] ) {
 		out.push( { kind: 'held-setting', measured: 'the block default', node: `${ h.attr }: ${ JSON.stringify( h.value ) }`, ...( h.read ? { read: h.read } : {} ) } );
@@ -104,17 +121,22 @@ export function heldPainters( cal, schema, attributes, slot, prop, w = undefined
 
 // The context calibration measured a default in at a slot and width: calibratedContext's fields, the element's own display
 // (its default paint), and `band`: every instance is built inside a banded wrapper (lib/calibrate.mjs::buildTree), so it
-// always sat nested in a band. paint: the element's paint at the width.
+// always sat nested in a band. `colour`: the text colour it was read with (the paint's `color` where it holds one; a record keeps no
+// inherited property, so else the -webkit-text-stroke-color, which nothing sets but the text colour); `follows`: the currentColor-
+// following properties whose default paint reads that colour. paint: the element's paint at the width.
 export function measuredContext( paint ) {
 	if ( ! paint || undefined === paint._parentDisplay ) {
 		return null;
 	}
+	const colour = paint.color ?? paint[ '-webkit-text-stroke-color' ];
+	const follows = undefined === colour ? [] : Object.keys( paint ).filter( ( k ) => followsTextColour( k ) && 'string' === typeof paint[ k ] && sameColour( paint[ k ], colour ) );
 	const own = Object.keys( paint ).filter( ( k ) => k.startsWith( '_own:' ) ).map( ( k ) => k.slice( 5 ) );
 	return {
 		parentDisplay: paint._parentDisplay,
 		...( paint._position ? { position: paint._position } : {} ),
 		...( paint.display ? { display: paint.display } : {} ),
 		band: true,
+		...( undefined !== colour ? { colour, follows } : {} ),
 		...( own.length ? { own } : {} ),
 	};
 }
@@ -160,7 +182,7 @@ export function reportContexts( report, nodes, calFor, schemaOf ) {
 	const rowsAt = new Map();
 	const vertical = new Set();
 	for ( const r of report.settled || [] ) {
-		if ( [ 'display', 'position' ].includes( r.property ) && undefined !== r.value && SHOWN.has( r.reason ) ) {
+		if ( [ 'display', 'position', 'color' ].includes( r.property ) && undefined !== r.value && SHOWN.has( r.reason ) ) {
 			rowsAt.set( `${ r.node }|${ r.slot }|${ r.property }`, r );
 		}
 	}
@@ -216,6 +238,7 @@ export function reportContexts( report, nodes, calFor, schemaOf ) {
 			parentDisplay,
 			position: draftAt( row.node, row.slot, 'position', at ),
 			display: draftAt( row.node, row.slot, 'display', at ),
+			colour: followsTextColour( row.property ) ? draftAt( row.node, row.slot, 'color', at ) : undefined,
 			...( undefined !== band ? { band } : {} ),
 			held,
 		} );
