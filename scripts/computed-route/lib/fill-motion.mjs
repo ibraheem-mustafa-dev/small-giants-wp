@@ -193,7 +193,9 @@ export function partForSlot( block, slotFinder, targets, home = null ) {
 	const bg = targets.find( ( t ) => 'part' === t.kind && 'background' === t.target );
 	const bgClass = bg && String( bg.cssElement || '' ).startsWith( '.' ) ? bg.cssElement.slice( 1 ) : null;
 	const inside = bgClass && sel.match( /\.[A-Za-z0-9_-]+/g )?.some( ( c ) => c.slice( 1 ) === bgClass ) ? bg.target : null;
-	if ( ! home ) {
+	// The background part answers before a calibrated home does: a block whose split-media part reads the background image's slot
+	// as its home (the hero) would otherwise take the background's behaviours.
+	if ( inside || ! home ) {
 		return inside;
 	}
 	// A home that names one copy of a repeated element by position (an :nth-of-type or :nth-child step) answers only for a
@@ -206,7 +208,7 @@ export function partForSlot( block, slotFinder, targets, home = null ) {
 	};
 	const positional = /:nth-(?:of-type|child)\(/.test( sel );
 	const homed = targets.filter( ( t ) => 'part' === t.kind && ( ! positional || classes.has( base( t ) ) ) && home( t.cssElement ) === sel );
-	return 1 === homed.length ? homed[ 0 ].target : inside;
+	return 1 === homed.length ? homed[ 0 ].target : null;
 }
 
 

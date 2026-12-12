@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema } from '../lib/motion-schema.mjs';
-import { motionWrites } from '../lib/fill-motion.mjs';
+import { motionWrites, partForSlot } from '../lib/fill-motion.mjs';
 import { motionFixtureDb } from './fixtures/motion-fixture-db.mjs';
 
 const schema = loadMotionSchema();
@@ -86,4 +86,39 @@ test( 'control: a wrapper inside a block with a background part but no target of
 	const { parts } = where( [ J15 ], PLAIN );
 	assert.deepEqual( parts.root, [ 'parallax' ] );
 	assert.equal( parts.background, undefined );
+} );
+
+// ---- a real run: Fill passes the block's calibration, and the hero's split-media part reads the background image's slot as its
+// calibrated home (`exactHome`), so a home match must not pull the background's behaviours onto split-media ----
+import { loadCalibration } from '../lib/cache.mjs';
+import { FIXTURE_RECORDS } from '../tools/record-fixtures.mjs';
+
+const realDb = openDb();
+const realMdb = motionDb( realDb );
+const real = ( client, records ) => {
+	const cal = loadCalibration( FIXTURE_RECORDS, 'sgs/hero', client );
+	const flat = [ { name: 'sgs/hero', attributes: {}, ref: 'r0' } ];
+	motionWrites( { nodes: [ HERO ], flat, refOf: ( x ) => x.ref, records, mdb: realMdb, schema, rawSnapshot: SNAPSHOT, template, inventory, hasAttr: () => true, db: realDb, calFor: () => cal } );
+	const els = flat[ 0 ].attributes.sgsMotion?.elements || {};
+	return { els, parts: Object.fromEntries( Object.entries( els ).map( ( [ k, v ] ) => [ k, [ ...( v.entrance ? [ 'entrance' ] : [] ), ...( v.effects || [] ).map( ( e ) => e.effect ) ] ] ) ) };
+};
+
+for ( const client of [ 'indus-foods', 'eye-care-ward-end' ] ) {
+	test( `${ client }'s real hero calibration: the parallax and the zoom land on background, the root and split-media keep nothing`, () => {
+		const { els, parts } = real( client, [ J15, K04 ] );
+		assert.deepEqual( parts.background?.slice().sort(), [ 'entrance', 'parallax' ], `parts: ${ JSON.stringify( parts ) }` );
+		assert.equal( els.root, undefined, `root: ${ JSON.stringify( parts ) }` );
+		assert.equal( els[ 'split-media' ], undefined, `split-media: ${ JSON.stringify( parts ) }` );
+		assert.equal( els.background.effects[ 0 ].values.speedRatio, 0.18 );
+	} );
+}
+
+test( 'control: a slot that is the hero\'s split media (not inside the background media) still pairs with split-media through its calibrated home', () => {
+	const cal = loadCalibration( FIXTURE_RECORDS, 'sgs/hero', 'indus-foods' );
+	const split = '.sgs-hero__media .sgs-media-el';
+	const home = ( el ) => ( el === 'split-media' ? split : null );
+	const targets = realMdb.targetsOf( 'sgs/hero' );
+	assert.ok( cal && targets.some( ( t ) => 'split-media' === t.target ) );
+	assert.equal( partForSlot( 'sgs/hero', split, targets, home ), 'split-media' );
+	assert.equal( partForSlot( 'sgs/hero', '.sgs-bg-media > .sgs-media-stack > .sgs-media-el', targets, ( el ) => ( 'split-media' === el ? '.sgs-bg-media > .sgs-media-stack > .sgs-media-el' : null ) ), 'background' );
 } );
