@@ -415,8 +415,9 @@ export function toSetting( row, value, ctx ) {
 		case 'length':
 			// A width of the whole viewport is held as 100% (statedSize); every other length is a number of pixels, held bare by a
 			// setting edited with a slider or number field (the framework database's inspector_control_type: the cart's iconSize).
-			// A text setting edited with a slider or number field holds the bare number as text (`2.7`): a block attribute typed string drops a number.
-			if ( 'number' === typeof value && SLIDERS.has( row.inspector_control_type ) && 'string' === row.attr_type ) {
+			// A text setting edited with a slider or number field, or a line width (unitless user units, printed as a number), holds the bare
+			// number as text (`2.7`): a block attribute typed string drops a number, and a `px` suffix fails the number check.
+			if ( 'number' === typeof value && 'string' === row.attr_type && ( SLIDERS.has( row.inspector_control_type ) || 'stroke-width' === row.css_property ) ) {
 				return { value: String( round( value ) ) };
 			}
 			if ( 'string' === typeof value ) {

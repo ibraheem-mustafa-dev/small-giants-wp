@@ -28,5 +28,17 @@
 		"find": "return { value: String( round( value ) ) };",
 		"replace": "return { value: round( value ) };",
 		"why": "a string-typed slider setting is written as a number the block drops"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": " || 'stroke-width' === row.css_property ) ) {",
+		"replace": " ) ) {",
+		"why": "a line width is bare text only where the database holds a slider control type, which it holds for none of the shop settings, so the svg close's stroke is written 2.7px and the block drops it"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"glyphInk\": 0.583333,",
+		"replace": "\"glyphInk\": 0.5,",
+		"why": "the close cross's ink share is taken as half its box, so Eye Care's text cross is written 23.625px, not 20.25px"
 	}
 ]
