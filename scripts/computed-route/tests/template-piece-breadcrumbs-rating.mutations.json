@@ -13,7 +13,7 @@
 	},
 	{
 		"file": "lib/template-piece-breadcrumbs.mjs",
-		"find": "\t\t\tshowArchiveCrumb: 2 === links.length,",
+		"find": "\t\t\tshowArchiveCrumb: 2 === links.length && own,",
 		"replace": "\t\t\tshowArchiveCrumb: false,",
 		"why": "the shop's crumb is dropped"
 	},

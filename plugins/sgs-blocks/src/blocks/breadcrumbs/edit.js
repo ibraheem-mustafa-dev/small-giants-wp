@@ -16,6 +16,7 @@ import {
 	SgsLengthControl,
 	LinkPopoverField,
 	ResponsiveBoxControls,
+	LinkUnderlineControl,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
@@ -26,6 +27,7 @@ import {
 	tierBoxLonghands,
 	sgsLengthPreview,
 	sgsBorderPreview,
+	linkUnderlinePreviewCss,
 } from '../../utils';
 
 import AuthoredText from '../../components/AuthoredText';
@@ -96,8 +98,13 @@ function buildRootStyle( attributes, tier ) {
 	);
 }
 
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, setAttributes, clientId } ) {
 	const {
+		linkUnderline,
+		linkUnderlineThickness,
+		linkUnderlineColour,
+		linkUnderlineColourHover,
+		linkUnderlineOffset,
 		flexWrap,
 		separator,
 		showHome,
@@ -156,8 +163,19 @@ export default function Edit( { attributes, setAttributes } ) {
 		  )
 		: undefined;
 
+	// The trail's link underline, previewed on the canvas as the page prints it.
+	const linkUnderlineCss = linkUnderlinePreviewCss( `#block-${ clientId }`, {
+		mode: linkUnderline,
+		thickness: linkUnderlineThickness,
+		colour: linkUnderlineColour,
+		colourHover: linkUnderlineColourHover,
+		offset: linkUnderlineOffset,
+		linkGradient: attributes.linkColourGradient,
+	} );
+
 	return (
 		<>
+			{ linkUnderlineCss ? <style>{ linkUnderlineCss }</style> : null }
 			{ /* D618/D609 — ONE grouped, SGS-OWNED colour panel (own PanelBody,
 			   default InspectorControls group), rendered FIRST so it sits at
 			   the top of the inspector. Replaces the old inline "Colour"
@@ -178,6 +196,38 @@ export default function Edit( { attributes, setAttributes } ) {
 						},
 						attributes,
 						setAttributes,
+						after: (
+							<LinkUnderlineControl
+								mode={ linkUnderline }
+								thickness={ linkUnderlineThickness }
+								colour={ linkUnderlineColour }
+								colourHover={ linkUnderlineColourHover }
+								offset={ linkUnderlineOffset }
+								onModeChange={ ( val ) =>
+									setAttributes( { linkUnderline: val } )
+								}
+								onThicknessChange={ ( val ) =>
+									setAttributes( {
+										linkUnderlineThickness: val,
+									} )
+								}
+								onColourChange={ ( val ) =>
+									setAttributes( {
+										linkUnderlineColour: val,
+									} )
+								}
+								onColourHoverChange={ ( val ) =>
+									setAttributes( {
+										linkUnderlineColourHover: val,
+									} )
+								}
+								onOffsetChange={ ( val ) =>
+									setAttributes( {
+										linkUnderlineOffset: val,
+									} )
+								}
+							/>
+						),
 					} ),
 					textRow( {
 						key: 'separator',

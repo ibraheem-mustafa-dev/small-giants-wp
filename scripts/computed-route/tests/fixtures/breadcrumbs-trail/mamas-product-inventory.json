@@ -1,0 +1,291 @@
+{
+ "elements": [
+  {
+   "key": "Root/7#0",
+   "parentKey": "Root/5#0",
+   "tag": "main",
+   "template": "Root",
+   "tpl": 7,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "style": "padding: 36px 40px 112px;"
+   },
+   "snippet": "<main>"
+  },
+  {
+   "key": "Root/8#0",
+   "parentKey": "Root/7#0",
+   "tag": "div",
+   "template": "Root",
+   "tpl": 8,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "style": "max-width: 1240px; margin: 0px auto;"
+   },
+   "snippet": "<div>"
+  },
+  {
+   "key": "Root/9#0",
+   "parentKey": "Root/8#0",
+   "tag": "nav",
+   "template": "Root",
+   "tpl": 9,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "aria-label": "Breadcrumb",
+    "style": "font-size: 14px; font-weight: 600; margin-bottom: 18px; display: flex; gap: 8px; flex-wrap: wrap;"
+   },
+   "snippet": "<nav>"
+  },
+  {
+   "key": "Root/10#0",
+   "parentKey": "Root/9#0",
+   "tag": "a",
+   "template": "Root",
+   "tpl": 10,
+   "srcOwnText": "Home",
+   "words": "Home",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "href": "Home.dc.html",
+    "style": "color: rgb(94, 74, 61);"
+   },
+   "snippet": "<a>"
+  },
+  {
+   "key": "Root/11#0",
+   "parentKey": "Root/9#0",
+   "tag": "span",
+   "template": "Root",
+   "tpl": 11,
+   "srcOwnText": "/",
+   "words": "/",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "snippet": "<span>"
+  },
+  {
+   "key": "Root/12#0",
+   "parentKey": "Root/9#0",
+   "tag": "a",
+   "template": "Root",
+   "tpl": 12,
+   "srcOwnText": "Shop",
+   "words": "Shop",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "href": "Shop.dc.html",
+    "style": "color: rgb(94, 74, 61);"
+   },
+   "snippet": "<a>"
+  },
+  {
+   "key": "Root/13#0",
+   "parentKey": "Root/9#0",
+   "tag": "span",
+   "template": "Root",
+   "tpl": 13,
+   "srcOwnText": "/",
+   "words": "/",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "snippet": "<span>"
+  },
+  {
+   "key": "Root/14#0",
+   "parentKey": "Root/9#0",
+   "tag": "span",
+   "template": "Root",
+   "tpl": 14,
+   "srcOwnText": "{{ p.name }}",
+   "words": "Zookies",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {},
+   "snippet": "<span>"
+  },
+  {
+   "key": "Root/15#0",
+   "parentKey": "Root/8#0",
+   "tag": "div",
+   "template": "Root",
+   "tpl": 15,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "style": "display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: start;"
+   },
+   "snippet": "<div>"
+  },
+  {
+   "key": "Root/24#0",
+   "parentKey": "Root/15#0",
+   "tag": "div",
+   "template": "Root",
+   "tpl": 24,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "style": "display: flex; flex-direction: column; gap: 22px; min-width: 0px;"
+   },
+   "snippet": "<div>"
+  },
+  {
+   "key": "Root/25#0",
+   "parentKey": "Root/24#0",
+   "tag": "div",
+   "template": "Root",
+   "tpl": 25,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {},
+   "snippet": "<div>"
+  },
+  {
+   "key": "Root/27#0",
+   "parentKey": "Root/25#0",
+   "tag": "h1",
+   "template": "Root",
+   "tpl": 27,
+   "srcOwnText": "{{ p.name }}",
+   "words": "Zookies",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "style": "margin: 6px 0px 10px; font-family: \"Young Serif\", Georgia, serif; font-weight: 400; font-size: 60px; line-height: 1; letter-spacing: -0.02em;"
+   },
+   "snippet": "<h1>"
+  }
+ ]
+}

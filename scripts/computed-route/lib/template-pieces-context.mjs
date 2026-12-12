@@ -60,8 +60,9 @@ export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-
 // The kinds whose builder reads the client's fact record (lib/template-piece-order.mjs::place, lib/template-piece-woo-layout.mjs::place
 // and lib/template-piece-frame.mjs::place read ctx.factRecord).
 export const FACT_KINDS = [ 'order', 'woo-layout', 'frame' ];
-// The kinds whose builder resolves draft links to site addresses (lib/template-piece-account.mjs::place reads ctx.draftLinks).
-export const LINK_KINDS = [ 'account' ];
+// The kinds whose builder resolves draft links to site addresses (lib/template-piece-account.mjs::place and
+// lib/template-piece-breadcrumbs.mjs::place read ctx.draftLinks).
+export const LINK_KINDS = [ 'account', 'breadcrumbs' ];
 // The kinds whose builder reads the client's catalogue (lib/template-piece-related.mjs::place reads ctx.catalogue: its id key, brand and facets;
 // lib/template-piece-buybox-picks.mjs::pickModeAttrs reads its products' pick groups).
 export const CATALOGUE_KINDS = [ 'related', 'buybox' ];

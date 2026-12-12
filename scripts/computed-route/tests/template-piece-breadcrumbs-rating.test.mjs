@@ -48,9 +48,9 @@ test( 'MUST FAIL: a trail ending at the product\'s brand becomes sgs/breadcrumbs
 	assert.deepEqual( got.placed[ 0 ].run, [ 'Root/2#0' ] );
 } );
 
-test( 'MUST FAIL: a trail ending at the product\'s name keeps the current crumb; fixed words and wrong trails stay as drawn', () => {
+test( 'MUST FAIL: a trail ending at the product\'s name keeps the current crumb and writes its fixed crumb as the middle crumb (R089); fixed words and wrong trails stay as drawn', () => {
 	const els = ELEMENTS.map( ( e ) => ( 7 === e.tpl ? { ...e, srcOwnText: '{{ cur.name }}', words: 'Aviator' } : e ) );
-	assert.deepEqual( placeTrail( ctx( { inventory: { elements: els } } ), TRAIL ).tree[ 0 ].innerBlocks[ 0 ].attributes, { homeLabel: 'Home', separator: '/', showArchiveCrumb: true } );
+	assert.deepEqual( placeTrail( ctx( { inventory: { elements: els } } ), TRAIL ).tree[ 0 ].innerBlocks[ 0 ].attributes, { homeLabel: 'Home', separator: '/', showArchiveCrumb: false, middleCrumbLabel: 'Sunglasses' } );
 	// Negative controls: fixed last words, a hole that is not the record's, two fixed middle crumbs, mixed separators; a footer trail is never read.
 	const fixed = ELEMENTS.map( ( e ) => ( 7 === e.tpl ? { ...e, srcOwnText: 'Aviator' } : e ) );
 	assert.match( placeTrail( ctx( { inventory: { elements: fixed } } ), TRAIL ).notes[ 0 ], /no trail shows the product's own words \(Root\/2#0: its last item is not the shown product's own words/ );

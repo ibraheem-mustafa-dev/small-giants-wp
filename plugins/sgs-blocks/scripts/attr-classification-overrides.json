@@ -2899,6 +2899,57 @@
 			"_why": "2026-10-19, G11 (Spec 32 FR-32-24). Paints text-underline-offset on a link in the content-link element (`{selector} a`) via sgs_link_underline_css(), called from render.php with the prefix ''. Same dynamic-key scanning gap as sgs/business-info.linkUnderline."
 		},
 		{
+			"slug": "sgs/breadcrumbs",
+			"attr": "linkUnderline",
+			"fields": {
+				"css_property": "text-decoration-line",
+				"css_element": "item",
+				"role": "typography"
+			},
+			"_why": "2026-12-12, R089. Paints text-decoration-line on a link in the crumb-link element (`{selector} a`) via sgs_link_underline_css(), called from render.php with the prefix ''. Same dynamic-key scanning gap as sgs/business-info.linkUnderline."
+		},
+		{
+			"slug": "sgs/breadcrumbs",
+			"attr": "linkUnderlineThickness",
+			"fields": {
+				"css_property": "text-decoration-thickness",
+				"css_element": "item",
+				"role": "typography"
+			},
+			"_why": "2026-12-12, R089. Paints text-decoration-thickness on a link in the crumb-link element (`{selector} a`) via sgs_link_underline_css(), called from render.php with the prefix ''. Same dynamic-key scanning gap as sgs/business-info.linkUnderline."
+		},
+		{
+			"slug": "sgs/breadcrumbs",
+			"attr": "linkUnderlineColour",
+			"fields": {
+				"css_property": "text-decoration-color",
+				"css_element": "item",
+				"role": "color"
+			},
+			"_why": "2026-12-12, R089. Paints text-decoration-color on a link in the crumb-link element (`{selector} a`) via sgs_link_underline_css(), called from render.php with the prefix ''. Same dynamic-key scanning gap as sgs/business-info.linkUnderline."
+		},
+		{
+			"slug": "sgs/breadcrumbs",
+			"attr": "linkUnderlineColourHover",
+			"fields": {
+				"css_property": "text-decoration-color",
+				"css_element": "item",
+				"css_state": "hover",
+				"role": "color"
+			},
+			"_why": "2026-12-12, R089. Paints text-decoration-color on a link in the crumb-link element (`{selector} a`) via sgs_link_underline_css(), called from render.php with the prefix ''. Same dynamic-key scanning gap as sgs/business-info.linkUnderline."
+		},
+		{
+			"slug": "sgs/breadcrumbs",
+			"attr": "linkUnderlineOffset",
+			"fields": {
+				"css_property": "text-underline-offset",
+				"css_element": "item",
+				"role": "typography"
+			},
+			"_why": "2026-12-12, R089. Paints text-underline-offset on a link in the crumb-link element (`{selector} a`) via sgs_link_underline_css(), called from render.php with the prefix ''. Same dynamic-key scanning gap as sgs/business-info.linkUnderline."
+		},
+		{
 			"slug": "sgs/business-info",
 			"attr": "linkUnderline",
 			"fields": {

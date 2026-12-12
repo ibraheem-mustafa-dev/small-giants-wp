@@ -7,18 +7,26 @@
 // words are one hole reading a field of the record the page's h1 reads (lib/template-piece-product-field.mjs::recordRoots):
 //   - the last item reads the record's name: the trail ends at the product (showCurrentCrumb, the default);
 //   - the last item reads its brand: the trail ends at the brand (productPageCrumbs `brand`, showCurrentCrumb false);
-//   - the first link's words are homeLabel; a fixed link between the first and the last is the shop archive's crumb (showArchiveCrumb,
-//     the default), and a second fixed link is refused (the block holds one archive crumb and one middle crumb);
+//   - the first link's words are homeLabel; a fixed link between the first and the last is the shop archive's crumb, and a second
+//     fixed link is refused (the block holds one archive crumb and one middle crumb). A trail ending at the name whose fixed crumb
+//     says something other than the post type's own label ("Shop", where the block's archive crumb can only say "Products") writes
+//     those words as middleCrumbLabel, the draft link's site address as middleCrumbUrl (left empty when the draft's link reaches
+//     no page), and turns the archive crumb off so the crumb shows once; a crumb that says the post type's own label keeps the
+//     archive crumb, which follows the shop page. A trail ending at the brand keeps the archive crumb: its fixed crumb is read as
+//     the shop's, not a words-for-every-product crumb;
 //   - the separators (items with no letter or digit, the same mark each time) are `separator`.
 // The nav's node (or its outermost nodes in one list) is replaced and read at the nav (draftRef), so Fill reads its look; the placed
 // row's run is the nav. A trail with no such last item stays as drawn, with the reason.
 import { countBlocks } from './template-pieces.mjs';
 import { declsOf, draftLogic, holesOf, inventoryIndex, nodesWithin, refKey } from './template-piece-draft.mjs';
 import { recordRoots } from './template-piece-product-field.mjs';
+import { siteLinkResolver } from './draft-link.mjs';
 
 const shown = ( e ) => Object.values( e?.visible || {} ).some( Boolean );
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const MARK = /^[^\p{L}\p{N}]+$/u;
+// The words the block's archive crumb prints on a product page: WooCommerce's label for the product post type.
+const ARCHIVE_LABEL = 'Products';
 
 // The field a hole reads directly off the shown record (`cur.brand` with `cur` the record), or null.
 function fieldOf( L, hole, roots ) {
@@ -26,8 +34,9 @@ function fieldOf( L, hole, roots ) {
 	return 2 === parts.length && [ ...declsOf( L, parts[ 0 ] ) ].some( ( d ) => roots.has( d ) ) ? parts[ 1 ] : null;
 }
 
-// The trail's settings from its items, or { why }. `items`: the nav's child elements in order.
-export function trailSettings( { L, roots, items, fields } ) {
+// The trail's settings from its items, or { why }. `items`: the nav's child elements in order; `address( e )`: the site address
+// a link element reaches ('' when it reaches no page), the draft link resolver's answer.
+export function trailSettings( { L, roots, items, fields, address = () => '' } ) {
 	const marks = items.filter( ( e ) => MARK.test( squash( e.words ) ) && ! holesOf( e.srcOwnText ).length );
 	const crumbs = items.filter( ( e ) => ! marks.includes( e ) );
 	const last = crumbs.at( -1 );
@@ -49,11 +58,15 @@ export function trailSettings( { L, roots, items, fields } ) {
 	if ( separators.length > 1 ) {
 		return { why: `its separators differ (${ separators.join( ' ' ) })` };
 	}
+	const middle = 2 === links.length && 'name' === ends ? squash( links[ 1 ].words ) : '';
+	const ownLabel = middle.toLowerCase() === ARCHIVE_LABEL.toLowerCase();
+	const own = ! middle || ownLabel;
 	return {
 		attrs: {
 			homeLabel: squash( links[ 0 ].words ),
 			...( separators.length ? { separator: separators[ 0 ] } : {} ),
-			showArchiveCrumb: 2 === links.length,
+			showArchiveCrumb: 2 === links.length && own,
+			...( own ? {} : { middleCrumbLabel: middle, ...( address( links[ 1 ] ) ? { middleCrumbUrl: address( links[ 1 ] ) } : {} ) } ),
 			...( 'brand' === ends ? { productPageCrumbs: 'brand', showCurrentCrumb: false } : {} ),
 		},
 		ends,
@@ -74,7 +87,12 @@ export function place( ctx, piece ) {
 	}
 	const fixedOrChrome = ( k ) => index.chain( k ).some( ( a ) => { const e = index.byKey.get( a ); return [ 'header', 'footer' ].includes( e?.tag ) || Object.values( e?.position || {} ).includes( 'fixed' ); } );
 	const navs = index.elements.filter( ( e ) => 'nav' === e.tag && 'Root' === e.template && shown( e ) && ! fixedOrChrome( e.key ) );
-	const found = navs.map( ( nav ) => ( { nav, got: trailSettings( { L, roots, items: index.children( nav.key ).map( ( k ) => index.byKey.get( k ) ).filter( shown ), fields: { name: ctx.productFields?.name || [], brand: ctx.productFields?.brand || [] } } ) } ) );
+	const resolve = siteLinkResolver( ctx.draftLinks || null, ctx.rootComponent || null );
+	const address = ( e ) => {
+		const r = resolve( e?.attrs?.href ?? '', e );
+		return [ 'address', 'site', 'external' ].includes( r.kind ) ? r.value : '';
+	};
+	const found = navs.map( ( nav ) => ( { nav, got: trailSettings( { L, roots, address, items: index.children( nav.key ).map( ( k ) => index.byKey.get( k ) ).filter( shown ), fields: { name: ctx.productFields?.name || [], brand: ctx.productFields?.brand || [] } } ) } ) );
 	const trails = found.filter( ( f ) => ! f.got.why );
 	if ( 1 !== trails.length ) {
 		return note( trails.length ? `${ trails.length } trails show the product's words (${ trails.map( ( t ) => t.nav.key ).join( ', ' ) })` : `no trail shows the product's own words${ found.length ? ` (${ found.map( ( f ) => `${ f.nav.key }: ${ f.got.why }` ).join( '; ' ) })` : '' }` );

@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/template-piece-breadcrumbs.mjs",
+		"find": "\t\t\t...( own ? {} : { middleCrumbLabel: middle,",
+		"replace": "\t\t\t...( true ? {} : { middleCrumbLabel: middle,",
+		"why": "the draft crumb's words are never written"
+	},
+	{
+		"file": "lib/template-piece-breadcrumbs.mjs",
+		"find": "\tconst own = ! middle || ownLabel;",
+		"replace": "\tconst own = ! middle;",
+		"why": "a crumb that says the post type's own label is written as a middle crumb and the archive crumb goes"
+	},
+	{
+		"file": "lib/template-piece-breadcrumbs.mjs",
+		"find": "2 === links.length && 'name' === ends ? squash",
+		"replace": "2 === links.length ? squash",
+		"why": "a trail ending at the brand writes its category crumb's words for every product"
+	},
+	{
+		"file": "lib/template-piece-breadcrumbs.mjs",
+		"find": "\t\treturn [ 'address', 'site', 'external' ].includes( r.kind ) ? r.value : '';",
+		"replace": "\t\treturn '';",
+		"why": "the crumb's address is never written"
+	},
+	{
+		"file": "lib/template-piece-breadcrumbs.mjs",
+		"find": "\t\treturn [ 'address', 'site', 'external' ].includes( r.kind ) ? r.value : '';",
+		"replace": "\t\treturn r.value || r.route || '';",
+		"why": "a draft route no page-map row holds is written as the crumb's address"
+	},
+	{
+		"file": "lib/template-piece-breadcrumbs.mjs",
+		"find": "\t\t\tshowArchiveCrumb: 2 === links.length && own,",
+		"replace": "\t\t\tshowArchiveCrumb: 2 === links.length,",
+		"why": "the archive crumb stays on beside the middle crumb, so the trail says the shop twice"
+	}
+]

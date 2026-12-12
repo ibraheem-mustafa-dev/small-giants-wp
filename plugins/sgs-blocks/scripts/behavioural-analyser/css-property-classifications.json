@@ -5397,6 +5397,47 @@
     },
     {
       "slug": "sgs/breadcrumbs",
+      "attr": "linkUnderline",
+      "fields": {
+        "css_property": "text-decoration-link",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/breadcrumbs",
+      "attr": "linkUnderlineColour",
+      "fields": {
+        "css_property": "text-decoration-color-link",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/breadcrumbs",
+      "attr": "linkUnderlineColourHover",
+      "fields": {
+        "css_property": "text-decoration-color-link",
+        "css_element": "item",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/breadcrumbs",
+      "attr": "linkUnderlineOffset",
+      "fields": {
+        "css_property": "text-decoration-offset-link",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/breadcrumbs",
+      "attr": "linkUnderlineThickness",
+      "fields": {
+        "css_property": "text-decoration-thickness-link",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/breadcrumbs",
       "attr": "margin",
       "fields": {
         "css_property": "margin",

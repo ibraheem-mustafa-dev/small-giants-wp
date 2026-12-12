@@ -1,0 +1,303 @@
+{
+ "elements": [
+  {
+   "key": "Root/333#0",
+   "parentKey": "Root/6#0",
+   "tag": "main",
+   "template": "Root",
+   "tpl": 333,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "class": "sgs-page-product",
+    "style": "max-width: 1440px; margin: 0px auto; padding: 48px 52px 90px;"
+   },
+   "snippet": "<main>"
+  },
+  {
+   "key": "Root/334#0",
+   "parentKey": "Root/333#0",
+   "tag": "nav",
+   "template": "Root",
+   "tpl": 334,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "class": "sgs-breadcrumb",
+    "style": "font-size: 12.5px; color: rgb(107, 101, 94); display: flex; gap: 10px; margin-bottom: 22px; letter-spacing: 0.04em; flex-wrap: wrap;"
+   },
+   "snippet": "<nav>"
+  },
+  {
+   "key": "Root/335#0",
+   "parentKey": "Root/334#0",
+   "tag": "a",
+   "template": "Root",
+   "tpl": 335,
+   "srcOwnText": "Home",
+   "words": "Home",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "href": "#"
+   },
+   "snippet": "<a>"
+  },
+  {
+   "key": "Root/336#0",
+   "parentKey": "Root/334#0",
+   "tag": "span",
+   "template": "Root",
+   "tpl": 336,
+   "srcOwnText": "/",
+   "words": "/",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {},
+   "snippet": "<span>"
+  },
+  {
+   "key": "Root/337#0",
+   "parentKey": "Root/334#0",
+   "tag": "a",
+   "template": "Root",
+   "tpl": 337,
+   "srcOwnText": "Sunglasses",
+   "words": "Sunglasses",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "href": "#"
+   },
+   "snippet": "<a>"
+  },
+  {
+   "key": "Root/338#0",
+   "parentKey": "Root/334#0",
+   "tag": "span",
+   "template": "Root",
+   "tpl": 338,
+   "srcOwnText": "/",
+   "words": "/",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {},
+   "snippet": "<span>"
+  },
+  {
+   "key": "Root/339#0",
+   "parentKey": "Root/334#0",
+   "tag": "a",
+   "template": "Root",
+   "tpl": 339,
+   "srcOwnText": "{{ cur.brand }}",
+   "words": "Ray-Ban",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "href": "#"
+   },
+   "snippet": "<a>"
+  },
+  {
+   "key": "Root/340#0",
+   "parentKey": "Root/333#0",
+   "tag": "div",
+   "template": "Root",
+   "tpl": 340,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "class": "sgs-product-main",
+    "style": "display: grid; grid-template-columns: minmax(0px, 1.15fr) minmax(380px, 0.85fr); gap: 60px; align-items: start;"
+   },
+   "snippet": "<div>"
+  },
+  {
+   "key": "Root/358#0",
+   "parentKey": "Root/340#0",
+   "tag": "div",
+   "template": "Root",
+   "tpl": 358,
+   "srcOwnText": "",
+   "words": "",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "sticky"
+   },
+   "attrs": {
+    "style": "position: sticky; top: 110px; animation: 0.6s ease 0s 1 normal both running rise;"
+   },
+   "snippet": "<div>"
+  },
+  {
+   "key": "Root/360#0",
+   "parentKey": "Root/358#0",
+   "tag": "h1",
+   "template": "Root",
+   "tpl": 360,
+   "srcOwnText": "{{ cur.name }}",
+   "words": "Aviator Classic",
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "attrs": {
+    "style": "margin: 14px 0px 0px; font-family: \"Playfair Display\", serif; font-weight: 500; font-size: 48px; line-height: 1.02;"
+   },
+   "snippet": "<h1>"
+  }
+ ]
+}

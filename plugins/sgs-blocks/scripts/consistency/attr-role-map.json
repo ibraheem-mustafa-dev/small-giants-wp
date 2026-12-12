@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14842,
+    "row_count": 14847,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -2148,6 +2148,11 @@
     "sgs/breadcrumbs::linkColourGradient": "colour-gradient",
     "sgs/breadcrumbs::linkColourHover": "color",
     "sgs/breadcrumbs::linkColourHoverGradient": "colour-gradient",
+    "sgs/breadcrumbs::linkUnderline": "typography",
+    "sgs/breadcrumbs::linkUnderlineColour": "color",
+    "sgs/breadcrumbs::linkUnderlineColourHover": "color",
+    "sgs/breadcrumbs::linkUnderlineOffset": "typography",
+    "sgs/breadcrumbs::linkUnderlineThickness": "typography",
     "sgs/breadcrumbs::margin": "layout",
     "sgs/breadcrumbs::middleCrumbLabel": "text-content",
     "sgs/breadcrumbs::middleCrumbUrl": "content",

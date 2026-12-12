@@ -104,13 +104,18 @@
 					"prefix": "link",
 					"attrMap": {
 						"css:color-link": "linkColour",
-						"css:color-link-gradient": "linkColourGradient"
+						"css:color-link-gradient": "linkColourGradient",
+						"css:text-decoration-link": "linkUnderline",
+						"css:text-decoration-thickness-link": "linkUnderlineThickness",
+						"css:text-decoration-color-link": "linkUnderlineColour",
+						"css:text-decoration-offset-link": "linkUnderlineOffset"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
 								"css:color-link": "linkColourHover",
-								"css:color-link-gradient": "linkColourHoverGradient"
+								"css:color-link-gradient": "linkColourHoverGradient",
+								"css:text-decoration-color-link": "linkUnderlineColourHover"
 							}
 						}
 					},
@@ -232,6 +237,32 @@
 			"type": "boolean",
 			"default": true,
 			"description": "On a single post, product or custom post, show the crumb for its post-type archive (e.g. the shop page, 'Products'). Off gives Home / Sunglasses / Ray-Ban instead of Home / Products / Sunglasses / Ray-Ban."
+		},
+		"linkUnderline": {
+			"type": "string",
+			"enum": [ "", "none", "always", "hover", "sweep" ],
+			"default": "",
+			"description": "How the trail's links (Home, the middle crumb, the archive crumb and the other ancestors) are underlined: '' the block's own plain links, none, always, hover (an underline on hover and keyboard focus), or sweep (a line sweeps in on hover and keyboard focus). sgs_link_underline_css()."
+		},
+		"linkUnderlineThickness": {
+			"type": "string",
+			"default": "",
+			"description": "Thickness of the link underline for always, hover and sweep (a CSS length); empty uses the theme's link-sweep thickness or the browser's."
+		},
+		"linkUnderlineColour": {
+			"type": "string",
+			"default": "",
+			"description": "The link underline's colour for always, hover and sweep (a palette slug or any CSS colour); empty draws it in the link's own colour. sgs_link_underline_css()."
+		},
+		"linkUnderlineColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The link underline's colour while the link is hovered or focused with the keyboard (a palette slug or any CSS colour); empty keeps the colour it has at rest. sgs_link_underline_css()."
+		},
+		"linkUnderlineOffset": {
+			"type": "string",
+			"default": "",
+			"description": "Gap between the link text and its underline for always and hover (a CSS length); empty uses the browser's. The sweep is a background line, so it ignores the gap. sgs_link_underline_css()."
 		},
 		"showCurrentCrumb": {
 			"type": "boolean",

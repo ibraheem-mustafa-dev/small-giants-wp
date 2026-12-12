@@ -315,6 +315,10 @@ if ( ! empty( $base_style_engine_args ) ) {
 // lineHeight. Inherited across link/separator/current, same as before. ---
 $scoped_css[] = sgs_typography_css_rule( $attributes, '', $root_sel, '', false, false, sgs_object_attr_keys( $block ) );
 
+// How the trail's links are underlined (linkUnderline family, Spec 32 FR-32-24). The doubled root class outweighs style.css's
+// `.sgs-breadcrumbs__item a` rules, which draw the links plain.
+$scoped_css[] = sgs_link_underline_css( $attributes, '', $root_sel . $root_sel );
+
 // The current-page crumb's own typography (prefix 'current'): a value set here wins over the inherited root value.
 $scoped_css[] = sgs_typography_css_rule( $attributes, 'current', "{$root_sel} .sgs-breadcrumbs__item--current", '', false, false, sgs_object_attr_keys( $block ) );
 
