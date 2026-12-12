@@ -34,3 +34,20 @@ export function hoursLineLayout( text ) {
 	const range = RANGE_LINE.exec( String( text ?? '' ) );
 	return range ? { hoursLayout: 'condensed', hoursCondensedInline: true, hoursDayNames: dayWords( range[ 0 ] ).every( ( w ) => w.whole ) ? 'long' : 'short' } : {};
 }
+
+// An hours line's words split into the hours themselves (an optional day range, then the clock times) and the words after them
+// ("Mon–Sat 9.30–17.30 Collections by arrangement"): { hours, note }. The note is '' when nothing follows the times, and the
+// whole line is the hours when it does not open with a time span (no split is guessed).
+const DAY = '(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*';
+const TIME = '\\d{1,2}(?:[.:]\\d{2})?\\s*(?:am|pm)?';
+const SPAN = `${ TIME }(?:\\s*(?:-|–|—|to)\\s*${ TIME })?`;
+const HOURS_OPEN = new RegExp( `^\\s*(?:${ DAY }(?:\\s*(?:-|–|—|to|,|&|and)\\s*${ DAY })*\\W{0,3})?${ SPAN }(?:\\s*(?:,|&|and)\\s*${ SPAN })*`, 'i' );
+
+export function hoursSplitLine( text ) {
+	const line = String( text ?? '' );
+	const hit = HOURS_OPEN.exec( line );
+	if ( ! hit || ! /\d/.test( hit[ 0 ] ) ) {
+		return { hours: line.trim(), note: '' };
+	}
+	return { hours: hit[ 0 ].trim(), note: line.slice( hit[ 0 ].length ).replace( /^[\s,;:.\-–—]+/, '' ).trim() };
+}

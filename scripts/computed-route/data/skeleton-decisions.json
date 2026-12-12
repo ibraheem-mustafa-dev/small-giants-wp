@@ -583,7 +583,15 @@
 		"hoursRows": {
 			"maxChars": 80,
 			"reason": "a day and its opening times laid out as a row is sgs/business-info's hours display (rows layout); the day and time columns are drawn by it",
-			"block": "sgs/business-info"
+			"block": "sgs/business-info",
+			"parts": {
+				"row": ".sgs-business-info > .sgs-business-hours__row:nth-of-type(1)",
+				"today": ".sgs-business-info > .sgs-business-hours__row.sgs-business-info__hours-row--today",
+				"reason": "the block draws every row alike (the row part: hoursRowPadding, hoursRowJustify, the row separator) and marks one row from the clock (the today part: hoursTodayColour, hoursTodayWeight, hoursTodayBackground), so the draft's usual row is read at the row part, the one row that differs at the today part, and the block's own element is the usual row (lib/skeleton-hours-parts.mjs)"
+			},
+			"siblings": {
+				"reason": "the block draws only the week's days and times from Site Info, so words the draft's hours element holds beyond them (a label before, a note after) stay text blocks beside it in the draft's order"
+			}
 		},
 		"drawerOpener": {
 			"taughtBy": { "client": "indus-foods", "key": "Indus Foods Website v2/59", "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6" },

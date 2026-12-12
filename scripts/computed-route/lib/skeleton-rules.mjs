@@ -36,7 +36,7 @@ import { handlerOpens, handlerCloses, handlerToggles, opensOn } from './skeleton
 import { makeFieldGroups } from './skeleton-field-groups.mjs';
 import { widgetModel } from './skeleton-widgets.mjs';
 import { makeClock } from './skeleton-clock.mjs';
-import { hoursLayoutOf, hoursLineLayout } from './skeleton-hours-layout.mjs';
+import { hoursLayoutOf, hoursLineLayout, hoursSplitLine } from './skeleton-hours-layout.mjs';
 import { mapBar } from './skeleton-map-bar.mjs';
 import { keptSvg, lucideNearest, statedSvgSize } from './fill-icon.mjs';
 import { draftTokenLookup, handoffOf, resolvedOrRaw } from './draft-tokens.mjs';
@@ -989,6 +989,14 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// block draws the whole week from Site Info, so the first row of a run of sibling hours rows is the block and every
 		// later sibling row is absorbed into it (one table, never one table per row).
 		( { e } ) => {
+			// The words of a one-line hours element beyond the days and times: its other cells (the label) and its own words after the
+			// times, as { lead: [ keys ], note, trail: [ keys ] } in the order the draft's source prints them, or null when it has none.
+			const hoursExtras = ( x ) => {
+				const cells = m.blockKids( x ).filter( ( k ) => 'br' !== k.tag && ! m.isPart( k ) && all( k ) && ! specHit( facts.decisions.siteInfoPatterns?.hours, all( k ) ) );
+				const note = hoursSplitLine( m.ownWords( x ).replace( /<br>/g, ' ' ) ).note;
+				const wordsFirst = /^<[^>]*>\s*[^<\s]/.test( x.snippet || '' );
+				return cells.length || note ? { lead: wordsFirst ? [] : cells.map( ( k ) => k.key ), note, trail: wordsFirst ? cells.map( ( k ) => k.key ) : [] } : null;
+			};
 			const isRow = ( x ) => {
 				const kids = m.blockKids( x );
 				const words = all( x );
@@ -1009,7 +1017,12 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			} );
 			// A lone row with no separate time cell prints the week on one line (lib/skeleton-hours-layout.mjs::hoursLineLayout).
 			const line = 1 === rows.length && ! rows[ 0 ].time ? hoursLineLayout( all( e ) ) : {};
-			return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...( line.hoursLayout ? line : hoursLayoutOf( rows ) ) }, absorb: true } );
+			// The run's row elements are read row by row (lib/skeleton-hours-parts.mjs): the usual row and today's row are parts of the block.
+			const run = m.els.filter( ( x ) => x.parentKey === e.parentKey && m.els.indexOf( x ) >= order && isRow( x ) );
+			// A line of words with the hours in it: the block draws only the days and times, so a label kid before them and the words
+			// after them stay text blocks beside the block (R.hoursRows.siblings), in the draft's order.
+			const extras = R.hoursRows?.siblings && 1 === rows.length && ! rows[ 0 ].time ? hoursExtras( e ) : null;
+			return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...( line.hoursLayout ? line : hoursLayoutOf( rows ) ) }, absorb: true, hoursRun: run.map( ( x ) => x.key ), ...( extras ? { hoursExtras: extras } : {} ) } );
 		},
 		// A blockquote with one cite is the quote block, and the cite its attribution (rules.quoteCite).
 		( { e } ) => {

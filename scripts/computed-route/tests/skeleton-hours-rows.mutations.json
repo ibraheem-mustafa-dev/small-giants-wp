@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/skeleton-hours-parts.mjs",
+		"find": "if ( ranked.length > 1 && ranked[ 0 ].length === ranked[ 1 ].length ) {",
+		"replace": "if ( false ) {",
+		"why": "a loop split evenly between two looks has no usual row"
+	},
+	{
+		"file": "lib/skeleton-hours-parts.mjs",
+		"find": "if ( 1 === odd.length && cfg.today ) {",
+		"replace": "if ( odd.length >= 1 && cfg.today ) {",
+		"why": "only one row that differs is today's row"
+	},
+	{
+		"file": "lib/skeleton-hours-parts.mjs",
+		"find": "return { slots, ref: usual !== rows[ 0 ] ? usual : null, today, notes };",
+		"replace": "return { slots, ref: null, today, notes };",
+		"why": "the block reads the usual row when the first row is not it"
+	},
+	{
+		"file": "lib/skeleton-hours-parts.mjs",
+		"find": "if ( calKeys.length && ! calKeys.includes( cfg.row ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a row path the block's look does not hold is not read"
+	},
+	{
+		"file": "lib/skeleton-hours-parts.mjs",
+		"find": "const SIZE = new Set( [ 'width', 'height', 'min-width', 'min-height', 'inline-size', 'block-size' ] );",
+		"replace": "const SIZE = new Set( [] );",
+		"why": "a row's size follows its words and is no part of its look"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const apart = hoursWords ? [ ...hoursWords.lead, ...hoursWords.trail ] : [];",
+		"replace": "const apart = [];",
+		"why": "the label kid is left to a block of its own, not absorbed"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "return [ ...beside( hoursWords.lead ), node, ...takeVariants( node ), ...note, ...beside( hoursWords.trail ) ];",
+		"replace": "return [ node, ...takeVariants( node ), ...beside( hoursWords.lead ), ...note, ...beside( hoursWords.trail ) ];",
+		"why": "the label comes before the hours in the draft's order"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "return { hours: hit[ 0 ].trim(), note: line.slice( hit[ 0 ].length ).replace( /^[\\s,;:.\\-–—]+/, '' ).trim() };",
+		"replace": "return { hours: hit[ 0 ].trim(), note: '' };",
+		"why": "the words after the times are a note"
+	}
+]

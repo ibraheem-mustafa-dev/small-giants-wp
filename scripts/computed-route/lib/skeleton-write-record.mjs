@@ -41,8 +41,9 @@ export function makeRecorder( ctx ) {
 		const chip = m.blockKids( k ).filter( ( c ) => ! m.blockKids( c ).length ).map( ( c ) => m.words( c ) ).filter( Boolean ).join( ' ' );
 		return isSoonEntry( { label: m.words( k ), badge: chip }, spec ) ? spec : null;
 	};
-	const absorbSubtree = ( e, top, why, rule, node = null, parentBlock = null ) => {
-		m.blockKids( e ).forEach( ( k ) => {
+	// `keep`: the keys of children the block leaves to blocks of their own (a hours line's label), which are not absorbed.
+	const absorbSubtree = ( e, top, why, rule, node = null, parentBlock = null, keep = [] ) => {
+		m.blockKids( e ).filter( ( k ) => ! keep.includes( k.key ) ).forEach( ( k ) => {
 			const soon = soonEntry( e, k, rule );
 			if ( soon ) {
 				record( k, { action: 'remove', reason: `brief-only menu entry (${ soon.id }): ${ soon.reason }`, source: `decisions ${ soon.id }`, confidence: 1, candidates: [] } );

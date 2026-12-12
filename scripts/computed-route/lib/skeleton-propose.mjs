@@ -17,6 +17,7 @@ import { collapsePoint, childSlots, unitSlots, slideSlots, trailSlots } from './
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads } from './skeleton-pinned-track.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
+import { hoursParts } from './skeleton-hours-parts.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
 import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
@@ -432,6 +433,19 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// An open unit only a state shows is read with the draft in that state (lib/fill-read.mjs::readRevealed).
 		const slotReveals = Object.fromEntries( Object.entries( us?.reveals || {} ).filter( ( [ p ] ) => node.draftSlots?.[ p ] ) );
 		Object.keys( slotReveals ).length && ( node.draftSlotReveals = slotReveals );
+		// An hours list is read row by row (rules.hoursRows.parts, lib/skeleton-hours-parts.mjs): the draft's usual row is the row part, the
+		// one row that differs (today's) the today part, and the block's own element is the usual row, so the block root keeps what
+		// the usual rows share. The words beside the times (a label before, a note after) are text blocks beside the block.
+		const hoursRead = 'hoursRows' === r.rule && r.hoursRun && ! r.action ? hoursParts( { rows: r.hoursRun.map( ( k ) => m.byKey[ k ] ).filter( Boolean ), kids: ( x ) => m.blockKids( x ), cfg: R.hoursRows?.parts, calKeys: calKeys( block ), finder } ) : null;
+		if ( hoursRead ) {
+			Object.keys( hoursRead.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...hoursRead.slots }, row.slots = { ...row.slots, ...hoursRead.slots } );
+			hoursRead.ref && ( Object.assign( node, { draftRef: finder( hoursRead.ref ), draftFingerprint: m.fingerprint( hoursRead.ref ) } ), row.cardAt = hoursRead.ref.key );
+			hoursRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...hoursRead.notes ] );
+		}
+		const hoursWords = 'hoursRows' === r.rule && r.hoursExtras ? r.hoursExtras : null;
+		const textBlock = R.wrappedWords?.block;
+		const noteText = hoursWords?.note && textBlock ? skeletonSettings( facts, textBlock ).text : null;
+		hoursWords?.note && ! noteText && wordProblems.unshift( `${ e.key }: ${ block } draws only the hours, and the words "${ hoursWords.note }" beside them have no text block to hold them` );
 		if ( drawn ) {
 			// The calibrated child slots of a block that draws its children (a nav's resting and current item link).
 			const listed = ( R.drawsChildren?.blocks || [] ).find( ( d ) => d.block === block );
@@ -448,7 +462,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			Object.assign( node.attributes, ts.attributes );
 			const notes = [ ...cs.notes, ...ts.notes, ...( collapse?.note ? [ collapse.note ] : [] ) ];
 			notes.length && ( row.slotNotes = notes );
-			absorbSubtree( e, { block, key: e.key, wordBound: top.wordBound }, drawn, r.rule || 'drawsChildren', node, parentBlock );
+			const apart = hoursWords ? [ ...hoursWords.lead, ...hoursWords.trail ] : [];
+			absorbSubtree( e, { block, key: e.key, wordBound: top.wordBound }, drawn, r.rule || 'drawsChildren', node, parentBlock, apart );
 			// A phrasing child the rich text holds in the format its style draws (a struck-through price) is read by that format.
 			formats.forEach( ( f ) => rowOf[ f.key ] && ! rowOf[ f.key ].conserve && ( rowOf[ f.key ].conserve = [ { kind: 'format', node: e.key, format: f.format, looks: [ 'text-decoration' ] } ] ) );
 			// A slider draws its slides as its one child block, one per slide: each child reads its card's look at its own
@@ -461,6 +476,12 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 				Object.keys( parts.slots ).length && ( slide.draftSlots = parts.slots );
 				return slide;
 			} ) );
+			if ( hoursWords ) {
+				const beside = ( keys ) => keys.flatMap( ( k ) => [].concat( m.byKey[ k ] ? w.buildNode( m.byKey[ k ], parentBlock ) || [] : [] ) ).filter( Boolean );
+				const note = hoursWords.note && noteText ? [ { name: textBlock, attributes: { [ noteText ]: escText( hoursWords.note ), ...timeTextAttrs( textBlock, e, hoursWords.note ) }, innerBlocks: [] } ] : [];
+				row.rowNote = [ row.rowNote, `the words beside the hours stay text blocks beside it: ${ [ ...hoursWords.lead, ...hoursWords.trail ].join( ', ' ) }${ hoursWords.note ? ` and "${ hoursWords.note }"` : '' }` ].filter( Boolean ).join( '; ' );
+				return [ ...beside( hoursWords.lead ), node, ...takeVariants( node ), ...note, ...beside( hoursWords.trail ) ];
+			}
 			return [ node, ...takeVariants( node ) ];
 		}
 		if ( ! m.blockKids( e ).length && m.widthKids( e ).length && 'leaf' === composition[ block ]?.composition_role ) {
