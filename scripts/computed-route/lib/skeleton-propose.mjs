@@ -159,17 +159,6 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	const R = facts.decisions.rules || {};
 	const rows = [];
 	const finder = ( e ) => m.tplFinder( e );
-	// The pinned sideways tracks the draft's scroll writer moves, and the header row beside each that the track's block draws
-	// (lib/skeleton-pinned-track.mjs, `rules.pinnedPanelRow`): a row the client decided itself, or whose track is another
-	// block, stays as it is. Keyed by the row's and by the track's element.
-	const tplOf = ( x ) => view.entry( x )?.template?.key ?? null;
-	const pins = R.pinnedPanelRow ? pinnedTracks( { records: animations?.records || [], factRecord, rule: R.pinnedPanelRow } ) : [];
-	const panelRows = new Map();
-	pins.some( ( p ) => p.row ) && m.els.forEach( ( x ) => {
-		const panel = panelRowFor( { e: x, plans: pins, m, tplOf } );
-		panel && 'client decision' !== overrides( x, m.words( x ) )?.source && cls.classify( panel.track, null ).candidates[ 0 ]?.block === R.pinnedPanelRow.block && panelRows.set( x.key, panel );
-	} );
-	const panelOfTrack = new Map( [ ...panelRows.values() ].map( ( p ) => [ p.track.key, p ] ) );
 	// The top of the tree an element sits in: the surface root, or the root of a header strip read beside it (parentKey null).
 	const rootOf = ( e ) => {
 		let t = e;
@@ -194,6 +183,18 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	Object.assign( w, makeSlotRows( ctx ) );
 	const { record, removeSubtree, absorbSubtree, absorbWidthKids, takeVariants, unitsOf, buildBrand, buildIcons, buildList, contentAttrs, carriedAttrs, wrappedBody, timeTextAttrs, buildHeaderRows, buildFooterRows, hostSlot, bandWrapper, spaceAfter } = w;
 	Object.assign( w, { buildNode, buildChildren } );
+	// The pinned sideways tracks the draft's scroll writer moves, and the header row beside each that the track's block draws
+	// (lib/skeleton-pinned-track.mjs, `rules.pinnedPanelRow`): a row the client decided itself, or whose track is another
+	// block, stays as it is. Keyed by the row's and by the track's element. Found once `w` holds the writer functions, because classifying
+	// the track reaches the classifier's surface hooks, which call them.
+	const tplOf = ( x ) => view.entry( x )?.template?.key ?? null;
+	const pins = R.pinnedPanelRow ? pinnedTracks( { records: animations?.records || [], factRecord, rule: R.pinnedPanelRow } ) : [];
+	const panelRows = new Map();
+	pins.some( ( p ) => p.row ) && m.els.forEach( ( x ) => {
+		const panel = panelRowFor( { e: x, plans: pins, m, tplOf } );
+		panel && 'client decision' !== overrides( x, m.words( x ) )?.source && cls.classify( panel.track, null ).candidates[ 0 ]?.block === R.pinnedPanelRow.block && panelRows.set( x.key, panel );
+	} );
+	const panelOfTrack = new Map( [ ...panelRows.values() ].map( ( p ) => [ p.track.key, p ] ) );
 
 	function buildNode( e, parentBlock ) {
 		// The header row of a pinned track (its counter, bar and hint) is drawn by the track's block (rules.pinnedPanelRow).
