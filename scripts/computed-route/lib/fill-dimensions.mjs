@@ -196,6 +196,8 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 			// A panel the draft pins to one screen edge with a declared width, for a block that places edge panels by its own settings
 			// (lib/fill-drawer-geometry.mjs), else a full-width item the clone's parent lays out in a flex row (lib/fill-parent-item.mjs::fullWidthItem).
 			result = pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ?? fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );
+			// A box the draft sizes to its content, narrower than the block's minimum width, releases that floor (contentSizedFloor).
+			result ??= contentSizedFloor( { row, nodes, flat, refOf, ctx, out, resolver } );
 		} else {
 			const size = sizeOf( row.property ?? '' );
 			const gapRow = ONLY_GAPS.test( row.reason ?? '' ) || ( 'exact' === size?.kind && /^not-plain\b/.test( row.reason ?? '' ) );
@@ -213,6 +215,39 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 	}
 	out.unmapped = regroup( out.unmapped );
 	return out;
+}
+
+// A box the draft sizes to its content (no width, no minimum) that is narrower than the floor the block paints for its minimum
+// width (the burger's 44px): the used pixel width is no value to force as a minimum, so the width setting is written the
+// keyword `auto` at the widths where the draft's box is below the floor, which releases the floor and lets the box shrink to
+// its content. A width the draft declares, a box at or above the floor, and a block with no calibrated floor on the element
+// are not this rule's. A width row Fill refused as the box's used size (`used-value`), in no state. Returns { answered }, or
+// null (not this rule's row, or the setting cannot hold the keyword).
+export function contentSizedFloor( { row, nodes, flat, refOf, ctx, out, resolver } ) {
+	const hit = rowTarget( { nodes, flat, refOf }, row );
+	if ( ! hit || row.state || 'width' !== row.property ) {
+		return null;
+	}
+	const { rec, target } = hit;
+	const { reads } = ctx;
+	const cal = ctx.calFor( rec.name, rec );
+	const slot = row.slot ?? '';
+	const floor = blockPaint( { block: rec.name, slot, prop: 'min-width', cal } );
+	const open = ( w, prop ) => NO_SIZE.has( String( reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ?? 'auto' ).trim() );
+	const small = WIDTHS.filter( ( w ) => {
+		const box = rectAt( reads, target, w );
+		return box && undefined !== floor[ w ] && box.w < floor[ w ] - PX_TOL && open( w, 'width' ) && open( w, 'min-width' );
+	} );
+	if ( ! small.length ) {
+		return null;
+	}
+	const res = reresolve( { rec, node: flat[ rec.index ], target, slot, prop: 'width', draft: Object.fromEntries( small.map( ( w ) => [ w, 'auto' ] ) ), ctx, resolver } );
+	if ( 'written' !== res.status ) {
+		return null;
+	}
+	commit( out, { rec, node: flat[ rec.index ], row, prop: 'width', res, how: 'dimension', note: 'the draft sizes the box to its content and declares no width, so the block\'s minimum width is released' } );
+	out.notes.push( `${ row.node } ${ rec.name }${ slot ? ` (${ slot })` : '' } width: the draft's box is ${ small.map( ( w ) => `${ Math.round( rectAt( reads, target, w ).w * 100 ) / 100 }px` ).join( ' / ' ) }, below the block's ${ small.map( ( w ) => `${ floor[ w ] }px` ).join( ' / ' ) } minimum width, so the width is written auto at ${ small.join( ', ' ) }` );
+	return { answered: small };
 }
 
 // Returns { answered: the read widths the row is settled at }, { raise: reason } (the row stays with a reason), or null
